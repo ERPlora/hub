@@ -94,7 +94,7 @@ def test_on_its_own_it_may_not_be_given_a_cancellation():
         run("flow.flow.create", document(assistant(mode="auto")))
     assert refused.value.code == "flow.high_risk"
     assert refused.value.fields == {
-        "steps.0.tools": "«reservation.reservation.cancel» needs a person's yes first: choose «Ask me first»."
+        "steps.0.tools": "«Cancel a reservation» needs a person's yes first: choose «Ask me first»."
     }
 
 
