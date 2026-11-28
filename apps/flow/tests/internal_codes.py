@@ -41,5 +41,5 @@ def internal_codes_in(text: str) -> list[str]:
     rest = DOTTED.sub(dotted_name, rest)
     for pattern in (STEP_ID, SNAKE, CALL_GRANT):
         found.extend(match[0] for match in pattern.finditer(rest))
-    found.extend(f"«{match[1]}»" for match in QUOTED.finditer(text) if match[1] in fields)
+    found.extend(f"«{match[1]}»" for match in QUOTED.finditer(text) if match[1] in fields and match[1] not in found)
     return list(dict.fromkeys(found))
