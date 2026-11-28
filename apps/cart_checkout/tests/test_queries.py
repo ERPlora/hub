@@ -16,20 +16,9 @@ from live.errors import PermissionDenied
 from live.operations import get
 
 from apps.cart_checkout.models import Cart, CartItem, Order
-from apps.cart_checkout.schemas import (
-    CartDetailOut,
-    CartListIn,
-    CartPage,
-    CartRefIn,
-    ItemListIn,
-    ItemOut,
-    ItemPage,
-    ItemRefIn,
-    OrderListIn,
-    OrderOut,
-    OrderPage,
-    OrderRefIn,
-)
+from apps.cart_checkout.schemas.carts import CartListIn, CartPage, CartRefIn
+from apps.cart_checkout.schemas.items import CartDetailOut, ItemListIn, ItemOut, ItemPage, ItemRefIn
+from apps.cart_checkout.schemas.orders import OrderListIn, OrderOut, OrderPage, OrderRefIn
 
 from base.tests.ordering import assert_reads_backwards, listed_with
 from base.tests.typed_operations import ts_fields
