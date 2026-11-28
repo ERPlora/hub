@@ -251,9 +251,13 @@ describe('AssistantStepPanel fixed data', () => {
     expect(emitted().at(-1)).toMatchObject({ pinned: { 'appointment.appointment.cancel': { on_behalf_of_customer: false } } });
   });
 
-  it('keeps the catalog still loading from breaking the fixed data', async () => {
+  it('waits for the catalog before it shows the fixed data: a value is never shown as the action keeps it meanwhile', async () => {
     const m = await mountFlow(AssistantStepPanel, { props: { step: PINNED, index: 0, steps: [PINNED], catalog: null, errors: {}, pick: async () => null } });
-    expect(m.find('flow-assistant-pin-s1-reservation.reservation.cancel-on_behalf_of').exists()).toBe(true);
+    expect(m.wrapper.find('[data-testid="flow-assistant-pins-loading-s1"]').exists()).toBe(true);
+    expect(m.wrapper.find('[data-testid="flow-assistant-pin-s1-reservation.reservation.cancel-on_behalf_of"]').exists()).toBe(false);
     expect(m.wrapper.findAllComponents({ name: 'Combo' }).some((candidate) => candidate.props('testid') === 'flow-assistant-addpin-s1')).toBe(false);
+    await m.wrapper.setProps({ catalog: BOOKING });
+    expect(m.wrapper.find('[data-testid="flow-assistant-pins-loading-s1"]').exists()).toBe(false);
+    expect(m.find('flow-assistant-pin-s1-reservation.reservation.cancel-on_behalf_of').exists()).toBe(true);
   });
 });

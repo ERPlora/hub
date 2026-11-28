@@ -16,6 +16,7 @@ import { fieldOptions } from '../lib/choices';
 import { asCallText } from '../lib/document';
 import { actionLabel, fieldLabel, quoted } from '../lib/phrasing';
 import type { AssistantStep, CatalogOut, FixedByAppOut, Step } from '../operations';
+import LoadingNote from './LoadingNote.vue';
 import ValueBox from './ValueBox.vue';
 
 /** The server's limits (apps/flow/schemas.py `AssistantStep`). */
@@ -85,7 +86,8 @@ const byApp = (tool: string, field: string): boolean =>
 /** The datum `field` of the tool `tool`, as the catalog has it. */
 const fieldOf = (tool: string, field: string) => props.catalog?.actions.find((action) => action.name === tool)?.fields.find((candidate) => candidate.name === field);
 
-/** Each fixed datum, tool by tool in the order it may use them; one of yes or no or of a closed list is chosen. */
+/** Each fixed datum, tool by tool in the order it may use them; one of yes or no or of a closed list is chosen. Until
+ *  the catalog is in they wait: a value would show as the action keeps it. */
 const pins = computed(() =>
   Object.entries(props.step.pinned ?? {}).flatMap(([tool, data]) =>
     Object.entries(data).map(([field, value]) => {
@@ -233,8 +235,12 @@ function setRounds(text: string | null | undefined): void {
       :data-testid="`flow-assistant-pinned-${id}`"
     >
       <span class="flow-assistant__label">{{ $t('flow.assistant.pinned') }}</span>
+      <LoadingNote
+        v-if="!catalog && pins.length"
+        :data-testid="`flow-assistant-pins-loading-${id}`"
+      />
       <div
-        v-for="pin in pins"
+        v-for="pin in catalog ? pins : []"
         :key="`${pin.tool}|${pin.field}`"
         class="flow-assistant__pin"
       >
