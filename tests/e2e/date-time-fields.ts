@@ -27,6 +27,13 @@ async function confirm(picker: Locator): Promise<void> {
   await expect(picker).toBeHidden();
 }
 
+/** `YYYY-MM-DD` of the local day `days` from today (the business's clock is the machine's in local runs). */
+export function localDay(days = 0): string {
+  const day = new Date();
+  day.setDate(day.getDate() + days);
+  return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;
+}
+
 /** `day` (`YYYY-MM-DD`) as a DateField shows it in `locale`: by default to the specs' owner, who reads the Hub in
  *  American English. */
 export function dayAsShown(day: string, locale = 'en-US'): string {
