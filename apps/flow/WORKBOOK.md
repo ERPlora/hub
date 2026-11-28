@@ -426,8 +426,9 @@ Pasos:
 1. Pulsa un botón de añadir; el paso sale al final, abierto. Arrastra el asa para cambiar el orden; ×
    lo quita.
 2. Rellena su formulario. Un dato que solo admite unos valores (la prioridad de una tarea, el estado que busca una
-   consulta) se elige en una lista por sus nombres («Baja», «Media», «Alta», «Urgente»), nunca escribiendo el valor
-   como lo guarda la acción; **Insertar un dato** pone en su lugar un dato de la automatización.
+   consulta) se elige en una lista por sus nombres («Baja», «Media», «Alta», «Urgente»), y uno de sí o no entre
+   «Sí» y «No», nunca escribiendo el valor como lo guarda la acción («true»); **Insertar un dato** pone en su lugar
+   un dato de la automatización.
    - **Hacer algo**: «Qué hacer» (una acción de las apps activas, elegida de una lista con buscador:
      «Crear una tarea», «Apuntar una nota en un cliente»…, con el nombre de su app debajo de cada una y
      nunca su código) y «Con esta información»: un campo por cada dato que la acción pide (los
@@ -440,8 +441,10 @@ Pasos:
      presente», «contiene», «mayor que», «mayor o igual que», «menor que», «menor o igual que») y
      «Valor», con **Añadir una condición**. El «Valor» se escribe o, con **Insertar un dato**, es otro
      dato de la automatización (el total del aviso frente al mínimo que leyó una consulta), y entonces
-     sale como pastilla con «Quitar este dato». Si no se cumplen todas, la automatización termina ahí
-     sin error.
+     sale como pastilla con «Quitar este dato». Un dato que es un sí o un no (lo que deja un paso, como
+     «Falló», o uno del aviso que llega así, como «Por cliente») se compara con «Sí» o «No», elegido; las
+     condiciones del «Solo cuando…» del disparador son las mismas filas. Si no se cumplen todas, la
+     automatización termina ahí sin error.
    - **Esperar**: «Cuánto» y la unidad (minutos, horas o días), contado desde el paso anterior; de un
      minuto a 30 días.
 3. En cada valor, **Insertar un dato** abre «¿Qué dato?», con los datos del aviso y un ejemplo real del
@@ -1105,10 +1108,11 @@ Pasos:
    sus **Datos fijos**, y el asistente no lo ve ni puede cambiarlo. Así, la respuesta por WhatsApp
    montada antes de que su app fijara la ficha de quien escribe tampoco anula ni cambia la reserva de otra persona,
    ni siquiera tras el **Aprobar**.
-4. Lo que su app pone no se quita desde tu automatización: en el editor, esa condición del «Solo cuando…» y ese dato
-   fijo dicen «Lo fija …: puedes cambiarlo, pero no quitarlo.», sin × y sin poder elegir otro dato. Tus salidas: darle
-   otro valor (vale el tuyo), quitar esa consulta o acción de **Qué puede usar**, hacer que arranque con otro aviso, o
-   hacer una copia, que es tuya entera.
+4. Lo que su app pone no se quita desde tu automatización: en el editor, esa condición del «Solo cuando…» («Por
+   cliente · igual a · Sí») y ese dato fijo («Reservar una cita › Origen»: «WhatsApp») dicen «Lo fija …: puedes
+   cambiarlo, pero no quitarlo.», sin × y sin poder elegir otro dato. Tus salidas: darle otro valor (vale el tuyo),
+   quitar esa consulta o acción de **Qué puede usar**, hacer que arranque con otro aviso, o hacer una copia, que es
+   tuya entera.
 Entra: las automatizaciones montadas desde una tarjeta de **Viene con …**, cuando se montaran, cuyo «Solo cuando…»
 no tiene lo que su app le pone hoy mientras arrancan con el mismo aviso, o que dejan al asistente un dato que su
 app fija hoy en ese paso.
@@ -1123,7 +1127,9 @@ Si falla: si su app ya no está activa, su automatización tampoco puede arranca
 fuera lo que su app pone, o deja vacío un dato que fija (pidiéndoselo al asistente o desde otro programa), no se
 guarda, y nada cambia: junto a «Solo cuando…», ««…» pone una condición en «…»: dale otro valor, haz que empiece
 con otra cosa o haz una copia.»; junto a **Datos fijos**, ««…» fija «…» de «…»: dale otro valor, quita «…» de lo
-que puede usar o haz una copia.».
+que puede usar o haz una copia.». Cada aviso nombra la app, el dato y la consulta o acción como los pinta el editor
+(««Bandeja de WhatsApp» fija «Cliente» de «Reservar una cita»…»), igual que el resto de avisos al guardar una
+automatización, nunca con sus nombres internos.
 Implicados: FLOW-F06, FLOW-F13, FLOW-F21, FLOW-F29, FLOW-F33, FLOW-F35, FLOW-F37, FLOW-F38
 
 ### FLOW-F37 Paso «Pedírselo al asistente»
@@ -1142,7 +1148,8 @@ Pasos:
    reserva».».
 4. Si quieres que una consulta o una acción reciba siempre un dato que no decide el asistente, en **Datos fijos**
    elige con **Fijar un dato** cuál («En nombre del cliente», de «Anular una reserva») y rellénalo, con
-   **Insertar un dato** si quieres (la «Ficha» que leyó un paso anterior). Sale como «Anular una reserva › En
+   **Insertar un dato** si quieres (la «Ficha» que leyó un paso anterior); uno de sí o no se elige entre «Sí» y
+   «No», y uno de lista cerrada por sus nombres («Origen»: «WhatsApp»). Sale como «Anular una reserva › En
    nombre del cliente»; × lo quita, y quitar algo de **Qué puede usar** quita también sus datos fijos. Uno que fija la
    app de la receta desde la que la montaste no tiene ×: dice «Lo fija …: puedes cambiarlo, pero no quitarlo.».
    Sin ninguno: «Ninguno: el asistente rellena todos los datos.». La tarjeta lo explica: «El asistente no los ve ni
@@ -1735,6 +1742,10 @@ Los avisos llevan ids, nunca nombres ni contenidos.
   rutas mientras arranca con ese aviso, o un campo (o lo deja vacío) mientras el paso de ese id ofrece su
   herramienta. En el editor, `TriggerCard` pasa a `ConditionRows` las rutas (`lockedBy`: sin quitar ni cambiar de
   dato) y `StepNode` a `AssistantStepPanel` el `fixedByApp` (sin ×); los dos con «Lo fija …» (`flow.recipes.setByApp`).
+  Ese aviso y el resto de los que rechazan guardar una automatización (`queries.problems`, `queries.pinned`,
+  `services.flow_document`) nombran la acción, el aviso y el dato con `phrasing` (las palabras de la pantalla, en el
+  idioma de la petición), nunca con sus nombres internos: `tests/test_refusal_words.py` recorre cada uno y lo que fija
+  cada receta, con el detector común `tests/internal_codes.py` (el gemelo del de las pantallas).
 - **Asistente**: toda operación declara `ai={"description"…}` (`risk` solo en las acciones; `high` al
   encender o pausar, conceder, ejecutar y borrar) y todo campo de entrada lleva `description`. Las escrituras de
   `flow.system` (solo la plataforma) empiezan por «System only» y `flow.secret.set` por «Not an assistant tool»:
