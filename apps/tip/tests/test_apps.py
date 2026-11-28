@@ -4,7 +4,7 @@ from django.apps import apps
 from django.conf import settings
 from django.utils import translation
 from live.assistant.fields import choice_label
-from live.meta import Category, CheckoutStep, LiveAppConfig, module_configs, permissions_for_role
+from live.meta import Category, CheckoutStep, LiveAppConfig, SetupCheck, module_configs, permissions_for_role
 from live.operations import registry
 
 from base.tests.shell_icons import shell_icon_registry
@@ -85,9 +85,18 @@ def test_its_operations_are_the_ones_of_this_layer():
     ]
 
 
-def test_it_adds_its_step_to_the_charge_for_whoever_records_tips():
+def test_it_adds_its_step_to_the_charge_for_whoever_records_tips_where_the_settings_ask_for_a_tip():
     # Sales mounts it between the amount and the tenders without knowing Tips (SALE-F39, TIP-F02).
-    assert config().checkout == [CheckoutStep(key="tip", component="TipStep", permission="tip.add_tip")]
+    assert config().checkout == [
+        CheckoutStep(
+            key="tip",
+            component="TipStep",
+            permission="tip.add_tip",
+            operation="tip.settings.get",
+            asked_when=[SetupCheck(field="enabled", truthy=True)],
+            refresh_on=["tip.settings.updated"],
+        )
+    ]
 
 
 def test_every_operation_is_described_for_the_assistant():
