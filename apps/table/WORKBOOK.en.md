@@ -612,7 +612,7 @@ closed, transferred, merged or parked.".
 Involved: TABLE-F24, SALE-F19
 
 ### TABLE-F14 Correct the guests of an occupied table
-<!-- from WORKBOOK.md sha256:0d46276b4f87 -->
+<!-- from WORKBOOK.md sha256:169423a1ddf0 -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Floor plan (Service); assistant
@@ -625,7 +625,7 @@ In: the open check of the table.
 Out: the check's guests (announces: `table.session.updated`).
 If it fails: a check already closed, transferred, merged or parked is not corrected: the same notice
 shows as when removing the table ("That check is not open…"). There is always at least 1 guest.
-Involved: TABLE-F10, TABLE-F13, TABLE-F17
+Involved: TABLE-F10, TABLE-F13, TABLE-F16, TABLE-F17
 
 ### TABLE-F15 Move the check to another table (transfer)
 <!-- from WORKBOOK.md sha256:5bd0c0ca19b8 -->
@@ -649,7 +649,7 @@ destination is no longer free; "That check is not open…" if someone else alrea
 Involved: TABLE-F28, SALE-F25, KITCHEN-F05
 
 ### TABLE-F16 Join the checks of two occupied tables (merge)
-<!-- from WORKBOOK.md sha256:3076e7e511ea -->
+<!-- from WORKBOOK.md sha256:8a82bde2f759 -->
 Status: done
 Actor: employee, manager
 Screen: Floor plan (Service)
@@ -664,12 +664,15 @@ Steps:
    had already charged stays in its "Charged". The till that had the origin check on screen (on this
    device or another) moves to the check of the table that stays and says "That check was joined with
    another one: the screen shows the joined check.".
+5. The guests of the origin check are added to those of the one that stays: a table of 3 joined with
+   one of 2 ends up "Occupied · 5/4 pax", and the zone keeps the same guests. If that is not right,
+   they are corrected with "Guests".
 In: the two checks.
-Out: a single open check at the table that stays (announces: `table.session.merged` and
-`sale.order.merged`).
+Out: a single open check at the table that stays, with the guests of both (announces:
+`table.session.merged` and `sale.order.merged`).
 If it fails: "That table has no other open check to merge with." if the destination is free or is the
 same table without another check.
-Involved: TABLE-F17, SALE-F24, KITCHEN-F05
+Involved: TABLE-F14, TABLE-F17, SALE-F24, KITCHEN-F05
 
 ### TABLE-F17 Split the check of a table
 <!-- from WORKBOOK.md sha256:c841f38aa4eb -->

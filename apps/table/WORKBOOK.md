@@ -592,7 +592,7 @@ Entra: la cuenta abierta de la mesa.
 Sale: los comensales de la cuenta (avisa: `table.session.updated`).
 Si falla: una cuenta ya cerrada, trasladada, fusionada o aparcada no se corrige: sale el mismo aviso
 que al quitar la mesa («Esa cuenta no está abierta…»). Siempre queda al menos 1 comensal.
-Implicados: TABLE-F10, TABLE-F13, TABLE-F17
+Implicados: TABLE-F10, TABLE-F13, TABLE-F16, TABLE-F17
 
 ### TABLE-F15 Pasar la cuenta a otra mesa (transferir)
 Estado: hecho
@@ -629,12 +629,15 @@ Pasos:
    origen ya había cobrado sigue en su «Cobrado». El TPV que tenía la cuenta de origen en pantalla (en
    este dispositivo o en otro) pasa a la de la mesa que se queda y avisa «Esa cuenta se ha juntado con
    otra: la pantalla muestra la cuenta juntada.».
+5. Los comensales de la cuenta de origen se suman a los de la que se queda: una mesa de 3 juntada con
+   una de 2 queda «Ocupada · 5/4 pax», y la zona sigue con los mismos comensales. Si no son esos, se
+   corrigen con «Comensales».
 Entra: las dos cuentas.
-Sale: una sola cuenta abierta en la mesa que se queda (avisa: `table.session.merged` y
-`sale.order.merged`).
+Sale: una sola cuenta abierta en la mesa que se queda, con los comensales de las dos (avisa:
+`table.session.merged` y `sale.order.merged`).
 Si falla: «Esa mesa no tiene ninguna otra cuenta abierta con la que fusionar.» si el destino está libre
 o es la misma mesa sin otra cuenta.
-Implicados: TABLE-F17, SALE-F24, KITCHEN-F05
+Implicados: TABLE-F14, TABLE-F17, SALE-F24, KITCHEN-F05
 
 ### TABLE-F17 Dividir la cuenta de una mesa
 Estado: hecho
