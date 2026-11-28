@@ -5,8 +5,9 @@
 // a device up) and letting go of the devices a spec printed from (PRINTING-F18: the owner's claim sets the device up).
 // Also the two browsers of a spec about the plan's cap of devices (BASE-F57): the owner entering on one of their own,
 // a device setting itself up to print and whether a browser still has its session.
-import { type Browser, type BrowserContext, expect, type Page } from '@playwright/test';
+import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
 
+import { dropPlanFromPhoto, restorePhotoFrom } from './business';
 import { A, api, capture, login, OWNER, painted, psql, settled } from './helpers';
 
 /** Phone, tablet and desktop: 390×844, 834×1112 and 1440×900. */
@@ -126,6 +127,23 @@ export function printersOff(): string[] {
 /** Switches back on the printers `printersOff` switched off. */
 export function printersBackOn(ids: readonly string[]): void {
   if (ids.length) psql(`update printing_printer set is_active = true where id in (${ids.map((id) => `'${id}'`).join(',')})`);
+}
+
+/** `a` on the Free plan's one device for the spec, its photo kept in the table `kept` and put back after; what the spec
+ *  makes under `tag` (`forgetTagged`) is let go of before and after. */
+export function onTheFreePlan(kept: string, tag: string): void {
+  test.beforeAll(() => {
+    forgetTagged(tag);
+    dropPlanFromPhoto(kept);
+    psql(
+      "update base_hub set state = state || jsonb_build_object('plan', jsonb_build_object('slug', 'free', 'max_devices', 1)) " +
+        "where slug = 'a'",
+    );
+  });
+  test.afterAll(() => {
+    restorePhotoFrom(kept);
+    forgetTagged(tag);
+  });
 }
 
 /** `a`'s owner entering on a browser of their own, in Spanish: a new device of the hub, never another one's session.

@@ -1,18 +1,8 @@
 import { ApiError } from '@erplora/ui/sdk';
 import { describe, expect, it, vi } from 'vitest';
 
+import { spaDocument } from '../__tests__/spa-document';
 import { doorRequest } from './door-request';
-
-function spaDocument(cookie = 'csrftoken=tok123'): Document {
-  const doc = document.implementation.createHTMLDocument('hub');
-  const config = doc.createElement('script');
-  config.id = 'spa-config';
-  config.type = 'application/json';
-  config.textContent = JSON.stringify({ csrfCookieName: 'csrftoken', liveUrl: '/api/live', apiBase: '/api', lang: 'en' });
-  doc.body.append(config);
-  Object.defineProperty(doc, 'cookie', { value: cookie });
-  return doc;
-}
 
 const reply = (status: number, body: unknown): Response =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });

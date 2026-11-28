@@ -50,11 +50,10 @@ const refusal = computed<FormModalError | null>(() => {
     @confirm="emit('confirm')"
     @cancel="emit('cancel')"
   >
-    <p class="entry-hold__text">
+    <p>
       {{ covers }}
       <a
         v-if="isWeb && entry?.plan_url"
-        class="entry-hold__upgrade"
         data-testid="entry-hold-upgrade"
         :href="entry.plan_url"
         target="_blank"
@@ -62,30 +61,8 @@ const refusal = computed<FormModalError | null>(() => {
         @click="openExternalLink(entry.plan_url, $event)"
       >{{ t('base.access.notice.upgrade') }}</a>
     </p>
-    <p
-      v-if="entry"
-      class="entry-hold__text"
-    >
+    <p v-if="entry">
       {{ t('base.access.held.signsOut', { n: count }) }}
     </p>
   </ConfirmDialog>
 </template>
-
-<style scoped>
-/* The dialog's own sentence, as ConfirmDialog paints its `message`: this one shares the slot with «Upgrade plan». */
-.entry-hold__text {
-  margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.5;
-  color: color-mix(in oklab, var(--ion-text-color, #1a1c20) 70%, transparent);
-}
-
-.entry-hold__text + .entry-hold__text {
-  margin-top: 8px;
-}
-
-.entry-hold__upgrade {
-  font-weight: 600;
-  color: var(--ion-color-primary);
-}
-</style>

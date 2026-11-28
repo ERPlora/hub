@@ -9,9 +9,8 @@
 // first …», deleted before and after.
 import { expect, test } from '@playwright/test';
 
-import { dropPlanFromPhoto, restorePhotoFrom } from './business';
-import { A, api, psql, SAAS, shown } from './helpers';
-import { fleetShots, forgetTagged, ownerOn, setUpFromItself, signedIn } from './printing-helpers';
+import { A, api, SAAS, shown } from './helpers';
+import { fleetShots, onTheFreePlan, ownerOn, setUpFromItself, signedIn } from './printing-helpers';
 import { stamp } from './sale-helpers';
 
 test.describe.configure({ mode: 'serial' });
@@ -26,21 +25,7 @@ const TABLET = `${TAG} tablet ${RUN}`;
 /** A trip through erplora.com and back, on a loaded machine. */
 const TRIP = { timeout: 60_000 };
 
-const cleanUp = (): void => forgetTagged(TAG);
-
-test.beforeAll(() => {
-  cleanUp();
-  dropPlanFromPhoto(KEPT);
-  psql(
-    "update base_hub set state = state || jsonb_build_object('plan', jsonb_build_object('slug', 'free', 'max_devices', 1)) " +
-      "where slug = 'a'",
-  );
-});
-
-test.afterAll(() => {
-  restorePhotoFrom(KEPT);
-  cleanUp();
-});
+onTheFreePlan(KEPT, TAG);
 
 test('BASE-F57: entering on a browser while the tablet prints asks first, naming it and its printers', async ({ browser }) => {
   // Two real entries through erplora.com and two trips back to the question.

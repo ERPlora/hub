@@ -9,9 +9,8 @@
 // «e2e Signed out …», deleted before and after.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { dropPlanFromPhoto, restorePhotoFrom } from './business';
 import { A, api, psql, shown } from './helpers';
-import { fleetShots, forgetTagged, ownerOn, printHostHello, setUpFromItself, signedIn } from './printing-helpers';
+import { fleetShots, onTheFreePlan, ownerOn, printHostHello, setUpFromItself, signedIn } from './printing-helpers';
 import { stamp } from './sale-helpers';
 
 test.describe.configure({ mode: 'serial' });
@@ -26,21 +25,7 @@ const TABLET = `${TAG} tablet ${RUN}`;
 /** Longer than the card's reading by the clock (30 s) and a read. */
 const BY_THE_CLOCK = { timeout: 45_000 };
 
-const cleanUp = (): void => forgetTagged(TAG);
-
-test.beforeAll(() => {
-  cleanUp();
-  dropPlanFromPhoto(KEPT);
-  psql(
-    "update base_hub set state = state || jsonb_build_object('plan', jsonb_build_object('slug', 'free', 'max_devices', 1)) " +
-      "where slug = 'a'",
-  );
-});
-
-test.afterAll(() => {
-  restorePhotoFrom(KEPT);
-  cleanUp();
-});
+onTheFreePlan(KEPT, TAG);
 
 /** The tablet as if it went quiet 2 min ago, with the receipt waiting as long. */
 function quietForTwoMinutes(job: string): void {
