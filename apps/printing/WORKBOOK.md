@@ -642,7 +642,9 @@ Pasos:
    Si la sesión se acaba, el negocio se da de baja o se suspende, Impresión se apaga o el dispositivo deja de
    imprimir para ninguna impresora, deja de intentarlo. Si la sesión se cerró porque alguien entró en otro
    dispositivo y el plan no cubre más a la vez, la lista lo marca «Sesión cerrada» y dice por qué no imprime, y la
-   cola lo dice en vez de «Dispositivo apagado», hasta que alguien vuelve a entrar en él.
+   cola lo dice en vez de «Dispositivo apagado», hasta que alguien vuelve a entrar en él. Antes de que pase, quien
+   entra en el otro dispositivo ve que este se quedará fuera y en qué impresoras imprime («Imprime en Barra,
+   Cocina»), y elige entrar igualmente o cancelar.
 6. Mientras la app de ERPlora del dispositivo está conectada para imprimir, dice que está ahí al conectarse y en
    cada latido (cada 30 s), con la sesión de quien la usa, también la de un empleado; darlo de alta desde él y
    pedir un trabajo también cuentan. Con cada una, Impresión apunta en qué dispositivo del negocio (el navegador o la
@@ -977,6 +979,11 @@ canal llama a sus operaciones con el contexto de la sesión del dispositivo:
    fila) y de cada función de `printing.job.summary` sale de ahí. Sin clave ajena: la fila de base se borra con su
    dispositivo y la de Impresión se queda. Tests: `tests/test_signed_out_by_the_plan.py` y el del socket en
    `tests/test_presence.py`.
+   Antes de que una entrada en otro dispositivo cierre esa sesión, base pregunta qué hace cada dispositivo que se
+   quedaría fuera (`PrintingConfig.device_duties = "printing.device.duties"`, BASE-F57): la consulta da, para los
+   `TrustedDevice` que se le piden, una línea por alta no retirada con alguna impresora activa («Imprime en Barra,
+   Cocina», las impresoras por nombre). Sin ruta ni asistente, como la presencia. Tests:
+   `tests/test_device_duties.py`.
    La campana (`printing.device.coverage`, `count`) cuenta los trabajos en cola desde hace `STALLED_AFTER` (60 s,
    `UNDRAINED_ALERT_SECONDS`) o más que ningún dispositivo con `last_seen_at` en los últimos `SEEN_WITHIN` (90 s,
    `HOST_TTL_SECONDS`) puede sacar; `configured` (el paso del Inicio) y `unattended` del resumen siguen mirando solo

@@ -32,6 +32,7 @@ from base.models.support_access import SupportAccess, SupportVisit
 from base.permissions import permissions_of_role
 from base.tenancy.context import use_hub
 from base.tests.test_auth_views import A, B, B_HOST, HOST, ON_HUB_A, callback, me
+from base.tests.test_entry_views import enter_anyway
 from control.models.usage import HubVisit
 
 pytestmark = ON_HUB_A
@@ -191,6 +192,8 @@ class TestWithTheAccessOn:
         assert me(till)["user"] is not None
         fake_saas()
         callback(phone, {"code": "c1", "next": "/"})
+        assert me(till)["user"] is not None  # the phone's entry waits for its person to say so
+        enter_anyway(phone)
         assert me(till)["user"] is None
         assert me(client)["user"] is not None
 

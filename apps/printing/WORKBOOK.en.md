@@ -631,7 +631,7 @@ If it fails: as in F07.
 Involved: CASH_REGISTER-F16, PRINTING-F22
 
 ### PRINTING-F18 Take the paper out: the device picks up and confirms the jobs
-<!-- from WORKBOOK.md sha256:2a4c2341fa49 -->
+<!-- from WORKBOOK.md sha256:31fcaaf3e99e -->
 Status: done
 Actor: the owner, the administrator or the manager (they set up the device) and the device's app
 (it picks up)
@@ -664,7 +664,9 @@ Steps:
    If the session ends, the business is cancelled or suspended, Printing is switched off or the device stops
    printing for any printer, it stops trying. If the session was closed because someone entered on another device
    and the plan covers no more at a time, the list marks it "Session closed" and says why it does not print, and
-   the queue says so instead of "Device off", until someone enters on it again.
+   the queue says so instead of "Device off", until someone enters on it again. Before that happens, whoever enters
+   on the other device sees that this one will be left out and which printers it prints on ("Prints on Bar,
+   Kitchen"), and chooses to enter anyway or to cancel.
 6. While the ERPlora app on the device is connected to print, it says it is there when it connects and in
    each heartbeat (every 30 s), with the session of whoever uses it, an employee's too; setting it up from it and
    asking for a job also count. With each one, Printing notes on which of the business's devices (the browser or the

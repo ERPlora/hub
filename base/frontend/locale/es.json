@@ -700,6 +700,16 @@
         "deviceLimitTitle": "Sesión abierta en otro dispositivo",
         "deviceLimit": "Tu plan cubre un dispositivo a la vez, así que al entrar en otro se cerró la sesión de este. Vuelve a entrar para usarlo aquí, o amplía los dispositivos de tu plan.",
         "upgrade": "Mejorar plan"
+      },
+      "held": {
+        "title": "Se cerrará la sesión de otro dispositivo | Se cerrará la sesión de {n} dispositivos",
+        "covers": "Tu plan cubre un dispositivo a la vez. | Tu plan cubre {n} dispositivos a la vez.",
+        "signsOut": "Si entras aquí, se cerrará la sesión de este y dejará de funcionar hasta que alguien vuelva a entrar en él: | Si entras aquí, se cerrará la sesión de estos y dejarán de funcionar hasta que alguien vuelva a entrar en ellos:",
+        "lastUser": "{name}, lo usó por última vez {person}",
+        "enter": "Entrar aquí",
+        "checking": "Comprobando qué dispositivos están en uso…",
+        "failed": "No se pudo conectar con el negocio. Comprueba la conexión e inténtalo de nuevo.",
+        "gone": "Aquí ya no hay ninguna entrada pendiente: vuelve a entrar."
       }
     },
     "pinSetup": {

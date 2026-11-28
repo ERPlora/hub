@@ -1,0 +1,227 @@
+"""Entering on a device when the plan covers no more devices at a time (BASE-F57).
+
+An entry that would sign another device of the business out (the plan's cap, ``plan.max_devices``) waits for the person
+to say so, as Adobe, Steam or Deezer ask before they take the place of another device: with the account, the callback
+sends to the Access page (``/login?entry=held``); with a PIN or a badge, the pad hears ``base.entry_held``. Meanwhile
+``/auth/entry`` says which devices would be signed out (or that nothing is held, any more); ``POST`` enters anyway and
+``DELETE`` leaves it, signing nobody out. Until then, the other device keeps its session.
+"""
+
+import datetime as dt
+
+import pytest
+from django.conf import settings
+from django.test import Client
+from django.utils import timezone
+
+from base import access, device_duties
+from base.models import Hub, Membership
+from base.models.access import TrustedDevice
+from base.saas_store import plans_url
+from base.tenancy.context import use_hub
+from base.tests.test_access_account import enter
+from base.tests.test_access_pin import a_device, code, pin, with_pin
+from base.tests.test_auth_views import A, B_HOST, HOST, ON_HUB_A
+
+pytestmark = ON_HUB_A
+
+
+def me(client, host=HOST):
+    return client.get("/api/me", HTTP_HOST=host).json()["user"]
+
+
+def held(client, host=HOST):
+    return client.get("/auth/entry", HTTP_HOST=host)
+
+
+def enter_anyway(client, host=HOST):
+    return client.post("/auth/entry", HTTP_HOST=host)
+
+
+def leave_it(client, host=HOST):
+    return client.delete("/auth/entry", HTTP_HOST=host)
+
+
+def device_of(client) -> TrustedDevice:
+    return TrustedDevice.objects.get(token_digest=access.token_digest(client.cookies[access.DEVICE_COOKIE].value))
+
+
+@pytest.fixture
+def one_device(hub_a):
+    Hub.objects.filter(pk=hub_a.pk).update(state={"plan": {"max_devices": 1}})
+
+
+@pytest.fixture
+def tablet(fake_saas, one_device, hub_a):
+    """The bar's tablet, the business's one device, with its session open."""
+    fake_saas()
+    tablet = Client()
+    enter(tablet)
+    with use_hub(hub_a):
+        TrustedDevice.objects.update(name="Bar tablet")
+    return tablet
+
+
+class TestWithTheAccount:
+    def test_the_entry_waits_on_the_access_page_and_the_tablet_keeps_its_session(self, tablet):
+        laptop = Client()
+        response = enter(laptop, "/sale/pos")
+        assert response.status_code == 302
+        assert response["Location"] == "/login?entry=held&next=%2Fsale%2Fpos"
+        assert me(laptop) is None
+        assert me(tablet) is not None
+
+    def test_it_says_which_device_would_be_signed_out_and_where_to_cover_more(self, tablet):
+        laptop = Client()
+        enter(laptop)
+        response = held(laptop)
+        assert response.status_code == 200
+        assert response.json() == {
+            "held": True,
+            "covered": 1,
+            "devices": [{"name": "Bar tablet", "agent": "Chrome · Android", "last_user": "Ana", "duties": []}],
+            "plan_url": plans_url(A),
+        }
+
+    def test_it_says_what_each_device_does_for_the_apps(self, tablet, hub_a, monkeypatch):
+        with use_hub(hub_a):
+            bar_tablet = TrustedDevice.objects.get().pk
+        monkeypatch.setattr(device_duties, "duties_of", lambda slug, ids: {bar_tablet: ["Prints on Bar"]} if slug == A else {})
+        laptop = Client()
+        enter(laptop)
+        assert held(laptop).json()["devices"][0]["duties"] == ["Prints on Bar"]
+
+    def test_entering_anyway_signs_the_tablet_out_and_says_where_to_go(self, tablet, hub_a):
+        laptop = Client()
+        enter(laptop, "/sale/pos")
+        response = enter_anyway(laptop)
+        assert response.status_code == 200
+        assert response.json() == {"next": "/sale/pos"}
+        assert access.DEVICE_COOKIE in response.cookies
+        assert me(laptop) is not None
+        assert me(tablet) is None
+        with use_hub(hub_a):
+            assert device_of(tablet).ended_reason == TrustedDevice.EndedReason.DEVICE_LIMIT
+        assert held(laptop).json() == {"held": False}
+
+    def test_leaving_it_signs_nobody_out_and_forgets_the_entry(self, tablet):
+        laptop = Client()
+        enter(laptop)
+        response = leave_it(laptop)
+        assert response.status_code == 200
+        assert response.cookies[settings.SESSION_COOKIE_NAME].value == ""
+        assert me(tablet) is not None
+        assert me(laptop) is None
+        refused = enter_anyway(laptop)
+        assert (refused.status_code, code(refused)) == (404, "base.entry_not_held")
+        assert me(tablet) is not None
+
+    def test_a_held_entry_lasts_five_minutes(self, tablet, monkeypatch):
+        laptop = Client()
+        enter(laptop)
+        later = timezone.now() + dt.timedelta(minutes=5, seconds=1)
+        monkeypatch.setattr(timezone, "now", lambda: later)
+        refused = enter_anyway(laptop)
+        assert (refused.status_code, code(refused)) == (404, "base.entry_not_held")
+        assert me(tablet) is not None
+
+    def test_a_page_opened_meanwhile_goes_back_to_the_held_entry(self, tablet):
+        laptop = Client()
+        enter(laptop, "/sale/pos")
+        response = laptop.get("/inventory", HTTP_HOST=HOST, HTTP_ACCEPT="text/html")
+        assert response.status_code == 302
+        assert response["Location"] == "/login?entry=held&next=%2Fsale%2Fpos"
+
+    def test_the_held_entry_is_only_for_the_hub_it_was_made_on(self, tablet, hub_b):
+        laptop = Client()
+        enter(laptop)
+        refused = enter_anyway(laptop, host=B_HOST)
+        assert (refused.status_code, code(refused)) == (404, "base.entry_not_held")
+        assert held(laptop, host=B_HOST).json() == {"held": False}
+        assert held(laptop).json()["held"] is True
+
+    def test_with_two_devices_it_names_the_one_entered_on_longest_ago(self, fake_saas, hub_a):
+        Hub.objects.filter(pk=hub_a.pk).update(state={"plan": {"max_devices": 2}})
+        fake_saas()
+        oldest, newer, laptop = Client(), Client(), Client()
+        enter(oldest)
+        with use_hub(hub_a):
+            TrustedDevice.objects.update(name="Kitchen tablet")
+        enter(newer)
+        enter(laptop)
+        answer = held(laptop).json()
+        assert answer["covered"] == 2
+        assert [device["name"] for device in answer["devices"]] == ["Kitchen tablet"]
+        enter_anyway(laptop)
+        assert me(oldest) is None
+        assert me(newer) is not None
+
+
+class TestNothingToWaitFor:
+    def test_without_a_cap_the_entry_goes_straight_in(self, fake_saas):
+        fake_saas()
+        tablet, laptop = Client(), Client()
+        enter(tablet)
+        response = enter(laptop, "/sale/pos")
+        assert response["Location"] == "/sale/pos"
+        assert me(laptop) is not None and me(tablet) is not None
+
+    def test_entering_again_on_the_same_device_goes_straight_in(self, tablet):
+        response = enter(tablet, "/sale/pos")
+        assert response["Location"] == "/sale/pos"
+        assert me(tablet) is not None
+
+    def test_with_no_entry_held_it_says_so(self, client):
+        response = held(client)
+        assert (response.status_code, response.json()) == (200, {"held": False})
+        refused = enter_anyway(client)
+        assert (refused.status_code, code(refused)) == (404, "base.entry_not_held")
+
+
+class TestWithThePin:
+    @pytest.fixture
+    def till(self, make_user, hub_a):
+        bea = make_user("saas:2", host=A, role=Membership.Role.EMPLOYEE, first_name="Bea")
+        till = Client()
+        with use_hub(hub_a):
+            a_device(till)
+            credential = with_pin(bea, "4826")
+        return till, credential
+
+    def test_a_right_pin_that_would_sign_the_tablet_out_waits_too(self, tablet, till):
+        till, credential = till
+        response = pin(till, credential.pk, "4826")
+        assert (response.status_code, code(response)) == (409, "base.entry_held")
+        assert me(till) is None
+        assert me(tablet) is not None
+        assert [device["name"] for device in held(till).json()["devices"]] == ["Bar tablet"]
+
+    def test_entering_anyway_opens_the_pin_s_session_and_signs_the_tablet_out(self, tablet, till):
+        till, credential = till
+        pin(till, credential.pk, "4826")
+        response = enter_anyway(till)
+        assert response.json() == {"next": "/sale/pos"}
+        assert me(till)["label"] == "Bea"
+        assert me(tablet) is None
+
+    def test_the_held_pin_entry_opens_nothing_on_another_device_nor_once_its_person_left(self, tablet, till, hub_a):
+        till, credential = till
+        held_on = till.cookies[access.DEVICE_COOKIE].value
+        pin(till, credential.pk, "4826")
+        with use_hub(hub_a):
+            a_device(till)  # another device of the hub: its cookie takes the place of the till's
+        refused = enter_anyway(till)
+        assert (refused.status_code, code(refused)) == (404, "base.entry_not_held")
+        till.cookies[access.DEVICE_COOKIE] = held_on
+        pin(till, credential.pk, "4826")
+        Membership.objects.filter(user__username="saas:2", host=A).delete()
+        refused = enter_anyway(till)
+        assert (refused.status_code, code(refused)) == (404, "base.entry_not_held")
+        assert me(till) is None
+        assert me(tablet) is not None
+
+    def test_a_wrong_pin_is_refused_as_always(self, tablet, till):
+        till, credential = till
+        response = pin(till, credential.pk, "0000")
+        assert (response.status_code, code(response)) == (401, "base.pin_incorrect")
+        assert held(till).json() == {"held": False}

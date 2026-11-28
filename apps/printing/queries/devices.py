@@ -2,6 +2,7 @@
 
 from django.db.models import Prefetch
 from django.db.models.functions import Lower
+from django.utils.translation import gettext
 from live.context import OperationContext
 from live.operations import INTERNAL, operation
 
@@ -9,6 +10,8 @@ from apps.printing.models import PrintDevice, Printer
 from apps.printing.schemas.devices import (
     CoverageIn,
     CoverageOut,
+    DeviceDutiesIn,
+    DeviceDutiesOut,
     DeviceGetIn,
     DeviceGetOut,
     DeviceListIn,
@@ -23,6 +26,8 @@ from .waiting import coverage, stalled
 
 #: The printers of a device, by name, read with it.
 _BY_NAME = Prefetch("printers", queryset=Printer.objects.order_by(Lower("name"), "id"))
+#: The printers a device prints on now (the active ones), by name.
+_ACTIVE_BY_NAME = Prefetch("printers", queryset=Printer.objects.filter(is_active=True).order_by(Lower("name"), "id"))
 
 
 @operation(
@@ -130,3 +135,23 @@ def device_coverage(ctx: OperationContext, params: CoverageIn) -> dict:
     """The Home's «Set up your printer» (``configured`` of the receipts) and the bell's «Nothing is printing» (``count``)."""
     configured, _unattended = coverage([params.usage])[params.usage]
     return {"usage": params.usage, "configured": configured, "count": stalled([params.usage])[params.usage]}
+
+
+@operation(
+    "printing.device.duties",
+    kind="query",
+    permission="printing.view_settings",
+    input=DeviceDutiesIn,
+    output=DeviceDutiesOut,
+    ai=INTERNAL,  # base's warning before an entry on another device signs these out, never the assistant's.
+)
+def device_duties(ctx: OperationContext, data: DeviceDutiesIn) -> dict:
+    """What the hub's devices ``data.devices`` print (base's ``device_duties``): for each one set up here, the active
+    printers it prints on, by name. A retired device, or one with no active printer, prints nothing."""
+    duties = []
+    for device in active_devices().filter(hub_device__in=data.devices).prefetch_related(_ACTIVE_BY_NAME):
+        names = [printer.name for printer in device.printers.all()]
+        if names:
+            text = gettext("Prints on %(printers)s") % {"printers": ", ".join(names)}
+            duties.append({"device": device.hub_device, "text": text})
+    return {"duties": duties}
