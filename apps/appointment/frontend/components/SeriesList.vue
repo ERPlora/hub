@@ -21,7 +21,7 @@ import { useLiveWindows } from '../composables/useLiveWindows';
 import { useLocale, useT } from '../composables/useT';
 import { formatShortDate, formatTime } from '../lib/clock';
 import { describeOutcome, describeUpdate, type OutcomeText, type SeriesChange } from '../lib/outcome';
-import type { MaterializeOut, RecurringOut, RecurringUpdatedOut } from '../operations';
+import type { MaterializeOut, RecurringOut, RecurringUpdatedOut } from '../operations/series';
 import SeriesFormModal from './SeriesFormModal.vue';
 
 const props = withDefaults(

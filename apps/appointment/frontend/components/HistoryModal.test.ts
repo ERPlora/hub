@@ -2,7 +2,7 @@
 import { FormModal } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
-import type { AppointmentRow } from '../operations';
+import type { AppointmentRow } from '../operations/appointments';
 import { click, mountAppointment, settle } from '../__tests__/mount-appointment';
 import AppointmentHistory from './AppointmentHistory.vue';
 import HistoryModal from './HistoryModal.vue';

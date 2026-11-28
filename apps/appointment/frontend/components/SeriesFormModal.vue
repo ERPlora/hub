@@ -16,7 +16,7 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 import CustomerSearch, { type CustomerSnapshot } from '../../../customer/frontend/components/CustomerSearch.vue';
 import { useT } from '../composables/useT';
 import { ownTerms, type ServiceFacts } from '../lib/pickers';
-import type { Frequency, MaterializeOut, RecurringCreateIn, RecurringOut, RecurringUpdatedOut, RecurringUpdateIn } from '../operations';
+import type { Frequency, MaterializeOut, RecurringCreateIn, RecurringOut, RecurringUpdatedOut, RecurringUpdateIn } from '../operations/series';
 import SeriesScopeHint from './SeriesScopeHint.vue';
 import ServicesField from './ServicesField.vue';
 import StaffField from './StaffField.vue';

@@ -10,7 +10,8 @@ import { computed, ref } from 'vue';
 import { useLocale, useT } from '../composables/useT';
 import { dayOf, formatShortDay, formatTime, timeOf } from '../lib/clock';
 import { allows, customerLabel } from '../lib/states';
-import type { AppointmentRow, LaneOut } from '../operations';
+import type { LaneOut } from '../operations/agenda';
+import type { AppointmentRow } from '../operations/appointments';
 
 const props = defineProps<{
   days: string[];

@@ -3,7 +3,7 @@
 // its number and every change (AppointmentHistory). Read only: its one button closes it.
 import { FormModal } from '@erplora/ui/components';
 
-import type { AppointmentRow } from '../operations';
+import type { AppointmentRow } from '../operations/appointments';
 import AppointmentHistory from './AppointmentHistory.vue';
 
 defineProps<{ appointment: AppointmentRow | null }>();

@@ -1,7 +1,7 @@
 import { Combo, DateField, TimeField } from '@erplora/ui/components';
 
 import CustomerSearch from '../../../customer/frontend/components/CustomerSearch.vue';
-import type { AppointmentOut } from '../operations';
+import type { AppointmentOut } from '../operations/appointments';
 import { business, click, ionValue, mountAppointment, page, settle } from './mount-appointment';
 import AppointmentFormModal from '../components/AppointmentFormModal.vue';
 
