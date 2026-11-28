@@ -65,7 +65,11 @@ for (const size of THREE_SIZES_TALL_TABLET) {
 
 test("the player's own YouTube link opens the video in a new tab and leaves the Hub where it was", async () => {
   await page.setViewportSize({ width: 1440, height: 900 });
+  const answer = page.waitForResponse((response) => response.url().includes('/youtubei/v1/player'), { timeout: 60_000 });
   await playInventoryVideo();
+  // From a data centre's network, as the CI's runners, YouTube answers its own player with a 403 and leaves it black,
+  // with no link to follow: only YouTube can lift that, so there the test has nothing to try.
+  test.skip((await answer).status() === 403, 'YouTube refuses to play its videos to this network');
   const { x, y, width, height } = (await frame().boundingBox())!;
   await page.mouse.move(x + width / 2, y + height / 2);
   const opened = context.waitForEvent('page');
