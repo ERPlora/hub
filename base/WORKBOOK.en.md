@@ -1833,7 +1833,7 @@ on erplora.com: its data does not change.".
 Involved: HUBS-F15, HUBS-F08, BASE-F64
 
 ### BASE-F52 Enter with the erplora.com account
-<!-- from WORKBOOK.md sha256:7bece8ed6387 -->
+<!-- from WORKBOOK.md sha256:8e8bfc3d0307 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Access
@@ -1845,14 +1845,15 @@ Steps:
   3. They come back to the business already in, on the screen they had asked for (a link to a tab, such as
      `/settings#data` or `/system#plan`, comes back to that tab) or on **Home**. If this device asks for a PIN,
      the business already enters its tills with a PIN and the person has none yet, it first asks them to choose
-     it (BASE-F54).
+     it (BASE-F54). If entering here would close the session of another device, because the plan covers no more at
+     a time, it asks first (BASE-F57).
 In: the account erplora.com checks; this browser.
 Out: the person's session in this business and this browser turned into a trusted device of the business (it
 shows in "Devices", shared until someone says otherwise). The session lasts a 12-hour shift on a shared device,
 30 days on a personal one and 1 hour at most if the business always asks for the PIN.
 If it fails: erplora.com says why they do not get in (credentials, verification, "You don't have access to this
 hub"); the business keeps nothing until it comes back with the person identified.
-Involved: BASE-F13
+Involved: BASE-F13, BASE-F57
 
 ### BASE-F53 Enter from the erplora.com panel without typing the password again
 <!-- from WORKBOOK.md sha256:3ff821a2583d -->
@@ -1892,7 +1893,7 @@ entering: the first one is chosen in **My profile**.
 Involved: BASE-F52, BASE-F65
 
 ### BASE-F55 Enter with a PIN
-<!-- from WORKBOOK.md sha256:c0bec9cbce51 -->
+<!-- from WORKBOOK.md sha256:d9e543c9be40 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Access
@@ -1907,7 +1908,9 @@ Steps:
      key, without scrolling the screen: on a tablet in landscape (in its browser too), a laptop or a low phone, the
      name shows without the big face and the keys sit a little closer, always the size of a finger.
   3. They type the PIN: it enters by itself at the last digit, with no button.
-  4. They come in on the screen they had asked for or on **Home**. The footer says "ERPlora · trusted device".
+  4. They come in on the screen they had asked for or on **Home**. The footer says "ERPlora · trusted device". If
+     entering here would close the session of another device, because the plan covers no more at a time, it asks
+     first (BASE-F57).
 In: the business's people with a PIN, read again every minute and on coming back to the screen: whoever gets a
 PIN shows up and whoever leaves disappears without reloading. Only a shared device of the business that would
 let them in sees them.
@@ -1919,7 +1922,7 @@ which nobody ever entered with an account, or that an administrator removed: "Th
 PIN yet. Sign in once here with your account and from then on it will.". Without a connection, "Could not enter.
 Check the connection and try again."; if who works here cannot be read, "Could not load the PIN pad. You can
 still enter with your account.".
-Involved: BASE-F54, BASE-F67, STAFF-F03
+Involved: BASE-F54, BASE-F57, BASE-F67, STAFF-F03
 
 ### BASE-F56 Enter by passing the badge
 <!-- from WORKBOOK.md sha256:02f7b0bae2a8 -->
@@ -1939,25 +1942,41 @@ or ask an administrator."; it counts as a failed attempt. The PIN pad stays avai
 Involved: BASE-F55
 
 ### BASE-F57 Lose the session because it was opened on another device
-<!-- from WORKBOOK.md sha256:974d30048641 -->
+<!-- from WORKBOOK.md sha256:fbca7de760cb -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Access
 Steps:
-  1. The business's plan covers a number of devices at a time (the Free one, one) and someone enters on another.
-  2. The session of the device that has gone longest without an entry ends at that moment: what it has open stops
-     updating.
-  3. Its next screen is **Access**, which says at the top "Session opened on another device" — "Your plan covers
-     one device at a time, so entering on another one closed the session on this one. Enter again to use it here,
-     or add devices to your plan." with "Upgrade plan" in the browser (in the installed app it is not there: what
-     sells is only on the web).
-  4. They can enter again (and it closes the other one's) or go to erplora.com to extend the plan.
-In: the devices the plan covers, which erplora.com passes to the business.
-Out: the sessions of the devices left over, ended, and the reason kept on each one to tell it. If the one that loses
-its session is the one that prints, Printing says so in its list of devices and in the queue instead of "Device off"
-(PRINTING-F18, PRINTING-F01).
-If it fails: with no limit in the plan nothing ends.
-Involved: BASE-F11, BASE-F40, PRINTING-F01, PRINTING-F18
+  1. The business's plan covers a number of devices at a time (the Free one, one) and someone enters on another,
+     with their account (BASE-F52, BASE-F53) or with their PIN or their badge (BASE-F55, BASE-F56), while the ones
+     the plan covers have their session open.
+  2. Before entering, **Access** asks "Another device will be signed out" — "Your plan covers one device at a time.
+     If you enter here, this one is signed out and stops working until someone enters on it again:" and below it the
+     device left out (the one that has gone longest without an entry): its name in "Devices" (without one, its
+     browser), who used it last and what it does for the apps (the one that prints: "Prints on Bar, Kitchen",
+     PRINTING-F18). In the browser, below, "Upgrade plan". Buttons "Enter here" and "Cancel".
+  3. "Cancel" closes nothing: the other device keeps its session and this screen stays on **Access**, from where
+     one can enter again. The question waits 5 minutes; after that, **Access** says "There is no entry waiting here
+     any more: enter again.".
+  4. "Enter here" enters where it was going, and at that moment the other device's session ends: what it has open
+     stops updating.
+  5. The other device's next screen is **Access**, which says at the top "Session opened on another device" — "Your
+     plan covers one device at a time, so entering on another one closed the session on this one. Enter again to
+     use it here, or add devices to your plan." with "Upgrade plan" in the browser (in the installed app it is not
+     there: what sells is only on the web).
+  6. From there it can enter again (with the same question, and it closes the other one's) or go to erplora.com to
+     extend the plan.
+In: the devices the plan covers, which erplora.com passes to the business; what each app says of a device
+(Printing: the active printers it prints on).
+Out: while it asks, nothing. On entering, the sessions of the devices left over, ended, and the reason kept on each
+one to tell it. If the one that loses its session is the one that prints, Printing says so in its list of devices and
+in the queue instead of "Device off" (PRINTING-F18, PRINTING-F01).
+If it fails: with no limit in the plan, or if entering leaves nobody out (entering again on the same device, or the
+others have no session), it enters without asking. If which device is left out cannot be read, the question says
+"Could not reach the business. Check the connection and try again." and still lets one enter or cancel. A person who
+meanwhile can no longer enter: "This account can no longer enter this business.". ERPlora's support's entry is no
+device of the business: it neither asks nor closes anything.
+Involved: BASE-F11, BASE-F40, BASE-F52, BASE-F53, BASE-F55, BASE-F56, PRINTING-F01, PRINTING-F18
 
 ### BASE-F58 The session ends while working
 <!-- from WORKBOOK.md sha256:9b2c63c0a89a -->

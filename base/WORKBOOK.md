@@ -1759,14 +1759,16 @@ Pasos:
   2. En erplora.com entra como siempre: email y contraseña, Google o su código de verificación.
   3. Vuelve al negocio ya dentro, en la pantalla que había pedido (un enlace a una pestaña, como
      `/settings#data` o `/system#plan`, vuelve a esa pestaña) o en **Inicio**. Si este dispositivo pide PIN,
-     el negocio ya entra en sus cajas con PIN y la persona aún no tiene uno, antes le pide elegirlo (BASE-F54).
+     el negocio ya entra en sus cajas con PIN y la persona aún no tiene uno, antes le pide elegirlo (BASE-F54). Si
+     entrar aquí cerraría la sesión de otro dispositivo, porque el plan no cubre más a la vez, antes lo pregunta
+     (BASE-F57).
 Entra: la cuenta que comprueba erplora.com; este navegador.
 Sale: la sesión de la persona en este negocio y este navegador convertido en un dispositivo de confianza del
 negocio (sale en «Dispositivos», compartido mientras nadie diga lo contrario). La sesión dura un turno de 12 horas
 en un dispositivo compartido, 30 días en uno personal y como mucho 1 hora si el negocio pide siempre el PIN.
 Si falla: erplora.com dice por qué no entra (credenciales, verificación, «No tienes acceso a este hub»); el
 negocio no guarda nada hasta que vuelve con la persona identificada.
-Implicados: BASE-F13
+Implicados: BASE-F13, BASE-F57
 
 ### BASE-F53 Entrar desde el panel de erplora.com sin volver a teclear la contraseña
 Estado: hecho
@@ -1818,7 +1820,9 @@ Pasos:
      desplazar la pantalla: en una tablet en horizontal (también dentro de su navegador), un portátil o un móvil
      bajo, el nombre sale sin la cara grande y las teclas se juntan algo, siempre del tamaño de un dedo.
   3. Teclea el PIN: entra solo al último dígito, sin botón.
-  4. Entras en la pantalla que habías pedido o en **Inicio**. El pie dice «ERPlora · dispositivo de confianza».
+  4. Entras en la pantalla que habías pedido o en **Inicio**. El pie dice «ERPlora · dispositivo de confianza». Si
+     entrar aquí cerraría la sesión de otro dispositivo, porque el plan no cubre más a la vez, antes lo pregunta
+     (BASE-F57).
 Entra: las personas del negocio con PIN, releídas cada minuto y al volver a la pantalla: quien recibe un PIN
 aparece y quien se va desaparece sin recargar. Solo las ve un dispositivo compartido del negocio que las dejaría
 entrar.
@@ -1830,7 +1834,7 @@ Un dispositivo en el que nunca se entró con una cuenta, o que un administrador 
 todavía no funciona el PIN. Entra una vez con tu cuenta aquí y a partir de entonces sí funcionará.». Sin
 conexión, «No se pudo entrar. Comprueba la conexión e inténtalo de nuevo.»; si no se puede leer quién trabaja
 aquí, «No se pudo cargar el pinpad. Puedes entrar con tu cuenta.».
-Implicados: BASE-F54, BASE-F67, STAFF-F03
+Implicados: BASE-F54, BASE-F57, BASE-F67, STAFF-F03
 
 ### BASE-F56 Entrar pasando la placa
 Estado: hecho
@@ -1853,20 +1857,37 @@ Estado: hecho
 Actor: propietario, administrador, responsable, empleado
 Pantalla: Acceso
 Pasos:
-  1. El plan del negocio cubre un número de dispositivos a la vez (el Gratis, uno) y alguien entra en otro.
-  2. La sesión del dispositivo que lleva más tiempo sin entrar se cierra en ese momento: lo que tiene abierto deja
-     de ponerse al día.
-  3. Su siguiente pantalla es **Acceso**, que arriba dice «Sesión abierta en otro dispositivo» — «Tu plan cubre un
-     dispositivo a la vez, así que al entrar en otro se cerró la sesión de este. Vuelve a entrar para usarlo aquí,
-     o amplía los dispositivos de tu plan.» con «Mejorar plan» en el navegador (en la app instalada no está: lo que
-     vende solo está en la web).
-  4. Puede volver a entrar (y cierra la del otro) o ir a ampliar el plan a erplora.com.
-Entra: los dispositivos que cubre el plan, que erplora.com le pasa al negocio.
-Sale: las sesiones de los dispositivos que sobran, cerradas, y el motivo guardado en cada uno para decírselo. Si el
-que pierde la sesión es el que imprime, Impresión lo dice en su lista de dispositivos y en la cola en vez de
-«Dispositivo apagado» (PRINTING-F18, PRINTING-F01).
-Si falla: sin tope en el plan no se cierra nada.
-Implicados: BASE-F11, BASE-F40, PRINTING-F01, PRINTING-F18
+  1. El plan del negocio cubre un número de dispositivos a la vez (el Gratis, uno) y alguien entra en otro, con su
+     cuenta (BASE-F52, BASE-F53) o con su PIN o su placa (BASE-F55, BASE-F56), mientras los que cubre el plan tienen
+     su sesión abierta.
+  2. Antes de entrar, **Acceso** pregunta «Se cerrará la sesión de otro dispositivo» — «Tu plan cubre un dispositivo
+     a la vez. Si entras aquí, se cerrará la sesión de este y dejará de funcionar hasta que alguien vuelva a entrar en
+     él:» y debajo el dispositivo que se queda fuera (el que lleva más tiempo sin entrar): su nombre en
+     «Dispositivos» (sin nombre, su navegador), quién lo usó por última vez y lo que hace para las apps (el que
+     imprime: «Imprime en Barra, Cocina», PRINTING-F18). En el navegador, debajo, «Mejorar plan». Botones «Entrar
+     aquí» y «Cancelar».
+  3. «Cancelar» no cierra nada: el otro dispositivo sigue con su sesión y esta pantalla se queda en **Acceso**, desde
+     donde se puede volver a entrar. La pregunta espera 5 minutos; pasados, **Acceso** dice «Aquí ya no hay ninguna
+     entrada pendiente: vuelve a entrar.».
+  4. «Entrar aquí» entra donde iba, y en ese momento se cierra la sesión del otro dispositivo: lo que tiene abierto
+     deja de ponerse al día.
+  5. La siguiente pantalla del otro dispositivo es **Acceso**, que arriba dice «Sesión abierta en otro dispositivo»
+     — «Tu plan cubre un dispositivo a la vez, así que al entrar en otro se cerró la sesión de este. Vuelve a entrar
+     para usarlo aquí, o amplía los dispositivos de tu plan.» con «Mejorar plan» en el navegador (en la app instalada
+     no está: lo que vende solo está en la web).
+  6. Desde ahí puede volver a entrar (con la misma pregunta, y cierra la del otro) o ir a ampliar el plan a
+     erplora.com.
+Entra: los dispositivos que cubre el plan, que erplora.com le pasa al negocio; lo que cada app dice de un
+dispositivo (Impresión: las impresoras activas en las que imprime).
+Sale: mientras pregunta, nada. Al entrar, las sesiones de los dispositivos que sobran, cerradas, y el motivo guardado
+en cada uno para decírselo. Si el que pierde la sesión es el que imprime, Impresión lo dice en su lista de
+dispositivos y en la cola en vez de «Dispositivo apagado» (PRINTING-F18, PRINTING-F01).
+Si falla: sin tope en el plan, o si entrar no deja fuera a nadie (se vuelve a entrar en el mismo dispositivo, o los
+demás no tienen sesión), se entra sin preguntar. Si no se puede leer qué dispositivo se queda fuera, la pregunta dice
+«No se pudo conectar con el negocio. Comprueba la conexión e inténtalo de nuevo.» y deja igualmente entrar o
+cancelar. Una persona que mientras tanto ya no puede entrar: «Esta cuenta ya no puede entrar en este negocio.». La
+entrada del soporte de ERPlora no es un dispositivo del negocio: ni pregunta ni cierra nada.
+Implicados: BASE-F11, BASE-F40, BASE-F52, BASE-F53, BASE-F55, BASE-F56, PRINTING-F01, PRINTING-F18
 
 ### BASE-F58 La sesión termina mientras se trabaja
 Estado: hecho
@@ -4606,7 +4627,15 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
 - Entrar con la cuenta (BASE-F52, F53) es el canje de siempre (`/auth/callback`) más `services.trust_device` (la
   cookie `hub_device`), la duración de la sesión por dispositivo y negocio (`access.session_lifetime`: 12 h
   compartido, 30 días personal, tope de 1 h con `always`) y `_end_other_devices`, que aplica `plan.max_devices` de
-  la foto (BASE-F57). El PIN y la placa son vistas de Django tras el CSRF, porque abren sesión (ninguna operación
+  la foto (BASE-F57) con la misma selección que el aviso (`queries.devices.sessions_past_the_cap`). Una entrada que
+  dejaría fuera a otro dispositivo no abre sesión: se guarda en la sesión del navegador, 5 minutos
+  (`base/entry_hold.py`; en uno sin sesión, la sesión dura lo mismo y cancelar la vacía, así que se va su cookie), y
+  la cuenta vuelve a `/login?entry=held`; el PIN y la placa responden 409 `base.entry_held`. `/auth/entry`
+  (`base/entry_views.py`, CSRF como el PIN) dice con `GET` qué dispositivos cerraría (`covered`, `devices` con
+  `name`, `agent`, `last_user` y `duties`, y `plan_url`), con `POST` entra igualmente y con `DELETE` la olvida; sin
+  entrada pendiente, 404 `base.entry_not_held`. Lo que cada app dice de un dispositivo sale de la consulta que
+  declara en `device_duties` de su `apps.py` (`base/device_duties.py`; Impresión, `printing.device.duties`), con el
+  contexto del sistema y solo si la app está encendida. El PIN y la placa son vistas de Django tras el CSRF, porque abren sesión (ninguna operación
   lo hace): `POST /auth/pin {person, pin, next}` y `POST /auth/badge {badge, next}` (`base/auth_views.py`), en este
   orden: freno por dirección (`PIN_ADDRESS_LIMIT`, 20 en 15 min), dispositivo compartido de un negocio que pregunta
   (403 `base.device_not_trusted`, `base.pin_not_offered`), freno por persona (`PIN_PERSON_LIMIT`, 5 en 5 min; la
