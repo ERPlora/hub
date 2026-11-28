@@ -7,11 +7,11 @@
 // minute and the 90 s are not waited for: `psql()` moves the receipt and the tablet's last news back. `a`'s photo gets
 // the Free plan's one device for this spec and is put back after. Captures at the three sizes. What it makes is
 // «e2e Signed out …», deleted before and after.
-import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
+import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { dropPlanFromPhoto, restorePhotoFrom } from './business';
-import { A, api, login, OWNER, psql, shown } from './helpers';
-import { fleetShots, forgetTagged, printHostHello } from './printing-helpers';
+import { A, api, psql, shown } from './helpers';
+import { fleetShots, forgetTagged, ownerOn, printHostHello, setUpFromItself, signedIn } from './printing-helpers';
 import { stamp } from './sale-helpers';
 
 test.describe.configure({ mode: 'serial' });
@@ -42,36 +42,6 @@ test.afterAll(() => {
   cleanUp();
 });
 
-/** `a`'s owner entering on a browser of their own, in Spanish: a new device of the hub, never another one's session. */
-async function ownerOn(browser: Browser, next: string): Promise<{ context: BrowserContext; page: Page }> {
-  const context = await browser.newContext({ baseURL: A, locale: 'es-ES' });
-  const page = await context.newPage();
-  await login(page, A, next, OWNER, { fresh: true });
-  // The entry sets the account's language; the pages opened after it are in Spanish.
-  await context.addCookies([{ name: 'django_language', value: 'es', domain: new URL(A).hostname, path: '/' }]);
-  return { context, page };
-}
-
-/** Sets the tablet up with `printer`, from the tablet itself (its `X-Device-Id`), as Devices does in the app. */
-async function setUpTablet(context: BrowserContext, printer: string): Promise<string> {
-  const host = new URL(A).hostname;
-  const csrf = (await context.cookies(A)).find((c) => c.name === 'csrftoken' && c.domain === host)?.value ?? '';
-  const res = await context.request.post(`${A}/api/printing/devices`, {
-    headers: { 'X-CSRFToken': csrf, Accept: 'application/json', 'X-Device-Id': TABLET },
-    data: { name: `${TAG} Barra ${RUN}`, printers: [printer] },
-  });
-  expect(res.status(), await res.text()).toBe(201);
-  const row = (await res.json()) as { id: string; signed_out: boolean };
-  expect(row.signed_out, 'just set up from the tablet: its session is open').toBe(false);
-  return row.id;
-}
-
-/** Whether the tablet's browser still has a session on `a`. */
-async function signedIn(context: BrowserContext): Promise<boolean> {
-  const me = await context.request.get(`${A}/api/me`, { headers: { Accept: 'application/json' } });
-  return ((await me.json()) as { user: unknown }).user !== null;
-}
-
 /** The tablet as if it went quiet 2 min ago, with the receipt waiting as long. */
 function quietForTwoMinutes(job: string): void {
   psql(`update printing_printdevice set last_seen_at = now() - interval '2 minutes' where key = encode(sha256('${TABLET}'::bytea), 'hex')`);
@@ -92,7 +62,7 @@ test('PRINTING-F01: the owner entering on a browser closes the tablet’s sessio
     });
     expect(created.status, JSON.stringify(created.data)).toBe(201);
     const printer = created.data.id;
-    const device = await setUpTablet(tablet.context, printer);
+    const device = await setUpFromItself(tablet.context, TABLET, `${TAG} Barra ${RUN}`, printer);
     const queued = await api<{ job: { id: string } }>(tablet.context, A, 'POST', '/printing/jobs', {
       document_type: 'receipt',
       document: { business_name: 'e2e', receipt_id: `T-${RUN}`, items: [{ name: 'Caña', quantity: 1, total: 2.5 }], total: 2.5 },
@@ -101,7 +71,7 @@ test('PRINTING-F01: the owner entering on a browser closes the tablet’s sessio
     });
     expect(queued.status, JSON.stringify(queued.data)).toBe(201);
 
-    // The owner opens the business on a browser: one device at a time, so the tablet's session ends.
+    // The owner opens the business on a browser and enters anyway: one device at a time, so the tablet's session ends.
     owner = await ownerOn(browser, '/printing/printers');
     expect(await signedIn(tablet.context), 'the tablet is out').toBe(false);
     quietForTwoMinutes(queued.data.job.id);
@@ -131,11 +101,12 @@ test('PRINTING-F01: the owner entering on a browser closes the tablet’s sessio
     });
 
     // On the tablet, its Access page says why it is out and waits; someone enters with their account again (still
-    // signed in on erplora.com, the trip comes straight back): it is no longer signed out, and, one device at a time,
-    // the browser is.
+    // signed in on erplora.com, the trip comes straight back) and, asked first, enters anyway: it is no longer signed
+    // out, and, one device at a time, the browser is.
     await tablet.page.goto(`${A}/printing/devices`);
     await expect(shown(tablet.page).getByTestId('access-notice')).toContainText('Sesión abierta en otro dispositivo');
     await shown(tablet.page).getByTestId('access-account').click();
+    await tablet.page.getByTestId('entry-hold-submit').click({ timeout: 60_000 });
     await expect(tablet.page).toHaveURL(`${A}/printing/devices`, { timeout: 60_000 });
     expect(await signedIn(tablet.context)).toBe(true);
     // Its app connects to print again, as after every entry: Printing notes the session it prints with now.

@@ -2,7 +2,7 @@
 // The way in of a business on the Free plan (one device at a time), two people and two browsers: the owner enters with
 // their erplora.com account on a first device (A), names themselves (the side menu takes the name at once) and chooses
 // a PIN in «My profile», names the device in Settings and sees it in use in System › «Usage and plan»; the employee enters with theirs on a till (B), which asks them to create their PIN and ends A's
-// session (the plan covers one device). On B: sign out (the PIN pad), a wrong and a right PIN, a badge, «Switch user»
+// session (the plan covers one device) once they enter anyway. On B: sign out (the PIN pad), a wrong and a right PIN, a badge, «Switch user»
 // over the screen in use, the idle lock, a session that ends, removing the unused device and the one in hand. Fresh
 // accounts signed up on the SaaS's screens and a business created through its API, as the panel creates it
 // (base-session-revoke.spec.ts).
@@ -283,6 +283,9 @@ test('the employee enters on a till, creates their PIN there, and the first devi
     if (response.status() >= 400) refused.push(`${response.status()} ${response.request().method()} ${new URL(response.url()).pathname}`);
   });
   await till.goto(`${origin}/`);
+  // One device at a time: before entering, the till asks, naming the first device (BASE-F57), and the employee enters.
+  await expect(till.getByTestId('entry-hold')).toContainText('Another device will be signed out', { timeout: SAAS_STEP });
+  await till.getByTestId('entry-hold-submit').click();
   await expect(till).toHaveURL(`${origin}/pin/setup?next=%2F`, { timeout: SAAS_STEP });
   await expect(shown(till).getByTestId('pin-setup-step')).toHaveText('Choose a 4-digit PIN');
   await atEverySize(till, 'BASE-G54', async () => {

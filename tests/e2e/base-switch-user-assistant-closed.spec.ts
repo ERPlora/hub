@@ -41,10 +41,12 @@ async function whoIsIn(page: Page): Promise<string | null> {
 }
 
 /** `person` picks their face on the PIN pad on screen and enters with their PIN: the till is theirs. */
-async function entersWithPin(page: Page, person: 'owner' | 'employee'): Promise<void> {
+async function entersWithPin(page: Page, person: 'owner' | 'employee', { signsOut = false } = {}): Promise<void> {
   const [face, pin] = person === 'owner' ? ['e2e-switch-panel-owner', OWNER_PIN] : ['e2e-switch-panel-employee', EMPLOYEE_PIN];
   await shown(page).getByTestId('pin-face').filter({ hasText: face }).click();
   await pressPin(page, pin);
+  // Entering here signs another device out (one at a time on the Free plan): the till asks first (BASE-F57).
+  if (signsOut) await page.getByTestId('entry-hold-submit').click();
   await expect(page).toHaveURL(`${origin}/`);
   expect(await whoIsIn(page)).toMatch(new RegExp(face));
 }
@@ -81,7 +83,8 @@ test.beforeAll(async ({ browser }) => {
   await joinsAsEmployee(owner, employee, business);
   origin = STACK.hub(business.slug);
   // The owner, first in, gives themselves a PIN and a badge; the employee, entering after, is asked for theirs. One
-  // device at a time on the Free plan: the till signs in again, with the owner's PIN.
+  // device at a time on the Free plan: each entry asks before it signs the other device out, and enters anyway; the
+  // till signs in again, with the owner's PIN.
   await login(owner.page, origin, '/', owner.credentials);
   const pin = await api<{ set: boolean }>(owner.context, origin, 'POST', '/me/pin', { pin: OWNER_PIN });
   expect(pin.status, JSON.stringify(pin.data)).toBe(200);
@@ -89,6 +92,7 @@ test.beforeAll(async ({ browser }) => {
   expect(badge.status, JSON.stringify(badge.data)).toBe(200);
   const theirs = employee.page;
   await theirs.goto(`${origin}/`);
+  await theirs.getByTestId('entry-hold-submit').click({ timeout: 30_000 });
   await expect(theirs).toHaveURL(`${origin}/pin/setup?next=%2F`, { timeout: 30_000 });
   await pressPin(theirs, EMPLOYEE_PIN);
   await expect(shown(theirs).getByTestId('pin-setup-step')).toHaveText('Confirm your PIN');
@@ -97,7 +101,7 @@ test.beforeAll(async ({ browser }) => {
   till = owner.page;
   await till.goto(`${origin}/`);
   await expect(till).toHaveURL(/\/login(\?|$)/);
-  await entersWithPin(till, 'owner');
+  await entersWithPin(till, 'owner', { signsOut: true });
 });
 
 test.afterAll(async () => {
