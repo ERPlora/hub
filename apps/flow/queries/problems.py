@@ -6,7 +6,7 @@ from typing import Any
 from django.utils.translation import gettext_lazy as _
 from live.context import Scope
 
-from apps.flow import document
+from apps.flow import document, phrasing
 from base import assistant as hub_assistant
 from apps.flow.models import Secret
 
@@ -45,6 +45,15 @@ def _app_name(label: str) -> str:
     return str(installed_apps()[label].verbose_name)
 
 
+def _action(name: str) -> str:
+    """The operation ``name`` as the screens name it, in the language of the refusal."""
+    return phrasing.action_words(name, phrasing.current())
+
+
+def _event(name: str) -> str:
+    return phrasing.event_label(name, phrasing.current())
+
+
 def operation_problem(  # noqa: PLR0911
     scope: Scope, name: str, kind: str | None = None, *, asking: bool = False
 ) -> tuple[str, str] | None:
@@ -54,21 +63,21 @@ def operation_problem(  # noqa: PLR0911
     if name.startswith(document.HTTP_GRANT) and kind is None:
         address = name[len(document.HTTP_GRANT) :]
         if document.origin(address) != address:
-            return "invalid_payload", str(BAD_HTTP_GRANT) % {"name": name}
+            return "invalid_payload", str(BAD_HTTP_GRANT) % {"name": address}
         return None
     op = grantable_operations(scope).get(name)
     if op is None:
         off = _grantable_of(installed_apps()).get(name)
         if off is not None:
-            return "invalid_payload", str(OFF_ACTION) % {"name": name, "app": _app_name(off.app_label)}
-        return "invalid_payload", str(UNKNOWN_ACTION) % {"name": name}
+            return "invalid_payload", str(OFF_ACTION) % {"name": _action(name), "app": _app_name(off.app_label)}
+        return "invalid_payload", str(UNKNOWN_ACTION) % {"name": _action(name)}
     if needs_a_person(op) and not (asking and asks_first(op)):
         message = ASK_FIRST_ONLY if kind is None and asks_first(op) else HIGH_RISK
-        return HIGH_RISK_CODE, str(message) % {"name": name}
+        return HIGH_RISK_CODE, str(message) % {"name": _action(name)}
     if kind == "command" and op.kind != "command":
-        return "invalid_payload", str(NOT_AN_ACTION) % {"name": name}
+        return "invalid_payload", str(NOT_AN_ACTION) % {"name": _action(name)}
     if kind == "query" and op.kind != "query":
-        return "invalid_payload", str(NOT_A_READ) % {"name": name}
+        return "invalid_payload", str(NOT_A_READ) % {"name": _action(name)}
     return None
 
 
@@ -81,9 +90,9 @@ def catalog_problems(scope: Scope, trigger: Any, steps: list[Any]) -> tuple[dict
     if trigger is not None and trigger.kind == "event" and trigger.event not in catalog_events(scope):
         off = _events_of(installed_apps()).get(trigger.event)
         problems["trigger.event"] = (
-            str(OFF_EVENT) % {"name": trigger.event, "app": str(off.verbose_name)}
+            str(OFF_EVENT) % {"name": _event(trigger.event), "app": str(off.verbose_name)}
             if off is not None
-            else str(UNKNOWN_EVENT) % {"name": trigger.event}
+            else str(UNKNOWN_EVENT) % {"name": _event(trigger.event)}
         )
     kept = None
     for index, step in enumerate(steps):
@@ -103,7 +112,7 @@ def catalog_problems(scope: Scope, trigger: Any, steps: list[Any]) -> tuple[dict
             for name in step.tools:
                 problem = operation_problem(scope, name, asking=step.mode == "ask")
                 if problem is None and not hub_assistant.tools.is_tool(grantable_operations(scope)[name]):
-                    problem = ("invalid_payload", str(NOT_FOR_THE_ASSISTANT) % {"name": name})
+                    problem = ("invalid_payload", str(NOT_FOR_THE_ASSISTANT) % {"name": _action(name)})
                 if problem is not None:
                     problem_code, problems[f"steps.{index}.tools"] = problem
                     code = HIGH_RISK_CODE if problem_code == HIGH_RISK_CODE else code

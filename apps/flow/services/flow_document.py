@@ -10,7 +10,7 @@ from live.context import OperationContext
 from live.errors import InvalidPayload
 from live.outbox import record_event
 
-from apps.flow import document, events, recipes
+from apps.flow import document, events, phrasing, recipes
 from apps.flow.models import Flow
 from apps.flow.queries.problems import catalog_problems
 from base.business import business_zone
@@ -58,10 +58,11 @@ def _taken_off(ctx: OperationContext, flow: Flow, trigger: Any, steps: list[Any]
     if fixed is None:
         return
     problems: dict[str, str] = {}
+    said = phrasing.current()
     if trigger is not None and trigger.kind == "event" and trigger.event == fixed["event"]:
         gone = next((path for path in fixed["filter"] if path not in (trigger.filter or {})), None)
         if gone is not None:
-            problems["trigger.filter"] = str(FIXED_CLAUSE) % {"app": fixed["app_name"], "field": gone}
+            problems["trigger.filter"] = str(FIXED_CLAUSE) % {"app": fixed["app_name"], "field": phrasing.path_label(gone, said)}
     for index, step in enumerate(steps or []):
         wanted = fixed["pinned"].get(step.id) if step.kind == "assistant" else None
         for tool, fields in (wanted or {}).items():
@@ -69,7 +70,7 @@ def _taken_off(ctx: OperationContext, flow: Flow, trigger: Any, steps: list[Any]
             gone = next((field for field in fields if _blank(have.get(field))), None)
             if tool in step.tools and gone is not None:
                 problems[f"steps.{index}.pinned"] = str(FIXED_PIN) % {
-                    "app": fixed["app_name"], "field": gone, "name": tool
+                    "app": fixed["app_name"], "field": phrasing.field_label(gone, said), "name": phrasing.action_words(tool, said)
                 }
                 break
     if problems:

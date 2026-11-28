@@ -265,20 +265,20 @@ def test_a_step_without_fixed_data_is_saved_as_before():
     [
         (
             {UPDATE: {"on_behalf_of": "input.customer"}},
-            "«reservation.reservation.update» has fixed data but the assistant may not use it: add it to what it may "
+            "«Change a reservation» has fixed data but the assistant may not use it: add it to what it may "
             "use or remove its fixed data.",
         ),
         (
             {CANCEL: {"customer_id": "input.customer"}},
-            "«customer_id» is no datum of «reservation.reservation.cancel».",
+            "«Customer» is no datum of «Cancel a reservation».",
         ),
         (
             {CANCEL: {"on_behalf_of": ""}},
-            "Give «on_behalf_of» of «reservation.reservation.cancel» a value, or remove it.",
+            "Give «On behalf of the customer» of «Cancel a reservation» a value, or remove it.",
         ),
         (
             {CANCEL: {"on_behalf_of": "  "}},
-            "Give «on_behalf_of» of «reservation.reservation.cancel» a value, or remove it.",
+            "Give «On behalf of the customer» of «Cancel a reservation» a value, or remove it.",
         ),
     ],
 )

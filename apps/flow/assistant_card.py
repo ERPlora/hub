@@ -2,7 +2,6 @@
 name, when it starts and each step, in the words the Automations list and editor say them (``phrasing``), never the
 codes of its definition. A normal card's line shows only its first three data."""
 
-from django.utils import translation
 from django.utils.translation import gettext, gettext_noop
 from live.context import OperationContext
 from pydantic import ValidationError
@@ -52,7 +51,7 @@ def _said_at(fields: list[dict], name: str, *within: str) -> str:
 def _in_words(fields: list[dict], given: dict, at: str, dropped: tuple[str, ...]) -> list[dict]:
     """``given``: the trigger and the steps the write takes, each said when it comes."""
     steps = given.get("steps") or []
-    said = phrasing.Phrasing((translation.get_language() or "en").split("-")[0], tuple(steps))
+    said = phrasing.current(steps)
     computed = []
     if "trigger" in given:
         when = phrasing.describe_trigger(given["trigger"], said, at)

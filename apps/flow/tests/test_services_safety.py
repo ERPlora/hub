@@ -49,7 +49,7 @@ def test_saving_a_step_that_needs_a_person_is_refused_with_its_code():
         run("flow.flow.create", {"steps": [VOID]})
     assert refused.value.code == "flow.high_risk"
     assert refused.value.fields == {
-        "steps.0.operation": "«sale.order.void» needs a person in front: an automation cannot do it."
+        "steps.0.operation": "«void · Sales & POS (order)» needs a person in front: an automation cannot do it."
     }
 
 
