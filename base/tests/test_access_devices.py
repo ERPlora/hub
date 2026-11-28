@@ -4,8 +4,9 @@
   PIN, 30 days); the sessions open from now on follow it, the open one keeps its end.
 - The administrators see the devices someone entered from (never their token), name them, remove a lost one
   (its sessions end at once and the PIN stops working on it) and remove at once those nobody used in 30 days.
-- A plan that covers N devices (``plan.max_devices`` of the SaaS's photo) ends, at each entry, the sessions of
-  the other devices past the N - 1 most recent; each of them says why at its next way in.
+- A plan that covers N devices (``plan.max_devices`` of the SaaS's photo) ends, at each entry the person confirms
+  (``base.entry_views``), the sessions of the other devices past the N - 1 most recent; each of them says why at its
+  next way in.
 - BASE-F40: «Usage and plan» counts the devices in use the way that cap does: those with a session open on
   this hub.
 
@@ -32,6 +33,7 @@ from base.queries.devices import ended_by_the_device_limit
 from base.tenancy.context import use_hub
 from base.tests.test_access_account import enter
 from base.tests.test_auth_views import A, B, HOST, ON_HUB_A
+from base.tests.test_entry_views import enter_anyway
 
 pytestmark = ON_HUB_A
 
@@ -212,6 +214,7 @@ class TestThePlanCoversOneDevice:
         first, second = Client(), Client()
         enter(first)
         enter(second)
+        enter_anyway(second)
         assert first.get("/api/me", HTTP_HOST=HOST).json()["user"] is None
         assert second.get("/api/me", HTTP_HOST=HOST).json()["user"] is not None
         with use_hub(hub_a):
@@ -225,6 +228,7 @@ class TestThePlanCoversOneDevice:
         enter(client)
         other = Client()
         enter(other)
+        enter_anyway(other)
         enter(other)
         assert other.get("/api/me", HTTP_HOST=HOST).json()["user"] is not None
         assert Session.objects.count() == 1
@@ -243,6 +247,7 @@ class TestThePlanCoversOneDevice:
         enter(oldest)
         enter(newer)
         enter(entering)
+        enter_anyway(entering)
         assert oldest.get("/api/me", HTTP_HOST=HOST).json()["user"] is None
         assert newer.get("/api/me", HTTP_HOST=HOST).json()["user"] is not None
 
@@ -251,6 +256,7 @@ class TestThePlanCoversOneDevice:
         first, second = Client(), Client()
         enter(first)
         enter(second)
+        enter_anyway(second)
 
         def device_of(client) -> TrustedDevice:
             return TrustedDevice.objects.get(token_digest=access.token_digest(client.cookies[access.DEVICE_COOKIE].value))
@@ -260,6 +266,7 @@ class TestThePlanCoversOneDevice:
             # What the apps ask (Printing, for the device that prints): the devices the cap left without a session.
             assert list(ended_by_the_device_limit()) == [evicted.pk]
         enter(first)
+        enter_anyway(first)
         with use_hub(hub_a):
             assert TrustedDevice.objects.get(pk=evicted.pk).ended_reason == ""
             # One device at a time: entering on the first one again leaves the second one without its session.

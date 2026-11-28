@@ -30,6 +30,7 @@ address is locked out; it is not counted, nor what fails on the platform's side 
 after a good code (a role or a user that cannot enter here).
 """
 
+import dataclasses
 import json
 import logging
 import math
@@ -51,7 +52,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST, require_safe
 from live.errors import OperationError
 
-from base import access, auth, platform_hub, queries, services
+from base import access, auth, entry_hold, platform_hub, queries, services
 from base.services import demos, sessions, support_entry
 from base.chosen_language import supported_language, with_language_cookie
 from base.models import Membership
@@ -130,18 +131,25 @@ def auth_callback(request: HttpRequest) -> HttpResponse:
     result = auth.redeem_code(request.POST.get("code"), slug)
     if not result.ok:
         return (result.refused and _refused_attempt(request)) or auth.login_redirect(slug, next_path, error=result.error)
-    refused = _open_session(request, result.user, slug, next_path)
-    if refused is not None:
-        return refused
-    landing = _choose_a_pin_first(request, next_path, slug)
-    # The language chosen in «My profile», else the account's on erplora.com.
-    language = queries.profile.chosen_language(request.user) or result.user.locale
-    return with_device(request, auth.forget_state(_with_language(HttpResponseRedirect(landing), language)))
+    answer = _open_session(request, result.user, slug, next_path)
+    if answer is not None:
+        return answer
+    landing, language = account_landing(request, result.user, slug, next_path)
+    return with_device(request, auth.forget_state(with_language(HttpResponseRedirect(landing), language)))
+
+
+def account_landing(request: HttpRequest, user: auth.RedeemedUser, slug: str, next_path: str) -> tuple[str, str]:
+    """Where an entry with the account lands (:func:`_choose_a_pin_first`) and in which language: the one chosen in
+    «My profile», else the account's on erplora.com."""
+    return _choose_a_pin_first(request, next_path, slug), queries.profile.chosen_language(request.user) or user.locale
 
 
 def _open_session(request: HttpRequest, user: auth.RedeemedUser, slug: str, next_path: str) -> HttpResponse | None:
     """The session of the code's person on ``slug``: a member's, or ERPlora's support's; else the response that
-    refuses it."""
+    refuses it, or the Access page holding a member's entry that would sign another device out (``base.entry_hold``)."""
+    if user.role != Membership.SUPPORT and entry_hold.leaves_others_out(request, slug):
+        entry_hold.hold(request, slug, {"kind": entry_hold.ACCOUNT, "user": dataclasses.asdict(user), "next": next_path})
+        return auth.forget_state(with_language(HttpResponseRedirect(held_page(next_path)), user.locale))
     try:
         if user.role == Membership.SUPPORT:
             support_entry.open_support_session(request, user, slug)
@@ -177,7 +185,7 @@ def _demo_callback(request: HttpRequest, hub, next_path: str) -> HttpResponseRed
     except sessions.InactiveUser:
         logger.warning("Demo login on %r refused: its owner was deactivated.", hub.slug)
         return auth.forget_state(HttpResponseRedirect(auth.demo_failed_url()))
-    return auth.forget_state(_with_language(HttpResponseRedirect(next_path), redeemed.language))
+    return auth.forget_state(with_language(HttpResponseRedirect(next_path), redeemed.language))
 
 
 def _refused_attempt(request: HttpRequest) -> HttpResponse | None:
@@ -223,7 +231,7 @@ def _admin_callback(request: HttpRequest) -> HttpResponse:
         logger.warning("Hub admin entry refused: the hub's user %r is deactivated.", result.user.user_id)
         return HttpResponseRedirect(auth.admin_hubs_url(USER_INACTIVE))
     logger.info("Hub admin session opened for SaaS user %r (%s) on hub %r.", result.user.user_id, result.user.role, slug)
-    return auth.forget_state(_with_language(HttpResponseRedirect(next_path), result.user.locale))
+    return auth.forget_state(with_language(HttpResponseRedirect(next_path), result.user.locale))
 
 
 def admin_hub_slug(value: str | None) -> str | None:
@@ -241,7 +249,7 @@ def _hub_slug(value: str) -> str | None:
         return None
 
 
-def _with_language(response: HttpResponse, locale: str) -> HttpResponse:
+def with_language(response: HttpResponse, locale: str) -> HttpResponse:
     """``response`` with the language cookie of ``locale`` when the Hub has that language."""
     language = supported_language(locale)
     if language is not None:
@@ -289,6 +297,13 @@ PIN_SETUP_PAGE = "/pin/setup"
 #: What the Access page tells (``?notice=``): the session ended, or another device's entry ended it.
 NOTICE_ENDED = "ended"
 NOTICE_DEVICE_LIMIT = "device_limit"
+#: The PIN pad's answer to an entry held back because it would sign another device out (``/auth/entry`` goes on).
+ENTRY_HELD = "base.entry_held"
+
+
+def held_page(next_path: str) -> str:
+    """The Access page of an entry held back (``base.entry_hold``): it says which devices it would sign out."""
+    return f"{ACCESS_PAGE}?{urlencode({'entry': 'held', 'next': next_path})}"
 
 
 def way_in(request: HttpRequest, next_path: str) -> HttpResponseRedirect:
@@ -308,6 +323,9 @@ def access_page_url(request: HttpRequest, next_path: str) -> str | None:
     entry ended this one (the plan covers fewer devices). Never on a demo's host."""
     if _is_demo(request):
         return None
+    entry = entry_hold.held(request, HostScopeResolver().resolve(request).key)
+    if entry is not None:
+        return held_page(entry["next"])
     notice = _notice(request)
     if notice == NOTICE_DEVICE_LIMIT or queries.access.pin_door_open(request, HostScopeResolver().resolve(request).key):
         return f"{ACCESS_PAGE}?{urlencode({'next': next_path, **({'notice': notice} if notice else {})})}"
@@ -377,7 +395,7 @@ def auth_pin(request: HttpRequest) -> HttpResponse:
     if user is None:
         access.PIN_PERSON_LIMIT.failed(slug, person)
         access.PIN_ADDRESS_LIMIT.failed(slug, client_key(request))
-        return _refused(401, "base.pin_incorrect", gettext("Wrong PIN."))
+        return refused(401, "base.pin_incorrect", gettext("Wrong PIN."))
     access.PIN_PERSON_LIMIT.clear(slug, person)
     return _entered(request, user, device, SessionOwner.Credential.PIN, slug, body)
 
@@ -392,35 +410,45 @@ def _device_door(request: HttpRequest):
     except ValueError:
         body = None
     if not isinstance(body, dict):
-        return _refused(422, "base.invalid_payload", gettext("The request could not be read."))
+        return refused(422, "base.invalid_payload", gettext("The request could not be read."))
     wait = access.PIN_ADDRESS_LIMIT.wait(slug, client_key(request))
     if wait:
         return _pin_too_many(wait)
     device = queries.devices.device_of(request)
     if device is None:
-        return _refused(
+        return refused(
             403,
             "base.device_not_trusted",
             gettext("This device does not work with a PIN yet. Sign in once here with your account and from then on it will."),
         )
     if not access.pin_offered(device.mode, queries.access.access_settings().pin_policy):
-        return _refused(403, "base.pin_not_offered", gettext("This device does not ask for a PIN: sign in with your account."))
+        return refused(403, "base.pin_not_offered", gettext("This device does not ask for a PIN: sign in with your account."))
     return slug, device, body
 
 
 def _entered(request: HttpRequest, user, device, credential: str, slug: str, body: dict) -> HttpResponse:  # noqa: PLR0913, PLR0917
+    next_path = safe_next(body.get("next"))
+    if entry_hold.leaves_others_out(request, slug):
+        entry = {"kind": entry_hold.DEVICE, "username": user.get_username(), "device": str(device.pk), "next": next_path}
+        entry_hold.hold(request, slug, {**entry, "credential": credential})
+        return refused(409, ENTRY_HELD, gettext("Entering here would sign another device of the business out."))
+    return enter_on_device(request, user, device, credential, next_path)
+
+
+def enter_on_device(request: HttpRequest, user, device, credential: str, next_path: str) -> JsonResponse:
+    """The session of ``user`` on the hub's ``device`` with its PIN or its badge, and where it goes, in its language."""
     services.devices.open_session_on_device(request, user, device, credential)
-    response = JsonResponse({"next": safe_next(body.get("next"))})
-    return _with_language(response, queries.profile.language_of(user, slug))
+    slug = HostScopeResolver().resolve(request).key
+    return with_language(JsonResponse({"next": next_path}), queries.profile.language_of(user, slug))
 
 
-def _refused(status: int, code: str, message: str) -> JsonResponse:
+def refused(status: int, code: str, message: str) -> JsonResponse:
     error = OperationError(message, code=code, status=status)
     return JsonResponse(error.envelope(), status=error.status)
 
 
 def _pin_too_many(wait: int) -> JsonResponse:
-    response = _refused(429, "base.too_many_attempts", services.devices.too_many_message(wait, gettext("Too many wrong attempts.")))
+    response = refused(429, "base.too_many_attempts", services.devices.too_many_message(wait, gettext("Too many wrong attempts.")))
     response["Retry-After"] = str(wait)
     return response
 
@@ -442,7 +470,7 @@ def auth_badge(request: HttpRequest) -> HttpResponse:
     if user is None:
         access.PIN_PERSON_LIMIT.failed(slug, "badge", card)
         access.PIN_ADDRESS_LIMIT.failed(slug, client_key(request))
-        return _refused(
+        return refused(
             401, "base.badge_unknown", gettext("That badge opens nothing here. Enter with your PIN or ask an administrator.")
         )
     access.PIN_PERSON_LIMIT.clear(slug, "badge", card)

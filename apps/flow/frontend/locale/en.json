@@ -2710,6 +2710,8 @@
       "printers": "Printers",
       "this_device": "This device",
       "signed_out": "Session closed by the plan's device limit",
+      "devices": "Devices",
+      "duties": "What it does",
       "last_seen_at": "Last seen",
       "registered_at": "Set up at",
       "registered_by": "Set up by",

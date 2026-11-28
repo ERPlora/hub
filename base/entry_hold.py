@@ -1,0 +1,63 @@
+"""An entry held back while the person decides, because it would sign another device of the business out: its plan
+covers no more devices at a time (BASE-F57).
+
+What would open the session waits in this browser's session for five minutes, for ``/auth/entry``
+(``base.entry_views``) to enter anyway or leave it. On a browser nobody is signed in on, that session lives just as
+long and leaving the entry empties it, so its cookie goes too; over someone's session (a till's «Switch user») it
+neither shortens nor ends that session.
+"""
+
+import datetime as dt
+
+from django.http import HttpRequest
+from django.utils import timezone
+
+from base import queries
+
+#: Where the session keeps the held entry.
+HELD_ENTRY_KEY = "held_entry"
+#: How long the person has to decide.
+HOLD_SECONDS = 300
+#: The two kinds of entry held: with the account (erplora.com's code) and on a device (its PIN or its badge).
+ACCOUNT = "account"
+DEVICE = "device"
+
+
+def leaves_others_out(request: HttpRequest, slug: str) -> bool:
+    """Whether an entry on this browser's device would sign another device of the business out now."""
+    device = queries.devices.device_of(request)
+    return bool(queries.devices.left_out_by_an_entry(slug, device))
+
+
+def hold(request: HttpRequest, slug: str, entry: dict) -> None:
+    """Keep ``entry`` (what opens its session, JSON) for :data:`HOLD_SECONDS` on ``slug``."""
+    until = timezone.now() + dt.timedelta(seconds=HOLD_SECONDS)
+    request.session[HELD_ENTRY_KEY] = {**entry, "hub": slug, "until": until.isoformat()}
+    if not request.user.is_authenticated:
+        request.session.set_expiry(HOLD_SECONDS)
+
+
+def held(request: HttpRequest, slug: str) -> dict | None:
+    """The entry this browser holds on ``slug`` and still in time, else ``None``."""
+    entry = request.session.get(HELD_ENTRY_KEY)
+    if not isinstance(entry, dict) or entry.get("hub") != slug:
+        return None
+    if dt.datetime.fromisoformat(entry["until"]) <= timezone.now():
+        return None
+    return entry
+
+
+def take(request: HttpRequest, slug: str) -> dict | None:
+    """The held entry (:func:`held`), forgotten: it opens one session at most."""
+    entry = held(request, slug)
+    if entry is not None:
+        del request.session[HELD_ENTRY_KEY]
+    return entry
+
+
+def leave(request: HttpRequest) -> None:
+    """Forget the held entry; on a browser nobody is signed in on, with the whole session."""
+    if request.user.is_authenticated:
+        request.session.pop(HELD_ENTRY_KEY, None)
+    else:
+        request.session.flush()
