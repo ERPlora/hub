@@ -708,7 +708,8 @@
         "lastUser": "{name}, lo usó por última vez {person}",
         "enter": "Entrar aquí",
         "checking": "Comprobando qué dispositivos están en uso…",
-        "failed": "No se pudo conectar con el negocio. Comprueba la conexión e inténtalo de nuevo."
+        "failed": "No se pudo conectar con el negocio. Comprueba la conexión e inténtalo de nuevo.",
+        "gone": "Aquí ya no hay ninguna entrada pendiente: vuelve a entrar."
       }
     },
     "pinSetup": {

@@ -708,7 +708,8 @@
         "lastUser": "{name}, last used by {person}",
         "enter": "Enter here",
         "checking": "Checking which devices are in use…",
-        "failed": "Could not reach the business. Check the connection and try again."
+        "failed": "Could not reach the business. Check the connection and try again.",
+        "gone": "There is no entry waiting here any more: enter again."
       }
     },
     "pinSetup": {

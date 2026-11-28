@@ -13,7 +13,7 @@ const inDoc = (testid: string) => document.querySelector<HTMLElement>(`[data-tes
 
 const TABLET = { name: 'Bar tablet', agent: 'Chrome · Android', last_user: 'Ana', duties: ['Prints on Bar, Kitchen'] };
 const LAPTOP = { name: '', agent: 'Firefox · Windows', last_user: '', duties: [] };
-const HELD: HeldEntry = { covered: 1, devices: [TABLET], plan_url: 'https://erplora.example/store/plans' };
+const HELD: HeldEntry = { held: true, covered: 1, devices: [TABLET], plan_url: 'https://erplora.example/store/plans' };
 
 async function shown(props: Record<string, unknown>, locale: 'en' | 'es' = 'en') {
   const mounted = await mountBase(EntryHoldDialog, { props: { open: true, pending: false, error: null, ...props }, locale });

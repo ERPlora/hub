@@ -1,10 +1,10 @@
 """``/auth/entry``: an entry held back because it would sign another device of the business out, its plan covering no
 more devices at a time (``base.entry_hold``, BASE-F57).
 
-``GET`` says which devices it would sign out, what each of them does for the apps (Printing: the printers it prints on)
-and how many devices the plan covers; ``POST`` enters anyway, as the entry would have; ``DELETE`` leaves it and signs
-nobody out. A Django view like the PIN pad's, because it opens a session (``login`` needs the request): JSON in and out,
-behind Django's CSRF check (the SPA's ``X-CSRFToken``).
+``GET`` says whether an entry is held and, if so, which devices it would sign out, what each of them does for the apps
+(Printing: the printers it prints on) and how many devices the plan covers; ``POST`` enters anyway, as the entry would
+have; ``DELETE`` leaves it and signs nobody out. A Django view like the PIN pad's, because it opens a session (``login``
+needs the request): JSON in and out, behind Django's CSRF check (the SPA's ``X-CSRFToken``).
 """
 
 from django.http import Http404, HttpRequest, HttpResponse, JsonResponse
@@ -30,7 +30,8 @@ def auth_entry(request: HttpRequest) -> HttpResponse:
         entry_hold.leave(request)
         return JsonResponse({})
     if request.method == "GET":
-        return _not_held() if entry_hold.held(request, slug) is None else JsonResponse(_signs_out(request, slug))
+        held = entry_hold.held(request, slug) is not None
+        return JsonResponse({"held": True, **_signs_out(request, slug)} if held else {"held": False})
     entry = entry_hold.take(request, slug)
     if entry is None:
         return _not_held()

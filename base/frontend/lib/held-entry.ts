@@ -21,9 +21,10 @@ export interface HeldDevice {
   duties: string[];
 }
 
-/** What `/auth/entry` says of the held entry: how many devices the plan covers, which it would sign out (the one
- *  entered on longest ago first) and where to cover more. */
+/** What `/auth/entry` says of the held entry: whether there is one still, how many devices the plan covers, which it
+ *  would sign out (the one entered on longest ago first) and where to cover more. */
 export interface HeldEntry {
+  held: boolean;
   covered: number | null;
   devices: HeldDevice[];
   plan_url: string;
@@ -33,18 +34,18 @@ export interface HeldEntry {
 const notHeld = (reason: unknown): reason is ApiError => reason instanceof ApiError && reason.code === ENTRY_NOT_HELD;
 
 /** The held entry of the Access page: `show` reads it (and goes straight in when nobody would be signed out any more),
- *  `enter` enters anyway with a full load, `leave` signs nobody out. An entry no longer held closes, its sentence in
- *  `gone`. */
+ *  `enter` enters anyway with a full load, `leave` signs nobody out. An entry no longer held (its five minutes passed)
+ *  closes, with `gone` for the Access page to say so. */
 export function useHeldEntry() {
   const open = ref(false);
   const entry = ref<HeldEntry | null>(null);
   const pending = ref(false);
   const error = ref<unknown>(null);
-  const gone = ref('');
+  const gone = ref(false);
 
   function failed(reason: unknown): void {
     pending.value = false;
-    if (notHeld(reason)) [open.value, gone.value] = [false, reason.message];
+    if (notHeld(reason)) [open.value, gone.value] = [false, true];
     else error.value = reason;
   }
 
@@ -58,11 +59,12 @@ export function useHeldEntry() {
   }
 
   async function show(): Promise<void> {
-    [open.value, entry.value, pending.value, error.value, gone.value] = [true, null, true, null, ''];
+    [open.value, entry.value, pending.value, error.value, gone.value] = [true, null, true, null, false];
     try {
       const answer = (await doorRequest({ method: 'GET', path: ENTRY_PATH })) as unknown as HeldEntry;
-      if (!answer.devices?.length) return await enter();
-      [entry.value, pending.value] = [answer, false];
+      if (!answer.held) [open.value, gone.value] = [false, true];
+      else if (!answer.devices?.length) return await enter();
+      [entry.value, pending.value] = [answer.held ? answer : null, false];
     } catch (reason) {
       failed(reason);
     }

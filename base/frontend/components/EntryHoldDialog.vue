@@ -17,10 +17,11 @@ const { t } = useBaseI18n();
 const { isWeb } = useSurface();
 
 const count = computed(() => props.entry?.devices.length || 1);
-const message = computed(() => {
-  if (!props.entry) return t('base.access.held.checking');
-  return `${t('base.access.held.covers', { n: props.entry.covered ?? 1 })} ${t('base.access.held.signsOut', { n: count.value })}`;
-});
+// While it reads which devices, it says so; then how many the plan covers (closed by «Upgrade plan» on the web) and,
+// right above the devices it names, what entering does to them.
+const covers = computed(() =>
+  props.entry ? t('base.access.held.covers', { n: props.entry.covered ?? 1 }) : t('base.access.held.checking'),
+);
 
 function consequence(device: HeldDevice): ConfirmConsequence {
   const name = device.name || device.agent || t('base.devices.unnamed');
@@ -50,13 +51,9 @@ const refusal = computed<FormModalError | null>(() => {
     @cancel="emit('cancel')"
   >
     <p class="entry-hold__text">
-      {{ message }}
-    </p>
-    <p
-      v-if="isWeb && entry?.plan_url"
-      class="entry-hold__text"
-    >
+      {{ covers }}
       <a
+        v-if="isWeb && entry?.plan_url"
         class="entry-hold__upgrade"
         data-testid="entry-hold-upgrade"
         :href="entry.plan_url"
@@ -64,6 +61,12 @@ const refusal = computed<FormModalError | null>(() => {
         rel="noopener"
         @click="openExternalLink(entry.plan_url, $event)"
       >{{ t('base.access.notice.upgrade') }}</a>
+    </p>
+    <p
+      v-if="entry"
+      class="entry-hold__text"
+    >
+      {{ t('base.access.held.signsOut', { n: count }) }}
     </p>
   </ConfirmDialog>
 </template>

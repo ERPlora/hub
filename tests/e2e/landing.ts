@@ -11,7 +11,8 @@ export const sameAddress = (one: string, other: string): boolean => new URL(one)
 export const heldEntry = (url: URL): boolean => url.pathname === '/login' && url.searchParams.get('entry') === 'held';
 
 /** «Enter here» of the question an entry held back asks: the hub is up, asking before it lets the person in. */
-export const heldQuestion = (page: Page): Locator => page.getByTestId('entry-hold-submit');
+export const HELD_QUESTION = '[data-testid=entry-hold-submit]';
+const heldQuestion = (page: Page): Locator => page.locator(HELD_QUESTION);
 
 /** What a login back from the SaaS waits for: `target`, or the Access page holding its entry back. */
 export const landedOrHeld =

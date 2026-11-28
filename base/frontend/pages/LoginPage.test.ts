@@ -217,7 +217,7 @@ describe('LoginPage — what happened', () => {
 
 describe('LoginPage — an entry that would sign another device out (BASE-F57)', () => {
   const TABLET = { name: 'Bar tablet', agent: 'Chrome · Android', last_user: 'Ana', duties: ['Prints on Bar'] };
-  const HELD = { covered: 1, devices: [TABLET], plan_url: 'https://erplora.example/store/plans' };
+  const HELD = { held: true, covered: 1, devices: [TABLET], plan_url: 'https://erplora.example/store/plans' };
   const dialog = () => document.querySelector<HTMLElement>('[data-testid="entry-hold"]');
 
   it('back from erplora.com with the entry held, it asks first, naming the device and what it prints', async () => {
@@ -256,9 +256,15 @@ describe('LoginPage — an entry that would sign another device out (BASE-F57)',
   });
 
   it('an entry that waited too long says so on the Access page, which lets the person enter again', async () => {
-    door.doorRequest.mockRejectedValue(new ApiError(404, 'base.entry_not_held', 'There is no entry waiting here any more: enter again.'));
+    door.doorRequest.mockResolvedValue({ held: false });
     const { wrapper } = await login([NO_PIN], '/login?entry=held&next=%2Fsale%2Fpos');
-    expect(wrapper.get('[data-testid="access-entry-gone"]').text()).toContain('There is no entry waiting here any more');
+    expect(wrapper.get('[data-testid="access-entry-gone"]').text()).toBe('There is no entry waiting here any more: enter again.');
     expect(wrapper.find('[data-testid="access-account"]').exists()).toBe(true);
+  });
+
+  it('says it in Spanish too', async () => {
+    door.doorRequest.mockResolvedValue({ held: false });
+    const { wrapper } = await login([NO_PIN], '/login?entry=held&next=%2Fsale%2Fpos', 'es');
+    expect(wrapper.get('[data-testid="access-entry-gone"]').text()).toBe('Aquí ya no hay ninguna entrada pendiente: vuelve a entrar.');
   });
 });

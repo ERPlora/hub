@@ -28,7 +28,7 @@ import {
 import { turnOffRecorded, turnOnRecording } from './apps-turned-on';
 import { movingInPage, repeatedTop } from './detectors';
 import { hubDatabases, plan } from './hub-databases';
-import { heldQuestion, landedOrHeld, onToNext, sameAddress } from './landing';
+import { HELD_QUESTION, landedOrHeld, onToNext, sameAddress } from './landing';
 import { mailDirFrom, readMailCode } from './mail';
 import { withRetry } from './retry';
 import { STACK } from './stack';
@@ -612,8 +612,8 @@ function watchTrip(page: Page, origin: string): TripWatch {
 const isTimeout = (error: unknown): boolean => error instanceof Error && error.name === 'TimeoutError';
 
 /**
- * Waits for the hub at `origin` to mount its shell in `page` (`topbarApps` attached): `'hub'`. With `orSaas`, the
- * SaaS is an answer too, as soon as the page is there (`'saas'`: the hub's gate sent it there to sign in). It waits
+ * Waits for the hub at `origin` to mount its shell in `page` (`topbarApps` attached), or to ask before an entry
+ * (landing.ts): `'hub'`. With `orSaas`, the SaaS is an answer too, as soon as it is there (`'saas'`: sent to sign in). It waits
  * as long as the test has (`loginTimeout`), and fails at once on what says the shell is not coming: what `trip` saw, or
  * the page at an address that is neither this hub nor, with `orSaas`, the SaaS (Chrome's error page among them).
  *
@@ -644,8 +644,9 @@ async function shellOrSaas(
   page.on('framenavigated', followed);
   went(page.url());
   try {
-    const shell = topbarApps(page)
-      .or(heldQuestion(page))
+    const shell = page
+      .locator(`${MY_APPS_DOOR}, ${HELD_QUESTION}`)
+      .first()
       .waitFor({ state: 'attached', timeout })
       .then(
         () => 'hub' as const,

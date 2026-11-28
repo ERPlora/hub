@@ -166,7 +166,7 @@ onBeforeUnmount(() => {
           class="access__notice"
           tone="warning"
           data-testid="access-entry-gone"
-          :heading="hold.gone"
+          :heading="t('base.access.held.gone')"
         />
 
         <section class="access__card">

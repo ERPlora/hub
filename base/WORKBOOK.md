@@ -4631,9 +4631,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   dejaría fuera a otro dispositivo no abre sesión: se guarda en la sesión del navegador, 5 minutos
   (`base/entry_hold.py`; en uno sin sesión, la sesión dura lo mismo y cancelar la vacía, así que se va su cookie), y
   la cuenta vuelve a `/login?entry=held`; el PIN y la placa responden 409 `base.entry_held`. `/auth/entry`
-  (`base/entry_views.py`, CSRF como el PIN) dice con `GET` qué dispositivos cerraría (`covered`, `devices` con
-  `name`, `agent`, `last_user` y `duties`, y `plan_url`), con `POST` entra igualmente y con `DELETE` la olvida; sin
-  entrada pendiente, 404 `base.entry_not_held`. Lo que cada app dice de un dispositivo sale de la consulta que
+  (`base/entry_views.py`, CSRF como el PIN) dice con `GET` si hay una pendiente (`held`) y qué dispositivos cerraría
+  (`covered`, `devices` con `name`, `agent`, `last_user` y `duties`, y `plan_url`), con `POST` entra igualmente y con
+  `DELETE` la olvida; `POST` sin entrada pendiente, 404 `base.entry_not_held`. Lo que cada app dice de un dispositivo sale de la consulta que
   declara en `device_duties` de su `apps.py` (`base/device_duties.py`; Impresión, `printing.device.duties`), con el
   contexto del sistema y solo si la app está encendida. El PIN y la placa son vistas de Django tras el CSRF, porque abren sesión (ninguna operación
   lo hace): `POST /auth/pin {person, pin, next}` y `POST /auth/badge {badge, next}` (`base/auth_views.py`), en este

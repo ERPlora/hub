@@ -9,7 +9,7 @@ const access = vi.hoisted(() => ({ leaveTo: vi.fn() }));
 vi.mock('./access', async (original) => ({ ...(await original<typeof import('./access')>()), ...access }));
 
 const TABLET = { name: 'Bar tablet', agent: 'Chrome · Android', last_user: 'Ana', duties: ['Prints on Bar'] };
-const HELD: HeldEntry = { covered: 1, devices: [TABLET], plan_url: 'https://erplora.example/store/plans' };
+const HELD: HeldEntry = { held: true, covered: 1, devices: [TABLET], plan_url: 'https://erplora.example/store/plans' };
 
 const notHeld = () => new ApiError(404, 'base.entry_not_held', 'There is no entry waiting here any more: enter again.');
 
@@ -63,11 +63,20 @@ describe('useHeldEntry', () => {
     expect(access.leaveTo).not.toHaveBeenCalled();
   });
 
-  it('an entry no longer held closes and says why on the Access page', async () => {
-    door.doorRequest.mockRejectedValueOnce(notHeld());
+  it('an entry no longer held closes, for the Access page to say so', async () => {
+    door.doorRequest.mockResolvedValueOnce({ held: false });
     const hold = useHeldEntry();
     await hold.show();
-    expect([hold.open.value, hold.gone.value]).toEqual([false, 'There is no entry waiting here any more: enter again.']);
+    expect([hold.open.value, hold.gone.value]).toEqual([false, true]);
+    expect(access.leaveTo).not.toHaveBeenCalled();
+  });
+
+  it('an entry that went while the question was open closes the same way', async () => {
+    door.doorRequest.mockResolvedValueOnce(HELD).mockRejectedValueOnce(notHeld());
+    const hold = useHeldEntry();
+    await hold.show();
+    await hold.enter();
+    expect([hold.open.value, hold.gone.value, hold.error.value]).toEqual([false, true, null]);
   });
 
   it('a list that could not be read leaves the choice open: the error, entering and leaving', async () => {
