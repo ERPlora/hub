@@ -5,13 +5,14 @@
 // sentence is fixed without rebuilding the line; there is no expression mode. «Insert data» asks the
 // editor's one picker (`pick`) and adds what it answers at the end. A datum that takes a closed list (a task's
 // priority, `options`) is chosen by the words of its values instead, or is one datum inserted in its place; a long
-// one (the countries) is searched by name.
+// one (the countries) is searched by name; a yes or a no is chosen as Yes or No and kept as one.
 import { Combo, type ComboOption } from '@erplora/ui/components';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed } from 'vue';
 
 import { usePhrasing } from '../composables/usePhrasing';
+import type { ValueOption } from '../lib/choices';
 import { partsToValue, type ValuePart, valueToParts } from '../lib/document';
 import { pathLabel } from '../lib/phrasing';
 import type { CatalogOut, Step } from '../operations';
@@ -28,8 +29,8 @@ const props = defineProps<{
   helper?: string;
   errorText?: string;
   required?: boolean;
-  /** The values of a closed list, with their words: chosen, never typed. */
-  options?: readonly { value: string; label: string }[];
+  /** The values of a closed list, or Yes and No, with their words: chosen, never typed. */
+  options?: readonly ValueOption[];
 }>();
 
 const emit = defineEmits<{ 'update:modelValue': [value: unknown] }>();
@@ -38,14 +39,17 @@ const phrasing = usePhrasing();
 /** A closed list that is empty or holds one of its values is chosen; a datum inserted, or a value it does not
  *  have (to be corrected), is a value as any other. */
 const choosing = computed(
-  () => !!props.options?.length && (props.modelValue === '' || props.modelValue == null || props.options.some((option) => option.value === String(props.modelValue))),
+  () => !!props.options?.length && (props.modelValue === '' || props.modelValue == null || props.options.some((option) => String(option.value) === String(props.modelValue))),
 );
+
+/** The value of the option chosen by its text in the list: a yes or a no stays one. */
+const chosenValue = (text: string): unknown => props.options?.find((option) => String(option.value) === text)?.value ?? text;
 
 /** Past this many values a closed list is searched by its names, in the order of the language, not scrolled. */
 const LONG_LIST = 12;
 const searching = computed(() => choosing.value && (props.options?.length ?? 0) > LONG_LIST);
 const searchOptions = computed<ComboOption[]>(() =>
-  (props.options ?? []).map((option) => ({ id: option.value, label: option.label })).sort((a, b) => a.label.localeCompare(b.label, phrasing.value.locale)),
+  (props.options ?? []).map((option) => ({ id: String(option.value), label: option.label })).sort((a, b) => a.label.localeCompare(b.label, phrasing.value.locale)),
 );
 const searched = computed(() => searchOptions.value.find((option) => option.id === String(props.modelValue)) ?? null);
 
@@ -111,7 +115,7 @@ async function insert(): Promise<void> {
       :placeholder="$t('flow.steps.chooseValue')"
       :error-text="errorText"
       :testid="`${testid}-search`"
-      @update:model-value="emit('update:modelValue', $event?.id ?? '')"
+      @update:model-value="emit('update:modelValue', $event ? chosenValue(String($event.id)) : '')"
     />
     <div
       v-else
@@ -126,12 +130,12 @@ async function insert(): Promise<void> {
         :aria-label="label"
         :placeholder="$t('flow.steps.chooseValue')"
         interface="popover"
-        @ion-change="emit('update:modelValue', String($event.detail.value))"
+        @ion-change="emit('update:modelValue', chosenValue(String($event.detail.value)))"
       >
         <IonSelectOption
           v-for="option in options"
-          :key="option.value"
-          :value="option.value"
+          :key="String(option.value)"
+          :value="String(option.value)"
         >
           {{ option.label }}
         </IonSelectOption>

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { phrasingIn } from '../__tests__/phrasing';
 import type { FieldOut } from '../operations';
-import { choiceLabel, choiceOptions } from './choices';
+import { choiceLabel, choiceOptions, fieldOptions } from './choices';
 
 const en = phrasingIn('en');
 const es = phrasingIn('es');
@@ -55,5 +55,23 @@ describe('the options of a closed list', () => {
       { value: 'urgent', label: 'Urgente' },
     ]);
     expect(choiceOptions('whatsapp_inbox.template.create', field('header_format', ['', 'TEXT', 'IMAGE']), es).map((option) => option.value)).toEqual(['TEXT', 'IMAGE']);
+  });
+});
+
+describe('the options of a datum', () => {
+  const typed = (name: string, type: string, choices: string[] = []): FieldOut => ({ name, type, required: false, description: '', choices });
+
+  it('of yes or no are Yes and No, kept as a yes and a no', () => {
+    expect(fieldOptions('appointment.appointment.reschedule', typed('on_behalf_of_customer', 'boolean'), es)).toEqual([
+      { value: true, label: 'Sí' },
+      { value: false, label: 'No' },
+    ]);
+  });
+
+  it('of a closed list are its values by their words, and of any other kind there are none', () => {
+    expect(fieldOptions('appointment.appointment.create', typed('source', 'choice', ['staff', 'whatsapp']), es)).toEqual(
+      choiceOptions('appointment.appointment.create', typed('source', 'choice', ['staff', 'whatsapp']), es),
+    );
+    expect(fieldOptions('task.task.create', typed('title', 'string'), es)).toBeUndefined();
   });
 });
