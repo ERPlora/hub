@@ -335,9 +335,13 @@ def test_the_hook_s_tree_borrows_every_submodule_at_the_commit_it_records(borrow
 
 def test_what_the_hook_s_tree_borrows_is_never_a_change_of_its_own(borrowed_tree):
     """As in a checkout, where git stops at each submodule's own repository: the guardrails count what the working tree
-    adds, untracked files included, and a lent file counted there is a change the push never makes."""
+    adds, untracked files included, and a lent file counted there is a change the push never makes. ``git status``
+    skips the files of a submodule folder that is no repository, and ``git grep --untracked``, which the guardrails
+    read, still sees them."""
     tree, _ = borrowed_tree
     assert git_lines(tree, "status", "--porcelain", "--untracked-files=all") == []
+    tracked = set(git_lines(tree, "grep", "-l", "-I", "-e", ""))
+    assert sorted(set(git_lines(tree, "grep", "--untracked", "-l", "-I", "-e", "")) - tracked)[:5] == []
 
 
 @needs_lent_frontend
