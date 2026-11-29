@@ -6,7 +6,7 @@
 // A desk pages one page at a time.
 import { computed, type Ref, ref, watch } from 'vue';
 
-import type { SortDir } from '../operations';
+import type { SortDir } from '../operations/fields';
 
 /** The largest page the server serves (`schemas.PageIn.limit`). */
 export const MAX_LIMIT = 100;

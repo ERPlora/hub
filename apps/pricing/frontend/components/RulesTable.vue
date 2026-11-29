@@ -25,7 +25,8 @@ import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
 import { useBusinessMoney, validityLabel } from '../lib/format';
 import { appliesToLabel, ruleValueLabel } from '../lib/rules';
-import type { RuleListIn, RuleOut, RuleScope, RuleType, Status } from '../operations';
+import type { RuleType, Status } from '../operations/fields';
+import type { RuleListIn, RuleOut, RuleScope } from '../operations/rules';
 import PageNotices, { blockingError } from './PageNotices.vue';
 import RuleFormModal from './RuleFormModal.vue';
 
