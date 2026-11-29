@@ -114,13 +114,33 @@ def test_every_note_of_a_line_of_a_check_sends_an_allergy_to_the_tool_of_the_lin
     assert [name for name, notes in noted.items() if not all(LINE_ALLERGY in note for note in notes)] == []
 
 
+def offered_to_an_employee(make_user, said: str, language: str = "es") -> dict[str, dict]:
+    """The tools the first round of an employee's turn offers for ``said``, by their name as the model sees it."""
+    user = make_user("eva", host=A.key, role=Membership.Role.EMPLOYEE)
+    ctx = OperationContext(scope=A, actor=user, permissions=access_for(user, A), language=language)
+    turn = get("base.assistant.turn")
+    plan = turn(ctx, turn.input(messages=[{"role": "user", "content": said}])).model_dump(mode="json")
+    return {tool["name"]: tool for tool in plan["tools"]}
+
+
+@HUB_DB  # the catalogue is of the apps on in the business (base.activation)
+@pytest.mark.parametrize(
+    ("language", "said"),
+    [
+        ("es", ALLERGIC_DISH),
+        ("en", "Add a bravas, not spicy, to table 6 for the girl, who has an allergy, and send it to the kitchen"),
+    ],
+)
+def test_a_dish_for_someone_who_has_an_allergy_brings_the_tool_of_the_line_with_no_search(make_user, language, said):
+    offered = offered_to_an_employee(make_user, said, language)
+
+    assert tool_name("sale.order.add_line") in offered  # positive control: the dish is added with the tool of a line
+    assert tool_name(LINE_ALLERGY) in offered
+
+
 @HUB_DB  # the catalogue is of the apps on in the business (base.activation)
 def test_the_dish_of_a_guest_with_an_allergy_is_offered_saying_where_the_allergy_goes(make_user):
-    user = make_user("eva", host=A.key, role=Membership.Role.EMPLOYEE)
-    ctx = OperationContext(scope=A, actor=user, permissions=access_for(user, A), language="es")
-    turn = get("base.assistant.turn")
-    plan = turn(ctx, turn.input(messages=[{"role": "user", "content": ALLERGIC_DISH}])).model_dump(mode="json")
-    offered = {tool["name"]: tool for tool in plan["tools"]}
+    offered = offered_to_an_employee(make_user, ALLERGIC_DISH)
 
     assert tool_name("sale.order.add_line") in offered  # positive control: the dish is added with the tool of a line
     of_a_check = {tool_name(op.name) for op in check_tools()}
