@@ -8,7 +8,7 @@
 //     none in yen); the commission travels as typed.
 import { describe, expect, expectTypeOf, it } from 'vitest';
 
-import type { CompensationOut, MemberDetailOut } from '../operations';
+import type { CompensationOut, MemberDetailOut } from '../operations/members';
 import type { Money } from './format';
 import { blankMemberForm, createPayload, formFromRecord, patchPayload, type SendOptions } from './memberForm';
 

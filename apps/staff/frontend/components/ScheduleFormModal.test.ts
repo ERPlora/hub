@@ -9,7 +9,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { pick, picked } from '../../../../base/frontend/__tests__/date-time-fields';
-import type { ScheduleOut, SettingsOut } from '../operations';
+import type { ScheduleOut } from '../operations/schedules';
+import type { SettingsOut } from '../operations/settings';
 import { click, ionChecked, ionValue, mountStaff, settle } from '../__tests__/mount-staff';
 import ScheduleFormModal from './ScheduleFormModal.vue';
 

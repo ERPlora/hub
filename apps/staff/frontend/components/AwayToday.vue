@@ -8,7 +8,7 @@ import { IonSpinner } from '@ionic/vue';
 
 import { useT } from '../composables/useT';
 import { formatTime } from '../lib/format';
-import type { TimeOffOut } from '../operations';
+import type { TimeOffOut } from '../operations/time_off';
 
 const t = useT();
 const { data, status } = useLive('staff.time_off.today', { limit: 100 });

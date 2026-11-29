@@ -13,7 +13,8 @@ import { describe, expect, it } from 'vitest';
 
 import { expectSaveWaitsForMoney, expectWindowSaysMoneyUnreadable } from '../../../../base/frontend/__tests__/save-waits-for-money';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
-import type { MemberOut, RoleOut } from '../operations';
+import type { MemberOut } from '../operations/members';
+import type { RoleOut } from '../operations/roles';
 import { pick, picked } from '../../../../base/frontend/__tests__/date-time-fields';
 import { BUSINESS, business, click, EMPLOYEE, ionChecked, ionValue, JAPANESE, MANAGER, mountStaff, type MountOptions, page, POLISH, settle } from '../__tests__/mount-staff';
 import MemberFormModal from './MemberFormModal.vue';
