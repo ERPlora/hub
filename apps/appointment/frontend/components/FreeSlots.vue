@@ -9,7 +9,7 @@ import { computed, ref, watch } from 'vue';
 import { useLocale, useT } from '../composables/useT';
 import { formatDayMonth, formatTime, timeOf } from '../lib/clock';
 import { defaultWindow, groupByWindow, type WindowGroup } from '../lib/free-times';
-import type { SlotsIn } from '../operations';
+import type { SlotsIn } from '../operations/availability';
 import ChoiceButton from './ChoiceButton.vue';
 
 const props = defineProps<{

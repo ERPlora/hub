@@ -6,7 +6,7 @@ import { ConfirmDialog, DataTable } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
-import type { MaterializeOut, RecurringOut } from '../operations';
+import type { MaterializeOut, RecurringOut } from '../operations/series';
 import { ionChecked, mountAppointment, page, settle } from '../__tests__/mount-appointment';
 import SeriesFormModal from './SeriesFormModal.vue';
 import SeriesList from './SeriesList.vue';

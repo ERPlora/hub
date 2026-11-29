@@ -5,7 +5,9 @@
 // actions run. An employee sees her own agenda, and is told when her account has no staff record.
 import { describe, expect, it } from 'vitest';
 
-import type { AppointmentRow, LanesOut, SettingsOut } from '../operations';
+import type { LanesOut } from '../operations/agenda';
+import type { AppointmentRow } from '../operations/appointments';
+import type { SettingsOut } from '../operations/settings';
 
 import { withFirstEntries } from '../../../../base/frontend/__tests__/app-menu';
 import {

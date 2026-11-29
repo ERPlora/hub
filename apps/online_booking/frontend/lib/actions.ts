@@ -2,7 +2,7 @@
 // read from Appointments' `lib/states.ts` (the same the agenda and the server apply), never copied. A booking
 // row carries the fields those rules read (status, start, sale and open check).
 import { allows } from '../../../appointment/frontend/lib/states';
-import type { AppointmentRow } from '../../../appointment/frontend/operations';
+import type { AppointmentRow } from '../../../appointment/frontend/operations/appointments';
 import type { BookingRow } from '../operations';
 
 export const INBOX_ACTIONS = ['confirm', 'complete', 'no_show', 'cancel', 'delete'] as const;

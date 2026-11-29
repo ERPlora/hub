@@ -1,7 +1,10 @@
 // What the booking panel sends to the server, and where the server's refusals go back in it.
 import type { ApiError } from '@erplora/ui/sdk';
 
-import type { AppointmentCreateIn, AppointmentOut, RecurringUpdateIn, UpdateIn } from '../operations';
+import type { AppointmentOut } from '../operations/appointments';
+import type { AppointmentCreateIn } from '../operations/booking';
+import type { UpdateIn } from '../operations/changes';
+import type { RecurringUpdateIn } from '../operations/series';
 import { dayOf, wallInput } from './clock';
 
 /** What the panel holds. */

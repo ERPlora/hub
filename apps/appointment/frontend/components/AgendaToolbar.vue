@@ -12,7 +12,7 @@ import { computed } from 'vue';
 
 import { useLocale, useT } from '../composables/useT';
 import { addDays, deviceZoneDiffers, formatDay, weekStart } from '../lib/clock';
-import type { AppointmentStatus } from '../operations';
+import type { AppointmentStatus } from '../operations/fields';
 
 export type AgendaView = 'list' | 'staff' | 'series';
 export type AgendaSpan = 'day' | 'week';

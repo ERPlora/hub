@@ -16,7 +16,7 @@ import { computed } from 'vue';
 import { useLocale, useT } from '../composables/useT';
 import { dayOf, formatShortDate, formatShortDay, formatTime, timeOf } from '../lib/clock';
 import { ACTIONS, type AgendaAction, allows, customerLabel, hasOpenCheck, STATUS_TONE } from '../lib/states';
-import type { AppointmentRow } from '../operations';
+import type { AppointmentRow } from '../operations/appointments';
 
 const props = withDefaults(
   defineProps<{
