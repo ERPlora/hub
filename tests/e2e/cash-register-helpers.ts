@@ -1,8 +1,13 @@
-// The drawers of Cash register › Settings, as a spec walks them.
-import type { Locator, Page } from '@playwright/test';
+// Cash register › Settings, as a spec saves them through the API and walks its drawers.
+import { type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
 
-import { shown } from './helpers';
+import { A, api, shown } from './helpers';
 import { dialog } from './inventory-helpers';
+
+export async function settings(context: BrowserContext, values: Record<string, unknown>): Promise<void> {
+  const saved = await api(context, A, 'POST', '/cash_register/settings', values);
+  expect(saved.status, JSON.stringify(saved.data)).toBe(200);
+}
 
 /** Settings › Drawers › «Add drawer», `typed` as its name and «Save» pressed: the window and its name field. */
 export async function addDrawerNamed(page: Page, typed: string): Promise<{ modal: Locator; name: Locator }> {

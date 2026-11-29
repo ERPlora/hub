@@ -22,6 +22,10 @@ const REMOVE_TEMPLATE_DATA = [
   '            dataset.remove(ctx, pk)',
 ].join('\n');
 
+/** Website's page, which an earlier spec may leave saved and no operation takes away (once saved it is only saved
+ * again, like a setting): it goes back to never saved, as the business was born. */
+const PAGE_NEVER_SAVED = 'delete from website_site';
+
 interface Datasets {
   apps: { datasets: { key: string; rows: number; personal: boolean }[] }[];
 }
@@ -39,6 +43,7 @@ export async function emptyOfTemplateData(context: BrowserContext, origin: strin
     encoding: 'utf8',
   });
   expect(out.status, `emptying ${slug} of what a template brings: ${out.stderr}`).toBe(0);
+  psql(PAGE_NEVER_SAVED, slug);
   const catalogue = await api<{ empty: boolean }>(context, origin, 'GET', '/settings/data/blueprints');
   expect(catalogue.status, '/settings/data/blueprints').toBe(200);
   if (catalogue.data.empty) return;
