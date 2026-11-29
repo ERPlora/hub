@@ -38,19 +38,16 @@ import {
   type Catalog,
   catalogKey,
   catalogsNeeded,
-  exportCatalog,
   loadedProbes,
-  MEMBERS,
-  membersCommand,
   type Probe,
   type ProbeMeta,
   type ProbeOutcome,
-  probeVerdict,
-  problemsOf,
-  QA_EMAILS,
-  renderProbeReport,
   type Role,
 } from '../assistant-probes';
+import { MEMBERS, membersCommand, QA_EMAILS } from '../assistant-probes-accounts';
+import { exportCatalog } from '../assistant-probes-cli';
+import { renderProbeReport } from '../assistant-probes-report';
+import { probeVerdict, problemsOf } from '../assistant-probes-verdict';
 import { openPanelAtHome } from '../assistant-panel';
 import {
   answerOf,
