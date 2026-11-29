@@ -11,7 +11,7 @@ import { computed, ref, watch } from 'vue';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
 import { useT } from '../composables/useT';
-import type { RoleIn, RoleOut, RolePatchIn } from '../operations';
+import type { RoleIn, RoleOut, RolePatchIn } from '../operations/roles';
 
 const props = defineProps<{
   /** The role being edited; `null` = «New». */

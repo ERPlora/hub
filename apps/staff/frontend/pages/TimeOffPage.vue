@@ -33,7 +33,7 @@ import { useLocale, useT } from '../composables/useT';
 import { LEAVE_TYPES, REQUEST_STATUSES, requestStatusTone } from '../lib/enums';
 import { formatDate, formatTime } from '../lib/format';
 import { memberSearch } from '../lib/pickers';
-import type { TimeOffDetailOut, TimeOffListIn, TimeOffOut } from '../operations';
+import type { TimeOffDetailOut, TimeOffListIn, TimeOffOut } from '../operations/time_off';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('staff');

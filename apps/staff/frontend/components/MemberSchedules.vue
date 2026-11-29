@@ -11,7 +11,7 @@ import { computed, ref } from 'vue';
 
 import { useLocale, useT } from '../composables/useT';
 import { formatDate, hoursSummary } from '../lib/format';
-import type { ScheduleOut } from '../operations';
+import type { ScheduleOut } from '../operations/schedules';
 import PageNotices, { blockingError } from './PageNotices.vue';
 import ScheduleFormModal from './ScheduleFormModal.vue';
 

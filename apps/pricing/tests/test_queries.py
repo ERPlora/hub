@@ -833,14 +833,18 @@ def test_a_rule_a_category_or_a_group_of_another_business_is_not_found_there(hub
 
 # ── The typed outputs declare the schema fields ────────────────────────────────────────────────
 
-OPERATIONS_TS = Path(__file__).resolve().parents[1] / "frontend" / "operations.d.ts"
+OPERATIONS_TS = Path(__file__).resolve().parents[1] / "frontend" / "operations"
 
 
 @pytest.mark.parametrize(
-    ("interface", "schema"),
-    [("PriceItemOut", PriceItemOut), ("PriceItemDetailOut", PriceItemDetailOut), ("RuleOut", RuleOut)],
+    ("module", "interface", "schema"),
+    [
+        ("prices", "PriceItemOut", PriceItemOut),
+        ("prices", "PriceItemDetailOut", PriceItemDetailOut),
+        ("rules", "RuleOut", RuleOut),
+    ],
 )
-def test_the_typed_outputs_declare_their_schema_fields(interface, schema):
+def test_the_typed_outputs_declare_their_schema_fields(module, interface, schema):
     # The pages read what the server answers through these TypeScript types (vue-tsc checks them): a field the
     # schema answers and the type does not declare is invisible to them, as the currency was (hub#942).
-    assert ts_fields(interface, OPERATIONS_TS) == set(schema.model_fields)
+    assert ts_fields(interface, OPERATIONS_TS / f"{module}.d.ts") == set(schema.model_fields)

@@ -8,7 +8,7 @@ import { pressRowAction } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
-import type { ScheduleOut } from '../operations';
+import type { ScheduleOut } from '../operations/schedules';
 import { EMPLOYEE, errorFrame, flush, type MountOptions, mountStaff, page, settle } from '../__tests__/mount-staff';
 import MemberSchedules from './MemberSchedules.vue';
 import ScheduleFormModal from './ScheduleFormModal.vue';

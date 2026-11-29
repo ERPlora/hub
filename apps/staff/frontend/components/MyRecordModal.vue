@@ -7,7 +7,7 @@ import { computed } from 'vue';
 
 import { useLocale, useT } from '../composables/useT';
 import { formatDate, formatMoney, formatPercent, useBusinessMoney } from '../lib/format';
-import type { MemberMineOut } from '../operations';
+import type { MemberMineOut } from '../operations/members';
 
 const props = defineProps<{
   record: MemberMineOut | null;

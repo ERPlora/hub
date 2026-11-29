@@ -14,7 +14,7 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 import { useT } from '../composables/useT';
 import { LEAVE_TYPES } from '../lib/enums';
 import { asCombo, memberSearch } from '../lib/pickers';
-import type { LeaveType, TimeOffFieldsIn } from '../operations';
+import type { LeaveType, TimeOffFieldsIn } from '../operations/time_off';
 
 const props = defineProps<{
   /** `create`: anyone's, with Member; `request`: one's own. */

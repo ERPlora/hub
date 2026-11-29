@@ -4,13 +4,10 @@
 # never grows past its number, the number comes down to the file's size as it shrinks, a file leaves the list once it
 # fits its cap, and no path or higher number is ever added.
 305 apps/cash_register/frontend/operations.d.ts ERPlora/erplora-next#74
-506 apps/demo/frontend/pages/ItemListPage.test.ts ERPlora/erplora-next#74
 579 apps/flow/frontend/operations.d.ts ERPlora/erplora-next#74
-318 apps/pricing/frontend/operations.d.ts ERPlora/erplora-next#74
 594 apps/sale/frontend/components/checkout/CheckoutPanel.test.ts ERPlora/erplora-next#74
 971 apps/sale/frontend/operations.d.ts ERPlora/erplora-next#74
 564 apps/sale/frontend/pages/SalesPage.test.ts ERPlora/erplora-next#74
-512 apps/staff/frontend/operations.d.ts ERPlora/erplora-next#74
 587 apps/verifactu/admin.py ERPlora/erplora-next#74
 588 apps/verifactu/envelope.py ERPlora/erplora-next#74
 401 apps/verifactu/frontend/operations.d.ts ERPlora/erplora-next#74
@@ -29,7 +26,6 @@
 729 tests/e2e/helpers-login.test.ts ERPlora/erplora-next#74
 1071 tests/e2e/helpers.ts ERPlora/erplora-next#74
 531 tests/e2e/inventory-products.spec.ts ERPlora/erplora-next#74
-694 tests/e2e/reservation-book.spec.ts ERPlora/erplora-next#74
 538 tests/e2e/staff-flows.spec.ts ERPlora/erplora-next#74
 781 tests/e2e/table-flows.spec.ts ERPlora/erplora-next#74
 537 tests/e2e/verifactu-records.spec.ts ERPlora/erplora-next#74

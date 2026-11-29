@@ -22,7 +22,8 @@ import { useBusinessMoney } from '../lib/format';
 import { type Money, quantityFieldText, readDecimal } from '../lib/format';
 import { searchCategories, searchGroups, searchProducts, searchServices } from '../lib/pickers';
 import { groupName } from '../lib/rules';
-import type { RuleIn, RuleOut, RuleScope, RuleType } from '../operations';
+import type { RuleType } from '../operations/fields';
+import type { RuleIn, RuleOut, RuleScope } from '../operations/rules';
 
 const TYPES: readonly RuleType[] = ['percent', 'fixed', 'buy_x_get_y', 'tiered'];
 const SCOPES: readonly RuleScope[] = ['all', 'products', 'services', 'category', 'product', 'service'];

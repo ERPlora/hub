@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { pick } from '../../../../base/frontend/__tests__/date-time-fields';
-import type { MemberOut } from '../operations';
+import type { MemberOut } from '../operations/members';
 import { click, ionValue, mountStaff, settle } from '../__tests__/mount-staff';
 import TerminateDialog from './TerminateDialog.vue';
 

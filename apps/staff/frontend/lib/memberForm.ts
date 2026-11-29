@@ -3,7 +3,7 @@
 // only what changed (`null` clears the role, the Hub user or the hire date). The pay (hourly rate in the
 // business's currency → its whole minor units, commission in %, HR notes) only travels for whoever may see
 // it: the server refuses it otherwise. Nothing here judges a value: the server does, and says it under its field.
-import type { CompensationOut, MemberDetailOut, MemberIn, MemberPatchIn, MemberStatus } from '../operations';
+import type { CompensationOut, MemberDetailOut, MemberIn, MemberPatchIn, MemberStatus } from '../operations/members';
 import { centsFromText, type Money, moneyText } from './format';
 
 /** What the form holds while it is typed: every field as its control holds it. */

@@ -6,7 +6,8 @@
 // (`days.<i>.<field>`): the window says one line per day, under that day's row.
 import type { FormModalError } from '@erplora/ui/components';
 
-import type { DayIn, ScheduleOut, SettingsOut } from '../operations';
+import type { DayIn, ScheduleOut } from '../operations/schedules';
+import type { SettingsOut } from '../operations/settings';
 import { timeValue } from './format';
 import { WEEKDAYS } from './enums';
 

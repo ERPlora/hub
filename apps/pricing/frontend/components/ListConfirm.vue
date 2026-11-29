@@ -8,7 +8,7 @@ import { useCommand } from '@erplora/ui/sdk';
 import { watch } from 'vue';
 
 import { useT } from '../composables/useT';
-import type { PriceListOut } from '../operations';
+import type { PriceListOut } from '../operations/price_lists';
 
 export type ListAction = 'default' | 'deactivate' | 'delete';
 

@@ -34,7 +34,7 @@ import { useLocale, useT } from '../composables/useT';
 import { MEMBER_STATUSES, memberStatusTone } from '../lib/enums';
 import { formatMoney, useBusinessMoney } from '../lib/format';
 import { accountSearch, roleSearch } from '../lib/pickers';
-import type { MemberListIn, MemberOut } from '../operations';
+import type { MemberListIn, MemberOut } from '../operations/members';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('staff');
