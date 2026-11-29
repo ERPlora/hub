@@ -65,7 +65,7 @@ function onDrop({ item: row }: Dragged<AppointmentRow>, event: PointerEvent): vo
   emit('move', { row, staffId, day });
 }
 
-const { onPointerDown, onPointerMove, onPointerUp, cancelDrag, onClick } = useHoldDrag<AppointmentRow>({
+const { onPointerDown, onPointerMove, onTouchMove, onPointerUp, cancelDrag, onClick } = useHoldDrag<AppointmentRow>({
   movable,
   drop: onDrop,
   open: (row) => emit('open', row),
@@ -128,6 +128,7 @@ function book(lane: { staffId: string | null; name: string; takes: boolean }, da
               :data-id="row.id"
               @pointerdown="onPointerDown($event, row)"
               @pointermove="onPointerMove"
+              @touchmove="onTouchMove"
               @pointerup="onPointerUp"
               @pointercancel="cancelDrag"
               @click="onClick(row)"

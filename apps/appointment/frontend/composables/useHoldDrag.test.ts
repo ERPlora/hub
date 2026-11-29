@@ -92,6 +92,62 @@ describe('useHoldDrag', () => {
     expect(s.open).toHaveBeenCalledExactlyOnceWith(ITEM);
   });
 
+  it('once a finger holds the appointment, its moves stop scrolling the agenda; before the hold they still scroll', () => {
+    const s = setup();
+    const touchMove = () => {
+      const event = { cancelable: true, preventDefault: vi.fn() };
+      s.onTouchMove(event as unknown as TouchEvent);
+      return event.preventDefault;
+    };
+    s.onPointerDown(s.at(100, 100, 'touch'), ITEM);
+    vi.advanceTimersByTime(399);
+    expect(touchMove()).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(touchMove()).toHaveBeenCalledOnce();
+    s.onPointerMove(s.at(220, 100, 'touch'));
+    expect(touchMove()).toHaveBeenCalledOnce();
+    s.onPointerUp(s.at(220, 100, 'touch'));
+    expect(touchMove()).not.toHaveBeenCalled();
+  });
+
+  it('a move the browser no longer lets be cancelled is left alone', () => {
+    const s = setup();
+    s.onPointerDown(s.at(100, 100, 'touch'), ITEM);
+    vi.advanceTimersByTime(400);
+    const event = { cancelable: false, preventDefault: vi.fn() };
+    s.onTouchMove(event as unknown as TouchEvent);
+    expect(event.preventDefault).not.toHaveBeenCalled();
+  });
+
+  it('after a finger drag the browser sends no click: the next tap on an appointment still opens it', () => {
+    const s = setup();
+    s.onPointerDown(s.at(100, 100, 'touch'), ITEM);
+    vi.advanceTimersByTime(400);
+    s.onPointerMove(s.at(220, 100, 'touch'));
+    s.onPointerUp(s.at(220, 100, 'touch'));
+    expect(s.drop).toHaveBeenCalledOnce();
+    s.onPointerDown(s.at(220, 100, 'touch'), ITEM);
+    s.onPointerUp(s.at(220, 100, 'touch'));
+    s.onClick(ITEM);
+    expect(s.open).toHaveBeenCalledExactlyOnceWith(ITEM);
+  });
+
+  it('after a drag, a tap on an appointment that may not move opens it', () => {
+    const fixed: Item = { id: 'a2' };
+    const drop = vi.fn();
+    const open = vi.fn();
+    const s = useHoldDrag<Item>({ movable: (item) => item !== fixed, drop, open });
+    const at = (x: number) => ({ clientX: x, clientY: 100, pointerId: 7, pointerType: 'touch', target: {} }) as unknown as PointerEvent;
+    s.onPointerDown(at(100), ITEM);
+    vi.advanceTimersByTime(400);
+    s.onPointerMove(at(220));
+    s.onPointerUp(at(220));
+    s.onPointerDown(at(300), fixed);
+    s.onPointerUp(at(300));
+    s.onClick(fixed);
+    expect(open).toHaveBeenCalledExactlyOnceWith(fixed);
+  });
+
   it('a cancelled pointer drops the drag: nothing lands and the next tap opens', () => {
     const s = setup();
     s.onPointerDown(s.at(100, 100), ITEM);
