@@ -32,7 +32,8 @@ import {
   type Sector,
   templatesOf,
 } from '../lib/templates';
-import type { CatalogOut, FlowOut } from '../operations';
+import type { CatalogOut } from '../operations/catalog';
+import type { FlowOut } from '../operations/flows';
 
 const props = defineProps<{ catalog: CatalogOut | null; flows: readonly FlowOut[]; openCard: string | null }>();
 const emit = defineEmits<{ created: [flow: FlowOut]; openFlow: [flow: FlowOut]; guide: [] }>();

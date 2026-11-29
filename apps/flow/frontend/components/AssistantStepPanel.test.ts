@@ -3,7 +3,9 @@
 // yes («Ask me first») or it makes it on its own, and its most turns. Refusals show by field.
 import { describe, expect, it } from 'vitest';
 
-import type { CatalogOut, FixedByAppOut, Step } from '../operations';
+import type { CatalogOut } from '../operations/catalog';
+import type { Step } from '../operations/document';
+import type { FixedByAppOut } from '../operations/flows';
 import { catalogNames, internalCodesIn, internalCodesInValues } from '../__tests__/internal-codes';
 import { ionValue, mountFlow } from '../__tests__/mount-flow';
 import AssistantStepPanel from './AssistantStepPanel.vue';

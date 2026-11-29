@@ -37,7 +37,9 @@ import {
   toPayload,
 } from '../lib/document';
 import { statePill } from '../lib/phrasing';
-import type { DraftOut, FlowOut, Step, StepKind, Trigger } from '../operations';
+import type { Step, StepKind, Trigger } from '../operations/document';
+import type { DraftOut } from '../operations/drafts';
+import type { FlowOut } from '../operations/flows';
 import CatalogError from './CatalogError.vue';
 import FieldPicker from './FieldPicker.vue';
 import HistoryPanel from './HistoryPanel.vue';

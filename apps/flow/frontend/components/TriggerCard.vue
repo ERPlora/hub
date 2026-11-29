@@ -12,7 +12,10 @@ import { usePhrasing } from '../composables/usePhrasing';
 import { catalogOptions } from '../lib/catalogOptions';
 import type { DataChoice } from '../lib/document';
 import { describeTrigger, eventLabel } from '../lib/phrasing';
-import type { CatalogOut, Condition, FixedByAppOut, Step, Trigger, TriggerKind } from '../operations';
+import type { CatalogOut } from '../operations/catalog';
+import type { Condition, Step, Trigger } from '../operations/document';
+import type { TriggerKind } from '../operations/fields';
+import type { FixedByAppOut } from '../operations/flows';
 import ConditionRows from './ConditionRows.vue';
 
 const props = defineProps<{

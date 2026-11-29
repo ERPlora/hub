@@ -3,7 +3,8 @@
 // address becomes the automation's, on the same tab.
 import { describe, expect, it } from 'vitest';
 
-import type { DraftOut, FlowOut } from '../operations';
+import type { DraftOut } from '../operations/drafts';
+import type { FlowOut } from '../operations/flows';
 import { mountFlow, page, settle } from '../__tests__/mount-flow';
 import FlowEditor from '../components/FlowEditor.vue';
 import { takeSaved } from '../lib/justSaved';

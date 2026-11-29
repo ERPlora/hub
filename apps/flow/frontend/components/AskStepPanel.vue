@@ -8,7 +8,9 @@ import { IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed } from 'vue';
 
 import { asCallText } from '../lib/document';
-import type { AskStep, CatalogOut, QuestionRole, Step } from '../operations';
+import type { CatalogOut } from '../operations/catalog';
+import type { AskStep, Step } from '../operations/document';
+import type { QuestionRole } from '../operations/fields';
 import ValueBox from './ValueBox.vue';
 
 const ROLES: readonly QuestionRole[] = ['', 'manager', 'employee'];

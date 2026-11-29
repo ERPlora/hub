@@ -3,7 +3,7 @@
 // next steps» on an action or a read. Off, the step keeps no option at all.
 import { describe, expect, it } from 'vitest';
 
-import type { Step } from '../operations';
+import type { Step } from '../operations/document';
 import { click, ionChecked, mountFlow } from '../__tests__/mount-flow';
 import ConditionRows from './ConditionRows.vue';
 import StepOptions from './StepOptions.vue';

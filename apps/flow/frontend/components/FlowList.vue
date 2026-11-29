@@ -27,7 +27,9 @@ import { usePhrasing } from '../composables/usePhrasing';
 import { wording } from '../lib/refusal';
 import { useServerTable } from '../composables/useServerTable';
 import { describeTrigger, runStatusPill, statePill } from '../lib/phrasing';
-import type { CatalogOut, FlowListIn, FlowOut, TriggerKind } from '../operations';
+import type { CatalogOut } from '../operations/catalog';
+import type { TriggerKind } from '../operations/fields';
+import type { FlowListIn, FlowOut } from '../operations/flows';
 
 defineProps<{ catalog: CatalogOut | null; /** Automations of the business, unfiltered. */ allTotal: number }>();
 const emit = defineEmits<{ open: [flow: FlowOut]; ready: [] }>();

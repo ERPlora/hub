@@ -16,7 +16,8 @@ import { useLeaveGuard } from '../composables/useLeaveGuard';
 import { provideBusinessClock } from '../composables/usePhrasing';
 import { emptyDocument, type FlowDocument } from '../lib/document';
 import { markSaved } from '../lib/justSaved';
-import type { DraftOut, FlowOut } from '../operations';
+import type { DraftOut } from '../operations/drafts';
+import type { FlowOut } from '../operations/flows';
 
 provideBusinessClock();
 const route = useRoute();

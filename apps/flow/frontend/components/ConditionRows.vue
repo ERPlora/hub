@@ -16,7 +16,8 @@ import { usePhrasing } from '../composables/usePhrasing';
 import { yesNoOptions } from '../lib/choices';
 import { type ConditionRow, conditionRows, type DataChoice, isPath, OPERATORS, partsToValue, rowsToCondition } from '../lib/document';
 import { pathLabel } from '../lib/phrasing';
-import type { CatalogOut, Condition, Operator, Step } from '../operations';
+import type { CatalogOut } from '../operations/catalog';
+import type { Condition, Operator, Step } from '../operations/document';
 
 const props = defineProps<{
   modelValue: Condition | undefined;
