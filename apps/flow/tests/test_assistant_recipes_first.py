@@ -66,8 +66,8 @@ def test_building_one_sends_the_model_to_the_ready_made_ones_first(name):
     assert {LIST, ENABLE} <= named_tools(name)
 
 
-def test_the_ready_made_ones_name_the_tools_that_turn_one_on_and_repair_it():
-    assert {ENABLE, REPAIR} <= named_tools(LIST)
+def test_the_ready_made_ones_name_the_tools_that_turn_one_on_and_repair_it_and_the_ones_that_would_copy_it():
+    assert {ENABLE, REPAIR, *BUILDING} <= named_tools(LIST)
 
 
 @pytest.mark.parametrize("name", CHANGING)
