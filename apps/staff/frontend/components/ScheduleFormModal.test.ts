@@ -246,6 +246,50 @@ describe('ScheduleFormModal: New (STAFF-F13)', () => {
   });
 });
 
+// On a slow connection «+» can open the window before Staff › Settings has answered: the week it proposed with the
+// settings' own defaults takes the business's working day when it arrives, unless the person already changed the week.
+describe('ScheduleFormModal: the working day arrives after the window opened', () => {
+  async function arrives(s: Awaited<ReturnType<typeof setup>>, settings: SettingsOut = EARLY): Promise<void> {
+    await s.live();
+    await s.result('staff.settings.get', settings);
+    await settle();
+  }
+  const monday = (s: Awaited<ReturnType<typeof setup>>) => ['start', 'end', 'break_start', 'break_end'].map((part) => s.hour(0, part));
+
+  it('an untouched new week takes it, and the window still closes at once', async () => {
+    const s = await setup();
+    expect(monday(s)).toEqual(['09:00', '18:00', '13:00', '14:00']);
+    await arrives(s);
+    expect(monday(s)).toEqual(['08:00', '16:00', '11:45', '12:15']);
+    expect([1, 2, 3, 4].map((d) => s.hour(d, 'end'))).toEqual(['16:00', '16:00', '16:00', '16:00']);
+    const { expectUntouchedWindowClosesAtOnce } = await import('../../../../base/frontend/__tests__/unsaved-form');
+    await expectUntouchedWindowClosesAtOnce(s, 'staff-schedule-form');
+  });
+
+  it('a name typed first keeps the name and still takes it', async () => {
+    const s = await setup();
+    await ionValue(s.field('name'), 'Winter', 'ionInput');
+    await arrives(s);
+    expect([s.field('name').value, ...monday(s)]).toEqual(['Winter', '08:00', '16:00', '11:45', '12:15']);
+  });
+
+  it('a week the person already changed stays as they left it', async () => {
+    const s = await setup();
+    await pick(s.day(0, 'start'), '07:30');
+    await arrives(s);
+    expect([s.hour(0, 'start'), s.hour(1, 'start'), s.hour(1, 'end')]).toEqual(['07:30', '09:00', '18:00']);
+  });
+
+  it('editing, a day off switched on proposes it', async () => {
+    const s = await setup(SUMMER);
+    await arrives(s);
+    await ionChecked(s.day(0, 'working'), true);
+    expect(monday(s)).toEqual(['08:00', '16:00', '11:45', '12:15']);
+    // The schedule's own days stay as it has them.
+    expect([s.hour(1, 'end'), s.hour(1, 'break_start')]).toEqual(['15:00', '']);
+  });
+});
+
 describe('ScheduleFormModal: Edit · {name} (STAFF-F14)', () => {
   it('fills the schedule and its week, and replaces the week with staff.schedule.update', async () => {
     const s = await setup(SUMMER);
