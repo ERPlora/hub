@@ -10,7 +10,8 @@ import { describe, expect, it } from 'vitest';
 
 import { pick as pickDay, picked } from '../../../../base/frontend/__tests__/date-time-fields';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
-import type { CategoryRowOut, RuleOut } from '../operations';
+import type { CategoryRowOut } from '../operations/categories';
+import type { RuleOut } from '../operations/rules';
 import { click, ionValue, mountTax, settle } from '../__tests__/mount-tax';
 import RuleCreateModal from './RuleCreateModal.vue';
 

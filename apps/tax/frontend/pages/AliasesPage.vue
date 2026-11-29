@@ -15,7 +15,7 @@ import { useLiveList } from '../composables/useLiveList';
 import { useServerTable } from '../composables/useServerTable';
 import { useT } from '../composables/useT';
 import { categorySearch } from '../lib/pickers';
-import type { AliasListIn, AliasOut, AliasSource } from '../operations';
+import type { AliasListIn, AliasOut, AliasSource } from '../operations/aliases';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('tax');
