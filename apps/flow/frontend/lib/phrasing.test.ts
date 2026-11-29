@@ -253,7 +253,8 @@ describe('a question in words', () => {
     expect(describeStep(question, [question], CATALOG, p)).toBe('Ask: Refund “Amount”?');
     expect(describeStep({ ...question, title: '' }, [question], CATALOG, p)).toBe('Ask someone first');
     expect(describeStep(question, [question], CATALOG, phrasing('es'))).toBe('Preguntar: Refund «Importe»?');
-    expect(pathLabel('steps.s1.approved', [question], CATALOG, p)).toBe('1. Ask: Refund “Amount”? › Approved');
+    // What it leaves is named by the step's kind: a question can run to several lines.
+    expect(pathLabel('steps.s1.approved', [question], CATALOG, p)).toBe('1. Ask someone first › Approved');
   });
 
 });
