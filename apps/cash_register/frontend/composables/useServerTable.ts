@@ -18,7 +18,7 @@ import {
 } from '@erplora/ui/sdk';
 import { computed, type EffectScope, effectScope, onScopeDispose, ref, shallowRef, watch } from 'vue';
 
-import type { SortDir } from '../operations';
+import type { SortDir } from '../operations/fields';
 
 /** The server's cap on a list's `limit` (`schemas.PageIn.limit`). */
 export const MAX_LIMIT = 100;

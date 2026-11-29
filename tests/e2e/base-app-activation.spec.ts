@@ -15,21 +15,32 @@
 // VERIFACTU-F32, hub#618). That ticket is issued through Invoicing's API and deleted after the run with its record
 // (`cleanInvoices`), the numbering given back.
 // flow: BASE-F14 BASE-F16 BASE-F18 BASE-F19 BASE-F23 BASE-F24 BASE-F25 BASE-F26
-import { execFileSync } from 'node:child_process';
-import { createHmac } from 'node:crypto';
+import { expect, type Page, test } from '@playwright/test';
 
-import { type Browser, expect, type Page, test } from '@playwright/test';
-
-import { appRowsWriter } from './app-rows-helpers';
 import { expectSwitch, flipApp } from './apps-switch-helpers';
+import {
+  GRATIS,
+  hubAAroundTheFile,
+  hubId,
+  namesCutShort,
+  PRINTING,
+  printingNotMadeYet,
+  pushPhoto,
+  ring,
+  schemaBack,
+  search,
+  SET_UP_MS,
+  signedIn,
+  stored,
+  VIEWPORTS,
+  writeApps,
+} from './base-app-activation-helpers';
 import {
   A,
   api,
   appRow,
   capture,
   horizontalOverflow,
-  HUB_DIR,
-  hostPage,
   psql,
   shot,
   shown,
@@ -37,93 +48,12 @@ import {
   testid,
   untilStill,
 } from './helpers';
+import { openInside } from './router';
 import { menuApps } from './topbar';
-import { cleanInvoices, ensureIssuer, issuedIds, snapshotSeries } from './invoice-helpers';
-import { STACK } from './stack';
+import { ensureIssuer, issuedIds } from './invoice-helpers';
 import { toastSaying } from './toast-helpers';
 
-const VIEWPORTS = {
-  390: { width: 390, height: 844 },
-  834: { width: 834, height: 1112 },
-  1440: { width: 1440, height: 900 },
-} as const;
-
-/** The secret `/internal` is signed with; the local default of both projects. */
-const SECRET = process.env.INTERNAL_SHARED_SECRET || 'local-internal-shared-secret';
-/** The copy the run keeps of `a`'s photo. */
-const BACKUP = 'e2e_base_app_activation_photo_before';
-/** Gratis: 20 apps the business chooses. */
-const GRATIS = { slug: 'free', max_users: 0, max_devices: 0, max_apps: 20 };
-const writeApps = appRowsWriter();
-
-let hubId = '';
-let version = Math.floor(Date.now() / 1000);
-
-async function pushPhoto(plan: Record<string, unknown>): Promise<void> {
-  version += 1;
-  const body = JSON.stringify({ hub_id: hubId, slug: 'a', version, plan });
-  const timestamp = String(Math.floor(Date.now() / 1000));
-  const signature = createHmac('sha256', SECRET).update(`${timestamp}.${body}`).digest('hex');
-  const response = await fetch(`http://127.0.0.1:${STACK.hubPort}/internal/hubs/${hubId}/state`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', 'X-Erplora-Timestamp': timestamp, 'X-Erplora-Signature': signature },
-    body,
-  });
-  const answer = await response.text();
-  expect(response.status, answer).toBe(200);
-  expect(JSON.parse(answer)).toMatchObject({ applied: true, version });
-}
-
-/** The copy the run keeps of `a`'s rows with every app on (`seed_local_hubs`). */
-const ROWS = 'e2e_base_app_activation_rows';
-
-/** `a` back to every app on, its roots chosen: the rows `seed_local_hubs` wrote, kept at the start of the run. */
-const baseline = () =>
-  writeApps(`delete from base_appactivation where host = 'a'; insert into base_appactivation select * from ${ROWS}`);
-
-test.beforeAll(() => {
-  hubId = psql("select id from base_hub where slug = 'a'");
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(hubId)) {
-    throw new Error(`The registry of DB_NAME=${STACK.database} has no hub a (got ${JSON.stringify(hubId)}): run node tests/e2e/database.ts.`);
-  }
-  version = Math.max(version, Number(psql(`select state_version from base_hub where id = '${hubId}'`)));
-  psql(
-    [
-      `drop table if exists ${BACKUP}`,
-      `create table ${BACKUP} as select id, state, state_version from base_hub where id = '${hubId}'`,
-    ].join('; '),
-  );
-  // Every app on in `a`, whatever a run before left: its rows cleared and written again by `seed_local_hubs` (this
-  // checkout's, on this run's database), then kept for `baseline`.
-  psql("delete from base_appactivation where host = 'a'");
-  execFileSync('uv', ['run', 'python', 'manage.py', 'seed_local_hubs'], {
-    cwd: HUB_DIR,
-    env: { ...process.env, DEBUG: 'True' },
-    encoding: 'utf8',
-  });
-  psql(`drop table if exists ${ROWS}; create table ${ROWS} as select * from base_appactivation where host = 'a'`);
-  expect(Number(psql(`select count(*) from ${ROWS}`)), 'seed_local_hubs wrote every app of a').toBeGreaterThan(0);
-  snapshotSeries();
-});
-
-test.afterAll(() => {
-  // The ticket BASE-F25 issued, with its VeriFactu record, and the numbering as the run found it.
-  cleanInvoices();
-  psql(
-    [
-      `update base_hub h set state = b.state, state_version = b.state_version from ${BACKUP} b where b.id = h.id`,
-      `drop table ${BACKUP}`,
-      `drop table ${ROWS}`,
-    ].join('; '),
-  );
-});
-
-test.afterEach(baseline);
-
-/** The list searched for `name`: the rows are paged, an app far down the list is not on screen. */
-async function search(page: Page, name: string): Promise<void> {
-  await testid(page, 'apps-search').locator('input').fill(name);
-}
+hubAAroundTheFile();
 
 /** The capture of a step, once the screen settled and nothing scrolls sideways. */
 async function snap(page: Page, key: string, width: number): Promise<void> {
@@ -133,41 +63,6 @@ async function snap(page: Page, key: string, width: number): Promise<void> {
   expect(overflow, `${key} at ${width}: no sideways scroll`).toBeLessThanOrEqual(0);
   await page.screenshot({ path: shot(`APP-BASE-ACTIVATION-${key}-${width}`) });
 }
-
-async function signedIn(browser: Browser, viewport: { width: number; height: number }, next: string) {
-  return hostPage(browser, A, { viewport, next });
-}
-
-/** The app names on screen that do not fit their cell and are cut without «…» (a long name such as «Ventas / TPV»
- *  or «Facturación» in a narrow column): each one is whole, or ends in an ellipsis. */
-async function namesCutShort(page: Page): Promise<string[]> {
-  return shown(page)
-    .locator('[data-testid="apps-row"] .apps-name')
-    .evaluateAll((names) =>
-      names.flatMap((box) => {
-        const text = box.lastElementChild as HTMLElement | null;
-        const cell = box.closest('[role="cell"]') as HTMLElement | null;
-        if (!text || !cell || !text.textContent?.trim()) return [];
-        const edge = cell.getBoundingClientRect().right - parseFloat(getComputedStyle(cell).paddingRight) + 1;
-        const ellipsis = getComputedStyle(text).textOverflow === 'ellipsis' && text.scrollWidth > text.clientWidth;
-        const inside = text.getBoundingClientRect().right <= edge;
-        return inside && (ellipsis || text.scrollWidth <= text.clientWidth + 1) ? [] : [text.textContent.trim()];
-      }),
-    );
-}
-
-/** Opens `path` from inside the Hub, as one of its links does: the SPA's router, no page load. */
-async function openInside(page: Page, path: string): Promise<void> {
-  type Mounted = { __vue_app__: { config: { globalProperties: { $router: { push: (to: string) => Promise<unknown> } } } } };
-  await page.evaluate(
-    (to) => (document.querySelector('#app') as unknown as Mounted).__vue_app__.config.globalProperties.$router.push(to),
-    path,
-  );
-}
-
-/** `a`'s row of `app` as `state:chosen`, or `none`. */
-const stored = (app: string) =>
-  psql(`select coalesce((select state || ':' || chosen from base_appactivation where host = 'a' and app = '${app}'), 'none')`);
 
 test.describe.configure({ mode: 'serial' });
 
@@ -531,42 +426,6 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
 // it on, and the screen and the topbar's «My apps» follow without reloading. «Turning on…» and «Could not turn on» are
 // written on the row (the worker set off, or a failure as it leaves it) so each is seen and captured whatever the
 // worker's tick; «Retry» goes through the API and the worker again. Each step is captured at each width.
-
-/** The copy the run keeps of what control knows `a`'s database has. */
-const SCHEMA = 'e2e_base_app_activation_schema_apps';
-const PRINTING = 'printing';
-
-/** Control believes `a`'s database lacks Printing, and Printing is off. */
-async function printingNotMadeYet(): Promise<void> {
-  psql(
-    [
-      `drop table if exists ${SCHEMA}`,
-      `create table ${SCHEMA} as select id, schema_apps from base_hub where slug = 'a'`,
-      `update base_hub set schema_apps = schema_apps - '${PRINTING}' where slug = 'a'`,
-    ].join('; '),
-  );
-  await writeApps(`update base_appactivation set state = 'off', chosen = false where host = 'a' and app = '${PRINTING}'`);
-}
-
-function schemaBack(): void {
-  psql(
-    [
-      `update base_hub h set schema_apps = s.schema_apps from ${SCHEMA} s where s.id = h.id`,
-      `drop table if exists ${SCHEMA}`,
-    ].join('; '),
-  );
-}
-
-/** The worker is told `a` has work due now, as `base.app.enable` tells it after its COMMIT: due, and its notice. */
-function ring(): void {
-  psql(
-    `insert into control_hubdue (hub_id, due_at, lease_owner) values ('${hubId}', now(), '') ` +
-      "on conflict (hub_id) do update set due_at = least(control_hubdue.due_at, excluded.due_at); select pg_notify('live_platform_registry', '*')",
-  );
-}
-
-/** How long the run's worker may take to set an app up: one tick (5 s), the clone-free migration and its settle. */
-const SET_UP_MS = 30_000;
 
 for (const [label, viewport] of Object.entries(VIEWPORTS)) {
   const width = Number(label);

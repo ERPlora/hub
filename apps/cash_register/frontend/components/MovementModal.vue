@@ -18,7 +18,7 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 import { useLocale, useT } from '../composables/useT';
 import { formatMoney, useBusinessMoney } from '../lib/money';
 import { refusal } from '../lib/refusal';
-import type { ManualType } from '../operations';
+import type { ManualType } from '../operations/fields';
 
 const props = defineProps<{ session: { id: string; number: string } | null }>();
 
