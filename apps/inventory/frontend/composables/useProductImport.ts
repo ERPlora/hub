@@ -18,7 +18,7 @@ import { computed, ref, shallowRef } from 'vue';
 import { type CsvTable, parseCsv } from '../lib/csv';
 import { guessMapping, mapRow, PRODUCT_IMPORT_ALIASES, PRODUCT_IMPORT_REQUIRED, type ProductImportField } from '../lib/import-mapping';
 import { addReport, chunk, emptyReport, type FailedRow, failRows, type ImportReport } from '../lib/import-report';
-import type { ProductImportRowIn } from '../operations';
+import type { ProductImportRowIn } from '../operations/imports';
 import { useT } from './useT';
 
 export type ImportPhase = 'idle' | 'preview' | 'tax' | 'running' | 'done';

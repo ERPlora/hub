@@ -6,7 +6,7 @@
 // in Inventory («86», INVENTORY-F29) is greyed with «Sold out» and takes the tap the same way.
 import { computed } from 'vue';
 
-import type { ProductOut } from '../../../../inventory/frontend/operations';
+import type { ProductOut } from '../../../../inventory/frontend/operations/products';
 import { useTaxName } from '../../../../tax/frontend/composables/useTaxName';
 import { useLocale, useT } from '../../composables/useT';
 import { formatMoney, useBusinessMoney } from '../../lib/format';

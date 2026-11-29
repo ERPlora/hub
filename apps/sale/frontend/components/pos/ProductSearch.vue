@@ -12,7 +12,7 @@ import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonItem, IonList, IonSearchbar, IonSpinner } from '@ionic/vue';
 import { computed, onMounted, shallowRef, useTemplateRef } from 'vue';
 
-import type { ProductOut } from '../../../../inventory/frontend/operations';
+import type { ProductOut } from '../../../../inventory/frontend/operations/products';
 import type { ServiceSaleOut } from '../../../../service/frontend/operations/catalog';
 import { useTaxName } from '../../../../tax/frontend/composables/useTaxName';
 import { useSearchbarName } from '../../composables/useSearchbarName';

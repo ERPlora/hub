@@ -1,7 +1,8 @@
 // Fixtures of the till's tests: what the server answers (a product of Inventory, an open check with its
 // lines, a preview, the till settings, a page) and the browser's localStorage the test environment lacks.
 import type { SaleComboOut } from '../../../../../combo/frontend/operations';
-import type { CategoryOut, ProductOut } from '../../../../../inventory/frontend/operations';
+import type { CategoryOut } from '../../../../../inventory/frontend/operations/categories';
+import type { ProductOut } from '../../../../../inventory/frontend/operations/products';
 import { item as kitchenDish } from '../../../../../kitchen/frontend/__tests__/kitchen';
 import type { ItemOut, TicketOut } from '../../../../../kitchen/frontend/operations/tickets';
 import type { ServiceSaleOut } from '../../../../../service/frontend/operations/catalog';
