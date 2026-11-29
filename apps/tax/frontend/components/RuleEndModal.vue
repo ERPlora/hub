@@ -9,7 +9,7 @@ import { ref, watch } from 'vue';
 
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
-import type { RuleOut } from '../operations';
+import type { RuleOut } from '../operations/rules';
 
 const props = defineProps<{
   /** The rule being ended; `null` while no row asked. */

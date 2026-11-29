@@ -15,7 +15,7 @@ import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
 import { formatPercent } from '../lib/format';
 import { categoryDisplayName, chargesNoTax } from '../lib/rules';
-import type { CategoryListIn, CategoryRowOut } from '../operations';
+import type { CategoryListIn, CategoryRowOut } from '../operations/categories';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('tax');

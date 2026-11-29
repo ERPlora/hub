@@ -9,7 +9,7 @@ import { AppPage } from '@erplora/ui/shell';
 import { describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
-import type { CategoryRowOut } from '../operations';
+import type { CategoryRowOut } from '../operations/categories';
 import { accessibleName } from '../../../../base/frontend/__tests__/mount-base';
 import { BYE, EMPLOYEE, errorFrame, flush, type MountOptions, mountTax } from '../__tests__/mount-tax';
 import CategoryCreateModal from '../components/CategoryCreateModal.vue';

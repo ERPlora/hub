@@ -16,7 +16,8 @@ import { useLocale } from '../composables/useT';
 import { countryOptions } from '../lib/countries';
 import { categoryCombo } from '../lib/pickers';
 import { chargesNoTax, OPERATION_CLASSES, TAX_TYPES } from '../lib/rules';
-import type { OperationClass, RuleIn, TaxType } from '../operations';
+import type { OperationClass, TaxType } from '../operations/fields';
+import type { RuleIn } from '../operations/rules';
 import ParentRuleSelect from './ParentRuleSelect.vue';
 
 const open = defineModel<boolean>('open', { default: false });

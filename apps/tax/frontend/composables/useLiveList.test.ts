@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { defineComponent, h, type PropType } from 'vue';
 
 import { errorFrame, flush, mountTax } from '../__tests__/mount-tax';
-import type { AliasOut } from '../operations';
+import type { AliasOut } from '../operations/aliases';
 import type { ListWindow } from './useServerTable';
 import { useLiveList } from './useLiveList';
 

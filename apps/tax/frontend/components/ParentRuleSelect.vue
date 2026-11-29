@@ -10,7 +10,7 @@ import { computed, type EffectScope, effectScope, onScopeDispose, shallowRef, wa
 
 import { useLocale, useT } from '../composables/useT';
 import { formatDate, formatPercent } from '../lib/format';
-import type { RuleOut, RuleParentIn } from '../operations';
+import type { RuleOut, RuleParentIn } from '../operations/rules';
 import type { Page } from '../../../../frontend/sdk-types';
 
 const props = defineProps<{
