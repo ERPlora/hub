@@ -10,7 +10,7 @@ import { computed, shallowRef } from 'vue';
 
 import { useT } from '../composables/useT';
 import { refusal } from '../lib/refusal';
-import type { RegisterOut } from '../operations';
+import type { RegisterOut } from '../operations/registers';
 import RegisterModal from './RegisterModal.vue';
 
 const props = defineProps<{ editable: boolean }>();
