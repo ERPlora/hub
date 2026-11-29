@@ -142,6 +142,7 @@ function valueText(value: unknown, p: Phrasing): string {
   if (value === false) return p.t('flow.steps.no');
   if (Array.isArray(value)) return value.map((item) => valueText(item, p)).join(', ');
   if (value === null || value === undefined) return '—';
+  if (value === '') return p.t('flow.steps.empty');
   return typeof value === 'object' ? JSON.stringify(value) : String(value);
 }
 

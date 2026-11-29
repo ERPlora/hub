@@ -228,7 +228,7 @@ def cancel_ticket(ctx: OperationContext, data: TicketCancelIn) -> dict:
             ticket,
             alive,
             "cancel",
-            title=str(CANCELLED_TICKET),
+            title=CANCELLED_TICKET,
             negative=True,
             urgent=False,
         )

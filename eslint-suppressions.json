@@ -618,7 +618,7 @@
       "count": 2
     }
   },
-  "frontend/form-modal-field-names.test.ts": {
+  "frontend/__tests__/form-modal-field-names.ts": {
     "complexity": {
       "count": 1
     }

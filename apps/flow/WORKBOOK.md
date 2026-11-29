@@ -444,7 +444,10 @@ Pasos:
      sale como pastilla con «Quitar este dato». Un dato que es un sí o un no (lo que deja un paso, como
      «Falló», o uno del aviso que llega así, como «Por cliente») se compara con «Sí» o «No», elegido; las
      condiciones del «Solo cuando…» del disparador son las mismas filas. Si no se cumplen todas, la
-     automatización termina ahí sin error.
+     automatización termina ahí sin error. Cerrado, el paso dice sus condiciones en una línea («Solo sigue si
+     Total mayor que 10000»), como el «Solo si:» de un paso y la tarjeta del asistente, con cada valor en
+     palabras: un sí o un no como «sí» o «no», y un texto vacío como «vacío» («Texto distinto de vacío»),
+     nunca un hueco.
    - **Esperar**: «Cuánto» y la unidad (minutos, horas o días), contado desde el paso anterior; de un
      minuto a 30 días.
 3. En cada valor, **Insertar un dato** abre «¿Qué dato?», con los datos del aviso y un ejemplo real del

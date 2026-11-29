@@ -3,14 +3,12 @@
 # the issue is ERPlora/erplora-next#74, which tracks splitting them. The list only shrinks: a listed file may change but
 # never grows past its number, the number comes down to the file's size as it shrinks, a file leaves the list once it
 # fits its cap, and no path or higher number is ever added.
-305 apps/cash_register/frontend/operations.d.ts ERPlora/erplora-next#74
 564 apps/sale/frontend/pages/SalesPage.test.ts ERPlora/erplora-next#74
 587 apps/verifactu/admin.py ERPlora/erplora-next#74
 588 apps/verifactu/envelope.py ERPlora/erplora-next#74
 401 apps/verifactu/frontend/operations.d.ts ERPlora/erplora-next#74
 742 apps/verifactu/models.py ERPlora/erplora-next#74
 1956 apps/verifactu/tests/test_services.py ERPlora/erplora-next#74
-652 frontend/form-modal-field-names.test.ts ERPlora/erplora-next#74
 617 tests/e2e/assistant-probes.test.ts ERPlora/erplora-next#74
 636 tests/e2e/assistant-probes.ts ERPlora/erplora-next#74
 638 tests/e2e/base-app-activation.spec.ts ERPlora/erplora-next#74
@@ -19,7 +17,6 @@
 584 tests/e2e/cash-register-flows.spec.ts ERPlora/erplora-next#74
 584 tests/e2e/combo-menus.spec.ts ERPlora/erplora-next#74
 648 tests/e2e/flow-flows.spec.ts ERPlora/erplora-next#74
-729 tests/e2e/helpers-login.test.ts ERPlora/erplora-next#74
 1071 tests/e2e/helpers.ts ERPlora/erplora-next#74
 531 tests/e2e/inventory-products.spec.ts ERPlora/erplora-next#74
 538 tests/e2e/staff-flows.spec.ts ERPlora/erplora-next#74
