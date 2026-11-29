@@ -7,7 +7,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h } from 'vue';
 
 import { click, EMPLOYEE, errorFrame, flush, ionValue, MANAGER, type MountOptions, mountInbox, settle, WITHOUT_CONTACT } from '../__tests__/mount-inbox';
-import type { ChannelOut, ConversationDetailOut, MessageOut, NoteOut } from '../operations';
+import type { ChannelOut } from '../operations/channel';
+import type { ConversationDetailOut } from '../operations/conversations';
+import type { MessageOut } from '../operations/messages';
+import type { NoteOut } from '../operations/notes';
 import MessageComposer from './MessageComposer.vue';
 import ConversationPanel from './ConversationPanel.vue';
 import ThreadView from './ThreadView.vue';

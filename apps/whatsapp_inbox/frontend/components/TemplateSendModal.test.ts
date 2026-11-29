@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { click, flush, ionValue, mountInbox, settle } from '../__tests__/mount-inbox';
-import type { TemplateOut } from '../operations';
+import type { TemplateOut } from '../operations/templates';
 import TemplateSendModal from './TemplateSendModal.vue';
 
 const OP = 'whatsapp_inbox.template.list';

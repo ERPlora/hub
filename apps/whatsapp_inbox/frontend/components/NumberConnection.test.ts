@@ -4,7 +4,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { click, flush, mountInbox, settle } from '../__tests__/mount-inbox';
-import type { ChannelOut, ChannelPrepareOut } from '../operations';
+import type { ChannelOut, ChannelPrepareOut } from '../operations/channel';
 import NumberConnection from './NumberConnection.vue';
 
 const CHANNEL: ChannelOut = {

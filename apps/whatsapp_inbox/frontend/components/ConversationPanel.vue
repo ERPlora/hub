@@ -16,7 +16,9 @@ import { RouterLink } from 'vue-router';
 import CustomerSearch, { type CustomerSnapshot } from '../../../customer/frontend/components/CustomerSearch.vue';
 import { useLiveList } from '../composables/useLiveList';
 import { useT } from '../composables/useT';
-import type { ChannelOut, ConversationStatus, NoteOut } from '../operations';
+import type { ChannelOut } from '../operations/channel';
+import type { ConversationStatus } from '../operations/conversations';
+import type { NoteOut } from '../operations/notes';
 import MessageComposer from './MessageComposer.vue';
 import ThreadView from './ThreadView.vue';
 
