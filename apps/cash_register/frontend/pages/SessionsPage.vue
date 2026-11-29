@@ -35,7 +35,8 @@ import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
 import { amountFilterErrors, formatMoney, formatSignedMoney, useBusinessMoney } from '../lib/money';
 import { AMOUNT_FILTERS, AMOUNT_RANGES, filterParams, filtersInUse, SESSION_STATUSES, SIGNED } from '../lib/sessionFilters';
-import type { CountType, SessionRow } from '../operations';
+import type { CountType } from '../operations/fields';
+import type { SessionRow } from '../operations/sessions';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('cash_register');

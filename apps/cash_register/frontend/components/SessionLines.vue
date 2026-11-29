@@ -12,7 +12,7 @@ import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
 import { conceptOf, methodOf, typeOf } from '../lib/lines';
 import { formatSignedMoney, useBusinessMoney } from '../lib/money';
-import type { MovementListIn, MovementRow } from '../operations';
+import type { MovementListIn, MovementRow } from '../operations/movements';
 
 const props = defineProps<{
   /** Which lines: `{ session_id }` of a session, or `{ unassigned: true }`. */
