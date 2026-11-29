@@ -1742,10 +1742,11 @@ Los avisos llevan ids, nunca nombres ni contenidos.
   rutas mientras arranca con ese aviso, o un campo (o lo deja vacío) mientras el paso de ese id ofrece su
   herramienta. En el editor, `TriggerCard` pasa a `ConditionRows` las rutas (`lockedBy`: sin quitar ni cambiar de
   dato) y `StepNode` a `AssistantStepPanel` el `fixedByApp` (sin ×); los dos con «Lo fija …» (`flow.recipes.setByApp`).
-  Ese aviso y el resto de los que rechazan guardar una automatización (`queries.problems`, `queries.pinned`,
-  `services.flow_document`) nombran la acción, el aviso y el dato con `phrasing` (las palabras de la pantalla, en el
-  idioma de la petición), nunca con sus nombres internos: `tests/test_refusal_words.py` recorre cada uno y lo que fija
-  cada receta, con el detector común `tests/internal_codes.py` (el gemelo del de las pantallas).
+  Ese aviso y el resto de los que rechazan guardar una automatización o concederle un permiso nombran la acción, el
+  aviso, el paso y el dato con `phrasing` (las palabras de la pantalla, en el idioma de la petición), nunca con sus
+  nombres internos; un dato de un paso que ya no está, por su dato. `tests/test_refusal_words.py` recorre lo que fija
+  cada receta y todo texto con hueco de la app (cada módulo de `apps.flow`): cada uno tiene su caso o su motivo para
+  quedar fuera, con el detector común `tests/internal_codes.py` (el gemelo del de las pantallas).
 - **Asistente**: toda operación declara `ai={"description"…}` (`risk` solo en las acciones; `high` al
   encender o pausar, conceder, ejecutar y borrar) y todo campo de entrada lleva `description`. Las escrituras de
   `flow.system` (solo la plataforma) empiezan por «System only» y `flow.secret.set` por «Not an assistant tool»:
