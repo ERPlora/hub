@@ -47,11 +47,13 @@ def test_the_live_queries():
 
 
 def test_every_event_is_a_literal_of_an_events_module():
-    """But those the steps of the charge name, which the app metadata check finds declared (live.E012)."""
+    """But those the steps of the charge name, and only on the steps of the charge: the app metadata check finds them
+    declared (live.E012)."""
     tax_events = Path(__file__).parents[2].joinpath("tax", "events.py").read_text()
     platform_events = Path(base_events.__file__).read_text()
-    for on in sale_queries().values():
-        for event in set(on) - sale_live.ASKED:
+    for name, on in sale_queries().items():
+        named_by_steps = sale_live.ASKED if name == "sale.checkout.steps" else set()
+        for event in set(on) - named_by_steps:
             assert any(f'"{event}"' in source for source in (EVENTS_SOURCE, tax_events, platform_events)), event
 
 
