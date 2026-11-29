@@ -11,6 +11,7 @@ import { A, api, EMPLOYEE, login, psql, saveSessionForTheSweep, shot, shown } fr
 import { FLOW_VIEWPORTS, offersRowAction, rowAction } from './service-helpers';
 import { createProduct, dialog, fill, type Product } from './inventory-helpers';
 import { cleanDocumentsOf, stamp } from './sale-helpers';
+import { oneHeaderOnScreen } from './screen';
 import { discardChanges, expectWaysOutAskOnDirtyForm, type RowActionOpener, type UnsavedFormCase } from './unsaved-back-helpers';
 
 const RUN = stamp();
@@ -28,20 +29,7 @@ async function flowShots(page: Page, flow: string, ready: (page: Page) => Promis
   for (const size of FLOW_VIEWPORTS) {
     await page.setViewportSize({ width: size.width, height: size.height });
     await ready(page);
-    // A new size relays the shell out (menu, tabs): one page header on screen once it settled, never a
-    // second copy of the page under the first (as seen on Android).
-    await expect
-      .poll(() =>
-        page.evaluate(
-          () =>
-            [...document.querySelectorAll('ion-header')].filter((header) => {
-              const box = header.getBoundingClientRect();
-              const inside = box.bottom > 0 && box.top < window.innerHeight && box.right > 0 && box.left < window.innerWidth;
-              return !header.closest('ion-modal, ion-menu') && box.height > 0 && inside;
-            }).length,
-        ),
-      )
-      .toBe(1);
+    await oneHeaderOnScreen(page);
     await page.screenshot({ path: shot(`APP-CASH_REGISTER-${flow}-${size.label}`) });
   }
   await page.setViewportSize({ width: 1440, height: 900 });
