@@ -4,7 +4,7 @@
 // the country and the category are chosen nothing is asked and the box says there is no root.
 import { describe, expect, it } from 'vitest';
 
-import type { RuleOut } from '../operations';
+import type { RuleOut } from '../operations/rules';
 import { flush, mountTax } from '../__tests__/mount-tax';
 import ParentRuleSelect from './ParentRuleSelect.vue';
 

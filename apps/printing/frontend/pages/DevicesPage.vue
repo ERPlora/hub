@@ -18,7 +18,7 @@ import { useNow } from '../composables/useNow';
 import { useT } from '../composables/useT';
 import { waited } from '../lib/format';
 import { refusal } from '../lib/refusal';
-import type { DeviceOut } from '../operations';
+import type { DeviceOut } from '../operations/devices';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import '../../../../base/frontend/settings.css';
 

@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { pick, picked } from '../../../../base/frontend/__tests__/date-time-fields';
-import type { RuleOut } from '../operations';
+import type { RuleOut } from '../operations/rules';
 import { click, mountTax, settle } from '../__tests__/mount-tax';
 import RuleEndModal from './RuleEndModal.vue';
 

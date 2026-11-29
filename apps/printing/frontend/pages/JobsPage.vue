@@ -25,7 +25,8 @@ import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
 import { JOB_TONE, jobDetail, jobFlags, jobTitle } from '../lib/format';
 import { refusal } from '../lib/refusal';
-import type { JobListIn, JobOut, JobStatus, Usage } from '../operations';
+import type { JobStatus, Usage } from '../operations/fields';
+import type { JobListIn, JobOut } from '../operations/jobs';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('printing');

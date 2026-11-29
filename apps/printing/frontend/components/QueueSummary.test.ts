@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { clockReads, withFakeTimers } from '../../../../base/frontend/__tests__/clock-reads';
 import { errorFrame, flush, mountPrinting, words } from '../__tests__/mount-printing';
-import type { JobSummaryOut, UsageSummary } from '../operations';
+import type { JobSummaryOut, UsageSummary } from '../operations/jobs';
 import QueueSummary from './QueueSummary.vue';
 
 const OP = 'printing.job.summary';

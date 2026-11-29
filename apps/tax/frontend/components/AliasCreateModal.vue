@@ -11,7 +11,7 @@ import { computed, ref } from 'vue';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
 import { categoryCombo } from '../lib/pickers';
-import type { AliasSource } from '../operations';
+import type { AliasSource } from '../operations/aliases';
 
 const open = defineModel<boolean>('open', { default: false });
 
