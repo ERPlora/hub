@@ -474,8 +474,8 @@ Pasos:
 2. Cocina abre la comanda y pide a Impresión una hoja por impresora: los platos de cada estación, por su
    función («Cocina» o «Barra») o por la impresora concreta de la estación (KITCHEN-F08).
 3. Cada hoja entra en la cola de la impresora de su función con la mesa, el número, la ronda, el
-   camarero y sus platos, cada uno con sus suplementos (un renglón cada uno) y su nota; el dispositivo la
-   saca (PRINTING-F18).
+   camarero y sus platos, cada uno con sus suplementos (un renglón cada uno) y su nota, toda en el idioma
+   del negocio, mande quien mande la comanda (KITCHEN-F08); el dispositivo la saca (PRINTING-F18).
 Entra: la comanda de Cocina (mesa, camarero, ronda y platos).
 Sale: un trabajo por impresora en la cola de Impresión.
 Si falla: la comanda no se desvía a la impresora de tiques. Si ninguna impresora activa tiene su

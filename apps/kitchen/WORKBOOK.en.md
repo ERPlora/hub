@@ -438,7 +438,7 @@ comes out the same under its dish.
 Involved: SALE-F11, SALE-F13, SALE-F20, MODIFIER-F08, KITCHEN-F08
 
 ### KITCHEN-F08 The ticket comes out on paper at each station
-<!-- from WORKBOOK.md sha256:4ae8e4bd25f2 -->
+<!-- from WORKBOOK.md sha256:33a5edf8ea8f -->
 Status: done
 Actor: system
 Screen: none
@@ -452,6 +452,10 @@ Steps:
 2. The sheet carries the label, the number, the round, the waiter and each dish with its quantity ("2x"; one
    sold by weight, with its unit: "0.35 kg"), its modifiers (one per line) and its note, and the dishes of a
    menu indented under their header (KITCHEN-F06, F07); if the round is rush, `!! URGENT !!`.
+3. The whole sheet comes out in the business's language, whoever sends the round, because the cooks read
+   it: what Kitchen writes ("Dine in", `!! URGENT !!`, the allergy of KITCHEN-F32) and what the device's
+   printer adds ("KITCHEN", "Waiter", "Time", "DUPLICATE"). The same goes for its copy (KITCHEN-F09), the
+   pass (KITCHEN-F17) and the void slip (KITCHEN-F22, F29).
 In: the dishes with the destination and the printer frozen on receiving.
 Out: one job per printer in Printing's queue, only once even if it is asked for twice: the round Kitchen
 sent is not printed again when the notice from Sales reaches it.
