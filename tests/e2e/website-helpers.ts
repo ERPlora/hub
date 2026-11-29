@@ -1,7 +1,25 @@
 // What the specs of the website editor (website*.spec.ts and the fixes seen in it) share and the rest of the e2e does not.
-import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
-import { A, api, hostPage, type Registration, registerBusinessIn, registrationOf, settled } from './helpers';
+import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
+
+import { dropPlanFromPhoto, restorePhotoFrom } from './business';
+import {
+  A,
+  api,
+  capture,
+  horizontalOverflow,
+  hostPage,
+  HUB_DIR,
+  psql,
+  type Registration,
+  registerBusinessIn,
+  registrationOf,
+  scrolledTo,
+  settled,
+  THREE_SIZES,
+} from './helpers';
 import { cleanInventory } from './inventory-helpers';
 
 /** The site as `GET /website/site` answers it: what a spec puts back after. */
@@ -10,6 +28,8 @@ export interface Site {
   theme: Record<string, unknown>;
   content: Record<string, Record<string, unknown>>;
   is_live: boolean;
+  published_version: number;
+  reviews: { state: string };
 }
 
 /** `found`'s site saved with its catalog showing Inventory's `categoryIds` with their prices, and published. */
@@ -174,4 +194,204 @@ export async function publicPriceLabel(context: BrowserContext, name: string, la
   const item = catalog.groups.flatMap((group) => group.items).find((row) => row.name === name);
   expect(item, `${name} in the public catalog`).toBeTruthy();
   return item?.price_label ?? '';
+}
+
+// The flows' specs (website-flows.spec.ts and website-flows.page.spec.ts): the site every test starts from, the owner of
+// hub `a` they all use, their steps in the editor and their hooks (`websiteFlowsSpec`).
+//
+// Google is never asked (Places is paid): the stack has no `GOOGLE_PLACES_API_KEY` (checked before the first test),
+// and WEBSITE-F12 shows the reviews from a last good answer written straight into the site's row. At the end the site
+// is offline again and its reviews gone: the other specs on hub `a` expect `/` to jump to the login.
+//
+// WEBSITE-F10 signs the owner in from a second browser, so `a` has no plan while the spec runs, whatever plan the
+// seed left in its photo (erplora.com's Free covers one device: that entry would end the session the rest of the spec
+// and its `afterAll` use); its photo is put back at the end.
+
+export const HERO = 'Fresh bread every morning';
+export const PHONE = '+34 600 123 456';
+/** Where `a`'s photo waits while the spec runs without its plan (`dropPlanFromPhoto`). */
+const PHOTO_BACKUP = 'e2e_backup_website_flows_photo';
+
+interface Rows<T> {
+  rows: T[];
+}
+
+/** The site every test starts from: classic, «Ocean» in light, a title, a phone and an address, nothing else. */
+export function baseline(template: string = 'classic'): Record<string, unknown> {
+  return {
+    template,
+    theme: { palette: 'ocean', custom: null, mode: 'light' },
+    content: {
+      topbar: { name: "Pepe's Bakery", logo: null },
+      hero: { title: HERO, tagline: 'Since 1998 in Gran Vía', cover: null },
+      about: { hidden: true, title: '', text: '', image: null },
+      catalog: { hidden: true, title: '', source: null, category_ids: [], show_prices: true },
+      gallery: { hidden: false, title: '', images: [] },
+      reviews: { hidden: false, title: '', place_ref: '' },
+      contact: {
+        hidden: false,
+        title: '',
+        phone: PHONE,
+        whatsapp: '',
+        email: '',
+        socials: { instagram: '', facebook: '', tiktok: '', x: '' },
+        hours: [
+          { day: 'mon', intervals: [{ opens: '08:00', closes: '14:00' }] },
+          { day: 'sun', intervals: [] },
+        ],
+      },
+      location: { hidden: false, title: '', address_lines: ['Gran Vía 1', 'Madrid'], map_url: '' },
+      footer: { text: "Pepe's Bakery S.L." },
+    },
+  };
+}
+
+/** The owner of `a` on the editor, signed in by the `beforeAll` of `websiteFlowsSpec`. */
+export let owner: { context: BrowserContext; page: Page };
+
+/** Saves `body` as the draft through the API (the editor's own operation) and checks it was taken. */
+async function saveSite(body: Record<string, unknown>): Promise<Site> {
+  const saved = await api<Site>(owner.context, A, 'POST', '/website/site', body);
+  expect(saved.status, JSON.stringify(saved.data)).toBe(200);
+  return saved.data;
+}
+
+export async function publishApi(): Promise<void> {
+  const published = await api<{ is_live: boolean }>(owner.context, A, 'POST', '/website/site/publish');
+  expect(published.status, JSON.stringify(published.data)).toBe(200);
+  expect(published.data.is_live).toBe(true);
+}
+
+async function unpublishApi(): Promise<void> {
+  const offline = await api<{ is_live: boolean }>(owner.context, A, 'POST', '/website/site/unpublish');
+  expect(offline.status, JSON.stringify(offline.data)).toBe(200);
+  expect(offline.data.is_live).toBe(false);
+}
+
+export async function getSite(): Promise<Site> {
+  const site = await api<Site>(owner.context, A, 'GET', '/website/site');
+  expect(site.status).toBe(200);
+  return site.data;
+}
+
+/** The baseline saved, offline, no reviews kept; then the editor opened afresh at a computer's width. */
+export async function reset(page: Page, body: Record<string, unknown> = baseline()): Promise<void> {
+  await page.goto('about:blank');
+  await saveSite(body);
+  await unpublishApi();
+  psql(`update website_site set reviews_snapshot = '{}'::jsonb`);
+  await page.setViewportSize(WIDE);
+  await page.goto(`${A}/website`);
+  await expect(page.getByTestId('website-editor')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId('website-save-state')).toHaveText(/All changes saved/);
+}
+
+/** The catalog the page lists: four services of Services in two categories, through its API, created once (the stack
+ *  keeps its rows between runs; the website's specs count them). */
+export async function seedServices(context: BrowserContext): Promise<void> {
+  const MENU = [
+    { category: 'Menus', name: 'Lunch menu', price: 1650, duration_minutes: 60 },
+    { category: 'Menus', name: 'Tasting menu', price: 4800, duration_minutes: 120 },
+    { category: 'Events', name: 'Private dining room', price: 35000, duration_minutes: 180 },
+    { category: 'Events', name: 'Cooking class', price: 6500, duration_minutes: 90 },
+  ];
+  const categories = await api<Rows<{ name: string }>>(context, A, 'GET', '/service/categories?limit=100');
+  expect(categories.status).toBe(200);
+  for (const name of new Set(MENU.map((service) => service.category))) {
+    if (categories.data.rows.some((category) => category.name === name)) continue;
+    const created = await api(context, A, 'POST', '/service/categories', { name });
+    expect(created.status, `category ${name}: ${JSON.stringify(created.data)}`).toBe(201);
+  }
+  const services = await api<Rows<{ name: string }>>(context, A, 'GET', '/service/services?limit=100');
+  expect(services.status).toBe(200);
+  for (const service of MENU) {
+    if (services.data.rows.some((row) => row.name === service.name)) continue;
+    const created = await api(context, A, 'POST', '/service/services', { ...service, tax_category_key: 'service.generic' });
+    expect(created.status, `service ${service.name}: ${JSON.stringify(created.data)}`).toBe(201);
+  }
+}
+
+export const field = (page: Page, testid: string): Locator => page.getByTestId(testid).locator('input, textarea').first();
+
+export async function setToggle(page: Page, testid: string, on: boolean): Promise<void> {
+  const toggle = page.getByTestId(testid);
+  if ((await toggle.evaluate((el) => (el as HTMLElement & { checked: boolean }).checked)) !== on) await toggle.click();
+  await expect.poll(() => toggle.evaluate((el) => (el as HTMLElement & { checked: boolean }).checked)).toBe(on);
+}
+
+/** Saves what is unsaved (the autosave may have done it already: then «Save» is off) and waits for the server. */
+export async function save(page: Page): Promise<void> {
+  const state = page.getByTestId('website-save-state');
+  if ((await state.textContent())?.includes('Unsaved')) await page.getByTestId('website-save').click();
+  await expect(state).toHaveText(/All changes saved/, { timeout: 15_000 });
+}
+
+/** The editor's view on a phone or a tablet («Edit» or «Preview»); a computer shows both side by side. */
+export async function showView(page: Page, view: 'Edit' | 'Preview'): Promise<void> {
+  const tabs = page.getByTestId('website-view');
+  if (await tabs.isVisible()) await tabs.locator('ion-segment-button').filter({ hasText: view }).click();
+}
+
+/** At each of the three sizes: `target` in sight (after `before`, for a view that changes with the width), no sideways
+ * scroll, and, once nothing moves (a toast entering, the views' segment), the screenshot `APP-WEBSITE-<key>-<width>`. */
+export async function threeShots(
+  page: Page,
+  key: string,
+  target: () => Locator,
+  before?: () => Promise<void>,
+  name: (label: string) => string = (label) => `APP-WEBSITE-${key}-${label}`,
+): Promise<void> {
+  for (const vp of THREE_SIZES) {
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    if (before) await before();
+    const seen = target();
+    await scrolledTo(seen);
+    await expect(seen, `${key} at ${vp.label}`).toBeInViewport();
+    await expect.poll(() => horizontalOverflow(page), `${key} at ${vp.label}: sideways scroll`).toBeLessThanOrEqual(1);
+    await settled(page);
+    await capture(page, name(vp.label));
+  }
+  await page.setViewportSize(WIDE);
+}
+
+/** A visitor: a fresh context without a session, at `width`, speaking `locale`. */
+export async function visitor(
+  browser: Browser,
+  viewport: { width: number; height: number } = WIDE,
+  locale = 'en-GB',
+): Promise<{ context: BrowserContext; page: Page }> {
+  const context = await browser.newContext({ viewport, locale });
+  return { context, page: await context.newPage() };
+}
+
+/** Registers the hooks of a flows' spec: its tests one after another, the stack checked and `a` and its owner ready
+ *  before them, and the site, offline, and `a`'s photo put back after them. */
+export function websiteFlowsSpec(): void {
+  test.describe.configure({ mode: 'serial' });
+
+  test.beforeAll(async ({ browser }) => {
+    // Places is paid: this spec must run where the Hub cannot ask Google at all.
+    const env = join(HUB_DIR, '.env');
+    const configured = existsSync(env) && /^[ \t]*GOOGLE_PLACES_API_KEY[ \t]*=[ \t]*\S/m.test(readFileSync(env, 'utf8'));
+    if (configured || process.env.GOOGLE_PLACES_API_KEY) {
+      throw new Error('website-flows.spec.ts never asks Google: run it on a stack without GOOGLE_PLACES_API_KEY.');
+    }
+    dropPlanFromPhoto(PHOTO_BACKUP);
+    owner = await hostPage(browser, A, { next: '/website', viewport: WIDE });
+    // The owner's session for the fleet's visual sweep of the editor (`ui-clip-sweep.sh --storage-state`), when asked.
+    if (process.env.E2E_SAVE_STORAGE_STATE) await owner.context.storageState({ path: process.env.E2E_SAVE_STORAGE_STATE });
+    await seedServices(owner.context);
+  });
+
+  test.afterAll(async () => {
+    try {
+      if (!owner) return;
+      await saveSite(baseline());
+      await unpublishApi();
+      psql(`update website_site set reviews_snapshot = '{}'::jsonb`);
+      await owner.context.close();
+    } finally {
+      restorePhotoFrom(PHOTO_BACKUP);
+    }
+  });
 }
