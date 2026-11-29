@@ -2,6 +2,7 @@ import { ApiError, type SubListener } from '@erplora/ui/sdk';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { memoryStorage } from '../__tests__/mount-base';
+import { spaDocument } from '../__tests__/spa-document';
 import {
   announceSwitch,
   BADGE_MAX_GAP_MS,
@@ -16,17 +17,6 @@ import {
   startWayIn,
   takeSwitchAnnouncement,
 } from './access';
-
-function spaDocument(cookie = 'csrftoken=tok123'): Document {
-  const doc = document.implementation.createHTMLDocument('hub');
-  const config = doc.createElement('script');
-  config.id = 'spa-config';
-  config.type = 'application/json';
-  config.textContent = JSON.stringify({ csrfCookieName: 'csrftoken', liveUrl: '/api/live', apiBase: '/api', lang: 'en' });
-  doc.body.append(config);
-  Object.defineProperty(doc, 'cookie', { value: cookie });
-  return doc;
-}
 
 function reply(status: number, body: unknown, headers: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...headers } });

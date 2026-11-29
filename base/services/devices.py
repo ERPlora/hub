@@ -17,7 +17,6 @@ from live.outbox import record_event
 from base import access, events, queries
 from base.session_host import session_host
 from base.models.access import AccessSettings, Credential, TrustedDevice
-from base.models import Membership
 from base.models.sessions import SessionOwner
 from base.permissions import ADMINISTER_HUB, VIEW_HOME
 from base.schemas.devices import (
@@ -152,12 +151,7 @@ def badge_owner(slug: str, raw: str):
     credential = Credential.objects.filter(badge_digest=digest).first()
     if credential is None:
         return None, digest
-    membership = (
-        Membership.objects.team(slug).filter(user__username=credential.username)
-        .select_related("user")
-        .first()
-    )
-    return (membership.user if membership is not None else None), digest
+    return queries.access.team_member(slug, credential.username), digest
 
 
 def _actor_label(ctx: OperationContext) -> str:

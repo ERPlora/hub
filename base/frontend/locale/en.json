@@ -700,6 +700,16 @@
         "deviceLimitTitle": "Session opened on another device",
         "deviceLimit": "Your plan covers one device at a time, so entering on another one closed the session on this one. Enter again to use it here, or add devices to your plan.",
         "upgrade": "Upgrade plan"
+      },
+      "held": {
+        "title": "Another device will be signed out | {n} devices will be signed out",
+        "covers": "Your plan covers one device at a time. | Your plan covers {n} devices at a time.",
+        "signsOut": "If you enter here, this one is signed out and stops working until someone enters on it again: | If you enter here, these are signed out and stop working until someone enters on them again:",
+        "lastUser": "{name}, last used by {person}",
+        "enter": "Enter here",
+        "checking": "Checking which devices are in use…",
+        "failed": "Could not reach the business. Check the connection and try again.",
+        "gone": "There is no entry waiting here any more: enter again."
       }
     },
     "pinSetup": {

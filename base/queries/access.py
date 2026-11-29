@@ -63,14 +63,17 @@ def pin_owner(slug: str, person: str, pin: str) -> Any | None:
     credential = Credential.objects.filter(pk=person_id).exclude(pin_hash="").first()
     if credential is None:
         return None
-    membership = (
-        Membership.objects.team(slug).filter(user__username=credential.username)
-        .select_related("user")
-        .first()
-    )
-    if membership is None or not check_password(pin, credential.pin_hash):
+    person = team_member(slug, credential.username)
+    if person is None or not check_password(pin, credential.pin_hash):
         return None
-    return membership.user
+    return person
+
+
+def team_member(slug: str, username: str) -> Any | None:
+    """The active person of ``slug`` with ``username``, else ``None`` (another hub's, one who left or a deactivated
+    one)."""
+    membership = Membership.objects.team(slug).filter(user__username=username).select_related("user").first()
+    return membership.user if membership is not None else None
 
 
 def pin_door_open(request: HttpRequest, slug: str) -> bool:
