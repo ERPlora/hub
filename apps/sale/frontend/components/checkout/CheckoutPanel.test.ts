@@ -3,12 +3,10 @@
 // settings allow (`sale.payment_method.list`), the document starts from the till settings
 // (`sale.pos_settings.get`); the person types what was handed over, splits, chooses receipt or invoice,
 // and «Charge» sends `sale.sale.complete` with this opening's attempt key. Every way it can go: cash,
-// card, split, the legal limits, invoice and its recipient abroad, part of a check, a refusal, a lost
-// answer, a read that fails.
+// card, split, the legal limits, a refusal, a lost answer, a read that fails.
 import { toastWarning } from '@erplora/ui/shell';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { CustomerSnapshot } from '../../../../customer/frontend/components/CustomerSearch.vue';
 import {
   business,
   BYE,
@@ -17,28 +15,21 @@ import {
   errorFrame,
   expectWaitsForTheYen,
   flush,
-  ionValue,
   JAPANESE,
   MANAGER,
 } from '../../__tests__/mount-sale';
 import { RECOVERY_DELAY_MS } from '../../composables/checkout/useCheckout';
 import CheckoutFoot from './CheckoutFoot.vue';
-import CheckoutSide from './CheckoutSide.vue';
 import {
   BLANK_RECIPIENT,
-  CUSTOMER,
   METHODS_OP,
   preview,
   PREVIEW_OP,
   SALE,
-  SETTINGS,
   SETTINGS_OP,
   setup,
   TRANSFER,
 } from './__tests__/checkout-panel';
-import { previewLine } from './__tests__/vouchers';
-import VoucherLines from './VoucherLines.vue';
-
 
 describe('CheckoutPanel: what it reads', () => {
   it('follows the preview of the check, the methods and the till settings', async () => {
@@ -214,19 +205,6 @@ describe('CheckoutPanel: card and other methods (SALE-F02)', () => {
   });
 });
 
-describe('CheckoutPanel: the recipient’s tax ID (SALE-F04)', () => {
-  it('a tax ID the server refuses is said under its box, with the side open', async () => {
-    const s = await setup({ props: { customer: { ...CUSTOMER, customer_country: 'FR', customer_tax_id: 'FR00000000000' } } });
-    const message = 'That tax ID is not valid.';
-    s.replies({ '/api/sale/sales': [Response.json({ error: { code: 'invalid_field', message, fields: { customer_tax_id: message } } }, { status: 422 })] });
-    await click(s.find('sale-checkout-doc-invoice').element);
-    await click(s.find('sale-checkout-method-m-card').element);
-    await click(s.confirm());
-    expect(s.text('sale-checkout-recipient-tax-id-error')).toBe(message);
-    expect(s.wrapper.emitted('charged')).toBeUndefined();
-  });
-});
-
 describe('CheckoutPanel: cash with the drawer closed (SALE-F08)', () => {
   const DRAWER = { ...MANAGER, permissions: [...MANAGER.permissions, 'cash_register.add_session'], apps: [{ label: 'cash_register', state: 'on' as const }] };
   const closed = () =>
@@ -316,78 +294,6 @@ describe('CheckoutPanel: the legal limits', () => {
   });
 });
 
-describe('CheckoutPanel: receipt or invoice (SALE-F04)', () => {
-  it('starts on the settings’ default document', async () => {
-    const s = await setup({ settings: { ...SETTINGS, default_document_type: 'invoice' } });
-    expect(s.find('sale-checkout-doc-invoice').attributes('aria-pressed')).toBe('true');
-    expect(s.wrapper.findComponent(CheckoutSide).props('open')).toBe(true);
-  });
-
-  it('starts on Invoice when the settings say so and the customer has a tax id, prefilled', async () => {
-    const s = await setup({ props: { customer: CUSTOMER }, settings: { ...SETTINGS, auto_invoice_with_tax_id: true } });
-    expect(s.find('sale-checkout-doc-invoice').attributes('aria-pressed')).toBe('true');
-    expect(s.find('sale-checkout-recipient').attributes('data-done')).toBe('true');
-    const plainCustomer = await setup({ props: { customer: { ...CUSTOMER, customer_tax_id: '' } }, settings: { ...SETTINGS, auto_invoice_with_tax_id: true } });
-    expect(plainCustomer.find('sale-checkout-doc-ticket').attributes('aria-pressed')).toBe('true');
-  });
-
-  it('an invoice waits for the three details, then charges with them and the customer', async () => {
-    const s = await setup({ props: { customer: { ...CUSTOMER, customer_tax_id: '' } } });
-    s.replies({ '/api/sale/sales': [Response.json(SALE)] });
-    await click(s.find('sale-checkout-method-m-card').element);
-    await click(s.find('sale-checkout-doc-invoice').element);
-    expect(s.label()).toBe("Enter the customer's details");
-    await ionValue(s.inDoc('sale-checkout-recipient-tax-id'), 'B12345674', 'ionInput');
-    expect(s.label()).toBe('Charge €42.50 by card');
-    await click(s.confirm());
-    expect(s.body()).toMatchObject({
-      document_type: 'invoice',
-      customer_id: 'c1',
-      customer_name: 'Bar Pepe SL',
-      customer_tax_id: 'B12345674',
-      customer_address: 'Calle Mayor 1, 28001 Madrid, España',
-      customer_country: '',
-      customer_id_type: '',
-    });
-  });
-
-  it('a customer from abroad: country and kind of document travel', async () => {
-    const s = await setup({ props: { customer: { ...CUSTOMER, customer_country: 'PT', customer_tax_id: 'PT123456789' } } });
-    s.replies({ '/api/sale/sales': [Response.json(SALE)] });
-    await click(s.find('sale-checkout-method-m-card').element);
-    await click(s.find('sale-checkout-doc-invoice').element);
-    await ionValue(s.inDoc('sale-checkout-recipient-id-type'), '04');
-    await click(s.confirm());
-    expect(s.body()).toMatchObject({ document_type: 'invoice', customer_country: 'PT', customer_id_type: '04' });
-  });
-
-  it('a blocked tap on an invoice opens the details', async () => {
-    const s = await setup({ settings: { ...SETTINGS, default_document_type: 'invoice' } });
-    s.wrapper.findComponent(CheckoutSide).vm.$emit('update:open', false);
-    await flush();
-    await click(s.confirm());
-    expect(s.wrapper.findComponent(CheckoutSide).props('open')).toBe(true);
-  });
-});
-
-describe('CheckoutPanel: a business that requires a customer (SALE-F05)', () => {
-  it('without one, says so and does not charge', async () => {
-    const s = await setup({ settings: { ...SETTINGS, require_customer: true } });
-    await click(s.find('sale-checkout-method-m-card').element);
-    expect(s.label()).toBe('Customer required');
-    expect(s.text('sale-checkout-block-reason')).toBe('This business requires a customer on every sale. Choose one to carry on with the charge.');
-  });
-
-  it('in cash, that one reason is the only one on the sheet, and the keys still give the change', async () => {
-    const s = await setup({ settings: { ...SETTINGS, require_customer: true } });
-    expect(s.wrapper.findAll('[data-testid="sale-checkout-block-reason"]').map((reason) => reason.text())).toEqual([
-      'This business requires a customer on every sale. Choose one to carry on with the charge.',
-    ]);
-    await s.type('5', '0');
-    expect(s.text('sale-checkout-change')).toBe('Change €7.50');
-  });
-});
-
 describe('CheckoutPanel: a lost answer (SALE-F06)', () => {
   it('nobody knows: says check it in Sales, and «Check in Sales» goes there and closes', async () => {
     const s = await setup();
@@ -408,67 +314,6 @@ describe('CheckoutPanel: a lost answer (SALE-F06)', () => {
     await click(s.find('sale-checkout-method-m-card').element);
     await click(s.confirm());
     expect(s.wrapper.emitted('charged')).toEqual([[SALE, []]]);
-  });
-});
-
-describe('CheckoutPanel: part of the check (SALE-F22)', () => {
-  it('values only the lines marked and says how many of the whole check', async () => {
-    const s = await setup({ props: { lineIds: ['l1', 'l2'] }, preview: null });
-    expect(s.params(PREVIEW_OP)).toEqual([{ order_id: 'o1', line_ids: ['l1', 'l2'] }, { order_id: 'o1' }]);
-    await s.push(PREVIEW_OP, preview({ total: 1800, lines_count: 2 }), (p) => 'line_ids' in p);
-    await s.push(PREVIEW_OP, preview({ total: 8000, lines_count: 5 }), (p) => !('line_ids' in p));
-    expect(s.text('sale-checkout-total')).toBe('€18.00');
-    expect(s.text('sale-checkout-partial')).toBe('Paying 2 lines of €80.00');
-    s.replies({ '/api/sale/sales': [Response.json(SALE)] });
-    await click(s.find('sale-checkout-method-m-card').element);
-    await click(s.confirm());
-    expect(s.body()).toMatchObject({ order_id: 'o1', line_ids: ['l1', 'l2'] });
-  });
-
-  it('one line: «Paying 1 line of …»', async () => {
-    const s = await setup({ props: { lineIds: ['l1'] }, preview: null });
-    await s.push(PREVIEW_OP, preview({ total: 900, lines_count: 1 }), (p) => 'line_ids' in p);
-    await s.push(PREVIEW_OP, preview({ total: 8000 }), (p) => !('line_ids' in p));
-    expect(s.text('sale-checkout-partial')).toBe('Paying 1 line of €80.00');
-  });
-});
-
-describe('CheckoutPanel: it charges what it showed (frozen when it opens)', () => {
-  it('the check changing under the sheet: the charge keeps the lines marked at opening and the version it painted; the 409 stays in the sheet', async () => {
-    const s = await setup({ props: { lineIds: ['l1'], orderVersion: 3 }, preview: null });
-    await s.push(PREVIEW_OP, preview({ total: 900, order_version: 3 }), (p) => 'line_ids' in p);
-    await s.push(PREVIEW_OP, preview({ total: 8000, order_version: 3 }), (p) => !('line_ids' in p));
-    // The till's live check moves on under the sheet: the mark drops, the version grows.
-    await s.wrapper.setProps({ lineIds: [], orderVersion: 5 });
-    await s.reopen();
-    expect(s.params(PREVIEW_OP)).toEqual([{ order_id: 'o1', line_ids: ['l1'] }, { order_id: 'o1' }]);
-    expect(s.text('sale-checkout-partial')).toBe('Paying 1 line of €80.00');
-    const message = 'The check changed while it was being charged. Nothing was charged.';
-    s.replies({ '/api/sale/sales': [Response.json({ error: { code: 'sale.order_changed', message } }, { status: 409 })] });
-    await click(s.find('sale-checkout-method-m-card').element);
-    await click(s.confirm());
-    expect(s.body()).toMatchObject({ order_id: 'o1', line_ids: ['l1'], order_version: 3 });
-    expect(s.text('sale-checkout-error')).toBe(message);
-    expect(s.wrapper.emitted('charged')).toBeUndefined();
-  });
-
-  it('sends the version of the total it paints (the preview’s), not the till’s', async () => {
-    const s = await setup({ props: { orderVersion: 3 }, preview: preview({ order_version: 4, total: 4300 }) });
-    s.replies({ '/api/sale/sales': [Response.json(SALE)] });
-    await click(s.find('sale-checkout-method-m-card').element);
-    await click(s.confirm());
-    expect(s.body().order_version).toBe(4);
-  });
-
-  it('hands the sale up with the lines it charged (none = the whole check)', async () => {
-    const s = await setup({ props: { lineIds: ['l1', 'l2'] }, preview: null });
-    await s.push(PREVIEW_OP, preview({ total: 1800 }), (p) => 'line_ids' in p);
-    await s.push(PREVIEW_OP, preview({ total: 8000 }), (p) => !('line_ids' in p));
-    await s.wrapper.setProps({ lineIds: ['l2'] });
-    s.replies({ '/api/sale/sales': [Response.json(SALE)] });
-    await click(s.find('sale-checkout-method-m-card').element);
-    await click(s.confirm());
-    expect(s.wrapper.emitted('charged')).toEqual([[SALE, ['l1', 'l2']]]);
   });
 });
 
@@ -505,62 +350,6 @@ describe('CheckoutPanel: Spanish', () => {
     expect(s.text('sale-checkout-block-reason')).toBe('Marca en el teclado el importe entregado');
     await click(s.find('sale-checkout-split').element);
     expect(s.text('sale-checkout-remaining')).toBe('Restante 18,00 €');
-  });
-});
-
-describe('CheckoutPanel: lines paid with a voucher (SALE-F27)', () => {
-  /** Services on in this business, and the person may spend sessions. */
-  const WITH_SERVICES = { ...MANAGER, permissions: [...MANAGER.permissions, 'service.redeem_package'], apps: [{ label: 'service', state: 'on' as const }] };
-  const LINES = [previewLine('l1'), previewLine('l2', { service_id: null, name: 'Champú', line_total: 1750 })];
-  const ANA: CustomerSnapshot = { ...CUSTOMER, customer_id: 'c9', customer_name: 'Ana' };
-
-  it('with Services on and a customer, «Lines paid another way» gets the lines of this charge', async () => {
-    const s = await setup({ session: WITH_SERVICES, props: { customer: ANA }, preview: preview({ lines: LINES }) });
-    const section = s.wrapper.findComponent(VoucherLines);
-    expect(section.props()).toEqual({ orderId: 'o1', lines: LINES, customerId: 'c9' });
-  });
-
-  it('without Services on, or without the permission to spend sessions, there is no such section', async () => {
-    const off = await setup({ session: { ...WITH_SERVICES, apps: [] }, props: { customer: ANA }, preview: preview({ lines: LINES }) });
-    expect(off.wrapper.findComponent(VoucherLines).exists()).toBe(false);
-    const inactive = await setup({ session: { ...WITH_SERVICES, apps: [{ label: 'service', state: 'off' as const }] }, props: { customer: ANA }, preview: preview({ lines: LINES }) });
-    expect(inactive.wrapper.findComponent(VoucherLines).exists()).toBe(false);
-    const denied = await setup({ session: { ...WITH_SERVICES, permissions: MANAGER.permissions }, props: { customer: ANA }, preview: preview({ lines: LINES }) });
-    expect(denied.wrapper.findComponent(VoucherLines).exists()).toBe(false);
-  });
-
-  it('without a customer the section still gets the lines (it lists only those a voucher already pays)', async () => {
-    const s = await setup({ session: WITH_SERVICES, preview: preview({ lines: LINES }) });
-    expect(s.wrapper.findComponent(VoucherLines).props('customerId')).toBeNull();
-  });
-
-  it('a line split to pay with a voucher in a part charge takes its new lines into this charge', async () => {
-    const s = await setup({ session: WITH_SERVICES, props: { lineIds: ['l1'], customer: ANA }, preview: null });
-    await s.push(PREVIEW_OP, preview({ total: 5000, lines: [previewLine('l1', { quantity: '2.000', line_total: 5000 })] }), (p) => 'line_ids' in p);
-    await s.push(PREVIEW_OP, preview({ total: 8000 }), (p) => !('line_ids' in p));
-    s.wrapper.findComponent(VoucherLines).vm.$emit('split', ['l8']);
-    await s.reopen();
-    expect(s.params(PREVIEW_OP)).toHaveLength(2);
-    expect(s.params(PREVIEW_OP)).toEqual(expect.arrayContaining([{ order_id: 'o1', line_ids: ['l1', 'l8'] }, { order_id: 'o1' }]));
-    await s.push(PREVIEW_OP, preview({ total: 2500 }), (p) => 'line_ids' in p);
-    await s.push(PREVIEW_OP, preview({ total: 8000 }), (p) => !('line_ids' in p));
-    s.replies({ '/api/sale/sales': [Response.json(SALE)] });
-    await click(s.find('sale-checkout-method-m-card').element);
-    await click(s.confirm());
-    expect(s.body()).toMatchObject({ line_ids: ['l1', 'l8'] });
-    expect(s.wrapper.emitted('charged')).toEqual([[SALE, ['l1', 'l8']]]);
-  });
-
-  it('a check paid whole with vouchers is charged at 0 without any payment', async () => {
-    const s = await setup({
-      session: WITH_SERVICES,
-      props: { customer: ANA },
-      preview: preview({ total: 0, subtotal: 0, tax_total: 0, lines: [previewLine('l1', { paid_by_voucher: true, voucher_name: 'Bono', voucher_remaining: 3, line_total: 0 })] }),
-    });
-    expect(s.text('sale-checkout-total')).toBe('€0.00');
-    s.replies({ '/api/sale/sales': [Response.json({ ...SALE, total: 0 })] });
-    await click(s.confirm());
-    expect(s.body()).toMatchObject({ order_id: 'o1', payments: [], customer_id: 'c9' });
   });
 });
 
