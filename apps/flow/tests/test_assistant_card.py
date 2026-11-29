@@ -17,6 +17,7 @@ from live.operations import get
 from base import assistant
 
 from .conftest import HUB_DB, ctx_for
+from .internal_codes import internal_codes_in
 
 pytestmark = HUB_DB
 
@@ -143,11 +144,6 @@ def test_a_draft_that_runs_once_says_its_moment_at_the_businesss_hour():
     assert said.startswith(when("es", "at", date="")) and "1 dic 2026" in said and "09:00:00" not in said
 
 
-#: What the card must never show, whatever the step: the id of a step, a name in snake case or the permission to call
-#: another system («http:https://…»), as the screens' check of Automations reads it (``internal-codes.ts``).
-INTERNAL = re.compile(r"(?<![\w.-])s\d+(?!\w)|(?<![\w.@/-])[a-z][a-z0-9]*(?:_[a-z0-9]+)+(?![\w@])|http:https?://")
-
-
 def said_on(fields: list[dict]) -> str:
     """What the owner reads on the card: each field's label and value."""
     def texts(value: object) -> list[str]:
@@ -177,6 +173,6 @@ def test_no_kind_of_step_shows_an_internal_code_on_the_card(language):
         fields = drawn(write, arguments, language)
         assert len(dict(its_line(fields))["steps"]) == said, write
         shown = said_on(fields)
-        assert INTERNAL.findall(shown) == [], write
+        assert internal_codes_in(shown) == [], write
         assert [code for code in CODES if code.strip('"') in shown.split(" · ")] == [], write
     assert "api.example.com" in shown

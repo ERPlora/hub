@@ -8,6 +8,7 @@ from django.db.models.functions import Concat
 from django.utils.translation import gettext_lazy as _
 
 from apps.staff.models import Member, TimeOff
+from base.queries.people import team_name_at, with_own_names
 
 from .reads import TERMINATED
 
@@ -67,10 +68,9 @@ def _away_on(day: dt.date) -> QuerySet[TimeOff]:
 
 
 def _with_approver(time_off: QuerySet[TimeOff]) -> QuerySet[TimeOff]:
-    return time_off.select_related("approved_by")
+    return with_own_names(time_off.select_related("approved_by"), "approved_by")
 
 
 def _name_approvers(rows: list[TimeOff]) -> None:
     for row in rows:
-        person = row.approved_by
-        row.approved_by_name = (person.name or person.username) if person is not None else None
+        row.approved_by_name = team_name_at(row, "approved_by") or None

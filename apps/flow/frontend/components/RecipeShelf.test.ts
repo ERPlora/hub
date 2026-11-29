@@ -139,7 +139,7 @@ describe('Comes with …', () => {
   });
 
   it('a refusal is said inside its card and nothing changes', async () => {
-    const refusal = { error: { code: 'permission_denied', message: 'You cannot allow what you may not do yourself: «task.task.create».' } };
+    const refusal = { error: { code: 'permission_denied', message: 'You cannot allow what you may not do yourself: «Create a task».' } };
     const m = await setup({ recipes: [GAP], set_aside: [] }, { '/api/flow/recipes/enable': [403, refusal] });
     await click(m.find('flow-recipe-open-appointment/customer_cancelled').element);
     await click(m.find('flow-recipe-enable-appointment/customer_cancelled').element);

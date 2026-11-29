@@ -19,7 +19,7 @@ from apps.customer.search import normalize
 from apps.whatsapp_inbox import clock
 from apps.whatsapp_inbox.models.conversations import Conversation, Message, name_key
 from apps.whatsapp_inbox.queries.channel import channel, send_blocked
-from apps.whatsapp_inbox.queries.reads import actor_id, live_conversations, page, person_name
+from apps.whatsapp_inbox.queries.reads import actor_id, live_conversations, page
 from apps.whatsapp_inbox.schemas.conversations import (
     AwaitingCountIn,
     AwaitingCountOut,
@@ -35,6 +35,7 @@ from apps.whatsapp_inbox.schemas.conversations import (
 )
 from apps.whatsapp_inbox.schemas.fields import ConversationRefIn
 from base.ordering import list_order
+from base.queries.people import team_name_at, with_own_names
 from base.text_search import contains_text
 
 CONVERSATION_NOT_FOUND = _("That conversation does not exist in this business.")
@@ -162,7 +163,7 @@ def conversation_out(ctx: OperationContext, row: Conversation) -> dict:
         "customer_id": card.id if card else None,
         "customer_name": customer_name,
         "assigned_to_id": row.assigned_to_id,
-        "assigned_to_name": person_name(row.assigned_to),
+        "assigned_to_name": team_name_at(row, "assigned_to"),
         "status": row.status,
         "unread_count": row.unread_count,
         "last_message_at": row.last_message_at,
@@ -243,7 +244,8 @@ _SORTS = {
     },
 )
 def list_conversations(ctx: OperationContext, params: ConversationListIn) -> dict:
-    rows = _searched(ctx, live_conversations().select_related("customer", "assigned_to"), (params.search or "").strip())
+    rows = with_own_names(live_conversations().select_related("customer", "assigned_to"), "assigned_to")
+    rows = _searched(ctx, rows, (params.search or "").strip())
     if params.status:
         rows = rows.filter(status=params.status)
     if params.assigned == "me":

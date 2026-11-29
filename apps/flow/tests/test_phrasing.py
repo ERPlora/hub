@@ -72,5 +72,6 @@ def test_a_path_says_where_it_comes_from():
     assert path_label("input.customer_name", p) == "Customer name"
     assert path_label("input.customer.name", p) == "Customer › Name"
     assert path_label("steps.s1.number", p) == "1. Create a task › Number"
-    assert path_label("steps.s9.id", p) == "steps.s9.id"
+    # A step the automation no longer has: its datum alone, never its path.
+    assert path_label("steps.s9.id", p) == "Id"
     assert path_label("secret.API_KEY", p) == "Secret “API_KEY”"

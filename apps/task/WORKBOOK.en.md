@@ -211,7 +211,7 @@ active in the team." or, by name, several people or projects that match (it says
 Involved: Staff (the assignee's record)
 
 ### TASK-F02 See and search the tasks
-<!-- from WORKBOOK.md sha256:3f4bb4af9b86 -->
+<!-- from WORKBOOK.md sha256:cab78ca532b7 -->
 Status: done (server and screen)
 Actor: everyone; the employee sees only their own
 Screen: Tasks (All)
@@ -221,8 +221,9 @@ Steps:
 In: search and filters: number, title, status, priority, open or closed, overdue, project (id,
 code or name), assignee (id or name), unassigned, parent task, only the top-level ones,
 tag, and ranges of due date, of completion and of creation. Up to 100 per page.
-Out: the tasks with their project, their parent, their assignee, their creator, how many subtasks and
-comments they have and whether whoever is looking can change them.
+Out: the tasks with their project, their parent, their assignee, their creator (by their name in My profile or,
+without it, their account's, or, if they have none, by what goes before the @ of their e-mail, never the whole
+e-mail), how many subtasks and comments they have and whether whoever is looking can change them.
 If it fails: "The tasks could not be loaded." with **Retry**; through the API, a filter that does not exist is refused.
 Involved: Staff (the assignee's name)
 
@@ -333,7 +334,7 @@ If it fails: the reason inside the sheet; the typed title stays.
 Involved: none
 
 ### TASK-F10 Comment on a task
-<!-- from WORKBOOK.md sha256:bec3314e5cbb -->
+<!-- from WORKBOOK.md sha256:ca0da9ff89dd -->
 Status: done (server and screen)
 Actor: whoever can change it
 Screen: Task
@@ -341,7 +342,8 @@ Steps:
 1. Open the task and type in "Add comment…".
 2. Tap **Comment**: the comment goes in at the top of the thread with my name and the time; the box empties
    (what I typed while it was being sent stays).
-In: the task and the text (required, up to 5000). The author always comes from the session.
+In: the task and the text (required, up to 5000). The author always comes from the session, and the thread
+names them as it names the task's creator (TASK-F02).
 Out: the comment (`task.comment.added`). The thread is a record: it is neither edited nor deleted.
 If it fails: empty text; "That task does not exist in this business.".
 Involved: none

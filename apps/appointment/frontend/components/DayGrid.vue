@@ -10,6 +10,7 @@ import type { OutputOf } from '@erplora/ui/sdk';
 import { computed, ref } from 'vue';
 
 import { useGridStart } from '../composables/useGridStart';
+import { type Dragged, useHoldDrag } from '../composables/useHoldDrag';
 import { useLocale, useT } from '../composables/useT';
 import { formatTime, minutesOf, wallLength } from '../lib/clock';
 import { allows, customerLabel } from '../lib/states';
@@ -50,9 +51,6 @@ const locale = useLocale();
 /** 120 px an hour, as the market's agendas: half an hour keeps the first name, the day stays on screen; 56 px a row. */
 const PX_PER_MINUTE = 2;
 const LANE_HEIGHT = 56;
-const DRAG_THRESHOLD = 5;
-const TOUCH_HOLD_MS = 400;
-const TOUCH_TOLERANCE = 10;
 const UNASSIGNED = 'unassigned';
 
 const windowStart = computed(() => props.startHour * 60);
@@ -183,8 +181,9 @@ function blockStyle(row: AppointmentRow): Record<string, string> {
     top: `${place.top}px`,
     height: `${place.height}px`,
   };
-  if (drag.value?.row.id === row.id && drag.value.active) {
-    style.transform = `translate(${drag.value.dx}px, ${drag.value.dy}px)`;
+  if (drag.value?.item.id === row.id) {
+    const { minutes, rows } = offset(drag.value);
+    style.transform = `translate(${minutes * PX_PER_MINUTE}px, ${rows * LANE_HEIGHT}px)`;
     style.zIndex = '5';
   }
   return style;
@@ -214,98 +213,36 @@ const movable = (row: AppointmentRow): boolean => props.canMove && allows('edit'
 
 // ── Dragging ──────────────────────────────────────────────────────────────────────────────────
 
-interface Drag {
-  row: AppointmentRow;
-  laneIndex: number;
-  startX: number;
-  startY: number;
-  dx: number;
-  dy: number;
-  active: boolean;
-  touch: boolean;
-  held: boolean;
-  timer: ReturnType<typeof setTimeout> | null;
-}
-
-const drag = ref<Drag | null>(null);
-/** A drag just ended: the click that follows it is not a tap. */
-let swallowClick = false;
-
 function snap(minutes: number): number {
   const step = Math.max(5, props.slotInterval);
   return Math.round(minutes / step) * step;
 }
 
-function onPointerDown(event: PointerEvent, row: AppointmentRow): void {
-  if (!movable(row)) return;
-  const touch = event.pointerType === 'touch';
+/** How far a drag has gone, snapped to the slot interval across and to whole rows down. */
+function offset({ dx, dy }: Dragged<AppointmentRow>): { minutes: number; rows: number } {
+  return { minutes: snap(dx / PX_PER_MINUTE), rows: Math.round(dy / LANE_HEIGHT) };
+}
+
+function onDrop(dragged: Dragged<AppointmentRow>): void {
+  const row = dragged.item;
+  const { minutes, rows } = offset(dragged);
+  const minute = minutesOf(row.start) + minutes;
   const laneIndex = lanes.value.findIndex((lane) => lane.key === laneKeyOf(row));
-  const state: Drag = {
-    row,
-    laneIndex,
-    startX: event.clientX,
-    startY: event.clientY,
-    dx: 0,
-    dy: 0,
-    active: false,
-    touch,
-    held: !touch,
-    timer: null,
-  };
-  if (touch) {
-    state.timer = setTimeout(() => {
-      if (drag.value === state) state.held = true;
-    }, TOUCH_HOLD_MS);
-  }
-  drag.value = state;
-  (event.target as Element & { setPointerCapture?: (id: number) => void }).setPointerCapture?.(event.pointerId);
-}
-
-function onPointerMove(event: PointerEvent): void {
-  const state = drag.value;
-  if (!state) return;
-  const rawX = event.clientX - state.startX;
-  const rawY = event.clientY - state.startY;
-  if (!state.held) {
-    // A finger that moves before the hold completes is scrolling: the gesture is dropped.
-    if (Math.hypot(rawX, rawY) > TOUCH_TOLERANCE) cancelDrag();
-    return;
-  }
-  if (!state.active && Math.hypot(rawX, rawY) < DRAG_THRESHOLD) return;
-  state.active = true;
-  const minutes = snap(rawX / PX_PER_MINUTE);
-  const lanesMoved = Math.round(rawY / LANE_HEIGHT);
-  drag.value = { ...state, dx: minutes * PX_PER_MINUTE, dy: lanesMoved * LANE_HEIGHT };
-}
-
-function cancelDrag(): void {
-  if (drag.value?.timer) clearTimeout(drag.value.timer);
-  drag.value = null;
-}
-
-function onPointerUp(): void {
-  const state = drag.value;
-  cancelDrag();
-  if (!state?.active) return;
-  swallowClick = true;
-  const minute = minutesOf(state.row.start) + Math.round(state.dx / PX_PER_MINUTE);
-  const target = lanes.value[Math.min(lanes.value.length - 1, Math.max(0, state.laneIndex + Math.round(state.dy / LANE_HEIGHT)))];
+  const target = lanes.value[Math.min(lanes.value.length - 1, Math.max(0, laneIndex + rows))];
   if (!target) return;
-  const startsAt = new Date(`${props.day}T${hhmm(Math.max(0, minute))}:00${state.row.start.slice(19)}`);
-  const inWindow = minute >= windowStart.value && minute + state.row.duration_minutes <= windowEnd.value;
+  const startsAt = new Date(`${props.day}T${hhmm(Math.max(0, minute))}:00${row.start.slice(19)}`);
+  const inWindow = minute >= windowStart.value && minute + row.duration_minutes <= windowEnd.value;
   if (!inWindow || startsAt.getTime() < props.now.getTime()) return;
-  const sameLane = target.key === laneKeyOf(state.row);
-  if (sameLane && minute === minutesOf(state.row.start)) return;
-  emit('move', { row: state.row, staffId: target.staffId, time: hhmm(minute) });
+  const sameLane = target.key === laneKeyOf(row);
+  if (sameLane && minute === minutesOf(row.start)) return;
+  emit('move', { row, staffId: target.staffId, time: hhmm(minute) });
 }
 
-function onBlockClick(row: AppointmentRow): void {
-  if (swallowClick) {
-    swallowClick = false;
-    return;
-  }
-  emit('open', row);
-}
+const { drag, onPointerDown, onPointerMove, onPointerUp, cancelDrag, onClick } = useHoldDrag<AppointmentRow>({
+  movable,
+  drop: onDrop,
+  open: (row) => emit('open', row),
+});
 
 const label = (row: AppointmentRow): string =>
   `${formatTime(row.start.slice(11, 16), locale.value)} ${customerLabel(row, t)} — ${row.service_names}`;
@@ -418,7 +355,7 @@ const label = (row: AppointmentRow): string =>
             @pointermove="onPointerMove"
             @pointerup="onPointerUp"
             @pointercancel="cancelDrag"
-            @click="onBlockClick(row)"
+            @click="onClick(row)"
           >
             <strong>{{ customerLabel(row, t) }}</strong>
             <span>{{ row.service_names }}</span>

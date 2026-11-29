@@ -14,9 +14,10 @@ from live.outbox import record_event
 from apps.attendance import events
 from apps.attendance.models import Break, Correction, Record
 from apps.attendance.queries.days import RECORD_NOT_FOUND, load_record
-from apps.attendance.queries.reads import business_date, user_name
+from apps.attendance.queries.reads import business_date
 from apps.attendance.schemas import CorrectIn, RecordOut
 from apps.staff.models import Member
+from base.queries.people import team_name
 from base.services.sessions import acting_hub_user
 
 OVERLAP = _("These hours overlap another working day of this person.")
@@ -46,7 +47,7 @@ def _correct(
         reason=reason,
         is_system=by is None,
         created_by=by,
-        created_by_name=user_name(by),
+        created_by_name=team_name(by),
     )
     record.clock_in_at = clock_in_at
     record.clock_out_at = clock_out_at

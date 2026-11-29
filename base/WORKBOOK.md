@@ -1338,6 +1338,11 @@ activos y las tareas abiertas, con su proyecto, la tarea de la que cuelgan, su p
 y su estado; de Automatizaciones, las automatizaciones, que llegan en pausa y sin ningún permiso dado, para que el dueño
 las revise; de Cocina, los puestos con los productos y las categorías que van a cada uno; de Ventas, las secciones de
 precio libre y las notas rápidas; de Clientes, los grupos, las etiquetas y los campos propios en uso; de
+Tarifas, las tarifas activas, cada una con sus precios (los productos por su código y los servicios por su nombre), su
+grupo de clientes por su nombre, sus fechas y si es la general, y las reglas de descuento activas, con lo que
+descuentan y a qué se aplican por su nombre (una tarifa o una regla de un grupo de clientes que el negocio que carga
+no tiene no entra y el informe lo dice, para que el precio o el descuento de un grupo nunca llegue a todos; la tarifa
+general del archivo llega como una tarifa más si el negocio ya tiene la suya, y el informe lo dice); de
 Caja, los cajones en uso; de Demo, sus elementos con sus líneas; de Página web, la página tal como se está editando
 (la plantilla, los colores y lo que dice cada sección), con sus imágenes propias dentro, como WebP de 2560 px de lado
 como mucho, y las categorías de su catálogo por su nombre: llega como borrador sin publicar y lo que Google dice de las
@@ -1391,7 +1396,8 @@ Pasos:
   3. Una fila por sección (una app) que tiene algo, con lo que tiene (cada parte y sus filas) y su total. Impuestos,
      Personal y Caja no salen como sección: sus categorías fiscales y sus tipos, sus roles y sus cajones son ajustes del
      negocio. De Tareas se borran las tareas abiertas y los proyectos activos; las
-     tareas hechas o canceladas se quedan, como el resto del historial.
+     tareas hechas o canceladas se quedan, como el resto del historial. De Tarifas se borran las tarifas activas con
+     sus precios, también la general, y las reglas de descuento activas; las desactivadas se quedan.
   4. Marca las secciones y pulsa «Restablecer el negocio»: «Esto no se puede deshacer», con «Se borrarán
      definitivamente 120 filas:» y el desglose. Escribe el nombre del negocio («Escribe «Casa Ramón» para confirmar») y
      pulsa «Borrar definitivamente» (o «Cancelar»).
@@ -4366,7 +4372,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   las declara cada app en `blueprint_datasets()` de su `apps.py` (su `blueprint.py`), y cada `Dataset` nombra en
   `models` los modelos cuyas filas lleva. Lo que no viaja lo dice el `blueprint_stays` del mismo `apps.py`, modelo a
   modelo, con su motivo (`base.blueprint.calls.Stays`: historial, personas, fiscal, ajustes, ligado a algo de fuera,
-  de la propia app, o pendiente de su parte). `base/tests/test_blueprint_coverage.py` recorre todas las apps y falla
+  o de la propia app). `base/tests/test_blueprint_coverage.py` recorre todas las apps y falla
   si un modelo no está ni en una parte ni en `blueprint_stays`: una app nueva, o un modelo nuevo de una que ya viaja,
   no se queda fuera de la copia sin que se vea. Exportar dice «Sus datos no viajan en el archivo» de una app sin partes
   con `blueprint_stays` (`keeps_data` de `base.dataset.list`).

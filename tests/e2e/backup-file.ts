@@ -1,10 +1,38 @@
-// What the specs of a business's backup share: the screen measured and captured once it is still, the file loaded
-// back from Settings › Data › Import, and the rows of one part the file carries.
+// What the specs of a business's backup share: the owner's page with the spec's apps on, the screen measured and
+// captured once it is still, the file loaded back from Settings › Data › Import, and the rows of one part the file carries.
 import { execFileSync } from 'node:child_process';
 
-import { expect, type Page } from '@playwright/test';
+import { type Browser, type BrowserContext, expect, type Page } from '@playwright/test';
 
-import { capture, horizontalOverflow, shown, testid, untilStill } from './helpers';
+import { A, capture, horizontalOverflow, hostPage, shown, testid, turnOffTurnedOn, turnOnMissing, untilStill } from './helpers';
+
+/** The owner of `a`, signed in for the whole spec, and the apps the spec turned on. */
+export interface SpecOwner {
+  context: BrowserContext;
+  page: Page;
+  turnedOn: string[];
+}
+
+/** The owner of `a` on Settings › Data, with `apps` on: the ones that were off are turned on and noted. */
+export async function ownerWith(browser: Browser, apps: readonly string[]): Promise<SpecOwner> {
+  const signedIn = await hostPage(browser, A, { next: '/settings#data', viewport: { width: 1440, height: 900 } });
+  const turnedOn: string[] = [];
+  await turnOnMissing(signedIn.context, A, apps, turnedOn);
+  return { ...signedIn, turnedOn };
+}
+
+/** After `first` (what the spec puts back), turns off what `ownerWith` turned on, and closes the owner's page always. */
+export async function letGo(owner: SpecOwner | undefined, first: () => Promise<void> | void = () => {}): Promise<void> {
+  try {
+    await first();
+    if (owner) {
+      const { context, turnedOn } = owner;
+      await turnOffTurnedOn(context, A, turnedOn);
+    }
+  } finally {
+    await owner?.context.close();
+  }
+}
 
 /** The page once nothing loads or moves, without sideways scroll, captured as `name`. */
 export async function snap(page: Page, name: string): Promise<void> {

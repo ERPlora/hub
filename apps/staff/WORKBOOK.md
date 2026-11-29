@@ -273,8 +273,10 @@ Pasos:
 1. En el formulario, abre «Usuario del Hub»: salen «Sin acceso al Hub» y las cuentas con acceso a
    este negocio.
 2. Elige la cuenta de esa persona, o «Sin acceso al Hub» para desvincular, y guarda.
-Entra: las cuentas activas con acceso a este negocio, solo su identificador y su nombre
-(`staff.account.list`; las lee quien puede dar de alta o editar fichas). Al asistente («La ficha de Ana engánchala a
+Entra: las cuentas activas con acceso a este negocio, solo su identificador y su nombre, el mismo con que la
+nombra el resto del Hub: el de Mi perfil o, sin él, el de su cuenta, o, si no tiene ninguno, lo que va antes de la @ de
+su correo, nunca el correo entero; por ese nombre se ordenan y se buscan (`staff.account.list`; las lee quien puede
+dar de alta o editar fichas). Al asistente («La ficha de Ana engánchala a
 su usuario») le valen las mismas: busca la cuenta en esa lista, y su tarjeta de confirmación dice la ficha y el nombre
 de la cuenta que se vincula. Una cuenta sin acceso a este negocio se comprueba antes de la tarjeta: no sale tarjeta,
 el asistente dice que esa cuenta no tiene acceso y no se cambia nada.
@@ -503,7 +505,8 @@ Pasos:
 1. Localiza la ausencia **Pendiente** (el filtro de Estado ayuda).
 2. Pulsa **Aprobar** o **Rechazar**: la fila pasa a **Aprobada** o **Rechazada**.
 Entra: la ausencia y las otras aprobadas de la misma persona.
-Sale: el estado nuevo y, al aprobar, quién aprobó y cuándo (`staff.time_off.approved` o
+Sale: el estado nuevo y, al aprobar, quién aprobó (por su nombre de Mi perfil o, sin él, el de su cuenta, o, si
+no tiene ninguno, por lo que va antes de la @ de su correo) y cuándo (`staff.time_off.approved` o
 `staff.time_off.rejected`). **Aprobada** resta esas horas de la disponibilidad (STAFF-F16) y cuenta
 en «Ausentes hoy»; Rechazada no cambia nada. No avisa a la persona ni mira sus citas. Quien gestiona
 ausencias puede aprobar también una suya.
