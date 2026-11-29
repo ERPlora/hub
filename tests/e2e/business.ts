@@ -22,8 +22,8 @@ const REMOVE_TEMPLATE_DATA = [
   '            dataset.remove(ctx, pk)',
 ].join('\n');
 
-/** The one thing a template brings that no operation takes away: Website's page, which once saved is only saved again
- * (it stays like a setting). It goes back to never saved, as the business was born. */
+/** Website's page, which an earlier spec may leave saved and no operation takes away (once saved it is only saved
+ * again, like a setting): it goes back to never saved, as the business was born. */
 const PAGE_NEVER_SAVED = 'delete from website_site';
 
 interface Datasets {
