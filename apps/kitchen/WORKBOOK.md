@@ -433,6 +433,10 @@ Pasos:
 2. La hoja lleva la etiqueta, el número, la ronda, el camarero y cada plato con su cantidad («2x»; uno al
    peso, con su unidad: «0.35 kg»), sus suplementos (uno por renglón) y su nota, y los platos de un menú
    sangrados bajo su cabecera (KITCHEN-F06, F07); si la ronda va urgente, `!! URGENTE !!`.
+3. La hoja sale entera en el idioma del negocio, mande quien mande la ronda, porque la leen los cocineros:
+   lo que escribe Cocina («En sala», `!! URGENTE !!`, la alergia de KITCHEN-F32) y lo que pone la impresora
+   del dispositivo («COCINA», «Camarero», «Hora», «DUPLICADO»). Vale igual para su copia (KITCHEN-F09), el
+   pase (KITCHEN-F17) y el papel de anulación (KITCHEN-F22, F29).
 Entra: los platos con el destino y la impresora congelados al recibir.
 Sale: un trabajo por impresora en la cola de Impresión, una sola vez aunque se pida dos veces: la ronda
 que envió Cocina no vuelve a imprimirse cuando le llega el aviso de Ventas.
@@ -975,7 +979,9 @@ consultas con los avisos de Ventas (`sale.order.*`), también el del cambio de t
   `combo_name` (su cabecera), que la impresora de la app ya pinta (KITCHEN-F06, F07). Un plato con alergia
   lleva primero en `modifiers` sus renglones (`*** ALERGIA: … ***` y, si coincide, `*** LLEVA: … ***`), con los
   nombres en el idioma del negocio y en mayúsculas, y la hoja lleva `allergy` (`!! ALERGIA !!`, vacío si ningún
-  plato de esa hoja la tiene) para la cabecera (KITCHEN-F32).
+  plato de esa hoja la tiene) para la cabecera (KITCHEN-F32). Toda hoja lleva `locale`, el idioma del negocio,
+  y lo que escribe Cocina va en ese idioma: así Impresión no le pone el de quien la manda y la impresora de la
+  app escribe sus propias palabras en el mismo (KITCHEN-F08).
 - **A la app del dispositivo** (ya hecho, ERPlora/app): la comanda pinta en su cabecera `priority`, `allergy` y la
   marca de copia (`duplicate`), y las mayúsculas con tilde salen sin acento, nunca como «?».
 - **A Caja** (ya hecho): avisar al cerrar de las comandas sin servir con `kitchen.ticket.board`
