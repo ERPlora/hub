@@ -11,7 +11,6 @@
 1956 apps/verifactu/tests/test_services.py ERPlora/erplora-next#74
 617 tests/e2e/assistant-probes.test.ts ERPlora/erplora-next#74
 636 tests/e2e/assistant-probes.ts ERPlora/erplora-next#74
-638 tests/e2e/base-app-activation.spec.ts ERPlora/erplora-next#74
 624 tests/e2e/base-files.spec.ts ERPlora/erplora-next#74
 624 tests/e2e/base-home.spec.ts ERPlora/erplora-next#74
 584 tests/e2e/cash-register-flows.spec.ts ERPlora/erplora-next#74

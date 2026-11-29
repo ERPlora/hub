@@ -6,6 +6,7 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { A, api, capture, login, psql, shown } from './helpers';
+import { openInside } from './router';
 import { drawerOff, restoreDrawer, stamp, tillIsPhone } from './sale-helpers';
 import { cleanUp, FLOW_VIEWPORTS, named, post } from './service-helpers';
 
@@ -37,16 +38,6 @@ async function tillOnServices(page: Page, id: string): Promise<void> {
   await shown(page).locator('[data-testid=pos-till]').waitFor({ state: 'visible' });
   await shown(page).locator('[data-testid=pos-category-services]').click();
   await tile(page, id).waitFor({ state: 'visible' });
-}
-
-/** Opens `path` from inside the Hub, as one of its links does: the SPA's router, no page load (Ionic keeps the
- *  till mounted under the screen it opens, and brings that same till back). */
-async function openInside(page: Page, path: string): Promise<void> {
-  type Mounted = { __vue_app__: { config: { globalProperties: { $router: { push: (to: string) => Promise<unknown> } } } } };
-  await page.evaluate(
-    (to) => (document.querySelector('#app') as unknown as Mounted).__vue_app__.config.globalProperties.$router.push(to),
-    path,
-  );
 }
 
 test.beforeAll(async ({ browser }) => {
