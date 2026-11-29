@@ -33,6 +33,7 @@ from apps.sale.schemas.fields import (
     _text,
 )
 from apps.sale.schemas.lines import (
+    ALLERGY_IS_NO_NOTE,
     ComboLineFields,
     ComboLineIn,
     OpenLineFields,
@@ -129,7 +130,7 @@ class OrderUpdateLineIn(OrderLineRefIn):
     )
     gift_reason: _text(200) | None = Field(None, description="Why it is a comp.")
     notes: Note | None = Field(
-        None, description="New note; empty text clears it; absent keeps it."
+        None, description=f"New note; empty text clears it; absent keeps it; {ALLERGY_IS_NO_NOTE}"
     )
 
 

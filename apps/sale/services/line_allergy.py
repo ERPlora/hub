@@ -20,8 +20,8 @@ from apps.sale.services.orders import _open_order, _out, _pending_line, _touch
         "the kitchen yet, all the allergens the person it is for must not eat, of the fourteen (a celiac: gluten); an "
         "empty list takes it off. It is not the health data of the customer's card and needs no permission of theirs. "
         "The kitchen gets it with the dish, and the check says which of them the dish contains. If the person does not "
-        "say which dish, ask which one. Resolve the check with sale.order.list(search=...) and its line with "
-        "sale.order.get; never ask for order_id or line_id.",
+        "say which dish, ask which one. If the person does not say which allergens, ask which ones. Resolve the check "
+        "with sale.order.list(search=...) and its line with sale.order.get; never ask for order_id or line_id.",
         risk="normal",
         asks={
             "en": (
