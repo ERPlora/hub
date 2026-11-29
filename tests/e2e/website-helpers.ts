@@ -196,7 +196,7 @@ export async function publicPriceLabel(context: BrowserContext, name: string, la
   return item?.price_label ?? '';
 }
 
-// The flows' specs (website-flows.spec.ts and website-flows.page.spec.ts): the site every test starts from, the owner of
+// The flows' specs (website-flows.editor.spec.ts and website-flows.spec.ts): the site every test starts from, the owner of
 // hub `a` they all use, their steps in the editor and their hooks (`websiteFlowsSpec`).
 //
 // Google is never asked (Places is paid): the stack has no `GOOGLE_PLACES_API_KEY` (checked before the first test),
