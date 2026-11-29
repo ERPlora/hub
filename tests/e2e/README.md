@@ -501,8 +501,10 @@ sonda entra con su rol, en una conversación nueva y con su idioma, vacía antes
 los 300 primeros caracteres de la respuesta), su JSON, `.artifacts/qa/<ejecución>/<sonda>.png` y
 `.artifacts/qa/<ejecución>/bench.json` (el registro de cada turno con el que se comparan modelos, abajo); nada de eso se
 sube.
-El veredicto (`probeVerdict`) y la carga de los ficheros están en `assistant-probes.ts`, probados con Vitest en
-`assistant-probes.test.ts`.
+La carga de los ficheros está en `assistant-probes.ts`; la comprobación de cada sonda y el veredicto (`probeVerdict`),
+en `assistant-probes-verdict.ts`; el informe, en `assistant-probes-report.ts`; el esqueleto, en
+`assistant-probes-skeleton.ts` y su orden, en `assistant-probes-cli.ts`; y las cuentas del SaaS, en
+`assistant-probes-accounts.ts`. Todo se prueba con Vitest en `assistant-probes.test.ts`.
 
 ```bash
 # Con la pila en marcha y sus variables exportadas (como la batería):
