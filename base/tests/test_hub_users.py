@@ -74,7 +74,12 @@ class TestTheModel:
         # It keeps what erplora.com last said of the account; how a colleague reads them is
         # base.queries.people.team_name's, which reads «My profile» first.
         assert not hasattr(HubUser, "display_name")
-        assert str(HubUser(username="saas:1", name="Ana", email="ana@example.com")) == "saas:1"
+
+    def test_erplora_s_admin_reads_all_the_account_says_of_them(self):
+        person = HubUser(username="saas:1", name="Ana", email="ana@example.com")
+
+        assert str(person) == "Ana · ana@example.com · saas:1"
+        assert str(HubUser(username="demo:x")) == "demo:x"
 
 
 class TestEnsure:

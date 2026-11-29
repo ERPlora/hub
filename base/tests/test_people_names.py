@@ -231,11 +231,15 @@ NOT_THE_TEAM = {
 }
 
 
-def _field(node: ast.expr) -> str:
-    """The attribute ``node`` reads, called or not (``person.name``, ``user.get_full_name()``); empty for anything
-    else."""
-    target = node.func if isinstance(node, ast.Call) else node
-    return target.attr if isinstance(target, ast.Attribute) else ""
+def _fields(node: ast.expr) -> set[str]:
+    """The attributes ``node`` reads down its chain, called or not and however it is tidied afterwards
+    (``person.name``, ``user.get_full_name()``, ``task.created_by.name.strip()``); none for anything else."""
+    found = set()
+    while isinstance(node, ast.Call | ast.Attribute):
+        if isinstance(node, ast.Attribute):
+            found.add(node.attr)
+        node = node.func if isinstance(node, ast.Call) else node.value
+    return found
 
 
 def names_from_the_account(source: str) -> list[int]:
@@ -244,9 +248,9 @@ def names_from_the_account(source: str) -> list[int]:
     found = []
     for node in ast.walk(ast.parse(source)):
         if isinstance(node, ast.BoolOp) and isinstance(node.op, ast.Or):
-            fields = {_field(value) for value in node.values}
+            fields = set().union(*(_fields(value) for value in node.values))
         elif isinstance(node, ast.IfExp):
-            fields = {_field(node.body), _field(node.orelse)}
+            fields = _fields(node.body) | _fields(node.orelse)
         else:
             continue
         if "get_full_name" in fields or (fields & ACCOUNT_NAME and fields & ACCOUNT_KEYS):
@@ -260,6 +264,8 @@ def test_the_check_finds_a_name_made_from_the_account():
         "who = user.get_full_name() or user.get_username()",
         "who = user.get_full_name() if user.first_name else user.email",
         "who = self.name or self.email or self.username",
+        "who = person.name.strip() or person.username",
+        "who = task.created_by.name.strip() if task.created_by.name else task.created_by.email.lower()",
     ]
     kept = ["subject = data.name or str(UNTITLED)", "address = user.email or ''", "who = actor_name(user)"]
 

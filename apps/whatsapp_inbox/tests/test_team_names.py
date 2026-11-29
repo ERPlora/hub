@@ -47,6 +47,30 @@ def test_a_conversation_is_assigned_by_the_name_its_agent_shows_and_named_by_it(
     assert "QA Empleado" in str(taken.value)
 
 
+def test_a_conversation_is_assigned_by_the_first_word_of_the_name_its_agent_shows(employee, make_user):
+    receive("wamid.1")
+    manager = ctx_for("hub_manager", actor=make_user("boss", role="hub_manager"))
+
+    out = run("whatsapp_inbox.conversation.assign", {"conversation": "Ana", "assignee": "qa"}, manager)
+
+    assert out.assigned_to_id == employee.person.id
+
+
+def test_the_agents_of_a_page_are_named_by_its_own_queries_however_many_there_are(
+    make_user, django_assert_num_queries
+):
+    business = connections[current_alias()]
+    make_user("saas:1", first_name="Ana")
+    run("whatsapp_inbox.agent.list", {})  # the first read of a test also warms what every read shares
+    with CaptureQueriesContext(business) as one:
+        run("whatsapp_inbox.agent.list", {})
+    for number in (2, 3):
+        make_user(f"saas:{number}", first_name=f"Person {number}")
+
+    with django_assert_num_queries(len(one), connection=business):
+        assert len(run("whatsapp_inbox.agent.list", {}).rows) == 3
+
+
 def test_a_note_names_who_wrote_it(employee):
     receive("wamid.1")
 

@@ -120,8 +120,9 @@ class HubUser(UUIDModel):
         ordering = ["name", "email", "id"]
 
     def __str__(self) -> str:
-        # How a colleague reads them is base.queries.people.team_name's, which reads «My profile» first.
-        return self.username
+        # Only ERPlora's admin reads this, and it needs all the account says to tell who it is. How a colleague
+        # reads them is base.queries.people.team_name's, which reads «My profile» first.
+        return " · ".join(part for part in (self.name, self.email, self.username) if part)
 
 
 # The registry lives in control: base/migrations/0004 and 0005 name the validator here, and older code imports the
