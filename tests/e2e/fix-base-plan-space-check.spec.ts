@@ -6,68 +6,20 @@
 // Every test starts and ends with the business's files emptied and the photo of hub `a` as it was; what its apps keep
 // (the website's images) stays, and counts.
 // flow: base-plan-space-check
-import { crc32, deflateSync } from 'node:zlib';
+import { expect, type Page, test } from '@playwright/test';
 
-import { type BrowserContext, expect, type Page, test } from '@playwright/test';
-
-import { A, api, capture, horizontalOverflow, hostPage, psql, shown } from './helpers';
+import { item, type Listing, png, VIEWPORTS, wipe } from './base-files-helpers';
+import { A, api, capture, horizontalOverflow, hostPage, psql, testid } from './helpers';
 import { toastSaying } from './toast-helpers';
 
-const VIEWPORTS = {
-  390: { width: 390, height: 844 },
-  834: { width: 834, height: 1112 },
-  1440: { width: 1440, height: 900 },
-} as const;
 const KEY = 'FIX-HUB-BASE-PLAN-SPACE-CHECK-COPIED-IN-THREE-APPS';
 const MB = 1024 * 1024;
 /** What the person reads past the plan's space in Spanish, as Files said it before the check was shared. */
 const NO_SPACE = 'No queda espacio para ese archivo: tu plan incluye 1 MB.';
 
-interface Listing {
-  folders: { path: string }[];
-  files: { path: string; name: string }[];
-  space: { used_bytes: number };
-}
 interface Refusal {
   error: { code: string; message: string; fields?: Record<string, string> };
 }
-
-/** A grey PNG of `width`×`height` (8-bit greyscale, no filter): a new one is never kept yet. */
-function png(width: number, height: number): Buffer {
-  const chunk = (type: string, data: Buffer) => {
-    const length = Buffer.alloc(4);
-    length.writeUInt32BE(data.length);
-    const body = Buffer.concat([Buffer.from(type), data]);
-    const crc = Buffer.alloc(4);
-    crc.writeUInt32BE(crc32(body));
-    return Buffer.concat([length, body, crc]);
-  };
-  const header = Buffer.alloc(13);
-  header.writeUInt32BE(width, 0);
-  header.writeUInt32BE(height, 4);
-  header.set([8, 0, 0, 0, 0], 8);
-  const rows = Buffer.alloc((width + 1) * height, 0x99);
-  for (let y = 0; y < height; y++) rows[y * (width + 1)] = 0;
-  return Buffer.concat([
-    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-    chunk('IHDR', header),
-    chunk('IDAT', deflateSync(rows)),
-    chunk('IEND', Buffer.alloc(0)),
-  ]);
-}
-
-/** Empties the business's files at `origin` with the owner's session, through `base.file.delete`. */
-async function wipe(context: BrowserContext, origin: string): Promise<void> {
-  const { status, data } = await api<Listing>(context, origin, 'GET', '/files');
-  expect(status, `the listing of ${origin}`).toBe(200);
-  for (const path of [...data.folders.map((f) => f.path), ...data.files.map((f) => f.path)]) {
-    const gone = await api(context, origin, 'POST', '/files/delete', { path });
-    expect(gone.status, `deleting ${path} at ${origin}`).toBe(200);
-  }
-}
-
-const testid = (page: Page, id: string) => shown(page).locator(`[data-testid="${id}"]`);
-const item = (page: Page, path: string) => shown(page).locator(`[data-item="${path}"]`);
 
 async function upload(page: Page, name: string, size: number): Promise<void> {
   await testid(page, 'files-upload-input').setInputFiles([

@@ -1,82 +1,13 @@
 // The stack keeps the files on disk (`MEDIA_ROOT`); every test starts and ends with the business's files emptied
 // through the product's own operations. «Space» also counts what the apps keep in the hub's store (the website's
 // images of an earlier spec), which no test of Files empties: each reads it first and expects it on screen.
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { crc32, deflateSync } from 'node:zlib';
-
-import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 
 import { formatSize } from '../../base/frontend/lib/files';
-import { A, api, B, capture, EMPLOYEE, horizontalOverflow, hostPage, psql, shot, shown, untilStill } from './helpers';
+import { act, contrast, dialog, item, type Listing, NOTE, PNG, png, upload, usedBytes, VIEWPORTS, wipe } from './base-files-helpers';
+import { A, api, B, EMPLOYEE, horizontalOverflow, hostPage, psql, shot, shown, testid, untilStill } from './helpers';
 import { readableToasts, toastSaying } from './toast-helpers';
 import { discardChanges } from './unsaved-back-helpers';
-
-/** The real files of the preview's unit tests (hub#578): a JSON, an .xlsx of two sheets and a .docx written by an
- *  office suite, whose text carries `<script>` and `onerror` as words. */
-const SAMPLE = (name: string) => readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'base', 'frontend', '__tests__', 'files', name));
-const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-
-const VIEWPORTS = {
-  390: { width: 390, height: 844 },
-  834: { width: 834, height: 1112 },
-  1440: { width: 1440, height: 900 },
-} as const;
-
-/** A 1×1 PNG. */
-const PNG = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
-  'base64',
-);
-/** A grey PNG of `width`×`height` (8-bit greyscale, no filter). */
-function png(width: number, height: number): Buffer {
-  const chunk = (type: string, data: Buffer) => {
-    const length = Buffer.alloc(4);
-    length.writeUInt32BE(data.length);
-    const body = Buffer.concat([Buffer.from(type), data]);
-    const crc = Buffer.alloc(4);
-    crc.writeUInt32BE(crc32(body));
-    return Buffer.concat([length, body, crc]);
-  };
-  const header = Buffer.alloc(13);
-  header.writeUInt32BE(width, 0);
-  header.writeUInt32BE(height, 4);
-  header.set([8, 0, 0, 0, 0], 8);
-  const rows = Buffer.alloc((width + 1) * height, 0x99);
-  for (let y = 0; y < height; y++) rows[y * (width + 1)] = 0;
-  return Buffer.concat([
-    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-    chunk('IHDR', header),
-    chunk('IDAT', deflateSync(rows)),
-    chunk('IEND', Buffer.alloc(0)),
-  ]);
-}
-const NOTE = 'Pay the supplier on Friday.\nAsk for the March invoice.\n';
-
-interface Listing {
-  folders: { path: string }[];
-  files: { path: string; name: string }[];
-  space: { used_bytes: number };
-}
-
-/** Empties the business's files at `origin` with the owner's session, through `base.file.delete`. */
-async function wipe(context: BrowserContext, origin: string): Promise<void> {
-  const { status, data } = await api<Listing>(context, origin, 'GET', '/files');
-  expect(status, `the listing of ${origin}`).toBe(200);
-  for (const path of [...data.folders.map((f) => f.path), ...data.files.map((f) => f.path)]) {
-    const gone = await api(context, origin, 'POST', '/files/delete', { path });
-    expect(gone.status, `deleting ${path} at ${origin}`).toBe(200);
-  }
-}
-
-/** What the hub file store of `origin` takes now, the files its apps keep too: what «Space» says is used. */
-async function usedBytes(context: BrowserContext, origin: string): Promise<number> {
-  const { status, data } = await api<Listing>(context, origin, 'GET', '/files');
-  expect(status, `the listing of ${origin}`).toBe(200);
-  return data.space.used_bytes;
-}
 
 test.describe.configure({ mode: 'serial' });
 
@@ -89,41 +20,6 @@ async function snap(page: Page, key: string, width: number): Promise<void> {
   const overflow = await horizontalOverflow(page);
   expect(overflow, `${key} at ${width}: no sideways scroll`).toBeLessThanOrEqual(0);
   await page.screenshot({ path: shot(`APP-BASE-8-${key}-${width}`) });
-}
-
-const testid = (page: Page, id: string) => shown(page).locator(`[data-testid="${id}"]`);
-const item = (page: Page, path: string) => shown(page).locator(`[data-item="${path}"]`);
-const dialog = (page: Page, id: string) => page.locator(`ion-modal[data-testid="${id}"]`);
-
-/** Opens the actions of `path` and picks `action` (`open`, `download`, `rename`, `move`, `delete`). */
-async function act(page: Page, path: string, action: string): Promise<void> {
-  await item(page, path).locator('[data-testid="files-item-actions"]').click();
-  const choice = page.locator(`ion-popover [data-testid="files-action-${action}"]`);
-  await expect(choice).toBeVisible();
-  await choice.click();
-  await expect(page.locator('ion-popover[data-testid="files-actions-menu"]')).toBeHidden();
-}
-
-/** WCAG contrast of `locator`'s text against its own background (both opaque). */
-async function contrast(locator: Locator): Promise<number> {
-  return locator.evaluate((el) => {
-    // `color-mix()` computes to `color(srgb r g b)` in 0…1; the rest to `rgb(r, g, b)` in 0…255.
-    const channels = (css: string) => {
-      const values = (css.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number);
-      return css.startsWith('color(') ? values : values.map((v) => v / 255);
-    };
-    const luminance = (css: string) => {
-      const [r, g, b] = channels(css).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    };
-    const style = getComputedStyle(el);
-    const [fg, bg] = [luminance(style.color), luminance(style.backgroundColor)];
-    return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
-  });
-}
-
-async function upload(page: Page, files: { name: string; mimeType: string; buffer: Buffer }[]): Promise<void> {
-  await testid(page, 'files-upload-input').setInputFiles(files);
 }
 
 for (const [label, viewport] of Object.entries(VIEWPORTS)) {
@@ -369,65 +265,6 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
       expect(raw.headers()['content-disposition']).toBe("attachment; filename*=UTF-8''notes.txt");
       expect(raw.headers()['content-security-policy']).toContain('sandbox');
       expect(await raw.text()).toBe(NOTE);
-    } finally {
-      await wipe(context, A).catch(() => undefined);
-      await context.close();
-    }
-  });
-
-  test(`BASE-F74 — a JSON folds, a spreadsheet is a table per sheet, a Word document its text at ${width}`, async ({ browser }) => {
-    const { context, page } = await hostPage(browser, A, { viewport, next: '/files' });
-    const dialogs: string[] = [];
-    page.on('dialog', (dialog) => {
-      dialogs.push(dialog.message());
-      void dialog.dismiss();
-    });
-    try {
-      await wipe(context, A);
-      await upload(page, [
-        { name: 'data.json', mimeType: 'application/json', buffer: SAMPLE('sample.json') },
-        { name: 'sales.xlsx', mimeType: XLSX, buffer: SAMPLE('sample.xlsx') },
-        { name: 'report.docx', mimeType: DOCX, buffer: SAMPLE('sample.docx') },
-      ]);
-      await expect(item(page, 'report.docx')).toBeVisible();
-      const preview = page.locator('[data-testid="file-preview"]').last();
-
-      // A JSON, as a tree: its first levels open, a product folded until it is tapped.
-      await act(page, 'data.json', 'open');
-      const json = preview.locator('[data-testid="file-preview-json"]');
-      await expect(json).toContainText('products:');
-      await expect(json).not.toContainText('Café solo');
-      await json.locator('[data-testid="file-json-summary"]', { hasText: '0:' }).click();
-      await expect(json).toContainText('"Café solo"');
-      await capture(page, `APP-BASE-8-BASE-F74-json-${width}`);
-      await preview.locator('[data-testid="file-preview-close"]').click();
-      await expect(preview).toBeHidden();
-
-      // A spreadsheet: a table per sheet, one tab each.
-      await act(page, 'sales.xlsx', 'open');
-      const table = preview.locator('[data-testid="file-preview-table"]');
-      await expect(table).toContainText('Café solo');
-      await expect(preview.locator('[data-testid="file-preview-sheet-tab"]')).toHaveText(['Ventas', 'Notas']);
-      await capture(page, `APP-BASE-8-BASE-F74-xlsx-${width}`);
-      await preview.locator('[data-testid="file-preview-sheet-tab"]', { hasText: 'Notas' }).click();
-      await expect(table).toContainText('Cerrar la caja a las 23:00');
-      await preview.locator('[data-testid="file-preview-close"]').click();
-      await expect(preview).toBeHidden();
-
-      // A Word document: its formatted text, and nothing of it runs (its `<script>` and `onerror` are words).
-      await act(page, 'report.docx', 'open');
-      const document = preview.locator('[data-testid="file-preview-document"]');
-      await expect(document.locator('h1')).toHaveText('Informe de noviembre');
-      await expect(document.locator('ul li')).toHaveText(['Pedir café', 'Revisar la cámara']);
-      // Its lists keep their markers (the shell's reset takes them off every other list).
-      expect(await document.locator('ul').evaluate((list) => getComputedStyle(list).listStyleType)).toBe('disc');
-      expect(await document.locator('ol').evaluate((list) => getComputedStyle(list).listStyleType)).toBe('decimal');
-      await expect(document).toContainText('<script>alert(1)</script>');
-      expect(await document.locator('script, [onerror], img').count()).toBe(0);
-      await expect(document.locator('a')).toHaveAttribute('href', 'https://erplora.com/');
-      await capture(page, `APP-BASE-8-BASE-F74-docx-${width}`);
-      expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
-      expect(dialogs).toEqual([]);
     } finally {
       await wipe(context, A).catch(() => undefined);
       await context.close();
