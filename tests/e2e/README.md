@@ -504,7 +504,8 @@ sube.
 La carga de los ficheros está en `assistant-probes.ts`; la comprobación de cada sonda y el veredicto (`probeVerdict`),
 en `assistant-probes-verdict.ts`; el informe, en `assistant-probes-report.ts`; el esqueleto, en
 `assistant-probes-skeleton.ts` y su orden, en `assistant-probes-cli.ts`; y las cuentas del SaaS, en
-`assistant-probes-accounts.ts`. Todo se prueba con Vitest en `assistant-probes.test.ts`.
+`assistant-probes-accounts.ts`. Cada módulo se prueba con Vitest en su `<módulo>.test.ts`, y los datos de prueba
+que comparten están en `assistant-probes-fixtures.ts`.
 
 ```bash
 # Con la pila en marcha y sus variables exportadas (como la batería):

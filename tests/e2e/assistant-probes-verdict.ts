@@ -1,5 +1,5 @@
 // Why a probe cannot be asked as written, checked against the exported catalogues, and the automatic verdict of the
-// turn it was asked in. Pure, so Vitest proves it (assistant-probes.test.ts).
+// turn it was asked in. Pure, so Vitest proves it (assistant-probes-verdict.test.ts).
 import { ALWAYS, type Citation, type Observed } from './assistant-battery.ts';
 import {
   type Catalog,
