@@ -129,8 +129,9 @@ def test_the_working_days_exported_in_the_chat_are_the_file_of_the_records_butto
     assert "Ana López" in ran["file"]["content"]
     told = json.loads(plan["append"][0]["content"])
     assert (told["filename"], told["rows"]) == ("attendance-2026-10.csv", 1)
-    assert "Ana López" not in json.dumps(plan["messages"])
-    assert "Ana López" not in json.dumps(plan["append"])
+    # In the conversation as the panel sends it back, «López» unescaped.
+    assert "Ana López" not in json.dumps(plan["messages"], ensure_ascii=False)
+    assert "Ana López" not in json.dumps(plan["append"], ensure_ascii=False)
 
 
 def test_a_read_that_hands_no_file_is_told_whole_and_hands_nothing(owner, menu):
