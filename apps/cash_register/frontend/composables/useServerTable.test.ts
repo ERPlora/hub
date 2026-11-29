@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { shallowRef } from 'vue';
 
 import { errorFrame, flush, mountComposable } from '../__tests__/mount-cash-register';
-import type { SessionRow } from '../operations';
+import type { SessionRow } from '../operations/sessions';
 import { MAX_LIMIT, useServerTable, windowsOf } from './useServerTable';
 
 const OP = 'cash_register.session.list';
