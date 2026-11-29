@@ -81,8 +81,8 @@ def test_an_address_that_no_printer_can_have_is_refused_at_its_field(values, fie
 MISTYPED_IP = "Type a valid IP or network name (for example 192.168.1.100)."
 
 
-@pytest.mark.parametrize("address", ["300.1.1.1", "256.0.0.1", "192.168.1", "192.168.1.50.7", "9100"])
-def test_a_mistyped_ip_is_refused_at_its_field_and_never_kept_as_a_network_name(address):
+@pytest.mark.parametrize("address", ["300.1.1.1", "256.0.0.1", "192.168.1", "192.168.1.50.7", "9100", "kitchen.1"])
+def test_an_address_whose_last_part_is_a_number_must_be_a_valid_ip_or_is_refused_at_its_field(address):
     with pytest.raises(InvalidPayload) as refused:
         printer("Till", address=address)
     assert refused.value.fields == {"address": MISTYPED_IP}
