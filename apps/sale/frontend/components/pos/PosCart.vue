@@ -14,7 +14,9 @@ import { computed, shallowRef, watch } from 'vue';
 
 import { useSystemBack } from '../../composables/pos/useSystemBack';
 import { useT } from '../../composables/useT';
-import type { OrderLineOut, OrderOut, OrderRow, PreviewOut, SettingsOut } from '../../operations';
+import type { PreviewOut } from '../../operations/checkout';
+import type { OrderLineOut, OrderOut, OrderRow } from '../../operations/orders';
+import type { SettingsOut } from '../../operations/settings';
 import CartFooter from './CartFooter.vue';
 import CartHeading from './CartHeading.vue';
 import CartLines from './CartLines.vue';

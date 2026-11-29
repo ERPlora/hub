@@ -20,7 +20,7 @@ import RefundModal from '../components/sales/RefundModal.vue';
 import SalesKpis from '../components/sales/SalesKpis.vue';
 import VoidSaleModal from '../components/sales/VoidSaleModal.vue';
 import { plain } from '../lib/format';
-import type { SaleRow } from '../operations';
+import type { SaleRow } from '../operations/sales';
 import SalesWeek from '../components/sales/SalesWeek.vue';
 import SalesPage from './SalesPage.vue';
 import source from './SalesPage.vue?raw';

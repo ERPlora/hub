@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 
 import { itTellsTheCorrectedFieldApart } from '../../../../../base/frontend/__tests__/same-words-refusal';
 import { click, ionValue, mountSale, settle } from '../../__tests__/mount-sale';
-import type { QuickNoteOut } from '../../operations';
+import type { QuickNoteOut } from '../../operations/settings';
 import QuickNoteFormModal from './QuickNoteFormModal.vue';
 
 type Control = HTMLElement & {

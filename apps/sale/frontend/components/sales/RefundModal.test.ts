@@ -5,7 +5,7 @@ import { toastError } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
 import { flush, ionValue, mountSale } from '../../__tests__/mount-sale';
-import type { SaleRow } from '../../operations';
+import type { SaleRow } from '../../operations/sales';
 import RefundForm from './RefundForm.vue';
 import RefundModal from './RefundModal.vue';
 

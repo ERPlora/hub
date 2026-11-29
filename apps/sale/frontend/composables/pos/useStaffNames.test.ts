@@ -3,7 +3,7 @@ import { shallowRef } from 'vue';
 
 import { mountComposable, settle } from '../../__tests__/mount-sale';
 import { line } from '../../components/pos/__tests__/fixtures';
-import type { OrderLineOut } from '../../operations';
+import type { OrderLineOut } from '../../operations/orders';
 import { useStaffNames } from './useStaffNames';
 
 const MEMBERS: Record<string, string> = { s1: 'Marta Ruiz', s9: 'Lucia Garcia' };

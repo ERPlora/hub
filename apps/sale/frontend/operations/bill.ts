@@ -1,4 +1,4 @@
-import type { OrderRefIn } from '../operations';
+import type { OrderRefIn } from '../operations/orders';
 
 /** The bill of an open check the device printed, as no receipt printer took it: the check notes it (TABLE-F34). */
 export interface BillNoteOut {

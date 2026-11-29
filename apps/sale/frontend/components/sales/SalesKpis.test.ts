@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 
 import { business, errorFrame, flush, JAPANESE, mountSale, taxSettings } from '../../__tests__/mount-sale';
 import { plain } from '../../lib/format';
-import type { StatsOut } from '../../operations';
+import type { StatsOut } from '../../operations/figures';
 import SalesKpis from './SalesKpis.vue';
 import source from './SalesKpis.vue?raw';
 

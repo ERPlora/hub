@@ -25,7 +25,10 @@ import { recipientComplete, recipientFrom, recipientPayload } from '../../lib/ch
 import { type Added, NOTHING_ADDED, stepBlock, withAdded } from '../../lib/checkout/steps';
 import { recipientIssue } from '../../lib/checkout/taxId';
 import { formatMoney, useBusinessMoney } from '../../lib/format';
-import type { DocumentType, PaymentMethodOut, PreviewIn, SaleOut } from '../../operations';
+import type { PreviewIn } from '../../operations/checkout';
+import type { DocumentType } from '../../operations/fields';
+import type { SaleOut } from '../../operations/sales';
+import type { PaymentMethodOut } from '../../operations/settings';
 import CashSessionWindow from './CashSessionWindow.vue';
 import CheckoutFoot from './CheckoutFoot.vue';
 import CheckoutSide from './CheckoutSide.vue';

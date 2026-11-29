@@ -7,7 +7,7 @@ import { toastSuccess } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
 import { BYE, click, errorFrame, flush, ionValue, mountSale, taxSettings } from '../../__tests__/mount-sale';
-import type { SettingsOut } from '../../operations';
+import type { SettingsOut } from '../../operations/settings';
 import SettingsField from './SettingsField.vue';
 import SettingsForm from './SettingsForm.vue';
 

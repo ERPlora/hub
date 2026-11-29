@@ -11,7 +11,7 @@ import { computed, ref, watch } from 'vue';
 import { useUnsavedFormOnOpen } from '../../../../../base/frontend/lib/unsaved-changes';
 
 import { useT } from '../../composables/useT';
-import type { QuickNoteOut } from '../../operations';
+import type { QuickNoteOut } from '../../operations/settings';
 import { refusal } from '../../lib/refusal';
 import PositionField from './PositionField.vue';
 

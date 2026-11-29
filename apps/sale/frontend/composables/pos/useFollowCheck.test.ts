@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { flush } from '../../__tests__/mount-sale';
 import { CHECK, freshEachTest, setup } from '../../__tests__/till';
 import { deferred, line, order, product } from '../../components/pos/__tests__/fixtures';
-import type { OrderOut } from '../../operations';
+import type { OrderOut } from '../../operations/orders';
 import { CURRENT_CHECK_KEY } from './useCurrentCheck';
 
 freshEachTest();

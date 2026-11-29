@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { click, errorFrame, flush, ionValue, mountSale } from '../../__tests__/mount-sale';
 import { namesGiven } from '../../__tests__/searchbar-name';
-import type { PaymentMethodOut } from '../../operations';
+import type { PaymentMethodOut } from '../../operations/settings';
 import PaymentMethodPicker from './PaymentMethodPicker.vue';
 
 vi.mock('@erplora/ui/components', async (importOriginal) => ({

@@ -9,7 +9,7 @@ import { IonButton } from '@ionic/vue';
 import { computed, shallowRef, watch } from 'vue';
 
 import BusinessMoneyError from '../../../../../base/frontend/components/BusinessMoneyError.vue';
-import type { OpenLineIn } from '../../operations';
+import type { OpenLineIn } from '../../operations/lines';
 import { useTaxName } from '../../../../tax/frontend/composables/useTaxName';
 import { useKeypadAmount } from '../../composables/pos/useKeypadAmount';
 import { moneyDecimals } from '../../lib/format';

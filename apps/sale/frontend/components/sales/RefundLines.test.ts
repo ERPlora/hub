@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ionValue, mountSale } from '../../__tests__/mount-sale';
 import { plain } from '../../lib/format';
-import type { LineOption } from '../../operations';
+import type { LineOption } from '../../operations/refunds';
 import RefundLines from './RefundLines.vue';
 
 const prop = (el: Element, name: string): unknown => (el as unknown as Record<string, unknown>)[name];
