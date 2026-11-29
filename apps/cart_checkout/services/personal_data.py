@@ -8,7 +8,7 @@ from live.outbox import record_event
 
 from apps.cart_checkout import events
 from apps.cart_checkout.models import Cart, Order
-from apps.cart_checkout.schemas import CustomerEraseIn, CustomerEraseOut
+from apps.cart_checkout.schemas.personal_data import CustomerEraseIn, CustomerEraseOut
 from apps.cart_checkout.services.carts import _actor
 
 @operation(

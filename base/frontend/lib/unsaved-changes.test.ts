@@ -1,7 +1,7 @@
 // hub#1015 · INVENTORY-F01/F02, BASE-F05 — `useUnsavedChanges(inside, dirty)`: a window signs up with the system Back
 // (`system-back.ts`, `holdUnsavedChanges`) as holding what the person typed, for as long as it is mounted. While it
 // holds something, the overlay it is in answers `unsavedChangesIn` — what Back asks before it closes one (pinned with
-// Ionic's overlays in system-back.test.ts and on the real app in tests/e2e/inventory-unsaved-changes.spec.ts) — and its
+// Ionic's overlays in system-back.unsaved.test.ts and on the real app in tests/e2e/inventory-unsaved-changes.spec.ts) — and its
 // question is «Discard changes?» with «Keep editing» and «Discard changes» (ConfirmDialog through `useConfirm`, en + es).
 // The window's overlay is a plain element here: in this harness Ionic's own `ion-modal` is registered and parks itself
 // hidden, and the stub dialog of the question is not an Ionic overlay either.
