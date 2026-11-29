@@ -10,7 +10,9 @@ from live.operations import AI, operation
 
 from apps.sale.models.orders import Order, OrderLine
 from apps.sale.schemas.orders import OrderListIn, OrderOut, OrderPage, OrderRefIn
+from apps.sale.table_titles import read_title, retold
 from base.allergens import found_in
+from base.queries.catalog_images import business_language
 from base.text_search import contains_text
 
 ORDER_NOT_FOUND = _("That check does not exist.")
@@ -102,12 +104,12 @@ def order_line_row(line: OrderLine) -> dict:
     }
 
 
-def order_detail(order: Order) -> dict:
+def order_detail(order: Order, ctx: OperationContext) -> dict:
     lines = pending_lines(order)
     return {
         "id": order.id,
         "status": order.status,
-        "label": order.label,
+        "label": read_title(ctx, order.label),
         "notes": order.notes,
         "appointment_id": order.appointment_id,
         "staff_id": order.staff_id,
@@ -150,7 +152,7 @@ def order_detail(order: Order) -> dict:
     ),
 )
 def get_order(ctx: OperationContext, params: OrderRefIn) -> dict:
-    return order_detail(find_order(params.order_id))
+    return order_detail(find_order(params.order_id), ctx)
 
 
 @operation(
@@ -185,8 +187,9 @@ def list_orders(ctx: OperationContext, params: OrderListIn) -> dict:
     )
     if params.status:
         orders = orders.filter(status=params.status)
+    business = business_language(ctx)
     if params.search:
-        orders = orders.filter(contains_text(params.search.strip(), "label"))
+        orders = orders.filter(contains_text(retold(params.search.strip(), ctx.language, business), "label"))
     page = orders.order_by("-created_at", "-id")[
         params.offset : params.offset + params.limit
     ]
@@ -194,7 +197,7 @@ def list_orders(ctx: OperationContext, params: OrderListIn) -> dict:
         {
             "id": order.id,
             "status": order.status,
-            "label": order.label,
+            "label": read_title(ctx, order.label, business),
             "provisional_total": order.provisional_total,
             "lines_count": order.pending,
             "appointment_id": order.appointment_id,

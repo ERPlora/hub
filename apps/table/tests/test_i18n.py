@@ -54,7 +54,7 @@ def visible_texts() -> set[str]:
     ):
         lazies += list(choices.labels)
     with translation.override("en"):
-        return {source(text) for text in lazies} | {"Table %(number)s"} | operation_titles("table")
+        return {source(text) for text in lazies} | operation_titles("table")
 
 
 def test_every_entry_has_a_spanish_translation():

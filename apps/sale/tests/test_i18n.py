@@ -7,7 +7,7 @@ from django.apps import apps
 from django.utils import translation
 from django.utils.functional import Promise
 
-from apps.sale import models, pricing, queries, schemas, services
+from apps.sale import models, pricing, queries, schemas, services, table_titles
 from apps.sale.tests.conftest import HOST, HUB_DB
 from base.tests.po import (
     catalogue_key,
@@ -45,7 +45,7 @@ def visible_texts() -> set[str]:
         *models.sales.Sale.Status.labels,
     ]
     with translation.override("en"):
-        return {catalogue_key(text) for text in lazies} | operation_titles("sale")
+        return {catalogue_key(text) for text in lazies} | {table_titles.TABLE_TITLE} | operation_titles("sale")
 
 
 def test_every_entry_has_a_spanish_translation():

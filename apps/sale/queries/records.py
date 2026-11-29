@@ -18,6 +18,7 @@ from apps.sale.queries.orders import find_order
 from apps.sale.queries.other_apps import answer_if_on, call_app
 from apps.sale.queries.payment_methods import find_method, method_display_name
 from apps.sale.schemas.records import RecordRefIn
+from apps.sale.table_titles import read_title
 from base.schemas.assistant import RecordNameOut
 
 LINE_NOT_FOUND = _("That line does not exist.")
@@ -32,11 +33,14 @@ SEATED = "open"
 
 
 def _check_name(ctx: OperationContext, order_id: UUID) -> str:
-    """A check at a table as Tables says where it is («4 (Dining room)»), in the reader's language: its title is
-    written once, in the language of whoever seated it. Any other check as «Open checks» lists it: by its title or,
-    with none, by its amount."""
+    """A check at a table as Tables says where it is («4 (Dining room)»), in the reader's language. Any other check as
+    «Open checks» lists it: by its title as the reader says it or, with none, by its amount."""
     order = find_order(order_id)
-    return _table_of(ctx, order_id) or order.label or money_text(order.provisional_total, business_currency(ctx))
+    return (
+        _table_of(ctx, order_id)
+        or read_title(ctx, order.label)
+        or money_text(order.provisional_total, business_currency(ctx))
+    )
 
 
 def _table_of(ctx: OperationContext, order_id: UUID) -> str | None:

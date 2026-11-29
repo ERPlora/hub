@@ -45,4 +45,4 @@ def set_line_allergy(ctx: OperationContext, data: OrderSetLineAllergyIn) -> dict
         line.allergy = data.allergy
         line.save(update_fields=["allergy", "updated_at"])
         _touch(ctx, order)
-    return _out(order)
+    return _out(ctx, order)

@@ -39,6 +39,7 @@ from apps.sale.services.orders import (
     _touch,
     lock_orders,
 )
+from apps.sale.table_titles import kept_title
 from base.queries.people import actor_name
 
 NOTHING_TO_FIRE = _("There is nothing new to send to the kitchen.")
@@ -137,7 +138,7 @@ def fire(ctx: OperationContext, data: OrderFireIn) -> dict:
         },
     )
     _touch(ctx, order)
-    return {"order": _out(order), "round_no": round_no, "lines_count": len(pending)}
+    return {"order": _out(ctx, order), "round_no": round_no, "lines_count": len(pending)}
 
 
 @operation(
@@ -178,7 +179,7 @@ def split(ctx: OperationContext, data: OrderSplitIn) -> dict:
         if not moving:
             raise Conflict(str(ORDER_CHANGED), code="sale.order_changed")
     new_order = Order.objects.create(
-        label=data.label, staff_id=order.staff_id, staff_name=order.staff_name, created_by=actor(ctx)
+        label=kept_title(ctx, data.label), staff_id=order.staff_id, staff_name=order.staff_name, created_by=actor(ctx)
     )
     for position, line in enumerate(moving, start=1):
         line.order = new_order
@@ -191,7 +192,7 @@ def split(ctx: OperationContext, data: OrderSplitIn) -> dict:
     )
     _touch(ctx, order)
     _touch(ctx, new_order)
-    return {"order": _out(order), "new_order": _out(new_order)}
+    return {"order": _out(ctx, order), "new_order": _out(ctx, new_order)}
 
 
 @operation(
@@ -234,7 +235,7 @@ def merge(ctx: OperationContext, data: OrderMergeIn) -> dict:
         source.status == Order.Status.VOIDED
         and not source.lines.live().unpaid().exists()
     ):
-        return order_detail(target)  # a replay: it was merged already
+        return order_detail(target, ctx)  # a replay: it was merged already
     if source.status != Order.Status.OPEN:
         raise Conflict(str(ORDER_CHANGED), code="sale.order_changed")
     moving = list(source.lines.live().unpaid().order_by("position", "id"))
@@ -257,7 +258,7 @@ def merge(ctx: OperationContext, data: OrderMergeIn) -> dict:
         {"from_order_id": str(source.id), "to_order_id": str(target.id)},
     )
     _touch(ctx, target)
-    return _out(target)
+    return _out(ctx, target)
 
 
 @operation(
@@ -326,7 +327,7 @@ def void_ordered(ctx: OperationContext, data: OrderRefIn) -> dict:
 def _void_order(ctx: OperationContext, data: OrderRefIn) -> dict:
     order = find_order(data.order_id, lock=True)
     if order.status == Order.Status.VOIDED:
-        return order_detail(order)
+        return order_detail(order, ctx)
     if order.status != Order.Status.OPEN:
         raise Conflict(str(ORDER_UNAVAILABLE), code="sale.order_unavailable")
     refuse_unpermitted_void(ctx, order)
@@ -339,7 +340,7 @@ def _void_order(ctx: OperationContext, data: OrderRefIn) -> dict:
         update_fields=["status", "voided_by", "closed_at", "version", "updated_at"]
     )
     record_event(ctx, events.ORDER_VOIDED, {"order_id": str(order.id)})
-    return _out(order)
+    return _out(ctx, order)
 
 
 @operation(
@@ -368,11 +369,11 @@ def _void_order(ctx: OperationContext, data: OrderRefIn) -> dict:
 )
 def set_label(ctx: OperationContext, data: OrderSetLabelIn) -> dict:
     order = _still_open(data.order_id)
-    order.label = data.label
+    order.label = kept_title(ctx, data.label)
     order.save(update_fields=["label", "updated_at"])
     _touch(ctx, order)
     record_event(ctx, events.ORDER_RELABELED, {"order_id": str(order.id)})
-    return _out(order)
+    return _out(ctx, order)
 
 
 @operation(
@@ -406,7 +407,7 @@ def set_staff(ctx: OperationContext, data: OrderSetStaffIn) -> dict:
     order.staff_id = data.staff_id
     order.save(update_fields=["staff_id", "staff_name", "updated_at"])
     _touch(ctx, order)
-    return _out(order)
+    return _out(ctx, order)
 
 
 @operation(
@@ -444,4 +445,4 @@ def set_appointment(ctx: OperationContext, data: OrderSetAppointmentIn) -> dict:
             str(APPOINTMENT_CHECK_OPEN), code="sale.appointment_check_open"
         ) from None
     _touch(ctx, order)
-    return _out(order)
+    return _out(ctx, order)

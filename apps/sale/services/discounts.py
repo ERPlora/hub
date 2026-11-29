@@ -68,7 +68,7 @@ def _set_discount(
         ]
     )
     _touch(ctx, order)
-    return _out(order)
+    return _out(ctx, order)
 
 
 @operation(
@@ -150,7 +150,7 @@ def _set_line_discount(
         ]
     )
     _touch(ctx, order)
-    return _out(order)
+    return _out(ctx, order)
 
 
 @operation(

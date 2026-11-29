@@ -20,9 +20,11 @@ from live.errors import Conflict, NotFound, OperationError, PermissionDenied
 
 from apps.sale.models.orders import Order
 from apps.table.models import Hold, SessionMove, Table, TableSession
+from base.models import Hub
 
 from .conftest import (
     HUB_DB,
+    A,
     add_line,
     charge,
     ctx_for,
@@ -37,6 +39,8 @@ from .conftest import (
 from .test_services import EMPLOYEE, MANAGER, names
 
 pytestmark = HUB_DB
+
+LANGS = ("en", "es")
 
 
 def status(table) -> str:
@@ -81,10 +85,12 @@ def test_seating_occupies_the_table_and_opens_its_check_in_sales(room):
     assert names("sale.") == ["sale.order.opened"]
 
 
-def test_the_check_is_titled_in_the_language_of_whoever_seats():
-    make_table("4")
-    session = run("table.session.open", {"table": "4"}, ctx_for(language="es"))
-    assert order_of(session).label == "Mesa 4"
+def test_a_tables_check_is_kept_in_the_businesss_language_and_read_in_each_persons_whoever_seats_it():
+    Hub.objects.filter(slug=A.key).update(language="es")
+    make_table("5")
+    session = run("table.session.open", {"table": "5"}, ctx_for(language="en"))
+    read = {lang: run("sale.order.get", {"order_id": str(session.order_id)}, ctx_for(language=lang)).label for lang in LANGS}
+    assert (order_of(session).label, read) == ("Mesa 5", {"en": "Table 5", "es": "Mesa 5"})
 
 
 def test_without_guests_the_table_seats_its_capacity_or_the_reservations_party(room):

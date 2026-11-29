@@ -1099,3 +1099,6 @@ msgstr "No se pudo leer su registro de VeriFactu, y su papel nunca se imprime si
 
 msgid "Open price departments"
 msgstr "Secciones de precio libre"
+
+msgid "Table %(number)s"
+msgstr "Mesa %(number)s"

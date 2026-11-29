@@ -372,9 +372,6 @@ msgstr "Ventas no está disponible en este negocio: no se puede abrir ni cambiar
 msgid "The red warning cannot come before the amber one."
 msgstr "El aviso rojo no puede llegar antes que el ámbar."
 
-msgid "Table %(number)s"
-msgstr "Mesa %(number)s"
-
 # How the assistant's card names the data of table's writes (titles of the schemas).
 msgid "Zone colour"
 msgstr "Color de la zona"

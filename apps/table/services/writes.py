@@ -6,8 +6,7 @@ again) and ending its stretch there.
 import datetime as dt
 from uuid import UUID
 
-from django.utils import timezone, translation
-from django.utils.translation import gettext
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import AppInactive, Conflict
@@ -15,6 +14,7 @@ from live.operations import UnknownOperation, get
 from live.outbox import record_event
 
 from apps.sale.models.orders import Order
+from apps.sale.table_titles import table_title
 from apps.table import events
 from apps.table.models import ACTOR_MAX_LENGTH, Hold, SessionMove, Table, TableSession
 from apps.table.queries.lookups import find_session, find_table
@@ -78,9 +78,9 @@ def call_app(ctx: OperationContext, name: str, data: dict):
 
 
 def title(ctx: OperationContext, table: Table) -> str:
-    """The title of a table's check in Sales («Table 4», «Mesa 4»), in the language of whoever acts."""
-    with translation.override(ctx.language):
-        return gettext("Table %(number)s") % {"number": table.number}
+    """The title of a table's check in Sales («Table 4», «Mesa 4»), as whoever acts says it: Sales keeps it in the
+    business's language and each person reads it in theirs."""
+    return table_title(table.number, ctx.language)
 
 
 def retitle(ctx: OperationContext, order_id: UUID | None, table: Table) -> None:

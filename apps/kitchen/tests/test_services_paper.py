@@ -82,6 +82,17 @@ def test_the_void_slip_of_a_cancelled_round_is_in_the_businesss_language(product
     assert (slip["locale"], slip["label"]) == said
 
 
+def test_a_tables_sheet_names_the_table_in_the_businesss_language_whoever_seated_it(product, printers):
+    Hub.objects.filter(slug=A.key).update(language="es")
+    run("table.table.create", {"number": "5"})
+    seated = by_a_person_in("en", "table.session.open", {"table": "5"})
+    add_line(seated.order_id, product("Croquettes", "CRO", 900))
+
+    by_a_person_in("es", "kitchen.ticket.send", {"order_id": str(seated.order_id)})
+
+    (sheet,) = sheets()
+    assert (sheet["locale"], sheet["table"]) == ("es", "Mesa 5")
+
 
 @HUB_DB_COMMITTED
 @pytest.mark.parametrize(

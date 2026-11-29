@@ -89,7 +89,7 @@ def add_line(ctx: OperationContext, data: OrderAddLineIn) -> dict:
     order = _open_order(data.order_id)
     _save_lines(order, [line])
     _touch(ctx, order)
-    return _out(order)
+    return _out(ctx, order)
 
 
 @operation(
@@ -123,7 +123,7 @@ def add_open_line(ctx: OperationContext, data: OrderAddOpenLineIn) -> dict:
     order = _open_order(data.order_id)
     _save_lines(order, [line])
     _touch(ctx, order)
-    return _out(order)
+    return _out(ctx, order)
 
 
 @operation(
@@ -159,7 +159,7 @@ def add_service_line(ctx: OperationContext, data: OrderAddServiceLineIn) -> dict
     order = _open_order(data.order_id)
     _save_lines(order, [line])
     _touch(ctx, order)
-    return _out(order)
+    return _out(ctx, order)
 
 
 @operation(
@@ -194,7 +194,7 @@ def add_combo_line(ctx: OperationContext, data: OrderAddComboLineIn) -> dict:
     order = _open_order(data.order_id)
     _save_lines(order, [line])
     _touch(ctx, order)
-    return _out(order)
+    return _out(ctx, order)
 
 
 @operation(
@@ -244,7 +244,7 @@ def update_line(ctx: OperationContext, data: OrderUpdateLineIn) -> dict:
     line.line_total = provisional_total(line)
     line.save()
     _touch(ctx, order)
-    return _out(order)
+    return _out(ctx, order)
 
 
 
@@ -289,7 +289,7 @@ def set_line_staff(ctx: OperationContext, data: OrderSetLineStaffIn) -> dict:
     line.staff_id = data.staff_id
     line.save(update_fields=["staff_id", "updated_at"])
     _touch(ctx, order)
-    return _out(order)
+    return _out(ctx, order)
 
 
 @operation(
@@ -341,7 +341,7 @@ def split_line(ctx: OperationContext, data: OrderLineRefIn) -> dict:
         clone.position = position + offset
     OrderLine.objects.bulk_create(clones)
     _touch(ctx, order)
-    return {"order": _out(order), "new_line_ids": [clone.id for clone in clones]}
+    return {"order": _out(ctx, order), "new_line_ids": [clone.id for clone in clones]}
 
 
 @operation(
@@ -386,7 +386,7 @@ def remove_line(ctx: OperationContext, data: OrderLineRefIn) -> dict:
         {"order_id": str(order.id), "line_id": str(line.id)},
     )
     _touch(ctx, order)
-    return _out(order)
+    return _out(ctx, order)
 
 
 @operation(
@@ -436,4 +436,4 @@ def void_line(ctx: OperationContext, data: OrderVoidLineIn) -> dict:
     record_event(ctx, events.ORDER_LINE_REMOVED, reference)
     record_event(ctx, events.ORDER_LINE_VOIDED, {**reference, "reason": data.reason})
     _touch(ctx, order)
-    return _out(order)
+    return _out(ctx, order)

@@ -19,6 +19,7 @@ from apps.sale.queries.orders import ORDER_CHANGED, find_order, order_detail
 from apps.sale.queries.people import member_name
 from apps.sale.queries.service_lines import Booking
 from apps.sale.schemas.orders import OrderOpenIn, OrderOut
+from apps.sale.table_titles import kept_title
 
 ORDER_UNAVAILABLE = _("That check is no longer open.")
 LINE_NOT_AVAILABLE = _(
@@ -112,9 +113,9 @@ def _save_lines(order: Order, lines: list[OrderLine]) -> None:
     OrderLine.objects.bulk_create(lines)
 
 
-def _out(order: Order) -> dict:
+def _out(ctx: OperationContext, order: Order) -> dict:
     order.refresh_from_db()
-    return order_detail(order)
+    return order_detail(order, ctx)
 
 
 def _guard_covered(line: OrderLine) -> None:
@@ -162,7 +163,7 @@ def _open_check_of(appointment_id) -> Order | None:
 def open_order(ctx: OperationContext, data: OrderOpenIn) -> dict:
     # An appointment has one open check at a time: a second «Charge» answers it as it is (``already``).
     if data.appointment_id is not None and (existing := _open_check_of(data.appointment_id)):
-        return {**order_detail(existing), "already": True}
+        return {**order_detail(existing, ctx), "already": True}
     staff_name = member_name(ctx, data.staff_id)
     lines = loose_lines(
         ctx,
@@ -176,7 +177,7 @@ def open_order(ctx: OperationContext, data: OrderOpenIn) -> dict:
     try:
         with atomic():
             order = Order.objects.create(
-                label=data.label,
+                label=kept_title(ctx, data.label),
                 notes=data.notes,
                 appointment_id=data.appointment_id,
                 staff_id=data.staff_id,
@@ -188,11 +189,11 @@ def open_order(ctx: OperationContext, data: OrderOpenIn) -> dict:
         existing = _open_check_of(data.appointment_id)
         if existing is None:
             raise
-        return {**order_detail(existing), "already": True}
+        return {**order_detail(existing, ctx), "already": True}
     _save_lines(order, lines)
     _recount(order)
     order.save(update_fields=["provisional_total"])
     record_event(
         ctx, events.ORDER_OPENED, {"order_id": str(order.id), "lines_count": len(lines)}
     )
-    return order_detail(order)
+    return order_detail(order, ctx)

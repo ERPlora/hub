@@ -119,7 +119,7 @@ def apply_voucher(ctx: OperationContext, data: OrderApplyVoucherIn) -> dict:
                 str(DISCOUNT_OUT_OF_RANGE), code="sale.discount_out_of_range"
             )
     _touch(ctx, order)
-    return _out(order)
+    return _out(ctx, order)
 
 
 @operation(
@@ -157,4 +157,4 @@ def remove_voucher(ctx: OperationContext, data: OrderLineRefIn) -> dict:
     line.line_total = provisional_total(line)
     line.save()
     _touch(ctx, order)
-    return _out(order)
+    return _out(ctx, order)
