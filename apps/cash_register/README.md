@@ -66,7 +66,8 @@ pnpm e2e tests/e2e/cash-register-assistant.spec.ts   # con el SaaS y el proveedo
 - `tests/test_integration_sale.py` y `test_services_reports.py` (informes X y Z) van contra Ventas e Impresión reales,
   sin dobles; `tests/test_concurrency.py`, con sesiones reales en hilos; `test_integration_assistant.py`,
   el cierre por el asistente contra su turno real (`base.assistant.turn`).
-- `cash-register-flows.spec.ts` recorre los 17 flujos con pantalla en 390, 834 y 1440.
+- `cash-register-flows.spec.ts` recorre los 17 flujos con pantalla en 390, 834 y 1440; lo que prepara y limpia, en
+  `tests/e2e/cash-register-flows-helpers.ts`.
 
 ## Qué queda fuera
 
