@@ -1,4 +1,4 @@
-// flow: WEBSITE-F02, WEBSITE-F10 — the four designs, light and dark, at three widths (one test per flow: website-flows.spec.ts)
+// flow: WEBSITE-F02, WEBSITE-F10 — the four designs, light and dark, at three widths (one test per flow: website-flows*.spec.ts)
 // The website module end to end (apps/website): the owner fills the
 // editor at /website (hero with a cover photo, contact, «About us» typed key by key and then hidden, the footer's
 // line, the «Forest» palette, «Auto» and the «Modern» design) and publishes; a visitor without a session opens `/`
@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { A, api, capture, horizontalOverflow, HUB_DIR, hostPage, SAAS, settled } from './helpers';
-import { atRest, openSection } from './website-helpers';
+import { atRest, field, openSection, save, seedServices, setToggle } from './website-helpers';
 
 const WIDTHS = {
   390: { width: 390, height: 844 },
@@ -53,35 +53,6 @@ function rgb(hex: string): string {
 }
 
 test.describe.configure({ mode: 'serial' });
-
-interface Rows<T> {
-  rows: T[];
-}
-
-/** The catalog the page lists: a few services of Services in two categories, through its API, created once (the
- * stack keeps its rows between runs). */
-async function seedServices(context: BrowserContext): Promise<void> {
-  const MENU = [
-    { category: 'Menus', name: 'Lunch menu', price: 1650, duration_minutes: 60 },
-    { category: 'Menus', name: 'Tasting menu', price: 4800, duration_minutes: 120 },
-    { category: 'Events', name: 'Private dining room', price: 35000, duration_minutes: 180 },
-    { category: 'Events', name: 'Cooking class', price: 6500, duration_minutes: 90 },
-  ];
-  const categories = await api<Rows<{ name: string }>>(context, A, 'GET', '/service/categories?limit=100');
-  expect(categories.status).toBe(200);
-  for (const name of new Set(MENU.map((service) => service.category))) {
-    if (categories.data.rows.some((category) => category.name === name)) continue;
-    const created = await api(context, A, 'POST', '/service/categories', { name });
-    expect(created.status, `category ${name}: ${JSON.stringify(created.data)}`).toBe(201);
-  }
-  const services = await api<Rows<{ name: string }>>(context, A, 'GET', '/service/services?limit=100');
-  expect(services.status).toBe(200);
-  for (const service of MENU) {
-    if (services.data.rows.some((row) => row.name === service.name)) continue;
-    const created = await api(context, A, 'POST', '/service/services', { ...service, tax_category_key: 'service.generic' });
-    expect(created.status, `service ${service.name}: ${JSON.stringify(created.data)}`).toBe(201);
-  }
-}
 
 /** The catalog section on, from Services, with its own heading and every category, an empty gallery and no place on
  * Google Maps (whatever a run before left). */
@@ -137,27 +108,12 @@ async function samplePhoto(page: Page, width: number, height: number, label: str
   return Buffer.from(url.slice(url.indexOf(',') + 1), 'base64');
 }
 
-const field = (page: Page, testid: string) => page.getByTestId(testid).locator('input, textarea').first();
-
-async function setToggle(page: Page, testid: string, on: boolean): Promise<void> {
-  const toggle = page.getByTestId(testid);
-  if ((await toggle.evaluate((el) => (el as HTMLElement & { checked: boolean }).checked)) !== on) await toggle.click();
-  await expect.poll(() => toggle.evaluate((el) => (el as HTMLElement & { checked: boolean }).checked)).toBe(on);
-}
-
 /** How far the editor's content is scrolled. */
 async function scrolled(page: Page): Promise<number> {
   return page.evaluate(async () => {
     const content = document.querySelector('ion-content') as HTMLElement & { getScrollElement(): Promise<HTMLElement> };
     return (await content.getScrollElement()).scrollTop;
   });
-}
-
-/** Saves what is unsaved (the autosave may have done it already: then «Save» is off) and waits for the server. */
-async function save(page: Page): Promise<void> {
-  const state = page.getByTestId('website-save-state');
-  if ((await state.textContent())?.includes('Unsaved')) await page.getByTestId('website-save').click();
-  await expect(state).toHaveText(/All changes saved/, { timeout: 15_000 });
 }
 
 async function publish(page: Page): Promise<void> {

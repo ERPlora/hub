@@ -716,11 +716,12 @@ nombres, las demás secciones cuyo contenido cambia («Contenido: Cabecera, Cont
   pulsación: la sección abierta se pliega, el campo pierde el foco y la página salta. Lo cubren `WebsitePage.test.ts` («a section opened by hand stays open…») y la e2e, que escribe tecla a
   tecla y cruza un autoguardado.
 - **Tests por flujo**: servidor en `apps/website/tests/` (un `test_<fichero>.py`
-  por fichero), pantallas en `frontend/**/*.test.ts` y, de punta a punta, `tests/e2e/website-flows.spec.ts` (un test
-  por flujo con su clave en el título, en 390, 834 y 1440 px, capturas `APP-WEBSITE-<clave>-<ancho>`) y
-  `tests/e2e/website.spec.ts` (las cuatro plantillas en claro y oscuro, la paleta y la regresión de escribir tecla a
-  tecla). Las e2e nunca preguntan a Google: `website-flows.spec.ts` se niega a correr con `GOOGLE_PLACES_API_KEY` y
-  WEBSITE-F12 enseña las reseñas desde una última respuesta buena escrita en la fila del sitio.
+  por fichero), pantallas en `frontend/**/*.test.ts` y, de punta a punta, `tests/e2e/website-flows.editor.spec.ts`
+  (WEBSITE-F01 a F06) y `tests/e2e/website-flows.spec.ts` (F07 a F12), un test por flujo con su clave en el título, en
+  390, 834 y 1440 px, capturas `APP-WEBSITE-<clave>-<ancho>`, y `tests/e2e/website.spec.ts` (las cuatro plantillas en
+  claro y oscuro, la paleta y la regresión de escribir tecla a tecla). Las e2e nunca preguntan a Google: los dos
+  `website-flows*.spec.ts` se niegan a correr con `GOOGLE_PLACES_API_KEY` y WEBSITE-F12 enseña las reseñas desde una
+  última respuesta buena escrita en la fila del sitio.
 
 ## Lo que queda fuera
 
