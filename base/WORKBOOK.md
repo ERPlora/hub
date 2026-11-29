@@ -4306,7 +4306,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   datos de los paneles van en el mismo flujo vivo que la lista y el Inicio abre un solo `/api/live` por carga
   (sin él lo reabriría al llegar la lista, `net::ERR_ABORTED`, con cada consulta dos veces); manda la respuesta viva.
   Lo comprueban `test_the_shell_embeds_the_persons_panels_so_the_home_opens_one_live_stream` y
-  `tests/e2e/base-home.spec.ts` («one live stream»).
+  `tests/e2e/base-home.live.spec.ts` («one live stream»).
 - Las piezas de base en el marco (`CHROME` de `frontend/main.ts`: los destellos del asistente, las apps seguidas
   junto al panel y «Mejorar plan») van cada una en su trozo, que la SPA carga a la vez que la primera pantalla, y
   monta cuando han llegado (o han fallado: una que no carga lo vuelve a intentar al pintarse y Vue lo pasa al informe
@@ -4315,7 +4315,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   mismo `/api/live` de la pantalla. Montadas al llegar su trozo, con un equipo lento (la CPU de la pestaña ×6)
   llegarían más de 150 ms después que las de la pantalla y reabrirían el flujo (`net::ERR_ABORTED`). Se precargan con el cargador del propio componente de Vue: otro `import()` de un módulo ya cargado se
   resuelve en otra tarea, cuando el flujo ya ha abierto. Lo comprueban `frontend/main.chrome.test.ts`, `frontend/main.chrome-wait.test.ts` y
-  `tests/e2e/base-home.spec.ts` («when base's chrome arrives late»: cada pieza llega un segundo tarde).
+  `tests/e2e/base-home.live.spec.ts` («when base's chrome arrives late»: cada pieza llega un segundo tarde).
 - La SPA responde toda ruta sin URL propia en Django, salvo la que nombra un fichero (`base.spa.NOT_A_FILE`: el
   último segmento lleva extensión, con barra final o sin ella, como `/robots.txt`, `/favicon.ico` o
   `/wp-login.php`): esa no es ruta de la SPA (`spa_route` en `config/urls.py`) y recibe el 404 llano de Django, sin
@@ -4341,7 +4341,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   los destellos y «Mejorar plan» se enchufan en `frontend/main.ts` por `chrome` de `createShell`, y los avisos de la
   campana por `actionNotices`. La ruta `/` de base (`base-home`) gana a la rejilla del shell (`home`).
 - Tests: los `base/tests/test_<módulo>.py` de cada módulo de `base/home/`, `test_queries_home.py`, `test_live.py`, `test_api.py`, `test_spa.py`;
-  Vitest en `base/frontend/**`; e2e `tests/e2e/base-home.spec.ts` y `base-home-activity.spec.ts`.
+  Vitest en `base/frontend/**`; e2e `tests/e2e/base-home.spec.ts`, `base-home.live.spec.ts` y `base-home-activity.spec.ts`.
 - BASE-F13: cada login anota de quién y dónde es su sesión (`base.SessionOwner`, en control junto a las
   sesiones de Django; `CASCADE` con la sesión). `POST /internal/sessions/revoke {user_id, hub_id?}`
   (`base.internal.sessions_revoke` → `base.session.revoke`, firmada como todo `/internal`) borra por ese
