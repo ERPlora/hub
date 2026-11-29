@@ -33,7 +33,9 @@ import { useLocale, useT } from '../composables/useT';
 import { formatShortDate, formatTime, todayIn, weekdayOf } from '../lib/clock';
 import { spansLine } from '../lib/states';
 import { WEEKDAYS, weekdayKey } from '../lib/weekdays';
-import type { BlockedDateOut, SlotLoadOut, TimeSlotOut } from '../operations';
+import type { SlotLoadOut } from '../operations/availability';
+import type { BlockedDateOut } from '../operations/blocked_dates';
+import type { TimeSlotOut } from '../operations/slots';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('reservation');

@@ -12,7 +12,7 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 
 import CustomerSearch, { type CustomerSnapshot } from '../../../customer/frontend/components/CustomerSearch.vue';
 import { hhmm } from '../lib/clock';
-import type { WaitlistOut } from '../operations';
+import type { WaitlistOut } from '../operations/waitlist';
 import PartyField from './PartyField.vue';
 
 const props = defineProps<{ day: string }>();

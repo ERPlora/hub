@@ -21,7 +21,7 @@ import ZoneFormModal from '../components/ZoneFormModal.vue';
 import { useLiveList } from '../composables/useLiveList';
 import { useServerTable } from '../composables/useServerTable';
 import { useT } from '../composables/useT';
-import type { ZoneColor, ZoneListIn, ZoneOut } from '../operations';
+import type { ZoneColor, ZoneListIn, ZoneOut } from '../operations/zones';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('table');

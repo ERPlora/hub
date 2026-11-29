@@ -3,7 +3,7 @@ import { defineComponent, h, nextTick, ref, shallowRef } from 'vue';
 
 import { mountTable } from '../__tests__/mount-table';
 import { business, NOW, occupied, SETTINGS, tableRow } from '../__tests__/tables';
-import type { TableOut } from '../operations';
+import type { TableOut } from '../operations/floor';
 import { useFloorViews } from './useFloorViews';
 
 async function setup() {

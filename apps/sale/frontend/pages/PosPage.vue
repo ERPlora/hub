@@ -15,7 +15,7 @@
 // opened is said in its place (`useLinkedCheck`).
 // Nothing about money is decided here.
 import type { AllergenCode } from '@erplora/ui/components';
-import { type OutputOf, useCommand, useLive } from '@erplora/ui/sdk';
+import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, toast, toastError, toastSuccess, toastWarning, useSession } from '@erplora/ui/shell';
 import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue';
 
@@ -44,6 +44,7 @@ import { shortTime } from '../components/pos/till';
 import VoidLineSheet from '../components/pos/VoidLineSheet.vue';
 import { useAppOn } from '../composables/pos/useAppOn';
 import { useCheckStaff } from '../composables/pos/useCheckStaff';
+import { useCheckTable } from '../composables/pos/useCheckTable';
 import { useDrawerFocus } from '../composables/pos/useDrawerFocus';
 import { useLinkedCheck } from '../composables/pos/useLinkedCheck';
 import { useStaffNames } from '../composables/pos/useStaffNames';
@@ -351,39 +352,14 @@ const voidLine = (reason: string) =>
   );
 
 // ── The table of the check (SALE-F19; Tables' operations only) ───────────────────────────────────
-type TableCheck = OutputOf<'table.session.by_order'>['rows'][number];
-
-/** «Choose table» is offered: Tables on in this business, and the right to see its tables and to seat. */
-const tablesOn = computed(
-  () =>
-    !!session.me.value?.apps.some((app) => app.label === 'table' && app.state === 'on') &&
-    session.can('table.view_table') &&
-    session.can('table.add_session'),
-);
-/** The check's table is followed: Tables offered, the right to see its table checks, and a check. */
-const followsTable = computed(() => tablesOn.value && session.can('table.view_session') && !!till.orderId.value);
-const tableSeat = shallowRef<TableCheck | null>(null);
-const tableParked = shallowRef<TableCheck | null>(null);
-const seatOfCheck = computed(() => (followsTable.value ? tableSeat.value : null));
-const parkedOfCheck = computed(() => (followsTable.value ? tableParked.value : null));
-const choosingTable = shallowRef(false);
-
-watch(
-  () => till.orderId.value,
-  () => {
-    tableSeat.value = null;
-    tableParked.value = null;
+// A check Tables opened for the table goes on the till with the customer already chosen.
+const { tablesOn, followsTable, tableSeat, tableParked, seatOfCheck, parkedOfCheck, choosingTable, onSeated } = useCheckTable({
+  orderId: till.orderId,
+  open: (id) => {
+    till.resume(id);
+    if (customer.value) void linkCustomer(id, customer.value);
   },
-);
-
-/** Seated: a check Tables opened for the table (there was none on screen) goes on the till, with the
- *  customer already chosen; the check on screen stays, retitled by Tables. */
-function onSeated(check: { order_id: string | null }): void {
-  const id = check.order_id;
-  if (!id || id === till.orderId.value) return;
-  till.resume(id);
-  if (customer.value) void linkCustomer(id, customer.value);
-}
+});
 
 // ── Who serves ───────────────────────────────────────────────────────────────────────────────────
 const picking = shallowRef<{ mode: 'check' } | { mode: 'line'; line: OrderLineOut } | null>(null);

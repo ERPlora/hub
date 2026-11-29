@@ -1,7 +1,8 @@
 import type { FloorStat, FloorZoneTab } from '@erplora/ui/components';
 
 import type { Translate } from '../composables/useT';
-import type { TableOut, ZoneOut } from '../operations';
+import type { TableOut } from '../operations/floor';
+import type { ZoneOut } from '../operations/zones';
 
 export interface ZoneCounts {
   occupied: number;
