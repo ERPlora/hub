@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The till's «Services» grid (SALE-F38): the services' tiles alone, in the product grid's columns, with their spinner
 // and «No services.»; their total goes up (`total`) for the chips and a tap hands the service up (`pick`).
-import type { ServiceSaleOut } from '../../../../service/frontend/operations';
+import type { ServiceSaleOut } from '../../../../service/frontend/operations/catalog';
 import ServiceTiles from './ServiceTiles.vue';
 
 const emit = defineEmits<{ pick: [service: ServiceSaleOut]; total: [total: number] }>();

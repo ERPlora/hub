@@ -13,7 +13,7 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 
 import { useLocale, useT } from '../composables/useT';
 import { formatDate } from '../lib/format';
-import type { GrantOut } from '../operations';
+import type { GrantOut } from '../operations/grants';
 
 const props = defineProps<{ grant: GrantOut | null }>();
 const open = defineModel<boolean>('open', { default: false });

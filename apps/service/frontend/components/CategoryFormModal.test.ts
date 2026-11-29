@@ -6,7 +6,7 @@ import { Combo } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
-import type { CategoryOut } from '../operations';
+import type { CategoryOut } from '../operations/categories';
 import { click, ionValue, mountService, page, settle } from '../__tests__/mount-service';
 import CategoryFormModal from './CategoryFormModal.vue';
 

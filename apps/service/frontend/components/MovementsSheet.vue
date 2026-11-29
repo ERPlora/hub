@@ -9,7 +9,8 @@ import { InlineFeedback, StatusPill } from '@erplora/ui/components';
 import { useSheetList } from '../composables/useSheetList';
 import { useLocale, useT } from '../composables/useT';
 import { formatDate, sessionsAndDays } from '../lib/format';
-import type { MovementKind, MovementOut, PackageOut } from '../operations';
+import type { MovementKind, MovementOut } from '../operations/movements';
+import type { PackageOut } from '../operations/packages';
 import SheetModal from './SheetModal.vue';
 
 const props = defineProps<{ pkg: PackageOut }>();

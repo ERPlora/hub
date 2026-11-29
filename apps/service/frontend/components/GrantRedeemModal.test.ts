@@ -11,7 +11,9 @@ import { unsavedChangesIn } from '../../../../base/frontend/lib/system-back';
 import { click, flush, ionValue, mountService, settle } from '../__tests__/mount-service';
 import { grant } from '../__tests__/grant';
 import { pkg } from '../__tests__/package';
-import type { GrantOut, PackageOut, RedeemCheckOut } from '../operations';
+import type { RedeemCheckOut } from '../operations/grant_checks';
+import type { GrantOut } from '../operations/grants';
+import type { PackageOut } from '../operations/packages';
 import GrantRedeemModal from './GrantRedeemModal.vue';
 
 const CHECK = '/api/service/grants/redeem_check';

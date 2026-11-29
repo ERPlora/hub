@@ -13,7 +13,7 @@ import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonSkeletonText } from '@ionic/vue';
 import { computed, shallowRef } from 'vue';
 
-import type { TenderOptionOut } from '../../../../service/frontend/operations';
+import type { TenderOptionOut } from '../../../../service/frontend/operations/tender';
 import { useLocale, useT } from '../../composables/useT';
 import { formatDay } from '../../lib/format';
 import { refusal } from '../../lib/refusal';

@@ -21,7 +21,7 @@ import { useRoute } from 'vue-router';
 
 import type { SaleComboOut } from '../../../../combo/frontend/operations';
 import type { CategoryOut, ProductOut } from '../../../../inventory/frontend/operations';
-import type { ServiceOut, ServiceSaleOut } from '../../../../service/frontend/operations';
+import type { ServiceOut, ServiceSaleOut } from '../../../../service/frontend/operations/catalog';
 import { useLiveWindows } from '../../composables/useLiveWindows';
 import { useTaxName } from '../../../../tax/frontend/composables/useTaxName';
 import { useT } from '../../composables/useT';

@@ -54,7 +54,7 @@ import { useLocale, useT } from '../composables/useT';
 import type { SaleComboOut } from '../../../combo/frontend/operations';
 import type { ProductOut } from '../../../inventory/frontend/operations';
 import type { TargetGroupOut } from '../../../modifier/frontend/operations';
-import type { ServiceSaleOut } from '../../../service/frontend/operations';
+import type { ServiceSaleOut } from '../../../service/frontend/operations/catalog';
 import type { ComboChoiceIn, OrderLineOut, OrderOut, OrderRow, PreviewOut, SaleOut } from '../operations';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
