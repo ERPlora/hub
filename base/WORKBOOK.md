@@ -1468,14 +1468,39 @@ Pasos:
      antigua de las copias lleva a «Ajustes» › «Datos y copias».
   4. Quien no administra el negocio no tiene «Sistema» en el menú lateral: su dirección, también la de cualquiera de
      sus pestañas, le dice que no tiene acceso.
-  5. Al final de «Uso y plan» salen las tarjetas que ponen ahí las apps encendidas en el negocio y que la persona puede
-     ver, cada una con lo suyo: la de Impresión es «Tu impresora». Una app apagada no pone
-     la suya; al encenderla o apagarla, la tarjeta aparece o se va sin recargar.
+  5. Al final de «Uso y plan», en la app de Android, sale «Avisos en este dispositivo» y, después, las tarjetas que
+     ponen ahí las apps encendidas en el negocio y que la persona puede ver, cada una con lo suyo: la de Impresión es
+     «Tu impresora». Una app apagada no pone la suya; al encenderla o apagarla, la tarjeta aparece o se va sin recargar.
 Entra: las tarjetas de las apps encendidas que la persona puede ver.
 Sale: nada guardado.
 Si falla: cada pestaña dice lo suyo. Si no se puede leer qué tarjetas tocan, no sale ninguna y el
 resto de la pestaña sigue; una tarjeta que no carga se queda fuera y las demás salen.
-Implicados: BASE-F40, BASE-F118, PRINTING-F21, BASE-F41, BASE-F42, BASE-F43
+Implicados: BASE-F40, BASE-F118, PRINTING-F21, BASE-F41, BASE-F42, BASE-F43, BASE-F133
+
+### BASE-F133 Volver a activar los avisos de este dispositivo
+Estado: hecho
+Actor: propietario, administrador
+Pantalla: Sistema · Uso y plan
+Operaciones: ninguna
+Pasos:
+  1. En la app de ERPlora de Android (13 o posterior), «Uso y plan» de **Sistema** lleva, debajo de lo que usa el
+     negocio, «Avisos en este dispositivo» con su estado: «Activados» («Los avisos están activados: este dispositivo te
+     avisa cuando algo necesita tu atención, aunque nadie esté mirando la pantalla.») o «Desactivados» («Los avisos
+     están desactivados: este dispositivo no puede avisarte cuando algo necesita tu atención.»). En un navegador, en la
+     app de un ordenador y en un Android anterior al 13 no sale: no hay nada que activar.
+  2. Desactivados, por ejemplo tras contestar «Ahora no» a «Deja que te avisemos», ofrece «Activar los avisos»: el Hub
+     se lo vuelve a pedir a Android, que enseña su diálogo si aún deja preguntar. Mientras tanto, el botón espera.
+  3. Si siguen desactivados, porque la persona dijo que no o porque Android ya no pregunta, la tarjeta dice «Siguen
+     desactivados. Actívalos en la página de ERPlora de los ajustes de tu dispositivo.» y ofrece «Abrir los ajustes»,
+     que abre la página de la app en los ajustes del sistema.
+  4. Al volver a la app, la tarjeta vuelve a leer el estado. Activados, dice «Activados», y la app se pone a escuchar
+     con la pantalla apagada sin esperar a que se vuelva a abrir.
+Entra: lo que dice Android del permiso de notificaciones de la app, sin preguntar nada al abrir la pantalla.
+Sale: el permiso de notificaciones de la app en este dispositivo. En el Hub no se guarda nada.
+Si falla: en un dispositivo sin esa página de ajustes (modo quiosco) o con una app anterior a esa orden, la tarjeta dice
+«No hemos podido abrir los ajustes. Abre los ajustes de tu dispositivo, busca ERPlora y activa sus notificaciones.».
+Si Android no contesta al volver, la tarjeta sigue diciendo lo último que supo.
+Implicados: HUB_APP-F08 (ERPlora/app), HUB_APP-F07 (ERPlora/app), HUB_APP-F26 (ERPlora/app), BASE-F39
 
 ### BASE-F40 Ver lo que usa el negocio y si tiene que ampliar el plan
 Estado: hecho

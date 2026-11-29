@@ -1526,7 +1526,7 @@ could not be loaded." with "Retry" and "Not now".
 Involved: BASE-F01, INVENTORY-F12, VERIFACTU-F01
 
 ### BASE-F39 Open System and move between its tabs
-<!-- from WORKBOOK.md sha256:a114a0dda4bc -->
+<!-- from WORKBOOK.md sha256:eff33ebf61da -->
 Status: done
 Actor: owner, administrator
 Screen: System · Usage and plan
@@ -1538,14 +1538,40 @@ Steps:
      old backups one leads to "Settings" › "Data and backups".
   4. Whoever does not run the business has no "System" in the side menu: its address, also that of any of its tabs,
      tells them they have no access.
-  5. At the end of "Usage and plan" come the cards the apps on in the business put there and that the person may
-     see, each with its own: Printing's is "Your printer". An app that is off puts none; turning it
-     on or off makes its card appear or go without reloading.
+  5. At the end of "Usage and plan", in the Android app, comes "Notices on this device" and, after it, the cards the
+     apps on in the business put there and that the person may see, each with its own: Printing's is "Your printer".
+     An app that is off puts none; turning it on or off makes its card appear or go without reloading.
 In: the cards of the apps that are on that the person may see.
 Out: nothing saved.
 If it fails: each tab says its own. If which cards apply cannot be read, none shows and the rest
 of the tab goes on; a card that does not load is left out and the others show.
-Involved: BASE-F40, BASE-F118, PRINTING-F21, BASE-F41, BASE-F42, BASE-F43
+Involved: BASE-F40, BASE-F118, PRINTING-F21, BASE-F41, BASE-F42, BASE-F43, BASE-F133
+
+### BASE-F133 Turn this device's notices back on
+<!-- from WORKBOOK.md sha256:b59d481a376e -->
+Status: done
+Actor: owner, administrator
+Screen: System · Usage and plan
+Operations: none
+Steps:
+  1. In the ERPlora app on Android (13 or later), "Usage and plan" in **System** carries, below what the business
+     uses, "Notices on this device" with its state: "On" ("Notices are on: this device warns you when something needs
+     your attention, even if nobody is looking at the screen.") or "Off" ("Notices are off: this device cannot warn
+     you when something needs your attention."). In a browser, in the app on a computer and on an Android older than 13
+     it does not show: there is nothing to turn on.
+  2. Off, for instance after answering "Not now" to "Let us keep you posted", it offers "Turn on notices": the Hub asks
+     Android again, which shows its dialog if it still lets the app ask. Meanwhile the button waits.
+  3. If they stay off, because the person said no or because Android no longer asks, the card says "They are still
+     off. Turn them on in ERPlora's page of your device's settings." and offers "Open the settings", which opens the
+     app's page in the system settings.
+  4. On coming back to the app, the card reads the state again. On, it says "On", and the app starts listening with
+     the screen off without waiting for it to be opened again.
+In: what Android says about the app's notifications permission, asking nothing when the screen opens.
+Out: the app's notifications permission on this device. Nothing is saved in the Hub.
+If it fails: on a device without that settings page (kiosk mode) or with an app older than that command, the card
+says "We could not open the settings. Open your device's settings, find ERPlora and turn on its notifications.". If
+Android does not answer on coming back, the card keeps saying the last thing it knew.
+Involved: HUB_APP-F08 (ERPlora/app), HUB_APP-F07 (ERPlora/app), HUB_APP-F26 (ERPlora/app), BASE-F39
 
 ### BASE-F40 See what the business uses and whether to upgrade the plan
 <!-- from WORKBOOK.md sha256:3ca66ec72586 -->
