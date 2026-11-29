@@ -269,8 +269,8 @@ function handedRefusals(nodes: readonly TemplateNode[]): string[] {
 type Reader = (path: string) => string | undefined;
 
 /** Every field without its name in `reach`, as `<file>:<line>: <tag> …`, following the refusal into the components it is
- *  handed to (`:field-errors="fieldErrors"`); each component file is followed once per prop. */
-function unnamedFields(file: string, reach: Reach, imports: Record<string, string>, readFile: Reader, seen = new Set<string>()): string[] {
+ *  handed to (`:field-errors="fieldErrors"`) by the file's `imports`; each component file is followed once per prop. */
+function unnamedFields(file: string, reach: Reach, follow: { imports: Record<string, string>; readFile: Reader; seen: Set<string> }): string[] {
   const found: string[] = [];
   walk(reach.nodes, (element) => {
     const problem = unnamed(element, reach.refusal);
@@ -278,18 +278,18 @@ function unnamedFields(file: string, reach: Reach, imports: Record<string, strin
     for (const p of element.props) {
       if (p.type !== DIRECTIVE || p.name !== 'bind' || !p.arg?.content || p.exp?.content?.trim() !== reach.refusal) continue;
       if (camelize(p.arg.content) === 'errorText') continue;
-      const path = imports[pascalize(element.tag)];
+      const path = follow.imports[pascalize(element.tag)];
       const target = path ? relative(HUB_DIR, resolve(HUB_DIR, dirname(file), path)) : undefined;
-      const source = target ? readFile(target) : undefined;
+      const source = target ? follow.readFile(target) : undefined;
       const child = source ? read(source) : undefined;
       if (!target || !child) {
         found.push(`${file}:${element.loc.start.line}: <${element.tag}> takes the window's refusal and this guard cannot read it`);
         continue;
       }
       const prop = camelize(p.arg.content);
-      if (seen.has(`${target}#${prop}`)) continue;
-      seen.add(`${target}#${prop}`);
-      found.push(...unnamedFields(target, { refusal: prop, nodes: child.nodes, voiced: child.voiced }, child.imports, readFile, seen));
+      if (follow.seen.has(`${target}#${prop}`)) continue;
+      follow.seen.add(`${target}#${prop}`);
+      found.push(...unnamedFields(target, { refusal: prop, nodes: child.nodes, voiced: child.voiced }, { ...follow, imports: child.imports }));
     }
   });
   const { heard, mute } = controlNames(reach.nodes, reach.voiced ?? new Set());
@@ -322,7 +322,7 @@ function scan(path: string, readFile: Reader): string[] {
   const template = source ? read(source) : undefined;
   if (!template) return [];
   return [
-    ...windows(template.nodes).flatMap((reach) => unnamedFields(path, { ...reach, voiced: template.voiced }, template.imports, readFile)),
+    ...windows(template.nodes).flatMap((reach) => unnamedFields(path, { ...reach, voiced: template.voiced }, { imports: template.imports, readFile, seen: new Set() })),
     ...handedRefusals(template.nodes).flatMap((error) => rawReads(path, error, template.scripts)),
   ];
 }

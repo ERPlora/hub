@@ -1,178 +1,42 @@
 // Reservations in Chrome (apps/reservation/WORKBOOK.md), with the real Tables, Sales, Customers and
 // Schedules apps: the owner takes a reservation for half an hour from now at a table of the floor plan
 // (its card is made in Customers), confirms it — the floor plan shows the table Reserved, an hour before
-// —, seats it from the book — the table is Occupied with its check open in Sales — and completes it; keeps
-// the waitlist (add, contacted, convert); and reads the day's occupancy, adds a slot and blocks a date in
-// Availability. It also edits, cancels with a reason, marks a no-show and deletes (F08–F10, F20), confirms by
-// itself (F04), seats a late party leaving the next reservation of its table Reserved (F11) and, with the book
+// —, seats it from the book — the table is Occupied with its check open in Sales — and completes it; and keeps
+// the waitlist (add, contacted, convert). It also edits, cancels with a reason, marks a no-show and deletes (F08–F10,
+// F20), seats a late party leaving the next reservation of its table Reserved (F11) and, with the book
 // open, sees a pending reservation nobody confirmed turn Cancelled the moment the worker releases it (F13). Every screen in
-// three viewports, one capture per flow (`APP-RESERVATION-<flow>-<width>`). What a run creates is named «E2E Rsv
-// <stamp>…» (a zone, its table, guests, slots, a blocked date and a temporary change of Schedules open all day);
-// `afterAll` removes all of it, with the holds, the table's checks and their orders.
+// three viewports, one capture per flow (`APP-RESERVATION-<flow>-<width>`). How the book is set up, Availability and
+// Settings (F01–F05), is reservation-book.settings.spec.ts; what both make and take away, reservation-book-helpers.ts.
 import { spawnSync } from 'node:child_process';
 
-import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { pickDay, pickTime } from './date-time-fields';
-import { A, api, capture, HUB_DIR, psql, scrolledTo, settled, shot, shown, untilStill } from './helpers';
+import { A, api, HUB_DIR, psql, scrolledTo, settled, shot, shown, untilStill } from './helpers';
 import { liveStreamsSettled, watchLiveStreams } from './live-streams';
+import {
+  book,
+  bookByApi,
+  GUEST,
+  madrid,
+  openTheBookAroundTheFile,
+  roundedUp,
+  saysWhy,
+  shots,
+  SOON,
+  SOON_TIME,
+  tableId,
+  TAG,
+  tile,
+  TODAY,
+  VIEWPORTS,
+  WAITING,
+  ZONE,
+  zoneId,
+} from './reservation-book-helpers';
 import { ownerPage, pick, post, rowAction } from './service-helpers';
 
-const STAMP = Date.now().toString(36).toUpperCase();
-const TAG = `E2E Rsv ${STAMP}`;
-const ZONE = `${TAG} Room`;
-const GUEST = `${TAG} Ana`;
-const WAITING = `${TAG} Luis`;
-const VIEWPORTS = [
-  { label: '390', width: 390, height: 844 },
-  { label: '834', width: 834, height: 1112 },
-  { label: '1440', width: 1440, height: 900 },
-];
-
-/** The business's wall clock (Madrid, hub `a`'s zone), `now + minutes`, rounded up to 5 minutes. */
-function madrid(minutes = 0): { date: string; time: string; weekday: number } {
-  const at = new Date(Date.now() + minutes * 60_000);
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Europe/Madrid',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      hourCycle: 'h23',
-    })
-      .formatToParts(at)
-      .map((part) => [part.type, part.value]),
-  );
-  const date = `${parts.year}-${parts.month}-${parts.day}`;
-  const weekday = (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7;
-  return { date, time: `${parts.hour}:${parts.minute}`, weekday };
-}
-
-function roundedUp(time: string): string {
-  const [hours, minutes] = time.split(':').map(Number);
-  const total = Math.min(hours * 60 + Math.ceil(minutes / 5) * 5, 23 * 60 + 55);
-  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
-}
-
-const TODAY = madrid();
-const SOON = madrid(30);
-const SOON_TIME = roundedUp(SOON.time);
-/** The maximum every slot the run makes carries: how `cleanUp` knows them (slots have no name). */
-const SENTINEL = 77;
-/** The run's table and zone, made once per worker by `beforeAll`. */
-let tableId = '';
-let zoneId = '';
-
-function cleanUp(): void {
-  const reservations = `select id from reservation_reservation where guest_name like 'E2E Rsv %'`;
-  const zones = "select id from table_zone where name like 'E2E Rsv %'";
-  const tables = `select id from table_table where zone_id in (${zones})`;
-  const sessions = `select id from table_tablesession where table_id in (${tables})`;
-  const orders = `select order_id from table_tablesession where table_id in (${tables}) and order_id is not null`;
-  const cards = "select id from customer_customer where name like 'E2E Rsv %'";
-  psql(
-    [
-      `delete from table_hold where source_ref in (select id::text from reservation_reservation where guest_name like 'E2E Rsv %') or table_id in (${tables})`,
-      `update reservation_waitlistentry set reservation_id = null where guest_name like 'E2E Rsv %'`,
-      `delete from reservation_waitlistentry where guest_name like 'E2E Rsv %'`,
-      `delete from reservation_reservation where id in (${reservations})`,
-      "delete from reservation_blockeddate where reason like 'E2E Rsv %'",
-      `create temp table e2e_rsv_orders as ${orders}`,
-      'delete from customer_orderlink where order_id in (select order_id from e2e_rsv_orders)',
-      `delete from table_sessionmove where session_id in (${sessions})`,
-      `delete from table_tablesession where id in (${sessions})`,
-      'delete from sale_orderline where order_id in (select order_id from e2e_rsv_orders)',
-      'delete from sale_order where id in (select order_id from e2e_rsv_orders)',
-      `delete from table_table where id in (${tables})`,
-      `delete from table_zone where id in (${zones})`,
-      ...['customer_activity', 'customer_consent', 'customer_customer_groups', 'customer_customer_tags', 'customer_customfieldvalue', 'customer_orderlink', 'customer_purchase'].map(
-        (table) => `delete from ${table} where customer_id in (${cards})`,
-      ),
-      `delete from customer_customer where id in (${cards})`,
-      `delete from reservation_timeslot where max_reservations = ${SENTINEL}`,
-      "delete from schedule_overrideinterval where override_id in (select id from schedule_override where reason like 'E2E Rsv %')",
-      "delete from schedule_override where reason like 'E2E Rsv %'",
-    ].join('; '),
-  );
-}
-
-/** Captures of the page in the three viewports (`capture`), each once `ready` says it painted: `APP-RESERVATION-<flow>-<width>`. */
-async function shots(page: Page, flow: string, ready: () => Promise<void>): Promise<void> {
-  for (const viewport of VIEWPORTS) {
-    await page.setViewportSize({ width: viewport.width, height: viewport.height });
-    await ready();
-    await capture(page, `APP-RESERVATION-${flow}-${viewport.label}`, { fullPage: true });
-  }
-  await page.setViewportSize({ width: 1280, height: 860 });
-}
-
-/** A reservation taken through the API (the form is the first test's), on the run's day and with its tag. */
-async function bookByApi(context: BrowserContext, guest: string, time: string, more: Record<string, unknown> = {}) {
-  return post<{ id: string; status: string }>(context, '/reservation/reservations', {
-    guest_name: guest,
-    guest_phone: `6${String(Date.now()).slice(-8)}`,
-    date: SOON.date,
-    time,
-    party_size: 2,
-    ...more,
-  });
-}
-
-/** The book open all day on the run's days — a slot each (the dev database has no other: only these runs
- *  make slots) and a temporary change of Schedules open 24 hours, so the run never depends on the dev
- *  database's hours — and a zone with its table 51. */
-async function openTheBook(context: BrowserContext): Promise<void> {
-  for (const weekday of new Set([TODAY.weekday, SOON.weekday])) {
-    await post(context, '/reservation/time_slots', { day_of_week: weekday, start_time: '00:00', end_time: '23:59', max_reservations: SENTINEL });
-  }
-  await post(context, '/schedule/overrides', {
-    start_date: TODAY.date,
-    end_date: SOON.date,
-    reason: `${TAG} open`,
-    is_closed: false,
-    intervals: [{ open_time: '00:00', close_time: '00:00' }],
-  });
-  const zone = await post<{ id: string }>(context, '/table/zones', { name: ZONE });
-  const table = await post<{ id: string }>(context, '/table/tables', { zone_id: zone.id, number: '51', capacity: 4 });
-  zoneId = zone.id;
-  tableId = table.id;
-}
-
-/** A cancelled reservation says why next to «Cancelled» (hub#862), at every size: in its row — its card on a phone —
- *  (`<flow>-<width>`) and on top of its panel, opened from the book (`<flow>-form-<width>`). The book paints its card
- *  as a row (and back) a frame or more after the resize, so the reason is scrolled to as the new size paints it
- *  (`scrolledTo`, hub#1303). */
-async function saysWhy(page: Page, id: string, flow: string, why: string): Promise<void> {
-  const reason = shown(page).locator(`[data-testid=reservation-list-row][data-id="${id}"] [data-testid=reservation-list-reason]`);
-  await shots(page, flow, async () => {
-    await expect(reason).toHaveText(why);
-    await scrolledTo(reason);
-  });
-  const form = page.locator('[data-testid=reservation-form]');
-  await rowAction(page, 'reservation-list', id, 'edit');
-  await shots(page, `${flow}-form`, async () => {
-    await expect(form.locator('[data-testid=reservation-form-notes-only]')).toContainText(why);
-  });
-  await form.locator('[data-testid=reservation-form-cancel]').click();
-  await expect(form).toBeHidden();
-}
-
-const book = (page: Page) => shown(page).locator('[data-testid=reservation-list-row]', { hasText: GUEST });
-const tile = (page: Page, id: string) => shown(page).locator(`[data-testid=table-floor-tile-${id}]`);
-
-// Once per worker (a failed test restarts it): what a previous run left goes, and the book opens again.
-test.beforeAll(async ({ browser }) => {
-  cleanUp();
-  const { context } = await ownerPage(browser, '/reservation/reservations');
-  try {
-    await openTheBook(context);
-  } finally {
-    await context.close();
-  }
-});
-test.afterAll(cleanUp);
+openTheBookAroundTheFile();
 
 // flow: RESERVATION-F06, RESERVATION-F23, RESERVATION-F07, RESERVATION-F11, RESERVATION-F12
 test('Take a reservation at a table, confirm it, see it Reserved on the plan, seat it and complete it', async ({ browser }) => {
@@ -292,105 +156,6 @@ test('Keep the waitlist: add a guest, mark her contacted and convert her into a 
       await expect(row).toBeVisible();
     });
   } finally {
-    await context.close();
-  }
-});
-
-// flow: RESERVATION-F05, RESERVATION-F02, RESERVATION-F01
-test('Availability: the day’s occupancy, a blocked date and a slot added and removed', async ({ browser }) => {
-  const { context, page } = await ownerPage(browser, '/reservation/availability');
-  try {
-    const view = shown(page);
-    await pickDay(page, view.locator('[data-testid=reservation-availability-date]'), SOON.date);
-    await expect(view.locator('[data-testid=reservation-availability-hours]')).toContainText('12:00 AM');
-    const occupancy = view.locator('[data-testid=reservation-availability-occupancy-row]').first();
-    await expect(occupancy).toContainText('12:00 AM–11:59 PM');
-
-    // Block a far date for an event (Christmas Eve of next year, within the calendar's reach), then unblock it.
-    await view.locator('[data-testid=reservation-availability-blocked-add]').click();
-    const blockForm = page.locator('[data-testid=reservation-blocked-form]');
-    await pickDay(page, blockForm.locator('[data-testid=reservation-blocked-form-date]'), `${Number(TODAY.date.slice(0, 4)) + 1}-12-24`);
-    await blockForm.locator('[data-testid=reservation-blocked-form-reason] input').fill(`${TAG} event`);
-    await blockForm.locator('[data-testid=reservation-blocked-form-submit]').click();
-    await expect(blockForm).toBeHidden();
-    const blocked = view.locator('[data-testid=reservation-availability-blocked-row]', { hasText: `${TAG} event` });
-    await expect(blocked).toContainText('Whole day');
-    await shots(page, 'RESERVATION-F02', async () => {
-      await expect(blocked).toBeVisible();
-    });
-
-    // A slot on a weekday the run left free, then removed.
-    const free = [0, 1, 2, 3, 4, 5, 6].find((day) => day !== TODAY.weekday && day !== SOON.weekday)!;
-    await view.locator('[data-testid=reservation-availability-slots-add]').click();
-    const slotForm = page.locator('[data-testid=reservation-slot-form]');
-    await slotForm.locator('[data-testid=reservation-slot-form-day_of_week]').click();
-    const names = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-    await page.locator('ion-popover').getByText(names[free], { exact: true }).click();
-    for (const [end, time] of [['start', '03:00'], ['end', '04:00']]) await pickTime(page, slotForm.locator(`[data-testid=reservation-slot-form-${end}_time]`), time);
-    await slotForm.locator('[data-testid=reservation-slot-form-max_reservations] input').fill(String(SENTINEL));
-    await slotForm.locator('[data-testid=reservation-slot-form-submit]').click();
-    await expect(slotForm).toBeHidden();
-    const slot = view.locator('[data-testid=reservation-availability-slots-row]', { hasText: '3:00 AM' });
-    await expect(slot).toContainText('4:00 AM');
-
-    await shots(page, 'RESERVATION-F01', async () => {
-      await expect(slot).toBeVisible();
-    });
-    await shots(page, 'RESERVATION-F05', async () => {
-      await expect(view.locator('[data-testid=reservation-availability-occupancy-row]').first()).toBeVisible();
-    });
-
-    const slotId = (await slot.getAttribute('data-id'))!;
-    await rowAction(page, 'reservation-availability-slots', slotId, 'remove');
-    await page.locator('[data-testid=reservation-availability-remove-slot-submit]').click();
-    await expect(slot).toBeHidden();
-    const blockedId = (await blocked.getAttribute('data-id'))!;
-    await rowAction(page, 'reservation-availability-blocked', blockedId, 'remove');
-    await page.locator('[data-testid=reservation-availability-remove-blocked-submit]').click();
-    await expect(blocked).toBeHidden();
-  } finally {
-    await context.close();
-  }
-});
-
-// flow: RESERVATION-F03
-test('Settings: the owner changes the default duration and it is kept', async ({ browser }) => {
-  const { context, page } = await ownerPage(browser, '/reservation/settings');
-  const before = await api<{ default_duration_minutes: number }>(context, A, 'GET', '/reservation/settings');
-  try {
-    const view = shown(page);
-    const duration = view.locator('[data-testid=reservation-settings-default_duration_minutes] input');
-    await duration.fill('105');
-    await view.locator('[data-testid=reservation-settings-save]').click();
-    await expect(view.locator('[data-testid=reservation-settings-saved]')).toContainText('Settings saved.');
-    const after = await api<{ default_duration_minutes: number }>(context, A, 'GET', '/reservation/settings');
-    expect(after.data.default_duration_minutes).toBe(105);
-    await shots(page, 'RESERVATION-F03', async () => {
-      await expect(duration).toBeVisible();
-    });
-  } finally {
-    await api(context, A, 'POST', '/reservation/settings', { default_duration_minutes: before.data.default_duration_minutes });
-    await context.close();
-  }
-});
-
-// flow: RESERVATION-F04
-test('Settings: with «Confirm new reservations automatically» a new reservation is born Confirmed', async ({ browser }) => {
-  const { context, page } = await ownerPage(browser, '/reservation/settings');
-  try {
-    const view = shown(page);
-    const toggle = view.locator('[data-testid=reservation-settings-auto_confirm]');
-    await expect(toggle).toHaveAttribute('aria-checked', 'false');
-    await toggle.click();
-    await view.locator('[data-testid=reservation-settings-save]').click();
-    await expect(view.locator('[data-testid=reservation-settings-saved]')).toContainText('Settings saved.');
-    await shots(page, 'RESERVATION-F04', async () => {
-      await expect(toggle).toHaveAttribute('aria-checked', 'true');
-    });
-    const born = await bookByApi(context, `${TAG} Auto`, SOON_TIME);
-    expect(born.status).toBe('confirmed');
-  } finally {
-    await api(context, A, 'POST', '/reservation/settings', { auto_confirm: false });
     await context.close();
   }
 });

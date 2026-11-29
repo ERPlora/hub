@@ -22,10 +22,8 @@
 584 tests/e2e/cash-register-flows.spec.ts ERPlora/erplora-next#74
 584 tests/e2e/combo-menus.spec.ts ERPlora/erplora-next#74
 648 tests/e2e/flow-flows.spec.ts ERPlora/erplora-next#74
-689 tests/e2e/global-setup.test.ts ERPlora/erplora-next#74
 1071 tests/e2e/helpers.ts ERPlora/erplora-next#74
 531 tests/e2e/inventory-products.spec.ts ERPlora/erplora-next#74
-694 tests/e2e/reservation-book.spec.ts ERPlora/erplora-next#74
 538 tests/e2e/staff-flows.spec.ts ERPlora/erplora-next#74
 781 tests/e2e/table-flows.spec.ts ERPlora/erplora-next#74
 537 tests/e2e/verifactu-records.spec.ts ERPlora/erplora-next#74
