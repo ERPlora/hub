@@ -266,18 +266,33 @@ describe('ScheduleFormModal: the working day arrives after the window opened', (
     await expectUntouchedWindowClosesAtOnce(s, 'staff-schedule-form');
   });
 
-  it('a name typed first keeps the name and still takes it', async () => {
+  it('what was typed first stays, the week still takes it, and «Cancel» still asks', async () => {
     const s = await setup();
     await ionValue(s.field('name'), 'Winter', 'ionInput');
+    await pick(s.field('effective_from'), '2026-12-01');
+    await ionChecked(s.field('is_default'), false);
     await arrives(s);
-    expect([s.field('name').value, ...monday(s)]).toEqual(['Winter', '08:00', '16:00', '11:45', '12:15']);
+    expect([s.field('name').value, picked(s.field('effective_from')), s.field('is_default').checked, ...monday(s)]).toEqual([
+      'Winter',
+      '2026-12-01',
+      false,
+      '08:00',
+      '16:00',
+      '11:45',
+      '12:15',
+    ]);
+    s.inDoc('staff-schedule-form-cancel')!.click();
+    await settle();
+    const { answerUnsavedQuestion } = await import('../../../../base/frontend/__tests__/unsaved-form');
+    await answerUnsavedQuestion('keep');
+    expect(s.field('name').value).toBe('Winter');
   });
 
-  it('a week the person already changed stays as they left it', async () => {
+  it('a week the person already changed, on any day, stays as they left it', async () => {
     const s = await setup();
-    await pick(s.day(0, 'start'), '07:30');
+    await pick(s.day(2, 'end'), '15:00');
     await arrives(s);
-    expect([s.hour(0, 'start'), s.hour(1, 'start'), s.hour(1, 'end')]).toEqual(['07:30', '09:00', '18:00']);
+    expect([s.hour(2, 'end'), s.hour(0, 'start'), s.hour(1, 'end')]).toEqual(['15:00', '09:00', '18:00']);
   });
 
   it('editing, a day off switched on proposes it', async () => {
