@@ -23,7 +23,8 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { A, login, SAAS, shown } from './helpers';
 import { capturedAtSizes, FLOW_VIEWPORTS, settled } from './service-helpers';
-import { BUSINESS_ID, CODE, EXPIRED_CODE, type GraphCall, type GraphThread, NUMBER_ID, SHOWN_NAME, WABA_ID } from './whatsapp-graph';
+import { BUSINESS_ID, CODE, EXPIRED_CODE, type GraphCall, NUMBER_ID, SHOWN_NAME, WABA_ID } from './whatsapp-graph-answers';
+import type { GraphThread } from './whatsapp-graph-thread';
 import { cleanUp, metaGraph, pushChannel, restorePhoto, seedErplora } from './whatsapp-helpers';
 
 const TASK = 'FIX-HUB-WHATSAPP-INBOX-LOCAL-HTTP-RETURN-PAGE-REFUSED';

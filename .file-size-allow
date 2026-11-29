@@ -18,4 +18,3 @@
 531 tests/e2e/inventory-products.spec.ts ERPlora/erplora-next#74
 538 tests/e2e/staff-flows.spec.ts ERPlora/erplora-next#74
 537 tests/e2e/verifactu-records.spec.ts ERPlora/erplora-next#74
-520 tests/e2e/whatsapp-graph.ts ERPlora/erplora-next#74
