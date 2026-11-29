@@ -796,7 +796,8 @@ Ventas **no** requiere Tarifas y Tarifas no toca Ventas. Lo que se pide a Ventas
   `pricing.price_item.add` y `pricing.rule.create`. Una tarifa y una regla se reconocen por su código, activas o no; el
   producto viaja por su SKU (su nombre si no tiene), y la categoría, el servicio y el grupo de clientes por su nombre: lo
   que nombra un grupo que el negocio que carga no tiene lo rechaza la propia alta, así que el precio o el descuento de un
-  grupo nunca pasa a todos. La general del archivo solo se lleva la marca en un negocio sin la suya. Deshacer la carga y
+  grupo nunca pasa a todos; por lo mismo, una regla cuyo grupo Clientes acaba de borrar, y que Tarifas aún no ha
+  apagado, no entra en el archivo. La general del archivo solo se lleva la marca en un negocio sin la suya. Deshacer la carga y
   restablecer borran con `pricing.price_list.delete` y `pricing.rule.delete`; a la general le quitan antes la marca
   (`pricing.price_list.set_default` con `is_default` false), porque Tarifas no la borra.
 - **Orden de las tablas** (`base.ordering.list_order`, como Ventas, Caja, Inventario y Tareas): la columna elegida y después el desempate, todo en la dirección de la lista y

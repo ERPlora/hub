@@ -120,6 +120,9 @@ def _rule_rows(ctx: OperationContext) -> list[dict]:
             "customer_group": rule.customer_group_name or "",
         }
         for rule in pages(ctx, "pricing.rule.list")
+        # A rule of a group Customers just deleted applies to nobody until Price lists switches it off: without its
+        # group's name the file would hand it to every customer of the business that loads it.
+        if rule.customer_group_id is None or rule.customer_group_name
     ]
 
 

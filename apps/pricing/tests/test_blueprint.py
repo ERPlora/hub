@@ -131,6 +131,17 @@ def test_a_rule_whose_product_inventory_just_deleted_travels_by_the_name_it_keep
     assert rules["BEER"]["product"] == "Beer"
 
 
+def test_a_rule_whose_customer_group_was_just_deleted_stays_out_of_the_file(ctx):
+    """Until Price lists hears of the deletion and switches the rule off it applies to nobody: in the file it would
+    read as a rule without group, a discount for every customer of the business that loads it."""
+    a_price_book(ctx)
+    call(ctx, "customer.group.delete", group="VIP")
+
+    rules = [rule["code"] for rule in data_of(ctx, APPS)["pricing.rule"]]
+
+    assert sorted(rules) == ["BEER", "CUT", "HAPPY"]
+
+
 def test_a_template_carries_them_too_they_are_no_personal_data(ctx):
     a_price_book(ctx)
 

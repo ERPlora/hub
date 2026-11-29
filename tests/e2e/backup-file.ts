@@ -25,7 +25,10 @@ export async function ownerWith(browser: Browser, apps: readonly string[]): Prom
 export async function letGo(owner: SpecOwner | undefined, first: () => Promise<void> | void = () => {}): Promise<void> {
   try {
     await first();
-    if (owner) await turnOffTurnedOn(owner.context, A, owner.turnedOn);
+    if (owner) {
+      const { context, turnedOn } = owner;
+      await turnOffTurnedOn(context, A, turnedOn);
+    }
   } finally {
     await owner?.context.close();
   }
