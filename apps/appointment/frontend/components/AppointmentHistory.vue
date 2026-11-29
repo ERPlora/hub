@@ -11,7 +11,7 @@ import { computed } from 'vue';
 
 import { useLocale, useT } from '../composables/useT';
 import { dayOf, formatDay, formatTime, timeOf } from '../lib/clock';
-import type { HistoryOut } from '../operations';
+import type { HistoryOut } from '../operations/appointments';
 
 const props = defineProps<{ appointmentId: string }>();
 

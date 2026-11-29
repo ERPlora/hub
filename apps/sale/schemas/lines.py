@@ -34,13 +34,20 @@ from apps.tax.schemas.references import A_TAX_CATEGORY
 from base.schemas.assistant import IN_OWN_WORDS
 
 
+#: The note the model would write a guest's allergy in names the tool that marks it on the line (SALE-F41): the words
+#: of adding a dish do not bring that tool. Short, because a tool taking several kinds of line repeats it in each.
+ALLERGY_IS_NO_NOTE = "an allergy goes to sale.order.set_line_allergy."
+
+
 class LineFields(Closed):
     quantity: Quantity = Field(
         Decimal("1"),
         description="Quantity, in the product's unit (0.532 kg); 1 by default.",
     )
     notes: Note = Field(
-        "", description="A note for the kitchen and the ticket, e.g. no salt.", json_schema_extra=IN_OWN_WORDS
+        "",
+        description=f"Kitchen and ticket note; {ALLERGY_IS_NO_NOTE}",
+        json_schema_extra=IN_OWN_WORDS,
     )
     staff_id: UUID | None = Field(
         None,

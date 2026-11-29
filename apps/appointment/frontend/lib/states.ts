@@ -4,7 +4,8 @@
 // the till holds it: no no-show, cancel nor delete until that check is charged or voided.
 import type { StatusPillTone } from '@erplora/ui/components';
 
-import type { AppointmentRow, AppointmentStatus } from '../operations';
+import type { AppointmentRow } from '../operations/appointments';
+import type { AppointmentStatus } from '../operations/fields';
 
 /** The row actions of the agenda, in the old list's order. */
 export const ACTIONS = ['charge', 'edit', 'confirm', 'start', 'complete', 'no_show', 'cancel', 'history', 'delete'] as const;

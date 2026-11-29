@@ -13,7 +13,7 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 import { useLocale, useT } from '../composables/useT';
 import { dayOf, formatDay, formatTime, timeOf } from '../lib/clock';
 import { customerLabel } from '../lib/states';
-import type { AppointmentRow } from '../operations';
+import type { AppointmentRow } from '../operations/appointments';
 
 const props = defineProps<{ appointment: AppointmentRow | null }>();
 const open = defineModel<boolean>('open', { default: false });
