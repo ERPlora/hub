@@ -16,27 +16,21 @@ import {
   type Catalog,
   catalogKey,
   catalogsNeeded,
-  chosenTool,
   DECISIONS,
   EXPECTS,
   LANGUAGES,
   loadedProbes,
-  MEMBERS,
-  MEMBERS_PY,
-  membersCommand,
-  QA_EMAILS,
   parseProbeFile,
   type Probe,
   type ProbeOutcome,
-  probeVerdict,
-  problemsOf,
-  renderProbeReport,
   ROLES,
-  runCli,
-  saysCannot,
-  skeleton,
   type Tool,
 } from './assistant-probes';
+import { MEMBERS, MEMBERS_PY, membersCommand, QA_EMAILS } from './assistant-probes-accounts';
+import { runCli } from './assistant-probes-cli';
+import { renderProbeReport } from './assistant-probes-report';
+import { skeleton } from './assistant-probes-skeleton';
+import { chosenTool, probeVerdict, problemsOf, saysCannot } from './assistant-probes-verdict';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 const sse = (...frames: object[]): string => frames.map((frame) => `data: ${JSON.stringify(frame)}\n\n`).join('');

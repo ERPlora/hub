@@ -4,7 +4,8 @@
 // probe's tool was among the tools the turn offered (a ranking failure is the same for every model). The report is
 // `.artifacts/qa/<run>/bench.json`; assistant-bench-compare.ts reads several of them. Pure, so Vitest proves it.
 import { type Frame, observe, parseFrames } from './assistant-battery.ts';
-import { type Catalog, catalogKey, type Probe, type ProbeOutcome, probeVerdict } from './assistant-probes.ts';
+import { type Catalog, catalogKey, type Probe, type ProbeOutcome } from './assistant-probes.ts';
+import { probeVerdict } from './assistant-probes-verdict.ts';
 import type { ScenarioRow } from './assistant-scenario-bench.ts';
 import { type AnswerChoice, answerChoice } from './assistant-seed.ts';
 

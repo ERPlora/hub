@@ -155,8 +155,8 @@ PROBES = Path(settings.BASE_DIR) / "tests" / "e2e" / "qa" / "probes"
 
 
 def comparable(text: str) -> str:
-    """``text`` as layer 2 compares a probe with the asks (``tests/e2e/assistant-probes.ts`` ``normalized``): lower
-    case, without accents, punctuation or extra spaces."""
+    """``text`` as layer 2 compares a probe with the asks (``tests/e2e/assistant-probes-verdict.ts`` ``normalized``):
+    lower case, without accents, punctuation or extra spaces."""
     bare = "".join(c for c in unicodedata.normalize("NFD", text) if not unicodedata.combining(c)).lower()
     return " ".join(re.sub(r"[^\w]+|_", " ", bare).split())
 
@@ -581,7 +581,8 @@ def test_an_ask_that_is_a_probe_of_its_tool_but_for_one_word_is_a_copy():
 def test_no_ask_is_a_qa_probe_of_its_tool_but_for_one_word():
     """``test_no_ask_copies_a_qa_probe_or_names_a_qa_record`` compares the exact text; an ask that is its tool's probe
     with one word changed ranks the probe by the ask's own words just the same, and layer 2
-    (``tests/e2e/assistant-probes.ts``), which skips only the exact copies, measures nothing with it (hub#1135)."""
+    (``tests/e2e/assistant-probes-verdict.ts``), which skips only the exact copies, measures nothing with it
+    (hub#1135)."""
     probes = probes_of_layer_2()
     asks = asks_by_tool()
     assert len(probes) > 100 and len(asks) > 100  # positive control: the probes and the tools' asks are read

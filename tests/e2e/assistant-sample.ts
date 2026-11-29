@@ -2,7 +2,8 @@
 // probes drawn with `QA_PROBES_SEED` (1 by default). It reaches every app, role, language and expectation first, then
 // keeps each near its share of the corpus. The same corpus and seed always draw the same probes. Pure, so Vitest
 // proves it (assistant-sample.test.ts).
-import { type Probe, random, shuffled } from './assistant-probes.ts';
+import type { Probe } from './assistant-probes.ts';
+import { random, shuffled } from './assistant-probes-skeleton.ts';
 
 export interface SampleChoice {
   size: number;
