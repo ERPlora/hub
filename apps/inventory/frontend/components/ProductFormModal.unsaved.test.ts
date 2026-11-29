@@ -13,7 +13,7 @@ afterEach(() => {
 // had been typed, without a word. The window signs up with the system Back (`useUnsavedChanges`): while something typed
 // is not saved, Back on it asks «Discard changes?» («Keep editing» / «Discard changes») instead of closing it; as it
 // opened (nothing typed, or put back as it was), Back closes it as before. What Back does with that is pinned in
-// base/frontend/lib/system-back.test.ts and on the real app in tests/e2e/inventory-unsaved-changes.spec.ts.
+// base/frontend/lib/system-back.unsaved.test.ts and on the real app in tests/e2e/inventory-unsaved-changes.spec.ts.
 describe('ProductFormModal: Back with something typed asks first (hub#1015)', () => {
   /** The window that holds Back in this dialog, if any: what the system Back asks before closing it. */
   const holding = (s: { el: (id: string) => HTMLElement | null }) => unsavedChangesIn(s.el('inventory-product-form')!);

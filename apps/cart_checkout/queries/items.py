@@ -5,7 +5,7 @@ from live.operations import operation
 
 from apps.cart_checkout.queries.reads import _bounds, _containing, _page, find_cart, find_item
 from apps.cart_checkout.queries.rows import item_row
-from apps.cart_checkout.schemas import ItemListIn, ItemOut, ItemPage, ItemRefIn
+from apps.cart_checkout.schemas.items import ItemListIn, ItemOut, ItemPage, ItemRefIn
 from base.ordering import list_order_for
 from base.text_search import contains_text
 
