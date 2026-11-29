@@ -631,7 +631,7 @@ If it fails: as in F07.
 Involved: CASH_REGISTER-F16, PRINTING-F22
 
 ### PRINTING-F18 Take the paper out: the device picks up and confirms the jobs
-<!-- from WORKBOOK.md sha256:31fcaaf3e99e -->
+<!-- from WORKBOOK.md sha256:ad090edc7556 -->
 Status: done
 Actor: the owner, the administrator or the manager (they set up the device) and the device's app
 (it picks up)
@@ -661,6 +661,8 @@ Steps:
 5. If the device goes down without answering, once the deadline has passed the job goes back to the queue and the
    devices are told. If the connection drops, the app connects again on its own, waiting a little longer each time (up to
    30 s), and the first thing it does is confirm what it printed and did not get to confirm, so that it does not come out twice.
+   If it dropped while the app was in the background (on Android, when switching to another app for a moment), as soon
+   as the app is in front again it connects at once, without waiting for its next try, and takes out what is queued.
    If the session ends, the business is cancelled or suspended, Printing is switched off or the device stops
    printing for any printer, it stops trying. If the session was closed because someone entered on another device
    and the plan covers no more at a time, the list marks it "Session closed" and says why it does not print, and
