@@ -1,8 +1,9 @@
-// The times of the reservations of table-flows.spec.ts, chosen from the clock of the run (table-clock.test.ts): both
-// on the business's today, as the plan paints only today's (`table_rows` in apps/table/queries/floor.py); one within
-// `RESERVED_LEAD`, so its table is Reserved, and one of the afternoon, whose hour reads differently in 12 h; never a
-// time gone, which the book refuses. In the last minutes of the day no such time is left, and the test waits for
-// midnight (`untilMidnight`), the days it books on being open beforehand (`bookingDays`).
+// The times of the reservations of the Tables specs (table-flows.spec.ts and table-flows.sessions-reservations.spec.ts),
+// chosen from the clock of the run (table-clock.test.ts): both on the business's today, as the plan paints only
+// today's (`table_rows` in apps/table/queries/floor.py); one within `RESERVED_LEAD`, so its table is Reserved, and one
+// of the afternoon, whose hour reads differently in 12 h; never a time gone, which the book refuses. In the last minutes
+// of the day no such time is left, and the test waits for midnight (`untilMidnight`), the days it books on being open
+// beforehand (`bookingDays`).
 
 /** A day of the business: its date and its weekday (0 = Monday, as the slots count). */
 export interface BookingDay {

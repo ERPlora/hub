@@ -54,14 +54,15 @@ cd hub   # o tu worktree
 TEST_DB_NAME=test_hub_<tema> uv run pytest -q apps/table apps/sale/tests/test_integration_table.py \
   apps/reservation/tests/test_integration_table.py
 pnpm test apps/table apps/sale/frontend/components/pos
-pnpm e2e tests/e2e/table-flows.spec.ts tests/e2e/table-floor.spec.ts tests/e2e/sale-table.spec.ts tests/e2e/fix-table-setup-hooks.spec.ts
+pnpm e2e tests/e2e/table-flows.spec.ts tests/e2e/table-flows.sessions-reservations.spec.ts tests/e2e/table-floor.spec.ts tests/e2e/sale-table.spec.ts tests/e2e/fix-table-setup-hooks.spec.ts
 ```
 
 - `tests/test_integration_sale.py` va contra Ventas y Clientes reales; `test_integration_relay.py`, contra
   Reservas, Clientes y Ventas reales por el tick del relay del outbox; `test_concurrency.py`, con dos
   camareros a la vez en hilos. Reservas → Mesas, sin dobles, también en
   `apps/reservation/tests/test_integration_table.py`.
-- `table-flows.spec.ts` recorre los flujos con pantalla en 390, 834 y 1440.
+- `table-flows.spec.ts` (la sala, las mesas y sus cuentas, y el cliente borrado) y
+  `table-flows.sessions-reservations.spec.ts` (Sesiones y las reservas) recorren los flujos con pantalla en 390, 834 y 1440; lo que comparten, en `tests/e2e/table-helpers.ts`.
 
 ## Qué queda fuera
 
