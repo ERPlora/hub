@@ -26,6 +26,7 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 import { NOT_DONE, type Provider } from './assistant-provider';
 import { askForACard, cancelAtComputerSize, cancelInSpanish, captureConfirmation, card, confirmedWithTheWord, decide, lastAnswer, openPanel, panel, previewBlock, receipts } from './assistant-panel';
 import { emptyMonth } from './assistant-real';
+import { settings } from './cash-register-helpers';
 import { A, api, capture, EMPLOYEE, login, psql, shot, shown, THREE_SIZES as VIEWPORTS, untilStill } from './helpers';
 import { createProduct, type Product } from './inventory-helpers';
 import { seededProvider } from './provider-helpers';
@@ -79,11 +80,6 @@ async function current(context: BrowserContext): Promise<Current> {
 
 async function detailOf(context: BrowserContext, id: string): Promise<Detail> {
   return (await api<Detail>(context, A, 'GET', `/cash_register/sessions/detail?session_id=${id}`)).data;
-}
-
-async function settings(context: BrowserContext, values: Record<string, unknown>): Promise<void> {
-  const saved = await api(context, A, 'POST', '/cash_register/settings', values);
-  expect(saved.status, JSON.stringify(saved.data)).toBe(200);
 }
 
 /** One drawer open per business: a shift an earlier run left open is closed, at its expected. */

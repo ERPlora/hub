@@ -18,16 +18,12 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { NO_CLOCK } from '../../vitest.load';
 
+import { runCli } from './whatsapp-graph';
 import {
   CODE,
-  configProblem,
-  type DoorAnswer,
-  erploraEnv,
   EXPIRED_CODE,
-  type Graph,
   graphAnswer,
   type GraphCall,
-  graphProblem,
   graphToken,
   HEADER_HANDLE,
   MEDIA_ID,
@@ -35,15 +31,15 @@ import {
   META_APP,
   NUMBER_ID,
   PROBE_CODE,
-  runCli,
-  startGraph,
-  startGraphThread,
   TEMPLATE_ID,
   TOKEN,
   SENT_WAMID,
   UPLOAD_SESSION,
   WABA_ID,
-} from './whatsapp-graph';
+} from './whatsapp-graph-answers';
+import { configProblem, type DoorAnswer, erploraEnv, graphProblem } from './whatsapp-graph-erplora';
+import { type Graph, startGraph } from './whatsapp-graph-server';
+import { startGraphThread } from './whatsapp-graph-thread';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const HUB_DIR = join(HERE, '..', '..');
