@@ -3,7 +3,8 @@
 import { Combo, type ComboOption } from '@erplora/ui/components';
 
 import MemberFormModal from '../components/MemberFormModal.vue';
-import type { MemberOut, RoleOut } from '../operations';
+import type { MemberOut } from '../operations/members';
+import type { RoleOut } from '../operations/roles';
 import { BUSINESS, business, mountStaff, type MountOptions, page, settle } from './mount-staff';
 
 export type Control = HTMLElement & { label?: string; value?: unknown; checked?: boolean; errorText?: string; readonly?: boolean; disabled?: boolean };

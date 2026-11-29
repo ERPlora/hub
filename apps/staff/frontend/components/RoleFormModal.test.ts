@@ -5,7 +5,7 @@
 // goes under its field; the dialog keeps what was typed.
 import { describe, expect, it } from 'vitest';
 
-import type { RoleOut } from '../operations';
+import type { RoleOut } from '../operations/roles';
 import { click, ionChecked, ionValue, mountStaff, settle } from '../__tests__/mount-staff';
 import RoleFormModal from './RoleFormModal.vue';
 

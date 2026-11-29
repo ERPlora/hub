@@ -3,7 +3,8 @@
 // and the picker next to it read the same catalogue and never name one value two ways.
 import type { StatusPillTone } from '@erplora/ui/components';
 
-import type { LeaveType, MemberStatus, TimeOffStatus } from '../operations';
+import type { MemberStatus } from '../operations/members';
+import type { LeaveType, TimeOffStatus } from '../operations/time_off';
 
 /** What a person can SET (terminated is only reached by «Terminate»), in the order of the pickers. */
 export const MEMBER_STATUSES: readonly MemberStatus[] = Object.freeze(['active', 'on_leave', 'inactive']);

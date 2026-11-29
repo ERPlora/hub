@@ -28,7 +28,7 @@ import {
   type WeekRow,
   workdayFromSettings,
 } from '../lib/scheduleForm';
-import type { DayIn, ScheduleOut } from '../operations';
+import type { DayIn, ScheduleOut } from '../operations/schedules';
 
 const props = withDefaults(
   defineProps<{

@@ -12,7 +12,7 @@ import { AppPage } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
-import type { MemberMineOut, MemberOut } from '../operations';
+import type { MemberMineOut, MemberOut } from '../operations/members';
 import {
   BUSINESS,
   business,
