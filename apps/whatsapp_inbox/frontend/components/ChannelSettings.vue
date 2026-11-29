@@ -34,7 +34,7 @@ import { useLiveList } from '../composables/useLiveList';
 import { useServerTable } from '../composables/useServerTable';
 import { useT } from '../composables/useT';
 import { nearCap, noAllowance } from '../lib/plan';
-import type { TemplateListIn, TemplateOut } from '../operations';
+import type { TemplateListIn, TemplateOut } from '../operations/templates';
 
 const t = useT();
 const session = useSession();

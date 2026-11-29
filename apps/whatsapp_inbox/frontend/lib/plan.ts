@@ -1,5 +1,5 @@
 // The plan's WhatsApp messages as the screens read them (WHATSAPP_INBOX-F13).
-import type { ChannelOut } from '../operations';
+import type { ChannelOut } from '../operations/channel';
 
 /** The plan includes no WhatsApp messages (0 = none; never «unlimited»), as erplora.com said: before it
  *  speaks, the 0 is only the channel's default. */
