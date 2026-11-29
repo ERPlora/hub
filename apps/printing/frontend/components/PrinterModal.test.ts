@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { itTellsTheCorrectedFieldApart, refusedWithTheSameWords } from '../../../../base/frontend/__tests__/same-words-refusal';
 import { click, ionToggle, ionValue, mountPrinting, settle } from '../__tests__/mount-printing';
 import type { PrinterDraft } from '../lib/discovery';
-import type { PrinterOut } from '../operations';
+import type { PrinterOut } from '../operations/printers';
 import PrinterModal from './PrinterModal.vue';
 
 const prop = (el: Element | null, name: string): unknown => (el as unknown as Record<string, unknown>)[name];

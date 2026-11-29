@@ -509,6 +509,12 @@ msgstr "paso"
 msgid "factory recipe"
 msgstr "receta de fábrica"
 
+msgid "What it does"
+msgstr "Qué hace"
+
+msgid "What it may do, and why"
+msgstr "Lo que podrá hacer, y por qué"
+
 msgid "recipe fingerprint"
 msgstr "huella de la receta"
 

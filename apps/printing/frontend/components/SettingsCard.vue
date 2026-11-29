@@ -19,7 +19,8 @@ import { RouterLink } from 'vue-router';
 
 import { useT } from '../composables/useT';
 import { refusal } from '../lib/refusal';
-import type { SettingsOut, Usage } from '../operations';
+import type { Usage } from '../operations/fields';
+import type { SettingsOut } from '../operations/settings';
 
 defineProps<{
   /** The person may change the settings (`printing.manage_settings`). */

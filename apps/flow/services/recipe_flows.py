@@ -84,6 +84,9 @@ def _apply_recipe(ctx: OperationContext, flow: Flow, recipe: recipes.Recipe, now
         "built and left on with exactly the permissions the recipe asks for; afterwards the one already built is "
         "switched on as the owner left it. Say what it will do and what it may do before turning it on.",
         "risk": "high",
+        # The first time, turning it on builds it: asked to create an automation, it is offered beside creating one.
+        "does": ("create",),
+        "preview": {"operation": "flow.recipe.get", "fields": ["summary", "grants"]},
     },
 )
 def enable_recipe(ctx: OperationContext, data: RecipeRefIn) -> dict:

@@ -629,7 +629,10 @@ Pantalla: asistente
 Pasos:
 1. Abre el asistente del Hub y pídele algo que pase solo, hablando o escribiendo («crea un flujo que al completar
    una venta de más de 100 € me cree una tarea»).
-2. El asistente escribe un **borrador**: nombre, cuándo arranca, de uno a ocho pasos de «hacer algo»,
+2. Antes de escribir nada, mira las automatizaciones que traen tus apps (las de **Viene con …**). Si una ya hace lo
+   que pides, te ofrece encenderla en vez de montar otra (FLOW-F33), aunque no la nombres («quiero que cuando
+   confirme una reserva, al cliente le llegue un WhatsApp avisándole»); solo si le dices que quieres la tuya, sigue.
+3. El asistente escribe un **borrador**: nombre, cuándo arranca, de uno a ocho pasos de «hacer algo»,
    «solo sigue si» o «esperar», y las notas de lo que no supo decidir. Para escribirlo mira primero los nombres
    de los avisos y las acciones de las apps del caso, y después lee enteros, con los datos que pide cada acción,
    solo los que va a usar: también en un negocio con muchas apps llega a cualquier acción y usa los nombres y los
@@ -638,7 +641,7 @@ Pasos:
    frases que la lista y el editor («Cuando se cierra una caja», «Todos los días a las 10:00», «Crear una
    tarea», «Esperar 1 hora»), nunca los códigos de su definición; igual si le pides que cree la automatización
    directamente.
-3. Te dice que lo ha dejado esperando en Automatizaciones y repite sus dudas; lo revisas en **Propuestas por el
+4. Te dice que lo ha dejado esperando en Automatizaciones y repite sus dudas; lo revisas en **Propuestas por el
    asistente** (FLOW-F18).
 Entra: lo que se pide, en palabras, y lo que pueden usar las automatizaciones del negocio.
 Sale: un borrador pendiente (`flow.draft.proposed`). **No** crea ninguna automatización, no concede
@@ -646,7 +649,7 @@ permisos y no ejecuta nada. Solo quien puede gestionar las automatizaciones (pro
 puede pedir.
 Si falla: un borrador que no sigue la forma pedida, o con un paso que lee lo que no deja ningún paso
 anterior, se rechaza antes de guardarlo y el asistente lo dice.
-Implicados: FLOW-F18, FLOW-F19
+Implicados: FLOW-F18, FLOW-F19, FLOW-F33
 
 ### FLOW-F18 Revisar un borrador del asistente y crearlo
 Estado: hecho (servidor y pantalla)
@@ -1042,13 +1045,19 @@ Pasos:
    automatización en el editor) y **Restaurar la de fábrica**.
 4. Si ya se encendió antes, **Encenderla** solo la vuelve a encender tal como la dejaste: con tu nombre, tus
    pasos y tus permisos. Solo si se quedó sin ningún permiso vuelve a recibir los de su app.
+5. También se la puedes pedir al asistente, por su nombre o diciendo lo que quieres que pase solo: te ofrece
+   encenderla con una tarjeta que dice su nombre, qué hace y «Lo que podrá hacer, y por qué», como la de esta
+   pantalla, y con tu sí queda encendida igual que con **Encenderla**. Nunca monta en su lugar una copia en pausa
+   y sin permisos.
 Entra: las automatizaciones que traen las apps activas del negocio, en el idioma de quien la enciende. Hoy:
 «Cubrir el hueco cuando un cliente cancela» (Citas: cuando un cliente cancela su cita, una tarea de prioridad
 alta para cubrir el hueco; las cancelaciones que hace el equipo no la arrancan) y «Revisar cada cita reservada
 por internet» (Reservas online: cuando un cliente reserva en la página de reservas, una tarea para
-revisar la cita) y «Avisar por WhatsApp a la clienta cuando se confirma su cita» (Bandeja de WhatsApp: cuando se
+revisar la cita), «Avisar por WhatsApp a la clienta cuando se confirma su cita» (Bandeja de WhatsApp: cuando se
 confirma una cita, un WhatsApp a la clienta con el día, la hora, el servicio y el profesional, solo a la
-conversación del número exacto de su ficha; WHATSAPP_INBOX-F23).
+conversación del número exacto de su ficha; WHATSAPP_INBOX-F23) y «Avisar por WhatsApp al cliente cuando se
+confirma su reserva» (Bandeja de WhatsApp: cuando se confirma una reserva, un WhatsApp al cliente con el día, la
+hora y los comensales, solo si ese número exacto tiene conversación; WHATSAPP_INBOX-F26).
 Sale: la primera vez, una automatización nueva, encendida, con **exactamente** los permisos que pide su app
 (ni uno más, aunque quien la enciende pueda hacer más cosas), en la misma operación (`flow.flow.created`,
 `flow.flow.granted`, `flow.flow.enabled`): nunca queda encendida a medias. Pulsar dos veces, o dos personas a
@@ -1057,7 +1066,7 @@ Si falla: si quien la enciende no puede hacer él mismo algo de lo que pide («N
 puedes hacer: «…».»), no se crea nada; una que pide una app que el negocio no tiene (aunque solo la use el
 asistente de un paso **Pedírselo al asistente**) no sale en su sección y la línea de abajo dice cuál falta; el
 mensaje en rojo dentro de la tarjeta.
-Implicados: FLOW-F04, FLOW-F12, FLOW-F21, FLOW-F34, FLOW-F35
+Implicados: FLOW-F04, FLOW-F12, FLOW-F17, FLOW-F21, FLOW-F34, FLOW-F35
 
 ### FLOW-F34 Poner en pausa una automatización que trae otra app, sin borrarla
 Estado: hecho (servidor y pantalla)
@@ -1113,6 +1122,9 @@ Pasos:
    cambiarlo, pero no quitarlo.», sin × y sin poder elegir otro dato. Tus salidas: darle otro valor (vale el tuyo),
    quitar esa consulta o acción de **Qué puede usar**, hacer que arranque con otro aviso, o hacer una copia, que es
    tuya entera.
+5. Si le preguntas al asistente si a una de ellas le falta algo de lo que trae hoy su app, lo mira en lo que dice
+   su app de ella, nunca lo supone: te dice qué añadiría la reparación, o que no le falta nada, sin proponerte
+   otros permisos ni otros pasos.
 Entra: las automatizaciones montadas desde una tarjeta de **Viene con …**, cuando se montaran, cuyo «Solo cuando…»
 no tiene lo que su app le pone hoy mientras arrancan con el mismo aviso, o que dejan al asistente un dato que su
 app fija hoy en ese paso.
@@ -1713,7 +1725,10 @@ Los avisos llevan ids, nunca nombres ni contenidos.
   (`flow.recipe.enable`, `risk: high`) crea, concede y enciende en **una** transacción, y quien la enciende
   debe poder hacer lo que pide (la regla de `grant`); dos a la vez dan una (la restricción única y un
   *savepoint*: la segunda lee la de la primera). Reencender conserva lo del dueño; sin ningún permiso, recibe
-  los de la receta. Restaurar (`risk: high`) sobrescribe nombre, disparador, pasos, permisos y huella y no toca
+  los de la receta. La tarjeta del asistente de las cuatro escrituras de recetas nombra la receta por
+  `flow.recipe.get` (lectura interna, sin ruta ni herramienta), y la de encender dice además qué hace y cada
+  permiso con su por qué; encender declara que también crea (`does`), para que pedirle al asistente que cree una
+  automatización la ofrezca junto a crear una propia. Restaurar (`risk: high`) sobrescribe nombre, disparador, pasos, permisos y huella y no toca
   el interruptor. Reparar (`missing_clauses`, `flow.recipe.repair`, sin pantalla): una montada que sigue en el
   aviso de la receta y a cuyo «Solo cuando…» le faltan **claves** del de hoy, se montara cuando se montara, recibe
   escritas solo esas (una clave que el dueño cambió se respeta) y los datos fijos de abajo. Las apps de este carril
