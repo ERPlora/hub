@@ -65,16 +65,18 @@ def test_what_a_dataset_carries_and_what_an_app_keeps_are_models_of_that_app():
     assert foreign == {}
 
 
-def test_the_reason_a_model_stays_is_one_of_the_known_reasons():
+def unknown_reasons(configs) -> dict[str, str]:
     known = {reason.value for reason in Stays}
-    unknown = {
+    return {
         f"{config.label}.{model}": reason
-        for config in module_configs()
+        for config in configs
         for model, reason in staying_in(config).items()
         if reason not in known
     }
 
-    assert unknown == {}
+
+def test_the_reason_a_model_stays_is_one_of_the_known_reasons():
+    assert unknown_reasons(module_configs()) == {}
 
 
 @pytest.fixture
@@ -118,6 +120,13 @@ def test_the_check_names_a_dataset_that_does_not_say_what_it_carries(installed):
 
     assert undeclared(datasets.module_configs()) == {}
     assert silent(datasets.every_dataset()) == ["tills.sale"]
+
+
+def test_no_kind_of_row_can_be_left_for_a_later_dataset(installed):
+    """Catalogue that should travel travels in a dataset of its app: «pending» is no reason to stay out of the file."""
+    installed(an_app("prices", ("PriceBook",), stays={"PriceBook": "pending"}))
+
+    assert unknown_reasons(datasets.module_configs()) == {"prices.PriceBook": "pending"}
 
 
 def test_the_check_names_an_app_that_declares_nothing(installed):

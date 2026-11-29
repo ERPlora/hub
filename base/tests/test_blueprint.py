@@ -19,6 +19,7 @@ import zipfile
 
 import pytest
 from django.contrib.auth import get_user_model
+from django.utils.translation import gettext_lazy
 from live import operations
 from live.context import OperationContext
 from live.errors import InvalidPayload
@@ -389,6 +390,15 @@ def test_a_refusal_says_what_its_app_said_about_the_field_once():
 
     assert blueprint.calls.reason(with_detail) == "The row could not be saved. That code is taken."
     assert blueprint.calls.reason(repeated) == "That code is taken."
+
+
+def test_a_refusal_said_in_a_translatable_text_is_told_as_text():
+    """An app refuses in its catalogue's text, translated when it is read (Customers' «group unavailable»), and the
+    field another app puts it under says the same text: the part is told it, never «something went wrong»."""
+    said = gettext_lazy("This group no longer exists.")
+    refused = InvalidPayload(said, code="invalid_field", fields={"customer_group": said})
+
+    assert blueprint.calls.reason(refused) == "This group no longer exists."
 
 
 def test_a_product_whose_category_is_not_there_is_created_and_the_missing_link_is_told(ctx):
