@@ -6,7 +6,7 @@ import { defineComponent, h, ref } from 'vue';
 
 import { approvalDialog, approvalSettled, asksApproval } from '../__tests__/approval-dialog';
 import { flush, json, mountCustomer, refusal, sent } from '../__tests__/mount-customer';
-import type { TagRow } from '../operations';
+import type { TagRow } from '../operations/tags';
 import TagFormModal from './TagFormModal.vue';
 
 vi.mock('@ionic/vue', async (importOriginal) => (await import('../__tests__/approval-dialog')).ionicWithApprovalDialog(importOriginal));

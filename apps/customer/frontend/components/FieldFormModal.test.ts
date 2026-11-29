@@ -8,7 +8,7 @@ import { defineComponent, h, ref } from 'vue';
 
 import { approvalDialog, approvalSettled, asksApproval } from '../__tests__/approval-dialog';
 import { flush, json, mountCustomer, refusal, sent } from '../__tests__/mount-customer';
-import type { FieldRow } from '../operations';
+import type { FieldRow } from '../operations/custom_fields';
 import FieldFormModal from './FieldFormModal.vue';
 
 vi.mock('@ionic/vue', async (importOriginal) => (await import('../__tests__/approval-dialog')).ionicWithApprovalDialog(importOriginal));

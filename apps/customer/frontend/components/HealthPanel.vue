@@ -15,7 +15,7 @@ import { computed, ref } from 'vue';
 import { refusalFields, refusalOutsideFields } from '../lib/apiErrors';
 import { formatDay } from '../lib/dates';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
-import type { HealthTestResult } from '../operations';
+import type { HealthTestResult } from '../operations/health';
 
 const props = defineProps<{
   customerId: string;
