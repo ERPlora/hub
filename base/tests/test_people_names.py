@@ -7,22 +7,24 @@ name the business knows them by, as Square, Toast or Fresha show the team member
 own in «My profile» goes first; without either, the account's, as before.
 """
 
+import ast
 import json
-import re
 from pathlib import Path
 
 import pytest
 from django.apps import apps
+from django.db import connections
 from live.context import OperationContext
 from live.operations import get as get_operation
 
 from apps.staff.models import Member
-from base.models import Membership
+from base.models import HubUser, Membership
 from base.models.profile import Profile
-from base.queries.people import actor_name, face_name
+from base.queries.people import actor_name, face_name, own_name, team_name
 from base.schemas.approvals import ApproversIn
 from base.schemas.sessions import SessionMeIn
 from base.services import sessions
+from base.tenancy.context import current_alias
 from base.tenancy.tests.business import A, HUB_DB, in_business_a
 from base.tests.test_access_pin import a_device, door, with_pin
 from base.tests.test_app_activation import set_rows
@@ -178,24 +180,112 @@ class TestWhoActed:
         assert [actor_name(person) for person in people] == [face_name(person) for person in people]
 
 
+class TestTheirPersonInThisBusiness:
+    """What the apps hang from a person (``base.HubUser``: the account of a staff record, who wrote a task, the agent
+    of a conversation) names them as their face on the till does: «My profile», else their account's name, else what
+    goes before the «@» of their e-mail (STAFF-F03)."""
+
+    def test_a_name_of_their_own_in_my_profile_names_them(self, ana):
+        person = sessions.ensure_hub_user(ana)
+        Profile.objects.create(username=ana.username, first_name="QA", last_name="Empleado")
+
+        assert team_name(person) == "QA Empleado"
+
+    def test_without_one_their_account_s_name_and_never_an_address(self, ana, olga):
+        people = [sessions.ensure_hub_user(person) for person in (olga, ana)]
+
+        assert [team_name(person) for person in people] == ["Olga Ruiz", "ana.qa"]
+
+    def test_with_nothing_else_their_login_and_nobody_is_no_name(self):
+        assert [team_name(HubUser(username="demo:x")), team_name(None)] == ["demo:x", ""]
+
+    def test_they_are_named_as_their_face_on_the_till_names_them(self, ana, olga, make_user):
+        Profile.objects.create(username=ana.username, first_name="QA", last_name="Empleado")
+        people = [ana, olga, make_user("saas:3", email="luis.qa@example.com"), make_user("saas:4")]
+
+        assert [team_name(sessions.ensure_hub_user(person)) for person in people] == [
+            face_name(person) for person in people
+        ]
+
+    def test_a_page_of_them_is_named_by_its_own_query(self, ana, olga, django_assert_num_queries):
+        Profile.objects.create(username=ana.username, first_name="QA", last_name="Empleado")
+        found = [sessions.ensure_hub_user(person).pk for person in (ana, olga)]
+        rows = HubUser.objects.filter(pk__in=found).annotate(own=own_name("username")).order_by("username")
+
+        with django_assert_num_queries(1, connection=connections[current_alias()]):
+            assert [team_name(row, row.own) for row in rows] == ["QA Empleado", "Olga Ruiz"]
+
+
 #: The hub's own code: its apps and its platform.
 HUB = Path(__file__).resolve().parents[2]
 #: The one place that names a person of the team from their account.
 THE_PIECE = HUB / "base" / "queries" / "people.py"
-#: A name made from the account itself: ``user.get_full_name() or …`` skips «My profile».
-OWN_NAMING = re.compile(r"get_full_name\(\)\s*(or|if)\b")
+#: What an account says to be named by.
+ACCOUNT_NAME = frozenset({"name", "first_name", "last_name", "get_full_name", "display_name"})
+#: What an account falls back on without a name: its address or its login.
+ACCOUNT_KEYS = frozenset({"email", "username", "get_username"})
+#: Who may still be named from their account, and why: nobody of the business's team.
+NOT_THE_TEAM = {
+    "base/models/support_access.py": "a visit of ERPlora's support, as erplora.com named its agent",
+    "base/queries/support_access.py": "a visit of ERPlora's support, as erplora.com named its agent",
+}
 
 
-def test_only_the_common_piece_names_whoever_acts_from_their_account():
-    """An app names whoever acts with ``base.queries.people.actor_name``: its own ``get_full_name() or …`` signs an
-    invited colleague with their address while the rest of the Hub calls them by their «My profile» name."""
+def _fields(node: ast.expr) -> set[str]:
+    """The attributes ``node`` reads down its chain, called or not and however it is tidied afterwards
+    (``person.name``, ``user.get_full_name()``, ``task.created_by.name.strip()``); none for anything else."""
+    found = set()
+    while isinstance(node, ast.Call | ast.Attribute):
+        if isinstance(node, ast.Attribute):
+            found.add(node.attr)
+        node = node.func if isinstance(node, ast.Call) else node.value
+    return found
+
+
+def names_from_the_account(source: str) -> list[int]:
+    """The lines of ``source`` that make a name from the account itself: ``get_full_name() or …`` and ``… if … else``
+    skip «My profile», and ``name or email`` (or ``username``) shows the address or the login of whoever has one."""
+    found = []
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.BoolOp) and isinstance(node.op, ast.Or):
+            fields = set().union(*(_fields(value) for value in node.values))
+        elif isinstance(node, ast.IfExp):
+            fields = _fields(node.body) | _fields(node.orelse)
+        else:
+            continue
+        if "get_full_name" in fields or (fields & ACCOUNT_NAME and fields & ACCOUNT_KEYS):
+            found.append(node.lineno)
+    return found
+
+
+def test_the_check_finds_a_name_made_from_the_account():
+    made_here = [
+        "who = person.name or person.username",
+        "who = user.get_full_name() or user.get_username()",
+        "who = user.get_full_name() if user.first_name else user.email",
+        "who = self.name or self.email or self.username",
+        "who = person.name.strip() or person.username",
+        "who = task.created_by.name.strip() if task.created_by.name else task.created_by.email.lower()",
+    ]
+    kept = ["subject = data.name or str(UNTITLED)", "address = user.email or ''", "who = actor_name(user)"]
+
+    assert [names_from_the_account(line) for line in made_here] == [[1]] * len(made_here)
+    assert [names_from_the_account(line) for line in kept] == [[]] * len(kept)
+
+
+def test_only_the_common_piece_names_a_person_of_the_team_from_their_account():
+    """An app names a person of its team with ``base.queries.people`` (``actor_name``, ``team_name``): its own
+    ``get_full_name() or …`` or ``name or email`` calls an invited colleague by their address, or by what goes before
+    its «@», while the rest of the Hub calls them by their «My profile» name."""
     found = [
-        f"{path.relative_to(HUB)}:{number}"
+        f"{relative}:{number}"
         for folder in ("apps", "base")
         for path in sorted((HUB / folder).rglob("*.py"))
         if path != THE_PIECE and not {"tests", "migrations"} & set(path.parts)
-        for number, line in enumerate(path.read_text().splitlines(), 1)
-        if OWN_NAMING.search(line)
+        if (relative := str(path.relative_to(HUB))) not in NOT_THE_TEAM
+        for number in names_from_the_account(path.read_text())
     ]
 
     assert found == []
+    assert all((HUB / path).is_file() and names_from_the_account((HUB / path).read_text()) for path in NOT_THE_TEAM)
+

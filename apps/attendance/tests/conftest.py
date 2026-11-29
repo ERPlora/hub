@@ -17,13 +17,13 @@ from live.models import OutboxEvent
 from live.operations import get
 
 from apps.attendance.models import Break, Correction, Record
-from apps.attendance.queries.reads import user_name
 from apps.flow.tests.test_relay import worker_loop
 from apps.invoice.tests.conftest import catalog_of, in_hubs
 from apps.staff.models import Member
 from apps.staff.tests.conftest import english
 from apps.staff.tests.test_integration_home import listen
 from base.models import Membership
+from base.queries.people import team_name
 from base.services.sessions import ensure_hub_user
 from base.tenancy.tests.business import HOST, HUB_DB, HUB_DB_COMMITTED, A, B, in_business_a
 from base.tenancy.tests.concurrency import hub_staff, plan_with_room
@@ -166,7 +166,7 @@ def correction(record, reason="Forgot to clock out", by=None, at=None) -> Correc
         reason=reason,
         created_by=None if by is None else by.person,
         is_system=by is None,
-        created_by_name=user_name(None if by is None else by.person),
+        created_by_name=team_name(None if by is None else by.person),
     )
     if at:
         Correction.objects.filter(pk=trail.pk).update(created_at=utc(at))

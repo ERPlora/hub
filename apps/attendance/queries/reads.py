@@ -8,7 +8,6 @@ from django.utils import timezone
 from live.context import OperationContext
 
 from apps.attendance.models import AttendanceSettings
-from base.models import HubUser
 from base.business import business_zone
 
 from .people import actor_user
@@ -26,12 +25,6 @@ DEFAULTS = {
     "workplace_lng": None,
     "auto_close_after_hours": 12,
 }
-
-
-def user_name(person: HubUser | None) -> str:
-    if person is None:
-        return ""
-    return (person.name or person.username).strip()
 
 
 def saved_settings() -> AttendanceSettings | None:

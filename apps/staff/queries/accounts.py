@@ -11,6 +11,7 @@ from live.operations import INTERNAL, operation
 
 from apps.staff.schemas.accounts import AccountCheckIn, AccountCheckOut, AccountListIn, AccountPage
 from base.models import HubUser, Membership
+from base.queries.people import by_shown_name, team_name
 from base.text_search import contains_text
 
 from .reads import _page
@@ -69,15 +70,15 @@ def account(ctx: OperationContext, user_id: UUID) -> HubUser:
     },
 )
 def list_accounts(ctx: OperationContext, params: AccountListIn) -> dict:
-    """STAFF-F03: the accounts a record can hang from, by name."""
+    """STAFF-F03: the accounts a record can hang from, by the name the rest of the Hub calls each person."""
     _require_account_permission(ctx)
-    people = accounts(ctx)
+    people = by_shown_name(accounts(ctx))
     if params.user_id:
         people = people.filter(pk=params.user_id)
     if params.search:
-        people = people.filter(contains_text(params.search, "name", "email"))
-    page = _page(people.order_by("name", "email", "id"), params)
-    page["rows"] = [{"user_id": person.pk, "name": person.display_name} for person in page["rows"]]
+        people = people.filter(contains_text(params.search, "own_name", "name", "email"))
+    page = _page(people, params)
+    page["rows"] = [{"user_id": person.pk, "name": team_name(person, person.own_name)} for person in page["rows"]]
     return page
 
 
@@ -96,4 +97,4 @@ def check_account(ctx: OperationContext, params: AccountCheckIn) -> dict:
     if params.user_id is None:
         return {"id": None, "name": ""}
     person = account(ctx, params.user_id)
-    return {"id": person.pk, "name": person.display_name}
+    return {"id": person.pk, "name": team_name(person)}

@@ -1,4 +1,4 @@
-"""What the inbox's reads share, and services/ too: a number as a conversation's key, a person's name, the
+"""What the inbox's reads share, and services/ too: a number as a conversation's key, the
 caller, a message's preview, the live conversations and how a list pages."""
 
 from uuid import UUID
@@ -10,7 +10,6 @@ from apps.customer.phones import InvalidPhone, to_e164
 from apps.customer.queries.reads import business_country
 from apps.whatsapp_inbox.models.conversations import Conversation
 from apps.whatsapp_inbox.schemas.fields import PageIn
-from base.models import HubUser
 from base.queries.people import hub_user_of
 
 
@@ -28,13 +27,6 @@ def e164(raw: str, ctx: OperationContext, *, from_whatsapp: bool = False) -> str
     if not number:
         raise InvalidPhone(raw)
     return number
-
-
-def person_name(person: HubUser | None) -> str:
-    """A person's name as the inbox shows it: their full name, else their username."""
-    if person is None:
-        return ""
-    return (person.name or person.username).strip()
 
 
 def actor_id(ctx: OperationContext) -> UUID | None:
