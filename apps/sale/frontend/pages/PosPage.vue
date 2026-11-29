@@ -17,7 +17,7 @@
 import type { AllergenCode } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, toast, toastError, toastSuccess, toastWarning, useSession } from '@erplora/ui/shell';
-import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue';
+import { computed, onMounted, shallowRef, useTemplateRef, watch } from 'vue';
 
 import CustomerSearch, { type CustomerSnapshot, snapshotOf } from '../../../customer/frontend/components/CustomerSearch.vue';
 import CheckoutSheet from '../components/checkout/CheckoutSheet.vue';
@@ -50,6 +50,7 @@ import { useLinkedCheck } from '../composables/pos/useLinkedCheck';
 import { useStaffNames } from '../composables/pos/useStaffNames';
 import { useSystemBack } from '../composables/pos/useSystemBack';
 import { type OpenLine, useTill, type WriteResult } from '../composables/pos/useTill';
+import { useTillLayout } from '../composables/pos/useTillLayout';
 import { useWordsOf } from '../composables/pos/useWordsOf';
 import { useLocale, useT } from '../composables/useT';
 import type { SaleComboOut } from '../../../combo/frontend/operations';
@@ -511,15 +512,8 @@ function toggleMark(line: OrderLineOut): void {
 const prebillOpen = shallowRef(false);
 
 // ── Layout: the phone's drawer and its button ────────────────────────────────────────────────────
-const PHONE = '(max-width: 820px), (max-height: 500px)';
-/** The till's own width under which the catalogue and the check no longer fit side by side (the docked assistant
- *  takes up to 420px of a tablet). Without it, the narrowest two-column till is a 992px
- *  window with the side menu, about 720px. */
-const NARROW_TILL = 700;
-const phoneWindow = shallowRef(false);
-const narrowTill = shallowRef(false);
-const phone = computed(() => phoneWindow.value || narrowTill.value);
 const tillBox = useTemplateRef<HTMLElement>('tillBox');
+const { phone } = useTillLayout(tillBox);
 const cartOpen = shallowRef(false);
 /** On a phone the open cart is a modal dialog over the till: focus inside, trapped, back to the button. */
 const drawerOpen = computed(() => phone.value && cartOpen.value);
@@ -527,19 +521,6 @@ const drawer = useTemplateRef<HTMLElement>('drawer');
 const fab = useTemplateRef<{ $el: HTMLElement }>('fab');
 const drawerFocus = useDrawerFocus({ container: drawer, open: cartOpen, enabled: phone, returnTo: () => fab.value?.$el });
 useSystemBack(drawerOpen, () => (cartOpen.value = false));
-let media: MediaQueryList | undefined;
-const onMedia = () => (phoneWindow.value = !!media?.matches);
-const resize =
-  typeof ResizeObserver === 'undefined'
-    ? undefined
-    : new ResizeObserver((entries) => {
-        const width = entries.at(-1)?.contentRect.width;
-        if (width) narrowTill.value = width < NARROW_TILL;
-      });
-watch(tillBox, (box) => {
-  resize?.disconnect();
-  if (box) resize?.observe(box);
-});
 
 const itemCount = computed(() =>
   Math.round(lines.value.reduce((sum, line) => sum + (line.unit === 'ud' ? Number(line.quantity) : 1), 0)),
@@ -547,14 +528,7 @@ const itemCount = computed(() =>
 const total = computed(() => (lines.value.length ? preview.value?.total : 0));
 
 onMounted(() => {
-  media = typeof window.matchMedia === 'function' ? window.matchMedia(PHONE) : undefined;
-  onMedia();
-  media?.addEventListener('change', onMedia);
   if (till.orderId.value) void loadCustomer(till.orderId.value);
-});
-onBeforeUnmount(() => {
-  media?.removeEventListener('change', onMedia);
-  resize?.disconnect();
 });
 </script>
 

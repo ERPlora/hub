@@ -3,7 +3,7 @@
 // await fab.click()` straight after `setViewportSize` reads the previous size's button: at 834 after 390 it taps the
 // phone's button on its way out and waits for it until the test's time runs out, and at 390 after 1440 it finds no
 // button yet and leaves the drawer shut, with «Send RUSH (1)» out of view. The helper waits until the till's phone
-// layout agrees with the window, by the till's own rule, which has to stay the one `PosPage.vue` applies.
+// layout agrees with the window, by the till's own rule, which has to stay the one `useTillLayout.ts` applies.
 // flow: none — the e2e harness
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -15,7 +15,7 @@ import { NO_CLOCK } from '../../vitest.load';
 import { readTexts } from '../../vitest.offload';
 
 const E2E_DIR = dirname(fileURLToPath(import.meta.url));
-const POS_PAGE = resolve(E2E_DIR, '..', '..', 'apps', 'sale', 'frontend', 'pages', 'PosPage.vue');
+const TILL_LAYOUT = resolve(E2E_DIR, '..', '..', 'apps', 'sale', 'frontend', 'composables', 'pos', 'useTillLayout.ts');
 const POS_ITEM_TILE = resolve(E2E_DIR, '..', '..', 'apps', 'sale', 'frontend', 'components', 'pos', 'PosItemTile.vue');
 
 const read = (path: string): string => readFileSync(path, 'utf8');
@@ -57,8 +57,8 @@ describe('the Sales, Kitchen and Tables specs and the till’s cart', () => {
     );
   });
 
-  it('openTillCart’s phone rule is the till’s own (PosPage.vue: PHONE, NARROW_TILL)', () => {
-    const page = read(POS_PAGE);
+  it('openTillCart’s phone rule is the till’s own (useTillLayout.ts: PHONE, NARROW_TILL)', () => {
+    const page = read(TILL_LAYOUT);
     const helper = read(join(E2E_DIR, 'sale-helpers.ts'));
     const media = /const PHONE = '([^']+)';/.exec(page)?.[1];
     const narrow = /const NARROW_TILL = (\d+);/.exec(page)?.[1];
