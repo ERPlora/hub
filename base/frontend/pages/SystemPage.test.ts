@@ -1,13 +1,14 @@
 // What «Usage and plan» says is tested in SystemUsage.test.ts and its siblings (SystemUsage.*.test.ts).
-import { AppPage, type ShellTab } from '@erplora/ui/shell';
-import { describe, expect, it } from 'vitest';
+import { ANDROID_NOTIFICATIONS, AppPage, type ShellTab } from '@erplora/ui/shell';
+import { afterEach, describe, expect, it } from 'vitest';
 
-import { flush, mountBase } from '../__tests__/mount-base';
+import { flush, installedApp, leaveInstalledApp, mountBase } from '../__tests__/mount-base';
 import FailedEvents from '../components/FailedEvents.vue';
 import SystemLog from '../components/SystemLog.vue';
 import SystemRelease from '../components/SystemRelease.vue';
 import SystemReleaseNotes from '../components/SystemReleaseNotes.vue';
 import SystemAppCards from '../components/SystemAppCards.vue';
+import SystemDeviceNotices from '../components/SystemDeviceNotices.vue';
 import SystemUsage from '../components/SystemUsage.vue';
 import SystemPage from './SystemPage.vue';
 
@@ -22,6 +23,8 @@ async function at(path: string, options: Parameters<typeof mountBase>[1] = {}) {
 
 const tabIds = (m: Awaited<ReturnType<typeof at>>) =>
   (m.wrapper.getComponent(AppPage).props('tabs') as ShellTab[]).map((tab) => [`tab-${tab.id}`, tab.label]);
+
+afterEach(() => leaveInstalledApp());
 
 describe('SystemPage › its tabs', () => {
   it('who runs the business has four tabs, in their order', async () => {
@@ -46,6 +49,17 @@ describe('SystemPage › its tabs', () => {
     expect(owner.wrapper.findComponent(SystemAppCards).exists()).toBe(true);
     expect(owner.client.stream.subscriptions('base.system.cards')).toHaveLength(1);
     expect((await at('/system#events')).wrapper.findComponent(SystemAppCards).exists()).toBe(false);
+  });
+
+  it('«Usage and plan» has, in the app on Android, the notices of this device below the usage (BASE-F133)', async () => {
+    installedApp('play', {
+      'plugin:erplora-android|check_permissions': () => ({ [ANDROID_NOTIFICATIONS]: false }),
+    });
+    const owner = await at('/system');
+    const usage = owner.wrapper.getComponent(SystemUsage).element;
+    const notices = owner.find('system-device-notices').element;
+    expect(usage.compareDocumentPosition(notices) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect((await at('/system#updates')).wrapper.findComponent(SystemDeviceNotices).exists()).toBe(false);
   });
 
   it.each(['#resources', '#plan'])('the old address %s opens «Usage and plan»', async (hash) => {

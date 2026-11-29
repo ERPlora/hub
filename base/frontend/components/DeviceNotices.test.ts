@@ -17,6 +17,7 @@ vi.mock('@ionic/vue', async (importOriginal) => ({
 
 import type { DeviceNoticeRow } from '../operations/home';
 import { flush, memoryStorage, mountBase } from '../__tests__/mount-base';
+import { noticesTurnedOn } from '../lib/device-notice-permission';
 import DeviceNotices from './DeviceNotices.vue';
 
 const BOOKED: DeviceNoticeRow = {
@@ -136,6 +137,28 @@ describe('DeviceNotices', () => {
     // The app that told turned off: nothing left to hear, so nothing to keep the device awake for.
     await s.show([], 2, []);
     await vi.waitFor(() => expect(listened().map((args) => (args as { on: boolean }).on)).toEqual([true, false]));
+  });
+
+  // BASE-F133: a «Not now» to the first question, and the notices turned on later from System. The app decides whether
+  // to keep listening when the listening starts, so it starts again then, without waiting for the app to reopen.
+  it('notices turned on later from System keep the app listening with the screen off, without a reload', async () => {
+    localStorage.setItem(PRIMER_ANSWERED_KEY, '1');
+    const device = { granted: false };
+    invoke.mockImplementation(async (command: string) =>
+      command === 'plugin:erplora-android|check_permissions' ? { [ANDROID_NOTIFICATIONS]: device.granted } : null,
+    );
+    const s = await setup();
+    await s.show([], 1, ['kitchen.received']);
+    await vi.waitFor(() => expect(listened()).toEqual([{ on: false }]));
+
+    device.granted = true;
+    noticesTurnedOn.value += 1;
+    await flush();
+    await s.reopen();
+    const call = await s.live();
+    await s.result(call, 'base.notice.list', { notices: [], sources: ['kitchen.received'] }, 2);
+
+    await vi.waitFor(() => expect(listened().at(-1)).toMatchObject({ on: true, title: 'ERPlora is listening' }));
   });
 
   it('an installed app without the command (the 1.1.34) keeps working: the notices still go out and nothing shows', async () => {

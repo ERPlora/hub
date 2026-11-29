@@ -476,6 +476,21 @@
       "failingHint": "Se sigue intentando sola y sus datos se cargarán cuando lo consiga: {apps}. En el informe puedes reintentarlo ahora."
     },
     "system": {
+      "deviceNotices": {
+        "title": "Avisos en este dispositivo",
+        "on": {
+          "pill": "Activados",
+          "text": "Los avisos están activados: este dispositivo te avisa cuando algo necesita tu atención, aunque nadie esté mirando la pantalla."
+        },
+        "off": {
+          "pill": "Desactivados",
+          "text": "Los avisos están desactivados: este dispositivo no puede avisarte cuando algo necesita tu atención."
+        },
+        "turnOn": "Activar los avisos",
+        "stillOff": "Siguen desactivados. Actívalos en la página de ERPlora de los ajustes de tu dispositivo.",
+        "openSettings": "Abrir los ajustes",
+        "noSettings": "No hemos podido abrir los ajustes. Abre los ajustes de tu dispositivo, busca ERPlora y activa sus notificaciones."
+      },
       "tabs": {
         "usage": "Uso y plan",
         "updates": "Actualizaciones",

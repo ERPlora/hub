@@ -476,6 +476,21 @@
       "failingHint": "It keeps trying by itself and its data will load when it works: {apps}. In the report you can try again now."
     },
     "system": {
+      "deviceNotices": {
+        "title": "Notices on this device",
+        "on": {
+          "pill": "On",
+          "text": "Notices are on: this device warns you when something needs your attention, even if nobody is looking at the screen."
+        },
+        "off": {
+          "pill": "Off",
+          "text": "Notices are off: this device cannot warn you when something needs your attention."
+        },
+        "turnOn": "Turn on notices",
+        "stillOff": "They are still off. Turn them on in ERPlora's page of your device's settings.",
+        "openSettings": "Open the settings",
+        "noSettings": "We could not open the settings. Open your device's settings, find ERPlora and turn on its notifications."
+      },
       "tabs": {
         "usage": "Usage and plan",
         "updates": "Updates",
