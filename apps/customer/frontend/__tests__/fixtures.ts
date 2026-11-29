@@ -1,6 +1,6 @@
 // Fixtures of the customer app's tests: a card as `customer.customer.detail` returns it, and a row of
 // the list. Data of the tests only.
-import type { CustomerDetailOut, CustomerRow } from '../operations';
+import type { CustomerDetailOut, CustomerRow } from '../operations/cards';
 
 export const DETAIL: CustomerDetailOut = {
   id: 'c1',

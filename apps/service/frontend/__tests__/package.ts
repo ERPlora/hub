@@ -1,5 +1,5 @@
 // A voucher of the catalog, as `service.package.list` answers it, for the tests of the packages screen.
-import type { PackageOut } from '../operations';
+import type { PackageOut } from '../operations/packages';
 
 export const PACKAGE: PackageOut = {
   id: 'p1',

@@ -7,7 +7,7 @@ import { defineComponent, h, ref } from 'vue';
 
 import { approvalDialog, approvalSettled, asksApproval, CANCELLED } from '../__tests__/approval-dialog';
 import { flush, json, mountCustomer, refusal, sent } from '../__tests__/mount-customer';
-import type { GroupRow } from '../operations';
+import type { GroupRow } from '../operations/groups';
 import GroupFormModal from './GroupFormModal.vue';
 
 vi.mock('@ionic/vue', async (importOriginal) => (await import('../__tests__/approval-dialog')).ionicWithApprovalDialog(importOriginal));

@@ -21,7 +21,7 @@ import {
 } from '../__tests__/mount-customer';
 import EntityDeleteDialog from '../components/EntityDeleteDialog.vue';
 import GroupFormModal from '../components/GroupFormModal.vue';
-import type { GroupRow } from '../operations';
+import type { GroupRow } from '../operations/groups';
 import GroupListPage from './GroupListPage.vue';
 import source from './GroupListPage.vue?raw';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';

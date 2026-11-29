@@ -16,7 +16,7 @@ import { refusalFields, refusalOutsideFields } from '../lib/apiErrors';
 import { colorOptions } from '../lib/colors';
 import { withApproval } from '../../../../base/frontend/lib/approval';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
-import type { GroupRow } from '../operations';
+import type { GroupRow } from '../operations/groups';
 
 const open = defineModel<boolean>('open', { default: false });
 

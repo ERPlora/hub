@@ -5,7 +5,8 @@
 // says why under it (`amountFilterErrors` on `SPENT_ENDS`).
 import type { DataTableFilters } from '@erplora/ui/components';
 
-import type { CustomerFilters, CustomerSource, CustomerStage } from '../operations';
+import type { CustomerFilters } from '../operations/cards';
+import type { CustomerSource, CustomerStage } from '../operations/fields';
 import { filterCents, type Money } from './money';
 
 /** Every source a card can have (an imported card says so): the «Source» filter's choices. */

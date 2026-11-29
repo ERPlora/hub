@@ -4,7 +4,7 @@
 import { Combo, InlineFeedback } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
-import type { SettingsOut } from '../operations';
+import type { SettingsOut } from '../operations/settings';
 import { pressEnter } from '../../../../base/frontend/__tests__/settings-form';
 import { click, ionChecked, ionValue, MANAGER, type MountOptions, mountService, settle } from '../__tests__/mount-service';
 import SettingsPage from './SettingsPage.vue';

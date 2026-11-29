@@ -6,7 +6,7 @@
 import { computed } from 'vue';
 
 import { useServicePrice } from '../../../../service/frontend/composables/useServicePrice';
-import type { ServiceSaleOut } from '../../../../service/frontend/operations';
+import type { ServiceSaleOut } from '../../../../service/frontend/operations/catalog';
 import { useTaxName } from '../../../../tax/frontend/composables/useTaxName';
 import { useLocale, useT } from '../../composables/useT';
 import { formatMoney, useBusinessMoney } from '../../lib/format';

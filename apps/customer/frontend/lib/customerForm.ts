@@ -1,7 +1,8 @@
 // The card's form, one shape for «Add» (CUSTOMER-F01) and «Edit» (F04): the product's split (name,
 // phone, email, tax id and company in sight; the rest behind «More details»), what «Add» sends in one
 // call and what «Save» sends (only what changed). Every rule on the values is the server's.
-import type { CustomerDetailOut, CustomerIn, CustomerPatchIn, CustomerSource, CustomerStage, PreferredChannel } from '../operations';
+import type { CustomerDetailOut, CustomerIn, CustomerPatchIn } from '../operations/cards';
+import type { CustomerSource, CustomerStage, PreferredChannel } from '../operations/fields';
 
 /** Everything the form edits; dates as `YYYY-MM-DD` or `''`; an email or a phone the card came without, `null`. */
 export interface CustomerFields {

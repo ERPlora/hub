@@ -1,6 +1,6 @@
-import type { GrantOut } from '../operations';
+import type { GrantOut } from './grants';
 
-declare module '../operations' {
+declare module './grants' {
   /** A voucher sold as the list of sold vouchers shows it (`service.grant.list`); the writes answer `GrantOut`. */
   interface ListedGrantOut extends GrantOut {
     /** The number Sales names the sale that charged it by (20261124-0001); null when it says no sale or the reader

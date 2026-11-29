@@ -8,7 +8,7 @@ import { useLive } from '@erplora/ui/sdk';
 import { IonButton, IonItem, IonList, IonListHeader } from '@ionic/vue';
 import { computed, useTemplateRef, watch } from 'vue';
 
-import type { ServiceSaleOut } from '../../../../service/frontend/operations';
+import type { ServiceSaleOut } from '../../../../service/frontend/operations/catalog';
 import { useTaxName } from '../../../../tax/frontend/composables/useTaxName';
 import { useLocale } from '../../composables/useT';
 import { useNativeAriaDisabled } from '../../lib/ariaDisabled';
