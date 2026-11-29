@@ -17,7 +17,7 @@ import { countryOptions } from '../../../customer/frontend/components/CustomerSe
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import { useLocale, useT } from '../composables/useT';
 import { refusal } from '../lib/refusal';
-import type { IssuerIn, IssuerOut } from '../operations';
+import type { IssuerIn, IssuerOut } from '../operations/issuer';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('invoice');

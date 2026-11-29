@@ -6,7 +6,8 @@
 import type { DataTableFilters } from '@erplora/ui/components';
 
 import type { InvoiceStatusFilter } from '../invoice-dates';
-import type { InvoiceListIn, InvoiceSource, InvoiceType } from '../operations';
+import type { InvoiceSource, InvoiceType } from '../operations/fields';
+import type { InvoiceListIn } from '../operations/invoices';
 import { filterCents, type Money } from './format';
 import { SOURCE_CODES, STATUS_FILTERS, TYPE_CODES } from './invoice';
 

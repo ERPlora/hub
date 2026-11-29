@@ -23,7 +23,7 @@ import { itReadsAmountFiltersAsTheHub } from '../../../../base/frontend/__tests_
 import InvoiceCreateModal from '../components/InvoiceCreateModal.vue';
 import RectifyModal from '../components/RectifyModal.vue';
 import { plain } from '../lib/format';
-import type { InvoiceRowOut } from '../operations';
+import type { InvoiceRowOut } from '../operations/invoices';
 import source from './InvoicesPage.vue?raw';
 import { row } from '../__tests__/invoice-row';
 import { EMPTY, OP, PAGE, setup } from '../__tests__/invoices-page';

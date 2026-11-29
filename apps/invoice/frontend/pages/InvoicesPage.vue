@@ -34,7 +34,7 @@ import { useLocale, useT } from '../composables/useT';
 import { amountFilterErrors, formatDate, formatMoney, moneyOf, useBusinessMoney } from '../lib/format';
 import { shownStatus, SOURCE_CODES, STATUS_FILTERS, statusTone, TYPE_CODES } from '../lib/invoice';
 import { filterQuery, filtersInUse, reversedDates, TOTAL_ENDS } from '../lib/invoiceFilters';
-import type { InvoiceListIn, InvoiceRowOut } from '../operations';
+import type { InvoiceListIn, InvoiceRowOut } from '../operations/invoices';
 import ExportButton from '../../../../base/frontend/components/ExportButton.vue';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { base64ToBlob } from '../../../../base/frontend/lib/data';

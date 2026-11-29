@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 
 import { mountInvoice } from '../__tests__/mount-invoice';
 import { plain } from '../lib/format';
-import type { InvoiceLineOut } from '../operations';
+import type { InvoiceLineOut } from '../operations/invoices';
 import InvoiceLinesTable from './InvoiceLinesTable.vue';
 
 const line = (over: Partial<InvoiceLineOut> = {}): InvoiceLineOut => ({

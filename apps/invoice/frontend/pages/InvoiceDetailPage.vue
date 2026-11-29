@@ -41,7 +41,7 @@ import { useLocale, useT } from '../composables/useT';
 import { emailLine, lastFailure } from '../lib/emails';
 import { formatDate, moneyOf } from '../lib/format';
 import { documentNote, missingTaxId, shownStatus, statusTone } from '../lib/invoice';
-import type { InvoiceLinkOut, InvoiceOut } from '../operations';
+import type { InvoiceLinkOut, InvoiceOut } from '../operations/invoices';
 import '../operations/emails';
 
 const props = defineProps<{ id: string }>();

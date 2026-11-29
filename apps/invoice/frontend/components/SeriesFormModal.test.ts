@@ -8,7 +8,7 @@ import { toastSuccess } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
 import { click, flush, ionValue, mountInvoice } from '../__tests__/mount-invoice';
-import type { SeriesOut } from '../operations';
+import type { SeriesOut } from '../operations/series';
 import SeriesFormModal from './SeriesFormModal.vue';
 
 const prop = (el: Element | null, name: string): unknown => (el as unknown as Record<string, unknown>)[name];

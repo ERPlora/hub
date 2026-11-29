@@ -5,7 +5,8 @@
 import type { StatusPillTone } from '@erplora/ui/components';
 
 import type { InvoiceStatusFilter } from '../invoice-dates';
-import type { BreakdownOut, InvoiceOut, InvoiceSource, InvoiceType } from '../operations';
+import type { InvoiceSource, InvoiceType } from '../operations/fields';
+import type { BreakdownOut, InvoiceOut } from '../operations/invoices';
 import { formatPercent } from './format';
 
 type Translate = (key: string, named?: Record<string, unknown>) => string;

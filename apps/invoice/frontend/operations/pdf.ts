@@ -1,5 +1,5 @@
-// Types of the invoice's PDF operation, from apps/invoice/schemas/pdf.py, written by hand as `../operations`.
-import type { DocumentIn } from '../operations';
+// Types of the invoice's PDF operation, from apps/invoice/schemas/pdf.py, written by hand as `./fields.d.ts`.
+import type { DocumentIn } from './invoices';
 
 export interface InvoicePdfOut {
   filename: string;

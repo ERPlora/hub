@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import en from '../locale/en.json';
 import es from '../locale/es.json';
-import type { InvoiceOut } from '../operations';
+import type { InvoiceOut } from '../operations/invoices';
 import type { PublicTicketOut } from '../operations/public';
 import { click, ionValue, mountInShell, overBase, settle } from '../__tests__/mount-invoice';
 import { iconOnly, iconOnlyNamed } from '../../../../base/frontend/__tests__/icon-only';
