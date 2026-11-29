@@ -3149,7 +3149,10 @@ Pasos:
      respuesta dice de sí misma.
   2. Si dice que cambió algo («he creado…», «se ha guardado…», «has been updated…») y en el turno no se hizo ninguna
      acción (o se canceló, falló o no tenía permiso), sale, fuera de la burbuja, «El asistente ha dicho que hizo un
-     cambio, pero no se ejecutó ninguna acción. No se ha modificado nada.».
+     cambio, pero no se ejecutó ninguna acción. No se ha modificado nada.». Si en el turno solo se leyeron datos, lo
+     que cuenta cómo está algo o lo que pasó antes sin decir quién lo hizo («ya está registrado como…», «cuyo cliente
+     se ha borrado») describe lo leído y no lo saca; lo saca que el asistente diga que lo hizo él («he actualizado el
+     precio») o que diga que está hecho («Listo, ya está actualizado»).
   3. Si escribe un identificador que ninguna consulta del turno devolvió y que la persona no escribió: «Esta
      respuesta muestra un identificador que el asistente no ha leído de verdad. No te fíes de él.». Con una dirección
      web, lo mismo: el asistente solo da las que ha consultado en el turno (una búsqueda en la web, un tipo de cambio o
