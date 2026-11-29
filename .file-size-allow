@@ -11,7 +11,6 @@
 611 tests/e2e/assistant-probes.test.ts ERPlora/erplora-next#74
 624 tests/e2e/base-home.spec.ts ERPlora/erplora-next#74
 584 tests/e2e/combo-menus.spec.ts ERPlora/erplora-next#74
-648 tests/e2e/flow-flows.spec.ts ERPlora/erplora-next#74
 1071 tests/e2e/helpers.ts ERPlora/erplora-next#74
 538 tests/e2e/staff-flows.spec.ts ERPlora/erplora-next#74
 537 tests/e2e/verifactu-records.spec.ts ERPlora/erplora-next#74
