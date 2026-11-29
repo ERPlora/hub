@@ -14,7 +14,7 @@ import { computed, ref, watch } from 'vue';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
 import { useT } from '../composables/useT';
-import type { ZoneColor, ZoneOut, ZonePatchIn } from '../operations';
+import type { ZoneColor, ZoneOut, ZonePatchIn } from '../operations/zones';
 import ZoneDeleteDialog from './ZoneDeleteDialog.vue';
 
 const props = withDefaults(

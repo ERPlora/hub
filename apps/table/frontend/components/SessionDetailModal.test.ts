@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { mountTable, settle } from '../__tests__/mount-table';
 import { charged, NOW, sessionRow, SETTINGS } from '../__tests__/tables';
-import type { SessionOut } from '../operations';
+import type { SessionOut } from '../operations/sessions';
 import SessionDetailModal from './SessionDetailModal.vue';
 
 async function detail(session: SessionOut, locale: 'en' | 'es' = 'en') {

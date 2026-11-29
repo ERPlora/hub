@@ -1,6 +1,8 @@
 // Rows of the table app's lists, as the server answers them, for the page and component tests.
 import type { Business } from '../../../../base/frontend/operations/business';
-import type { SessionOut, TableOut, ZoneOut } from '../operations';
+import type { TableOut } from '../operations/floor';
+import type { SessionOut } from '../operations/sessions';
+import type { ZoneOut } from '../operations/zones';
 
 export function tableRow(overrides: Partial<TableOut> = {}): TableOut {
   return {

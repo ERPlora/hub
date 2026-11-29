@@ -23,7 +23,9 @@ import { useLiveList } from '../composables/useLiveList';
 import { useServerTable } from '../composables/useServerTable';
 import { useT } from '../composables/useT';
 import { STATUS_TONE } from '../lib/floor';
-import type { TableListIn, TableOut, TableStatus } from '../operations';
+import type { TableStatus } from '../operations/fields';
+import type { TableOut } from '../operations/floor';
+import type { TableListIn } from '../operations/tables';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('table');

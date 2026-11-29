@@ -5,7 +5,8 @@
 //   when it holds another check: the two halves of a split join back).
 import type { StatusPillTone } from '@erplora/ui/components';
 
-import type { HoldShownOut, TableOut, TableStatus } from '../operations';
+import type { TableStatus } from '../operations/fields';
+import type { HoldShownOut, TableOut } from '../operations/floor';
 
 /** The side of a table box in plan pixels (`models.BOX`). */
 export const BOX = 72;

@@ -8,7 +8,8 @@ import { useStagePan } from '../composables/useStagePan';
 import { useT } from '../composables/useT';
 import { CELL, clampPosition, DRAG_THRESHOLD, type Frame, keyDelta, planeSize, type Size, tablesFrame } from '../lib/floor';
 import { paintBox } from '../lib/floor-fit';
-import type { SettingsOut, TableOut } from '../operations';
+import type { TableOut } from '../operations/floor';
+import type { SettingsOut } from '../operations/settings';
 
 const props = withDefaults(
   defineProps<{

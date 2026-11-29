@@ -16,7 +16,10 @@ import { computed, ref, watch } from 'vue';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
 import { useT } from '../composables/useT';
-import type { TableMoveIn, TableOut, TablePatchIn, TableShape, ZoneOut } from '../operations';
+import type { TableShape } from '../operations/fields';
+import type { TableOut } from '../operations/floor';
+import type { TableMoveIn, TablePatchIn } from '../operations/tables';
+import type { ZoneOut } from '../operations/zones';
 
 const props = withDefaults(
   defineProps<{
