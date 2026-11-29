@@ -2,9 +2,12 @@
 see."""
 
 import pytest
+from django.db import connections
+from django.test.utils import CaptureQueriesContext
 from live.errors import NotFound
 
 from base.models.profile import Profile
+from base.tenancy.context import current_alias
 
 from .conftest import HUB_DB, make_comment, make_task
 from .test_queries import as_employee, run
@@ -37,3 +40,17 @@ def test_comments_of_a_task_the_employee_does_not_see_do_not_exist(team):
     task = make_task(assigned_to=team["ana"])
     with pytest.raises(NotFound):
         run("task.comment.list", {"task_id": str(task.id)}, ctx=as_employee(team))
+
+
+def test_the_authors_of_a_page_are_named_by_its_own_queries_however_many_there_are(make_user, django_assert_num_queries):
+    business = connections[current_alias()]
+    task = make_task()
+    make_comment(task, "First", author=make_user("saas:1", first_name="Ana").person)
+    run("task.comment.list", {"task_id": str(task.id)})  # the first read of a test also warms what every read shares
+    with CaptureQueriesContext(business) as one:
+        run("task.comment.list", {"task_id": str(task.id)})
+    for number in (2, 3):
+        make_comment(task, f"Comment {number}", author=make_user(f"saas:{number}", first_name=f"Person {number}").person)
+
+    with django_assert_num_queries(len(one), connection=business):
+        assert run("task.comment.list", {"task_id": str(task.id)}).total == 3

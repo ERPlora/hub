@@ -4,9 +4,13 @@ message, and the assistant assigns by the name it reads."""
 
 import pytest
 import respx
+from django.db import connections
+from django.test.utils import CaptureQueriesContext
+from live.errors import Conflict
 
 from apps.whatsapp_inbox.tests.conftest import HUB_DB, answering, conv, ctx_for, ready, receive, run, send
 from base.models.profile import Profile
+from base.tenancy.context import current_alias
 
 pytestmark = HUB_DB
 
@@ -37,6 +41,19 @@ def test_a_conversation_is_assigned_by_the_name_its_agent_shows_and_named_by_it(
     assert [row.assigned_to_name for row in run("whatsapp_inbox.conversation.list", {}).rows] == ["QA Empleado"]
     assert run("whatsapp_inbox.conversation.detail", {"id": str(conv().id)}).assigned_to_name == "QA Empleado"
 
+    taker = ctx_for("hub_employee", actor=make_user("saas:3", first_name="Luis"))
+    with pytest.raises(Conflict) as taken:
+        run("whatsapp_inbox.conversation.assign", {"conversation": "Ana", "assignee": "me"}, taker)
+    assert "QA Empleado" in str(taken.value)
+
+
+def test_a_note_names_who_wrote_it(employee):
+    receive("wamid.1")
+
+    note = run("whatsapp_inbox.note.add", {"conversation": "Ana", "text": "Call her back"}, ctx_for("hub_employee", actor=employee))
+
+    assert note.author_name == "QA Empleado"
+
 
 @respx.mock
 def test_a_message_names_who_sent_it(employee):
@@ -48,3 +65,30 @@ def test_a_message_names_who_sent_it(employee):
     assert sent.sent_by_name == "QA Empleado"
     page = run("whatsapp_inbox.message.list", {"id": str(c.id)})
     assert [row.sent_by_name for row in page.rows if row.direction == "outbound"] == ["QA Empleado"]
+
+
+@respx.mock
+def test_the_senders_and_agents_of_a_page_are_named_by_its_own_queries_however_many_there_are(
+    make_user, django_assert_num_queries
+):
+    business = connections[current_alias()]
+    c = ready()
+    answering()
+    send({"id": str(c.id), "text": "One"}, ctx_for("hub_employee", actor=make_user("saas:1", first_name="Ana")))
+    receive("wamid.2", phone="34600333444")
+    run("whatsapp_inbox.message.list", {"id": str(c.id)})  # the first read of a test also warms what every read shares
+    with CaptureQueriesContext(business) as messages:
+        run("whatsapp_inbox.message.list", {"id": str(c.id)})
+    with CaptureQueriesContext(business) as conversations:
+        run("whatsapp_inbox.conversation.list", {})
+    for number in (2, 3):
+        agent = make_user(f"saas:{number}", first_name=f"Person {number}")
+        send({"id": str(c.id), "text": f"Text {number}"}, ctx_for("hub_employee", actor=agent))
+    for row in run("whatsapp_inbox.conversation.list", {}).rows:
+        manager = ctx_for("hub_manager", actor=make_user(f"boss{row.phone}", role="hub_manager"))
+        run("whatsapp_inbox.conversation.assign", {"id": str(row.id), "assignee": "me"}, manager)
+
+    with django_assert_num_queries(len(messages), connection=business):
+        assert run("whatsapp_inbox.message.list", {"id": str(c.id)}).total == 4
+    with django_assert_num_queries(len(conversations), connection=business):
+        assert [row.assigned_to_id is not None for row in run("whatsapp_inbox.conversation.list", {}).rows] == [True] * 2
