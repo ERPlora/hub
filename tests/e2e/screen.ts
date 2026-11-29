@@ -1,6 +1,6 @@
 // More of the screen on view: the taller tablet's size, Chrome's address bar over a tablet in landscape, where a
-// window sits on the page, the icons it painted, the capture once it settled and nothing runs past its right edge, and
-// the same at each of the three sizes every screen is seen at.
+// window sits on the page, the icons it painted, one page header once a new size relays the shell out, the capture once
+// it settled and nothing runs past its right edge, and the same at each of the three sizes every screen is seen at.
 import { type ElementHandle, expect, type Locator, type Page } from '@playwright/test';
 
 import { capture, horizontalOverflow, shown, untilStill } from './helpers';
@@ -102,6 +102,23 @@ export async function expectWindowFitsAt(
     expectWindowOnScreen(at, check.onView, `at ${label}`);
     await capture(page, `${check.name}-${label}`);
   }
+}
+
+/** One page header on screen once a new size relays the shell out (menu, tabs), never a second copy of the page under
+ *  the first (as seen on Android); a window's or the side menu's header does not count. */
+export async function oneHeaderOnScreen(page: Page): Promise<void> {
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          [...document.querySelectorAll('ion-header')].filter((header) => {
+            const box = header.getBoundingClientRect();
+            const inside = box.bottom > 0 && box.top < window.innerHeight && box.right > 0 && box.left < window.innerWidth;
+            return !header.closest('ion-modal, ion-menu') && box.height > 0 && inside;
+          }).length,
+      ),
+    )
+    .toBe(1);
 }
 
 /** Every `ion-icon` on screen: its name and whether its shadow root painted an `<svg>`. */

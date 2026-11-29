@@ -9,6 +9,7 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { A, api, capture, login, shot, shown } from './helpers';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
+import { openInside } from './router';
 import {
   type Box,
   cleanSales,
@@ -60,16 +61,6 @@ const tile = (page: Page, product: Product): Locator => shown(page).locator(`[da
 async function tillReady(page: Page): Promise<void> {
   await shown(page).locator('[data-testid=pos-till]').waitFor({ state: 'visible' });
   await tile(page, bread).waitFor({ state: 'visible' });
-}
-
-/** Opens `path` from inside the Hub, as one of its links does: the SPA's router, no page load (Ionic keeps the
- *  till mounted under the screen it opens, and brings that same till back). */
-async function openInside(page: Page, path: string): Promise<void> {
-  type Mounted = { __vue_app__: { config: { globalProperties: { $router: { push: (to: string) => Promise<unknown> } } } } };
-  await page.evaluate(
-    (to) => (document.querySelector('#app') as unknown as Mounted).__vue_app__.config.globalProperties.$router.push(to),
-    path,
-  );
 }
 
 test('SALE-F07: a sold-out article is greyed «Sold out» in the till; a tap adds nothing and says why', async ({ page }) => {
