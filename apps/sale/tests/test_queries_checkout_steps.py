@@ -80,8 +80,10 @@ def test_a_step_comes_to_the_charge_once_the_business_asks_for_it(monkeypatch):
 
 
 def test_what_the_business_asks_for_is_the_same_for_whoever_charges(monkeypatch):
-    """The query is read as the business: an employee who may not read the reference app's figures still has its step."""
+    """The query is read as the business: an employee who may not read the reference app's figures gets the step where
+    the business asks for it, and only there, as everyone else."""
     declare(monkeypatch, asked_while_open("demo.item.stats", "open"))
+    assert steps(ctx_for("hub_employee")) == []
     Item.objects.create(name="Open")
     assert steps(ctx_for("hub_employee")) == [DECLARED_STEP]
 

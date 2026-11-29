@@ -192,7 +192,9 @@ Actor: empleado, responsable
 Pantalla: Cobro
 Pasos:
 1. Con las propinas encendidas, pulsa «Cobrar · <total>»: la hoja **Cobro** enseña la fila «Propina» con las
-   sugerencias de la forma de pago elegida y su importe debajo.
+   sugerencias de la forma de pago elegida y su importe debajo. La fila llega con la hoja: los medios de pago y el
+   teclado esperan a las sugerencias y no se mueven cuando llegan. Sin «Pedir propina al cobrar», la hoja no la enseña
+   en ningún momento.
 2. Toca la que dice el cliente, o «Otra cantidad» y teclea el importe, o «Sin propina». Cambiar de forma de pago
    cambia las sugerencias y conserva la elegida si es un importe.
 3. El importe grande pasa a «<total> + <propina> de propina» y el botón a «Cobrar <total + propina>».

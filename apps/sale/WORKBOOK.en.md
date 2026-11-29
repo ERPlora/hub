@@ -1499,7 +1499,7 @@ Services active, "Services" does not show in the strip and "All" shows and count
 Involved: SERVICE-F09, SERVICE-F03, SERVICE-F31, APPOINTMENT-F17
 
 ### SALE-F39 Charge with what another app adds (the tip)
-<!-- from WORKBOOK.md sha256:9eb254e402d2 -->
+<!-- from WORKBOOK.md sha256:efb3c97a9ba2 -->
 Status: partial — the Charge sheet paints the steps the apps turned on declare (today, the tip of Tips), charges what they
 add with the sale in a charge with a single payment method and, once charged, lets each step save its own part, with "Retry"
 when it cannot; what is added to each payment when splitting the charge, which today is charged without the steps
@@ -1509,8 +1509,10 @@ Actor: employee, manager
 Screen: Charge, Sale document
 Steps:
 1. With an app turned on that adds a step to the charge (today only Tips, with "Ask for a tip when charging"),
-   the **Charge** sheet paints its row between the amount and the payment methods (the Tips one, TIP-F02).
-   With none, the sheet is the usual one.
+   the **Charge** sheet paints its row between the amount and the payment methods (the Tips one, TIP-F02). The row
+   comes with the sheet: the payment methods and the keypad wait until the step has what it shows and do not move
+   when it comes. With none, or if the business does not ask for the step (Tips without "Ask for a tip when
+   charging"), the sheet is the usual one and the row never shows.
 2. What the step adds is charged together with the sale, but outside it: the big amount says "<total> +
    <tip> tip"; by card, "Charge <total + tip> on the card terminal, then confirm." and the button "Charge
    <total + tip>"; in cash, the amount tendered has to cover both and the change takes both off. With "Split

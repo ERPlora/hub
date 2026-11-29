@@ -1448,8 +1448,10 @@ Actor: empleado, responsable
 Pantalla: Cobro, Documento de venta
 Pasos:
 1. Con una app encendida que añade un paso al cobro (hoy solo Propinas, con «Pedir propina al cobrar»), la hoja
-   **Cobro** pinta su fila entre el importe y los medios de pago (la de Propinas, TIP-F02). Sin ninguna, la hoja es
-   la de siempre.
+   **Cobro** pinta su fila entre el importe y los medios de pago (la de Propinas, TIP-F02). La fila llega con la hoja:
+   los medios de pago y el teclado esperan a que el paso tenga lo que enseña y no se mueven cuando llega. Sin ninguna, o
+   si el negocio no pide el paso (Propinas sin «Pedir propina al cobrar»), la hoja es la de siempre y la fila no sale
+   en ningún momento.
 2. Lo que el paso añade se cobra junto con la venta, pero fuera de ella: el importe grande dice «<total> + <propina>
    de propina»; con tarjeta, «Cobra <total + propina> en el datáfono y confirma.» y el botón «Cobrar <total +
    propina>»; en efectivo, lo entregado tiene que cubrir las dos cosas y el cambio las descuenta. Con «Repartir el
