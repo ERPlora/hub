@@ -5,7 +5,6 @@
 # fits its cap, and no path or higher number is ever added.
 305 apps/cash_register/frontend/operations.d.ts ERPlora/erplora-next#74
 594 apps/sale/frontend/components/checkout/CheckoutPanel.test.ts ERPlora/erplora-next#74
-971 apps/sale/frontend/operations.d.ts ERPlora/erplora-next#74
 564 apps/sale/frontend/pages/SalesPage.test.ts ERPlora/erplora-next#74
 587 apps/verifactu/admin.py ERPlora/erplora-next#74
 588 apps/verifactu/envelope.py ERPlora/erplora-next#74

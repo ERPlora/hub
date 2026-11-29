@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { effectScope, ref } from 'vue';
 
 import type { Money } from '../../lib/format';
-import type { PaymentMethodOut } from '../../operations';
+import type { PaymentMethodOut } from '../../operations/settings';
 import { useTender } from './useTender';
 
 const method = (id: string, type: PaymentMethodOut['type']): PaymentMethodOut => ({

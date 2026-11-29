@@ -1,6 +1,6 @@
 import { toastError, toastInfo } from '@erplora/ui/shell';
 
-import type { OrderOut } from '../../operations';
+import type { OrderOut } from '../../operations/orders';
 import { useT } from '../useT';
 import type { CheckWrites } from './useCheckWrites';
 import type { TillOptions } from './useTill';

@@ -1,6 +1,6 @@
-import type { OrderOut } from '../operations';
+import type { OrderOut } from './orders';
 
-declare module '../operations' {
+declare module './orders' {
   interface OrderOut {
     /** Who serves the check (a member of Staff); `null` = whoever holds the session. */
     staff_id: string | null;

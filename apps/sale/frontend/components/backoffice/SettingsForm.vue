@@ -19,7 +19,7 @@ import { computed, ref, shallowRef, watch } from 'vue';
 
 import { useTaxName } from '../../../../tax/frontend/composables/useTaxName';
 import { useT } from '../../composables/useT';
-import type { SettingsOut, SettingsPatchIn } from '../../operations';
+import type { SettingsOut, SettingsPatchIn } from '../../operations/settings';
 import { refusal } from '../../lib/refusal';
 import ReconnectingNotice from '../ReconnectingNotice.vue';
 import SettingsField from './SettingsField.vue';

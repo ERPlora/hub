@@ -22,7 +22,8 @@ import { taxRow } from '../../lib/breakdown';
 import type { ReceiptClaim } from '../../composables/useReceiptClaim';
 import { dishLabel } from '../../lib/comboChoice';
 import { formatMoney, moneyOf, quantityWithUnit } from '../../lib/format';
-import type { LetterheadOut, SaleOut, SettingsOut } from '../../operations';
+import type { LetterheadOut, SaleOut } from '../../operations/sales';
+import type { SettingsOut } from '../../operations/settings';
 import type { FiscalRecord } from './FiscalRecordFollower.vue';
 
 const props = withDefaults(

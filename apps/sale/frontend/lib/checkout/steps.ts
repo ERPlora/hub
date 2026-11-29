@@ -6,7 +6,8 @@
 // moves when it comes; and once the sale is charged it records its own part (`afterCharge`, with the charge's attempt
 // key, so a retry records it once). What it adds is charged with the sale on its one payment but kept apart from it:
 // never its price, never taxed.
-import type { PaymentIn, SaleOut } from '../../operations';
+import type { PaymentIn } from '../../operations/checkout';
+import type { SaleOut } from '../../operations/sales';
 import type { ChargeBlock } from './blocks';
 import type { TenderMethod } from './tender';
 

@@ -8,7 +8,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
 
 import { business, click, flush, ionValue, MANAGER, type MountOptions, mountSale, resultFrame } from '../../__tests__/mount-sale';
-import type { CompleteIn, PaymentMethodOut, PreviewOut, SaleOut } from '../../operations';
+import type { CompleteIn, PreviewOut } from '../../operations/checkout';
+import type { SaleOut } from '../../operations/sales';
+import type { PaymentMethodOut } from '../../operations/settings';
 import { ionModalStubOf } from '../../../../../packages/ui/src/components/FormModal/__tests__/ionModalStub';
 import CashSessionWindow from './CashSessionWindow.vue';
 import CheckoutPanel from './CheckoutPanel.vue';

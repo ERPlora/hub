@@ -2048,7 +2048,7 @@ es una línea.
   conexión, `cancel()` de base la tira sin transcribir. Se ve con `base.view_home` (el permiso de
   `base.assistant.transcribe` y del botón del asistente) y un navegador que graba (`available` de base); los iconos
   son los del asistente (`assistant-icons.ts`). El TPV pasa a la disposición del
-  móvil también cuando su propia caja mide menos de 700 px (`NARROW_TILL` de `PosPage.vue`): el panel
+  móvil también cuando su propia caja mide menos de 700 px (`NARROW_TILL` de `useTillLayout.ts`): el panel
   acoplado desde 768 px dejaba la columna del catálogo en unos 90 px en una tableta de 834. Tests:
   `SpeakKey.test.ts`, `PosPage.phone.test.ts` y las e2e `tests/e2e/sale-speak.spec.ts` y
   `tests/e2e/sale-speak-microphone.spec.ts` (el micrófono denegado: Chrome lo bloquea con una opción de

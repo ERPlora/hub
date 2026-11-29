@@ -3,7 +3,9 @@
 import type { CustomerSnapshot } from '../../../../../customer/frontend/components/CustomerSearch.vue';
 import { click, flush, type MountOptions, mountSale, resultFrame } from '../../../__tests__/mount-sale';
 import { plain } from '../../../lib/format';
-import type { CompleteIn, PaymentMethodOut, PreviewOut, SaleOut, SettingsOut } from '../../../operations';
+import type { CompleteIn, PreviewOut } from '../../../operations/checkout';
+import type { SaleOut } from '../../../operations/sales';
+import type { PaymentMethodOut, SettingsOut } from '../../../operations/settings';
 import CheckoutPanel from '../CheckoutPanel.vue';
 import { method } from './methods';
 

@@ -3,7 +3,7 @@
 // (`cash_limit` of `sale.checkout.preview`): here they are only ordered, painted and picked.
 // Icons: registered ones only, the current product's. Its `ellipsis-horizontal-circle-outline` and Bizum's
 // brand mark wait in apps/sale/UI-REQUESTS.md («Cobro»).
-import type { PaymentMethodOut } from '../../operations';
+import type { PaymentMethodOut } from '../../operations/settings';
 
 type MethodLike = Pick<PaymentMethodOut, 'type' | 'name'>;
 

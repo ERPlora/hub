@@ -8,7 +8,7 @@ import { useTemplateRef } from 'vue';
 
 import { useUnsavedChanges } from '../../../../../base/frontend/lib/unsaved-changes';
 
-import type { SaleRow } from '../../operations';
+import type { SaleRow } from '../../operations/sales';
 import RefundForm from './RefundForm.vue';
 
 defineProps<{ sale: Pick<SaleRow, 'id' | 'number'> | null }>();

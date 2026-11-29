@@ -6,7 +6,7 @@ import { toastError } from '@erplora/ui/shell';
 import { computed, type Ref, shallowRef, watch } from 'vue';
 
 import { refusal } from '../../lib/refusal';
-import type { OrderOut } from '../../operations';
+import type { OrderOut } from '../../operations/orders';
 import { useT } from '../useT';
 
 /** Who serves; `id: null` = «me», whoever holds the session. */
