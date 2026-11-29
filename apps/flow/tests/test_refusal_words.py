@@ -5,20 +5,26 @@ the whole class, in English and in Spanish:
 
 - every recipe the business can turn on that fixes something: each condition of its «Only when…» and each datum its
   steps fix, taken off one by one;
-- every refusal the three places that word them have (``queries.problems``, ``queries.pinned`` and
-  ``services.flow_document``), each from a document that gets it: a refusal added there without its case here fails.
+- every text of Automations with a blank (every module of ``apps.flow``), each from what gets it through
+  ``flow.flow.create``, ``flow.flow.update`` or ``flow.flow.grant`` (or the assistant's ``flow.flow.check`` before
+  them). A text without a blank cannot show an internal name and is left out; the few with a blank that saving an
+  automation never says are left out below, each with why. A text added without its case or its reason fails.
 """
 
+import importlib
+import inspect
+import pkgutil
 import re
 
+import pydantic
 import pytest
 from django.utils import translation
 from django.utils.functional import Promise
-from live.errors import InvalidPayload
+from live.errors import InvalidPayload, PermissionDenied
 from live.operations import registry
 
+import apps.flow
 from apps.flow import phrasing, recipes
-from apps.flow.queries import pinned, problems
 from apps.flow.queries.catalog import grantable_operations, needs_a_person
 from apps.flow.services import flow_document
 from base import assistant as hub_assistant
@@ -45,6 +51,17 @@ def refused(name: str, data: dict, language: str) -> InvalidPayload:
     with translation.override(language), pytest.raises(InvalidPayload) as caught:
         run(name, data, ctx_for("hub_owner", language=language))
     return caught.value
+
+
+def refusals(name: str, data: dict, language: str, permissions: set[str] | None = None) -> list[str]:
+    """What saving or allowing ``data`` through the operation ``name`` is refused with, field by field: the screen
+    shows a refused input (``pydantic``) and a refused write alike."""
+    caller = ctx_for("hub_owner", language=language, permissions=permissions)
+    with translation.override(language), pytest.raises((InvalidPayload, PermissionDenied, pydantic.ValidationError)) as caught:
+        run(name, data, caller)
+    if isinstance(caught.value, pydantic.ValidationError):
+        return [error["msg"].removeprefix("Value error, ") for error in caught.value.errors()]
+    return list(caught.value.fields.values()) or [caught.value.message]
 
 
 # --- What the app of a recipe fixes ----------------------------------------------------------------------------------
@@ -104,7 +121,23 @@ def test_taking_off_what_an_app_fixes_is_refused_naming_it_in_words(language):
     assert {message: codes for message, codes in seen.items() if codes} == {}
 
 
-# --- Every other refusal of saving one ------------------------------------------------------------------------------
+# --- Every other text of Automations with a blank -----------------------------------------------------------------
+
+
+def worded_texts() -> dict[tuple[str, str], Promise]:
+    """Every text of Automations with a blank, by the module that writes it (``queries.problems``) and its name."""
+    found = {}
+    for info in pkgutil.walk_packages(apps.flow.__path__, "apps.flow."):
+        if ".tests" in info.name or ".migrations" in info.name:
+            continue
+        module = importlib.import_module(info.name)
+        source = inspect.getsource(module)
+        for name, value in vars(module).items():
+            written_here = isinstance(value, Promise) and re.search(rf"^{name} = _\(", source, re.MULTILINE)
+            with translation.override("en"):
+                if written_here and "%(" in str(value):
+                    found[(info.name.removeprefix("apps.flow."), name)] = value
+    return found
 
 
 def assistant(tools: list[str], pinned_data: dict | None = None) -> dict:
@@ -121,54 +154,90 @@ def not_for_the_assistant() -> str:
     )
 
 
-def granting(operations: list[str]) -> tuple[str, dict]:
-    return "flow.flow.grant", {"id": str(make_flow(grants=[]).id), "operations": operations}
+def granting(operations: list[str], permissions: set[str] | None = None) -> dict:
+    return {"op": "flow.flow.grant", "data": {"id": str(make_flow(grants=[]).id), "operations": operations}, "permissions": permissions}
 
 
-def creating(document: dict) -> tuple[str, dict]:
-    return "flow.flow.create", document
+def creating(document: dict) -> dict:
+    return {"op": "flow.flow.create", "data": document}
 
 
-#: Each refusal and what gets it: ``(module, constant)`` → the operation and its data. ``off`` turns Tasks off first.
+LATER = {"id": "s2", "kind": "query", "operation": "customer.customer.by_phone", "params": {"phone": "input.phone"}}
+
+#: Each text and what gets it: ``(module, name)`` → the operation, its data and, if not the owner's, the caller's
+#: permissions. Tasks is turned off first for the ones in ``OFF``.
 CASES = {
-    ("problems", "UNKNOWN_EVENT"): lambda: creating({"trigger": {"kind": "event", "event": "spa.sauna.heated"}, "steps": [TASK_STEP]}),
-    ("problems", "UNKNOWN_ACTION"): lambda: creating({"steps": [TASK_STEP | {"operation": "task.task.release_member"}]}),
-    ("problems", "OFF_EVENT"): lambda: creating({"trigger": {"kind": "event", "event": "task.task.created"}, "steps": []}),
-    ("problems", "OFF_ACTION"): lambda: creating({"steps": [TASK_STEP]}),
-    ("problems", "NOT_AN_ACTION"): lambda: creating({"steps": [TASK_STEP | {"operation": "customer.customer.detail"}]}),
-    ("problems", "NOT_A_READ"): lambda: creating({"steps": [TASK_STEP | {"kind": "query"}]}),
-    ("problems", "HIGH_RISK"): lambda: creating({"steps": [TASK_STEP | {"operation": "sale.order.void", "params": {}}]}),
-    ("problems", "ASK_FIRST_ONLY"): lambda: granting([CANCEL]),
-    ("problems", "NO_SECRET"): lambda: creating(
-        {"steps": [{"id": "s1", "kind": "http", "method": "GET", "url": "https://api.example.com/{{secret.SHOP_TOKEN}}"}]}
-    ),
-    ("problems", "BAD_HTTP_GRANT"): lambda: granting(["http:https://api.example.com/orders"]),
-    ("problems", "NOT_FOR_THE_ASSISTANT"): lambda: creating(assistant([not_for_the_assistant()])),
-    ("pinned", "PINNED_NOT_A_TOOL"): lambda: creating(assistant([CANCEL], {UPDATE: {"on_behalf_of": "input.customer"}})),
-    ("pinned", "PINNED_NO_INPUT"): lambda: creating(assistant([CANCEL], {CANCEL: {"customer_id": "input.customer"}})),
-    ("pinned", "PINNED_EMPTY"): lambda: creating(assistant([CANCEL], {CANCEL: {"on_behalf_of": ""}})),
-    ("flow_document", "PAST_DATE"): lambda: creating({"trigger": {"kind": "at", "at": "2020-01-01T09:00:00+00:00"}, "steps": [TASK_STEP]}),
+    ("queries.problems", "UNKNOWN_EVENT"): lambda: creating({"trigger": {"kind": "event", "event": "spa.sauna.heated"}, "steps": [TASK_STEP]}),
+    ("queries.problems", "UNKNOWN_ACTION"): lambda: creating({"steps": [TASK_STEP | {"operation": "task.task.release_member"}]}),
+    ("queries.problems", "OFF_EVENT"): lambda: creating({"trigger": {"kind": "event", "event": "task.task.created"}, "steps": []}),
+    ("queries.problems", "OFF_ACTION"): lambda: creating({"steps": [TASK_STEP]}),
+    ("queries.problems", "NOT_AN_ACTION"): lambda: creating({"steps": [TASK_STEP | {"operation": "customer.customer.detail"}]}),
+    ("queries.problems", "NOT_A_READ"): lambda: creating({"steps": [TASK_STEP | {"kind": "query"}]}),
+    ("queries.problems", "HIGH_RISK"): lambda: creating({"steps": [TASK_STEP | {"operation": "sale.order.void", "params": {}}]}),
+    ("queries.problems", "ASK_FIRST_ONLY"): lambda: granting([CANCEL]),
+    ("queries.problems", "BAD_HTTP_GRANT"): lambda: granting(["http:https://api.example.com/orders"]),
+    ("queries.problems", "NOT_FOR_THE_ASSISTANT"): lambda: creating(assistant([not_for_the_assistant()])),
+    ("queries.pinned", "PINNED_NOT_A_TOOL"): lambda: creating(assistant([CANCEL], {UPDATE: {"on_behalf_of": "input.customer"}})),
+    ("queries.pinned", "PINNED_NO_INPUT"): lambda: creating(assistant([CANCEL], {CANCEL: {"customer_id": "input.customer"}})),
+    ("queries.pinned", "PINNED_EMPTY"): lambda: creating(assistant([CANCEL], {CANCEL: {"on_behalf_of": ""}})),
+    ("schemas.fields", "BAD_PATH"): lambda: creating({"steps": [{"id": "s1", "kind": "condition", "when": {"secret.SHOP_TOKEN": {"eq": 1}}}]}),
+    ("schemas.fields", "DUPLICATE_STEP"): lambda: creating({"steps": [TASK_STEP, TASK_STEP]}),
+    ("schemas.fields", "STEP_READS_LATER"): lambda: creating({"steps": [TASK_STEP | {"params": {"title": "{{steps.s2.id}}"}}, LATER]}),
+    ("schemas.fields", "CALL_ONLY"): lambda: creating({"steps": [TASK_STEP | {"params": {"title": "{{secret.SHOP_TOKEN}}"}}]}),
+    ("services.writes", "GRANT_BEYOND_CALLER"): lambda: granting(["task.task.create"], {"flow.view", "flow.manage"}),
 }
+#: A step that reads a datum of a step the automation no longer has: as the screens name it, its datum alone.
+GONE = {"op": "flow.flow.create", "data": {"steps": [TASK_STEP | {"params": {"title": "{{steps.s7.total}}"}}]}}
 #: The ones the walk of the recipes gets.
-WALKED = {("flow_document", "FIXED_CLAUSE"), ("flow_document", "FIXED_PIN")}
-OFF = {("problems", "OFF_EVENT"), ("problems", "OFF_ACTION")}
-MODULES = {"problems": problems, "pinned": pinned, "flow_document": flow_document}
+WALKED = {("services.flow_document", "FIXED_CLAUSE"), ("services.flow_document", "FIXED_PIN")}
+OFF = {("queries.problems", "OFF_EVENT"), ("queries.problems", "OFF_ACTION")}
+#: Texts with a blank that saving an automation or allowing it something never says, by module, and why.
+NEVER_WHEN_SAVING = {
+    "queries.reasons": "what a run says when it stops: test_reason_language.py and the History's tests keep them in words",
+    "queries.questions": "the card of a question waiting for a yes, named with the action's words",
+    "services.questions": "answering a question: it names the action with its words",
+    "queries.runs": "resuming a run: its blank is a number of days",
+    "recipes": "why an app's recipe is set aside: its blanks hold the app's own mistake, and test_recipes.py keeps every "
+    "recipe an app brings offered, never set aside",
+    "services.stored_secrets": "the secrets of «Call another system»: its blank is the name the person gave the secret",
+}
+#: Refusals whose blank only holds what the person wrote, never one of our names: there are no other words for it.
+THE_PERSONS_OWN = {
+    ("schemas.fields", "BAD_HEADER"): "the name of a header of a call",
+    ("schemas.fields", "KEY_IN_STEP"): "the name of a header of a call",
+    ("schemas.fields", "BAD_OPERATOR"): "a way of comparing that is none of ours",
+    ("schemas.fields", "STEP_READS_NOTHING"): "what they wrote between braces, which is no datum",
+    ("queries.problems", "NO_SECRET"): "the name of a secret",
+    ("queries.flows", "AMBIGUOUS_FLOW"): "what they looked for and the names of their automations",
+}
+#: Not a refusal: the name a copy takes, from the name the person wrote.
+NOT_A_REFUSAL = {("services.flows", "COPY_OF")}
 
 
-def test_every_refusal_of_saving_one_has_its_case_here():
-    worded = {(label, name) for label, module in MODULES.items() for name, value in vars(module).items() if isinstance(value, Promise)}
-    assert worded == set(CASES) | WALKED
+def test_every_text_with_a_blank_has_its_case_or_why_it_has_none():
+    texts = set(worded_texts())
+    left_out = {key for key in texts if key[0] in NEVER_WHEN_SAVING} | set(THE_PERSONS_OWN) | NOT_A_REFUSAL
+    assert texts - left_out == set(CASES) | WALKED
+    assert set(THE_PERSONS_OWN) | NOT_A_REFUSAL <= texts
+    assert {key[0] for key in texts if key[0] in NEVER_WHEN_SAVING} == set(NEVER_WHEN_SAVING)
 
 
 @pytest.mark.parametrize("language", LANGUAGES)
 @pytest.mark.parametrize("case", sorted(CASES), ids="{0[0]}.{0[1]}".format)
-def test_every_refusal_of_saving_one_names_what_it_speaks_of_in_words(case, language, django_capture_on_commit_callbacks):
+def test_every_refusal_names_what_it_speaks_of_in_words(case, language, django_capture_on_commit_callbacks):
     if case in OFF:
         with django_capture_on_commit_callbacks(using=current_alias(), execute=True):
             run("base.app.disable", {"app": "task"})
-    name, data = CASES[case]()
-    error = refused(name, data, language)
-    label, constant = case
+    asked = CASES[case]()
+    said = refusals(asked["op"], asked["data"], language, asked.get("permissions"))
     with translation.override(language):
-        assert any(worded_as(getattr(MODULES[label], constant), message) for message in error.fields.values()), error.fields
-    assert {field: internal_codes_in(message) for field, message in error.fields.items() if internal_codes_in(message)} == {}
+        assert any(worded_as(worded_texts()[case], message) for message in said), said
+    assert {message: internal_codes_in(message) for message in said if internal_codes_in(message)} == {}
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_a_datum_of_a_step_it_no_longer_has_is_named_by_its_words(language):
+    said = refusals(GONE["op"], GONE["data"], language)
+    total = phrasing.field_label("total", phrasing.Phrasing(language))
+    assert any(f"«{total}»" in message for message in said), said
+    assert {message: internal_codes_in(message) for message in said if internal_codes_in(message)} == {}

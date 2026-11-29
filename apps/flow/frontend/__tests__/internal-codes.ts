@@ -1,6 +1,6 @@
 // What a screen of Automations must never show a person: the name an operation or an event has inside the Hub
 // («task.task.create», «sale.sale.completed»), the id of a step («s4»), a name in snake case («in_progress»), the name
-// of a permission to call another system («http:https://…»), the path of a datum («input.by_customer») or the values
+// of a permission to call another system («http:https://…»), the path of a datum («input.by_customer», «secret.SHOP_TOKEN») or the values
 // of a closed list as they are kept («low, medium, high, urgent»; in a field of a form, «high» or «true»). Each of them
 // has its words. The tests of the screens and the browser walks of
 // Automations share it, so a new screen or a new line that shows one fails, whatever the site.
@@ -16,6 +16,8 @@ export interface CatalogNames {
 /** A name of three dotted parts, as operations and events are named; a host («api.example.com») is one too. */
 const DOTTED = /(?<![\p{L}\p{N}_.])[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*){2}(?![\p{L}\p{N}_]|\.[\p{L}\p{N}])/gu;
 const DATA_PATH = /(?<![\p{L}\p{N}_.@/-])(?:input|steps)(?:\.[A-Za-z_][A-Za-z0-9_]*)+/gu;
+/** A secret named as a path; written between braces it is the way to write one, not a name on view. */
+const SECRET_PATH = /(?<![\p{L}\p{N}_.@/{-])secret\.[A-Za-z_][A-Za-z0-9_]*/gu;
 const STEP_ID = /(?<![\p{L}\p{N}_.-])s\d+(?![\p{L}\p{N}_])/gu;
 const SNAKE = /(?<![\p{L}\p{N}_.@/-])[a-z][a-z0-9]*(?:_[a-z0-9]+)+(?![\p{L}\p{N}_@])/gu;
 const CALL_GRANT = /http:https?:\/\//gu;
@@ -37,10 +39,14 @@ export function catalogNames(catalog: CatalogShape): CatalogNames {
 export function internalCodesIn(text: string, names: CatalogNames): string[] {
   const known = new Set([...names.operations, ...names.events]);
   const found: string[] = [];
-  const unpathed = text.replace(DATA_PATH, (path) => {
-    found.push(path);
-    return ' ';
-  });
+  const unpathed = [DATA_PATH, SECRET_PATH].reduce(
+    (rest, pattern) =>
+      rest.replace(pattern, (path) => {
+        found.push(path);
+        return ' ';
+      }),
+    text,
+  );
   // A dotted name is internal if the catalog has it or a part of it is in snake case; a host is neither.
   const rest = unpathed.replace(DOTTED, (name) => {
     if (!known.has(name) && !name.includes('_')) return name;

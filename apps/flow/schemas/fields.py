@@ -10,7 +10,7 @@ from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 from pydantic import AfterValidator, ConfigDict, StringConstraints, ValidationInfo
 
-from apps.flow import document
+from apps.flow import document, phrasing
 from apps.flow.models import NAME_MAX_LENGTH, QUESTION_ROLES, Draft, FlowRun
 from base.schemas.assistant import names
 
@@ -28,7 +28,7 @@ BAD_PATH = _("«%(path)s» is no data of this automation.")
 BAD_OPERATOR = _("«%(op)s» is no way of comparing.")
 NO_COMPARISON = _("Add at least one comparison.")
 FILTER_INPUT_ONLY = _("«Only when…» reads only what the event brings (input.…).")
-DUPLICATE_STEP = _("Two steps have the id «%(id)s».")
+DUPLICATE_STEP = _("Steps %(first)s and %(second)s have the same id.")
 STEP_READS_NOTHING = _(
     "Step %(n)s reads «%(path)s», which is no data of this automation."
 )
@@ -106,7 +106,7 @@ D_CONDITION = (
 def _condition(value: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
     for path, comparisons in value.items():
         if not document.is_path(path):
-            raise ValueError(str(BAD_PATH) % {"path": path})
+            raise ValueError(str(BAD_PATH) % {"path": phrasing.path_label(path, phrasing.current())})
         if not comparisons:
             raise ValueError(str(NO_COMPARISON))
         for operator in comparisons:

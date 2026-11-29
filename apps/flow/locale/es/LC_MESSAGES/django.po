@@ -288,8 +288,8 @@ msgstr "Añade al menos una condición."
 msgid "«Only when…» reads only what the event brings (input.…)."
 msgstr "«Solo cuando…» solo lee lo que trae el aviso (input.…)."
 
-msgid "Two steps have the id «%(id)s»."
-msgstr "Dos pasos tienen el id «%(id)s»."
+msgid "Steps %(first)s and %(second)s have the same id."
+msgstr "Los pasos %(first)s y %(second)s tienen el mismo id."
 
 msgid "Step %(n)s reads «%(path)s», which is no data of this automation."
 msgstr "El paso %(n)s lee «%(path)s», que no es un dato de esta automatización."

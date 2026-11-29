@@ -95,7 +95,7 @@ def test_only_what_the_caller_may_do_is_granted():
     with pytest.raises(PermissionDenied) as refused:
         run("flow.flow.grant", {"id": str(flow.id), "operations": ["task.task.create"]}, only_flow)
     assert refused.value.fields == {
-        "operations.0": "You cannot allow what you may not do yourself: «task.task.create»."
+        "operations.0": "You cannot allow what you may not do yourself: «Create a task»."
     }
     with_tasks = ctx_for(permissions={"flow.view", "flow.manage", "task.add"})
     assert run("flow.flow.grant", {"id": str(flow.id), "operations": ["task.task.create"]}, with_tasks).grants == [

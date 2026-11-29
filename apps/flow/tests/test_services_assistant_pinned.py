@@ -299,10 +299,10 @@ def test_fixed_data_of_a_tool_it_may_not_use_is_not_saved_on_a_change_either():
 @pytest.mark.parametrize(
     ("value", "message"),
     [
-        ("steps.s2.id", "Step 1 reads «steps.s2.id», which no earlier step leaves."),
-        ("{{steps.s2.id}}", "Step 1 reads «steps.s2.id», which no earlier step leaves."),
-        ("steps.s1.text", "Step 1 reads «steps.s1.text», which no earlier step leaves."),
-        ("{{secret.KEY}}", "Step 1 reads «secret.KEY»: a secret or the call's key only go in «Call another system»."),
+        ("steps.s2.id", "Step 1 reads «2. Find a customer by phone › Id», which no earlier step leaves."),
+        ("{{steps.s2.id}}", "Step 1 reads «2. Find a customer by phone › Id», which no earlier step leaves."),
+        ("steps.s1.text", "Step 1 reads «1. Ask the assistant: Help the guest “Name” › Text», which no earlier step leaves."),
+        ("{{secret.KEY}}", "Step 1 reads «Secret “KEY”»: a secret or the call's key only go in «Call another system»."),
     ],
 )
 def test_a_fixed_datum_reads_only_the_data_the_prompt_may_read(value, message):

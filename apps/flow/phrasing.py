@@ -154,9 +154,12 @@ def path_label(path: str, p: Phrasing) -> str:
         return _fill(p.words["picker"]["secret"], name=rest[0])
     if path == "run.idempotency_key":
         return p.words["picker"]["idempotencyKey"]
-    index = next((i for i, step in enumerate(p.steps) if rest and step.get("id") == rest[0]), None)
-    if root != "steps" or len(rest) < 2 or index is None or p.steps[index].get("kind") in ("condition", "delay"):
+    if root != "steps" or len(rest) < 2:
         return path
+    index = next((i for i, step in enumerate(p.steps) if step.get("id") == rest[0]), None)
+    if index is None or p.steps[index].get("kind") in ("condition", "delay"):
+        # A step the automation no longer has (or one that leaves nothing): its datum alone.
+        return " › ".join(field_label(part, p) for part in rest[1:])
     step = p.steps[index]
     named = step.get("kind") in ("http", "ask", "assistant")
     what = describe_step(step, p) if named else action_words(step.get("operation", ""), p)

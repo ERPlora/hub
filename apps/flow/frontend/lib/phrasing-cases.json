@@ -55,7 +55,7 @@
       "steps": [{ "id": "s1", "kind": "command", "operation": "task.task.create", "params": {} }],
       "said": "Ask: Close “1. Create a task › Number” with “Secret “API_KEY””?"
     },
-    { "language": "en", "step": { "id": "s5", "kind": "ask", "title": "Close {{steps.s9.id}}?" }, "said": "Ask: Close “steps.s9.id”?" },
+    { "language": "en", "step": { "id": "s5", "kind": "ask", "title": "Close {{steps.s9.id}}?" }, "said": "Ask: Close “Id”?" },
     { "language": "en", "step": { "id": "s5", "kind": "ask", "title": "" }, "said": "Ask someone first" },
     { "language": "en", "step": { "id": "s6", "kind": "assistant", "prompt": "input.customer_name" }, "said": "Ask the assistant: “Customer name”" },
     { "language": "es", "step": { "id": "s6", "kind": "assistant", "prompt": "Resume {{input.customer.name}}" }, "said": "Pedírselo al asistente: Resume «Cliente › Nombre»" },

@@ -124,7 +124,8 @@ describe('events and actions in words', () => {
     expect(pathLabel('input.customer_name', steps, CATALOG, phrasing())).toBe('Customer name');
     expect(pathLabel('input.customer.name', steps, CATALOG, phrasing())).toBe('Customer › Name');
     expect(pathLabel('steps.s1.number', steps, CATALOG, phrasing())).toBe('1. Create a task › Number');
-    expect(pathLabel('steps.s9.id', steps, CATALOG, phrasing())).toBe('steps.s9.id');
+    // A step the automation no longer has: its datum alone, never its path.
+    expect(pathLabel('steps.s9.id', steps, CATALOG, phrasing())).toBe('Id');
   });
 
   it('a datum a step leaves inside another says the object it is in, in both languages (FLOW-F11, hub#963)', () => {
