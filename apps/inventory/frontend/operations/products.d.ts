@@ -1,0 +1,134 @@
+// Types of apps/inventory/schemas/products.py for the SDK; what they follow, in ./fields.d.ts.
+import type { AllergenCode } from '@erplora/ui/components';
+import type { Page } from '../../../../frontend/sdk-types';
+import type { DecimalIn, DeletedOut, PageIn, ProductRefIn, ProductStatus, ProductType, Sorted, UnitCode } from './fields';
+
+export interface ProductFiltersIn {
+  search?: string;
+  name?: string;
+  sku?: string;
+  price_min?: number;
+  price_max?: number;
+  stock_min?: DecimalIn;
+  stock_max?: DecimalIn;
+  status?: ProductStatus;
+  /** On sale in the till (active and not sold out); with `include_sold_out`, the active switch alone. */
+  is_active?: boolean;
+  include_sold_out?: boolean;
+  needs_tax_setup?: boolean;
+  tracks_stock?: boolean;
+  category_id?: string;
+  category?: string;
+  product_type?: ProductType;
+  sort?: Sorted<'name' | 'sku' | 'price' | 'stock' | 'created_at'>;
+}
+
+export interface ProductListIn extends PageIn, ProductFiltersIn {}
+
+export interface ForSaleListIn extends PageIn {
+  search?: string;
+}
+
+/** INVENTORY-F29: true marks it sold out («86»), false puts it back on sale. */
+export interface ProductSoldOutIn extends ProductRefIn {
+  sold_out: boolean;
+}
+
+export interface ProductIn {
+  name: string;
+  sku: string;
+  price: number;
+  tax_category_key: string;
+  cost?: number;
+  initial_stock?: DecimalIn;
+  /** `null` takes the business's default from the settings. */
+  low_stock_threshold?: DecimalIn | null;
+  ean13?: string | null;
+  description?: string;
+  product_type?: ProductType;
+  unit?: UnitCode;
+  price_quantity?: DecimalIn;
+  pricing_unit?: UnitCode | null;
+  /** `null` follows the business's setting. */
+  track_stock?: boolean | null;
+  category_ids?: string[];
+  allergens?: AllergenCode[];
+  /** Absent: active. An inactive one stays out of the till until it is activated. */
+  is_active?: boolean;
+}
+
+/** Only the fields sent change; the SKU, the type and the stock are not editable. */
+export interface ProductPatchIn extends ProductRefIn {
+  name?: string;
+  price?: number;
+  cost?: number;
+  low_stock_threshold?: DecimalIn;
+  /** An empty text removes it. */
+  ean13?: string;
+  description?: string;
+  tax_category_key?: string;
+  is_active?: boolean;
+  unit?: UnitCode;
+  price_quantity?: DecimalIn;
+  pricing_unit?: UnitCode;
+  track_stock?: boolean;
+  /** All of its categories: replaces the ones it had. */
+  category_ids?: string[];
+  allergens?: AllergenCode[];
+}
+
+export interface SaleProductOut {
+  id: string;
+  name: string;
+  description: string;
+  sku: string;
+  product_type: ProductType;
+  /** Cents, per `price_quantity` of `pricing_unit`. */
+  price: number;
+  cost: number | null;
+  tax_category_id: string | null;
+  tax_category_key: string | null;
+  needs_tax_setup: boolean;
+  unit: UnitCode;
+  price_quantity: string;
+  pricing_unit: UnitCode;
+  /** Whether stock control applies to it now. */
+  tracks_stock: boolean;
+  allergens: AllergenCode[];
+  /** `catalog:<folder>/<name>`, `file:inventory/products/<uuid7 hex>.webp` or `''`. The server
+   *  always sends both; optional only so that the products other apps' tests typed before them still compile. */
+  image?: string;
+  /** `/p/catalog/…` or `/p/media/<hub>/…`; `''`: none, show the initials (INVENTORY-F32). */
+  image_url?: string;
+}
+
+export interface ProductOut extends SaleProductOut {
+  ean13: string | null;
+  stock: string;
+  low_stock_threshold: string;
+  /** Its own decision; `null` follows the business. */
+  track_stock: boolean | null;
+  is_active: boolean;
+  /** Sold out («86», INVENTORY-F29): active, but the till does not offer it. The server always sends it;
+   *  optional only so that the products other apps' tests typed before it still compile. */
+  is_sold_out?: boolean;
+  category_ids: string[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ProductsOut {
+  rows: ProductOut[];
+}
+
+declare module '@erplora/ui/sdk' {
+  interface Operations {
+    'inventory.product.list': { input: ProductListIn; output: Page<ProductOut> };
+    'inventory.product.get': { input: ProductRefIn; output: ProductOut };
+    'inventory.product.list_for_sale': { input: ForSaleListIn; output: Page<SaleProductOut> };
+    'inventory.product.create': { input: ProductIn; output: ProductOut };
+    'inventory.product.update': { input: ProductPatchIn; output: ProductOut };
+    'inventory.product.delete': { input: ProductRefIn; output: DeletedOut };
+    'inventory.product.set_sold_out': { input: ProductSoldOutIn; output: ProductOut };
+  }
+}
