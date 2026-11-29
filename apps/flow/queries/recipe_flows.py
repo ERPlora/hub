@@ -3,11 +3,12 @@ business built from each."""
 
 from django.utils import translation
 from live.context import OperationContext
-from live.operations import operation
+from live.operations import INTERNAL, operation
 
 from apps.flow import document, recipes
 from apps.flow.models import Flow
-from apps.flow.schemas.recipe_flows import RecipeListIn, RecipeListOut
+from apps.flow.phrasing import action_words, current
+from apps.flow.schemas.recipe_flows import RecipeCardOut, RecipeListIn, RecipeListOut, RecipeRefIn
 
 from .flows import live_flows
 from .reads import VIEW
@@ -39,7 +40,10 @@ def recipe_flow(ref: str, *, lock: bool = False) -> Flow | None:
         "description": "The ready-made automations the active apps bring («fill the gap when a customer cancels»), "
         "with what each one does, the permissions it asks for and why, and, when it was turned on here, its "
         "automation, whether it is on, whether its app brings a newer version and what a repair would add; "
-        "and the ones this business cannot use, with why."
+        "and the ones this business cannot use, with why. When one does what was asked, turn it on with "
+        "`flow.recipe.enable`, never a copy of it with `flow.flow.create` or `flow.draft.propose`. Whether one built "
+        "here lacks what its app brings today is its `installed`, never a guess: `flow.recipe.repair` writes down "
+        "what a repair adds and `flow.recipe.restore` gives it its app's version back."
     },
 )
 def list_recipes(ctx: OperationContext, data: RecipeListIn) -> dict:
@@ -91,3 +95,23 @@ def list_recipes(ctx: OperationContext, data: RecipeListIn) -> dict:
             for item in set_aside
         ]
     return {"recipes": rows, "set_aside": aside}
+
+
+@operation(
+    "flow.recipe.get",
+    kind="query",
+    permission=VIEW,
+    input=RecipeRefIn,
+    output=RecipeCardOut,
+    ai=INTERNAL,
+)
+def recipe_card(ctx: OperationContext, data: RecipeRefIn) -> dict:
+    """A ready-made automation by its name, what it does and each permission it asks for with why, as its card on the
+    screen says them: what the assistant's card shows of it; no route and no assistant tool."""
+    recipe = recipes.find(ctx.scope, data.recipe)
+    reasons = recipes.reasons(recipe, ctx.language)
+    said = recipes.words(recipe, ctx.language)
+    with translation.override(ctx.language):
+        words = current()
+        grants = [f"{action_words(name, words)} — {reasons[name]}" for name in recipes.grants(recipe)]
+    return {"name": said["name"], "summary": said["summary"], "grants": grants}
