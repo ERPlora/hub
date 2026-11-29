@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { SHELL_BACK_EVENT } from '../../../../base/frontend/lib/system-back';
 import { click, settle } from '../__tests__/mount-sale';
 import { freshEachTest, setup, TWO } from '../__tests__/pos-page';
+import { stubResizeObserver } from '../__tests__/resize-observer';
 import { preview } from '../components/pos/__tests__/fixtures';
 
 freshEachTest();
@@ -79,38 +80,14 @@ describe('PosPage: the phone', () => {
   // left beside it is too narrow for the catalogue and the check side by side, whatever the window's width.
   it('a till narrower than the catalogue and the check need (beside the docked assistant) is laid out as on a phone', async () => {
     vi.stubGlobal('matchMedia', (query: string) => ({ matches: false, media: query, addEventListener: () => {}, removeEventListener: () => {} }));
-    class Observer {
-      static all = new Set<Observer>();
-      static width = 1000;
-      targets: Element[] = [];
-      constructor(private readonly callback: ResizeObserverCallback) {
-        Observer.all.add(this);
-      }
-      observe(target: Element) {
-        this.targets.push(target);
-        this.fire();
-      }
-      unobserve(target: Element) {
-        this.targets = this.targets.filter((t) => t !== target);
-      }
-      // A real observer observes again after `disconnect`.
-      disconnect() {
-        this.targets = [];
-      }
-      fire() {
-        const entries = this.targets.map((target) => ({ target, contentRect: { width: Observer.width } }));
-        this.callback(entries as unknown as ResizeObserverEntry[], this as unknown as ResizeObserver);
-      }
-    }
-    vi.stubGlobal('ResizeObserver', Observer);
+    const till = stubResizeObserver();
     const s = await setup({ locale: 'es' });
     const drawer = () => s.find('pos-cart-drawer');
     expect(s.find('pos-till').classes()).not.toContain('pos-till--phone');
     await click(s.find('pos-cart-fab').element);
     expect(drawer().attributes('role')).toBeUndefined();
 
-    Observer.width = 450;
-    for (const observer of Observer.all) observer.fire();
+    till.resize(450);
     await settle();
     expect(s.find('pos-till').classes()).toContain('pos-till--phone');
     await click(s.find('pos-cart-fab').element);

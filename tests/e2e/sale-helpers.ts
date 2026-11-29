@@ -84,7 +84,7 @@ export async function newestSaleOf(context: BrowserContext, sku: string): Promis
 }
 
 /** When the till is a phone's: the catalogue alone and the check a drawer behind the cart button. The rule of
- *  `apps/sale/frontend/pages/PosPage.vue` (`PHONE`, `NARROW_TILL`): this window, or a till narrower than that. */
+ *  Sales' `useTillLayout.ts` (`PHONE`, `NARROW_TILL`): this window, or a till narrower than that. */
 const TILL_PHONE = { media: '(max-width: 820px), (max-height: 500px)', narrowerThan: 700 };
 
 /** The till (`/sale/pos`) painted: its frame, and its grid's first product or its empty state. */
