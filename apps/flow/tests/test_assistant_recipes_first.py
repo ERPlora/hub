@@ -122,3 +122,8 @@ def test_the_card_of_turning_one_on_says_what_it_does_and_what_it_may_do(languag
         assert action_label(registry[grant], language) in text
         assert reasons[grant] in text
     assert internal_codes_in(text) == []
+
+
+def test_the_card_of_turning_on_one_no_app_brings_here_is_not_drawn_blind():
+    refused, shown = assistant.cards.preview(owner("es"), get(ENABLE), {"recipe": "ghost/nothing"})
+    assert (refused.outcome, refused.code, shown) == ("error", recipes.NOT_FOUND, None)

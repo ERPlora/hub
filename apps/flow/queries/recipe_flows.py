@@ -42,8 +42,8 @@ def recipe_flow(ref: str, *, lock: bool = False) -> Flow | None:
         "automation, whether it is on, whether its app brings a newer version and what a repair would add; "
         "and the ones this business cannot use, with why. When one does what was asked, turn it on with "
         "`flow.recipe.enable`, never a copy of it with `flow.flow.create` or `flow.draft.propose`. Whether one built "
-        "here lacks what its app brings today is its `installed`, never a guess: `flow.recipe.repair` writes down "
-        "what a repair adds and `flow.recipe.restore` gives it its app's version back."
+        "here lacks what its app brings today is its `installed`, never a guess: `flow.recipe.repair` adds what a "
+        "repair would add and `flow.recipe.restore` gives it its app's version back."
     },
 )
 def list_recipes(ctx: OperationContext, data: RecipeListIn) -> dict:
