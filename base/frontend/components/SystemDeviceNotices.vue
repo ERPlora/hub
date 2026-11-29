@@ -6,7 +6,7 @@
 // answers, so a browser, a computer or an Android with nothing to turn on never shows it, not even for a frame.
 import { InlineFeedback, StatusPill } from '@erplora/ui/components';
 import { IonButton, IonSpinner } from '@ionic/vue';
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 
 import { askForNotices, type NoticeState, noticesTurnedOn, openAppSettings, readNotices } from '../lib/device-notice-permission';
 import { HEALTH_PILLS } from '../lib/home-health';
@@ -48,6 +48,13 @@ const openSettings = () =>
   busy(async () => {
     settingsMissing.value = !(await openAppSettings());
   });
+
+/** Asked from this card and still off, the button opens the system settings; before, it asks Android. */
+const action = computed(() =>
+  asked.value
+    ? { id: 'open-settings', label: t('base.system.deviceNotices.openSettings'), run: openSettings }
+    : { id: 'turn-on', label: t('base.system.deviceNotices.turnOn'), run: turnOn },
+);
 
 async function backInFront(): Promise<void> {
   if (document.visibilityState === 'visible') show(await readNotices());
@@ -94,9 +101,9 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', backInFro
       </p>
       <div class="settings-card__actions">
         <IonButton
-          :data-testid="asked ? 'system-device-notices-open-settings' : 'system-device-notices-turn-on'"
+          :data-testid="`system-device-notices-${action.id}`"
           :disabled="pending"
-          @click="asked ? openSettings() : turnOn()"
+          @click="action.run"
         >
           <IonSpinner
             v-if="pending"
@@ -104,7 +111,7 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', backInFro
             name="crescent"
             data-testid="system-device-notices-pending"
           />
-          {{ asked ? t('base.system.deviceNotices.openSettings') : t('base.system.deviceNotices.turnOn') }}
+          {{ action.label }}
         </IonButton>
       </div>
       <InlineFeedback
