@@ -6,7 +6,7 @@ import { Combo, type ComboOption } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
-import type { CategoryRowOut } from '../operations';
+import type { CategoryRowOut } from '../operations/categories';
 import { click, ionValue, mountTax, settle } from '../__tests__/mount-tax';
 import AliasCreateModal from './AliasCreateModal.vue';
 

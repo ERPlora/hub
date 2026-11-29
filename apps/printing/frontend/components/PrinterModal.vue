@@ -18,7 +18,8 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 import { useT } from '../composables/useT';
 import type { PrinterDraft } from '../lib/discovery';
 import { refusal } from '../lib/refusal';
-import type { PaperWidth, PrinterKind, PrinterOut, Usage } from '../operations';
+import type { PaperWidth, PrinterKind, Usage } from '../operations/fields';
+import type { PrinterOut } from '../operations/printers';
 import PrintingNameField from './PrintingNameField.vue';
 
 // `draft`: a printer «Search printers» found (PRINTING-F02), for a new one: its name, connection, address

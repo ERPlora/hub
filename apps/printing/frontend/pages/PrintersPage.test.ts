@@ -20,7 +20,7 @@ import {
 import DiscoverPrintersModal from '../components/DiscoverPrintersModal.vue';
 import PrinterModal from '../components/PrinterModal.vue';
 import QueueSummary from '../components/QueueSummary.vue';
-import type { PrinterOut } from '../operations';
+import type { PrinterOut } from '../operations/printers';
 import PrintersPage from './PrintersPage.vue';
 import en from '../locale/en.json';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';

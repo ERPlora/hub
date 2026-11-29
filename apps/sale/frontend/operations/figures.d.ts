@@ -1,5 +1,5 @@
 // Types of apps/sale/schemas/figures.py for the SDK; what they follow, in ./fields.d.ts.
-import type { TerritoryTaxKind } from '../../../tax/frontend/operations';
+import type { TerritoryTaxKind } from '../../../tax/frontend/operations/jurisdiction';
 
 export interface PeriodIn {
   date_from?: string;
