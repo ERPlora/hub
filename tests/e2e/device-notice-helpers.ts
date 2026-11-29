@@ -4,7 +4,10 @@ import { expect, type Page } from '@playwright/test';
 
 /** How the simulated app answers what the listening with the screen off asks (HUB_APP-F26, hub#836). */
 export interface NativeAppOptions {
-  /** Android's answer about the notices (`check_permissions`); without it the app answers nothing, as before. */
+  /**
+   * Android's answer about the notices (`check_permissions`); without it the app answers nothing, as before. A test
+   * changes it on the page with `window.__notices`, as a person does in the system settings.
+   */
   notices?: boolean;
   /** An app without `keep_listening` (the 1.1.34): Tauri refuses the command, as its ACL does. */
   withoutKeepListening?: boolean;
@@ -21,6 +24,7 @@ export function nativeApp(options: NativeAppOptions = {}): void {
   win.__told = 0;
   win.__kept = null;
   win.__waits = [];
+  win.__notices = options.notices;
   const setItem = Storage.prototype.setItem;
   Storage.prototype.setItem = function (key: string, value: string) {
     if (key === 'erplora.notices.told') win.__told = (win.__told as number) + 1;
@@ -31,8 +35,8 @@ export function nativeApp(options: NativeAppOptions = {}): void {
       invoke: async (command: string, args?: unknown) => {
         (win.__asked as unknown[]).push([command, args ?? null]);
         (win.__nativeCall as ((command: string, args: unknown) => unknown) | undefined)?.(command, args ?? null);
-        if (command === 'plugin:erplora-android|check_permissions' && options?.notices !== undefined) {
-          return { 'android.permission.POST_NOTIFICATIONS': options.notices };
+        if (command === 'plugin:erplora-android|check_permissions' && win.__notices !== undefined) {
+          return { 'android.permission.POST_NOTIFICATIONS': win.__notices };
         }
         if (command === 'plugin:erplora-android|keep_listening' && options?.withoutKeepListening) {
           throw 'erplora-android.keep_listening not allowed. Command not found';
