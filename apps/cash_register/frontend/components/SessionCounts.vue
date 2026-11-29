@@ -8,7 +8,7 @@ import { computed } from 'vue';
 import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
 import { formatMoney, useBusinessMoney } from '../lib/money';
-import type { CountOut } from '../operations';
+import type { CountOut } from '../operations/counts';
 
 const props = defineProps<{ sessionId: string }>();
 

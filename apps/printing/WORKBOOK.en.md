@@ -478,7 +478,7 @@ If it fails: "A bill has lines to charge for: this one has none.".
 Involved: SALE-F15, PRINTING-F22
 
 ### PRINTING-F10 Print the order in the kitchen and at the bar
-<!-- from WORKBOOK.md sha256:29d603b15434 -->
+<!-- from WORKBOOK.md sha256:44a0a2950e4c -->
 Status: done
 Actor: employee
 Screen: Sell (from Sales)
@@ -488,8 +488,8 @@ Steps:
 2. Kitchen opens the order and asks Printing for one sheet per printer: the dishes of each station, by their
    role ("Kitchen" or "Bar") or by the station's own printer (KITCHEN-F08).
 3. Each sheet goes into the queue of the printer of its role with the table, the number, the round, the
-   waiter and its dishes, each one with its extras (one line each) and its note; the device
-   takes it out (PRINTING-F18).
+   waiter and its dishes, each one with its extras (one line each) and its note, all of it in the
+   business's language, whoever sends the order (KITCHEN-F08); the device takes it out (PRINTING-F18).
 In: the order from Kitchen (table, waiter, round and dishes).
 Out: one job per printer in the Printing queue.
 If it fails: the order is not diverted to the receipt printer. If no active printer has its role, Kitchen

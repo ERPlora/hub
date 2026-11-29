@@ -9,7 +9,7 @@ import type { Component } from 'vue';
 
 import { mountCash } from '../__tests__/mount-cash-register';
 import { plain } from '../lib/money';
-import type { MovementRow } from '../operations';
+import type { MovementRow } from '../operations/movements';
 import SessionLines from './SessionLines.vue';
 
 const OP = 'cash_register.movement.list';

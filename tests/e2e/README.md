@@ -42,6 +42,7 @@ una línea de import; lo que no importa ninguno de ellos está en los demás mó
 | `demo-items.ts` | los elementos de la app de demo: crearlos y leerlos por la API, y la lista |
 | `dev-server.ts` | el `runserver` y su Vite: si contestan, quién escucha en un puerto y arrancarlo otra vez |
 | `topbar.ts` | la barra de arriba: «Mis apps», el asistente y `compactBar` |
+| `router.ts` | abrir una pantalla desde dentro del Hub, como uno de sus enlaces, sin cargar la página (`openInside`) |
 | `live-streams.ts` | los `/api/live` que abre una página, con `decodeSubs` |
 | `backup-file.ts` | la copia del negocio: el dueño de `a` de toda la spec con sus apps encendidas y, al acabar, apagadas otra vez (`ownerWith`, `letGo`), la captura cuando la pantalla está quieta y sin desborde (`snap`), cargar el archivo desde Importar (`importBack`) y las filas de una parte del archivo (`rowsIn`) |
 

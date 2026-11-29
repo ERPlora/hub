@@ -359,6 +359,7 @@
       "inHint": "Separa los valores con comas.",
       "yes": "sí",
       "no": "no",
+      "empty": "vacío",
       "operators": {
         "eq": "igual a",
         "neq": "distinto de",
