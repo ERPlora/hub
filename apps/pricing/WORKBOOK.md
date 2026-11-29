@@ -790,6 +790,15 @@ Ventas **no** requiere Tarifas y Tarifas no toca Ventas. Lo que se pide a Ventas
   solo las apaga, y `pricing.catalog.recall_product` (la reacción a `inventory.product.restored`) enciende las del
   producto que siguen apagadas con el `updated_by` de la plataforma, el mismo con el que `forget_product` las apagó.
   Las lee con `select_for_update`: un cambio a mano a la vez espera a que acabe (`tests/test_concurrency.py`).
+- **En la copia de seguridad y en las plantillas** (BASE-F35): `blueprint.py` declara dos partes, `pricing.price_list`
+  (las tarifas activas, cada una con sus precios) y `pricing.rule` (las reglas activas), leídas con
+  `pricing.price_list.list`, `pricing.price_item.list` y `pricing.rule.list` y escritas con `pricing.price_list.create`,
+  `pricing.price_item.add` y `pricing.rule.create`. Una tarifa y una regla se reconocen por su código, activas o no; el
+  producto viaja por su SKU (su nombre si no tiene), y la categoría, el servicio y el grupo de clientes por su nombre: lo
+  que nombra un grupo que el negocio que carga no tiene lo rechaza la propia alta, así que el precio o el descuento de un
+  grupo nunca pasa a todos. La general del archivo solo se lleva la marca en un negocio sin la suya. Deshacer la carga y
+  restablecer borran con `pricing.price_list.delete` y `pricing.rule.delete`; a la general le quitan antes la marca
+  (`pricing.price_list.set_default` con `is_default` false), porque Tarifas no la borra.
 - **Orden de las tablas** (`base.ordering.list_order`, como Ventas, Caja, Inventario y Tareas): la columna elegida y después el desempate, todo en la dirección de la lista y
   con los vacíos al final en las dos; `desc` es `asc` leído al revés, empates incluidos. Tarifas y reglas
   desempatan por código e `id`; los precios, por cantidad mínima e `id`. Lo fijan los tres

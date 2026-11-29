@@ -1376,7 +1376,7 @@ import already undone, "This load was undone already.".
 Involved: BASE-F32
 
 ### BASE-F35 Export a backup or a template
-<!-- from WORKBOOK.md sha256:1f90a41e11b3 -->
+<!-- from WORKBOOK.md sha256:3c703ce2d5d4 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · Data and backups (Export)
@@ -1408,7 +1408,12 @@ that professional, the block does not go in and the report says so); of Reservat
 projects and the open tasks, with their project, the task they hang from, their priority, due date, tags and status;
 of Automations, the automations, which arrive paused and with no permission given, for the owner to review them; of
 Kitchen, the stations with the products and categories that go to each; of Sales, the open price departments and the
-quick notes; of Customers, the groups, tags and own fields in use; of Cash register, the drawers in
+quick notes; of Customers, the groups, tags and own fields in use; of Price lists, the active price lists, each
+with its prices (the products by their code and the services by their name), its customer group by its name, its
+dates and whether it is the general one, and the active discount rules, with what they take off and what they apply
+to by its name (a price list or a rule of a customer group the business loading it does not have does not go in and
+the report says so, so that a group's price or discount never reaches everybody; the file's general price list
+arrives as one more list if the business already has its own, and the report says so); of Cash register, the drawers in
 use; of Demo, its items with their lines; of Website, the page as it is being edited (the template, the colours and what
 each section says), with its own images inside, as WebP of at most 2560 px a side, and the categories of its catalog by
 their name: it arrives as an unpublished draft and what Google says of the reviews is read again (a website the business
@@ -1448,7 +1453,7 @@ be exported.
 Involved: none
 
 ### BASE-F37 Reset the business by sections
-<!-- from WORKBOOK.md sha256:bf73c189d3ea -->
+<!-- from WORKBOOK.md sha256:2b9b4e545fe5 -->
 Status: done
 Actor: owner
 Screen: Settings · Data and backups (Reset)
@@ -1461,7 +1466,8 @@ Steps:
   3. One row per section (an app) that has something, with what it has (each part and its rows) and its total. Taxes,
      Staff and Cash register are no sections: their tax categories and rates, their roles and their drawers are the
      business's settings. Of Tasks, the open tasks and the active projects are removed;
-     the done or cancelled tasks stay, like the rest of the history.
+     the done or cancelled tasks stay, like the rest of the history. Of Price lists, the active price lists with
+     their prices are removed, the general one too, and the active discount rules; the deactivated ones stay.
   4. Tick the sections and tap "Reset the business": "This cannot be undone", with "120 rows will be removed for
      good:" and the breakdown. Type the business's name ("Type «Casa Ramón» to confirm") and tap "Remove for good" (or
      "Cancel").
