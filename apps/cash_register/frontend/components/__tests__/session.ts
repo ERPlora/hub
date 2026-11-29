@@ -1,6 +1,6 @@
 // A closed session as `cash_register.session.get` answers it: the fixture of the detail's components. `TIPS` are the
 // lines another app (Tips) records in a session, as its summary names them.
-import type { SessionOut } from '../../operations';
+import type { SessionOut } from '../../operations/sessions';
 import type { AppLine } from '../../operations/app-lines';
 
 export const TIPS: AppLine[] = [

@@ -425,7 +425,7 @@ that same reason, never with "does not exist".
 Involved: FLOW-F21, FLOW-F22, FLOW-F15
 
 ### FLOW-F11 Add, order and fill in the steps
-<!-- from WORKBOOK.md sha256:1afad2acea56 -->
+<!-- from WORKBOOK.md sha256:a4e05ef6a165 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -451,7 +451,10 @@ Steps:
      shows as a pill with "Remove this data". A piece of data that is a yes or a no (what a step leaves, such
      as "Failed", or one the notice brings as such, such as "By customer") is compared with "Yes" or "No",
      chosen; the conditions of the trigger's "Only when…" are the same rows. If not all of them are met, the
-     automation ends there without an error.
+     automation ends there without an error. Closed, the step says its conditions in one line ("Only continue
+     if Total greater than 10000"), as a step's "Only if:" and the assistant's card do, with each value in
+     words: a yes or a no as "yes" or "no", and an empty text as "empty" ("Text not equal to empty"), never a
+     gap.
    - **Wait**: "How long" and the unit (minutes, hours or days), counted from the previous step; from one
      minute to 30 days.
 3. In each value, **Insert data** opens "Which data?", with the notice's data and a real example from the

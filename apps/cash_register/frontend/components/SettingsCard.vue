@@ -14,7 +14,7 @@ import { computed, ref, shallowRef, watch } from 'vue';
 
 import { useT } from '../composables/useT';
 import { refusal } from '../lib/refusal';
-import type { SettingsFields, SettingsOut, SettingsPatchIn } from '../operations';
+import type { SettingsFields, SettingsOut, SettingsPatchIn } from '../operations/settings';
 
 const props = defineProps<{
   /** The person may change the settings (`cash_register.manage_settings`). */

@@ -28,7 +28,7 @@ import CountModal from '../components/CountModal.vue';
 import MovementModal from '../components/MovementModal.vue';
 import OpenSessionModal from '../components/OpenSessionModal.vue';
 import UnassignedModal from '../components/UnassignedModal.vue';
-import type { SessionRow } from '../operations';
+import type { SessionRow } from '../operations/sessions';
 import SessionsPage from './SessionsPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 

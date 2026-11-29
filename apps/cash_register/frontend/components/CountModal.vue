@@ -18,7 +18,7 @@ import { useLocale, useT } from '../composables/useT';
 import { countTotal, pieces } from '../lib/count';
 import { formatFace, formatMoney } from '../lib/money';
 import { refusal } from '../lib/refusal';
-import type { CountType } from '../operations';
+import type { CountType } from '../operations/fields';
 
 const props = defineProps<{ session: { id: string; number: string } | null }>();
 

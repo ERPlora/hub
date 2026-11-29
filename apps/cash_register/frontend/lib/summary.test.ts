@@ -5,7 +5,7 @@
 // app records (Tips, CASH_REGISTER-F18) goes apart, just before the expected.
 import { describe, expect, it } from 'vitest';
 
-import type { SessionOut } from '../operations';
+import type { SessionOut } from '../operations/sessions';
 import { SESSION, TIPS } from '../components/__tests__/session';
 import { plain } from './money';
 import { appLineItems, summaryItems } from './summary';

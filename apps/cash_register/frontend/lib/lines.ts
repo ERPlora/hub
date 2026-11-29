@@ -2,7 +2,8 @@
 // theirs, and a line written by hand shows its concept; a factory payment method (Sales keeps «Cash» and
 // «Card» in English) and a line without one read in the reader's language. A line another app recorded (Tips,
 // F18) has that app as its type, as the server names it: it is neither cash in nor cash out by hand.
-import type { MethodType, MovementRow } from '../operations';
+import type { MethodType } from '../operations/fields';
+import type { MovementRow } from '../operations/movements';
 
 type Translate = (key: string, named?: Record<string, unknown>) => string;
 
