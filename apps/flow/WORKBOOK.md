@@ -1045,10 +1045,10 @@ Pasos:
    automatización en el editor) y **Restaurar la de fábrica**.
 4. Si ya se encendió antes, **Encenderla** solo la vuelve a encender tal como la dejaste: con tu nombre, tus
    pasos y tus permisos. Solo si se quedó sin ningún permiso vuelve a recibir los de su app.
-5. También se la puedes pedir al asistente, por su nombre o diciendo lo que quieres que pase solo (FLOW-F17): te
-   ofrece encenderla con una tarjeta que dice su nombre, qué hace y «Lo que podrá hacer, y por qué», como la de
-   esta pantalla, y con tu sí queda encendida igual que con **Encenderla**. Nunca monta en su lugar una copia
-   en pausa y sin permisos.
+5. También se la puedes pedir al asistente, por su nombre o diciendo lo que quieres que pase solo: te ofrece
+   encenderla con una tarjeta que dice su nombre, qué hace y «Lo que podrá hacer, y por qué», como la de esta
+   pantalla, y con tu sí queda encendida igual que con **Encenderla**. Nunca monta en su lugar una copia en pausa
+   y sin permisos.
 Entra: las automatizaciones que traen las apps activas del negocio, en el idioma de quien la enciende. Hoy:
 «Cubrir el hueco cuando un cliente cancela» (Citas: cuando un cliente cancela su cita, una tarea de prioridad
 alta para cubrir el hueco; las cancelaciones que hace el equipo no la arrancan) y «Revisar cada cita reservada
