@@ -5,6 +5,7 @@ import { mount, type VueWrapper } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, nextTick, type Ref, shallowRef } from 'vue';
 
+import { stubResizeObserver } from '../../__tests__/resize-observer';
 import { useTillLayout } from './useTillLayout';
 
 /** A window's media query: whether it matches, its listeners, and a crossing of its breakpoint. */
@@ -35,33 +36,10 @@ function stubWindow(matches: boolean) {
   return { media, queries };
 }
 
-/** A ResizeObserver whose readings the test makes: `read(width)` reports that width for what it observes. */
-class Observer {
-  static all: Observer[] = [];
-  targets: Element[] = [];
-  constructor(private readonly callback: ResizeObserverCallback) {
-    Observer.all.push(this);
-  }
-  observe(target: Element) {
-    this.targets.push(target);
-  }
-  unobserve(target: Element) {
-    this.targets = this.targets.filter((t) => t !== target);
-  }
-  disconnect() {
-    this.targets = [];
-  }
-  read(width: number) {
-    const entries = this.targets.map((target) => ({ target, contentRect: { width } }));
-    this.callback(entries as unknown as ResizeObserverEntry[], this as unknown as ResizeObserver);
-  }
-}
-
 const wrappers: VueWrapper[] = [];
 
 afterEach(() => {
   wrappers.splice(0).forEach((wrapper) => wrapper.unmount());
-  Observer.all = [];
   vi.unstubAllGlobals();
 });
 
@@ -79,7 +57,7 @@ async function setup({ framed = true } = {}) {
   wrappers.push(wrapper);
   if (framed) box.value = document.createElement('div');
   await nextTick();
-  return { phone, box, wrapper, observer: () => Observer.all[0] };
+  return { phone, box, wrapper };
 }
 
 describe('useTillLayout', () => {
@@ -108,51 +86,51 @@ describe('useTillLayout', () => {
 
   it('a till narrower than 700px is laid out as on a phone; from 700px up, in two columns', async () => {
     stubWindow(false);
-    vi.stubGlobal('ResizeObserver', Observer);
-    const { phone, observer } = await setup();
-    observer().read(699);
+    const till = stubResizeObserver();
+    const { phone } = await setup();
+    till.resize(699);
     expect(phone.value).toBe(true);
-    observer().read(700);
+    till.resize(700);
     expect(phone.value).toBe(false);
   });
 
   it('a reading with no width (the till hidden) leaves the layout as it was', async () => {
     stubWindow(false);
-    vi.stubGlobal('ResizeObserver', Observer);
-    const { phone, observer } = await setup();
-    observer().read(800);
-    observer().read(0);
+    const till = stubResizeObserver();
+    const { phone } = await setup();
+    till.resize(800);
+    till.resize(0);
     expect(phone.value).toBe(false);
   });
 
   it('follows the till frame it is given, and the new one when the frame is replaced', async () => {
     stubWindow(false);
-    vi.stubGlobal('ResizeObserver', Observer);
-    const { box, observer } = await setup({ framed: false });
-    expect(observer().targets).toEqual([]);
+    const till = stubResizeObserver();
+    const { box } = await setup({ framed: false });
+    expect(till.observed()).toEqual([]);
     const first = document.createElement('div');
     box.value = first;
     await nextTick();
-    expect(observer().targets).toEqual([first]);
+    expect(till.observed()).toEqual([first]);
     const second = document.createElement('div');
     box.value = second;
     await nextTick();
-    expect(observer().targets).toEqual([second]);
+    expect(till.observed()).toEqual([second]);
     box.value = null;
     await nextTick();
-    expect(observer().targets).toEqual([]);
+    expect(till.observed()).toEqual([]);
   });
 
   it('gone from the screen, it stops following the window and lets go of the till', async () => {
     const { media } = stubWindow(false);
-    vi.stubGlobal('ResizeObserver', Observer);
-    const { wrapper, observer } = await setup();
+    const till = stubResizeObserver();
+    const { wrapper } = await setup();
     expect(media.listening).toBe(1);
-    expect(observer().targets).toHaveLength(1);
+    expect(till.observed()).toHaveLength(1);
     wrapper.unmount();
     wrappers.splice(0);
     expect(media.listening).toBe(0);
-    expect(observer().targets).toEqual([]);
+    expect(till.observed()).toEqual([]);
   });
 
   it('a browser without media queries nor resize readings keeps the till in two columns', async () => {
