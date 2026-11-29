@@ -6,7 +6,8 @@
 import type { StatusPillTone } from '@erplora/ui/components';
 
 import type { Translate } from '../composables/useT';
-import type { DayOut, ReservationOut, ReservationStatus, SlotLoadOut, SpanOut } from '../operations';
+import type { DayOut, SlotLoadOut, SpanOut } from '../operations/availability';
+import type { ReservationOut, ReservationStatus } from '../operations/reservations';
 
 export type RowAction = 'confirm' | 'seat' | 'complete' | 'cancel' | 'no_show' | 'edit' | 'delete';
 
