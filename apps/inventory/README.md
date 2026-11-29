@@ -56,13 +56,13 @@ migración, en la ronda de cierre de Inventario de `PLAN-HUB.md` (raíz de erplo
 cd hub   # o tu worktree
 TEST_DB_NAME=test_hub_<tema> uv run pytest -q apps/inventory
 pnpm test apps/inventory
-CI=1 pnpm e2e tests/e2e/inventory-products.spec.ts tests/e2e/inventory-flows.spec.ts tests/e2e/inventory-stock.spec.ts
+CI=1 pnpm e2e tests/e2e/inventory-products.spec.ts tests/e2e/inventory-products.tablet.spec.ts tests/e2e/inventory-flows.spec.ts tests/e2e/inventory-stock.spec.ts
 ```
 
 - `test_integration_tax.py`, `test_integration_printing.py`, `test_integration_home.py` y
   `test_integration_assistant.py` van contra las apps reales; `test_relay.py`, por el tick real del relay del
   outbox; `test_concurrency.py`, con hilos.
-- Además de las tres de arriba: `inventory-import`, `inventory-photo`, `inventory-sold-out`, `inventory-employee`,
+- Además de las cuatro de arriba (`inventory-products.tablet` es la marca «Sin configurar» en la tableta, F05): `inventory-import`, `inventory-photo`, `inventory-sold-out`, `inventory-employee`,
   `inventory-template` (la carta de la plantilla del restaurante, F12) y `fix-inventory-setup-hooks`.
 - La carga de las plantillas la prueba también `base/tests/test_blueprint.py` (cada semilla entra entera en un
   negocio vacío).
