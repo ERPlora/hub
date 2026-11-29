@@ -5,7 +5,7 @@ import { DataTable } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
-import type { AppointmentRow } from '../operations';
+import type { AppointmentRow } from '../operations/appointments';
 import { mountAppointment } from '../__tests__/mount-appointment';
 import AppointmentList from './AppointmentList.vue';
 
