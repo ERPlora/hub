@@ -26,13 +26,17 @@ interface Gesture<T> {
 }
 
 /** Drags with pointer events: the mouse at once, a finger after holding still for 400 ms, so that scrolling the agenda
- *  moves nothing. The click the browser sends after a drag is not a tap. */
+ *  moves nothing. The click the browser sends after a drag is not a tap. Appointments let the agenda scroll under a
+ *  finger (`touch-action: pan-x pan-y`), so once one is held its `touchmove` must be cancelled, or the browser takes the
+ *  move for a scroll and cancels the pointer. */
 export function useHoldDrag<T>({ movable, drop, open }: HoldDragOptions<T>) {
   const drag = shallowRef<Dragged<T> | null>(null);
   let gesture: Gesture<T> | null = null;
   let swallowClick = false;
 
   function onPointerDown(event: PointerEvent, item: T): void {
+    // A finger drag ends without a click, so what was armed to swallow one goes with the next press.
+    swallowClick = false;
     if (!movable(item)) return;
     cancelDrag();
     const touch = event.pointerType === 'touch';
@@ -53,6 +57,10 @@ export function useHoldDrag<T>({ movable, drop, open }: HoldDragOptions<T>) {
     }
     if (!drag.value && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
     drag.value = { item: gesture.item, dx, dy };
+  }
+
+  function onTouchMove(event: TouchEvent): void {
+    if (gesture?.held && event.cancelable) event.preventDefault();
   }
 
   function cancelDrag(): void {
@@ -77,5 +85,5 @@ export function useHoldDrag<T>({ movable, drop, open }: HoldDragOptions<T>) {
     open(item);
   }
 
-  return { drag, onPointerDown, onPointerMove, onPointerUp, cancelDrag, onClick };
+  return { drag, onPointerDown, onPointerMove, onTouchMove, onPointerUp, cancelDrag, onClick };
 }

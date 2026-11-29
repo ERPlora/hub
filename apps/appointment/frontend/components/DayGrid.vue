@@ -238,7 +238,7 @@ function onDrop(dragged: Dragged<AppointmentRow>): void {
   emit('move', { row, staffId: target.staffId, time: hhmm(minute) });
 }
 
-const { drag, onPointerDown, onPointerMove, onPointerUp, cancelDrag, onClick } = useHoldDrag<AppointmentRow>({
+const { drag, onPointerDown, onPointerMove, onTouchMove, onPointerUp, cancelDrag, onClick } = useHoldDrag<AppointmentRow>({
   movable,
   drop: onDrop,
   open: (row) => emit('open', row),
@@ -353,6 +353,7 @@ const label = (row: AppointmentRow): string =>
             :style="blockStyle(row)"
             @pointerdown="onPointerDown($event, row)"
             @pointermove="onPointerMove"
+            @touchmove="onTouchMove"
             @pointerup="onPointerUp"
             @pointercancel="cancelDrag"
             @click="onClick(row)"
