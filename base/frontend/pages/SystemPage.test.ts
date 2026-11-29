@@ -1,4 +1,4 @@
-// What «Usage and plan» says is tested in SystemUsage.test.ts.
+// What «Usage and plan» says is tested in SystemUsage.test.ts and its siblings (SystemUsage.*.test.ts).
 import { AppPage, type ShellTab } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 

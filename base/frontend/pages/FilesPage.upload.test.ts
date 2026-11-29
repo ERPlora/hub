@@ -1,0 +1,134 @@
+// Files (BASE-F73): uploading into the open folder, by choosing the files or dropping them, making a new folder, and
+// who may do it.
+import { toastError, toastSuccess } from '@erplora/ui/shell';
+import { describe, expect, it, vi } from 'vitest';
+
+import { byTestid, freshEachTest, input, listing, menu, open, posted, reply } from '../__tests__/files-page';
+import { EMPLOYEE, flush } from '../__tests__/mount-base';
+
+vi.mock('@erplora/ui/components', async (importOriginal) => (await import('../__tests__/files-page-spies')).componentsWithSpies(importOriginal));
+vi.mock('@erplora/ui/sdk', async (importOriginal) => (await import('../__tests__/files-page-spies')).sdkWithFetchSpy(importOriginal));
+vi.mock('../lib/download', async () => (await import('../__tests__/files-page-spies')).downloadWithSaveSpy());
+vi.mock('@ionic/vue', async (importOriginal) => (await import('../__tests__/files-page-spies')).ionicWithWindowStubs(importOriginal));
+
+freshEachTest();
+
+const STAFF = { ...EMPLOYEE, permissions: [...EMPLOYEE.permissions, 'base.view_files'] };
+/** The JSON body of an API call. */
+const sent = (call: { init: RequestInit }) => JSON.parse(String(call.init.body)) as Record<string, unknown>;
+
+describe('FilesPage · upload and new folder', () => {
+  function choose(m: Awaited<ReturnType<typeof open>>, files: File[]) {
+    const element = m.wrapper.find('[data-testid="files-upload-input"]').element as HTMLInputElement;
+    Object.defineProperty(element, 'files', { value: files, configurable: true });
+    element.dispatchEvent(new Event('change'));
+  }
+
+  it('uploads each chosen file into the open folder, in base64, and says so', async () => {
+    const m = await open({
+      onApi: (call) => reply(200, { path: 'x', name: sent(call).name, size: 3 }),
+    });
+    choose(m, [new File(['abc'], 'a.txt'), new File(['xyz'], 'b.txt')]);
+    await flush();
+    await flush();
+    expect(posted(m)).toEqual([
+      ['/api/files/upload', { folder: '', name: 'a.txt', content_base64: 'YWJj' }],
+      ['/api/files/upload', { folder: '', name: 'b.txt', content_base64: 'eHl6' }],
+    ]);
+    expect(toastSuccess).toHaveBeenCalledWith('Files uploaded.');
+  });
+
+  it('says when a file went up under another name', async () => {
+    const m = await open({ onApi: () => reply(200, { path: 'a (1).txt', name: 'a (1).txt', size: 3 }) });
+    choose(m, [new File(['abc'], 'a.txt')]);
+    await flush();
+    await flush();
+    expect(toastSuccess).toHaveBeenCalledWith('Uploaded as “a (1).txt”: there was already one with that name.');
+  });
+
+  it('a file past 25 MB is refused here, before sending it', async () => {
+    const m = await open();
+    const big = new File(['x'], 'grande.mp4');
+    Object.defineProperty(big, 'size', { value: 25 * 1024 * 1024 + 1 });
+    choose(m, [big]);
+    await flush();
+    expect(posted(m)).toEqual([]);
+    expect(toastError).toHaveBeenCalledWith(
+      'Could not upload “grande.mp4”: That file weighs more than 25 MB, the most Files takes.',
+    );
+  });
+
+  it('a batch with files kept and files refused says both in one notice: a second would close the first', async () => {
+    const m = await open({
+      onApi: (call) =>
+        sent(call).name === 'virus.exe'
+          ? reply(422, { error: { code: 'base.file_type_refused', message: 'x' } })
+          : reply(200, { path: 'b.pdf', name: 'b.pdf', size: 1 }),
+    });
+    choose(m, [new File(['MZ'], 'virus.exe'), new File(['x'], 'b.pdf')]);
+    await flush();
+    await flush();
+    expect(toastSuccess).not.toHaveBeenCalled();
+    expect(toastError).toHaveBeenCalledTimes(1);
+    // One line of sentences (a notice paints a line break as a space), what was kept first.
+    expect(vi.mocked(toastError).mock.calls[0][0]).toBe(
+      'Files uploaded. Could not upload “virus.exe”: Programs (.exe) can\'t be kept in Files: they could harm whoever opens them.',
+    );
+  });
+
+  it('a refusal of the server reads its own sentence: a program, the plan’s space', async () => {
+    const m = await open(
+      {
+        onApi: (call) =>
+          sent(call).name === 'virus.exe'
+            ? reply(422, { error: { code: 'base.file_type_refused', message: 'x' } })
+            : reply(409, { error: { code: 'base.file_no_space', message: 'x' } }),
+      },
+      listing({ space: { used_bytes: 10, limit_bytes: 1024 ** 3 } }),
+    );
+    choose(m, [new File(['MZ'], 'virus.exe'), new File(['x'], 'b.pdf')]);
+    await flush();
+    await flush();
+    const said = String(vi.mocked(toastError).mock.calls[0][0]);
+    expect(said).toContain('Could not upload “virus.exe”: Programs (.exe) can\'t be kept in Files');
+    expect(said).toContain('Could not upload “b.pdf”: There is no space left for that file: your plan includes 1 GB.');
+    // Each refusal its own sentence, one after the other on one line.
+    expect(said).not.toMatch(/\n/);
+    expect(said).toMatch(/opens them\. Could not upload “b\.pdf”/);
+  });
+
+  it('dropping files on the manager uploads them', async () => {
+    const m = await open({ onApi: () => reply(200, { path: 'a.txt', name: 'a.txt', size: 3 }) });
+    const drop = new Event('drop', { bubbles: true, cancelable: true }) as DragEvent;
+    Object.defineProperty(drop, 'dataTransfer', { value: { types: ['Files'], files: [new File(['abc'], 'a.txt')] } });
+    m.wrapper.find('[data-testid="files-manager"]').element.dispatchEvent(drop);
+    await flush();
+    await flush();
+    expect(posted(m)).toEqual([['/api/files/upload', { folder: '', name: 'a.txt', content_base64: 'YWJj' }]]);
+  });
+
+  it('makes a new folder in the open one', async () => {
+    const m = await open(
+      { path: '/files?folder=Facturas', onApi: () => reply(200, { path: 'Facturas/2027', name: '2027' }) },
+      listing({ folder: 'Facturas', crumbs: [{ path: 'Facturas', name: 'Facturas' }] }),
+    );
+    await m.wrapper.find('[data-testid="files-new-folder"]').trigger('click');
+    await flush();
+    await input('files-new-folder-name', '2027');
+    byTestid('files-new-folder-dialog-submit')?.click();
+    await flush();
+    expect(posted(m)).toEqual([['/api/files/folder', { parent: 'Facturas', name: '2027' }]]);
+    expect(toastSuccess).toHaveBeenCalledWith('Folder created.');
+  });
+
+  it('who does not run the business has no upload nor new folder, and no changes in the menu', async () => {
+    const m = await open({ session: STAFF }, listing({ can: { upload: false, delete: false } }));
+    expect(m.wrapper.find('[data-testid="files-upload"]').exists()).toBe(false);
+    expect(m.wrapper.find('[data-testid="files-new-folder"]').exists()).toBe(false);
+    await menu(m, 'marzo.pdf', 'open');
+    await m.wrapper.find('[data-item="marzo.pdf"] [data-testid="files-item-actions"]').trigger('click');
+    await flush();
+    expect(byTestid('files-action-download')).not.toBeNull();
+    for (const action of ['rename', 'move', 'delete']) expect(byTestid(`files-action-${action}`)).toBeNull();
+  });
+});
