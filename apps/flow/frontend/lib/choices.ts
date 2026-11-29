@@ -4,7 +4,7 @@
 // names it, the order of a list by the datum it sorts by and its direction, a status by the words of the app for the
 // thing it is the status of (`flow.statuses.<app>__<entity>`), and every other value by `flow.choices.<field>`. A datum
 // of yes or no is chosen as Yes or No.
-import type { FieldOut } from '../operations';
+import type { FieldOut } from '../operations/catalog';
 import { fieldLabel, type Phrasing } from './phrasing';
 
 /** Which closed list a value is of: the field `field` of the action `action` («task.task.create»). */

@@ -1,7 +1,7 @@
 // The detector the tests of Automations share: what a screen must never show a person, and what it may.
 import { describe, expect, it } from 'vitest';
 
-import type { CatalogOut } from '../operations';
+import type { CatalogOut } from '../operations/catalog';
 import { catalogNames, internalCodesIn, internalCodesInValues } from './internal-codes';
 
 const CATALOG = {

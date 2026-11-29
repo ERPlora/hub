@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { defineComponent, h, ref } from 'vue';
 
-import type { FlowOut } from '../operations';
+import type { FlowOut } from '../operations/flows';
 import { flush, mountFlow, page } from '../__tests__/mount-flow';
 import type { ListWindow } from './useServerTable';
 import { useLiveList } from './useLiveList';

@@ -16,7 +16,8 @@ import { bytesToBase64 } from '../../../../base/frontend/lib/data';
 import { useLocale, useT } from '../composables/useT';
 import { asCallText } from '../lib/document';
 import { formatFileSize, HEADER_FILE_RULES, headerFileKind, judgeHeaderFile } from '../lib/headerFile';
-import type { CatalogOut, Step } from '../operations';
+import type { CatalogOut } from '../operations/catalog';
+import type { Step } from '../operations/document';
 import ValueBox from './ValueBox.vue';
 
 interface TemplateParam {

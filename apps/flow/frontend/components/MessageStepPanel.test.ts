@@ -6,7 +6,7 @@
 // its own, or the one chosen in the step, kept at once in the business's files.
 import { describe, expect, it } from 'vitest';
 
-import type { Step } from '../operations';
+import type { Step } from '../operations/document';
 import { errorFrame, flush, ionValue, mountFlow, resultFrame, settle } from '../__tests__/mount-flow';
 import MessageStepPanel from './MessageStepPanel.vue';
 import ValueBox from './ValueBox.vue';

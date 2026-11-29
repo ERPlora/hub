@@ -5,7 +5,8 @@ import { describe, expect, it } from 'vitest';
 import { catalogNames, internalCodesIn } from '../__tests__/internal-codes';
 import { TASK_CATALOG } from '../__tests__/mount-flow';
 import { phrasingIn } from '../__tests__/phrasing';
-import type { LogEntry, Step } from '../operations';
+import type { Step } from '../operations/document';
+import type { LogEntry } from '../operations/runs';
 import { describeLog, historyLines, type LogWords } from './history';
 
 const CATALOG = TASK_CATALOG;

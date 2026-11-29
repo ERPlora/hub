@@ -5,7 +5,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { business } from '../../../../base/frontend/__tests__/business';
-import type { CatalogOut, FlowOut } from '../operations';
+import type { CatalogOut } from '../operations/catalog';
+import type { FlowOut } from '../operations/flows';
 import { click, mountFlow, settle } from '../__tests__/mount-flow';
 import FlowGallery from './FlowGallery.vue';
 import RecipeShelf from './RecipeShelf.vue';

@@ -4,7 +4,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { phrasingIn } from '../__tests__/phrasing';
-import type { CatalogOut, Step, Trigger } from '../operations';
+import type { CatalogOut } from '../operations/catalog';
+import type { Step, Trigger } from '../operations/document';
 import { describeStep, describeTrigger } from './phrasing';
 import cases from './phrasing-cases.json';
 

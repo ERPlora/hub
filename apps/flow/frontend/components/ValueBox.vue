@@ -15,7 +15,8 @@ import { usePhrasing } from '../composables/usePhrasing';
 import type { ValueOption } from '../lib/choices';
 import { partsToValue, type ValuePart, valueToParts } from '../lib/document';
 import { pathLabel } from '../lib/phrasing';
-import type { CatalogOut, Step } from '../operations';
+import type { CatalogOut } from '../operations/catalog';
+import type { Step } from '../operations/document';
 
 const props = defineProps<{
   modelValue: unknown;

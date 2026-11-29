@@ -6,7 +6,9 @@ import { describe, expect, it } from 'vitest';
 import { phrasingIn } from '../__tests__/phrasing';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
-import type { CatalogOut, LogEntry, Step } from '../operations';
+import type { CatalogOut } from '../operations/catalog';
+import type { Step } from '../operations/document';
+import type { LogEntry } from '../operations/runs';
 import { dataChoices } from './document';
 import {
   actionLabel,
