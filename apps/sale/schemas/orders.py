@@ -130,7 +130,7 @@ class OrderUpdateLineIn(OrderLineRefIn):
     )
     gift_reason: _text(200) | None = Field(None, description="Why it is a comp.")
     notes: Note | None = Field(
-        None, description=f"New note; empty text clears it; absent keeps it. {ALLERGY_IS_NO_NOTE}"
+        None, description=f"New note; empty text clears it; absent keeps it; {ALLERGY_IS_NO_NOTE}"
     )
 
 
