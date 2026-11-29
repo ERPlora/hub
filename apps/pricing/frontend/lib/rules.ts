@@ -2,7 +2,7 @@
 // of a rule with its unit in ONE column («10 %», «0,50 € por unidad», «Compra 2, llévate 1», «3+: 10 % ·
 // 6+: 15 %»), never a bare number whose unit has to be guessed; what it applies to, with its customer
 // group after it (or «Deleted group» when Customers deleted it); and the tax basis of a list, where an empty one follows the business and says so.
-import type { RuleOut } from '../operations';
+import type { RuleOut } from '../operations/rules';
 import { formatMoney, formatPercent, formatQuantity, type Money } from './format';
 
 type Translate = (key: string, named?: Record<string, unknown>) => string;
