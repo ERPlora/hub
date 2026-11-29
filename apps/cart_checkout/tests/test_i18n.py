@@ -10,6 +10,7 @@ from django.utils import translation
 from apps.cart_checkout import admin as cart_admin
 from apps.cart_checkout import queries, schemas, services
 from apps.cart_checkout.models import Cart, CartItem, Order, OrderCounter
+from apps.cart_checkout.schemas.fields import EMAIL_INVALID
 from base.tests.po import (
     catalogue_key,
     compiled_differences,
@@ -107,7 +108,7 @@ def test_an_order_and_its_data_are_said_as_cart_checkout_says_them():
         str(Order._meta.get_field("paid_at").verbose_name),
         str(Order._meta.get_field("failed_at").verbose_name),
         str(Order._meta.get_field("completed_at").verbose_name),
-        str(schemas.EMAIL_INVALID),
+        str(EMAIL_INVALID),
         str(cart_admin.CHOOSE_A_HUB),
     ]
     with translation.override("es"):

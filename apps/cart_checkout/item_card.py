@@ -9,7 +9,8 @@ from live.context import OperationContext
 from pydantic import ValidationError
 
 from apps.cart_checkout.models import CartItem
-from apps.cart_checkout.schemas import CartRefIn, ItemAddIn
+from apps.cart_checkout.schemas.carts import CartRefIn
+from apps.cart_checkout.schemas.items import ItemAddIn
 from base.assistant import card_order
 from base.business import babel_locale
 

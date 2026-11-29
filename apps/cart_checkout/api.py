@@ -8,22 +8,10 @@ from live.ninja import bind, run_operation
 from ninja import Query, Router
 
 from apps.cart_checkout import queries, services
-from apps.cart_checkout.schemas import (
-    AbandonIn,
-    CartIn,
-    CartListIn,
-    CartRefIn,
-    CheckoutIn,
-    CleanupIn,
-    CustomerEraseIn,
-    FailIn,
-    ItemAddIn,
-    ItemListIn,
-    ItemRefIn,
-    ItemUpdateIn,
-    OrderListIn,
-    OrderRefIn,
-)
+from apps.cart_checkout.schemas.carts import AbandonIn, CartIn, CartListIn, CartRefIn, CleanupIn
+from apps.cart_checkout.schemas.items import ItemAddIn, ItemListIn, ItemRefIn, ItemUpdateIn
+from apps.cart_checkout.schemas.orders import CheckoutIn, FailIn, OrderListIn, OrderRefIn
+from apps.cart_checkout.schemas.personal_data import CustomerEraseIn
 
 router = Router(tags=["cart_checkout"])
 

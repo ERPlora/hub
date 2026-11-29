@@ -3,7 +3,7 @@
 from ninja import Router
 
 from apps.appointment.schemas.settings import SettingsIn as AppointmentSettingsIn
-from apps.cart_checkout.schemas import ItemRefIn as CartItemRefIn
+from apps.cart_checkout.schemas.items import ItemRefIn as CartItemRefIn
 from apps.demo.schemas import ItemRefIn as DemoItemRefIn
 from apps.printing.schemas.devices import DeviceOut as PrintingDeviceOut
 from apps.printing.schemas.jobs import JobCreateIn
