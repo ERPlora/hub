@@ -29,7 +29,7 @@ import { useLiveList } from '../composables/useLiveList';
 import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
 import { formatMoney, formatPercentBp, useBusinessMoney } from '../lib/format';
-import type { PackageListIn, PackageOut, PackageStatus } from '../operations';
+import type { PackageListIn, PackageOut, PackageStatus } from '../operations/packages';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('service');

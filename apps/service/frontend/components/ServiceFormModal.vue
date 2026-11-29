@@ -22,7 +22,7 @@ import { draftOf, type ImageDraft, useImageSave } from '../../../../base/fronten
 import { useLocale, useT } from '../composables/useT';
 import { useBusinessMoney } from '../lib/format';
 import { searchServiceCategories, searchTaxCategories } from '../lib/pickers';
-import type { PricingType, ServiceOut, ServicePatchIn } from '../operations';
+import type { PricingType, ServiceOut, ServicePatchIn } from '../operations/catalog';
 import ServiceProfessionals from './ServiceProfessionals.vue';
 
 const PRICING: readonly PricingType[] = ['fixed', 'hourly', 'from', 'variable', 'free'];
