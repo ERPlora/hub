@@ -18,6 +18,9 @@ import { cutLabels } from './field-labels';
 import { A, api, psql, shot, shown } from './helpers';
 import { FLOW_VIEWPORTS, ownerPage, pick, post, rowAction, settled } from './service-helpers';
 
+// The business's clock, as its own devices: on another one, as the CI's runners on UTC, the day's bar adds a notice.
+test.use({ timezoneId: 'Europe/Madrid' });
+
 const TAG = 'E2E Apf';
 const RUN = Date.now().toString(36);
 const named = (label: string): string => `${TAG} ${label} ${RUN}`;

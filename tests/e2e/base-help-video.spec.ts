@@ -63,15 +63,28 @@ for (const size of THREE_SIZES_TALL_TABLET) {
   });
 }
 
+interface PlayerAnswer {
+  playabilityStatus?: { status?: string; errorScreen?: { playerInterstitialRenderer?: unknown } };
+}
+
+/** YouTube refusing its own player to this network: a 403, or a page asking to sign in to prove it is not a bot. */
+async function refusedHere(response: Response): Promise<boolean> {
+  if (!response.url().includes('/youtubei/v1/player')) return false;
+  if (response.status() === 403) return true;
+  const answer = (await response.json().catch(() => null)) as PlayerAnswer | null;
+  const playable = answer?.playabilityStatus;
+  return playable?.status === 'LOGIN_REQUIRED' && playable.errorScreen?.playerInterstitialRenderer !== undefined;
+}
+
 test("the player's own YouTube link opens the video in a new tab and leaves the Hub where it was", async () => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  const refusedAnswer = (response: Response) => response.url().includes('/youtubei/v1/player') && response.status() === 403;
-  const refused = page.waitForResponse(refusedAnswer, { timeout: 60_000 }).then(() => true, () => false);
+  const refused = page.waitForResponse(refusedHere, { timeout: 60_000 }).then(() => true, () => false);
   await playInventoryVideo();
   const link = player().locator(`a[target="_blank"][href*="watch?v=${VIDEO}"]`).first();
-  // From a data centre's network, as the CI's runners, YouTube answers its own player with a 403 and leaves it black,
-  // with no link to follow: only YouTube can lift that, so there the test has nothing to try. Elsewhere the link tells
-  // that it played: a player YouTube already gave this page is not asked for again.
+  // From a data centre's network, as the CI's runners, YouTube refuses its own player and leaves it with no link to
+  // follow: only YouTube can lift that, so there the test has nothing to try. Any other answer that does not play, as a
+  // removed video, fails here. Elsewhere the link tells that it played: a player YouTube already gave this page is not
+  // asked for again.
   const notPlayed = await Promise.race([refused, link.waitFor({ state: 'attached' }).then(() => false)]);
   test.skip(notPlayed, 'YouTube refuses to play its videos to this network');
   const { x, y, width, height } = (await frame().boundingBox())!;
