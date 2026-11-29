@@ -7,7 +7,7 @@
 import { useLive } from '@erplora/ui/sdk';
 import { computed, type ComputedRef } from 'vue';
 
-import type { TerritoryTaxKind } from '../operations';
+import type { TerritoryTaxKind } from '../operations/jurisdiction';
 import { useT } from './useT';
 
 /** The key of a family's short name («VAT», «IGIC», «IPSI»), for a tax that is not the territory's (the one

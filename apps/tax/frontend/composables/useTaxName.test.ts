@@ -10,7 +10,8 @@ import { describe, expect, it } from 'vitest';
 import { errorFrame, flush, mountTax } from '../__tests__/mount-tax';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
-import type { TaxSettingsOut, TerritoryTaxKind } from '../operations';
+import type { TerritoryTaxKind } from '../operations/jurisdiction';
+import type { TaxSettingsOut } from '../operations/settings';
 import { taxNameKey, useTaxKind, useTaxName } from './useTaxName';
 
 const SETTINGS = 'tax.settings.get';
