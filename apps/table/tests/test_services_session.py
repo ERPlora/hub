@@ -503,6 +503,16 @@ def test_merging_joins_the_lines_in_sales_and_frees_the_origin(room, product):
     assert "sale.order.merged" in names("sale.")
 
 
+def test_merging_adds_the_absorbed_checks_guests_to_the_one_that_stays(room):
+    origin = make_table("4", zone=room, capacity=4)
+    target = make_table("6", zone=room, capacity=4)
+    source = seat(origin, guests_count=3)
+    seat(target, guests_count=2)
+    out = run("table.session.merge", {"id": str(source.id), "into_table": "6"})
+    assert out.guests_count == 5
+    assert run("table.table.get", {"id": str(target.id)}).guests == 5
+
+
 def test_merging_into_a_check_without_a_sales_check_hands_it_over(room):
     origin, target = make_table("4", zone=room), make_table("6", zone=room)
     source = seat(origin)
@@ -534,10 +544,12 @@ def test_the_two_checks_of_a_split_table_merge_back_into_one(room, product):
     second = run(
         "table.session.split", {"id": str(first.id), "line_ids": [str(line.id)]}
     ).new_session
+    seated = run("table.table.get", {"id": str(table.id)}).guests
     run("table.session.merge", {"id": str(second.id), "into_session_id": str(first.id)})
     assert order_of(first).lines.count() == 1
-    assert run("table.table.get", {"id": str(table.id)}).checks[0].id == first.id
-    assert len(run("table.table.get", {"id": str(table.id)}).checks) == 1
+    joined = run("table.table.get", {"id": str(table.id)})
+    assert [check.id for check in joined.checks] == [first.id]
+    assert joined.guests == seated
 
 
 def test_merging_half_of_a_split_table_keeps_it_occupied(room):

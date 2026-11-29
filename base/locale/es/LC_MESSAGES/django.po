@@ -2947,3 +2947,15 @@ msgstr "Sin límite"
 msgctxt "base"
 msgid "%(datum)s per %(unit)s"
 msgstr "%(datum)s por %(unit)s"
+
+#: auth_views.py
+msgid "Entering here would sign another device of the business out."
+msgstr "Si entras aquí, se cerrará la sesión de otro dispositivo del negocio."
+
+#: entry_views.py
+msgid "This account can no longer enter this business."
+msgstr "Esta cuenta ya no puede entrar en este negocio."
+
+#: entry_views.py
+msgid "There is no entry waiting here any more: enter again."
+msgstr "Aquí ya no hay ninguna entrada pendiente: vuelve a entrar."

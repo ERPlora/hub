@@ -13,6 +13,7 @@ from live.spa import BASE_NON_SPA_PREFIXES
 
 from base.admin import open_hub
 from base.auth_views import auth_badge, auth_callback, auth_login, auth_logout, auth_pin
+from base.entry_views import auth_entry
 from base.error_report import error_report
 from base.health import readyz
 from base.image_catalog import catalog_image
@@ -58,6 +59,7 @@ urlpatterns = [
     path("auth/logout", auth_logout, name="auth-logout"),
     path("auth/pin", auth_pin, name="auth-pin"),
     path("auth/badge", auth_badge, name="auth-badge"),
+    path("auth/entry", auth_entry, name="auth-entry"),
     path("internal/demos", demos, name="internal-demos"),
     path("internal/demos/<str:slug>/codes", demo_codes, name="internal-demo-codes"),
     path("internal/hubs/<uuid:hub_id>", hub, name="internal-hub"),

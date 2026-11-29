@@ -33,6 +33,7 @@ una línea de import; lo que no importa ninguno de ellos está en los demás mó
 | Módulo | Qué lleva |
 |---|---|
 | `helpers.ts` | `api`, los hubs `A` y `B`, las cuentas `OWNER` y `EMPLOYEE`, `login` y las páginas que abre (`hostPage`, `signedInSpanish`), el SaaS por el que pasa el login y los pasos del viaje (`SAAS`, `SAAS_SIGN_IN`, `SAAS_CODE`, la carpeta de su correo, `runningTimeout`), la puerta de «Mis apps» (`MY_APPS_DOOR`, `topbarApps`), `collectProblems`, las carpetas `HUB_DIR` y `REPO_DIR`, la página a la vista (`shown`, `testid`, `appRow`), la espera de «nada se mueve» (`settled`, `untilStill`, `painted`), `scrolledTo`, las capturas (`capture`, `shot`, `record`), `horizontalOverflow`, las apps de la spec (`turnOn`, `turnOnMissing`, `turnOffTurnedOn`), `upgradeLandsInside`, el registro del negocio (`registrationOf`, `registerBusinessIn`), `psql` y los elementos de la demo que borran (`clearItems`, `uniqueName`) |
+| `landing.ts` | adónde llega el `login` al volver del SaaS: a `next`, o a la pregunta de una entrada en espera (BASE-F57), que contesta «Entrar aquí» (`onToNext`, `landedOrHeld`, `heldEntry`, `heldQuestion`), y `sameAddress` |
 | `business.ts` | el negocio de la spec, vaciado y devuelto: lo que trae una plantilla (`emptyOfTemplateData`), el plan de su foto (`dropPlanFromPhoto`, `restorePhotoFrom`), quién ha entrado (`usernameOf`) y cómo nombran sus pantallas a una cuenta de demo (`nameOf`) |
 | `saas-photo.ts` | la foto de erplora.com de `a` para una spec que cambia lo que dice (sus personas, su plan…): guardada antes de la ejecución, enviada más nueva y firmada como la manda el SaaS, y devuelta después (`keepPhotoOfA`) |
 | `screen.ts` | más de la pantalla: el tamaño de la tableta alta, la barra de direcciones de Chrome en una tableta en horizontal (`CHROME_LANDSCAPE`, `underAddressBar`), los tamaños en que se mide una ventana que tiene que caber (`FIT_SIZES`), dónde cae una ventana en la página y si cabe con sus partes a la vista (`windowFit`, `expectWindowOnScreen`, `expectWindowFitsAt`), `iconStates`, `settledCapture`, `capturedFitting` y la captura en los tres tamaños de siempre, cada una sin desborde (`THREE_SIZES`, `capturedAtEachSize`) |
@@ -54,6 +55,12 @@ abierta de la cuenta, y el SaaS las recorre todas en cada inicio de sesión (`al
 `owner@example.com` en la BD `saas` compartida, el SaaS tardó 30 y 37 s en contestar el código con la máquina
 cargada (hub#107). Si una spec cierra la sesión del SaaS, el siguiente login vuelve a pedir la cuenta y guarda la
 sesión nueva (`helpers-login.spec.ts`).
+
+Si entrar dejaría fuera a otro dispositivo porque el plan no cubre más a la vez (BASE-F57), el Hub pregunta antes en
+**Acceso** y `login()` contesta «Entrar aquí», como quien entra en una spec para estar dentro; si la página sale sola de
+la pregunta (ya no queda nadie a quien cerrar la sesión, u otra pestaña del mismo navegador entró), no pulsa nada
+(`landing.ts`). La spec que prueba la pregunta la recorre ella misma
+(`fix-hub-entry-asks-before-signing-out-the-printing-tablet.spec.ts`).
 
 Lo mismo con el hub: la sesión que abre un salto se guarda **por cuenta y por hub**, y un contexto nuevo empieza con
 ella y aterriza en `next` sin pasar por el SaaS, como quien vuelve a su negocio. Así una spec salta **una vez por

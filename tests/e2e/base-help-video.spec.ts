@@ -1,5 +1,5 @@
 // Inventory's help plays its own video from YouTube, so unlike base-help.spec.ts this spec reaches the real player.
-import { type BrowserContext, expect, type Page, test } from '@playwright/test';
+import { type BrowserContext, expect, type Page, type Response, test } from '@playwright/test';
 
 import { A, capture, settled } from './helpers';
 import {
@@ -65,11 +65,19 @@ for (const size of THREE_SIZES_TALL_TABLET) {
 
 test("the player's own YouTube link opens the video in a new tab and leaves the Hub where it was", async () => {
   await page.setViewportSize({ width: 1440, height: 900 });
+  const refusedAnswer = (response: Response) => response.url().includes('/youtubei/v1/player') && response.status() === 403;
+  const refused = page.waitForResponse(refusedAnswer, { timeout: 60_000 }).then(() => true, () => false);
   await playInventoryVideo();
+  const link = player().locator(`a[target="_blank"][href*="watch?v=${VIDEO}"]`).first();
+  // From a data centre's network, as the CI's runners, YouTube answers its own player with a 403 and leaves it black,
+  // with no link to follow: only YouTube can lift that, so there the test has nothing to try. Elsewhere the link tells
+  // that it played: a player YouTube already gave this page is not asked for again.
+  const notPlayed = await Promise.race([refused, link.waitFor({ state: 'attached' }).then(() => false)]);
+  test.skip(notPlayed, 'YouTube refuses to play its videos to this network');
   const { x, y, width, height } = (await frame().boundingBox())!;
   await page.mouse.move(x + width / 2, y + height / 2);
   const opened = context.waitForEvent('page');
-  await player().locator(`a[target="_blank"][href*="watch?v=${VIDEO}"]`).first().click({ force: true });
+  await link.click({ force: true });
   const tab = await opened;
   // Decoded, so a consent page that YouTube puts first still names the video it continues to.
   expect(decodeURIComponent(tab.url())).toContain(`https://www.youtube.com/watch?v=${VIDEO}`);

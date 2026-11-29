@@ -114,3 +114,16 @@ class DeviceGetOut(Schema):
         description="It was set up here and retired: it prints nothing, and printing from it does not set it up "
         "again; only setting it up again from the device brings it back."
     )
+
+
+class DeviceDutiesIn(Schema):
+    devices: list[UUID] = Field(max_length=100, description="Ids of the hub's devices (base's) to say what they print.")
+
+
+class DeviceDutyOut(Schema):
+    device: UUID = Field(description="The hub's device.")
+    text: str = Field(description="What it prints, in a line: the printers it prints on.")
+
+
+class DeviceDutiesOut(Schema):
+    duties: list[DeviceDutyOut] = Field(description="A line per device that prints.")
