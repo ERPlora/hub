@@ -10,6 +10,7 @@ import { method } from './methods';
 export const PREVIEW_OP = 'sale.checkout.preview';
 export const METHODS_OP = 'sale.payment_method.list';
 export const SETTINGS_OP = 'sale.pos_settings.get';
+export const STEPS_OP = 'sale.checkout.steps';
 
 export const preview = (over: Partial<PreviewOut> = {}): PreviewOut => ({
   order_id: 'o1',
@@ -77,6 +78,8 @@ export interface Setup {
   preview?: PreviewOut | null;
   methods?: typeof METHODS | null;
   settings?: SettingsOut | null;
+  /** The steps of other apps at the charge (SALE-F39): none, unless a test says otherwise. */
+  steps?: { steps: { key: string; app: string; component: string }[] } | null;
   business?: MountOptions['business'];
 }
 
@@ -99,6 +102,7 @@ export async function setup(options: Setup = {}) {
   if (options.preview !== null) await push(PREVIEW_OP, options.preview ?? preview());
   if (options.methods !== null) await push(METHODS_OP, options.methods ?? METHODS);
   if (options.settings !== null) await push(SETTINGS_OP, options.settings ?? SETTINGS);
+  if (options.steps !== null) await push(STEPS_OP, options.steps ?? { steps: [] });
 
   /** What a hook reads: its parts (label, amount…) joined by a space, or its text. */
   const text = (testid: string) => {

@@ -1,7 +1,9 @@
 // The steps the apps on add to the charge (SALE-F39), mounted between the amount and the tenders by their app and
 // their component's name, without Sales knowing them: what they add is added up for the charge, and once the sale is
-// charged each records its part; one that cannot is said with «Retry» and «Close».
+// charged each records its part; one that cannot is said with «Retry» and «Close». Each stays hidden until it has what
+// it shows, and the steps say they are ready once all have: the sheet paints its tenders with them, so neither moves.
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { shallowRef } from 'vue';
 
 import { appComponent, type ComponentLoader } from '../../../../../base/frontend/lib/app-components';
 import { click, errorFrame, flush, mountSale } from '../../__tests__/mount-sale';
@@ -21,9 +23,14 @@ const ROUND = { key: 'round.round', app: 'round', component: 'RoundStep' };
 
 const recordTip = vi.fn<Recorder>(() => Promise.resolve());
 const recordRound = vi.fn<Recorder>(() => Promise.resolve());
+/** Whether the round step has what it shows yet (the tip step has it at once). */
+const roundReady = shallowRef(true);
 const LOADERS: Record<string, ComponentLoader> = {
-  TipStep: () => Promise.resolve({ default: fakeStep('step-Tip', () => ({ amount: 50, label: 'Tip', issue: '' }), recordTip) }),
-  RoundStep: () => Promise.resolve({ default: fakeStep('step-Round', () => ({ amount: 30, label: 'Round', issue: '' }), recordRound) }),
+  TipStep: () => Promise.resolve({ default: fakeStep('step-Tip', { adds: () => ({ amount: 50, label: 'Tip', issue: '' }), record: recordTip }) }),
+  RoundStep: () =>
+    Promise.resolve({
+      default: fakeStep('step-Round', { adds: () => ({ amount: 30, label: 'Round', issue: '' }), record: recordRound, ready: () => roundReady.value }),
+    }),
   Broken: () => Promise.reject(new Error('the chunk did not arrive')),
 };
 
@@ -31,6 +38,7 @@ afterEach(() => {
   vi.mocked(appComponent).mockReset();
   recordTip.mockReset().mockResolvedValue(undefined);
   recordRound.mockReset().mockResolvedValue(undefined);
+  roundReady.value = true;
 });
 
 async function setup(steps: (typeof TIP)[] | null = [TIP]) {
@@ -88,6 +96,43 @@ describe('CheckoutSteps: the steps of the apps on', () => {
     await click(s.find('sale-checkout-steps-reload').element);
     await s.reopen();
     expect(s.net.streams.length).toBe(streams + 1);
+  });
+});
+
+describe('CheckoutSteps: ready, so that the sheet paints its tenders with them', () => {
+  const ready = (s: Awaited<ReturnType<typeof setup>>) => s.wrapper.emitted('ready')?.length ?? 0;
+  const hidden = (s: Awaited<ReturnType<typeof setup>>, testid: string) => (s.find(testid).element as HTMLElement).style.display === 'none';
+
+  it('a step stays hidden until it has what it shows, and they are ready once every one has', async () => {
+    roundReady.value = false;
+    const s = await setup([TIP, ROUND]);
+    expect(hidden(s, 'step-Round')).toBe(true);
+    expect(hidden(s, 'step-Tip')).toBe(false);
+    expect(ready(s)).toBe(0);
+    roundReady.value = true;
+    await flush();
+    expect(hidden(s, 'step-Round')).toBe(false);
+    expect(ready(s)).toBe(1);
+  });
+
+  it('with no step they are ready as soon as their list is read, and not before', async () => {
+    const waiting = await setup(null);
+    expect(ready(waiting)).toBe(0);
+    const s = await setup([]);
+    expect(ready(s)).toBe(1);
+  });
+
+  it('a list that cannot be read is ready too: its words take the place of the steps', async () => {
+    const s = await setup(null);
+    s.net.lastStream().push(errorFrame(s.subId(OP), 'sale.boom'));
+    await flush();
+    expect(ready(s)).toBe(1);
+  });
+
+  it('a step whose code does not arrive does not hold the others', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const s = await setup([{ key: 'x.broken', app: 'x', component: 'Broken' }, TIP]);
+    await vi.waitFor(() => expect(ready(s)).toBe(1));
   });
 });
 

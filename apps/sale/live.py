@@ -4,6 +4,7 @@ The lookups by attempt key and the business day are not live: they are asked onc
 """
 
 from live.live_registry import live
+from live.meta import module_configs
 
 from apps.sale import events as E
 from apps.tax.events import RULE_EVENTS
@@ -27,8 +28,10 @@ live("sale.order.list", on=E.ORDER_EVENTS)
 live("sale.order.get", on=E.ORDER_EVENTS)
 # What a charge would be: the check, the settings (VAT included, discounts) and tax's rules.
 live("sale.checkout.preview", on=[*E.ORDER_EVENTS, E.SETTINGS_UPDATED, *RULE_EVENTS])
-# The steps of the charge: an app turned on or off, or the plan that gives it, brings its steps or takes them away.
-live("sale.checkout.steps", on=sorted([HUB_STATE_APPLIED, *APP_EVENTS]))
+# The steps of the charge: an app turned on or off, or the plan that gives it, brings its steps or takes them away, and
+# what each step names in refresh_on decides whether the business asks for it.
+ASKED = {event for config in module_configs() for step in config.checkout for event in step.refresh_on}
+live("sale.checkout.steps", on=sorted({HUB_STATE_APPLIED, *APP_EVENTS, *ASKED}))
 # The settings decide which methods charge today.
 live("sale.payment_method.list", on=[E.PAYMENT_METHOD_CREATED, E.SETTINGS_UPDATED])
 live("sale.settings.get", on=[E.SETTINGS_UPDATED])

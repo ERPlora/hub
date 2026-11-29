@@ -1,9 +1,10 @@
 // flow: TIP-F02 — with Tips on and «Ask for a tip at the charge» turned on, the till's Charge sheet shows the «Tip» row
 // of the payment method chosen, opening on the suggestion the settings mark; the card charges the sale and the tip
 // together, the sale's payment carries the tip apart from its total, and the tip is recorded with that sale. Seen at a
-// phone, an Android tablet on its side and a desk. What this file makes is deleted after it, and the settings and the
-// apps it changed go back as they were.
-import { expect, test } from '@playwright/test';
+// phone, an Android tablet on its side and a desk. The row comes with the sheet: its tenders wait for the tips, so the
+// keypad never moves when the row comes. What this file makes is deleted after it, and the settings and the apps it
+// changed go back as they were.
+import { expect, type Route, test } from '@playwright/test';
 
 import {
   A,
@@ -19,6 +20,7 @@ import {
   turnOnMissing,
 } from './helpers';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
+import { decodeSubs } from './live-streams';
 import { addToTill, cleanSales, stamp } from './sale-helpers';
 
 const RUN = stamp();
@@ -129,4 +131,33 @@ test('TIP-F02: the Charge sheet proposes the tips of the payment method, and the
   expect(sale.data.payments.map((payment) => [payment.method_id, payment.amount, payment.extra, payment.extra_label])).toEqual([
     [card.id, 1000, 120, expect.stringMatching(/^(Tip|Propina)$/)],
   ]);
+});
+
+test('TIP-F02: the «Tip» row comes with the sheet: the keypad waits for the tips and comes with the row', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await login(page, A, '/sale/pos');
+  await addToTill(page, product);
+  // The streams that read the tips are held back, as on a slow network, until the sheet has been looked at.
+  const held: Route[] = [];
+  let holding = true;
+  await page.route('**/api/live**', (route) =>
+    holding && (decodeSubs(route.request().url()) as { op?: string }[]).some((sub) => sub.op === 'tip.suggestion.get')
+      ? void held.push(route)
+      : route.continue(),
+  );
+  await shown(page).locator('[data-testid=pos-charge]').click();
+  const sheet = page.locator('[data-testid=sale-checkout-modal]');
+  const keypad = sheet.locator('[data-testid=sale-checkout-keypad]');
+  const step = sheet.locator('[data-testid=tip-step]');
+  await expect.poll(() => held.length, 'the sheet reads the tips').toBeGreaterThan(0);
+  await expect(sheet.locator('[data-testid=sale-checkout-methods-loading]')).toBeVisible();
+  await expect(keypad, 'no keypad before the row').toBeHidden();
+  await expect(step).toBeHidden();
+  await capture(page, 'tip-checkout-step-waiting-1440x900');
+
+  holding = false;
+  for (const route of held) await route.continue();
+  await expect(keypad).toBeVisible();
+  expect(await step.isVisible(), 'the row is there when the keypad comes').toBe(true);
+  await expect(step.locator('[data-testid=tip-step-suggestion-1]')).toContainText(/0[.,]50/);
 });

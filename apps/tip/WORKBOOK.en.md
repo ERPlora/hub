@@ -184,7 +184,7 @@ the screen shows locked with "You do not have permission to change these setting
 Involved: SALE-F37
 
 ### TIP-F02 Suggest the tip when charging
-<!-- from WORKBOOK.md sha256:8e1578e7d694 -->
+<!-- from WORKBOOK.md sha256:e0f555d19658 -->
 Status: partial — the Charge sheet shows the "Tip" row with the payment method's suggestions, charges the tip with the
 sale in a charge with a single payment method and records it with its sale, only once even if it is retried; "For <name>"
 and the tip of each payment when splitting the charge, which today is charged with no tip, are missing (hub#1500)
@@ -193,7 +193,9 @@ Actor: employee, manager
 Screen: Charge
 Steps:
 1. With tips turned on, press "Charge · <total>": the **Charge** sheet shows the "Tip" row with the
-   suggestions of the chosen payment method and their amount below.
+   suggestions of the chosen payment method and their amount below. The row comes with the sheet: the payment
+   methods and the keypad wait for the suggestions and do not move when they come. Without "Ask for a tip when
+   charging", the sheet never shows it.
 2. Tap the one the customer says, or "Other amount" and type the amount, or "No tip". Changing the payment method
    changes the suggestions and keeps the chosen one if it is an amount.
 3. The big amount becomes "<total> + <tip> tip" and the button, "Charge <total + tip>".

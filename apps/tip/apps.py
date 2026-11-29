@@ -2,7 +2,7 @@
 belongs to, and entered in the open drawer as its own line (WORKBOOK.md)."""
 
 from django.utils.translation import gettext_lazy as _
-from live.meta import Category, CheckoutStep, LiveAppConfig, Nav
+from live.meta import Category, CheckoutStep, LiveAppConfig, Nav, SetupCheck
 
 
 class TipConfig(LiveAppConfig):
@@ -34,8 +34,18 @@ class TipConfig(LiveAppConfig):
     # «gratuity» is a tip (tip.tip).
     assistant_synonyms = (("propina", "propinas", "bote", "gratuity", "tip"),)
     assistant_settings = ("tip.settings.get",)
-    # The «Tip» row of the charge sheet, which Sales mounts without knowing Tips (frontend/components/TipStep.vue).
-    checkout = [CheckoutStep(key="tip", component="TipStep", permission="tip.add_tip")]
+    # The «Tip» row of the charge sheet, which Sales mounts without knowing Tips (frontend/components/TipStep.vue), only
+    # where the settings ask for a tip at the charge.
+    checkout = [
+        CheckoutStep(
+            key="tip",
+            component="TipStep",
+            permission="tip.add_tip",
+            operation="tip.settings.get",
+            asked_when=[SetupCheck(field="enabled", truthy=True)],
+            refresh_on=["tip.settings.updated"],
+        )
+    ]
     # The report's views as its screen names them, so the assistant never says the code (tip.report.get).
     choices = {"by": (("person", _("By person")), ("shift", _("By shift")))}
     permissions = {

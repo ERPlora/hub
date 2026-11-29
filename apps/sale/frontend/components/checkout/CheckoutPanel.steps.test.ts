@@ -1,34 +1,41 @@
 // The charge sheet with a step another app adds to it (SALE-F39; the tip of Tips is one): the step sits between the
 // amount and the tenders, what it adds is charged with the sale on its one payment but apart from it, and the sheet
-// hands the sale to the till once the step has recorded its part.
+// hands the sale to the till once the step has recorded its part. The steps are read with the sheet's other reads, and
+// its tenders wait for them the first time: a row that came after the keypad would push it down.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { shallowRef } from 'vue';
 
 import { appComponent } from '../../../../../base/frontend/lib/app-components';
 import { click, flush } from '../../__tests__/mount-sale';
-import { preview, SALE, setup as setupPanel } from './__tests__/checkout-panel';
+import { preview, SALE, setup as setupPanel, STEPS_OP } from './__tests__/checkout-panel';
 import { fakeStep, type Recorder } from './__tests__/fake-step';
 
 // The real loader, spied on: each test says which component a step's name brings.
 vi.mock('../../../../../base/frontend/lib/app-components', { spy: true });
 
-const STEPS_OP = 'sale.checkout.steps';
 const TIP = { key: 'tip.tip', app: 'tip', component: 'TipStep' };
 
 /** What the step adds now, and its record of a charged sale. */
 const adding = shallowRef({ amount: 50, label: 'Tip', issue: '' });
 const record = vi.fn<Recorder>(() => Promise.resolve());
+/** Whether the step has what it shows yet. */
+const stepReady = shallowRef(true);
 
-const Step = fakeStep('tip-row', () => adding.value, record);
+const Step = fakeStep('tip-row', { adds: () => adding.value, record, ready: () => stepReady.value });
 
 afterEach(() => {
   adding.value = { amount: 50, label: 'Tip', issue: '' };
   record.mockReset().mockResolvedValue(undefined);
+  stepReady.value = true;
 });
 
-async function setup(options: Parameters<typeof setupPanel>[0] = {}) {
+function loadingStep(): void {
   vi.mocked(appComponent).mockImplementation((_app, name) => (name === 'TipStep' ? () => Promise.resolve({ default: Step }) : undefined));
-  const s = await setupPanel(options);
+}
+
+async function setup(options: Parameters<typeof setupPanel>[0] = {}) {
+  loadingStep();
+  const s = await setupPanel({ steps: null, ...options });
   await s.push(STEPS_OP, { steps: [TIP] });
   await vi.waitFor(() => expect(s.find('tip-row').exists()).toBe(true));
   return s;
@@ -42,6 +49,43 @@ async function chargedByCard() {
   await click(s.confirm());
   return s;
 }
+
+describe('CheckoutPanel: its tenders come with the steps (SALE-F39)', () => {
+  const keypad = (s: Awaited<ReturnType<typeof setupPanel>>) => s.find('sale-checkout-keypad').exists();
+
+  it('reads the steps with its other reads, before it can paint its tenders', async () => {
+    const s = await setupPanel({ preview: null, steps: null });
+    expect(s.params(STEPS_OP)).toEqual([{}]);
+  });
+
+  it('with no step, the tenders come as soon as the steps are read, and not before', async () => {
+    const s = await setupPanel({ steps: null });
+    expect(keypad(s)).toBe(false);
+    expect(s.find('sale-checkout-methods-loading').exists()).toBe(true);
+    await s.push(STEPS_OP, { steps: [] });
+    expect(keypad(s)).toBe(true);
+  });
+
+  it('a step still loading is hidden and the tenders wait for it; then both come at once', async () => {
+    stepReady.value = false;
+    const s = await setup();
+    expect((s.find('tip-row').element as HTMLElement).style.display).toBe('none');
+    expect(keypad(s)).toBe(false);
+    stepReady.value = true;
+    await flush();
+    expect((s.find('tip-row').element as HTMLElement).style.display).toBe('');
+    expect(keypad(s)).toBe(true);
+  });
+
+  it('once painted, the tenders stay: a step that comes with the sheet open does not take them away', async () => {
+    loadingStep();
+    const s = await setupPanel();
+    stepReady.value = false;
+    await s.push(STEPS_OP, { steps: [TIP] });
+    await vi.waitFor(() => expect(s.find('tip-row').exists()).toBe(true));
+    expect(keypad(s)).toBe(true);
+  });
+});
 
 describe('CheckoutPanel: a step of another app (SALE-F39)', () => {
   it('sits between the amount and the tenders with the charge’s total, its discounts and the method chosen', async () => {

@@ -67,6 +67,20 @@ describe('TipStep: what it reads', () => {
     expect(s.added()).toEqual({ amount: 0, label: 'Tip', issue: '' });
   });
 
+  it('says it is ready once its suggestions are read, so that the sheet paints it with its tenders', async () => {
+    const s = await setup(null);
+    expect(s.wrapper.emitted('ready')).toBeUndefined();
+    await s.result(OP, ON);
+    expect(s.wrapper.emitted('ready')).toEqual([[]]);
+  });
+
+  it('a read that fails is ready too: its words show', async () => {
+    const s = await setup(null);
+    s.net.lastStream().push(errorFrame(s.subId(OP), 'tip.boom'));
+    await flush();
+    expect(s.wrapper.emitted('ready')).toEqual([[]]);
+  });
+
   it('a read that fails says the server’s words with «Retry», which asks again', async () => {
     const s = await setup(null);
     s.net.lastStream().push(errorFrame(s.subId(OP), 'tip.boom'));
