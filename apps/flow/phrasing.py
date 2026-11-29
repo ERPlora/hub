@@ -173,6 +173,8 @@ def _value_text(value: Any, p: Phrasing) -> str:
         return ", ".join(_value_text(item, p) for item in value)
     if value is None:
         return "—"
+    if value == "":
+        return p.words["steps"]["empty"]
     if isinstance(value, float) and value.is_integer():
         # The screens have one kind of number: 10000.0 is said «10000».
         return str(int(value))
