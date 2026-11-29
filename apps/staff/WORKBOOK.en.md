@@ -275,14 +275,16 @@ first.".
 Involved: BASE-F119
 
 ### STAFF-F03 Link the record to an account of the business
-<!-- from WORKBOOK.md sha256:ebc987170d2f -->
+<!-- from WORKBOOK.md sha256:0d4f158bc815 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Staff
 Steps:
 1. In the form, open "Hub user": "No Hub access" and the accounts with access to this business show.
 2. Choose that person's account, or "No Hub access" to unlink, and save.
-In: the active accounts with access to this business, only their identifier and their name
+In: the active accounts with access to this business, only their identifier and their name, the same one the rest
+of the Hub calls the person by: the one in My profile or, without it, their account's, or, if they have none, what
+goes before the @ of their e-mail, never the whole e-mail; they are sorted and searched by that name
 (`staff.account.list`; whoever can add or edit records reads them). The assistant ("Link Ana's record to her user")
 uses the same ones: it looks the account up in that list, and its confirmation card says the record and the name of
 the account being linked. An account without access to this business is checked before the card: no card shows,
@@ -513,7 +515,7 @@ business.".
 Involved: none
 
 ### STAFF-F18 Approve or reject time off
-<!-- from WORKBOOK.md sha256:7915f2306130 -->
+<!-- from WORKBOOK.md sha256:585dfb63b5fe -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Time Off
@@ -521,7 +523,8 @@ Steps:
 1. Find the **Pending** time off (the Status filter helps).
 2. Tap **Approve** or **Reject**: the row turns **Approved** or **Rejected**.
 In: the time off and the person's other approved ones.
-Out: the new status and, when approving, who approved and when (`staff.time_off.approved` or
+Out: the new status and, when approving, who approved (by their name in My profile or, without it, their
+account's, or, if they have none, by what goes before the @ of their e-mail) and when (`staff.time_off.approved` or
 `staff.time_off.rejected`). **Approved** takes those hours off the availability (STAFF-F16) and counts in
 "On leave today"; Rejected changes nothing. It does not notify the person nor look at their appointments.
 Whoever manages time off can also approve their own.

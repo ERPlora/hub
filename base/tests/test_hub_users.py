@@ -25,6 +25,7 @@ from base import queries
 from base.services import demos, hub_registry, sessions
 from base.api_keys import KeyCaller
 from base.models import HubUser, Membership
+from base.models.profile import Profile
 from base.registry import REGISTRY_SCOPE
 from base.schemas.hub_registry import HubStateIn
 from base.schemas.sessions import HubUserGetIn, SessionMeIn
@@ -69,10 +70,11 @@ class TestTheModel:
         assert person._state.db == hubs.HUB_A_ALIAS
         assert person.pk.version == 7
 
-    def test_it_is_known_by_its_name_else_its_email_else_its_username(self):
-        assert HubUser(username="saas:1", name="Ana", email="ana@example.com").display_name == "Ana"
-        assert HubUser(username="saas:1", email="ana@example.com").display_name == "ana@example.com"
-        assert str(HubUser(username="demo:x")) == "demo:x"
+    def test_it_has_no_name_of_its_own_to_show(self):
+        # It keeps what erplora.com last said of the account; how a colleague reads them is
+        # base.queries.people.team_name's, which reads «My profile» first.
+        assert not hasattr(HubUser, "display_name")
+        assert str(HubUser(username="saas:1", name="Ana", email="ana@example.com")) == "saas:1"
 
 
 class TestEnsure:
@@ -321,6 +323,15 @@ class TestTheReadThatNamesThem:
             answer = self.read(as_person(ana), person.pk)
 
         assert answer.model_dump() == {"id": person.pk, "name": "Ana López"}
+
+    def test_it_names_them_by_my_profile_before_their_account(self, hub_a):
+        ana = account_copy(ANA_ID, name="nombre+empleado", email="nombre+empleado@example.com")
+        Membership.objects.create(user=ana, host=A, role="hub_employee")
+        with use_hub(hub_a):
+            person = sessions.ensure_hub_user(ana)
+            Profile.objects.create(username=ana.username, first_name="QA", last_name="Empleado")
+
+            assert self.read(as_person(ana), person.pk).name == "QA Empleado"
 
     def test_someone_of_another_business_or_nobody_is_not_found(self, hub_a, hub_b):
         olga = account_copy(OLGA_ID, name="Olga")

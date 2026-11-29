@@ -11,9 +11,10 @@ from live.operations import operation
 from apps.whatsapp_inbox.models.conversations import Message
 from apps.whatsapp_inbox.queries.channel import channel, send_blocked
 from apps.whatsapp_inbox.queries.conversations import display_name, find_conversation
-from apps.whatsapp_inbox.queries.reads import page, person_name
+from apps.whatsapp_inbox.queries.reads import page
 from apps.whatsapp_inbox.queries.reasons import message_reason
 from apps.whatsapp_inbox.schemas.messages import MessageGetOut, MessageListIn, MessagePage, MessageRefIn
+from base.queries.people import team_name_at, with_own_names
 
 MESSAGE_NOT_FOUND = _("That message no longer exists.")
 
@@ -38,7 +39,7 @@ def message_out(row: Message) -> dict:
         "wa_message_id": row.wa_message_id,
         "reply_to": row.reply_to,
         "reply_id": row.reply_id,
-        "sent_by_name": person_name(row.sent_by),
+        "sent_by_name": team_name_at(row, "sent_by"),
         "sent_at": row.sent_at,
         "status_at": row.status_at,
     }
@@ -70,12 +71,8 @@ def message_out(row: Message) -> dict:
 )
 def list_messages(ctx: OperationContext, params: MessageListIn) -> dict:
     conversation = find_conversation(ctx, params.id, params.conversation)
-    rows = (
-        Message.objects.filter(conversation=conversation)
-        .select_related("sent_by")
-        .order_by("-sent_at", "-id")
-    )
-    return page(rows, params, message_out)
+    rows = Message.objects.filter(conversation=conversation).select_related("sent_by")
+    return page(with_own_names(rows, "sent_by").order_by("-sent_at", "-id"), params, message_out)
 
 
 @operation(

@@ -353,14 +353,15 @@ A refused correction changes nothing and leaves no trace. "Correct" only shows t
 Involved: ATTENDANCE-F05, ATTENDANCE-F09, ATTENDANCE-F11
 
 ### ATTENDANCE-F09 See who changed a working day, when and why
-<!-- from WORKBOOK.md sha256:bd94b07cd696 -->
+<!-- from WORKBOOK.md sha256:3620072b16e3 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager; the employee, for their own
 Screen: Records
 Steps:
 1. In "Records", on a working day, tap "History".
-2. In "Correction history" you see each change, from the most recent to the oldest: who (or "System"),
-   when, what was "Before", what is "After" and the "Reason".
+2. In "Correction history" you see each change, from the most recent to the oldest: who (by their name in My
+   profile or, without it, their account's, or, if they have none, by what goes before the @ of their e-mail; or
+   "System"), when, what was "Before", what is "After" and the "Reason".
 3. If nobody has corrected it, you see "This working day has never been corrected.".
 In: the corrections of ATTENDANCE-F08 and ATTENDANCE-F13.
 Out: nothing; the history cannot be edited or deleted.

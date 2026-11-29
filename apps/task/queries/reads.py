@@ -15,8 +15,8 @@ from live.errors import Conflict, NotFound
 
 from apps.staff.queries.reads import actor_user_id, own_member
 from base.business import business_zone
-from base.models import HubUser
 from base.only_theirs import only_theirs
+from base.queries.people import team_name_at
 from base.text_search import contains_text
 from apps.task.models import Project, Task
 from apps.task.schemas import PageIn
@@ -88,9 +88,10 @@ def _full_name(member: str) -> Case:
     )
 
 
-def user_name(person: HubUser | None) -> str | None:
-    """How a row names a person of the business's database: their name, else their email, else their username."""
-    return None if person is None else person.display_name
+def user_name(row: Any, field: str) -> str | None:
+    """How a row names the person of the business's database at ``row.<field>``, as the rest of the Hub names them;
+    ``None`` for nobody."""
+    return team_name_at(row, field) or None
 
 
 def resolve_task(

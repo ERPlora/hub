@@ -9,6 +9,7 @@ from live.errors import NotFound
 from apps.staff.models import TimeOff
 from apps.staff.queries.time_off_reads import load_time_off
 from apps.staff.schemas.fields import ByIdIn
+from base.models.profile import Profile
 
 from .conftest import HUB_DB, TERMINATED, make_member, make_time_off, run
 
@@ -42,6 +43,13 @@ def test_time_off_detail_names_an_approver_without_a_name_by_username(make_user)
     )
     assert load_time_off(leave.id).approved_by_name == "saas:42"
 
+
+def test_time_off_detail_names_its_approver_by_their_my_profile_name_before_their_account_s(make_user):
+    boss = make_user("saas:9", first_name="nombre+jefa")
+    Profile.objects.create(username=boss.username, first_name="QA", last_name="Jefa")
+    leave = make_time_off(make_member(), "2026-10-12", approved_by=boss.person)
+
+    assert run("staff.time_off.detail", ByIdIn(id=leave.id)).approved_by_name == "QA Jefa"
 
 def test_time_off_detail_of_a_missing_or_terminated_record_is_not_found():
     gone = make_time_off(make_member(status=TERMINATED), "2026-10-12")

@@ -6,6 +6,7 @@ import datetime as dt
 from django.utils import timezone
 
 from apps.task.models import Task
+from base.models.profile import Profile
 
 from .conftest import HUB_DB, ctx_for, make_comment, make_project, make_task
 from .test_queries import as_employee, as_manager, run, titles
@@ -55,6 +56,15 @@ def test_a_creator_without_a_name_reads_as_their_email_or_username(make_user):
     plain = make_user("plain")
     task = make_task(created_by=plain.person)
     assert run("task.task.detail", {"id": str(task.id)}).created_by_name == "plain"
+
+
+def test_a_creator_is_named_by_their_my_profile_name_before_their_account_s(make_user):
+    creator = make_user("saas:7", first_name="nombre+empleado")
+    Profile.objects.create(username=creator.username, first_name="QA", last_name="Empleado")
+    task = make_task(created_by=creator.person)
+
+    assert run("task.task.detail", {"id": str(task.id)}).created_by_name == "QA Empleado"
+    assert [row.created_by_name for row in run("task.task.list", {}).rows] == ["QA Empleado"]
 
 
 # The list's filters and sorts

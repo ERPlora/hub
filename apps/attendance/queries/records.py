@@ -16,10 +16,11 @@ from apps.attendance.schemas import (
     RecordRefIn,
 )
 from base.business import babel_locale
+from base.queries.people import team_name_at
 
 from .days import _seconds, annotated, durations, effective_status, is_stale, record_out, scoped_records, visible_record
 from .people import own_member
-from .reads import _page, business_date, review_hours, user_name
+from .reads import _page, business_date, review_hours
 
 #: How many past days «Recent days» of the clock screen shows (the old module's ten).
 RECENT_DAYS = 10
@@ -189,7 +190,7 @@ def record_detail(ctx: OperationContext, params: RecordRefIn) -> dict:
         "out_lat": record.out_lat,
         "out_lng": record.out_lng,
         "out_accuracy_m": record.out_accuracy_m,
-        "created_by_name": user_name(record.created_by),
+        "created_by_name": team_name_at(record, "created_by"),
         "created_at": record.created_at,
         "updated_at": record.updated_at,
         "breaks": breaks,

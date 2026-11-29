@@ -6,6 +6,7 @@ from live.operations import get
 
 from apps.staff.queries.accounts import list_accounts
 from apps.staff.schemas.accounts import AccountCheckIn, AccountListIn
+from base.models.profile import Profile
 from base.services.sessions import ensure_hub_user
 
 from .conftest import HUB_DB, A, B, ctx_for
@@ -30,13 +31,35 @@ def test_the_accounts_with_access_to_this_business(make_user):
 
     page = accounts()
 
+    # Eva has no name anywhere: what goes before the «@» of her address names her, never the address.
     assert [row.model_dump() for row in page.rows] == [
-        {"user_id": eva.person.id, "name": "eva@shop.es"},
+        {"user_id": eva.person.id, "name": "eva"},
         {"user_id": marta.person.id, "name": "Marta"},
     ]
     assert page.total == 2
     assert [row.user_id for row in accounts(search="MAR").rows] == [marta.person.id]
     assert [row.user_id for row in accounts(search="shop.es").rows] == [eva.person.id]
+
+
+def an_invited_employee(make_user):
+    """An employee as erplora.com hands her over: her account named by what goes before the «@» of her address, and
+    «QA Empleado» in «My profile», the name Employees and the PIN pad call her by."""
+    employee = make_user("saas:2", host=A.key, role="hub_employee", first_name="nombre+empleado")
+    employee.email = "nombre+empleado@example.com"
+    employee.save()
+    employee.person = ensure_hub_user(employee)
+    Profile.objects.create(username=employee.username, first_name="QA", last_name="Empleado")
+    return employee
+
+
+def test_each_account_is_named_as_the_rest_of_the_hub_names_that_person(make_user):
+    employee = an_invited_employee(make_user)
+    owner = make_user("saas:1", host=A.key, role="hub_owner", first_name="Olga Ruiz")
+
+    assert [row.name for row in accounts().rows] == ["Olga Ruiz", "QA Empleado"]
+    assert [row.user_id for row in accounts(search="QA Emp").rows] == [employee.person.id]
+    assert [row.user_id for row in accounts(search="Olga").rows] == [owner.person.id]
+    assert get("staff.account.check")(ctx_for(), AccountCheckIn(user_id=employee.person.id)).name == "QA Empleado"
 
 
 def test_one_account_by_its_user_to_name_the_one_a_record_hangs_from(make_user):

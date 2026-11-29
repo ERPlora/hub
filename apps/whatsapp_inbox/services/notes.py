@@ -10,8 +10,9 @@ from apps.whatsapp_inbox import clock, events
 from apps.whatsapp_inbox.models.conversations import Note
 from apps.whatsapp_inbox.queries.conversations import find_conversation
 from apps.whatsapp_inbox.queries.notes import NOTE_NOT_FOUND, may_delete_note, note_out
-from apps.whatsapp_inbox.queries.reads import actor_id, person_name
+from apps.whatsapp_inbox.queries.reads import actor_id
 from apps.whatsapp_inbox.schemas.notes import NoteAddIn, NoteDeletedOut, NoteOut, NoteRefIn
+from base.queries.people import team_name
 from base.services.sessions import acting_hub_user
 
 NOTE_NOT_YOURS = _("You may only delete your own notes.")
@@ -49,7 +50,7 @@ def add_note(ctx: OperationContext, data: NoteAddIn) -> dict:
         conversation=conversation,
         text=data.text,
         author=author,
-        author_name=person_name(author),
+        author_name=team_name(author),
         created_at=clock.now(),
     )
     record_event(

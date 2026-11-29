@@ -14,10 +14,11 @@ from apps.whatsapp_inbox import events
 from apps.whatsapp_inbox.models.conversations import Conversation
 from apps.whatsapp_inbox.queries.agents import team
 from apps.whatsapp_inbox.queries.conversations import conversation_out, find_conversation, profile_name
-from apps.whatsapp_inbox.queries.reads import actor_id, person_name
+from apps.whatsapp_inbox.queries.reads import actor_id
 from apps.whatsapp_inbox.schemas.conversations import AssignIn, ConversationOut, FlaggedOut, LinkCustomerIn, SetStatusIn
 from apps.whatsapp_inbox.schemas.fields import ConversationRefIn
 from base.models import HubUser
+from base.queries.people import by_shown_name, team_name_at
 from base.services.sessions import acting_hub_user
 
 from .writes import _save
@@ -68,7 +69,7 @@ def _assignee(ctx: OperationContext, data: AssignIn) -> HubUser | None:
     """The person ``data`` names (a person of this business's database with access to it), or ``None`` to unassign."""
     if data.unassign:
         return None
-    people = team(ctx)
+    people = by_shown_name(team(ctx))
     if data.assignee_id is not None:
         person = people.filter(pk=data.assignee_id).first()
         if person is None:
@@ -90,11 +91,13 @@ def _assignee(ctx: OperationContext, data: AssignIn) -> HubUser | None:
                 str(NOT_IN_BUSINESS), fields={"assignee": str(NOT_IN_BUSINESS)}
             )
         return person
-    # The full name, the first name (its first word), the username or the email.
+    # The name a colleague reads («My profile», else the account's) or its first word, the username or the email.
     matches = list(
         people.filter(
             Q(username__iexact=reference)
             | Q(email__iexact=reference)
+            | Q(own_name__iexact=reference)
+            | Q(own_name__istartswith=f"{reference} ")
             | Q(name__iexact=reference)
             | Q(name__istartswith=f"{reference} ")
         )
@@ -149,14 +152,14 @@ def assign(ctx: OperationContext, data: AssignIn) -> dict:
         # Without the permission one only takes a free conversation, or lets one's own go.
         if conversation.assigned_to_id not in (None, me):
             raise Conflict(
-                str(ALREADY_ASSIGNED % {"name": person_name(conversation.assigned_to)}),
+                str(ALREADY_ASSIGNED % {"name": team_name_at(conversation, "assigned_to")}),
                 code="whatsapp_inbox.already_assigned",
             )
         if target not in (None, me):
             raise PermissionDenied(str(ONLY_YOURSELF))
     elif data.only_if_unassigned and taken:
         raise Conflict(
-            str(ALREADY_ASSIGNED % {"name": person_name(conversation.assigned_to)}),
+            str(ALREADY_ASSIGNED % {"name": team_name_at(conversation, "assigned_to")}),
             code="whatsapp_inbox.already_assigned",
         )
     if conversation.assigned_to_id != target:
