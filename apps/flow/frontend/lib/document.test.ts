@@ -180,7 +180,7 @@ describe('the server says where it is wrong', () => {
         'trigger.event.event': 'Choose what has to happen',
         'trigger.schedule': 'Choose the day of the week.',
         'trigger.at': 'That date has passed',
-        steps: 'Step 1 reads «steps.s9.id»',
+        steps: 'Step 1 reads «Id»',
       }),
     ).toEqual({
       'steps.0.operation': 'Choose what this step does.',
@@ -188,7 +188,7 @@ describe('the server says where it is wrong', () => {
       'trigger.event': 'Choose what has to happen',
       trigger: 'Choose the day of the week.',
       'trigger.at': 'That date has passed',
-      steps: 'Step 1 reads «steps.s9.id»',
+      steps: 'Step 1 reads «Id»',
     });
   });
 });

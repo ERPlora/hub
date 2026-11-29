@@ -94,11 +94,11 @@ def test_what_the_business_does_not_have_is_refused_by_field():
             },
         )
     assert refused.value.fields == {
-        "trigger.event": "That does not happen in this business: «spa.sauna.heated».",
-        "steps.0.operation": "That action does not exist in this business: «spa.sauna.heat».",
-        "steps.1.operation": "«customer.customer.detail» only reads: use «Look something up».",
-        "steps.2.operation": "«task.task.create» changes data: use «Do something».",
-        "steps.3.operation": "That action does not exist in this business: «task.task.release_member».",
+        "trigger.event": "That does not happen in this business: «Sauna heated».",
+        "steps.0.operation": "That action does not exist in this business: «heat (sauna)».",
+        "steps.1.operation": "«Read a customer» only reads: use «Look something up».",
+        "steps.2.operation": "«Create a task» changes data: use «Do something».",
+        "steps.3.operation": "That action does not exist in this business: «release member · Tasks (task)».",
     }
     assert Flow.objects.count() == 0
 
@@ -110,15 +110,15 @@ def test_an_event_or_a_step_of_an_app_that_is_off_says_so_and_how_to_bring_it_ba
     with pytest.raises(InvalidPayload) as refused:
         run("flow.flow.create", {"trigger": {"kind": "event", "event": "task.task.created"}, "steps": [TASK_STEP]})
     assert refused.value.fields == {
-        "trigger.event": "«task.task.created» is from Tasks, which is off in this business: turn it on in Apps, or "
+        "trigger.event": "«a task is created» is from Tasks, which is off in this business: turn it on in Apps, or "
         "choose another event.",
-        "steps.0.operation": "«task.task.create» is from Tasks, which is off in this business: turn it on in Apps, or "
+        "steps.0.operation": "«Create a task» is from Tasks, which is off in this business: turn it on in Apps, or "
         "choose another action.",
     }
     with translation.override("es"), pytest.raises(InvalidPayload) as refused:
         run("flow.flow.create", {"steps": [TASK_STEP]}, ctx_for(language="es"))
     assert refused.value.fields == {
-        "steps.0.operation": "«task.task.create» es de Tareas, que está apagada en este negocio: enciéndela en Apps o "
+        "steps.0.operation": "«Crear una tarea» es de Tareas, que está apagada en este negocio: enciéndela en Apps o "
         "elige otra acción.",
     }
     assert Flow.objects.count() == 0
@@ -379,8 +379,8 @@ def test_a_list_that_names_what_does_not_exist_is_refused_whole():
             },
         )
     assert refused.value.fields == {
-        "operations.1": "That action does not exist in this business: «spa.sauna.heat».",
-        "operations.2": "That action does not exist in this business: «task.task.release_member».",
+        "operations.1": "That action does not exist in this business: «heat (sauna)».",
+        "operations.2": "That action does not exist in this business: «release member · Tasks (task)».",
     }
     assert Flow.objects.get(pk=flow.pk).grants == ["task.task.create"]
 

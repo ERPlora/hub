@@ -106,6 +106,17 @@ describe('StepNode', () => {
     expect(s.emitted().at(-1)).toEqual({ id: 's1', kind: 'command', operation: 'task.task.create', params: { title: 'Hi' } });
   });
 
+  it('a yes-or-no field offers Yes and No, never the text «true»', async () => {
+    const urgent = { name: 'urgent', type: 'boolean', required: false, description: '', choices: [] };
+    const catalog = { ...CATALOG, actions: [{ ...CATALOG.actions[0], fields: [...CATALOG.actions[0].fields, urgent] }] } as CatalogOut;
+    const step: Step = { id: 's1', kind: 'command', operation: 'task.task.create', params: { title: 'Hi', urgent: true } };
+    const m = await mountFlow(StepNode, { props: { step, index: 0, steps: [step], catalog, open: true, errors: {}, choices: [], pick: async () => null } });
+    expect(m.wrapper.findAllComponents(ValueBox)[1].props('options')).toEqual([
+      { value: true, label: 'Yes' },
+      { value: false, label: 'No' },
+    ]);
+  });
+
   it('«Look something up» offers only the reads, in words with their app (hub#2599)', async () => {
     const s = await setup({ id: 's1', kind: 'query', operation: '', params: {}, result: 'first' });
     expect(s.wrapper.findComponent(Combo).props('options')).toEqual([{ id: 'customer.customer.detail', label: 'Read a customer', hint: 'Customers' }]);
@@ -135,9 +146,9 @@ describe('StepNode', () => {
 
   it('shows the server’s refusal next to the action and removes the step', async () => {
     const s = await setup({ id: 's1', kind: 'command', operation: 'spa.sauna.heat', params: {} }, true, {
-      'steps.0.operation': 'That action does not exist in this business: «spa.sauna.heat».',
+      'steps.0.operation': 'That action does not exist in this business: «heat (sauna)».',
     });
-    expect(s.wrapper.findComponent(Combo).props('errorText')).toBe('That action does not exist in this business: «spa.sauna.heat».');
+    expect(s.wrapper.findComponent(Combo).props('errorText')).toBe('That action does not exist in this business: «heat (sauna)».');
     await click(s.find('flow-step-remove-s1').element);
     expect(s.wrapper.emitted('remove')).toHaveLength(1);
   });

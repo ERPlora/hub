@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { CatalogOut } from '../operations';
-import { catalogNames, internalCodesIn } from './internal-codes';
+import { catalogNames, internalCodesIn, internalCodesInValues } from './internal-codes';
 
 const CATALOG = {
   off_apps: [],
@@ -39,6 +39,17 @@ describe('internal codes on a screen of Automations', () => {
 
   it('finds the values of a list written as they are kept', () => {
     expect(internalCodesIn('Priority low, medium, high, urgent', NAMES)).toEqual(['low, medium, high, urgent']);
+  });
+
+  it('finds the path of a datum, also one of two parts', () => {
+    expect(internalCodesIn('«Citas» pone una condición en «input.by_customer»: dale otro valor', NAMES)).toEqual(['input.by_customer']);
+    expect(internalCodesIn('Total of steps.s2.total', NAMES)).toEqual(['steps.s2.total']);
+    expect(internalCodesIn('El paso 1 lee «secret.SHOP_TOKEN»', NAMES)).toEqual(['secret.SHOP_TOKEN']);
+    expect(internalCodesIn('write {{secret.NAME}} in its place', NAMES)).toEqual([]);
+  });
+
+  it('finds what a field of a form holds as it is kept: a yes or a no, or a value of a closed list', () => {
+    expect(internalCodesInValues(['true', 'false', 'high', 'Follow up', 'High', '10', ''], NAMES)).toEqual(['true', 'false', 'high']);
   });
 
   it('lets through what a person reads: names, hosts, numbers and amounts', () => {

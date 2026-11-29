@@ -449,7 +449,7 @@ def test_taking_its_app_s_condition_off_is_refused_and_says_whose_it_is(declared
 
     assert (error.code, set(error.fields)) == ("flow.recipe_fixed", {"trigger.filter"})
     assert app_name("appointment") in error.fields["trigger.filter"]
-    assert "input.by_customer" in error.fields["trigger.filter"]
+    assert "«By customer»" in error.fields["trigger.filter"]
     assert (stored(flow_id).trigger_filter, stored(flow_id).version) == (ONLY_THE_CUSTOMER, before.version)
 
 
@@ -458,10 +458,10 @@ def test_each_condition_its_app_puts_is_refused_on_its_own_like_the_table_answer
     # either one while keeping the other is refused, and nothing changes.
     flow_id = str(run("flow.recipe.enable", {"recipe": "whatsapp_inbox/reservation_from_whatsapp"}, ctx_for("hub_owner")).flow.id)
     before = stored(flow_id)
-    for kept, gone in (("input.direction", "input.source"), ("input.source", "input.direction")):
+    for kept, words in (("input.direction", "Source"), ("input.source", "Direction")):
         trigger = {"kind": "event", "event": "whatsapp_inbox.message.received", "filter": {kept: before.trigger_filter[kept]}}
         error = refused(flow_id, {"trigger": trigger})
-        assert (error.code, f"«{gone}»" in error.fields["trigger.filter"]) == ("flow.recipe_fixed", True)
+        assert (error.code, f"«{words}»" in error.fields["trigger.filter"]) == ("flow.recipe_fixed", True)
     assert (stored(flow_id).trigger_filter, stored(flow_id).version) == (before.trigger_filter, before.version)
 
 
@@ -473,7 +473,8 @@ def test_taking_a_datum_its_app_fixes_off_or_leaving_it_empty_is_refused_and_say
     error = refused(flow_id, {"steps": [{**step, "pinned": {UPDATE: THEIRS[UPDATE]}}]})
 
     assert (error.code, set(error.fields)) == ("flow.recipe_fixed", {"steps.0.pinned"})
-    assert all(name in error.fields["steps.0.pinned"] for name in (app_name("reservation"), "on_behalf_of", CANCEL))
+    said = ("On behalf of the customer", "Cancel a reservation")
+    assert all(f"«{name}»" in error.fields["steps.0.pinned"] for name in (app_name("reservation"), *said))
     emptied = {**step, "pinned": {CANCEL: {"on_behalf_of": ""}, UPDATE: THEIRS[UPDATE]}}
     assert refused(flow_id, {"steps": [emptied]}).code == "flow.recipe_fixed"
     assert stored(flow_id).steps == before

@@ -20,7 +20,7 @@ from apps.flow.schemas.flows import CreateIn, EnabledIn, FlowOut, FlowRefIn, Gra
 from .drafts import _decide_draft
 from .engine import _finish, _own
 from .flow_document import _apply_trigger, _check, _next_fire, _record_switch, refresh_search_text, _taken_off
-from .writes import GRANT_BEYOND_CALLER, _actor
+from .writes import _actor, beyond_caller
 
 UNTITLED = _("Untitled automation")
 COPY_OF = _("Copy of %(name)s")
@@ -340,7 +340,7 @@ def grant(ctx: OperationContext, data: GrantIn) -> dict:
     # origin is the automation's own permission, which whoever manages it already holds.
     offered = grantable_operations(ctx.scope)
     beyond = {
-        f"operations.{index}": str(GRANT_BEYOND_CALLER) % {"name": name}
+        f"operations.{index}": beyond_caller(name)
         for index, name in enumerate(data.operations)
         if not name.startswith(document.HTTP_GRANT) and not ctx.has(offered[name].permission)
     }

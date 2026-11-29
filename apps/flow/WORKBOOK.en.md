@@ -425,7 +425,7 @@ that same reason, never with "does not exist".
 Involved: FLOW-F21, FLOW-F22, FLOW-F15
 
 ### FLOW-F11 Add, order and fill in the steps
-<!-- from WORKBOOK.md sha256:c543b2cd85d9 -->
+<!-- from WORKBOOK.md sha256:1afad2acea56 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -433,8 +433,9 @@ Steps:
 1. Press an add button; the step appears at the end, open. Drag the handle to change the order; × removes
    it.
 2. Fill in its form. A piece of data that only takes some values (a task's priority, the status a query looks
-   for) is chosen from a list by their names ("Low", "Medium", "High", "Urgent"), never by typing the value as the
-   action keeps it; **Insert data** puts a piece of data of the automation in its place.
+   for) is chosen from a list by their names ("Low", "Medium", "High", "Urgent"), and one of yes or no between
+   "Yes" and "No", never by typing the value as the action keeps it ("true"); **Insert data** puts a piece of data
+   of the automation in its place.
    - **Do something**: "What to do" (an action of the active apps, chosen from a list with a search box:
      "Create a task", "Write a note on a customer"…, with the name of its app under each one and never its
      code) and "With this information": a field for each piece of data the action asks for (the required
@@ -447,8 +448,10 @@ Steps:
      "present", "contains", "greater than", "greater than or equal to", "less than", "less than or equal
      to") and "Value", with **Add a condition**. The "Value" is typed or, with **Insert data**, is another
      piece of the automation's data (the notice's total against the minimum a query read), and then it
-     shows as a pill with "Remove this data". If not all of them are met, the automation ends there
-     without an error.
+     shows as a pill with "Remove this data". A piece of data that is a yes or a no (what a step leaves, such
+     as "Failed", or one the notice brings as such, such as "By customer") is compared with "Yes" or "No",
+     chosen; the conditions of the trigger's "Only when…" are the same rows. If not all of them are met, the
+     automation ends there without an error.
    - **Wait**: "How long" and the unit (minutes, hours or days), counted from the previous step; from one
      minute to 30 days.
 3. In each value, **Insert data** opens "Which data?", with the notice's data and a real example from the
@@ -1118,7 +1121,7 @@ themselves, nothing changes.
 Involved: FLOW-F33, FLOW-F36
 
 ### FLOW-F36 Repair a set-up automation with a fault its app already fixed
-<!-- from WORKBOOK.md sha256:0647eb1e73ad -->
+<!-- from WORKBOOK.md sha256:285fc6f34581 -->
 Status: done (server and screen)
 Actor: the platform, owner, administrator, assistant
 Screen: Automations
@@ -1134,8 +1137,8 @@ Steps:
    That way, the WhatsApp reply set up before its app fixed the card of whoever writes does not
    cancel or change another person's reservation either, not even after **Approve**.
 4. What its app sets is not removed from your automation: in the editor, that condition of the "Only when…"
-   and that fixed piece of data say "Set by …: you can change it, not take it off.", with no × and no way to
-   choose another piece of data. Your ways out: give it another value (yours counts), remove that query or
+   ("By customer · equal to · Yes") and that fixed piece of data ("Book an appointment › Source": "WhatsApp")
+   say "Set by …: you can change it, not take it off.", with no × and no way to choose another piece of data. Your ways out: give it another value (yours counts), remove that query or
    action from **What it may use**, make it start with another notice, or make a copy, which is
    entirely yours.
 In: the automations set up from a **Comes with …** card, whenever they were set up, whose "Only when…" lacks
@@ -1153,11 +1156,13 @@ If it fails: if its app is no longer active, its automation cannot start with it
 that leaves out what its app sets, or leaves empty a piece of data it fixes (asking the assistant or from
 another program), is not saved, and nothing changes: next to "Only when…", ""…" puts a condition on "…":
 give it another value, start it with something else or make a copy."; next to **Fixed data**, ""…" fixes "…"
-of "…": give it another value, take "…" off what it may use or make a copy.".
+of "…": give it another value, take "…" off what it may use or make a copy.". Each one names the app, the piece
+of data and the query or action as the editor shows them (""WhatsApp inbox" fixes "Customer" of "Book an
+appointment"…"), as every other refusal when an automation is saved does, never by their internal names.
 Involved: FLOW-F06, FLOW-F13, FLOW-F21, FLOW-F29, FLOW-F33, FLOW-F35, FLOW-F37, FLOW-F38
 
 ### FLOW-F37 "Ask the assistant" step
-<!-- from WORKBOOK.md sha256:f3341d790bd3 -->
+<!-- from WORKBOOK.md sha256:22f419052a0d -->
 Status: done
 Actor: owner, administrator
 Screen: Automation editor
@@ -1173,7 +1178,8 @@ Steps:
    reservation".".
 4. If you want a query or an action to always receive a piece of data the assistant does not decide, in
    **Fixed data** choose with **Fix a datum** which one ("On behalf of the customer", of "Cancel a
-   reservation") and fill it in, with **Insert data** if you want (the "Card" a previous step read). It shows
+   reservation") and fill it in, with **Insert data** if you want (the "Card" a previous step read); one of yes or
+   no is chosen between "Yes" and "No", and one of a closed list by its names ("Source": "WhatsApp"). It shows
    as "Cancel a reservation › On behalf of the customer"; × removes it, and removing something from **What it
    may use** also removes its fixed data. One fixed by the app of the recipe you set it up from has no ×: it
    says "Set by …: you can change it, not take it off.". With none: "None: the assistant fills in

@@ -2,7 +2,8 @@
 // form offers and what «Try it» says it would send (WORKBOOK FLOW-F11, F13). The catalog gives each value as the
 // action keeps it («high»); the screen never shows that. A country is named by the browser, a weekday as the trigger
 // names it, the order of a list by the datum it sorts by and its direction, a status by the words of the app for the
-// thing it is the status of (`flow.statuses.<app>__<entity>`), and every other value by `flow.choices.<field>`.
+// thing it is the status of (`flow.statuses.<app>__<entity>`), and every other value by `flow.choices.<field>`. A datum
+// of yes or no is chosen as Yes or No.
 import type { FieldOut } from '../operations';
 import { fieldLabel, type Phrasing } from './phrasing';
 
@@ -54,7 +55,28 @@ export function choiceLabel(of: ChoiceOf, value: string, p: Phrasing): string {
   return worded(of, value, p);
 }
 
+/** A value a datum is chosen as, with its words. */
+export interface ValueOption {
+  value: string | boolean;
+  label: string;
+}
+
 /** What a closed list offers, in its order: every value with its words, but the empty one (leaving it out says it). */
 export function choiceOptions(action: string, field: FieldOut, p: Phrasing): { value: string; label: string }[] {
   return field.choices.filter((value) => value !== '').map((value) => ({ value, label: choiceLabel({ action, field: field.name }, value, p) }));
+}
+
+/** Yes and No, kept as a yes and a no. */
+export function yesNoOptions(p: Phrasing): ValueOption[] {
+  return [
+    { value: true, label: p.t('flow.picker.yes') },
+    { value: false, label: p.t('flow.picker.no') },
+  ];
+}
+
+/** What a datum of `action` is chosen from instead of typed: Yes and No for one of yes or no, the values of a closed
+ *  list by their words; nothing for any other kind. */
+export function fieldOptions(action: string, field: FieldOut, p: Phrasing): ValueOption[] | undefined {
+  if (field.type === 'boolean') return yesNoOptions(p);
+  return field.choices.length ? choiceOptions(action, field, p) : undefined;
 }

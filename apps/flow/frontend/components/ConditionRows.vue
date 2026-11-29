@@ -5,12 +5,15 @@
 // by commas; a number or a yes/no typed is sent as one. A row without its data does not count yet. The
 // value may also be another datum («the total is what the event brought»), picked with the
 // editor's picker and shown as a pill in words. What a step leaves as yes or no («Failed», «Skipped»,
-// «Approved», «Expired», «Found»; FLOW-F25, F28) is compared with Yes / No chosen: a «yes» typed is text.
+// «Approved», «Expired», «Found»; FLOW-F25, F28) and a datum of the event that is a yes or a no (its value, or a real
+// event's example, says so: events have no catalog of their data) are compared with Yes / No chosen: a «yes» typed
+// is text.
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
 import { usePhrasing } from '../composables/usePhrasing';
+import { yesNoOptions } from '../lib/choices';
 import { type ConditionRow, conditionRows, type DataChoice, isPath, OPERATORS, partsToValue, rowsToCondition } from '../lib/document';
 import { pathLabel } from '../lib/phrasing';
 import type { CatalogOut, Condition, Operator, Step } from '../operations';
@@ -50,18 +53,22 @@ const paths = computed(() => {
 
 /** The data a step leaves as yes or no (FLOW-F25, F28, and a read's «found»). */
 const YES_NO = /^steps\.[A-Za-z_][A-Za-z0-9_]*\.(failed|skipped|approved|expired|found)$/;
+const yesNo = computed(() => yesNoOptions(phrasing.value));
 
-/** Whether the row's value is a Yes / No to choose: «present», or equal to a yes-or-no datum. */
+/** Whether `path` is a yes or a no: one a step leaves, or one a real event brought as such. */
+const isYesNo = (path: string): boolean => YES_NO.test(path) || typeof props.choices.find((choice) => choice.path === path)?.example === 'boolean';
+
+/** Whether the row's value is a Yes / No to choose: «present», or equal to a yes-or-no datum or to a yes or a no. */
 function asksYesNo(row: ConditionRow): boolean {
-  return row.op === 'exists' || ((row.op === 'eq' || row.op === 'neq') && YES_NO.test(row.path));
+  return row.op === 'exists' || ((row.op === 'eq' || row.op === 'neq') && (isYesNo(row.path) || typeof row.value === 'boolean'));
 }
 
-/** A new datum for row `index`: one of yes or no starts at Yes; leaving one for another datum drops its Yes / No. */
+/** A new datum for row `index`: one of yes or no starts at Yes; another datum drops a Yes / No. */
 function setPath(index: number, path: string): void {
   const row = rows.value[index];
   let value = row.value;
-  if (row.op !== 'exists' && YES_NO.test(path) && typeof value !== 'boolean') value = true;
-  else if (row.op !== 'exists' && !YES_NO.test(path) && YES_NO.test(row.path) && typeof value === 'boolean') value = '';
+  if (row.op !== 'exists' && isYesNo(path) && typeof value !== 'boolean') value = true;
+  else if (row.op !== 'exists' && !isYesNo(path) && typeof value === 'boolean') value = '';
   patch(index, { path, value });
 }
 
@@ -179,11 +186,12 @@ const locked = (row: ConditionRow): boolean => !!row.path && !!props.lockedBy?.p
           interface="popover"
           @ion-change="patch(index, { value: $event.detail.value === 'true' })"
         >
-          <IonSelectOption value="true">
-            {{ $t('flow.steps.yes') }}
-          </IonSelectOption>
-          <IonSelectOption value="false">
-            {{ $t('flow.steps.no') }}
+          <IonSelectOption
+            v-for="option in yesNo"
+            :key="String(option.value)"
+            :value="String(option.value)"
+          >
+            {{ option.label }}
           </IonSelectOption>
         </IonSelect>
         <span
