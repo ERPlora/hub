@@ -121,6 +121,16 @@ def test_the_file_names_a_product_by_its_code_and_a_group_a_category_and_a_servi
     assert rules["TIERS"]["tiers"] == [{"min_quantity": "3", "percent": "5"}, {"min_quantity": "10", "percent": "10"}]
 
 
+def test_a_rule_whose_product_inventory_just_deleted_travels_by_the_name_it_keeps(ctx):
+    """Until Price lists hears of the deletion and switches the rule off, the export does not fail on it."""
+    a_price_book(ctx)
+    call(ctx, "inventory.product.delete", product="BEE")
+
+    rules = {rule["code"]: rule for rule in data_of(ctx, APPS)["pricing.rule"]}
+
+    assert rules["BEER"]["product"] == "Beer"
+
+
 def test_a_template_carries_them_too_they_are_no_personal_data(ctx):
     a_price_book(ctx)
 
