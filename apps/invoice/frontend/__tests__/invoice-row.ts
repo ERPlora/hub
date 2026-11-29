@@ -1,5 +1,5 @@
 // An invoice as the list gives it, for the tests.
-import type { InvoiceRowOut } from '../operations';
+import type { InvoiceRowOut } from '../operations/invoices';
 
 export const row = (number: string, over: Partial<InvoiceRowOut> = {}): InvoiceRowOut => ({
   id: number,

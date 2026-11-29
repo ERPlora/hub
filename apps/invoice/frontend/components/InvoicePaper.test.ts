@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import { mountInvoice } from '../__tests__/mount-invoice';
 import { plain } from '../lib/format';
-import type { InvoiceOut } from '../operations';
+import type { InvoiceOut } from '../operations/invoices';
 import InvoicePaper from './InvoicePaper.vue';
 
 const INVOICE = {

@@ -10,7 +10,7 @@ import { IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, watch } from 'vue';
 
 import { useT } from '../composables/useT';
-import type { InvoiceType } from '../operations';
+import type { InvoiceType } from '../operations/fields';
 
 const code = defineModel<string>({ required: true });
 const invoiceType = defineModel<InvoiceType | undefined>('invoiceType');

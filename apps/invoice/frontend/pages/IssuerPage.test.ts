@@ -8,7 +8,7 @@ import { toastSuccess } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
 import { click, errorFrame, flush, ionChecked, ionValue, MANAGER, type MountOptions, mountInvoice } from '../__tests__/mount-invoice';
-import type { IssuerOut } from '../operations';
+import type { IssuerOut } from '../operations/issuer';
 import IssuerPage from './IssuerPage.vue';
 
 const OP = 'invoice.issuer.get';

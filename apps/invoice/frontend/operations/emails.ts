@@ -1,6 +1,6 @@
 // Types of the operations on the emails of an invoice, from apps/invoice/schemas/emails.py, written by hand as
-// `../operations`.
-import type { InvoiceRefIn } from '../operations';
+// `./fields.d.ts`.
+import type { InvoiceRefIn } from './fields';
 
 export interface SendEmailIn extends InvoiceRefIn {
   /** The customer's card's, without it. */

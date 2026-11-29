@@ -4,7 +4,7 @@
 // Customers (its snapshot); the server checks a Spanish tax ID and refuses a full invoice without the
 // three, whatever the screen says.
 import type { CustomerSnapshot } from '../../../customer/frontend/components/CustomerSearch.vue';
-import type { IdType, RecipientIn } from '../operations';
+import type { IdType, RecipientIn } from '../operations/fields';
 
 /** The business's country while the platform has no setting for it (WORKBOOK «Antes de empezar»). */
 export const HOME_COUNTRY = 'ES';

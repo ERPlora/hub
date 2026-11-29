@@ -11,7 +11,7 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 
 import { useT } from '../composables/useT';
 import { refusal } from '../lib/refusal';
-import type { InvoiceRowOut } from '../operations';
+import type { InvoiceRowOut } from '../operations/invoices';
 import '../operations/emails';
 
 const props = defineProps<{

@@ -3,7 +3,7 @@
 // in cents, the rate %, declared with the tax of the business's territory (VAT, IGIC or IPSI; TAX-F11). The
 // server computes the tax, closed once per rate; the form only checks that each line can be sent.
 import { centsFromAmount, type Money } from '../lib/format';
-import type { ManualLineIn } from '../operations';
+import type { ManualLineIn } from '../operations/invoices';
 
 /** A line on screen; `uid` names its hooks (`invoice-line-<uid>-…`) and survives removing another line. */
 export interface DraftLine {
