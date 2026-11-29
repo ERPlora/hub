@@ -8,11 +8,9 @@ import { join } from 'node:path';
 
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { importBack, rowsIn, snap } from './backup-file';
-import { A, api, ARTIFACTS, hostPage, psql, shown, signedInSpanish, testid, turnOffTurnedOn, turnOnMissing } from './helpers';
+import { importBack, letGo, ownerWith, rowsIn, snap, type SpecOwner } from './backup-file';
+import { A, api, ARTIFACTS, hostPage, psql, shown, signedInSpanish, testid } from './helpers';
 import { THREE_SIZES } from './screen';
-
-test.use({ actionTimeout: 30_000 });
 
 const STAMP = Date.now().toString(36).toUpperCase();
 const SKU = `E2E-PCOPY-${STAMP}`;
@@ -21,6 +19,8 @@ const PARTS = {
   en: { 'pricing.price_list': 'Price lists', 'pricing.rule': 'Discount rules' },
   es: { 'pricing.price_list': 'Tarifas', 'pricing.rule': 'Reglas de descuento' },
 } as const;
+
+test.use({ actionTimeout: 30_000 });
 
 interface Row {
   id: string;
@@ -33,8 +33,7 @@ interface Listed {
   rows: Row[];
 }
 
-const turnedOn: string[] = [];
-let owner: { context: BrowserContext; page: Page } | undefined;
+let owner: SpecOwner | undefined;
 
 function cleanUp(): void {
   psql(
@@ -81,20 +80,12 @@ async function pricingParts(page: Page, language: 'en' | 'es'): Promise<void> {
 
 test.beforeAll(async ({ browser }) => {
   cleanUp();
-  owner = await hostPage(browser, A, { next: '/settings#data', viewport: { width: 1440, height: 900 } });
-  await turnOnMissing(owner.context, A, ['pricing'], turnedOn);
+  owner = await ownerWith(browser, ['pricing']);
   const product = await api(owner.context, A, 'POST', '/inventory/products', { name: PRODUCT, sku: SKU, price: 250, tax_category_key: 'restaurant.food' });
   expect(product.status, JSON.stringify(product.data)).toBe(201);
 });
 
-test.afterAll(async () => {
-  try {
-    cleanUp();
-    if (owner) await turnOffTurnedOn(owner.context, A, turnedOn);
-  } finally {
-    await owner?.context.close();
-  }
-});
+test.afterAll(() => letGo(owner, cleanUp));
 
 for (const size of THREE_SIZES) {
   const label = `${size.width}x${size.height}`;
