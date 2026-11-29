@@ -25,14 +25,7 @@ from apps.staff.tests.test_integration_home import listen
 from base.models import Membership
 from base.queries.people import team_name
 from base.services.sessions import ensure_hub_user
-from base.tenancy.tests.business import (
-    HOST,
-    HUB_DB,
-    HUB_DB_COMMITTED,
-    A,
-    B,
-    in_business_a,
-)
+from base.tenancy.tests.business import HOST, HUB_DB, HUB_DB_COMMITTED, A, B, in_business_a
 from base.tenancy.tests.concurrency import hub_staff, plan_with_room
 
 #: The scopes, marks and fixtures of the businesses' own databases (the platform staff with business A chosen in the
