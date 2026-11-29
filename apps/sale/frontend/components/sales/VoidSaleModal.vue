@@ -17,7 +17,7 @@ import { useUnsavedFormOnOpen } from '../../../../../base/frontend/lib/unsaved-c
 import { useT } from '../../composables/useT';
 import { withApproval } from '../../lib/approval';
 import { refusal } from '../../lib/refusal';
-import type { SaleRow } from '../../operations';
+import type { SaleRow } from '../../operations/sales';
 
 const props = defineProps<{ sale: Pick<SaleRow, 'id' | 'number'> | null }>();
 

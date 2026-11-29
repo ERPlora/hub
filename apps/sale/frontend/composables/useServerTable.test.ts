@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { shallowRef } from 'vue';
 
 import { errorFrame, flush, mountComposable } from '../__tests__/mount-sale';
-import type { QuickNoteOut } from '../operations';
+import type { QuickNoteOut } from '../operations/settings';
 import { MAX_LIMIT, useServerTable } from './useServerTable';
 
 const OP = 'sale.quick_note.list';

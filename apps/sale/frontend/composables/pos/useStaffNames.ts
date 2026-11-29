@@ -5,7 +5,7 @@
 import { useCommand } from '@erplora/ui/sdk';
 import { shallowRef, watch } from 'vue';
 
-import type { OrderLineOut } from '../../operations';
+import type { OrderLineOut } from '../../operations/orders';
 
 export function useStaffNames(lines: () => readonly OrderLineOut[]) {
   const names = shallowRef<Record<string, string>>({});

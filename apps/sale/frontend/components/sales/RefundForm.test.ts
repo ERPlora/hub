@@ -13,7 +13,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { approvalDialog, approvalSettled, asksApproval, CANCELLED } from '../../__tests__/approval-dialog';
 import { click, EMPLOYEE, errorFrame, flush, ionValue, mountSale } from '../../__tests__/mount-sale';
 import { plain } from '../../lib/format';
-import type { LineOption, RefundOptionsOut, TenderOption } from '../../operations';
+import type { LineOption, RefundOptionsOut, TenderOption } from '../../operations/refunds';
 import RefundForm from './RefundForm.vue';
 import RefundLines from './RefundLines.vue';
 import RefundTenderCard from './RefundTenderCard.vue';

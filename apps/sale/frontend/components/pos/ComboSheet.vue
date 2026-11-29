@@ -33,7 +33,7 @@ import {
 import { formatMoney, useBusinessMoney } from '../../lib/format';
 import { refusal } from '../../lib/refusal';
 import { choose, unchoose } from '../../lib/modifierChoice';
-import type { ComboChoiceIn } from '../../operations';
+import type { ComboChoiceIn } from '../../operations/lines';
 import ChoiceGroupSection, { type SectionGroup } from './ChoiceGroupSection.vue';
 import ComboDishOptions from './ComboDishOptions.vue';
 import PosSheet from './PosSheet.vue';

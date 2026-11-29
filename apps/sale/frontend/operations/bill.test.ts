@@ -3,7 +3,7 @@
 import type { InputOf, OutputOf } from '@erplora/ui/sdk';
 import { describe, expectTypeOf, it } from 'vitest';
 
-import type { OrderRefIn } from '../operations';
+import type { OrderRefIn } from '../operations/orders';
 import type { BillNoteOut } from './bill';
 
 describe('a bill the device printed', () => {

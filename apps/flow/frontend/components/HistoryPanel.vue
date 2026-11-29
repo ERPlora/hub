@@ -18,7 +18,10 @@ import { advice } from '../lib/advice';
 import { wording } from '../lib/refusal';
 import { historyLines } from '../lib/history';
 import { runStatusPill, waitsForAssistant } from '../lib/phrasing';
-import type { CatalogOut, RunOut, RunPageOut, RunStatus, Step } from '../operations';
+import type { CatalogOut } from '../operations/catalog';
+import type { Step } from '../operations/document';
+import type { RunStatus } from '../operations/fields';
+import type { RunOut, RunPageOut } from '../operations/runs';
 import LoadingNote from './LoadingNote.vue';
 
 const props = defineProps<{ flowId: string; steps: readonly Step[]; catalog: CatalogOut | null }>();

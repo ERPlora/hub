@@ -3,7 +3,8 @@
 // other). The sheet asks for it with «Invoice» and above the ticket limit; the server refuses an invoice
 // without the three (`sale.invoice_recipient_incomplete`) whatever the screen says.
 import type { CustomerSnapshot } from '../../../../customer/frontend/components/CustomerSearch.vue';
-import type { CompleteIn, IdType } from '../../operations';
+import type { CompleteIn } from '../../operations/checkout';
+import type { IdType } from '../../operations/fields';
 
 /** The business's country while the platform has no setting for it (WORKBOOK «Antes de empezar»). */
 export const HOME_COUNTRY = 'ES';

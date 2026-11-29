@@ -6,7 +6,7 @@ import { shallowRef } from 'vue';
 
 import { mountComposable, settle } from '../../__tests__/mount-sale';
 import { order } from '../../components/pos/__tests__/fixtures';
-import type { OrderOut } from '../../operations';
+import type { OrderOut } from '../../operations/orders';
 import { useCheckStaff } from './useCheckStaff';
 
 const LUCIA = { id: 's9', name: 'Lucia Garcia' };

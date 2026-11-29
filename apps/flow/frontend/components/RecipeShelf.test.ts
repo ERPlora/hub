@@ -5,7 +5,7 @@
 // «New version» when its app brings a newer one. What this business cannot use is said below.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { RecipeListOut, RecipeOut } from '../operations';
+import type { RecipeListOut, RecipeOut } from '../operations/recipe_flows';
 import { click, errorFrame, mountFlow, settle } from '../__tests__/mount-flow';
 import RecipeShelf from './RecipeShelf.vue';
 

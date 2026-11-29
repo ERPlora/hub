@@ -16,7 +16,8 @@ import { ApiError, useLiveClient } from '@erplora/ui/sdk';
 import { readonly, shallowRef } from 'vue';
 
 import { throughManager } from '../../lib/approval';
-import type { CompleteIn, SaleOut } from '../../operations';
+import type { CompleteIn } from '../../operations/checkout';
+import type { SaleOut } from '../../operations/sales';
 
 /** The wait between the two lookups of a lost answer (a restarting server needs a moment). */
 export const RECOVERY_DELAY_MS = 1500;

@@ -10,14 +10,16 @@ export interface CheckoutStepOut {
   component: string;
 }
 
-declare module '../operations' {
+declare module './checkout' {
   interface PaymentIn {
     /** What another app's step adds to this payment (a tip), in cents: never part of the sale. */
     extra?: number;
     /** Its name on the paper (e.g. «Tip»). */
     extra_label?: string;
   }
+}
 
+declare module './sales' {
   interface SalePaymentOut {
     extra: number;
     /** Empty when nothing was added. */

@@ -16,7 +16,8 @@ import { wording } from '../lib/refusal';
 import { choiceLabel } from '../lib/choices';
 import { cleanTrigger, type FlowDocument } from '../lib/document';
 import { actionLabel, describeClause, describeDuration, describeStep, eventLabel, fieldLabel, quoted } from '../lib/phrasing';
-import type { CatalogOut, PinnedOut, TestOut, TestStepOut } from '../operations';
+import type { CatalogOut } from '../operations/catalog';
+import type { PinnedOut, TestOut, TestStepOut } from '../operations/dry_run';
 
 const props = defineProps<{ document: FlowDocument; flowId: string | null; catalog: CatalogOut | null }>();
 const client = useLiveClient();

@@ -8,7 +8,7 @@ import { shallowRef } from 'vue';
 import { appComponent, type ComponentLoader } from '../../../../../base/frontend/lib/app-components';
 import { click, errorFrame, flush, mountSale } from '../../__tests__/mount-sale';
 import type { Added } from '../../lib/checkout/steps';
-import type { SaleOut } from '../../operations';
+import type { SaleOut } from '../../operations/sales';
 import CheckoutSteps from './CheckoutSteps.vue';
 import { fakeStep, type Recorder } from './__tests__/fake-step';
 

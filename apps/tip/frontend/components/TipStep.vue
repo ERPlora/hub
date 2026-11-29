@@ -15,7 +15,7 @@ import { computed, shallowRef, watch } from 'vue';
 import { useLocale, useT } from '../../../sale/frontend/composables/useT';
 import type { Added, StepProps } from '../../../sale/frontend/lib/checkout/steps';
 import { formatMoney, useBusinessMoney } from '../../../sale/frontend/lib/format';
-import type { SaleOut } from '../../../sale/frontend/operations';
+import type { SaleOut } from '../../../sale/frontend/operations/sales';
 import { afterMethod, type Choice, opening, type Rechosen } from '../lib/choice';
 import type { SuggestedTip, SuggestionOut } from '../operations';
 

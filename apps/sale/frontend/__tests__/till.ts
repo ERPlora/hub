@@ -5,7 +5,7 @@ import { defineComponent, h } from 'vue';
 
 import { line, memoryStorage, order, settings } from '../components/pos/__tests__/fixtures';
 import { type Till, useTill } from '../composables/pos/useTill';
-import type { SettingsOut } from '../operations';
+import type { SettingsOut } from '../operations/settings';
 import { approvalDialog, asksApproval } from './approval-dialog';
 import { type MANAGER, mountSale } from './mount-sale';
 

@@ -4,7 +4,9 @@
 // document; the server's refusals show next to their step; a draft of the assistant shows its box.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { CatalogOut, DraftOut, FlowOut } from '../operations';
+import type { CatalogOut } from '../operations/catalog';
+import type { DraftOut } from '../operations/drafts';
+import type { FlowOut } from '../operations/flows';
 import { type Answers, click, ionChecked, ionValue, mountFlow, settle } from '../__tests__/mount-flow';
 import { emptyDocument, fromFlow } from '../lib/document';
 import FieldPicker from './FieldPicker.vue';

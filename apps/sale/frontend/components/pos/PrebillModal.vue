@@ -23,7 +23,7 @@ import { dishLabel } from '../../lib/comboChoice';
 import { formatMoney, quantityWithUnit, useBusinessMoney } from '../../lib/format';
 import { printRefusal, withReason } from '../../../../../base/frontend/lib/print-paper';
 import { printPaper } from '../../lib/print';
-import type { OrderLineOut, OrderOut } from '../../operations';
+import type { OrderLineOut, OrderOut } from '../../operations/orders';
 
 const props = defineProps<{ order: OrderOut; customerName: string | null }>();
 const open = defineModel<boolean>('open', { default: false });

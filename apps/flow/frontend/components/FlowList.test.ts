@@ -6,7 +6,8 @@ import { DataTable, EmptyState } from '@erplora/ui/components';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
-import type { CatalogOut, FlowOut } from '../operations';
+import type { CatalogOut } from '../operations/catalog';
+import type { FlowOut } from '../operations/flows';
 import { click, flush, ionChecked, ionValue, mountFlow, page, settle } from '../__tests__/mount-flow';
 import FlowList from './FlowList.vue';
 

@@ -14,7 +14,7 @@ import QuickNoteFormModal from '../components/backoffice/QuickNoteFormModal.vue'
 import { refusal } from '../lib/refusal';
 import { useServerTable } from '../composables/useServerTable';
 import { useT } from '../composables/useT';
-import type { QuickNoteOut } from '../operations';
+import type { QuickNoteOut } from '../operations/settings';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('sale');

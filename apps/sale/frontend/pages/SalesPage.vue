@@ -41,7 +41,7 @@ import { mayBegin } from '../lib/approval';
 import { amountFilterErrors, formatMoney, type Money, moneyOf, useBusinessMoney } from '../lib/format';
 import { refusal } from '../lib/refusal';
 import { filterQuery, filtersInUse, hasDateRange, paymentMethodSearch, reversedDates, SALE_STATUSES, TOTAL_ENDS } from '../lib/salesFilters';
-import type { SaleListIn, SaleRow } from '../operations';
+import type { SaleListIn, SaleRow } from '../operations/sales';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useAccess } from '../../../../base/frontend/lib/use-access';
 

@@ -15,7 +15,7 @@ import { useLocale, useT } from '../../composables/useT';
 import { defaultIdType, HOME_COUNTRY, ID_TYPES, type Recipient, recipientComplete } from '../../lib/checkout/recipient';
 import { recipientIssue } from '../../lib/checkout/taxId';
 import { formatMoney, useBusinessMoney } from '../../lib/format';
-import type { IdType } from '../../operations';
+import type { IdType } from '../../operations/fields';
 
 const props = defineProps<{
   /** Why it is asked: «Invoice» was chosen, or the total is over the ticket limit. */

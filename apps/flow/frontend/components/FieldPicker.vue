@@ -12,7 +12,8 @@ import { computed } from 'vue';
 import { usePhrasing } from '../composables/usePhrasing';
 import type { DataChoice } from '../lib/document';
 import { formatDate, pathLabel } from '../lib/phrasing';
-import type { CatalogOut, Step } from '../operations';
+import type { CatalogOut } from '../operations/catalog';
+import type { Step } from '../operations/document';
 import CatalogError from './CatalogError.vue';
 import LoadingNote from './LoadingNote.vue';
 

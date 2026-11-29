@@ -3,7 +3,7 @@
 import { AppPage } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
-import type { FlowOut } from '../operations';
+import type { FlowOut } from '../operations/flows';
 import { errorFrame, mountFlow, settle } from '../__tests__/mount-flow';
 import FlowEditor from '../components/FlowEditor.vue';
 import { markSaved } from '../lib/justSaved';
