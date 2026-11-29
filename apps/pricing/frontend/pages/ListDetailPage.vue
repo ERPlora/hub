@@ -34,7 +34,8 @@ import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
 import { formatMoney, formatQuantity, listMoney, useBusinessMoney, validityLabel } from '../lib/format';
 import { groupName, taxBasisLabel } from '../lib/rules';
-import type { Kind, PriceItemListIn, PriceItemOut } from '../operations';
+import type { Kind } from '../operations/fields';
+import type { PriceItemListIn, PriceItemOut } from '../operations/prices';
 
 const KINDS: readonly Kind[] = ['product', 'service'];
 
