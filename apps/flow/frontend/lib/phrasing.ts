@@ -96,7 +96,13 @@ export function pathLabel(path: string, steps: readonly Step[], catalog: Catalog
     const step = steps[index];
     // A step the automation no longer has (or one that leaves nothing): its datum alone.
     if (!step || step.kind === 'condition' || step.kind === 'delay') return rest.slice(1).map((part) => fieldLabel(part, p)).join(' › ');
-    const what = step.kind === 'http' || step.kind === 'ask' || step.kind === 'assistant' ? describeStep(step, steps, catalog, p) : actionLabel(step.operation, catalog, p);
+    // A question or a request to the assistant is named by its kind: what it asks can run to paragraphs.
+    const what =
+      step.kind === 'command' || step.kind === 'query'
+        ? actionLabel(step.operation, catalog, p)
+        : step.kind === 'http'
+          ? describeStep(step, steps, catalog, p)
+          : p.t(`flow.steps.add.${step.kind}`);
     return `${index + 1}. ${what} › ${rest.slice(1).map((part) => fieldLabel(part, p)).join(' › ')}`;
   }
   return path;
