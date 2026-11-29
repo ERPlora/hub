@@ -10,9 +10,7 @@ from apps.cart_checkout.schemas.fields import (
     A_LINE,
     AN_ORDER,
     EMAIL_INVALID,
-    FREE_VALUE_MAX_LENGTH,
     MAX_AMOUNT,
-    MAX_FREE_FIELDS,
     Email,
     FreeFields,
     Money,
@@ -51,9 +49,9 @@ def test_an_email_may_be_empty_but_otherwise_is_shaped_as_one():
 
 def test_free_fields_are_at_most_twenty_short_texts():
     free = TypeAdapter(FreeFields)
-    full = {str(n): "x" * FREE_VALUE_MAX_LENGTH for n in range(MAX_FREE_FIELDS)}
+    full = {str(n): "x" * 255 for n in range(20)}
     assert free.validate_python(full) == full
-    for wrong in ({**full, "one more": "x"}, {"size": "x" * (FREE_VALUE_MAX_LENGTH + 1)}, {"size": {"nested": "no"}}):
+    for wrong in ({**full, "one more": "x"}, {"size": "x" * 256}, {"size": {"nested": "no"}}):
         with pytest.raises(ValidationError):
             free.validate_python(wrong)
 
