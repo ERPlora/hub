@@ -1569,7 +1569,7 @@ no row is not taken for a dish without allergens.
 Involved: INVENTORY-F27, INVENTORY-F35, SALE-F11, SALE-F12, SALE-F41, KITCHEN-F32, MODIFIER-F12
 
 ### SALE-F41 Mark the customer's allergy on a line
-<!-- from WORKBOOK.md sha256:7f4112585736 -->
+<!-- from WORKBOOK.md sha256:46c34aeb0f6d -->
 Status: done
 Vertical: restaurant
 Actor: employee, manager
@@ -1599,7 +1599,9 @@ not on the list is refused, also through the assistant or the API.
 Through the assistant: "the burger on table 4 is for someone allergic to gluten" marks the allergy on that line after
 the confirmation card, which says the check, the dish and the allergens by their name. If no dish is said, it asks
 which one; for a celiac it marks gluten. It is no health data of the customer's card and asks for no permission of
-theirs (CUSTOMER-F32): it marks it even when the sentence speaks of the customer.
+theirs (CUSTOMER-F32): it marks it even when the sentence speaks of the customer. Asked for a dish for someone who
+"has an allergy" without saying to what, it asks which allergens and marks them on the line before sending it to the
+kitchen; it never writes it in the note.
 Involved: SALE-F13, SALE-F20, SALE-F40, INVENTORY-F35, KITCHEN-F32, CUSTOMER-F32
 
 ### SALE-F42 Choose the modifiers of a dish in a menu

@@ -34,13 +34,23 @@ from apps.tax.schemas.references import A_TAX_CATEGORY
 from base.schemas.assistant import IN_OWN_WORDS
 
 
+#: Where the allergy of whoever eats a dish of an open check goes (SALE-F41): the words of adding a dish do not bring
+#: the tool of the allergy, so the note the model would write it in says so.
+ALLERGY_IS_NO_NOTE = (
+    "An allergy of whoever eats a dish of an open check is no note: ask which allergens if they are not said, and "
+    "mark them on its line with sale.order.set_line_allergy before it goes to the kitchen."
+)
+
+
 class LineFields(Closed):
     quantity: Quantity = Field(
         Decimal("1"),
         description="Quantity, in the product's unit (0.532 kg); 1 by default.",
     )
     notes: Note = Field(
-        "", description="A note for the kitchen and the ticket, e.g. no salt.", json_schema_extra=IN_OWN_WORDS
+        "",
+        description=f"A note for the kitchen and the ticket, e.g. no salt. {ALLERGY_IS_NO_NOTE}",
+        json_schema_extra=IN_OWN_WORDS,
     )
     staff_id: UUID | None = Field(
         None,
