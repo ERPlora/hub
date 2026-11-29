@@ -15,6 +15,7 @@ Each test here gives it the HEAD of a tree of its own, so that it checks only wh
 
 import hashlib
 import importlib.util
+import json
 import os
 import subprocess
 import sys
@@ -26,8 +27,8 @@ from test_guardrails_lint import PYTHON
 from test_guardrails_ruff import NOQA_MARKERS, family_codes
 
 REPO = Path(__file__).resolve().parent.parent
-#: The checkout with the node_modules and packages/ui the frontend checks borrow: this one, or the one that lends them
-#: to the hook's worktree when these tests run there.
+#: The checkout whose submodules, node_modules and image library a tree without them borrows: this one, or the one that
+#: lends them to the hook's worktree when these tests run there.
 LENDER = Path(os.environ.get("CHECKS_DEPENDENCIES_FROM") or REPO)
 COMMAND = "scripts/checks.sh"
 HELPERS = ("scripts/checks.py",)
@@ -270,25 +271,139 @@ def test_a_python_change_whose_tests_read_the_image_library_finds_the_one_beside
     assert "apps/demo/tests/test_reads_catalog.py" in output, output[-4000:]
 
 
-def test_a_catalog_dir_the_push_names_wins_over_the_one_beside_the_lender(tmp_path, monkeypatch):
-    helper = load_helper()
-    monkeypatch.setenv("CHECKS_DEPENDENCIES_FROM", str(tmp_path / "lender"))
-    monkeypatch.setenv("CATALOG_DIR", str(tmp_path / "named"))
-    given = {}
-    monkeypatch.setattr(helper, "run", lambda _command, **env: given.update(env) or False)
-    helper.tests_failed([Path("apps/demo/tests/test_reads_catalog.py")])
-    assert given.get("CATALOG_DIR", os.environ["CATALOG_DIR"]) == str(tmp_path / "named")
+#: A change that runs every check: a frontend file, and a test file.
+EVERY_CHECK = ["shop/frontend/probe.ts", "shop/tests/test_orders.py"]
 
 
-def test_a_check_run_in_the_checkout_itself_leaves_the_image_library_to_its_settings(monkeypatch):
-    """The checkout's .env may name its own CATALOG_DIR or a bucket, and a variable in the environment wins over it."""
-    helper = load_helper()
-    monkeypatch.delenv("CHECKS_DEPENDENCIES_FROM", raising=False)
+def test_every_check_runs_with_what_the_tree_borrowed(tmp_path, monkeypatch):
+    """A Vitest test may run ``uv run python`` as much as a Python test may read the image library."""
     monkeypatch.delenv("CATALOG_DIR", raising=False)
-    given = {}
-    monkeypatch.setattr(helper, "run", lambda _command, **env: given.update(env) or False)
-    helper.tests_failed([Path("apps/demo/tests/test_reads_catalog.py")])
-    assert "CATALOG_DIR" not in given, given
+    records = recorded(tmp_path, monkeypatch, EVERY_CHECK, lender=tmp_path / "lender")
+    assert len(records) == 5, records
+    lent = {"UV_NO_SYNC": "1", "CATALOG_DIR": str(tmp_path / "blueprints/img")}
+    assert [command for command, env in records if not lent.items() <= env.items()] == []
+
+
+def test_a_catalog_dir_the_push_names_wins_over_the_one_beside_the_lender(tmp_path, monkeypatch):
+    monkeypatch.setenv("CATALOG_DIR", str(tmp_path / "named"))
+    records = recorded(tmp_path, monkeypatch, EVERY_CHECK, lender=tmp_path / "lender")
+    assert {env.get("CATALOG_DIR") for _, env in records} == {str(tmp_path / "named")}
+
+
+@pytest.mark.parametrize("variable", ["CATALOG_DIR", "UV_NO_SYNC"])
+def test_a_check_run_in_the_checkout_itself_leaves_the_image_library_to_its_settings(tmp_path, monkeypatch, variable):
+    """The checkout's .env may name its own CATALOG_DIR or a bucket, and a variable in the environment wins over it;
+    and uv keeps the checkout's own environment in step with it, as it always does there."""
+    monkeypatch.delenv("CATALOG_DIR", raising=False)
+    records = recorded(tmp_path, monkeypatch, EVERY_CHECK)
+    assert len(records) == 5, records
+    assert [env for _, env in records if variable in env] == []
+
+
+def git_lines(checkout: Path, *args: str) -> list[str]:
+    return subprocess.run(["git", *args], cwd=checkout, capture_output=True, text=True, check=True).stdout.splitlines()
+
+
+def gitlinks(tree: Path) -> dict[Path, str]:
+    """The submodules the tree's commit records, each with its commit."""
+    staged = (line.split("\t", 1) for line in git_lines(tree, "ls-files", "--stage"))
+    return {Path(path): entry.split()[1] for entry, path in staged if entry.startswith("160000 ")}
+
+
+@pytest.fixture
+def borrowed_tree(tmp_path, monkeypatch):
+    """HEAD checked out as the hook checks out a pushed commit, its submodules empty, once it has borrowed what this
+    checkout lends it; with the variables the checks run with there."""
+    tree = tmp_path / "tree"
+    subprocess.run(["git", "worktree", "add", "--quiet", "--detach", str(tree), "HEAD"], cwd=REPO, check=True)
+    empty = [folder for folder in gitlinks(tree) if not any((tree / folder).iterdir())]
+    assert empty and empty == list(gitlinks(tree)), empty  # positive control: as in the hook's tree
+    monkeypatch.chdir(tree)
+    monkeypatch.delenv("CATALOG_DIR", raising=False)
+    yield tree, load_helper().borrow(LENDER)
+    subprocess.run(["git", "worktree", "remove", "--force", str(tree)], cwd=REPO, check=True)
+
+
+def test_the_hook_s_tree_borrows_every_submodule_at_the_commit_it_records(borrowed_tree):
+    tree, _ = borrowed_tree
+    missing = {}
+    for folder, recorded_commit in gitlinks(tree).items():
+        files = git_lines(LENDER / folder, "ls-tree", "-r", "--name-only", recorded_commit)
+        missing[str(folder)] = [name for name in files if not os.path.lexists(tree / folder / name)][:5]
+    assert {folder: names for folder, names in missing.items() if names} == {}
+
+
+def test_what_the_hook_s_tree_borrows_is_never_a_change_of_its_own(borrowed_tree):
+    """As in a checkout, where git stops at each submodule's own repository: the guardrails count what the working tree
+    adds, untracked files included, and a lent file counted there is a change the push never makes."""
+    tree, _ = borrowed_tree
+    assert git_lines(tree, "status", "--porcelain", "--untracked-files=all") == []
+
+
+@needs_lent_frontend
+def test_the_hook_s_tree_borrows_every_node_modules_folder_of_the_checkout_and_its_submodules(borrowed_tree):
+    tree, _ = borrowed_tree
+    lent = [
+        folder / Path(ignored.rstrip("/"))
+        for folder in (Path(), *gitlinks(tree))
+        for ignored in git_lines(LENDER / folder, "ls-files", "--others", "--ignored", "--exclude-standard", "--directory")
+        if Path(ignored.rstrip("/")).name == "node_modules"
+    ]
+    assert lent, "the checkout has no node_modules to lend: pnpm install"
+    assert [folder for folder in lent if not (tree / folder).is_dir()] == []
+
+
+def test_uv_run_in_the_hook_s_tree_runs_on_the_lent_environment_as_it_is(borrowed_tree, tmp_path):
+    """As a Vitest test runs ``uv run python`` (the WhatsApp Graph stand-in makes its authority so). Syncing the lent
+    environment with the tree would point its editable installs at a tree the hook removes: a throwaway environment
+    stands in for it, so that a run that syncs cannot spoil this checkout's."""
+    tree, lent = borrowed_tree
+    environment = tmp_path / "environment"
+    subprocess.run([sys.executable, "-m", "venv", "--without-pip", str(environment)], check=True)
+    env = {k: v for k, v in os.environ.items() if k not in {"UV_NO_SYNC", "UV_PROJECT_ENVIRONMENT", "VIRTUAL_ENV"}}
+    env.update(UV_PROJECT_ENVIRONMENT=str(environment), **lent)
+    done = subprocess.run(
+        ["uv", "run", "python", "-c", "print('ran')"], cwd=tree, env=env, capture_output=True, text=True, timeout=600
+    )
+    assert (done.returncode, done.stdout) == (0, "ran\n"), done.stderr[-2000:]
+    assert list(environment.glob("lib/python*/site-packages/*")) == []
+
+
+#: The settings that name a place on disk outside the checkout they are read in, as the image library beside it.
+OUTSIDE = """import json
+import os
+from pathlib import Path
+
+from django.conf import settings
+
+checkout = Path.cwd().resolve()
+named = {name: getattr(settings, name) for name in dir(settings) if name.isupper()}
+places = {name: Path(value).resolve() for name, value in named.items() if isinstance(value, (str, os.PathLike))}
+print(json.dumps({
+    name: str(place) for name, place in places.items()
+    if os.path.isabs(named[name]) and place.exists() and place.parent != place and not place.is_relative_to(checkout)
+}))
+"""
+
+
+def outside(checkout: Path, **env: str) -> dict[str, str]:
+    """The settings of ``checkout`` that name a place outside it, as its tests read them."""
+    skipped = {"CATALOG_DIR", "CHECKS_DEPENDENCIES_FROM", "TEST_DB_NAME", "UV_NO_SYNC"}
+    environment = {k: v for k, v in os.environ.items() if not k.startswith("PYTEST_") and k not in skipped}
+    environment.update(DEBUG="True", DJANGO_SETTINGS_MODULE="config.settings_pytest", **env)
+    done = subprocess.run(
+        [sys.executable, "-c", OUTSIDE], cwd=checkout, env=environment, capture_output=True, text=True, timeout=120
+    )
+    assert done.returncode == 0, done.stderr[-2000:]
+    return json.loads(done.stdout)
+
+
+def test_every_setting_that_points_outside_the_checkout_points_there_from_the_hook_s_tree_too(borrowed_tree):
+    tree, lent = borrowed_tree
+    beside = outside(LENDER)
+    assert "CATALOG_DIR" in beside, "clone ERPlora/blueprints beside this checkout"  # positive control
+    seen = outside(tree, **lent)
+    assert {name: seen.get(name) for name in beside} == beside
 
 
 @needs_lent_frontend
@@ -344,29 +459,37 @@ def load_helper():
     return module
 
 
-def ran_on(tmp_path, monkeypatch, files: list[str]) -> list[list[str]]:
-    """The commands the command runs on a tree whose change since HEAD is ``files``, recorded instead of run, with the
-    frontend's dependencies in place."""
+def recorded(tmp_path, monkeypatch, files: list[str], lender: Path | None = None) -> list[tuple[list[str], dict]]:
+    """The commands the command runs on a tree whose change since HEAD is ``files``, each with the variables it is
+    given, recorded instead of run, with the frontend's dependencies in place and ``lender`` lending them, if any."""
     helper = load_helper()
-    monkeypatch.chdir(tmp_path)
+    tree = tmp_path / "tree"
+    tree.mkdir()
+    monkeypatch.chdir(tree)
     for variable in [key for key in os.environ if key.startswith("GIT_")] + ["CHECKS_DEPENDENCIES_FROM"]:
         monkeypatch.delenv(variable, raising=False)
+    if lender:
+        monkeypatch.setenv("CHECKS_DEPENDENCIES_FROM", str(lender))
     subprocess.run(["git", "init", "-q"], check=True)
-    (tmp_path / "node_modules").mkdir()
-    (tmp_path / "packages/ui").mkdir(parents=True)
-    commit(tmp_path, {"packages/ui/package.json": "{}\n"})
+    (tree / "node_modules").mkdir()
+    (tree / "packages/ui").mkdir(parents=True)
+    commit(tree, {"packages/ui/package.json": "{}\n"})
     for path in files:
-        (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)
-        (tmp_path / path).write_text("{}\n", encoding="utf-8")
-    ran = []
+        (tree / path).parent.mkdir(parents=True, exist_ok=True)
+        (tree / path).write_text("{}\n", encoding="utf-8")
+    records = []
 
-    def passing(command: list[str], **_env: str) -> bool:
-        ran.append(command)
+    def passing(command: list[str], **env: str) -> bool:
+        records.append((command, env))
         return False
 
     monkeypatch.setattr(helper, "run", passing)
     assert helper.main(["fast", "HEAD"]) == 0
-    return ran
+    return records
+
+
+def ran_on(tmp_path, monkeypatch, files: list[str]) -> list[list[str]]:
+    return [command for command, _ in recorded(tmp_path, monkeypatch, files)]
 
 
 def given_to(ran: list[list[str]], *program: str) -> set[str] | None:
