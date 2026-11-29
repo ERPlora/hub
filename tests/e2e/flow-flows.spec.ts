@@ -8,54 +8,20 @@
 // (F13), allowed, turned on and saved (F14), run by hand (F15) and read in its history (F16). The list searches,
 // filters, sorts, switches by its named switch and in bulk (F02, F03), copies and deletes (F06, F07). Two drafts of the
 // assistant: one discarded (F19), the other reviewed, saved, allowed, turned on and run (F18). What a run creates is
-// tagged `E2E FlowF` (plus the ids of the cards it used) and goes.
-import { type Browser, expect, type Locator, type Page, test } from '@playwright/test';
+// tagged `E2E FlowF` (plus the ids of the cards it used) and goes. A section of Sales and a temporary change of Schedule
+// said in Spanish are in flow-flows.app-words.spec.ts; what both specs share, in flow-flows-helpers.ts.
+import { expect, type Page, test } from '@playwright/test';
 
 import { pickTime } from './date-time-fields';
-import { choose, filterList } from './flow-helpers';
-import { A, api, capture, login, psql, shot, shown } from './helpers';
+import { asSpanishOwner, flowFlowsAroundTheFile, fromCards, inSpanishEditor, search, TAG } from './flow-flows-helpers';
+import { choose, confirmDialog, filterList, idFromUrl, signedIn } from './flow-helpers';
+import { A, api, shot, shown } from './helpers';
 import { noHorizontalScroll, settled, VIEWPORTS } from './schedule-helpers';
 import { rowAction } from './service-helpers';
 import { pick } from './task-helpers';
 import { expectBarAction } from './topbar';
 
-const TAG = 'E2E FlowF';
-/** Automations made from a card of the gallery: they carry the card's name, so they go by their ids. */
-const fromCards: string[] = [];
-
-function cleanUp(): void {
-  const ids = fromCards.filter((id) => /^[0-9a-f-]{36}$/.test(id)).map((id) => `'${id}'`);
-  const flows = `select id from flow_flow where name like '${TAG}%'${ids.length ? ` or id in (${ids.join(', ')})` : ''}`;
-  psql(
-    [
-      `delete from flow_draft where name like '${TAG}%' or flow_id in (${flows})`,
-      `delete from flow_flowrun where flow_id in (${flows})`,
-      `delete from flow_flow where id in (${flows})`,
-      `delete from task_task where title like '${TAG}%'`,
-    ].join('; '),
-  );
-}
-
-test.beforeAll(cleanUp);
-test.afterAll(cleanUp);
-
-async function signedIn(browser: Browser, next: string, viewport: { width: number; height: number }) {
-  const context = await browser.newContext({ baseURL: A, viewport, locale: 'en-US' });
-  const page = await context.newPage();
-  await login(page, A, next);
-  return { context, page };
-}
-
-/** Confirms the dialog titled `title` with its main button. */
-async function confirmDialog(page: Page, title: string, beforeConfirm?: () => Promise<void>): Promise<void> {
-  const dialog = page.locator('ion-modal.ep-form-modal').filter({ hasText: title });
-  await expect(dialog.locator('.ep-form-modal__submit')).toBeInViewport();
-  if (beforeConfirm) await beforeConfirm();
-  await dialog.locator('.ep-form-modal__submit').click();
-  await expect(dialog).toBeHidden();
-}
-
-const idFromUrl = (page: Page): string => new URL(page.url()).pathname.split('/').at(-1)!;
+flowFlowsAroundTheFile();
 
 for (const viewport of VIEWPORTS) {
   test(`every flow of Automations with a screen at ${viewport.label}`, async ({ browser }) => {
@@ -349,70 +315,6 @@ const PAYMENT_QUERIES: Array<[string, string]> = [
   ['payment.method.list', 'Buscar métodos de pago'],
 ];
 
-/** Runs `steps` signed in as the owner of hub `a`, in Spanish; the session goes with them. */
-async function asSpanishOwner(
-  browser: Browser,
-  viewport: { width: number; height: number },
-  steps: (page: Page) => Promise<void>,
-): Promise<void> {
-  const context = await browser.newContext({ baseURL: A, viewport, locale: 'es-ES' });
-  const page = await context.newPage();
-  try {
-    await login(page, A, '/');
-    await context.addCookies([{ name: 'django_language', value: 'es', domain: new URL(A).hostname, path: '/' }]);
-    await steps(page);
-  } finally {
-    await context.close();
-  }
-}
-
-/** `asSpanishOwner` on the editor of a new automation. */
-async function inSpanishEditor(
-  browser: Browser,
-  viewport: { width: number; height: number },
-  steps: (page: Page, editor: Locator) => Promise<void>,
-): Promise<void> {
-  await asSpanishOwner(browser, viewport, async (page) => {
-    await page.goto(`${A}/flow/automations/new`);
-    await expect(page.locator('html')).toHaveAttribute('lang', /^es/);
-    // The owner's Spanish session for the fleet's visual sweep (`ui-clip-sweep.sh --storage-state`), when asked.
-    if (process.env.E2E_SAVE_STORAGE_STATE) await page.context().storageState({ path: process.env.E2E_SAVE_STORAGE_STATE });
-    const editor = shown(page);
-    await expect(editor.locator('[data-testid=flow-editor-nosteps]')).toBeVisible();
-    await steps(page, editor);
-  });
-}
-
-/** Opens the list of the `Combo` `testid` (once open, it covers its own field) filtered by `query`; its options. */
-async function search(page: Page, testid: string, query: string): Promise<Locator> {
-  const input = shown(page).locator(`[data-testid=${testid}] input`);
-  if ((await input.getAttribute('aria-expanded')) !== 'true') await input.click();
-  await input.fill(query);
-  return page.locator(`[data-testid^=${testid}-option-]`);
-}
-
-/** FLOW-F10: opens «Cuando pase esto…» of the editor on «Pasa algo», with «Elige qué pasa» ready. */
-async function onSomethingHappens(page: Page, editor: Locator): Promise<void> {
-  await editor.locator('[data-testid=flow-trigger-open]').click();
-  await choose(page, 'flow-trigger-kind', 'Pasa algo');
-}
-
-/** In the list of the `Combo` `testid`, `never` finds nothing and `query` finds each of `options`, by its id and with its
- *  words: an app's own word goes into Automations, never another one. */
-async function goesByItsWords(
-  page: Page,
-  testid: string,
-  never: string,
-  query: string,
-  options: Array<[string, string]>,
-): Promise<void> {
-  await expect(await search(page, testid, never)).toHaveCount(0);
-  await search(page, testid, query);
-  for (const [option, words] of options) {
-    await expect(page.locator(`[data-testid="${testid}-option-${option}"]`)).toContainText(words);
-  }
-}
-
 for (const viewport of VIEWPORTS) {
   test(`FLOW-F10 y FLOW-F11: the triggers and steps of Payments say its own words in Spanish at ${viewport.label}`, async ({ browser }) => {
     await inSpanishEditor(browser, viewport, async (page, editor) => {
@@ -453,90 +355,6 @@ for (const viewport of VIEWPORTS) {
       for (const [query, words] of PAYMENT_QUERIES) {
         await expect(page.locator(`[data-testid="flow-step-action-s2-option-${query}"]`)).toContainText(words);
       }
-    });
-  });
-}
-
-// flow: FLOW-F10 FLOW-F11 — in Spanish, what the «Secciones» tab of Sales lists is a «sección»
-// here too: in what starts an automation, in what a step does and in the datum it asks for, never a «departamento».
-// Nothing is saved. Each width leaves its capture of the steps' list.
-const SALE_SECTION_EVENTS: Array<[string, string]> = [
-  ['sale.department.created', 'se crea una sección de ventas'],
-  ['sale.department.deleted', 'se borra una sección de ventas'],
-  ['sale.department.updated', 'cambia una sección de ventas'],
-];
-const SALE_SECTION_COMMANDS: Array<[string, string]> = [
-  ['sale.department.create', 'Crear una sección de ventas'],
-  ['sale.department.delete', 'Borrar una sección de ventas'],
-  ['sale.department.update', 'Cambiar una sección de ventas'],
-];
-
-for (const viewport of VIEWPORTS) {
-  test(`FLOW-F10 y FLOW-F11: a section of Sales goes by that word in Spanish at ${viewport.label}`, async ({ browser }) => {
-    await inSpanishEditor(browser, viewport, async (page, editor) => {
-
-      // FLOW-F10: «Elige qué pasa».
-      await onSomethingHappens(page, editor);
-      await goesByItsWords(page, 'flow-trigger-event', 'departamento', 'sección de ventas', SALE_SECTION_EVENTS);
-      await page.locator('[data-testid="flow-trigger-event-option-sale.department.created"]').click();
-      await expect(editor.locator('[data-testid=flow-trigger-open]')).toContainText('Cuando se crea una sección de ventas');
-
-      // FLOW-F11: «Qué hacer», «Qué consultar» and the datum the step asks for.
-      await editor.locator('[data-testid=flow-editor-add-command]').click();
-      await goesByItsWords(page, 'flow-step-action-s1', 'departamento', 'sección de ventas', SALE_SECTION_COMMANDS);
-      await noHorizontalScroll(page, viewport.label);
-      await capture(page, `FIX-FLOW-SALE-SECTION-WORD-steps-${viewport.label}`);
-      await page.locator('[data-testid="flow-step-action-s1-option-sale.department.update"]').click();
-      await choose(page, 'flow-step-addinfo-s1', 'Sección');
-      await expect(editor.locator('[data-testid=flow-step-param-s1-department]')).toContainText('Sección');
-      await editor.locator('[data-testid=flow-editor-add-query]').click();
-      await search(page, 'flow-step-action-s2', 'secciones de ventas');
-      await expect(page.locator('[data-testid="flow-step-action-s2-option-sale.department.list"]')).toContainText(
-        'Buscar secciones de ventas',
-      );
-    });
-  });
-}
-
-// flow: FLOW-F10 FLOW-F11 · hub#934 — in Spanish, what the «Cambios temporales» list of Schedule holds is a «cambio
-// temporal» here too: in what starts an automation, in what a step does or reads and in the datum it asks for, never an
-// «excepción». Nothing is saved. Each width leaves its capture of the steps' list.
-const SCHEDULE_OVERRIDE_EVENTS: Array<[string, string]> = [
-  ['schedule.override.created', 'se crea un cambio temporal'],
-  ['schedule.override.deleted', 'se borra un cambio temporal'],
-  ['schedule.override.updated', 'se edita un cambio temporal'],
-];
-const SCHEDULE_OVERRIDE_COMMANDS: Array<[string, string]> = [
-  ['schedule.override.create', 'Crear un cambio temporal'],
-  ['schedule.override.update', 'Editar un cambio temporal'],
-];
-const SCHEDULE_OVERRIDE_QUERIES: Array<[string, string]> = [
-  ['schedule.override.list', 'Buscar cambios temporales'],
-  ['schedule.override.get', 'Leer un cambio temporal'],
-];
-
-for (const viewport of VIEWPORTS) {
-  test(`FLOW-F10 y FLOW-F11: a temporary change of Schedule goes by that word in Spanish at ${viewport.label}`, async ({ browser }) => {
-    await inSpanishEditor(browser, viewport, async (page, editor) => {
-
-      // FLOW-F10: «Elige qué pasa», and the summary of the trigger's card.
-      await onSomethingHappens(page, editor);
-      await goesByItsWords(page, 'flow-trigger-event', 'excepción', 'cambio temporal', SCHEDULE_OVERRIDE_EVENTS);
-      await page.locator('[data-testid="flow-trigger-event-option-schedule.override.created"]').click();
-      await expect(editor.locator('[data-testid=flow-trigger-open]')).toContainText('Cuando se crea un cambio temporal');
-      await noHorizontalScroll(page, viewport.label);
-      await capture(page, `FIX-FLOW-SCHEDULE-OVERRIDE-WORD-trigger-${viewport.label}`);
-
-      // FLOW-F11: «Qué hacer», the datum the step asks for and «Qué consultar».
-      await editor.locator('[data-testid=flow-editor-add-command]').click();
-      await goesByItsWords(page, 'flow-step-action-s1', 'excepción', 'cambio temporal', SCHEDULE_OVERRIDE_COMMANDS);
-      await noHorizontalScroll(page, viewport.label);
-      await capture(page, `FIX-FLOW-SCHEDULE-OVERRIDE-WORD-steps-${viewport.label}`);
-      await page.locator('[data-testid="flow-step-action-s1-option-schedule.override.update"]').click();
-      await choose(page, 'flow-step-addinfo-s1', 'Cambio temporal');
-      await expect(editor.locator('[data-testid=flow-step-param-s1-override]')).toContainText('Cambio temporal');
-      await editor.locator('[data-testid=flow-editor-add-query]').click();
-      await goesByItsWords(page, 'flow-step-action-s2', 'excepción', 'temporal', SCHEDULE_OVERRIDE_QUERIES);
     });
   });
 }

@@ -2,7 +2,7 @@
 // battery of the QA plan) and qa/assistant-probes.spec.ts (layer 2: the probes): the commands of the stack's Hub and
 // SaaS (keys never in their output), the once-per-run seed of the real providers and the documentation index, and a
 // whole conversation in the panel (assistant-panel.ts) as a real model leads it: ask, decide the card, read the answer.
-// What can be proved without a browser lives in assistant-battery.ts and assistant-probes.ts, with their Vitest tests.
+// What can be proved without a browser lives in assistant-battery.ts and assistant-probes*.ts, with their Vitest tests.
 import { execFileSync } from 'node:child_process';
 
 import { expect, type Page, type Response } from '@playwright/test';
