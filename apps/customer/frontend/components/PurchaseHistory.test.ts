@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 
 import { pageOf } from '../__tests__/fixtures';
 import { business, errorFrame, flush, type MountOptions, mountCustomer, POLISH, subId } from '../__tests__/mount-customer';
-import type { PurchaseRow } from '../operations';
+import type { PurchaseRow } from '../operations/purchases';
 import PurchaseHistory from './PurchaseHistory.vue';
 
 const purchase = (id: string, status: PurchaseRow['status'], amount: number): PurchaseRow => ({

@@ -20,7 +20,7 @@ import GroupFormModal from '../components/GroupFormModal.vue';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import { type SortDir, useListState } from '../lib/useListState';
 import { useLiveList } from '../lib/useLiveList';
-import type { GroupListIn, GroupRow } from '../operations';
+import type { GroupListIn, GroupRow } from '../operations/groups';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('customer');

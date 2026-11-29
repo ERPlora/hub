@@ -10,7 +10,7 @@ import { pageOf } from '../__tests__/fixtures';
 import { EMPLOYEE, flush, type MountOptions, mountCustomer, VIEWER } from '../__tests__/mount-customer';
 import EntityDeleteDialog from '../components/EntityDeleteDialog.vue';
 import FieldFormModal from '../components/FieldFormModal.vue';
-import type { FieldRow } from '../operations';
+import type { FieldRow } from '../operations/custom_fields';
 import FieldListPage from './FieldListPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 

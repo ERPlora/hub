@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 
 import { DETAIL } from '../__tests__/fixtures';
 import { business, JAPANESE, mountCustomer, POLISH } from '../__tests__/mount-customer';
-import type { CustomerDetailOut } from '../operations';
+import type { CustomerDetailOut } from '../operations/cards';
 import CustomerFacts from './CustomerFacts.vue';
 
 async function setup(detail: CustomerDetailOut = DETAIL, locale: 'en' | 'es' = 'en') {

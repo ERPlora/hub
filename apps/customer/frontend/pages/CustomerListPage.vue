@@ -34,7 +34,7 @@ import { useCustomerI18n } from '../lib/useCustomerI18n';
 import { useCustomerImport } from '../lib/useCustomerImport';
 import { type SortDir, useListState } from '../lib/useListState';
 import { useLiveList } from '../lib/useLiveList';
-import type { CustomerListIn, CustomerRow, CustomerSort } from '../operations';
+import type { CustomerListIn, CustomerRow, CustomerSort } from '../operations/cards';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('customer');

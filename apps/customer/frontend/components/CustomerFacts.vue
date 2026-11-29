@@ -10,7 +10,7 @@ import { formatDay } from '../lib/dates';
 import { useBusinessMoney } from '../lib/money';
 import { formatPhone } from '../lib/phoneDisplay';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
-import type { CustomerDetailOut, CustomFieldValueOut } from '../operations';
+import type { CustomerDetailOut, CustomFieldValueOut } from '../operations/cards';
 
 const props = defineProps<{ customer: CustomerDetailOut }>();
 

@@ -11,7 +11,7 @@ import type { Component } from 'vue';
 import { pick, picked } from '../../../../base/frontend/__tests__/date-time-fields';
 import { errorFrame, flush, json, type MountOptions, mountCustomer, refusal, sent, subId } from '../__tests__/mount-customer';
 import { formatDay } from '../lib/dates';
-import type { HealthOut } from '../operations';
+import type { HealthOut } from '../operations/health';
 import HealthPanel from './HealthPanel.vue';
 
 afterEach(() => {

@@ -4,7 +4,7 @@
 // reason. Until `@erplora/ui` brings a CSV reader (UI-REQUESTS.md, papaparse), this one reads
 // RFC 4180 and the semicolons and tabs spreadsheets write.
 import { delimiterOf } from '../../../../base/frontend/lib/files';
-import type { ImportRowIn } from '../operations';
+import type { ImportRowIn } from '../operations/importing';
 import { countryCode } from './countries';
 
 /** The most rows `customer.customer.import` takes in one call. */

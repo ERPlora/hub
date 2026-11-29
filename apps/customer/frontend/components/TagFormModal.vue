@@ -14,7 +14,7 @@ import { refusalFields, refusalOutsideFields } from '../lib/apiErrors';
 import { colorOptions } from '../lib/colors';
 import { withApproval } from '../../../../base/frontend/lib/approval';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
-import type { TagRow } from '../operations';
+import type { TagRow } from '../operations/tags';
 
 const open = defineModel<boolean>('open', { default: false });
 

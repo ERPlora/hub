@@ -7,7 +7,7 @@ import { useLiveClient } from '@erplora/ui/sdk';
 
 import ExportButton from '../../../../base/frontend/components/ExportButton.vue';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
-import type { CustomerFilters } from '../operations';
+import type { CustomerFilters } from '../operations/cards';
 
 const props = defineProps<{ filters: CustomerFilters }>();
 
