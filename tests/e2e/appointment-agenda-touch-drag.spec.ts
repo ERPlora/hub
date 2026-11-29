@@ -1,0 +1,123 @@
+// On a tablet, «By professional» moves an appointment with the finger once it has been held still a moment, as the
+// mouse does: to another time in the day, to another day in the week. A quick swipe that starts on an appointment still
+// scrolls the agenda and moves nothing, and after a drag the next tap on the appointment opens it. Chrome with touch
+// emulated, the finger through DevTools (`Input.dispatchTouchEvent`), against hub `a`.
+// flow: APPOINTMENT-F04, APPOINTMENT-F27
+import { type CDPSession, expect, type Locator, type Page, test } from '@playwright/test';
+
+import { aMonday, cleanSalonAndCards, openForACut } from './appointment-helpers';
+import { pickDay } from './date-time-fields';
+import { A, login, psql, shot, shown } from './helpers';
+import { post } from './service-helpers';
+
+const TAG = 'E2E Finger';
+const DAY = aMonday(4);
+const NEXT_DAY = new Date(Date.parse(`${DAY}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+const HOLD_MS = 700;
+
+test.beforeAll(() => cleanSalonAndCards(TAG));
+test.afterAll(() => cleanSalonAndCards(TAG));
+
+interface Point {
+  x: number;
+  y: number;
+}
+
+const where = (id: string): string =>
+  psql(`select to_char(start at time zone 'Europe/Madrid', 'YYYY-MM-DD HH24:MI') from appointment_appointment where id = '${id}'`);
+
+async function touch(cdp: CDPSession, type: 'touchStart' | 'touchMove' | 'touchEnd', at?: Point): Promise<void> {
+  await cdp.send('Input.dispatchTouchEvent', { type, touchPoints: at ? [at] : [] });
+}
+
+/** A finger on `from`, still for `holdMs`, slid to `to` in ten steps and lifted. */
+async function slide(cdp: CDPSession, from: Point, to: Point & { holdMs: number }): Promise<void> {
+  await touch(cdp, 'touchStart', from);
+  if (to.holdMs) await new Promise((resolve) => setTimeout(resolve, to.holdMs));
+  for (let step = 1; step <= 10; step++) {
+    await touch(cdp, 'touchMove', { x: from.x + ((to.x - from.x) * step) / 10, y: from.y + ((to.y - from.y) * step) / 10 });
+  }
+  await touch(cdp, 'touchEnd');
+}
+
+async function middleOf(locator: Locator): Promise<Point> {
+  const box = (await locator.boundingBox())!;
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+}
+
+/** The appointment in the middle of the screen, so that a finger has room on both sides. */
+async function centred(page: Page, block: Locator): Promise<Point> {
+  await block.evaluate((element) => element.scrollIntoView({ block: 'center', inline: 'center' }));
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  const box = (await block.boundingBox())!;
+  return { x: box.x + 10, y: box.y + box.height / 2 };
+}
+
+test('APPOINTMENT-F04 — on a tablet, a held appointment drags with the finger; a quick swipe still scrolls the agenda', async ({ browser }) => {
+  const context = await browser.newContext({ baseURL: A, viewport: { width: 1280, height: 800 }, hasTouch: true, locale: 'en-US' });
+  const page = await context.newPage();
+  try {
+    await login(page, A, '/appointment/agenda');
+    const { service, member } = await openForACut(context, TAG, DAY);
+    await post(context, '/schedule/special_days', {
+      date: NEXT_DAY,
+      name: `${TAG} Abierto mañana`,
+      is_closed: false,
+      intervals: [{ open_time: '09:00', close_time: '18:00' }],
+    });
+    const customer = await post<{ id: string }>(context, '/customer/customers', { name: `${TAG} Lucía`, phone: `6${String(Date.now()).slice(-8)}` });
+    const booked = await post<{ id: string }>(context, '/appointment/appointments', {
+      customer_id: customer.id,
+      services: [{ service_id: service.id }],
+      staff_id: member.id,
+      start: `${DAY}T10:00`,
+    });
+    const cdp = await context.newCDPSession(page);
+    const moves: string[] = [];
+    page.on('request', (request) => {
+      if (request.method() !== 'GET' && request.url().includes('/appointment/')) moves.push(request.url());
+    });
+
+    const view = shown(page);
+    await pickDay(page, view.locator('[data-testid=appointment-toolbar-calendar]'), DAY);
+    await view.locator('[data-testid=appointment-toolbar-view-staff]').tap();
+    const lane = view.locator(`[data-testid=appointment-grid-lane][data-lane="${member.id}"]`);
+    const block = lane.locator(`[data-testid=appointment-grid-appointment][data-id="${booked.id}"]`);
+    await expect(block).toBeVisible();
+    const scroller = view.locator('[data-testid=appointment-grid] [role=grid]');
+    const hour = (await view.locator('[data-testid=appointment-grid-hour]').first().boundingBox())!.width;
+
+    // A quick swipe from the appointment, without holding it, scrolls the agenda and moves nothing.
+    let start = await centred(page, block);
+    const before = await scroller.evaluate((element) => element.scrollLeft);
+    await slide(cdp, start, { x: start.x - 2 * hour, y: start.y, holdMs: 0 });
+    await expect.poll(() => scroller.evaluate((element) => element.scrollLeft), { message: 'the swipe did not scroll the agenda' }).toBeGreaterThan(before + hour / 2);
+    expect(moves, 'a quick swipe moved the appointment').toEqual([]);
+    expect(where(booked.id)).toBe(`${DAY} 10:00`);
+
+    // Held still a moment, the finger drags it one hour later.
+    start = await centred(page, block);
+    await slide(cdp, start, { x: start.x + hour, y: start.y, holdMs: HOLD_MS });
+    await expect.poll(() => where(booked.id), { message: 'the held appointment did not move with the finger' }).toBe(`${DAY} 11:00`);
+    await expect(view.locator('[data-testid=appointment-agenda-notice]')).toContainText('Appointment moved.');
+    await page.screenshot({ path: shot('appointment-grid-finger-moved'), animations: 'disabled' });
+
+    // The browser sends no click after a finger drag: the next tap on the appointment opens it.
+    await block.tap();
+    const form = page.locator('ion-modal[data-testid=appointment-form]');
+    await expect(form, 'the tap after the drag did not open the appointment').toBeVisible();
+    await form.locator('[data-testid=appointment-form-cancel]').tap();
+    await expect(form).toBeHidden();
+
+    // The week board: held, the finger takes it to the next day, keeping its time.
+    await view.locator('[data-testid=appointment-toolbar-span-week]').tap();
+    const chip = view.locator(`[data-testid=appointment-week-chip][data-id="${booked.id}"]`);
+    const target = view.locator(`[data-testid=appointment-week-cell][data-lane="${member.id}"][data-day="${NEXT_DAY}"]`);
+    await expect(chip).toBeVisible();
+    await slide(cdp, await middleOf(chip), { ...(await middleOf(target)), holdMs: HOLD_MS });
+    await expect.poll(() => where(booked.id), { message: 'the held chip did not move to the next day' }).toBe(`${NEXT_DAY} 11:00`);
+    await expect(target.locator(`[data-testid=appointment-week-chip][data-id="${booked.id}"]`)).toBeVisible();
+  } finally {
+    await context.close();
+  }
+});
