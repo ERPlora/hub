@@ -20,7 +20,8 @@ import CustomerSearch, { type CustomerSnapshot } from '../../../customer/fronten
 import { useT } from '../composables/useT';
 import { hhmm } from '../lib/clock';
 import { cancellationNote } from '../lib/states';
-import type { BookingSource, FreeTableOut, ReservationIn, ReservationOut, ReservationPatchIn } from '../operations';
+import type { FreeTableOut } from '../operations/availability';
+import type { BookingSource, ReservationIn, ReservationOut, ReservationPatchIn } from '../operations/reservations';
 import PartyField from './PartyField.vue';
 
 const props = defineProps<{

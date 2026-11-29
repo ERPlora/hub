@@ -11,7 +11,7 @@ import { computed } from 'vue';
 import { useLocale, useT } from '../composables/useT';
 import { addDays, formatDay, formatTime } from '../lib/clock';
 import { nextSlot } from '../lib/states';
-import type { DayOut } from '../operations';
+import type { DayOut } from '../operations/availability';
 
 const props = defineProps<{
   /** The day the book is on (`YYYY-MM-DD`). */

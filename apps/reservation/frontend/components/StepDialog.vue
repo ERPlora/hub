@@ -12,7 +12,7 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 
 import { useLocale, useT } from '../composables/useT';
 import { formatDay, formatTime } from '../lib/clock';
-import type { ReservationOut } from '../operations';
+import type { ReservationOut } from '../operations/reservations';
 
 export type StepKind = 'cancel' | 'no_show' | 'delete';
 

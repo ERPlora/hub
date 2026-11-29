@@ -16,7 +16,7 @@ import { computed } from 'vue';
 
 import PageNotices from '../components/PageNotices.vue';
 import { useT } from '../composables/useT';
-import type { SettingsOut } from '../operations';
+import type { SettingsOut } from '../operations/settings';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('reservation');
