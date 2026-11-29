@@ -75,7 +75,7 @@
     "functions": [
       {
         "name": "document_problems",
-        "complexity": 19
+        "complexity": 16
       }
     ]
   },
