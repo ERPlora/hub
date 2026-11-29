@@ -4,7 +4,8 @@
 // re-checks every leg (`sale.payments_do_not_match_total`, `sale.insufficient_tendered`). Money is whole
 // cents (minor units); the keypad types the business's currency with its decimals (none in JPY) and '.' as its
 // separator, whatever the page's language shows.
-import type { PaymentIn, PaymentMethodOut } from '../../operations';
+import type { PaymentIn } from '../../operations/checkout';
+import type { PaymentMethodOut } from '../../operations/settings';
 
 /** What the tender needs of a payment method. */
 export type TenderMethod = Pick<PaymentMethodOut, 'id' | 'display_name' | 'type' | 'requires_change'>;

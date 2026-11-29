@@ -10,7 +10,7 @@ import { computed } from 'vue';
 
 import { useT } from '../../composables/useT';
 import type { Recipient } from '../../lib/checkout/recipient';
-import type { DocumentType } from '../../operations';
+import type { DocumentType } from '../../operations/fields';
 import DocumentChooser from './DocumentChooser.vue';
 import RecipientForm from './RecipientForm.vue';
 

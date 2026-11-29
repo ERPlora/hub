@@ -12,7 +12,7 @@
 import { decimalMark } from '@erplora/ui/components';
 
 import { centsFromAmount, type Money, moneyDecimals } from '../../lib/format';
-import type { AllocationIn, LineOption, RefundLineIn, TenderOption } from '../../operations';
+import type { AllocationIn, LineOption, RefundLineIn, TenderOption } from '../../operations/refunds';
 
 /** Units picked per line, in thousandths of a unit (quantities carry up to 3 decimals). */
 export type Picked = Readonly<Record<string, number>>;

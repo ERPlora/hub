@@ -3,7 +3,9 @@
 // why it failed and what to do, and its reference is copied for support. «See more» goes back further.
 import { describe, expect, it, vi } from 'vitest';
 
-import type { CatalogOut, RunOut, Step } from '../operations';
+import type { CatalogOut } from '../operations/catalog';
+import type { Step } from '../operations/document';
+import type { RunOut } from '../operations/runs';
 import { catalogNames, internalCodesIn } from '../__tests__/internal-codes';
 import { click, errorFrame, mountFlow, settle } from '../__tests__/mount-flow';
 import HistoryPanel from './HistoryPanel.vue';

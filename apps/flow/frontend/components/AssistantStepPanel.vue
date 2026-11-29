@@ -15,7 +15,9 @@ import { catalogOptions } from '../lib/catalogOptions';
 import { fieldOptions } from '../lib/choices';
 import { asCallText } from '../lib/document';
 import { actionLabel, fieldLabel, quoted } from '../lib/phrasing';
-import type { AssistantStep, CatalogOut, FixedByAppOut, Step } from '../operations';
+import type { CatalogOut } from '../operations/catalog';
+import type { AssistantStep, Step } from '../operations/document';
+import type { FixedByAppOut } from '../operations/flows';
 import LoadingNote from './LoadingNote.vue';
 import ValueBox from './ValueBox.vue';
 

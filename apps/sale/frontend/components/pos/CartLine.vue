@@ -12,7 +12,7 @@ import { HubIcon } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed } from 'vue';
 
-import type { OrderLineOut } from '../../operations';
+import type { OrderLineOut } from '../../operations/orders';
 import { useLocale, useT } from '../../composables/useT';
 import { formatMoney, formatPercent, formatQuantity, quantityWithUnit, useBusinessMoney } from '../../lib/format';
 import CartLineDetails from './CartLineDetails.vue';

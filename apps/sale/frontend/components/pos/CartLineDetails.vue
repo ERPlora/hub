@@ -3,7 +3,7 @@ import { AllergenRow, formatAllergens, InlineFeedback } from '@erplora/ui/compon
 import { HubIcon } from '@erplora/ui/shell';
 import { computed } from 'vue';
 
-import type { OrderLineOut } from '../../operations';
+import type { OrderLineOut } from '../../operations/orders';
 import { useLocale, useT } from '../../composables/useT';
 import { dishLabel } from '../../lib/comboChoice';
 

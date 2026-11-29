@@ -82,7 +82,16 @@ test('PRINTING-F03, F05, F01: the owner adds a network printer and sends it a te
   const modal = dialog(page, 'printing-printer');
   await expect(modal).toBeVisible();
   await fill(modal, 'printing-printer-name', TILL);
+  const addressError = modal.locator('[data-testid=printing-printer-address] .error-text');
+  await fill(modal, 'printing-printer-address', '300.1.1.1');
+  await modal.locator('[data-testid=printing-printer-submit]').click();
+  await expect(addressError).toHaveText(/Type a valid IP or network name|Escribe una IP o un nombre de red válidos/);
+  await flowShots(page, 'PRINTING-F03-mistyped-ip', async () => {
+    await expect(addressError).toBeVisible();
+  });
+  expect(await byName(context, TILL)).toBeUndefined();
   await fill(modal, 'printing-printer-address', '192.168.1.50');
+  await expect(addressError).toBeHidden();
   await flowShots(page, 'PRINTING-F03', async () => {
     await expect(modal.locator('[data-testid=printing-printer-submit]')).toBeVisible();
   });

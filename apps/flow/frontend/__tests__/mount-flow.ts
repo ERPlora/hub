@@ -9,7 +9,8 @@ import baseEn from '../../../../base/frontend/locale/en.json';
 import baseEs from '../../../../base/frontend/locale/es.json';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
-import type { CatalogOut, Step } from '../operations';
+import type { CatalogOut } from '../operations/catalog';
+import type { Step } from '../operations/document';
 
 /** A catalog with one action, Tasks' «Create a task», which leaves its «Number». */
 export const TASK_CATALOG = { events: [], actions: [{ name: 'task.task.create', kind: 'command', app: 'task', app_name: 'Tasks', description: '', fields: [], outputs: ['number'] }] } as unknown as CatalogOut;

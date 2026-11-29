@@ -26,7 +26,7 @@ import { computed, ref, shallowRef, useTemplateRef } from 'vue';
 
 import { useSearchbarName } from '../../composables/useSearchbarName';
 import { useT } from '../../composables/useT';
-import type { PaymentMethodOut } from '../../operations';
+import type { PaymentMethodOut } from '../../operations/settings';
 
 /** A short page: a business has a handful of methods; the search finds the rest. */
 const PAGE = 20;

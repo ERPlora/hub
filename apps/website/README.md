@@ -67,16 +67,18 @@ PLAN §29 y §30.
 cd hub   # o tu worktree
 TEST_DB_NAME=test_hub_<tema> uv run pytest -q apps/website base/tests/test_public_home.py base/tests/test_media.py
 pnpm test apps/website
-pnpm e2e tests/e2e/website-flows.spec.ts tests/e2e/website.spec.ts   # sin GOOGLE_PLACES_API_KEY en el entorno
+pnpm e2e tests/e2e/website-flows.editor.spec.ts tests/e2e/website-flows.spec.ts tests/e2e/website.spec.ts   # sin GOOGLE_PLACES_API_KEY en el entorno
 ```
 
 - Servidor: un `tests/test_<fichero>.py` por fichero; `test_live.py` prueba que guardar y publicar en un hub no avisa
   a otro, y `test_queries_*.py`/`test_services.py` que cada hub lee y escribe solo su fila.
 - Pantallas y paquete público: `frontend/**/*.test.ts`; el catálogo y las reseñas se pintan igual en el servidor y en
   el paquete (`frontend/public/*.fixture.json`, comprobados por los dos lados).
-- `website-flows.spec.ts` recorre un test por flujo en 390, 834 y 1440 px y deja la página de `a` desconectada al
-  terminar (las demás e2e esperan el salto al acceso); se niega a correr con `GOOGLE_PLACES_API_KEY` y enseña las
-  reseñas desde una respuesta guardada en la fila. `website.spec.ts`, las cuatro plantillas en claro y oscuro.
+- `website-flows.editor.spec.ts` (el editor, F01–F06) y `website-flows.spec.ts` (publicar y la página, F07–F12)
+  recorren un test por flujo en 390, 834 y 1440 px, con los ganchos y los pasos comunes en
+  `tests/e2e/website-helpers.ts`, y dejan la página de `a` desconectada al terminar (las demás e2e esperan el salto al
+  acceso); se niegan a correr con `GOOGLE_PLACES_API_KEY` y enseñan las reseñas desde una respuesta guardada en la
+  fila. `website.spec.ts`, las cuatro plantillas en claro y oscuro.
 
 ## Qué queda fuera
 

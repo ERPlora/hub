@@ -1,7 +1,9 @@
 // One line per step of a run's History (WORKBOOK FLOW-F16), in words: each step by what it does, never by the id it
 // has inside the automation. A call to another system or a request to the assistant has its line while it goes on
 // («Calling api.example.com…»); once that step says how it went, only that is said.
-import type { CatalogOut, LogEntry, Step } from '../operations';
+import type { CatalogOut } from '../operations/catalog';
+import type { Step } from '../operations/document';
+import type { LogEntry } from '../operations/runs';
 import { actionLabel, describeClause, describeDuration, describeStep, fieldLabel, formatDate, type Phrasing, quoted } from './phrasing';
 
 /** What a line is said with: the automation's steps, the catalog and the words of the screen. */

@@ -20,7 +20,7 @@ import {
 } from '../__tests__/mount-sale';
 import DepartmentFormModal from '../components/backoffice/DepartmentFormModal.vue';
 import { plain } from '../lib/format';
-import type { DepartmentOut } from '../operations';
+import type { DepartmentOut } from '../operations/settings';
 import DepartmentsPage from './DepartmentsPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 

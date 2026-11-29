@@ -3,7 +3,7 @@
 // Invoicing declares: a subject key is «<tax> <rate>», an exempt one names its cause («Exempt (E1)»), a
 // not-subject one says so and a reverse charge carries its mark. A row kept before the key existed reads
 // as subject VAT.
-import type { BreakdownOut } from '../operations';
+import type { BreakdownOut } from '../operations/checkout';
 import { formatPercent } from './format';
 
 export interface TaxRowWords {

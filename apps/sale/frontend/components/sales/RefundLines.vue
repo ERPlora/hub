@@ -11,7 +11,7 @@ import { computed } from 'vue';
 
 import { useLocale, useT } from '../../composables/useT';
 import { formatMoney, formatQuantity, type Money } from '../../lib/format';
-import type { LineOption } from '../../operations';
+import type { LineOption } from '../../operations/refunds';
 import { milli, type Picked, wholeLeft } from './refund';
 
 /** `money`: the sale's own currency, the one its lines were charged in. */

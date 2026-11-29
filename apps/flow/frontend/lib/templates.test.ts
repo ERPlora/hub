@@ -7,7 +7,8 @@ import { describe, expect, it } from 'vitest';
 import { phrasingIn } from '../__tests__/phrasing';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
-import type { CatalogOut, FlowOut } from '../operations';
+import type { CatalogOut } from '../operations/catalog';
+import type { FlowOut } from '../operations/flows';
 import { alreadyFires, buildDocument, cardGrants, existingFor, missingApps, runnable, templateById, TEMPLATES, templatesOf } from './templates';
 
 

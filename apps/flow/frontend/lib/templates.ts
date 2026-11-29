@@ -5,7 +5,9 @@
 // The card that answered WhatsApp messages returns when the WhatsApp inbox declares its event.
 import { formatMoney, formatTimeOfDay, type Money } from '@erplora/ui/components';
 
-import type { CatalogOut, Condition, FlowOut, Step, Trigger } from '../operations';
+import type { CatalogOut } from '../operations/catalog';
+import type { Condition, Step, Trigger } from '../operations/document';
+import type { FlowOut } from '../operations/flows';
 import { type FlowDocument, requiredGrants } from './document';
 import type { Phrasing } from './phrasing';
 

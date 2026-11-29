@@ -13,7 +13,7 @@ import { computed, shallowRef } from 'vue';
 
 import { useT } from '../../composables/useT';
 import { refusal } from '../../lib/refusal';
-import type { PreviewLineOut } from '../../operations';
+import type { PreviewLineOut } from '../../operations/checkout';
 import VoucherChooser from './VoucherChooser.vue';
 
 /** As the server's `MAX_LINE_SPLIT`: the most units one split writes. */

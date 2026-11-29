@@ -1,8 +1,8 @@
 import type { AllergenCode } from '@erplora/ui/components';
 
-import type { OrderOut } from '../operations';
+import type { OrderOut } from './orders';
 
-declare module '../operations' {
+declare module './orders' {
   interface OrderLineOut {
     allergens: AllergenCode[];
     allergy: AllergenCode[];

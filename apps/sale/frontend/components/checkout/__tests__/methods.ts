@@ -1,5 +1,5 @@
 // A payment method of the charge sheet's tests, as `sale.payment_method.list` gives it: allowed, and cash gives change.
-import type { PaymentMethodOut } from '../../../operations';
+import type { PaymentMethodOut } from '../../../operations/settings';
 
 export const method = (id: string, type: PaymentMethodOut['type'], display_name: string): PaymentMethodOut => ({
   id,

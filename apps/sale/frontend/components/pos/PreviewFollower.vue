@@ -8,7 +8,7 @@
 import { useLive } from '@erplora/ui/sdk';
 import { onBeforeUnmount, watch } from 'vue';
 
-import type { PreviewOut } from '../../operations';
+import type { PreviewOut } from '../../operations/checkout';
 
 const props = defineProps<{ orderId: string; lineIds?: readonly string[] }>();
 const emit = defineEmits<{

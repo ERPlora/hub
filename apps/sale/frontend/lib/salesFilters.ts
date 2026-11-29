@@ -8,7 +8,8 @@
 import type { DataTableFilterOption, DataTableFilters } from '@erplora/ui/components';
 import type { LiveClient } from '@erplora/ui/sdk';
 
-import type { SaleListIn, SaleStatus } from '../operations';
+import type { SaleStatus } from '../operations/fields';
+import type { SaleListIn } from '../operations/sales';
 import { filterCents, type Money } from './format';
 
 export const SALE_STATUSES: readonly SaleStatus[] = ['completed', 'voided', 'refunded'];

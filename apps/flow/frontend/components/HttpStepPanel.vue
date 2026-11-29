@@ -9,7 +9,8 @@ import { IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed } from 'vue';
 
 import { asCallText, callOrigin } from '../lib/document';
-import type { CatalogOut, HttpStep, Step } from '../operations';
+import type { CatalogOut } from '../operations/catalog';
+import type { HttpStep, Step } from '../operations/document';
 import SecretsBox from './SecretsBox.vue';
 import ValueBox from './ValueBox.vue';
 

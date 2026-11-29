@@ -4,7 +4,7 @@ import type { SessionMe } from '@erplora/ui/shell';
 
 import PosCatalog from '../components/pos/PosCatalog.vue';
 import { product, settings } from '../components/pos/__tests__/fixtures';
-import type { OrderOut } from '../operations';
+import type { OrderOut } from '../operations/orders';
 import PosPage from '../pages/PosPage.vue';
 import { MANAGER, mountSale, settle } from './mount-sale';
 

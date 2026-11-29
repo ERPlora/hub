@@ -14,7 +14,7 @@ import { IonModal } from '@ionic/vue';
 import { shallowRef, watch } from 'vue';
 
 import type { CustomerSnapshot } from '../../../../customer/frontend/components/CustomerSearch.vue';
-import type { SaleOut } from '../../operations';
+import type { SaleOut } from '../../operations/sales';
 import CheckoutPanel from './CheckoutPanel.vue';
 
 withDefaults(

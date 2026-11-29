@@ -2,7 +2,7 @@
 // the tile's initials and gradient, the time a check is parked under, the quick-note chips, the line a
 // second tap on a product raises. Money and totals are never worked out here: the server's operations
 // say them; the words of a refusal are `lib/refusal.ts`'s.
-import type { OrderLineOut } from '../../operations';
+import type { OrderLineOut } from '../../operations/orders';
 
 // The initials over the name's colour are the till's and every list's stand-in for a missing photo (INVENTORY-F32):
 // one source, in base.

@@ -13,7 +13,7 @@ import { useLocale } from '../../composables/useT';
 import { type ChargeBlock, tenderReason } from '../../lib/checkout/blocks';
 import { keypadAmount, type Leg, needsTendered, type TenderMethod } from '../../lib/checkout/tender';
 import { formatMoney, moneyDecimals, useBusinessMoney } from '../../lib/format';
-import type { PaymentMethodOut } from '../../operations';
+import type { PaymentMethodOut } from '../../operations/settings';
 import MethodPicker from './MethodPicker.vue';
 import PayKeypad from './PayKeypad.vue';
 import TenderList from './TenderList.vue';

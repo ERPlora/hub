@@ -6,7 +6,7 @@
 // refused by the server (`sale.customer_required`, `sale.invoice_recipient_incomplete`,
 // `sale.cash_limit_exceeded`, `sale.payments_do_not_match_total`, `sale.insufficient_tendered`): the
 // screen only says it before the tap. The button stays tappable and answers with the reason.
-import type { DocumentType } from '../../operations';
+import type { DocumentType } from '../../operations/fields';
 import { cashOverLimit, isCash } from './methods';
 import type { RecipientIssue } from './taxId';
 import { type Leg, needsTendered, remainingCents, type TenderMethod } from './tender';

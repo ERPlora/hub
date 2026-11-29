@@ -4,7 +4,7 @@
 import { AppPage } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
-import type { FlowOut } from '../operations';
+import type { FlowOut } from '../operations/flows';
 import { click, errorFrame, mountFlow, OWNER, page, settle } from '../__tests__/mount-flow';
 import DraftTray from '../components/DraftTray.vue';
 import FlowList from '../components/FlowList.vue';

@@ -3,7 +3,9 @@
 // server reads, the permissions the steps ask for and the server's 422 put next to its step. Pure.
 import { describe, expect, it } from 'vitest';
 
-import type { CatalogOut, FlowOut, Step } from '../operations';
+import type { CatalogOut } from '../operations/catalog';
+import type { Step } from '../operations/document';
+import type { FlowOut } from '../operations/flows';
 import {
   addStep,
   asCallText,

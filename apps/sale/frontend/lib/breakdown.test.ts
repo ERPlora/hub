@@ -4,7 +4,7 @@
 // mark; two keys at the same rate never share a row (their `key` differs).
 import { describe, expect, it } from 'vitest';
 
-import type { BreakdownOut } from '../operations';
+import type { BreakdownOut } from '../operations/checkout';
 import { taxRow } from './breakdown';
 import { plain } from './format';
 
