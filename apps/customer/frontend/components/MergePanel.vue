@@ -11,7 +11,7 @@ import { ref } from 'vue';
 
 import { withApproval } from '../../../../base/frontend/lib/approval';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
-import type { CustomerRow } from '../operations';
+import type { CustomerRow } from '../operations/cards';
 import CustomerPicker from './CustomerPicker.vue';
 
 const props = defineProps<{ customer: { id: string; name: string } }>();

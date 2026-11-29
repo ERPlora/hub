@@ -4,7 +4,7 @@
 // operation (ninja's parity): no path parameters. Times come on the business's clock with their offset
 // (`2030-03-05T10:00:00+01:00`); days are `YYYY-MM-DD`.
 import type { Page } from '../../../frontend/sdk-types';
-import type { PricingType } from '../../service/frontend/operations';
+import type { PricingType } from '../../service/frontend/operations/catalog';
 
 export type SortDir = 'asc' | 'desc';
 export type BookingStatus = 'pending' | 'confirmed' | 'in_progress' | 'completed' | 'cancelled' | 'no_show';
@@ -230,9 +230,9 @@ export interface PublicBookingOut {
   cancellation_policy: string;
 }
 
-// Services' hand-written `ServicePatchIn` lacks a field its server takes (`allow_online_booking`, schemas.py
-// `ServicePatchIn`): the settings' «Online booking» switch sends it. Augmented here until Services' types say it.
-declare module '../../service/frontend/operations' {
+// Services' hand-written `ServicePatchIn` lacks a field its server takes (`allow_online_booking`, schemas/catalog.py):
+// the settings' «Online booking» switch sends it. Augmented here until Services' types say it.
+declare module '../../service/frontend/operations/catalog' {
   interface ServicePatchIn {
     allow_online_booking?: boolean;
   }

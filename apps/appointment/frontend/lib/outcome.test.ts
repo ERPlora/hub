@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 
 import en from '../locale/en.json';
 import es from '../locale/es.json';
-import type { MaterializeOut, RecurringUpdatedOut } from '../operations';
+import type { MaterializeOut, RecurringUpdatedOut } from '../operations/series';
 import { describeOutcome, describeUpdate } from './outcome';
 
 const t = (key: string, named: Record<string, unknown> = {}) => `${key}${JSON.stringify(named)}`;

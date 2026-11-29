@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { defineComponent, h, ref } from 'vue';
 
-import type { ServiceOut } from '../operations';
+import type { ServiceOut } from '../operations/catalog';
 import { flush, mountService, page } from '../__tests__/mount-service';
 import type { ListWindow } from './useServerTable';
 import { useLiveList } from './useLiveList';

@@ -3,7 +3,7 @@
 // voucher, the amount, when the card was deleted, «Expired» if it is, and the customer's reference.
 import { describe, expect, it } from 'vitest';
 
-import type { OrphanOut } from '../operations';
+import type { OrphanOut } from '../operations/grants';
 import type { Business } from '../../../../base/frontend/operations/business';
 import { business, JAPANESE, mountService, page, settle } from '../__tests__/mount-service';
 import OrphansSheet from './OrphansSheet.vue';

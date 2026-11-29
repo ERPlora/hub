@@ -11,7 +11,7 @@ import { computed, shallowRef, useTemplateRef, watch } from 'vue';
 import CustomerSearch, { countryOptions, type CustomerSnapshot } from '../../../customer/frontend/components/CustomerSearch.vue';
 import { useLocale } from '../composables/useT';
 import { defaultIdType, HOME_COUNTRY, ID_TYPES, type Recipient, recipientFrom } from '../lib/recipient';
-import type { IdType } from '../operations';
+import type { IdType } from '../operations/fields';
 
 withDefaults(
   defineProps<{

@@ -55,10 +55,13 @@ class SaleConfig(LiveAppConfig):
     # a sale's, as the till's screens say («Tiques hoy», «Tique medio», the «Tique» it prints), never the kitchen's,
     # which is its «comanda». A text set up «para marcarlo rápido» is a quick note (sale.quick_note), only after «para»:
     # «quiero marcarla rápido como pagada» marks an invoice, and «un aviso rápido» is also a message to a customer.
+    # A guest who «tiene alergia» brings the tool that marks the allergy on the dish's line, as «has an allergy» does;
+    # phrases, because «alérgico» shares the stem of «alergia» and «es alérgico al marisco» is often a note.
     assistant_synonyms = (
         ("cuenta", "check", "tab", "order"),
         ("ticket", "tique", "recibo", "receipt", "sale"),
         ("quick", "para marcarlo rápido", "para marcarla rápido"),
+        ("allergy", "tiene alergia", "tienen alergia", "con alergia"),
     )
     # What the assistant knows of the till from the start (base.assistant.business_facts): the read whoever sells may
     # run, with the same answer as sale.settings.get.

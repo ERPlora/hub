@@ -9,7 +9,7 @@ import { InlineFeedback } from '@erplora/ui/components';
 import { IonButton, IonSpinner } from '@ionic/vue';
 import { watch } from 'vue';
 
-import type { ServiceSaleOut } from '../../../../service/frontend/operations';
+import type { ServiceSaleOut } from '../../../../service/frontend/operations/catalog';
 import { useLiveWindows } from '../../composables/useLiveWindows';
 import ServiceTile from './ServiceTile.vue';
 

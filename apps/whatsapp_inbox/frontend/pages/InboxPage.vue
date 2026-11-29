@@ -34,7 +34,7 @@ import { useLocale, useT } from '../composables/useT';
 import { formatMessageTime } from '../lib/format';
 import { nearCap, noAllowance } from '../lib/plan';
 import { kindLabel } from '../lib/thread';
-import type { ConversationListIn, ConversationOut, ConversationStatus } from '../operations';
+import type { ConversationListIn, ConversationOut, ConversationStatus } from '../operations/conversations';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('whatsapp_inbox');

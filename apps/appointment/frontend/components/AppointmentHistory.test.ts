@@ -3,7 +3,7 @@
 // service to which, the new time and the reason. Loading, empty and error (with Retry) states.
 import { describe, expect, it } from 'vitest';
 
-import type { HistoryOut } from '../operations';
+import type { HistoryOut } from '../operations/appointments';
 import { errorFrame, mountAppointment, page, settle } from '../__tests__/mount-appointment';
 import AppointmentHistory from './AppointmentHistory.vue';
 

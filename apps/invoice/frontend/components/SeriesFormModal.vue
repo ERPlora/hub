@@ -19,7 +19,8 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 import { useT } from '../composables/useT';
 import { TYPE_CODES } from '../lib/invoice';
 import { refusal } from '../lib/refusal';
-import type { InvoiceType, SeriesOut, SeriesUpdateIn } from '../operations';
+import type { InvoiceType } from '../operations/fields';
+import type { SeriesOut, SeriesUpdateIn } from '../operations/series';
 
 const props = defineProps<{
   /** The series to edit; none = a new one. */

@@ -4,7 +4,7 @@
 // many are left of how many, as the assistant does with its own (BASE-F104).
 import { describe, expect, it } from 'vitest';
 
-import type { ChannelOut } from '../operations';
+import type { ChannelOut } from '../operations/channel';
 import { nearCap, noAllowance } from './plan';
 
 const CHANNEL: ChannelOut = {

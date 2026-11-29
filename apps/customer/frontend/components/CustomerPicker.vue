@@ -14,7 +14,7 @@ import { computed, useTemplateRef } from 'vue';
 import { formatPhone } from '../lib/phoneDisplay';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import { useSearchbarName } from '../lib/useSearchbarName';
-import type { CustomerRow } from '../operations';
+import type { CustomerRow } from '../operations/cards';
 
 const props = withDefaults(
   defineProps<{

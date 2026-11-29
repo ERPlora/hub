@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 
 import { pageOf } from '../__tests__/fixtures';
 import { errorFrame, flush, json, type MountOptions, mountCustomer, refusal, sent, subId } from '../__tests__/mount-customer';
-import type { ConsentRow, ConsentStateRow } from '../operations';
+import type { ConsentRow, ConsentStateRow } from '../operations/consent';
 import ConsentPanel from './ConsentPanel.vue';
 
 const STATE: ConsentStateRow[] = [

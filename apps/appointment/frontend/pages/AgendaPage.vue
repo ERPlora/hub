@@ -31,7 +31,8 @@ import { useWholeList } from '../composables/useLiveWindows';
 import { useT } from '../composables/useT';
 import { todayIn, wallInput, wallNowIn, weekDays } from '../lib/clock';
 import { allows } from '../lib/states';
-import type { AppointmentOut, AppointmentRow, AppointmentStatus } from '../operations';
+import type { AppointmentOut, AppointmentRow } from '../operations/appointments';
+import type { AppointmentStatus } from '../operations/fields';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 /** The zone until the settings say the business's. */

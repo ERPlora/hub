@@ -13,7 +13,7 @@ import { recordMoney, useBusinessMoney } from '../lib/money';
 import { windowsOf } from '../lib/useListState';
 import { useLiveList } from '../lib/useLiveList';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
-import type { PurchaseRow } from '../operations';
+import type { PurchaseRow } from '../operations/purchases';
 
 const props = defineProps<{ customerId: string }>();
 

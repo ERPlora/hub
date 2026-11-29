@@ -11,7 +11,8 @@ import { type Dragged, useHoldDrag } from '../composables/useHoldDrag';
 import { useLocale, useT } from '../composables/useT';
 import { dayOf, formatShortDay, formatTime, timeOf } from '../lib/clock';
 import { allows, customerLabel } from '../lib/states';
-import type { AppointmentRow, LaneOut } from '../operations';
+import type { LaneOut } from '../operations/agenda';
+import type { AppointmentRow } from '../operations/appointments';
 
 const props = defineProps<{
   days: string[];
@@ -64,7 +65,7 @@ function onDrop({ item: row }: Dragged<AppointmentRow>, event: PointerEvent): vo
   emit('move', { row, staffId, day });
 }
 
-const { onPointerDown, onPointerMove, onPointerUp, cancelDrag, onClick } = useHoldDrag<AppointmentRow>({
+const { onPointerDown, onPointerMove, onTouchMove, onPointerUp, cancelDrag, onClick } = useHoldDrag<AppointmentRow>({
   movable,
   drop: onDrop,
   open: (row) => emit('open', row),
@@ -127,6 +128,7 @@ function book(lane: { staffId: string | null; name: string; takes: boolean }, da
               :data-id="row.id"
               @pointerdown="onPointerDown($event, row)"
               @pointermove="onPointerMove"
+              @touchmove="onTouchMove"
               @pointerup="onPointerUp"
               @pointercancel="cancelDrag"
               @click="onClick(row)"

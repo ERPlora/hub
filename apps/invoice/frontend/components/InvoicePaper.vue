@@ -13,7 +13,7 @@ import { useLocale, useT } from '../composables/useT';
 import { formatDate, formatMoney, formatPercent, formatQuantity, formatUnitPrice, moneyOf } from '../lib/format';
 import { documentNote, taxRows } from '../lib/invoice';
 import { withholdingOf } from '../lib/withholding';
-import type { InvoiceOut } from '../operations';
+import type { InvoiceOut } from '../operations/invoices';
 
 const props = withDefaults(
   defineProps<{

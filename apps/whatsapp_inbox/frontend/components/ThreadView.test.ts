@@ -7,7 +7,8 @@ import type { SessionMe } from '@erplora/ui/shell';
 import { describe, expect, it, vi } from 'vitest';
 
 import { click, EMPLOYEE, mountInbox } from '../__tests__/mount-inbox';
-import type { MessageOut, NoteOut } from '../operations';
+import type { MessageOut } from '../operations/messages';
+import type { NoteOut } from '../operations/notes';
 import ThreadView from './ThreadView.vue';
 
 const NOW = new Date('2026-10-15T10:00:00Z');

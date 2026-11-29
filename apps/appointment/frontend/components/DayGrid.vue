@@ -14,7 +14,9 @@ import { type Dragged, useHoldDrag } from '../composables/useHoldDrag';
 import { useLocale, useT } from '../composables/useT';
 import { formatTime, minutesOf, wallLength } from '../lib/clock';
 import { allows, customerLabel } from '../lib/states';
-import type { AppointmentRow, BlockedTimeOut, LaneOut } from '../operations';
+import type { LaneOut } from '../operations/agenda';
+import type { AppointmentRow } from '../operations/appointments';
+import type { BlockedTimeOut } from '../operations/blocked_times';
 
 /** The day's hours from Schedules (`schedule.hours.for_range`). */
 export type DayHours = OutputOf<'schedule.hours.for_range'>['days'][number];
@@ -236,7 +238,7 @@ function onDrop(dragged: Dragged<AppointmentRow>): void {
   emit('move', { row, staffId: target.staffId, time: hhmm(minute) });
 }
 
-const { drag, onPointerDown, onPointerMove, onPointerUp, cancelDrag, onClick } = useHoldDrag<AppointmentRow>({
+const { drag, onPointerDown, onPointerMove, onTouchMove, onPointerUp, cancelDrag, onClick } = useHoldDrag<AppointmentRow>({
   movable,
   drop: onDrop,
   open: (row) => emit('open', row),
@@ -351,6 +353,7 @@ const label = (row: AppointmentRow): string =>
             :style="blockStyle(row)"
             @pointerdown="onPointerDown($event, row)"
             @pointermove="onPointerMove"
+            @touchmove="onTouchMove"
             @pointerup="onPointerUp"
             @pointercancel="cancelDrag"
             @click="onClick(row)"

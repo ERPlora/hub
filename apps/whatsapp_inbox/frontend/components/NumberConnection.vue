@@ -12,7 +12,7 @@ import { computed, ref, watch } from 'vue';
 
 import { useMetaSignup } from '../composables/useMetaSignup';
 import { useT } from '../composables/useT';
-import type { ChannelConnectOut, ChannelOut, ChannelPrepareOut } from '../operations';
+import type { ChannelConnectOut, ChannelOut, ChannelPrepareOut } from '../operations/channel';
 
 const props = defineProps<{ channel: ChannelOut }>();
 

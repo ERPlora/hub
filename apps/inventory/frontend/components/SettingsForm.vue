@@ -17,7 +17,7 @@ import { IonButton, IonNote, IonSpinner, IonToggle } from '@ionic/vue';
 import { computed } from 'vue';
 
 import { useT } from '../composables/useT';
-import type { ConfigOut } from '../operations';
+import type { ConfigOut } from '../operations/settings';
 
 interface Fields {
   allow_sell_without_stock: boolean;

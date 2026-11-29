@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { defineComponent, h, type PropType } from 'vue';
 
 import { errorFrame, flush, mountInbox } from '../__tests__/mount-inbox';
-import type { TemplateOut } from '../operations';
+import type { TemplateOut } from '../operations/templates';
 import type { ListWindow } from './useServerTable';
 import { useLiveList } from './useLiveList';
 

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { iconOnly, iconOnlyNamed } from '../../../../base/frontend/__tests__/icon-only';
 import { mountInbox, settle } from '../__tests__/mount-inbox';
-import type { TemplateOut } from '../operations';
+import type { TemplateOut } from '../operations/templates';
 import TemplateFormModal from './TemplateFormModal.vue';
 
 const ID = 'whatsapp-inbox-template-editor';

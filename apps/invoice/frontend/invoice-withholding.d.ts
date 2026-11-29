@@ -1,5 +1,5 @@
 // The IRPF withholding of an invoice as apps/invoice/schemas/invoices.py takes and sends it, written by hand as
-// `operations.d.ts`.
+// `operations/fields.d.ts`.
 
 /** The rates of the closed list (apps/invoice/withholding.py). */
 export type WithholdingRate = 15 | 7 | 1 | 19;

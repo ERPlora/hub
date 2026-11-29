@@ -12,7 +12,7 @@ import { HubIcon } from '@erplora/ui/shell';
 import { IonSpinner } from '@ionic/vue';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 
-import type { TemplateSampleOut } from '../operations';
+import type { TemplateSampleOut } from '../operations/template_samples';
 
 const props = defineProps<{
   sample: TemplateSampleOut;

@@ -5,7 +5,7 @@
 import { StatusPill } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
-import type { MovementOut } from '../operations';
+import type { MovementOut } from '../operations/movements';
 import { mountService, page, settle } from '../__tests__/mount-service';
 import { PACKAGE } from '../__tests__/package';
 import MovementsSheet from './MovementsSheet.vue';

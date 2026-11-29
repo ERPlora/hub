@@ -21,7 +21,7 @@ import FieldGroup from '../../../../base/frontend/components/FieldGroup.vue';
 import { useLocale, useT } from '../composables/useT';
 import { type Money, percentFieldText, readPercentBp, useBusinessMoney } from '../lib/format';
 import { searchServices } from '../lib/pickers';
-import type { DiscountType, PackageIn, PackageOut, PackagePatchIn } from '../operations';
+import type { DiscountType, PackageIn, PackageOut, PackagePatchIn } from '../operations/packages';
 
 const props = defineProps<{
   /** The package being edited; `null` = «New package». */

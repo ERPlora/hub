@@ -23,7 +23,8 @@ import {
   SIGNED,
 } from '../__tests__/mount-inbox';
 import ConversationPanel from '../components/ConversationPanel.vue';
-import type { ChannelOut, ConversationOut } from '../operations';
+import type { ChannelOut } from '../operations/channel';
+import type { ConversationOut } from '../operations/conversations';
 import InboxPage from './InboxPage.vue';
 import source from './InboxPage.vue?raw';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';

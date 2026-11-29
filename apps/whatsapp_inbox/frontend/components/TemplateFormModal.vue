@@ -20,14 +20,8 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 
 import { useLocale, useT } from '../composables/useT';
 import { acceptsSample, fileToBase64, formatSize, SAMPLE_RULES } from '../lib/files';
-import type {
-  FileHeaderFormat,
-  TemplateButtonIn,
-  TemplateButtonType,
-  TemplateOut,
-  TemplateSampleOut,
-  WritableCategory,
-} from '../operations';
+import type { FileHeaderFormat, TemplateSampleOut } from '../operations/template_samples';
+import type { TemplateButtonIn, TemplateButtonType, TemplateOut, WritableCategory } from '../operations/templates';
 import HeaderFilePreview from './HeaderFilePreview.vue';
 
 const props = defineProps<{

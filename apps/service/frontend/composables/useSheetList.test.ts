@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { defineComponent, h } from 'vue';
 
-import type { GrantOut } from '../operations';
+import type { GrantOut } from '../operations/grants';
 import { flush, mountService, page } from '../__tests__/mount-service';
 import { useSheetList } from './useSheetList';
 

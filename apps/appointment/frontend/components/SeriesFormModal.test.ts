@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { pick, picked } from '../../../../base/frontend/__tests__/date-time-fields';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
 import CustomerSearch from '../../../customer/frontend/components/CustomerSearch.vue';
-import type { RecurringOut } from '../operations';
+import type { RecurringOut } from '../operations/series';
 import { click, ionValue, mountAppointment, page, settle } from '../__tests__/mount-appointment';
 import SeriesFormModal from './SeriesFormModal.vue';
 

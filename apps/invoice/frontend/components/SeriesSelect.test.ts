@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { flush, ionValue, mountInvoice } from '../__tests__/mount-invoice';
-import type { SeriesOut } from '../operations';
+import type { SeriesOut } from '../operations/series';
 import SeriesSelect from './SeriesSelect.vue';
 
 const OP = 'invoice.series.list';

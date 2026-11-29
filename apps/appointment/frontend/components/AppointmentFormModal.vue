@@ -19,7 +19,7 @@ import { formatMoney, useBusinessMoney } from '../lib/format';
 import { describeUpdate } from '../lib/outcome';
 import { eligibleStaff, ownTerms, type ServiceFacts, type Terms } from '../lib/pickers';
 import { STATUS_TONE } from '../lib/states';
-import type { AppointmentOut } from '../operations';
+import type { AppointmentOut } from '../operations/appointments';
 import AppointmentHistory from './AppointmentHistory.vue';
 import BookingNotes from './BookingNotes.vue';
 import BookingSummary from './BookingSummary.vue';

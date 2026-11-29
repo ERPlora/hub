@@ -1,5 +1,5 @@
 // The Invoice page mounted with its live invoice (`setup`), and the invoice its tests show.
-import type { InvoiceOut } from '../operations';
+import type { InvoiceOut } from '../operations/invoices';
 import InvoiceDetailPage from '../pages/InvoiceDetailPage.vue';
 import { plain } from '../lib/format';
 import { row } from './invoice-row';

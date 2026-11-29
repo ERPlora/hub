@@ -8,7 +8,7 @@ import { AppPage } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
-import type { ServiceOut } from '../operations';
+import type { ServiceOut } from '../operations/catalog';
 import { withFirstEntries } from '../../../../base/frontend/__tests__/app-menu';
 import {
   business,

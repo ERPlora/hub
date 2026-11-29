@@ -7,7 +7,7 @@ import { defineComponent, h } from 'vue';
 
 import en from '../locale/en.json';
 import es from '../locale/es.json';
-import type { PricingType } from '../operations';
+import type { PricingType } from '../operations/catalog';
 import { useServicePrice } from './useServicePrice';
 
 function priced(locale: 'en' | 'es', amount: string, type: PricingType): string {

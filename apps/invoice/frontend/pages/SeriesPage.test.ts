@@ -11,7 +11,7 @@ import { liveTable } from '../__tests__/live-table';
 import { answerIssuer, EMPLOYEE, errorFrame, flush, type MountOptions, mountInvoice } from '../__tests__/mount-invoice';
 import { expectAnAdministratorToSetUpTheIssuer, expectIssuerSaidNoMore, expectIssuerToSetUp } from '../__tests__/issuer-notice';
 import SeriesFormModal from '../components/SeriesFormModal.vue';
-import type { SeriesOut } from '../operations';
+import type { SeriesOut } from '../operations/series';
 import SeriesPage from './SeriesPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 

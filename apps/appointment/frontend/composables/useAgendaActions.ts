@@ -9,7 +9,7 @@ import { type ApiError, useCommand } from '@erplora/ui/sdk';
 import { type Ref, ref, shallowRef } from 'vue';
 import { useRouter } from 'vue-router';
 
-import type { AppointmentRow } from '../operations';
+import type { AppointmentRow } from '../operations/appointments';
 import { useT } from './useT';
 
 export interface Notice {

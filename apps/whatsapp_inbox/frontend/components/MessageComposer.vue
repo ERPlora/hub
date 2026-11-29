@@ -17,7 +17,8 @@ import { useMayBuy } from '../../../../base/frontend/lib/plan-link';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { useLocale, useT } from '../composables/useT';
 import { noAllowance } from '../lib/plan';
-import type { ChannelOut, ConversationDetailOut } from '../operations';
+import type { ChannelOut } from '../operations/channel';
+import type { ConversationDetailOut } from '../operations/conversations';
 import TemplateSendModal from './TemplateSendModal.vue';
 
 const props = withDefaults(

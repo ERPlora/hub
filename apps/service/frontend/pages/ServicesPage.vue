@@ -27,7 +27,7 @@ import { useLiveList } from '../composables/useLiveList';
 import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
 import { filterCents, formatMoney, useBusinessMoney } from '../lib/format';
-import type { PricingType, ServiceListIn, ServiceOut, ServiceStatus } from '../operations';
+import type { PricingType, ServiceListIn, ServiceOut, ServiceStatus } from '../operations/catalog';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('service');

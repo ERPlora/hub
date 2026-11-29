@@ -3,7 +3,7 @@
 // empty, loading and error states.
 import { describe, expect, it } from 'vitest';
 
-import type { AppointmentRow } from '../operations';
+import type { AppointmentRow } from '../operations/appointments';
 
 import { errorFrame, mountAppointment, page, settle } from '../__tests__/mount-appointment';
 import AppointmentList from './AppointmentList.vue';

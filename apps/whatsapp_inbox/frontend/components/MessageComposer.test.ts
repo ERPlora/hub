@@ -8,7 +8,8 @@ import { applySurface } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
 import { ADMIN, click, EMPLOYEE, flush, followUpgrade, ionValue, mountInbox, settle, SIGNED } from '../__tests__/mount-inbox';
-import type { ChannelOut, ConversationDetailOut } from '../operations';
+import type { ChannelOut } from '../operations/channel';
+import type { ConversationDetailOut } from '../operations/conversations';
 import MessageComposer from './MessageComposer.vue';
 import TemplateSendModal from './TemplateSendModal.vue';
 

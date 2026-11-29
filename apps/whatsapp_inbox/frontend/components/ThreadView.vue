@@ -22,7 +22,8 @@ import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { useLocale, useT } from '../composables/useT';
 import { formatMessageTime, headerFileKind, mediaKind, safeMediaUrl } from '../lib/format';
 import { kindLabel, reactionsByMessage, timeline } from '../lib/thread';
-import type { MessageOut, NoteOut } from '../operations';
+import type { MessageOut } from '../operations/messages';
+import type { NoteOut } from '../operations/notes';
 
 const props = withDefaults(
   defineProps<{

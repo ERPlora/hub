@@ -1,6 +1,6 @@
 // The free times of a day split by the spans the professional works, compared on the business's wall clock (the
 // first sixteen characters of a server time, see clock.ts).
-import type { SlotOut, WindowOut } from '../operations-availability';
+import type { SlotOut, WindowOut } from '../operations/availability';
 import { wallInput } from './clock';
 
 export interface WindowGroup extends WindowOut {

@@ -12,7 +12,8 @@ import { IonButton } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
 import { useCustomerI18n } from '../lib/useCustomerI18n';
-import type { ConsentChannel, ConsentStateRow } from '../operations';
+import type { ConsentStateRow } from '../operations/consent';
+import type { ConsentChannel } from '../operations/fields';
 
 const props = defineProps<{
   customerId: string;
