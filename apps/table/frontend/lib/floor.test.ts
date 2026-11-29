@@ -3,7 +3,7 @@
 // whose reservation a table paints and which tables a transfer or a merge may pick.
 import { describe, expect, it } from 'vitest';
 
-import type { TableOut } from '../operations';
+import type { TableOut } from '../operations/floor';
 import { BOX, clampPosition, holdName, keyDelta, paintedStatus, planeSize, STATUS_TONE, tablesFrame, targetable } from './floor';
 
 function table(overrides: Partial<TableOut> = {}): TableOut {

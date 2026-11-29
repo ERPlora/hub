@@ -634,14 +634,18 @@ run yet.".
 Involved: FLOW-F13, FLOW-F15, FLOW-F21, FLOW-F22, FLOW-F23, CUSTOMER-F16
 
 ### FLOW-F17 Ask the assistant for an automation
-<!-- from WORKBOOK.md sha256:cc79aff52021 -->
+<!-- from WORKBOOK.md sha256:e3a20ad628ee -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: assistant
 Steps:
 1. Open the Hub's assistant and ask it for something that happens on its own, speaking or typing ("create a
    flow that creates a task for me when a sale over €100 is completed").
-2. The assistant writes a **draft**: name, when it starts, from one to eight "do something", "only continue
+2. Before writing anything, it looks at the automations your apps bring (the ones in **Comes with …**). If one
+   already does what you ask for, it offers to turn it on instead of setting up another (FLOW-F33), even if you
+   do not name it ("when I confirm a reservation, I want the customer to get a WhatsApp telling them"); only if you
+   tell it you want your own does it go on.
+3. The assistant writes a **draft**: name, when it starts, from one to eight "do something", "only continue
    if" or "wait" steps, and the notes of what it could not decide. To write it, it first looks at the names of
    the notices and actions of the apps involved, and then reads whole, with the data each action asks for, only
    the ones it will use: in a business with many apps too, it reaches any action and uses the real names and
@@ -649,14 +653,14 @@ Steps:
    for your yes, like any change it asks you for. The card says the name, when it starts and each step with the
    same phrases as the list and the editor ("When a till is closed", "Every day at 10:00", "Create a task",
    "Wait 1 hour"), never the codes of its definition; the same if you ask it to create the automation directly.
-3. It tells you it has left it waiting in Automations and repeats its doubts; you review it in **Proposed by
+4. It tells you it has left it waiting in Automations and repeats its doubts; you review it in **Proposed by
    the assistant** (FLOW-F18).
 In: what is asked for, in words, and what the business's automations can use.
 Out: a pending draft (`flow.draft.proposed`). It does **not** create any automation, grant permissions or
 run anything. Only whoever can manage the automations (owner and administrator) can ask for it.
 If it fails: a draft that does not follow the requested shape, or with a step that reads what no previous
 step leaves, is refused before it is saved and the assistant says so.
-Involved: FLOW-F18, FLOW-F19
+Involved: FLOW-F18, FLOW-F19, FLOW-F33
 
 ### FLOW-F18 Review an assistant's draft and create it
 <!-- from WORKBOOK.md sha256:9ebe604d4a2e -->
@@ -1053,7 +1057,7 @@ in the automation's history; a file of another business is never sent.
 Involved: FLOW-F11, FLOW-F16, FLOW-F31, WHATSAPP_INBOX-F29, WHATSAPP_INBOX-F33
 
 ### FLOW-F33 Turn on an automation another app brings
-<!-- from WORKBOOK.md sha256:24f2e5fc65c4 -->
+<!-- from WORKBOOK.md sha256:802d06c0c129 -->
 Status: done (server and screen)
 Actor: owner, administrator, assistant
 Screen: Automations
@@ -1066,13 +1070,19 @@ Steps:
    in the editor) and **Restore the factory one**.
 4. If it was turned on before, **Turn it on** only turns it on again as you left it: with your name, your
    steps and your permissions. Only if it was left without any permission does it get its app's again.
+5. You can also ask the assistant for it, by its name or by saying what you want to happen on its own: it
+   offers to turn it on with a card that says its name, what it does and "What it may do, and why", like the one
+   on this screen, and with your yes it is on just as with **Turn it on**. It never sets up a paused copy with no
+   permissions in its place.
 In: the automations the business's active apps bring, in the language of whoever turns it on. Today: "Fill
 the gap when a customer cancels" (Appointments: when a customer cancels their appointment, a high-priority
 task to fill the gap; cancellations made by the team do not start it), "Check each booking made online"
-(Online booking: when a customer books on the booking page, a task to check the appointment) and "Tell the
+(Online booking: when a customer books on the booking page, a task to check the appointment), "Tell the
 customer by WhatsApp when their appointment is confirmed" (WhatsApp inbox: when an appointment is confirmed,
 a WhatsApp to the customer with the day, the time, the service and the professional, only to the
-conversation of the exact number on their card; WHATSAPP_INBOX-F23).
+conversation of the exact number on their card; WHATSAPP_INBOX-F23) and "Tell the customer by WhatsApp when
+their reservation is confirmed" (WhatsApp inbox: when a reservation is confirmed, a WhatsApp to the customer
+with the day, the time and the guests, only if that exact number has a conversation; WHATSAPP_INBOX-F26).
 Out: the first time, a new automation, on, with **exactly** the permissions its app asks for (not one more,
 even if whoever turns it on can do more things), in the same operation (`flow.flow.created`,
 `flow.flow.granted`, `flow.flow.enabled`): it is never left half on. Pressing twice, or two people at once,
@@ -1081,7 +1091,7 @@ If it fails: if whoever turns it on cannot do something of what it asks themselv
 you may not do yourself: "…"."), nothing is created; one that asks for an app the business does not have
 (even if only the assistant of an **Ask the assistant** step uses it) does not show in its section and the
 line below says which is missing; the message in red inside the card.
-Involved: FLOW-F04, FLOW-F12, FLOW-F21, FLOW-F34, FLOW-F35
+Involved: FLOW-F04, FLOW-F12, FLOW-F17, FLOW-F21, FLOW-F34, FLOW-F35
 
 ### FLOW-F34 Pause an automation another app brings, without deleting it
 <!-- from WORKBOOK.md sha256:c9580be93d3b -->
@@ -1121,7 +1131,7 @@ themselves, nothing changes.
 Involved: FLOW-F33, FLOW-F36
 
 ### FLOW-F36 Repair a set-up automation with a fault its app already fixed
-<!-- from WORKBOOK.md sha256:285fc6f34581 -->
+<!-- from WORKBOOK.md sha256:0a7202da0568 -->
 Status: done (server and screen)
 Actor: the platform, owner, administrator, assistant
 Screen: Automations
@@ -1141,6 +1151,9 @@ Steps:
    say "Set by …: you can change it, not take it off.", with no × and no way to choose another piece of data. Your ways out: give it another value (yours counts), remove that query or
    action from **What it may use**, make it start with another notice, or make a copy, which is
    entirely yours.
+5. If you ask the assistant whether one of them lacks something its app brings today, it looks at what its app
+   says of it, never guesses: it tells you what the repair would add, or that nothing is missing, without
+   offering you other permissions or other steps.
 In: the automations set up from a **Comes with …** card, whenever they were set up, whose "Only when…" lacks
 what its app sets on it today while they start with the same notice, or that leave to the assistant a piece
 of data its app fixes today in that step.

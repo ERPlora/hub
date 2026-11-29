@@ -27,7 +27,7 @@ import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
 import { formatDay, formatDayInSentence, formatShortDate, formatTime, todayIn } from '../lib/clock';
 import { CUSTOMER_CONTACT, phoneColumns } from '../lib/guestContact';
-import type { WaitlistOut } from '../operations';
+import type { WaitlistOut } from '../operations/waitlist';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('reservation');

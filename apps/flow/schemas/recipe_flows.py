@@ -4,12 +4,13 @@ apps bring."""
 from typing import Annotated, Any
 from uuid import UUID
 
+from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 from pydantic import StringConstraints
 
 from apps.flow.schemas.fields import In
 from apps.flow.schemas.flows import FlowOut
-from base.schemas.assistant import ReadOn
+from base.schemas.assistant import ReadOn, names
 
 RecipeRef = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{0,46}/[a-z][a-z0-9_]{0,47}$")]
 
@@ -19,9 +20,22 @@ class RecipeListIn(In):
 
 
 class RecipeRefIn(In):
+    # The assistant's card names it as its card on the screen does, never by its ``<app>/<id>``.
     recipe: RecipeRef = Field(
         description="The ready-made automation an app brings, as `<app>/<id>` («appointment/customer_cancelled»): "
-        "`flow.recipe.list` gives them."
+        "`flow.recipe.list` gives them.",
+        json_schema_extra=names("flow.recipe.get", by="recipe"),
+    )
+
+
+class RecipeCardOut(Schema):
+    """What the assistant's card says of a ready-made automation, as its card on the screen says it."""
+
+    name: str
+    summary: str = Field(title=gettext_noop("What it does"))
+    grants: list[str] = Field(
+        title=gettext_noop("What it may do, and why"),
+        description="Each permission it asks for, by the action's name, with the sentence of the app that brings it.",
     )
 
 

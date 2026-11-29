@@ -1,7 +1,7 @@
 import type { FloorBox } from '@erplora/ui/components';
 
 import type { Frame, Size } from './floor';
-import type { TableOut } from '../operations';
+import type { TableOut } from '../operations/floor';
 
 const MIN_SPREAD = 1.7;
 const MAX_SPREAD = 2.2;

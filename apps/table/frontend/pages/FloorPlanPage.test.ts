@@ -18,7 +18,7 @@ import FloorCanvas from '../components/FloorCanvas.vue';
 import TableFormModal from '../components/TableFormModal.vue';
 import TableSheet from '../components/TableSheet.vue';
 import ZoneFormModal from '../components/ZoneFormModal.vue';
-import type { TableOut } from '../operations';
+import type { TableOut } from '../operations/floor';
 import FloorPlanPage from './FloorPlanPage.vue';
 
 const TABLES = 'table.table.list';

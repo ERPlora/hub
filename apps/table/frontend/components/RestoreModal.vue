@@ -7,7 +7,7 @@ import { useCommand, useLive } from '@erplora/ui/sdk';
 import { IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
-import type { SessionOut } from '../operations';
+import type { SessionOut } from '../operations/sessions';
 
 const props = defineProps<{ session: SessionOut | null }>();
 const open = defineModel<boolean>('open', { default: false });
