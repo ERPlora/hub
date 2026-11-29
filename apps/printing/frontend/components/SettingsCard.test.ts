@@ -7,7 +7,8 @@ import { resolveIcon, toastSuccess } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
 import { ADMIN, click, errorFrame, flush, ionToggle, ionValue, mountPrinting } from '../__tests__/mount-printing';
-import type { PrinterOut, SettingsOut } from '../operations';
+import type { PrinterOut } from '../operations/printers';
+import type { SettingsOut } from '../operations/settings';
 import SettingsCard from './SettingsCard.vue';
 
 const OP = 'printing.settings.get';

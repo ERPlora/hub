@@ -20,7 +20,7 @@ import { computed, onScopeDispose, shallowRef, watch } from 'vue';
 import { NOW_TICK_MS, useNow } from '../composables/useNow';
 import { useT } from '../composables/useT';
 import { waited } from '../lib/format';
-import type { JobSummaryOut, UsageSummary } from '../operations';
+import type { JobSummaryOut, UsageSummary } from '../operations/jobs';
 
 /** A job waiting longer than this on a role nobody prints is worth an alert. */
 const ALERT_AFTER_MS = 60_000;

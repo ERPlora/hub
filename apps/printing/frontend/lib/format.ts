@@ -3,7 +3,9 @@
 // the app's catalogues (`t`); dates through the shared formatter.
 import { formatDateTime, type StatusPillTone } from '@erplora/ui/components';
 
-import type { JobOut, JobStatus, PrinterOut, PrinterState } from '../operations';
+import type { JobStatus, PrinterState } from '../operations/fields';
+import type { JobOut } from '../operations/jobs';
+import type { PrinterOut } from '../operations/printers';
 
 /** A printer whose oldest job has waited longer than this is «Waiting» (the server's minute). */
 export const WAITING_AFTER_MS = 60_000;
