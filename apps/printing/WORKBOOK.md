@@ -639,6 +639,8 @@ Pasos:
 5. Si el dispositivo se cae sin contestar, pasado el plazo el trabajo vuelve a la cola y se avisa a los
    dispositivos. Si se corta la conexión, la app vuelve a conectarse sola, esperando cada vez un poco más (hasta
    30 s), y lo primero que hace es confirmar lo que imprimió y no llegó a confirmar, para que no salga dos veces.
+   Si se cortó mientras la app estaba en segundo plano (en Android, al pasar un momento a otra app), al volver a
+   tenerla delante se conecta en el acto, sin esperar su siguiente intento, y saca enseguida lo que haya en cola.
    Si la sesión se acaba, el negocio se da de baja o se suspende, Impresión se apaga o el dispositivo deja de
    imprimir para ninguna impresora, deja de intentarlo. Si la sesión se cerró porque alguien entró en otro
    dispositivo y el plan no cubre más a la vez, la lista lo marca «Sesión cerrada» y dice por qué no imprime, y la
