@@ -78,6 +78,30 @@ def test_an_address_that_no_printer_can_have_is_refused_at_its_field(values, fie
     assert not Printer.objects.exists()
 
 
+MISTYPED_IP = "Type a valid IP or network name (for example 192.168.1.100)."
+
+
+@pytest.mark.parametrize("address", ["300.1.1.1", "256.0.0.1", "192.168.1", "192.168.1.50.7", "9100"])
+def test_a_mistyped_ip_is_refused_at_its_field_and_never_kept_as_a_network_name(address):
+    with pytest.raises(InvalidPayload) as refused:
+        printer("Till", address=address)
+    assert refused.value.fields == {"address": MISTYPED_IP}
+    assert not Printer.objects.exists()
+
+
+def test_changing_a_printer_to_a_mistyped_ip_keeps_the_address_it_had():
+    printer("Till")
+    with pytest.raises(InvalidPayload) as refused:
+        run("printing.printer.update", {"printer": "Till", "address": "256.0.0.1"})
+    assert refused.value.fields == {"address": MISTYPED_IP}
+    assert Printer.objects.get().address == "192.168.1.50"
+
+
+@pytest.mark.parametrize("address", ["EPSON-TM20", "tm-t20.lan", "10.printers.local", "10.0.0.255"])
+def test_a_network_name_whose_last_part_has_letters_or_a_valid_ip_is_kept(address):
+    assert printer("Till", address=address).address == address
+
+
 def test_two_printers_never_share_a_name_whatever_its_case():
     printer("Kitchen")
     with pytest.raises(Conflict) as refused:
