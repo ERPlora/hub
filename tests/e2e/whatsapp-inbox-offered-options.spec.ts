@@ -22,7 +22,7 @@ import { noHorizontalScroll, settled, VIEWPORTS } from './schedule-helpers';
 import { STACK } from './stack';
 import { toastSaying } from './toast-helpers';
 import { answerSpec, bookingCleanUp, customerWrites, tablesAnswered } from './whatsapp-answer-helpers';
-import { NUMBER_ID, TOKEN } from './whatsapp-graph';
+import { NUMBER_ID, TOKEN } from './whatsapp-graph-answers';
 import { e2ePhone, metaGraph, restorePhoto, seedErplora } from './whatsapp-helpers';
 
 const TASK = 'CLOSE-WHATSAPP_INBOX';
@@ -39,8 +39,8 @@ const DAY = BOOK.day;
 
 /** erplora.com's seed gives `a`'s number a made-up permission that the run's Meta refuses, so whatever the Hub writes
  *  a customer ends «Not sent» (flow-send-message.spec.ts). A list she never got is not one she can answer (F19), so this
- *  spec gives the number the business's token the run's Graph takes (`TOKEN`, whatsapp-graph.ts): what the answer
- *  writes her gets there. The `afterAll` seeds again, which puts the made-up permission back for the next spec. */
+ *  spec gives the number the business's token the run's Graph takes (`TOKEN`, whatsapp-graph-answers.ts): what the
+ *  answer writes her gets there. The `afterAll` seeds again, which puts the made-up permission back for the next spec. */
 function numberSends(): void {
   const code = `from whatsapp.models import PhoneNumber
 for number in PhoneNumber.objects.filter(phone_number_id='${NUMBER_ID}'):

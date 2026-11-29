@@ -18,7 +18,7 @@ import { expect, type Page, test } from '@playwright/test';
 
 import { A, api, capture, login, psql, SAAS, shot, shown, upgradeLandsInside } from './helpers';
 import { FLOW_VIEWPORTS, noHorizontalScroll, settled } from './service-helpers';
-import { messageSends } from './whatsapp-graph';
+import { messageSends } from './whatsapp-graph-answers';
 import {
   cleanUp,
   e2ePhone,

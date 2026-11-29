@@ -766,7 +766,11 @@ pnpm -s qa:bench-compare tests/e2e/.artifacts/qa/<ejecución 1>/bench.json tests
 
 Las specs de WhatsApp usan el SaaS de la pila de verdad, y Meta lo hace el Graph de la ejecución
 (`whatsapp-graph.ts`): un proxy en el puerto del Hub + 9 que solo deja pasar `graph.facebook.com` y le contesta con
-un certificado de una autoridad propia de la ejecución. El código del SaaS no se toca: llega a ese Graph por entorno
+un certificado de una autoridad propia de la ejecución. Sus piezas: lo que contesta (`whatsapp-graph-answers.ts`), cómo
+arranca el SaaS y la comprobación de sus puertas 10 y 11 (`whatsapp-graph-erplora.ts`), la autoridad
+(`whatsapp-graph-authority.ts`), el proxy y el servidor TLS (`whatsapp-graph-server.ts`) y el hilo propio en el que
+corre (`whatsapp-graph-thread.ts`); `whatsapp-graph.ts` es la orden de abajo. El código del SaaS no se toca: llega a
+ese Graph por entorno
 (`HTTPS_PROXY`, `SSL_CERT_FILE` y la app de Meta del e2e; la lista, en la cabecera de `whatsapp-helpers.ts`). Esas
 variables no se escriben a mano: las imprime `node tests/e2e/whatsapp-graph.ts <puerto del Hub> <SAAS_URL>`, desde el
 checkout del Hub, que **antes** crea la autoridad en `tests/e2e/.artifacts/meta-graph-<puerto del Hub>/ca.pem` si aún
