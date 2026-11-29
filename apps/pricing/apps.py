@@ -8,11 +8,6 @@ from live.meta import Category, Help, LiveAppConfig, Nav
 class PricingConfig(LiveAppConfig):
     name = "apps.pricing"
     label = "pricing"
-    blueprint_stays = {
-        "PriceList": "pending",
-        "PriceItem": "pending",
-        "DiscountRule": "pending",
-    }
     kind = "app"
     verbose_name = _("Price Lists")
     # Registered in the shell (ION_ICONS).
@@ -82,6 +77,13 @@ class PricingConfig(LiveAppConfig):
             "PRICING-F12": {"es": ["R4voL1_MuGQ"], "en": ["pWjQIHi7V34"]},
         },
     )
+
+    def blueprint_datasets(self) -> list:
+        """What of Price lists travels in an export of the business (BASE-F35): its active lists, each with its prices,
+        and its active discount rules."""
+        from apps.pricing import blueprint  # base.blueprint loads the apps' models, not loaded yet when this module is
+
+        return blueprint.DATASETS
 
     def recoverable_from_copy(self) -> list:
         """What a separate copy of the business gives back when ERPlora's staff recovers from it (BASE-F114): each price

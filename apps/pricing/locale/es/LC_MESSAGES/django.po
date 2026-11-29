@@ -297,3 +297,13 @@ msgstr "Ver las tarifas, los precios y las reglas"
 
 msgid "Create, change, deactivate and reactivate price lists, and pick the default one"
 msgstr "Crear, cambiar, desactivar y reactivar tarifas, y elegir la general"
+
+# What of Price lists travels in an export of the business (blueprint.py).
+msgid "Price lists"
+msgstr "Tarifas"
+
+msgid "Discount rules"
+msgstr "Reglas de descuento"
+
+msgid "«%(row)s» arrives as one more price list: this business already has its own general one."
+msgstr "«%(row)s» llega como una tarifa más: este negocio ya tiene su propia tarifa general."

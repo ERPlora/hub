@@ -9,8 +9,8 @@ import { join } from 'node:path';
 
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { importBack, rowsIn, snap } from './backup-file';
-import { A, api, ARTIFACTS, hostPage, psql, shown, signedInSpanish, testid, turnOffTurnedOn, turnOnMissing } from './helpers';
+import { importBack, letGo, ownerWith, rowsIn, snap, type SpecOwner } from './backup-file';
+import { A, api, ARTIFACTS, hostPage, psql, shown, signedInSpanish, testid } from './helpers';
 import { THREE_SIZES } from './screen';
 import { photo, type Site, siteBackOffline } from './website-helpers';
 
@@ -31,9 +31,8 @@ interface SiteRead extends Site {
   published_version: number;
 }
 
-const turnedOn: string[] = [];
 let found: Site | undefined;
-let owner: { context: BrowserContext; page: Page } | undefined;
+let owner: SpecOwner | undefined;
 
 async function site(context: BrowserContext): Promise<SiteRead> {
   const read = await api<SiteRead>(context, A, 'GET', '/website/site');
@@ -66,19 +65,15 @@ async function websitePart(page: Page, language: 'en' | 'es'): Promise<void> {
 }
 
 test.beforeAll(async ({ browser }) => {
-  owner = await hostPage(browser, A, { next: '/settings#data', viewport: { width: 1440, height: 900 } });
-  await turnOnMissing(owner.context, A, ['website'], turnedOn);
+  owner = await ownerWith(browser, ['website']);
   found = await site(owner.context);
 });
 
-test.afterAll(async () => {
-  try {
+test.afterAll(() =>
+  letGo(owner, async () => {
     if (owner && found) await siteBackOffline(owner.context, found);
-    if (owner) await turnOffTurnedOn(owner.context, A, turnedOn);
-  } finally {
-    await owner?.context.close();
-  }
-});
+  }),
+);
 
 for (const size of THREE_SIZES) {
   const label = `${size.width}x${size.height}`;

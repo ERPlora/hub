@@ -108,6 +108,20 @@ describe('ValueBox', () => {
       expect((m.wrapper.emitted('update:modelValue') ?? []).map(([value]) => value)).toEqual(['AD']);
     });
 
+    it('a yes or a no is chosen as Yes or No and kept as a yes or a no, never the text «true»', async () => {
+      const yesNo = [
+        { value: true, label: 'Yes' },
+        { value: false, label: 'No' },
+      ];
+      const m = await mountFlow(ValueBox, { props: { modelValue: true, label: 'On behalf of customer', testid: 'vb', steps: [], catalog: null, pick: async () => null, options: yesNo } });
+      const select = m.find('vb-choice');
+      expect(select.findAll('ion-select-option').map((option) => option.text())).toEqual(['Yes', 'No']);
+      expect((select.element as unknown as { value: string }).value).toBe('true');
+      expect(m.wrapper.find('[data-testid="vb-text-0"]').exists()).toBe(false);
+      await ionValue(select.element, 'false');
+      expect((m.wrapper.emitted('update:modelValue') ?? []).map(([value]) => value)).toEqual([false]);
+    });
+
     it('a value that is not one of the list is shown as it is, to be corrected', async () => {
       const s = await choice('High');
       expect(s.wrapper.find('[data-testid="vb-choice"]').exists()).toBe(false);

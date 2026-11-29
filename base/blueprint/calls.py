@@ -48,8 +48,6 @@ class Stays(StrEnum):
     OUTSIDE = "outside"
     #: Kept by the app itself: a counter, an audit trail, a row another one rebuilds.
     INTERNAL = "internal"
-    #: Catalogue or configuration that should travel and has no dataset yet.
-    PENDING = "pending"
 
 
 @dataclass
@@ -134,8 +132,9 @@ def reason(exc: Exception) -> str:
         where = ".".join(str(part) for part in error.get("loc", ()))
         return f"{where}: {error.get('msg', '')}" if where else str(error.get("msg", ""))
     if isinstance(exc, OperationError):
-        detail = next(iter((exc.fields or {}).values()), "")
-        return f"{exc.message} {detail}".strip() if detail and detail not in exc.message else exc.message
+        # An app may refuse in a text of its catalogue still to translate (gettext_lazy): read as the text it says.
+        message, detail = str(exc.message), str(next(iter((exc.fields or {}).values()), ""))
+        return f"{message} {detail}".strip() if detail and detail not in message else message
     return str(exc)
 
 
