@@ -20,7 +20,7 @@ import { useT } from '../composables/useT';
 import type { PrinterDraft } from '../lib/discovery';
 import { deviceError, printerAddress, printerPaper, printerState, STATE_TONE } from '../lib/format';
 import { refusal } from '../lib/refusal';
-import type { PrinterOut } from '../operations';
+import type { PrinterOut } from '../operations/printers';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('printing');

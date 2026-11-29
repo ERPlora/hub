@@ -3,7 +3,7 @@
 // server decides and validates (the roots of a component too: `tax.rule.parent_candidates`).
 import { describe, expect, it } from 'vitest';
 
-import type { RuleOut } from '../operations';
+import type { RuleOut } from '../operations/rules';
 import {
   categoryDisplayName,
   categoryOptionLabel,

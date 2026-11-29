@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { shallowRef } from 'vue';
 
 import { errorFrame, flush, mountComposable } from '../__tests__/mount-printing';
-import type { JobOut } from '../operations';
+import type { JobOut } from '../operations/jobs';
 import { MAX_LIMIT, useServerTable, windowsOf } from './useServerTable';
 
 const OP = 'printing.job.list';

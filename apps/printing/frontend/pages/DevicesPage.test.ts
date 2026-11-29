@@ -12,7 +12,8 @@ import { forgetHubHome } from '../../../../base/frontend/__tests__/hub-home';
 import { embedDownloads } from '../__tests__/app-downloads';
 import { EMPLOYEE, errorFrame, flush, MANAGER, type MountOptions, mountPrinting, words } from '../__tests__/mount-printing';
 import DeviceModal from '../components/DeviceModal.vue';
-import type { DeviceOut, PrinterOut } from '../operations';
+import type { DeviceOut } from '../operations/devices';
+import type { PrinterOut } from '../operations/printers';
 import DevicesPage from './DevicesPage.vue';
 
 const mocks = vi.hoisted(() => ({ confirm: vi.fn() }));

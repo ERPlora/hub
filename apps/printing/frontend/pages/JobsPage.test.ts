@@ -9,7 +9,7 @@ import type { Component } from 'vue';
 
 import { EMPLOYEE, flush, MANAGER, type MountOptions, mountPrinting, words } from '../__tests__/mount-printing';
 import CancelJobModal from '../components/CancelJobModal.vue';
-import type { JobOut } from '../operations';
+import type { JobOut } from '../operations/jobs';
 import JobsPage from './JobsPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 

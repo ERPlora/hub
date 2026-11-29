@@ -4,7 +4,7 @@
 // input. Money is whole cents (numbers); decimals (quantities, percentages, rates) are JSON strings on the way out
 // («2.000», «21.00»); dates ISO.
 import type { Page } from '../../../frontend/sdk-types';
-import type { TerritoryTaxKind } from '../../tax/frontend/operations';
+import type { TerritoryTaxKind } from '../../tax/frontend/operations/jurisdiction';
 
 export type SortDir = 'asc' | 'desc';
 export type DocumentType = 'ticket' | 'invoice';

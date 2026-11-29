@@ -1,7 +1,9 @@
 // What the tax screens read off a rule or a category (TAX-F03–F06). The server decides and checks
 // everything (the roots a component may hang from, the 0 % of a class without tax, the overlap);
 // these helpers only shape how the screen PAINTS a row.
-import type { CategoryOut, OperationClass, RuleOut, TaxType } from '../operations';
+import type { CategoryOut } from '../operations/categories';
+import type { OperationClass, TaxType } from '../operations/fields';
+import type { RuleOut } from '../operations/rules';
 
 /** The tax families, in the order the form offers them (VAT, the default, first). */
 export const TAX_TYPES: readonly TaxType[] = Object.freeze([

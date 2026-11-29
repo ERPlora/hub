@@ -4,7 +4,7 @@
 // is the outcome of `crates/peripherals/src/discovery.rs`: the printers found, or the permission the
 // device denied (so an empty list always means «nothing found»); a refusal is a bare
 // string. Each printer becomes the draft of «New printer»: the person still names it and gives it a role.
-import type { PaperWidth, PrinterKind } from '../operations';
+import type { PaperWidth, PrinterKind } from '../operations/fields';
 
 /** A printer as the app's scan gives it (`protocol::PrinterInfo`). */
 export interface FoundPrinter {

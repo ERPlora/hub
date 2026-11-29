@@ -1,6 +1,6 @@
 // What `printing.device.health` answers (schemas/health.py): whether the station of a function answers now. System's
 // «Your printer» reads it; the Home's health row reads the same answer through base.
-import type { Usage } from '../operations';
+import type { Usage } from './fields';
 
 export type StationState = 'ok' | 'no_signal' | 'not_configured';
 

@@ -7,7 +7,7 @@ import { toastError } from '@erplora/ui/shell';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { flush, mountPrinting } from '../__tests__/mount-printing';
-import type { DeviceOut } from '../operations';
+import type { DeviceOut } from '../operations/devices';
 import PrintHost from './PrintHost.vue';
 
 const OP = 'printing.device.list';
