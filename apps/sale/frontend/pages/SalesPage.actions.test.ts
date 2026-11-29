@@ -16,6 +16,14 @@ import type { SaleRow } from '../operations/sales';
 
 fixedClockEachTest();
 
+/** «Void» on the first sale opens its window for that sale, and «Refund» on the partly refunded one its refund window. */
+async function voidAndRefundOpenTheirWindows(s: Awaited<ReturnType<typeof setup>>) {
+  await s.action('s1', 'void');
+  expect(s.wrapper.findComponent(VoidSaleModal).props()).toMatchObject({ open: true, sale: ROWS[0] });
+  await s.action('s4', 'refund');
+  expect(s.wrapper.findComponent(RefundModal).props()).toMatchObject({ open: true, sale: ROWS[3] });
+}
+
 describe('SalesPage: the row actions (SALE-F29–F31)', () => {
   it('a manager gets Document and Reprint everywhere, Void and Refund only where they apply', async () => {
     const s = await setup();
@@ -72,10 +80,7 @@ describe('SalesPage: the row actions (SALE-F29–F31)', () => {
     const s = await setup({ session: EMPLOYEE });
     await s.show(PAGE);
     expect(s.prop<Array<{ id: string }>>('actions').map((a) => a.id)).toEqual(['document', 'reprint', 'issue', 'void', 'refund']);
-    await s.action('s1', 'void');
-    expect(s.wrapper.findComponent(VoidSaleModal).props()).toMatchObject({ open: true, sale: ROWS[0] });
-    await s.action('s4', 'refund');
-    expect(s.wrapper.findComponent(RefundModal).props()).toMatchObject({ open: true, sale: ROWS[3] });
+    await voidAndRefundOpenTheirWindows(s);
   });
 
   it('a row, or «Document», opens its document (a duplicate when printed)', async () => {
@@ -128,9 +133,6 @@ describe('SalesPage: the row actions (SALE-F29–F31)', () => {
   it('«Void» opens «Void sale <number>» for that sale; «Refund» its refund window', async () => {
     const s = await setup();
     await s.show(PAGE);
-    await s.action('s1', 'void');
-    expect(s.wrapper.findComponent(VoidSaleModal).props()).toMatchObject({ open: true, sale: ROWS[0] });
-    await s.action('s4', 'refund');
-    expect(s.wrapper.findComponent(RefundModal).props()).toMatchObject({ open: true, sale: ROWS[3] });
+    await voidAndRefundOpenTheirWindows(s);
   });
 });
