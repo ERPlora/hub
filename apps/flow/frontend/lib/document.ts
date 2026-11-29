@@ -5,7 +5,9 @@
 // The mapping rules mirror apps/flow/document.py: a value is a literal, a PATH (`input.total`,
 // `steps.s1.id`, which keeps its type) or text with `{{path}}` inside (always text). They are mirrored
 // because the editor applies them while the owner types.
-import type { CatalogOut, Condition, FlowOut, Operator, Step, StepKind, Trigger } from '../operations';
+import type { CatalogOut } from '../operations/catalog';
+import type { Condition, Operator, Step, StepKind, Trigger } from '../operations/document';
+import type { FlowOut } from '../operations/flows';
 
 /** What the editor holds: the automation's name, its switch, its trigger and its steps. */
 export interface FlowDocument {

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { phrasingIn } from '../__tests__/phrasing';
-import type { FieldOut } from '../operations';
+import type { FieldOut } from '../operations/catalog';
 import { choiceLabel, choiceOptions, fieldOptions } from './choices';
 
 const en = phrasingIn('en');

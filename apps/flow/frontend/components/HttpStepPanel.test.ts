@@ -3,7 +3,7 @@
 // text with data, secrets or the call's key inserted ({{…}}); the server's refusals show by field.
 import { describe, expect, it } from 'vitest';
 
-import type { Step } from '../operations';
+import type { Step } from '../operations/document';
 import { click, ionValue, mountFlow } from '../__tests__/mount-flow';
 import HttpStepPanel from './HttpStepPanel.vue';
 import ValueBox from './ValueBox.vue';

@@ -4,7 +4,8 @@
 // document as it is, saved or not.
 import { describe, expect, it } from 'vitest';
 
-import type { CatalogOut, TestOut } from '../operations';
+import type { CatalogOut } from '../operations/catalog';
+import type { TestOut } from '../operations/dry_run';
 import { catalogNames, internalCodesIn } from '../__tests__/internal-codes';
 import { click, mountFlow, settle } from '../__tests__/mount-flow';
 import TestPanel from './TestPanel.vue';

@@ -3,7 +3,9 @@
 // Before the first save there is nothing to allow yet, and it says so.
 import { describe, expect, it, vi } from 'vitest';
 
-import type { CatalogOut, FlowOut, Step } from '../operations';
+import type { CatalogOut } from '../operations/catalog';
+import type { Step } from '../operations/document';
+import type { FlowOut } from '../operations/flows';
 import { click, mountFlow, settle } from '../__tests__/mount-flow';
 import PermissionsPanel from './PermissionsPanel.vue';
 
