@@ -220,6 +220,23 @@ def test_the_operations_of_the_app(flow_operations):
     } == COMMANDS
 
 
+def declared_for_the_assistant(name: str, op) -> set[str]:
+    """The keys the ``ai=`` of the tool or engine operation ``name`` declares, checking the ones with a fixed value."""
+    expected = {"description", "risk"} if op.kind == "command" else {"description"}
+    if assistant.tools.is_tool(op):  # what a person says to ask for it (hub#1106); the engine's are no tool
+        expected |= {"asks"}
+    if name in SAID_IN_WORDS:
+        expected |= {"summary"}
+    if name in CHECKED_FIRST:
+        expected |= {"check"}
+        assert op.ai["check"] == "flow.flow.check", name
+    if name == TURNING_A_RECIPE_ON:
+        expected |= {"preview", "does"}
+        assert op.ai["preview"]["operation"] == "flow.recipe.get", name
+        assert op.ai["does"] == ("create",), name
+    return expected
+
+
 def test_every_operation_tells_the_assistant_what_it_does(flow_operations):
     for name, op in flow_operations.items():
         if name in CARD_ONLY:
@@ -227,19 +244,7 @@ def test_every_operation_tells_the_assistant_what_it_does(flow_operations):
             continue
         assert isinstance(op.ai, dict), name
         assert str(op.ai.get("description", "")).strip(), name
-        expected = {"description", "risk"} if op.kind == "command" else {"description"}
-        if assistant.tools.is_tool(op):  # what a person says to ask for it (hub#1106); the engine's are no tool
-            expected |= {"asks"}
-        if name in SAID_IN_WORDS:
-            expected |= {"summary"}
-        if name in CHECKED_FIRST:
-            expected |= {"check"}
-            assert op.ai["check"] == "flow.flow.check", name
-        if name == TURNING_A_RECIPE_ON:
-            expected |= {"preview", "does"}
-            assert op.ai["preview"]["operation"] == "flow.recipe.get", name
-            assert op.ai["does"] == ("create",), name
-        assert set(op.ai) == expected, name
+        assert set(op.ai) == declared_for_the_assistant(name, op), name
         if op.kind == "command":
             assert op.ai["risk"] in {"normal", "high"}, name
 
