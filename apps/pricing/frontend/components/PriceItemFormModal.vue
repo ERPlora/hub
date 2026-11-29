@@ -14,7 +14,8 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 import { useLocale, useT } from '../composables/useT';
 import { listMoney, quantityFieldText, readDecimal, useBusinessMoney } from '../lib/format';
 import { searchProducts, searchServices } from '../lib/pickers';
-import type { Kind, PriceItemIn, PriceItemOut, PriceItemPatchIn } from '../operations';
+import type { Kind } from '../operations/fields';
+import type { PriceItemIn, PriceItemOut, PriceItemPatchIn } from '../operations/prices';
 
 const props = withDefaults(defineProps<{ priceListId: string; currency?: string; item?: PriceItemOut | null }>(), {
   currency: undefined,

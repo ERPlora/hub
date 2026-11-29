@@ -4,7 +4,7 @@
 import { FormModal } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
-import type { MemberMineOut } from '../operations';
+import type { MemberMineOut } from '../operations/members';
 import { BUSINESS, business, click, JAPANESE, mountStaff, POLISH, settle } from '../__tests__/mount-staff';
 import MyRecordModal from './MyRecordModal.vue';
 

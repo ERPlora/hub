@@ -9,7 +9,7 @@ import { ConfirmDialog, DataTable, EmptyState, StatusPill } from '@erplora/ui/co
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
-import type { TimeOffDetailOut, TimeOffOut } from '../operations';
+import type { TimeOffDetailOut, TimeOffOut } from '../operations/time_off';
 import { EMPLOYEE, errorFrame, flush, type MountOptions, mountStaff, page, settle } from '../__tests__/mount-staff';
 import TimeOffFormModal from '../components/TimeOffFormModal.vue';
 import TimeOffPage from './TimeOffPage.vue';

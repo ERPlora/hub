@@ -13,7 +13,7 @@ import { IonButton, IonSpinner } from '@ionic/vue';
 import { computed } from 'vue';
 
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
-import type { SettingsOut } from '../operations';
+import type { SettingsOut } from '../operations/settings';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('staff');

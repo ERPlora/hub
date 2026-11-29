@@ -26,7 +26,7 @@ import { MEMBER_STATUSES } from '../lib/enums';
 import { currencySymbol, moneyText, useBusinessMoney } from '../lib/format';
 import { blankMemberForm, createPayload, formFromRecord, type MemberForm, patchPayload } from '../lib/memberForm';
 import { accountSearch, asCombo, roleSearch } from '../lib/pickers';
-import type { MemberOut } from '../operations';
+import type { MemberOut } from '../operations/members';
 
 const props = defineProps<{
   /** The row being edited; `null` = «New». */

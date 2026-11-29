@@ -18,7 +18,7 @@ import { useT } from '../composables/useT';
 import { useBusinessMoney } from '../lib/format';
 import { searchGroups } from '../lib/pickers';
 import { groupName } from '../lib/rules';
-import type { PriceListIn, PriceListOut, PriceListPatchIn } from '../operations';
+import type { PriceListIn, PriceListOut, PriceListPatchIn } from '../operations/price_lists';
 
 type Basis = 'business' | 'included' | 'excluded';
 const BASES: readonly Basis[] = ['business', 'included', 'excluded'];

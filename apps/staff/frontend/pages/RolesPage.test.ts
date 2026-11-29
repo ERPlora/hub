@@ -8,7 +8,7 @@ import { AppPage } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
-import type { RoleOut } from '../operations';
+import type { RoleOut } from '../operations/roles';
 import { EMPLOYEE, flush, type MountOptions, mountStaff, page } from '../__tests__/mount-staff';
 import RoleFormModal from '../components/RoleFormModal.vue';
 import RolesPage from './RolesPage.vue';

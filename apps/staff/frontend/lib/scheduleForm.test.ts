@@ -8,7 +8,7 @@
 import { ApiError } from '@erplora/ui/sdk';
 import { describe, expect, it } from 'vitest';
 
-import type { ScheduleOut } from '../operations';
+import type { ScheduleOut } from '../operations/schedules';
 import {
   blankScheduleForm,
   dayKey,

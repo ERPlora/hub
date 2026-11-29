@@ -4,7 +4,7 @@
 // from `staff.time_off.today`.
 import { describe, expect, it } from 'vitest';
 
-import type { TimeOffOut } from '../operations';
+import type { TimeOffOut } from '../operations/time_off';
 import { errorFrame, flush, mountStaff, page } from '../__tests__/mount-staff';
 import AwayToday from './AwayToday.vue';
 
