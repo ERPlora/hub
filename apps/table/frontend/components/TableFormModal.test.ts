@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
 import { click, ionChecked, ionValue, mountTable, settle } from '../__tests__/mount-table';
 import { tableRow, zoneRow } from '../__tests__/tables';
-import type { TableOut } from '../operations';
+import type { TableOut } from '../operations/floor';
 import TableFormModal from './TableFormModal.vue';
 
 type Control = HTMLElement & { label?: string; value?: unknown; checked?: boolean; disabled?: boolean };

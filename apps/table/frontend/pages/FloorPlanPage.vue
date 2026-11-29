@@ -19,7 +19,9 @@ import { useNow } from '../composables/useNow';
 import { useT } from '../composables/useT';
 import { paintedStatus, type PickMode, targetable } from '../lib/floor';
 import { zoneSummary, zoneTabs } from '../lib/floor-summary';
-import type { SettingsOut, TableCheckOut, TableOut, ZoneOut } from '../operations';
+import type { TableCheckOut, TableOut } from '../operations/floor';
+import type { SettingsOut } from '../operations/settings';
+import type { ZoneOut } from '../operations/zones';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const sections = useAppTabs('table');

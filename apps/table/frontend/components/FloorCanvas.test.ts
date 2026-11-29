@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { click, mountTable, settle } from '../__tests__/mount-table';
 import { NOW, occupied, SETTINGS, tableRow } from '../__tests__/tables';
-import type { TableOut } from '../operations';
+import type { TableOut } from '../operations/floor';
 import FloorCanvas from './FloorCanvas.vue';
 
 const ONE = tableRow({ id: 't1', number: '1', position_x: 16, position_y: 16 });

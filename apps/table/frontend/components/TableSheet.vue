@@ -22,7 +22,8 @@ import CustomerSearch, { type CustomerSnapshot } from '../../../customer/fronten
 import { useLocale, useT } from '../composables/useT';
 import { clock, minutesSince } from '../lib/format';
 import { holdName, type PickMode } from '../lib/floor';
-import type { SettingsOut, TableCheckOut, TableOut } from '../operations';
+import type { TableCheckOut, TableOut } from '../operations/floor';
+import type { SettingsOut } from '../operations/settings';
 import GuestsPrompt from './GuestsPrompt.vue';
 import SplitLines from './SplitLines.vue';
 

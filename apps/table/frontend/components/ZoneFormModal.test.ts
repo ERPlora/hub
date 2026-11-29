@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
 import { click, ionChecked, ionValue, mountTable, settle } from '../__tests__/mount-table';
 import { zoneRow } from '../__tests__/tables';
-import type { ZoneOut } from '../operations';
+import type { ZoneOut } from '../operations/zones';
 import ZoneFormModal from './ZoneFormModal.vue';
 
 type Control = HTMLElement & { label?: string; value?: unknown; checked?: boolean; disabled?: boolean };
