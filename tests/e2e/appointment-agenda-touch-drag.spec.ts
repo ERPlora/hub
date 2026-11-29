@@ -7,7 +7,7 @@ import { type CDPSession, expect, type Locator, type Page, test } from '@playwri
 
 import { aMonday, cleanSalonAndCards, openForACut } from './appointment-helpers';
 import { pickDay } from './date-time-fields';
-import { A, login, psql, shot, shown } from './helpers';
+import { A, capture, login, psql, shown } from './helpers';
 import { post } from './service-helpers';
 
 const TAG = 'E2E Finger';
@@ -100,7 +100,7 @@ test('APPOINTMENT-F04 — on a tablet, a held appointment drags with the finger;
     await slide(cdp, start, { x: start.x + hour, y: start.y, holdMs: HOLD_MS });
     await expect.poll(() => where(booked.id), { message: 'the held appointment did not move with the finger' }).toBe(`${DAY} 11:00`);
     await expect(view.locator('[data-testid=appointment-agenda-notice]')).toContainText('Appointment moved.');
-    await page.screenshot({ path: shot('appointment-grid-finger-moved'), animations: 'disabled' });
+    await capture(page, 'appointment-grid-finger-moved');
 
     // The browser sends no click after a finger drag: the next tap on the appointment opens it.
     await block.tap();
