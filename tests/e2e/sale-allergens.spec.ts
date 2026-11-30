@@ -135,6 +135,8 @@ test('the waiter sees dish allergens and the customer allergy on lines and sheet
   await snap(page, 'menu');
   await menu.locator(`[data-testid=pos-menu-dish-${options.plate}]`).click();
   await menu.locator(`[data-testid=pos-menu-dish-${options.flan}]`).click();
+  // A dish picked reads its own options, and until they show, a tap on «Add» points at the dish instead of adding.
+  await expect(menu.locator(`[data-testid=pos-option-${cheese.id}]`)).toBeVisible();
   await menu.locator('[data-testid=pos-menu-add]').click();
   await expect(menu).toBeHidden();
   const menuLine = lineOf(page, MENU);
