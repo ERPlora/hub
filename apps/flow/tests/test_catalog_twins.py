@@ -16,6 +16,8 @@ from .conftest import HUB_DB, A, run
 pytestmark = HUB_DB
 
 AN_ID = "0190b5e2-7c4a-7d3e-9f10-2a3b4c5d6e7f"
+#: What a person may say a record by, of each type of datum: a text (a name, a number) or a day.
+SAID = {"string": "Ana", "date": "2026-12-01"}
 
 
 def by_id(action: str) -> dict[str, str]:
@@ -38,6 +40,7 @@ def test_the_person_who_does_a_task_is_one_datum_by_their_name_or_by_their_id():
         ("appointment.appointment.confirm", "number", "id"),
         ("invoice.invoice.get", "number", "invoice_id"),
         ("whatsapp_inbox.conversation.flag", "conversation", "id"),
+        ("reservation.blocked_date.get", "date", "id"),
     ],
 )
 def test_the_record_an_action_acts_on_is_one_datum_by_its_words_or_by_its_id(action, words, id_):
@@ -91,15 +94,15 @@ def _declaring(model: type[Schema], name: str) -> type[Schema]:
 
 def said_two_ways(op: Operation, fields: list[dict]) -> list[tuple[str, str]]:
     """``(id, words)`` of each record ``op`` needs said one way or the other, judged by its own validation: an optional
-    id that alone stops what the input says is missing, and an optional text that alone stops it too."""
+    id that alone stops what the input says is missing, and an optional text or day that alone stops it too."""
     optional = {field["name"]: field["type"] for field in fields if not field["required"]}
     found = []
     for id_ in (name for name, kind in optional.items() if kind == "uuid"):
         model = _declaring(op.input, id_)
         missing = _complaints(model, {})
         named = missing - _complaints(model, {id_: AN_ID})
-        texts = [name for name, kind in optional.items() if kind == "string" and name in model.model_fields]
-        found += [(id_, words) for words in texts if named and not named & _complaints(model, {words: "Ana"})]
+        said = {name: SAID[kind] for name, kind in optional.items() if kind in SAID and name in model.model_fields}
+        found += [(id_, words) for words, value in said.items() if named and not named & _complaints(model, {words: value})]
     return found
 
 
@@ -116,7 +119,8 @@ def test_every_record_an_action_of_the_catalog_takes_by_its_id_or_by_its_words_i
     assert twice == []
 
 
-def test_the_check_finds_a_record_said_two_ways_that_the_catalog_does_not_declare():
-    op = queries.catalog.ask_first_catalog(A)["task.task.complete"]
+@pytest.mark.parametrize(("action", "pair"), [("task.task.complete", ("id", "task")), ("reservation.blocked_date.get", ("id", "date"))])
+def test_the_check_finds_a_record_said_two_ways_that_the_catalog_does_not_declare(action, pair):
+    op = queries.catalog.ask_first_catalog(A)[action]
     fields = [{**field, "by_id": None} for field in queries.catalog.action_fields(op)]
-    assert said_two_ways(op, fields) == [("id", "task")]
+    assert said_two_ways(op, fields) == [pair]
