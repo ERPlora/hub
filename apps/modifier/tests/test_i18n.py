@@ -2,12 +2,14 @@
 
 from pathlib import Path
 
+import pytest
 from django.apps import apps
 from django.utils import translation
 
 from apps.modifier import queries, schemas, services
 from apps.modifier.models import ModifierGroup, ModifierLink, ModifierOption
 from apps.modifier.queries import selection
+from apps.modifier.services.options import GROUP_FULL
 from base.tests.po import (
     catalogue_key,
     compiled_differences,
@@ -125,3 +127,16 @@ def test_spanish_says_modifiers_own_words_not_an_earlier_apps():
         "ModifierOption.kitchen_name": "nombre en la comanda",
         "TAX_CATEGORY_UNKNOWN": "Esa categoría fiscal no existe en Impuestos.",
     }
+
+
+@pytest.mark.parametrize(
+    ("message", "values", "language", "said"),
+    [
+        (GROUP_FULL, {"max": 1}, 'en', 'A group holds at most 1 option.'),
+        (GROUP_FULL, {"max": 1}, 'es', 'Un grupo admite como mucho 1 opción.'),
+        (GROUP_FULL, {"max": 2}, 'es', 'Un grupo admite como mucho 2 opciones.'),
+    ],
+)
+def test_a_count_is_said_in_the_singular_or_the_plural(message, values, language, said):
+    with translation.override(language):
+        assert message % values == said

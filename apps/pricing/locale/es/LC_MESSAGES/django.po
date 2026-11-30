@@ -267,8 +267,11 @@ msgstr "Otra persona está cambiando la tarifa general en este momento. Vuelve a
 msgid "The general list goes in the business's currency (%(currency)s), the one the till sells in."
 msgstr "La tarifa general va en la divisa del negocio (%(currency)s), la que cobra la caja."
 
-msgid "At most %(count)s tiers."
-msgstr "Como mucho %(count)s tramos."
+msgid "At most %(count)s tier."
+msgid_plural "At most %(count)s tiers."
+msgstr[0] "Como mucho %(count)s tramo."
+msgstr[1] "Como mucho %(count)s tramos."
+msgstr[2] "Como mucho %(count)s tramos."
 
 # How the assistant's card names the data of pricing's writes (titles of the schemas).
 msgid "Customer group"

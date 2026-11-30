@@ -288,8 +288,11 @@ msgstr "Esa cuenta de mesa no existe en este negocio."
 msgid "That check is not open: it does not exist in this business, or it has already been closed, transferred, merged or parked."
 msgstr "Esa cuenta no está abierta: no existe en este negocio, o ya se ha cerrado, trasladado, fusionado o aparcado."
 
-msgid "Table %(number)s has %(count)s open checks: say which one."
-msgstr "La mesa %(number)s tiene %(count)s cuentas abiertas: di cuál."
+msgid "Table %(number)s has %(count)s open check: say which one."
+msgid_plural "Table %(number)s has %(count)s open checks: say which one."
+msgstr[0] "La mesa %(number)s tiene %(count)s cuenta abierta: di cuál."
+msgstr[1] "La mesa %(number)s tiene %(count)s cuentas abiertas: di cuál."
+msgstr[2] "La mesa %(number)s tiene %(count)s cuentas abiertas: di cuál."
 
 msgid "%(number)s (%(zone)s)"
 msgstr "%(number)s (%(zone)s)"

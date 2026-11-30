@@ -4,11 +4,14 @@ import gettext
 import re
 from pathlib import Path
 
+import pytest
 from django.apps import apps
 from django.utils import translation
 
 from apps.combo import queries, schemas, services
 from apps.combo.models import ChoiceGroup, ChoiceOption, Combo
+from apps.combo.services.choices import TOO_MANY_OPTIONS
+from apps.combo.services.courses import TOO_MANY_GROUPS
 from base.tests.po import (
     catalogue_key,
     compiled_differences,
@@ -85,3 +88,19 @@ def test_placeholders_survive_the_translation():
     for key, (msgstr, _) in po_entries(LOCALE / "django.po").items():
         msgid = key[0] if isinstance(key, tuple) else key  # a plural form is keyed (message, form)
         assert sorted(re.findall(r"%\(\w+\)s", msgid)) == sorted(re.findall(r"%\(\w+\)s", msgstr)), msgid
+
+
+@pytest.mark.parametrize(
+    ("message", "values", "language", "said"),
+    [
+        (TOO_MANY_GROUPS, {"max": 1}, 'en', 'A menu holds 1 course at most.'),
+        (TOO_MANY_GROUPS, {"max": 1}, 'es', 'Un menú admite como mucho 1 plato.'),
+        (TOO_MANY_GROUPS, {"max": 2}, 'es', 'Un menú admite como mucho 2 platos.'),
+        (TOO_MANY_OPTIONS, {"max": 1}, 'en', 'A course holds 1 choice at most.'),
+        (TOO_MANY_OPTIONS, {"max": 1}, 'es', 'Un plato admite como mucho 1 elección.'),
+        (TOO_MANY_OPTIONS, {"max": 2}, 'es', 'Un plato admite como mucho 2 elecciones.'),
+    ],
+)
+def test_a_count_is_said_in_the_singular_or_the_plural(message, values, language, said):
+    with translation.override(language):
+        assert message % values == said
