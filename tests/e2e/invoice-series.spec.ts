@@ -3,10 +3,12 @@
 //   - INVOICE-F13: edits its name; once it has numbered an invoice, prefix, format and next number are
 //     locked (the page says why, the server refuses them with 409).
 //   - hub#888: year and next number refused with the same words lose their marks one by one, as corrected.
+//   - hub#2709: in Spanish, a series created by itself («Invoices» in its row) edits as «Facturas», the name the
+//     list shows, and saving it untouched leaves its row as it was.
 // What this file creates is deleted after it, and the hub's numbering is left as found.
 import { expect, type Page, test } from '@playwright/test';
 
-import { A, api, login, shown } from './helpers';
+import { A, api, login, shown, signedInSpanish } from './helpers';
 import { cleanInvoices, openDialog, ensureIssuer, flowShots, issuedIds, snapshotSeries } from './invoice-helpers';
 import { stamp } from './sale-helpers';
 
@@ -160,4 +162,41 @@ test('INVOICE-F12 and F13: a series that continues at 7, renamed, and locked onc
   const series = await seriesOf(page);
   const refused = await api<{ error: { code: string } }>(context, A, 'POST', '/invoice/series/update', { series_id: series.id, prefix: 'OTHER' });
   expect([refused.status, refused.data.error.code]).toEqual([409, 'invoice.series_locked']);
+});
+
+test('INVOICE-F13 in Spanish: a series created by itself edits with the name the list shows', async ({ browser }) => {
+  const { context, page } = await signedInSpanish(browser, { width: 1440, height: 900 }, '/invoice/series');
+  const listed = await api<{ rows: SeriesOut[] }>(context, A, 'GET', `/invoice/series?code=FACT&year=${year}&limit=10`);
+  if (listed.data.rows.length === 0) {
+    // FACT is born with the first invoice of the year, as in a business that has not set up its series.
+    const issued = await api<{ id: string }>(context, A, 'POST', '/invoice/invoices', {
+      series_code: 'FACT',
+      customer_name: `e2e Factory ${RUN}`,
+      customer_tax_id: '12345678Z',
+      customer_address: 'Calle Sol 5, Madrid',
+      lines: [{ description: `e2e Course ${RUN}`, quantity: '1', unit_price: 1000, tax_rate: '21' }],
+    });
+    expect(issued.status).toBe(201);
+    issuedIds.add(issued.data.id);
+  }
+  const factory = async () =>
+    (await api<{ rows: SeriesOut[] }>(context, A, 'GET', `/invoice/series?code=FACT&year=${year}&limit=10`)).data.rows[0];
+  expect((await factory()).name, 'FACT keeps its English name in its row').toBe('Invoices');
+
+  await shown(page).locator('[data-testid=invoice-series-search] input').fill('FACT');
+  const row = shown(page).locator('[data-testid=invoice-series-row]', { hasText: 'Facturas' }).first();
+  await expect(row).toContainText(String(year));
+  await row.click();
+  const form = openDialog(page, 'invoice-series-form');
+  await expect(form).toBeVisible();
+  await expect(form.locator('[data-testid=invoice-series-name] input')).toHaveValue('Facturas');
+  await flowShots(page, 'INVOICE-F13-factory-name', async (p) => {
+    await expect(openDialog(p, 'invoice-series-form').locator('[data-testid=invoice-series-name] input')).toHaveValue('Facturas');
+  });
+
+  await form.locator('[data-testid=invoice-series-form-submit]').click();
+  await expect(form).toBeHidden();
+  expect((await factory()).name).toBe('Invoices');
+  await expect(row).toContainText('Facturas');
+  await context.close();
 });
