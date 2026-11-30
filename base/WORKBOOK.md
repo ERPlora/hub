@@ -1107,10 +1107,12 @@ Pasos:
 Entra: las apps en marcha que la necesitan, el motivo de la app que se niega, o el país del negocio y las apps que
 exige.
 Sale: nada.
-Si falla: si aun así se pide por el asistente o por la API, el hub contesta el mismo motivo y no cambia nada. Sin
+Si falla: si aun así se pide por la API, el hub contesta el mismo motivo y no cambia nada. Si se le pide al
+asistente («Lo de VeriFactu desactívalo también»), no sale la tarjeta de confirmación: el asistente dice ese mismo
+motivo, el que Apps enseña debajo de la app, sin pedir que se escriba CONFIRMAR para algo que no se va a hacer. Sin
 motivo propio de la app, el mismo aviso dice que no se ha podido cambiar, con el nombre de la app y lo que ha
 contestado el hub.
-Implicados: VERIFACTU-F32, BASE-F01, BASE-F14
+Implicados: VERIFACTU-F32, BASE-F01, BASE-F14, BASE-F97
 
 ### BASE-F26 Entender por qué una app no se abre
 Estado: hecho
@@ -3095,7 +3097,8 @@ Pasos:
 Entra: la acción, sus datos y su riesgo, tal como los declara su app; la moneda del negocio, la del registro sobre el
 que se hace (leída como la persona) y, en «Lo que va a pasar», la que dé su app; la zona horaria del negocio; y,
 si su app la declara, la comprobación que hace antes de la tarjeta, como la persona: si rechaza los datos (dar de alta a
-alguien con un rol que el negocio no tiene, STAFF-F01), no sale tarjeta y el asistente lo cuenta como su error.
+alguien con un rol que el negocio no tiene, STAFF-F01, o desactivar una app que se niega, BASE-F25), no sale tarjeta y
+el asistente lo cuenta como su error.
 Sale: si se acepta, la acción hecha en su app, con el mismo evento que si se hubiera pulsado su botón.
 Si falla: una acción que su app rechaza vuelve al asistente como error y él lo cuenta; el recibo dice «No se hizo,
 falló: …». Unos datos que la acción no acepta (un país o una moneda que no existe, un valor fuera de su lista) no
