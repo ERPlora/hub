@@ -70,7 +70,8 @@ def _windows(agenda: engine.Agenda, day: dt.date, *, professional: bool) -> list
         "(by name) or for anybody who does them: each time says which professionals are free, and the day says the "
         "spans the professional works (empty: not that day; without one, the opening hours). It crosses the "
         "opening hours (Schedules), each professional's shift and time off (Staff), blocked time and the appointments "
-        "already booked, each with the buffer its services leave after it. for_customer=true when the customer books herself (the minimum notice applies)."
+        "already booked, each with the buffer its services leave after it. for_customer=true when the customer books "
+        "herself (the minimum notice applies)."
     },
 )
 def availability_slots(ctx: OperationContext, data: SlotsIn) -> dict:

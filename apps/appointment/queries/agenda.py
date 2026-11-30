@@ -132,8 +132,8 @@ def load_agenda(  # noqa: PLR0913
 
 
 def _busy(member: Member, start: dt.datetime, end: dt.datetime, exclude: tuple) -> list[engine.Period]:
-    """The appointments that keep ``member`` between ``start`` and ``end``, each with its margin (today's, of its
-    services)."""
+    """The appointments that keep ``member`` between ``start`` and ``end``, each with its margin: the largest its
+    services have in the catalog today."""
     rows = (
         Appointment.objects.filter(deleted_at__isnull=True)
         .filter(staff=member, status__in=BUSY, start__lt=end, end__gt=start)
