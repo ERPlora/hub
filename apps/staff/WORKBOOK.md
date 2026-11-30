@@ -138,7 +138,8 @@ notas solo los ven quien tiene permiso y la propia persona.
 
 ### Horarios
 Selector **Miembro** y la tabla de sus horarios: **Horario, Por defecto, Desde, Hasta, Activo,
-Horas** (la semana resumida). Acciones de fila: **Editar**, **Activar / desactivar** y **Eliminar**
+Horas** (la semana resumida, con cada hora escrita como la enseñan los campos de la ventana, en el reloj
+del idioma: «Lun 9:00–18:00 (13:00–14:00)»). Acciones de fila: **Editar**, **Activar / desactivar** y **Eliminar**
 (con confirmación). **+** abre **Nuevo**: **Horario** (nombre; vacío, «Horario habitual»), **Vigente
 desde, Vigente hasta, Por defecto** y una fila por día de la semana con **Inicio, Fin, Inicio
 descanso, Fin descanso** (o «No trabaja»), con la jornada por defecto de **Ajustes** ya puesta.
