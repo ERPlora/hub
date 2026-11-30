@@ -1,7 +1,6 @@
 // The CSV an export gives in the assistant's chat: asked for the menu, the customers or the month's clock-ins as a CSV,
-// the owner gets
-// «Descargar <file>» under the answer, the same file the screen's export button saves, and the model never had it
-// to paste (it hears the file's name only). End to end with the stack's SaaS gateway and the e2e's provider
+// the owner gets «Descargar <file>» under the answer, the same file the screen's export button saves, and the model
+// never had it to paste (it hears the file's name only). End to end with the stack's SaaS gateway and the e2e's provider
 // (assistant-provider.ts, `E2E-ASK <tool> <JSON>`): the SaaS must be seeded with it (README of this folder, «El
 // asistente»). What this file creates is named «E2E …» and goes away; the apps it turns on are turned off again.
 // flow: INVENTORY-F11 CUSTOMER-F09 ATTENDANCE-F10 BASE-F112
