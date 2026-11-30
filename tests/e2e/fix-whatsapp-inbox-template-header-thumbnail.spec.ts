@@ -166,7 +166,6 @@ test('WHATSAPP_INBOX-F33: «Send a template» shows the thumbnail of the photo c
     await expect.poll(() => loadedWidth(inSender(p, 'file-preview-image'))).toBe(600);
   });
   // The template and its file chosen are a change: «Cancel» asks first (BASE-F05) and the person discards them.
-  await sender(page).locator('[data-testid=whatsapp-inbox-template-form-cancel]').click();
-  await discardChanges(page);
+  await discardChanges(page, () => sender(page).locator('[data-testid=whatsapp-inbox-template-form-cancel]').click());
   await expect(sender(page)).toBeHidden();
 });

@@ -130,8 +130,7 @@ test('UI shell relleno de ion-chip — a category of the product form keeps Ioni
       await page.waitForTimeout(400);
       await page.screenshot({ path: shot(`FIX-UI-SHELL-ION-CHIP-PADDING-WIPED-BY-PREFLIGHT-${vp.label}`) });
       // The categories chosen are a change: «Cancel» asks first (BASE-F05) and the person discards them.
-      await form.locator('[data-testid=inventory-product-form-cancel]').click();
-      await discardChanges(page);
+      await discardChanges(page, () => form.locator('[data-testid=inventory-product-form-cancel]').click());
       await expect(form).toBeHidden();
     }
   } finally {
@@ -166,8 +165,7 @@ test('UI shell relleno de ion-chip — a service of «New appointment» keeps Io
         await page.screenshot({ path: shot('FIX-UI-SHELL-ION-CHIP-PADDING-WIPED-BY-PREFLIGHT-appointment-390') });
       }
       // The service chosen is a change: «Cancel» asks first (BASE-F05) and the person discards it.
-      await form.locator('[data-testid=appointment-form-cancel]').click();
-      await discardChanges(page);
+      await discardChanges(page, () => form.locator('[data-testid=appointment-form-cancel]').click());
       await expect(form).toBeHidden();
     }
   } finally {

@@ -207,8 +207,7 @@ test(`service-business-currency a business in Poland reads its services and vouc
   await settled(page);
   await page.screenshot({ path: shot(`${KEY}-form-1440`) });
   // The price typed is a change: «Cancel» asks first (BASE-F05) and the person discards it.
-  await form.locator('[data-testid=service-form-cancel]').click();
-  await discardChanges(page);
+  await discardChanges(page, () => form.locator('[data-testid=service-form-cancel]').click());
   await expect(form).toBeHidden();
 
   // A voucher: its closed price in złoty.

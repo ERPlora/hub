@@ -92,8 +92,7 @@ test.describe('Print from this device', () => {
     await capture(page, `CLOSE-PRINTING-hub1470-device-name-typed-${label}`);
 
     await page.unroute('**/api/printing/devices');
-    await modal.locator('[data-testid=printing-device-cancel]').click();
-    await discardChanges(page);
+    await discardChanges(page, () => modal.locator('[data-testid=printing-device-cancel]').click());
     await expect(modal).toBeHidden();
     expect(psql(`select count(*) from printing_printdevice where name like '${TAG}%'`)).toBe('0');
   }

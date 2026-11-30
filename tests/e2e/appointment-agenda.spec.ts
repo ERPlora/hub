@@ -152,8 +152,7 @@ test('Agenda: book with a free time, an overlap refused, the grid and the week, 
     await expect(page.locator('[data-testid=appointment-form-error]')).toContainText('already has an appointment at that time');
     await page.screenshot({ path: shot('appointment-overlap-refused') });
     // «Cancel» asks before losing the refused booking (BASE-F05): the person discards it.
-    await page.locator('[data-testid=appointment-form-cancel]').click();
-    await discardChanges(page);
+    await discardChanges(page, () => page.locator('[data-testid=appointment-form-cancel]').click());
 
     // «By professional»: the professional's row with the block; a drag moves it one hour.
     await view.locator('[data-testid=appointment-toolbar-view-staff]').click();
