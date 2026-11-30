@@ -44,9 +44,9 @@ def named(
     ``NAMED`` at most."""
     texts, searched = list(texts), list(searched)
     verbs = shared.asked([*texts, *searched], relevance.synonyms()).verbs
-    anyones = tools.catalog(dataclasses.replace(ctx, permissions=frozenset({"*"})))
-    if not verbs or anyones.keys() <= theirs.keys():
+    if not verbs:
         return []
+    anyones = tools.catalog(dataclasses.replace(ctx, permissions=frozenset({"*"})))
     ranked = relevance.relevant(anyones, texts, ctx.language, searched=searched)
     first = itertools.takewhile(lambda op: op.name not in theirs, (op for op in ranked if op.name not in OFFERED_TO_ALL))
     return [op for op in first if not verbs.isdisjoint(op.name.rsplit(".", 1)[1].split("_"))][:NAMED]

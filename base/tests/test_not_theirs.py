@@ -25,8 +25,8 @@ from base.permissions import access_for
 from base.roles import APPROVAL, OFF, ON
 from base.tenancy.tests.business import HUB_DB, A, in_business_a
 from base.tests.assistant_context import owner_of_a
-from base.tests.test_apps_not_on import person
 from base.tests.roles import a_role, held_by
+from base.tests.test_apps_not_on import person
 from base.tests.test_assistant_tool_search import turn, user
 from base.tests.test_services_assistant import asked, call
 
@@ -146,7 +146,7 @@ def test_at_most_three_actions_are_named_the_best_first(make_user):
     context = person(make_user, Membership.Role.ACCOUNTANT)
     said = "crea el producto Café con leche a 2 euros"
     every = assistant.tools.catalog(dataclasses.replace(context, permissions=frozenset({"*"})))
-    mine = {*assistant.tools.catalog(context), *assistant.relevance.ALWAYS, assistant.relevance.FIND_TOOLS}
+    mine = {*assistant.tools.catalog(context), *ALWAYS, assistant.relevance.FIND_TOOLS}
     ranked = [op.name for op in assistant.relevance.relevant(every, [said], "es") if op.name not in ALWAYS]
     leading = itertools.takewhile(lambda name: name not in mine, ranked)
     first = [name for name in leading if "create" in name.rsplit(".", 1)[1].split("_")]
