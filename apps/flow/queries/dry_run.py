@@ -19,7 +19,7 @@ from .catalog import catalog_operations, grantable_operations, needs_a_person
 from .flows import resolve_flow
 from .pinned import fixed_value
 from .reads import MANAGE
-from .values import PERSON_PARAMS, _currency, map_params, prepared, validation_fields, words_for
+from .values import PERSON_PARAMS, _currency, event_amounts_said, map_params, prepared, validation_fields, words_for
 
 
 def _tried_pinned(ctx: OperationContext, step: Any, values: dict, unknown_steps: set[str]) -> list[dict]:
@@ -64,12 +64,13 @@ def last_event(ctx: OperationContext, name: str) -> OutboxEvent | None:
 def sample_of(ctx: OperationContext, name: str) -> dict[str, Any]:
     event = last_event(ctx, name)
     if event is None:
-        return {"found": False, "event": name, "at": None, "payload": {}}
+        return {"found": False, "event": name, "at": None, "payload": {}, "amounts": {}}
     return {
         "found": True,
         "event": name,
         "at": event.created_at,
         "payload": event.payload,
+        "amounts": event_amounts_said(name, event.payload, ctx.language, ctx.scope),
     }
 
 

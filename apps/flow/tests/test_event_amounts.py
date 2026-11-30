@@ -92,6 +92,29 @@ def test_trying_it_says_the_total_of_the_last_charge_as_money(clock):
     assert step.params["title"] == "Total 120,50\xa0€"
 
 
+@pytest.mark.parametrize(
+    ("language", "currency", "said"),
+    [("es", None, "120,50\xa0€"), ("es", "USD", "120,50\xa0US$"), ("en", None, "€120.50")],
+    ids=["the business's", "the one it brought", "in English"],
+)
+def test_the_example_of_an_amount_the_last_event_brought_is_said_as_money(language, currency, said):
+    """hub#2749: «Which data?» showed beside the total of a charge its figure in cents («Total e.g. 12050»). The last
+    real event says each amount it brought by its path, as a question or a WhatsApp says it; what it brought stays as
+    it is, and a number no app declares an amount (how many items) is not among them."""
+    payload = {**SALE, "currency": currency} if currency else {k: v for k, v in SALE.items() if k != "currency"}
+    OutboxEvent.objects.create(scope_kind=A.kind, scope_key=A.key, name=CHARGED, payload=payload)
+    sample = run("flow.event.sample", {"event": CHARGED}, ctx_for(language=language))
+    assert (sample.amounts, sample.payload) == ({"input.total": said}, payload)
+
+
+def test_an_amount_inside_what_the_last_event_brought_is_said_too():
+    adjusted = {"id": str(uuid.uuid4()), "before": {"amount": 150}, "after": {"amount": 200}}
+    OutboxEvent.objects.create(scope_kind=A.kind, scope_key=A.key, name="tip.tip.adjusted", payload=adjusted)
+    sample = run("flow.event.sample", {"event": "tip.tip.adjusted"}, ctx_for(language="es"))
+    assert sample.amounts == {"input.before.amount": "1,50\xa0€", "input.after.amount": "2,00\xa0€"}
+    assert run("flow.event.sample", {"event": CHARGED}).amounts == {}
+
+
 def asked_when(event: str, title: str, write: str, params: dict) -> str:
     """The question an automation on ``event`` asks once ``write`` with ``params`` records it, as the relay hands it."""
     make_flow(trigger_event=event, steps=[ask(title)], grants=[], language="es")

@@ -80,7 +80,7 @@ const FLOW: FlowOut = {
 
 const BASE_ANSWERS: Answers = {
   '/api/flow/catalog': [200, CATALOG],
-  '/api/flow/events/sample': [200, { found: true, event: 'sale.sale.completed', at: '2026-10-15T09:00:00+02:00', payload: { total: 12500, customer_name: 'Ana' } }],
+  '/api/flow/events/sample': [200, { found: true, event: 'sale.sale.completed', at: '2026-10-15T09:00:00+02:00', payload: { total: 12500, customer_name: 'Ana' }, amounts: { 'input.total': '€125.00' } }],
 };
 
 async function setup(props: Record<string, unknown>, answers: Answers = {}) {
@@ -228,6 +228,7 @@ describe('FlowEditor: a saved automation', () => {
       'steps.s1.id',
       'steps.s1.number',
     ]);
+    expect(picker.props('choices')[0]).toMatchObject({ path: 'input.total', example: '€125.00' });
     picker.vm.$emit('pick', 'input.customer_name');
     await expect(picked).resolves.toBe('input.customer_name');
   });
