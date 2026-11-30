@@ -780,7 +780,7 @@ texts). The other customers' runs carry on.
 Involved: FLOW-F03, FLOW-F07, FLOW-F11, FLOW-F16, CUSTOMER-F16
 
 ### FLOW-F24 Resume a run from the step that failed
-<!-- from WORKBOOK.md sha256:9843e8426ee8 -->
+<!-- from WORKBOOK.md sha256:ffc922149675 -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: Automation editor
@@ -795,7 +795,9 @@ Steps:
    waiting for an answer in “Waiting for your answer”." or "…the assistant is on it"; never "finished well" of
    one that is still going on. If it fails again, at once or when the other system does not answer, "It was
    resumed and stopped by an error again: …" next to the run, which can be resumed again. Its steps keep
-   "Resumed here, from the step that had failed".
+   "Resumed here, from the step that had failed". If it ran with **Run now** and the editor said above "It ran
+   and stopped by an error: …", that notice goes as soon as it is resumed: what it does next is said in
+   History.
 In: the run stopped by an error (by voice, by its reference: "resume the welcome one that failed"). The
 assistant's card names it "Automation run: Welcome · 15 Oct 2026, 21:00", as History does and with its
 automation in front, never by its code.
