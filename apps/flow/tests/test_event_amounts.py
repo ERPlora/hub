@@ -107,8 +107,8 @@ def test_the_example_of_an_amount_the_last_event_brought_is_said_as_money(langua
     assert (sample.amounts, sample.payload) == ({"input.total": said}, payload)
 
 
-def test_an_amount_inside_what_the_last_event_brought_is_said_too():
-    adjusted = {"id": str(uuid.uuid4()), "before": {"amount": 150}, "after": {"amount": 200}}
+def test_an_amount_inside_what_the_last_event_brought_is_said_too_and_an_empty_one_has_no_example():
+    adjusted = {"id": str(uuid.uuid4()), "amount": None, "before": {"amount": 150}, "after": {"amount": 200}}
     OutboxEvent.objects.create(scope_kind=A.kind, scope_key=A.key, name="tip.tip.adjusted", payload=adjusted)
     sample = run("flow.event.sample", {"event": "tip.tip.adjusted"}, ctx_for(language="es"))
     assert sample.amounts == {"input.before.amount": "1,50\xa0€", "input.after.amount": "2,00\xa0€"}

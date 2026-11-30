@@ -14,7 +14,7 @@ function amountsSaid(sample: SampleOut): Record<string, unknown> {
     const keys = path.split('.').slice(1);
     const last = keys.pop() ?? '';
     const holder = keys.reduce<unknown>((at, key) => (at !== null && typeof at === 'object' ? (at as Record<string, unknown>)[key] : undefined), out);
-    if (holder !== null && typeof holder === 'object' && last in holder) (holder as Record<string, unknown>)[last] = said;
+    if (holder !== null && typeof holder === 'object') (holder as Record<string, unknown>)[last] = said;
   }
   return out;
 }

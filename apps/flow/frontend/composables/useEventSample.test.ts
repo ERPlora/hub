@@ -45,6 +45,17 @@ describe('useEventSample', () => {
     expect((await mounted([403, { error: { code: 'permission_denied', message: 'No' } }])).wrapper.text()).toBe('null');
   });
 
+  it('drops an answer that arrives once the event has changed', async () => {
+    let release: (response: Response) => void = () => {};
+    event.value = 'sale.sale.completed';
+    const m = await mountFlow(Host, { answers: { '/api/flow/events/sample': () => new Promise<Response>((resolve) => (release = resolve)) } });
+    event.value = '';
+    await settle();
+    release(new Response(JSON.stringify(CHARGED), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+    await settle();
+    expect(m.wrapper.text()).toBe('null');
+  });
+
   it('reads it again when the event changes', async () => {
     const m = await mounted([200, CHARGED]);
     m.answerBy({ '/api/flow/events/sample': [200, { found: true, event: 'task.task.created', at: null, payload: { id: 't1' }, amounts: {} }] });

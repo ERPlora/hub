@@ -159,8 +159,8 @@ def event_amounts_said(event: str, payload: dict, language: str, scope: Scope) -
     say = words_for([], language, scope, data, event)
     said = {}
     for path in _event_currencies(event):
-        found, value = document.lookup(path, data)
-        if found and isinstance(value, int) and not isinstance(value, bool):
+        value = document.lookup(path, data)[1]
+        if isinstance(value, int):
             said[path] = say(path, value)
     return said
 
