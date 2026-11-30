@@ -31,7 +31,7 @@ def load_script():
 e2e_report = load_script()
 TITLE = "Pruebas de navegador del Hub en rojo en la pasada nocturna"
 SEARCH = f'gh issue list --state open --search "{TITLE}" in:title --limit 50 --json number,title'
-CREATE = f"gh issue create --title {TITLE} --label prio:P1 --body-file <body>"
+CREATE = f"gh issue create --title {TITLE} --type Bug --label prio:P1 --body-file <body>"
 SETTINGS = ("RESULT", "SHA", "RUN_DIR")
 NIGHT = ".erplora/hub-nightly-e2e/runs/20261114-021700"
 FOLDER = f"~/{NIGHT}"

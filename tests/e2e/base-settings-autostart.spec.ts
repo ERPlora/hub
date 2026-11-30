@@ -54,7 +54,9 @@ async function settingsAt(page: Page, size: (typeof SIZES)[number]): Promise<voi
 const label = (size: (typeof SIZES)[number]) => `${size.width}x${size.height}`;
 
 test('in a browser Settings has no «Start on login», at any size', async ({ page }) => {
-  await login(page, A, '/settings');
+  // A fresh entry, so this browser is a device of the business and «This device» shows its mode: a session another
+  // spec left carries no device cookie into this context, and the card would only say how to become one.
+  await login(page, A, '/settings', OWNER, { fresh: true });
   for (const size of SIZES) {
     await settingsAt(page, size);
     await expect(page.locator(ROW), `none at ${label(size)}`).toHaveCount(0);

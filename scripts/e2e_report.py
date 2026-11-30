@@ -317,7 +317,7 @@ def red(night: Night, found: str) -> None:
         return
     opening = ISSUE_OPENING.format(day=night.day, commit=night.commit, evidence=night.evidence)
     body = opening + found + ISSUE_CLOSING.format(commit=night.commit)
-    gh_with_body(["issue", "create", "--title", TITLE, "--label", "prio:P1"], body)
+    gh_with_body(["issue", "create", "--title", TITLE, "--type", "Bug", "--label", "prio:P1"], body)
 
 
 def from_home(folder: str, home: str) -> str:

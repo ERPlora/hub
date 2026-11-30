@@ -161,8 +161,12 @@ def path_label(path: str, p: Phrasing) -> str:
         # A step the automation no longer has (or one that leaves nothing): its datum alone.
         return " › ".join(field_label(part, p) for part in rest[1:])
     step = p.steps[index]
-    named = step.get("kind") in ("http", "ask", "assistant")
-    what = describe_step(step, p) if named else action_words(step.get("operation", ""), p)
+    kind = step.get("kind")
+    # A question or a request to the assistant is named by its kind: what it asks can run to paragraphs.
+    if kind in ("ask", "assistant"):
+        what = p.words["steps"]["add"][kind]
+    else:
+        what = describe_step(step, p) if kind == "http" else action_words(step.get("operation", ""), p)
     return f"{index + 1}. {what} › {' › '.join(field_label(part, p) for part in rest[1:])}"
 
 
