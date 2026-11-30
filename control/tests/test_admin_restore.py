@@ -703,6 +703,18 @@ def test_the_restore_speaks_spanish():
         assert str(control_admin.HubAdmin.restore_from_a_copy.short_description) == "Restaurar desde una copia…"
 
 
+def restore_page(client, action: str, language: str) -> str:
+    """The confirmation page of ``action`` for a ready hub, with a temporary cluster to restore from, in ``language``."""
+    hub = Hub.objects.create(slug="acme", status=Hub.Status.READY, db_name=f"hub_{uuid.uuid7().hex}")
+    a_cluster(name="restore-1", host="restore-1.example", is_open=False)
+    return client.post(
+        HUBS,
+        {"action": action, "_selected_action": [str(hub.pk)]},
+        HTTP_HOST=PLATFORM,
+        HTTP_ACCEPT_LANGUAGE=language,
+    ).content.decode()
+
+
 @pytest.mark.parametrize(
     "action, said, button",
     [
@@ -711,15 +723,7 @@ def test_the_restore_speaks_spanish():
     ],
 )
 def test_its_restore_page_speaks_spanish(client, root, action, said, button):
-    hub = Hub.objects.create(slug="acme", status=Hub.Status.READY, db_name=f"hub_{uuid.uuid7().hex}")
-    a_cluster(name="restore-1", host="restore-1.example", is_open=False)
-
-    html = client.post(
-        HUBS,
-        {"action": action, "_selected_action": [str(hub.pk)]},
-        HTTP_HOST=PLATFORM,
-        HTTP_ACCEPT_LANGUAGE="es",
-    ).content.decode()
+    html = restore_page(client, action, "es")
 
     assert said in html and f'value="{button}"' in html
     assert "Clúster temporal" in html and "Momento" in html
@@ -751,14 +755,5 @@ def test_its_restore_page_says_how_long_a_copy_is_kept_in_the_singular_or_the_pl
     client, root, monkeypatch, action, language, days, said
 ):
     monkeypatch.setattr(control_admin, "MOVED_COPY_DAYS", days)
-    hub = Hub.objects.create(slug="acme", status=Hub.Status.READY, db_name=f"hub_{uuid.uuid7().hex}")
-    a_cluster(name="restore-1", host="restore-1.example", is_open=False)
 
-    html = client.post(
-        HUBS,
-        {"action": action, "_selected_action": [str(hub.pk)]},
-        HTTP_HOST=PLATFORM,
-        HTTP_ACCEPT_LANGUAGE=language,
-    ).content.decode()
-
-    assert said in " ".join(html.split())
+    assert said in " ".join(restore_page(client, action, language).split())

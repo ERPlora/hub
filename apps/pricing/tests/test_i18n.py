@@ -1,6 +1,5 @@
 """Every visible text of the pricing app has its Spanish translation, compiled and current."""
 
-import re
 from pathlib import Path
 
 import pytest
@@ -18,7 +17,7 @@ from base.tests.po import (
     model_texts,
     module_texts,
     operation_titles,
-    po_entries,
+    placeholders_lost,
     untranslated,
 )
 
@@ -71,9 +70,7 @@ def test_spanish_texts_are_the_old_modules():
 
 
 def test_placeholders_survive_the_translation():
-    for key, (msgstr, _) in po_entries(LOCALE / "django.po").items():
-        msgid = key[0] if isinstance(key, tuple) else key  # a plural form is keyed (message, form)
-        assert sorted(re.findall(r"%\(\w+\)s", msgid)) == sorted(re.findall(r"%\(\w+\)s", msgstr)), msgid
+    assert placeholders_lost(LOCALE / "django.po") == []
 
 
 def test_the_data_of_a_list_a_price_and_a_rule_are_said_as_pricing_says_them():

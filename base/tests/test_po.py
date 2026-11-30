@@ -28,6 +28,7 @@ from base.tests.po import (
     model_texts,
     module_texts,
     operation_titles,
+    placeholders_lost,
     po_entries,
     po_messages,
     untranslated,
@@ -136,6 +137,18 @@ def test_a_header_right_above_the_first_entry_is_left_out(tmp_path):
 def test_an_entry_without_its_spanish_says_so(tmp_path):
     po = write_po(tmp_path, f'{HEADER}\nmsgid "Empty"\nmsgstr ""\n')
     assert po_entries(po) == {"Empty": ("", False)}
+
+
+def test_a_translation_that_loses_a_placeholder_of_its_english_is_named_in_either_form(tmp_path):
+    po = write_po(
+        tmp_path,
+        f'{HEADER}"Plural-Forms: nplurals=2; plural=(n != 1);\\n"\n'
+        '\nmsgid "Hello %(name)s"\nmsgstr "Hola %(name)s"\n'
+        '\nmsgid "Bye %(name)s"\nmsgstr "Adiós"\n'
+        '\nmsgid "%(count)s tier"\nmsgid_plural "%(count)s tiers"\nmsgstr[0] "%(count)s tramo"\nmsgstr[1] "tramos"\n'
+        '\nmsgctxt "pin pad"\nmsgid "%(n)s digit"\nmsgid_plural "%(n)s digits"\nmsgstr[0] "%(n)s dígito"\nmsgstr[1] "%(n)s dígitos"\n',
+    )
+    assert placeholders_lost(po) == ["Bye %(name)s", "%(count)s tier"]
 
 
 def test_the_same_text_with_and_without_a_context_are_two_entries(tmp_path):
