@@ -27,27 +27,29 @@ NAMES = {"es": "Restauración — comida", "en": "Restaurant — food"}
 def data_of(schema: dict) -> set[tuple[str, str, str | None]]:
     """Each datum of ``schema`` at any depth: its path (a list's items under the list's), its name and what the read
     of its ``refers`` mark takes the record by (``None``: no mark)."""
-    defs = schema.get("$defs", {})
     found: set[tuple[str, str, str | None]] = set()
-
-    def walk(prop: dict, path: str, depth: int) -> None:
-        if depth > 8:
-            return
-        if "$ref" in prop:
-            prop = {**defs.get(prop["$ref"].rsplit("/", 1)[-1], {}), **prop}
-        branches = [*prop.get("anyOf", []), *prop.get("oneOf", [])]
-        if isinstance(prop.get("items"), dict):
-            branches.append(prop["items"])
-        for branch in branches:
-            walk(branch, path, depth + 1)
-        for name, inner in prop.get("properties", {}).items():
-            here = f"{path}.{name}" if path else name
-            mark = shared.refers_of(shared.resolved(inner, defs))
-            found.add((here, name, None if mark is None else str(mark.get("by"))))
-            walk(inner, here, depth + 1)
-
-    walk(schema, "", 0)
+    _walk(schema, "", schema.get("$defs", {}), found, 0)
     return found
+
+
+def _walk(prop: dict, path: str, defs: dict, found: set, depth: int) -> None:
+    if depth > 8:
+        return
+    if "$ref" in prop:
+        prop = {**defs.get(prop["$ref"].rsplit("/", 1)[-1], {}), **prop}
+    for branch in _branches(prop):
+        _walk(branch, path, defs, found, depth + 1)
+    for name, inner in prop.get("properties", {}).items():
+        here = f"{path}.{name}" if path else name
+        mark = shared.refers_of(shared.resolved(inner, defs))
+        found.add((here, name, None if mark is None else str(mark.get("by"))))
+        _walk(inner, here, defs, found, depth + 1)
+
+
+def _branches(prop: dict) -> list[dict]:
+    """The schemas ``prop`` may be: each branch of its union and, for a list, its items."""
+    items = prop.get("items")
+    return [*prop.get("anyOf", []), *prop.get("oneOf", []), *([items] if isinstance(items, dict) else [])]
 
 
 def keyed(operations: list[Operation]) -> set[str]:
