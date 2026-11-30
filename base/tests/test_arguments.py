@@ -10,7 +10,7 @@ import json
 import pytest
 from django.utils import translation
 from live import assistant as shared
-from live.operations import AI, Operation, get
+from live.operations import AI, Operation
 from ninja import Field, Schema
 
 from apps.task.models import Task
