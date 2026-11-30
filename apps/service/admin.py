@@ -48,7 +48,6 @@ class ServiceAdmin(admin.ModelAdmin):
         "max_price",
         "cost",
         "duration_minutes",
-        "buffer_before",
         "buffer_after",
         "max_capacity",
         "is_bookable",

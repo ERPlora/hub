@@ -173,9 +173,6 @@ msgstr "coste"
 msgid "duration (min)"
 msgstr "duración (min)"
 
-msgid "buffer before (min)"
-msgstr "margen antes (min)"
-
 msgid "buffer after (min)"
 msgstr "margen después (min)"
 

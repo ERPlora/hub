@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // SERVICE-F01, F02, F03: the old table's side panel as a dialog. «New service» asks for Name, Pricing
 // (Fixed price by default), «Price (PLN)» (in the business's currency, its country's, with its decimals; just
-// «Price» until the business answers; service-business-currency), Duration (min; empty = the settings'), Category (searched; empty =
+// «Price» until the business answers; service-business-currency), Duration (min; empty = the settings'), Buffer after (min; the
+// time kept free after each appointment; empty = the settings'), Category (searched; empty =
 // «No category») and Tax category (searched in Taxes; the settings' default comes chosen; no empty
 // option). «Create service» needs a name and a tax category, and waits in grey until the business has answered its
 // money (the price is read in it; hub#918), saying so with «Retry» if that read fails (hub#938); with no tax category in Taxes at all it says where to make them. A row opens «Editing service — {name}»: «Save changes» sends only what
@@ -48,6 +49,7 @@ interface Form {
   pricing: PricingType;
   price: string;
   duration: string;
+  buffer: string;
   category: ComboOption | null;
   tax: ComboOption | null;
 }
@@ -89,7 +91,7 @@ function defaultTax(): ComboOption | null {
 }
 
 function blank(): Form {
-  return { name: '', pricing: 'fixed', price: '', duration: '', category: null, tax: null };
+  return { name: '', pricing: 'fixed', price: '', duration: '', buffer: '', category: null, tax: null };
 }
 
 function fromService(service: ServiceOut): Form {
@@ -98,6 +100,7 @@ function fromService(service: ServiceOut): Form {
     pricing: service.pricing_type,
     price: moneyFieldText(service.price, locale.value, money.value),
     duration: String(service.duration_minutes),
+    buffer: String(service.buffer_after),
     category: service.category_id ? { id: service.category_id, label: service.category_name ?? '' } : null,
     tax: service.tax_category_key ? { id: service.tax_category_key, label: service.tax_category_name ?? service.tax_category_key } : null,
   };
@@ -151,6 +154,7 @@ function patch(service: ServiceOut, price: number): ServicePatchIn {
   if (f.pricing !== service.pricing_type) out.pricing_type = f.pricing;
   if (price !== service.price) out.price = price;
   if (f.duration.trim() !== String(service.duration_minutes)) out.duration_minutes = whole(f.duration);
+  if (f.buffer.trim() !== String(service.buffer_after)) out.buffer_after = whole(f.buffer);
   if ((f.category?.id ?? null) !== service.category_id) out.category_id = f.category?.id ?? null;
   if (f.tax && f.tax.id !== service.tax_category_key) out.tax_category_key = f.tax.id;
   return out;
@@ -175,6 +179,7 @@ async function save(): Promise<void> {
         pricing_type: f.pricing,
         price,
         ...(f.duration.trim() ? { duration_minutes: whole(f.duration) } : {}),
+        ...(f.buffer.trim() ? { buffer_after: whole(f.buffer) } : {}),
         category_id: f.category?.id ?? null,
         tax_category_key: f.tax.id,
       });
@@ -287,6 +292,22 @@ function retryPhoto(): void {
           :error-text="fieldErrors.duration_minutes"
           :class="invalid(fieldErrors.duration_minutes)"
           @ion-input="form = { ...form, duration: text($event.detail.value) }"
+        />
+        <ion-input
+          data-testid="service-form-buffer"
+          name="buffer_after"
+          type="number"
+          inputmode="numeric"
+          min="0"
+          :value="form.buffer"
+          :label="$t('service.services.form.bufferAfter')"
+          :helper-text="$t('service.services.form.bufferAfterHelp')"
+          label-placement="floating"
+          fill="outline"
+          mode="md"
+          :error-text="fieldErrors.buffer_after"
+          :class="invalid(fieldErrors.buffer_after)"
+          @ion-input="form = { ...form, buffer: text($event.detail.value) }"
         />
         <Combo
           testid="service-form-category"

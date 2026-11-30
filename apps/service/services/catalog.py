@@ -44,7 +44,6 @@ SERVICE_PLAIN = (
     "price",
     "cost",
     "duration_minutes",
-    "buffer_before",
     "buffer_after",
     "max_capacity",
     "description",
@@ -119,7 +118,6 @@ def _new_service(
     }
     defaults = {
         "duration_minutes": settings.default_duration,
-        "buffer_before": settings.default_buffer_time,
         "buffer_after": settings.default_buffer_time,
         "allow_online_booking": settings.allow_online_booking,
     }
@@ -149,7 +147,7 @@ def _announce_created(ctx: OperationContext, service: Service) -> None:
     output=ServiceOut,
     expose_api=True,
     ai={
-        "description": "Create a service of the catalog at its price; its duration, buffers, online booking and tax "
+        "description": "Create a service of the catalog at its price; its duration, buffer after, online booking and tax "
         "category, when not said, are the settings'.",
         "risk": "normal",
         "summary": service_card.summary,
