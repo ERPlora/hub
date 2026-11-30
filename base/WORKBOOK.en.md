@@ -3289,7 +3289,7 @@ anything, it is that action that has to say so. If the turn ends in an error, th
 Involved: BASE-F96, BASE-F97, BASE-F106
 
 ### BASE-F100 What the assistant can do depending on who asks: permissions and a manager's PIN
-<!-- from WORKBOOK.md sha256:cf87961c8f8c -->
+<!-- from WORKBOOK.md sha256:6271c0912347 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3304,7 +3304,11 @@ Steps:
      of them does, it neither looks for another way nor tells the state of something else, but says in one sentence
      that it is not available to them here, because their role cannot do it or because that app is not on, and who
      can (to an employee, a manager or the owner; to a manager, the owner or an administrator) or on which screen it
-     is done.
+     is done. What they ask for exists even when their role lacks it: asked for an action of an app that is on that
+     their role does not let them do ("Void my sale of the black coffee" to someone whose role says "No" to voiding),
+     the assistant knows which one it is and does not do another in its place (a refund for a void): it says their role
+     does not let them and who can, as the screen does on tapping the button, and offers something else only as a
+     question.
   2. That action comes with its card, like any other, and the assistant says beforehand that the card will ask a
      manager to approve it. Tapping "Run it" opens "An approval is needed", the same as on the screen: a manager taps
      their face and types their PIN, or swipes their badge, and the action is done once, with whoever asked for it as

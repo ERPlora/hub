@@ -3184,7 +3184,10 @@ Pasos:
      herramientas son las de ese rol: si le piden algo que ninguna hace, no busca otro camino ni cuenta el estado de otra
      cosa, sino que dice en una frase que no lo tiene disponible aquí, porque su rol no puede o porque esa app no está
      encendida, y quién puede (al empleado, un encargado o el propietario; al encargado, el propietario o un
-     administrador) o en qué pantalla se hace.
+     administrador) o en qué pantalla se hace. Lo que pide existe aunque su rol no lo tenga: si pide una acción de una
+     app encendida que su rol no le deja hacer («Anula mi venta del café solo» a quien su rol dice «No» a anular), el
+     asistente sabe cuál es y no hace otra en su lugar (una devolución por una anulación): dice que su rol no le deja y
+     quién puede, como la pantalla al pulsar el botón, y otra cosa solo la ofrece preguntando.
   2. Esa acción sale con su tarjeta, como cualquier otra, y el asistente avisa antes de que la tarjeta pedirá la
      aprobación de un responsable. Al pulsar «Ejecutar» se abre «Hace falta una aprobación», la misma de la pantalla:
      un responsable toca su cara y teclea su PIN, o pasa su placa, y la acción se hace una vez, con quien la pidió
