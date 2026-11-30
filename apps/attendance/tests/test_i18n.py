@@ -75,7 +75,8 @@ def test_the_compiled_catalog_is_current():
 
 
 def test_placeholders_survive_the_translation():
-    for msgid, (msgstr, _) in po_entries(LOCALE / "django.po").items():
+    for key, (msgstr, _) in po_entries(LOCALE / "django.po").items():
+        msgid = key[0] if isinstance(key, tuple) else key  # a plural form is keyed (message, form)
         assert sorted(re.findall(r"%\(\w+\)s", msgid)) == sorted(re.findall(r"%\(\w+\)s", msgstr)), msgid
 
 
@@ -109,13 +110,21 @@ def test_short_labels_carry_their_context():
         assert key in entries, key
 
 
-def said_in_spanish(key: str) -> str:
-    """How the Hub says a catalogue entry in Spanish: every app's catalogue merged, the first one to have it winning."""
+#: A number that picks each Spanish plural form (``n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2``).
+FORM_NUMBER = {0: 1, 1: 1_000_000, 2: 2}
+
+
+def said_in_spanish(key: str | tuple[str, int]) -> str:
+    """How the Hub says a catalogue entry in Spanish: every app's catalogue merged, the first one to have it winning.
+    A plural form, keyed ``(message, form)``, is said with a number that picks that form."""
+    message, form = key if isinstance(key, tuple) else (key, None)
+    context, _, msgid = message.rpartition("\x04")
     with translation.override("es"):
-        if "\x04" in key:
-            context, msgid = key.split("\x04", 1)
-            return translation.pgettext(context, msgid)
-        return translation.gettext(key)
+        if form is not None:
+            return translation.npgettext(context, msgid, msgid, FORM_NUMBER[form]) if context else (
+                translation.ngettext(msgid, msgid, FORM_NUMBER[form])
+            )
+        return translation.pgettext(context, msgid) if context else translation.gettext(msgid)
 
 
 def test_no_other_apps_catalogue_says_a_text_of_attendance_its_own_way():

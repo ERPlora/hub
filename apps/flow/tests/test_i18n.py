@@ -84,7 +84,8 @@ def test_spanish_texts_are_the_old_modules():
 
 
 def test_placeholders_survive_the_translation():
-    for msgid, (msgstr, _) in po_entries(LOCALE / "django.po").items():
+    for key, (msgstr, _) in po_entries(LOCALE / "django.po").items():
+        msgid = key[0] if isinstance(key, tuple) else key  # a plural form is keyed (message, form)
         assert sorted(re.findall(r"%\(\w+\)s", msgid)) == sorted(re.findall(r"%\(\w+\)s", msgstr)), msgid
 
 
