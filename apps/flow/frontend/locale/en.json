@@ -508,7 +508,7 @@
         "thinking": "Asked the assistant; it answers in a moment.",
         "assistantUsed": "The assistant used “{action}”.",
         "assistantRefused": "The assistant tried “{action}”, which did not take it.",
-        "assistantAnswered": "The assistant answered: “{text}”",
+        "assistantAnswered": "The assistant answered:",
         "assistantProposed": "The assistant wants to “{action}”: it waits for a yes until {date}.",
         "assistantPinnedEmpty": "The assistant tried “{action}”, but {fields}, fixed by this step, was empty: it was not done."
       },
