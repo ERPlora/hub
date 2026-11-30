@@ -65,6 +65,7 @@ def test_a_list_written_as_text_inside_text_is_taken_too():
 
 def test_a_datum_its_tool_takes_as_text_keeps_the_text_that_reads_like_a_list():
     assert taken(title='["Call Ana"]') == {"title": '["Call Ana"]'}
+    assert taken(names='["task"]', title='["Call Ana"]') == {"names": ["task"], "title": '["Call Ana"]'}
 
 
 def test_what_writes_no_list_nor_object_is_left_for_the_tool_to_refuse():
