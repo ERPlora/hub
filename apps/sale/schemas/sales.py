@@ -25,6 +25,7 @@ from apps.sale.schemas.fields import (
     SortDir,
     _text,
 )
+from apps.tax.schemas.references import ITS_TAX_CATEGORY
 from base.sensitive import COSTS
 
 
@@ -61,7 +62,7 @@ class SaleLineOut(Schema):
     service_id: UUID | None = Field(description="Services' service, if it is one.")
     paid_by_voucher: bool = Field(description="A voucher session paid it (at 0).")
     voucher_name: str = Field(description="The voucher that paid it.")
-    tax_category_key: str = Field(description="Tax category.")
+    tax_category_key: str = Field(description="Tax category.", json_schema_extra=ITS_TAX_CATEGORY)
     tax_rate: Decimal = Field(description="Rate.")
     tax_country_code: str = Field(description="Country of the rule.")
     tax_region_code: str = Field(

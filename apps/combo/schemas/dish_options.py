@@ -5,6 +5,8 @@ from uuid import UUID
 from ninja import Field, Schema
 from pydantic import ConfigDict
 
+from apps.tax.schemas.references import ITS_TAX_CATEGORY
+
 #: As many options as one dish may carry (Sales' own ceiling for a line).
 MAX_DISH_OPTIONS = 100
 
@@ -34,10 +36,13 @@ class DishOptionOut(Schema):
     name: str
     kitchen_name: str
     price_delta: int = Field(description="Its price in cents, per pick of the dish.", json_schema_extra={"money": True})
-    tax_category_key: str | None = Field(description="Its own tax category, as Modifiers gave it.")
+    tax_category_key: str | None = Field(
+        description="Its own tax category, as Modifiers gave it.", json_schema_extra=ITS_TAX_CATEGORY
+    )
     own_line: bool
     allergens: list[str]
     line_tax_category_key: str | None = Field(
-        description="The tax category of its own line when the menu is split; null when it goes inside its dish."
+        description="The tax category of its own line when the menu is split; null when it goes inside its dish.",
+        json_schema_extra=ITS_TAX_CATEGORY,
     )
     amount: int | None = Field(description="Its part of one menu's amount, in cents, when it has a line of its own.", json_schema_extra={"money": True})

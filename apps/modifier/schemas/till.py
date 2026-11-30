@@ -8,6 +8,7 @@ from pydantic import model_validator
 
 from apps.modifier.schemas.fields import Said, _Input
 from apps.modifier.schemas.groups import _GroupFields
+from apps.tax.schemas.references import ITS_TAX_CATEGORY
 from base.allergens import AllergensOut
 
 #: Picks valued at once: far beyond what a sheet holds.
@@ -55,7 +56,7 @@ class TargetOptionOut(AllergensOut):
         description="Supplement in cents; negative = a discount; 0 = free.", json_schema_extra={"money": True}
     )
     tax_category_key: str | None = Field(
-        description="Key of its own tax category; null = the dish's."
+        description="Key of its own tax category; null = the dish's.", json_schema_extra=ITS_TAX_CATEGORY
     )
     is_default: bool = Field(description="Comes chosen when the sheet opens.")
 
@@ -83,7 +84,7 @@ class PickOut(AllergensOut):
     )
     price_delta: int = Field(description="Its supplement in cents, from the catalog.", json_schema_extra={"money": True})
     tax_category_key: str | None = Field(
-        description="Key of its own tax category; null = the dish's."
+        description="Key of its own tax category; null = the dish's.", json_schema_extra=ITS_TAX_CATEGORY
     )
     own_line: bool = Field(
         description="True: it taxes differently from the product and is billed on a line of its own."
@@ -95,7 +96,7 @@ class OwnLineOut(Schema):
     group_id: UUID = Field(description="Its group.")
     name: str = Field(description="Its name, as the customer reads it (the receipt).")
     kitchen_name: str = Field(description="What the kitchen reads: its kitchen name, or its name.")
-    tax_category_key: str = Field(description="Key of its own tax category: the line's.")
+    tax_category_key: str = Field(description="Key of its own tax category: the line's.", json_schema_extra=ITS_TAX_CATEGORY)
     price_delta: int = Field(description="Its unit price in cents, from the catalog (always more than zero).", json_schema_extra={"money": True})
     quantity: int = Field(
         description="How many per unit of the dish: an option chosen twice is one line of 2; Sales multiplies "
