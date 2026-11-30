@@ -212,7 +212,8 @@ Desde «Sistema» en el menú lateral, que solo tiene quien administra el negoci
 «Actualizaciones», «Eventos caídos» y «Registros»; se abre «Uso y plan»: su plan con «Mejorar plan» (para el
 propietario), una línea
 que dice si le alcanza o tiene que ampliar y por qué, «Lo que incluye tu plan», de lo más lleno a lo menos, con su barra,
-y «Para tu información», con las cifras que ningún plan limita.
+y «Para tu información», con las cifras que ningún plan limita. En la app de ERPlora en Android, con los avisos del
+dispositivo negados, la tarjeta «Los avisos están desactivados» los vuelve a activar.
 
 ### Sistema · Actualizaciones
 «Qué te hemos actualizado»: la versión que corre, cuándo se publicó y que el hub se actualiza solo.
@@ -492,6 +493,7 @@ En la pantalla Archivos:
 | BASE-F130 | Dar un rol propio a una persona | hecho |
 | BASE-F131 | Ver en la campana los roles por revisar | hecho |
 | BASE-F132 | Abrir el Hub en el móvil con el código del menú lateral | hecho |
+| BASE-F133 | Volver a activar los avisos de este dispositivo (app de Android) | hecho |
 
 ### BASE-F01 Ver lo que le falta por configurar al negocio
 Estado: hecho
@@ -1470,12 +1472,13 @@ Pasos:
      sus pestañas, le dice que no tiene acceso.
   5. Al final de «Uso y plan» salen las tarjetas que ponen ahí las apps encendidas en el negocio y que la persona puede
      ver, cada una con lo suyo: la de Impresión es «Tu impresora». Una app apagada no pone
-     la suya; al encenderla o apagarla, la tarjeta aparece o se va sin recargar.
+     la suya; al encenderla o apagarla, la tarjeta aparece o se va sin recargar. Antes de ellas, en la app de ERPlora en
+     Android con los avisos negados, la de los avisos de este dispositivo.
 Entra: las tarjetas de las apps encendidas que la persona puede ver.
 Sale: nada guardado.
 Si falla: cada pestaña dice lo suyo. Si no se puede leer qué tarjetas tocan, no sale ninguna y el
 resto de la pestaña sigue; una tarjeta que no carga se queda fuera y las demás salen.
-Implicados: BASE-F40, BASE-F118, PRINTING-F21, BASE-F41, BASE-F42, BASE-F43
+Implicados: BASE-F40, BASE-F118, PRINTING-F21, BASE-F41, BASE-F42, BASE-F43, BASE-F133
 
 ### BASE-F40 Ver lo que usa el negocio y si tiene que ampliar el plan
 Estado: hecho
@@ -3551,8 +3554,39 @@ qué dice Android, la app no se queda despierta. Una app sin esta orden (la 1.1.
 consola, no se la vuelve a pedir en esa página y la persona no ve ningún error; los avisos llegan con la app en
 pantalla. Si Android no deja empezar, igual, y se vuelve a pedir en la siguiente entrada. Mientras el Hub
 no sabe aún si hay algo que avisar, no pide nada a la app: recargar la página no la para ni la vuelve a encender.
-Cerrar la sesión nunca espera a la app más de 2 segundos. En un navegador no hay app a la que pedírselo.
-Implicados: HUB_APP-F26 (ERPlora/app), HUB_APP-F07 (ERPlora/app), KITCHEN-F16, APPOINTMENT-F28, BASE-F61; hub#836
+Cerrar la sesión nunca espera a la app más de 2 segundos. En un navegador no hay app a la que pedírselo. Los avisos
+negados se vuelven a activar desde «Sistema» (BASE-F133).
+Implicados: HUB_APP-F26 (ERPlora/app), HUB_APP-F07 (ERPlora/app), KITCHEN-F16, APPOINTMENT-F28, BASE-F61, BASE-F133;
+hub#836
+
+### BASE-F133 Volver a activar los avisos de este dispositivo (app de Android)
+Estado: hecho
+Actor: propietario, administrador
+Pantalla: Sistema · Uso y plan
+Operaciones: ninguna
+Pasos:
+  1. En la app de ERPlora en Android, a «Deja que te avisemos» se contestó «Ahora no», o los avisos se negaron en el
+     diálogo de Android o en sus ajustes. Nada vuelve a preguntar solo.
+  2. Quien administra el negocio abre «Sistema» en ese dispositivo. En «Uso y plan», debajo de lo que incluye su plan,
+     una tarjeta dice «Los avisos están desactivados»: «Este dispositivo no te avisará cuando algo necesite tu atención
+     mientras nadie mire la pantalla.», con «Activar los avisos».
+  3. «Activar los avisos» vuelve a preguntar a Android, que enseña su diálogo. Si los permite, la tarjeta se va y sale
+     «Listo: este dispositivo te avisará cuando algo necesite tu atención.».
+  4. Si Android ya no pregunta (tras dos negativas deja de enseñar su diálogo) o los vuelve a negar, la tarjeta dice
+     «Tu dispositivo ya no vuelve a preguntar: actívalos en sus ajustes.» y ofrece «Abrir los ajustes», que abre la
+     página de ERPlora en los ajustes del sistema.
+  5. La persona activa allí las notificaciones y vuelve a la app: la tarjeta se va sola, con el mismo «Listo…».
+Entra: lo que dice Android de los avisos de la app, sin molestar, y si la persona oye algún aviso en este negocio (una
+comanda nueva de Cocina, una cita que pidió la clienta, un cliente que espera respuesta en WhatsApp).
+Sale: nada guardado en el Hub: el permiso lo guarda Android.
+Si falla: si no se pueden abrir los ajustes (una app anterior a esa orden o un dispositivo sin esa página), la tarjeta
+dice dónde ir en vez de quedarse muda: «No se han podido abrir los ajustes. Abre los ajustes de tu dispositivo, busca
+ERPlora y activa sus notificaciones.». No sale en un navegador ni en el ordenador, en un Android anterior al 13 (no hay
+permiso que dar), si la app no sabe decir qué dice Android, con los avisos permitidos, ni en un negocio donde nada
+avisaría a esta persona. Quien no administra el negocio no tiene «Sistema»: los activa quien lo administra, en ese
+dispositivo.
+Implicados: HUB_APP-F08 (ERPlora/app), HUB_APP-F07 (ERPlora/app), HUB_APP-F24 (ERPlora/app), BASE-F39, BASE-F113,
+KITCHEN-F16, APPOINTMENT-F28
 
 ### BASE-F114 Devolver un negocio a un momento pasado desde el admin de Hubs
 Estado: hecho (la acción y la restauración, en su sitio o en una copia aparte, y recuperar desde la copia aparte los
@@ -4186,6 +4220,11 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `apps/<app>/frontend/components/` y que el permiso es de la app. `base.system.cards` (viva: la foto y
   encender o apagar una app la re-ejecutan; `GET /api/system/cards`) lista las de las apps encendidas que la persona
   puede ver, y `SystemAppCards.vue` las monta al final de «Uso y plan».
+- Los avisos del dispositivo en Sistema (BASE-F133): `SystemDeviceNotices.vue`, que `SystemPage.vue` monta solo con el
+  puente de la app instalada (`nativeBridge()`). Lee y pide con `noticesAllowed`, `askNoticesAgain` y `openAppSettings`
+  de `@erplora/ui/shell` (las órdenes `check_permissions`, `request_permissions` y `open_app_settings` del plugin
+  `erplora-android`), y sale solo si `base.notice.list` trae algún `sources` para la persona. La prueba e2e
+  `tests/e2e/base-system-device-notices.spec.ts` simula el puente de la app.
   Lo que dice una tarjeta es de su app. Las puertas de erplora.com a la app de ERPlora de cada sistema
   (`/app/download/<windows|linux|android>/`) van en `hub-home.app_downloads` (`base/spa.py`) para cualquier sesión, y
   `lib/app-downloads.ts` las ofrece solo en un navegador. Tests: `test_system_cards.py`, `test_queries_home.py`, `test_spa.py`,
