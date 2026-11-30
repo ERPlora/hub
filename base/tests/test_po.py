@@ -145,10 +145,11 @@ def test_a_translation_that_loses_a_placeholder_of_its_english_is_named_in_eithe
         f'{HEADER}"Plural-Forms: nplurals=2; plural=(n != 1);\\n"\n'
         '\nmsgid "Hello %(name)s"\nmsgstr "Hola %(name)s"\n'
         '\nmsgid "Bye %(name)s"\nmsgstr "Adiós"\n'
+        '\nmsgid "Table %(number)s has %(count)s checks"\nmsgstr "La mesa %(number)s tiene cuentas"\n'
         '\nmsgid "%(count)s tier"\nmsgid_plural "%(count)s tiers"\nmsgstr[0] "%(count)s tramo"\nmsgstr[1] "tramos"\n'
         '\nmsgctxt "pin pad"\nmsgid "%(n)s digit"\nmsgid_plural "%(n)s digits"\nmsgstr[0] "%(n)s dígito"\nmsgstr[1] "%(n)s dígitos"\n',
     )
-    assert placeholders_lost(po) == ["Bye %(name)s", "%(count)s tier"]
+    assert placeholders_lost(po) == ["Bye %(name)s", "Table %(number)s has %(count)s checks", "%(count)s tier"]
 
 
 def test_the_same_text_with_and_without_a_context_are_two_entries(tmp_path):
