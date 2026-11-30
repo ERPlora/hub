@@ -145,7 +145,7 @@ def list_customers(ctx: OperationContext, params: CustomerListIn) -> dict:
     output=CustomerDetailOut,
     ai=AI(
         "Retrieves a customer's whole card by its id or by its name, phone or email: contact and tax details, "
-        "groups, tags, custom fields and consent per channel.",
+        "birthday and anniversary, groups, tags, custom fields and consent per channel.",
         asks={
             "en": ("what do we know about Marta?", "pull up Luis's details", "bring up Carmen's card"),
             "es": ("¿qué sabemos de Marta?", "dame los datos de la clienta Carmen", "¿quién es Luis Gómez?"),

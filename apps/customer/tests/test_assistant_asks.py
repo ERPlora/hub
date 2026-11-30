@@ -319,3 +319,22 @@ def test_customers_words_name_a_customer_put_on_a_check():
             ("put this check in their name", "link"),
         ],
     )
+
+
+#: What the model searched its tools for before telling the owner that the cards had no birthday and offering a custom
+#: field to keep it (hub#2727), and the same task in English.
+SEARCHED_FOR_BIRTHDAYS = [
+    ("es", "clientes que cumplen años hoy"),
+    ("es", "fecha de cumpleaños del cliente"),
+    ("en", "customers whose birthday is today"),
+]
+
+
+@HUB_DB
+@pytest.mark.parametrize(("language", "search"), SEARCHED_FOR_BIRTHDAYS)
+def test_a_search_for_the_customers_birthdays_finds_the_read_that_says_the_card_has_them(catalog_of, language, search):
+    """The card brings two dates of the year, the birthday and the anniversary: the read of the whole card the search
+    finds names them, or the model, told of none, answers that the cards lack them."""
+    found = assistant.relevance.found(catalog_of(Membership.Role.OWNER, language), search, language)
+    told = {op.name: set(shared.description(op).replace(",", " ").split()) for op in found if op.kind == "query"}
+    assert {"birthday", "anniversary"} <= told.get("customer.customer.detail", set()), list(told)
