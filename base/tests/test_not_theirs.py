@@ -25,6 +25,7 @@ from base.permissions import access_for
 from base.roles import APPROVAL, OFF, ON
 from base.tenancy.tests.business import HUB_DB, A, in_business_a
 from base.tests.assistant_context import owner_of_a
+from base.tests.test_apps_not_on import person
 from base.tests.roles import a_role, held_by
 from base.tests.test_assistant_tool_search import turn, user
 from base.tests.test_services_assistant import asked, call
@@ -67,11 +68,6 @@ def waiter(make_user, void: str, language: str = "es") -> OperationContext:
     member = make_user("eva", host=A.key, role=Membership.Role.EMPLOYEE)
     states = {"base__view_home": ON, "sale__view_sale": ON, "sale__add_sale": ON, "sale__take_payment": ON}
     held_by(member, a_role("Camarero QA", **states, sale__void_sale=void, sale__refund_sale=APPROVAL))
-    return OperationContext(scope=A, actor=member, permissions=access_for(member, A), language=language)
-
-
-def person(make_user, role: str, language: str = "es") -> OperationContext:
-    member = make_user(f"p-{role}", host=A.key, role=role)
     return OperationContext(scope=A, actor=member, permissions=access_for(member, A), language=language)
 
 
