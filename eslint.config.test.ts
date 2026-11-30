@@ -76,6 +76,11 @@ const SCRIPT_SETUP = `<script setup lang="ts">\nconst items = fetch('/api/demo/i
 const slottedIn = (tag: string) => `<template><ion-button><${tag} slot="start" /></ion-button></template>\n`;
 const APP_TEST = 'apps/demo/frontend/pages/ItemListPage.test.ts';
 const E2E_HELPER = 'tests/e2e/probe.ts';
+const CUT_TIME = 'no-restricted-syntax';
+/** A stored time cut by hand to its `HH:MM` with `method`, and two cuts that are no time. */
+const cuts = (method: string) => `export const shown = (time: string) => time.${method}(0, 5);\n`;
+const OTHER_CUTS = 'export const day = (at: string) => at.slice(0, 10);\nexport const rest = (word: string) => word.slice(5);\n';
+const CUT_IN_SETUP = `<script setup lang="ts">\nconst props = defineProps<{ time: string }>();\nconst shown = props.time.slice(0, 5);\n</script>\n<template><span>{{ shown }}</span></template>\n`;
 /** A function with `branches` ifs: its complexity is `branches` + 1. */
 const branchy = (branches: number) =>
   `export function f(v: number): number {\n${Array.from({ length: branches }, (_, i) => `  if (v === ${i}) v += 1;\n`).join('')}  return v;\n}\n`;
@@ -109,6 +114,13 @@ const LINTS: readonly Lint[] = [
     [uses(name), ENTRY],
   ]),
   [SCRIPT_SETUP, VUE_PAGE],
+  ...['slice', 'substring', 'substr'].flatMap((method): Lint[] => [
+    [cuts(method), APP_PAGE],
+    [cuts(method), ENTRY],
+    [cuts(method), APP_TEST],
+  ]),
+  [OTHER_CUTS, APP_PAGE],
+  [CUT_IN_SETUP, VUE_PAGE],
   ...['ion-icon', 'HubIcon', 'ok-icon'].map((tag): Lint => [slottedIn(tag), PROBE]),
   [AT_CAPS, PROBE],
   [PAST_CAPS, PROBE],
@@ -161,6 +173,19 @@ describe('eslint config', () => {
 
   it('forbids it in the <script setup> of a .vue page too', () => {
     expect(said(SCRIPT_SETUP, VUE_PAGE, RESTRICTED)).toEqual(["Unexpected use of 'fetch'. Network access goes through the SDK (@erplora/ui/sdk)."]);
+  });
+
+  it.each(['slice', 'substring', 'substr'])('forbids cutting a stored time to HH:MM by hand with %s in a screen, never in a test', (method) => {
+    const message = said(cuts(method), APP_PAGE, CUT_TIME);
+    expect(message).toHaveLength(1);
+    expect(message[0]).toContain('formatTimeOfDay');
+    expect(said(cuts(method), ENTRY, CUT_TIME)).toHaveLength(1);
+    expect(said(cuts(method), APP_TEST, CUT_TIME)).toEqual([]);
+  });
+
+  it('catches the cut in the <script setup> of a .vue page and leaves any other cut alone', () => {
+    expect(said(CUT_IN_SETUP, VUE_PAGE, CUT_TIME)).toHaveLength(1);
+    expect(said(OTHER_CUTS, APP_PAGE, CUT_TIME)).toEqual([]);
   });
 
   it('takes slot="…" on ion-* and on HubIcon as the Web Components slot, not on a leftover ok-*', () => {

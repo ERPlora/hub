@@ -128,7 +128,7 @@ describe('SeriesFormModal: New repeating appointment', () => {
     await pick(s.field('start_date'), '2026-10-19');
     await pick(s.field('time'), '16:00');
     await pick(s.field('end_date'), '2026-12-21');
-    expect(fields.map((field) => field.value)).toEqual(['10/19/2026', expect.stringMatching(/^04:00\sPM$/), '12/21/2026']);
+    expect(fields.map((field) => field.value)).toEqual(['10/19/2026', expect.stringMatching(/^4:00\sPM$/), '12/21/2026']);
     await pick(s.field('end_date'), '');
     expect(picked(s.field('end_date'))).toBe('');
   });

@@ -53,7 +53,7 @@ describe('WaitlistFormModal', () => {
     await pick(s.field('date'), '2026-10-16');
     await pick(s.field('preferred_time'), '21:00');
     expect([s.field('date'), s.field('preferred_time')].map((field) => [field.readonly, field.required])).toEqual([[true, true], [true, true]]);
-    expect([s.field('date').value, s.field('preferred_time').value]).toEqual(['10/16/2026', expect.stringMatching(/^09:00\sPM$/)]);
+    expect([s.field('date').value, s.field('preferred_time').value]).toEqual(['10/16/2026', expect.stringMatching(/^9:00\sPM$/)]);
   });
 
   it('a customer picked from Customers is the guest', async () => {

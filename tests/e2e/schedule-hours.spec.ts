@@ -27,7 +27,7 @@ test('SCHEDULE-F01–F03: the default week, a split Monday, an overlap refused, 
   const view = shown(page);
   const rows = await rowTexts(page);
   expect(rows[0]).toContain('Monday');
-  expect(rows[0]).toContain('09:00 AM–06:00 PM');
+  expect(rows[0]).toContain('9:00 AM–6:00 PM');
   expect(rows[5]).toContain('Closed');
   await expect(view.locator('[data-testid=schedule-hours-default-week]')).toContainText('These are default opening hours we set up for you.');
   await page.screenshot({ path: shot('schedule-hours-default-1280') });
@@ -49,7 +49,7 @@ test('SCHEDULE-F01–F03: the default week, a split Monday, an overlap refused, 
   await pickTime(page, time('open', 1), '17:00');
   await page.locator('[data-testid=schedule-day-form-submit]').click();
   await expect(dialog).toBeHidden();
-  await expect(view.locator('[data-testid=schedule-hours-row]').first()).toContainText('10:00 AM–02:00 PM · 05:00 PM–08:00 PM');
+  await expect(view.locator('[data-testid=schedule-hours-row]').first()).toContainText('10:00 AM–2:00 PM · 5:00 PM–8:00 PM');
   // Saving a day confirms the week: the notice goes.
   await expect(view.locator('[data-testid=schedule-hours-default-week]')).toHaveCount(0);
 

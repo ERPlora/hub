@@ -63,7 +63,7 @@ describe('OverridesList', () => {
       ['is_closed', 'Status'],
     ]);
     expect(s.cells(0).slice(0, 4)).toEqual(['04/01/2026', '04/05/2026', 'Easter', 'Closed']);
-    expect(s.cells(1).slice(0, 4)).toEqual(['07/01/2026', '08/31/2026', 'Summer hours', '08:00 AM–03:00 PM']);
+    expect(s.cells(1).slice(0, 4)).toEqual(['07/01/2026', '08/31/2026', 'Summer hours', '8:00 AM–3:00 PM']);
   });
 
   it('filters behind the table funnel: from and to (each a range of days), reason and status on their columns', async () => {
@@ -158,7 +158,7 @@ describe('OverridesList', () => {
     const s = await setup({ locale: 'es' });
     await s.show(page(ROWS));
     expect(s.find('schedule-overrides-heading').text()).toBe('Cambios temporales');
-    expect(s.cells(1).slice(0, 4)).toEqual(['01/07/2026', '31/08/2026', 'Summer hours', '08:00–15:00']);
+    expect(s.cells(1).slice(0, 4)).toEqual(['01/07/2026', '31/08/2026', 'Summer hours', '8:00–15:00']);
     const name = (hook: string) => s.find(`schedule-overrides-${hook}`).attributes('aria-label');
     expect([name('filters-toggle'), name('view-table'), name('view-cards')]).toEqual([
       'Filtros de cambios temporales',

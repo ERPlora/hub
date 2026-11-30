@@ -27,7 +27,7 @@ describe('IntervalsEditor', () => {
     ]);
     expect(s.wrapper.findAll('[data-testid^="day-interval-"]')).toHaveLength(2);
     expect([picked(s.field('day-open-1')), picked(s.field('day-close-1'))]).toEqual(['17:00', '20:00']);
-    expect(s.field('day-close-1').value).toMatch(/^08:00\sPM$/);
+    expect(s.field('day-close-1').value).toMatch(/^8:00\sPM$/);
     expect([s.field('day-open-0').readonly, s.field('day-open-0').label, s.field('day-close-0').label]).toEqual([true, 'Opens', 'Closes']);
     // An open line needs both times (a half-filled one is not sent): no «Clear», a line goes with «Remove interval».
     expect(s.wrapper.findAllComponents(TimeField).map((field) => field.props('required'))).toEqual([true, true, true, true]);

@@ -1,29 +1,21 @@
-// How the schedule screens paint a wall-clock time and a calendar day in the reader's language: the
-// clock of the language (24 hours in Spanish, AM/PM in English) and its day/month order, never moved
-// by the device's time zone (a wall time and a calendar day name no instant).
+// How the schedule screens paint an opening span and a calendar day in the reader's language: the
+// clock of the language (24 hours in Spanish, AM/PM in English), written as its time fields show it,
+// and its day/month order, never moved by the device's time zone (a wall time and a calendar day name
+// no instant).
 import { describe, expect, it } from 'vitest';
 
-import { formatDate, formatSpan, formatTime, timeValue } from './format';
+import { formatDate, formatSpan } from './format';
 
-describe('formatTime', () => {
-  it('paints the clock of the language', () => {
-    expect(formatTime('14:30:00', 'es')).toBe('14:30');
-    expect(formatTime('09:05', 'es')).toBe('09:05');
-    expect(formatTime('14:30:00', 'en')).toBe('02:30 PM');
-    expect(formatTime('00:00:00', 'en')).toBe('12:00 AM');
+describe('formatSpan', () => {
+  it('joins opening and closing with an en dash, each on the clock of the language', () => {
+    expect(formatSpan('10:00:00', '14:00:00', 'es')).toBe('10:00–14:00');
+    expect(formatSpan('09:05:00', '14:30:00', 'es')).toBe('9:05–14:30');
+    expect(formatSpan('22:00:00', '02:00:00', 'en')).toBe('10:00 PM–2:00 AM');
+    expect(formatSpan('00:00:00', '09:00:00', 'en')).toBe('12:00 AM–9:00 AM');
   });
 
   it('leaves what is not a time as it came', () => {
-    expect(formatTime('', 'es')).toBe('');
-    expect(formatTime('25:00', 'es')).toBe('25:00');
-    expect(formatTime('later', 'en')).toBe('later');
-  });
-});
-
-describe('formatSpan', () => {
-  it('joins opening and closing with an en dash', () => {
-    expect(formatSpan('10:00:00', '14:00:00', 'es')).toBe('10:00–14:00');
-    expect(formatSpan('22:00:00', '02:00:00', 'en')).toBe('10:00 PM–02:00 AM');
+    expect(formatSpan('25:00', 'later', 'en')).toBe('25:00–later');
   });
 });
 
@@ -38,13 +30,5 @@ describe('formatDate', () => {
     expect(formatDate(null, 'es')).toBe('—');
     expect(formatDate('', 'es')).toBe('—');
     expect(formatDate('soon', 'es')).toBe('soon');
-  });
-});
-
-describe('timeValue', () => {
-  it('is what a time field holds: HH:MM, or nothing', () => {
-    expect(timeValue('09:00:00')).toBe('09:00');
-    expect(timeValue('17:30')).toBe('17:30');
-    expect(timeValue(null)).toBe('');
   });
 });

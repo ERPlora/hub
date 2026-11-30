@@ -59,7 +59,7 @@ test('SCHEDULE-F04, F13, F06: a special day added, a taken date refused, correct
   await pickTime(page, page.locator('[data-testid=schedule-special-day-form-intervals-open-0]'), '10:00');
   await pickTime(page, page.locator('[data-testid=schedule-special-day-form-intervals-close-0]'), '14:00');
   await page.locator('[data-testid=schedule-special-day-form-submit]').click();
-  await expect(row).toContainText('10:00 AM–02:00 PM');
+  await expect(row).toContainText('10:00 AM–2:00 PM');
 
   // «Is it open?» answers from what the screen saved (SCHEDULE-F10).
   const open = await api<{ is_open: boolean; source: string; reason: string }>(context, A, 'GET', `/schedule/is_open?when=${CHRISTMAS}T11:00`);

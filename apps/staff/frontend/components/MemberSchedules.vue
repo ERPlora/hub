@@ -40,7 +40,7 @@ const columns = computed<DataTableColumn<ScheduleOut>[]>(() => [
     label: t('staff.schedules.columns.hours'),
     width: 'minmax(12rem,2fr)',
     sortable: false,
-    format: (_, row) => hoursSummary(row.days, (weekday) => t(`staff.days.short.${weekday}`)),
+    format: (_, row) => hoursSummary(row.days, (weekday) => t(`staff.days.short.${weekday}`), locale.value),
   },
 ]);
 

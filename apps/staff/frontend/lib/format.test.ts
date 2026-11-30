@@ -2,8 +2,8 @@
 // format by hand). Money is whole minor units of the business's currency (its country's, with the decimals
 // the server counts it in: `useBusinessMoney`); until the business answers an amount is a dash,
 // never in euros by default. A calendar date (`YYYY-MM-DD`) is a day, not an instant, so it is
-// painted in UTC and never moves a day; a time is the wall clock of the business (`HH:MM:SS` on the wire,
-// `HH:MM` in a time field).
+// painted in UTC and never moves a day; a time is the wall clock of the business (`HH:MM:SS` on the wire),
+// painted as the reader's language writes it, the same text its time field shows.
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -16,7 +16,6 @@ import {
   hoursSummary,
   type Money,
   moneyText,
-  timeValue,
 } from './format';
 
 const EURO: Money = { currency: 'EUR', decimals: 2 };
@@ -136,31 +135,36 @@ describe('formatDate', () => {
   });
 });
 
-describe('formatTime and timeValue', () => {
-  it('paints a wall-clock time as HH:MM', () => {
-    expect(formatTime('09:00:00')).toBe('09:00');
-    expect(formatTime('13:30')).toBe('13:30');
-    expect(formatTime(null)).toBe('');
+describe('formatTime', () => {
+  it('paints a wall-clock time on the clock of the reader’s language, as its time field shows it', () => {
+    expect(plain(formatTime('09:00:00', 'en'))).toBe('9:00 AM');
+    expect(plain(formatTime('18:00:00', 'en'))).toBe('6:00 PM');
+    expect(formatTime('09:00:00', 'es')).toBe('9:00');
+    expect(formatTime('13:30', 'es')).toBe('13:30');
   });
 
-  it('timeValue: the HH:MM a time field holds, empty for none', () => {
-    expect(timeValue('18:00:00')).toBe('18:00');
-    expect(timeValue(null)).toBe('');
+  it('no time is empty', () => {
+    expect(formatTime(null, 'en')).toBe('');
+    expect(formatTime('', 'es')).toBe('');
   });
 });
 
 describe('hoursSummary (the «Hours» column of Schedules)', () => {
   const short = (day: number) => ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][day];
+  const days = [
+    { weekday: 2, start_time: '10:00:00', end_time: '16:00:00', break_start: null, break_end: null },
+    { weekday: 0, start_time: '09:00:00', end_time: '18:00:00', break_start: '13:00:00', break_end: '14:00:00' },
+  ];
 
-  it('says the week at a glance, by weekday, with the break in brackets', () => {
-    const days = [
-      { weekday: 2, start_time: '10:00:00', end_time: '16:00:00', break_start: null, break_end: null },
-      { weekday: 0, start_time: '09:00:00', end_time: '18:00:00', break_start: '13:00:00', break_end: '14:00:00' },
-    ];
-    expect(hoursSummary(days, short)).toBe('Mon 09:00–18:00 (13:00–14:00) · Wed 10:00–16:00');
+  it('says the week at a glance, by weekday, with the break in brackets, on the clock of English', () => {
+    expect(plain(hoursSummary(days, short, 'en'))).toBe('Mon 9:00 AM–6:00 PM (1:00 PM–2:00 PM) · Wed 10:00 AM–4:00 PM');
+  });
+
+  it('and on the clock of Spanish', () => {
+    expect(hoursSummary(days, short, 'es')).toBe('Mon 9:00–18:00 (13:00–14:00) · Wed 10:00–16:00');
   });
 
   it('a week without working days is a dash', () => {
-    expect(hoursSummary([], short)).toBe('—');
+    expect(hoursSummary([], short, 'en')).toBe('—');
   });
 });
