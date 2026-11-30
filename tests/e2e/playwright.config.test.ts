@@ -9,6 +9,10 @@ import { expect, it } from 'vitest';
 
 import config from './playwright.config';
 
+it('runs the browser on the clock of the test businesses, wherever the run is', () => {
+  expect(config.use?.timezoneId).toBe('Europe/Madrid');
+});
+
 it('runs global-setup.ts before the specs', () => {
   const setup = config.globalSetup;
   expect(typeof setup).toBe('string');

@@ -7,7 +7,7 @@
 // and its products are put back after, also when a test fails: the other specs expect `/` of `a` to jump to the login.
 import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, api, capture, psql } from './helpers';
+import { A, api, capture, psql, scrolledTo } from './helpers';
 import { createProduct, stamp } from './inventory-helpers';
 import { keepPhotoOfA, type PhotoOfA } from './saas-photo';
 import { STACK } from './stack';
@@ -51,11 +51,12 @@ async function visitor(
 
 const card = (page: Page, name: string): Locator => page.locator('[data-ep-block="catalog"] .card').filter({ hasText: name });
 
-/** The card's photo in sight and loaded (it loads lazily), and its address. */
+/** The card's photo in sight and loaded (it loads lazily), and its address. Once the page has loaded, the catalog the
+ * server painted is painted again from the live one (catalog.ts): the photo can be replaced while it is scrolled to. */
 async function loadedPhoto(item: Locator): Promise<string> {
   const image = item.locator('img');
   await expect(image).toHaveAttribute('loading', 'lazy');
-  await image.scrollIntoViewIfNeeded();
+  await scrolledTo(image);
   await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
   return image.evaluate((img: HTMLImageElement) => img.src);
 }
@@ -102,7 +103,7 @@ test(`${KEY}: the catalog's address opens the page at the menu, each dish with i
     const latte = card(page, LATTE);
     await expect(latte).not.toContainText('Allergens');
     expect(new URL(await loadedPhoto(latte)).pathname).toBe(LIBRARY_URL);
-    await toast.scrollIntoViewIfNeeded();
+    await scrolledTo(toast);
     await atRest(page);
     await capture(page, `${KEY}-${size.name}`);
     expect(failures).toEqual([]);

@@ -58,6 +58,10 @@ export default defineConfig({
     headless: process.env.E2E_HEADED !== '1',
     launchOptions: { slowMo: process.env.E2E_HEADED === '1' ? 150 : 0 },
     viewport: { width: 1280, height: 860 },
+    // The zone of the businesses the specs use, as a business's own devices have it: on a machine in another zone
+    // (the CI's runners are in UTC) the screens say so, and the specs would read a notice they never expected. A spec
+    // about a device elsewhere sets its own `timezoneId`.
+    timezoneId: 'Europe/Madrid',
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
   },
