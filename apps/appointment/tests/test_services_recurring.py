@@ -21,12 +21,14 @@ from .conftest import (
     MADRID,
     MONDAY,
     at,
+    make_appointment,
     make_settings,
     make_special_day,
     make_time_off,
     pin_clock,
     run,
     wall,
+    with_margin,
 )
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("anytime")]
@@ -174,6 +176,17 @@ def test_a_date_that_does_not_fit_is_skipped_with_its_reason_and_the_rest_book(s
         (MONDAY + dt.timedelta(weeks=2), "outside_staff_hours"),
     ]
     assert all(skip.message for skip in out.skipped)
+
+
+def test_a_date_whose_margin_or_the_one_before_runs_into_another_appointment_is_skipped(salon):
+    with_margin(salon.cut, 15)
+    second, third = MONDAY + dt.timedelta(weeks=1), MONDAY + dt.timedelta(weeks=2)
+    make_appointment(salon.lucia, salon.ana, [salon.colour], at(MONDAY, "10:30"))
+    make_appointment(salon.lucia, salon.ana, [salon.cut], at(second, "09:30"))
+    make_appointment(salon.lucia, salon.ana, [salon.colour], at(third, "10:45"))
+    out = create(salon, max_occurrences=3)
+    assert [(skip.occurrence_date, skip.code) for skip in out.skipped] == [(MONDAY, "overlap"), (second, "overlap")]
+    assert occurrences(out.recurring.id) == [third]
 
 
 def test_a_window_bigger_than_fifty_dates_books_in_turns(salon):

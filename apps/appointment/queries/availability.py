@@ -13,8 +13,8 @@ from apps.staff.models import Member
 from apps.staff.queries.reads import resolve_member
 from base.business import business_zone, zone_name
 
-from .agenda import conflicts_of, load_agenda, verdict_message
-from .booking import MAX_PROFESSIONALS, bookable_members, lines_for, resolve_services
+from .agenda import agenda_for, conflicts_of, load_agenda, verdict_message
+from .booking import MAX_PROFESSIONALS, bookable_members, lines_for, margin_of, resolve_services
 from .business import current_settings, now, read_moment
 from .ownership import sees_whose
 
@@ -79,15 +79,12 @@ def availability_slots(ctx: OperationContext, data: SlotsIn) -> dict:
     )
     settings = current_settings()
     moment = now()
+    margin = margin_of(services)
     found: dict[dt.datetime, dict] = {}
     for member in members:
-        agenda = load_agenda(
-            ctx,
-            member,
-            data.date,
-            data.date,
-            exclude=(data.exclude_id,),
-            settings=settings,
+        agenda = replace(
+            load_agenda(ctx, member, data.date, data.date, exclude=(data.exclude_id,), settings=settings),
+            margin=margin,
         )
         for slot in engine.slots(
             agenda,
@@ -185,14 +182,7 @@ def availability_check(ctx: OperationContext, data: CheckIn) -> dict:
         line["duration_minutes"] for line in lines_for(member, services)
     )
     end = engine.ends_at(start, minutes)
-    zone = business_zone()
-    agenda = load_agenda(
-        ctx,
-        member,
-        engine.wall(start, zone).date(),
-        engine.wall(end, zone).date(),
-        exclude=(data.exclude_id,),
-    )
+    agenda = replace(agenda_for(ctx, member, start, end, exclude=(data.exclude_id,)), margin=margin_of(services))
     code = engine.verdict(agenda, start, end, now=now(), customer=data.for_customer)
     return {
         "available": code is None,

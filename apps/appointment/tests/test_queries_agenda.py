@@ -2,7 +2,7 @@
 
 from apps.appointment.queries.agenda import load_agenda
 
-from .conftest import HUB_DB, MONDAY, at, ctx_for, make_appointment, make_block
+from .conftest import HUB_DB, MONDAY, at, ctx_for, make_appointment, make_block, with_margin
 
 pytestmark = HUB_DB
 
@@ -17,3 +17,14 @@ def test_a_professionals_agenda_holds_theirs_and_the_business_alone_only_its_own
     assert [period.label for period in theirs.busy] == ["APT-ANA Lucía Pérez"]
     alone = load_agenda(ctx_for(), None, MONDAY, MONDAY)
     assert ([block.label for block in alone.blocks], alone.busy, alone.staff) == (["Meeting"], [], None)
+
+
+def test_each_appointment_keeps_the_largest_margin_its_services_have_today(salon):
+    with_margin(salon.cut, 10)
+    with_margin(salon.colour, 15)
+    make_appointment(salon.lucia, salon.ana, [salon.cut, salon.colour], at(MONDAY, "10:00"))
+    make_appointment(salon.lucia, salon.ana, [salon.cut], at(MONDAY, "12:00"))
+    make_appointment(salon.lucia, salon.ana, [salon.colour], at(MONDAY, "14:00"))
+    with_margin(salon.cut, 5)
+    make_appointment(salon.lucia, salon.ana, [], at(MONDAY, "16:00"), duration=30)
+    assert [period.margin for period in load_agenda(ctx_for(), salon.ana, MONDAY, MONDAY).busy] == [15, 5, 15, 0]

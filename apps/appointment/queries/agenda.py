@@ -3,7 +3,7 @@
 import datetime as dt
 from dataclasses import replace
 
-from django.db.models import Q
+from django.db.models import Max, Q
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 
@@ -118,20 +118,6 @@ def load_agenda(  # noqa: PLR0913
         if member
         else blocks.filter(staff__isnull=True)
     )
-    busy = []
-    if member is not None:
-        busy = [
-            engine.Period(
-                item.start,
-                item.end,
-                id=item.id,
-                label=f"{item.number} {item.customer_name}",
-            )
-            for item in Appointment.objects.filter(deleted_at__isnull=True)
-            .filter(staff=member, status__in=BUSY, start__lt=end, end__gt=start)
-            .exclude(pk__in=exclude)
-            .order_by("start", "id")
-        ]
     return engine.Agenda(
         zone=zone,
         rules=rules_of(settings or current_settings()),
@@ -141,8 +127,35 @@ def load_agenda(  # noqa: PLR0913
             engine.Period(block.start, block.end, id=block.id, label=block.title)
             for block in blocks
         ],
-        busy=busy,
+        busy=_busy(member, start, end, exclude) if member is not None else [],
     )
+
+
+def _busy(member: Member, start: dt.datetime, end: dt.datetime, exclude: tuple) -> list[engine.Period]:
+    """The appointments that keep ``member`` between ``start`` and ``end``, each with its margin (today's, of its
+    services)."""
+    rows = (
+        Appointment.objects.filter(deleted_at__isnull=True)
+        .filter(staff=member, status__in=BUSY, start__lt=end, end__gt=start)
+        .exclude(pk__in=exclude)
+        .annotate(margin=Max("lines__service__buffer_after"))
+        .order_by("start", "id")
+    )
+    return [
+        engine.Period(
+            item.start, item.end, id=item.id, label=f"{item.number} {item.customer_name}", margin=item.margin or 0
+        )
+        for item in rows
+    ]
+
+
+def agenda_for(
+    ctx: OperationContext, member: Member | None, start: dt.datetime, end: dt.datetime, *, exclude: tuple = ()
+) -> engine.Agenda:
+    """The agenda that judges ``[start, end)`` for ``member`` (or the business alone): the business days it touches,
+    without the appointments ``exclude`` names."""
+    zone = business_zone()
+    return load_agenda(ctx, member, engine.wall(start, zone).date(), engine.wall(end, zone).date(), exclude=exclude)
 
 
 def conflicts_of(
