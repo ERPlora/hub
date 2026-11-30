@@ -301,7 +301,7 @@ def test_fixed_data_of_a_tool_it_may_not_use_is_not_saved_on_a_change_either():
     [
         ("steps.s2.id", "Step 1 reads «2. Find a customer by phone › Id», which no earlier step leaves."),
         ("{{steps.s2.id}}", "Step 1 reads «2. Find a customer by phone › Id», which no earlier step leaves."),
-        ("steps.s1.text", "Step 1 reads «1. Ask the assistant: Help the guest “Name” › Text», which no earlier step leaves."),
+        ("steps.s1.text", "Step 1 reads «1. Ask the assistant › Text», which no earlier step leaves."),
         ("{{secret.KEY}}", "Step 1 reads «Secret “KEY”»: a secret or the call's key only go in «Call another system»."),
     ],
 )

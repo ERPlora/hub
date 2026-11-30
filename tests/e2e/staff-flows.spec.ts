@@ -4,39 +4,17 @@
 // The deeper cases of each flow live in the other staff-*.spec.ts and in the app's pytest and Vitest
 // suites. STAFF-F07 (the batch add), F09 (the directory for other apps) and F16 (when a professional can
 // work) have no screen of their own: their evidence is pytest and the e2e of the app that reads them.
-// Everything created here is named «E2E…» and removed after the run (and before, if a run died half-way).
-import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
+// Everything created here is named «E2E…» and removed after the run (and before, if a run died half-way) by the
+// hooks of staff-flows-helpers.ts, with the rows and records the tests share.
+import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, api, type Credentials, EMPLOYEE, horizontalOverflow, hubUserIdOf, login, psql, shot, shown, THREE_SIZES as VIEWPORTS } from './helpers';
+import { A, api, EMPLOYEE, horizontalOverflow, psql, shot, shown, THREE_SIZES as VIEWPORTS } from './helpers';
 import { pickDay, pickTime } from './date-time-fields';
-import { pickAccount, pickMember, staffCleanUp } from './staff-helpers';
+import { pickAccount, pickMember, signedIn } from './staff-helpers';
 import { rowAction } from './service-helpers';
+import { day, employeeUser, type Member, member, release, rowOf, search, stamp, staffFlowsSpec, TAG, timeOff } from './staff-flows-helpers';
 
-const TAG = 'E2E';
-
-const cleanup = (): void => staffCleanUp(TAG);
-
-test.beforeAll(async ({ browser }) => {
-  cleanup();
-  // The employee's account exists in the hub only after their first sign-in (the SaaS creates it on the
-  // way in): F03 picks it, and F08 and F24 link a record to it before the employee opens anything.
-  const employee = await signedIn(browser, '/staff/members', EMPLOYEE);
-  await employee.context.close();
-});
-test.afterAll(cleanup);
-
-const stamp = (): string => Date.now().toString(36);
-const day = (offset: number): string => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
-/** The employee's person in the business's database (`base.HubUser`): what a staff record hangs from. */
-const employeeUser = (): string =>
-  hubUserIdOf(EMPLOYEE.email);
-
-async function signedIn(browser: Browser, next: string, credentials?: Credentials): Promise<{ context: BrowserContext; page: Page }> {
-  const context = await browser.newContext({ baseURL: A, viewport: { width: 1440, height: 900 }, locale: 'en-US' });
-  const page = await context.newPage();
-  await login(page, A, next, credentials);
-  return { context, page };
-}
+staffFlowsSpec();
 
 /** At each of the three sizes: `target` in sight, no sideways scroll, and the screenshot (also saved as
  *  `<alsoAs>-<width>.png` for a task that asks for its own). */
@@ -53,36 +31,6 @@ async function threeShots(page: Page, key: string, target: () => Locator, alsoAs
     await page.screenshot({ path: shot(`APP-STAFF-${key}-${vp.label}`) });
     if (alsoAs) await page.screenshot({ path: shot(`${alsoAs}-${vp.label}`) });
   }
-}
-
-/** A row (or, on a phone, a card) of a staff list by its id. */
-const rowOf = (page: Page, table: string, id: string): Locator => shown(page).locator(`[data-testid=${table}-row][data-id="${id}"]`);
-
-async function search(page: Page, table: string, text: string): Promise<void> {
-  await shown(page).locator(`[data-testid=${table}-search] input`).fill(text);
-}
-
-interface Member {
-  id: string;
-  full_name: string;
-}
-
-async function member(context: BrowserContext, body: Record<string, unknown>): Promise<Member> {
-  const res = await api<Member>(context, A, 'POST', '/staff/members', { first_name: `${TAG} Ana`, last_name: `Flow${stamp()}`, ...body });
-  expect(res.status, JSON.stringify(res.data)).toBe(201);
-  return res.data;
-}
-
-async function timeOff(context: BrowserContext, memberId: string, from: string, to: string, approve = false): Promise<string> {
-  const res = await api<{ id: string }>(context, A, 'POST', '/staff/time_off', { member_id: memberId, start_date: from, end_date: to });
-  expect(res.status, JSON.stringify(res.data)).toBe(201);
-  if (approve) expect((await api(context, A, 'POST', '/staff/time_off/approve', { id: res.data.id })).status).toBe(200);
-  return res.data.id;
-}
-
-/** Terminates a record: its account (if any) is free again for the next test. */
-async function release(context: BrowserContext, id: string): Promise<void> {
-  expect((await api(context, A, 'POST', '/staff/members/terminate', { id })).status).toBe(200);
 }
 
 // flow: STAFF-F01 — a refused save is told under its field and in sight, also on a phone

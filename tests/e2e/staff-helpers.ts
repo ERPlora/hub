@@ -1,9 +1,16 @@
-// What the e2e of Staff share: how a spec picks a member or an account in a staff `Combo`, the staff record of an
-// account, and how it takes away the people, schedules, time off and roles it made.
-import { type BrowserContext, expect, type Page } from '@playwright/test';
+// What the e2e of Staff share: a browser signed in to hub `a`, how a spec picks a member or an account in a staff
+// `Combo`, the staff record of an account, and how it takes away the people, schedules, time off and roles it made.
+import { type Browser, type BrowserContext, expect, type Page } from '@playwright/test';
 
 import { nameOf } from './business';
-import { A, api, type Credentials, hubUserIdOf, psql } from './helpers';
+import { A, api, type Credentials, hubUserIdOf, login, psql } from './helpers';
+
+export async function signedIn(browser: Browser, next: string, credentials?: Credentials): Promise<{ context: BrowserContext; page: Page }> {
+  const context = await browser.newContext({ baseURL: A, viewport: { width: 1440, height: 900 }, locale: 'en-US' });
+  const page = await context.newPage();
+  await login(page, A, next, credentials);
+  return { context, page };
+}
 
 /**
  * The staff record linked to the account `email`, made as `firstName` if it has none: one live record per account, so

@@ -262,9 +262,9 @@ la pila, la escribe `global-setup.ts` si la ejecución arranca sin las cuentas.
 ## La pasada nocturna (`.github/workflows/nightly.yml`)
 
 Cada noche, en GitHub Actions, corre todas las specs sobre el `main` de ese momento y mantiene **una sola issue**
-(«Pruebas de navegador del Hub en rojo en la pasada nocturna», `prio:P1`, `scripts/e2e_report.py`): una noche en rojo la
-abre o la comenta, y la primera noche en verde la cierra. No es un check: una noche roja no para ninguna PR ni ningún
-despliegue. El SaaS hace lo mismo con su `nightly.yml`.
+(«Pruebas de navegador del Hub en rojo en la pasada nocturna», de tipo Bug con `prio:P1`, `scripts/e2e_report.py`):
+una noche en rojo la abre o la comenta, y la primera noche en verde la cierra. No es un check: una noche roja no para
+ninguna PR ni ningún despliegue. El SaaS hace lo mismo con su `nightly.yml`.
 
 - **Repartida en trozos**: las specs corren una detrás de otra y todas juntas duran más de lo que GitHub deja durar un
   job, así que cada job de la matriz corre su parte (`--shard <i>/<n>` de Playwright, por fichero de spec) en una pila
