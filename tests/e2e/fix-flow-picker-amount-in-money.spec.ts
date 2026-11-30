@@ -5,25 +5,22 @@
 import { expect, test } from '@playwright/test';
 
 import { choose } from './flow-helpers';
-import { A, api, capture, horizontalOverflow, login, psql, shown } from './helpers';
+import { A, api, capture, horizontalOverflow, login, psql, saveSessionForTheSweep, shown } from './helpers';
 import { createProduct } from './inventory-helpers';
+import { WINDOW_SIZES } from './screen';
 
 const RUN = Date.now();
-const SIZES = [
-  { label: '375x667', width: 375, height: 667 },
-  { label: '820x1180', width: 820, height: 1180 },
-  { label: '1440x900', width: 1440, height: 900 },
-];
 const LANGUAGES = [
   { code: 'es', happens: 'Pasa algo', example: /^p\. ej\. 1,50\s€$/ },
   { code: 'en', happens: 'Something happens', example: /^e\.g\. €1\.50$/ },
 ];
 
 test('FLOW-F11: the example of an amount the last charge brought is said in its currency, never in cents', async ({ browser }) => {
-  const context = await browser.newContext({ baseURL: A, viewport: SIZES[2] });
+  const context = await browser.newContext({ baseURL: A, viewport: WINDOW_SIZES[2] });
   const page = await context.newPage();
   try {
     await login(page, A, '/');
+    await saveSessionForTheSweep(context);
     await createProduct(context, { name: `E2E Coffee ${RUN}`, sku: `E2E-2749-${RUN}`, price: 150 });
     const sold = await api<{ id: string }>(context, A, 'POST', '/sale/sales', {
       idempotency_key: `e2e-2749-${RUN}`,
@@ -35,7 +32,7 @@ test('FLOW-F11: the example of an amount the last charge brought is said in its 
 
     for (const language of LANGUAGES) {
       await context.addCookies([{ name: 'django_language', value: language.code, domain: new URL(A).hostname, path: '/' }]);
-      await page.setViewportSize(SIZES[2]);
+      await page.setViewportSize(WINDOW_SIZES[2]);
       await page.goto(`${A}/flow/automations/new`);
       await expect(page.locator('html')).toHaveAttribute('lang', new RegExp(`^${language.code}`));
       const editor = shown(page);
@@ -50,7 +47,7 @@ test('FLOW-F11: the example of an amount the last charge brought is said in its 
 
       const total = page.locator('[data-testid="flow-picker-input.total"] ion-note');
       await expect(total).toHaveText(language.example);
-      for (const size of SIZES) {
+      for (const size of WINDOW_SIZES) {
         await page.setViewportSize(size);
         await total.scrollIntoViewIfNeeded();
         await expect(total).toBeInViewport({ ratio: 1 });
