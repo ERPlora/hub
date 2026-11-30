@@ -121,7 +121,7 @@ def test_nobody_turns_on_a_recipe_asking_for_what_they_may_not_do_themselves():
     clerk = ctx_for(permissions={"flow.view", "flow.manage"})
     with pytest.raises(PermissionDenied) as refused:
         run("flow.recipe.enable", {"recipe": REF}, clerk)
-    assert refused.value.message == "You cannot allow what you may not do yourself: «Create a task»."
+    assert refused.value.message == "You cannot allow what you may not do yourself: “Create a task”."
     assert not Flow.objects.exists()
 
 

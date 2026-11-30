@@ -239,5 +239,6 @@ def test_every_refusal_names_what_it_speaks_of_in_words(case, language, django_c
 def test_a_datum_of_a_step_it_no_longer_has_is_named_by_its_words(language):
     said = refusals(GONE["op"], GONE["data"], language)
     total = phrasing.field_label("total", phrasing.Phrasing(language))
-    assert any(f"«{total}»" in message for message in said), said
+    quoted = {"en": f"“{total}”", "es": f"«{total}»"}[language]
+    assert any(quoted in message for message in said), said
     assert {message: internal_codes_in(message) for message in said if internal_codes_in(message)} == {}

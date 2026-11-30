@@ -27,11 +27,11 @@ from apps.service.services.writes import _actor
 
 LINE_ALREADY_HELD = _("That line already holds a session of a voucher.")
 HOLD_LOST = _(
-    "The session held from «%(name)s» is no longer held (its day passed or it was released). Take the voucher "
+    "The session held from “%(name)s” is no longer held (its day passed or it was released). Take the voucher "
     "off the line and apply it again."
 )
 HOLD_CUSTOMER_MISMATCH = _(
-    "The voucher «%(name)s» belongs to another customer: charge the sale to its owner or take the voucher off "
+    "The voucher “%(name)s” belongs to another customer: charge the sale to its owner or take the voucher off "
     "the line."
 )
 SESSION_SETTLED = _(

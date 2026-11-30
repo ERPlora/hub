@@ -339,7 +339,7 @@ msgstr "Un menú admite como mucho %(max)s platos."
 #: services/__init__.py:66
 msgid ""
 "This course already offers that product. To let it be picked twice, switch "
-"on «the same choice may be picked more than once»."
+"on “the same choice may be picked more than once”."
 msgstr "Este plato ya ofrece ese producto. Para que se pueda elegir dos veces, activa «se puede elegir la misma opción más de una vez»."
 
 #: services/__init__.py:69

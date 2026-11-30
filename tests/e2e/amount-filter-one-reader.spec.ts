@@ -43,7 +43,7 @@ const SIZES = [
   { label: '1440', viewport: VIEWPORTS.desktop },
 ] as const;
 /** What the money field says for «1.000» in euros, in English (`MoneyInput`). */
-const TWO_READINGS = 'This amount can be read in two ways: «1.000» could be €1,000.00 or €1.00. Write the decimals so there is no doubt.';
+const TWO_READINGS = 'This amount can be read in two ways: “1.000” could be €1,000.00 or €1.00. Write the decimals so there is no doubt.';
 /** What it says for «12,5» in yen, with an example in yen. */
 const NOT_AMOUNT_IN_YEN = 'This is not an amount. Type a figure, for example 12.';
 

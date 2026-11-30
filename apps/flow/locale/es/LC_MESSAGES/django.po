@@ -234,25 +234,25 @@ msgctxt "datum"
 msgid "No"
 msgstr "No"
 
-msgid "Several automations fit «%(text)s»: %(names)s. Say which one."
+msgid "Several automations fit “%(text)s”: %(names)s. Say which one."
 msgstr "Varias automatizaciones encajan con «%(text)s»: %(names)s. Di cuál."
 
-msgid "That does not happen in this business: «%(name)s»."
+msgid "That does not happen in this business: “%(name)s”."
 msgstr "Eso no pasa en este negocio: «%(name)s»."
 
-msgid "That action does not exist in this business: «%(name)s»."
+msgid "That action does not exist in this business: “%(name)s”."
 msgstr "Esa acción no existe en este negocio: «%(name)s»."
 
-msgid "«%(name)s» only reads: use «Look something up»."
+msgid "“%(name)s” only reads: use “Look something up”."
 msgstr "«%(name)s» solo consulta: usa «Consultar algo»."
 
-msgid "«%(name)s» changes data: use «Do something»."
+msgid "“%(name)s” changes data: use “Do something”."
 msgstr "«%(name)s» cambia datos: usa «Hacer algo»."
 
-msgid "«%(name)s» needs a person in front: an automation cannot do it."
+msgid "“%(name)s” needs a person in front: an automation cannot do it."
 msgstr "«%(name)s» necesita a una persona delante: una automatización no puede hacerlo."
 
-msgid "«%(name)s» needs a person's yes first: choose «Ask me first»."
+msgid "“%(name)s” needs a person's yes first: choose “Ask me first”."
 msgstr "«%(name)s» necesita antes el sí de una persona: elige «Que me lo pregunte»."
 
 msgid "Say which automation: its id or its name."
@@ -276,25 +276,25 @@ msgstr "Elige el día de la semana."
 msgid "Choose the day of the month."
 msgstr "Elige el día del mes."
 
-msgid "«%(path)s» is no data of this automation."
+msgid "“%(path)s” is no data of this automation."
 msgstr "«%(path)s» no es un dato de esta automatización."
 
-msgid "«%(op)s» is no way of comparing."
+msgid "“%(op)s” is no way of comparing."
 msgstr "«%(op)s» no es una forma de comparar."
 
 msgid "Add at least one comparison."
 msgstr "Añade al menos una condición."
 
-msgid "«Only when…» reads only what the event brings (input.…)."
+msgid "“Only when…” reads only what the event brings (input.…)."
 msgstr "«Solo cuando…» solo lee lo que trae el aviso (input.…)."
 
 msgid "Steps %(first)s and %(second)s have the same id."
 msgstr "Los pasos %(first)s y %(second)s tienen el mismo id."
 
-msgid "Step %(n)s reads «%(path)s», which is no data of this automation."
+msgid "Step %(n)s reads “%(path)s”, which is no data of this automation."
 msgstr "El paso %(n)s lee «%(path)s», que no es un dato de esta automatización."
 
-msgid "Step %(n)s reads «%(path)s», which no earlier step leaves."
+msgid "Step %(n)s reads “%(path)s”, which no earlier step leaves."
 msgstr "El paso %(n)s lee «%(path)s», que no deja ningún paso anterior."
 
 msgid "Untitled automation"
@@ -312,25 +312,25 @@ msgstr "Esta automatización está en pausa: enciéndela para ejecutarla."
 msgid "That draft was already decided."
 msgstr "Ese borrador ya se decidió."
 
-msgid "You cannot allow what you may not do yourself: «%(name)s»."
+msgid "You cannot allow what you may not do yourself: “%(name)s”."
 msgstr "No puedes permitir lo que tú no puedes hacer: «%(name)s»."
 
-msgid "Only someone who may do it themselves can say yes to «%(name)s»."
+msgid "Only someone who may do it themselves can say yes to “%(name)s”."
 msgstr "Solo puede decir que sí a «%(name)s» quien también puede hacerlo."
 
 msgid "That draft does not exist in this business."
 msgstr "Ese borrador no existe en este negocio."
 
-msgid "It tried to do something you have not allowed it to do («%(name)s»), so it stopped."
+msgid "It tried to do something you have not allowed it to do (“%(name)s”), so it stopped."
 msgstr "Ha intentado hacer algo que no le has permitido («%(name)s»), así que ha parado."
 
-msgid "«%(name)s» is not available in this business any more (its app is off), so it stopped."
+msgid "“%(name)s” is not available in this business any more (its app is off), so it stopped."
 msgstr "«%(name)s» ya no está disponible en este negocio (su app está apagada), así que ha parado."
 
-msgid "«%(name)s» did not accept the data it was given, so it stopped."
+msgid "“%(name)s” did not accept the data it was given, so it stopped."
 msgstr "«%(name)s» no ha aceptado los datos que le ha dado, así que ha parado."
 
-msgid "Something went wrong while doing «%(name)s», so it stopped. Nothing of that step was kept."
+msgid "Something went wrong while doing “%(name)s”, so it stopped. Nothing of that step was kept."
 msgstr "Algo ha fallado al hacer «%(name)s», así que ha parado. No se ha guardado nada de ese paso."
 
 msgid "It was started by something its own steps did, so it stopped before doing anything."
@@ -339,10 +339,10 @@ msgstr "La arrancó algo que hicieron sus propios pasos, así que ha parado ante
 msgid "A chain of %(count)s automations started it, more than the %(max)s allowed, so it stopped before doing anything."
 msgstr "La arrancó una cadena de %(count)s automatizaciones, más de las %(max)s permitidas, así que ha parado antes de hacer nada."
 
-msgid "Its «Only when…» can no longer be read, so it did not go on. Open it, check «Only when…» and save it again."
+msgid "Its “Only when…” can no longer be read, so it did not go on. Open it, check “Only when…” and save it again."
 msgstr "Ya no se puede leer su «Solo cuando…», así que no ha seguido. Ábrela, revisa «Solo cuando…» y vuelve a guardarla."
 
-msgid "This «Only continue if…» can no longer be read, so it stopped. Open the automation, check this step and save it again."
+msgid "This “Only continue if…” can no longer be read, so it stopped. Open the automation, check this step and save it again."
 msgstr "Ya no se puede leer este «Solo sigue si…», así que ha parado. Abre la automatización, revisa este paso y vuelve a guardarla."
 
 msgid "Cancelled: the automation was paused while it waited."
@@ -363,13 +363,13 @@ msgstr "Esta ejecución ya no se puede reanudar: se paró hace más de %(days)s 
 msgid "That run does not exist in this business."
 msgstr "Esa ejecución no existe en este negocio."
 
-msgid "The «Only if…» of this step can no longer be read, so it stopped. Open the automation, check this step and save it again."
+msgid "The “Only if…” of this step can no longer be read, so it stopped. Open the automation, check this step and save it again."
 msgstr "Ya no se puede leer el «Solo si…» de este paso, así que se ha parado. Abre la automatización, revisa este paso y vuelve a guardarla."
 
 msgid "This server cannot keep secrets yet: its encryption key is missing. Nothing was saved."
 msgstr "Este servidor todavía no puede guardar secretos: le falta su clave de cifrado. No se ha guardado nada."
 
-msgid "There is no secret called «%(name)s»."
+msgid "There is no secret called “%(name)s”."
 msgstr "No hay ningún secreto llamado «%(name)s»."
 
 msgid "secret"
@@ -389,49 +389,49 @@ msgctxt "run status"
 msgid "Waiting for an answer"
 msgstr "Esperando una respuesta"
 
-msgid "Step %(n)s reads «%(path)s»: a secret or the call's key only go in «Call another system»."
+msgid "Step %(n)s reads “%(path)s”: a secret or the call's key only go in “Call another system”."
 msgstr "El paso %(n)s lee «%(path)s»: un secreto o la clave de la llamada solo van en «Llamar a otro sistema»."
 
 msgid "Write the address by hand, starting with https:// and its server's name, without a user or a password; data can only go after the name, in the path or the query."
 msgstr "Escribe la dirección a mano, empezando por https:// y el nombre de su servidor, sin usuario ni contraseña; los datos solo pueden ir después del nombre, en la ruta o en la consulta."
 
-msgid "«%(name)s» is no header this step can send."
+msgid "“%(name)s” is no header this step can send."
 msgstr "«%(name)s» no es una cabecera que este paso pueda enviar."
 
-msgid "A key written in «%(name)s» would be on view to whoever opens the automation: save it in «Secrets», in the step «Call another system», and write {{secret.NAME}} in its place, or use a secret already saved."
+msgid "A key written in “%(name)s” would be on view to whoever opens the automation: save it in “Secrets”, in the step “Call another system”, and write {{secret.NAME}} in its place, or use a secret already saved."
 msgstr "Una clave escrita en «%(name)s» quedaría a la vista de quien abra la automatización: guárdala en «Secretos», en el paso «Llamar a otro sistema», y escribe {{secret.NOMBRE}} en su lugar, o usa un secreto ya guardado."
 
-msgid "«%(name)s» is no address this automation can be allowed to call."
+msgid "“%(name)s” is no address this automation can be allowed to call."
 msgstr "«%(name)s» no es una dirección a la que se pueda permitir llamar a esta automatización."
 
-msgid "«%(host)s» answered %(status)s, so it stopped."
+msgid "“%(host)s” answered %(status)s, so it stopped."
 msgstr "«%(host)s» respondió %(status)s, así que se ha parado."
 
-msgid "«%(host)s» is inside a private network, so it was not called."
+msgid "“%(host)s” is inside a private network, so it was not called."
 msgstr "«%(host)s» está dentro de una red privada, así que no se ha llamado."
 
-msgid "It could not reach «%(host)s», so it stopped."
+msgid "It could not reach “%(host)s”, so it stopped."
 msgstr "No ha podido llegar a «%(host)s», así que se ha parado."
 
-msgid "«%(host)s» did not answer within %(seconds)s seconds, so it stopped."
+msgid "“%(host)s” did not answer within %(seconds)s seconds, so it stopped."
 msgstr "«%(host)s» no respondió en %(seconds)s segundos, así que se ha parado."
 
 msgid "The address of this step is not a plain https address, so it was not called."
 msgstr "La dirección de este paso no es una dirección https normal, así que no se ha llamado."
 
-msgid "The secret «%(name)s» no longer exists, so it stopped before calling. Save it again in this step."
+msgid "The secret “%(name)s” no longer exists, so it stopped before calling. Save it again in this step."
 msgstr "El secreto «%(name)s» ya no existe, así que se ha parado antes de llamar. Vuelve a guardarlo en este paso."
 
-msgid "The secret «%(name)s» cannot be opened with this server's key, so it stopped before calling. Save it again in this step."
+msgid "The secret “%(name)s” cannot be opened with this server's key, so it stopped before calling. Save it again in this step."
 msgstr "El secreto «%(name)s» no se puede abrir con la clave de este servidor, así que se ha parado antes de llamar. Vuelve a guardarlo en este paso."
 
 msgid "This server cannot use secrets (its encryption key is missing), so it stopped before calling."
 msgstr "Este servidor no puede usar secretos (le falta su clave de cifrado), así que se ha parado antes de llamar."
 
-msgid "Cancelled: %(who)s answered no to «%(title)s»."
+msgid "Cancelled: %(who)s answered no to “%(title)s”."
 msgstr "Cancelada: %(who)s contestó que no a «%(title)s»."
 
-msgid "Cancelled: nobody answered «%(title)s» in time."
+msgid "Cancelled: nobody answered “%(title)s” in time."
 msgstr "Cancelada: nadie contestó a tiempo «%(title)s»."
 
 msgctxt "question status"
@@ -522,15 +522,15 @@ msgid "This business has not turned that automation on: there is nothing to chan
 msgstr "Este negocio no ha encendido esa automatización: no hay nada que cambiar."
 
 msgid ""
-"«%(app)s» puts a condition on «%(field)s»: give it another value, start it "
+"“%(app)s” puts a condition on “%(field)s”: give it another value, start it "
 "with something else or make a copy."
 msgstr ""
 "«%(app)s» pone una condición en «%(field)s»: dale otro valor, haz que "
 "empiece con otra cosa o haz una copia."
 
 msgid ""
-"«%(app)s» fixes «%(field)s» of «%(name)s»: give it another value, take "
-"«%(name)s» off what it may use or make a copy."
+"“%(app)s” fixes “%(field)s” of “%(name)s”: give it another value, take "
+"“%(name)s” off what it may use or make a copy."
 msgstr ""
 "«%(app)s» fija «%(field)s» de «%(name)s»: dale otro valor, quita «%(name)s» "
 "de lo que puede usar o haz una copia."
@@ -605,19 +605,19 @@ msgstr "Pregunta"
 msgid "Answer"
 msgstr "Respuesta"
 
-msgid "The assistant cannot use «%(name)s»."
+msgid "The assistant cannot use “%(name)s”."
 msgstr "El asistente no puede usar «%(name)s»."
 
-msgid "«%(name)s» has fixed data but the assistant may not use it: add it to what it may use or remove its fixed data."
+msgid "“%(name)s” has fixed data but the assistant may not use it: add it to what it may use or remove its fixed data."
 msgstr "«%(name)s» tiene datos fijos, pero el asistente no puede usarla: añádela a lo que puede usar o quita sus datos fijos."
 
-msgid "«%(field)s» is no datum of «%(name)s»."
+msgid "“%(field)s” is no datum of “%(name)s”."
 msgstr "«%(field)s» no es un dato de «%(name)s»."
 
-msgid "Give «%(field)s» of «%(name)s» a value, or remove it."
+msgid "Give “%(field)s” of “%(name)s” a value, or remove it."
 msgstr "Dale un valor a «%(field)s» de «%(name)s», o quítalo."
 
-msgid "The assistant wants to change something in «%(app)s»"
+msgid "The assistant wants to change something in “%(app)s”"
 msgstr "El asistente quiere cambiar algo en «%(app)s»"
 
 msgid "The assistant took its %(n)s turns without finishing, so it stopped."
@@ -647,7 +647,7 @@ msgid "erplora.com's assistant did not take the task, so it stopped."
 msgstr "El asistente de erplora.com no ha aceptado el encargo, así que ha parado."
 
 msgid ""
-"«%(name)s» is no longer allowed or available, so the assistant's change was "
+"“%(name)s” is no longer allowed or available, so the assistant's change was "
 "not made."
 msgstr ""
 "«%(name)s» ya no está permitida o disponible, así que el cambio del asistente "
@@ -660,10 +660,10 @@ msgstr ""
 "Esa acción ya no está permitida o disponible, así que el cambio del asistente "
 "no se ha hecho."
 
-msgid "«%(name)s» is from %(app)s, which is off in this business: turn it on in Apps, or choose another event."
+msgid "“%(name)s” is from %(app)s, which is off in this business: turn it on in Apps, or choose another event."
 msgstr "«%(name)s» es de %(app)s, que está apagada en este negocio: enciéndela en Apps o elige otro aviso."
 
-msgid "«%(name)s» is from %(app)s, which is off in this business: turn it on in Apps, or choose another action."
+msgid "“%(name)s” is from %(app)s, which is off in this business: turn it on in Apps, or choose another action."
 msgstr "«%(name)s» es de %(app)s, que está apagada en este negocio: enciéndela en Apps o elige otra acción."
 
 msgid "Cancelled: the customer's personal data were erased."

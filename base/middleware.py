@@ -405,7 +405,7 @@ class HubDatabaseMiddleware:
             request,
             gettext(
                 "Choose a business first: its pages are in its own database. Open it from the SaaS admin "
-                "(«Open in the Hub admin») or at /admin/hub/<slug>/."
+                "(“Open in the Hub admin”) or at /admin/hub/<slug>/."
             ),
         )
         return HttpResponseRedirect(reverse("admin:index"))

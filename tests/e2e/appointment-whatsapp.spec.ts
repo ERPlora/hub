@@ -88,7 +88,7 @@ async function askAndApprove(page: Page, phone: string, text: string, viewport: 
   await page.goto('/flow/automations');
   const question = shown(page)
     .locator('[data-testid=flow-inbox] article')
-    .filter({ hasText: 'The assistant wants to change something in «Appointments»' });
+    .filter({ hasText: 'The assistant wants to change something in “Appointments”' });
   await expect(question).toBeVisible();
   for (const word of says) await expect(question).toContainText(word);
   await expect(question).not.toContainText(/[0-9a-f]{8}-[0-9a-f]{4}-/);

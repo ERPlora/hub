@@ -19,7 +19,7 @@ from base.text_search import contains_text
 
 METHOD_NOT_AVAILABLE = _("That payment method is not available in this business.")
 METHOD_AMBIGUOUS = _(
-    "Several payment methods match «%(said)s»: %(names)s. Say which one."
+    "Several payment methods match “%(said)s”: %(names)s. Say which one."
 )
 
 #: The settings each method type depends on; «other» is always allowed.

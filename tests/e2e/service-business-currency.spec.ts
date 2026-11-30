@@ -144,7 +144,7 @@ test(`service-business-currency a business in Japan saves «1500» as 1500 yen a
     await openTillCart(page);
     const refusal = shown(page).locator('[data-testid=pos-preview-error]');
     await expect(refusal, `refusal at ${size.name}`).toContainText(
-      `«${YEN_SERVICE}» cannot be charged: no tax rule applies to its tax category «Service — generic» here. Create its rule in Taxes › Rules.`,
+      `“${YEN_SERVICE}” cannot be charged: no tax rule applies to its tax category “Service — generic” here. Create its rule in Taxes › Rules.`,
     );
     await expect(refusal, `refusal at ${size.name}`).not.toContainText('service.generic');
     await expect(refusal, `refusal at ${size.name}`).toBeInViewport();

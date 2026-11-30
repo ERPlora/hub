@@ -14,7 +14,7 @@ from live.errors import OperationError
 from base import images
 from base.blueprint.calls import ROW_REFUSED, Dataset, Loaded, call, reason
 
-PHOTO_MISSING = _("«%(row)s»: its photo is not in the file, so it loads without it.")
+PHOTO_MISSING = _("“%(row)s”: its photo is not in the file, so it loads without it.")
 
 
 def export_media(ctx: OperationContext, data: dict[str, list[dict]], parts: Iterable[Dataset]) -> dict[str, bytes]:

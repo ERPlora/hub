@@ -147,9 +147,9 @@ describe('StepNode', () => {
 
   it('shows the server’s refusal next to the action and removes the step', async () => {
     const s = await setup({ id: 's1', kind: 'command', operation: 'spa.sauna.heat', params: {} }, true, {
-      'steps.0.operation': 'That action does not exist in this business: «heat (sauna)».',
+      'steps.0.operation': 'That action does not exist in this business: “heat (sauna)”.',
     });
-    expect(s.wrapper.findComponent(Combo).props('errorText')).toBe('That action does not exist in this business: «heat (sauna)».');
+    expect(s.wrapper.findComponent(Combo).props('errorText')).toBe('That action does not exist in this business: “heat (sauna)”.');
     await click(s.find('flow-step-remove-s1').element);
     expect(s.wrapper.emitted('remove')).toHaveLength(1);
   });

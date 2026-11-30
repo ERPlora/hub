@@ -53,9 +53,9 @@ describe('HttpStepPanel', () => {
   });
 
   it('shows the server\'s refusals next to their field', async () => {
-    const s = await setup(CALL, { 'steps.0.url': 'Write the address by hand…', 'steps.0.headers': 'There is no secret called «STRIPE_KEY».' });
+    const s = await setup(CALL, { 'steps.0.url': 'Write the address by hand…', 'steps.0.headers': 'There is no secret called “STRIPE_KEY”.' });
     expect(s.box('flow-http-url-s1').props('errorText')).toBe('Write the address by hand…');
-    expect(s.find('flow-http-headers-error-s1').text()).toBe('There is no secret called «STRIPE_KEY».');
+    expect(s.find('flow-http-headers-error-s1').text()).toBe('There is no secret called “STRIPE_KEY”.');
   });
 
   it('explains the no-repeat key next to what it sends', async () => {

@@ -280,7 +280,7 @@ def test_round_trip(admin_client):
         "modifier.choice_below_min",
     )
     assert missing.json()["error"]["fields"] == {
-        "option_ids": "Choose at least 1 in «Doneness»."
+        "option_ids": "Choose at least 1 in “Doneness”."
     }
 
     updated = post(

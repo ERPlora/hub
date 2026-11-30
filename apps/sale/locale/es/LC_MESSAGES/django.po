@@ -497,7 +497,7 @@ msgid "That discount is bigger than what it comes off."
 msgstr "Ese descuento es mayor que el importe del que se descuenta."
 
 #, python-format
-msgid "«%(name)s» cannot be charged: no tax rule applies to its tax category «%(category)s» here. Create its rule in Taxes › Rules."
+msgid "“%(name)s” cannot be charged: no tax rule applies to its tax category “%(category)s” here. Create its rule in Taxes › Rules."
 msgstr "«%(name)s» no se puede cobrar: ninguna regla fiscal se aplica aquí a su categoría fiscal «%(category)s». Crea su regla en Impuestos › Reglas."
 
 msgid "That check does not exist."
@@ -520,11 +520,11 @@ msgid "There is no product “%(said)s”. Say which one."
 msgstr "No hay ningún producto «%(said)s». Di cuál."
 
 #, python-format
-msgid "«%(name)s» cannot be sold: it has no tax category. Its %(tax)s is missing."
+msgid "“%(name)s” cannot be sold: it has no tax category. Its %(tax)s is missing."
 msgstr "«%(name)s» no se puede vender: no tiene categoría fiscal. Falta configurar su %(tax)s."
 
 #, python-format
-msgid "«%(name)s» is sold out."
+msgid "“%(name)s” is sold out."
 msgstr "«%(name)s» está agotado."
 
 #, python-format
@@ -538,14 +538,14 @@ msgid "That section is no longer in this business. Reload the list and try again
 msgstr "Esa sección ya no está en este negocio. Recarga la lista y vuelve a intentarlo."
 
 #, python-format
-msgid "Several sections match «%(said)s»: %(names)s. Say which one."
+msgid "Several sections match “%(said)s”: %(names)s. Say which one."
 msgstr "Varias secciones casan con «%(said)s»: %(names)s. Di cuál."
 
 msgid "That quick note is no longer in this business. Reload the list and try again."
 msgstr "Esa nota rápida ya no está en este negocio. Recarga la lista y vuelve a intentarlo."
 
 #, python-format
-msgid "Several quick notes match «%(said)s»: %(names)s. Say which one."
+msgid "Several quick notes match “%(said)s”: %(names)s. Say which one."
 msgstr "Varias notas rápidas casan con «%(said)s»: %(names)s. Di cuál."
 
 msgid "That tax category does not exist in Taxes."
@@ -555,7 +555,7 @@ msgid "That payment method is not available in this business."
 msgstr "Esa forma de pago no está disponible en este negocio."
 
 #, python-format
-msgid "Several payment methods match «%(said)s»: %(names)s. Say which one."
+msgid "Several payment methods match “%(said)s”: %(names)s. Say which one."
 msgstr "Varias formas de pago casan con «%(said)s»: %(names)s. Di cuál."
 
 msgid "Say which product: its id, or its SKU or name."

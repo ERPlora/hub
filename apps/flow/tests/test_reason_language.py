@@ -22,7 +22,7 @@ pytestmark = HUB_DB
 
 # The action by the words Permissions and Try give it; what to do about it is the History's advice, said once.
 NOT_ALLOWED = {
-    "en": "It tried to do something you have not allowed it to do («Create a task»), so it stopped.",
+    "en": "It tried to do something you have not allowed it to do (“Create a task”), so it stopped.",
     "es": "Ha intentado hacer algo que no le has permitido («Crear una tarea»), así que ha parado.",
 }
 DELETED = {"en": "Cancelled: the automation was deleted.", "es": "Cancelada: la automatización se borró."}
@@ -103,7 +103,7 @@ def test_a_no_is_said_in_the_reader_s_language_with_who_and_what_was_asked():
     run("flow.question.answer", {"id": str(question.id), "approve": False})
     assert FlowRun.objects.get().error_message == "Cancelada: tester contestó que no a «Refund 12,50 €?»."
     [row] = history(flow, "en")
-    assert row.error_message == "Cancelled: tester answered no to «Refund 12,50 €?»."
+    assert row.error_message == "Cancelled: tester answered no to “Refund 12,50 €?”."
 
 
 def test_a_chain_too_long_says_how_long_in_the_reader_s_language():
@@ -128,7 +128,7 @@ def test_a_call_that_answered_an_error_is_said_in_the_reader_s_language(django_c
     run("flow.run.record_call", {"id": str(ran.id), "kind": "status", "status": 503, "body": {}}, system)
     assert FlowRun.objects.get().error_message == "«api.example.com» respondió 503, así que se ha parado."
     [row] = history(flow, "en")
-    assert (row.error_code, row.error_message) == ("flow.http_status", "«api.example.com» answered 503, so it stopped.")
+    assert (row.error_code, row.error_message) == ("flow.http_status", "“api.example.com” answered 503, so it stopped.")
 
 
 def test_a_run_kept_before_its_reason_had_a_name_still_says_something():
@@ -172,7 +172,8 @@ AT_AN_ACTION = {
         "es": "{} necesita a una persona delante: una automatización no puede hacerlo.",
     },
 }
-CREATE_A_TASK = {"en": "«Create a task»", "es": "«Crear una tarea»"}
+CREATE_A_TASK = {"en": "“Create a task”", "es": "«Crear una tarea»"}
+GONE = {"en": "“gone.thing.make”", "es": "«gone.thing.make»"}
 
 
 @pytest.mark.parametrize("language", ["en", "es"])
@@ -183,7 +184,7 @@ def test_a_stop_at_an_action_names_it_as_permissions_and_try_name_it(key, langua
         gone = queries.reasons.say({"key": key, "values": {"name": "gone.thing.make"}})
     assert named == AT_AN_ACTION[key][language].format(CREATE_A_TASK[language])
     # An action that no longer exists is said as it was kept.
-    assert gone == AT_AN_ACTION[key][language].format("«gone.thing.make»")
+    assert gone == AT_AN_ACTION[key][language].format(GONE[language])
 
 
 def test_a_call_it_was_not_allowed_to_make_names_its_address():

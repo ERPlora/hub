@@ -179,7 +179,7 @@ def test_a_category_the_loading_business_does_not_have_is_left_out_and_told(ctx,
 
     assert the_page(ctx)["content"]["catalog"]["category_ids"] == []
     assert site_part(report)["created"] == 1
-    assert [problem for problem in site_part(report)["problems"] if "«Hair»" in problem] == site_part(report)["problems"]
+    assert [problem for problem in site_part(report)["problems"] if "“Hair”" in problem] == site_part(report)["problems"]
     assert len(site_part(report)["problems"]) == 1
 
 
