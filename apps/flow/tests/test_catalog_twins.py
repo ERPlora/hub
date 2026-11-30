@@ -34,6 +34,7 @@ def test_the_person_who_does_a_task_is_one_datum_by_their_name_or_by_their_id():
         ("task.task.complete", "task", "id"),
         ("customer.customer.detail", "customer", "id"),
         ("inventory.product.update", "product", "id"),
+        ("modifier.link.detach", "product", "product_id"),
         ("appointment.appointment.confirm", "number", "id"),
         ("invoice.invoice.get", "number", "invoice_id"),
         ("whatsapp_inbox.conversation.flag", "conversation", "id"),
