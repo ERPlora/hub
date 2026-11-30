@@ -6,10 +6,12 @@ give them the Hub's own: what a turn offers (``relevance``), the tools (``tools`
 checks at start of what the operations declare for it (``checks``), the system message (``prompt``) with what it knows of
 the business (``business_facts``) and of its apps not on that do what was asked (``apps_not_on``), why a write failed,
 for its receipt (``failure_reason``), an edit and what the model hears once its card is answered (``edits``), the files attached for a tool
-(``attachments``), the files a read hands the person (``handed_files``), and erplora.com's gateway with the turn's
-answer as it comes (``gateway``). Importing the package loads them all, and with them their checks.
+(``attachments``), the files a read hands the person (``handed_files``), the arguments of a call as its tool takes them
+(``arguments``), and erplora.com's gateway with the turn's answer as it comes (``gateway``). Importing the package
+loads them all, and with them their checks.
 """
 
 from . import relevance as relevance, tools as tools, cards as cards, checks as checks, prompt as prompt
 from . import gateway as gateway, business_facts as business_facts, failure_reason as failure_reason
 from . import attachments as attachments, edits as edits, handed_files as handed_files, apps_not_on as apps_not_on
+from . import arguments as arguments
