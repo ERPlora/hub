@@ -1149,7 +1149,7 @@ naming them; one that is no app's: "No app has that name or id.".
 Involved: BASE-F93, BASE-F97, BASE-F18, BASE-F19, BASE-F20, BASE-F25
 
 ### BASE-F25 See an app refuse to be turned off
-<!-- from WORKBOOK.md sha256:1bde59055733 -->
+<!-- from WORKBOOK.md sha256:e79d6bfebeb3 -->
 Status: done
 Actor: administrator
 Screen: Apps
@@ -1171,10 +1171,11 @@ Steps:
 In: the running apps that need it, the reason of the app that refuses, or the business's country and the apps it
 requires.
 Out: nothing.
-If it fails: if it is asked for anyway through the assistant or the API, the hub answers the same reason and changes
-nothing. Without a reason of the app's own, the same notice says it could not be changed, with the app's name and
-what the hub answered.
-Involved: VERIFACTU-F32, BASE-F01, BASE-F14
+If it fails: if it is asked for anyway through the API, the hub answers the same reason and changes nothing. If the
+assistant is asked ("Turn VeriFactu off too"), no confirmation card shows: the assistant says that same reason, the
+one Apps shows below the app, without asking to type CONFIRM for something that will not be done. Without a reason
+of the app's own, the same notice says it could not be changed, with the app's name and what the hub answered.
+Involved: VERIFACTU-F32, BASE-F01, BASE-F14, BASE-F97
 
 ### BASE-F26 Understand why an app does not open
 <!-- from WORKBOOK.md sha256:2509089cfe30 -->
@@ -3072,7 +3073,7 @@ that screen tells them.
 Involved: BASE-F92, BASE-F99
 
 ### BASE-F97 Confirm an action before it runs
-<!-- from WORKBOOK.md sha256:7a1653992649 -->
+<!-- from WORKBOOK.md sha256:e32a5d6f31e0 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant confirmation card
@@ -3210,7 +3211,8 @@ Steps:
 In: the action, its data and its risk, as its app declares them; the business's currency, the one of the record it is
 done on (read as the person) and, in "What will happen", the one its app gives; the business's time zone; and, if its
 app declares it, the check it makes before the card, as the person: if it refuses the data (adding someone with a role
-the business does not have, STAFF-F01), no card shows and the assistant tells it as its error.
+the business does not have, STAFF-F01, or turning off an app that refuses, BASE-F25), no card shows and the assistant
+tells it as its error.
 Out: if accepted, the action done in its app, with the same event as if its button had been tapped.
 If it fails: an action its app refuses goes back to the assistant as an error and it tells it; the receipt reads
 "Not done, it failed: …". Data the action does not take (a country or a currency that does not exist, a value
