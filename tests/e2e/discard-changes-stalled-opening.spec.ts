@@ -10,8 +10,9 @@ import { discardChanges } from './unsaved-back-helpers';
 
 const FORM = 'inventory-category-form';
 
-/** Holds the next question's card where it is once its buttons are on screen, as a busy machine does between two
- *  frames; it goes on to its place when a pointer goes down on the page, or after 1.5 s. */
+/** Shows the next question's card frozen where it is once its buttons are on screen, as a busy machine does between
+ *  two frames, while its opening goes on underneath; it is shown in its true place again when Ionic has presented it or
+ *  when a pointer goes down on the page, whichever comes first. */
 async function stallTheQuestionsOpening(page: Page): Promise<void> {
   await page.evaluate(() => {
     const stall = (event: Event) => {
@@ -19,19 +20,20 @@ async function stallTheQuestionsOpening(page: Page): Promise<void> {
       if (!asked.classList.contains('ep-confirm-dialog')) return;
       document.removeEventListener('ionModalWillPresent', stall);
       const button = asked.querySelector('.ep-form-modal__submit') as HTMLElement;
+      const card = [...(asked.shadowRoot?.querySelectorAll<HTMLElement>('.modal-wrapper, .modal-shadow') ?? [])];
       const hold = () => {
         if (button.getBoundingClientRect().bottom > window.innerHeight - 10) {
           requestAnimationFrame(hold);
           return;
         }
-        const moving = asked.shadowRoot?.getAnimations() ?? [];
-        for (const animation of moving) animation.pause();
+        for (const part of card) part.style.setProperty('transform', getComputedStyle(part).transform, 'important');
         const goOn = () => {
           document.removeEventListener('mousedown', goOn, true);
-          for (const animation of moving) animation.finish();
+          asked.removeEventListener('ionModalDidPresent', goOn);
+          for (const part of card) part.style.removeProperty('transform');
         };
         document.addEventListener('mousedown', goOn, true);
-        setTimeout(goOn, 1500);
+        asked.addEventListener('ionModalDidPresent', goOn);
       };
       requestAnimationFrame(hold);
     };
