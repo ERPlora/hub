@@ -735,3 +735,30 @@ def test_a_confirmation_page_wraps_a_long_database_name_as_a_hubs_own_page_does(
 
     assert 'class="module aligned"' in html and f'<div class="readonly">{hub.db_name}</div>' in html
     assert "admin/css/forms.css" in html
+
+
+@pytest.mark.parametrize(
+    "action, language, days, said",
+    [
+        ("restore_from_a_copy", "es", 1, "La base de datos que tiene ahora se guarda 1 día."),
+        ("restore_from_a_copy", "es", 7, "La base de datos que tiene ahora se guarda 7 días."),
+        ("restore_from_a_copy", "en", 1, "The database it has now is kept for 1 day."),
+        ("restore_aside", "es", 1, "Copias aparte la lista, y se guarda 1 día."),
+        ("restore_aside", "en", 7, "Separate copies lists it, and it is kept for 7 days."),
+    ],
+)
+def test_its_restore_page_says_how_long_a_copy_is_kept_in_the_singular_or_the_plural(
+    client, root, monkeypatch, action, language, days, said
+):
+    monkeypatch.setattr(control_admin, "MOVED_COPY_DAYS", days)
+    hub = Hub.objects.create(slug="acme", status=Hub.Status.READY, db_name=f"hub_{uuid.uuid7().hex}")
+    a_cluster(name="restore-1", host="restore-1.example", is_open=False)
+
+    html = client.post(
+        HUBS,
+        {"action": action, "_selected_action": [str(hub.pk)]},
+        HTTP_HOST=PLATFORM,
+        HTTP_ACCEPT_LANGUAGE=language,
+    ).content.decode()
+
+    assert said in " ".join(html.split())
