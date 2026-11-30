@@ -5,7 +5,7 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { answers, ask, openPanelInSpanish, shots } from './assistant-panel';
-import { A, login } from './helpers';
+import { A, login, saveSessionForTheSweep } from './helpers';
 import { panelSpec } from './provider-helpers';
 
 panelSpec();
@@ -48,4 +48,5 @@ test('an answer that only says how a record is carries no notice; a change told 
   await expect(noticesOf(claimed)).toHaveCount(1);
   await expect(noticesOf(registered)).toHaveCount(0);
   await expect(noticesOf(deleted)).toHaveCount(0);
+  await saveSessionForTheSweep(page.context());
 });
