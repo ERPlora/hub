@@ -49,6 +49,17 @@ describe('DayBar', () => {
     expect(await left(1, 'en')).toBe('8:00 PM–11:30 PM 1 left next slot');
   });
 
+  it('says the covers and the bookings in the singular or the plural', async () => {
+    const figures = async (covers: number, reservations: number, locale: 'en' | 'es') => {
+      const s = await setup({ figures: dayOut({ covers, reservations }) }, locale);
+      return [s.text('covers'), s.text('bookings')];
+    };
+    expect(await figures(1, 1, 'es')).toEqual(['1 cubierto', '1 reserva']);
+    expect(await figures(2, 2, 'es')).toEqual(['2 cubiertos', '2 reservas']);
+    expect(await figures(1, 1, 'en')).toEqual(['1 cover', '1 booking']);
+    expect(await figures(0, 0, 'en')).toEqual(['0 covers', '0 bookings']);
+  });
+
   it('steps the day, takes a picked date and comes back to today', async () => {
     const s = await setup({ day: '2026-10-16' });
     await click(s.find('reservation-day-prev').element);

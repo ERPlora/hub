@@ -67,7 +67,13 @@ describe('countsWithoutForms', () => {
     ]);
   });
 
-  it('lets through the forms of vue-i18n and the figures that count nothing', () => {
+  it('names a message that is only a word in the plural, the noun of a figure painted beside it', () => {
+    const en = catalogue({ 'a.day.covers': 'covers', 'a.day.bookings': 'bookings', 'a.day.half': 'guest | guests' });
+    const es = catalogue({ 'a.day.covers': 'cubiertos', 'a.day.bookings': 'reservas', 'a.day.half': 'comensales' });
+    expect(countsWithoutForms(en, es)).toEqual(['a.day.covers: cubiertos', 'a.day.bookings: reservas', 'a.day.half: comensales']);
+  });
+
+  it('lets through the forms of vue-i18n, a pair of messages one and many, and what counts nothing', () => {
     const messages = {
       forms: ['{n} row | {n} rows', '{n} fila | {n} filas'],
       same: ['{n} created | {n} created', '{n} creada | {n} creadas'],
@@ -80,6 +86,14 @@ describe('countsWithoutForms', () => {
       label: ['People with this role: {n}', 'Personas con este rol: {n}'],
       unit: ['{n} min', '{n} min'],
       seats: ['{count} pax', '{count} pax'],
+      word: ['cover | covers', 'cubierto | cubiertos'],
+      weekday: ['Monday', 'lunes'],
+      title: ['Bookings', 'Reservas'],
+      roles: ['the managers', 'los responsables'],
+      'entity.one': ['alias', 'alias'],
+      'entity.many': ['aliases', 'alias'],
+      'units.days.one': ['day', 'día'],
+      'units.days.many': ['days', 'días'],
     };
     const en = catalogue(Object.fromEntries(Object.entries(messages).map(([key, [english]]) => [key, english])));
     const es = catalogue(Object.fromEntries(Object.entries(messages).map(([key, [, spanish]]) => [key, spanish])));
