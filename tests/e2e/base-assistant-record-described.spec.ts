@@ -20,10 +20,10 @@ const CLAIMED_NOTICE = 'El asistente ha dicho que hizo un cambio, pero no se eje
 
 const noticesOf = (answer: Locator): Locator => answer.locator('[data-testid^="assistant-notice-"]');
 
-/** Asks with `said` as the answer and returns that answer's row (bubble and notices). */
+/** Asks with `said` as the answer and returns that answer's row (bubble and notices), found again by its words. */
 async function answered(page: Page, question: string, said: string[]): Promise<Locator> {
   await ask(page, `${question} E2E-OFFER ${said.join(' | ')}`);
-  const answer = answers(page).last();
+  const answer = answers(page).filter({ hasText: said[0] }).last();
   for (const line of said) await expect(answer).toContainText(line);
   return answer;
 }
@@ -44,8 +44,8 @@ test('an answer that only says how a record is carries no notice; a change told 
 
   // The notices stay with their message: after reloading, still only the claim carries one.
   await page.reload();
-  const saying = (text: string): Locator => answers(page).filter({ hasText: text }).last();
-  await expect(noticesOf(saying(CLAIMED))).toHaveCount(1);
-  await expect(noticesOf(saying(REGISTERED[0]))).toHaveCount(0);
-  await expect(noticesOf(saying(DELETED))).toHaveCount(0);
+  await expect(claimed).toBeVisible();
+  await expect(noticesOf(claimed)).toHaveCount(1);
+  await expect(noticesOf(registered)).toHaveCount(0);
+  await expect(noticesOf(deleted)).toHaveCount(0);
 });
