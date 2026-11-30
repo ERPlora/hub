@@ -92,7 +92,7 @@ describe('SystemDeviceNotices — the notices of this device, in System', () => 
     await m.wrapper.get(OPEN_SETTINGS).trigger('click');
     await flush();
     expect(bridge.invoke).toHaveBeenCalledWith(OPEN);
-    expect(m.wrapper.get(CARD).exists()).toBe(true);
+    expect(m.wrapper.find(CARD).exists()).toBe(true);
   });
 
   it('where the settings cannot be opened, says where to go instead of staying silent', async () => {
