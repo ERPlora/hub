@@ -256,13 +256,12 @@ def app_get(ctx: OperationContext, data: AppRefIn) -> dict:
 )
 def check_disable(ctx: OperationContext, data: AppRefIn) -> dict:
     """BASE-F25: the app ``base.app.disable`` would turn off, refused as it refuses one that won't go off
-    (``refuse_off``), so no card asks the person a yes the hub would not honour. One already off goes through: turning
-    it off changes nothing."""
+    (``refuse_off``), so no card asks the person a yes the hub would not honour. One already off goes through: no app
+    refuses while off, and turning it off changes nothing."""
     hub = Hub.objects.filter(slug=ctx.scope.key).first()
     config = find_app(data.app, demo=bool(hub and hub.is_demo), language=ctx.language)
-    current = activation.states_of(ctx.scope)
-    if current[config.label].wanted:
-        refuse_off(ctx, config.label, current, activation.module_graph(), hub.country if hub else "")
+    country = hub.country if hub else ""
+    refuse_off(ctx, config.label, activation.states_of(ctx.scope), activation.module_graph(), country)
     with translation.override(ctx.language):
         return {"id": config.label, "name": str(config.verbose_name)}
 
