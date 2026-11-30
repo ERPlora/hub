@@ -502,8 +502,11 @@ msgstr ""
 
 #: ws_print/protocol.py:101
 #, python-format
-msgid "No hello within %(seconds)s seconds."
-msgstr "No ha llegado el hello en %(seconds)s segundos."
+msgid "No hello within %(seconds)s second."
+msgid_plural "No hello within %(seconds)s seconds."
+msgstr[0] "No ha llegado el hello en %(seconds)s segundo."
+msgstr[1] "No ha llegado el hello en %(seconds)s segundos."
+msgstr[2] "No ha llegado el hello en %(seconds)s segundos."
 
 #: ws_print/protocol.py:127
 msgid "Say hello with a deviceId before draining."
@@ -518,9 +521,11 @@ msgstr ""
 
 #: ws_print/protocol.py:196
 #, python-format
-msgid "A frame of %(size)s bytes is over this channel's cap of %(cap)s bytes."
-msgstr ""
-"Un mensaje de %(size)s bytes supera el tope de este canal, %(cap)s bytes."
+msgid "A frame of %(size)s byte is over this channel's cap of %(cap)s bytes."
+msgid_plural "A frame of %(size)s bytes is over this channel's cap of %(cap)s bytes."
+msgstr[0] "Un mensaje de %(size)s byte supera el tope de este canal, %(cap)s bytes."
+msgstr[1] "Un mensaje de %(size)s bytes supera el tope de este canal, %(cap)s bytes."
+msgstr[2] "Un mensaje de %(size)s bytes supera el tope de este canal, %(cap)s bytes."
 
 #: ws_print/protocol.py:205
 msgid "This channel speaks hello, claim, done, failed and beat."
@@ -1346,8 +1351,11 @@ msgstr "Ese PIN ya lo tiene otra persona activa: elige otro."
 
 #: services.py:1189
 #, python-format
-msgid "The PIN must have %(length)s digits."
-msgstr "El PIN debe tener %(length)s dígitos."
+msgid "The PIN must have %(length)s digit."
+msgid_plural "The PIN must have %(length)s digits."
+msgstr[0] "El PIN debe tener %(length)s dígito."
+msgstr[1] "El PIN debe tener %(length)s dígitos."
+msgstr[2] "El PIN debe tener %(length)s dígitos."
 
 #: services.py:1190
 msgid "The PIN takes digits only."
@@ -2140,8 +2148,11 @@ msgstr "Este archivo no es una imagen %(type)s."
 
 #: public_images.py
 #, python-format
-msgid "The image may be %(side)s pixels a side at most."
-msgstr "La imagen puede medir %(side)s píxeles por lado como mucho."
+msgid "The image may be %(side)s pixel a side at most."
+msgid_plural "The image may be %(side)s pixels a side at most."
+msgstr[0] "La imagen puede medir %(side)s píxel por lado como mucho."
+msgstr[1] "La imagen puede medir %(side)s píxeles por lado como mucho."
+msgstr[2] "La imagen puede medir %(side)s píxeles por lado como mucho."
 
 #: blueprint/archive.py
 msgid "The file holds a photo that is not a WebP image of up to 2 MB, so it cannot be read."
@@ -2774,8 +2785,11 @@ msgstr "Dígitos del PIN"
 
 #, python-format
 msgctxt "pin pad"
-msgid "%(n)s digits"
-msgstr "%(n)s dígitos"
+msgid "%(n)s digit"
+msgid_plural "%(n)s digits"
+msgstr[0] "%(n)s dígito"
+msgstr[1] "%(n)s dígitos"
+msgstr[2] "%(n)s dígitos"
 
 msgctxt "base"
 msgid "Once on"
