@@ -76,7 +76,7 @@ for (const language of ['es', 'en'] as const) {
 
 const ONE_PREFERENCE = {
   es: { open: openPanelInSpanish, line: 'Cambiar en Mi perfil: Tamaño de la interfaz: 110%' },
-  en: { open: openPanelAtTheDesk, line: 'Change in My profile: Interface scale: 110%' },
+  en: { open: openPanelAtTheDesk, line: 'Change in My profile: Interface size: 110%' },
 };
 const SIZES = [...VIEWPORTS, { label: '1280x720', width: 1280, height: 720 }];
 for (const language of ['es', 'en'] as const) {
