@@ -206,7 +206,7 @@ describe('FlowEditor: a saved automation', () => {
   });
 
   it('the four tabs: Steps, Try it, Permissions and History', async () => {
-    const s = await setup({ flow: FLOW, initial: fromFlow(FLOW) }, { '/api/flow/flows/test': [200, { sample: { found: false, event: '', at: null, payload: {} }, starts: true, trigger_failed: [], steps: [] }] });
+    const s = await setup({ flow: FLOW, initial: fromFlow(FLOW) }, { '/api/flow/flows/test': [200, { sample: { found: false, event: '', at: null, payload: {}, amounts: {} }, starts: true, trigger_failed: [], steps: [] }] });
     await click(s.find('flow-editor-test').element);
     expect(s.wrapper.findComponent(TestPanel).props()).toMatchObject({ flowId: 'f1' });
     await ionValue(s.find('flow-editor-tabs').element, 'permissions');
