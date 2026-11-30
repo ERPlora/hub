@@ -425,7 +425,7 @@ that same reason, never with "does not exist".
 Involved: FLOW-F21, FLOW-F22, FLOW-F15
 
 ### FLOW-F11 Add, order and fill in the steps
-<!-- from WORKBOOK.md sha256:07032d19f9ef -->
+<!-- from WORKBOOK.md sha256:0b2c6bb1822c -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -440,10 +440,12 @@ Steps:
      "Create a task", "Write a note on a customer"…, with the name of its app under each one and never its
      code) and "With this information": a field for each piece of data the action asks for (the required
      ones marked) and **Add information** for the optional ones, each one only once. A record the action
-     takes by its id or by the words it is said by (the project and the parent task of "Create a task", the
-     customer of an appointment, the cash session) is a single field with its name ("Project"): what is
-     typed ("Marketing") counts as its name, its code or its number, and a piece of data inserted alone that
-     is an id (the customer of the event, the one a step before found) counts as the record by its id.
+     takes by its id or by the words it is said by (the project, the parent task and the person who does it
+     in "Create a task", the task of "Complete a task", the customer of an appointment, the invoice by its
+     number, the cash session) is a single field with the name of its words ("Project", "Who does it",
+     "Task", never "Id"): what is typed ("Marketing") counts as its name, its code or its number, and a
+     piece of data inserted alone that is an id (the customer of the event, the one a step before found)
+     counts as the record by its id, without the field changing its name.
    - **Look something up**: "What to look up" (a query of the active apps, chosen the same way: "Look for
      WhatsApp conversations", with "WhatsApp inbox" under it), its data and "What to keep"
      ("The first row it finds, field by field" or "Only how many there are"). If it finds nothing, the

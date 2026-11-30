@@ -88,7 +88,9 @@ class RuleListIn(PageIn):
 
 class RuleRefIn(In):
     id: UUID | None = Field(None, title=DISCOUNT_RULE, description=D_RULE_ID, json_schema_extra=A_RULE)
-    rule: Said | None = Field(None, validate_default=True, title=DISCOUNT_RULE, description=D_RULE)
+    rule: Said | None = Field(
+        None, validate_default=True, title=DISCOUNT_RULE, description=D_RULE, json_schema_extra={"name_of": "id"}
+    )
 
     @field_validator("rule")
     @classmethod

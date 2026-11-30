@@ -2,44 +2,51 @@
 import { describe, expect, it } from 'vitest';
 
 import type { FieldOut } from '../operations/catalog';
-import { offeredFields, paramsWith } from './twins';
+import { entryName, offeredFields, paramsWith } from './twins';
 
-const field = (name: string, required = false, type = 'string'): FieldOut => ({ name, type, required, description: '', choices: [] });
+const field = (name: string, { required = false, type = 'string', by_id = null as string | null } = {}): FieldOut => ({ name, type, required, description: '', choices: [], by_id });
 
+// The catalog names, beside the words of a record, the datum that takes it by its id (`by_id`).
 const CREATE_TASK: FieldOut[] = [
-  field('title', true),
-  field('priority', false, 'choice'),
-  field('project_id', false, 'uuid'),
-  field('project'),
-  field('parent_id', false, 'uuid'),
-  field('parent'),
+  field('title', { required: true }),
+  field('priority', { type: 'choice' }),
+  field('project_id', { type: 'uuid' }),
+  field('project', { by_id: 'project_id' }),
+  field('parent_id', { type: 'uuid' }),
+  field('parent', { by_id: 'parent_id' }),
+  field('assigned_to_id', { type: 'uuid' }),
+  field('assignee', { by_id: 'assigned_to_id' }),
   field('description'),
 ];
+
+const COMPLETE_TASK: FieldOut[] = [field('id', { type: 'uuid' }), field('task', { by_id: 'id' })];
 
 const names = (fields: readonly FieldOut[]): string[] => fields.map((one) => one.name);
 
 describe('«Add information»', () => {
   it('offers a record the action takes by its id or by its words once, by its words (hub#2729)', () => {
-    expect(names(offeredFields(CREATE_TASK, { title: 'Hi' }))).toEqual(['priority', 'project', 'parent', 'description']);
+    expect(names(offeredFields(CREATE_TASK, { title: 'Hi' }))).toEqual(['priority', 'project', 'parent', 'assignee', 'description']);
+  });
+
+  it('offers once a record whose words are not named after its id: the task by «id» or «task», the person by «assigned_to_id» or «assignee» (hub#2884)', () => {
+    expect(names(offeredFields(COMPLETE_TASK, {}))).toEqual(['task']);
+    expect(names(offeredFields(CREATE_TASK, { title: 'Hi' }))).not.toContain('assigned_to_id');
   });
 
   it('no longer offers a record that already has a value, whichever of the two holds it', () => {
-    expect(names(offeredFields(CREATE_TASK, { title: 'Hi', project_id: 'input.project_id', parent: 'Opening' }))).toEqual(['priority', 'description']);
+    expect(names(offeredFields(CREATE_TASK, { title: 'Hi', project_id: 'input.project_id', parent: 'Opening', assigned_to_id: 'input.member_id' }))).toEqual(['priority', 'description']);
+    expect(names(offeredFields(COMPLETE_TASK, { id: 'steps.s1.id' }))).toEqual([]);
   });
 
   it('offers a list of records once too: the services by their names or by their ids', () => {
-    const slots = [field('service_ids', false, 'array'), field('services', false, 'array'), field('starts_at', false, 'date-time')];
+    const slots = [field('service_ids', { type: 'array' }), field('services', { type: 'array', by_id: 'service_ids' }), field('starts_at', { type: 'date-time' })];
     expect(names(offeredFields(slots, {}))).toEqual(['services', 'starts_at']);
   });
 
-  it('keeps apart two data that only look alike: one the action requires is no alternative to the other', () => {
-    const both = [field('event_id', true, 'uuid'), field('event', true), field('note')];
-    expect(names(offeredFields(both, { event_id: '', event: '' }))).toEqual(['note']);
-    expect(paramsWith(both, { event_id: '', event: 'Gala' }, { name: 'event_id', value: 'input.event_id' })).toEqual({ event_id: 'input.event_id', event: 'Gala' });
-    const tableRequired = [field('table', true), field('table_id', false, 'uuid')];
-    expect(paramsWith(tableRequired, { table: '' }, { name: 'table', value: 'input.table_id' })).toEqual({ table: 'input.table_id' });
-    const idRequired = [field('table'), field('table_id', true, 'uuid')];
-    expect(paramsWith(idRequired, { table_id: '' }, { name: 'table_id', value: 'Terrace' })).toEqual({ table_id: 'Terrace' });
+  it('keeps apart what the catalog does not pair, however alike their names', () => {
+    const apart = [field('table'), field('table_id', { type: 'uuid' }), field('note')];
+    expect(names(offeredFields(apart, {}))).toEqual(['table', 'table_id', 'note']);
+    expect(paramsWith(apart, { table: '' }, { name: 'table', value: 'input.table_id' })).toEqual({ table: 'input.table_id' });
   });
 });
 
@@ -55,26 +62,44 @@ describe('the value of a record said two ways', () => {
     expect(paramsWith(CREATE_TASK, params, { name: 'project', value: 'input.project_id' })).toEqual({ title: 'Hi', project_id: 'input.project_id' });
     expect(paramsWith(CREATE_TASK, params, { name: 'project', value: 'steps.s1.id' })).toEqual({ title: 'Hi', project_id: 'steps.s1.id' });
     expect(paramsWith(CREATE_TASK, params, { name: 'project', value: 'steps.s1.item.project_id' })).toEqual({ title: 'Hi', project_id: 'steps.s1.item.project_id' });
+    expect(paramsWith(COMPLETE_TASK, { task: '' }, { name: 'task', value: 'steps.s1.id' })).toEqual({ id: 'steps.s1.id' });
+    expect(paramsWith(CREATE_TASK, { title: 'Hi', assignee: '' }, { name: 'assignee', value: 'input.member_id' })).toEqual({ title: 'Hi', assigned_to_id: 'input.member_id' });
   });
 
   it('keeps a datum inserted alone that is not an id as the record by its words', () => {
     expect(paramsWith(CREATE_TASK, params, { name: 'project', value: 'steps.s1.name' })).toEqual({ title: 'Hi', project: 'steps.s1.name' });
     expect(paramsWith(CREATE_TASK, params, { name: 'project', value: 'input.paid' })).toEqual({ title: 'Hi', project: 'input.paid' });
+    expect(paramsWith(COMPLETE_TASK, { task: '' }, { name: 'task', value: 'Call the bank' })).toEqual({ task: 'Call the bank' });
   });
 
   it('goes back to its words when the id is taken out, and never keeps the two', () => {
     const byId = { title: 'Hi', project_id: 'input.project_id' };
     expect(paramsWith(CREATE_TASK, byId, { name: 'project_id', value: '' })).toEqual({ title: 'Hi', project: '' });
     expect(paramsWith(CREATE_TASK, { ...byId, project: 'Marketing' }, { name: 'project', value: 'Sales' })).toEqual({ title: 'Hi', project: 'Sales' });
+    expect(paramsWith(COMPLETE_TASK, { id: 'steps.s1.id' }, { name: 'id', value: '' })).toEqual({ task: '' });
   });
 
   it('keeps a list of ids inserted alone as the records by their ids', () => {
-    const slots = [field('service_ids', false, 'array'), field('services', false, 'array')];
+    const slots = [field('service_ids', { type: 'array' }), field('services', { type: 'array', by_id: 'service_ids' })];
     expect(paramsWith(slots, { services: '' }, { name: 'services', value: 'steps.s1.service_ids' })).toEqual({ service_ids: 'steps.s1.service_ids' });
   });
 
   it('sets any other datum as it is', () => {
     expect(paramsWith(CREATE_TASK, params, { name: 'priority', value: 'high' })).toEqual({ title: 'Hi', project: '', priority: 'high' });
     expect(paramsWith(CREATE_TASK, params, { name: 'unknown_id', value: 'input.id' })).toEqual({ title: 'Hi', project: '', unknown_id: 'input.id' });
+  });
+});
+
+describe('the name a datum is painted by', () => {
+  it('is that of its words for a record kept by its id: the task by its id is still «Task» (hub#2884)', () => {
+    expect(entryName(COMPLETE_TASK, 'id')).toBe('task');
+    expect(entryName(CREATE_TASK, 'assigned_to_id')).toBe('assignee');
+    expect(entryName(CREATE_TASK, 'project_id')).toBe('project');
+  });
+
+  it('is its own for any other datum', () => {
+    expect(entryName(CREATE_TASK, 'task')).toBe('task');
+    expect(entryName(CREATE_TASK, 'priority')).toBe('priority');
+    expect(entryName(COMPLETE_TASK, 'unknown')).toBe('unknown');
   });
 });
