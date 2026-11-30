@@ -2578,7 +2578,7 @@ If it fails: whatever erplora.com says.
 Involved: BASE-F82, BASE-F13, BASE-F130
 
 ### BASE-F127 Make a role of your own from another
-<!-- from WORKBOOK.md sha256:46b2a5c91b8f -->
+<!-- from WORKBOOK.md sha256:b0e382fa3005 -->
 Status: done
 Actor: owner, administrator
 Screen: Employees · Roles; Assistant
@@ -2593,7 +2593,8 @@ Steps:
      in "Role in this business", or by asking the assistant. From then on it does not change with the role it came
      from.
   5. It is also asked of the assistant: "create the role Cashier from Employee", with a description if wanted. The card
-     says "Based on: Employee" and "Name: Cashier", and once accepted it is made the same way.
+     says the new role first and then the one it comes from, "Create in Employees: Cashier · Based on: Employee", and
+     once accepted it is made the same way.
 In: the role it comes from, the name (up to 80 letters) and, if wanted, the description.
 Out: the business's own role. Event `base.role.created`. It never leaves the business: erplora.com does not know it.
 If it fails: without a name, "Create role" cannot be pressed (the assistant and the API: "Give the role a name."); with
@@ -3072,7 +3073,7 @@ that screen tells them.
 Involved: BASE-F92, BASE-F99
 
 ### BASE-F97 Confirm an action before it runs
-<!-- from WORKBOOK.md sha256:7a1653992649 -->
+<!-- from WORKBOOK.md sha256:2585e2f8670e -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant confirmation card
@@ -3081,10 +3082,13 @@ Steps:
      the action needs and the person has not said, the assistant looks up with its tools; if none gives it, it asks
      for it in one short question and never makes it up ("Which tax do you sell it with?"), and if the request fits
      several records, it asks which one. It never asks in its text whether to go ahead: the card asks that.
-  2. Before doing it, "Run this action?" shows over everything, with the action, the app and its first data in one line,
-     for example "Create in Services: Haircut · Price: €15.00 · Duration (minutes): 30". The first, what the action
-     touches (its record or its name), shows by its value alone when it reads on its own (a name, a record, a date or
-     records by their names); each datum after it, and a figure, an amount, a yes or a no or a value of a closed list in
+  2. Before doing it, "Run this action?" shows over everything, with the action, the app and every datum it sends in
+     one line, also the ones the assistant chose without asking, for example "Create in Services: Haircut · Price:
+     €15.00 · Duration (minutes): 30" or "Create in Inventory: Tarta de la abuela QA · Price: €5.50 · Tax category:
+     Restaurant — food · 10% · Categories: Postres". The first, what the action touches (its record or its name), shows
+     by its value alone when it reads on its own (a name, a record, a date or records by their names); when creating,
+     it is the name of the new one, never another record of its kind, which would read as the new one: "Create in
+     Employees: Cashier · Based on: Employee". Each datum after it, and a figure, an amount, a yes or a no or a value of a closed list in
      first place, carries the name of its datum in front, the same as on its screen, because alone it does not say what
      it is: "Change in Services: Highlights · Minimum price: €65.00", never "Highlights · €65.00", which reads the same
      as its price; "Change in My profile: Interface scale: 110%" and "Change in Time clock: Allowed radius (m): 50 m",

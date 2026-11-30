@@ -1,7 +1,7 @@
 """The assistant's card for a person's weekly schedule (``staff.schedule.create`` and ``staff.schedule.update``): whose it
 is and its week first, each run of days in a row with the same hours on one line with those hours, as the write keeps
-them: a day without its hours, with the business's default working day (``apps.staff.workday``). A normal card's line
-shows only its first three data, and a week said as a list of days showed only how many it had."""
+them: a day without its hours, with the business's default working day (``apps.staff.workday``). A week said as a
+list of days would show only how many it has."""
 
 from django.utils import translation
 from live import assistant as shared

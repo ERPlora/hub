@@ -151,8 +151,8 @@ for (const language of ['es', 'en'] as const) {
     await page.setViewportSize({ width: 1440, height: 900 });
     await cancel(page);
 
-    // «Bloquea la tarde de Ana»: the professional by their name. A write that is not dangerous goes in one line, its
-    // first three data (@erplora/ui ``cardLine``): whose the block is, its start and end as one period, and what it is
+    // «Bloquea la tarde de Ana»: the professional by their name. A write that is not dangerous goes in one line
+    // (@erplora/ui ``cardLine``), first whose the block is, its start and end as one period, and what it is
     // (hub#2347).
     const blocking = await datumOf(
       page,

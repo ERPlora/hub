@@ -1,6 +1,6 @@
 """The assistant's card for an automation, a draft (``flow.draft.propose``) or a new one (``flow.flow.create``): its
 name, when it starts and each step, in the words the Automations list and editor say them (``phrasing``), never the
-codes of its definition. A normal card's line shows only its first three data."""
+codes of its definition."""
 
 from django.utils.translation import gettext, gettext_noop
 from live.context import OperationContext

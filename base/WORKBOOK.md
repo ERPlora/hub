@@ -2481,7 +2481,8 @@ Pasos:
   4. Sale al momento en **Empleados › Roles**, con «Propio» y nadie en él; se da a una persona en su ficha, en «Rol en
      este negocio», o pidiéndoselo al asistente. Desde entonces no cambia con el rol del que salió.
   5. También se pide al asistente: «crea el rol Cajero a partir de Empleado», con una descripción si se quiere. La
-     tarjeta dice «A partir de: Empleado» y «Nombre: Cajero», y al aceptarla queda creado igual.
+     tarjeta dice primero el rol nuevo y después de cuál parte, «Crear en Empleados: Cajero · A partir de: Empleado», y
+     al aceptarla queda creado igual.
 Entra: el rol del que parte, el nombre (hasta 80 letras) y, si se quiere, la descripción.
 Sale: el rol propio del negocio. Evento `base.role.created`. No sale del negocio: erplora.com no lo conoce.
 Si falla: sin nombre, «Crear rol» no se puede pulsar (el asistente y la API: «Ponle nombre al rol.»); con el nombre de otro rol propio, sin contar mayúsculas, «Ya hay un rol
@@ -2960,10 +2961,13 @@ Pasos:
      necesita y la persona no ha dicho, el asistente lo busca con sus herramientas; si ninguna lo da, se lo pregunta
      en una sola pregunta corta y nunca se lo inventa («¿Con qué impuesto lo vendes?»), y si la petición vale para
      varios registros, le pregunta cuál. Nunca pregunta en su texto si sigue adelante: eso lo pregunta la tarjeta.
-  2. Antes de hacerlo sale, encima de todo, «¿Ejecutar esta acción?» con la acción, la app y sus primeros datos en una
-     línea, por ejemplo «Crear en Servicios: Corte · Precio: 15,00 € · Duración (minutos): 30». El primero, lo que la
-     acción toca (su registro o su nombre), sale solo por su valor cuando se entiende solo (un nombre, un registro, una
-     fecha o unos registros por su nombre); cada dato detrás, y una cifra, un importe, un sí o un no o un valor de una
+  2. Antes de hacerlo sale, encima de todo, «¿Ejecutar esta acción?» con la acción, la app y todos los datos que manda
+     en una línea, también los que el asistente eligió sin preguntar, por ejemplo «Crear en Servicios: Corte · Precio:
+     15,00 € · Duración (minutos): 30» o «Crear en Inventario: Tarta de la abuela QA · Precio: 5,50 € · Categoría
+     fiscal: Restauración — comida · 10 % · Categorías: Postres». El primero, lo que la acción toca (su registro o su
+     nombre), sale solo por su valor cuando se entiende solo (un nombre, un registro, una fecha o unos registros por su
+     nombre); en un alta es el nombre de lo nuevo, nunca otro registro de su clase, que se leería como el nuevo: «Crear
+     en Empleados: Cajero · A partir de: Empleado». Cada dato detrás, y una cifra, un importe, un sí o un no o un valor de una
      lista cerrada en primer lugar, lleva delante el nombre de su dato, el mismo que en su pantalla, porque suelto no
      dice qué es: «Cambiar en Servicios: Mechas · Precio mínimo: 65,00 €», nunca «Mechas · 65,00 €», que se lee igual
      que su precio; «Cambiar en Mi perfil: Tamaño de la interfaz: 110%» y «Cambiar en Control horario: Radio permitido
