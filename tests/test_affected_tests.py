@@ -2,18 +2,29 @@
 
 Each test builds a small repository of its own with real git: a platform folder, five apps that require or import one
 another, and a branch that changes some of their files. The script runs in it as test.yml's selection job runs it, and
-the test reads what it hands to the python job (the test paths and the shards) and what it says in the log.
+the test reads what it hands to the python job (the test paths and the shards) and what it says in the log. The last
+ones read the Hub itself: every test outside the apps whose code reaches one of the Hub's collections of every app, by
+whatever import, is one the script runs when a branch changes an app.
 """
 
+import ast
+import functools
+import importlib
 import importlib.util
+import inspect
 import json
 import subprocess
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
+from django.conf import settings as django_settings
+from django.test import override_settings
+from django.utils.functional import LazyObject
 
-SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "affected_tests.py"
+ROOT = Path(__file__).resolve().parent.parent
+SCRIPT = ROOT / "scripts" / "affected_tests.py"
 WHOLE_SUITE = {"paths": "", "shards": [1, 2, 3]}
 #: The apps of every repository: what each one requires and the other apps its tests import.
 APPS = {
@@ -39,7 +50,50 @@ WORKBOOK_TESTS = [
     "tests/test_qa_coverage.py", "tests/test_workbook_only_useful.py", "tests/test_workbook_page_quotes.py",
     "tests/test_workbook_translations.py",
 ]
-READERS = sorted({*SIZE_TESTS, *E2E_TESTS, *WORKBOOK_TESTS})
+#: This module, which checks that the selection chooses every test outside the apps that walks every app.
+SELECTION_TESTS = ["tests/test_affected_tests.py"]
+READERS = sorted({*SIZE_TESTS, *E2E_TESTS, *WORKBOOK_TESTS, *SELECTION_TESTS})
+#: Tests outside the apps whose own code walks every app at once, each through one of the Hub's collections of them.
+EVERY_APP = {
+    "operations": "from live.operations import registry\n\n\ndef test_it():\n    assert sorted(registry)\n",
+    "operations-among-others-renamed": (
+        "from live.operations import (\n    Operation,\n    registry as operations,\n)\n\n\n"
+        "def test_it():\n    assert Operation and operations\n"
+    ),
+    "operations-through-their-module": "import live.operations as ops\n\n\ndef test_it():\n    assert ops.registry\n",
+    "operations-inside-a-test": "def test_it():\n    from live.operations import registry\n\n    assert registry\n",
+    "app-configs": (
+        "from django.apps import apps as django_apps\n\n\ndef test_it():\n    assert django_apps.get_app_configs()\n"
+    ),
+    "models": "from django.apps import apps\n\n\ndef test_it():\n    assert apps.get_models()\n",
+    "live-app-configs": (
+        "from live.meta import all_live_app_configs\n\n\ndef test_it():\n    assert all_live_app_configs()\n"
+    ),
+    "api": "from config.api import api\n\n\ndef test_it():\n    assert api.get_openapi_schema()\n",
+    "api-through-its-module": "from config import api\n\n\ndef test_it():\n    assert api.api.urls\n",
+    "installed-apps": "from django.conf import settings\n\n\ndef test_it():\n    assert settings.INSTALLED_APPS\n",
+    "apps-folder": (
+        'from pathlib import Path\n\n\ndef test_it():\n    assert sorted(Path(".").glob("apps/*/WORKBOOK.md"))\n'
+    ),
+    "apps-folder-by-its-path": (
+        'from pathlib import Path\n\nAPPS = Path(__file__).parent.parent / "apps"\n\n\n'
+        'def test_it():\n    assert sorted(APPS.rglob("*.py"))\n'
+    ),
+}
+#: Tests outside the apps that read one app or none, though they name some of the same things.
+NOT_EVERY_APP = {
+    "one-app-config": 'from django.apps import apps\n\n\ndef test_it():\n    assert apps.get_app_config("sale")\n',
+    "one-operation": 'from live.operations import get\n\n\ndef test_it():\n    assert get("sale.sale.create")\n',
+    "a-registry-of-its-own": "registry = {}\n\n\ndef test_it():\n    assert not registry\n",
+    "words-only": '"""It reads the registry, get_app_configs() and INSTALLED_APPS, in words."""\n\n\n' + A_TEST,
+    "a-folder-of-its-own": 'def test_it(tmp_path):\n    (tmp_path / "apps" / "sale").mkdir(parents=True)\n',
+}
+#: The Hub's tests outside the apps that walk every app and that the merge queue saw fail on a branch whose own run had
+#: not chosen them.
+SEEN_IN_THE_MERGE_QUEUE = [
+    "base/tests/test_assistant_reads_whole.py", "base/tests/test_assistant_screen_names.py",
+    "tests/test_guardrails_api_descriptions.py",
+]
 
 
 def git(repo: Path, *args: str) -> str:
@@ -238,7 +292,8 @@ def test_an_app_s_workbook_in_either_language_runs_its_app_its_dependents_and_th
 
 def test_a_changed_test_module_outside_the_apps_runs_itself_beside_the_apps_the_branch_changes(shared):
     commit(shared, "base/tests/test_platform_1.py", "apps/table/services.py")
-    assert select(shared)[0] == {"paths": "apps/table base/tests/test_platform_1.py", "shards": [1]}
+    assert select(shared)[0] == {"paths": "apps/table base/tests/test_platform_1.py tests/test_affected_tests.py",
+                                 "shards": [1]}
 
 
 def test_a_test_module_another_file_imports_is_a_shared_helper_and_runs_the_whole_suite(shared):
@@ -248,10 +303,10 @@ def test_a_test_module_another_file_imports_is_a_shared_helper_and_runs_the_whol
     assert "tests/test_listing.py" in log and "tests/test_listing_more.py" in log
 
 
-def test_a_removed_test_module_no_file_imports_adds_nothing_to_run(shared):
+def test_a_removed_test_module_no_file_imports_runs_only_the_check_of_the_selection(shared):
     git(shared, "rm", "-q", "base/tests/test_platform_2.py")
     commit(shared, "apps/table/services.py")
-    assert select(shared)[0] == {"paths": "apps/table", "shards": [1]}
+    assert select(shared)[0] == {"paths": "apps/table tests/test_affected_tests.py", "shards": [1]}
 
 
 def test_when_a_test_that_reads_a_changed_file_is_missing_it_runs_the_whole_suite_and_warns(repo):
@@ -261,10 +316,124 @@ def test_when_a_test_that_reads_a_changed_file_is_missing_it_runs_the_whole_suit
     assert "::warning" in log and SIZE_TESTS[0] in log
 
 
-def test_every_test_the_script_runs_for_a_file_only_some_tests_read_exists_in_the_hub():
+@functools.cache
+def script():
     spec = importlib.util.spec_from_file_location("affected_tests", SCRIPT)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    named = sorted({test for _, tests in module.READ_BY for test in tests})
+    return module
+
+
+def test_every_test_the_script_runs_for_a_file_only_some_tests_read_exists_in_the_hub():
+    named = sorted({test for _, tests in script().READ_BY for test in tests})
     assert named == READERS
     assert [test for test in named if not (SCRIPT.parent.parent / test).is_file()] == []
+
+
+@pytest.mark.parametrize("source", EVERY_APP.values(), ids=EVERY_APP)
+def test_a_change_to_any_app_runs_the_tests_outside_the_apps_whose_code_walks_every_app(tmp_path, source):
+    repo = build(tmp_path, {"tests/test_every_app.py": source})
+    commit(repo, "apps/website/services.py")
+    assert select(repo)[0] == {"paths": "apps/website tests/test_every_app.py", "shards": [1]}
+
+
+@pytest.mark.parametrize("source", NOT_EVERY_APP.values(), ids=NOT_EVERY_APP)
+def test_a_test_outside_the_apps_that_reads_one_app_or_none_does_not_run_for_an_app_s_change(tmp_path, source):
+    repo = build(tmp_path, {"tests/test_one_app.py": source})
+    commit(repo, "apps/website/services.py")
+    assert select(repo)[0] == {"paths": "apps/website", "shards": [1]}
+
+
+def test_the_tests_that_walk_every_app_do_not_run_when_the_branch_changes_no_app(tmp_path):
+    repo = build(tmp_path, {**dict.fromkeys(READERS, A_TEST), "tests/test_every_app.py": EVERY_APP["operations"]})
+    commit(repo, "tests/e2e/sale-pos.spec.ts")
+    assert select(repo)[0] == {"paths": " ".join(E2E_TESTS), "shards": [1]}
+
+
+def test_when_a_test_outside_the_apps_cannot_be_read_it_runs_the_whole_suite_and_warns(tmp_path):
+    repo = build(tmp_path, {"tests/test_broken.py": "def test_it(:\n"})
+    commit(repo, "apps/website/services.py")
+    outputs, log = select(repo)
+    assert outputs == WHOLE_SUITE
+    assert "::warning" in log and "tests/test_broken.py" in log
+
+
+def attribute(owner: object, name: str) -> object:
+    """An attribute, read without running a property: a lazy object's (settings), from the object it wraps, which
+    holds it whether or not a test has overridden a setting before."""
+    if isinstance(owner, LazyObject):
+        owner = owner._wrapped
+    return inspect.getattr_static(owner, name, None)
+
+
+def running(name: str) -> object:
+    """What a dotted name is in the running Hub: its longest importable module, then its attributes; None when no
+    part of it can be imported."""
+    parts = name.split(".")
+    for cut in range(len(parts), 0, -1):
+        try:
+            module = importlib.import_module(".".join(parts[:cut]))
+        except ModuleNotFoundError:
+            continue
+        return functools.reduce(attribute, parts[cut:], module)
+    return None
+
+
+def imported(tree: ast.AST) -> dict[str, object]:
+    """What each name that a module's imports bind is in the running Hub."""
+    names = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                importlib.import_module(alias.name)
+                bound = alias.name if alias.asname else alias.name.partition(".")[0]
+                names[alias.asname or bound] = importlib.import_module(bound)
+        elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
+            names.update((alias.asname or alias.name, running(f"{node.module}.{alias.name}"))
+                         for alias in node.names if alias.name != "*")
+    return names
+
+
+def value(node: ast.AST, names: dict[str, object]) -> object:
+    """What a name or an attribute of a module's code is in the running Hub, when it starts at an import."""
+    if isinstance(node, ast.Name):
+        return names.get(node.id)
+    if isinstance(node, ast.Attribute) and (owner := value(node.value, names)) is not None:
+        return attribute(owner, node.attr)
+    return None
+
+
+def reaches(path: Path, collections: list[object]) -> bool:
+    """Whether a test module's code reaches one of the collections of every app, through any import of the Hub."""
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    names = imported(tree)
+    reached = {id(collection) for collection in collections if collection is not None}
+    return any(id(value(node, names)) in reached for node in ast.walk(tree))
+
+
+def outside_the_apps() -> Iterator[str]:
+    """Every test module of pytest's testpaths outside the apps, by its path."""
+    module = script()
+    for folder in sorted(set(module.testpaths(ROOT)) - {module.APPS}):
+        for path in sorted((ROOT / folder).rglob("*.py")):
+            if module.TEST_MODULE.fullmatch(path.name):
+                yield str(path.relative_to(ROOT))
+
+
+def test_every_collection_of_every_app_the_script_looks_for_is_one_of_the_running_hub_s():
+    assert [name for name in script().EVERY_APP if running(name) is None] == []
+
+
+def test_a_setting_overridden_by_an_earlier_test_still_lets_the_check_read_the_installed_apps():
+    with override_settings(DEBUG=True):
+        pass
+    found = running("django.conf.settings.INSTALLED_APPS")
+    assert found is not None and found is django_settings.INSTALLED_APPS
+
+
+def test_every_test_outside_the_apps_that_reaches_a_collection_of_every_app_runs_when_an_app_changes():
+    module = script()
+    collections = [running(name) for name in module.EVERY_APP]
+    reaching = {path for path in outside_the_apps() if reaches(ROOT / path, collections)}
+    assert set(SEEN_IN_THE_MERGE_QUEUE) <= reaching
+    assert sorted(reaching - module.every_app_tests(ROOT, module.testpaths(ROOT))) == []
