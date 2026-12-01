@@ -9,7 +9,7 @@
 // deleted after it.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { A, api, EMPLOYEE, login, psql, shown, testid } from './helpers';
+import { A, api, capture, EMPLOYEE, login, psql, shown, testid } from './helpers';
 import { dialog, fill, pick } from './inventory-helpers';
 import { claim, fail, flowShots, forgetDevices } from './printing-helpers';
 import { shots, stamp } from './sale-helpers';
@@ -246,8 +246,19 @@ test('PRINTING-F23: the owner tests the cash drawer from the printer’s row', a
   await login(page, A, '/printing/printers');
   const till = await byName(context, TILL);
   await printersReady(page);
-  // A row shows two buttons at most: the drawer test is one of them or an entry of its «⋮».
+  // A row shows two buttons at most: the drawer test is one of them or an entry of its «⋮», with its icon and text.
   expect(await offersRowAction(page, 'printing-printers', till.id, 'testDrawer')).toBe(true);
+  const menu = shown(page).locator(`[data-testid=printing-printers-row-${till.id}-menu]`);
+  if (await menu.isVisible()) {
+    await menu.click();
+    await expect(page.locator(`ion-popover [data-testid=printing-printers-row-${till.id}-testDrawer]`)).toContainText(/Test the drawer|Probar el cajón/);
+    // The menu fades in: the shot waits for its animations, not for a fixed time.
+    const rowMenu = page.locator('ion-popover.data-table__row-menu').last();
+    await rowMenu.evaluate((el) => Promise.all((el.shadowRoot?.getAnimations() ?? []).map((animation) => animation.finished)));
+    await capture(page, 'APP-PRINTING-PRINTING-F23-row-menu');
+    await page.keyboard.press('Escape');
+    await rowMenu.waitFor({ state: 'hidden' });
+  }
   await rowAction(page, 'printing-printers', till.id, 'testDrawer');
   await expect(toastSaying(page, new RegExp(`(Drawer test sent to the queue of|Prueba del cajón enviada a la cola de) ${TILL}`))).toBeVisible();
   const jobs = async () => (await api<{ rows: { kind: string }[] }>(context, A, 'GET', `/printing/jobs?printer_id=${till.id}`)).data.rows;
