@@ -29,7 +29,17 @@ describe('dialogUrl', () => {
       redirect_uri: 'https://erplora.com/whatsapp/return',
       state: STATE,
       display: 'popup',
-      extras: '{"setup":{}}',
+      extras: expect.any(String),
+    });
+  });
+
+  // With only `setup`, Meta's window can register a new number but rejects one already on the WhatsApp Business app.
+  it('asks Meta to onboard WhatsApp Business app users, so a number already on the app connects by scanning a code', () => {
+    const extras = new URL(dialogUrl(OPTIONS, STATE)).searchParams.get('extras');
+    expect(JSON.parse(extras ?? 'null')).toEqual({
+      setup: {},
+      featureType: 'whatsapp_business_app_onboarding',
+      sessionInfoVersion: '3',
     });
   });
 });

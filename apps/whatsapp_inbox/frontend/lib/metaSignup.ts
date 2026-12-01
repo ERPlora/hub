@@ -40,8 +40,13 @@ export function dialogUrl(options: SignupOptions, state: string): string {
     redirect_uri: options.redirect_uri,
     state,
     display: 'popup',
-    // Embedded Signup v4: what the window offers comes from the configuration, not from here.
-    extras: JSON.stringify({ setup: {} }),
+    // Embedded Signup v4 takes its products from the configuration. Onboarding WhatsApp Business app users
+    // (coexistence) is opt-in: without `featureType`, a number already on the app cannot be connected.
+    extras: JSON.stringify({
+      setup: {},
+      featureType: 'whatsapp_business_app_onboarding',
+      sessionInfoVersion: '3',
+    }),
   };
   for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
   return url.toString();
