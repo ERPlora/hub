@@ -11,8 +11,8 @@ from pydantic import Field
 from base.schemas.assistant import names
 
 
-#: A device by its name or, with none, by what it is («Chrome · macOS»), as Settings › Devices says it.
-DEVICE_NAMES = ("name", "agent")
+#: A device as Settings › Devices tells it from another (``DeviceOut.label``).
+DEVICE_NAMES = ("label",)
 
 
 
@@ -48,6 +48,10 @@ class DeviceOut(Schema):
     id: UUID
     name: str = Field(description="The one the business gave it; empty when it has none.")
     agent: str = Field(description="«Chrome · Android»: how it is recognised before it has a name.")
+    label: str = Field(
+        description="How Devices tells it apart: its name or, with none, what it is, and «The one you are using» when "
+        "it is the one in hand; empty when it has neither a name nor a browser it knows."
+    )
     mode: Literal["shared", "personal"]
     current: bool = Field(description="The one the person who asks is using.")
     in_use: bool = Field(description="It has a session open now.")

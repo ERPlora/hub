@@ -184,7 +184,9 @@ const busy = computed(() => checkout.busy.value || (charged.value !== null && !h
 const showSteps = computed(() => methodsLoaded.value && !tender.splitting.value);
 /** What the steps are mounted with, while they are. */
 const stepProps = computed(() =>
-  showSteps.value && tender.method.value && total.value ? { total: total.value, discount: discount.value, method: tender.method.value } : null,
+  showSteps.value && tender.method.value && total.value
+    ? { total: total.value, discount: discount.value, method: tender.method.value, staffId: props.staffId }
+    : null,
 );
 /** The tenders wait the first time for the steps over them: a row that came after the keypad would push it down. */
 const stepsReady = shallowRef(false);

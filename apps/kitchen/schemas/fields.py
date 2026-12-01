@@ -31,11 +31,11 @@ DISHES = gettext_noop("Dishes")
 STATION_COLOUR = gettext_noop("Station colour")
 
 # The assistant's card names the record a write acts on by these reads (base/assistant/cards.py ``REFERS``), run as whoever
-# asks, never by its id: a ticket by its number, as the «Cancel ticket …?» dialog and its sheet say it; a dish and a
+# asks, never by its id: a ticket as the board heads its card (where it goes, else its type, and «#0012»); a dish and a
 # station by their names, as the board and the stations' «Delete …?» dialog say them; a product and a category of
 # Inventory by their names, as Inventory says them; a check of Sales by its title (else its amount) and a line of it by
 # its dish, as Sales says them.
-A_TICKET = names("kitchen.ticket.get", by="ticket_id", name=("number",))
+A_TICKET = names("kitchen.ticket.get", by="ticket_id", name=("heading",))
 A_DISH = names("kitchen.item.get")
 A_STATION = names("kitchen.station.get", by="station_id")
 A_PRODUCT = names("inventory.product.get")

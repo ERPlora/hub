@@ -7,11 +7,11 @@
 // (assistant-provider.ts, `E2E-ASK <tool> <JSON>`): the SaaS must be seeded with it (README of this folder, «El
 // asistente»). Cancelled, nothing changes. What this file creates is named «E2E Tarjeta cita …» and goes away before and
 // after; the apps it turns on are turned off again.
-// flow: APPOINTMENT-F11 APPOINTMENT-F15 APPOINTMENT-F16 APPOINTMENT-F21 BASE-F97
+// flow: APPOINTMENT-F08 APPOINTMENT-F11 APPOINTMENT-F15 APPOINTMENT-F16 APPOINTMENT-F21 BASE-F97
 import { type BrowserContext, expect, test } from '@playwright/test';
 
 import { aMonday, openForACut, salonCleanUp } from './appointment-helpers';
-import { AN_ID, cardSpec, datumOf, VIEWPORTS } from './assistant-card-helpers';
+import { AN_ID, cardSpec, datumOf, literally, seenAtEachSize, VIEWPORTS } from './assistant-card-helpers';
 import { cancel, card, openPanelAtTheDesk, ownerIn } from './assistant-panel';
 import { A, api, capture, psql } from './helpers';
 import { post } from './service-helpers';
@@ -180,6 +180,13 @@ for (const language of ['es', 'en'] as const) {
     }
     await page.setViewportSize({ width: 1440, height: 900 });
     await cancel(page);
+
+    // «Márcala como terminada», with the appointment named by the number the model read in a list (hub#2654: the card
+    // said «Completar en Citas: APT-…»): whose it is, when and with whom, never the number, in every size.
+    const completing = await datumOf(page, 'appointment__appointment__complete', { number: diary.appointment.number }, 'number');
+    expect(completing.value).toBe(detail.data.label);
+    await expect(card(page)).not.toContainText(diary.appointment.number);
+    await seenAtEachSize(page, literally(detail.data.label), 'FIX-HUB-2654-CARD-RECORD-NAMES', `appointment-${language}`);
 
     // Cancelled, nothing changed: the appointment (still Ana's), the series and the block there, and no other block.
     expect(stillThere(diary)).toBe('1/1/1');

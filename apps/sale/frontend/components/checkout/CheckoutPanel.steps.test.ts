@@ -91,9 +91,14 @@ describe('CheckoutPanel: a step of another app (SALE-F39)', () => {
   it('sits between the amount and the tenders with the charge’s total, its discounts and the method chosen', async () => {
     const s = await setup({ preview: preview({ discount_amount: 300 }) });
     expect(s.params(STEPS_OP)).toEqual([{}]);
-    expect(s.find('tip-row').text()).toBe('4250/300/m-cash/false');
+    expect(s.find('tip-row').text()).toBe('4250/300/m-cash/false/me');
     await click(s.find('sale-checkout-method-m-card').element);
-    expect(s.find('tip-row').text()).toBe('4250/300/m-card/false');
+    expect(s.find('tip-row').text()).toBe('4250/300/m-card/false/me');
+  });
+
+  it('and who serves the check, whose the tip is', async () => {
+    const s = await setup({ props: { staffId: 's-bea' } });
+    expect(s.find('tip-row').text()).toMatch(/\/s-bea$/);
   });
 
   it('what it adds is said under the amount and charged on the card with the sale, apart from it and named', async () => {
@@ -149,7 +154,7 @@ describe('CheckoutPanel: a step of another app (SALE-F39)', () => {
     record.mockImplementation(() => new Promise<void>((resolve) => (recorded = resolve)));
     const s = await chargedByCard();
     expect(record).toHaveBeenCalledWith(SALE, s.body().idempotency_key);
-    expect(s.find('tip-row').text()).toBe('4250/0/m-card/true');
+    expect(s.find('tip-row').text()).toBe('4250/0/m-card/true/me');
     expect(s.wrapper.emitted('charged')).toBeUndefined();
     expect(s.wrapper.emitted('busy')?.at(-1)).toEqual([true]);
     recorded();
