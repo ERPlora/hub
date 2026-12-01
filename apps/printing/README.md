@@ -17,16 +17,18 @@ mandan el documento ya compuesto, y la app de ERPlora del dispositivo lo imprime
 
 ## Qué hace hoy
 
-- **Las impresoras** (F02–F05, F19): darlas de alta por su dirección, buscarlas desde la app del dispositivo,
-  darles su función y su perfil de impresión, probarlas con una hoja de prueba y ver su estado («Lista», «Esperando»,
+- **Las impresoras** (F02–F05, F19, F23): darlas de alta por su dirección, buscarlas desde la app del dispositivo,
+  darles su función y su perfil de impresión, probarlas con una hoja de prueba (o con la prueba por letras, para elegir
+  el juego de caracteres mirando el papel), probar su cajón y ver su estado («Lista», «Esperando»,
   «Con errores», «Inactiva») con su último error. El perfil viaja con cada trabajo hasta la app (`profile`); la
   impresora del sistema no lo usa.
 - **Los dispositivos que imprimen** (F18): se dan de alta desde el propio dispositivo con las impresoras a las
   que llega; con la app de ERPlora abierta recogen sus trabajos por `/ws/print`, los imprimen y los confirman,
-  con 5 intentos y un plazo de 90 s por entrega. Su presencia (cada 30 s) alimenta la campana.
+  con 5 intentos y un plazo de 90 s por entrega; uno cortado a medias, o sin respuesta en su plazo, queda «Desconocido»
+  y lo decide una persona. Su presencia (cada 30 s) alimenta la campana.
 - **La cola** (F01, F14, F20): las tarjetas por función en Impresoras, la tabla completa en Cola con filtros,
-  «Reintentar» y «Cancelar» con motivo, el paso «Configura la impresora» del Inicio, la fila «Nadie está
-  imprimiendo «…»» de la campana y la limpieza de lo terminado a los 30 días.
+  «Reintentar» y «Cancelar» con motivo, el paso «Configura la impresora» del Inicio, las filas «Nadie está
+  imprimiendo «…»» y «Revisa el papel de «…»» de la campana y la limpieza de lo terminado a los 30 días.
 - **Lo que piden las demás apps** (F07–F13, F17): el tique al cobrar con sus copias y el cajón si entró
   efectivo, la reimpresión como «DUPLICADO», la cuenta de la mesa, la comanda de cada estación y su
   reimpresión, la etiqueta del código de barras, el informe X/Z y la página A4 de una factura.
