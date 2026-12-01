@@ -92,11 +92,11 @@ Tips opens from the **Tips** menu. Whoever manages has **Tips**, **Distribution*
 also **My tips**; whoever cannot manage sees only **My tips**.
 
 ### "Tip" step in the Charge
-<!-- from WORKBOOK.md sha256:582768602156 -->
+<!-- from WORKBOOK.md sha256:9dc63c745f90 -->
 Inside the Sales **Charge** sheet (SALE-F39), only with tips turned on: the "Tip" row with
 the three suggestions of the chosen payment method ("3 %", "5 %", "10 %", each with its amount below),
-"Other amount" and "No tip"; the one marked by default is "No tip". Below, "For <name>" (whoever
-serves). In cash, when what is tendered exceeds the total, the "Keep the change" button. With a tip
+"Other amount" and "No tip"; the one marked by default is "No tip". Below, "For <name>": whoever
+serves the check, who the tip goes to, or "Unassigned" if they have no record in Staff. In cash, when what is tendered exceeds the total, the "Keep the change" button. With a tip
 set, "+ <tip> tip" shows below the big amount.
 
 ### Tips
@@ -146,12 +146,12 @@ an amount), which one comes marked, "Allow other amount" and "Save".
 | No permission | What they cannot do does not show; if they get there another way, "You do not have permission". |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:103ddefeaf64 -->
+<!-- from WORKBOOK.md sha256:8e91dfd31751 -->
 
 | ID | Flow | Vertical | Status |
 |---|---|---|---|
 | TIP-F01 | Set up tips | common | done |
-| TIP-F02 | Suggest the tip when charging | common | partial — "For <name>" and the tip of each payment when splitting are missing |
+| TIP-F02 | Suggest the tip when charging | common | partial — the tip of each payment when splitting is missing |
 | TIP-F03 | Record a card tip | common | done |
 | TIP-F04 | Record a cash tip | common | partial — "Keep the change" at the Charge is missing |
 | TIP-F05 | Put a tip with no ticket into the pool | restaurant | done |
@@ -188,10 +188,10 @@ the screen shows locked with "You do not have permission to change these setting
 Involved: SALE-F37
 
 ### TIP-F02 Suggest the tip when charging
-<!-- from WORKBOOK.md sha256:e0f555d19658 -->
-Status: partial — the Charge sheet shows the "Tip" row with the payment method's suggestions, charges the tip with the
-sale in a charge with a single payment method and records it with its sale, only once even if it is retried; "For <name>"
-and the tip of each payment when splitting the charge, which today is charged with no tip, are missing (hub#1500)
+<!-- from WORKBOOK.md sha256:0f558dfd2955 -->
+Status: partial — the Charge sheet shows the "Tip" row with the payment method's suggestions and who it is for, charges
+the tip with the sale in a charge with a single payment method and records it with its sale, only once even if it is
+retried; the tip of each payment when splitting the charge, which today is charged with no tip, is missing (hub#1500)
 Vertical: common
 Actor: employee, manager
 Screen: Charge
@@ -200,10 +200,13 @@ Steps:
    suggestions of the chosen payment method and their amount below. The row comes with the sheet: the payment
    methods and the keypad wait for the suggestions and do not move when they come. Without "Ask for a tip when
    charging", the sheet never shows it.
-2. Tap the one the customer says, or "Other amount" and type the amount, or "No tip". Changing the payment method
+2. Below the suggestions, "For <name>" says who the tip goes to: whoever serves the check (SALE-F16) or, with
+   "Served by me", whoever holds the session. If that person has no record in Staff, it says "Unassigned". To give it
+   to someone else, change who serves before charging.
+3. Tap the one the customer says, or "Other amount" and type the amount, or "No tip". Changing the payment method
    changes the suggestions and keeps the chosen one if it is an amount.
-3. The big amount becomes "<total> + <tip> tip" and the button, "Charge <total + tip>".
-4. Charge as always (SALE-F01, F02): by card, TIP-F03; in cash, TIP-F04. With "Split the payment"
+4. The big amount becomes "<total> + <tip> tip" and the button, "Charge <total + tip>".
+5. Charge as always (SALE-F01, F02): by card, TIP-F03; in cash, TIP-F04. With "Split the payment"
    (SALE-F03), the row shows for each payment and each one carries its own tip.
 In: the check's total, the payment method and whoever serves (SALE-F16).
 Out: the sale, the same as without a tip, and the tip saved with its sale, its payment method, its amount and the
@@ -458,12 +461,12 @@ rules and the same permissions. A tip is named by its sale ("the tip of 20261114
 name.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:01c3da0b1588 -->
+<!-- from WORKBOOK.md sha256:7c45af49c684 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
 | The tips settings | view tips | F01, F02 | `tip.settings.get` |
-| The suggestions for a charge: total, payment method and its amount | record | F02 | `tip.suggestion.get` |
+| The suggestions for a charge: total, payment method and its amount, and who the tip is for | record | F02 | `tip.suggestion.get` |
 | The tips, with search, filters and pages | view tips | F03–F06 | `tip.tip.list` |
 | One tip, by its id or by its sale's number (the active one) | view tips | F06 | `tip.tip.get` |
 | The distribution rules | manage | F08, F09 | `tip.policy.get` |

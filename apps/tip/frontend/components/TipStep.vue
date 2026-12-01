@@ -3,13 +3,14 @@
 // SALE-F39): Sales mounts it by this file's name and its contract (lib/checkout/steps.ts of Sales), so renaming it or
 // changing its props, its `update:added` or its `afterCharge` breaks the charge. With tips on, «No tip», the payment
 // method's three suggestions with the tip each comes to (the server works them out on the check's total before
-// discounts) and, if the settings allow it, «Other amount» in the platform's money field. It is `ready` once they are
-// read (or cannot be), so the sheet paints it whole with its tenders. Once the sale is charged it
+// discounts) and, if the settings allow it, «Other amount» in the platform's money field; under them, who the tip is
+// for, as the server will record it. It is `ready` once they are read (or cannot be), so the sheet paints it whole with
+// its tenders. Once the sale is charged it
 // records the tip with that sale and the payment that charged it, under the charge's attempt key and that payment's
 // position: a retry records it once.
 import { InlineFeedback, MoneyInput, moneyFieldText, parseMoney } from '@erplora/ui/components';
 import { ApiError, useLive, useLiveClient } from '@erplora/ui/sdk';
-import { IonButton, IonSpinner } from '@ionic/vue';
+import { IonButton, IonNote, IonSpinner } from '@ionic/vue';
 import { computed, shallowRef, watch } from 'vue';
 
 import { useLocale, useT } from '../../../sale/frontend/composables/useT';
@@ -27,7 +28,11 @@ const locale = useLocale();
 const business = useBusinessMoney();
 const client = useLiveClient();
 
-const read = useLive('tip.suggestion.get', () => ({ method_id: props.method.id, total: props.total + props.discount }));
+const read = useLive('tip.suggestion.get', () => ({
+  method_id: props.method.id,
+  total: props.total + props.discount,
+  ...(props.staffId ? { staff_id: props.staffId } : {}),
+}));
 const fresh = computed<SuggestionOut | undefined>(() => (read.status.value === 'live' ? read.data.value : undefined));
 const offered = computed(() => read.data.value);
 const shown = computed(() => offered.value?.enabled !== false);
@@ -62,6 +67,10 @@ const amount = computed(() => {
   return custom.value.ok ? (custom.value.cents ?? 0) : 0;
 });
 const issue = computed(() => (choice.value.kind === 'custom' && !custom.value.ok ? t('tip.step.invalid') : ''));
+const recipient = computed(() => {
+  const name = offered.value?.member_name;
+  return name ? t('tip.step.for', { name }) : t('tip.list.unassigned');
+});
 
 watch(
   [amount, issue, locale],
@@ -187,6 +196,9 @@ defineExpose({ afterCharge });
         :show-error="!!issue"
         :disabled="locked"
       />
+      <ion-note data-testid="tip-step-for">
+        {{ recipient }}
+      </ion-note>
     </template>
   </section>
 </template>

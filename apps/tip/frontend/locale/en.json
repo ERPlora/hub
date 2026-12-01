@@ -9,6 +9,7 @@
       "loading": "Loading the tips…",
       "retry": "Retry",
       "invalid": "Write the tip as an amount.",
+      "for": "For {name}",
       "notSaved": "The sale is charged, but the tip has not been saved."
     },
     "title": "Tips",

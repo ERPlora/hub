@@ -16,6 +16,7 @@ from apps.sale.models.payment_methods import PaymentMethod
 from apps.sale.queries.payment_methods import method_display_name
 from apps.sale.schemas.fields import EmptyIn
 from apps.staff.models import Member
+from apps.staff.queries.reads import live_members
 from apps.tip.models import Settings, Tip
 from apps.tip.queries.days import active_tips, business_today, day_start
 from apps.tip.schemas import (
@@ -116,7 +117,8 @@ def _tip_of(suggestion: dict, total: int) -> dict:
         },
         "description": "The tips the charge proposes for a payment method and the check's total before discounts, in "
         "cents: its three suggestions, each with the tip it comes to (a percentage rounded half up), which one comes "
-        "chosen (0: no tip) and whether another amount is allowed. With tips off, none.",
+        "chosen (0: no tip), whether another amount is allowed and who the tip goes to (whoever serves the check, else "
+        "the caller's own record of the team). With tips off, none.",
     },
 )
 def get_suggestions(ctx: OperationContext, params: SuggestionIn) -> dict:
@@ -127,7 +129,15 @@ def get_suggestions(ctx: OperationContext, params: SuggestionIn) -> dict:
         "allow_custom": settings.allow_custom,
         "preselected": settings.preselected,
         "suggestions": [_tip_of(suggestion, params.total) for suggestion in suggestions],
+        "member_name": _recipient(ctx, params.staff_id) if settings.enabled else "",
     }
+
+
+def _recipient(ctx: OperationContext, staff_id: UUID | None) -> str:
+    """Whoever a tip of this charge is recorded for: the one serving the check, else the caller's own record of the
+    team (the sale is theirs then); nobody when that is no live record."""
+    member = live_members().filter(pk=staff_id).first() if staff_id else call(ctx, CURRENT_MEMBER, {}).member
+    return member.full_name if member else ""
 
 
 def tips() -> QuerySet[Tip]:

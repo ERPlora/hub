@@ -105,8 +105,8 @@ y también **Mis propinas**; quien no puede gestionar ve solo **Mis propinas**.
 ### Paso «Propina» en el Cobro
 Dentro de la hoja **Cobro** de Ventas (SALE-F39), solo con las propinas encendidas: la fila «Propina» con
 las tres sugerencias de la forma de pago elegida («3 %», «5 %», «10 %», cada una con su importe debajo),
-«Otra cantidad» y «Sin propina»; la marcada de fábrica es «Sin propina». Debajo, «Para <nombre>» (quien
-atiende). En efectivo, cuando lo entregado pasa del total, el botón «Quédese el cambio». Con una propina
+«Otra cantidad» y «Sin propina»; la marcada de fábrica es «Sin propina». Debajo, «Para <nombre>»: quien
+atiende la cuenta, a quien va la propina, o «Sin asignar» si no tiene ficha en Personal. En efectivo, cuando lo entregado pasa del total, el botón «Quédese el cambio». Con una propina
 puesta, bajo el importe grande sale «+ <propina> de propina».
 
 ### Propinas
@@ -154,7 +154,7 @@ importe), cuál sale marcada, «Permitir otra cantidad» y «Guardar».
 | ID | Flujo | Vertical | Estado |
 |---|---|---|---|
 | TIP-F01 | Configurar las propinas | común | hecho |
-| TIP-F02 | Proponer la propina al cobrar | común | parcial — faltan «Para <nombre>» y la propina de cada cobro al repartir |
+| TIP-F02 | Proponer la propina al cobrar | común | parcial — falta la propina de cada cobro al repartir |
 | TIP-F03 | Anotar una propina con tarjeta | común | hecho |
 | TIP-F04 | Anotar una propina en efectivo | común | parcial — falta «Quédese el cambio» en el Cobro |
 | TIP-F05 | Echar al bote una propina sin tique | restaurante | hecho |
@@ -190,9 +190,9 @@ bloqueada con «No tienes permiso para cambiar estos ajustes.».
 Implicados: SALE-F37
 
 ### TIP-F02 Proponer la propina al cobrar
-Estado: parcial — la hoja Cobro enseña la fila «Propina» con las sugerencias de la forma de pago, cobra la propina con la
-venta en un cobro de una sola forma de pago y la anota con su venta, una sola vez aunque se reintente; faltan «Para <nombre>»
-y la propina de cada cobro al repartir el cobro, que hoy se cobra sin propina (hub#1500)
+Estado: parcial — la hoja Cobro enseña la fila «Propina» con las sugerencias de la forma de pago y para quién es, cobra la
+propina con la venta en un cobro de una sola forma de pago y la anota con su venta, una sola vez aunque se reintente; falta
+la propina de cada cobro al repartir el cobro, que hoy se cobra sin propina (hub#1500)
 Vertical: común
 Actor: empleado, responsable
 Pantalla: Cobro
@@ -201,10 +201,13 @@ Pasos:
    sugerencias de la forma de pago elegida y su importe debajo. La fila llega con la hoja: los medios de pago y el
    teclado esperan a las sugerencias y no se mueven cuando llegan. Sin «Pedir propina al cobrar», la hoja no la enseña
    en ningún momento.
-2. Toca la que dice el cliente, o «Otra cantidad» y teclea el importe, o «Sin propina». Cambiar de forma de pago
+2. Debajo de las sugerencias, «Para <nombre>» dice a quién va la propina: quien atiende la cuenta (SALE-F16) o, con
+   «Atiende yo», quien tiene la sesión. Si esa persona no tiene ficha en Personal, dice «Sin asignar». Para dársela a
+   otra persona, se cambia quién atiende antes de cobrar.
+3. Toca la que dice el cliente, o «Otra cantidad» y teclea el importe, o «Sin propina». Cambiar de forma de pago
    cambia las sugerencias y conserva la elegida si es un importe.
-3. El importe grande pasa a «<total> + <propina> de propina» y el botón a «Cobrar <total + propina>».
-4. Cobra como siempre (SALE-F01, F02): con tarjeta, TIP-F03; en efectivo, TIP-F04. Con «Repartir el cobro»
+4. El importe grande pasa a «<total> + <propina> de propina» y el botón a «Cobrar <total + propina>».
+5. Cobra como siempre (SALE-F01, F02): con tarjeta, TIP-F03; en efectivo, TIP-F04. Con «Repartir el cobro»
    (SALE-F03), la fila sale para cada cobro y cada uno lleva su propina.
 Entra: el total de la cuenta, la forma de pago y quien atiende (SALE-F16).
 Sale: la venta, igual que sin propina, y la propina guardada con su venta, su forma de pago, su importe y la
@@ -445,7 +448,7 @@ permisos. Una propina se nombra por su venta («la propina de la 20261114-0007»
 | Qué da | Quién puede | Flujos | Servicio |
 |---|---|---|---|
 | Los ajustes de propinas | ver propinas | F01, F02 | `tip.settings.get` |
-| Las sugerencias para un cobro: total, forma de pago y su importe | anotar | F02 | `tip.suggestion.get` |
+| Las sugerencias para un cobro: total, forma de pago y su importe, y para quién es la propina | anotar | F02 | `tip.suggestion.get` |
 | Las propinas, con búsqueda, filtros y páginas | ver propinas | F03–F06 | `tip.tip.list` |
 | Una propina, por su id o por el número de su venta (la activa) | ver propinas | F06 | `tip.tip.get` |
 | Las reglas del reparto | gestionar | F08, F09 | `tip.policy.get` |
