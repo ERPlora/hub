@@ -125,9 +125,7 @@ ProjectName = _text(200, 1)
 Tag = Annotated[_text(50, 1), Field(json_schema_extra=IN_OWN_WORDS)]
 Tags = Annotated[list[Tag], AfterValidator(_unique_tags)]
 # Empty, or #RRGGBB: it is painted in a style attribute, so nothing else gets in; the assistant's card paints its swatch.
-Color = Annotated[
-    str, StringConstraints(strip_whitespace=True, pattern=r"^(#[0-9A-Fa-f]{6})?$"), Field(json_schema_extra=colour())
-]
+Color = Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^(#[0-9A-Fa-f]{6})?$"), Field(json_schema_extra=colour())]
 Day = Annotated[dt.date, BeforeValidator(_business_day), AfterValidator(_in_calendar)]
 DueDate = Annotated[Day | None, BeforeValidator(_blank_to_none)]
 
