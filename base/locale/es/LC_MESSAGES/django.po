@@ -559,7 +559,7 @@ msgstr ""
 
 #: ws_print/protocol.py:256
 #, python-format
-msgid "This device does not print «%(role)s» for this hub."
+msgid "This device does not print “%(role)s” for this hub."
 msgstr "Este dispositivo no imprime «%(role)s» para este hub."
 
 #: ws_print/access.py:32
@@ -684,13 +684,13 @@ msgid "A row has no name."
 msgstr "Una fila no tiene nombre."
 
 msgid ""
-"«%(row)s»: the category «%(category)s» is not there, so it was left without "
+"“%(row)s”: the category “%(category)s” is not there, so it was left without "
 "it."
 msgstr ""
 "«%(row)s»: la categoría «%(category)s» no está, así que se ha quedado sin "
 "ella."
 
-msgid "«%(row)s»: %(reason)s"
+msgid "“%(row)s”: %(reason)s"
 msgstr "«%(row)s»: %(reason)s"
 
 msgid "Choose a template or a file, one of them."
@@ -829,7 +829,7 @@ msgctxt "blueprint load"
 msgid "blueprint loads"
 msgstr "importaciones de plantillas"
 
-msgid "The app «%(app)s» is not on in this business."
+msgid "The app “%(app)s” is not on in this business."
 msgstr "La app «%(app)s» no está activada en este negocio."
 
 msgid "Choose only apps that are on in this business."
@@ -1078,7 +1078,7 @@ msgid "There is already a file or folder with that name here."
 msgstr "Ya hay un archivo o una carpeta con ese nombre aquí."
 
 #: base/assistant/attachments.py
-msgid "There is no file «{name}» attached to this conversation: attach it again."
+msgid "There is no file “{name}” attached to this conversation: attach it again."
 msgstr "No hay ningún archivo «{name}» adjunto en esta conversación: vuelve a adjuntarlo."
 
 #: base/files/space.py
@@ -1699,7 +1699,7 @@ msgid "Too many badges tried."
 msgstr "Demasiadas placas probadas."
 
 #: services.py:1946
-msgid "A badge has 4 to 64 characters: letters, digits, «-» and «_»."
+msgid "A badge has 4 to 64 characters: letters, digits, “-” and “_”."
 msgstr "Una placa tiene entre 4 y 64 caracteres: letras, dígitos, «-» y «_»."
 
 #: services.py:1953 services.py:1964
@@ -2159,7 +2159,7 @@ msgid "The file holds a photo that is not a WebP image of up to 2 MB, so it cann
 msgstr "El fichero trae una foto que no es una imagen WebP de hasta 2 MB, así que no se puede leer."
 
 #: blueprint/photos.py
-msgid "«%(row)s»: its photo is not in the file, so it loads without it."
+msgid "“%(row)s”: its photo is not in the file, so it loads without it."
 msgstr "«%(row)s»: su foto no viene en el archivo, así que entra sin ella."
 
 #: models.py
@@ -2231,7 +2231,7 @@ msgstr "Cuándo vuelve a intentar crear sus tablas."
 msgid "It is being set up for this business. Its data will load by itself as soon as it is ready: you can leave this screen."
 msgstr "Se está preparando para este negocio. Sus datos se cargarán solos en cuanto esté lista: puedes salir de esta pantalla."
 
-msgid "It could not be set up yet. It keeps trying by itself and its data will load as soon as it works; «Retry what is missing» tries again now."
+msgid "It could not be set up yet. It keeps trying by itself and its data will load as soon as it works; “Retry what is missing” tries again now."
 msgstr "Aún no se ha podido preparar. Se sigue intentando sola y sus datos se cargarán en cuanto funcione; «Reintentar lo que falta» lo intenta otra vez ahora."
 
 msgid "It is being set up for this business. Upload the file again in a minute to bring its data."
@@ -2266,7 +2266,7 @@ msgstr "La última migración del código que pidió sus tablas: un worker más 
 #: middleware.py
 msgid ""
 "Choose a business first: its pages are in its own database. Open it from the "
-"SaaS admin («Open in the Hub admin») or at /admin/hub/<slug>/."
+"SaaS admin (“Open in the Hub admin”) or at /admin/hub/<slug>/."
 msgstr ""
 "Elige antes un negocio: sus páginas están en su propia base de datos. Ábrelo "
 "desde el admin del SaaS («Abrir en el admin del Hub») o en /admin/hub/<slug>/."

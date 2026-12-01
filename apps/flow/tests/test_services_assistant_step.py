@@ -319,7 +319,7 @@ def waiting_change(worker, flow, name="task__task__create"):
     return ran, Question.objects.get(run_id=ran.id)
 
 
-@pytest.mark.parametrize(("language", "label"), [("en", "«Create a task»"), ("es", "«Crear una tarea»")])
+@pytest.mark.parametrize(("language", "label"), [("en", "“Create a task”"), ("es", "«Crear una tarea»")])
 def test_a_yes_to_a_change_no_longer_granted_names_it_as_the_history_does(gateway, clock, worker, language, label):
     clock(NOON)
     worker.gateway = gateway
@@ -345,7 +345,7 @@ def test_the_history_names_the_change_no_longer_granted_in_the_reader_s_language
     worker.request("flow.question.answer", {"id": str(question.id), "approve": True})
     assert "«Crear una tarea»" in FlowRun.objects.get(pk=ran.id).error_message
     [row] = run("flow.run.list", {"flow_id": str(flow.id)}, ctx_for(language="en")).rows
-    assert row.error_message == "«Create a task» is no longer allowed or available, so the assistant's change was not made."
+    assert row.error_message == "“Create a task” is no longer allowed or available, so the assistant's change was not made."
 
 
 def test_a_yes_to_a_change_whose_action_no_longer_exists_says_so_with_no_technical_name(gateway, clock, worker):
@@ -364,7 +364,7 @@ def test_a_yes_to_a_change_whose_action_no_longer_exists_says_so_with_no_technic
     assert failed.error_message == "Esa acción ya no está permitida o disponible, así que el cambio del asistente no se ha hecho."
 
 
-@pytest.mark.parametrize(("language", "label"), [("en", "«Delete · Customers (tag)»"), ("es", "«Borrar · Clientes (tag)»")])
+@pytest.mark.parametrize(("language", "label"), [("en", "“Delete · Customers (tag)”"), ("es", "«Borrar · Clientes (tag)»")])
 def test_an_action_with_no_words_of_its_own_is_named_by_its_verb_app_and_thing(language, label):
     # What the History says of it (``actionLabel`` of frontend/lib/phrasing.ts), never its id.
     with translation.override(language):

@@ -425,7 +425,7 @@ that same reason, never with "does not exist".
 Involved: FLOW-F21, FLOW-F22, FLOW-F15
 
 ### FLOW-F11 Add, order and fill in the steps
-<!-- from WORKBOOK.md sha256:0b2c6bb1822c -->
+<!-- from WORKBOOK.md sha256:cd01b23fd0e5 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -465,7 +465,8 @@ Steps:
      minute to 30 days.
 3. In each value, **Insert data** opens "Which data?", with the notice's data and a real example from the
    business beside it (the last notice of that kind; a yes or a no as "Yes" or "No", a date and a time at the
-   business's hour, and an empty piece of data without an example), and the data the previous steps leave: the first-level
+   business's hour, an amount in the currency the notice brings or, if it brings none, in the business's, as in a
+   question or a WhatsApp ("Total e.g. €1.50", never in cents), and an empty piece of data without an example), and the data the previous steps leave: the first-level
    ones and also those a step leaves inside another piece of data, right below that piece of data and with its
    name in front ("1. Add something to a cart › Item › Unit price", "… › Cart › Total amount", the number and
    the total of a sale's invoice), never those inside a list; it is chosen, not typed. What "Ask someone first" or "Ask the

@@ -65,7 +65,7 @@ for (const viewport of VIEWPORTS) {
       await page.goto('/flow/automations');
       const card = shown(page).locator('[data-testid=flow-inbox] article').filter({ hasText: name });
       await expect(card).toBeVisible();
-      await expect(card).toContainText('The assistant wants to change something in «Appointments»');
+      await expect(card).toContainText('The assistant wants to change something in “Appointments”');
       await expect(card.locator('[data-testid^=flow-question-action-]')).toHaveText('Book an appointment');
       // Before: «Services: [{}]» in its details, as the model sent it; then «Services: 2 items» (hub#860).
       const text = await card.innerText();

@@ -80,7 +80,7 @@ const FLOW: FlowOut = {
 
 const BASE_ANSWERS: Answers = {
   '/api/flow/catalog': [200, CATALOG],
-  '/api/flow/events/sample': [200, { found: true, event: 'sale.sale.completed', at: '2026-10-15T09:00:00+02:00', payload: { total: 12500, customer_name: 'Ana' } }],
+  '/api/flow/events/sample': [200, { found: true, event: 'sale.sale.completed', at: '2026-10-15T09:00:00+02:00', payload: { total: 12500, customer_name: 'Ana' }, amounts: { 'input.total': '€125.00' } }],
 };
 
 async function setup(props: Record<string, unknown>, answers: Answers = {}) {
@@ -206,7 +206,7 @@ describe('FlowEditor: a saved automation', () => {
   });
 
   it('the four tabs: Steps, Try it, Permissions and History', async () => {
-    const s = await setup({ flow: FLOW, initial: fromFlow(FLOW) }, { '/api/flow/flows/test': [200, { sample: { found: false, event: '', at: null, payload: {} }, starts: true, trigger_failed: [], steps: [] }] });
+    const s = await setup({ flow: FLOW, initial: fromFlow(FLOW) }, { '/api/flow/flows/test': [200, { sample: { found: false, event: '', at: null, payload: {}, amounts: {} }, starts: true, trigger_failed: [], steps: [] }] });
     await click(s.find('flow-editor-test').element);
     expect(s.wrapper.findComponent(TestPanel).props()).toMatchObject({ flowId: 'f1' });
     await ionValue(s.find('flow-editor-tabs').element, 'permissions');
@@ -228,6 +228,7 @@ describe('FlowEditor: a saved automation', () => {
       'steps.s1.id',
       'steps.s1.number',
     ]);
+    expect(picker.props('choices')[0]).toMatchObject({ path: 'input.total', example: '€125.00' });
     picker.vm.$emit('pick', 'input.customer_name');
     await expect(picked).resolves.toBe('input.customer_name');
   });
@@ -275,7 +276,7 @@ describe('FlowEditor: the switch, a run by hand, the permissions and an unreadab
 
   it('a run by hand stopped by a missing permission says what to do once, as the History does', async () => {
     const on = { ...FLOW, enabled: true };
-    const why = 'It tried to do something you have not allowed it to do («Create a task»), so it stopped.';
+    const why = 'It tried to do something you have not allowed it to do (“Create a task”), so it stopped.';
     const s = await setup(
       { flow: on, initial: fromFlow(on) },
       { '/api/flow/flows/run': [200, { id: 'r1', status: 'failed', error_code: 'flow.not_allowed', error_message: why }] },

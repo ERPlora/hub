@@ -89,9 +89,9 @@ describe('useTill: the menus of Menus (SALE-F12)', () => {
     const s = await setup();
     s.reply(MENU_CHECK);
     await s.till().addComboLine({ id: 'm1' }, null, PICKS);
-    s.net.onApi(() => refused('combo.option_sold_out', '«Flan» is sold out.'));
+    s.net.onApi(() => refused('combo.option_sold_out', '“Flan” is sold out.'));
     const result = await s.till().addComboLine({ id: 'm1' }, null, PICKS);
-    expect(result).toEqual({ ok: false, message: '«Flan» is sold out.' });
+    expect(result).toEqual({ ok: false, message: '“Flan” is sold out.' });
   });
 });
 

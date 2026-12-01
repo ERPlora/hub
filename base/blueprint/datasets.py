@@ -39,7 +39,7 @@ from base.blueprint.photos import load_image
 FORMULA_STARTS = ("=", "+", "-", "@", "\t", "\r")
 PRODUCT_IMAGES = ("inventory.product.set_image", "inventory.product.upload_image")
 SERVICE_IMAGES = ("service.service.set_image", "service.service.upload_image")
-CATEGORY_MISSING = _("«%(row)s»: the category «%(category)s» is not there, so it was left without it.")
+CATEGORY_MISSING = _("“%(row)s”: the category “%(category)s” is not there, so it was left without it.")
 
 
 def app_label(app: str) -> str:

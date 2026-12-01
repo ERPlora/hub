@@ -19,7 +19,7 @@ from .catalog import catalog_operations, grantable_operations, needs_a_person
 from .flows import resolve_flow
 from .pinned import fixed_value
 from .reads import MANAGE
-from .values import PERSON_PARAMS, _currency, map_params, prepared, validation_fields, words_for
+from .values import PERSON_PARAMS, _currency, event_amounts_said, map_params, prepared, validation_fields, words_for
 
 
 def _tried_pinned(ctx: OperationContext, step: Any, values: dict, unknown_steps: set[str]) -> list[dict]:
@@ -61,15 +61,20 @@ def last_event(ctx: OperationContext, name: str) -> OutboxEvent | None:
     )
 
 
+def _no_sample(name: str) -> dict[str, Any]:
+    return {"found": False, "event": name, "at": None, "payload": {}, "amounts": {}}
+
+
 def sample_of(ctx: OperationContext, name: str) -> dict[str, Any]:
     event = last_event(ctx, name)
     if event is None:
-        return {"found": False, "event": name, "at": None, "payload": {}}
+        return _no_sample(name)
     return {
         "found": True,
         "event": name,
         "at": event.created_at,
         "payload": event.payload,
+        "amounts": event_amounts_said(name, event.payload, ctx.language, ctx.scope),
     }
 
 
@@ -258,11 +263,7 @@ def try_flow(ctx: OperationContext, data: TestIn) -> dict:
     grants = resolve_flow(data.id, None).grants if data.id is not None else []
     tried = _tried_document(data.document)
     trigger = tried.trigger
-    sample = (
-        sample_of(ctx, trigger.event)
-        if trigger.kind == "event"
-        else {"found": False, "event": "", "at": None, "payload": {}}
-    )
+    sample = sample_of(ctx, trigger.event) if trigger.kind == "event" else _no_sample("")
     values = {"input": sample["payload"], "steps": {}}
     trigger_failed = (
         document.failed_clauses(trigger.filter, values)

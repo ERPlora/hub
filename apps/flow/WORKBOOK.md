@@ -458,7 +458,8 @@ Pasos:
      minuto a 30 días.
 3. En cada valor, **Insertar un dato** abre «¿Qué dato?», con los datos del aviso y un ejemplo real del
    negocio al lado (el último aviso de ese tipo; un sí o un no como «Sí» o «No», una fecha y una hora a la hora del
-   negocio, y un dato vacío sin ejemplo), y los datos que dejan los pasos anteriores: los de primer nivel
+   negocio, un importe en la moneda que trae el aviso o, si no trae ninguna, en la del negocio, como en una pregunta o un
+   WhatsApp («Total p. ej. 1,50 €», nunca en céntimos), y un dato vacío sin ejemplo), y los datos que dejan los pasos anteriores: los de primer nivel
    y también los que un paso deja dentro de otro dato, justo debajo de ese dato y con su nombre delante («1. Añadir
    algo a un carrito › Elemento › Precio unitario», «… › Carrito › Importe total», el número y el total de la
    factura de una venta), nunca los que van dentro de una lista; se elige, no se escribe. Lo que deja «Preguntar antes a

@@ -22,7 +22,7 @@ TICKET_LIMIT = {"ES": 300_000}
 
 
 TAX_CATEGORY_MISSING = _(
-    "«%(name)s» cannot be sold: it has no tax category. Its %(tax)s is missing."
+    "“%(name)s” cannot be sold: it has no tax category. Its %(tax)s is missing."
 )
 
 

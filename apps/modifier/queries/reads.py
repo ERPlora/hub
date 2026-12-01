@@ -13,11 +13,11 @@ from apps.modifier.models import ModifierGroup, ModifierLink, ModifierOption
 from base.text_search import contains_text
 
 GROUP_NOT_FOUND = _("This group does not exist.")
-GROUP_AMBIGUOUS = _("«%(said)s» names several groups: %(names)s. Say which one.")
+GROUP_AMBIGUOUS = _("“%(said)s” names several groups: %(names)s. Say which one.")
 OPTION_NOT_FOUND = _("This option does not exist.")
 LINK_NOT_FOUND = _("This group does not apply there.")
 OPTION_AMBIGUOUS = _(
-    "«%(said)s» names several options: %(names)s. Say which one, or its group."
+    "“%(said)s” names several options: %(names)s. Say which one, or its group."
 )
 _LIVE_LINKS_OF_GROUP = Q(
     links__product__isnull=False, links__product__is_deleted=False

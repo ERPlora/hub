@@ -28,8 +28,8 @@ from apps.inventory.models import Product, Unit
 from apps.inventory.queries.reads import held
 
 OPTION_EXISTS = _(
-    "This course already offers that product. To let it be picked twice, switch on «the same choice may be "
-    "picked more than once»."
+    "This course already offers that product. To let it be picked twice, switch on “the same choice may be "
+    "picked more than once”."
 )
 OPTIONS_EXIST = _("This course already offers %(names)s.")
 TOO_MANY_OPTIONS = ngettext_lazy("A course holds %(max)s choice at most.", "A course holds %(max)s choices at most.", "max")
