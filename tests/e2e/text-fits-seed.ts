@@ -1,5 +1,6 @@
 // The long Spanish texts screens-text-fits.spec.ts puts in the business before it walks the screens, through each
-// app's own API, and how it takes them away: names as long as real ones, and a morning of the agenda booked with them.
+// app's own API, and how it takes them away: names as long as real ones, and a morning of the agenda booked with them
+// online, so that the inbox of Online bookings lists them too.
 import { type BrowserContext, expect } from '@playwright/test';
 
 import { aMonday, salonCleanUpWhere } from './appointment-helpers';
@@ -87,6 +88,7 @@ async function seedSalon(context: BrowserContext): Promise<void> {
       services: [{ service_id: services[service].id }],
       staff_id: members[member].id,
       start: `${BOOKED_DAY}T${time}`,
+      source: 'online',
     });
   }
 }
