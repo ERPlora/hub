@@ -91,11 +91,12 @@ def test_the_card_names_each_booking_rule_as_the_settings_screen(rule):
     assert labels(assistant.cards.card(update, {rule: 1}, "en")) == [SCREENS_EN["settings"]["fields"][rule]]
 
 
-def test_the_card_names_a_booking_by_its_number_or_its_customer_as_the_bookings_list():
-    """Its day (``date``) the card's screen names itself, as every app's."""
+def test_the_card_names_a_booking_by_its_customer_as_the_bookings_list():
+    """Its day (``date``) the card's screen names itself, as every app's. Its number is no column of the card: it is
+    read as the diary says the booking (``test_assistant_card_records``), and with nobody at hand it says nothing."""
     arguments = {"number": "APT-20300305-0001", "customer": "Ana"}
-    columns = [SCREENS["bookings"]["columns"][key] for key in ("number", "customer")]
-    columns_en = [SCREENS_EN["bookings"]["columns"][key] for key in ("number", "customer")]
+    columns = [SCREENS["bookings"]["columns"]["customer"]]
+    columns_en = [SCREENS_EN["bookings"]["columns"]["customer"]]
     for name in BY_BOOKING:
         assert labels(assistant.cards.card(get(name), arguments, "es")) == columns
         assert labels(assistant.cards.card(get(name), arguments, "en")) == columns_en

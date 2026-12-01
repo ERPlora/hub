@@ -7,7 +7,7 @@ dishes out among **stations** (grill, bar, desserts…), lets each station mark 
 pass **serve** them, and keeps a **history** of what was done.
 
 ### Who uses it and what each one does
-<!-- from WORKBOOK.md sha256:ae402ee0f382 -->
+<!-- from WORKBOOK.md sha256:bcdbe1774799 -->
 
 - The kitchen or floor **employee** (cook, waiter): marks dishes ready, recalls them, serves, marks a
   round rush and sends rounds from the till. Only changes states.
@@ -21,8 +21,8 @@ charge, does not lower stock and does not keep recipes.
 
 What is done on its screens can also be asked of the assistant (by voice or by text, with the permissions of whoever
 speaks). Before an action, the assistant asks to confirm with its card (BASE-F97), which names each record as the
-screens name it, never by its identifier: the ticket by its number ("Ticket: 20261014-0012"), the dishes one by one by
-their name ("Dishes: Hamburguesa, Tortilla"), the station by its name ("Station: Plancha"), the product and the
+screens name it, never by its identifier: the ticket as the board titles its card, by where it goes (or its type) and
+its short number ("Ticket: Table 4 · #0012"), the dishes one by one by their name ("Dishes: Hamburguesa, Tortilla"), the station by its name ("Station: Plancha"), the product and the
 category by their name, the till's check by its title ("Check: Terraza 2") and each line of the round by its dish; the
 ticket type and its priority, in their words ("Takeaway", "Rush"). What whoever asks may not see, or what no longer
 exists, does not show.

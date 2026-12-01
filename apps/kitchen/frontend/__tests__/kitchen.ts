@@ -80,6 +80,7 @@ export function ticket(id: string, fields: Partial<TicketOut> = {}): TicketOut {
     number: '20261014-0012',
     short_number: '0012',
     label: 'Table 4',
+    heading: 'Table 4 · #0012',
     order_type: 'dine_in',
     priority: 'normal',
     status: 'pending',
