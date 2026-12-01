@@ -195,15 +195,21 @@ onBeforeUnmount(() => stopReader());
 /* Not scoped: Ionic moves the dialog to ion-app, and every rule hangs from its own class (APPROVAL_DIALOG_CLASS of
    lib/approval.ts). From a tablet up it is as tall as its content, the whole PIN pad with the 0 and erase in view, as
    Square's and Toast's manager override, never Ionic's fixed 600×600 card, which cut that row; a screen too short for
-   it scrolls the content under the title. A phone keeps the full-screen dialog. */
+   it scrolls the content under the title. Capped by the page it covers, never by `vh`, which in Chrome on a tablet also
+   counts the address bar. A phone keeps the full-screen dialog. */
 @media only screen and (min-width: 768px) and (min-height: 600px) {
   ion-modal.approval-dialog-modal {
     --height: auto;
+    --max-height: calc(100% - 32px);
+  }
+
+  ion-modal.approval-dialog-modal::part(content) {
+    display: flex;
+    flex-direction: column;
   }
 
   ion-modal.approval-dialog-modal .ion-page {
-    max-height: calc(100vh - 32px);
-    max-height: calc(100dvh - 32px);
+    min-height: 0;
   }
 }
 </style>
