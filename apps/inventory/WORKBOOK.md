@@ -1625,7 +1625,7 @@ Lo que sigue es para quien cambia la app; quien la usa puede parar aquí.
 - **Etiqueta (INVENTORY-F25, 2026-10-21)**: `inventory.product.print_label` (permiso de ver productos) pide
   a Impresión `printing.job.create` por su nombre (sin `requires`): un `barcode_label` con `product_name`,
   `barcode` (el SKU) y `price` en unidades de la moneda del negocio (`currency`, con la que Impresión le pone
-  los decimales; en el hub propio de ERPlora, la del país de su emisor, como al exportar). Sin la cola
+  los decimales y el símbolo; en el hub propio de ERPlora, la del país de su emisor, como al exportar). Sin la cola
   (Impresión no instalada, apagada o sin `printing.print`) responde 409 `inventory.label_queue_unavailable` y la
   ficha imprime desde el navegador; un SKU fuera del ASCII imprimible, 409 `inventory.sku_not_barcode`. La placa
   dibuja el Code 128 con JsBarcode (renderizador a objeto: las barras las pinta Vue, sin HTML) y la impresión del
