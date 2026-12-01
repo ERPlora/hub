@@ -1,19 +1,9 @@
-# Every printer gets the print profile the app composes its paper with. A new printer prints graphic, raster, CP858
-# with table 19 and cuts, also one the previous code adds while the deploy migrates (the database defaults); the
-# printers already there keep printing as the app always printed them: text in CP437, with no table selected.
-# Backwards, the columns go with the profile.
+# Every printer gets the print profile the app composes its paper with, the same for all of them: graphic, raster,
+# CP858 with table 19, cutting at the end. The database defaults give it to the printers already there and to one the
+# previous code adds while the deploy migrates. Backwards, the columns go with the profile.
 
 import django.core.validators
 from django.db import migrations, models
-
-
-def forwards(apps, schema_editor):
-    printer = apps.get_model("printing", "Printer")
-    printer.objects.using(schema_editor.connection.alias).update(print_mode="text", encoding="cp437", code_table=None)
-
-
-def backwards(apps, schema_editor):
-    """Nothing to restore: removing the columns takes the profile away."""
 
 
 class Migration(migrations.Migration):
@@ -77,5 +67,4 @@ class Migration(migrations.Migration):
             name="auto_cut",
             field=models.BooleanField(db_default=True, default=True, verbose_name="automatic cut"),
         ),
-        migrations.RunPython(forwards, backwards),
     ]

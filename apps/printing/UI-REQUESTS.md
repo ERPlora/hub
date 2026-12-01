@@ -24,8 +24,10 @@ acción `test` de `frontend/pages/PrintersPage.vue`, `frontend/components/Settin
   caracteres», la «Tabla de caracteres» ni el «Corte automático». Las operaciones ya los aceptan y los devuelven
   (`printing.printer.create`, `update`, `get` y `list`), y sus etiquetas y las de cada opción están en
   `frontend/locale/` (`printing.modal.*`, `printing.printMode.*`, `printing.graphicCommand.*`,
-  `printing.encoding.*`). Con ellos se cambia la nota bajo «Ancho de papel» (`printing.modal.paperHint`), que aún
-  dice que la app imprime 32 caracteres por línea sea cual sea el papel.
+  `printing.encoding.*`). De fábrica toda impresora imprime como imagen, así que el modo, la orden gráfica, el juego
+  y la tabla van como opciones avanzadas: nadie tiene que elegirlos para imprimir. Con ellos se cambia la nota bajo
+  «Ancho de papel» (`printing.modal.paperHint`), que aún dice que la app imprime 32 caracteres por línea sea cual
+  sea el papel.
 
 ## Ya resuelto (fuera de la lista)
 
