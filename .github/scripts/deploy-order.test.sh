@@ -9,8 +9,8 @@ failures=0
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
-# Commits never read the developer's git configuration (identity, signing).
-export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+# No developer git configuration (identity, signing) and no background maintenance, whose lock a clone may copy.
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=maintenance.auto GIT_CONFIG_VALUE_0=false
 commit() { git -C "$1" -c user.name=ci -c user.email=ci@example.com commit --quiet --allow-empty -m "$2"; git -C "$1" rev-parse HEAD; }
 
 # origin: c1 - c2 - c3 on main, and c4 on a line that left main after c1. The checkout is a clone of

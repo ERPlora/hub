@@ -229,9 +229,12 @@ class World:
                 (remote / "scripts" / name).write_text((SCRIPTS / name).read_text())
             (remote / "scripts" / "nightly_e2e.py").chmod(0o755)
             git("init", "-q", str(remote))
+            # After a commit or a fetch, git runs its maintenance in the background, which creates and deletes
+            # objects/maintenance.lock: a clone copying that folder meanwhile fails. These repositories never need it.
+            git("-C", str(remote), "config", "maintenance.auto", "false")
             git("-C", str(remote), "add", "-A")
             git("-C", str(remote), "commit", "-q", "-m", "first")
-            git("clone", "-q", str(remote), str(self.erplora / repo))
+            git("clone", "-q", "--config", "maintenance.auto=false", str(remote), str(self.erplora / repo))
             (self.erplora / repo / ".env").write_text(f"LOCAL_SETTING={repo}\n")
         (self.erplora / "compose.yaml").touch()
         (self.erplora / "blueprints" / "img").mkdir(parents=True)

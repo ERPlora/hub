@@ -25,6 +25,7 @@ import type { RunOut, RunPageOut } from '../operations/runs';
 import LoadingNote from './LoadingNote.vue';
 
 const props = defineProps<{ flowId: string; steps: readonly Step[]; catalog: CatalogOut | null }>();
+const emit = defineEmits<{ resumed: [run: RunOut] }>();
 const phrasing = usePhrasing();
 const { confirm } = useConfirm();
 const retrying = useCommand('flow.run.retry');
@@ -97,6 +98,7 @@ async function retry(run: RunOut): Promise<void> {
   retryProblem.value = { ...retryProblem.value, [run.id]: '' };
   try {
     const resumed = await retrying.run({ id: run.id });
+    emit('resumed', resumed);
     if (resumed.status === 'failed') stoppedAgain(resumed);
     const notice = waitsForAssistant(resumed.status, resumed.log) ? 'flow.history.retriedThinking' : RETRIED_NOTICE[resumed.status];
     if (notice) toastSuccess(t(notice));

@@ -99,8 +99,10 @@ test('the waiter sees dish allergens and the customer allergy on lines and sheet
   await expect(modifiers.locator('[data-testid=pos-options-allergens]')).toHaveText('Allergens: Gluten, Milk');
   await expect(modifiers.locator(`[data-testid=pos-option-allergens-${cheese.id}]`)).toHaveText('Allergens: Milk');
   await expect(modifiers.locator(`[data-testid=pos-option-allergens-${extra.id}]`)).toHaveCount(0);
-  const tileHeight = async (id: string) => (await modifiers.locator(`[data-testid=pos-option-${id}]`).boundingBox())?.height;
-  expect(await tileHeight(extra.id), 'a choice without allergens stands as tall as the one beside it that says them').toBe(await tileHeight(cheese.id));
+  const tileHeight = async (id: string) => (await modifiers.locator(`[data-testid=pos-option-${id}]`).boundingBox())!.height;
+  // Two tiles of one row can differ in the fifth decimal of a pixel (61.98437 and 61.98443), never by a line of text.
+  const height = await tileHeight(cheese.id);
+  expect(await tileHeight(extra.id), 'a choice without allergens stands as tall as the one beside it that says them').toBeCloseTo(height, 1);
   await snap(page, 'modifiers');
   await modifiers.locator('[data-testid=pos-options-add]').click();
   await expect(modifiers).toBeHidden();
@@ -133,6 +135,8 @@ test('the waiter sees dish allergens and the customer allergy on lines and sheet
   await snap(page, 'menu');
   await menu.locator(`[data-testid=pos-menu-dish-${options.plate}]`).click();
   await menu.locator(`[data-testid=pos-menu-dish-${options.flan}]`).click();
+  // A dish picked reads its own options, and until they show, a tap on «Add» points at the dish instead of adding.
+  await expect(menu.locator(`[data-testid=pos-option-${cheese.id}]`)).toBeVisible();
   await menu.locator('[data-testid=pos-menu-add]').click();
   await expect(menu).toBeHidden();
   const menuLine = lineOf(page, MENU);
