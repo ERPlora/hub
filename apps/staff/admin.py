@@ -38,7 +38,7 @@ class MemberAdmin(admin.ModelAdmin):
         ("first_name", "last_name"),
         ("email", "phone", "employee_number"),
         ("role", "user"),
-        ("status", "is_bookable", "booking_buffer"),
+        ("status", "is_bookable"),
         ("hire_date", "termination_date", "termination_reason"),
         ("color", "specialties"),
         "bio",

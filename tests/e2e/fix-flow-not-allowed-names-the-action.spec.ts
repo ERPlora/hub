@@ -6,15 +6,15 @@
 // Nothing on those screens is an internal code (`expectInWords`, hub#2629).
 // The owner of hub `a` runs a manual automation that creates a task but was granted nothing, at 390, 834 and 1440 px;
 // each size leaves its captures. Its automations are deleted however the test ends.
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, type Locator, test } from '@playwright/test';
 
-import { confirmDialog, deleteFlowsNamed, expectInWords, manualFlow, ownerOnAutomations } from './flow-helpers';
+import { confirmDialog, deleteFlowsNamed, expectInWords, ownerOnAutomations, runWithoutPermission } from './flow-helpers';
 import { A, capture, saveSessionForTheSweep, shown } from './helpers';
 import { noHorizontalScroll, VIEWPORTS } from './schedule-helpers';
 
 const KEY = 'FIX-HUB-FLOW-NOT-ALLOWED-NAMES-THE-ACTION';
 const TAG = 'E2E FlowNotAllowed';
-const WHY = 'It tried to do something you have not allowed it to do («Create a task»), so it stopped.';
+const WHY = 'It tried to do something you have not allowed it to do (“Create a task”), so it stopped.';
 const ADVICE = 'Open Permissions and allow what it needs.';
 const WHY_ES = 'Ha intentado hacer algo que no le has permitido («Crear una tarea»), así que ha parado.';
 const ADVICE_ES = 'Abre Permisos y concédele lo que necesita.';
@@ -24,24 +24,16 @@ async function timesIn(box: Locator, words: string): Promise<number> {
   return (await box.innerText()).split(words).length - 1;
 }
 
-async function runNow(page: Page): Promise<void> {
-  await shown(page).locator('[data-testid=flow-editor-run]').click();
-  await confirmDialog(page, 'Run it now?');
-}
-
 test.beforeAll(() => deleteFlowsNamed(TAG));
 test.afterAll(() => deleteFlowsNamed(TAG));
 
 for (const viewport of VIEWPORTS) {
   test(`FLOW-F16 a run stopped by a missing permission names the action and says what to do once, at ${viewport.label}`, async ({ browser }) => {
     test.setTimeout(120_000);
-    const { context, page, name } = await ownerOnAutomations(browser, viewport, TAG);
+    const stage = await ownerOnAutomations(browser, viewport, TAG);
+    const { context, page } = stage;
     try {
-      const step = { id: 's1', kind: 'command', operation: 'task.task.create', params: { title: `${TAG} follow-up` } };
-      const flowId = await manualFlow(context, name, [step], []);
-      await page.goto(`${A}/flow/automations/${flowId}`);
-
-      await runNow(page);
+      const flowId = await runWithoutPermission(stage, `${TAG} follow-up`);
       const notice = shown(page).locator('[data-testid=flow-editor-error]');
       await expect(notice).toHaveText(`It ran and stopped by an error: ${WHY} ${ADVICE}`);
       await expectInWords(page, context);

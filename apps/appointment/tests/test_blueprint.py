@@ -92,5 +92,5 @@ def test_a_block_of_a_professional_the_business_does_not_have_is_told_and_the_ot
     report = loaded_back(ctx, base64.b64encode(blueprint.archive.write_zip(bundle)).decode())
 
     assert (blocks_part(report)["created"], blocks_part(report)["failed"]) == (1, 1)
-    assert blocks_part(report)["problems"][0].startswith("«Training»: ")
+    assert blocks_part(report)["problems"][0].startswith("“Training”: ")
     assert [block[0] for block in the_blocks(ctx)] == ["Local holiday"]

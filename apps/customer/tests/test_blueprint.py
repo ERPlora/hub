@@ -137,5 +137,5 @@ def test_a_value_of_a_field_the_business_does_not_have_is_told_and_the_others_lo
     report = loaded_back(ctx, base64.b64encode(blueprint.archive.write_zip(bundle)).decode())
 
     assert (values_part(report)["created"], values_part(report)["failed"]) == (2, 1)
-    assert values_part(report)["problems"][0].startswith("«Lucía Pérez»: ")
+    assert values_part(report)["problems"][0].startswith("“Lucía Pérez”: ")
     assert the_values(ctx) == [("Ana García", "Allergies", "None"), ("Lucía Pérez", "Allergies", "Nuts")]

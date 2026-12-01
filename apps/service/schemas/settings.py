@@ -17,7 +17,7 @@ class SettingsIn(In):
         None, description="Duration a new service takes, in minutes."
     )
     default_buffer_time: Buffer | None = Field(
-        None, description="Buffer before and after a new service, in minutes."
+        None, description="Buffer after each appointment that a new service takes, in minutes."
     )
     default_tax_category_key: Code | None = Field(
         None,

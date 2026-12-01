@@ -8,6 +8,7 @@ import ast
 import gettext
 import inspect
 import pkgutil
+import re
 from collections.abc import Iterable
 from importlib import import_module
 from pathlib import Path
@@ -47,6 +48,21 @@ def untranslated(po: Path) -> list[str | tuple[str, int]]:
     if not entries:
         raise AssertionError(f"{po} has no entries")
     return [key for key, (msgstr, fuzzy) in entries.items() if not msgstr or fuzzy]
+
+
+#: A named placeholder of a message: ``%(name)s``.
+PLACEHOLDER = re.compile(r"%\(\w+\)s")
+
+
+def placeholders_lost(path: Path) -> list[str]:
+    """The English messages of a ``.po`` whose Spanish does not keep each of their placeholders, the singular of a
+    plural once per form that loses one: gettext would show the business a text with a datum missing."""
+    lost = []
+    for key, (msgstr, _fuzzy) in po_entries(path).items():
+        message = (key[0] if isinstance(key, tuple) else key).rpartition("\x04")[2]
+        if sorted(PLACEHOLDER.findall(message)) != sorted(PLACEHOLDER.findall(msgstr)):
+            lost.append(message)
+    return lost
 
 
 def mo_entries(path: Path) -> dict[str | tuple[str, int], str]:

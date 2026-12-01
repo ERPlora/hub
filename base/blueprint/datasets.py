@@ -39,7 +39,7 @@ from base.blueprint.photos import load_image
 FORMULA_STARTS = ("=", "+", "-", "@", "\t", "\r")
 PRODUCT_IMAGES = ("inventory.product.set_image", "inventory.product.upload_image")
 SERVICE_IMAGES = ("service.service.set_image", "service.service.upload_image")
-CATEGORY_MISSING = _("«%(row)s»: the category «%(category)s» is not there, so it was left without it.")
+CATEGORY_MISSING = _("“%(row)s”: the category “%(category)s” is not there, so it was left without it.")
 
 
 def app_label(app: str) -> str:
@@ -206,7 +206,7 @@ def _service_category_load(ctx: OperationContext, rows: list[dict], loaded: Load
 
 
 SERVICE_FIELDS = (
-    "tax_category_key", "pricing_type", "price", "min_price", "max_price", "cost", "duration_minutes", "buffer_before",
+    "tax_category_key", "pricing_type", "price", "min_price", "max_price", "cost", "duration_minutes",
     "buffer_after", "max_capacity", "description", "short_description", "is_bookable", "requires_confirmation",
     "allow_online_booking", "sort_order", "is_featured", "sku", "barcode", "notes",
 )  # fmt: skip

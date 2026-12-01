@@ -3,10 +3,13 @@
 import json
 import re
 from pathlib import Path
+from types import SimpleNamespace
 
+import pytest
 from django.apps import apps
 from django.core.validators import RegexValidator
 from django.utils import translation
+from live.errors import InvalidPayload
 from live.operations import get
 
 from apps.invoice import platform, queries, schemas, services
@@ -18,6 +21,8 @@ from apps.invoice.models import (
     InvoiceType,
     Issuer,
 )
+from apps.invoice.schemas.fields import NAME_MAX
+from apps.invoice.services.recipient import TOO_LONG, _recipient
 from apps.invoice.tests.conftest import A, HUB_DB, ctx_for, run
 from base import assistant
 from base.tests.po import (
@@ -202,3 +207,26 @@ def test_the_printed_breakdown_says_exempt_and_not_subject_as_the_invoice_screen
     assert (SCREENS["taxes"]["exempt"], SCREENS["taxes"]["notSubject"]) == ("Exento", "No sujeto")
     assert {"Exento", "No sujeto"} <= set(rows)
     assert not {"Exenta", "No sujeta"} & set(rows)
+
+
+@pytest.mark.parametrize(
+    ("message", "values", "language", "said"),
+    [
+        (TOO_LONG, {"max": 1}, 'en', "VeriFactu's record holds at most 1 character here: shorten it (on the customer's card)."),
+        (TOO_LONG, {"max": 1}, 'es', 'El registro de VeriFactu admite como mucho 1 carácter aquí: acórtalo (en la ficha del cliente).'),
+        (TOO_LONG, {"max": 2}, 'es', 'El registro de VeriFactu admite como mucho 2 caracteres aquí: acórtalo (en la ficha del cliente).'),
+    ],
+)
+def test_a_count_is_said_in_the_singular_or_the_plural(message, values, language, said):
+    with translation.override(language):
+        assert message % values == said
+
+
+def test_a_name_too_long_for_verifactu_says_how_many_characters_fit():
+    sent = {"customer_tax_id": "", "customer_address": "", "customer_country": "", "customer_id_type": ""}
+    data = SimpleNamespace(customer_name="x" * (NAME_MAX + 1), **sent)
+    with pytest.raises(InvalidPayload) as refused:
+        _recipient(ctx_for(), data, full=True)
+    assert refused.value.message == (
+        "VeriFactu's record holds at most 120 characters here: shorten it (on the customer's card)."
+    )

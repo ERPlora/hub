@@ -14,9 +14,9 @@ from apps.whatsapp_inbox.schemas.fields import A_CUSTOMER, ConversationRefIn, Pa
 from base.schemas.assistant import names
 from base.sensitive import CUSTOMER_CONTACT
 
-ONE_ASSIGNEE = _("Choose one person, yourself («me») or nobody.")
+ONE_ASSIGNEE = _("Choose one person, yourself (“me”) or nobody.")
 ONE_CUSTOMER = _("Choose a customer card, create one or unlink it.")
-UNKNOWN_ASSIGNED = _("Choose «me», «none» or a person's id.")
+UNKNOWN_ASSIGNED = _("Choose “me”, “none” or a person's id.")
 
 ConversationStatus = Literal["open", "pending", "closed"]
 SortDir = Literal["asc", "desc"]

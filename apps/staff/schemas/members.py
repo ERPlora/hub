@@ -73,7 +73,6 @@ Phone = _text(20)
 EmployeeNumber = _text(50)
 Cents = Annotated[int, Field(ge=0, le=99_999_999, json_schema_extra={"money": True})]
 Percent = Annotated[Decimal, Field(ge=0, le=100, max_digits=5, decimal_places=2)]
-BookingBuffer = Annotated[int, Field(ge=0, le=240)]
 
 D_SEARCH_MEMBERS = (
     "Text to look for in the name, employee number or role, and in the email and phone for whoever sees the team's "
@@ -96,7 +95,6 @@ D_USER_ID = (
 )
 D_HIRE_DATE = "Hire date (YYYY-MM-DD)."
 D_BOOKABLE = "Whether the person takes appointments."
-D_BUFFER = "Minutes to leave between two appointments of this person (0 to 240)."
 D_COLOR = "Colour of the person in the agenda, as #RRGGBB; empty for none."
 D_SPECIALTIES = "Specialties, as free text."
 D_BIO = "Short biography."
@@ -177,7 +175,6 @@ class MemberIn(Schema):
         "active", description="Status the record is born with; active by default."
     )
     is_bookable: bool = Field(True, description=D_BOOKABLE)
-    booking_buffer: BookingBuffer = Field(0, description=D_BUFFER)
     color: Color = Field("", description=D_COLOR)
     specialties: str = Field("", description=D_SPECIALTIES)
     bio: str = Field("", description=D_BIO)
@@ -210,7 +207,6 @@ class MemberPatchIn(MemberRefIn):
         description="New status: active, on_leave or inactive (inactive refuses live time off).",
     )
     is_bookable: bool | None = Field(None, description=D_BOOKABLE)
-    booking_buffer: BookingBuffer | None = Field(None, description=D_BUFFER)
     color: Color | None = Field(None, description=D_COLOR)
     specialties: str | None = Field(None, description=D_SPECIALTIES)
     bio: str | None = Field(None, description=D_BIO)
@@ -296,7 +292,6 @@ class MemberOut(Schema):
 
 
 class MemberDetailOut(MemberOut):
-    booking_buffer: int = Field(description="Minutes between appointments.")
     specialties: str
     bio: str
     created_at: dt.datetime

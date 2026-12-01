@@ -226,7 +226,7 @@ class DepartmentRefIn(Closed):
         None, title=gettext_noop("Section"), description="The department's id.", json_schema_extra=A_DEPARTMENT
     )
     department: _text(60, 1) | None = Field(
-        None, description="Its name, when its id is not known."
+        None, description="Its name, when its id is not known.", json_schema_extra={"name_of": "id"}
     )
 
     @model_validator(mode="after")
@@ -273,7 +273,10 @@ class QuickNoteRefIn(Closed):
         None, title=gettext_noop("Quick note"), description="The quick note's id.", json_schema_extra=A_QUICK_NOTE
     )
     quick_note: _text(80, 1) | None = Field(
-        None, title=gettext_noop("Quick note"), description="Its text, when its id is not known."
+        None,
+        title=gettext_noop("Quick note"),
+        description="Its text, when its id is not known.",
+        json_schema_extra={"name_of": "id"},
     )
 
     @model_validator(mode="after")

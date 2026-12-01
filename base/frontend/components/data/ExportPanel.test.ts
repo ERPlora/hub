@@ -162,11 +162,11 @@ describe('ExportPanel', () => {
     const m = await panel((url) =>
       url.includes('/datasets')
         ? Response.json({ apps: APPS })
-        : Response.json({ error: { code: 'invalid_payload', message: 'The app «x» is not on in this business.' } }, { status: 422 }),
+        : Response.json({ error: { code: 'invalid_payload', message: 'The app “x” is not on in this business.' } }, { status: 422 }),
     );
     await m.wrapper.get('[data-testid="export-submit"]').trigger('click');
     await settle();
-    expect(m.wrapper.get('[data-testid="export-error"]').text()).toContain('The export failed: The app «x» is not on in this business.');
+    expect(m.wrapper.get('[data-testid="export-error"]').text()).toContain('The export failed: The app “x” is not on in this business.');
     expect(clicked).toEqual([]);
   });
 

@@ -93,7 +93,7 @@ describe('StepNode', () => {
   });
 
   it('«Add information» offers a record taken by its id or by its words once, and keeps an inserted id by its id (hub#2729)', async () => {
-    const twin = (name: string) => ({ name, type: name.endsWith('_id') ? 'uuid' : 'string', required: false, description: '', choices: [] });
+    const twin = (name: string) => ({ name, type: name.endsWith('_id') ? 'uuid' : 'string', required: false, description: '', choices: [], by_id: name.endsWith('_id') ? null : `${name}_id` });
     const fields = [...CATALOG.actions[0].fields, ...['project_id', 'project', 'parent_id', 'parent'].map(twin)];
     const catalog = { ...CATALOG, actions: [{ ...CATALOG.actions[0], fields }] } as CatalogOut;
     const step: Step = { id: 's1', kind: 'command', operation: 'task.task.create', params: { title: 'Hi' } };
@@ -107,6 +107,20 @@ describe('StepNode', () => {
     project.vm.$emit('update:modelValue', 'input.project_id');
     const emitted = (m.wrapper.emitted('update:step') ?? []).map(([value]) => value);
     expect(emitted.at(-1)).toEqual({ ...step, params: { title: 'Hi', project_id: 'input.project_id' } });
+  });
+
+  it('a record whose words are not named after its id is one datum, painted by its words when kept by its id (hub#2884)', async () => {
+    const fields = [
+      { name: 'id', type: 'uuid', required: false, description: '', choices: [], by_id: null },
+      { name: 'task', type: 'string', required: false, description: '', choices: [], by_id: 'id' },
+    ];
+    const catalog = { ...CATALOG, actions: [{ ...CATALOG.actions[0], name: 'task.task.complete', fields }] } as CatalogOut;
+    const step: Step = { id: 's1', kind: 'command', operation: 'task.task.complete', params: {} };
+    const m = await mountFlow(StepNode, { props: { step, index: 0, steps: [step], catalog, open: true, errors: {}, choices: [], pick: async () => null } });
+    expect(m.find('flow-step-addinfo-s1').findAll('ion-select-option').map((option) => option.text())).toEqual(['Task']);
+
+    await m.wrapper.setProps({ step: { ...step, params: { id: 'steps.s0.id' } } });
+    expect(m.wrapper.findAllComponents(ValueBox).map((box) => box.props('label'))).toEqual(['Task']);
   });
 
   it('an optional field with a closed list offers its values in words, never as the action keeps them, and can be taken out (hub#2729)', async () => {
@@ -164,9 +178,9 @@ describe('StepNode', () => {
 
   it('shows the server’s refusal next to the action and removes the step', async () => {
     const s = await setup({ id: 's1', kind: 'command', operation: 'spa.sauna.heat', params: {} }, true, {
-      'steps.0.operation': 'That action does not exist in this business: «heat (sauna)».',
+      'steps.0.operation': 'That action does not exist in this business: “heat (sauna)”.',
     });
-    expect(s.wrapper.findComponent(Combo).props('errorText')).toBe('That action does not exist in this business: «heat (sauna)».');
+    expect(s.wrapper.findComponent(Combo).props('errorText')).toBe('That action does not exist in this business: “heat (sauna)”.');
     await click(s.find('flow-step-remove-s1').element);
     expect(s.wrapper.emitted('remove')).toHaveLength(1);
   });
@@ -232,6 +246,16 @@ describe('StepNode', () => {
     expect(s.emitted().at(-1)).toMatchObject({ params: { text: 'Hello' } });
     expect(s.wrapper.findComponent(StepOptions).exists()).toBe(true);
   });
+  it('closed, «Ask the assistant» is named by its kind, with the start of what it asks beneath (hub#2850)', async () => {
+    const prompt = 'A customer wrote on WhatsApp: {{input.customer_name}}. Find a free slot.\n\nNever book twice.';
+    const step: Step = { id: 's9', kind: 'assistant', prompt, tools: [], mode: 'ask', max_rounds: 6 };
+    const closed = (await setup(step, false)).find('flow-step-open-s9');
+    expect(closed.find('.flow-card__title').text()).toBe('Ask the assistant');
+    expect(closed.find('[data-testid=flow-step-prompt]').text().replace(/\s+/g, ' ')).toBe('A customer wrote on WhatsApp: “Customer name”. Find a free slot. Never book twice.');
+    // Open, the whole of it is in its form: the line above says only what the step is.
+    expect((await setup(step, true)).find('flow-step-open-s9').text()).toBe('Ask the assistant');
+  });
+
   it('hands «Ask the assistant» what the app of its recipe fixes (FLOW-F36)', async () => {
     const step: Step = { id: 's9', kind: 'assistant', prompt: 'Help', tools: [], mode: 'ask', max_rounds: 6 };
     const fixedByApp = { app: 'reservation', app_name: 'Reservations', event: '', filter: [], pinned: { s9: { 'reservation.reservation.cancel': ['on_behalf_of'] } } };

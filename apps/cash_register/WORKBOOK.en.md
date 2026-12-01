@@ -136,7 +136,7 @@ Two notices may show above the table:
   in its row.
 
 #### Session detail
-<!-- from WORKBOOK.md sha256:154ff097ea3f -->
+<!-- from WORKBOOK.md sha256:1fe2c3c014ef -->
 From **Cash register**, "Detail" or tapping a row: it opens as a page, with its back arrow. Title
 "Session detail · S-…". A summary
 in two columns: Status, Drawer, Opened (when and by whom), Closed (when and by whom, or "Closed by
@@ -672,7 +672,7 @@ If it fails: nothing of its own.
 Involved: CASH_REGISTER-F04, F10, F13
 
 ### CASH_REGISTER-F18 See the tips in the cash register
-<!-- from WORKBOOK.md sha256:56383bb55b12 -->
+<!-- from WORKBOOK.md sha256:e583e1388281 -->
 Status: done
 Vertical: common
 Actor: system, employee, manager

@@ -55,7 +55,6 @@ export interface EligibleOut {
   member_id: string;
   full_name: string;
   color: string;
-  booking_buffer: number;
   custom_duration: number | null;
   custom_price: number | null;
   is_primary: boolean;

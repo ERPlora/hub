@@ -139,11 +139,11 @@ E164 = re.compile(r"^\+[1-9]\d{6,14}$")
 CONNECT_UNCONFIGURED = _("This server is not linked to erplora.com: the number cannot be connected from it.")
 CONNECT_SAAS_UNREACHABLE = _("Your hub could not reach erplora.com. Check the connection and try again.")
 CONNECT_UNKNOWN = _(
-    "erplora.com did not confirm the connection. In a moment «Your number» will say whether it is connected; "
+    "erplora.com did not confirm the connection. In a moment “Your number” will say whether it is connected; "
     "if it is not, connect it again."
 )
 DISCONNECT_UNKNOWN = _(
-    "erplora.com did not confirm the disconnection. In a moment «Your number» will say it; if it is still "
+    "erplora.com did not confirm the disconnection. In a moment “Your number” will say it; if it is still "
     "connected, try again."
 )
 HUB_UNKNOWN = _("erplora.com does not know this business: a demo cannot connect a WhatsApp number.")

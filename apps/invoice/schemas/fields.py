@@ -149,7 +149,7 @@ class InvoiceRefIn(Schema):
 
     invoice_id: UUID | None = Field(None, description=INVOICE_ID, json_schema_extra=AN_INVOICE)
     number: Annotated[_text(60) | None, BeforeValidator(_blank_to_none)] = Field(
-        None, description=INVOICE_NUMBER
+        None, description=INVOICE_NUMBER, json_schema_extra={"name_of": "invoice_id"}
     )
 
     @model_validator(mode="after")

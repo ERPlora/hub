@@ -166,7 +166,6 @@ def eligible(ctx: OperationContext, params: EligibleIn) -> dict:
             },
             "full_name": member.full_name,
             "color": member.color,
-            "booking_buffer": member.booking_buffer,
         }
 
     return _page(assignments, params, row)

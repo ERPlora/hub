@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from django.core.files.base import ContentFile
 from django.core.files.storage import storages
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext_lazy
 from live.context import OperationContext
 from live.errors import InvalidPayload
 from PIL import Image as PILImage
@@ -44,7 +45,7 @@ NOT_BASE64 = _("The file did not arrive whole: choose it again.")
 EMPTY_FILE = _("The file is empty.")
 TOO_HEAVY = _("The image may weigh 5 MB at most.")
 NOT_THAT_TYPE = _("This file is not a %(type)s image.")
-TOO_LARGE = _("The image may be %(side)s pixels a side at most.")
+TOO_LARGE = ngettext_lazy("The image may be %(side)s pixel a side at most.", "The image may be %(side)s pixels a side at most.", "side")
 
 
 @dataclass(frozen=True)
@@ -102,7 +103,7 @@ def _measured(raw: bytes, content_type: str) -> tuple[int, int]:
             if image_format != PILLOW_FORMATS[content_type]:
                 raise _refuse_file(not_that_type)
             if max(width, height) > MAX_SIDE:
-                raise _refuse_file(str(TOO_LARGE) % {"side": MAX_SIDE})
+                raise _refuse_file(TOO_LARGE % {"side": MAX_SIDE})
             image.verify()
     except (UnidentifiedImageError, OSError, SyntaxError, PILImage.DecompressionBombError):
         raise _refuse_file(not_that_type) from None

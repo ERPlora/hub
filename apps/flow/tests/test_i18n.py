@@ -1,7 +1,6 @@
 """Every visible text of the flow app has its Spanish translation, compiled and current."""
 
 import gettext
-import re
 from pathlib import Path
 
 from django.apps import apps
@@ -17,7 +16,7 @@ from base.tests.po import (
     model_texts,
     module_texts,
     operation_titles,
-    po_entries,
+    placeholders_lost,
     untranslated,
 )
 
@@ -84,8 +83,7 @@ def test_spanish_texts_are_the_old_modules():
 
 
 def test_placeholders_survive_the_translation():
-    for msgid, (msgstr, _) in po_entries(LOCALE / "django.po").items():
-        assert sorted(re.findall(r"%\(\w+\)s", msgid)) == sorted(re.findall(r"%\(\w+\)s", msgstr)), msgid
+    assert placeholders_lost(LOCALE / "django.po") == []
 
 
 def test_each_record_says_its_dates_and_authors_with_flows_own_words():

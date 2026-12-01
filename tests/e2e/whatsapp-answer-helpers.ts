@@ -98,7 +98,7 @@ export async function reservationsQuestion(page: Page): Promise<Locator> {
   await page.goto('/flow/automations');
   const question = shown(page)
     .locator('[data-testid=flow-inbox] article')
-    .filter({ hasText: 'The assistant wants to change something in «Reservations»' });
+    .filter({ hasText: 'The assistant wants to change something in “Reservations”' });
   await expect(question).toBeVisible();
   return question;
 }

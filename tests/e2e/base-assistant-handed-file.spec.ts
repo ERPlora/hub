@@ -1,9 +1,9 @@
-// The CSV an export gives in the assistant's chat: asked for the menu or the customers as a CSV, the owner gets
-// «Descargar <file>» under the answer, the same file the screen's export button saves, and the model never had it to
-// paste (it hears the file's name only). End to end with the stack's SaaS gateway and the e2e's provider
+// The CSV an export gives in the assistant's chat: asked for the menu, the customers or the month's clock-ins as a CSV,
+// the owner gets «Descargar <file>» under the answer, the same file the screen's export button saves, and the model
+// never had it to paste (it hears the file's name only). End to end with the stack's SaaS gateway and the e2e's provider
 // (assistant-provider.ts, `E2E-ASK <tool> <JSON>`): the SaaS must be seeded with it (README of this folder, «El
 // asistente»). What this file creates is named «E2E …» and goes away; the apps it turns on are turned off again.
-// flow: INVENTORY-F11 CUSTOMER-F09 BASE-F112
+// flow: INVENTORY-F11 CUSTOMER-F09 ATTENDANCE-F10 BASE-F112
 import { readFileSync } from 'node:fs';
 
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
@@ -14,10 +14,19 @@ import { A, api, psql } from './helpers';
 import { cleanInventory, createProduct, stamp } from './inventory-helpers';
 
 const TAG = 'E2E Handed';
+const CLOCKED = 'E2EHanded';
+const CLOCKED_DAYS = `select id from attendance_record where member_id in (select id from staff_member where first_name = '${CLOCKED}')`;
 
-cardSpec(['tax', 'inventory', 'customer'], () => {
+cardSpec(['tax', 'inventory', 'customer', 'staff', 'attendance'], () => {
   cleanInventory();
   psql(`delete from customer_activity where customer_id in (select id from customer_customer where name like '${TAG}%'); delete from customer_customer where name like '${TAG}%'`);
+  psql(
+    [
+      `delete from attendance_break where record_id in (${CLOCKED_DAYS})`,
+      `delete from attendance_record where id in (${CLOCKED_DAYS})`,
+      `delete from staff_member where first_name = '${CLOCKED}'`,
+    ].join('; '),
+  );
 });
 
 const fileUnder = (page: Page) => answers(page).last().locator('[data-testid="assistant-file"]');
@@ -77,6 +86,43 @@ test('BASE-F112 — the menu and the customers asked as a CSV come to download u
   expect(sends).toContain('inventario-productos.csv');
   expect(sends).not.toContain(dish);
   expect(sends).not.toContain(email);
+  await context.close();
+});
+
+/** A working day of a person of the team, clocked in and out through Time clock's API: its month, as the export names it. */
+async function aClockedDay(context: BrowserContext): Promise<{ date_from: string; date_to: string; month: string }> {
+  const created = await api<{ id: string }>(context, A, 'POST', '/staff/members', { first_name: CLOCKED, last_name: 'Ruiz' });
+  expect(created.status, JSON.stringify(created.data)).toBe(201);
+  for (const path of ['/attendance/clock_in', '/attendance/clock_out']) {
+    expect((await api(context, A, 'POST', path, { member_id: created.data.id })).status, path).toBe(200);
+  }
+  const month = psql(`select to_char(work_date, 'YYYY-MM') from attendance_record where id in (${CLOCKED_DAYS})`).trim();
+  const [year, number] = month.split('-').map(Number);
+  const last = new Date(Date.UTC(year, number, 0)).getUTCDate();
+  return { date_from: `${month}-01`, date_to: `${month}-${last}`, month };
+}
+
+test('BASE-F112 — the month’s clock-ins asked in a file come to download under the answer, as Records gives them', async ({ browser }) => {
+  const [context, page] = await ownerIn(browser, 'es');
+  const { month, ...range } = await aClockedDay(context);
+  await openPanelAtTheDesk(page);
+
+  await ask(page, `E2E-ASK attendance__record__export ${JSON.stringify(range)}`);
+  const name = `attendance-${month}.csv`;
+  await expect(fileUnder(page)).toHaveText(name);
+  await expect(fileUnder(page)).toHaveAccessibleName(`Descargar ${name}`);
+  const days = await downloaded(page);
+  const button = await api<{ csv: string }>(context, A, 'GET', `/attendance/records/export?${new URLSearchParams(range)}`);
+  // Records saves its CSV with the mark Excel needs to read it as UTF-8.
+  expect(days).toEqual({ name, text: `﻿${button.data.csv}` });
+  expect(days.text).toContain(`${CLOCKED} Ruiz`);
+  await page.mouse.move(0, 0);
+  await shots(page, 'BASE-G-handed-file-attendance', () => expect(fileUnder(page)).toBeVisible());
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const sends = await nextQuestionSends(page);
+  expect(sends).toContain(name);
+  expect(sends).not.toContain(`${CLOCKED} Ruiz`);
   await context.close();
 });
 

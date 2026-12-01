@@ -57,6 +57,14 @@ describe('LoginPage — the PIN pad of a shared till', () => {
     expect(wrapper.get('[data-testid="access-footer"]').text()).toBe('ERPlora · trusted device');
   });
 
+  it('the theme switch is its moon alone, with its name as the title on hover', async () => {
+    const { wrapper } = await login([PIN_DOOR]);
+    const theme = wrapper.get('[data-testid="access-theme"]');
+    expect(theme.text()).toBe('');
+    expect(theme.attributes('title')).toBeDefined();
+    expect(theme.attributes('title')).toBe(theme.attributes('aria-label'));
+  });
+
   it('a right PIN enters as that person and goes where they were going, with a full load', async () => {
     access.enterWith.mockResolvedValue('/sale/pos');
     const { wrapper, press } = await login([PIN_DOOR]);

@@ -46,7 +46,7 @@ Description = _text(500)
 class ZoneRefIn(In):
     id: UUID | None = Field(None, title=ZONE, description="The zone's id.", json_schema_extra=A_ZONE)
     zone: Said | None = Field(
-        None, description="The zone's name, when its id is not known (e.g. said aloud)."
+        None, description="The zone's name, when its id is not known (e.g. said aloud).", json_schema_extra={"name_of": "id"}
     )
 
     @model_validator(mode="after")

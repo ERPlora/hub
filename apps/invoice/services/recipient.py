@@ -2,6 +2,7 @@
 """
 
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext_lazy
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload
 
@@ -16,8 +17,10 @@ RECIPIENT_INCOMPLETE = _("A full invoice needs the customer's name, tax ID and a
 FIELD_REQUIRED = _("This field is required.")
 
 
-TOO_LONG = _(
-    "VeriFactu's record holds at most %(max)s characters here: shorten it (on the customer's card)."
+TOO_LONG = ngettext_lazy(
+    "VeriFactu's record holds at most %(max)s character here: shorten it (on the customer's card).",
+    "VeriFactu's record holds at most %(max)s characters here: shorten it (on the customer's card).",
+    "max",
 )
 
 
@@ -78,13 +81,13 @@ def _recipient(ctx: OperationContext, data, *, full: bool, fallback_name: str = 
         except ValueError as error:
             refusal = (error.field, str(error))
     if refusal is None and len(tax_id) > TAX_ID_MAX:
-        refusal = ("customer_tax_id", str(TOO_LONG) % {"max": TAX_ID_MAX})
+        refusal = ("customer_tax_id", TOO_LONG % {"max": TAX_ID_MAX})
     if refusal is not None and full:
         field, message = refusal
         raise InvalidPayload(message, fields={field: message})
     if len(name) > NAME_MAX:
         # A card holds 200 characters; VeriFactu's NombreRazon, 120.
-        message = str(TOO_LONG) % {"max": NAME_MAX}
+        message = TOO_LONG % {"max": NAME_MAX}
         if full:
             raise InvalidPayload(message, fields={"customer_name": message})
         logger.warning("invoice: a ticket goes without its recipient's name (%s)", message)

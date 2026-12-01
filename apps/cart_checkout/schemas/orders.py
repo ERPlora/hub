@@ -32,7 +32,9 @@ class OrderRefIn(In):
         None, title=gettext_noop("Order"), description="The order's id.", json_schema_extra=AN_ORDER
     )
     order_number: Said | None = Field(
-        None, description="The order's number (e.g. OS-20261014-0003), when its id is not known."
+        None,
+        description="The order's number (e.g. OS-20261014-0003), when its id is not known.",
+        json_schema_extra={"name_of": "order_id"},
     )
 
     @field_validator("order_number")

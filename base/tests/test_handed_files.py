@@ -5,6 +5,7 @@ Asked «Sácame la carta entera en un CSV», the model read ``inventory.product.
 said it had exported «inventario-productos.csv»: the chat had no file to give. The customers came the same way.
 """
 
+import datetime as dt
 import json
 
 import pytest
@@ -12,8 +13,10 @@ from django.utils import translation
 from live import assistant as shared
 from live.operations import get
 
+from apps.attendance.models import Record
 from apps.customer.models import Customer
 from apps.inventory.models import Product
+from apps.staff.models import Member
 from base.models import Membership
 from base.tenancy.tests.business import HUB_DB, in_business_a
 from base.tests.test_services_data import person
@@ -55,10 +58,10 @@ def turn(ctx, name: str, **arguments) -> dict:
     return op(ctx, op.input.model_validate({"messages": messages, "pending": [call]})).model_dump(mode="json")
 
 
-def button(ctx, name: str) -> dict:
+def button(ctx, name: str, **search) -> dict:
     """What the screen's export button receives for the same search: the file it saves."""
     op = get(name)
-    return op(ctx, op.input()).model_dump()
+    return op(ctx, op.input.model_validate(search)).model_dump()
 
 
 def test_the_menu_exported_in_the_chat_is_the_file_of_the_products_button(owner, menu):
@@ -98,6 +101,37 @@ def test_the_customers_exported_in_the_chat_are_the_file_of_the_customers_button
     told = json.loads(plan["append"][0]["content"])
     assert (told["filename"], told["rows"]) == ("customers.csv", 1)
     assert "lucia@example.com" not in json.dumps(plan["messages"])
+
+
+@pytest.fixture
+def anas_day():
+    ana = Member.objects.create(first_name="Ana", last_name="López")
+    clock_in = dt.datetime(2026, 10, 5, 7, 0, tzinfo=dt.UTC)
+    Record.objects.create(
+        member=ana,
+        clock_in_at=clock_in,
+        clock_out_at=clock_in + dt.timedelta(hours=8),
+        status="closed",
+        work_date=clock_in.date(),
+    )
+
+
+def test_the_working_days_exported_in_the_chat_are_the_file_of_the_records_button(owner, anas_day):
+    """Asked «Sácame en un fichero los fichajes de todo el equipo de este mes», the model pasted the days into its answer
+    and said it could not attach the file."""
+    month = {"date_from": "2026-10-01", "date_to": "2026-10-31"}
+    plan = turn(owner, "attendance.record.export", **month)
+
+    [ran] = plan["executed"]
+    assert (ran["name"], ran["outcome"]) == ("attendance.record.export", "ok")
+    saved = button(owner, "attendance.record.export", **month)
+    assert ran["file"] == {"filename": "attendance-2026-10.csv", "content_type": "text/csv", "content": BOM + saved["csv"]}
+    assert "Ana López" in ran["file"]["content"]
+    told = json.loads(plan["append"][0]["content"])
+    assert (told["filename"], told["rows"]) == ("attendance-2026-10.csv", 1)
+    # In the conversation as the panel sends it back, «López» unescaped.
+    assert "Ana López" not in json.dumps(plan["messages"], ensure_ascii=False)
+    assert "Ana López" not in json.dumps(plan["append"], ensure_ascii=False)
 
 
 def test_a_read_that_hands_no_file_is_told_whole_and_hands_nothing(owner, menu):

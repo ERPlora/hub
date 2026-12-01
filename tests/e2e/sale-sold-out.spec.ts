@@ -126,7 +126,7 @@ test('SALE-F07: through the API a new line of a sold-out article is a 409 and no
   });
   expect(opened.status).toBe(409);
   expect(opened.data.error.code).toBe('sale.product_sold_out');
-  expect(opened.data.error.message).toMatch(new RegExp(`^«${croquettes.name}» (is sold out|está agotado)\\.$`));
+  expect(opened.data.error.message).toMatch(soldOutNotice(croquettes.name));
   const charged = await api<{ error: { code: string } }>(context, A, 'POST', '/sale/sales', {
     idempotency_key: `e2e-sold-out-${RUN}`,
     lines: [{ product: croquettes.name }],

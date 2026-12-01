@@ -75,7 +75,7 @@ def test_the_same_product_twice_in_a_course_is_refused():
     assert caught.value.code == "combo.option_exists"
     assert caught.value.fields == {
         "product_id": "This course already offers that product. To let it be picked twice, switch on "
-        "«the same choice may be picked more than once»."
+        "“the same choice may be picked more than once”."
     }
 
 
@@ -126,7 +126,7 @@ def test_a_course_holds_forty_choices_at_most():
                 "product_id": str(make_product("One more").id),
             },
         )
-    assert caught.value.code == "combo.too_many_options"
+    assert (caught.value.code, caught.value.message) == ("combo.too_many_options", "A course holds 40 choices at most.")
 
 
 def test_several_choices_go_in_at_once_in_the_order_ticked():
@@ -294,5 +294,5 @@ def test_several_choices_that_would_pass_forty_are_refused_together():
     extra = [make_product("One more").id, make_product("And another").id]
     with pytest.raises(Conflict) as caught:
         bulk_create_options(ctx_for(), OptionBulkIn(group_id=course.id, product_ids=extra))
-    assert caught.value.code == "combo.too_many_options"
+    assert (caught.value.code, caught.value.message) == ("combo.too_many_options", "A course holds 40 choices at most.")
     assert course.options.count() == 39

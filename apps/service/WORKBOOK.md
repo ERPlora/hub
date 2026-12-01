@@ -108,7 +108,8 @@ archivados); vista de lista o de tarjetas; 50 por página.
 **Nuevo servicio** abre el formulario: **Nombre, Tarifa, Precio (<moneda>)** (en la moneda del negocio y
 con sus decimales: «Precio (EUR)» y «22,50» en España, «Precio (JPY)» y «1500» en Japón; solo «Precio»
 mientras el negocio no contesta; al salir del campo se reescribe con la notación del idioma, y no antes de
-que conteste), **Duración (min)**, **Categoría** («Sin categoría» o
+que conteste), **Duración (min)**, **Margen después (min)** (el tiempo libre que deja cada cita para limpiar o
+preparar; vacío, el de los Ajustes), **Categoría** («Sin categoría» o
 una de la lista) y **Categoría fiscal** (sin opción vacía; viene elegida la de los Ajustes) y el
 botón **Crear servicio**. Tocar una fila (o su **Editar**) abre «Editando servicio — <nombre>» con el
 botón **Guardar cambios** y, debajo, **Profesionales que lo hacen** (SERVICE-F31, F32). Por fila:
@@ -265,7 +266,8 @@ Pasos:
    negocio» trae «Tu catálogo de servicios» («Añade los servicios que vendes, con su precio y su
    duración.»), «Importante», a quien puede dar de alta servicios. «Configurar» lleva a **Servicios**.
 2. En **Servicios** pulsa **Nuevo servicio**.
-3. Escribe el Nombre, elige la Tarifa (viene **Precio fijo**), el Precio y la Duración (min). Elige
+3. Escribe el Nombre, elige la Tarifa (viene **Precio fijo**), el Precio, la Duración (min) y, si quieres, el
+   Margen después (min): el tiempo que la agenda deja libre tras cada cita del servicio. Elige
    una Categoría o deja «Sin categoría». Por el asistente, un servicio pedido sin decir su precio («da de
    alta el corte y peinado») no saca la tarjeta: antes pregunta cuánto cuesta, y solo es gratis si la
    persona lo dice. La tarjeta dice primero el nombre, el precio y la duración con los que se crea; si no
@@ -280,7 +282,7 @@ Pasos:
 5. Pulsa **Crear servicio**: el formulario se cierra y el servicio sale en la tabla como **Activo**.
 Entra: las categorías de Servicios y las categorías fiscales activas de Impuestos.
 Sale: el servicio en oferta y reservable (`service.service.created`); desde ese momento lo ven la
-agenda y el TPV y, si se reserva online, la página de Reservas online. Lo que no se dice toma los Ajustes: duración, margen antes y después,
+agenda y el TPV y, si se reserva online, la página de Reservas online. Lo que no se dice toma los Ajustes: duración, margen después,
 reserva online y categoría fiscal; sin Ajustes, 60 min, sin margen y con reserva online. Con el primer
 servicio en oferta y con su categoría fiscal activa, «Tu catálogo de servicios» queda «Hecho» en el Inicio
 sin recargar; si se archivan todos (SERVICE-F04) o ninguno tiene ya una categoría fiscal activa, el paso
@@ -302,7 +304,7 @@ Actor: responsable, asistente
 Pantalla: Servicios
 Pasos:
 1. Toca la fila del servicio o su **Editar**: se abre «Editando servicio — Corte de mujer» con sus datos.
-2. Cambia Nombre, Tarifa, Precio, Duración, Categoría o Categoría fiscal (esta no se puede vaciar).
+2. Cambia Nombre, Tarifa, Precio, Duración, Margen después, Categoría o Categoría fiscal (esta no se puede vaciar).
 3. Pulsa **Guardar cambios**: el formulario se cierra y la tabla se pone al día sola.
 Entra: el servicio completo.
 Sale: el servicio cambiado (`service.service.updated`); se cambia solo lo que se tocó. Las citas ya
@@ -310,7 +312,7 @@ reservadas conservan el nombre, el precio y la duración que tenían; los bonos 
 Si falla: los mismos motivos que al darlo de alta, cada uno debajo de su campo; un servicio que ya no existe,
 «Ese servicio no existe en este negocio.». Un servicio cuya categoría se eliminó sale «Sin categoría» y se guarda sin problema.
 Cambiar el coste interno es de quien ve los costes: a quien no los ve se le rechaza como una operación sin permiso.
-Implicados: SERVICE-F31, BASE-F119
+Implicados: SERVICE-F31, BASE-F119, APPOINTMENT-F02
 
 ### SERVICE-F03 Poner un servicio a precio abierto
 Estado: hecho
@@ -466,7 +468,7 @@ Pasos:
 3. Sale «Ajustes guardados.».
    Lo que se cambia mientras se está guardando no se pierde: se queda en pantalla, por guardar.
 Entra: los ajustes guardados (o los de fábrica).
-Sale: los ajustes (`service.settings.updated`). La duración, el margen (antes y después), la reserva
+Sale: los ajustes (`service.settings.updated`). La duración, el margen después de cada cita, la reserva
 online y la categoría fiscal por defecto los toma todo servicio nuevo que no los diga (formulario,
 asistente, API y alta de golpe); el formulario trae elegida la categoría fiscal por defecto.
 «Mostrar precios» y «Mostrar duración» los usa la página de Reservas online: sin ellos no enseña el

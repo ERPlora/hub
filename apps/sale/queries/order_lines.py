@@ -27,7 +27,7 @@ PRODUCT_NOT_AVAILABLE = _(
 NO_SUCH_PRODUCT = _("There is no product “%(said)s”. Say which one.")
 
 
-PRODUCT_SOLD_OUT = _("«%(name)s» is sold out.")
+PRODUCT_SOLD_OUT = _("“%(name)s” is sold out.")
 
 
 OPEN_PRICE_PERMISSION = _(

@@ -68,6 +68,31 @@ def messages_with_parentheses(path: Path) -> set[str]:
     return found | {plural for plural in english_plurals(path) if IN_PARENTHESES.search(plural)}
 
 
+#: A placeholder of a message and the word right after it: «%(days)s días», «%s sesiones», «%(name)s pasa».
+PLACEHOLDER_AND_WORD = re.compile(r"(?:%\(\w+\)[sd]|%[sd]|\{\w*\})\s+([^\W\d_]{3,})")
+
+#: Words that end in «s» and are never a plural, so they follow an amount or a name too: «%(amount)s más».
+NEVER_PLURAL = frozenset({"más", "menos", "antes", "después", "además", "tras", "mientras", "pues", "gratis"})
+
+
+def counts_something(message: str) -> bool:
+    """Whether the Spanish ``message`` says a plural word right after a placeholder, so the figure in it counts
+    something: the rule of the SPA's guard (``base/frontend/__tests__/catalogue-plurals.ts``). Spanish is read because a
+    noun or an adjective a figure counts ends in «s» in the plural, and a verb after a name does not («%(name)s pasa»),
+    as it does in English («%(name)s has»)."""
+    words = PLACEHOLDER_AND_WORD.findall(message)
+    return any(word.endswith("s") and word.lower() not in NEVER_PLURAL for word in words)
+
+
+def counts_without_forms(path: Path) -> set[str]:
+    """The English messages of the compiled catalogue ``path`` whose Spanish counts something with a figure and that
+    have no singular and plural forms: the ``.mo`` keys a plural entry by ``(message, form)``, and anything else by its
+    message, a contexted one as «context\\x04message»."""
+    return {
+        key.split("\x04", 1)[-1] for key, text in mo_entries(path).items() if isinstance(key, str) and counts_something(text)
+    }
+
+
 #: Where the two English forms of each plural of the gettext family sit among its arguments: after a context or not.
 PLURALS = {"ngettext": 0, "ngettext_lazy": 0, "npgettext": 1, "npgettext_lazy": 1}
 
@@ -447,6 +472,62 @@ def test_the_check_catches_a_text_with_parentheses_the_catalogue_does_not_keep_y
     monkeypatch.setitem(globals(), "server_modules", lambda: modules)
     with pytest.raises(AssertionError, match=re.escape("probe: Clear the field(s)")):
         test_no_code_says_a_count_with_parentheses()
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Solo se reserva hasta %(days)s días vista.",
+        "Como mucho %(count)s tramos.",
+        "La mesa %(number)s tiene %(count)s cuentas abiertas: di cuál.",
+        "Usa al menos %(min)d caracteres.",
+        "Quedan %s sesiones",
+        "{n} filas",
+    ],
+)
+def test_the_count_check_catches_a_figure_followed_by_a_plural_word(message):
+    assert counts_something(message)
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "%(name)s pasa a ser la tarifa general",
+        "Has vendido %(amount)s más que ayer",
+        "Hay %(amount)s menos de lo previsto",
+        "Comanda %(n)s enviada",
+        "Personas con este rol: %(n)s",
+        "%(count)s min",
+        "%(customer)s ya ha pagado",
+    ],
+)
+def test_the_count_check_lets_through_a_figure_that_counts_nothing(message):
+    assert not counts_something(message)
+
+
+def test_the_count_check_reads_the_forms_the_catalogue_keeps(tmp_path):
+    """A message whose Spanish counts with a figure is named unless the catalogue keeps its singular and plural forms
+    (``msgid_plural``); one that counts nothing is not."""
+    mo = compiled(
+        tmp_path,
+        '\nmsgid "At most %(count)s tiers."\nmsgstr "Como mucho %(count)s tramos."\n'
+        '\nmsgctxt "pin pad"\nmsgid "%(n)s digits"\nmsgstr "%(n)s dígitos"\n'
+        '\nmsgid "At most %(count)s tier."\nmsgid_plural "At most %(count)s tiers."\n'
+        'msgstr[0] "Como mucho %(count)s tramo."\nmsgstr[1] "Como mucho %(count)s tramos."\n'
+        '\nmsgid "%(name)s becomes the general list"\nmsgstr "%(name)s pasa a ser la tarifa general"\n',
+    )
+    assert counts_without_forms(mo) == {"At most %(count)s tiers.", "%(n)s digits"}
+
+
+def test_no_catalogue_says_a_count_without_its_singular_and_plural():
+    """«1 días», «1 tramos»: a server text that counts something with a figure goes through ``ngettext`` (or
+    ``npgettext``, ``{% blocktranslate count %}``) with both forms, as the SPA's catalogues do with vue-i18n's."""
+    found = {
+        f"{path.parents[3].name}: {message}"  # <module>/locale/es/LC_MESSAGES/django.mo
+        for path in hub_catalogues()
+        for message in counts_without_forms(path)
+    }
+    assert found == set()
 
 
 def test_no_code_says_a_count_with_parentheses():

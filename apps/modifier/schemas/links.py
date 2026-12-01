@@ -117,7 +117,7 @@ class LinkRefIn(_Target):
 class CategoryRefIn(_Input):
     id: UUID | None = Field(None, description="The category's id.")
     category: Said | None = Field(
-        None, description="The category's name, when its id is not known."
+        None, description="The category's name, when its id is not known.", json_schema_extra={"name_of": "id"}
     )
 
     @model_validator(mode="after")
