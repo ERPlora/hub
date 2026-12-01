@@ -16,6 +16,7 @@ from apps.printing.schemas.fields import (
     REFERENCE,
     Closed,
     DocumentType,
+    Encoding,
     JobFormat,
     JobKey,
     JobKind,
@@ -150,10 +151,22 @@ class JobOut(Schema):
     cancel_reason: str = Field(description="Why.")
 
 
+class EncodingCandidateOut(Schema):
+    label: str = Field(description="The letter its line starts with on the paper.")
+    encoding: Encoding = Field(description="The character set of its line.")
+    code_table: int | None = Field(description="The n of ESC t n its line selects; null: none.")
+
+
 class PrinterTestOut(JobOut):
-    """The test page queued for its printer."""
+    """The test page (or the drawer test) queued for its printer."""
 
     waits_for_device: bool = Field(description=WAITS_FOR_DEVICE)
+    encoding_probe: list[EncodingCandidateOut] | None = Field(
+        None,
+        description="With the lettered test, its lines in order: ask which one shows «€» right and set the printer to "
+        "text with its encoding and code_table (printing.printer.update); none of them: it stays graphic. Null "
+        "otherwise.",
+    )
 
 
 class JobDetailOut(JobOut):

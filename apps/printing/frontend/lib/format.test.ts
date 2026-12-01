@@ -168,6 +168,22 @@ describe('an unknown job', () => {
   });
 });
 
+describe('the lettered test', () => {
+  const inSpanish = (key: string, named: Record<string, unknown> = {}) => i18n.global.t(key, named, { locale: 'es' });
+
+  it('asks which line shows the € right, letter by letter, in both languages', () => {
+    expect([t('printing.modal.probe.question'), inSpanish('printing.modal.probe.question')]).toEqual([
+      'Which line shows € correctly?',
+      '¿Qué línea muestra bien el €?',
+    ]);
+    expect([t('printing.modal.probe.line', { label: 'D' }), inSpanish('printing.modal.probe.line', { label: 'D' })]).toEqual([
+      'Line D',
+      'Línea D',
+    ]);
+    expect([t('printing.modal.probe.none'), inSpanish('printing.modal.probe.none')]).toEqual(['None of them', 'Ninguna']);
+  });
+});
+
 describe('printerState', () => {
   it('waits once its oldest job has waited over a minute, by the clock', () => {
     const queued = printer({ is_active: true, last_printed_at: null, last_failed_at: null, oldest_pending_at: '2026-10-14T21:09:30Z' });

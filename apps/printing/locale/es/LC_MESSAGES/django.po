@@ -527,6 +527,12 @@ msgstr "Ver la cola"
 msgid "The system printer has no cash drawer: the drawer is connected to a receipt printer."
 msgstr "La impresora del sistema no tiene cajón: el cajón va conectado a una impresora de tiques."
 
+msgid "The system printer prints A4 pages through the computer: it has no character set to choose."
+msgstr "La impresora del sistema imprime páginas A4 desde el ordenador: no tiene juego de caracteres que elegir."
+
+msgid "Lettered test"
+msgstr "Prueba por letras"
+
 #: apps.py
 msgid "Set up printing"
 msgstr "Configurar la impresión"

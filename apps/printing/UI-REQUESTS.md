@@ -20,12 +20,26 @@ acción `test` de `frontend/pages/PrintersPage.vue`, `frontend/components/Settin
 ## Ventana de la impresora
 
 - **El perfil de impresión** (PRINTING-F03): «Nueva impresora» y «Editar impresora»
-  (`frontend/components/PrinterModal.vue`) aún no enseñan el «Modo de impresión», la «Orden gráfica», el «Juego de
-  caracteres», la «Tabla de caracteres» ni el «Corte automático». Las operaciones ya los aceptan y los devuelven
-  (`printing.printer.create`, `update`, `get` y `list`), y sus etiquetas y las de cada opción están en
-  `frontend/locale/` (`printing.modal.*`, `printing.printMode.*`, `printing.graphicCommand.*`,
-  `printing.encoding.*`). Con ellos se cambia la nota bajo «Ancho de papel» (`printing.modal.paperHint`), que aún
-  dice que la app imprime 32 caracteres por línea sea cual sea el papel.
+  (`frontend/components/PrinterModal.vue`) aún no enseñan el «Corte automático»; el «Modo de impresión», la «Orden
+  gráfica», el «Juego de caracteres» y la «Tabla de caracteres» no van a la vista, sino en «Avanzado» (abajo). Las
+  operaciones ya los aceptan y los devuelven (`printing.printer.create`, `update`, `get` y `list`), y sus etiquetas y
+  las de cada opción están en `frontend/locale/` (`printing.modal.*`, `printing.printMode.*`,
+  `printing.graphicCommand.*`, `printing.encoding.*`). Con ellos se cambia la nota bajo «Ancho de papel»
+  (`printing.modal.paperHint`), que aún dice que la app imprime 32 caracteres por línea sea cual sea el papel.
+
+- **Avanzado y la prueba por letras** (PRINTING-F05): toda impresora imprime como imagen de fábrica, así que la
+  ventana no enseña ningún ajuste de modo ni de juego de caracteres a la vista. Una sección «Avanzado»
+  (`printing.modal.advanced`, plegada, con `printing.modal.advancedHint`) guarda el modo texto: el botón
+  `printing.modal.probe.run` llama a `printing.printer.test` con `printer_id` y `encoding_probe: true` (al encolarse,
+  `printing.modal.probe.sent` con `{name}`; si falla, `printing.modal.probe.failed` con el motivo del servidor; la
+  impresora del sistema no la ofrece y el servidor la rechaza con `printing.printer_no_encoding_probe`). La respuesta
+  trae `encoding_probe`, las líneas en orden (`label`, `encoding`, `code_table`): se pregunta
+  `printing.modal.probe.question` con una opción `printing.modal.probe.line` (`{label}`) por línea y
+  `printing.modal.probe.none` (con `printing.modal.probe.noneHint`). La línea elegida llama a `printing.printer.update`
+  con `print_mode: "text"`, su `encoding` y su `code_table`, y dice `printing.modal.probe.chosen`; «Ninguna» no cambia
+  nada y la impresora sigue en imagen. Debajo, también plegados, los campos tal cual: «Juego de caracteres»
+  (`printing.modal.encoding`), «Tabla de caracteres» (`printing.modal.codeTable`) y «Orden gráfica»
+  (`printing.modal.graphicCommand`).
 
 ## Desconocido y prueba del cajón
 

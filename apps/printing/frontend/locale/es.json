@@ -195,7 +195,19 @@
       "graphicCommand": "Orden gráfica",
       "encoding": "Juego de caracteres",
       "codeTable": "Tabla de caracteres",
-      "autoCut": "Corte automático"
+      "autoCut": "Corte automático",
+      "advanced": "Avanzado",
+      "advancedHint": "Solo si el papel sale mal como imagen: imprime la prueba por letras y elige la línea que muestra bien el €.",
+      "probe": {
+        "run": "Imprimir la prueba por letras",
+        "sent": "Prueba por letras enviada a la cola de {name}: mira el papel.",
+        "question": "¿Qué línea muestra bien el €?",
+        "line": "Línea {label}",
+        "none": "Ninguna",
+        "noneHint": "Sigue imprimiendo como imagen.",
+        "chosen": "La impresora imprime en texto con la línea {label}.",
+        "failed": "No se pudo imprimir la prueba por letras."
+      }
     },
     "discover": {
       "action": "Buscar impresoras",

@@ -24,6 +24,11 @@ export interface PrinterRefIn {
   printer?: string;
 }
 
+export interface PrinterTestIn extends PrinterRefIn {
+  /** The lettered test instead of the test page: one line per character set (A to E). Not for the system printer. */
+  encoding_probe?: boolean;
+}
+
 export interface PrinterUpdateIn extends PrinterRefIn {
   name?: string;
   kind?: PrinterKind;
@@ -93,7 +98,7 @@ declare module '@erplora/ui/sdk' {
     'printing.printer.status': { input: PrinterRefIn; output: PrinterStatusOut };
     'printing.printer.create': { input: PrinterIn; output: PrinterOut };
     'printing.printer.update': { input: PrinterUpdateIn; output: PrinterOut };
-    'printing.printer.test': { input: PrinterRefIn; output: PrinterTestOut };
+    'printing.printer.test': { input: PrinterTestIn; output: PrinterTestOut };
     'printing.printer.test_drawer': { input: PrinterRefIn; output: PrinterTestOut };
   }
 }

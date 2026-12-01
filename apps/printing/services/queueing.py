@@ -14,7 +14,7 @@ from live.operations import UnknownOperation, atomic, operation
 from live.operations import get as operation_named
 
 from apps.printing import documents
-from apps.printing.models import Printer, PrintJob
+from apps.printing.models import ENCODING_PROBE, Printer, PrintJob
 from apps.printing.queries.device_reads import this_device_key
 from apps.printing.queries.job_printer import job_printer
 from apps.printing.queries.jobs import actor, job_row
@@ -22,12 +22,13 @@ from apps.printing.queries.printers import find_printer
 from apps.printing.queries.settings import current_settings
 from apps.printing.queries.waiting import waits_for_device
 from apps.printing.schemas.jobs import JobCreateIn, JobCreateOut, PrinterTestOut
-from apps.printing.schemas.printers import PrinterRefIn
+from apps.printing.schemas.printers import PrinterRefIn, PrinterTestIn
 from base import operations as platform
 from base.business import business_zone
 from apps.printing.services.writes import _queued
 
 TEST_INACTIVE = _("That printer is inactive: activate it to test it.")
+NO_ENCODING_PROBE = _("The system printer prints A4 pages through the computer: it has no character set to choose.")
 JOB_PRINTER_INACTIVE = _("That printer is inactive: activate it or print on another one.")
 JOB_PRINTER_INCOMPATIBLE = _(
     "That printer cannot print this paper: A4 pages go to the system printer and receipts to a receipt printer."
@@ -184,7 +185,7 @@ def _copies(data: JobCreateIn, settings) -> int:
     kind="command",
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
     permission="printing.print",
-    input=PrinterRefIn,
+    input=PrinterTestIn,
     output=PrinterTestOut,
     expose_api=True,
     ai={
@@ -205,18 +206,26 @@ def _copies(data: JobCreateIn, settings) -> int:
         "description": "Print a test page on a printer, named by its name or id («test the kitchen printer»): the device "
         "next to it prints the sheet with the printer's address and the time, or an A4 page on the system printer. When "
         "the answer says no device that prints that printer is on, say the page stays in that printer's queue until a "
-        "device set up in Printing › Devices prints it, never that it printed.",
+        "device set up in Printing › Devices prints it, never that it printed. Printers print as an image; only when "
+        "the image comes out wrong, encoding_probe prints the lettered test instead (one line per character set, A to "
+        "E) and the answer lists the lines: ask which one shows «€» right and set the printer to text with that "
+        "line's encoding and code_table (printing.printer.update); none of them, it stays graphic.",
         "risk": "normal",
     },
 )
-def test_printer(ctx: OperationContext, data: PrinterRefIn) -> dict:
+def test_printer(ctx: OperationContext, data: PrinterTestIn) -> dict:
     # Held until its test page is saved: a deletion waits for it.
     printer = find_printer(data.printer_id, data.printer, hold=True)
     if not printer.is_active:
         raise Conflict(str(TEST_INACTIVE), code="printing.printer_inactive")
+    if data.encoding_probe and printer.kind == Printer.Kind.SYSTEM:
+        raise Conflict(str(NO_ENCODING_PROBE), code="printing.printer_no_encoding_probe")
     # Read before any write of this command (a query runs READ ONLY).
     business_name = _business_name(ctx)
     page = {"locale": ctx.language, **({"business_name": business_name} if business_name else {})}
+    probe = [dict(candidate) for candidate in ENCODING_PROBE] if data.encoding_probe else None
+    if probe:
+        page["encoding_probe"] = probe
     html = ""
     if printer.format == PrintJob.Format.A4:
         with translation.override(ctx.language):
@@ -242,7 +251,7 @@ def test_printer(ctx: OperationContext, data: PrinterRefIn) -> dict:
         reference=printer.name[:64],
     )
     _queued(ctx, job)
-    return {**job_row(job), "waits_for_device": waits_for_device(job)}
+    return {**job_row(job), "waits_for_device": waits_for_device(job), "encoding_probe": probe}
 
 
 @operation(

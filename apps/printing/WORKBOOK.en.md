@@ -404,7 +404,7 @@ role or an inactive one is refused: "That printer does not have this role.", "Th
 Involved: PRINTING-F01, PRINTING-F06, INVENTORY-F25, PRINTING-F22
 
 ### PRINTING-F05 Do a test print
-<!-- from WORKBOOK.md sha256:a390a44654cf -->
+<!-- from WORKBOOK.md sha256:540fb70317ee -->
 Status: done
 Actor: administrator, manager
 Screen: Printers
@@ -419,12 +419,20 @@ Steps:
    the "€" come out as other letters, the character set or the table are not those of its firmware; if it comes out
    blank or striped, the graphic command is not its own. Change them and test again.
 5. The test page never opens the drawer: the drawer is tested apart (PRINTING-F23).
-In: the printer.
+6. Every printer prints as an image by default, and that is how the "€" and any letter come out. Text mode is only
+   needed if the image does not come out well, and its character set is chosen by looking at the paper, without
+   knowing about tables: the lettered test prints, instead of the test page, one line per possible set (from A to E)
+   with the "€" and the accents. "Which line shows € correctly?": the one chosen leaves the printer in text with that
+   line's set and table; "None of them" leaves it as an image. Today the assistant and the API ask for it; the
+   "Advanced" section of the printer's window, which will offer it, is not there yet (`UI-REQUESTS.md`).
+In: the printer and, for the lettered test, that it is asked for that way.
 Out: a "Test page" job for that printer (announces: `printing.job.queued`).
 If it fails: an inactive printer is not tested: "That printer is inactive: activate it to test it.".
 If the paper does not come out, the page goes back to the queue with the device's error (with the printer switched
 off: "The printer does not answer. Check that it is on and connected.") and, after 5 attempts, ends up "Failed": in **Printing → Queue** it is retried or cancelled.
 If the printer cuts off halfway through the page, it is left "Unknown" and is not sent again by itself (PRINTING-F14).
+The system printer has no lettered test: "The system printer prints A4 pages through the computer: it has no
+character set to choose.".
 Involved: PRINTING-F03, PRINTING-F18, PRINTING-F23
 
 ### PRINTING-F06 Choose how the business prints
@@ -897,14 +905,14 @@ The other apps and the assistant use Printing through these operations, by their
 | Whether a role's station answers right now: ready (a set-up device that prints it gave signs in the last 90 s), not connected (set up, but silent) or not set up (none); for the Home's health row and the "Your printer" card | view | F21 | `printing.device.health` |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:793f57d6656a -->
+<!-- from WORKBOOK.md sha256:41f56694854c -->
 
 | What it does | Who may | Flows | Service |
 |---|---|---|---|
 | Saves the settings (only what is sent) | settings | F06 | `printing.settings.update` |
 | Adds a printer | settings | F03 | `printing.printer.create` |
 | Changes a printer, or deactivates and activates it | settings | F04 | `printing.printer.update` |
-| Queues a printer's test page | print | F05 | `printing.printer.test` |
+| Queues a printer's test page, or its lettered test | print | F05 | `printing.printer.test` |
 | Queues a printer's drawer test: it opens the drawer and prints nothing | print | F23 | `printing.printer.test_drawer` |
 | Queues a document (idempotent by its key) | print | F07–F13, F16, F17, F22 | `printing.job.create` |
 | Sets up the device it is asked from, with its name and its printers | settings | F18 | `printing.device.register` |

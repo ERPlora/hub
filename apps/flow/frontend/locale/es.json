@@ -2221,6 +2221,7 @@
       "print_mode": "Modo de impresión",
       "graphic_command": "Orden gráfica",
       "encoding": "Juego de caracteres",
+      "encoding_probe": "Prueba por letras",
       "code_table": "Tabla de caracteres",
       "auto_cut": "Corte automático",
       "parent": "Superior",

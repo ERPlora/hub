@@ -2221,6 +2221,7 @@
       "print_mode": "Print mode",
       "graphic_command": "Graphic command",
       "encoding": "Character set",
+      "encoding_probe": "Lettered test",
       "code_table": "Code table",
       "auto_cut": "Automatic cut",
       "parent": "Parent",

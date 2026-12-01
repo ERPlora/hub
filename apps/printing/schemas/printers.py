@@ -5,6 +5,7 @@ from typing import Literal
 from uuid import UUID
 
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 from pydantic import model_validator
 
@@ -88,6 +89,15 @@ class PrinterRefIn(Closed):
         if self.printer_id is None and self.printer is None:
             raise ValueError(str(SAY_WHICH_PRINTER))
         return self
+
+
+class PrinterTestIn(PrinterRefIn):
+    encoding_probe: bool = Field(
+        False,
+        title=gettext_noop("Lettered test"),
+        description="Print the lettered test instead of the test page: one line per character set (A to E), for the "
+        "person to say which shows «€» right. Not for the system printer.",
+    )
 
 
 class PrinterUpdateIn(PrinterRefIn):

@@ -354,3 +354,47 @@ def test_the_test_page_never_opens_the_drawer_whatever_the_settings():
     run("printing.settings.update", {"open_drawer_on_sale": True})
     out = run("printing.printer.test", {"printer": "Till"})
     assert (out.kind, out.open_drawer, PrintJob.objects.get(pk=out.id).open_drawer) == ("test_page", False, False)
+
+
+# ── PRINTING-F05 The lettered test: the person picks the character set by looking at the paper ─────
+
+
+#: The candidates the lettered test prints, one line each (the generic profiles of escpos-printer-db).
+CANDIDATES = [
+    {"label": "A", "encoding": "cp858", "code_table": 19},
+    {"label": "B", "encoding": "cp1252", "code_table": 16},
+    {"label": "C", "encoding": "cp858", "code_table": 53},
+    {"label": "D", "encoding": "cp1252", "code_table": 71},
+    {"label": "E", "encoding": "utf8", "code_table": None},
+]
+
+
+def test_the_lettered_test_page_prints_a_line_per_candidate_and_the_answer_lists_them():
+    till = printer("Till")
+    out = run("printing.printer.test", {"printer": "Till", "encoding_probe": True}, ctx_for("hub_employee"))
+    queued = PrintJob.objects.get(pk=out.id)
+    assert (queued.kind, queued.document["encoding_probe"]) == ("test_page", CANDIDATES)
+    assert [candidate.model_dump() for candidate in out.encoding_probe] == CANDIDATES
+    assert claim(till).document["encoding_probe"] == CANDIDATES
+    plain = run("printing.printer.test", {"printer": "Till"})
+    assert ("encoding_probe" in PrintJob.objects.get(pk=plain.id).document, plain.encoding_probe) == (False, None)
+
+
+def test_the_line_the_person_picks_sets_the_printer_to_text_with_its_character_set():
+    printer("Till")
+    picked = next(c for c in run("printing.printer.test", {"printer": "Till", "encoding_probe": True}).encoding_probe if c.label == "D")
+    run("printing.printer.update", {"printer": "Till", "print_mode": "text", "encoding": picked.encoding, "code_table": picked.code_table})
+    saved = run("printing.printer.get", {"printer": "Till"})
+    assert (saved.print_mode, saved.encoding, saved.code_table) == ("text", "cp1252", 71)
+
+
+def test_the_system_printer_has_no_lettered_test():
+    printer("Office", kind="system", address="")
+    with pytest.raises(Conflict) as refused:
+        run("printing.printer.test", {"printer": "Office", "encoding_probe": True})
+    assert (refused.value.code, refused.value.message) == (
+        "printing.printer_no_encoding_probe",
+        "The system printer prints A4 pages through the computer: it has no character set to choose.",
+    )
+    assert PrintJob.objects.count() == 0
+    assert run("printing.printer.test", {"printer": "Office"}).format == "a4"

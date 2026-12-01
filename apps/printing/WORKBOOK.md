@@ -412,12 +412,20 @@ Pasos:
    o el «€» salen como otras letras, el juego de caracteres o la tabla no son los de su firmware; si sale en blanco
    o con rayas, la orden gráfica no es la suya. Cámbialos y vuelve a probar.
 5. La hoja de prueba nunca abre el cajón: el cajón se prueba aparte (PRINTING-F23).
-Entra: la impresora.
+6. Toda impresora imprime de fábrica como una imagen, y así salen el «€» y cualquier letra. Solo si la imagen no sale
+   bien hace falta el modo texto, y su juego de caracteres se elige mirando el papel, sin saber de tablas: la prueba
+   por letras saca, en vez de la hoja de prueba, una línea por cada juego posible (de la A a la E) con el «€» y las
+   tildes. «¿Qué línea muestra bien el €?»: la que se elige deja la impresora en texto con el juego y la tabla de esa
+   línea; «Ninguna» la deja en imagen. Hoy la piden el asistente y la API; la sección «Avanzado» de la ventana de la
+   impresora, que la ofrecerá, todavía no está (`UI-REQUESTS.md`).
+Entra: la impresora y, para la prueba por letras, que se pide así.
 Sale: un trabajo «Hoja de prueba» para esa impresora (avisa: `printing.job.queued`).
 Si falla: una impresora inactiva no se prueba: «Esa impresora está inactiva: actívala para probarla.».
 Si el papel no sale, la hoja vuelve a la cola con el error del dispositivo (con la impresora apagada: «La impresora
 no contesta. Comprueba que está encendida y conectada.») y, tras 5 intentos, queda «Fallido»: en **Impresión → Cola** se reintenta o se cancela.
 Si la impresora se corta a mitad de la hoja, queda «Desconocido» y no se vuelve a mandar sola (PRINTING-F14).
+La impresora del sistema no tiene prueba por letras: «La impresora del sistema imprime páginas A4 desde el ordenador:
+no tiene juego de caracteres que elegir.».
 Implicados: PRINTING-F03, PRINTING-F18, PRINTING-F23
 
 ### PRINTING-F06 Elegir cómo imprime el negocio
@@ -877,7 +885,7 @@ Las demás apps y el asistente usan Impresión por estas operaciones, por su nom
 | Guarda los ajustes (solo lo que se manda) | ajustes | F06 | `printing.settings.update` |
 | Da de alta una impresora | ajustes | F03 | `printing.printer.create` |
 | Cambia una impresora, o la desactiva y activa | ajustes | F04 | `printing.printer.update` |
-| Encola la hoja de prueba de una impresora | imprimir | F05 | `printing.printer.test` |
+| Encola la hoja de prueba de una impresora, o su prueba por letras | imprimir | F05 | `printing.printer.test` |
 | Encola la prueba del cajón de una impresora: lo abre sin imprimir nada | imprimir | F23 | `printing.printer.test_drawer` |
 | Encola un documento (idempotente por su clave) | imprimir | F07–F13, F16, F17, F22 | `printing.job.create` |
 | Da de alta el dispositivo desde el que se pide, con su nombre y sus impresoras | ajustes | F18 | `printing.device.register` |
@@ -1175,7 +1183,14 @@ Tests: `tests/test_queries_health.py` y `tests/test_integration_home_health.py`.
 - **Hoja de prueba**: `kind = "test_page"` con `{"locale", "business_name"?}` para la térmica (el nombre,
   de `invoice.issuer.get` por su nombre, si Facturación está y lo deja leer), entregada con el `profile` de su
   impresora como cualquier trabajo; para la del sistema, `templates/printing/test_page.html`. Nunca lleva
-  `open_drawer`: el cajón se prueba aparte.
+  `open_drawer`: el cajón se prueba aparte. Con `encoding_probe: true` (la prueba por letras, PRINTING-F05), el
+  documento lleva además `encoding_probe`, la lista de candidatos `[{"label", "encoding", "code_table"}]`, que vive en
+  un solo sitio, `ENCODING_PROBE` de `models.py`, junto a `GENERIC_CODE_TABLES` (los identificadores de los perfiles
+  genéricos de escpos-printer-db), y la app del dispositivo imprime una línea con su letra por candidato en vez de la
+  hoja de diagnóstico. La respuesta de `printing.printer.test` devuelve la misma lista en `encoding_probe` (nula sin la
+  prueba), para que la pantalla enseñe las letras sin otra consulta; la línea elegida se guarda con
+  `printing.printer.update` (`print_mode: "text"`, su `encoding` y su `code_table`). La impresora del sistema → 409
+  `printing.printer_no_encoding_probe`.
 - **Prueba del cajón** (PRINTING-F23): `printing.printer.test_drawer` encola un trabajo `kind = "drawer"`, sin
   documento, para esa impresora, que el dispositivo manda a `erplora_open_drawer`. Solo se pide a mano: nada la lanza
   solo. No toca Caja (`requires = []`): sin importe, sin sesión abierta y sin rastro en ella. Una impresora inactiva →
@@ -1222,6 +1237,9 @@ Tests: `tests/test_queries_health.py` y `tests/test_integration_home_health.py`.
   «Reintentar» y «Cancelar», y la campana avisa, pero el filtro de estado de **Impresión → Cola** aún no ofrece
   «Desconocido», la tarjeta de cada función de **Impresión → Impresoras** aún no cuenta los desconocidos (y dice
   «Todo al día» con uno), y la fila de la impresora aún no tiene «Probar el cajón».
+- **La prueba por letras en la ventana de la impresora** (PRINTING-F05; `UI-REQUESTS.md`, «Ventana de la impresora»):
+  la prueba y su lista de candidatos ya están (`printing.printer.test` con `encoding_probe`), pero la ventana aún no
+  tiene la sección «Avanzado» que la ofrece.
 - **El perfil de impresión en la ventana de la impresora** (PRINTING-F03): el perfil se guarda, viaja con cada
   trabajo y se cambia por la API o con el asistente, pero «Nueva impresora» y «Editar impresora» aún no lo enseñan,
   y su nota bajo «Ancho de papel» sigue diciendo que la app imprime 32 caracteres por línea, que solo es cierto en

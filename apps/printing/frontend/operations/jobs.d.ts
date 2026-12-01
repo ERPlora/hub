@@ -1,7 +1,7 @@
 // Types of apps/printing/schemas/jobs.py for the SDK; what they follow, in ./fields.d.ts.
 import type { Page } from '../../../../frontend/sdk-types';
 import type { SignedOut } from '../signed-out';
-import type { DocumentType, EmptyIn, JobFormat, JobKind, JobStatus, PageIn, SortDir, Usage } from './fields';
+import type { DocumentType, EmptyIn, Encoding, JobFormat, JobKind, JobStatus, PageIn, SortDir, Usage } from './fields';
 
 export interface JobCreateIn {
   job_key?: string;
@@ -111,9 +111,18 @@ export interface JobSummaryOut {
   unknown: number;
 }
 
+/** A line of the lettered test: its letter on the paper, and the character set and table it is printed with. */
+export interface EncodingCandidate {
+  label: string;
+  encoding: Encoding;
+  code_table: number | null;
+}
+
 /** A test page or a drawer test queued for its printer, and whether no device that is on prints it now. */
 export interface PrinterTestOut extends JobOut {
   waits_for_device: boolean;
+  /** The lettered test's lines, in order; the one picked goes to `printing.printer.update` with `print_mode: 'text'`. */
+  encoding_probe: EncodingCandidate[] | null;
 }
 
 declare module '@erplora/ui/sdk' {

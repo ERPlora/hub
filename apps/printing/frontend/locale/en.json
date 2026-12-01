@@ -195,7 +195,19 @@
       "graphicCommand": "Graphic command",
       "encoding": "Character set",
       "codeTable": "Code table",
-      "autoCut": "Automatic cut"
+      "autoCut": "Automatic cut",
+      "advanced": "Advanced",
+      "advancedHint": "Only if the paper comes out wrong as an image: print the lettered test and choose the line that shows € correctly.",
+      "probe": {
+        "run": "Print the lettered test",
+        "sent": "Lettered test sent to the queue of {name}: look at the paper.",
+        "question": "Which line shows € correctly?",
+        "line": "Line {label}",
+        "none": "None of them",
+        "noneHint": "It keeps printing as an image.",
+        "chosen": "The printer prints as text with line {label}.",
+        "failed": "Could not print the lettered test."
+      }
     },
     "discover": {
       "action": "Search printers",
