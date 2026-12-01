@@ -15,13 +15,13 @@ from apps.flow.schemas.catalog import OperationNameOut, OperationRefIn
 from .problems import HIGH_RISK, HIGH_RISK_CODE, UNKNOWN_ACTION
 from .reads import VIEW
 
-NOT_ALLOWED = _("It tried to do something you have not allowed it to do («%(name)s»), so it stopped.")
+NOT_ALLOWED = _("It tried to do something you have not allowed it to do (“%(name)s”), so it stopped.")
 UNAVAILABLE = _(
-    "«%(name)s» is not available in this business any more (its app is off), so it stopped."
+    "“%(name)s” is not available in this business any more (its app is off), so it stopped."
 )
-INVALID_PARAMS = _("«%(name)s» did not accept the data it was given, so it stopped.")
+INVALID_PARAMS = _("“%(name)s” did not accept the data it was given, so it stopped.")
 CRASHED = _(
-    "Something went wrong while doing «%(name)s», so it stopped. Nothing of that step was kept."
+    "Something went wrong while doing “%(name)s”, so it stopped. Nothing of that step was kept."
 )
 LOOP = _(
     "It was started by something its own steps did, so it stopped before doing anything."
@@ -34,31 +34,31 @@ CHAIN_TOO_LONG = ngettext_lazy(
     "count",
 )
 FILTER_UNREADABLE = _(
-    "Its «Only when…» can no longer be read, so it did not go on. Open it, check «Only when…» and save it "
+    "Its “Only when…” can no longer be read, so it did not go on. Open it, check “Only when…” and save it "
     "again."
 )
 CONDITION_UNREADABLE = _(
-    "This «Only continue if…» can no longer be read, so it stopped. Open the automation, check this step "
+    "This “Only continue if…” can no longer be read, so it stopped. Open the automation, check this step "
     "and save it again."
 )
 RUN_IF_UNREADABLE = _(
-    "The «Only if…» of this step can no longer be read, so it stopped. Open the automation, check this step "
+    "The “Only if…” of this step can no longer be read, so it stopped. Open the automation, check this step "
     "and save it again."
 )
-HTTP_STATUS = _("«%(host)s» answered %(status)s, so it stopped.")
-HTTP_BLOCKED = _("«%(host)s» is inside a private network, so it was not called.")
-HTTP_FAILED = _("It could not reach «%(host)s», so it stopped.")
+HTTP_STATUS = _("“%(host)s” answered %(status)s, so it stopped.")
+HTTP_BLOCKED = _("“%(host)s” is inside a private network, so it was not called.")
+HTTP_FAILED = _("It could not reach “%(host)s”, so it stopped.")
 HTTP_TIMEOUT = ngettext_lazy(
-    "«%(host)s» did not answer within %(seconds)s second, so it stopped.",
-    "«%(host)s» did not answer within %(seconds)s seconds, so it stopped.",
+    "“%(host)s” did not answer within %(seconds)s second, so it stopped.",
+    "“%(host)s” did not answer within %(seconds)s seconds, so it stopped.",
     "seconds",
 )
 HTTP_INVALID = _("The address of this step is not a plain https address, so it was not called.")
 SECRET_GONE = _(
-    "The secret «%(name)s» no longer exists, so it stopped before calling. Save it again in this step."
+    "The secret “%(name)s” no longer exists, so it stopped before calling. Save it again in this step."
 )
 SECRET_UNREADABLE = _(
-    "The secret «%(name)s» cannot be opened with this server's key, so it stopped before calling. Save it "
+    "The secret “%(name)s” cannot be opened with this server's key, so it stopped before calling. Save it "
     "again in this step."
 )
 SECRETS_KEY_GONE = _(
@@ -67,8 +67,8 @@ SECRETS_KEY_GONE = _(
 CANCELLED_PAUSED = _("Cancelled: the automation was paused while it waited.")
 CANCELLED_DELETED = _("Cancelled: the automation was deleted.")
 CANCELLED_ERASED = _("Cancelled: the customer's personal data were erased.")
-ANSWERED_NO = _("Cancelled: %(who)s answered no to «%(title)s».")
-NOBODY_ANSWERED = _("Cancelled: nobody answered «%(title)s» in time.")
+ANSWERED_NO = _("Cancelled: %(who)s answered no to “%(title)s”.")
+NOBODY_ANSWERED = _("Cancelled: nobody answered “%(title)s” in time.")
 ASSISTANT_ROUNDS = ngettext_lazy(
     "The assistant took its %(n)s turn without finishing, so it stopped.",
     "The assistant took its %(n)s turns without finishing, so it stopped.",
@@ -81,7 +81,7 @@ ASSISTANT_QUOTA = _(
 ASSISTANT_UNAVAILABLE = _("The assistant could not answer now, so it stopped: resume the run in a while.")
 ASSISTANT_UNREACHABLE = _("It could not reach the assistant on erplora.com, so it stopped: resume the run in a while.")
 ASSISTANT_REFUSED = _("erplora.com's assistant did not take the task, so it stopped.")
-ASSISTANT_GONE = _("«%(name)s» is no longer allowed or available, so the assistant's change was not made.")
+ASSISTANT_GONE = _("“%(name)s” is no longer allowed or available, so the assistant's change was not made.")
 ASSISTANT_GONE_UNNAMED = _("That action is no longer allowed or available, so the assistant's change was not made.")
 
 #: A change of the assistant no longer granted (code ``flow.not_allowed``), named for a person when it is read.

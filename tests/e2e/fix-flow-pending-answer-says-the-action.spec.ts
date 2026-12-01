@@ -45,7 +45,7 @@ for (const viewport of VIEWPORTS) {
       await page.goto('/flow/automations');
       const card = shown(page).locator('[data-testid=flow-inbox] article').filter({ hasText: name });
       await expect(card).toBeVisible();
-      await expect(card.locator('[data-testid^=flow-question-title-]')).toHaveText('The assistant wants to change something in «Reservations»');
+      await expect(card.locator('[data-testid^=flow-question-title-]')).toHaveText('The assistant wants to change something in “Reservations”');
       const action = card.locator('[data-testid^=flow-question-action-]');
       await expect(action).toHaveText('Cancel a reservation');
       const order = await card.evaluate((article) => [...article.children].map((child) => child.getAttribute('data-testid') ?? ''));
@@ -86,7 +86,7 @@ for (const viewport of VIEWPORTS) {
       await context.addCookies([{ name: 'django_language', value: 'en', domain: new URL(A).hostname, path: '/' }]);
       await page.reload();
       await shown(page).locator('[data-testid=flow-editor-tab-history]').click();
-      await expect(why).toHaveText(/^Cancelled: .+ answered no to «Cancel a reservation»\.$/);
+      await expect(why).toHaveText(/^Cancelled: .+ answered no to “Cancel a reservation”\.$/);
     } finally {
       await context.close();
     }

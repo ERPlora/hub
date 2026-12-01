@@ -859,13 +859,13 @@ msgstr "Esa devolución no existe."
 
 #: services/manual.py:45
 #, python-format
-msgid "There is no tax category «%(category)s»."
+msgid "There is no tax category “%(category)s”."
 msgstr "No hay ninguna categoría fiscal «%(category)s»."
 
 #: services/manual.py:48
 #, python-format
 msgid ""
-"No tax rule applies that day to the tax category «%(category)s». Create its "
+"No tax rule applies that day to the tax category “%(category)s”. Create its "
 "rule in Taxes › Rules."
 msgstr ""
 "Ninguna regla fiscal se aplica ese día a la categoría fiscal «%(category)s». "

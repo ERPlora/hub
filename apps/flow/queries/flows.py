@@ -20,7 +20,7 @@ from apps.flow.schemas.flows import FlowListIn, FlowOut, FlowRefIn, StatusIn, St
 from .reads import VIEW
 
 FLOW_NOT_FOUND = _("That automation does not exist in this business.")
-AMBIGUOUS_FLOW = _("Several automations fit «%(text)s»: %(names)s. Say which one.")
+AMBIGUOUS_FLOW = _("Several automations fit “%(text)s”: %(names)s. Say which one.")
 
 #: How many names an ambiguous reference lists.
 AMBIGUOUS_SHOWN = 5

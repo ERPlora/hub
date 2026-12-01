@@ -198,7 +198,7 @@ export async function chargeRefused(page: Page, product: Product): Promise<Locat
   const sheet = page.locator('[data-testid=sale-checkout-modal]');
   await expect(sheet).toBeVisible();
   const refusal = sheet.locator('[data-testid=sale-checkout-read-error]');
-  await expect(refusal).toContainText(`«${product.name}» cannot be charged: no tax rule applies to its tax category`);
+  await expect(refusal).toContainText(`“${product.name}” cannot be charged: no tax rule applies to its tax category`);
   await expect(sheet.locator('[data-testid=sale-checkout-confirm]')).toHaveAttribute('aria-disabled', 'true');
   return refusal;
 }

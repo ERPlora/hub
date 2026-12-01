@@ -114,8 +114,8 @@ describe('AssistantStepPanel', () => {
   });
 
   it('shows the server refusals next to their field', async () => {
-    const s = await setup(STEP, { 'steps.0.tools': 'The assistant cannot use «customer.health.detail».' });
-    expect(s.find('flow-assistant-tools-error-s1').text()).toBe('The assistant cannot use «customer.health.detail».');
+    const s = await setup(STEP, { 'steps.0.tools': 'The assistant cannot use “customer.health.detail”.' });
+    expect(s.find('flow-assistant-tools-error-s1').text()).toBe('The assistant cannot use “customer.health.detail”.');
   });
 });
 
@@ -190,8 +190,8 @@ describe('AssistantStepPanel fixed data', () => {
   it('shows nothing to fix while it may use nothing, and the server refusal next to the fixed data', async () => {
     const none = await mount({ ...STEP, tools: [] });
     expect(none.wrapper.find('[data-testid="flow-assistant-pinned-s1"]').exists()).toBe(false);
-    const s = await mount(PINNED, { 'steps.0.pinned': '«Customer» is no datum of «Cancel a reservation».' });
-    expect(s.find('flow-assistant-pinned-error-s1').text()).toBe('«Customer» is no datum of «Cancel a reservation».');
+    const s = await mount(PINNED, { 'steps.0.pinned': '“Customer” is no datum of “Cancel a reservation”.' });
+    expect(s.find('flow-assistant-pinned-error-s1').text()).toBe('“Customer” is no datum of “Cancel a reservation”.');
     expect(s.find('flow-assistant-pinnedhint-s1').text()).toBe(
       'The assistant never sees them nor can change them: they are filled in when it is asked, and a tool whose fixed datum is empty is not used.',
     );

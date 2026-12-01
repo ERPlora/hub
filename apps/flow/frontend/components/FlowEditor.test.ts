@@ -276,7 +276,7 @@ describe('FlowEditor: the switch, a run by hand, the permissions and an unreadab
 
   it('a run by hand stopped by a missing permission says what to do once, as the History does', async () => {
     const on = { ...FLOW, enabled: true };
-    const why = 'It tried to do something you have not allowed it to do («Create a task»), so it stopped.';
+    const why = 'It tried to do something you have not allowed it to do (“Create a task”), so it stopped.';
     const s = await setup(
       { flow: on, initial: fromFlow(on) },
       { '/api/flow/flows/run': [200, { id: 'r1', status: 'failed', error_code: 'flow.not_allowed', error_message: why }] },

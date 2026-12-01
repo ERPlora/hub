@@ -43,7 +43,7 @@ const run = (id: string, over: Partial<RunOut> = {}): RunOut => ({
   ...over,
 });
 
-const NOT_ALLOWED = 'It tried to do something you have not allowed it to do («Create a task»), so it stopped.';
+const NOT_ALLOWED = 'It tried to do something you have not allowed it to do (“Create a task”), so it stopped.';
 const ADVICE = 'Open Permissions and allow what it needs.';
 const FAILED = run('r2', {
   status: 'failed',
@@ -175,7 +175,7 @@ describe('HistoryPanel', () => {
 
   it('a call that failed says once what it called and why, never the id of its step (hub#2586)', async () => {
     const call: Step = { id: 's4', kind: 'http', method: 'POST', url: 'https://qa.invalid/notice', headers: {}, body: '', timeout: 5 };
-    const why = 'It could not reach «qa.invalid», so it stopped.';
+    const why = 'It could not reach “qa.invalid”, so it stopped.';
     const at = '2026-10-15T10:00:00+02:00';
     const failed = run('r4', {
       status: 'failed',
@@ -280,9 +280,9 @@ describe('HistoryPanel', () => {
       log: [{ step: 's1', kind: 'ask', outcome: 'asking', at: '2026-10-15T12:00:00+02:00' }],
     });
     const m = await resumeAnswered([200, asking]);
-    const answeredNo = { ...asking, status: 'cancelled' as const, error_code: 'flow.question_rejected', error_message: 'Cancelled: Ana answered no to «Book».' };
+    const answeredNo = { ...asking, status: 'cancelled' as const, error_code: 'flow.question_rejected', error_message: 'Cancelled: Ana answered no to “Book”.' };
     await m.result(OP, { rows: [answeredNo], total: 1, limit: 20, offset: 0, failed: 0 }, {}, 2);
-    expect(m.find('flow-run-trouble-r2').text()).toContain('Cancelled: Ana answered no to «Book».');
+    expect(m.find('flow-run-trouble-r2').text()).toContain('Cancelled: Ana answered no to “Book”.');
     expect(m.find('flow-run-retry-problem-r2').exists()).toBe(false);
   });
 

@@ -20,7 +20,7 @@ from .writes import _actor
 SECRETS_KEY_MISSING = _(
     "This server cannot keep secrets yet: its encryption key is missing. Nothing was saved."
 )
-SECRET_NOT_FOUND = _("There is no secret called «%(name)s».")
+SECRET_NOT_FOUND = _("There is no secret called “%(name)s”.")
 
 
 @operation(

@@ -23,7 +23,7 @@ const STEPS: Step[] = [
 const AT = '2026-10-15T10:00:00+02:00';
 const words = (locale: 'en' | 'es' = 'en', steps: readonly Step[] = STEPS): LogWords => ({ steps, catalog: CATALOG, p: phrasingIn(locale, 'Europe/Madrid') });
 const entry = (more: Partial<LogEntry>): LogEntry => ({ step: 's3', kind: 'command', outcome: 'done', at: AT, ...more }) as LogEntry;
-const unreachable = { code: 'flow.http_unreachable', message: 'It could not reach «api.example.com», so it stopped.' };
+const unreachable = { code: 'flow.http_unreachable', message: 'It could not reach “api.example.com”, so it stopped.' };
 
 describe('a line of the history', () => {
   it('in words, step by step', () => {
@@ -89,7 +89,7 @@ describe('a step that is not an action of the catalog, when it fails (hub#2586)'
   const failed = entry({ step: 's5', kind: 'http', outcome: 'failed', error: unreachable });
 
   it('is named by what it does, never by its id', () => {
-    expect(describeLog(failed, words())).toBe('Call api.example.com: It could not reach «api.example.com», so it stopped.');
+    expect(describeLog(failed, words())).toBe('Call api.example.com: It could not reach “api.example.com”, so it stopped.');
     expect(describeLog({ ...failed, error: { ...unreachable, message: 'No ha podido llegar a «api.example.com», así que se ha parado.' } }, words('es'))).toBe(
       'Llamar a api.example.com: No ha podido llegar a «api.example.com», así que se ha parado.',
     );
@@ -97,7 +97,7 @@ describe('a step that is not an action of the catalog, when it fails (hub#2586)'
   });
 
   it('is named by its kind when the automation no longer has it', () => {
-    expect(describeLog(failed, words('en', []))).toBe('Call another system: It could not reach «api.example.com», so it stopped.');
+    expect(describeLog(failed, words('en', []))).toBe('Call another system: It could not reach “api.example.com”, so it stopped.');
     expect(describeLog({ ...failed, host: 'api.example.com' }, words('es', []))).toMatch(/^Llamar a api\.example\.com: /);
   });
 });
@@ -111,7 +111,7 @@ describe('the lines of a run', () => {
     expect(texts([calling], w)).toEqual(['Calling api.example.com…']);
     expect(texts([calling, { ...calling, outcome: 'called', status: 201 }], w)).toEqual(['Called api.example.com: it answered 201']);
     expect(texts([calling, entry({ step: 's5', kind: 'http', outcome: 'failed', error: unreachable })], w)).toEqual([
-      'Call api.example.com: It could not reach «api.example.com», so it stopped.',
+      'Call api.example.com: It could not reach “api.example.com”, so it stopped.',
     ]);
   });
 
@@ -120,7 +120,7 @@ describe('the lines of a run', () => {
       [calling, entry({ step: 's5', kind: 'http', outcome: 'failed', error: unreachable }), entry({ step: 's5', kind: 'http', outcome: 'resumed' }), calling, { ...calling, outcome: 'called', status: 200 }],
       words(),
     );
-    expect(lines).toEqual(['Call api.example.com: It could not reach «api.example.com», so it stopped.', 'Resumed here, from the step that had failed', 'Called api.example.com: it answered 200']);
+    expect(lines).toEqual(['Call api.example.com: It could not reach “api.example.com”, so it stopped.', 'Resumed here, from the step that had failed', 'Called api.example.com: it answered 200']);
   });
 
   it('drops «it answers in a moment» once the assistant answered, and hands over the answer as it was written (hub#2600)', () => {

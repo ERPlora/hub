@@ -367,7 +367,7 @@ def test_an_answer_tells_the_assistant_the_options_it_last_offered_her_in_the_bu
 
 
 def test_the_table_answer_asks_the_assistant_to_say_it_came_by_whatsapp():
-    assert "«whatsapp»" in assistant_step(TABLE_REF)["prompt"]
+    assert "“whatsapp”" in assistant_step(TABLE_REF)["prompt"]
 
 
 def test_who_has_the_table_answer_on_without_the_options_is_offered_the_version_that_reads_them(monkeypatch):

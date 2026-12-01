@@ -259,7 +259,7 @@ class PrintSocket(HandshakeMixin, AccessMixin, DevicesMixin, WakeMixin, Presence
         if role not in device.roles:
             raise Refusal(
                 "print.role_not_hosted",
-                self._t(gettext_noop("This device does not print «%(role)s» for this hub.")) % {"role": role},
+                self._t(gettext_noop("This device does not print “%(role)s” for this hub.")) % {"role": role},
                 status=403,
                 fatal=False,
             )

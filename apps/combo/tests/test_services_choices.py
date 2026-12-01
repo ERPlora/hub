@@ -75,7 +75,7 @@ def test_the_same_product_twice_in_a_course_is_refused():
     assert caught.value.code == "combo.option_exists"
     assert caught.value.fields == {
         "product_id": "This course already offers that product. To let it be picked twice, switch on "
-        "«the same choice may be picked more than once»."
+        "“the same choice may be picked more than once”."
     }
 
 

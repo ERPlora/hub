@@ -19,7 +19,7 @@ const GAP = 'appointment/customer_cancelled';
 const BOOK = 'appointment.appointment.create';
 const MOVE = 'appointment.appointment.reschedule';
 const REFUSED = {
-  en: '«WhatsApp inbox» fixes «Customer» of «Book an appointment»: give it another value, take «Book an appointment» off what it may use or make a copy.',
+  en: '“WhatsApp inbox” fixes “Customer” of “Book an appointment”: give it another value, take “Book an appointment” off what it may use or make a copy.',
   es: '«Bandeja de WhatsApp» fija «Cliente» de «Reservar una cita»: dale otro valor, quita «Reservar una cita» de lo que puede usar o haz una copia.',
 };
 

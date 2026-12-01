@@ -174,7 +174,7 @@ def test_a_step_that_names_what_is_not_here_is_a_422_by_field(owner_client):
     )
     assert response.status_code == 422
     assert response.json()["error"]["fields"] == {
-        "steps.0.operation": "That action does not exist in this business: «heat (sauna)»."
+        "steps.0.operation": "That action does not exist in this business: “heat (sauna)”."
     }
     shape = post(
         owner_client, "/flow/flows", {"steps": [TASK_STEP | {"operation": ""}]}
