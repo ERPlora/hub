@@ -1371,6 +1371,10 @@
     "method": "post",
     "path": "/api/invoice/issuer"
   },
+  "invoice.payment_details.update": {
+    "method": "post",
+    "path": "/api/invoice/payment_details"
+  },
   "online_booking.booking.list": {
     "method": "get",
     "path": "/api/online_booking/bookings"

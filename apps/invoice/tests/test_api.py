@@ -14,6 +14,7 @@ from apps.invoice.api import router
 from apps.invoice.models import InvoiceSeries
 from apps.invoice.queries.series import born_series_values
 from apps.invoice.tests.conftest import A, HUB_DB, ISSUER
+from base.tests.routes import spa_routes
 from config.api import api
 
 ROUTES = {
@@ -105,6 +106,10 @@ def test_every_route_is_bound_to_its_operation():
         for method in route.methods
     }
     assert routes == ROUTES
+
+
+def test_the_spas_route_map_names_every_invoice_route():
+    assert spa_routes("invoice.") == ROUTES
 
 
 def test_the_api_keeps_parity():
