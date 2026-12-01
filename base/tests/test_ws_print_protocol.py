@@ -78,6 +78,15 @@ def test_the_socket_logs_under_the_channels_name():
     assert ws_print.protocol.logger.name == "base.ws_print"
 
 
+async def test_a_refusal_with_a_count_is_said_in_the_language_of_the_socket(sockets):
+    socket = sockets(language="es")
+    await socket.connect()
+
+    await socket.send("x" * (ws_print.protocol.MAX_FRAME_BYTES + 1))
+
+    assert (await socket.receive())["message"] == "Un mensaje de 8193 bytes supera el tope de este canal, 8192 bytes."
+
+
 async def test_a_socket_that_never_says_hello_says_how_long_it_waited(sockets, monkeypatch):
     monkeypatch.setattr(ws_print.protocol, "HELLO_TIMEOUT_SECONDS", 1)
     socket = sockets()

@@ -56,6 +56,8 @@ describe('DayBar', () => {
     };
     expect(await figures(1, 1, 'es')).toEqual(['1 cubierto', '1 reserva']);
     expect(await figures(2, 2, 'es')).toEqual(['2 cubiertos', '2 reservas']);
+    expect(await figures(1, 2, 'es')).toEqual(['1 cubierto', '2 reservas']);
+    expect(await figures(2, 1, 'es')).toEqual(['2 cubiertos', '1 reserva']);
     expect(await figures(1, 1, 'en')).toEqual(['1 cover', '1 booking']);
     expect(await figures(0, 0, 'en')).toEqual(['0 covers', '0 bookings']);
   });
