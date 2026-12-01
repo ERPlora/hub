@@ -1,0 +1,144 @@
+"""The orders waiting for the staff (``online_order.order.list``) and how many they are (``online_order.order.count_pending``,
+the bell's counter): oldest first, each with its table as the floor plan names it, its lines and its total. Decided
+orders leave the list; a deleted table's order stays, so it can be rejected. Whoever may not see the orders reads
+nothing, and each business sees its own.
+"""
+
+import pytest
+from django.apps import apps
+from live.errors import PermissionDenied
+from live.live_registry import live_registry
+
+from apps.combo.tests.conftest import make_combo, make_group, make_option, make_product
+from apps.modifier.tests.conftest import group as modifier_group
+from apps.modifier.tests.conftest import link as modifier_link
+from apps.modifier.tests.conftest import option as modifier_option
+from apps.online_order import events
+from apps.online_order.models import TableCode
+from base.tenancy.context import use_hub
+
+from .conftest import HUB_DB, A, B, ctx_for, make_table, make_zone, regenerate, run, visitor
+
+pytestmark = [HUB_DB, pytest.mark.usefixtures("spa_manifest", "hub_a", "hub_b")]
+
+LIST, COUNT = "online_order.order.list", "online_order.order.count_pending"
+
+
+def employee(scope=A):
+    return ctx_for("hub_employee", scope)
+
+
+def send(code: str, *lines: dict):
+    return run("online_order.public.send", {"code": code, "lines": list(lines)}, visitor())
+
+
+def dish(product, quantity: int = 1, **more) -> dict:
+    return {"product_id": str(product.id), "quantity": quantity, **more}
+
+
+def listed(ctx=None, **params):
+    return run(LIST, params, ctx or employee())
+
+
+def count(ctx=None) -> int:
+    return run(COUNT, {}, ctx or employee()).count
+
+
+def test_the_waiting_orders_oldest_first_with_their_table_lines_and_total(table_code, dishes):
+    modifier_group("Sauces", min_choices=0, max_choices=2)
+    aioli = modifier_option("Sauces", "Aioli", price_delta=50)
+    modifier_link("Sauces", product_id=str(dishes["croquettes"].id))
+    combo = make_combo("Menu of the day", price=1350)
+    starters = make_group(combo, "Starters", min_choices=2, max_choices=2, allow_repeat=True)
+    lentils = make_option(starters, make_product("Lentils", price=700, sku="LENT", show_on_website=False))
+    first = send(
+        table_code,
+        dish(dishes["croquettes"], 2, option_ids=[str(aioli.id)], notes="No salt"),
+        {"combo_id": str(combo.id), "choices": [{"option_id": str(lentils.id), "quantity": 2}]},
+    )
+    second = send(regenerate(make_table("10")), dish(dishes["cola"]))
+    page = listed()
+    assert (page.total, page.limit, page.offset) == (2, 50, 0)
+    assert [row.id for row in page.rows] == [first.id, second.id]
+    row = page.rows[0]
+    assert (row.table_id, row.table, row.number, row.zone_name) == (
+        TableCode.objects.get(code=table_code).table_id,
+        "4 (Terrace)",
+        "4",
+        "Terrace",
+    )
+    assert (row.total, row.created_at is not None) == (2 * 800 + 1350, True)
+    assert [(line.name, line.quantity, line.picks, line.notes) for line in row.lines] == [
+        ("Croquettes", 2, ["Aioli"], "No salt"),
+        ("Menu of the day", 1, ["2× Lentils"], ""),
+    ]
+    assert (page.rows[1].table, page.rows[1].number, page.rows[1].zone_name) == ("10 (no zone)", "10", None)
+    assert count() == 2
+
+
+def test_decided_orders_leave_the_list_and_the_count(table_code, dishes):
+    accepted = send(table_code, dish(dishes["cola"]))
+    rejected = send(table_code, dish(dishes["cola"]))
+    waiting = send(table_code, dish(dishes["cola"]))
+    run("online_order.order.accept", {"id": str(accepted.id)}, employee())
+    run("online_order.order.reject", {"id": str(rejected.id)}, employee())
+    assert [row.id for row in listed().rows] == [waiting.id]
+    assert count() == 1
+
+
+def test_a_deleted_table_s_order_stays_to_be_rejected(table_code, dishes):
+    send(table_code, dish(dishes["cola"]))
+    run("table.table.delete", {"id": str(TableCode.objects.get().table_id)}, ctx_for())
+    [row] = listed().rows
+    assert (row.table, row.number, row.zone_name) == (None, None, None)
+    assert count() == 1
+
+
+def test_a_page_at_a_time(dishes):
+    zone = make_zone("Room")
+    sent = [send(regenerate(make_table(str(number), zone)), dish(dishes["cola"])).id for number in range(1, 4)]
+    page = listed(limit=2, offset=1)
+    assert ([row.id for row in page.rows], page.total) == (sent[1:], 3)
+
+
+def test_whoever_may_not_see_the_orders_reads_nothing(table_code, dishes):
+    send(table_code, dish(dishes["cola"]))
+    nobody = ctx_for(None, permissions={"table.view_table"})
+    for read in (lambda: listed(nobody), lambda: count(nobody)):
+        with pytest.raises(PermissionDenied):
+            read()
+
+
+def test_each_business_counts_its_own(table_code, dishes, hub_b):
+    send(table_code, dish(dishes["cola"]))
+    with use_hub(hub_b):
+        assert (count(employee(B)), listed(employee(B)).total) == (0, 0)
+    assert count() == 1
+
+
+def test_the_list_and_the_count_follow_the_orders():
+    assert live_registry.subscribable[COUNT] == [events.ORDER_SENT, events.ORDER_ACCEPTED, events.ORDER_REJECTED]
+    assert live_registry.subscribable[LIST] == [
+        events.ORDER_SENT,
+        events.ORDER_ACCEPTED,
+        events.ORDER_REJECTED,
+        "table.table.created",
+        "table.table.updated",
+        "table.table.deleted",
+        "table.zone.created",
+        "table.zone.updated",
+        "table.zone.deleted",
+    ]
+
+
+def test_the_bell_counts_the_waiting_orders_for_whoever_may_see_them():
+    [counter] = apps.get_app_config("online_order").bell
+    assert (counter.key, counter.operation, counter.route, counter.permission, counter.severity) == (
+        "to_accept",
+        COUNT,
+        "/online_order/orders",
+        "online_order.view_order",
+        "warning",
+    )
+    assert list(counter.refresh_on) == [events.ORDER_SENT, events.ORDER_ACCEPTED, events.ORDER_REJECTED]
+    assert counter.title % {"count": 2} == "2 orders to accept"

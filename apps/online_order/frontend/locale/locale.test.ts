@@ -24,5 +24,12 @@ describe('online_order catalogues (en source + es)', () => {
     expect(ES.get('online_order.qrCodes.goToTables')).toBe('Ir a Mesas');
     expect(ES.get('online_order.qrCodes.printFailed')).toBe('No se ha podido imprimir la hoja.');
     expect(ES.get('online_order.sheet.scan')).toBe('Escanea para pedir');
+    expect(ES.get('online_order.orders.title')).toBe('Pedidos por aceptar');
+    expect(ES.get('online_order.orders.actions.accept')).toBe('Aceptar');
+    expect(ES.get('online_order.orders.actions.reject')).toBe('Rechazar');
+    expect(ES.get('online_order.orders.reject.title')).toBe('¿Rechazar el pedido de la mesa {number}?');
+    expect(ES.get('online_order.orders.deletedTable')).toBe('Mesa borrada');
+    expect(ES.get('online_order.orders.empty')).toBe('No hay pedidos por aceptar');
+    expect(ES.get('online_order.orders.emptyMessage')).toBe('Los pedidos de las mesas sin cuenta abierta aparecerán aquí.');
   });
 });

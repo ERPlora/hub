@@ -20,6 +20,8 @@ def visible_texts() -> set[str]:
         *model_texts((TableCode, Order, OrderLine)),
         services.TOO_MANY_ORDERS,
         services.NOT_ON_MENU,
+        services.DECIDED,
+        services.ORDER_NOT_FOUND,
     ]
     with translation.override("en"):
         return {str(text) for text in lazies}
@@ -43,4 +45,8 @@ def test_spanish_texts():
         assert str(config.verbose_name) == "Pedidos online"
         assert str(config.permissions["online_order.view_qr_code"]) == "Ver los QR de las mesas"
         assert str(config.permissions["online_order.change_qr_code"]) == "Regenerar los QR de las mesas"
-        assert [str(nav.label) for nav in config.navigation] == ["Códigos QR"]
+        assert str(config.permissions["online_order.view_order"]) == "Ver los pedidos de las mesas"
+        assert str(config.permissions["online_order.change_order"]) == "Aceptar o rechazar los pedidos de las mesas"
+        assert [str(nav.label) for nav in config.navigation] == ["Códigos QR", "Pedidos por aceptar"]
+        assert config.bell[0].title % {"count": 2} == "2 pedidos por aceptar"
+        assert str(services.DECIDED) == "Este pedido ya está decidido."

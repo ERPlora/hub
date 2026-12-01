@@ -2,7 +2,10 @@
 table's check and the kitchen. Each table has its own code, the one its QR carries."""
 
 from django.utils.translation import gettext_lazy as _
-from live.meta import Category, LiveAppConfig, Nav
+from django.utils.translation import ngettext_lazy
+from live.meta import BellCounter, Category, LiveAppConfig, Nav
+
+from apps.online_order.events import ORDER_EVENTS
 
 
 class OnlineOrderConfig(LiveAppConfig):
@@ -30,13 +33,15 @@ class OnlineOrderConfig(LiveAppConfig):
     verticals = []
     # Out of the store until the customer can order: a printed QR must not open a page that does not exist yet.
     listed = False
-    # The tables (and, through them, Sales and Customers) and the menu, read by Tables' and Inventory's operations.
-    # Modifiers and Menus and combos add to the menu when they are on.
-    requires = ["table", "inventory"]
+    # The tables and the menu, read by Tables' and Inventory's operations, and the table's check of Sales that an order
+    # goes into. Modifiers and Menus and combos add to the menu when they are on.
+    requires = ["table", "inventory", "sale"]
     default_auto_field = "django.db.models.BigAutoField"
     permissions = {
         "online_order.view_qr_code": _("See the tables' QR codes"),
         "online_order.change_qr_code": _("Regenerate the tables' QR codes"),
+        "online_order.view_order": _("See the tables' orders"),
+        "online_order.change_order": _("Accept or reject the tables' orders"),
         "online_order.public": _("Open a table's ordering page"),
     }
     # The page base's public door serves without a session at /p/<slug>/order/<code>: whoever opens it holds
@@ -46,11 +51,38 @@ class OnlineOrderConfig(LiveAppConfig):
     role_permissions = {
         "hub_owner": ["online_order.*"],
         "hub_admin": ["online_order.*"],
-        "hub_manager": ["online_order.view_qr_code", "online_order.change_qr_code"],
-        "hub_employee": [],
+        "hub_manager": [
+            "online_order.view_qr_code",
+            "online_order.change_qr_code",
+            "online_order.view_order",
+            "online_order.change_order",
+        ],
+        "hub_employee": ["online_order.view_order", "online_order.change_order"],
     }
     # Its one tab says «QR codes», not «table»: the assistant ranks an app's tools by the words of its menu too, and
     # «table» would bring these before Sales' and Tables' when a person speaks of a table.
     navigation = [
         Nav("qr_codes", _("QR codes"), "ion:qr-code-outline", "/online_order/qr-codes", permission="online_order.view_qr_code"),
+        Nav("orders", _("Orders to accept"), "ion:receipt-outline", "/online_order/orders", permission="online_order.view_order"),
+    ]
+    # The bell counts the orders waiting for the staff, leading to them.
+    bell = [
+        BellCounter(
+            key="to_accept",
+            operation="online_order.order.count_pending",
+            route="/online_order/orders",
+            label=_("Orders to accept"),
+            icon="ion:receipt-outline",
+            permission="online_order.view_order",
+            refresh_on=ORDER_EVENTS,
+            severity="warning",
+            title=ngettext_lazy("%(count)d order to accept", "%(count)d orders to accept", "count"),
+            body=ngettext_lazy(
+                "A table without an open check is waiting: accept its order to send it to the kitchen, or reject it.",
+                "Tables without an open check are waiting: accept their orders to send them to the kitchen, or reject "
+                "them.",
+                "count",
+            ),
+            action_label=_("See the orders"),
+        )
     ]

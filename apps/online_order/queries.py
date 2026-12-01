@@ -4,6 +4,8 @@ table and its code that a regeneration answers with too; and the table's page, w
 The tables are Tables' own, read by its operations' names (``base.operations.call``) with the permission of whoever
 asks: whoever may not see the tables does not see their codes either.
 
+The orders waiting for the staff are this app's own; their tables are read from Tables as the codes' are.
+
 The page's reads (``online_order.public``, the one permission base's public door holds) name the table by its code and
 read the other apps with ``menu_reader(ctx)``: the same context able to read the table and the menu, and nothing that
 changes anything. A code that is no table's (regenerated, of a deleted table) is refused alike, saying nothing of the
@@ -19,14 +21,18 @@ from live.context import OperationContext
 from live.errors import NotFound
 from live.operations import INTERNAL, operation
 
-from apps.online_order.models import TableCode
+from apps.online_order.models import Order, TableCode
 from apps.online_order.schemas import (
+    OrderListIn,
     PublicCodeIn,
     PublicMenuOut,
     PublicOptionsIn,
     PublicOptionsOut,
     TableCodeListIn,
     TableCodePage,
+    WaitingCountIn,
+    WaitingCountOut,
+    WaitingOrderPage,
 )
 from base.apps_on import active_apps
 from base.catalog_groups import every_row, product_groups
@@ -211,3 +217,89 @@ def public_options(ctx: OperationContext, data: PublicOptionsIn) -> dict:
             for group in groups
         ],
     }
+
+
+def _waiting_line(line) -> dict:
+    if line.combo_id:
+        picks = [f"{pick['quantity']}× {pick['name']}" if pick["quantity"] > 1 else pick["name"] for pick in line.picks]
+    else:
+        picks = [pick["name"] for pick in line.picks]
+    return {"name": line.name, "quantity": line.quantity, "picks": picks, "notes": line.notes}
+
+
+def _tables(ctx: OperationContext, table_ids: set) -> dict:
+    """The tables of ``table_ids`` as Tables answers them, by id; a deleted one is left out."""
+    found = {}
+    for table_id in table_ids:
+        try:
+            found[table_id] = call(ctx, "table.table.get", {"id": table_id})
+        except NotFound:
+            continue
+    return found
+
+
+def _waiting_row(order: Order, table) -> dict:
+    return {
+        "id": order.id,
+        "table_id": order.table_id,
+        "table": table.label if table else None,
+        "number": table.number if table else None,
+        "zone_name": table.zone_name if table else None,
+        "lines": [_waiting_line(line) for line in order.lines.all()],
+        "total": order.total,
+        "created_at": order.created_at,
+    }
+
+
+def waiting_orders():
+    """The orders the staff has yet to accept or reject, oldest first."""
+    return Order.objects.filter(status=Order.Status.PENDING).order_by("created_at", "id")
+
+
+@operation(
+    "online_order.order.list",
+    kind="query",
+    permission="online_order.view_order",
+    input=OrderListIn,
+    output=WaitingOrderPage,
+    expose_api=True,
+    ai={
+        "description": "Lists the orders the tables' customers sent from their phones that wait for the staff to "
+        "accept or reject them (tables without an open check), oldest first: each with its table, what it orders "
+        "and its total. A page at a time.",
+        "asks": {
+            "en": (
+                "are there any table orders waiting to be accepted?",
+                "what has table 4 ordered from the phone?",
+            ),
+            "es": (
+                "¿hay pedidos de las mesas por aceptar?",
+                "¿qué ha pedido la mesa 4 desde el móvil?",
+            ),
+        },
+    },
+)
+def list_orders(ctx: OperationContext, params: OrderListIn) -> dict:
+    waiting = waiting_orders()
+    page = list(waiting.prefetch_related("lines")[params.offset : params.offset + params.limit])
+    tables = _tables(ctx, {order.table_id for order in page})
+    return {
+        "rows": [_waiting_row(order, tables.get(order.table_id)) for order in page],
+        "total": waiting.count(),
+        "limit": params.limit,
+        "offset": params.offset,
+    }
+
+
+@operation(
+    "online_order.order.count_pending",
+    kind="query",
+    permission="online_order.view_order",
+    input=WaitingCountIn,
+    output=WaitingCountOut,
+    expose_api=True,
+    # The bell's counter; the assistant counts with the list.
+    ai=INTERNAL,
+)
+def count_pending(ctx: OperationContext, data: WaitingCountIn) -> dict:
+    return {"count": waiting_orders().count()}
