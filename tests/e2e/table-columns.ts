@@ -67,3 +67,14 @@ export async function steady(table: Locator): Promise<Painted> {
     .toBe(true);
   return seen!;
 }
+
+/** Every header and cell of the list whole and over its own column, `labels` among its columns (none given up for
+ *  room) and nothing scrolling sideways. */
+export function expectWhole(seen: Painted, labels: string[]): void {
+  for (const column of seen.columns) {
+    expect(column.cut, `«${column.label}» cuts nothing: ${JSON.stringify(seen.columns)}`).toEqual([]);
+    expect(column.drift, `«${column.label}» lines up with its cells`).toBeLessThanOrEqual(1);
+  }
+  expect(seen.columns.map((column) => column.label), 'no column is given up for it').toEqual(expect.arrayContaining(labels));
+  expect(seen.overflow, 'nothing scrolls sideways').toBeLessThanOrEqual(0);
+}

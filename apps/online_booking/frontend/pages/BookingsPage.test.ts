@@ -112,6 +112,12 @@ describe('BookingsPage', () => {
     expect(s.wrapper.find('.ob-customer').text()).toBe('Lucía Pérez');
   });
 
+  it('gives a customer\'s whole name in its tooltip, where a narrow column ends it in «…»', async () => {
+    const s = await setup();
+    await s.show(page([booking('b1', { customer_name: 'Inés Martínez de la Fuente' })]));
+    expect(s.wrapper.find('[data-testid=ob-bookings-customer-name]').attributes('title')).toBe('Inés Martínez de la Fuente');
+  });
+
   it('filters by column, a day as its first and last day, and searches and sorts on the server', async () => {
     const s = await setup();
     s.table().vm.$emit('filtersChange', {

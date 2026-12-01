@@ -1,12 +1,12 @@
 // flow: APPOINTMENT-F12, APPOINTMENT-F13 — at 1280×720 «Repeating» cut the professional's header («PROFESSIO…») and, in
 // English, the time of the repetition («5:30 …»), while «Service» and «Ends» had room to spare. The header was measured
 // before Ionic gave its sort icon a size, which only a real browser shows, and a short column never gave up its floor.
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import { type Locator, type Page, test } from '@playwright/test';
 
 import { aMonday, openForACut, salonCleanUp } from './appointment-helpers';
 import { capture, psql, record, shown, signedInSpanish, untilStill } from './helpers';
 import { ownerPage, post } from './service-helpers';
-import { steady } from './table-columns';
+import { expectWhole, steady } from './table-columns';
 
 const KEY = 'FIX-UI-DATATABLE-SHORT-COLUMNS-LEND';
 const TAG = 'E2L';
@@ -69,14 +69,7 @@ for (const lang of ['en', 'es'] as const) {
     try {
       const seen = await steady(await repeating(page));
       record(`${KEY}-${lang}`, seen);
-      for (const column of seen.columns) {
-        expect(column.cut, `«${column.label}» cuts nothing: ${JSON.stringify(seen.columns)}`).toEqual([]);
-        expect(column.drift, `«${column.label}» lines up with its cells`).toBeLessThanOrEqual(1);
-      }
-      const professional = lang === 'en' ? 'Professional' : 'Profesional';
-      const ends = lang === 'en' ? 'Ends' : 'Termina';
-      expect(seen.columns.map((column) => column.label), 'no column is given up for it').toEqual(expect.arrayContaining([professional, ends]));
-      expect(seen.overflow, 'nothing scrolls sideways').toBeLessThanOrEqual(0);
+      expectWhole(seen, lang === 'en' ? ['Professional', 'Ends'] : ['Profesional', 'Termina']);
       await capture(page, `${KEY}-${lang}`);
     } finally {
       await context.close();

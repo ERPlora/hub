@@ -113,8 +113,7 @@ sus BD, los dos `runserver` y, pase lo que pase, la limpieza.
   enteros de la agenda «Por profesional», por día y por semana (`screens-text-fits.spec.ts`, en español, con nombres
   largos, en los tres tamaños y midiendo en Arial, la misma fuente en todas las máquinas). El recorrido de todas las
   pantallas de las apps de los recorridos de peluquería y restaurante, de la misma spec, corre cada noche con el resto
-  de la e2e: no cabe en el tope del humo. Un texto cortado fuera de los sitios ya conocidos de `text-fits-known.json`
-  la hace caer; un sitio caduca pantalla a pantalla y `tests/test_guardrails_text_fits.py` no deja añadir uno nuevo.
+  de la e2e: no cabe en el tope del humo. Cualquier texto cortado la hace caer, con una captura de dónde salió.
   Nada del grupo fiscal llega a la AEAT: el runner no tiene pasarela de envío ni certificados, y sus
   tests caen si un registro va al entorno de producción de la AEAT. Tampoco pide un PDF al servidor (la factura se
   imprime desde el navegador), así que el job no instala WeasyPrint. `.github/scripts/workflows.test.sh` lleva la
