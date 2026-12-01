@@ -11,7 +11,7 @@
 import { type BrowserContext, expect, test } from '@playwright/test';
 
 import { aMonday, openForACut, salonCleanUp } from './appointment-helpers';
-import { AN_ID, cardSpec, datumOf, VIEWPORTS } from './assistant-card-helpers';
+import { AN_ID, cardSpec, datumOf, literally, seenAtEachSize, VIEWPORTS } from './assistant-card-helpers';
 import { cancel, card, openPanelAtTheDesk, ownerIn } from './assistant-panel';
 import { A, api, capture, psql } from './helpers';
 import { post } from './service-helpers';
@@ -185,14 +185,8 @@ for (const language of ['es', 'en'] as const) {
     // said «Completar en Citas: APT-…»): whose it is, when and with whom, never the number, in every size.
     const completing = await datumOf(page, 'appointment__appointment__complete', { number: diary.appointment.number }, 'number');
     expect(completing.value).toBe(detail.data.label);
-    for (const vp of VIEWPORTS) {
-      await page.setViewportSize({ width: vp.width, height: vp.height });
-      await expect(card(page)).toContainText(detail.data.label);
-      await expect(card(page)).not.toContainText(diary.appointment.number);
-      await capture(page, `FIX-HUB-2654-CARD-RECORD-NAMES-appointment-${language}-${vp.label}`);
-    }
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await cancel(page);
+    await expect(card(page)).not.toContainText(diary.appointment.number);
+    await seenAtEachSize(page, literally(detail.data.label), 'FIX-HUB-2654-CARD-RECORD-NAMES', `appointment-${language}`);
 
     // Cancelled, nothing changed: the appointment (still Ana's), the series and the block there, and no other block.
     expect(stillThere(diary)).toBe('1/1/1');

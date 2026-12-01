@@ -10,7 +10,7 @@
 // flow: KITCHEN-F03 KITCHEN-F04 KITCHEN-F11 KITCHEN-F18 KITCHEN-F22 BASE-F97
 import { type BrowserContext, expect, test } from '@playwright/test';
 
-import { cardSpec, datumOf, fieldsOf, VIEWPORTS } from './assistant-card-helpers';
+import { cardSpec, datumOf, fieldsOf, literally, seenAtEachSize, VIEWPORTS } from './assistant-card-helpers';
 import { cancel, card, openPanelAtTheDesk, ownerIn } from './assistant-panel';
 import { A, api, capture, psql } from './helpers';
 import { cleanInventory, createProduct, stamp } from './inventory-helpers';
@@ -127,7 +127,8 @@ for (const language of ['es', 'en'] as const) {
     await expect(card(page)).toContainText(omelette.name);
     await expect(card(page)).toContainText(burger.name);
     await expect(card(page)).not.toContainText('sin cebolla');
-    await cancel(page);
+    await expect(card(page)).not.toContainText(ticket.number);
+    await seenAtEachSize(page, literally(ticket.heading), 'FIX-HUB-2654-CARD-RECORD-NAMES', `ticket-${language}`);
 
     // «Manda las hamburguesas a la plancha»: the product and the station by their names, never the SKU.
     const routed = await fieldsOf(page, 'kitchen__routing__set', { product_id: burger.id, station_id: station.id });

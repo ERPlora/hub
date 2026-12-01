@@ -10,7 +10,7 @@
 // flow: ONLINE_BOOKING-F01 ONLINE_BOOKING-F02 ONLINE_BOOKING-F05 BASE-F97
 import { type BrowserContext, expect, test } from '@playwright/test';
 
-import { cardSpec, datumOf, fieldsOf, VIEWPORTS } from './assistant-card-helpers';
+import { cardSpec, datumOf, fieldsOf, literally, seenAtEachSize, VIEWPORTS } from './assistant-card-helpers';
 import { answers, cancel, card, openPanelAtTheDesk, ownerIn } from './assistant-panel';
 import { NOT_DONE } from './assistant-provider';
 import { aMonday, openForACut, salonCleanUp } from './appointment-helpers';
@@ -118,15 +118,8 @@ for (const language of ['es', 'en'] as const) {
     // «Confirmar en Reservas online: APT-…»): as the diary says it, never the number, in every size.
     const byNumber = await datumOf(page, 'online_booking__booking__confirm', { number: booking.number }, 'number');
     expect([byNumber.label, byNumber.value]).toEqual([words.booking, label]);
-    for (const vp of VIEWPORTS) {
-      await page.setViewportSize({ width: vp.width, height: vp.height });
-      await expect(card(page)).toContainText(label);
-      await expect(card(page)).not.toContainText(booking.number);
-      await capture(page, `FIX-HUB-2654-CARD-RECORD-NAMES-booking-${language}-${vp.label}`);
-    }
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await expect(card(page)).toContainText(label);
-    await cancel(page);
+    await expect(card(page)).not.toContainText(booking.number);
+    await seenAtEachSize(page, literally(label), 'FIX-HUB-2654-CARD-RECORD-NAMES', `booking-${language}`);
     await expect(answers(page).last()).toContainText(NOT_DONE[language]);
 
     // A booking of the page: each service and the professional by their names, under the words of the booking page.

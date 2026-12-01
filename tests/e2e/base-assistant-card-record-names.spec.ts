@@ -5,14 +5,16 @@
 // both «0,00 €»). Each card is cancelled: nothing changes, and the device gets its name back.
 import { expect, type Page, test } from '@playwright/test';
 
-import { seenAtEachSize as seen, thisDeviceNamed } from './assistant-card-helpers';
-import { askForACard, card, leave, openPanelInSpanish, signedInWith } from './assistant-panel';
-import { A, api } from './helpers';
+import { literally, seenAtEachSize as seen, thisDeviceNamed } from './assistant-card-helpers';
+import { askForACard, card, leave, openPanelInSpanish } from './assistant-panel';
+import { A, api, login, turnOnMissing } from './helpers';
 import { panelSpec } from './provider-helpers';
 
 panelSpec();
 
 const KEY = 'FIX-HUB-2654-CARD-RECORD-NAMES';
+/** A desktop Chrome on Linux, as the tablet's case: the stack's headless browser tells no browser a device is from. */
+const CHROME_ON_LINUX = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
 const seenAtEachSize = (page: Page, line: RegExp, name: string): Promise<void> => seen(page, line, KEY, name);
 
@@ -21,15 +23,18 @@ async function askedFor(page: Page, tool: string, data: Record<string, unknown>)
 }
 
 test('BASE-F97 BASE-F69 SALE-F17 — in Spanish the card names the device in hand and an untitled check as their screens', async ({ browser }) => {
-  const { context, page, turnedOn } = await signedInWith(browser, ['sale']);
+  const context = await browser.newContext({ userAgent: CHROME_ON_LINUX });
+  const page = await context.newPage();
+  await login(page, A, '/');
+  const turnedOn: string[] = [];
+  await turnOnMissing(context, A, ['sale'], turnedOn);
   await openPanelInSpanish(page);
 
   const { device, stays } = await thisDeviceNamed(context, '');
-  expect(device.agent).not.toBe('');
+  expect(device.agent).toBe('Chrome · Linux');
   await askedFor(page, 'base__device__rename', { id: device.id, name: 'E2E Barra' });
   await expect(card(page)).not.toContainText(device.id);
-  const agent = device.agent.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  await seenAtEachSize(page, new RegExp(`${agent} · El que estás usando · Nombre: E2E Barra`), 'device');
+  await seenAtEachSize(page, literally('Chrome · Linux · El que estás usando · Nombre: E2E Barra'), 'device');
   await stays();
 
   const check = await api<{ id: string }>(context, A, 'POST', '/sale/orders', {});

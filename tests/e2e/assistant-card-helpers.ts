@@ -80,6 +80,11 @@ export async function datumOf(
   return field!;
 }
 
+/** `text` as a RegExp that matches it literally. */
+export function literally(text: string): RegExp {
+  return new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+}
+
 /** The card at each size, saying `line`, whole and without a horizontal scroll, saved as `<key>-<name>-<size>`; also in
  *  the run's own output, which a stack that removes its worktree afterwards keeps. Then it is cancelled. */
 export async function seenAtEachSize(page: Page, line: RegExp, key: string, name: string): Promise<void> {
