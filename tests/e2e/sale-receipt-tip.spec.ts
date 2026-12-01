@@ -5,11 +5,13 @@
 // deleted after it, and the settings and the apps it changed go back as they were.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, api, capture, horizontalOverflow, login, psql, saveSessionForTheSweep, shown, turnOffTurnedOn, turnOnMissing } from './helpers';
+import { A, api, capture, horizontalOverflow, login, psql, saveSessionForTheSweep, shown } from './helpers';
 import { forgetSessions, freshSession } from './cash-session-helpers';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
+import { openCharge } from './sale-charge-helpers';
 import { addToTill, cleanSales, stamp } from './sale-helpers';
-import { rowAction } from './service-helpers';
+import { ownerPage, rowAction } from './service-helpers';
+import { askForTips, tipsBack, type TipSettings } from './tip-helpers';
 
 const RUN = stamp();
 const TIP = /^(Tip|Propina) /;
@@ -24,10 +26,6 @@ interface Method {
   id: string;
   type: string;
 }
-interface Settings {
-  enabled: boolean;
-  preselected: number;
-}
 interface Tip {
   id: string;
   sale_id: string | null;
@@ -38,7 +36,7 @@ interface Tip {
 
 const turnedOn: string[] = [];
 const opened = new Set<string>();
-let before: Settings;
+let before: TipSettings;
 let product: Product;
 let methods: Method[];
 let session: string;
@@ -47,13 +45,8 @@ const charged: Record<'card' | 'cash', Tip | null> = { card: null, cash: null };
 test.describe.configure({ mode: 'serial' });
 
 test.beforeAll(async ({ browser }) => {
-  const context = await browser.newContext({ baseURL: A });
-  const page = await context.newPage();
-  await login(page, A, '/sale/pos');
-  await turnOnMissing(context, A, ['tip'], turnedOn);
-  before = (await api<Settings>(context, A, 'GET', '/tip/settings')).data;
-  const saved = await api(context, A, 'POST', '/tip/settings', { enabled: true, preselected: 0 });
-  expect(saved.status, JSON.stringify(saved.data)).toBe(200);
+  const { context } = await ownerPage(browser, '/sale/pos');
+  before = await askForTips(context, turnedOn, 0);
   methods = (await api<{ rows: Method[] }>(context, A, 'GET', '/sale/payment_methods?limit=100')).data.rows;
   session = await freshSession(context, opened);
   product = await createProduct(context, { name: `E2E Tip paper ${RUN}`, sku: `E2E-TIPP-${RUN}`, price: 1000 });
@@ -66,11 +59,8 @@ test.afterAll(async ({ browser }) => {
   cleanSales();
   cleanInventory();
   forgetSessions(opened);
-  const context = await browser.newContext({ baseURL: A });
-  const page = await context.newPage();
-  await login(page, A, '/sale/pos');
-  await api(context, A, 'POST', '/tip/settings', { enabled: before.enabled, preselected: before.preselected });
-  await turnOffTurnedOn(context, A, turnedOn);
+  const { context } = await ownerPage(browser, '/sale/pos');
+  await tipsBack(context, before, turnedOn);
   await context.close();
 });
 
@@ -83,8 +73,7 @@ async function totalRows(receipt: Locator): Promise<string[]> {
 /** At the till, the product charged by `type` with `tip` typed in the «Tip» row; `tendered` keys in cash. */
 async function chargeWithTip(page: Page, type: 'card' | 'cash', tip: string, tendered: string[] = []): Promise<Locator> {
   await addToTill(page, product);
-  await shown(page).locator('[data-testid=pos-charge]').click();
-  const sheet = page.locator('[data-testid=sale-checkout-modal]');
+  const sheet = await openCharge(page);
   const step = sheet.locator('[data-testid=tip-step]');
   await expect(step).toBeVisible();
   await sheet.locator(`[data-testid=sale-checkout-method-${methods.find((method) => method.type === type)!.id}]`).click();
