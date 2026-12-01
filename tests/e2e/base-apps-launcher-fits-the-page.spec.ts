@@ -6,7 +6,15 @@
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { A, capture, signedInSpanish, turnOffTurnedOn, turnOnMissing, untilStill } from './helpers';
-import { CHROME_LANDSCAPE, expectWindowOnScreen, underAddressBar, type WindowFit, windowFit } from './screen';
+import {
+  CHROME_LANDSCAPE,
+  expectWindowOnScreen,
+  interfaceSize,
+  LARGEST_INTERFACE,
+  underAddressBar,
+  type WindowFit,
+  windowFit,
+} from './screen';
 import { openApps } from './topbar';
 
 /** Apps enough for the sheet to reach its cap on a phone and on a tablet with the largest interface size. */
@@ -17,8 +25,6 @@ const MANY = [
 ];
 const PARTS = { '✕': '[data-testid=apps-launcher-close]', title: 'ion-header' };
 const ON_VIEW = Object.keys(PARTS);
-/** The largest interface size of «My profile», a zoom on the page (`setThemeScale` of the shell). */
-const LARGEST_INTERFACE = 120;
 const SIZES = [
   { width: 1440, height: 900 },
   { width: 820, height: 1180 },
@@ -53,13 +59,6 @@ async function closed(sheet: Locator): Promise<void> {
   await expect(sheet).toBeHidden();
 }
 
-/** The interface size of «My profile» as the shell paints it, for this page only: a zoom on <html>. */
-async function interfaceSize(percent: number): Promise<void> {
-  await page.evaluate((zoom) => {
-    document.documentElement.style.zoom = `${zoom}%`;
-  }, percent);
-}
-
 /** How much more the list of apps holds than the sheet shows: above 0, the apps scroll inside it. */
 function hiddenApps(sheet: Locator): Promise<number> {
   return sheet.locator('.apps-launcher-body').evaluate((body) => body.scrollHeight - body.clientHeight);
@@ -85,7 +84,7 @@ for (const device of [
 ]) {
   test(`BASE-F05: with the interface at ${LARGEST_INTERFACE} %, «My apps» fits a ${device.name} with its ✕ on view and its apps scrolling inside`, async () => {
     await page.setViewportSize({ width: device.width, height: device.height });
-    await interfaceSize(LARGEST_INTERFACE);
+    await interfaceSize(page, LARGEST_INTERFACE);
     const { sheet, fit } = await openedFit();
     try {
       expect(await hiddenApps(sheet), 'more apps than the sheet shows: they scroll inside it').toBeGreaterThan(0);
@@ -93,7 +92,7 @@ for (const device of [
       await capture(page, `BASE-F05-apps-launcher-fits-${device.width}x${device.height}-scale-${LARGEST_INTERFACE}`);
     } finally {
       await closed(sheet);
-      await interfaceSize(100);
+      await interfaceSize(page, 100);
     }
   });
 }

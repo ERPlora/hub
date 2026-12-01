@@ -9,11 +9,19 @@ import { capture, shown, untilStill } from './helpers';
 import type { Product } from './inventory-helpers';
 import { cleanTill, dishForTheTill, stamp, TILL_LANGUAGES } from './sale-helpers';
 import { tillOnChromeTablet } from './sale-tablet-helpers';
-import { CHROME_LANDSCAPE, expectWindowFitsAt, expectWindowOnScreen, FIT_SIZES, underAddressBar, type WindowFit, windowFit } from './screen';
+import {
+  CHROME_LANDSCAPE,
+  expectWindowFitsAt,
+  expectWindowOnScreen,
+  FIT_SIZES,
+  interfaceSize,
+  LARGEST_INTERFACE,
+  underAddressBar,
+  type WindowFit,
+  windowFit,
+} from './screen';
 
 const RUN = stamp();
-/** The largest interface size of «My profile», a zoom on the page (`setThemeScale` of the shell). */
-const LARGEST_INTERFACE = 120;
 
 interface Sheet {
   name: string;
@@ -62,13 +70,6 @@ test.beforeAll(async ({ browser }) => {
 });
 
 test.afterAll(() => cleanTill());
-
-/** The interface size of «My profile» as the shell paints it: a zoom on <html>. */
-async function interfaceSize(page: Page, percent: number): Promise<void> {
-  await page.evaluate((zoom) => {
-    document.documentElement.style.zoom = `${zoom}%`;
-  }, percent);
-}
 
 /** Where `sheet` sits on the page once its content has loaded and nothing moves. */
 async function fitOf(page: Page, sheet: Sheet): Promise<WindowFit> {
