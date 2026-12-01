@@ -205,6 +205,7 @@ const locked = (row: ConditionRow): boolean => !!row.path && !!props.lockedBy?.p
             type="button"
             class="flow-conditions__unpill"
             :aria-label="$t('flow.steps.removeData')"
+            :title="$t('flow.steps.removeData')"
             :data-testid="`${testid}-unpill-${index}`"
             @click="patch(index, { value: '' })"
           >
