@@ -2,9 +2,10 @@
 // never text beside it. Only a button whose icon does not say what it does paints its words («Save», «Try again»),
 // and a datum (an amount, a count) stays beside its icon. This guard reads the templates of base and of every app:
 // an `ion-button`, a `<button>` or an `ion-fab-button` that paints text beside an icon fails unless it is listed below
-// with why, and so does an exception that is no longer there (the list only shrinks). A disclosure (`aria-expanded`),
-// an option (`aria-pressed`, `role="radio"`) and the place one is at (`aria-current`) are no action buttons and show
-// their words. A button that is only its icon carries its name (`aria-label`) and its `title`; an `ion-button` also puts
+// with why, and so does an exception that is no longer there (the list only shrinks). A `<button>` that is a disclosure
+// (`aria-expanded`), an option (`aria-pressed`, `role="radio"`) or the place one is at (`aria-current`) is no action
+// button and shows its words; an `ion-button` always is one, also the «⋮» that opens a menu or the till's microphone that
+// toggles. A button that is only its icon carries its name (`aria-label`) and its `title`; an `ion-button` also puts
 // the icon in `slot="icon-only"`, which the shared theme of `@erplora/ui` makes the common square to hit (one that sizes
 // its own square is listed with why).
 import { readFileSync } from 'node:fs';
@@ -115,7 +116,8 @@ const DIRECTIVE = 7;
 
 const ION_BUTTONS = new Set(['ion-button', 'IonButton']);
 const BUTTONS = new Set([...ION_BUTTONS, 'button', 'ion-fab-button', 'IonFabButton']);
-/** What makes a button something other than an action: it opens what it controls, picks an option or says where one is. */
+/** What makes a `<button>` or an `ion-fab-button` something other than an action: it opens what it controls, picks an
+ *  option or says where one is. */
 const NOT_ACTIONS = ['aria-expanded', 'aria-pressed', 'aria-current'];
 const ICONS = new Set(['HubIcon', 'ion-icon', 'IonIcon']);
 
@@ -143,7 +145,7 @@ export interface IconButton {
   id: string;
   /** Whether it paints text (words or a datum) beside its icon. */
   painted: boolean;
-  /** Whether it is an action: not a disclosure, an option or the place one is at. */
+  /** Whether it is an action: an `ion-button`, or a `<button>` that is not a disclosure, an option or the place one is at. */
   action: boolean;
   /** Whether it carries both `aria-label` and `title`. */
   named: boolean;
@@ -187,7 +189,9 @@ function iconButton(button: TemplateNode, icons: TemplateNode[]): IconButton {
     line: button.loc.start.line,
     id: propOf(button, 'data-testid') ?? key ?? '?',
     painted: (button.children ?? []).some(paints),
-    action: !NOT_ACTIONS.some((name) => propOf(button, name) !== undefined) && propOf(button, 'role') !== 'radio',
+    action:
+      ION_BUTTONS.has(button.tag ?? '') ||
+      (!NOT_ACTIONS.some((name) => propOf(button, name) !== undefined) && propOf(button, 'role') !== 'radio'),
     named: propOf(button, 'aria-label') !== undefined && propOf(button, 'title') !== undefined,
     squared: !ION_BUTTONS.has(button.tag ?? '') || icons.some((icon) => propOf(icon, 'slot') === 'icon-only'),
   };
@@ -252,16 +256,18 @@ describe('guardrail: an action button whose icon says it alone shows the icon al
     '    <ion-fab-button data-testid="x-cart"><HubIcon name="ion:cart-outline" /><span>{{ count }}</span></ion-fab-button>',
     '    <IonFabButton :aria-label="$t(\'x.new\')"><HubIcon name="ion:add-outline" /></IonFabButton>',
     '    <button type="button" data-testid="x-plain">{{ $t(\'x.plain\') }}</button>',
+    '    <ion-button aria-haspopup="menu" :aria-expanded="open"><HubIcon slot="start" icon="ellipsis-vertical" />{{ $t(\'x.more\') }}</ion-button>',
+    '    <ion-button :aria-pressed="on"><HubIcon slot="start" icon="mic-outline" />{{ $t(\'x.speak\') }}</ion-button>',
     '  </div>',
     '</template>',
   ].join('\n');
   const file = join(HUB, 'apps', 'demo', 'frontend', 'Planted.vue');
 
   it('finds every button that paints text beside its icon, and lets the exceptions be', () => {
-    expect(labelledButtons(planted, file, { 'apps/demo/frontend/Planted.vue#x-pay': 'planted' })).toEqual([6, 7, 15, 18, 26]);
+    expect(labelledButtons(planted, file, { 'apps/demo/frontend/Planted.vue#x-pay': 'planted' })).toEqual([6, 7, 15, 18, 26, 29, 30]);
     expect(iconButtons(planted, file).map(({ id }) => id)).toEqual([
       'x-add', '?', 'x.delete', '?', '?', 'x-pay', 'x.send', 'x.up', 'x.down',
-      'x-insert', 'x.remove', 'x.back', '?', '?', '?', '?', 'x.steps', 'x-cart', 'x.new',
+      'x-insert', 'x.remove', 'x.back', '?', '?', '?', '?', 'x.steps', 'x-cart', 'x.new', 'x.more', 'x.speak',
     ]);
     expect(labelledButtons(planted, file.replace('.vue', '.ts'))).toEqual([]);
   });
