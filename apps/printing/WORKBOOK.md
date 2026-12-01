@@ -360,12 +360,15 @@ Pasos:
    - la «Tabla de caracteres» que la app elige en la impresora antes del texto (de 0 a 255), o ninguna;
    - y el «Corte automático» del papel al terminar.
 
-   Una impresora nueva sale en gráfico con Raster, CP858, la tabla 19 y corte. Si se elige otro juego de caracteres
-   sin decir la tabla, se pone la genérica de ese juego: CP437 → 0, CP850 → 2, CP852 → 18, CP858 → 19,
-   CP1252 → 16 y UTF-8 → ninguna. La tabla se puede cambiar, porque cada firmware numera las suyas a su manera. El
-   perfil se cambia como el resto de la impresora, también pidiéndoselo al asistente («pon la impresora de cocina
-   en modo texto»); al cambiarlo, lo que no se dice se queda como estaba. La impresora del sistema lo guarda pero
-   no lo usa: imprime páginas A4 por el diálogo del ordenador.
+   Toda impresora, también las que ya estaban dadas de alta, imprime de fábrica el papel como una imagen (gráfico
+   con Raster, CP858, la tabla 19 y corte): salen todas las letras y no hay que elegir modo ni juego de caracteres.
+   El modo texto, con su juego de caracteres y su tabla, queda como opción avanzada para una impresora que no
+   imprime bien las imágenes. Si se elige otro juego de caracteres sin decir la tabla, se pone la genérica de ese
+   juego: CP437 → 0, CP850 → 2, CP852 → 18, CP858 → 19, CP1252 → 16 y UTF-8 → ninguna. La tabla se puede cambiar,
+   porque cada firmware numera las suyas a su manera. El perfil se cambia como el resto de la impresora, también
+   pidiéndoselo al asistente («pon la impresora de cocina en modo texto»); al cambiarlo, lo que no se dice se queda
+   como estaba. La impresora del sistema lo guarda pero no lo usa: imprime páginas A4 por el diálogo del
+   ordenador.
 Entra: el nombre, la conexión, la dirección, el papel, la función y, si se da, el perfil de impresión.
 Sale: la impresora del negocio (avisa: `printing.printer.created`).
 Si falla: el campo marcado con el motivo: «Ya hay una impresora con ese nombre.», «Escribe una IP o un
@@ -1200,8 +1203,10 @@ Tests: `tests/test_queries_health.py` y `tests/test_integration_home_health.py`.
   impresoras devuelven. Al dar de alta, un `encoding` sin `code_table` toma la tabla genérica de ese juego
   (`GENERIC_CODE_TABLES` de `models.py`); un `code_table` nulo dicho a propósito es «sin tabla». Al
   cambiar, lo que no se manda no cambia (tampoco la tabla al cambiar el juego). No se comprueba que la tabla case
-  con el juego: cada firmware numera las suyas. La migración `0008_printer_profile` deja las impresoras que ya
-  había en texto, CP437, sin tabla, con `raster` y con corte: imprimen como imprimían.
+  con el juego: cada firmware numera las suyas. La migración `0008_printer_profile` da el mismo perfil a todas las
+  impresoras, también a las que ya había: el de una nueva (gráfico, `raster`, CP858, tabla 19 y corte). Ese perfil
+  es el valor por defecto de cada columna en la base de datos, así que también lo toma una impresora que añada el
+  código anterior mientras se despliega.
 - **Impresora que se va**: al desactivar una impresora o cambiar su función o su conexión, sus trabajos
   en cola que ya no puede imprimir pasan a la impresora de su función de ahora (o esperan sin impresora)
   y se avisa `printing.job.queued`.

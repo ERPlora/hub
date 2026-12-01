@@ -345,7 +345,7 @@ that it is on and on the same network, or add it by its address.".
 Involved: PRINTING-F03
 
 ### PRINTING-F03 Add a printer by its address
-<!-- from WORKBOOK.md sha256:15e3c17b0667 -->
+<!-- from WORKBOOK.md sha256:8233f3f46a5c -->
 Status: done
 Actor: administrator, manager
 Screen: Printers
@@ -366,12 +366,14 @@ Steps:
    - the "Code table" the app selects on the printer before the text (from 0 to 255), or none;
    - and the "Automatic cut" of the paper at the end.
 
-   A new printer comes in graphic mode with Raster, CP858, table 19 and cut. If another character set is chosen
-   without saying the table, the generic one of that set is put: CP437 → 0, CP850 → 2, CP852 → 18, CP858 → 19,
-   CP1252 → 16 and UTF-8 → none. The table can be changed, because each firmware numbers its own in its own way. The
-   profile is changed like the rest of the printer, also by asking the assistant ("put the kitchen printer in text
-   mode"); when it is changed, what is not said stays as it was. The system printer keeps it but does not use it: it
-   prints A4 pages through the computer's dialog.
+   Every printer, also the ones already added, prints the paper as an image out of the box (graphic with Raster,
+   CP858, table 19 and cut): every letter comes out and there is no mode or character set to choose. The text mode,
+   with its character set and its table, stays as an advanced option for a printer that does not print images
+   well. If another character set is chosen without saying the table, the generic one of that set is put:
+   CP437 → 0, CP850 → 2, CP852 → 18, CP858 → 19, CP1252 → 16 and UTF-8 → none. The table can be changed, because
+   each firmware numbers its own in its own way. The profile is changed like the rest of the printer, also by asking
+   the assistant ("put the kitchen printer in text mode"); when it is changed, what is not said stays as it was. The
+   system printer keeps it but does not use it: it prints A4 pages through the computer's dialog.
 In: the name, the connection, the address, the paper, the role and, if given, the print profile.
 Out: the business's printer (announces: `printing.printer.created`).
 If it fails: the field marked with the reason: "There is already a printer with that name.", "Type a valid IP or
