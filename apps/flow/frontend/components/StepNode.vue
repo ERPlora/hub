@@ -17,13 +17,14 @@ import { usePhrasing } from '../composables/usePhrasing';
 import { catalogOptions } from '../lib/catalogOptions';
 import { fieldOptions } from '../lib/choices';
 import { type DataChoice, delayParts, type DelayUnit, NOTIFY_OPERATION, secondsOf } from '../lib/document';
-import { actionLabel, describeClause, describeStep, fieldLabel } from '../lib/phrasing';
+import { actionLabel, describeClause, describeStep, fieldLabel, inWords, pathLabel } from '../lib/phrasing';
 import { entryName, offeredFields, paramsWith } from '../lib/twins';
 import type { CatalogOut, FieldOut } from '../operations/catalog';
 import type { Condition, Step } from '../operations/document';
 import type { FixedByAppOut } from '../operations/flows';
 import AskStepPanel from './AskStepPanel.vue';
 import AssistantStepPanel from './AssistantStepPanel.vue';
+import AssistantStepTitle from './AssistantStepTitle.vue';
 import ConditionRows from './ConditionRows.vue';
 import HttpStepPanel from './HttpStepPanel.vue';
 import MessageStepPanel from './MessageStepPanel.vue';
@@ -151,6 +152,8 @@ function fieldProps(field: FieldOut) {
 }
 
 const title = computed(() => describeStep(props.step, props.steps, props.catalog, phrasing.value));
+/** What a closed «Ask the assistant» asks, beneath its kind (hub#2850): open, its form says it whole. */
+const prompt = computed(() => (props.step.kind === 'assistant' && !props.open ? inWords(props.step.prompt, (path) => pathLabel(path, props.steps, props.catalog, phrasing.value), phrasing.value) : ''));
 /** «Send a message» (FLOW-F31): the narrow send has its own form, not the list of actions. */
 const message = computed(() => props.step.kind === 'command' && props.step.operation === NOTIFY_OPERATION);
 
@@ -450,7 +453,7 @@ const summary = computed(() => {
           :data-testid="`flow-step-open-${id}`"
           @click="emit('toggle')"
         >
-          <span class="flow-card__title"><HubIcon name="ion:sparkles-outline" /> {{ title }}</span>
+          <AssistantStepTitle :prompt="prompt" />
           <span
             v-if="summary && !open"
             class="flow-card__hint flow-step__summary"

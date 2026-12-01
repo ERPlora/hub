@@ -61,7 +61,9 @@ for (const viewport of VIEWPORTS) {
       await editor.locator('[data-testid=flow-editor-save]').click();
       await page.waitForURL(/\/flow\/automations\/[0-9a-f-]+$/);
       const flowId = idFromUrl(page);
-      await expect(shown(page).locator('[data-testid=flow-step-open-s1]')).toContainText('Ask the assistant: E2E-ASK task__task__list {}');
+      const saved = shown(page).locator('[data-testid=flow-step-open-s1]');
+      await expect(saved.locator('.flow-card__title')).toHaveText('Ask the assistant');
+      await expect(saved.locator('[data-testid=flow-step-prompt]')).toHaveText('E2E-ASK task__task__list {}');
 
       await shown(page).locator('[data-testid=flow-editor-tab-permissions]').click();
       await shown(page).locator('[data-testid=flow-perm-grantall]').click();

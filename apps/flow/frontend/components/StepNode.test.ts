@@ -246,6 +246,16 @@ describe('StepNode', () => {
     expect(s.emitted().at(-1)).toMatchObject({ params: { text: 'Hello' } });
     expect(s.wrapper.findComponent(StepOptions).exists()).toBe(true);
   });
+  it('closed, «Ask the assistant» is named by its kind, with the start of what it asks beneath (hub#2850)', async () => {
+    const prompt = 'A customer wrote on WhatsApp: {{input.customer_name}}. Find a free slot.\n\nNever book twice.';
+    const step: Step = { id: 's9', kind: 'assistant', prompt, tools: [], mode: 'ask', max_rounds: 6 };
+    const closed = (await setup(step, false)).find('flow-step-open-s9');
+    expect(closed.find('.flow-card__title').text()).toBe('Ask the assistant');
+    expect(closed.find('[data-testid=flow-step-prompt]').text().replace(/\s+/g, ' ')).toBe('A customer wrote on WhatsApp: “Customer name”. Find a free slot. Never book twice.');
+    // Open, the whole of it is in its form: the line above says only what the step is.
+    expect((await setup(step, true)).find('flow-step-open-s9').text()).toBe('Ask the assistant');
+  });
+
   it('hands «Ask the assistant» what the app of its recipe fixes (FLOW-F36)', async () => {
     const step: Step = { id: 's9', kind: 'assistant', prompt: 'Help', tools: [], mode: 'ask', max_rounds: 6 };
     const fixedByApp = { app: 'reservation', app_name: 'Reservations', event: '', filter: [], pinned: { s9: { 'reservation.reservation.cancel': ['on_behalf_of'] } } };
