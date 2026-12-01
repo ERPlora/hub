@@ -48,3 +48,11 @@ def test_the_name_column_sorts_by_the_name_the_list_shows():
     assert [code for code, _name in listed("es", sort="name", dir="asc")] == ["FACT", "RECT", "TICKET"]
     assert [code for code, _name in listed("en", sort="name", dir="asc")] == ["FACT", "TICKET", "RECT"]
     assert [code for code, _name in listed("es", sort="name", dir="desc")] == ["TICKET", "RECT", "FACT"]
+
+
+def test_a_series_of_the_business_named_like_a_factory_one_is_not_found_by_the_factory_translation():
+    InvoiceSeries.objects.create(code="WEB", year=YEAR, name="Invoices", invoice_type="F1", prefix="WEB")
+    assert listed("es", search="facturas", sort="code", dir="asc") == [
+        ("FACT", "Facturas"),
+        ("RECT", "Facturas rectificativas"),
+    ]

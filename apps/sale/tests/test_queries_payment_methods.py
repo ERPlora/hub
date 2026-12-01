@@ -27,3 +27,10 @@ def test_a_factory_method_the_business_renamed_is_found_by_its_new_name_only():
     PaymentMethod.objects.filter(is_system=True, name="Card").update(name="Datáfono")
     assert found("es", "tarjeta") == []
     assert found("es", "datafono") == ["Datáfono"]
+
+
+def test_a_method_of_the_business_named_like_a_factory_one_is_not_found_by_the_factory_translation():
+    PaymentMethod.objects.filter(is_system=True, name="Card").update(name="Datáfono")
+    run("sale.payment_method.create", {"name": "Card", "type": "other"})
+    assert found("es", "tarjeta") == []
+    assert found("es", "card") == ["Card"]
