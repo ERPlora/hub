@@ -42,6 +42,7 @@ export interface TicketOut {
   number: string;
   short_number: string;
   label: string;
+  heading: string;
   order_type: OrderType;
   priority: Priority;
   status: TicketStatus;

@@ -92,6 +92,10 @@ class TicketOut(Schema):
         description="The last four digits, as the card shows them (#0012)."
     )
     label: str = Field(description="Where it goes (Table 4); empty: its type says it.")
+    heading: str = Field(
+        description="How the board heads its card: where it goes, or else its type, and its short number (Table 4 · "
+        "#0012)."
+    )
     order_type: OrderType = Field(description="dine_in, takeaway or delivery.")
     priority: Priority = Field(description="normal, rush or vip.")
     status: TicketStatus = Field(

@@ -32,10 +32,6 @@ export interface ChannelPrepareOut {
 
 export interface ChannelConnectIn {
   code: string;
-  event: string;
-  waba_id: string;
-  phone_number_id: string;
-  business_id: string;
 }
 
 export interface ChannelConnectOut {

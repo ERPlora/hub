@@ -168,6 +168,7 @@ def claim_job(ctx: OperationContext, data: JobClaimIn) -> dict:
             "printer_id": printer.id,
             "target": printer.target,
             "paper_width": printer.paper_width,
+            "profile": printer.profile,
             "document_type": job.document_type,
             "document": job.document,
             "format": job.format,

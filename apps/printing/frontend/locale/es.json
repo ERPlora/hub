@@ -16,6 +16,23 @@
       "bluetooth": "Bluetooth",
       "system": "Impresora del sistema (A4)"
     },
+    "printMode": {
+      "graphic": "Gráfico",
+      "text": "Texto"
+    },
+    "graphicCommand": {
+      "raster": "Raster (GS v 0)",
+      "graphics": "Gráficos (GS ( L)",
+      "column": "Columnas (ESC *)"
+    },
+    "encoding": {
+      "cp437": "CP437 (EE. UU.)",
+      "cp850": "CP850 (multilingüe)",
+      "cp852": "CP852 (Europa central)",
+      "cp858": "CP858 (multilingüe con €)",
+      "cp1252": "CP1252 (Windows occidental)",
+      "utf8": "UTF-8"
+    },
     "state": {
       "ready": "Lista",
       "waiting": "Esperando",
@@ -169,7 +186,12 @@
       "created": "Impresora añadida",
       "saved": "Impresora guardada",
       "failed": "No se pudo guardar la impresora.",
-      "paperHint": "Se guarda con la impresora: la app de ERPlora imprime por ahora 32 caracteres por línea, sea cual sea el papel."
+      "paperHint": "Se guarda con la impresora: la app de ERPlora imprime por ahora 32 caracteres por línea, sea cual sea el papel.",
+      "printMode": "Modo de impresión",
+      "graphicCommand": "Orden gráfica",
+      "encoding": "Juego de caracteres",
+      "codeTable": "Tabla de caracteres",
+      "autoCut": "Corte automático"
     },
     "discover": {
       "action": "Buscar impresoras",

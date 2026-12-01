@@ -128,6 +128,26 @@ def test_a_write_on_a_booking_says_it_as_the_diary_does(write, language):
 
 
 @HUB_DB
+@pytest.mark.parametrize("language", ["en", "es"])
+@pytest.mark.parametrize("write", ON_A_BOOKING)
+def test_a_booking_sent_by_its_number_is_said_as_the_diary_does(write, language):
+    """The cases seen on the tablet, «Confirmar en Reservas online: APT-20261127-0001» and «Cancel in Online booking…
+    No.: APT-20261127-0003»: the booking by its customer, day, hour and professional, as by its id, never the number."""
+    salon = make_salon()
+    field = fields_of(write, {"number": salon.pablos.number}, language).get("number", {})
+    title = screens(language)["bookings"]["entity"]["one"].capitalize()
+    assert (field.get("value"), field.get("label")) == (PABLOS[language], title)
+
+
+@HUB_DB
+def test_a_booking_by_a_number_the_person_may_not_read_in_the_diary_is_left_out():
+    salon = make_salon()
+    sent = {"number": salon.lucias.number}
+    assert shown("online_booking.booking.confirm", sent) == {"number": LUCIAS["en"]}  # positive control
+    assert shown("online_booking.booking.confirm", sent, ctx=without(READS_THE_DIARY)) == {}
+
+
+@HUB_DB
 def test_among_several_the_card_says_the_one_the_write_names():
     """Each id names its own booking, never another of the list (the first, the last, the newest)."""
     salon = make_salon()

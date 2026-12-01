@@ -11,11 +11,14 @@ from pydantic import model_validator
 from apps.printing.schemas.fields import (
     A_PRINTER,
     Closed,
+    Encoding,
+    GraphicCommand,
     Name,
     PageIn,
     PaperWidth,
     PrinterKind,
     PrinterState,
+    PrintMode,
     SortDir,
     Usage,
     _text,
@@ -23,6 +26,21 @@ from apps.printing.schemas.fields import (
 
 SAY_WHICH_PRINTER = _("Say which printer: its id or its name.")
 NOTHING_TO_CHANGE = _("Say what changes in the printer.")
+
+#: What a change may change; ``code_table`` changes to null too (no table selected).
+CHANGES = (
+    "name",
+    "kind",
+    "address",
+    "port",
+    "paper_width",
+    "usage",
+    "is_active",
+    "print_mode",
+    "graphic_command",
+    "encoding",
+    "auto_cut",
+)
 
 
 class PrinterIn(Closed):
@@ -38,14 +56,27 @@ class PrinterIn(Closed):
     )
     port: int | None = Field(None, description="network only: its port, 9100 when not given.")
     paper_width: PaperWidth = Field(
-        80,
-        description="Its paper: 80 or 58 mm, kept with the printer; the ERPlora app prints 32 characters a line for "
-        "now, whatever the paper (ignored by the system printer).",
+        80, description="Its paper: 80 or 58 mm, sent to the ERPlora app with every job (ignored by the system printer)."
     )
     usage: Usage = Field(
         description="What it prints: receipt (receipts, invoices, bills, cash reports), kitchen, bar or label."
     )
     is_active: bool = Field(True, description="It takes jobs.")
+    print_mode: PrintMode = Field(
+        "graphic",
+        description="How the ERPlora app prints on it: graphic (the paper as an image) or text (the text in its "
+        "character set).",
+    )
+    graphic_command: GraphicCommand = Field(
+        "raster", description="The command that draws the image in graphic mode: raster, graphics or column."
+    )
+    encoding: Encoding = Field("cp858", description="The character set of its text.")
+    code_table: int | None = Field(
+        None,
+        description="The code table the app selects before the text (ESC t n, 0 to 255); null selects "
+        "none. Left out: the generic table of its character set.",
+    )
+    auto_cut: bool = Field(True, description="It cuts the paper at the end.")
 
 
 class PrinterRefIn(Closed):
@@ -67,11 +98,17 @@ class PrinterUpdateIn(PrinterRefIn):
     paper_width: PaperWidth | None = Field(None, description="Its new paper: 80 or 58 mm.")
     usage: Usage | None = Field(None, description="Its new function.")
     is_active: bool | None = Field(None, description="Activate (true) or deactivate (false) it.")
+    print_mode: PrintMode | None = Field(None, description="Its new print mode.")
+    graphic_command: GraphicCommand | None = Field(None, description="Its new graphic command.")
+    encoding: Encoding | None = Field(
+        None, description="Its new character set; its code table stays as it was unless it is sent too."
+    )
+    code_table: int | None = Field(None, description="Its new code table; null selects none. Sent only to change it.")
+    auto_cut: bool | None = Field(None, description="Cut the paper at the end (true) or not (false).")
 
     @model_validator(mode="after")
     def _changes(self):
-        changes = ("name", "kind", "address", "port", "paper_width", "usage", "is_active")
-        if all(getattr(self, field) is None for field in changes):
+        if all(getattr(self, field) is None for field in CHANGES) and "code_table" not in self.model_fields_set:
             raise ValueError(str(NOTHING_TO_CHANGE))
         return self
 
@@ -94,6 +131,11 @@ class PrinterOut(Schema):
     paper_width: int = Field(description="Its paper, 80 or 58 mm.")
     usage: Usage = Field(description="What it prints.")
     is_active: bool = Field(description="It takes jobs.")
+    print_mode: PrintMode = Field(description="How the ERPlora app prints on it: graphic or text.")
+    graphic_command: GraphicCommand = Field(description="The command that draws the image in graphic mode.")
+    encoding: Encoding = Field(description="The character set of its text.")
+    code_table: int | None = Field(description="The code table the app selects before the text; null: none.")
+    auto_cut: bool = Field(description="It cuts the paper at the end.")
     target: str = Field(
         description="The printer id the ERPlora app's print commands take: network:<ip>:<port>, bluetooth:<mac>, "
         "usb:<queue> or system."

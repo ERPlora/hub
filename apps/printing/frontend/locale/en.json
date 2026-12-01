@@ -16,6 +16,23 @@
       "bluetooth": "Bluetooth",
       "system": "System printer (A4)"
     },
+    "printMode": {
+      "graphic": "Graphic",
+      "text": "Text"
+    },
+    "graphicCommand": {
+      "raster": "Raster (GS v 0)",
+      "graphics": "Graphics (GS ( L)",
+      "column": "Column (ESC *)"
+    },
+    "encoding": {
+      "cp437": "CP437 (USA)",
+      "cp850": "CP850 (Multilingual)",
+      "cp852": "CP852 (Central European)",
+      "cp858": "CP858 (Multilingual with €)",
+      "cp1252": "CP1252 (Windows Western)",
+      "utf8": "UTF-8"
+    },
     "state": {
       "ready": "Ready",
       "waiting": "Waiting",
@@ -169,7 +186,12 @@
       "created": "Printer added",
       "saved": "Printer saved",
       "failed": "Could not save the printer.",
-      "paperHint": "Kept with the printer: the ERPlora app prints 32 characters a line for now, whatever the paper."
+      "paperHint": "Kept with the printer: the ERPlora app prints 32 characters a line for now, whatever the paper.",
+      "printMode": "Print mode",
+      "graphicCommand": "Graphic command",
+      "encoding": "Character set",
+      "codeTable": "Code table",
+      "autoCut": "Automatic cut"
     },
     "discover": {
       "action": "Search printers",

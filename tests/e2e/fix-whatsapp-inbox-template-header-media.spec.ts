@@ -19,7 +19,7 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 import { A, login, psql, shown } from './helpers';
 import {  } from './service-helpers';
 import { photo } from './website-helpers';
-import { BUSINESS_ID, CODE, HEADER_HANDLE, MEDIA_ID, META_APP, NUMBER_ID, TEMPLATE_ID, UPLOAD_SESSION, WABA_ID } from './whatsapp-graph-answers';
+import { CODE, HEADER_HANDLE, MEDIA_ID, META_APP, NUMBER_ID, TEMPLATE_ID, UPLOAD_SESSION, WABA_ID } from './whatsapp-graph-answers';
 import type { GraphThread } from './whatsapp-graph-thread';
 import { chooseInTemplateSheet as choose, cleanUp, e2ePhone, erploraForgetsTemplates, meta, metaGraph, receive, restorePhoto, seedErplora, settledShots as shots, system } from './whatsapp-helpers';
 
@@ -41,13 +41,7 @@ test.beforeAll(async () => {
   graph = await metaGraph();
   // The number connected with the code Meta's window gives: erplora.com holds the business's permission, which the
   // run's Graph takes (the seed's made-up one it refuses, as Meta does).
-  const connected = system<{ connected: boolean }>('whatsapp_inbox.channel.connect', {
-    code: CODE,
-    event: 'FINISH',
-    waba_id: WABA_ID,
-    phone_number_id: NUMBER_ID,
-    business_id: BUSINESS_ID,
-  });
+  const connected = system<{ connected: boolean }>('whatsapp_inbox.channel.connect', { code: CODE });
   expect(connected.connected).toBe(true);
   await graph.forget();
 });

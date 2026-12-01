@@ -54,6 +54,9 @@ ERPlora no inventa flujos: adopta los que el mercado ya probó.
   un trabajo que no puede salir **espera** y se avisa; recuperarlo no lo duplica.
 - Epson TM y Star (manuales de las térmicas de 58 y 80 mm): el ancho del papel es de cada
   impresora, no del negocio.
+- [escpos-printer-db](https://github.com/receipt-print-hq/escpos-printer-db), la base de perfiles de python-escpos y
+  escpos-php: cada impresora tiene su perfil (cómo dibuja una imagen, qué juegos de caracteres tiene y con qué número
+  de tabla); los números de tabla de fábrica de Impresión son los de sus perfiles genéricos.
 - Lightspeed y Odoo TPV: la cola de impresión con reintento y el «abrir cajón al cobrar» por la
   impresora de tiques.
 - [AEAT — SIF y VERI*FACTU](https://sede.agenciatributaria.gob.es/Sede/iva/sistemas-informaticos-facturacion-verifactu.html):
@@ -337,12 +340,30 @@ Pasos:
    la del ordenador.
 3. Elige el «Ancho de papel» y la «Función», y pulsa «Guardar».
 4. Sale «Impresora añadida» y aparece en la tabla.
-Entra: el nombre, la conexión, la dirección, el papel y la función.
+5. La impresora guarda además su **perfil de impresión**, con el que la app del dispositivo compone el papel:
+   - el «Modo de impresión»: «Gráfico» (la app manda el papel como una imagen) o «Texto» (manda el texto con el
+     juego de caracteres de la impresora);
+   - la «Orden gráfica» del modo gráfico: «Raster (GS v 0)», «Gráficos (GS ( L)» o «Columnas (ESC *)»;
+   - el «Juego de caracteres» del texto: CP437, CP850, CP852, CP858, CP1252 o UTF-8;
+   - la «Tabla de caracteres» que la app elige en la impresora antes del texto (de 0 a 255), o ninguna;
+   - y el «Corte automático» del papel al terminar.
+
+   Toda impresora, también las que ya estaban dadas de alta, imprime de fábrica el papel como una imagen (gráfico
+   con Raster, CP858, la tabla 19 y corte): salen todas las letras y no hay que elegir modo ni juego de caracteres.
+   El modo texto, con su juego de caracteres y su tabla, queda como opción avanzada para una impresora que no
+   imprime bien las imágenes. Si se elige otro juego de caracteres sin decir la tabla, se pone la genérica de ese
+   juego: CP437 → 0, CP850 → 2, CP852 → 18, CP858 → 19, CP1252 → 16 y UTF-8 → ninguna. La tabla se puede cambiar,
+   porque cada firmware numera las suyas a su manera. El perfil se cambia como el resto de la impresora, también
+   pidiéndoselo al asistente («pon la impresora de cocina en modo texto»); al cambiarlo, lo que no se dice se queda
+   como estaba. La impresora del sistema lo guarda pero no lo usa: imprime páginas A4 por el diálogo del
+   ordenador.
+Entra: el nombre, la conexión, la dirección, el papel, la función y, si se da, el perfil de impresión.
 Sale: la impresora del negocio (avisa: `printing.printer.created`).
 Si falla: el campo marcado con el motivo: «Ya hay una impresora con ese nombre.», «Escribe una IP o un
 nombre de red válidos (por ejemplo 192.168.1.100).», «El puerto va de 1 a 65535.», «Escribe la MAC
 como AA:BB:CC:DD:EE:FF.», «Escribe el nombre de la cola de impresión tal como lo da el sistema (sin
-espacios, barras ni #).», «La impresora del sistema imprime páginas A4: dale la función Recibo.». Sin
+espacios, barras ni #).», «La impresora del sistema imprime páginas A4: dale la función Recibo.», «La tabla de
+caracteres va de 0 a 255.». Sin
 nombre, «Ponle un nombre a la impresora.». Cada aviso sale debajo de su campo y se quita en cuanto se cambia ese
 campo, sin volver a pulsar «Guardar»; el de otro campo se queda hasta que se cambia el suyo.
 Implicados: PRINTING-F04, PRINTING-F05
@@ -378,12 +399,15 @@ Pasos:
    el nombre del negocio (el que tiene Facturación; sin Facturación o sin permiso para leerlo,
    «ERPlora»), «Impresora OK», la fecha y la dirección de la impresora. Una impresora del sistema saca la hoja en
    A4 con lo mismo. En la cola, la hoja queda «Impreso».
+4. La hoja sale con el perfil de impresión de la impresora, como saldrá todo lo demás: si las tildes
+   o el «€» salen como otras letras, el juego de caracteres o la tabla no son los de su firmware; si sale en blanco
+   o con rayas, la orden gráfica no es la suya. Cámbialos y vuelve a probar.
 Entra: la impresora.
 Sale: un trabajo «Hoja de prueba» para esa impresora (avisa: `printing.job.queued`).
 Si falla: una impresora inactiva no se prueba: «Esa impresora está inactiva: actívala para probarla.».
 Si el papel no sale, la hoja vuelve a la cola con el error del dispositivo (con la impresora apagada: «La impresora
 no contesta. Comprueba que está encendida y conectada.») y, tras 5 intentos, queda «Fallido»: en **Impresión → Cola** se reintenta o se cancela.
-Implicados: PRINTING-F18
+Implicados: PRINTING-F03, PRINTING-F18
 
 ### PRINTING-F06 Elegir cómo imprime el negocio
 Estado: hecho
@@ -631,7 +655,8 @@ Pasos:
    impresora, o sin impresora y de su función), lo marca «Enviado» con un plazo de 90 s, suma un intento y apunta
    qué dispositivo lo tiene, por su nombre. Mientras imprime uno, no pide otro de la misma función: al terminarlo
    pide el siguiente, hasta vaciar la cola.
-4. El dispositivo lo imprime —la primera copia como original y las demás de un tique o una factura
+4. El dispositivo lo imprime con el perfil de impresión de la impresora (su papel, su modo, su juego de caracteres,
+   su tabla y su corte) —la primera copia como original y las demás de un tique o una factura
    como «DUPLICADO»— y confirma: «Impreso». Si no pudo, avisa con el error: vuelve a la cola hasta 5 intentos y
    después queda «Fallido». Tras un fallo, el dispositivo no vuelve a pedir esa función hasta que llega otro
    trabajo, alguien pulsa «Reintentar» en la cola o la app vuelve a conectarse: una impresora sin papel no gasta
@@ -678,7 +703,7 @@ que se cambia el suyo. Solo se da de alta desde el propio dispositivo, y en un n
 este dispositivo», así que la cola sigue diciendo que ningún dispositivo dado de alta lo imprime y el Inicio sigue
 con «Configura la impresora». La cola y la lista nombran cada dispositivo por su nombre, nunca por su identificador: con él
 cualquiera se haría pasar por la caja.
-Implicados: PRINTING-F05, PRINTING-F07, PRINTING-F14, PRINTING-F21, PRINTING-F22, BASE-F57
+Implicados: PRINTING-F03, PRINTING-F05, PRINTING-F07, PRINTING-F14, PRINTING-F21, PRINTING-F22, BASE-F57
 
 ### PRINTING-F19 Ver el estado de una impresora
 Estado: hecho
@@ -914,7 +939,9 @@ Campos del documento que lee la impresora (los demás se ignoran):
   `duplicate`, `rectifying`, `cashier`, `customer_name`, `customer_tax_id`, `customer_address`,
   `items` (`name`, `quantity`, `total`, `notes`, `components`, `modifiers`), `subtotal`,
   `tax_amount`, `tax_label`, `tax_breakdown` (`rate`, `base`, `tax`), `discount`, `total`,
-  `payment_method`, `paid`, `change`, `qr_data`, `qr_heading`, `qr_legend`, `receipt_header`,
+  `payment_method`, `paid`, `added` (`label`, `amount`: lo que otra app añadió al pago, como la propina; un
+  renglón cada uno entre lo pagado y el cambio, fuera del total, SALE-F39), `change`, `qr_data`, `qr_heading`,
+  `qr_legend`, `receipt_header`,
   `receipt_footer`, `claim_*`, `promo_*`, `decimals`, `locale`. Una `invoice` exige `vat_number`,
   `receipt_id`, `customer_name`, `customer_tax_id` y `tax_breakdown` no vacío (422 si falta).
 - `prebill`: lo mismo sin número, QR ni pago, con `notice`; exige `items` no vacío. La app del dispositivo no
@@ -942,11 +969,20 @@ canal llama a sus operaciones con el contexto de la sesión del dispositivo:
    403 `printing.device_not_registered`; una impresora que no es de su alta → 403
    `printing.printer_not_on_device`; con la sesión de quien gestiona las impresoras, el dispositivo queda dado de
    alta (o suma la impresora) en vez de rechazarse. Contesta `{"job": null}` (→ `idle`) o el trabajo:
-   `{"id", "kind", "printer_id", "target", "paper_width", "document_type", "document", "copy_document", "format", "html", "copies", "open_drawer", "attempts", "leased_until"}`.
-2. El dispositivo lo imprime con los comandos nativos de la app, **que no cambian**:
-   - `kind = "document"` y `format = "receipt"`: `erplora_print(printerId = target, documentType, data = document, jobId = id)` una vez y, si `copies` > 1, `erplora_print(…, data = copy_document, …)` las `copies − 1` restantes. En un `receipt` o una `invoice`, `copy_document` es el documento con `"duplicate": true`: la app imprime «DUPLICADO» (`escpos.rs`) y nunca sale un segundo original (RD 1619/2012, art. 14.4). Una página A4 se imprime una vez;
+   `{"id", "kind", "printer_id", "target", "paper_width", "profile", "document_type", "document", "copy_document", "format", "html", "copies", "open_drawer", "attempts", "leased_until"}`.
+   `profile` es el perfil de impresión de la impresora (PRINTING-F03):
+   `{"paper_width", "print_mode", "graphic_command", "encoding", "code_table", "auto_cut"}`, con `code_table`
+   nulo cuando no se elige tabla; es nulo en la impresora del sistema, que no compone ESC/POS. `base` pasa a
+   camelCase solo las claves de primer nivel del trabajo, así que `profile` llega al dispositivo con sus claves
+   como las escribe Impresión (`base/tests/test_ws_print_draining.py`).
+2. El dispositivo lo imprime con los comandos nativos de la app, que reciben además el perfil, como argumento
+   opcional `profile` = `{paperWidth, printMode, graphicCommand, encoding, codeTable, autoCut}` (`jobOf` de
+   `print-job.ts` lo pasa a camelCase y `device-printer.ts` lo añade solo cuando el trabajo lo trae). Una versión
+   de la app anterior al perfil lo ignora e imprime texto en CP437, sin tabla, a 32 caracteres por línea; la que lo
+   lee imprime así también cuando no le llega.
+   - `kind = "document"` y `format = "receipt"`: `erplora_print(printerId = target, documentType, data = document, jobId = id, profile)` una vez y, si `copies` > 1, `erplora_print(…, data = copy_document, …)` las `copies − 1` restantes. En un `receipt` o una `invoice`, `copy_document` es el documento con `"duplicate": true`: la app imprime «DUPLICADO» (`escpos.rs`) y nunca sale un segundo original (RD 1619/2012, art. 14.4). Una página A4 se imprime una vez;
    - `kind = "document"` y `format = "a4"`: `print_document(html)`;
-   - `kind = "test_page"`: `erplora_test_print(printerId = target, data = document)` (en la impresora del sistema, `print_document(html)`);
+   - `kind = "test_page"`: `erplora_test_print(printerId = target, data = document, profile)` (en la impresora del sistema, `print_document(html)`);
    - `kind = "drawer"`, o `open_drawer: true` después de imprimir: `erplora_open_drawer(printerId = target)`.
    `target` es el `printer_id` que entiende la app: `network:<ip>:<puerto>`, `bluetooth:<MAC>`,
    `usb:<cola>` o `system`.
@@ -1085,8 +1121,17 @@ Tests: `tests/test_queries_health.py` y `tests/test_integration_home_health.py`.
   «Recomendado»): queda hecho con un dispositivo dado de alta que llega a una impresora de recibos activa, y
   lleva a **Dispositivos**.
 - **Hoja de prueba**: `kind = "test_page"` con `{"locale", "business_name"?}` para la térmica (el nombre,
-  de `invoice.issuer.get` por su nombre, si Facturación está y lo deja leer); para la del sistema,
-  `templates/printing/test_page.html`.
+  de `invoice.issuer.get` por su nombre, si Facturación está y lo deja leer), entregada con el `profile` de su
+  impresora como cualquier trabajo; para la del sistema, `templates/printing/test_page.html`.
+- **Perfil de impresión** (PRINTING-F03): cinco campos de `Printer`, `print_mode`, `graphic_command`, `encoding`,
+  `code_table` y `auto_cut`, que `printing.printer.create` y `printing.printer.update` aceptan y las lecturas de
+  impresoras devuelven. Al dar de alta, un `encoding` sin `code_table` toma la tabla genérica de ese juego
+  (`GENERIC_CODE_TABLES` de `models.py`); un `code_table` nulo dicho a propósito es «sin tabla». Al
+  cambiar, lo que no se manda no cambia (tampoco la tabla al cambiar el juego). No se comprueba que la tabla case
+  con el juego: cada firmware numera las suyas. La migración `0008_printer_profile` da el mismo perfil a todas las
+  impresoras, también a las que ya había: el de una nueva (gráfico, `raster`, CP858, tabla 19 y corte). Ese perfil
+  es el valor por defecto de cada columna en la base de datos, así que también lo toma una impresora que añada el
+  código anterior mientras se despliega.
 - **Impresora que se va**: al desactivar una impresora o cambiar su función o su conexión, sus trabajos
   en cola que ya no puede imprimir pasan a la impresora de su función de ahora (o esperan sin impresora)
   y se avisa `printing.job.queued`.
@@ -1098,7 +1143,7 @@ Tests: `tests/test_queries_health.py` y `tests/test_integration_home_health.py`.
   enseña lo liberado 30 días, CUPS no guarda el fichero y acota el historial; la plataforma guarda 90 días
   el historial de Automatizaciones, que es lo que se consulta, y la cola no se consulta pasado un mes).
 - **Sin ESC/POS en el servidor**: los bytes los hace la app (`crates/peripherals/src/escpos.rs`), que
-  solo acepta documentos estructurados (`erplora_print(printer_id, document_type, data, job_id)`): el
+  solo acepta documentos estructurados (`erplora_print(printer_id, document_type, data, job_id, profile)`): el
   documento viaja estructurado y no hay traductor a ESC/POS en el servidor (hub#501). Por eso no hay `python-escpos` ni `python-barcode`: el código de
   barras lo dibuja la impresora (`GS k`).
 - **Administrador de Django con CRUD completo**, solo en `hubs.erplora.com`; ids y
@@ -1117,9 +1162,10 @@ Tests: `tests/test_queries_health.py` y `tests/test_integration_home_health.py`.
   app del dispositivo barre también la red de cada dirección privada suya (su wifi o su cable), no solo la de su
   ruta hacia internet (`discovery.rs` de `ERPlora/app`, app#19); falta probarlo en la tablet con una impresora de
   verdad en una red así. Lo del Hub está («Buscar impresoras», sus avisos y el alta por la dirección, PRINTING-F03).
-- **El ancho del papel en la app del dispositivo**: `escpos.rs` imprime 32 caracteres por línea en todo
-  papel; el ancho se guarda y viaja con el trabajo (`paper_width`) a la espera de que la app lo use
-  (`UI-REQUESTS.md`, «App nativa»).
+- **El perfil de impresión en la ventana de la impresora** (PRINTING-F03): el perfil se guarda, viaja con cada
+  trabajo y se cambia por la API o con el asistente, pero «Nueva impresora» y «Editar impresora» aún no lo enseñan,
+  y su nota bajo «Ancho de papel» sigue diciendo que la app imprime 32 caracteres por línea, que solo es cierto en
+  una versión de la app anterior al perfil (`UI-REQUESTS.md`, «Ventana de la impresora»).
 - **El icono de Impresión**: `ion:print-outline` no está registrado en `@erplora/ui`; lo sustituye
   `lucide:receipt` (`UI-REQUESTS.md`, «Iconos»).
 

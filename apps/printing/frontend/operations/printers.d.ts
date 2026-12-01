@@ -1,6 +1,6 @@
 // Types of apps/printing/schemas/printers.py for the SDK; what they follow, in ./fields.d.ts.
 import type { Page } from '../../../../frontend/sdk-types';
-import type { PageIn, PaperWidth, PrinterKind, PrinterState, SortDir, Usage } from './fields';
+import type { Encoding, GraphicCommand, PageIn, PaperWidth, PrinterKind, PrinterState, PrintMode, SortDir, Usage } from './fields';
 import type { JobOut } from './jobs';
 
 export interface PrinterIn {
@@ -11,6 +11,12 @@ export interface PrinterIn {
   paper_width?: PaperWidth;
   usage: Usage;
   is_active?: boolean;
+  print_mode?: PrintMode;
+  graphic_command?: GraphicCommand;
+  encoding?: Encoding;
+  /** `ESC t n`, 0 to 255; `null` selects none. Left out: the generic table of `encoding`. */
+  code_table?: number | null;
+  auto_cut?: boolean;
 }
 
 export interface PrinterRefIn {
@@ -26,6 +32,13 @@ export interface PrinterUpdateIn extends PrinterRefIn {
   paper_width?: PaperWidth;
   usage?: Usage;
   is_active?: boolean;
+  print_mode?: PrintMode;
+  graphic_command?: GraphicCommand;
+  /** Its code table stays as it was unless `code_table` is sent too. */
+  encoding?: Encoding;
+  /** `null` selects none; left out, it does not change. */
+  code_table?: number | null;
+  auto_cut?: boolean;
 }
 
 export interface PrinterListIn extends PageIn {
@@ -46,6 +59,11 @@ export interface PrinterOut {
   paper_width: number;
   usage: Usage;
   is_active: boolean;
+  print_mode: PrintMode;
+  graphic_command: GraphicCommand;
+  encoding: Encoding;
+  code_table: number | null;
+  auto_cut: boolean;
   /** The printer id the app's print commands take: `network:<ip>:<port>`, `bluetooth:<mac>`, `usb:<queue>`, `system`. */
   target: string;
   oldest_pending_at: string | null;

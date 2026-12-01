@@ -14,7 +14,7 @@ from live.operations import atomic, operation
 from live.outbox import record_event
 
 from apps.printing import events
-from apps.printing.models import Printer, PrintJob, Settings
+from apps.printing.models import GENERIC_CODE_TABLES, MAX_CODE_TABLE, Printer, PrintJob, Settings
 from apps.printing.queries.job_printer import job_printer
 from apps.printing.queries.jobs import actor
 from apps.printing.queries.printers import find_printer, printer_row
@@ -23,6 +23,8 @@ from apps.printing.schemas.printers import PrinterIn, PrinterOut, PrinterUpdateI
 from apps.printing.services.writes import _queued
 
 DEFAULT_PORT = 9100
+#: The fields a change may set to null: a port that goes with the network, a code table that selects none.
+NULLABLE = ("port", "code_table")
 
 PRINTER_EXISTS = _("There is already a printer with that name.")
 BAD_HOST = _("Type a valid IP or network name (for example 192.168.1.100).")
@@ -32,6 +34,7 @@ BAD_MAC = _("Type the MAC as AA:BB:CC:DD:EE:FF.")
 BAD_QUEUE = _("Type the print queue's name as the system gives it (no spaces, slashes or #).")
 SYSTEM_NO_ADDRESS = _("The system printer is the computer's own: it has no address.")
 SYSTEM_RECEIPTS = _("The system printer prints A4 pages: give it the Receipt role.")
+BAD_CODE_TABLE = _("The code table goes from 0 to 255.")
 
 _HOSTNAME = re.compile(r"^(?=.{1,253}$)[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*$")
 _MAC = re.compile(r"^[0-9A-Fa-f]{1,2}([:-])[0-9A-Fa-f]{1,2}(\1[0-9A-Fa-f]{1,2}){4}$")
@@ -85,6 +88,13 @@ def _connection(kind: str, address: str, port: int | None, usage: str) -> tuple[
     return "", None
 
 
+def _code_table(table: int | None) -> int | None:
+    """``table`` when ``ESC t n`` can send it (one byte, or none); a 422 at its field otherwise."""
+    if table is not None and not 0 <= table <= MAX_CODE_TABLE:
+        raise InvalidPayload(str(BAD_CODE_TABLE), fields={"code_table": str(BAD_CODE_TABLE)})
+    return table
+
+
 def _name_taken(name: str, *, but: Printer | None = None) -> bool:
     others = Printer.objects.annotate(lowered=Lower("name")).filter(lowered=name.lower())
     if but is not None:
@@ -119,13 +129,17 @@ def _refuse_taken_name() -> Conflict:
         },
         "description": "Add a printer of the business: its name (Till, Kitchen), its connection (network with its IP and "
         "port 9100, bluetooth with its MAC, usb with the name of the computer's print queue, or system for the "
-        "computer's A4 printer), its paper (80 or 58 mm) and what it prints (receipt, kitchen, bar or label). Two "
-        "printers never share a name.",
+        "computer's A4 printer), the width of its roll (80 or 58 mm) and what it prints (receipt, kitchen, bar or "
+        "label). Its print profile, how the ERPlora app prints on it, comes as a new printer's (graphic mode with the "
+        "raster command, the cp858 character set with code table 19, cutting at the end) unless it is said: a character "
+        "set said without its table takes the generic table of that set. Two printers never share a name.",
         "risk": "normal",
     },
 )
 def create_printer(ctx: OperationContext, data: PrinterIn) -> dict:
     address, port = _connection(data.kind, data.address, data.port, data.usage)
+    said = "code_table" in data.model_fields_set
+    code_table = _code_table(data.code_table if said else GENERIC_CODE_TABLES[data.encoding])
     if _name_taken(data.name):
         raise _refuse_taken_name()
     try:
@@ -138,6 +152,11 @@ def create_printer(ctx: OperationContext, data: PrinterIn) -> dict:
                 paper_width=data.paper_width,
                 usage=data.usage,
                 is_active=data.is_active,
+                print_mode=data.print_mode,
+                graphic_command=data.graphic_command,
+                encoding=data.encoding,
+                code_table=code_table,
+                auto_cut=data.auto_cut,
                 created_by=actor(ctx),
             )
     except IntegrityError:
@@ -161,17 +180,21 @@ def create_printer(ctx: OperationContext, data: PrinterIn) -> dict:
                 "rename the Till printer to Front desk",
                 "switch the kitchen printer to 58 mm paper",
                 "deactivate the old bar printer",
+                "put the kitchen printer in text mode with the cp850 character set",
             ),
             "es": (
                 "cambia la IP, el papel y el nombre de la impresora Caja 2",
                 "renombra la impresora de la caja como Recepción",
                 "pon la impresora de cocina con papel de 58 mm",
                 "desactiva la impresora de la barra",
+                "pon la impresora de cocina en modo texto con el juego de caracteres cp850",
             ),
         },
         "description": "Change a printer, named by its name or id: its name, connection, address, port, paper or "
-        "function, or deactivate it (it takes no new jobs) and activate it again. A printer is never deleted. A "
-        "printer that changes function stops being the chosen one of its old function.",
+        "function, its print profile (print mode, graphic command, character set, code table, automatic cut), or "
+        "deactivate it (it takes no new jobs) and activate it again. What is not sent stays as it was, the code table "
+        "too when the character set changes: send both to change both. A printer is never deleted. A printer that "
+        "changes function stops being the chosen one of its old function.",
         "risk": "normal",
     },
 )
@@ -188,7 +211,8 @@ def update_printer(ctx: OperationContext, data: PrinterUpdateIn) -> dict:
         sent["address"], sent["port"] = _connection(kind, address, port, usage)
     if sent.get("name") is not None and _name_taken(sent["name"], but=printer):
         raise _refuse_taken_name()
-    changes = {field: value for field, value in sent.items() if value is not None or field == "port"}
+    _code_table(sent.get("code_table"))
+    changes = {field: value for field, value in sent.items() if value is not None or field in NULLABLE}
     changes = {field: value for field, value in changes.items() if getattr(printer, field) != value}
     if not changes:
         return printer_row(printer)

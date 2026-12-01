@@ -2,6 +2,7 @@
 
 from uuid import UUID
 
+from apps.kitchen.models.fields import OrderType
 from apps.kitchen.models.stations import Station
 from apps.kitchen.queries.scope import station_map
 from apps.kitchen.queries.views import ItemView, TicketView
@@ -55,6 +56,7 @@ def ticket_out(
     stations = station_map() if stations is None else stations
     return {
         **_heading(view),
+        "heading": f"{view.label or OrderType(view.order_type).label} · #{view.short_number}",
         "waiter": view.waiter,
         "notes": view.notes,
         "order_id": view.order_id,

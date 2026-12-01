@@ -148,10 +148,7 @@ DISCONNECT_UNKNOWN = _(
 )
 HUB_UNKNOWN = _("erplora.com does not know this business: a demo cannot connect a WhatsApp number.")
 CONNECT_REJECTED = _("Meta did not accept the connection: %(reason)s")
-NUMBER_NOT_IN_ACCOUNT = _(
-    "The number chosen in Meta's window is not in that WhatsApp Business account: nothing was connected."
-)
-NUMBER_NOT_CHOSEN = _("That WhatsApp Business account has several numbers: choose one in Meta's window.")
+NUMBER_NOT_IN_ACCOUNT = _("Meta did not share any WhatsApp number with ERPlora: nothing was connected. Try again.")
 CONNECT_META_UNREACHABLE = _("Meta did not answer: nothing was connected. Try again.")
 WHATSAPP_UNAVAILABLE = _("WhatsApp is not available in ERPlora yet.")
 SAAS_REFUSED = _("erplora.com did not take the request (%(code)s). Try again later.")
@@ -162,7 +159,6 @@ DOOR_REFUSALS = {
     "hub_unknown": (409, "whatsapp_inbox.hub_unknown", HUB_UNKNOWN),
     "whatsapp.meta_rejected": (409, "whatsapp_inbox.meta_rejected", CONNECT_REJECTED),
     "whatsapp.number_not_in_account": (409, "whatsapp_inbox.number_not_in_account", NUMBER_NOT_IN_ACCOUNT),
-    "whatsapp.number_not_chosen": (409, "whatsapp_inbox.number_not_chosen", NUMBER_NOT_CHOSEN),
     "whatsapp.meta_rate_limited": (409, "whatsapp_inbox.meta_rate_limited", META_RATE_LIMITED),
     "whatsapp.meta_unreachable": (503, "whatsapp_inbox.meta_unreachable", CONNECT_META_UNREACHABLE),
     "whatsapp.meta_no_token": (503, "whatsapp_inbox.meta_unreachable", CONNECT_META_UNREACHABLE),
@@ -284,8 +280,8 @@ def prepare_connect(ctx: OperationContext, data: ChannelPrepareIn) -> dict:
     },
 )
 def connect_number(ctx: OperationContext, data: ChannelConnectIn) -> dict:
-    """Connect the number Meta's window chose (erplora.com's door 11), with what the window gave, as it came; the
-    business's row says it at once."""
+    """Connect the number Meta's window chose (erplora.com's door 11), with the window's one-time code; the business's
+    row says it at once."""
     answer = _ask_saas(
         gateway.connect, unknown=("whatsapp_inbox.connect_unknown", CONNECT_UNKNOWN), hub=ctx.scope.key, **data.model_dump()
     )
