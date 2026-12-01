@@ -8,6 +8,15 @@ const restricted = ['fetch', 'EventSource', 'WebSocket', 'XMLHttpRequest'].map((
   message: 'Network access goes through the SDK (@erplora/ui/sdk).',
 }));
 
+const SCREENS = ['frontend/**/*.{ts,vue}', 'base/frontend/**/*.{ts,vue}', 'apps/*/frontend/**/*.{ts,vue}'];
+
+// A stored time («18:00:00») cut to «18:00» by hand is painted as the server keeps it: in 24 hours even in English,
+// and unlike the time field next to it.
+const cutTime = {
+  selector: 'CallExpression[callee.property.name=/^(slice|substring|substr)$/][arguments.length=2][arguments.0.value=0][arguments.1.value=5]',
+  message: 'A time is shown with formatTimeOfDay and handed to a TimeField with isoTime (@erplora/ui/components), never cut to HH:MM by hand.',
+};
+
 export default [
   {
     ignores: [
@@ -34,8 +43,18 @@ export default [
     rules: { 'vue/no-deprecated-slot-attribute': ['error', { ignore: ['/^ion-/', 'HubIcon'] }] },
   },
   {
-    files: ['frontend/**/*.{ts,vue}', 'base/frontend/**/*.{ts,vue}', 'apps/*/frontend/**/*.{ts,vue}'],
+    files: SCREENS,
     rules: { 'no-restricted-globals': ['error', ...restricted] },
+  },
+  {
+    files: SCREENS,
+    ignores: ['**/*.{test,spec}.ts', '**/__tests__/**'],
+    rules: { 'no-restricted-syntax': ['error', cutTime] },
+  },
+  {
+    // The same cut written in a template, where `no-restricted-syntax` does not look.
+    files: SCREENS.map((glob) => glob.replace('{ts,vue}', 'vue')),
+    rules: { 'vue/no-restricted-syntax': ['error', cutTime] },
   },
   {
     // Functions small enough for a person to follow. What already broke a limit when it came in is in

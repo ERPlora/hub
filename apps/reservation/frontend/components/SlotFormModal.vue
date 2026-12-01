@@ -2,7 +2,7 @@
 // RESERVATION-F01: «Add slot» — the Day of the week (the weekday of the day on screen first), From, To,
 // Max reservations (10) and, optionally, Max guests; «Create slot». The slots of a day never overlap: the
 // server says which one it overlaps, on top and under «From».
-import { FormModal, TimeField } from '@erplora/ui/components';
+import { FormModal, isoTime, TimeField } from '@erplora/ui/components';
 import { type ApiError, useCommand } from '@erplora/ui/sdk';
 import { IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -48,8 +48,8 @@ async function save(): Promise<void> {
   try {
     await create.run({
       day_of_week: day.value,
-      start_time: start.value.slice(0, 5),
-      end_time: end.value.slice(0, 5),
+      start_time: isoTime(start.value),
+      end_time: isoTime(end.value),
       max_reservations: number(max.value) ?? 10,
       max_covers: number(maxCovers.value),
     });

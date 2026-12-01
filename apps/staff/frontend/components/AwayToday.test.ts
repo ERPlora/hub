@@ -49,7 +49,7 @@ describe('AwayToday', () => {
     const s = await setup();
     await s.result(OP, page(ROWS, 2, 100));
     expect(s.find('staff-away-today-count').text()).toBe('2 away');
-    expect(s.rows()).toEqual(['Ana López Vacation · All day', 'Bea Ruiz Personal · 10:00–13:30']);
+    expect(s.rows()).toEqual(['Ana López Vacation · All day', 'Bea Ruiz Personal · 10:00 AM–1:30 PM']);
   });
 
   it('nobody away says so', async () => {

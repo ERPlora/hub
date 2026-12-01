@@ -2,7 +2,7 @@
 // RESERVATION-F02: «Add blocked date» — the Date (the day on screen first), the Reason and «Whole day»
 // (on); off, From and Until (both included), the old API's window that now has a screen. «Block date».
 // A date already blocked at that time goes on top and under the date.
-import { DateField, FormModal, TimeField } from '@erplora/ui/components';
+import { DateField, FormModal, isoTime, TimeField } from '@erplora/ui/components';
 import { type ApiError, useCommand } from '@erplora/ui/sdk';
 import { IonInput, IonToggle } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -44,8 +44,8 @@ async function save(): Promise<void> {
   failure.value = null;
   const block: BlockedDateIn = { date: date.value, reason: reason.value.trim(), is_full_day: wholeDay.value };
   if (!wholeDay.value) {
-    block.blocked_from = from.value.slice(0, 5);
-    block.blocked_until = until.value.slice(0, 5);
+    block.blocked_from = isoTime(from.value);
+    block.blocked_until = isoTime(until.value);
   }
   try {
     await create.run(block);

@@ -4,6 +4,7 @@
 // `YYYY-MM-DD` and step on the calendar (in UTC arithmetic: no daylight-saving change in between).
 // What a person types goes back as wall clock without offset (`2026-10-19T10:00`): the server reads it on
 // the business's clock. Pages never format by hand: they call these.
+import { formatTimeOfDay } from '@erplora/ui/components';
 
 const days = new Map<string, Intl.DateTimeFormat>();
 
@@ -132,10 +133,8 @@ export function addMinutes(time: string, minutes: number): string {
   return `${pad(Math.floor(total / 60))}:${pad(total % 60)}`;
 }
 
-/** A wall-clock `HH:MM` as the reader writes it («9:05», «9:05 PM»). */
-export function formatTime(time: string, locale: string): string {
-  return formatIn(locale, { hour: 'numeric', minute: '2-digit' }).format(asUtc('2000-01-01', time.slice(0, 5)));
-}
+/** A wall-clock `HH:MM` as the reader writes it («9:05», «9:05 PM»), the text a TimeField shows. */
+export const formatTime = formatTimeOfDay;
 
 /** A day and a typed time as the business's wall clock the server reads (`2026-10-19T09:05`). */
 export function wallInput(day: string, time: string): string {
