@@ -703,6 +703,18 @@ def test_the_restore_speaks_spanish():
         assert str(control_admin.HubAdmin.restore_from_a_copy.short_description) == "Restaurar desde una copia…"
 
 
+def restore_page(client, action: str, language: str) -> str:
+    """The confirmation page of ``action`` for a ready hub, with a temporary cluster to restore from, in ``language``."""
+    hub = Hub.objects.create(slug="acme", status=Hub.Status.READY, db_name=f"hub_{uuid.uuid7().hex}")
+    a_cluster(name="restore-1", host="restore-1.example", is_open=False)
+    return client.post(
+        HUBS,
+        {"action": action, "_selected_action": [str(hub.pk)]},
+        HTTP_HOST=PLATFORM,
+        HTTP_ACCEPT_LANGUAGE=language,
+    ).content.decode()
+
+
 @pytest.mark.parametrize(
     "action, said, button",
     [
@@ -711,15 +723,7 @@ def test_the_restore_speaks_spanish():
     ],
 )
 def test_its_restore_page_speaks_spanish(client, root, action, said, button):
-    hub = Hub.objects.create(slug="acme", status=Hub.Status.READY, db_name=f"hub_{uuid.uuid7().hex}")
-    a_cluster(name="restore-1", host="restore-1.example", is_open=False)
-
-    html = client.post(
-        HUBS,
-        {"action": action, "_selected_action": [str(hub.pk)]},
-        HTTP_HOST=PLATFORM,
-        HTTP_ACCEPT_LANGUAGE="es",
-    ).content.decode()
+    html = restore_page(client, action, "es")
 
     assert said in html and f'value="{button}"' in html
     assert "Clúster temporal" in html and "Momento" in html
@@ -735,3 +739,21 @@ def test_a_confirmation_page_wraps_a_long_database_name_as_a_hubs_own_page_does(
 
     assert 'class="module aligned"' in html and f'<div class="readonly">{hub.db_name}</div>' in html
     assert "admin/css/forms.css" in html
+
+
+@pytest.mark.parametrize(
+    "action, language, days, said",
+    [
+        ("restore_from_a_copy", "es", 1, "La base de datos que tiene ahora se guarda 1 día."),
+        ("restore_from_a_copy", "es", 7, "La base de datos que tiene ahora se guarda 7 días."),
+        ("restore_from_a_copy", "en", 1, "The database it has now is kept for 1 day."),
+        ("restore_aside", "es", 1, "Copias aparte la lista, y se guarda 1 día."),
+        ("restore_aside", "en", 7, "Separate copies lists it, and it is kept for 7 days."),
+    ],
+)
+def test_its_restore_page_says_how_long_a_copy_is_kept_in_the_singular_or_the_plural(
+    client, root, monkeypatch, action, language, days, said
+):
+    monkeypatch.setattr(control_admin, "MOVED_COPY_DAYS", days)
+
+    assert said in " ".join(restore_page(client, action, language).split())

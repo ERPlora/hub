@@ -18,7 +18,7 @@ from ninja import Field, Schema
 from pydantic import AfterValidator, StringConstraints, ValidationInfo, field_validator
 
 from base.business import business_zone
-from base.schemas.assistant import names, unless_given
+from base.schemas.assistant import A_HANDED_FILE, names, unless_given
 
 T = TypeVar("T")
 
@@ -403,7 +403,7 @@ class ExportOut(Schema):
     filename: str
     content_type: str
     rows: int
-    csv: str
+    csv: str = Field(description="The file's contents, CSV with a header row.", json_schema_extra=A_HANDED_FILE)
 
 
 class SettingsOut(Schema):

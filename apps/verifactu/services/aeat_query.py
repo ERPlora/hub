@@ -3,6 +3,7 @@
 
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext_lazy
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import operation
@@ -23,7 +24,9 @@ from .writes import TRANSMIT, _event
 AEAT_REFUSED = _("The AEAT refused the query: %(detail)s")
 AEAT_UNREACHABLE = _("The AEAT could not be asked: %(detail)s")
 SAME_PAGE = _("it named the same page of records again")
-TOO_MANY_PAGES = _("it has more than %(pages)s pages of records")
+TOO_MANY_PAGES = ngettext_lazy(
+    "it has more than %(pages)s page of records", "it has more than %(pages)s pages of records", "pages"
+)
 #: A query's pages followed at most (10,000 records each, by the AEAT's web service description, section 6.4.3):
 #: far beyond any business's month.
 MAX_QUERY_PAGES = 50
@@ -126,7 +129,7 @@ def _query_aeat(  # noqa: PLR0913, PLR0917
         after = page.after
     else:
         raise Conflict(
-            str(AEAT_UNREACHABLE) % {"detail": str(TOO_MANY_PAGES) % {"pages": MAX_QUERY_PAGES}},
+            str(AEAT_UNREACHABLE) % {"detail": TOO_MANY_PAGES % {"pages": MAX_QUERY_PAGES}},
             code="verifactu.aeat_unreachable",
         )
     now = timezone.now()

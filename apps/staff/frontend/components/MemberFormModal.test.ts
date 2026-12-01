@@ -1,7 +1,7 @@
 // STAFF-F01, F02, F03, F21 — the record of a staff member, the old side panel as a dialog: «New» from
 // «+», «Edit · {name}» from a row. Fields, in the old order: First name, Last name, Email, Phone,
 // Employee ID, Role («No role»), Hub user («No Hub access», with the hint of why to link one), Status
-// (only when editing), Bookable, Booking buffer, Hire date, Color, Specialties, Bio and,
+// (only when editing), Bookable, Hire date, Color, Specialties, Bio and,
 // for whoever may see the pay, Hourly rate, Commission (%) and the HR notes. Role and Hub user are
 // Combo fields that search the server (a business may have more than the 100 it gives at once): the
 // active roles (`staff.role.list`) and the accounts with access to this business
@@ -31,7 +31,6 @@ describe('MemberFormModal: New (STAFF-F01)', () => {
       'Role',
       'Hub user',
       'Bookable',
-      'Booking buffer (min)',
       'Hire date',
       'Color',
       'Specialties',
@@ -132,7 +131,6 @@ describe('MemberFormModal: New (STAFF-F01)', () => {
           phone: '',
           employee_number: '',
           is_bookable: false,
-          booking_buffer: 0,
           color: '',
           specialties: '',
           bio: '',
@@ -192,7 +190,7 @@ describe('MemberFormModal: who may open it', () => {
 
 describe('MemberFormModal: fields refused with the same words (hub#888)', () => {
   // A new record's fields, each refused under its own key; Role and Hub user are Combos, named by the key of their id.
-  const KEYS = ['first_name', 'last_name', 'email', 'phone', 'employee_number', 'role_id', 'user_id', 'booking_buffer', 'hire_date', 'color', 'specialties', 'bio', 'hourly_rate', 'commission_rate', 'notes'];
+  const KEYS = ['first_name', 'last_name', 'email', 'phone', 'employee_number', 'role_id', 'user_id', 'hire_date', 'color', 'specialties', 'bio', 'hourly_rate', 'commission_rate', 'notes'];
   itTellsTheCorrectedFieldApart(KEYS, async (locale, refusal) => {
     const s = await setup(null, { locale, routes: { '/api/staff/members': [422, refusal] } });
     const send = async () => {

@@ -7,6 +7,7 @@ from uuid import UUID
 
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext_lazy
 from live.errors import Conflict, NotFound
 
 from apps.table.models import Table, TableSession, Zone
@@ -27,7 +28,11 @@ SESSION_NOT_ACTIVE = _(
     "That check is not open: it does not exist in this business, or it has already been closed, "
     "transferred, merged or parked."
 )
-SESSION_AMBIGUOUS = _("Table %(number)s has %(count)s open checks: say which one.")
+SESSION_AMBIGUOUS = ngettext_lazy(
+    "Table %(number)s has %(count)s open check: say which one.",
+    "Table %(number)s has %(count)s open checks: say which one.",
+    "count",
+)
 
 
 def _first_match(rows, field: str, said: str) -> list:
@@ -128,7 +133,7 @@ def find_session(
             raise Conflict(str(SESSION_NOT_ACTIVE), code="table.session_not_active")
         if len(live) > 1:
             raise Conflict(
-                str(SESSION_AMBIGUOUS) % {"number": table.number, "count": len(live)},
+                SESSION_AMBIGUOUS % {"number": table.number, "count": len(live)},
                 code="table.session_ambiguous",
             )
         session_id = live[0].pk

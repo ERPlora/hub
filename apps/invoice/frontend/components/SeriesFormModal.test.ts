@@ -210,6 +210,31 @@ describe('SeriesFormModal: editing', () => {
     expect(toastSuccess).toHaveBeenCalledWith('Series FACT saved');
   });
 
+  describe('a series created by itself keeps its English name in the row and reads in the reader’s language (hub#2709)', () => {
+    const FACTORY: SeriesOut = { ...SERIES, display_name: 'Facturas' };
+
+    it('its name reads as the list says it, not as stored', async () => {
+      const s = await setup(FACTORY, 'es');
+      expect(prop(s.field('name'), 'value')).toBe('Facturas');
+    });
+
+    it('saving without touching the name leaves it a series created by itself', async () => {
+      const s = await setup(FACTORY, 'es');
+      await toggle(s.field('active'), false);
+      s.answer(200, { ...FACTORY, is_active: false });
+      await s.submit();
+      expect(s.sent()[0]?.body).toEqual({ series_id: 's1', is_active: false });
+    });
+
+    it('a name typed over it is saved as the business’s own', async () => {
+      const s = await setup(FACTORY, 'es');
+      await ionValue(s.field('name'), 'Facturas emitidas', 'ionInput');
+      s.answer(200, { ...FACTORY, name: 'Facturas emitidas', display_name: 'Facturas emitidas' });
+      await s.submit();
+      expect(s.sent()[0]?.body).toEqual({ series_id: 's1', name: 'Facturas emitidas' });
+    });
+  });
+
   it('speaks Spanish', async () => {
     const s = await setup(SERIES, 'es');
     expect(s.inDoc('invoice-series-form')?.getAttribute('aria-label')).toBe('Editar serie FACT');

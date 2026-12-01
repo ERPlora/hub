@@ -110,8 +110,7 @@ async function cancelPadAndVoid(page: Page, dialog: Locator): Promise<void> {
   await dialog.getByTestId('approval-cancel').click();
   await expect(dialog).toBeHidden();
   const modal = page.locator('ion-modal[data-testid=sale-void]');
-  await modal.locator('[data-testid=sale-void-cancel]').click();
-  await discardChanges(page);
+  await discardChanges(page, () => modal.locator('[data-testid=sale-void-cancel]').click());
   await expect(modal).toBeHidden();
 }
 

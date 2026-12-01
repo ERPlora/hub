@@ -11,7 +11,7 @@ import pytest
 from pydantic import ValidationError
 
 from apps.service.schemas.assignments import AssignIn, AssignmentPatchIn
-from apps.service.schemas.catalog import ServiceBulkIn, ServiceIn, ServiceListIn, ServicePatchIn
+from apps.service.schemas.catalog import ServiceBulkIn, ServiceIn, ServiceListIn, ServiceOut, ServicePatchIn
 from apps.service.schemas.categories import CategoryIn, CategoryPatchIn
 from apps.service.schemas.fields import PageIn, ServiceRefIn
 from apps.service.schemas.grants import AdjustIn, GrantIn, GrantListIn, RedeemIn, VoidIn
@@ -87,7 +87,13 @@ def test_a_new_service_needs_its_price_said_and_free_is_said_as_zero():
 def test_a_service_takes_time_and_serves_someone():
     assert "duration_minutes" in errors(ServiceIn, name="Cut", duration_minutes=0)
     assert "max_capacity" in errors(ServiceIn, name="Cut", max_capacity=0)
-    assert "buffer_before" in errors(ServiceIn, name="Cut", buffer_before=-1)
+    assert "buffer_after" in errors(ServiceIn, name="Cut", buffer_after=-1)
+
+
+def test_a_service_keeps_one_buffer_the_one_after_it():
+    assert "buffer_before" in errors(ServiceIn, name="Cut", buffer_before=5)
+    assert "buffer_before" in errors(ServicePatchIn, id=str(uuid.uuid4()), buffer_before=5)
+    assert "buffer_before" not in ServiceOut.model_fields
 
 
 def test_a_pricing_type_is_one_of_the_five_and_its_minimum_is_not_above_its_maximum():

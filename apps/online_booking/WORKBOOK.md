@@ -179,8 +179,8 @@ Pasos:
    preferencia».
 4. Toca el día en el calendario, que se abre entero en el centro de la pantalla, y queda elegido sin pulsar más:
    salen las **horas libres** que la agenda daría a la clienta (horario del negocio, turno y ausencias del
-   profesional, bloqueos y otras citas; nunca dentro de la antelación mínima, más allá de la máxima, en el
-   pasado ni encima de otra cita).
+   profesional, bloqueos, otras citas y el margen de sus servicios después de cada una; nunca dentro de la
+   antelación mínima, más allá de la máxima, en el pasado ni encima de otra cita).
 5. Escribe su nombre, su **móvil** (obligatorio), su email (si el negocio lo pide) y, si se permite, una nota.
 6. Pulsa **Reservar**: la cita entra en la agenda con el origen «Reserva online», **Confirmada** o
    **Pendiente** según «Confirmar automáticamente las reservas de la clienta» (y siempre Pendiente si un
@@ -605,8 +605,6 @@ Cómo las expone la plataforma (la puerta pública `/p/` de `base`):
   (`appointment.appointment.reschedule`); la página lo ofrecerá con su bloque.
 - **Avisos a la clienta** (confirmación, recordatorio, cancelación por email o WhatsApp), **depósito o cargo
   por no presentarse**, **lista de espera** y **calendario externo**: fuera del MVP.
-- **Margen entre citas**: los márgenes
-  antes y después de cada servicio son de Servicios y Citas aún no los aplica.
 
 ## Lo que NO hace, a propósito
 

@@ -1062,12 +1062,12 @@ another one (another card with that email, an active group with that name), noth
 confirmation card is shown.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:ec76a5aaaf17 -->
+<!-- from WORKBOOK.md sha256:be293438fcf5 -->
 
 | What it gives | Who may | Flows | Live | Service |
 |---|---|---|---|---|
 | The cards, with search, filters, sort and pages | view | F02, F17 | yes | `customer.customer.list` |
-| The full card, with groups, tags, fields and consent per channel | view | F03, F30 | yes | `customer.customer.detail` |
+| The full card, with its birthday and anniversary, groups, tags, fields and consent per channel | view | F03, F30 | yes | `customer.customer.detail` |
 | The figures: customers, active, VIP and revenue | view | F02, F31 | yes | `customer.customer.stats` |
 | The cards that carry a phone number | view, and view the customers' contact details | F10, F12, F18 | no | `customer.customer.by_phone` |
 | The CSV of all the cards that match the search | export | F09 | no | `customer.customer.export` |

@@ -298,24 +298,31 @@ Pasos:
    (Horarios: el tramo de ese día o la madrugada del anterior), dentro del turno del profesional y fuera
    de sus ausencias (Personal), sin bloqueo y sin otra cita suya; con los solapes permitidos, una hora
    ocupada también sale. La cita puede terminar justo a la hora de cierre.
-3. Con las horas llegan los **tramos del día** en que trabaja el profesional, en orden: el horario del negocio
+3. Cada cita deja libre después su **margen**: el mayor de sus servicios, una sola vez aunque lleve varios (el
+   «Margen después (min)» de cada servicio, en su formulario de Servicios; uno nuevo que no lo dice toma el de
+   «Tiempo de margen por defecto (min)» de Servicios → Ajustes). La hora que se ofrece
+   deja también el suyo antes de la siguiente cita: con 15 minutos de margen, tras una cita de 10:00 a 10:30 la
+   primera hora libre es las 10:45. El margen solo aparta otras citas: no tiene que caber en el horario, un bloqueo
+   no lo corta y no se pinta en la agenda. Al reservar, mover o recuperar una cita se juzga igual.
+4. Con las horas llegan los **tramos del día** en que trabaja el profesional, en orden: el horario del negocio
    cruzado con su turno y sin sus ausencias, dentro de la ventana del calendario (sin turno, el día menos sus
    ausencias). Los bloqueos y las citas no los parten (eso ya lo dicen las horas libres) y dos tramos seguidos
    son uno. Sin tramos, ese día no trabaja.
-4. Desde el mostrador salen también las horas dentro de la antelación mínima (marcadas), nunca las ya
+5. Desde el mostrador salen también las horas dentro de la antelación mínima (marcadas), nunca las ya
    pasadas; a la clienta, solo las que respetan la antelación mínima.
-5. Sin profesional (el asistente: «¿qué horas hay mañana para corte?»), cada hora dice qué
+6. Sin profesional (el asistente: «¿qué horas hay mañana para corte?»), cada hora dice qué
    profesionales la tienen libre, y los tramos son los del horario del negocio: no hay un turno que enseñar.
-6. Al preguntar si una hora concreta se puede reservar, se contesta por qué no; con qué citas choca se
+7. Al preguntar si una hora concreta se puede reservar, se contesta por qué no; con qué citas choca se
    dice solo a quien puede ver esa agenda (a un empleado, de un compañero, solo «ya tiene una cita»).
-Entra: el horario del negocio, el turno y las ausencias, los bloqueos, las citas y los ajustes.
+Entra: el horario del negocio, el turno y las ausencias, los bloqueos, las citas, el margen de cada servicio y los
+ajustes.
 Sale: la lista de horas y los tramos del día en que trabaja el profesional; no guarda nada.
 Si falla: «No se han podido cargar las horas libres. Puedes elegir una hora igualmente.» con
 **Reintentar**; la hora elegida se juzga al guardar. Sin horas: «No quedan horas libres ese día para este
 profesional. Puedes elegir una hora igualmente.». Si ese día no trabaja: «Pablo Serrano no trabaja el jueves, 26 de
 noviembre.» y «Elige otro día u otro profesional.», sin horas ni **Introducir otra hora**, porque cualquier hora de
 ese día se rechazaría al guardar.
-Implicados: SCHEDULE-F11, STAFF-F16, SERVICE-F33
+Implicados: SCHEDULE-F11, STAFF-F16, SERVICE-F33, SERVICE-F02
 
 ### APPOINTMENT-F03 Confirmar una cita pendiente
 Estado: hecho
@@ -1036,6 +1043,11 @@ agenda tuya que enseñar.».
   profesional a la vez se esperan y la segunda ve la primera (`tests/test_concurrency.py`). Con los
   solapes permitidos, el mostrador tiene que confirmar (`confirm_overlap`, 409
   `appointment.overlap_needs_confirmation` con las citas que pisa); la clienta nunca solapa.
+- **Margen después de cada cita**: el motor (`engine.overlapping`) tiene por ocupada cada cita hasta su fin más su
+  margen (`Period.margin`, el mayor `buffer_after` de sus servicios, leído hoy del catálogo al cargar la agenda) y la
+  reserva que juzga hasta su fin más el suyo (`Agenda.margin`, `margin_of`). Lo comparten las horas libres, la
+  comprobación de una hora, reservar (también en lote), mover, la serie y recuperar una cita; el margen choca solo
+  con otras citas (`overlap`), nunca con el horario ni con un bloqueo.
 - **Borrar en el admin del Hub**: «Eliminar» de una cita o de una serie (su página y «Eliminar
   seleccionados») bloquea antes las filas (`lock_appointments`, `lock_series`, por id), así que espera a la
   escritura en curso y se lleva lo que añadió (historial, líneas, la serie en que se parte) o responde «No
@@ -1162,4 +1174,5 @@ leída, (S) solo el extracto del buscador).
 | Archivar un servicio con citas o series | **Nada en cascada**: lo reservado lo conserva y se cobra; deja de ofrecerse | Fresha (F) …/catalog/77-archive-and-delete-items-in-your-service-menu · Phorest (F) support.phorest.com/hc/en-us/articles/360017513980 · Acuity (S) help.acuityscheduling.com/hc/en-us/articles/16676922487949 · Booksy (S) · Microsoft Bookings (S) · Square (S) community.squareup.com/t5/Appointments-Bookings/Archive-Services/td-p/807764 · TimeTap (S) support.timetap.com/hc/en-us/articles/24826811849879 · Healthie (S) help.gethealthie.com/article/1115-delete-an-appointment-type |
 | ¿Cancelar pide motivo y confirmación? | **Confirmación con motivo opcional** | Fresha (F) …/calendar/545-manage-cancellation-reasons · Timely (S) …/27782511092759 · Phorest (S) support.phorest.com/hc/en-us/articles/360016486739 · Mangomint (F) …/cancel-or-delete-an-appointment · Vagaro (S) support.vagaro.com/hc/en-us/articles/360009686934 |
 | Solape con otra cita del profesional | En el mostrador **avisa y deja «Reservar igual»** (ajuste encendido de fábrica; apagado, bloqueo); la reserva de la clienta **nunca** solapa | Fresha (S) fresha.com/for-business/features/scheduling · Vagaro (S) support.vagaro.com/hc/en-us/articles/204347690 · Mangomint (S) mangomint.com/learn/faq-calendar-and-appointments · Timely (S) help.gettimely.com/hc/en-gb/articles/360060705974 · Mindbody (S) Repeating-Appointments |
+| Margen para limpiar o preparar entre citas | **Del servicio y después de la cita**, una sola vez: el mayor de sus servicios; la clienta no puede reservar en ese rato y no se pinta como cita | Treatwell (F) help.treatwell.co.uk/connect/1000343-how-do-i-add-or-amend-my-services · Square (F) community.squareup.com/t5/Questions-How-To/How-do-I-create-a-30-minute-gap-between-appointments-to-prepare/m-p/123304 · Fresha (F) fresha.com/help-center/knowledge-base/catalog/101630-add-extra-time-to-services-and-appointments-1 |
 | ¿Se cancela, se marca no presentada o se borra una cita con su cuenta abierta (sin cobrar) en el TPV? ¿Y volver a pulsar Cobrar? | **Se rechaza** hasta cobrar o anular la cuenta en el TPV (8 de 11: cancelar no toca la caja a escondidas); volver a cobrar **va a la misma cuenta** | Timely (F) help.gettimely.com/hc/en-gb/articles/1500002197102 · Jane (F) jane.app/guide/cancel-or-delete-an-appointment-from-the-schedule · Mangomint (F) mangomint.com/learn/discard-an-existing-checkout/ y mangomint.com/learn/save-a-checkout-for-later/ · Fresha (F) fresha.com/help-center/knowledge-base/calendar/600-update-appointment-statuses · Vagaro (F) support.vagaro.com/hc/en-us/articles/360013133794 · Zenoti (F) help.zenoti.com/en/appointments/daily-tasks/faq-and-troubleshooting.html · ezyVet (S) docs.ezyvet.com (appointments troubleshooting) · Toast (F) doc.toasttab.com/doc/platformguide/adminVoidingOrders.html · Square (F, no deja una cita en dos tickets) community.squareup.com/t5/Appointments-Bookings/Can-t-save-appointments-to-open-ticket-now/m-p/752438 · en contra: Odoo y Rendezvous anulan solos un borrador que solo lleva esa cita |

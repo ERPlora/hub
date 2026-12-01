@@ -100,7 +100,6 @@
         "hubUserHint": "Sin usuario del Hub, las ventas de mostrador se atribuyen a quien tenga la sesión y no le contarán para su comisión.",
         "status": "Estado",
         "bookable": "Reservable",
-        "bookingBuffer": "Margen entre citas (min)",
         "hireDate": "Fecha de alta",
         "color": "Color",
         "specialties": "Especialidades",

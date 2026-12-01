@@ -14,7 +14,8 @@ import { computed, ref, watch } from 'vue';
 
 import { usePhrasing } from '../composables/usePhrasing';
 import { yesNoOptions } from '../lib/choices';
-import { type ConditionRow, conditionRows, type DataChoice, isPath, OPERATORS, partsToValue, rowsToCondition } from '../lib/document';
+import { type ConditionRow, conditionRows, type DataChoice, OPERATORS, partsToValue, rowsToCondition } from '../lib/document';
+import { isPath } from '../lib/paths';
 import { pathLabel } from '../lib/phrasing';
 import type { CatalogOut } from '../operations/catalog';
 import type { Condition, Operator, Step } from '../operations/document';
@@ -204,6 +205,7 @@ const locked = (row: ConditionRow): boolean => !!row.path && !!props.lockedBy?.p
             type="button"
             class="flow-conditions__unpill"
             :aria-label="$t('flow.steps.removeData')"
+            :title="$t('flow.steps.removeData')"
             :data-testid="`${testid}-unpill-${index}`"
             @click="patch(index, { value: '' })"
           >

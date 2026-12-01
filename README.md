@@ -53,8 +53,11 @@ Corren todas, y cualquier rojo hace fallar el comando; su salida dice qué fiche
 
 El gancho `.githooks/pre-push` corre primero el `pre-push` global de la máquina, con los mismos argumentos y la misma
 entrada, y después `scripts/checks.sh fast` sobre cada commit que se sube, sacado en un worktree temporal con el
-entorno de Python de este checkout (`.venv`, o el de `UV_PROJECT_ENVIRONMENT`), que además le presta su `node_modules`
-y `packages/ui` (en el commit que registra lo que se sube): se comprueba lo que se sube, nunca el árbol de trabajo. Un
+entorno de Python de este checkout (`.venv`, o el de `UV_PROJECT_ENVIRONMENT`), que además le presta todo lo que tiene
+un checkout y git no sigue: cada submódulo en el commit que registra lo que se sube (un clon que lee los objetos del de
+este checkout), su `node_modules` y el de los submódulos, y la librería de imágenes de al lado (`CATALOG_DIR`, si la
+subida no nombra otra). `uv run` usa ese entorno tal cual, sin sincronizarlo con la copia. Se comprueba lo que se sube,
+nunca el árbol de trabajo, y `tests/test_checks.py` comprueba en una copia como la del gancho que cada pieza está. Un
 rojo para el push, y no hay variable para saltárselo; sin el entorno (`uv sync`) también se para, y si a ESLint, a los
 tipos o a Vitest les falta `node_modules` o `packages/ui`, el comando lo dice (`pnpm install`, `git submodule update
 --init`) y falla.
@@ -568,7 +571,9 @@ sola cada tarde (plan `knowledge/raw/plans/2026-10-14-entorno-pre.md`, ERPlora/k
 
 1. Cada push a una rama de trabajo corre `test / test` (`ci.yml`). Si la rama solo cambia ficheros de
    `apps/<id>/`, su pytest corre solo los tests de esas apps y de las que dependen de ellas (las que las
-   piden en `requires` o importan algo suyo), en los trozos que hagan falta; cualquier otro cambio, o una
+   piden en `requires` o importan algo suyo) y las pruebas de fuera de las apps que las recorren todas a la vez
+   (las que leen el registro de operaciones, el de Django, la API, las apps instaladas o la carpeta `apps/`),
+   en los trozos que hagan falta; cualquier otro cambio, o una
    rama cuyo cambio no se puede calcular, corre la suite entera (`scripts/affected_tests.py`, el job
    `select` de `test.yml`). `main` y `pre` corren siempre la suite entera antes de desplegar.
 2. Si `pre` avanzó, se integra `origin/pre` en la rama y se vuelve a empujar.

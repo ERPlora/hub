@@ -162,7 +162,9 @@ class TipRefIn(Closed):
     """A tip, by its id or by its sale's number (the one tip of that sale); the id wins."""
 
     id: UUID | None = Field(None, title=T_TIP, json_schema_extra=A_TIP)
-    sale: SaleNumber | None = Field(None, title=T_SALE, description="Its sale's number, when its id is not known.")
+    sale: SaleNumber | None = Field(
+        None, title=T_SALE, description="Its sale's number, when its id is not known.", json_schema_extra={"name_of": "id"}
+    )
 
     @model_validator(mode="after")
     def _named(self):
@@ -208,7 +210,7 @@ class TipOut(Schema):
     member_id: UUID | None = Field(description="Who it belongs to; empty: unassigned.")
     member_name: str = Field(description="Their name.")
     method_id: UUID = Field(description="Its payment method.")
-    method_name: str = Field(description="Its payment method's name.")
+    method_name: str = Field(description="Its payment method's name in the reader's language.")
     method_type: MethodType = Field(description="cash, card, transfer or other.")
     amount: int = Field(description="In cents.", json_schema_extra={"money": True})
     status: Status = Field(description="active or voided.")

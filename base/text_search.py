@@ -4,11 +4,12 @@ PostgreSQL's ``unaccent``, which a migration of ``base`` installs in every hub's
 the column and the term, as stores, tills and search engines do.
 """
 
+from collections.abc import Iterable
 from functools import reduce
 from operator import or_
 
 from django.contrib.postgres.lookups import Unaccent
-from django.db.models import F, Q, TextField
+from django.db.models import Case, CharField, F, Q, TextField, Value, When
 from django.db.models.functions import Cast
 from django.db.models.lookups import IContains
 
@@ -21,3 +22,14 @@ def contains_text(term: str, *fields: str) -> Q:
     """
     # Unaccent is bilateral: the lookup strips the term's accents as well as the column's.
     return reduce(or_, (Q(IContains(Unaccent(Cast(F(field), TextField())), term)) for field in fields))
+
+
+def shown_text(column: str, shown: Iterable[tuple[Q, object]]) -> Case:
+    """``column`` as a list shows it, to annotate and then search or sort by: the rows that match a condition read
+    its text, the rest their own ``column``.
+
+    A row created by itself keeps a fixed English name and the list says it in the reader's language; each text is
+    taken in the language active when this is built.
+    """
+    whens = [When(condition, then=Value(str(text))) for condition, text in shown]
+    return Case(*whens, default=F(column), output_field=CharField())

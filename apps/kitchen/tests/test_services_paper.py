@@ -8,6 +8,7 @@ import pytest
 from django.utils import translation
 
 from apps.printing.models import PrintJob
+from apps.table.tests.conftest import make_table, make_zone
 from base.models import Hub
 
 from .conftest import HUB_DB, HUB_DB_COMMITTED, A, add_line, ctx_for, open_check, run
@@ -103,3 +104,16 @@ def test_the_slip_of_a_dish_voided_in_the_till_is_in_the_businesss_language(
 
     slip = sheets()[-1]
     assert (slip["locale"], slip["label"]) == said
+
+
+def test_a_tables_round_says_the_table_in_the_businesss_language_whoever_seated_it(product, printers):
+    """Tables titles the check; the round's sheet copies it, so a table seated in English still reads «Mesa 5»."""
+    Hub.objects.filter(slug=A.key).update(language="es")
+    table = make_table("5", zone=make_zone())
+    session = by_a_person_in("en", "table.session.open", {"table_id": str(table.id)})
+    add_line(session.order_id, product("Croquettes", "CRO", 900))
+
+    by_a_person_in("es", "kitchen.ticket.send", {"order_id": str(session.order_id)})
+
+    (sheet,) = sheets()
+    assert (sheet["locale"], sheet["table"]) == ("es", "Mesa 5")

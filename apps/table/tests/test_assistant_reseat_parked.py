@@ -11,8 +11,9 @@ from live.operations import get
 from apps.sale.models.orders import Order
 from apps.table.models import TableSession
 from base import assistant
+from base.models import Hub
 
-from .conftest import HUB_DB, add_line, ctx_for, make_table, make_zone, open_check, run
+from .conftest import HUB_DB, A, add_line, ctx_for, make_table, make_zone, open_check, run
 from .test_services import MANAGER, names
 
 pytestmark = HUB_DB
@@ -20,7 +21,9 @@ pytestmark = HUB_DB
 
 @pytest.fixture
 def parked_beers(product):
-    """Table 9's check with two beers, parked when the couple moved to the bar; table 3 is free."""
+    """Table 9's check with two beers, parked when the couple moved to the bar; table 3 is free. The bar works in
+    Spanish, so Tables titles its checks «Mesa 9»."""
+    Hub.objects.filter(slug=A.key).update(language="es")
     room = make_zone("Sala")
     nine, three = make_table("9", zone=room, capacity=4), make_table("3", zone=room, capacity=2)
     order = open_check()
@@ -60,7 +63,7 @@ def test_the_card_of_seating_a_parked_check_names_the_table_and_the_check(parked
 
     assert [(field["label"], field["value"]) for field in shown["fields"]] == [
         ("Mesa", "3"),
-        ("Cuenta de Ventas", "Table 9"),
+        ("Cuenta de Ventas", "Mesa 9"),
     ]
 
 

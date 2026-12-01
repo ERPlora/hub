@@ -54,39 +54,26 @@ def test_what_a_new_service_does_not_say_comes_from_the_settings(tax):
         default_tax_category=tax,
     )
     out = run("service.service.create", {"name": "Beard", "price": 1200})
-    assert (
-        out.duration_minutes,
-        out.buffer_before,
-        out.buffer_after,
-        out.allow_online_booking,
-    ) == (45, 10, 10, False)
+    assert (out.duration_minutes, out.buffer_after, out.allow_online_booking) == (45, 10, False)
+    assert "buffer_before" not in out.model_dump()
     assert out.tax_category_key == tax.key
     plain = run(
         "service.service.create",
         {
             "name": "Shave", "price": 1000,
             "duration_minutes": 20,
-            "buffer_before": 0,
+            "buffer_after": 0,
             "allow_online_booking": True,
         },
     )
-    assert (
-        plain.duration_minutes,
-        plain.buffer_before,
-        plain.buffer_after,
-        plain.allow_online_booking,
-    ) == (20, 0, 10, True)
+    assert (plain.duration_minutes, plain.buffer_after, plain.allow_online_booking) == (20, 0, True)
 
 
 def test_without_settings_a_new_service_lasts_an_hour_with_no_buffer_and_online_booking(
     tax,
 ):
     out = run("service.service.create", {"name": "Cut", "price": 2000, "tax_category_key": tax.key})
-    assert (out.duration_minutes, out.buffer_before, out.allow_online_booking) == (
-        60,
-        0,
-        True,
-    )
+    assert (out.duration_minutes, out.buffer_after, out.allow_online_booking) == (60, 0, True)
 
 
 def test_a_service_without_a_tax_category_is_refused_under_the_field():

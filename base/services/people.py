@@ -96,7 +96,7 @@ def person_badge_set(ctx: OperationContext, data: BadgeSetIn) -> dict:
     card = access.clean_badge(data.badge)
     if card is None:
         raise InvalidPayload(
-            gettext("A badge has 4 to 64 characters: letters, digits, «-» and «_»."),
+            gettext("A badge has 4 to 64 characters: letters, digits, “-” and “_”."),
             code="base.badge_invalid",
             fields={"badge": "invalid"},
         )

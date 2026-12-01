@@ -67,7 +67,7 @@ class DiscountRuleForm(forms.ModelForm):
                 "; ".join(f"{'.'.join(map(str, error['loc']))}: {error['msg']}" for error in invalid.errors())
             ) from None
         if len(rows) > MAX_TIERS:
-            raise ValidationError(str(TOO_MANY_TIERS) % {"count": MAX_TIERS})
+            raise ValidationError(TOO_MANY_TIERS % {"count": MAX_TIERS})
         quantities = [row.min_quantity for row in rows]
         if any(later <= earlier for earlier, later in zip(quantities, quantities[1:], strict=False)):
             raise ValidationError(str(TIERS_RISING))

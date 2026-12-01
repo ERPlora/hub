@@ -290,8 +290,11 @@ msgid "This business requires an email address for every reservation."
 msgstr "Este negocio pide un correo en cada reserva."
 
 #, python-format
-msgid "That party size is outside the limits of this business (%(min)s–%(max)s guests)."
-msgstr "Ese número de comensales está fuera de los límites del negocio (%(min)s–%(max)s comensales)."
+msgid "That party size is outside the limits of this business (%(min)s–%(max)s guest)."
+msgid_plural "That party size is outside the limits of this business (%(min)s–%(max)s guests)."
+msgstr[0] "Ese número de comensales está fuera de los límites del negocio (%(min)s–%(max)s comensal)."
+msgstr[1] "Ese número de comensales está fuera de los límites del negocio (%(min)s–%(max)s comensales)."
+msgstr[2] "Ese número de comensales está fuera de los límites del negocio (%(min)s–%(max)s comensales)."
 
 msgid "That time has already passed."
 msgstr "Esa hora ya ha pasado."
@@ -301,8 +304,11 @@ msgid "Reservations have to be made at least %(hours)s h in advance."
 msgstr "Hay que reservar con al menos %(hours)s h de antelación."
 
 #, python-format
-msgid "Reservations are taken up to %(days)s days ahead."
-msgstr "Solo se reserva hasta %(days)s días vista."
+msgid "Reservations are taken up to %(days)s day ahead."
+msgid_plural "Reservations are taken up to %(days)s days ahead."
+msgstr[0] "Solo se reserva hasta %(days)s día vista."
+msgstr[1] "Solo se reserva hasta %(days)s días vista."
+msgstr[2] "Solo se reserva hasta %(days)s días vista."
 
 msgid "That date is blocked (holiday or closure): no reservations are taken then."
 msgstr "Esa fecha está bloqueada (festivo o cierre): ese día no se aceptan reservas."

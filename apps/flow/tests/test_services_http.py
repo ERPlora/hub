@@ -361,7 +361,7 @@ def test_a_secret_or_the_key_only_go_in_a_call_and_a_secret_must_exist():
         run("flow.flow.create", {"steps": [_call("https://api.example.com", headers={"Authorization": "{{secret.lower}}"})]})
     with pytest.raises(InvalidPayload) as missing:
         run("flow.flow.create", {"steps": [_call("https://api.example.com")]})
-    assert missing.value.fields == {"steps.0.headers": "There is no secret called «STRIPE_KEY»."}
+    assert missing.value.fields == {"steps.0.headers": "There is no secret called “STRIPE_KEY”."}
     with pytest.raises(pydantic.ValidationError):  # its own Host is never sent
         run("flow.flow.create", {"steps": [_call("https://api.example.com", headers={"Host": "evil.example.com"})]})
     with pytest.raises(pydantic.ValidationError):

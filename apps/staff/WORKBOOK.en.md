@@ -87,7 +87,7 @@ owner and the administrator also deactivate or terminate them from the row. Whoe
 record sees it in **My record**.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:42ee105f94b3 -->
+<!-- from WORKBOOK.md sha256:dfe7c0c633df -->
 Above the table, three figures: **Active staff**, **On leave today** and **Pending time off**
 (STAFF-F23). Below, the table with the search "Search member…" (first name, last name, employee ID or role, and
 email and phone for whoever sees the team's contact details), columns **Name, Role, Email, Status** and, only for
@@ -99,7 +99,7 @@ Last name, Email and Phone (whoever sees the team's contact details), Role, Stat
 
 The **+** button opens **New**; a row opens **Edit · {name}**. Form: **First name, Last name, Email,
 Phone, Employee ID, Role** ("No role"), **Hub user** ("No Hub access"), **Status** (only when editing:
-Active, Inactive, On leave), **Bookable**, **Booking buffer (min)**, **Hire date**,
+Active, Inactive, On leave), **Bookable**, **Hire date**,
 **Color**, **Specialties**, **Bio** and, for whoever can see the pay, **Hourly rate** and **Commission
 (%)**. Row actions for the owner and the administrator: **Deactivate** and **Terminate**, both with a
 confirmation. The rate (in the column, in the form and in "My record") is in the business's currency, its
@@ -222,15 +222,15 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 The services each professional performs are in the Services app (SERVICE-F31, F32 and F33).
 
 ### STAFF-F01 Add a professional
-<!-- from WORKBOOK.md sha256:aa8620ba991d -->
+<!-- from WORKBOOK.md sha256:defbd848a8c3 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Staff
 Steps:
 1. In **Staff**, tap **+**: **New** opens (without Status: the person is born **Active**).
 2. Write First name and Last name (required, up to 100 characters). If you want, Email, Phone, Employee
-   ID, Role, Hub user, Hire date, Color (#RRGGBB), Specialties, Bio, Booking buffer and, with the pay
-   permission, Hourly rate and Commission (%). **Bookable** comes on.
+   ID, Role, Hub user, Hire date, Color (#RRGGBB), Specialties, Bio and, with the pay permission, Hourly
+   rate and Commission (%). **Bookable** comes on.
 3. Tap Save: the person shows in the table as **Active**, with their email and phone for whoever sees the team's
    contact details.
 In: the form; the active roles (STAFF-F04), by id or by their name. The rate is typed in the business's

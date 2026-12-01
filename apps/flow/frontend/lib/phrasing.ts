@@ -11,7 +11,8 @@ import type { Step, Trigger } from '../operations/document';
 import type { ClauseOut } from '../operations/dry_run';
 import type { RunStatus } from '../operations/fields';
 import type { LogEntry } from '../operations/runs';
-import { callOrigin, delayParts, isPath, valueToParts } from './document';
+import { callOrigin, delayParts, valueToParts } from './document';
+import { isPath } from './paths';
 
 /** The translator the phrasing needs: `t` and `te` of the app, its language and the business's clock. */
 export interface Phrasing {
@@ -163,6 +164,15 @@ export function describeClause(clause: Pick<ClauseOut, 'path' | 'op' | 'value'>,
   return `${what} ${op} ${valueText(value, p)}`;
 }
 
+/** A step's own text (a question, what it asks the assistant) with each datum inserted in it named by its words, in
+ *  quotes («Customer › Name»), never by its path. */
+export function inWords(value: string | undefined, named: (path: string) => string, p: Phrasing): string {
+  return valueToParts(value)
+    .map((part) => (part.kind === 'field' ? quoted(named(part.path), p) : part.text))
+    .join('')
+    .trim();
+}
+
 /** What a step does, in one line (the card's title). */
 export function describeStep(step: Step, steps: readonly Step[], catalog: CatalogOut | null | undefined, p: Phrasing): string {
   if (step.kind === 'delay') return describeDelay(step.seconds, p);
@@ -176,19 +186,13 @@ export function describeStep(step: Step, steps: readonly Step[], catalog: Catalo
     const host = callHost(step.url);
     return host ? p.t('flow.steps.describe.http', { host }) : p.t('flow.steps.describe.noHttp');
   }
+  const named = (path: string): string => pathLabel(path, steps, catalog, p);
   if (step.kind === 'ask') {
-    // A datum in the question is named by its words («Amount»), never by its path.
-    const title = valueToParts(step.title)
-      .map((part) => (part.kind === 'field' ? quoted(pathLabel(part.path, steps, catalog, p), p) : part.text))
-      .join('')
-      .trim();
+    const title = inWords(step.title, named, p);
     return title ? p.t('flow.steps.describe.ask', { title }) : p.t('flow.steps.describe.noAsk');
   }
   if (step.kind === 'assistant') {
-    const prompt = valueToParts(step.prompt)
-      .map((part) => (part.kind === 'field' ? quoted(pathLabel(part.path, steps, catalog, p), p) : part.text))
-      .join('')
-      .trim();
+    const prompt = inWords(step.prompt, named, p);
     return prompt ? p.t('flow.steps.describe.assistant', { prompt }) : p.t('flow.steps.describe.noAssistant');
   }
   if (!step.operation) return p.t('flow.steps.noAction');

@@ -104,10 +104,10 @@ for (const size of SIZES) {
         await expect(rowOf(page, ORDERS, big.id)).toBeVisible();
         await expect(hook(page, ORDERS, 'filters-toggle')).toHaveAttribute('data-invalid', 'true');
         const again = await openFunnel(page, ORDERS, ORDER_FILTERS);
-        await expect(again.getByText('This amount can be read in two ways: «1.250» could be €1,250.00 or €1.25. Write the decimals so there is no doubt.')).toBeVisible();
+        await expect(again.getByText('This amount can be read in two ways: “1.250” could be €1,250.00 or €1.25. Write the decimals so there is no doubt.')).toBeVisible();
         await page.screenshot({ path: shot(`${KEY}-${size.label}-error`) });
         await hook(page, ORDERS, 'filters-clear').click();
-        await expect(again.getByText('This amount can be read in two ways: «1.250» could be €1,250.00 or €1.25. Write the decimals so there is no doubt.')).toHaveCount(0);
+        await expect(again.getByText('This amount can be read in two ways: “1.250” could be €1,250.00 or €1.25. Write the decimals so there is no doubt.')).toHaveCount(0);
         await hook(page, ORDERS, 'filters-close').click();
         await expect(again).toBeHidden();
       });

@@ -376,23 +376,6 @@ async function save(): Promise<void> {
           >
             {{ $t('staff.members.form.bookable') }}
           </ion-toggle>
-          <ion-input
-            data-testid="staff-member-form-booking_buffer"
-            name="booking_buffer"
-            data-field
-            type="number"
-            inputmode="numeric"
-            min="0"
-            max="240"
-            :value="form.booking_buffer"
-            :label="$t('staff.members.form.bookingBuffer')"
-            label-placement="floating"
-            fill="outline"
-            mode="md"
-            :error-text="fieldErrors.booking_buffer"
-            :class="invalid(fieldErrors.booking_buffer)"
-            @ion-input="set('booking_buffer', text($event.detail.value))"
-          />
           <DateField
             testid="staff-member-form-hire_date"
             name="hire_date"

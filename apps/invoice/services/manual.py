@@ -66,11 +66,11 @@ WITHHOLDING_ON_TICKET = _(
 WITHHOLDING_ABROAD = _("IRPF withholding is a Spanish tax: a business outside Spain does not withhold it.")
 
 
-UNKNOWN_CATEGORY = _("There is no tax category «%(category)s».")
+UNKNOWN_CATEGORY = _("There is no tax category “%(category)s”.")
 
 
 NO_TAX_RULE = _(
-    "No tax rule applies that day to the tax category «%(category)s». Create its rule in Taxes › Rules."
+    "No tax rule applies that day to the tax category “%(category)s”. Create its rule in Taxes › Rules."
 )
 
 

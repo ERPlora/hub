@@ -30,7 +30,7 @@ from live.errors import Conflict
 EMPTY_SALE = _("There is nothing to charge: the check has no lines.")
 DISCOUNT_OUT_OF_RANGE = _("That discount is bigger than what it comes off.")
 NO_TAX_RULE = _(
-    "«%(name)s» cannot be charged: no tax rule applies to its tax category «%(category)s» here. "
+    "“%(name)s” cannot be charged: no tax rule applies to its tax category “%(category)s” here. "
     "Create its rule in Taxes › Rules."
 )
 

@@ -128,7 +128,7 @@ for (const viewport of VIEWPORTS) {
       await page.goto('/flow/automations');
       const question = shown(page)
         .locator('[data-testid=flow-inbox] article')
-        .filter({ hasText: 'The assistant wants to change something in «Reservations»' });
+        .filter({ hasText: 'The assistant wants to change something in “Reservations”' });
       await expect(question).toBeVisible();
       await expect(question).toContainText('From “WhatsApp → table booked”');
       await expect(question).toContainText(phone);

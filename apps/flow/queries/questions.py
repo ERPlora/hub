@@ -24,7 +24,7 @@ QUESTION_NOT_YOURS = _("This question was asked of someone else: you cannot answ
 QUESTION_CLOSED = _("This question is closed: its automation no longer waits for it.")
 #: The title of a change the assistant wants (FLOW-F38): kept when it is asked and said again, with its action, in the
 #: language of whoever reads it (``question_row``).
-ASSISTANT_WANTS = _("The assistant wants to change something in «%(app)s»")
+ASSISTANT_WANTS = _("The assistant wants to change something in “%(app)s”")
 
 
 def can_answer(ctx: OperationContext, role: str) -> bool:

@@ -5,6 +5,8 @@
   customer and the series: the front desk books for right now and in the past), ``too_far`` (beyond the
   maximum advance, in business days; 0 lifts it), ``outside_schedule`` (the business's hours),
   ``outside_staff_hours`` (the professional's shift and time off), ``blocked`` and ``overlap``.
+- **The margin after an appointment** keeps its professional from another appointment, never from the hours or a
+  block: an appointment is taken up to its end plus its margin, and the booking judged up to its end plus its own.
 - **The business's hours** come from Schedules per day, as wall-clock spans: a booking fits when it
   lies inside one span of its day or of the eve (past midnight), and it may end at closing. A day no
   rule reaches (``restricted`` false) refuses nothing, as the current product did.
@@ -96,6 +98,8 @@ class Period:
     end: dt.datetime
     id: Any = None
     label: str = ""
+    #: Minutes after its end an appointment still keeps its professional (the largest margin of its services).
+    margin: int = 0
 
 
 @dataclass(frozen=True)
@@ -109,6 +113,8 @@ class Agenda:
     staff: Mapping[dt.date, StaffDay] | None = None
     blocks: Sequence[Period] = ()
     busy: Sequence[Period] = ()
+    #: Minutes after its end the booking judged keeps its professional (the largest margin of its services).
+    margin: int = 0
 
 
 @dataclass(frozen=True)
@@ -160,8 +166,12 @@ def _touches(start: dt.datetime, end: dt.datetime, period: Period) -> bool:
 
 
 def overlapping(agenda: Agenda, start: dt.datetime, end: dt.datetime) -> list[Period]:
-    """The other appointments of the professional that ``[start, end)`` touches."""
-    return [period for period in agenda.busy if _touches(start, end, period)]
+    """The other appointments of the professional that ``[start, end)`` touches, each with its margin and
+    ``[start, end)`` with the agenda's."""
+    until = ends_at(end, agenda.margin)
+    return [
+        period for period in agenda.busy if period.start < until and start < ends_at(period.end, period.margin)
+    ]
 
 
 def _opening_spans(agenda: Agenda, day: dt.date) -> list[Span] | None:

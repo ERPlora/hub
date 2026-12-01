@@ -4,6 +4,7 @@ from collections.abc import Iterable
 from uuid import UUID
 
 from django.conf import settings as django_settings
+from django.db.models import Case, Q
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
@@ -15,11 +16,11 @@ from apps.sale.models.settings import Settings
 from apps.sale.queries.rows import held
 from apps.sale.queries.settings import current_settings
 from apps.sale.schemas.settings import PaymentMethodListIn, PaymentMethodPage
-from base.text_search import contains_text
+from base.text_search import contains_text, shown_text
 
 METHOD_NOT_AVAILABLE = _("That payment method is not available in this business.")
 METHOD_AMBIGUOUS = _(
-    "Several payment methods match «%(said)s»: %(names)s. Say which one."
+    "Several payment methods match “%(said)s”: %(names)s. Say which one."
 )
 
 #: The settings each method type depends on; «other» is always allowed.
@@ -34,6 +35,11 @@ def method_display_name(name: str) -> str:
     """A factory method's name in the active language (stored canonical English)."""
     label = FACTORY_METHOD_NAMES.get(name)
     return str(label) if label else name
+
+
+def shown_method_name() -> Case:
+    """``display_name`` in SQL, in the active language, so that a search finds a factory method by the name shown."""
+    return shown_text("name", ((Q(is_system=True, name=stored), label) for stored, label in FACTORY_METHOD_NAMES.items()))
 
 
 def allowed_types(settings: Settings, methods: Iterable[PaymentMethod]) -> set[str]:
@@ -155,7 +161,9 @@ def list_payment_methods(ctx: OperationContext, params: PaymentMethodListIn) -> 
         )
         allowed = allowed_types(current_settings(), methods)
         if params.search:
-            methods = methods.filter(contains_text(params.search.strip(), "name"))
+            methods = methods.annotate(shown_name=shown_method_name()).filter(
+                contains_text(params.search.strip(), "name", "shown_name")
+            )
         page = methods[params.offset : params.offset + params.limit]
         return {
             "rows": [payment_method_row(method, allowed) for method in page],

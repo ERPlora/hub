@@ -219,7 +219,7 @@ def test_a_name_of_no_app_this_business_can_turn_on_needs_no_app_and_is_set_asid
     declared(("appointment", declaration(steps=[step], grants={name: "Looks it up."})))
     _, set_aside = recipes.shelf(A)
     assert [(item.code, item.apps, item.message) for item in set_aside] == [
-        ("flow.recipe_invalid", (), f"That action does not exist in this business: «{words}».")
+        ("flow.recipe_invalid", (), f"That action does not exist in this business: “{words}”.")
     ]
 
 
@@ -252,7 +252,7 @@ def test_a_recipe_with_an_action_that_needs_a_person_is_set_aside(declared):
     declared(("appointment", declaration(steps=[void], grants={"sale.order.void": "Voids it."})))
     _, set_aside = recipes.shelf(A)
     assert [(item.code, item.message) for item in set_aside] == [
-        ("flow.recipe_invalid", "«void · Sales & POS (order)» needs a person in front: an automation cannot do it.")
+        ("flow.recipe_invalid", "“void · Sales & POS (order)” needs a person in front: an automation cannot do it.")
     ]
 
 

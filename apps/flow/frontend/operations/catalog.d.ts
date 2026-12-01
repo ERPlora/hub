@@ -12,6 +12,8 @@ export interface FieldOut {
   required: boolean;
   description: string;
   choices: string[];
+  /** The datum that takes by its id the record this one says in words: the action takes it either way, never both. */
+  by_id?: string | null;
 }
 
 export interface CatalogActionOut {

@@ -563,10 +563,11 @@ msgid "Online cancellation is not available. Please contact the business."
 msgstr "La cancelación online no está disponible. Ponte en contacto con el negocio."
 
 #, python-format
-msgid ""
-"This appointment can only be cancelled online %(hours)s hours ahead. Please "
-"contact the business."
-msgstr "Esta cita solo se puede cancelar online con %(hours)s horas de antelación. Ponte en contacto con el negocio."
+msgid "This appointment can only be cancelled online %(hours)s hour ahead. Please contact the business."
+msgid_plural "This appointment can only be cancelled online %(hours)s hours ahead. Please contact the business."
+msgstr[0] "Esta cita solo se puede cancelar online con %(hours)s hora de antelación. Ponte en contacto con el negocio."
+msgstr[1] "Esta cita solo se puede cancelar online con %(hours)s horas de antelación. Ponte en contacto con el negocio."
+msgstr[2] "Esta cita solo se puede cancelar online con %(hours)s horas de antelación. Ponte en contacto con el negocio."
 
 msgid ""
 "That phone is not a valid number for the business's country. Check it, or "

@@ -105,7 +105,7 @@ def blueprint_export(ctx: OperationContext, data: BlueprintExportIn) -> dict:
         missing = [app for app in registered if app not in shown or app not in on]
         if missing:
             raise InvalidPayload(
-                gettext("The app «%(app)s» is not on in this business.") % {"app": missing[0]},
+                gettext("The app “%(app)s” is not on in this business.") % {"app": missing[0]},
                 fields={"apps": gettext("Choose only apps that are on in this business.")},
             )
         if not set(data.data) <= set(registered):

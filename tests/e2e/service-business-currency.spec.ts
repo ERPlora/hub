@@ -144,7 +144,7 @@ test(`service-business-currency a business in Japan saves «1500» as 1500 yen a
     await openTillCart(page);
     const refusal = shown(page).locator('[data-testid=pos-preview-error]');
     await expect(refusal, `refusal at ${size.name}`).toContainText(
-      `«${YEN_SERVICE}» cannot be charged: no tax rule applies to its tax category «Service — generic» here. Create its rule in Taxes › Rules.`,
+      `“${YEN_SERVICE}” cannot be charged: no tax rule applies to its tax category “Service — generic” here. Create its rule in Taxes › Rules.`,
     );
     await expect(refusal, `refusal at ${size.name}`).not.toContainText('service.generic');
     await expect(refusal, `refusal at ${size.name}`).toBeInViewport();
@@ -207,8 +207,7 @@ test(`service-business-currency a business in Poland reads its services and vouc
   await settled(page);
   await page.screenshot({ path: shot(`${KEY}-form-1440`) });
   // The price typed is a change: «Cancel» asks first (BASE-F05) and the person discards it.
-  await form.locator('[data-testid=service-form-cancel]').click();
-  await discardChanges(page);
+  await discardChanges(page, () => form.locator('[data-testid=service-form-cancel]').click());
   await expect(form).toBeHidden();
 
   // A voucher: its closed price in złoty.

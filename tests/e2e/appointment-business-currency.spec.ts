@@ -101,8 +101,7 @@ test(`a business in Poland books and previews its services in złoty, never euro
     await noHorizontalScroll(page, `New appointment ${where}`);
     await capture(page, `${KEY}-${size.label}`);
     // The service chosen is a change: «Cancel» asks first (BASE-F05) and the person discards it.
-    await form.locator('[data-testid=appointment-form-cancel]').click();
-    await discardChanges(page);
+    await discardChanges(page, () => form.locator('[data-testid=appointment-form-cancel]').click());
     await expect(form).toBeHidden();
 
     const row = await previewed(page);
@@ -124,7 +123,6 @@ test(`back in Spain the services are booked and previewed in euros`, async ({ pa
   await expect(form.locator('[data-testid=appointment-form-total]')).toContainText(inCurrency('€'));
   await expect(form.locator('[data-testid=appointment-form-total]')).not.toContainText('zł');
   await capture(page, `${KEY}-es-1440`);
-  await form.locator('[data-testid=appointment-form-cancel]').click();
-  await discardChanges(page);
+  await discardChanges(page, () => form.locator('[data-testid=appointment-form-cancel]').click());
   await expect(await previewed(page)).toContainText(inCurrency('€'));
 });

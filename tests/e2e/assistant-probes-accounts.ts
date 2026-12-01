@@ -1,5 +1,5 @@
 // The members of `a` the SaaS's demo seed lacks: a manager and an admin a probe run seeds on the stack's SaaS, and
-// every account its cleanup removes. Pure, so Vitest proves it (assistant-probes.test.ts).
+// every account its cleanup removes. Pure, so Vitest proves it (assistant-probes-accounts.test.ts).
 import { guardSaasDatabase, QA_STAFF_EMAIL } from './assistant-battery.ts';
 
 interface Credentials {

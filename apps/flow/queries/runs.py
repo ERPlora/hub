@@ -7,6 +7,7 @@ from typing import Any
 from django.db.models import Count, Q
 from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext_lazy
 from live.context import OperationContext
 from live.errors import NotFound
 from live.operations import operation
@@ -45,9 +46,12 @@ BEFORE_ANY_STEP = _(
     "This run cannot be resumed: it stopped before doing any step, or would stop there again. Run it "
     "again whole."
 )
-RESUME_EXPIRED = _(
+RESUME_EXPIRED = ngettext_lazy(
+    "This run can no longer be resumed: it stopped more than %(days)s day ago and no longer keeps what "
+    "its steps did. Run it again whole.",
     "This run can no longer be resumed: it stopped more than %(days)s days ago and no longer keeps what "
-    "its steps did. Run it again whole."
+    "its steps did. Run it again whole.",
+    "days",
 )
 
 
@@ -74,7 +78,7 @@ def resume_problem(run: FlowRun, now) -> tuple[str, str] | None:
         for step in steps[: run.step_index]
     )
     if lost or ended < now - dt.timedelta(days=RESUME_DAYS):
-        return "flow.resume_expired", str(RESUME_EXPIRED) % {"days": RESUME_DAYS}
+        return "flow.resume_expired", RESUME_EXPIRED % {"days": RESUME_DAYS}
     return None
 
 

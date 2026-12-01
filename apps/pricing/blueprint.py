@@ -39,7 +39,7 @@ RULE_OWN_FIELDS = (
 )  # fmt: skip
 RULE_FIELDS = (*RULE_OWN_FIELDS, "tiers", "category", "product", "service", "customer_group")
 EVERY = {"status": "all"}
-GENERAL_KEPT = _("«%(row)s» arrives as one more price list: this business already has its own general one.")
+GENERAL_KEPT = _("“%(row)s” arrives as one more price list: this business already has its own general one.")
 
 
 def _named(row: dict) -> str:

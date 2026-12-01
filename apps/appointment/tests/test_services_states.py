@@ -6,10 +6,11 @@ import datetime as dt
 import uuid
 
 import pytest
-from django.utils import timezone
-from live.errors import NotFound
+from django.utils import timezone, translation
+from live.errors import Conflict, NotFound
 
 from apps.appointment.models.appointments import History
+from apps.appointment.services.states import CANCELLATION_NOTICE
 
 from .conftest import HUB_DB, MONDAY, at, make_appointment, make_customer, make_settings, run
 from .write_checks import actions, book, events, refused
@@ -155,3 +156,27 @@ def test_the_customer_cancels_within_the_policy(salon):
         History.objects.get(appointment_id=out.id, action="cancelled").by_customer
         is True
     )
+
+
+def test_the_notice_to_cancel_online_says_its_hours(salon):
+    out = book(salon)
+    make_settings(cancellation_notice_hours=24 * 60)
+    mine = {"id": str(out.id), "on_behalf_of_customer": True, "customer_id": str(salon.lucia.id)}
+    with pytest.raises(Conflict) as caught:
+        run("appointment.appointment.cancel", mine)
+    assert caught.value.message == (
+        "This appointment can only be cancelled online 1440 hours ahead. Please contact the business."
+    )
+
+
+@pytest.mark.parametrize(
+    ("hours", "language", "said"),
+    [
+        (1, "en", "This appointment can only be cancelled online 1 hour ahead. Please contact the business."),
+        (1, "es", "Esta cita solo se puede cancelar online con 1 hora de antelación. Ponte en contacto con el negocio."),
+        (2, "es", "Esta cita solo se puede cancelar online con 2 horas de antelación. Ponte en contacto con el negocio."),
+    ],
+)
+def test_the_notice_to_cancel_online_says_one_hour_in_the_singular(hours, language, said):
+    with translation.override(language):
+        assert CANCELLATION_NOTICE % {"hours": hours} == said

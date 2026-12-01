@@ -87,9 +87,11 @@ def _pinned(run: FlowRun, step: dict, op: Operation) -> tuple[dict, list[str]]:
     return pinned_values(run, step, op.name)
 
 
-def _with_pinned(arguments: str, values: dict) -> str:
-    """The model's ``arguments`` with the step's fixed data put in over whatever it sent for them; arguments that are
-    no JSON object are left as they are (the tool refuses them before running)."""
+def _with_pinned(op: Operation, arguments: str, values: dict) -> str:
+    """The model's ``arguments`` as ``op`` takes them (a list it wrote as text, as that list), with the step's fixed data
+    put in over whatever it sent for them; arguments that are no JSON object are left as they are (the tool refuses them
+    before running)."""
+    arguments = hub_assistant.arguments.taken(op, arguments)
     if not values:
         return arguments
     try:
@@ -275,14 +277,14 @@ def assistant_round(ctx: OperationContext, data: AssistantRoundIn) -> dict:
                 _log(run, step, "assistant_pinned_empty", now, operation=op.name, fields=empty)
             elif op.kind == "command" and step.get("mode", "ask") == "ask":
                 later = [behind.call_id for behind in data.calls[index + 1 :]]
-                arguments = _with_pinned(call.arguments, fixed)
+                arguments = _with_pinned(op, call.arguments, fixed)
                 proposal = {"call_id": call.call_id, "operation": op.name, "arguments": arguments, "later": later}
                 asked_turn = {**turn, "messages": messages, "continuation": data.continuation, "proposal": proposal}
                 run.outputs = {**run.outputs, TURN: asked_turn}
                 _park_on_question(ctx, run, flow, _propose(run, step, op, data.text, now))
                 return {"go_on": False}
             else:
-                outcome = hub_assistant.tools.run(_step_context(ctx, run, flow, op), op, _with_pinned(call.arguments, fixed))
+                outcome = hub_assistant.tools.run(_step_context(ctx, run, flow, op), op, _with_pinned(op, call.arguments, fixed))
                 _log(run, step, "assistant_used", now, operation=op.name, ok=outcome.outcome == "ok")
                 content = outcome.content
             messages.append({"role": "tool", "tool_call_id": call.call_id, "content": content})
@@ -372,7 +374,7 @@ def _make_proposal(ctx: OperationContext, run: FlowRun, flow: Flow, answered: di
         content = shared.error_content(PINNED_EMPTY_CODE, told_empty)
         _log(run, step, "assistant_pinned_empty", now, operation=op.name, fields=empty)
     else:
-        arguments = _with_pinned(str(proposal.get("arguments") or "{}"), fixed)
+        arguments = _with_pinned(op, str(proposal.get("arguments") or "{}"), fixed)
         outcome = hub_assistant.tools.run(_step_context(ctx, run, flow, op), op, arguments)
         _log(run, step, "assistant_used", now, operation=op.name, ok=outcome.outcome == "ok")
         content = outcome.content

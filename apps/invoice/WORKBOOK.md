@@ -186,7 +186,8 @@ registrar o demasiados intentos), con «Reintentar» salvo cuando el código no 
 del servidor, «No se pudo cargar el tique. Inténtalo de nuevo.».
 
 #### Nueva factura manual
-Ventana con la «Serie» (las activas del año que emiten F1 o F2; de entrada, la predeterminada o FACT),
+Ventana con la «Serie» (cada serie que emite F1 o F2, una vez, mientras la fila de su último año esté activa; de
+entrada, la predeterminada del año o FACT),
 la «Fecha» (hoy de entrada; el calendario no deja elegir un día posterior), el «Vencimiento» (vacío de entrada; no
 antes que la fecha), el buscador de clientes de Clientes, «Cliente», «NIF cliente», «Dirección», «País», «Notas» y las
 líneas: «Descripción», «Cant.» (1 de entrada; admite decimales), «Precio» (sin impuesto, en la moneda del negocio y con sus decimales; su símbolo o su código alrededor de la
@@ -342,8 +343,10 @@ Actor: empleado, responsable, administrador
 Pantalla: Facturas, Nueva factura manual
 Pasos:
 1. En **Facturas**, pulsa **+**: se abre «Nueva factura manual».
-2. Elige la «Serie» (las activas del año que emiten facturas, F1, o tiques, F2, y siempre «FACT» y «TICKET»
-   aunque el año aún no las haya abierto; empieza en la predeterminada o en «FACT»).
+2. Elige la «Serie»: cada serie que emite facturas, F1, o tiques, F2, sale una vez, con el nombre de su último año y
+   mientras esa fila esté activa, aunque el año nuevo aún no la haya abierto (se abre sola con su primera factura, con
+   el nombre, el tipo y el formato de la del año anterior); «FACT» y «TICKET» salen aunque el negocio aún no las
+   tenga. Empieza en la predeterminada del año o en «FACT».
 3. Deja la «Fecha» en hoy o elige un día anterior, y pon el «Vencimiento» si la factura se paga más adelante.
 4. Si quieres, busca al cliente en Clientes: rellena nombre, NIF, dirección y país. Escribe o corrige «Cliente»,
    «NIF cliente», «Dirección» y «Notas».
@@ -653,7 +656,8 @@ Pasos:
 1. En **Series**, pulsa «Editar» en la fila (o la fila entera): se abre «Editar serie FACT».
 2. Cambia «Nombre», «Activa», «Serie predeterminada» y, mientras la serie no haya emitido nada,
    «Prefijo», «Formato del número» y «Siguiente número». «Código», «Tipo de factura» y «Año» están
-   bloqueados.
+   bloqueados. «Nombre» dice lo mismo que la lista: una serie creada sola sale en el idioma de quien la
+   mira («Facturas» en español, «Invoices» en inglés) y, si no se toca, guardar no lo cambia.
 3. Mira «Siguiente número»: es exactamente el número que llevará el próximo documento, calculado por el
    servidor sin gastarlo.
 4. Pulsa «Guardar»; la ventana se cierra y la tabla se pone al día.

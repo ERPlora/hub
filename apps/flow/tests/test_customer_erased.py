@@ -464,13 +464,13 @@ ENDINGS = {
         "status": FlowRun.Status.CANCELLED,
         "error_code": "flow.question_rejected",
         "error_reason": {"key": "flow.question_rejected", "values": {"who": "tester", "title": "Call Eva Ruiz?"}},
-        "error_message": "Cancelled: tester answered no to «Call Eva Ruiz?».",
+        "error_message": "Cancelled: tester answered no to “Call Eva Ruiz?”.",
     },
     "cancelled as nobody answered": {
         "status": FlowRun.Status.CANCELLED,
         "error_code": "flow.question_expired",
         "error_reason": {"key": "flow.question_expired", "values": {"title": "Call Eva Ruiz?"}},
-        "error_message": "Cancelled: nobody answered «Call Eva Ruiz?» in time.",
+        "error_message": "Cancelled: nobody answered “Call Eva Ruiz?” in time.",
     },
     "stopped by another app too long ago": {
         "status": FlowRun.Status.FAILED,
