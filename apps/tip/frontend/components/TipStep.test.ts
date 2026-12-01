@@ -1,6 +1,6 @@
 // The «Tip» row of Sales' charge sheet (TIP-F02): with tips on, «No tip», the payment method's three suggestions with
-// the tip each comes to and «Other amount»; it says what it adds to the charge and, once the sale is charged, records
-// the tip with that sale, once per attempt.
+// the tip each comes to and «Other amount», and who the tip is for; it says what it adds to the charge and, once the
+// sale is charged, records the tip with that sale, once per attempt.
 import { describe, expect, it } from 'vitest';
 
 import { click, errorFrame, flush, ionValue } from '../../../../base/frontend/__tests__/mount-in-shell';
@@ -24,10 +24,11 @@ const ON: SuggestionOut = {
     { percent: 5, amount: 50 },
     { percent: null, amount: 200 },
   ],
+  recipient: 'Bea Ruiz',
 };
 
 /** What the charge reads with tips off: nothing to propose. */
-const OFF: SuggestionOut = { ...ON, enabled: false, suggestions: [] };
+const OFF: SuggestionOut = { ...ON, enabled: false, suggestions: [], recipient: '' };
 
 const SALE = {
   id: 's1',
@@ -59,6 +60,11 @@ describe('TipStep: what it reads', () => {
   it('asks the suggestions of the method chosen on the check’s total before discounts', async () => {
     const s = await setup(null);
     expect(s.params(OP)).toEqual([{ method_id: 'm-card', total: 1000 }]);
+  });
+
+  it('and who the tip is for, with whoever serves the check', async () => {
+    const s = await setup(null, { staffId: 'm-bea' });
+    expect(s.params(OP)).toEqual([{ method_id: 'm-card', total: 1000, staff_id: 'm-bea' }]);
   });
 
   it('while they load: says so and adds nothing', async () => {
@@ -167,6 +173,19 @@ describe('TipStep: choosing the tip', () => {
     expect(s.find('tip-step-none').text()).toBe('Sin propina');
     expect(s.said('tip-step-suggestion-0')).toBe('3 % · 0,30 €');
     expect(s.added()?.label).toBe('Propina');
+    expect(s.find('tip-step-for').text()).toBe('Para Bea Ruiz');
+  });
+});
+
+describe('TipStep: who the tip is for', () => {
+  it('is said under the suggestions', async () => {
+    const s = await setup();
+    expect(s.find('tip-step-for').text()).toBe('For Bea Ruiz');
+  });
+
+  it('nobody with a record of the team: unassigned', async () => {
+    expect((await setup({ ...ON, recipient: '' })).find('tip-step-for').text()).toBe('Unassigned');
+    expect((await setup({ ...ON, recipient: '' }, {}, 'es')).find('tip-step-for').text()).toBe('Sin asignar');
   });
 });
 

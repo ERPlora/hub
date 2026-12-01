@@ -109,6 +109,9 @@ class SuggestionIn(Closed):
         title=gettext_noop("Payment method"), description="The payment method chosen.", json_schema_extra=A_METHOD
     )
     total: Cents = Field(description="The check's total before discounts, in cents: what a percentage is worked out on.")
+    staff_id: UUID | None = Field(
+        None, title=T_FOR, description="Who serves the check; empty: whoever holds the session.", json_schema_extra=A_MEMBER
+    )
 
 
 class SuggestedTipOut(Schema):
@@ -121,6 +124,7 @@ class SuggestionOut(Schema):
     allow_custom: bool = Field(description="Another amount is allowed besides the suggestions.")
     preselected: Chosen = Field(description="Which suggestion comes chosen, 1 to 3; 0: «No tip».")
     suggestions: list[SuggestedTipOut] = Field(description="The payment method's three, in their order; none when off.")
+    recipient: str = Field(description="The name of whoever the tip goes to; empty: unassigned, or tips are off.")
 
 
 # Tips

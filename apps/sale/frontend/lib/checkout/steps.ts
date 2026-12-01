@@ -1,7 +1,7 @@
 // What the charge sheet and the steps other apps add to it tell each other (SALE-F39; the tip of Tips is one). A step
 // is a component of its app, named by `sale.checkout.steps` and mounted between the amount and the tenders, that Sales
-// knows only by this contract: it gets the charge's total, what its discounts took off, the payment method chosen and
-// whether the sale is already charged (`locked`); it says what it adds (`update:added`) and, once it has what it shows
+// knows only by this contract: it gets the charge's total, what its discounts took off, the payment method chosen, who
+// serves the check and whether the sale is already charged (`locked`); it says what it adds (`update:added`) and, once it has what it shows
 // (its first answer, or its error), `ready`: until then the sheet keeps it hidden and its tenders wait, so neither
 // moves when it comes; and once the sale is charged it records its own part (`afterCharge`, with the charge's attempt
 // key, so a retry records it once). What it adds is charged with the sale on its one payment but kept apart from it:
@@ -17,6 +17,8 @@ export interface StepProps {
   /** What its discounts took off it, in cents. */
   discount: number;
   method: TenderMethod;
+  /** Who serves the check, whose the sale is (SALE-F16); `null`: whoever holds the session. */
+  staffId: string | null;
   /** The sale is charged: nothing changes any more. */
   locked: boolean;
 }
