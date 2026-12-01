@@ -295,7 +295,7 @@ describe('FlowEditor: the switch, a run by hand, the permissions and an unreadab
     s.wrapper.findComponent(HistoryPanel).vm.$emit('resumed', { id: 'r0', status: 'succeeded' });
     await settle();
     expect(s.find('flow-editor-error').exists()).toBe(true);
-    s.wrapper.findComponent(HistoryPanel).vm.$emit('resumed', { id: 'r1', status: 'succeeded' });
+    s.wrapper.findComponent(HistoryPanel).vm.$emit('resumed', { id: 'r1', status: 'failed' });
     await settle();
     expect(s.find('flow-editor-error').exists()).toBe(false);
   });
