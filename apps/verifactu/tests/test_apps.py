@@ -451,3 +451,9 @@ TASK_VIDEOS = [
 @pytest.mark.parametrize("language", ["es", "en"])
 def test_each_task_of_the_help_window_shows_its_short_videos_in_the_person_s_language(language):
     assert help_videos.shown("verifactu", language) == help_videos.by_task(TASK_VIDEOS, language)
+
+
+def test_its_help_declares_each_task_video_in_spanish_and_in_english_and_nothing_else():
+    assert verifactu().help.flow_videos == {
+        flow: {"es": [spanish], "en": [english]} for flows, spanish, english in TASK_VIDEOS for flow in flows
+    }
