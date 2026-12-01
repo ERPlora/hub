@@ -1,15 +1,16 @@
 # Impresión (`printing`)
 
 Las impresoras del negocio y su cola de impresión: cada impresora con su nombre, su conexión (red, USB,
-Bluetooth o la impresora del sistema), su ancho de papel y su función (recibo, cocina, barra o etiqueta); los
+Bluetooth o la impresora del sistema), su ancho de papel, su función (recibo, cocina, barra o etiqueta) y su perfil
+de impresión (modo gráfico o texto, orden gráfica, juego y tabla de caracteres, corte), con el que la app compone
+el papel; los
 dispositivos dados de alta que sacan el papel; y la cola, que dice si el papel sale y deja reintentar o cancelar
 lo atascado. No compone documentos ni habla con la impresora: Ventas, Facturación, Caja, Inventario y Cocina le
 mandan el documento ya compuesto, y la app de ERPlora del dispositivo lo imprime.
 
-- **Estado**: completa (2026-10-31): 19 de sus 21 flujos, `PRINTING-F01` … `F21`, están `hecho`;
-  `PRINTING-F02` está `parcial`, porque falta probar en un dispositivo la búsqueda en una red sin salida a internet
-  (la app la hace desde la 1.1.34: app#17, cerrada el 2026-11-03 por ERPlora/app#19), y `PRINTING-F21` también
-  (hub#573).
+- **Estado**: completa (2026-10-31): 21 de sus 22 flujos, `PRINTING-F01` … `F22`, están `hecho`; `PRINTING-F02` está `parcial`,
+  porque falta probar en un dispositivo la búsqueda en una red sin salida a internet (la app la hace desde la 1.1.34:
+  app#17, cerrada el 2026-11-03 por ERPlora/app#19).
 - **Especificación**: [`WORKBOOK.md`](WORKBOOK.md) (en inglés, [`WORKBOOK.en.md`](WORKBOOK.en.md), hasta
   «Para quien lo mantiene»). Lo que se cambie de la app se cambia antes allí.
 - **Peticiones** a `@erplora/ui` y a la app nativa que siguen abiertas: [`UI-REQUESTS.md`](UI-REQUESTS.md).
@@ -17,8 +18,9 @@ mandan el documento ya compuesto, y la app de ERPlora del dispositivo lo imprime
 ## Qué hace hoy
 
 - **Las impresoras** (F02–F05, F19): darlas de alta por su dirección, buscarlas desde la app del dispositivo,
-  darles su función, probarlas con una hoja de prueba y ver su estado («Lista», «Esperando», «Con errores»,
-  «Inactiva») con su último error.
+  darles su función y su perfil de impresión, probarlas con una hoja de prueba y ver su estado («Lista», «Esperando»,
+  «Con errores», «Inactiva») con su último error. El perfil viaja con cada trabajo hasta la app (`profile`); la
+  impresora del sistema no lo usa.
 - **Los dispositivos que imprimen** (F18): se dan de alta desde el propio dispositivo con las impresoras a las
   que llega; con la app de ERPlora abierta recogen sus trabajos por `/ws/print`, los imprimen y los confirman,
   con 5 intentos y un plazo de 90 s por entrega. Su presencia (cada 30 s) alimenta la campana.
@@ -44,7 +46,7 @@ mandan el documento ya compuesto, y la app de ERPlora del dispositivo lo imprime
 | Operaciones | 13 consultas (`queries/`) y 15 acciones (`services/`), todas con `ai=`; `printing.device.get`, `printing.device.seen`, `printing.device.duties` y `printing.job.prune` con `ai=INTERNAL` (las dos primeras, del canal del dispositivo; la tercera, de la pregunta de Acceso antes de dejar fuera a un dispositivo; la última, del sistema); 24 rutas en `/api/printing/…` |
 | Hooks del Inicio | `setup` «Configura la impresora» y `bell` «Nadie está imprimiendo «…»» por función, con `printing.device.coverage`; `bell_refresh_every` de 30 s; `health` «Impresora lista / sin conectar / sin configurar» de la fila de salud, con `printing.device.health`; y `print_presence = "printing.device.seen"` |
 | Eventos | 13, `printing.<entidad>.<hecho>` (`events.py`), solo con identificadores; no reacciona a ninguno |
-| Migraciones | `0001_initial`, `0002_print_device`, `0003_printdevice_last_seen_at`, `0004_printjob_document_type_labels`, `0005_cancel_kitchen_orders_without_printer`, `0006_actor_without_address` (quien actuó guardado por su correo se queda con lo que va antes de la @) |
+| Migraciones | `0001_initial`, `0002_print_device`, `0003_printdevice_last_seen_at`, `0004_printjob_document_type_labels`, `0005_cancel_kitchen_orders_without_printer`, `0006_actor_without_address` (quien actuó guardado por su correo se queda con lo que va antes de la @), `0007_printdevice_hub_device` (el dispositivo del negocio de la sesión que imprime) y `0008_printer_profile` (el perfil de impresión, el mismo para las impresoras que ya había que para una nueva) |
 | Admin | Django admin de ajustes, impresoras, trabajos y dispositivos en `hubs.erplora.com` (PLAN §17–§18) |
 
 Las decisiones de diseño (el documento de cada función, el protocolo de `/ws/print`, la presencia, el
@@ -75,8 +77,8 @@ pnpm e2e tests/e2e/printing-printers.spec.ts tests/e2e/printing-devices.spec.ts 
 
 ## Qué queda fuera
 
-- El ancho del papel en la app del dispositivo y el icono `ion:print-outline`: «Lo que queda fuera» del WORKBOOK y
-  [`UI-REQUESTS.md`](UI-REQUESTS.md).
+- El perfil de impresión en la ventana de la impresora y el icono `ion:print-outline`: «Lo que queda fuera» del
+  WORKBOOK y [`UI-REQUESTS.md`](UI-REQUESTS.md).
 - La prueba en un dispositivo de `PRINTING-F02` en una red sin salida a internet: la app ya la barre desde la 1.1.34
   (app#17, cerrada el 2026-11-03 por ERPlora/app#19); «Lo que queda fuera» del WORKBOOK.
 - Ya no está fuera, de otras apps, el diálogo del dispositivo que usan Ventas, Caja y Facturación sin impresora de

@@ -44,6 +44,15 @@ async def test_claim_hands_the_oldest_job_of_its_printers_and_done_closes_it(soc
     assert job["target"] == "network:192.168.1.50:9100"
     assert job["copies"] == 1
     assert {"paperWidth", "copyDocument", "openDrawer", "html"} <= job.keys()
+    # Only the frame's own keys are camelCased: the printer's profile keeps printing's names, as the document does.
+    assert job["profile"] == {
+        "paper_width": 80,
+        "print_mode": "graphic",
+        "graphic_command": "raster",
+        "encoding": "cp858",
+        "code_table": 19,
+        "auto_cut": True,
+    }
 
     await socket.send({"type": "done", "jobId": job["jobId"]})
     assert await socket.receive() == {"type": "ack", "jobId": str(first.id), "confirmed": True}

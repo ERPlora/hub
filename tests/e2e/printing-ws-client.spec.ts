@@ -2,9 +2,10 @@
 // page runs as the installed app — a fake `window.__TAURI__` that keeps every command it is asked and answers it, well
 // or with the device's error — against the Hub's real /ws/print (daphne). The owner sets this device up from Printing →
 // Devices, and from then on, on any screen:
-//   - «Test» on its printer leaves the «Test page» in the queue, the device prints it (`erplora_test_print`) and the
-//     queue says «Printed» (F05);
-//   - a cash charge at the till queues the receipt with the drawer's order; the device prints it (`erplora_print`), then
+//   - «Test» on its printer leaves the «Test page» in the queue, the device prints it (`erplora_test_print`, with the
+//     printer's print profile, F03) and the queue says «Printed» (F05);
+//   - a cash charge at the till queues the receipt with the drawer's order; the device prints it (`erplora_print`, with
+//     the same profile), then
 //     opens the drawer (`erplora_open_drawer`) and the queue says «Printed» (F18, F13); when the drawer does not answer,
 //     the till says so and the receipt is not printed again;
 //   - a printer that does not print: the job goes back to the queue with the device's error, and after five hand-outs
@@ -27,6 +28,8 @@ test.describe.configure({ mode: 'serial' });
 
 const RUN = stamp();
 const PRINTER = `e2e WSC ${RUN}`;
+/** The printer's print profile as the app's printing commands take it: text in CP850, with its generic table. */
+const PROFILE = { paperWidth: 80, printMode: 'text', graphicCommand: 'raster', encoding: 'cp850', codeTable: 2, autoCut: true };
 const ADDRESS = '10.0.0.77';
 const TARGET = `network:${ADDRESS}:9100`;
 const DEVICE_NAME = `e2e WSC Counter ${RUN}`;
@@ -157,6 +160,8 @@ test.beforeAll(async ({ browser }) => {
     kind: 'network',
     address: ADDRESS,
     usage: 'receipt',
+    print_mode: 'text',
+    encoding: 'cp850',
   });
   expect(created.status, JSON.stringify(created.data)).toBe(201);
   printer = created.data.id;
@@ -222,6 +227,7 @@ test('PRINTING-F18, F05: the device set up from Devices prints the test page fro
   expect(printed).toHaveLength(1);
   expect(printed[0].args?.printerId).toBe(TARGET);
   expect(printed[0].args?.data).toMatchObject({ locale: expect.any(String) });
+  expect(printed[0].args?.profile).toEqual(PROFILE);
 });
 
 test('PRINTING-F18, F13: a cash charge at the till prints its receipt, then opens the drawer; a drawer that does not answer is told', async ({ page, context }) => {
@@ -238,7 +244,7 @@ test('PRINTING-F18, F13: a cash charge at the till prints its receipt, then open
   expect([receipt.kind, receipt.document_type, receipt.open_drawer, receipt.attempts]).toEqual(['document', 'receipt', true, 1]);
   await expect.poll(async () => (await calls(page)).map((call) => call.command)).toEqual(['erplora_print', 'erplora_open_drawer']);
   const [paper, drawer] = await calls(page);
-  expect(paper.args).toMatchObject({ printerId: TARGET, documentType: 'receipt', jobId: receipt.id });
+  expect(paper.args).toMatchObject({ printerId: TARGET, documentType: 'receipt', jobId: receipt.id, profile: PROFILE });
   expect(drawer.args).toEqual({ printerId: TARGET });
   await closeDocument(page);
   await dismissToasts(page);
