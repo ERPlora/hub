@@ -64,8 +64,7 @@ test('TAX-F02: «+» creates a custom category; a repeated key is refused under 
   await dialog.locator('[data-testid=tax-category-form-submit]').click();
   await expect(dialog.locator('[data-testid=tax-category-form-key] .error-text')).toContainText('already a tax category');
   // «Cancel» asks before losing the refused category (BASE-F05): the person discards it.
-  await dialog.locator('[data-testid=tax-category-form-cancel]').click();
-  await discardChanges(page);
+  await discardChanges(page, () => dialog.locator('[data-testid=tax-category-form-cancel]').click());
 });
 
 // flow: TAX-F03
@@ -164,8 +163,7 @@ test('TAX-F04: a rule is created with the Country and Category combos; an overla
   await expect(validFrom().locator('.error-text')).toContainText('overlaps another active rule');
   await threeShots(page, 'TAX-F04', () => validFrom());
   // «Cancel» asks before losing the refused rule (BASE-F05): the person discards it.
-  await dialog.locator('[data-testid=tax-rule-form-cancel]').click();
-  await discardChanges(page);
+  await discardChanges(page, () => dialog.locator('[data-testid=tax-rule-form-cancel]').click());
   expect(await rulesOf(context, key)).toHaveLength(1);
 });
 
@@ -355,8 +353,7 @@ test('TAX-F14: «+» teaches an alias, kept lowercase; a repeated one is refused
   await dialog.locator('[data-testid=tax-alias-form-submit]').click();
   await expect(dialog.locator('[data-testid=tax-alias-form-alias] .error-text')).toContainText('That alias already exists.');
   // «Cancel» asks before losing the refused alias (BASE-F05): the person discards it.
-  await dialog.locator('[data-testid=tax-alias-form-cancel]').click();
-  await discardChanges(page);
+  await discardChanges(page, () => dialog.locator('[data-testid=tax-alias-form-cancel]').click());
 });
 
 // flow: TAX-F17

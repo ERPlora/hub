@@ -138,8 +138,7 @@ test('BASE-F84: the till follows the role with the screen open, and an open wind
   expect(await statusOf(toVoid)).toBe('completed');
   expect(psql(`SELECT count(*) FROM base_approval WHERE requested_by IN (${usernamesOf(EMPLOYEE.email)}) AND operation = 'sale.sale.void'`)).toBe('0');
 
-  await voidWindow(page).locator('[data-testid=sale-void-cancel]').click();
-  await discardChanges(page);
+  await discardChanges(page, () => voidWindow(page).locator('[data-testid=sale-void-cancel]').click());
   await expect(voidWindow(page)).toBeHidden();
   expect(await page.evaluate(() => (window as { e2eStillHere?: boolean }).e2eStillHere)).toBe(true);
 });
