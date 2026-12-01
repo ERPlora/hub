@@ -24,6 +24,7 @@ from apps.combo.schemas.fields import (
     _named,
 )
 from apps.combo.schemas.references import ComboRefIn
+from apps.tax.schemas.references import ITS_TAX_CATEGORY
 from base.allergens import AllergensOut
 
 
@@ -137,7 +138,7 @@ class ComponentOut(Schema):
     quantity: int = Field(description="Picks of it in one menu.")
     price_delta: int = Field(description="Supplement of one pick, in cents.", json_schema_extra={"money": True})
     catalog_price: int = Field(description="The product's catalogue price, in cents: the weight of the split.", json_schema_extra={"money": True})
-    tax_category_key: str | None
+    tax_category_key: str | None = Field(json_schema_extra=ITS_TAX_CATEGORY)
     amount: int | None = Field(description="Its part of the menu's amount, in cents, when the menu is split.", json_schema_extra={"money": True})
     options: list[DishOptionOut] = Field(description="The options of Modifiers chosen for it, in the order chosen.")
 
@@ -157,6 +158,6 @@ class ResolvedOut(Schema):
         description="true: one sale line per component, each at its own tax category and amount."
     )
     tax_category_key: str | None = Field(
-        description="The tax category of the single line; null when split."
+        description="The tax category of the single line; null when split.", json_schema_extra=ITS_TAX_CATEGORY
     )
     components: list[ComponentOut]
