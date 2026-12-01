@@ -15,9 +15,13 @@ from apps.printing.schemas.fields import (
     Closed,
     DeviceError,
     DeviceName,
+    Encoding,
+    GraphicCommand,
     JobFormat,
     JobKind,
+    PaperWidth,
     PrinterId,
+    PrintMode,
 )
 from apps.printing.schemas.jobs import JobOut
 
@@ -32,6 +36,17 @@ class JobClaimIn(Closed):
     )
 
 
+class PrintProfileOut(Schema):
+    paper_width: PaperWidth = Field(description="Its paper, 80 or 58 mm.")
+    print_mode: PrintMode = Field(description="graphic (the paper as an image) or text (the text in its character set).")
+    graphic_command: GraphicCommand = Field(
+        description="The command that draws the image: raster (GS v 0), graphics (GS ( L) or column (ESC *)."
+    )
+    encoding: Encoding = Field(description="The character set of the text.")
+    code_table: int | None = Field(description="The n of ESC t n the app selects before the text; null: none.")
+    auto_cut: bool = Field(description="Cut the paper at the end.")
+
+
 class HostJobOut(Schema):
     id: UUID = Field(description="The job's id: what the device confirms.")
     kind: JobKind = Field(
@@ -41,6 +56,9 @@ class HostJobOut(Schema):
     printer_id: UUID = Field(description="The printer it goes to.")
     target: str = Field(description="The printer id the app's commands take (network:<ip>:<port>…).")
     paper_width: int = Field(description="The printer's paper, 80 or 58 mm.")
+    profile: PrintProfileOut | None = Field(
+        description="The printer's print profile, what the app composes the paper with; none for the system printer."
+    )
     document_type: str = Field(description="The document type the app's renderer paints.")
     document: dict[str, Any] = Field(description="The structured document (the renderer's data): the first copy.")
     copy_document: dict[str, Any] | None = Field(

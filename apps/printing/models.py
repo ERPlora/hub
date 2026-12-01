@@ -1,8 +1,9 @@
 """Models of the printing app.
 
 - ``Printer`` is a printer of the business: its name, how it is connected (network, USB, Bluetooth or the
-  computer's own printer), its address, its paper and the function it prints (receipts, kitchen, bar,
-  labels). Never deleted: the queue names it; it is deactivated instead.
+  computer's own printer), its address, its paper, the function it prints (receipts, kitchen, bar,
+  labels) and the print profile the app composes its paper with. Never deleted: the queue names it; it is
+  deactivated instead.
 - ``Settings`` (one row at most; without it the factory values apply) says whether the receipt prints and
   the drawer opens at checkout, how many copies, and which printer prints each function.
 - ``PrintJob`` is a job of the print queue: the structured document the app's renderer paints (or the A4
@@ -16,6 +17,7 @@
 import hashlib
 
 from django.core.serializers.json import DjangoJSONEncoder
+from django.core.validators import MaxValueValidator
 from django.db import models
 from django.db.models import Q
 from django.db.models.functions import Lower
@@ -27,6 +29,12 @@ from apps.printing.documents import DOCUMENT_TYPES
 
 ACTOR_MAX_LENGTH = 128
 ERROR_MAX_LENGTH = 500
+
+#: The ``n`` of ``ESC t n`` that selects each character set in the generic profiles of escpos-printer-db; a printer's
+#: firmware may number its tables otherwise, which is why a printer's table can be changed. UTF-8 selects none.
+GENERIC_CODE_TABLES = {"cp437": 0, "cp850": 2, "cp852": 18, "cp858": 19, "cp1252": 16, "utf8": None}
+#: The highest ``n`` of ``ESC t n``: it is one byte.
+MAX_CODE_TABLE = 255
 
 
 class Usage(models.TextChoices):
@@ -51,6 +59,23 @@ class Printer(UUIDModel):
         MM_80 = 80, _("80 mm")
         MM_58 = 58, _("58 mm")
 
+    class PrintMode(models.TextChoices):
+        GRAPHIC = "graphic", _("Graphic")
+        TEXT = "text", _("Text")
+
+    class GraphicCommand(models.TextChoices):
+        RASTER = "raster", _("Raster (GS v 0)")
+        GRAPHICS = "graphics", _("Graphics (GS ( L)")
+        COLUMN = "column", _("Column (ESC *)")
+
+    class Encoding(models.TextChoices):
+        CP437 = "cp437", _("CP437 (USA)")
+        CP850 = "cp850", _("CP850 (Multilingual)")
+        CP852 = "cp852", _("CP852 (Central European)")
+        CP858 = "cp858", _("CP858 (Multilingual with €)")
+        CP1252 = "cp1252", _("CP1252 (Windows Western)")
+        UTF8 = "utf8", _("UTF-8")
+
     name = models.CharField(_("name"), max_length=100)
     kind = models.CharField(_("connection"), max_length=16, choices=Kind.choices)
     address = models.CharField(_("address"), max_length=255, blank=True)
@@ -60,6 +85,29 @@ class Printer(UUIDModel):
     # «activa» (a printer), not auth's «activo»: the texts an earlier app translates otherwise in Spanish go with
     # printing's own context, since the first catalog that says a message wins (base/tests/test_locale_modules.py).
     is_active = models.BooleanField(pgettext_lazy("printing", "active"), default=True)
+    # ``db_default``: a process still on the previous code adds printers without a profile; they take a new one's.
+    print_mode = models.CharField(
+        _("print mode"), max_length=16, choices=PrintMode.choices, default=PrintMode.GRAPHIC, db_default=PrintMode.GRAPHIC
+    )
+    graphic_command = models.CharField(
+        _("graphic command"),
+        max_length=16,
+        choices=GraphicCommand.choices,
+        default=GraphicCommand.RASTER,
+        db_default=GraphicCommand.RASTER,
+    )
+    encoding = models.CharField(
+        _("character set"), max_length=16, choices=Encoding.choices, default=Encoding.CP858, db_default=Encoding.CP858
+    )
+    code_table = models.PositiveSmallIntegerField(
+        _("code table"),
+        null=True,
+        blank=True,
+        default=GENERIC_CODE_TABLES[Encoding.CP858],
+        db_default=GENERIC_CODE_TABLES[Encoding.CP858],
+        validators=[MaxValueValidator(MAX_CODE_TABLE)],
+    )
+    auto_cut = models.BooleanField(_("automatic cut"), default=True, db_default=True)
     last_printed_at = models.DateTimeField(_("last printed at"), null=True, blank=True)
     last_failed_at = models.DateTimeField(_("last failed at"), null=True, blank=True)
     last_error = models.CharField(_("last error"), max_length=ERROR_MAX_LENGTH, blank=True)
@@ -102,6 +150,21 @@ class Printer(UUIDModel):
     def format(self) -> str:
         """The paper it prints: A4 pages on the computer's printer, receipt paper on a thermal one."""
         return PrintJob.Format.A4 if self.kind == self.Kind.SYSTEM else PrintJob.Format.RECEIPT
+
+    @property
+    def profile(self) -> dict | None:
+        """What the app composes the ESC/POS paper with; none for the system printer, which prints A4 pages through
+        the computer's dialog."""
+        if self.kind == self.Kind.SYSTEM:
+            return None
+        return {
+            "paper_width": self.paper_width,
+            "print_mode": self.print_mode,
+            "graphic_command": self.graphic_command,
+            "encoding": self.encoding,
+            "code_table": self.code_table,
+            "auto_cut": self.auto_cut,
+        }
 
 
 class Settings(UUIDModel):
