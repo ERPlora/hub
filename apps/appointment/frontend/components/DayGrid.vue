@@ -372,7 +372,7 @@ const label = (row: AppointmentRow): string =>
   flex: 1 1 0;
   flex-direction: column;
   gap: 8px;
-  min-height: 22rem;
+  min-height: 18rem;
 }
 /* The height the page's `fill` stack leaves; it scrolls inside, with the professionals' names and the hours in view. */
 .day-grid__scroller {
