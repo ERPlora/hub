@@ -246,6 +246,31 @@ describe('ReceiptPaper', () => {
     expect(s.all('sale-receipt-total-row').slice(-2)).toEqual(['Tarjeta 10,00 €', 'Bizum 2,50 €']);
   });
 
+  it('a tip charged with the sale is said under what was tendered and before the change, never in its totals', async () => {
+    const leg = { position: 1, method_id: 'm1', method_name: 'Efectivo', method_type: 'cash' as const, reference: '' };
+    const s = await paper({
+      sale: saleOut({
+        tendered_total: 2000,
+        change_total: 0,
+        payments: [{ ...leg, id: 'p1', amount: 1250, tendered: 2000, change: 0, extra: 750, extra_label: 'Propina' }],
+      }),
+      duplicate: true,
+    });
+    expect(s.all('sale-receipt-total-row').slice(-4)).toEqual(['TOTAL 12,50 €', 'Efectivo 20,00 €', 'Propina 7,50 €', 'Cambio 0,00 €']);
+    // Several tenders with a tip: one line, their sum.
+    const split = await paper({
+      sale: saleOut({
+        tendered_total: 1700,
+        change_total: 100,
+        payments: [
+          { ...leg, id: 'p1', amount: 1000, tendered: 1300, change: 100, extra: 200, extra_label: 'Propina' },
+          { ...leg, id: 'p2', position: 2, method_id: 'm2', method_name: 'Tarjeta', method_type: 'card', amount: 250, tendered: 400, change: 0, extra: 150, extra_label: 'Propina' },
+        ],
+      }),
+    });
+    expect(split.all('sale-receipt-total-row').slice(-4)).toEqual(['Efectivo 13,00 €', 'Tarjeta 4,00 €', 'Propina 3,50 €', 'Cambio 1,00 €']);
+  });
+
   it('a tax it has no short name for keeps the one the rule gave it', async () => {
     const s = await paper({ sale: saleOut({ breakdown: [{ ...SUBJECT_VAT, rate_pct: '7.00', label: 'Tasa turística', base: 100, tax: 7 }] }), settings: SETTINGS });
     expect(s.all('sale-receipt-total-row')[1]).toBe('Tasa turística 7 % 0,07 €');

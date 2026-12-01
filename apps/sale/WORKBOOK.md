@@ -327,7 +327,7 @@ cierra la ventana sin guardarlo. Con la ventana como se abrió, atrás la cierra
 | SALE-F36 | Preparar las notas rápidas | común | hecho |
 | SALE-F37 | Añadir un medio de pago (Bizum, transferencia…) | común | hecho |
 | SALE-F38 | Vender un servicio de Servicios | peluquería | hecho |
-| SALE-F39 | Cobrar con lo que añade otra app (la propina) | común | parcial — faltan lo añadido en cada cobro al repartir y en el Documento de venta |
+| SALE-F39 | Cobrar con lo que añade otra app (la propina) | común | parcial — falta lo añadido en cada cobro al repartir |
 | SALE-F40 | Ver los alérgenos de un plato al pedirlo | común | hecho |
 | SALE-F41 | Marcar la alergia del cliente en una línea | restaurante | hecho |
 | SALE-F42 | Elegir los suplementos de un plato del menú | restaurante | hecho |
@@ -1153,8 +1153,8 @@ Pasos:
    dio Facturación en el cobro («Factura FACT-2026-000012», «Tique TICKET-2026-000031»; sin
    Facturación, o mientras su documento está pendiente, el número de la venta), fecha, líneas, una fila
    de IVA por clave fiscal (un exento dice su causa: «Exento (E1)»), total, forma de pago (cobrada con
-   varios medios, todos: «Efectivo + Tarjeta»), entregado y cambio, y el pie. Con **VeriFactu**, antes
-   del pie va el QR fiscal: «QR tributario:» encima,
+   varios medios, todos: «Efectivo + Tarjeta»), entregado, la propina si se cobró con ella y cambio, y
+   el pie. Con **VeriFactu**, antes del pie va el QR fiscal: «QR tributario:» encima,
    «VERI*FACTU» debajo y «Escanéalo para cotejar este tique en la AEAT» («…esta factura…» si es una
    factura); cuando la AEAT ya respondió, su código («CSV: …») en lugar de esa frase. Mientras VeriFactu
    no tiene registro de ese documento, el papel sale sin QR. Un tique con su documento fiscal (emitido o
@@ -1441,8 +1441,8 @@ Implicados: SERVICE-F09, SERVICE-F03, SERVICE-F31, APPOINTMENT-F17
 ### SALE-F39 Cobrar con lo que añade otra app (la propina)
 Estado: parcial — la hoja Cobro pinta los pasos que declaran las apps encendidas (hoy, la propina de Propinas), cobra con la
 venta lo que añaden en un cobro de una sola forma de pago y, ya cobrada, deja que cada paso guarde lo suyo, con «Reintentar» si
-no puede; faltan lo añadido en cada cobro al repartir el cobro, que hoy se cobra sin los pasos (hub#1500), y la línea de lo
-añadido en el Documento de venta (hub#1502)
+no puede, y el tique lo dice en su bloque del pago; falta lo añadido en cada cobro al repartir el cobro, que hoy se cobra
+sin los pasos (hub#1500)
 Vertical: común
 Actor: empleado, responsable
 Pantalla: Cobro, Documento de venta
@@ -1457,7 +1457,12 @@ Pasos:
    propina>»; en efectivo, lo entregado tiene que cubrir las dos cosas y el cambio las descuenta. Con «Repartir el
    cobro», cada cobro lleva lo suyo y «Restante» cuenta solo la venta.
 3. Cobra. Se abre el **Documento de venta**: el tique es el de siempre (líneas, IVA y total de la venta) y, en el
-   bloque del pago, debajo de «Entregado», sale la línea «Propina <importe>» antes del «Cambio».
+   bloque del pago, debajo de «Entregado», sale la línea «Propina <importe>» antes del «Cambio»: con tarjeta, «Tarjeta
+   <total + propina>» y «Propina <propina>»; en efectivo, «Efectivo <entregado>», «Propina <propina>» y «Cambio». El
+   papel de la impresora de tiques dice lo mismo. Varios cobros con propina suman una sola línea «Propina».
+4. La reimpresión desde **Ventas** (SALE-F29) es una copia: con «DUPLICADO», dice la misma propina que se cobró con la
+   venta, aunque después **Propinas** la ajuste, la anule o anote otra sobre ella (TIP-F03, TIP-F06): esas cifras son
+   de Propinas y no cambian lo que se entregó ni el cambio.
 Entra: los pasos que declaran las apps activas y lo que cada uno añade a cada cobro.
 Sale: la venta con su base, su IVA y su total **sin la propina**: el tique, la factura de Facturación y su
 registro de VeriFactu son los mismos que sin ella (INVOICE-F01), porque la propina voluntaria no es precio y no

@@ -17,12 +17,16 @@ export interface SuggestionOut {
   preselected: number;
   /** None when tips are off. */
   suggestions: SuggestedTip[];
+  /** The name of whoever the tip goes to; empty: unassigned, or tips are off. */
+  member_name: string;
 }
 
 export interface SuggestionIn {
   method_id: string;
   /** The check's total before discounts, in cents. */
   total: number;
+  /** Who serves the check; left out: whoever holds the session. */
+  staff_id?: string;
 }
 
 /** `TipAddIn`, as the charge sheet records the tip of a sale it charged. */
