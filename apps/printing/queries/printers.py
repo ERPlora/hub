@@ -217,8 +217,8 @@ def get_printer(ctx: OperationContext, params: PrinterRefIn) -> dict:
             ),
         },
         "description": "How a printer is doing, by its name or id: its state, how many of its jobs wait and since when, "
-        "how many a device has and how many failed, when it last printed, its last error and whether it is the printer "
-        "of its function. «Is the kitchen printer working?»"
+        "how many a device has, how many failed and how many are unknown (nobody knows whether they came out), when it "
+        "last printed, its last error and whether it is the printer of its function. «Is the kitchen printer working?»"
     },
 )
 def printer_status(ctx: OperationContext, params: PrinterRefIn) -> dict:
@@ -228,6 +228,7 @@ def printer_status(ctx: OperationContext, params: PrinterRefIn) -> dict:
         oldest=Min("created_at", filter=PENDING),
         sent=Count("id", filter=Q(status=PrintJob.Status.SENT)),
         failed=Count("id", filter=Q(status=PrintJob.Status.FAILED)),
+        unknown=Count("id", filter=Q(status=PrintJob.Status.UNKNOWN)),
     )
     settings = current_settings()
     return {
@@ -237,4 +238,5 @@ def printer_status(ctx: OperationContext, params: PrinterRefIn) -> dict:
         "oldest_pending_at": jobs["oldest"],
         "sent": jobs["sent"],
         "failed": jobs["failed"],
+        "unknown": jobs["unknown"],
     }

@@ -1,5 +1,5 @@
 """The device that prints, through base's /ws/print (PRINTING-F18): it takes the oldest job of the printers it
-reaches, confirms it or reports its failure; a lease that runs out puts the job back in the queue."""
+reaches, confirms it or reports its failure; a lease that runs out leaves the job unknown, for a person to decide."""
 
 
 from django.db import IntegrityError
@@ -16,7 +16,7 @@ from apps.printing.models import PrintDevice, Printer, PrintJob
 from apps.printing.queries.device_reads import active_devices, hub_device_of
 from apps.printing.queries.jobs import LEASE, MAX_ATTEMPTS, actor, find_job, job_row
 from apps.printing.schemas.claims import JobAckOut, JobClaimIn, JobClaimOut, JobCompleteIn, JobFailIn
-from apps.printing.services.writes import MANAGE_SETTINGS, _queued
+from apps.printing.services.writes import MANAGE_SETTINGS
 
 NOT_YOURS = _("That job is not this device's: another device or another hand-out has it now.")
 NO_ANSWER = _("No answer from the device.")
@@ -33,20 +33,19 @@ FISCAL_PAPERS = ("receipt", "invoice")
 
 
 def _reclaim_expired(ctx: OperationContext, now) -> None:
-    """Jobs whose device never answered go back to the queue, or fail after their last hand-out."""
+    """Jobs whose device never answered are unknown: the paper may have come out, so they are never sent again by
+    themselves (a person decides, PRINTING-F14)."""
     expired = PrintJob.objects.select_for_update(skip_locked=True).filter(
         status=PrintJob.Status.SENT, leased_until__lt=now
     )
     for job in expired:
-        job.leased_until = None
-        if job.attempts >= MAX_ATTEMPTS:
-            job.status, job.failed_at, job.last_error = PrintJob.Status.FAILED, now, str(NO_ANSWER)
-            job.save(update_fields=["status", "leased_until", "failed_at", "last_error"])
-            record_event(ctx, events.JOB_FAILED, {"id": str(job.id), "final": True})
-        else:
-            job.status = PrintJob.Status.PENDING
-            job.save(update_fields=["status", "leased_until"])
-            _queued(ctx, job)
+        _left_unknown(ctx, job, str(NO_ANSWER))
+
+
+def _left_unknown(ctx: OperationContext, job: PrintJob, error: str) -> None:
+    job.status, job.leased_until, job.last_error = PrintJob.Status.UNKNOWN, None, error
+    job.save(update_fields=["status", "leased_until", "last_error"])
+    record_event(ctx, events.JOB_OUTCOME_UNKNOWN, {"id": str(job.id)})
 
 
 def _claiming_device(ctx: OperationContext, device_id: str, printers: list[Printer], now) -> PrintDevice:
@@ -127,8 +126,8 @@ def _copy_of(job: PrintJob) -> dict | None:
             ),
         },
         "description": "For the device that prints (base's /ws/print): take the oldest queued job of the printers this "
-        "device reaches, or one with no printer of their function. It is marked sent for 90 s; without an answer it "
-        "goes back to the queue. Not for a person.",
+        "device reaches, or one with no printer of their function. It is marked sent for 90 s; without an answer "
+        "nobody knows whether it came out, and it is left unknown for a person. Not for a person.",
         "risk": "high",
     },
 )
@@ -203,7 +202,8 @@ def claim_job(ctx: OperationContext, data: JobClaimIn) -> dict:
         },
         "description": "For the device that prints: confirm a job came out on paper, saying which device and which "
         "hand-out. Confirming twice is one confirmation; a late confirmation of the device that took it is taken even "
-        "if the job went back to the queue (the paper did come out). Another device: refused. Not for a person.",
+        "if the job was left unknown or went back to the queue (the paper did come out). Another device: refused. Not "
+        "for a person.",
         "risk": "high",
     },
 )
@@ -213,8 +213,9 @@ def complete_job(ctx: OperationContext, data: JobCompleteIn) -> dict:
         raise Conflict(str(NOT_YOURS), code="printing.job_not_yours")
     if job.status == PrintJob.Status.DONE:
         return {"confirmed": True, "job": job_row(job)}
-    # Its lease ran out and it went back to the queue, but the paper came out: taken, never printed twice.
-    if job.status not in (PrintJob.Status.SENT, PrintJob.Status.PENDING):
+    # Its lease ran out (unknown) or a person sent it back to the queue, but the paper came out: taken, never printed
+    # twice.
+    if job.status not in (PrintJob.Status.SENT, PrintJob.Status.UNKNOWN, PrintJob.Status.PENDING):
         return {"confirmed": False, "job": job_row(job)}
     now = timezone.now()
     job.status, job.printed_at, job.leased_until = PrintJob.Status.DONE, now, None
@@ -246,8 +247,9 @@ def complete_job(ctx: OperationContext, data: JobCompleteIn) -> dict:
             ),
         },
         "description": "For the device that prints: say a job did not come out, with the device's error, the device "
-        "and the hand-out it answers. It goes back to the queue, and fails after its fifth hand-out. Another device or "
-        "another hand-out: refused. Not for a person.",
+        "and the hand-out it answers. With nothing sent to the printer it goes back to the queue, and fails after its "
+        "fifth hand-out; with part of it sent (delivery unknown) nobody knows whether it came out, and it is left "
+        "unknown for a person. Another device or another hand-out: refused. Not for a person.",
         "risk": "high",
     },
 )
@@ -258,12 +260,15 @@ def fail_job(ctx: OperationContext, data: JobFailIn) -> dict:
     if job.status != PrintJob.Status.SENT:
         return {"confirmed": False, "job": job_row(job)}
     now = timezone.now()
+    Printer.objects.filter(pk=job.printer_id).update(last_failed_at=now, last_error=data.error)
+    if data.delivery == "unknown":
+        _left_unknown(ctx, job, data.error)
+        return {"confirmed": True, "job": job_row(job)}
     final = job.attempts >= MAX_ATTEMPTS
     job.status = PrintJob.Status.FAILED if final else PrintJob.Status.PENDING
     job.last_error, job.leased_until = data.error, None
     if final:
         job.failed_at = now
     job.save(update_fields=["status", "last_error", "leased_until", "failed_at"])
-    Printer.objects.filter(pk=job.printer_id).update(last_failed_at=now, last_error=data.error)
     record_event(ctx, events.JOB_FAILED, {"id": str(job.id), "final": final})
     return {"confirmed": True, "job": job_row(job)}

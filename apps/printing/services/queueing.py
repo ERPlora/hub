@@ -1,5 +1,5 @@
-"""Asking for a print (PRINTING-F05, F07–F13, F16): a job goes into the queue, to the printer of its function or to
-the one it names; a test page is a job of its printer."""
+"""Asking for a print (PRINTING-F05, F07–F13, F16, F23): a job goes into the queue, to the printer of its function or
+to the one it names; a test page and a drawer test are jobs of their printer."""
 
 import uuid
 
@@ -33,6 +33,7 @@ JOB_PRINTER_INCOMPATIBLE = _(
     "That printer cannot print this paper: A4 pages go to the system printer and receipts to a receipt printer."
 )
 TEST_PAGE = _("Test page")
+NO_DRAWER = _("The system printer has no cash drawer: the drawer is connected to a receipt printer.")
 
 
 def _given_printer(ref: str, paper: str) -> Printer:
@@ -235,6 +236,54 @@ def test_printer(ctx: OperationContext, data: PrinterRefIn) -> dict:
         kind=PrintJob.Kind.TEST_PAGE,
         document=page,
         html=html,
+        format=printer.format,
+        usage=printer.usage,
+        printer=printer,
+        reference=printer.name[:64],
+    )
+    _queued(ctx, job)
+    return {**job_row(job), "waits_for_device": waits_for_device(job)}
+
+
+@operation(
+    "printing.printer.test_drawer",
+    kind="command",
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
+    permission="printing.print",
+    input=PrinterRefIn,
+    output=PrinterTestOut,
+    expose_api=True,
+    ai={
+        "asks": {
+            "en": (
+                "test the cash drawer of the Till printer",
+                "check that the drawer pops open on Caja 2",
+            ),
+            "es": (
+                "prueba el cajón de la impresora de la caja",
+                "comprueba que se abre el cajón de Caja 2",
+            ),
+        },
+        "description": "Test the cash drawer connected to a receipt printer, named by its name or id («test the drawer "
+        "of the till printer»): the device next to it opens the drawer and prints nothing. An equipment test, not a "
+        "cash movement: no amount, no open cash session, nothing in the Cash Register session. Not for the system "
+        "printer, which has no drawer. When the answer says no device that prints that printer is on, say the drawer "
+        "opens once a device set up in Printing › Devices takes it, never that it opened.",
+        "risk": "normal",
+    },
+)
+def test_drawer(ctx: OperationContext, data: PrinterRefIn) -> dict:
+    # Held until its job is saved: a deletion waits for it.
+    printer = find_printer(data.printer_id, data.printer, hold=True)
+    if not printer.is_active:
+        raise Conflict(str(TEST_INACTIVE), code="printing.printer_inactive")
+    if printer.kind == Printer.Kind.SYSTEM:
+        raise Conflict(str(NO_DRAWER), code="printing.printer_no_drawer")
+    job = _new_job(
+        ctx,
+        job_key=f"drawer-test-{uuid.uuid7()}",
+        kind=PrintJob.Kind.DRAWER,
+        open_drawer=True,
         format=printer.format,
         usage=printer.usage,
         printer=printer,

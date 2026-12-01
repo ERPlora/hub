@@ -66,6 +66,11 @@ async def printer_test(request, data: PrinterRefIn):
     return await run_operation(request, services.queueing.test_printer, data)
 
 
+@bind(router, "printing.printer.test_drawer", "/printing/printers/test_drawer", status=201)
+async def printer_test_drawer(request, data: PrinterRefIn):
+    return await run_operation(request, services.queueing.test_drawer, data)
+
+
 # Jobs
 
 

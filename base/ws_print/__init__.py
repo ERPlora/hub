@@ -17,7 +17,7 @@ and still speak it::
                      ← {"type":"job","jobId":…,"role":…,"documentType":…,"document":{…},"format":…,"attempts":1,…}
                      ← {"type":"idle","role":"kitchen"}       nothing waiting
       {"type":"done","jobId":…}                                 →  ← {"type":"ack","jobId":…,"confirmed":true}
-      {"type":"failed","jobId":…,"error":…}                     →  ← {"type":"ack","jobId":…,"requeued":true}
+      {"type":"failed","jobId":…,"error":…,"delivery":"not_sent"} →  ← {"type":"ack","jobId":…,"requeued":true}
       {"type":"beat"}                                           →  ← {"type":"beat","refreshed":2,"heartbeatSeconds":30}
                      ← {"type":"wake","role":"kitchen"}       a job was just queued for a role it prints
                      ← {"type":"error","code":…,"message":…}
@@ -67,12 +67,14 @@ code                            close  when
 ``app_inactive``                4404   printing is not on in this hub
 ``invalid_payload``             —      a frame that is not JSON, not of this protocol, or with a bad field
 ``print.role_not_hosted``       —      ``claim`` of a role this device does not print
-``internal_error``              —      the hub failed; a job handed out comes back when its lease runs out
+``internal_error``              —      the hub failed; a job handed out is left unknown when its lease runs out
 ==============================  =====  ==========================================================================
 
 A ``done`` or ``failed`` the queue does not take (another device has the job, or it is gone) is a plain
 ``confirmed: false`` / ``requeued: false``, as in the old hub: the device forgets it. A ``done`` re-sent after a
-reconnect is taken from the device that held the job, whatever hand-out it was.
+reconnect is taken from the device that held the job, whatever hand-out it was. ``failed`` says what reached the
+printer, printing's ``delivery``: ``not_sent`` (the default) puts the job back in the queue, ``unknown`` (part of it
+was written) leaves it unknown for a person, and its ``ack`` says ``requeued: false``.
 
 **Tenancy**: the hub is the Host's first label, checked against the registry by the gate the
 HTTP doors pass (``base.middleware.HubHostRequiredMiddleware``), and every operation runs in its scope with the

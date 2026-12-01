@@ -259,6 +259,8 @@ class PrintJob(UUIDModel):
         SENT = "sent", _("Sent")
         DONE = "done", _("Printed")
         FAILED = "failed", _("Failed")
+        #: Nobody knows whether the paper came out (cut off halfway, or no answer in time): a person decides.
+        UNKNOWN = "unknown", pgettext_lazy("printing", "Unknown")
         # «Cancelado» and «cancelado el» (a job), not appointment's «Cancelada» and «cancelada el».
         CANCELLED = "cancelled", pgettext_lazy("printing", "Cancelled")
 

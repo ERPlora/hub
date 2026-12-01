@@ -124,14 +124,17 @@ class JobOut(Schema):
     copies: int = Field(description="Copies.")
     open_drawer: bool = Field(description="The drawer opens after it prints.")
     status: JobStatus = Field(
-        description="pending (queued), sent (a device has it), done (printed), failed (gave up after 5 hand-outs) or "
-        "cancelled."
+        description="pending (queued), sent (a device has it), done (printed), failed (gave up after 5 hand-outs), "
+        "unknown (nobody knows whether the paper came out: the printer cut off halfway, or the device did not answer "
+        "in time; never handed out again by itself, a person prints it again or cancels it) or cancelled."
     )
     attempts: int = Field(description="Times a device took it.")
     leased_until: datetime | None = Field(description="Sent: the device must answer before this moment.")
     stale: bool = Field(description="Sent and with no answer past its 90 s.")
-    retryable: bool = Field(description="It can be sent back to the queue (queued, failed, or sent with no answer).")
-    cancellable: bool = Field(description="It can be cancelled (queued, failed, or sent with no answer).")
+    retryable: bool = Field(
+        description="It can be sent back to the queue (queued, failed, unknown, or sent with no answer)."
+    )
+    cancellable: bool = Field(description="It can be cancelled (queued, failed, unknown, or sent with no answer).")
     device: str = Field(description="The name of the device that took it last (never its own id).")
     last_error: str = Field(description="Its last error, as the device said it.")
     source_app: str = Field(description="The app that asked for it.")
@@ -211,6 +214,10 @@ class UsageSummary(Schema):
     oldest_pending_at: datetime | None = Field(description="When the oldest of them was queued.")
     sent: int = Field(description="Its jobs a device has and has not confirmed.")
     failed: int = Field(description="Its failed jobs.")
+    unknown: int = Field(
+        description="Its unknown jobs: nobody knows whether their paper came out, and they wait for a person to print "
+        "them again or cancel them."
+    )
     unattended: int = Field(
         description="Its jobs waiting that no device set up here can print (no device reaches their printer, or a "
         "printer of their function and paper)."
@@ -230,7 +237,15 @@ class JobSummaryOut(Schema):
     pending: int = Field(description="Jobs waiting, every function.")
     sent: int = Field(description="Jobs a device has and has not confirmed, every function.")
     failed: int = Field(description="Failed jobs, every function.")
+    unknown: int = Field(description="Unknown jobs, every function: nobody knows whether their paper came out.")
+
+
+class UnknownCountOut(Schema):
+    usage: Usage = Field(description="The function asked about.")
+    count: int = Field(description="Its unknown jobs: nobody knows whether their paper came out.")
 
 
 class PruneOut(Schema):
-    count: int = Field(description="The finished jobs this run deleted (printed, cancelled or failed over 30 days ago).")
+    count: int = Field(
+        description="The finished jobs this run deleted (printed, cancelled, failed or unknown over 30 days ago)."
+    )

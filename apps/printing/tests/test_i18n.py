@@ -67,6 +67,7 @@ def test_spanish_texts():
     with translation.override("es"):
         assert str(apps.get_app_config("printing").verbose_name) == "Impresión"
         assert str(models.PrintJob.Status.FAILED.label) == "Fallido"
+        assert str(models.PrintJob.Status.UNKNOWN.label) == "Desconocido"
         assert str(services.printers.PRINTER_EXISTS) == "Ya hay una impresora con ese nombre."
         assert str(services.printers.BAD_CODE_TABLE) == "La tabla de caracteres va de 0 a 255."
         assert str(models.Printer.PrintMode.GRAPHIC.label) == "Gráfico"
@@ -126,5 +127,6 @@ def test_a_job_cancelled_meanwhile_is_refused_in_printing_s_words(client, make_u
         "Un trabajo que se está imprimiendo o ya se imprimió no se cancela; este está cancelado."
     )
     assert retried.json()["error"]["message"] == (
-        "Solo vuelve a la cola un trabajo pendiente o fallido, o uno enviado que no contestó; este está cancelado."
+        "Solo vuelve a la cola un trabajo pendiente, fallido o desconocido, o uno enviado que no contestó; este está "
+        "cancelado."
     )

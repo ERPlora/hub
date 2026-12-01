@@ -32,8 +32,9 @@ def done(job_id, device: str = "Till 1", attempt: int = 1):
     return run("printing.job.complete", {"job_id": str(job_id), "device": device, "attempt": attempt})
 
 
-def failure(job_id, error: str = "printer unreachable", device: str = "Till 1", attempt: int = 1):
-    return run("printing.job.fail", {"job_id": str(job_id), "error": error, "device": device, "attempt": attempt})
+def failure(job_id, error: str = "printer unreachable", device: str = "Till 1", attempt: int = 1, delivery=None):
+    data = {"job_id": str(job_id), "error": error, "device": device, "attempt": attempt}
+    return run("printing.job.fail", data if delivery is None else {**data, "delivery": delivery})
 
 
 def expire(job_id) -> None:
@@ -69,8 +70,9 @@ def take(*printers: Printer, device: str = TILL_ID, role: str = EMPLOYEE):
     return run("printing.job.claim", {"printers": [str(p.id) for p in printers], "device": device}, ctx=ctx_for(role)).job
 
 
-def answer(operation: str, job_id, device: str = TILL_ID, attempt: int = 1, role: str = EMPLOYEE):
-    extra = {"error": "printer unreachable"} if operation == "printing.job.fail" else {}
+def answer(operation: str, job_id, device: str = TILL_ID, attempt: int = 1, role: str = EMPLOYEE, **failure):
+    """The device's answer for a job it took; a failure says ``printer unreachable`` unless ``failure`` says more."""
+    extra = {"error": "printer unreachable", **failure} if operation == "printing.job.fail" else {}
     data = {"job_id": str(job_id), "device": device, "attempt": attempt, **extra}
     return run(operation, data, ctx=ctx_for(role))
 

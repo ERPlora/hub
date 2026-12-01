@@ -6,7 +6,7 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext_lazy
 from live.meta import BellCounter, Category, Help, LiveAppConfig, Nav, SetupCheck, SetupStep
 
-from apps.printing.events import COVERAGE_EVENTS, UNATTENDED_EVENTS
+from apps.printing.events import COVERAGE_EVENTS, UNATTENDED_EVENTS, UNKNOWN_EVENTS
 
 #: The bell's row of each function, named as Printing names it, never by its internal key.
 NOTHING_PRINTING = {
@@ -21,6 +21,21 @@ STALLED_TITLE = ngettext_lazy("%(label)s: %(count)d job waiting", "%(label)s: %(
 STALLED_BODY = ngettext_lazy(
     "It will not come out until a device with the ERPlora app open can print it.",
     "They will not come out until a device with the ERPlora app open can print them.",
+    "count",
+)
+#: The bell's row of each function with jobs nobody knows whether they came out (PRINTING-F14).
+PAPER_TO_CHECK = {
+    "receipt": _("Check the paper of “Receipt”"),
+    "kitchen": _("Check the paper of “Kitchen”"),
+    "bar": _("Check the paper of “Bar”"),
+    "label": _("Check the paper of “Label”"),
+}
+UNKNOWN_TITLE = ngettext_lazy(
+    "%(label)s: %(count)d job may not have printed", "%(label)s: %(count)d jobs may not have printed", "count"
+)
+UNKNOWN_BODY = ngettext_lazy(
+    "Nobody knows whether it came out: check the printer, then print it again or discard it in the queue.",
+    "Nobody knows whether they came out: check the printer, then print them again or discard them in the queue.",
     "count",
 )
 
@@ -71,7 +86,8 @@ class PrintingConfig(LiveAppConfig):
     # The Home's step «Set up your printer» (order 70, recommended: without a printer the business still sells),
     # done once a device set up here reaches an active receipt printer, live or not; and the bell row «Nothing is
     # printing “…”», one per function, for everybody with Printing: whoever stands at the counter can switch the
-    # till back on. It counts what has waited a minute with no device on to print it (seen in the last 90 s).
+    # till back on. It counts what has waited a minute with no device on to print it (seen in the last 90 s). And the
+    # row «Check the paper of “…”», one per function, for the jobs nobody knows whether they came out: a person decides.
     setup = [
         SetupStep(
             key="printer",
@@ -104,6 +120,22 @@ class PrintingConfig(LiveAppConfig):
             action_label=_("See the printers"),
         )
         for usage, label in NOTHING_PRINTING.items()
+    ] + [
+        BellCounter(
+            key=f"unknown_{usage}",
+            operation="printing.job.count_unknown",
+            params={"usage": usage},
+            route="/printing/jobs",
+            label=label,
+            icon="lucide:receipt",
+            permission="printing.view_settings",
+            refresh_on=UNKNOWN_EVENTS,
+            severity="danger" if usage in URGENT_USAGES else "warning",
+            title=UNKNOWN_TITLE,
+            body=UNKNOWN_BODY,
+            action_label=_("See the queue"),
+        )
+        for usage, label in PAPER_TO_CHECK.items()
     ]
     # A job starts counting once it has waited a minute and a device stops counting 90 s after its last news: the
     # number moves with no event, so the bell reads it again every 30 s.

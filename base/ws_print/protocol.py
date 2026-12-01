@@ -296,6 +296,9 @@ class PrintSocket(HandshakeMixin, AccessMixin, DevicesMixin, WakeMixin, Presence
             # Not handed out on this socket: the report is not taken, the job comes back when its lease runs out.
             return {"type": "ack", "jobId": job_id, "requeued": False}
         data = {"job_id": job_id, "device": device.device_id, "attempt": attempt, "error": error}
+        # Whether part of it reached the printer: printing's own word, the queue's default when the device says none.
+        if "delivery" in frame:
+            data["delivery"] = _text(frame, "delivery", self)
         try:
             answer = await self._sync(self._run, JOB_FAIL, data)
             requeued = answer["confirmed"] and answer["job"]["status"] == "pending"

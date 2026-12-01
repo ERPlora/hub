@@ -2,16 +2,20 @@
 
 from django.db.models import Count, Min, Q
 from live.context import OperationContext
-from live.operations import operation
+from live.operations import INTERNAL, operation
 
 from apps.printing.models import PrintJob
+from apps.printing.schemas.devices import CoverageIn
 from apps.printing.schemas.fields import EmptyIn
-from apps.printing.schemas.jobs import JobSummaryOut
+from apps.printing.schemas.jobs import JobSummaryOut, UnknownCountOut
 
 from .device_reads import this_device_key
 from .job_printer import active_printers, prints_on
 from .settings import DEFAULT_FIELDS, USAGES, current_settings
 from .waiting import PENDING, coverage, signed_out_usages, stalled
+
+#: Nobody knows whether their paper came out: they wait for a person (PRINTING-F14).
+UNKNOWN = Q(status=PrintJob.Status.UNKNOWN)
 
 
 @operation(
@@ -36,6 +40,7 @@ from .waiting import PENDING, coverage, signed_out_usages, stalled
         },
         "description": "How printing is going, by function (receipts, kitchen, bar, labels): its active printers, the "
         "one chosen in the settings, how many jobs wait and since when, how many a device has, how many failed, how "
+        "many are unknown (nobody knows whether they came out: a person prints them again or cancels them), how "
         "many have waited a minute with no device on to print them, and whether the device set up for it lost its "
         "session because someone entered on another device and the plan covers no more devices at a time."
     },
@@ -48,6 +53,7 @@ def job_summary(ctx: OperationContext, data: EmptyIn) -> dict:
             oldest=Min("created_at", filter=PENDING),
             sent=Count("id", filter=Q(status=PrintJob.Status.SENT)),
             failed=Count("id", filter=Q(status=PrintJob.Status.FAILED)),
+            unknown=Count("id", filter=UNKNOWN),
         )
     }
     # The receipt goes to the printer of the till that looks, when it has one of its own (PRINTING-F22).
@@ -69,6 +75,7 @@ def job_summary(ctx: OperationContext, data: EmptyIn) -> dict:
                 "oldest_pending_at": row.get("oldest"),
                 "sent": row.get("sent", 0),
                 "failed": row.get("failed", 0),
+                "unknown": row.get("unknown", 0),
                 "unattended": reach[usage][1],
                 "stalled": stuck[usage],
                 "signed_out": usage in signed_out,
@@ -79,4 +86,18 @@ def job_summary(ctx: OperationContext, data: EmptyIn) -> dict:
         "pending": sum(row["pending"] for row in usages),
         "sent": sum(row["sent"] for row in usages),
         "failed": sum(row["failed"] for row in usages),
+        "unknown": sum(row["unknown"] for row in usages),
     }
+
+
+# The bell's «Check the paper of “…”», never the assistant's: printing.job.summary says the same, by function.
+@operation(
+    "printing.job.count_unknown",
+    kind="query",
+    permission="printing.view_settings",
+    input=CoverageIn,
+    output=UnknownCountOut,
+    ai=INTERNAL,
+)
+def count_unknown(ctx: OperationContext, params: CoverageIn) -> dict:
+    return {"usage": params.usage, "count": PrintJob.objects.filter(UNKNOWN, usage=params.usage).count()}
