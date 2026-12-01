@@ -698,10 +698,11 @@ Pasos:
    pide el siguiente, hasta vaciar la cola.
 4. El dispositivo lo imprime con el perfil de impresión de la impresora (su papel, su modo, su juego de caracteres,
    su tabla y su corte) —la primera copia como original y las demás de un tique o una factura
-   como «DUPLICADO»— y confirma: «Impreso». Si no pudo ni conectar con la impresora, avisa con el error: vuelve a la
-   cola hasta 5 intentos y después queda «Fallido». Si la impresora se cortó con parte del papel ya enviado (en
-   cualquiera de las copias), lo dice: el trabajo queda «Desconocido» y no se vuelve a mandar solo, porque nadie
-   sabe si salió: se decide en **Impresión → Cola**. Tras un fallo, el dispositivo no vuelve a pedir esa función hasta que llega otro
+   como «DUPLICADO»— y confirma: «Impreso». Si no pudo ni conectar con la impresora en la primera copia, avisa con el
+   error: vuelve a la cola hasta 5 intentos y después queda «Fallido». Si la impresora se cortó con parte del papel ya
+   enviado, o si una copia falla, por lo que sea, cuando otra ya salió (volver a mandarlo sacaría otro original), lo
+   dice: el trabajo queda «Desconocido» y no se vuelve a mandar solo, porque nadie sabe qué salió: se decide en
+   **Impresión → Cola**. Tras un fallo, el dispositivo no vuelve a pedir esa función hasta que llega otro
    trabajo, alguien pulsa «Reintentar» en la cola o la app vuelve a conectarse: una impresora sin papel no gasta
    los 5 intentos en un momento.
 5. Si el dispositivo se cae sin contestar, pasado el plazo el trabajo queda «Desconocido», como uno cortado a medias:
@@ -1064,7 +1065,9 @@ canal llama a sus operaciones con el contexto de la sesión del dispositivo:
    (parte ya escrita: el trabajo queda `unknown`). La app rechaza `erplora_print`, `erplora_test_print` o
    `erplora_open_drawer` con el código `print_outcome_unknown` cuando escribió parte del trabajo y después falló la
    conexión; `deliveryOf` de `print-job.ts` lo mira por el código, nunca por el texto, y `print-channel.ts` manda
-   entonces `delivery: "unknown"` (también si es la segunda de tres copias: el trabajo entero queda `unknown`).
+   entonces `delivery: "unknown"`. También manda `unknown` cuando una copia falla, por cualquier motivo, después de que
+   otra ya saliera (`PrintedInPart` de `device-printer.ts`): reimprimir el trabajo sacaría otro original. Un fallo
+   antes de que salga ninguna copia sigue la regla de siempre.
    Otro dispositivo, uno sin alta u otra entrega → 409 `printing.job_not_yours`.
 4. `wake`: tras el COMMIT de un trabajo nuevo llega el aviso `printing.job.queued` por la BD de control
    (el mismo NOTIFY que `/api/live`); el canal despierta a los dispositivos de esa impresora o función.

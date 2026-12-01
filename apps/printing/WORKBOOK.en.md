@@ -694,7 +694,7 @@ If it fails: as in F07.
 Involved: CASH_REGISTER-F16, PRINTING-F22
 
 ### PRINTING-F18 Take the paper out: the device picks up and confirms the jobs
-<!-- from WORKBOOK.md sha256:7e8f52118ead -->
+<!-- from WORKBOOK.md sha256:6d7e06c7e914 -->
 Status: done
 Actor: the owner, the administrator or the manager (they set up the device) and the device's app
 (it picks up)
@@ -718,10 +718,11 @@ Steps:
    when it finishes it, it asks for the next one, until the queue is empty.
 4. The device prints it with the printer's print profile (its paper, its mode, its character set, its table and
    its cut) —the first copy as the original and the others of a receipt or an invoice
-   as "DUPLICATE"— and confirms: "Printed". If it could not even connect to the printer, it reports the error: it goes
-   back to the queue up to 5 attempts and then ends up "Failed". If the printer cut off with part of the paper already
-   sent (in any of the copies), it says so: the job is left "Unknown" and is not sent again by itself, because nobody
-   knows whether it came out: it is decided in **Printing → Queue**. After a failure, the device does not ask for that role again until another
+   as "DUPLICATE"— and confirms: "Printed". If it could not even connect to the printer on the first copy, it reports
+   the error: it goes back to the queue up to 5 attempts and then ends up "Failed". If the printer cut off with part of
+   the paper already sent, or a copy fails, for whatever reason, after another one came out (sending it again would
+   print another original), it says so: the job is left "Unknown" and is not sent again by itself, because nobody
+   knows what came out: it is decided in **Printing → Queue**. After a failure, the device does not ask for that role again until another
    job arrives, somebody presses "Try again" in the queue or the app connects again: a printer without paper does not use up
    the 5 attempts in a moment.
 5. If the device goes down without answering, once the deadline has passed the job is left "Unknown", like one cut

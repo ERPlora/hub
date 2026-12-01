@@ -67,10 +67,16 @@ async def test_claim_hands_the_oldest_job_of_its_printers_and_done_closes_it(soc
     assert await db(status_of, elsewhere.id) == "pending", "a printer this device does not reach"
 
 
-async def test_a_reported_failure_puts_the_job_back_in_the_queue(sockets, session):
+async def holding_a_job(sockets, session):
+    """A device that took its one job: its socket and the job."""
     socket, _, queued = await ready_with_a_job(sockets, session)
     await socket.send({"type": "claim", "role": "receipt"})
     await socket.receive()
+    return socket, queued
+
+
+async def test_a_reported_failure_puts_the_job_back_in_the_queue(sockets, session):
+    socket, queued = await holding_a_job(sockets, session)
 
     await socket.send({"type": "failed", "jobId": str(queued.id), "error": "out of paper"})
 
@@ -80,9 +86,7 @@ async def test_a_reported_failure_puts_the_job_back_in_the_queue(sockets, sessio
 
 async def test_a_failure_with_part_of_the_paper_sent_leaves_the_job_unknown(sockets, session):
     """The printer cut off with part of the job written: nobody knows whether it came out, and it is not requeued."""
-    socket, _, queued = await ready_with_a_job(sockets, session)
-    await socket.send({"type": "claim", "role": "receipt"})
-    await socket.receive()
+    socket, queued = await holding_a_job(sockets, session)
 
     await socket.send({"type": "failed", "jobId": str(queued.id), "error": "print_outcome_unknown", "delivery": "unknown"})
 
@@ -91,9 +95,7 @@ async def test_a_failure_with_part_of_the_paper_sent_leaves_the_job_unknown(sock
 
 
 async def test_a_delivery_the_queue_does_not_know_is_refused_and_changes_nothing(sockets, session):
-    socket, _, queued = await ready_with_a_job(sockets, session)
-    await socket.send({"type": "claim", "role": "receipt"})
-    await socket.receive()
+    socket, queued = await holding_a_job(sockets, session)
 
     await socket.send({"type": "failed", "jobId": str(queued.id), "error": "x", "delivery": "half"})
 

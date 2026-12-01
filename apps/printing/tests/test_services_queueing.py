@@ -359,14 +359,10 @@ def test_the_test_page_never_opens_the_drawer_whatever_the_settings():
 # ── PRINTING-F05 The lettered test: the person picks the character set by looking at the paper ─────
 
 
-#: The candidates the lettered test prints, one line each (the generic profiles of escpos-printer-db).
-CANDIDATES = [
-    {"label": "A", "encoding": "cp858", "code_table": 19},
-    {"label": "B", "encoding": "cp1252", "code_table": 16},
-    {"label": "C", "encoding": "cp858", "code_table": 53},
-    {"label": "D", "encoding": "cp1252", "code_table": 71},
-    {"label": "E", "encoding": "utf8", "code_table": None},
-]
+#: The candidates the lettered test prints, one line each (the generic profiles of escpos-printer-db): its letter, its
+#: character set and its table.
+LINES = [("A", "cp858", 19), ("B", "cp1252", 16), ("C", "cp858", 53), ("D", "cp1252", 71), ("E", "utf8", None)]
+CANDIDATES = [{"label": label, "encoding": encoding, "code_table": table} for label, encoding, table in LINES]
 
 
 def test_the_lettered_test_page_prints_a_line_per_candidate_and_the_answer_lists_them():

@@ -122,6 +122,19 @@ async function newestJob(context: BrowserContext): Promise<Job> {
   return (await jobsOf(context))[0];
 }
 
+/** The newest job of the printer as the queue says it: its kind, its status, its hand-outs and its last error. */
+async function newestState(context: BrowserContext): Promise<unknown[]> {
+  const job = await newestJob(context);
+  return [job.kind, job.status, job.attempts, job.last_error];
+}
+
+/** «Test» on the printer's row, as a person presses it, once the queue holds the test page it asked for. */
+async function pressTest(page: Page, context: BrowserContext): Promise<void> {
+  const before = (await jobsOf(context)).length;
+  await rowAction(page, 'printing-printers', printer, 'test');
+  await expect.poll(async () => (await jobsOf(context)).length).toBe(before + 1);
+}
+
 /** The till, painted. */
 async function tillReady(page: Page): Promise<void> {
   await shown(page).locator('[data-testid=pos-till]').waitFor({ state: 'visible' });
@@ -286,15 +299,10 @@ test('PRINTING-F18, F14: a printer that does not print sends the job back with i
     await new Promise((resolve) => setTimeout(resolve, 1_500));
     await route.continue();
   });
-  const before = (await jobsOf(context)).length;
-  await rowAction(page, 'printing-printers', printer, 'test');
   // The test page in the queue, then back in it with the device's error after its first hand-out.
-  await expect.poll(async () => (await jobsOf(context)).length).toBe(before + 1);
+  await pressTest(page, context);
   await expect
-    .poll(async () => {
-      const job = await newestJob(context);
-      return [job.kind, job.status, job.attempts, job.last_error];
-    })
+    .poll(() => newestState(context))
     .toEqual(['test_page', 'pending', 1, `printer_unreachable: ${ADDRESS} did not answer`]);
   const failing = await newestJob(context);
   // Back in the queue, the device does not take it again by itself (a printer out of paper would burn its five
@@ -320,15 +328,8 @@ test('PRINTING-F18, F14: a test page cut off halfway is «Unknown», never sent 
   await appPage(page, '/printing/printers');
   await setMode(page, 'cut');
   await shown(page).locator('[data-testid=printing-printers-row]').filter({ hasText: PRINTER }).waitFor({ state: 'visible' });
-  const before = (await jobsOf(context)).length;
-  await rowAction(page, 'printing-printers', printer, 'test');
-  await expect.poll(async () => (await jobsOf(context)).length).toBe(before + 1);
-  await expect
-    .poll(async () => {
-      const job = await newestJob(context);
-      return [job.kind, job.status, job.attempts, job.last_error];
-    })
-    .toEqual(['test_page', 'unknown', 1, 'print_outcome_unknown']);
+  await pressTest(page, context);
+  await expect.poll(() => newestState(context)).toEqual(['test_page', 'unknown', 1, 'print_outcome_unknown']);
   const cut = await newestJob(context);
 
   // The app opened again connects and claims (a claim stamps the device's last news): nothing is handed out, the paper
