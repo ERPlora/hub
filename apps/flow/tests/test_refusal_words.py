@@ -28,6 +28,7 @@ from apps.flow import phrasing, recipes
 from apps.flow.queries.catalog import grantable_operations, needs_a_person
 from apps.flow.services import flow_document
 from base import assistant as hub_assistant
+from base.tests.po import catalogue_key
 from base.tenancy.context import current_alias
 
 from .conftest import A, HUB_DB, TASK_STEP, ctx_for, make_flow, run
@@ -124,6 +125,12 @@ def test_taking_off_what_an_app_fixes_is_refused_naming_it_in_words(language):
 # --- Every other text of Automations with a blank -----------------------------------------------------------------
 
 
+def said_in_english(text: Promise) -> str:
+    """A lazy text as written: a plural by its singular, since one whose number comes from the formatting is empty."""
+    key = catalogue_key(text)
+    return key[0] if isinstance(key, tuple) else key
+
+
 def worded_texts() -> dict[tuple[str, str], Promise]:
     """Every text of Automations with a blank, by the module that writes it (``queries.problems``) and its name."""
     found = {}
@@ -133,9 +140,9 @@ def worded_texts() -> dict[tuple[str, str], Promise]:
         module = importlib.import_module(info.name)
         source = inspect.getsource(module)
         for name, value in vars(module).items():
-            written_here = isinstance(value, Promise) and re.search(rf"^{name} = _\(", source, re.MULTILINE)
+            written_here = isinstance(value, Promise) and re.search(rf"^{name} = (_|ngettext_lazy)\(", source, re.MULTILINE)
             with translation.override("en"):
-                if written_here and "%(" in str(value):
+                if written_here and "%(" in said_in_english(value):
                     found[(info.name.removeprefix("apps.flow."), name)] = value
     return found
 
@@ -239,5 +246,6 @@ def test_every_refusal_names_what_it_speaks_of_in_words(case, language, django_c
 def test_a_datum_of_a_step_it_no_longer_has_is_named_by_its_words(language):
     said = refusals(GONE["op"], GONE["data"], language)
     total = phrasing.field_label("total", phrasing.Phrasing(language))
-    assert any(f"«{total}»" in message for message in said), said
+    quoted = {"en": f"“{total}”", "es": f"«{total}»"}[language]
+    assert any(quoted in message for message in said), said
     assert {message: internal_codes_in(message) for message in said if internal_codes_in(message)} == {}

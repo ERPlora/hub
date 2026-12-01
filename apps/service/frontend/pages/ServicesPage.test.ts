@@ -41,7 +41,6 @@ const service = (id: string, over: Partial<ServiceOut> = {}): ServiceOut => ({
   max_price: null,
   cost: 0,
   duration_minutes: 30,
-  buffer_before: 0,
   buffer_after: 0,
   max_capacity: 1,
   is_bookable: true,

@@ -649,12 +649,11 @@ msgstr ""
 
 #: services/recipient.py:19
 #, python-format
-msgid ""
-"VeriFactu's record holds at most %(max)s characters here: shorten it (on the"
-" customer's card)."
-msgstr ""
-"El registro de VeriFactu admite como mucho %(max)s caracteres aquí: acórtalo"
-" (en la ficha del cliente)."
+msgid "VeriFactu's record holds at most %(max)s character here: shorten it (on the customer's card)."
+msgid_plural "VeriFactu's record holds at most %(max)s characters here: shorten it (on the customer's card)."
+msgstr[0] "El registro de VeriFactu admite como mucho %(max)s carácter aquí: acórtalo (en la ficha del cliente)."
+msgstr[1] "El registro de VeriFactu admite como mucho %(max)s caracteres aquí: acórtalo (en la ficha del cliente)."
+msgstr[2] "El registro de VeriFactu admite como mucho %(max)s caracteres aquí: acórtalo (en la ficha del cliente)."
 
 #: platform_series.py:20
 msgid "erplora.com numbers the ERP and ERPR series: use another series."
@@ -860,13 +859,13 @@ msgstr "Esa devolución no existe."
 
 #: services/manual.py:45
 #, python-format
-msgid "There is no tax category «%(category)s»."
+msgid "There is no tax category “%(category)s”."
 msgstr "No hay ninguna categoría fiscal «%(category)s»."
 
 #: services/manual.py:48
 #, python-format
 msgid ""
-"No tax rule applies that day to the tax category «%(category)s». Create its "
+"No tax rule applies that day to the tax category “%(category)s”. Create its "
 "rule in Taxes › Rules."
 msgstr ""
 "Ninguna regla fiscal se aplica ese día a la categoría fiscal «%(category)s». "

@@ -368,7 +368,7 @@ def test_a_line_without_a_rule_names_its_tax_category_as_taxes_does_and_where_it
         where = where_rules_are_made()
     assert refusal.code == "invoice.no_tax_rule"
     assert refusal.fields == {"lines.0.tax_category_key": refusal.message}
-    assert f"«{shown}»" in refusal.message
+    assert {"en": f"“{shown}”", "es": f"«{shown}»"}[language] in refusal.message
     assert "product.generic" not in refusal.message
     assert where in refusal.message
 
@@ -377,7 +377,7 @@ def test_a_tax_category_of_the_business_without_a_rule_is_named_as_it_was_typed(
     run("tax.category.create", {"key": "own.flowers", "name": "Fresh flowers"})
     refusal = refused_line("own.flowers")
     assert refusal.code == "invoice.no_tax_rule"
-    assert "«Fresh flowers»" in refusal.message
+    assert "“Fresh flowers”" in refusal.message
     assert "own.flowers" not in refusal.message
 
 

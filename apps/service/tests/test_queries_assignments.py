@@ -84,6 +84,7 @@ def test_who_may_perform_a_service_is_the_active_bookable_people_with_an_active_
         ("Ana López", 2500, 30, False),
     ]
     assert page.rows[1].color == "#AA3300"
+    assert "booking_buffer" not in page.rows[1].model_dump()
 
 
 def test_nobody_assigned_is_an_empty_list():

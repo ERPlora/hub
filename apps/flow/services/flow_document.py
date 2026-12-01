@@ -19,10 +19,10 @@ PAST_DATE = _("That date and time has already passed.")
 #: What its app fixes on an automation built from one of its recipes is not taken off from it (FLOW-F36): the ways
 #: out are another value, taking that tool off the step, starting it with something else, or a copy (the owner's).
 FIXED_CLAUSE = _(
-    "«%(app)s» puts a condition on «%(field)s»: give it another value, start it with something else or make a copy."
+    "“%(app)s” puts a condition on “%(field)s”: give it another value, start it with something else or make a copy."
 )
 FIXED_PIN = _(
-    "«%(app)s» fixes «%(field)s» of «%(name)s»: give it another value, take «%(name)s» off what it may use or make a copy."
+    "“%(app)s” fixes “%(field)s” of “%(name)s”: give it another value, take “%(name)s” off what it may use or make a copy."
 )
 #: The code of that refusal.
 RECIPE_FIXED_CODE = "flow.recipe_fixed"

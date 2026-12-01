@@ -152,6 +152,19 @@ def words_for(
     return say
 
 
+def event_amounts_said(event: str, payload: dict, language: str, scope: Scope) -> dict[str, str]:
+    """The amounts ``event`` brought in ``payload`` that its app declares, by path (``input.total``), as a text a person
+    reads says them (``words_for``): «1,50 €», never the cents it keeps."""
+    data = {"input": payload}
+    say = words_for([], language, scope, data, event)
+    said = {}
+    for path in _event_currencies(event):
+        value = document.lookup(path, data)[1]
+        if isinstance(value, int):
+            said[path] = say(path, value)
+    return said
+
+
 def _currency(scope: Scope) -> str | None:
     """The business's currency, or ``None`` when it has none (a scope that is no hub's): its amounts then say their
     figure, never a made-up currency."""

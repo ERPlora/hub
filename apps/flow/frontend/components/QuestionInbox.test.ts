@@ -33,7 +33,7 @@ const CHANGE: QuestionOut = {
   ...Q,
   id: 'q2',
   role: '',
-  title: 'The assistant wants to change something in «Appointments»',
+  title: 'The assistant wants to change something in “Appointments”',
   action: 'Book an appointment',
   details: 'I will book Ana.',
   fields: [

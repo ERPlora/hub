@@ -91,7 +91,7 @@ class ServiceForSaleIn(PageIn):
 
 
 class ServiceIn(In):
-    """A new service; what it does not say takes the settings (duration, buffers, online booking, tax category)."""
+    """A new service; what it does not say takes the settings (duration, buffer after, online booking, tax category)."""
 
     name: Name = Field(
         description="The service's name, as the diary, the till and the ticket show it."
@@ -119,11 +119,10 @@ class ServiceIn(In):
     duration_minutes: Minutes | None = Field(
         None, description="Duration in minutes; without it, the settings' default."
     )
-    buffer_before: Buffer | None = Field(
-        None, description="Minutes blocked before it; without it, the settings' buffer."
-    )
     buffer_after: Buffer | None = Field(
-        None, description="Minutes blocked after it; without it, the settings' buffer."
+        None,
+        description="Minutes the professional is kept free after each appointment of it, to clean or get ready; "
+        "without it, the settings' default buffer.",
     )
     max_capacity: int = Field(
         1, ge=1, le=1000, description="How many customers one slot serves."
@@ -179,11 +178,8 @@ class ServicePatchIn(ServiceRefIn):
     duration_minutes: Minutes | None = Field(
         None, description="New duration in minutes."
     )
-    buffer_before: Buffer | None = Field(
-        None, description="New buffer before, in minutes."
-    )
     buffer_after: Buffer | None = Field(
-        None, description="New buffer after, in minutes."
+        None, description="New buffer after each appointment, in minutes."
     )
     max_capacity: int | None = Field(None, ge=1, le=1000, description="New capacity.")
     category_id: UUID | None = Field(
@@ -229,7 +225,6 @@ class ServiceOut(Schema):
     max_price: int | None = Field(json_schema_extra={"money": True})
     cost: int | None = Field(description="Internal cost in cents; null for whoever does not see the costs.", json_schema_extra={"money": True, **COSTS})
     duration_minutes: int
-    buffer_before: int
     buffer_after: int
     max_capacity: int
     is_bookable: bool
@@ -268,7 +263,6 @@ class ServiceSaleOut(Schema):
     min_price: int | None = Field(json_schema_extra={"money": True})
     max_price: int | None = Field(json_schema_extra={"money": True})
     duration_minutes: int
-    buffer_before: int
     buffer_after: int
     is_bookable: bool
     allow_online_booking: bool

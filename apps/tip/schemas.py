@@ -162,7 +162,9 @@ class TipRefIn(Closed):
     """A tip, by its id or by its sale's number (the one tip of that sale); the id wins."""
 
     id: UUID | None = Field(None, title=T_TIP, json_schema_extra=A_TIP)
-    sale: SaleNumber | None = Field(None, title=T_SALE, description="Its sale's number, when its id is not known.")
+    sale: SaleNumber | None = Field(
+        None, title=T_SALE, description="Its sale's number, when its id is not known.", json_schema_extra={"name_of": "id"}
+    )
 
     @model_validator(mode="after")
     def _named(self):

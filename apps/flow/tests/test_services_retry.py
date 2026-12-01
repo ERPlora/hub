@@ -166,7 +166,11 @@ def test_after_seven_days_it_no_longer_resumes_and_forgets_what_it_read(clock):
     clock(NOON + dt.timedelta(days=7, minutes=1))
     with pytest.raises(Conflict) as late:
         run("flow.run.retry", {"id": str(failed.id)})
-    assert late.value.code == "flow.resume_expired"
+    assert (late.value.code, late.value.message) == (
+        "flow.resume_expired",
+        "This run can no longer be resumed: it stopped more than 7 days ago and no longer keeps what its steps did. "
+        "Run it again whole.",
+    )
     run("flow.run.prune", {}, ctx_for(permissions={"flow.system"}))
     failed.refresh_from_db()
     assert (failed.status, failed.outputs) == (FlowRun.Status.FAILED, {})

@@ -73,7 +73,7 @@ function onDidDismiss(): void {
 ion-modal.pos-sheet {
   --width: min(92vw, 24rem);
   --height: auto;
-  --max-height: calc(100vh - 2rem);
+  --max-height: calc(100% - 2rem);
   --border-radius: 16px;
   --box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
   --backdrop-opacity: 0.6;
@@ -81,15 +81,15 @@ ion-modal.pos-sheet {
 ion-modal.pos-sheet.pos-sheet--wide {
   --width: min(94vw, 34rem);
 }
-ion-modal.pos-sheet .ion-delegate-host {
-  position: relative;
-  display: block;
-  contain: content;
-}
+/* As tall as its content up to the window's cap: Ionic's own column (`.ion-page`), which the content shrinks into. */
+ion-modal.pos-sheet::part(content),
+ion-modal.pos-sheet .ion-delegate-host,
 ion-modal.pos-sheet .pos-sheet__content {
   display: flex;
   flex-direction: column;
-  max-height: calc(100vh - 2rem);
+  min-height: 0;
+}
+ion-modal.pos-sheet .pos-sheet__content {
   color: var(--ion-text-color, #1c1b18);
   background: var(--ion-background-color, #fff);
 }

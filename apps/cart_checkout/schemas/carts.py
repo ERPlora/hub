@@ -36,7 +36,7 @@ class CartRefIn(In):
     session_token: SessionCode | None = Field(
         None,
         description="The cart's session code (e.g. sess_a1b2c3), when its id is not known.",
-        json_schema_extra=in_currency_of("cart_checkout.cart.get", by="session_token"),
+        json_schema_extra={**in_currency_of("cart_checkout.cart.get", by="session_token"), "name_of": "cart_id"},
     )
     customer: Said | None = Field(
         None,

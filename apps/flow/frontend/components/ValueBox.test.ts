@@ -52,7 +52,10 @@ describe('ValueBox', () => {
 
   it('× takes a pill out and joins the text around it', async () => {
     const s = await setup('Call {{input.customer_name}} now');
-    await click(s.find('vb-unpill-1').element);
+    const unpill = s.find('vb-unpill-1');
+    expect(unpill.attributes('title')).toBeDefined();
+    expect(unpill.attributes('title')).toBe(unpill.attributes('aria-label'));
+    await click(unpill.element);
     expect(s.emitted()).toEqual(['Call  now']);
   });
 

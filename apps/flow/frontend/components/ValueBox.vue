@@ -163,6 +163,7 @@ async function insert(): Promise<void> {
             type="button"
             class="flow-value__unpill"
             :aria-label="$t('flow.steps.removeData')"
+            :title="$t('flow.steps.removeData')"
             :data-testid="`${testid}-unpill-${index}`"
             @click="unpill(index)"
           >

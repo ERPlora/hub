@@ -175,7 +175,7 @@ class SeriesPeekIn(Schema):
     series_id: UUID | None = Field(None, description="Id of the series.")
     code: Annotated[
         _text(SERIES_CODE_MAX_LENGTH) | None, BeforeValidator(_blank_to_none)
-    ] = Field(None, description="Code of the series instead of its id.")
+    ] = Field(None, description="Code of the series instead of its id.", json_schema_extra={"name_of": "series_id"})
     year: int | None = Field(
         None,
         ge=2000,

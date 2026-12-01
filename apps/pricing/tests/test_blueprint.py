@@ -188,7 +188,7 @@ def test_a_general_list_in_the_file_never_takes_the_mark_from_the_business_s_own
     assert (lists["OWN"]["is_default"], lists["GEN"]["is_default"]) == (True, False)
     assert lists["GEN"]["prices"] == [("BEE", 1, 180), ("BEE", 10, 150)]
     [problem] = app_report(report, "pricing")["datasets"][0]["problems"]
-    assert problem.startswith("«General»")
+    assert problem.startswith("“General”")
 
 
 def test_a_list_or_a_rule_of_a_customer_group_the_business_lacks_is_refused_and_told_by_its_name(ctx):
@@ -205,8 +205,8 @@ def test_a_list_or_a_rule_of_a_customer_group_the_business_lacks_is_refused_and_
     assert the_price_book(ctx) == {"lists": {}, "rules": {}}
     lists, rules = app_report(result.report, "pricing")["datasets"]
     assert (lists["status"], lists["failed"], rules["status"], rules["failed"]) == ("failed", 1, "failed", 1)
-    assert lists["problems"][0].startswith("«Gold prices»: ")
-    assert rules["problems"][0].startswith("«Gold ten»: ")
+    assert lists["problems"][0].startswith("“Gold prices”: ")
+    assert rules["problems"][0].startswith("“Gold ten”: ")
 
 
 def test_a_price_whose_product_is_not_in_the_business_is_left_out_and_told(ctx):
@@ -220,7 +220,7 @@ def test_a_price_whose_product_is_not_in_the_business_is_left_out_and_told(ctx):
     assert the_price_book(ctx)["lists"]["GEN"]["prices"] == []
     [lists] = app_report(result.report, "pricing")["datasets"]
     assert (lists["status"], lists["created"]) == ("partial", 1)
-    assert lists["problems"][0].startswith("«General · GONE-1»: ")
+    assert lists["problems"][0].startswith("“General · GONE-1”: ")
 
 
 def test_undoing_the_load_removes_the_lists_and_rules_it_made_the_general_list_too(ctx):

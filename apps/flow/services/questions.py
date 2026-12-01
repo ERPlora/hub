@@ -32,7 +32,7 @@ from .writes import DISABLED
 
 QUESTION_DECIDED = _("Someone already answered this one. Nothing was done twice.")
 QUESTION_TOO_LATE = _("Too late: nobody answered it in time, so it was closed. Nothing was done.")
-APPROVAL_BEYOND_YOU = _("Only someone who may do it themselves can say yes to «%(name)s».")
+APPROVAL_BEYOND_YOU = _("Only someone who may do it themselves can say yes to “%(name)s”.")
 
 
 def _asked_for(run: FlowRun) -> dict[str, str]:

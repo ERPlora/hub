@@ -4,6 +4,7 @@ order, and add one again from a separate copy (COMBO-F15)."""
 from uuid import UUID
 
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext_lazy
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload
 from live.operations import INTERNAL, operation
@@ -20,7 +21,7 @@ from apps.combo.schemas.references import GroupRefIn
 from apps.combo.services.writes import SYSTEM, _group_out, _next_order, _reordered, _saved
 
 GROUP_EXISTS = _("That menu already has a course “%(name)s”.")
-TOO_MANY_GROUPS = _("A menu holds %(max)s courses at most.")
+TOO_MANY_GROUPS = ngettext_lazy("A menu holds %(max)s course at most.", "A menu holds %(max)s courses at most.", "max")
 
 
 def _group_event(ctx: OperationContext, name: str, group: ChoiceGroup) -> None:
@@ -69,7 +70,7 @@ def create_group(ctx: OperationContext, data: GroupIn) -> dict:
     combo = find_combo(data.combo_id, data.combo, lock=True)
     if combo.groups.count() >= MAX_GROUPS:
         raise Conflict(
-            str(TOO_MANY_GROUPS) % {"max": MAX_GROUPS}, code="combo.too_many_groups"
+            TOO_MANY_GROUPS % {"max": MAX_GROUPS}, code="combo.too_many_groups"
         )
     _name_free(combo.id, data.name)
     group = ChoiceGroup(

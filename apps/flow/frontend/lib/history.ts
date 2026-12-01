@@ -1,6 +1,7 @@
 // One line per step of a run's History (WORKBOOK FLOW-F16), in words: each step by what it does, never by the id it
 // has inside the automation. A call to another system or a request to the assistant has its line while it goes on
-// («Calling api.example.com…»); once that step says how it went, only that is said.
+// («Calling api.example.com…»); once that step says how it went, only that is said. What the assistant answered is
+// handed over apart, as it wrote it, to be painted with its format as in its panel.
 import type { CatalogOut } from '../operations/catalog';
 import type { Step } from '../operations/document';
 import type { LogEntry } from '../operations/runs';
@@ -14,6 +15,12 @@ export interface LogWords {
 }
 
 type Line = (entry: LogEntry, w: LogWords) => string;
+
+/** A line of a run's history, and what the assistant answered at that step, if it did. */
+export interface HistoryLine {
+  text: string;
+  answer?: string;
+}
 
 const action = (entry: LogEntry, w: LogWords): string => (entry.operation ? actionLabel(entry.operation, w.catalog, w.p) : '');
 const until = (entry: LogEntry, w: LogWords): string => formatDate(entry.until ?? entry.at, w.p.locale, w.p.timeZone);
@@ -57,7 +64,7 @@ const LINES: Partial<Record<LogEntry['outcome'], Line>> = {
   expired: (_, w) => w.p.t('flow.history.log.expired'),
   thinking: (_, w) => w.p.t('flow.history.log.thinking'),
   assistant_used: (entry, w) => w.p.t(entry.ok ? 'flow.history.log.assistantUsed' : 'flow.history.log.assistantRefused', { action: action(entry, w) }),
-  assistant_answered: (entry, w) => w.p.t('flow.history.log.assistantAnswered', { text: entry.text ?? '' }),
+  assistant_answered: (_, w) => w.p.t('flow.history.log.assistantAnswered'),
   assistant_proposed: (entry, w) => w.p.t('flow.history.log.assistantProposed', { action: action(entry, w), date: until(entry, w) }),
   assistant_pinned_empty: (entry, w) =>
     w.p.t('flow.history.log.assistantPinnedEmpty', { action: action(entry, w), fields: (entry.fields ?? []).map((name) => quoted(fieldLabel(name, w.p), w.p)).join(', ') }),
@@ -70,7 +77,9 @@ export function describeLog(entry: LogEntry, w: LogWords): string {
 }
 
 /** The run's lines, without the one of a step still going on once that step has said how it went. */
-export function historyLines(log: readonly LogEntry[], w: LogWords): string[] {
+export function historyLines(log: readonly LogEntry[], w: LogWords): HistoryLine[] {
   const over = (entry: LogEntry, index: number): boolean => GOING_ON.has(entry.outcome) && log.slice(index + 1).some((later) => later.step === entry.step);
-  return log.filter((entry, index) => !over(entry, index)).map((entry) => describeLog(entry, w));
+  const line = (entry: LogEntry): HistoryLine =>
+    entry.outcome === 'assistant_answered' ? { text: describeLog(entry, w), answer: entry.text ?? '' } : { text: describeLog(entry, w) };
+  return log.filter((entry, index) => !over(entry, index)).map(line);
 }

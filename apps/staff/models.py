@@ -81,9 +81,6 @@ class Member(UUIDModel):
         _("status"), max_length=10, choices=Status.choices, default=Status.ACTIVE
     )
     is_bookable = models.BooleanField(_("bookable"), default=True)
-    booking_buffer = models.PositiveSmallIntegerField(
-        _("minutes between appointments"), default=0
-    )
     hire_date = models.DateField(_("hire date"), null=True, blank=True)
     termination_date = models.DateField(_("last day"), null=True, blank=True)
     termination_reason = models.CharField(

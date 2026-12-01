@@ -16,6 +16,7 @@ import { IonButton, IonInput, IonLabel, IonReorderGroup, IonSegment, IonSegmentB
 import { computed, effectScope, type EffectScope, onScopeDispose, ref, shallowRef, watch } from 'vue';
 
 import { useCatalog } from '../composables/useCatalog';
+import { useEventSample } from '../composables/useEventSample';
 import { usePhrasing } from '../composables/usePhrasing';
 import { withAdvice } from '../lib/advice';
 import { wording } from '../lib/refusal';
@@ -121,21 +122,7 @@ function say(text: string, run = ''): void {
 }
 
 // ── The last real event, for the picker and «Only when…» ──
-const sample = shallowRef<Record<string, unknown> | null>(null);
-watch(
-  () => (doc.value.trigger.kind === 'event' ? doc.value.trigger.event : ''),
-  async (event) => {
-    sample.value = null;
-    if (!event) return;
-    try {
-      const answer = await client.api.call('flow.event.sample', { event });
-      if ((doc.value.trigger.kind === 'event' ? doc.value.trigger.event : '') === event) sample.value = answer.found ? answer.payload : null;
-    } catch {
-      // Without an example the picker still offers the earlier steps' data; nothing to say here.
-    }
-  },
-  { immediate: true },
-);
+const sample = useEventSample(() => (doc.value.trigger.kind === 'event' ? doc.value.trigger.event : ''));
 
 const triggerChoices = computed(() => dataChoices([], 0, sample.value, catalog.value));
 const choicesFor = (index: number): DataChoice[] => dataChoices(doc.value.steps, index, sample.value, catalog.value);

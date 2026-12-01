@@ -407,7 +407,7 @@ describe('MembersPage: the record and its lifecycle', () => {
 });
 
 describe('MembersPage: my record (STAFF-F08)', () => {
-  const MINE = { member: { ...ROWS[0], booking_buffer: 0, specialties: '', bio: '', created_at: '', updated_at: '', hourly_rate: 900, commission_rate: '5.00' } as MemberMineOut };
+  const MINE = { member: { ...ROWS[0], specialties: '', bio: '', created_at: '', updated_at: '', hourly_rate: 900, commission_rate: '5.00' } as MemberMineOut };
 
   it('offers «My record» to whoever has a linked record, and opens it', async () => {
     const s = await setup({ session: EMPLOYEE });

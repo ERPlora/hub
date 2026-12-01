@@ -25,13 +25,13 @@ DEPARTMENT_NOT_FOUND = _(
     "That section is no longer in this business. Reload the list and try again."
 )
 DEPARTMENT_AMBIGUOUS = _(
-    "Several sections match «%(said)s»: %(names)s. Say which one."
+    "Several sections match “%(said)s”: %(names)s. Say which one."
 )
 QUICK_NOTE_NOT_FOUND = _(
     "That quick note is no longer in this business. Reload the list and try again."
 )
 QUICK_NOTE_AMBIGUOUS = _(
-    "Several quick notes match «%(said)s»: %(names)s. Say which one."
+    "Several quick notes match “%(said)s”: %(names)s. Say which one."
 )
 TAX_CATEGORY_UNKNOWN = _("That tax category does not exist in Taxes.")
 

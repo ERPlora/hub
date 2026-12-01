@@ -28,7 +28,7 @@ class WebsiteConfig(LiveAppConfig):
         "designs, fill in your name, photos, a few words about you, your products or services, how to reach you "
         "and where you are, pick your colours and publish. You can change the design at any time without losing "
         "anything, hide what you do not need, and print a QR code that takes your customers there. Your team "
-        "signs in from the page's «Log in» button."
+        "signs in from the page's “Log in” button."
     )
     # A salon and a restaurant both want a page their customers find.
     verticals = ["hair_salon", "restaurant"]

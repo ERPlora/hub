@@ -51,11 +51,7 @@ def test_keys_are_uuid7():
 def test_member_defaults():
     ana = member()
     ana.refresh_from_db()
-    assert (ana.status, ana.is_bookable, ana.booking_buffer) == (
-        Member.Status.ACTIVE,
-        True,
-        0,
-    )
+    assert (ana.status, ana.is_bookable) == (Member.Status.ACTIVE, True)
     assert (
         ana.email,
         ana.phone,

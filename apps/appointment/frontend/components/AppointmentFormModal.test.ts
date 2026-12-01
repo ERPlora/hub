@@ -94,7 +94,6 @@ describe('AppointmentFormModal: New appointment', () => {
       member_id: memberId,
       full_name: fullName,
       color: '',
-      booking_buffer: 0,
       custom_duration: own ? duration : null,
       custom_price: own ? price : null,
       is_primary: own,

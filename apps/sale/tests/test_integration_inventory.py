@@ -173,7 +173,7 @@ def test_a_sold_out_article_is_refused_as_a_new_line_and_nothing_is_written(shel
     lines_before = OrderLine.objects.count()
     with pytest.raises(Conflict) as refusal:
         NEW_LINE_DOORS[door]({**named, "quantity": "1"})
-    assert (refusal.value.code, refusal.value.message) == ("sale.product_sold_out", "«Shampoo» is sold out.")
+    assert (refusal.value.code, refusal.value.message) == ("sale.product_sold_out", "“Shampoo” is sold out.")
     assert OrderLine.objects.count() == lines_before
     assert not Sale.objects.exists()
     assert not OutboxEvent.objects.filter(name="sale.sale.completed").exists()

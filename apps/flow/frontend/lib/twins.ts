@@ -1,31 +1,20 @@
-// A record an action takes two ways: by its id (`project_id`, `service_ids`) or by the words a person says it by
-// (`project`: its code or its name; `services`). Neither takes what the other does, and the screen names both alike,
-// so a step offers and paints the record once, by its words, and keeps its value under the one that takes it: a datum
-// of the automation inserted alone that is an id, under the id; anything else, under the words (WORKBOOK FLOW-F11).
+// A record an action takes two ways: by its id (`project_id`, `id`) or by the words a person says it by (`project`: its
+// code or its name; `task`: its number or its title). The catalog names, beside the words, the datum that takes the same
+// record by its id (`by_id`). Neither takes what the other does, so a step offers and paints the record once, by its
+// words, and keeps its value under the one that takes it: a datum of the automation inserted alone that is an id, under
+// the id; anything else, under the words (WORKBOOK FLOW-F11).
 import { isPath } from './paths';
 
 /** What of a datum an action asks for (the catalog's `FieldOut`) tells the two ways apart. */
 interface Datum {
   name: string;
   required: boolean;
-}
-
-/** The datum that takes the same record as `field` by its id: `<name>_id`, or `<one>_ids` for a list `<one>s`. Two
- *  data the action requires are no alternative to each other. */
-function idTwin(field: Datum, fields: readonly Datum[]): string | undefined {
-  if (field.required) return undefined;
-  const names = [`${field.name}_id`, ...(field.name.endsWith('s') ? [`${field.name.slice(0, -1)}_ids`] : [])];
-  return fields.find((other) => !other.required && names.includes(other.name))?.name;
+  by_id?: string | null;
 }
 
 /** `{words: id}` of the records `fields` takes two ways. */
 function twins(fields: readonly Datum[]): Map<string, string> {
-  const found = new Map<string, string>();
-  for (const field of fields) {
-    const id = idTwin(field, fields);
-    if (id) found.set(field.name, id);
-  }
-  return found;
+  return new Map(fields.flatMap((field): [string, string][] => (field.by_id ? [[field.name, field.by_id]] : [])));
 }
 
 /** What «Add information» offers: each optional datum without a value, a record taken two ways once, by its words. */
@@ -36,6 +25,11 @@ export function offeredFields<F extends Datum>(fields: readonly F[], params: Rea
     const id = pairs.get(field.name);
     return !field.required && !ids.has(field.name) && !(field.name in params) && !(id && id in params);
   });
+}
+
+/** The datum whose words paint `name`: those of the record for its id, else its own. */
+export function entryName(fields: readonly Datum[], name: string): string {
+  return [...twins(fields)].find(([, id]) => id === name)?.[0] ?? name;
 }
 
 /** A datum of the automation that is an id: the last part of its path is `id`, `ids` or ends in `_id` or `_ids`. */

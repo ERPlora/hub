@@ -298,8 +298,9 @@ Pasos:
    (Horarios: el tramo de ese día o la madrugada del anterior), dentro del turno del profesional y fuera
    de sus ausencias (Personal), sin bloqueo y sin otra cita suya; con los solapes permitidos, una hora
    ocupada también sale. La cita puede terminar justo a la hora de cierre.
-3. Cada cita deja libre después su **margen**: el mayor de sus servicios, una sola vez aunque lleve varios (un
-   servicio nuevo toma el de «Tiempo de margen por defecto (min)» de Servicios → Ajustes). La hora que se ofrece
+3. Cada cita deja libre después su **margen**: el mayor de sus servicios, una sola vez aunque lleve varios (el
+   «Margen después (min)» de cada servicio, en su formulario de Servicios; uno nuevo que no lo dice toma el de
+   «Tiempo de margen por defecto (min)» de Servicios → Ajustes). La hora que se ofrece
    deja también el suyo antes de la siguiente cita: con 15 minutos de margen, tras una cita de 10:00 a 10:30 la
    primera hora libre es las 10:45. El margen solo aparta otras citas: no tiene que caber en el horario, un bloqueo
    no lo corta y no se pinta en la agenda. Al reservar, mover o recuperar una cita se juzga igual.
@@ -321,7 +322,7 @@ Si falla: «No se han podido cargar las horas libres. Puedes elegir una hora igu
 profesional. Puedes elegir una hora igualmente.». Si ese día no trabaja: «Pablo Serrano no trabaja el jueves, 26 de
 noviembre.» y «Elige otro día u otro profesional.», sin horas ni **Introducir otra hora**, porque cualquier hora de
 ese día se rechazaría al guardar.
-Implicados: SCHEDULE-F11, STAFF-F16, SERVICE-F33
+Implicados: SCHEDULE-F11, STAFF-F16, SERVICE-F33, SERVICE-F02
 
 ### APPOINTMENT-F03 Confirmar una cita pendiente
 Estado: hecho

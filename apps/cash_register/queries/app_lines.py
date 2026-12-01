@@ -16,7 +16,7 @@ from base.system import app_name
 IN_CASH = pgettext_lazy("cash report", "%(app)s in cash")
 BY_CARD = pgettext_lazy("cash report", "%(app)s by card")
 WITH_OTHER_METHODS = pgettext_lazy("cash report", "%(app)s with other payment methods")
-# Translators: %(app)s is the name of the app that records these lines in the drawer: Tips («Propinas pagadas»).
+# Translators: %(app)s is the name of the app that records these lines in the drawer: Tips («Pago de Propinas»).
 PAID_OUT = pgettext_lazy("cash report", "%(app)s paid out")
 OTHER_METHODS = ("transfer", "other")
 

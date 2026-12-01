@@ -651,7 +651,7 @@ EVENT_MESSAGES = {
         "Invoice %(invoice_number)s rejected by the AEAT (%(code)s): %(message)s"
     ),
     "queue_processed": _(
-        "Queue processed: %(sent)s sent, %(accepted)s accepted, %(rejected)s rejected, %(waiting)s waiting."
+        "Queue processed. Sent: %(sent)s · accepted: %(accepted)s · rejected: %(rejected)s · waiting: %(waiting)s."
     ),
     "queue_retried": _("Invoice %(invoice_number)s goes out with the next pass."),
     "record_reconciled": _(

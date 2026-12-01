@@ -1018,7 +1018,7 @@ nada y sale la tarjeta nueva.
 | Qué da | Quién puede | Flujos | En vivo | Servicio |
 |---|---|---|---|---|
 | Las fichas, con búsqueda, filtros, orden y páginas | ver | F02, F17 | sí | `customer.customer.list` |
-| La ficha completa, con grupos, etiquetas, campos y consentimiento por canal | ver | F03, F30 | sí | `customer.customer.detail` |
+| La ficha completa, con su cumpleaños y su aniversario, grupos, etiquetas, campos y consentimiento por canal | ver | F03, F30 | sí | `customer.customer.detail` |
 | Las cifras: clientes, activos, VIP e ingresos | ver | F02, F31 | sí | `customer.customer.stats` |
 | Las fichas que llevan un número de teléfono | ver, y ver el contacto de los clientes | F10, F12, F18 | no | `customer.customer.by_phone` |
 | El CSV de todas las fichas que cumplen la búsqueda | exportar | F09 | no | `customer.customer.export` |

@@ -352,7 +352,7 @@ def test_a_sold_out_article_is_a_409_over_http_and_the_check_stays_as_it_was(emp
         ),
     ]
     assert [(r.status_code, r.json()["error"]["code"]) for r in refusals] == [(409, "sale.product_sold_out")] * 3
-    assert refusals[0].json()["error"]["message"] == "«Croquettes» is sold out."
+    assert refusals[0].json()["error"]["message"] == "“Croquettes” is sold out."
     spanish = post(
         employee_client, "/sale/orders/add_line", {"order_id": order["id"], "product": "CRQ"}, HTTP_ACCEPT_LANGUAGE="es"
     )

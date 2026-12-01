@@ -105,6 +105,7 @@ async function forget(secret: string): Promise<void> {
             type="button"
             class="flow-icon-btn"
             :aria-label="$t('flow.secrets.delete', { name: row.name })"
+            :title="$t('flow.secrets.delete', { name: row.name })"
             :data-testid="`${testid}-delete-${row.name}`"
             @click="forget(row.name)"
           >

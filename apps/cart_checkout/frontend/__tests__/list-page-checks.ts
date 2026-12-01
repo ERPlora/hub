@@ -63,7 +63,7 @@ export function itReadsThePastedTotal(setup: () => Promise<ListPage>, firstPage:
     await filterTable(s, { total_amount_from: '1.250,50', total_amount_to: '1.250' });
     // «1.250» is 1.250 € or 1,25 €: it filters nothing and says both, as every amount filter of the Hub.
     expect(s.list()).toEqual([{ total_amount_min: 125050, sort: '-created_at', limit: 50, offset: 0 }]);
-    expect(s.prop('filterErrors')).toEqual({ total_amount_to: 'This amount can be read in two ways: «1.250» could be €1,250.00 or €1.25. Write the decimals so there is no doubt.' });
+    expect(s.prop('filterErrors')).toEqual({ total_amount_to: 'This amount can be read in two ways: “1.250” could be €1,250.00 or €1.25. Write the decimals so there is no doubt.' });
     await filterTable(s, { total_amount_from: '12' });
     expect(s.prop('filterErrors')).toEqual({});
   });

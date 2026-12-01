@@ -5,9 +5,10 @@
 A change inside apps/<id>/ runs the tests of that app and of the apps that depend on them: the ones that require it,
 through every app in between, and the ones whose files import any of those, because tests import other apps' models and
 helpers beyond what their app requires. Outside the apps, a test module runs itself, unless another file imports it as a
-helper, and a file only some tests read (READ_BY) runs those tests. Any other change runs the whole suite, and so does a
-branch whose changes cannot be worked out, with a warning that says why. main, pre and the merge queue run the whole
-suite: they give no base.
+helper, and a file only some tests read (READ_BY) runs those tests. A change to any app also runs the tests outside the
+apps whose own code walks every app at once (EVERY_APP), the checks that sweep every app's operations, models, routes or
+files. Any other change runs the whole suite, and so does a branch whose changes cannot be worked out, with a warning that
+says why. main, pre and the merge queue run the whole suite: they give no base.
 
 It writes the selection job's outputs to stdout: ``paths``, the apps' folders and the test files pytest runs (empty for
 the whole suite), and ``shards``, the JSON list of the python job's matrix: the whole suite's shards in proportion to the
@@ -30,6 +31,15 @@ APPS = "apps"
 IMPORT = re.compile(r"^\s*(?:from|import)\s+apps\.(\w+)", re.MULTILINE)
 #: pytest's default names of a test module.
 TEST_MODULE = re.compile(r"test_\w*\.py|\w+_test\.py")
+#: What a test reads when it walks every app at once, by the dotted name its code reaches it by: live's registry of
+#: every app's operations and its list of every app, Django's registry of every app and model, the API every app adds
+#: its routes to and the apps the Hub installs.
+EVERY_APP = (
+    "live.operations.registry", "live.meta.all_live_app_configs", "django.apps.apps.get_app_configs",
+    "django.apps.apps.get_models", "config.api.api", "django.conf.settings.INSTALLED_APPS",
+)
+#: The calls that walk a folder: every app's, when the code names the apps' folder.
+WALK = frozenset({"glob", "rglob", "iterdir", "walk"})
 #: The files outside the apps' code that only some tests read, by a pattern of their path, with the tests that read them.
 READ_BY = (
     (re.compile(r"\.file-size-allow"), ("tests/test_guardrails_size.py",)),
@@ -48,6 +58,11 @@ READ_BY = (
         "tests/test_help_videos.py", "tests/test_help_workbooks.py", "tests/test_no_internal_references.py",
         "tests/test_qa_coverage.py", "tests/test_workbook_only_useful.py", "tests/test_workbook_page_quotes.py",
         "tests/test_workbook_translations.py",
+    )),
+    # Every test module of pytest's testpaths outside the apps: tests/test_affected_tests.py checks that the
+    # selection chooses each one whose code walks every app, also the one the branch adds.
+    (re.compile(rf"(?:base|config|control|shared|tests)/(?:\w+/)*(?:{TEST_MODULE.pattern})"), (
+        "tests/test_affected_tests.py",
     )),
 )
 Graph = dict[str, tuple[set[str], set[str]]]
@@ -158,6 +173,54 @@ def own_tests(root: Path, roots: tuple[str, ...], path: str) -> set[str] | None:
     return {path} if (root / path).is_file() else set()
 
 
+def imported_names(nodes: list[ast.AST]) -> dict[str, str]:
+    """The names a module's imports bind, each with the dotted name of what it stands for."""
+    names = {}
+    for node in nodes:
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                bound = alias.name if alias.asname else alias.name.partition(".")[0]
+                names[alias.asname or bound] = bound
+        elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
+            names.update((alias.asname or alias.name, f"{node.module}.{alias.name}") for alias in node.names)
+    return names
+
+
+def dotted(node: ast.AST, names: dict[str, str]) -> str | None:
+    """The dotted name a name or an attribute of the code stands for, when it starts at an import."""
+    if isinstance(node, ast.Name):
+        return names.get(node.id)
+    if isinstance(node, ast.Attribute) and (owner := dotted(node.value, names)):
+        return f"{owner}.{node.attr}"
+    return None
+
+
+def walks_the_apps_folder(nodes: list[ast.AST]) -> bool:
+    """Whether the code names the apps' folder, alone or in a pattern under it, and walks a folder."""
+    named = any(isinstance(node, ast.Constant) and isinstance(node.value, str)
+                and (node.value == APPS or node.value.startswith(f"{APPS}/")) for node in nodes)
+    return named and any(isinstance(node, ast.Attribute) and node.attr in WALK for node in nodes)
+
+
+def walks_every_app(source: str, filename: str) -> bool:
+    """Whether a module's own code reads one of the collections of every app (EVERY_APP) or walks the apps' folder."""
+    try:
+        nodes = list(ast.walk(ast.parse(source, filename=filename)))
+    except SyntaxError as error:
+        raise ValueError(f"{filename}: {error}") from error
+    names = imported_names(nodes)
+    reached = {dotted(node, names) for node in nodes if isinstance(node, (ast.Name, ast.Attribute))} - {None}
+    return (any(name == every or name.startswith(f"{every}.") for name in reached for every in EVERY_APP)
+            or walks_the_apps_folder(nodes))
+
+
+def every_app_tests(root: Path, roots: tuple[str, ...]) -> set[str]:
+    """The test modules outside the apps whose own code walks every app at once."""
+    outside = tuple(folder for folder in roots if folder != APPS)
+    return {path for path, text in python_files(root, outside)
+            if TEST_MODULE.fullmatch(Path(path).name) and walks_every_app(text, path)}
+
+
 def narrowed(root: Path, changed: list[str], graph: Graph) -> tuple[set[str], set[str]]:
     """The apps the branch changes and the tests outside them it runs; WholeSuite when a change reaches further."""
     roots, apps, tests = testpaths(root), set(), set()
@@ -171,6 +234,8 @@ def narrowed(root: Path, changed: list[str], graph: Graph) -> tuple[set[str], se
         elif not read:
             raise WholeSuite("notice", f"{path} is not inside an app's folder, a test module or a file only some "
                                        "tests read")
+    if apps:
+        tests |= every_app_tests(root, roots)
     return apps, tests
 
 
