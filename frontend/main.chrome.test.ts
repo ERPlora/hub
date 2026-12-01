@@ -1,8 +1,8 @@
 // base's chrome mounts with the screen: its pieces load on demand, but the hub
 // mounts only once they are here. The apps followed beside the pane (background) read a live query: mounted after the
 // screen, it came more than 150 ms after its queries on a slow device, and the one live stream was cut and opened
-// again with it (tests/e2e/base-home.spec.ts, «when base's chrome arrives late»). Its own file: the pieces' modules are
-// held from the first import of main.ts, which boots on import.
+// again with it (tests/e2e/base-home.live.spec.ts, «when base's chrome arrives late»). Its own file: the pieces' modules
+// are held from the first import of main.ts, which boots on import.
 import { describe, expect, it, vi } from 'vitest';
 import { createApp, h } from 'vue';
 
