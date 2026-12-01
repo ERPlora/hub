@@ -1195,7 +1195,7 @@ be read, "Unavailable".
 Involved: STAFF-F21, BASE-F06, BASE-F07, BASE-F08, BASE-F119, SALE-F27, SERVICE-F21, SERVICE-F24
 
 ### SALE-F29 See and reprint a sale's document
-<!-- from WORKBOOK.md sha256:77784d1b046f -->
+<!-- from WORKBOOK.md sha256:9bb7183177f5 -->
 Status: done
 Vertical: common
 Actor: employee (of their sales), manager (of all of them)
@@ -1209,8 +1209,7 @@ Steps:
    name and the rest the address. On an invoice, under "Customer", its tax ID and its address. Then, the number Invoicing gave it when charging ("Invoice FACT-2026-000012", "Receipt TICKET-2026-000031"; without
    Invoicing, or while its document is pending, the sale's number), date, lines, one VAT row per tax key
    (an exempt one says its cause: "Exempt (E1)"), total, payment method (charged with several methods,
-   all of them: "Cash + Card"), tendered, the tip if it was charged with one (SALE-F39) and change, and the
-   footer. With **VeriFactu**, before the
+   all of them: "Cash + Card"), tendered, the tip if it was charged with one and change, and the footer. With **VeriFactu**, before the
    footer goes the fiscal QR: "Tax QR:" above, "VERI*FACTU" below
    and "Scan it to check this receipt at the AEAT" ("…this invoice…" if it is an invoice); once the AEAT
    has answered, its code ("CSV: …") instead of that sentence. While VeriFactu has no record of that
