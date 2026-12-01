@@ -62,6 +62,11 @@ def test_whoever_did_not_clock_in_that_day_puts_in_their_tips_and_receives_nothi
     assert shares(people, [pool({WAITER: 1})]) == ({ANA: (300, 0), BEA: (100, 400)}, 0)
 
 
+def test_in_equal_parts_too_whoever_did_not_clock_in_that_day_receives_nothing():
+    people = [Person(ANA, WAITER, tips=300), Person(BEA, WAITER, tips=100, worked=HOUR)]
+    assert shares(people, [pool({WAITER: 1}, by_hours=False)]) == ({ANA: (300, 0), BEA: (100, 400)}, 0)
+
+
 def test_the_cents_left_by_rounding_go_to_the_largest_fractions_and_the_sum_always_adds_up():
     people = [Person(ANA, WAITER, tips=100, worked=HOUR), Person(BEA, WAITER, worked=HOUR),
               Person(CARLOS, WAITER, worked=HOUR)]

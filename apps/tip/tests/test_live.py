@@ -42,7 +42,8 @@ def test_each_query_and_its_events():
         "tip.report.mine": TIPS,
         "tip.policy.get": RULES,
         "tip.rule.get": RULES,
-        # The day's split: its tips, the declared cash, the rules, the working days and the sales of tip-outs.
+        # The day's split: its tips, the declared cash, the rules, the working days and the sales of tip-outs (a sale
+        # voided or refunded whole stops counting, with a tip of its own or without one).
         "tip.policy.preview": [
             *TIPS,
             "tip.declaration.added",
@@ -51,6 +52,8 @@ def test_each_query_and_its_events():
             "attendance.record.clocked_out",
             "attendance.record.corrected",
             "sale.sale.completed",
+            "sale.sale.voided",
+            "sale.sale.refunded",
         ],
     }
 

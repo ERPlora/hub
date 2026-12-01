@@ -19,6 +19,7 @@ from apps.staff.models import Member
 from apps.staff.queries.reads import live_members
 from apps.tip.models import Settings, Tip
 from apps.tip.queries.days import active_tips, business_today, day_start
+from apps.tip.queries.policy import SHIFTS, SHIFTS_PAGE
 from apps.tip.schemas import (
     MineOut,
     ReportIn,
@@ -46,10 +47,6 @@ MEMBER_NOT_LINKED = _("Your user is not linked to any staff record: ask a manage
 FACTORY_SUGGESTIONS = [{"percent": value, "amount": None} for value in (3, 5, 10)]
 #: Staff's answer to «whose record is the caller's?»: what an employee's own tips are.
 CURRENT_MEMBER = "staff.member.current"
-#: Time clock's working days, asked by name: Time clock is no requirement of Tips.
-SHIFTS = "attendance.record.list"
-#: How many working days each read of Time clock brings (its page's top).
-SHIFTS_PAGE = 100
 
 
 def current_settings() -> Settings:

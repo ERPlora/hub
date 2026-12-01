@@ -2,19 +2,22 @@
 receive under the rules of now, from the day's tips, declarations, sales and clocked working days; nothing is saved."""
 
 import datetime as dt
+import uuid
 
 import pytest
 from django.utils import timezone
 from live.errors import Conflict, PermissionDenied
+from live.outbox import OutboxEvent
 
 from apps.attendance.models import Record
+from apps.cash_register.models import Movement
 from apps.sale.models.sales import Sale
-from apps.tip.models import Declaration, Tip
+from apps.tip.models import Declaration, Rule, RuleRole, RuleTipOut, Tip
 from apps.tip.queries.days import business_today
 from base import activation
 from base.tenancy.context import use_hub
 
-from .conftest import CARD, HUB_DB, B, add_tip, as_user, charge, ctx_for, member, open_session, run, with_cash
+from .conftest import CARD, HUB_DB, B, add_tip, as_user, charge, ctx_for, member, open_session, run, void, with_cash
 
 pytestmark = HUB_DB
 HOUR = 3600
@@ -100,6 +103,41 @@ def test_a_tip_out_of_sales_goes_to_the_kitchen_before_the_waiters_pool(team):
         ("Bea Ruiz", "Waiter", 4 * HOUR, 0, 0, 0, pot // 2, pot // 2),
         ("Carlos Ruiz", "Kitchen", 4 * HOUR, 0, 0, 0, handed, handed),
     ]
+
+
+def test_only_the_day_s_active_tips_declared_cash_and_charged_sales_count(team):
+    """A voided tip, the cash declared another day, a voided sale and a sale of another day leave the split as it was."""
+    floor = {
+        "name": "Floor",
+        "split_by": "equal",
+        "roles": [{"role": "Waiter"}],
+        "tip_outs": [{"from_role": "Waiter", "to_role": "Kitchen", "percent": "10"}],
+    }
+    run("tip.rule.create", floor)
+    before = preview()
+    yesterday = business_today() - dt.timedelta(days=1)
+    served = {"payments": CARD, "staff_id": str(team["ana"].id)}
+    voided = add_tip(400, "card", sale_id=str(charge("1", **served).id))
+    run("tip.tip.void", {"id": str(voided.id), "reason": "typed twice"})
+    void(charge("10", **served))
+    Sale.objects.filter(pk=charge("10", **served).id).update(business_day=yesterday)
+    Declaration.objects.create(member_id=team["bea"].id, shift_id=uuid.uuid7(), day=yesterday, amount=5000)
+    kept = Sale.objects.filter(business_day=business_today(), status=Sale.Status.COMPLETED, staff_id=team["ana"].id)
+    handed = (sum(sale.subtotal for sale in kept) * 10 + 50) // 100
+    after = preview()
+    assert kept.count() == 2
+    assert {row.member_name: row.receives for row in after.rows}["Carlos Ruiz"] == handed
+    assert (after.tips, after.declared, after.unassigned) == (before.tips, before.declared, before.unassigned)
+    assert [row.tips for row in after.rows] == [row.tips for row in before.rows]
+    assert sum(row.total for row in after.rows) == after.tips + after.declared
+
+
+def test_the_preview_saves_nothing_and_records_no_event(team):
+    run("tip.rule.create", {"name": "Everyone", "roles": [{"role": "Waiter"}, {"role": "Kitchen", "points": "0.5"}]})
+    kept = (Tip, Declaration, Rule, RuleRole, RuleTipOut, Movement, OutboxEvent)
+    before = [model.objects.count() for model in kept]
+    assert preview().unassigned == 0
+    assert [model.objects.count() for model in kept] == before
 
 
 def test_a_past_day_is_split_with_its_own_tips_and_working_days(team):
