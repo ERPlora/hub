@@ -18,6 +18,7 @@ import { catalogOptions } from '../lib/catalogOptions';
 import { fieldOptions } from '../lib/choices';
 import { type DataChoice, delayParts, type DelayUnit, NOTIFY_OPERATION, secondsOf } from '../lib/document';
 import { actionLabel, describeClause, describeStep, fieldLabel } from '../lib/phrasing';
+import { entryName, offeredFields, paramsWith } from '../lib/twins';
 import type { CatalogOut, FieldOut } from '../operations/catalog';
 import type { Condition, Step } from '../operations/document';
 import type { FixedByAppOut } from '../operations/flows';
@@ -106,7 +107,7 @@ const shownFields = computed<FieldOut[]>(() => {
   return shown;
 });
 
-const addable = computed(() => (action.value?.fields ?? []).filter((field) => !field.required && !(field.name in params.value)));
+const addable = computed(() => offeredFields(action.value?.fields ?? [], params.value));
 
 function setAction(option: ComboOption | null): void {
   const step = props.step;
@@ -122,7 +123,7 @@ function setAction(option: ComboOption | null): void {
 
 function setParam(name: string, value: unknown): void {
   const step = props.step;
-  if (step.kind === 'command' || step.kind === 'query') emit('update:step', { ...step, params: { ...step.params, [name]: value } });
+  if (step.kind === 'command' || step.kind === 'query') emit('update:step', { ...step, params: paramsWith(action.value?.fields ?? [], step.params, { name, value }) });
 }
 
 function removeParam(name: string): void {
@@ -142,7 +143,7 @@ function setResult(result: 'first' | 'count'): void {
 function fieldProps(field: FieldOut) {
   const operation = props.step.kind === 'command' || props.step.kind === 'query' ? props.step.operation : '';
   return {
-    label: fieldLabel(field.name, phrasing.value),
+    label: fieldLabel(entryName(action.value?.fields ?? [], field.name), phrasing.value),
     required: field.required,
     helper: phrasing.value.locale === 'en' && field.description ? field.description : undefined,
     options: fieldOptions(operation, field, phrasing.value),

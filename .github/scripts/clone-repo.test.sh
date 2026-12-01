@@ -12,8 +12,8 @@ failures=0
 root="$(mktemp -d)"
 trap 'rm -rf "$root"' EXIT
 
-# Neither the machine's nor the user's git config (hooks, headers) reaches the clones.
-export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+# No machine or user git config (hooks, headers) and no background maintenance, whose lock a local clone may copy.
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=maintenance.auto GIT_CONFIG_VALUE_0=false
 REAL_GIT="$(command -v git)"
 export REAL_GIT
 TOKEN="ghs_job-token-of-the-test"

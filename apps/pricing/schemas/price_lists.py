@@ -71,7 +71,7 @@ class PriceListListIn(PageIn):
 
 class PriceListRefIn(In):
     id: UUID | None = Field(None, title=PRICE_LIST, description=D_LIST_ID, json_schema_extra=A_LIST)
-    price_list: Said | None = Field(None, validate_default=True, description=D_LIST)
+    price_list: Said | None = Field(None, validate_default=True, description=D_LIST, json_schema_extra={"name_of": "id"})
 
     @field_validator("price_list")
     @classmethod

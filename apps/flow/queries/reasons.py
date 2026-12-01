@@ -4,6 +4,7 @@ History names it (``flow.operation.get``)."""
 
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext_lazy
 from live.context import OperationContext
 from live.errors import NotFound
 from live.operations import INTERNAL, operation, registry
@@ -25,9 +26,12 @@ CRASHED = _(
 LOOP = _(
     "It was started by something its own steps did, so it stopped before doing anything."
 )
-CHAIN_TOO_LONG = _(
+CHAIN_TOO_LONG = ngettext_lazy(
+    "A chain of %(count)s automation started it, more than the %(max)s allowed, so it stopped before doing "
+    "anything.",
     "A chain of %(count)s automations started it, more than the %(max)s allowed, so it stopped before doing "
-    "anything."
+    "anything.",
+    "count",
 )
 FILTER_UNREADABLE = _(
     "Its “Only when…” can no longer be read, so it did not go on. Open it, check “Only when…” and save it "
@@ -44,7 +48,11 @@ RUN_IF_UNREADABLE = _(
 HTTP_STATUS = _("“%(host)s” answered %(status)s, so it stopped.")
 HTTP_BLOCKED = _("“%(host)s” is inside a private network, so it was not called.")
 HTTP_FAILED = _("It could not reach “%(host)s”, so it stopped.")
-HTTP_TIMEOUT = _("“%(host)s” did not answer within %(seconds)s seconds, so it stopped.")
+HTTP_TIMEOUT = ngettext_lazy(
+    "“%(host)s” did not answer within %(seconds)s second, so it stopped.",
+    "“%(host)s” did not answer within %(seconds)s seconds, so it stopped.",
+    "seconds",
+)
 HTTP_INVALID = _("The address of this step is not a plain https address, so it was not called.")
 SECRET_GONE = _(
     "The secret “%(name)s” no longer exists, so it stopped before calling. Save it again in this step."
@@ -61,7 +69,11 @@ CANCELLED_DELETED = _("Cancelled: the automation was deleted.")
 CANCELLED_ERASED = _("Cancelled: the customer's personal data were erased.")
 ANSWERED_NO = _("Cancelled: %(who)s answered no to “%(title)s”.")
 NOBODY_ANSWERED = _("Cancelled: nobody answered “%(title)s” in time.")
-ASSISTANT_ROUNDS = _("The assistant took its %(n)s turns without finishing, so it stopped.")
+ASSISTANT_ROUNDS = ngettext_lazy(
+    "The assistant took its %(n)s turn without finishing, so it stopped.",
+    "The assistant took its %(n)s turns without finishing, so it stopped.",
+    "n",
+)
 ASSISTANT_QUOTA = _(
     "The assistant's messages of this month are spent, so it stopped. They come back on the 1st; for more, "
     "upgrade the plan."
@@ -159,7 +171,8 @@ def say(reason: dict, said: str = "") -> str:
         if label is not None:
             values[target] = label
     try:
-        return str(words) % values
+        # Formatted before ``str()``: a reason with a count picks its singular or its plural from ``values``.
+        return str(words % values)
     except (KeyError, TypeError, ValueError):
         return said
 

@@ -170,8 +170,11 @@ msgid "This group has more options chosen by default than its maximum."
 msgstr "Este grupo tiene más opciones por defecto que su máximo."
 
 #, python-format
-msgid "A group holds at most %(max)s options."
-msgstr "Un grupo admite como mucho %(max)s opciones."
+msgid "A group holds at most %(max)s option."
+msgid_plural "A group holds at most %(max)s options."
+msgstr[0] "Un grupo admite como mucho %(max)s opción."
+msgstr[1] "Un grupo admite como mucho %(max)s opciones."
+msgstr[2] "Un grupo admite como mucho %(max)s opciones."
 
 msgid "This tax category does not exist in Taxes."
 msgstr "Esa categoría fiscal no existe en Impuestos."

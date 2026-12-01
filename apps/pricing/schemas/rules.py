@@ -6,6 +6,7 @@ from typing import Any, Literal
 from uuid import UUID
 
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext_lazy
 from ninja import Field, Schema
 from pydantic import ValidationInfo, field_validator
 
@@ -59,7 +60,7 @@ VALUE_OF_ANOTHER_TYPE = _("This value belongs to another type of rule.")
 TARGET_REQUIRED = _("Say which one the rule applies to.")
 TARGET_OF_ANOTHER_SCOPE = _("This only goes with a rule that applies to it.")
 TIERS_RISING = _("Each tier starts at a higher quantity than the one before.")
-TOO_MANY_TIERS = _("At most %(count)s tiers.")
+TOO_MANY_TIERS = ngettext_lazy("At most %(count)s tier.", "At most %(count)s tiers.", "count")
 
 RuleScope = Literal[*DiscountRule.Scope.values]
 
@@ -88,7 +89,9 @@ class RuleListIn(PageIn):
 
 class RuleRefIn(In):
     id: UUID | None = Field(None, title=DISCOUNT_RULE, description=D_RULE_ID, json_schema_extra=A_RULE)
-    rule: Said | None = Field(None, validate_default=True, title=DISCOUNT_RULE, description=D_RULE)
+    rule: Said | None = Field(
+        None, validate_default=True, title=DISCOUNT_RULE, description=D_RULE, json_schema_extra={"name_of": "id"}
+    )
 
     @field_validator("rule")
     @classmethod

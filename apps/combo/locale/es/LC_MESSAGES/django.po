@@ -333,8 +333,11 @@ msgstr "Ese menú ya tiene un plato «%(name)s»."
 
 #: services/__init__.py:64
 #, python-format
-msgid "A menu holds %(max)s courses at most."
-msgstr "Un menú admite como mucho %(max)s platos."
+msgid "A menu holds %(max)s course at most."
+msgid_plural "A menu holds %(max)s courses at most."
+msgstr[0] "Un menú admite como mucho %(max)s plato."
+msgstr[1] "Un menú admite como mucho %(max)s platos."
+msgstr[2] "Un menú admite como mucho %(max)s platos."
 
 #: services/__init__.py:66
 msgid ""
@@ -349,8 +352,11 @@ msgstr "Este plato ya ofrece %(names)s."
 
 #: services/__init__.py:70
 #, python-format
-msgid "A course holds %(max)s choices at most."
-msgstr "Un plato admite como mucho %(max)s elecciones."
+msgid "A course holds %(max)s choice at most."
+msgid_plural "A course holds %(max)s choices at most."
+msgstr[0] "Un plato admite como mucho %(max)s elección."
+msgstr[1] "Un plato admite como mucho %(max)s elecciones."
+msgstr[2] "Un plato admite como mucho %(max)s elecciones."
 
 #: services/__init__.py:72
 #, python-format

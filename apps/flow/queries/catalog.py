@@ -166,23 +166,40 @@ def _field_type(prop: dict, defs: dict) -> tuple[str, list[str]]:
     return kind or str(prop.get("type", "object")), []
 
 
+def by_id(name: str, props: dict, optional: set[str]) -> str | None:
+    """The datum that takes by its id the record the datum ``name`` says in words, when an action takes it both ways and
+    neither is required: the one its schema names (``name_of``, or the ``refers`` mark it is left unread for, of the same
+    record), else the one its own name says (``project_id`` for ``project``, ``tag_ids`` for ``tags``)."""
+    if name not in optional:
+        return None
+    prop = props[name]
+    refers = prop.get("refers") or {}
+    named = [prop.get("name_of")]
+    named += [other for other in refers.get("unless", ()) if (props.get(other, {}).get("refers") or {}).get("read") == refers.get("read")]
+    named += [f"{name}_id", f"{name[:-1]}_ids" if name.endswith("s") else None]
+    return next((other for other in named if other in optional and other != name), None)
+
+
 def action_fields(op: Operation) -> list[dict]:
-    """What an operation asks for: one field each, with its type, whether it is required and its words."""
+    """What an operation asks for: one field each, with its type, whether it is required, its words and, for a record
+    it also takes by its id, the datum that does (``by_id``)."""
     schema = op.input.model_json_schema()
     defs = schema.get("$defs", {})
-    required = set(schema.get("required", []))
+    props = schema.get("properties", {})
+    optional = set(props) - set(schema.get("required", []))
     fields = []
-    for name, prop in schema.get("properties", {}).items():
+    for name, prop in props.items():
         declared = op.input.model_fields.get(name)
         kind, choices = _field_type(prop, defs)
         fields.append(
             {
                 "name": name,
                 "type": kind,
-                "required": name in required,
+                "required": name not in optional,
                 "description": (declared.description if declared else None)
                 or prop.get("description", ""),
                 "choices": choices,
+                "by_id": by_id(name, props, optional),
             }
         )
     return fields

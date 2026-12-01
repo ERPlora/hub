@@ -4,10 +4,12 @@ import gettext
 import json
 from pathlib import Path
 
+import pytest
 from django.apps import apps
 from django.utils import translation
 
 from apps.table import queries, schemas, services
+from apps.table.queries.lookups import SESSION_AMBIGUOUS
 from apps.table.models import (
     Hold,
     SessionMove,
@@ -152,3 +154,16 @@ def test_an_error_message_follows_the_language_of_the_request(client, make_user)
     )
     assert response.status_code == 404
     assert response.json()["error"]["message"] == "Esa zona no existe en este negocio."
+
+
+@pytest.mark.parametrize(
+    ("message", "values", "language", "said"),
+    [
+        (SESSION_AMBIGUOUS, {"number": "4", "count": 1}, 'es', 'La mesa 4 tiene 1 cuenta abierta: di cuál.'),
+        (SESSION_AMBIGUOUS, {"number": "4", "count": 2}, 'es', 'La mesa 4 tiene 2 cuentas abiertas: di cuál.'),
+        (SESSION_AMBIGUOUS, {"number": "4", "count": 2}, 'en', 'Table 4 has 2 open checks: say which one.'),
+    ],
+)
+def test_a_count_is_said_in_the_singular_or_the_plural(message, values, language, said):
+    with translation.override(language):
+        assert message % values == said

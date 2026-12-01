@@ -12,7 +12,7 @@ from django.core.files.base import ContentFile
 from django.core.files.storage import storages
 from django.core.validators import validate_email
 from django.db import IntegrityError
-from django.utils.translation import gettext, pgettext_lazy
+from django.utils.translation import gettext, npgettext_lazy, pgettext_lazy
 from live.assistant import choice_label
 from live.context import OperationContext
 from live.errors import InvalidPayload
@@ -48,7 +48,7 @@ ASK_AGAIN = pgettext_lazy("pin pad", "Ask again after inactivity")
 UNTIL_SIGNING_OUT = pgettext_lazy("pin pad", "Until signing out")
 MINUTES = pgettext_lazy("pin pad", "%(n)s min")
 PIN_DIGITS = pgettext_lazy("pin pad", "PIN digits")
-DIGITS = pgettext_lazy("pin pad", "%(n)s digits")
+DIGITS = npgettext_lazy("pin pad", "%(n)s digit", "%(n)s digits", "n")
 
 
 def _pin_pad_summary(ctx: OperationContext, arguments: dict, fields: list[dict]) -> list[dict]:

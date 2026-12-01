@@ -84,7 +84,7 @@ class SpecialDayRefIn(Schema):
         None, title=T_SPECIAL_DAY, description=D_SPECIAL_DAY_ID, json_schema_extra=A_SPECIAL_DAY
     )
     special_day: Reference | None = Field(
-        None, validate_default=True, description=D_SPECIAL_DAY_REF
+        None, validate_default=True, description=D_SPECIAL_DAY_REF, json_schema_extra={"name_of": "id"}
     )
 
     @field_validator("special_day")

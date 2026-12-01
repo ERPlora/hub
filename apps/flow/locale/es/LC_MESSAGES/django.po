@@ -336,8 +336,11 @@ msgstr "Algo ha fallado al hacer «%(name)s», así que ha parado. No se ha guar
 msgid "It was started by something its own steps did, so it stopped before doing anything."
 msgstr "La arrancó algo que hicieron sus propios pasos, así que ha parado antes de hacer nada."
 
-msgid "A chain of %(count)s automations started it, more than the %(max)s allowed, so it stopped before doing anything."
-msgstr "La arrancó una cadena de %(count)s automatizaciones, más de las %(max)s permitidas, así que ha parado antes de hacer nada."
+msgid "A chain of %(count)s automation started it, more than the %(max)s allowed, so it stopped before doing anything."
+msgid_plural "A chain of %(count)s automations started it, more than the %(max)s allowed, so it stopped before doing anything."
+msgstr[0] "La arrancó una cadena de %(count)s automatización, más de las %(max)s permitidas, así que ha parado antes de hacer nada."
+msgstr[1] "La arrancó una cadena de %(count)s automatizaciones, más de las %(max)s permitidas, así que ha parado antes de hacer nada."
+msgstr[2] "La arrancó una cadena de %(count)s automatizaciones, más de las %(max)s permitidas, así que ha parado antes de hacer nada."
 
 msgid "Its “Only when…” can no longer be read, so it did not go on. Open it, check “Only when…” and save it again."
 msgstr "Ya no se puede leer su «Solo cuando…», así que no ha seguido. Ábrela, revisa «Solo cuando…» y vuelve a guardarla."
@@ -357,8 +360,11 @@ msgstr "Solo se puede reanudar una ejecución que se paró por un error en uno d
 msgid "This run cannot be resumed: it stopped before doing any step, or would stop there again. Run it again whole."
 msgstr "Esta ejecución no se puede reanudar: se paró antes de hacer ningún paso, o volvería a pararse ahí. Ejecútala de nuevo entera."
 
-msgid "This run can no longer be resumed: it stopped more than %(days)s days ago and no longer keeps what its steps did. Run it again whole."
-msgstr "Esta ejecución ya no se puede reanudar: se paró hace más de %(days)s días y ya no guarda lo que hicieron sus pasos. Ejecútala de nuevo entera."
+msgid "This run can no longer be resumed: it stopped more than %(days)s day ago and no longer keeps what its steps did. Run it again whole."
+msgid_plural "This run can no longer be resumed: it stopped more than %(days)s days ago and no longer keeps what its steps did. Run it again whole."
+msgstr[0] "Esta ejecución ya no se puede reanudar: se paró hace más de %(days)s día y ya no guarda lo que hicieron sus pasos. Ejecútala de nuevo entera."
+msgstr[1] "Esta ejecución ya no se puede reanudar: se paró hace más de %(days)s días y ya no guarda lo que hicieron sus pasos. Ejecútala de nuevo entera."
+msgstr[2] "Esta ejecución ya no se puede reanudar: se paró hace más de %(days)s días y ya no guarda lo que hicieron sus pasos. Ejecútala de nuevo entera."
 
 msgid "That run does not exist in this business."
 msgstr "Esa ejecución no existe en este negocio."
@@ -413,8 +419,11 @@ msgstr "«%(host)s» está dentro de una red privada, así que no se ha llamado.
 msgid "It could not reach “%(host)s”, so it stopped."
 msgstr "No ha podido llegar a «%(host)s», así que se ha parado."
 
-msgid "“%(host)s” did not answer within %(seconds)s seconds, so it stopped."
-msgstr "«%(host)s» no respondió en %(seconds)s segundos, así que se ha parado."
+msgid "“%(host)s” did not answer within %(seconds)s second, so it stopped."
+msgid_plural "“%(host)s” did not answer within %(seconds)s seconds, so it stopped."
+msgstr[0] "«%(host)s» no respondió en %(seconds)s segundo, así que se ha parado."
+msgstr[1] "«%(host)s» no respondió en %(seconds)s segundos, así que se ha parado."
+msgstr[2] "«%(host)s» no respondió en %(seconds)s segundos, así que se ha parado."
 
 msgid "The address of this step is not a plain https address, so it was not called."
 msgstr "La dirección de este paso no es una dirección https normal, así que no se ha llamado."
@@ -620,8 +629,11 @@ msgstr "Dale un valor a «%(field)s» de «%(name)s», o quítalo."
 msgid "The assistant wants to change something in “%(app)s”"
 msgstr "El asistente quiere cambiar algo en «%(app)s»"
 
-msgid "The assistant took its %(n)s turns without finishing, so it stopped."
-msgstr "El asistente ha usado sus %(n)s vueltas sin terminar, así que ha parado."
+msgid "The assistant took its %(n)s turn without finishing, so it stopped."
+msgid_plural "The assistant took its %(n)s turns without finishing, so it stopped."
+msgstr[0] "El asistente ha usado su %(n)s vuelta sin terminar, así que ha parado."
+msgstr[1] "El asistente ha usado sus %(n)s vueltas sin terminar, así que ha parado."
+msgstr[2] "El asistente ha usado sus %(n)s vueltas sin terminar, así que ha parado."
 
 msgid ""
 "The assistant's messages of this month are spent, so it stopped. They come "

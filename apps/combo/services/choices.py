@@ -4,6 +4,7 @@ place, remove it and put them in a new order; and the reaction to a product dele
 from uuid import UUID
 
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext_lazy
 from live.context import OperationContext
 from live.errors import Conflict, NotFound
 from live.operations import operation
@@ -31,7 +32,7 @@ OPTION_EXISTS = _(
     "picked more than once”."
 )
 OPTIONS_EXIST = _("This course already offers %(names)s.")
-TOO_MANY_OPTIONS = _("A course holds %(max)s choices at most.")
+TOO_MANY_OPTIONS = ngettext_lazy("A course holds %(max)s choice at most.", "A course holds %(max)s choices at most.", "max")
 PRODUCT_INACTIVE = _(
     "“%(product)s” is deactivated in Inventory: activate it before putting it in a menu."
 )
@@ -129,7 +130,7 @@ def create_option(ctx: OperationContext, data: OptionIn) -> dict:
     product = _sellable_product(data.product_id, data.product, field)
     if group.options.count() >= MAX_OPTIONS:
         raise Conflict(
-            str(TOO_MANY_OPTIONS) % {"max": MAX_OPTIONS}, code="combo.too_many_options"
+            TOO_MANY_OPTIONS % {"max": MAX_OPTIONS}, code="combo.too_many_options"
         )
     _product_free(group, product, field)
     option = ChoiceOption(
@@ -183,7 +184,7 @@ def bulk_create_options(ctx: OperationContext, data: OptionBulkIn) -> dict:
         )
     if group.options.count() + len(products) > MAX_OPTIONS:
         raise Conflict(
-            str(TOO_MANY_OPTIONS) % {"max": MAX_OPTIONS}, code="combo.too_many_options"
+            TOO_MANY_OPTIONS % {"max": MAX_OPTIONS}, code="combo.too_many_options"
         )
     start = _next_order(group.options)
     for offset, product in enumerate(products):

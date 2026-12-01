@@ -432,7 +432,13 @@ Pasos:
    - **Hacer algo**: «Qué hacer» (una acción de las apps activas, elegida de una lista con buscador:
      «Crear una tarea», «Apuntar una nota en un cliente»…, con el nombre de su app debajo de cada una y
      nunca su código) y «Con esta información»: un campo por cada dato que la acción pide (los
-     obligatorios marcados) y **Añadir información** para los opcionales.
+     obligatorios marcados) y **Añadir información** para los opcionales, cada uno una sola vez. Un registro
+     que la acción toma por su id o por las palabras con que se dice (el proyecto, la tarea superior y la
+     persona que la hace de «Crear una tarea», la tarea de «Completar una tarea», el cliente de una cita, la
+     factura por su número, la sesión de caja) es un solo campo con el nombre de sus palabras («Proyecto»,
+     «Quién la hace», «Tarea», nunca «Id»): lo que se escribe («Marketing») vale como su nombre, su código o
+     su número, y un dato insertado solo que es un id (el cliente del aviso, el que encontró un paso anterior)
+     vale como el registro por su id, sin que el campo cambie de nombre.
    - **Consultar algo**: «Qué consultar» (una consulta de las apps activas, elegida igual: «Buscar
      conversaciones de WhatsApp», con «Bandeja de WhatsApp» debajo), sus datos y «Qué guardar»
      («La primera fila que encuentre, campo a campo» o «Solo cuántas hay»). Si no encuentra nada, la
@@ -606,7 +612,8 @@ Pasos:
    pasos en palabras («Hizo: Crear una tarea», «Encontró 3», «No encontró nada, y siguió», «Esperó 1
    hora», «Se paró aquí porque no se cumplió esto: Total mayor que 10000»), cada uno por lo que hace y nunca
    por su código («Llamar a api.example.com: No ha podido llegar…»). Una llamada a otro sistema o una petición
-   al asistente dice «Llamando a…» mientras sigue y, en cuanto acaba, solo cómo fue.
+   al asistente dice «Llamando a…» mientras sigue y, en cuanto acaba, solo cómo fue. Lo que contestó el asistente se
+   lee con su formato, como en su panel: tablas, listas y citas.
 4. Una parada por error dice qué pasó y, debajo y una sola vez, qué hacer, en tu idioma aunque la
    automatización se guardara en otro («Ha intentado hacer algo que no le has permitido («Crear una
    tarea»), así que ha parado.» y «Abre Permisos y concédele lo que necesita.»), con la acción nombrada
@@ -782,7 +789,9 @@ Pasos:
    una respuesta en «Esperan tu respuesta».» o «…el asistente está en ello»; nunca «terminó bien» de una que
    sigue en marcha. Si vuelve a fallar, en el acto o cuando el otro sistema no responde, «Se reanudó y volvió a
    pararse por un error: …» junto a la ejecución, que se puede reanudar otra vez. En sus pasos queda
-   «Reanudada aquí, desde el paso que había fallado».
+   «Reanudada aquí, desde el paso que había fallado». Si se ejecutó con **Ejecutar ahora** y el editor decía arriba
+   «Se ejecutó y se paró por un error: …», ese aviso se quita en cuanto se reanuda: lo que hace después lo dice el
+   Historial.
 Entra: la ejecución parada por un error (por voz, por su referencia: «reanuda la de bienvenida que falló»). La
 tarjeta del asistente la nombra «Ejecución: Bienvenida · 15 oct 2026, 21:00», como el Historial y con su
 automatización delante, nunca por su código.
@@ -1231,8 +1240,9 @@ Pasos:
    - con «Que lo haga por su cuenta», se hace en el acto, como la automatización, con las mismas comprobaciones
      que su botón en la pantalla; si pide varios a la vez, se hacen todos y se le devuelve lo que pasó con cada uno.
      Anular una reserva o una cita nunca se le ofrece así.
-5. Cuando contesta sin pedir nada más, el historial dice «El asistente ha contestado: «…»» y la ejecución sigue
-   con los pasos de después.
+5. Cuando contesta sin pedir nada más, el historial dice «El asistente ha contestado:» y, debajo, lo que contestó,
+   con el mismo formato que en su panel: tablas, listas, citas y enlaces a pantallas del negocio (BASE-F95). La
+   ejecución sigue con los pasos de después.
 Entra: el encargo, lo que el paso nombra y la automatización tiene concedido, y los datos de la ejecución.
 Sale: lo que contestó al final, después de los cambios, para los pasos de después y en el historial; con «Que me
 lo pregunte», además, la última respuesta de la persona. Lo que consulta o cambia avisa como si lo hiciera la

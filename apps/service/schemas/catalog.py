@@ -24,7 +24,7 @@ from apps.service.schemas.fields import (
     Said,
     ServiceRefIn,
 )
-from apps.tax.schemas.references import A_TAX_CATEGORY
+from apps.tax.schemas.references import A_TAX_CATEGORY, ITS_TAX_CATEGORY
 from base.sensitive import COSTS
 
 #: Services of one bulk create, as the old module (500).
@@ -275,7 +275,7 @@ class ServiceSaleOut(Schema):
     category_id: UUID | None
     category_name: str | None
     tax_category_id: UUID | None
-    tax_category_key: str | None
+    tax_category_key: str | None = Field(json_schema_extra=ITS_TAX_CATEGORY)
     needs_tax_setup: bool
     image: str = Field(
         description="Its image: catalog:<folder>/<name> of the shared library, file:<name> of a photo of its own, "

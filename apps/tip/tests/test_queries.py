@@ -6,7 +6,7 @@ import datetime as dt
 import pydantic
 import pytest
 from live.errors import NotFound
-from django.utils import timezone
+from django.utils import timezone, translation
 
 from apps.tip.models import Tip
 from apps.tip.schemas import TipListIn
@@ -36,6 +36,21 @@ def test_newest_first_with_their_sale_person_and_method(three):
     assert (page.total, page.limit, page.offset) == (3, 50, 0)
     newest = page.rows[0]
     assert (newest.sale_number, newest.member_name, newest.method_name) == (three["sales"][2].number, "", "Card")
+
+
+def test_the_payment_method_is_named_in_the_readers_language_as_sales_names_it(three):
+    with_cash()
+    run("cash_register.settings.update", {"enable_cash_register": False})
+    run("tip.tip.add", {"amount": 50, "pool": True})
+    run("sale.payment_method.create", {"name": "Bizum", "type": "other"})
+    add_tip(70, method="Bizum", sale_id=str(charge(payments=CARD).id))
+    with translation.override("es"):
+        rows = run("tip.tip.list", {}, ctx_for(language="es")).rows
+        sale = run("sale.sale.get", {"sale_id": str(three["sales"][2].id)}, ctx_for(language="es"))
+    assert [(row.amount, row.method_name) for row in rows] == [
+        (70, "Bizum"), (50, "Efectivo"), (300, "Tarjeta"), (200, "Tarjeta"), (100, "Tarjeta"),
+    ]
+    assert rows[2].method_name == sale.payment_method_name
 
 
 def test_a_page_at_a_time_up_to_100():

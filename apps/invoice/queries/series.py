@@ -2,7 +2,7 @@
 with on its first use.
 """
 
-from django.db.models import Exists, F, OuterRef, QuerySet
+from django.db.models import Case, Exists, F, OuterRef, Q, QuerySet
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
@@ -15,7 +15,7 @@ from apps.invoice.platform_series import platform_codes, refuse_platform_series
 from apps.invoice.queries.rows import _page
 from apps.invoice.schemas.series import SeriesDetailOut, SeriesListIn, SeriesPage, SeriesPeekIn, SeriesPeekOut
 from apps.tax.queries.jurisdiction import business_today
-from base.text_search import contains_text
+from base.text_search import contains_text, shown_text
 
 SERIES_NOT_FOUND = _("This numbering series does not exist.")
 
@@ -38,6 +38,13 @@ def series_started(series: InvoiceSeries) -> bool:
     if started is None:
         started = Invoice.objects.filter(series=series).exists()
     return started
+
+
+def shown_series_name() -> Case:
+    """``display_name`` in SQL, in the active language, so that the list searches and sorts by the name it shows."""
+    return shown_text(
+        "name", ((Q(code=code, name=stored), label) for code, (stored, label) in FACTORY_SERIES_NAMES.items())
+    )
 
 
 def series_row(series: InvoiceSeries) -> dict:
@@ -89,11 +96,11 @@ def series_row(series: InvoiceSeries) -> dict:
 )
 def list_series(ctx: OperationContext, params: SeriesListIn) -> dict:
     series = business_series(ctx).annotate(
-        started=Exists(Invoice.objects.filter(series=OuterRef("pk")))
+        started=Exists(Invoice.objects.filter(series=OuterRef("pk"))), shown_name=shown_series_name()
     )
     if params.search:
         text = params.search.strip()
-        series = series.filter(contains_text(text, "code", "name"))
+        series = series.filter(contains_text(text, "code", "name", "shown_name"))
     exact = {
         "code": params.code.strip().upper() if params.code else None,
         "invoice_type": params.invoice_type,
@@ -104,7 +111,8 @@ def list_series(ctx: OperationContext, params: SeriesListIn) -> dict:
     series = series.filter(
         **{field: value for field, value in exact.items() if value is not None}
     )
-    column = F(params.sort).desc() if params.dir == "desc" else F(params.sort).asc()
+    sort = "shown_name" if params.sort == "name" else params.sort
+    column = F(sort).desc() if params.dir == "desc" else F(sort).asc()
     series = series.order_by(column, F("year").desc(), "code", "id")
     return _page(series, params, series_row)
 

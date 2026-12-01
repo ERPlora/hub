@@ -143,7 +143,7 @@ Movimientos (cuántos), Fondo de apertura, Ventas (todas las formas de pago) y, 
 efectivo, Ventas con tarjeta y Ventas con otras formas de pago (esta solo si hubo), Devoluciones,
 Entradas, Salidas, Invitaciones, Esperado, Contado y Diferencia, y las notas de apertura y de cierre. Las
 invitaciones van a su coste: quien no ve los costes las ve «—». Con la app
-Propinas encendida, además, «Propinas en efectivo», «Propinas con tarjeta» y «Propinas pagadas», justo antes
+Propinas encendida, además, «Propinas en efectivo», «Propinas con tarjeta» y «Pago de Propinas», justo antes
 del Esperado (CASH_REGISTER-F18).
 En una sesión abierta Contado y Diferencia salen «—». Debajo, dos tablas, de lo más reciente a lo más
 antiguo, 50 por página y en tarjetas en el móvil: **Movimientos** (Cuándo, Tipo, Importe con su signo,
@@ -651,10 +651,10 @@ Pantalla: Caja, Detalle de la sesión
 Pasos:
 1. Con la app Propinas encendida, alguien anota una propina, la ajusta o la anula.
 2. Sin que nadie teclee nada, la sesión abierta recibe su línea: «Propina» en efectivo o con tarjeta, o
-   «Propinas pagadas» lo que sale en efectivo, con el número de la venta en el concepto.
+   «Pago de Propinas» lo que sale en efectivo, con el número de la venta en el concepto.
 3. En el **Detalle de la sesión**, el resumen las enseña aparte de las ventas, de las entradas y de las salidas:
-   «Propinas en efectivo», «Propinas con tarjeta» (y con otras formas de pago, si las hubo) y «Propinas pagadas».
-   La propina con tarjeta o con otra forma de pago que se rebaja se resta de su línea; «Propinas pagadas» es lo que
+   «Propinas en efectivo», «Propinas con tarjeta» (y con otras formas de pago, si las hubo) y «Pago de Propinas».
+   La propina con tarjeta o con otra forma de pago que se rebaja se resta de su línea; «Pago de Propinas» es lo que
    salió del cajón en efectivo. Con el arqueo ciego, quien no ve el esperado no las ve, como las demás cifras.
    En **Movimientos**, cada una de esas líneas dice «Propinas» como su tipo, no «Entrada» ni «Salida».
 4. Solo el efectivo toca el esperado: la propina en efectivo lo sube (está en el cajón) y la pagada en efectivo
@@ -924,7 +924,7 @@ Los papeles llegan del SaaS con prefijo (`hub_owner`, `hub_admin`, `hub_manager`
   apunta la línea como suya (Propinas, `tip`), que se guarda en `Movement.app`; Caja no la conoce ni la tiene en
   `requires`. `queries/app_lines.py` agrupa esas líneas por app y las nombra con el nombre de la app en el idioma de
   quien lee (`base.system.app_name`): lo que entra, por forma de pago; lo que sale con tarjeta u otra forma de pago,
-  restado de su línea (ningún cajón paga con tarjeta); lo que sale en efectivo, «pagadas». No cuentan en
+  restado de su línea (ningún cajón paga con tarjeta); lo que sale en efectivo, «Pago de …». No cuentan en
   «Entradas» ni en «Salidas», y el esperado es el de siempre (solo el efectivo). Las pantallas no calculan nada:
   el resumen del detalle, su papel y la ventana de cierre pintan `summary.app_lines` tal como llegan
   (`appLineItems` de `frontend/lib/summary.ts`, con `FigureList.vue`), y cada fila de `cash_register.movement.list`

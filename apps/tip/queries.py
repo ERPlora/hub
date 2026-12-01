@@ -13,6 +13,7 @@ from live.errors import Conflict, NotFound
 from live.operations import operation
 
 from apps.sale.models.payment_methods import PaymentMethod
+from apps.sale.queries.payment_methods import method_display_name
 from apps.sale.schemas.fields import EmptyIn
 from apps.staff.models import Member
 from apps.tip.models import Settings, Tip
@@ -140,7 +141,7 @@ def tip_row(tip: Tip) -> dict:
         "member_id": tip.member_id,
         "member_name": tip.member.full_name if tip.member else "",
         "method_id": tip.method_id,
-        "method_name": tip.method_name,
+        "method_name": method_display_name(tip.method_name),
         "method_type": tip.method_type,
         "amount": tip.amount,
         "status": tip.status,

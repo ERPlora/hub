@@ -122,8 +122,7 @@ test('CASH_REGISTER-F03, F13, F05, F06, F09: the windows of a shift, in three si
     await expect(count.locator('[data-testid=cash-register-count-total]')).toBeVisible();
   });
   // With notes counted, «Cancel» asks before throwing the count away (BASE-F05, hub#1234).
-  await count.locator('[data-testid=cash-register-count-cancel]').click();
-  await discardChanges(page);
+  await discardChanges(page, () => count.locator('[data-testid=cash-register-count-cancel]').click());
   await expect(count).toBeHidden();
 
   // F09: the close, with the expected and the difference while typing.

@@ -72,7 +72,8 @@ describe('a line of the history', () => {
     expect(describeLog(thought({}), w)).toBe('Asked the assistant; it answers in a moment.');
     expect(describeLog(thought({ outcome: 'assistant_used', operation: 'task.task.create', ok: true }), w)).toBe('The assistant used “Create a task”.');
     expect(describeLog(thought({ outcome: 'assistant_used', operation: 'task.task.create', ok: false }), w)).toBe('The assistant tried “Create a task”, which did not take it.');
-    expect(describeLog(thought({ outcome: 'assistant_answered', text: 'Done' }), w)).toBe('The assistant answered: “Done”');
+    expect(describeLog(thought({ outcome: 'assistant_answered', text: '| a |\n|---|' }), w)).toBe('The assistant answered:');
+    expect(describeLog(thought({ outcome: 'assistant_answered', text: 'Done' }), words('es'))).toBe('El asistente ha contestado:');
     expect(describeLog(thought({ outcome: 'assistant_proposed', operation: 'task.task.create', until: '2026-10-31T10:00:00Z' }), w)).toMatch(
       /^The assistant wants to “Create a task”: it waits for a yes until /,
     );
@@ -102,29 +103,30 @@ describe('a step that is not an action of the catalog, when it fails (hub#2586)'
 });
 
 describe('the lines of a run', () => {
+  const texts = (log: LogEntry[], w: LogWords): string[] => historyLines(log, w).map((line) => line.text);
   const calling = entry({ step: 's5', kind: 'http', outcome: 'calling', host: 'api.example.com' });
 
   it('says a call once: while it goes on, and then how it went (hub#2586)', () => {
     const w = words();
-    expect(historyLines([calling], w)).toEqual(['Calling api.example.com…']);
-    expect(historyLines([calling, { ...calling, outcome: 'called', status: 201 }], w)).toEqual(['Called api.example.com: it answered 201']);
-    expect(historyLines([calling, entry({ step: 's5', kind: 'http', outcome: 'failed', error: unreachable })], w)).toEqual([
+    expect(texts([calling], w)).toEqual(['Calling api.example.com…']);
+    expect(texts([calling, { ...calling, outcome: 'called', status: 201 }], w)).toEqual(['Called api.example.com: it answered 201']);
+    expect(texts([calling, entry({ step: 's5', kind: 'http', outcome: 'failed', error: unreachable })], w)).toEqual([
       'Call api.example.com: It could not reach “api.example.com”, so it stopped.',
     ]);
   });
 
   it('keeps each try of a resumed call, said by how it went', () => {
-    const lines = historyLines(
+    const lines = texts(
       [calling, entry({ step: 's5', kind: 'http', outcome: 'failed', error: unreachable }), entry({ step: 's5', kind: 'http', outcome: 'resumed' }), calling, { ...calling, outcome: 'called', status: 200 }],
       words(),
     );
     expect(lines).toEqual(['Call api.example.com: It could not reach “api.example.com”, so it stopped.', 'Resumed here, from the step that had failed', 'Called api.example.com: it answered 200']);
   });
 
-  it('drops «it answers in a moment» once the assistant answered', () => {
+  it('drops «it answers in a moment» once the assistant answered, and hands over the answer as it was written (hub#2600)', () => {
     const thinking = entry({ step: 's7', kind: 'assistant', outcome: 'thinking' });
-    expect(historyLines([thinking], words())).toEqual(['Asked the assistant; it answers in a moment.']);
-    expect(historyLines([thinking, { ...thinking, outcome: 'assistant_answered', text: 'Done' }], words())).toEqual(['The assistant answered: “Done”']);
+    expect(historyLines([thinking], words())).toEqual([{ text: 'Asked the assistant; it answers in a moment.' }]);
+    expect(historyLines([thinking, { ...thinking, outcome: 'assistant_answered', text: 'Done' }], words())).toEqual([{ text: 'The assistant answered:', answer: 'Done' }]);
   });
 
   it('never shows an internal code, whatever a step did', () => {

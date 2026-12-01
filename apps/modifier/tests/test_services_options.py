@@ -110,7 +110,7 @@ def test_a_group_holds_at_most_100_options():
     )
     with pytest.raises(Conflict) as error:
         option("Sauces", "One more")
-    assert error.value.code == "modifier.group_full"
+    assert (error.value.code, error.value.message) == ("modifier.group_full", "A group holds at most 100 options.")
 
 
 def test_changing_an_option_keeps_what_is_not_sent():

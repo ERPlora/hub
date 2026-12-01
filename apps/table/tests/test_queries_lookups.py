@@ -49,7 +49,10 @@ def test_a_check_is_named_by_its_table_and_a_split_table_asks_which():
     make_session(table, split_from=first)
     with pytest.raises(Conflict) as refused:
         run("table.session.get", {"table": "4"})
-    assert refused.value.code == "table.session_ambiguous"
+    assert (refused.value.code, refused.value.message) == (
+        "table.session_ambiguous",
+        "Table 4 has 2 open checks: say which one.",
+    )
     with pytest.raises(NotFound) as missing:
         run("table.session.get", {"id": str(uuid.uuid7())})
     assert missing.value.code == "table.session_not_found"

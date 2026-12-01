@@ -229,6 +229,7 @@ class PaymentRefIn(In):
     reference: Said | None = Field(
         None,
         description="The payment's reference (e.g. PAY-20261014-0003), when its id is not known.",
+        json_schema_extra={"name_of": "id"},
     )
 
     @field_validator("reference")

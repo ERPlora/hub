@@ -13,8 +13,8 @@ from apps.staff.models import Member
 from apps.staff.queries.reads import resolve_member
 from base.business import business_zone, zone_name
 
-from .agenda import conflicts_of, load_agenda, verdict_message
-from .booking import MAX_PROFESSIONALS, bookable_members, lines_for, resolve_services
+from .agenda import agenda_for, conflicts_of, load_agenda, verdict_message
+from .booking import MAX_PROFESSIONALS, bookable_members, lines_for, margin_of, resolve_services
 from .business import current_settings, now, read_moment
 from .ownership import sees_whose
 
@@ -70,7 +70,8 @@ def _windows(agenda: engine.Agenda, day: dt.date, *, professional: bool) -> list
         "(by name) or for anybody who does them: each time says which professionals are free, and the day says the "
         "spans the professional works (empty: not that day; without one, the opening hours). It crosses the "
         "opening hours (Schedules), each professional's shift and time off (Staff), blocked time and the appointments "
-        "already booked. for_customer=true when the customer books herself (the minimum notice applies)."
+        "already booked, each with the buffer its services leave after it. for_customer=true when the customer books "
+        "herself (the minimum notice applies)."
     },
 )
 def availability_slots(ctx: OperationContext, data: SlotsIn) -> dict:
@@ -79,15 +80,12 @@ def availability_slots(ctx: OperationContext, data: SlotsIn) -> dict:
     )
     settings = current_settings()
     moment = now()
+    margin = margin_of(services)
     found: dict[dt.datetime, dict] = {}
     for member in members:
-        agenda = load_agenda(
-            ctx,
-            member,
-            data.date,
-            data.date,
-            exclude=(data.exclude_id,),
-            settings=settings,
+        agenda = replace(
+            load_agenda(ctx, member, data.date, data.date, exclude=(data.exclude_id,), settings=settings),
+            margin=margin,
         )
         for slot in engine.slots(
             agenda,
@@ -185,14 +183,7 @@ def availability_check(ctx: OperationContext, data: CheckIn) -> dict:
         line["duration_minutes"] for line in lines_for(member, services)
     )
     end = engine.ends_at(start, minutes)
-    zone = business_zone()
-    agenda = load_agenda(
-        ctx,
-        member,
-        engine.wall(start, zone).date(),
-        engine.wall(end, zone).date(),
-        exclude=(data.exclude_id,),
-    )
+    agenda = replace(agenda_for(ctx, member, start, end, exclude=(data.exclude_id,)), margin=margin_of(services))
     code = engine.verdict(agenda, start, end, now=now(), customer=data.for_customer)
     return {
         "available": code is None,

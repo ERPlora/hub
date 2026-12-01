@@ -8,6 +8,7 @@
 import type { CatalogOut } from '../operations/catalog';
 import type { Condition, Operator, Step, StepKind, Trigger } from '../operations/document';
 import type { FlowOut } from '../operations/flows';
+import { isPath } from './paths';
 
 /** What the editor holds: the automation's name, its switch, its trigger and its steps. */
 export interface FlowDocument {
@@ -36,7 +37,6 @@ export interface DataChoice {
 
 export type DelayUnit = 'minutes' | 'hours' | 'days';
 
-const PATH_RE = /^(input|steps)(\.[A-Za-z_][A-Za-z0-9_]*)+$/;
 const TEMPLATE_RE = /\{\{\s*([^{}]*?)\s*\}\}/g;
 const UNIT_SECONDS: Record<DelayUnit, number> = { days: 86400, hours: 3600, minutes: 60 };
 
@@ -120,10 +120,6 @@ export function patchStep(doc: FlowDocument, index: number, patch: Partial<Step>
 }
 
 // ── Values ─────────────────────────────────────────────────────────────────────────────────────
-
-export function isPath(text: unknown): boolean {
-  return typeof text === 'string' && PATH_RE.test(text);
-}
 
 /** Text the owner typed: a number or a yes/no is meant as one (a leading zero keeps it text). */
 function scalar(text: string): string | number | boolean {

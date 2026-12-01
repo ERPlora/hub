@@ -67,8 +67,7 @@ for (const [width, viewport] of Object.entries(FLOW_VIEWPORTS)) {
         await submit.click();
         await expect(page.locator('[data-testid=cart-checkout-cart-form]')).toContainText('There is already a cart with that session.');
         await expect(page.locator('[data-testid=cart-checkout-cart-form-session] input')).toHaveValue(first);
-        await page.locator('[data-testid=cart-checkout-cart-form-cancel]').click();
-        await discardChanges(page);
+        await discardChanges(page, () => page.locator('[data-testid=cart-checkout-cart-form-cancel]').click());
         await expect(page.locator('[data-testid=cart-checkout-cart-form-submit]')).toBeHidden();
         expect(psql(`select count(*) from cart_checkout_cart where session_token = '${first}'`)).toBe('1');
       });

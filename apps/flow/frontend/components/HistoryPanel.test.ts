@@ -139,6 +139,40 @@ describe('HistoryPanel', () => {
     expect(m.find('flow-run-steps-r1').text()).toContain('Did: Create a task');
   });
 
+  it('paints what the assistant answered with its format, as its panel does: a table, a list and a quote (hub#2600)', async () => {
+    const answer = [
+      'Three customers have «QA» in their name:',
+      '',
+      '| Customer | Stage | Purchases |',
+      '|---|---|---|',
+      '| Carmen Ruiz QA | Active | 2 |',
+      '| Pedro QA | First purchase | 1 |',
+      '',
+      '- Write to [Carmen](/customer/customers) first',
+      '',
+      '> Happy birthday!',
+    ].join('\n');
+    const at = '2026-10-15T10:00:00+02:00';
+    const asked = run('r1', {
+      log: [
+        { step: 's7', kind: 'assistant', outcome: 'thinking', at },
+        { step: 's7', kind: 'assistant', outcome: 'assistant_answered', at, text: answer },
+      ],
+    });
+    const m = await setup([asked]);
+    await click(m.find('flow-run-toggle-r1').element);
+    const steps = m.find('flow-run-steps-r1');
+    expect(steps.text()).toContain('The assistant answered:');
+    expect(steps.findAll('table th').map((cell) => cell.text())).toEqual(['Customer', 'Stage', 'Purchases']);
+    expect(steps.findAll('table tbody tr')).toHaveLength(2);
+    expect(steps.find('li li').text()).toBe('Write to Carmen first');
+    expect(steps.find('blockquote').text()).toBe('Happy birthday!');
+    expect(steps.text()).not.toMatch(/\||---|>/);
+    await click(steps.find('a').element);
+    await settle();
+    expect(m.router.currentRoute.value.path).toBe('/customer/customers');
+  });
+
   it('a call that failed says once what it called and why, never the id of its step (hub#2586)', async () => {
     const call: Step = { id: 's4', kind: 'http', method: 'POST', url: 'https://qa.invalid/notice', headers: {}, body: '', timeout: 5 };
     const why = 'It could not reach “qa.invalid”, so it stopped.';
@@ -203,6 +237,16 @@ describe('HistoryPanel', () => {
     await click(m.find('flow-run-retry-r2').element);
     await settle();
     expect(m.find('flow-run-retry-problem-r2').text()).toBe('This automation is paused: turn it on to run it.');
+  });
+
+  it('tells the editor which run was resumed, so its notice of that run goes; a refused resume tells nothing', async () => {
+    const resumed = run('r2', { status: 'succeeded' });
+    const m = await resumeAnswered([200, resumed]);
+    expect(m.wrapper.emitted('resumed')).toEqual([[resumed]]);
+    m.answerBy({ '/api/flow/runs/retry': [409, { error: { code: 'flow.disabled', message: 'This automation is paused: turn it on to run it.' } }] });
+    await click(m.find('flow-run-retry-r2').element);
+    await settle();
+    expect(m.wrapper.emitted('resumed')).toHaveLength(1);
   });
 
   // The notice says what the resumed run is doing right now, as «Run now» does: a run still calling another system,

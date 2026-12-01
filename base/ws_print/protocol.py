@@ -14,7 +14,8 @@ from django.conf import settings
 from django.db import close_old_connections
 from django.http import HttpRequest
 from django.utils import translation
-from django.utils.translation import gettext, gettext_noop
+from django.utils.functional import Promise
+from django.utils.translation import gettext, gettext_noop, ngettext_lazy
 from live.context import get_builder
 from live.errors import OperationError
 from live.executor import BYE_FRAME, Stream
@@ -37,6 +38,12 @@ PATH = "/ws/print"
 MAX_FRAME_BYTES = 8 * 1024
 #: Seconds a socket may stay silent before saying ``hello``: one that never does is no print host.
 HELLO_TIMEOUT_SECONDS = 15.0
+NO_HELLO = ngettext_lazy("No hello within %(seconds)s second.", "No hello within %(seconds)s seconds.", "seconds")
+FRAME_TOO_LARGE = ngettext_lazy(
+    "A frame of %(size)s byte is over this channel's cap of %(cap)s bytes.",
+    "A frame of %(size)s bytes is over this channel's cap of %(cap)s bytes.",
+    "size",
+)
 #: Close code of a refusal before the handshake: Daphne answers the handshake 403.
 HANDSHAKE_REFUSED = 4403
 #: Close code when the channel itself fails.
@@ -98,7 +105,7 @@ class PrintSocket(HandshakeMixin, AccessMixin, DevicesMixin, WakeMixin, Presence
                 waits = {receiving} if waking is None else {receiving, waking}
                 done, _ = await asyncio.wait(waits, timeout=timeout, return_when=asyncio.FIRST_COMPLETED)
                 if not done:
-                    message = self._t(gettext_noop("No hello within %(seconds)s seconds.")) % {"seconds": HELLO_TIMEOUT_SECONDS}
+                    message = self._said(NO_HELLO, {"seconds": round(HELLO_TIMEOUT_SECONDS)})
                     await self._refuse(Refusal("print.not_ready", message, status=400))
                     return
                 if waking in done:
@@ -193,8 +200,7 @@ class PrintSocket(HandshakeMixin, AccessMixin, DevicesMixin, WakeMixin, Presence
         if size > MAX_FRAME_BYTES:
             raise Refusal(
                 "print.frame_too_large",
-                self._t(gettext_noop("A frame of %(size)s bytes is over this channel's cap of %(cap)s bytes."))
-                % {"size": size, "cap": MAX_FRAME_BYTES},
+                self._said(FRAME_TOO_LARGE, {"size": size, "cap": MAX_FRAME_BYTES}),
                 status=413,
             )
         try:
@@ -354,6 +360,12 @@ class PrintSocket(HandshakeMixin, AccessMixin, DevicesMixin, WakeMixin, Presence
         """``message`` (marked with ``gettext_noop``) in the socket's language, for the async parts."""
         with translation.override(self.language):
             return gettext(message)
+
+    def _said(self, message: Promise, values: dict) -> str:
+        """``message`` (a lazy plural) with ``values``, in the socket's language: formatted before ``str()``, since a
+        plural picks its form from the number in ``values``."""
+        with translation.override(self.language):
+            return str(message % values)
 
     def _invalid(self, message: str, fields: dict | None = None) -> Refusal:
         return Refusal("invalid_payload", message, status=422, fatal=False, fields=fields)

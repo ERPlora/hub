@@ -649,12 +649,11 @@ msgstr ""
 
 #: services/recipient.py:19
 #, python-format
-msgid ""
-"VeriFactu's record holds at most %(max)s characters here: shorten it (on the"
-" customer's card)."
-msgstr ""
-"El registro de VeriFactu admite como mucho %(max)s caracteres aquí: acórtalo"
-" (en la ficha del cliente)."
+msgid "VeriFactu's record holds at most %(max)s character here: shorten it (on the customer's card)."
+msgid_plural "VeriFactu's record holds at most %(max)s characters here: shorten it (on the customer's card)."
+msgstr[0] "El registro de VeriFactu admite como mucho %(max)s carácter aquí: acórtalo (en la ficha del cliente)."
+msgstr[1] "El registro de VeriFactu admite como mucho %(max)s caracteres aquí: acórtalo (en la ficha del cliente)."
+msgstr[2] "El registro de VeriFactu admite como mucho %(max)s caracteres aquí: acórtalo (en la ficha del cliente)."
 
 #: platform_series.py:20
 msgid "erplora.com numbers the ERP and ERPR series: use another series."

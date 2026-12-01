@@ -5,11 +5,11 @@
 // file makes is deleted after it, and the settings, the drawer and the apps it changed go back as they were.
 import { expect, type Page, test } from '@playwright/test';
 
-import { A, api, capture, login, psql, shown, turnOffTurnedOn, turnOnMissing } from './helpers';
+import { A, api, capture, login, psql, shown, signedInSpanish, turnOffTurnedOn, turnOnMissing } from './helpers';
 import { cleanInventory, createProduct } from './inventory-helpers';
 import { chargeByApi, cleanSales, drawerOff, restoreDrawer, stamp } from './sale-helpers';
 import { capturedAtEachSize } from './screen';
-import { ownerPage, rowAction } from './service-helpers';
+import { ownerPage, post, rowAction, VIEWPORTS } from './service-helpers';
 import { pickSelect } from './tax-helpers';
 
 const RUN = stamp();
@@ -131,6 +131,18 @@ test('TIP-F03, TIP-F05, TIP-F06: the manager records a card tip and the pool, ad
       return [adjusted.amount, adjusted.adjust_reason, voided.status, voided.void_reason];
     })
     .toEqual([250, 'The terminal charged 2.50 on top', 'voided', 'Counted twice']);
+});
+
+test('TIP-F03: with the Hub in Spanish, the list names the payment method as «Anotar propina» offers it', async ({ browser }) => {
+  const { context, page } = await signedInSpanish(browser, VIEWPORTS.desktop, '/tip/tips');
+  const sale = await chargeByApi(context, { lines: [{ product: `E2E-TIPS-${RUN}`, quantity: '1' }], payments: [{ method: 'card' }] });
+  const tip = await post<Tip>(context, '/tip/tips', { sale_id: sale.id, method: 'card', amount: 150 });
+  await page.reload();
+  const row = shown(page).locator(`[data-testid=tip-list-row][data-id="${tip.id}"]`).first();
+  await expect(row).toContainText('Tarjeta');
+  await expect(row).not.toContainText('Card');
+  await capturedAtEachSize(page, 'tip-screens-list-es', 'tip-list-row');
+  await context.close();
 });
 
 test('TIP-F01: the owner asks for a tip at the charge and gives the card an amount among its suggestions', async ({ page }) => {

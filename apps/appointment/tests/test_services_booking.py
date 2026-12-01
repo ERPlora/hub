@@ -11,7 +11,20 @@ from live.errors import NotFound
 
 from apps.appointment.models.numbering import Counter
 
-from .conftest import HUB_DB, MONDAY, assign, at, make_customer, make_day, make_settings, make_shift, run, wall
+from .conftest import (
+    HUB_DB,
+    MONDAY,
+    assign,
+    at,
+    make_appointment,
+    make_customer,
+    make_day,
+    make_settings,
+    make_shift,
+    run,
+    wall,
+    with_margin,
+)
 from .write_checks import actions, book, events, refused
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("anytime")]
@@ -155,6 +168,33 @@ def test_the_customer_never_books_on_top_of_another_appointment(salon):
         lambda: book(salon, "10:15", source="online", confirm_overlap=True),
     )
 
+
+
+def test_a_booking_leaves_the_margin_after_the_one_before_and_its_own_before_the_next(salon):
+    with_margin(salon.cut, 15)
+    book(salon, "10:00")
+    refused("appointment.slot_taken", lambda: book(salon, "10:30", source="online"))
+    refused("appointment.slot_taken", lambda: book(salon, "09:30", source="online"))
+    # The front desk may book over it, as over any overlap, once it confirms.
+    refused("appointment.overlap_needs_confirmation", lambda: book(salon, "10:30"))
+    assert book(salon, "10:45", source="online").number
+    assert book(salon, "09:15", source="online").number
+
+
+def test_a_batch_leaves_the_margins_between_its_own_times_and_the_agendas(salon):
+    with_margin(salon.cut, 15)
+    make_settings(allow_overlapping=False)
+    make_appointment(salon.lucia, salon.ana, [salon.colour], at(MONDAY, "17:00"))
+    data = {
+        "customer_id": str(salon.lucia.id),
+        "services": [{"service_id": str(salon.cut.id)}],
+        "staff_id": str(salon.ana.id),
+    }
+    batch = "appointment.appointment.bulk_create"
+    error = refused("appointment.slot_taken", lambda: run(batch, {**data, "starts": [wall(MONDAY, "15:00"), wall(MONDAY, "15:30")]}))
+    assert "15:30" in error.message
+    refused("appointment.slot_taken", lambda: run(batch, {**data, "starts": [wall(MONDAY, "16:30")]}))
+    assert len(run(batch, {**data, "starts": [wall(MONDAY, "15:30"), wall(MONDAY, "16:15")]}).rows) == 2
 
 
 def test_a_batch_books_every_time_or_none(salon):

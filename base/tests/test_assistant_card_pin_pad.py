@@ -98,7 +98,7 @@ def test_the_cards_words_are_the_ones_of_the_pin_pad_card_of_settings(language):
             "again": str(profile.ASK_AGAIN),
             "untilSignOut": str(profile.UNTIL_SIGNING_OUT),
             "minutes": str(profile.MINUTES) % {"n": "{n}"},
-            "six": str(profile.DIGITS) % {"n": 6},
+            "six": profile.DIGITS % {"n": 6},
             "digits": str(profile.PIN_DIGITS),
         }
     assert said == {key: screen[key] for key in said}
@@ -114,3 +114,8 @@ def test_asking_again_after_inactivity_without_its_minutes_is_refused_before_any
     assert shared.invalid_arguments(op, {"pin_policy": "always", "pin_inactivity_minutes": 10}) is None
     assert shared.invalid_arguments(op, {"pin_policy": "per_shift"}) is None
     assert shared.invalid_arguments(op, {"pin_inactivity_minutes": 10}) is None
+
+
+def test_the_digits_of_the_pin_pad_are_said_in_the_singular_or_the_plural():
+    with translation.override("es"):
+        assert [profile.DIGITS % {"n": n} for n in (1, 6)] == ["1 dígito", "6 dígitos"]
