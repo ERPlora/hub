@@ -27,7 +27,7 @@ def test_a_receipt_waits_in_the_queue_of_receipts_with_its_number():
         "pending",
         "receipt",
     )
-    assert queued.document == {**RECEIPT, "locale": "en", "decimals": 2}
+    assert queued.document == STAMPED
     assert (queued.reference, queued.printer_id, queued.copies, queued.created_by) == ("T-000123", None, 1, "tester")
     assert events("printing.job.queued") == [
         {"id": str(queued.id), "usage": "receipt", "printer_id": None, "kind": "document"}
