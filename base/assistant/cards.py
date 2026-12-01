@@ -201,6 +201,13 @@ def _reference(value: Any, prop: dict, words: _Words) -> Any:
     return next((name for name in names if isinstance(name, str) and name.strip()), as_said)
 
 
+def record_name(op: Operation, ctx: OperationContext, value: Any, prop: dict) -> str | None:
+    """The name of the record ``value`` names in ``op``'s answer, as the read its schema marks (``REFERS``) answers it
+    to ``ctx``'s person, as a card names it; ``None`` when it cannot be read."""
+    name = _reference(value, prop, _Words(op, ctx.language, ctx))
+    return name if isinstance(name, str) else None
+
+
 def _names(declared: dict) -> list:
     """The data of the read's answer that name the record, in the order the mark gives them."""
     name = declared.get("name")

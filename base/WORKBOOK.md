@@ -2865,7 +2865,9 @@ Pasos:
      importe que dice va en la moneda y con los decimales que enseñan las pantallas: lo que la ficha de un cliente dice
      «3,60 €» lo cuenta como 3,60 €, nunca como 360,00 €. Una opción de una lista cerrada la dice con el nombre
      que le dan las pantallas en su idioma, nunca con su código: de una clienta recién dada de alta dice que ha quedado en
-     la etapa «Contacto» y con origen «En el local», no «lead» ni «walk_in».
+     la etapa «Contacto» y con origen «En el local», no «lead» ni «walk_in». Una categoría fiscal la dice por su
+     nombre, el de Impuestos, nunca por su clave: de un producto recién dado de alta dice «Restauración — comida», no
+     «restaurant.food».
 Entra: lo que escribe la persona; la conversación entera viaja con cada pregunta (BASE-F102).
 Sale: la pregunta a erplora.com, que la responde y la cuenta en los mensajes del mes (BASE-F104).
 Si falla: sin conexión, con el servicio caído, sin plan o sin mensajes: BASE-F106 y BASE-F104. Si la documentación no
@@ -3186,7 +3188,10 @@ Pasos:
      herramientas son las de ese rol: si le piden algo que ninguna hace, no busca otro camino ni cuenta el estado de otra
      cosa, sino que dice en una frase que no lo tiene disponible aquí, porque su rol no puede o porque esa app no está
      encendida, y quién puede (al empleado, un encargado o el propietario; al encargado, el propietario o un
-     administrador) o en qué pantalla se hace.
+     administrador) o en qué pantalla se hace. Lo que pide existe aunque su rol no lo tenga: si pide una acción de una
+     app encendida que su rol no le deja hacer («Anula mi venta del café solo» a quien su rol dice «No» a anular), el
+     asistente sabe cuál es y no hace otra en su lugar (una devolución por una anulación): dice que su rol no le deja y
+     quién puede, como la pantalla al pulsar el botón, y otra cosa solo la ofrece preguntando.
   2. Esa acción sale con su tarjeta, como cualquier otra, y el asistente avisa antes de que la tarjeta pedirá la
      aprobación de un responsable. Al pulsar «Ejecutar» se abre «Hace falta una aprobación», la misma de la pantalla:
      un responsable toca su cara y teclea su PIN, o pasa su placa, y la acción se hace una vez, con quien la pidió
@@ -4970,7 +4975,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   (Ventas, Caja y Reservas), tal como los contesta esa lectura por `base.assistant.tools.run` y solo si la persona
   puede correrla; una línea corta por dato) y, con `setup`, la lista de `base.setup.status` releída; lo que
   el modelo lee de una herramienta sale de `base.assistant.tools.run`, que llama a `run_tool` de `live` con
-  `zone=business_zone()` y `money`, así que sus horas van en la zona del negocio y no en UTC, y cada importe marcado
+  `ResultWords(zone=business_zone(), money, reference)`, así que sus horas van en la zona del negocio y no en UTC, y cada importe marcado
   como dinero va como lo escriben las pantallas en el idioma de la persona («3,60 €» en español, «€3.60» en inglés:
   lo escribe `base.business.money_text`), en la moneda del objeto que la nombra (`currency`) o en la del negocio,
   nunca en la unidad menor: lo comprueban
@@ -4983,7 +4988,12 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   que el esquema no declara van por herramienta en `assistant_closed_lists_known.json`, que solo encoge),
   `apps/customer/tests/test_assistant_screen_names.py` y `apps/staff/tests/test_assistant_schedule_days.py`; los
   catorce alérgenos los nombra la plataforma (`base.allergens.NAMED`); el paso del asistente de Automatizaciones lo
-  lee igual), `base.assistant.usage` (query), `base.assistant.report`,
+  lee igual); y cada registro que una respuesta nombra por su clave (la categoría fiscal de un producto, de una línea
+  o de un cálculo) lleva bajo `screen_names` el nombre que lee para la persona la misma lectura que la tarjeta
+  (`reference`: `base.assistant.cards.record_name` con la marca `refers` del dato, en Impuestos `ITS_TAX_CATEGORY`, el
+  nombre solo, porque la línea o el cálculo dicen su propio tipo): lo comprueba `base/tests/test_assistant_record_names.py`
+  (todo dato de una respuesta que guarda la clave de un registro que alguna herramienta toma por su `key` lleva la
+  marca o su `<dato>_name` al lado, como `tax_category_name`), `base.assistant.usage` (query), `base.assistant.report`,
   `base.assistant.transcribe` y `base.assistant.speak` (command). Rutas en `base/api/assistant.py` (`/api/assistant/turn`,
   `usage`, `report`, `transcribe`, `speak`): el turno responde en streaming (`text/event-stream`, `turn_response`) a
   **una** petición `fetch` + `ReadableStream` que se cierra al acabar (tramas `text`, `executed`, `confirm`, `usage`,

@@ -14,7 +14,8 @@ import { computed, ref, watch } from 'vue';
 
 import { usePhrasing } from '../composables/usePhrasing';
 import { yesNoOptions } from '../lib/choices';
-import { type ConditionRow, conditionRows, type DataChoice, isPath, OPERATORS, partsToValue, rowsToCondition } from '../lib/document';
+import { type ConditionRow, conditionRows, type DataChoice, OPERATORS, partsToValue, rowsToCondition } from '../lib/document';
+import { isPath } from '../lib/paths';
 import { pathLabel } from '../lib/phrasing';
 import type { CatalogOut } from '../operations/catalog';
 import type { Condition, Operator, Step } from '../operations/document';
