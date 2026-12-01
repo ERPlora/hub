@@ -397,6 +397,30 @@ def test_a_no_to_the_assistants_change_does_nothing_and_cancels_the_run(gateway,
     assert Task.objects.count() == 0
 
 
+def test_a_list_the_model_writes_as_text_is_the_list_the_question_shows_and_the_change_saves(gateway, clock, worker):
+    clock(NOON)
+    flow = manual([step()])
+    gateway.reply(CHAT, json=wants("task__task__create", {"title": "Call Ana", "tags": '["urgent"]'}))
+    gateway.reply(CHAT, json=said("Done"))
+    ran = start(worker, flow)
+    worker()
+    question = Question.objects.get(run_id=ran.id)
+    assert sends(question) == {"title": "Call Ana", "tags": ["urgent"]}
+    worker.request("flow.question.answer", {"id": str(question.id), "approve": True})
+    worker()
+    assert Task.objects.get().tags == ["urgent"]
+
+
+def test_on_its_own_a_list_the_model_writes_as_text_is_saved_as_the_list(gateway, clock, worker):
+    clock(NOON)
+    flow = manual([step(mode="auto")])
+    gateway.reply(CHAT, json=wants("task__task__create", {"title": "Call Ana", "tags": '["urgent"]'}))
+    gateway.reply(CHAT, json=said("Done"))
+    start(worker, flow)
+    worker()
+    assert Task.objects.get().tags == ["urgent"]
+
+
 def test_on_its_own_it_does_the_change_as_the_automation_and_goes_on(gateway, clock, worker):
     clock(NOON)
     flow = manual([step(mode="auto")])
