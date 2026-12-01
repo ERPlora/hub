@@ -4,8 +4,8 @@
 import { expect, test } from '@playwright/test';
 
 import { madridToday } from './assistant-setup';
-import { A, api, login, shown } from './helpers';
-import { cleanInvoices, flowShots, invoiceOf, issuedIds, openDialog, readyToInvoice } from './invoice-helpers';
+import { A, api, shown } from './helpers';
+import { cleanInvoices, flowShots, invoiceOf, issuedIds, openManualInvoice, readyToInvoice } from './invoice-helpers';
 import { stamp } from './sale-helpers';
 
 const RUN = stamp();
@@ -27,11 +27,7 @@ test.beforeAll(async ({ browser }) => {
 test.afterAll(() => cleanInvoices());
 
 test('INVOICE-F03 and F11: a series of last year is still offered once this year has opened another, and numbers this year', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await login(page, A, '/invoice/invoices');
-  await shown(page).locator('[data-testid=invoice-list-add]').click();
-  const dialog = openDialog(page, 'invoice-create');
-  await expect(dialog).toBeVisible();
+  const dialog = await openManualInvoice(page);
   await dialog.locator('[data-testid=invoice-create-series]').click();
   const popover = page.locator('ion-popover.select-popover');
   const option = (label: string) => popover.locator('ion-radio').filter({ hasText: label });

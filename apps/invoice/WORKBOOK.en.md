@@ -192,9 +192,9 @@ registered or too many attempts), with "Retry" except when the code opens nothin
 from the server, "The ticket could not be loaded. Try again.".
 
 #### New manual invoice
-<!-- from WORKBOOK.md sha256:ec623635a3d2 -->
-Window with the "Series" (the active ones of the year that issue F1 or F2; at first, the default one or
-FACT), the "Date" (today at first; the calendar does not offer a later day), the "Due date" (empty at first; not
+<!-- from WORKBOOK.md sha256:1c58167f1130 -->
+Window with the "Series" (each series that issues F1 or F2, once, while the row of its latest year is active; at
+first, the year's default one or FACT), the "Date" (today at first; the calendar does not offer a later day), the "Due date" (empty at first; not
 before the date), the customer search of Customers, "Customer", "Customer tax ID", "Address", "Country", "Notes" and
 the lines: "Description", "Qty" (1 at first; it takes decimals), "Price" (without tax, in the business's
 currency and with its decimals; its symbol or its code around the figure do not count, as in 12,50 zł)

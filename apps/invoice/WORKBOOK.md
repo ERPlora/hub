@@ -186,7 +186,8 @@ registrar o demasiados intentos), con «Reintentar» salvo cuando el código no 
 del servidor, «No se pudo cargar el tique. Inténtalo de nuevo.».
 
 #### Nueva factura manual
-Ventana con la «Serie» (las activas del año que emiten F1 o F2; de entrada, la predeterminada o FACT),
+Ventana con la «Serie» (cada serie que emite F1 o F2, una vez, mientras la fila de su último año esté activa; de
+entrada, la predeterminada del año o FACT),
 la «Fecha» (hoy de entrada; el calendario no deja elegir un día posterior), el «Vencimiento» (vacío de entrada; no
 antes que la fecha), el buscador de clientes de Clientes, «Cliente», «NIF cliente», «Dirección», «País», «Notas» y las
 líneas: «Descripción», «Cant.» (1 de entrada; admite decimales), «Precio» (sin impuesto, en la moneda del negocio y con sus decimales; su símbolo o su código alrededor de la
