@@ -362,7 +362,7 @@ async function queued(): Promise<boolean> {
 <style>
 ion-modal.pos-prebill {
   --width: min(94vw, 30rem);
-  --height: min(90vh, 44rem);
+  --height: min(90%, 44rem);
   --border-radius: 16px;
 }
 @media (max-width: 820px) {

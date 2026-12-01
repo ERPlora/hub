@@ -298,7 +298,7 @@ BASE-F114 (ERPlora's staff recovers from a separate copy the appointments the bu
 booking; a deleted one comes back the same, APPOINTMENT-F11)
 
 ### APPOINTMENT-F02 See which times are still free
-<!-- from WORKBOOK.md sha256:418f5fd22de3 -->
+<!-- from WORKBOOK.md sha256:21a8dfcba859 -->
 Status: done
 Actor: employee, assistant, customer
 Screen: Agenda (new appointment and editing)
@@ -315,7 +315,8 @@ Steps:
    professional's shift and outside their time off (Staff), with no block and no other appointment of
    theirs; with overlaps allowed, a taken time also shows. The appointment can end exactly at closing time.
 3. Each appointment leaves its **buffer** free after it: the largest of its services, once even when it has several
-   (a new service takes the one in "Default buffer time (min)" of Services → Settings). The time offered also leaves
+   (the "Buffer after (min)" of each service, in its form in Services; a new one that does not give it takes the one
+   in "Default buffer time (min)" of Services → Settings). The time offered also leaves
    its own before the next appointment: with a 15-minute buffer, after an appointment from 10:00 to 10:30 the first
    free time is 10:45. The buffer only keeps other appointments away: it does not have to fit in the opening hours,
    a block does not cut it and it is not drawn in the agenda. Booking, moving or bringing back an appointment is
@@ -340,7 +341,7 @@ If it fails: "The free times could not be loaded. You can still pick a time." wi
 professional. You can still pick a time.". If they do not work that day: "Pablo Serrano does not work on Thursday,
 November 26." and "Pick another day or another professional.", with no times and no **Enter another time**,
 because any time of that day would be refused when saving.
-Involved: SCHEDULE-F11, STAFF-F16, SERVICE-F33
+Involved: SCHEDULE-F11, STAFF-F16, SERVICE-F33, SERVICE-F02
 
 ### APPOINTMENT-F03 Confirm a pending appointment
 <!-- from WORKBOOK.md sha256:f495da635756 -->
