@@ -30,6 +30,13 @@ import { STACK } from './stack';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
+/** The zone of the businesses the specs use, as a business's own devices have it. On a machine in another zone (the
+ * CI's runners are in UTC) the screens say so, and the specs would read a notice they never expected; the specs' own
+ * clock goes with it, so a date they work out is the one the browser shows. A spec about a device elsewhere sets its
+ * own `timezoneId`. */
+const BUSINESS_ZONE = 'Europe/Madrid';
+process.env.TZ = BUSINESS_ZONE;
+
 /** `20261013-220531-123-4242`: local time to the millisecond and the runner's pid. */
 function newRunId(now: Date): string {
   const pad = (n: number, width = 2) => String(n).padStart(width, '0');
@@ -58,6 +65,7 @@ export default defineConfig({
     headless: process.env.E2E_HEADED !== '1',
     launchOptions: { slowMo: process.env.E2E_HEADED === '1' ? 150 : 0 },
     viewport: { width: 1280, height: 860 },
+    timezoneId: BUSINESS_ZONE,
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
   },
