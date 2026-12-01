@@ -13,6 +13,7 @@ from django.apps import apps
 from django.utils import translation
 from live.assistant import description
 from live.context import OperationContext
+from live.errors import PermissionDenied
 from live.operations import get
 
 from base import activation
@@ -136,6 +137,13 @@ def test_an_app_already_off_goes_through_the_check_as_turning_it_off_changes_not
     in_country("ES")
     set_rows(**dict.fromkeys(activation.needs(["verifactu"], activation.module_graph()), "on*"))
     assert run("base.app.check_disable", ADMIN, app="verifactu") == {"id": "verifactu", "name": "VeriFactu"}
+
+
+def test_only_who_may_turn_apps_off_reads_why_one_refuses():
+    in_country("ES")
+    with_verifactu_on()
+    with pytest.raises(PermissionDenied):
+        run("base.app.check_disable", {"base.view_home"}, app="verifactu")
 
 
 def test_each_business_checks_turning_off_by_its_own_country(hub_b):
