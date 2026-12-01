@@ -8,11 +8,17 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 import { A, api, capture, horizontalOverflow, login, psql, saveSessionForTheSweep, shown, turnOffTurnedOn, turnOnMissing } from './helpers';
 import { forgetSessions, freshSession } from './cash-session-helpers';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
-import { addToTill, cleanSales, stamp, VIEWPORTS } from './sale-helpers';
+import { addToTill, cleanSales, stamp } from './sale-helpers';
 import { rowAction } from './service-helpers';
 
 const RUN = stamp();
 const TIP = /^(Tip|Propina) /;
+/** A low phone, an Android tablet upright and a desk. */
+const SIZES = [
+  { width: 375, height: 667 },
+  { width: 820, height: 1180 },
+  { width: 1440, height: 900 },
+];
 
 interface Method {
   id: string;
@@ -97,11 +103,11 @@ async function newestTip(page: Page): Promise<Tip> {
 }
 
 async function atEachSize(page: Page, name: string, look: Locator): Promise<void> {
-  for (const size of VIEWPORTS) {
-    await page.setViewportSize({ width: size.width, height: size.height });
+  for (const size of SIZES) {
+    await page.setViewportSize(size);
     await look.scrollIntoViewIfNeeded();
-    expect(await horizontalOverflow(page), `${name} at ${size.label}`).toBe(0);
-    await capture(page, `${name}-${size.label}`);
+    expect(await horizontalOverflow(page), `${name} at ${size.width}x${size.height}`).toBe(0);
+    await capture(page, `${name}-${size.width}x${size.height}`);
   }
   await page.setViewportSize({ width: 1440, height: 900 });
 }
@@ -154,7 +160,7 @@ test('CASH_REGISTER-F18 and Tips: the open session shows both tips apart and Tip
   const tips = shown(page).locator('[data-testid^="cash-register-summary-tip-"]');
   await expect(tips.filter({ hasText: /(in cash|en efectivo)/ })).toContainText(/2[.,]00/);
   await expect(tips.filter({ hasText: /(by card|con tarjeta)/ })).toContainText(/1[.,]50/);
-  await capture(page, 'sale-receipt-tip-cash-session-1440');
+  await capture(page, 'sale-receipt-tip-cash-session-1440x900');
 
   await page.goto(`${A}/tip/tips`);
   for (const tip of [charged.card!, charged.cash!]) {
@@ -162,5 +168,5 @@ test('CASH_REGISTER-F18 and Tips: the open session shows both tips apart and Tip
     await expect(row).toContainText(tip.sale_number);
     await expect(row).toContainText(tip.amount === 150 ? /1[.,]50/ : /2[.,]00/);
   }
-  await capture(page, 'sale-receipt-tip-tips-1440');
+  await capture(page, 'sale-receipt-tip-tips-1440x900');
 });
