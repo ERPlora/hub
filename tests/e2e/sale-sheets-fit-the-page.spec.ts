@@ -5,9 +5,10 @@
 // view, under the address bar, with the largest interface size and at the fleet's sizes, with a screenshot at each.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, capture, shown, untilStill } from './helpers';
+import { capture, shown, untilStill } from './helpers';
 import type { Product } from './inventory-helpers';
-import { cleanTill, dishForTheTill, stamp, tillIn, TILL_LANGUAGES } from './sale-helpers';
+import { cleanTill, dishForTheTill, stamp, TILL_LANGUAGES } from './sale-helpers';
+import { tillOnChromeTablet } from './sale-tablet-helpers';
 import { CHROME_LANDSCAPE, expectWindowFitsAt, expectWindowOnScreen, FIT_SIZES, underAddressBar, type WindowFit, windowFit } from './screen';
 
 const RUN = stamp();
@@ -87,9 +88,7 @@ for (const till of TILL_LANGUAGES) {
   test(`SALE-F01, F16, F21 (${till.name}): the till's sheets fit a low screen with their ✕ and their buttons on view`, async ({
     browser,
   }) => {
-    const context = await browser.newContext({ baseURL: A, locale: till.locale, viewport: { width: CHROME_LANDSCAPE.width, height: CHROME_LANDSCAPE.withoutBar } });
-    const page = await context.newPage();
-    await tillIn(page, context, till.lang);
+    const { context, page } = await tillOnChromeTablet(browser, till);
     await shown(page).locator(`[data-testid=pos-product-${dish.id}]`).click();
 
     for (const sheet of SHEETS) {
