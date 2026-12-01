@@ -2,7 +2,8 @@
 // (journey-screens.ts), in Spanish and with names as long as real ones (text-fits-seed.ts), at the three sizes, reads
 // its texts whole (text-cut.ts): no text cut by its box with no title to read it whole, no short word split over two
 // lines. Any text cut fails, with a screenshot of where it showed. The walk of every screen runs every night with the rest of the e2e; the browser smoke, which
-// stops a merge, runs the agenda «By professional», day and week, which sits behind a switch of its screen.
+// stops a merge, runs the agenda «By professional», day and week, which sits behind a switch of its screen. On the day,
+// each appointment says whole who and what, there and then: a title that gives it whole is not enough.
 // Every step that waits on the browser has a time limit (within-time.ts): a page that never answers fails its test.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
@@ -23,11 +24,16 @@ const LOADING = ['ion-spinner', 'ion-loading', 'ion-skeleton-text', '[aria-busy=
   .map((selector) => `${selector}:visible`)
   .join(', ');
 
-/** The screens behind a switch: the agenda's «By professional», by day and by week, on the booked day. */
-const SWITCHED = [
-  { screen: 'agenda · by professional · day', open: ['appointment-toolbar-view-staff', 'appointment-toolbar-span-day'] },
+/** The screens behind a switch: the agenda's «By professional», by day and by week, on the booked day. `whole`: what
+ *  must read whole on the screen itself, «…» or not. */
+const SWITCHED: ReadonlyArray<{ screen: string; open: string[]; whole?: string }> = [
+  {
+    screen: 'agenda · by professional · day',
+    open: ['appointment-toolbar-view-staff', 'appointment-toolbar-span-day'],
+    whole: '[data-testid=appointment-grid-appointment]',
+  },
   { screen: 'agenda · by professional · week', open: ['appointment-toolbar-view-staff', 'appointment-toolbar-span-week'] },
-] as const;
+];
 
 /** How long a step that waits on the browser may take: a navigation, a scan of the page, a screenshot. */
 const STEP_MS = 30_000;
@@ -45,7 +51,7 @@ const described = (seen: Seen): string => `${seen.screen} · ${seen.size} · ${s
 const snapName = (seen: Seen): string => `text-fits-${seen.screen.replace(/[^a-z0-9]+/gi, '-')}-${seen.size}`;
 
 /** The texts cut on the screen on view at each size, a screenshot of each size that cuts one. */
-async function measured(page: Page, screen: string): Promise<Seen[]> {
+async function measured(page: Page, screen: string, whole?: string): Promise<Seen[]> {
   const out: Seen[] = [];
   for (const size of SIZES) {
     const where = `${screen} at ${size.label}`;
@@ -55,7 +61,7 @@ async function measured(page: Page, screen: string): Promise<Seen[]> {
     await expect(shown(page), `${where} on view`).not.toHaveClass(/ion-page-invisible/, { timeout: 20_000 });
     await expect(page.locator(LOADING), `${where} still loading`).toHaveCount(0, { timeout: 20_000 });
     await withinTime(`settling ${where}`, settled(page), STEP_MS);
-    const cuts = (await withinTime(`the scan of ${where}`, cutTexts(page), STEP_MS)).map((cut) => ({ screen, size: size.label, ...cut }));
+    const cuts = (await withinTime(`the scan of ${where}`, cutTexts(page, whole), STEP_MS)).map((cut) => ({ screen, size: size.label, ...cut }));
     if (cuts.length) await withinTime(`the screenshot of ${where}`, capture(page, snapName(cuts[0])), STEP_MS);
     out.push(...cuts);
   }
@@ -73,7 +79,7 @@ async function agendaCuts(page: Page): Promise<Seen[]> {
     await page.setViewportSize(SIZES[0]);
     await opened(page, addressOf('/appointment/agenda'));
     for (const testid of switched.open) await page.locator(`[data-testid=${testid}]:visible`).click({ timeout: STEP_MS });
-    seen.push(...(await measured(page, switched.screen)));
+    seen.push(...(await measured(page, switched.screen, switched.whole)));
   }
   return seen;
 }

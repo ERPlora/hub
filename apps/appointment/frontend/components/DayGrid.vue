@@ -7,6 +7,7 @@
 // finger holds it 400 ms first, as Vagaro asks, so a scroll moves nothing). A drag snaps to the slot interval, lands in
 // the column under the pointer, never in the past or outside the window, and only what may still move drags; the
 // server decides.
+import { InlineFeedback } from '@erplora/ui/components';
 import type { OutputOf } from '@erplora/ui/sdk';
 import { computed, ref } from 'vue';
 
@@ -251,13 +252,13 @@ const label = (row: AppointmentRow): string =>
     class="day-grid"
     data-testid="appointment-grid"
   >
-    <p
+    <InlineFeedback
       v-if="keptMessage"
-      class="day-grid__kept"
+      tone="warning"
       data-testid="appointment-grid-kept"
     >
       {{ keptMessage }}
-    </p>
+    </InlineFeedback>
     <div
       ref="scroller"
       class="day-grid__scroller"
@@ -366,17 +367,18 @@ const label = (row: AppointmentRow): string =>
 </template>
 
 <style scoped>
-.day-grid__kept {
-  margin: 0 0 8px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--ion-color-warning, #ffc409) 18%, transparent);
-  font-size: 0.88rem;
+.day-grid {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 22rem;
 }
-/* Scrolls in its own box, the names and hours in view; `dvh`, as `vh` in a tablet's Chrome counts the address bar. */
+/* The height the page's `fill` stack leaves; it scrolls inside, with the professionals' names and the hours in view. */
 .day-grid__scroller {
+  flex: 1 1 0;
+  min-height: 0;
   overflow: auto;
-  max-height: max(22rem, calc(100dvh - 15rem));
   border: 1px solid var(--ion-border-color, #e7e2d6);
   border-radius: 10px;
 }

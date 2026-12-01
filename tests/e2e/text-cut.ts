@@ -5,7 +5,8 @@
 //   an axis frees the text on that axis: the person scrolls to it.
 // - Ellipsis: the box that cuts is the text's own block with `text-overflow: ellipsis`, or its line clamp cuts the
 //   lines, and nothing gives the text whole: no `title` around it that holds it, and it is not the value an
-//   `ion-select` shows (opening it shows the options whole).
+//   `ion-select` shows (opening it shows the options whole). Inside what a screen must show whole (`whole`, such as
+//   an appointment of the agenda), a title does not make it whole: the person has to read it there.
 // - Split word: a run of 2 to 12 letters, in a token of at most 16 characters, over two lines (a long token such as an
 //   address may break anywhere; so may a box with `word-break: break-all`, `line-break: anywhere` or `hyphens: auto`).
 import type { BrowserContext, Page } from '@playwright/test';
@@ -28,13 +29,14 @@ export async function measureInOneFont(context: BrowserContext): Promise<void> {
   });
 }
 
-/** Every text of the page that a person cannot read whole, once per box and text. */
-export function cutTexts(page: Page): Promise<CutText[]> {
-  return page.evaluate(scan);
+/** Every text of the page that a person cannot read whole, once per box and text; inside the elements that match
+ *  `whole`, also a text shortened with a title that gives it whole. */
+export function cutTexts(page: Page, whole = ''): Promise<CutText[]> {
+  return page.evaluate(scan, whole);
 }
 
 /** Runs in the page: it can only use what it declares. */
-function scan(): CutText[] {
+function scan(whole: string): CutText[] {
   interface Edges {
     l: number;
     t: number;
@@ -135,6 +137,7 @@ function scan(): CutText[] {
   };
   /** Whether a text that ends in «…» is given whole: a title around it, or it is the value an ion-select shows. */
   const readable = (node: Text, text: string): boolean => {
+    if (whole && node.parentElement?.closest(whole)) return false;
     for (let el = above(node); el; el = above(el)) {
       if (words(el.getAttribute('title') ?? '').includes(text)) return true;
       const part = el.getAttribute('part') ?? '';
