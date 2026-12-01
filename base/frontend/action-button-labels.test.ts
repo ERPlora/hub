@@ -3,8 +3,8 @@
 // and a datum (an amount, a count) stays beside its icon. This guard reads the templates of base and of every app:
 // an `ion-button` that paints text beside an icon fails unless it is listed below with why, and so does an exception
 // that is no longer there (the list only shrinks). A button that is only its icon carries its name (`aria-label`) and
-// its `title`, and puts the icon in `slot="icon-only"`, which is what gives it the common square to hit (one that sizes
-// its own square is listed with why).
+// its `title`, and puts the icon in `slot="icon-only"`, which the shared theme of `@erplora/ui` makes the common square
+// to hit (one that sizes its own square is listed with why).
 import { readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
@@ -247,14 +247,6 @@ describe('guardrail: an action button whose icon says it alone shows the icon al
   it('every button of base or of an app that is only its icon is named and squared', async () => {
     expect(await findingsByApp(hubFrontends({ ui: false }), unnamedIconButtons), NAMED_SQUARE).toEqual({});
   }, NO_CLOCK);
-
-  it('a button that is only its icon is at least 36 px square with a mouse, and 44 px on a touch screen or a phone', () => {
-    const css = readFileSync(join(HUB, 'frontend', 'icon-buttons.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-    const square = (size: number) => `ion-button\\.button-has-icon-only {\\s*min-width: ${size}px;\\s*min-height: ${size}px;\\s*}`;
-    expect(css).toMatch(new RegExp(`^\\s*${square(36)}`));
-    expect(css).toMatch(new RegExp(`@media \\(pointer: coarse\\), \\(max-width: 640px\\) {\\s*${square(44)}\\s*}`));
-    expect(readFileSync(join(HUB, 'frontend', 'main.ts'), 'utf8')).toMatch(/^import '\.\/icon-buttons\.css';$/m);
-  });
 
   it('every exception is still there: the lists only shrink', () => {
     const buttonsOf = (entry: string) => {
