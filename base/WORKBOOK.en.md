@@ -2129,7 +2129,7 @@ Steps:
      switches to the business's; on the others it is the language they were entered with or the last one chosen
      there.
   5. If they ask the assistant for it ("switch me to English"), the card says only what they asked for, with the name
-     of its datum ("Language: English", "Interface scale: 110%"; what goes back to the business's, by its name: "The
+     of its datum ("Language: English", "Interface size: 110%"; what goes back to the business's, by its name: "The
      business's language"). On confirming it only that changes, and
      the theme, the palette and the size they did not name stay as they were. The new language applies just as from the
      selector: the open application switches to it without reloading, and stays in it on reloading or opening it again,
@@ -3087,7 +3087,7 @@ Steps:
      records by their names); each datum after it, and a figure, an amount, a yes or a no or a value of a closed list in
      first place, carries the name of its datum in front, the same as on its screen, because alone it does not say what
      it is: "Change in Services: Highlights · Minimum price: €65.00", never "Highlights · €65.00", which reads the same
-     as its price; "Change in My profile: Interface scale: 110%" and "Change in Time clock: Allowed radius (m): 50 m",
+     as its price; "Change in My profile: Interface size: 110%" and "Change in Time clock: Allowed radius (m): 50 m",
      never a bare "110%" or "50 m", which do not say what changes; "Create in Sales & POS: Misc · Tax category: Product — generic · 21% · Position: 0"; "Open in Tables: Table: 4 ·
      Guests: 3". An amount, every datum its app declares as money, shows
      in the business's currency (never in cents), also inside a datum that groups others, and the assistant
