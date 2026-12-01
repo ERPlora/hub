@@ -70,6 +70,7 @@ describe('the value of a record said two ways', () => {
     expect(paramsWith(CREATE_TASK, params, { name: 'project', value: 'steps.s1.name' })).toEqual({ title: 'Hi', project: 'steps.s1.name' });
     expect(paramsWith(CREATE_TASK, params, { name: 'project', value: 'input.paid' })).toEqual({ title: 'Hi', project: 'input.paid' });
     expect(paramsWith(COMPLETE_TASK, { task: '' }, { name: 'task', value: 'Call the bank' })).toEqual({ task: 'Call the bank' });
+    expect(paramsWith(CREATE_TASK, params, { name: 'project', value: 'vip_id' })).toEqual({ title: 'Hi', project: 'vip_id' });
   });
 
   it('goes back to its words when the id is taken out, and never keeps the two', () => {
