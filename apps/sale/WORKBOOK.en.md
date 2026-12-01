@@ -300,7 +300,7 @@ or chosen has not been saved: "Keep editing" keeps it and "Discard changes" clos
 With the window as it opened, Back closes it without asking (BASE-F05).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:f68cc86f0cbe -->
+<!-- from WORKBOOK.md sha256:457b17c198db -->
 
 | ID | Flow | Vertical | Status |
 |---|---|---|---|
@@ -342,7 +342,7 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 | SALE-F36 | Prepare the quick notes | common | done |
 | SALE-F37 | Add a payment method (Bizum, bank transfer…) | common | done |
 | SALE-F38 | Sell a service from Services | hair salon | done |
-| SALE-F39 | Charge with what another app adds (the tip) | common | partial — what is added to each payment when splitting and on the Sale document are missing |
+| SALE-F39 | Charge with what another app adds (the tip) | common | partial — what is added to each payment when splitting is missing |
 | SALE-F40 | See a dish's allergens when ordering it | common | done |
 | SALE-F41 | Mark the customer's allergy on a line | restaurant | done |
 | SALE-F42 | Choose the modifiers of a dish in a menu | restaurant | done |
@@ -1195,7 +1195,7 @@ be read, "Unavailable".
 Involved: STAFF-F21, BASE-F06, BASE-F07, BASE-F08, BASE-F119, SALE-F27, SERVICE-F21, SERVICE-F24
 
 ### SALE-F29 See and reprint a sale's document
-<!-- from WORKBOOK.md sha256:b299e5b0a8e5 -->
+<!-- from WORKBOOK.md sha256:9bb7183177f5 -->
 Status: done
 Vertical: common
 Actor: employee (of their sales), manager (of all of them)
@@ -1209,7 +1209,7 @@ Steps:
    name and the rest the address. On an invoice, under "Customer", its tax ID and its address. Then, the number Invoicing gave it when charging ("Invoice FACT-2026-000012", "Receipt TICKET-2026-000031"; without
    Invoicing, or while its document is pending, the sale's number), date, lines, one VAT row per tax key
    (an exempt one says its cause: "Exempt (E1)"), total, payment method (charged with several methods,
-   all of them: "Cash + Card"), tendered and change, and the footer. With **VeriFactu**, before the
+   all of them: "Cash + Card"), tendered, the tip if it was charged with one and change, and the footer. With **VeriFactu**, before the
    footer goes the fiscal QR: "Tax QR:" above, "VERI*FACTU" below
    and "Scan it to check this receipt at the AEAT" ("…this invoice…" if it is an invoice); once the AEAT
    has answered, its code ("CSV: …") instead of that sentence. While VeriFactu has no record of that
@@ -1499,11 +1499,11 @@ Services active, "Services" does not show in the strip and "All" shows and count
 Involved: SERVICE-F09, SERVICE-F03, SERVICE-F31, APPOINTMENT-F17
 
 ### SALE-F39 Charge with what another app adds (the tip)
-<!-- from WORKBOOK.md sha256:efb3c97a9ba2 -->
+<!-- from WORKBOOK.md sha256:b6e956707d6f -->
 Status: partial — the Charge sheet paints the steps the apps turned on declare (today, the tip of Tips), charges what they
 add with the sale in a charge with a single payment method and, once charged, lets each step save its own part, with "Retry"
-when it cannot; what is added to each payment when splitting the charge, which today is charged without the steps
-(hub#1500), and the line of what was added on the Sale document (hub#1502) are missing
+when it cannot, and the ticket says it in its payment block; what is added to each payment when splitting the charge,
+which today is charged without the steps (hub#1500), is missing
 Vertical: common
 Actor: employee, manager
 Screen: Charge, Sale document
@@ -1518,7 +1518,12 @@ Steps:
    <total + tip>"; in cash, the amount tendered has to cover both and the change takes both off. With "Split
    the payment", each payment carries its own and "Remaining" counts only the sale.
 3. Charge. The **Sale document** opens: the ticket is the usual one (lines, VAT and total of the sale) and, in
-   the payment block, below "Tendered", the line "Tip <amount>" shows before the "Change".
+   the payment block, below "Tendered", the line "Tip <amount>" shows before the "Change": by card, "Card
+   <total + tip>" and "Tip <tip>"; in cash, "Cash <tendered>", "Tip <tip>" and "Change". The receipt printer's
+   paper says the same. Several payments with a tip add up to a single "Tip" line.
+4. The reprint from **Sales** (SALE-F29) is a copy: with "DUPLICATE", it says the same tip that was charged with the
+   sale, even if **Tips** later adjusts it, voids it or records another one on it (TIP-F03, TIP-F06): those figures
+   belong to Tips and do not change what was tendered or the change.
 In: the steps the active apps declare and what each one adds to each payment.
 Out: the sale with its base, its VAT and its total **without the tip**: the ticket, Invoicing's invoice and its
 VeriFactu record are the same as without it (INVOICE-F01), because a voluntary tip is not a price and carries no
