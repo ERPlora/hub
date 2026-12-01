@@ -863,14 +863,14 @@ Pasos:
 3. El dispositivo que imprime para esa impresora, con la app de ERPlora abierta, abre el cajón sin imprimir nada. En
    la cola, el trabajo queda «Impreso».
 4. Es una prueba del equipo, no un movimiento de caja: no lleva importe, no pide la caja abierta y no deja nada en la
-   sesión de Caja. Solo sale cuando alguien la pide: ni la hoja de prueba (PRINTING-F05) ni nada automático abren el
-   cajón así. Abrir el cajón sin venta sigue fuera, en Caja y en el TPV.
+   sesión de Caja. Solo sale cuando alguien la pide: ni la hoja de prueba ni nada automático abren el cajón
+   así. Abrir el cajón sin venta sigue fuera, en Caja y en el TPV.
 Entra: la impresora.
 Sale: un trabajo «Abrir el cajón» para esa impresora (avisa: `printing.job.queued`).
 Si falla: una impresora inactiva no se prueba: «Esa impresora está inactiva: actívala para probarla.»; la impresora
 del sistema no tiene cajón: «La impresora del sistema no tiene cajón: el cajón va conectado a una impresora de
 tiques.». Si el cajón no se abre, el dispositivo lo dice («El cajón no se ha abierto: comprueba que «Caja» está
-encendida y conectada.») y el trabajo vuelve a la cola con su error, como en PRINTING-F13.
+encendida y conectada.») y el trabajo vuelve a la cola con su error, como cuando se abre al cobrar.
 Implicados: PRINTING-F05, PRINTING-F13, PRINTING-F16, PRINTING-F18
 
 ## Servicios: lo que entra y lo que sale

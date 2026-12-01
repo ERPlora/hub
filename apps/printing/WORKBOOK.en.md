@@ -874,7 +874,7 @@ Involved: PRINTING-F04, PRINTING-F06, PRINTING-F07, PRINTING-F08, PRINTING-F09, 
 PRINTING-F18
 
 ### PRINTING-F23 Test the drawer of a printer
-<!-- from WORKBOOK.md sha256:119212eb9222 -->
+<!-- from WORKBOOK.md sha256:51a7fcc6641c -->
 Status: done
 Actor: administrator, manager, employee
 Screen: Printers, Assistant
@@ -886,14 +886,14 @@ Steps:
    queue, the job ends up "Printed".
 4. It is an equipment test, not a cash movement: it carries no amount, does not need the cash session open and leaves
    nothing in the Cash Register session. It only happens when someone asks for it: neither the test page
-   (PRINTING-F05) nor anything automatic opens the drawer this way. Opening the drawer with no sale stays out, in Cash
+   nor anything automatic opens the drawer this way. Opening the drawer with no sale stays out, in Cash
    Register and in the point of sale.
 In: the printer.
 Out: an "Open the drawer" job for that printer (announces: `printing.job.queued`).
 If it fails: an inactive printer is not tested: "That printer is inactive: activate it to test it."; the system
 printer has no drawer: "The system printer has no cash drawer: the drawer is connected to a receipt printer.". If the
 drawer does not open, the device says so ("The cash drawer did not open: check that “Till” is on and connected.") and
-the job goes back to the queue with its error, as in PRINTING-F13.
+the job goes back to the queue with its error, as when it opens at checkout.
 Involved: PRINTING-F05, PRINTING-F13, PRINTING-F16, PRINTING-F18
 
 ## Services: what goes in and what comes out
