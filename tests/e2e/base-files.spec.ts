@@ -299,8 +299,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
         'There is already a file or folder with that name here.',
       );
       // «Cancel» with what was typed asks first, and the person discards it.
-      await renameDialog.locator('[data-testid="files-rename-dialog-cancel"]').click();
-      await discardChanges(page);
+      await discardChanges(page, () => renameDialog.locator('[data-testid="files-rename-dialog-cancel"]').click());
 
       // Moved into a folder; the notice names it.
       await act(page, 'april.txt', 'move');

@@ -8,7 +8,7 @@ from live.operations import get
 
 from apps.appointment.models.appointments import Appointment, History
 
-from .conftest import HUB_DB, MONDAY, assign, at, ctx_for, make_appointment, make_customer, run, wall
+from .conftest import HUB_DB, MONDAY, assign, at, ctx_for, make_appointment, make_customer, make_settings, run, wall, with_margin
 from .write_checks import actions, book, events, refused
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("anytime")]
@@ -24,6 +24,18 @@ def test_moving_keeps_the_number_and_writes_the_change(salon):
     line = History.objects.filter(appointment_id=out.id, action="rescheduled").get()
     assert line.new_value["start"].startswith(f"{MONDAY.isoformat()}T10:15")
     assert len(events("appointment.appointment.rescheduled")) == 1
+
+
+def test_a_move_leaves_the_margin_after_the_one_before_and_its_own_before_the_next(salon):
+    with_margin(salon.cut, 15)
+    make_settings(allow_overlapping=False)
+    book(salon, "10:00")
+    later = book(salon, "12:00")
+    move = "appointment.appointment.reschedule"
+    for start in ("10:30", "09:30"):
+        refused("appointment.slot_taken", lambda start=start: run(move, {"id": str(later.id), "start": wall(MONDAY, start)}))
+    assert run(move, {"id": str(later.id), "start": wall(MONDAY, "10:45")}).start == at(MONDAY, "10:45")
+    assert run(move, {"id": str(later.id), "start": wall(MONDAY, "09:15")}).start == at(MONDAY, "09:15")
 
 
 def test_handing_over_keeps_the_price_and_changing_services_brings_the_catalogs(salon):

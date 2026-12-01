@@ -1,5 +1,7 @@
 """What a booking is made of: its services, who may do them and the lines it freezes."""
 
+from collections.abc import Iterable
+
 from django.db.models import QuerySet
 from django.utils.translation import gettext_lazy as _
 from live.errors import Conflict, NotFound
@@ -75,6 +77,11 @@ def check_member(member: Member, services: list[Service]) -> None:
                 % {"name": member.full_name, "service": service.name},
                 code="appointment.staff_not_eligible",
             )
+
+
+def margin_of(services: Iterable[Service]) -> int:
+    """The minutes a booking of ``services`` keeps its professional after it: the largest margin of its services, once."""
+    return max((service.buffer_after for service in services), default=0)
 
 
 def lines_for(member: Member | None, services: list[Service]) -> list[dict]:

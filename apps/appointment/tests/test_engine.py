@@ -56,6 +56,7 @@ def agenda(
     staff=None,
     blocks=(),
     busy=(),
+    margin=0,
     **rules,
 ) -> Agenda:
     return Agenda(
@@ -65,6 +66,7 @@ def agenda(
         staff=None if staff is None else {day.date: day for day in staff},
         blocks=list(blocks),
         busy=list(busy),
+        margin=margin,
     )
 
 
@@ -191,6 +193,48 @@ def test_another_appointment_of_the_professional_is_an_overlap_unless_the_front_
     assert engine.overlapping(
         agenda(busy=[taken]), at(MONDAY, "10:15"), at(MONDAY, "10:45")
     ) == [taken]
+
+
+# The margin after an appointment
+
+
+def test_an_appointment_keeps_its_professional_for_its_margin_after_it_ends():
+    taken = Period(at(MONDAY, "10:00"), at(MONDAY, "10:30"), margin=15)
+    diary = agenda(busy=[taken], allow_overlap=False)
+    assert verdict(diary, at(MONDAY, "10:30")) == "overlap"
+    assert verdict(diary, at(MONDAY, "10:45")) is None
+    assert engine.overlapping(diary, at(MONDAY, "10:30"), at(MONDAY, "11:00")) == [taken]
+
+
+def test_the_booking_judged_keeps_its_own_margin_before_the_next_appointment():
+    taken = Period(at(MONDAY, "11:00"), at(MONDAY, "11:30"))
+    diary = agenda(busy=[taken], allow_overlap=False, margin=15)
+    assert verdict(diary, at(MONDAY, "10:30")) == "overlap"
+    assert verdict(diary, at(MONDAY, "10:15")) is None
+
+
+def test_the_margin_keeps_the_professional_from_another_appointment_only():
+    diary = agenda(
+        business=[open_day(MONDAY, ("09:00", "11:00"))],
+        staff=[StaffDay(MONDAY, has_schedule=True, available=((t("09:00"), t("11:00")),))],
+        blocks=[Period(at(MONDAY, "11:00"), at(MONDAY, "12:00"))],
+        margin=15,
+    )
+    assert verdict(diary, at(MONDAY, "10:30"), customer=True) is None
+
+
+def test_free_times_leave_the_margin_after_each_appointment_and_their_own():
+    diary = agenda(
+        busy=[
+            Period(at(MONDAY, "10:00"), at(MONDAY, "10:30"), margin=15),
+            Period(at(MONDAY, "11:30"), at(MONDAY, "12:00")),
+        ],
+        margin=15,
+        calendar_start_hour=10,
+        calendar_end_hour=12,
+        slot_interval=15,
+    )
+    assert starts(engine.slots(diary, MONDAY, 30, now=NOW, customer=True)) == ["10:45"]
 
 
 # Notice, advance and the past
