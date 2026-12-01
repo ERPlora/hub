@@ -15,6 +15,7 @@ import { A, api, capture, psql, settled, shot, shown } from './helpers';
 import { signedIn } from './flow-helpers';
 import { shoot } from './inventory-helpers';
 import { pickMember, staffCleanUp } from './staff-helpers';
+import { THREE_SIZES } from './screen';
 import { rowAction } from './service-helpers';
 import { measureInOneFont } from './text-cut';
 import { discardChanges } from './unsaved-back-helpers';
@@ -236,13 +237,6 @@ for (const language of ['en', 'es'] as const) {
   });
 }
 
-/** The three sizes every screen is read at: a desk, a tablet upright and a phone. */
-const LIST_SIZES = [
-  { width: 1440, height: 900 },
-  { width: 820, height: 1180 },
-  { width: 375, height: 667 },
-] as const;
-
 /** Monday to Friday 09:00–18:00 with a break 13:00–14:00, and Saturday morning. */
 const WORK_WEEK = [
   ...[0, 1, 2, 3, 4].map((weekday) => ({ weekday, start_time: '09:00', end_time: '18:00', break_start: '13:00', break_end: '14:00' })),
@@ -305,7 +299,7 @@ for (const language of ['en', 'es'] as const) {
       await page.goto(`${A}/staff/schedules`);
       await pickMember(page, 'staff-schedules-member', `Hours${stamp}`, created.data.full_name);
       await expect(shown(page).locator('[data-testid=staff-schedules-row]').first()).toContainText(language === 'en' ? 'Sat' : 'Sáb');
-      for (const size of LIST_SIZES) {
+      for (const size of THREE_SIZES) {
         const where = `${language} at ${size.width}x${size.height}`;
         await page.setViewportSize(size);
         await settled(page);
