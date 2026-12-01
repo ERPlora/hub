@@ -1,6 +1,5 @@
 """How printing is going, by function: its printers, its queue and what nobody is there to print."""
 
-from django.db.models import Count, Min, Q
 from live.context import OperationContext
 from live.operations import INTERNAL, operation
 
@@ -12,10 +11,7 @@ from apps.printing.schemas.jobs import JobSummaryOut, UnknownCountOut
 from .device_reads import this_device_key
 from .job_printer import active_printers, prints_on
 from .settings import DEFAULT_FIELDS, USAGES, current_settings
-from .waiting import PENDING, coverage, signed_out_usages, stalled
-
-#: Nobody knows whether their paper came out: they wait for a person (PRINTING-F14).
-UNKNOWN = Q(status=PrintJob.Status.UNKNOWN)
+from .waiting import UNKNOWN, coverage, queue_counts, signed_out_usages, stalled
 
 
 @operation(
@@ -48,13 +44,7 @@ UNKNOWN = Q(status=PrintJob.Status.UNKNOWN)
 def job_summary(ctx: OperationContext, data: EmptyIn) -> dict:
     counts = {
         row["usage"]: row
-        for row in PrintJob.objects.values("usage").annotate(
-            pending=Count("id", filter=PENDING),
-            oldest=Min("created_at", filter=PENDING),
-            sent=Count("id", filter=Q(status=PrintJob.Status.SENT)),
-            failed=Count("id", filter=Q(status=PrintJob.Status.FAILED)),
-            unknown=Count("id", filter=UNKNOWN),
-        )
+        for row in PrintJob.objects.values("usage").annotate(**queue_counts())
     }
     # The receipt goes to the printer of the till that looks, when it has one of its own (PRINTING-F22).
     active, settings, device = active_printers(), current_settings(), this_device_key(ctx)

@@ -22,7 +22,7 @@ from base.ordering import list_order
 from base.text_search import contains_text
 
 from .settings import DEFAULT_FIELDS, current_settings
-from .waiting import PENDING
+from .waiting import queue_counts
 
 #: A job of a printer queued for longer than this makes the printer «waiting».
 WAITING_AFTER = dt.timedelta(minutes=1)
@@ -223,13 +223,7 @@ def get_printer(ctx: OperationContext, params: PrinterRefIn) -> dict:
 )
 def printer_status(ctx: OperationContext, params: PrinterRefIn) -> dict:
     printer = find_printer(params.printer_id, params.printer, rows=_with_queue(Printer.objects.all()))
-    jobs = PrintJob.objects.filter(printer=printer).aggregate(
-        pending=Count("id", filter=PENDING),
-        oldest=Min("created_at", filter=PENDING),
-        sent=Count("id", filter=Q(status=PrintJob.Status.SENT)),
-        failed=Count("id", filter=Q(status=PrintJob.Status.FAILED)),
-        unknown=Count("id", filter=Q(status=PrintJob.Status.UNKNOWN)),
-    )
+    jobs = PrintJob.objects.filter(printer=printer).aggregate(**queue_counts())
     settings = current_settings()
     return {
         "printer": printer_row(printer),
