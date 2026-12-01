@@ -52,7 +52,7 @@ describe('HttpStepPanel', () => {
     expect(unheader.attributes('title')).toBeDefined();
     expect(unheader.attributes('title')).toBe(unheader.attributes('aria-label'));
     await click(unheader.element);
-    expect(two.emitted().at(-1)).toMatchObject({ headers: { '': '' } });
+    expect(two.emitted().at(-1)).toEqual({ ...CALL, headers: { '': '' } });
   });
 
   it('shows the server\'s refusals next to their field', async () => {
