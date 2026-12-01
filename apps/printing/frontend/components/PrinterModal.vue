@@ -1,12 +1,12 @@
 <script setup lang="ts">
-// «New printer» / «Edit printer» (PRINTING-F03, F04; the old «Add printer by IP», widened to every
+// «New printer» / «Edit printer» (PRINTING-F03, F04, F05; the old «Add printer by IP», widened to every
 // connection the app reaches): «Name», «Connection» (Network, USB, Bluetooth, System printer (A4)), its
 // address — «IP address or name» and «Port» (9100) for a network one, «Bluetooth MAC», «USB queue name»,
-// none for the system printer —, «Paper width» (80 or 58 mm, kept with it: the app prints 32 characters a
-// line for now, and the window says so; not for the system printer), «Role» (the
-// system printer prints receipts and A4 documents only) and «Active». «Save» adds it or saves it and says
-// so; a refusal is said at its field in the server's words (an address no printer can have, a taken name) until the
-// person changes that field.
+// none for the system printer —, «Paper width» (80 or 58 mm: the app fits each line to it), «Automatic cut»,
+// «Role» (the system printer prints receipts and A4 documents only), «Active» and, folded, «Advanced»: the print
+// profile and the lettered test (none of them for the system printer). «Save» adds it or saves it and says so; a
+// refusal is said at its field in the server's words (an address no printer can have, a taken name) until the person
+// changes that field.
 import { FormModal, type FormModalError } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
@@ -20,6 +20,7 @@ import type { PrinterDraft } from '../lib/discovery';
 import { refusal } from '../lib/refusal';
 import type { PaperWidth, PrinterKind, Usage } from '../operations/fields';
 import type { PrinterOut } from '../operations/printers';
+import PrinterAdvanced, { type PrinterProfile } from './PrinterAdvanced.vue';
 import PrintingNameField from './PrintingNameField.vue';
 
 // `draft`: a printer «Search printers» found (PRINTING-F02), for a new one: its name, connection, address
@@ -32,6 +33,15 @@ const KINDS: readonly PrinterKind[] = ['network', 'usb', 'bluetooth', 'system'];
 const USAGES: readonly Usage[] = ['receipt', 'kitchen', 'bar', 'label'];
 const PAPERS: readonly PaperWidth[] = [80, 58];
 const DEFAULT_PORT = '9100';
+/** What a printer prints with out of the box: every letter comes out as an image. */
+const AS_IMAGE: PrinterProfile = { print_mode: 'graphic', graphic_command: 'raster', encoding: 'cp858', code_table: 19 };
+const PROFILE_FIELDS: readonly (keyof PrinterProfile)[] = ['print_mode', 'graphic_command', 'encoding', 'code_table'];
+const profileOf = (p: PrinterOut): PrinterProfile => ({
+  print_mode: p.print_mode,
+  graphic_command: p.graphic_command,
+  encoding: p.encoding,
+  code_table: p.code_table,
+});
 const ADDRESS_LABEL: Record<Exclude<PrinterKind, 'system'>, string> = {
   network: 'printing.modal.host',
   bluetooth: 'printing.modal.mac',
@@ -49,6 +59,10 @@ const port = shallowRef(DEFAULT_PORT);
 const paper = shallowRef<PaperWidth>(80);
 const usage = shallowRef<Usage>('receipt');
 const active = shallowRef(true);
+const autoCut = shallowRef(true);
+const profile = shallowRef<PrinterProfile>(AS_IMAGE);
+/** The profile as the server has it: what the window opened with, or the line the lettered test chose. */
+const savedProfile = shallowRef<PrinterProfile>(AS_IMAGE);
 const missing = shallowRef(false);
 
 watch(
@@ -63,6 +77,8 @@ watch(
     paper.value = (p?.paper_width as PaperWidth | undefined) ?? 80;
     usage.value = props.printer?.usage ?? 'receipt';
     active.value = props.printer?.is_active ?? true;
+    autoCut.value = props.printer?.auto_cut ?? true;
+    profile.value = savedProfile.value = props.printer ? profileOf(props.printer) : AS_IMAGE;
     missing.value = false;
     create.error.value = null;
     update.error.value = null;
@@ -95,8 +111,16 @@ function body() {
     paper_width: paper.value,
     usage: usage.value,
     is_active: active.value,
+    auto_cut: autoCut.value,
+    ...profile.value,
   };
 }
+
+/** The lettered test saved a line: it is the printer's profile now, not a change of the window. */
+function chosen(printer: PrinterOut): void {
+  profile.value = savedProfile.value = profileOf(printer);
+}
+const profileChanged = computed(() => PROFILE_FIELDS.some((field) => profile.value[field] !== savedProfile.value[field]));
 
 async function confirm(): Promise<void> {
   missing.value = !name.value.trim();
@@ -113,7 +137,17 @@ async function confirm(): Promise<void> {
 
 const canDismiss = useUnsavedFormOnOpen(
   'printing-printer',
-  () => ({ name: name.value, kind: kind.value, address: address.value, port: port.value, paper: paper.value, usage: usage.value, active: active.value }),
+  () => ({
+    name: name.value,
+    kind: kind.value,
+    address: address.value,
+    port: port.value,
+    paper: paper.value,
+    usage: usage.value,
+    active: active.value,
+    autoCut: autoCut.value,
+    profile: profileChanged.value ? profile.value : null,
+  }),
   open,
 );
 </script>
@@ -227,6 +261,19 @@ const canDismiss = useUnsavedFormOnOpen(
         >
           {{ $t('printing.modal.paperHint') }}
         </p>
+        <ion-item
+          v-if="!isSystem"
+          lines="none"
+        >
+          <ion-label>{{ $t('printing.modal.autoCut') }}</ion-label>
+          <ion-toggle
+            slot="end"
+            data-testid="printing-printer-auto-cut"
+            :checked="autoCut"
+            :aria-label="$t('printing.modal.autoCut')"
+            @ion-change="autoCut = !!$event.detail.checked"
+          />
+        </ion-item>
         <ion-select
           data-testid="printing-printer-usage"
           name="usage"
@@ -259,6 +306,13 @@ const canDismiss = useUnsavedFormOnOpen(
             @ion-change="active = !!$event.detail.checked"
           />
         </ion-item>
+        <PrinterAdvanced
+          v-if="!isSystem"
+          v-model:profile="profile"
+          :printer="printer"
+          :field-errors="fieldErrors"
+          @chosen="chosen"
+        />
       </div>
     </template>
   </FormModal>

@@ -18,7 +18,7 @@ Para qué: que tiques, cuentas, comandas y etiquetas salgan por la impresora que
 1. PRINTING-F18, PRINTING-F21 — la tableta de la barra recoge los trabajos; después, Sistema la da por lista.
 2. PRINTING-F03 — la impresora de la barra y la de la cocina, por su dirección.
 3. PRINTING-F19 — su estado.
-4. PRINTING-F05 — una prueba de impresión.
+4. PRINTING-F05, PRINTING-F23 — una prueba de impresión y, en la impresora de la barra, la del cajón.
 5. PRINTING-F06 — cómo imprime el negocio.
 6. PRINTING-F04 — la de la barra saca los tiques y las cuentas; la de la cocina, las comandas.
 7. PRINTING-F15 — el texto del tique, que se escribe en Ventas.

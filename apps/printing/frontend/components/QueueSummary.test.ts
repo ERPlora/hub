@@ -100,6 +100,28 @@ describe('QueueSummary', () => {
     await s.result(OP, summary(usage('receipt', { printers: 1, sent: 1 })));
     expect(s.find('printing-summary-all-clear').exists()).toBe(false);
   });
+
+  it('a role whose only jobs nobody knows came out has its card, says how many, and is not «All clear»', async () => {
+    const s = await setup();
+    await s.result(OP, summary(usage('kitchen', { unknown: 2 })));
+    expect(s.wrapper.findAll('[data-testid^="printing-summary-card-"]').map((c) => c.attributes('data-testid'))).toEqual([
+      'printing-summary-card-kitchen',
+    ]);
+    expect(s.find('printing-summary-unknown-kitchen').text()).toBe('Unknown: 2');
+    expect(s.find('printing-summary-all-clear').exists()).toBe(false);
+  });
+
+  it('says the unknown ones beside the rest of the role, in Spanish too', async () => {
+    const s = await setup('es');
+    await s.result(OP, summary(usage('receipt', { printers: 1, prints_on: 'Caja', failed: 1, unknown: 1 })));
+    expect(words(s.find('printing-summary-card-receipt').element)).toBe('Recibo Con errores Nada en cola Fallidos: 1 Desconocidos: 1 Imprime en: Caja.');
+  });
+
+  it('a role with no unknown job does not mention them', async () => {
+    const s = await setup();
+    await s.result(OP, summary(usage('receipt', { printers: 1 })));
+    expect(s.wrapper.find('[data-testid="printing-summary-unknown-receipt"]').exists()).toBe(false);
+  });
 });
 
 describe('QueueSummary by the clock', () => {

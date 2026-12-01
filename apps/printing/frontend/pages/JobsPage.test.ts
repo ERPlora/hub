@@ -2,7 +2,7 @@
 // first, in a server-side DataTable — Document, Role, Printer, Status, Attempts, Asked on, Detail — with the
 // document's search, filters by status, role and printer, and 50 a page. Whoever manages the queue retries a
 // failed (or unanswered) job and cancels a queued, failed or unanswered one; nobody else sees those buttons.
-import { DataTable, type DataTableAction, type DataTableColumn } from '@erplora/ui/components';
+import { DataTable, type DataTableAction, type DataTableColumn, InlineFeedback } from '@erplora/ui/components';
 import { AppPage, toastError, toastSuccess } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
@@ -136,6 +136,43 @@ describe('JobsPage', () => {
     s.table().vm.$emit('action', { actionId: 'cancel', row: FAILED });
     await flush();
     expect(s.wrapper.findComponent(CancelJobModal).props()).toMatchObject({ open: true, job: FAILED });
+  });
+});
+
+describe('JobsPage: a job nobody knows came out (PRINTING-F14)', () => {
+  const UNKNOWN = job('j5', { status: 'unknown', attempts: 1, retryable: true, cancellable: true, last_error: 'print_outcome_unknown' });
+
+  it('the status filter offers it, after «Failed»', async () => {
+    const s = await setup();
+    const status = s.prop<DataTableColumn<JobOut>[]>('columns').find((c) => c.key === 'status')!;
+    const options = (status.filter as { options: Array<{ value: string; label: string }> }).options;
+    expect(options.map((o) => o.value)).toEqual(['pending', 'sent', 'done', 'failed', 'unknown', 'cancelled']);
+    expect(options.find((o) => o.value === 'unknown')!.label).toBe('Unknown: check the paper');
+    s.table().vm.$emit('update:filters', { status: 'unknown' });
+    await flush();
+    await s.reopen();
+    expect(s.params(LIST)).toEqual([{ status: 'unknown', sort: 'created_at', dir: 'desc', limit: 50, offset: 0 }]);
+  });
+
+  it('where one is listed, a notice beside the list says what to do with it, and the row offers both ways out', async () => {
+    const s = await setup();
+    await s.result(LIST, PAGE);
+    expect(s.wrapper.find('[data-testid="printing-jobs-unknown-hint"]').exists()).toBe(false);
+    await s.result(LIST, { rows: [QUEUED, UNKNOWN], total: 2, limit: 50, offset: 0 });
+    const notice = s.wrapper.findComponent(InlineFeedback as unknown as Component);
+    expect(notice.attributes('data-testid')).toBe('printing-jobs-unknown-hint');
+    expect(words(notice.element)).toBe('Nobody knows whether it came out: check the printer, then try it again or cancel it.');
+    expect(toastError).not.toHaveBeenCalled();
+    expect(words(s.find('printing-jobs-status-j5').element)).toBe('Unknown: check the paper');
+    expect(s.actions(UNKNOWN)).toEqual(['retry', 'cancel']);
+    await s.result(LIST, PAGE);
+    expect(s.wrapper.find('[data-testid="printing-jobs-unknown-hint"]').exists()).toBe(false);
+  });
+
+  it('says it in Spanish', async () => {
+    const s = await setup({ locale: 'es' });
+    await s.result(LIST, { rows: [UNKNOWN], total: 1, limit: 50, offset: 0 });
+    expect(words(s.find('printing-jobs-unknown-hint').element)).toBe('No se sabe si salió: mira la impresora y reinténtalo o cancélalo.');
   });
 });
 

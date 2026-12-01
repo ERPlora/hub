@@ -88,14 +88,15 @@ Initial setup, step by step:
 Four tabs at the bottom, the same as the menu: **Printers**, **Devices**, **Queue** and **Settings**.
 
 ### Printers
-<!-- from WORKBOOK.md sha256:78a7116925ef -->
+<!-- from WORKBOOK.md sha256:43f8c11f80bc -->
 Here you see at a glance whether the paper comes out. At the top, one card per role (Receipt, Kitchen, Bar, Label)
 says whether it has a printer and a device, how much is waiting in the queue and which printer it comes out of. Below
 are your printers, with their connection, their paper and their state. With "Add printer" you add one by its address,
-or with "Search printers" you find it on the network; on each row, "Test" prints a test page.
+or with "Search printers" you find it on the network; on each row, "Test" prints a test page and "Test the drawer"
+opens the drawer connected to it.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:1cbd060c985d -->
+<!-- from WORKBOOK.md sha256:76d46d892718 -->
 Menu **Printing → Printers**. Title "Printing" and the sentence "Add the business's printers, say what each one
 prints and check that paper comes out.". Two areas, in this order:
 
@@ -103,7 +104,8 @@ prints and check that paper comes out.". Two areas, in this order:
   waiting (a new business sees none), with its name ("Receipt", "Kitchen", "Bar",
   "Label"), its state ("Ready", "Waiting, no printer", "No device", "Device off", "Session closed", "With errors"),
   "Waiting: N · the
-  oldest has waited 3 min" or "Nothing waiting", the failed ones ("Failed: N") and which printer it comes out of now:
+  oldest has waited 3 min" or "Nothing waiting", the failed ones ("Failed: N"), the ones nobody knows whether they
+  came out ("Unknown: N"; the card shows even with only those) and which printer it comes out of now:
   "Prints on: Till." (the one chosen in the settings or, if none, the first active one with that role). If
   it has jobs waiting that no device set up can take out, "No device" shows with
   "No device set up here prints it: set one up in Devices.". If the device is set up
@@ -115,13 +117,14 @@ prints and check that paper comes out.". Two areas, in this order:
   role with jobs waiting more than a minute and no active printer raises the orange warning
   "3 print jobs for Kitchen have been waiting 3 min. No active printer has this
   role: add one below or give this role to one of them." ("1 print job … has been waiting …" if there is one). With
-  everything empty: "All clear: nothing is waiting in the queue.". Read error: "Could not read the print
-  queue." with "Retry".
+  everything empty (no unknown one either): "All clear: nothing is waiting in the queue.". Read error: "Could not
+  read the print queue." with "Retry".
 - **Printers**: the table (or cards on the phone) with Name, Role, Connection, Address, Paper,
   Status and Active. The status is "Ready", "Waiting" (it has jobs that have not come out for more than a
   minute), "With errors" (the last attempt failed: underneath, "Last error: …", said as in PRINTING-F19) or
   "Inactive". Per row:
-  "Edit", "Test" and "Deactivate"/"Activate". At the top, "Search printers" (PRINTING-F02) and "Add
+  "Edit", "Test", "Test the drawer" (not on the system printer, which has no drawer) and
+  "Deactivate"/"Activate"; "Test" and "Test the drawer", only on an active one. At the top, "Search printers" (PRINTING-F02) and "Add
   printer". Empty: "No printers yet. Add the one at your till by its address.". A note reminds that the paper is
   taken out by the ERPlora app on the device next to the printer; in a browser it adds "a browser cannot reach
   printers", and inside the app it does not talk about browsers.
@@ -129,15 +132,20 @@ prints and check that paper comes out.". Two areas, in this order:
 The **New printer / Edit printer** window has "Name", "Connection" ("Network", "USB", "Bluetooth",
 "System printer (A4)"), "IP address or name" and "Port" (network; 9100 from the factory), "Bluetooth
 MAC" (Bluetooth), "USB queue name" (USB), "Paper width" (80 mm or 58 mm; not on the system
-one; underneath, "Kept with the printer: the ERPlora app prints 32 characters a line for now,
-whatever the paper."), "Role" and "Active", with "Save" and "Cancel".
+one; underneath, "Kept with the printer: the ERPlora app fits each line to the paper (58 mm: 32 characters, 80 mm:
+48)."), "Automatic cut" (not on the system one), "Role" and "Active", with "Save" and "Cancel". At the end, folded,
+the "Advanced" section (not on the system one) with "Only if the paper comes out wrong as an image: print the lettered
+test and choose the line that shows € correctly.", the "Print the lettered test" button (when editing a printer
+already saved; on a new one, "Save the printer to print the lettered test.") and the fields of the print profile:
+"Print mode", "Graphic command", "Character set" and "Code table" (empty: none). A refusal of one of those fields
+unfolds the section.
 
 The **Search printers** window lists what the device's app finds (name, connection and
 address), each one with "Add" or "Already added", with "Search again", "Add by its address" and
 "Close"; while it searches, "Searching for printers…".
 
 Whoever cannot change printers does not see "Search printers", "Add printer", "Edit" or
-"Deactivate"; whoever cannot print does not see "Test".
+"Deactivate"; whoever cannot print does not see "Test", "Test the drawer" or "Print the lettered test".
 
 ### Devices
 <!-- from WORKBOOK.md sha256:3130ef6aa03b -->
@@ -185,14 +193,16 @@ printer cut off halfway and nobody knows whether the paper came out) waits for s
 one of the two.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:f40f58de154d -->
+<!-- from WORKBOOK.md sha256:70ded640543e -->
 Menu **Printing → Queue**. Title "Print queue". The table of jobs, from the most recent to the
 oldest, 50 per page: Document ("Receipt T-000123", or "Receipt · 14/10/26 23:05" if it carries no number),
 Role, Printer, Status ("Pending", "Sent", "Printed", "Failed", "Unknown: check the paper", "Cancelled"), Attempts,
 Asked on
 and Detail ("Last error: …", "No answer from the device", "Cancelled by Ana · Reason: …", "Sent again
 by Ana"); as cards, each value carries its name before it ("Role Receipt", "Attempts 1"). Filters by status,
-role and printer, and a search by document number. Whoever may
+role and printer (the status one offers "Unknown: check the paper" too), and a search by document number. If the
+list has any "Unknown" job, a notice above it says "Nobody knows whether it came out: check the printer, then try it
+again or cancel it.". Whoever may
 manage the queue sees on each row "Try again" and "Cancel" on a job that is waiting, failed, unknown, or sent and
 without an answer once its time is up; "Cancel" opens a window with "Reason (optional)", "Yes, cancel" and
 "Back". Empty: "No print jobs.". Error when loading: the message with "Retry".
@@ -235,7 +245,7 @@ changes?" when something typed or chosen has not been saved: "Keep editing" keep
 the window without saving. With the window as it opened, Back closes it without asking (BASE-F05).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:64e176b307b7 -->
+<!-- from WORKBOOK.md sha256:c47830720be7 -->
 
 | ID | Flow | Vertical | Status |
 |---|---|---|---|
@@ -261,10 +271,10 @@ the window without saving. With the window as it opened, Back closes it without 
 | PRINTING-F20 | How long the hub keeps the print jobs | common | done |
 | PRINTING-F21 | See in System who prints and where to get the ERPlora app | common | done |
 | PRINTING-F22 | Print the receipt and open the drawer at the till that charges | common | done |
-| PRINTING-F23 | Test the drawer of a printer | common | partial — the "Test the drawer" button on the printer's row is missing |
+| PRINTING-F23 | Test the drawer of a printer | common | done |
 
 ### PRINTING-F01 See how printing is going
-<!-- from WORKBOOK.md sha256:dcf1038df0cb -->
+<!-- from WORKBOOK.md sha256:caf09a5741ae -->
 Status: done
 Actor: administrator, manager; the employee, only on the Home
 Screen: Home, Printers, Queue
@@ -304,7 +314,7 @@ In: the business's queue, printers and devices.
 Out: nothing saved. What depends on the clock (how long it has been waiting, the orange warning, "Waiting",
 "Device off" or "Session closed" on the role's card and a sent job that did not answer in time) is recalculated on its own every
 30 s, without waiting for another change or reloading; "All
-clear" requires nothing waiting, sent without confirmation or failed. The screens refresh on their own when a job is queued, sent, printed, fails,
+clear" requires nothing waiting, sent without confirmation, failed or unknown. The screens refresh on their own when a job is queued, sent, printed, fails,
 is retried or is cancelled. The Home step and the bell rows change on their own, without
 reloading, when a job is queued, fails or is cancelled, when a
 device is set up, changed or retired and when a printer changes; the "Check the paper" ones, when a job is left
@@ -345,7 +355,7 @@ that it is on and on the same network, or add it by its address.".
 Involved: PRINTING-F03
 
 ### PRINTING-F03 Add a printer by its address
-<!-- from WORKBOOK.md sha256:8233f3f46a5c -->
+<!-- from WORKBOOK.md sha256:2fde1ed43336 -->
 Status: done
 Actor: administrator, manager
 Screen: Printers
@@ -369,7 +379,7 @@ Steps:
    Every printer, also the ones already added, prints the paper as an image out of the box (graphic with Raster,
    CP858, table 19 and cut): every letter comes out and there is no mode or character set to choose. The text mode,
    with its character set and its table, stays as an advanced option for a printer that does not print images
-   well. If another character set is chosen without saying the table, the generic one of that set is put:
+   well: in the printer's window, "Automatic cut" is in sight and the rest is folded under "Advanced". If another character set is chosen without saying the table, the generic one of that set is put:
    CP437 → 0, CP850 → 2, CP852 → 18, CP858 → 19, CP1252 → 16 and UTF-8 → none. The table can be changed, because
    each firmware numbers its own in its own way. The profile is changed like the rest of the printer, also by asking
    the assistant ("put the kitchen printer in text mode"); when it is changed, what is not said stays as it was. The
@@ -406,7 +416,7 @@ role or an inactive one is refused: "That printer does not have this role.", "Th
 Involved: PRINTING-F01, PRINTING-F06, INVENTORY-F25, PRINTING-F22
 
 ### PRINTING-F05 Do a test print
-<!-- from WORKBOOK.md sha256:5ec667bf0773 -->
+<!-- from WORKBOOK.md sha256:51c0e2ced6a6 -->
 Status: done
 Actor: administrator, manager
 Screen: Printers
@@ -425,8 +435,9 @@ Steps:
    needed if the image does not come out well, and its character set is chosen by looking at the paper, without
    knowing about tables: the lettered test prints, instead of the test page, one line per possible set (from A to E)
    with the "€" and the accents. "Which line shows € correctly?": the one chosen leaves the printer in text with that
-   line's set and table; "None of them" leaves it as an image. Today the assistant and the API ask for it; the
-   "Advanced" section of the printer's window, which will offer it, is not there yet.
+   line's set and table ("The printer prints as text with line B."); "None of them" leaves it as an image. It is asked
+   for with "Edit" on the printer's row, "Advanced" and "Print the lettered test" ("Lettered test sent to the queue
+   of Till: look at the paper."), or by asking the assistant.
 In: the printer and, for the lettered test, that it is asked for that way.
 Out: a "Test page" job for that printer (announces: `printing.job.queued`).
 If it fails: an inactive printer is not tested: "That printer is inactive: activate it to test it.".
@@ -435,7 +446,8 @@ off: "The printer does not answer. Check that it is on and connected.") and, aft
 If the printer cuts off halfway through the page, it is left "Unknown" and is not sent again by itself: it is
 decided in **Printing → Queue**.
 The system printer has no lettered test: "The system printer prints A4 pages through the computer: it has no
-character set to choose.".
+character set to choose.". If the lettered test is not queued, the window says so beside the button: "Could not
+print the lettered test." with the reason.
 Involved: PRINTING-F03, PRINTING-F18, PRINTING-F23
 
 ### PRINTING-F06 Choose how the business prints
@@ -602,12 +614,13 @@ the device's error. To check the drawer without charging, PRINTING-F23.
 Involved: PRINTING-F06, PRINTING-F07, PRINTING-F22, PRINTING-F23
 
 ### PRINTING-F14 Get a print job unstuck
-<!-- from WORKBOOK.md sha256:2d001dd6b77e -->
+<!-- from WORKBOOK.md sha256:71408cfce933 -->
 Status: done
 Actor: owner, administrator
 Screen: Queue
 Steps:
-1. In **Printing → Queue**, find the "Failed" job, the "Unknown: check the paper" one, the "Sent" one that did not
+1. In **Printing → Queue**, find the "Failed" job, the "Unknown: check the paper" one (the status filter sets them
+   apart, and while one is in the list a notice above it says what to do with it), the "Sent" one that did not
    answer ("No answer from the device") or the one still "Pending".
 2. An "Unknown" job is one nobody knows whether it came out: the printer cut off with part of the paper already sent,
    or the device that had it did not answer in time. It is not sent again by itself, so that it does not come out
@@ -860,9 +873,8 @@ Involved: PRINTING-F04, PRINTING-F06, PRINTING-F07, PRINTING-F08, PRINTING-F09, 
 PRINTING-F18
 
 ### PRINTING-F23 Test the drawer of a printer
-<!-- from WORKBOOK.md sha256:957bb3b25d63 -->
-Status: partial — the assistant and the API already ask for the test; the "Test the drawer" button on the printer's
-row is missing (`UI-REQUESTS.md`)
+<!-- from WORKBOOK.md sha256:119212eb9222 -->
+Status: done
 Actor: administrator, manager, employee
 Screen: Printers, Assistant
 Steps:
