@@ -32,7 +32,7 @@ from apps.invoice.schemas.fields import (
     check_tax_id,
 )
 from apps.invoice.withholding import RATES
-from apps.tax.schemas.references import A_TAX_CATEGORY
+from apps.tax.schemas.references import A_TAX_CATEGORY, ITS_TAX_CATEGORY
 from base.schemas.assistant import IN_OWN_WORDS
 
 RATE_OR_CATEGORY = _("Enter the VAT % of the line, or its tax category.")
@@ -282,7 +282,7 @@ class InvoiceLineOut(Schema):
     )
     tax_rate: Decimal
     surcharge_rate: Decimal
-    tax_category_key: str
+    tax_category_key: str = Field(json_schema_extra=ITS_TAX_CATEGORY)
     base_amount: int = Field(json_schema_extra={"money": True})
     tax_amount: int = Field(json_schema_extra={"money": True})
     total_amount: int = Field(json_schema_extra={"money": True})
