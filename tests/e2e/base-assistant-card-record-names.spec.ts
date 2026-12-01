@@ -7,7 +7,7 @@ import { expect, type Page, test } from '@playwright/test';
 
 import { literally, seenAtEachSize as seen, thisDeviceNamed } from './assistant-card-helpers';
 import { askForACard, card, leave, openPanelInSpanish } from './assistant-panel';
-import { A, api, login, turnOnMissing } from './helpers';
+import { A, api, login, OWNER, turnOnMissing } from './helpers';
 import { panelSpec } from './provider-helpers';
 
 panelSpec();
@@ -25,7 +25,8 @@ async function askedFor(page: Page, tool: string, data: Record<string, unknown>)
 test('BASE-F97 BASE-F69 SALE-F17 — in Spanish the card names the device in hand and an untitled check as their screens', async ({ browser }) => {
   const context = await browser.newContext({ userAgent: CHROME_ON_LINUX });
   const page = await context.newPage();
-  await login(page, A, '/');
+  // Fresh: a session kept from another context would bring that context's device back, never this browser's.
+  await login(page, A, '/', OWNER, { fresh: true });
   const turnedOn: string[] = [];
   await turnOnMissing(context, A, ['sale'], turnedOn);
   await openPanelInSpanish(page);
