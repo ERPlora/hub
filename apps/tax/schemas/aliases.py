@@ -8,7 +8,7 @@ from pydantic import BeforeValidator, StringConstraints
 
 from apps.tax.models import CATEGORY_KEY_MAX_LENGTH, TaxAlias
 from apps.tax.schemas.fields import DIRECTION, SEARCH, Direction, Page, PageIn
-from apps.tax.schemas.references import A_TAX_CATEGORY, CATEGORY, CATEGORY_REF, CategoryRef
+from apps.tax.schemas.references import A_TAX_CATEGORY, CATEGORY, CATEGORY_REF, ITS_TAX_CATEGORY, CategoryRef
 
 
 def normalize_text(text: str) -> str:
@@ -81,7 +81,7 @@ AliasPage = Page[AliasOut]
 class AliasResolveOut(Schema):
     text: str = Field(description="The text as compared (lowercase, single spaces).")
     tax_category_key: str | None = Field(
-        description="The key of the category it is; empty if none."
+        description="The key of the category it is; empty if none.", json_schema_extra=ITS_TAX_CATEGORY
     )
     matched_by: Literal["key", "name", "alias"] | None = Field(
         description="What matched: key, name or alias."
