@@ -16,23 +16,11 @@ from apps.modifier.tests.conftest import option as modifier_option
 from apps.online_order import events
 from apps.online_order.models import TableCode
 
-from .conftest import HUB_DB, A, ctx_for, make_table, make_zone, regenerate, run, visitor
+from .conftest import HUB_DB, ctx_for, dish, employee, make_table, make_zone, regenerate, run, send
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("spa_manifest", "hub_a", "hub_b")]
 
 LIST, COUNT = "online_order.order.list", "online_order.order.count_pending"
-
-
-def employee(scope=A):
-    return ctx_for("hub_employee", scope)
-
-
-def send(code: str, *lines: dict):
-    return run("online_order.public.send", {"code": code, "lines": list(lines)}, visitor())
-
-
-def dish(product, quantity: int = 1, **more) -> dict:
-    return {"product_id": str(product.id), "quantity": quantity, **more}
 
 
 def listed(ctx=None, **params):

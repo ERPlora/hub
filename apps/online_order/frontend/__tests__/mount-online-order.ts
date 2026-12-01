@@ -1,11 +1,15 @@
 // Test helper of Online orders' pages and components: `mountInShell` with the app's catalogues, an owner who sees and
-// regenerates the tables' QR codes, an employee who decides on the tables' orders, and the rows the lists answer.
+// regenerates the tables' QR codes, an employee who decides on the tables' orders, the rows the lists answer, and what
+// both list pages do alike (their live DataTable).
+import { DataTable, EmptyState } from '@erplora/ui/components';
+import type { OpName } from '@erplora/ui/sdk';
 import type { SessionMe } from '@erplora/ui/shell';
+import { expect, it } from 'vitest';
 import type { Component } from 'vue';
 
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
 import { business } from '../../../../base/frontend/__tests__/business';
-import { mountInShell, type MountOptions } from '../../../../base/frontend/__tests__/mount-in-shell';
+import { BYE, errorFrame, flush, mountInShell, type MountOptions, page } from '../../../../base/frontend/__tests__/mount-in-shell';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
 import type { TableCodeOut, WaitingOrderOut } from '../operations';
@@ -77,6 +81,64 @@ export async function mountOnlineOrder(component: Component, options: MountOptio
     messages: { en, es },
     // A business in Spain, in euros: the orders' totals are painted in its money.
     business: business(),
+  });
+}
+
+/** A list of the app: the `testid` of its DataTable and the live operation it reads. */
+export interface ListOf {
+  testid: string;
+  op: OpName;
+}
+
+/** A list page of the app mounted with its stream open: its DataTable, a prop of it, the text of each cell of a row
+ *  (`<testid>-row`) and the rows of `op` shown in one window. */
+export async function mountListPage<Row>(component: Component, { testid, op }: ListOf, options: MountOptions = {}) {
+  const m = await mountOnlineOrder(component, options);
+  await m.live();
+  const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
+  const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
+  const cells = (i: number) =>
+    m.wrapper.findAll(`[data-testid="${testid}-row"]`)[i].findAll('[role="cell"]').map((c) => c.text().trim());
+  const show = (rows: Row[]) => m.result(op, page(rows, rows.length, 100, 0));
+  const emptySays = async () => {
+    await show([]);
+    const empty = m.wrapper.findComponent(EmptyState);
+    return [empty.props('heading'), empty.props('message')];
+  };
+  return { ...m, table, prop, cells, show, emptySays };
+}
+
+type ListPage<Row> = Awaited<ReturnType<typeof mountListPage<Row>>>;
+
+/** A list page follows its stream as every live list does: it says «Reconnecting…» while the stream recovers and keeps
+ *  what it painted, and a list that does not load says why and is read again from the start on «Retry». */
+export function itFollowsTheListLive<Row>(
+  setup: () => Promise<ListPage<Row>>,
+  { op, testid, rows, firstCell }: ListOf & { rows: Row[]; firstCell: string },
+): void {
+  it('says it is reconnecting while the stream recovers, and keeps what it painted', async () => {
+    const s = await setup();
+    await s.show(rows);
+    s.net.lastStream().push(BYE);
+    await flush();
+    expect(s.find(`${testid}-reconnecting`).text()).toBe('Reconnecting…');
+    expect(s.cells(0)[0]).toBe(firstCell);
+  });
+
+  it('a list that does not load says why and retries', async () => {
+    const s = await setup();
+    s.net.lastStream().push(errorFrame(s.subId(op), 'base.unavailable'));
+    await flush();
+    expect(s.prop('error')).toBe('msg base.unavailable');
+    const streams = s.net.streams.length;
+    s.table().vm.$emit('retry');
+    await flush();
+    await s.reopen();
+    expect(s.net.streams.length).toBeGreaterThan(streams);
+    expect(s.params(op)).toEqual([{ limit: 100, offset: 0 }]);
+    await s.show(rows);
+    expect(s.prop('error')).toBeUndefined();
+    expect(s.cells(0)[0]).toBe(firstCell);
   });
 }
 

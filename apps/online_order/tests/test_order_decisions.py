@@ -13,7 +13,7 @@ from live.errors import Conflict, NotFound, PermissionDenied
 from live.models import OutboxEvent
 from live.operations import Operation
 
-from apps.combo.tests.conftest import make_combo, make_group, make_option, make_product
+from apps.combo.tests.conftest import make_product
 from apps.modifier.tests.conftest import group as modifier_group
 from apps.modifier.tests.conftest import link as modifier_link
 from apps.modifier.tests.conftest import option as modifier_option
@@ -23,24 +23,9 @@ from apps.sale.models.orders import Order as Check
 from apps.table.models import TableSession
 from base.tenancy.context import use_hub
 
-from .conftest import HUB_DB, A, B, ctx_for, make_table, regenerate, run, visitor
+from .conftest import HUB_DB, B, ctx_for, dish, employee, make_table, regenerate, run, send
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("spa_manifest", "hub_a", "hub_b")]
-
-EMPLOYEE = "hub_employee"
-
-
-def employee(scope=A):
-    return ctx_for(EMPLOYEE, scope)
-
-
-def send(code: str, *lines: dict):
-    return run("online_order.public.send", {"code": code, "lines": list(lines)}, visitor())
-
-
-def dish(product, quantity: int = 1, **more) -> dict:
-    return {"product_id": str(product.id), "quantity": quantity, **more}
-
 
 def accept(order_id, ctx=None):
     return run("online_order.order.accept", {"id": str(order_id)}, ctx or employee())
@@ -80,16 +65,6 @@ def aioli(dishes):
     sauce = modifier_option("Sauces", "Aioli", price_delta=50)
     modifier_link("Sauces", product_id=str(dishes["croquettes"].id))
     return sauce
-
-
-@pytest.fixture
-def menu_of_the_day():
-    combo = make_combo("Menu of the day", price=1350)
-    starters = make_group(combo, "Starters", min_choices=1, max_choices=1)
-    mains = make_group(combo, "Mains", min_choices=1, max_choices=1)
-    lentils = make_option(starters, make_product("Lentils", price=700, sku="LENT", show_on_website=False))
-    hake = make_option(mains, make_product("Hake", price=1400, sku="HAKE", show_on_website=False), price_delta=200)
-    return combo, lentils, hake
 
 
 def test_a_table_without_an_open_check_waits(table_code, dishes):
