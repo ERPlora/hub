@@ -38,7 +38,7 @@ export function useGridStart(scroller: Ref<HTMLElement | null>, at: () => GridSt
   watch(
     [scroller, key],
     ([element]) => {
-      if (element) element.scrollLeft = (startMinute(at()) - at().windowStart) * pxPerMinute;
+      if (element) element.scrollTop = (startMinute(at()) - at().windowStart) * pxPerMinute;
     },
     { flush: 'post' },
   );
