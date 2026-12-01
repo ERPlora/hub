@@ -7,7 +7,7 @@
 // (assistant-provider.ts, `E2E-ASK <tool> <JSON>`): the SaaS must be seeded with it (README of this folder, «El
 // asistente»). Cancelled, nothing changes. What this file creates is named «E2E Tarjeta cita …» and goes away before and
 // after; the apps it turns on are turned off again.
-// flow: APPOINTMENT-F11 APPOINTMENT-F15 APPOINTMENT-F16 APPOINTMENT-F21 BASE-F97
+// flow: APPOINTMENT-F08 APPOINTMENT-F11 APPOINTMENT-F15 APPOINTMENT-F16 APPOINTMENT-F21 BASE-F97
 import { type BrowserContext, expect, test } from '@playwright/test';
 
 import { aMonday, openForACut, salonCleanUp } from './appointment-helpers';
@@ -177,6 +177,19 @@ for (const language of ['es', 'en'] as const) {
       await expect(card(page)).toContainText(`${detail.data.label} · ${words.professional}: ${diary.other.full_name}`);
       await expect(card(page)).not.toContainText(AN_ID);
       await capture(page, `hub-635-update-staff-${language}-${vp.label}`);
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await cancel(page);
+
+    // «Márcala como terminada», with the appointment named by the number the model read in a list (hub#2654: the card
+    // said «Completar en Citas: APT-…»): whose it is, when and with whom, never the number, in every size.
+    const completing = await datumOf(page, 'appointment__appointment__complete', { number: diary.appointment.number }, 'number');
+    expect(completing.value).toBe(detail.data.label);
+    for (const vp of VIEWPORTS) {
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await expect(card(page)).toContainText(detail.data.label);
+      await expect(card(page)).not.toContainText(diary.appointment.number);
+      await capture(page, `FIX-HUB-2654-CARD-RECORD-NAMES-appointment-${language}-${vp.label}`);
     }
     await page.setViewportSize({ width: 1440, height: 900 });
     await cancel(page);

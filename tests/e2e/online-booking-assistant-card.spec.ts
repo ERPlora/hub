@@ -112,6 +112,19 @@ for (const language of ['es', 'en'] as const) {
     // «Confirma la reserva APT-…»: a write that is not dangerous is said in one line, the booking by its name.
     const confirmed = await datumOf(page, 'online_booking__booking__confirm', { id: booking.id });
     expect([confirmed.label, confirmed.value]).toEqual([words.booking, label]);
+    await cancel(page);
+
+    // The same, with the booking named by the number the model read in the inbox (hub#2654: the card said
+    // «Confirmar en Reservas online: APT-…»): as the diary says it, never the number, in every size.
+    const byNumber = await datumOf(page, 'online_booking__booking__confirm', { number: booking.number }, 'number');
+    expect([byNumber.label, byNumber.value]).toEqual([words.booking, label]);
+    for (const vp of VIEWPORTS) {
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await expect(card(page)).toContainText(label);
+      await expect(card(page)).not.toContainText(booking.number);
+      await capture(page, `FIX-HUB-2654-CARD-RECORD-NAMES-booking-${language}-${vp.label}`);
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
     await expect(card(page)).toContainText(label);
     await cancel(page);
     await expect(answers(page).last()).toContainText(NOT_DONE[language]);
