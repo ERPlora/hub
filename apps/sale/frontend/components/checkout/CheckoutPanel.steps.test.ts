@@ -187,6 +187,19 @@ describe('CheckoutPanel: a step of another app while splitting the payment (SALE
     return true;
   };
   const hidden = (s: Awaited<ReturnType<typeof setup>>) => !shown(s, 'tip-row');
+  /** The sheet with the step, the payment split; once charged, the server answers with `sale`. */
+  async function splitting(sale = SALE) {
+    const s = await setup();
+    s.replies({ '/api/sale/sales': [Response.json(sale)] });
+    await click(s.find('sale-checkout-split').element);
+    return s;
+  }
+  /** A leg taken by `method`, with `keys` typed first. */
+  async function leg(s: Awaited<ReturnType<typeof setup>>, method: string, ...keys: string[]) {
+    await click(s.find(`sale-checkout-method-${method}`).element);
+    if (keys.length) await s.type(...keys);
+    await click(s.find('sale-checkout-add-leg').element);
+  }
 
   it('stays over the keypad for the leg being taken: its part of the sale, its share of the discounts and which payment it is', async () => {
     const s = await setup({ preview: preview({ discount_amount: 300 }) });
@@ -200,17 +213,12 @@ describe('CheckoutPanel: a step of another app while splitting the payment (SALE
   });
 
   it('each leg takes what the step adds then and says it; «Remaining» counts only the sale, and the amount and «Charge» add them all up', async () => {
-    const s = await setup();
-    s.replies({ '/api/sale/sales': [Response.json(SALE)] });
-    await click(s.find('sale-checkout-split').element);
-    await click(s.find('sale-checkout-method-m-card').element);
-    await s.type('2', '0');
-    await click(s.find('sale-checkout-add-leg').element);
+    const s = await splitting();
+    await leg(s, 'm-card', '2', '0');
     expect(s.text('sale-checkout-remaining')).toBe('Remaining €22.50');
     expect(s.find('sale-checkout-leg').text()).toContain('+ €0.50 tip');
     await tip(100);
-    await click(s.find('sale-checkout-method-m-cash').element);
-    await click(s.find('sale-checkout-add-leg').element);
+    await leg(s, 'm-cash');
     expect(s.text('sale-checkout-remaining')).toBe('Remaining €0.00');
     expect(s.text('sale-checkout-total')).toBe('€42.50');
     expect(s.text('sale-checkout-added')).toBe('+ €1.50 tip');
@@ -224,15 +232,11 @@ describe('CheckoutPanel: a step of another app while splitting the payment (SALE
 
   it('a leg with nothing added carries nothing, and the others theirs', async () => {
     await tip(0);
-    const s = await setup();
-    s.replies({ '/api/sale/sales': [Response.json(SALE)] });
-    await click(s.find('sale-checkout-split').element);
-    await click(s.find('sale-checkout-method-m-card').element);
-    await s.type('2', '0');
-    await click(s.find('sale-checkout-add-leg').element);
+    const s = await splitting();
+    await leg(s, 'm-card', '2', '0');
     expect(s.find('sale-checkout-leg').text()).not.toContain('tip');
     await tip(100);
-    await click(s.find('sale-checkout-add-leg').element);
+    await leg(s, 'm-card');
     await click(s.confirm());
     expect(s.body().payments).toEqual([
       { method_id: 'm-card', amount: 2000 },
@@ -256,15 +260,10 @@ describe('CheckoutPanel: a step of another app while splitting the payment (SALE
 
   it('once every leg is taken the row hides, and once charged it records what it added to each payment', async () => {
     const sale = { ...SALE, payments: [{ position: 2, method_id: 'm-cash' }, { position: 1, method_id: 'm-card' }] } as typeof SALE;
-    const s = await setup();
-    s.replies({ '/api/sale/sales': [Response.json(sale)] });
-    await click(s.find('sale-checkout-split').element);
-    await click(s.find('sale-checkout-method-m-card').element);
-    await s.type('2', '0');
-    await click(s.find('sale-checkout-add-leg').element);
+    const s = await splitting(sale);
+    await leg(s, 'm-card', '2', '0');
     await tip(100);
-    await click(s.find('sale-checkout-method-m-cash').element);
-    await click(s.find('sale-checkout-add-leg').element);
+    await leg(s, 'm-cash');
     expect(hidden(s)).toBe(true);
     await click(s.confirm());
     await flush();
@@ -277,11 +276,8 @@ describe('CheckoutPanel: a step of another app while splitting the payment (SALE
 
   it('a split charge whose step cannot record says so with «Retry», though the row stays hidden', async () => {
     record.mockRejectedValue(new Error('The sale is charged, but the tip has not been saved.'));
-    const s = await setup();
-    s.replies({ '/api/sale/sales': [Response.json(SALE)] });
-    await click(s.find('sale-checkout-split').element);
-    await click(s.find('sale-checkout-method-m-card').element);
-    await click(s.find('sale-checkout-add-leg').element);
+    const s = await splitting();
+    await leg(s, 'm-card');
     await click(s.confirm());
     await flush();
     expect(shown(s, 'sale-checkout-steps-failed')).toBe(true);

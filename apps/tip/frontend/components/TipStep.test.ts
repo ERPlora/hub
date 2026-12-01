@@ -51,6 +51,13 @@ async function setup(read: SuggestionOut | null = ON, props: Record<string, unkn
   return { ...m, added, choice, said, pressed, record };
 }
 
+/** «Other amount» chosen and `text` typed in its field: it adds that. */
+async function otherAmount(s: Awaited<ReturnType<typeof setup>>, text: string, cents: number): Promise<void> {
+  await click(s.choice('tip-step-custom'));
+  await ionValue(s.find('tip-step-amount').element, text, 'ionInput');
+  expect(s.added()?.amount).toBe(cents);
+}
+
 /** The row is not painted and adds nothing to the charge. */
 function expectGone(s: Awaited<ReturnType<typeof setup>>): void {
   expect(s.find('tip-step').exists()).toBe(false);
@@ -156,9 +163,7 @@ describe('TipStep: choosing the tip', () => {
 
   it('tips turned off with the sheet open: the row goes and what was typed is not added', async () => {
     const s = await setup();
-    await click(s.choice('tip-step-custom'));
-    await ionValue(s.find('tip-step-amount').element, '2,50', 'ionInput');
-    expect(s.added()?.amount).toBe(250);
+    await otherAmount(s, '2,50', 250);
     await s.result(OP, OFF);
     expectGone(s);
   });
@@ -218,9 +223,7 @@ describe('TipStep: «Keep the change» (TIP-F04)', () => {
 describe('TipStep: each payment of a split charge', () => {
   it('another payment starts the row again as it opens', async () => {
     const s = await setup();
-    await click(s.choice('tip-step-custom'));
-    await ionValue(s.find('tip-step-amount').element, '2,50', 'ionInput');
-    expect(s.added()?.amount).toBe(250);
+    await otherAmount(s, '2,50', 250);
     await s.wrapper.setProps({ payment: 2, total: 400 });
     expect([s.pressed(), s.added()?.amount]).toEqual([['tip-step-suggestion-1'], 50]);
     await click(s.choice('tip-step-custom'));
