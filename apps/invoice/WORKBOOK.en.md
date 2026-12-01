@@ -359,7 +359,7 @@ without the tax ID (it stays in the application's log), so that it never stays "
 Involved: SALE-F04, CUSTOMER-F17
 
 ### INVOICE-F03 Issue an invoice by hand
-<!-- from WORKBOOK.md sha256:1492db04ea4e -->
+<!-- from WORKBOOK.md sha256:c71ceeaa0a0b -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Invoices, New manual invoice
@@ -370,8 +370,8 @@ Steps:
    first invoice, with the name, type and format of last year's); "FACT" and "TICKET" appear even if the business
    does not have them yet. It starts at the year's default one or at "FACT".
 3. Leave the "Date" on today or choose an earlier day, and set the "Due date" if the invoice is paid later on. The
-   "Payment method" and the "IBAN" come with the business's payment details (INVOICE-F27): change or empty them if this
-   invoice is paid another way.
+   "Payment method" and the "IBAN" come with the business's payment details: change or empty them if this invoice is
+   paid another way.
 4. If you want, look the customer up in Customers: it fills in name, tax ID, address and country. Type or correct
    "Customer", "Customer tax ID", "Address" and "Notes".
 5. Fill in each line: "Description", "Qty" (1 at first; up to three decimals), "Price" without tax and in
@@ -386,9 +386,9 @@ Steps:
 7. Tap "Issue invoice"; it is grey until the business has told its currency (each price is read in it) and
    every line has a description, quantity, price and rate. The window closes and the invoice appears in the
    list with its number, "Issued" and "Source" "Manual".
-8. The due date, the payment method and the IBAN show on the detail and on the paper, and go in its PDF and its email
-   (INVOICE-F18, INVOICE-F25, INVOICE-F26). From the day after the due date, if it has not been paid, the list and the
-   detail say "Overdue" and, once marked as paid, "Paid".
+8. The due date, the payment method and the IBAN show on the detail and on the paper, and go in its PDF and its email.
+   From the day after the due date, if it has not been paid, the list and the detail say "Overdue" and, once marked as
+   paid, "Paid".
 9. The withholding shows on the detail and on the paper, after the total: on an invoice of €100 plus 21% VAT with 15%
    withheld, "Total" €121.00, "IRPF withholding 15%" -€15.00 and "Amount due" €106.00. The list shows the invoice's
    total.
@@ -1056,7 +1056,7 @@ sent: "Invoice not found.". The accountancy firm sees the emails and sends none.
 Involved: INVOICE-F17, INVOICE-F25, INVOICE-F27, CUSTOMER-F16, VERIFACTU-F19
 
 ### INVOICE-F27 Set the business's payment details
-<!-- from WORKBOOK.md sha256:4ac9f842a661 -->
+<!-- from WORKBOOK.md sha256:9d18ac0dba8c -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: Issuer, New manual invoice
@@ -1066,8 +1066,8 @@ Steps:
    of the account you are paid into. Both are optional: you can set one, both or neither.
 3. Tap its "Save": "Payment details saved." shows. The IBAN is kept without spaces and in capitals, and shown in groups
    of four, also on the invoice ("ES91 2100 0418 4502 0005 1332").
-4. From now on, every "New manual invoice" comes with them in its "Payment method" and its "IBAN" (INVOICE-F03), and in
-   each one they can be changed or emptied. The invoices already issued do not change.
+4. From now on, every "New manual invoice" comes with them in its "Payment method" and its "IBAN", and in each one they
+   can be changed or emptied. The invoices already issued do not change.
 5. It can also be asked of the assistant ("our invoices are paid by bank transfer to ES91 2100 0418 4502 0005 1332"): its
    card shows what it is going to save and, on confirming, it is saved as with "Save". An empty one removes the detail;
    what is not said stays as it was.

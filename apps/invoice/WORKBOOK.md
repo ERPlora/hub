@@ -355,8 +355,8 @@ Pasos:
    el nombre, el tipo y el formato de la del año anterior); «FACT» y «TICKET» salen aunque el negocio aún no las
    tenga. Empieza en la predeterminada del año o en «FACT».
 3. Deja la «Fecha» en hoy o elige un día anterior, y pon el «Vencimiento» si la factura se paga más adelante. La
-   «Forma de pago» y el «IBAN» vienen con los datos de cobro del negocio (INVOICE-F27): cámbialos o vacíalos si esta
-   factura se cobra de otra manera.
+   «Forma de pago» y el «IBAN» vienen con los datos de cobro del negocio: cámbialos o vacíalos si esta factura se cobra
+   de otra manera.
 4. Si quieres, busca al cliente en Clientes: rellena nombre, NIF, dirección y país. Escribe o corrige «Cliente»,
    «NIF cliente», «Dirección» y «Notas».
 5. Rellena cada línea: «Descripción», «Cant.» (1 de entrada; hasta tres decimales), «Precio» sin impuesto
@@ -370,9 +370,9 @@ Pasos:
 7. Pulsa «Emitir factura»; está en gris hasta que el negocio ha dicho su moneda (cada precio se lee en ella) y
    cada línea tiene descripción, cantidad, precio y tipo. La ventana se cierra y la factura aparece en la lista
    con su número, «Emitida» y «Origen» «Alta manual».
-8. El vencimiento, la forma de pago y el IBAN se ven en la ficha y en el papel, y van en su PDF y en su correo
-   (INVOICE-F18, INVOICE-F25, INVOICE-F26). Desde el día siguiente al vencimiento, si no se ha cobrado, la lista y la
-   ficha dicen «Vencida», y al marcarla pagada, «Pagada».
+8. El vencimiento, la forma de pago y el IBAN se ven en la ficha y en el papel, y van en su PDF y en su correo. Desde
+   el día siguiente al vencimiento, si no se ha cobrado, la lista y la ficha dicen «Vencida», y al marcarla pagada,
+   «Pagada».
 9. La retención se ve en la ficha y en el papel, después del total: en una factura de 100 € más el 21 % de IVA con
    retención del 15 %, «Total» 121,00 €, «Retención IRPF 15 %» -15,00 € y «Total a pagar» 106,00 €. La lista enseña el
    total de la factura.
@@ -1019,8 +1019,8 @@ Pasos:
    «IBAN» de la cuenta donde cobras. Los dos son opcionales: se puede poner uno, los dos o ninguno.
 3. Pulsa su «Guardar»: sale «Datos de cobro guardados.». El IBAN se guarda sin espacios y en mayúsculas, y se enseña
    en grupos de cuatro, también en la factura («ES91 2100 0418 4502 0005 1332»).
-4. Desde ahora, cada «Nueva factura manual» los trae puestos en su «Forma de pago» y su «IBAN» (INVOICE-F03), y en cada
-   una se pueden cambiar o vaciar. Las facturas ya emitidas no cambian.
+4. Desde ahora, cada «Nueva factura manual» los trae puestos en su «Forma de pago» y su «IBAN», y en cada una se pueden
+   cambiar o vaciar. Las facturas ya emitidas no cambian.
 5. También se le puede pedir al asistente («pon en las facturas que se pagan por transferencia al ES91 2100 0418 4502 0005
    1332»): su tarjeta enseña lo que va a guardar y, al confirmar, se guarda igual que con «Guardar». Uno vacío quita el
    dato; lo que no se dice se queda como estaba.
