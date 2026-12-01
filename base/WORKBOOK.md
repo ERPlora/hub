@@ -2360,7 +2360,7 @@ Implicados: BASE-F81, BASE-F83
 
 ### BASE-F78 Retirar el PIN a una persona
 Estado: hecho
-Actor: propietario, administrador
+Actor: propietario, administrador, asistente
 Pantalla: Ficha de una persona
 Pasos:
   1. En **Empleados › Personal**, toca a la persona: se abre su ficha.
@@ -2369,6 +2369,10 @@ Pasos:
      sigue entrando.». Confirma con «Retirar el PIN».
   4. Sale «PIN retirado.» y la ficha dice «Sin PIN: lo elige la propia persona en «Mi perfil» o la primera vez que
      entra en una caja.».
+  5. Por el asistente («quítale el PIN a Ana, que se le ha olvidado»): la tarjeta dice lo que se retira, con las
+     palabras del botón, y nombra a la persona una sola vez, con su correo en «Lo que va a pasar» («Retirar el PIN en
+     Empleados. Revisa cada dato antes de seguir.» · «Correo: ana@…» · «Persona: Ana»). Se confirma escribiendo
+     CONFIRMAR.
 Entra: la persona.
 Sale: la persona sin PIN: desaparece de las caras de las cajas al momento. Evento `base.person.pin_removed`.
 Si falla: «No se pudo retirar el PIN.»; el acceso del propietario solo lo cambia el propietario: «Solo el
