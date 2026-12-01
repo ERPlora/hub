@@ -32,10 +32,10 @@ siempre.
 - El **propietario**, el **administrador** y el **responsable** ven el código de cada mesa y lo regeneran.
 - Todos, también el **empleado**, ven los pedidos que esperan y los aceptan o los rechazan.
 - El **empleado** no ve los códigos de las mesas.
-- El **asistente** (por voz o por texto, con la sesión de quien habla) hace lo mismo: «¿qué mesas tienen ya su código
-  QR para pedir?», «regenera el código QR de la mesa 4 de la terraza», «¿hay pedidos de las mesas por aceptar?»,
-  «acepta el pedido de la mesa 4». Antes de regenerar pide confirmar con su tarjeta, que nombra la mesa por su número y
-  su zona, como la nombra el plano de sala.
+- El **asistente** (por voz o por texto, con la sesión de quien habla) hace lo mismo con los QR: «¿qué mesas tienen ya
+  su código QR para pedir?», «regenera el código QR de la mesa 4 de la terraza». Antes de regenerar pide confirmar con
+  su tarjeta, que nombra la mesa por su número y su zona, como la nombra el plano de sala. Los pedidos se aceptan o se
+  rechazan en la pantalla, no con el asistente.
 
 ## Referencia adoptada
 
@@ -211,7 +211,7 @@ Implicados: ONLINE_ORDER-F03, ONLINE_ORDER-F05
 
 ### ONLINE_ORDER-F05 Aceptar o rechazar el primer pedido de una mesa
 Estado: hecho
-Actor: empleado, responsable, administrador o propietario; el asistente, con la sesión de quien habla
+Actor: empleado, responsable, administrador o propietario
 Pantalla: Pedidos por aceptar
 Pasos:
 1. Si la mesa ya tiene la cuenta abierta, el pedido entra en ella sin esperar y se manda a cocina con todo lo que la
@@ -286,8 +286,9 @@ zona.
 | Cuántos pedidos esperan (el aviso del centro de avisos) | ver los pedidos de las mesas | F05 | `online_order.order.count_pending` |
 
 Las dos de la carta y el envío del pedido son de la página de la mesa: las llama su móvil por la puerta pública del Hub,
-con el código en el cuerpo de la llamada, y no son herramientas del asistente; la cuenta de pedidos es la del centro de
-avisos, y el asistente cuenta con la lista.
+con el código en el cuerpo de la llamada, y no son herramientas del asistente. Tampoco lo son las de los pedidos que
+esperan (la lista, la cuenta del centro de avisos, aceptar y rechazar): se deciden en la pantalla del local, y como
+herramientas sus palabras («aceptar», «pedido», «mesa») le quitaban el turno a las de Ventas, Citas y Pagos.
 
 ### Lo que ofrece: acciones
 

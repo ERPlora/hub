@@ -263,21 +263,8 @@ def waiting_orders():
     input=OrderListIn,
     output=WaitingOrderPage,
     expose_api=True,
-    ai={
-        "description": "Lists the orders the tables' customers sent from their phones that wait for the staff to "
-        "accept or reject them (tables without an open check), oldest first: each with its table, what it orders "
-        "and its total. A page at a time.",
-        "asks": {
-            "en": (
-                "are there any table orders waiting to be accepted?",
-                "what has table 4 ordered from the phone?",
-            ),
-            "es": (
-                "¿hay pedidos de las mesas por aceptar?",
-                "¿qué ha pedido la mesa 4 desde el móvil?",
-            ),
-        },
-    },
+    # The screen's, as deciding on an order is (services.py).
+    ai=INTERNAL,
 )
 def list_orders(ctx: OperationContext, params: OrderListIn) -> dict:
     waiting = waiting_orders()
@@ -298,7 +285,7 @@ def list_orders(ctx: OperationContext, params: OrderListIn) -> dict:
     input=WaitingCountIn,
     output=WaitingCountOut,
     expose_api=True,
-    # The bell's counter; the assistant counts with the list.
+    # The bell's counter.
     ai=INTERNAL,
 )
 def count_pending(ctx: OperationContext, data: WaitingCountIn) -> dict:

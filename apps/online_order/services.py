@@ -242,20 +242,13 @@ def _waiting(order_id) -> Order:
 @operation(
     "online_order.order.accept",
     kind="command",
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
     permission="online_order.change_order",
     input=OrderRefIn,
     output=OrderDecidedOut,
     expose_api=True,
-    ai={
-        "description": "Accepts an order a table's customer sent from their phone and that waits for the staff (find "
-        "it with online_order.order.list): the table's check opens if it has none, the order's dishes go into it at "
-        "the till's prices and the round is sent to the kitchen.",
-        "risk": "normal",
-        "asks": {
-            "en": ("accept table 4's order", "accept the order from the terrace"),
-            "es": ("acepta el pedido de la mesa 4", "dale el visto bueno al pedido de la terraza"),
-        },
-    },
+    # Decided on the screen of the till: as a tool, «accept» and «order» took the turn of Sales' and Appointments'.
+    ai=INTERNAL,
 )
 def accept_order(ctx: OperationContext, data: OrderRefIn) -> dict:
     order = _waiting(data.id)
@@ -270,19 +263,12 @@ def accept_order(ctx: OperationContext, data: OrderRefIn) -> dict:
 @operation(
     "online_order.order.reject",
     kind="command",
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
     permission="online_order.change_order",
     input=OrderRefIn,
     output=OrderDecidedOut,
     expose_api=True,
-    ai={
-        "description": "Rejects an order a table's customer sent from their phone and that waits for the staff (find "
-        "it with online_order.order.list): nothing goes into the table's check nor to the kitchen. It cannot be undone.",
-        "risk": "normal",
-        "asks": {
-            "en": ("reject table 4's order", "turn down the order from table 9, nobody is sitting there"),
-            "es": ("rechaza el pedido de la mesa 4", "rechaza el pedido de la mesa 9, que ahí no hay nadie"),
-        },
-    },
+    ai=INTERNAL,
 )
 def reject_order(ctx: OperationContext, data: OrderRefIn) -> dict:
     order = _waiting(data.id)

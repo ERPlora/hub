@@ -72,11 +72,8 @@ def test_the_operations_of_the_app():
     assert operations["online_order.qr_code.regenerate"].ai_spec().risk == "high"
     # The table's page reads and its order are the customer's, not the team's assistant's tools.
     assert not any(operations[f"online_order.public.{name}"].ai for name in ("menu", "options", "send"))
-    # The staff reads and decides on the orders with the assistant too; the count is the bell's.
-    assert [operations[f"online_order.order.{name}"].ai_spec().risk for name in ("list", "accept", "reject")] == [
-        "normal"
-    ] * 3
-    assert not operations["online_order.order.count_pending"].ai
+    # The orders are decided on the screen of the till, and counted by the bell: no tool of the assistant.
+    assert not any(operations[f"online_order.order.{name}"].ai for name in ("list", "count_pending", "accept", "reject"))
 
 
 def test_its_table_page_is_served_by_base_s_public_door():

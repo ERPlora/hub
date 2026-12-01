@@ -38,7 +38,7 @@ class Order(UUIDModel):
     total = models.PositiveIntegerField(_("total"))
     created_at = models.DateTimeField(_("sent at"), default=timezone.now)
     # Who accepted or rejected it, by their id; empty when it went straight into the table's open check.
-    decided_by = models.CharField(_("decided by"), max_length=64, blank=True, default="")
+    decided_by = models.CharField(_("decided by"), max_length=64, blank=True, default="", db_default="")
     decided_at = models.DateTimeField(_("decided at"), null=True, blank=True)
 
     class Meta:

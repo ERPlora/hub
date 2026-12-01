@@ -5,6 +5,7 @@ repeats, its zone), so the assistant's card names it as the floor plan does. The
 QR carries, and reads only what a customer may see of the menu: never a cost, a stock, a tax or what the kitchen reads."""
 
 from datetime import datetime
+from typing import Literal
 from uuid import UUID
 
 from ninja import Field, Schema
@@ -196,7 +197,7 @@ class WaitingOrderOut(Schema):
     number: str | None = Field(description="The table's number; none if it was deleted.")
     zone_name: str | None = Field(description="The table's zone, if it has one.")
     lines: list[WaitingLineOut] = Field(description="What it orders, in the order sent.")
-    total: int = Field(description="What it comes to at the menu's prices.", json_schema_extra=MONEY)
+    total: int = Field(description="What it comes to at the menu's prices, in cents.", json_schema_extra=MONEY)
     created_at: datetime = Field(description="When it was sent.")
 
 
@@ -217,4 +218,6 @@ class WaitingCountOut(Schema):
 
 class OrderDecidedOut(Schema):
     id: UUID = Field(description="The order.")
-    status: str = Field(description="accepted: it is in its table's check and the kitchen has it; rejected.")
+    status: Literal["accepted", "rejected"] = Field(
+        description="accepted: it is in its table's check and the kitchen has it; rejected: nothing of it is."
+    )

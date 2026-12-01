@@ -22,15 +22,15 @@ at the POS as always.
 - The check is charged at the POS like any other.
 
 ### Who uses it and what each one does
-<!-- from WORKBOOK.md sha256:fb20fff4933d -->
+<!-- from WORKBOOK.md sha256:a01916d4ce4f -->
 
 - The **owner**, the **administrator** and the **manager** see each table's code and regenerate it.
 - Everyone, the **employee** too, sees the orders waiting and accepts or rejects them.
 - The **employee** does not see the tables' codes.
-- The **assistant** (by voice or text, with the session of whoever speaks) does the same: «which tables already have
-  their ordering QR code?», «regenerate the QR code of table 4 on the terrace», «are there any table orders waiting to
-  be accepted?», «accept table 4's order». Before regenerating it asks for confirmation with its card, which names the
-  table by its number and its zone, as the floor plan names it.
+- The **assistant** (by voice or text, with the session of whoever speaks) does the same with the QR codes: «which
+  tables already have their ordering QR code?», «regenerate the QR code of table 4 on the terrace». Before regenerating
+  it asks for confirmation with its card, which names the table by its number and its zone, as the floor plan names it.
+  Orders are accepted or rejected on the screen, not with the assistant.
 
 ## Reference adopted
 <!-- from WORKBOOK.md sha256:e6cabd78c9b0 -->
@@ -224,9 +224,9 @@ active"); without a connection ("No connection. Check it and send the order agai
 Involved: ONLINE_ORDER-F03, ONLINE_ORDER-F05
 
 ### ONLINE_ORDER-F05 Accept or reject a table's first order
-<!-- from WORKBOOK.md sha256:3c26a3ee470c -->
+<!-- from WORKBOOK.md sha256:0143eabee48d -->
 Status: done
-Actor: employee, manager, administrator or owner; the assistant, with the session of whoever speaks
+Actor: employee, manager, administrator or owner
 Screen: Orders to accept
 Steps:
 1. If the table already has an open check, the order goes into it without waiting and is sent to the kitchen with
@@ -296,7 +296,7 @@ whoever speaks), with the same rules and permissions. A table is named by its id
 and, if it repeats, its zone.
 
 ### What it offers: queries
-<!-- from WORKBOOK.md sha256:95d65bc3f453 -->
+<!-- from WORKBOOK.md sha256:a9f59527bad0 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -307,8 +307,9 @@ and, if it repeats, its zone.
 | How many orders are waiting (the notice of the notification centre) | see the tables' orders | F05 | `online_order.order.count_pending` |
 
 The two of the menu and the sending of the order belong to the table's page: its phone calls them through the Hub's
-public door, with the code in the call's body, and they are not tools of the assistant; the count of orders is the
-notification centre's, and the assistant counts with the list.
+public door, with the code in the call's body, and they are not tools of the assistant. Neither are those of the orders
+waiting (the list, the notification centre's count, accepting and rejecting): they are decided on the restaurant's
+screen, and as tools their words ("accept", "order", "table") took the turn of Sales', Appointments' and Payments'.
 
 ### What it offers: actions
 <!-- from WORKBOOK.md sha256:bd6f0200de27 -->
