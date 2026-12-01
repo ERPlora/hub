@@ -1146,10 +1146,8 @@ p.files-space,
 }
 
 .files-destinations {
-  max-height: 50vh;
   margin: 0;
   padding: 0;
-  overflow: auto;
   list-style: none;
 }
 

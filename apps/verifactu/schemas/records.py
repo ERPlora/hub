@@ -225,6 +225,7 @@ class RecordCreateIn(Schema):
         None,
         title=gettext_noop("Invoice number"),
         description="Number of the issued invoice, instead of its id.",
+        json_schema_extra={"name_of": "invoice_id"},
     )
 
     @model_validator(mode="after")

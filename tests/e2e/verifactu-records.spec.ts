@@ -489,7 +489,7 @@ test('Records filter by Date and Total (euros) behind the funnel, with its count
   await page.setViewportSize({ width: 390, height: 844 });
   await box('total_amount_from').fill('1.000');
   await refused();
-  await expect(panel.getByText('This amount can be read in two ways: «1.000» could be €1,000.00 or €1.00. Write the decimals so there is no doubt.')).toBeVisible();
+  await expect(panel.getByText('This amount can be read in two ways: “1.000” could be €1,000.00 or €1.00. Write the decimals so there is no doubt.')).toBeVisible();
   await capturedAndCleared('HUB-1247-verifactu-total-two-readings-390');
 });
 

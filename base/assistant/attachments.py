@@ -19,7 +19,7 @@ from base.schemas.assistant import AN_ATTACHED_FILE
 #: The types of file a tool takes whole, as the panel attaches them (``toolFiles`` of base/frontend/lib/assistant-hub.ts).
 TOOL_TYPES = frozenset({"application/zip"})
 MISSING = "base.assistant_attachment_missing"
-NOT_ATTACHED = _("There is no file «{name}» attached to this conversation: attach it again.")
+NOT_ATTACHED = _("There is no file “{name}” attached to this conversation: attach it again.")
 #: What the model hears in place of a file for a tool (in English, as its instructions).
 FOR_A_TOOL = (
     "[Attachment: «{name}»] A file for a tool, which takes it whole: it is not read here. Give its name, «{name}», "

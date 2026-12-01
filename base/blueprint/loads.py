@@ -30,7 +30,7 @@ from base.blueprint.seeds import template
 BEING_SET_UP = _("It is being set up for this business. Its data will load by itself as soon as it is ready: you can "
                  "leave this screen.")
 SETUP_FAILING = _("It could not be set up yet. It keeps trying by itself and its data will load as soon as it works; "
-                  "«Retry what is missing» tries again now.")
+                  "“Retry what is missing” tries again now.")
 FILE_BEING_SET_UP = _("It is being set up for this business. Upload the file again in a minute to bring its data.")
 STOPPED_TURNED_OFF = _("It was turned off before it was ready, so nothing of it was loaded.")
 STOPPED_UNDONE = _("This load was undone before the app was ready, so nothing of it was loaded.")

@@ -287,7 +287,7 @@ describe('OrdersPage: the column filters wait behind the funnel (CART_CHECKOUT-F
     id: ID,
     end: 'total_amount_to',
     typed: '1.250',
-    says: 'This amount can be read in two ways: «1.250» could be €1,250.00 or €1.25. Write the decimals so there is no doubt.',
+    says: 'This amount can be read in two ways: “1.250” could be €1,250.00 or €1.25. Write the decimals so there is no doubt.',
   });
 
   it('says it in Spanish too', async () => {

@@ -8,6 +8,7 @@ from django.utils import translation
 from django.utils.functional import Promise
 
 from apps.cash_register import models, queries, schemas, services
+from apps.cash_register.queries.app_lines import BY_CARD, IN_CASH, PAID_OUT
 from apps.cash_register.tests.conftest import HOST, HUB_DB
 from base.tests.po import catalogue_key as source
 from base.tests.po import (
@@ -108,3 +109,13 @@ def test_an_error_message_follows_the_language_of_the_request(client, make_user)
         "code": "cash_register.no_open_session",
         "message": "No hay ninguna sesión de caja abierta: abre una primero.",
     }
+
+
+def test_what_an_app_paid_out_of_the_drawer_is_said_whatever_the_app_is_called():
+    """The line is named after an app (Tips today): its Spanish does not agree with the name in gender or number."""
+    with translation.override("es"):
+        assert [str(label) % {"app": "Propinas"} for label in (IN_CASH, BY_CARD, PAID_OUT)] == [
+            "Propinas en efectivo",
+            "Propinas con tarjeta",
+            "Pago de Propinas",
+        ]

@@ -68,6 +68,7 @@ class SessionRefIn(In):
     table: Said | None = Field(
         None,
         description="The number of the table the check is open at, when its id is not known.",
+        json_schema_extra={"name_of": "id"},
     )
     zone: Said | None = Field(
         None, description="The table's zone, when the same number is in several zones."

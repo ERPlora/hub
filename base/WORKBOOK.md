@@ -1109,10 +1109,12 @@ Pasos:
 Entra: las apps en marcha que la necesitan, el motivo de la app que se niega, o el país del negocio y las apps que
 exige.
 Sale: nada.
-Si falla: si aun así se pide por el asistente o por la API, el hub contesta el mismo motivo y no cambia nada. Sin
+Si falla: si aun así se pide por la API, el hub contesta el mismo motivo y no cambia nada. Si se le pide al
+asistente («Lo de VeriFactu desactívalo también»), no sale la tarjeta de confirmación: el asistente dice ese mismo
+motivo, el que Apps enseña debajo de la app, sin pedir que se escriba CONFIRMAR para algo que no se va a hacer. Sin
 motivo propio de la app, el mismo aviso dice que no se ha podido cambiar, con el nombre de la app y lo que ha
 contestado el hub.
-Implicados: VERIFACTU-F32, BASE-F01, BASE-F14
+Implicados: VERIFACTU-F32, BASE-F01, BASE-F14, BASE-F97
 
 ### BASE-F26 Entender por qué una app no se abre
 Estado: hecho

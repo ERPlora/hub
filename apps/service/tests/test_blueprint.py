@@ -90,5 +90,5 @@ def test_a_voucher_of_a_service_the_business_does_not_have_is_told_and_the_other
 
     voucher = next(part for part in app_report(report, "service")["datasets"] if part["key"] == "service.package")
     assert (voucher["created"], voucher["failed"]) == (1, 1)
-    assert voucher["problems"][0].startswith("«Colour pack»: ")
+    assert voucher["problems"][0].startswith("“Colour pack”: ")
     assert [row[0] for row in the_vouchers(ctx)] == ["Five cuts"]

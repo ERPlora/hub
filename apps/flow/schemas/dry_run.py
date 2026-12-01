@@ -40,6 +40,9 @@ class SampleOut(Schema):
     event: str
     at: dt.datetime | None
     payload: dict[str, Any]
+    amounts: dict[str, str] = Field(
+        description="The amounts it brought, by path (input.total), in its currency, as a person reads them."
+    )
 
 
 class ClauseOut(Schema):

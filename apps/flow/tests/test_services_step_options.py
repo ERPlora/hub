@@ -122,7 +122,7 @@ def test_saving_checks_the_only_if_and_the_on_error(clock):
         run("flow.flow.create", {"steps": [{"id": "s1", "kind": "condition", "when": {"input.a": {"eq": 1}}, "run_if": {"input.b": {"eq": 1}}}]})
     with pytest.raises(pydantic.ValidationError) as later:  # an «Only if…» reads only what earlier steps leave
         run("flow.flow.create", {"steps": [TASK_STEP | {"run_if": {"steps.s2.found": {"eq": True}}}, TASK_STEP | {"id": "s2"}]})
-    assert "«2. Create a task › Found something»" in str(later.value)
+    assert "“2. Create a task › Found something”" in str(later.value)
 
 
 def test_a_step_without_options_is_saved_as_it_was():

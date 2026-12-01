@@ -151,8 +151,6 @@ function onInput(event: CustomEvent<{ value?: string | null }>): void {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
-  max-height: min(50vh, 18rem);
-  overflow-y: auto;
 }
 .pos-staff__option {
   width: 100%;

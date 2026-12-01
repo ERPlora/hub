@@ -215,7 +215,7 @@ class TestRestoreFromACopy:
         assert told(html) == (
             "2 hubs will be restored from restore-1 as they were at 2026-11-09 14:30 UTC, one after another: each "
             "closed until its own restore ends, for up to 3 minutes in all. If one is refused, its page says why "
-            "under «last error»."
+            "under “last error”."
         )
         assert Hub.objects.get(pk=small.pk).restore_point == AT_MOMENT
 
@@ -228,7 +228,7 @@ class TestRestoreFromACopy:
 
         assert told(html) == (
             "1 hub will be restored from restore-1 as it was at 2026-11-09 14:30 UTC: closed while it is restored, "
-            "for up to 2 minutes. If it is refused, its page says why under «last error»."
+            "for up to 2 minutes. If it is refused, its page says why under “last error”."
         )
 
     def test_several_hubs_in_spanish(self, client, root, sizes, temporary):

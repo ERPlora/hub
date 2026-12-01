@@ -5,6 +5,7 @@ and the assistant read them.
 from dataclasses import replace
 
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext_lazy
 from live.context import OperationContext
 from live.errors import Conflict
 
@@ -27,8 +28,10 @@ REFUSALS = {
         "guest_email",
     ),
     "party_size_exceeded": (
-        _(
-            "That party size is outside the limits of this business (%(min)s–%(max)s guests)."
+        ngettext_lazy(
+            "That party size is outside the limits of this business (%(min)s–%(max)s guest).",
+            "That party size is outside the limits of this business (%(min)s–%(max)s guests).",
+            "max",
         ),
         "party_size",
     ),
@@ -37,7 +40,12 @@ REFUSALS = {
         _("Reservations have to be made at least %(hours)s h in advance."),
         "time",
     ),
-    "too_far": (_("Reservations are taken up to %(days)s days ahead."), "date"),
+    "too_far": (
+        ngettext_lazy(
+            "Reservations are taken up to %(days)s day ahead.", "Reservations are taken up to %(days)s days ahead.", "days"
+        ),
+        "date",
+    ),
     "date_blocked": (
         _("That date is blocked (holiday or closure): no reservations are taken then."),
         "date",
@@ -72,7 +80,8 @@ def refuse(refusal: engine.Refusal) -> Conflict:
     the staff may book it anyway (a full slot), the input that does it (`overbook`)."""
     message, field = REFUSALS[refusal.code]
     params = {key: value for key, value in refusal.params.items() if key != "overbook"}
-    text = str(message) % params if params else str(message)
+    # Formatted before ``str()``: a refusal with a count picks its singular or its plural from ``params``.
+    text = str(message % params) if params else str(message)
     fields = {field: text}
     if refusal.params.get("overbook"):
         fields["overbook"] = str(OVERBOOK_HINT)

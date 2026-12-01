@@ -19,7 +19,7 @@ ACTIVE = {"is_active": True}
 VALUES = "customer.field_value.list"
 VALUE_FIELDS = ("customer", "phone", "email", "field", "value")
 CARD_MISSING = _("its card is not there")
-FIELD_MISSING = _("the custom field «%(field)s» is not there")
+FIELD_MISSING = _("the custom field “%(field)s” is not there")
 
 
 def _catalogue(entity: str, label, fields: tuple[str, ...], model: str) -> Dataset:

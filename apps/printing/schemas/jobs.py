@@ -183,7 +183,9 @@ class JobListIn(PageIn):
 class JobRefIn(Closed):
     job_id: UUID | None = Field(None, title=JOB, description="The job's id.", json_schema_extra=A_JOB)
     reference: _text(64, 1) | None = Field(
-        None, description="The number of its document (T-000123), when the id is not known: its newest job."
+        None,
+        description="The number of its document (T-000123), when the id is not known: its newest job.",
+        json_schema_extra={"name_of": "job_id"},
     )
 
     @model_validator(mode="after")

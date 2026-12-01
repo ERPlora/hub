@@ -204,13 +204,13 @@ describe('PosPage: the menus of Menus (SALE-F12)', () => {
 
   it('Menus’ refusal stays on the sheet, over its button', async () => {
     const s = await setup({ session: WITH_MENUS });
-    s.net.onApi(() => refused('combo.option_sold_out', '«Hake» is sold out.'));
+    s.net.onApi(() => refused('combo.option_sold_out', '“Hake” is sold out.'));
     s.wrapper.findComponent(PosCatalog).vm.$emit('combo', MENU);
     await settle();
     await click(s.inDoc('pos-menu-dish-hake'));
     await click(s.inDoc('pos-menu-add'));
     await settle();
-    expect(s.inDoc('pos-menu-error')?.textContent).toContain('«Hake» is sold out.');
+    expect(s.inDoc('pos-menu-error')?.textContent).toContain('“Hake” is sold out.');
   });
 });
 

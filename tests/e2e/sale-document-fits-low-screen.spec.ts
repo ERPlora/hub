@@ -5,8 +5,9 @@
 // and in Spanish, with a screenshot at each.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, capture, shown } from './helpers';
-import { cleanTill, dishForTheTill, stamp, tillIn, TILL_LANGUAGES } from './sale-helpers';
+import { capture, shown } from './helpers';
+import { cleanTill, dishForTheTill, stamp, TILL_LANGUAGES } from './sale-helpers';
+import { tillOnChromeTablet } from './sale-tablet-helpers';
 import type { Product } from './inventory-helpers';
 import { CHROME_LANDSCAPE, expectWindowFitsAt, expectWindowOnScreen, FIT_SIZES, underAddressBar, type WindowFit, windowFit } from './screen';
 
@@ -59,9 +60,7 @@ for (const till of TILL_LANGUAGES) {
   test(`SALE-F29 (${till.name}): right after charging, the ticket's window fits a low screen with its ✕ and its print button on view`, async ({
     browser,
   }) => {
-    const context = await browser.newContext({ baseURL: A, locale: till.locale, viewport: { width: CHROME_LANDSCAPE.width, height: CHROME_LANDSCAPE.withoutBar } });
-    const page = await context.newPage();
-    await tillIn(page, context, till.lang);
+    const { context, page } = await tillOnChromeTablet(browser, till);
     const bar = await underAddressBar(page);
     const modal = await chargeDish(page);
 

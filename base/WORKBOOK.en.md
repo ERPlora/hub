@@ -1151,7 +1151,7 @@ naming them; one that is no app's: "No app has that name or id.".
 Involved: BASE-F93, BASE-F97, BASE-F18, BASE-F19, BASE-F20, BASE-F25
 
 ### BASE-F25 See an app refuse to be turned off
-<!-- from WORKBOOK.md sha256:1bde59055733 -->
+<!-- from WORKBOOK.md sha256:e79d6bfebeb3 -->
 Status: done
 Actor: administrator
 Screen: Apps
@@ -1173,10 +1173,11 @@ Steps:
 In: the running apps that need it, the reason of the app that refuses, or the business's country and the apps it
 requires.
 Out: nothing.
-If it fails: if it is asked for anyway through the assistant or the API, the hub answers the same reason and changes
-nothing. Without a reason of the app's own, the same notice says it could not be changed, with the app's name and
-what the hub answered.
-Involved: VERIFACTU-F32, BASE-F01, BASE-F14
+If it fails: if it is asked for anyway through the API, the hub answers the same reason and changes nothing. If the
+assistant is asked ("Turn VeriFactu off too"), no confirmation card shows: the assistant says that same reason, the
+one Apps shows below the app, without asking to type CONFIRM for something that will not be done. Without a reason
+of the app's own, the same notice says it could not be changed, with the app's name and what the hub answered.
+Involved: VERIFACTU-F32, BASE-F01, BASE-F14, BASE-F97
 
 ### BASE-F26 Understand why an app does not open
 <!-- from WORKBOOK.md sha256:2509089cfe30 -->

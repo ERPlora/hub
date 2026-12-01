@@ -30,7 +30,6 @@ const DETAIL: MemberDetailOut = {
   is_bookable: true,
   hire_date: '2024-02-01',
   color: '#AA3300',
-  booking_buffer: 10,
   specialties: 'Colour',
   bio: 'Ten years.',
   created_at: '2026-01-01T10:00:00Z',
@@ -61,7 +60,6 @@ describe('blankMemberForm', () => {
       user_id: '',
       status: 'active',
       is_bookable: true,
-      booking_buffer: '0',
       hire_date: '',
       color: '',
       specialties: '',
@@ -75,7 +73,7 @@ describe('blankMemberForm', () => {
 
 describe('createPayload (New)', () => {
   it('sends the typed record, trimmed, with role and Hub user when chosen', () => {
-    const form = { ...blankMemberForm(), first_name: ' Ana ', last_name: 'López', email: 'ana@example.com ', role_id: 'r1', user_id: '4', hire_date: '2024-02-01', booking_buffer: '15', color: '#aa3300' };
+    const form = { ...blankMemberForm(), first_name: ' Ana ', last_name: 'López', email: 'ana@example.com ', role_id: 'r1', user_id: '4', hire_date: '2024-02-01', color: '#aa3300' };
     expect(createPayload(form, { pay: false, money: EUR })).toEqual({
       first_name: 'Ana',
       last_name: 'López',
@@ -86,7 +84,6 @@ describe('createPayload (New)', () => {
       user_id: '4',
       hire_date: '2024-02-01',
       is_bookable: true,
-      booking_buffer: 15,
       color: '#aa3300',
       specialties: '',
       bio: '',
@@ -137,7 +134,6 @@ describe('formFromRecord (Edit · {name})', () => {
       user_id: '4',
       status: 'active',
       is_bookable: true,
-      booking_buffer: '10',
       hire_date: '2024-02-01',
       color: '#AA3300',
       specialties: 'Colour',

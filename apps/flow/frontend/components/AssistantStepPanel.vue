@@ -199,6 +199,7 @@ function setRounds(text: string | null | undefined): void {
             type="button"
             class="flow-icon-btn"
             :aria-label="$t('flow.assistant.removeTool', { action: label(name) })"
+            :title="$t('flow.assistant.removeTool', { action: label(name) })"
             :data-testid="`flow-assistant-tool-remove-${id}-${name}`"
             @click="removeTool(name)"
           >
@@ -262,6 +263,7 @@ function setRounds(text: string | null | undefined): void {
           type="button"
           class="flow-icon-btn"
           :aria-label="$t('flow.assistant.removePin', { datum: pin.label })"
+          :title="$t('flow.assistant.removePin', { datum: pin.label })"
           :data-testid="`flow-assistant-unpin-${id}-${pin.tool}-${pin.field}`"
           @click="unpin(pin.tool, pin.field)"
         >

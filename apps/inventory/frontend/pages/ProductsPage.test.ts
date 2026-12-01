@@ -195,7 +195,7 @@ describe('ProductsPage: the list', () => {
     await s.filter({ price_min: 'doce', price_max: '1.250', stock_min: 'x' });
     expect(s.prop('filterErrors')).toEqual({
       price_min: 'This is not an amount. Type a figure, for example 12.50.',
-      price_max: `This amount can be read in two ways: «1.250» could be ${formatMoney(125000, 'en', { currency: 'EUR', decimals: 2 })} or ${formatMoney(125, 'en', { currency: 'EUR', decimals: 2 })}. Write the decimals so there is no doubt.`,
+      price_max: `This amount can be read in two ways: “1.250” could be ${formatMoney(125000, 'en', { currency: 'EUR', decimals: 2 })} or ${formatMoney(125, 'en', { currency: 'EUR', decimals: 2 })}. Write the decimals so there is no doubt.`,
       stock_min: 'This is not a quantity. Type a figure with up to three decimals, for example 2.5.',
     });
     expect(s.params('inventory.product.list')).toEqual([{ sort: 'name', limit: 50, offset: 0 }]);

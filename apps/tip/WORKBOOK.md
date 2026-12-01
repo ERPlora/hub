@@ -371,7 +371,7 @@ Pasos:
 1. En lo pendiente de una persona, pulsa «Pagar».
 2. Elige «En efectivo, de la caja» o «Por otra vía» (transferencia, nómina) y confirma.
 Entra: lo pendiente de esa persona (aprobado o, sin reparto, sus propias propinas).
-Sale: el pago (avisa: `tip.payout.paid`). En efectivo, sale del cajón como «Propinas pagadas» y baja el esperado
+Sale: el pago (avisa: `tip.payout.paid`). En efectivo, sale del cajón como «Pago de Propinas» y baja el esperado
 (CASH_REGISTER-F18), para que la caja no salga descuadrada. Lo pagado y lo pendiente de cada persona salen en el
 Informe (TIP-F13) y en Mis propinas (TIP-F14).
 Si falla: en efectivo con la caja cerrada, «La caja está cerrada: abre una sesión de caja para pagar en

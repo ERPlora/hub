@@ -56,7 +56,7 @@ for (const viewport of VIEWPORTS) {
       await page.goto('/flow/automations');
       const card = shown(page).locator('[data-testid=flow-inbox] article').filter({ hasText: name });
       await expect(card).toBeVisible();
-      await expect(card).toContainText('The assistant wants to change something in «Reservations»');
+      await expect(card).toContainText('The assistant wants to change something in “Reservations”');
       // It says the action, not only that something changes.
       await expect(card.locator('[data-testid^=flow-question-action-]')).toHaveText('Cancel a reservation');
       await approve(page, card);

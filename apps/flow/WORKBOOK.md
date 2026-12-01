@@ -433,11 +433,12 @@ Pasos:
      «Crear una tarea», «Apuntar una nota en un cliente»…, con el nombre de su app debajo de cada una y
      nunca su código) y «Con esta información»: un campo por cada dato que la acción pide (los
      obligatorios marcados) y **Añadir información** para los opcionales, cada uno una sola vez. Un registro
-     que la acción toma por su id o por las palabras con que se dice (el proyecto y la tarea superior de
-     «Crear una tarea», el cliente de una cita, la sesión de caja) es un solo campo con su nombre
-     («Proyecto»): lo que se escribe («Marketing») vale como su nombre, su código o su número, y un dato
-     insertado solo que es un id (el cliente del aviso, el que encontró un paso anterior) vale como el registro
-     por su id.
+     que la acción toma por su id o por las palabras con que se dice (el proyecto, la tarea superior y la
+     persona que la hace de «Crear una tarea», la tarea de «Completar una tarea», el cliente de una cita, la
+     factura por su número, la sesión de caja) es un solo campo con el nombre de sus palabras («Proyecto»,
+     «Quién la hace», «Tarea», nunca «Id»): lo que se escribe («Marketing») vale como su nombre, su código o
+     su número, y un dato insertado solo que es un id (el cliente del aviso, el que encontró un paso anterior)
+     vale como el registro por su id, sin que el campo cambie de nombre.
    - **Consultar algo**: «Qué consultar» (una consulta de las apps activas, elegida igual: «Buscar
      conversaciones de WhatsApp», con «Bandeja de WhatsApp» debajo), sus datos y «Qué guardar»
      («La primera fila que encuentre, campo a campo» o «Solo cuántas hay»). Si no encuentra nada, la
@@ -457,7 +458,8 @@ Pasos:
      minuto a 30 días.
 3. En cada valor, **Insertar un dato** abre «¿Qué dato?», con los datos del aviso y un ejemplo real del
    negocio al lado (el último aviso de ese tipo; un sí o un no como «Sí» o «No», una fecha y una hora a la hora del
-   negocio, y un dato vacío sin ejemplo), y los datos que dejan los pasos anteriores: los de primer nivel
+   negocio, un importe en la moneda que trae el aviso o, si no trae ninguna, en la del negocio, como en una pregunta o un
+   WhatsApp («Total p. ej. 1,50 €», nunca en céntimos), y un dato vacío sin ejemplo), y los datos que dejan los pasos anteriores: los de primer nivel
    y también los que un paso deja dentro de otro dato, justo debajo de ese dato y con su nombre delante («1. Añadir
    algo a un carrito › Elemento › Precio unitario», «… › Carrito › Importe total», el número y el total de la
    factura de una venta), nunca los que van dentro de una lista; se elige, no se escribe. Lo que deja «Preguntar antes a
@@ -611,7 +613,8 @@ Pasos:
    pasos en palabras («Hizo: Crear una tarea», «Encontró 3», «No encontró nada, y siguió», «Esperó 1
    hora», «Se paró aquí porque no se cumplió esto: Total mayor que 10000»), cada uno por lo que hace y nunca
    por su código («Llamar a api.example.com: No ha podido llegar…»). Una llamada a otro sistema o una petición
-   al asistente dice «Llamando a…» mientras sigue y, en cuanto acaba, solo cómo fue.
+   al asistente dice «Llamando a…» mientras sigue y, en cuanto acaba, solo cómo fue. Lo que contestó el asistente se
+   lee con su formato, como en su panel: tablas, listas y citas.
 4. Una parada por error dice qué pasó y, debajo y una sola vez, qué hacer, en tu idioma aunque la
    automatización se guardara en otro («Ha intentado hacer algo que no le has permitido («Crear una
    tarea»), así que ha parado.» y «Abre Permisos y concédele lo que necesita.»), con la acción nombrada
@@ -1164,7 +1167,9 @@ Pasos:
 1. En **Pasos**, pulsa **Pedírselo al asistente**. Se abre su tarjeta.
 2. En **Qué le pides**, escribe el encargo («Busca un hueco libre mañana para» y, con **Insertar un dato**, el
    «Nombre del cliente» del aviso). Los datos que insertas, del aviso o de los pasos anteriores, se rellenan en el
-   momento de pedírselo.
+   momento de pedírselo. Cerrado, el paso se llama «Pedírselo al asistente» y enseña debajo el comienzo del encargo,
+   en dos líneas como mucho y cortado con «…», para que los pasos de después se vean sin desplazarse; el encargo
+   entero se lee y se cambia al abrirlo.
 3. En **Qué puede usar**, elige con **Añadir una consulta o una acción** lo que el asistente podrá consultar o
    hacer (solo salen las que el asistente sabe usar); × quita una. Sin ninguna, solo puede contestar con
    palabras: «Nada todavía: solo puede contestar con palabras.». «Anular una reserva» y «Anular una cita» solo salen
@@ -1238,8 +1243,9 @@ Pasos:
    - con «Que lo haga por su cuenta», se hace en el acto, como la automatización, con las mismas comprobaciones
      que su botón en la pantalla; si pide varios a la vez, se hacen todos y se le devuelve lo que pasó con cada uno.
      Anular una reserva o una cita nunca se le ofrece así.
-5. Cuando contesta sin pedir nada más, el historial dice «El asistente ha contestado: «…»» y la ejecución sigue
-   con los pasos de después.
+5. Cuando contesta sin pedir nada más, el historial dice «El asistente ha contestado:» y, debajo, lo que contestó,
+   con el mismo formato que en su panel: tablas, listas, citas y enlaces a pantallas del negocio (BASE-F95). La
+   ejecución sigue con los pasos de después.
 Entra: el encargo, lo que el paso nombra y la automatización tiene concedido, y los datos de la ejecución.
 Sale: lo que contestó al final, después de los cambios, para los pasos de después y en el historial; con «Que me
 lo pregunte», además, la última respuesta de la persona. Lo que consulta o cambia avisa como si lo hiciera la

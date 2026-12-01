@@ -266,7 +266,7 @@ def test_a_step_it_was_not_allowed_stops_the_run_and_says_why():
     deliver()
     run_ = FlowRun.objects.get()
     assert (run_.status, run_.error_code) == (FlowRun.Status.FAILED, "flow.not_allowed")
-    assert run_.error_message == "It tried to do something you have not allowed it to do («Create a task»), so it stopped."
+    assert run_.error_message == "It tried to do something you have not allowed it to do (“Create a task”), so it stopped."
     assert run_.log[0]["outcome"] == "failed"
     assert Task.objects.count() == 0
 
@@ -666,7 +666,7 @@ def test_a_filter_it_cannot_read_fails_its_run_visibly_and_the_others_still_star
     assert deliver().started == 2
     failed = FlowRun.objects.get(flow=broken)
     assert (failed.status, failed.error_code) == (FlowRun.Status.FAILED, "flow.filter_unreadable")
-    assert "«Only when…»" in failed.error_message
+    assert "“Only when…”" in failed.error_message
     assert FlowRun.objects.get(flow=fine).status == FlowRun.Status.SUCCEEDED
     assert Task.objects.count() == 1
 

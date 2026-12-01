@@ -83,6 +83,8 @@
         "price": "Price",
         "priceIn": "Price ({currency})",
         "duration": "Duration (min)",
+        "bufferAfter": "Buffer after (min)",
+        "bufferAfterHelp": "Time kept free after each appointment to clean or get ready.",
         "category": "Category",
         "noCategory": "No category",
         "tax": "Tax category",

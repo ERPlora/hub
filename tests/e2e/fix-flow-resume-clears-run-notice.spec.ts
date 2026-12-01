@@ -13,7 +13,7 @@ import { toastSaying } from './toast-helpers';
 
 const KEY = 'FIX-HUB-FLOW-RESUME-CLEARS-RUN-NOTICE';
 const TAG = 'E2E FlowResumeNotice';
-const STOPPED = 'It ran and stopped by an error: It tried to do something you have not allowed it to do («Create a task»), so it stopped.';
+const STOPPED = 'It ran and stopped by an error: It tried to do something you have not allowed it to do (“Create a task”), so it stopped.';
 
 function cleanUp(): void {
   const flows = `select id from flow_flow where name like '${TAG}%'`;

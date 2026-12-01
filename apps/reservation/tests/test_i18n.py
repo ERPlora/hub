@@ -4,10 +4,13 @@ import gettext
 import json
 from pathlib import Path
 
+import pytest
 from django.apps import apps
 from django.utils import translation
 
 from apps.reservation import queries, schemas, services
+from apps.reservation.engine import Refusal
+from apps.reservation.services.gate import refuse
 from apps.reservation.models import (
     BlockedDate,
     Reservation,
@@ -155,3 +158,19 @@ def test_an_error_message_follows_the_language_of_the_request(client, make_user)
     )
     assert response.status_code == 404
     assert response.json()["error"]["message"] == "Esa reserva no existe en este negocio."
+
+
+@pytest.mark.parametrize(
+    ("code", "params", "language", "said"),
+    [
+        ("party_size_exceeded", {"min": 1, "max": 1}, "en", "That party size is outside the limits of this business (1–1 guest)."),
+        ("party_size_exceeded", {"min": 1, "max": 1}, "es", "Ese número de comensales está fuera de los límites del negocio (1–1 comensal)."),
+        ("party_size_exceeded", {"min": 1, "max": 6}, "es", "Ese número de comensales está fuera de los límites del negocio (1–6 comensales)."),
+        ("too_far", {"days": 1}, "en", "Reservations are taken up to 1 day ahead."),
+        ("too_far", {"days": 1}, "es", "Solo se reserva hasta 1 día vista."),
+        ("too_far", {"days": 30}, "es", "Solo se reserva hasta 30 días vista."),
+    ],
+)
+def test_a_refusal_with_a_count_says_it_in_the_singular_or_the_plural(code, params, language, said):
+    with translation.override(language):
+        assert refuse(Refusal(code, params)).message == said

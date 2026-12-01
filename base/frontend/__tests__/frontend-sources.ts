@@ -1,6 +1,6 @@
 // What the guardrails over the Hub's frontends read (money-grouping, quantity-format, decimal-mark): the frontends
 // (base's, each app's and, when asked, the shared `ui`), their sources (`.ts` and `.vue`, without tests, their helpers,
-// declarations or builds), the code of each (a `.vue`, its `<script>` blocks at their own lines) and what a guard finds
+// declarations or builds; or, for the guards over styles, `.vue` and `.css`), the code of each (a `.vue`, its `<script>` blocks at their own lines) and what a guard finds
 // in them, as `<path>:<line>` by app; and, for the guards that parse the code (TypeScript's AST), `linesWhere`, the
 // lines of the nodes a guard looks for, and `bare`, which they read an expression with; for the guards that read a
 // component's template, `templateLinesWhere`. The frontends are listed and
@@ -76,9 +76,14 @@ export function templateLinesWhere(text: string, name: string, holds: (line: str
     .flatMap((line, index) => (holds(line) ? [before + index] : []));
 }
 
-/** The sources under `dir`: `.ts` and `.vue`, without tests, their helpers, declarations or builds. Each folder is
- *  listed by Node's own pool of threads, all of a level at once. */
-export async function frontendSources(dir: string): Promise<string[]> {
+/** What a guard reads of a frontend: its code or its styles. */
+export type SourceKind = 'code' | 'styles';
+
+const EXTENSIONS: Record<SourceKind, readonly string[]> = { code: ['.ts', '.vue'], styles: ['.vue', '.css'] };
+
+/** The sources under `dir` of `kind`: the code (`.ts` and `.vue`) or the styles (`.vue` and `.css`), without tests,
+ *  their helpers, declarations or builds. Each folder is listed by Node's own pool of threads, all of a level at once. */
+export async function frontendSources(dir: string, kind: SourceKind = 'code'): Promise<string[]> {
   const entries = await readdir(dir, { withFileTypes: true });
   const found = await Promise.all(
     entries.map((entry): string[] | Promise<string[]> => {
@@ -86,10 +91,10 @@ export async function frontendSources(dir: string): Promise<string[]> {
       if (entry.isDirectory()) {
         return entry.name.startsWith('.') || ['node_modules', '__tests__', 'generated', 'dist'].includes(entry.name)
           ? []
-          : frontendSources(path);
+          : frontendSources(path, kind);
       }
       if (entry.name.endsWith('.test.ts') || entry.name.endsWith('.d.ts')) return [];
-      return entry.name.endsWith('.ts') || entry.name.endsWith('.vue') ? [path] : [];
+      return EXTENSIONS[kind].some((extension) => entry.name.endsWith(extension)) ? [path] : [];
     }),
   );
   return found.flat().sort();
@@ -104,18 +109,18 @@ export function hubFrontends({ ui }: { ui: boolean }): Frontend[] {
   return [{ app: 'base', dir: join(HUB, 'base', 'frontend') }, ...shared, ...apps];
 }
 
-/** The lines `find` gives for each source of `frontends`, as `<path>:<line>` from `root`, by app; a frontend that does
- *  not exist (an app without one) is skipped. The sources are listed and read at once, without holding the worker
- *  (`readTexts`); what is left here is `find`'s own work, file by file. */
+/** The lines `find` gives for each source of `kind` of `frontends`, as `<path>:<line>` from `root`, by app; a frontend
+ *  that does not exist (an app without one) is skipped. The sources are listed and read at once, without holding the
+ *  worker (`readTexts`); what is left here is `find`'s own work, file by file. */
 export async function findingsByApp(
   frontends: Frontend[],
   find: (text: string, file: string) => number[],
-  root: string = HUB,
+  { root = HUB, kind = 'code' }: { root?: string; kind?: SourceKind } = {},
 ): Promise<Record<string, string[]>> {
   const sources = await Promise.all(
     frontends.map(async ({ app, dir }) => {
       try {
-        return { app, files: await frontendSources(dir) };
+        return { app, files: await frontendSources(dir, kind) };
       } catch (error) {
         if ((error as NodeJS.ErrnoException).code === 'ENOENT') return { app, files: [] };
         throw error;

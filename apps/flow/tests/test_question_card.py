@@ -262,7 +262,7 @@ def test_the_card_says_the_action_the_assistant_wants_in_the_readers_language(
     question = waiting_in(worker, gateway, "es", operation, arguments)
     english, spanish = row_of(question, OWNER, "en"), row_of(question, OWNER, "es")
     assert (english["action"], spanish["action"]) == (said["en"], said["es"])
-    assert english["title"] == "The assistant wants to change something in «Reservations»"
+    assert english["title"] == "The assistant wants to change something in “Reservations”"
     assert spanish["title"] == "El asistente quiere cambiar algo en «Reservas»"
     for row in (english, spanish):
         assert operation not in json.dumps(row, ensure_ascii=False)
@@ -342,7 +342,7 @@ def test_a_no_to_the_assistant_s_change_names_its_action_in_the_readers_language
     clock(NOON)
     question = waiting_in(worker, gateway, "es", "reservation.reservation.cancel", {"id": RESERVATION})
     worker.request("flow.question.answer", {"id": str(question.id), "approve": False})
-    assert history_of(question.flow, "en") == ("Cancelled: tester answered no to «Cancel a reservation».",) * 2
+    assert history_of(question.flow, "en") == ("Cancelled: tester answered no to “Cancel a reservation”.",) * 2
     assert history_of(question.flow, "es") == ("Cancelada: tester contestó que no a «Anular una reserva».",) * 2
 
 
@@ -356,7 +356,7 @@ def test_nobody_answering_the_assistant_s_change_names_its_action_in_the_readers
     clock(NOON + dt.timedelta(hours=72))
     assert run("flow.question.expire_due", {}, system_context(A)).count == 1
     assert history_of(question.flow, "es") == ("Cancelada: nadie contestó a tiempo «Reservar una cita».",) * 2
-    assert history_of(question.flow, "en") == ("Cancelled: nobody answered «Book an appointment» in time.",) * 2
+    assert history_of(question.flow, "en") == ("Cancelled: nobody answered “Book an appointment” in time.",) * 2
 
 
 def test_a_no_to_a_change_whose_action_is_gone_says_what_was_kept(gateway, clock, worker, plan, monkeypatch):
@@ -374,7 +374,7 @@ def test_a_no_to_an_ask_someone_first_question_keeps_what_was_asked(clock):
     ran = run("flow.flow.run", {"id": str(flow.id), "input": {}})
     question = Question.objects.get(run_id=ran.id)
     run("flow.question.answer", {"id": str(question.id), "approve": False})
-    assert history_of(flow, "en") == ("Cancelled: tester answered no to «Refund?».",) * 2
+    assert history_of(flow, "en") == ("Cancelled: tester answered no to “Refund?”.",) * 2
 
 
 def test_an_ask_someone_first_question_after_the_assistant_s_turn_says_no_action(clock, plan):
@@ -392,4 +392,4 @@ def test_an_ask_someone_first_question_after_the_assistant_s_turn_says_no_action
     )
     assert (row_of(question, OWNER, "en")["action"], row_of(question, OWNER, "en")["title"]) == ("", "Refund?")
     run("flow.question.answer", {"id": str(question.id), "approve": False})
-    assert history_of(flow, "en") == ("Cancelled: tester answered no to «Refund?».",) * 2
+    assert history_of(flow, "en") == ("Cancelled: tester answered no to “Refund?”.",) * 2

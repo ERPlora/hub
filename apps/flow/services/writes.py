@@ -7,7 +7,7 @@ from live.context import OperationContext
 from apps.flow import phrasing
 
 DISABLED = _("This automation is paused: turn it on to run it.")
-GRANT_BEYOND_CALLER = _("You cannot allow what you may not do yourself: «%(name)s».")
+GRANT_BEYOND_CALLER = _("You cannot allow what you may not do yourself: “%(name)s”.")
 
 #: How long a call that left holds its run: after it, a call that never answered is sent again, with the
 #: same key (at least once; the old hub's 5 minutes).

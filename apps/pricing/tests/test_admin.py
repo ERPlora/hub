@@ -4,6 +4,7 @@ The Hub admin has full CRUD over all of a hub's tables. A raw admin write record
 business rule.
 """
 
+import json
 import uuid
 
 import pytest
@@ -130,6 +131,7 @@ def test_the_admin_checks_the_tiers_of_a_rule(hub_staff):
         ('[{"min_quantity": "3", "percent": "150"}]', b"100"),
         ('[{"min_quantity": "3"}]', b"percent"),
         ('{"min_quantity": "3"}', b"list"),
+        (json.dumps([{"min_quantity": str(n + 1), "percent": "1"} for n in range(11)]), b"At most 10 tiers."),
     ):
         refused = hub_staff.post("/admin/pricing/discountrule/add/", rule_form(tiers=tiers), HTTP_HOST="hubs.localhost")
         assert refused.status_code == 200, tiers
