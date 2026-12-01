@@ -171,6 +171,13 @@ describe('AssistantStepPanel fixed data', () => {
 
   it('unfixes a datum, and forgets the fixed data of a tool it may no longer use', async () => {
     const s = await mount(PINNED);
+    for (const close of [
+      s.find('flow-assistant-unpin-s1-reservation.reservation.cancel-on_behalf_of'),
+      s.find('flow-assistant-tool-remove-s1-reservation.reservation.cancel'),
+    ]) {
+      expect(close.attributes('title')).toBeDefined();
+      expect(close.attributes('title')).toBe(close.attributes('aria-label'));
+    }
     await s.find('flow-assistant-unpin-s1-reservation.reservation.cancel-on_behalf_of').trigger('click');
     expect(s.emitted().at(-1)!).toMatchObject({ tools: TABLE.tools });
     expect((s.emitted().at(-1) as { pinned?: unknown }).pinned).toBeUndefined();

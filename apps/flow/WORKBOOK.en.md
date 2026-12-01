@@ -1189,7 +1189,7 @@ appointment"…"), as every other refusal when an automation is saved does, neve
 Involved: FLOW-F06, FLOW-F13, FLOW-F21, FLOW-F29, FLOW-F33, FLOW-F35, FLOW-F37, FLOW-F38
 
 ### FLOW-F37 "Ask the assistant" step
-<!-- from WORKBOOK.md sha256:22f419052a0d -->
+<!-- from WORKBOOK.md sha256:a1885651bc2e -->
 Status: done
 Actor: owner, administrator
 Screen: Automation editor
@@ -1197,7 +1197,9 @@ Steps:
 1. In **Steps**, press **Ask the assistant**. Its card opens.
 2. In **What to ask it**, write the request ("Find a free slot tomorrow for" and, with **Insert data**, the
    notice's "Customer name"). The data you insert, from the notice or from the previous steps, are filled in
-   at the moment of asking.
+   at the moment of asking. Closed, the step is called "Ask the assistant" and shows the start of the request
+   beneath, in two lines at most and cut with "…", so the steps after it are seen without scrolling; the whole
+   request is read and changed by opening it.
 3. In **What it may use**, choose with **Add a read or an action** what the assistant will be able to look
    up or do (only those the assistant knows how to use show); × removes one. With none, it can only answer
    with words: "Nothing yet: it can only answer with words.". "Cancel a reservation" and "Cancel an appointment" only
