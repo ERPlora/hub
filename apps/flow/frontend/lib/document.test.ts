@@ -16,7 +16,6 @@ import {
   emptyDocument,
   fieldErrors,
   fromFlow,
-  isPath,
   missingGrants,
   moveStep,
   newStepId,
@@ -85,14 +84,6 @@ describe('the document', () => {
 });
 
 describe('values: text and picked data', () => {
-  it('a path is a root and its fields', () => {
-    expect(isPath('input.total')).toBe(true);
-    expect(isPath('steps.s1.id')).toBe(true);
-    expect(isPath('input')).toBe(false);
-    expect(isPath('input.lines.0')).toBe(false);
-    expect(isPath('Call them')).toBe(false);
-  });
-
   it('a lone picked field keeps its type; text around it makes a template', () => {
     expect(partsToValue([{ kind: 'field', path: 'input.total' }])).toBe('input.total');
     expect(

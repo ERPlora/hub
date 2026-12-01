@@ -3,9 +3,12 @@ what was asked and nothing else, and the yes changes only that. Asked only for t
 the theme, the palette and the size to call it: the card read «English · 100%» and the yes wiped the person's own
 appearance."""
 
+import json
 from functools import partial
+from pathlib import Path
 
 import pytest
+from django.conf import settings
 from live.context import OperationContext
 from live.operations import get
 
@@ -22,6 +25,8 @@ pytestmark = HUB_DB
 
 SET = "base.profile.preferences_set"
 MINE = {"language": "es", "theme_mode": "dark", "palette": "forest", "ui_scale": 120}
+#: The key under ``base.profile.prefs`` of base's catalogue that «My profile» names each of these preferences by.
+SCREEN_KEYS = {"language": "language", "ui_scale": "scale"}
 
 
 def line(arguments: dict, language: str) -> list[tuple]:
@@ -99,3 +104,12 @@ def test_preferences_that_name_none_show_no_card(owner, arguments):
 def test_back_to_the_business_s_is_said_and_never_left_blank(language, expected):
     """Empty is a choice of «My profile»; a blank datum does not show, and the card would say nothing of what it does."""
     assert line({"language": "", "theme_mode": "", "palette": ""}, language) == expected
+
+
+@pytest.mark.parametrize("language", ["en", "es"])
+@pytest.mark.parametrize(("name", "key"), SCREEN_KEYS.items())
+def test_the_card_names_a_preference_as_my_profile_does(name, key, language):
+    """A setting has one name: the card says the one «My profile» shows («Interface size», never «Interface scale»)."""
+    catalogue = json.loads((Path(settings.BASE_DIR) / f"base/frontend/locale/{language}.json").read_text())
+    [(_, _, label, _)] = line({name: MINE[name]}, language)
+    assert label == catalogue["base"]["profile"]["prefs"][key]

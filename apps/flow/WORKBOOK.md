@@ -432,7 +432,12 @@ Pasos:
    - **Hacer algo**: «Qué hacer» (una acción de las apps activas, elegida de una lista con buscador:
      «Crear una tarea», «Apuntar una nota en un cliente»…, con el nombre de su app debajo de cada una y
      nunca su código) y «Con esta información»: un campo por cada dato que la acción pide (los
-     obligatorios marcados) y **Añadir información** para los opcionales.
+     obligatorios marcados) y **Añadir información** para los opcionales, cada uno una sola vez. Un registro
+     que la acción toma por su id o por las palabras con que se dice (el proyecto y la tarea superior de
+     «Crear una tarea», el cliente de una cita, la sesión de caja) es un solo campo con su nombre
+     («Proyecto»): lo que se escribe («Marketing») vale como su nombre, su código o su número, y un dato
+     insertado solo que es un id (el cliente del aviso, el que encontró un paso anterior) vale como el registro
+     por su id.
    - **Consultar algo**: «Qué consultar» (una consulta de las apps activas, elegida igual: «Buscar
      conversaciones de WhatsApp», con «Bandeja de WhatsApp» debajo), sus datos y «Qué guardar»
      («La primera fila que encuentre, campo a campo» o «Solo cuántas hay»). Si no encuentra nada, la
