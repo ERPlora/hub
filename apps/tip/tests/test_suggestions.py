@@ -93,6 +93,13 @@ def test_with_tips_off_it_is_for_nobody():
     assert suggested(staff_id=str(member("Bea").id)).member_name == ""
 
 
+def test_someone_who_left_the_business_is_nobody_as_the_tip_is_recorded():
+    tips_on()
+    bea = member("Bea")
+    run("staff.member.terminate", {"id": str(bea.id)})
+    assert suggested(staff_id=str(bea.id)).member_name == ""
+
+
 def test_someone_of_another_business_is_nobody_here(hub_b):
     tips_on()
     with use_hub(hub_b):
