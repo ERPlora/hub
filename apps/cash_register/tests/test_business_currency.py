@@ -63,6 +63,15 @@ def test_the_printed_report_takes_the_decimals_of_the_business_s_currency():
     assert (document["decimals"], document["opening_balance"]) == (0, 10000.0)
 
 
+@pytest.mark.parametrize(("country", "symbol"), [("ES", "€"), ("JP", "¥")])
+def test_the_printed_report_carries_the_symbol_of_the_business_s_currency(country, symbol):
+    business_in(country)
+    run("printing.printer.create", {"name": "Till", "kind": "network", "address": "192.168.1.50", "usage": "receipt"})
+    session = open_session(10000)
+    printed = run("cash_register.session.print", {"session_id": str(session.id)})
+    assert PrintJob.objects.get(pk=printed.job_id).document["currency_symbol"] == symbol
+
+
 @pytest.mark.parametrize(("country", "currency", "decimals", "three_ones"), [("PL", "PLN", 2, 300), ("JP", "JPY", 0, 3)])
 def test_erploras_own_hub_counts_in_the_currency_of_its_issuer_s_country(
     settings, hub_b, country, currency, decimals, three_ones

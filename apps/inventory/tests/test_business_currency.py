@@ -105,6 +105,15 @@ def test_the_label_takes_the_price_in_the_business_s_currency_with_its_decimals(
     assert (document["price"], document["decimals"]) == (1210.0, 0)
 
 
+@pytest.mark.parametrize(("country", "symbol"), [("ES", "€"), ("JP", "¥")])
+def test_the_label_carries_the_symbol_of_the_business_s_currency(country, symbol):
+    business_in(country)
+    run("printing.printer.create", {"name": "Labels", "kind": "network", "address": "192.168.1.50", "usage": "label"})
+    created = run("inventory.product.create", {"name": "Shampoo", "sku": "SHA", "price": 1210, "tax_category_key": TAX})
+    out = run("inventory.product.print_label", {"id": str(created.id)})
+    assert PrintJob.objects.get(pk=out.job_id).document["currency_symbol"] == symbol
+
+
 #: ERPlora's own hub by its issuer's country: the price and cost its export writes and its import reads back (en,
 #: ungrouped), and the label's price with its decimals (the yen has none).
 ISSUER_COUNTRIES = {

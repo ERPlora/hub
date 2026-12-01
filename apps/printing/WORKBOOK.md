@@ -924,7 +924,11 @@ la del negocio, que Impresión pregunta a `base.operations.business_currency` co
 (BASE-F50), sin copia propia: la de su país que contesta `base.business.get`, y en el hub de ERPlora
 la del país emisor; nunca un euro fijo): un tique en yenes sale sin decimales y uno en dinares
 tunecinos, con tres. Los decimales los pone el servidor (CLDR), nunca el navegador
-(`tests/test_business_currency.py`, hub#2129).
+(`tests/test_business_currency.py`, hub#2129). Igual, y de la misma moneda, el `currency_symbol` que no
+traiga: el símbolo con que CLDR la escribe en el idioma de quien lo pide (`base.business.currency_symbol`:
+«€»; en inglés, «$» y «£»; en español, «US$»; el código cuando CLDR no tiene otro, «PLN»), que la app pone
+junto a cada importe según el idioma del papel («26,50 €» en español, «€26.50» en inglés). Una app del
+dispositivo que aún no lo lee imprime los importes sin símbolo (hub#2920).
 Un valor que no es JSON (un `Decimal`, una fecha) es 422, nunca un error del servidor.
 
 Campos del documento que lee la impresora (los demás se ignoran):
@@ -940,7 +944,7 @@ Campos del documento que lee la impresora (los demás se ignoran):
   `items` (`name`, `quantity`, `total`, `notes`, `components`, `modifiers`), `subtotal`,
   `tax_amount`, `tax_label`, `tax_breakdown` (`rate`, `base`, `tax`), `discount`, `total`,
   `payment_method`, `paid`, `change`, `qr_data`, `qr_heading`, `qr_legend`, `receipt_header`,
-  `receipt_footer`, `claim_*`, `promo_*`, `decimals`, `locale`. Una `invoice` exige `vat_number`,
+  `receipt_footer`, `claim_*`, `promo_*`, `decimals`, `currency_symbol`, `locale`. Una `invoice` exige `vat_number`,
   `receipt_id`, `customer_name`, `customer_tax_id` y `tax_breakdown` no vacío (422 si falta).
 - `prebill`: lo mismo sin número, QR ni pago, con `notice`; exige `items` no vacío. La app del dispositivo no
   pinta `vat_number` en este papel: Ventas manda el NIF como última línea de `business_address` (SALE-F21).

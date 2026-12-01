@@ -237,6 +237,36 @@ def test_the_receipt_prints_in_the_currency_of_its_sale_even_after_the_business_
     assert (copy.document["decimals"], copy.document["total"]) == (0, 300.0)
 
 
+@pytest.mark.parametrize(("country", "symbol"), [("ES", "€"), ("JP", "¥")])
+def test_the_bill_on_paper_carries_the_symbol_of_the_business_s_currency(coffee, till, country, symbol):
+    business_in(country)
+    if country != "ES":
+        taxed_in(country)  # the factory catalogue only has Spain's rules
+    order = run("sale.order.open", {"lines": [{"product": "COF", "quantity": "2"}], "label": "Table 4"})
+    run("sale.order.print_bill", {"order_id": str(order.id)})
+    (job,) = jobs()
+    assert job.document["currency_symbol"] == symbol
+
+
+def test_the_receipt_and_its_reprint_carry_the_symbol_of_their_sale_s_currency_after_the_business_s_changes(coffee, till):
+    run("invoice.issuer.update", ISSUER)
+    business_in("JP")
+    taxed_in("JP")
+    sale = charge()
+    business_in("ES")
+    run("sale.sale.print", {"sale_id": str(sale.id), "duplicate": True})
+    receipt, copy = jobs()
+    assert (receipt.document["currency_symbol"], copy.document["currency_symbol"]) == ("¥", "¥")
+
+
+def test_a_receipt_in_euros_carries_the_euro_sign(coffee, till):
+    run("invoice.issuer.update", ISSUER)
+    business_in("ES")
+    charge()
+    (receipt,) = jobs()
+    assert (receipt.document_type, receipt.document["currency_symbol"]) == ("receipt", "€")
+
+
 def test_what_a_sale_can_give_back_is_said_in_its_own_currency(coffee):
     # The refund screen paints what each tender has left with the sale's money, whatever the business's is now.
     business_in("JP")
