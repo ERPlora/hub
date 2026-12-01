@@ -15,14 +15,16 @@ import logging
 import uuid
 
 import pytest
-from django.utils import timezone
+from django.utils import timezone, translation
 from live.errors import Conflict, NotFound, OperationError, PermissionDenied
 
 from apps.sale.models.orders import Order
 from apps.table.models import Hold, SessionMove, Table, TableSession
+from base.models import Hub
 
 from .conftest import (
     HUB_DB,
+    A,
     add_line,
     charge,
     ctx_for,
@@ -81,10 +83,28 @@ def test_seating_occupies_the_table_and_opens_its_check_in_sales(room):
     assert names("sale.") == ["sale.order.opened"]
 
 
-def test_the_check_is_titled_in_the_language_of_whoever_seats():
-    make_table("4")
-    session = run("table.session.open", {"table": "4"}, ctx_for(language="es"))
-    assert order_of(session).label == "Mesa 4"
+def by_a_person_in(language: str, name: str, data: dict):
+    """``name`` run as the request of a person with the Hub in ``language``, which the request leaves active."""
+    with translation.override(language):
+        return run(name, data, ctx_for(language=language))
+
+
+@pytest.mark.parametrize(
+    ("business", "person", "titles"),
+    [("es", "en", ("Mesa 4", "Mesa 6", "Mesa 6")), ("en", "es", ("Table 4", "Table 6", "Table 6"))],
+)
+def test_the_check_is_titled_in_the_businesss_language_whoever_seats_moves_or_splits_it(
+    room, business, person, titles
+):
+    # The whole team reads the same check in Sales, on the kitchen's paper and to the assistant.
+    Hub.objects.filter(slug=A.key).update(language=business)
+    make_table("4", zone=room)
+    make_table("6", zone=room)
+    seated = by_a_person_in(person, "table.session.open", {"table": "4"})
+    opened = order_of(seated).label
+    moved = by_a_person_in(person, "table.session.transfer", {"id": str(seated.id), "to_table": "6"})
+    split = by_a_person_in(person, "table.session.split", {"id": str(moved.id)}).new_session
+    assert (opened, order_of(moved).label, order_of(split).label) == titles
 
 
 def test_without_guests_the_table_seats_its_capacity_or_the_reservations_party(room):

@@ -81,7 +81,7 @@ UNSCOPED_READS: dict[tuple[str, str], tuple[str, str]] = {
         PART_OF_THE_WORK,
         "The repeating appointment a write of the caller has just made or changed, answered back to them.",
     ),
-    ("apps/appointment/queries/agenda.py", "load_agenda"): (
+    ("apps/appointment/queries/agenda.py", "_busy"): (
         PART_OF_THE_WORK,
         "The professional's busy times the booking rules weigh, so that nobody books over a colleague's appointment.",
     ),

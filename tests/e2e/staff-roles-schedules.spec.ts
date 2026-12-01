@@ -97,8 +97,7 @@ test('Roles: create, a duplicate refused in the form, retire from Edit (still li
     await page.locator('[data-testid=staff-role-form-submit]').click();
     await expect(page.locator('[data-testid=staff-role-form-error]')).toContainText('A role with that name already exists.');
     // «Cancel» asks before losing what was typed (BASE-F05): the person discards it.
-    await page.locator('[data-testid=staff-role-form-cancel]').click();
-    await discardChanges(page);
+    await discardChanges(page, () => page.locator('[data-testid=staff-role-form-cancel]').click());
 
     // Retire it from «Edit · {name}».
     await row.getByText(name).click();

@@ -1168,7 +1168,8 @@ Ventas (`sale.add_sale`), que tienen todos los papeles menos la gestoría.
 - **Fusionar** conserva en la cuenta de mesa fusionada su cuenta de Ventas (anulada) cuando las dos
   tenían una: lo que ya había cobrado sigue en su «Cobrado».
 - **Con Ventas, en la misma transacción**: sentar abre la cuenta de Ventas (`sale.order.open`, título
-  «Mesa N» en el idioma de quien sienta) o retitula la que se trae; trasladar y volver a sentar
+  «Mesa N» en el idioma del negocio, lo haga quien lo haga, porque todo el equipo, la comanda de Cocina y el
+  asistente leen el mismo título) o retitula la que se trae; trasladar y volver a sentar
   retitulan; fusionar llama a `sale.order.merge`; dividir a `sale.order.split`. Si Ventas rechaza, se
   deshace todo. Ventas inactiva o ausente → 409 `table.sale_unavailable`.
 - **Cerrar a mano una mesa cuya cuenta de Ventas está vacía** (sin líneas ni cobros) la anula con

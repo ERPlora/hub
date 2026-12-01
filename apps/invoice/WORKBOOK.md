@@ -653,7 +653,8 @@ Pasos:
 1. En **Series**, pulsa «Editar» en la fila (o la fila entera): se abre «Editar serie FACT».
 2. Cambia «Nombre», «Activa», «Serie predeterminada» y, mientras la serie no haya emitido nada,
    «Prefijo», «Formato del número» y «Siguiente número». «Código», «Tipo de factura» y «Año» están
-   bloqueados.
+   bloqueados. «Nombre» dice lo mismo que la lista: una serie creada sola sale en el idioma de quien la
+   mira («Facturas» en español, «Invoices» en inglés) y, si no se toca, guardar no lo cambia.
 3. Mira «Siguiente número»: es exactamente el número que llevará el próximo documento, calculado por el
    servidor sin gastarlo.
 4. Pulsa «Guardar»; la ventana se cierra y la tabla se pone al día.

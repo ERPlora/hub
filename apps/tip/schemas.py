@@ -210,7 +210,7 @@ class TipOut(Schema):
     member_id: UUID | None = Field(description="Who it belongs to; empty: unassigned.")
     member_name: str = Field(description="Their name.")
     method_id: UUID = Field(description="Its payment method.")
-    method_name: str = Field(description="Its payment method's name.")
+    method_name: str = Field(description="Its payment method's name in the reader's language.")
     method_type: MethodType = Field(description="cash, card, transfer or other.")
     amount: int = Field(description="In cents.", json_schema_extra={"money": True})
     status: Status = Field(description="active or voided.")

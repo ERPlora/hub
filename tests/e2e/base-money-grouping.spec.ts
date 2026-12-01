@@ -230,8 +230,7 @@ for (const language of LANGUAGES) {
         await capture(page, `${KEY}-appointment-${where}`);
 
         // The service chosen is a change: «Cancel» asks first (BASE-F05) and the person discards it.
-        await form.locator('[data-testid=appointment-form-cancel]').click();
-        await discardChanges(page);
+        await discardChanges(page, () => form.locator('[data-testid=appointment-form-cancel]').click());
         await expect(form).toBeHidden();
       }
     } finally {
