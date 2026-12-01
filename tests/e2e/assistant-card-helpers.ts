@@ -7,7 +7,7 @@ import { copyFileSync } from 'node:fs';
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import type { Provider } from './assistant-provider';
-import { ask, cancel, captureStill, card, confirmedCard, type SentCard } from './assistant-panel';
+import { ask, askForACard, cancel, captureStill, card, confirmedCard, type SentCard } from './assistant-panel';
 import { emptyMonth } from './assistant-real';
 import { A, api, horizontalOverflow, login, shot, turnOffTurnedOn, turnOnMissing } from './helpers';
 import { seededProvider } from './provider-helpers';
@@ -97,6 +97,16 @@ export async function seenAtEachSize(page: Page, line: RegExp, key: string, name
   }
   await page.setViewportSize({ width: 1440, height: 900 });
   await cancel(page);
+}
+
+/** `seenAtEachSize` for the captures of one spec, all under its `key`. */
+export function seenUnder(key: string): (page: Page, line: RegExp, name: string) => Promise<void> {
+  return (page, line, name) => seenAtEachSize(page, line, key, name);
+}
+
+/** Asks for the write `tool` with `data` through the e2e's provider and waits for its card. */
+export async function askedFor(page: Page, tool: string, data: Record<string, unknown>): Promise<void> {
+  await askForACard(page, `E2E-ASK ${tool} ${JSON.stringify(data)}`);
 }
 
 /** A device of `a`, as Settings › Devices lists it. */

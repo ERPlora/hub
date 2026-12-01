@@ -47,8 +47,8 @@ def shown(write: str, arguments: dict, language: str = "en", ctx=None) -> dict:
 
 
 def flat(value) -> str:
-    """Money and hours as the reader writes them, with their no-break spaces said as spaces."""
-    return value.replace("\xa0", " ").replace("\u202f", " ")
+    """Money as the reader writes it, with its no-break space said as a space."""
+    return value.replace("\xa0", " ")
 
 
 @pytest.fixture
@@ -117,7 +117,7 @@ def test_a_check_is_said_by_its_title(order):
 
 
 @HUB_DB
-@pytest.mark.parametrize(("language", "said"), [("en", "€12.10 · 9:15 AM"), ("es", "12,10 € · 9:15")])
+@pytest.mark.parametrize(("language", "said"), [("en", "€12.10 · 9:15\u202fAM"), ("es", "12,10 € · 9:15")])
 def test_a_check_with_no_title_is_said_by_its_amount_and_when_it_was_opened_as_the_open_checks_list_does(
     shampoo, language, said
 ):
