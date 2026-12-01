@@ -65,10 +65,15 @@ describe('graphAnswer', () => {
   });
 
   it('answers door 11’s calls made with the business’s token', () => {
-    expect(graphAnswer(call('GET', '/debug_token', { query: { input_token: TOKEN } }))).toEqual([200, { data: { is_valid: true, expires_at: 0 } }]);
+    // As Meta does for the window's permission: the accounts shared with the app, the newest first.
+    const shared = [{ scope: 'whatsapp_business_management', target_ids: [WABA_ID] }, { scope: 'whatsapp_business_messaging', target_ids: [WABA_ID] }];
+    const described = graphAnswer(call('GET', '/debug_token', { query: { input_token: TOKEN } }));
+    expect(described).toEqual([200, { data: { is_valid: true, expires_at: 0, granular_scopes: shared } }]);
     const numbers = graphAnswer(call('GET', `/${WABA_ID}/phone_numbers`, { token: TOKEN }));
     expect(numbers[0]).toBe(200);
     expect(numbers[1]).toMatchObject({ data: [{ id: NUMBER_ID }] });
+    const number = graphAnswer(call('GET', `/${NUMBER_ID}`, { token: TOKEN, query: { fields: 'is_on_biz_app' } }));
+    expect(number).toEqual([200, { is_on_biz_app: false, platform_type: 'CLOUD_API', id: NUMBER_ID }]);
     expect(graphAnswer(call('POST', `/${WABA_ID}/subscribed_apps`, { token: TOKEN }))).toEqual([200, { success: true }]);
     expect(graphAnswer(call('POST', `/${NUMBER_ID}/register`, { token: TOKEN }))).toEqual([200, { success: true }]);
   });
@@ -95,6 +100,7 @@ describe('graphAnswer', () => {
       call('DELETE', `/${WABA_ID}/subscribed_apps`, { token: SEED_TOKEN }),
       call('GET', '/e2e.media.photo', { token: SEED_TOKEN }),
       call('GET', `/${WABA_ID}/phone_numbers`, { token: SEED_TOKEN }),
+      call('GET', `/${NUMBER_ID}`, { token: SEED_TOKEN }),
       call('POST', `/${META_APP.id}/uploads`, { token: SEED_TOKEN }),
       call('POST', `/${UPLOAD_SESSION}`, { token: SEED_TOKEN }),
       call('GET', '/debug_token', { query: { input_token: SEED_TOKEN } }),
