@@ -571,7 +571,9 @@ sola cada tarde (plan `knowledge/raw/plans/2026-10-14-entorno-pre.md`, ERPlora/k
 
 1. Cada push a una rama de trabajo corre `test / test` (`ci.yml`). Si la rama solo cambia ficheros de
    `apps/<id>/`, su pytest corre solo los tests de esas apps y de las que dependen de ellas (las que las
-   piden en `requires` o importan algo suyo), en los trozos que hagan falta; cualquier otro cambio, o una
+   piden en `requires` o importan algo suyo) y las pruebas de fuera de las apps que las recorren todas a la vez
+   (las que leen el registro de operaciones, el de Django, la API, las apps instaladas o la carpeta `apps/`),
+   en los trozos que hagan falta; cualquier otro cambio, o una
    rama cuyo cambio no se puede calcular, corre la suite entera (`scripts/affected_tests.py`, el job
    `select` de `test.yml`). `main` y `pre` corren siempre la suite entera antes de desplegar.
 2. Si `pre` avanzó, se integra `origin/pre` en la rama y se vuelve a empujar.
