@@ -134,6 +134,14 @@ def test_a_device_with_a_name_is_said_by_it_even_in_hand():
     assert [field["value"] for field in card["fields"]] == ["Bar", "Till"]
 
 
+def test_the_device_in_hand_with_neither_a_name_nor_a_browser_is_not_said_by_the_mark_alone():
+    """A browser the Hub does not recognise leaves nothing to say the device by: «The one you are using» is a mark
+    beside what it is, never its name."""
+    here, in_hand = a_device(days_ago=0)
+    card = turn(in_hand, call("base.device.rename", {"id": str(here.pk), "name": "Bar"}))["confirm"]
+    assert [field["value"] for field in card["fields"]] == ["Bar"]
+
+
 @pytest.mark.parametrize("language", ["en", "es"])
 def test_removing_the_device_in_hand_says_as_devices_does_that_it_closes_the_persons_session(language):
     here, in_hand = a_device(days_ago=0, name="Bar")

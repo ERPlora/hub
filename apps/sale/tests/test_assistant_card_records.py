@@ -130,6 +130,15 @@ def test_a_check_with_no_title_is_said_by_its_amount_and_when_it_was_opened_as_t
 
 
 @HUB_DB
+def test_a_check_with_no_title_says_the_hour_on_the_businesss_clock_as_the_open_checks_list_does(
+    shampoo, night_elsewhere
+):
+    """Opened at 23:30 in a business in Bogotá: never the 5:30 of the deployment's clock."""
+    untitled = run("sale.order.open", {"lines": [{"product_id": str(shampoo.id)}]})
+    assert flat(shown("sale.order.void", {"order_id": str(untitled.id)})["order_id"]) == "€12.10 · 11:30\u202fPM"
+
+
+@HUB_DB
 def test_the_two_checks_of_a_merge_are_said(shampoo, order):
     other = run("sale.order.open", {"label": "Table 9", "lines": [{"product_id": str(shampoo.id)}]})
     said = shown("sale.order.merge", {"from_order_id": str(order.id), "to_order_id": str(other.id)})
