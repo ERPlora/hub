@@ -5,7 +5,7 @@
 // flow: RESERVATION-F01 RESERVATION-F02 RESERVATION-F06 RESERVATION-F08 RESERVATION-F09 RESERVATION-F10 RESERVATION-F14 RESERVATION-F15 RESERVATION-F20 RESERVATION-F23 BASE-F97
 import { type BrowserContext, expect, test } from '@playwright/test';
 
-import { askedFor, cardSpec, datumOf, VIEWPORTS } from './assistant-card-helpers';
+import { askedFor, cardSpec, datumOf, literally, seenAtEachSize, VIEWPORTS } from './assistant-card-helpers';
 import { cancel, card, openPanelAtTheDesk, ownerIn } from './assistant-panel';
 import { createCard, cleanUp as customersCleanUp } from './customer-helpers';
 import { A, api, capture, psql } from './helpers';
@@ -185,16 +185,10 @@ for (const language of ['es', 'en'] as const) {
     // As the model sent it in the case seen: the customer by her name and the same name as the guest's.
     const entry = { customer: who, guest_name: who, date: LATER.date, preferred_time: '21:00', party_size: 2 };
     await askedFor(page, 'reservation__waitlist__create', entry);
-    for (const vp of VIEWPORTS) {
-      await page.setViewportSize({ width: vp.width, height: vp.height });
-      await expect(card(page)).toContainText(`${WAITLIST[language].heading} ${who} · `);
-      await expect(card(page)).toContainText(WAITLIST[language].time);
-      const said = await card(page).innerText();
-      expect(said.split(who).length - 1, said).toBe(1);
-      await capture(page, `hub-2654-waitlist-${language}-${vp.label}`);
-    }
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await cancel(page);
+    await expect(card(page)).toContainText(WAITLIST[language].time);
+    const said = await card(page).innerText();
+    expect(said.split(who).length - 1, said).toBe(1);
+    await seenAtEachSize(page, literally(`${WAITLIST[language].heading} ${who} · `), 'hub-2654', `waitlist-${language}`);
     expect(psql(`select count(*) from reservation_waitlistentry where guest_name = '${who}'`)).toBe('0');
     await context.close();
   });

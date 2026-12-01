@@ -1,10 +1,12 @@
 // The card of the Hub's assistant end to end, set up as in base-assistant.spec.ts: a write waits on it, a dangerous one
 // asks to type its word and says what will happen, and what the person may not do is refused.
+import { copyFileSync } from 'node:fs';
+
 import { expect, test } from '@playwright/test';
 
 import { answers, ask, askForACard, cancelAtComputerSize, captureConfirmation, card, confirmationReady, confirmationSettled, decide, freshPage, lastAnswer, lastAnswerAtEachSize, openPanelAtTheDesk, panel, panelAtTheDesk, receipts, shots } from './assistant-panel';
 import { DONE, NOT_DONE, STEPS_SAID } from './assistant-provider';
-import { A, api, EMPLOYEE, login, THREE_SIZES as VIEWPORTS } from './helpers';
+import { A, api, EMPLOYEE, login, shot, THREE_SIZES as VIEWPORTS } from './helpers';
 import { panelSpec } from './provider-helpers';
 
 const provider = panelSpec();
@@ -121,6 +123,8 @@ test('BASE-F98 — a dangerous card shows what will happen, as its app reads it 
     const said = (await card(page).innerText()).replaceAll(EMPLOYEE.email, '');
     expect(said.split(employee!.name).length - 1, said).toBe(1);
     await captureConfirmation(page, `${KEY}-${vp.label}`);
+    // Kept in the run's own output too: a stack that removes its worktree afterwards keeps it.
+    copyFileSync(shot(`${KEY}-${vp.label}`), test.info().outputPath(`${KEY}-${vp.label}.png`));
   }
   await cancelAtComputerSize(page);
   await expect(panel(page).locator('[data-testid="assistant-receipt"]').last()).toHaveText('No se hizo, cancelado: Retirar el PIN en Empleados');
