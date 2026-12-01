@@ -13,22 +13,20 @@ commit, in a temporary worktree.
 
 Every check runs, and any red one fails the command. The whole suite is the CI's (.github/workflows/test.yml).
 
-A tree without node_modules or packages/ui (the hook's worktree) borrows them from the checkout CHECKS_DEPENDENCIES_FROM
-names: its node_modules as a folder of links into that checkout's, and packages/ui at the commit this tree records, out
-of that checkout's clone of it. Its pytest reads the image library beside that checkout (CATALOG_DIR) unless the push
-names one.
-Python reaches packages/live through the environment's editable install. A frontend check that still lacks one of them
-fails naming it, never skipped.
+A tree without what a checkout has and git does not track (the hook's worktree) borrows it from the checkout
+CHECKS_DEPENDENCIES_FROM names: every submodule at the commit this tree records, cloned from that checkout's clone of
+it, and its node_modules and those of its submodules, as folders of links into that checkout's. Every check then runs
+on that checkout's Python environment as it is, which ``uv run`` never syncs with this tree (UV_NO_SYNC), and reads the
+image library beside that checkout (CATALOG_DIR) unless the push names one. A frontend check that still lacks
+node_modules or packages/ui fails naming it, never skipped.
 """
 
 import argparse
 import hashlib
-import io
 import os
 import re
 import subprocess
 import sys
-import tarfile
 from pathlib import Path
 
 GUARDRAILS = (
@@ -97,20 +95,29 @@ def tests_of(path: Path) -> list[Path]:
     return sorted([*own, *map(Path, EVERY_WORKBOOK_TESTS)] if WORKBOOK.fullmatch(path.name) else own)
 
 
-def unpack(clone: Path, into: Path) -> None:
-    commit = git("rev-parse", f"HEAD:{into}").strip()
-    archive = subprocess.run(["git", "-C", str(clone), "archive", commit], capture_output=True, check=False)
-    if archive.returncode != 0:
-        print(f"checks: {clone} lacks {into} at {commit}: {archive.stderr.decode().strip()}", flush=True)
+def submodules() -> dict[Path, str]:
+    """The submodules the tree records, each with its commit."""
+    staged = (entry.split("\t", 1) for entry in git("ls-files", "--stage", "-z").split("\0") if entry)
+    return {Path(path): meta.split()[1] for meta, path in staged if meta.startswith("160000 ")}
+
+
+def check_out(clone: Path, into: Path, commit: str) -> None:
+    """``into`` as a clone of ``clone`` at ``commit`` that reads its objects from it: git sees a submodule there, as in
+    a checkout, and never its files as a change of this tree's own."""
+    found = subprocess.run(["git", "-C", str(clone), "cat-file", "-e", f"{commit}^{{commit}}"], capture_output=True)
+    if found.returncode != 0:
+        print(f"checks: {clone} lacks {into} at {commit}: run git submodule update there", flush=True)
         return
-    with tarfile.open(fileobj=io.BytesIO(archive.stdout)) as tar:
-        tar.extractall(into, filter="data")
+    git("clone", "--quiet", "--shared", "--no-checkout", str(clone), str(into))
+    git("-C", str(into), "checkout", "--quiet", "--detach", commit)
 
 
 def mirror(lender: Path, folder: Path) -> None:
-    """``folder`` as a directory of links into the lender's. A link of its own is copied as it is, so that a relative
-    one resolves inside this tree: pnpm links the workspace's package as ``@erplora/ui -> ../../packages/ui``, and
-    a link to the lender's packages/ui would give the typecheck two copies of its types. Anything else is linked whole.
+    """``folder`` as a directory of links into the lender's: a directory, which the ``node_modules/`` of a .gitignore
+    leaves out as it does the lender's, where a link would not be. A link of its own is copied as it is, so that a
+    relative one resolves inside this tree: pnpm links the workspace's package as ``@erplora/ui -> ../../packages/ui``,
+    and a link to the lender's packages/ui would give the typecheck two copies of its types. Anything else is linked
+    whole.
     """
     folder.mkdir()
     for entry in (lender / folder).iterdir():
@@ -122,14 +129,22 @@ def mirror(lender: Path, folder: Path) -> None:
             (folder / entry.name).symlink_to(entry)
 
 
-def borrow(lender: Path) -> None:
-    if not (UI / "package.json").is_file() and (lender / UI).is_dir():
-        unpack(lender / UI, UI)
-    modules = Path("node_modules")
-    if not modules.exists() and (lender / modules).is_dir():
-        mirror(lender, modules)
-    if UI.is_dir() and not (UI / modules).exists() and (lender / UI / modules).is_dir():
-        (UI / modules).symlink_to(lender / UI / modules)
+def borrow(lender: Path) -> dict[str, str]:
+    """Lends the tree what the lender's checkout has and git does not track; the variables every check runs with."""
+    recorded = submodules()
+    for folder, commit in recorded.items():
+        if not any(folder.glob("*")) and (lender / folder / ".git").exists():
+            check_out(lender / folder, folder, commit)
+    for modules in [Path("node_modules"), *(folder / "node_modules" for folder in recorded)]:
+        if not modules.exists() and (lender / modules).is_dir():
+            mirror(lender, modules)
+    return {
+        # Synced with this tree, the lent environment's editable installs would point into a tree the hook removes.
+        "UV_NO_SYNC": "1",
+        # The settings look for the image library beside the repository (config/settings/web.py), and nothing is
+        # beside the hook's tree.
+        "CATALOG_DIR": os.environ.get("CATALOG_DIR") or str(lender.resolve().parent / "blueprints" / "img"),
+    }
 
 
 def run(command: list[str], **env: str) -> bool:
@@ -144,27 +159,21 @@ def frontend_data(path: str) -> bool:
     return path.endswith(".json") and "/" in path
 
 
-def frontend_failed(code: list[str], data: list[str]) -> bool:
+def frontend_failed(code: list[str], data: list[str], lent: dict[str, str]) -> bool:
     missing = [f"{name}: run {fix}" for name, (shown_by, fix) in NEEDED.items() if not shown_by.exists()]
     if missing:
         print(f"checks: ESLint, the typecheck and Vitest need {'; '.join(missing)}", flush=True)
         return True
     linted = [["pnpm", "exec", "eslint", "--no-warn-ignored", *code], ["pnpm", "typecheck"]] if code else []
     related = ["pnpm", "exec", "vitest", "related", "--run", "--passWithNoTests", *code, *data]
-    return any([run(step) for step in (*linted, related)])
+    return any([run(step, **lent) for step in (*linted, related)])
 
 
-def tests_failed(tests: list[Path]) -> bool:
-    lender = os.environ.get(LENDER)
-    checkout = Path(lender or ".").resolve()
+def tests_failed(tests: list[Path], lent: dict[str, str]) -> bool:
+    checkout = Path(os.environ.get(LENDER) or ".").resolve()
     # Short enough for the settings to keep it whole (config/settings/backends.py), and the same for each checkout.
     database = os.environ.get("TEST_DB_NAME") or f"test_checks_{hashlib.sha256(bytes(checkout)).hexdigest()[:6]}"
-    env = {"TEST_DB_NAME": database}
-    if lender:
-        # The settings look for the image library beside the repository (config/settings/web.py), and nothing is
-        # beside the hook's tree.
-        env["CATALOG_DIR"] = os.environ.get("CATALOG_DIR") or str(checkout.parent / "blueprints" / "img")
-    return run([sys.executable, "-m", "pytest", "-q", "--tb=short", *map(str, tests)], **env)
+    return run([sys.executable, "-m", "pytest", "-q", "--tb=short", *map(str, tests)], TEST_DB_NAME=database, **lent)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -176,14 +185,14 @@ def main(argv: list[str] | None = None) -> int:
     frontend = [path for path in files if path.endswith(FRONTEND)]
     data = [path for path in files if frontend_data(path)]
     tests = sorted({test for path in files for test in tests_of(Path(path))})
-    # Before every check: a Python test may read packages/ui as much as a frontend one (the assistant card's texts).
-    if lender := os.environ.get(LENDER):
-        borrow(Path(lender))
-    failed = run([sys.executable, "-m", "pytest", "-q", "--tb=short", *GUARDRAILS])
+    # Before every check: a Python test may read packages/ui as much as a frontend one, and a Vitest one run uv.
+    lender = os.environ.get(LENDER)
+    lent = borrow(Path(lender)) if lender else {}
+    failed = run([sys.executable, "-m", "pytest", "-q", "--tb=short", *GUARDRAILS], **lent)
     if frontend or data:
-        failed = frontend_failed(frontend, data) or failed
+        failed = frontend_failed(frontend, data, lent) or failed
     if tests:
-        failed = tests_failed(tests) or failed
+        failed = tests_failed(tests, lent) or failed
     return 1 if failed else 0
 
 
