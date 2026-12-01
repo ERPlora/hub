@@ -170,27 +170,29 @@ const attentionText = computed(() => phrasing.value.t('flow.history.stopped', { 
       <div class="flow-history__head">
         <StatusPill v-bind="runStatusPill(run.status, phrasing, run.log)" />
         <span class="flow-history__when">{{ when(run) }}<template v-if="run.trigger_kind === 'manual'"> · {{ $t('flow.history.byHand') }}</template></span>
-        <button
-          type="button"
-          class="flow-history__icon"
-          :aria-label="$t('flow.history.copy')"
-          :title="$t('flow.history.copy')"
-          :data-testid="`flow-run-copy-${run.id}`"
-          @click="copy(run.id)"
-        >
-          <HubIcon name="ion:copy-outline" />
-        </button>
-        <button
-          type="button"
-          class="flow-history__icon"
-          :aria-label="$t('flow.history.showSteps')"
-          :title="$t('flow.history.showSteps')"
-          :aria-expanded="open.has(run.id) ? 'true' : 'false'"
-          :data-testid="`flow-run-toggle-${run.id}`"
-          @click="toggle(run.id)"
-        >
-          <HubIcon :name="open.has(run.id) ? 'ion:chevron-up-outline' : 'ion:chevron-down-outline'" />
-        </button>
+        <div class="flow-history__actions">
+          <button
+            type="button"
+            class="flow-history__icon"
+            :aria-label="$t('flow.history.copy')"
+            :title="$t('flow.history.copy')"
+            :data-testid="`flow-run-copy-${run.id}`"
+            @click="copy(run.id)"
+          >
+            <HubIcon name="ion:copy-outline" />
+          </button>
+          <button
+            type="button"
+            class="flow-history__icon"
+            :aria-label="$t('flow.history.showSteps')"
+            :title="$t('flow.history.showSteps')"
+            :aria-expanded="open.has(run.id) ? 'true' : 'false'"
+            :data-testid="`flow-run-toggle-${run.id}`"
+            @click="toggle(run.id)"
+          >
+            <HubIcon :name="open.has(run.id) ? 'ion:chevron-up-outline' : 'ion:chevron-down-outline'" />
+          </button>
+        </div>
       </div>
       <div
         v-if="run.error_message"
@@ -289,15 +291,23 @@ const attentionText = computed(() => phrasing.value.t('flow.history.stopped', { 
   border: 1px solid var(--ep-border, #d7d5cc);
   border-radius: 10px;
 }
+/* How the run ended, when, and its two buttons: on one line while they fit; on a phone the status takes its own
+   line and the date goes below it, with the buttons, rather than being squeezed beside them. */
 .flow-history__head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.2rem 0.5rem;
 }
 .flow-history__when {
   flex: 1 1 auto;
   font-size: 0.88rem;
   color: var(--ep-muted, var(--ion-color-medium));
+}
+.flow-history__actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-left: auto;
 }
 .flow-history__icon {
   display: inline-flex;
