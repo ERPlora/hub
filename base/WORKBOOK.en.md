@@ -632,7 +632,7 @@ If it fails: if that step cannot be checked, it does not show.
 Involved: none
 
 ### BASE-F05 Open an app from "My apps"
-<!-- from WORKBOOK.md sha256:714fa4918199 -->
+<!-- from WORKBOOK.md sha256:4c3d71a56a52 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary, the top bar of any screen
@@ -652,7 +652,9 @@ Steps:
      "Add apps", the last one, leads to Apps.
   5. To leave an app, tap "My apps" in the bar: the main screen of an app has no "Back". The sheet starts
      with "Home", which goes back to the Home, and goes on with the apps; tapping one opens it. "Home" is
-     there even while the list loads, when it is empty or when it could not be read.
+     there even while the list loads, when it is empty or when it could not be read. The sheet always fits the
+     page, with its title and its "×" in view, also in Chrome on a tablet or a phone with the address bar shown and
+     with the interface size at 120 %; the apps that do not fit scroll inside the sheet.
   6. In the Android app, the phone's back button first closes whatever is open on top (a window, a sheet or the menu); a
      window that cannot be closed that way stays, and one that creates, edits or cancels something, with something typed
      and not saved, asks first "Discard changes?": "Keep editing", or back again, leaves it as it was, and "Discard
