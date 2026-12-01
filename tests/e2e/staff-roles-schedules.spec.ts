@@ -11,11 +11,12 @@
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
 import { pickTime } from './date-time-fields';
-import { A, api, capture, psql, shot, shown } from './helpers';
+import { A, api, capture, psql, settled, shot, shown } from './helpers';
 import { signedIn } from './flow-helpers';
 import { shoot } from './inventory-helpers';
 import { pickMember, staffCleanUp } from './staff-helpers';
 import { rowAction } from './service-helpers';
+import { measureInOneFont } from './text-cut';
 import { discardChanges } from './unsaved-back-helpers';
 
 const TAG = 'E2E';
@@ -178,9 +179,7 @@ test('Schedules: the default week, a day refused under its row and corrected on 
     await page.locator('[data-testid=staff-schedule-form-submit]').click();
     const row = view.locator('[data-testid=staff-schedules-row]').first();
     await expect(row).toContainText('Yes');
-    await expect(row).toContainText(
-      'Mon 9:00 AM–6:00 PM (1:00 PM–2:00 PM) · Tue 9:00 AM–6:00 PM (1:00 PM–2:00 PM) · Wed 9:00 AM–6:00 PM (1:00 PM–2:00 PM) · Thu 9:00 AM–6:00 PM (1:00 PM–2:00 PM) · Fri 9:00 AM–6:00 PM (1:00 PM–2:00 PM)',
-    );
+    await expect(row).toContainText('Mon–Fri 9:00 AM–6:00 PM (1:00 PM–2:00 PM)');
 
     // Edit: Friday off; the week is replaced.
     await row.getByText('Regular schedule').click();
@@ -230,6 +229,90 @@ for (const language of ['en', 'es'] as const) {
           await capture(page, `APP-STAFF-STAFF-F13-day-names-${language}-${week}-${size.width}x${size.height}`);
           expect.soft(await weekProblems(page), where).toEqual([]);
         }
+      }
+    } finally {
+      await context.close();
+    }
+  });
+}
+
+/** The three sizes every screen is read at: a desk, a tablet upright and a phone. */
+const LIST_SIZES = [
+  { width: 1440, height: 900 },
+  { width: 820, height: 1180 },
+  { width: 375, height: 667 },
+] as const;
+
+/** Monday to Friday 09:00–18:00 with a break 13:00–14:00, and Saturday morning. */
+const WORK_WEEK = [
+  ...[0, 1, 2, 3, 4].map((weekday) => ({ weekday, start_time: '09:00', end_time: '18:00', break_start: '13:00', break_end: '14:00' })),
+  { weekday: 5, start_time: '10:00', end_time: '14:00' },
+];
+
+/** How the list reads that week: the days in a row with the same hours go together. */
+const WORK_WEEK_READ = {
+  en: 'Mon–Fri 9:00 AM–6:00 PM (1:00 PM–2:00 PM) · Sat 10:00 AM–2:00 PM',
+  es: 'Lun–Vie 9:00–18:00 (13:00–14:00) · Sáb 10:00–14:00',
+};
+
+/** The hours the first schedule of the list shows, read in order as one text, and the texts of them that cannot be
+ *  read whole: past their cell (or their line of the card), or past a box between them and it that hides its
+ *  overflow, «…» included. */
+async function hoursOnTheList(page: Page): Promise<{ read: string; cut: string[] }> {
+  return shown(page)
+    .locator('[data-testid=staff-schedules-row]')
+    .first()
+    .evaluate((row) => {
+      const read: string[] = [];
+      const cut: string[] = [];
+      const holds = (box: Element, rects: DOMRect[]): boolean => {
+        const edges = box.getBoundingClientRect();
+        return rects.every((rect) => rect.left >= edges.left - 1 && rect.right <= edges.right + 1);
+      };
+      const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const text = (node.textContent ?? '').replace(/\s+/g, ' ').trim();
+        if (!/\d:\d\d/.test(text)) continue;
+        read.push(text);
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        const rects = [...range.getClientRects()].filter((rect) => rect.width > 0.5);
+        const cell = node.parentElement!.closest('[role=cell], .data-table__card-meta')!;
+        for (let box: Element | null = node.parentElement; box && box !== cell.parentElement; box = box.parentElement) {
+          const hides = box === cell || ['hidden', 'clip'].includes(getComputedStyle(box).overflowX);
+          if (hides && !holds(box, rects)) {
+            cut.push(`«${text}» past ${box.localName}.${[...box.classList].join('.')}`);
+            break;
+          }
+        }
+      }
+      return { read: read.join(' '), cut };
+    });
+}
+
+for (const language of ['en', 'es'] as const) {
+  test(`Schedules: in ${language}, the list reads the member's week whole, its days and hours, without opening it, from a phone to a desk`, async ({ browser }) => {
+    // flow: STAFF-F13 (hub#2642)
+    const stamp = Date.now().toString(36);
+    const { context, page } = await ownerPage(browser, '/staff/schedules');
+    try {
+      await measureInOneFont(context);
+      const created = await api<{ id: string; full_name: string }>(context, A, 'POST', '/staff/members', { first_name: `${TAG} Greta`, last_name: `Hours${stamp}` });
+      expect(created.status).toBe(201);
+      const schedule = await api(context, A, 'POST', '/staff/schedules', { member_id: created.data.id, is_default: true, days: WORK_WEEK });
+      expect(schedule.status, JSON.stringify(schedule.data)).toBe(201);
+      if (language === 'es') await context.addCookies([{ name: 'django_language', value: 'es', domain: new URL(A).hostname, path: '/' }]);
+      await page.goto(`${A}/staff/schedules`);
+      await pickMember(page, 'staff-schedules-member', `Hours${stamp}`, created.data.full_name);
+      await expect(shown(page).locator('[data-testid=staff-schedules-row]').first()).toContainText(language === 'en' ? 'Sat' : 'Sáb');
+      for (const size of LIST_SIZES) {
+        const where = `${language} at ${size.width}x${size.height}`;
+        await page.setViewportSize(size);
+        await settled(page);
+        await capture(page, `APP-STAFF-STAFF-F13-week-on-the-list-${language}-${size.width}x${size.height}`);
+        const hours = await hoursOnTheList(page);
+        expect.soft(hours.cut, where).toEqual([]);
+        expect.soft(hours.read, where).toEqual(WORK_WEEK_READ[language]);
       }
     } finally {
       await context.close();

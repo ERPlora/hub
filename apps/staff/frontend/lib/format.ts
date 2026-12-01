@@ -91,15 +91,20 @@ export interface DaySpan {
   break_end: string | null;
 }
 
-/** The week at a glance: «Mon 9:00 AM–6:00 PM (1:00 PM–2:00 PM) · Wed 10:00 AM–4:00 PM»; no day, a dash. */
-export function hoursSummary(days: readonly DaySpan[], dayLabel: (weekday: number) => string, locale: string): string {
-  if (!days.length) return DASH;
+/**
+ * The week at a glance, one stretch per run of days in a row with the same hours, as opening hours are written:
+ * «Mon–Fri 9:00 AM–6:00 PM (1:00 PM–2:00 PM)», «Sat 10:00 AM–2:00 PM». No day, a dash.
+ */
+export function hoursSummary(days: readonly DaySpan[], dayLabel: (weekday: number) => string, locale: string): string[] {
+  if (!days.length) return [DASH];
   const span = (from: string, to: string) => `${formatTime(from, locale)}–${formatTime(to, locale)}`;
-  return [...days]
-    .sort((a, b) => a.weekday - b.weekday)
-    .map((day) => {
-      const pause = day.break_start && day.break_end ? ` (${span(day.break_start, day.break_end)})` : '';
-      return `${dayLabel(day.weekday)} ${span(day.start_time, day.end_time)}${pause}`;
-    })
-    .join(' · ');
+  const runs: { first: number; last: number; hours: string }[] = [];
+  for (const day of [...days].sort((a, b) => a.weekday - b.weekday)) {
+    const pause = day.break_start && day.break_end ? ` (${span(day.break_start, day.break_end)})` : '';
+    const hours = `${span(day.start_time, day.end_time)}${pause}`;
+    const run = runs.at(-1);
+    if (run && run.hours === hours && run.last === day.weekday - 1) run.last = day.weekday;
+    else runs.push({ first: day.weekday, last: day.weekday, hours });
+  }
+  return runs.map(({ first, last, hours }) => `${dayLabel(first)}${last === first ? '' : `–${dayLabel(last)}`} ${hours}`);
 }

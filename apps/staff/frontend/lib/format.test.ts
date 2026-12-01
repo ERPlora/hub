@@ -151,20 +151,41 @@ describe('formatTime', () => {
 
 describe('hoursSummary (the «Hours» column of Schedules)', () => {
   const short = (day: number) => ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][day];
-  const days = [
-    { weekday: 2, start_time: '10:00:00', end_time: '16:00:00', break_start: null, break_end: null },
-    { weekday: 0, start_time: '09:00:00', end_time: '18:00:00', break_start: '13:00:00', break_end: '14:00:00' },
-  ];
+  const day = (weekday: number, start: string, end: string, pause: [string, string] | null = null) => ({
+    weekday,
+    start_time: `${start}:00`,
+    end_time: `${end}:00`,
+    break_start: pause ? `${pause[0]}:00` : null,
+    break_end: pause ? `${pause[1]}:00` : null,
+  });
+  const days = [day(2, '10:00', '16:00'), day(0, '09:00', '18:00', ['13:00', '14:00'])];
 
   it('says the week at a glance, by weekday, with the break in brackets, on the clock of English', () => {
-    expect(plain(hoursSummary(days, short, 'en'))).toBe('Mon 9:00 AM–6:00 PM (1:00 PM–2:00 PM) · Wed 10:00 AM–4:00 PM');
+    expect(hoursSummary(days, short, 'en').map(plain)).toEqual(['Mon 9:00 AM–6:00 PM (1:00 PM–2:00 PM)', 'Wed 10:00 AM–4:00 PM']);
   });
 
   it('and on the clock of Spanish', () => {
-    expect(hoursSummary(days, short, 'es')).toBe('Mon 9:00–18:00 (13:00–14:00) · Wed 10:00–16:00');
+    expect(hoursSummary(days, short, 'es')).toEqual(['Mon 9:00–18:00 (13:00–14:00)', 'Wed 10:00–16:00']);
+  });
+
+  it('days in a row with the same hours go together, as opening hours are written: «Mon–Fri»', () => {
+    const week = [day(5, '10:00', '14:00'), ...[0, 1, 2, 3, 4].map((weekday) => day(weekday, '09:00', '18:00', ['13:00', '14:00']))];
+    expect(hoursSummary(week, short, 'en').map(plain)).toEqual(['Mon–Fri 9:00 AM–6:00 PM (1:00 PM–2:00 PM)', 'Sat 10:00 AM–2:00 PM']);
+    expect(hoursSummary([day(5, '10:00', '14:00'), day(6, '10:00', '14:00')], short, 'es')).toEqual(['Sat–Sun 10:00–14:00']);
+  });
+
+  it('the same hours on days apart, or the next day with other hours or another break, stay apart', () => {
+    const week = [day(0, '09:00', '14:00'), day(1, '09:00', '18:00'), day(2, '09:00', '14:00'), day(3, '09:00', '18:00', ['13:00', '14:00']), day(4, '09:00', '18:00')];
+    expect(hoursSummary(week, short, 'es')).toEqual([
+      'Mon 9:00–14:00',
+      'Tue 9:00–18:00',
+      'Wed 9:00–14:00',
+      'Thu 9:00–18:00 (13:00–14:00)',
+      'Fri 9:00–18:00',
+    ]);
   });
 
   it('a week without working days is a dash', () => {
-    expect(hoursSummary([], short, 'en')).toBe('—');
+    expect(hoursSummary([], short, 'en')).toEqual(['—']);
   });
 });
