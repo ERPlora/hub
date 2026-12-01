@@ -14,8 +14,8 @@ cancela por WhatsApp o por la reserva online con las reglas del negocio.
 
 ## Qué hace hoy
 
-- **Agenda** (F01, F03–F05, F07–F11, F27): «Lista», «Por profesional» de día (una fila por profesional, lo cerrado
-  y lo bloqueado sombreado) y de semana, y «Periódicas»; reservar con las horas libres, la clienta nueva creada sin
+- **Agenda** (F01, F03–F05, F07–F11, F27): «Lista», «Por profesional» de día (una columna por profesional y las horas hacia abajo,
+  lo cerrado y lo bloqueado sombreado) y de semana, y «Periódicas»; reservar con las horas libres, la clienta nueva creada sin
   salir, varios servicios con el precio y la duración propios del profesional, congelados; confirmar, iniciar,
   completar, no presentada (solo pasada la hora), cancelar con motivo, historial y borrar (archiva); arrastrar para
   mover a otra hora, otro día u otro profesional; el aviso de solape con «Reservar igual».

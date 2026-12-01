@@ -2216,6 +2216,11 @@
       "paid_to": "Pagadas hasta",
       "paid_total": "Total pagado",
       "paper_width": "Ancho del papel",
+      "print_mode": "Modo de impresión",
+      "graphic_command": "Orden gráfica",
+      "encoding": "Juego de caracteres",
+      "code_table": "Tabla de caracteres",
+      "auto_cut": "Corte automático",
       "parent": "Superior",
       "parent_id": "Superior",
       "parent_name": "Nombre del superior",
@@ -2974,6 +2979,14 @@
         "receipt": "Recibo",
         "ticket": "Tique"
       },
+      "encoding": {
+        "cp1252": "CP1252 (Windows occidental)",
+        "cp437": "CP437 (EE. UU.)",
+        "cp850": "CP850 (multilingüe)",
+        "cp852": "CP852 (Europa central)",
+        "cp858": "CP858 (multilingüe con €)",
+        "utf8": "UTF-8"
+      },
       "environment": {
         "production": "Producción",
         "testing": "Pruebas (AEAT de pruebas)"
@@ -2997,6 +3010,11 @@
         "daily": "Cada día",
         "monthly": "Cada mes",
         "weekly": "Cada semana"
+      },
+      "graphic_command": {
+        "column": "Columnas (ESC *)",
+        "graphics": "Gráficos (GS ( L)",
+        "raster": "Raster (GS v 0)"
       },
       "header_format": {
         "DOCUMENT": "Documento",
@@ -3110,6 +3128,10 @@
         "ml": "Mililitro",
         "t": "Tonelada",
         "ud": "Unidad"
+      },
+      "print_mode": {
+        "graphic": "Gráfico",
+        "text": "Texto"
       },
       "printer_usage": {
         "bar": "Barra",

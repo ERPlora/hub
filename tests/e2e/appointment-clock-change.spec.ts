@@ -20,8 +20,8 @@ const NIGHTS = [
     start: '01:30',
     minutes: 60,
     end: '2027-03-28T03:30:00+02:00',
-    left: 180, // 01:30 at 2 px a minute
-    width: 240, // two hours on the wall
+    top: 180, // 01:30 at 2 px a minute
+    height: 240, // two hours on the wall
   },
   {
     name: 'day-of-25-hours',
@@ -29,8 +29,8 @@ const NIGHTS = [
     start: '01:37',
     minutes: 90,
     end: '2027-10-31T02:07:00+01:00',
-    left: 194, // 01:37 at 2 px a minute
-    width: 60, // half an hour on the wall
+    top: 194, // 01:37 at 2 px a minute
+    height: 60, // half an hour on the wall
   },
 ] as const;
 
@@ -129,8 +129,8 @@ test('Agenda: an appointment over the change of time lasts its real minutes and 
       await expect(card).toBeVisible();
 
       const style = (await card.getAttribute('style')) ?? '';
-      expect(style).toContain(`left: ${night.left}px`);
-      expect(style).toContain(`width: ${night.width}px`);
+      expect(style).toContain(`top: ${night.top}px`);
+      expect(style).toContain(`height: ${night.height}px`);
 
       for (const [size, viewport] of Object.entries(VIEWPORTS)) {
         await page.setViewportSize(viewport);

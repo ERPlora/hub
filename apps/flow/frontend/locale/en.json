@@ -2216,6 +2216,11 @@
       "paid_to": "Paid to",
       "paid_total": "Paid total",
       "paper_width": "Paper width",
+      "print_mode": "Print mode",
+      "graphic_command": "Graphic command",
+      "encoding": "Character set",
+      "code_table": "Code table",
+      "auto_cut": "Automatic cut",
       "parent": "Parent",
       "parent_id": "Parent",
       "parent_name": "Parent name",
@@ -2974,6 +2979,14 @@
         "receipt": "Receipt",
         "ticket": "Ticket"
       },
+      "encoding": {
+        "cp1252": "CP1252 (Windows Western)",
+        "cp437": "CP437 (USA)",
+        "cp850": "CP850 (Multilingual)",
+        "cp852": "CP852 (Central European)",
+        "cp858": "CP858 (Multilingual with €)",
+        "utf8": "UTF-8"
+      },
       "environment": {
         "production": "Production",
         "testing": "Testing (AEAT test)"
@@ -2997,6 +3010,11 @@
         "daily": "Every day",
         "monthly": "Every month",
         "weekly": "Every week"
+      },
+      "graphic_command": {
+        "column": "Column (ESC *)",
+        "graphics": "Graphics (GS ( L)",
+        "raster": "Raster (GS v 0)"
       },
       "header_format": {
         "DOCUMENT": "Document",
@@ -3110,6 +3128,10 @@
         "ml": "Millilitre",
         "t": "Tonne",
         "ud": "Unit"
+      },
+      "print_mode": {
+        "graphic": "Graphic",
+        "text": "Text"
       },
       "printer_usage": {
         "bar": "Bar",

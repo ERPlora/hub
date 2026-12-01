@@ -195,3 +195,52 @@ def test_a_rename_keeps_the_queue_where_it_is():
     queued = enqueue(printer="Till").job
     run("printing.printer.update", {"printer": "Till", "name": "Front till"})
     assert PrintJob.objects.get(pk=queued.id).printer_id == till.id
+
+
+# ── PRINTING-F03 The print profile ──────────────────────────────────────────────────────────────
+
+
+PROFILE = ("print_mode", "graphic_command", "encoding", "code_table", "auto_cut")
+
+
+def profile(out) -> tuple:
+    return tuple(getattr(out, field) for field in PROFILE)
+
+
+def test_a_new_printer_prints_graphic_raster_in_cp858_with_table_19_and_cuts():
+    assert profile(printer("Till")) == ("graphic", "raster", "cp858", 19, True)
+
+
+@pytest.mark.parametrize(
+    ("encoding", "table"),
+    [("cp437", 0), ("cp850", 2), ("cp852", 18), ("cp858", 19), ("cp1252", 16), ("utf8", None)],
+)
+def test_a_character_set_without_its_table_takes_the_generic_one(encoding, table):
+    assert printer("Till", encoding=encoding).code_table == table
+
+
+def test_a_table_said_is_kept_and_none_said_selects_none():
+    assert printer("Till", encoding="cp850", code_table=13).code_table == 13
+    assert printer("Kitchen", address="10.0.0.2", code_table=None).code_table is None
+
+
+@pytest.mark.parametrize("table", [-1, 256])
+def test_a_table_out_of_a_byte_is_refused_at_its_field(table):
+    with pytest.raises(InvalidPayload) as refused:
+        printer("Till", code_table=table)
+    assert refused.value.fields == {"code_table": "The code table goes from 0 to 255."}
+    printer("Bar")
+    with pytest.raises(InvalidPayload) as refused:
+        run("printing.printer.update", {"printer": "Bar", "code_table": table})
+    assert refused.value.fields == {"code_table": "The code table goes from 0 to 255."}
+    assert Printer.objects.get(name="Bar").code_table == 19
+
+
+def test_the_profile_is_changed_and_what_is_not_sent_stays():
+    till = printer("Till")
+    out = run("printing.printer.update", {"printer": "Till", "print_mode": "text", "encoding": "cp850"})
+    assert profile(out) == ("text", "raster", "cp850", 19, True)
+    assert events("printing.printer.updated") == [{"id": str(till.id), "fields": ["encoding", "print_mode"]}]
+    out = run("printing.printer.update", {"printer": "Till", "graphic_command": "column", "code_table": None, "auto_cut": False})
+    assert profile(out) == ("text", "column", "cp850", None, False)
+    assert profile(run("printing.printer.get", {"printer": "Till"})) == ("text", "column", "cp850", None, False)

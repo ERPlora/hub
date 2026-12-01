@@ -91,7 +91,7 @@ Además, Citas pone el bloque **Historial de visitas** al final de la ficha de u
 
 ### Agenda
 Aquí está la agenda del negocio, siempre en su reloj. Cambia de día con las flechas o con **Hoy** y elige cómo
-verla: en **Lista**, **Por profesional** (una fila por profesional, por día o por semana) o las citas
+verla: en **Lista**, **Por profesional** (una columna por profesional en el día, una fila en la semana) o las citas
 **Periódicas**. Con **Añadir cita** eliges la clienta, los servicios, el profesional y una de las horas libres; en
 la rejilla, tocar un hueco reserva a esa hora con ese profesional. Toca una cita para ver su ficha y, desde su
 fila, confírmala, empiézala, complétala, cóbrala en el TPV, muévela o cancélala; también puedes arrastrarla a otra
@@ -109,19 +109,22 @@ profesional**, además, **Día · Semana**.
   Historial y Borrar**. La que no aplica al estado de la cita sale en gris, no se esconde; **Cobrar**
   sale en gris si la cita ya está cobrada y se llama **Ir a la cuenta** mientras su cuenta sigue abierta
   en el TPV (entonces No-show, Cancelar y Borrar salen en gris).
-- **Por profesional · Día**: una fila por profesional reservable y una fila «Sin asignar» si hay
-  citas sin profesional (dos citas que se pisan comparten la fila, cada una en su carril); las horas del
-  calendario van en horizontal, a la escala de las agendas habituales, para que la jornada quepa en la pantalla (hoy
-  se abre media hora antes de la hora del negocio; otro día, a la hora a la que abre), y lo que
-  el negocio tiene cerrado o bloqueado sale sombreado (lo cerrado, según Horarios; ahí no se puede tocar para
-  reservar). Cada cita pone la clienta en una línea y los servicios en otra; lo que no cabe termina en «…» (en una
-  cita de media hora suele quedar el nombre de pila) y la cita entera (hora, clienta y servicios) sale en su ficha al
-  tocarla y, con ratón, al pasar por encima. Un profesional que ya no admite citas (no reservable, inactivo, de baja)
-  conserva su fila, detrás de los reservables, los días en que aún tiene citas, y encima de la rejilla
-  un aviso «Ana ya no admite citas nuevas: sus citas del día siguen en su fila para que puedas
-  pasárselas a otra persona del equipo.». Tocar un hueco abre el alta con ese profesional y esa hora;
-  tocar una cita abre su ficha; arrastrar una cita la mueve a otra hora o a otra fila (con el ratón,
-  al soltar; en una pantalla táctil, manteniéndola pulsada antes de arrastrar).
+- **Por profesional · Día**: como la vista de día de las agendas de peluquería, una columna por profesional
+  reservable y una columna «Sin asignar» si hay citas sin profesional (dos citas que se pisan comparten la columna,
+  una al lado de la otra); las horas del calendario van hacia abajo, a la escala de las agendas habituales. La agenda
+  ocupa el alto que deja la pantalla y se desplaza por dentro, con los nombres de los profesionales arriba y las horas
+  a la izquierda siempre a la vista (en el teléfono, o con muchos profesionales, también de lado); hoy se abre media
+  hora antes de la hora del negocio y otro día, a la hora a la que abre. Lo que el negocio tiene cerrado o bloqueado
+  sale sombreado (lo cerrado, según Horarios; ahí no se puede tocar para reservar). Cada columna es lo bastante ancha
+  para el nombre de la clienta en una línea, y cada cita pone la clienta y, debajo, los servicios, en las líneas que
+  caben en su duración (tres en una de media hora, así que la clienta y su servicio se leen enteros). Lo que no cabe,
+  en una cita más corta, termina en «…», y la cita entera (hora, clienta y servicios) sale en su ficha al tocarla y,
+  con ratón, al pasar por encima. Un profesional que ya no admite citas (no reservable, inactivo, de baja) conserva su columna,
+  detrás de los reservables, los días en que aún tiene citas, y encima de la agenda un aviso «Ana ya no admite citas
+  nuevas: sus citas del día siguen en su columna para que puedas pasárselas a otra persona del equipo.». Tocar un
+  hueco abre el alta con ese profesional y esa hora; tocar una cita abre su ficha; arrastrar una cita la mueve a otra
+  hora, hacia arriba o hacia abajo, o a la columna de otro profesional (con el ratón, al soltar; en una pantalla
+  táctil, manteniéndola pulsada antes de arrastrar).
 - **Por profesional · Semana**: una fila por profesional y una columna por día de la semana, con las
   citas de cada día en orden. Tocar una cita abre su ficha; arrastrarla a otro día u otra fila la
   mueve conservando la hora.
@@ -352,7 +355,8 @@ Pasos:
    serie, elige **Solo esta cita** o **Esta y todas las siguientes**. Desde el
    mostrador se puede llevar a una hora ya pasada (para apuntar lo que ya ocurrió). Una cita reservada con otra
    duración que la suma de sus servicios abre con **Usar la suma**, que la lleva a esa suma.
-3. Atajo: en «Por profesional» arrástrala a otra hora, otro día u otra fila. Arrastrando no se lleva a
+3. Atajo: en «Por profesional» arrástrala a otra hora u otro profesional (en el día, a otra columna; en la semana, a
+   otro día u otra fila). Arrastrando no se lleva a
    una hora ya pasada (eso, desde el panel).
 4. La cita conserva su número y el historial dice «Cambio de hora», «Cambio de profesional» o «Cambio
    de servicio».
@@ -590,7 +594,7 @@ Pasos:
    mantenimiento u otro), si es de día entero y, si es de un profesional, cuál.
 2. Desde ese momento nadie puede reservar en esa franja; sin profesional, bloquea todo el negocio. Un
    bloqueo de día entero cubre esos días enteros, en la reserva y en las horas libres.
-3. La rejilla de «Por profesional» lo pinta rayado en su fila (o en todas, si es del negocio).
+3. La agenda «Por profesional» del día lo pinta rayado en su columna (o en todas, si es del negocio).
 4. Por el asistente, la tarjeta de confirmación pone delante de quién es el bloqueo (si es de una persona), su
    inicio y su fin como un periodo («26 nov 2026, 14:00–15:00») y qué es.
 Entra: el profesional (Personal), si el bloqueo es suyo.
@@ -757,8 +761,8 @@ Pasos:
 1. En **Personal** se da de baja a alguien (`staff.member.terminated`).
 2. Sus citas futuras pendientes o confirmadas pasan al carril **Sin asignar**, con «Profesional dado de
    baja: hay que reasignarla» en su historial, y la agenda avisa «{n} citas no tienen profesional:
-   asígnalas editándolas o arrastrándolas a una fila.». Sus series se pausan.
-3. Desactivar a alguien o marcarlo no reservable no toca sus citas: siguen en su fila con el aviso
+   asígnalas editándolas o arrastrándolas a un profesional.». Sus series se pausan.
+3. Desactivar a alguien o marcarlo no reservable no toca sus citas: siguen en su columna con el aviso
    «… ya no admite citas nuevas».
 Entra: el aviso de Personal con el profesional dado de baja.
 Sale: `appointment.appointment.unassigned` por cada cita y las series pausadas.
@@ -840,7 +844,7 @@ elija.
 | Cuántas citas próximas usan un servicio | ver citas | F26 | `appointment.appointment.count_active_for_service` |
 | Cuántas reservas de clientas esperan confirmación | ver citas | F03, F18 | `appointment.appointment.count_to_confirm` |
 | Lo que la clienta reservó o canceló ella misma en las últimas 24 horas, lo más nuevo primero | ver citas (todas o las suyas) | F28 | `appointment.appointment.notices` |
-| Las filas de la agenda (profesionales reservables y los que conservan citas) | ver citas | F01, F04, F25, F27 | `appointment.agenda.lanes` |
+| Los profesionales de la agenda (los reservables y los que conservan citas) | ver citas | F01, F04, F25, F27 | `appointment.agenda.lanes` |
 | Las horas libres de un día y los tramos en que trabaja el profesional | ver disponibilidad | F02, F18 | `appointment.availability.slots` |
 | Si una hora concreta se puede reservar y por qué no | ver disponibilidad | F02 | `appointment.availability.check` |
 | Los bloqueos de un rango | ver disponibilidad | F16 | `appointment.blocked_time.list` |
