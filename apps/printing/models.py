@@ -85,19 +85,29 @@ class Printer(UUIDModel):
     # «activa» (a printer), not auth's «activo»: the texts an earlier app translates otherwise in Spanish go with
     # printing's own context, since the first catalog that says a message wins (base/tests/test_locale_modules.py).
     is_active = models.BooleanField(pgettext_lazy("printing", "active"), default=True)
-    print_mode = models.CharField(_("print mode"), max_length=16, choices=PrintMode.choices, default=PrintMode.GRAPHIC)
-    graphic_command = models.CharField(
-        _("graphic command"), max_length=16, choices=GraphicCommand.choices, default=GraphicCommand.RASTER
+    # ``db_default``: a process still on the previous code adds printers without a profile; they take a new one's.
+    print_mode = models.CharField(
+        _("print mode"), max_length=16, choices=PrintMode.choices, default=PrintMode.GRAPHIC, db_default=PrintMode.GRAPHIC
     )
-    encoding = models.CharField(_("character set"), max_length=16, choices=Encoding.choices, default=Encoding.CP858)
+    graphic_command = models.CharField(
+        _("graphic command"),
+        max_length=16,
+        choices=GraphicCommand.choices,
+        default=GraphicCommand.RASTER,
+        db_default=GraphicCommand.RASTER,
+    )
+    encoding = models.CharField(
+        _("character set"), max_length=16, choices=Encoding.choices, default=Encoding.CP858, db_default=Encoding.CP858
+    )
     code_table = models.PositiveSmallIntegerField(
         _("code table"),
         null=True,
         blank=True,
         default=GENERIC_CODE_TABLES[Encoding.CP858],
+        db_default=GENERIC_CODE_TABLES[Encoding.CP858],
         validators=[MaxValueValidator(MAX_CODE_TABLE)],
     )
-    auto_cut = models.BooleanField(_("automatic cut"), default=True)
+    auto_cut = models.BooleanField(_("automatic cut"), default=True, db_default=True)
     last_printed_at = models.DateTimeField(_("last printed at"), null=True, blank=True)
     last_failed_at = models.DateTimeField(_("last failed at"), null=True, blank=True)
     last_error = models.CharField(_("last error"), max_length=ERROR_MAX_LENGTH, blank=True)

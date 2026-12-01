@@ -1,6 +1,7 @@
 # Every printer gets the print profile the app composes its paper with. A new printer prints graphic, raster, CP858
-# with table 19 and cuts; the printers already there keep printing as the app always printed them: text in CP437,
-# with no table selected. Backwards, the columns go with the profile.
+# with table 19 and cuts, also one the previous code adds while the deploy migrates (the database defaults); the
+# printers already there keep printing as the app always printed them: text in CP437, with no table selected.
+# Backwards, the columns go with the profile.
 
 import django.core.validators
 from django.db import migrations, models
@@ -24,6 +25,7 @@ class Migration(migrations.Migration):
             name="print_mode",
             field=models.CharField(
                 choices=[("graphic", "Graphic"), ("text", "Text")],
+                db_default="graphic",
                 default="graphic",
                 max_length=16,
                 verbose_name="print mode",
@@ -34,6 +36,7 @@ class Migration(migrations.Migration):
             name="graphic_command",
             field=models.CharField(
                 choices=[("raster", "Raster (GS v 0)"), ("graphics", "Graphics (GS ( L)"), ("column", "Column (ESC *)")],
+                db_default="raster",
                 default="raster",
                 max_length=16,
                 verbose_name="graphic command",
@@ -51,6 +54,7 @@ class Migration(migrations.Migration):
                     ("cp1252", "CP1252 (Windows Western)"),
                     ("utf8", "UTF-8"),
                 ],
+                db_default="cp858",
                 default="cp858",
                 max_length=16,
                 verbose_name="character set",
@@ -61,6 +65,7 @@ class Migration(migrations.Migration):
             name="code_table",
             field=models.PositiveSmallIntegerField(
                 blank=True,
+                db_default=19,
                 default=19,
                 null=True,
                 validators=[django.core.validators.MaxValueValidator(255)],
@@ -70,7 +75,7 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name="printer",
             name="auto_cut",
-            field=models.BooleanField(default=True, verbose_name="automatic cut"),
+            field=models.BooleanField(db_default=True, default=True, verbose_name="automatic cut"),
         ),
         migrations.RunPython(forwards, backwards),
     ]

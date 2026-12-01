@@ -129,10 +129,10 @@ def _refuse_taken_name() -> Conflict:
         },
         "description": "Add a printer of the business: its name (Till, Kitchen), its connection (network with its IP and "
         "port 9100, bluetooth with its MAC, usb with the name of the computer's print queue, or system for the "
-        "computer's A4 printer), its paper (80 or 58 mm) and what it prints (receipt, kitchen, bar or label). Its print "
-        "profile, how the ERPlora app composes its paper, comes as a new printer's (graphic mode with the raster "
-        "command, the cp858 character set with code table 19, cutting the paper) unless it is said: a character set "
-        "said without its table takes the generic table of that set. Two printers never share a name.",
+        "computer's A4 printer), the width of its roll (80 or 58 mm) and what it prints (receipt, kitchen, bar or "
+        "label). Its print profile, how the ERPlora app prints on it, comes as a new printer's (graphic mode with the "
+        "raster command, the cp858 character set with code table 19, cutting at the end) unless it is said: a character "
+        "set said without its table takes the generic table of that set. Two printers never share a name.",
         "risk": "normal",
     },
 )
