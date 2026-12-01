@@ -192,9 +192,9 @@ registered or too many attempts), with "Retry" except when the code opens nothin
 from the server, "The ticket could not be loaded. Try again.".
 
 #### New manual invoice
-<!-- from WORKBOOK.md sha256:ec623635a3d2 -->
-Window with the "Series" (the active ones of the year that issue F1 or F2; at first, the default one or
-FACT), the "Date" (today at first; the calendar does not offer a later day), the "Due date" (empty at first; not
+<!-- from WORKBOOK.md sha256:1c58167f1130 -->
+Window with the "Series" (each series that issues F1 or F2, once, while the row of its latest year is active; at
+first, the year's default one or FACT), the "Date" (today at first; the calendar does not offer a later day), the "Due date" (empty at first; not
 before the date), the customer search of Customers, "Customer", "Customer tax ID", "Address", "Country", "Notes" and
 the lines: "Description", "Qty" (1 at first; it takes decimals), "Price" (without tax, in the business's
 currency and with its decimals; its symbol or its code around the figure do not count, as in 12,50 zł)
@@ -352,15 +352,16 @@ without the tax ID (it stays in the application's log), so that it never stays "
 Involved: SALE-F04, CUSTOMER-F17
 
 ### INVOICE-F03 Issue an invoice by hand
-<!-- from WORKBOOK.md sha256:8eca069000b3 -->
+<!-- from WORKBOOK.md sha256:99e4c3732d21 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Invoices, New manual invoice
 Steps:
 1. In **Invoices**, tap **+**: "New manual invoice" opens.
-2. Choose the "Series" (the active ones of the year that issue invoices, F1, or tickets, F2, and always
-   "FACT" and "TICKET" even if the year has not opened them yet; it starts at the default one or at
-   "FACT").
+2. Choose the "Series": each series that issues invoices, F1, or tickets, F2, appears once, with the name of its
+   latest year and while that row is active, even if the new year has not opened it yet (it opens by itself with its
+   first invoice, with the name, type and format of last year's); "FACT" and "TICKET" appear even if the business
+   does not have them yet. It starts at the year's default one or at "FACT".
 3. Leave the "Date" on today or choose an earlier day, and set the "Due date" if the invoice is paid later on.
 4. If you want, look the customer up in Customers: it fills in name, tax ID, address and country. Type or correct
    "Customer", "Customer tax ID", "Address" and "Notes".
