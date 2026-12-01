@@ -355,6 +355,14 @@
       "failed": "No se pudo guardar el emisor",
       "loadError": "No se pudo cargar el emisor"
     },
+    "payment": {
+      "title": "Datos de cobro",
+      "intro": "Cómo te paga un cliente una factura hecha a mano. Cada factura nueva los trae puestos y en ella se pueden cambiar o quitar.",
+      "method": "Forma de pago",
+      "iban": "IBAN",
+      "saved": "Datos de cobro guardados.",
+      "failed": "No se pudieron guardar los datos de cobro"
+    },
     "paper": {
       "invoice": "Factura",
       "simplified": "Factura simplificada",
