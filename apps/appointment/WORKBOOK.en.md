@@ -88,9 +88,9 @@ Besides, Appointments puts the **Visit history** block at the end of a customer'
 10 appointments, the most recent first, with services, professional, state and notes (the internal one first).
 
 ### Agenda
-<!-- from WORKBOOK.md sha256:0e6b68ff1df2 -->
+<!-- from WORKBOOK.md sha256:f25063f45d48 -->
 Here is the business's agenda, always on its clock. Change the day with the arrows or with **Today** and choose how
-to see it: as a **List**, **By professional** (one row per professional, by day or by week) or the **Repeating**
+to see it: as a **List**, **By professional** (one column per professional on the day, one row on the week) or the **Repeating**
 appointments. With **Add appointment** you pick the customer, the services, the professional and one of the free
 times; on the grid, tapping a slot books at that time with that professional. Tap an appointment to see its card
 and, from its row, confirm it, start it, complete it, charge it at the till, move it or cancel it; you can also drag
@@ -98,7 +98,7 @@ it to another time or another professional. The **N to confirm** notice shows yo
 booked that is waiting for your confirmation, whatever its day.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:b9b55dc51467 -->
+<!-- from WORKBOOK.md sha256:6f608cc89fbc -->
 A bar with the day (‹ date › and **Today**, and the calendar button to jump to a date), **Filter by
 status**, the **N to confirm** notice when there are pending bookings made by customers, and the
 **List · By professional · Repeating** switch (on a phone, icons only). In **List** and in **By
@@ -109,19 +109,22 @@ professional**, also **Day · Week**.
   Delete**. The one that does not apply to the appointment's state is greyed out, not hidden; **Charge** is
   greyed out if the appointment is already charged and is called **Go to the check** while its check is
   still open at the till (then No-show, Cancel and Delete are greyed out).
-- **By professional · Day**: one row per bookable professional and an "Unassigned" row if there are
-  appointments without a professional (two appointments that overlap share the row, each in its own lane);
-  the calendar hours run horizontally, at the scale of the usual agendas, so that the working day fits on the screen
-  (today it opens half an hour before the business's time; another day, at the hour it opens), and what
-  the business has closed or blocked is shaded (what is closed, according to Schedules; there you cannot tap to
-  book). Each appointment puts the customer on one line and the services on another; what does not fit ends in "…"
-  (a half-hour appointment usually keeps the first name) and the whole appointment (time, customer and services)
-  shows on its card when tapping it and, with a mouse, when hovering over it. A professional who no longer takes appointments (not bookable, inactive, left)
-  keeps their row, behind the bookable ones, on the days they still have appointments, and above the grid
-  a notice "Ana no longer takes new appointments: their appointments for the day stay on their row so you
-  can move them to someone else.". Tapping a free slot opens the new appointment with that professional and
-  that time; tapping an appointment opens its card; dragging an appointment moves it to another time or to
-  another row (with the mouse, on release; on a touch screen, holding it down before dragging).
+- **By professional · Day**: like the day view of hair salon agendas, one column per bookable professional and an
+  "Unassigned" column if there are appointments without a professional (two appointments that overlap share the
+  column, side by side); the calendar hours run downwards, at the scale of the usual agendas. The agenda takes the
+  height the screen leaves and scrolls inside, with the professionals' names at the top and the hours on the left
+  always in view (on the phone, or with many professionals, sideways too); today it opens half an hour before the
+  business's time and another day, at the hour it opens. What the business has closed or blocked is shaded (what is
+  closed, according to Schedules; there you cannot tap to book). Each column is wide enough for the customer's name on
+  one line, and each appointment puts the customer and, below, the services, on the lines its length holds (three in
+  a half-hour appointment, so the customer and their service read whole). What does not fit, in a shorter
+  appointment, ends in "…", and the whole appointment (time, customer and services) shows on its card when tapping it
+  and, with a mouse, when hovering over it. A professional who no longer takes appointments (not bookable, inactive,
+  left) keeps their column, behind the bookable ones, on the days they still have appointments, and above the agenda
+  a notice "Ana no longer takes new appointments: their appointments for the day stay in their column so you can
+  move them to someone else.". Tapping a free slot opens the new appointment with that professional and that time;
+  tapping an appointment opens its card; dragging an appointment moves it to another time, up or down, or to another
+  professional's column (with the mouse, on release; on a touch screen, holding it down before dragging).
 - **By professional · Week**: one row per professional and one column per day of the week, with each day's
   appointments in order. Tapping an appointment opens its card; dragging it to another day or another row
   moves it keeping the time.
@@ -364,7 +367,7 @@ written.
 Involved: none
 
 ### APPOINTMENT-F04 Move an appointment or change its professional or services
-<!-- from WORKBOOK.md sha256:9bb7faf793d9 -->
+<!-- from WORKBOOK.md sha256:a708ba94619a -->
 Status: done
 Actor: employee (their own), manager, assistant
 Screen: Agenda
@@ -376,8 +379,9 @@ Steps:
    From the front desk it can be taken to a time already past (to note down what
    already happened). An appointment booked with another length than its services' sum opens with **Use the
    sum**, which takes it to that sum.
-3. Shortcut: in "By professional" drag it to another time, another day or another row. Dragging does not
-   take it to a time already past (that, from the panel).
+3. Shortcut: in "By professional" drag it to another time or another professional (on the day, to another column;
+   on the week, to another day or another row). Dragging does not take it to a time already past (that, from the
+   panel).
 4. The appointment keeps its number and the history says "Time changed", "Professional changed" or
    "Service changed".
 In: a **Pending** or **Confirmed** appointment.
@@ -620,7 +624,7 @@ is created again as a new series.
 Involved: BASE-F114
 
 ### APPOINTMENT-F16 Block time in the agenda
-<!-- from WORKBOOK.md sha256:57c5de32867a -->
+<!-- from WORKBOOK.md sha256:9ccb7aa3986e -->
 Status: done
 Actor: manager, assistant
 Screen: Agenda (it paints it)
@@ -629,7 +633,7 @@ Steps:
    other), whether it is all day and, if it belongs to a professional, which one.
 2. From that moment nobody can book in that slot; without a professional, it blocks the whole business. An
    all-day block covers those whole days, in the booking and in the free times.
-3. The "By professional" grid paints it striped on its row (or on all of them, if it is the business's).
+3. The "By professional" agenda of the day paints it striped in its column (or in all of them, if it is the business's).
 4. Through the assistant, the confirmation card puts first whose the block is (if it is a person's), its start and
    its end as one period ("Nov 26, 2026, 2:00 – 3:00 PM") and what it is.
 In: the professional (Staff), if the block is theirs.
@@ -802,7 +806,7 @@ If it fails: it is never left half done (all or nothing) and it retries by itsel
 Involved: CUSTOMER-F16, ONLINE_BOOKING-F12
 
 ### APPOINTMENT-F25 A professional leaves with upcoming appointments
-<!-- from WORKBOOK.md sha256:abf1d3d42fbb -->
+<!-- from WORKBOOK.md sha256:b3b4cabce18a -->
 Status: done
 Actor: system
 Screen: none
@@ -810,9 +814,9 @@ Steps:
 1. In **Staff** someone is marked as having left (`staff.member.terminated`).
 2. Their upcoming pending or confirmed appointments go to the **Unassigned** lane, with "Professional left:
    to be reassigned" in their history, and the agenda warns "{n} appointments have no professional: assign
-   them by editing or dragging them to a row.". Their series are paused.
-3. Deactivating someone or marking them not bookable does not touch their appointments: they stay on their
-   row with the notice "… no longer takes new appointments".
+   them by editing or dragging them to a professional.". Their series are paused.
+3. Deactivating someone or marking them not bookable does not touch their appointments: they stay in their
+   column with the notice "… no longer takes new appointments".
 In: the Staff event with the professional who left.
 Out: `appointment.appointment.unassigned` for each appointment and the paused series.
 If it fails: it is never left half done (all or nothing) and it retries by itself.
@@ -887,7 +891,7 @@ name; a time, as the business's wall-clock date and time ("2026-10-15 10:00"). I
 which ones and asks to choose.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:cba85d5c7532 -->
+<!-- from WORKBOOK.md sha256:844bc8ad3a29 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -898,7 +902,7 @@ which ones and asks to choose.
 | How many upcoming appointments use a service | see appointments | F26 | `appointment.appointment.count_active_for_service` |
 | How many customers' bookings are waiting for confirmation | see appointments | F03, F18 | `appointment.appointment.count_to_confirm` |
 | What the customer booked or cancelled by themselves in the last 24 hours, the newest first | see appointments (all or their own) | F28 | `appointment.appointment.notices` |
-| The rows of the agenda (bookable professionals and those who keep appointments) | see appointments | F01, F04, F25, F27 | `appointment.agenda.lanes` |
+| The professionals of the agenda (the bookable ones and those who keep appointments) | see appointments | F01, F04, F25, F27 | `appointment.agenda.lanes` |
 | The free times of a day and the spans the professional works | see availability | F02, F18 | `appointment.availability.slots` |
 | Whether a specific time can be booked and why not | see availability | F02 | `appointment.availability.check` |
 | The blocks of a range | see availability | F16 | `appointment.blocked_time.list` |
