@@ -9,11 +9,11 @@
 // deleted after it.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { A, api, capture, EMPLOYEE, login, psql, shown, testid } from './helpers';
+import { A, api, capture, EMPLOYEE, login, psql, settled, shown, testid } from './helpers';
 import { dialog, fill, pick } from './inventory-helpers';
 import { claim, fail, flowShots, forgetDevices } from './printing-helpers';
 import { shots, stamp } from './sale-helpers';
-import { offersRowAction, rowAction } from './service-helpers';
+import { offersRowAction, rowAction, rowActionIcon } from './service-helpers';
 import { toastSaying } from './toast-helpers';
 
 // One printer goes through every test, in order: a failure stops the rest instead of a new worker's names.
@@ -248,13 +248,12 @@ test('PRINTING-F23: the owner tests the cash drawer from the printer’s row', a
   await printersReady(page);
   // A row shows two buttons at most: the drawer test is one of them or an entry of its «⋮», with its icon and text.
   expect(await offersRowAction(page, 'printing-printers', till.id, 'testDrawer')).toBe(true);
-  const menu = shown(page).locator(`[data-testid=printing-printers-row-${till.id}-menu]`);
-  if (await menu.isVisible()) {
-    await menu.click();
-    await expect(page.locator(`ion-popover [data-testid=printing-printers-row-${till.id}-testDrawer]`)).toContainText(/Test the drawer|Probar el cajón/);
-    // The menu fades in: the shot waits for its animations, not for a fixed time.
+  // Read in its «⋮», the menu stays open for its shot.
+  if ((await rowActionIcon(page, 'printing-printers', till.id, 'testDrawer', 'material-symbols:point-of-sale')) === 'in «⋮»') {
     const rowMenu = page.locator('ion-popover.data-table__row-menu').last();
-    await rowMenu.evaluate((el) => Promise.all((el.shadowRoot?.getAnimations() ?? []).map((animation) => animation.finished)));
+    await rowMenu.waitFor({ state: 'visible' });
+    await expect(rowMenu.locator(`[data-testid=printing-printers-row-${till.id}-testDrawer]`)).toContainText(/Test the drawer|Probar el cajón/);
+    await settled(page);
     await capture(page, 'APP-PRINTING-PRINTING-F23-row-menu');
     await page.keyboard.press('Escape');
     await rowMenu.waitFor({ state: 'hidden' });

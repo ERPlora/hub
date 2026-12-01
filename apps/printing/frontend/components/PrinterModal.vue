@@ -20,7 +20,8 @@ import type { PrinterDraft } from '../lib/discovery';
 import { refusal } from '../lib/refusal';
 import type { PaperWidth, PrinterKind, Usage } from '../operations/fields';
 import type { PrinterOut } from '../operations/printers';
-import PrinterAdvanced, { type PrinterProfile } from './PrinterAdvanced.vue';
+import type { PrinterProfile } from './PrinterAdvanced.vue';
+import PrinterAdvanced from './PrinterAdvanced.vue';
 import PrintingNameField from './PrintingNameField.vue';
 
 // `draft`: a printer «Search printers» found (PRINTING-F02), for a new one: its name, connection, address
