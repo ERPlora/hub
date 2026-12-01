@@ -9,7 +9,7 @@ from django.utils.translation import gettext_lazy as _
 from ninja import Field, Schema
 from pydantic import ValidationInfo, field_validator
 
-from apps.appointment.schemas.fields import AN_APPOINTMENT, T_APPOINTMENT, In, Page, Source, Status, _text
+from apps.appointment.schemas.fields import AN_APPOINTMENT, BY_ITS_NUMBER, T_APPOINTMENT, In, Page, Source, Status, _text
 from apps.appointment.schemas.references import CustomerOf, ServiceRefIn, _named
 from apps.customer.schemas.contact import EMAIL, PHONE
 
@@ -40,8 +40,9 @@ class AppointmentRefIn(In):
     number: _text(24, 1) | None = Field(
         None,
         validate_default=True,
+        title=T_APPOINTMENT,
         description="The appointment's number (APT-YYYYMMDD-NNNN), when the id is not known.",
-        json_schema_extra={"name_of": "id"},
+        json_schema_extra=BY_ITS_NUMBER,
     )
 
     @field_validator("number")
