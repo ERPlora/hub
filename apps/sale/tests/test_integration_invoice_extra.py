@@ -1,6 +1,7 @@
 """What another app adds to a tender (SALE-F39, the tip) never reaches the fiscal chain: the ticket or invoice that
 Invoicing issues from a sale with it, and its VeriFactu registration record, declare the same base, tax and total as
-the very same sale without it. Sale, Invoicing and VeriFactu together, no mocks; nothing is sent to the AEAT here.
+the very same sale without it, charged in cash or by card. Sale, Invoicing and VeriFactu together, no mocks; nothing
+leaves the machine: any connection out of it fails the test.
 """
 
 import re
@@ -12,13 +13,16 @@ from apps.sale.tests.conftest import HUB_DB, run
 from apps.sale.tests.test_integration_invoice import RECIPIENT, issuer
 from apps.verifactu.models import Record
 
-pytestmark = [HUB_DB, pytest.mark.usefixtures("a_step_at_the_charge")]
+pytestmark = [HUB_DB, pytest.mark.usefixtures("a_step_at_the_charge", "nothing_leaves")]
 
 #: The issuer fixture of the invoice integration tests: the business's tax identity, as the owner sets it.
 __all__ = ["issuer"]
 
-TIPPED = [{"method": "cash", "tendered": 5000, "extra": 500, "extra_label": "Tip"}]
-PLAIN = [{"method": "cash", "tendered": 5000}]
+TIPPED = {
+    "cash": [{"method": "cash", "tendered": 5000, "extra": 500, "extra_label": "Tip"}],
+    "card": [{"method": "card", "extra": 500, "extra_label": "Tip"}],
+}
+PLAIN = {"cash": [{"method": "cash", "tendered": 5000}], "card": [{"method": "card"}]}
 
 
 @pytest.fixture(autouse=True)
@@ -55,10 +59,11 @@ def declared(sale) -> tuple:
     )
 
 
+@pytest.mark.parametrize("method", ["cash", "card"])
 @pytest.mark.parametrize("document", [{}, {"document_type": "invoice", **RECIPIENT}])
-def test_the_ticket_or_invoice_and_its_record_are_those_of_the_sale_without_what_is_added(issuer, document):
-    tipped = charge("fiscal-extra-0001", TIPPED, **document)
-    plain = charge("fiscal-extra-0002", PLAIN, **document)
+def test_the_ticket_or_invoice_and_its_record_are_those_of_the_sale_without_what_is_added(issuer, document, method):
+    tipped = charge("fiscal-extra-0001", TIPPED[method], **document)
+    plain = charge("fiscal-extra-0002", PLAIN[method], **document)
     assert (tipped.subtotal, tipped.tax_total, tipped.total) == (plain.subtotal, plain.tax_total, plain.total)
     assert [(row.rate_pct, row.base, row.tax) for row in tipped.breakdown] == [
         (row.rate_pct, row.base, row.tax) for row in plain.breakdown

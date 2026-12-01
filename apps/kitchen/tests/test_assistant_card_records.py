@@ -1,7 +1,7 @@
 """hub#671: the card of a write of Kitchen says which ticket, dish, station, product, category, check or line of a check
 it acts on by its name, read as whoever asks, never by its id, and leaves it out when that person may not read it or it
-is not there. A ticket goes by its number, as the «Cancel ticket …?» dialog and the ticket's sheet say it; a dish and a
-station by their names, as the board and the stations' «Delete …?» dialog say them; a product and a category by their
+is not there. A ticket goes as the board heads its card, by where it goes (or its type) and its number («Mesa 4 ·
+#0001»); a dish and a station by their names, as the board and the stations' «Delete …?» dialog say them; a product and a category by their
 names, as Inventory says them; a check of Sales by its title (else its amount) and its line by the dish on it, as Sales
 says them. The type of a ticket sent or received is said by its label («Para llevar»), never by its code.
 """
@@ -178,10 +178,10 @@ def id_of(kitchen: Kitchen, write: str, datum: str) -> str:
 
 
 def name_of(kitchen: Kitchen, write: str, datum: str) -> str:
-    """What the card says for it: the ticket's number, the station's, product's and category's names, the check's
-    title."""
+    """What the card says for it: the ticket as the board heads it, the station's, product's and category's names,
+    the check's title."""
     return {
-        "ticket_id": kitchen.ticket.number,
+        "ticket_id": f"{kitchen.ticket.label} · #{kitchen.ticket.short_number}",
         "station_id": kitchen.station.name,
         "product_id": kitchen.product.name,
         "category_id": kitchen.category.name,
@@ -195,10 +195,20 @@ def name_of(kitchen: Kitchen, write: str, datum: str) -> str:
 @HUB_DB
 @pytest.mark.parametrize(("write", "datum"), ON_ONE)
 def test_a_write_says_the_record_it_names_by_its_name(write, datum):
-    """The case the issue names, «kitchen.item.bump:ticket_id»: «Ticket: 20261014-0001», never its id nor its label;
-    a station, a product and a category by their names, never the printer or the SKU; a check by its title."""
+    """The case the issue names, «kitchen.item.bump:ticket_id»: «Comanda: Mesa 4 · #0001», never its id; a station,
+    a product and a category by their names, never the printer or the SKU; a check by its title."""
     kitchen = make_kitchen()
     assert shown(write, {datum: id_of(kitchen, write, datum)})[datum] == name_of(kitchen, write, datum)
+
+
+@HUB_DB
+@pytest.mark.parametrize(("language", "takeaway"), [("en", "Takeaway"), ("es", "Para llevar")])
+def test_a_ticket_with_nowhere_to_go_is_said_by_its_type_and_its_number_as_the_board_heads_it(language, takeaway):
+    """The case seen on the tablet, «Marcar como listo en Cocina: 20261126-0001»: the board heads a card by where it
+    goes and, with nowhere, by its type, then «#0001»; the sale's whole number is not how the kitchen tells it."""
+    made = run("kitchen.ticket.create", {"order_type": "takeaway", "items": [{"name": "Tortilla"}]}, ctx_for())
+    said = shown("kitchen.ticket.ready", {"ticket_id": str(made.id)}, language)["ticket_id"]
+    assert said == f"{takeaway} · #{made.short_number}"
 
 
 @HUB_DB
@@ -316,9 +326,9 @@ def test_a_change_keeps_saying_the_record_beside_what_it_changes():
 
 
 @HUB_DB
-def test_a_round_not_saved_yet_is_said_by_its_number_and_its_dishes_by_their_names(product):
-    """A round the till just fired, before the kitchen saved it: the board already shows it, so the card names it by
-    the number it will have and each dish by its name, as the board does."""
+def test_a_round_not_saved_yet_is_said_as_the_board_heads_it_and_its_dishes_by_their_names(product):
+    """A round the till just fired, before the kitchen saved it: the board already shows it, so the card names it as
+    the board heads it, with the number it will have, and each dish by its name, as the board does."""
     from apps.kitchen.tests.conftest import fire
 
     order = open_check("Mesa 9")
@@ -328,7 +338,7 @@ def test_a_round_not_saved_yet_is_said_by_its_number_and_its_dishes_by_their_nam
     (view,) = [ticket for ticket in board.cooking if ticket.label == "Mesa 9"]
     assert view.saved is False  # positive control: the round is not saved yet
     said = shown("kitchen.item.bump", {"ticket_id": str(view.id), "item_ids": [str(view.items[0].id)]})
-    assert said == {"ticket_id": view.number, "item_ids": ["Paella"]}
+    assert said == {"ticket_id": f"Mesa 9 · #{view.short_number}", "item_ids": ["Paella"]}
 
 
 # ── What is not theirs to read, or no longer there ────────────────────────────────────────────────────────────────────
@@ -393,7 +403,8 @@ def test_a_record_removed_meanwhile_is_left_out():
     kitchen = make_kitchen()
     ticket, station = str(kitchen.ticket.id), str(kitchen.station.id)
     dish = [str(kitchen.dishes[0].id)]
-    assert shown("kitchen.ticket.serve", {"ticket_id": ticket}) == {"ticket_id": kitchen.ticket.number}  # control
+    said = name_of(kitchen, "kitchen.ticket.serve", "ticket_id")
+    assert shown("kitchen.ticket.serve", {"ticket_id": ticket}) == {"ticket_id": said}  # positive control
     assert shown("kitchen.station.delete", {"station_id": station}) == {"station_id": "Plancha"}  # control
     assert shown("kitchen.item.bump", {"item_ids": dish}) == {"item_ids": ["Tortilla"]}  # control
     run("kitchen.ticket.delete", {"ticket_id": ticket})
@@ -419,7 +430,7 @@ def test_a_record_of_another_business_is_left_out(hub_a, hub_b):
         ticket = run("kitchen.ticket.create", {"label": "Mesa 4", "items": [{"name": "Tortilla"}]}, in_a)
         station = make_station("Plancha")
         records = [
-            ("kitchen.ticket.serve", "ticket_id", str(ticket.id), ticket.number),
+            ("kitchen.ticket.serve", "ticket_id", str(ticket.id), f"Mesa 4 · #{ticket.short_number}"),
             ("kitchen.station.delete", "station_id", str(station.id), "Plancha"),
             ("kitchen.item.bump", "item_ids", [str(ticket.items[0].id)], ["Tortilla"]),
         ]

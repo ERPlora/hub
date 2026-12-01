@@ -229,9 +229,6 @@ msgstr "Te deja la tarea, para que ninguna reserva por internet pase sin verse."
 msgid "Booking"
 msgstr "Reserva"
 
-msgid "No."
-msgstr "Nº"
-
 msgid "Customer"
 msgstr "Cliente"
 
