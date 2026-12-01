@@ -17,15 +17,31 @@ SETTINGS_UPDATED = "tip.settings.updated"
 TIP_ADDED = "tip.tip.added"
 TIP_ADJUSTED = "tip.tip.adjusted"
 TIP_VOIDED = "tip.tip.voided"
+DECLARATION_ADDED = "tip.declaration.added"
+RULE_CREATED = "tip.rule.created"
+RULE_UPDATED = "tip.rule.updated"
+RULE_DELETED = "tip.rule.deleted"
 
-ALL = [SETTINGS_UPDATED, TIP_ADDED, TIP_ADJUSTED, TIP_VOIDED]
+ALL = [
+    SETTINGS_UPDATED,
+    TIP_ADDED,
+    TIP_ADJUSTED,
+    TIP_VOIDED,
+    DECLARATION_ADDED,
+    RULE_CREATED,
+    RULE_UPDATED,
+    RULE_DELETED,
+]
 TIP_EVENTS = [TIP_ADDED, TIP_ADJUSTED, TIP_VOIDED]
+RULE_EVENTS = [RULE_CREATED, RULE_UPDATED, RULE_DELETED]
 
 #: The amounts its events bring, in cents of the business's currency: an automation says them as money.
 AMOUNTS = frozenset({"amount", "before.amount", "after.amount"})
 
 SALE_VOIDED = "sale.sale.voided"
 SALE_REFUNDED = "sale.sale.refunded"
+# A charged sale moves the split's tip-outs of sales.
+SALE_COMPLETED = "sale.sale.completed"
 # Sales' payment methods are the ones a tip suggestion is set for.
 PAYMENT_METHOD_CREATED = "sale.payment_method.created"
 SALE_SETTINGS_UPDATED = "sale.settings.updated"

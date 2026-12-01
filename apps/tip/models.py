@@ -1,8 +1,9 @@
-"""The tips of the business and its tip settings. A tip is a row of its own tied to its sale: never part of the sale's
-total, its tax or its fiscal record."""
+"""The tips of the business, its tip settings, the rules of the split and the cash tips declared at each working day. A
+tip is a row of its own tied to its sale: never part of the sale's total, its tax or its fiscal record."""
 
 from django.db import models
-from django.db.models import Q
+from django.db.models import F, Q
+from django.db.models.functions import Lower
 from django.utils.translation import gettext, pgettext_lazy
 from django.utils.translation import gettext_lazy as _
 from live.models import UUIDModel
@@ -10,7 +11,7 @@ from live.models import UUIDModel
 from apps.cash_register.models import Session
 from apps.sale.models.payment_methods import PaymentMethod
 from apps.sale.models.sales import Sale
-from apps.staff.models import Member
+from apps.staff.models import Member, Role
 from base.models.access import ACTOR_MAX_LENGTH
 
 
@@ -96,3 +97,95 @@ class Tip(UUIDModel):
     @property
     def pool(self) -> bool:
         return self.sale_id is None
+
+
+class Rule(UUIDModel):
+    """A rule of the split: the roles of its pool with their points and its tip-outs to other roles (TIP-F08, TIP-F09)."""
+
+    class SplitBy(models.TextChoices):
+        HOURS = "hours", pgettext_lazy("tip split", "By clocked hours")
+        EQUAL = "equal", pgettext_lazy("tip split", "In equal parts")
+
+    name = models.CharField(_("name"), max_length=100)
+    split_by = models.CharField(_("shared among people"), max_length=8, choices=SplitBy.choices, default=SplitBy.HOURS)
+    created_at = models.DateTimeField(_("created at"), auto_now_add=True)
+    created_by = _actor(_("created by"))
+    updated_at = models.DateTimeField(_("updated at"), auto_now=True)
+    updated_by = _actor(_("updated by"))
+
+    class Meta:
+        verbose_name = _("split rule")
+        verbose_name_plural = _("split rules")
+        ordering = ["name", "id"]
+        constraints = [models.UniqueConstraint(Lower("name"), name="tip_rule_name_unique")]
+
+    def __str__(self) -> str:
+        return self.name
+
+
+class RuleRole(UUIDModel):
+    """A role of a rule's pool with its points; a role is in one pool at most."""
+
+    rule = models.ForeignKey(Rule, on_delete=models.CASCADE, related_name="roles", verbose_name=_("rule"))
+    role = models.ForeignKey(Role, on_delete=models.PROTECT, related_name="+", verbose_name=_("role"))
+    points = models.DecimalField(_("points"), max_digits=6, decimal_places=2)
+
+    class Meta:
+        verbose_name = _("role of the pool")
+        verbose_name_plural = _("roles of the pool")
+        constraints = [
+            models.UniqueConstraint(fields=["role"], name="tip_rule_role_one_pool"),
+            models.CheckConstraint(condition=Q(points__gte=0), name="tip_rule_role_points_not_negative"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.role} {self.points}"
+
+
+class RuleTipOut(UUIDModel):
+    """A tip-out of a rule: each person of ``from_role`` gives ``percent`` of their sales or of their tips to
+    ``to_role``."""
+
+    class Base(models.TextChoices):
+        SALES = "sales", pgettext_lazy("tip-out base", "Of their sales")
+        TIPS = "tips", pgettext_lazy("tip-out base", "Of their tips")
+
+    rule = models.ForeignKey(Rule, on_delete=models.CASCADE, related_name="tip_outs", verbose_name=_("rule"))
+    from_role = models.ForeignKey(Role, on_delete=models.PROTECT, related_name="+", verbose_name=_("role that gives"))
+    to_role = models.ForeignKey(Role, on_delete=models.PROTECT, related_name="+", verbose_name=_("role that receives"))
+    percent = models.DecimalField(_("percentage"), max_digits=5, decimal_places=2)
+    base = models.CharField(_("percentage of"), max_length=8, choices=Base.choices, default=Base.SALES)
+
+    class Meta:
+        verbose_name = _("tip-out")
+        verbose_name_plural = _("tip-outs")
+        constraints = [
+            models.CheckConstraint(condition=~Q(from_role=F("to_role")), name="tip_tip_out_another_role"),
+            models.CheckConstraint(condition=Q(percent__gt=0, percent__lte=100), name="tip_tip_out_percent_range"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.from_role} → {self.to_role} {self.percent} %"
+
+
+class Declaration(UUIDModel):
+    """The cash tips a person received in hand during a working day of Time clock (TIP-F07): the last declared counts."""
+
+    member = models.ForeignKey(Member, on_delete=models.PROTECT, related_name="+", verbose_name=_("staff member"))
+    # Time clock is no requirement of Tips: its working day is kept by id.
+    shift_id = models.UUIDField(_("working day of Time clock"), unique=True)
+    day = models.DateField(_("business day"))
+    amount = models.PositiveBigIntegerField(_("amount"))
+    created_at = models.DateTimeField(_("created at"), auto_now_add=True)
+    created_by = _actor(_("created by"))
+    updated_at = models.DateTimeField(_("updated at"), auto_now=True)
+    updated_by = _actor(_("updated by"))
+
+    class Meta:
+        verbose_name = _("declaration of cash tips")
+        verbose_name_plural = _("declarations of cash tips")
+        ordering = ["-day", "id"]
+        indexes = [models.Index(fields=["day"], name="tip_declaration_day_idx")]
+
+    def __str__(self) -> str:
+        return f"{self.member} {self.day} {self.amount}"

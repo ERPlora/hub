@@ -1,0 +1,206 @@
+"""Schemas of the split (TIP-F07 to TIP-F10): the cash tips declared at a working day, the rules of the split and its
+preview. A role is said by its id or its name, a rule by its id or its name; money travels in whole cents."""
+
+from datetime import date, datetime
+from decimal import Decimal
+from typing import Annotated, Literal
+from uuid import UUID
+
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext_noop
+from ninja import Field, Schema
+from pydantic import StringConstraints, model_validator
+
+from apps.sale.schemas.fields import Cents, Closed
+from apps.staff.schemas.fields import A_ROLE
+from base.schemas.assistant import names
+
+SAY_ROLE = _("Say the role: its id or its name.")
+SAY_RULE = _("Say which rule: its id or its name.")
+SOME_POINTS = _("Some role of the pool has to have points.")
+NOTHING_TO_SPLIT = _("Choose the roles of the pool or add a tip-out to another role.")
+NOTHING_TO_CHANGE = _("Say what changes: the name, how it is shared, the roles or the tip-outs.")
+
+T_RULE = gettext_noop("Rule")
+T_ROLE = gettext_noop("Role")
+T_GIVES = gettext_noop("Role that gives")
+T_RECEIVES = gettext_noop("Role that receives")
+A_RULE = names("tip.rule.get")
+
+RuleName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+RoleName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+Points = Annotated[Decimal, Field(ge=0, le=1000, max_digits=6, decimal_places=2)]
+Percent = Annotated[Decimal, Field(gt=0, le=100, max_digits=5, decimal_places=2)]
+SplitBy = Literal["hours", "equal"]
+TipOutBase = Literal["sales", "tips"]
+
+D_SPLIT_BY = "hours: each person's points times their clocked hours that day; equal: their points alone."
+
+
+def _said(by_id: UUID | None, by_name: str | None) -> None:
+    if by_id is None and by_name is None:
+        raise ValueError(str(SAY_ROLE))
+
+
+# Declarations
+
+
+class DeclarationIn(Closed):
+    amount: Cents = Field(description="The cash tips received in hand during today's working day, in cents.")
+
+
+class DeclarationOut(Schema):
+    id: UUID
+    member_id: UUID = Field(description="Whose they are: the caller's record of the team.")
+    member_name: str = Field(description="Their name.")
+    shift_id: UUID = Field(description="The working day of Time clock they were received in.")
+    day: date = Field(description="That working day's business day.")
+    amount: int = Field(description="In cents: the last declared.", json_schema_extra={"money": True})
+    created_at: datetime
+    updated_at: datetime
+
+
+# Rules
+
+
+class PoolRoleIn(Closed):
+    role_id: UUID | None = Field(None, title=T_ROLE, json_schema_extra=A_ROLE)
+    role: RoleName | None = Field(
+        None, title=T_ROLE, description="The role's name, when its id is not known.", json_schema_extra={"name_of": "role_id"}
+    )
+    points: Points = Field(Decimal(1), description="Its points; 0 puts its people's tips in and gives them nothing.")
+
+    @model_validator(mode="after")
+    def _named(self):
+        _said(self.role_id, self.role)
+        return self
+
+
+class TipOutIn(Closed):
+    from_role_id: UUID | None = Field(None, title=T_GIVES, json_schema_extra=A_ROLE)
+    from_role: RoleName | None = Field(
+        None, title=T_GIVES, description="Its name, when its id is not known.", json_schema_extra={"name_of": "from_role_id"}
+    )
+    to_role_id: UUID | None = Field(None, title=T_RECEIVES, json_schema_extra=A_ROLE)
+    to_role: RoleName | None = Field(
+        None, title=T_RECEIVES, description="Its name, when its id is not known.", json_schema_extra={"name_of": "to_role_id"}
+    )
+    percent: Percent = Field(description="The percentage each person of the role that gives hands over.")
+    base: TipOutBase = Field("sales", description="sales: of their day's sales without VAT; tips: of their day's tips.")
+
+    @model_validator(mode="after")
+    def _named(self):
+        _said(self.from_role_id, self.from_role)
+        _said(self.to_role_id, self.to_role)
+        return self
+
+
+def _some_points(roles: list[PoolRoleIn] | None) -> None:
+    if roles and not any(line.points for line in roles):
+        raise ValueError(str(SOME_POINTS))
+
+
+class RuleIn(Closed):
+    name: RuleName = Field(description="Its name, unique in the business (e.g. «Floor pool»).")
+    split_by: SplitBy = Field("hours", description=D_SPLIT_BY)
+    roles: list[PoolRoleIn] = Field(
+        [], description="The roles of its pool: all the day's tips of their people go in and are shared among them."
+    )
+    tip_outs: list[TipOutIn] = Field([], description="What a role hands over to another one before the pool.")
+
+    @model_validator(mode="after")
+    def _something_to_split(self):
+        if not self.roles and not self.tip_outs:
+            raise ValueError(str(NOTHING_TO_SPLIT))
+        _some_points(self.roles)
+        return self
+
+
+class RuleRefIn(Closed):
+    """A rule, by its id or by its name; the id wins."""
+
+    id: UUID | None = Field(None, title=T_RULE, json_schema_extra=A_RULE)
+    rule: RuleName | None = Field(
+        None, title=T_RULE, description="Its name, when its id is not known.", json_schema_extra={"name_of": "id"}
+    )
+
+    @model_validator(mode="after")
+    def _named(self):
+        if self.id is None and self.rule is None:
+            raise ValueError(str(SAY_RULE))
+        return self
+
+
+class RulePatchIn(RuleRefIn):
+    """Only what is sent changes; roles or tip-outs sent replace the rule's whole list."""
+
+    name: RuleName | None = Field(None, description="Its new name.")
+    split_by: SplitBy | None = Field(None, description=D_SPLIT_BY)
+    roles: list[PoolRoleIn] | None = Field(None, description="The roles of its pool, all of them.")
+    tip_outs: list[TipOutIn] | None = Field(None, description="Its tip-outs, all of them.")
+
+    @model_validator(mode="after")
+    def _something(self):
+        if all(getattr(self, field) is None for field in ("name", "split_by", "roles", "tip_outs")):
+            raise ValueError(str(NOTHING_TO_CHANGE))
+        _some_points(self.roles)
+        return self
+
+
+class PoolRoleOut(Schema):
+    role_id: UUID
+    role_name: str
+    points: Decimal
+
+
+class TipOutOut(Schema):
+    from_role_id: UUID
+    from_role_name: str
+    to_role_id: UUID
+    to_role_name: str
+    percent: Decimal
+    base: TipOutBase
+
+
+class RuleOut(Schema):
+    id: UUID
+    name: str
+    split_by: SplitBy
+    roles: list[PoolRoleOut] = Field(description="The roles of its pool, by name.")
+    tip_outs: list[TipOutOut] = Field(description="Its tip-outs, by the names of their roles.")
+    created_at: datetime
+    updated_at: datetime
+
+
+class PolicyOut(Schema):
+    rules: list[RuleOut] = Field(description="Every rule of the split, by name; none: each tip is whoever served's.")
+
+
+# Preview
+
+
+class PreviewIn(Closed):
+    day: date | None = Field(None, description="The business day to split; empty: today.")
+
+
+class PreviewLineOut(Schema):
+    member_id: UUID
+    member_name: str
+    role_name: str = Field(description="Their role in Staff; empty: none.")
+    worked_seconds: int | None = Field(description="Seconds clocked that day; empty: no working day that day.")
+    tips: int = Field(description="Their own tips of the day, in cents.", json_schema_extra={"money": True})
+    declared: int = Field(description="The cash tips they declared that day, in cents.", json_schema_extra={"money": True})
+    gives: int = Field(description="What they hand over: tip-outs and into the pool.", json_schema_extra={"money": True})
+    receives: int = Field(description="What they receive: tip-outs and from the pool.", json_schema_extra={"money": True})
+    total: int = Field(description="What is theirs after the split.", json_schema_extra={"money": True})
+
+
+class PreviewOut(Schema):
+    day: date
+    has_rules: bool = Field(description="false: no rule, each tip is whoever served's.")
+    rows: list[PreviewLineOut] = Field(description="A line per person with tips, a declaration or a working day, by name.")
+    tips: int = Field(description="All the day's active tips, in cents.", json_schema_extra={"money": True})
+    declared: int = Field(description="All the day's declared cash tips, in cents.", json_schema_extra={"money": True})
+    unassigned: int = Field(
+        description="The pool's tips of no person no rule takes, in cents.", json_schema_extra={"money": True}
+    )

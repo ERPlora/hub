@@ -322,7 +322,7 @@ Entra: los roles de Personal (STAFF-F04).
 Sale: la regla (avisa: `tip.rule.created`, `tip.rule.updated`, `tip.rule.deleted`), que cuenta en la vista previa
 (TIP-F10). Un puesto con 0 puntos pone sus propinas en el bote y no recibe. Con varias reglas con bote, las propinas del
 bote sin tique y las sin asignar se reparten a partes iguales entre ellas.
-Si falla: un puesto que ya está en el bote de otra regla, «Ese puesto ya está en otra regla.»; un bote sin ningún puesto
+Si falla: un puesto que ya está en un bote (de otra regla o dos veces en esta), «Ese puesto ya está en un bote.»; un bote sin ningún puesto
 con puntos, «Algún puesto del bote tiene que tener puntos.»; una regla sin puestos ni reparto a otro puesto, «Elige los
 puestos del bote o añade un reparto a otro puesto.»; un nombre que ya tiene otra regla, «Ya hay una regla con ese
 nombre.»; un rol retirado o que no existe, el aviso de Personal.
@@ -449,6 +449,7 @@ permisos. Una propina se nombra por su venta («la propina de la 20261114-0007»
 | Las propinas, con búsqueda, filtros y páginas | ver propinas | F03–F06 | `tip.tip.list` |
 | Una propina, por su id o por el número de su venta (la activa) | ver propinas | F06 | `tip.tip.get` |
 | Las reglas del reparto | gestionar | F08, F09 | `tip.policy.get` |
+| Una regla del reparto, por su id o su nombre | gestionar | F08, F09 | `tip.rule.get` |
 | La vista previa del reparto de un día | gestionar | F10 | `tip.policy.preview` |
 | El informe de un periodo, por persona o por turno | gestionar | F13 | `tip.report.get` |
 | Las propias de quien pregunta, de hoy y de la semana | ver propinas | F14 | `tip.report.mine` |

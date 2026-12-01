@@ -311,7 +311,7 @@ warning of TIP-F14; a negative amount is said below its field.
 Involved: ATTENDANCE-F01, TIP-F10
 
 ### TIP-F08 Define the distribution
-<!-- from WORKBOOK.md sha256:12936a86353e -->
+<!-- from WORKBOOK.md sha256:0820ff148f6f -->
 Status: partial — rules are created, changed and deleted through the API and the assistant; the Distribution screen is
 missing (hub#1501)
 Vertical: restaurant
@@ -329,7 +329,7 @@ In: the Staff roles (STAFF-F04).
 Out: the rule (announces: `tip.rule.created`, `tip.rule.updated`, `tip.rule.deleted`), which counts in the preview
 (TIP-F10). A role with 0 points puts its tips into the pool and receives nothing. With several rules with a pool, the
 tips of the pool with no ticket and the unassigned ones are shared in equal parts among them.
-If it fails: a role already in the pool of another rule, "That role is already in another rule."; a pool without any
+If it fails: a role already in a pool (of another rule or twice in this one), "That role is already in a pool."; a pool without any
 role with points, "Some role of the pool has to have points."; a rule with no roles and no tip-out, "Choose the roles
 of the pool or add a tip-out to another role."; a name another rule already has, "There is already a rule with that
 name."; a retired or missing role, the Staff warning.
@@ -458,7 +458,7 @@ rules and the same permissions. A tip is named by its sale ("the tip of 20261114
 name.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:1f0ffde82899 -->
+<!-- from WORKBOOK.md sha256:01c3da0b1588 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -467,6 +467,7 @@ name.
 | The tips, with search, filters and pages | view tips | F03–F06 | `tip.tip.list` |
 | One tip, by its id or by its sale's number (the active one) | view tips | F06 | `tip.tip.get` |
 | The distribution rules | manage | F08, F09 | `tip.policy.get` |
+| A distribution rule, by its id or its name | manage | F08, F09 | `tip.rule.get` |
 | The distribution preview of a day | manage | F10 | `tip.policy.preview` |
 | The report of a period, by person or by shift | manage | F13 | `tip.report.get` |
 | The own tips of whoever asks, of today and of the week | view tips | F14 | `tip.report.mine` |

@@ -3,7 +3,10 @@
 from live.live_registry import live
 
 from apps.tip.events import (
+    DECLARATION_ADDED,
     PAYMENT_METHOD_CREATED,
+    RULE_EVENTS,
+    SALE_COMPLETED,
     SALE_SETTINGS_UPDATED,
     SETTINGS_UPDATED,
     SHIFT_EVENTS,
@@ -20,3 +23,7 @@ live("tip.suggestion.get", on=[SETTINGS_UPDATED, PAYMENT_METHOD_CREATED, SALE_SE
 # By shift, a working day clocked in, out or corrected in Time clock moves the tips from one line to another.
 live("tip.report.get", on=[*TIP_EVENTS, *SHIFT_EVENTS])
 live("tip.report.mine", on=TIP_EVENTS)
+live("tip.policy.get", on=RULE_EVENTS)
+live("tip.rule.get", on=RULE_EVENTS)
+# The day's split: its tips, the declared cash, the rules, who clocked in and for how long, and the sales of tip-outs.
+live("tip.policy.preview", on=[*TIP_EVENTS, DECLARATION_ADDED, *RULE_EVENTS, *SHIFT_EVENTS, SALE_COMPLETED])
