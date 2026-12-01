@@ -19,6 +19,7 @@ from apps.table.schemas.fields import (
     _named,
     _text,
 )
+from base.schemas.assistant import not_said
 
 HOLD_ENDS_BEFORE = _("A hold has to end after it starts.")
 MOMENT_WITHOUT_ZONE = _("Give the moment with its time zone.")
@@ -45,13 +46,20 @@ class HoldPlaceIn(In):
     zone: Said | None = Field(
         None, description="Its zone, when the same number is in several zones."
     )
+    # A key the caller makes up, as an attempt's: the assistant's card leaves it out (which table, when and for whom say
+    # what is held); the write gets it as sent.
     source_ref: _text(100, 1) = Field(
-        description="A reference of this hold: asking again with it changes the same hold."
+        description="A reference of this hold: asking again with it changes the same hold.",
+        json_schema_extra={"attempt_key": True},
     )
     held_from: dt.datetime = Field(description="When it starts, with its time zone.")
     held_until: dt.datetime = Field(description="When it ends, with its time zone.")
     party_size: int = Field(
-        0, ge=0, le=MAX_GUESTS, description="Guests expected (0 = not said)."
+        0,
+        ge=0,
+        le=MAX_GUESTS,
+        description="Guests expected (0 = not said).",
+        json_schema_extra=not_said(0),
     )
     label: _text(200) = Field(
         "", description="The name painted on the table, e.g. Pedro."
