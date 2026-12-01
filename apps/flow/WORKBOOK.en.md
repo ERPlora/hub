@@ -648,7 +648,7 @@ run yet.".
 Involved: FLOW-F13, FLOW-F15, FLOW-F21, FLOW-F22, FLOW-F23, CUSTOMER-F16
 
 ### FLOW-F17 Ask the assistant for an automation
-<!-- from WORKBOOK.md sha256:e3a20ad628ee -->
+<!-- from WORKBOOK.md sha256:42f34f99375c -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: assistant
@@ -666,7 +666,9 @@ Steps:
    data, without warning you that it could not check them. Before leaving it, it shows you its card and waits
    for your yes, like any change it asks you for. The card says the name, when it starts and each step with the
    same phrases as the list and the editor ("When a till is closed", "Every day at 10:00", "Create a task",
-   "Wait 1 hour"), never the codes of its definition; the same if you ask it to create the automation directly.
+   "Wait 1 hour"), never the codes of its definition; the same if you ask it to create the automation directly,
+   and if you ask it to change when one you already have starts ("Change in Automations: Birthday greetings ·
+   Starts with: Every day at 10:00").
 4. It tells you it has left it waiting in Automations and repeats its doubts; you review it in **Proposed by
    the assistant** (FLOW-F18).
 In: what is asked for, in words, and what the business's automations can use.

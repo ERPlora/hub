@@ -3081,7 +3081,7 @@ that screen tells them.
 Involved: BASE-F92, BASE-F99
 
 ### BASE-F97 Confirm an action before it runs
-<!-- from WORKBOOK.md sha256:2585e2f8670e -->
+<!-- from WORKBOOK.md sha256:9bc8dcd3ed94 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant confirmation card
@@ -3109,8 +3109,12 @@ Steps:
      Regulation's. What its screen says in words, the card says too: a maximum that in its app means no limit shows
      "Maximum choices: No limit", never "0" (the same with the days ahead of a booking and the biggest discount without
      a manager, whose 100% is no limit); a price that is not per unit says which unit it is for, as the till writes it:
-     "Price per kg: €45.00", "Price per 100 g: €2.50" (and the cost, per the product's unit). A text that is the
-     internal code of a record never shows: if the card cannot name it, it leaves it out. If
+     "Price per kg: €45.00", "Price per 100 g: €2.50" (and the cost, per the product's unit); a number its screen names
+     shows by that name: the day the week starts on, "Monday", never "1", and the suggestion that comes chosen in Tips,
+     "Suggestion 1" or "No tip", never "1" or "0"; one that says nothing does not show (guests at 0, which is not
+     said), and a colour shows with its code and its swatch beside it, as in its form ("Colour: #800080 ●"). A text
+     that is the internal code of a record never shows: if the card cannot name it, it leaves it out; nor does the
+     reference the assistant makes up to ask for the same thing again (when setting a table aside). If
      the action names its own currency, the amount shows in it and with its decimals, as in Stripe or Square: a
      payment in dollars says "$15.00", and in yen, without decimals; a currency that does not exist is not made up:
      if the action no longer takes it in its data, no card shows (see "If it fails"); otherwise the amount shows as
