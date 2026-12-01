@@ -221,7 +221,7 @@ without saving. With the window as it opened, Back closes it without asking (BAS
 | WHATSAPP_INBOX-F38 | Know which question what the customer taps answers | done | common |
 
 ### WHATSAPP_INBOX-F01 Connect the business's WhatsApp number
-<!-- from WORKBOOK.md sha256:f6bc71a32f90 -->
+<!-- from WORKBOOK.md sha256:6e6ed635c373 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings
@@ -234,15 +234,15 @@ Steps:
 3. When you finish in the window, **Your number** says "Connecting…" and straight away "Connected" with the number
    and the business's name, without reloading. If the number came from the phone app, it warns that its contacts
    and chats reach the inbox within a few minutes.
-In: what Meta's window returns (a one-time code, the WhatsApp Business account, the chosen number and the
-portfolio) and erplora.com's answer.
+In: the one-time code Meta's window returns and erplora.com's answer, which asks Meta which WhatsApp Business
+account and which number were chosen.
 Out: the number connected to this business, without touching anyone else's; notice
 `whatsapp_inbox.channel.connected`.
 If it fails: if erplora.com does not answer, **Your number** says so with **Retry**; if WhatsApp is not available in
 ERPlora yet, it says so and does not offer to connect. If the browser does not let the window open, it asks you to
 allow pop-ups; if the window closes before finishing or Meta does not finish, nothing is connected and it says why.
-If Meta refuses the code (it expires after 30 seconds), the chosen number is not in the account or the account has
-several and none was chosen, it says so and nothing is connected; a demo cannot connect any number. If erplora.com
+If Meta refuses the code (it expires after 30 seconds) or shared no account with a number, it says so and nothing is
+connected; a demo cannot connect any number. If erplora.com
 does not confirm, in a moment **Your number** says whether it ended up connected.
 Involved: erplora.com (the business's WhatsApp Business account), Meta
 

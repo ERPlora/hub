@@ -32,13 +32,7 @@ CONFIGURED = {
     "graph_version": "v25.0",
     "redirect_uri": RETURN_PAGE,
 }
-WINDOW = {
-    "code": "AQD-one-time",
-    "event": "FINISH",
-    "waba_id": "102290129340398",
-    "phone_number_id": "106540352242922",
-    "business_id": "2729063490586005",
-}
+WINDOW = {"code": "AQD-one-time"}
 CONNECTED = {"connected": True, "phone_number": "+34910000000", "display_name": "Peluquería Ana", "history_requested": False}
 
 
@@ -220,10 +214,8 @@ def test_the_number_meta_s_window_chose_is_the_business_s_at_once(hub_a, hub_b):
     with use_hub(hub_a):
         out = run("whatsapp_inbox.channel.connect", WINDOW, ctx_for(scope=Scope("host", hub_a.slug)))
         assert out.model_dump() == CONNECTED
-        assert route.calls.last.request.content == (
-            b'{"hub":"tenant-a","code":"AQD-one-time","event":"FINISH","waba_id":"102290129340398",'
-            b'"phone_number_id":"106540352242922","business_id":"2729063490586005"}'
-        )
+        # Only the window's one-time code: erplora.com asks Meta which account and number were chosen.
+        assert route.calls.last.request.content == b'{"hub":"tenant-a","code":"AQD-one-time"}'
         a = run("whatsapp_inbox.channel.get", {}, ctx_for(scope=Scope("host", hub_a.slug)))
         assert (a.status, a.phone_number, a.display_name) == ("connected", "+34910000000", "Peluquería Ana")
         assert events("whatsapp_inbox.channel.connected") == [{"history_requested": False}]
@@ -255,13 +247,7 @@ def test_erplora_s_next_photo_still_wins_over_its_answer():
             envelope(409, "whatsapp.number_not_in_account"),
             409,
             "whatsapp_inbox.number_not_in_account",
-            "The number chosen in Meta's window is not in that WhatsApp Business account: nothing was connected.",
-        ),
-        (
-            envelope(409, "whatsapp.number_not_chosen"),
-            409,
-            "whatsapp_inbox.number_not_chosen",
-            "That WhatsApp Business account has several numbers: choose one in Meta's window.",
+            "Meta did not share any WhatsApp number with ERPlora: nothing was connected. Try again.",
         ),
         (
             envelope(429, "whatsapp.meta_rate_limited"),
