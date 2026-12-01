@@ -86,7 +86,14 @@ async function setup(appointments: AppointmentRow[] = [], props: Record<string, 
     el.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: x, clientY: y, pointerId: 1, pointerType }));
     await settle();
   };
-  return { ...m, lanes, block, pointer };
+  /** Presses the appointment `id` at (100, 300), moves to `to` and lets go there. */
+  const drag = async (id: string, [x, y]: [number, number], pointerType = 'mouse') => {
+    const el = block(id).element;
+    await pointer(el, 'pointerdown', 100, 300, pointerType);
+    await pointer(el, 'pointermove', x, y, pointerType);
+    await pointer(el, 'pointerup', x, y, pointerType);
+  };
+  return { ...m, lanes, block, pointer, drag };
 }
 
 afterEach(() => vi.restoreAllMocks());
@@ -305,37 +312,24 @@ describe('DayGrid', () => {
     const item = row('a1', 's1', '10:00');
     const s = await setup([item]);
     layColumnsOut();
-    const el = s.block('a1').element;
-    await s.pointer(el, 'pointerdown', 100, 300);
-    await s.pointer(el, 'pointermove', 2000, 300);
-    await s.pointer(el, 'pointerup', 2000, 300);
-    await s.pointer(el, 'pointerdown', 100, 300);
-    await s.pointer(el, 'pointermove', 100, 340);
-    await s.pointer(el, 'pointerup', 100, 340);
+    await s.drag('a1', [2000, 300]);
+    await s.drag('a1', [100, 340]);
     expect(s.wrapper.emitted('move')).toEqual([[{ row: item, staffId: 's3', time: '10:00' }], [{ row: item, staffId: 's1', time: '10:30' }]]);
   });
 
   it('a finger must hold the appointment before dragging it, and nothing moves into the past', async () => {
     const s = await setup([row('a1', 's1', '10:00')]);
     layColumnsOut();
-    const el = s.block('a1').element;
-    await s.pointer(el, 'pointerdown', 100, 300, 'touch');
-    await s.pointer(el, 'pointermove', 100, 420, 'touch');
-    await s.pointer(el, 'pointerup', 100, 420, 'touch');
+    await s.drag('a1', [100, 420], 'touch');
     expect(s.wrapper.emitted('move')).toBeUndefined();
-    await s.pointer(el, 'pointerdown', 100, 300);
-    await s.pointer(el, 'pointermove', 100, -300);
-    await s.pointer(el, 'pointerup', 100, -300);
+    await s.drag('a1', [100, -300]);
     expect(s.wrapper.emitted('move')).toBeUndefined();
   });
 
   it('a finished or charged appointment does not move, and without the right nothing is booked', async () => {
     const s = await setup([row('a1', 's1', '10:00', 30, { status: 'completed' })], { canBook: false });
     layColumnsOut();
-    const el = s.block('a1').element;
-    await s.pointer(el, 'pointerdown', 100, 300);
-    await s.pointer(el, 'pointermove', 100, 420);
-    await s.pointer(el, 'pointerup', 100, 420);
+    await s.drag('a1', [100, 420]);
     expect(s.wrapper.emitted('move')).toBeUndefined();
     expect(s.wrapper.findAll('[data-testid="appointment-grid-slot"]')).toHaveLength(0);
   });
