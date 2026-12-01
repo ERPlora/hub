@@ -145,3 +145,25 @@ def test_a_business_never_splits_the_tips_of_another(team, hub_b):
         run("tip.tip.add", {"amount": 700, "pool": True}, in_b)
         assert (preview(in_b).tips, preview(in_b).rows) == (700, [])
     assert preview().tips == 900
+
+
+def test_a_day_with_only_declared_cash_is_split_too(coffee, make_user):
+    waiter = run("staff.role.create", {"name": "Waiter"})
+    ana, bea = (member(name, role_id=str(waiter.id)) for name in ("Ana", "Bea"))
+    for person in (ana, bea):
+        clocked(person, 2)
+    user = make_user("ana", role="hub_employee")
+    run("staff.member.update", {"id": str(ana.id), "user_id": str(user.person.pk)})
+    run("tip.declaration.add", {"amount": 500}, as_user(user))
+    run("tip.rule.create", {"name": "Waiters", "split_by": "equal", "roles": [{"role": "Waiter"}]})
+    shown = preview()
+    assert (shown.tips, shown.declared) == (0, 500)
+    assert [(row.member_name, row.declared, row.total) for row in shown.rows] == [("Ana Ruiz", 500, 250), ("Bea Ruiz", 0, 250)]
+
+
+def test_a_working_day_waiting_for_review_counts_as_there_with_no_hours(team):
+    run("tip.rule.create", {"name": "Waiters", "split_by": "equal", "roles": [{"role": "Waiter"}]})
+    Record.objects.filter(member_id=team["bea"].id).update(clock_out_at=None, status=Record.Status.NEEDS_REVIEW)
+    rows = {row.member_name: (row.worked_seconds, row.receives) for row in preview().rows}
+    assert rows["Bea Ruiz"] == (0, 450)
+    assert rows["Ana Ruiz"] == (4 * HOUR, 450)

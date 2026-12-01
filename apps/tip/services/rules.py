@@ -26,10 +26,7 @@ RULE_NAME_UNIQUE = "tip_rule_name_unique"
 
 
 def _pool(lines: list[PoolRoleIn]) -> list[tuple[Role, Decimal]]:
-    pool = [(role_for(line.role_id, line.role), line.points) for line in lines]
-    if len({role.id for role, _points in pool}) < len(pool):
-        raise Conflict(str(ROLE_IN_A_POOL), code="tip.role_in_a_pool")
-    return pool
+    return [(role_for(line.role_id, line.role), line.points) for line in lines]
 
 
 def _tip_outs(lines: list[TipOutIn]) -> list[dict]:
