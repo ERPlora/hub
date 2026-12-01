@@ -402,8 +402,4 @@ const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* The page's content is the box the open conversation's thread is measured by (`cqh`). */
-:deep(ion-content) {
-  container-type: size;
-}
 </style>

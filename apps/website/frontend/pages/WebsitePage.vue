@@ -887,7 +887,4 @@ function setHoursShown(shown: boolean): void {
     height: calc(100cqh - 32px);
   }
 }
-:deep(ion-content) {
-  container-type: size;
-}
 </style>

@@ -7,7 +7,16 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture, shown, signedInSpanish } from './helpers';
 import { presentedDialog } from './inventory-helpers';
-import { CHROME_LANDSCAPE, expectWindowFitsAt, expectWindowOnScreen, underAddressBar, type WindowFit, windowFit } from './screen';
+import {
+  CHROME_LANDSCAPE,
+  expectWindowFitsAt,
+  expectWindowOnScreen,
+  interfaceSize,
+  LARGEST_INTERFACE,
+  underAddressBar,
+  type WindowFit,
+  windowFit,
+} from './screen';
 
 const FORM = 'staff-member-form';
 const SIZES = [
@@ -58,10 +67,7 @@ test('STAFF-F01: in Chrome on a tablet in landscape, under the address bar, «Ne
 
 test('STAFF-F01: with the interface at 120 %, «New» professional fits a 1280x665 window with its ✕ and Save on view', async ({ browser }) => {
   const { context, page } = await signedInSpanish(browser, SIZES[0], '/staff/members');
-  // What the scale of My profile does, for this page only: the owner's saved scale stays as it is.
-  await page.evaluate(() => {
-    document.documentElement.style.zoom = '120%';
-  });
+  await interfaceSize(page, LARGEST_INTERFACE);
   const form = await openNewProfessional(page);
   await expect(form.locator(`[data-testid=${FORM}-first_name]`)).toBeVisible();
 

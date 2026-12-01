@@ -338,7 +338,7 @@ watch(
   flex-direction: column;
   gap: 0.4rem;
   margin: 0.6rem 0;
-  /* A share of the page's content (InboxPage's ion-content), never of the screen: in Chrome on a tablet `vh` also counts
+  /* A share of the page's content (AppPage's ion-content), never of the screen: in Chrome on a tablet `vh` also counts
      the address bar. */
   max-height: min(55cqh, 34rem);
   overflow-y: auto;

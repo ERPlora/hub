@@ -40,6 +40,17 @@ export function underAddressBar(page: Page): Promise<ElementHandle> {
   return page.addStyleTag({ content: `body { height: ${height}; max-height: ${height}; }` });
 }
 
+/** The largest interface size of «My profile», a zoom on the page (`setThemeScale` of the shell). */
+export const LARGEST_INTERFACE = 120;
+
+/** The interface size of «My profile» as the shell paints it, for this page only: a zoom on <html>; the owner's saved
+ *  size stays as it is. */
+export async function interfaceSize(page: Page, percent: number): Promise<void> {
+  await page.evaluate((zoom) => {
+    document.documentElement.style.zoom = `${zoom}%`;
+  }, percent);
+}
+
 export interface Box {
   top: number;
   bottom: number;

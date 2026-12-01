@@ -612,7 +612,9 @@ Pasos:
      resto. «Añadir apps», la última, lleva a Apps.
   5. Para salir de una app, toca «Mis apps» en la barra: la pantalla principal de una app no tiene
      «Atrás». La hoja empieza por «Inicio», que vuelve al Inicio, y sigue con las apps; tocar una la abre.
-     «Inicio» está ahí aunque la lista aún cargue, esté vacía o no se haya podido leer.
+     «Inicio» está ahí aunque la lista aún cargue, esté vacía o no se haya podido leer. La hoja cabe siempre en la
+     página, con su título y su «×» a la vista, también en el Chrome de una tableta o de un móvil con la barra de
+     direcciones y con el tamaño de la interfaz al 120 %; las apps que no caben se desplazan dentro de la hoja.
   6. En la aplicación de Android, el botón atrás del móvil cierra primero lo que haya abierto encima (una ventana, una
      hoja o el menú); una ventana que no se puede cerrar así se queda, y una de alta, de edición o de anulación con algo
      escrito sin guardar pregunta antes «¿Descartar los cambios?»: «Seguir editando», o atrás otra vez, la deja como
