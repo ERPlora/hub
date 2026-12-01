@@ -3,13 +3,10 @@
 // category and its code, twenty new tables their seats and their shape, which the assistant may choose without asking.
 // A new role says its own name first and then the role it is based on, never that role alone, which read as the new
 // one. Each card is cancelled: nothing is created but the category and the zone the cards name.
-import { copyFileSync } from 'node:fs';
+import { type Page, test } from '@playwright/test';
 
-import { expect, type Page, test } from '@playwright/test';
-
-import { VIEWPORTS } from './assistant-card-helpers';
-import { askForACard, cancel, captureStill, card, leave, openPanelInSpanish, signedInWith } from './assistant-panel';
-import { horizontalOverflow, shot } from './helpers';
+import { seenAtEachSize as seen } from './assistant-card-helpers';
+import { askForACard, leave, openPanelInSpanish, signedInWith } from './assistant-panel';
 import { panelSpec } from './provider-helpers';
 import { post } from './service-helpers';
 
@@ -17,19 +14,7 @@ panelSpec();
 
 const KEY = 'FIX-HUB-2654-CARD-EVERY-DATUM';
 
-/** The card at each size, whole and without a horizontal scroll, saved as `name`; also in the run's own output, which a
- *  stack that removes its worktree afterwards keeps. */
-async function seenAtEachSize(page: Page, line: RegExp, name: string): Promise<void> {
-  for (const vp of VIEWPORTS) {
-    await page.setViewportSize({ width: vp.width, height: vp.height });
-    await expect(card(page)).toContainText(line);
-    expect(await horizontalOverflow(page)).toBe(0);
-    await captureStill(page, `${KEY}-${name}-${vp.label}`);
-    copyFileSync(shot(`${KEY}-${name}-${vp.label}`), test.info().outputPath(`${KEY}-${name}-${vp.label}.png`));
-  }
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await cancel(page);
-}
+const seenAtEachSize = (page: Page, line: RegExp, name: string): Promise<void> => seen(page, line, KEY, name);
 
 test('BASE-F97 INVENTORY-F01 TABLE-F07 BASE-F127 — in Spanish a normal card says every datum, and a new role its own name first', async ({ browser }) => {
   const { context, page, turnedOn } = await signedInWith(browser, ['customer', 'tax', 'sale', 'inventory', 'table']);

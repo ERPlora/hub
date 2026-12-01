@@ -8,6 +8,7 @@ from pydantic import ConfigDict, StringConstraints
 
 from apps.inventory.schemas.fields import MAX_BATCH, TAX_RATE, CategoryRefIn, Description, Page, PageIn, TaxKey, _text
 from apps.tax.schemas.references import A_TAX_CATEGORY, ITS_TAX_CATEGORY
+from base.schemas.assistant import colour
 
 CategorySort = Literal[
     "name",
@@ -31,8 +32,11 @@ Slug = Annotated[
         strip_whitespace=True, max_length=120, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$|^$"
     ),
 ]
+# The assistant's card paints its swatch beside it.
 Color = Annotated[
-    str, StringConstraints(strip_whitespace=True, pattern=r"^#[0-9a-fA-F]{6}$|^$")
+    str,
+    StringConstraints(strip_whitespace=True, pattern=r"^#[0-9a-fA-F]{6}$|^$"),
+    Field(json_schema_extra=colour()),
 ]
 Icon = _text(64)
 

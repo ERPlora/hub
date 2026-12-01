@@ -160,3 +160,15 @@ def test_special_days_the_write_refuses_keep_their_card_as_it_came():
     days = [{"date": "2027-02-30", "name": "Nunca"}]
     special = {field["name"]: field for field in drawn("schedule.special_day.bulk_create", {"special_days": days}, "en")}
     assert special["special_days"].get(NAMED) is None
+
+
+@HUB_DB
+@pytest.mark.parametrize(
+    ("language", "day", "said"),
+    [("es", 1, "Lunes"), ("es", 7, "Domingo"), ("en", 1, "Monday"), ("en", 7, "Sunday")],
+)
+def test_the_day_the_week_starts_on_is_said_by_its_name(language, day, said):
+    """SCHEDULE-F08: «Cambiar en Horarios: La semana empieza: 1». Settings offers «Lunes» or «Domingo»: so does the
+    card."""
+    (start,) = drawn("schedule.settings.update", {"week_starts_on": day}, language)
+    assert (start["value"], start.get("choice")) == (said, True)

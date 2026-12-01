@@ -70,8 +70,11 @@ Said = _text(200, 1)
 LongText = Annotated[str, StringConstraints(max_length=2000)]
 Code = _text(64)
 Note = _text(500)
+# The assistant's card paints its swatch beside it.
 Color = Annotated[
-    str, StringConstraints(strip_whitespace=True, pattern=r"^#[0-9a-fA-F]{6}$|^$")
+    str,
+    StringConstraints(strip_whitespace=True, pattern=r"^#[0-9a-fA-F]{6}$|^$"),
+    Field(json_schema_extra=assistant.colour()),
 ]
 Icon = _text(80)
 Cents = Annotated[int, Field(ge=0, le=MAX_CENTS, json_schema_extra={"money": True})]

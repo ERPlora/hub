@@ -913,12 +913,14 @@ back.
 Involved: TABLE-F09, TABLE-F25
 
 ### TABLE-F30 Hold or release a table by hand
-<!-- from WORKBOOK.md sha256:06f3e16f9856 -->
+<!-- from WORKBOOK.md sha256:90630c0169c0 -->
 Status: done
 Actor: manager, employee, assistant
 Screen: assistant and API
 Steps:
-1. Ask the assistant to set a table aside ("keep table 6 for Pedro from 21:00 to 23:00, 4 people").
+1. Ask the assistant to set a table aside ("keep table 6 for Pedro from 21:00 to 23:00, 4 people"). Its card says
+   the table, its zone, from, until, the guests and the name, never the reference the assistant makes up for the
+   hold; guests at 0, which is not said, do not show.
 2. From an hour before, the table shows Reserved, with the name and the time; asking for it again with
    the same reference changes the same hold.
 3. To release it, ask to release it with the same reference.

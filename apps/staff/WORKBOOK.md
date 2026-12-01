@@ -255,7 +255,8 @@ Pasos:
    ficha, al llegar, solo rellena lo que no se ha tocado. **Estado** ofrece Activo, Inactivo y
    De baja (la baja definitiva se da con **Dar de baja**, en la fila). «Sin rol» quita el rol, «Sin acceso al Hub» desvincula la
    cuenta, y la Fecha de alta se puede **borrar**.
-3. Guarda: solo cambia lo enviado.
+3. Guarda: solo cambia lo enviado. Pedido al asistente, su tarjeta dice el color de la agenda con su código y su
+   muestra al lado, como este formulario («Color: #800080 ●»).
 Entra: la ficha (su email y su teléfono, a quien ve el contacto del equipo; con permiso, su tarifa, comisión y notas).
 Sale: la ficha cambiada (`staff.member.updated`). Guardar sin cambiar nada no avisa. Poner Inactivo
 aquí no apaga Reservable; volver a Activo tampoco lo enciende.

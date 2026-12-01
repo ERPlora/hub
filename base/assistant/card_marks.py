@@ -1,7 +1,9 @@
 """What the card of a write says of a datum beyond its value, as the datum's screen says it: each datum as the write
 takes it (``as_taken``), never one of our ids, a value that means there is no limit (``NO_LIMIT``), a figure with
-decimals as the person's language writes it and a price with the unit it is for (``PER_UNIT``). The marks are declared
-on the datum's schema, as its other marks are (``base.schemas.assistant.no_limit`` and ``per_unit``)."""
+decimals as the person's language writes it, a price with the unit it is for (``PER_UNIT``), a colour beside its
+swatch (``COLOUR``) and none for a value that stands for nothing said (``NOT_SAID``). The marks are declared on the
+datum's schema, as its other marks are (``base.schemas.assistant.no_limit``, ``per_unit``, ``colour`` and
+``not_said``)."""
 
 import re
 from decimal import Decimal, InvalidOperation
@@ -27,6 +29,15 @@ NO_LIMIT = "no_limit"
 #: the data of its own object that name the unit, the first one sent; the datum that says how many of it; and the unit
 #: that is just «each one». The card names it «Price per kg» or «Price per 100 g», as the till writes «45,00 € / kg».
 PER_UNIT = "per_unit"
+
+#: The mark of a whole number one of whose values stands for nothing said (``{"not_said": 0}``, guests expected 0): the
+#: card leaves it out, as a datum not sent.
+NOT_SAID = "not_said"
+
+#: The mark of a text that is a colour as ``#RRGGBB`` (``{"colour": True}``): the card marks the datum so (``colour``)
+#: and the chat paints its swatch beside the code, as the form that asks for it does.
+COLOUR = "colour"
+_HEX_COLOUR = re.compile(r"#[0-9A-Fa-f]{6}")
 
 
 def as_taken(op: Operation, arguments: dict) -> dict:
@@ -64,13 +75,20 @@ def marked(op: Operation, fields: list[dict], data: dict, language: str) -> list
     props, defs = schema.get("properties", {}), schema.get("$defs", {})
     with translation.override(language):
         return [
-            _said(field, shared.resolved(props.get(field["name"], {}), defs), data, language)
+            _said(field, prop, data, language)
             for field in fields
             if not (field["kind"] == "text" and shared.is_uuid(field["value"]))
+            and not _stands_for_nothing(field, prop := shared.resolved(props.get(field["name"], {}), defs))
         ]
 
 
+def _stands_for_nothing(field: dict, prop: dict) -> bool:
+    return NOT_SAID in prop and type(field["value"]) is int and field["value"] == prop[NOT_SAID]
+
+
 def _said(field: dict, prop: dict, data: dict, language: str) -> dict:
+    if prop.get(COLOUR) is True and field["kind"] == "text" and _HEX_COLOUR.fullmatch(str(field["value"])):
+        return {**field, COLOUR: True}
     if NO_LIMIT in prop and type(field["value"]) is int and field["value"] == prop[NO_LIMIT]:
         return {**field, "kind": "text", "value": pgettext("base", "No limit"), CHOICE: True}
     if field["kind"] == "text" and _takes_a_fraction(prop) and _is_figure(field["value"]):
