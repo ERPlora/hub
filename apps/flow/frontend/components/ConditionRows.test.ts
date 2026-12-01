@@ -60,6 +60,8 @@ describe('ConditionRows', () => {
       asked += 1;
       return 'input.customer_id';
     });
+    const insert = s.find('cond-insert-0');
+    expect([insert.text(), insert.attributes('aria-label'), insert.attributes('title')]).toEqual(['', 'Insert data', 'Insert data']);
     await click(s.el('cond-insert-0'));
     expect(asked).toBe(1);
     expect(s.emitted().at(-1)).toEqual({ 'input.total': { gte: 'input.customer_id' } });

@@ -98,6 +98,8 @@ describe('FlowEditor: a new automation', () => {
     expect(s.wrapper.findComponent(TriggerCard).props('modelValue')).toEqual({ kind: 'manual' });
     expect(s.find('flow-editor-nosteps').text()).toBe('No steps yet. Add the first thing this automation should do.');
     expect(s.find('flow-editor-run').exists()).toBe(false);
+    const back = s.find('flow-editor-back');
+    expect([back.text(), back.attributes('aria-label'), back.attributes('title')]).toEqual(['', 'Back', 'Back']);
   });
 
   it('opened right after being created, it says «Saved.» (FLOW-F09)', async () => {

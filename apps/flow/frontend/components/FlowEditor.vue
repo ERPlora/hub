@@ -294,6 +294,7 @@ const saving = computed(() => create.pending.value || update.pending.value || sw
         type="button"
         class="flow-editor__icon"
         :aria-label="$t('flow.editor.back')"
+        :title="$t('flow.editor.back')"
         data-testid="flow-editor-back"
         @click="emit('back')"
       >
