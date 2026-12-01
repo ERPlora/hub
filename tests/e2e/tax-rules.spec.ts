@@ -75,8 +75,7 @@ test('TAX-F04/F07: a rule is created, an overlapping one is refused on «Valid f
   await expect(dialog.locator('[data-testid=tax-rule-form-error]')).toBeHidden();
   await page.screenshot({ path: shot('tax-rules-overlap-409-1280') });
   // «Cancel» asks before losing the refused rule (BASE-F05): the person discards it.
-  await dialog.locator('[data-testid=tax-rule-form-cancel]').click();
-  await discardChanges(page);
+  await discardChanges(page, () => dialog.locator('[data-testid=tax-rule-form-cancel]').click());
   await expect(dialog).toBeHidden();
   expect(await rulesOf(context, key)).toHaveLength(1);
 

@@ -200,8 +200,7 @@ test('SALE-F30: «Cancel» on the approval leaves its refusal inside the window,
   await expect(modal.getByTestId('sale-void-error')).toContainText(/This needs a manager.s approval\.|Esto necesita la aprobación de un encargado\./);
   expect((await detail(toKeep)).status).toBe('completed');
   // The reason typed is a change: «Cancel» asks first (BASE-F05) and the person discards it.
-  await modal.locator('[data-testid=sale-void-cancel]').click();
-  await discardChanges(page);
+  await discardChanges(page, () => modal.locator('[data-testid=sale-void-cancel]').click());
   await expect(modal).toBeHidden();
 });
 

@@ -128,8 +128,7 @@ test('A VIP list with an Inventory product, a rule, and the price of a VIP custo
     );
     await page.screenshot({ path: shot('pricing-list-duplicate') });
     // «Cancel» asks before losing the refused list (BASE-F05): the person discards it.
-    await page.locator('[data-testid=pricing-list-form-cancel]').click();
-    await discardChanges(page);
+    await discardChanges(page, () => page.locator('[data-testid=pricing-list-form-cancel]').click());
     expect(psql(`select count(*) from pricing_pricelist where lower(code) = lower('${listCode}')`)).toBe('1');
 
     // The list's detail: the price of the Inventory product from one unit (PRICING-F06, F07).

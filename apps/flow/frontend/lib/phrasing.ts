@@ -11,7 +11,8 @@ import type { Step, Trigger } from '../operations/document';
 import type { ClauseOut } from '../operations/dry_run';
 import type { RunStatus } from '../operations/fields';
 import type { LogEntry } from '../operations/runs';
-import { callOrigin, delayParts, isPath, valueToParts } from './document';
+import { callOrigin, delayParts, valueToParts } from './document';
+import { isPath } from './paths';
 
 /** The translator the phrasing needs: `t` and `te` of the app, its language and the business's clock. */
 export interface Phrasing {

@@ -1313,7 +1313,7 @@ msgid "palette"
 msgstr "paleta"
 
 #: models.py:262
-msgid "interface scale"
+msgid "interface size"
 msgstr "Tamaño de la interfaz"
 
 #: models.py:243

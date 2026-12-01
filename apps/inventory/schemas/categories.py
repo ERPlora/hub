@@ -7,7 +7,7 @@ from ninja import Field, Schema
 from pydantic import ConfigDict, StringConstraints
 
 from apps.inventory.schemas.fields import MAX_BATCH, TAX_RATE, CategoryRefIn, Description, Page, PageIn, TaxKey, _text
-from apps.tax.schemas.references import A_TAX_CATEGORY
+from apps.tax.schemas.references import A_TAX_CATEGORY, ITS_TAX_CATEGORY
 
 CategorySort = Literal[
     "name",
@@ -118,7 +118,7 @@ class CategoryOut(Schema):
     color: str = Field(description="Colour.")
     order: int = Field(description="Position.")
     tax_category_id: UUID | None = Field(description="Its tax category, if any.")
-    tax_category_key: str | None = Field(description="Key of its tax category, if any.")
+    tax_category_key: str | None = Field(description="Key of its tax category, if any.", json_schema_extra=ITS_TAX_CATEGORY)
     product_count: int = Field(description="Active products in it, sold out included (what the till shows).")
 
 

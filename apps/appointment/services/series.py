@@ -16,7 +16,7 @@ from apps.appointment.models.series import Recurring, RecurringService
 from apps.appointment.models.settings import Settings
 from apps.appointment.queries.access import ADD_OWN, may_book_for
 from apps.appointment.queries.agenda import load_agenda, verdict_message
-from apps.appointment.queries.booking import lines_for, resolve_services
+from apps.appointment.queries.booking import lines_for, margin_of, resolve_services
 from apps.appointment.queries.business import current_settings, now, today
 from apps.appointment.queries.series import SERIES_DEFAULT_WINDOW, find_series, load_series, pattern_of
 from apps.appointment.schemas.series import MaterializeIn, MaterializeOut, RecurringCreateIn
@@ -92,8 +92,9 @@ def _book_window(
             recurring=series, deleted_at__isnull=True
         ).values_list("occurrence_date", flat=True)
     )
-    agenda = load_agenda(
-        ctx, member, dates[0], dates[-1] + dt.timedelta(days=1), settings=settings
+    agenda = replace(
+        load_agenda(ctx, member, dates[0], dates[-1] + dt.timedelta(days=1), settings=settings),
+        margin=margin_of(services),
     )
     zone = business_zone()
     for index, day in enumerate(dates):
@@ -129,7 +130,7 @@ def _book_window(
             occurrence=day,
             settings=settings,
         )
-        agenda = replace(agenda, busy=[*agenda.busy, engine.Period(start, end, id=appointment.id)])
+        agenda = replace(agenda, busy=[*agenda.busy, engine.Period(start, end, id=appointment.id, margin=agenda.margin)])
         report["booked"] += 1
     return report
 

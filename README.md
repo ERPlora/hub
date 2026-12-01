@@ -53,8 +53,11 @@ Corren todas, y cualquier rojo hace fallar el comando; su salida dice qué fiche
 
 El gancho `.githooks/pre-push` corre primero el `pre-push` global de la máquina, con los mismos argumentos y la misma
 entrada, y después `scripts/checks.sh fast` sobre cada commit que se sube, sacado en un worktree temporal con el
-entorno de Python de este checkout (`.venv`, o el de `UV_PROJECT_ENVIRONMENT`), que además le presta su `node_modules`
-y `packages/ui` (en el commit que registra lo que se sube): se comprueba lo que se sube, nunca el árbol de trabajo. Un
+entorno de Python de este checkout (`.venv`, o el de `UV_PROJECT_ENVIRONMENT`), que además le presta todo lo que tiene
+un checkout y git no sigue: cada submódulo en el commit que registra lo que se sube (un clon que lee los objetos del de
+este checkout), su `node_modules` y el de los submódulos, y la librería de imágenes de al lado (`CATALOG_DIR`, si la
+subida no nombra otra). `uv run` usa ese entorno tal cual, sin sincronizarlo con la copia. Se comprueba lo que se sube,
+nunca el árbol de trabajo, y `tests/test_checks.py` comprueba en una copia como la del gancho que cada pieza está. Un
 rojo para el push, y no hay variable para saltárselo; sin el entorno (`uv sync`) también se para, y si a ESLint, a los
 tipos o a Vitest les falta `node_modules` o `packages/ui`, el comando lo dice (`pnpm install`, `git submodule update
 --init`) y falla.
