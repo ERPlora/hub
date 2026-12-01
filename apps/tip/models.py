@@ -99,7 +99,19 @@ class Tip(UUIDModel):
         return self.sale_id is None
 
 
-class Rule(UUIDModel):
+class Stamped(UUIDModel):
+    """When a row was made and last changed, and by whom."""
+
+    created_at = models.DateTimeField(_("created at"), auto_now_add=True)
+    created_by = _actor(_("created by"))
+    updated_at = models.DateTimeField(_("updated at"), auto_now=True)
+    updated_by = _actor(_("updated by"))
+
+    class Meta:
+        abstract = True
+
+
+class Rule(Stamped):
     """A rule of the split: the roles of its pool with their points and its tip-outs to other roles (TIP-F08, TIP-F09)."""
 
     class SplitBy(models.TextChoices):
@@ -108,10 +120,6 @@ class Rule(UUIDModel):
 
     name = models.CharField(_("name"), max_length=100)
     split_by = models.CharField(_("shared among people"), max_length=8, choices=SplitBy.choices, default=SplitBy.HOURS)
-    created_at = models.DateTimeField(_("created at"), auto_now_add=True)
-    created_by = _actor(_("created by"))
-    updated_at = models.DateTimeField(_("updated at"), auto_now=True)
-    updated_by = _actor(_("updated by"))
 
     class Meta:
         verbose_name = _("split rule")
@@ -168,7 +176,7 @@ class RuleTipOut(UUIDModel):
         return f"{self.from_role} → {self.to_role} {self.percent} %"
 
 
-class Declaration(UUIDModel):
+class Declaration(Stamped):
     """The cash tips a person received in hand during a working day of Time clock (TIP-F07): the last declared counts."""
 
     member = models.ForeignKey(Member, on_delete=models.PROTECT, related_name="+", verbose_name=_("staff member"))
@@ -176,10 +184,6 @@ class Declaration(UUIDModel):
     shift_id = models.UUIDField(_("working day of Time clock"), unique=True)
     day = models.DateField(_("business day"))
     amount = models.PositiveBigIntegerField(_("amount"))
-    created_at = models.DateTimeField(_("created at"), auto_now_add=True)
-    created_by = _actor(_("created by"))
-    updated_at = models.DateTimeField(_("updated at"), auto_now=True)
-    updated_by = _actor(_("updated by"))
 
     class Meta:
         verbose_name = _("declaration of cash tips")
