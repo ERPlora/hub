@@ -163,7 +163,7 @@ def test_navigation_is_the_three_sections_of_the_old_module_and_the_settings_wit
 #: still of normal risk, so the assistant seats by voice without a confirmation card.
 IN_PERSON = {"reservation.reservation.seat"}
 #: The writes whose card says their data in an order of their own (``ai["summary"]``): for whom, the day and the time.
-SUMMARISED = {"reservation.reservation.create"}
+SUMMARISED = {"reservation.reservation.create", "reservation.waitlist.create"}
 
 
 def test_seating_is_done_in_person_and_of_normal_risk():

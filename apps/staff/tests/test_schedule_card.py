@@ -2,7 +2,7 @@
 days with the same hours on one line with those hours, as the write keeps them. A day asked for without its hours
 shows the business's default working day it takes (Staff › Settings). «A Bea ponle su horario: trabaja de martes a
 sábado.» drew «Crear en Personal: Por defecto: Sí · Semana: 5 elementos · Miembro del personal: Bea», with 09:00–18:00
-behind it (hub#2716): a normal card's line shows only its first three data."""
+behind it (hub#2716): a normal card's line said only its first three data."""
 
 from live.assistant import NAMED
 from live.meta import all_live_app_configs, permissions_for_role

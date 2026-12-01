@@ -137,7 +137,7 @@ for (const language of ['es', 'en'] as const) {
     expect([room.label, terrace.label]).toEqual([`7 (${ROOM})`, `7 (${TERRACE})`]);
     await openPanelAtTheDesk(page);
 
-    // A normal write paints its first three data in one line (BASE-F97): booking carries its table as its fifth datum,
+    // A normal write paints its data in one line (BASE-F97): booking carries its table as its fifth datum,
     // a change says its reservation and, right after it, the new table by its name.
     const booking = await datumOf(
       page,

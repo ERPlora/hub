@@ -14,6 +14,8 @@ pytestmark = HUB_DB
 
 CREATE = "payment.payment.create"
 METHOD = "BBVA QA proveedores"
+#: The day of the payment, as the card says it in each language.
+DAY = {"es": "23 nov 2026", "en": "Nov 23, 2026"}
 LABELS = {
     "en": {"beneficiary_name": "Beneficiary", "supplier_invoice_ref": "Supplier invoice", "amount": "Amount"},
     "es": {"beneficiary_name": "Beneficiario", "supplier_invoice_ref": "Factura del proveedor", "amount": "Importe"},
@@ -42,10 +44,9 @@ def drawn(arguments: dict, language: str) -> list[dict]:
 
 
 def line(arguments: dict, language: str) -> list[tuple]:
-    """The card's line as the chat writes a normal write (``cardLine`` of @erplora/ui): its first three data, the
-    empty ones left out."""
-    shown = [field for field in drawn(arguments, language) if field["kind"] != "empty"]
-    return [(field["name"], field["value"]) for field in shown[:3]]
+    """The card's line as the chat writes a normal write (``cardLine`` of @erplora/ui): every datum, the empty ones
+    left out."""
+    return [(field["name"], field["value"]) for field in drawn(arguments, language) if field["kind"] != "empty"]
 
 
 @pytest.mark.parametrize("language", ["es", "en"])
@@ -56,6 +57,8 @@ def test_its_line_says_who_is_paid_the_invoice_and_how_much(bbva, language):
         ("beneficiary_name", "Pescados QA"),
         ("supplier_invoice_ref", "F-2611"),
         ("amount", 18000),
+        ("method_id", METHOD),
+        ("payment_date", DAY[language]),
     ]
     labels = {field["name"]: field["label"] for field in drawn(arguments, language)}
     assert {name: labels[name] for name in LABELS[language]} == LABELS[language]
@@ -63,7 +66,12 @@ def test_its_line_says_who_is_paid_the_invoice_and_how_much(bbva, language):
 
 @pytest.mark.parametrize("language", ["es", "en"])
 def test_without_an_invoice_its_line_says_the_method_after_the_amount(bbva, language):
-    assert line(sent(bbva), language) == [("beneficiary_name", "Pescados QA"), ("amount", 18000), ("method_id", METHOD)]
+    assert line(sent(bbva), language) == [
+        ("beneficiary_name", "Pescados QA"),
+        ("amount", 18000),
+        ("method_id", METHOD),
+        ("payment_date", DAY[language]),
+    ]
 
 
 def test_the_rest_follows_as_the_form_asks_it_and_nothing_is_said_twice(bbva):

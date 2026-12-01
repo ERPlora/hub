@@ -74,8 +74,10 @@ class RoleDetailOut(RoleOut):
 
 
 class RoleCreateIn(Schema):
-    based_on: str = Field(title=gettext_noop("Based on"), description=ROLE_SAID, json_schema_extra=NAMED)
+    # The new role's name goes first: the card's line says its first datum alone, and the role it is based on would
+    # read as the new one.
     name: Name
+    based_on: str = Field(title=gettext_noop("Based on"), description=ROLE_SAID, json_schema_extra=NAMED)
     description: Description = ""
 
 

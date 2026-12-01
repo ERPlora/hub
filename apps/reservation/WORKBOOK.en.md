@@ -519,7 +519,7 @@ If it fails: a pass that fails changes nothing and the next one tries again.
 Involved: RESERVATION-F03
 
 ### RESERVATION-F14 Put someone on the waitlist
-<!-- from WORKBOOK.md sha256:b1b0bb0fff1f -->
+<!-- from WORKBOOK.md sha256:761588363ab2 -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Waitlist ("Add guest")
@@ -527,6 +527,10 @@ Steps:
 1. Look up the customer or type their name and, if you want, their phone (with a phone it is linked to
    their card like a reservation), the date, the time they prefer, the guests and the notes.
 2. "Add to waitlist": it shows in the list, in the order in which it was added, Waiting.
+3. By voice: "put Antonio Pérez on the waitlist for tomorrow at nine, there are two of them". The assistant's card
+   says first who it is for, only once even when it is also said as the guest's name, and then the day and the time
+   they prefer ("Create in Reservations: Antonio Pérez · Date: Oct 15, 2026 · Preferred time: 9:00 PM · Guests:
+   2").
 In: customer (or name and phone), date, preferred time, guests, notes. The phone is saved in
 international format, as in a reservation (RESERVATION-F06), also with the card already chosen.
 Out: the entry (announces: `reservation.waitlist.created`).
