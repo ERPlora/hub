@@ -6,11 +6,11 @@ import { expect, type Page, test } from '@playwright/test';
 
 import { type CutText, cutTexts, measureInOneFont } from './text-cut';
 
-/** A page of `body` at 390 × 844, in the font of the Hub's pages. */
-async function pageOf(page: Page, body: string): Promise<CutText[]> {
+/** A page of `body` at 390 × 844, in the font of the Hub's pages; inside `whole`, every text must read whole. */
+async function pageOf(page: Page, body: string, whole?: string): Promise<CutText[]> {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.setContent(`<!doctype html><html lang="es"><body style="margin: 0; font: 16px/1.25 sans-serif">${body}</body></html>`);
-  return cutTexts(page);
+  return cutTexts(page, whole);
 }
 
 const LONG = 'María del Carmen Fernández-Villaverde';
@@ -59,6 +59,15 @@ test.describe('cutTexts: the texts a person cannot read whole', () => {
     const text = 'Corte de mujer con lavado, peinado y tratamiento de brillo';
     expect(await pageOf(page, `<p class="name" style="${clamp}">${text}</p>`)).toEqual([{ kind: 'ellipsis', box: 'p.name', text }]);
     expect(await pageOf(page, `<p title="${text}" style="${clamp}">${text}</p>`)).toEqual([]);
+  });
+
+  test('e2e-text-cut: inside what must read whole, «…» is cut short even with a title that gives it whole', async ({ page }) => {
+    const clamp = 'display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; overflow-wrap: break-word';
+    const card = (width: number) =>
+      `<button class="appointment" title="10:00 ${LONG} — Corte" style="width: ${width}px"><span class="text" style="${clamp}">${LONG}</span></button>`;
+    expect(await pageOf(page, card(80)), 'elsewhere the title reads it').toEqual([]);
+    expect(await pageOf(page, card(80), '.appointment')).toEqual([{ kind: 'ellipsis', box: 'span.text', text: LONG }]);
+    expect(await pageOf(page, card(360), '.appointment')).toEqual([]);
   });
 
   test('e2e-text-cut: a short word split over two lines is split; a long token broken anywhere is not', async ({ page }) => {

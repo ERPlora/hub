@@ -59,7 +59,7 @@ class WeekDayOut(Schema):
 
 
 class WeekOut(Schema):
-    week_starts_on: int = Field(
+    week_starts_on: weekdays.IsoWeekday = Field(
         description="1 = Monday … 7 = Sunday: the order of ``days``."
     )
     confirmed: bool = Field(

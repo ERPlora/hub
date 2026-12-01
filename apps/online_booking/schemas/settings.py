@@ -11,6 +11,7 @@ from pydantic import AfterValidator, StringConstraints
 from apps.appointment.schemas.settings import AdvanceDays
 from apps.online_booking.logo import LogoFieldsOut, LogoName
 from apps.online_booking.schemas.fields import In, _text
+from base.schemas.assistant import colour
 
 #: The page's own texts.
 MAX_TEXT = 2000
@@ -26,8 +27,12 @@ def _colour(value: str) -> str:
     return value
 
 
+# The assistant's card paints its swatch beside it.
 Colour = Annotated[
-    str, StringConstraints(strip_whitespace=True, max_length=7), AfterValidator(_colour)
+    str,
+    StringConstraints(strip_whitespace=True, max_length=7),
+    AfterValidator(_colour),
+    Field(json_schema_extra=colour()),
 ]
 Text = _text(MAX_TEXT)
 

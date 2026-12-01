@@ -68,6 +68,16 @@ describe('MemberSchedules', () => {
     expect(s.cells(1).slice(0, 6)).toEqual(['Summer', '—', '06/01/2026', '09/15/2026', 'No', '—']);
   });
 
+  it('paints each run of days of Hours in a box of its own, never cut with «…»: beside each other while they fit, one under the other when they do not', async () => {
+    const s = await setup();
+    const week = [0, 1, 2, 3, 4].map((weekday) => ({ weekday, start_time: '09:00:00', end_time: '18:00:00', break_start: '13:00:00', break_end: '14:00:00' }));
+    await s.show(page([schedule('s1', { days: [...week, { weekday: 5, start_time: '10:00:00', end_time: '14:00:00', break_start: null, break_end: null }] })], 1, 100));
+    const hours = s.rows()[0].findAll('[data-testid="staff-schedules-hours"]');
+    expect(hours.map((stretch) => stretch.text())).toEqual(['Mon–Fri 9:00 AM–6:00 PM (1:00 PM–2:00 PM)', '· Sat 10:00 AM–2:00 PM']);
+    expect(hours.every((stretch) => !stretch.element.closest('.data-table__text'))).toBe(true);
+    expect(s.cells(0)[5]).toBe('Mon–Fri 9:00 AM–6:00 PM (1:00 PM–2:00 PM) · Sat 10:00 AM–2:00 PM');
+  });
+
   it('says «This member has no schedules yet.» when there is none', async () => {
     const s = await setup();
     await s.show(page([], 0, 100));

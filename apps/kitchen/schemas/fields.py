@@ -11,7 +11,7 @@ from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 from pydantic import ConfigDict, StringConstraints, model_validator
 
-from base.schemas.assistant import names
+from base.schemas.assistant import colour, names
 
 
 T = TypeVar("T")
@@ -97,7 +97,8 @@ Label = _text(120)
 Notes = _text(2000)
 Note = _text(255)
 Reason = _text(255)
-Hex = Annotated[str, StringConstraints(pattern=r"^#[0-9A-Fa-f]{6}$")]
+# The assistant's card paints its swatch beside it.
+Hex = Annotated[str, StringConstraints(pattern=r"^#[0-9A-Fa-f]{6}$"), Field(json_schema_extra=colour())]
 Minutes = Annotated[int, Field(ge=1, le=120)]
 Volume = Annotated[int, Field(ge=0, le=100)]
 Quantity = Annotated[

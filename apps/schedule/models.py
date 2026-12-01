@@ -12,7 +12,7 @@ from django.db.models import F, Q
 from django.utils.translation import gettext_lazy as _
 from live.models import UUIDModel
 
-from base.weekdays import weekday_name, weekdays
+from base.weekdays import iso_weekdays, weekday_name, weekdays
 
 _MIDNIGHT = dt.time(0, 0)
 
@@ -188,7 +188,7 @@ class ScheduleSettings(UUIDModel):
 
     slot = models.PositiveSmallIntegerField(_("slot"), default=1, editable=False)
     #: 1 = Monday … 7 = Sunday (ISO): only the order of the week's table.
-    week_starts_on = models.PositiveSmallIntegerField(_("week starts on"), default=1)
+    week_starts_on = models.PositiveSmallIntegerField(_("week starts on"), default=1, choices=iso_weekdays)
     hours_confirmed = models.BooleanField(_("hours confirmed"), default=False)
     updated_at = models.DateTimeField(_("updated at"), auto_now=True)
 

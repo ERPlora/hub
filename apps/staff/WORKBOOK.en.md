@@ -137,10 +137,12 @@ employee asks for it for themselves), **Type** (Vacation, Sick leave, Personal, 
 and the notes are only seen by whoever has the permission and by the person themselves.
 
 ### Schedules
-<!-- from WORKBOOK.md sha256:fb8764ea4e28 -->
+<!-- from WORKBOOK.md sha256:af328a2d3801 -->
 **Member** selector and the table of their schedules: **Schedule, Default, From, To, Active, Hours** (the
-week summed up, each time written as the window's fields show it, on the clock of the language: "Mon 9:00 AM–6:00 PM
-(1:00 PM–2:00 PM)"). Row actions: **Edit**, **Activate / deactivate** and **Delete** (with a confirmation).
+week summed up, each time written as the window's fields show it, on the clock of the language, and the days in a row
+with the same hours together, as opening hours are written: "Mon–Fri 9:00 AM–6:00 PM (1:00 PM–2:00 PM) · Sat 10:00
+AM–2:00 PM"; it reads whole at any size, without opening the schedule: a stretch with no room beside the one before goes
+under it, never cut with "…"). Row actions: **Edit**, **Activate / deactivate** and **Delete** (with a confirmation).
 **+** opens **New**: **Schedule** (name; empty, "Regular schedule"), **Effective from, Effective until,
 Default** and one row per weekday with **Start, End, Break start, Break end** (or "Off"), with the default
 working day of **Settings** already in place.
@@ -252,7 +254,7 @@ reason) and offers "Retry", which asks for it again; as soon as it arrives, Save
 Involved: BASE-F97, BASE-F119
 
 ### STAFF-F02 Edit a professional's record
-<!-- from WORKBOOK.md sha256:11d2b90a469c -->
+<!-- from WORKBOOK.md sha256:dd52b84ee7dc -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Staff
@@ -263,7 +265,8 @@ Steps:
    when it arrives, fills only what has not been touched. **Status** offers Active, Inactive and
    On leave (the final termination is done with **Terminate**, in the row). "No role" removes the role, "No Hub access" unlinks the
    account, and the Hire date can be **cleared**.
-3. Save: only what was sent changes.
+3. Save: only what was sent changes. Asked of the assistant, its card says the colour in the agenda with its code
+   and its swatch beside it, as this form does ("Colour: #800080 ●").
 In: the record (its email and phone, to whoever sees the team's contact details; with the permission, its rate,
 commission and notes).
 Out: the changed record (`staff.member.updated`). Saving without changing anything does not announce.

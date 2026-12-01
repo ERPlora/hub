@@ -202,8 +202,9 @@ def test_the_scheduled_tasks_run_as_the_platform_two_every_minute_and_the_prune_
 # The operations and the assistant's contract
 
 
-#: The writes whose card says when the automation starts and its steps in words, not its definition (hub#2300).
-SAID_IN_WORDS = {"flow.draft.propose", "flow.flow.create"}
+#: The writes whose card says in words, not by the codes of its definition, when the automation starts and, for a
+#: draft or a new one, its steps (hub#2300).
+SAID_IN_WORDS = {"flow.draft.propose", "flow.flow.create", "flow.flow.update"}
 #: The writes whose calls are checked before the assistant's card: a key told in the chat is never written in a step.
 CHECKED_FIRST = {"flow.flow.create", "flow.flow.update"}
 #: The write whose card says what it will do (its ``preview``) and that does what its name does not say (``does``):

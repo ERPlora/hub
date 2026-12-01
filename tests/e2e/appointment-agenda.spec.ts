@@ -154,7 +154,7 @@ test('Agenda: book with a free time, an overlap refused, the grid and the week, 
     // «Cancel» asks before losing the refused booking (BASE-F05): the person discards it.
     await discardChanges(page, () => page.locator('[data-testid=appointment-form-cancel]').click());
 
-    // «By professional»: the professional's row with the block; a drag moves it one hour.
+    // «By professional»: the professional's column with the block; a drag down moves it one hour.
     await view.locator('[data-testid=appointment-toolbar-view-staff]').click();
     await expect(view.locator('[data-testid=appointment-toolbar-view-staff]')).toHaveClass(/segment-button-checked/);
     const lane = view.locator(`[data-testid=appointment-grid-lane][data-lane="${who.member.id}"]`);
@@ -162,11 +162,11 @@ test('Agenda: book with a free time, an overlap refused, the grid and the week, 
     await expect(block).toContainText(who.customer.name);
     await page.screenshot({ path: shot('appointment-grid-desktop'), animations: 'disabled' });
     const box = (await block.boundingBox())!;
-    const hour = (await view.locator('[data-testid=appointment-grid-hour]').first().boundingBox())!.width;
-    await page.mouse.move(box.x + 10, box.y + box.height / 2);
+    const hour = (await view.locator('[data-testid=appointment-grid-hour]').first().boundingBox())!.height;
+    await page.mouse.move(box.x + box.width / 2, box.y + 10);
     await page.mouse.down();
-    await page.mouse.move(box.x + 10 + hour / 2, box.y + box.height / 2, { steps: 5 });
-    await page.mouse.move(box.x + 10 + hour, box.y + box.height / 2, { steps: 5 });
+    await page.mouse.move(box.x + box.width / 2, box.y + 10 + hour / 2, { steps: 5 });
+    await page.mouse.move(box.x + box.width / 2, box.y + 10 + hour, { steps: 5 });
     await page.mouse.up();
     await expect
       .poll(() => psql(`select to_char(start at time zone 'Europe/Madrid', 'HH24:MI') from appointment_appointment where id = '${appointment.id}'`))

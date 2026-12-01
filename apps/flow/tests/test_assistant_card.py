@@ -16,7 +16,7 @@ from live.operations import get
 
 from base import assistant
 
-from .conftest import HUB_DB, ctx_for
+from .conftest import HUB_DB, ctx_for, make_flow
 from .internal_codes import internal_codes_in
 
 pytestmark = HUB_DB
@@ -136,6 +136,26 @@ def test_the_card_of_a_new_automation_says_when_it_starts_and_its_steps():
         ]
         shown = json.dumps(fields, ensure_ascii=False)
         assert "sale.sale.completed" not in shown and "task.task.create" not in shown
+
+
+@pytest.mark.parametrize("language", ["es", "en"])
+def test_changing_when_an_automation_starts_says_it_as_the_list_does(language):
+    """Changing the hour of the birthdays drew «Cambiar en Automatizaciones: Felicitar clientes que cumplen años ·
+    Arranca con: schedule · day · 10:00»: which automation first, then when it will start, in the list's words."""
+    flow = make_flow("Felicitar clientes que cumplen años")
+    trigger = {"kind": "schedule", "every": "day", "time": "10:00"}
+    fields = drawn("flow.flow.update", {"id": str(flow.id), "trigger": trigger}, language)
+    clock = {"es": "10:00", "en": "10:00 AM"}[language]
+    shown = [(name, re.sub(r"\s", " ", value) if isinstance(value, str) else value) for name, value in its_line(fields)]
+    assert shown == [("id", "Felicitar clientes que cumplen años"), ("when", when(language, "day", time=clock))]
+    started = next(field for field in fields if field["name"] == "when")
+    assert started["label"] == {"es": "Arranca con", "en": "Starts with"}[language]
+
+
+def test_changing_only_the_name_of_an_automation_says_nothing_of_when_it_starts():
+    flow = make_flow("Welcome")
+    fields = drawn("flow.flow.update", {"id": str(flow.id), "name": "Bienvenida"}, "es")
+    assert its_line(fields) == [("id", "Welcome"), ("name", "Bienvenida")]
 
 
 def test_a_draft_that_runs_once_says_its_moment_at_the_businesss_hour():

@@ -2,8 +2,9 @@
 («Jueves»), never a list of our own to translate.
 
 A model field that stores a day takes ``weekdays`` as its ``choices`` and a schema declares it as ``Weekday``: with
-both, the assistant's card names the day («Viernes») instead of its number. Migrations point at ``weekdays`` by its
-path: moving or renaming it breaks them.
+both, the assistant's card names the day («Viernes») instead of its number. A day numbered as ISO 8601 does (Monday =
+1), the same with ``iso_weekdays`` and ``IsoWeekday``. Migrations point at the choices by their path: moving or renaming
+them breaks them.
 """
 
 from typing import Annotated
@@ -18,6 +19,8 @@ from base.business import babel_locale
 #: A day of the week in a schema: one of its seven numbers. Declared as a closed list (``enum``) without making the
 #: check strict, so a query string's «4» is still read as 4.
 Weekday = Annotated[int, Field(ge=0, le=6, json_schema_extra={"enum": list(range(7))})]
+#: The same, numbered as ISO 8601 numbers the week: 1 = Monday … 7 = Sunday.
+IsoWeekday = Annotated[int, Field(ge=1, le=7, json_schema_extra={"enum": list(range(1, 8))})]
 
 
 def weekday_name(day: int, language: str | None = None) -> str:
@@ -28,3 +31,8 @@ def weekday_name(day: int, language: str | None = None) -> str:
 def weekdays() -> list[tuple[int, str]]:
     """The seven days as a field's ``choices``: a callable, so they are said in the language active when read."""
     return [(day, weekday_name(day)) for day in range(7)]
+
+
+def iso_weekdays() -> list[tuple[int, str]]:
+    """The seven days as ``weekdays``, numbered from 1 (ISO 8601)."""
+    return [(day + 1, name) for day, name in weekdays()]

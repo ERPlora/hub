@@ -142,3 +142,53 @@ def test_a_figure_the_write_refuses_is_said_as_sent():
     card = assistant.cards.card(get("sale.order.add_line"), {"quantity": "medio"}, "es")
     assert shown(card, "quantity")["value"] == "medio"
     assert "choice" not in shown(card, "quantity")
+
+
+# ── A colour, beside its swatch ───────────────────────────────────────────────────────────────────────────────────────
+
+
+@HUB_DB
+@pytest.mark.parametrize("sent", ["#800080", "#16a34a"])
+def test_a_colour_is_marked_so_the_card_paints_its_swatch_beside_it(sent):
+    """«Color: #800080» told the owner nothing of purple: the form writes the code beside its swatch, and the card
+    marks the datum a colour (``colour``) so the chat paints it the same."""
+    card = assistant.cards.card(get("staff.member.update"), {"member": "Ana", "color": sent}, "es")
+    assert shown(card, "color") | {"label": ""} == {"name": "color", "label": "", "kind": "text", "value": sent, "colour": True}
+
+
+@HUB_DB
+def test_the_turn_hands_the_chat_the_mark_of_a_colour():
+    """The chat paints the swatch only if the card it gets still says the datum is a colour."""
+    from base.tests.test_services_assistant import call, turn
+
+    member = {"first_name": "Ana", "last_name": "Martín", "color": "#800080"}
+    drawn = turn(call("staff.member.create", member), permissions={"base.view_home", "staff.view_member", "staff.add_member"})
+    fields = {field["name"]: field for field in drawn["confirm"]["fields"]}
+    assert (fields["color"]["colour"], fields["first_name"]["colour"]) == (True, False)
+
+
+@HUB_DB
+@pytest.mark.parametrize("sent", ["morado", "#80008"])
+def test_a_colour_the_write_refuses_has_no_swatch(sent):
+    """What is no colour is said as sent, and the write refuses it: no swatch paints a colour nobody chose."""
+    card = assistant.cards.card(get("staff.member.update"), {"member": "Ana", "color": sent}, "es")
+    assert "colour" not in shown(card, "color")
+
+
+# ── A figure that stands for nothing said ─────────────────────────────────────────────────────────────────────────────
+
+
+HOLD = {"table": "12", "held_from": "2026-11-27T21:00:00+01:00", "held_until": "2026-11-27T23:00:00+01:00"}
+
+
+@HUB_DB
+def test_a_figure_that_means_nothing_was_said_is_left_out_as_a_datum_not_sent():
+    """A table set aside «for 0 guests» is one for which nobody said how many: the card says nothing of them."""
+    card = assistant.cards.card(get("table.hold.place"), {**HOLD, "party_size": 0}, "es")
+    assert "party_size" not in [field["name"] for field in card["fields"]]
+
+
+@HUB_DB
+def test_any_other_figure_of_it_is_said():
+    card = assistant.cards.card(get("table.hold.place"), {**HOLD, "party_size": 4}, "es")
+    assert shown(card, "party_size")["value"] == 4

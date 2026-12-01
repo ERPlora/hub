@@ -3,8 +3,8 @@ total, its tax or its fiscal record."""
 
 from django.db import models
 from django.db.models import Q
+from django.utils.translation import gettext, pgettext_lazy
 from django.utils.translation import gettext_lazy as _
-from django.utils.translation import pgettext_lazy
 from live.models import UUIDModel
 
 from apps.cash_register.models import Session
@@ -18,6 +18,12 @@ def _actor(label) -> models.CharField:
     return models.CharField(label, max_length=ACTOR_MAX_LENGTH, blank=True)
 
 
+def chosen_suggestions() -> list[tuple[int, str]]:
+    """Which suggestion comes chosen, as Tips › Settings names each («No tip», «Suggestion 1»…): a callable, so they are
+    said in the language active when read."""
+    return [(0, gettext("No tip")), *((n, gettext("Suggestion %(n)s") % {"n": n}) for n in range(1, 4))]
+
+
 class Settings(UUIDModel):
     """The tip settings of the business: one row at most; without it, the factory values apply."""
 
@@ -25,7 +31,7 @@ class Settings(UUIDModel):
     enabled = models.BooleanField(_("ask for a tip at the charge"), default=False)
     allow_custom = models.BooleanField(_("allow another amount"), default=True)
     # Which of the three suggestions comes chosen (1 to 3); 0: «No tip».
-    preselected = models.PositiveSmallIntegerField(_("chosen suggestion"), default=0)
+    preselected = models.PositiveSmallIntegerField(_("chosen suggestion"), default=0, choices=chosen_suggestions)
     # Payment method id → its three suggestions, each {"percent": …, "amount": …} with one of the two; a method left out
     # takes the factory ones.
     suggestions = models.JSONField(_("suggestions by payment method"), default=dict, blank=True)
