@@ -18,7 +18,7 @@ export interface SuggestionOut {
   /** None when tips are off. */
   suggestions: SuggestedTip[];
   /** The name of whoever the tip goes to; empty: unassigned, or tips are off. */
-  recipient: string;
+  member_name: string;
 }
 
 export interface SuggestionIn {

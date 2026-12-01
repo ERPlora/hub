@@ -73,24 +73,24 @@ def test_each_business_proposes_its_own(hub_b):
 def test_the_tip_is_for_whoever_serves_the_check():
     tips_on()
     bea = member("Bea")
-    assert suggested(staff_id=str(bea.id)).recipient == "Bea Ruiz"
+    assert suggested(staff_id=str(bea.id)).member_name == "Bea Ruiz"
 
 
 def test_left_on_me_the_tip_is_for_the_caller_s_own_record_of_the_team(make_user):
     tips_on()
     user = make_user("bea", role="hub_employee")
     run("staff.member.update", {"id": str(member("Bea").id), "user_id": str(user.person.pk)})
-    assert suggested(ctx=as_user(user)).recipient == "Bea Ruiz"
+    assert suggested(ctx=as_user(user)).member_name == "Bea Ruiz"
 
 
 def test_left_on_me_without_a_record_of_the_team_the_tip_is_unassigned(make_user):
     tips_on()
     member("Bea")
-    assert suggested(ctx=as_user(make_user("eva", role="hub_employee"))).recipient == ""
+    assert suggested(ctx=as_user(make_user("eva", role="hub_employee"))).member_name == ""
 
 
 def test_with_tips_off_it_is_for_nobody():
-    assert suggested(staff_id=str(member("Bea").id)).recipient == ""
+    assert suggested(staff_id=str(member("Bea").id)).member_name == ""
 
 
 def test_someone_of_another_business_is_nobody_here(hub_b):
@@ -98,8 +98,8 @@ def test_someone_of_another_business_is_nobody_here(hub_b):
     with use_hub(hub_b):
         tips_on(ctx_for(scope=B))
         ana = run("staff.member.create", {"first_name": "Ana", "last_name": "Gil"}, ctx_for(scope=B))
-        assert suggested(ctx=ctx_for(scope=B), staff_id=str(ana.id)).recipient == "Ana Gil"
-    assert suggested(staff_id=str(ana.id)).recipient == ""
+        assert suggested(ctx=ctx_for(scope=B), staff_id=str(ana.id)).member_name == "Ana Gil"
+    assert suggested(staff_id=str(ana.id)).member_name == ""
 
 
 def steps_at_the_charge(ctx=None) -> list[str]:

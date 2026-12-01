@@ -127,7 +127,7 @@ def get_suggestions(ctx: OperationContext, params: SuggestionIn) -> dict:
         "allow_custom": settings.allow_custom,
         "preselected": settings.preselected,
         "suggestions": [_tip_of(suggestion, params.total) for suggestion in suggestions],
-        "recipient": _recipient(ctx, params.staff_id) if settings.enabled else "",
+        "member_name": _recipient(ctx, params.staff_id) if settings.enabled else "",
     }
 
 

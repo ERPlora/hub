@@ -12,7 +12,7 @@ const read = (over: Partial<SuggestionOut> = {}): SuggestionOut => ({
     { percent: null, amount: 200 },
     { percent: 10, amount: 100 },
   ],
-  recipient: '',
+  member_name: '',
   ...over,
 });
 

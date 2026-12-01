@@ -68,7 +68,7 @@ const amount = computed(() => {
 });
 const issue = computed(() => (choice.value.kind === 'custom' && !custom.value.ok ? t('tip.step.invalid') : ''));
 const recipient = computed(() => {
-  const name = offered.value?.recipient;
+  const name = offered.value?.member_name;
   return name ? t('tip.step.for', { name }) : t('tip.list.unassigned');
 });
 

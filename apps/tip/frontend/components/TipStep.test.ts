@@ -24,11 +24,11 @@ const ON: SuggestionOut = {
     { percent: 5, amount: 50 },
     { percent: null, amount: 200 },
   ],
-  recipient: 'Bea Ruiz',
+  member_name: 'Bea Ruiz',
 };
 
 /** What the charge reads with tips off: nothing to propose. */
-const OFF: SuggestionOut = { ...ON, enabled: false, suggestions: [], recipient: '' };
+const OFF: SuggestionOut = { ...ON, enabled: false, suggestions: [], member_name: '' };
 
 const SALE = {
   id: 's1',
@@ -184,8 +184,8 @@ describe('TipStep: who the tip is for', () => {
   });
 
   it('nobody with a record of the team: unassigned', async () => {
-    expect((await setup({ ...ON, recipient: '' })).find('tip-step-for').text()).toBe('Unassigned');
-    expect((await setup({ ...ON, recipient: '' }, {}, 'es')).find('tip-step-for').text()).toBe('Sin asignar');
+    expect((await setup({ ...ON, member_name: '' })).find('tip-step-for').text()).toBe('Unassigned');
+    expect((await setup({ ...ON, member_name: '' }, {}, 'es')).find('tip-step-for').text()).toBe('Sin asignar');
   });
 });
 

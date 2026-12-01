@@ -124,7 +124,7 @@ class SuggestionOut(Schema):
     allow_custom: bool = Field(description="Another amount is allowed besides the suggestions.")
     preselected: Chosen = Field(description="Which suggestion comes chosen, 1 to 3; 0: «No tip».")
     suggestions: list[SuggestedTipOut] = Field(description="The payment method's three, in their order; none when off.")
-    recipient: str = Field(description="The name of whoever the tip goes to; empty: unassigned, or tips are off.")
+    member_name: str = Field(description="The name of whoever the tip goes to; empty: unassigned, or tips are off.")
 
 
 # Tips
