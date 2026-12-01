@@ -80,7 +80,11 @@ class SettingsPatchIn(Closed):
     enabled: bool | None = Field(None, description="Ask for a tip at the charge.")
     allow_custom: bool | None = Field(None, description="Allow another amount besides the suggestions.")
     preselected: int | None = Field(
-        None, ge=0, le=SUGGESTIONS, description="Which suggestion comes chosen, 1 to 3; 0: «No tip»."
+        None,
+        ge=0,
+        le=SUGGESTIONS,
+        description="Which suggestion comes chosen, 1 to 3; 0: «No tip».",
+        json_schema_extra={"enum": list(range(SUGGESTIONS + 1))},
     )
     methods: list[MethodSuggestionsIn] | None = Field(
         None, description="The suggestions of each payment method sent; the others keep theirs."

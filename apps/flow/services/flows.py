@@ -107,6 +107,7 @@ def create_flow(ctx: OperationContext, data: CreateIn) -> dict:
         "`flow.recipe.repair`, never guessed. A key the person tells you for a call never goes in a step as it is (a "
         "call's `headers`).",
         "risk": "normal",
+        "summary": assistant_card.change,
         "check": "flow.flow.check",
     },
 )
