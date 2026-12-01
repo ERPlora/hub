@@ -12,6 +12,7 @@ from live.errors import Conflict, NotFound
 from live.operations import operation
 
 from apps.sale.models.sales import Sale
+from apps.sale.queries.ownership import SALES
 from apps.sale.schemas.fields import EmptyIn
 from apps.staff.models import Member
 from apps.tip.models import Declaration, Rule, RuleRole, RuleTipOut
@@ -213,7 +214,7 @@ def preview(ctx: OperationContext, params: PreviewIn) -> dict:
         raise Conflict(str(DAY_WITHOUT_TIPS), code="tip.day_without_tips")
     found = list(rules())
     worked = _worked(ctx, day) if found else None
-    completed = Sale.objects.filter(business_day=day, status=Sale.Status.COMPLETED, staff_id__isnull=False)
+    completed = SALES.counted(ctx).filter(business_day=day, status=Sale.Status.COMPLETED, staff_id__isnull=False)
     figures["sales"] = _sum_by(completed, "staff_id", "subtotal")
     ids = {*figures["tips"], *figures["declared"], *(worked or {})}
     members = sorted(

@@ -25,6 +25,8 @@ T_RULE = gettext_noop("Rule")
 T_ROLE = gettext_noop("Role")
 T_GIVES = gettext_noop("Role that gives")
 T_RECEIVES = gettext_noop("Role that receives")
+T_TIP_OUTS = gettext_noop("Tip-outs to another role")
+T_POOL = gettext_noop("Roles of the pool")
 A_RULE = names("tip.rule.get")
 
 RuleName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
@@ -104,9 +106,13 @@ class RuleIn(Closed):
     name: RuleName = Field(description="Its name, unique in the business (e.g. «Floor pool»).")
     split_by: SplitBy = Field("hours", description=D_SPLIT_BY)
     roles: list[PoolRoleIn] = Field(
-        [], description="The roles of its pool: all the day's tips of their people go in and are shared among them."
+        [],
+        title=T_POOL,
+        description="The roles of its pool: all the day's tips of their people go in and are shared among them.",
     )
-    tip_outs: list[TipOutIn] = Field([], description="What a role hands over to another one before the pool.")
+    tip_outs: list[TipOutIn] = Field(
+        [], title=T_TIP_OUTS, description="What a role hands over to another one before the pool."
+    )
 
     @model_validator(mode="after")
     def _something_to_split(self):
@@ -136,8 +142,8 @@ class RulePatchIn(RuleRefIn):
 
     name: RuleName | None = Field(None, description="Its new name.")
     split_by: SplitBy | None = Field(None, description=D_SPLIT_BY)
-    roles: list[PoolRoleIn] | None = Field(None, description="The roles of its pool, all of them.")
-    tip_outs: list[TipOutIn] | None = Field(None, description="Its tip-outs, all of them.")
+    roles: list[PoolRoleIn] | None = Field(None, title=T_POOL, description="The roles of its pool, all of them.")
+    tip_outs: list[TipOutIn] | None = Field(None, title=T_TIP_OUTS, description="Its tip-outs, all of them.")
 
     @model_validator(mode="after")
     def _something(self):

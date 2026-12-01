@@ -329,6 +329,12 @@ msgstr "reparto a otro puesto"
 msgid "tip-outs"
 msgstr "repartos a otro puesto"
 
+msgid "Tip-outs to another role"
+msgstr "Repartos a otro puesto"
+
+msgid "Roles of the pool"
+msgstr "Puestos del bote"
+
 msgctxt "tip-out base"
 msgid "Of their sales"
 msgstr "De sus ventas"
