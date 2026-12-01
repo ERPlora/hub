@@ -142,6 +142,7 @@ function book(lane: { staffId: string | null; name: string; takes: boolean }, da
               class="week-board__book"
               data-testid="appointment-week-book"
               :aria-label="t('appointment.grid.slot', { staff: lane.name, time: formatShortDay(day, locale) })"
+              :title="t('appointment.grid.slot', { staff: lane.name, time: formatShortDay(day, locale) })"
               @click="book(lane, day)"
             >
               <HubIcon name="ion:add-outline" />

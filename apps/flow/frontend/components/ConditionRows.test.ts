@@ -65,6 +65,9 @@ describe('ConditionRows', () => {
     expect(s.emitted().at(-1)).toEqual({ 'input.total': { gte: 'input.customer_id' } });
     expect(s.find('cond-pill-0').text()).toContain('Customer');
     expect(s.wrapper.find('[data-testid="cond-value-0"]').exists()).toBe(false);
+    const unpill = s.find('cond-unpill-0');
+    expect(unpill.attributes('title')).toBeDefined();
+    expect(unpill.attributes('title')).toBe(unpill.attributes('aria-label'));
     await click(s.el('cond-unpill-0'));
     expect(s.emitted().at(-1)).toEqual({ 'input.total': { gte: '' } });
     expect(s.wrapper.find('[data-testid="cond-value-0"]').exists()).toBe(true);

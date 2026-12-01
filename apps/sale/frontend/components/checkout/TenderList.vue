@@ -61,6 +61,7 @@ const named = (leg: Leg) => ({ name: leg.method.display_name, amount: money(leg.
           class="tender-remove"
           data-testid="sale-checkout-leg-remove"
           :aria-label="t('sale.checkout.removeLeg', named(leg))"
+          :title="t('sale.checkout.removeLeg', named(leg))"
           @click="emit('remove', leg.id)"
         >
           <HubIcon

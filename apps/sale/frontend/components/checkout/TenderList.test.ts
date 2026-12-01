@@ -45,6 +45,8 @@ describe('TenderList', () => {
     const row = s.rows()[1];
     expect(plain(row.find('[data-testid="sale-checkout-leg-edit"]').attributes('aria-label') ?? '')).toBe('Edit Cash, €22.50');
     expect(plain(row.find('[data-testid="sale-checkout-leg-remove"]').attributes('aria-label') ?? '')).toBe('Remove Cash, €22.50');
+    const remove = row.find('[data-testid="sale-checkout-leg-remove"]');
+    expect(remove.attributes('title')).toBe(remove.attributes('aria-label'));
   });
 
   it('brings a leg back to the keypad or removes it', async () => {

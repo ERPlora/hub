@@ -146,6 +146,7 @@ function addHeader(): void {
           type="button"
           class="flow-icon-btn"
           :aria-label="$t('flow.http.removeHeader')"
+          :title="$t('flow.http.removeHeader')"
           :data-testid="`flow-http-unheader-${id}-${i}`"
           @click="removeHeader(i)"
         >

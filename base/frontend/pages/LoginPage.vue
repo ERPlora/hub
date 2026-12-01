@@ -119,6 +119,7 @@ onBeforeUnmount(() => {
         class="access__theme"
         data-testid="access-theme"
         :aria-label="t('base.access.theme')"
+        :title="t('base.access.theme')"
         @click="toggleTheme()"
       >
         <HubIcon
