@@ -36,20 +36,20 @@ describe('startMinute', () => {
 
 describe('useGridStart', () => {
   it('scrolls the grid there once it is on screen and when the day changes, not as the clock ticks', async () => {
-    const scroller = ref<{ scrollLeft: number } | null>(null);
+    const scroller = ref<{ scrollTop: number } | null>(null);
     const state = shallowRef(at());
     await mountComposable(() => useGridStart(scroller as never, () => state.value, 4));
-    scroller.value = { scrollLeft: 0 };
+    scroller.value = { scrollTop: 0 };
     await nextTick();
-    expect(scroller.value.scrollLeft).toBe((16 * 60 + 10 - 30 - 480) * 4);
+    expect(scroller.value.scrollTop).toBe((16 * 60 + 10 - 30 - 480) * 4);
 
-    scroller.value.scrollLeft = 12;
+    scroller.value.scrollTop = 12;
     state.value = at({ now: new Date('2026-10-19T16:11:00+02:00') });
     await nextTick();
-    expect(scroller.value.scrollLeft, 'the person’s own scroll stays').toBe(12);
+    expect(scroller.value.scrollTop, 'the person’s own scroll stays').toBe(12);
 
     state.value = at({ day: '2026-10-20' });
     await nextTick();
-    expect(scroller.value.scrollLeft).toBe((540 - 480) * 4);
+    expect(scroller.value.scrollTop).toBe((540 - 480) * 4);
   });
 });

@@ -45,6 +45,19 @@ async function middleOf(locator: Locator): Promise<Point> {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
+/** Waits until the agenda stops gliding after a swipe: a finger that lands while it glides only stops it, and Chrome
+ *  lets nothing hold that touch (its events cannot be cancelled), as on a phone. */
+async function stillAfterSwipe(scroller: Locator): Promise<void> {
+  let last = -1;
+  const still = async (): Promise<boolean> => {
+    const now = await scroller.evaluate((element) => element.scrollTop);
+    const same = now === last;
+    last = now;
+    return same;
+  };
+  await expect.poll(still, { intervals: [250], message: 'the agenda kept gliding after the swipe' }).toBe(true);
+}
+
 /** The appointment in the middle of the screen, so that a finger has room on both sides. */
 async function centred(page: Page, block: Locator): Promise<Point> {
   await block.evaluate((element) => element.scrollIntoView({ block: 'center', inline: 'center' }));
@@ -84,20 +97,21 @@ test('APPOINTMENT-F04 — on a tablet, a held appointment drags with the finger;
     const lane = view.locator(`[data-testid=appointment-grid-lane][data-lane="${member.id}"]`);
     const block = lane.locator(`[data-testid=appointment-grid-appointment][data-id="${booked.id}"]`);
     await expect(block).toBeVisible();
-    const scroller = view.locator('[data-testid=appointment-grid] [role=grid]');
-    const hour = (await view.locator('[data-testid=appointment-grid-hour]').first().boundingBox())!.width;
+    const scroller = view.locator('[data-testid=appointment-grid-scroller]');
+    const hour = (await view.locator('[data-testid=appointment-grid-hour]').first().boundingBox())!.height;
 
-    // A quick swipe from the appointment, without holding it, scrolls the agenda and moves nothing.
+    // A quick swipe up from the appointment, without holding it, scrolls the agenda and moves nothing.
     let start = await centred(page, block);
-    const before = await scroller.evaluate((element) => element.scrollLeft);
-    await slide(cdp, start, { x: start.x - 2 * hour, y: start.y, holdMs: 0 });
-    await expect.poll(() => scroller.evaluate((element) => element.scrollLeft), { message: 'the swipe did not scroll the agenda' }).toBeGreaterThan(before + hour / 2);
+    const before = await scroller.evaluate((element) => element.scrollTop);
+    await slide(cdp, start, { x: start.x, y: start.y - 2 * hour, holdMs: 0 });
+    await expect.poll(() => scroller.evaluate((element) => element.scrollTop), { message: 'the swipe did not scroll the agenda' }).toBeGreaterThan(before + hour / 2);
     expect(moves, 'a quick swipe moved the appointment').toEqual([]);
     expect(where(booked.id)).toBe(`${DAY} 10:00`);
 
-    // Held still a moment, the finger drags it one hour later.
+    // Held still a moment, once the agenda stops gliding, the finger drags it one hour down, an hour later.
+    await stillAfterSwipe(scroller);
     start = await centred(page, block);
-    await slide(cdp, start, { x: start.x + hour, y: start.y, holdMs: HOLD_MS });
+    await slide(cdp, start, { x: start.x, y: start.y + hour, holdMs: HOLD_MS });
     await expect.poll(() => where(booked.id), { message: 'the held appointment did not move with the finger' }).toBe(`${DAY} 11:00`);
     await expect(view.locator('[data-testid=appointment-agenda-notice]')).toContainText('Appointment moved.');
     await capture(page, 'appointment-grid-finger-moved');
