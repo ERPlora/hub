@@ -83,7 +83,7 @@ class ConversationRefIn(Schema):
         None, title=CONVERSATION, description="The conversation's id.", json_schema_extra=A_CONVERSATION
     )
     conversation: Reference | None = Field(
-        None, validate_default=True, description=CONVERSATION_REFERENCE
+        None, validate_default=True, description=CONVERSATION_REFERENCE, json_schema_extra={"name_of": "id"}
     )
 
     @field_validator("conversation")

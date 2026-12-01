@@ -58,6 +58,7 @@ class TableRefIn(In):
     table: Said | None = Field(
         None,
         description="The table's number (or its name), when its id is not known, e.g. «4».",
+        json_schema_extra={"name_of": "id"},
     )
     zone: Said | None = Field(
         None,

@@ -18,7 +18,7 @@ import { catalogOptions } from '../lib/catalogOptions';
 import { fieldOptions } from '../lib/choices';
 import { type DataChoice, delayParts, type DelayUnit, NOTIFY_OPERATION, secondsOf } from '../lib/document';
 import { actionLabel, describeClause, describeStep, fieldLabel } from '../lib/phrasing';
-import { offeredFields, paramsWith } from '../lib/twins';
+import { entryName, offeredFields, paramsWith } from '../lib/twins';
 import type { CatalogOut, FieldOut } from '../operations/catalog';
 import type { Condition, Step } from '../operations/document';
 import type { FixedByAppOut } from '../operations/flows';
@@ -143,7 +143,7 @@ function setResult(result: 'first' | 'count'): void {
 function fieldProps(field: FieldOut) {
   const operation = props.step.kind === 'command' || props.step.kind === 'query' ? props.step.operation : '';
   return {
-    label: fieldLabel(field.name, phrasing.value),
+    label: fieldLabel(entryName(action.value?.fields ?? [], field.name), phrasing.value),
     required: field.required,
     helper: phrasing.value.locale === 'en' && field.description ? field.description : undefined,
     options: fieldOptions(operation, field, phrasing.value),

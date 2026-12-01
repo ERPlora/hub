@@ -47,6 +47,11 @@ class FieldOut(Schema):
     required: bool
     description: str
     choices: list[str]
+    by_id: str | None = Field(
+        None,
+        description="The datum that takes by its id the record this one says in words: the action takes it either way, "
+        "never both (`assigned_to_id` for `assignee`, `id` for `task`).",
+    )
 
 
 class CatalogActionOut(Schema):

@@ -41,6 +41,7 @@ class AppointmentRefIn(In):
         None,
         validate_default=True,
         description="The appointment's number (APT-YYYYMMDD-NNNN), when the id is not known.",
+        json_schema_extra={"name_of": "id"},
     )
 
     @field_validator("number")

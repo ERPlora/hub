@@ -118,6 +118,7 @@ class ServiceRefIn(In):
     service: Said | None = Field(
         None,
         description="The service's name, when its id is not known (e.g. said aloud).",
+        json_schema_extra={"name_of": "id"},
     )
 
     @model_validator(mode="after")
@@ -129,7 +130,7 @@ class ServiceRefIn(In):
 class CategoryRefIn(In):
     id: UUID | None = Field(None, title=CATEGORY, description="The category's id.", json_schema_extra=A_CATEGORY)
     category: Said | None = Field(
-        None, description="The category's name, when its id is not known."
+        None, description="The category's name, when its id is not known.", json_schema_extra={"name_of": "id"}
     )
 
     @model_validator(mode="after")
@@ -141,7 +142,7 @@ class CategoryRefIn(In):
 class PackageRefIn(In):
     id: UUID | None = Field(None, title=PACKAGE, description="The package's id.", json_schema_extra=A_PACKAGE)
     package: Said | None = Field(
-        None, description="The package's name, when its id is not known."
+        None, description="The package's name, when its id is not known.", json_schema_extra={"name_of": "id"}
     )
 
     @model_validator(mode="after")

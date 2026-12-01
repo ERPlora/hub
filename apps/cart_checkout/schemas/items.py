@@ -100,7 +100,9 @@ class ItemChangeOut(Schema):
 class ItemListIn(PageIn):
     cart_id: UUID | None = Field(None, description="The id of the cart whose lines to list.")
     session_token: SessionCode | None = Field(
-        None, description="The session code of the cart whose lines to list, when its id is not known."
+        None,
+        description="The session code of the cart whose lines to list, when its id is not known.",
+        json_schema_extra={"name_of": "cart_id"},
     )
     search: str | None = Field(None, max_length=200, description="Part of the reference, the name or the SKU.")
     product_ref: str | None = Field(None, max_length=NAME_MAX_LENGTH, description="Only this product reference (whole).")
