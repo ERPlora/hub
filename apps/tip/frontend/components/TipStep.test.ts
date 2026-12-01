@@ -179,13 +179,15 @@ describe('TipStep: choosing the tip', () => {
 });
 
 describe('TipStep: «Keep the change» (TIP-F04)', () => {
-  it('in cash, what was handed over beyond what the payment pays offers it; a tap makes all the change the tip', async () => {
+  it('in cash it is always there, so the keypad never moves; it can be tapped once what was handed over leaves change', async () => {
+    const disabled = (s: Awaited<ReturnType<typeof setup>>) => (s.choice('tip-step-change') as HTMLElement & { disabled?: boolean }).disabled;
+    expect((await setup(ON, { method: CARD })).find('tip-step-change').exists()).toBe(false);
     const s = await setup(ON, { method: CASH });
-    expect(s.find('tip-step-change').exists()).toBe(false);
+    expect([s.find('tip-step-change').text(), disabled(s)]).toEqual(['Keep the change', true]);
     await s.wrapper.setProps({ tendered: 900 });
-    expect(s.find('tip-step-change').exists()).toBe(false);
+    expect(disabled(s)).toBe(true);
     await s.wrapper.setProps({ tendered: 1000 });
-    expect(s.find('tip-step-change').text()).toBe('Keep the change');
+    expect(disabled(s)).toBe(false);
     await click(s.choice('tip-step-change'));
     expect([s.pressed(), s.added()]).toEqual([['tip-step-change'], { amount: 100, label: 'Tip', issue: '' }]);
   });

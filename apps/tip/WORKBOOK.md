@@ -102,7 +102,7 @@ y también **Mis propinas**; quien no puede gestionar ve solo **Mis propinas**.
 Dentro de la hoja **Cobro** de Ventas (SALE-F39), solo con las propinas encendidas: la fila «Propina» con
 las tres sugerencias de la forma de pago elegida («3 %», «5 %», «10 %», cada una con su importe debajo),
 «Otra cantidad» y «Sin propina»; la marcada de fábrica es «Sin propina». Debajo, «Para <nombre>»: quien
-atiende la cuenta, a quien va la propina, o «Sin asignar» si no tiene ficha en Personal. En efectivo, cuando lo entregado pasa del total, el botón «Quédese el cambio». Con una propina
+atiende la cuenta, a quien va la propina, o «Sin asignar» si no tiene ficha en Personal. En efectivo, el botón «Quédese el cambio», que se puede pulsar cuando lo entregado pasa del total. Con una propina
 puesta, bajo el importe grande sale «+ <propina> de propina». Al repartir el cobro, la fila es la del cobro que se
 está tomando, y cada cobro tomado dice la suya.
 
@@ -242,9 +242,10 @@ Pantalla: Cobro, Propinas
 Pasos:
 1. En el cobro en efectivo con propina, lo entregado tiene que cubrir el total más la propina; el cambio es lo
    entregado menos los dos.
-2. O marca lo entregado: si sobra, la fila «Propina» suma «Quédese el cambio». Púlsalo si el cliente deja el
-   cambio: la propina es todo lo que sobra sobre el total y el cambio queda en 0. Al repartir el cobro, vale para el
-   cobro en efectivo que se está tomando.
+2. O marca lo entregado: en efectivo, la fila «Propina» lleva «Quédese el cambio» desde que se abre (así el teclado no
+   se mueve), y se puede pulsar en cuanto lo entregado deja cambio. Púlsalo si el cliente deja el cambio: la propina
+   es todo lo que sobra sobre el total y el cambio queda en 0. Al repartir el cobro, vale para el cobro en efectivo que
+   se está tomando.
 3. Después del cobro, en **Propinas**, **+** «Anotar propina», la venta, «Efectivo» y el importe.
 Entra: la venta, lo entregado y la propina.
 Sale: la propina en efectivo, que entra en el cajón: en la caja abierta sale como «Propinas en efectivo» y sube

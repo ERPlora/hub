@@ -90,11 +90,11 @@ Tips opens from the **Tips** menu. Whoever manages has **Tips**, **Distribution*
 also **My tips**; whoever cannot manage sees only **My tips**.
 
 ### "Tip" step in the Charge
-<!-- from WORKBOOK.md sha256:10e9c29fe4c3 -->
+<!-- from WORKBOOK.md sha256:e3005d74deea -->
 Inside the Sales **Charge** sheet (SALE-F39), only with tips turned on: the "Tip" row with
 the three suggestions of the chosen payment method ("3 %", "5 %", "10 %", each with its amount below),
 "Other amount" and "No tip"; the one marked by default is "No tip". Below, "For <name>": whoever
-serves the check, who the tip goes to, or "Unassigned" if they have no record in Staff. In cash, when what is tendered exceeds the total, the "Keep the change" button. With a tip
+serves the check, who the tip goes to, or "Unassigned" if they have no record in Staff. In cash, the "Keep the change" button, which can be pressed when what is tendered exceeds the total. With a tip
 set, "+ <tip> tip" shows below the big amount. When splitting the payment, the row is that of the payment being
 taken, and each payment taken says its own.
 
@@ -238,7 +238,7 @@ If it fails: recording it on a voided or fully refunded sale, "That sale is void
 Involved: CASH_REGISTER-F18
 
 ### TIP-F04 Record a cash tip
-<!-- from WORKBOOK.md sha256:462923c5fd55 -->
+<!-- from WORKBOOK.md sha256:303847e66240 -->
 Status: done
 Vertical: common
 Actor: employee, manager, assistant
@@ -246,9 +246,10 @@ Screen: Charge, Tips
 Steps:
 1. In the cash charge with a tip, what is tendered has to cover the total plus the tip; the change is what is
    tendered minus both.
-2. Or enter what is tendered: if there is some left over, the "Tip" row adds "Keep the change". Press it if the
-   customer leaves the change: the tip is all that is left over the total and the change stays at 0. When splitting
-   the payment, it applies to the cash payment being taken.
+2. Or enter what is tendered: in cash, the "Tip" row has "Keep the change" from the moment it opens (so the keypad
+   does not move), and it can be pressed as soon as what is tendered leaves change. Press it if the customer leaves the
+   change: the tip is all that is left over the total and the change stays at 0. When splitting the payment, it applies
+   to the cash payment being taken.
 3. After the charge, in **Tips**, **+** "Record tip", the sale, "Cash" and the amount.
 In: the sale, what is tendered and the tip.
 Out: the cash tip, which goes into the drawer: in the open cash session it shows as "Tips in cash" and raises

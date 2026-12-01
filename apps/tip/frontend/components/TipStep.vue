@@ -3,9 +3,9 @@
 // TIP-F04, SALE-F39): Sales mounts it by this file's name and its contract (lib/checkout/steps.ts of Sales), so renaming
 // it or changing its props, its `update:added` or its `afterCharge` breaks the charge. With tips on, «No tip», the
 // payment method's three suggestions with the tip each comes to (the server works them out on the payment's part of the
-// sale before discounts), «Other amount» if the settings allow it, in the platform's money field, and, when cash handed
-// over leaves change, «Keep the change»; under them, who the tip is for, as the server will record it. Each payment of a
-// split charge starts the row again. It is `ready` once they are read (or cannot be), so the sheet paints it whole with
+// sale before discounts), «Other amount» if the settings allow it, in the platform's money field, and, in cash, «Keep the
+// change», there from the start so the keypad never moves and tappable once what was handed over leaves change; under
+// them, who the tip is for, as the server will record it. Each payment of a split charge starts the row again. It is `ready` once they are read (or cannot be), so the sheet paints it whole with
 // its tenders. Once the sale is charged it records the tip of each payment that carries one, with that payment's method,
 // under the charge's attempt key and that payment's position: a retry records each once.
 import { InlineFeedback, MoneyInput, moneyFieldText, parseMoney } from '@erplora/ui/components';
@@ -202,11 +202,11 @@ defineExpose({ afterCharge });
           {{ $t('tip.step.custom') }}
         </ion-button>
         <ion-button
-          v-if="change > 0 || choice.kind === 'change'"
+          v-if="method.requires_change"
           data-testid="tip-step-change"
           :fill="pressed('change') === 'true' ? 'solid' : 'outline'"
           :aria-pressed="pressed('change')"
-          :disabled="locked"
+          :disabled="locked || (change === 0 && choice.kind !== 'change')"
           @click="pick({ kind: 'change' })"
         >
           {{ $t('tip.step.keepChange') }}

@@ -153,11 +153,13 @@ test('TIP-F04: in cash, what does not cover the sale and its tip says so, and «
   await expect(sheet.locator('[data-testid=sale-checkout-block-reason]')).toHaveText(
     /^(The amount tendered does not cover the total|Lo entregado no cubre el total) \+ .*0[.,]50.*(tip|propina)$/,
   );
-  await expect(step.locator('[data-testid=tip-step-change]')).toHaveCount(0);
+  await expect(step.locator('[data-testid=tip-step-change] button')).toBeDisabled();
   await atEachSize(page, 'tip-checkout-cash-short', sheet.locator('[data-testid=sale-checkout-block-reason]'));
 
-  // 12.00: «Keep the change» makes the 2.00 left over the tip.
+  // 12.00: «Keep the change», there from the start, makes the 2.00 left over the tip; the keypad has not moved.
+  const keypadAt = await sheet.locator('[data-testid=sale-checkout-keypad]').boundingBox();
   await keys(sheet, 'clear', '1', '2');
+  expect(await sheet.locator('[data-testid=sale-checkout-keypad]').boundingBox()).toEqual(keypadAt);
   await expect(sheet.locator('[data-testid=sale-checkout-change]')).toContainText(/1[.,]50/);
   await step.locator('[data-testid=tip-step-change]').click();
   await expect(step.locator('[data-testid=tip-step-change] button')).toHaveAttribute('aria-pressed', 'true');
