@@ -2,6 +2,7 @@
 // `templates/invoice/invoice.html`, same layout): the issuer and the document block (title by kind,
 // «Copy» on a reprint, number, date and, when it differs, the operation date), «Bill to», the lines, the
 // breakdown with its bases, the totals and the note of what it rectifies — in the page's language.
+import { PaperQrImage } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
 import { mountInvoice } from '../__tests__/mount-invoice';
@@ -132,7 +133,11 @@ describe('InvoicePaper', () => {
     const qr = s.find('invoice-paper-qr');
     expect(qr.text()).toContain('QR tributario:');
     expect(qr.text()).toContain('VERI*FACTU');
-    expect(qr.find('img').attributes('src')).toBe('data:image/svg+xml;base64,PHN2Zy8+');
+    // Drawn by the ticket's piece, PaperQrImage, whose test in @erplora/ui measures it against the AEAT's 30 to 40 mm.
+    expect(qr.findComponent(PaperQrImage).props()).toEqual({
+      src: 'data:image/svg+xml;base64,PHN2Zy8+',
+      alt: 'https://prewww2.aeat.es/wlpl/TIKE-CONT/ValidarQR?nif=B12345674',
+    });
     // The QR is the first thing of the sheet, as on the server's paper.
     expect(s.wrapper.find('[data-testid="invoice-paper"]').element.firstElementChild?.getAttribute('data-testid')).toBe('invoice-paper-qr');
   });

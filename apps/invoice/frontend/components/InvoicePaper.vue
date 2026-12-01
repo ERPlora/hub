@@ -7,6 +7,7 @@
 // note of what it rectifies — in the page's language. Every figure is the server's. With its VeriFactu record
 // (VERIFACTU-F19), the record's QR on top, as on the server's paper, with the AEAT's own Spanish words («QR
 // tributario:», «VERI*FACTU»; Orden HAC/1177/2024, art. 21).
+import { PaperQrImage } from '@erplora/ui/components';
 import { computed } from 'vue';
 
 import { useLocale, useT } from '../composables/useT';
@@ -71,10 +72,11 @@ const note = computed(() => documentNote(props.invoice, t));
       data-testid="invoice-paper-qr"
     >
       <div>QR tributario:</div>
-      <img
+      <PaperQrImage
+        class="invoice-paper__qr-image"
         :src="record.qr_svg"
         :alt="record.qr_url"
-      >
+      />
       <div class="invoice-paper__qr-mode">
         VERI*FACTU
       </div>
@@ -288,10 +290,7 @@ const note = computed(() => documentNote(props.invoice, t));
   text-align: center;
   font-size: 9px;
 }
-.invoice-paper__qr img {
-  display: block;
-  width: 32mm;
-  height: 32mm;
+.invoice-paper__qr-image {
   margin: 1mm auto;
 }
 .invoice-paper__qr-mode {
