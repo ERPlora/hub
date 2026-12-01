@@ -3,31 +3,17 @@
 // suggestion that comes chosen as their screens say them, a professional's colour beside its swatch as her form paints
 // it, a table set aside without the reference the assistant makes up for it, and a change of when an automation starts
 // as the list says it. Each card is cancelled: nothing changes.
-import { copyFileSync } from 'node:fs';
-
 import { expect, type Page, test } from '@playwright/test';
 
-import { VIEWPORTS } from './assistant-card-helpers';
-import { askForACard, cancel, captureStill, card, leave, openPanelInSpanish, signedInWith } from './assistant-panel';
-import { horizontalOverflow, shot } from './helpers';
+import { seenAtEachSize as seen } from './assistant-card-helpers';
+import { askForACard, card, leave, openPanelInSpanish, signedInWith } from './assistant-panel';
 import { panelSpec } from './provider-helpers';
 
 panelSpec();
 
 const KEY = 'FIX-HUB-2654-CARD-SHOWN-NAMES';
 
-/** The card at each size, whole and without a horizontal scroll, saved as `name`; also in the run's own output. */
-async function seenAtEachSize(page: Page, line: RegExp, name: string): Promise<void> {
-  for (const vp of VIEWPORTS) {
-    await page.setViewportSize({ width: vp.width, height: vp.height });
-    await expect(card(page)).toContainText(line);
-    expect(await horizontalOverflow(page)).toBe(0);
-    await captureStill(page, `${KEY}-${name}-${vp.label}`);
-    copyFileSync(shot(`${KEY}-${name}-${vp.label}`), test.info().outputPath(`${KEY}-${name}-${vp.label}.png`));
-  }
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await cancel(page);
-}
+const seenAtEachSize = (page: Page, line: RegExp, name: string): Promise<void> => seen(page, line, KEY, name);
 
 async function askedFor(page: Page, tool: string, data: Record<string, unknown>): Promise<void> {
   await askForACard(page, `E2E-ASK ${tool} ${JSON.stringify(data)}`);
