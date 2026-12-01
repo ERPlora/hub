@@ -8,7 +8,7 @@ from live.operations import operation
 
 from apps.appointment import events
 from apps.appointment.models.appointments import Appointment
-from apps.appointment.queries.booking import resolve_services
+from apps.appointment.queries.booking import margin_of, resolve_services
 from apps.appointment.queries.reads import APPOINTMENT_NOT_FOUND, MOVABLE, find_appointment, load_detail
 from apps.appointment.schemas.appointments import AppointmentIdIn, AppointmentOut, AppointmentRefIn
 from apps.appointment.schemas.changes import BulkDeletedOut, BulkDeleteIn
@@ -158,4 +158,6 @@ def _refuse_unless_restorable(ctx: OperationContext, appointment: Appointment) -
         return
     services = resolve_services([ServiceRefIn(service_id=line.service_id) for line in appointment.lines.all()])
     member = _member_for_booking(ctx, appointment.staff_id, None, services) if appointment.staff_id else None
-    _judge(ctx, member, appointment.start, appointment.end, customer=True, confirm_overlap=False)
+    _judge(
+        ctx, member, appointment.start, appointment.end, customer=True, confirm_overlap=False, margin=margin_of(services)
+    )

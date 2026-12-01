@@ -4,10 +4,12 @@ import re
 from pathlib import Path
 
 from django.conf import settings
+from django.db.models import Q
+from django.utils import translation
 
-from base.models.locations import Location
+from base.models.locations import DEFAULT_LOCATION_LABEL, Location
 from base.tenancy.tests.business import HUB_DB, in_business_a
-from base.text_search import contains_text
+from base.text_search import contains_text, shown_text
 
 __all__ = ["in_business_a"]
 
@@ -50,6 +52,26 @@ def test_the_wildcards_of_like_are_searched_as_themselves():
     Location.objects.create(name="Bar 500")
     assert found("50%", "name") == ["Bar 50%"]
     assert found("_", "name") == []
+
+
+@HUB_DB
+def test_a_text_shown_otherwise_is_searched_and_sorted_as_it_is_shown():
+    Location.objects.create(name="Bar")
+    Location.objects.create(name="Garden")
+    shown = shown_text("name", [(Q(name="Bar"), "Zinc counter")])
+    rows = Location.objects.exclude(is_default=True).annotate(shown=shown)
+    assert sorted(rows.filter(contains_text("counter", "shown")).values_list("name", flat=True)) == ["Bar"]
+    assert sorted(rows.filter(contains_text("garden", "shown")).values_list("name", flat=True)) == ["Garden"]
+    assert list(rows.order_by("shown").values_list("name", flat=True)) == ["Garden", "Bar"]
+
+
+@HUB_DB
+def test_a_text_shown_otherwise_reads_in_the_language_active_when_it_is_built():
+    Location.objects.create(name="Shop")
+    with translation.override("es"):
+        shown = shown_text("name", [(Q(name="Shop"), DEFAULT_LOCATION_LABEL)])
+    rows = Location.objects.filter(name="Shop").annotate(shown=shown)
+    assert list(rows.values_list("shown", flat=True)) == ["Principal"]
 
 
 def test_no_substring_search_of_the_hub_distinguishes_accents():

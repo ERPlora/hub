@@ -30,6 +30,16 @@ export async function flowShots(page: Page, flow: string, ready: (page: Page) =>
  *  copy of the same dialog. */
 export const openDialog = (page: Page, testid: string): Locator => page.locator(`ion-modal[data-testid=${testid}]:not(.overlay-hidden)`);
 
+/** «New manual invoice», opened from the «+» of Invoices on a desktop-sized window (INVOICE-F03). */
+export async function openManualInvoice(page: Page): Promise<Locator> {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await login(page, A, '/invoice/invoices');
+  await shown(page).locator('[data-testid=invoice-list-add]').click();
+  const dialog = openDialog(page, 'invoice-create');
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+
 /** Ids of the documents a spec issued (to clean up whatever their names say). */
 export const issuedIds = new Set<string>();
 /** The issuer this run had to set up (it is removed after); `false` while it found one. */

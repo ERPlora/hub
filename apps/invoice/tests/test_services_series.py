@@ -50,6 +50,34 @@ def test_a_new_year_opens_its_series_inheriting_the_last_ones_and_starts_again(
     )
 
 
+def test_a_series_of_the_business_opens_the_new_year_on_its_first_invoice_after_another_series_has(
+    issuer, monkeypatch
+):
+    # The «Series» select offers it in January with last year's row only: issuing in it must open its year.
+    run(
+        "invoice.series.create",
+        {
+            "code": "DEV",
+            "invoice_type": "F1",
+            "year": 2026,
+            "name": "Devoluciones",
+            "prefix": "D",
+            "format": "{prefix}{year}/{seq:03d}",
+        },
+    )
+    at(monkeypatch, dt.datetime(2027, 1, 15, 10, 0, tzinfo=MADRID))
+    assert manual("FACT").year == 2027
+    invoice = manual("DEV")
+    assert (invoice.number, invoice.year) == ("D2027/001", 2027)
+    born = InvoiceSeries.objects.get(code="DEV", year=2027)
+    assert (born.name, born.invoice_type, born.prefix, born.is_active) == (
+        "Devoluciones",
+        "F1",
+        "D",
+        True,
+    )
+
+
 def test_a_series_continues_the_numbering_of_another_system(issuer, today):
     run(
         "invoice.series.create",

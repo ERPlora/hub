@@ -270,6 +270,10 @@ ninguna PR ni ningún despliegue. El SaaS hace lo mismo con su `nightly.yml`.
   job, así que cada job de la matriz corre su parte (`--shard <i>/<n>` de Playwright, por fichero de spec) en una pila
   propia, con un tope de Playwright por debajo del del job para que el trozo escriba su informe y limpie. `max-parallel`
   deja máquinas de la cuenta libres para los pushes que entran mientras tanto.
+- **En la hora de los negocios**: los runners están en UTC y los negocios de prueba en `Europe/Madrid`, así que
+  `playwright.config.ts` fija esa zona para el navegador (`timezoneId`) y para el propio proceso de las specs (`TZ`),
+  como en un equipo de aquí: con el navegador en UTC, la Agenda avisaba de que el dispositivo estaba en otra zona y su
+  barra crecía. Una spec sobre un dispositivo en otra zona pone su propio `timezoneId`.
 - **Un informe para todos**: el job `report` junta el informe JSON de cada trozo y corre `scripts/e2e_report.py` una
   vez, con el enlace de la ejecución. Solo escribe en la issue desde `main`; lanzada a mano desde otra rama
   (`workflow_dispatch`), lo dice en su registro y no toca la issue.

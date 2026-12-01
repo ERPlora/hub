@@ -27,7 +27,7 @@ from apps.inventory.schemas.fields import (
     UnitCode,
     _text,
 )
-from apps.tax.schemas.references import A_TAX_CATEGORY
+from apps.tax.schemas.references import A_TAX_CATEGORY, ITS_TAX_CATEGORY
 from base.allergens import AllergensIn, AllergensOut, AllergensPatchIn
 from base.recovery import ImageInCopyIn
 from base.schemas.assistant import per_unit
@@ -269,7 +269,7 @@ class ProductOut(AllergensOut):
     price_quantity: Decimal = Field(description="Quantity the price refers to.")
     pricing_unit: UnitCode = Field(description="Unit the price refers to.")
     tax_category_id: UUID | None = Field(description="Its tax category.")
-    tax_category_key: str | None = Field(description="Key of its tax category.")
+    tax_category_key: str | None = Field(description="Key of its tax category.", json_schema_extra=ITS_TAX_CATEGORY)
     needs_tax_setup: bool = Field(
         description="True: no tax category, it cannot be sold until it has one."
     )
@@ -312,7 +312,7 @@ class SaleProductOut(AllergensOut):
     )
     cost: ProductCost
     tax_category_id: UUID | None = Field(description="Its tax category.")
-    tax_category_key: str | None = Field(description="Key of its tax category.")
+    tax_category_key: str | None = Field(description="Key of its tax category.", json_schema_extra=ITS_TAX_CATEGORY)
     needs_tax_setup: bool = Field(
         description="True: it cannot be sold until it has a tax category."
     )

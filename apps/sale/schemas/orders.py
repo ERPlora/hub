@@ -42,6 +42,7 @@ from apps.sale.schemas.lines import (
     ServiceLineFields,
     ServiceLineIn,
 )
+from apps.tax.schemas.references import ITS_TAX_CATEGORY
 from base.allergens import AllergyInDishOut, AllergyOut
 
 SERVED_BY = (
@@ -241,14 +242,16 @@ class ModifierPickOut(Schema):
     name: str = Field(description="Its name, as the receipt prints it.")
     kitchen_name: str = Field(description="What the kitchen reads.")
     price_delta: int = Field(description="Its supplement in cents, frozen when it was ordered.", json_schema_extra={"money": True})
-    tax_category_key: str | None = Field(description="Its own tax category; null = the dish's.")
+    tax_category_key: str | None = Field(
+        description="Its own tax category; null = the dish's.", json_schema_extra=ITS_TAX_CATEGORY
+    )
     own_line: bool = Field(description="True: charged on a child line of its own (another tax category).")
 
 
 class ModifierLineOut(Schema):
     option_id: UUID = Field(description="The option charged on a line of its own.")
     name: str = Field(description="Its name.")
-    tax_category_key: str = Field(description="Its tax category: the child line's.")
+    tax_category_key: str = Field(description="Its tax category: the child line's.", json_schema_extra=ITS_TAX_CATEGORY)
     unit_price: int = Field(description="Its price in cents, frozen when it was ordered.", json_schema_extra={"money": True})
     quantity: int = Field(description="How many per unit of the dish.")
 
@@ -262,7 +265,9 @@ class ComboDishOut(AllergyInDishOut):
     is_service: bool = Field(description="A service product never moves stock.")
     quantity: int = Field(description="Picks of it in one menu.")
     price_delta: int = Field(description="Its supplement in cents, frozen when it was ordered.", json_schema_extra={"money": True})
-    tax_category_key: str | None = Field(description="Its tax category when the menu is split.")
+    tax_category_key: str | None = Field(
+        description="Its tax category when the menu is split.", json_schema_extra=ITS_TAX_CATEGORY
+    )
     amount: int | None = Field(description="Its part of one menu's amount, in cents, when the menu is split.", json_schema_extra={"money": True})
     modifiers: list[str] = Field(description="The options of Modifiers chosen for it, by name, in the order chosen.")
 
@@ -294,7 +299,7 @@ class OrderLineOut(AllergyOut):
     )
     price_quantity: Decimal = Field(description="Quantity the price refers to.")
     pricing_unit: str = Field(description="Unit the price refers to.")
-    tax_category_key: str = Field(description="Its tax category.")
+    tax_category_key: str = Field(description="Its tax category.", json_schema_extra=ITS_TAX_CATEGORY)
     discount_percent: Decimal = Field(description="Line discount in %.")
     discount_approved: bool = Field(
         description="A manager approved a discount over the cap."
