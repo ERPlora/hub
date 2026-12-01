@@ -13,6 +13,7 @@ import { computed, shallowRef } from 'vue';
 
 import PageNotices from '../components/PageNotices.vue';
 import DiagnosticRouteRow from '../components/DiagnosticRouteRow.vue';
+import ReasonsNotice from '../components/ReasonsNotice.vue';
 import SettingsSendingRoute from '../components/SettingsSendingRoute.vue';
 import { useLocale, useT } from '../composables/useT';
 import { environmentTone } from '../lib/record';
@@ -204,21 +205,13 @@ const yesNo = (value: boolean | null) => (value === null ? t('verifactu.settings
           >
             {{ $t('verifactu.settings.certificateRequired') }}
           </InlineFeedback>
-          <InlineFeedback
+          <ReasonsNotice
             v-if="visibleLiveBlockers.length && !outsideSpain"
             tone="warning"
+            :intro="$t('verifactu.settings.cannotGoLive')"
+            :reasons="visibleLiveBlockers"
             data-testid="verifactu-settings-live-blockers"
-          >
-            {{ $t('verifactu.settings.cannotGoLive') }}
-            <ul class="verifactu-settings__reasons">
-              <li
-                v-for="reason in visibleLiveBlockers"
-                :key="reason.code"
-              >
-                {{ reason.message }}
-              </li>
-            </ul>
-          </InlineFeedback>
+          />
           <ion-button
             v-if="canConfigure"
             color="danger"
@@ -230,31 +223,20 @@ const yesNo = (value: boolean | null) => (value === null ? t('verifactu.settings
           </ion-button>
         </template>
         <template v-else>
-          <InlineFeedback
+          <ReasonsNotice
             v-if="visibleIssueBlocker"
             tone="danger"
+            :intro="$t('verifactu.settings.issueBlocked')"
+            :reasons="[visibleIssueBlocker]"
             data-testid="verifactu-settings-issue-blocked"
-          >
-            {{ $t('verifactu.settings.issueBlocked') }}
-            <ul class="verifactu-settings__reasons">
-              <li>{{ visibleIssueBlocker.message }}</li>
-            </ul>
-          </InlineFeedback>
-          <InlineFeedback
+          />
+          <ReasonsNotice
             v-if="visibleReasons.length && !outsideSpain"
             tone="warning"
+            :intro="$t('verifactu.settings.waiting')"
+            :reasons="visibleReasons"
             data-testid="verifactu-settings-waiting"
-          >
-            {{ $t('verifactu.settings.waiting') }}
-            <ul class="verifactu-settings__reasons">
-              <li
-                v-for="reason in visibleReasons"
-                :key="reason.code"
-              >
-                {{ reason.message }}
-              </li>
-            </ul>
-          </InlineFeedback>
+          />
           <template v-if="config.can_go_back">
             <p class="verifactu-settings__hint">
               {{ $t('verifactu.settings.backHint') }}
@@ -324,22 +306,19 @@ const yesNo = (value: boolean | null) => (value === null ? t('verifactu.settings
             <dt>{{ $t('verifactu.settings.routeReady') }}</dt>
             <dd>{{ yesNo(result.route_ready) }}</dd>
           </dl>
-          <InlineFeedback :tone="result.can_send ? 'success' : 'warning'">
-            <template v-if="result.can_send">
-              {{ $t('verifactu.settings.canSend') }}
-            </template>
-            <template v-else>
-              {{ $t('verifactu.settings.cannotSend') }}
-              <ul class="verifactu-settings__reasons">
-                <li
-                  v-for="reason in visibleDiagnosticReasons"
-                  :key="reason.code"
-                >
-                  {{ reason.message }}
-                </li>
-              </ul>
-            </template>
+          <InlineFeedback
+            v-if="result.can_send"
+            tone="success"
+          >
+            {{ $t('verifactu.settings.canSend') }}
           </InlineFeedback>
+          <ReasonsNotice
+            v-else
+            tone="warning"
+            :intro="$t('verifactu.settings.cannotSend')"
+            :reasons="visibleDiagnosticReasons"
+            data-testid="verifactu-settings-result-reasons"
+          />
         </div>
         <p
           v-else
@@ -433,10 +412,6 @@ const yesNo = (value: boolean | null) => (value === null ? t('verifactu.settings
   font-family: ui-monospace, monospace;
   font-size: 0.8rem;
   word-break: break-all;
-}
-.verifactu-settings__reasons {
-  margin: 0.25rem 0 0;
-  padding-inline-start: 1.1rem;
 }
 /* As the old screen on a desk: «Sending» and the declaration on the left, «Live test» on the right. */
 @media (min-width: 992px) {

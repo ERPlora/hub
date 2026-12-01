@@ -117,6 +117,27 @@ describe('SettingsPage', () => {
     expect(sending.find('verifactu-settings-issue-blocked').exists()).toBe(false);
   });
 
+  // The theme's reset takes the bullet off every list: each notice that lists reasons is a running text (`ep-prose`),
+  // or its reasons read as loose lines with no telling where one ends and the next begins.
+  it('lists the reasons of each of its notices with a bullet per reason', async () => {
+    const testing = await setup({ live_blockers: [NOT_APPROVED, NOT_ACTIVE] });
+    testing.answer(200, DIAGNOSTIC);
+    await click(testing.find('verifactu-settings-test').element);
+    const live = await setup({ environment: 'production', can_go_back: false, issue_blocker: NOT_APPROVED, reasons: [GATEWAY, NOT_ACTIVE] });
+    const notices = [
+      [testing, 'verifactu-settings-live-blockers', 2],
+      [testing, 'verifactu-settings-result-reasons', 1],
+      [live, 'verifactu-settings-issue-blocked', 1],
+      [live, 'verifactu-settings-waiting', 2],
+    ] as const;
+    for (const [s, testid, reasons] of notices) {
+      const notice = s.find(testid);
+      expect(notice.exists(), testid).toBe(true);
+      expect(notice.classes(), testid).toContain('ep-prose');
+      expect(notice.findAll('ul > li'), testid).toHaveLength(reasons);
+    }
+  });
+
   it('in production it goes back to testing until the first production record, then never', async () => {
     const live = await setup({ environment: 'production', production_since: '2026-10-14T10:00:00Z' });
     expect(live.find('verifactu-settings-back').exists()).toBe(true);
