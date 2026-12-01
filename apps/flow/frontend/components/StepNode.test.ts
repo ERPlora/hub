@@ -264,4 +264,24 @@ describe('StepNode', () => {
     });
     expect(m.wrapper.findComponent(AssistantStepPanel).props('fixedByApp')).toEqual(fixedByApp);
   });
+
+  it('the × of every kind of step and of an optional datum is only its icon, named and titled on hover (hub#2683)', async () => {
+    const steps: Step[] = [
+      { id: 's1', kind: 'delay', seconds: 60 },
+      { id: 's1', kind: 'condition', when: {} },
+      { id: 's1', kind: 'http', method: 'POST', url: 'https://api.example.com', headers: {}, body: '', timeout: 10, on_error: 'stop' },
+      { id: 's1', kind: 'ask', title: 'Refund?', details: '', role: '', hours: 72, on_no: 'stop', on_timeout: 'no' },
+      { id: 's1', kind: 'assistant', prompt: 'Help', tools: [], mode: 'ask', max_rounds: 6 },
+      { id: 's1', kind: 'command', operation: 'task.task.create', params: { title: 'Hi', priority: 'high' } },
+    ];
+    for (const step of steps) {
+      const s = await setup(step);
+      const remove = s.find('flow-step-remove-s1');
+      expect([remove.text(), remove.attributes('aria-label'), remove.attributes('title')], step.kind).toEqual(['', 'Remove this step', 'Remove this step']);
+      await click(remove.element);
+      expect(s.wrapper.emitted('remove'), step.kind).toHaveLength(1);
+    }
+    const unparam = (await setup(steps[5])).find('flow-step-unparam-s1-priority');
+    expect([unparam.text(), unparam.attributes('aria-label'), unparam.attributes('title')]).toEqual(['', 'Remove this information', 'Remove this information']);
+  });
 });

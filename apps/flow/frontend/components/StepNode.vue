@@ -28,6 +28,7 @@ import AssistantStepTitle from './AssistantStepTitle.vue';
 import ConditionRows from './ConditionRows.vue';
 import HttpStepPanel from './HttpStepPanel.vue';
 import MessageStepPanel from './MessageStepPanel.vue';
+import RemoveButton from './RemoveButton.vue';
 import StepOptions from './StepOptions.vue';
 import ValueBox from './ValueBox.vue';
 
@@ -198,15 +199,11 @@ const summary = computed(() => {
         >
           {{ title }}
         </button>
-        <button
-          type="button"
-          class="flow-icon-btn"
-          :aria-label="$t('flow.steps.remove')"
+        <RemoveButton
+          :label="$t('flow.steps.remove')"
           :data-testid="`flow-step-remove-${id}`"
           @click="emit('remove')"
-        >
-          <HubIcon name="ion:close-outline" />
-        </button>
+        />
       </div>
       <span
         v-if="summary && !open"
@@ -280,15 +277,11 @@ const summary = computed(() => {
         >
           <span><strong>{{ $t('flow.steps.guard') }}</strong> {{ title }}</span>
         </button>
-        <button
-          type="button"
-          class="flow-icon-btn"
-          :aria-label="$t('flow.steps.remove')"
+        <RemoveButton
+          :label="$t('flow.steps.remove')"
           :data-testid="`flow-step-remove-${id}`"
           @click="emit('remove')"
-        >
-          <HubIcon name="ion:close-outline" />
-        </button>
+        />
       </div>
       <div
         v-if="open"
@@ -338,15 +331,11 @@ const summary = computed(() => {
             :data-testid="`flow-step-summary-${id}`"
           >{{ summary }}</span>
         </button>
-        <button
-          type="button"
-          class="flow-icon-btn"
-          :aria-label="$t('flow.steps.remove')"
+        <RemoveButton
+          :label="$t('flow.steps.remove')"
           :data-testid="`flow-step-remove-${id}`"
           @click="emit('remove')"
-        >
-          <HubIcon name="ion:close-outline" />
-        </button>
+        />
       </div>
       <div
         v-if="open"
@@ -399,15 +388,11 @@ const summary = computed(() => {
             :data-testid="`flow-step-summary-${id}`"
           >{{ summary }}</span>
         </button>
-        <button
-          type="button"
-          class="flow-icon-btn"
-          :aria-label="$t('flow.steps.remove')"
+        <RemoveButton
+          :label="$t('flow.steps.remove')"
           :data-testid="`flow-step-remove-${id}`"
           @click="emit('remove')"
-        >
-          <HubIcon name="ion:close-outline" />
-        </button>
+        />
       </div>
       <div
         v-if="open"
@@ -460,15 +445,11 @@ const summary = computed(() => {
             :data-testid="`flow-step-summary-${id}`"
           >{{ summary }}</span>
         </button>
-        <button
-          type="button"
-          class="flow-icon-btn"
-          :aria-label="$t('flow.steps.remove')"
+        <RemoveButton
+          :label="$t('flow.steps.remove')"
           :data-testid="`flow-step-remove-${id}`"
           @click="emit('remove')"
-        >
-          <HubIcon name="ion:close-outline" />
-        </button>
+        />
       </div>
       <div
         v-if="open"
@@ -523,15 +504,11 @@ const summary = computed(() => {
             :data-testid="`flow-step-summary-${id}`"
           >{{ summary }}</span>
         </button>
-        <button
-          type="button"
-          class="flow-icon-btn"
-          :aria-label="$t('flow.steps.remove')"
+        <RemoveButton
+          :label="$t('flow.steps.remove')"
           :data-testid="`flow-step-remove-${id}`"
           @click="emit('remove')"
-        >
-          <HubIcon name="ion:close-outline" />
-        </button>
+        />
       </div>
       <div
         v-if="open"
@@ -602,16 +579,12 @@ const summary = computed(() => {
               :pick="pick"
               @update:model-value="setParam(field.name, $event)"
             />
-            <button
+            <RemoveButton
               v-if="!field.required"
-              type="button"
-              class="flow-icon-btn"
-              :aria-label="$t('flow.steps.removeInfo')"
+              :label="$t('flow.steps.removeInfo')"
               :data-testid="`flow-step-unparam-${id}-${field.name}`"
               @click="removeParam(field.name)"
-            >
-              <HubIcon name="ion:close-outline" />
-            </button>
+            />
           </div>
           <IonSelect
             v-if="addable.length"

@@ -32,6 +32,11 @@ describe('ValueBox', () => {
     expect(s.emitted()).toEqual([10000]);
   });
 
+  it('«Insert data» is its «+» alone, named and titled on hover (hub#2683)', async () => {
+    const insert = (await setup('')).find('vb-insert');
+    expect([insert.text(), insert.attributes('aria-label'), insert.attributes('title')]).toEqual(['', 'Insert data', 'Insert data']);
+  });
+
   it('«Insert data» adds the picked datum: alone it keeps its type, with text it makes a sentence', async () => {
     const alone = await setup('');
     await click(alone.find('vb-insert').element);

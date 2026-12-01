@@ -184,6 +184,7 @@ const attentionText = computed(() => phrasing.value.t('flow.history.stopped', { 
           type="button"
           class="flow-history__icon"
           :aria-label="$t('flow.history.showSteps')"
+          :title="$t('flow.history.showSteps')"
           :aria-expanded="open.has(run.id) ? 'true' : 'false'"
           :data-testid="`flow-run-toggle-${run.id}`"
           @click="toggle(run.id)"

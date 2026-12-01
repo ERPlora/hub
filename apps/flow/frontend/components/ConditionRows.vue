@@ -19,6 +19,7 @@ import { isPath } from '../lib/paths';
 import { pathLabel } from '../lib/phrasing';
 import type { CatalogOut } from '../operations/catalog';
 import type { Condition, Operator, Step } from '../operations/document';
+import InsertButton from './InsertButton.vue';
 
 const props = defineProps<{
   modelValue: Condition | undefined;
@@ -222,15 +223,12 @@ const locked = (row: ConditionRow): boolean => !!row.path && !!props.lockedBy?.p
           mode="md"
           @ion-input="setText(index, String($event.detail.value ?? ''))"
         />
-        <button
+        <InsertButton
           v-if="pick && !asksYesNo(row) && row.op !== 'in'"
-          type="button"
           class="flow-conditions__insert"
           :data-testid="`${testid}-insert-${index}`"
           @click="insert(index)"
-        >
-          <HubIcon name="ion:add-outline" />{{ $t('flow.steps.insert') }}
-        </button>
+        />
         <span
           v-if="row.op === 'in'"
           class="flow-conditions__hint"
@@ -312,8 +310,7 @@ const locked = (row: ConditionRow): boolean => !!row.path && !!props.lockedBy?.p
   font-weight: 600;
   overflow-wrap: anywhere;
 }
-.flow-conditions__unpill,
-.flow-conditions__insert {
+.flow-conditions__unpill {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
@@ -331,9 +328,6 @@ const locked = (row: ConditionRow): boolean => !!row.path && !!props.lockedBy?.p
 }
 .flow-conditions__insert {
   align-self: flex-start;
-  font-size: 0.82rem;
-  color: var(--ion-color-primary);
-  padding: 0 0.2rem;
 }
 .flow-conditions__hint {
   font-size: 0.78rem;
