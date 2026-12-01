@@ -294,8 +294,8 @@ def assistant_turn(ctx: OperationContext, data: AssistantTurnIn) -> dict:
     last = rounds >= shared.MAX_ROUNDS
     with _assistant_switched(ctx, executed) as switched:
         tools = assistant.tools.catalog(ctx) if switched else tools
-        offered, off = _assistant_offer(ctx, tools, still_open, last=last, switched=switched)
-        text = _assistant_instructions(ctx, business, offered, setup=data.setup, off=off)
+        offered, unavailable = _assistant_offer(ctx, tools, still_open, last=last, switched=switched)
+        text = _assistant_instructions(ctx, business, offered, setup=data.setup, unavailable=unavailable)
     stop = "assistant.too_many_steps" if rounds > shared.MAX_ROUNDS + 1 else ""
     return {
         # A file for a tool goes to the gateway by its name alone: the model never reads it.
@@ -335,8 +335,9 @@ def _assistant_switched(ctx: OperationContext, executed: list[dict]) -> Iterator
 
 def _assistant_offer(ctx: OperationContext, tools: dict, still_open: list, *, last: bool, switched: bool) -> tuple:
     """What the round offers: the tools of what was asked in the request still open, by relevance, with the switch for
-    the apps not on it names, and those apps (``assistant.apps_not_on``); none of them right after an app went on or
-    off (``switched``: what is on was just decided), and nothing on the last round."""
+    the apps not on it names; and what the model hears of what was asked that the person cannot do here: those apps
+    (``assistant.apps_not_on``), none of them right after an app went on or off (``switched``: what is on was just
+    decided), and the actions their role does not let them do (``assistant.not_theirs``). Nothing on the last round."""
     if last:
         return [], []
     words = _assistant_asked(still_open)
@@ -344,15 +345,19 @@ def _assistant_offer(ctx: OperationContext, tools: dict, still_open: list, *, la
     searched = shared.searched(still_open, get_operation(assistant.relevance.FIND_TOOLS))
     off = [] if switched else assistant.apps_not_on.named(ctx, words, searched)
     offered = assistant.relevance.relevant(tools, words, ctx.language, searched=searched)
-    return assistant.apps_not_on.with_switch(offered, tools, off), off
+    refused = assistant.not_theirs.named(ctx, tools, words, searched)
+    said = [assistant.apps_not_on.said(ctx, off), assistant.not_theirs.said(ctx, refused)]
+    return assistant.apps_not_on.with_switch(offered, tools, off), [block for block in said if block]
 
 
-def _assistant_instructions(ctx: OperationContext, business: dict, offered: list, *, setup: bool, off: list) -> str:
+def _assistant_instructions(
+    ctx: OperationContext, business: dict, offered: list, *, setup: bool, unavailable: list[str]
+) -> str:
     """The model's instructions for this round, with what it knows of the business (``assistant.business_facts``):
-    to search before it says something cannot be done when the round offers the search (``prompt.SEARCH_FIRST``), the
-    apps not on that what was asked names (``off``), the checklist, read again, in ``setup``, ``LAST_ROUND`` on the last
-    round of the request, the one that offers no tool, and last of all the language of everything it writes
-    (``prompt.language_rule``)."""
+    to search before it says something cannot be done when the round offers the search (``prompt.SEARCH_FIRST``), what
+    was asked that the person cannot do here (``unavailable``, ``_assistant_offer``), the checklist, read again, in
+    ``setup``, ``LAST_ROUND`` on the last round of the request, the one that offers no tool, and last of all the language
+    of everything it writes (``prompt.language_rule``)."""
     apps = assistant.tools.active_apps(ctx.scope)
     held = queries.roles.signed_in_role_held(ctx)
     text = assistant.prompt.instructions(
@@ -371,8 +376,8 @@ def _assistant_instructions(ctx: OperationContext, business: dict, offered: list
     if any(op.name == assistant.relevance.FIND_TOOLS for op in offered):
         text += "\n" + assistant.prompt.SEARCH_FIRST
     text += "\n\n" + assistant.business_facts.block(ctx, business, apps, now=timezone.now())
-    if off:
-        text += "\n\n" + assistant.apps_not_on.said(ctx, off)
+    for said in unavailable:
+        text += "\n\n" + said
     if setup:
         text += "\n\n" + assistant.prompt.setup_block(_assistant_read(ctx, "base.setup.status"))
     if not offered:
