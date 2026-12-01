@@ -22,9 +22,11 @@ describe('refusedToPlay', () => {
     expect(await refusedToPlay(answer(PLAYER, 200, botCheck))).toBe(true);
   });
 
-  it('reads any other answer that does not play as a refusal', async () => {
-    expect(await refusedToPlay(answer(PLAYER, 200, { playabilityStatus: { status: 'UNPLAYABLE' } }))).toBe(true);
-    expect(await refusedToPlay(answer(PLAYER, 200, { playabilityStatus: { status: 'ERROR' } }))).toBe(true);
+  it('does not read a video that cannot play anywhere as a refusal: a deleted or unembeddable video must fail the spec', async () => {
+    const deleted = { playabilityStatus: { status: 'ERROR', reason: 'Video unavailable' } };
+    const unembeddable = { playabilityStatus: { status: 'UNPLAYABLE', reason: 'Playback on other websites has been disabled' } };
+    expect(await refusedToPlay(answer(PLAYER, 200, deleted))).toBe(false);
+    expect(await refusedToPlay(answer(PLAYER, 200, unembeddable))).toBe(false);
   });
 
   it('reads a video that plays as no refusal', async () => {
