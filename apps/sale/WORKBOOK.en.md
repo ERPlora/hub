@@ -1499,31 +1499,32 @@ Services active, "Services" does not show in the strip and "All" shows and count
 Involved: SERVICE-F09, SERVICE-F03, SERVICE-F31, APPOINTMENT-F17
 
 ### SALE-F39 Charge with what another app adds (the tip)
-<!-- from WORKBOOK.md sha256:ac7973924cb8 -->
+<!-- from WORKBOOK.md sha256:1bd79c97485e -->
 Status: done
 Vertical: common
 Actor: employee, manager
 Screen: Charge, Sale document
 Steps:
-1. With an app turned on that adds a step to the charge (today only Tips, with "Ask for a tip when charging"),
-   the **Charge** sheet paints its row between the amount and the payment methods (the Tips one, TIP-F02). The row
+1. With an app turned on that adds a step to the charge (today only Tips, with "Ask for a tip when charging"), the
+   **Charge** sheet paints its row between the amount and the payment methods (the "Tip" row of **Tips**). The row
    comes with the sheet: the payment methods and the keypad wait until the step has what it shows and do not move
    when it comes. With none, or if the business does not ask for the step (Tips without "Ask for a tip when
    charging"), the sheet is the usual one and the row never shows.
-2. What the step adds is charged together with the sale, but outside it: the big amount says "<total> +
-   <tip> tip"; by card, "Charge <total + tip> on the card terminal, then confirm." and the button "Charge
-   <total + tip>"; in cash, the amount tendered has to cover both and the change takes both off.
-   With "Split the payment" (SALE-F03), the row is that of the payment being taken: "Add this payment" takes what it
-   adds with it and the row starts again for the next one. Each payment in "Payments taken" says its own next to its
-   amount ("+ €0.75 tip"), "Remaining" counts only the sale, and the big amount and the button add up what was added
-   to every payment. A payment that is edited again goes back to the keypad without its own: it is chosen again.
-3. Charge. The **Sale document** opens: the ticket is the usual one (lines, VAT and total of the sale) and, in
-   the payment block, below "Tendered", the line "Tip <amount>" shows before the "Change": by card, "Card
-   <total + tip>" and "Tip <tip>"; in cash, "Cash <tendered>", "Tip <tip>" and "Change". The receipt printer's
-   paper says the same. Several payments with a tip add up to a single "Tip" line.
-4. The reprint from **Sales** (SALE-F29) is a copy: with "DUPLICATE", it says the same tip that was charged with the
-   sale, even if **Tips** later adjusts it, voids it or records another one on it (TIP-F03, TIP-F06): those figures
-   belong to Tips and do not change what was tendered or the change.
+2. What the step adds is charged together with the sale, but outside it: on a check of €18.50 with a €1.85 tip, the
+   big amount says "€18.50" and, below it, "+ €1.85 tip"; by card, "Charge €20.35 on the card terminal, then
+   confirm." and the button "Charge €20.35"; in cash, the amount tendered has to cover both and the change takes both
+   off.
+   With "Split the payment", the row is that of the payment being taken: "Add this payment" takes what it adds with
+   it and the row starts again for the next one. Each payment in "Payments taken" says its own next to its amount
+   ("+ €0.75 tip"), "Remaining" counts only the sale, and the big amount and the button add up what was added to every
+   payment. A payment that is edited again goes back to the keypad without its own: it is chosen again.
+3. Charge. The **Sale document** opens: the ticket is the usual one (lines, VAT and total of the sale) and, in the
+   payment block, below "Tendered", the tip's line shows before the "Change": by card, "Card €20.35" and "Tip
+   €1.85"; in cash, "Cash €25.00", "Tip €1.85" and "Change €4.65". The receipt printer's paper says the same. Several
+   payments with a tip add up to a single "Tip" line.
+4. The reprint from **Sales** is a copy: with "DUPLICATE", it says the same tip that was charged with the sale, even
+   if **Tips** later adjusts it, voids it or records another one on it: those figures belong to Tips and do not change
+   what was tendered or the change.
 In: the steps the active apps declare and what each one adds to each payment.
 Out: the sale with its base, its VAT and its total **without the tip**: the ticket, Invoicing's invoice and its
 VeriFactu record are the same as without it (INVOICE-F01), because a voluntary tip is not a price and carries no
@@ -1537,7 +1538,7 @@ charge the sale alone."; if the app is turned on but whoever charges has no perm
 permission to add anything to a charge, such as a tip: charge the sale alone.". If the step's app is turned off with the sheet open, the row goes away and it charges without
 it.
 If the sale is charged and the step cannot save its own, the sale stays charged and the sheet says the step's
-notice with "Retry" (TIP-F02); the retry uses the same attempt key and never charges twice (SALE-F06), and that
+notice with "Retry"; the retry uses the same attempt key and never charges twice, and that
 same key with another added amount is another charge: "That attempt key was already used for another charge. Open it
 again to charge this one.". In cash, what is tendered that does not cover the total plus what is added does not charge
 and says so over the keypad: "The amount tendered does not cover the total + €0.50 tip"; when splitting, such a cash

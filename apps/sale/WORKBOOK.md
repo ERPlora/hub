@@ -1445,24 +1445,25 @@ Actor: empleado, responsable
 Pantalla: Cobro, Documento de venta
 Pasos:
 1. Con una app encendida que añade un paso al cobro (hoy solo Propinas, con «Pedir propina al cobrar»), la hoja
-   **Cobro** pinta su fila entre el importe y los medios de pago (la de Propinas, TIP-F02). La fila llega con la hoja:
-   los medios de pago y el teclado esperan a que el paso tenga lo que enseña y no se mueven cuando llega. Sin ninguna, o
-   si el negocio no pide el paso (Propinas sin «Pedir propina al cobrar»), la hoja es la de siempre y la fila no sale
-   en ningún momento.
-2. Lo que el paso añade se cobra junto con la venta, pero fuera de ella: el importe grande dice «<total> + <propina>
-   de propina»; con tarjeta, «Cobra <total + propina> en el datáfono y confirma.» y el botón «Cobrar <total +
-   propina>»; en efectivo, lo entregado tiene que cubrir las dos cosas y el cambio las descuenta.
-   Con «Repartir el cobro» (SALE-F03), la fila es la del cobro que se está tomando: «Añadir este cobro» se lleva lo
-   que añade y la fila vuelve a empezar para el siguiente. Cada cobro de «Cobros tomados» dice lo suyo junto a su
-   importe («+ 0,75 € de propina»), «Restante» cuenta solo la venta, y el importe grande y el botón suman lo añadido
-   en todos los cobros. Un cobro que se vuelve a editar vuelve al teclado sin lo suyo: se elige otra vez.
+   **Cobro** pinta su fila entre el importe y los medios de pago (la fila «Propina» de **Propinas**). La fila llega con
+   la hoja: los medios de pago y el teclado esperan a que el paso tenga lo que enseña y no se mueven cuando llega. Sin
+   ninguna, o si el negocio no pide el paso (Propinas sin «Pedir propina al cobrar»), la hoja es la de siempre y la fila
+   no sale en ningún momento.
+2. Lo que el paso añade se cobra junto con la venta, pero fuera de ella: en una cuenta de 18,50 € con 1,85 € de
+   propina, el importe grande dice «18,50 €» y, debajo, «+ 1,85 € de propina»; con tarjeta, «Cobra 20,35 € en el
+   datáfono y confirma.» y el botón «Cobrar 20,35 €»; en efectivo, lo entregado tiene que cubrir las dos cosas y el
+   cambio las descuenta.
+   Con «Repartir el cobro», la fila es la del cobro que se está tomando: «Añadir este cobro» se lleva lo que añade y
+   la fila vuelve a empezar para el siguiente. Cada cobro de «Cobros tomados» dice lo suyo junto a su importe («+ 0,75 €
+   de propina»), «Restante» cuenta solo la venta, y el importe grande y el botón suman lo añadido en todos los cobros.
+   Un cobro que se vuelve a editar vuelve al teclado sin lo suyo: se elige otra vez.
 3. Cobra. Se abre el **Documento de venta**: el tique es el de siempre (líneas, IVA y total de la venta) y, en el
-   bloque del pago, debajo de «Entregado», sale la línea «Propina <importe>» antes del «Cambio»: con tarjeta, «Tarjeta
-   <total + propina>» y «Propina <propina>»; en efectivo, «Efectivo <entregado>», «Propina <propina>» y «Cambio». El
-   papel de la impresora de tiques dice lo mismo. Varios cobros con propina suman una sola línea «Propina».
-4. La reimpresión desde **Ventas** (SALE-F29) es una copia: con «DUPLICADO», dice la misma propina que se cobró con la
-   venta, aunque después **Propinas** la ajuste, la anule o anote otra sobre ella (TIP-F03, TIP-F06): esas cifras son
-   de Propinas y no cambian lo que se entregó ni el cambio.
+   bloque del pago, debajo de «Entregado», sale la línea de la propina antes del «Cambio»: con tarjeta, «Tarjeta
+   20,35 €» y «Propina 1,85 €»; en efectivo, «Efectivo 25,00 €», «Propina 1,85 €» y «Cambio 4,65 €». El papel de la
+   impresora de tiques dice lo mismo. Varios cobros con propina suman una sola línea «Propina».
+4. La reimpresión desde **Ventas** es una copia: con «DUPLICADO», dice la misma propina que se cobró con la venta,
+   aunque después **Propinas** la ajuste, la anule o anote otra sobre ella: esas cifras son de Propinas y no cambian
+   lo que se entregó ni el cambio.
 Entra: los pasos que declaran las apps activas y lo que cada uno añade a cada cobro.
 Sale: la venta con su base, su IVA y su total **sin la propina**: el tique, la factura de Facturación y su
 registro de VeriFactu son los mismos que sin ella (INVOICE-F01), porque la propina voluntaria no es precio y no
@@ -1475,7 +1476,7 @@ Si falla: sin ninguna app encendida que añada un paso al cobro de quien cobra, 
 venta.»; si la app está encendida pero quien cobra no tiene permiso para su paso, «No tienes permiso para añadir nada
 al cobro, como una propina: cobra solo la venta.». Si la app del paso se apaga con la hoja abierta, la fila desaparece y se cobra sin ella. Si la venta se
 cobra y el paso no consigue guardar lo suyo, la venta queda cobrada y la hoja dice el aviso del paso con
-«Reintentar» (TIP-F02); el reintento usa la misma clave del intento y no cobra dos veces (SALE-F06), y esa misma
+«Reintentar»; el reintento usa la misma clave del intento y no cobra dos veces, y esa misma
 clave con otro importe añadido es otro cobro: «Esa clave de intento ya se usó para otro cobro. Vuelve a abrir el
 cobro para cobrar este.». En efectivo, lo entregado que no cubre el total más lo añadido no cobra y lo dice encima del
 teclado: «Lo entregado no cubre el total + 0,50 € de propina»; al repartir, un cobro en efectivo así no se añade.
