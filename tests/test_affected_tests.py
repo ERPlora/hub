@@ -344,6 +344,12 @@ def test_a_test_outside_the_apps_that_reads_one_app_or_none_does_not_run_for_an_
     assert select(repo)[0] == {"paths": "apps/website", "shards": [1]}
 
 
+def test_a_module_outside_the_apps_that_walks_every_app_but_is_not_a_test_does_not_run(tmp_path):
+    repo = build(tmp_path, {"base/every_app.py": EVERY_APP["operations"], "tests/conftest.py": EVERY_APP["models"]})
+    commit(repo, "apps/website/services.py")
+    assert select(repo)[0] == {"paths": "apps/website", "shards": [1]}
+
+
 def test_the_tests_that_walk_every_app_do_not_run_when_the_branch_changes_no_app(tmp_path):
     repo = build(tmp_path, {**dict.fromkeys(READERS, A_TEST), "tests/test_every_app.py": EVERY_APP["operations"]})
     commit(repo, "tests/e2e/sale-pos.spec.ts")
