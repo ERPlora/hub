@@ -1887,7 +1887,9 @@ Pasos:
   5. La siguiente pantalla del otro dispositivo es **Acceso**, que arriba dice «Sesión abierta en otro dispositivo»
      — «Tu plan cubre un dispositivo a la vez, así que al entrar en otro se cerró la sesión de este. Vuelve a entrar
      para usarlo aquí, o amplía los dispositivos de tu plan.» con «Mejorar plan» en el navegador (en la app instalada
-     no está: lo que vende solo está en la web).
+     no está: lo que vende solo está en la web). El aviso ocupa el sitio del logotipo y de «…o pasa tu placa…» (la
+     placa sigue entrando), así que el teclado del PIN se ve entero debajo, hasta el 0 y el de borrar, sin desplazar
+     la pantalla: también en una tablet en horizontal (en la app o en su navegador), un portátil o un móvil bajo.
   6. Desde ahí puede volver a entrar (con la misma pregunta, y cierra la del otro) o ir a ampliar el plan a
      erplora.com.
 Entra: los dispositivos que cubre el plan, que erplora.com le pasa al negocio; lo que cada app dice de un
@@ -1912,8 +1914,8 @@ Pasos:
   2. Lo siguiente que abre la lleva a la entrada; si la sesión se cerró porque quitaron el dispositivo o la
      persona dejó el negocio, lo que tiene abierto se entera al momento.
   3. En una caja con pinpad, **Acceso** dice arriba «Tu sesión ha terminado» — «Caducó o se cerró. Vuelve a
-     entrar.» y, debajo, el teclado entero (también en una tablet en horizontal o un móvil bajo): la siguiente
-     persona entra con su PIN. En un dispositivo sin pinpad va a la entrada de erplora.com,
+     entrar.» y, debajo, el teclado entero, sin desplazar la pantalla (también en una tablet en horizontal o un móvil
+     bajo): el aviso ocupa el sitio del logotipo y de «…o pasa tu placa…», y la siguiente persona entra con su PIN. En un dispositivo sin pinpad va a la entrada de erplora.com,
      que la devuelve dentro si su sesión allí sigue abierta.
 Entra: la sesión que ya no existe.
 Sale: nada guardado; la venta a medias la conserva su app.

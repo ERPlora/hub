@@ -43,6 +43,9 @@ const refusal = ref('');
 // `?entry=held`, or a right PIN or badge the Hub held back.
 const hold = reactive(useHeldEntry());
 
+// A notice takes the room of the logo and of the badge hint (the badge reader still listens), so on a short screen the
+// PIN pad under it keeps its last row, the 0 and erase.
+const noticed = computed(() => notice.value !== null || hold.gone);
 const pinPad = computed(() => door.value?.pin === true);
 const waitMinutes = computed(() => Math.ceil((door.value?.wait ?? 0) / 60));
 
@@ -129,7 +132,9 @@ onBeforeUnmount(() => {
       </button>
       <main class="access__column">
         <span
+          v-if="!noticed"
           class="erp-logo md access__logo"
+          data-testid="access-logo"
           aria-hidden="true"
         >
           <i class="erp-nw" /><i class="erp-n" /><i class="erp-ne" />
@@ -211,7 +216,11 @@ onBeforeUnmount(() => {
               <h2 class="access__title">
                 {{ t('base.access.pinIntro') }}
               </h2>
-              <p class="access__hint">
+              <p
+                v-if="!noticed"
+                class="access__hint"
+                data-testid="access-badge-hint"
+              >
                 {{ t('base.access.badgeHint') }}
               </p>
               <p

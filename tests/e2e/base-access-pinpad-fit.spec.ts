@@ -1,12 +1,13 @@
-// flow: BASE-F55 BASE-F58
+// flow: BASE-F55 BASE-F57 BASE-F58
 // hub#441: Access's PIN pad shows its four rows whole, the 0 and erase included, without scrolling, on a tablet in
 // landscape (the Lenovo TB361FU of the QA: 1280×800 CSS, 776 under the native app's status bar, less in its browser),
 // on a desk, a tablet in portrait and a low phone (Square's, Toast's and Lightspeed's passcode screens: the keypad is
 // always whole). In Spanish, whose texts over the pad are the longest. The way in of the issue: the owner, with a PIN
 // that has a 0, signs out of a shared device of hub `a` and lands on its PIN pad; at the tablet they erase a wrong
-// digit and enter with the 0. A session that ended (`?notice=ended`, BASE-F58) puts its notice over the pad, which
-// still fits. The owner's PIN exists only while this file runs (a PIN in hub `a` turns every browser's way in into
-// the PIN pad: base-access.spec.ts), and goes with it (`afterAll`).
+// digit and enter with the 0. A session that ended (`?notice=ended`, BASE-F58) or was taken by another device
+// (`?notice=device_limit`, BASE-F57, the longest notice) puts its notice over the pad, which still fits. The owner's
+// PIN exists only while this file runs (a PIN in hub `a` turns every browser's way in into the PIN pad:
+// base-access.spec.ts), and goes with it (`afterAll`).
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { userMenu } from './access-door';
@@ -20,6 +21,8 @@ const MIN_KEY = 48;
 const SIZES = [
   /** The QA's tablet in landscape, in the native app (the status bar takes 24 of its 800). */
   { label: '1280x776', width: 1280, height: 776 },
+  /** The same tablet's window in the installed app, as measured on the device with the session notice over the pad. */
+  { label: '1280x761', width: 1280, height: 761 },
   /** The same tablet in its browser: the status bar, the tab strip and the address bar over the page. */
   { label: '1280x680', width: 1280, height: 680 },
   /** An iPad Air in landscape. */
@@ -33,6 +36,11 @@ const SIZES = [
 ] as const;
 /** Where the person enters in the end: the QA's tablet. */
 const TABLET = SIZES[0];
+
+/** The sizes of `SIZES` with these labels. */
+function sizesOf(...labels: string[]): (typeof SIZES)[number][] {
+  return SIZES.filter((size) => labels.includes(size.label));
+}
 
 test.describe.configure({ mode: 'serial' });
 
@@ -127,8 +135,21 @@ test('BASE-F58: a session that ended says so over the pad, and the pad stays who
   await expect(page).toHaveURL(/\/login(\?|$)/);
   await page.goto(`${A}/login?notice=ended`);
   await expect(shown(page).getByTestId('access-notice')).toBeVisible();
-  for (const size of [TABLET, SIZES[1], SIZES[2], SIZES[4], SIZES[6]]) {
+  for (const size of sizesOf('1280x776', '1280x680', '1180x820', '1440x900', '375x667')) {
     await expectWholePad(page, size);
     await capture(page, `${KEY}-ended-${size.label}`);
+  }
+});
+
+test('BASE-F57: a session taken by another device says so over the pad, and the pad stays whole at every size', async () => {
+  const { page } = till;
+  await page.goto(`${A}/login?notice=device_limit`);
+  const notice = shown(page).getByTestId('access-notice');
+  await expect(notice).toContainText('Sesión abierta en otro dispositivo');
+  // In the browser it ends with «Mejorar plan»: the tallest it gets.
+  await expect(notice.getByTestId('access-upgrade')).toBeVisible();
+  for (const size of SIZES) {
+    await expectWholePad(page, size);
+    await capture(page, `${KEY}-device-limit-${size.label}`);
   }
 });
