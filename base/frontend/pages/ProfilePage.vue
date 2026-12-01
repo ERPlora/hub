@@ -627,12 +627,10 @@ const text = (value: unknown): string => (value === null || value === undefined 
   font-weight: 600;
 }
 
-/* Each button as wide as its words: Ionic's segment is a grid of equal columns (`1fr`), which cut
-   «System (auto)» into «System (au…» on a narrow card. The three fit side by side down to 375 px. */
-.profile__mode {
-  grid-auto-columns: auto;
-  justify-content: start;
-}
+/* Each button as wide as its words (Ionic's equal columns cut «System (auto)»); a choice with no room beside the
+   others, on a narrow phone or with the interface at 120 %, goes to two lines between its words, never «System (au…». */
+.profile__mode { grid-auto-columns: auto; justify-content: start; }
+.profile__mode ion-label { white-space: normal; overflow-wrap: normal; word-break: normal; }
 
 .profile__eyebrow {
   margin: 4px 0 0;

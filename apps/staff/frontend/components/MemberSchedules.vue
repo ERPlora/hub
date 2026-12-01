@@ -35,14 +35,11 @@ const columns = computed<DataTableColumn<ScheduleOut>[]>(() => [
   { key: 'effective_from', label: t('staff.schedules.columns.from'), format: (_, row) => formatDate(row.effective_from, locale.value) },
   { key: 'effective_until', label: t('staff.schedules.columns.to'), format: (_, row) => formatDate(row.effective_until, locale.value) },
   { key: 'is_active', label: t('staff.schedules.columns.active'), format: (_, row) => (row.is_active ? t('staff.yes') : t('staff.no')) },
-  {
-    key: 'hours',
-    label: t('staff.schedules.columns.hours'),
-    width: 'minmax(12rem,2fr)',
-    sortable: false,
-    format: (_, row) => hoursSummary(row.days, (weekday) => t(`staff.days.short.${weekday}`), locale.value),
-  },
+  { key: 'hours', label: t('staff.schedules.columns.hours'), width: 'minmax(12rem,3fr)', sortable: false, cell: 'hours' },
 ]);
+/** The stretches of a schedule's week: each its own box in the cell, which the table puts under the one before when
+ *  they do not fit side by side, so the week is read whole, never cut with «…». */
+const stretches = (row: ScheduleOut) => hoursSummary(row.days, (weekday) => t(`staff.days.short.${weekday}`), locale.value);
 
 const pageError = ref('');
 const busy = ref<string | null>(null);
@@ -142,6 +139,13 @@ async function remove(): Promise<void> {
     @add="openForm(null)"
     @retry="refresh()"
   >
+    <template #hours="{ row }">
+      <span
+        v-for="(stretch, at) in stretches(row)"
+        :key="stretch"
+        data-testid="staff-schedules-hours"
+      >{{ at ? ' · ' : '' }}{{ stretch }}</span>
+    </template>
     <template #empty>
       <EmptyState
         data-testid="staff-schedules-empty"
