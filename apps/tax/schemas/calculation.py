@@ -9,7 +9,7 @@ from ninja import Field, Schema
 
 from apps.tax.schemas.fields import OPERATION_CLASS, TAX_TYPE, OperationClass
 from apps.tax.schemas.jurisdiction import COUNTRY, REGION, OptionalCountry, OptionalRegion, _RegionOfTheCountry
-from apps.tax.schemas.references import CATEGORY_REF, CategoryRef
+from apps.tax.schemas.references import CATEGORY_REF, ITS_TAX_CATEGORY, CategoryRef
 
 #: Bounds of an amount in cents (± 10 000 million euros): far beyond any sale, and exact in Decimal.
 MAX_AMOUNT = 10**12
@@ -62,7 +62,7 @@ class CalculationOut(Schema):
     base: int = Field(description="The base, in cents.", json_schema_extra={"money": True})
     tax: int = Field(description="The tax, in cents.", json_schema_extra={"money": True})
     total: int = Field(description="Base plus tax, in cents.", json_schema_extra={"money": True})
-    tax_category_key: str = Field(description="The key of the category.")
+    tax_category_key: str = Field(description="The key of the category.", json_schema_extra=ITS_TAX_CATEGORY)
     tax_rate_pct: Decimal = Field(description="The combined rate in %.")
     tax_country_code: str = Field(description=COUNTRY)
     tax_region_code: str | None = Field(description=REGION)

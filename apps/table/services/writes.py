@@ -21,6 +21,7 @@ from apps.table.queries.lookups import find_session, find_table
 from apps.table.queries.sessions import check_label, order_is_open, session_out
 from apps.table.queries.tables import seatable
 from apps.table.queries.floor import ended_orders, reserving_holds
+from base.queries.catalog_images import business_language
 from base.queries.people import actor_name
 
 S = TableSession.Status
@@ -78,8 +79,9 @@ def call_app(ctx: OperationContext, name: str, data: dict):
 
 
 def title(ctx: OperationContext, table: Table) -> str:
-    """The title of a table's check in Sales («Table 4», «Mesa 4»), in the language of whoever acts."""
-    with translation.override(ctx.language):
+    """The title of a table's check in Sales («Table 4», «Mesa 4»), in the business's language whoever acts: the
+    whole team reads the same check, and the kitchen's paper copies it."""
+    with translation.override(business_language(ctx)):
         return gettext("Table %(number)s") % {"number": table.number}
 
 

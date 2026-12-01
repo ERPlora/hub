@@ -214,6 +214,20 @@ LEFT_OUT = [
         "customer.customer.update",
         id="hub-1904",
     ),
+    pytest.param(
+        "es",
+        "véndele a Ana un abono de 10 sesiones",
+        ("sell a session pack to a customer", "vender un bono de sesiones a una clienta"),
+        "service.grant.create",
+        id="hub-1862-sell",
+    ),
+    pytest.param(
+        "es",
+        "¿qué abonos tiene Ana?",
+        ("list a customer's session packs", "ver los bonos de una clienta"),
+        "service.grant.list",
+        id="hub-1862-list",
+    ),
 ]
 
 
@@ -225,6 +239,8 @@ def test_the_tool_a_phrase_left_out_is_offered_once_the_model_searches_for_it(
     assert expected in assistant.tools.catalog(context)  # the owner holds it: only the selection can leave it out
     assert shared.tool_name(SEARCH) in names(turn(context, user(said))["tools"])
     for task in tasks:
+        # What the search answers is how the model learns which tool to call next.
+        assert shared.tool_name(expected) in names(searched(context, task)), task
         call = search_call(task)
         plan = turn(context, user(said), asked(call), pending=(call,))
         assert [row["outcome"] for row in plan["executed"]] == ["ok"], task

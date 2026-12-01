@@ -9,7 +9,8 @@
 // put back, also when a test fails.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, api, horizontalOverflow, hostPage, login, psql, registerBusinessIn, registrationOf, type Registration, shot, shown } from './helpers';
+import { call } from './combo-menus-helpers';
+import { A, horizontalOverflow, hostPage, login, psql, registerBusinessIn, registrationOf, type Registration, shot, shown } from './helpers';
 import { rowAction, settled } from './service-helpers';
 
 const KEY = 'FIX-HUB-COMBO-CHARGES-IN-EUR-WHATEVER-THE-COUNTRY';
@@ -53,12 +54,6 @@ function cleanUp(): void {
       `delete from inventory_product where sku like 'E2E-CCUR-%'`,
     ].join('; '),
   );
-}
-
-async function call<T>(context: BrowserContext, method: 'GET' | 'POST', path: string, body?: unknown, status = 200): Promise<T> {
-  const res = await api<T>(context, A, method, path, body);
-  expect(res.status, `${method} ${path} ${JSON.stringify(res.data)}`).toBe(status);
-  return res.data;
 }
 
 interface Detail {

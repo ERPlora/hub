@@ -65,6 +65,17 @@ export async function manualFlow(context: BrowserContext, name: string, steps: u
   return id;
 }
 
+/** A new manual automation of `stage.name` that creates the task `title` but was granted nothing, open in its editor
+ *  and run with «Run now»: the run stops for the missing permission. Its id. */
+export async function runWithoutPermission(stage: { context: BrowserContext; page: Page; name: string }, title: string): Promise<string> {
+  const step = { id: 's1', kind: 'command', operation: 'task.task.create', params: { title } };
+  const flowId = await manualFlow(stage.context, stage.name, [step], []);
+  await stage.page.goto(`${A}/flow/automations/${flowId}`);
+  await shown(stage.page).locator('[data-testid=flow-editor-run]').click();
+  await confirmDialog(stage.page, 'Run it now?');
+  return flowId;
+}
+
 /** A manual automation made with `steps` (granted `grants`) and run by hand until it asks: its question waits in
  *  «Waiting for your answer». Its id. */
 export async function askingFlow(context: BrowserContext, name: string, steps: unknown[], grants: string[] = []): Promise<string> {

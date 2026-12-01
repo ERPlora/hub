@@ -425,7 +425,7 @@ that same reason, never with "does not exist".
 Involved: FLOW-F21, FLOW-F22, FLOW-F15
 
 ### FLOW-F11 Add, order and fill in the steps
-<!-- from WORKBOOK.md sha256:d6e04a714960 -->
+<!-- from WORKBOOK.md sha256:07032d19f9ef -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -439,7 +439,11 @@ Steps:
    - **Do something**: "What to do" (an action of the active apps, chosen from a list with a search box:
      "Create a task", "Write a note on a customer"…, with the name of its app under each one and never its
      code) and "With this information": a field for each piece of data the action asks for (the required
-     ones marked) and **Add information** for the optional ones.
+     ones marked) and **Add information** for the optional ones, each one only once. A record the action
+     takes by its id or by the words it is said by (the project and the parent task of "Create a task", the
+     customer of an appointment, the cash session) is a single field with its name ("Project"): what is
+     typed ("Marketing") counts as its name, its code or its number, and a piece of data inserted alone that
+     is an id (the customer of the event, the one a step before found) counts as the record by its id.
    - **Look something up**: "What to look up" (a query of the active apps, chosen the same way: "Look for
      WhatsApp conversations", with "WhatsApp inbox" under it), its data and "What to keep"
      ("The first row it finds, field by field" or "Only how many there are"). If it finds nothing, the
@@ -780,7 +784,7 @@ texts). The other customers' runs carry on.
 Involved: FLOW-F03, FLOW-F07, FLOW-F11, FLOW-F16, CUSTOMER-F16
 
 ### FLOW-F24 Resume a run from the step that failed
-<!-- from WORKBOOK.md sha256:9843e8426ee8 -->
+<!-- from WORKBOOK.md sha256:ffc922149675 -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: Automation editor
@@ -795,7 +799,9 @@ Steps:
    waiting for an answer in “Waiting for your answer”." or "…the assistant is on it"; never "finished well" of
    one that is still going on. If it fails again, at once or when the other system does not answer, "It was
    resumed and stopped by an error again: …" next to the run, which can be resumed again. Its steps keep
-   "Resumed here, from the step that had failed".
+   "Resumed here, from the step that had failed". If it ran with **Run now** and the editor said above "It ran
+   and stopped by an error: …", that notice goes as soon as it is resumed: what it does next is said in
+   History.
 In: the run stopped by an error (by voice, by its reference: "resume the welcome one that failed"). The
 assistant's card names it "Automation run: Welcome · 15 Oct 2026, 21:00", as History does and with its
 automation in front, never by its code.

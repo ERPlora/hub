@@ -108,8 +108,7 @@ test('TAX-F02: a malformed key is refused under Key; a good category closes the 
   await dialog.locator('[data-testid=tax-category-form-submit]').click();
   await expect(dialog.locator('[data-testid=tax-category-form-key] .error-text')).toContainText(/already a tax category|Ya hay una categoría/);
   // «Cancel» asks before losing the refused category (BASE-F05): the person discards it.
-  await dialog.locator('[data-testid=tax-category-form-cancel]').click();
-  await discardChanges(page);
+  await discardChanges(page, () => dialog.locator('[data-testid=tax-category-form-cancel]').click());
 
   // Server-side evidence: one category with that key.
   const res = await api<{ total: number }>(context, A, 'GET', `/tax/categories?key=${key}`);

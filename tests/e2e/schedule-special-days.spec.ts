@@ -48,8 +48,7 @@ test('SCHEDULE-F04, F13, F06: a special day added, a taken date refused, correct
   await expect(page.locator('[data-testid=schedule-special-day-form-error]')).toHaveCount(0);
   await page.screenshot({ path: shot('schedule-special-day-409-1280') });
   // «Cancel» asks before losing the refused day (BASE-F05): the person discards it.
-  await page.locator('[data-testid=schedule-special-day-form-cancel]').click();
-  await discardChanges(page);
+  await discardChanges(page, () => page.locator('[data-testid=schedule-special-day-form-cancel]').click());
 
   // Correct it: open 10:00–14:00 (SCHEDULE-F13).
   await row.getByText(name).click();
@@ -103,8 +102,7 @@ test('SCHEDULE-F05, F06: an override added, another over the same dates refused,
   await expect(page.locator('[data-testid=schedule-override-form-error]')).toHaveCount(0);
   await page.screenshot({ path: shot('schedule-override-409-1280') });
   // «Cancel» asks before losing the refused dates (BASE-F05): the person discards them.
-  await page.locator('[data-testid=schedule-override-form-cancel]').click();
-  await discardChanges(page);
+  await discardChanges(page, () => page.locator('[data-testid=schedule-override-form-cancel]').click());
 
   const id = psql(`select id from schedule_override where reason = '${reason}'`);
   await rowAction(page, 'schedule-overrides', id, 'delete');
