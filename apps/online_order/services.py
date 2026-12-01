@@ -19,7 +19,7 @@ from live.outbox import record_event
 
 from apps.online_order import events
 from apps.online_order.models import Order, OrderLine, TableCode
-from apps.online_order.queries import COMBO_PAGE, PUBLIC, code_row, table_of
+from apps.online_order.queries import COMBO_PAGE, ORDER_NOT_FOUND, PUBLIC, code_row, table_of
 from apps.online_order.schemas import OrderDecidedOut, OrderRefIn, PublicSendIn, PublicSentOut, SendLineIn, TableCodeOut
 from apps.table.schemas.tables import TableRefIn
 from base.apps_on import active_apps
@@ -80,7 +80,6 @@ LIMIT_WINDOW = 600
 CHECK_WRITES = frozenset({"sale.add_sale"})
 TOO_MANY_ORDERS = _("Too many orders in a row. Try again in a few minutes or ask the staff for help.")
 DECIDED = _("This order has already been decided.")
-ORDER_NOT_FOUND = _("This order does not exist.")
 NOT_ON_MENU = _("This is no longer on the menu: take it out of your order and send it again.")
 
 
@@ -247,8 +246,15 @@ def _waiting(order_id) -> Order:
     input=OrderRefIn,
     output=OrderDecidedOut,
     expose_api=True,
-    # Decided on the screen of the till: as a tool, «accept» and «order» took the turn of Sales' and Appointments'.
-    ai=INTERNAL,
+    ai={
+        "description": "Lets through an online order a table's customer sent from their phone that waits for the staff "
+        "(find it with online_order.order.list): it goes on the table and its dishes go to the kitchen.",
+        "risk": "normal",
+        "asks": {
+            "en": ("let table 4's online order through", "the online order from the terrace can go through"),
+            "es": ("da paso al pedido online de la mesa 4", "el pedido online de la terraza, adelante"),
+        },
+    },
 )
 def accept_order(ctx: OperationContext, data: OrderRefIn) -> dict:
     order = _waiting(data.id)
@@ -268,7 +274,16 @@ def accept_order(ctx: OperationContext, data: OrderRefIn) -> dict:
     input=OrderRefIn,
     output=OrderDecidedOut,
     expose_api=True,
-    ai=INTERNAL,
+    ai={
+        "description": "Rejects an online order a table's customer sent from their phone that waits for the staff "
+        "(find it with online_order.order.list): nothing of it goes on the table nor to the kitchen. It cannot be "
+        "undone.",
+        "risk": "normal",
+        "asks": {
+            "en": ("reject table 9's online order, nobody is sitting there", "refuse the online order from table 4"),
+            "es": ("rechaza el pedido online de la mesa 9, que ahí no hay nadie", "no admitas el pedido online de la mesa 4"),
+        },
+    },
 )
 def reject_order(ctx: OperationContext, data: OrderRefIn) -> dict:
     order = _waiting(data.id)

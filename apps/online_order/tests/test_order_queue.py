@@ -4,9 +4,11 @@ orders leave the list; a deleted table's order stays, so it can be rejected. Who
 nothing.
 """
 
+import uuid
+
 import pytest
 from django.apps import apps
-from live.errors import PermissionDenied
+from live.errors import NotFound, PermissionDenied
 from live.live_registry import live_registry
 
 from apps.combo.tests.conftest import make_combo, make_group, make_option, make_product
@@ -122,3 +124,19 @@ def test_the_bell_counts_the_waiting_orders_for_whoever_may_see_them():
     )
     assert list(counter.refresh_on) == [events.ORDER_SENT, events.ORDER_ACCEPTED, events.ORDER_REJECTED]
     assert counter.title % {"count": 2} == "2 orders to accept"
+
+
+def test_one_order_by_its_id_named_as_its_table_whatever_its_state(table_code, dishes):
+    sent = send(table_code, dish(dishes["cola"], 2))
+    run("online_order.order.reject", {"id": str(sent.id)}, employee())
+    order = run("online_order.order.get", {"id": str(sent.id)}, employee())
+    assert (order.id, order.status, order.label, order.total) == (sent.id, "rejected", "4 (Terrace)", 500)
+    assert [(line.name, line.quantity) for line in order.lines] == [("Cola", 2)]
+    run("table.table.delete", {"id": str(TableCode.objects.get().table_id)}, ctx_for())
+    assert run("online_order.order.get", {"id": str(sent.id)}, employee()).label == "Deleted table"
+
+
+def test_an_order_that_is_not_there_is_not_found():
+    with pytest.raises(NotFound) as missing:
+        run("online_order.order.get", {"id": str(uuid.uuid7())}, employee())
+    assert missing.value.code == "online_order.order_not_found"

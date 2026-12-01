@@ -4,7 +4,7 @@ table decided at once.
 The send holds the row of the table's code until it commits, so a regeneration that has already changed the code makes
 the send wait, and the old code then opens nothing: no order is ever saved for a QR that no longer works. Accepting and
 rejecting hold the same row and then the order's: two orders of a table without a check accepted at once open one
-check, and one order decided by two people at once is decided once.
+check, and one order decided by two people at once is decided once, also when its table has no code row any more.
 """
 
 import pytest
@@ -62,3 +62,14 @@ def test_an_order_decided_by_two_people_at_once_is_decided_once(dishes):
         decide("online_order.order.accept", order_id)()
     assert getattr(other[0], "code", other[0]) == "online_order.order_decided"
     assert (Order.objects.get().status, TableSession.objects.count()) == ("accepted", 1)
+
+
+def test_an_order_whose_table_code_is_gone_is_still_decided_once(dishes):
+    """The order's own row decides when its table has no code row to hold (an order brought back with the business's
+    history, whose codes stay outside it)."""
+    [order_id] = waiting_orders(dishes, 1)
+    TableCode.objects.all().delete()
+    with meanwhile(writes("online_order_order"), decide("online_order.order.reject", order_id)) as other:
+        decide("online_order.order.reject", order_id)()
+    assert getattr(other[0], "code", other[0]) == "online_order.order_decided"
+    assert Order.objects.get().status == "rejected"

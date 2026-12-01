@@ -63,7 +63,8 @@ class OnlineOrderConfig(LiveAppConfig):
     # «table» would bring these before Sales' and Tables' when a person speaks of a table.
     navigation = [
         Nav("qr_codes", _("QR codes"), "ion:qr-code-outline", "/online_order/qr-codes", permission="online_order.view_qr_code"),
-        Nav("orders", _("Orders to accept"), "ion:receipt-outline", "/online_order/orders", permission="online_order.view_order"),
+        # «Orders», not «Orders to accept»: «accept» in the menu took the turn of Appointments' and Sales' tools.
+        Nav("orders", _("Orders"), "ion:receipt-outline", "/online_order/orders", permission="online_order.view_order"),
     ]
     # The bell counts the orders waiting for the staff, leading to them.
     bell = [

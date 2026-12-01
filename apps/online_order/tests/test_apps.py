@@ -40,7 +40,7 @@ def test_online_order_is_a_restaurant_module_that_requires_tables_inventory_and_
     # The tables' QR codes, and the orders waiting, each for whoever may see them.
     assert [(nav.id, str(nav.label), nav.icon, nav.path, nav.permission) for nav in config.navigation] == [
         ("qr_codes", "QR codes", "ion:qr-code-outline", "/online_order/qr-codes", "online_order.view_qr_code"),
-        ("orders", "Orders to accept", "ion:receipt-outline", "/online_order/orders", "online_order.view_order"),
+        ("orders", "Orders", "ion:receipt-outline", "/online_order/orders", "online_order.view_order"),
     ]
 
 
@@ -63,6 +63,7 @@ def test_the_operations_of_the_app():
         "online_order.public.options": ("query", "online_order.public"),
         "online_order.public.send": ("command", "online_order.public"),
         "online_order.order.list": ("query", "online_order.view_order"),
+        "online_order.order.get": ("query", "online_order.view_order"),
         "online_order.order.count_pending": ("query", "online_order.view_order"),
         "online_order.order.accept": ("command", "online_order.change_order"),
         "online_order.order.reject": ("command", "online_order.change_order"),
@@ -72,8 +73,12 @@ def test_the_operations_of_the_app():
     assert operations["online_order.qr_code.regenerate"].ai_spec().risk == "high"
     # The table's page reads and its order are the customer's, not the team's assistant's tools.
     assert not any(operations[f"online_order.public.{name}"].ai for name in ("menu", "options", "send"))
-    # The orders are decided on the screen of the till, and counted by the bell: no tool of the assistant.
-    assert not any(operations[f"online_order.order.{name}"].ai for name in ("list", "count_pending", "accept", "reject"))
+    # The staff reads and decides on the orders with the assistant too; the count is the bell's, and the read of one
+    # order names it on the assistant's card.
+    assert [operations[f"online_order.order.{name}"].ai_spec().risk for name in ("list", "accept", "reject")] == [
+        "normal"
+    ] * 3
+    assert not any(operations[f"online_order.order.{name}"].ai for name in ("count_pending", "get"))
 
 
 def test_its_table_page_is_served_by_base_s_public_door():

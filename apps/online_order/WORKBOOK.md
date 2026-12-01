@@ -32,10 +32,10 @@ siempre.
 - El **propietario**, el **administrador** y el **responsable** ven el código de cada mesa y lo regeneran.
 - Todos, también el **empleado**, ven los pedidos que esperan y los aceptan o los rechazan.
 - El **empleado** no ve los códigos de las mesas.
-- El **asistente** (por voz o por texto, con la sesión de quien habla) hace lo mismo con los QR: «¿qué mesas tienen ya
-  su código QR para pedir?», «regenera el código QR de la mesa 4 de la terraza». Antes de regenerar pide confirmar con
-  su tarjeta, que nombra la mesa por su número y su zona, como la nombra el plano de sala. Los pedidos se aceptan o se
-  rechazan en la pantalla, no con el asistente.
+- El **asistente** (por voz o por texto, con la sesión de quien habla) hace lo mismo: «¿qué mesas tienen ya su código
+  QR para pedir?», «regenera el código QR de la mesa 4 de la terraza», «¿qué ha mandado la mesa 4 desde el móvil?», «da
+  paso al pedido online de la mesa 4». Antes de regenerar, aceptar o rechazar pide confirmar con su tarjeta, que nombra
+  la mesa por su número y su zona, como la nombra el plano de sala.
 
 ## Referencia adoptada
 
@@ -60,7 +60,7 @@ interiores; volver a generar el QR de una mesa es la salida cuando uno ya no se 
 
 El menú **Pedidos online** tiene dos pestañas: **Códigos QR**, que solo ven quienes pueden ver los QR de las mesas
 (el propietario, el administrador y el responsable), con los botones para generar y regenerar solo para quienes pueden
-regenerarlos; y **Pedidos por aceptar**, que ven todos los que pueden aceptar o rechazar los pedidos, también el
+regenerarlos; y **Pedidos**, con los pedidos por aceptar, que ven todos los que pueden aceptar o rechazar los pedidos, también el
 empleado. La **Página de la mesa** no está en el menú: es la que abre el QR de cada mesa en el móvil del cliente, sin
 cuenta ni sesión.
 
@@ -78,16 +78,16 @@ QR** (solo esa mesa) y **Regenerar QR**, que pide confirmación («¿Regenerar e
 **Generar QR** en una mesa que aún no tiene. Si hay mesas sin QR, un aviso dice cuántas no salen en la hoja, con
 **Generar los QR que faltan**. El QR se dibuja en el propio aparato: la hoja no pide nada a internet.
 
-### Pedidos por aceptar
+### Pedidos
 Aquí esperan los pedidos de las mesas que aún no tenían la cuenta abierta, del más antiguo al más nuevo. Desde aquí
 aceptas cada uno, y entra en la cuenta de su mesa y va a cocina, o lo rechazas.
 
 #### Detalle
-Menú **Pedidos online → Pedidos por aceptar**, o el aviso «2 pedidos por aceptar» del centro de avisos, que lleva aquí
+Menú **Pedidos online → Pedidos**, o el aviso «2 pedidos por aceptar» del centro de avisos, que lleva aquí
 mientras quede alguno. Lista: Mesa («Mesa 4 · Terraza»; «Mesa borrada» si ya no existe), Pedido (cada línea con su
 cantidad, lo que lleva y su nota: «2× Croquetas (Alioli) · 1× Menú del día (Lentejas, Merluza)»), Total y Llegó (la
 hora), en vista tabla o tarjetas. Por fila, **Aceptar** (el icono de la marca) y **Rechazar** (el de la equis), que pide
-confirmación («¿Rechazar el pedido de la mesa 4?»). Se actualiza sola: un pedido nuevo aparece al llegar y uno que
+confirmación («¿Rechazar el pedido de la mesa 4?»; el de una mesa borrada, «¿Rechazar el pedido de una mesa borrada?»). Se actualiza sola: un pedido nuevo aparece al llegar y uno que
 decide otro empleado se va.
 
 ### Página de la mesa
@@ -114,7 +114,7 @@ enseguida.». Los importes son los de la carta; el local vuelve a ponerles preci
 | Pantalla | Cargando | Vacío | Error |
 |---|---|---|---|
 | Códigos QR | La lista en carga; **Imprimir hoja**, apagado hasta tener todas las mesas | «Aún no hay mesas», con **Ir a Mesas** a quien puede añadirlas | El de la lista con «Reintentar»; el de generar o regenerar, en un aviso efímero con su motivo; «No se ha podido imprimir la hoja.» |
-| Pedidos por aceptar | La lista en carga; mientras se acepta o se rechaza un pedido, sus dos botones esperan | «No hay pedidos por aceptar», con «Los pedidos de las mesas sin cuenta abierta aparecerán aquí.» | El de la lista con «Reintentar»; el de aceptar o rechazar, en un aviso efímero con su motivo |
+| Pedidos | La lista en carga; mientras se acepta o se rechaza un pedido, sus dos botones esperan | «No hay pedidos por aceptar», con «Los pedidos de las mesas sin cuenta abierta aparecerán aquí.» | El de la lista con «Reintentar»; el de aceptar o rechazar, en un aviso efímero con su motivo |
 | Página de la mesa | «Cargando la carta…»; en la ficha de un plato, «Cargando sus suplementos…»; mientras se envía, **Enviar pedido** espera | «Aún no hay platos en la carta», con «Pregunta al personal qué puedes pedir.»; el pedido sin nada, «Tu pedido está vacío» con «Añade platos de la carta.» | «No se ha podido cargar la carta.» con «Reintentar»; en la ficha, «No se han podido cargar sus suplementos.» con «Reintentar»; un QR que ya no vale, «Este QR ya no está activo» con «Pide ayuda al personal.», sin nada del negocio; un pedido rechazado, su motivo en el pedido, que se queda para enviarlo otra vez; sin conexión, «Sin conexión. Compruébala y vuelve a enviar el pedido.» |
 
 «Reconectando…» mientras se recupera la conexión en vivo (lo pintado se queda).
@@ -211,13 +211,13 @@ Implicados: ONLINE_ORDER-F03, ONLINE_ORDER-F05
 
 ### ONLINE_ORDER-F05 Aceptar o rechazar el primer pedido de una mesa
 Estado: hecho
-Actor: empleado, responsable, administrador o propietario
-Pantalla: Pedidos por aceptar
+Actor: empleado, responsable, administrador o propietario; el asistente, con la sesión de quien habla
+Pantalla: Pedidos
 Pasos:
 1. Si la mesa ya tiene la cuenta abierta, el pedido entra en ella sin esperar y se manda a cocina con todo lo que la
    cuenta tenía sin mandar, también lo que el camarero había apuntado en el TPV.
-2. Si no la tiene, el pedido espera: el centro de avisos dice «1 pedido por aceptar» y lleva a **Pedidos por
-   aceptar**, con cada pedido pendiente: la mesa, lo que pide, su total y cuándo llegó.
+2. Si no la tiene, el pedido espera: el centro de avisos dice «1 pedido por aceptar» y lleva a **Pedidos**, con cada
+   pedido pendiente: la mesa, lo que pide, su total y cuándo llegó.
 3. Pulsa **Aceptar**: se abre la cuenta de la mesa, como al sentar a alguien en Mesas, entran las líneas con los
    precios de Ventas y se mandan a cocina; el pedido sale de la lista.
 4. O pulsa **Rechazar** y confirma: el pedido sale de la lista y la cuenta de la mesa no cambia.
@@ -284,11 +284,12 @@ zona.
 | Los grupos de suplementos de un plato de esa carta, con sus opciones | cualquiera con el QR de la mesa, sin sesión | F03 | `online_order.public.options` |
 | Los pedidos que esperan, del más antiguo al más nuevo, cada uno con su mesa, sus líneas, su total y cuándo llegó, en páginas (hasta 100) | ver los pedidos de las mesas | F05 | `online_order.order.list` |
 | Cuántos pedidos esperan (el aviso del centro de avisos) | ver los pedidos de las mesas | F05 | `online_order.order.count_pending` |
+| Un pedido por su id, esté como esté, con su mesa como la nombra el plano de sala («Mesa borrada» si ya no existe) | ver los pedidos de las mesas | F05 | `online_order.order.get` |
 
 Las dos de la carta y el envío del pedido son de la página de la mesa: las llama su móvil por la puerta pública del Hub,
-con el código en el cuerpo de la llamada, y no son herramientas del asistente. Tampoco lo son las de los pedidos que
-esperan (la lista, la cuenta del centro de avisos, aceptar y rechazar): se deciden en la pantalla del local, y como
-herramientas sus palabras («aceptar», «pedido», «mesa») le quitaban el turno a las de Ventas, Citas y Pagos.
+con el código en el cuerpo de la llamada, y no son herramientas del asistente. Tampoco lo son la cuenta de pedidos, que
+es la del centro de avisos, ni la lectura de un pedido, con la que la tarjeta del asistente nombra el pedido que acepta o
+rechaza; los pedidos que esperan los da la lista.
 
 ### Lo que ofrece: acciones
 
@@ -393,10 +394,14 @@ más.
   de la mesa comprobará que la mesa sigue existiendo.
 - El aviso `online_order.qr_code.regenerated` no lleva el código: los avisos llegan a Automatizaciones y al
   registro, y el código abre la página de la mesa.
-- **Pedidos por aceptar** lee la lista entera en ventanas de 100, como la de los QR, y se actualiza con los avisos del
+- **Pedidos** lee la lista entera en ventanas de 100, como la de los QR, y se actualiza con los avisos del
   pedido y con los de Mesas (el número o la zona de una mesa). Una mesa borrada sale como «Mesa borrada», para poder
   rechazar su pedido. El aviso del centro de avisos (`BellCounter` de `apps.py`) es `online_order.order.count_pending`,
   para quien puede ver los pedidos.
+- La pestaña se llama **Pedidos** y no «Pedidos por aceptar», y las palabras de la lista no dicen «pedido» ni «order»:
+  el menú de una app y lo que dicen sus herramientas la nombran para el asistente, y «aceptar» o «pedido» traían estas
+  herramientas antes que las de Citas («acepta lo que pidió Lola»), Ventas («¿aceptamos el cheque gourmet?», «cuentas
+  aparcadas») y Personal («las ausencias que he pedido»).
 - La pantalla de los QR lee todas las mesas de una vez, en ventanas de 100 (`base/frontend/lib/live-all-rows.ts`), porque la
   hoja las imprime todas. El QR se dibuja en el navegador con `qrcode` (como el QR de la factura del tique) desde la
   dirección que da `online_order.qr_code.list`, así que no hace falta otra lectura; la hoja se imprime con

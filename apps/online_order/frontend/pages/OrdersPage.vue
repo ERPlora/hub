@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // Online orders → Orders to accept (ONLINE_ORDER-F05): the orders of the tables without an open check, oldest first and
 // live, read whole as the QR codes are. «Accept» puts one into its table's check and sends it to the kitchen without
-// asking; «Reject» asks first, because it cannot be undone. A deleted table's order can only be rejected.
+// asking; «Reject» asks first, because it cannot be undone. While an order is decided both its buttons wait, so a second
+// tap sends nothing. A deleted table's order can only be rejected.
 import {
   DataTable,
   type DataTableAction,
@@ -15,7 +16,7 @@ import {
 } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { AppPage, toastError, toastSuccess, useSession } from '@erplora/ui/shell';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 
 import type { WaitingLineOut, WaitingOrderOut } from '../operations';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
@@ -61,6 +62,10 @@ const columns = computed<DataTableColumn<WaitingOrderOut>[]>(() => [
   },
 ]);
 
+/** The order being decided now. */
+const busy = ref<string | null>(null);
+const waits = (row: WaitingOrderOut) => busy.value === row.id;
+
 const actions = computed<DataTableAction<WaitingOrderOut>[]>(() =>
   canDecide.value
     ? [
@@ -71,8 +76,15 @@ const actions = computed<DataTableAction<WaitingOrderOut>[]>(() =>
           color: 'success',
           pinned: true,
           hidden: (row) => row.number === null,
+          loading: waits,
         },
-        { id: 'reject', label: t('online_order.orders.actions.reject'), icon: 'ion:close-outline', color: 'danger' },
+        {
+          id: 'reject',
+          label: t('online_order.orders.actions.reject'),
+          icon: 'ion:close-outline',
+          color: 'danger',
+          loading: waits,
+        },
       ]
     : [],
 );
@@ -81,24 +93,30 @@ const acceptance = useCommand('online_order.order.accept');
 const rejection = useCommand('online_order.order.reject');
 const failure = (error: unknown) => (error instanceof Error && error.message ? error.message : t('online_order.orders.failed'));
 
+/** A text about the row's order: by its table's number, or the deleted table's own (`<key>DeletedTable`). */
+const said = (row: WaitingOrderOut, key: string) =>
+  row.number === null ? t(`${key}DeletedTable`) : t(key, { number: row.number });
+
 async function decide(row: WaitingOrderOut, accepting: boolean): Promise<void> {
-  const number = row.number ?? '';
+  if (busy.value) return;
   if (!accepting) {
     const yes = await confirm({
-      title: t('online_order.orders.reject.title', { number }),
+      title: said(row, 'online_order.orders.reject.title'),
       message: t('online_order.orders.reject.message'),
       confirmLabel: t('online_order.orders.reject.confirm'),
       tone: 'danger',
     });
-    if (!yes) return;
+    if (!yes || busy.value) return;
   }
+  busy.value = row.id;
   try {
     await (accepting ? acceptance : rejection).run({ id: row.id });
+    toastSuccess(said(row, accepting ? 'online_order.orders.accepted' : 'online_order.orders.rejected'));
   } catch (error) {
     toastError(failure(error));
-    return;
+  } finally {
+    busy.value = null;
   }
-  toastSuccess(t(accepting ? 'online_order.orders.accepted' : 'online_order.orders.rejected', { number }));
 }
 
 function onAction({ actionId, row }: DataTableActionEvent<WaitingOrderOut>): void {

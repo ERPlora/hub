@@ -22,15 +22,15 @@ at the POS as always.
 - The check is charged at the POS like any other.
 
 ### Who uses it and what each one does
-<!-- from WORKBOOK.md sha256:a01916d4ce4f -->
+<!-- from WORKBOOK.md sha256:f332a9639bd4 -->
 
 - The **owner**, the **administrator** and the **manager** see each table's code and regenerate it.
 - Everyone, the **employee** too, sees the orders waiting and accepts or rejects them.
 - The **employee** does not see the tables' codes.
-- The **assistant** (by voice or text, with the session of whoever speaks) does the same with the QR codes: «which
-  tables already have their ordering QR code?», «regenerate the QR code of table 4 on the terrace». Before regenerating
-  it asks for confirmation with its card, which names the table by its number and its zone, as the floor plan names it.
-  Orders are accepted or rejected on the screen, not with the assistant.
+- The **assistant** (by voice or text, with the session of whoever speaks) does the same: «which tables already have
+  their ordering QR code?», «regenerate the QR code of table 4 on the terrace», «what did table 4 send from the
+  phone?», «let table 4's online order through». Before regenerating, accepting or rejecting it asks for confirmation
+  with its card, which names the table by its number and its zone, as the floor plan names it.
 
 ## Reference adopted
 <!-- from WORKBOOK.md sha256:e6cabd78c9b0 -->
@@ -54,11 +54,11 @@ for permission and fails indoors; generating a table's QR again is the way out w
    menu, with their photo, description, allergens and category.
 
 ## Screens
-<!-- from WORKBOOK.md sha256:e054d34a225f -->
+<!-- from WORKBOOK.md sha256:7199231f3a22 -->
 
 The **Online orders** menu has two tabs: **QR codes**, which only those who can see the tables' QR codes see (the
 owner, the administrator and the manager), with the buttons to generate and regenerate only for those who can
-regenerate them; and **Orders to accept**, which everyone who can accept or reject the orders sees, the employee too.
+regenerate them; and **Orders**, with the orders to accept, which everyone who can accept or reject the orders sees, the employee too.
 The **Table page** is not in the menu: it is the one each table's QR opens on the customer's phone, with no account or
 session.
 
@@ -78,18 +78,18 @@ and **Regenerate QR**, which asks for confirmation ("Regenerate the QR of table 
 table that has none yet. If some tables have no QR, a notice says how many are not on the sheet, with **Generate the
 missing QR codes**. The QR is drawn on the device itself: the sheet asks nothing of the internet.
 
-### Orders to accept
-<!-- from WORKBOOK.md sha256:57164b11b7b0 -->
+### Orders
+<!-- from WORKBOOK.md sha256:8b9380104c03 -->
 Here wait the orders of the tables that did not have an open check yet, from the oldest to the newest. From here you
 accept each one, and it goes into its table's check and on to the kitchen, or you reject it.
 
 #### Details
-<!-- from WORKBOOK.md sha256:97d91e85d165 -->
-Menu **Online orders → Orders to accept**, or the notice "2 orders to accept" of the notification centre, which leads
+<!-- from WORKBOOK.md sha256:610d598495df -->
+Menu **Online orders → Orders**, or the notice "2 orders to accept" of the notification centre, which leads
 here while any is left. List: Table ("Table 4 · Terrace"; "Deleted table" if it no longer exists), Order (each line with
 its quantity, what goes with it and its note: "2× Croquettes (Aioli) · 1× Menu of the day (Lentils, Hake)"), Total and
 Sent (the time), in table or cards view. Per row, **Accept** (the tick icon) and **Reject** (the cross one), which asks
-for confirmation ("Reject the order of table 4?"). It updates on its own: a new order shows up as it arrives and one
+for confirmation ("Reject the order of table 4?"; that of a deleted table, "Reject the order of a deleted table?"). It updates on its own: a new order shows up as it arrives and one
 another employee decides goes away.
 
 ### Table page
@@ -115,12 +115,12 @@ sent: the restaurant will confirm it shortly.". The amounts are the menu's; the 
 it arrives.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:ba46a801bfe6 -->
+<!-- from WORKBOOK.md sha256:a097be8b98b9 -->
 
 | Screen | Loading | Empty | Error |
 |---|---|---|---|
 | QR codes | The list loading; **Print sheet**, off until all the tables are in | "No tables yet", with **Go to Tables** for whoever can add them | The list's, with "Retry"; that of generating or regenerating, in a passing notice with its reason; "The sheet could not be printed." |
-| Orders to accept | The list loading; while an order is accepted or rejected, its two buttons wait | "No orders to accept", with "The orders of tables without an open check will show up here." | The list's, with "Retry"; that of accepting or rejecting, in a passing notice with its reason |
+| Orders | The list loading; while an order is accepted or rejected, its two buttons wait | "No orders to accept", with "The orders of tables without an open check will show up here." | The list's, with "Retry"; that of accepting or rejecting, in a passing notice with its reason |
 | Table page | "Loading the menu…"; on a dish's card, "Loading its options…"; while it is sent, **Send order** waits | "No dishes on the menu yet", with "Ask the staff what you can order."; the order with nothing in it, "Your order is empty" with "Add dishes from the menu." | "The menu could not be loaded." with "Retry"; on the card, "Its options could not be loaded." with "Retry"; a QR that no longer works, "This QR is no longer active" with "Ask the staff for help.", with nothing of the business; a refused order, its reason in the order, which stays to be sent again; without a connection, "No connection. Check it and send the order again." |
 
 "Reconnecting…" while the live connection recovers (what is painted stays).
@@ -224,15 +224,15 @@ active"); without a connection ("No connection. Check it and send the order agai
 Involved: ONLINE_ORDER-F03, ONLINE_ORDER-F05
 
 ### ONLINE_ORDER-F05 Accept or reject a table's first order
-<!-- from WORKBOOK.md sha256:0143eabee48d -->
+<!-- from WORKBOOK.md sha256:ed66f50baded -->
 Status: done
-Actor: employee, manager, administrator or owner
-Screen: Orders to accept
+Actor: employee, manager, administrator or owner; the assistant, with the session of whoever speaks
+Screen: Orders
 Steps:
 1. If the table already has an open check, the order goes into it without waiting and is sent to the kitchen with
    everything the check had not sent yet, also what the waiter had entered at the POS.
-2. If not, the order waits: the notification centre says "1 order to accept" and leads to **Orders to accept**, with
-   each pending order: the table, what it asks for, its total and when it arrived.
+2. If not, the order waits: the notification centre says "1 order to accept" and leads to **Orders**, with each
+   pending order: the table, what it asks for, its total and when it arrived.
 3. Tap **Accept**: the table's check opens, as when seating someone in Tables, the lines go in at Sales' prices and are
    sent to the kitchen; the order leaves the list.
 4. Or tap **Reject** and confirm: the order leaves the list and the table's check does not change.
@@ -296,7 +296,7 @@ whoever speaks), with the same rules and permissions. A table is named by its id
 and, if it repeats, its zone.
 
 ### What it offers: queries
-<!-- from WORKBOOK.md sha256:a9f59527bad0 -->
+<!-- from WORKBOOK.md sha256:7019c4e83f1a -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -305,11 +305,12 @@ and, if it repeats, its zone.
 | The modifier groups of a dish of that menu, with their options | anyone with the table's QR, without a session | F03 | `online_order.public.options` |
 | The orders waiting, from the oldest to the newest, each with its table, its lines, its total and when it arrived, in pages (up to 100) | see the tables' orders | F05 | `online_order.order.list` |
 | How many orders are waiting (the notice of the notification centre) | see the tables' orders | F05 | `online_order.order.count_pending` |
+| One order by its id, whatever its state, with its table as the floor plan names it ("Deleted table" if it no longer exists) | see the tables' orders | F05 | `online_order.order.get` |
 
 The two of the menu and the sending of the order belong to the table's page: its phone calls them through the Hub's
-public door, with the code in the call's body, and they are not tools of the assistant. Neither are those of the orders
-waiting (the list, the notification centre's count, accepting and rejecting): they are decided on the restaurant's
-screen, and as tools their words ("accept", "order", "table") took the turn of Sales', Appointments' and Payments'.
+public door, with the code in the call's body, and they are not tools of the assistant. Neither are the count of
+orders, which is the notification centre's, nor the read of one order, with which the assistant's card names the order
+it accepts or rejects; the orders waiting are given by the list.
 
 ### What it offers: actions
 <!-- from WORKBOOK.md sha256:bd6f0200de27 -->

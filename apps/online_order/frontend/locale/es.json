@@ -85,7 +85,7 @@
       "failed": "No se ha podido enviar el pedido."
     },
     "orders": {
-      "title": "Pedidos por aceptar",
+      "title": "Pedidos",
       "columns": {
         "table": "Mesa",
         "summary": "Pedido",
@@ -111,10 +111,12 @@
       "reject": {
         "title": "¿Rechazar el pedido de la mesa {number}?",
         "message": "No entra nada de él en la cuenta de la mesa ni en cocina.",
-        "confirm": "Rechazar"
+        "confirm": "Rechazar",
+        "titleDeletedTable": "¿Rechazar el pedido de una mesa borrada?"
       },
       "accepted": "El pedido de la mesa {number} está en su cuenta y va a cocina.",
       "rejected": "Se ha rechazado el pedido de la mesa {number}.",
+      "rejectedDeletedTable": "Se ha rechazado el pedido de una mesa borrada.",
       "failed": "No se ha podido decidir el pedido."
     }
   }

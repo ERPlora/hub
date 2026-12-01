@@ -1142,6 +1142,7 @@
       "online_booking__settings__upload_logo": "Upload the booking page's logo",
       "online_order__order__accept": "Accept a table's order",
       "online_order__order__count_pending": "Count the tables' orders to accept",
+      "online_order__order__get": "Read a table's order",
       "online_order__order__list": "Look for the tables' orders to accept",
       "online_order__order__reject": "Reject a table's order",
       "online_order__public__menu": "Read a table's menu",

@@ -12,6 +12,7 @@ from ninja import Field, Schema
 from pydantic import ConfigDict, model_validator
 
 from base.allergens import AllergensOut
+from base.schemas.assistant import names
 
 #: A price in the currency's minor unit, which the page writes in the business's money.
 MONEY = {"money": True}
@@ -177,7 +178,10 @@ class OrderListIn(Schema):
 class OrderRefIn(Schema):
     model_config = ConfigDict(extra="forbid")
 
-    id: UUID = Field(description="The order, as online_order.order.list gives it.")
+    id: UUID = Field(
+        description="The order, as online_order.order.list gives it.",
+        json_schema_extra=names("online_order.order.get", name=("label",)),
+    )
 
 
 class WaitingLineOut(Schema):
@@ -199,6 +203,13 @@ class WaitingOrderOut(Schema):
     lines: list[WaitingLineOut] = Field(description="What it orders, in the order sent.")
     total: int = Field(description="What it comes to at the menu's prices, in cents.", json_schema_extra=MONEY)
     created_at: datetime = Field(description="When it was sent.")
+
+
+class OrderOut(WaitingOrderOut):
+    label: str = Field(description="The order as the staff names it: its table («5 (Terrace)»), or «Deleted table».")
+    status: Literal["pending", "accepted", "rejected"] = Field(
+        description="pending: it waits for the staff; accepted: it is in its table's check; rejected."
+    )
 
 
 class WaitingOrderPage(Schema):
