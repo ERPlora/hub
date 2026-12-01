@@ -14,6 +14,8 @@ from base.schemas.assistant import names
 
 #: How many suggestions each payment method offers at the charge.
 SUGGESTIONS = 3
+#: Which suggestion comes chosen: a closed list, named as Tips › Settings names it («No tip», «Suggestion 1»…).
+Chosen = Annotated[int, Field(ge=0, le=SUGGESTIONS, json_schema_extra={"enum": list(range(SUGGESTIONS + 1))})]
 
 SAY_SALE_OR_POOL = _("Say the tip's sale, or that it goes to the pool.")
 SAY_METHOD = _("Say the tip's payment method.")
@@ -79,13 +81,7 @@ class SettingsPatchIn(Closed):
 
     enabled: bool | None = Field(None, description="Ask for a tip at the charge.")
     allow_custom: bool | None = Field(None, description="Allow another amount besides the suggestions.")
-    preselected: int | None = Field(
-        None,
-        ge=0,
-        le=SUGGESTIONS,
-        description="Which suggestion comes chosen, 1 to 3; 0: «No tip».",
-        json_schema_extra={"enum": list(range(SUGGESTIONS + 1))},
-    )
+    preselected: Chosen | None = Field(None, description="Which suggestion comes chosen, 1 to 3; 0: «No tip».")
     methods: list[MethodSuggestionsIn] | None = Field(
         None, description="The suggestions of each payment method sent; the others keep theirs."
     )
@@ -101,7 +97,7 @@ class MethodSuggestionsOut(Schema):
 class SettingsOut(Schema):
     enabled: bool = Field(description="A tip is asked for at the charge.")
     allow_custom: bool = Field(description="Another amount is allowed besides the suggestions.")
-    preselected: int = Field(description="Which suggestion comes chosen, 1 to 3; 0: «No tip».")
+    preselected: Chosen = Field(description="Which suggestion comes chosen, 1 to 3; 0: «No tip».")
     methods: list[MethodSuggestionsOut] = Field(description="Every active payment method of Sales, with its suggestions.")
 
 
@@ -123,7 +119,7 @@ class SuggestedTipOut(Schema):
 class SuggestionOut(Schema):
     enabled: bool = Field(description="A tip is asked for at the charge; off, there is nothing to propose.")
     allow_custom: bool = Field(description="Another amount is allowed besides the suggestions.")
-    preselected: int = Field(description="Which suggestion comes chosen, 1 to 3; 0: «No tip».")
+    preselected: Chosen = Field(description="Which suggestion comes chosen, 1 to 3; 0: «No tip».")
     suggestions: list[SuggestedTipOut] = Field(description="The payment method's three, in their order; none when off.")
 
 

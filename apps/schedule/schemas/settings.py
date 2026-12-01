@@ -7,7 +7,7 @@ from base.weekdays import IsoWeekday
 
 
 class SettingsOut(Schema):
-    week_starts_on: int = Field(description="1 = Monday … 7 = Sunday.")
+    week_starts_on: IsoWeekday = Field(description="1 = Monday … 7 = Sunday.")
     hours_confirmed: bool = Field(
         description="Somebody saved a day or confirmed the week."
     )
