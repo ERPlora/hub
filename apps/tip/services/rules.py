@@ -1,8 +1,6 @@
 """The rules of the split (TIP-F08, TIP-F09): created, changed and deleted by whoever manages tips, each with its event.
 A rule's roles and tip-outs are written whole; the database keeps a role in one pool and two rules from one name."""
 
-from decimal import Decimal
-
 from django.db import IntegrityError
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
@@ -11,7 +9,6 @@ from live.operations import atomic, operation
 from live.outbox import record_event
 
 from apps.sale.queries.business import actor
-from apps.staff.models import Role
 from apps.staff.queries.roles import role_for
 from apps.tip import events
 from apps.tip.models import Rule, RuleRole, RuleTipOut
@@ -23,10 +20,6 @@ RULE_NAME_TAKEN = _("There is already a rule with that name.")
 SAME_ROLE = _("A role cannot give and receive in the same tip-out.")
 
 RULE_NAME_UNIQUE = "tip_rule_name_unique"
-
-
-def _pool(lines: list[PoolRoleIn]) -> list[tuple[Role, Decimal]]:
-    return [(role_for(line.role_id, line.role), line.points) for line in lines]
 
 
 def _tip_outs(lines: list[TipOutIn]) -> list[dict]:
@@ -52,7 +45,7 @@ def _save(rule: Rule, **options) -> None:
 def _write_lines(rule: Rule, roles: list[PoolRoleIn] | None, tip_outs: list[TipOutIn] | None) -> None:
     """The rule's pool and tip-outs replaced by those given; ``None`` keeps them."""
     if roles is not None:
-        pool = _pool(roles)
+        pool = [(role_for(line.role_id, line.role), line.points) for line in roles]
         RuleRole.objects.filter(rule=rule).delete()
         try:
             with atomic():
