@@ -456,7 +456,8 @@ Pasos:
      nunca un hueco.
    - **Esperar**: «Cuánto» y la unidad (minutos, horas o días), contado desde el paso anterior; de un
      minuto a 30 días.
-3. En cada valor, **Insertar un dato** abre «¿Qué dato?», con los datos del aviso y un ejemplo real del
+3. En cada valor, el **+** de **Insertar un dato** (solo su icono, con su nombre al pasar el ratón) abre
+   «¿Qué dato?», con los datos del aviso y un ejemplo real del
    negocio al lado (el último aviso de ese tipo; un sí o un no como «Sí» o «No», una fecha y una hora a la hora del
    negocio, un importe en la moneda que trae el aviso o, si no trae ninguna, en la del negocio, como en una pregunta o un
    WhatsApp («Total p. ej. 1,50 €», nunca en céntimos), y un dato vacío sin ejemplo), y los datos que dejan los pasos anteriores: los de primer nivel

@@ -17,6 +17,7 @@ import { partsToValue, type ValuePart, valueToParts } from '../lib/document';
 import { pathLabel } from '../lib/phrasing';
 import type { CatalogOut } from '../operations/catalog';
 import type { Step } from '../operations/document';
+import InsertButton from './InsertButton.vue';
 
 const props = defineProps<{
   modelValue: unknown;
@@ -173,14 +174,10 @@ async function insert(): Promise<void> {
       </template>
     </div>
     <div class="flow-value__foot">
-      <button
-        type="button"
-        class="flow-value__insert"
+      <InsertButton
         :data-testid="`${testid}-insert`"
         @click="insert"
-      >
-        <HubIcon name="ion:add-outline" />{{ $t('flow.steps.insert') }}
-      </button>
+      />
       <span
         v-if="helper"
         class="flow-value__helper"
@@ -252,8 +249,7 @@ async function insert(): Promise<void> {
   font-size: 0.85rem;
   font-weight: 600;
 }
-.flow-value__unpill,
-.flow-value__insert {
+.flow-value__unpill {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
@@ -274,11 +270,6 @@ async function insert(): Promise<void> {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
-}
-.flow-value__insert {
-  font-size: 0.82rem;
-  color: var(--ion-color-primary);
-  padding: 0 0.2rem;
 }
 .flow-value__helper {
   font-size: 0.78rem;

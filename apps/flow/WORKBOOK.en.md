@@ -425,7 +425,7 @@ that same reason, never with "does not exist".
 Involved: FLOW-F21, FLOW-F22, FLOW-F15
 
 ### FLOW-F11 Add, order and fill in the steps
-<!-- from WORKBOOK.md sha256:cd01b23fd0e5 -->
+<!-- from WORKBOOK.md sha256:513d42aa3f1f -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -463,7 +463,8 @@ Steps:
      gap.
    - **Wait**: "How long" and the unit (minutes, hours or days), counted from the previous step; from one
      minute to 30 days.
-3. In each value, **Insert data** opens "Which data?", with the notice's data and a real example from the
+3. In each value, the **+** of **Insert data** (only its icon, with its name on hover) opens "Which data?",
+   with the notice's data and a real example from the
    business beside it (the last notice of that kind; a yes or a no as "Yes" or "No", a date and a time at the
    business's hour, an amount in the currency the notice brings or, if it brings none, in the business's, as in a
    question or a WhatsApp ("Total e.g. €1.50", never in cents), and an empty piece of data without an example), and the data the previous steps leave: the first-level

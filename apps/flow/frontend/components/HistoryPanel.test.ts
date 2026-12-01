@@ -135,7 +135,9 @@ describe('HistoryPanel', () => {
   it('opens to its steps in words', async () => {
     const m = await setup([run('r1')]);
     expect(m.find('flow-run-steps-r1').exists()).toBe(false);
-    await click(m.find('flow-run-toggle-r1').element);
+    const toggle = m.find('flow-run-toggle-r1');
+    expect([toggle.text(), toggle.attributes('aria-label'), toggle.attributes('title')]).toEqual(['', 'Show its steps', 'Show its steps']);
+    await click(toggle.element);
     expect(m.find('flow-run-steps-r1').text()).toContain('Did: Create a task');
   });
 
