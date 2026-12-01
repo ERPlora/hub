@@ -39,7 +39,7 @@ describe('the table of amount filter texts (hub#1196)', () => {
       moneyFieldSays('-5', 'negative', JPY),
       moneyFieldSays('12', 1200, EUR),
     ]).toEqual([
-      `This amount can be read in two ways: «1.000» could be ${formatMoney(100000, 'en', EUR)} or ${formatMoney(100, 'en', EUR)}. Write the decimals so there is no doubt.`,
+      `This amount can be read in two ways: “1.000” could be ${formatMoney(100000, 'en', EUR)} or ${formatMoney(100, 'en', EUR)}. Write the decimals so there is no doubt.`,
       'This is not an amount. Type a figure, for example 12.50.',
       'This is not an amount. Type a figure, for example 12.',
       'This is not an amount. Type a figure, for example 12.500.',

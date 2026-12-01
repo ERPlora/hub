@@ -502,8 +502,11 @@ msgstr ""
 
 #: ws_print/protocol.py:101
 #, python-format
-msgid "No hello within %(seconds)s seconds."
-msgstr "No ha llegado el hello en %(seconds)s segundos."
+msgid "No hello within %(seconds)s second."
+msgid_plural "No hello within %(seconds)s seconds."
+msgstr[0] "No ha llegado el hello en %(seconds)s segundo."
+msgstr[1] "No ha llegado el hello en %(seconds)s segundos."
+msgstr[2] "No ha llegado el hello en %(seconds)s segundos."
 
 #: ws_print/protocol.py:127
 msgid "Say hello with a deviceId before draining."
@@ -518,9 +521,11 @@ msgstr ""
 
 #: ws_print/protocol.py:196
 #, python-format
-msgid "A frame of %(size)s bytes is over this channel's cap of %(cap)s bytes."
-msgstr ""
-"Un mensaje de %(size)s bytes supera el tope de este canal, %(cap)s bytes."
+msgid "A frame of %(size)s byte is over this channel's cap of %(cap)s bytes."
+msgid_plural "A frame of %(size)s bytes is over this channel's cap of %(cap)s bytes."
+msgstr[0] "Un mensaje de %(size)s byte supera el tope de este canal, %(cap)s bytes."
+msgstr[1] "Un mensaje de %(size)s bytes supera el tope de este canal, %(cap)s bytes."
+msgstr[2] "Un mensaje de %(size)s bytes supera el tope de este canal, %(cap)s bytes."
 
 #: ws_print/protocol.py:205
 msgid "This channel speaks hello, claim, done, failed and beat."
@@ -554,7 +559,7 @@ msgstr ""
 
 #: ws_print/protocol.py:256
 #, python-format
-msgid "This device does not print «%(role)s» for this hub."
+msgid "This device does not print “%(role)s” for this hub."
 msgstr "Este dispositivo no imprime «%(role)s» para este hub."
 
 #: ws_print/access.py:32
@@ -679,13 +684,13 @@ msgid "A row has no name."
 msgstr "Una fila no tiene nombre."
 
 msgid ""
-"«%(row)s»: the category «%(category)s» is not there, so it was left without "
+"“%(row)s”: the category “%(category)s” is not there, so it was left without "
 "it."
 msgstr ""
 "«%(row)s»: la categoría «%(category)s» no está, así que se ha quedado sin "
 "ella."
 
-msgid "«%(row)s»: %(reason)s"
+msgid "“%(row)s”: %(reason)s"
 msgstr "«%(row)s»: %(reason)s"
 
 msgid "Choose a template or a file, one of them."
@@ -824,7 +829,7 @@ msgctxt "blueprint load"
 msgid "blueprint loads"
 msgstr "importaciones de plantillas"
 
-msgid "The app «%(app)s» is not on in this business."
+msgid "The app “%(app)s” is not on in this business."
 msgstr "La app «%(app)s» no está activada en este negocio."
 
 msgid "Choose only apps that are on in this business."
@@ -1073,7 +1078,7 @@ msgid "There is already a file or folder with that name here."
 msgstr "Ya hay un archivo o una carpeta con ese nombre aquí."
 
 #: base/assistant/attachments.py
-msgid "There is no file «{name}» attached to this conversation: attach it again."
+msgid "There is no file “{name}” attached to this conversation: attach it again."
 msgstr "No hay ningún archivo «{name}» adjunto en esta conversación: vuelve a adjuntarlo."
 
 #: base/files/space.py
@@ -1346,8 +1351,11 @@ msgstr "Ese PIN ya lo tiene otra persona activa: elige otro."
 
 #: services.py:1189
 #, python-format
-msgid "The PIN must have %(length)s digits."
-msgstr "El PIN debe tener %(length)s dígitos."
+msgid "The PIN must have %(length)s digit."
+msgid_plural "The PIN must have %(length)s digits."
+msgstr[0] "El PIN debe tener %(length)s dígito."
+msgstr[1] "El PIN debe tener %(length)s dígitos."
+msgstr[2] "El PIN debe tener %(length)s dígitos."
 
 #: services.py:1190
 msgid "The PIN takes digits only."
@@ -1691,7 +1699,7 @@ msgid "Too many badges tried."
 msgstr "Demasiadas placas probadas."
 
 #: services.py:1946
-msgid "A badge has 4 to 64 characters: letters, digits, «-» and «_»."
+msgid "A badge has 4 to 64 characters: letters, digits, “-” and “_”."
 msgstr "Una placa tiene entre 4 y 64 caracteres: letras, dígitos, «-» y «_»."
 
 #: services.py:1953 services.py:1964
@@ -2140,15 +2148,18 @@ msgstr "Este archivo no es una imagen %(type)s."
 
 #: public_images.py
 #, python-format
-msgid "The image may be %(side)s pixels a side at most."
-msgstr "La imagen puede medir %(side)s píxeles por lado como mucho."
+msgid "The image may be %(side)s pixel a side at most."
+msgid_plural "The image may be %(side)s pixels a side at most."
+msgstr[0] "La imagen puede medir %(side)s píxel por lado como mucho."
+msgstr[1] "La imagen puede medir %(side)s píxeles por lado como mucho."
+msgstr[2] "La imagen puede medir %(side)s píxeles por lado como mucho."
 
 #: blueprint/archive.py
 msgid "The file holds a photo that is not a WebP image of up to 2 MB, so it cannot be read."
 msgstr "El fichero trae una foto que no es una imagen WebP de hasta 2 MB, así que no se puede leer."
 
 #: blueprint/photos.py
-msgid "«%(row)s»: its photo is not in the file, so it loads without it."
+msgid "“%(row)s”: its photo is not in the file, so it loads without it."
 msgstr "«%(row)s»: su foto no viene en el archivo, así que entra sin ella."
 
 #: models.py
@@ -2220,7 +2231,7 @@ msgstr "Cuándo vuelve a intentar crear sus tablas."
 msgid "It is being set up for this business. Its data will load by itself as soon as it is ready: you can leave this screen."
 msgstr "Se está preparando para este negocio. Sus datos se cargarán solos en cuanto esté lista: puedes salir de esta pantalla."
 
-msgid "It could not be set up yet. It keeps trying by itself and its data will load as soon as it works; «Retry what is missing» tries again now."
+msgid "It could not be set up yet. It keeps trying by itself and its data will load as soon as it works; “Retry what is missing” tries again now."
 msgstr "Aún no se ha podido preparar. Se sigue intentando sola y sus datos se cargarán en cuanto funcione; «Reintentar lo que falta» lo intenta otra vez ahora."
 
 msgid "It is being set up for this business. Upload the file again in a minute to bring its data."
@@ -2255,7 +2266,7 @@ msgstr "La última migración del código que pidió sus tablas: un worker más 
 #: middleware.py
 msgid ""
 "Choose a business first: its pages are in its own database. Open it from the "
-"SaaS admin («Open in the Hub admin») or at /admin/hub/<slug>/."
+"SaaS admin (“Open in the Hub admin”) or at /admin/hub/<slug>/."
 msgstr ""
 "Elige antes un negocio: sus páginas están en su propia base de datos. Ábrelo "
 "desde el admin del SaaS («Abrir en el admin del Hub») o en /admin/hub/<slug>/."
@@ -2774,8 +2785,11 @@ msgstr "Dígitos del PIN"
 
 #, python-format
 msgctxt "pin pad"
-msgid "%(n)s digits"
-msgstr "%(n)s dígitos"
+msgid "%(n)s digit"
+msgid_plural "%(n)s digits"
+msgstr[0] "%(n)s dígito"
+msgstr[1] "%(n)s dígitos"
+msgstr[2] "%(n)s dígitos"
 
 msgctxt "base"
 msgid "Once on"

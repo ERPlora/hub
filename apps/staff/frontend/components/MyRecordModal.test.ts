@@ -23,7 +23,6 @@ const MINE: MemberMineOut = {
   is_bookable: true,
   hire_date: '2025-03-04',
   color: '',
-  booking_buffer: 0,
   specialties: '',
   bio: '',
   created_at: '2026-01-01T10:00:00Z',

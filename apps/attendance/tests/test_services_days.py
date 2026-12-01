@@ -1,6 +1,7 @@
 """Whose working day a command acts on, and the forgotten day the commands refuse to close or pause."""
 
 import pytest
+from django.utils import translation
 from live.errors import Conflict, NotFound, PermissionDenied
 
 from apps.attendance.models import Record
@@ -79,3 +80,22 @@ def test_within_the_hours_a_long_day_still_clocks_out(person, clock):
     clock("2026-10-05T18:59")
     assert run("attendance.record.clock_out", {}, ctx).status == "closed"
 
+
+
+@pytest.mark.parametrize(
+    ("hours", "language", "said"),
+    [
+        (1, "en", "This working day has been open more than 1 hour and is waiting for review"),
+        (1, "es", "Esta jornada lleva abierta más de 1 hora y está por revisar"),
+        (2, "es", "Esta jornada lleva abierta más de 2 horas y está por revisar"),
+    ],
+)
+def test_a_forgotten_day_says_its_hours_in_the_singular_or_the_plural(person, clock, hours, language, said):
+    clock("2026-10-05T07:00")
+    _, ctx = person()
+    run("attendance.settings.update", {"auto_close_after_hours": hours}, ctx_for("hub_admin"))
+    run("attendance.record.clock_in", {}, ctx)
+    clock("2026-10-05T10:00")
+    with translation.override(language):
+        error = refused("attendance.day_needs_review", "attendance.record.clock_out", {}, ctx)
+    assert error.message.startswith(said)

@@ -658,5 +658,5 @@ msgstr "Valores de los campos personalizados"
 msgid "its card is not there"
 msgstr "su ficha no está"
 
-msgid "the custom field «%(field)s» is not there"
+msgid "the custom field “%(field)s” is not there"
 msgstr "el campo personalizado «%(field)s» no está"

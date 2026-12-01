@@ -142,3 +142,12 @@ def test_an_upload_names_one_of_the_three_types_and_a_file_of_5_mb_at_most():
         ImageUploadIn(filename="logo.png", content_type="image/png", data_base64="a" * 7_000_001)
     with pytest.raises(ValidationError):
         ImageUploadIn(filename="logo.png", content_type="image/png", data_base64="aGk=", url="https://evil.example")
+
+
+def test_the_size_of_an_image_is_said_in_the_singular_or_the_plural():
+    with translation.override("es"):
+        said = [public_images.TOO_LARGE % {"side": side} for side in (1, 8000)]
+    assert said == [
+        "La imagen puede medir 1 píxel por lado como mucho.",
+        "La imagen puede medir 8000 píxeles por lado como mucho.",
+    ]

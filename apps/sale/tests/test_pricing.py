@@ -438,7 +438,7 @@ def test_a_category_without_rule_is_refused_by_the_name_its_reader_gives_it():
             category_name={"mystery.box": "Mystery box"}.__getitem__,
         )
     assert refusal.value.code == "sale.no_tax_rule"
-    assert "«Mystery box»" in refusal.value.message
+    assert "“Mystery box”" in refusal.value.message
     assert "mystery.box" not in refusal.value.message
 
 
@@ -450,7 +450,7 @@ def test_a_line_without_a_name_is_refused_by_its_categorys_name():
             close=fake_close,
             category_name={"mystery.box": "Mystery box"}.__getitem__,
         )
-    assert refusal.value.message.startswith("«Mystery box»")
+    assert refusal.value.message.startswith("“Mystery box”")
     assert "mystery.box" not in refusal.value.message
 
 

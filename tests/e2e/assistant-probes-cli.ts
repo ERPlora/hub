@@ -1,5 +1,5 @@
 // `pnpm qa:probes`: exports the catalogues with `manage.py export_assistant_catalog` and writes the skeleton of a
-// probe file. runCli is pure, so Vitest proves it (assistant-probes.test.ts); the spec exports its catalogues here too.
+// probe file. runCli is pure, so Vitest proves it (assistant-probes-cli.test.ts); the spec exports its catalogues here too.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';

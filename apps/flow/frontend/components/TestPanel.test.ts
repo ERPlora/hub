@@ -27,7 +27,7 @@ const DOC = {
 };
 
 const ANSWER: TestOut = {
-  sample: { found: true, event: 'sale.sale.completed', at: '2026-10-15T10:00:00+02:00', payload: { total: 12500 } },
+  sample: { found: true, event: 'sale.sale.completed', at: '2026-10-15T10:00:00+02:00', payload: { total: 12500 }, amounts: { 'input.total': '€125.00' } },
   starts: true,
   trigger_failed: [],
   steps: [
@@ -109,7 +109,7 @@ describe('TestPanel', () => {
     const m = await setup([200, { ...ANSWER, starts: false, trigger_failed: [{ path: 'input.total', op: 'gte', value: 10000 }], sample: { ...ANSWER.sample } }]);
     expect(m.find('flow-test-notstart').text()).toContain('It would not even start');
     expect(m.find('flow-test-notstart').text()).toContain('Total greater than or equal to 10000');
-    const none = await setup([200, { ...ANSWER, sample: { found: false, event: 'sale.sale.completed', at: null, payload: {} } }]);
+    const none = await setup([200, { ...ANSWER, sample: { found: false, event: 'sale.sale.completed', at: null, payload: {}, amounts: {} } }]);
     expect(none.find('flow-test-sample').text()).toBe('This has not happened in your business lately, so it walks the steps with nothing in.');
   });
 

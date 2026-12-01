@@ -6,6 +6,7 @@ import datetime as dt
 
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext_lazy
 from live.context import OperationContext
 from live.errors import Conflict, PermissionDenied
 from live.operations import operation
@@ -34,8 +35,10 @@ NO_SHOW_TOO_EARLY = _(
 CANCELLATION_DISABLED = _(
     "Online cancellation is not available. Please contact the business."
 )
-CANCELLATION_NOTICE = _(
-    "This appointment can only be cancelled online %(hours)s hours ahead. Please contact the business."
+CANCELLATION_NOTICE = ngettext_lazy(
+    "This appointment can only be cancelled online %(hours)s hour ahead. Please contact the business.",
+    "This appointment can only be cancelled online %(hours)s hours ahead. Please contact the business.",
+    "hours",
 )
 
 
@@ -261,8 +264,7 @@ def cancel(ctx: OperationContext, data: CancelIn) -> dict:
             hours=settings.cancellation_notice_hours
         ):
             raise Conflict(
-                str(CANCELLATION_NOTICE)
-                % {"hours": settings.cancellation_notice_hours},
+                CANCELLATION_NOTICE % {"hours": settings.cancellation_notice_hours},
                 code="appointment.cancellation_notice_required",
             )
     appointment.status = S.CANCELLED

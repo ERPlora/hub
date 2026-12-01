@@ -143,6 +143,7 @@ class ReservationRefIn(In):
         None,
         title=GUEST,
         description="The guest's name (or phone, for whoever sees it), when the id is not known («Ana», «600 111 222»).",
+        json_schema_extra={"name_of": "id"},
     )
     day: dt.date | None = Field(
         None,

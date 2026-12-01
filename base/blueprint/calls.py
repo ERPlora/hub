@@ -24,7 +24,7 @@ MAX_PROBLEMS = 20
 PAGE = 100
 
 NO_NAME = _("A row has no name.")
-ROW_REFUSED = _("«%(row)s»: %(reason)s")
+ROW_REFUSED = _("“%(row)s”: %(reason)s")
 
 
 #: The attribute of a ``LiveAppConfig`` that says, for each of its models no dataset carries, why it stays out of the

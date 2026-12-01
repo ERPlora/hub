@@ -118,9 +118,6 @@ msgstr "estado"
 msgid "bookable"
 msgstr "reservable"
 
-msgid "minutes between appointments"
-msgstr "margen entre citas (min)"
-
 msgid "hire date"
 msgstr "fecha de alta"
 

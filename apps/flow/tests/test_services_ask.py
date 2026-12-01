@@ -95,17 +95,17 @@ def test_a_question_without_text_or_outside_one_hour_and_thirty_days_is_not_save
 
 
 def test_its_text_may_not_read_a_secret():
-    with pytest.raises(pydantic.ValidationError, match="only go in «Call another system»"):
+    with pytest.raises(pydantic.ValidationError, match="only go in “Call another system”"):
         run("flow.flow.create", {"steps": [ask(title="Key {{secret.STRIPE_KEY}}")]})
 
 
 def test_no_condition_may_compare_with_a_secret_or_the_call_key():
     # A condition's data are refused as no data of the automation; what it compares with was let through.
     cond = {"id": "s1", "kind": "condition", "when": {"input.total": {"eq": "{{secret.STRIPE_KEY}}"}}}
-    with pytest.raises(pydantic.ValidationError, match="only go in «Call another system»"):
+    with pytest.raises(pydantic.ValidationError, match="only go in “Call another system”"):
         run("flow.flow.create", {"steps": [cond]})
     only_if = TASK_STEP | {"run_if": {"input.total": {"eq": "{{run.idempotency_key}}"}}}
-    with pytest.raises(pydantic.ValidationError, match="only go in «Call another system»"):
+    with pytest.raises(pydantic.ValidationError, match="only go in “Call another system”"):
         run("flow.flow.create", {"steps": [only_if]})
 
 
@@ -182,7 +182,7 @@ def test_a_no_ends_the_run_and_the_steps_after_it_never_run(clock):
     assert answered.status == "cancelled"
     ran.refresh_from_db()
     assert ran.error_code == "flow.question_rejected"
-    assert ran.error_message == "Cancelled: tester answered no to «Refund 12,50 € to Ana?»."
+    assert ran.error_message == "Cancelled: tester answered no to “Refund 12,50 € to Ana?”."
     assert not Task.objects.exists()
 
 
@@ -261,7 +261,7 @@ def test_by_default_a_question_nobody_answered_counts_as_a_no_and_the_run_ends(c
     question.refresh_from_db()
     assert (question.status, question.decided_by) == (Question.Status.EXPIRED, "")
     assert (ran.status, ran.error_code) == (FlowRun.Status.CANCELLED, "flow.question_expired")
-    assert ran.error_message == "Cancelled: nobody answered «Refund 12,50 € to Ana?» in time."
+    assert ran.error_message == "Cancelled: nobody answered “Refund 12,50 € to Ana?” in time."
     assert ran.log[-1]["outcome"] == "expired"
     assert not Task.objects.exists()
     assert _sweep().count == 0  # a second sweep finds nothing

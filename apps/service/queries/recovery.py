@@ -120,7 +120,6 @@ COPY_FIELDS = (
     "max_price",
     "cost",
     "duration_minutes",
-    "buffer_before",
     "buffer_after",
     "max_capacity",
     "description",

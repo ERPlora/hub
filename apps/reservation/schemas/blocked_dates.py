@@ -79,7 +79,7 @@ class BlockedDateRefIn(In):
         json_schema_extra=A_BLOCK,
     )
     date: dt.date | None = Field(
-        None, description="Its day, YYYY-MM-DD, when the id is not known."
+        None, description="Its day, YYYY-MM-DD, when the id is not known.", json_schema_extra={"name_of": "id"}
     )
 
     @model_validator(mode="after")

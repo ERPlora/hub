@@ -1,5 +1,5 @@
 // The report of a probe run (`.artifacts/qa/<run>/assistant-probes.md`). Pure, so Vitest proves it
-// (assistant-probes.test.ts).
+// (assistant-probes-report.test.ts).
 import type { ProbeMeta, ProbeOutcome, ProbeVerdict } from './assistant-probes.ts';
 import { probeVerdict } from './assistant-probes-verdict.ts';
 

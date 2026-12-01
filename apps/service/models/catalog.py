@@ -126,7 +126,6 @@ class Service(UUIDModel):
     )
     cost = models.PositiveBigIntegerField(_("cost"), default=0)
     duration_minutes = models.PositiveIntegerField(_("duration (min)"), default=60)
-    buffer_before = models.PositiveIntegerField(_("buffer before (min)"), default=0)
     buffer_after = models.PositiveIntegerField(_("buffer after (min)"), default=0)
     max_capacity = models.PositiveIntegerField(_("capacity"), default=1)
     is_bookable = models.BooleanField(_("bookable"), default=True)

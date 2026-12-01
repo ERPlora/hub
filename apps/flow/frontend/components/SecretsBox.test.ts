@@ -58,7 +58,10 @@ describe('SecretsBox', () => {
     mocks.confirm.mockResolvedValue(true);
     const m = await setup();
     m.answerBy({ '/api/flow/secrets/delete': [200, { id: 'x1' }] });
-    await click(m.find('flow-secrets-delete-STRIPE_KEY').element);
+    const forget = m.find('flow-secrets-delete-STRIPE_KEY');
+    expect(forget.attributes('title')).toBeDefined();
+    expect(forget.attributes('title')).toBe(forget.attributes('aria-label'));
+    await click(forget.element);
     await settle();
     expect(mocks.confirm).toHaveBeenCalledWith(expect.objectContaining({ confirmLabel: 'Yes, delete it' }));
     expect(m.sent().filter((call) => call.path === '/api/flow/secrets/delete').map((call) => call.body)).toEqual([{ name: 'STRIPE_KEY' }]);

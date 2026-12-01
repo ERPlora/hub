@@ -814,7 +814,7 @@ goes out without a VeriFactu QR or receipt.
 Involved: INVOICE-F17, INVOICE-F18
 
 ### VERIFACTU-F20 Send later what could not go out (automatic contingency)
-<!-- from WORKBOOK.md sha256:f712648a8cbb -->
+<!-- from WORKBOOK.md sha256:a187e518d327 -->
 Status: done — the worker runs it every minute, in each business
 Actor: system
 Screen: Contingency
@@ -825,8 +825,8 @@ Steps:
    and respecting the wait the AEAT asked for; if passes were missed (server stopped), on coming back a single one
    is done.
 3. Whatever fails again waits longer (5, 10, 20, 40 and 60 minutes), with no limit of attempts.
-4. The pass's event is left in **Events**, for example "Queue processed: 3 sent, 3 accepted, 0 rejected, 0
-   waiting.".
+4. The pass's event is left in **Events**, for example "Queue processed. Sent: 3 · accepted: 3 · rejected: 0 ·
+   waiting: 0.".
 In: the pending records.
 Out: the submissions and their answers (it announces `verifactu.contingency.processed`).
 If it fails: whatever does not go out stays in the queue with its reason; in a business outside Spain it never goes

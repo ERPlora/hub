@@ -40,7 +40,6 @@ def test_create_returns_the_record_and_records_created():
         email="ana@shop.es",
         role_id=stylist.id,
         hire_date=dt.date(2026, 1, 15),
-        booking_buffer=10,
         hourly_rate=1500,
         commission_rate=Decimal("12.5"),
         notes="Reviews in March",
@@ -51,13 +50,11 @@ def test_create_returns_the_record_and_records_created():
         detail.full_name,
         detail.role_name,
         detail.status,
-        detail.booking_buffer,
     ) == (
         member.id,
         "Ana López",
         "Stylist",
         "active",
-        10,
     )
     assert (member.hourly_rate, member.commission_rate, member.notes) == (
         1500,
@@ -250,17 +247,12 @@ def test_update_changes_only_what_was_sent_and_clears_with_null():
         id=member.id,
         employee_number="E-7",
         color="#ff0000",
-        booking_buffer=15,
         role_id=None,
         hire_date=None,
     )
 
     member.refresh_from_db()
-    assert (member.employee_number, member.color, member.booking_buffer) == (
-        "E-7",
-        "#ff0000",
-        15,
-    )
+    assert (member.employee_number, member.color) == ("E-7", "#ff0000")
     assert (member.role_id, member.hire_date, member.phone, member.email) == (
         None,
         None,

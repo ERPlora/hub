@@ -99,16 +99,17 @@ ion-modal.sale-checkout-modal {
   --box-shadow: var(--ep-shadow-modal);
 }
 
-/* As tall as its content (Ionic's `.ion-page` would fill a fixed height); the panel scrolls inside. */
+/* As tall as its content up to the window's cap: Ionic's own column (`.ion-page`), which the panel shrinks into and
+   scrolls inside. */
+ion-modal.sale-checkout-modal::part(content),
 ion-modal.sale-checkout-modal .ion-delegate-host {
-  position: relative;
-  display: block;
-  contain: content;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 
 ion-modal.sale-checkout-modal .sale-checkout {
-  max-height: calc(100vh - 32px);
-  max-height: calc(100dvh - 32px);
+  min-height: 0;
 }
 
 :root.ion-palette-dark ion-modal.sale-checkout-modal {
@@ -126,11 +127,6 @@ ion-modal.sale-checkout-modal .sale-checkout {
     --max-height: calc(100% - var(--ion-safe-area-top, 0px) - 12px);
     --border-radius: var(--ep-radius-lg, 16px) var(--ep-radius-lg, 16px) 0 0;
     align-items: flex-end;
-  }
-
-  ion-modal.sale-checkout-modal .sale-checkout {
-    max-height: calc(100vh - var(--ion-safe-area-top, 0px) - 12px);
-    max-height: calc(100dvh - var(--ion-safe-area-top, 0px) - 12px);
   }
 }
 </style>

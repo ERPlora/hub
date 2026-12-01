@@ -2,7 +2,6 @@
 short labels carry a context so another app's catalogue never translates them its own way."""
 
 import json
-import re
 from pathlib import Path
 
 from django.apps import apps
@@ -21,6 +20,7 @@ from base.tests.po import (
     model_texts,
     module_texts,
     operation_titles,
+    placeholders_lost,
     po_entries,
     untranslated,
 )
@@ -75,8 +75,7 @@ def test_the_compiled_catalog_is_current():
 
 
 def test_placeholders_survive_the_translation():
-    for msgid, (msgstr, _) in po_entries(LOCALE / "django.po").items():
-        assert sorted(re.findall(r"%\(\w+\)s", msgid)) == sorted(re.findall(r"%\(\w+\)s", msgstr)), msgid
+    assert placeholders_lost(LOCALE / "django.po") == []
 
 
 def test_spanish_texts_are_the_old_modules():
@@ -109,13 +108,21 @@ def test_short_labels_carry_their_context():
         assert key in entries, key
 
 
-def said_in_spanish(key: str) -> str:
-    """How the Hub says a catalogue entry in Spanish: every app's catalogue merged, the first one to have it winning."""
+#: A number that picks each Spanish plural form (``n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2``).
+FORM_NUMBER = {0: 1, 1: 1_000_000, 2: 2}
+
+
+def said_in_spanish(key: str | tuple[str, int]) -> str:
+    """How the Hub says a catalogue entry in Spanish: every app's catalogue merged, the first one to have it winning.
+    A plural form, keyed ``(message, form)``, is said with a number that picks that form."""
+    message, form = key if isinstance(key, tuple) else (key, None)
+    context, _, msgid = message.rpartition("\x04")
     with translation.override("es"):
-        if "\x04" in key:
-            context, msgid = key.split("\x04", 1)
-            return translation.pgettext(context, msgid)
-        return translation.gettext(key)
+        if form is not None:
+            return translation.npgettext(context, msgid, msgid, FORM_NUMBER[form]) if context else (
+                translation.ngettext(msgid, msgid, FORM_NUMBER[form])
+            )
+        return translation.pgettext(context, msgid) if context else translation.gettext(msgid)
 
 
 def test_no_other_apps_catalogue_says_a_text_of_attendance_its_own_way():

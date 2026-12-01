@@ -14,7 +14,7 @@ import { noHorizontalScroll, VIEWPORTS } from './schedule-helpers';
 
 const KEY = 'FIX-HUB-FLOW-NOT-ALLOWED-NAMES-THE-ACTION';
 const TAG = 'E2E FlowNotAllowed';
-const WHY = 'It tried to do something you have not allowed it to do («Create a task»), so it stopped.';
+const WHY = 'It tried to do something you have not allowed it to do (“Create a task”), so it stopped.';
 const ADVICE = 'Open Permissions and allow what it needs.';
 const WHY_ES = 'Ha intentado hacer algo que no le has permitido («Crear una tarea»), así que ha parado.';
 const ADVICE_ES = 'Abre Permisos y concédele lo que necesita.';

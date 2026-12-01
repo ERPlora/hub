@@ -149,8 +149,8 @@ def test_a_required_group_must_be_answered(menu):
     target = run("modifier.group.for_target", {"product": "BUR-01"})
     assert refused("BUR-01", ids(target, "Mayo")) == (
         "modifier.choice_below_min",
-        "Choose at least 1 in «Doneness».",
-        {"option_ids": "Choose at least 1 in «Doneness»."},
+        "Choose at least 1 in “Doneness”.",
+        {"option_ids": "Choose at least 1 in “Doneness”."},
     )
     # The empty group is required but has nothing to choose: it is never asked.
     assert resolve("BUR-01", ids(target, "Medium")).kitchen_text == "Medium"
@@ -161,7 +161,7 @@ def test_never_more_than_the_maximum(menu):
     code, message, _ = refused("BUR-01", ids(target, "Rare", "Medium"))
     assert (code, message) == (
         "modifier.choice_above_max",
-        "Choose at most 1 in «Doneness».",
+        "Choose at most 1 in “Doneness”.",
     )
 
 
@@ -170,7 +170,7 @@ def test_an_option_is_repeated_only_where_the_group_allows_it(menu):
     code, message, _ = refused("BUR-01", ids(target, "Rare", "Mayo", "Mayo"))
     assert (code, message) == (
         "modifier.option_repeated",
-        "«Mayo» cannot be chosen more than once.",
+        "“Mayo” cannot be chosen more than once.",
     )
     run("modifier.group.update", {"group": "Sauces", "allow_repeat": True})
     valued = resolve("BUR-01", ids(target, "Rare", "Mayo", "Mayo"))
@@ -214,7 +214,7 @@ def test_a_discount_never_takes_the_dish_below_zero():
     option("Bread", "Half bread", price_delta=-300)
     link("Bread", product="TOA")
     target = run("modifier.group.for_target", {"product": "TOA"})
-    message = "These options take the price of «Toast» below zero."
+    message = "These options take the price of “Toast” below zero."
     assert refused("TOA", ids(target, "No bread")) == ("modifier.price_below_zero", message, {"option_ids": message})
     # Down to zero is a free dish, which is a price.
     assert resolve("TOA", ids(target, "Half bread")).folded_delta == -300
@@ -259,6 +259,6 @@ def test_a_product_sold_by_weight_or_measure_takes_no_priced_option():
     # Sales prices the line by its quantity (0.350 kg, 250 units): a supplement per unit would be
     # scaled with it, so it is refused, folded or on a line of its own.
     for sku, name in (("HAM", "Ham"), ("SCR", "Screws")):
-        message = f"«{name}» is sold by weight or measure: an option with a supplement cannot go with it."
+        message = f"“{name}” is sold by weight or measure: an option with a supplement cannot go with it."
         for picks in (ids(target, "Extra fine"), ids(target, "Gift wrap")):
             assert refused(sku, picks) == ("modifier.priced_by_measure", message, {"option_ids": message})

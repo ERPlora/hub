@@ -29,7 +29,7 @@ RECIPES = [
         "description": _(
             "Only to a customer who already has a WhatsApp conversation with your business, and only to exactly "
             "the number on their card. Within 24 hours of their last message it goes as text; after them WhatsApp only "
-            "lets an approved template through: create the Utility template «appointment_confirmed» in WhatsApp "
+            "lets an approved template through: create the Utility template “appointment_confirmed” in WhatsApp "
             "settings with four values (the day, the time, the service and the professional). Whenever it cannot "
             "go, the reason is in this automation's history."
         ),
@@ -88,7 +88,7 @@ RECIPES = [
         "description": _(
             "Only to a customer who already has a WhatsApp conversation with your business, and only to exactly "
             "the number of the reservation. Within 24 hours of their last message it goes as text; after them "
-            "WhatsApp only lets an approved template through: create the Utility template «reservation_confirmed» "
+            "WhatsApp only lets an approved template through: create the Utility template “reservation_confirmed” "
             "in WhatsApp settings with three values (the day, the time and the guests). Whenever it cannot go, the "
             "reason is in this automation's history."
         ),
@@ -160,7 +160,7 @@ RECIPES = [
 _SEND_REASON = _("Sends the customer the WhatsApp, only in her own conversation and within your plan's messages.")
 _READ_REASON = _("Reads the message the customer wrote, the number of her conversation and what to call her.")
 _FLAG_REASON = _(
-    "Marks her conversation «Needs attention» when it cannot answer her, so somebody of your team does."
+    "Marks her conversation “Needs attention” when it cannot answer her, so somebody of your team does."
 )
 
 
@@ -244,7 +244,7 @@ APPOINTMENT_PROMPT = _(
     "Do what she asks, and only that:\n"
     "- To book: the service, the day and the time are hers to say, never yours. When they are said and that time is "
     "free, book it with a professional free then; otherwise look up the free times and offer her a short numbered "
-    "list. When she answers one of the options the salon last wrote her («the 2nd», «the second», «17:30») and it "
+    "list. When she answers one of the options the salon last wrote her (“the 2nd”, “the second”, “17:30”) and it "
     "points to exactly one, that one is the day and time she says: check it is still free and book it; when it is not "
     "clear which, offer her the list again.\n"
     "- To move her appointment: move only that same appointment, id {{steps.s9.id}}, to the time she asks for, with the "
@@ -272,9 +272,9 @@ TABLE_PROMPT = _(
     "Do what they ask, and only that:\n"
     "- To book a table: the day, the time and how many come are theirs to say, never yours. When they are said and "
     "there is room, book it with the name they give (or "
-    "{{steps.s1.display_name}}) and source «whatsapp»; with no room, offer them a short numbered list of other times, "
-    "or the waiting list. When they answer one of the options the restaurant last wrote them («the 2nd», «the "
-    "second», «21:30») and it points to exactly one, that one is the day and time they say: check it is still free "
+    "{{steps.s1.display_name}}) and source “whatsapp”; with no room, offer them a short numbered list of other times, "
+    "or the waiting list. When they answer one of the options the restaurant last wrote them (“the 2nd”, “the "
+    "second”, “21:30”) and it points to exactly one, that one is the day and time they say: check it is still free "
     "and book it; when it is not clear which, offer them the list again.\n"
     "- To change their reservation: change only that same reservation, by its id.\n"
     "- To cancel their reservation: cancel only that same reservation, id {{steps.s9.id}}; it is cancelled only once "
@@ -294,11 +294,11 @@ RECIPES += [
         ),
         "description": _(
             "Each message of a customer is answered at once with a thanks; the assistant reads what she asks and your "
-            "free times, and every booking, move or cancellation it wants waits for your yes in «Waiting for your "
-            "answer»; a cancellation, the yes of someone who may cancel any appointment. The service, the day and the "
+            "free times, and every booking, move or cancellation it wants waits for your yes in “Waiting for your "
+            "answer”; a cancellation, the yes of someone who may cancel any appointment. The service, the day and the "
             "time are hers to say, never the assistant's. It never reads other customers' data and books, moves or "
             "cancels only on the card of whoever writes, by your rules for the appointments a customer books herself. "
-            "When it cannot answer, she gets an apology and her conversation is marked «Needs attention» in the inbox. "
+            "When it cannot answer, she gets an apology and her conversation is marked “Needs attention” in the inbox. "
             "A customer with no card gets one, marked as having come by WhatsApp."
         ),
         "trigger": {
@@ -355,13 +355,13 @@ RECIPES += [
             ),
             "appointment.availability.slots": _("Looks which times are really free on the day she asks for."),
             "appointment.appointment.create": _(
-                "Books the appointment she asked for, on her own card, after your yes in «Waiting for your answer»."
+                "Books the appointment she asked for, on her own card, after your yes in “Waiting for your answer”."
             ),
             "appointment.appointment.reschedule": _(
-                "Moves her appointment to the time she asks for, only hers, after your yes in «Waiting for your answer»."
+                "Moves her appointment to the time she asks for, only hers, after your yes in “Waiting for your answer”."
             ),
             "appointment.appointment.cancel": _(
-                "Cancels her appointment when she asks, only hers, after the yes in «Waiting for your answer» of someone "
+                "Cancels her appointment when she asks, only hers, after the yes in “Waiting for your answer” of someone "
                 "who may cancel any appointment."
             ),
         },
@@ -376,10 +376,10 @@ RECIPES += [
         "description": _(
             "Each message of a guest is answered at once with a thanks; the assistant reads what they ask and how "
             "full the day is, and every booking, change, cancellation or place on the waiting list it wants waits for "
-            "your yes in «Waiting for your answer»; a cancellation, the yes of someone who may cancel reservations. "
+            "your yes in “Waiting for your answer”; a cancellation, the yes of someone who may cancel reservations. "
             "The time and the guests are theirs to say, never the assistant's. It never reads other guests' data and "
             "books, changes or cancels only on the card of whoever writes. When it cannot answer, they get an apology and "
-            "their conversation is marked «Needs attention» in the inbox. A guest with no card gets one, marked as "
+            "their conversation is marked “Needs attention” in the inbox. A guest with no card gets one, marked as "
             "having come by WhatsApp."
         ),
         "trigger": {
@@ -437,19 +437,19 @@ RECIPES += [
             "reservation.availability.day": _("Looks how full the day is: its opening, its slots and its covers."),
             "reservation.availability.tables": _("Looks which tables are free at the time and for the guests asked."),
             "reservation.reservation.create": _(
-                "Books the table they asked for, on their own card and with their number, after your yes in «Waiting "
-                "for your answer»."
+                "Books the table they asked for, on their own card and with their number, after your yes in “Waiting "
+                "for your answer”."
             ),
             "reservation.reservation.update": _(
-                "Changes their reservation to what they ask, only theirs, after your yes in «Waiting for your answer»."
+                "Changes their reservation to what they ask, only theirs, after your yes in “Waiting for your answer”."
             ),
             "reservation.reservation.cancel": _(
-                "Cancels their reservation when they ask, only theirs, after the yes in «Waiting for your answer» of "
+                "Cancels their reservation when they ask, only theirs, after the yes in “Waiting for your answer” of "
                 "someone who may cancel reservations."
             ),
             "reservation.waitlist.create": _(
-                "Puts them on the waiting list, on their own card, when there is no room, after your yes in «Waiting "
-                "for your answer»."
+                "Puts them on the waiting list, on their own card, when there is no room, after your yes in “Waiting "
+                "for your answer”."
             ),
         },
     },

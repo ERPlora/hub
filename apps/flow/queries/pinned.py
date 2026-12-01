@@ -11,10 +11,10 @@ from apps.flow.models import FlowRun
 from .catalog import action_fields, grantable_operations
 
 PINNED_NOT_A_TOOL = _(
-    "«%(name)s» has fixed data but the assistant may not use it: add it to what it may use or remove its fixed data."
+    "“%(name)s” has fixed data but the assistant may not use it: add it to what it may use or remove its fixed data."
 )
-PINNED_NO_INPUT = _("«%(field)s» is no datum of «%(name)s».")
-PINNED_EMPTY = _("Give «%(field)s» of «%(name)s» a value, or remove it.")
+PINNED_NO_INPUT = _("“%(field)s” is no datum of “%(name)s”.")
+PINNED_EMPTY = _("Give “%(field)s” of “%(name)s” a value, or remove it.")
 
 
 def fixed_value(raw: Any, data: dict) -> Any:

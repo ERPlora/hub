@@ -13,6 +13,8 @@ import pytest
 from django.utils import translation
 
 from apps.flow import events, queries
+from apps.flow.queries.reasons import say
+from apps.flow.queries.runs import RESUME_EXPIRED
 from apps.flow.models import Flow, FlowRun, Question
 from base.tenancy.context import current_alias
 
@@ -22,7 +24,7 @@ pytestmark = HUB_DB
 
 # The action by the words Permissions and Try give it; what to do about it is the History's advice, said once.
 NOT_ALLOWED = {
-    "en": "It tried to do something you have not allowed it to do («Create a task»), so it stopped.",
+    "en": "It tried to do something you have not allowed it to do (“Create a task”), so it stopped.",
     "es": "Ha intentado hacer algo que no le has permitido («Crear una tarea»), así que ha parado.",
 }
 DELETED = {"en": "Cancelled: the automation was deleted.", "es": "Cancelada: la automatización se borró."}
@@ -103,7 +105,7 @@ def test_a_no_is_said_in_the_reader_s_language_with_who_and_what_was_asked():
     run("flow.question.answer", {"id": str(question.id), "approve": False})
     assert FlowRun.objects.get().error_message == "Cancelada: tester contestó que no a «Refund 12,50 €?»."
     [row] = history(flow, "en")
-    assert row.error_message == "Cancelled: tester answered no to «Refund 12,50 €?»."
+    assert row.error_message == "Cancelled: tester answered no to “Refund 12,50 €?”."
 
 
 def test_a_chain_too_long_says_how_long_in_the_reader_s_language():
@@ -128,7 +130,7 @@ def test_a_call_that_answered_an_error_is_said_in_the_reader_s_language(django_c
     run("flow.run.record_call", {"id": str(ran.id), "kind": "status", "status": 503, "body": {}}, system)
     assert FlowRun.objects.get().error_message == "«api.example.com» respondió 503, así que se ha parado."
     [row] = history(flow, "en")
-    assert (row.error_code, row.error_message) == ("flow.http_status", "«api.example.com» answered 503, so it stopped.")
+    assert (row.error_code, row.error_message) == ("flow.http_status", "“api.example.com” answered 503, so it stopped.")
 
 
 def test_a_run_kept_before_its_reason_had_a_name_still_says_something():
@@ -172,7 +174,8 @@ AT_AN_ACTION = {
         "es": "{} necesita a una persona delante: una automatización no puede hacerlo.",
     },
 }
-CREATE_A_TASK = {"en": "«Create a task»", "es": "«Crear una tarea»"}
+CREATE_A_TASK = {"en": "“Create a task”", "es": "«Crear una tarea»"}
+GONE = {"en": "“gone.thing.make”", "es": "«gone.thing.make»"}
 
 
 @pytest.mark.parametrize("language", ["en", "es"])
@@ -183,7 +186,7 @@ def test_a_stop_at_an_action_names_it_as_permissions_and_try_name_it(key, langua
         gone = queries.reasons.say({"key": key, "values": {"name": "gone.thing.make"}})
     assert named == AT_AN_ACTION[key][language].format(CREATE_A_TASK[language])
     # An action that no longer exists is said as it was kept.
-    assert gone == AT_AN_ACTION[key][language].format("«gone.thing.make»")
+    assert gone == AT_AN_ACTION[key][language].format(GONE[language])
 
 
 def test_a_call_it_was_not_allowed_to_make_names_its_address():
@@ -213,3 +216,30 @@ def test_every_reason_of_the_engine_is_said_in_english_and_in_spanish():
         with translation.override("es"):
             spanish = queries.reasons.say(reason)
         assert english and spanish and english != spanish, key
+
+
+@pytest.mark.parametrize(
+    ("key", "values", "language", "said"),
+    [
+        ("flow.http_timeout", {"host": "api.example.com", "seconds": 1}, "en", "“api.example.com” did not answer within 1 second, so it stopped."),
+        ("flow.http_timeout", {"host": "api.example.com", "seconds": 1}, "es", "«api.example.com» no respondió en 1 segundo, así que se ha parado."),
+        ("flow.http_timeout", {"host": "api.example.com", "seconds": 5}, "es", "«api.example.com» no respondió en 5 segundos, así que se ha parado."),
+        ("flow.assistant_too_many_rounds", {"n": 1}, "en", "The assistant took its 1 turn without finishing, so it stopped."),
+        ("flow.assistant_too_many_rounds", {"n": 1}, "es", "El asistente ha usado su 1 vuelta sin terminar, así que ha parado."),
+        ("flow.assistant_too_many_rounds", {"n": 8}, "es", "El asistente ha usado sus 8 vueltas sin terminar, así que ha parado."),
+        ("flow.chain_too_long", {"count": 9, "max": 8}, "es", "La arrancó una cadena de 9 automatizaciones, más de las 8 permitidas, así que ha parado antes de hacer nada."),
+    ],
+)
+def test_a_reason_with_a_count_says_it_in_the_singular_or_the_plural(key, values, language, said):
+    with translation.override(language):
+        assert say({"key": key, "values": values}) == said
+
+
+def test_a_run_too_old_to_resume_says_its_days_in_the_singular_or_the_plural():
+    with translation.override("es"):
+        assert RESUME_EXPIRED % {"days": 1} == (
+            "Esta ejecución ya no se puede reanudar: se paró hace más de 1 día y ya no guarda lo que hicieron sus "
+            "pasos. Ejecútala de nuevo entera."
+        )
+    with translation.override("en"):
+        assert (RESUME_EXPIRED % {"days": 1}).startswith("This run can no longer be resumed: it stopped more than 1 day ago")

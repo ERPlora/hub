@@ -255,10 +255,10 @@ class HubAdmin(AsksFirst, base_admin.HubAdmin):
             hub_restore,
             lambda asked: ngettext(
                 "%(count)d hub will be restored from %(cluster)s as it was at %(moment)s: closed while it is "
-                "restored, for up to %(closed)s. If it is refused, its page says why under «last error».",
+                "restored, for up to %(closed)s. If it is refused, its page says why under “last error”.",
                 "%(count)d hubs will be restored from %(cluster)s as they were at %(moment)s, one after another: each "
                 "closed until its own restore ends, for up to %(closed)s in all. If one is refused, its page says why "
-                "under «last error».",
+                "under “last error”.",
                 asked,
             ),
         )

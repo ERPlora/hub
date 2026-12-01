@@ -21,24 +21,24 @@ from .catalog import (
 )
 from .pinned import pinned_problem
 
-UNKNOWN_EVENT = _("That does not happen in this business: «%(name)s».")
-UNKNOWN_ACTION = _("That action does not exist in this business: «%(name)s».")
+UNKNOWN_EVENT = _("That does not happen in this business: “%(name)s”.")
+UNKNOWN_ACTION = _("That action does not exist in this business: “%(name)s”.")
 #: Off is not «does not exist» (hub#1054): what is missing is of an app the business turned off, and it comes back on.
 OFF_EVENT = _(
-    "«%(name)s» is from %(app)s, which is off in this business: turn it on in Apps, or choose another event."
+    "“%(name)s” is from %(app)s, which is off in this business: turn it on in Apps, or choose another event."
 )
 OFF_ACTION = _(
-    "«%(name)s» is from %(app)s, which is off in this business: turn it on in Apps, or choose another action."
+    "“%(name)s” is from %(app)s, which is off in this business: turn it on in Apps, or choose another action."
 )
-NOT_AN_ACTION = _("«%(name)s» only reads: use «Look something up».")
-NOT_A_READ = _("«%(name)s» changes data: use «Do something».")
-HIGH_RISK = _("«%(name)s» needs a person in front: an automation cannot do it.")
-ASK_FIRST_ONLY = _("«%(name)s» needs a person's yes first: choose «Ask me first».")
+NOT_AN_ACTION = _("“%(name)s” only reads: use “Look something up”.")
+NOT_A_READ = _("“%(name)s” changes data: use “Do something”.")
+HIGH_RISK = _("“%(name)s” needs a person in front: an automation cannot do it.")
+ASK_FIRST_ONLY = _("“%(name)s” needs a person's yes first: choose “Ask me first”.")
 #: The code of a refusal of an action that needs a person, when it is saved, granted or run.
 HIGH_RISK_CODE = "flow.high_risk"
-NO_SECRET = _("There is no secret called «%(name)s».")
-BAD_HTTP_GRANT = _("«%(name)s» is no address this automation can be allowed to call.")
-NOT_FOR_THE_ASSISTANT = _("The assistant cannot use «%(name)s».")
+NO_SECRET = _("There is no secret called “%(name)s”.")
+BAD_HTTP_GRANT = _("“%(name)s” is no address this automation can be allowed to call.")
+NOT_FOR_THE_ASSISTANT = _("The assistant cannot use “%(name)s”.")
 
 
 def _app_name(label: str) -> str:

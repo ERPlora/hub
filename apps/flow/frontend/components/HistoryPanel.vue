@@ -5,13 +5,15 @@
 // how it ended and when, opens to its steps in words, says why it failed and what to do (the technical
 // text folded, for support), and copies its reference. A run stopped by an error at a step that can
 // still be resumed offers «Resume from the step that failed» (FLOW-F24; `flow.run.retry`), after a
-// confirmation: it does things for real.
+// confirmation: it does things for real. What the assistant answered is painted with its format, as in its panel.
 import { InlineFeedback, StatusPill, useConfirm } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { HubIcon, toastSuccess } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
+import { useRouter } from 'vue-router';
 
+import HelpMarkdown from '../../../../base/frontend/components/HelpMarkdown.vue';
 import { useLiveList } from '../composables/useLiveList';
 import { usePhrasing } from '../composables/usePhrasing';
 import { advice } from '../lib/advice';
@@ -28,6 +30,7 @@ const props = defineProps<{ flowId: string; steps: readonly Step[]; catalog: Cat
 const emit = defineEmits<{ resumed: [run: RunOut] }>();
 const phrasing = usePhrasing();
 const { confirm } = useConfirm();
+const router = useRouter();
 const retrying = useCommand('flow.run.retry');
 /** What went wrong resuming a run, by its id. */
 const retryProblem = ref<Record<string, string>>({});
@@ -234,7 +237,12 @@ const attentionText = computed(() => phrasing.value.t('flow.history.stopped', { 
           v-for="(line, index) in historyLines(run.log, { steps, catalog, p: phrasing })"
           :key="index"
         >
-          {{ line }}
+          {{ line.text }}
+          <HelpMarkdown
+            v-if="line.answer"
+            :text="line.answer"
+            @go="router.push($event)"
+          />
         </li>
       </ul>
     </div>

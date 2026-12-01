@@ -376,7 +376,7 @@ already paid out is not reopened: "That day already has tips paid out.".
 Involved: ATTENDANCE-F05, ATTENDANCE-F08
 
 ### TIP-F12 Pay out the tips
-<!-- from WORKBOOK.md sha256:6d2d73eef72d -->
+<!-- from WORKBOOK.md sha256:10904f6db776 -->
 Status: not done — it comes with the distribution (hub#1501)
 Vertical: common
 Actor: manager, administrator, assistant

@@ -11,6 +11,8 @@ export interface SampleOut {
   event: string;
   at: string | null;
   payload: Record<string, unknown>;
+  /** The amounts it brought, by path (`input.total`), in its currency as a person reads them («1,50 €»). */
+  amounts: Record<string, string>;
 }
 
 export interface TestIn {

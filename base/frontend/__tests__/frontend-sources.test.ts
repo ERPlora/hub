@@ -140,6 +140,23 @@ describe('frontendSources and findingsByApp', () => {
     ]);
   });
 
+  it('reads the styles of a frontend when asked: its .vue and .css, and no code, test, build or dependency', async () => {
+    for (const path of [
+      'apps/a/frontend/lib/format.ts',
+      'apps/a/frontend/pages/ListPage.vue',
+      'apps/a/frontend/components/sheet.css',
+      'apps/a/frontend/__tests__/fixture.css',
+      'apps/a/frontend/dist/app.css',
+      'apps/a/frontend/node_modules/x/index.css',
+    ]) {
+      put(path);
+    }
+    expect((await frontendSources(join(root, 'apps/a/frontend'), 'styles')).map((file) => file.slice(root.length + 1))).toEqual([
+      'apps/a/frontend/components/sheet.css',
+      'apps/a/frontend/pages/ListPage.vue',
+    ]);
+  });
+
   it('reports what a guard finds by app, as path:line from the hub, and skips an app without a frontend', async () => {
     put('base/frontend/lib/home.ts', 'ok\nbad\n');
     put('apps/a/frontend/lib/format.ts', 'bad\nok\nbad\n');
@@ -151,10 +168,12 @@ describe('frontendSources and findingsByApp', () => {
       { app: 'c', dir: join(root, 'apps/c/frontend') },
     ];
     const bad = (text: string) => text.split('\n').flatMap((line, index) => (line === 'bad' ? [index + 1] : []));
-    expect(await findingsByApp(frontends, bad, root)).toEqual({
+    expect(await findingsByApp(frontends, bad, { root })).toEqual({
       base: ['base/frontend/lib/home.ts:2'],
       a: ['apps/a/frontend/lib/format.ts:1', 'apps/a/frontend/lib/format.ts:3'],
     });
+    put('apps/b/frontend/sheet.css', 'bad\n');
+    expect(await findingsByApp(frontends, bad, { root, kind: 'styles' })).toEqual({ b: ['apps/b/frontend/sheet.css:1'] });
   });
 
   it('lists and reads every frontend without holding the worker (hub#1315): what it was given meanwhile runs first', async () => {
@@ -165,7 +184,7 @@ describe('frontendSources and findingsByApp', () => {
     setImmediate(() => {
       turned = true;
     });
-    const found = await findingsByApp([{ app: 'a', dir: join(root, 'apps/a/frontend') }], () => [1], root);
+    const found = await findingsByApp([{ app: 'a', dir: join(root, 'apps/a/frontend') }], () => [1], { root });
     expect(turned).toBe(true);
     expect(found.a).toHaveLength(30);
     expect([...vi.mocked(readdirSync).mock.calls, ...vi.mocked(readFileSync).mock.calls]).toEqual([]);

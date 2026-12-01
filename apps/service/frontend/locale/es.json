@@ -83,6 +83,8 @@
         "price": "Precio",
         "priceIn": "Precio ({currency})",
         "duration": "Duración (min)",
+        "bufferAfter": "Margen después (min)",
+        "bufferAfterHelp": "Tiempo libre después de cada cita para limpiar o preparar.",
         "category": "Categoría",
         "noCategory": "Sin categoría",
         "tax": "Categoría fiscal",
