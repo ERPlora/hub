@@ -52,6 +52,8 @@ const typing = computed(() => cash.value || props.splitting);
 const shown = computed(() => keypadAmount(props.typed, props.remaining, props.splitting));
 const amountLabel = computed(() => (props.splitting && !cash.value ? 'sale.checkout.legAmount' : 'sale.checkout.tendered'));
 const reason = computed(() => tenderReason(props.block));
+/** Short of what another app adds as well, the reason says it (TIP-F04). */
+const addedWords = computed(() => (props.block?.kind === 'tenderedShort' ? props.block.added : undefined));
 </script>
 
 <template>
@@ -95,7 +97,7 @@ const reason = computed(() => tenderReason(props.block));
           class="tender-status__reason"
           data-testid="sale-checkout-block-reason"
         >
-          {{ $t(`sale.checkout.reason.${reason}`) }}
+          {{ addedWords ? $t('sale.checkout.reason.tenderedShortAdded', { added: addedWords }) : $t(`sale.checkout.reason.${reason}`) }}
         </p>
       </div>
       <PayKeypad

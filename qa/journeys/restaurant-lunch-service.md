@@ -12,6 +12,7 @@ Para qué: un servicio de mediodía normal, desde que se abre la caja hasta que 
   `restaurant-floor-and-kitchen-setup.md` y `printing-setup.md`.
 - Una reserva confirmada para hoy a las 14:00, a nombre de Lucía, en la mesa 8 (`restaurant-reservations.md`).
 - La tableta de la barra, la de la cocina y el móvil de un camarero.
+- Propinas pidiendo propina al cobrar, con el 5 % marcado (TIP-F01, `restaurant-new-business.md`).
 
 ## Recorrido
 
@@ -45,5 +46,6 @@ Para qué: un servicio de mediodía normal, desde que se abre la caja hasta que 
 28. SALE-F01, PRINTING-F07, PRINTING-F13 — la mesa 4 paga en efectivo con un billete de 50 €.
 29. TABLE-F18, CASH_REGISTER-F13 — la mesa 4 queda libre y el cobro, en la caja.
 30. BASE-F08 — en el móvil del propietario, los paneles de Inicio se ponen al día con ese cobro.
-31. SALE-F02 — la mesa 8 paga con tarjeta.
-32. SALE-F03 — la mesa 6 paga a medias, en efectivo y con tarjeta.
+31. SALE-F02, SALE-F39, TIP-F02 — la mesa 8 paga con tarjeta y deja el 5 % para el camarero que la atiende.
+32. SALE-F03, TIP-F02 — la mesa 6 paga a medias, en efectivo y con tarjeta, cada parte con su propina.
+33. SALE-F01, TIP-F04 — en la barra, un café pagado con una moneda de 2 €: el cliente deja el cambio.

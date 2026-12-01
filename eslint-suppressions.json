@@ -302,11 +302,6 @@
       "count": 1
     }
   },
-  "apps/sale/frontend/composables/checkout/useTender.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "apps/sale/frontend/composables/useLiveWindows.ts": {
     "max-lines-per-function": {
       "count": 1

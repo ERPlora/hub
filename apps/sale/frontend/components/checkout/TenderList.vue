@@ -1,12 +1,13 @@
 <script setup lang="ts">
 // «Payments taken» of a split payment (the old `.tender-list`): one tall row per leg (a 48 px target)
-// with the amount on the right, where the eye compares a column of figures. The row brings the leg back
+// with the amount on the right, where the eye compares a column of figures, and what another app added to it (a tip,
+// SALE-F39) next to it. The row brings the leg back
 // to the keypad to be taken again (a text field inside a list is missed with a finger); ✕ removes it.
 import { HubIcon } from '@erplora/ui/shell';
 
 import { useLocale, useT } from '../../composables/useT';
 import { methodIcon } from '../../lib/checkout/methods';
-import type { Leg } from '../../lib/checkout/tender';
+import { addedTo, changeDue, type Leg } from '../../lib/checkout/tender';
 import { formatMoney, useBusinessMoney } from '../../lib/format';
 
 defineProps<{ legs: readonly Leg[] }>();
@@ -19,6 +20,8 @@ const business = useBusinessMoney();
 
 const money = (cents: number): string => formatMoney(cents, locale.value, business.value);
 const named = (leg: Leg) => ({ name: leg.method.display_name, amount: money(leg.amount) });
+const addedWords = (leg: Leg) =>
+  t('sale.checkout.added', { amount: money(addedTo(leg)), label: (leg.added?.label ?? '').toLocaleLowerCase(locale.value) });
 </script>
 
 <template>
@@ -50,10 +53,16 @@ const named = (leg: Leg) => ({ name: leg.method.display_name, amount: money(leg.
           <span class="tender-name">{{ leg.method.display_name }}</span>
           <span class="tender-amount">{{ money(leg.amount) }}</span>
           <span
-            v-if="leg.tendered > leg.amount"
+            v-if="addedTo(leg) > 0"
+            class="tender-added"
+          >
+            {{ addedWords(leg) }}
+          </span>
+          <span
+            v-if="changeDue([leg]) > 0"
             class="tender-change"
           >
-            {{ t('sale.checkout.legChange', { amount: money(leg.tendered - leg.amount) }) }}
+            {{ t('sale.checkout.legChange', { amount: money(changeDue([leg])) }) }}
           </span>
         </button>
         <button
@@ -139,6 +148,7 @@ const named = (leg: Leg) => ({ name: leg.method.display_name, amount: money(leg.
   white-space: nowrap;
 }
 
+.tender-added,
 .tender-change {
   color: var(--ion-color-medium, #8b897f);
   font-size: 0.78rem;

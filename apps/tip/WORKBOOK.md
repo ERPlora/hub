@@ -1,10 +1,10 @@
 # Workbook — Propinas (app)
 Prefijo: TIP
 Alcance MVP: etapa TPV (restaurante y peluquería)
-Estado de la app: parcial — la hoja Cobro propone la propina y la anota con su venta en un cobro de una sola forma de pago;
-en la pantalla Propinas se anota, se ajusta, se anula y se echa al bote, y sale aparte en la caja; Ajustes guarda las
-sugerencias de cada forma de pago; el Informe da las propinas por persona y por turno y cada empleado ve las suyas en «Mis
-propinas»; faltan la propina de cada cobro al repartir y «Quédese el cambio» (hub#1500) y el reparto y el pago (hub#1501)
+Estado de la app: parcial — la hoja Cobro propone la propina, también en cada cobro al repartir y con «Quédese el cambio»
+en efectivo, y la anota con su venta; en la pantalla Propinas se anota, se ajusta, se anula y se echa al bote, y sale aparte
+en la caja; Ajustes guarda las sugerencias de cada forma de pago; el Informe da las propinas por persona y por turno y cada
+empleado ve las suyas en «Mis propinas»; faltan el reparto y el pago (hub#1501)
 
 > Manual de usuario y especificación de la app `tip`. Se escribe **antes** que el código: no se programa
 > nada que no esté aquí, y cada flujo pasa a `Estado: hecho` cuando sus tests están en verde (servidor y
@@ -103,7 +103,8 @@ Dentro de la hoja **Cobro** de Ventas (SALE-F39), solo con las propinas encendid
 las tres sugerencias de la forma de pago elegida («3 %», «5 %», «10 %», cada una con su importe debajo),
 «Otra cantidad» y «Sin propina»; la marcada de fábrica es «Sin propina». Debajo, «Para <nombre>»: quien
 atiende la cuenta, a quien va la propina, o «Sin asignar» si no tiene ficha en Personal. En efectivo, cuando lo entregado pasa del total, el botón «Quédese el cambio». Con una propina
-puesta, bajo el importe grande sale «+ <propina> de propina».
+puesta, bajo el importe grande sale «+ <propina> de propina». Al repartir el cobro, la fila es la del cobro que se
+está tomando, y cada cobro tomado dice la suya.
 
 ### Propinas
 Título «Propinas», periodo («Hoy», «7 días», «30 días»), tabla (Fecha, Venta, Para, Forma de pago, Importe,
@@ -150,9 +151,9 @@ importe), cuál sale marcada, «Permitir otra cantidad» y «Guardar».
 | ID | Flujo | Vertical | Estado |
 |---|---|---|---|
 | TIP-F01 | Configurar las propinas | común | hecho |
-| TIP-F02 | Proponer la propina al cobrar | común | parcial — falta la propina de cada cobro al repartir |
+| TIP-F02 | Proponer la propina al cobrar | común | hecho |
 | TIP-F03 | Anotar una propina con tarjeta | común | hecho |
-| TIP-F04 | Anotar una propina en efectivo | común | parcial — falta «Quédese el cambio» en el Cobro |
+| TIP-F04 | Anotar una propina en efectivo | común | hecho |
 | TIP-F05 | Echar al bote una propina sin tique | restaurante | hecho |
 | TIP-F06 | Ajustar o anular una propina | común | hecho |
 | TIP-F07 | Declarar las propinas en efectivo al cerrar el turno | restaurante | no hecho |
@@ -186,9 +187,7 @@ bloqueada con «No tienes permiso para cambiar estos ajustes.».
 Implicados: SALE-F37
 
 ### TIP-F02 Proponer la propina al cobrar
-Estado: parcial — la hoja Cobro enseña la fila «Propina» con las sugerencias de la forma de pago y para quién es, cobra la
-propina con la venta en un cobro de una sola forma de pago y la anota con su venta, una sola vez aunque se reintente; falta
-la propina de cada cobro al repartir el cobro, que hoy se cobra sin propina (hub#1500)
+Estado: hecho
 Vertical: común
 Actor: empleado, responsable
 Pantalla: Cobro
@@ -203,11 +202,15 @@ Pasos:
 3. Toca la que dice el cliente, o «Otra cantidad» y teclea el importe, o «Sin propina». Cambiar de forma de pago
    cambia las sugerencias y conserva la elegida si es un importe.
 4. El importe grande pasa a «<total> + <propina> de propina» y el botón a «Cobrar <total + propina>».
-5. Cobra como siempre (SALE-F01, F02): con tarjeta, TIP-F03; en efectivo, TIP-F04. Con «Repartir el cobro»
-   (SALE-F03), la fila sale para cada cobro y cada uno lleva su propina.
+5. Cobra como siempre (SALE-F01, F02): con tarjeta, TIP-F03; en efectivo, TIP-F04.
+6. Con «Repartir el cobro» (SALE-F03), la fila es la del cobro que se está tomando: sus sugerencias salen sobre el
+   importe de ese cobro y su forma de pago. «Añadir este cobro» se lleva la propina elegida y la fila vuelve a abrir
+   como al principio para el siguiente. Cada cobro tomado dice la suya («+ 0,75 € de propina») y «Restante» cuenta
+   solo la venta.
 Entra: el total de la cuenta, la forma de pago y quien atiende (SALE-F16).
 Sale: la venta, igual que sin propina, y la propina guardada con su venta, su forma de pago, su importe y la
-persona a quien pertenece (avisa: `tip.tip.added`).
+persona a quien pertenece (avisa: `tip.tip.added`); al repartir, una propina por cada cobro que la lleva, con la
+forma de pago de ese cobro.
 Si falla: una cantidad negativa o ilegible se dice debajo de su campo y no cobra. Si la venta se cobra y la
 propina no se guarda (se corta la red), la hoja dice «La venta está cobrada, pero la propina no se ha
 guardado.» con «Reintentar»; el reintento no la duplica, y también se puede anotar después (TIP-F03, TIP-F04).
@@ -232,24 +235,23 @@ Si falla: anotarla sobre una venta anulada o devuelta entera, «Esa venta está 
 Implicados: CASH_REGISTER-F18
 
 ### TIP-F04 Anotar una propina en efectivo
-Estado: parcial — la propina en efectivo se anota en el Cobro (lo entregado cubre la cuenta y la propina, y el cambio
-descuenta las dos) y, sobre su venta, en la pantalla Propinas, y entra en el cajón; faltan en el Cobro «Quédese el cambio» y
-el aviso propio cuando lo entregado no cubre el total y la propina (hub#1500)
+Estado: hecho
 Vertical: común
 Actor: empleado, responsable, asistente
 Pantalla: Cobro, Propinas
 Pasos:
 1. En el cobro en efectivo con propina, lo entregado tiene que cubrir el total más la propina; el cambio es lo
    entregado menos los dos.
-2. O, sin propina elegida, marca lo entregado: si sobra, sale «Quédese el cambio». Púlsalo si el cliente deja el
-   cambio: la propina es el cambio y el cambio queda en 0.
+2. O marca lo entregado: si sobra, la fila «Propina» suma «Quédese el cambio». Púlsalo si el cliente deja el
+   cambio: la propina es todo lo que sobra sobre el total y el cambio queda en 0. Al repartir el cobro, vale para el
+   cobro en efectivo que se está tomando.
 3. Después del cobro, en **Propinas**, **+** «Anotar propina», la venta, «Efectivo» y el importe.
 Entra: la venta, lo entregado y la propina.
 Sale: la propina en efectivo, que entra en el cajón: en la caja abierta sale como «Propinas en efectivo» y sube
 el esperado (CASH_REGISTER-F18).
 Si falla: con «Activar caja» encendido y la caja cerrada, «La caja está cerrada: abre una sesión de caja para
-anotar una propina en efectivo.»; lo entregado que no cubre el total más la propina, «Lo entregado no cubre el
-total y la propina».
+anotar una propina en efectivo.»; lo entregado que no cubre el total más la propina no cobra, y encima del teclado
+dice «Lo entregado no cubre el total + 0,50 € de propina».
 Implicados: SALE-F01, CASH_REGISTER-F18
 
 ### TIP-F05 Echar al bote una propina sin tique

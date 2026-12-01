@@ -45,6 +45,10 @@ describe('afterMethod', () => {
     expect(afterMethod({ kind: 'suggestion', index: 2 }, read(), { ...card, preselected: 0 })).toEqual({ choice: { kind: 'none' } });
   });
 
+  it('gives «Keep the change» up for how the charge opens with the new method: its change was the old method’s', () => {
+    expect(afterMethod({ kind: 'change' }, read(), card)).toEqual({ choice: { kind: 'suggestion', index: 0 } });
+  });
+
   it('keeps «No tip» and another amount as they are', () => {
     expect(afterMethod({ kind: 'none' }, read(), card)).toEqual({ choice: { kind: 'none' } });
     expect(afterMethod({ kind: 'custom' }, read(), card)).toEqual({ choice: { kind: 'custom' } });

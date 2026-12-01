@@ -1,10 +1,11 @@
-// The «Tip» row of Sales' charge sheet (TIP-F02): with tips on, «No tip», the payment method's three suggestions with
-// the tip each comes to and «Other amount», and who the tip is for; it says what it adds to the charge and, once the
-// sale is charged, records the tip with that sale, once per attempt.
+// The «Tip» row of Sales' charge sheet (TIP-F02, TIP-F04): with tips on, «No tip», the payment method's three
+// suggestions with the tip each comes to, «Other amount» and, in cash with change, «Keep the change», and who the tip is
+// for; it says what it adds to the payment being taken, starts again for the next one, and once the sale is charged
+// records the tip of each payment that carries one, once per attempt.
 import { describe, expect, it } from 'vitest';
 
 import { click, errorFrame, flush, ionValue } from '../../../../base/frontend/__tests__/mount-in-shell';
-import type { Added } from '../../../sale/frontend/lib/checkout/steps';
+import type { Added, StepPart } from '../../../sale/frontend/lib/checkout/steps';
 import { plain } from '../../../sale/frontend/lib/format';
 import type { SaleOut } from '../../../sale/frontend/operations/sales';
 import { mountTip } from '../__tests__/mount-tip';
@@ -37,7 +38,7 @@ const SALE = {
 } as unknown as SaleOut;
 
 async function setup(read: SuggestionOut | null = ON, props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en') {
-  const m = await mountTip(TipStep, { props: { total: 900, discount: 100, method: CARD, locked: false, ...props }, locale });
+  const m = await mountTip(TipStep, { props: { total: 900, discount: 100, method: CARD, tendered: 0, payment: 1, locked: false, ...props }, locale });
   await m.live();
   if (read) await m.result(OP, read);
   const added = () => m.wrapper.emitted<[Added]>('update:added')?.at(-1)?.[0];
@@ -45,8 +46,8 @@ async function setup(read: SuggestionOut | null = ON, props: Record<string, unkn
   const said = (testid: string) => plain(m.find(testid).text());
   const pressed = () =>
     m.wrapper.findAll('[aria-pressed="true"]').map((button) => button.attributes('data-testid'));
-  const record = (sale: SaleOut = SALE) =>
-    (m.wrapper.vm as unknown as { afterCharge: (s: SaleOut, k: string) => Promise<void> }).afterCharge(sale, 'sale-key');
+  const record = (parts: StepPart[] = [{ position: 0, method_id: 'm-card', amount: 50 }]) =>
+    (m.wrapper.vm as unknown as { afterCharge: (s: SaleOut, k: string, p: StepPart[]) => Promise<void> }).afterCharge(SALE, 'sale-key', parts);
   return { ...m, added, choice, said, pressed, record };
 }
 
@@ -177,6 +178,60 @@ describe('TipStep: choosing the tip', () => {
   });
 });
 
+describe('TipStep: «Keep the change» (TIP-F04)', () => {
+  it('in cash, what was handed over beyond what the payment pays offers it; a tap makes all the change the tip', async () => {
+    const s = await setup(ON, { method: CASH });
+    expect(s.find('tip-step-change').exists()).toBe(false);
+    await s.wrapper.setProps({ tendered: 900 });
+    expect(s.find('tip-step-change').exists()).toBe(false);
+    await s.wrapper.setProps({ tendered: 1000 });
+    expect(s.find('tip-step-change').text()).toBe('Keep the change');
+    await click(s.choice('tip-step-change'));
+    expect([s.pressed(), s.added()]).toEqual([['tip-step-change'], { amount: 100, label: 'Tip', issue: '' }]);
+  });
+
+  it('the tip follows what is handed over while it is chosen', async () => {
+    const s = await setup(ON, { method: CASH, tendered: 1000 });
+    await click(s.choice('tip-step-change'));
+    await s.wrapper.setProps({ tendered: 2000 });
+    expect(s.added()?.amount).toBe(1100);
+  });
+
+  it('another method gives it up for how the row opens with that method', async () => {
+    const s = await setup(ON, { method: CASH, tendered: 1000 });
+    await click(s.choice('tip-step-change'));
+    await s.wrapper.setProps({ method: CARD, tendered: 0 });
+    await s.reopen();
+    await s.result(OP, ON, { method_id: 'm-card' });
+    expect([s.pressed(), s.added()?.amount]).toEqual([['tip-step-suggestion-1'], 50]);
+    expect(s.find('tip-step-change').exists()).toBe(false);
+  });
+
+  it('in Spanish', async () => {
+    const s = await setup(ON, { method: CASH, tendered: 1000 }, 'es');
+    expect(s.find('tip-step-change').text()).toBe('Quédese el cambio');
+  });
+});
+
+describe('TipStep: each payment of a split charge', () => {
+  it('another payment starts the row again as it opens', async () => {
+    const s = await setup();
+    await click(s.choice('tip-step-custom'));
+    await ionValue(s.find('tip-step-amount').element, '2,50', 'ionInput');
+    expect(s.added()?.amount).toBe(250);
+    await s.wrapper.setProps({ payment: 2, total: 400 });
+    expect([s.pressed(), s.added()?.amount]).toEqual([['tip-step-suggestion-1'], 50]);
+    await click(s.choice('tip-step-custom'));
+    expect(s.added()).toEqual({ amount: 0, label: 'Tip', issue: '' });
+  });
+
+  it('asks the suggestions on the part of the sale the payment pays, before its share of the discounts', async () => {
+    const s = await setup();
+    await s.wrapper.setProps({ payment: 2, total: 400, discount: 44 });
+    expect(s.params(OP).at(-1)).toEqual({ method_id: 'm-card', total: 444 });
+  });
+});
+
 describe('TipStep: who the tip is for', () => {
   it('is said under the suggestions', async () => {
     const s = await setup();
@@ -204,10 +259,24 @@ describe('TipStep: once the sale is charged', () => {
     ]);
   });
 
-  it('with no tip chosen records nothing', async () => {
+  it('with no tip on any payment records nothing', async () => {
     const s = await setup({ ...ON, preselected: 0 });
-    await s.record();
+    await s.record([]);
     expect(s.sent().filter((call) => call.method === 'POST')).toEqual([]);
+  });
+
+  it('splitting, records the tip of each payment that carries one, with that payment’s method and its own attempt key', async () => {
+    const s = await setup();
+    s.answer(201, { id: 't1', sale_id: 's1', amount: 50, status: 'active' });
+    s.answer(201, { id: 't2', sale_id: 's1', amount: 120, status: 'active' });
+    await s.record([
+      { position: 1, method_id: 'm-card', amount: 50 },
+      { position: 3, method_id: 'm-cash', amount: 120 },
+    ]);
+    expect(s.sent().filter((call) => call.method === 'POST').map((call) => call.body)).toEqual([
+      { sale_id: 's1', method_id: 'm-card', amount: 50, attempt_key: 'sale-key:1' },
+      { sale_id: 's1', method_id: 'm-cash', amount: 120, attempt_key: 'sale-key:3' },
+    ]);
   });
 
   it('a tip that is not saved says so with the server’s words', async () => {

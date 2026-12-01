@@ -1,5 +1,5 @@
-// «Payments taken» of a split payment (SALE-F03): one row per leg — its method's icon, name and amount,
-// and «Change x» when cash gave change; tapping the row brings the leg back to the keypad, ✕ removes it.
+// «Payments taken» of a split payment (SALE-F03): one row per leg — its method's icon, name and amount, what
+// another app added to it («+ €0.50 tip», SALE-F39) and «Change x» when cash gave change; tapping the row brings the leg back to the keypad, ✕ removes it.
 // Both named with the method and the amount for a screen reader.
 import { HubIcon } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
@@ -15,9 +15,10 @@ const LEGS: Leg[] = [
   { id: 'leg-1', method: CARD, amount: 2000, tendered: 2000 },
   { id: 'leg-2', method: CASH, amount: 2250, tendered: 3000 },
 ];
+const TIP = { amount: 50, label: 'Tip', issue: '' };
 
-async function setup(locale: 'en' | 'es' = 'en') {
-  const m = await mountSale(TenderList, { props: { legs: LEGS }, locale });
+async function setup(locale: 'en' | 'es' = 'en', legs: Leg[] = LEGS) {
+  const m = await mountSale(TenderList, { props: { legs }, locale });
   await m.live();
   const rows = () => m.wrapper.findAll('[data-testid="sale-checkout-leg"]');
   return { ...m, rows };
@@ -61,5 +62,31 @@ describe('TenderList', () => {
     expect(s.find('sale-checkout-legs-label').text()).toBe('Cobros tomados');
     expect(plain(s.rows()[1].find('.tender-change').text())).toBe('Cambio 7,50 €');
     expect(plain(s.rows()[0].find('[data-testid="sale-checkout-leg-remove"]').attributes('aria-label') ?? '')).toBe('Quitar Card, 20,00 €');
+  });
+});
+
+describe('TenderList: what another app added to each leg (SALE-F39)', () => {
+  const tipped: Leg[] = [
+    { ...LEGS[0], added: TIP },
+    { ...LEGS[1], added: { ...TIP, amount: 250, label: 'Propina' } },
+  ];
+
+  it('says it next to the leg’s amount, and the change of cash takes it off', async () => {
+    const s = await setup('en', tipped);
+    const parts = (i: number) => s.rows()[i].findAll('.tender-amount, .tender-added, .tender-change').map((p) => plain(p.text()));
+    expect([parts(0), parts(1)]).toEqual([
+      ['€20.00', '+ €0.50 tip'],
+      ['€22.50', '+ €2.50 propina', 'Change €5.00'],
+    ]);
+  });
+
+  it('nothing added, nothing said', async () => {
+    const s = await setup();
+    expect(s.wrapper.findAll('.tender-added')).toHaveLength(0);
+  });
+
+  it('in Spanish', async () => {
+    const s = await setup('es', [{ ...LEGS[0], added: { ...TIP, label: 'Propina' } }]);
+    expect(plain(s.rows()[0].find('.tender-added').text())).toBe('+ 0,50 € de propina');
   });
 });

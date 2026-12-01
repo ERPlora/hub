@@ -81,6 +81,18 @@ describe('CheckoutFoot: why it cannot charge', () => {
     }
   });
 
+  it('cash short of what another app adds as well says it, short on the button and whole on a tap (TIP-F04)', async () => {
+    const shortOfTip: ChargeBlock = { kind: 'tenderedShort', added: '+ €0.50 tip' };
+    const s = await setup(block(shortOfTip));
+    expect(s.label()).toBe('The amount tendered does not cover the total + €0.50 tip');
+    expect(s.reason().exists()).toBe(false);
+    await click(s.confirm());
+    expect(s.wrapper.emitted('blocked')).toEqual([[shortOfTip, 'The amount tendered does not cover the total + €0.50 tip']]);
+    expect((await setup(block({ kind: 'tenderedShort', added: '+ 0,50 € de propina' }), 'es')).label()).toBe(
+      'Lo entregado no cubre el total + 0,50 € de propina',
+    );
+  });
+
   it('a tap on a blocked button answers with the reason instead of charging', async () => {
     const s = await setup(block({ kind: 'tenderedShort' }));
     await click(s.confirm());

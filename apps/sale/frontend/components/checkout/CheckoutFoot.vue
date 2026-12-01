@@ -64,6 +64,7 @@ const short = computed(() => {
   if (!block || block.kind === 'tenderedMissing') return '';
   if (block.kind === 'step') return block.message;
   if (block.kind === 'remaining') return t('sale.checkout.block.remaining', { amount: money(block.amount) });
+  if (block.kind === 'tenderedShort' && block.added) return t('sale.checkout.block.tenderedShortAdded', { added: block.added });
   return t(`sale.checkout.block.${block.kind}`);
 });
 
@@ -75,6 +76,7 @@ const reason = computed(() => {
   if (block.kind === 'step') return '';
   if (block.kind === 'cashLimit') return t('sale.checkout.cashLimitReason', { amount: money(block.limit) });
   if (block.kind === 'remaining') return t('sale.checkout.reason.remaining', { amount: money(block.amount) });
+  if (block.kind === 'tenderedShort' && block.added) return t('sale.checkout.reason.tenderedShortAdded', { added: block.added });
   return t(`sale.checkout.reason.${block.kind}`);
 });
 

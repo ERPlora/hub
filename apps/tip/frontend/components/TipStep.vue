@@ -1,20 +1,20 @@
 <script setup lang="ts">
 // The «Tip» row Sales' charge sheet mounts between the amount and the tenders, because Tips declares it (TIP-F02,
-// SALE-F39): Sales mounts it by this file's name and its contract (lib/checkout/steps.ts of Sales), so renaming it or
-// changing its props, its `update:added` or its `afterCharge` breaks the charge. With tips on, «No tip», the payment
-// method's three suggestions with the tip each comes to (the server works them out on the check's total before
-// discounts) and, if the settings allow it, «Other amount» in the platform's money field; under them, who the tip is
-// for, as the server will record it. It is `ready` once they are read (or cannot be), so the sheet paints it whole with
-// its tenders. Once the sale is charged it
-// records the tip with that sale and the payment that charged it, under the charge's attempt key and that payment's
-// position: a retry records it once.
+// TIP-F04, SALE-F39): Sales mounts it by this file's name and its contract (lib/checkout/steps.ts of Sales), so renaming
+// it or changing its props, its `update:added` or its `afterCharge` breaks the charge. With tips on, «No tip», the
+// payment method's three suggestions with the tip each comes to (the server works them out on the payment's part of the
+// sale before discounts), «Other amount» if the settings allow it, in the platform's money field, and, when cash handed
+// over leaves change, «Keep the change»; under them, who the tip is for, as the server will record it. Each payment of a
+// split charge starts the row again. It is `ready` once they are read (or cannot be), so the sheet paints it whole with
+// its tenders. Once the sale is charged it records the tip of each payment that carries one, with that payment's method,
+// under the charge's attempt key and that payment's position: a retry records each once.
 import { InlineFeedback, MoneyInput, moneyFieldText, parseMoney } from '@erplora/ui/components';
 import { ApiError, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { IonButton, IonNote, IonSpinner } from '@ionic/vue';
 import { computed, shallowRef, watch } from 'vue';
 
 import { useLocale, useT } from '../../../sale/frontend/composables/useT';
-import type { Added, StepProps } from '../../../sale/frontend/lib/checkout/steps';
+import type { Added, StepPart, StepProps } from '../../../sale/frontend/lib/checkout/steps';
 import { formatMoney, useBusinessMoney } from '../../../sale/frontend/lib/format';
 import type { SaleOut } from '../../../sale/frontend/operations/sales';
 import { afterMethod, type Choice, opening, type Rechosen } from '../lib/choice';
@@ -59,11 +59,24 @@ function apply(next: Rechosen): void {
   if (next.custom !== undefined) customText.value = moneyFieldText(next.custom, locale.value, business.value);
 }
 
+// Another payment of a split charge: the row starts again, as it opens.
+watch(
+  () => props.payment,
+  () => {
+    customText.value = '';
+    if (offered.value) apply({ choice: opening(offered.value) });
+  },
+);
+
+/** What cash handed over leaves over what the payment pays: all of it is the tip with «Keep the change». */
+const change = computed(() => Math.max(0, props.tendered - props.total));
+
 const custom = computed(() => parseMoney(customText.value, { money: business.value }));
 const amount = computed(() => {
   const now = choice.value;
   if (!shown.value || now.kind === 'none') return 0;
   if (now.kind === 'suggestion') return offered.value?.suggestions[now.index]?.amount ?? 0;
+  if (now.kind === 'change') return change.value;
   return custom.value.ok ? (custom.value.cents ?? 0) : 0;
 });
 const issue = computed(() => (choice.value.kind === 'custom' && !custom.value.ok ? t('tip.step.invalid') : ''));
@@ -92,18 +105,20 @@ function nameOf(suggestion: SuggestedTip): string {
   return suggestion.percent === null ? money(suggestion.amount) : `${percent(suggestion.percent)} · ${money(suggestion.amount)}`;
 }
 
-/** Records the tip chosen with `sale`, charged under `attemptKey`; throws with what to say when it is not saved. */
-async function afterCharge(sale: SaleOut, attemptKey: string): Promise<void> {
-  const tip = amount.value;
-  const payment = sale.payments.find((leg) => leg.extra > 0) ?? sale.payments[0];
-  if (tip <= 0 || !payment) return;
+/** Records the tip of each payment of `sale` that carries one (`parts`), charged under `attemptKey`; throws with what to
+ *  say when one is not saved. */
+async function afterCharge(sale: SaleOut, attemptKey: string, parts: readonly StepPart[]): Promise<void> {
   try {
-    await client.api.call('tip.tip.add', {
-      sale_id: sale.id,
-      method_id: payment.method_id,
-      amount: tip,
-      attempt_key: `${attemptKey}:${payment.position}`,
-    });
+    await Promise.all(
+      parts.map((part) =>
+        client.api.call('tip.tip.add', {
+          sale_id: sale.id,
+          method_id: part.method_id,
+          amount: part.amount,
+          attempt_key: `${attemptKey}:${part.position}`,
+        }),
+      ),
+    );
   } catch (error) {
     // A refusal says why in the server's words; a lost answer, only that it was not saved (the retry is safe).
     const why = error instanceof ApiError && error.status >= 400 && error.status < 500 ? ` ${error.message}` : '';
@@ -185,6 +200,16 @@ defineExpose({ afterCharge });
           @click="pick({ kind: 'custom' })"
         >
           {{ $t('tip.step.custom') }}
+        </ion-button>
+        <ion-button
+          v-if="change > 0 || choice.kind === 'change'"
+          data-testid="tip-step-change"
+          :fill="pressed('change') === 'true' ? 'solid' : 'outline'"
+          :aria-pressed="pressed('change')"
+          :disabled="locked"
+          @click="pick({ kind: 'change' })"
+        >
+          {{ $t('tip.step.keepChange') }}
         </ion-button>
       </div>
       <MoneyInput

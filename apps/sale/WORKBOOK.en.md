@@ -300,7 +300,7 @@ or chosen has not been saved: "Keep editing" keeps it and "Discard changes" clos
 With the window as it opened, Back closes it without asking (BASE-F05).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:457b17c198db -->
+<!-- from WORKBOOK.md sha256:c8b24b2aee84 -->
 
 | ID | Flow | Vertical | Status |
 |---|---|---|---|
@@ -342,7 +342,7 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 | SALE-F36 | Prepare the quick notes | common | done |
 | SALE-F37 | Add a payment method (Bizum, bank transfer…) | common | done |
 | SALE-F38 | Sell a service from Services | hair salon | done |
-| SALE-F39 | Charge with what another app adds (the tip) | common | partial — what is added to each payment when splitting is missing |
+| SALE-F39 | Charge with what another app adds (the tip) | common | done |
 | SALE-F40 | See a dish's allergens when ordering it | common | done |
 | SALE-F41 | Mark the customer's allergy on a line | restaurant | done |
 | SALE-F42 | Choose the modifiers of a dish in a menu | restaurant | done |
@@ -1499,11 +1499,8 @@ Services active, "Services" does not show in the strip and "All" shows and count
 Involved: SERVICE-F09, SERVICE-F03, SERVICE-F31, APPOINTMENT-F17
 
 ### SALE-F39 Charge with what another app adds (the tip)
-<!-- from WORKBOOK.md sha256:b6e956707d6f -->
-Status: partial — the Charge sheet paints the steps the apps turned on declare (today, the tip of Tips), charges what they
-add with the sale in a charge with a single payment method and, once charged, lets each step save its own part, with "Retry"
-when it cannot, and the ticket says it in its payment block; what is added to each payment when splitting the charge,
-which today is charged without the steps (hub#1500), is missing
+<!-- from WORKBOOK.md sha256:ac7973924cb8 -->
+Status: done
 Vertical: common
 Actor: employee, manager
 Screen: Charge, Sale document
@@ -1515,8 +1512,11 @@ Steps:
    charging"), the sheet is the usual one and the row never shows.
 2. What the step adds is charged together with the sale, but outside it: the big amount says "<total> +
    <tip> tip"; by card, "Charge <total + tip> on the card terminal, then confirm." and the button "Charge
-   <total + tip>"; in cash, the amount tendered has to cover both and the change takes both off. With "Split
-   the payment", each payment carries its own and "Remaining" counts only the sale.
+   <total + tip>"; in cash, the amount tendered has to cover both and the change takes both off.
+   With "Split the payment" (SALE-F03), the row is that of the payment being taken: "Add this payment" takes what it
+   adds with it and the row starts again for the next one. Each payment in "Payments taken" says its own next to its
+   amount ("+ €0.75 tip"), "Remaining" counts only the sale, and the big amount and the button add up what was added
+   to every payment. A payment that is edited again goes back to the keypad without its own: it is chosen again.
 3. Charge. The **Sale document** opens: the ticket is the usual one (lines, VAT and total of the sale) and, in
    the payment block, below "Tendered", the line "Tip <amount>" shows before the "Change": by card, "Card
    <total + tip>" and "Tip <tip>"; in cash, "Cash <tendered>", "Tip <tip>" and "Change". The receipt printer's
@@ -1539,7 +1539,9 @@ it.
 If the sale is charged and the step cannot save its own, the sale stays charged and the sheet says the step's
 notice with "Retry" (TIP-F02); the retry uses the same attempt key and never charges twice (SALE-F06), and that
 same key with another added amount is another charge: "That attempt key was already used for another charge. Open it
-again to charge this one.". An added amount that does not say what it is does not charge: "Say what the amount added
+again to charge this one.". In cash, what is tendered that does not cover the total plus what is added does not charge
+and says so over the keypad: "The amount tendered does not cover the total + €0.50 tip"; when splitting, such a cash
+payment is not added. An added amount that does not say what it is does not charge: "Say what the amount added
 to this payment is (a tip, for instance).". The ticket's cap (€3,000) and the cash cap (€1,000) look at the sale's
 total, as always: the tip is no price.
 Involved: TIP-F02, TIP-F03, TIP-F04, CASH_REGISTER-F18, INVOICE-F01
