@@ -53,7 +53,7 @@ class Profile(UUIDModel):
     theme_mode = models.CharField(_("appearance"), max_length=8, choices=ThemeMode.choices, blank=True)
     palette = models.CharField(_("palette"), max_length=16, choices=Palette.choices, blank=True)
     ui_scale = models.PositiveSmallIntegerField(
-        _("interface scale"), choices=UiScale.choices, default=100, db_default=100
+        _("interface size"), choices=UiScale.choices, default=100, db_default=100
     )
     updated_at = models.DateTimeField(pgettext_lazy("profile", "updated at"), auto_now=True)
 

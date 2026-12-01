@@ -38,6 +38,7 @@ from apps.sale.schemas.fields import (
     _text,
 )
 from apps.sale.schemas.lines import ComboLineIn, OpenLineIn, ProductLineIn, ServiceLineIn
+from apps.tax.schemas.references import ITS_TAX_CATEGORY
 from base.schemas.assistant import IN_OWN_WORDS
 from base.sensitive import COSTS
 
@@ -243,7 +244,7 @@ class PreviewLineOut(Schema):
     voucher_remaining: int | None = Field(
         description="Sessions the voucher had left after this one when applied; null = unlimited."
     )
-    tax_category_key: str = Field(description="Tax category.")
+    tax_category_key: str = Field(description="Tax category.", json_schema_extra=ITS_TAX_CATEGORY)
     tax_rate: Decimal = Field(description="Rate applied.")
     net_amount: int = Field(description="Base in cents.", json_schema_extra={"money": True})
     tax_amount: int = Field(description="Tax in cents.", json_schema_extra={"money": True})

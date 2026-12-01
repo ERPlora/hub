@@ -12,6 +12,7 @@ from apps.appointment import engine
 from apps.appointment.models.appointments import Appointment
 from apps.appointment.queries.access import ADD_OWN
 from apps.appointment.queries.agenda import load_agenda
+from apps.appointment.queries.booking import margin_of
 from apps.appointment.queries.business import current_settings, read_moment
 from apps.appointment.queries.reads import CUSTOMER_SOURCES, load_detail
 from apps.appointment.schemas.appointments import AppointmentOut, AppointmentsOut
@@ -61,6 +62,7 @@ def create_appointment(ctx: OperationContext, data: AppointmentCreateIn) -> dict
         engine.ends_at(start, minutes),
         customer=by_customer,
         confirm_overlap=data.confirm_overlap,
+        margin=margin_of(line["service"] for line in lines),
     )
     appointment = _create(
         ctx,
@@ -112,6 +114,7 @@ def bulk_create(ctx: OperationContext, data: BulkCreateIn) -> dict:
         engine.wall(engine.ends_at(starts[-1], minutes), zone).date(),
     )
     settings = current_settings()
+    margin = margin_of(line["service"] for line in lines)
     created = []
     for start in starts:
         end = engine.ends_at(start, minutes)
@@ -123,6 +126,7 @@ def bulk_create(ctx: OperationContext, data: BulkCreateIn) -> dict:
                 end,
                 customer=False,
                 confirm_overlap=data.confirm_overlap,
+                margin=margin,
                 agenda=agenda,
             )
         except Conflict as refusal:
@@ -143,7 +147,10 @@ def bulk_create(ctx: OperationContext, data: BulkCreateIn) -> dict:
         )
         agenda = replace(
             agenda,
-            busy=[*agenda.busy, engine.Period(start, end, id=appointment.id, label=appointment.number)],
+            busy=[
+                *agenda.busy,
+                engine.Period(start, end, id=appointment.id, label=appointment.number, margin=margin),
+            ],
         )
         created.append(appointment.id)
     return {"rows": [load_detail(ctx, appointment_id) for appointment_id in created]}

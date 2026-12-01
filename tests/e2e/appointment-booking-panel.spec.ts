@@ -223,8 +223,7 @@ test('APPOINTMENT-F02: none left, a day off and the free times that cannot load,
     await expect(form(page).locator('[data-testid=appointment-form-other-time]')).toHaveCount(0);
     await capture(page, 'APPOINTMENT-F02-off-tablet');
 
-    await form(page).locator('[data-testid=appointment-form-cancel]').click();
-    await discardChanges(page);
+    await discardChanges(page, () => form(page).locator('[data-testid=appointment-form-cancel]').click());
     await expect(form(page)).toBeHidden();
   } finally {
     await context.close();

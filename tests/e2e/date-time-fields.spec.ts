@@ -20,8 +20,7 @@ async function onNewAppointment(browser: Browser, body: (page: Page, form: Locat
   try {
     await shown(page).locator('[data-testid=appointment-list-add]').click();
     await body(page, page.locator('ion-modal[data-testid=appointment-form]'));
-    await page.locator('[data-testid=appointment-form-cancel]').click();
-    await discardChanges(page);
+    await discardChanges(page, () => page.locator('[data-testid=appointment-form-cancel]').click());
   } finally {
     await context.close();
   }

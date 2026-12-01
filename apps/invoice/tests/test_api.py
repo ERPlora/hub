@@ -11,6 +11,8 @@ import pytest
 from live.ninja import ensure_api_parity
 
 from apps.invoice.api import router
+from apps.invoice.models import InvoiceSeries
+from apps.invoice.queries.series import born_series_values
 from apps.invoice.tests.conftest import A, HUB_DB, ISSUER
 from config.api import api
 
@@ -301,3 +303,19 @@ def test_an_issuer_left_blank_says_each_field_is_required(admin_client, language
         "tax_id": required,
         "address": required,
     }
+
+
+@HUB_DB
+def test_the_series_search_finds_a_series_created_by_itself_by_the_name_it_shows_in_the_requests_language(
+    admin_client,
+):
+    """INVOICE-F13: with the Hub in Spanish, «Facturas» in the Series search finds the row the list calls «Facturas»."""
+    InvoiceSeries.objects.create(code="FACT", year=2026, **born_series_values("FACT", 2026))
+
+    response = admin_client.get(
+        "/api/invoice/series", {"search": "Facturas"}, HTTP_HOST=f"{A.key}.localhost", HTTP_ACCEPT_LANGUAGE="es"
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert (body["total"], [(row["code"], row["display_name"]) for row in body["rows"]]) == (1, [("FACT", "Facturas")])

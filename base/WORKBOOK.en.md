@@ -2132,7 +2132,7 @@ Steps:
      switches to the business's; on the others it is the language they were entered with or the last one chosen
      there.
   5. If they ask the assistant for it ("switch me to English"), the card says only what they asked for, with the name
-     of its datum ("Language: English", "Interface scale: 110%"; what goes back to the business's, by its name: "The
+     of its datum ("Language: English", "Interface size: 110%"; what goes back to the business's, by its name: "The
      business's language"). On confirming it only that changes, and
      the theme, the palette and the size they did not name stay as they were. The new language applies just as from the
      selector: the open application switches to it without reloading, and stays in it on reloading or opening it again,
@@ -2941,7 +2941,7 @@ shows over whatever screen is there (BASE-F97).
 Involved: BASE-F93, BASE-F97, BASE-F103, BASE-F104
 
 ### BASE-F93 Ask the assistant and read how it writes
-<!-- from WORKBOOK.md sha256:59c89f4cdd0b -->
+<!-- from WORKBOOK.md sha256:ea21d971d17c -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -2984,7 +2984,9 @@ Steps:
      screens show, never in UTC: in a bar in Madrid, what happened at 16:18 it tells at 16:18, not at 15:18. Every
      amount it says is in the currency and with the decimals the screens show: what a customer's card says is «€3.60»
      it tells as €3.60, never as €360.00. An option of a closed list it says by the name the screens give it in the
-     person's language, never by its code: of a customer just added it says she came "Walk-in", not "walk_in".
+     person's language, never by its code: of a customer just added it says she came "Walk-in", not "walk_in". A tax
+     category it says by its name, the one Taxes gives it, never by its key: of a product just added it says
+     "Restaurant — food", not "restaurant.food".
 In: what the person writes; the whole conversation travels with each question (BASE-F102).
 Out: the question to erplora.com, which answers it and counts it in the month's messages (BASE-F104).
 If it fails: without a connection, with the service down, without a plan or without messages: BASE-F106 and BASE-F104.
@@ -3090,7 +3092,7 @@ Steps:
      records by their names); each datum after it, and a figure, an amount, a yes or a no or a value of a closed list in
      first place, carries the name of its datum in front, the same as on its screen, because alone it does not say what
      it is: "Change in Services: Highlights · Minimum price: €65.00", never "Highlights · €65.00", which reads the same
-     as its price; "Change in My profile: Interface scale: 110%" and "Change in Time clock: Allowed radius (m): 50 m",
+     as its price; "Change in My profile: Interface size: 110%" and "Change in Time clock: Allowed radius (m): 50 m",
      never a bare "110%" or "50 m", which do not say what changes; "Create in Sales & POS: Misc · Tax category: Product — generic · 21% · Position: 0"; "Open in Tables: Table: 4 ·
      Guests: 3". An amount, every datum its app declares as money, shows
      in the business's currency (never in cents), also inside a datum that groups others, and the assistant
@@ -3292,7 +3294,7 @@ anything, it is that action that has to say so. If the turn ends in an error, th
 Involved: BASE-F96, BASE-F97, BASE-F106
 
 ### BASE-F100 What the assistant can do depending on who asks: permissions and a manager's PIN
-<!-- from WORKBOOK.md sha256:cf87961c8f8c -->
+<!-- from WORKBOOK.md sha256:6271c0912347 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3307,7 +3309,11 @@ Steps:
      of them does, it neither looks for another way nor tells the state of something else, but says in one sentence
      that it is not available to them here, because their role cannot do it or because that app is not on, and who
      can (to an employee, a manager or the owner; to a manager, the owner or an administrator) or on which screen it
-     is done.
+     is done. What they ask for exists even when their role lacks it: asked for an action of an app that is on that
+     their role does not let them do ("Void my sale of the black coffee" to someone whose role says "No" to voiding),
+     the assistant knows which one it is and does not do another in its place (a refund for a void): it says their role
+     does not let them and who can, as the screen does on tapping the button, and offers something else only as a
+     question.
   2. That action comes with its card, like any other, and the assistant says beforehand that the card will ask a
      manager to approve it. Tapping "Run it" opens "An approval is needed", the same as on the screen: a manager taps
      their face and types their PIN, or swipes their badge, and the action is done once, with whoever asked for it as
