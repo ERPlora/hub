@@ -264,7 +264,7 @@ the window without saving. With the window as it opened, Back closes it without 
 | PRINTING-F23 | Test the drawer of a printer | common | partial — the "Test the drawer" button on the printer's row is missing |
 
 ### PRINTING-F01 See how printing is going
-<!-- from WORKBOOK.md sha256:a06c08154f83 -->
+<!-- from WORKBOOK.md sha256:dcf1038df0cb -->
 Status: done
 Actor: administrator, manager; the employee, only on the Home
 Screen: Home, Printers, Queue
@@ -292,7 +292,7 @@ Steps:
    the paper of “Kitchen”" (or "Receipt", "Bar", "Label") with how many, urgent for "Kitchen" and "Bar" (an order
    that did not come out is a dish nobody makes) and a warning for "Receipt" and "Label", with "Nobody knows whether
    it came out: check the printer, then print it again or discard it in the queue.". "See the queue" opens
-   **Printing → Queue** (PRINTING-F14). The row goes away on its own as soon as none of that role is still
+   **Printing → Queue**, where it is decided. The row goes away on its own as soon as none of that role is still
    "Unknown": it is printed again, cancelled, or the device confirms late that it did come out.
 4. Open **Printing → Printers**: the role cards say whether each one has a printer and which one
    prints it, how many are waiting and since when.
@@ -406,7 +406,7 @@ role or an inactive one is refused: "That printer does not have this role.", "Th
 Involved: PRINTING-F01, PRINTING-F06, INVENTORY-F25, PRINTING-F22
 
 ### PRINTING-F05 Do a test print
-<!-- from WORKBOOK.md sha256:540fb70317ee -->
+<!-- from WORKBOOK.md sha256:5ec667bf0773 -->
 Status: done
 Actor: administrator, manager
 Screen: Printers
@@ -420,19 +420,20 @@ Steps:
 4. The page comes out with the printer's print profile, as everything else will: if the accents or
    the "€" come out as other letters, the character set or the table are not those of its firmware; if it comes out
    blank or striped, the graphic command is not its own. Change them and test again.
-5. The test page never opens the drawer: the drawer is tested apart (PRINTING-F23).
+5. The test page never opens the drawer: the drawer is tested apart.
 6. Every printer prints as an image by default, and that is how the "€" and any letter come out. Text mode is only
    needed if the image does not come out well, and its character set is chosen by looking at the paper, without
    knowing about tables: the lettered test prints, instead of the test page, one line per possible set (from A to E)
    with the "€" and the accents. "Which line shows € correctly?": the one chosen leaves the printer in text with that
    line's set and table; "None of them" leaves it as an image. Today the assistant and the API ask for it; the
-   "Advanced" section of the printer's window, which will offer it, is not there yet (`UI-REQUESTS.md`).
+   "Advanced" section of the printer's window, which will offer it, is not there yet.
 In: the printer and, for the lettered test, that it is asked for that way.
 Out: a "Test page" job for that printer (announces: `printing.job.queued`).
 If it fails: an inactive printer is not tested: "That printer is inactive: activate it to test it.".
 If the paper does not come out, the page goes back to the queue with the device's error (with the printer switched
 off: "The printer does not answer. Check that it is on and connected.") and, after 5 attempts, ends up "Failed": in **Printing → Queue** it is retried or cancelled.
-If the printer cuts off halfway through the page, it is left "Unknown" and is not sent again by itself (PRINTING-F14).
+If the printer cuts off halfway through the page, it is left "Unknown" and is not sent again by itself: it is
+decided in **Printing → Queue**.
 The system printer has no lettered test: "The system printer prints A4 pages through the computer: it has no
 character set to choose.".
 Involved: PRINTING-F03, PRINTING-F18, PRINTING-F23
@@ -680,7 +681,7 @@ If it fails: as in F07.
 Involved: CASH_REGISTER-F16, PRINTING-F22
 
 ### PRINTING-F18 Take the paper out: the device picks up and confirms the jobs
-<!-- from WORKBOOK.md sha256:ed4033ccedfc -->
+<!-- from WORKBOOK.md sha256:7e8f52118ead -->
 Status: done
 Actor: the owner, the administrator or the manager (they set up the device) and the device's app
 (it picks up)
@@ -707,7 +708,7 @@ Steps:
    as "DUPLICATE"— and confirms: "Printed". If it could not even connect to the printer, it reports the error: it goes
    back to the queue up to 5 attempts and then ends up "Failed". If the printer cut off with part of the paper already
    sent (in any of the copies), it says so: the job is left "Unknown" and is not sent again by itself, because nobody
-   knows whether it came out (PRINTING-F14). After a failure, the device does not ask for that role again until another
+   knows whether it came out: it is decided in **Printing → Queue**. After a failure, the device does not ask for that role again until another
    job arrives, somebody presses "Try again" in the queue or the app connects again: a printer without paper does not use up
    the 5 attempts in a moment.
 5. If the device goes down without answering, once the deadline has passed the job is left "Unknown", like one cut

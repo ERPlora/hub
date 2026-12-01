@@ -315,3 +315,10 @@ TASK_VIDEOS = [
 @pytest.mark.parametrize("language", ["es", "en"])
 def test_each_task_of_the_help_window_shows_its_short_videos_in_the_person_s_language(language):
     assert help_videos.shown("printing", language) == help_videos.by_task(TASK_VIDEOS, language)
+
+
+def test_what_reached_the_printer_is_said_in_words_on_the_assistants_card():
+    """``delivery`` of printing.job.fail is no field of a model: the app names its values (``choices``)."""
+    with translation.override("es"):
+        labels = {value: str(label) for value, label in config().choices["delivery"]}
+    assert labels == {"not_sent": "No llegó nada a la impresora", "unknown": "Llegó una parte a la impresora"}

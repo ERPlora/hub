@@ -1576,6 +1576,7 @@
           "sync_reservation": "Sync",
           "terminate": "Terminate",
           "test": "Print a test page",
+          "test_drawer": "Test the cash drawer",
           "transfer": "Transfer",
           "transmit": "Send to the AEAT",
           "undo": "Undo",

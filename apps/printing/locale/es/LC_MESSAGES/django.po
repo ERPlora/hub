@@ -533,6 +533,12 @@ msgstr "La impresora del sistema imprime páginas A4 desde el ordenador: no tien
 msgid "Lettered test"
 msgstr "Prueba por letras"
 
+msgid "Nothing reached the printer"
+msgstr "No llegó nada a la impresora"
+
+msgid "Part of it reached the printer"
+msgstr "Llegó una parte a la impresora"
+
 #: apps.py
 msgid "Set up printing"
 msgstr "Configurar la impresión"

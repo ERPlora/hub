@@ -209,7 +209,7 @@ def _copies(data: JobCreateIn, settings) -> int:
         "device set up in Printing › Devices prints it, never that it printed. Printers print as an image; only when "
         "the image comes out wrong, encoding_probe prints the lettered test instead (one line per character set, A to "
         "E) and the answer lists the lines: ask which one shows «€» right and set the printer to text with that "
-        "line's encoding and code_table (printing.printer.update); none of them, it stays graphic.",
+        "line's values (printing.printer.update); none of them, it stays graphic.",
         "risk": "normal",
     },
 )
@@ -266,7 +266,7 @@ def test_printer(ctx: OperationContext, data: PrinterTestIn) -> dict:
         "asks": {
             "en": (
                 "test the cash drawer of the Till printer",
-                "check that the drawer pops open on Caja 2",
+                "see if the cash drawer of Caja 2 pops open",
             ),
             "es": (
                 "prueba el cajón de la impresora de la caja",

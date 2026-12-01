@@ -69,6 +69,13 @@ class PrintingConfig(LiveAppConfig):
     # Nobody's models are read: whoever prints sends its document composed (printing.job.create).
     requires = []
     default_auto_field = "django.db.models.BigAutoField"
+    # The words of a closed list no field holds: what reached the printer of a job that did not print (printing.job.fail).
+    choices = {
+        "delivery": (
+            ("not_sent", _("Nothing reached the printer")),
+            ("unknown", _("Part of it reached the printer")),
+        )
+    }
     permissions = {
         "printing.view_settings": _("View printers, settings and the queue"),
         "printing.manage_settings": _("Manage printers, printing devices and settings"),

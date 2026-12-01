@@ -289,7 +289,7 @@ Pasos:
    «Revisa el papel de «Cocina»» (o «Recibo», «Barra», «Etiqueta») con cuántos, urgente para «Cocina» y «Barra» (una
    comanda que no salió es un plato que nadie prepara) y de atención para «Recibo» y «Etiqueta», con «No se sabe si
    salió: mira la impresora y, en la cola, vuelve a imprimirlo o descártalo.». «Ver la cola» abre **Impresión →
-   Cola** (PRINTING-F14). La fila se va sola en cuanto ninguno de esa función sigue «Desconocido»: se reimprime, se
+   Cola**, donde se decide. La fila se va sola en cuanto ninguno de esa función sigue «Desconocido»: se reimprime, se
    cancela o el dispositivo confirma tarde que sí salió.
 4. Abre **Impresión → Impresoras**: las tarjetas de función dicen si cada una tiene impresora y cuál
    la imprime, cuánto espera y desde cuándo.
@@ -414,19 +414,20 @@ Pasos:
 4. La hoja sale con el perfil de impresión de la impresora, como saldrá todo lo demás: si las tildes
    o el «€» salen como otras letras, el juego de caracteres o la tabla no son los de su firmware; si sale en blanco
    o con rayas, la orden gráfica no es la suya. Cámbialos y vuelve a probar.
-5. La hoja de prueba nunca abre el cajón: el cajón se prueba aparte (PRINTING-F23).
+5. La hoja de prueba nunca abre el cajón: el cajón se prueba aparte.
 6. Toda impresora imprime de fábrica como una imagen, y así salen el «€» y cualquier letra. Solo si la imagen no sale
    bien hace falta el modo texto, y su juego de caracteres se elige mirando el papel, sin saber de tablas: la prueba
    por letras saca, en vez de la hoja de prueba, una línea por cada juego posible (de la A a la E) con el «€» y las
    tildes. «¿Qué línea muestra bien el €?»: la que se elige deja la impresora en texto con el juego y la tabla de esa
    línea; «Ninguna» la deja en imagen. Hoy la piden el asistente y la API; la sección «Avanzado» de la ventana de la
-   impresora, que la ofrecerá, todavía no está (`UI-REQUESTS.md`).
+   impresora, que la ofrecerá, todavía no está.
 Entra: la impresora y, para la prueba por letras, que se pide así.
 Sale: un trabajo «Hoja de prueba» para esa impresora (avisa: `printing.job.queued`).
 Si falla: una impresora inactiva no se prueba: «Esa impresora está inactiva: actívala para probarla.».
 Si el papel no sale, la hoja vuelve a la cola con el error del dispositivo (con la impresora apagada: «La impresora
 no contesta. Comprueba que está encendida y conectada.») y, tras 5 intentos, queda «Fallido»: en **Impresión → Cola** se reintenta o se cancela.
-Si la impresora se corta a mitad de la hoja, queda «Desconocido» y no se vuelve a mandar sola (PRINTING-F14).
+Si la impresora se corta a mitad de la hoja, queda «Desconocido» y no se vuelve a mandar sola: se decide en
+**Impresión → Cola**.
 La impresora del sistema no tiene prueba por letras: «La impresora del sistema imprime páginas A4 desde el ordenador:
 no tiene juego de caracteres que elegir.».
 Implicados: PRINTING-F03, PRINTING-F18, PRINTING-F23
@@ -687,7 +688,7 @@ Pasos:
    como «DUPLICADO»— y confirma: «Impreso». Si no pudo ni conectar con la impresora, avisa con el error: vuelve a la
    cola hasta 5 intentos y después queda «Fallido». Si la impresora se cortó con parte del papel ya enviado (en
    cualquiera de las copias), lo dice: el trabajo queda «Desconocido» y no se vuelve a mandar solo, porque nadie
-   sabe si salió (PRINTING-F14). Tras un fallo, el dispositivo no vuelve a pedir esa función hasta que llega otro
+   sabe si salió: se decide en **Impresión → Cola**. Tras un fallo, el dispositivo no vuelve a pedir esa función hasta que llega otro
    trabajo, alguien pulsa «Reintentar» en la cola o la app vuelve a conectarse: una impresora sin papel no gasta
    los 5 intentos en un momento.
 5. Si el dispositivo se cae sin contestar, pasado el plazo el trabajo queda «Desconocido», como uno cortado a medias:
