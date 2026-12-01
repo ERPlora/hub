@@ -434,7 +434,7 @@ const summary = computed(() => {
       </div>
     </div>
 
-    <!-- A task for the assistant (FLOW-F37): a card named by what it is asked. -->
+    <!-- A task for the assistant (FLOW-F37): a card named by its kind, with the start of what it asks beneath. -->
     <div
       v-else-if="step.kind === 'assistant'"
       class="flow-card"
