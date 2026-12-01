@@ -18,6 +18,7 @@ export interface DeviceRow {
   id: string;
   name: string;
   agent: string;
+  label: string;
   mode: DeviceMode;
   current: boolean;
   in_use: boolean;

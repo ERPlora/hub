@@ -20,11 +20,12 @@ from pydantic import ValidationError
 
 from apps.customer.tax_ids import ID_TYPES
 from apps.sale.models.departments import QuickNote
-from apps.sale.models.orders import OrderLine
+from apps.sale.models.orders import Order, OrderLine
 from apps.sale.models.sales import ForeignIdType
 from apps.sale.tests.conftest import HUB_DB, A, ctx_for, run
 from apps.tax.models import TaxCategory
 from base import assistant
+from base.business import business_zone
 from base.tenancy.context import use_hub
 from base.tenancy.tests import hubs
 from base.tests.test_assistant_card_values_references import AN_ID
@@ -116,10 +117,25 @@ def test_a_check_is_said_by_its_title(order):
 
 
 @HUB_DB
-@pytest.mark.parametrize(("language", "total"), [("en", "€12.10"), ("es", "12,10 €")])
-def test_a_check_with_no_title_is_said_by_its_amount_as_the_open_checks_list_does(shampoo, language, total):
+@pytest.mark.parametrize(("language", "said"), [("en", "€12.10 · 9:15\u202fAM"), ("es", "12,10 € · 9:15")])
+def test_a_check_with_no_title_is_said_by_its_amount_and_when_it_was_opened_as_the_open_checks_list_does(
+    shampoo, language, said
+):
+    """The case seen on the tablet, «Añadir en Ventas / TPV: Peinado · Cuenta abierta: 0,00 €»: an amount alone does
+    not tell one untitled check from another; «Open checks» lists each one by its amount and the hour it was opened."""
     untitled = run("sale.order.open", {"lines": [{"product_id": str(shampoo.id)}]})
-    assert flat(shown("sale.order.void", {"order_id": str(untitled.id)}, language)["order_id"]) == total
+    opened = dt.datetime.combine(timezone.localdate(), dt.time(9, 15), tzinfo=business_zone())
+    Order.objects.filter(pk=untitled.id).update(created_at=opened)
+    assert flat(shown("sale.order.void", {"order_id": str(untitled.id)}, language)["order_id"]) == said
+
+
+@HUB_DB
+def test_a_check_with_no_title_says_the_hour_on_the_businesss_clock_as_the_open_checks_list_does(
+    shampoo, night_elsewhere
+):
+    """Opened at 23:30 in a business in Bogotá: never the 5:30 of the deployment's clock."""
+    untitled = run("sale.order.open", {"lines": [{"product_id": str(shampoo.id)}]})
+    assert flat(shown("sale.order.void", {"order_id": str(untitled.id)})["order_id"]) == "€12.10 · 11:30\u202fPM"
 
 
 @HUB_DB
@@ -287,7 +303,8 @@ def test_a_voucher_is_said_by_its_package(order, customer):
 
 
 @HUB_DB
-def test_an_appointment_is_said_by_its_number(order, customer):
+def test_an_appointment_is_said_as_the_agenda_tells_it_never_by_its_number(order, customer):
+    """«Lucía Pérez · Monday, … · 10:00 · Ana López»: whose it is, when and with whom, as Appointments' cards say it."""
     haircut = setup("service.service.create", {"name": "Haircut", "price": 2000, "tax_category_key": "service.generic"})
     ana = setup("staff.member.create", {"first_name": "Ana", "last_name": "López"})
     setup("service.assignment.assign", {"service_id": str(haircut.id), "member_id": str(ana.id)})
@@ -306,7 +323,8 @@ def test_an_appointment_is_said_by_its_number(order, customer):
         },
     )
     said = shown("sale.order.set_appointment", {"order_id": str(order.id), "appointment_id": str(booked.id)})
-    assert said["appointment_id"] == booked.number
+    assert said["appointment_id"] == booked.label
+    assert booked.number not in said["appointment_id"]
 
 
 # ── Never by its id ───────────────────────────────────────────────────────────────────────────────────────────────────

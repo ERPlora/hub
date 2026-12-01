@@ -3,21 +3,15 @@
 // suggestion that comes chosen as their screens say them, a professional's colour beside its swatch as her form paints
 // it, a table set aside without the reference the assistant makes up for it, and a change of when an automation starts
 // as the list says it. Each card is cancelled: nothing changes.
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
-import { seenAtEachSize as seen } from './assistant-card-helpers';
-import { askForACard, card, leave, openPanelInSpanish, signedInWith } from './assistant-panel';
+import { askedFor, seenUnder } from './assistant-card-helpers';
+import { card, leave, openPanelInSpanish, signedInWith } from './assistant-panel';
 import { panelSpec } from './provider-helpers';
 
 panelSpec();
 
-const KEY = 'FIX-HUB-2654-CARD-SHOWN-NAMES';
-
-const seenAtEachSize = (page: Page, line: RegExp, name: string): Promise<void> => seen(page, line, KEY, name);
-
-async function askedFor(page: Page, tool: string, data: Record<string, unknown>): Promise<void> {
-  await askForACard(page, `E2E-ASK ${tool} ${JSON.stringify(data)}`);
-}
+const seenAtEachSize = seenUnder('FIX-HUB-2654-CARD-SHOWN-NAMES');
 
 test('BASE-F97 SCHEDULE-F08 TIP-F01 STAFF-F02 TABLE-F30 FLOW-F17 — in Spanish the card names what used to be a code', async ({ browser }) => {
   const { context, page, turnedOn } = await signedInWith(browser, ['schedule', 'sale', 'cash_register', 'tip', 'staff', 'table', 'task', 'flow']);
