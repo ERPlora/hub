@@ -1,13 +1,13 @@
 // hub#549: the dangerous card titles the reservation, slot, blocked date or waitlist entry it acts on,
 // in Spanish and English, never «Registro»/«Record». hub#550: booking or changing a reservation names its table with
 // its zone («7 (Terraza)»), as Tables does, since table 7 repeats across zones. Every confirmation is cancelled: nothing
-// changes.
-// flow: RESERVATION-F01 RESERVATION-F02 RESERVATION-F06 RESERVATION-F08 RESERVATION-F09 RESERVATION-F10 RESERVATION-F15 RESERVATION-F20 RESERVATION-F23 BASE-F97
+// changes. hub#2654: writing somebody on the waitlist says so, not «Create», as if it were a booking.
+// flow: RESERVATION-F01 RESERVATION-F02 RESERVATION-F06 RESERVATION-F08 RESERVATION-F09 RESERVATION-F10 RESERVATION-F14 RESERVATION-F15 RESERVATION-F20 RESERVATION-F23 BASE-F97
 import { type BrowserContext, expect, test } from '@playwright/test';
 
-import { cardSpec, datumOf, VIEWPORTS } from './assistant-card-helpers';
+import { askedFor, cardSpec, datumOf, literally, seenAtEachSize, VIEWPORTS } from './assistant-card-helpers';
 import { cancel, card, openPanelAtTheDesk, ownerIn } from './assistant-panel';
-import { cleanUp as customersCleanUp } from './customer-helpers';
+import { createCard, cleanUp as customersCleanUp } from './customer-helpers';
 import { A, api, capture, psql } from './helpers';
 import { post } from './service-helpers';
 
@@ -20,6 +20,11 @@ const WORDS = {
 };
 const GENERIC = { es: 'Registro:', en: 'Record:' };
 const TABLE = { es: 'Mesa', en: 'Table' };
+/** How the card of writing somebody on the waitlist starts, and the time they would like, as each language says it. */
+const WAITLIST = {
+  es: { heading: 'Añadir a la lista de espera en Reservas:', time: /Hora preferida: 21:00/ },
+  en: { heading: 'Add to the waitlist in Reservations:', time: /Preferred time: 9:00\sPM/ },
+};
 const ROOM = `${TAG} Sala`;
 const TERRACE = `${TAG} Terraza`;
 
@@ -167,6 +172,24 @@ for (const language of ['es', 'en'] as const) {
     const left = await api<{ table_id: string | null }>(context, A, 'GET', `/reservation/reservations/detail?id=${books.reservation.id}`);
     expect(left.data.table_id).toBeNull();
     expect(psql(`select count(*) from reservation_reservation where guest_name = '${TAG} Marta'`)).toBe('0');
+    await context.close();
+  });
+
+  test(`reservation-assistant-card — in ${language}, writing somebody on the waitlist says so, for whom once and the time wanted`, async ({
+    browser,
+  }) => {
+    const [context, page] = await ownerIn(browser, language);
+    const who = `${TAG} Pedro`;
+    await createCard(context, { name: who, phone: `6${String(Date.now()).slice(-8)}` });
+    await openPanelAtTheDesk(page);
+    // As the model sent it in the case seen: the customer by her name and the same name as the guest's.
+    const entry = { customer: who, guest_name: who, date: LATER.date, preferred_time: '21:00', party_size: 2 };
+    await askedFor(page, 'reservation__waitlist__create', entry);
+    await expect(card(page)).toContainText(WAITLIST[language].time);
+    const said = await card(page).innerText();
+    expect(said.split(who).length - 1, said).toBe(1);
+    await seenAtEachSize(page, literally(`${WAITLIST[language].heading} ${who} · `), 'hub-2654', `waitlist-${language}`);
+    expect(psql(`select count(*) from reservation_waitlistentry where guest_name = '${who}'`)).toBe('0');
     await context.close();
   });
 

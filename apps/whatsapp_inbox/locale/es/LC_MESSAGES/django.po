@@ -678,11 +678,8 @@ msgstr "erplora.com no conoce este negocio: una demo no puede conectar un númer
 msgid "Meta did not accept the connection: %(reason)s"
 msgstr "Meta no ha aceptado la conexión: %(reason)s"
 
-msgid "The number chosen in Meta's window is not in that WhatsApp Business account: nothing was connected."
-msgstr "El número elegido en la ventana de Meta no está en esa cuenta de WhatsApp Business: no se ha conectado nada."
-
-msgid "That WhatsApp Business account has several numbers: choose one in Meta's window."
-msgstr "Esa cuenta de WhatsApp Business tiene varios números: elige uno en la ventana de Meta."
+msgid "Meta did not share any WhatsApp number with ERPlora: nothing was connected. Try again."
+msgstr "Meta no ha compartido ningún número de WhatsApp con ERPlora: no se ha conectado nada. Inténtalo de nuevo."
 
 msgid "Meta did not answer: nothing was connected. Try again."
 msgstr "Meta no ha contestado: no se ha conectado nada. Inténtalo de nuevo."
@@ -770,18 +767,6 @@ msgstr "Nota"
 
 msgid "Meta connection code"
 msgstr "Código de conexión de Meta"
-
-msgid "How Meta's window finished"
-msgstr "Cómo terminó la ventana de Meta"
-
-msgid "WhatsApp Business account"
-msgstr "Cuenta de WhatsApp Business"
-
-msgid "Your number"
-msgstr "Tu número"
-
-msgid "Business portfolio at Meta"
-msgstr "Portfolio empresarial de Meta"
 
 msgid "template header file"
 msgstr "archivo de cabecera de plantilla"

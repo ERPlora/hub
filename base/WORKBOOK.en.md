@@ -2460,9 +2460,9 @@ yet.".
 Involved: BASE-F81, BASE-F83
 
 ### BASE-F78 Remove a person's PIN
-<!-- from WORKBOOK.md sha256:ad0ea33f76da -->
+<!-- from WORKBOOK.md sha256:b7b8e40c190b -->
 Status: done
-Actor: owner, administrator
+Actor: owner, administrator, assistant
 Screen: A person's page
 Steps:
   1. In **Employees › Staff**, they tap the person: their page opens.
@@ -2471,6 +2471,10 @@ Steps:
      account they still get in.". They confirm with "Remove the PIN".
   4. "PIN removed." shows and the page says "No PIN: the person chooses it in “My profile” or the first time they
      enter a till.".
+  5. Through the assistant ("take Ana's PIN away, she forgot it"): the card says what is removed, in the button's
+     words, and names the person only once, with their email under "What will happen" ("Remove the PIN in
+     Employees. Check each detail before you continue." · "Email: ana@…" · "Person: Ana"). It is confirmed by typing
+     CONFIRM.
 In: the person.
 Out: the person without a PIN: they leave the faces of the tills at once. Event `base.person.pin_removed`.
 If it fails: "The PIN could not be removed."; only the owner changes the owner's way in: "Only the owner changes

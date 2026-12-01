@@ -1,11 +1,11 @@
-// The life of Meta's window (WHATSAPP_INBOX-F01): opened in the click, followed until Meta says which account and
-// number were chosen and erplora.com's page brings the code back, then connected through door 11 with both, as they
-// came; closed, cancelled, refused or blocked, it says so and connects nothing.
+// The life of Meta's window (WHATSAPP_INBOX-F01): opened in the click, followed until erplora.com's page brings the
+// one-time code back, then connected through door 11 with that code; closed, refused or blocked, it says so and
+// connects nothing.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { effectScope } from 'vue';
 
 import type { SignupOptions } from '../lib/metaSignup';
-import { CLOSE_GRACE_MS, SESSION_WAIT_MS, useMetaSignup } from './useMetaSignup';
+import { CLOSE_GRACE_MS, useMetaSignup } from './useMetaSignup';
 
 const OPTIONS: SignupOptions = {
   app_id: '1234567890',
@@ -13,7 +13,6 @@ const OPTIONS: SignupOptions = {
   graph_version: 'v25.0',
   redirect_uri: 'https://erplora.com/whatsapp/return',
 };
-const FINISH = { waba_id: '102290129340398', phone_number_id: '106540352242922', business_id: '2729063490586005' };
 
 let popup: { closed: boolean; close: () => void };
 let opened: string[];
@@ -41,46 +40,34 @@ function start(connect = vi.fn().mockResolvedValue({ connected: true })) {
   return { signup, connect, state, scope };
 }
 
-const meta = (event: string, data: Record<string, unknown>) =>
-  window.dispatchEvent(
-    new MessageEvent('message', { origin: 'https://www.facebook.com', data: JSON.stringify({ type: 'WA_EMBEDDED_SIGNUP', event, data }) }),
-  );
 const back = (data: Record<string, unknown>, origin = 'https://erplora.com') =>
   window.dispatchEvent(new MessageEvent('message', { origin, data: { type: 'erplora.whatsapp.signup', ...data } }));
 
 describe('useMetaSignup', () => {
-  it('opens Meta’s window in the click and connects what it gave, as it came', async () => {
+  it('opens Meta’s window in the click and connects the code erplora.com’s page brought back', async () => {
     const { signup, connect, state } = start();
     expect(opened).toHaveLength(1);
     expect(state).toMatch(/^a\.[0-9a-f]{32}$/);
     expect(signup.step.value).toBe('waiting');
 
-    meta('FINISH', FINISH);
     back({ state, code: 'AQD-one-time' });
     await vi.runAllTimersAsync();
 
-    expect(connect).toHaveBeenCalledWith({ code: 'AQD-one-time', event: 'FINISH', ...FINISH });
+    expect(connect).toHaveBeenCalledWith({ code: 'AQD-one-time' });
     expect(signup.step.value).toBe('idle');
     expect(signup.result.value).toEqual({ connected: true });
     expect(signup.failure.value).toBeNull();
   });
 
-  it('a code that arrives before Meta says the account waits for it a moment', async () => {
-    const { connect, state } = start();
-    back({ state, code: 'AQD' });
-    await vi.advanceTimersByTimeAsync(SESSION_WAIT_MS / 2);
-    meta('FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING', { waba_id: '1' });
-    await vi.runAllTimersAsync();
-    expect(connect).toHaveBeenCalledWith({ code: 'AQD', event: 'FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING', waba_id: '1', phone_number_id: '', business_id: '' });
-  });
+  it('connects at once with the code alone: Meta’s window, opened without its SDK, never says the account', async () => {
+    const { signup, connect, state } = start(vi.fn(() => new Promise(() => {})));
 
-  it('without the account Meta chose, nothing is connected', async () => {
-    const { signup, connect, state } = start();
     back({ state, code: 'AQD' });
-    await vi.advanceTimersByTimeAsync(SESSION_WAIT_MS + 1);
-    expect(connect).not.toHaveBeenCalled();
-    expect(signup.failure.value).toEqual({ reason: 'no_account', message: '' });
-    expect(signup.step.value).toBe('idle');
+    await vi.advanceTimersByTimeAsync(10_000);
+
+    expect(connect).toHaveBeenCalledWith({ code: 'AQD' });
+    expect(signup.step.value).toBe('connecting');
+    expect(signup.failure.value).toBeNull();
   });
 
   it('a window closed without finishing connects nothing and says so', async () => {
@@ -92,37 +79,24 @@ describe('useMetaSignup', () => {
     expect(connect).not.toHaveBeenCalled();
   });
 
-  it('Meta cancelling, or refusing with its reason, connects nothing', async () => {
-    const cancelled = start();
-    meta('CANCEL', { current_step: 'PHONE_NUMBER_SETUP' });
-    expect(cancelled.signup.failure.value).toEqual({ reason: 'closed', message: '' });
-    cancelled.scope.stop();
-
-    opened = [];
-    const refused = start();
-    meta('CANCEL', { error_message: 'Number already in use' });
-    expect(refused.signup.failure.value).toEqual({ reason: 'meta', message: 'Number already in use' });
-    refused.scope.stop();
-
-    opened = [];
-    const denied = start();
-    back({ state: denied.state, error: 'access_denied', error_description: 'Permissions error' });
-    expect(denied.signup.failure.value).toEqual({ reason: 'meta', message: 'Permissions error' });
-    expect(denied.connect).not.toHaveBeenCalled();
+  it('Meta refusing, with its reason, connects nothing', () => {
+    const { signup, connect, state } = start();
+    back({ state, error: 'access_denied', error_description: 'Permissions error' });
+    expect(signup.failure.value).toEqual({ reason: 'meta', message: 'Permissions error' });
+    expect(connect).not.toHaveBeenCalled();
   });
 
   it('a code from another origin or another attempt is never connected', async () => {
     const { connect, state } = start();
-    meta('FINISH', FINISH);
     back({ state, code: 'AQD' }, 'https://evil.example');
+    back({ state, code: 'AQD' }, 'https://www.facebook.com');
     back({ state: 'a.ffffffffffffffffffffffffffffffff', code: 'AQD' });
-    await vi.advanceTimersByTimeAsync(SESSION_WAIT_MS + 1);
+    await vi.advanceTimersByTimeAsync(5000);
     expect(connect).not.toHaveBeenCalled();
   });
 
   it('erplora.com refusing the connection says its reason', async () => {
     const { signup, state } = start(vi.fn().mockRejectedValue(new Error('Meta did not accept the connection: expired.')));
-    meta('FINISH', FINISH);
     back({ state, code: 'AQD' });
     await vi.runAllTimersAsync();
     expect(signup.failure.value).toEqual({ reason: 'connect', message: 'Meta did not accept the connection: expired.' });
@@ -141,7 +115,6 @@ describe('useMetaSignup', () => {
   it('stops listening when the screen goes', async () => {
     const { connect, state, scope } = start();
     scope.stop();
-    meta('FINISH', FINISH);
     back({ state, code: 'AQD' });
     await vi.runAllTimersAsync();
     expect(connect).not.toHaveBeenCalled();
