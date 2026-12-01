@@ -609,7 +609,7 @@ with unsaved changes it is disabled: "Save it first: "Run now" runs what is save
 Involved: FLOW-F14, FLOW-F16, FLOW-F21
 
 ### FLOW-F16 See what it did and why it failed
-<!-- from WORKBOOK.md sha256:b7854a584958 -->
+<!-- from WORKBOOK.md sha256:d2da625c2eed -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: Automation editor
@@ -623,7 +623,8 @@ Steps:
    ("Did: Create a task", "Found 3", "Found nothing, and carried on", "Waited 1 hour", "It stopped here
    because this was not met: Total greater than 10000"), each by what it does and never by its code ("Call
    api.example.com: It could not reach…"). A call to another system or a request to the assistant says
-   "Calling…" while it goes on and, as soon as it ends, only how it went.
+   "Calling…" while it goes on and, as soon as it ends, only how it went. What the assistant answered reads with
+   its format, as in its panel: tables, lists and quotes.
 4. One stopped by an error says what happened and, under it and only once, what to do, in your language even
    if the automation was saved in another ("It tried to do something you have not allowed it to do ("Create
    a task"), so it stopped." and "Open Permissions and allow what it needs."), with the action named as in
@@ -786,7 +787,7 @@ texts). The other customers' runs carry on.
 Involved: FLOW-F03, FLOW-F07, FLOW-F11, FLOW-F16, CUSTOMER-F16
 
 ### FLOW-F24 Resume a run from the step that failed
-<!-- from WORKBOOK.md sha256:9843e8426ee8 -->
+<!-- from WORKBOOK.md sha256:ffc922149675 -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: Automation editor
@@ -801,7 +802,9 @@ Steps:
    waiting for an answer in “Waiting for your answer”." or "…the assistant is on it"; never "finished well" of
    one that is still going on. If it fails again, at once or when the other system does not answer, "It was
    resumed and stopped by an error again: …" next to the run, which can be resumed again. Its steps keep
-   "Resumed here, from the step that had failed".
+   "Resumed here, from the step that had failed". If it ran with **Run now** and the editor said above "It ran
+   and stopped by an error: …", that notice goes as soon as it is resumed: what it does next is said in
+   History.
 In: the run stopped by an error (by voice, by its reference: "resume the welcome one that failed"). The
 assistant's card names it "Automation run: Welcome · 15 Oct 2026, 21:00", as History does and with its
 automation in front, never by its code.
@@ -1233,7 +1236,7 @@ step, like the request. Nor one its app fixes, left without a value or removed.
 Involved: FLOW-F11, FLOW-F12, FLOW-F13, FLOW-F17, FLOW-F25, FLOW-F29, FLOW-F38, FLOW-F39
 
 ### FLOW-F38 The assistant does its step inside an automation
-<!-- from WORKBOOK.md sha256:0a300a1c7dc3 -->
+<!-- from WORKBOOK.md sha256:3031ef981ae2 -->
 Status: done
 Actor: the platform, assistant
 Screen: none (it is seen in History)
@@ -1275,8 +1278,9 @@ Steps:
    - with "On its own", it is done on the spot, as the automation, with the same checks as its button on the
      screen; if it asks for several at once, they are all done and it gets back what happened with each one.
      Cancelling a reservation or an appointment is never offered to it this way.
-5. When it answers without asking for anything else, the history says "The assistant answered: "…"" and the
-   run carries on with the steps after it.
+5. When it answers without asking for anything else, the history says "The assistant answered:" and, below it,
+   what it answered, with the same format as in its panel: tables, lists, quotes and links to the business's
+   screens (BASE-F95). The run carries on with the steps after it.
 In: the request, what the step names and the automation has been granted, and the run's data.
 Out: what it answered in the end, after the changes, for the steps after it and in the history; with "Ask me
 first", also the person's last answer. What it looks up or changes notifies as if the automation did it.

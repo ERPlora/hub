@@ -13,6 +13,8 @@ import pytest
 from django.utils import translation
 
 from apps.flow import events, queries
+from apps.flow.queries.reasons import say
+from apps.flow.queries.runs import RESUME_EXPIRED
 from apps.flow.models import Flow, FlowRun, Question
 from base.tenancy.context import current_alias
 
@@ -213,3 +215,30 @@ def test_every_reason_of_the_engine_is_said_in_english_and_in_spanish():
         with translation.override("es"):
             spanish = queries.reasons.say(reason)
         assert english and spanish and english != spanish, key
+
+
+@pytest.mark.parametrize(
+    ("key", "values", "language", "said"),
+    [
+        ("flow.http_timeout", {"host": "api.example.com", "seconds": 1}, "en", "«api.example.com» did not answer within 1 second, so it stopped."),
+        ("flow.http_timeout", {"host": "api.example.com", "seconds": 1}, "es", "«api.example.com» no respondió en 1 segundo, así que se ha parado."),
+        ("flow.http_timeout", {"host": "api.example.com", "seconds": 5}, "es", "«api.example.com» no respondió en 5 segundos, así que se ha parado."),
+        ("flow.assistant_too_many_rounds", {"n": 1}, "en", "The assistant took its 1 turn without finishing, so it stopped."),
+        ("flow.assistant_too_many_rounds", {"n": 1}, "es", "El asistente ha usado su 1 vuelta sin terminar, así que ha parado."),
+        ("flow.assistant_too_many_rounds", {"n": 8}, "es", "El asistente ha usado sus 8 vueltas sin terminar, así que ha parado."),
+        ("flow.chain_too_long", {"count": 9, "max": 8}, "es", "La arrancó una cadena de 9 automatizaciones, más de las 8 permitidas, así que ha parado antes de hacer nada."),
+    ],
+)
+def test_a_reason_with_a_count_says_it_in_the_singular_or_the_plural(key, values, language, said):
+    with translation.override(language):
+        assert say({"key": key, "values": values}) == said
+
+
+def test_a_run_too_old_to_resume_says_its_days_in_the_singular_or_the_plural():
+    with translation.override("es"):
+        assert RESUME_EXPIRED % {"days": 1} == (
+            "Esta ejecución ya no se puede reanudar: se paró hace más de 1 día y ya no guarda lo que hicieron sus "
+            "pasos. Ejecútala de nuevo entera."
+        )
+    with translation.override("en"):
+        assert (RESUME_EXPIRED % {"days": 1}).startswith("This run can no longer be resumed: it stopped more than 1 day ago")

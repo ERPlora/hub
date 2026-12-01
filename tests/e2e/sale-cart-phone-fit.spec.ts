@@ -390,19 +390,19 @@ for (const { name, lang, locale } of LANGUAGES) {
 }
 
 for (const { name, lang, locale } of LANGUAGES) {
-  // A marked line: the total of the whole check is already followed by the till, the total of a part has no earlier
-  // answer to show while the new one is held back (and it is what a real part charge shows on a slow network).
+  // A marked line, charged before the server has valued it, as on a slow network: the till asks for the total of the
+  // marked lines as soon as one is marked (the same read the sheet makes, so the sheet shows the till's answer), and
+  // the total of the whole check it already follows.
   test(`SALE-F01: in ${name}, at 320x568 the sheet's total still being worked out stays between its title and «Close»`, async ({ browser }) => {
     const { context, page } = await tillWithALine(browser, locale, lang);
     const line = shown(page).locator('[data-testid^=pos-line-]').filter({ hasText: product.name }).first();
     await shown(page).locator(`[data-testid=pos-product-${other.id}]`).click();
     await expect(shown(page).locator('[data-testid^=pos-line-]').filter({ hasText: other.name }).first()).toBeAttached();
+    // From the mark on, a stream the till or the sheet asks for never answers.
+    await page.route('**/api/live**', () => {});
     await line.locator('[data-testid$=-mark]').click();
     await page.setViewportSize({ width: 320, height: 568 });
     await openDrawer(page);
-
-    // The stream the opening sheet asks for never answers.
-    await page.route('**/api/live**', () => {});
     await shown(page).locator('[data-testid=pos-charge]').click({ timeout: 5_000 });
     const sheet = page.locator('[data-testid=sale-checkout-modal]');
     await expect(sheet.locator('.pay-total__loading')).toBeVisible();

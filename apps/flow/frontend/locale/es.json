@@ -508,7 +508,7 @@
         "thinking": "Se lo ha pedido al asistente; contesta en un momento.",
         "assistantUsed": "El asistente ha usado «{action}».",
         "assistantRefused": "El asistente ha intentado «{action}», que no lo ha aceptado.",
-        "assistantAnswered": "El asistente ha contestado: «{text}»",
+        "assistantAnswered": "El asistente ha contestado:",
         "assistantProposed": "El asistente quiere «{action}»: espera un sí hasta el {date}.",
         "assistantPinnedEmpty": "El asistente ha intentado «{action}», pero {fields}, que fija este paso, estaba vacío: no se ha hecho."
       },

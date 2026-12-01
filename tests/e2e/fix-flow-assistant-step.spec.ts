@@ -87,7 +87,7 @@ for (const viewport of VIEWPORTS) {
       // The same run, still open, now finished: what the assistant did, step by step.
       const done = shown(page).locator('[data-testid^=flow-run-]').filter({ hasText: 'Finished well' }).first();
       await expect(done).toContainText('The assistant used “Look for tasks”.');
-      await expect(done).toContainText(`The assistant answered: “${DONE.en}”`);
+      await expect(done).toContainText(`The assistant answered: ${DONE.en}`);
       // Two turns of the model through the SaaS: the task, and the answer to its read; nobody was asked.
       const turns = chats(provider()).slice(before);
       expect(turns).toHaveLength(2);

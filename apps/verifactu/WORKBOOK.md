@@ -791,8 +791,8 @@ Pasos:
    entorno, en orden y respetando la espera que pidió la AEAT; si se perdieron pasadas (servidor parado), al volver
    se hace una sola.
 3. Lo que vuelve a fallar espera más (5, 10, 20, 40 y 60 minutos), sin límite de intentos.
-4. Queda el evento de la pasada en **Eventos**, por ejemplo «Cola procesada: 3 enviados, 3 aceptados, 0 rechazados, 0
-   en espera.».
+4. Queda el evento de la pasada en **Eventos**, por ejemplo «Cola procesada. Enviados: 3 · aceptados: 3 · rechazados:
+   0 · en espera: 0.».
 Entra: los registros pendientes.
 Sale: los envíos y sus respuestas (avisa `verifactu.contingency.processed`).
 Si falla: lo que no sale sigue en la cola con su motivo; en un negocio de fuera de España no sale nunca. La pasada
@@ -1677,7 +1677,8 @@ partes dejaron de decir, y quien mantiene VeriFactu necesita:
   facturas a la AEAT.» (con la vía abierta, «Firma la autorización para que ERPlora envíe tus facturas a la AEAT, o
   sube el certificado del negocio.»).
 - La pasada automática (F20) es la tarea programada `process_queue`, que corre la de VERIFACTU-F15; su evento es
-  «Cola procesada: {enviados} enviados, {aceptados} aceptados, {rechazados} rechazados, {en espera} en espera.». Cada
+  «Cola procesada. Enviados: {enviados} · aceptados: {aceptados} · rechazados: {rechazados} · en espera: {en espera}.»,
+  que vale para cualquier cifra, también para 1. Cada
   registro se presenta como su negocio, nunca como el hub de ERPlora (hub#454).
 - El total del filtro de Registros se lee como cualquier importe del Hub (hub#1247, F16).
 - La subsanación (F24) lleva `RechazoPrevio` según la Descripción del servicio web VERI\*FACTU v1.0.3: `X` si la AEAT

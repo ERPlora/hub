@@ -761,8 +761,8 @@ msgid "Invoice %(invoice_number)s rejected by the AEAT (%(code)s): %(message)s"
 msgstr "Factura %(invoice_number)s rechazada por la AEAT (%(code)s): %(message)s"
 
 #: models.py:568
-msgid "Queue processed: %(sent)s sent, %(accepted)s accepted, %(rejected)s rejected, %(waiting)s waiting."
-msgstr "Cola procesada: %(sent)s enviados, %(accepted)s aceptados, %(rejected)s rechazados, %(waiting)s en espera."
+msgid "Queue processed. Sent: %(sent)s · accepted: %(accepted)s · rejected: %(rejected)s · waiting: %(waiting)s."
+msgstr "Cola procesada. Enviados: %(sent)s · aceptados: %(accepted)s · rechazados: %(rejected)s · en espera: %(waiting)s."
 
 #: models.py:570
 msgid "Invoice %(invoice_number)s goes out with the next pass."
@@ -918,8 +918,11 @@ msgid "it named the same page of records again"
 msgstr "volvió a indicar la misma página de registros"
 
 #: apps/verifactu/services/aeat_query.py
-msgid "it has more than %(pages)s pages of records"
-msgstr "tiene más de %(pages)s páginas de registros"
+msgid "it has more than %(pages)s page of records"
+msgid_plural "it has more than %(pages)s pages of records"
+msgstr[0] "tiene más de %(pages)s página de registros"
+msgstr[1] "tiene más de %(pages)s páginas de registros"
+msgstr[2] "tiene más de %(pages)s páginas de registros"
 
 #: apps/verifactu/services/chains.py
 msgid "The AEAT has no records of that issuer this month: there is nothing to recover."
