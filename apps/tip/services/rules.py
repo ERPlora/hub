@@ -86,18 +86,18 @@ def _event(ctx: OperationContext, name: str, rule: dict) -> None:
         "asks": {
             "en": (
                 "pool all the tips of waiters and bar, the kitchen with half the points, by hours",
-                "waiters give 2 % of their sales to the kitchen",
+                "waiters tip out 2 % of their sales to the kitchen",
             ),
             "es": (
                 "todas las propinas de camareros y barra al bote, cocina con medio punto, por horas",
-                "los camareros dan el 2 % de sus ventas a cocina",
+                "de propina, los camareros dan a cocina el 2 % de lo que venden",
             ),
         },
         "description": "Create a rule of the tip split. Its pool: Staff roles (by id or name) with their points; all the "
         "day's tips and declared cash of their people, with the pool's tips of no person, are shared among those who "
         "clocked in that day by points times hours (hours) or by points (equal); a role with 0 points puts in and "
-        "receives nothing, and a role is in one pool only. Its tip-outs: a role hands a percentage of its day's sales "
-        "without VAT (sales) or of its tips (tips) to another role, before the pool. It needs a pool or a tip-out.",
+        "receives nothing, and a role is in one pool only. Its tip-outs: what a role hands to another one before the "
+        "pool. It needs a pool or a tip-out.",
         "risk": "normal",
     },
 )
