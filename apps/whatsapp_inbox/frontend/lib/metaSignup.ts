@@ -1,9 +1,8 @@
 // Meta's window (WhatsApp Embedded Signup) opened without Facebook's SDK, which the Hub's CSP never loads
 // (WHATSAPP_INBOX-F01; WORKBOOK «Contrato con el SaaS», doors 10 and 11). The window is Facebook Login for Business
-// with erplora.com's Embedded Signup configuration: while it runs, Meta posts to this page the account and the number
-// chosen («session», from facebook.com); when it ends, Meta sends the browser to erplora.com's return page with the
-// one-time code, and that page posts it back here («return», from erplora.com's origin, with this attempt's state).
-// Both, as they came, are what door 11 connects.
+// with erplora.com's Embedded Signup configuration: when it ends, Meta sends the browser to erplora.com's return page
+// with the one-time code, and that page posts it back here (from erplora.com's origin, with this attempt's state).
+// Without its SDK Meta never posts this page the account and the number chosen: door 11 asks Meta for them.
 
 /** What door 10 gave to open the window with (`whatsapp_inbox.channel.prepare`). */
 export interface SignupOptions {
@@ -13,11 +12,6 @@ export interface SignupOptions {
   redirect_uri: string;
 }
 
-/** How the window finished, as Meta posted it. */
-export type Session =
-  | { finished: true; event: string; waba_id: string; phone_number_id: string; business_id: string }
-  | { finished: false; event: string; error: string };
-
 /** What erplora.com's return page brought back: the code, or Meta's reason for not giving one. */
 export interface Return {
   code: string;
@@ -26,9 +20,6 @@ export interface Return {
 
 /** The type of the message erplora.com's return page posts to the window that opened Meta's. */
 export const RETURN_TYPE = 'erplora.whatsapp.signup';
-const SESSION_TYPE = 'WA_EMBEDDED_SIGNUP';
-const META_ID = /^\d{1,50}$/;
-const META_ID_OR_EMPTY = /^\d{0,50}$/;
 
 export function dialogUrl(options: SignupOptions, state: string): string {
   const url = new URL(`https://www.facebook.com/${options.graph_version}/dialog/oauth`);
@@ -60,34 +51,7 @@ export function newState(hostname: string): string {
   return `${hostname.split('.')[0]}.${secret}`;
 }
 
-function fromFacebook(origin: string): boolean {
-  try {
-    const { protocol, hostname } = new URL(origin);
-    return protocol === 'https:' && (hostname === 'facebook.com' || hostname.endsWith('.facebook.com'));
-  } catch {
-    return false;
-  }
-}
-
 const text = (value: unknown): string => (typeof value === 'string' ? value : '');
-
-export function readSession(event: MessageEvent): Session | null {
-  if (!fromFacebook(event.origin) || typeof event.data !== 'string') return null;
-  let message: unknown;
-  try {
-    message = JSON.parse(event.data);
-  } catch {
-    return null;
-  }
-  if (!message || typeof message !== 'object') return null;
-  const { type, event: how, data } = message as { type?: unknown; event?: unknown; data?: unknown };
-  if (type !== SESSION_TYPE || typeof how !== 'string') return null;
-  const fields = (data && typeof data === 'object' ? data : {}) as Record<string, unknown>;
-  if (!how.startsWith('FINISH')) return { finished: false, event: how, error: text(fields.error_message) };
-  const [waba, number, business] = [text(fields.waba_id), text(fields.phone_number_id), text(fields.business_id)];
-  if (!META_ID.test(waba) || !META_ID_OR_EMPTY.test(number) || !META_ID_OR_EMPTY.test(business)) return null;
-  return { finished: true, event: how, waba_id: waba, phone_number_id: number, business_id: business };
-}
 
 export function readReturn(event: MessageEvent, options: SignupOptions, state: string): Return | null {
   if (event.origin !== new URL(options.redirect_uri).origin) return null;

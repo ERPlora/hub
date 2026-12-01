@@ -236,15 +236,15 @@ Pasos:
 3. Al terminar en la ventana, **Tu número** dice «Conectando…» y enseguida «Conectado» con el número y el
    nombre del negocio, sin recargar. Si el número venía de la app del móvil, avisa de que sus contactos y
    chats llegan a la bandeja en unos minutos.
-Entra: lo que la ventana de Meta devuelve (un código de un solo uso, la cuenta de WhatsApp Business, el
-número elegido y el portfolio) y la respuesta de erplora.com.
+Entra: el código de un solo uso que devuelve la ventana de Meta y la respuesta de erplora.com, que pregunta a
+Meta qué cuenta de WhatsApp Business y qué número se eligieron.
 Sale: el número conectado de este negocio, sin tocar el de ningún otro; aviso
 `whatsapp_inbox.channel.connected`.
 Si falla: si erplora.com no contesta, **Tu número** lo dice con **Reintentar**; si WhatsApp todavía no está
 disponible en ERPlora, lo dice y no ofrece conectar. Si el navegador no deja abrir la ventana, pide permitir
 las ventanas emergentes; si la ventana se cierra antes de terminar o Meta no termina, no se conecta nada y
-se dice por qué. Si Meta rechaza el código (caduca a los 30 segundos), el número elegido no está en la
-cuenta o la cuenta tiene varios y no se eligió ninguno, se dice y no se conecta nada; una demo no puede
+se dice por qué. Si Meta rechaza el código (caduca a los 30 segundos) o no ha compartido ninguna cuenta con
+un número, se dice y no se conecta nada; una demo no puede
 conectar ningún número. Si erplora.com no confirma, en un momento **Tu número** dice si quedó conectado.
 Implicados: erplora.com (la cuenta de WhatsApp Business del negocio), Meta
 
@@ -1599,8 +1599,8 @@ Las tres de **conectar el número desde Ajustes** (F01, F02; `whatsapp_inbox.cha
 `.disconnect`, en la petición de la persona y sin transacción abierta). En las tres, el sobre de errores de
 erplora.com con cualquier estado es un rechazo: no se hizo nada y se dice su motivo (`hub_unknown` → 409
 `whatsapp_inbox.hub_unknown`, «una demo no puede conectar»; `whatsapp.meta_rejected` → 409
-`whatsapp_inbox.meta_rejected` con las palabras de Meta; `whatsapp.number_not_in_account` y
-`whatsapp.number_not_chosen` → 409 con el suyo; `whatsapp.meta_rate_limited` → 409; `whatsapp.meta_unreachable`
+`whatsapp_inbox.meta_rejected` con las palabras de Meta; `whatsapp.number_not_in_account` → 409 con el suyo
+(Meta no compartió ninguna cuenta con un número); `whatsapp.meta_rate_limited` → 409; `whatsapp.meta_unreachable`
 y `whatsapp.meta_no_token` → 503 `whatsapp_inbox.meta_unreachable`; `whatsapp.not_configured` → 409
 `whatsapp_inbox.whatsapp_unavailable`; otro código → 503 `whatsapp_inbox.saas_refused`, con log de error). Un
 4xx sin sobre o sin conexión → 503 `whatsapp_inbox.saas_unreachable` (no salió nada); un 5xx sin sobre, sin
@@ -1620,18 +1620,13 @@ respuesta o un 200 que no es el de la puerta → 503 `whatsapp_inbox.connect_unk
     (`SECURE_CROSS_ORIGIN_OPENER_POLICY` que no es `same-origin-allow-popups` ni `unsafe-none`; `base` pone
     `same-origin-allow-popups` desde hub#154), `prepare` dice `available: false` con `window_unavailable` o
     `popups_blocked` y la pantalla, «Todavía no se puede conectar el número desde aquí.».
-11. `POST {SAAS_INTERNAL_URL}/internal/whatsapp/connect` con lo que dio la ventana, tal cual:
-
-    ```json
-    {"hub": "a", "code": "AQB…", "event": "FINISH", "waba_id": "102290129340398",
-     "phone_number_id": "106540352242922", "business_id": "2729063490586005"}
-    ```
-
-    → 200 `{"connected": true, "phone_number": "+34910000000", "display_name": "Peluquería Ana",
+11. `POST {SAAS_INTERNAL_URL}/internal/whatsapp/connect` con el código de un solo uso de la ventana:
+    `{"hub": "a", "code": "AQB…"}`. La cuenta, el número y si el número está en la app WhatsApp Business del móvil
+    los pregunta erplora.com a Meta (su WORKBOOK `whatsapp`, puerta 11). Contesta 200 `{"connected": true, "phone_number": "+34910000000", "display_name": "Peluquería Ana",
     "history_requested": false}`: el Hub lo guarda en la fila del negocio al momento (con un número E.164 y un
     nombre de hasta 200; si no, `connect_unknown`) y avisa `whatsapp_inbox.channel.connected`
-    (`{"history_requested"}`). `event`: `FINISH` o `FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING` (número de la app
-    del móvil: erplora.com pide su historial); una ventana cancelada no llega a la puerta. El código dura 30 s.
+    (`{"history_requested"}`; con un número de la app del móvil, erplora.com pide su historial). Una ventana
+    cancelada no llega a la puerta. El código dura 30 s.
 12. `POST {SAAS_INTERNAL_URL}/internal/whatsapp/disconnect` `{"hub": "a"}` → 200 `{"disconnected": true |
     false}` (`false`: no había número). En los dos casos la fila del negocio queda `not_connected` sin número
     (con `whatsapp_inbox.channel.disconnected` si cambió); el consumo del mes y las conversaciones se quedan.
@@ -1642,18 +1637,17 @@ clic, `window.open` de `https://www.facebook.com/<graph_version>/dialog/oauth?cl
 Con `featureType` la ventana deja conectar también un número que ya está en la app WhatsApp Business (la
 coexistencia de Meta): empieza pidiendo el número y, si es de la app, enseña su cuenta y un código QR que se
 escanea desde ella; si es nuevo, se verifica por SMS o llamada. Sin él, Meta rechaza el número de la app.
-Mientras corre, Meta manda a esta página por `postMessage`, desde `https://*.facebook.com`, la sesión
-(`WA_EMBEDDED_SIGNUP`: `FINISH*` con `waba_id`, `phone_number_id`, `business_id`; `CANCEL` o `ERROR` con su
-motivo); al terminar lleva el navegador a `redirect_uri` con `?code=…&state=…` (o `error`). **La vuelta en
+Al terminar, Meta lleva el navegador a `redirect_uri` con `?code=…&state=…` (o `error`). Sin su SDK, Meta no manda
+a esta página la sesión (`WA_EMBEDDED_SIGNUP`, con la cuenta y el número elegidos): su documentación dice que esa
+sesión la manda el SDK, y en `pre`, con un número real, solo llegó el mensaje de la vuelta (hub#2937). Por eso el Hub
+conecta con el código nada más llegar, y la puerta 11 pregunta a Meta la cuenta y el número, como Meta documenta
+para quien no recibe la sesión. **La vuelta en
 erplora.com** (`PLAN-SAAS.md` §19, «Alta embebida sin el SDK de Facebook»):
 `GET /whatsapp/return`, pública, sin sesión ni BD, con COOP `unsafe-none` solo en esa vista, que hace
 `window.opener.postMessage({"type": "erplora.whatsapp.signup", "state", "code" | "error", "error_description"},
 "https://<slug>.erplora.com")` con el `slug` del `state` (ni reservados ni demos) y se cierra; y el canje del código
-en la puerta 11 con ese mismo `redirect_uri` (Meta lo exige: error 100/36008). El Hub solo acepta la sesión de facebook.com y la
-vuelta del origen de `redirect_uri` con el `state` de ese intento; sin sesión en 3 s tras el código, «Meta no
-ha dicho qué cuenta de WhatsApp Business se eligió». Riesgo no medido: que Meta mande la sesión a una ventana
-abierta sin su SDK; si no la manda, la puerta 11 tendría que sacar la cuenta del permiso
-(`debug_token`, `granular_scopes`).
+en la puerta 11 con ese mismo `redirect_uri` (Meta lo exige: error 100/36008). El Hub solo acepta la vuelta del origen de `redirect_uri` con el
+`state` de ese intento.
 
 ### Contrato con `base`
 

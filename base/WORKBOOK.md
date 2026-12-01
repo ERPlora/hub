@@ -4670,6 +4670,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `grouped=False` para la exportación que su importación relee (flujo money-text). Lo usan el aviso y el tique de
   Ventas, el documento de Facturación, la exportación de Inventario, la web pública y los huecos de las aprobaciones;
   `tests/test_guardrails_money.py` no deja llamar a `format_currency` ni a `get_currency_symbol` de Babel fuera de él.
+  El símbolo solo, para el papel que compone la app del dispositivo, lo da `base.business.currency_symbol(currency,
+  language)`: el de CLDR en ese idioma («€»; «$» y «£» en inglés; «US$» en español; el código cuando CLDR no tiene
+  otro), que Impresión pone en cada documento que imprime (hub#2920).
   Ventas, Facturación, Inventario, Tarifas, Impresión, Pagos y
   Carrito y pago la leen con `base.operations.business_currency(ctx.scope)`, sin copia propia (las `business_currency(ctx)`
   de `apps/sale/queries/business.py` y `apps/cart_checkout/queries/reads.py` solo la llaman); en pantalla, Pagos, Carrito y pago,

@@ -44,6 +44,7 @@ RENDERER_RECEIPT_FIELDS = {
     "receipt_header",
     "receipt_footer",
     "decimals",
+    "currency_symbol",
     "locale",
 }
 

@@ -45,7 +45,9 @@
   .muted { color: #6b6b6b; }
   .empty-lines { text-align: center; padding: 6mm; }
   .verifactu-qr { width: 40mm; margin: 0 auto 5mm; text-align: center; font-size: 9px; }
-  .verifactu-qr img { display: block; width: 32mm; height: 32mm; margin: 1mm auto; }
+  /* The AEAT asks for 30 to 40 mm from dot to dot, without the image's white margin; the screen's papers print it at
+     the same size (PaperQrImage of @erplora/ui). */
+  .verifactu-qr img { display: block; width: 35mm; height: 35mm; margin: 1mm auto; }
   .verifactu-qr .mode { font-weight: 700; letter-spacing: .06em; }
   .legal { margin-top: 8mm; padding-top: 3mm; border-top: 1px solid #d9d6cf; font-size: 9px; color: #6b6b6b;
     white-space: pre-line; text-align: center; }

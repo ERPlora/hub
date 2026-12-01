@@ -53,9 +53,10 @@ describe('InvoiceCreateModal: the payment details', () => {
   it('opened again, start with the business’s', async () => {
     const s = await invoiceReady();
     await ionValue(s.input('method'), 'Cash', 'ionInput');
+    await ionValue(s.input('iban'), '', 'ionInput');
     await s.wrapper.setProps({ open: false });
     await s.wrapper.setProps({ open: true });
-    expect(s.input('method').value).toBe('Bank transfer');
+    expect([s.input('method').value, s.input('iban').value]).toEqual(['Bank transfer', IBAN]);
   });
 
   it('Android Back asks once one is changed, and no more once it is put back', async () => {

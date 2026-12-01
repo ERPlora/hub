@@ -790,6 +790,8 @@ Pasos:
    nunca sale sin su QR.
 4. Siempre en el idioma de quien imprime. Un documento de una venta sale como «Copia» (el original fue
    el papel del cobro); uno emitido desde Facturación, como original.
+5. En la impresora del sistema, en el diálogo del dispositivo y en el PDF, el QR de VeriFactu mide de 30 a 40 mm de
+   lado sin contar su margen blanco, como pide la AEAT (Orden HAC/1177/2024, art. 21.1).
 Entra: la factura y sus líneas.
 Sale: el papel; la factura no cambia. Cada pulsación, un papel.
 Si falla: «No se pudo imprimir la factura», también si no se puede leer el registro de VeriFactu de una
