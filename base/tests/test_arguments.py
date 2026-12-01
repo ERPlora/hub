@@ -5,6 +5,7 @@ object: the Hub takes it as that list or object, as the MCP SDK does with a tool
 Seen in the assistant reading the catalog of Automations with ``names`` as text, again and again, and changing an
 automation with its ``steps`` as text, once even as text inside text (FLOW-F17, BASE-F93)."""
 
+import datetime
 import json
 
 import pytest
@@ -12,6 +13,7 @@ from django.utils import translation
 from live import assistant as shared
 from live.operations import AI, Operation
 from ninja import Field, Schema
+from pydantic import field_validator
 
 from apps.task.models import Task
 from base import assistant
@@ -32,6 +34,16 @@ class SampleIn(Schema):
     place: Place | None = None
     extra: dict = Field(default_factory=dict)
     title: str = ""
+    country: str = ""
+    day: datetime.date | None = None
+
+    @field_validator("country", mode="before")
+    @classmethod
+    def _known_country(cls, value):
+        code = value.strip().upper() if isinstance(value, str) else ""
+        if code not in ("", "ES", "FR"):
+            raise ValueError("Enter a country code, such as ES or FR.")
+        return code
 
 
 SAMPLE = Operation(
@@ -70,6 +82,11 @@ def test_a_datum_its_tool_takes_as_text_keeps_the_text_that_reads_like_a_list():
 
 def test_what_writes_no_list_nor_object_is_left_for_the_tool_to_refuse():
     assert taken(names="task, customer", place="7") == {"names": "task, customer", "place": "7"}
+
+
+def test_a_text_its_tool_refuses_for_what_it_says_stays_the_text_the_tool_refuses():
+    assert taken(country='["FR"]', day='["2026-12-01"]') == {"country": '["FR"]', "day": '["2026-12-01"]'}
+    assert taken(names='["task"]', country="[]") == {"names": ["task"], "country": "[]"}
 
 
 @pytest.mark.parametrize("arguments", ['{"names": ["task"]}', "", "[1]", "not json"])
