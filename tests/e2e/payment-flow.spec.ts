@@ -165,8 +165,7 @@ test('PAYMENT-F01: «New method» creates an Active method that «New payment» 
     await expect(page.locator('[data-testid=payment-method-form-name] input')).toHaveValue(bank.toUpperCase());
     await threeShots(page, 'PAYMENT-F01', () => name);
     // «Cancel» asks before losing the refused method (BASE-F05): the person discards it.
-    await page.locator('[data-testid=payment-method-form-cancel]').click();
-    await discardChanges(page);
+    await discardChanges(page, () => page.locator('[data-testid=payment-method-form-cancel]').click());
     expect(psql(`select count(*) from payment_paymentmethod where lower(name) = lower('${bank}')`)).toBe('1');
 
     // From now on «New payment» offers it.

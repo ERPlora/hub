@@ -48,7 +48,6 @@ export interface MemberIn {
   hire_date?: string | null;
   status?: MemberStatus;
   is_bookable?: boolean;
-  booking_buffer?: number;
   color?: string;
   specialties?: string;
   bio?: string;
@@ -70,7 +69,6 @@ export interface MemberPatchIn extends MemberRefIn {
   hire_date?: string | null;
   status?: MemberStatus;
   is_bookable?: boolean;
-  booking_buffer?: number;
   color?: string;
   specialties?: string;
   bio?: string;
@@ -130,7 +128,6 @@ export interface MemberOut {
 }
 
 export interface MemberDetailOut extends MemberOut {
-  booking_buffer: number;
   specialties: string;
   bio: string;
   created_at: string;

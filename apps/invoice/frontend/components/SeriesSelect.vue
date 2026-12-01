@@ -1,22 +1,23 @@
 <script setup lang="ts">
-// The «Series» of a manual invoice (INVOICE-F03; the old form's select): the active series of the latest
-// year that issue invoices (F1) or tickets (F2), as «CODE — name (type)», followed live; the year's
-// default one to begin with, else FACT. FACT and TICKET are always offered while the year has not opened
-// them (the server opens a factory series on first use, and a new year's from the last one). It says the type of the chosen series
-// (`invoiceType`): an invoice needs the whole recipient, a ticket does not. Mounted inside the dialog, so
-// the list is only followed while the dialog is open.
+// The «Series» of a manual invoice (INVOICE-F03): every series that issues invoices (F1) or tickets (F2), once,
+// as «CODE — name (type)» of its latest year, offered while that year's row is active, followed live; the year's
+// default one to begin with, else FACT. A series the new year has not opened yet is still offered, and FACT and
+// TICKET even without any row: the server opens a series' year on its first use, as active as the last one. It
+// says the type of the chosen series (`invoiceType`): an invoice needs the whole recipient, a ticket does not.
+// Mounted inside the dialog, so the list is only followed while the dialog is open.
 import { useLive } from '@erplora/ui/sdk';
 import { IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, watch } from 'vue';
 
 import { useT } from '../composables/useT';
 import type { InvoiceType } from '../operations/fields';
+import type { SeriesOut } from '../operations/series';
 
 const code = defineModel<string>({ required: true });
 const invoiceType = defineModel<InvoiceType | undefined>('invoiceType');
 
 const t = useT();
-const { data } = useLive('invoice.series.list', () => ({ is_active: true, sort: 'year' as const, dir: 'desc' as const, limit: 100, offset: 0 }));
+const { data } = useLive('invoice.series.list', () => ({ sort: 'year' as const, dir: 'desc' as const, limit: 100, offset: 0 }));
 
 interface Option {
   value: string;
@@ -30,19 +31,27 @@ const FALLBACK: readonly { code: string; type: InvoiceType }[] = [
   { code: 'TICKET', type: 'F2' },
 ];
 
+function latestOfEachCode(rows: SeriesOut[]): SeriesOut[] {
+  const latest = new Map<string, SeriesOut>();
+  for (const row of rows) {
+    const seen = latest.get(row.code);
+    if (!seen || row.year > seen.year) latest.set(row.code, row);
+  }
+  return [...latest.values()];
+}
+
 const options = computed<Option[]>(() => {
   const rows = data.value?.rows ?? [];
-  const latest = Math.max(0, ...rows.map((row) => row.year));
-  const ofTheYear = rows.filter((row) => row.year === latest);
-  const issuing = ofTheYear.filter((row) => row.invoice_type === 'F1' || row.invoice_type === 'F2');
-  // The factory series the year does not have yet are always offered: the server opens them on first use.
-  const missing = FALLBACK.filter((item) => !ofTheYear.some((row) => row.code === item.code));
+  const year = Math.max(0, ...rows.map((row) => row.year));
+  const series = latestOfEachCode(rows);
+  const issuing = series.filter((row) => row.is_active && (row.invoice_type === 'F1' || row.invoice_type === 'F2'));
+  const missing = FALLBACK.filter((item) => !series.some((row) => row.code === item.code));
   return [
     ...issuing.map((row) => ({
       value: row.code,
       label: `${row.code} — ${row.display_name || t(`invoice.types.${row.invoice_type}`)} (${row.invoice_type})`,
       type: row.invoice_type,
-      isDefault: row.is_default,
+      isDefault: row.is_default && row.year === year,
     })),
     ...missing.map((item) => ({
       value: item.code,

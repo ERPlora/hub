@@ -7,8 +7,8 @@ import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
 import readXlsxFile from 'read-excel-file/node';
 
-import { A, api, login, shown } from './helpers';
-import { cleanInvoices, flowShots, invoiceOf, issuedIds, openDialog, readyToInvoice } from './invoice-helpers';
+import { A, api, shown } from './helpers';
+import { cleanInvoices, flowShots, invoiceOf, issuedIds, openDialog, openManualInvoice, readyToInvoice } from './invoice-helpers';
 import { stamp } from './sale-helpers';
 import { choose } from './task-helpers';
 
@@ -26,10 +26,7 @@ async function totals(page: Page): Promise<string[]> {
 }
 
 test('INVOICE-F03, F17, F18, F08 and F24: an invoice with 15 % withheld says what is left to collect', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await login(page, A, '/invoice/invoices');
-  await shown(page).locator('[data-testid=invoice-list-add]').click();
-  const dialog = openDialog(page, 'invoice-create');
+  const dialog = await openManualInvoice(page);
   const series = dialog.locator('[data-testid=invoice-create-series]');
   await choose(page, series, 'TICKET — .*');
   await expect(dialog.locator('[data-testid=invoice-create-withholding]')).toHaveCount(0);

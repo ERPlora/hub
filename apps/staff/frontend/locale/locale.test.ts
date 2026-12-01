@@ -50,7 +50,6 @@ describe('staff catalogues (en source + es)', () => {
       ['staff.members.form.roleNone', 'Sin rol'],
       ['staff.members.form.hubUser', 'Usuario del Hub'],
       ['staff.members.form.hubUserNone', 'Sin acceso al Hub'],
-      ['staff.members.form.bookingBuffer', 'Margen entre citas (min)'],
       ['staff.members.form.hourlyRate', 'Tarifa por hora'],
       ['staff.members.form.commission', 'Comisión (%)'],
       ['staff.members.deactivate.message', '¿Sacar a {name} de la agenda? Deja de ser reservable; no se borra nada.'],

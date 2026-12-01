@@ -1,8 +1,8 @@
 """What a booking is made of: its services, its professional and the lines it freezes."""
 
-from apps.appointment.queries.booking import lines_for
+from apps.appointment.queries.booking import lines_for, margin_of
 
-from .conftest import HUB_DB, assign
+from .conftest import HUB_DB, assign, with_margin
 
 pytestmark = HUB_DB
 
@@ -16,3 +16,9 @@ def test_a_line_keeps_the_professionals_own_price_and_length_and_without_one_the
 
     assert frozen(salon.ana) == [("Haircut", 2500, 45, 0), ("Colour", 4500, 60, 1)]
     assert frozen(None) == [("Haircut", 2000, 30, 0), ("Colour", 4500, 60, 1)]
+
+
+def test_a_booking_keeps_the_largest_margin_of_its_services_once_and_none_without_services(salon):
+    with_margin(salon.cut, 10)
+    with_margin(salon.colour, 15)
+    assert (margin_of([salon.cut, salon.colour]), margin_of([salon.cut]), margin_of([])) == (15, 10, 0)

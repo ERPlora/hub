@@ -7,7 +7,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
 import { A, capture, login, shown } from './helpers';
-import { presentedDialog } from './inventory-helpers';
+import { presentedDialog, whenPresented } from './inventory-helpers';
 import { rowAction } from './service-helpers';
 import { insideTheApp, pressBack } from './system-back-helpers';
 
@@ -50,13 +50,24 @@ export const QUESTION = /Discard changes\?|¿Descartar los cambios\?/;
 /** No question on screen. */
 export const noQuestion = (page: Page) => expect(page.locator('ion-modal.ep-confirm-dialog:visible')).toHaveCount(0);
 
-/** Answers «Discard changes?» as the person who meant to leave does: the question is on screen and «Discard changes»
- *  takes it away. Every spec that leaves a window with something typed («Cancel», the «×», Escape, a tap outside, Back)
- *  answers through here (hub#1255); whether the window then closes is the caller's to check. */
-export async function discardChanges(page: Page): Promise<void> {
+/** `leave` takes a way out of a window with something typed, and «Discard changes?» comes up: the question, once Ionic
+ *  has presented it. Until then its card is still sliding in, and a press on a button that moves before it is released
+ *  presses nothing (hub#2712). `way` names the way out in what fails. */
+export async function askedQuestion(page: Page, leave: () => Promise<unknown>, way?: string): Promise<Locator> {
+  const presented = whenPresented(page, 'ion-modal.ep-confirm-dialog');
+  await leave();
   const asked = question(page);
-  await expect(asked).toBeVisible();
-  await expect(asked).toContainText(QUESTION);
+  await expect(asked, way).toBeVisible();
+  await expect(asked, way).toContainText(QUESTION);
+  await presented;
+  return asked;
+}
+
+/** Leaves the window by `leave` and answers «Discard changes?» as the person who meant to leave does: «Discard
+ *  changes» takes the question away. Every spec that leaves a window with something typed («Cancel», the «×», Escape,
+ *  a tap outside, Back) answers through here (hub#1255); whether the window then closes is the caller's to check. */
+export async function discardChanges(page: Page, leave: () => Promise<unknown>): Promise<void> {
+  const asked = await askedQuestion(page, leave);
   await asked.locator('.ep-form-modal__submit').click();
   await expect(asked).toBeHidden();
 }
@@ -77,10 +88,7 @@ export async function expectBackAsksOnDirtyForm(page: Page, item: UnsavedFormCas
     await expect(form).toBeVisible();
     await item.prepare?.(form);
     await field.fill(value);
-    await pressBack(page);
-    const asked = question(page);
-    await expect(asked).toBeVisible();
-    await expect(asked).toContainText(QUESTION);
+    const asked = await askedQuestion(page, () => pressBack(page));
     await expect(form).toBeVisible();
     await capture(page, `${shots}-${item.app}-${viewport.label}`);
 
@@ -89,8 +97,7 @@ export async function expectBackAsksOnDirtyForm(page: Page, item: UnsavedFormCas
     await expect(form).toBeVisible();
     await expect(field).toHaveValue(value);
 
-    await pressBack(page);
-    await discardChanges(page);
+    await discardChanges(page, () => pressBack(page));
     await expect(form).toBeHidden();
 
     await add();
@@ -144,10 +151,7 @@ export async function expectWaysOutAskOnDirtyForm(page: Page, item: UnsavedFormC
     await field.fill(value);
     const ways = await waysOut(form, item);
     for (const [way, leave] of ways) {
-      await leave(form, page);
-      const asked = question(page);
-      await expect(asked, way).toBeVisible();
-      await expect(asked, way).toContainText(QUESTION);
+      const asked = await askedQuestion(page, () => leave(form, page), way);
       await expect(form, way).toBeVisible();
       if (way === ways[0][0]) await capture(page, `${shots}-${item.app}-${viewport.label}`);
       await asked.locator('.ep-form-modal__cancel').click();
@@ -156,8 +160,7 @@ export async function expectWaysOutAskOnDirtyForm(page: Page, item: UnsavedFormC
       await expect(field, way).toHaveValue(value);
     }
 
-    await ways[0][1](form, page);
-    await discardChanges(page);
+    await discardChanges(page, () => ways[0][1](form, page));
     await expect(form).toBeHidden();
     await noQuestion(page);
 

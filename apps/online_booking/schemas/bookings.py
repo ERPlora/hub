@@ -91,6 +91,7 @@ class BookingRefIn(In):
         None,
         title=gettext_noop("No."),
         description="The appointment number (APT-YYYYMMDD-NNNN).",
+        json_schema_extra={"name_of": "id"},
     )
     customer: _text(200, 1) | None = Field(
         None,

@@ -32,6 +32,7 @@ from base.activation import CREATING, FAILED
 from base.models.activation import AppActivation
 from base.models import Hub
 from base.permissions import ADMINISTER_HUB
+from base.queries.apps import AppVetoed
 from base.schemas.apps import AppChangeIn, AppChangeOut
 from base.services.blueprints import _load_what_waited, _stop_waiting, _waiting_loads
 from base.services.photo import _sync_photo_blocks
@@ -69,20 +70,6 @@ class AppRequired(Conflict):
     def envelope(self) -> dict:
         envelope = super().envelope()
         envelope["error"]["required_by"] = list(self.required_by)
-        return envelope
-
-
-class AppVetoed(Conflict):
-    """An app refused to go off or on (its ``can_disable``, ``can_enable``): 409, with its reason as the message and
-    its id."""
-
-    def __init__(self, message: str, *, app: str) -> None:
-        super().__init__(message, code="base.app_vetoed")
-        self.app = app
-
-    def envelope(self) -> dict:
-        envelope = super().envelope()
-        envelope["error"]["app"] = self.app
         return envelope
 
 
@@ -368,7 +355,7 @@ def _unchanged(hub: Hub | None, label: str, row: activation.Activation) -> dict:
         "on, when the app itself says why not yet or when the name fits several apps (ask which one). already=true: it "
         "was off already.",
         "risk": "high",
-        "check": "base.app.get",
+        "check": ("base.app.get", "base.app.check_disable"),
         "summary": _disable_card,
         "asks": {
             "en": (
@@ -403,14 +390,10 @@ def _disable(ctx: OperationContext, data: AppChangeIn) -> dict:
     current = _locked_states(ctx, graph)
     if not current[app].wanted:
         return _app_answer(app, activation.OFF_ROW, [], already=True)
-    # What the business's country requires on never goes off, by itself nor along with this one (hub#997).
     country = hub.country if hub else ""
+    queries.apps.refuse_off(ctx, app, current, graph, country)
+    # What the business's country requires on never goes off, by itself nor along with this one (hub#997).
     kept = activation.mandatory_on(current, country)
-    keeping = activation.keeping_on(app, current, graph, kept)
-    said = activation.refusals(keeping, ctx=ctx, kept=kept, country=country)
-    refused = queries.apps.app_off_refusal(ctx, app, current, graph, said, kept)
-    if refused is not None:
-        raise AppVetoed(refused[1], app=refused[0])
     needed = activation.required_by(app, current, graph)
     if needed:
         # The ones to turn off: those chosen (what came along goes off with them).

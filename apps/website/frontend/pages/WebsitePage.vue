@@ -879,10 +879,15 @@ function setHoursShown(shown: boolean): void {
   .we-grid--preview .we-form {
     display: block;
   }
+  /* As tall as the page's content (`cqh` of its ion-content), never the screen: in Chrome on a tablet `vh` also counts
+     the address bar. */
   .we-preview {
     position: sticky;
     top: 0;
-    height: calc(100vh - 160px);
+    height: calc(100cqh - 32px);
   }
+}
+:deep(ion-content) {
+  container-type: size;
 }
 </style>

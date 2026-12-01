@@ -69,7 +69,7 @@ describe('SeriesFormModal: New repeating appointment', () => {
     s.answerBy({
       '/api/service/services/for_sale': [200, page([{ id: 'cut', name: 'Haircut', price: 2000, duration_minutes: 30, is_bookable: true }])],
       '/api/staff/members': [200, page([{ id: 's1', full_name: 'Ana López' }])],
-      '/api/service/assignments/eligible': [200, page([{ member_id: 's1', full_name: 'Ana López', color: '', booking_buffer: 0, custom_duration: 45, custom_price: null, is_primary: true, duration: 45, price: 2000 }])],
+      '/api/service/assignments/eligible': [200, page([{ member_id: 's1', full_name: 'Ana López', color: '', custom_duration: 45, custom_price: null, is_primary: true, duration: 45, price: 2000 }])],
     });
     await (s.combo('series-form-service-add').props('search') as (q: string) => Promise<unknown>)('');
     s.combo('series-form-service-add').vm.$emit('update:modelValue', { id: 'cut', label: 'Haircut' });

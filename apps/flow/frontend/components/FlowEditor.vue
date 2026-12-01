@@ -41,6 +41,7 @@ import { statePill } from '../lib/phrasing';
 import type { Step, StepKind, Trigger } from '../operations/document';
 import type { DraftOut } from '../operations/drafts';
 import type { FlowOut } from '../operations/flows';
+import type { RunOut } from '../operations/runs';
 import CatalogError from './CatalogError.vue';
 import FieldPicker from './FieldPicker.vue';
 import HistoryPanel from './HistoryPanel.vue';
@@ -110,7 +111,15 @@ const openStep = ref<string | null>(null);
 const errors = ref<Record<string, string>>({});
 /** The refusal or failure said above the tab. */
 const problem = ref('');
+/** The run «Run now» left stopped by an error, while `problem` speaks of it. */
+const stoppedRun = ref('');
 const notice = ref(props.savedNow ? phrasing.value.t('flow.editor.saved') : '');
+
+/** Says `text` above the tab; `run` is the run it speaks of, so resuming that run in History takes it away. */
+function say(text: string, run = ''): void {
+  problem.value = text;
+  stoppedRun.value = run;
+}
 
 // ── The last real event, for the picker and «Only when…» ──
 const sample = useEventSample(() => (doc.value.trigger.kind === 'event' ? doc.value.trigger.event : ''));
@@ -225,7 +234,7 @@ function openFirstError(fields: Record<string, string>): void {
 }
 
 async function save(): Promise<void> {
-  problem.value = '';
+  say('');
   errors.value = {};
   notice.value = '';
   const payload = toPayload(doc.value);
@@ -241,7 +250,7 @@ async function save(): Promise<void> {
     emit('saved', flow);
   } catch (failure) {
     const refused = failure as ApiError;
-    problem.value = wording(refused, phrasing.value.t('flow.errors.action'));
+    say(wording(refused, phrasing.value.t('flow.errors.action')));
     errors.value = fieldErrors(refused.fields);
     openFirstError(errors.value);
   }
@@ -258,16 +267,21 @@ async function run(): Promise<void> {
     cancelLabel: t('flow.editor.runNo'),
   });
   if (!yes) return;
-  problem.value = '';
+  say('');
   try {
     const ran = await runNow.run({ id: props.flow.id });
-    if (ran.status === 'failed') problem.value = withAdvice(t('flow.editor.ranFailed', { message: ran.error_message }), ran.error_code, phrasing.value);
+    if (ran.status === 'failed') say(withAdvice(t('flow.editor.ranFailed', { message: ran.error_message }), ran.error_code, phrasing.value), ran.id);
     // A run parked on «Ask the assistant» waits for the assistant, not for another system (FLOW-F38).
     else if (ran.status === 'calling' && doc.value.steps[ran.step_index]?.kind === 'assistant') toastSuccess(t('flow.editor.ranThinking'));
     else toastSuccess(t(RAN_NOTICE[ran.status] ?? 'flow.editor.ran'));
   } catch (failure) {
-    problem.value = wording(failure, phrasing.value.t('flow.errors.action'));
+    say(wording(failure, phrasing.value.t('flow.errors.action')));
   }
+}
+
+/** History says how a resume went, so the notice of the run it resumed goes. */
+function onResumed(run: RunOut): void {
+  if (run.id === stoppedRun.value) say('');
 }
 
 const saving = computed(() => create.pending.value || update.pending.value || switching.pending.value);
@@ -489,6 +503,7 @@ const saving = computed(() => create.pending.value || update.pending.value || sw
           :flow-id="flow.id"
           :steps="doc.steps"
           :catalog="catalog"
+          @resumed="onResumed"
         />
         <p
           v-else

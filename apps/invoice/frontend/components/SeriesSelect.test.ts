@@ -1,7 +1,7 @@
-// The «Series» of a manual invoice (INVOICE-F03): the active series of the latest year that issue invoices
-// (F1) or tickets (F2), by code and name, followed live; the default one of the year to begin with, else
-// FACT. Without any yet, FACT and TICKET (the server opens them on first use). It tells the form the type
-// of the chosen series (an invoice needs the whole recipient; a ticket does not).
+// The «Series» of a manual invoice (INVOICE-F03): every series that issues invoices (F1) or tickets (F2), once,
+// as its latest year has it, by code and name, followed live; the default one of the year to begin with, else
+// FACT. FACT and TICKET without any row yet too (the server opens a series' new year on first use). It tells
+// the form the type of the chosen series (an invoice needs the whole recipient; a ticket does not).
 import { describe, expect, it } from 'vitest';
 
 import { flush, ionValue, mountInvoice } from '../__tests__/mount-invoice';
@@ -38,28 +38,55 @@ async function setup(modelValue = '', locale: 'en' | 'es' = 'en') {
 }
 
 describe('SeriesSelect', () => {
-  it('follows the active series, the latest year first, up to a hundred', async () => {
+  it('follows the series, active or not, the latest year first, up to a hundred', async () => {
     const s = await setup();
-    expect(s.params(OP)).toEqual([{ is_active: true, sort: 'year', dir: 'desc', limit: 100, offset: 0 }]);
+    expect(s.params(OP)).toEqual([{ sort: 'year', dir: 'desc', limit: 100, offset: 0 }]);
     expect(prop(s.find('invoice-create-series').element, 'label')).toBe('Series');
   });
 
-  it('offers the latest year’s invoice and ticket series, and starts on the default one', async () => {
+  it('offers each invoice and ticket series once, as its latest year has it, and starts on the year’s default one', async () => {
     const s = await setup();
     await s.result(OP, page([
-      series('FACT', { display_name: 'Invoices' }),
-      series('WEB', { is_default: true, display_name: 'Web shop' }),
-      series('TICKET', { invoice_type: 'F2', display_name: 'POS tickets' }),
-      series('RECT', { invoice_type: 'R1' }),
-      series('OLD', { year: 2025 }),
+      series('FACT', { year: 2027, display_name: 'Invoices' }),
+      series('WEB', { year: 2027, is_default: true, display_name: 'Web shop' }),
+      series('TICKET', { year: 2027, invoice_type: 'F2', display_name: 'POS tickets' }),
+      series('RECT', { year: 2027, invoice_type: 'R1' }),
+      series('FACT', { year: 2026, display_name: 'Last year’s invoices' }),
+      series('OLD', { year: 2026, is_default: true, display_name: 'Old shop' }),
     ]));
     expect(s.options()).toEqual([
       ['FACT', 'FACT — Invoices (F1)'],
       ['WEB', 'WEB — Web shop (F1)'],
       ['TICKET', 'TICKET — POS tickets (F2)'],
+      ['OLD', 'OLD — Old shop (F1)'],
     ]);
     expect(s.emitted('update:modelValue').at(-1)).toBe('WEB');
     expect(s.emitted('update:invoiceType').at(-1)).toBe('F1');
+  });
+
+  it('keeps offering a custom series of last year once another series has opened the new year', async () => {
+    // The server opens DEV's new year on its first invoice, inheriting last year's name, type and format, but
+    // not its being the default: the new year starts on FACT.
+    const s = await setup();
+    await s.result(OP, page([
+      series('FACT', { year: 2027 }),
+      series('DEV', { year: 2026, is_default: true }),
+    ]));
+    expect(s.options().map(([value]) => value)).toContain('DEV');
+    expect(s.emitted('update:modelValue').at(-1)).toBe('FACT');
+  });
+
+  it('does not offer a series deactivated in its latest year, though an earlier year was active', async () => {
+    // A series' new year is born as active as the last one: FACT, deactivated last year, would be refused too.
+    const s = await setup();
+    await s.result(OP, page([
+      series('DEV', { year: 2027, is_active: false }),
+      series('TICKET', { year: 2027, invoice_type: 'F2' }),
+      series('DEV', { year: 2026 }),
+      series('FACT', { year: 2026, is_active: false }),
+    ]));
+    expect(s.options().map(([value]) => value)).toEqual(['TICKET']);
+    expect(s.emitted('update:modelValue').at(-1)).toBe('TICKET');
   });
 
   it('without a default it starts on FACT; without any series it offers FACT and TICKET', async () => {

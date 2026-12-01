@@ -77,8 +77,7 @@ async function drawerNameTaken(page: Page, language: Language, label: string): P
   await expect(modal.locator('[data-testid=cash-register-register-error]')).toBeHidden();
   await capture(page, `CLOSE-CASH_REGISTER-hub1470-drawer-typed-${label}`);
 
-  await modal.locator('[data-testid=cash-register-register-cancel]').click();
-  await discardChanges(page);
+  await discardChanges(page, () => modal.locator('[data-testid=cash-register-register-cancel]').click());
   await expect(modal).toBeHidden();
 }
 
@@ -99,8 +98,7 @@ async function floatRequired(page: Page, language: Language, label: string): Pro
   await expect(modal.locator('[data-testid=cash-register-open-error]')).toBeHidden();
   await capture(page, `CLOSE-CASH_REGISTER-hub1470-float-typed-${label}`);
 
-  await modal.locator('[data-testid=cash-register-open-cancel]').click();
-  await discardChanges(page);
+  await discardChanges(page, () => modal.locator('[data-testid=cash-register-open-cancel]').click());
   await expect(modal).toBeHidden();
   expect(psql("select count(*) from cash_register_session where status = 'open'")).toBe('0');
 }
@@ -130,8 +128,7 @@ async function movementOneByOne(page: Page, language: Language, label: string): 
   await capture(page, `CLOSE-CASH_REGISTER-hub1470-movement-typed-${label}`);
 
   await page.unroute('**/api/cash_register/movements');
-  await modal.locator('[data-testid=cash-register-movement-cancel]').click();
-  await discardChanges(page);
+  await discardChanges(page, () => modal.locator('[data-testid=cash-register-movement-cancel]').click());
   await expect(modal).toBeHidden();
   expect(psql(`select count(*) from cash_register_movement where session_id = '${session}'`)).toBe('0');
 }

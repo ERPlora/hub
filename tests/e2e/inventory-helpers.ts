@@ -88,22 +88,28 @@ export async function pickCombo(page: Page, field: Locator, query: string, text:
 /** The dialog of a FormModal (Ionic moves it to ion-app). */
 export const dialog = (page: Page, testid: string): Locator => page.locator(`ion-modal[data-testid=${testid}]`);
 
-/** Opens the dialog `testid` with `open` and resolves once Ionic has presented it (hub#1023). A fresh `ion-modal` shows
- *  before then, while Ionic still loads it, and takes no tap, Escape nor Back yet: the press lands on the screen behind
- *  (Back went Home under a window that opened a moment later). */
-export async function presentedDialog(page: Page, testid: string, open: () => Promise<void>): Promise<Locator> {
-  const done = page.evaluate(
-    (id) =>
+/** Resolves once Ionic has presented the next `ion-modal` that matches `selector`. Ask for it before what opens the
+ *  window: the event may come before the next line runs. */
+export function whenPresented(page: Page, selector: string): Promise<void> {
+  return page.evaluate(
+    (wanted) =>
       new Promise<void>((resolve) => {
         const seen = (event: Event) => {
-          if ((event.target as Element).getAttribute('data-testid') !== id) return;
+          if (!(event.target as Element).matches(wanted)) return;
           document.removeEventListener('ionModalDidPresent', seen);
           resolve();
         };
         document.addEventListener('ionModalDidPresent', seen);
       }),
-    testid,
+    selector,
   );
+}
+
+/** Opens the dialog `testid` with `open` and resolves once Ionic has presented it (hub#1023). A fresh `ion-modal` shows
+ *  before then, while Ionic still loads it, and takes no tap, Escape nor Back yet: the press lands on the screen behind
+ *  (Back went Home under a window that opened a moment later). */
+export async function presentedDialog(page: Page, testid: string, open: () => Promise<void>): Promise<Locator> {
+  const done = whenPresented(page, `ion-modal[data-testid="${testid}"]`);
   await open();
   await done;
   const shownDialog = dialog(page, testid);

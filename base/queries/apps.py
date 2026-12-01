@@ -19,11 +19,25 @@ from live.operations import AI, INTERNAL, operation
 from base import activation, app_switch, business, entitlement, home, saas_store
 from base.models.activation import AppActivation
 from base.models import Hub
-from base.permissions import VIEW_HOME
-from base.schemas.apps import AppListIn, AppListOut, AppRefIn, AppRefOut
+from base.permissions import ADMINISTER_HUB, VIEW_HOME
+from base.schemas.apps import AppListIn, AppListOut, AppNameOut, AppRefIn, AppRefOut
 
 
 # ── Apps ───────────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+class AppVetoed(Conflict):
+    """An app refused to go off or on (its ``can_disable``, ``can_enable``): 409, with its reason as the message and
+    its id."""
+
+    def __init__(self, message: str, *, app: str) -> None:
+        super().__init__(message, code="base.app_vetoed")
+        self.app = app
+
+    def envelope(self) -> dict:
+        envelope = super().envelope()
+        envelope["error"]["app"] = self.app
+        return envelope
 
 
 def app_off_refusal(  # noqa: PLR0913, PLR0917
@@ -51,6 +65,18 @@ def app_off_refusal(  # noqa: PLR0913, PLR0917
             "needed_by": names[who],
             "reason": said[who],
         }
+
+
+def refuse_off(
+    ctx: OperationContext, label: str, current: Mapping[str, activation.Activation], graph: activation.Graph, country: str
+) -> None:
+    """409 ``base.app_vetoed`` when ``label`` can't go off because an app refuses, with the reason the Apps screen shows
+    under it (``app_off_refusal``): what ``base.app.disable`` answers, and its card's check before anyone is asked."""
+    kept = activation.mandatory_on(current, country)
+    said = activation.refusals(activation.keeping_on(label, current, graph, kept), ctx=ctx, kept=kept, country=country)
+    refused = app_off_refusal(ctx, label, current, graph, said, kept)
+    if refused is not None:
+        raise AppVetoed(refused[1], app=refused[0])
 
 
 # Not an assistant tool: the Apps screen's own read; the assistant knows the apps by its catalogue.
@@ -217,6 +243,27 @@ def app_get(ctx: OperationContext, data: AppRefIn) -> dict:
             "state": state,
             "mandatory": home.mandatory_apps.mandatory_in(config, hub.country if hub else ""),
         }
+
+
+# Not an assistant tool: what the assistant reads before the card of turning an app off (``check``).
+@operation(
+    "base.app.check_disable",
+    kind="query",
+    permission=ADMINISTER_HUB,
+    input=AppRefIn,
+    output=AppNameOut,
+    ai=INTERNAL,
+)
+def check_disable(ctx: OperationContext, data: AppRefIn) -> dict:
+    """BASE-F25: the app ``base.app.disable`` would turn off, refused as it refuses one that won't go off
+    (``refuse_off``), so no card asks the person a yes the hub would not honour. One already off goes through: no app
+    refuses while off, and turning it off changes nothing."""
+    hub = Hub.objects.filter(slug=ctx.scope.key).first()
+    config = find_app(data.app, demo=bool(hub and hub.is_demo), language=ctx.language)
+    country = hub.country if hub else ""
+    refuse_off(ctx, config.label, activation.states_of(ctx.scope), activation.module_graph(), country)
+    with translation.override(ctx.language):
+        return {"id": config.label, "name": str(config.verbose_name)}
 
 
 def app_limit(hub: Hub | None) -> int | None:

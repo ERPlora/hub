@@ -127,14 +127,14 @@ function go(day: string): void {
           data-testid="reservation-day-covers"
           :data-value="figures.covers"
         >
-          <strong>{{ figures.covers }}</strong> <span>{{ $t('reservation.day.covers') }}</span>
+          <strong>{{ figures.covers }}</strong> <span>{{ $t('reservation.day.covers', figures.covers) }}</span>
         </div>
         <div
           class="reservation-day__figure"
           data-testid="reservation-day-bookings"
           :data-value="figures.reservations"
         >
-          <strong>{{ figures.reservations }}</strong> <span>{{ $t('reservation.day.bookings') }}</span>
+          <strong>{{ figures.reservations }}</strong> <span>{{ $t('reservation.day.bookings', figures.reservations) }}</span>
         </div>
         <div
           class="reservation-day__figure"

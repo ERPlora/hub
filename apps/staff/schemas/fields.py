@@ -110,7 +110,9 @@ class DeletedOut(Schema):
 
 class MemberRefIn(Schema):
     id: MemberId = None
-    member: MemberName | None = Field(None, validate_default=True, description=D_MEMBER)
+    member: MemberName | None = Field(
+        None, validate_default=True, description=D_MEMBER, json_schema_extra={"name_of": "id"}
+    )
 
     _named = _said_by("id")
 

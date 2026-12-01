@@ -397,11 +397,11 @@ msgctxt "cash report"
 msgid "%(app)s with other payment methods"
 msgstr "%(app)s con otras formas de pago"
 
-#. Translators: %(app)s is the name of the app that records these lines in the drawer: Tips («Propinas pagadas»).
+#. Translators: %(app)s is the name of the app that records these lines in the drawer: Tips («Pago de Propinas»).
 #, python-format
 msgctxt "cash report"
 msgid "%(app)s paid out"
-msgstr "%(app)s pagadas"
+msgstr "Pago de %(app)s"
 
 msgid "View sessions, settings, drawers and currency"
 msgstr "Ver las sesiones, los ajustes, los cajones y la moneda"

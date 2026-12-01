@@ -47,7 +47,6 @@ export const service = (over: Partial<ServiceSaleOut> = {}): ServiceSaleOut => (
   min_price: null,
   max_price: null,
   duration_minutes: 45,
-  buffer_before: 0,
   buffer_after: 0,
   is_bookable: true,
   allow_online_booking: true,

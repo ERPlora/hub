@@ -312,6 +312,7 @@ class TaskIn(In):
         None,
         title=gettext_noop("Assigned to"),
         description="Name of the staff member who will do it, when the id is not known.",
+        json_schema_extra={"name_of": "assigned_to_id"},
     )
     tags: Tags = Field(default_factory=list, description=D_TAGS)
 

@@ -18,13 +18,14 @@ import pytest
 from django.contrib.auth.hashers import identify_hasher, make_password
 from django.contrib.sessions.models import Session
 from django.test import Client
-from django.utils import timezone
+from django.utils import timezone, translation
 from live.models import OutboxEvent
 
 from base import access
 from base.models.access import AccessSettings, Credential, TrustedDevice
 from base.models import Membership
 from base.models.sessions import SessionOwner
+from base.services.devices import pin_problem_message
 from base.tenancy.context import use_hub
 from base.tests.test_auth_views import A, B, HOST, ON_HUB_A
 
@@ -361,7 +362,8 @@ class TestChoosingMyPin:
     def test_six_digits_when_the_business_says_six(self, client, ana_in, hub_a):
         with use_hub(hub_a):
             AccessSettings.objects.create(pin_length=6)
-        assert code(set_pin(client, "4826")) == "base.pin_length"
+        refused = set_pin(client, "4826").json()["error"]
+        assert (refused["code"], refused["message"]) == ("base.pin_length", "The PIN must have 6 digits.")
         assert set_pin(client, "482613").status_code == 200
 
     def test_changing_it_asks_for_the_current_one(self, client, ana_in, hub_a):
@@ -397,3 +399,12 @@ def pin_matches(username, digits):
     from django.contrib.auth.hashers import check_password
 
     return check_password(digits, Credential.objects.get(username=username).pin_hash)
+
+
+@pytest.mark.parametrize(
+    ("length", "language", "said"),
+    [(1, "en", "The PIN must have 1 digit."), (1, "es", "El PIN debe tener 1 dígito."), (4, "es", "El PIN debe tener 4 dígitos.")],
+)
+def test_the_length_of_a_pin_is_said_in_the_singular_or_the_plural(length, language, said):
+    with translation.override(language):
+        assert pin_problem_message(access.PIN_LENGTH, length) == said

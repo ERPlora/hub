@@ -12,7 +12,7 @@ import { createHmac } from 'node:crypto';
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { pressPin, userMenu } from './access-door';
-import { api, capture, collectProblems, horizontalOverflow, login, MY_APPS_DOOR, psql, SAAS, shot, shown, THREE_SIZES as SIZES, turnOn, untilStill } from './helpers';
+import { api, capture, collectProblems, horizontalOverflow, login, MY_APPS_DOOR, psql, SAAS, settled, shot, shown, THREE_SIZES as SIZES, turnOn, untilStill } from './helpers';
 import { businessOnSaas, joinsAsEmployee, type SaasBusiness, type SaasOwner, signUpOnSaas } from './saas-owner';
 import { cleanSales } from './sale-helpers';
 import { STACK } from './stack';
@@ -41,12 +41,14 @@ async function businessOf(owner: Person): Promise<Business> {
 }
 
 /**
- * `ready` at each size and a capture once nothing moves (a page pushed over another slides
- * in for half a second: mid-way, the screen it leaves shows at its edge); back at 1440 after.
+ * `ready` at each size once the page has settled at it (right after a resize the side menu keeps the previous size's
+ * place for a frame or two, and the page beside it is narrower), and a capture once nothing moves (a page pushed over
+ * another slides in for half a second: mid-way, the screen it leaves shows at its edge); back at 1440 after.
  */
 async function atEverySize(page: Page, key: string, ready: () => Promise<void>): Promise<void> {
   for (const { label, width, height } of SIZES) {
     await page.setViewportSize({ width, height });
+    await settled(page);
     await ready();
     await untilStill(page);
     await page.screenshot({ path: shot(`APP-BASE-3-${key}-${label}`), fullPage: true });

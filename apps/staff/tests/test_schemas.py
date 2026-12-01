@@ -177,7 +177,6 @@ def test_member_in_defaults():
         "hire_date": None,
         "status": "active",
         "is_bookable": True,
-        "booking_buffer": 0,
         "color": "",
         "specialties": "",
         "bio": "",
@@ -203,8 +202,6 @@ def test_member_in_defaults():
         ({"commission_rate": "100.01"}, "commission_rate"),
         ({"commission_rate": -1}, "commission_rate"),
         ({"commission_rate": "12.345"}, "commission_rate"),
-        ({"booking_buffer": -5}, "booking_buffer"),
-        ({"booking_buffer": 241}, "booking_buffer"),
         ({"role_id": "nope"}, "role_id"),
         ({"hire_date": "31/12/2026"}, "hire_date"),
         ({"status": "terminated"}, "status"),
@@ -224,7 +221,6 @@ def test_member_in_accepts_the_edges():
         color="#A1b2C3",
         hourly_rate=1250,
         commission_rate="100",
-        booking_buffer=240,
         status="inactive",
         role=" Stylist ",
     )
@@ -337,7 +333,6 @@ def test_member_outputs():
     ]
     assert issubclass(MemberDetailOut, MemberOut)
     assert list(MemberDetailOut.model_fields)[len(MemberOut.model_fields) :] == [
-        "booking_buffer",
         "specialties",
         "bio",
         "created_at",

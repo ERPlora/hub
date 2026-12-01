@@ -3,6 +3,7 @@
 import datetime as dt
 
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext_lazy
 from live.context import OperationContext
 from live.errors import Conflict, NotFound
 from live.outbox import record_event
@@ -16,9 +17,12 @@ from apps.attendance.schemas import MemberRefIn
 from apps.staff.models import Member
 
 NOT_CLOCKED_IN = _("There is no open working day: clock in first.")
-DAY_NEEDS_REVIEW = _(
+DAY_NEEDS_REVIEW = ngettext_lazy(
+    "This working day has been open more than %(hours)s hour and is waiting for review: a manager "
+    "corrects it. Clock in to start a new day.",
     "This working day has been open more than %(hours)s hours and is waiting for review: a manager "
-    "corrects it. Clock in to start a new day."
+    "corrects it. Clock in to start a new day.",
+    "hours",
 )
 
 #: A clock-out never lands on its own clock-in (the database keeps «after»): the smallest step after it.
@@ -54,7 +58,7 @@ def _day_now(member: Member, now: dt.datetime) -> Record | None:
     hours = review_hours()
     if record is not None and is_stale(record, hours, now):
         raise Conflict(
-            str(DAY_NEEDS_REVIEW) % {"hours": hours}, code="attendance.day_needs_review"
+            DAY_NEEDS_REVIEW % {"hours": hours}, code="attendance.day_needs_review"
         )
     return record
 
