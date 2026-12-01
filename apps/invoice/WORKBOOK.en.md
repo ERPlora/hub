@@ -796,7 +796,7 @@ or replaces one of theirs is theirs, so its links open.
 Involved: INVOICE-F03, VERIFACTU-F19
 
 ### INVOICE-F18 Print or save an invoice as PDF
-<!-- from WORKBOOK.md sha256:38a88c89f151 -->
+<!-- from WORKBOOK.md sha256:bd3b17e6d065 -->
 Status: done
 Actor: employee (their invoices), manager and administrator (everyone's)
 Screen: Invoice detail
@@ -814,6 +814,8 @@ Steps:
    note of what it rectifies), from where it can be saved as PDF. While the record arrives, "Print / PDF" waits: the paper never goes out without its QR.
 4. Always in the language of whoever prints. A document of a sale comes out as "Copy" (the original was
    the paper of the charge); one issued from Invoicing, as the original.
+5. On the system printer, in the device's dialog and in the PDF, the VeriFactu QR measures 30 to 40 mm a side
+   without counting its white margin, as the AEAT asks (Orden HAC/1177/2024, art. 21.1).
 In: the invoice and its lines.
 Out: the paper; the invoice does not change. Each tap, one paper.
 If it fails: "Could not print the invoice", also if the VeriFactu record of an invoice that has one cannot

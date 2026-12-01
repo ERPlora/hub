@@ -14,7 +14,7 @@
 // the invoice at the AEAT — its CSV once the AEAT answered. A ticket that carries its code adds a second QR after
 // it, the page where its customer asks for the full invoice (INVOICE-F04), with the code under it to type.
 // `printPaper` prints a copy of this very element.
-import { formatDateTime } from '@erplora/ui/components';
+import { formatDateTime, PaperQrImage } from '@erplora/ui/components';
 import { computed } from 'vue';
 
 import { useLocale, useT } from '../../composables/useT';
@@ -345,12 +345,11 @@ const footer = computed(() =>
         <div class="sale-receipt__center">
           {{ qr.heading }}
         </div>
-        <img
+        <PaperQrImage
           v-if="qr.image"
-          class="sale-receipt__qr-image"
           :src="qr.image"
           :alt="qr.alt"
-        >
+        />
         <div
           v-if="qr.mark"
           class="sale-receipt__center sale-receipt__qr-mark"
@@ -494,11 +493,6 @@ const footer = computed(() =>
   flex-direction: column;
   align-items: center;
   gap: 0.2rem;
-}
-/* The AEAT asks for a QR between 30 and 40 mm a side. */
-.sale-receipt__qr-image {
-  width: 35mm;
-  height: 35mm;
 }
 .sale-receipt__qr-mark {
   font-weight: 700;
