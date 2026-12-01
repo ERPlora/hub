@@ -137,9 +137,10 @@ employee asks for it for themselves), **Type** (Vacation, Sick leave, Personal, 
 and the notes are only seen by whoever has the permission and by the person themselves.
 
 ### Schedules
-<!-- from WORKBOOK.md sha256:2a68d9950069 -->
+<!-- from WORKBOOK.md sha256:fb8764ea4e28 -->
 **Member** selector and the table of their schedules: **Schedule, Default, From, To, Active, Hours** (the
-week summed up). Row actions: **Edit**, **Activate / deactivate** and **Delete** (with a confirmation).
+week summed up, each time written as the window's fields show it, on the clock of the language: "Mon 9:00 AM–6:00 PM
+(1:00 PM–2:00 PM)"). Row actions: **Edit**, **Activate / deactivate** and **Delete** (with a confirmation).
 **+** opens **New**: **Schedule** (name; empty, "Regular schedule"), **Effective from, Effective until,
 Default** and one row per weekday with **Start, End, Break start, Break end** (or "Off"), with the default
 working day of **Settings** already in place.

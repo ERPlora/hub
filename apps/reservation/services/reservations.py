@@ -47,16 +47,26 @@ def _loaded(ctx: OperationContext, reservation: Reservation) -> dict:
     )
 
 
+def said_whom(fields: list[dict]) -> dict | None:
+    """The datum of a card that says for whom a booking or a waitlist entry is, in words."""
+    return next((field for field in fields if field["name"] in FOR_WHOM and field["kind"] == "text"), None)
+
+
+def whom_first(fields: list[dict], whom: dict, time: str) -> list[dict]:
+    """For whom, the day and ``time`` first, as the book lists them; a guest's name said as well goes after them,
+    unless it is the same name."""
+    again = [field["name"] for field in fields if field["name"] in FOR_WHOM and field["value"] == whom["value"]]
+    return card_order.put_first(fields, (whom["name"], "date", time), dropped=[name for name in again if name != whom["name"]])
+
+
 def _booking_summary(ctx: OperationContext, arguments: dict, fields: list[dict]) -> list[dict]:
-    """For whom, the day and the time first, as the book lists a reservation: the card's line says only its first
-    three data, so a guest's name said as well goes after them."""
-    whom = next((field for field in fields if field["name"] in FOR_WHOM and field["kind"] == "text"), None)
+    whom = said_whom(fields)
     if whom is None:
         whom = _whom_by_phone(ctx, arguments)
         if whom is None:
             return fields
         fields = [whom, *fields]
-    return card_order.put_first(fields, (whom["name"], "date", "time"))
+    return whom_first(fields, whom, "time")
 
 
 def _whom_by_phone(ctx: OperationContext, arguments: dict) -> dict | None:

@@ -1,6 +1,6 @@
 """The assistant's card for time off (``staff.time_off.create``, STAFF-F17): whose it is, what kind and its days, as
 one period. «Ana se coge vacaciones del 21 al 31 de diciembre» drew «Crear en Personal: Vacaciones · 21 dic 2026 · 31
-dic 2026», without whose (hub#2347): a normal card's line shows only its first three data, in the form's order."""
+dic 2026», without whose (hub#2347): a normal card's line said only its first three data, in the form's order."""
 
 from live.operations import get
 

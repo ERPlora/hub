@@ -41,8 +41,8 @@ def drawn(write: str, arguments: dict, language: str) -> list[dict]:
 
 
 def its_line(fields: list[dict]) -> list[tuple[str, object]]:
-    """What a normal card's one line shows (``cardLine`` of @erplora/ui): its first three data that are not empty."""
-    return [(field["name"], field["value"]) for field in fields if field["kind"] != "empty"][:3]
+    """What a normal card's one line shows (``cardLine`` of @erplora/ui): every datum that is not empty."""
+    return [(field["name"], field["value"]) for field in fields if field["kind"] != "empty"]
 
 
 def when(language: str, key: str, **values) -> str:

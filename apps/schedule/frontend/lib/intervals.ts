@@ -1,8 +1,10 @@
 // The opening intervals as the forms edit them (one line per interval, `HH:MM` as a time field holds
 // them) and as the tables paint them. The server judges overlaps, empty intervals and the 12-line cap
 // (its 422 under `intervals`); here only what cannot be sent: a line half filled.
+import { isoTime } from '@erplora/ui/components';
+
 import type { IntervalIn, IntervalOut } from '../operations';
-import { formatSpan, timeValue } from './format';
+import { formatSpan } from './format';
 
 /** One line of the editor. */
 export interface IntervalRow {
@@ -20,7 +22,7 @@ export function blankRows(): IntervalRow[] {
 
 /** The lines of stored intervals, or one blank line. */
 export function rowsOf(intervals: readonly IntervalOut[]): IntervalRow[] {
-  const rows = intervals.map((i) => ({ open_time: timeValue(i.open_time), close_time: timeValue(i.close_time) }));
+  const rows = intervals.map((i) => ({ open_time: isoTime(i.open_time), close_time: isoTime(i.close_time) }));
   return rows.length ? rows : blankRows();
 }
 
@@ -49,7 +51,7 @@ export function hoursSummary(day: HoursLike, t: (key: string) => string, locale:
   if (day.is_set === false) return t('schedule.notSet');
   if (day.is_closed) return t('schedule.closed');
   if (!day.intervals.length) return t('schedule.notSet');
-  const rows = day.intervals.map((i) => ({ open_time: timeValue(i.open_time), close_time: timeValue(i.close_time) }));
+  const rows = day.intervals.map((i) => ({ open_time: isoTime(i.open_time), close_time: isoTime(i.close_time) }));
   if (isAllDay(rows)) return t('schedule.open24h');
   return day.intervals.map((i) => formatSpan(i.open_time, i.close_time, locale)).join(' · ');
 }

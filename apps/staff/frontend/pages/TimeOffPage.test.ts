@@ -88,7 +88,7 @@ describe('TimeOffPage: the live list', () => {
       ['status', 'Status'],
     ]);
     expect(s.cells(0).slice(0, 5)).toEqual(['Ana López', 'Vacation', '11/02/2026', '11/06/2026', 'Pending']);
-    expect(s.cells(1).slice(0, 5)).toEqual(['Bea Ruiz', 'Personal', '11/10/2026 09:00', '11/10/2026 13:00', 'Approved']);
+    expect(s.cells(1).slice(0, 5)).toEqual(['Bea Ruiz', 'Personal', '11/10/2026 9:00 AM', '11/10/2026 1:00 PM', 'Approved']);
     expect(s.wrapper.findAllComponents(StatusPill).map((p) => p.props('tone'))).toEqual(['warning', 'success', 'danger']);
   });
 

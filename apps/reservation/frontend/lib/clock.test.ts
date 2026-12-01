@@ -3,7 +3,7 @@
 // of the business's zone.
 import { describe, expect, it } from 'vitest';
 
-import { addDays, formatDay, formatDayInSentence, formatShortDate, formatTime, hhmm, todayIn, wallNowIn, weekdayOf } from './clock';
+import { addDays, formatDay, formatDayInSentence, formatShortDate, formatTime, todayIn, wallNowIn, weekdayOf } from './clock';
 
 // Wednesday 14 October 2026, 23:30 UTC = Thursday 15, 01:30 in Madrid.
 const LATE = new Date('2026-10-14T23:30:00Z');
@@ -25,12 +25,6 @@ describe('the book’s clock', () => {
     expect(weekdayOf('2026-10-12')).toBe(0);
     expect(weekdayOf('2026-10-15')).toBe(3);
     expect(weekdayOf('2026-10-18')).toBe(6);
-  });
-
-  it('cuts a server time to hours and minutes', () => {
-    expect(hhmm('21:00:00')).toBe('21:00');
-    expect(hhmm('09:05')).toBe('09:05');
-    expect(hhmm('')).toBe('');
   });
 
   it('paints days and times in the reader’s language', () => {

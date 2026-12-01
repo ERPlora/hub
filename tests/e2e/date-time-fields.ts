@@ -41,9 +41,10 @@ export function dayAsShown(day: string, locale = 'en-US'): string {
   return new Intl.DateTimeFormat(locale, options).format(Date.parse(`${day}T00:00:00Z`));
 }
 
-/** `time` (`HH:MM`, 24 hours) as a TimeField shows it to the specs' owner, in American English («09:30 AM»). */
+/** `time` (`HH:MM`, 24 hours) as a TimeField shows it to the specs' owner, in American English («9:30 AM»): the
+ *  short time a list writes too. */
 export function timeAsShown(time: string): string {
-  const options = { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' } as const;
+  const options = { timeStyle: 'short', timeZone: 'UTC' } as const;
   return new Intl.DateTimeFormat('en-US', options).format(Date.parse(`1970-01-01T${time}:00Z`));
 }
 

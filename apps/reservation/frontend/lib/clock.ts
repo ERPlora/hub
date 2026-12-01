@@ -2,6 +2,7 @@
 // wall-clock time (`21:00:00`), as said on the phone: both are read as text and painted in UTC arithmetic,
 // so no zone of the device can shift them. «Today» and «now» are asked of the business's zone (the
 // settings bring it). Pages never format by hand: they call these.
+import { formatTimeOfDay } from '@erplora/ui/components';
 
 const formats = new Map<string, Intl.DateTimeFormat>();
 
@@ -65,11 +66,6 @@ export function weekdayOf(day: string): number {
   return (asUtc(day).getUTCDay() + 6) % 7;
 }
 
-/** A server time (`21:00:00`) as hours and minutes (`21:00`). */
-export function hhmm(time: string): string {
-  return time.slice(0, 5);
-}
-
 /** «Thursday, October 15» / «jueves, 15 de octubre»: a day inside a sentence, cased as the language writes it. */
 export function formatDayInSentence(day: string, locale: string): string {
   return formatIn(locale, { weekday: 'long', month: 'long', day: 'numeric' }).format(asUtc(day));
@@ -86,8 +82,5 @@ export function formatShortDate(day: string, locale: string): string {
   return formatIn(locale, { year: 'numeric', month: '2-digit', day: '2-digit' }).format(asUtc(day));
 }
 
-/** A wall-clock time as the reader writes it («21:00», «9:00 PM»). */
-export function formatTime(time: string, locale: string): string {
-  if (!time) return '';
-  return formatIn(locale, { hour: 'numeric', minute: '2-digit' }).format(asUtc('2000-01-01', hhmm(time)));
-}
+/** A wall-clock time as the reader writes it («21:00», «9:00 PM»), the text a TimeField shows. */
+export const formatTime = formatTimeOfDay;
