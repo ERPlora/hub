@@ -787,7 +787,9 @@ Pasos:
    una respuesta en «Esperan tu respuesta».» o «…el asistente está en ello»; nunca «terminó bien» de una que
    sigue en marcha. Si vuelve a fallar, en el acto o cuando el otro sistema no responde, «Se reanudó y volvió a
    pararse por un error: …» junto a la ejecución, que se puede reanudar otra vez. En sus pasos queda
-   «Reanudada aquí, desde el paso que había fallado».
+   «Reanudada aquí, desde el paso que había fallado». Si se ejecutó con **Ejecutar ahora** y el editor decía arriba
+   «Se ejecutó y se paró por un error: …», ese aviso se quita en cuanto se reanuda: lo que hace después lo dice el
+   Historial.
 Entra: la ejecución parada por un error (por voz, por su referencia: «reanuda la de bienvenida que falló»). La
 tarjeta del asistente la nombra «Ejecución: Bienvenida · 15 oct 2026, 21:00», como el Historial y con su
 automatización delante, nunca por su código.
