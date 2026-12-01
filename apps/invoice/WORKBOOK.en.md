@@ -677,14 +677,16 @@ refused too.
 Involved: none
 
 ### INVOICE-F13 Change a series
-<!-- from WORKBOOK.md sha256:c0361f88f022 -->
+<!-- from WORKBOOK.md sha256:c479e2eb3ede -->
 Status: done
 Actor: manager, administrator
 Screen: Series
 Steps:
 1. In **Series**, tap "Edit" on the row (or the whole row): "Edit series FACT" opens.
 2. Change "Name", "Active", "Default series" and, while the series has issued nothing, "Prefix", "Number
-   format" and "Next number". "Code", "Invoice type" and "Year" are locked.
+   format" and "Next number". "Code", "Invoice type" and "Year" are locked. "Name" says the same as the
+   list: a series created by itself reads in the language of whoever looks at it ("Facturas" in Spanish,
+   "Invoices" in English) and, left untouched, saving does not change it.
 3. Look at "Next number": it is exactly the number the next document will carry, computed by the server
    without using it up.
 4. Tap "Save"; the window closes and the table updates.
