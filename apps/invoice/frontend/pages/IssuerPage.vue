@@ -216,7 +216,7 @@ async function submit(): Promise<void> {
           {{ $t('invoice.issuer.save') }}
         </ion-button>
       </form>
-      <section class="invoice-issuer__payment">
+      <section class="ion-margin-top">
         <h2
           class="invoice-issuer__title"
           data-testid="invoice-payment-title"
@@ -230,6 +230,7 @@ async function submit(): Promise<void> {
           {{ $t('invoice.payment.intro') }}
         </p>
         <PaymentDetailsForm
+          class="invoice-issuer__form"
           :issuer="issuer"
           :readonly="!canManage"
         />
@@ -252,9 +253,6 @@ async function submit(): Promise<void> {
   display: grid;
   gap: 14px;
   margin-top: 0.75rem;
-}
-.invoice-issuer__payment {
-  margin-top: 2rem;
 }
 .invoice-issuer__save {
   justify-self: start;

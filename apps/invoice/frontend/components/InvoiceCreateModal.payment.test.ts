@@ -2,7 +2,7 @@
 // details to begin with, followed live while untouched and left to the server; what the person types or empties is sent.
 import { describe, expect, it } from 'vitest';
 
-import { CREATED, setup } from '../__tests__/invoice-create';
+import { readyToIssue, setup } from '../__tests__/invoice-create';
 import { click, flush, ionValue } from '../__tests__/mount-invoice';
 
 const ISSUER = 'invoice.issuer.get';
@@ -12,19 +12,10 @@ const details = (payment_method: string, payment_iban: string) => ({ configured:
 describe('InvoiceCreateModal: the payment details', () => {
   type Input = HTMLElement & { value: unknown; errorText?: string };
   async function invoiceReady() {
-    const s = await setup();
-    await s.choose('FACT', 'F1');
-    await s.recipient();
-    await s.line('Course', '100');
+    const s = await readyToIssue();
     await s.result(ISSUER, details('Bank transfer', IBAN));
     const input = (key: 'method' | 'iban') => s.inDoc(`invoice-create-payment-${key}`) as Input;
-    /** What the window sends. */
-    async function sent() {
-      s.answer(201, CREATED);
-      await click(s.submit());
-      return s.sent().at(-1)?.body as { payment_method?: string; payment_iban?: string };
-    }
-    return { ...s, input, sent };
+    return { ...s, input };
   }
 
   it('come with the business’s, and the server puts them itself', async () => {

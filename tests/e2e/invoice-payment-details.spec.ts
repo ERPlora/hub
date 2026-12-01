@@ -5,7 +5,7 @@
 import { expect, test } from '@playwright/test';
 
 import { A, api, login, shown } from './helpers';
-import { cleanInvoices, flowShots, issuedIds, openManualInvoice, readyToInvoice } from './invoice-helpers';
+import { cleanInvoices, fillCompanyInvoice, flowShots, openListedInvoice, openManualInvoice, readyToInvoice } from './invoice-helpers';
 import { stamp } from './sale-helpers';
 import { choose } from './task-helpers';
 
@@ -73,12 +73,7 @@ test('INVOICE-F03, F17 and F18: a manual invoice comes with them, says its own a
   await expect(dialog.locator('[data-testid=invoice-create-payment-iban] input')).toHaveValue(IBAN);
   await choose(page, dialog.locator('[data-testid=invoice-create-series]'), 'FACT — .*');
   await method.fill(OWN_METHOD);
-  await dialog.locator('[data-testid=invoice-recipient-name] input').fill(CUSTOMER);
-  await dialog.locator('[data-testid=invoice-recipient-tax-id] input').fill('B12345674');
-  await dialog.locator('[data-testid=invoice-recipient-address] input').fill('Calle Luna 3');
-  await dialog.locator('[data-testid=invoice-line-1-description] input').fill(`e2e Consulting ${RUN}`);
-  await dialog.locator('[data-testid=invoice-line-1-price] input').fill('100');
-  await dialog.locator('[data-testid=invoice-line-1-tax-rate] input').fill('21');
+  await fillCompanyInvoice(dialog, CUSTOMER, `e2e Consulting ${RUN}`);
   await flowShots(page, 'INVOICE-F03-payment', async (p) => {
     const fields = p.locator('ion-modal[data-testid=invoice-create]:not(.overlay-hidden) [data-testid=invoice-create-payment-iban]');
     await fields.scrollIntoViewIfNeeded();
@@ -87,11 +82,7 @@ test('INVOICE-F03, F17 and F18: a manual invoice comes with them, says its own a
   await dialog.locator('[data-testid=invoice-create-submit]').click();
   await expect(dialog).toBeHidden();
 
-  const row = shown(page).locator('[data-testid=invoice-list-row]', { hasText: CUSTOMER });
-  await row.click();
-  await page.waitForURL(/\/invoice\/invoices\/[0-9a-f-]+$/);
-  const id = page.url().split('/').at(-1)!;
-  issuedIds.add(id);
+  const id = await openListedInvoice(page, CUSTOMER);
   await expect(shown(page).locator('[data-testid=invoice-detail-payment-method]')).toHaveText(OWN_METHOD);
   await expect(shown(page).locator('[data-testid=invoice-detail-payment-iban]')).toHaveText(IBAN);
   await expect(page.locator('[data-testid=invoice-paper-payment-method]').last()).toHaveText(OWN_METHOD);

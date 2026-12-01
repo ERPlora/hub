@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // The form of the Issuer's «Payment details» (INVOICE-F27): saved with its own «Save», only in what changed and without
-// undoing what someone else saved (`invoice.payment_details.update`); whoever may not set up the issuer only looks.
+// undoing what someone else saved (`invoice.payment_details.update`); whoever may not set up the issuer only looks. The
+// page around it lays it out, as it does the issuer's form.
 import { SettingsFormFooter, useSettingsForm } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 
@@ -20,7 +21,6 @@ const { form, set, fieldErrors } = settings;
 <template>
   <form
     v-if="form"
-    class="invoice-payment-form"
     data-testid="invoice-payment-form"
     novalidate
     @submit.prevent="settings.save()"
@@ -44,10 +44,3 @@ const { form, set, fieldErrors } = settings;
     />
   </form>
 </template>
-
-<style scoped>
-.invoice-payment-form {
-  display: grid;
-  gap: 14px;
-}
-</style>
