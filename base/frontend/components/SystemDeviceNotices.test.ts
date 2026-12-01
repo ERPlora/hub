@@ -131,6 +131,24 @@ describe('SystemDeviceNotices — the notices of this device, in System', () => 
     expect(toastSuccess).toHaveBeenCalledOnce();
   });
 
+  it('Android is read again only when the app comes back, and never once System is left', async () => {
+    const bridge = installedApp({ [CHECK]: () => REFUSED });
+    const reads = () => bridge.invoke.mock.calls.filter(([command]) => command === CHECK).length;
+    const m = await system(bridge);
+    expect(reads()).toBe(1);
+
+    const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    document.dispatchEvent(new Event('visibilitychange'));
+    await flush();
+    expect(reads()).toBe(1);
+    visibility.mockRestore();
+
+    m.wrapper.unmount();
+    document.dispatchEvent(new Event('visibilitychange'));
+    await flush();
+    expect(reads()).toBe(1);
+  });
+
   it('speaks Spanish', async () => {
     const bridge = installedApp({ [CHECK]: () => REFUSED, [REQUEST]: () => REFUSED });
     const m = await system(bridge, ['kitchen.order'], 'es');
