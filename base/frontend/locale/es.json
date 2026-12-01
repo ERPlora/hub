@@ -635,6 +635,15 @@
         "unknown": "Todavía no conocemos el plan de este negocio: aparecerá en cuanto erplora.com lo envíe.",
         "platform": "Este es el negocio de ERPlora: no tiene plan.",
         "managed": "Los planes se gestionan desde tu cuenta de ERPlora, en erplora.com."
+      },
+      "deviceNotices": {
+        "title": "Los avisos están desactivados",
+        "intro": "Este dispositivo no te avisará cuando algo necesite tu atención mientras nadie mire la pantalla.",
+        "turnOn": "Activar los avisos",
+        "settings": "Tu dispositivo ya no vuelve a preguntar: actívalos en sus ajustes.",
+        "openSettings": "Abrir los ajustes",
+        "nowhere": "No se han podido abrir los ajustes. Abre los ajustes de tu dispositivo, busca ERPlora y activa sus notificaciones.",
+        "turnedOn": "Listo: este dispositivo te avisará cuando algo necesite tu atención."
       }
     },
     "settingsBusiness": {
