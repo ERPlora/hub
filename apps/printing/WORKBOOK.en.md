@@ -33,7 +33,7 @@ shift report to Cash register, the label to Inventory) and **does not talk to th
 does. A browser does not reach the printers.
 
 ## Reference adopted
-<!-- from WORKBOOK.md sha256:76798bd543fd -->
+<!-- from WORKBOOK.md sha256:2c6e906f12b5 -->
 
 ERPlora does not invent flows: it adopts the ones the market has already proven.
 
@@ -47,6 +47,9 @@ ERPlora does not invent flows: it adopts the ones the market has already proven.
   a job that cannot come out **waits** and it is flagged; recovering it does not duplicate it.
 - Epson TM and Star (manuals of the 58 and 80 mm thermal printers): the paper width belongs to each
   printer, not to the business.
+- [escpos-printer-db](https://github.com/receipt-print-hq/escpos-printer-db), the profile database of python-escpos
+  and escpos-php: each printer has its profile (how it draws an image, which character sets it has and under which
+  table number); Printing's factory table numbers are those of its generic profiles.
 - Lightspeed and Odoo POS: the print queue with retry and "open drawer on checkout" through the
   receipt printer.
 - [AEAT — SIF and VERI*FACTU](https://sede.agenciatributaria.gob.es/Sede/iva/sistemas-informaticos-facturacion-verifactu.html):
@@ -330,7 +333,7 @@ that it is on and on the same network, or add it by its address.".
 Involved: PRINTING-F03
 
 ### PRINTING-F03 Add a printer by its address
-<!-- from WORKBOOK.md sha256:03c8838f7b00 -->
+<!-- from WORKBOOK.md sha256:15e3c17b0667 -->
 Status: done
 Actor: administrator, manager
 Screen: Printers
@@ -343,13 +346,27 @@ Steps:
    the computer's.
 3. Choose the "Paper width" and the "Role", and press "Save".
 4. "Printer added" shows and it appears in the table.
-In: the name, the connection, the address, the paper and the role.
+5. The printer also keeps its **print profile**, with which the app on the device composes the paper:
+   - the "Print mode": "Graphic" (the app sends the paper as an image) or "Text" (it sends the text with the
+     printer's character set);
+   - the "Graphic command" of the graphic mode: "Raster (GS v 0)", "Graphics (GS ( L)" or "Column (ESC *)";
+   - the "Character set" of the text: CP437, CP850, CP852, CP858, CP1252 or UTF-8;
+   - the "Code table" the app selects on the printer before the text (from 0 to 255), or none;
+   - and the "Automatic cut" of the paper at the end.
+
+   A new printer comes in graphic mode with Raster, CP858, table 19 and cut. If another character set is chosen
+   without saying the table, the generic one of that set is put: CP437 → 0, CP850 → 2, CP852 → 18, CP858 → 19,
+   CP1252 → 16 and UTF-8 → none. The table can be changed, because each firmware numbers its own in its own way. The
+   profile is changed like the rest of the printer, also by asking the assistant ("put the kitchen printer in text
+   mode"); when it is changed, what is not said stays as it was. The system printer keeps it but does not use it: it
+   prints A4 pages through the computer's dialog.
+In: the name, the connection, the address, the paper, the role and, if given, the print profile.
 Out: the business's printer (announces: `printing.printer.created`).
 If it fails: the field marked with the reason: "There is already a printer with that name.", "Type a valid IP or
 network name (for example 192.168.1.100).", "The port goes from 1 to 65535.", "Type the MAC
 as AA:BB:CC:DD:EE:FF.", "Type the print queue's name as the system gives it (no
-spaces, slashes or #).", "The system printer prints A4 pages: give it the Receipt role.". Without
-a name, "Give the printer a name.". Each notice shows under its field and goes as soon as that field changes,
+spaces, slashes or #).", "The system printer prints A4 pages: give it the Receipt role.", "The code table goes
+from 0 to 255.". Without a name, "Give the printer a name.". Each notice shows under its field and goes as soon as that field changes,
 without tapping "Save" again; another field's stays until its own changes.
 Involved: PRINTING-F04, PRINTING-F05
 
@@ -375,7 +392,7 @@ role or an inactive one is refused: "That printer does not have this role.", "Th
 Involved: PRINTING-F01, PRINTING-F06, INVENTORY-F25, PRINTING-F22
 
 ### PRINTING-F05 Do a test print
-<!-- from WORKBOOK.md sha256:0cc410e6570e -->
+<!-- from WORKBOOK.md sha256:be201c414237 -->
 Status: done
 Actor: administrator, manager
 Screen: Printers
@@ -386,12 +403,15 @@ Steps:
    the business's name (the one Invoicing has; without Invoicing or without permission to read it,
    "ERPlora"), "Printer OK", the date and the printer's address. A system printer prints the page in
    A4 with the same. In the queue, the page ends up "Printed".
+4. The page comes out with the printer's print profile, as everything else will: if the accents or
+   the "€" come out as other letters, the character set or the table are not those of its firmware; if it comes out
+   blank or striped, the graphic command is not its own. Change them and test again.
 In: the printer.
 Out: a "Test page" job for that printer (announces: `printing.job.queued`).
 If it fails: an inactive printer is not tested: "That printer is inactive: activate it to test it.".
 If the paper does not come out, the page goes back to the queue with the device's error (with the printer switched
 off: "The printer does not answer. Check that it is on and connected.") and, after 5 attempts, ends up "Failed": in **Printing → Queue** it is retried or cancelled.
-Involved: PRINTING-F18
+Involved: PRINTING-F03, PRINTING-F18
 
 ### PRINTING-F06 Choose how the business prints
 <!-- from WORKBOOK.md sha256:9b04cd94978a -->
@@ -631,7 +651,7 @@ If it fails: as in F07.
 Involved: CASH_REGISTER-F16, PRINTING-F22
 
 ### PRINTING-F18 Take the paper out: the device picks up and confirms the jobs
-<!-- from WORKBOOK.md sha256:ad090edc7556 -->
+<!-- from WORKBOOK.md sha256:e0214059f213 -->
 Status: done
 Actor: the owner, the administrator or the manager (they set up the device) and the device's app
 (it picks up)
@@ -653,7 +673,8 @@ Steps:
    printer, or without a printer and of its role), marks it "Sent" with a 90 s deadline, adds one attempt and notes
    which device has it, by its name. While it prints one, it does not ask for another of the same role:
    when it finishes it, it asks for the next one, until the queue is empty.
-4. The device prints it —the first copy as the original and the others of a receipt or an invoice
+4. The device prints it with the printer's print profile (its paper, its mode, its character set, its table and
+   its cut) —the first copy as the original and the others of a receipt or an invoice
    as "DUPLICATE"— and confirms: "Printed". If it could not, it reports the error: it goes back to the queue up to 5 attempts and
    then ends up "Failed". After a failure, the device does not ask for that role again until another
    job arrives, somebody presses "Try again" in the queue or the app connects again: a printer without paper does not use up
@@ -699,7 +720,7 @@ that field changes (the name is typed, a printer is ticked), without tapping "Sa
 its own changes. It is only set up from the device itself, and not in a browser: "Print from this device" is not
 there, so the queue keeps saying that no device set up here prints it and the Home keeps "Set up your printer". The queue and the list name each device by its name, never by its identifier: with it
 anybody could pretend to be the till.
-Involved: PRINTING-F05, PRINTING-F07, PRINTING-F14, PRINTING-F21, PRINTING-F22, BASE-F57
+Involved: PRINTING-F03, PRINTING-F05, PRINTING-F07, PRINTING-F14, PRINTING-F21, PRINTING-F22, BASE-F57
 
 ### PRINTING-F19 See the state of a printer
 <!-- from WORKBOOK.md sha256:4c410470a0af -->

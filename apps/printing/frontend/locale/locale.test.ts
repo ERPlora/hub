@@ -16,6 +16,11 @@ describe('printing catalogues (en source + es)', () => {
   it('name every function, connection, state, status and document the server knows', () => {
     for (const usage of ['receipt', 'kitchen', 'bar', 'label']) expect(EN.has(`printing.usage.${usage}`), usage).toBe(true);
     for (const kind of ['network', 'usb', 'bluetooth', 'system']) expect(EN.has(`printing.kind.${kind}`), kind).toBe(true);
+    for (const mode of ['graphic', 'text']) expect(EN.has(`printing.printMode.${mode}`), mode).toBe(true);
+    for (const command of ['raster', 'graphics', 'column']) expect(EN.has(`printing.graphicCommand.${command}`), command).toBe(true);
+    for (const encoding of ['cp437', 'cp850', 'cp852', 'cp858', 'cp1252', 'utf8']) {
+      expect(EN.has(`printing.encoding.${encoding}`), encoding).toBe(true);
+    }
     for (const state of ['ready', 'waiting', 'failing', 'inactive']) expect(EN.has(`printing.state.${state}`), state).toBe(true);
     for (const status of ['pending', 'sent', 'done', 'failed', 'cancelled']) expect(EN.has(`printing.status.${status}`), status).toBe(true);
     const documents = ['receipt', 'kitchen_order', 'invoice', 'delivery_note', 'barcode_label', 'cash_session_report', 'prebill', 'generic'];
@@ -38,6 +43,12 @@ describe('printing catalogues (en source + es)', () => {
     expect(ES.get('printing.printers.actions.test')).toBe('Probar');
     expect(ES.get('printing.printers.testFailed')).toBe('Falló la impresión de prueba');
     expect(ES.get('printing.modal.paper')).toBe('Ancho de papel');
+    expect(ES.get('printing.modal.printMode')).toBe('Modo de impresión');
+    expect(ES.get('printing.modal.graphicCommand')).toBe('Orden gráfica');
+    expect(ES.get('printing.modal.encoding')).toBe('Juego de caracteres');
+    expect(ES.get('printing.modal.codeTable')).toBe('Tabla de caracteres');
+    expect(ES.get('printing.modal.autoCut')).toBe('Corte automático');
+    expect(ES.get('printing.graphicCommand.raster')).toBe('Raster (GS v 0)');
     expect(ES.get('printing.jobs.actions.retry')).toBe('Reintentar');
     expect(ES.get('printing.jobs.cancel.reason')).toBe('Motivo (opcional)');
     expect(ES.get('printing.jobs.lastError')).toBe('Último error: {error}');

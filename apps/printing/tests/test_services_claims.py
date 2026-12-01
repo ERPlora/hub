@@ -102,6 +102,28 @@ def test_a_device_never_takes_what_is_not_its_own():
     assert claim(office).format == "a4"
 
 
+def test_every_job_carries_its_printer_s_profile_and_the_system_printer_none():
+    """The app composes the paper with the printer's profile (PRINTING-F03), the test page too (F05); the system
+    printer prints A4 pages through the computer's dialog and has none."""
+    till = printer("Till", paper_width=58, print_mode="text", encoding="cp850", auto_cut=False)
+    office = printer("Office", kind="system", address="")
+    enqueue()
+    run("printing.printer.test", {"printer": "Till"})
+    enqueue("invoice", {}, format="a4", html="<p>F</p>", printer="Office")
+    profile = {
+        "paper_width": 58,
+        "print_mode": "text",
+        "graphic_command": "raster",
+        "encoding": "cp850",
+        "code_table": 2,
+        "auto_cut": False,
+    }
+    receipt, test_page = claim(till), claim(till)
+    assert (receipt.kind, receipt.profile.model_dump()) == ("document", profile)
+    assert (test_page.kind, test_page.profile.model_dump()) == ("test_page", profile)
+    assert (receipt.paper_width, claim(office).profile) == (58, None)
+
+
 def test_two_devices_never_take_the_same_job():
     till = printer("Till")
     enqueue()
