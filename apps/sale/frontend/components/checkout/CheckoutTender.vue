@@ -9,7 +9,7 @@
 import { HubIcon } from '@erplora/ui/shell';
 import { computed } from 'vue';
 
-import { useLocale } from '../../composables/useT';
+import { useLocale, useT } from '../../composables/useT';
 import { type ChargeBlock, tenderReason } from '../../lib/checkout/blocks';
 import { keypadAmount, type Leg, needsTendered, type TenderMethod } from '../../lib/checkout/tender';
 import { formatMoney, moneyDecimals, useBusinessMoney } from '../../lib/format';
@@ -43,6 +43,7 @@ const emit = defineEmits<{
   remove: [id: string];
 }>();
 
+const t = useT();
 const locale = useLocale();
 const business = useBusinessMoney();
 const money = (cents: number): string => formatMoney(cents, locale.value, business.value);
@@ -51,9 +52,13 @@ const cash = computed(() => needsTendered(props.method));
 const typing = computed(() => cash.value || props.splitting);
 const shown = computed(() => keypadAmount(props.typed, props.remaining, props.splitting));
 const amountLabel = computed(() => (props.splitting && !cash.value ? 'sale.checkout.legAmount' : 'sale.checkout.tendered'));
-const reason = computed(() => tenderReason(props.block));
-/** Short of what another app adds as well, the reason says it (TIP-F04). */
-const addedWords = computed(() => (props.block?.kind === 'tenderedShort' ? props.block.added : undefined));
+/** What the keys are missing, in words; short of what another app adds as well, it says it (TIP-F04). */
+const reason = computed(() => {
+  const kind = tenderReason(props.block);
+  const added = props.block?.kind === 'tenderedShort' ? props.block.added : undefined;
+  if (!kind) return '';
+  return added ? t('sale.checkout.reason.tenderedShortAdded', { added }) : t(`sale.checkout.reason.${kind}`);
+});
 </script>
 
 <template>
@@ -97,7 +102,7 @@ const addedWords = computed(() => (props.block?.kind === 'tenderedShort' ? props
           class="tender-status__reason"
           data-testid="sale-checkout-block-reason"
         >
-          {{ addedWords ? $t('sale.checkout.reason.tenderedShortAdded', { added: addedWords }) : $t(`sale.checkout.reason.${reason}`) }}
+          {{ reason }}
         </p>
       </div>
       <PayKeypad
