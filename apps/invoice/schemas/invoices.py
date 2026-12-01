@@ -14,6 +14,7 @@ from pydantic import BeforeValidator, ConfigDict, PrivateAttr, ValidationInfo, f
 
 from apps.invoice.models import SERIES_CODE_MAX_LENGTH, Invoice
 from apps.invoice.schemas.document_issuer import DocumentIssuerOut
+from apps.invoice.schemas.payment_details import InvoicePaymentIn, PaymentDetailsOut
 from apps.invoice.schemas.fields import (
     A_SERIES,
     DIRECTION,
@@ -176,7 +177,7 @@ class ManualLineIn(Schema):
         return value
 
 
-class InvoiceCreateIn(RecipientIn):
+class InvoiceCreateIn(RecipientIn, InvoicePaymentIn):
     """A manual invoice: VAT on top of each price, closed once per rate."""
 
     series_id: UUID | None = Field(
@@ -338,7 +339,7 @@ class WithholdingOut(Schema):
     )
 
 
-class InvoiceOut(InvoiceRowOut, DocumentIssuerOut, WithholdingOut):
+class InvoiceOut(InvoiceRowOut, DocumentIssuerOut, WithholdingOut, PaymentDetailsOut):
     series_id: UUID
     sequence: int
     operation_date: dt.date

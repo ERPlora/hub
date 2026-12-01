@@ -58,6 +58,7 @@ ROUTES = {
     ("GET", "/invoice/numbering/allocations", "invoice.numbering.allocations"),
     ("GET", "/invoice/issuer", "invoice.issuer.get"),
     ("POST", "/invoice/issuer", "invoice.issuer.update"),
+    ("POST", "/invoice/payment_details", "invoice.payment_details.update"),
 }
 LINE = {"description": "Course", "quantity": "1", "unit_price": 10000, "tax_rate": "21"}
 RECIPIENT = {
@@ -186,6 +187,7 @@ def test_an_employee_reads_issues_and_pays_but_neither_rectifies_nor_keeps_serie
         ("/invoice/invoices/rectify", {"number": number, "reason": "x"}),
         ("/invoice/series", {"code": "A", "invoice_type": "F1", "year": 2026}),
         ("/invoice/issuer", ISSUER),
+        ("/invoice/payment_details", {"payment_method": "Cash"}),
     ):
         response = post(employee_client, path, data)
         assert (response.status_code, response.json()["error"]["code"]) == (
@@ -206,6 +208,16 @@ def test_a_422_says_the_field(admin_client):
     )
     assert response.status_code == 422
     assert set(response.json()["error"]["fields"]) == {"lines.0.tax_rate"}
+
+
+@HUB_DB
+def test_a_refused_iban_says_so_under_its_field_in_the_requests_language(admin_client):
+    wrong = {"payment_method": "Transferencia", "payment_iban": "ES91 2100 0418 4502 0005 1333"}
+    response = post(admin_client, "/invoice/payment_details", wrong, HTTP_ACCEPT_LANGUAGE="es")
+    assert response.status_code == 422
+    assert response.json()["error"]["fields"] == {"payment_iban": "Ese IBAN no es válido."}
+    saved = post(admin_client, "/invoice/payment_details", {**wrong, "payment_iban": "ES91 2100 0418 4502 0005 1332"})
+    assert (saved.status_code, saved.json()["payment_iban"]) == (200, "ES91 2100 0418 4502 0005 1332")
 
 
 @HUB_DB

@@ -85,6 +85,8 @@
         <tr><td class="k">{% translate "Date" %}</td><td class="v">{{ issue_date }}</td></tr>
         {% if operation_date %}<tr><td class="k">{% translate "Operation date" %}</td><td class="v">{{ operation_date }}</td></tr>{% endif %}
         {% if due_date %}<tr><td class="k">{% translate "Due date" context "invoice" %}</td><td class="v">{{ due_date }}</td></tr>{% endif %}
+        {% if invoice.payment_method %}<tr><td class="k">{% translate "Payment method" context "invoice" %}</td><td class="v">{{ invoice.payment_method }}</td></tr>{% endif %}
+        {% if payment_iban %}<tr><td class="k">{% translate "IBAN" %}</td><td class="v">{{ payment_iban }}</td></tr>{% endif %}
       </table>
     </div>
   </div>

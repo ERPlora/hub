@@ -23,6 +23,7 @@ from apps.invoice.schemas.invoices import (
 )
 from apps.invoice.schemas.issuer import IssuerIn
 from apps.invoice.schemas.numbering import AllocationsIn, GapsIn
+from apps.invoice.schemas.payment_details import PaymentDetailsIn
 from apps.invoice.schemas.rectifying import FromRefundIn, FromVoidIn, RectificationPreviewIn, RectifyIn
 from apps.invoice.schemas.refunds import RefundGetIn
 from apps.invoice.schemas.series import SeriesCreateIn, SeriesListIn, SeriesPeekIn, SeriesUpdateIn
@@ -200,3 +201,8 @@ async def issuer_get(request):
 @bind(router, "invoice.issuer.update", "/invoice/issuer")
 async def issuer_update(request, data: IssuerIn):
     return await run_operation(request, services.issuer.update_issuer, data)
+
+
+@bind(router, "invoice.payment_details.update", "/invoice/payment_details")
+async def payment_details_update(request, data: PaymentDetailsIn):
+    return await run_operation(request, services.payment_details.update_payment_details, data)

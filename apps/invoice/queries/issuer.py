@@ -5,6 +5,7 @@ from live.operations import operation
 
 from apps.invoice.document_issuer import printed_issuer
 from apps.invoice.models import Issuer
+from apps.invoice.payment_details import printed_iban
 from apps.invoice.schemas.issuer import IssuerGetIn, IssuerOut
 
 
@@ -25,6 +26,8 @@ def issuer_row(issuer: Issuer | None) -> dict:
         "synced_version": issuer.synced_version,
         "synced_at": issuer.synced_at,
         "updated_at": issuer.updated_at,
+        "payment_method": issuer.payment_method,
+        "payment_iban": printed_iban(issuer.payment_iban),
         **printed_issuer(issuer),
     }
 
