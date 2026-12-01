@@ -25,6 +25,7 @@ from .conftest import (
     pin_clock,
     run,
     wall,
+    with_margin,
 )
 
 pytestmark = HUB_DB
@@ -80,6 +81,47 @@ def test_free_times_take_the_professionals_own_length_and_ignore_the_appointment
         "09:30",
         "10:00",
     ]
+
+
+@pytest.mark.parametrize("for_customer", [False, True], ids=["front-desk", "customer"])
+def test_after_an_appointment_the_next_free_time_leaves_the_margin_of_its_services(salon, for_customer):
+    make_settings(slot_interval=15, allow_overlapping=False)
+    make_day(0, ("10:00", "12:00"))
+    with_margin(salon.cut, 15)
+    make_appointment(salon.lucia, salon.ana, [salon.cut], at(MONDAY, "10:00"))
+    # The last one ends at closing: its margin is kept from another appointment, not from the opening hours.
+    assert starts(anas_haircut_on_monday(for_customer=for_customer)) == ["10:45", "11:00", "11:15", "11:30"]
+
+
+def test_a_free_time_leaves_its_own_margin_before_the_next_appointment(salon):
+    make_settings(slot_interval=15, allow_overlapping=False)
+    make_day(0, ("10:00", "11:00"))
+    with_margin(salon.cut, 15)
+    make_appointment(salon.lucia, salon.ana, [salon.colour], at(MONDAY, "11:00"))
+    assert starts(anas_haircut_on_monday()) == ["10:00", "10:15"]
+
+
+def test_an_appointment_of_several_services_leaves_the_largest_margin_once(salon):
+    make_settings(slot_interval=5, allow_overlapping=False)
+    make_day(0, ("10:00", "13:00"))
+    with_margin(salon.cut, 10)
+    with_margin(salon.colour, 15)
+    make_appointment(salon.lucia, salon.ana, [salon.cut, salon.colour], at(MONDAY, "10:00"))
+    assert starts(anas_haircut_on_monday())[0] == "11:45"
+
+
+def test_whether_a_time_can_be_booked_counts_the_margins(salon):
+    make_settings(allow_overlapping=False)
+    make_day(0, ("09:00", "13:00"))
+    with_margin(salon.cut, 15)
+    make_appointment(salon.lucia, salon.ana, [salon.cut], at(MONDAY, "10:00"))
+    asked = {"services": ["Haircut"], "staff": "Ana"}
+    after = run("appointment.availability.check", {**asked, "start": wall(MONDAY, "10:30")})
+    assert (after.available, after.code, [item.number for item in after.conflicts]) == (False, "overlap", ["APT-TEST-0001"])
+    before = run("appointment.availability.check", {**asked, "start": wall(MONDAY, "09:30")})
+    assert (before.available, before.code) == (False, "overlap")
+    assert run("appointment.availability.check", {**asked, "start": wall(MONDAY, "10:45")}).available
+    assert run("appointment.availability.check", {**asked, "start": wall(MONDAY, "09:15")}).available
 
 
 def test_free_times_without_a_professional_say_who_is_free_among_those_who_do_the_service(

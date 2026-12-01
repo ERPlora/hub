@@ -65,6 +65,8 @@ pnpm e2e tests/e2e/combo-menus.spec.ts tests/e2e/combo-till.spec.ts tests/e2e/co
 - `combo-menus.spec.ts` recorre la lista y el constructor (F01–F06, F12, F13) y una venta del menú
   (F07–F09); `combo-till.spec.ts`, el TPV, Cocina e Inventario de verdad (F07–F11). Los dos, en 390, 834 y
   1440.
+  Los nombres de su corrida, sus llamadas a la API, su limpieza y los pasos del constructor que repite viven en
+  `combo-menus-helpers.ts`, de donde `combo-business-currency.spec.ts` toma también `call`.
 - `combo-business-currency.spec.ts`: la lista de menús, el constructor (precio cerrado y suplementos) y los
   campos de importe en la moneda del negocio (el negocio `a` en Polonia, en złoty, en 390, 834 y 1440, y de
   vuelta en España, en euros). Los importes se pintan y se leen con `base.business.get` (`useBusinessMoney`),

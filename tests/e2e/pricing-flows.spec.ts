@@ -127,8 +127,7 @@ test('PRICING-F02: a new list, and a repeated code said under Code in sight on a
   await expect(page.locator('[data-testid=pricing-list-form-code]')).toHaveClass(/ion-invalid/);
   await page.screenshot({ path: shot('APP-PRICING-PRICING-F02-refused-390') });
   // «Cancel» asks before losing the refused list (BASE-F05): the person discards it.
-  await page.locator('[data-testid=pricing-list-form-cancel]').click();
-  await discardChanges(page);
+  await discardChanges(page, () => page.locator('[data-testid=pricing-list-form-cancel]').click());
   expect(psql(`select count(*) from pricing_pricelist where lower(code) = lower('${code}')`)).toBe('1');
 });
 

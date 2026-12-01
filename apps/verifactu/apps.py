@@ -104,7 +104,10 @@ class VerifactuConfig(LiveAppConfig):
         Nav("config", _("Configuration"), "ion:key-outline", "/verifactu/config", permission="verifactu.configure"),
         Nav("settings", _("Settings"), "ion:settings-outline", "/verifactu/settings", permission="verifactu.configure"),
     ]
-    help = Help()
+    help = Help(
+        videos={"es": "IEA59fmb9Oc", "en": "dqtgpVRP34k"},
+        flow_videos={"VERIFACTU-F17": {"es": ["DolfhjqSg-0"], "en": ["qJ7C9MuQCjE"]}},
+    )
     # The Home's step is done once the chosen way could carry the records to the AEAT's production environment
     # (VERIFACTU-F08), whatever the plan. Its level is base's: functional in testing, which files without it while the
     # till sells; ⛔ legal where the hub files in production, which refuses every sale without it

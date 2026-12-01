@@ -247,6 +247,13 @@ def make_service(
     )
 
 
+def with_margin(service, minutes: int):
+    """``service`` keeps its professional ``minutes`` free after each appointment (its «margin after»)."""
+    service.buffer_after = minutes
+    service.save(update_fields=["buffer_after"])
+    return service
+
+
 def make_member(first_name: str = "Ana", last_name: str = "López", **fields):
     from apps.staff.models import Member
 

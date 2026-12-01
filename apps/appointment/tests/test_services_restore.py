@@ -22,7 +22,7 @@ from apps.customer.models import Customer
 from apps.service.models.catalog import Service
 from apps.staff.models import Member
 
-from .conftest import A, HUB_DB, MONDAY, at, make_appointment, make_series, make_settings, run
+from .conftest import A, HUB_DB, MONDAY, at, make_appointment, make_series, make_settings, run, with_margin
 from .write_checks import book
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("anytime")]
@@ -135,6 +135,15 @@ def test_one_the_customer_booked_and_the_business_confirmed_comes_back_confirmed
 def test_one_whose_time_was_taken_since_is_refused_with_why_and_nothing_is_written(salon):
     gone = deleted(salon)
     book(salon, "10:00")
+
+    refused("appointment.slot_taken", gone.id)
+
+
+@pytest.mark.parametrize("taken", ["10:30", "09:30"], ids=["its-own-margin", "the-margin-before-it"])
+def test_one_whose_margin_or_the_one_before_runs_into_another_appointment_is_refused(salon, taken):
+    with_margin(salon.cut, 15)
+    gone = deleted(salon)
+    book(salon, taken)
 
     refused("appointment.slot_taken", gone.id)
 

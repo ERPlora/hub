@@ -1,9 +1,10 @@
 """The verifactu app declares its module metadata, its menu, its permissions, what each role gets, its scheduled
-task, its hooks of the Home and, for the assistant, every operation and every input field."""
+task, its hooks of the Home, its help and, for the assistant, every operation and every input field."""
 
 from itertools import product
 from pathlib import Path
 
+import pytest
 from django.apps import apps
 from django.conf import settings
 from django.utils import translation
@@ -11,7 +12,6 @@ from live.live_registry import live_registry
 from live.operations import INTERNAL
 from live.meta import (
     Category,
-    Help,
     LiveAppConfig,
     Nav,
     SetupCheck,
@@ -24,6 +24,8 @@ from live.meta import (
 from apps.verifactu import erplora_route
 from apps.verifactu import events as E
 from base import home
+from base.tenancy.tests.business import HUB_DB
+from base.tests import help_videos
 from base.tests.shell_icons import shell_icon_registry
 
 PERMISSIONS = [
@@ -435,5 +437,23 @@ def test_verifactu_has_no_bell_counters():
     assert verifactu().bell == []
 
 
-def test_its_help_window_is_ready_without_a_video_yet():
-    assert verifactu().help == Help()
+def test_its_help_window_plays_the_app_s_tour_in_spanish_and_in_english():
+    assert verifactu().help.videos == {"es": "IEA59fmb9Oc", "en": "dqtgpVRP34k"}
+
+
+#: The short video of each task, with the flows it shows: its Spanish and its English one.
+TASK_VIDEOS = [
+    (("VERIFACTU-F17",), "DolfhjqSg-0", "qJ7C9MuQCjE"),
+]
+
+
+@HUB_DB
+@pytest.mark.parametrize("language", ["es", "en"])
+def test_each_task_of_the_help_window_shows_its_short_videos_in_the_person_s_language(language):
+    assert help_videos.shown("verifactu", language) == help_videos.by_task(TASK_VIDEOS, language)
+
+
+def test_its_help_declares_each_task_video_in_spanish_and_in_english_and_nothing_else():
+    assert verifactu().help.flow_videos == {
+        flow: {"es": [spanish], "en": [english]} for flows, spanish, english in TASK_VIDEOS for flow in flows
+    }
