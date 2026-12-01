@@ -80,6 +80,7 @@ const CUT_TIME = 'no-restricted-syntax';
 /** A stored time cut by hand to its `HH:MM` with `method`, and two cuts that are no time. */
 const cuts = (method: string) => `export const shown = (time: string) => time.${method}(0, 5);\n`;
 const OTHER_CUTS = 'export const day = (at: string) => at.slice(0, 10);\nexport const rest = (word: string) => word.slice(5);\n';
+const CUT_IN_TEMPLATE = `<script setup lang="ts">\ndefineProps<{ time: string }>();\n</script>\n<template><span>{{ time.slice(0, 5) }}</span></template>\n`;
 const CUT_IN_SETUP = `<script setup lang="ts">\nconst props = defineProps<{ time: string }>();\nconst shown = props.time.slice(0, 5);\n</script>\n<template><span>{{ shown }}</span></template>\n`;
 /** A function with `branches` ifs: its complexity is `branches` + 1. */
 const branchy = (branches: number) =>
@@ -121,6 +122,7 @@ const LINTS: readonly Lint[] = [
   ]),
   [OTHER_CUTS, APP_PAGE],
   [CUT_IN_SETUP, VUE_PAGE],
+  [CUT_IN_TEMPLATE, VUE_PAGE],
   ...['ion-icon', 'HubIcon', 'ok-icon'].map((tag): Lint => [slottedIn(tag), PROBE]),
   [AT_CAPS, PROBE],
   [PAST_CAPS, PROBE],
@@ -186,6 +188,12 @@ describe('eslint config', () => {
   it('catches the cut in the <script setup> of a .vue page and leaves any other cut alone', () => {
     expect(said(CUT_IN_SETUP, VUE_PAGE, CUT_TIME)).toHaveLength(1);
     expect(said(OTHER_CUTS, APP_PAGE, CUT_TIME)).toEqual([]);
+  });
+
+  it('catches the cut written in the <template> of a .vue page too', () => {
+    const message = said(CUT_IN_TEMPLATE, VUE_PAGE, 'vue/no-restricted-syntax');
+    expect(message).toHaveLength(1);
+    expect(message[0]).toContain('formatTimeOfDay');
   });
 
   it('takes slot="…" on ion-* and on HubIcon as the Web Components slot, not on a leftover ok-*', () => {
