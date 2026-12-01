@@ -1,4 +1,4 @@
-"""The assistant's card for a line added to a cart (``cart_checkout.item.add``). A normal card is one line with its
+"""The assistant's card for a line added to a cart (``cart_checkout.item.add``). A normal card's line said only its
 first three data, and the cart, the reference and the name left the quantity and the price out: «Pedro QA · BRAVAS ·
 Bravas (ración)» did not say whether it was 4 at 6,00 € or 40 at 0,60 € (hub#2291). In Cart & checkout whoever asks
 says the quantity and the price, so the card says them beside the product, as the line will keep them."""
@@ -30,8 +30,8 @@ def drawn(arguments: dict, language: str = "es") -> list[dict]:
 
 
 def its_line(fields: list[dict]) -> list[dict]:
-    """What a normal card's one line shows (``cardLine`` of @erplora/ui): its first three data that are not empty."""
-    return [field for field in fields if field["kind"] != "empty"][:3]
+    """What a normal card's one line shows (``cardLine`` of @erplora/ui): every datum that is not empty."""
+    return [field for field in fields if field["kind"] != "empty"]
 
 
 def line_of(fields: list[dict]) -> dict:

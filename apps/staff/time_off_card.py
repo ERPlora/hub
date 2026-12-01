@@ -1,5 +1,5 @@
 """The assistant's card for time off (``staff.time_off.create``): whose it is, what kind and its days as one period
-(with its hours, for a part of each day), first: a normal card's line shows only its first three data."""
+(with its hours, for a part of each day), first: a normal card's line is read from its start."""
 
 from django.utils import translation
 from django.utils.translation import gettext, gettext_noop

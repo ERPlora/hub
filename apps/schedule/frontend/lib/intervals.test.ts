@@ -74,7 +74,7 @@ describe('hoursSummary and statusOf', () => {
 
   it('an exception (no is_set) open with hours reads them; closed reads «Closed»', () => {
     expect(hoursSummary({ is_closed: false, intervals: [{ open_time: '09:00:00', close_time: '13:00:00' }] }, t, 'en')).toBe(
-      '09:00 AM–01:00 PM',
+      '9:00 AM–1:00 PM',
     );
     expect(hoursSummary({ is_closed: true, intervals: [] }, translator('es'), 'es')).toBe('Cerrado');
   });

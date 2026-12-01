@@ -12,10 +12,9 @@ parecido que ya existe (dicho en cada punto); se cambia en cuanto llegue.
 
 ## Formateadores
 
-### Una hora y una fecha en el reloj y el orden del idioma del Hub
+### Una fecha en el orden del idioma del Hub
 
-- **Para qué:** las tablas de Horarios enseñan horas (`14:30`, `2:30 PM`) y fechas (`dd/mm/aaaa` en español)
-  sin que la zona del dispositivo mueva un día.
-- **API propuesta:** dos formateadores en `@erplora/ui/components/format`, junto a `formatDateTime`:
-  `formatTime(HH:MM, locale)` (el reloj del idioma, sin zona) y `formatDate(YYYY-MM-DD, locale)` (en UTC, sin
-  mover un día). Horarios los tiene en `frontend/lib/format.ts`.
+- **Para qué:** las tablas de Horarios enseñan fechas (`dd/mm/aaaa` en español) sin que la zona del dispositivo
+  mueva un día. Las horas ya salen de `formatTimeOfDay` de `@erplora/ui`, la misma hora que enseña su `TimeField`.
+- **API propuesta:** `formatDate(YYYY-MM-DD, locale)` en `@erplora/ui/components/format`, junto a
+  `formatDateTime` (en UTC, sin mover un día). Horarios la tiene en `frontend/lib/format.ts`.

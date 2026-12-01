@@ -58,7 +58,7 @@ function pattern(row: RecurringOut): string {
   if ((row.frequency === 'weekly' || row.frequency === 'biweekly') && row.day_of_week !== null) {
     parts.push(t(`appointment.weekday.${row.day_of_week}`));
   }
-  parts.push(formatTime(row.time.slice(0, 5), locale.value));
+  parts.push(formatTime(row.time, locale.value));
   return parts.join(' · ');
 }
 

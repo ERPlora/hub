@@ -51,7 +51,7 @@ describe('SlotFormModal', () => {
     await pick(s.field('start_time'), '20:00');
     await pick(s.field('end_time'), '23:30');
     expect([s.field('start_time'), s.field('end_time')].map((field) => [field.readonly, field.required])).toEqual([[true, true], [true, true]]);
-    expect([s.field('start_time').value, s.field('end_time').value]).toEqual([expect.stringMatching(/^08:00\sPM$/), expect.stringMatching(/^11:30\sPM$/)]);
+    expect([s.field('start_time').value, s.field('end_time').value]).toEqual([expect.stringMatching(/^8:00\sPM$/), expect.stringMatching(/^11:30\sPM$/)]);
   });
 
   it('puts an overlap once, under «From», and speaks Spanish', async () => {

@@ -1,5 +1,5 @@
 """The assistant's cards of Appointments (APPOINTMENT-F01, F12, F14, F16): whom, when — a start and its end, or when a
-series repeats, as one datum — and with what, first. A normal card's line shows only its first three
+series repeats, as one datum — and with what, first. A normal card's line said only its first three
 data, in the form's order: «Crear en Citas: Sofía Prieto QA · Corte de mujer · Ana» had no day nor hour, a blocked time
 no end nor whose, a series no hour, service nor professional, and a series moved to Carlos did not say so
 (hub#2347)."""

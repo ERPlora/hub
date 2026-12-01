@@ -1,5 +1,5 @@
 """The assistant's cards of Appointments: whom, when — a start and its end as one period — and with what, first, and
-what a change changes by its name. A normal card's line shows only its first three data, in the form's order."""
+what a change changes by its name. The rest follow in the form's order."""
 
 from django.utils import translation
 from django.utils.translation import gettext, gettext_noop

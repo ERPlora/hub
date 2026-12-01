@@ -1,6 +1,6 @@
 """hub#2288: the card of a write of Schedules says the hours it keeps, never «1 item» nor a line without them. A day's
 intervals go by their times; a special day or a temporary change says what it is, when, and its hours or that it is
-closed, first, because a normal card's line shows only its first three data; the year's holidays loaded at once go by
+closed, first, because a normal card's line is read from its start; the year's holidays loaded at once go by
 their day and their name, and by their hours when open (SCHEDULE-F02, SCHEDULE-F04, SCHEDULE-F05, SCHEDULE-F06).
 """
 
@@ -35,10 +35,9 @@ def drawn(write: str, arguments: dict, language: str) -> list[dict]:
 
 
 def line(write: str, arguments: dict, language: str = "en") -> list[tuple]:
-    """The card's line as the chat writes a normal write (``cardLine`` of @erplora/ui): its first three data, the
-    empty ones left out."""
-    shown = [field for field in drawn(write, arguments, language) if field["kind"] != "empty"]
-    return [(field["name"], field["value"]) for field in shown[:3]]
+    """The card's line as the chat writes a normal write (``cardLine`` of @erplora/ui): every datum, the empty ones
+    left out."""
+    return [(field["name"], field["value"]) for field in drawn(write, arguments, language) if field["kind"] != "empty"]
 
 
 @HUB_DB
@@ -85,8 +84,11 @@ def test_a_change_left_closed_says_it_is_closed_and_not_the_hours_it_ignores(lan
 @HUB_DB
 def test_a_change_the_write_refuses_keeps_its_card_as_it_came():
     """Open without hours, or ending before it starts: the write refuses it, and the card makes up no hours."""
-    for arguments in ({**SUMMER, "is_closed": False}, {**SUMMER, "end_date": "2027-06-01"}):
-        assert [name for name, _ in line("schedule.override.create", arguments)] == ["start_date", "end_date", "reason"]
+    open_without_hours, ends_before = {**SUMMER, "is_closed": False}, {**SUMMER, "end_date": "2027-06-01"}
+    assert [name for name, _ in line("schedule.override.create", open_without_hours)] == [
+        "start_date", "end_date", "reason", "is_closed",
+    ]  # fmt: skip
+    assert [name for name, _ in line("schedule.override.create", ends_before)] == ["start_date", "end_date", "reason"]
 
 
 # ── A special day: what, when and its hours ───────────────────────────────────────────────────────────────────────────
@@ -113,6 +115,7 @@ def test_a_special_day_closed_says_it_is_closed():
         ("name", "Navidad"),
         ("date", "Dec 25, 2027"),
         ("is_closed", True),
+        ("recurring_yearly", True),
     ]
 
 

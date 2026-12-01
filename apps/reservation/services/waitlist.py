@@ -24,10 +24,15 @@ from apps.reservation.schemas.waitlist import (
 from apps.reservation.services.gate import judge, lock_book
 from apps.reservation.services.guests import _guest_contact, card_for_phone, typed_phone
 from apps.reservation.services.other_apps import status_changed
-from apps.reservation.services.reservations import _loaded, created_event
+from apps.reservation.services.reservations import _loaded, created_event, said_whom, whom_first
 from apps.reservation.services.writes import S, _stamp
 
 ENTRY_CONVERTED = _("This entry was already converted into a reservation.")
+
+
+def _entry_summary(ctx: OperationContext, arguments: dict, fields: list[dict]) -> list[dict]:
+    whom = said_whom(fields)
+    return fields if whom is None else whom_first(fields, whom, "preferred_time")
 
 
 @operation(
@@ -52,6 +57,7 @@ ENTRY_CONVERTED = _("This entry was already converted into a reservation.")
         "description": "Writes somebody on the waitlist for a day, around a time, for a number of guests: the guest's "
         "card (by id, name or phone; with a name and phone, the card with that phone or a new one).",
         "risk": "normal",
+        "summary": _entry_summary,
     },
 )
 def create_entry(ctx: OperationContext, data: WaitlistIn) -> dict:

@@ -105,10 +105,10 @@ const filterFields = computed<DataTableFilterField[]>(() =>
     : [],
 );
 
-/** A day, with the hour of a part-day absence («10/11/2026 09:00»). */
+/** A day, with the hour of a part-day absence («10/11/2026 9:00»). */
 function when(date: string, time: string | null, row: TimeOffOut): string {
   const day = formatDate(date, locale.value);
-  return row.is_full_day || !time ? day : `${day} ${formatTime(time)}`;
+  return row.is_full_day || !time ? day : `${day} ${formatTime(time, locale.value)}`;
 }
 
 const columns = computed<DataTableColumn<TimeOffOut>[]>(() => [

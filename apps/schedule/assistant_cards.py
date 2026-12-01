@@ -1,5 +1,5 @@
 """The assistant's cards of Schedules: what a special day or a temporary change is, when, and the hours it keeps — its
-opening intervals, or that it is closed —, first, because a normal card's line shows only its first three data; the
+opening intervals, or that it is closed —, first, because a normal card's line is read from its start; the
 special days loaded at once, each by its day and its name, and its hours when it is open, as their list says them. The
 hours are those the write keeps: intervals sent with a day left closed are ignored. Data the write refuses keep the
 card as they came."""

@@ -4,11 +4,10 @@
 // hours for when it is switched on. Only the working days travel, in weekday order (a weekday not sent
 // is a day off). The server judges the hours; its 422 names a day by its position in what was sent
 // (`days.<i>.<field>`): the window says one line per day, under that day's row.
-import type { FormModalError } from '@erplora/ui/components';
+import { type FormModalError, isoTime } from '@erplora/ui/components';
 
 import type { DayIn, ScheduleOut } from '../operations/schedules';
 import type { SettingsOut } from '../operations/settings';
-import { timeValue } from './format';
 import { WEEKDAYS } from './enums';
 
 export interface WeekRow {
@@ -82,10 +81,10 @@ export function scheduleFormFromRecord(schedule: ScheduleOut, workday: Workday =
       ? {
           weekday,
           working: true,
-          start: timeValue(day.start_time),
-          end: timeValue(day.end_time),
-          breakStart: timeValue(day.break_start),
-          breakEnd: timeValue(day.break_end),
+          start: isoTime(day.start_time),
+          end: isoTime(day.end_time),
+          breakStart: isoTime(day.break_start),
+          breakEnd: isoTime(day.break_end),
         }
       : proposedDay(weekday, false, workday);
   });

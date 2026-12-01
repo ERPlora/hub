@@ -1,5 +1,5 @@
 """The assistant's card for a new service (``service.service.create``): its name, its price and how long it lasts, first,
-as a card's line shows only three data. A duration the person does not say is the settings' one the service takes."""
+as a card's line is read from its start. A duration the person does not say is the settings' one the service takes."""
 
 from django.utils import translation
 from live import assistant as shared

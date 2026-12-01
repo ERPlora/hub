@@ -198,19 +198,22 @@ async function openSchedules(page: Page, who: Member): Promise<void> {
   await expect(shown(page).locator('[data-testid=staff-schedules-member] input')).toHaveValue(who.full_name);
 }
 
-// flow: STAFF-F13 — the week reads in 24 h. With the working day of Settings as proposed
-// (STAFF-F22 puts it back as it was): 09:00–18:00 with its hour of break in the middle.
+// flow: STAFF-F13 — the week reads on the clock of the owner's language (American English), the list as the window's
+// time fields. With the working day of Settings as proposed (STAFF-F22 puts it back as it was): 09:00–18:00 with its
+// hour of break in the middle.
 test('STAFF-F13: «+» in Schedules creates the proposed week, Monday to Friday 09:00–18:00 with a break 13:00–14:00', async ({ browser }) => {
   const { context, page } = await signedIn(browser, '/staff/schedules');
   try {
     const sara = await member(context, { first_name: `${TAG} Sara` });
     await openSchedules(page, sara);
     await shown(page).locator('[data-testid=staff-schedules-add]').click();
+    const monday = { start: '9:00 AM', end: '6:00 PM', break_start: '1:00 PM', break_end: '2:00 PM' };
+    for (const [part, value] of Object.entries(monday)) await expect(page.locator(`[data-testid=staff-schedule-form-day-0-${part}] input`)).toHaveValue(value);
     await page.locator('[data-testid=staff-schedule-form-submit]').click();
     await expect(page.locator('ion-modal[data-testid=staff-schedule-form]')).toBeHidden();
     const row = shown(page).locator('[data-testid=staff-schedules-row]').first();
     await expect(row).toContainText(
-      'Mon 09:00–18:00 (13:00–14:00) · Tue 09:00–18:00 (13:00–14:00) · Wed 09:00–18:00 (13:00–14:00) · Thu 09:00–18:00 (13:00–14:00) · Fri 09:00–18:00 (13:00–14:00)',
+      'Mon 9:00 AM–6:00 PM (1:00 PM–2:00 PM) · Tue 9:00 AM–6:00 PM (1:00 PM–2:00 PM) · Wed 9:00 AM–6:00 PM (1:00 PM–2:00 PM) · Thu 9:00 AM–6:00 PM (1:00 PM–2:00 PM) · Fri 9:00 AM–6:00 PM (1:00 PM–2:00 PM)',
     );
     await threeShots(page, 'STAFF-F13', () => row);
   } finally {
@@ -398,11 +401,11 @@ test('STAFF-F22: Settings saves the default working day, and a new schedule prop
     await openSchedules(page, sara);
     await shown(page).locator('[data-testid=staff-schedules-add]').click();
     // As the owner reads them, on the 12-hour clock of American English.
-    const monday = { start: /^08:00\sAM$/, end: /^04:00\sPM$/, break_start: /^11:45\sAM$/, break_end: /^12:15\sPM$/ };
+    const monday = { start: /^8:00\sAM$/, end: /^4:00\sPM$/, break_start: /^11:45\sAM$/, break_end: /^12:15\sPM$/ };
     for (const [part, value] of Object.entries(monday)) await expect(page.locator(`[data-testid=staff-schedule-form-day-0-${part}] input`)).toHaveValue(value);
     await page.locator('[data-testid=staff-schedule-form-submit]').click();
     await expect(page.locator('ion-modal[data-testid=staff-schedule-form]')).toBeHidden();
-    await expect(shown(page).locator('[data-testid=staff-schedules-row]').first()).toContainText('Mon 08:00–16:00 (11:45–12:15)');
+    await expect(shown(page).locator('[data-testid=staff-schedules-row]').first()).toContainText('Mon 8:00 AM–4:00 PM (11:45 AM–12:15 PM)');
   } finally {
     expect((await api(context, A, 'POST', '/staff/settings', before.data)).status).toBe(200);
     await context.close();

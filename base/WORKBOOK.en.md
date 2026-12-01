@@ -213,11 +213,12 @@ the one chosen stays in the link, so it can be shared and Back leaves Settings.
   each section has, and "Copies of the data", with the copies kept and their "Download".
 
 ### System · Usage and plan
-<!-- from WORKBOOK.md sha256:fe93f034b679 -->
+<!-- from WORKBOOK.md sha256:1a9faa3c27a5 -->
 From "System" in the side menu, which only whoever runs the business has. Four tabs at the bottom: "Usage and plan",
 "Updates", "Failed events" and "Logs"; "Usage and plan" opens: their plan with "Upgrade plan" (for the owner), a line that says whether
 it is enough or they have to upgrade and why, "What your plan includes", from the fullest down, with its bar, and "For
-your information", with the figures no plan limits.
+your information", with the figures no plan limits. In the ERPlora app on Android, with the device's notices refused,
+the card "Notices are off" turns them back on.
 
 ### System · Updates
 <!-- from WORKBOOK.md sha256:b89fb9d2bf20 -->
@@ -398,7 +399,7 @@ On the Employees screens and the API documentation:
 | No permission | Whoever does not run the business has no "API keys" or "Approvals" tabs (their address opens "Staff"), sees nobody's email and does not open a person's page; in Settings, "Only who runs the business can change it.". With the documentation hidden: "The API documentation is hidden in this business.". |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:a117d9d393f8 -->
+<!-- from WORKBOOK.md sha256:4a51b0558006 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -528,6 +529,7 @@ On the Employees screens and the API documentation:
 | BASE-F130 | Give a person a role of your own | done |
 | BASE-F131 | See in the bell the roles to review | done |
 | BASE-F132 | Open the Hub on a phone with the side menu's code | done |
+| BASE-F133 | Turn this device's notices back on (Android app) | done |
 
 ### BASE-F01 See what the business still has to set up
 <!-- from WORKBOOK.md sha256:ed75c3653f5d -->
@@ -1527,7 +1529,7 @@ could not be loaded." with "Retry" and "Not now".
 Involved: BASE-F01, INVENTORY-F12, VERIFACTU-F01
 
 ### BASE-F39 Open System and move between its tabs
-<!-- from WORKBOOK.md sha256:a114a0dda4bc -->
+<!-- from WORKBOOK.md sha256:b80fcd281fd3 -->
 Status: done
 Actor: owner, administrator
 Screen: System · Usage and plan
@@ -1541,12 +1543,13 @@ Steps:
      tells them they have no access.
   5. At the end of "Usage and plan" come the cards the apps on in the business put there and that the person may
      see, each with its own: Printing's is "Your printer". An app that is off puts none; turning it
-     on or off makes its card appear or go without reloading.
+     on or off makes its card appear or go without reloading. Before them, in the ERPlora app on Android with the
+     notices refused, the one of this device's notices.
 In: the cards of the apps that are on that the person may see.
 Out: nothing saved.
 If it fails: each tab says its own. If which cards apply cannot be read, none shows and the rest
 of the tab goes on; a card that does not load is left out and the others show.
-Involved: BASE-F40, BASE-F118, PRINTING-F21, BASE-F41, BASE-F42, BASE-F43
+Involved: BASE-F40, BASE-F118, PRINTING-F21, BASE-F41, BASE-F42, BASE-F43, BASE-F133
 
 ### BASE-F40 See what the business uses and whether to upgrade the plan
 <!-- from WORKBOOK.md sha256:3ca66ec72586 -->
@@ -2579,7 +2582,7 @@ If it fails: whatever erplora.com says.
 Involved: BASE-F82, BASE-F13, BASE-F130
 
 ### BASE-F127 Make a role of your own from another
-<!-- from WORKBOOK.md sha256:46b2a5c91b8f -->
+<!-- from WORKBOOK.md sha256:b0e382fa3005 -->
 Status: done
 Actor: owner, administrator
 Screen: Employees · Roles; Assistant
@@ -2594,7 +2597,8 @@ Steps:
      in "Role in this business", or by asking the assistant. From then on it does not change with the role it came
      from.
   5. It is also asked of the assistant: "create the role Cashier from Employee", with a description if wanted. The card
-     says "Based on: Employee" and "Name: Cashier", and once accepted it is made the same way.
+     says the new role first and then the one it comes from, "Create in Employees: Cashier · Based on: Employee", and
+     once accepted it is made the same way.
 In: the role it comes from, the name (up to 80 letters) and, if wanted, the description.
 Out: the business's own role. Event `base.role.created`. It never leaves the business: erplora.com does not know it.
 If it fails: without a name, "Create role" cannot be pressed (the assistant and the API: "Give the role a name."); with
@@ -3075,7 +3079,7 @@ that screen tells them.
 Involved: BASE-F92, BASE-F99
 
 ### BASE-F97 Confirm an action before it runs
-<!-- from WORKBOOK.md sha256:7a1653992649 -->
+<!-- from WORKBOOK.md sha256:2585e2f8670e -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant confirmation card
@@ -3084,10 +3088,13 @@ Steps:
      the action needs and the person has not said, the assistant looks up with its tools; if none gives it, it asks
      for it in one short question and never makes it up ("Which tax do you sell it with?"), and if the request fits
      several records, it asks which one. It never asks in its text whether to go ahead: the card asks that.
-  2. Before doing it, "Run this action?" shows over everything, with the action, the app and its first data in one line,
-     for example "Create in Services: Haircut · Price: €15.00 · Duration (minutes): 30". The first, what the action
-     touches (its record or its name), shows by its value alone when it reads on its own (a name, a record, a date or
-     records by their names); each datum after it, and a figure, an amount, a yes or a no or a value of a closed list in
+  2. Before doing it, "Run this action?" shows over everything, with the action, the app and every datum it sends in
+     one line, also the ones the assistant chose without asking, for example "Create in Services: Haircut · Price:
+     €15.00 · Duration (minutes): 30" or "Create in Inventory: Tarta de la abuela QA · Price: €5.50 · Tax category:
+     Restaurant — food · 10% · Categories: Postres". The first, what the action touches (its record or its name), shows
+     by its value alone when it reads on its own (a name, a record, a date or records by their names); when creating,
+     it is the name of the new one, never another record of its kind, which would read as the new one: "Create in
+     Employees: Cashier · Based on: Employee". Each datum after it, and a figure, an amount, a yes or a no or a value of a closed list in
      first place, carries the name of its datum in front, the same as on its screen, because alone it does not say what
      it is: "Change in Services: Highlights · Minimum price: €65.00", never "Highlights · €65.00", which reads the same
      as its price; "Change in My profile: Interface size: 110%" and "Change in Time clock: Allowed radius (m): 50 m",
@@ -3261,7 +3268,7 @@ allowed: …". If it can no longer be read after "Run it" is tapped, the receipt
 Involved: BASE-F35, BASE-F37, BASE-F97
 
 ### BASE-F99 Check what the assistant says against what it really did
-<!-- from WORKBOOK.md sha256:94943fbdee7f -->
+<!-- from WORKBOOK.md sha256:1b16923cc98c -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3270,7 +3277,9 @@ Steps:
      answer says about itself.
   2. If it says it changed something ("I have created…", "has been saved…", "se ha guardado…") and in the turn no action
      was done (or it was cancelled, failed or was not allowed), "The assistant said it made a change, but no action
-     was run. Nothing was changed." shows outside the bubble.
+     was run. Nothing was changed." shows outside the bubble. Describing how a record is does not show it: "the name,
+     which is already registered as…" or "a ticket whose customer has been deleted" speak of the record, not of a
+     change made in the turn.
   3. If it writes an identifier that no lookup of the turn returned and that the person did not write: "This answer
      shows an identifier the assistant did not really read. Do not trust it.". The same with a web address: the
      assistant only gives the ones it looked up in the turn (a web search, an exchange rate or what a tool returned),
@@ -3668,7 +3677,7 @@ Involved: HUB_APP-F30 (ERPlora/app), BASE-F35, BASE-F74, BASE-F85, BASE-F90, VER
 INVENTORY-F11, CUSTOMER-F09, WEBSITE-F09; hub#1041
 
 ### BASE-F113 Keep warning with the screen off (Android app)
-<!-- from WORKBOOK.md sha256:5be0188aa434 -->
+<!-- from WORKBOOK.md sha256:6b47b36385e2 -->
 Status: done
 Actor: system
 Screen: none; on Android, the ongoing notification "ERPlora is listening"
@@ -3691,8 +3700,41 @@ notes it in the console, does not ask again on that page and the person sees no 
 on screen. If Android does not let it start, the same, and it is asked again at the next sign-in. While the
 Hub does not know yet whether there is something to warn about, it asks the app nothing: reloading the page neither
 stops it nor turns it on again. Signing out never waits for the app more than 2 seconds. In a browser there is no app
-to ask.
-Involved: HUB_APP-F26 (ERPlora/app), HUB_APP-F07 (ERPlora/app), KITCHEN-F16, APPOINTMENT-F28, BASE-F61; hub#836
+to ask. Refused notices are turned back on from "System" (BASE-F133).
+Involved: HUB_APP-F26 (ERPlora/app), HUB_APP-F07 (ERPlora/app), KITCHEN-F16, APPOINTMENT-F28, BASE-F61, BASE-F133;
+hub#836
+
+### BASE-F133 Turn this device's notices back on (Android app)
+<!-- from WORKBOOK.md sha256:d45ba991ca6a -->
+Status: done
+Actor: owner, administrator
+Screen: System · Usage and plan
+Operations: none
+Steps:
+  1. In the ERPlora app on Android, "Let us keep you posted" was answered with "Not now", or the notices were refused in
+     Android's dialog or in its settings. Nothing asks again by itself.
+  2. Whoever runs the business opens "System" on that device. In "Usage and plan", below what their plan includes, a
+     card says "Notices are off": "This device won't let you know when something needs your attention while nobody is
+     looking at the screen.", with "Turn on notices".
+  3. "Turn on notices" asks Android again, which shows its dialog. If it allows them, the card goes and "Done: this
+     device will let you know when something needs your attention." shows.
+  4. If Android no longer asks (after two refusals it stops showing its dialog) or refuses them again, the card says
+     "Your device no longer asks: turn them on in its settings." and offers "Open settings", which opens ERPlora's page
+     in the system settings.
+  5. The person turns the notifications on there and comes back to the app: the card goes by itself, with the same
+     "Done…".
+In: what Android says about the app's notices, without bothering anyone, and whether the person hears some notice in
+this business (a new kitchen ticket, an appointment the customer booked, a customer waiting for an answer on
+WhatsApp).
+Out: nothing saved in the Hub: Android keeps the permission.
+If it fails: if the settings cannot be opened (an app older than that order or a device without that page), the card
+says where to go instead of staying silent: "The settings could not be opened. Open your device's settings, find
+ERPlora and turn on its notifications.". It does not show in a browser or on a computer, on an Android below 13 (there
+is no permission to give), if the app cannot say what Android says, with the notices allowed, nor in a business where
+nothing would notify this person. Whoever does not run the business has no "System": whoever runs it turns them on, on
+that device.
+Involved: HUB_APP-F08 (ERPlora/app), HUB_APP-F07 (ERPlora/app), HUB_APP-F24 (ERPlora/app), BASE-F39, BASE-F113,
+KITCHEN-F16, APPOINTMENT-F28
 
 ### BASE-F114 Put a business back as it was at a past moment from the Hub admin
 <!-- from WORKBOOK.md sha256:0b102c454f7a -->

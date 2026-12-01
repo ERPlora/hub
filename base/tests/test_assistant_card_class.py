@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 from django.utils import translation
 from live import assistant as shared
-from live.assistant import generated_title, own_title, verbose_name
+from live.assistant import generated_title, own_title, refers_of, verbose_name
 from live.operations import Operation
 from pydantic import ValidationError
 
@@ -329,3 +329,24 @@ NOT_DRAWN = {
 def test_the_lists_the_check_draws_no_card_of_are_listed():
     found = [f"{op.name}:{name}" for op in writes() for name, _, taken in lists_by_name(op) if not taken]
     assert sorted(found) == sorted(NOT_DRAWN)
+
+
+# ── What a new record is, first ──────────────────────────────────────────────────────────────────────────────────────
+
+
+def starts_with_one_of_its_kind(op: Operation) -> bool:
+    """Whether the card of a write that creates a record starts with an existing record of the kind it creates: the
+    line says its first datum by its value alone, and it reads as the new one («Crear en Empleados: Empleado · Nombre:
+    Cajero» for a role Cajero made from Empleado)."""
+    app, entity, action = op.name.split(".")
+    props, defs = schema_of(op)
+    first = next(iter(props.values()), None)
+    if action != "create" or first is None:
+        return False
+    declared = refers_of(shared.resolved(first, defs)) or {}
+    return str(declared.get("read", "")).split(".")[:2] == [app, entity]
+
+
+@HUB_DB
+def test_the_card_of_a_new_record_never_starts_with_another_of_its_kind():
+    assert [op.name for op in writes() if starts_with_one_of_its_kind(op)] == []

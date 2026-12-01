@@ -92,7 +92,7 @@ def test_the_assistants_card_shows_the_sentence_to_read_out_before_it_runs(langu
     arguments = {"customer": "Lucía Gómez", "channel": "whatsapp", "purpose": "marketing", "source": "counter"}
     drawn = assistant.cards.card(get("customer.consent.grant"), arguments, language, ctx_for(language=language))
     lines = [(field["label"], field["value"]) for field in drawn["fields"] if field["kind"] != "empty"]
-    # A normal write says its first three data in one line: the customer, the channel and the words.
+    # A normal write says its data in one line, first the customer, the channel and the words.
     assert lines[2] == (READ_OUT[language], SENTENCE[language])
 
 

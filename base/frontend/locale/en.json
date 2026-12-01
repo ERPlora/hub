@@ -635,6 +635,15 @@
         "unknown": "We do not know this business's plan yet: it shows up as soon as erplora.com sends it.",
         "platform": "This is ERPlora's own business: it has no plan.",
         "managed": "Plans are managed from your ERPlora account, on erplora.com."
+      },
+      "deviceNotices": {
+        "title": "Notices are off",
+        "intro": "This device won't let you know when something needs your attention while nobody is looking at the screen.",
+        "turnOn": "Turn on notices",
+        "settings": "Your device no longer asks: turn them on in its settings.",
+        "openSettings": "Open settings",
+        "nowhere": "The settings could not be opened. Open your device's settings, find ERPlora and turn on its notifications.",
+        "turnedOn": "Done: this device will let you know when something needs your attention."
       }
     },
     "settingsBusiness": {

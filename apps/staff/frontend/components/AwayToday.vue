@@ -6,15 +6,16 @@
 import { useLive } from '@erplora/ui/sdk';
 import { IonSpinner } from '@ionic/vue';
 
-import { useT } from '../composables/useT';
+import { useLocale, useT } from '../composables/useT';
 import { formatTime } from '../lib/format';
 import type { TimeOffOut } from '../operations/time_off';
 
 const t = useT();
+const locale = useLocale();
 const { data, status } = useLive('staff.time_off.today', { limit: 100 });
 
 function when(row: TimeOffOut): string {
-  return row.is_full_day ? t('staff.awayToday.allDay') : `${formatTime(row.start_time)}–${formatTime(row.end_time)}`;
+  return row.is_full_day ? t('staff.awayToday.allDay') : `${formatTime(row.start_time, locale.value)}–${formatTime(row.end_time, locale.value)}`;
 }
 </script>
 
