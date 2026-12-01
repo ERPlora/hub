@@ -102,7 +102,7 @@ Reservable, fecha de alta, color y usuario; 50 por página. Las fichas dadas de 
 
 El botón **+** abre **Nuevo**; una fila abre **Editar · {nombre}**. Formulario: **Nombre, Apellidos,
 Email, Teléfono, Nº de empleado, Rol** («Sin rol»), **Usuario del Hub** («Sin acceso al Hub»),
-**Estado** (solo al editar: Activo, Inactivo, De baja), **Reservable**, **Margen entre citas (min)**,
+**Estado** (solo al editar: Activo, Inactivo, De baja), **Reservable**,
 **Fecha de alta**, **Color**, **Especialidades**, **Bio** y, para quien puede ver la compensación,
 **Tarifa por hora** y **Comisión (%)**. Acciones de fila para el propietario y el administrador:
 **Desactivar** y **Dar de baja**, las dos con confirmación. La tarifa (en la columna, en el formulario y en
@@ -221,8 +221,7 @@ Pasos:
 1. En **Personal**, pulsa **+**: se abre **Nuevo** (sin Estado: la persona nace **Activa**).
 2. Escribe Nombre y Apellidos (obligatorios, hasta 100 caracteres). Si quieres, Email, Teléfono,
    Nº de empleado, Rol, Usuario del Hub, Fecha de alta, Color (#RRGGBB),
-   Especialidades, Bio, Margen entre citas y, con permiso de compensación, Tarifa por hora y
-   Comisión (%). **Reservable** viene encendido.
+   Especialidades, Bio y, con permiso de compensación, Tarifa por hora y Comisión (%). **Reservable** viene encendido.
 3. Pulsa Guardar: la persona sale en la tabla como **Activa**, con su email y su teléfono para quien ve el contacto
    del equipo.
 Entra: el formulario; los roles activos (STAFF-F04), por id o por su nombre. La tarifa se escribe en la

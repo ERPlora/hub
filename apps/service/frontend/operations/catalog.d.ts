@@ -34,7 +34,6 @@ export interface ServiceIn {
   max_price?: number | null;
   cost?: number;
   duration_minutes?: number | null;
-  buffer_before?: number | null;
   buffer_after?: number | null;
   max_capacity?: number;
   category_id?: string | null;
@@ -60,6 +59,7 @@ export interface ServicePatchIn extends ServiceRefIn {
   min_price?: number | null;
   max_price?: number | null;
   duration_minutes?: number;
+  buffer_after?: number;
   category_id?: string | null;
 }
 
@@ -76,7 +76,6 @@ export interface ServiceOut {
   max_price: number | null;
   cost: number | null;
   duration_minutes: number;
-  buffer_before: number;
   buffer_after: number;
   max_capacity: number;
   is_bookable: boolean;
@@ -111,7 +110,6 @@ export interface ServiceSaleOut {
   min_price: number | null;
   max_price: number | null;
   duration_minutes: number;
-  buffer_before: number;
   buffer_after: number;
   is_bookable: boolean;
   allow_online_booking: boolean;

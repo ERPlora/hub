@@ -165,7 +165,6 @@ def test_every_column_sorts_both_ways_with_id_as_the_tie_break():
 def test_detail():
     member = make_member(
         role=make_role("Stylist"),
-        booking_buffer=10,
         specialties="color",
         bio="Ten years",
     )
@@ -173,16 +172,15 @@ def test_detail():
     assert (
         detail.id,
         detail.role_name,
-        detail.booking_buffer,
         detail.specialties,
         detail.bio,
     ) == (
         member.id,
         "Stylist",
-        10,
         "color",
         "Ten years",
     )
+    assert "booking_buffer" not in detail.model_dump()
 
 
 # staff.member.mine (STAFF-F08)

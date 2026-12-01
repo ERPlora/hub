@@ -19,9 +19,8 @@ describe('MemberFormModal: Edit · {name} (STAFF-F02, F03)', () => {
     ]);
     // The role and the Hub user the record holds, by name.
     expect([s.field('role_id').value, s.field('user_id').value, picked(s.field('hire_date')), s.field('hire_date').value]).toEqual(['Barber', 'Ana López', '2024-02-01', '02/01/2024']);
-    expect([s.field('first_name').value, s.field('booking_buffer').value, s.field('bio').value, s.field('hourly_rate').value, s.field('commission_rate').value, s.field('notes').value]).toEqual([
+    expect([s.field('first_name').value, s.field('bio').value, s.field('hourly_rate').value, s.field('commission_rate').value, s.field('notes').value]).toEqual([
       'Ana',
-      '10',
       'Ten years.',
       '12.50',
       '12.5',
@@ -203,11 +202,8 @@ describe('MemberFormModal: Edit · {name} (STAFF-F02, F03)', () => {
   it('speaks Spanish', async () => {
     const s = await setup(ROW, { locale: 'es' });
     expect(s.inDoc('staff-member-form')?.getAttribute('aria-label')).toBe('Editar · Ana López');
-    expect([s.field('employee_number').label, s.field('user_id').label, s.field('booking_buffer').label]).toEqual([
-      'Nº de empleado',
-      'Usuario del Hub',
-      'Margen entre citas (min)',
-    ]);
+    expect([s.field('employee_number').label, s.field('user_id').label]).toEqual(['Nº de empleado', 'Usuario del Hub']);
+    expect(s.field('booking_buffer')).toBeNull();
   });
 
   it('a new record speaks Spanish in its pickers too', async () => {
