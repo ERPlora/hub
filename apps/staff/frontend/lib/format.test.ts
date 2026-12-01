@@ -183,6 +183,8 @@ describe('hoursSummary (the «Hours» column of Schedules)', () => {
       'Thu 9:00–18:00 (13:00–14:00)',
       'Fri 9:00–18:00',
     ]);
+    // Tuesday off between two mornings: never «Mon–Wed».
+    expect(hoursSummary([day(2, '09:00', '14:00'), day(0, '09:00', '14:00')], short, 'es')).toEqual(['Mon 9:00–14:00', 'Wed 9:00–14:00']);
   });
 
   it('a week without working days is a dash', () => {
