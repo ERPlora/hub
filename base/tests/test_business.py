@@ -54,6 +54,29 @@ def test_a_currency_that_has_no_cents_says_so():
 
 
 @pytest.mark.parametrize(
+    ("currency", "language", "symbol"),
+    [
+        ("EUR", "es", "€"),
+        ("EUR", "en", "€"),
+        ("USD", "en", "$"),
+        ("GBP", "en", "£"),
+        ("JPY", "en", "¥"),
+        ("USD", "es", "US$"),
+        ("PLN", "en", "PLN"),
+        ("RON", "es", "RON"),
+    ],
+)
+def test_the_symbol_of_a_currency_is_the_one_cldr_writes_in_the_language(currency, language, symbol):
+    # The paper carries it for the device to put beside each amount; without a narrower one, CLDR's is the code.
+    assert business.currency_symbol(currency, language) == symbol
+
+
+def test_the_symbol_reads_the_language_as_django_writes_it_and_english_for_one_cldr_does_not_know():
+    assert business.currency_symbol("USD", "es-es") == "US$"
+    assert business.currency_symbol("GBP", "xx") == "£"
+
+
+@pytest.mark.parametrize(
     ("language", "country", "currency", "spoken"),
     [
         ("es", "España", "EUR · Euro", "Español"),

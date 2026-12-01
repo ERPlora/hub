@@ -7,11 +7,11 @@
 //
 // Only Meta is played, at its two ends:
 // - its dialog (`https://www.facebook.com/<version>/dialog/oauth`), served by the browser's route: as Meta's window
-//   does, it posts the account and the number chosen (`WA_EMBEDDED_SIGNUP`, from facebook.com's origin) to the Hub's
-//   page and sends the window to the dialog's `redirect_uri` with a code and the Hub's `state` (or Meta's refusal);
-// - its Graph API, which erplora.com calls in door 11 to exchange the code: the run's Graph (whatsapp-graph.ts, alive for
-//   the whole run and awaited with `metaGraph()`), which answers as Meta does in erplora.com's own
-//   whatsapp/tests/test_internal_connect.py and keeps every call erplora.com made.
+//   opened without Facebook's SDK does, it posts nothing to the Hub's page and only sends the window to the dialog's
+//   `redirect_uri` with a code and the Hub's `state` (or Meta's refusal);
+// - its Graph API, which erplora.com calls in door 11 to exchange the code and ask which account and number were
+//   chosen: the run's Graph (whatsapp-graph.ts, alive for the whole run and awaited with `metaGraph()`), which answers
+//   as Meta does in erplora.com's own whatsapp/tests/test_internal_connect.py and keeps every call erplora.com made.
 // Besides those two, erplora.com runs as whatsapp-helpers.ts's header says, the same for every WhatsApp spec.
 //
 // F01: not connected, Settings offers «Connect WhatsApp»; the window brings the code back and the number is connected,
@@ -23,7 +23,7 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { A, login, SAAS, shown } from './helpers';
 import { capturedAtSizes, FLOW_VIEWPORTS, settled } from './service-helpers';
-import { BUSINESS_ID, CODE, EXPIRED_CODE, type GraphCall, NUMBER_ID, SHOWN_NAME, WABA_ID } from './whatsapp-graph-answers';
+import { CODE, EXPIRED_CODE, type GraphCall, NUMBER_ID, SHOWN_NAME, WABA_ID } from './whatsapp-graph-answers';
 import type { GraphThread } from './whatsapp-graph-thread';
 import { cleanUp, metaGraph, pushChannel, restorePhoto, seedErplora } from './whatsapp-helpers';
 
@@ -31,10 +31,9 @@ const TASK = 'FIX-HUB-WHATSAPP-INBOX-LOCAL-HTTP-RETURN-PAGE-REFUSED';
 const RETURN_PAGE = `${SAAS}/whatsapp/return`;
 const SHOWN_NUMBER = '+34910000101';
 
-/** How Meta's window ends: what it posts from facebook.com meanwhile (`session`, its `event` and `data`) and what it
- *  sends back to the return page besides the Hub's state (`back`: a code, or Meta's refusal). */
+/** How Meta's window ends: what it sends back to the return page besides the Hub's state (`back`: a code, or Meta's
+ *  refusal). */
 interface MetaEnd {
-  session?: { event: string; data: Record<string, string> };
   back: Record<string, string>;
 }
 
@@ -47,20 +46,14 @@ async function playMeta(context: BrowserContext, end: MetaEnd, dialogs: URL[]): 
     const back = new URL(asked.searchParams.get('redirect_uri') ?? '');
     for (const [key, value] of Object.entries(end.back)) back.searchParams.set(key, value);
     back.searchParams.set('state', asked.searchParams.get('state') ?? '');
-    const session = end.session ? JSON.stringify({ type: 'WA_EMBEDDED_SIGNUP', ...end.session }) : null;
     await route.fulfill({
       status: 200,
       contentType: 'text/html',
-      body: `<!doctype html><title>Meta</title><script>
-const session = ${JSON.stringify(session)};
-if (session && window.opener) window.opener.postMessage(session, ${JSON.stringify(A)});
-location.replace(${JSON.stringify(back.toString())});
-</script>`,
+      body: `<!doctype html><title>Meta</title><script>location.replace(${JSON.stringify(back.toString())});</script>`,
     });
   });
 }
 
-const FINISHED = { event: 'FINISH', data: { waba_id: WABA_ID, phone_number_id: NUMBER_ID, business_id: BUSINESS_ID } };
 const number = (page: Page) => shown(page).locator('[data-testid=whatsapp-inbox-number]');
 const connectButton = (page: Page) => number(page).locator('[data-testid=whatsapp-inbox-number-connect]');
 
@@ -131,7 +124,7 @@ test('WHATSAPP_INBOX-F01: «Connect WhatsApp» opens Meta’s window, erplora.co
   });
 
   const dialogs: URL[] = [];
-  await playMeta(context, { session: FINISHED, back: { code: CODE } }, dialogs);
+  await playMeta(context, { back: { code: CODE } }, dialogs);
   const connected = page.waitForResponse((response) => response.url().endsWith('/api/whatsapp_inbox/channel/connect'));
   await pressAndFinish(page, 'Connect WhatsApp');
 
@@ -151,7 +144,10 @@ test('WHATSAPP_INBOX-F01: «Connect WhatsApp» opens Meta’s window, erplora.co
   });
   const exchange = (await graphCalls()).find((call) => call.path === '/oauth/access_token');
   expect(exchange?.query).toMatchObject({ code: CODE, redirect_uri: RETURN_PAGE });
-  expect((await graphCalls()).map((call) => `${call.method} ${call.path}`)).toContain(`POST /${NUMBER_ID}/register`);
+  // Meta's window said nothing of the account: erplora.com asked Meta which account and number were chosen.
+  expect((await graphCalls()).map((call) => `${call.method} ${call.path}`)).toEqual(
+    expect.arrayContaining(['GET /debug_token', `GET /${WABA_ID}/phone_numbers`, `GET /${NUMBER_ID}`, `POST /${NUMBER_ID}/register`]),
+  );
 
   // «Your number» says it at once, without reloading.
   await expect(number(page).locator('[data-testid=whatsapp-inbox-number-done]')).toHaveText(
@@ -191,7 +187,7 @@ test('WHATSAPP_INBOX-F01: an expired code is Meta’s refusal, said through erpl
   pushChannel({ status: 'not_connected' });
   await openSettings(page);
 
-  await playMeta(context, { session: FINISHED, back: { code: EXPIRED_CODE } }, []);
+  await playMeta(context, { back: { code: EXPIRED_CODE } }, []);
   const refused = page.waitForResponse((response) => response.url().endsWith('/api/whatsapp_inbox/channel/connect'));
   await pressAndFinish(page, 'Connect WhatsApp');
 
@@ -225,7 +221,7 @@ test('WHATSAPP_INBOX-F02: the inbox’s notice leads to «Reconnect», which ope
     await expect(connectButton(p)).toBeVisible();
   });
 
-  await playMeta(context, { session: FINISHED, back: { code: CODE } }, []);
+  await playMeta(context, { back: { code: CODE } }, []);
   const connected = page.waitForResponse((response) => response.url().endsWith('/api/whatsapp_inbox/channel/connect'));
   await pressAndFinish(page, 'Reconnect');
 

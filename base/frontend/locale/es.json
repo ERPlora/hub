@@ -1486,7 +1486,7 @@
           "notify": "Avisar",
           "open": "Abrir",
           "park": "Aparcar",
-          "pin_remove": "Quitar",
+          "pin_remove": "Retirar el PIN",
           "place": "Apartar",
           "preferences_set": "Cambiar",
           "prepare": "Preparar la conexión",
@@ -1611,6 +1611,11 @@
             },
             "movement": {
               "add": "Registrar movimiento"
+            }
+          },
+          "reservation": {
+            "waitlist": {
+              "create": "Añadir a la lista de espera"
             }
           },
           "schedule": {

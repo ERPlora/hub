@@ -6,7 +6,6 @@ import uuid
 from django.db import IntegrityError
 from django.template.loader import render_to_string
 from django.utils import timezone, translation
-from babel.numbers import get_currency_precision
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload, OperationError
@@ -24,7 +23,7 @@ from apps.printing.queries.waiting import waits_for_device
 from apps.printing.schemas.jobs import JobCreateIn, JobCreateOut, PrinterTestOut
 from apps.printing.schemas.printers import PrinterRefIn
 from base import operations as platform
-from base.business import business_zone
+from base.business import business_zone, currency_decimals, currency_symbol
 from apps.printing.services.writes import _queued
 
 TEST_INACTIVE = _("That printer is inactive: activate it to test it.")
@@ -47,14 +46,17 @@ def _given_printer(ref: str, paper: str) -> Printer:
 
 def _stamped(ctx: OperationContext, data: JobCreateIn) -> dict:
     """The document with the envelope the paper needs when the caller left it out: its language (the
-    caller's) and, but on a generic document (which prints every key), its money scale: the decimals of the
-    caller's currency or, when it does not say, of the business's."""
+    caller's) and, but on a generic document (which prints every key), its money: the decimals and the symbol
+    (as the caller's language writes it) of the caller's currency or, when it does not say, of the business's."""
     document = dict(data.document)
     if data.format != PrintJob.Format.RECEIPT:
         return document
     document.setdefault("locale", ctx.language)
-    if data.document_type != "generic" and "decimals" not in document:
-        document["decimals"] = get_currency_precision(data.currency or platform.business_currency(ctx.scope))
+    if data.document_type == "generic" or {"decimals", "currency_symbol"} <= document.keys():
+        return document
+    currency = data.currency or platform.business_currency(ctx.scope)
+    document.setdefault("decimals", currency_decimals(currency))
+    document.setdefault("currency_symbol", currency_symbol(currency, ctx.language))
     return document
 
 

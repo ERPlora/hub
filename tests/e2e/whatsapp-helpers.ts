@@ -53,7 +53,7 @@ import { WORKER_START_TIMEOUT_MS } from './global-setup';
 import { ARTIFACTS, capture, HUB_DIR, psql, REPO_DIR, SAAS } from './helpers';
 import { capturedAtSizes, FLOW_VIEWPORTS, noHorizontalScroll, settled } from './service-helpers';
 import { STACK } from './stack';
-import { BUSINESS_ID, GRAPH_PORT_OFFSET, META_APP, NUMBER_ID, PROBE_CODE, WABA_ID } from './whatsapp-graph-answers';
+import { GRAPH_PORT_OFFSET, META_APP, NUMBER_ID, PROBE_CODE, WABA_ID } from './whatsapp-graph-answers';
 import { configProblem, type DoorAnswer, type ErploraRun, graphProblem } from './whatsapp-graph-erplora';
 import { type GraphThread, startGraphThread } from './whatsapp-graph-thread';
 import { messageIds, type Push, pushProblem } from './whatsapp-pushes';
@@ -274,8 +274,7 @@ async function proveErplora(started: GraphThread): Promise<void> {
   const config = configProblem(await door('config', { hub: 'a' }), GRAPH_RUN);
   if (config) throw new Error(config);
   const before = await started.seen();
-  const window = { code: PROBE_CODE, event: 'FINISH', waba_id: WABA_ID, phone_number_id: NUMBER_ID, business_id: BUSINESS_ID };
-  const answer = await door('connect', { hub: 'a', ...window });
+  const answer = await door('connect', { hub: 'a', code: PROBE_CODE });
   const after = await started.seen();
   const seen = { calls: after.calls.slice(before.calls.length), tunnels: after.tunnels.slice(before.tunnels.length) };
   const problem = graphProblem(answer, seen, GRAPH_RUN);
