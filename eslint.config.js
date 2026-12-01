@@ -52,6 +52,11 @@ export default [
     rules: { 'no-restricted-syntax': ['error', cutTime] },
   },
   {
+    // The same cut written in a template, where `no-restricted-syntax` does not look.
+    files: SCREENS.map((glob) => glob.replace('{ts,vue}', 'vue')),
+    rules: { 'vue/no-restricted-syntax': ['error', cutTime] },
+  },
+  {
     // Functions small enough for a person to follow. What already broke a limit when it came in is in
     // eslint-suppressions.json, and `eslint` fails when one of those suppressions is no longer needed.
     rules: {
