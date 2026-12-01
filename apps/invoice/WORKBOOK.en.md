@@ -352,15 +352,16 @@ without the tax ID (it stays in the application's log), so that it never stays "
 Involved: SALE-F04, CUSTOMER-F17
 
 ### INVOICE-F03 Issue an invoice by hand
-<!-- from WORKBOOK.md sha256:8eca069000b3 -->
+<!-- from WORKBOOK.md sha256:99e4c3732d21 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Invoices, New manual invoice
 Steps:
 1. In **Invoices**, tap **+**: "New manual invoice" opens.
-2. Choose the "Series" (the active ones of the year that issue invoices, F1, or tickets, F2, and always
-   "FACT" and "TICKET" even if the year has not opened them yet; it starts at the default one or at
-   "FACT").
+2. Choose the "Series": each series that issues invoices, F1, or tickets, F2, appears once, with the name of its
+   latest year and while that row is active, even if the new year has not opened it yet (it opens by itself with its
+   first invoice, with the name, type and format of last year's); "FACT" and "TICKET" appear even if the business
+   does not have them yet. It starts at the year's default one or at "FACT".
 3. Leave the "Date" on today or choose an earlier day, and set the "Due date" if the invoice is paid later on.
 4. If you want, look the customer up in Customers: it fills in name, tax ID, address and country. Type or correct
    "Customer", "Customer tax ID", "Address" and "Notes".

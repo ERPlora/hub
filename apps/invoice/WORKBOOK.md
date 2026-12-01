@@ -342,8 +342,10 @@ Actor: empleado, responsable, administrador
 Pantalla: Facturas, Nueva factura manual
 Pasos:
 1. En **Facturas**, pulsa **+**: se abre «Nueva factura manual».
-2. Elige la «Serie» (las activas del año que emiten facturas, F1, o tiques, F2, y siempre «FACT» y «TICKET»
-   aunque el año aún no las haya abierto; empieza en la predeterminada o en «FACT»).
+2. Elige la «Serie»: cada serie que emite facturas, F1, o tiques, F2, sale una vez, con el nombre de su último año y
+   mientras esa fila esté activa, aunque el año nuevo aún no la haya abierto (se abre sola con su primera factura, con
+   el nombre, el tipo y el formato de la del año anterior); «FACT» y «TICKET» salen aunque el negocio aún no las
+   tenga. Empieza en la predeterminada del año o en «FACT».
 3. Deja la «Fecha» en hoy o elige un día anterior, y pon el «Vencimiento» si la factura se paga más adelante.
 4. Si quieres, busca al cliente en Clientes: rellena nombre, NIF, dirección y país. Escribe o corrige «Cliente»,
    «NIF cliente», «Dirección» y «Notas».
