@@ -201,7 +201,7 @@ def test_a_step_needs_its_action():
 
 def test_step_ids_are_unique_and_well_formed():
     assert errors(schemas.flows.CreateIn, {"name": "A", "steps": [COMMAND, COMMAND]}) == {
-        "steps": "Value error, Two steps have the id «s1»."
+        "steps": "Value error, Steps 1 and 2 have the same id."
     }
     assert "steps.0.command.id" in errors(
         schemas.flows.CreateIn, {"name": "A", "steps": [COMMAND | {"id": "Step 1"}]}
@@ -214,7 +214,7 @@ def test_a_step_reads_only_what_an_earlier_step_left():
         COMMAND | {"id": "s2"},
     ]
     assert errors(schemas.flows.CreateIn, {"name": "A", "steps": later}) == {
-        "steps": "Value error, Step 1 reads «steps.s2.id», which no earlier step leaves."
+        "steps": "Value error, Step 1 reads “2. Create a task › Id”, which no earlier step leaves."
     }
     after_a_condition = [
         {"id": "s1", "kind": "condition", "when": {"input.total": {"gt": 1}}},
@@ -232,7 +232,7 @@ def test_a_condition_compares_only_with_data_it_already_has():
         COMMAND | {"id": "s2"},
     ]
     assert errors(schemas.flows.CreateIn, {"name": "A", "steps": later}) == {
-        "steps": "Value error, Step 1 reads «steps.s2.total», which no earlier step leaves."
+        "steps": "Value error, Step 1 reads “2. Create a task › Total”, which no earlier step leaves."
     }
     earlier = [
         COMMAND,
@@ -247,7 +247,7 @@ def test_a_template_reads_only_paths():
         {"name": "A", "steps": [COMMAND | {"params": {"title": "Hi {{foo}}"}}]},
     )
     assert found == {
-        "steps": "Value error, Step 1 reads «foo», which is no data of this automation."
+        "steps": "Value error, Step 1 reads “foo”, which is no data of this automation."
     }
 
 
@@ -275,7 +275,7 @@ def test_document_problems_is_what_an_update_checks_too():
     problems = schemas.steps.document_problems(
         [schemas.steps.CommandStep.model_validate(COMMAND | {"params": {"title": "steps.s9.id"}})]
     )
-    assert problems == ["Step 1 reads «steps.s9.id», which no earlier step leaves."]
+    assert problems == ["Step 1 reads “Id”, which no earlier step leaves."]
 
 
 # The assistant's draft: narrower than what a person builds
@@ -362,7 +362,7 @@ def test_a_draft_reads_only_what_its_earlier_steps_leave():
     # The same check as a person's document.
     later = [COMMAND | {"params": {"title": "steps.s2.id"}}, COMMAND | {"id": "s2"}]
     found = errors(schemas.drafts.DraftProposeIn, {"name": "A", "definition": {"steps": later}, "notes": []})
-    assert found == {"definition.steps": "Value error, Step 1 reads «steps.s2.id», which no earlier step leaves."}
+    assert found == {"definition.steps": "Value error, Step 1 reads “2. Create a task › Id”, which no earlier step leaves."}
 
 
 def test_a_step_the_hub_does_not_have_is_refused():
@@ -407,7 +407,7 @@ def test_an_assistant_step_without_its_task_or_out_of_bounds_is_refused(more, fi
 def test_an_assistant_step_never_hands_a_secret_to_the_assistant():
     # What the step asks reaches the model, so a secret is never written in it.
     found = errors(schemas.flows.CreateIn, {"steps": [ASSISTANT | {"prompt": "Use {{secret.STRIPE_KEY}}"}]})
-    assert found == {"steps": "Value error, Step 1 reads «secret.STRIPE_KEY»: a secret or the call's key only go in «Call another system»."}
+    assert found == {"steps": "Value error, Step 1 reads “Secret “STRIPE_KEY””: a secret or the call's key only go in “Call another system”."}
 
 
 def test_what_the_assistant_answered_is_read_by_the_steps_after_it():

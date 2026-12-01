@@ -319,7 +319,7 @@ def waiting_change(worker, flow, name="task__task__create"):
     return ran, Question.objects.get(run_id=ran.id)
 
 
-@pytest.mark.parametrize(("language", "label"), [("en", "«Create a task»"), ("es", "«Crear una tarea»")])
+@pytest.mark.parametrize(("language", "label"), [("en", "“Create a task”"), ("es", "«Crear una tarea»")])
 def test_a_yes_to_a_change_no_longer_granted_names_it_as_the_history_does(gateway, clock, worker, language, label):
     clock(NOON)
     worker.gateway = gateway
@@ -345,7 +345,7 @@ def test_the_history_names_the_change_no_longer_granted_in_the_reader_s_language
     worker.request("flow.question.answer", {"id": str(question.id), "approve": True})
     assert "«Crear una tarea»" in FlowRun.objects.get(pk=ran.id).error_message
     [row] = run("flow.run.list", {"flow_id": str(flow.id)}, ctx_for(language="en")).rows
-    assert row.error_message == "«Create a task» is no longer allowed or available, so the assistant's change was not made."
+    assert row.error_message == "“Create a task” is no longer allowed or available, so the assistant's change was not made."
 
 
 def test_a_yes_to_a_change_whose_action_no_longer_exists_says_so_with_no_technical_name(gateway, clock, worker):
@@ -364,7 +364,7 @@ def test_a_yes_to_a_change_whose_action_no_longer_exists_says_so_with_no_technic
     assert failed.error_message == "Esa acción ya no está permitida o disponible, así que el cambio del asistente no se ha hecho."
 
 
-@pytest.mark.parametrize(("language", "label"), [("en", "«Delete · Customers (tag)»"), ("es", "«Borrar · Clientes (tag)»")])
+@pytest.mark.parametrize(("language", "label"), [("en", "“Delete · Customers (tag)”"), ("es", "«Borrar · Clientes (tag)»")])
 def test_an_action_with_no_words_of_its_own_is_named_by_its_verb_app_and_thing(language, label):
     # What the History says of it (``actionLabel`` of frontend/lib/phrasing.ts), never its id.
     with translation.override(language):
@@ -395,6 +395,30 @@ def test_a_no_to_the_assistants_change_does_nothing_and_cancels_the_run(gateway,
     answered = worker.request("flow.question.answer", {"id": str(question.id), "approve": False})
     assert answered.status == FlowRun.Status.CANCELLED
     assert Task.objects.count() == 0
+
+
+def test_a_list_the_model_writes_as_text_is_the_list_the_question_shows_and_the_change_saves(gateway, clock, worker):
+    clock(NOON)
+    flow = manual([step()])
+    gateway.reply(CHAT, json=wants("task__task__create", {"title": "Call Ana", "tags": '["urgent"]'}))
+    gateway.reply(CHAT, json=said("Done"))
+    ran = start(worker, flow)
+    worker()
+    question = Question.objects.get(run_id=ran.id)
+    assert sends(question) == {"title": "Call Ana", "tags": ["urgent"]}
+    worker.request("flow.question.answer", {"id": str(question.id), "approve": True})
+    worker()
+    assert Task.objects.get().tags == ["urgent"]
+
+
+def test_on_its_own_a_list_the_model_writes_as_text_is_saved_as_the_list(gateway, clock, worker):
+    clock(NOON)
+    flow = manual([step(mode="auto")])
+    gateway.reply(CHAT, json=wants("task__task__create", {"title": "Call Ana", "tags": '["urgent"]'}))
+    gateway.reply(CHAT, json=said("Done"))
+    start(worker, flow)
+    worker()
+    assert Task.objects.get().tags == ["urgent"]
 
 
 def test_on_its_own_it_does_the_change_as_the_automation_and_goes_on(gateway, clock, worker):

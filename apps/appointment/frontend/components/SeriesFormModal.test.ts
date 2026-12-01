@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { pick, picked } from '../../../../base/frontend/__tests__/date-time-fields';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
 import CustomerSearch from '../../../customer/frontend/components/CustomerSearch.vue';
-import type { RecurringOut } from '../operations';
+import type { RecurringOut } from '../operations/series';
 import { click, ionValue, mountAppointment, page, settle } from '../__tests__/mount-appointment';
 import SeriesFormModal from './SeriesFormModal.vue';
 
@@ -69,7 +69,7 @@ describe('SeriesFormModal: New repeating appointment', () => {
     s.answerBy({
       '/api/service/services/for_sale': [200, page([{ id: 'cut', name: 'Haircut', price: 2000, duration_minutes: 30, is_bookable: true }])],
       '/api/staff/members': [200, page([{ id: 's1', full_name: 'Ana López' }])],
-      '/api/service/assignments/eligible': [200, page([{ member_id: 's1', full_name: 'Ana López', color: '', booking_buffer: 0, custom_duration: 45, custom_price: null, is_primary: true, duration: 45, price: 2000 }])],
+      '/api/service/assignments/eligible': [200, page([{ member_id: 's1', full_name: 'Ana López', color: '', custom_duration: 45, custom_price: null, is_primary: true, duration: 45, price: 2000 }])],
     });
     await (s.combo('series-form-service-add').props('search') as (q: string) => Promise<unknown>)('');
     s.combo('series-form-service-add').vm.$emit('update:modelValue', { id: 'cut', label: 'Haircut' });
@@ -128,7 +128,7 @@ describe('SeriesFormModal: New repeating appointment', () => {
     await pick(s.field('start_date'), '2026-10-19');
     await pick(s.field('time'), '16:00');
     await pick(s.field('end_date'), '2026-12-21');
-    expect(fields.map((field) => field.value)).toEqual(['10/19/2026', expect.stringMatching(/^04:00\sPM$/), '12/21/2026']);
+    expect(fields.map((field) => field.value)).toEqual(['10/19/2026', expect.stringMatching(/^4:00\sPM$/), '12/21/2026']);
     await pick(s.field('end_date'), '');
     expect(picked(s.field('end_date'))).toBe('');
   });

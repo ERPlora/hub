@@ -357,7 +357,7 @@ if erplora.com no longer keeps it, the tab says so.
 Involved: erplora.com (keeps the attachments)
 
 ### WHATSAPP_INBOX-F07 Assign a conversation to someone on the team
-<!-- from WORKBOOK.md sha256:f148b8b5ea5c -->
+<!-- from WORKBOOK.md sha256:0bbcb1030fcf -->
 Status: done
 Actor: employee (to themselves), manager, administrator, owner
 Screen: Inbox
@@ -366,7 +366,9 @@ Steps:
 2. Press **Assign to me**, or choose someone on the team in **Assigned to** (manager, administrator and owner
    only), or **Remove assignment**.
 3. The list and the panel show the assignment, on every open screen.
-In: to whom: to me, to a person on the team or to nobody.
+In: to whom: to me, to a person on the team or to nobody. Each person shows by their name in My profile or, without
+it, their account's, or, if they have none, by what goes before the @ of their e-mail, never the whole e-mail; they
+are sorted, searched and assigned by that name, also from the assistant.
 Out: the conversation is assigned; notice `whatsapp_inbox.conversation.assigned`.
 If it fails: whoever cannot assign to others (the employee) never takes a conversation away from someone else: "This
 conversation is already with Ana.", also if it was assigned to them an instant before; nor can they assign it to
@@ -1046,13 +1048,14 @@ If it fails: the reason inside the panel; the status does not change.
 Involved: no other app
 
 ### WHATSAPP_INBOX-F36 Leave an internal note
-<!-- from WORKBOOK.md sha256:ac78ca728f84 -->
+<!-- from WORKBOOK.md sha256:534769ed33f1 -->
 Status: done
 Actor: employee, manager, administrator, owner
 Screen: Inbox
 Steps:
 1. In the panel, tab **Internal note**: write and press **Add note**.
-2. The note shows in the thread, in yellow, with its author and its time; the customer never sees it.
+2. The note shows in the thread, in yellow, with its author (by the name the rest of the Hub calls them by, never
+   their e-mail) and its time; the customer never sees it.
 3. Whoever wrote it, the manager, the administrator and the owner can **Delete** it.
 In: the note's text.
 Out: notice `whatsapp_inbox.note.added` / `whatsapp_inbox.note.deleted`.

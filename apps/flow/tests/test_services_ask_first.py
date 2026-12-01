@@ -94,7 +94,7 @@ def test_on_its_own_it_may_not_be_given_a_cancellation():
         run("flow.flow.create", document(assistant(mode="auto")))
     assert refused.value.code == "flow.high_risk"
     assert refused.value.fields == {
-        "steps.0.tools": "«reservation.reservation.cancel» needs a person's yes first: choose «Ask me first»."
+        "steps.0.tools": "“Cancel a reservation” needs a person's yes first: choose “Ask me first”."
     }
 
 
@@ -216,7 +216,7 @@ def test_a_yes_from_someone_who_may_not_cancel_is_refused_and_the_question_waits
     with pytest.raises(PermissionDenied) as refused:
         worker.request("flow.question.answer", {"id": str(question.id), "approve": True}, ctx_for(permissions=MAY_NOT_CANCEL))
     assert refused.value.code == "flow.approval_beyond_you"
-    assert refused.value.message == "Only someone who may do it themselves can say yes to «Cancel a reservation»."
+    assert refused.value.message == "Only someone who may do it themselves can say yes to “Cancel a reservation”."
     assert status_of(booked) == "pending"
     assert Question.objects.get(pk=question.id).status == Question.Status.PENDING
     assert FlowRun.objects.get(pk=ran.id).status == FlowRun.Status.ASKING

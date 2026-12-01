@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from django.db.models import Max
+from django.db.models import Max, QuerySet
 from django.http import HttpRequest
 from django.utils import timezone
 from django.utils.translation import gettext
@@ -11,6 +11,7 @@ from live.errors import NotFound
 from live.operations import AI, INTERNAL, operation
 
 from base import access
+from base.models import Hub
 from base.models.sessions import SessionOwner
 from base.models.access import TrustedDevice
 from base.permissions import ADMINISTER_HUB, VIEW_HOME
@@ -43,6 +44,48 @@ def device_of_entry(request: HttpRequest) -> TrustedDevice | None:
     if token:
         return TrustedDevice.objects.filter(token_digest=access.token_digest(token)).first()
     return device_of(request)
+
+
+def device_cap(slug: str) -> int | None:
+    """How many devices at a time the business's plan covers (``plan.max_devices`` of the SaaS's photo), or ``None``
+    when it sets no cap (0 or none)."""
+    hub = Hub.objects.filter(slug=slug).first()
+    plan = (hub.state or {}).get("plan") if hub is not None and isinstance(hub.state, dict) else None
+    cap = plan.get("max_devices") if isinstance(plan, dict) else None
+    return cap if isinstance(cap, int) and cap >= 1 else None
+
+
+def sessions_past_the_cap(slug: str, device_id) -> QuerySet[SessionOwner]:
+    """The live sessions on this host that an entry on the device ``device_id`` ends to keep within the plan's cap
+    (``None``: a browser the hub does not know yet): those of every other device past the ``cap - 1`` most recently
+    entered. A session with no device (from before the rule) never counts as a kept one; ERPlora's support's is no
+    device of the business and stays. None without a cap."""
+    cap = device_cap(slug)
+    if cap is None:
+        return SessionOwner.objects.none()
+    others = SessionOwner.objects.filter(host=slug, session__expire_date__gt=timezone.now()).exclude(
+        credential=SessionOwner.Credential.SUPPORT
+    )
+    if device_id is not None:
+        others = others.exclude(device_id=device_id)
+    latest = (
+        others.exclude(device_id=None).values("device_id").annotate(opened=Max("created_at")).order_by("-opened")
+    )
+    kept = [row["device_id"] for row in latest[: cap - 1]]
+    return others.exclude(device_id__in=kept) if kept else others
+
+
+def left_out_by_an_entry(slug: str, device: TrustedDevice | None) -> list[TrustedDevice]:
+    """The hub's devices an entry on ``device`` would sign out (:func:`sessions_past_the_cap`), the one entered on
+    longest ago first."""
+    ending = sessions_past_the_cap(slug, device.pk if device is not None else None).exclude(device_id=None)
+    return list(TrustedDevice.objects.filter(pk__in=set(ending.values_list("device_id", flat=True))).order_by("last_entry_at"))
+
+
+def ended_by_the_device_limit():
+    """The ids of the hub's devices whose sessions another device's entry ended, because the plan covers no more
+    devices at a time, and that nobody has entered on since: they do nothing until someone enters on them again."""
+    return TrustedDevice.objects.filter(ended_reason=TrustedDevice.EndedReason.DEVICE_LIMIT).values_list("pk", flat=True)
 
 
 @operation(

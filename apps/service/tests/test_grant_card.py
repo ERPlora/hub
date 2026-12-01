@@ -1,5 +1,5 @@
 """The assistant's card for a voucher granted (``service.grant.create``, SERVICE-F14): the voucher, whose it is and the
-sale that charged it (then its line), first. A normal card's line shows only its first three data, in the form's order:
+sale that charged it (then its line), first. A normal card's line said only its first three data, in the form's order:
 «Crear en Servicios: Bono 10 lavados · Lucía Fernández QA · 85,00 €» had no sale (hub#2347)."""
 
 import dataclasses
@@ -7,7 +7,7 @@ import json
 
 from live.operations import get
 
-from apps.sale.models import SaleLine
+from apps.sale.models.sales import SaleLine
 from base import assistant
 from base.tests.test_assistant_card_values_references import AN_ID
 

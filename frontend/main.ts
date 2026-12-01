@@ -28,12 +28,11 @@ import { installErrorReport } from '../base/frontend/lib/error-report';
 import { approvalPass } from '../base/frontend/lib/approval';
 import { hubAssistant } from '../base/frontend/lib/assistant-hub';
 import { reloadOrForgetGone } from '../base/frontend/lib/change-business';
-import { type HubHome, readJsonBlock } from '../base/frontend/lib/home';
+import { type HubHome, readJsonBlock } from '../base/frontend/lib/embedded';
 import { openReportProblem } from '../base/frontend/lib/report-problem';
 import { shellSidebar, SIDEBAR } from '../base/frontend/lib/sidebar';
 import { beforeSignOut } from '../base/frontend/lib/sign-out';
 import { OPERATION_ROUTES } from './generated/operation-routes';
-import './icon-buttons.css';
 
 /**
  * base's pieces of the chrome: the assistant's sparkles at the end of the topbar, «Upgrade plan» and «Manage on

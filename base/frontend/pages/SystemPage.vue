@@ -1,12 +1,13 @@
 <script setup lang="ts">
 // System is for whoever runs the business: the app gate says «No access» to anyone else before this page mounts.
 // Below «Usage and plan» go the cards the apps that are on put there. The old `#backups` lands on Settings › Data.
-import { AppPage, type ShellTab } from '@erplora/ui/shell';
+import { AppPage, nativeBridge, type ShellTab } from '@erplora/ui/shell';
 import { computed, watchEffect } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import FailedEvents from '../components/FailedEvents.vue';
 import SystemAppCards from '../components/SystemAppCards.vue';
+import SystemDeviceNotices from '../components/SystemDeviceNotices.vue';
 import SystemLog from '../components/SystemLog.vue';
 import SystemRelease from '../components/SystemRelease.vue';
 import SystemReleaseNotes from '../components/SystemReleaseNotes.vue';
@@ -17,6 +18,7 @@ import { BACKUPS_HASH, BACKUPS_TARGET, SYSTEM_TABS, type SystemTab, TAB_HASH, ta
 const { t } = useBaseI18n();
 const route = useRoute();
 const router = useRouter();
+const bridge = nativeBridge();
 
 const TAB_ICON: Record<SystemTab, string> = {
   usage: 'ion:speedometer-outline',
@@ -54,6 +56,10 @@ watchEffect(() => {
       class="system-tab"
     >
       <SystemUsage />
+      <SystemDeviceNotices
+        v-if="bridge"
+        :bridge="bridge"
+      />
       <SystemAppCards />
     </div>
     <section

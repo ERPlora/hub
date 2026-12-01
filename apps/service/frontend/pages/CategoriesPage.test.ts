@@ -6,7 +6,7 @@ import { ConfirmDialog, DataTable, EmptyState } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
-import type { CategoryOut } from '../operations';
+import type { CategoryOut } from '../operations/categories';
 import { EMPLOYEE, flush, MANAGER, type MountOptions, mountService, page } from '../__tests__/mount-service';
 import CategoryFormModal from '../components/CategoryFormModal.vue';
 import CategoriesPage from './CategoriesPage.vue';

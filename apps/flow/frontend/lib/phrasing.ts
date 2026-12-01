@@ -6,8 +6,13 @@
 // offered: hiding it would be a gap, naming it plainly is only cosmetic.
 import { formatTimeOfDay, type StatusPillTone } from '@erplora/ui/components';
 
-import type { CatalogOut, ClauseOut, LogEntry, RunStatus, Step, Trigger } from '../operations';
-import { callOrigin, delayParts, isPath, valueToParts } from './document';
+import type { CatalogOut } from '../operations/catalog';
+import type { Step, Trigger } from '../operations/document';
+import type { ClauseOut } from '../operations/dry_run';
+import type { RunStatus } from '../operations/fields';
+import type { LogEntry } from '../operations/runs';
+import { callOrigin, delayParts, valueToParts } from './document';
+import { isPath } from './paths';
 
 /** The translator the phrasing needs: `t` and `te` of the app, its language and the business's clock. */
 export interface Phrasing {
@@ -90,8 +95,15 @@ export function pathLabel(path: string, steps: readonly Step[], catalog: Catalog
   if (root === 'steps' && rest.length >= 2) {
     const index = steps.findIndex((step) => step.id === rest[0]);
     const step = steps[index];
-    if (!step || step.kind === 'condition' || step.kind === 'delay') return path;
-    const what = step.kind === 'http' || step.kind === 'ask' || step.kind === 'assistant' ? describeStep(step, steps, catalog, p) : actionLabel(step.operation, catalog, p);
+    // A step the automation no longer has (or one that leaves nothing): its datum alone.
+    if (!step || step.kind === 'condition' || step.kind === 'delay') return rest.slice(1).map((part) => fieldLabel(part, p)).join(' › ');
+    // A question or a request to the assistant is named by its kind: what it asks can run to paragraphs.
+    const what =
+      step.kind === 'command' || step.kind === 'query'
+        ? actionLabel(step.operation, catalog, p)
+        : step.kind === 'http'
+          ? describeStep(step, steps, catalog, p)
+          : p.t(`flow.steps.add.${step.kind}`);
     return `${index + 1}. ${what} › ${rest.slice(1).map((part) => fieldLabel(part, p)).join(' › ')}`;
   }
   return path;
@@ -137,6 +149,7 @@ function valueText(value: unknown, p: Phrasing): string {
   if (value === false) return p.t('flow.steps.no');
   if (Array.isArray(value)) return value.map((item) => valueText(item, p)).join(', ');
   if (value === null || value === undefined) return '—';
+  if (value === '') return p.t('flow.steps.empty');
   return typeof value === 'object' ? JSON.stringify(value) : String(value);
 }
 
@@ -149,6 +162,15 @@ export function describeClause(clause: Pick<ClauseOut, 'path' | 'op' | 'value'>,
   const named = (value: unknown): unknown => (isPath(value) ? pathLabel(String(value), steps, catalog, p) : value);
   const value = Array.isArray(clause.value) ? clause.value.map(named) : named(clause.value);
   return `${what} ${op} ${valueText(value, p)}`;
+}
+
+/** A step's own text (a question, what it asks the assistant) with each datum inserted in it named by its words, in
+ *  quotes («Customer › Name»), never by its path. */
+export function inWords(value: string | undefined, named: (path: string) => string, p: Phrasing): string {
+  return valueToParts(value)
+    .map((part) => (part.kind === 'field' ? quoted(named(part.path), p) : part.text))
+    .join('')
+    .trim();
 }
 
 /** What a step does, in one line (the card's title). */
@@ -164,19 +186,13 @@ export function describeStep(step: Step, steps: readonly Step[], catalog: Catalo
     const host = callHost(step.url);
     return host ? p.t('flow.steps.describe.http', { host }) : p.t('flow.steps.describe.noHttp');
   }
+  const named = (path: string): string => pathLabel(path, steps, catalog, p);
   if (step.kind === 'ask') {
-    // A datum in the question is named by its words («Amount»), never by its path.
-    const title = valueToParts(step.title)
-      .map((part) => (part.kind === 'field' ? quoted(pathLabel(part.path, steps, catalog, p), p) : part.text))
-      .join('')
-      .trim();
+    const title = inWords(step.title, named, p);
     return title ? p.t('flow.steps.describe.ask', { title }) : p.t('flow.steps.describe.noAsk');
   }
   if (step.kind === 'assistant') {
-    const prompt = valueToParts(step.prompt)
-      .map((part) => (part.kind === 'field' ? quoted(pathLabel(part.path, steps, catalog, p), p) : part.text))
-      .join('')
-      .trim();
+    const prompt = inWords(step.prompt, named, p);
     return prompt ? p.t('flow.steps.describe.assistant', { prompt }) : p.t('flow.steps.describe.noAssistant');
   }
   if (!step.operation) return p.t('flow.steps.noAction');
@@ -211,59 +227,4 @@ export function statePill(flow: { enabled: boolean; missing_grants: readonly str
   if (!flow.enabled) return { tone: 'neutral', label: p.t('flow.paused') };
   if (flow.missing_grants.length) return { tone: 'warning', label: p.t('flow.unfinished') };
   return { tone: 'success', label: p.t('flow.active') };
-}
-
-/** One line of a run's history, in words. */
-export function describeLog(entry: LogEntry, steps: readonly Step[], catalog: CatalogOut | null | undefined, p: Phrasing): string {
-  const action = entry.operation ? actionLabel(entry.operation, catalog, p) : '';
-  switch (entry.outcome) {
-    case 'done':
-      return p.t('flow.history.log.done', { action });
-    case 'found':
-      return p.t('flow.history.log.found', { n: entry.count ?? 1 });
-    case 'not_found':
-      return p.t('flow.history.log.not_found');
-    case 'passed':
-      return p.t('flow.history.log.passed');
-    case 'stopped':
-      return p.t('flow.history.log.stopped', {
-        clauses: (entry.failed ?? []).map((clause) => describeClause(clause, steps, catalog, p)).join('; '),
-      });
-    case 'waiting':
-      return p.t('flow.history.log.waiting', { date: formatDate(entry.until ?? entry.at, p.locale, p.timeZone) });
-    case 'waited':
-      return p.t('flow.history.log.waited', { duration: describeDuration(entry.seconds ?? 0, p) });
-    case 'resumed':
-      return p.t('flow.history.log.resumed');
-    case 'calling':
-      return p.t('flow.history.log.calling', { host: entry.host ?? '' });
-    case 'called':
-      return p.t('flow.history.log.called', { host: entry.host ?? '', status: entry.status ?? '' });
-    case 'asking':
-      return p.t('flow.history.log.asking', { who: p.t(`flow.ask.roles.${entry.role || 'admin'}`), date: formatDate(entry.until ?? entry.at, p.locale, p.timeZone) });
-    case 'answered': {
-      const said = p.t(entry.approved ? 'flow.history.log.answeredYes' : 'flow.history.log.answeredNo', { who: entry.by ?? '' });
-      return entry.note ? `${said}: ${quoted(entry.note, p)}` : said;
-    }
-    case 'expired':
-      return p.t('flow.history.log.expired');
-    case 'thinking':
-      return p.t('flow.history.log.thinking');
-    case 'assistant_used':
-      return p.t(entry.ok ? 'flow.history.log.assistantUsed' : 'flow.history.log.assistantRefused', { action });
-    case 'assistant_answered':
-      return p.t('flow.history.log.assistantAnswered', { text: entry.text ?? '' });
-    case 'assistant_proposed':
-      return p.t('flow.history.log.assistantProposed', { action, date: formatDate(entry.until ?? entry.at, p.locale, p.timeZone) });
-    case 'assistant_pinned_empty':
-      return p.t('flow.history.log.assistantPinnedEmpty', { action, fields: (entry.fields ?? []).map((name) => quoted(fieldLabel(name, p), p)).join(', ') });
-    case 'skipped':
-      return p.t('flow.history.log.skipped', {
-        clauses: (entry.failed ?? []).map((clause) => describeClause(clause, steps, catalog, p)).join('; '),
-      });
-    default: {
-      const failed = p.t('flow.history.log.failed', { action: action || entry.step, message: entry.error?.message ?? '' });
-      return entry.continued ? `${failed} ${p.t('flow.history.log.continued')}` : failed;
-    }
-  }
 }

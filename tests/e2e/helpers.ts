@@ -28,6 +28,7 @@ import {
 import { turnOffRecorded, turnOnRecording } from './apps-turned-on';
 import { movingInPage, repeatedTop } from './detectors';
 import { hubDatabases, plan } from './hub-databases';
+import { HELD_QUESTION, landedOrHeld, onToNext, sameAddress } from './landing';
 import { mailDirFrom, readMailCode } from './mail';
 import { withRetry } from './retry';
 import { STACK } from './stack';
@@ -458,15 +459,15 @@ export async function login(
               signedIn = true;
             }
           }
-          // Back from the SaaS: the hub's callback sends to `next`. In the hub already, the shell is up and the
-          // address final (checked below): waiting for `next` there waited for an address that might never come.
-          // The jump that cut `page.goto` short sends to its own `next`: back in the hub is all it gives.
-          await alongTheTrip(page, origin, trip, page.waitForURL(jumped ? inHub : target, { timeout }), {
+          // Back from the SaaS: the hub's callback sends to `next`, or holds the entry back (landing.ts). In the hub
+          // already, the shell is up and the address final (checked below): waiting for `next` there waited for an
+          // address that might never come. The jump that cut `page.goto` short sends to its own `next`: the hub is all.
+          await alongTheTrip(page, origin, trip, page.waitForURL(jumped ? inHub : landedOrHeld(target), { timeout }), {
             timedOut: () => `back from the SaaS, ${jumped ? 'the hub' : target} did not come within ${timeout} ms (at ${page.url()})`,
           });
         }
-        // In with the session that jump opened, wherever it landed: on to `next`.
-        if (jumped && !sameAddress(page.url(), target)) await page.goto(target);
+        // In with the session that jump opened, wherever it landed (an entry held back, entered anyway): on to `next`.
+        await onToNext(page, target, jumped);
       },
       {
         onRetry: (error) =>
@@ -489,9 +490,6 @@ export async function login(
     throw new Error(`login on ${origin}: landed on ${landed}, not on ${target}: the SPA's router took \`next\` elsewhere`);
   }
 }
-
-/** Whether two addresses are the same once written the same way (`http://a.localhost:8000` and `…:8000/`). */
-const sameAddress = (one: string, other: string): boolean => new URL(one).href === new URL(other).href;
 
 /** Playwright's error when another navigation commits before the one `page.goto` started: where that one went. */
 const INTERRUPTED = /is interrupted by another navigation to "([^"]+)"/;
@@ -614,8 +612,8 @@ function watchTrip(page: Page, origin: string): TripWatch {
 const isTimeout = (error: unknown): boolean => error instanceof Error && error.name === 'TimeoutError';
 
 /**
- * Waits for the hub at `origin` to mount its shell in `page` (`topbarApps` attached): `'hub'`. With `orSaas`, the
- * SaaS is an answer too, as soon as the page is there (`'saas'`: the hub's gate sent it there to sign in). It waits
+ * Waits for the hub at `origin` to mount its shell in `page` (`topbarApps` attached), or to ask before an entry
+ * (landing.ts): `'hub'`. With `orSaas`, the SaaS is an answer too, as soon as it is there (`'saas'`: sent to sign in). It waits
  * as long as the test has (`loginTimeout`), and fails at once on what says the shell is not coming: what `trip` saw, or
  * the page at an address that is neither this hub nor, with `orSaas`, the SaaS (Chrome's error page among them).
  *
@@ -646,7 +644,9 @@ async function shellOrSaas(
   page.on('framenavigated', followed);
   went(page.url());
   try {
-    const shell = topbarApps(page)
+    const shell = page
+      .locator(`${MY_APPS_DOOR}, ${HELD_QUESTION}`)
+      .first()
       .waitFor({ state: 'attached', timeout })
       .then(
         () => 'hub' as const,

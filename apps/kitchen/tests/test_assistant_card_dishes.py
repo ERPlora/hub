@@ -1,6 +1,6 @@
 """hub#2288: the card of a ticket made by hand says its dishes — each by the product of the catalogue, the name the
 person said or what to cook, then its note and how many —, never «2 items», and says them right after where it goes,
-because a normal card's line shows only its first three data (KITCHEN-F23)."""
+because a normal card's line is read from its start (KITCHEN-F23)."""
 
 import dataclasses
 

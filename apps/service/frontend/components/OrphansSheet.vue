@@ -8,7 +8,7 @@ import { InlineFeedback, StatusPill } from '@erplora/ui/components';
 import { useSheetList } from '../composables/useSheetList';
 import { useLocale, useT } from '../composables/useT';
 import { formatDate, formatMoney, useBusinessMoney } from '../lib/format';
-import type { OrphanOut } from '../operations';
+import type { OrphanOut } from '../operations/grants';
 import SheetModal from './SheetModal.vue';
 
 const open = defineModel<boolean>('open', { default: false });

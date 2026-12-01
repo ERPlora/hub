@@ -3,7 +3,9 @@
 // Before the first save there is nothing to allow yet, and it says so.
 import { describe, expect, it, vi } from 'vitest';
 
-import type { CatalogOut, FlowOut, Step } from '../operations';
+import type { CatalogOut } from '../operations/catalog';
+import type { Step } from '../operations/document';
+import type { FlowOut } from '../operations/flows';
 import { click, mountFlow, settle } from '../__tests__/mount-flow';
 import PermissionsPanel from './PermissionsPanel.vue';
 
@@ -58,7 +60,7 @@ describe('PermissionsPanel', () => {
   });
 
   it('a refusal is said in red, nothing changes', async () => {
-    const m = await setup(FLOW, STEPS, [422, { error: { code: 'invalid_payload', message: 'That action does not exist in this business: «x».' } }]);
+    const m = await setup(FLOW, STEPS, [422, { error: { code: 'invalid_payload', message: 'That action does not exist in this business: “x”.' } }]);
     await click(m.find('flow-perm-grantall').element);
     await settle();
     expect(m.find('flow-perm-error').text()).toContain('That action does not exist in this business');

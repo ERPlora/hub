@@ -183,7 +183,9 @@ class JobListIn(PageIn):
 class JobRefIn(Closed):
     job_id: UUID | None = Field(None, title=JOB, description="The job's id.", json_schema_extra=A_JOB)
     reference: _text(64, 1) | None = Field(
-        None, description="The number of its document (T-000123), when the id is not known: its newest job."
+        None,
+        description="The number of its document (T-000123), when the id is not known: its newest job.",
+        json_schema_extra={"name_of": "job_id"},
     )
 
     @model_validator(mode="after")
@@ -216,6 +218,10 @@ class UsageSummary(Schema):
     stalled: int = Field(
         description="Its jobs that have waited a minute or more with no device on to print them, as the bell counts "
         "them: those no device set up here prints, and those whose device gave no news in the last 90 s (off)."
+    )
+    signed_out: bool = Field(
+        description="A device set up for it lost its session because someone entered on another device and the plan "
+        "covers no more devices at a time: it prints nothing until someone enters on it again (not a device off)."
     )
 
 

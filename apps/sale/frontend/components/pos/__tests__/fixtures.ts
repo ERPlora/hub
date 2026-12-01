@@ -1,11 +1,14 @@
 // Fixtures of the till's tests: what the server answers (a product of Inventory, an open check with its
 // lines, a preview, the till settings, a page) and the browser's localStorage the test environment lacks.
 import type { SaleComboOut } from '../../../../../combo/frontend/operations';
-import type { CategoryOut, ProductOut } from '../../../../../inventory/frontend/operations';
+import type { CategoryOut } from '../../../../../inventory/frontend/operations/categories';
+import type { ProductOut } from '../../../../../inventory/frontend/operations/products';
 import { item as kitchenDish } from '../../../../../kitchen/frontend/__tests__/kitchen';
-import type { ItemOut, TicketOut } from '../../../../../kitchen/frontend/operations';
-import type { ServiceSaleOut } from '../../../../../service/frontend/operations';
-import type { OrderLineOut, OrderOut, OrderRow, PreviewOut, SettingsOut } from '../../../operations';
+import type { ItemOut, TicketOut } from '../../../../../kitchen/frontend/operations/tickets';
+import type { ServiceSaleOut } from '../../../../../service/frontend/operations/catalog';
+import type { PreviewOut } from '../../../operations/checkout';
+import type { OrderLineOut, OrderOut, OrderRow } from '../../../operations/orders';
+import type { SettingsOut } from '../../../operations/settings';
 
 export const product = (over: Partial<ProductOut> = {}): ProductOut => ({
   id: 'p1',
@@ -44,7 +47,6 @@ export const service = (over: Partial<ServiceSaleOut> = {}): ServiceSaleOut => (
   min_price: null,
   max_price: null,
   duration_minutes: 45,
-  buffer_before: 0,
   buffer_after: 0,
   is_bookable: true,
   allow_online_booking: true,

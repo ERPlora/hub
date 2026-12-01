@@ -1,7 +1,7 @@
 import { useCommand } from '@erplora/ui/sdk';
 
 import { withApproval } from '../../lib/approval';
-import type { OrderLineOut } from '../../operations';
+import type { OrderLineOut } from '../../operations/orders';
 import { useT } from '../useT';
 import { type CheckWrites, toast } from './useCheckWrites';
 import { useLineNote } from './useLineNote';

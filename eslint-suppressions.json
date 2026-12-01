@@ -1,7 +1,7 @@
 {
   "apps/appointment/frontend/components/DayGrid.vue": {
     "vue/max-lines-per-block": {
-      "count": 2
+      "count": 1
     }
   },
   "apps/appointment/frontend/components/SeriesFormModal.vue": {
@@ -129,14 +129,8 @@
     }
   },
   "apps/flow/frontend/lib/phrasing.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    },
     "max-params": {
-      "count": 4
+      "count": 3
     }
   },
   "apps/flow/frontend/lib/templates.ts": {
@@ -573,15 +567,25 @@
       "count": 1
     }
   },
-  "base/frontend/lib/home.ts": {
+  "base/frontend/lib/home-dates.ts": {
     "complexity": {
-      "count": 3
+      "count": 1
+    }
+  },
+  "base/frontend/lib/home-panels.ts": {
+    "complexity": {
+      "count": 1
     },
     "max-lines-per-function": {
       "count": 1
     },
     "max-params": {
       "count": 4
+    }
+  },
+  "base/frontend/lib/home.ts": {
+    "complexity": {
+      "count": 1
     }
   },
   "base/frontend/lib/office.ts": {
@@ -614,7 +618,7 @@
       "count": 2
     }
   },
-  "frontend/form-modal-field-names.test.ts": {
+  "frontend/__tests__/form-modal-field-names.ts": {
     "complexity": {
       "count": 1
     }
@@ -637,7 +641,7 @@
       "count": 1
     }
   },
-  "tests/e2e/assistant-probes.ts": {
+  "tests/e2e/assistant-probes-verdict.ts": {
     "complexity": {
       "count": 2
     }

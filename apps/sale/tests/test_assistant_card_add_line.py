@@ -11,9 +11,10 @@ from live.context import OperationContext, system_context
 from live.errors import Conflict
 from live.operations import get, registry
 
-from apps.sale.models import OrderLine
+from apps.sale.models.orders import OrderLine
 from apps.sale.tests.conftest import HUB_DB, A, ctx_for, run
 from base import activation, assistant
+from base.models import Hub
 
 pytestmark = HUB_DB
 
@@ -49,7 +50,8 @@ def dining_room(db):
 
 
 def seated_in_spanish(table: str = "4", **where) -> str:
-    """The check of ``table``, seated on screen by somebody who works in Spanish: Sales titles it «Mesa 4»."""
+    """The check of ``table``, seated on screen in a business that works in Spanish: Sales titles it «Mesa 4»."""
+    Hub.objects.filter(slug=A.key).update(language="es")
     seated = run("table.session.open", {"table": table, **where}, ctx_for(language="es"))
     assert run("sale.order.get", {"order_id": str(seated.order_id)}).label == f"Mesa {table}"
     return str(seated.order_id)

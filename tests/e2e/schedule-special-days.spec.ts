@@ -48,8 +48,7 @@ test('SCHEDULE-F04, F13, F06: a special day added, a taken date refused, correct
   await expect(page.locator('[data-testid=schedule-special-day-form-error]')).toHaveCount(0);
   await page.screenshot({ path: shot('schedule-special-day-409-1280') });
   // «Cancel» asks before losing the refused day (BASE-F05): the person discards it.
-  await page.locator('[data-testid=schedule-special-day-form-cancel]').click();
-  await discardChanges(page);
+  await discardChanges(page, () => page.locator('[data-testid=schedule-special-day-form-cancel]').click());
 
   // Correct it: open 10:00–14:00 (SCHEDULE-F13).
   await row.getByText(name).click();
@@ -59,7 +58,7 @@ test('SCHEDULE-F04, F13, F06: a special day added, a taken date refused, correct
   await pickTime(page, page.locator('[data-testid=schedule-special-day-form-intervals-open-0]'), '10:00');
   await pickTime(page, page.locator('[data-testid=schedule-special-day-form-intervals-close-0]'), '14:00');
   await page.locator('[data-testid=schedule-special-day-form-submit]').click();
-  await expect(row).toContainText('10:00 AM–02:00 PM');
+  await expect(row).toContainText('10:00 AM–2:00 PM');
 
   // «Is it open?» answers from what the screen saved (SCHEDULE-F10).
   const open = await api<{ is_open: boolean; source: string; reason: string }>(context, A, 'GET', `/schedule/is_open?when=${CHRISTMAS}T11:00`);
@@ -103,8 +102,7 @@ test('SCHEDULE-F05, F06: an override added, another over the same dates refused,
   await expect(page.locator('[data-testid=schedule-override-form-error]')).toHaveCount(0);
   await page.screenshot({ path: shot('schedule-override-409-1280') });
   // «Cancel» asks before losing the refused dates (BASE-F05): the person discards them.
-  await page.locator('[data-testid=schedule-override-form-cancel]').click();
-  await discardChanges(page);
+  await discardChanges(page, () => page.locator('[data-testid=schedule-override-form-cancel]').click());
 
   const id = psql(`select id from schedule_override where reason = '${reason}'`);
   await rowAction(page, 'schedule-overrides', id, 'delete');

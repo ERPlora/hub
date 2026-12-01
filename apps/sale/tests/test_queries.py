@@ -12,7 +12,8 @@ from django.test.utils import CaptureQueriesContext
 from django.utils import timezone, translation
 from live.errors import NotFound, PermissionDenied
 
-from apps.sale.models import PaymentMethod, Sale
+from apps.sale.models.payment_methods import PaymentMethod
+from apps.sale.models.sales import Sale
 from apps.sale.schemas.checkout import BreakdownOut, PreviewLineOut, PreviewOut
 from apps.sale.tests.conftest import HUB_DB, ctx_for, run
 from base.tenancy.context import current_alias
@@ -140,7 +141,7 @@ def test_a_partly_refunded_sale_says_what_is_left(catalog):
 def test_a_row_says_whether_the_sale_has_refunds_also_one_of_no_money(catalog):
     # A refund that gave back only a voucher's session moves no money: the row still says the sale has
     # refunds, so the screen offers «Refund» and never «Void» (the server refuses voiding it).
-    from apps.sale.models import Refund
+    from apps.sale.models.refunds import Refund
 
     plain = charge("list-key-0002", payments=[{"method": "card"}])
     session_only = charge("list-key-0003", payments=[{"method": "card"}])
@@ -632,7 +633,7 @@ def test_the_preview_says_what_a_ticket_percent_takes_off_not_zero(product):
     assert loose.ticket_discount_amount == 55
 
 
-OPERATIONS_TS = Path(__file__).resolve().parents[1] / "frontend" / "operations.d.ts"
+CHECKOUT_TS = Path(__file__).resolve().parents[1] / "frontend" / "operations" / "checkout.d.ts"
 
 
 @pytest.mark.parametrize(
@@ -643,7 +644,7 @@ def test_the_typed_preview_declares_its_schema_fields(interface, schema):
     # The till and the checkout read the preview through these TypeScript types (vue-tsc checks them): a field
     # the schema answers and the type does not declare is invisible to them, as the limits' currency was
     # (hub#1122, as hub#942 in Cart and checkout and Pricing).
-    assert ts_fields(interface, OPERATIONS_TS) == set(schema.model_fields)
+    assert ts_fields(interface, CHECKOUT_TS) == set(schema.model_fields)
 
 
 # ── Open checks ─────────────────────────────────────────────────────────────────────────────────

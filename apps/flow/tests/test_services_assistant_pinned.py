@@ -265,20 +265,20 @@ def test_a_step_without_fixed_data_is_saved_as_before():
     [
         (
             {UPDATE: {"on_behalf_of": "input.customer"}},
-            "«reservation.reservation.update» has fixed data but the assistant may not use it: add it to what it may "
+            "“Change a reservation” has fixed data but the assistant may not use it: add it to what it may "
             "use or remove its fixed data.",
         ),
         (
             {CANCEL: {"customer_id": "input.customer"}},
-            "«customer_id» is no datum of «reservation.reservation.cancel».",
+            "“Customer” is no datum of “Cancel a reservation”.",
         ),
         (
             {CANCEL: {"on_behalf_of": ""}},
-            "Give «on_behalf_of» of «reservation.reservation.cancel» a value, or remove it.",
+            "Give “On behalf of the customer” of “Cancel a reservation” a value, or remove it.",
         ),
         (
             {CANCEL: {"on_behalf_of": "  "}},
-            "Give «on_behalf_of» of «reservation.reservation.cancel» a value, or remove it.",
+            "Give “On behalf of the customer” of “Cancel a reservation” a value, or remove it.",
         ),
     ],
 )
@@ -299,10 +299,10 @@ def test_fixed_data_of_a_tool_it_may_not_use_is_not_saved_on_a_change_either():
 @pytest.mark.parametrize(
     ("value", "message"),
     [
-        ("steps.s2.id", "Step 1 reads «steps.s2.id», which no earlier step leaves."),
-        ("{{steps.s2.id}}", "Step 1 reads «steps.s2.id», which no earlier step leaves."),
-        ("steps.s1.text", "Step 1 reads «steps.s1.text», which no earlier step leaves."),
-        ("{{secret.KEY}}", "Step 1 reads «secret.KEY»: a secret or the call's key only go in «Call another system»."),
+        ("steps.s2.id", "Step 1 reads “2. Find a customer by phone › Id”, which no earlier step leaves."),
+        ("{{steps.s2.id}}", "Step 1 reads “2. Find a customer by phone › Id”, which no earlier step leaves."),
+        ("steps.s1.text", "Step 1 reads “1. Ask the assistant › Text”, which no earlier step leaves."),
+        ("{{secret.KEY}}", "Step 1 reads “Secret “KEY””: a secret or the call's key only go in “Call another system”."),
     ],
 )
 def test_a_fixed_datum_reads_only_the_data_the_prompt_may_read(value, message):

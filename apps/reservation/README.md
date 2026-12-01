@@ -57,7 +57,7 @@ de Reservas de `PLAN-HUB.md` (raíz de erplora-next).
 cd hub   # o tu worktree
 TEST_DB_NAME=test_hub_<tema> uv run pytest -q apps/reservation
 pnpm test apps/reservation
-CI=1 pnpm e2e tests/e2e/reservation-book.spec.ts
+CI=1 pnpm e2e tests/e2e/reservation-book   # reservation-book.spec.ts y reservation-book.settings.spec.ts
 CI=1 pnpm e2e tests/e2e/reservation-whatsapp.spec.ts   # pila con SaaS, proveedor del asistente y Graph de Meta (tests/e2e/README.md)
 ```
 

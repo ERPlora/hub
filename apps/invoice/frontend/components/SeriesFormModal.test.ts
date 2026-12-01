@@ -8,7 +8,7 @@ import { toastSuccess } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
 import { click, flush, ionValue, mountInvoice } from '../__tests__/mount-invoice';
-import type { SeriesOut } from '../operations';
+import type { SeriesOut } from '../operations/series';
 import SeriesFormModal from './SeriesFormModal.vue';
 
 const prop = (el: Element | null, name: string): unknown => (el as unknown as Record<string, unknown>)[name];
@@ -208,6 +208,31 @@ describe('SeriesFormModal: editing', () => {
     await s.submit();
     expect(s.sent()[0]).toEqual({ method: 'POST', path: '/api/invoice/series/update', query: {}, body: { series_id: 's1', name: 'Main', is_active: false } });
     expect(toastSuccess).toHaveBeenCalledWith('Series FACT saved');
+  });
+
+  describe('a series created by itself keeps its English name in the row and reads in the reader’s language (hub#2709)', () => {
+    const FACTORY: SeriesOut = { ...SERIES, display_name: 'Facturas' };
+
+    it('its name reads as the list says it, not as stored', async () => {
+      const s = await setup(FACTORY, 'es');
+      expect(prop(s.field('name'), 'value')).toBe('Facturas');
+    });
+
+    it('saving without touching the name leaves it a series created by itself', async () => {
+      const s = await setup(FACTORY, 'es');
+      await toggle(s.field('active'), false);
+      s.answer(200, { ...FACTORY, is_active: false });
+      await s.submit();
+      expect(s.sent()[0]?.body).toEqual({ series_id: 's1', is_active: false });
+    });
+
+    it('a name typed over it is saved as the business’s own', async () => {
+      const s = await setup(FACTORY, 'es');
+      await ionValue(s.field('name'), 'Facturas emitidas', 'ionInput');
+      s.answer(200, { ...FACTORY, name: 'Facturas emitidas', display_name: 'Facturas emitidas' });
+      await s.submit();
+      expect(s.sent()[0]?.body).toEqual({ series_id: 's1', name: 'Facturas emitidas' });
+    });
   });
 
   it('speaks Spanish', async () => {

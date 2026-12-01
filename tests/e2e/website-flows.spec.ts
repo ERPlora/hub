@@ -1,164 +1,42 @@
-// Every flow of the website app (apps/website, WEBSITE-F01 … F12), one test each (its key in the title and in
-// `// flow:`), done end to end on the real stack as the owner of hub `a` and as a visitor without a session, and seen
-// at 390×844, 834×1112 and 1440×900: `threeShots` resizes, brings what the flow shows into sight, checks nothing
-// scrolls sideways and saves `.artifacts/APP-WEBSITE-<key>-<width>.png`. Each test starts from the same site, saved
-// and taken offline through the API (`reset`), so any one runs alone. The four designs in light and dark, the
-// palette's colours and the editor's typing regression stay in website.spec.ts; the deeper cases of each flow live in
-// the app's pytest and Vitest suites.
-//
-// Google is never asked (Places is paid): the stack has no `GOOGLE_PLACES_API_KEY` (checked before the first test),
-// and WEBSITE-F12 shows the reviews from a last good answer written straight into the site's row. At the end the site
-// is offline again and its reviews gone: the other specs on hub `a` expect `/` to jump to the login.
-//
-// WEBSITE-F10 signs the owner in from a second browser, so `a` has no plan while the spec runs, whatever plan the
-// seed left in its photo (erplora.com's Free covers one device: that entry would end the session the rest of the spec
-// and its `afterAll` use); its photo is put back at the end.
-import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+// Publishing the website app's page and the page itself (apps/website, WEBSITE-F07 … F12), one test each (its key in the
+// title and in `// flow:`); the editor's flows (F01 … F06) are in website-flows.editor.spec.ts, with the same hooks and
+// steps (`websiteFlowsSpec` and the rest in website-helpers.ts). Each is done end to end on the real stack as the owner
+// of hub `a` and as a visitor without a session, and seen at 390×844, 834×1112 and 1440×900: `threeShots` resizes,
+// brings what the flow shows into sight, checks nothing scrolls sideways and saves
+// `.artifacts/APP-WEBSITE-<key>-<width>.png`. Each test starts from the same site, saved and taken offline through the
+// API (`reset`), so any one runs alone. The four designs in light and dark, the palette's colours and the editor's
+// typing regression stay in website.spec.ts; the deeper cases of each flow live in the app's pytest and Vitest suites.
+import { expect, type Page, test } from '@playwright/test';
 
-import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
-
-import { A, api, capture, horizontalOverflow, hostPage, HUB_DIR, MAIL_DIR, OWNER, psql, SAAS, settled, topbarApps } from './helpers';
-import { dropPlanFromPhoto, restorePhotoFrom } from './business';
+import { A, api, capture, horizontalOverflow, MAIL_DIR, OWNER, psql, SAAS, THREE_SIZES, topbarApps } from './helpers';
 import { readMailCode } from './mail';
-import { atRest, openSection, photo } from './website-helpers';
+import {
+  atRest,
+  baseline,
+  field,
+  getSite,
+  HERO,
+  openSection,
+  owner,
+  PHONE,
+  photo,
+  publishApi,
+  reset,
+  save,
+  showView,
+  threeShots,
+  visitor,
+  websiteFlowsSpec,
+  WIDE,
+} from './website-helpers';
 
-const VIEWPORTS = [
-  { label: '390', width: 390, height: 844 },
-  { label: '834', width: 834, height: 1112 },
-  { label: '1440', width: 1440, height: 900 },
-] as const;
-const WIDE = { width: 1440, height: 900 };
 const TEMPLATES = ['classic', 'modern', 'minimal', 'bold'] as const;
 /** Hub `a`'s public address, as the editor and the QR give it. */
 const PUBLIC_URL = `${A}/`;
-const HERO = 'Fresh bread every morning';
-const PHONE = '+34 600 123 456';
 /** Google's own example of a Place ID (Sydney's office): never asked here. */
 const PLACE_ID = 'ChIJN1t_tDeuEmsRUsoyG83frY4';
-/** Where `a`'s photo waits while the spec runs without its plan (`dropPlanFromPhoto`). */
-const PHOTO_BACKUP = 'e2e_backup_website_flows_photo';
 
-interface Rows<T> {
-  rows: T[];
-}
-interface Site {
-  template: string;
-  theme: Record<string, unknown>;
-  content: Record<string, Record<string, unknown>>;
-  is_live: boolean;
-  published_version: number;
-  reviews: { state: string };
-}
-
-/** The site every test starts from: classic, «Ocean» in light, a title, a phone and an address, nothing else. */
-function baseline(template: string = 'classic'): Record<string, unknown> {
-  return {
-    template,
-    theme: { palette: 'ocean', custom: null, mode: 'light' },
-    content: {
-      topbar: { name: "Pepe's Bakery", logo: null },
-      hero: { title: HERO, tagline: 'Since 1998 in Gran Vía', cover: null },
-      about: { hidden: true, title: '', text: '', image: null },
-      catalog: { hidden: true, title: '', source: null, category_ids: [], show_prices: true },
-      gallery: { hidden: false, title: '', images: [] },
-      reviews: { hidden: false, title: '', place_ref: '' },
-      contact: {
-        hidden: false,
-        title: '',
-        phone: PHONE,
-        whatsapp: '',
-        email: '',
-        socials: { instagram: '', facebook: '', tiktok: '', x: '' },
-        hours: [
-          { day: 'mon', intervals: [{ opens: '08:00', closes: '14:00' }] },
-          { day: 'sun', intervals: [] },
-        ],
-      },
-      location: { hidden: false, title: '', address_lines: ['Gran Vía 1', 'Madrid'], map_url: '' },
-      footer: { text: "Pepe's Bakery S.L." },
-    },
-  };
-}
-
-let owner: { context: BrowserContext; page: Page };
-
-/** Saves `body` as the draft through the API (the editor's own operation) and checks it was taken. */
-async function saveSite(body: Record<string, unknown>): Promise<Site> {
-  const saved = await api<Site>(owner.context, A, 'POST', '/website/site', body);
-  expect(saved.status, JSON.stringify(saved.data)).toBe(200);
-  return saved.data;
-}
-
-async function publishApi(): Promise<void> {
-  const published = await api<{ is_live: boolean }>(owner.context, A, 'POST', '/website/site/publish');
-  expect(published.status, JSON.stringify(published.data)).toBe(200);
-  expect(published.data.is_live).toBe(true);
-}
-
-async function unpublishApi(): Promise<void> {
-  const offline = await api<{ is_live: boolean }>(owner.context, A, 'POST', '/website/site/unpublish');
-  expect(offline.status, JSON.stringify(offline.data)).toBe(200);
-  expect(offline.data.is_live).toBe(false);
-}
-
-async function getSite(): Promise<Site> {
-  const site = await api<Site>(owner.context, A, 'GET', '/website/site');
-  expect(site.status).toBe(200);
-  return site.data;
-}
-
-/** The baseline saved, offline, no reviews kept; then the editor opened afresh at a computer's width. */
-async function reset(page: Page, body: Record<string, unknown> = baseline()): Promise<void> {
-  await page.goto('about:blank');
-  await saveSite(body);
-  await unpublishApi();
-  psql(`update website_site set reviews_snapshot = '{}'::jsonb`);
-  await page.setViewportSize(WIDE);
-  await page.goto(`${A}/website`);
-  await expect(page.getByTestId('website-editor')).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByTestId('website-save-state')).toHaveText(/All changes saved/);
-}
-
-/** The catalog the page lists: the same four services of Services website.spec.ts seeds (its checks count them). */
-async function seedServices(context: BrowserContext): Promise<void> {
-  const MENU = [
-    { category: 'Menus', name: 'Lunch menu', price: 1650, duration_minutes: 60 },
-    { category: 'Menus', name: 'Tasting menu', price: 4800, duration_minutes: 120 },
-    { category: 'Events', name: 'Private dining room', price: 35000, duration_minutes: 180 },
-    { category: 'Events', name: 'Cooking class', price: 6500, duration_minutes: 90 },
-  ];
-  const categories = await api<Rows<{ name: string }>>(context, A, 'GET', '/service/categories?limit=100');
-  expect(categories.status).toBe(200);
-  for (const name of new Set(MENU.map((service) => service.category))) {
-    if (categories.data.rows.some((category) => category.name === name)) continue;
-    const created = await api(context, A, 'POST', '/service/categories', { name });
-    expect(created.status, `category ${name}: ${JSON.stringify(created.data)}`).toBe(201);
-  }
-  const services = await api<Rows<{ name: string }>>(context, A, 'GET', '/service/services?limit=100');
-  expect(services.status).toBe(200);
-  for (const service of MENU) {
-    if (services.data.rows.some((row) => row.name === service.name)) continue;
-    const created = await api(context, A, 'POST', '/service/services', { ...service, tax_category_key: 'service.generic' });
-    expect(created.status, `service ${service.name}: ${JSON.stringify(created.data)}`).toBe(201);
-  }
-}
-
-const field = (page: Page, testid: string): Locator => page.getByTestId(testid).locator('input, textarea').first();
-const preview = (page: Page) => page.frameLocator('[data-testid="website-preview-frame"]');
-
-async function setToggle(page: Page, testid: string, on: boolean): Promise<void> {
-  const toggle = page.getByTestId(testid);
-  if ((await toggle.evaluate((el) => (el as HTMLElement & { checked: boolean }).checked)) !== on) await toggle.click();
-  await expect.poll(() => toggle.evaluate((el) => (el as HTMLElement & { checked: boolean }).checked)).toBe(on);
-}
-
-/** Saves what is unsaved (the autosave may have done it already: then «Save» is off) and waits for the server. */
-async function save(page: Page): Promise<void> {
-  const state = page.getByTestId('website-save-state');
-  if ((await state.textContent())?.includes('Unsaved')) await page.getByTestId('website-save').click();
-  await expect(state).toHaveText(/All changes saved/, { timeout: 15_000 });
-}
+websiteFlowsSpec();
 
 /** The confirmation `title` asks, accepted. */
 async function confirmDialog(page: Page, title: string): Promise<void> {
@@ -167,304 +45,6 @@ async function confirmDialog(page: Page, title: string): Promise<void> {
   await dialog.locator('.ep-form-modal__submit').click();
   await expect(dialog).toBeHidden();
 }
-
-/** The editor's view on a phone or a tablet («Edit» or «Preview»); a computer shows both side by side. */
-async function showView(page: Page, view: 'Edit' | 'Preview'): Promise<void> {
-  const tabs = page.getByTestId('website-view');
-  if (await tabs.isVisible()) await tabs.locator('ion-segment-button').filter({ hasText: view }).click();
-}
-
-/** At each of the three sizes: `target` in sight (after `before`, for a view that changes with the width), no sideways
- * scroll, and, once nothing moves (a toast entering, the views' segment), the screenshot `APP-WEBSITE-<key>-<width>`. */
-async function threeShots(
-  page: Page,
-  key: string,
-  target: () => Locator,
-  before?: () => Promise<void>,
-  name: (label: string) => string = (label) => `APP-WEBSITE-${key}-${label}`,
-): Promise<void> {
-  for (const vp of VIEWPORTS) {
-    await page.setViewportSize({ width: vp.width, height: vp.height });
-    if (before) await before();
-    const seen = target();
-    await expect(async () => {
-      await seen.scrollIntoViewIfNeeded({ timeout: 2000 });
-      await expect(seen).toBeInViewport({ timeout: 1000 });
-    }, `${key} at ${vp.label}`).toPass();
-    await expect.poll(() => horizontalOverflow(page), `${key} at ${vp.label}: sideways scroll`).toBeLessThanOrEqual(1);
-    await settled(page);
-    await capture(page, name(vp.label));
-  }
-  await page.setViewportSize(WIDE);
-}
-
-/** A visitor: a fresh context without a session, at `width`, speaking `locale`. */
-async function visitor(
-  browser: Browser,
-  viewport: { width: number; height: number } = WIDE,
-  locale = 'en-GB',
-): Promise<{ context: BrowserContext; page: Page }> {
-  const context = await browser.newContext({ viewport, locale });
-  return { context, page: await context.newPage() };
-}
-
-test.describe.configure({ mode: 'serial' });
-
-test.beforeAll(async ({ browser }) => {
-  // Places is paid: this spec must run where the Hub cannot ask Google at all.
-  const env = join(HUB_DIR, '.env');
-  const configured = existsSync(env) && /^\s*GOOGLE_PLACES_API_KEY\s*=\s*\S/m.test(readFileSync(env, 'utf8'));
-  if (configured || process.env.GOOGLE_PLACES_API_KEY) {
-    throw new Error('website-flows.spec.ts never asks Google: run it on a stack without GOOGLE_PLACES_API_KEY.');
-  }
-  dropPlanFromPhoto(PHOTO_BACKUP);
-  owner = await hostPage(browser, A, { next: '/website', viewport: WIDE });
-  // The owner's session for the fleet's visual sweep of the editor (`ui-clip-sweep.sh --storage-state`), when asked.
-  if (process.env.E2E_SAVE_STORAGE_STATE) await owner.context.storageState({ path: process.env.E2E_SAVE_STORAGE_STATE });
-  await seedServices(owner.context);
-});
-
-test.afterAll(async () => {
-  try {
-    if (!owner) return;
-    await saveSite(baseline());
-    await unpublishApi();
-    psql(`update website_site set reviews_snapshot = '{}'::jsonb`);
-    await owner.context.close();
-  } finally {
-    restorePhotoFrom(PHOTO_BACKUP);
-  }
-});
-
-// flow: WEBSITE-F01
-test('WEBSITE-F01: the draft saves on its own after typing, and a refused field says why without losing it', async () => {
-  const { page } = owner;
-  await reset(page);
-  await openSection(page, 'hero');
-  await field(page, 'website-field-hero-title').fill('Bread and cakes since 1998');
-  // The autosave, two seconds after the last change; nothing to press.
-  await expect(page.getByTestId('website-save-state')).toHaveText(/Unsaved changes/);
-  await expect(page.getByTestId('website-save-state')).toHaveText(/All changes saved/, { timeout: 15_000 });
-  expect((await getSite()).content.hero.title).toBe('Bread and cakes since 1998');
-  // Visitors see none of it until it is published.
-  expect((await getSite()).is_live).toBe(false);
-
-  await openSection(page, 'contact');
-  await field(page, 'website-field-contact-email').fill('not-an-email');
-  await page.getByTestId('website-save').click();
-  const email = page.getByTestId('website-field-contact-email');
-  await expect(email).toHaveClass(/ion-invalid/);
-  await expect(email).toContainText('Enter a valid email address.');
-  await expect(field(page, 'website-field-contact-email')).toHaveValue('not-an-email');
-  await expect(page.getByTestId('website-save-error')).toBeVisible();
-  await threeShots(page, 'F01', () => page.getByTestId('website-field-contact-email'), () => showView(page, 'Edit'));
-  await field(page, 'website-field-contact-email').fill('');
-  await save(page);
-  expect((await getSite()).content.contact.email).toBe('');
-});
-
-// flow: WEBSITE-F02
-test('WEBSITE-F02: a design, a palette with its colours changed and the background go to the draft and its preview', async () => {
-  const { page } = owner;
-  await reset(page);
-  await page.getByTestId('website-template-bold').click();
-  await expect(page.getByTestId('website-template-bold')).toHaveAttribute('aria-checked', 'true');
-  await page.getByTestId('website-palette-rose').click();
-  await expect(page.getByTestId('website-palette-rose')).toHaveAttribute('aria-checked', 'true');
-  // A colour written wrong is not taken, and says how to write it.
-  const primary = field(page, 'website-colour-primary');
-  await primary.fill('#12');
-  await primary.blur();
-  await expect(page.getByTestId('website-colour-primary')).toHaveClass(/ion-invalid/);
-  await expect(page.getByTestId('website-colour-primary')).toContainText('Write the colour as #RRGGBB, for example #1A73E8.');
-  await primary.fill('#aa3355');
-  await primary.blur();
-  await expect(page.getByTestId('website-colours-reset')).toBeVisible();
-  await page.getByTestId('website-mode').locator('ion-segment-button').filter({ hasText: 'Dark' }).click();
-  await save(page);
-  const site = await getSite();
-  expect(site.template).toBe('bold');
-  expect(site.theme).toMatchObject({ palette: 'rose', custom: { primary: '#aa3355' }, mode: 'dark' });
-  // Nothing of the content changed with the design.
-  expect(site.content.hero.title).toBe(HERO);
-  await expect(preview(page).locator('body.ws-bold')).toBeVisible();
-  await expect(preview(page).locator('html')).toHaveAttribute('data-bs-theme', 'dark');
-  await threeShots(page, 'F02', () => page.getByTestId('website-palette-rose'), () => showView(page, 'Edit'));
-  // «Reset colours» gives the palette's own back.
-  await page.getByTestId('website-colours-reset').click();
-  await expect(page.getByTestId('website-colours-reset')).toHaveCount(0);
-  await save(page);
-  expect((await getSite()).theme).toMatchObject({ palette: 'rose', custom: null });
-});
-
-// flow: WEBSITE-F03
-test('WEBSITE-F03: «Show» puts a section on the page and takes it off; the bar, the header and the footer have none', async () => {
-  const { page } = owner;
-  await reset(page);
-  for (const fixed of ['topbar', 'hero', 'footer']) await expect(page.getByTestId(`website-show-${fixed}`)).toHaveCount(0);
-  await openSection(page, 'about');
-  await setToggle(page, 'website-show-about', true);
-  await field(page, 'website-field-about-text').fill('We bake with flour from the valley.');
-  await save(page);
-  await expect(preview(page).locator('[data-ep-section="about"]')).toContainText('We bake with flour from the valley.');
-  await threeShots(page, 'F03', () => preview(page).locator('[data-ep-section="about"]'), () => showView(page, 'Preview'));
-  await showView(page, 'Edit');
-  await setToggle(page, 'website-show-about', false);
-  await save(page);
-  await expect(preview(page).locator('[data-ep-section="about"]')).toHaveCount(0);
-  // Hidden, never lost.
-  expect((await getSite()).content.about).toMatchObject({ hidden: true, text: 'We bake with flour from the valley.' });
-});
-
-// flow: WEBSITE-F04
-test('WEBSITE-F04: an image is uploaded from its field, a file that is no image is refused, and «Remove» empties it', async () => {
-  const { page } = owner;
-  await reset(page);
-  await openSection(page, 'topbar');
-  await page.getByTestId('website-image-logo-file').setInputFiles({
-    name: 'fake.png',
-    mimeType: 'image/png',
-    buffer: Buffer.from('this is not a picture'),
-  });
-  await expect(page.getByTestId('website-image-logo-error')).toHaveText('This file is not a PNG image.', { timeout: 15_000 });
-  await page.getByTestId('website-image-logo-file').setInputFiles({
-    name: 'logo.jpg',
-    mimeType: 'image/jpeg',
-    buffer: await photo(page, 'Logo', 20),
-  });
-  const thumbnail = page.getByTestId('website-image-logo-image');
-  await expect(thumbnail).toBeVisible({ timeout: 15_000 });
-  await expect(thumbnail).toHaveAttribute('src', /^\/p\/media\/[0-9a-f]{32}\/website\/img\/[0-9a-f]{16}\.jpg$/);
-  await save(page);
-  const logo = (await getSite()).content.topbar.logo as { id: string; url: string };
-  expect(logo.url).toBe(await thumbnail.getAttribute('src'));
-  // The Hub serves it, cached for a year.
-  const served = await owner.context.request.get(`${A}${logo.url}`);
-  expect(served.status()).toBe(200);
-  expect(served.headers()['content-type']).toBe('image/jpeg');
-  expect(served.headers()['cache-control']).toContain('immutable');
-  await threeShots(page, 'F04', () => page.getByTestId('website-image-logo'), () => showView(page, 'Edit'));
-  await page.getByTestId('website-image-logo-remove').click();
-  await expect(page.getByTestId('website-image-logo-image')).toHaveCount(0);
-  await save(page);
-  expect((await getSite()).content.topbar.logo).toBeNull();
-});
-
-// flow: WEBSITE-F04
-test('WEBSITE-F04: with the plan’s space full, an image is refused under its field with Files’ reason, and uploads once there is room', async () => {
-  const { page } = owner;
-  await reset(page);
-  const before = psql("select state::text from base_hub where slug = 'a'");
-  const listing = await api<{ space: { used_bytes: number } }>(owner.context, A, 'GET', '/files');
-  expect(listing.status).toBe(200);
-  // The space exactly as full as the store is now (a plan's space is never 0): any new file goes past it.
-  const full = Math.max(listing.data.space.used_bytes, 1);
-  psql(`update base_hub set state = state || '{\\"plan\\": {\\"max_storage_bytes\\": ${full}}}' where slug = 'a'`);
-  try {
-    // Files' own refusal of a new file is the sentence the website says (the same space, the same words).
-    const byFiles = await api<{ error: { code: string; message: string } }>(owner.context, A, 'POST', '/files/upload', {
-      folder: '',
-      name: 'one more.txt',
-      content_base64: Buffer.from('x').toString('base64'),
-    });
-    expect([byFiles.status, byFiles.data.error.code]).toEqual([409, 'base.file_no_space']);
-    await openSection(page, 'topbar');
-    const error = page.getByTestId('website-image-logo-error');
-    // This run's own photos: one kept by an earlier run (the same file again) would take no more space.
-    const run = Date.now().toString(36);
-    let shown = 0;
-    await threeShots(
-      page,
-      'F04-no-space',
-      () => page.getByTestId('website-image-logo'),
-      async () => {
-        await showView(page, 'Edit');
-        // A photo never kept before at each size; its own answer waited for, so the sentence read is never the one
-        // left by the size before.
-        const buffer = await photo(page, `Full ${run}-${(shown += 1)}`, 200);
-        const answered = page.waitForResponse((r) => r.url().includes('/api/website/images') && r.request().method() === 'POST');
-        await page.getByTestId('website-image-logo-file').setInputFiles({ name: 'logo.jpg', mimeType: 'image/jpeg', buffer });
-        expect((await answered).status()).toBe(409);
-        await expect(error).toHaveText(byFiles.data.error.message, { timeout: 15_000 });
-        await expect(page.getByTestId('website-image-logo-image')).toHaveCount(0);
-      },
-      (label) => `FIX-HUB-WEBSITE-IMAGES-IGNORE-PLAN-STORAGE-CAP-${label}`,
-    );
-    expect((await getSite()).content.topbar.logo).toBeNull();
-  } finally {
-    psql(`update base_hub set state = '${before.replaceAll('"', '\\"')}' where slug = 'a'`);
-  }
-  // With room again, the same field takes it.
-  await page.getByTestId('website-image-logo-file').setInputFiles({
-    name: 'logo.jpg',
-    mimeType: 'image/jpeg',
-    buffer: await photo(page, 'Room', 200),
-  });
-  await expect(page.getByTestId('website-image-logo-image')).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByTestId('website-image-logo-error')).toHaveCount(0);
-  await page.getByTestId('website-image-logo-remove').click();
-  await save(page);
-});
-
-// flow: WEBSITE-F05
-test('WEBSITE-F05: the catalog shows Services’ offer by category with its prices, on the preview and on the page', async ({
-  browser,
-}) => {
-  const { page } = owner;
-  await reset(page);
-  await openSection(page, 'catalog');
-  await setToggle(page, 'website-show-catalog', true);
-  await page.getByTestId('website-catalog-source').click();
-  await page.locator('ion-select-popover ion-radio').filter({ hasText: 'Services' }).click();
-  await expect(page.getByTestId('website-catalog-categories')).toBeVisible();
-  await setToggle(page, 'website-catalog-prices', true);
-  await save(page);
-  expect((await getSite()).content.catalog).toMatchObject({ source: 'service', show_prices: true, category_ids: [] });
-  const block = preview(page).locator('[data-ep-block="catalog"]');
-  for (const name of ['Lunch menu', 'Tasting menu', 'Private dining room', 'Cooking class']) {
-    await expect(block.locator('.card-title').filter({ hasText: name })).toHaveCount(1);
-  }
-  await expect(block).toContainText('€16.50');
-  await threeShots(page, 'F05', () => page.getByTestId('website-catalog-source'), () => showView(page, 'Edit'));
-  await publishApi();
-  const { context, page: visiting } = await visitor(browser, { width: 390, height: 844 });
-  await visiting.goto(`${A}/`);
-  const catalog = visiting.locator('[data-ep-block="catalog"]');
-  await expect(catalog.locator('.nav-pills .nav-link')).toHaveCount(2);
-  await expect(catalog).toContainText('Lunch menu');
-  await expect(catalog).toContainText('€16.50');
-  await context.close();
-});
-
-// flow: WEBSITE-F06
-test('WEBSITE-F06: the preview paints the draft beside the editor, at a computer’s or a phone’s width, never indexed', async () => {
-  const { page } = owner;
-  await reset(page);
-  await expect(page.getByTestId('website-preview-frame')).toBeVisible();
-  await expect(preview(page).getByRole('heading', { level: 1 })).toHaveText(HERO);
-  await expect(preview(page).locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
-  await page.getByTestId('website-preview-width').locator('ion-segment-button').filter({ hasText: 'Phone' }).click();
-  await expect(page.locator('.wp-stage--mobile')).toBeVisible();
-  await page.getByTestId('website-preview-reload').click();
-  await expect(preview(page).locator('body[data-ep-template="classic"]')).toBeVisible();
-  // Its own answer: framed by the hub only, never kept, no nonce.
-  const answer = await owner.context.request.get(`${A}/api/website/site/preview`);
-  expect(answer.status()).toBe(200);
-  expect(answer.headers()['cache-control']).toBe('no-store');
-  expect(answer.headers()['x-frame-options']).toBe('SAMEORIGIN');
-  const csp = answer.headers()['content-security-policy'] ?? '';
-  expect(csp).toContain("frame-ancestors 'self'");
-  expect(csp).not.toContain('nonce-');
-  // On a phone or a tablet the preview is a tab of its own.
-  await threeShots(page, 'F06', () => page.getByTestId('website-preview-frame'), () => showView(page, 'Preview'));
-  await page.setViewportSize({ width: 390, height: 844 });
-  await showView(page, 'Preview');
-  await expect(page.getByTestId('website-editor')).toBeHidden();
-  await showView(page, 'Edit');
-  await expect(page.getByTestId('website-editor')).toBeVisible();
-  await page.setViewportSize(WIDE);
-  await page.getByTestId('website-preview-width').locator('ion-segment-button').filter({ hasText: 'Computer' }).click();
-});
 
 // flow: WEBSITE-F07
 test('WEBSITE-F07: «Publish» asks first, saves what is unsaved and puts the page online; later changes wait', async ({ browser }) => {
@@ -568,7 +148,7 @@ test('WEBSITE-F10: a visitor opens the address and gets the page in any design, 
   for (const template of TEMPLATES) {
     await reset(page, baseline(template));
     await publishApi();
-    for (const vp of VIEWPORTS) {
+    for (const vp of THREE_SIZES) {
       const { context, page: visiting } = await visitor(browser, { width: vp.width, height: vp.height });
       const response = await visiting.goto(`${A}/`);
       expect(response?.status(), `${template} at ${vp.label}`).toBe(200);

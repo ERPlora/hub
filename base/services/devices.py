@@ -17,7 +17,6 @@ from live.outbox import record_event
 from base import access, events, queries
 from base.session_host import session_host
 from base.models.access import AccessSettings, Credential, TrustedDevice
-from base.models import Membership
 from base.models.sessions import SessionOwner
 from base.permissions import ADMINISTER_HUB, VIEW_HOME
 from base.schemas.devices import (
@@ -87,7 +86,7 @@ def pin_set(ctx: OperationContext, data: PinSetIn) -> dict:
     length = queries.access.access_settings().pin_length
     problem = access.pin_problem(data.pin, length)
     if problem is not None:
-        raise InvalidPayload(_PIN_PROBLEMS[problem](length), code=f"base.pin_{problem}", fields={"pin": problem})
+        raise InvalidPayload(pin_problem_message(problem, length), code=f"base.pin_{problem}", fields={"pin": problem})
     credential = Credential.objects.select_for_update().filter(username=username).first()
     if credential is not None and credential.pin_hash and not check_password(data.current, credential.pin_hash):
         raise PermissionDenied(
@@ -108,8 +107,15 @@ def pin_set(ctx: OperationContext, data: PinSetIn) -> dict:
 #: argon2id, as the old Hub (``crates/runtime/src/identity.rs``): a PIN is short, so its hash must be slow.
 PIN_HASHER = "argon2"
 
+def pin_problem_message(problem: str, length: int) -> str:
+    """Why the PIN is refused (``access.pin_problem``), in the active language."""
+    return _PIN_PROBLEMS[problem](length)
+
+
 _PIN_PROBLEMS = {
-    access.PIN_LENGTH: lambda length: gettext("The PIN must have %(length)s digits.") % {"length": length},
+    access.PIN_LENGTH: lambda length: (
+        ngettext("The PIN must have %(length)s digit.", "The PIN must have %(length)s digits.", length) % {"length": length}
+    ),
     access.PIN_DIGITS: lambda length: gettext("The PIN takes digits only."),
     access.PIN_GUESSABLE: lambda length: gettext(
         "That PIN is too easy to guess: avoid repeated digits (1111) and runs (1234)."
@@ -152,12 +158,7 @@ def badge_owner(slug: str, raw: str):
     credential = Credential.objects.filter(badge_digest=digest).first()
     if credential is None:
         return None, digest
-    membership = (
-        Membership.objects.team(slug).filter(user__username=credential.username)
-        .select_related("user")
-        .first()
-    )
-    return (membership.user if membership is not None else None), digest
+    return queries.access.team_member(slug, credential.username), digest
 
 
 def _actor_label(ctx: OperationContext) -> str:

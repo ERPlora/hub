@@ -28,7 +28,7 @@ class WebsiteConfig(LiveAppConfig):
         "designs, fill in your name, photos, a few words about you, your products or services, how to reach you "
         "and where you are, pick your colours and publish. You can change the design at any time without losing "
         "anything, hide what you do not need, and print a QR code that takes your customers there. Your team "
-        "signs in from the page's «Log in» button."
+        "signs in from the page's “Log in” button."
     )
     # A salon and a restaurant both want a page their customers find.
     verticals = ["hair_salon", "restaurant"]
@@ -69,6 +69,13 @@ class WebsiteConfig(LiveAppConfig):
             "WEBSITE-F11": {"es": ["CpHm3c5LpF8"], "en": ["CJc3ij7WhNM"]},
         },
     )
+
+    def blueprint_datasets(self) -> list:
+        """What of Website travels in an export of the business (BASE-F35): the page being edited, with its images."""
+        from apps.website import blueprint  # base.blueprint loads the apps' models, not loaded yet when this module is
+
+        return blueprint.DATASETS
+
     # The closed lists kept inside the site's JSON (the palette, the background, the catalog's source, the days of the
     # opening hours), by the word the editor shows: the assistant's card says each value by it.
     choices = CHOICES

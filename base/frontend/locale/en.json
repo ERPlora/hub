@@ -381,6 +381,7 @@
         "colApp": "App",
         "colData": "Data",
         "nothingToCopy": "Nothing of its own to copy",
+        "dataStays": "Its data does not travel in the file",
         "onlyBackup": "Only in a backup",
         "tablesOf": "Data of {app}",
         "selectAll": "Select all",
@@ -634,6 +635,15 @@
         "unknown": "We do not know this business's plan yet: it shows up as soon as erplora.com sends it.",
         "platform": "This is ERPlora's own business: it has no plan.",
         "managed": "Plans are managed from your ERPlora account, on erplora.com."
+      },
+      "deviceNotices": {
+        "title": "Notices are off",
+        "intro": "This device won't let you know when something needs your attention while nobody is looking at the screen.",
+        "turnOn": "Turn on notices",
+        "settings": "Your device no longer asks: turn them on in its settings.",
+        "openSettings": "Open settings",
+        "nowhere": "The settings could not be opened. Open your device's settings, find ERPlora and turn on its notifications.",
+        "turnedOn": "Done: this device will let you know when something needs your attention."
       }
     },
     "settingsBusiness": {
@@ -699,6 +709,16 @@
         "deviceLimitTitle": "Session opened on another device",
         "deviceLimit": "Your plan covers one device at a time, so entering on another one closed the session on this one. Enter again to use it here, or add devices to your plan.",
         "upgrade": "Upgrade plan"
+      },
+      "held": {
+        "title": "Another device will be signed out | {n} devices will be signed out",
+        "covers": "Your plan covers one device at a time. | Your plan covers {n} devices at a time.",
+        "signsOut": "If you enter here, this one is signed out and stops working until someone enters on it again: | If you enter here, these are signed out and stop working until someone enters on them again:",
+        "lastUser": "{name}, last used by {person}",
+        "enter": "Enter here",
+        "checking": "Checking which devices are in use…",
+        "failed": "Could not reach the business. Check the connection and try again.",
+        "gone": "There is no entry waiting here any more: enter again."
       }
     },
     "pinSetup": {
@@ -1684,7 +1704,7 @@
       "filter": {
         "notAmount": "This is not an amount. Type a figure, for example {amount}.",
         "negative": "This amount cannot be negative.",
-        "ambiguous": "This amount can be read in two ways: «{typed}» could be {grouped} or {decimal}. Write the decimals so there is no doubt."
+        "ambiguous": "This amount can be read in two ways: “{typed}” could be {grouped} or {decimal}. Write the decimals so there is no doubt."
       }
     },
     "unsavedChanges": {

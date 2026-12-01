@@ -9,6 +9,7 @@ from live.models import OutboxEvent
 from apps.attendance import events
 from apps.attendance.models import Break, Correction, Record
 from apps.staff.models import Member
+from base.models.profile import Profile
 
 from .conftest import HUB_DB, closed_day, ctx_for, outbox, run, utc
 
@@ -27,6 +28,22 @@ def correct(record, start, end, reason="Forgot to clock out", ctx=None):
     }
     return run("attendance.record.correct", data, ctx)
 
+
+def test_who_made_or_corrected_a_day_is_named_by_their_my_profile_name_before_their_account_s(
+    person, clock, make_user
+):
+    clock("2026-10-07T09:00")
+    ana, _ = person()
+    boss = make_user("saas:9", role="hub_manager", first_name="nombre+jefa")
+    Profile.objects.create(username=boss.username, first_name="QA", last_name="Jefa")
+    day = closed_day(ana, "2026-10-06T07:00", "2026-10-06T07:05")
+    Record.objects.filter(pk=day.pk).update(created_by=boss.person)
+    as_boss = ctx_for("hub_manager", actor=boss)
+
+    correct(day, "2026-10-05T06:00", "2026-10-05T14:30", ctx=as_boss)
+
+    assert Correction.objects.get().created_by_name == "QA Jefa"
+    assert run("attendance.record.detail", {"id": str(day.id)}, as_boss).created_by_name == "QA Jefa"
 
 def test_a_correction_rewrites_the_day_and_leaves_its_trail(person, clock, make_user):
     clock("2026-10-07T09:00")

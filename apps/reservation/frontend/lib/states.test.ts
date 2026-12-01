@@ -2,7 +2,7 @@
 // status, the next slot of the day the bar shows, and the opening hours as one line.
 import { describe, expect, it } from 'vitest';
 
-import type { DayOut, SlotLoadOut } from '../operations';
+import type { DayOut, SlotLoadOut } from '../operations/availability';
 import { allows, nextSlot, spansLine, statusTone } from './states';
 
 const slot = (start: string, end: string, available: number, extra: Partial<SlotLoadOut> = {}): SlotLoadOut => ({

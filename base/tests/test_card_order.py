@@ -1,6 +1,6 @@
 """The order of a write's card (``base.assistant.card_order``): the data that say what it is go first, in the order
-named, then what the card computes, then the rest as the form asks it, none twice. A normal card's line shows only its
-first three data, so this order is what the person checks before saying yes."""
+named, then what the card computes, then the rest as the form asks it, none twice. A normal card's line is read from
+its start, so this order is what the person checks before saying yes."""
 
 from base.assistant import card_order
 

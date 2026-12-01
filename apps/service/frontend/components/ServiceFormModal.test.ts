@@ -1,4 +1,4 @@
-// SERVICE-F01, F02, F03: «New service» asks for Name, Pricing, Price, Duration (min), Category («No
+// SERVICE-F01, F02, F03: «New service» asks for Name, Pricing, Price, Duration (min), Buffer after (min), Category («No
 // category» or one, searched) and Tax category (no empty option; the settings' default comes chosen),
 // with «Create service», which cannot be pressed without a name and a tax category; with no tax
 // category in Taxes at all it says where to make them. A row opens «Editing service — {name}» with
@@ -12,12 +12,13 @@ import {
   expectWindowSaysMoneyUnreadable,
 } from '../../../../base/frontend/__tests__/save-waits-for-money';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
-import type { ServiceOut, SettingsOut } from '../operations';
+import type { ServiceOut } from '../operations/catalog';
+import type { SettingsOut } from '../operations/settings';
 import { business, click, ionValue, JAPANESE, type MountOptions, mountService, page, POLISH, settle } from '../__tests__/mount-service';
 import ServiceFormModal from './ServiceFormModal.vue';
 import ServiceProfessionals from './ServiceProfessionals.vue';
 
-type Control = HTMLElement & { label?: string; value?: unknown; errorText?: string; disabled?: boolean };
+type Control = HTMLElement & { label?: string; value?: unknown; errorText?: string; helperText?: string; disabled?: boolean };
 
 const CUT: ServiceOut = {
   id: 's1',
@@ -32,7 +33,6 @@ const CUT: ServiceOut = {
   max_price: null,
   cost: 0,
   duration_minutes: 30,
-  buffer_before: 0,
   buffer_after: 0,
   max_capacity: 1,
   is_bookable: true,
@@ -187,6 +187,49 @@ describe('ServiceFormModal: Editing service — {name}', () => {
       'Sin categoría',
     ]);
     expect(s.save().textContent).toContain('Guardar cambios');
+  });
+});
+
+describe('ServiceFormModal: Buffer after (min)', () => {
+  it('a new service leaves it to the settings when empty, and sends the minutes typed', async () => {
+    const s = await setup();
+    await s.result('service.settings.get', SETTINGS);
+    expect([s.field('buffer').label, s.field('buffer').helperText, s.field('buffer').value]).toEqual([
+      'Buffer after (min)',
+      'Time kept free after each appointment to clean or get ready.',
+      '',
+    ]);
+    s.answer(201, CUT);
+    await ionValue(s.field('name'), 'Haircut', 'ionInput');
+    await ionValue(s.field('price'), '20', 'ionInput');
+    await click(s.save());
+    expect(s.sent()[0].body).not.toHaveProperty('buffer_after');
+    await s.wrapper.setProps({ open: false });
+    await s.wrapper.setProps({ open: true });
+    await settle();
+    s.answer(201, CUT);
+    await ionValue(s.field('name'), 'Haircut', 'ionInput');
+    await ionValue(s.field('price'), '20', 'ionInput');
+    await ionValue(s.field('buffer'), '15', 'ionInput');
+    await click(s.save());
+    expect(s.sent()[1].body).toMatchObject({ name: 'Haircut', price: 2000, buffer_after: 15 });
+  });
+
+  it('editing shows the service’s and sends it only when it changes', async () => {
+    const s = await setup({ ...CUT, buffer_after: 10 });
+    expect(s.field('buffer').value).toBe('10');
+    s.answer(200, CUT);
+    await ionValue(s.field('buffer'), '15', 'ionInput');
+    await click(s.save());
+    expect(s.sent()).toEqual([{ method: 'POST', path: '/api/service/services/update', query: {}, body: { id: 's1', buffer_after: 15 } }]);
+  });
+
+  it('speaks Spanish', async () => {
+    const s = await setup(CUT, 'es');
+    expect([s.field('buffer').label, s.field('buffer').helperText]).toEqual([
+      'Margen después (min)',
+      'Tiempo libre después de cada cita para limpiar o preparar.',
+    ]);
   });
 });
 
@@ -420,9 +463,9 @@ describe('ServiceFormModal: «Professionals who do it» while the money cannot b
 });
 
 describe('ServiceFormModal: fields refused with the same words (hub#888)', () => {
-  // Name, Pricing, Price, Duration, the Category and the Tax category (the pickers) each paint a refusal under their own key.
-  const FIELD_OF: Record<string, string> = { duration_minutes: 'duration', category_id: 'category', tax_category_key: 'tax' };
-  itTellsTheCorrectedFieldApart(['name', 'pricing_type', 'price', 'duration_minutes', 'category_id', 'tax_category_key'], async (locale, refusal) => {
+  // Name, Pricing, Price, Duration, Buffer after, the Category and the Tax category (the pickers) each paint a refusal under their own key.
+  const FIELD_OF: Record<string, string> = { duration_minutes: 'duration', buffer_after: 'buffer', category_id: 'category', tax_category_key: 'tax' };
+  itTellsTheCorrectedFieldApart(['name', 'pricing_type', 'price', 'duration_minutes', 'buffer_after', 'category_id', 'tax_category_key'], async (locale, refusal) => {
     const s = await setup(null, locale);
     await s.result('service.settings.get', SETTINGS);
     await ionValue(s.field('name'), 'Haircut', 'ionInput');

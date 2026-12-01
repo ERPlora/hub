@@ -7,7 +7,8 @@ import { useSession } from '@erplora/ui/shell';
 
 import { mergeableLine, mergeableServiceLine, plusOne } from '../../components/pos/till';
 import { withApproval } from '../../lib/approval';
-import type { ComboChoiceIn, OrderOut } from '../../operations';
+import type { ComboChoiceIn } from '../../operations/lines';
+import type { OrderOut } from '../../operations/orders';
 import { type CheckWrites, toast } from './useCheckWrites';
 import type { OpenLine, TillOptions, WriteResult } from './useTill';
 

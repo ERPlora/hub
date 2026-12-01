@@ -86,7 +86,7 @@ describe('HoursPage', () => {
       ['status', 'Status'],
     ]);
     expect(s.rows()).toHaveLength(7);
-    expect(s.cells(0).slice(0, 3)).toEqual(['Monday', '10:00 AM–02:00 PM · 05:00 PM–08:00 PM', 'Open']);
+    expect(s.cells(0).slice(0, 3)).toEqual(['Monday', '10:00 AM–2:00 PM · 5:00 PM–8:00 PM', 'Open']);
     expect(s.cells(2).slice(0, 3)).toEqual(['Wednesday', 'Open 24 hours', 'Open']);
     expect(s.cells(3).slice(0, 3)).toEqual(['Thursday', 'Not set', '—']);
     expect(s.cells(5).slice(0, 3)).toEqual(['Saturday', 'Closed', 'Closed']);

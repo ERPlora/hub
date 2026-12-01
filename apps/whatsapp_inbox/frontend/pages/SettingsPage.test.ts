@@ -9,7 +9,8 @@ import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
 import { ADMIN, errorFrame, flush, followUpgrade, MANAGER, type MountOptions, mountInbox, SIGNED } from '../__tests__/mount-inbox';
-import type { ChannelOut, TemplateOut } from '../operations';
+import type { ChannelOut } from '../operations/channel';
+import type { TemplateOut } from '../operations/templates';
 import SettingsPage from './SettingsPage.vue';
 
 const CHANNEL = 'whatsapp_inbox.channel.get';

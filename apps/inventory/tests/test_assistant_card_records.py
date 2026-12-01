@@ -176,7 +176,7 @@ def test_a_change_keeps_saying_the_record_beside_what_it_changes():
     ("language", "vat"), [("es", "Producto — general · 21\xa0%"), ("en", "Product — generic · 21%")]
 )
 def test_a_new_product_says_first_its_name_its_price_and_the_vat_it_charges(language, vat):
-    """The line of a normal card shows its first three data, and a new product always carries its SKU too."""
+    """The line of a normal card starts with these three, and a new product always carries its SKU too."""
     arguments = {
         "allergens": ["gluten"], "name": "Vino tinto", "sku": "VT-75", "price": 1250, "tax_category_key": "product.generic",
     }  # fmt: skip

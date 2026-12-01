@@ -3,10 +3,11 @@
 // confirmed one; edit always (once finished, only its notes: the server says so); delete always (the
 // admin). The colour of each status and why a cancelled one was cancelled; the next slot of the day the bar
 // shows; the opening hours in a line.
-import type { StatusPillTone } from '@erplora/ui/components';
+import { isoTime, type StatusPillTone } from '@erplora/ui/components';
 
 import type { Translate } from '../composables/useT';
-import type { DayOut, ReservationOut, ReservationStatus, SlotLoadOut, SpanOut } from '../operations';
+import type { DayOut, SlotLoadOut, SpanOut } from '../operations/availability';
+import type { ReservationOut, ReservationStatus } from '../operations/reservations';
 
 export type RowAction = 'confirm' | 'seat' | 'complete' | 'cancel' | 'no_show' | 'edit' | 'delete';
 
@@ -75,7 +76,7 @@ export function nextSlot(day: DayOut, isToday: boolean, now: string): NextSlot {
   if (day.closed || (day.hours_restricted && day.spans.length === 0)) return { state: 'closed' };
   if (day.slots.length === 0) return { state: 'no-service' };
   const ordered = [...day.slots].sort((a, b) => a.start_time.localeCompare(b.start_time));
-  const slot = isToday ? ordered.find((s) => s.end_time.slice(0, 5) > now) : ordered[0];
+  const slot = isToday ? ordered.find((s) => isoTime(s.end_time) > now) : ordered[0];
   if (!slot) return { state: 'over' };
   return { state: slot.full ? 'full' : 'open', slot };
 }

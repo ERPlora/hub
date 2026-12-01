@@ -71,7 +71,7 @@ class PriceListListIn(PageIn):
 
 class PriceListRefIn(In):
     id: UUID | None = Field(None, title=PRICE_LIST, description=D_LIST_ID, json_schema_extra=A_LIST)
-    price_list: Said | None = Field(None, validate_default=True, description=D_LIST)
+    price_list: Said | None = Field(None, validate_default=True, description=D_LIST, json_schema_extra={"name_of": "id"})
 
     @field_validator("price_list")
     @classmethod
@@ -142,3 +142,8 @@ class PriceListOut(Schema):
     is_active: bool = Field(description="Whether it applies to new sales.")
     item_count: int = Field(description="How many prices it has.")
     updated_at: dt.datetime = Field(description="Its last change.")
+
+
+class PriceListDeletedOut(Schema):
+    id: UUID = Field(description=D_LIST_ID)
+    code: str = Field(description="The code it had, free now for a new price list.")

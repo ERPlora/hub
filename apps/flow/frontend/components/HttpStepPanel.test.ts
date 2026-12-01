@@ -3,7 +3,7 @@
 // text with data, secrets or the call's key inserted ({{…}}); the server's refusals show by field.
 import { describe, expect, it } from 'vitest';
 
-import type { Step } from '../operations';
+import type { Step } from '../operations/document';
 import { click, ionValue, mountFlow } from '../__tests__/mount-flow';
 import HttpStepPanel from './HttpStepPanel.vue';
 import ValueBox from './ValueBox.vue';
@@ -48,14 +48,17 @@ describe('HttpStepPanel', () => {
     expect(two.emitted().at(-1)).toMatchObject({ headers: { Authorization: 'x', 'X-Api-Key': '' } });
     two.box('flow-http-header-value-s1-0').vm.$emit('update:modelValue', 'secret.STRIPE_KEY');
     expect(two.emitted().at(-1)).toMatchObject({ headers: { Authorization: '{{secret.STRIPE_KEY}}', '': '' } });
-    await click(two.find('flow-http-unheader-s1-0').element);
-    expect(two.emitted().at(-1)).toMatchObject({ headers: { '': '' } });
+    const unheader = two.find('flow-http-unheader-s1-0');
+    expect(unheader.attributes('title')).toBeDefined();
+    expect(unheader.attributes('title')).toBe(unheader.attributes('aria-label'));
+    await click(unheader.element);
+    expect(two.emitted().at(-1)).toEqual({ ...CALL, headers: { '': '' } });
   });
 
   it('shows the server\'s refusals next to their field', async () => {
-    const s = await setup(CALL, { 'steps.0.url': 'Write the address by hand…', 'steps.0.headers': 'There is no secret called «STRIPE_KEY».' });
+    const s = await setup(CALL, { 'steps.0.url': 'Write the address by hand…', 'steps.0.headers': 'There is no secret called “STRIPE_KEY”.' });
     expect(s.box('flow-http-url-s1').props('errorText')).toBe('Write the address by hand…');
-    expect(s.find('flow-http-headers-error-s1').text()).toBe('There is no secret called «STRIPE_KEY».');
+    expect(s.find('flow-http-headers-error-s1').text()).toBe('There is no secret called “STRIPE_KEY”.');
   });
 
   it('explains the no-repeat key next to what it sends', async () => {

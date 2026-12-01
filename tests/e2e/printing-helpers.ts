@@ -1,11 +1,14 @@
 // Helpers of the printing specs (apps/printing/WORKBOOK.md): the screenshots of a flow in the three sizes the
 // migration asks for (`APP-PRINTING-<KEY>-390`, `-834`, `-1440` in `.artifacts/`), the device's side of the
-// queue by the API (claim, then confirm or fail: what `/ws/print` will do for the app of the device), the hub's pages
-// as the installed app (only there does Devices set a device up) and letting go of the devices a spec printed from
-// (PRINTING-F18: the owner's claim sets the device up).
-import { type BrowserContext, expect, type Page } from '@playwright/test';
+// queue by the API (claim, then confirm or fail: what `/ws/print` will do for the app of the device), the device's print
+// host saying it is there (its hello on `/ws/print`), the hub's pages as the installed app (only there does Devices set
+// a device up) and letting go of the devices a spec printed from (PRINTING-F18: the owner's claim sets the device up).
+// Also the two browsers of a spec about the plan's cap of devices (BASE-F57): the owner entering on one of their own,
+// a device setting itself up to print and whether a browser still has its session.
+import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { A, api, capture, painted, psql, settled } from './helpers';
+import { dropPlanFromPhoto, restorePhotoFrom } from './business';
+import { A, api, capture, login, OWNER, painted, psql, settled } from './helpers';
 
 /** Phone, tablet and desktop: 390×844, 834×1112 and 1440×900. */
 export const FLOW_VIEWPORTS = [
@@ -89,6 +92,30 @@ export function forgetDevices(like: string, { ids = [], names = [] }: { ids?: re
   psql(`delete from printing_printdevice where ${where}`);
 }
 
+/** The print host of `device` connects from `page` the way the app does (/ws/print, `hello` with `printer`): it is
+ *  there, with the session and the device of the business of that page. The socket stays open as `printSocket`. */
+export async function printHostHello(page: Page, device: string, printer: string): Promise<void> {
+  const ready = await page.evaluate(
+    ([deviceId, printerId]) =>
+      new Promise<string>((resolve, reject) => {
+        const socket = new WebSocket(`${location.origin.replace(/^http/, 'ws')}/ws/print`);
+        (window as unknown as { printSocket: WebSocket }).printSocket = socket;
+        socket.onopen = () => socket.send(JSON.stringify({ type: 'hello', session: '', deviceId, printers: [printerId] }));
+        socket.onmessage = (event) => resolve((JSON.parse(event.data as string) as { type: string }).type);
+        socket.onerror = () => reject(new Error('the print socket failed'));
+      }),
+    [device, printer],
+  );
+  expect(ready).toBe('ready');
+}
+
+/** Lets go of what a spec made under `tag`: the jobs of its printers, the devices named after it and its printers. */
+export function forgetTagged(tag: string): void {
+  psql(`delete from printing_printjob where printer_id in (select id from printing_printer where name like '${tag} %')`);
+  forgetDevices(`${tag} %`, { names: [`${tag} %`] });
+  psql(`delete from printing_printer where name like '${tag} %'`);
+}
+
 /** Switches off every printer of the business that is on, for a run where nothing may be queued (the device prints);
  *  returns them, for `printersBackOn` after it. */
 export function printersOff(): string[] {
@@ -100,4 +127,53 @@ export function printersOff(): string[] {
 /** Switches back on the printers `printersOff` switched off. */
 export function printersBackOn(ids: readonly string[]): void {
   if (ids.length) psql(`update printing_printer set is_active = true where id in (${ids.map((id) => `'${id}'`).join(',')})`);
+}
+
+/** `a` on the Free plan's one device for the spec, its photo kept in the table `kept` and put back after; what the spec
+ *  makes under `tag` (`forgetTagged`) is let go of before and after. */
+export function onTheFreePlan(kept: string, tag: string): void {
+  test.beforeAll(() => {
+    forgetTagged(tag);
+    dropPlanFromPhoto(kept);
+    psql(
+      "update base_hub set state = state || jsonb_build_object('plan', jsonb_build_object('slug', 'free', 'max_devices', 1)) " +
+        "where slug = 'a'",
+    );
+  });
+  test.afterAll(() => {
+    restorePhotoFrom(kept);
+    forgetTagged(tag);
+  });
+}
+
+/** `a`'s owner entering on a browser of their own, in Spanish: a new device of the hub, never another one's session.
+ *  An entry the plan's cap holds back is entered anyway, as `login` does. */
+export async function ownerOn(browser: Browser, next: string): Promise<{ context: BrowserContext; page: Page }> {
+  const context = await browser.newContext({ baseURL: A, locale: 'es-ES' });
+  const page = await context.newPage();
+  await login(page, A, next, OWNER, { fresh: true });
+  // The entry sets the account's language; the pages opened after it are in Spanish.
+  await context.addCookies([{ name: 'django_language', value: 'es', domain: new URL(A).hostname, path: '/' }]);
+  return { context, page };
+}
+
+/** Sets the device `deviceId` up to print on `printer` as `name`, from that device itself (its `X-Device-Id`), as
+ *  Devices does in the app; the id of its row. */
+export async function setUpFromItself(context: BrowserContext, deviceId: string, name: string, printer: string): Promise<string> {
+  const host = new URL(A).hostname;
+  const csrf = (await context.cookies(A)).find((c) => c.name === 'csrftoken' && c.domain === host)?.value ?? '';
+  const res = await context.request.post(`${A}/api/printing/devices`, {
+    headers: { 'X-CSRFToken': csrf, Accept: 'application/json', 'X-Device-Id': deviceId },
+    data: { name, printers: [printer] },
+  });
+  expect(res.status(), await res.text()).toBe(201);
+  const row = (await res.json()) as { id: string; signed_out: boolean };
+  expect(row.signed_out, 'just set up from the device: its session is open').toBe(false);
+  return row.id;
+}
+
+/** Whether the browser of `context` still has a session on `a`. */
+export async function signedIn(context: BrowserContext): Promise<boolean> {
+  const me = await context.request.get(`${A}/api/me`, { headers: { Accept: 'application/json' } });
+  return ((await me.json()) as { user: unknown }).user !== null;
 }

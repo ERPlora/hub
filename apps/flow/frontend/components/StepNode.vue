@@ -15,14 +15,20 @@ import { computed } from 'vue';
 
 import { usePhrasing } from '../composables/usePhrasing';
 import { catalogOptions } from '../lib/catalogOptions';
+import { fieldOptions } from '../lib/choices';
 import { type DataChoice, delayParts, type DelayUnit, NOTIFY_OPERATION, secondsOf } from '../lib/document';
-import { actionLabel, describeClause, describeStep, fieldLabel } from '../lib/phrasing';
-import type { CatalogOut, Condition, FieldOut, FixedByAppOut, Step } from '../operations';
+import { actionLabel, describeClause, describeStep, fieldLabel, inWords, pathLabel } from '../lib/phrasing';
+import { entryName, offeredFields, paramsWith } from '../lib/twins';
+import type { CatalogOut, FieldOut } from '../operations/catalog';
+import type { Condition, Step } from '../operations/document';
+import type { FixedByAppOut } from '../operations/flows';
 import AskStepPanel from './AskStepPanel.vue';
 import AssistantStepPanel from './AssistantStepPanel.vue';
+import AssistantStepTitle from './AssistantStepTitle.vue';
 import ConditionRows from './ConditionRows.vue';
 import HttpStepPanel from './HttpStepPanel.vue';
 import MessageStepPanel from './MessageStepPanel.vue';
+import RemoveButton from './RemoveButton.vue';
 import StepOptions from './StepOptions.vue';
 import ValueBox from './ValueBox.vue';
 
@@ -103,7 +109,7 @@ const shownFields = computed<FieldOut[]>(() => {
   return shown;
 });
 
-const addable = computed(() => (action.value?.fields ?? []).filter((field) => !field.required && !(field.name in params.value)));
+const addable = computed(() => offeredFields(action.value?.fields ?? [], params.value));
 
 function setAction(option: ComboOption | null): void {
   const step = props.step;
@@ -119,7 +125,7 @@ function setAction(option: ComboOption | null): void {
 
 function setParam(name: string, value: unknown): void {
   const step = props.step;
-  if (step.kind === 'command' || step.kind === 'query') emit('update:step', { ...step, params: { ...step.params, [name]: value } });
+  if (step.kind === 'command' || step.kind === 'query') emit('update:step', { ...step, params: paramsWith(action.value?.fields ?? [], step.params, { name, value }) });
 }
 
 function removeParam(name: string): void {
@@ -134,13 +140,21 @@ function setResult(result: 'first' | 'count'): void {
   if (props.step.kind === 'query') emit('update:step', { ...props.step, result });
 }
 
-/** What helps to fill a field: its choices, or (in English, the language they are written in) its words. */
-function helper(field: FieldOut): string | undefined {
-  if (field.choices.length) return field.choices.join(', ');
-  return phrasing.value.locale === 'en' && field.description ? field.description : undefined;
+/** How a field is painted: its words, whether it is required, its closed list by the words of its values (hub#2729) or
+ *  Yes and No and, in English (the language they are written in), its description. */
+function fieldProps(field: FieldOut) {
+  const operation = props.step.kind === 'command' || props.step.kind === 'query' ? props.step.operation : '';
+  return {
+    label: fieldLabel(entryName(action.value?.fields ?? [], field.name), phrasing.value),
+    required: field.required,
+    helper: phrasing.value.locale === 'en' && field.description ? field.description : undefined,
+    options: fieldOptions(operation, field, phrasing.value),
+  };
 }
 
 const title = computed(() => describeStep(props.step, props.steps, props.catalog, phrasing.value));
+/** What a closed «Ask the assistant» asks, beneath its kind (hub#2850): open, its form says it whole. */
+const prompt = computed(() => (props.step.kind === 'assistant' && !props.open ? inWords(props.step.prompt, (path) => pathLabel(path, props.steps, props.catalog, phrasing.value), phrasing.value) : ''));
 /** «Send a message» (FLOW-F31): the narrow send has its own form, not the list of actions. */
 const message = computed(() => props.step.kind === 'command' && props.step.operation === NOTIFY_OPERATION);
 
@@ -185,15 +199,11 @@ const summary = computed(() => {
         >
           {{ title }}
         </button>
-        <button
-          type="button"
-          class="flow-icon-btn"
-          :aria-label="$t('flow.steps.remove')"
+        <RemoveButton
+          :label="$t('flow.steps.remove')"
           :data-testid="`flow-step-remove-${id}`"
           @click="emit('remove')"
-        >
-          <HubIcon name="ion:close-outline" />
-        </button>
+        />
       </div>
       <span
         v-if="summary && !open"
@@ -267,15 +277,11 @@ const summary = computed(() => {
         >
           <span><strong>{{ $t('flow.steps.guard') }}</strong> {{ title }}</span>
         </button>
-        <button
-          type="button"
-          class="flow-icon-btn"
-          :aria-label="$t('flow.steps.remove')"
+        <RemoveButton
+          :label="$t('flow.steps.remove')"
           :data-testid="`flow-step-remove-${id}`"
           @click="emit('remove')"
-        >
-          <HubIcon name="ion:close-outline" />
-        </button>
+        />
       </div>
       <div
         v-if="open"
@@ -325,15 +331,11 @@ const summary = computed(() => {
             :data-testid="`flow-step-summary-${id}`"
           >{{ summary }}</span>
         </button>
-        <button
-          type="button"
-          class="flow-icon-btn"
-          :aria-label="$t('flow.steps.remove')"
+        <RemoveButton
+          :label="$t('flow.steps.remove')"
           :data-testid="`flow-step-remove-${id}`"
           @click="emit('remove')"
-        >
-          <HubIcon name="ion:close-outline" />
-        </button>
+        />
       </div>
       <div
         v-if="open"
@@ -386,15 +388,11 @@ const summary = computed(() => {
             :data-testid="`flow-step-summary-${id}`"
           >{{ summary }}</span>
         </button>
-        <button
-          type="button"
-          class="flow-icon-btn"
-          :aria-label="$t('flow.steps.remove')"
+        <RemoveButton
+          :label="$t('flow.steps.remove')"
           :data-testid="`flow-step-remove-${id}`"
           @click="emit('remove')"
-        >
-          <HubIcon name="ion:close-outline" />
-        </button>
+        />
       </div>
       <div
         v-if="open"
@@ -421,7 +419,7 @@ const summary = computed(() => {
       </div>
     </div>
 
-    <!-- A task for the assistant (FLOW-F37): a card named by what it is asked. -->
+    <!-- A task for the assistant (FLOW-F37): a card named by its kind, with the start of what it asks beneath. -->
     <div
       v-else-if="step.kind === 'assistant'"
       class="flow-card"
@@ -440,22 +438,18 @@ const summary = computed(() => {
           :data-testid="`flow-step-open-${id}`"
           @click="emit('toggle')"
         >
-          <span class="flow-card__title"><HubIcon name="ion:sparkles-outline" /> {{ title }}</span>
+          <AssistantStepTitle :prompt="prompt" />
           <span
             v-if="summary && !open"
             class="flow-card__hint flow-step__summary"
             :data-testid="`flow-step-summary-${id}`"
           >{{ summary }}</span>
         </button>
-        <button
-          type="button"
-          class="flow-icon-btn"
-          :aria-label="$t('flow.steps.remove')"
+        <RemoveButton
+          :label="$t('flow.steps.remove')"
           :data-testid="`flow-step-remove-${id}`"
           @click="emit('remove')"
-        >
-          <HubIcon name="ion:close-outline" />
-        </button>
+        />
       </div>
       <div
         v-if="open"
@@ -510,15 +504,11 @@ const summary = computed(() => {
             :data-testid="`flow-step-summary-${id}`"
           >{{ summary }}</span>
         </button>
-        <button
-          type="button"
-          class="flow-icon-btn"
-          :aria-label="$t('flow.steps.remove')"
+        <RemoveButton
+          :label="$t('flow.steps.remove')"
           :data-testid="`flow-step-remove-${id}`"
           @click="emit('remove')"
-        >
-          <HubIcon name="ion:close-outline" />
-        </button>
+        />
       </div>
       <div
         v-if="open"
@@ -582,25 +572,19 @@ const summary = computed(() => {
             <ValueBox
               :testid="`flow-step-param-${id}-${field.name}`"
               :model-value="params[field.name]"
-              :label="fieldLabel(field.name, phrasing)"
-              :required="field.required"
-              :helper="helper(field)"
+              v-bind="fieldProps(field)"
               :error-text="error(`params.${field.name}`)"
               :steps="steps"
               :catalog="catalog"
               :pick="pick"
               @update:model-value="setParam(field.name, $event)"
             />
-            <button
+            <RemoveButton
               v-if="!field.required"
-              type="button"
-              class="flow-icon-btn"
-              :aria-label="$t('flow.steps.removeInfo')"
+              :label="$t('flow.steps.removeInfo')"
               :data-testid="`flow-step-unparam-${id}-${field.name}`"
               @click="removeParam(field.name)"
-            >
-              <HubIcon name="ion:close-outline" />
-            </button>
+            />
           </div>
           <IonSelect
             v-if="addable.length"

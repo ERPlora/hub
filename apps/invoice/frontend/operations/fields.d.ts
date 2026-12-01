@@ -1,0 +1,35 @@
+// Types of the invoice app's operations for the SDK (`useLive`, `useCommand`), one module per module of
+// apps/invoice/schemas/; this one, of fields.py. Written by hand, as `frontend/sdk-types.ts` is: keep each in step
+// with its schemas/ module and with `frontend/generated/operations.json`. One input per operation (ninja's parity):
+// an invoice's id or number travels in it. Money is whole cents with a sign (a rectifying invoice is negative);
+// decimals are JSON strings on the way out («2.000», «21.00»); dates are ISO `YYYY-MM-DD`.
+
+export type SortDir = 'asc' | 'desc';
+
+/** F1 invoice, F2 simplified (ticket), F3 replaces a ticket, R1–R5 rectifying. */
+export type InvoiceType = 'F1' | 'F2' | 'F3' | 'R1' | 'R2' | 'R3' | 'R4' | 'R5';
+export type InvoiceStatus = 'issued' | 'paid' | 'cancelled';
+export type InvoiceSource = 'sale' | 'manual' | 'substitution' | 'rectification' | 'refund' | 'void';
+/** The AEAT's IDType of a foreign recipient; '' = a Spanish NIF. */
+export type IdType = '' | '02' | '03' | '04' | '05' | '06' | '07';
+
+export interface PageIn {
+  limit?: number;
+  offset?: number;
+}
+
+/** An invoice by its id or its number. */
+export interface InvoiceRefIn {
+  invoice_id?: string;
+  number?: string;
+}
+
+export interface RecipientIn {
+  customer_id?: string;
+  customer?: string;
+  customer_name?: string;
+  customer_country?: string;
+  customer_id_type?: IdType;
+  customer_tax_id?: string;
+  customer_address?: string;
+}

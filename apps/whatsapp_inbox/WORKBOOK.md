@@ -363,7 +363,9 @@ Pasos:
 2. Pulsar **Asignármela**, o elegir a alguien del equipo en **Asignada a** (solo responsable,
    administrador y propietario), o **Quitar asignación**.
 3. La lista y el panel enseñan la asignación, en todas las pantallas abiertas.
-Entra: a quién: a mí, a una persona del equipo o a nadie.
+Entra: a quién: a mí, a una persona del equipo o a nadie. Cada persona sale por su nombre de Mi perfil o, sin él, el
+de su cuenta, o, si no tiene ninguno, por lo que va antes de la @ de su correo, nunca el correo entero; por ese nombre
+se ordena, se busca y se le asigna, también desde el asistente.
 Sale: la conversación queda asignada; aviso `whatsapp_inbox.conversation.assigned`.
 Si falla: quien no puede asignar a otros (el empleado) nunca quita una conversación a otra persona:
 «Esta conversación ya la lleva Ana.», también si se la asignaron un instante antes; tampoco puede
@@ -1026,7 +1028,8 @@ Actor: empleado, responsable, administrador, propietario
 Pantalla: Bandeja de entrada
 Pasos:
 1. En el panel, pestaña **Nota interna**: escribir y pulsar **Añadir nota**.
-2. La nota sale en el hilo, en amarillo, con su autor y su hora; el cliente nunca la ve.
+2. La nota sale en el hilo, en amarillo, con su autor (por el nombre con que lo nombra el resto del Hub, nunca su
+   correo) y su hora; el cliente nunca la ve.
 3. Quien la escribió, el responsable, el administrador y el propietario pueden **Borrarla**.
 Entra: el texto de la nota.
 Sale: aviso `whatsapp_inbox.note.added` / `whatsapp_inbox.note.deleted`.

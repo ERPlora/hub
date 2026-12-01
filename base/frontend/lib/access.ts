@@ -1,11 +1,12 @@
 // The way in's browser rules. Entering with a PIN or a badge goes through Django's `/auth/pin` and `/auth/badge`, not
 // operations, because they open a session. A USB badge reader types like a keyboard, ten times faster than a person,
 // which is how its burst is told apart from typing.
-import { ApiError, parseErrorEnvelope, readCookie, readSpaConfig, type StreamManager } from '@erplora/ui/sdk';
+import { type StreamManager } from '@erplora/ui/sdk';
 
 import type { SessionIdle } from '../operations/access';
 
-import { readJsonBlock } from './home';
+import { doorRequest } from './door-request';
+import { readJsonBlock } from './embedded';
 import { sessionDoorFetch } from './sign-out';
 
 // ── Entering ─────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -13,40 +14,14 @@ import { sessionDoorFetch } from './sign-out';
 export type EntryPath = '/auth/pin' | '/auth/badge';
 
 /** POSTs an entry (`{person, pin, next}` or `{badge, next}`) and answers where to go; a refusal throws the envelope's
- *  ApiError (`base.pin_incorrect`, `base.too_many_attempts` with `details.retry_after`…). */
+ *  ApiError (`base.pin_incorrect`, `base.too_many_attempts` with `details.retry_after`, `base.entry_held`…). */
 export async function enterWith(
   path: EntryPath,
   body: Record<string, string>,
   doc: Document = document,
   fetcher: typeof fetch = sessionDoorFetch,
 ): Promise<string> {
-  const config = readSpaConfig(doc);
-  const response = await fetcher(path, {
-    method: 'POST',
-    credentials: 'same-origin',
-    headers: {
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-      [config.csrfHeader]: readCookie(doc.cookie, config.csrfCookieName) ?? '',
-    },
-    body: JSON.stringify(body),
-  });
-  const text = await response.text();
-  if (!response.ok) {
-    const error = parseErrorEnvelope(response.status, text);
-    const wait = Number(response.headers.get('Retry-After'));
-    if (!Number.isFinite(wait) || wait <= 0) return Promise.reject(error);
-    return Promise.reject(
-      new ApiError(error.status, error.code, error.message, error.fields, { ...error.details, retry_after: wait }),
-    );
-  }
-  let answer: unknown;
-  try {
-    answer = JSON.parse(text);
-  } catch {
-    answer = {};
-  }
-  return safeNext((answer as { next?: unknown }).next);
+  return safeNext((await doorRequest({ method: 'POST', path, body }, { doc, fetcher })).next);
 }
 
 /** A path of this hub, else `/`: never another origin (`//host`, `/\host`, a scheme). */

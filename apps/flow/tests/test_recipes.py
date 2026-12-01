@@ -202,16 +202,16 @@ def test_an_app_named_only_by_the_trigger_or_by_a_step_that_reads_is_needed(decl
 
 
 @pytest.mark.parametrize(
-    ("kind", "name"),
+    ("kind", "name", "words"),
     [
         # The platform's own tools are no app to turn on.
-        ("assistant", "base.profile.update"),
+        ("assistant", "base.profile.update", "Change · My profile (profile)"),
         # Nor this app's own: Automations is on, it is reading the recipe.
-        ("assistant", "flow.flow.list"),
-        ("query", "flow.flow.list"),
+        ("assistant", "flow.flow.list", "Look for · Automations (flow)"),
+        ("query", "flow.flow.list", "Look for · Automations (flow)"),
     ],
 )
-def test_a_name_of_no_app_this_business_can_turn_on_needs_no_app_and_is_set_aside_naming_it(declared, kind, name):
+def test_a_name_of_no_app_this_business_can_turn_on_needs_no_app_and_is_set_aside_naming_it(declared, kind, name, words):
     if kind == "assistant":
         step = {"id": "s9", "kind": "assistant", "prompt": "Do it.", "tools": [name]}
     else:
@@ -219,7 +219,7 @@ def test_a_name_of_no_app_this_business_can_turn_on_needs_no_app_and_is_set_asid
     declared(("appointment", declaration(steps=[step], grants={name: "Looks it up."})))
     _, set_aside = recipes.shelf(A)
     assert [(item.code, item.apps, item.message) for item in set_aside] == [
-        ("flow.recipe_invalid", (), f"That action does not exist in this business: «{name}».")
+        ("flow.recipe_invalid", (), f"That action does not exist in this business: “{words}”.")
     ]
 
 
@@ -252,7 +252,7 @@ def test_a_recipe_with_an_action_that_needs_a_person_is_set_aside(declared):
     declared(("appointment", declaration(steps=[void], grants={"sale.order.void": "Voids it."})))
     _, set_aside = recipes.shelf(A)
     assert [(item.code, item.message) for item in set_aside] == [
-        ("flow.recipe_invalid", "«sale.order.void» needs a person in front: an automation cannot do it.")
+        ("flow.recipe_invalid", "“void · Sales & POS (order)” needs a person in front: an automation cannot do it.")
     ]
 
 

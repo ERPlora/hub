@@ -425,18 +425,27 @@ that same reason, never with "does not exist".
 Involved: FLOW-F21, FLOW-F22, FLOW-F15
 
 ### FLOW-F11 Add, order and fill in the steps
-<!-- from WORKBOOK.md sha256:f167335140a6 -->
+<!-- from WORKBOOK.md sha256:513d42aa3f1f -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
 Steps:
 1. Press an add button; the step appears at the end, open. Drag the handle to change the order; × removes
    it.
-2. Fill in its form:
+2. Fill in its form. A piece of data that only takes some values (a task's priority, the status a query looks
+   for) is chosen from a list by their names ("Low", "Medium", "High", "Urgent"), and one of yes or no between
+   "Yes" and "No", never by typing the value as the action keeps it ("true"); **Insert data** puts a piece of data
+   of the automation in its place.
    - **Do something**: "What to do" (an action of the active apps, chosen from a list with a search box:
      "Create a task", "Write a note on a customer"…, with the name of its app under each one and never its
      code) and "With this information": a field for each piece of data the action asks for (the required
-     ones marked) and **Add information** for the optional ones.
+     ones marked) and **Add information** for the optional ones, each one only once. A record the action
+     takes by its id or by the words it is said by (the project, the parent task and the person who does it
+     in "Create a task", the task of "Complete a task", the customer of an appointment, the invoice by its
+     number, the cash session) is a single field with the name of its words ("Project", "Who does it",
+     "Task", never "Id"): what is typed ("Marketing") counts as its name, its code or its number, and a
+     piece of data inserted alone that is an id (the customer of the event, the one a step before found)
+     counts as the record by its id, without the field changing its name.
    - **Look something up**: "What to look up" (a query of the active apps, chosen the same way: "Look for
      WhatsApp conversations", with "WhatsApp inbox" under it), its data and "What to keep"
      ("The first row it finds, field by field" or "Only how many there are"). If it finds nothing, the
@@ -445,16 +454,26 @@ Steps:
      "present", "contains", "greater than", "greater than or equal to", "less than", "less than or equal
      to") and "Value", with **Add a condition**. The "Value" is typed or, with **Insert data**, is another
      piece of the automation's data (the notice's total against the minimum a query read), and then it
-     shows as a pill with "Remove this data". If not all of them are met, the automation ends there
-     without an error.
+     shows as a pill with "Remove this data". A piece of data that is a yes or a no (what a step leaves, such
+     as "Failed", or one the notice brings as such, such as "By customer") is compared with "Yes" or "No",
+     chosen; the conditions of the trigger's "Only when…" are the same rows. If not all of them are met, the
+     automation ends there without an error. Closed, the step says its conditions in one line ("Only continue
+     if Total greater than 10000"), as a step's "Only if:" and the assistant's card do, with each value in
+     words: a yes or a no as "yes" or "no", and an empty text as "empty" ("Text not equal to empty"), never a
+     gap.
    - **Wait**: "How long" and the unit (minutes, hours or days), counted from the previous step; from one
      minute to 30 days.
-3. In each value, **Insert data** opens "Which data?", with the notice's data and a real example from the
-   business beside it (the last notice of that kind), and the data the previous steps leave: the first-level
+3. In each value, the **+** of **Insert data** (only its icon, with its name on hover) opens "Which data?",
+   with the notice's data and a real example from the
+   business beside it (the last notice of that kind; a yes or a no as "Yes" or "No", a date and a time at the
+   business's hour, an amount in the currency the notice brings or, if it brings none, in the business's, as in a
+   question or a WhatsApp ("Total e.g. €1.50", never in cents), and an empty piece of data without an example), and the data the previous steps leave: the first-level
    ones and also those a step leaves inside another piece of data, right below that piece of data and with its
    name in front ("1. Add something to a cart › Item › Unit price", "… › Cart › Total amount", the number and
-   the total of a sale's invoice), never those inside a list; it is chosen, not typed. A chosen piece of data shows as a pill; the
-   rest of the value is text. In what a person reads
+   the total of a sale's invoice), never those inside a list; it is chosen, not typed. What "Ask someone first" or "Ask the
+   assistant" leaves has the step's number and kind in front ("10. Ask the assistant › Text"), never its question or
+   what it is asked, also in an "Only continue if…", in a step's "Only if:" and in the assistant's card. A chosen piece
+   of data shows as a pill; the rest of the value is text. In what a person reads
    —the question of "Ask someone first" and the message to a customer— each piece of
    data comes out in words, in the language of whoever saved the automation: a yes or a no as "Yes" or
    "No", a date and a time as they are written in that language and at the business's time ("Nov 2, 2026,
@@ -524,7 +543,7 @@ her rules (the minimum notice, the opening hours and never a time already past).
 Involved: FLOW-F04, FLOW-F06, FLOW-F11, FLOW-F16, FLOW-F37, APPOINTMENT-F01, APPOINTMENT-F04
 
 ### FLOW-F13 Try it without it doing anything
-<!-- from WORKBOOK.md sha256:e1176f770d80 -->
+<!-- from WORKBOOK.md sha256:e9c82ca5057e -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -533,7 +552,8 @@ Steps:
 2. At the top: "None of this is real. Nothing is sent, nothing is charged and nothing is written down: this
    is only what your automation WOULD do." and with which data it tries ("With what really happened the
    last time: …") or "This has not happened in your business lately…".
-3. Step by step it says what it would do and with which values, and points out: if it would not even start
+3. Step by step it says what it would do and with which values (one of a closed list by its name: "Priority:
+   High"), and points out: if it would not even start
    because of its "Only when…", what would come out empty, what the action would refuse ("They would refuse
    it: …"), a condition that would stop it ("It would stop here, and that is the automation working"), what
    cannot be known because it comes from a step that has not run, a wait and a step without permission
@@ -591,7 +611,7 @@ with unsaved changes it is disabled: "Save it first: "Run now" runs what is save
 Involved: FLOW-F14, FLOW-F16, FLOW-F21
 
 ### FLOW-F16 See what it did and why it failed
-<!-- from WORKBOOK.md sha256:19e90f35d472 -->
+<!-- from WORKBOOK.md sha256:d2da625c2eed -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: Automation editor
@@ -603,7 +623,10 @@ Steps:
 3. Each run: its state ("Finished well", "Finished: a condition did not hold", "Stopped by an error",
    "Waiting", "Cancelled"), the day and the time, **Copy the reference** and ▾ to see its steps in words
    ("Did: Create a task", "Found 3", "Found nothing, and carried on", "Waited 1 hour", "It stopped here
-   because this was not met: Total greater than 10000").
+   because this was not met: Total greater than 10000"), each by what it does and never by its code ("Call
+   api.example.com: It could not reach…"). A call to another system or a request to the assistant says
+   "Calling…" while it goes on and, as soon as it ends, only how it went. What the assistant answered reads with
+   its format, as in its panel: tables, lists and quotes.
 4. One stopped by an error says what happened and, under it and only once, what to do, in your language even
    if the automation was saved in another ("It tried to do something you have not allowed it to do ("Create
    a task"), so it stopped." and "Open Permissions and allow what it needs."), with the action named as in
@@ -625,14 +648,18 @@ run yet.".
 Involved: FLOW-F13, FLOW-F15, FLOW-F21, FLOW-F22, FLOW-F23, CUSTOMER-F16
 
 ### FLOW-F17 Ask the assistant for an automation
-<!-- from WORKBOOK.md sha256:cc79aff52021 -->
+<!-- from WORKBOOK.md sha256:e3a20ad628ee -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: assistant
 Steps:
 1. Open the Hub's assistant and ask it for something that happens on its own, speaking or typing ("create a
    flow that creates a task for me when a sale over €100 is completed").
-2. The assistant writes a **draft**: name, when it starts, from one to eight "do something", "only continue
+2. Before writing anything, it looks at the automations your apps bring (the ones in **Comes with …**). If one
+   already does what you ask for, it offers to turn it on instead of setting up another (FLOW-F33), even if you
+   do not name it ("when I confirm a reservation, I want the customer to get a WhatsApp telling them"); only if you
+   tell it you want your own does it go on.
+3. The assistant writes a **draft**: name, when it starts, from one to eight "do something", "only continue
    if" or "wait" steps, and the notes of what it could not decide. To write it, it first looks at the names of
    the notices and actions of the apps involved, and then reads whole, with the data each action asks for, only
    the ones it will use: in a business with many apps too, it reaches any action and uses the real names and
@@ -640,14 +667,14 @@ Steps:
    for your yes, like any change it asks you for. The card says the name, when it starts and each step with the
    same phrases as the list and the editor ("When a till is closed", "Every day at 10:00", "Create a task",
    "Wait 1 hour"), never the codes of its definition; the same if you ask it to create the automation directly.
-3. It tells you it has left it waiting in Automations and repeats its doubts; you review it in **Proposed by
+4. It tells you it has left it waiting in Automations and repeats its doubts; you review it in **Proposed by
    the assistant** (FLOW-F18).
 In: what is asked for, in words, and what the business's automations can use.
 Out: a pending draft (`flow.draft.proposed`). It does **not** create any automation, grant permissions or
 run anything. Only whoever can manage the automations (owner and administrator) can ask for it.
 If it fails: a draft that does not follow the requested shape, or with a step that reads what no previous
 step leaves, is refused before it is saved and the assistant says so.
-Involved: FLOW-F18, FLOW-F19
+Involved: FLOW-F18, FLOW-F19, FLOW-F33
 
 ### FLOW-F18 Review an assistant's draft and create it
 <!-- from WORKBOOK.md sha256:9ebe604d4a2e -->
@@ -762,7 +789,7 @@ texts). The other customers' runs carry on.
 Involved: FLOW-F03, FLOW-F07, FLOW-F11, FLOW-F16, CUSTOMER-F16
 
 ### FLOW-F24 Resume a run from the step that failed
-<!-- from WORKBOOK.md sha256:9843e8426ee8 -->
+<!-- from WORKBOOK.md sha256:ffc922149675 -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: Automation editor
@@ -777,7 +804,9 @@ Steps:
    waiting for an answer in “Waiting for your answer”." or "…the assistant is on it"; never "finished well" of
    one that is still going on. If it fails again, at once or when the other system does not answer, "It was
    resumed and stopped by an error again: …" next to the run, which can be resumed again. Its steps keep
-   "Resumed here, from the step that had failed".
+   "Resumed here, from the step that had failed". If it ran with **Run now** and the editor said above "It ran
+   and stopped by an error: …", that notice goes as soon as it is resumed: what it does next is said in
+   History.
 In: the run stopped by an error (by voice, by its reference: "resume the welcome one that failed"). The
 assistant's card names it "Automation run: Welcome · 15 Oct 2026, 21:00", as History does and with its
 automation in front, never by its code.
@@ -825,7 +854,7 @@ read…", and that run is not resumed: the step has to be corrected.
 Involved: FLOW-F11, FLOW-F13, FLOW-F16, FLOW-F24
 
 ### FLOW-F26 Keep secrets that cannot be read again
-<!-- from WORKBOOK.md sha256:ec5e1f8ac241 -->
+<!-- from WORKBOOK.md sha256:95169825ab41 -->
 Status: done
 Actor: owner, administrator
 Screen: Automation editor
@@ -839,7 +868,9 @@ Steps:
    "Secret "STRIPE_KEY"" in **Secrets**.
 4. To delete it, press its **×** and confirm "Delete STRIPE_KEY?" with **Yes, delete it** or **Keep it**.
 In: the name and value of each secret, typed on this screen. The assistant does not keep secrets: a value
-said in a conversation would already have gone into the history.
+said in a conversation would already have gone into the history. If you dictate a key for a call to it, it does not
+write it in the step either, where whoever opens the automation would read it: it asks you to save it here and puts
+it by its name (`Bearer {{secret.NAME}}`), or asks you which of the saved secrets to use.
 Out: the secret sealed with the server's key (`flow.secret.saved`, `flow.secret.deleted`). Its value is
 only opened at the moment of calling and never comes out: not in the list, nor in **Try it** (which shows
 "••••"), nor in the history, nor in a failure; whatever the other system answers with the secret inside
@@ -1042,7 +1073,7 @@ in the automation's history; a file of another business is never sent.
 Involved: FLOW-F11, FLOW-F16, FLOW-F31, WHATSAPP_INBOX-F29, WHATSAPP_INBOX-F33
 
 ### FLOW-F33 Turn on an automation another app brings
-<!-- from WORKBOOK.md sha256:24f2e5fc65c4 -->
+<!-- from WORKBOOK.md sha256:802d06c0c129 -->
 Status: done (server and screen)
 Actor: owner, administrator, assistant
 Screen: Automations
@@ -1055,13 +1086,19 @@ Steps:
    in the editor) and **Restore the factory one**.
 4. If it was turned on before, **Turn it on** only turns it on again as you left it: with your name, your
    steps and your permissions. Only if it was left without any permission does it get its app's again.
+5. You can also ask the assistant for it, by its name or by saying what you want to happen on its own: it
+   offers to turn it on with a card that says its name, what it does and "What it may do, and why", like the one
+   on this screen, and with your yes it is on just as with **Turn it on**. It never sets up a paused copy with no
+   permissions in its place.
 In: the automations the business's active apps bring, in the language of whoever turns it on. Today: "Fill
 the gap when a customer cancels" (Appointments: when a customer cancels their appointment, a high-priority
 task to fill the gap; cancellations made by the team do not start it), "Check each booking made online"
-(Online booking: when a customer books on the booking page, a task to check the appointment) and "Tell the
+(Online booking: when a customer books on the booking page, a task to check the appointment), "Tell the
 customer by WhatsApp when their appointment is confirmed" (WhatsApp inbox: when an appointment is confirmed,
 a WhatsApp to the customer with the day, the time, the service and the professional, only to the
-conversation of the exact number on their card; WHATSAPP_INBOX-F23).
+conversation of the exact number on their card; WHATSAPP_INBOX-F23) and "Tell the customer by WhatsApp when
+their reservation is confirmed" (WhatsApp inbox: when a reservation is confirmed, a WhatsApp to the customer
+with the day, the time and the guests, only if that exact number has a conversation; WHATSAPP_INBOX-F26).
 Out: the first time, a new automation, on, with **exactly** the permissions its app asks for (not one more,
 even if whoever turns it on can do more things), in the same operation (`flow.flow.created`,
 `flow.flow.granted`, `flow.flow.enabled`): it is never left half on. Pressing twice, or two people at once,
@@ -1070,7 +1107,7 @@ If it fails: if whoever turns it on cannot do something of what it asks themselv
 you may not do yourself: "…"."), nothing is created; one that asks for an app the business does not have
 (even if only the assistant of an **Ask the assistant** step uses it) does not show in its section and the
 line below says which is missing; the message in red inside the card.
-Involved: FLOW-F04, FLOW-F12, FLOW-F21, FLOW-F34, FLOW-F35
+Involved: FLOW-F04, FLOW-F12, FLOW-F17, FLOW-F21, FLOW-F34, FLOW-F35
 
 ### FLOW-F34 Pause an automation another app brings, without deleting it
 <!-- from WORKBOOK.md sha256:c9580be93d3b -->
@@ -1110,7 +1147,7 @@ themselves, nothing changes.
 Involved: FLOW-F33, FLOW-F36
 
 ### FLOW-F36 Repair a set-up automation with a fault its app already fixed
-<!-- from WORKBOOK.md sha256:0647eb1e73ad -->
+<!-- from WORKBOOK.md sha256:0a7202da0568 -->
 Status: done (server and screen)
 Actor: the platform, owner, administrator, assistant
 Screen: Automations
@@ -1126,10 +1163,13 @@ Steps:
    That way, the WhatsApp reply set up before its app fixed the card of whoever writes does not
    cancel or change another person's reservation either, not even after **Approve**.
 4. What its app sets is not removed from your automation: in the editor, that condition of the "Only when…"
-   and that fixed piece of data say "Set by …: you can change it, not take it off.", with no × and no way to
-   choose another piece of data. Your ways out: give it another value (yours counts), remove that query or
+   ("By customer · equal to · Yes") and that fixed piece of data ("Book an appointment › Source": "WhatsApp")
+   say "Set by …: you can change it, not take it off.", with no × and no way to choose another piece of data. Your ways out: give it another value (yours counts), remove that query or
    action from **What it may use**, make it start with another notice, or make a copy, which is
    entirely yours.
+5. If you ask the assistant whether one of them lacks something its app brings today, it looks at what its app
+   says of it, never guesses: it tells you what the repair would add, or that nothing is missing, without
+   offering you other permissions or other steps.
 In: the automations set up from a **Comes with …** card, whenever they were set up, whose "Only when…" lacks
 what its app sets on it today while they start with the same notice, or that leave to the assistant a piece
 of data its app fixes today in that step.
@@ -1145,11 +1185,13 @@ If it fails: if its app is no longer active, its automation cannot start with it
 that leaves out what its app sets, or leaves empty a piece of data it fixes (asking the assistant or from
 another program), is not saved, and nothing changes: next to "Only when…", ""…" puts a condition on "…":
 give it another value, start it with something else or make a copy."; next to **Fixed data**, ""…" fixes "…"
-of "…": give it another value, take "…" off what it may use or make a copy.".
+of "…": give it another value, take "…" off what it may use or make a copy.". Each one names the app, the piece
+of data and the query or action as the editor shows them (""WhatsApp inbox" fixes "Customer" of "Book an
+appointment"…"), as every other refusal when an automation is saved does, never by their internal names.
 Involved: FLOW-F06, FLOW-F13, FLOW-F21, FLOW-F29, FLOW-F33, FLOW-F35, FLOW-F37, FLOW-F38
 
 ### FLOW-F37 "Ask the assistant" step
-<!-- from WORKBOOK.md sha256:f3341d790bd3 -->
+<!-- from WORKBOOK.md sha256:a1885651bc2e -->
 Status: done
 Actor: owner, administrator
 Screen: Automation editor
@@ -1157,7 +1199,9 @@ Steps:
 1. In **Steps**, press **Ask the assistant**. Its card opens.
 2. In **What to ask it**, write the request ("Find a free slot tomorrow for" and, with **Insert data**, the
    notice's "Customer name"). The data you insert, from the notice or from the previous steps, are filled in
-   at the moment of asking.
+   at the moment of asking. Closed, the step is called "Ask the assistant" and shows the start of the request
+   beneath, in two lines at most and cut with "…", so the steps after it are seen without scrolling; the whole
+   request is read and changed by opening it.
 3. In **What it may use**, choose with **Add a read or an action** what the assistant will be able to look
    up or do (only those the assistant knows how to use show); × removes one. With none, it can only answer
    with words: "Nothing yet: it can only answer with words.". "Cancel a reservation" and "Cancel an appointment" only
@@ -1165,7 +1209,8 @@ Steps:
    reservation".".
 4. If you want a query or an action to always receive a piece of data the assistant does not decide, in
    **Fixed data** choose with **Fix a datum** which one ("On behalf of the customer", of "Cancel a
-   reservation") and fill it in, with **Insert data** if you want (the "Card" a previous step read). It shows
+   reservation") and fill it in, with **Insert data** if you want (the "Card" a previous step read); one of yes or
+   no is chosen between "Yes" and "No", and one of a closed list by its names ("Source": "WhatsApp"). It shows
    as "Cancel a reservation › On behalf of the customer"; × removes it, and removing something from **What it
    may use** also removes its fixed data. One fixed by the app of the recipe you set it up from has no ×: it
    says "Set by …: you can change it, not take it off.". With none: "None: the assistant fills in
@@ -1193,7 +1238,7 @@ step, like the request. Nor one its app fixes, left without a value or removed.
 Involved: FLOW-F11, FLOW-F12, FLOW-F13, FLOW-F17, FLOW-F25, FLOW-F29, FLOW-F38, FLOW-F39
 
 ### FLOW-F38 The assistant does its step inside an automation
-<!-- from WORKBOOK.md sha256:0a300a1c7dc3 -->
+<!-- from WORKBOOK.md sha256:3031ef981ae2 -->
 Status: done
 Actor: the platform, assistant
 Screen: none (it is seen in History)
@@ -1235,8 +1280,9 @@ Steps:
    - with "On its own", it is done on the spot, as the automation, with the same checks as its button on the
      screen; if it asks for several at once, they are all done and it gets back what happened with each one.
      Cancelling a reservation or an appointment is never offered to it this way.
-5. When it answers without asking for anything else, the history says "The assistant answered: "…"" and the
-   run carries on with the steps after it.
+5. When it answers without asking for anything else, the history says "The assistant answered:" and, below it,
+   what it answered, with the same format as in its panel: tables, lists, quotes and links to the business's
+   screens (BASE-F95). The run carries on with the steps after it.
 In: the request, what the step names and the automation has been granted, and the run's data.
 Out: what it answered in the end, after the changes, for the steps after it and in the history; with "Ask me
 first", also the person's last answer. What it looks up or changes notifies as if the automation did it.

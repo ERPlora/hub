@@ -353,14 +353,15 @@ A refused correction changes nothing and leaves no trace. "Correct" only shows t
 Involved: ATTENDANCE-F05, ATTENDANCE-F09, ATTENDANCE-F11
 
 ### ATTENDANCE-F09 See who changed a working day, when and why
-<!-- from WORKBOOK.md sha256:bd94b07cd696 -->
+<!-- from WORKBOOK.md sha256:3620072b16e3 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager; the employee, for their own
 Screen: Records
 Steps:
 1. In "Records", on a working day, tap "History".
-2. In "Correction history" you see each change, from the most recent to the oldest: who (or "System"),
-   when, what was "Before", what is "After" and the "Reason".
+2. In "Correction history" you see each change, from the most recent to the oldest: who (by their name in My
+   profile or, without it, their account's, or, if they have none, by what goes before the @ of their e-mail; or
+   "System"), when, what was "Before", what is "After" and the "Reason".
 3. If nobody has corrected it, you see "This working day has never been corrected.".
 In: the corrections of ATTENDANCE-F08 and ATTENDANCE-F13.
 Out: nothing; the history cannot be edited or deleted.
@@ -368,7 +369,7 @@ If it fails: "The history could not be loaded.".
 Involved: ATTENDANCE-F08, ATTENDANCE-F13
 
 ### ATTENDANCE-F10 Export the month in CSV for the accountant or the Inspectorate
-<!-- from WORKBOOK.md sha256:49d0ca406786 -->
+<!-- from WORKBOOK.md sha256:158b0a391a1c -->
 Status: done (server and screen)
 Actor: everyone (the employee, only their working days)
 Screen: Records
@@ -380,12 +381,15 @@ Steps:
    break minutes, minutes worked, status ("Open", "Closed" or "Needs review") and whether the clock-in and
    the clock-out were inside the radius ("Yes" or "No"; blank if no location was recorded).
 4. The file opens with the accents right in a spreadsheet.
+5. Asked of the assistant ("Get me this month's clock-ins for the whole team in a file"), "Download
+   attendance-2026-11.csv" appears under its answer, the same file the button gives; the assistant does not paste the
+   working days into the chat.
 In: the working days of the filter (ATTENDANCE-F06, ATTENDANCE-F07).
 Out: the file downloaded on the device; nothing is saved in the Hub.
 If it fails: a month without working days downloads only the header and warns "There are no working days
 for this filter: the file only has the header."; if the download fails, "The CSV could not be exported.
 Try again.".
-Involved: ATTENDANCE-F06, ATTENDANCE-F07, BASE-F112 (inside the app)
+Involved: ATTENDANCE-F06, ATTENDANCE-F07, BASE-F112 (inside the app and from the assistant)
 
 ### ATTENDANCE-F11 See who is clocked in now
 <!-- from WORKBOOK.md sha256:66508430d424 -->

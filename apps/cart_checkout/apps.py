@@ -9,6 +9,12 @@ from live.meta import Category, Help, LiveAppConfig, Nav
 class CartCheckoutConfig(LiveAppConfig):
     name = "apps.cart_checkout"
     label = "cart_checkout"
+    blueprint_stays = {
+        "Cart": "history",
+        "CartItem": "history",
+        "Order": "history",
+        "OrderCounter": "internal",
+    }
     kind = "app"
     verbose_name = _("Cart & Checkout")
     icon = "lucide:shopping-bag"
@@ -88,4 +94,4 @@ class CartCheckoutConfig(LiveAppConfig):
         fiscal archive first (``fiscal_archive_models``)."""
         from apps.cart_checkout import queries  # the models are not loaded yet when this module is
 
-        return queries.keeps_fiscal_documents()
+        return queries.orders.keeps_fiscal_documents()

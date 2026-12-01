@@ -7,7 +7,7 @@ from live.context import OperationContext
 from live.errors import PermissionDenied
 from live.operations import registry
 
-from apps.sale.models import PaymentMethod
+from apps.sale.models.payment_methods import PaymentMethod
 from base.tenancy.context import use_hub
 
 from .conftest import HUB_DB, A, B, ctx_for, run
@@ -65,3 +65,15 @@ def test_each_business_proposes_its_own(hub_b):
     with use_hub(hub_b):
         assert suggested(ctx=ctx_for(scope=B)).enabled is False
     assert suggested().enabled is True
+
+
+def steps_at_the_charge(ctx=None) -> list[str]:
+    return [step.key for step in run("sale.checkout.steps", {}, ctx).steps]
+
+
+def test_the_tip_row_comes_to_the_charge_only_once_the_settings_ask_for_a_tip():
+    """Off from the factory, the charge sheet has no «Tip» row at all, not even one that goes away (SALE-F39)."""
+    assert steps_at_the_charge() == []
+    tips_on()
+    assert steps_at_the_charge() == ["tip.tip"]
+    assert steps_at_the_charge(ctx_for("hub_employee")) == ["tip.tip"]

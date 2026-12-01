@@ -19,6 +19,7 @@ import type { ShellSession } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ADMIN, EMPLOYEE, flush, memoryStorage, mountBase, OWNER, tap } from '../__tests__/mount-base';
+import { spaDocument } from '../__tests__/spa-document';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
 import type { SetupItem, SetupStatus } from '../operations/home';
@@ -92,24 +93,13 @@ describe('HUB_ASSISTANT: where things go', () => {
 });
 
 /** A page of the Hub as `base/spa.py` serves it: its SPA configuration and the CSRF cookie. */
-function spaDocument(cookie = 'csrftoken=tok123'): Document {
-  const doc = document.implementation.createHTMLDocument('hub');
-  const config = doc.createElement('script');
-  config.id = 'spa-config';
-  config.type = 'application/json';
-  config.textContent = JSON.stringify({ csrfCookieName: 'csrftoken', liveUrl: '/api/live', apiBase: '/api', lang: 'es' });
-  doc.body.append(config);
-  Object.defineProperty(doc, 'cookie', { value: cookie });
-  return doc;
-}
-
 const MP3 = new Uint8Array([0x49, 0x44, 0x33, 0x04, 0xff, 0xfb, 0x90, 0x64]);
 const READING = { text: 'Tienes 3 mesas abiertas.', language: 'es' as const, voice: 'a-voice' };
 
 describe("«Read aloud» in the server's voice", () => {
   it("posts the text, its language and its voice to base.assistant.speak's route and hands back the mp3", async () => {
     const fetcher = vi.fn(async () => new Response(MP3, { status: 200, headers: { 'Content-Type': 'audio/mpeg' } }));
-    const audio = await speakAloud(READING, spaDocument(), fetcher);
+    const audio = await speakAloud(READING, spaDocument('es'), fetcher);
     expect(audio).toBeInstanceOf(Blob);
     expect(audio.type).toBe('audio/mpeg');
     expect(new Uint8Array(await audio.arrayBuffer())).toEqual(MP3);
@@ -127,7 +117,7 @@ describe("«Read aloud» in the server's voice", () => {
   it('a reading stopped before its audio arrives aborts the request: the signal goes to fetch, never into the body', async () => {
     const fetcher = vi.fn(async () => new Response(MP3, { status: 200, headers: { 'Content-Type': 'audio/mpeg' } }));
     const stop = new AbortController();
-    await speakAloud({ ...READING, signal: stop.signal }, spaDocument(), fetcher);
+    await speakAloud({ ...READING, signal: stop.signal }, spaDocument('es'), fetcher);
     const [, init] = fetcher.mock.calls[0] as unknown as [string, RequestInit];
     expect(init.signal).toBe(stop.signal);
     expect(JSON.parse(String(init.body))).toEqual(READING);
@@ -136,7 +126,7 @@ describe("«Read aloud» in the server's voice", () => {
   it("a refusal rejects with the envelope's code and sentence, so the panel reads with the device's voice", async () => {
     const envelope = { error: { code: 'base.assistant_speech_unavailable', message: 'Not available.' } };
     const fetcher = vi.fn(async () => Response.json(envelope, { status: 503 }));
-    const refused = await speakAloud(READING, spaDocument(), fetcher).catch((error: unknown) => error);
+    const refused = await speakAloud(READING, spaDocument('es'), fetcher).catch((error: unknown) => error);
     expect(refused).toBeInstanceOf(ApiError);
     expect([(refused as ApiError).status, (refused as ApiError).code, (refused as ApiError).message]).toEqual([
       503,
@@ -147,21 +137,21 @@ describe("«Read aloud» in the server's voice", () => {
 
   it("a page that is no envelope (a proxy's) still rejects, with its status", async () => {
     const fetcher = vi.fn(async () => new Response('<html>Bad gateway</html>', { status: 502 }));
-    const refused = await speakAloud(READING, spaDocument(), fetcher).catch((error: unknown) => error);
+    const refused = await speakAloud(READING, spaDocument('es'), fetcher).catch((error: unknown) => error);
     expect(refused).toBeInstanceOf(ApiError);
     expect((refused as ApiError).status).toBe(502);
   });
 
   it('without the server’s voice (the default) the panel gets no speak: no choice of voice, no request', () => {
     expect(HUB_ASSISTANT.speak).toBeUndefined();
-    const off = spaDocument();
+    const off = spaDocument('es');
     off.body.insertAdjacentHTML('beforeend', `<script id="hub-home" type="application/json">${JSON.stringify({ server_voice: false })}</script>`);
     expect(hubAssistant(off)).toBe(HUB_ASSISTANT);
-    expect(hubAssistant(spaDocument())).toBe(HUB_ASSISTANT);
+    expect(hubAssistant(spaDocument('es'))).toBe(HUB_ASSISTANT);
   });
 
   it('with the server’s voice the panel reads through base.assistant.speak’s route, the rest as HUB_ASSISTANT', async () => {
-    const on = spaDocument();
+    const on = spaDocument('es');
     on.body.insertAdjacentHTML('beforeend', `<script id="hub-home" type="application/json">${JSON.stringify({ server_voice: true })}</script>`);
     const fetcher = vi.fn(async () => new Response(MP3, { status: 200, headers: { 'Content-Type': 'audio/mpeg' } }));
     vi.stubGlobal('fetch', fetcher);

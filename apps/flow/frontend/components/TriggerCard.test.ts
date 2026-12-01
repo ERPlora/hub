@@ -6,7 +6,9 @@ import { Combo } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
 import { pick } from '../../../../base/frontend/__tests__/date-time-fields';
-import type { CatalogOut, FixedByAppOut, Trigger } from '../operations';
+import type { CatalogOut } from '../operations/catalog';
+import type { Trigger } from '../operations/document';
+import type { FixedByAppOut } from '../operations/flows';
 import { click, ionValue, mountFlow } from '../__tests__/mount-flow';
 import ConditionRows from './ConditionRows.vue';
 import TriggerCard from './TriggerCard.vue';

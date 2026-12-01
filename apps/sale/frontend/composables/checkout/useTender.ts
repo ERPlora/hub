@@ -19,7 +19,7 @@ import {
   type TenderMethod,
   typedCents,
 } from '../../lib/checkout/tender';
-import type { PaymentIn } from '../../operations';
+import type { PaymentIn } from '../../operations/checkout';
 
 export interface UseTenderOptions<M extends TenderMethod> {
   /** The server's total of this charge; `undefined` while it loads. */

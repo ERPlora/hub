@@ -61,8 +61,8 @@ def test_creating_one_says_the_role_it_comes_from_by_its_name(olga, language):
     card = turn(olga, language, "base.role.create", {"based_on": "hub_employee", "name": "Cashier"})["confirm"]
 
     assert lines(card["fields"]) == {
-        "en": [("Based on", "Employee"), ("Name", "Cashier")],
-        "es": [("A partir de", "Empleado"), ("Nombre", "Cashier")],
+        "en": [("Name", "Cashier"), ("Based on", "Employee")],
+        "es": [("Nombre", "Cashier"), ("A partir de", "Empleado")],
     }[language]
     assert card["risk"] == "normal"
 
@@ -71,7 +71,7 @@ def test_creating_one_says_the_role_it_comes_from_by_its_name(olga, language):
 def test_creating_one_from_another_of_the_business_says_its_name(olga, cashier, language):
     card = turn(olga, language, "base.role.create", {"based_on": str(cashier.pk), "name": "Evening"})["confirm"]
 
-    assert [value for _, value in lines(card["fields"])] == ["Cashier", "Evening"]
+    assert [value for _, value in lines(card["fields"])] == ["Evening", "Cashier"]
 
 
 @LANGUAGES

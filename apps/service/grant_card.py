@@ -1,5 +1,5 @@
 """The assistant's card for a voucher granted (``service.grant.create``): the voucher, whose it is and the sale that
-charged it (then its line), first: a normal card's line shows only its first three data."""
+charged it (then its line), first: a normal card's line is read from its start."""
 
 from base.assistant import card_order
 

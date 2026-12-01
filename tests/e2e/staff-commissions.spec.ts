@@ -11,15 +11,16 @@
 // for her too, and the screen repaints by itself when another is spent (SERVICE-F21, hub#770).
 // Setup goes through the apps' own APIs (Staff, Inventory, Sales); what the run creates is named «E2E…»
 // and removed after it (and before, if a run died half-way).
-import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
+import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { cleanUp as cleanCustomers, createCard, e2eName } from './customer-helpers';
 import { pickDay } from './date-time-fields';
-import { A, api, capture, type Credentials, EMPLOYEE, login, psql, saveSessionForTheSweep, scrolledTo, shot, shown } from './helpers';
+import { A, api, capture, EMPLOYEE, psql, saveSessionForTheSweep, scrolledTo, shot, shown } from './helpers';
 import { cleanInventory, createProduct } from './inventory-helpers';
 import { snapshotSeries } from './invoice-helpers';
 import { chargeByApi, cleanSales, type SaleOut, stamp } from './sale-helpers';
 import { cleanUp as cleanServices, named, post } from './service-helpers';
+import { signedIn } from './staff-helpers';
 
 const TAG = 'E2E';
 const SKU = `E2E-COM-${stamp()}`;
@@ -66,13 +67,6 @@ test.afterAll(() => {
   cleanCustomers();
   cleanupStaff();
 });
-
-async function signedIn(browser: Browser, next: string, credentials?: Credentials): Promise<{ context: BrowserContext; page: Page }> {
-  const context = await browser.newContext({ baseURL: A, viewport: { width: 1440, height: 900 }, locale: 'en-US' });
-  const page = await context.newPage();
-  await login(page, A, next, credentials);
-  return { context, page };
-}
 
 async function member(context: BrowserContext, first: string, rate: string): Promise<Member> {
   const res = await api<Member>(context, A, 'POST', '/staff/members', { first_name: `${TAG} ${first}`, last_name: `Commission${stamp()}`, commission_rate: rate });

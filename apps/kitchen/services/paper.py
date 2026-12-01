@@ -4,14 +4,17 @@ pass and the sheet of a round.
 
 from decimal import Decimal
 
-from django.utils import timezone
+from django.utils import timezone, translation
+from django.utils.functional import Promise
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import AppInactive, OperationError
 from live.operations import UnknownOperation, get
 
 from apps.kitchen import allergy
-from apps.kitchen.models import Destination, KitchenSettings, OrderType, Ticket
+from apps.kitchen.models.fields import Destination, OrderType
+from apps.kitchen.models.settings import KitchenSettings
+from apps.kitchen.models.tickets import Ticket
 from apps.kitchen.queries.reads import STRUCK
 from apps.inventory.models import Unit
 from apps.kitchen.services.writes import logger
@@ -82,18 +85,19 @@ def _sheet(  # noqa: PLR0913
     ticket: Ticket,
     items,
     *,
-    title: str = "",
+    title: Promise | str = "",
     negative: bool = False,
     urgent: bool | None = None,
     duplicate=False,
 ) -> dict:
     label = ticket.label or str(OrderType(ticket.order_type).label)
     rush = ticket.priority == "rush" if urgent is None else urgent
+    heading = str(title) % {"label": label} if title else ""
     return {
         "order_number": ticket.number,
         "round_number": ticket.round_no,
-        "table": title % {"label": label} if title else ticket.label,
-        "label": title % {"label": label} if title else label,
+        "table": heading or ticket.label,
+        "label": heading or label,
         "waiter": without_address(ticket.waiter),
         "priority": str(URGENT) if rush else "",
         "duplicate": duplicate,
@@ -122,13 +126,16 @@ def _paper_dish(item, negative: bool) -> dict:
 def print_ticket(
     ctx: OperationContext, ticket: Ticket, items, key: str, **sheet
 ) -> object:
-    """One sheet per printer of ``items`` (the ones that go to paper); the first refusal, if any."""
+    """One sheet per printer of ``items`` (the ones that go to paper); the first refusal, if any. The whole sheet is in
+    the business's language, whoever sends it: the cooks read it, and its ``locale`` tells the device's printer which
+    words to print around it."""
     outcome = UNAVAILABLE
     language = business_language(ctx)
     for (usage, printer), dishes in _paper(items).items():
         shown = [] if sheet.get("empty") else dishes
-        document = _sheet(ticket, shown, **{k: v for k, v in sheet.items() if k != "empty"})
-        document = allergy.on_paper(document, shown, language)
+        with translation.override(language):
+            document = _sheet(ticket, shown, **{k: v for k, v in sheet.items() if k != "empty"})
+        document = {**allergy.on_paper(document, shown, language), "locale": language}
         result = _print(
             ctx,
             key=f"kitchen-{ticket.id}-{key}-{usage}-{printer}",
@@ -154,7 +161,7 @@ def _void_slip(
     if ticket.printed_at is None:
         return  # Nothing of it went to paper: there is no sheet to void (KITCHEN-F22, F29).
     outcome = print_ticket(
-        ctx, ticket, items, key, title=str(title), negative=True, urgent=False
+        ctx, ticket, items, key, title=title, negative=True, urgent=False
     )
     if isinstance(outcome, str):
         logger.warning(

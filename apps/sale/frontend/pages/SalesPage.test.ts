@@ -1,101 +1,26 @@
-// Sales & POS → Sales (SALE-F28–F31; the old `erp-sales-list`): the title «Sales», the period (Today to
+// Sales & POS → Sales (SALE-F28; the old `erp-sales-list`): the title «Sales», the period (Today to
 // begin with, 7 days, 30 days, All) counted from the hub's business day, the six figures of the period
 // (the whole business's or one's own sales'), and the live `sale.sale.list` in a server-side DataTable —
 // Date, Number, Customer, Payment, Status («<amount> left to refund» under a sale partly refunded),
-// Total —, search «Search number or customer…», the filters behind the table's funnel, table or cards, 50 a page. A row opens its
-// document; «Document» and «Reprint» for everyone, «Void» and «Refund» too, only where they apply (whoever
-// may not, with a manager's approval: the windows ask it). The list re-runs by itself on charges, voids and refunds: nothing here refetches.
-import { DataTable, EmptyState, formatDateTime } from '@erplora/ui/components';
-import { offeredRowActions, pressRowAction } from '@erplora/ui/testing/data-table';
-import { AppPage, toastError, toastSuccess } from '@erplora/ui/shell';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Component } from 'vue';
+// Total —, search «Search number or customer…», the filters behind the table's funnel, table or cards, 50 a page.
+// The list re-runs by itself on charges, voids and refunds: nothing here refetches. Its row actions are in
+// SalesPage.actions.test.ts.
+import { EmptyState, formatDateTime } from '@erplora/ui/components';
+import { AppPage } from '@erplora/ui/shell';
+import { describe, expect, it, vi } from 'vitest';
 
 import { saleRow as row } from '../__tests__/sale-row';
-import { business, BYE, EMPLOYEE, errorFrame, flush, type MountOptions, mountSale, POLISH } from '../__tests__/mount-sale';
+import { business, BYE, EMPLOYEE, errorFrame, flush, POLISH } from '../__tests__/mount-sale';
+import { EMPTY, fixedClockEachTest, OP, PAGE, ROWS, setup, TODAY } from '../__tests__/sales-page';
 import { itReadsAmountFiltersAsTheHub } from '../../../../base/frontend/__tests__/amount-filter';
-import DocumentModal from '../components/document/DocumentModal.vue';
-import ReprintJob from '../components/document/ReprintJob.vue';
-import RefundModal from '../components/sales/RefundModal.vue';
 import SalesKpis from '../components/sales/SalesKpis.vue';
-import VoidSaleModal from '../components/sales/VoidSaleModal.vue';
 import { plain } from '../lib/format';
-import type { SaleRow } from '../operations';
+import type { SaleRow } from '../operations/sales';
 import SalesWeek from '../components/sales/SalesWeek.vue';
-import SalesPage from './SalesPage.vue';
 import source from './SalesPage.vue?raw';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 
-const OP = 'sale.sale.list';
-
-/** What a person reads in `el`: its texts in order, one space apart. */
-function words(el: Element): string {
-  const out: string[] = [];
-  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-    const text = plain(node.textContent ?? '').replace(/\s+/g, ' ').trim();
-    if (text) out.push(text);
-  }
-  return out.join(' ');
-}
-const TODAY = { date_from: '2026-10-14', date_to: '2026-10-14' };
-
-const ROWS = [
-  row('s1', { customer_name: 'Lucía Pérez' }),
-  row('s2', { status: 'voided', refundable_total: 0, payment_method_name: 'Card' }),
-  row('s3', { status: 'refunded', refunded_total: 1250, refundable_total: 0, has_refunds: true }),
-  row('s4', { refunded_total: 750, refundable_total: 500, has_refunds: true }),
-  row('s5', { document_type: 'invoice' }),
-];
-const PAGE = { rows: ROWS, total: 5, limit: 50, offset: 0 };
-const EMPTY = { rows: [], total: 0, limit: 50, offset: 0 };
-
-beforeEach(() => {
-  vi.useFakeTimers({ toFake: ['Date'] });
-  vi.setSystemTime(new Date(2026, 9, 14, 9, 0));
-});
-afterEach(() => {
-  vi.useRealTimers();
-  vi.unstubAllGlobals();
-});
-
-async function setup(options: MountOptions = {}) {
-  const m = await mountSale(SalesPage, { path: '/sale/sales', ...options });
-  const call = await m.live();
-  const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
-  const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
-  const rows = () => m.wrapper.findAll('[data-testid="sales-table-row"]');
-  const cells = (i: number) => rows()[i].findAll('[role="cell"]').map((c) => words(c.element));
-  /** A period chip's text, from its markup (happy-dom reads an upgraded Ionic element's text as empty). */
-  const chip = (p: string) => m.find(`sales-range-${p}`).element.innerHTML.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-  /** The list's params (one window but after «Load more»). */
-  const list = () => m.params(OP);
-  async function show(page: unknown) {
-    await m.result(OP, page, { offset: 0 });
-  }
-  async function showOnNewStream(page: unknown) {
-    await m.reopen();
-    await show(page);
-  }
-  /** Picks a period, as `ion-segment` says it (`ionChange` with the value). */
-  async function period(value: string) {
-    m.find('sales-range').element.dispatchEvent(new CustomEvent('ionChange', { detail: { value } }));
-    await flush();
-    await m.reopen();
-  }
-  /** What the table's funnel applies (`v-model:filters`): the filters by name, as typed. */
-  async function filter(values: Record<string, string>) {
-    table().vm.$emit('update:filters', values);
-    await flush();
-    await m.reopen();
-  }
-  async function action(id: string, actionId: string) {
-    await pressRowAction(m.wrapper, id, actionId);
-    await flush();
-  }
-  const businessDayCalls = () => m.sent().filter((c) => c.path === '/api/sale/business_day');
-  return { ...m, paramsOf: m.params, call, table, prop, rows, cells, chip, list, show, showOnNewStream, period, filter, action, businessDayCalls };
-}
+fixedClockEachTest();
 
 describe('SalesPage: the screen', () => {
   it('is «Sales» of Sales & POS, with its tabs', async () => {
@@ -362,125 +287,6 @@ describe('SalesPage: search, filters, sort and pages', () => {
       [50, 100],
     ]);
     expect(s.list().every((p) => (p.limit as number) <= 100)).toBe(true);
-  });
-});
-
-describe('SalesPage: the row actions (SALE-F29–F31)', () => {
-  it('a manager gets Document and Reprint everywhere, Void and Refund only where they apply', async () => {
-    const s = await setup();
-    await s.show(PAGE);
-    expect(s.prop<Array<{ id: string; label: string; icon: string; color?: string }>>('actions').map((a) => [a.id, a.label, a.icon, a.color ?? null])).toEqual([
-      ['document', 'Document', 'receipt-outline', null],
-      ['reprint', 'Reprint', 'copy-outline', null],
-      ['issue', 'Issue now', 'sync-outline', 'warning'],
-      ['void', 'Void', 'ban-outline', 'danger'],
-      ['refund', 'Refund', 'lucide:rotate-ccw', 'warning'],
-    ]);
-    const has = (id: string, action: string) => offeredRowActions(s.wrapper, id).includes(action);
-    // A completed ticket without refunds: everything.
-    expect(['document', 'reprint', 'void', 'refund'].map((a) => has('s1', a))).toEqual([true, true, true, true]);
-    // Voided, or refunded in full: only the paper.
-    expect(['void', 'refund'].map((a) => has('s2', a))).toEqual([false, false]);
-    expect(['void', 'refund'].map((a) => has('s3', a))).toEqual([false, false]);
-    // Partly refunded: refund what is left, no void.
-    expect(['void', 'refund'].map((a) => has('s4', a))).toEqual([false, true]);
-    // A full invoice is corrected with a credit note, never voided; it can be refunded.
-    expect(['void', 'refund'].map((a) => has('s5', a))).toEqual([false, true]);
-  });
-
-  it('a sale paid whole with a voucher (0,00 €) can still be refunded while a session has not come back (SALE-F32)', async () => {
-    const s = await setup();
-    await s.show({
-      ...PAGE,
-      rows: [
-        row('s6', { total: 0, refundable_total: 0, sessions_to_return: 1 }),
-        row('s7', { total: 0, refundable_total: 0, sessions_to_return: 0 }),
-        row('s8', { refunded_total: 1250, refundable_total: 0, sessions_to_return: 1, has_refunds: true }),
-      ],
-      total: 3,
-    });
-    const has = (id: string, action: string) => offeredRowActions(s.wrapper, id).includes(action);
-    expect(['void', 'refund'].map((a) => has('s6', a))).toEqual([true, true]);
-    expect(has('s7', 'refund')).toBe(false);
-    expect(['void', 'refund'].map((a) => has('s8', a))).toEqual([false, true]);
-  });
-
-  it('a sale with a refund of no money (a voucher’s session came back) is refunded, never voided', async () => {
-    // The server refuses voiding a sale with refunds (sale.sale_already_refunded), whatever the money.
-    const s = await setup();
-    await s.show({
-      ...PAGE,
-      rows: [row('s9', { refunded_total: 0, refundable_total: 1250, sessions_to_return: 1, has_refunds: true })],
-      total: 1,
-    });
-    const has = (action: string) => offeredRowActions(s.wrapper, 's9').includes(action);
-    expect([has('void'), has('refund')]).toEqual([false, true]);
-  });
-
-  it('an employee gets Document, Reprint, «Issue now» (she charges), and Void and Refund, which a manager approves', async () => {
-    const s = await setup({ session: EMPLOYEE });
-    await s.show(PAGE);
-    expect(s.prop<Array<{ id: string }>>('actions').map((a) => a.id)).toEqual(['document', 'reprint', 'issue', 'void', 'refund']);
-    await s.action('s1', 'void');
-    expect(s.wrapper.findComponent(VoidSaleModal).props()).toMatchObject({ open: true, sale: ROWS[0] });
-    await s.action('s4', 'refund');
-    expect(s.wrapper.findComponent(RefundModal).props()).toMatchObject({ open: true, sale: ROWS[3] });
-  });
-
-  it('a row, or «Document», opens its document (a duplicate when printed)', async () => {
-    const s = await setup();
-    await s.show(PAGE);
-    expect(s.wrapper.findComponent(DocumentModal).props()).toMatchObject({ open: false });
-    s.table().vm.$emit('rowClick', ROWS[0]);
-    await flush();
-    expect(s.wrapper.findComponent(DocumentModal).props()).toMatchObject({ open: true, saleId: 's1', duplicate: true });
-    s.wrapper.findComponent(DocumentModal).vm.$emit('update:open', false);
-    await flush();
-    await s.action('s4', 'document');
-    expect(s.wrapper.findComponent(DocumentModal).props()).toMatchObject({ open: true, saleId: 's4' });
-  });
-
-  it('«Reprint» prints the sale’s duplicate out of sight, with the row busy until it is done', async () => {
-    const s = await setup();
-    await s.show(PAGE);
-    await s.action('s1', 'reprint');
-    expect(s.wrapper.findComponent(ReprintJob).props('saleId')).toBe('s1');
-    const busy = s.prop<Array<{ id: string; loading?: (r: SaleRow) => boolean }>>('actions').find((a) => a.id === 'reprint')!;
-    expect([busy.loading?.(ROWS[0]), busy.loading?.(ROWS[1])]).toEqual([true, false]);
-    s.wrapper.findComponent(ReprintJob).vm.$emit('done');
-    await flush();
-    expect(s.wrapper.findComponent(ReprintJob).exists()).toBe(false);
-  });
-
-  it('a sale whose fiscal documents wait says «Document pending» under its status, and only it offers «Issue now»', async () => {
-    const s = await setup({ locale: 'es' });
-    await s.show({ ...PAGE, rows: [row('s1'), row('s6', { invoice_status: 'pending', documents_pending: true })], total: 2 });
-    expect(s.wrapper.findAll('[data-testid="sales-documents-pending"]').map((pill) => pill.text())).toEqual(['Documento pendiente']);
-    expect(s.cells(1).join(' | ')).toContain('Documento pendiente');
-    expect([offeredRowActions(s.wrapper, 's1').includes('issue'), offeredRowActions(s.wrapper, 's6').includes('issue')]).toEqual([false, true]);
-  });
-
-  it('«Issue now» asks the server for the sale’s waiting documents and says how it went', async () => {
-    const s = await setup();
-    await s.show({ ...PAGE, rows: [row('s6', { documents_pending: true })], total: 1 });
-    s.answer(200, {});
-    await s.action('s6', 'issue');
-    expect(s.sent().filter((c) => c.method === 'POST')).toEqual([
-      { method: 'POST', path: '/api/sale/sales/issue_documents', query: {}, body: { sale_id: 's6' } },
-    ]);
-    expect(toastSuccess).toHaveBeenCalledExactlyOnceWith('Fiscal documents issued.');
-    s.net.onApi(() => Response.json({ error: { code: 'invoice.issuer_missing', message: 'Set up the issuer first.' } }, { status: 409 }));
-    await s.action('s6', 'issue');
-    expect(toastError).toHaveBeenCalledExactlyOnceWith('Set up the issuer first.');
-  });
-
-  it('«Void» opens «Void sale <number>» for that sale; «Refund» its refund window', async () => {
-    const s = await setup();
-    await s.show(PAGE);
-    await s.action('s1', 'void');
-    expect(s.wrapper.findComponent(VoidSaleModal).props()).toMatchObject({ open: true, sale: ROWS[0] });
-    await s.action('s4', 'refund');
-    expect(s.wrapper.findComponent(RefundModal).props()).toMatchObject({ open: true, sale: ROWS[3] });
   });
 });
 

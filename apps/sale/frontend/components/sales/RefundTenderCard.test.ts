@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ionValue, mountSale } from '../../__tests__/mount-sale';
 import { plain } from '../../lib/format';
-import type { TenderOption } from '../../operations';
+import type { TenderOption } from '../../operations/refunds';
 import PaymentMethodPicker from './PaymentMethodPicker.vue';
 import RefundTenderCard from './RefundTenderCard.vue';
 

@@ -4,7 +4,9 @@
 // document as it is, saved or not.
 import { describe, expect, it } from 'vitest';
 
-import type { CatalogOut, TestOut } from '../operations';
+import type { CatalogOut } from '../operations/catalog';
+import type { TestOut } from '../operations/dry_run';
+import { catalogNames, internalCodesIn } from '../__tests__/internal-codes';
 import { click, mountFlow, settle } from '../__tests__/mount-flow';
 import TestPanel from './TestPanel.vue';
 
@@ -25,7 +27,7 @@ const DOC = {
 };
 
 const ANSWER: TestOut = {
-  sample: { found: true, event: 'sale.sale.completed', at: '2026-10-15T10:00:00+02:00', payload: { total: 12500 } },
+  sample: { found: true, event: 'sale.sale.completed', at: '2026-10-15T10:00:00+02:00', payload: { total: 12500 }, amounts: { 'input.total': '€125.00' } },
   starts: true,
   trigger_failed: [],
   steps: [
@@ -53,6 +55,32 @@ async function setup(answer: [number, unknown] = [200, ANSWER], flowId: string |
 }
 
 describe('TestPanel', () => {
+  it('says a value of a closed list it would send by its words, and a step by what it does, never by its id (hub#2729)', async () => {
+    const priority = { name: 'priority', type: 'choice', required: false, description: '', choices: ['low', 'medium', 'high', 'urgent'] };
+    const catalog = { ...CATALOG, actions: [{ ...CATALOG.actions[0], fields: [priority] }] } as unknown as CatalogOut;
+    const would = { ...ANSWER.steps[2], outcome: 'would_run' as const, params: { title: 'Hi', priority: 'high' }, empty: [], errors: {} };
+    const gone = { ...would, id: 's9' };
+    const answer = { ...ANSWER, steps: [would, gone] };
+    const m = await mountFlow(TestPanel, { props: { document: DOC, flowId: 'f1', catalog }, answers: { '/api/flow/flows/test': [200, answer] }, locale: 'es' });
+    await settle();
+    expect(m.find('flow-test-step-s3').text()).toContain('PrioridadAlta');
+    expect(m.find('flow-test-step-s9').find('strong').text()).toBe('Hacer algo');
+    expect(internalCodesIn(m.find('flow-test-step-s9').text(), catalogNames(catalog))).toEqual([]);
+  });
+
+  it('waits for the catalog before it says what it would send: a value of a closed list is never said as the action keeps it', async () => {
+    const priority = { name: 'priority', type: 'choice', required: false, description: '', choices: ['low', 'medium', 'high', 'urgent'] };
+    const catalog = { ...CATALOG, actions: [{ ...CATALOG.actions[0], fields: [priority] }] } as unknown as CatalogOut;
+    const would = { ...ANSWER.steps[2], outcome: 'would_run' as const, params: { title: 'Hi', priority: 'high' }, empty: [], errors: {} };
+    const m = await mountFlow(TestPanel, { props: { document: DOC, flowId: 'f1', catalog: null }, answers: { '/api/flow/flows/test': [200, { ...ANSWER, steps: [would] }] }, locale: 'es' });
+    await settle();
+    expect(m.wrapper.find('[data-testid="flow-test-loading"]').exists()).toBe(true);
+    expect(m.wrapper.text()).not.toContain('high');
+    await m.wrapper.setProps({ catalog });
+    expect(m.wrapper.find('[data-testid="flow-test-loading"]').exists()).toBe(false);
+    expect(m.find('flow-test-step-s3').text()).toContain('PrioridadAlta');
+  });
+
   it('asks the server with the editor’s document and the saved automation’s permissions', async () => {
     const m = await setup();
     const [call] = m.sent();
@@ -81,7 +109,7 @@ describe('TestPanel', () => {
     const m = await setup([200, { ...ANSWER, starts: false, trigger_failed: [{ path: 'input.total', op: 'gte', value: 10000 }], sample: { ...ANSWER.sample } }]);
     expect(m.find('flow-test-notstart').text()).toContain('It would not even start');
     expect(m.find('flow-test-notstart').text()).toContain('Total greater than or equal to 10000');
-    const none = await setup([200, { ...ANSWER, sample: { found: false, event: 'sale.sale.completed', at: null, payload: {} } }]);
+    const none = await setup([200, { ...ANSWER, sample: { found: false, event: 'sale.sale.completed', at: null, payload: {}, amounts: {} } }]);
     expect(none.find('flow-test-sample').text()).toBe('This has not happened in your business lately, so it walks the steps with nothing in.');
   });
 

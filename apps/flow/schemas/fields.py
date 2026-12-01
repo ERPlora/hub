@@ -10,7 +10,7 @@ from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 from pydantic import AfterValidator, ConfigDict, StringConstraints, ValidationInfo
 
-from apps.flow import document
+from apps.flow import document, phrasing
 from apps.flow.models import NAME_MAX_LENGTH, QUESTION_ROLES, Draft, FlowRun
 from base.schemas.assistant import names
 
@@ -24,21 +24,25 @@ NO_ACTION = _("Choose what this step does.")
 BAD_ACTION = _("That is no action name.")
 NO_WEEKDAY = _("Choose the day of the week.")
 NO_MONTH_DAY = _("Choose the day of the month.")
-BAD_PATH = _("«%(path)s» is no data of this automation.")
-BAD_OPERATOR = _("«%(op)s» is no way of comparing.")
+BAD_PATH = _("“%(path)s” is no data of this automation.")
+BAD_OPERATOR = _("“%(op)s” is no way of comparing.")
 NO_COMPARISON = _("Add at least one comparison.")
-FILTER_INPUT_ONLY = _("«Only when…» reads only what the event brings (input.…).")
-DUPLICATE_STEP = _("Two steps have the id «%(id)s».")
+FILTER_INPUT_ONLY = _("“Only when…” reads only what the event brings (input.…).")
+DUPLICATE_STEP = _("Steps %(first)s and %(second)s have the same id.")
 STEP_READS_NOTHING = _(
-    "Step %(n)s reads «%(path)s», which is no data of this automation."
+    "Step %(n)s reads “%(path)s”, which is no data of this automation."
 )
-STEP_READS_LATER = _("Step %(n)s reads «%(path)s», which no earlier step leaves.")
-CALL_ONLY = _("Step %(n)s reads «%(path)s»: a secret or the call's key only go in «Call another system».")
+STEP_READS_LATER = _("Step %(n)s reads “%(path)s”, which no earlier step leaves.")
+CALL_ONLY = _("Step %(n)s reads “%(path)s”: a secret or the call's key only go in “Call another system”.")
 BAD_URL = _(
     "Write the address by hand, starting with https:// and its server's name, without a user or a password; "
     "data can only go after the name, in the path or the query."
 )
-BAD_HEADER = _("«%(name)s» is no header this step can send.")
+BAD_HEADER = _("“%(name)s” is no header this step can send.")
+KEY_IN_STEP = _(
+    "A key written in “%(name)s” would be on view to whoever opens the automation: save it in “Secrets”, in the step "
+    "“Call another system”, and write {{secret.NAME}} in its place, or use a secret already saved."
+)
 
 TriggerKind = Literal["event", "schedule", "at", "manual"]
 RunStatus = Literal[*FlowRun.Status.values]
@@ -102,7 +106,7 @@ D_CONDITION = (
 def _condition(value: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
     for path, comparisons in value.items():
         if not document.is_path(path):
-            raise ValueError(str(BAD_PATH) % {"path": path})
+            raise ValueError(str(BAD_PATH) % {"path": phrasing.path_label(path, phrasing.current())})
         if not comparisons:
             raise ValueError(str(NO_COMPARISON))
         for operator in comparisons:

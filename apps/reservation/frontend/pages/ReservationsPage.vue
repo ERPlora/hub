@@ -32,7 +32,7 @@ import { useLocale, useT } from '../composables/useT';
 import { formatShortDate, formatTime, todayIn, wallNowIn } from '../lib/clock';
 import { CUSTOMER_CONTACT, phoneColumns } from '../lib/guestContact';
 import { allows, cancellationNote, type RowAction, shortNote, statusTone } from '../lib/states';
-import type { ReservationOut, ReservationStatus } from '../operations';
+import type { ReservationOut, ReservationStatus } from '../operations/reservations';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('reservation');

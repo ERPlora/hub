@@ -1,6 +1,6 @@
 """The assistant's card for a line added to a cart (``ai={"summary": item_card.summary}``): the product, how many and the
-price of one, as the line will keep them, right after the cart. A normal card's line shows only its first three data,
-and in Cart & checkout the quantity and the price are whoever asks says, not the catalog's."""
+price of one, as the line will keep them, right after the cart. A normal card's line is read from its start, and in
+Cart & checkout the quantity and the price are whoever asks says, not the catalog's."""
 
 from babel.numbers import format_decimal
 from django.utils import translation
@@ -9,7 +9,8 @@ from live.context import OperationContext
 from pydantic import ValidationError
 
 from apps.cart_checkout.models import CartItem
-from apps.cart_checkout.schemas import CartRefIn, ItemAddIn
+from apps.cart_checkout.schemas.carts import CartRefIn
+from apps.cart_checkout.schemas.items import ItemAddIn
 from base.assistant import card_order
 from base.business import babel_locale
 

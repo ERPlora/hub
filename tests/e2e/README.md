@@ -33,15 +33,18 @@ una línea de import; lo que no importa ninguno de ellos está en los demás mó
 | Módulo | Qué lleva |
 |---|---|
 | `helpers.ts` | `api`, los hubs `A` y `B`, las cuentas `OWNER` y `EMPLOYEE`, `login` y las páginas que abre (`hostPage`, `signedInSpanish`), el SaaS por el que pasa el login y los pasos del viaje (`SAAS`, `SAAS_SIGN_IN`, `SAAS_CODE`, la carpeta de su correo, `runningTimeout`), la puerta de «Mis apps» (`MY_APPS_DOOR`, `topbarApps`), `collectProblems`, las carpetas `HUB_DIR` y `REPO_DIR`, la página a la vista (`shown`, `testid`, `appRow`), la espera de «nada se mueve» (`settled`, `untilStill`, `painted`), `scrolledTo`, las capturas (`capture`, `shot`, `record`), `horizontalOverflow`, las apps de la spec (`turnOn`, `turnOnMissing`, `turnOffTurnedOn`), `upgradeLandsInside`, el registro del negocio (`registrationOf`, `registerBusinessIn`), `psql` y los elementos de la demo que borran (`clearItems`, `uniqueName`) |
-| `business.ts` | el negocio de la spec, vaciado y devuelto: lo que trae una plantilla (`emptyOfTemplateData`), el plan de su foto (`dropPlanFromPhoto`, `restorePhotoFrom`) y quién ha entrado (`usernameOf`) |
+| `landing.ts` | adónde llega el `login` al volver del SaaS: a `next`, o a la pregunta de una entrada en espera (BASE-F57), que contesta «Entrar aquí» (`onToNext`, `landedOrHeld`, `heldEntry`, `heldQuestion`), y `sameAddress` |
+| `business.ts` | el negocio de la spec, vaciado y devuelto: lo que trae una plantilla (`emptyOfTemplateData`), el plan de su foto (`dropPlanFromPhoto`, `restorePhotoFrom`), quién ha entrado (`usernameOf`) y cómo nombran sus pantallas a una cuenta de demo (`nameOf`) |
 | `saas-photo.ts` | la foto de erplora.com de `a` para una spec que cambia lo que dice (sus personas, su plan…): guardada antes de la ejecución, enviada más nueva y firmada como la manda el SaaS, y devuelta después (`keepPhotoOfA`) |
-| `screen.ts` | más de la pantalla: el tamaño de la tableta alta, la barra de direcciones de Chrome en una tableta en horizontal (`CHROME_LANDSCAPE`, `underAddressBar`), los tamaños en que se mide una ventana que tiene que caber (`FIT_SIZES`), dónde cae una ventana en la página y si cabe con sus partes a la vista (`windowFit`, `expectWindowOnScreen`, `expectWindowFitsAt`), `iconStates`, `settledCapture`, `capturedFitting` y la captura en los tres tamaños de siempre, cada una sin desborde (`THREE_SIZES`, `capturedAtEachSize`) |
+| `screen.ts` | más de la pantalla: el tamaño de la tableta alta, la barra de direcciones de Chrome en una tableta en horizontal (`CHROME_LANDSCAPE`, `underAddressBar`), los tamaños en que se mide una ventana que tiene que caber (`FIT_SIZES`), dónde cae una ventana en la página y si cabe con sus partes a la vista (`windowFit`, `expectWindowOnScreen`, `expectWindowFitsAt`), una sola cabecera de página a la vista cuando el shell se recoloca tras cambiar de tamaño (`oneHeaderOnScreen`), `iconStates`, `settledCapture`, `capturedFitting` y la captura en los tres tamaños de siempre, cada una sin desborde (`THREE_SIZES`, `capturedAtEachSize`) |
 | `table-columns.ts` | cómo reparte su ancho una lista `DataTable`, columna a columna, cuando deja de moverse (`steady`): lo que mide cada una, lo que corta y si la cabecera cae encima de sus celdas |
 | `detectors.ts` | los dos detectores que corren en la página: qué se mueve (`movingInPage`) y si una captura repite su parte de arriba (`repeatedTop`) |
 | `demo-items.ts` | los elementos de la app de demo: crearlos y leerlos por la API, y la lista |
 | `dev-server.ts` | el `runserver` y su Vite: si contestan, quién escucha en un puerto y arrancarlo otra vez |
 | `topbar.ts` | la barra de arriba: «Mis apps», el asistente y `compactBar` |
+| `router.ts` | abrir una pantalla desde dentro del Hub, como uno de sus enlaces, sin cargar la página (`openInside`) |
 | `live-streams.ts` | los `/api/live` que abre una página, con `decodeSubs` |
+| `backup-file.ts` | la copia del negocio: el dueño de `a` de toda la spec con sus apps encendidas y, al acabar, apagadas otra vez (`ownerWith`, `letGo`), la captura cuando la pantalla está quieta y sin desborde (`snap`), cargar el archivo desde Importar (`importBack`) y las filas de una parte del archivo (`rowsIn`) |
 
 ## El login
 
@@ -53,6 +56,12 @@ abierta de la cuenta, y el SaaS las recorre todas en cada inicio de sesión (`al
 `owner@example.com` en la BD `saas` compartida, el SaaS tardó 30 y 37 s en contestar el código con la máquina
 cargada (hub#107). Si una spec cierra la sesión del SaaS, el siguiente login vuelve a pedir la cuenta y guarda la
 sesión nueva (`helpers-login.spec.ts`).
+
+Si entrar dejaría fuera a otro dispositivo porque el plan no cubre más a la vez (BASE-F57), el Hub pregunta antes en
+**Acceso** y `login()` contesta «Entrar aquí», como quien entra en una spec para estar dentro; si la página sale sola de
+la pregunta (ya no queda nadie a quien cerrar la sesión, u otra pestaña del mismo navegador entró), no pulsa nada
+(`landing.ts`). La spec que prueba la pregunta la recorre ella misma
+(`fix-hub-entry-asks-before-signing-out-the-printing-tablet.spec.ts`).
 
 Lo mismo con el hub: la sesión que abre un salto se guarda **por cuenta y por hub**, y un contexto nuevo empieza con
 ella y aterriza en `next` sin pasar por el SaaS, como quien vuelve a su negocio. Así una spec salta **una vez por
@@ -253,14 +262,18 @@ la pila, la escribe `global-setup.ts` si la ejecución arranca sin las cuentas.
 ## La pasada nocturna (`.github/workflows/nightly.yml`)
 
 Cada noche, en GitHub Actions, corre todas las specs sobre el `main` de ese momento y mantiene **una sola issue**
-(«Pruebas de navegador del Hub en rojo en la pasada nocturna», `prio:P1`, `scripts/e2e_report.py`): una noche en rojo la
-abre o la comenta, y la primera noche en verde la cierra. No es un check: una noche roja no para ninguna PR ni ningún
-despliegue. El SaaS hace lo mismo con su `nightly.yml`.
+(«Pruebas de navegador del Hub en rojo en la pasada nocturna», de tipo Bug con `prio:P1`, `scripts/e2e_report.py`):
+una noche en rojo la abre o la comenta, y la primera noche en verde la cierra. No es un check: una noche roja no para
+ninguna PR ni ningún despliegue. El SaaS hace lo mismo con su `nightly.yml`.
 
 - **Repartida en trozos**: las specs corren una detrás de otra y todas juntas duran más de lo que GitHub deja durar un
   job, así que cada job de la matriz corre su parte (`--shard <i>/<n>` de Playwright, por fichero de spec) en una pila
   propia, con un tope de Playwright por debajo del del job para que el trozo escriba su informe y limpie. `max-parallel`
   deja máquinas de la cuenta libres para los pushes que entran mientras tanto.
+- **En la hora de los negocios**: los runners están en UTC y los negocios de prueba en `Europe/Madrid`, así que
+  `playwright.config.ts` fija esa zona para el navegador (`timezoneId`) y para el propio proceso de las specs (`TZ`),
+  como en un equipo de aquí: con el navegador en UTC, la Agenda avisaba de que el dispositivo estaba en otra zona y su
+  barra crecía. Una spec sobre un dispositivo en otra zona pone su propio `timezoneId`.
 - **Un informe para todos**: el job `report` junta el informe JSON de cada trozo y corre `scripts/e2e_report.py` una
   vez, con el enlace de la ejecución. Solo escribe en la issue desde `main`; lanzada a mano desde otra rama
   (`workflow_dispatch`), lo dice en su registro y no toca la issue.
@@ -492,8 +505,11 @@ sonda entra con su rol, en una conversación nueva y con su idioma, vacía antes
 los 300 primeros caracteres de la respuesta), su JSON, `.artifacts/qa/<ejecución>/<sonda>.png` y
 `.artifacts/qa/<ejecución>/bench.json` (el registro de cada turno con el que se comparan modelos, abajo); nada de eso se
 sube.
-El veredicto (`probeVerdict`) y la carga de los ficheros están en `assistant-probes.ts`, probados con Vitest en
-`assistant-probes.test.ts`.
+La carga de los ficheros está en `assistant-probes.ts`; la comprobación de cada sonda y el veredicto (`probeVerdict`),
+en `assistant-probes-verdict.ts`; el informe, en `assistant-probes-report.ts`; el esqueleto, en
+`assistant-probes-skeleton.ts` y su orden, en `assistant-probes-cli.ts`; y las cuentas del SaaS, en
+`assistant-probes-accounts.ts`. Cada módulo se prueba con Vitest en su `<módulo>.test.ts`, y los datos de prueba
+que comparten están en `assistant-probes-fixtures.ts`.
 
 ```bash
 # Con la pila en marcha y sus variables exportadas (como la batería):
@@ -757,7 +773,11 @@ pnpm -s qa:bench-compare tests/e2e/.artifacts/qa/<ejecución 1>/bench.json tests
 
 Las specs de WhatsApp usan el SaaS de la pila de verdad, y Meta lo hace el Graph de la ejecución
 (`whatsapp-graph.ts`): un proxy en el puerto del Hub + 9 que solo deja pasar `graph.facebook.com` y le contesta con
-un certificado de una autoridad propia de la ejecución. El código del SaaS no se toca: llega a ese Graph por entorno
+un certificado de una autoridad propia de la ejecución. Sus piezas: lo que contesta (`whatsapp-graph-answers.ts`), cómo
+arranca el SaaS y la comprobación de sus puertas 10 y 11 (`whatsapp-graph-erplora.ts`), la autoridad
+(`whatsapp-graph-authority.ts`), el proxy y el servidor TLS (`whatsapp-graph-server.ts`) y el hilo propio en el que
+corre (`whatsapp-graph-thread.ts`); `whatsapp-graph.ts` es la orden de abajo. El código del SaaS no se toca: llega a
+ese Graph por entorno
 (`HTTPS_PROXY`, `SSL_CERT_FILE` y la app de Meta del e2e; la lista, en la cabecera de `whatsapp-helpers.ts`). Esas
 variables no se escriben a mano: las imprime `node tests/e2e/whatsapp-graph.ts <puerto del Hub> <SAAS_URL>`, desde el
 checkout del Hub, que **antes** crea la autoridad en `tests/e2e/.artifacts/meta-graph-<puerto del Hub>/ca.pem` si aún

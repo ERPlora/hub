@@ -84,7 +84,7 @@ export async function newestSaleOf(context: BrowserContext, sku: string): Promis
 }
 
 /** When the till is a phone's: the catalogue alone and the check a drawer behind the cart button. The rule of
- *  `apps/sale/frontend/pages/PosPage.vue` (`PHONE`, `NARROW_TILL`): this window, or a till narrower than that. */
+ *  Sales' `useTillLayout.ts` (`PHONE`, `NARROW_TILL`): this window, or a till narrower than that. */
 const TILL_PHONE = { media: '(max-width: 820px), (max-height: 500px)', narrowerThan: 700 };
 
 /** The till (`/sale/pos`) painted: its frame, and its grid's first product or its empty state. */
@@ -133,6 +133,9 @@ export async function tilePhotoLoaded(tile: Locator, name: string, src?: string)
 /** The lines of the check on screen that sell `product`. */
 export const linesOf = (page: Page, product: { name: string }): Locator =>
   shown(page).locator('[data-testid^=pos-line-]').filter({ hasText: product.name });
+
+/** What the till says when `name`, sold out, is tapped: in English between “…”, in Spanish between «…». */
+export const soldOutNotice = (name: string): RegExp => new RegExp(`^(“${name}” is sold out|«${name}» está agotado)\\.$`);
 
 /**
  * Whether the till on screen is a phone's, once it has laid itself out for the window. It does so a frame after a
@@ -195,7 +198,7 @@ export async function chargeRefused(page: Page, product: Product): Promise<Locat
   const sheet = page.locator('[data-testid=sale-checkout-modal]');
   await expect(sheet).toBeVisible();
   const refusal = sheet.locator('[data-testid=sale-checkout-read-error]');
-  await expect(refusal).toContainText(`«${product.name}» cannot be charged: no tax rule applies to its tax category`);
+  await expect(refusal).toContainText(`“${product.name}” cannot be charged: no tax rule applies to its tax category`);
   await expect(sheet.locator('[data-testid=sale-checkout-confirm]')).toHaveAttribute('aria-disabled', 'true');
   return refusal;
 }

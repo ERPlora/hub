@@ -5,10 +5,10 @@
 // digits on, as every screen writes them. Until the business answers an amount is a dash,
 // never the euro by default nor guessed decimals. A calendar date (`YYYY-MM-DD`: a hire date, an absence, a
 // schedule's validity) is a day, not an instant: painted in UTC so it never moves a day. A time is the
-// business's wall clock: `HH:MM:SS` on the wire, `HH:MM` on screen and in a time field.
-import { decimalMark } from '@erplora/ui/components';
+// business's wall clock (`HH:MM:SS` on the wire), painted by `formatTimeOfDay`, the text its time field shows.
+import { decimalMark, formatTimeOfDay } from '@erplora/ui/components';
 
-import type { Money } from '../../../../base/frontend/lib/home';
+import type { Money } from '../../../../base/frontend/lib/money';
 
 export type { Money };
 export { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
@@ -77,13 +77,10 @@ export function formatDate(value: string | null | undefined, locale: string): st
   return Number.isNaN(date.getTime()) ? value : dateFormat(locale).format(date);
 }
 
-/** A wall-clock time as `HH:MM` («09:00:00» → «09:00»); nothing is `''`. */
-export function formatTime(value: string | null | undefined): string {
-  return value ? value.slice(0, 5) : '';
+/** A wall-clock time on the clock of `locale` («9:00 AM», «9:00»); nothing is `''`. */
+export function formatTime(value: string | null | undefined, locale: string): string {
+  return value ? formatTimeOfDay(value, locale) : '';
 }
-
-/** What a time field (`TimeField`) holds for a value of the API: `HH:MM`, or `''`. */
-export const timeValue = formatTime;
 
 /** A working day as the API gives it. */
 export interface DaySpan {
@@ -94,14 +91,15 @@ export interface DaySpan {
   break_end: string | null;
 }
 
-/** The week at a glance: «Mon 09:00–18:00 (13:00–14:00) · Wed 10:00–16:00»; no day, a dash. */
-export function hoursSummary(days: readonly DaySpan[], dayLabel: (weekday: number) => string): string {
+/** The week at a glance: «Mon 9:00 AM–6:00 PM (1:00 PM–2:00 PM) · Wed 10:00 AM–4:00 PM»; no day, a dash. */
+export function hoursSummary(days: readonly DaySpan[], dayLabel: (weekday: number) => string, locale: string): string {
   if (!days.length) return DASH;
+  const span = (from: string, to: string) => `${formatTime(from, locale)}–${formatTime(to, locale)}`;
   return [...days]
     .sort((a, b) => a.weekday - b.weekday)
     .map((day) => {
-      const pause = day.break_start && day.break_end ? ` (${formatTime(day.break_start)}–${formatTime(day.break_end)})` : '';
-      return `${dayLabel(day.weekday)} ${formatTime(day.start_time)}–${formatTime(day.end_time)}${pause}`;
+      const pause = day.break_start && day.break_end ? ` (${span(day.break_start, day.break_end)})` : '';
+      return `${dayLabel(day.weekday)} ${span(day.start_time, day.end_time)}${pause}`;
     })
     .join(' · ');
 }

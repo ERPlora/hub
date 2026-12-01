@@ -22,7 +22,7 @@ from apps.flow.schemas.recipe_flows import RecipeEnabledOut, RecipeRefIn
 
 from .flow_document import _apply_trigger, _next_fire, refresh_search_text
 from .flows import _switch
-from .writes import GRANT_BEYOND_CALLER, _actor
+from .writes import _actor, beyond_caller
 
 RECIPE_NOT_ON = _("This business has not turned that automation on: there is nothing to change.")
 
@@ -34,7 +34,7 @@ def _recipe_grants(ctx: OperationContext, recipe: recipes.Recipe) -> list[str]:
     offered = grantable_operations(ctx.scope)  # an offered recipe asks only for what its steps may use (recipes.shelf)
     for name in wanted:
         if not ctx.has(offered[name].permission):
-            raise PermissionDenied(str(GRANT_BEYOND_CALLER) % {"name": name})
+            raise PermissionDenied(beyond_caller(name))
     return wanted
 
 
@@ -84,6 +84,9 @@ def _apply_recipe(ctx: OperationContext, flow: Flow, recipe: recipes.Recipe, now
         "built and left on with exactly the permissions the recipe asks for; afterwards the one already built is "
         "switched on as the owner left it. Say what it will do and what it may do before turning it on.",
         "risk": "high",
+        # The first time, turning it on builds it: asked to create an automation, it is offered beside creating one.
+        "does": ("create",),
+        "preview": {"operation": "flow.recipe.get", "fields": ["summary", "grants"]},
     },
 )
 def enable_recipe(ctx: OperationContext, data: RecipeRefIn) -> dict:

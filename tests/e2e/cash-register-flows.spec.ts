@@ -4,190 +4,44 @@
 // needs through the apps' own APIs (setup, never the check), looks at the screen, and takes its screenshots
 // `APP-CASH_REGISTER-<flow>-{390,834,1440}`. What this file creates is deleted after it: its sessions and
 // their lines and counts, its sales and checks, its kitchen tickets, its print jobs and printer, its product;
-// the settings it changes go back as they were.
-import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
+// the settings it changes go back as they were. That setup and cleanup, in cash-register-flows-helpers.ts.
+import { expect, type Locator, type Page, test } from '@playwright/test';
 
+import {
+  cashRegisterAroundTheFile,
+  charge,
+  closeByApi,
+  closeLeftOpen,
+  current,
+  detailOf,
+  detailReady,
+  LABEL,
+  methods,
+  mine,
+  openByApi,
+  printers,
+  rowOf,
+  sessionsReady,
+  shirt,
+} from './cash-register-flows-helpers';
+import { settings } from './cash-register-helpers';
 import { A, api, EMPLOYEE, login, psql, saveSessionForTheSweep, shot, shown } from './helpers';
 import { FLOW_VIEWPORTS, offersRowAction, rowAction } from './service-helpers';
-import { createProduct, dialog, fill, type Product } from './inventory-helpers';
-import { cleanDocumentsOf, stamp } from './sale-helpers';
+import { dialog, fill } from './inventory-helpers';
+import { oneHeaderOnScreen } from './screen';
 import { discardChanges, expectWaysOutAskOnDirtyForm, type RowActionOpener, type UnsavedFormCase } from './unsaved-back-helpers';
 
-const RUN = stamp();
-const SKU = `E2E-CRF-${RUN}`;
-const LABEL = `e2e crf ${RUN}`;
-let shirt: Product;
-let methods: Record<string, string>;
-/** The sessions this file opened: the only ones its cleanup deletes. */
-const mine = new Set<string>();
-/** The printers this file made. */
-const printers = new Set<string>();
+cashRegisterAroundTheFile();
 
 /** `APP-CASH_REGISTER-<flow>-<size>` in the three sizes, each once `ready` says it painted. */
 async function flowShots(page: Page, flow: string, ready: (page: Page) => Promise<void>): Promise<void> {
   for (const size of FLOW_VIEWPORTS) {
     await page.setViewportSize({ width: size.width, height: size.height });
     await ready(page);
-    // A new size relays the shell out (menu, tabs): one page header on screen once it settled, never a
-    // second copy of the page under the first (as seen on Android).
-    await expect
-      .poll(() =>
-        page.evaluate(
-          () =>
-            [...document.querySelectorAll('ion-header')].filter((header) => {
-              const box = header.getBoundingClientRect();
-              const inside = box.bottom > 0 && box.top < window.innerHeight && box.right > 0 && box.left < window.innerWidth;
-              return !header.closest('ion-modal, ion-menu') && box.height > 0 && inside;
-            }).length,
-        ),
-      )
-      .toBe(1);
+    await oneHeaderOnScreen(page);
     await page.screenshot({ path: shot(`APP-CASH_REGISTER-${flow}-${size.label}`) });
   }
   await page.setViewportSize({ width: 1440, height: 900 });
-}
-
-interface Current {
-  required: boolean;
-  session: { id: string; number: string; expected_balance: number | null } | null;
-  unassigned_count: number;
-}
-interface Detail {
-  id: string;
-  number: string;
-  status: string;
-  auto_closed: boolean;
-  expected_balance: number | null;
-  summary: { expected_cash: number | null };
-}
-
-const settingsBefore: Record<string, unknown> = {};
-
-test.beforeAll(async ({ browser }) => {
-  const context = await browser.newContext({ baseURL: A });
-  const page = await context.newPage();
-  await login(page, A, '/cash_register/sessions');
-  shirt = await createProduct(context, { name: `E2E Shirt ${RUN}`, sku: SKU, price: 1210, tax_category_key: 'product.generic' });
-  const list = await api<{ rows: { id: string; type: string }[] }>(context, A, 'GET', '/sale/payment_methods');
-  methods = Object.fromEntries(list.data.rows.map((row) => [row.type, row.id]));
-  const settings = await api<Record<string, unknown>>(context, A, 'GET', '/cash_register/settings');
-  for (const key of ['enable_cash_register', 'require_blind_count', 'auto_close_enabled', 'auto_close_time']) settingsBefore[key] = settings.data[key];
-  await closeLeftOpen(context);
-  await context.close();
-});
-
-test.afterAll(async ({ browser }) => {
-  const context = await browser.newContext({ baseURL: A });
-  const page = await context.newPage();
-  await login(page, A, '/cash_register/sessions');
-  await api(context, A, 'POST', '/cash_register/settings', settingsBefore);
-  await context.close();
-  const ids = [...mine].map((id) => `'${id}'`).join(',');
-  if (ids) {
-    psql(`delete from printing_printjob where source_app = 'cash_register' and reference in (select number from cash_register_session where id in (${ids}))`);
-    psql(`delete from cash_register_count where session_id in (${ids})`);
-    psql(`delete from cash_register_movement where session_id in (${ids})`);
-    psql(`delete from cash_register_session where id in (${ids})`);
-  }
-  psql(`delete from printing_printjob where reference like '${LABEL}%'`);
-  const made = [...printers].map((id) => `'${id}'`).join(',');
-  if (made) {
-    psql(`update printing_settings set receipt_printer_id = null where receipt_printer_id in (${made})`);
-    psql(`delete from printing_printjob where printer_id in (${made})`);
-    psql(`delete from printing_printer where id in (${made})`);
-  }
-  // Its sales first: they find the kitchen's sheets of its checks through the tickets, which go after.
-  cleanSalesAndProduct();
-  psql(`delete from kitchen_logentry where ticket_id in (select id from kitchen_ticket where label like '${LABEL}%')`);
-  psql(`delete from kitchen_ticketitem where ticket_id in (select id from kitchen_ticket where label like '${LABEL}%')`);
-  psql(`delete from kitchen_ticket where label like '${LABEL}%'`);
-});
-
-/** Deletes this run's sales (they sold its SKU), its checks (by their title) and its product. The fiscal
- *  documents Invoicing issued for those sales go first, with Invoicing's own cleanup. */
-function cleanSalesAndProduct(): void {
-  // Every column named `id`: a bare `id` in a subquery would bind to the outer table's own (and match all).
-  const orders = `select distinct order_id as id from sale_orderline where sku = '${SKU}' union select id from sale_order where label like '${LABEL}%'`;
-  cleanDocumentsOf(orders);
-  psql(
-    [
-      `create temp table crf_sales as select distinct sale_id as id from sale_saleline where sku = '${SKU}'`,
-      `create temp table crf_orders as ${orders}`,
-      // The kitchen's sheets of its checks (job key `kitchen-<ticket>-…`, the ticket found by its lines or its
-      // title): one left waiting without a printer is the next one a device takes in another spec.
-      `delete from printing_printjob where job_key like any (array(
-        select 'kitchen-' || ticket_id || '-%' from kitchen_ticketitem
-          where sale_line_id in (select id from sale_orderline where order_id in (select id from crf_orders))
-        union all select 'kitchen-' || id || '-%' from kitchen_ticket where label like '${LABEL}%'))`,
-      'delete from sale_refundline where refund_id in (select id from sale_refund where sale_id in (select id from crf_sales))',
-      'delete from sale_refundpayment where refund_id in (select id from sale_refund where sale_id in (select id from crf_sales))',
-      'delete from sale_refund where sale_id in (select id from crf_sales)',
-      'delete from sale_orderline where order_id in (select id from crf_orders) or sale_id in (select id from crf_sales)',
-      'delete from sale_salepayment where sale_id in (select id from crf_sales)',
-      'delete from sale_saleline where sale_id in (select id from crf_sales)',
-      'delete from sale_sale where id in (select id from crf_sales)',
-      'delete from sale_order where id in (select id from crf_orders)',
-      `delete from inventory_stockmovement where product_id in (select id from inventory_product where sku = '${SKU}')`,
-      `delete from inventory_productcategory where product_id in (select id from inventory_product where sku = '${SKU}')`,
-      `delete from inventory_product where sku = '${SKU}'`,
-    ].join('; '),
-  );
-}
-
-// ── Setup through the apps' APIs ─────────────────────────────────────────────────────────────────
-
-async function current(context: BrowserContext): Promise<Current> {
-  return (await api<Current>(context, A, 'GET', '/cash_register/sessions/current')).data;
-}
-
-async function detailOf(context: BrowserContext, id: string): Promise<Detail> {
-  return (await api<Detail>(context, A, 'GET', `/cash_register/sessions/detail?session_id=${id}`)).data;
-}
-
-/** One drawer open per business: a shift an earlier run left open is closed, at its expected. */
-async function closeLeftOpen(context: BrowserContext): Promise<void> {
-  const left = (await current(context)).session;
-  if (left) await closeByApi(context, left.id, Math.max(left.expected_balance ?? 0, 0));
-}
-
-async function openByApi(context: BrowserContext, float: number): Promise<string> {
-  const opened = await api<{ id: string }>(context, A, 'POST', '/cash_register/sessions/open', { opening_balance: float });
-  expect(opened.status, JSON.stringify(opened.data)).toBe(201);
-  mine.add(opened.data.id);
-  return opened.data.id;
-}
-
-async function closeByApi(context: BrowserContext, id: string, counted: number): Promise<void> {
-  const closed = await api(context, A, 'POST', '/cash_register/sessions/close', { session_id: id, closing_balance: counted, closing_notes: 'e2e' });
-  expect(closed.status, JSON.stringify(closed.data)).toBe(200);
-}
-
-/** A shirt charged through Sales, in `method` (cash by default). */
-async function charge(context: BrowserContext, method = 'cash'): Promise<{ id: string; number: string; payments: { id: string }[] }> {
-  const res = await api<{ id: string; number: string; payments: { id: string }[] }>(context, A, 'POST', '/sale/sales', {
-    idempotency_key: `e2e-crf-${stamp()}`,
-    lines: [{ product: shirt.sku, quantity: '1' }],
-    payments: [{ method }],
-  });
-  expect(res.status, JSON.stringify(res.data)).toBe(201);
-  return res.data;
-}
-
-async function settings(context: BrowserContext, values: Record<string, unknown>): Promise<void> {
-  const saved = await api(context, A, 'POST', '/cash_register/settings', values);
-  expect(saved.status, JSON.stringify(saved.data)).toBe(200);
-}
-
-// ── The screen ───────────────────────────────────────────────────────────────────────────────────
-
-async function sessionsReady(page: Page): Promise<void> {
-  await shown(page).locator('[data-testid=cash-register-sessions-row], [data-testid=cash-register-sessions-empty]').first().waitFor({ state: 'visible' });
-}
-
-const rowOf = (page: Page, id: string): Locator => shown(page).locator(`[data-testid=cash-register-sessions-row][data-id="${id}"]`);
-
-async function detailReady(page: Page): Promise<void> {
-  await shown(page).locator('[data-testid=cash-register-summary]').waitFor({ state: 'visible' });
 }
 
 // ── The flows ────────────────────────────────────────────────────────────────────────────────────
@@ -268,8 +122,7 @@ test('CASH_REGISTER-F03, F13, F05, F06, F09: the windows of a shift, in three si
     await expect(count.locator('[data-testid=cash-register-count-total]')).toBeVisible();
   });
   // With notes counted, «Cancel» asks before throwing the count away (BASE-F05, hub#1234).
-  await count.locator('[data-testid=cash-register-count-cancel]').click();
-  await discardChanges(page);
+  await discardChanges(page, () => count.locator('[data-testid=cash-register-count-cancel]').click());
   await expect(count).toBeHidden();
 
   // F09: the close, with the expected and the difference while typing.

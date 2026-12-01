@@ -19,7 +19,8 @@ import FieldFormModal from '../components/FieldFormModal.vue';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import { type SortDir, useListState } from '../lib/useListState';
 import { useLiveList } from '../lib/useLiveList';
-import type { CustomFieldType, FieldListIn, FieldRow } from '../operations';
+import type { FieldListIn, FieldRow } from '../operations/custom_fields';
+import type { CustomFieldType } from '../operations/fields';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('customer');

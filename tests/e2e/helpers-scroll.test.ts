@@ -136,7 +136,6 @@ const OWN_RETRIES_LEFT: Record<string, number> = {
   'staff-flows.spec.ts': 1,
   'tax-helpers.ts': 1,
   'verifactu-flows.spec.ts': 1,
-  'website-flows.spec.ts': 1,
 };
 
 describe('the e2e scrolls past a repaint one way, with scrolledTo of helpers.ts (hub#1303)', () => {

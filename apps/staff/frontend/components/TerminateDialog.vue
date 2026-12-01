@@ -10,7 +10,7 @@ import { ref, watch } from 'vue';
 
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
-import type { MemberOut, TerminateIn } from '../operations';
+import type { MemberOut, TerminateIn } from '../operations/members';
 
 const props = defineProps<{
   /** Who leaves; `null` while no row asked. */

@@ -102,7 +102,7 @@ Reservable, fecha de alta, color y usuario; 50 por página. Las fichas dadas de 
 
 El botón **+** abre **Nuevo**; una fila abre **Editar · {nombre}**. Formulario: **Nombre, Apellidos,
 Email, Teléfono, Nº de empleado, Rol** («Sin rol»), **Usuario del Hub** («Sin acceso al Hub»),
-**Estado** (solo al editar: Activo, Inactivo, De baja), **Reservable**, **Margen entre citas (min)**,
+**Estado** (solo al editar: Activo, Inactivo, De baja), **Reservable**,
 **Fecha de alta**, **Color**, **Especialidades**, **Bio** y, para quien puede ver la compensación,
 **Tarifa por hora** y **Comisión (%)**. Acciones de fila para el propietario y el administrador:
 **Desactivar** y **Dar de baja**, las dos con confirmación. La tarifa (en la columna, en el formulario y en
@@ -138,7 +138,8 @@ notas solo los ven quien tiene permiso y la propia persona.
 
 ### Horarios
 Selector **Miembro** y la tabla de sus horarios: **Horario, Por defecto, Desde, Hasta, Activo,
-Horas** (la semana resumida). Acciones de fila: **Editar**, **Activar / desactivar** y **Eliminar**
+Horas** (la semana resumida, con cada hora escrita como la enseñan los campos de la ventana, en el reloj
+del idioma: «Lun 9:00–18:00 (13:00–14:00)»). Acciones de fila: **Editar**, **Activar / desactivar** y **Eliminar**
 (con confirmación). **+** abre **Nuevo**: **Horario** (nombre; vacío, «Horario habitual»), **Vigente
 desde, Vigente hasta, Por defecto** y una fila por día de la semana con **Inicio, Fin, Inicio
 descanso, Fin descanso** (o «No trabaja»), con la jornada por defecto de **Ajustes** ya puesta.
@@ -221,8 +222,7 @@ Pasos:
 1. En **Personal**, pulsa **+**: se abre **Nuevo** (sin Estado: la persona nace **Activa**).
 2. Escribe Nombre y Apellidos (obligatorios, hasta 100 caracteres). Si quieres, Email, Teléfono,
    Nº de empleado, Rol, Usuario del Hub, Fecha de alta, Color (#RRGGBB),
-   Especialidades, Bio, Margen entre citas y, con permiso de compensación, Tarifa por hora y
-   Comisión (%). **Reservable** viene encendido.
+   Especialidades, Bio y, con permiso de compensación, Tarifa por hora y Comisión (%). **Reservable** viene encendido.
 3. Pulsa Guardar: la persona sale en la tabla como **Activa**, con su email y su teléfono para quien ve el contacto
    del equipo.
 Entra: el formulario; los roles activos (STAFF-F04), por id o por su nombre. La tarifa se escribe en la
@@ -273,8 +273,10 @@ Pasos:
 1. En el formulario, abre «Usuario del Hub»: salen «Sin acceso al Hub» y las cuentas con acceso a
    este negocio.
 2. Elige la cuenta de esa persona, o «Sin acceso al Hub» para desvincular, y guarda.
-Entra: las cuentas activas con acceso a este negocio, solo su identificador y su nombre
-(`staff.account.list`; las lee quien puede dar de alta o editar fichas). Al asistente («La ficha de Ana engánchala a
+Entra: las cuentas activas con acceso a este negocio, solo su identificador y su nombre, el mismo con que la
+nombra el resto del Hub: el de Mi perfil o, sin él, el de su cuenta, o, si no tiene ninguno, lo que va antes de la @ de
+su correo, nunca el correo entero; por ese nombre se ordenan y se buscan (`staff.account.list`; las lee quien puede
+dar de alta o editar fichas). Al asistente («La ficha de Ana engánchala a
 su usuario») le valen las mismas: busca la cuenta en esa lista, y su tarjeta de confirmación dice la ficha y el nombre
 de la cuenta que se vincula. Una cuenta sin acceso a este negocio se comprueba antes de la tarjeta: no sale tarjeta,
 el asistente dice que esa cuenta no tiene acceso y no se cambia nada.
@@ -403,7 +405,13 @@ Pasos:
 2. Pon el nombre (vacío, «Horario habitual»), la vigencia si solo vale en unas fechas, «Por defecto»
    si es el habitual y, día a día, Inicio, Fin y, si hay pausa, Inicio y Fin de descanso.
 3. Pulsa **Crear horario**.
-Entra: la persona (por id o por nombre) y la semana. Un día es un tramo con un descanso opcional.
+Entra: la persona (por id o por nombre) y la semana. Un día es un tramo con un descanso opcional. Un día
+que llega sin sus horas (al asistente no se le han dicho) toma la jornada por defecto de **Ajustes**
+(STAFF-F22) con el descanso en mitad del día, como la propone **Nuevo**; uno que dice solo una de las dos
+toma la otra de esa jornada, sin descanso. Nunca lleva unas horas que nadie ha dicho.
+Desde el asistente, la tarjeta dice primero de quién es y su semana: cada tramo de días seguidos con las
+mismas horas, en una línea con esas horas, las que se van a guardar («Martes – Sábado · 10:00–14:00,
+15:00–19:00»).
 Sale: el horario (`staff.schedule.created`). Si es «Por defecto», los demás de esa persona dejan de
 serlo. **Qué horario manda un día**: de los activos y vigentes ese día gana el que **no** es «Por
 defecto»; entre varios, el de «Vigente desde» más reciente y luego el más nuevo; si ninguno vale,
@@ -412,7 +420,8 @@ Si falla: debajo de cada campo: «Un horario necesita al menos un día de trabaj
 hora de inicio tiene que ser anterior a la de fin.», «El descanso necesita inicio y fin (o ninguno).»,
 «El descanso debe caer dentro del intervalo de trabajo.», «Cada día de la semana solo puede aparecer
 una vez.», «La vigencia del horario termina antes de empezar.»; «Ese miembro del personal no existe
-en este negocio.». Un turno que cruza la medianoche no se admite. «Un horario necesita al menos un día de
+en este negocio.». Un turno que cruza la medianoche no se admite, tampoco cuando una de sus horas la pone la
+jornada por defecto (una entrada a las 20:00 con la jornada acabando a las 19:00). «Un horario necesita al menos un día de
 trabajo con horas.» sale encima de la semana y se quita en cuanto se cambia cualquier día (se marca o se
 desmarca, o se elige una hora), sin volver a guardar. El motivo de un día sale debajo de ese día y
 se quita en cuanto se cambia ese día (se marca o se desmarca, o se elige una de sus horas), sin volver a
@@ -421,14 +430,15 @@ Implicados: ninguno
 
 ### STAFF-F14 Editar un horario
 Estado: hecho (servidor y pantalla)
-Actor: propietario, administrador, responsable
+Actor: propietario, administrador, responsable, asistente
 Pantalla: Horarios
 Pasos:
 1. Pulsa la fila del horario: se abre **Editar · Horario habitual** con su semana.
 2. Cambia el nombre, la vigencia, «Por defecto» o los días; un día que desmarcas queda «No
    trabaja». Guarda: **se sustituye la semana entera**; lo demás que no envíes se queda como estaba y
    una fecha vacía quita esa vigencia.
-Entra: el horario y su semana completa.
+Entra: el horario y su semana completa; un día sin sus horas toma las de la jornada por defecto, como al
+crearlo, y la tarjeta del asistente dice la semana igual.
 Sale: el horario cambiado (`staff.schedule.updated`), con la misma regla de «Por defecto» y de qué
 horario manda que al crearlo.
 Si falla: los mismos rechazos que al crear, que se quitan igual al cambiar lo rechazado, o «Ese horario no
@@ -495,7 +505,8 @@ Pasos:
 1. Localiza la ausencia **Pendiente** (el filtro de Estado ayuda).
 2. Pulsa **Aprobar** o **Rechazar**: la fila pasa a **Aprobada** o **Rechazada**.
 Entra: la ausencia y las otras aprobadas de la misma persona.
-Sale: el estado nuevo y, al aprobar, quién aprobó y cuándo (`staff.time_off.approved` o
+Sale: el estado nuevo y, al aprobar, quién aprobó (por su nombre de Mi perfil o, sin él, el de su cuenta, o, si
+no tiene ninguno, por lo que va antes de la @ de su correo) y cuándo (`staff.time_off.approved` o
 `staff.time_off.rejected`). **Aprobada** resta esas horas de la disponibilidad (STAFF-F16) y cuenta
 en «Ausentes hoy»; Rechazada no cambia nada. No avisa a la persona ni mira sus citas. Quien gestiona
 ausencias puede aprobar también una suya.
@@ -584,7 +595,7 @@ Pasos:
 Entra: lo enviado; lo demás se queda como estaba.
 Sale: los ajustes del negocio (`staff.settings.updated`), con las horas siempre en HH:MM. Desde ese
 momento, un horario nuevo propone esa jornada de lunes a viernes, con el descanso en mitad del día
-(STAFF-F13).
+(STAFF-F13), y es la que toma un día que se le pide al asistente sin decir sus horas.
 Si falla: un valor fuera de su rango sale debajo de su campo y no se guarda nada. Una jornada que
 acaba antes de empezar dice «La hora de inicio tiene que ser anterior a la de fin.» debajo de «Fin de
 jornada (HH:MM)» (debajo de «Inicio de jornada (HH:MM)» si solo se cambió el inicio), y un descanso

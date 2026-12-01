@@ -9,6 +9,7 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { A, api, capture, login, shot, shown } from './helpers';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
+import { openInside } from './router';
 import {
   type Box,
   cleanSales,
@@ -18,6 +19,7 @@ import {
   openTillCart,
   restoreDrawer,
   saleByKey,
+  soldOutNotice,
   stamp,
   TILL_TILE,
   tillGrid,
@@ -61,16 +63,6 @@ async function tillReady(page: Page): Promise<void> {
   await tile(page, bread).waitFor({ state: 'visible' });
 }
 
-/** Opens `path` from inside the Hub, as one of its links does: the SPA's router, no page load (Ionic keeps the
- *  till mounted under the screen it opens, and brings that same till back). */
-async function openInside(page: Page, path: string): Promise<void> {
-  type Mounted = { __vue_app__: { config: { globalProperties: { $router: { push: (to: string) => Promise<unknown> } } } } };
-  await page.evaluate(
-    (to) => (document.querySelector('#app') as unknown as Mounted).__vue_app__.config.globalProperties.$router.push(to),
-    path,
-  );
-}
-
 test('SALE-F07: a sold-out article is greyed «Sold out» in the till; a tap adds nothing and says why', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await login(page, A, '/sale/pos');
@@ -88,7 +80,7 @@ test('SALE-F07: a sold-out article is greyed «Sold out» in the till; a tap add
   // touchscreen would swallow a native `disabled`), so the mouse clicks it as a finger would.
   await soldOut.click({ force: true });
   const notice = shown(page).locator('[data-testid=pos-tap-notice]');
-  await expect(notice).toHaveText(new RegExp(`^«${croquettes.name}» (is sold out|está agotado)\\.$`));
+  await expect(notice).toHaveText(soldOutNotice(croquettes.name));
   await expect(linesOf(page, croquettes)).toHaveCount(0);
 
   // The search finds it and says it is sold out instead of its SKU; picking it adds nothing either.
@@ -102,7 +94,7 @@ test('SALE-F07: a sold-out article is greyed «Sold out» in the till; a tap add
   await page.screenshot({ path: shot('FIX-SALE-SOLD-OUT-LINE-ACCEPTED-search-1440') });
   await row.click({ force: true });
   await expect(search).toBeHidden();
-  await expect(notice).toHaveText(new RegExp(`^«${croquettes.name}» (is sold out|está agotado)\\.$`));
+  await expect(notice).toHaveText(soldOutNotice(croquettes.name));
   await expect(linesOf(page, croquettes)).toHaveCount(0);
 
   // In each viewport, a till opened there (on a phone the check is the drawer behind the button): the
@@ -112,7 +104,7 @@ test('SALE-F07: a sold-out article is greyed «Sold out» in the till; a tap add
     await page.goto(`${A}/sale/pos`);
     await tillReady(page);
     await tile(page, croquettes).click({ force: true });
-    await expect(notice).toHaveText(new RegExp(`^«${croquettes.name}» (is sold out|está agotado)\\.$`));
+    await expect(notice).toHaveText(soldOutNotice(croquettes.name));
     await expect(tile(page, croquettes).locator('.pos-tile__badge')).toBeVisible();
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     await page.screenshot({ path: shot(`FIX-SALE-SOLD-OUT-LINE-ACCEPTED-${size.label}`) });
@@ -134,7 +126,7 @@ test('SALE-F07: through the API a new line of a sold-out article is a 409 and no
   });
   expect(opened.status).toBe(409);
   expect(opened.data.error.code).toBe('sale.product_sold_out');
-  expect(opened.data.error.message).toMatch(new RegExp(`^«${croquettes.name}» (is sold out|está agotado)\\.$`));
+  expect(opened.data.error.message).toMatch(soldOutNotice(croquettes.name));
   const charged = await api<{ error: { code: string } }>(context, A, 'POST', '/sale/sales', {
     idempotency_key: `e2e-sold-out-${RUN}`,
     lines: [{ product: croquettes.name }],
@@ -157,7 +149,7 @@ test('SALE-F07 (hub#442): the sold-out notice goes on its own once the article i
     expect(res.status, `sold_out=${soldOut}`).toBe(200);
   };
   const notice = shown(page).locator('[data-testid=pos-tap-notice]');
-  const said = new RegExp(`^«${bravas.name}» (is sold out|está agotado)\\.$`);
+  const said = soldOutNotice(bravas.name);
   await mark(true);
   await page.goto(`${A}/sale/pos`);
   await tillReady(page);

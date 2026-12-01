@@ -53,20 +53,9 @@ import { WORKER_START_TIMEOUT_MS } from './global-setup';
 import { ARTIFACTS, capture, HUB_DIR, psql, REPO_DIR, SAAS } from './helpers';
 import { capturedAtSizes, FLOW_VIEWPORTS, noHorizontalScroll, settled } from './service-helpers';
 import { STACK } from './stack';
-import {
-  BUSINESS_ID,
-  configProblem,
-  type DoorAnswer,
-  type ErploraRun,
-  GRAPH_PORT_OFFSET,
-  graphProblem,
-  type GraphThread,
-  META_APP,
-  NUMBER_ID,
-  PROBE_CODE,
-  startGraphThread,
-  WABA_ID,
-} from './whatsapp-graph';
+import { BUSINESS_ID, GRAPH_PORT_OFFSET, META_APP, NUMBER_ID, PROBE_CODE, WABA_ID } from './whatsapp-graph-answers';
+import { configProblem, type DoorAnswer, type ErploraRun, graphProblem } from './whatsapp-graph-erplora';
+import { type GraphThread, startGraphThread } from './whatsapp-graph-thread';
 import { messageIds, type Push, pushProblem } from './whatsapp-pushes';
 import { type ErploraSeed, SEED_TEMPLATES, seedArguments } from './whatsapp-seed';
 
@@ -158,7 +147,7 @@ export function pushStatus(key: string, status: 'sent' | 'delivered' | 'read', w
 }
 
 /** The business's number of `a` as Meta writes it (erplora.com's seed, whatsapp_hub_seed.py; its Meta ids: NUMBER_ID
- *  and WABA_ID of whatsapp-graph.ts). */
+ *  and WABA_ID of whatsapp-graph-answers.ts). */
 export const BUSINESS_PHONE = '34910000101';
 
 const SAAS_DIR = resolve(process.env.E2E_SAAS_DIR || join(REPO_DIR, 'saas'));
@@ -261,7 +250,7 @@ const GRAPH_RUN: ErploraRun = {
 let graph: Promise<GraphThread> | undefined;
 let proven: Promise<void> | undefined;
 
-/** The run's Meta Graph (whatsapp-graph.ts, in its own thread), once erplora.com is proven to reach Meta only through
+/** The run's Meta Graph (whatsapp-graph-thread.ts, in its own thread), once erplora.com is proven to reach Meta only through
  *  it. The first spec of this worker that awaits it starts it, and it stays until the worker ends; the proof runs once
  *  per worker. It asks erplora.com about the hub `a`, so it goes right after `seedErplora()`, and it throws naming the
  *  variable erplora.com was started without (whatsapp-helpers.ts's header) before any spec reaches Meta. */

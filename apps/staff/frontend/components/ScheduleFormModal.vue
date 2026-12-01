@@ -3,7 +3,8 @@
 // Schedule (name; empty, the server's «Regular schedule»), Effective from, Effective until, Default and
 // the week, one row per weekday: «works» and Start «to» End «break» Start «to» End, or «Off». New
 // proposes Monday to Friday with the business's default working day (`staff.settings.get`, followed
-// live; until it arrives, its own defaults) and sends `staff.schedule.create` for the member; editing sends
+// live; until it arrives, its own defaults, and a week not changed yet takes it when it does) and sends
+// `staff.schedule.create` for the member; editing sends
 // `staff.schedule.update`, which replaces the whole week. The server judges: a day's problem goes under
 // that day's row (its `days.<i>` named back to the weekday), a week without working days on the week, and
 // each goes as soon as the person changes that day or the week.
@@ -14,7 +15,7 @@ import { computed, ref, shallowRef, watch } from 'vue';
 
 import FieldGroup from '../../../../base/frontend/components/FieldGroup.vue';
 import { useGroupChange } from '../../../../base/frontend/lib/group-change';
-import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
+import { useUnsavedForm } from '../../../../base/frontend/lib/unsaved-changes';
 
 import { useT } from '../composables/useT';
 import {
@@ -28,7 +29,7 @@ import {
   type WeekRow,
   workdayFromSettings,
 } from '../lib/scheduleForm';
-import type { DayIn, ScheduleOut } from '../operations';
+import type { DayIn, ScheduleOut } from '../operations/schedules';
 
 const props = withDefaults(
   defineProps<{
@@ -44,13 +45,25 @@ const props = withDefaults(
 
 const open = defineModel<boolean>('open', { default: false });
 
-const canDismiss = useUnsavedFormOnOpen('staff-schedule-form', () => form.value, open);
-
 const t = useT();
 /** The business's default working day (Staff › Settings, STAFF-F22): what a new week proposes. */
 const { data: settings } = useLive('staff.settings.get', {});
 const workday = computed(() => (settings.value ? workdayFromSettings(settings.value) : DEFAULT_WORKDAY));
 const form = ref<ScheduleForm>(blankScheduleForm({ isDefault: true }));
+/** The form as the window proposed it: a way out asks only once the person changed something since. */
+const proposed = ref<ScheduleForm>(form.value);
+const canDismiss = useUnsavedForm('staff-schedule-form', () => (open.value ? form.value : proposed.value), proposed);
+const propose = (): ScheduleForm =>
+  props.schedule
+    ? scheduleFormFromRecord(props.schedule, workday.value)
+    : blankScheduleForm({ isDefault: props.proposeDefault, workday: workday.value });
+// On a slow connection the window can open before the settings answer.
+watch(workday, () => {
+  if (JSON.stringify(form.value.week) !== JSON.stringify(proposed.value.week)) return;
+  const { week } = propose();
+  form.value = { ...form.value, week };
+  proposed.value = { ...proposed.value, week };
+});
 /** The days of the last save: the server names a day by its position among them. */
 const sentDays = shallowRef<DayIn[]>([]);
 const creation = useCommand('staff.schedule.create');
@@ -73,9 +86,7 @@ watch(
   () => [open.value, props.schedule?.id] as const,
   ([isOpen]) => {
     if (!isOpen) return;
-    form.value = props.schedule
-      ? scheduleFormFromRecord(props.schedule, workday.value)
-      : blankScheduleForm({ isDefault: props.proposeDefault, workday: workday.value });
+    form.value = proposed.value = propose();
     sentDays.value = [];
     creation.error.value = null;
     update.error.value = null;
@@ -301,7 +312,7 @@ const HOURS = [
   .staff-week__hours > .staff-week__sep:nth-child(4) {
     grid-column: 1 / -1;
   }
-  /* «09:00 AM» and its clock fit: the hour fields' own padding narrows. */
+  /* «12:00 PM» and its clock fit: the hour fields' own padding narrows. */
   .staff-week__time :deep(ion-input) {
     --padding-start: 10px;
     --padding-end: 6px;

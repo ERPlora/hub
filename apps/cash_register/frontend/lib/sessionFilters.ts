@@ -5,7 +5,8 @@
 // filter: the table says it under its field (the page, with `amountFilterErrors` on `AMOUNT_FILTERS`, `SIGNED`).
 import type { DataTableFilters } from '@erplora/ui/components';
 
-import type { SessionListIn, SessionStatus } from '../operations';
+import type { SessionStatus } from '../operations/fields';
+import type { SessionListIn } from '../operations/sessions';
 import { filterCents, type Money } from './money';
 
 export const SESSION_STATUSES: readonly SessionStatus[] = ['open', 'closed'];

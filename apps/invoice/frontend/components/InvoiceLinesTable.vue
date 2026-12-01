@@ -11,7 +11,7 @@ import { computed } from 'vue';
 import { useLocale, useT } from '../composables/useT';
 import { formatMoney, formatPercent, formatQuantity, formatUnitPrice, type Money } from '../lib/format';
 import { rateHeader } from '../lib/invoice';
-import type { InvoiceLineOut } from '../operations';
+import type { InvoiceLineOut } from '../operations/invoices';
 
 const props = defineProps<{
   lines: readonly InvoiceLineOut[];

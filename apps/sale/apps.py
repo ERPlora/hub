@@ -12,6 +12,20 @@ from base.allergens import ALLERGENS
 class SaleConfig(LiveAppConfig):
     name = "apps.sale"
     label = "sale"
+    blueprint_stays = {
+        "PaymentMethod": "settings",
+        "Settings": "settings",
+        "Order": "history",
+        "OrderLine": "history",
+        "Sale": "history",
+        "SaleLine": "history",
+        "SalePayment": "history",
+        "SaleCounter": "internal",
+        "Refund": "history",
+        "RefundPayment": "history",
+        "RefundLine": "history",
+        "VoucherSession": "history",
+    }
     kind = "app"
     verbose_name = _("Sales & POS")
     icon = "ion:cart-outline"
@@ -41,10 +55,13 @@ class SaleConfig(LiveAppConfig):
     # a sale's, as the till's screens say («Tiques hoy», «Tique medio», the «Tique» it prints), never the kitchen's,
     # which is its «comanda». A text set up «para marcarlo rápido» is a quick note (sale.quick_note), only after «para»:
     # «quiero marcarla rápido como pagada» marks an invoice, and «un aviso rápido» is also a message to a customer.
+    # A guest who «tiene alergia» brings the tool that marks the allergy on the dish's line, as «has an allergy» does;
+    # phrases, because «alérgico» shares the stem of «alergia» and «es alérgico al marisco» is often a note.
     assistant_synonyms = (
         ("cuenta", "check", "tab", "order"),
         ("ticket", "tique", "recibo", "receipt", "sale"),
         ("quick", "para marcarlo rápido", "para marcarla rápido"),
+        ("allergy", "tiene alergia", "tienen alergia", "con alergia"),
     )
     # What the assistant knows of the till from the start (base.assistant.business_facts): the read whoever sells may
     # run, with the same answer as sale.settings.get.
@@ -220,3 +237,10 @@ class SaleConfig(LiveAppConfig):
         from apps.sale import queries  # the models are not loaded yet when this module is
 
         return queries.sales.keeps_fiscal_documents()
+
+    def blueprint_datasets(self) -> list:
+        """What of Sales travels in an export of the business (BASE-F35): the open price departments and the quick
+        notes, never a sale."""
+        from apps.sale import blueprint  # base.blueprint loads the apps' models, not loaded yet when this module is
+
+        return blueprint.DATASETS

@@ -44,7 +44,9 @@ def _host_ok(host: str) -> bool:
     try:
         ipaddress.ip_address(host)
     except ValueError:
-        return bool(_HOSTNAME.match(host))
+        # A name whose last part is only digits reads as an IP (the URL standard, RFC 3696): «300.1.1.1» is a
+        # mistyped IP, never a network name.
+        return bool(_HOSTNAME.match(host)) and not host.rsplit(".", 1)[-1].isdigit()
     return True
 
 

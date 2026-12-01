@@ -41,6 +41,10 @@ class DeviceOut(Schema):
         "never yet. Without news for 90 s it counts as off."
     )
     this_device: bool = Field(description="It is the device asking.")
+    signed_out: bool = Field(
+        description="Its session was closed because someone entered on another device and the plan covers no more "
+        "devices at a time: it prints nothing until someone enters on it again."
+    )
 
 
 class DeviceRegisterIn(Closed):
@@ -110,3 +114,16 @@ class DeviceGetOut(Schema):
         description="It was set up here and retired: it prints nothing, and printing from it does not set it up "
         "again; only setting it up again from the device brings it back."
     )
+
+
+class DeviceDutiesIn(Schema):
+    devices: list[UUID] = Field(max_length=100, description="Ids of the hub's devices (base's) to say what they print.")
+
+
+class DeviceDutyOut(Schema):
+    device: UUID = Field(description="The hub's device.")
+    text: str = Field(description="What it prints, in a line: the printers it prints on.")
+
+
+class DeviceDutiesOut(Schema):
+    duties: list[DeviceDutyOut] = Field(description="A line per device that prints.")

@@ -173,9 +173,6 @@ msgstr "coste"
 msgid "duration (min)"
 msgstr "duración (min)"
 
-msgid "buffer before (min)"
-msgstr "margen antes (min)"
-
 msgid "buffer after (min)"
 msgstr "margen después (min)"
 
@@ -575,11 +572,11 @@ msgid "That line already holds a session of a voucher."
 msgstr "Esa línea ya tiene reservada una sesión de un bono."
 
 #, python-format
-msgid "The session held from «%(name)s» is no longer held (its day passed or it was released). Take the voucher off the line and apply it again."
+msgid "The session held from “%(name)s” is no longer held (its day passed or it was released). Take the voucher off the line and apply it again."
 msgstr "La sesión reservada de «%(name)s» ya no está reservada (pasó su día o se soltó). Quita el bono de la línea y vuelve a aplicarlo."
 
 #, python-format
-msgid "The voucher «%(name)s» belongs to another customer: charge the sale to its owner or take the voucher off the line."
+msgid "The voucher “%(name)s” belongs to another customer: charge the sale to its owner or take the voucher off the line."
 msgstr "El bono «%(name)s» es de otro cliente: cobra la venta a nombre de su titular o quita el bono de la línea."
 
 msgid "That voucher session can no longer be released: the sale is charged. Giving it back is a refund."
@@ -744,3 +741,6 @@ msgstr "Devolver sesiones al anular o devolver una venta"
 
 msgid "Change the settings"
 msgstr "Cambiar los ajustes"
+
+msgid "Vouchers"
+msgstr "Bonos"

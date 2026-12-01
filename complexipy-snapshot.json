@@ -75,7 +75,7 @@
     "functions": [
       {
         "name": "document_problems",
-        "complexity": 19
+        "complexity": 16
       }
     ]
   },
@@ -356,16 +356,6 @@
       {
         "name": "parse",
         "complexity": 30
-      }
-    ]
-  },
-  {
-    "path": "apps/website/services.py",
-    "file_name": "services.py",
-    "functions": [
-      {
-        "name": "_save_summary",
-        "complexity": 17
       }
     ]
   },

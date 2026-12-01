@@ -1,6 +1,7 @@
 """The writes on an option of a group (MODIFIER-F04)."""
 
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext_lazy
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload
 from live.operations import operation
@@ -17,7 +18,7 @@ from apps.modifier.services.writes import OPTION_NAME_TAKEN, OWN_LINE_NOT_POSITI
 from apps.tax.models import TaxCategory
 from apps.tax.queries.naming import resolve_category_text
 
-GROUP_FULL = _("A group holds at most %(max)s options.")
+GROUP_FULL = ngettext_lazy("A group holds at most %(max)s option.", "A group holds at most %(max)s options.", "max")
 TAX_CATEGORY_UNKNOWN = _("This tax category does not exist in Taxes.")
 
 
@@ -48,7 +49,7 @@ TAX_CATEGORY_UNKNOWN = _("This tax category does not exist in Taxes.")
 def create_option(ctx: OperationContext, data: OptionIn) -> dict:
     group = find_group(data.group_id, data.group, lock=True)
     if group.options.count() >= MAX_OPTIONS:
-        message = str(GROUP_FULL) % {"max": MAX_OPTIONS}
+        message = GROUP_FULL % {"max": MAX_OPTIONS}
         raise Conflict(message, code="modifier.group_full", fields={"name": message})
     _check_option_name(group, data.name)
     tax_category = (
@@ -146,7 +147,7 @@ def update_option(ctx: OperationContext, data: OptionPatchIn) -> dict:
             ),
             "es": (
                 "quita la salsa barbacoa del grupo Salsas",
-                "borra la opción Sin gluten de Extras, lo ya enviado se queda como está",
+                "borra la opción Sin gluten de Extras, las comandas ya enviadas se quedan como están",
             ),
         },
     },

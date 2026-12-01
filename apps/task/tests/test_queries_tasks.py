@@ -3,9 +3,13 @@ subtasks; and nothing of a task the caller does not see leaks through a row of o
 
 import datetime as dt
 
+from django.db import connections
+from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
 from apps.task.models import Task
+from base.models.profile import Profile
+from base.tenancy.context import current_alias
 
 from .conftest import HUB_DB, ctx_for, make_comment, make_project, make_task
 from .test_queries import as_employee, as_manager, run, titles
@@ -55,6 +59,15 @@ def test_a_creator_without_a_name_reads_as_their_email_or_username(make_user):
     plain = make_user("plain")
     task = make_task(created_by=plain.person)
     assert run("task.task.detail", {"id": str(task.id)}).created_by_name == "plain"
+
+
+def test_a_creator_is_named_by_their_my_profile_name_before_their_account_s(make_user):
+    creator = make_user("saas:7", first_name="nombre+empleado")
+    Profile.objects.create(username=creator.username, first_name="QA", last_name="Empleado")
+    task = make_task(created_by=creator.person)
+
+    assert run("task.task.detail", {"id": str(task.id)}).created_by_name == "QA Empleado"
+    assert [row.created_by_name for row in run("task.task.list", {}).rows] == ["QA Empleado"]
 
 
 # The list's filters and sorts
@@ -288,3 +301,16 @@ def test_the_counts_only_count_what_the_caller_sees(team):
     assert run("task.project.detail", {"id": str(project.id)}, ctx=as_employee(team)).task_count == 1
     [everything] = run("task.project.list", ctx=as_manager(team)).rows
     assert (everything.task_count, everything.open_task_count) == (3, 2)
+
+
+def test_the_creators_of_a_page_are_named_by_its_own_queries_however_many_there_are(make_user, django_assert_num_queries):
+    business = connections[current_alias()]
+    make_task("First", created_by=make_user("saas:1", first_name="Ana").person)
+    run("task.task.list", {})  # the first read of a test also warms what every read shares
+    with CaptureQueriesContext(business) as one:
+        run("task.task.list", {})
+    for number in (2, 3):
+        make_task(f"Task {number}", created_by=make_user(f"saas:{number}", first_name=f"Person {number}").person)
+
+    with django_assert_num_queries(len(one), connection=business):
+        assert len(run("task.task.list", {}).rows) == 3

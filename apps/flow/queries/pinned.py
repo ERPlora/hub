@@ -5,16 +5,16 @@ from typing import Any
 from django.utils.translation import gettext_lazy as _
 from live.context import Scope
 
-from apps.flow import document
+from apps.flow import document, phrasing
 from apps.flow.models import FlowRun
 
 from .catalog import action_fields, grantable_operations
 
 PINNED_NOT_A_TOOL = _(
-    "«%(name)s» has fixed data but the assistant may not use it: add it to what it may use or remove its fixed data."
+    "“%(name)s” has fixed data but the assistant may not use it: add it to what it may use or remove its fixed data."
 )
-PINNED_NO_INPUT = _("«%(field)s» is no datum of «%(name)s».")
-PINNED_EMPTY = _("Give «%(field)s» of «%(name)s» a value, or remove it.")
+PINNED_NO_INPUT = _("“%(field)s” is no datum of “%(name)s”.")
+PINNED_EMPTY = _("Give “%(field)s” of “%(name)s” a value, or remove it.")
 
 
 def fixed_value(raw: Any, data: dict) -> Any:
@@ -42,14 +42,17 @@ def pinned_values(run: FlowRun, step: dict, name: str) -> tuple[dict, list[str]]
 def pinned_problem(scope: Scope, tools: list[str], pinned: dict[str, dict[str, Any]]) -> str | None:
     """Why the fixed data of an «Ask the assistant» step cannot be saved (the first reason), or ``None``: each is of a
     tool the step may use, names a datum that tool asks for and has a value."""
+    said = phrasing.current()
     for name, fixed in pinned.items():
         op = grantable_operations(scope).get(name)
+        action = phrasing.action_words(name, said)
         if name not in tools or op is None:
-            return str(PINNED_NOT_A_TOOL) % {"name": name}
+            return str(PINNED_NOT_A_TOOL) % {"name": action}
         inputs = {field["name"] for field in action_fields(op)}
         for field, value in fixed.items():
+            named = {"field": phrasing.field_label(field, said), "name": action}
             if field not in inputs:
-                return str(PINNED_NO_INPUT) % {"field": field, "name": name}
+                return str(PINNED_NO_INPUT) % named
             if value is None or (isinstance(value, str) and not value.strip()):
-                return str(PINNED_EMPTY) % {"field": field, "name": name}
+                return str(PINNED_EMPTY) % named
     return None

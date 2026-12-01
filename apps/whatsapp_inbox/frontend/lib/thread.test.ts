@@ -2,7 +2,8 @@
 // timeline, oldest first (the server pages them newest first); and a template's text with its variables.
 import { describe, expect, it } from 'vitest';
 
-import type { MessageOut, NoteOut } from '../operations';
+import type { MessageOut } from '../operations/messages';
+import type { NoteOut } from '../operations/notes';
 import { kindLabel, reactionsByMessage, renderTemplate, timeline } from './thread';
 
 const message = (id: string, sent_at: string): MessageOut => ({

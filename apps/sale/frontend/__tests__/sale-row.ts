@@ -1,6 +1,6 @@
 // A sale as the list of Sales answers it (`sale.sale.list`), for the tests of its page: a ticket of today, completed and
 // paid in cash, with nothing given back yet.
-import type { SaleRow } from '../operations';
+import type { SaleRow } from '../operations/sales';
 
 export const saleRow = (id: string, over: Partial<SaleRow> = {}): SaleRow => ({
   id,

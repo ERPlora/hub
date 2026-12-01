@@ -97,7 +97,7 @@ a row to change it and say which professionals perform it, and **Archive** stops
 history.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:650d7f28342e -->
+<!-- from WORKBOOK.md sha256:52626fd9235a -->
 Table with the search box "Search service…", columns **Photo** (the thumbnail, or the initials over its
 colour), **Name, Category, Pricing** (Fixed price, Hourly,
 From, Variable, Free), **Price** (in the business's currency), **Duration (min)** and **Status**: **Active**, **Not configured** (with the
@@ -109,7 +109,8 @@ Status filter on **Archived** switches to the archived view); list or card view;
 **New service** opens the form: **Name, Pricing, Price (<currency>)** (in the business's currency and with
 its decimals: "Price (EUR)" and "22.50" in Spain, "Price (JPY)" and "1500" in Japan; just "Price" while the
 business has not answered; on leaving the field it is rewritten in the language's notation, and not before
-it answers), **Duration (min)**, **Category** ("No category" or one of the
+it answers), **Duration (min)**, **Buffer after (min)** (the time each appointment leaves free to clean or get
+ready; empty, the Settings' one), **Category** ("No category" or one of the
 list) and **Tax category** (with no empty option; the one from the Settings comes chosen) and the
 **Create service** button. Tapping a row (or its **Edit**) opens "Editing service — <name>" with the
 **Save changes** button and, below, **Professionals who perform it** (SERVICE-F31, F32). Per row:
@@ -265,7 +266,7 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 | SERVICE-F36 | Say later which sale charged a voucher | done (assistant and API); in **Sold vouchers**, not (see "What is left out") |
 
 ### SERVICE-F01 Add a service
-<!-- from WORKBOOK.md sha256:d5206dbc8f84 -->
+<!-- from WORKBOOK.md sha256:e1acd08f3ad9 -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Home, Services
@@ -274,7 +275,8 @@ Steps:
    service catalogue" ("Add the services you sell, with their price and duration."), "Important", to
    whoever may add services. "Set up" leads to **Services**.
 2. In **Services** tap **New service**.
-3. Type the Name, choose the Pricing (**Fixed price** comes chosen), the Price and the Duration (min).
+3. Type the Name, choose the Pricing (**Fixed price** comes chosen), the Price, the Duration (min) and, if you
+   want, the Buffer after (min): the time the agenda leaves free after each appointment of the service.
    Choose a Category or leave "No category". Through the assistant, a service asked for without saying its
    price ("add the cut and blow-dry") draws no card: it first asks how much it costs, and it is free only
    if the person says so. The card says first the name, the price and the duration it is created with;
@@ -290,7 +292,7 @@ Steps:
 In: the categories of Services and the active tax categories of Taxes.
 Out: the service on offer and bookable (`service.service.created`); from that moment the agenda and the
 till see it and, if it is booked online, the Online booking page too. What is not given takes the
-Settings: duration, buffer before and after, online booking and tax category; without Settings, 60 min,
+Settings: duration, buffer after, online booking and tax category; without Settings, 60 min,
 no buffer and with online booking. With the first service on offer and with its tax category active, "Your
 service catalogue" is "Done" on the Home without a reload; if they are all archived (SERVICE-F04) or none
 has an active tax category any more, the step goes back to pending by itself, and restoring one
@@ -308,13 +310,13 @@ Involved: TAX-F01, BASE-F01, BASE-F119, BASE-F114 (the ERPlora staff get back fr
 each by this same creation)
 
 ### SERVICE-F02 Edit a service
-<!-- from WORKBOOK.md sha256:849f1542475b -->
+<!-- from WORKBOOK.md sha256:cdf21f6ef532 -->
 Status: done
 Actor: manager, assistant
 Screen: Services
 Steps:
 1. Tap the service's row or its **Edit**: "Editing service — Women's haircut" opens with its data.
-2. Change Name, Pricing, Price, Duration, Category or Tax category (this one cannot be emptied).
+2. Change Name, Pricing, Price, Duration, Buffer after, Category or Tax category (this one cannot be emptied).
 3. Tap **Save changes**: the form closes and the table updates on its own.
 In: the whole service.
 Out: the changed service (`service.service.updated`); only what was touched changes. The appointments
@@ -324,7 +326,7 @@ If it fails: the same reasons as when adding it, each under its field; a service
 "That service does not exist in this business.". A service whose category was deleted shows "No category" and saves without trouble.
 Changing the internal cost belongs to whoever sees the costs: it is refused to someone who does not see them as an
 operation they may not run.
-Involved: SERVICE-F31, BASE-F119
+Involved: SERVICE-F31, BASE-F119, APPOINTMENT-F02
 
 ### SERVICE-F03 Give a service an open price
 <!-- from WORKBOOK.md sha256:04fb852a6c31 -->
@@ -481,7 +483,7 @@ Involved: APPOINTMENT-F01, SALE-F01, ONLINE_BOOKING-F01, ONLINE_BOOKING-F07, PRI
 WHATSAPP_INBOX-F21
 
 ### SERVICE-F11 Change the Services settings
-<!-- from WORKBOOK.md sha256:e6a5e0b56f01 -->
+<!-- from WORKBOOK.md sha256:594bcf5b4df7 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings
@@ -491,7 +493,7 @@ Steps:
 3. "Settings saved." shows.
    What is changed while it is saving is not lost: it stays on screen, still to save.
 In: the saved settings (or the factory ones).
-Out: the settings (`service.settings.updated`). The duration, the buffer (before and after), the online
+Out: the settings (`service.settings.updated`). The duration, the buffer after each appointment, the online
 booking and the default tax category are taken by every new service that does not give them (form,
 assistant, API and add in one go); the form brings the default tax category chosen.
 "Show prices" and "Show duration" are used by the Online booking page: without them it does not show the

@@ -3,7 +3,10 @@
 // yes («Ask me first») or it makes it on its own, and its most turns. Refusals show by field.
 import { describe, expect, it } from 'vitest';
 
-import type { CatalogOut, FixedByAppOut, Step } from '../operations';
+import type { CatalogOut } from '../operations/catalog';
+import type { Step } from '../operations/document';
+import type { FixedByAppOut } from '../operations/flows';
+import { catalogNames, internalCodesIn, internalCodesInValues } from '../__tests__/internal-codes';
 import { ionValue, mountFlow } from '../__tests__/mount-flow';
 import AssistantStepPanel from './AssistantStepPanel.vue';
 import ValueBox from './ValueBox.vue';
@@ -111,8 +114,8 @@ describe('AssistantStepPanel', () => {
   });
 
   it('shows the server refusals next to their field', async () => {
-    const s = await setup(STEP, { 'steps.0.tools': 'The assistant cannot use «customer.health.detail».' });
-    expect(s.find('flow-assistant-tools-error-s1').text()).toBe('The assistant cannot use «customer.health.detail».');
+    const s = await setup(STEP, { 'steps.0.tools': 'The assistant cannot use “customer.health.detail”.' });
+    expect(s.find('flow-assistant-tools-error-s1').text()).toBe('The assistant cannot use “customer.health.detail”.');
   });
 });
 
@@ -168,6 +171,13 @@ describe('AssistantStepPanel fixed data', () => {
 
   it('unfixes a datum, and forgets the fixed data of a tool it may no longer use', async () => {
     const s = await mount(PINNED);
+    for (const close of [
+      s.find('flow-assistant-unpin-s1-reservation.reservation.cancel-on_behalf_of'),
+      s.find('flow-assistant-tool-remove-s1-reservation.reservation.cancel'),
+    ]) {
+      expect(close.attributes('title')).toBeDefined();
+      expect(close.attributes('title')).toBe(close.attributes('aria-label'));
+    }
     await s.find('flow-assistant-unpin-s1-reservation.reservation.cancel-on_behalf_of').trigger('click');
     expect(s.emitted().at(-1)!).toMatchObject({ tools: TABLE.tools });
     expect((s.emitted().at(-1) as { pinned?: unknown }).pinned).toBeUndefined();
@@ -180,8 +190,8 @@ describe('AssistantStepPanel fixed data', () => {
   it('shows nothing to fix while it may use nothing, and the server refusal next to the fixed data', async () => {
     const none = await mount({ ...STEP, tools: [] });
     expect(none.wrapper.find('[data-testid="flow-assistant-pinned-s1"]').exists()).toBe(false);
-    const s = await mount(PINNED, { 'steps.0.pinned': '«customer_id» is no datum of «reservation.reservation.cancel».' });
-    expect(s.find('flow-assistant-pinned-error-s1').text()).toBe('«customer_id» is no datum of «reservation.reservation.cancel».');
+    const s = await mount(PINNED, { 'steps.0.pinned': '“Customer” is no datum of “Cancel a reservation”.' });
+    expect(s.find('flow-assistant-pinned-error-s1').text()).toBe('“Customer” is no datum of “Cancel a reservation”.');
     expect(s.find('flow-assistant-pinnedhint-s1').text()).toBe(
       'The assistant never sees them nor can change them: they are filled in when it is asked, and a tool whose fixed datum is empty is not used.',
     );
@@ -223,9 +233,40 @@ describe('AssistantStepPanel fixed data', () => {
     expect(m.find('flow-assistant-setbyapp-s1-reservation.reservation.cancel-on_behalf_of').exists()).toBe(false);
   });
 
-  it('keeps the catalog still loading from breaking the fixed data', async () => {
+  it('a fixed yes or no and a fixed value of a closed list are chosen by their words, never «true» or «whatsapp» (FLOW-F36)', async () => {
+    const choice = (name: string, type: string, choices: string[] = []) => ({ ...field(name), type, choices });
+    const APPOINTMENTS: CatalogOut = {
+      off_apps: [],
+      events: [],
+      actions: [
+        { ...action('appointment.appointment.create', 'command', true), app: 'appointment', app_name: 'Citas', fields: [field('customer_id'), choice('source', 'choice', ['manual', 'whatsapp'])] },
+        { ...action('appointment.appointment.cancel', 'command', true, true), app: 'appointment', app_name: 'Citas', fields: [field('id'), choice('on_behalf_of_customer', 'boolean')] },
+      ],
+    };
+    const step: Step = {
+      ...STEP,
+      tools: ['appointment.appointment.create', 'appointment.appointment.cancel'],
+      pinned: { 'appointment.appointment.create': { source: 'whatsapp' }, 'appointment.appointment.cancel': { on_behalf_of_customer: true } },
+    };
+    const m = await mountFlow(AssistantStepPanel, { locale: 'es', props: { step, index: 0, steps: [step], catalog: APPOINTMENTS, errors: {}, pick: async () => null } });
+    const emitted = () => (m.wrapper.emitted('update:step') ?? []).map(([value]) => value as Step);
+    const words = (testid: string) => m.find(testid).findAll('ion-select-option').map((option) => option.text());
+    expect(words('flow-assistant-pin-s1-appointment.appointment.create-source-choice')).toEqual(['A mano', 'WhatsApp']);
+    const behalf = m.find('flow-assistant-pin-s1-appointment.appointment.cancel-on_behalf_of_customer-choice');
+    expect(words('flow-assistant-pin-s1-appointment.appointment.cancel-on_behalf_of_customer-choice')).toEqual(['Sí', 'No']);
+    const values = m.wrapper.findAll('input').map((input) => (input.element as HTMLInputElement).value);
+    expect([...internalCodesIn(m.wrapper.text(), catalogNames(APPOINTMENTS)), ...internalCodesInValues(values, catalogNames(APPOINTMENTS))]).toEqual([]);
+    await ionValue(behalf.element, 'false');
+    expect(emitted().at(-1)).toMatchObject({ pinned: { 'appointment.appointment.cancel': { on_behalf_of_customer: false } } });
+  });
+
+  it('waits for the catalog before it shows the fixed data: a value is never shown as the action keeps it meanwhile', async () => {
     const m = await mountFlow(AssistantStepPanel, { props: { step: PINNED, index: 0, steps: [PINNED], catalog: null, errors: {}, pick: async () => null } });
-    expect(m.find('flow-assistant-pin-s1-reservation.reservation.cancel-on_behalf_of').exists()).toBe(true);
+    expect(m.wrapper.find('[data-testid="flow-assistant-pins-loading-s1"]').exists()).toBe(true);
+    expect(m.wrapper.find('[data-testid="flow-assistant-pin-s1-reservation.reservation.cancel-on_behalf_of"]').exists()).toBe(false);
     expect(m.wrapper.findAllComponents({ name: 'Combo' }).some((candidate) => candidate.props('testid') === 'flow-assistant-addpin-s1')).toBe(false);
+    await m.wrapper.setProps({ catalog: BOOKING });
+    expect(m.wrapper.find('[data-testid="flow-assistant-pins-loading-s1"]').exists()).toBe(false);
+    expect(m.find('flow-assistant-pin-s1-reservation.reservation.cancel-on_behalf_of').exists()).toBe(true);
   });
 });

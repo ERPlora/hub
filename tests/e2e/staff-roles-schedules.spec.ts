@@ -97,8 +97,7 @@ test('Roles: create, a duplicate refused in the form, retire from Edit (still li
     await page.locator('[data-testid=staff-role-form-submit]').click();
     await expect(page.locator('[data-testid=staff-role-form-error]')).toContainText('A role with that name already exists.');
     // «Cancel» asks before losing what was typed (BASE-F05): the person discards it.
-    await page.locator('[data-testid=staff-role-form-cancel]').click();
-    await discardChanges(page);
+    await discardChanges(page, () => page.locator('[data-testid=staff-role-form-cancel]').click());
 
     // Retire it from «Edit · {name}».
     await row.getByText(name).click();
@@ -133,7 +132,7 @@ test('Schedules: a week without working days is refused on top of it, and the li
     await shoot(page, 'APP-STAFF-STAFF-F13-week-ticked', { width: 1280, height: 860 });
     await page.locator('[data-testid=staff-schedule-form-submit]').click();
     await expect(page.locator('ion-modal[data-testid=staff-schedule-form]')).toBeHidden();
-    await expect(view.locator('[data-testid=staff-schedules-row]').first()).toContainText('Wed 09:00–18:00 (13:00–14:00)');
+    await expect(view.locator('[data-testid=staff-schedules-row]').first()).toContainText('Wed 9:00 AM–6:00 PM (1:00 PM–2:00 PM)');
   } finally {
     await context.close();
   }
@@ -180,7 +179,7 @@ test('Schedules: the default week, a day refused under its row and corrected on 
     const row = view.locator('[data-testid=staff-schedules-row]').first();
     await expect(row).toContainText('Yes');
     await expect(row).toContainText(
-      'Mon 09:00–18:00 (13:00–14:00) · Tue 09:00–18:00 (13:00–14:00) · Wed 09:00–18:00 (13:00–14:00) · Thu 09:00–18:00 (13:00–14:00) · Fri 09:00–18:00 (13:00–14:00)',
+      'Mon 9:00 AM–6:00 PM (1:00 PM–2:00 PM) · Tue 9:00 AM–6:00 PM (1:00 PM–2:00 PM) · Wed 9:00 AM–6:00 PM (1:00 PM–2:00 PM) · Thu 9:00 AM–6:00 PM (1:00 PM–2:00 PM) · Fri 9:00 AM–6:00 PM (1:00 PM–2:00 PM)',
     );
 
     // Edit: Friday off; the week is replaced.

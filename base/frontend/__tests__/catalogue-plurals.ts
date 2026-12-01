@@ -28,10 +28,27 @@ function countsSomething(message: string): boolean {
   return [...message.matchAll(PLACEHOLDER_AND_WORD)].some(([, word]) => word.endsWith('s') && !NEVER_PLURAL.has(word.toLowerCase()));
 }
 
-/** Every message of an app's catalogues (`EN`, `ES`, key → message) that counts something with a figure and lacks
- *  vue-i18n's singular and plural forms («one | other») in English or in Spanish, as «key: Spanish message». */
+/** A Spanish message that is only a word in the plural, in lower case: «cubiertos», «reservas». */
+const BARE_PLURAL = /^\p{Ll}{2,}s$/u;
+
+/** The two messages of a pair the code chooses between by the figure, «<x>.one» and «<x>.many», have their forms. */
+const PAIRED = /\.(?:one|many)$/;
+
+/** Whether the Spanish `message` under `key` is only a word in the plural, so it names what a figure painted beside it
+ *  counts («1 cubiertos»). A title starts with a capital and a weekday in English too («lunes», «Monday»). */
+function namesWhatAFigureCounts(key: string, message: string, english: string): boolean {
+  return BARE_PLURAL.test(message) && !NEVER_PLURAL.has(message) && /^\p{Ll}/u.test(english) && !PAIRED.test(key);
+}
+
+/** Every message of an app's catalogues (`EN`, `ES`, key → message) that counts something with a figure, or names
+ *  what a figure beside it counts, and lacks vue-i18n's singular and plural forms («one | other») in English or in
+ *  Spanish, as «key: Spanish message». */
 export function countsWithoutForms(EN: ReadonlyMap<string, string>, ES: ReadonlyMap<string, string>): string[] {
   return [...ES]
-    .filter(([key, message]) => countsSomething(message) && !(message.includes('|') && (EN.get(key) ?? '').includes('|')))
+    .filter(([key, message]) => {
+      const english = EN.get(key) ?? '';
+      const counts = countsSomething(message) || namesWhatAFigureCounts(key, message, english);
+      return counts && !(message.includes('|') && english.includes('|'));
+    })
     .map(([key, message]) => `${key}: ${message}`);
 }

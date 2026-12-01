@@ -7,7 +7,7 @@
 // right there (SALE-F42), with the options sheet's rules: each dish keeps its own choice of options, a dish picked twice
 // carries the same ones each time, and a dish whose choice has not been touched yet opens with its defaults.
 import type { SaleComboOut, SaleGroupOut } from '../../../combo/frontend/operations';
-import type { ComboChoiceIn } from '../operations';
+import type { ComboChoiceIn } from '../operations/lines';
 import { addedCents, type Choice, type ChoiceGroup, chosenIds, initialChoice, missingGroup } from './modifierChoice';
 
 /** The dishes picked, each once with how many times, in the order each was first picked. */

@@ -6,7 +6,8 @@
 // `afterCharge` has each step record its part; when one cannot, its own words stay here with «Retry», which asks only
 // that one again, and «Close», which leaves it so (the sale is charged: the app records it later). `done` comes when
 // they are all recorded or closed. A step whose app lacks its component, or whose code does not arrive, is left out and
-// logged, and the others stay; while the list loads there is none.
+// logged, and the others stay; while the list loads there is none. Each step stays hidden until it says it has what it
+// shows (`ready`), and `ready` comes once the list is read and every step has: the sheet paints its tenders with them.
 import { InlineFeedback } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
 import { IonButton } from '@ionic/vue';
@@ -14,11 +15,11 @@ import { type Component, computed, type ComponentPublicInstance, reactive, shall
 
 import { appComponent, loadedComponent } from '../../../../../base/frontend/lib/app-components';
 import { type Added, allAdded, NOTHING_ADDED, type StepHandle, type StepProps } from '../../lib/checkout/steps';
-import type { SaleOut } from '../../operations';
+import type { SaleOut } from '../../operations/sales';
 import type { CheckoutStepOut } from '../../operations/checkout-steps';
 
 const props = defineProps<StepProps>();
-const emit = defineEmits<{ 'update:added': [added: Added]; done: [] }>();
+const emit = defineEmits<{ 'update:added': [added: Added]; ready: []; done: [] }>();
 
 const read = useLive('sale.checkout.steps', {});
 
@@ -51,6 +52,15 @@ const added = reactive(new Map<string, Added>());
 watch(
   () => allAdded(steps.value.map((step) => added.get(step.key) ?? NOTHING_ADDED)),
   (now) => emit('update:added', now),
+  { immediate: true },
+);
+
+/** The steps that have what they show. */
+const settled = reactive(new Set<string>());
+const listRead = computed(() => read.data.value !== undefined || !!read.error.value);
+watch(
+  () => listRead.value && steps.value.every((step) => settled.has(step.key)),
+  (now) => now && emit('ready'),
   { immediate: true },
 );
 
@@ -122,6 +132,7 @@ defineExpose({ afterCharge });
     <component
       :is="step.component"
       v-for="step in steps"
+      v-show="settled.has(step.key)"
       :key="step.key"
       :ref="(instance: Element | ComponentPublicInstance | null) => keep(step.key, instance)"
       :total="props.total"
@@ -129,6 +140,7 @@ defineExpose({ afterCharge });
       :method="props.method"
       :locked="props.locked"
       @update:added="(now: Added) => added.set(step.key, now)"
+      @ready="settled.add(step.key)"
     />
     <InlineFeedback
       v-if="failures.length"

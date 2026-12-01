@@ -27,7 +27,7 @@ import {
   STAGES,
 } from '../lib/customerForm';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
-import type { CustomFieldValueOut } from '../operations';
+import type { CustomFieldValueOut } from '../operations/cards';
 
 const form = defineModel<CustomerFields>({ required: true });
 const fieldValues = defineModel<Record<string, string>>('fieldValues', { default: () => ({}) });

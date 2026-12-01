@@ -1,6 +1,6 @@
-// What «Usage and plan» says is tested in SystemUsage.test.ts.
+// What «Usage and plan» says is tested in SystemUsage.test.ts and its siblings (SystemUsage.*.test.ts).
 import { AppPage, type ShellTab } from '@erplora/ui/shell';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { flush, mountBase } from '../__tests__/mount-base';
 import FailedEvents from '../components/FailedEvents.vue';
@@ -8,6 +8,7 @@ import SystemLog from '../components/SystemLog.vue';
 import SystemRelease from '../components/SystemRelease.vue';
 import SystemReleaseNotes from '../components/SystemReleaseNotes.vue';
 import SystemAppCards from '../components/SystemAppCards.vue';
+import SystemDeviceNotices from '../components/SystemDeviceNotices.vue';
 import SystemUsage from '../components/SystemUsage.vue';
 import SystemPage from './SystemPage.vue';
 
@@ -46,6 +47,18 @@ describe('SystemPage › its tabs', () => {
     expect(owner.wrapper.findComponent(SystemAppCards).exists()).toBe(true);
     expect(owner.client.stream.subscriptions('base.system.cards')).toHaveLength(1);
     expect((await at('/system#events')).wrapper.findComponent(SystemAppCards).exists()).toBe(false);
+  });
+
+  it('«Usage and plan» has the notices of this device, only inside the installed app', async () => {
+    const win = window as unknown as { __TAURI__?: unknown };
+    expect((await at('/system')).wrapper.findComponent(SystemDeviceNotices).exists()).toBe(false);
+    win.__TAURI__ = { core: { invoke: vi.fn(async () => null) } };
+    try {
+      expect((await at('/system')).wrapper.findComponent(SystemDeviceNotices).exists()).toBe(true);
+      expect((await at('/system#events')).wrapper.findComponent(SystemDeviceNotices).exists()).toBe(false);
+    } finally {
+      delete win.__TAURI__;
+    }
   });
 
   it.each(['#resources', '#plan'])('the old address %s opens «Usage and plan»', async (hash) => {

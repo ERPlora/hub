@@ -87,7 +87,7 @@ owner and the administrator also deactivate or terminate them from the row. Whoe
 record sees it in **My record**.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:42ee105f94b3 -->
+<!-- from WORKBOOK.md sha256:dfe7c0c633df -->
 Above the table, three figures: **Active staff**, **On leave today** and **Pending time off**
 (STAFF-F23). Below, the table with the search "Search member…" (first name, last name, employee ID or role, and
 email and phone for whoever sees the team's contact details), columns **Name, Role, Email, Status** and, only for
@@ -99,7 +99,7 @@ Last name, Email and Phone (whoever sees the team's contact details), Role, Stat
 
 The **+** button opens **New**; a row opens **Edit · {name}**. Form: **First name, Last name, Email,
 Phone, Employee ID, Role** ("No role"), **Hub user** ("No Hub access"), **Status** (only when editing:
-Active, Inactive, On leave), **Bookable**, **Booking buffer (min)**, **Hire date**,
+Active, Inactive, On leave), **Bookable**, **Hire date**,
 **Color**, **Specialties**, **Bio** and, for whoever can see the pay, **Hourly rate** and **Commission
 (%)**. Row actions for the owner and the administrator: **Deactivate** and **Terminate**, both with a
 confirmation. The rate (in the column, in the form and in "My record") is in the business's currency, its
@@ -137,9 +137,10 @@ employee asks for it for themselves), **Type** (Vacation, Sick leave, Personal, 
 and the notes are only seen by whoever has the permission and by the person themselves.
 
 ### Schedules
-<!-- from WORKBOOK.md sha256:2a68d9950069 -->
+<!-- from WORKBOOK.md sha256:fb8764ea4e28 -->
 **Member** selector and the table of their schedules: **Schedule, Default, From, To, Active, Hours** (the
-week summed up). Row actions: **Edit**, **Activate / deactivate** and **Delete** (with a confirmation).
+week summed up, each time written as the window's fields show it, on the clock of the language: "Mon 9:00 AM–6:00 PM
+(1:00 PM–2:00 PM)"). Row actions: **Edit**, **Activate / deactivate** and **Delete** (with a confirmation).
 **+** opens **New**: **Schedule** (name; empty, "Regular schedule"), **Effective from, Effective until,
 Default** and one row per weekday with **Start, End, Break start, Break end** (or "Off"), with the default
 working day of **Settings** already in place.
@@ -221,15 +222,15 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 The services each professional performs are in the Services app (SERVICE-F31, F32 and F33).
 
 ### STAFF-F01 Add a professional
-<!-- from WORKBOOK.md sha256:aa8620ba991d -->
+<!-- from WORKBOOK.md sha256:defbd848a8c3 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Staff
 Steps:
 1. In **Staff**, tap **+**: **New** opens (without Status: the person is born **Active**).
 2. Write First name and Last name (required, up to 100 characters). If you want, Email, Phone, Employee
-   ID, Role, Hub user, Hire date, Color (#RRGGBB), Specialties, Bio, Booking buffer and, with the pay
-   permission, Hourly rate and Commission (%). **Bookable** comes on.
+   ID, Role, Hub user, Hire date, Color (#RRGGBB), Specialties, Bio and, with the pay permission, Hourly
+   rate and Commission (%). **Bookable** comes on.
 3. Tap Save: the person shows in the table as **Active**, with their email and phone for whoever sees the team's
    contact details.
 In: the form; the active roles (STAFF-F04), by id or by their name. The rate is typed in the business's
@@ -275,14 +276,16 @@ first.".
 Involved: BASE-F119
 
 ### STAFF-F03 Link the record to an account of the business
-<!-- from WORKBOOK.md sha256:ebc987170d2f -->
+<!-- from WORKBOOK.md sha256:0d4f158bc815 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Staff
 Steps:
 1. In the form, open "Hub user": "No Hub access" and the accounts with access to this business show.
 2. Choose that person's account, or "No Hub access" to unlink, and save.
-In: the active accounts with access to this business, only their identifier and their name
+In: the active accounts with access to this business, only their identifier and their name, the same one the rest
+of the Hub calls the person by: the one in My profile or, without it, their account's, or, if they have none, what
+goes before the @ of their e-mail, never the whole e-mail; they are sorted and searched by that name
 (`staff.account.list`; whoever can add or edit records reads them). The assistant ("Link Ana's record to her user")
 uses the same ones: it looks the account up in that list, and its confirmation card says the record and the name of
 the account being linked. An account without access to this business is checked before the card: no card shows,
@@ -405,7 +408,7 @@ If it fails: each app handles it its own way.
 Involved: SALE-F16, APPOINTMENT-F01, SERVICE-F33, TASK-F07
 
 ### STAFF-F13 Create a professional's weekly schedule
-<!-- from WORKBOOK.md sha256:cef9e38cdac3 -->
+<!-- from WORKBOOK.md sha256:d102c2d05881 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Schedules
@@ -417,7 +420,13 @@ Steps:
 2. Set the name (empty, "Regular schedule"), the validity if it only applies on some dates, "Default" if it
    is the usual one and, day by day, Start, End and, if there is a pause, Break start and Break end.
 3. Tap **Create schedule**.
-In: the person (by id or by name) and the week. A day is an interval with an optional break.
+In: the person (by id or by name) and the week. A day is an interval with an optional break. A day that
+comes without its hours (the assistant was not told them) takes the default working day of **Settings**
+(STAFF-F22) with the break in the middle of the day, as **New** proposes it; one that says only one of the
+two takes the other from that working day, without a break. It never carries hours nobody said.
+From the assistant, the card first says whose it is and its week: each run of days in a row with the same
+hours, on one line with those hours, the ones that will be saved ("Tuesday – Saturday · 10:00 AM – 2:00 PM,
+3:00 – 7:00 PM").
 Out: the schedule (`staff.schedule.created`). If it is "Default", the person's others stop being so.
 **Which schedule rules a day**: of the active schedules in force that day, the one that is **not**
 "Default" wins; among several, the one with the most recent "Effective from" and then the newest; if none
@@ -426,22 +435,24 @@ If it fails: under each field: "A schedule needs at least one working day with h
 must be before the end time.", "The break needs a start and an end, or neither.", "The break must fall
 inside the working hours.", "Each weekday can appear only once.", "The schedule's validity ends before it
 starts."; "That staff member does not exist in this business.". A shift that crosses midnight is not
-accepted. "A schedule needs at least one working day with hours." shows on top of the week and goes away
+accepted, not even when one of its hours comes from the default working day (a start at 20:00 with the
+working day ending at 19:00). "A schedule needs at least one working day with hours." shows on top of the week and goes away
 as soon as any day changes (ticked, unticked, or an hour picked), without saving again. A day's
 reason shows under that day and goes away as soon as that day changes (ticked, unticked, or one of its hours
 picked), without saving again; the other days' reasons stay until those days change.
 Involved: none
 
 ### STAFF-F14 Edit a schedule
-<!-- from WORKBOOK.md sha256:aff27bb3664e -->
+<!-- from WORKBOOK.md sha256:4a4966d137bf -->
 Status: done (server and screen)
-Actor: owner, administrator, manager
+Actor: owner, administrator, manager, assistant
 Screen: Schedules
 Steps:
 1. Tap the schedule's row: **Edit · Regular schedule** opens with its week.
 2. Change the name, the validity, "Default" or the days; a day you untick becomes "Off". Save: **the whole
    week is replaced**; the rest you do not send stays as it was and an empty date removes that validity.
-In: the schedule and its whole week.
+In: the schedule and its whole week; a day without its hours takes those of the default working day, as
+when creating it, and the assistant's card says the week the same way.
 Out: the changed schedule (`staff.schedule.updated`), with the same "Default" rule and the same rule of
 which schedule rules as when creating it.
 If it fails: the same refusals as when creating, which go away the same way when what was refused
@@ -505,7 +516,7 @@ business.".
 Involved: none
 
 ### STAFF-F18 Approve or reject time off
-<!-- from WORKBOOK.md sha256:7915f2306130 -->
+<!-- from WORKBOOK.md sha256:585dfb63b5fe -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Time Off
@@ -513,7 +524,8 @@ Steps:
 1. Find the **Pending** time off (the Status filter helps).
 2. Tap **Approve** or **Reject**: the row turns **Approved** or **Rejected**.
 In: the time off and the person's other approved ones.
-Out: the new status and, when approving, who approved and when (`staff.time_off.approved` or
+Out: the new status and, when approving, who approved (by their name in My profile or, without it, their
+account's, or, if they have none, by what goes before the @ of their e-mail) and when (`staff.time_off.approved` or
 `staff.time_off.rejected`). **Approved** takes those hours off the availability (STAFF-F16) and counts in
 "On leave today"; Rejected changes nothing. It does not notify the person nor look at their appointments.
 Whoever manages time off can also approve their own.
@@ -592,7 +604,7 @@ with only one day, "A period of your own needs its first and its last day."; wit
 Involved: SALE-F16, SALE-F27, SALE-F28
 
 ### STAFF-F22 Change the Staff settings
-<!-- from WORKBOOK.md sha256:2496eb28df18 -->
+<!-- from WORKBOOK.md sha256:c8ca9d47a928 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager
 Screen: Settings
@@ -606,7 +618,7 @@ Steps:
 In: what was sent; the rest stays as it was.
 Out: the business's settings (`staff.settings.updated`), with the hours always in HH:MM. From that moment,
 a new schedule proposes that working day from Monday to Friday, with the break in the middle of the day
-(STAFF-F13).
+(STAFF-F13), and it is the one a day takes when the assistant is asked for it without its hours.
 If it fails: a value outside its range shows under its field and nothing is saved. A working day that ends
 before it starts says "The start time must be before the end time." under "Working day ends (HH:MM)"
 (under "Working day starts (HH:MM)" if only the start was changed), and a break that does not fit in the

@@ -9,7 +9,7 @@ import { IonButton } from '@ionic/vue';
 import { computed, shallowRef, watch } from 'vue';
 
 import BusinessMoneyError from '../../../../../base/frontend/components/BusinessMoneyError.vue';
-import type { ServiceSaleOut } from '../../../../service/frontend/operations';
+import type { ServiceSaleOut } from '../../../../service/frontend/operations/catalog';
 import { useKeypadAmount } from '../../composables/pos/useKeypadAmount';
 import { useLocale } from '../../composables/useT';
 import { formatMoney, moneyDecimals } from '../../lib/format';

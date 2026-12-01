@@ -55,7 +55,7 @@ test('in the Canary Islands a category with only the national VAT is not charged
   const sheet = page.locator('[data-testid=sale-checkout-modal]');
   await expect(sheet).toBeVisible();
   const refusal = sheet.locator('[data-testid=sale-checkout-read-error]');
-  await expect(refusal).toContainText(`«${shirt.name}» cannot be charged: no tax rule applies to its tax category`);
+  await expect(refusal).toContainText(`“${shirt.name}” cannot be charged: no tax rule applies to its tax category`);
   await expect(sheet.locator('[data-testid=sale-checkout-confirm]')).toHaveAttribute('aria-disabled', 'true');
   await expect(sheet).not.toContainText(/12[.,]10/);
 

@@ -147,9 +147,9 @@ describe('PosPage: the options of Modifiers (SALE-F11)', () => {
     expect(s.inDoc('pos-options-title')).toBeNull();
   });
 
-  it('when the groups cannot be read nothing is added and the till says so', async () => {
+  it('when the groups cannot be read (a proxy’s error page) nothing is added and the till says so', async () => {
     const s = await setup({ session: WITH_MODIFIERS, locale: 'es' });
-    s.net.onApi((call) => (call.url.startsWith('/api/modifier/groups/for_target') ? Promise.reject(new TypeError('Failed to fetch')) : Response.json(CHECK)));
+    s.net.onApi((call) => (call.url.startsWith('/api/modifier/groups/for_target') ? new Response('Bad gateway', { status: 502 }) : Response.json(CHECK)));
     s.wrapper.findComponent(PosCatalog).vm.$emit('add', product({ id: 'p1' }));
     await settle();
     expect(s.writes()).toEqual([]);
@@ -204,13 +204,13 @@ describe('PosPage: the menus of Menus (SALE-F12)', () => {
 
   it('Menus’ refusal stays on the sheet, over its button', async () => {
     const s = await setup({ session: WITH_MENUS });
-    s.net.onApi(() => refused('combo.option_sold_out', '«Hake» is sold out.'));
+    s.net.onApi(() => refused('combo.option_sold_out', '“Hake” is sold out.'));
     s.wrapper.findComponent(PosCatalog).vm.$emit('combo', MENU);
     await settle();
     await click(s.inDoc('pos-menu-dish-hake'));
     await click(s.inDoc('pos-menu-add'));
     await settle();
-    expect(s.inDoc('pos-menu-error')?.textContent).toContain('«Hake» is sold out.');
+    expect(s.inDoc('pos-menu-error')?.textContent).toContain('“Hake” is sold out.');
   });
 });
 

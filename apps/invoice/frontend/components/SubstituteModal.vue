@@ -15,7 +15,7 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 import { useT } from '../composables/useT';
 import { type Recipient, recipientComplete, recipientFrom, recipientPayload } from '../lib/recipient';
 import { refusal } from '../lib/refusal';
-import type { InvoiceOut, InvoiceRowOut } from '../operations';
+import type { InvoiceOut, InvoiceRowOut } from '../operations/invoices';
 import RecipientFields from './RecipientFields.vue';
 
 const props = defineProps<{ ticket: Pick<InvoiceRowOut, 'id' | 'number'> | null }>();

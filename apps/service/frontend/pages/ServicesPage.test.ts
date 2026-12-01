@@ -8,7 +8,7 @@ import { AppPage } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
-import type { ServiceOut } from '../operations';
+import type { ServiceOut } from '../operations/catalog';
 import { withFirstEntries } from '../../../../base/frontend/__tests__/app-menu';
 import {
   business,
@@ -41,7 +41,6 @@ const service = (id: string, over: Partial<ServiceOut> = {}): ServiceOut => ({
   max_price: null,
   cost: 0,
   duration_minutes: 30,
-  buffer_before: 0,
   buffer_after: 0,
   max_capacity: 1,
   is_bookable: true,

@@ -3,7 +3,7 @@
 // draft the section does not show.
 import { describe, expect, it, vi } from 'vitest';
 
-import type { DraftOut } from '../operations';
+import type { DraftOut } from '../operations/drafts';
 import { click, mountFlow, settle } from '../__tests__/mount-flow';
 import DraftTray from './DraftTray.vue';
 

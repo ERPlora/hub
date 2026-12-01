@@ -71,7 +71,7 @@ class OverrideRefIn(Schema):
         None, title=T_OVERRIDE, description=D_OVERRIDE_ID, json_schema_extra=A_OVERRIDE
     )
     override: Reference | None = Field(
-        None, validate_default=True, description=D_OVERRIDE_REF
+        None, validate_default=True, description=D_OVERRIDE_REF, json_schema_extra={"name_of": "id"}
     )
 
     @field_validator("override")

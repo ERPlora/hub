@@ -8,6 +8,8 @@ import LoginPage from './LoginPage.vue';
 
 const access = vi.hoisted(() => ({ enterWith: vi.fn(), leaveTo: vi.fn() }));
 vi.mock('../lib/access', async (original) => ({ ...(await original<typeof import('../lib/access')>()), ...access }));
+const door = vi.hoisted(() => ({ doorRequest: vi.fn() }));
+vi.mock('../lib/door-request', () => door);
 
 const ANA = { id: 'c-ana', name: 'Ana López', initials: 'AL' };
 const BEA = { id: 'c-bea', name: 'Bea', initials: 'B' };
@@ -36,6 +38,7 @@ async function login(doors: (AccessDoor | Response)[], path = '/login?next=%2Fsa
 beforeEach(() => {
   access.enterWith.mockReset();
   access.leaveTo.mockReset();
+  door.doorRequest.mockReset();
 });
 
 afterEach(() => {
@@ -52,6 +55,14 @@ describe('LoginPage — the PIN pad of a shared till', () => {
     expect(wrapper.text()).toContain('…or pass your badge: no need to choose your name first.');
     expect(wrapper.findAll('[data-testid="pin-face"]')).toHaveLength(2);
     expect(wrapper.get('[data-testid="access-footer"]').text()).toBe('ERPlora · trusted device');
+  });
+
+  it('the theme switch is its moon alone, with its name as the title on hover', async () => {
+    const { wrapper } = await login([PIN_DOOR]);
+    const theme = wrapper.get('[data-testid="access-theme"]');
+    expect(theme.text()).toBe('');
+    expect(theme.attributes('title')).toBeDefined();
+    expect(theme.attributes('title')).toBe(theme.attributes('aria-label'));
   });
 
   it('a right PIN enters as that person and goes where they were going, with a full load', async () => {
@@ -209,5 +220,59 @@ describe('LoginPage — what happened', () => {
     expect(wrapper.get('[data-testid="access-heading"]').text()).toBe('Entra en tu negocio');
     expect(wrapper.text()).toContain('Tu sesión ha terminado');
     expect(wrapper.text()).toContain('Elige tu usuario');
+  });
+});
+
+describe('LoginPage — an entry that would sign another device out (BASE-F57)', () => {
+  const TABLET = { name: 'Bar tablet', agent: 'Chrome · Android', last_user: 'Ana', duties: ['Prints on Bar'] };
+  const HELD = { held: true, covered: 1, devices: [TABLET], plan_url: 'https://erplora.example/store/plans' };
+  const dialog = () => document.querySelector<HTMLElement>('[data-testid="entry-hold"]');
+
+  it('back from erplora.com with the entry held, it asks first, naming the device and what it prints', async () => {
+    door.doorRequest.mockResolvedValue(HELD);
+    await login([NO_PIN], '/login?entry=held&next=%2Fsale%2Fpos');
+    expect(door.doorRequest).toHaveBeenCalledWith({ method: 'GET', path: '/auth/entry' });
+    expect(dialog()?.textContent).toContain('Bar tablet, last used by Ana · Prints on Bar');
+  });
+
+  it('a right PIN that would sign another device out asks first too', async () => {
+    access.enterWith.mockRejectedValue(new ApiError(409, 'base.entry_held', 'Entering here would sign another device of the business out.'));
+    door.doorRequest.mockResolvedValue(HELD);
+    const { wrapper, press } = await login([PIN_DOOR]);
+    await wrapper.findAll('[data-testid="pin-face"]')[0].trigger('click');
+    await press('4826');
+    expect(dialog()?.textContent).toContain('Another device will be signed out');
+    expect(wrapper.text()).not.toContain('Entering here would sign another device of the business out.');
+  });
+
+  it('«Cancel» signs nobody out and leaves the Access page as it was', async () => {
+    door.doorRequest.mockResolvedValueOnce(HELD).mockResolvedValueOnce({});
+    const { router } = await login([NO_PIN], '/login?entry=held&next=%2Fsale%2Fpos');
+    document.querySelector<HTMLElement>('[data-testid="entry-hold-cancel"]')!.click();
+    await flush();
+    expect(door.doorRequest).toHaveBeenLastCalledWith({ method: 'DELETE', path: '/auth/entry' });
+    expect(router.currentRoute.value.query).toEqual({ next: '/sale/pos' });
+    expect(access.leaveTo).not.toHaveBeenCalled();
+  });
+
+  it('«Enter here» enters, with a full load, where the person was going', async () => {
+    door.doorRequest.mockResolvedValueOnce(HELD).mockResolvedValueOnce({ next: '/sale/pos' });
+    await login([NO_PIN], '/login?entry=held&next=%2Fsale%2Fpos');
+    document.querySelector<HTMLElement>('[data-testid="entry-hold-submit"]')!.click();
+    await flush();
+    expect(access.leaveTo).toHaveBeenCalledWith('/sale/pos');
+  });
+
+  it('an entry that waited too long says so on the Access page, which lets the person enter again', async () => {
+    door.doorRequest.mockResolvedValue({ held: false });
+    const { wrapper } = await login([NO_PIN], '/login?entry=held&next=%2Fsale%2Fpos');
+    expect(wrapper.get('[data-testid="access-entry-gone"]').text()).toBe('There is no entry waiting here any more: enter again.');
+    expect(wrapper.find('[data-testid="access-account"]').exists()).toBe(true);
+  });
+
+  it('says it in Spanish too', async () => {
+    door.doorRequest.mockResolvedValue({ held: false });
+    const { wrapper } = await login([NO_PIN], '/login?entry=held&next=%2Fsale%2Fpos', 'es');
+    expect(wrapper.get('[data-testid="access-entry-gone"]').text()).toBe('Aquí ya no hay ninguna entrada pendiente: vuelve a entrar.');
   });
 });

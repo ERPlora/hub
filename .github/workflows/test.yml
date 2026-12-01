@@ -11,9 +11,9 @@ on:
     inputs:
       affected-base:
         description: >-
-          The ref a working branch is compared with, so that pytest runs only the tests of the apps it changes and of
-          the apps that depend on them (scripts/affected_tests.py). Empty runs the whole suite, as main, pre and the
-          merge queue do.
+          The ref a working branch is compared with, so that pytest runs only the tests of the apps it changes, of the
+          apps that depend on them and outside the apps that walk every app (scripts/affected_tests.py). Empty runs the
+          whole suite, as main, pre and the merge queue do.
         type: string
         default: ""
 
@@ -116,15 +116,10 @@ jobs:
         with:
           path: ~/.cache/apt-archives
           key: ${{ steps.apt-archives.outputs.cache-primary-key }}
-      # PostgreSQL 18's client, as the Dockerfile's postgresql-client-18: base/tenancy/dumps.py copies a hub's database
-      # with pg_dump (and its tests read the copy with pg_restore). The runner's own client is older, and pg_dump refuses
-      # a newer server, so 18's bin goes first in the PATH.
+      # PostgreSQL 18's client first in the PATH, as the e2e stack installs it: base/tenancy/dumps.py copies a hub's
+      # database with pg_dump, which refuses the service's Postgres 18 with the runner's older client.
       - name: PostgreSQL 18's client
-        run: |
-          sudo apt-get install -y --no-install-recommends postgresql-common
-          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
-          sudo apt-get install -y --no-install-recommends postgresql-client-18
-          echo "/usr/lib/postgresql/18/bin" >> "$GITHUB_PATH"
+        uses: ./.github/actions/postgres-client
       # apps/verifactu/tests/test_producer.py checks the producer's constants against the signed declaration
       # the SaaS publishes, and fails in CI without it: its public/declaracion is fetched next to the Hub
       # (../saas), as in the erplora-next tree. Every clone goes through clone-repo.sh, as the job's read-only

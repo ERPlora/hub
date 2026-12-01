@@ -17,7 +17,7 @@ import { useLiveWindows } from '../../composables/useLiveWindows';
 import { useLocale, useT } from '../../composables/useT';
 import { throughManager } from '../../lib/approval';
 import { formatMoney, useBusinessMoney } from '../../lib/format';
-import type { OrderRow } from '../../operations';
+import type { OrderRow } from '../../operations/orders';
 import { refusal } from '../../lib/refusal';
 import { shortTime } from './till';
 

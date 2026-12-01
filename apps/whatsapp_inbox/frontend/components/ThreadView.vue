@@ -22,7 +22,8 @@ import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { useLocale, useT } from '../composables/useT';
 import { formatMessageTime, headerFileKind, mediaKind, safeMediaUrl } from '../lib/format';
 import { kindLabel, reactionsByMessage, timeline } from '../lib/thread';
-import type { MessageOut, NoteOut } from '../operations';
+import type { MessageOut } from '../operations/messages';
+import type { NoteOut } from '../operations/notes';
 
 const props = withDefaults(
   defineProps<{
@@ -337,7 +338,9 @@ watch(
   flex-direction: column;
   gap: 0.4rem;
   margin: 0.6rem 0;
-  max-height: min(55vh, 34rem);
+  /* A share of the page's content (InboxPage's ion-content), never of the screen: in Chrome on a tablet `vh` also counts
+     the address bar. */
+  max-height: min(55cqh, 34rem);
   overflow-y: auto;
   padding: 0.25rem;
 }

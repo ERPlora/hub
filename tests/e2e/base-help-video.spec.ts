@@ -11,6 +11,7 @@ import {
   openTask as openHelpTask,
 } from './help-video-helpers';
 import { THREE_SIZES_TALL_TABLET } from './screen';
+import { refusedToPlay } from './youtube-refusal';
 
 const VIDEO = 'dIppfjMEKWo';
 const SRC = embed(VIDEO);
@@ -65,11 +66,17 @@ for (const size of THREE_SIZES_TALL_TABLET) {
 
 test("the player's own YouTube link opens the video in a new tab and leaves the Hub where it was", async () => {
   await page.setViewportSize({ width: 1440, height: 900 });
+  const refused = page.waitForResponse(refusedToPlay, { timeout: 60_000 }).then(() => true, () => false);
   await playInventoryVideo();
+  const link = player().locator(`a[target="_blank"][href*="watch?v=${VIDEO}"]`).first();
+  // A player YouTube refuses to this network has no link to follow (youtube-refusal.ts). Elsewhere the link tells that
+  // it played: a player YouTube already gave this page is not asked for again.
+  const notPlayed = await Promise.race([refused, link.waitFor({ state: 'attached' }).then(() => false)]);
+  test.skip(notPlayed, 'YouTube refuses to play its videos to this network');
   const { x, y, width, height } = (await frame().boundingBox())!;
   await page.mouse.move(x + width / 2, y + height / 2);
   const opened = context.waitForEvent('page');
-  await player().locator(`a[target="_blank"][href*="watch?v=${VIDEO}"]`).first().click({ force: true });
+  await link.click({ force: true });
   const tab = await opened;
   // Decoded, so a consent page that YouTube puts first still names the video it continues to.
   expect(decodeURIComponent(tab.url())).toContain(`https://www.youtube.com/watch?v=${VIDEO}`);

@@ -3,7 +3,9 @@
 // server reads, the permissions the steps ask for and the server's 422 put next to its step. Pure.
 import { describe, expect, it } from 'vitest';
 
-import type { CatalogOut, FlowOut, Step } from '../operations';
+import type { CatalogOut } from '../operations/catalog';
+import type { Step } from '../operations/document';
+import type { FlowOut } from '../operations/flows';
 import {
   addStep,
   asCallText,
@@ -14,7 +16,6 @@ import {
   emptyDocument,
   fieldErrors,
   fromFlow,
-  isPath,
   missingGrants,
   moveStep,
   newStepId,
@@ -83,14 +84,6 @@ describe('the document', () => {
 });
 
 describe('values: text and picked data', () => {
-  it('a path is a root and its fields', () => {
-    expect(isPath('input.total')).toBe(true);
-    expect(isPath('steps.s1.id')).toBe(true);
-    expect(isPath('input')).toBe(false);
-    expect(isPath('input.lines.0')).toBe(false);
-    expect(isPath('Call them')).toBe(false);
-  });
-
   it('a lone picked field keeps its type; text around it makes a template', () => {
     expect(partsToValue([{ kind: 'field', path: 'input.total' }])).toBe('input.total');
     expect(
@@ -180,7 +173,7 @@ describe('the server says where it is wrong', () => {
         'trigger.event.event': 'Choose what has to happen',
         'trigger.schedule': 'Choose the day of the week.',
         'trigger.at': 'That date has passed',
-        steps: 'Step 1 reads «steps.s9.id»',
+        steps: 'Step 1 reads «Id»',
       }),
     ).toEqual({
       'steps.0.operation': 'Choose what this step does.',
@@ -188,7 +181,7 @@ describe('the server says where it is wrong', () => {
       'trigger.event': 'Choose what has to happen',
       trigger: 'Choose the day of the week.',
       'trigger.at': 'That date has passed',
-      steps: 'Step 1 reads «steps.s9.id»',
+      steps: 'Step 1 reads «Id»',
     });
   });
 });

@@ -25,7 +25,10 @@ import { recipientComplete, recipientFrom, recipientPayload } from '../../lib/ch
 import { type Added, NOTHING_ADDED, stepBlock, withAdded } from '../../lib/checkout/steps';
 import { recipientIssue } from '../../lib/checkout/taxId';
 import { formatMoney, useBusinessMoney } from '../../lib/format';
-import type { DocumentType, PaymentMethodOut, PreviewIn, SaleOut } from '../../operations';
+import type { PreviewIn } from '../../operations/checkout';
+import type { DocumentType } from '../../operations/fields';
+import type { SaleOut } from '../../operations/sales';
+import type { PaymentMethodOut } from '../../operations/settings';
 import CashSessionWindow from './CashSessionWindow.vue';
 import CheckoutFoot from './CheckoutFoot.vue';
 import CheckoutSide from './CheckoutSide.vue';
@@ -80,6 +83,8 @@ const settings = useLive('sale.pos_settings.get', {});
 
 /** The read behind `business` (the SDK shares the subscription): the total waits for it, so its failure is said too. */
 const businessRead = useLive('base.business.get', {});
+/** The steps of other apps, read with the rest so they are known when the tenders come (CheckoutSteps shares it). */
+useLive('sale.checkout.steps', {});
 
 const reads = [preview, whole, methodPage, settings, businessRead];
 const readError = computed(() => reads.map((read) => read.error.value).find(Boolean) ?? null);
@@ -177,6 +182,13 @@ const checkout = useCheckout({ onCharged: afterCharge });
 const busy = computed(() => checkout.busy.value || (charged.value !== null && !handed.value));
 /** The steps sit over the methods once they are there, for one payment of a sale that charges something. */
 const showSteps = computed(() => methodsLoaded.value && !tender.splitting.value);
+/** What the steps are mounted with, while they are. */
+const stepProps = computed(() =>
+  showSteps.value && tender.method.value && total.value ? { total: total.value, discount: discount.value, method: tender.method.value } : null,
+);
+/** The tenders wait the first time for the steps over them: a row that came after the keypad would push it down. */
+const stepsReady = shallowRef(false);
+const tendersWait = computed(() => !!stepProps.value && !stepsReady.value);
 
 function afterCharge(sale: SaleOut): void {
   if (!steps.value) return hand(sale);
@@ -379,17 +391,16 @@ function goToDrawer(): void {
       </CheckoutSide>
       <div class="pay-tender">
         <CheckoutSteps
-          v-if="showSteps && tender.method.value && total"
+          v-if="stepProps"
           ref="steps"
-          :total="total"
-          :discount="discount"
-          :method="tender.method.value"
+          v-bind="stepProps"
           :locked="busy"
           @update:added="added = $event"
+          @ready="stepsReady = true"
           @done="charged && hand(charged)"
         />
         <p
-          v-if="!methodsLoaded && !failed"
+          v-if="(!methodsLoaded || tendersWait) && !failed"
           class="pay-note"
           data-testid="sale-checkout-methods-loading"
         >

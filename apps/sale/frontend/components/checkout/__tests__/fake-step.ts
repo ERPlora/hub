@@ -1,14 +1,15 @@
 // A step of another app as the charge sheet sees it (lib/checkout/steps.ts): it paints what it is given, says what it
-// adds whenever `adds` changes, and records its part of a charged sale with `record`.
+// adds whenever `adds` changes, says it is ready once `ready` is (at once, by default), and records its part of a
+// charged sale with `record`.
 import { defineComponent, h, watch } from 'vue';
 
 import type { Added } from '../../../lib/checkout/steps';
-import type { SaleOut } from '../../../operations';
+import type { SaleOut } from '../../../operations/sales';
 
 export type Recorder = (sale: SaleOut, key: string) => Promise<void>;
 
 /** Paints «<total>/<discount>/<method id>/<locked>» under `testid`. */
-export function fakeStep(testid: string, adds: () => Added, record: Recorder) {
+export function fakeStep(testid: string, { adds, record, ready = () => true }: { adds: () => Added; record: Recorder; ready?: () => boolean }) {
   return defineComponent({
     props: {
       total: { type: Number, required: true },
@@ -16,9 +17,10 @@ export function fakeStep(testid: string, adds: () => Added, record: Recorder) {
       method: { type: Object, required: true },
       locked: { type: Boolean, required: true },
     },
-    emits: ['update:added'],
+    emits: ['update:added', 'ready'],
     setup(props, { emit, expose }) {
       watch(adds, (now) => emit('update:added', now), { immediate: true });
+      watch(ready, (now) => now && emit('ready'), { immediate: true });
       expose({ afterCharge: record });
       return () => h('p', { 'data-testid': testid }, `${props.total}/${props.discount}/${(props.method as { id: string }).id}/${props.locked}`);
     },

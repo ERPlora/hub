@@ -5,12 +5,14 @@
 // professional; dragging an appointment (pointer events: a finger holds it first) to another day or row
 // moves it keeping its time — never into the past. The page sends the move; the server decides.
 import { HubIcon } from '@erplora/ui/shell';
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 
+import { type Dragged, useHoldDrag } from '../composables/useHoldDrag';
 import { useLocale, useT } from '../composables/useT';
 import { dayOf, formatShortDay, formatTime, timeOf } from '../lib/clock';
 import { allows, customerLabel } from '../lib/states';
-import type { AppointmentRow, LaneOut } from '../operations';
+import type { LaneOut } from '../operations/agenda';
+import type { AppointmentRow } from '../operations/appointments';
 
 const props = defineProps<{
   days: string[];
@@ -30,9 +32,6 @@ const emit = defineEmits<{
 const t = useT();
 const locale = useLocale();
 const UNASSIGNED = 'unassigned';
-const DRAG_THRESHOLD = 5;
-const TOUCH_HOLD_MS = 400;
-const TOUCH_TOLERANCE = 10;
 
 const lanes = computed(() => {
   const out = props.lanes.map((lane) => ({ key: lane.staff_id, staffId: lane.staff_id as string | null, name: lane.name, takes: lane.takes_bookings }));
@@ -54,69 +53,23 @@ const cells = computed(() => {
 
 const movable = (row: AppointmentRow): boolean => props.canMove && allows('edit', row, props.now);
 
-interface Drag {
-  row: AppointmentRow;
-  startX: number;
-  startY: number;
-  active: boolean;
-  held: boolean;
-  timer: ReturnType<typeof setTimeout> | null;
-}
-const drag = ref<Drag | null>(null);
-let swallowClick = false;
-
-function onPointerDown(event: PointerEvent, row: AppointmentRow): void {
-  if (!movable(row)) return;
-  const touch = event.pointerType === 'touch';
-  const state: Drag = { row, startX: event.clientX, startY: event.clientY, active: false, held: !touch, timer: null };
-  if (touch) {
-    state.timer = setTimeout(() => {
-      if (drag.value === state) state.held = true;
-    }, TOUCH_HOLD_MS);
-  }
-  drag.value = state;
-  (event.target as Element & { setPointerCapture?: (id: number) => void }).setPointerCapture?.(event.pointerId);
-}
-
-function onPointerMove(event: PointerEvent): void {
-  const state = drag.value;
-  if (!state) return;
-  const distance = Math.hypot(event.clientX - state.startX, event.clientY - state.startY);
-  if (!state.held) {
-    if (distance > TOUCH_TOLERANCE) cancelDrag();
-    return;
-  }
-  if (distance >= DRAG_THRESHOLD) state.active = true;
-}
-
-function cancelDrag(): void {
-  if (drag.value?.timer) clearTimeout(drag.value.timer);
-  drag.value = null;
-}
-
-function onPointerUp(event: PointerEvent): void {
-  const state = drag.value;
-  cancelDrag();
-  if (!state?.active) return;
-  swallowClick = true;
+function onDrop({ item: row }: Dragged<AppointmentRow>, event: PointerEvent): void {
   const cell = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>('[data-testid="appointment-week-cell"]');
   const lane = cell?.dataset.lane;
   const day = cell?.dataset.day;
   if (!lane || !day) return;
   const staffId = lane === UNASSIGNED ? null : lane;
-  if (staffId === state.row.staff_id && day === dayOf(state.row.start)) return;
-  const startsAt = new Date(`${day}T${timeOf(state.row.start)}:00${state.row.start.slice(19)}`);
+  if (staffId === row.staff_id && day === dayOf(row.start)) return;
+  const startsAt = new Date(`${day}T${timeOf(row.start)}:00${row.start.slice(19)}`);
   if (startsAt.getTime() < props.now.getTime()) return;
-  emit('move', { row: state.row, staffId, day });
+  emit('move', { row, staffId, day });
 }
 
-function onChipClick(row: AppointmentRow): void {
-  if (swallowClick) {
-    swallowClick = false;
-    return;
-  }
-  emit('open', row);
-}
+const { onPointerDown, onPointerMove, onTouchMove, onPointerUp, cancelDrag, onClick } = useHoldDrag<AppointmentRow>({
+  movable,
+  drop: onDrop,
+  open: (row) => emit('open', row),
+});
 
 function book(lane: { staffId: string | null; name: string; takes: boolean }, day: string): void {
   const bookable = lane.takes && lane.staffId !== null;
@@ -175,9 +128,10 @@ function book(lane: { staffId: string | null; name: string; takes: boolean }, da
               :data-id="row.id"
               @pointerdown="onPointerDown($event, row)"
               @pointermove="onPointerMove"
+              @touchmove="onTouchMove"
               @pointerup="onPointerUp"
               @pointercancel="cancelDrag"
-              @click="onChipClick(row)"
+              @click="onClick(row)"
             >
               <strong>{{ formatTime(timeOf(row.start), locale) }}</strong> {{ customerLabel(row, t) }}
               <small>{{ row.service_names }}</small>
@@ -188,6 +142,7 @@ function book(lane: { staffId: string | null; name: string; takes: boolean }, da
               class="week-board__book"
               data-testid="appointment-week-book"
               :aria-label="t('appointment.grid.slot', { staff: lane.name, time: formatShortDay(day, locale) })"
+              :title="t('appointment.grid.slot', { staff: lane.name, time: formatShortDay(day, locale) })"
               @click="book(lane, day)"
             >
               <HubIcon name="ion:add-outline" />

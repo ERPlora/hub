@@ -1,9 +1,12 @@
 // An action button whose icon says it alone is that icon: its label is its accessible name and its title on hover,
 // never text beside it. Only a button whose icon does not say what it does paints its words («Save», «Try again»),
 // and a datum (an amount, a count) stays beside its icon. This guard reads the templates of base and of every app:
-// an `ion-button` that paints text beside an icon fails unless it is listed below with why, and so does an exception
-// that is no longer there (the list only shrinks). A button that is only its icon carries its name (`aria-label`) and
-// its `title`, and puts the icon in `slot="icon-only"`, which is what gives it the common square to hit (one that sizes
+// an `ion-button`, a `<button>` or an `ion-fab-button` that paints text beside an icon fails unless it is listed below
+// with why, and so does an exception that is no longer there (the list only shrinks). A `<button>` that is a disclosure
+// (`aria-expanded`), an option (`aria-pressed`, `role="radio"`) or the place one is at (`aria-current`) is no action
+// button and shows its words; an `ion-button` always is one, also the «⋮» that opens a menu or the till's microphone that
+// toggles. A button that is only its icon carries its name (`aria-label`) and its `title`; an `ion-button` also puts
+// the icon in `slot="icon-only"`, which the shared theme of `@erplora/ui` makes the common square to hit (one that sizes
 // its own square is listed with why).
 import { readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -41,6 +44,8 @@ const LABELLED_BUTTONS: Readonly<Record<string, string>> = {
   'apps/flow/frontend/components/FlowGallery.vue#flow-gallery-guide': NAVIGATION,
   'apps/flow/frontend/components/HistoryPanel.vue#`flow-run-retry-${run.id}`':
     '«Resume from the step that failed» has no icon of its own (a refresh arrow reloads)',
+  'apps/flow/frontend/components/HttpStepPanel.vue#`flow-http-addheader-${id}`':
+    'the panel holds another «+» («Insert data»): this one keeps its words',
   'apps/flow/frontend/components/RecipeShelf.vue#`flow-recipe-restore-${recipe.ref}`':
     '«Restore the factory one» has no icon of its own (a refresh arrow reloads)',
   'apps/flow/frontend/pages/GuidePage.vue#flow-guide-back': NAVIGATION,
@@ -58,9 +63,14 @@ const LABELLED_BUTTONS: Readonly<Record<string, string>> = {
   'apps/sale/frontend/components/checkout/CheckoutFoot.vue#sale-checkout-check-sales': NAVIGATION,
   'apps/sale/frontend/components/checkout/CheckoutFoot.vue#sale-checkout-open-drawer':
     'the cash icon is the charge’s own: alone it does not say «Open a cash session»',
+  'apps/sale/frontend/components/checkout/CheckoutTender.vue#sale-checkout-add-leg': `${SUBMIT}: it takes the payment split off`,
+  'apps/sale/frontend/components/checkout/CheckoutTender.vue#sale-checkout-split': 'two arrows do not say «Split the payment»',
+  'apps/sale/frontend/components/checkout/TenderList.vue#sale-checkout-leg-edit': `${DATUM}: the method and the amount of a payment taken`,
   'apps/sale/frontend/components/pos/CartFooter.vue#pos-charge': `${DATUM}: the amount to charge`,
   'apps/sale/frontend/components/pos/CartLine.vue#`pos-line-${line.id}-staff`': `${DATUM}: who the line is for`,
   'apps/sale/frontend/components/pos/KitchenSendBar.vue#pos-kitchen-send': `${DATUM}: how many dishes are waiting`,
+  'apps/sale/frontend/components/pos/KitchenTickets.vue#pos-kitchen-tickets-open':
+    'a receipt reads as the sale’s, not as the kitchen’s tickets; how many goes beside it',
   'apps/sale/frontend/components/pos/PosItemTile.vue#testid': 'a tile of the till, not an action button',
   'apps/sale/frontend/components/pos/ProductGrid.vue#pos-grid-more': 'a chevron reads as «expand», not «Load more»',
   'apps/verifactu/frontend/components/RepresentationGrant.vue#`verifactu-grant-choose-${name}`': 'no icon says which file it chooses',
@@ -71,10 +81,12 @@ const LABELLED_BUTTONS: Readonly<Record<string, string>> = {
   'apps/website/frontend/components/ShareDialog.vue#`${one.testid}-png`': 'the format tells the two downloads apart',
   'apps/website/frontend/components/ShareDialog.vue#`${one.testid}-svg`': 'the format tells the two downloads apart',
   'apps/website/frontend/pages/WebsitePage.vue#website-publish': 'publishing puts the site online: a cloud with an arrow reads as uploading a file',
-  'base/frontend/components/ChangeBusinessButton.vue#change-business-button': 'in a menu, an option carries its icon and its words',
   'base/frontend/components/HomeHealthRow.vue#home-health-system': NAVIGATION,
+  'base/frontend/components/HomeMyApps.vue#home-my-apps-all': 'a tile of «My apps», not an action button',
   'base/frontend/components/settings/BusinessPanel.vue#business-change': `${NAVIGATION} (erplora.com)`,
+  'base/frontend/pages/FilesPage.vue#files-item-main': `${DATUM}: the name of the file or folder it opens`,
   'base/frontend/pages/FilesPage.vue#files-new-folder': 'a folder alone names the folders, and no icon of the Hub says «New folder»',
+  'base/frontend/pages/LoginPage.vue#access-account': `${NAVIGATION} (erplora.com, where one signs in)`,
 };
 
 /** `<path from the hub>#<data-testid>` → why that button that is only its icon sizes its own square. */
@@ -102,7 +114,11 @@ const INTERPOLATION = 5;
 const ATTRIBUTE = 6;
 const DIRECTIVE = 7;
 
-const BUTTONS = new Set(['ion-button', 'IonButton']);
+const ION_BUTTONS = new Set(['ion-button', 'IonButton']);
+const BUTTONS = new Set([...ION_BUTTONS, 'button', 'ion-fab-button', 'IonFabButton']);
+/** What makes a `<button>` or an `ion-fab-button` something other than an action: it opens what it controls, picks an
+ *  option or says where one is. */
+const NOT_ACTIONS = ['aria-expanded', 'aria-pressed', 'aria-current'];
 const ICONS = new Set(['HubIcon', 'ion-icon', 'IonIcon']);
 
 interface TemplateProp {
@@ -122,17 +138,20 @@ interface TemplateNode {
   loc: { start: { line: number }; source: string };
 }
 
-/** An `ion-button` of a template that holds an icon. */
+/** An `ion-button`, a `<button>` or an `ion-fab-button` of a template that holds an icon. */
 export interface IconButton {
   line: number;
   /** Its `data-testid` (bound or not), else the first i18n key it paints, else `?`. */
   id: string;
   /** Whether it paints text (words or a datum) beside its icon. */
   painted: boolean;
+  /** Whether it is an action: an `ion-button`, or a `<button>` that is not a disclosure, an option or the place one is at. */
+  action: boolean;
   /** Whether it carries both `aria-label` and `title`. */
   named: boolean;
-  /** Whether its icon sits in `slot="icon-only"`. */
-  slotted: boolean;
+  /** Whether it is the common square to hit: an `ion-button` with its icon in `slot="icon-only"`; a `<button>` or an
+   *  `ion-fab-button` has no such slot. */
+  squared: boolean;
 }
 
 /** Whether `prop` gives the attribute `name`: written, bound, or a key of an object bound in place
@@ -170,14 +189,17 @@ function iconButton(button: TemplateNode, icons: TemplateNode[]): IconButton {
     line: button.loc.start.line,
     id: propOf(button, 'data-testid') ?? key ?? '?',
     painted: (button.children ?? []).some(paints),
+    action:
+      ION_BUTTONS.has(button.tag ?? '') ||
+      (!NOT_ACTIONS.some((name) => propOf(button, name) !== undefined) && propOf(button, 'role') !== 'radio'),
     named: propOf(button, 'aria-label') !== undefined && propOf(button, 'title') !== undefined,
-    slotted: icons.some((icon) => propOf(icon, 'slot') === 'icon-only'),
+    squared: !ION_BUTTONS.has(button.tag ?? '') || icons.some((icon) => propOf(icon, 'slot') === 'icon-only'),
   };
 }
 
-/** Every `ion-button` of the template of `text` (the file `name`, a `.vue`) that holds an icon. */
+/** Every button of the template of `text` (the file `name`, a `.vue`) that holds an icon. */
 export function iconButtons(text: string, name: string): IconButton[] {
-  if (!name.endsWith('.vue') || !/<(?:ion-button|IonButton)\b/.test(text)) return [];
+  if (!name.endsWith('.vue') || !/<(?:ion-button|IonButton|button|ion-fab-button|IonFabButton)\b/.test(text)) return [];
   const root = parse(text, { filename: name }).descriptor.template?.ast as unknown as TemplateNode | undefined;
   if (!root) return [];
   return [...elements(root)]
@@ -188,19 +210,19 @@ export function iconButtons(text: string, name: string): IconButton[] {
     });
 }
 
-/** The lines of `text` (the file `file`) whose `ion-button` paints text beside its icon without being an exception. */
+/** The lines of `text` (the file `file`) whose action button paints text beside its icon without being an exception. */
 export function labelledButtons(text: string, file: string, exceptions = LABELLED_BUTTONS): number[] {
   const where = relative(HUB, file);
   return iconButtons(text, file)
-    .filter((button) => button.painted && !(`${where}#${button.id}` in exceptions))
+    .filter((button) => button.action && button.painted && !(`${where}#${button.id}` in exceptions))
     .map((button) => button.line);
 }
 
-/** The lines of `text` (the file `file`) whose `ion-button` is only its icon but is not named or not squared. */
+/** The lines of `text` (the file `file`) whose button is only its icon but is not named or not squared. */
 export function unnamedIconButtons(text: string, file: string, ownSquare = OWN_SQUARE): number[] {
   const where = relative(HUB, file);
   return iconButtons(text, file)
-    .filter((button) => !button.painted && !(button.named && (button.slotted || `${where}#${button.id}` in ownSquare)))
+    .filter((button) => !button.painted && !(button.named && (button.squared || `${where}#${button.id}` in ownSquare)))
     .map((button) => button.line);
 }
 
@@ -223,22 +245,38 @@ describe('guardrail: an action button whose icon says it alone shows the icon al
     '    <ion-button><ion-spinner v-if="busy" /><HubIcon v-else slot="start" icon="send-outline" />{{ t(\'x.send\') }}</ion-button>',
     '    <ion-button v-bind="{ \'aria-label\': $t(\'x.up\'), title: $t(\'x.up\') }"><HubIcon slot="icon-only" icon="chevron-up-outline" /></ion-button>',
     '    <ion-button v-bind="{ \'aria-label\': $t(\'x.down\') }"><HubIcon slot="icon-only" icon="chevron-down-outline" /></ion-button>',
+    '    <button type="button" data-testid="x-insert"><HubIcon name="ion:add-outline" />{{ $t(\'x.insert\') }}</button>',
+    '    <button type="button" :aria-label="$t(\'x.remove\')"><HubIcon name="ion:close-outline" /></button>',
+    '    <button type="button" :aria-label="$t(\'x.back\')" :title="$t(\'x.back\')"><HubIcon name="ion:arrow-back-outline" /></button>',
+    '    <button type="button" :aria-expanded="open"><span>{{ title }}</span><HubIcon name="ion:chevron-down-outline" /></button>',
+    '    <button type="button" aria-current="true"><HubIcon name="ion:folder-outline" />Root</button>',
+    '    <button type="button" :aria-pressed="on"><HubIcon name="ion:card-outline" />{{ method }}</button>',
+    '    <button type="button" role="radio"><HubIcon name="ion:checkmark-circle" />{{ voucher }}</button>',
+    '    <button type="button" :aria-label="$t(\'x.steps\')" :aria-expanded="open"><HubIcon name="ion:chevron-down-outline" /></button>',
+    '    <ion-fab-button data-testid="x-cart"><HubIcon name="ion:cart-outline" /><span>{{ count }}</span></ion-fab-button>',
+    '    <IonFabButton :aria-label="$t(\'x.new\')"><HubIcon name="ion:add-outline" /></IonFabButton>',
+    '    <button type="button" data-testid="x-plain">{{ $t(\'x.plain\') }}</button>',
+    '    <ion-button aria-haspopup="menu" :aria-expanded="open"><HubIcon slot="start" icon="ellipsis-vertical" />{{ $t(\'x.more\') }}</ion-button>',
+    '    <ion-button :aria-pressed="on"><HubIcon slot="start" icon="mic-outline" />{{ $t(\'x.speak\') }}</ion-button>',
     '  </div>',
     '</template>',
   ].join('\n');
   const file = join(HUB, 'apps', 'demo', 'frontend', 'Planted.vue');
 
   it('finds every button that paints text beside its icon, and lets the exceptions be', () => {
-    expect(labelledButtons(planted, file, { 'apps/demo/frontend/Planted.vue#x-pay': 'planted' })).toEqual([6, 7, 15]);
-    expect(iconButtons(planted, file).map(({ id }) => id)).toEqual(['x-add', '?', 'x.delete', '?', '?', 'x-pay', 'x.send', 'x.up', 'x.down']);
+    expect(labelledButtons(planted, file, { 'apps/demo/frontend/Planted.vue#x-pay': 'planted' })).toEqual([6, 7, 15, 18, 26, 29, 30]);
+    expect(iconButtons(planted, file).map(({ id }) => id)).toEqual([
+      'x-add', '?', 'x.delete', '?', '?', 'x-pay', 'x.send', 'x.up', 'x.down',
+      'x-insert', 'x.remove', 'x.back', '?', '?', '?', '?', 'x.steps', 'x-cart', 'x.new', 'x.more', 'x.speak',
+    ]);
     expect(labelledButtons(planted, file.replace('.vue', '.ts'))).toEqual([]);
   });
 
   it('finds every button that is only its icon without its name, its title or the icon-only slot', () => {
-    expect(unnamedIconButtons(planted, file)).toEqual([11, 12, 17]);
+    expect(unnamedIconButtons(planted, file)).toEqual([11, 12, 17, 19, 25, 27]);
     expect(unnamedIconButtons(planted.replace(':aria-label="label"', 'data-testid="x-close" :aria-label="label"'), file, {
       'apps/demo/frontend/Planted.vue#x-close': 'planted',
-    })).toEqual([11, 17]);
+    })).toEqual([11, 17, 19, 25, 27]);
   });
 
   it('no button of base or of an app paints text beside its icon unless it is an exception', async () => {
@@ -249,21 +287,13 @@ describe('guardrail: an action button whose icon says it alone shows the icon al
     expect(await findingsByApp(hubFrontends({ ui: false }), unnamedIconButtons), NAMED_SQUARE).toEqual({});
   }, NO_CLOCK);
 
-  it('a button that is only its icon is at least 36 px square with a mouse, and 44 px on a touch screen or a phone', () => {
-    const css = readFileSync(join(HUB, 'frontend', 'icon-buttons.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-    const square = (size: number) => `ion-button\\.button-has-icon-only {\\s*min-width: ${size}px;\\s*min-height: ${size}px;\\s*}`;
-    expect(css).toMatch(new RegExp(`^\\s*${square(36)}`));
-    expect(css).toMatch(new RegExp(`@media \\(pointer: coarse\\), \\(max-width: 640px\\) {\\s*${square(44)}\\s*}`));
-    expect(readFileSync(join(HUB, 'frontend', 'main.ts'), 'utf8')).toMatch(/^import '\.\/icon-buttons\.css';$/m);
-  });
-
   it('every exception is still there: the lists only shrink', () => {
     const buttonsOf = (entry: string) => {
       const [path, id] = entry.split('#');
       return iconButtons(readFileSync(join(HUB, path), 'utf8'), path).filter((button) => button.id === id);
     };
-    const labelled = Object.keys(LABELLED_BUTTONS).filter((entry) => !buttonsOf(entry).some((button) => button.painted));
-    const squared = Object.keys(OWN_SQUARE).filter((entry) => !buttonsOf(entry).some((button) => !button.painted && !button.slotted));
+    const labelled = Object.keys(LABELLED_BUTTONS).filter((entry) => !buttonsOf(entry).some((button) => button.action && button.painted));
+    const squared = Object.keys(OWN_SQUARE).filter((entry) => !buttonsOf(entry).some((button) => !button.painted && !button.squared));
     expect(labelled, 'strike the exceptions that no longer paint text beside their icon off LABELLED_BUTTONS').toEqual([]);
     expect(squared, 'strike the buttons that now sit in slot="icon-only" off OWN_SQUARE').toEqual([]);
   });

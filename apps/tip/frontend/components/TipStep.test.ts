@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { click, errorFrame, flush, ionValue } from '../../../../base/frontend/__tests__/mount-in-shell';
 import type { Added } from '../../../sale/frontend/lib/checkout/steps';
 import { plain } from '../../../sale/frontend/lib/format';
-import type { SaleOut } from '../../../sale/frontend/operations';
+import type { SaleOut } from '../../../sale/frontend/operations/sales';
 import { mountTip } from '../__tests__/mount-tip';
 import type { SuggestionOut } from '../operations';
 import TipStep from './TipStep.vue';
@@ -65,6 +65,20 @@ describe('TipStep: what it reads', () => {
     const s = await setup(null);
     expect(s.find('tip-step-loading').text()).toBe('Loading the tips…');
     expect(s.added()).toEqual({ amount: 0, label: 'Tip', issue: '' });
+  });
+
+  it('says it is ready once its suggestions are read, so that the sheet paints it with its tenders', async () => {
+    const s = await setup(null);
+    expect(s.wrapper.emitted('ready')).toBeUndefined();
+    await s.result(OP, ON);
+    expect(s.wrapper.emitted('ready')).toEqual([[]]);
+  });
+
+  it('a read that fails is ready too: its words show', async () => {
+    const s = await setup(null);
+    s.net.lastStream().push(errorFrame(s.subId(OP), 'tip.boom'));
+    await flush();
+    expect(s.wrapper.emitted('ready')).toEqual([[]]);
   });
 
   it('a read that fails says the server’s words with «Retry», which asks again', async () => {

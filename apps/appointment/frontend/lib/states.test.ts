@@ -2,7 +2,8 @@
 // decisions): an action that does not apply is greyed out, never hidden; a charged appointment is final.
 import { describe, expect, it } from 'vitest';
 
-import type { AppointmentRow, AppointmentStatus } from '../operations';
+import type { AppointmentRow } from '../operations/appointments';
+import type { AppointmentStatus } from '../operations/fields';
 import { ACTIONS, allows, customerLabel, hasOpenCheck, STATUS_TONE } from './states';
 
 const NOW = new Date('2026-10-19T12:00:00+02:00');

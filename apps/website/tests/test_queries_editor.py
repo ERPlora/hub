@@ -6,7 +6,7 @@ import base64
 import pytest
 from django.core.cache import cache
 from django.test import RequestFactory
-from live.errors import PermissionDenied
+from live.errors import NotFound, PermissionDenied
 
 from apps.website import reviews
 from apps.website.tests.conftest import (
@@ -15,6 +15,7 @@ from apps.website.tests.conftest import (
     NAMELESS,
     PLACE_ID,
     A,
+    B,
     ctx_for,
     full_content,
     google_reviews,
@@ -22,8 +23,10 @@ from apps.website.tests.conftest import (
     source_off,
     with_language,
 )
-from apps.website.tests.test_services import run
+from apps.website.models import Image
+from apps.website.tests.test_services import png_bytes, run, upload
 from base.models import Hub
+from base.tenancy.context import use_hub
 from base.tests.test_qr import expected_dark, png_dark, svg_dark
 
 pytestmark = HUB_DB
@@ -52,6 +55,25 @@ def test_the_site_says_what_is_published_and_whether_the_draft_moved_on():
     assert (out.published_version, out.is_live, out.has_changes) == (1, True, False)
     save(full_content(hero={"title": "New"}))
     assert run("website.site.get").has_changes is True
+
+
+def an_upload(filename: str, shade: int) -> dict:
+    """An upload of its own (``shade`` makes its bytes another), as the content names it."""
+    image = upload(png_bytes(colour=(shade, 30, 30)), filename=filename)
+    return {"id": str(image.id), "url": image.url}
+
+
+def test_the_site_names_each_image_by_the_file_it_was_uploaded_with(hub_files):
+    # flow: WEBSITE-F04 — the name it was uploaded with is how the person and the assistant call it (WEBSITE-F11).
+    logo, cover, photo = an_upload("logo.png", 1), an_upload("portada.jpg", 2), an_upload("cocina.webp", 3)
+    first, second = an_upload("sala.png", 4), an_upload("terraza.png", 5)
+    Image.objects.filter(pk=second["id"]).update(filename="")  # an upload of before its name was kept
+    gallery = {"images": [first, second]}
+    save(full_content(topbar={"logo": logo}, hero={"cover": cover}, about={"image": photo}, gallery=gallery))
+    content = run("website.site.get", ctx=ctx_for("hub_manager")).content
+    names = (content.topbar.logo.name, content.hero.cover.name, content.about.image.name)
+    assert names == ("logo.png", "portada.jpg", "cocina.webp")
+    assert [image.name for image in content.gallery.images] == ["sala.png", "PNG 4 × 3"]
 
 
 def test_an_employee_does_not_see_the_website():
@@ -168,3 +190,40 @@ def test_the_sites_last_good_reviews_stand_in_when_nothing_is_kept(settings, no_
     Site.objects.update(reviews_snapshot=google_reviews(count=9))
     assert run("website.site.get").reviews.count == 9
     assert "9 reviews on Google" in run("website.site.preview").html
+
+
+# An image as its file, for an export of the business (BASE-F35)
+
+
+def test_an_image_is_read_as_its_file_with_its_type_and_its_name(hub_files):
+    raw = png_bytes(colour=(9, 9, 9))
+    image = upload(raw, filename="logo.png")
+
+    out = run("website.image.download", {"id": str(image.id)}, ctx_for("hub_manager"))
+
+    assert (base64.b64decode(out.data_base64), out.content_type, out.name) == (raw, "image/png", "logo.png")
+
+
+def test_an_image_of_another_business_is_not_read(hub_files, hub_b):
+    with use_hub(hub_b):
+        theirs = upload(png_bytes(), ctx=ctx_for(scope=B))
+
+    with pytest.raises(NotFound) as refused:
+        run("website.image.download", {"id": str(theirs.id)})
+    assert refused.value.code == "website.image_not_found"
+
+
+def test_an_image_whose_file_the_store_lost_is_not_read(hub_files):
+    image = upload(png_bytes())
+    hub_files.delete(Image.objects.get(id=image.id).key)
+
+    with pytest.raises(NotFound) as refused:
+        run("website.image.download", {"id": str(image.id)})
+    assert refused.value.code == "website.image_not_found"
+
+
+def test_an_employee_does_not_read_the_websites_images(hub_files):
+    image = upload(png_bytes())
+
+    with pytest.raises(PermissionDenied):
+        run("website.image.download", {"id": str(image.id)}, ctx_for("hub_employee"))

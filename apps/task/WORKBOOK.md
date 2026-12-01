@@ -215,8 +215,9 @@ Pasos:
 Entra: búsqueda y filtros: nº, título, estado, prioridad, abiertas o cerradas, vencidas, proyecto (id,
 código o nombre), responsable (id o nombre), sin responsable, tarea madre, solo las de primer nivel,
 etiqueta, y rangos de vencimiento, de completada y de creación. Hasta 100 por página.
-Sale: las tareas con su proyecto, su madre, su responsable, su creador, cuántas subtareas y
-comentarios tienen y si quien mira puede cambiarlas.
+Sale: las tareas con su proyecto, su madre, su responsable, su creador (por su nombre de Mi perfil o, sin él, el
+de su cuenta, o, si no tiene ninguno, por lo que va antes de la @ de su correo, nunca el correo entero), cuántas
+subtareas y comentarios tienen y si quien mira puede cambiarlas.
 Si falla: «No se han podido cargar las tareas.» con **Reintentar**; por la API, un filtro que no existe se rechaza.
 Implicados: Personal (el nombre del responsable)
 
@@ -327,7 +328,8 @@ Pasos:
 1. Abre la tarea y escribe en «Añadir comentario…».
 2. Pulsa **Comentar**: el comentario entra arriba del hilo con mi nombre y la hora; la caja se vacía
    (lo que tecleé mientras se enviaba se queda).
-Entra: la tarea y el texto (obligatorio, hasta 5000). El autor sale siempre de la sesión.
+Entra: la tarea y el texto (obligatorio, hasta 5000). El autor sale siempre de la sesión, y el hilo lo nombra
+como al creador de la tarea (TASK-F02).
 Sale: el comentario (`task.comment.added`). El hilo es un registro: no se edita ni se borra.
 Si falla: texto vacío; «Esa tarea no existe en este negocio.».
 Implicados: ninguno

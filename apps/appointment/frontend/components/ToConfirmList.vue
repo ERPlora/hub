@@ -7,7 +7,7 @@ import { computed } from 'vue';
 
 import { useWholeList } from '../composables/useLiveWindows';
 import { useT } from '../composables/useT';
-import type { AppointmentRow } from '../operations';
+import type { AppointmentRow } from '../operations/appointments';
 import AppointmentList from './AppointmentList.vue';
 
 defineProps<{ now: Date; canDelete: boolean }>();

@@ -422,6 +422,9 @@ msgstr "clave"
 msgid "last seen at"
 msgstr "visto por última vez el"
 
+msgid "signed in on"
+msgstr "con sesión en"
+
 msgid "printing device"
 msgstr "dispositivo de impresión"
 
@@ -515,3 +518,7 @@ msgstr "Imprimir y probar las impresoras"
 
 msgid "Retry and cancel print jobs"
 msgstr "Reintentar y cancelar trabajos de impresión"
+
+#, python-format
+msgid "Prints on %(printers)s"
+msgstr "Imprime en %(printers)s"

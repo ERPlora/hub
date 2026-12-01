@@ -1,7 +1,7 @@
 // Types of Online orders' operations for the SDK (`useLive`, `useCommand`), from apps/online_order/schemas.py. Written by
 // hand: nothing generates them from `/api/openapi.json`. Keep them in step with schemas.py and with
 // `frontend/generated/operations.json`. A table is said as Tables says it (`TableRefIn`).
-import type { TableRefIn } from '../../table/frontend/operations';
+import type { TableRefIn } from '../../table/frontend/operations/tables';
 
 export interface TableCodeListIn {
   limit?: number;

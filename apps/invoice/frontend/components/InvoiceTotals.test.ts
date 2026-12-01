@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { mountInvoice } from '../__tests__/mount-invoice';
 import { plain } from '../lib/format';
-import type { BreakdownOut } from '../operations';
+import type { BreakdownOut } from '../operations/invoices';
 import InvoiceTotals from './InvoiceTotals.vue';
 
 const entry = (over: Partial<BreakdownOut> = {}): BreakdownOut => ({

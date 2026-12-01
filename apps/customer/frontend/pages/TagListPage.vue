@@ -20,7 +20,7 @@ import { useCustomerI18n } from '../lib/useCustomerI18n';
 import { type SortDir, useListState } from '../lib/useListState';
 import { useLiveList } from '../lib/useLiveList';
 import { isThemeColor } from '../lib/colors';
-import type { TagListIn, TagRow } from '../operations';
+import type { TagListIn, TagRow } from '../operations/tags';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('customer');

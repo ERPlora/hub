@@ -17,7 +17,7 @@ import { computed, ref } from 'vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import { useLocale, useT } from '../composables/useT';
 import { formatDate, formatMoney, formatPercent, useBusinessMoney } from '../lib/format';
-import type { CommissionPeriod, CommissionReportIn, CommissionReportRow } from '../operations';
+import type { CommissionPeriod, CommissionReportIn, CommissionReportRow } from '../operations/commissions';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('staff');

@@ -192,7 +192,9 @@ Actor: empleado, responsable
 Pantalla: Cobro
 Pasos:
 1. Con las propinas encendidas, pulsa «Cobrar · <total>»: la hoja **Cobro** enseña la fila «Propina» con las
-   sugerencias de la forma de pago elegida y su importe debajo.
+   sugerencias de la forma de pago elegida y su importe debajo. La fila llega con la hoja: los medios de pago y el
+   teclado esperan a las sugerencias y no se mueven cuando llegan. Sin «Pedir propina al cobrar», la hoja no la enseña
+   en ningún momento.
 2. Toca la que dice el cliente, o «Otra cantidad» y teclea el importe, o «Sin propina». Cambiar de forma de pago
    cambia las sugerencias y conserva la elegida si es un importe.
 3. El importe grande pasa a «<total> + <propina> de propina» y el botón a «Cobrar <total + propina>».
@@ -369,7 +371,7 @@ Pasos:
 1. En lo pendiente de una persona, pulsa «Pagar».
 2. Elige «En efectivo, de la caja» o «Por otra vía» (transferencia, nómina) y confirma.
 Entra: lo pendiente de esa persona (aprobado o, sin reparto, sus propias propinas).
-Sale: el pago (avisa: `tip.payout.paid`). En efectivo, sale del cajón como «Propinas pagadas» y baja el esperado
+Sale: el pago (avisa: `tip.payout.paid`). En efectivo, sale del cajón como «Pago de Propinas» y baja el esperado
 (CASH_REGISTER-F18), para que la caja no salga descuadrada. Lo pagado y lo pendiente de cada persona salen en el
 Informe (TIP-F13) y en Mis propinas (TIP-F14).
 Si falla: en efectivo con la caja cerrada, «La caja está cerrada: abre una sesión de caja para pagar en

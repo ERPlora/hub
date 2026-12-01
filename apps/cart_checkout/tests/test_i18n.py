@@ -10,6 +10,7 @@ from django.utils import translation
 from apps.cart_checkout import admin as cart_admin
 from apps.cart_checkout import queries, schemas, services
 from apps.cart_checkout.models import Cart, CartItem, Order, OrderCounter
+from apps.cart_checkout.schemas.fields import EMAIL_INVALID
 from base.tests.po import (
     catalogue_key,
     compiled_differences,
@@ -107,7 +108,7 @@ def test_an_order_and_its_data_are_said_as_cart_checkout_says_them():
         str(Order._meta.get_field("paid_at").verbose_name),
         str(Order._meta.get_field("failed_at").verbose_name),
         str(Order._meta.get_field("completed_at").verbose_name),
-        str(schemas.EMAIL_INVALID),
+        str(EMAIL_INVALID),
         str(cart_admin.CHOOSE_A_HUB),
     ]
     with translation.override("es"):
@@ -150,11 +151,11 @@ def test_spanish_texts_of_the_workbook():
         assert str(services.orders.CART_EMPTY) == (
             "Este carrito no tiene líneas: añade un producto antes de iniciar el pedido."
         )
-        assert str(queries.CART_NOT_FOUND) == "Ese carrito no existe en este negocio."
+        assert str(queries.reads.CART_NOT_FOUND) == "Ese carrito no existe en este negocio."
         assert str(cart_admin.ERASE) == "Borrar los datos personales de sus clientes"
         assert str(services.items.LINE_TOO_LARGE) == (
             "El total de esta línea (cantidad × precio) supera lo que cabe en un carrito."
         )
-        assert str(queries.CART_AMBIGUOUS) % {"said": "Ana", "codes": "s1, s2"} == (
+        assert str(queries.reads.CART_AMBIGUOUS) % {"said": "Ana", "codes": "s1, s2"} == (
             "«Ana» encaja con varios carritos: s1, s2. Di cuál."
         )

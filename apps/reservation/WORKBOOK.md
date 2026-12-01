@@ -494,6 +494,10 @@ Pasos:
 1. Busca al cliente o escribe su nombre y, si quieres, su teléfono (con teléfono se liga a su ficha como
    una reserva), la fecha, la hora que prefiere, los comensales y las notas.
 2. «Añadir a la lista de espera»: sale en la lista, en el orden en que se apuntó, En espera.
+3. Por voz: «apunta en la lista de espera a Antonio Pérez para mañana a las nueve, son dos». La tarjeta del
+   asistente dice primero para quién, una sola vez aunque se diga también como nombre del cliente, y después el
+   día y la hora que prefiere («Crear en Reservas: Antonio Pérez · Fecha: 15 oct 2026 · Hora preferida: 21:00 ·
+   Comensales: 2»).
 Entra: cliente (o nombre y teléfono), fecha, hora preferida, comensales, notas. El teléfono se guarda en
 formato internacional, como en una reserva (RESERVATION-F06), también con la ficha ya elegida.
 Sale: la entrada (avisa: `reservation.waitlist.created`).
@@ -827,9 +831,10 @@ la que solo se le autorizó reservar.
   scheduler) y `tests/test_scheduled_release_per_hub.py` (F13 con dos BD de verdad: el recorrido del worker
   por los negocios libera en cada uno y su aviso llega a su canal y no al del otro). En el navegador, `tests/e2e/reservation-book.spec.ts` (oculto): reservar con mesa, confirmar
   y verla Reservada en el plano de Mesas, sentarla desde el libro (Ocupada, cuenta abierta en Ventas) y
-  completarla; editar, cancelar con motivo, no presentado y borrar; confirmar solas; sentar a un grupo y
-  ver la mesa Reservada para la reserva siguiente cuando se va; la lista de espera; Disponibilidad y
-  Ajustes, en tres tamaños (capturas `APP-RESERVATION-<flujo>-{390,834,1440}`). Lo que falta de
+  completarla; editar, cancelar con motivo, no presentado y borrar; sentar a un grupo y
+  ver la mesa Reservada para la reserva siguiente cuando se va; la lista de espera; y, en
+  `tests/e2e/reservation-book.settings.spec.ts`, Disponibilidad y Ajustes (confirmar solas incluido), en tres
+  tamaños (capturas `APP-RESERVATION-<flujo>-{390,834,1440}`). Lo que falta de
   `@erplora/ui` y de Mesas está en `UI-REQUESTS.md`.
 - **`requires = ["table", "customer", "schedule"]`**: la mesa es una clave ajena a `table.Table`; el
   cliente, a `customer.Customer` (`PROTECT`, como Citas); el horario se lee con la operación

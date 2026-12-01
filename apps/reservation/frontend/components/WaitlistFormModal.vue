@@ -3,7 +3,7 @@
 // guest's Name and, if given, Phone (the server links the card with that phone, or makes one), the Date
 // (the day the list is on), the preferred Time, the Party and notes. No contact is required (market, duda
 // 7). A refusal goes on top, a bad field under it, and what was typed stays.
-import { DateField, FormModal, TimeField } from '@erplora/ui/components';
+import { DateField, FormModal, isoTime, TimeField } from '@erplora/ui/components';
 import { type ApiError, useCommand } from '@erplora/ui/sdk';
 import { IonInput, IonTextarea } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -11,8 +11,7 @@ import { computed, ref, watch } from 'vue';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
 import CustomerSearch, { type CustomerSnapshot } from '../../../customer/frontend/components/CustomerSearch.vue';
-import { hhmm } from '../lib/clock';
-import type { WaitlistOut } from '../operations';
+import type { WaitlistOut } from '../operations/waitlist';
 import PartyField from './PartyField.vue';
 
 const props = defineProps<{ day: string }>();
@@ -62,7 +61,7 @@ async function save(): Promise<void> {
       guest_name: name.value.trim(),
       guest_phone: phone.value.trim(),
       date: date.value,
-      preferred_time: hhmm(time.value),
+      preferred_time: isoTime(time.value),
       party_size: partySize.value ?? 0,
       notes: notes.value,
     });

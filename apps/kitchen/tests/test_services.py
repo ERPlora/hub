@@ -13,7 +13,10 @@ from live.context import system_context
 from live.errors import Conflict, InvalidPayload, NotFound, PermissionDenied
 from live.models import OutboxEvent
 
-from apps.kitchen.models import KitchenSettings, LogEntry, Station, Ticket, TicketItem
+from apps.kitchen.models.history import LogEntry
+from apps.kitchen.models.settings import KitchenSettings
+from apps.kitchen.models.stations import Station
+from apps.kitchen.models.tickets import Ticket, TicketItem
 from base.tenancy.context import use_hub
 
 from .conftest import HUB_DB, HUB_DB_COMMITTED, A, B, add_line, add_printers, charge, ctx_for, fire, fired_round, make_station
@@ -195,7 +198,7 @@ def test_sending_with_nothing_pending_is_refused_by_sales(clock, product):
 
 
 def test_sending_only_services_is_refused_and_sends_nothing(clock, product):
-    from apps.sale.models import OrderLine
+    from apps.sale.models.orders import OrderLine
 
     order = open_check("Table 4")
     add_line(

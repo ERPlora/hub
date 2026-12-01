@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { shallowRef } from 'vue';
 
 import { errorFrame, flush, mountComposable } from '../__tests__/mount-invoice';
-import type { SeriesOut } from '../operations';
+import type { SeriesOut } from '../operations/series';
 import { MAX_LIMIT, useServerTable } from './useServerTable';
 
 const OP = 'invoice.series.list';

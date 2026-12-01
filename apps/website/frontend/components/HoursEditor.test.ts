@@ -42,7 +42,7 @@ describe('HoursEditor', () => {
   it('each time is the app’s own picker, shown in the app’s clock', async () => {
     const { wrapper } = await editor();
     const opens = wrapper.get('[data-testid="website-hours-mon-0-opens"]').element as HTMLElement & { value?: string; readonly?: boolean };
-    expect([picked(opens), opens.value, opens.readonly]).toEqual(['09:00', expect.stringMatching(/^09:00\sAM$/), true]);
+    expect([picked(opens), opens.value, opens.readonly]).toEqual(['09:00', expect.stringMatching(/^9:00\sAM$/), true]);
     // An open day's interval needs both times: no «Clear», an interval goes with its own ✕.
     const times = wrapper.findAllComponents(TimeField);
     expect([times.length, times.every((field) => field.props('required'))]).toEqual([wrapper.findAll('ion-input').length, true]);

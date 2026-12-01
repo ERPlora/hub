@@ -15,7 +15,8 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 import { refusalFields, refusalOutsideFields } from '../lib/apiErrors';
 import { withApproval } from '../../../../base/frontend/lib/approval';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
-import type { CustomFieldType, FieldRow } from '../operations';
+import type { FieldRow } from '../operations/custom_fields';
+import type { CustomFieldType } from '../operations/fields';
 
 const open = defineModel<boolean>('open', { default: false });
 

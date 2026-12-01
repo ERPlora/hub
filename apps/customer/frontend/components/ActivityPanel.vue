@@ -15,7 +15,7 @@ import { windowsOf } from '../lib/useListState';
 import { useLiveList } from '../lib/useLiveList';
 import { recordMoney, useBusinessMoney } from '../lib/money';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
-import type { ActivityRow } from '../operations';
+import type { ActivityRow } from '../operations/activity';
 
 const props = defineProps<{ customerId: string; canAddNote: boolean }>();
 

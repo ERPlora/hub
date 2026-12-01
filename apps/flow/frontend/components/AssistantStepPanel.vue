@@ -12,9 +12,13 @@ import { computed, nextTick, ref } from 'vue';
 
 import { usePhrasing } from '../composables/usePhrasing';
 import { catalogOptions } from '../lib/catalogOptions';
+import { fieldOptions } from '../lib/choices';
 import { asCallText } from '../lib/document';
 import { actionLabel, fieldLabel, quoted } from '../lib/phrasing';
-import type { AssistantStep, CatalogOut, FixedByAppOut, Step } from '../operations';
+import type { CatalogOut } from '../operations/catalog';
+import type { AssistantStep, Step } from '../operations/document';
+import type { FixedByAppOut } from '../operations/flows';
+import LoadingNote from './LoadingNote.vue';
 import ValueBox from './ValueBox.vue';
 
 /** The server's limits (apps/flow/schemas.py `AssistantStep`). */
@@ -81,16 +85,24 @@ function tidy(pinned: Pinned): Pinned | undefined {
 const byApp = (tool: string, field: string): boolean =>
   props.step.tools.includes(tool) && !!props.fixedByApp?.pinned[props.step.id]?.[tool]?.includes(field);
 
-/** Each fixed datum, tool by tool in the order it may use them. */
+/** The datum `field` of the tool `tool`, as the catalog has it. */
+const fieldOf = (tool: string, field: string) => props.catalog?.actions.find((action) => action.name === tool)?.fields.find((candidate) => candidate.name === field);
+
+/** Each fixed datum, tool by tool in the order it may use them; one of yes or no or of a closed list is chosen. Until
+ *  the catalog is in they wait: a value would show as the action keeps it. */
 const pins = computed(() =>
   Object.entries(props.step.pinned ?? {}).flatMap(([tool, data]) =>
-    Object.entries(data).map(([field, value]) => ({
-      tool,
-      field,
-      value,
-      label: `${label(tool)} › ${fieldLabel(field, phrasing.value)}`,
-      locked: byApp(tool, field),
-    })),
+    Object.entries(data).map(([field, value]) => {
+      const known = fieldOf(tool, field);
+      return {
+        tool,
+        field,
+        value,
+        label: `${label(tool)} › ${fieldLabel(field, phrasing.value)}`,
+        options: known ? fieldOptions(tool, known, phrasing.value) : undefined,
+        locked: byApp(tool, field),
+      };
+    }),
   ),
 );
 
@@ -187,6 +199,7 @@ function setRounds(text: string | null | undefined): void {
             type="button"
             class="flow-icon-btn"
             :aria-label="$t('flow.assistant.removeTool', { action: label(name) })"
+            :title="$t('flow.assistant.removeTool', { action: label(name) })"
             :data-testid="`flow-assistant-tool-remove-${id}-${name}`"
             @click="removeTool(name)"
           >
@@ -225,8 +238,12 @@ function setRounds(text: string | null | undefined): void {
       :data-testid="`flow-assistant-pinned-${id}`"
     >
       <span class="flow-assistant__label">{{ $t('flow.assistant.pinned') }}</span>
+      <LoadingNote
+        v-if="!catalog && pins.length"
+        :data-testid="`flow-assistant-pins-loading-${id}`"
+      />
       <div
-        v-for="pin in pins"
+        v-for="pin in catalog ? pins : []"
         :key="`${pin.tool}|${pin.field}`"
         class="flow-assistant__pin"
       >
@@ -235,6 +252,7 @@ function setRounds(text: string | null | undefined): void {
           :model-value="pin.value"
           :label="pin.label"
           :required="true"
+          :options="pin.options"
           :steps="steps"
           :catalog="catalog"
           :pick="pick"
@@ -245,6 +263,7 @@ function setRounds(text: string | null | undefined): void {
           type="button"
           class="flow-icon-btn"
           :aria-label="$t('flow.assistant.removePin', { datum: pin.label })"
+          :title="$t('flow.assistant.removePin', { datum: pin.label })"
           :data-testid="`flow-assistant-unpin-${id}-${pin.tool}-${pin.field}`"
           @click="unpin(pin.tool, pin.field)"
         >

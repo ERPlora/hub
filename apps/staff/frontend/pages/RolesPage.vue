@@ -13,7 +13,7 @@ import RoleFormModal from '../components/RoleFormModal.vue';
 import { useLiveList } from '../composables/useLiveList';
 import { useServerTable } from '../composables/useServerTable';
 import { useT } from '../composables/useT';
-import type { RoleListIn, RoleOut } from '../operations';
+import type { RoleListIn, RoleOut } from '../operations/roles';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('staff');

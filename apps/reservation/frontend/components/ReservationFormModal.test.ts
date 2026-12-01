@@ -73,7 +73,7 @@ describe('ReservationFormModal: New reservation', () => {
     const s = await setup();
     await pick(s.field('time'), '21:00');
     expect([s.field('date'), s.field('time')].map((field) => [field.readonly, field.required])).toEqual([[true, true], [true, true]]);
-    expect([s.field('date').value, s.field('time').value]).toEqual(['10/15/2026', expect.stringMatching(/^09:00\sPM$/)]);
+    expect([s.field('date').value, s.field('time').value]).toEqual(['10/15/2026', expect.stringMatching(/^9:00\sPM$/)]);
   });
 
   it('offers the free tables at that time, the ones that fit first, saying their seats and zone', async () => {

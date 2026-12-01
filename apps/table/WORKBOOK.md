@@ -550,12 +550,16 @@ Pasos:
 3. La cabecera de la cuenta enseña su mesa («Mesa 4»), seguida en vivo. En la misma ventana, «Quitar de
    la mesa» la aparca (TABLE-F13), y una cuenta aparcada se vuelve a sentar tocando otra mesa
    (TABLE-F24).
-4. Con el asistente: «pon la cuenta de Ana en la mesa 4».
+4. Con el asistente: «pon la cuenta de Ana en la mesa 4». Si esa cuenta estaba aparcada, se vuelve a
+   sentar en la mesa como con «Volver a sentar», con sus comensales, su camarero y su hora de apertura.
 Entra: la cuenta (abierta) y la mesa.
-Sale: la cuenta de mesa abierta y enlazada a esa cuenta (avisa: `table.session.opened`).
+Sale: la cuenta de mesa abierta y enlazada a esa cuenta (avisa: `table.session.opened`), o la aparcada
+otra vez sentada (avisa: `table.session.restored`).
 Si falla: los de TABLE-F10, dentro de la ventana y con estas palabras; una cuenta ya cobrada o anulada:
 «Esa cuenta ya no está abierta en Ventas.»; una cuenta que ya está en otra mesa: «Esa cuenta ya está
-en la mesa N.». Las mesas Ocupadas y Bloqueadas no se pueden tocar. Llevar una cuenta a una mesa se
+en la mesa N.»; una cuenta aparcada que se quiere enlazar a una mesa que ya tiene su cuenta de mesa:
+«Esa cuenta está aparcada: vuelve a sentarla en una mesa libre.». Las mesas Ocupadas y Bloqueadas no se
+pueden tocar. Llevar una cuenta a una mesa se
 hace con el grupo delante: una automatización no puede hacerlo.
 Implicados: TABLE-F10, TABLE-F13, TABLE-F24, SALE-F19, FLOW-F12
 
@@ -588,7 +592,7 @@ Entra: la cuenta abierta de la mesa.
 Sale: los comensales de la cuenta (avisa: `table.session.updated`).
 Si falla: una cuenta ya cerrada, trasladada, fusionada o aparcada no se corrige: sale el mismo aviso
 que al quitar la mesa («Esa cuenta no está abierta…»). Siempre queda al menos 1 comensal.
-Implicados: TABLE-F10, TABLE-F13, TABLE-F17
+Implicados: TABLE-F10, TABLE-F13, TABLE-F16, TABLE-F17
 
 ### TABLE-F15 Pasar la cuenta a otra mesa (transferir)
 Estado: hecho
@@ -625,12 +629,15 @@ Pasos:
    origen ya había cobrado sigue en su «Cobrado». El TPV que tenía la cuenta de origen en pantalla (en
    este dispositivo o en otro) pasa a la de la mesa que se queda y avisa «Esa cuenta se ha juntado con
    otra: la pantalla muestra la cuenta juntada.».
+5. Los comensales de la cuenta de origen se suman a los de la que se queda: una mesa de 3 juntada con
+   una de 2 queda «Ocupada · 5/4 pax», y la zona sigue con los mismos comensales. Si no son esos, se
+   corrigen con «Comensales».
 Entra: las dos cuentas.
-Sale: una sola cuenta abierta en la mesa que se queda (avisa: `table.session.merged` y
-`sale.order.merged`).
+Sale: una sola cuenta abierta en la mesa que se queda, con los comensales de las dos (avisa:
+`table.session.merged` y `sale.order.merged`).
 Si falla: «Esa mesa no tiene ninguna otra cuenta abierta con la que fusionar.» si el destino está libre
 o es la misma mesa sin otra cuenta.
-Implicados: TABLE-F17, SALE-F24, KITCHEN-F05
+Implicados: TABLE-F14, TABLE-F17, SALE-F24, KITCHEN-F05
 
 ### TABLE-F17 Dividir la cuenta de una mesa
 Estado: hecho
@@ -751,12 +758,15 @@ Implicados: TABLE-F22
 ### TABLE-F24 Volver a sentar una cuenta aparcada
 Estado: hecho
 Actor: empleado, responsable, asistente
-Pantalla: Sesiones; también en Ventas → Vender, tocando una mesa en «Elegir mesa» con la cuenta en pantalla (SALE-F19)
+Pantalla: Sesiones; también en Ventas → Vender, tocando una mesa en «Elegir mesa» con la cuenta en pantalla (SALE-F19); asistente
 Pasos:
 1. En **Sesiones → Todas**, «Volver a sentar» en una cuenta aparcada y elige una mesa libre.
 2. La cuenta de mesa vuelve a «Abierta» en esa mesa, con sus comensales, su camarero y su hora de
    apertura, y su cuenta de Ventas toma el título de la mesa; la mesa pasa a Ocupada y, si estaba
    Reservada, su reserva se da por sentada.
+3. Con el asistente: «vuelve a sentar la cuenta aparcada en la mesa 9», o llevando su cuenta a una mesa
+   libre («los de las cañas vuelven a sentarse, ponles la cuenta en la mesa 3»): las dos vuelven a
+   sentar la misma cuenta de mesa.
 Entra: la cuenta aparcada y la mesa.
 Sale: la cuenta de mesa sentada (avisa: `table.session.restored`).
 Si falla: «Esa cuenta no está aparcada: no existe en este negocio, o ya está sentada en una mesa.»; la
@@ -1158,7 +1168,8 @@ Ventas (`sale.add_sale`), que tienen todos los papeles menos la gestoría.
 - **Fusionar** conserva en la cuenta de mesa fusionada su cuenta de Ventas (anulada) cuando las dos
   tenían una: lo que ya había cobrado sigue en su «Cobrado».
 - **Con Ventas, en la misma transacción**: sentar abre la cuenta de Ventas (`sale.order.open`, título
-  «Mesa N» en el idioma de quien sienta) o retitula la que se trae; trasladar y volver a sentar
+  «Mesa N» en el idioma del negocio, lo haga quien lo haga, porque todo el equipo, la comanda de Cocina y el
+  asistente leen el mismo título) o retitula la que se trae; trasladar y volver a sentar
   retitulan; fusionar llama a `sale.order.merge`; dividir a `sale.order.split`. Si Ventas rechaza, se
   deshace todo. Ventas inactiva o ausente → 409 `table.sale_unavailable`.
 - **Cerrar a mano una mesa cuya cuenta de Ventas está vacía** (sin líneas ni cobros) la anula con

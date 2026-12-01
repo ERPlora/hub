@@ -56,12 +56,12 @@ COMPENSATION = "staff.view_compensation"
 #: Every unmarked field of an answer whose name says it is sensitive: ``<module>.<Schema>.<field>`` → why. Closed on
 #: purpose: a new one gets its mark, or comes here with a reason a reviewer can weigh.
 UNMARKED: dict[str, str] = {
-    "apps.cart_checkout.schemas.CartDetailOut.customer_email": NOT_MARKED_YET,
-    "apps.cart_checkout.schemas.CartOut.customer_email": NOT_MARKED_YET,
-    "apps.cart_checkout.schemas.OrderOut.customer_email": NOT_MARKED_YET,
+    "apps.cart_checkout.schemas.carts.CartOut.customer_email": NOT_MARKED_YET,
+    "apps.cart_checkout.schemas.items.CartDetailOut.customer_email": NOT_MARKED_YET,
+    "apps.cart_checkout.schemas.orders.OrderOut.customer_email": NOT_MARKED_YET,
     "apps.inventory.schemas.stock.SummaryOut.products_without_cost": ABOUT_THE_DATA,
-    "apps.online_booking.schemas.PageOut.require_email": ABOUT_THE_DATA,
-    "apps.online_booking.schemas.SettingsOut.require_email": ABOUT_THE_DATA,
+    "apps.online_booking.schemas.public.PageOut.require_email": ABOUT_THE_DATA,
+    "apps.online_booking.schemas.settings.SettingsOut.require_email": ABOUT_THE_DATA,
     "apps.reservation.schemas.settings.SettingsOut.require_email": ABOUT_THE_DATA,
     "apps.reservation.schemas.settings.SettingsOut.require_phone": ABOUT_THE_DATA,
     "apps.staff.schemas.commissions.CommissionOut.commission_rate": COMPENSATION_ONLY,

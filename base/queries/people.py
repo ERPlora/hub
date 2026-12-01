@@ -4,6 +4,8 @@ import sys
 from collections.abc import Iterable
 from typing import Any
 
+from django.db.models import CharField, OuterRef, QuerySet, Subquery, Value
+from django.db.models.functions import Coalesce, Concat, NullIf, Trim
 from django.utils.translation import gettext
 from live.context import OperationContext, Scope, system_context
 from live.errors import AppInactive, NotFound
@@ -131,7 +133,7 @@ def hub_user_get(ctx: OperationContext, data: HubUserGetIn) -> dict[str, Any]:
     person = HubUser.objects.filter(pk=data.id).first()
     if person is None or not Membership.objects.filter(host=ctx.scope.key, user__username=person.username).exists():
         raise NotFound(gettext("That person is not in this business."), code="base.person_not_found")
-    return {"id": person.pk, "name": person.display_name}
+    return {"id": person.pk, "name": team_name(person)}
 
 
 def signed_in_username(ctx: OperationContext) -> str:
@@ -255,9 +257,51 @@ def face_name(user, staff_name: str = "") -> str:
 
 def _first_name_of(user, *others: str) -> str:
     """``user``'s «My profile» name and ``others``, chosen by :func:`preferred_name`."""
-    profile = Profile.objects.filter(username=user.get_username()).only("first_name", "last_name").first()
-    own = f"{profile.first_name} {profile.last_name}".strip() if profile is not None else ""
-    return preferred_name(own, *others)
+    return preferred_name(_profile_name(user.get_username()), *others)
+
+
+def _profile_name(username: str) -> str:
+    profile = Profile.objects.filter(username=username).only("first_name", "last_name").first()
+    return f"{profile.first_name} {profile.last_name}".strip() if profile is not None else ""
+
+
+def team_name(person: HubUser | None, own: str | None = None) -> str:
+    """How a person of this business's database (``base.HubUser``: the account of a staff record, who wrote a task,
+    the agent of a conversation) shows to a colleague, as their face on the till does (``face_name``): their «My
+    profile» name (``own``, when the read brought it with :func:`own_name`), else their account's, else what goes
+    before the «@» of their e-mail, else their username; empty for nobody."""
+    if person is None:
+        return ""
+    if own is None:
+        own = _profile_name(person.username)
+    return without_address(preferred_name(own, person.name, person.email) or person.username)
+
+
+def own_name(username: str) -> Coalesce:
+    """The «My profile» name of the person whose username is at ``username`` (``"author__username"``), as a column of
+    the read, empty without one: a page of people is named, and searched by the name it shows, in its own query."""
+    profile = Profile.objects.filter(username=OuterRef(username))
+    full = profile.annotate(full=Trim(Concat("first_name", Value(" "), "last_name"))).values("full")[:1]
+    return Coalesce(Subquery(full, output_field=CharField()), Value(""))
+
+
+def with_own_names(rows: QuerySet, *fields: str) -> QuerySet:
+    """``rows`` with the «My profile» name of the person at each of ``fields`` (a key to ``base.HubUser``), for
+    :func:`team_name_at`."""
+    return rows.annotate(**{f"{field}_own_name": own_name(f"{field}__username") for field in fields})
+
+
+def team_name_at(row: Any, field: str) -> str:
+    """:func:`team_name` of the person at ``row.<field>``, with the «My profile» name its read brought
+    (:func:`with_own_names`) or, a row read without it, looked up for them."""
+    return team_name(getattr(row, field), getattr(row, f"{field}_own_name", None))
+
+
+def by_shown_name(people: QuerySet[HubUser]) -> QuerySet[HubUser]:
+    """``people`` with their «My profile» name (``own_name``, for :func:`team_name`), sorted by it, else by their
+    account's name, else by their address: the order of the names a colleague reads."""
+    shown = Coalesce(NullIf("own_name", Value("")), NullIf("name", Value("")), NullIf("email", Value("")), "username")
+    return people.annotate(own_name=own_name("username")).order_by(shown, "id")
 
 
 def faces_of(scope: Scope, people: Iterable[tuple[Any, Any]]) -> list[dict[str, str]]:

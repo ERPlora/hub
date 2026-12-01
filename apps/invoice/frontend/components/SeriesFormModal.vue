@@ -19,7 +19,8 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 import { useT } from '../composables/useT';
 import { TYPE_CODES } from '../lib/invoice';
 import { refusal } from '../lib/refusal';
-import type { InvoiceType, SeriesOut, SeriesUpdateIn } from '../operations';
+import type { InvoiceType } from '../operations/fields';
+import type { SeriesOut, SeriesUpdateIn } from '../operations/series';
 
 const props = defineProps<{
   /** The series to edit; none = a new one. */
@@ -58,9 +59,11 @@ const blank = (): Form => ({
   isDefault: false,
 });
 
+// A series created by itself stores its English name and reads in the reader's language: the field shows what the
+// list shows, and the stored name only changes when the person types another one.
 const fromSeries = (series: SeriesOut): Form => ({
   code: series.code,
-  name: series.name,
+  name: series.display_name,
   invoiceType: series.invoice_type,
   year: String(series.year),
   prefix: series.prefix,
@@ -101,7 +104,7 @@ const whole = (text: string): number => Number.parseInt(text.trim(), 10);
 /** What an edit changes: only the fields that differ from the series (locked ones never travel). */
 function changes(series: SeriesOut): SeriesUpdateIn {
   const out: SeriesUpdateIn = { series_id: series.id };
-  if (form.value.name.trim() !== series.name) out.name = form.value.name.trim();
+  if (form.value.name.trim() !== series.display_name) out.name = form.value.name.trim();
   if (!locked.value) {
     if (form.value.prefix.trim() !== series.prefix) out.prefix = form.value.prefix.trim();
     if (form.value.format.trim() !== series.format) out.format = form.value.format.trim();

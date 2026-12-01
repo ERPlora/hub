@@ -15,14 +15,16 @@ import logging
 import uuid
 
 import pytest
-from django.utils import timezone
+from django.utils import timezone, translation
 from live.errors import Conflict, NotFound, OperationError, PermissionDenied
 
-from apps.sale.models import Order
+from apps.sale.models.orders import Order
 from apps.table.models import Hold, SessionMove, Table, TableSession
+from base.models import Hub
 
 from .conftest import (
     HUB_DB,
+    A,
     add_line,
     charge,
     ctx_for,
@@ -81,10 +83,28 @@ def test_seating_occupies_the_table_and_opens_its_check_in_sales(room):
     assert names("sale.") == ["sale.order.opened"]
 
 
-def test_the_check_is_titled_in_the_language_of_whoever_seats():
-    make_table("4")
-    session = run("table.session.open", {"table": "4"}, ctx_for(language="es"))
-    assert order_of(session).label == "Mesa 4"
+def by_a_person_in(language: str, name: str, data: dict):
+    """``name`` run as the request of a person with the Hub in ``language``, which the request leaves active."""
+    with translation.override(language):
+        return run(name, data, ctx_for(language=language))
+
+
+@pytest.mark.parametrize(
+    ("business", "person", "titles"),
+    [("es", "en", ("Mesa 4", "Mesa 6", "Mesa 6")), ("en", "es", ("Table 4", "Table 6", "Table 6"))],
+)
+def test_the_check_is_titled_in_the_businesss_language_whoever_seats_moves_or_splits_it(
+    room, business, person, titles
+):
+    # The whole team reads the same check in Sales, on the kitchen's paper and to the assistant.
+    Hub.objects.filter(slug=A.key).update(language=business)
+    make_table("4", zone=room)
+    make_table("6", zone=room)
+    seated = by_a_person_in(person, "table.session.open", {"table": "4"})
+    opened = order_of(seated).label
+    moved = by_a_person_in(person, "table.session.transfer", {"id": str(seated.id), "to_table": "6"})
+    split = by_a_person_in(person, "table.session.split", {"id": str(moved.id)}).new_session
+    assert (opened, order_of(moved).label, order_of(split).label) == titles
 
 
 def test_without_guests_the_table_seats_its_capacity_or_the_reservations_party(room):
@@ -503,6 +523,16 @@ def test_merging_joins_the_lines_in_sales_and_frees_the_origin(room, product):
     assert "sale.order.merged" in names("sale.")
 
 
+def test_merging_adds_the_absorbed_checks_guests_to_the_one_that_stays(room):
+    origin = make_table("4", zone=room, capacity=4)
+    target = make_table("6", zone=room, capacity=4)
+    source = seat(origin, guests_count=3)
+    seat(target, guests_count=2)
+    out = run("table.session.merge", {"id": str(source.id), "into_table": "6"})
+    assert out.guests_count == 5
+    assert run("table.table.get", {"id": str(target.id)}).guests == 5
+
+
 def test_merging_into_a_check_without_a_sales_check_hands_it_over(room):
     origin, target = make_table("4", zone=room), make_table("6", zone=room)
     source = seat(origin)
@@ -534,10 +564,12 @@ def test_the_two_checks_of_a_split_table_merge_back_into_one(room, product):
     second = run(
         "table.session.split", {"id": str(first.id), "line_ids": [str(line.id)]}
     ).new_session
+    seated = run("table.table.get", {"id": str(table.id)}).guests
     run("table.session.merge", {"id": str(second.id), "into_session_id": str(first.id)})
     assert order_of(first).lines.count() == 1
-    assert run("table.table.get", {"id": str(table.id)}).checks[0].id == first.id
-    assert len(run("table.table.get", {"id": str(table.id)}).checks) == 1
+    joined = run("table.table.get", {"id": str(table.id)})
+    assert [check.id for check in joined.checks] == [first.id]
+    assert joined.guests == seated
 
 
 def test_merging_half_of_a_split_table_keeps_it_occupied(room):

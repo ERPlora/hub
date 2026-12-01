@@ -9,7 +9,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { pick, picked } from '../../../../base/frontend/__tests__/date-time-fields';
-import type { ScheduleOut, SettingsOut } from '../operations';
+import type { ScheduleOut } from '../operations/schedules';
+import type { SettingsOut } from '../operations/settings';
 import { click, ionChecked, ionValue, mountStaff, settle } from '../__tests__/mount-staff';
 import ScheduleFormModal from './ScheduleFormModal.vue';
 
@@ -242,6 +243,65 @@ describe('ScheduleFormModal: New (STAFF-F13)', () => {
       await click(s.save());
       expect([reason(s, 1), reason(s, 2), reason(s, 3)]).toEqual([null, ORDER, null]);
     });
+  });
+});
+
+// On a slow connection «+» can open the window before Staff › Settings has answered: the week it proposed with the
+// settings' own defaults takes the business's working day when it arrives, unless the person already changed the week.
+describe('ScheduleFormModal: the working day arrives after the window opened', () => {
+  async function arrives(s: Awaited<ReturnType<typeof setup>>, settings: SettingsOut = EARLY): Promise<void> {
+    await s.live();
+    await s.result('staff.settings.get', settings);
+    await settle();
+  }
+  const monday = (s: Awaited<ReturnType<typeof setup>>) => ['start', 'end', 'break_start', 'break_end'].map((part) => s.hour(0, part));
+
+  it('an untouched new week takes it, and the window still closes at once', async () => {
+    const s = await setup();
+    expect(monday(s)).toEqual(['09:00', '18:00', '13:00', '14:00']);
+    await arrives(s);
+    expect(monday(s)).toEqual(['08:00', '16:00', '11:45', '12:15']);
+    expect([1, 2, 3, 4].map((d) => s.hour(d, 'end'))).toEqual(['16:00', '16:00', '16:00', '16:00']);
+    const { expectUntouchedWindowClosesAtOnce } = await import('../../../../base/frontend/__tests__/unsaved-form');
+    await expectUntouchedWindowClosesAtOnce(s, 'staff-schedule-form');
+  });
+
+  it('what was typed first stays, the week still takes it, and «Cancel» still asks', async () => {
+    const s = await setup();
+    await ionValue(s.field('name'), 'Winter', 'ionInput');
+    await pick(s.field('effective_from'), '2026-12-01');
+    await ionChecked(s.field('is_default'), false);
+    await arrives(s);
+    expect([s.field('name').value, picked(s.field('effective_from')), s.field('is_default').checked, ...monday(s)]).toEqual([
+      'Winter',
+      '2026-12-01',
+      false,
+      '08:00',
+      '16:00',
+      '11:45',
+      '12:15',
+    ]);
+    s.inDoc('staff-schedule-form-cancel')!.click();
+    await settle();
+    const { answerUnsavedQuestion } = await import('../../../../base/frontend/__tests__/unsaved-form');
+    await answerUnsavedQuestion('keep');
+    expect(s.field('name').value).toBe('Winter');
+  });
+
+  it('a week the person already changed, on any day, stays as they left it', async () => {
+    const s = await setup();
+    await pick(s.day(2, 'end'), '15:00');
+    await arrives(s);
+    expect([s.hour(2, 'end'), s.hour(0, 'start'), s.hour(1, 'end')]).toEqual(['15:00', '09:00', '18:00']);
+  });
+
+  it('editing, a day off switched on proposes it', async () => {
+    const s = await setup(SUMMER);
+    await arrives(s);
+    await ionChecked(s.day(0, 'working'), true);
+    expect(monday(s)).toEqual(['08:00', '16:00', '11:45', '12:15']);
+    // The schedule's own days stay as it has them.
+    expect([s.hour(1, 'end'), s.hour(1, 'break_start')]).toEqual(['15:00', '']);
   });
 });
 

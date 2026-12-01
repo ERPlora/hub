@@ -7,7 +7,7 @@ from live.operations import NAME_RE
 from ninja import Field
 from pydantic import AfterValidator, StringConstraints, field_validator
 
-from apps.flow import document
+from apps.flow import document, phrasing
 from apps.flow.schemas.fields import (
     BAD_ACTION,
     BAD_HEADER,
@@ -114,7 +114,10 @@ class HttpStep(In):
     headers: dict[HeaderName, Annotated[str, StringConstraints(max_length=4000)]] = Field(
         default_factory=dict,
         max_length=20,
-        description="Headers to send; a value may read `{{secret.NAME}}` and `{{run.idempotency_key}}`.",
+        description="Headers to send; a value may read `{{secret.NAME}}` and `{{run.idempotency_key}}`. A key, token "
+        "or password never goes in as it is, where whoever opens the automation would read it, and you never keep "
+        "one: the person saves it in «Secrets», on the screen of this step, and the value names it "
+        "(`Bearer {{secret.SHOP_KEY}}`); `flow.secret.list` says which are saved, so ask which one to use.",
     )
     body: Annotated[str, StringConstraints(max_length=65536)] = Field(
         "", description="What to send, as text (a datum inserted in a JSON body is JSON-escaped)."
@@ -241,26 +244,34 @@ def _call_only(step: Any) -> list[str]:
     return [path for path in found if path.startswith(("secret.", "run."))]
 
 
+def _repeated(steps: list[Any]) -> list[str]:
+    """Two steps with the same id, said by their numbers."""
+    problems: list[str] = []
+    first: dict[str, int] = {}
+    for number, step in enumerate(steps, start=1):
+        if step.id in first:
+            problems.append(str(DUPLICATE_STEP) % {"first": first[step.id], "second": number})
+        first.setdefault(step.id, number)
+    return problems
+
+
 def document_problems(steps: list[Any]) -> list[str]:
     """What is wrong with ``steps`` as a whole: repeated ids, and data a step reads that is no data of
     the automation or that no earlier step leaves (only actions and reads leave something)."""
-    problems: list[str] = []
-    seen: set[str] = set()
-    for step in steps:
-        if step.id in seen:
-            problems.append(str(DUPLICATE_STEP) % {"id": step.id})
-        seen.add(step.id)
+    problems = _repeated(steps)
+    # A datum is named as the editor names it, with the steps the document has.
+    said = phrasing.current([step.model_dump() for step in steps])
     leaves: set[str] = set()
     for number, step in enumerate(steps, start=1):
         for path in _call_only(step):
-            problems.append(str(CALL_ONLY) % {"n": number, "path": path})
+            problems.append(str(CALL_ONLY) % {"n": number, "path": phrasing.path_label(path, said)})
         for path in _reads(step):
             if path.startswith(("secret.", "run.")) and step.kind != "http":
                 continue
             if not document.is_path(path):
                 problems.append(str(STEP_READS_NOTHING) % {"n": number, "path": path})
             elif path.startswith("steps.") and path.split(".")[1] not in leaves:
-                problems.append(str(STEP_READS_LATER) % {"n": number, "path": path})
+                problems.append(str(STEP_READS_LATER) % {"n": number, "path": phrasing.path_label(path, said)})
         if step.kind in ("command", "query", "http", "ask", "assistant"):
             leaves.add(step.id)
     return problems

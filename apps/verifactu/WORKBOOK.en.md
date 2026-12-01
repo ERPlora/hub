@@ -814,7 +814,7 @@ goes out without a VeriFactu QR or receipt.
 Involved: INVOICE-F17, INVOICE-F18
 
 ### VERIFACTU-F20 Send later what could not go out (automatic contingency)
-<!-- from WORKBOOK.md sha256:f712648a8cbb -->
+<!-- from WORKBOOK.md sha256:a187e518d327 -->
 Status: done — the worker runs it every minute, in each business
 Actor: system
 Screen: Contingency
@@ -825,8 +825,8 @@ Steps:
    and respecting the wait the AEAT asked for; if passes were missed (server stopped), on coming back a single one
    is done.
 3. Whatever fails again waits longer (5, 10, 20, 40 and 60 minutes), with no limit of attempts.
-4. The pass's event is left in **Events**, for example "Queue processed: 3 sent, 3 accepted, 0 rejected, 0
-   waiting.".
+4. The pass's event is left in **Events**, for example "Queue processed. Sent: 3 · accepted: 3 · rejected: 0 ·
+   waiting: 0.".
 In: the pending records.
 Out: the submissions and their answers (it announces `verifactu.contingency.processed`).
 If it fails: whatever does not go out stays in the queue with its reason; in a business outside Spain it never goes
@@ -1004,7 +1004,7 @@ that the earlier one was rejected.
 Involved: INVOICE-F07
 
 ### VERIFACTU-F31 Watch the submissions from the screens
-<!-- from WORKBOOK.md sha256:4f1b275f738e -->
+<!-- from WORKBOOK.md sha256:d0de00813f89 -->
 Status: done — also from the four Home panels
 Actor: employee, manager, administrator
 Screen: Records, Contingency, Events, Home
@@ -1016,7 +1016,10 @@ Steps:
    contingency queue" under the figure, in orange if it waits and in red if an attempt has already failed),
    "Records by status" and "Recent AEAT events" (the last eight, with their time, their type and their sentence).
    All of them update by themselves and whoever can look up the records sees them.
-3. The summaries (pending, by status, queue and latest events) can be asked of the assistant or through the API.
+3. The summaries (pending, by status, queue and latest events) can be asked of the assistant or through the API. To
+   "how many invoices do we still have to reach the tax agency?", the assistant counts the same as the "VeriFactu
+   pending" panel, the rejected ones too, which are never in the queue: an empty queue does not mean everything is at
+   the AEAT.
 In: the records and the events.
 Out: nothing; it is a lookup.
 If it fails: the message with "Retry".

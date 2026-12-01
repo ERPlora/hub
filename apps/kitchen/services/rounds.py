@@ -8,14 +8,15 @@ from live.errors import Conflict
 from live.operations import get, operation
 
 from apps.kitchen import events
-from apps.kitchen.models import ACTOR_MAX_LENGTH, Ticket, TicketItem
+from apps.kitchen.models.fields import ACTOR_MAX_LENGTH
+from apps.kitchen.models.tickets import Ticket, TicketItem
 from apps.kitchen.queries.reads import COOKING
 from apps.kitchen.schemas.rounds import ReceivedOut, SyncOut, TicketReceiveIn, TicketSendIn, TicketSyncIn
 from apps.kitchen.schemas.tickets import TicketOut
 from apps.kitchen.services.paper import _print_round
 from apps.kitchen.services.settling import begin, out, settle
 from apps.kitchen.services.writes import _ticket_event, locked_row, locked_settings
-from apps.sale.models import OrderLine
+from apps.sale.models.orders import OrderLine
 from base.queries.people import actor_name
 
 NOTHING_TO_COOK = _("Nothing on this check is cooked: services do not go to the kitchen.")

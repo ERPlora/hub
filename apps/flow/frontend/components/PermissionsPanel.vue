@@ -15,7 +15,8 @@ import { usePhrasing } from '../composables/usePhrasing';
 import { wording } from '../lib/refusal';
 import { missingGrants, requiredGrants } from '../lib/document';
 import { actionLabel } from '../lib/phrasing';
-import type { CatalogOut, FlowOut } from '../operations';
+import type { CatalogOut } from '../operations/catalog';
+import type { FlowOut } from '../operations/flows';
 
 const props = defineProps<{ flow: FlowOut | null; /** The editor has unsaved changes. */ dirty: boolean; catalog: CatalogOut | null }>();
 const emit = defineEmits<{ granted: [flow: FlowOut] }>();

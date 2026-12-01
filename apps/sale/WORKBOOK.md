@@ -273,7 +273,8 @@ por su dirección, «Sin acceso» (BASE-F118).
 | Cargando | «Cargando…» (o el texto de su pantalla) mientras llega el primer resultado. |
 | Vacío | El texto de su pantalla, con **+** si puede crear. |
 | Error | El aviso con «Reintentar»; un rechazo de una acción sale dentro de su hoja o ventana, junto a su campo. |
-| Reconectando | Lo pintado se queda; una franja avisa «Reconectando…» hasta que vuelve la conexión. |
+| Reconectando | Lo pintado se queda; una franja avisa «Reconectando…» hasta que vuelve la conexión. Sale en cuanto el dispositivo se queda sin red o se corta la conexión en vivo; en **Vender**, encima de la rejilla de artículos. |
+| Sin conexión (Vender) | Lo que se toca y no llega al servidor (un artículo, «Cobrar» con la comanda por enviar, un cambio de la cuenta) no hace nada y lo dice: «No se pudo conectar con el servidor. Revisa tu conexión y vuelve a intentarlo en unos segundos.». Al volver la conexión, la cuenta sigue como estaba. |
 | App inactiva (`app_inactive`) | «Esta app no está activa en este negocio». |
 | Hablando (Vender) | La tecla del micrófono, roja, pasa al icono de parar y se llama «Parar»; debajo sale «Escuchando…»; al parar, «Transcribiendo…». Un aviso dice lo que falla: sin voz, «No se ha oído nada. Inténtalo de nuevo más cerca del micrófono.»; con el micrófono denegado, «El acceso al micrófono está denegado. Permítelo en tu navegador para hablar.» (en la app instalada, que no tiene navegador, «El acceso al micrófono está denegado. Permítelo en los ajustes del dispositivo para hablar.»); demasiado larga, «La grabación es demasiado larga: di algo más corto.»; si no se puede transcribir, «No se ha podido transcribir el audio. Inténtalo de nuevo.»; sin conexión, «Sin conexión: para hablar con el asistente hace falta internet.». |
 | Sin permiso | No aparece lo que no puede hacer; si llega por otra puerta, «No tienes permiso». Lo que un responsable puede aprobar con su PIN (anular y devolver una venta, anular una línea enviada, eliminar una cuenta con algo pedido, el precio libre y los descuentos por encima del máximo) sí aparece y, al pulsarlo, pide «Hace falta una aprobación». |
@@ -620,7 +621,8 @@ suplemento de otro IVA es una línea propia con su base y su cuota; el stock lo 
 Si falla: los motivos de Suplementos salen dentro de la hoja («Elige al menos 1 en «Punto».», «Esta opción
 no se ofrece con este producto.»…), y un grupo obligatorio sin elegir tampoco entra pedido por el
 asistente. Si no se pueden leer los grupos, «No se han podido leer los suplementos de este producto.
-Inténtalo de nuevo.» y no entra nada.
+Inténtalo de nuevo.» y no entra nada; sin conexión, «No se pudo conectar con el servidor. Revisa tu conexión y
+vuelve a intentarlo en unos segundos.», y tampoco entra nada.
 Implicados: MODIFIER-F06, MODIFIER-F07, MODIFIER-F08
 
 ### SALE-F12 Componer un menú
@@ -814,7 +816,12 @@ se puede anular: «Esa cuenta ya no está abierta.». Quien monta cuentas ve la 
 obliga a llamar a un responsable; con algo pedido o cobrado hace falta el permiso de anular o la
 aprobación de un responsable. Si en «Hace falta una aprobación» se pulsa «Cancelar», la cuenta sigue en
 la lista y encima se lee «Esto necesita la aprobación de un encargado.».
-Implicados: TABLE-F20, TABLE-F21, BASE-F84
+Por el asistente: «elimina la cuenta de la mesa 3» (o «bórrala», «anúlala») saca la tarjeta «Anular en Ventas / TPV»
+con la cuenta por su mesa («3 (Comedor)»); al confirmar, la cuenta queda anulada como desde Cuentas abiertas y la mesa
+queda libre (TABLE-F20). Si la cuenta tiene algo pedido o cobrado y quien lo pide no tiene el permiso de anular, esa
+tarjeta no sale: el asistente oye antes que hace falta ese permiso y ofrece la de anularla con la aprobación de un
+responsable, que la aprueba con su PIN como en la pantalla (BASE-F100); si su rol no le deja anular, se lo dice.
+Implicados: TABLE-F20, TABLE-F21, BASE-F84, BASE-F100
 
 ### SALE-F19 Abrir la cuenta de una mesa y dejarla en la mesa
 Estado: hecho (sin preguntar los comensales en el TPV: ver «Lo que queda fuera»)
@@ -886,7 +893,8 @@ Sale: las líneas con su ronda y la comanda abierta en Cocina, urgente si se arm
 enviada, con las líneas, sus notas, sus suplementos, los platos de cada menú y quién atiende); al anular una
 línea enviada, avisa de la línea anulada con su motivo.
 Si falla: sin nada pendiente, «No hay nada nuevo que enviar a cocina.»; si Cocina no responde, sale arriba de la
-pantalla «No se ha podido enviar la comanda a cocina. Inténtalo de nuevo.» y no se cobra: puedes volver a pulsar
+pantalla «No se ha podido enviar la comanda a cocina. Inténtalo de nuevo.» (sin conexión, «No se pudo conectar con el
+servidor. Revisa tu conexión y vuelve a intentarlo en unos segundos.») y no se cobra: puedes volver a pulsar
 «Cobrar» o «Enviar comanda» sin esperar a que se vaya. Si la comanda se envía pero su hoja no se imprime, el TPV
 avisa, también arriba, «Comanda N enviada a cocina, pero no se imprimió. Revisa la impresora de cocina en
 Impresión.». Una línea ya enviada no se puede quitar: «Esa línea ya no se puede quitar: ya se envió a cocina
@@ -1440,8 +1448,10 @@ Actor: empleado, responsable
 Pantalla: Cobro, Documento de venta
 Pasos:
 1. Con una app encendida que añade un paso al cobro (hoy solo Propinas, con «Pedir propina al cobrar»), la hoja
-   **Cobro** pinta su fila entre el importe y los medios de pago (la de Propinas, TIP-F02). Sin ninguna, la hoja es
-   la de siempre.
+   **Cobro** pinta su fila entre el importe y los medios de pago (la de Propinas, TIP-F02). La fila llega con la hoja:
+   los medios de pago y el teclado esperan a que el paso tenga lo que enseña y no se mueven cuando llega. Sin ninguna, o
+   si el negocio no pide el paso (Propinas sin «Pedir propina al cobrar»), la hoja es la de siempre y la fila no sale
+   en ningún momento.
 2. Lo que el paso añade se cobra junto con la venta, pero fuera de ella: el importe grande dice «<total> + <propina>
    de propina»; con tarjeta, «Cobra <total + propina> en el datáfono y confirma.» y el botón «Cobrar <total +
    propina>»; en efectivo, lo entregado tiene que cubrir las dos cosas y el cambio las descuenta. Con «Repartir el
@@ -1527,7 +1537,8 @@ rechaza, también por el asistente o la API.
 Por el asistente: «la hamburguesa de la mesa 4 es para un alérgico al gluten» marca la alergia en esa línea tras la
 tarjeta de confirmación, que dice la cuenta, el plato y los alérgenos por su nombre. Si no se dice qué plato, pregunta
 cuál; de un celíaco marca el gluten. No es un dato de salud de la ficha del cliente y no pide su permiso
-(CUSTOMER-F32): lo marca aunque la frase hable de la clienta.
+(CUSTOMER-F32): lo marca aunque la frase hable de la clienta. Al pedir un plato para alguien que «tiene alergia» sin
+decir a qué, pregunta qué alérgenos y los marca en la línea antes de mandarla a cocina; nunca la escribe en la nota.
 Implicados: SALE-F13, SALE-F20, SALE-F40, INVENTORY-F35, KITCHEN-F32, CUSTOMER-F32
 
 ### SALE-F42 Elegir los suplementos de un plato del menú
@@ -1795,7 +1806,7 @@ es una línea.
 
 ## Para quien lo mantiene
 
-- Anatomía completa: `apps.py`, `models.py`, `migrations/` (`0002` siembra Efectivo y Tarjeta, con
+- Anatomía completa: `apps.py`, `models/`, `migrations/` (`0002` siembra Efectivo y Tarjeta, con
   reverso), `schemas/`, `pricing.py` (la valoración, sin ORM), `queries/`, `services/`,
   `events.py`, `live.py`, `api.py`, `admin.py`, `locale/`, `frontend/` y un `tests/test_<fichero>.py`
   por fichero, más `tests/test_integration_*.py` con Impuestos, Clientes, Inventario, Servicios,
@@ -2037,7 +2048,7 @@ es una línea.
   conexión, `cancel()` de base la tira sin transcribir. Se ve con `base.view_home` (el permiso de
   `base.assistant.transcribe` y del botón del asistente) y un navegador que graba (`available` de base); los iconos
   son los del asistente (`assistant-icons.ts`). El TPV pasa a la disposición del
-  móvil también cuando su propia caja mide menos de 700 px (`NARROW_TILL` de `PosPage.vue`): el panel
+  móvil también cuando su propia caja mide menos de 700 px (`NARROW_TILL` de `useTillLayout.ts`): el panel
   acoplado desde 768 px dejaba la columna del catálogo en unos 90 px en una tableta de 834. Tests:
   `SpeakKey.test.ts`, `PosPage.phone.test.ts` y las e2e `tests/e2e/sale-speak.spec.ts` y
   `tests/e2e/sale-speak-microphone.spec.ts` (el micrófono denegado: Chrome lo bloquea con una opción de

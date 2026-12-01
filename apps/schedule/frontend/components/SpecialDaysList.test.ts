@@ -72,7 +72,7 @@ describe('SpecialDaysList', () => {
       ['is_closed', 'Status', true],
       ['recurring_yearly', 'Yearly', true],
     ]);
-    expect(s.cells(0).slice(0, 4)).toEqual(['12/24/2026', 'Christmas Eve', '10:00 AM–01:00 PM · 05:00 PM–07:00 PM', 'No']);
+    expect(s.cells(0).slice(0, 4)).toEqual(['12/24/2026', 'Christmas Eve', '10:00 AM–1:00 PM · 5:00 PM–7:00 PM', 'No']);
     expect(s.cells(1).slice(0, 4)).toEqual(['12/25/2026', 'Christmas', 'Closed', 'Yes']);
   });
 

@@ -5,6 +5,7 @@ from pathlib import Path
 from live.live_registry import live_registry
 
 from apps.sale import events
+from apps.sale import live as sale_live
 from base import events as base_events
 
 EVENTS_SOURCE = Path(events.__file__).read_text()
@@ -46,11 +47,19 @@ def test_the_live_queries():
 
 
 def test_every_event_is_a_literal_of_an_events_module():
+    """But those the steps of the charge name, and only on the steps of the charge: the app metadata check finds them
+    declared (live.E012)."""
     tax_events = Path(__file__).parents[2].joinpath("tax", "events.py").read_text()
     platform_events = Path(base_events.__file__).read_text()
-    for on in sale_queries().values():
-        for event in on:
+    for name, on in sale_queries().items():
+        named_by_steps = sale_live.ASKED if name == "sale.checkout.steps" else set()
+        for event in set(on) - named_by_steps:
             assert any(f'"{event}"' in source for source in (EVENTS_SOURCE, tax_events, platform_events)), event
+
+
+def test_what_makes_a_business_ask_for_a_step_re_runs_the_steps_of_the_charge():
+    """The events each step names in ``refresh_on`` (Tips' settings: «Ask for a tip at the charge»)."""
+    assert "sale.checkout.steps" in live_registry.affected(["tip.settings.updated"])
 
 
 def test_an_app_turned_on_or_off_re_runs_the_steps_of_the_charge_and_nothing_else_of_sales():

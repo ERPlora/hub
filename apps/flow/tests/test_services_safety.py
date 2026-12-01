@@ -16,7 +16,7 @@ from live.operations import get
 
 from apps.flow import services
 from apps.flow.models import FlowRun
-from apps.sale.models import Order
+from apps.sale.models.orders import Order
 from base.sensitive import DATA_PERMISSIONS
 
 from .conftest import A, HUB_DB, TASK_STEP, ctx_for, make_flow, run
@@ -49,7 +49,7 @@ def test_saving_a_step_that_needs_a_person_is_refused_with_its_code():
         run("flow.flow.create", {"steps": [VOID]})
     assert refused.value.code == "flow.high_risk"
     assert refused.value.fields == {
-        "steps.0.operation": "«sale.order.void» needs a person in front: an automation cannot do it."
+        "steps.0.operation": "“void · Sales & POS (order)” needs a person in front: an automation cannot do it."
     }
 
 
@@ -73,7 +73,7 @@ def test_a_step_acts_only_with_its_own_permission_so_an_operation_s_checks_still
     # Even were voiding not high risk, the step holds «sale.add_sale» (its operation's) and the reads of
     # Sales, never «sale.void_sale»: a check with something on it stays as it is.
     op = get("sale.order.void")
-    monkeypatch.setattr(op, "ai", replace(op.ai, risk="normal"))
+    monkeypatch.setattr(op, "ai", replace(op.ai_spec(), risk="normal"))
     flow = make_flow(trigger_kind="manual", steps=[VOID], grants=["sale.order.void"])
     result = run("flow.flow.run", {"id": str(flow.id), "input": {"order_id": str(check_with_a_line.id)}})
     assert (result.status, result.error_code) == ("failed", "permission_denied")
@@ -95,7 +95,7 @@ def test_only_what_the_caller_may_do_is_granted():
     with pytest.raises(PermissionDenied) as refused:
         run("flow.flow.grant", {"id": str(flow.id), "operations": ["task.task.create"]}, only_flow)
     assert refused.value.fields == {
-        "operations.0": "You cannot allow what you may not do yourself: «task.task.create»."
+        "operations.0": "You cannot allow what you may not do yourself: “Create a task”."
     }
     with_tasks = ctx_for(permissions={"flow.view", "flow.manage", "task.add"})
     assert run("flow.flow.grant", {"id": str(flow.id), "operations": ["task.task.create"]}, with_tasks).grants == [

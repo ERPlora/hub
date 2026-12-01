@@ -17,7 +17,8 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 import { useLocale, useT } from '../composables/useT';
 import { acceptsSample, fileToBase64, formatSize, SAMPLE_RULES } from '../lib/files';
 import { renderTemplate } from '../lib/thread';
-import type { FileHeaderFormat, TemplateOut, TemplateSampleOut } from '../operations';
+import type { FileHeaderFormat, TemplateSampleOut } from '../operations/template_samples';
+import type { TemplateOut } from '../operations/templates';
 import HeaderFilePreview from './HeaderFilePreview.vue';
 
 const props = defineProps<{ conversationId: string }>();

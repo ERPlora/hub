@@ -154,7 +154,6 @@
   "staff-time-off.spec.ts": 4,
   "table-business-currency.spec.ts": 4,
   "table-floor.spec.ts": 1,
-  "table-flows.spec.ts": 1,
   "tax-categories.spec.ts": 5,
   "tax-employee.spec.ts": 1,
   "tax-region-no-national-fallback.spec.ts": 1,

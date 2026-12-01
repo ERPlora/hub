@@ -97,10 +97,14 @@ def merge_session(ctx: OperationContext, data: SessionMergeIn) -> dict:
     # The absorbed check keeps its check of Sales when both had one (Sales voids it, and what it already
     # charged still counts as its own); when the one that stays had none, it hands it over.
     source.status, source.closed_at, source.merged_into = S.MERGED, now, target
+    # The whole party now sits at the check that stays; «Guests» still corrects the number by hand.
+    target.guests_count += source.guests_count
     if kept is None:
-        source.order_id = None
+        source.order_id, target.order_id = None, order_id
     _stamp(source, ctx)
     source.save()
+    _stamp(target, ctx)
+    target.save()
     _release(source, SessionMove.Release.MERGED, now)
     if order_id is not None and kept is not None:
         call_app(
@@ -109,9 +113,6 @@ def merge_session(ctx: OperationContext, data: SessionMergeIn) -> dict:
             {"from_order_id": str(order_id), "to_order_id": str(kept)},
         )
     elif order_id is not None:
-        target.order_id = order_id
-        _stamp(target, ctx)
-        target.save()
         retitle(ctx, order_id, target.table)
     _event(
         ctx,

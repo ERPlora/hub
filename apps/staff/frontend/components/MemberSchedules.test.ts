@@ -8,7 +8,7 @@ import { pressRowAction } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
-import type { ScheduleOut } from '../operations';
+import type { ScheduleOut } from '../operations/schedules';
 import { EMPLOYEE, errorFrame, flush, type MountOptions, mountStaff, page, settle } from '../__tests__/mount-staff';
 import MemberSchedules from './MemberSchedules.vue';
 import ScheduleFormModal from './ScheduleFormModal.vue';
@@ -64,7 +64,7 @@ describe('MemberSchedules', () => {
       ['is_active', 'Active'],
       ['hours', 'Hours'],
     ]);
-    expect(s.cells(0).slice(0, 6)).toEqual(['Regular schedule', 'Yes', '—', '—', 'Yes', 'Mon 09:00–18:00 (13:00–14:00) · Wed 10:00–16:00']);
+    expect(s.cells(0).slice(0, 6)).toEqual(['Regular schedule', 'Yes', '—', '—', 'Yes', 'Mon 9:00 AM–6:00 PM (1:00 PM–2:00 PM) · Wed 10:00 AM–4:00 PM']);
     expect(s.cells(1).slice(0, 6)).toEqual(['Summer', '—', '06/01/2026', '09/15/2026', 'No', '—']);
   });
 
@@ -148,6 +148,6 @@ describe('MemberSchedules', () => {
   it('speaks Spanish', async () => {
     const s = await setup({ locale: 'es' });
     await s.show(page(ROWS, 2, 100));
-    expect(s.cells(0).slice(1, 6)).toEqual(['Sí', '—', '—', 'Sí', 'Lun 09:00–18:00 (13:00–14:00) · Mié 10:00–16:00']);
+    expect(s.cells(0).slice(1, 6)).toEqual(['Sí', '—', '—', 'Sí', 'Lun 9:00–18:00 (13:00–14:00) · Mié 10:00–16:00']);
   });
 });

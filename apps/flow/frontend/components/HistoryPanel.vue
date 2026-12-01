@@ -5,24 +5,32 @@
 // how it ended and when, opens to its steps in words, says why it failed and what to do (the technical
 // text folded, for support), and copies its reference. A run stopped by an error at a step that can
 // still be resumed offers «Resume from the step that failed» (FLOW-F24; `flow.run.retry`), after a
-// confirmation: it does things for real.
+// confirmation: it does things for real. What the assistant answered is painted with its format, as in its panel.
 import { InlineFeedback, StatusPill, useConfirm } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { HubIcon, toastSuccess } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
+import { useRouter } from 'vue-router';
 
+import HelpMarkdown from '../../../../base/frontend/components/HelpMarkdown.vue';
 import { useLiveList } from '../composables/useLiveList';
 import { usePhrasing } from '../composables/usePhrasing';
 import { advice } from '../lib/advice';
 import { wording } from '../lib/refusal';
-import { describeLog, runStatusPill, waitsForAssistant } from '../lib/phrasing';
-import type { CatalogOut, RunOut, RunPageOut, RunStatus, Step } from '../operations';
+import { historyLines } from '../lib/history';
+import { runStatusPill, waitsForAssistant } from '../lib/phrasing';
+import type { CatalogOut } from '../operations/catalog';
+import type { Step } from '../operations/document';
+import type { RunStatus } from '../operations/fields';
+import type { RunOut, RunPageOut } from '../operations/runs';
 import LoadingNote from './LoadingNote.vue';
 
 const props = defineProps<{ flowId: string; steps: readonly Step[]; catalog: CatalogOut | null }>();
+const emit = defineEmits<{ resumed: [run: RunOut] }>();
 const phrasing = usePhrasing();
 const { confirm } = useConfirm();
+const router = useRouter();
 const retrying = useCommand('flow.run.retry');
 /** What went wrong resuming a run, by its id. */
 const retryProblem = ref<Record<string, string>>({});
@@ -93,6 +101,7 @@ async function retry(run: RunOut): Promise<void> {
   retryProblem.value = { ...retryProblem.value, [run.id]: '' };
   try {
     const resumed = await retrying.run({ id: run.id });
+    emit('resumed', resumed);
     if (resumed.status === 'failed') stoppedAgain(resumed);
     const notice = waitsForAssistant(resumed.status, resumed.log) ? 'flow.history.retriedThinking' : RETRIED_NOTICE[resumed.status];
     if (notice) toastSuccess(t(notice));
@@ -175,6 +184,7 @@ const attentionText = computed(() => phrasing.value.t('flow.history.stopped', { 
           type="button"
           class="flow-history__icon"
           :aria-label="$t('flow.history.showSteps')"
+          :title="$t('flow.history.showSteps')"
           :aria-expanded="open.has(run.id) ? 'true' : 'false'"
           :data-testid="`flow-run-toggle-${run.id}`"
           @click="toggle(run.id)"
@@ -225,10 +235,15 @@ const attentionText = computed(() => phrasing.value.t('flow.history.stopped', { 
         :data-testid="`flow-run-steps-${run.id}`"
       >
         <li
-          v-for="(entry, index) in run.log"
+          v-for="(line, index) in historyLines(run.log, { steps, catalog, p: phrasing })"
           :key="index"
         >
-          {{ describeLog(entry, steps, catalog, phrasing) }}
+          {{ line.text }}
+          <HelpMarkdown
+            v-if="line.answer"
+            :text="line.answer"
+            @go="router.push($event)"
+          />
         </li>
       </ul>
     </div>

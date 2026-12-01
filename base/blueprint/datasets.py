@@ -39,7 +39,7 @@ from base.blueprint.photos import load_image
 FORMULA_STARTS = ("=", "+", "-", "@", "\t", "\r")
 PRODUCT_IMAGES = ("inventory.product.set_image", "inventory.product.upload_image")
 SERVICE_IMAGES = ("service.service.set_image", "service.service.upload_image")
-CATEGORY_MISSING = _("«%(row)s»: the category «%(category)s» is not there, so it was left without it.")
+CATEGORY_MISSING = _("“%(row)s”: the category “%(category)s” is not there, so it was left without it.")
 
 
 def app_label(app: str) -> str:
@@ -206,7 +206,7 @@ def _service_category_load(ctx: OperationContext, rows: list[dict], loaded: Load
 
 
 SERVICE_FIELDS = (
-    "tax_category_key", "pricing_type", "price", "min_price", "max_price", "cost", "duration_minutes", "buffer_before",
+    "tax_category_key", "pricing_type", "price", "min_price", "max_price", "cost", "duration_minutes",
     "buffer_after", "max_capacity", "description", "short_description", "is_bookable", "requires_confirmation",
     "allow_online_booking", "sort_order", "is_featured", "sku", "barcode", "notes",
 )  # fmt: skip
@@ -305,18 +305,18 @@ def _customer_rows(ctx: OperationContext) -> list[dict]:
     ]
 
 
-def _customer_identity(name: str, phone: str, email: str) -> str:
+def customer_identity(name: str, phone: str, email: str) -> str:
     return f"{natural_key(name)}\x00{phone.strip()}\x00{natural_key(email)}"
 
 
 def _customer_load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> None:
-    existing = {_customer_identity(row.name, row.phone, row.email) for row in pages(ctx, "customer.customer.list")}
+    existing = {customer_identity(row.name, row.phone, row.email) for row in pages(ctx, "customer.customer.list")}
     fresh = []
     for row in rows:
         values = {name: text_of(row, name) for name in CUSTOMER_FIELDS}
         if not values["name"]:
             loaded.refuse("", str(NO_NAME))
-        elif _customer_identity(values["name"], values["phone"], values["email"]) in existing:
+        elif customer_identity(values["name"], values["phone"], values["email"]) in existing:
             loaded.already += 1
         else:
             fresh.append(values)
@@ -340,6 +340,7 @@ def _customer_load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> N
 PLATFORM_DATASETS: tuple[Dataset, ...] = (
     Dataset(
         key="inventory.category",
+        models=("Category",),
         label=pgettext_lazy("blueprint dataset", "Product categories"),
         rows=_inventory_category_rows,
         ids=ids_of("inventory.category.list"),
@@ -349,6 +350,7 @@ PLATFORM_DATASETS: tuple[Dataset, ...] = (
     ),
     Dataset(
         key="inventory.product",
+        models=("Product", "ProductCategory"),
         label=pgettext_lazy("blueprint dataset", "Products"),
         rows=_inventory_product_rows,
         ids=ids_of("inventory.product.list"),
@@ -359,6 +361,7 @@ PLATFORM_DATASETS: tuple[Dataset, ...] = (
     ),
     Dataset(
         key="service.category",
+        models=("Category",),
         label=pgettext_lazy("blueprint dataset", "Service categories"),
         rows=_service_category_rows,
         ids=ids_of("service.category.list"),
@@ -368,6 +371,7 @@ PLATFORM_DATASETS: tuple[Dataset, ...] = (
     ),
     Dataset(
         key="service.service",
+        models=("Service",),
         label=pgettext_lazy("blueprint dataset", "Services"),
         rows=_service_rows,
         ids=ids_of("service.service.list"),
@@ -378,6 +382,7 @@ PLATFORM_DATASETS: tuple[Dataset, ...] = (
     ),
     Dataset(
         key="table.zone",
+        models=("Zone",),
         label=pgettext_lazy("blueprint dataset", "Zones"),
         rows=_zone_rows,
         ids=ids_of("table.zone.list"),
@@ -387,6 +392,7 @@ PLATFORM_DATASETS: tuple[Dataset, ...] = (
     ),
     Dataset(
         key="table.table",
+        models=("Table",),
         label=pgettext_lazy("blueprint dataset", "Tables"),
         rows=_table_rows,
         ids=ids_of("table.table.list"),
@@ -396,6 +402,7 @@ PLATFORM_DATASETS: tuple[Dataset, ...] = (
     ),
     Dataset(
         key="customer.customer",
+        models=("Customer",),
         label=pgettext_lazy("blueprint dataset", "Customers"),
         rows=_customer_rows,
         ids=ids_of("customer.customer.list"),

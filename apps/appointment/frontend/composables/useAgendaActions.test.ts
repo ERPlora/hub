@@ -4,7 +4,7 @@
 // «Book anyway» first. A refusal is told on the page, never swallowed.
 import { describe, expect, it, vi } from 'vitest';
 
-import type { AppointmentRow } from '../operations';
+import type { AppointmentRow } from '../operations/appointments';
 import { mountComposable, settle } from '../__tests__/mount-appointment';
 import { type AgendaActions, useAgendaActions } from './useAgendaActions';
 

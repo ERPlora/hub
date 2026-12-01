@@ -9,7 +9,7 @@ import { AllergenRow } from '@erplora/ui/components';
 import { IonButton } from '@ionic/vue';
 import { computed, watch } from 'vue';
 
-import type { ProductOut } from '../../../../inventory/frontend/operations';
+import type { ProductOut } from '../../../../inventory/frontend/operations/products';
 import type { TargetGroupOut } from '../../../../modifier/frontend/operations';
 import { useSheetChoice } from '../../composables/pos/useSheetChoice';
 import { useLocale, useT } from '../../composables/useT';

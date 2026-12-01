@@ -3,7 +3,8 @@
 // SALE-F39): Sales mounts it by this file's name and its contract (lib/checkout/steps.ts of Sales), so renaming it or
 // changing its props, its `update:added` or its `afterCharge` breaks the charge. With tips on, «No tip», the payment
 // method's three suggestions with the tip each comes to (the server works them out on the check's total before
-// discounts) and, if the settings allow it, «Other amount» in the platform's money field. Once the sale is charged it
+// discounts) and, if the settings allow it, «Other amount» in the platform's money field. It is `ready` once they are
+// read (or cannot be), so the sheet paints it whole with its tenders. Once the sale is charged it
 // records the tip with that sale and the payment that charged it, under the charge's attempt key and that payment's
 // position: a retry records it once.
 import { InlineFeedback, MoneyInput, moneyFieldText, parseMoney } from '@erplora/ui/components';
@@ -14,12 +15,12 @@ import { computed, shallowRef, watch } from 'vue';
 import { useLocale, useT } from '../../../sale/frontend/composables/useT';
 import type { Added, StepProps } from '../../../sale/frontend/lib/checkout/steps';
 import { formatMoney, useBusinessMoney } from '../../../sale/frontend/lib/format';
-import type { SaleOut } from '../../../sale/frontend/operations';
+import type { SaleOut } from '../../../sale/frontend/operations/sales';
 import { afterMethod, type Choice, opening, type Rechosen } from '../lib/choice';
 import type { SuggestedTip, SuggestionOut } from '../operations';
 
 const props = defineProps<StepProps>();
-const emit = defineEmits<{ 'update:added': [added: Added] }>();
+const emit = defineEmits<{ 'update:added': [added: Added]; ready: [] }>();
 
 const t = useT();
 const locale = useLocale();
@@ -31,6 +32,7 @@ const fresh = computed<SuggestionOut | undefined>(() => (read.status.value === '
 const offered = computed(() => read.data.value);
 const shown = computed(() => offered.value?.enabled !== false);
 const loading = computed(() => offered.value === undefined && !read.error.value);
+watch(loading, (now) => !now && emit('ready'), { immediate: true });
 
 const choice = shallowRef<Choice>({ kind: 'none' });
 const customText = shallowRef('');

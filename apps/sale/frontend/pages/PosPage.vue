@@ -15,9 +15,9 @@
 // opened is said in its place (`useLinkedCheck`).
 // Nothing about money is decided here.
 import type { AllergenCode } from '@erplora/ui/components';
-import { type OutputOf, useCommand, useLive } from '@erplora/ui/sdk';
+import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, toast, toastError, toastSuccess, toastWarning, useSession } from '@erplora/ui/shell';
-import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue';
+import { computed, onMounted, shallowRef, useTemplateRef, watch } from 'vue';
 
 import CustomerSearch, { type CustomerSnapshot, snapshotOf } from '../../../customer/frontend/components/CustomerSearch.vue';
 import CheckoutSheet from '../components/checkout/CheckoutSheet.vue';
@@ -44,18 +44,23 @@ import { shortTime } from '../components/pos/till';
 import VoidLineSheet from '../components/pos/VoidLineSheet.vue';
 import { useAppOn } from '../composables/pos/useAppOn';
 import { useCheckStaff } from '../composables/pos/useCheckStaff';
+import { useCheckTable } from '../composables/pos/useCheckTable';
 import { useDrawerFocus } from '../composables/pos/useDrawerFocus';
 import { useLinkedCheck } from '../composables/pos/useLinkedCheck';
 import { useStaffNames } from '../composables/pos/useStaffNames';
 import { useSystemBack } from '../composables/pos/useSystemBack';
 import { type OpenLine, useTill, type WriteResult } from '../composables/pos/useTill';
+import { useTillLayout } from '../composables/pos/useTillLayout';
+import { useWordsOf } from '../composables/pos/useWordsOf';
 import { useLocale, useT } from '../composables/useT';
 import type { SaleComboOut } from '../../../combo/frontend/operations';
-import type { ProductOut } from '../../../inventory/frontend/operations';
+import type { ProductOut } from '../../../inventory/frontend/operations/products';
 import type { TargetGroupOut } from '../../../modifier/frontend/operations';
-import type { ServiceSaleOut } from '../../../service/frontend/operations';
-import type { ComboChoiceIn, OrderLineOut, OrderOut, OrderRow, PreviewOut, SaleOut } from '../operations';
-import { refusal } from '../lib/refusal';
+import type { ServiceSaleOut } from '../../../service/frontend/operations/catalog';
+import type { PreviewOut } from '../operations/checkout';
+import type { ComboChoiceIn } from '../operations/lines';
+import type { OrderLineOut, OrderOut, OrderRow } from '../operations/orders';
+import type { SaleOut } from '../operations/sales';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('sale');
@@ -152,11 +157,7 @@ const link = useCommand('customer.order.link');
 const linkOf = useCommand('customer.order.customer');
 const cardOf = useCommand('customer.customer.detail');
 
-/** The words of a refusal; the screen's own sentence (`fallbackKey`) when nobody worded it. */
-function wordsOf(error: unknown, fallbackKey: string): string {
-  const fallback = t(fallbackKey);
-  return refusal(error, fallback)?.message ?? fallback;
-}
+const wordsOf = useWordsOf();
 
 async function linkCustomer(orderId: string, snapshot: CustomerSnapshot | null): Promise<void> {
   try {
@@ -352,39 +353,14 @@ const voidLine = (reason: string) =>
   );
 
 // ── The table of the check (SALE-F19; Tables' operations only) ───────────────────────────────────
-type TableCheck = OutputOf<'table.session.by_order'>['rows'][number];
-
-/** «Choose table» is offered: Tables on in this business, and the right to see its tables and to seat. */
-const tablesOn = computed(
-  () =>
-    !!session.me.value?.apps.some((app) => app.label === 'table' && app.state === 'on') &&
-    session.can('table.view_table') &&
-    session.can('table.add_session'),
-);
-/** The check's table is followed: Tables offered, the right to see its table checks, and a check. */
-const followsTable = computed(() => tablesOn.value && session.can('table.view_session') && !!till.orderId.value);
-const tableSeat = shallowRef<TableCheck | null>(null);
-const tableParked = shallowRef<TableCheck | null>(null);
-const seatOfCheck = computed(() => (followsTable.value ? tableSeat.value : null));
-const parkedOfCheck = computed(() => (followsTable.value ? tableParked.value : null));
-const choosingTable = shallowRef(false);
-
-watch(
-  () => till.orderId.value,
-  () => {
-    tableSeat.value = null;
-    tableParked.value = null;
+// A check Tables opened for the table goes on the till with the customer already chosen.
+const { tablesOn, followsTable, tableSeat, tableParked, seatOfCheck, parkedOfCheck, choosingTable, onSeated } = useCheckTable({
+  orderId: till.orderId,
+  open: (id) => {
+    till.resume(id);
+    if (customer.value) void linkCustomer(id, customer.value);
   },
-);
-
-/** Seated: a check Tables opened for the table (there was none on screen) goes on the till, with the
- *  customer already chosen; the check on screen stays, retitled by Tables. */
-function onSeated(check: { order_id: string | null }): void {
-  const id = check.order_id;
-  if (!id || id === till.orderId.value) return;
-  till.resume(id);
-  if (customer.value) void linkCustomer(id, customer.value);
-}
+});
 
 // ── Who serves ───────────────────────────────────────────────────────────────────────────────────
 const picking = shallowRef<{ mode: 'check' } | { mode: 'line'; line: OrderLineOut } | null>(null);
@@ -539,15 +515,8 @@ function toggleMark(line: OrderLineOut): void {
 const prebillOpen = shallowRef(false);
 
 // ── Layout: the phone's drawer and its button ────────────────────────────────────────────────────
-const PHONE = '(max-width: 820px), (max-height: 500px)';
-/** The till's own width under which the catalogue and the check no longer fit side by side (the docked assistant
- *  takes up to 420px of a tablet). Without it, the narrowest two-column till is a 992px
- *  window with the side menu, about 720px. */
-const NARROW_TILL = 700;
-const phoneWindow = shallowRef(false);
-const narrowTill = shallowRef(false);
-const phone = computed(() => phoneWindow.value || narrowTill.value);
 const tillBox = useTemplateRef<HTMLElement>('tillBox');
+const { phone } = useTillLayout(tillBox);
 const cartOpen = shallowRef(false);
 /** On a phone the open cart is a modal dialog over the till: focus inside, trapped, back to the button. */
 const drawerOpen = computed(() => phone.value && cartOpen.value);
@@ -555,19 +524,6 @@ const drawer = useTemplateRef<HTMLElement>('drawer');
 const fab = useTemplateRef<{ $el: HTMLElement }>('fab');
 const drawerFocus = useDrawerFocus({ container: drawer, open: cartOpen, enabled: phone, returnTo: () => fab.value?.$el });
 useSystemBack(drawerOpen, () => (cartOpen.value = false));
-let media: MediaQueryList | undefined;
-const onMedia = () => (phoneWindow.value = !!media?.matches);
-const resize =
-  typeof ResizeObserver === 'undefined'
-    ? undefined
-    : new ResizeObserver((entries) => {
-        const width = entries.at(-1)?.contentRect.width;
-        if (width) narrowTill.value = width < NARROW_TILL;
-      });
-watch(tillBox, (box) => {
-  resize?.disconnect();
-  if (box) resize?.observe(box);
-});
 
 const itemCount = computed(() =>
   Math.round(lines.value.reduce((sum, line) => sum + (line.unit === 'ud' ? Number(line.quantity) : 1), 0)),
@@ -575,14 +531,7 @@ const itemCount = computed(() =>
 const total = computed(() => (lines.value.length ? preview.value?.total : 0));
 
 onMounted(() => {
-  media = typeof window.matchMedia === 'function' ? window.matchMedia(PHONE) : undefined;
-  onMedia();
-  media?.addEventListener('change', onMedia);
   if (till.orderId.value) void loadCustomer(till.orderId.value);
-});
-onBeforeUnmount(() => {
-  media?.removeEventListener('change', onMedia);
-  resize?.disconnect();
 });
 </script>
 

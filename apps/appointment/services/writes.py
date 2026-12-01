@@ -3,6 +3,7 @@ overlap check and the booking of one appointment with its number.
 """
 
 import datetime as dt
+from dataclasses import replace
 from uuid import UUID
 
 from django.db.models import F
@@ -17,7 +18,7 @@ from apps.appointment.models.numbering import Counter
 from apps.appointment.models.series import Recurring
 from apps.appointment.models.settings import Settings
 from apps.appointment.queries.access import by_person, may_book_for
-from apps.appointment.queries.agenda import conflicts_of, load_agenda, verdict_message
+from apps.appointment.queries.agenda import agenda_for, conflicts_of, verdict_message
 from apps.appointment.queries.booking import check_member, lines_for, resolve_services
 from apps.appointment.queries.business import now, today
 from apps.appointment.queries.reads import CUSTOMER_SOURCES
@@ -191,23 +192,19 @@ def _judge(  # noqa: PLR0913
     *,
     customer: bool,
     confirm_overlap: bool,
-    exclude: tuple = (),
+    margin: int = 0,
     agenda: engine.Agenda | None = None,
 ) -> engine.Agenda:
     """Refuses ``[start, end)`` with its reason (409), or asks to confirm an overlap; returns the agenda read.
 
     ``customer``: judged by the customer's rules; a caller who is not a person always is (``by_person``).
+    ``margin``: the minutes its services keep the professional after it (``margin_of``). ``agenda``: the one already
+    read (a batch, or a move that leaves its own appointment out); else the one of the days it touches.
     """
     customer = customer or not by_person(ctx)
-    zone = business_zone()
     if agenda is None:
-        agenda = load_agenda(
-            ctx,
-            member,
-            engine.wall(start, zone).date(),
-            engine.wall(end, zone).date(),
-            exclude=exclude,
-        )
+        agenda = agenda_for(ctx, member, start, end)
+    agenda = replace(agenda, margin=margin)
     code = engine.verdict(agenda, start, end, now=now(), customer=customer)
     if code:
         _refuse(code)

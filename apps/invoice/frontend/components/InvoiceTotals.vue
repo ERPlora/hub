@@ -11,7 +11,7 @@ import { formatMoney, moneyOf } from '../lib/format';
 import { taxRows } from '../lib/invoice';
 import { withholdingOf } from '../lib/withholding';
 import type { WithholdingOut } from '../invoice-withholding';
-import type { InvoiceOut } from '../operations';
+import type { InvoiceOut } from '../operations/invoices';
 
 const props = defineProps<{
   invoice: Pick<InvoiceOut, 'tax_breakdown' | 'base_amount' | 'tax_amount' | 'total_amount' | 'currency' | 'currency_decimals'> & WithholdingOut;

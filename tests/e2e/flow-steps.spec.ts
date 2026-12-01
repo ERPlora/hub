@@ -149,7 +149,7 @@ for (const viewport of VIEWPORTS) {
       await expect(calling).toContainText('Calling localhost…');
       workerCalls(callId);
       const blocked = await openRun(page, 'Stopped by an error');
-      await expect(blocked).toContainText('«localhost» is inside a private network, so it was not called.');
+      await expect(blocked).toContainText('“localhost” is inside a private network, so it was not called.');
       await expect(blocked).toContainText('Use the public address of the other system');
       expect(await page.content(), 'the secret never reaches the page').not.toContain('sk_test_e2e_never_shown');
       const detail = await api<{ steps: unknown[] }>(context, A, 'GET', `/flow/flows/detail?id=${callId}`);

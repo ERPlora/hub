@@ -7,7 +7,9 @@
 // keeps its words wherever two lines of them fit, as it always read there; and the charge sheet opened from there
 // shows its whole cash keypad above its foot as soon as it opens (375x667: the last row peeked half under «Charge»;
 // 320x568: three rows lay under it), with the words of a total still loading clear of the title on the lowest phone,
-// where the figure shares the title's row. «Current order» leaves the same things in reach, plus its tabs and «Send
+// where the figure shares the title's row, and with no «Tip» row in a business that does not ask for a tip, however
+// long the tips take (hub#2783: «Loading the tips…» put the lowest keys under «Charge» at 360x640). «Current order»
+// leaves the same things in reach, plus its tabs and «Send
 // order» (hub#787: where it was too low its send bar ate all that scrolled, and with it the tabs and the lines), and so
 // does a low side column: «Send order» stays pinned while it leaves room for the tabs and a line, and scrolls with them
 // where it does not. A tablet and a desktop with room keep what they had. Tables and Kitchen are on (their button and
@@ -15,8 +17,9 @@
 // after it.
 import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, capture, login, settled, shown, untilStill } from './helpers';
+import { A, api, capture, login, settled, shown, turnOffTurnedOn, turnOnMissing, untilStill } from './helpers';
 import { createProduct, type Product } from './inventory-helpers';
+import { QUIET_MS, watchLiveStreams } from './live-streams';
 import { cleanTill, drawerOff, fingerOn, openTillCart, stamp, tillIn, tillIsPhone } from './sale-helpers';
 
 const KEY = 'FIX-HUB-630-CART-PHONE';
@@ -387,19 +390,19 @@ for (const { name, lang, locale } of LANGUAGES) {
 }
 
 for (const { name, lang, locale } of LANGUAGES) {
-  // A marked line: the total of the whole check is already followed by the till, the total of a part has no earlier
-  // answer to show while the new one is held back (and it is what a real part charge shows on a slow network).
+  // A marked line, charged before the server has valued it, as on a slow network: the till asks for the total of the
+  // marked lines as soon as one is marked (the same read the sheet makes, so the sheet shows the till's answer), and
+  // the total of the whole check it already follows.
   test(`SALE-F01: in ${name}, at 320x568 the sheet's total still being worked out stays between its title and «Close»`, async ({ browser }) => {
     const { context, page } = await tillWithALine(browser, locale, lang);
     const line = shown(page).locator('[data-testid^=pos-line-]').filter({ hasText: product.name }).first();
     await shown(page).locator(`[data-testid=pos-product-${other.id}]`).click();
     await expect(shown(page).locator('[data-testid^=pos-line-]').filter({ hasText: other.name }).first()).toBeAttached();
+    // From the mark on, a stream the till or the sheet asks for never answers.
+    await page.route('**/api/live**', () => {});
     await line.locator('[data-testid$=-mark]').click();
     await page.setViewportSize({ width: 320, height: 568 });
     await openDrawer(page);
-
-    // The stream the opening sheet asks for never answers.
-    await page.route('**/api/live**', () => {});
     await shown(page).locator('[data-testid=pos-charge]').click({ timeout: 5_000 });
     const sheet = page.locator('[data-testid=sale-checkout-modal]');
     await expect(sheet.locator('.pay-total__loading')).toBeVisible();
@@ -417,3 +420,48 @@ for (const { name, lang, locale } of LANGUAGES) {
     await context.close();
   });
 }
+
+test.describe('SALE-F39: a business with Tips on that does not ask for a tip at the charge', () => {
+  const turnedOn: string[] = [];
+  let asked = false;
+
+  test.beforeAll(async ({ browser }) => {
+    const context = await browser.newContext({ baseURL: A });
+    await login(await context.newPage(), A, '/sale/pos');
+    await turnOnMissing(context, A, ['tip'], turnedOn);
+    asked = (await api<{ enabled: boolean }>(context, A, 'GET', '/tip/settings')).data.enabled;
+    await api(context, A, 'POST', '/tip/settings', { enabled: false });
+    await context.close();
+  });
+
+  test.afterAll(async ({ browser }) => {
+    const context = await browser.newContext({ baseURL: A });
+    await login(await context.newPage(), A, '/sale/pos');
+    await api(context, A, 'POST', '/tip/settings', { enabled: asked });
+    await turnOffTurnedOn(context, A, turnedOn);
+    await context.close();
+  });
+
+  test('at 360x640 the sheet opens without a «Tip» row and its keypad whole: it never reads the tips', async ({ browser }) => {
+    const where = 'en 360x640, no tip asked';
+    const { context, page } = await tillWithALine(browser, 'en-US', 'en');
+    const streams = await watchLiveStreams(page);
+    await page.setViewportSize({ width: 360, height: 640 });
+    await openDrawer(page);
+    await shown(page).locator('[data-testid=pos-charge]').click({ timeout: 5_000 });
+    const sheet = page.locator('[data-testid=sale-checkout-modal]');
+    await expect(sheet.locator('[data-testid=sale-checkout-keypad]')).toBeVisible();
+    // The sheet has its steps once a stream has answered them and no other has opened for a while after: a step that
+    // reads what it shows has asked for it by then (on main the tips were asked, and «Loading the tips…» pushed the
+    // lowest keys under «Charge» for as long as they took).
+    const stepsRead = () => streams.some((stream) => stream.ops.includes('sale.checkout.steps') && stream.answered.size === stream.ops.length);
+    await expect.poll(() => stepsRead() && Date.now() - (streams.at(-1)?.at ?? 0) > QUIET_MS, `the steps read at ${where}`).toBe(true);
+    await settled(page);
+    const tipsRead = streams.filter((stream) => stream.ops.includes('tip.suggestion.get')).length;
+    await expect(sheet.locator('[data-testid=tip-step]'), `no «Tip» row at ${where}`).toHaveCount(0);
+    await keysAboveFoot(sheet, where);
+    expect(tipsRead, `the sheet does not read the tips at ${where}`).toBe(0);
+    await capture(page, `${KEY}-en-sheet-no-tip-360x640`);
+    await context.close();
+  });
+});

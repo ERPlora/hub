@@ -7,7 +7,8 @@ import { AppPage } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
-import type { AliasOut, CategoryRowOut } from '../operations';
+import type { AliasOut } from '../operations/aliases';
+import type { CategoryRowOut } from '../operations/categories';
 import { withFirstEntries } from '../../../../base/frontend/__tests__/app-menu';
 import {
   BYE,

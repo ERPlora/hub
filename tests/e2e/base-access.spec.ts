@@ -2,7 +2,7 @@
 // The way in of a business on the Free plan (one device at a time), two people and two browsers: the owner enters with
 // their erplora.com account on a first device (A), names themselves (the side menu takes the name at once) and chooses
 // a PIN in «My profile», names the device in Settings and sees it in use in System › «Usage and plan»; the employee enters with theirs on a till (B), which asks them to create their PIN and ends A's
-// session (the plan covers one device). On B: sign out (the PIN pad), a wrong and a right PIN, a badge, «Switch user»
+// session (the plan covers one device) once they enter anyway. On B: sign out (the PIN pad), a wrong and a right PIN, a badge, «Switch user»
 // over the screen in use, the idle lock, a session that ends, removing the unused device and the one in hand. Fresh
 // accounts signed up on the SaaS's screens and a business created through its API, as the panel creates it
 // (base-session-revoke.spec.ts).
@@ -12,7 +12,7 @@ import { createHmac } from 'node:crypto';
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { pressPin, userMenu } from './access-door';
-import { api, capture, collectProblems, horizontalOverflow, login, MY_APPS_DOOR, psql, SAAS, shot, shown, THREE_SIZES as SIZES, turnOn, untilStill } from './helpers';
+import { api, capture, collectProblems, horizontalOverflow, login, MY_APPS_DOOR, psql, SAAS, settled, shot, shown, THREE_SIZES as SIZES, turnOn, untilStill } from './helpers';
 import { businessOnSaas, joinsAsEmployee, type SaasBusiness, type SaasOwner, signUpOnSaas } from './saas-owner';
 import { cleanSales } from './sale-helpers';
 import { STACK } from './stack';
@@ -41,12 +41,14 @@ async function businessOf(owner: Person): Promise<Business> {
 }
 
 /**
- * `ready` at each size and a capture once nothing moves (a page pushed over another slides
- * in for half a second: mid-way, the screen it leaves shows at its edge); back at 1440 after.
+ * `ready` at each size once the page has settled at it (right after a resize the side menu keeps the previous size's
+ * place for a frame or two, and the page beside it is narrower), and a capture once nothing moves (a page pushed over
+ * another slides in for half a second: mid-way, the screen it leaves shows at its edge); back at 1440 after.
  */
 async function atEverySize(page: Page, key: string, ready: () => Promise<void>): Promise<void> {
   for (const { label, width, height } of SIZES) {
     await page.setViewportSize({ width, height });
+    await settled(page);
     await ready();
     await untilStill(page);
     await page.screenshot({ path: shot(`APP-BASE-3-${key}-${label}`), fullPage: true });
@@ -283,6 +285,9 @@ test('the employee enters on a till, creates their PIN there, and the first devi
     if (response.status() >= 400) refused.push(`${response.status()} ${response.request().method()} ${new URL(response.url()).pathname}`);
   });
   await till.goto(`${origin}/`);
+  // One device at a time: before entering, the till asks, naming the first device (BASE-F57), and the employee enters.
+  await expect(till.getByTestId('entry-hold')).toContainText('Another device will be signed out', { timeout: SAAS_STEP });
+  await till.getByTestId('entry-hold-submit').click();
   await expect(till).toHaveURL(`${origin}/pin/setup?next=%2F`, { timeout: SAAS_STEP });
   await expect(shown(till).getByTestId('pin-setup-step')).toHaveText('Choose a 4-digit PIN');
   await atEverySize(till, 'BASE-G54', async () => {

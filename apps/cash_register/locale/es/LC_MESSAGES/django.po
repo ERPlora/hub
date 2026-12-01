@@ -397,11 +397,11 @@ msgctxt "cash report"
 msgid "%(app)s with other payment methods"
 msgstr "%(app)s con otras formas de pago"
 
-#. Translators: %(app)s is the name of the app that records these lines in the drawer: Tips («Propinas pagadas»).
+#. Translators: %(app)s is the name of the app that records these lines in the drawer: Tips («Pago de Propinas»).
 #, python-format
 msgctxt "cash report"
 msgid "%(app)s paid out"
-msgstr "%(app)s pagadas"
+msgstr "Pago de %(app)s"
 
 msgid "View sessions, settings, drawers and currency"
 msgstr "Ver las sesiones, los ajustes, los cajones y la moneda"
@@ -435,3 +435,6 @@ msgstr "Cambiar los ajustes y los cajones"
 
 msgid "No receipt printer takes this report: open the session to print it on this device."
 msgstr "Ninguna impresora de recibos recibe este informe: abre la sesión para imprimirlo en este dispositivo."
+
+msgid "Drawers"
+msgstr "Cajones"

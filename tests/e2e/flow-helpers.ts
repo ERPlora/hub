@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process';
 
 import { type Browser, type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
 
+import { type CatalogShape, catalogNames, internalCodesIn, internalCodesInValues } from '../../apps/flow/frontend/__tests__/internal-codes';
 import { A, api, type Credentials, HUB_DIR, login, OWNER, psql, saveSessionForTheSweep, shown } from './helpers';
 import { settledCapture } from './screen';
 import { toastSaying } from './toast-helpers';
@@ -62,6 +63,17 @@ export async function manualFlow(context: BrowserContext, name: string, steps: u
   if (grants.length) expect((await api(context, A, 'POST', '/flow/flows/grant', { id, operations: grants })).status).toBe(200);
   expect((await api(context, A, 'POST', '/flow/flows/set_enabled', { id, enabled: true })).status).toBe(200);
   return id;
+}
+
+/** A new manual automation of `stage.name` that creates the task `title` but was granted nothing, open in its editor
+ *  and run with «Run now»: the run stops for the missing permission. Its id. */
+export async function runWithoutPermission(stage: { context: BrowserContext; page: Page; name: string }, title: string): Promise<string> {
+  const step = { id: 's1', kind: 'command', operation: 'task.task.create', params: { title } };
+  const flowId = await manualFlow(stage.context, stage.name, [step], []);
+  await stage.page.goto(`${A}/flow/automations/${flowId}`);
+  await shown(stage.page).locator('[data-testid=flow-editor-run]').click();
+  await confirmDialog(stage.page, 'Run it now?');
+  return flowId;
 }
 
 /** A manual automation made with `steps` (granted `grants`) and run by hand until it asks: its question waits in
@@ -201,4 +213,20 @@ export async function questionSays(stage: { context: BrowserContext; page: Page;
 
   await card.locator('[data-testid^=flow-question-reject-]').click();
   await expect(card).toHaveCount(0);
+}
+
+/** Fails if what the owner sees on Automations — the page shown and a dialog or a list open over it, their text and
+ *  what their fields hold — shows an internal code instead of its words: the name of an operation or an event of this
+ *  business's catalog, the path of a datum, the id of a step, a name in snake case or the values of a closed list (or a
+ *  yes or a no) as they are kept (`internalCodesIn`, `internalCodesInValues`). */
+export async function expectInWords(page: Page, context: BrowserContext): Promise<void> {
+  const catalog = await api<CatalogShape>(context, A, 'GET', '/flow/catalog');
+  expect(catalog.status, JSON.stringify(catalog.data)).toBe(200);
+  const names = catalogNames(catalog.data);
+  const overlays = page.locator('ion-modal:not(.overlay-hidden), ion-popover:not(.overlay-hidden)');
+  const texts = [await shown(page).innerText(), ...(await overlays.allInnerTexts())];
+  const held = async (box: Locator): Promise<string[]> =>
+    box.locator('input:visible, textarea:visible').evaluateAll((fields) => fields.map((field) => (field as HTMLInputElement).value));
+  const values = [...(await held(shown(page))), ...(await held(overlays))];
+  expect([...internalCodesIn(texts.join('\n'), names), ...internalCodesInValues(values, names)]).toEqual([]);
 }

@@ -6,7 +6,7 @@
 // booked and skipped). «Edit repeating appointment»: the change applies from a date on («From») — the
 // panel says how many booked appointments it reaches and how many charged ones it leaves alone — and
 // «Save from this occurrence on» sends only what changed.
-import { type ComboOption, DateField, FormModal, TimeField } from '@erplora/ui/components';
+import { type ComboOption, DateField, FormModal, isoTime, TimeField } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -16,7 +16,7 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 import CustomerSearch, { type CustomerSnapshot } from '../../../customer/frontend/components/CustomerSearch.vue';
 import { useT } from '../composables/useT';
 import { ownTerms, type ServiceFacts } from '../lib/pickers';
-import type { Frequency, MaterializeOut, RecurringCreateIn, RecurringOut, RecurringUpdatedOut, RecurringUpdateIn } from '../operations';
+import type { Frequency, MaterializeOut, RecurringCreateIn, RecurringOut, RecurringUpdatedOut, RecurringUpdateIn } from '../operations/series';
 import SeriesScopeHint from './SeriesScopeHint.vue';
 import ServicesField from './ServicesField.vue';
 import StaffField from './StaffField.vue';
@@ -74,7 +74,6 @@ const ready = computed(
     (editing.value || (!!customer.value && services.value.length > 0 && !!staff.value && !!startDate.value)) && !!time.value,
 );
 
-const hhmm = (value: string): string => value.slice(0, 5);
 const whole = (value: string): number | null => (/^\d+$/.test(value.trim()) ? Number(value.trim()) : null);
 
 function reset(): void {
@@ -91,7 +90,7 @@ function reset(): void {
     weekday.value = series.day_of_week;
     startDate.value = series.start_date;
     from.value = props.fromDate ?? (series.start_date > props.businessToday ? series.start_date : props.businessToday);
-    time.value = hhmm(series.time);
+    time.value = isoTime(series.time);
     minutes.value = String(series.duration_minutes);
     openedMinutes.value = minutes.value;
     endDate.value = series.end_date ?? '';
@@ -151,7 +150,7 @@ function newSeries(): RecurringCreateIn {
     staff_id: staff.value?.id ?? null,
     frequency: frequency.value,
     start_date: startDate.value,
-    time: hhmm(time.value),
+    time: isoTime(time.value),
   };
   if (weekly.value && weekday.value !== null) out.day_of_week = weekday.value;
   if (minutesTouched.value && whole(minutes.value)) out.duration_minutes = whole(minutes.value);
@@ -164,7 +163,7 @@ function changes(series: RecurringOut): RecurringUpdateIn {
   const out: RecurringUpdateIn = { id: series.id, from_date: from.value || props.businessToday };
   if (frequency.value !== series.frequency) out.frequency = frequency.value;
   if (weekly.value && weekday.value !== series.day_of_week && weekday.value !== null) out.day_of_week = weekday.value;
-  if (hhmm(time.value) !== hhmm(series.time)) out.time = hhmm(time.value);
+  if (isoTime(time.value) !== isoTime(series.time)) out.time = isoTime(time.value);
   if (whole(minutes.value) && whole(minutes.value) !== series.duration_minutes) out.duration_minutes = whole(minutes.value);
   if (staff.value && staff.value.id !== series.staff_id) out.staff_id = staff.value.id;
   if (serviceIds.value.join() !== series.services.map((line) => line.service_id).join()) {

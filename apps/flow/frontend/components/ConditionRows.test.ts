@@ -60,11 +60,16 @@ describe('ConditionRows', () => {
       asked += 1;
       return 'input.customer_id';
     });
+    const insert = s.find('cond-insert-0');
+    expect([insert.text(), insert.attributes('aria-label'), insert.attributes('title')]).toEqual(['', 'Insert data', 'Insert data']);
     await click(s.el('cond-insert-0'));
     expect(asked).toBe(1);
     expect(s.emitted().at(-1)).toEqual({ 'input.total': { gte: 'input.customer_id' } });
     expect(s.find('cond-pill-0').text()).toContain('Customer');
     expect(s.wrapper.find('[data-testid="cond-value-0"]').exists()).toBe(false);
+    const unpill = s.find('cond-unpill-0');
+    expect(unpill.attributes('title')).toBeDefined();
+    expect(unpill.attributes('title')).toBe(unpill.attributes('aria-label'));
     await click(s.el('cond-unpill-0'));
     expect(s.emitted().at(-1)).toEqual({ 'input.total': { gte: '' } });
     expect(s.wrapper.find('[data-testid="cond-value-0"]').exists()).toBe(true);
@@ -94,6 +99,28 @@ describe('ConditionRows', () => {
     expect(m.find('cond-value-0').element.tagName).toBe('ION-INPUT');
     await ionValue(m.find('cond-path-0').element, 'steps.s1.approved');
     expect(emitted().at(-1)).toEqual({ 'steps.s1.approved': { eq: true } });
+  });
+
+  // FLOW-F36: «Fill the gap when a customer cancels» comes with «By customer · equal to · Yes» set by Appointments; the
+  // event's yes-or-no data are known by their value or by a real event's example, as there is no catalog of them.
+  it('a yes-or-no datum of the event is compared with Yes or No, chosen, never the text «true»', async () => {
+    const lockedBy = { app: 'Citas', paths: ['input.by_customer'] };
+    const m = await mountFlow(ConditionRows, {
+      locale: 'es',
+      props: { modelValue: { 'input.by_customer': { eq: true } }, choices: [], steps: [], catalog: null, testid: 'cond', lockedBy },
+    });
+    const value = m.find('cond-value-0');
+    expect(value.element.tagName).toBe('ION-SELECT');
+    expect(value.findAll('ion-select-option').map((option) => option.text())).toEqual(['Sí', 'No']);
+    await ionValue(value.element, 'false');
+    expect((m.wrapper.emitted('update:modelValue') ?? []).map(([emitted]) => emitted).at(-1)).toEqual({ 'input.by_customer': { eq: false } });
+    const sampled = await mountFlow(ConditionRows, {
+      props: { modelValue: {}, choices: [{ path: 'input.by_customer', group: 'input', example: false }], steps: [], catalog: null, testid: 'cond' },
+    });
+    await click(sampled.find('cond-add').element);
+    await ionValue(sampled.find('cond-path-0').element, 'input.by_customer');
+    expect(sampled.find('cond-value-0').element.tagName).toBe('ION-SELECT');
+    expect((sampled.wrapper.emitted('update:modelValue') ?? []).map(([emitted]) => emitted).at(-1)).toEqual({ 'input.by_customer': { eq: true } });
   });
 });
 

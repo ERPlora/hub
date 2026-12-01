@@ -9,7 +9,8 @@ from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload, NotFound
 from live.operations import AI, operation
 
-from apps.sale.models import Department, OrderLine, QuickNote
+from apps.sale.models.departments import Department, QuickNote
+from apps.sale.models.orders import OrderLine
 from apps.sale.queries.rows import held
 from apps.sale.schemas.lines import OpenLineFields
 from apps.sale.schemas.settings import DepartmentListIn, DepartmentPage, QuickNoteListIn, QuickNotePage
@@ -24,13 +25,13 @@ DEPARTMENT_NOT_FOUND = _(
     "That section is no longer in this business. Reload the list and try again."
 )
 DEPARTMENT_AMBIGUOUS = _(
-    "Several sections match «%(said)s»: %(names)s. Say which one."
+    "Several sections match “%(said)s”: %(names)s. Say which one."
 )
 QUICK_NOTE_NOT_FOUND = _(
     "That quick note is no longer in this business. Reload the list and try again."
 )
 QUICK_NOTE_AMBIGUOUS = _(
-    "Several quick notes match «%(said)s»: %(names)s. Say which one."
+    "Several quick notes match “%(said)s”: %(names)s. Say which one."
 )
 TAX_CATEGORY_UNKNOWN = _("That tax category does not exist in Taxes.")
 

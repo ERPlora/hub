@@ -9,7 +9,7 @@ import { computed } from 'vue';
 import { useLocale, useT } from '../composables/useT';
 import { useBusinessMoney } from '../lib/money';
 import { summaryItems } from '../lib/summary';
-import type { SessionOut } from '../operations';
+import type { SessionOut } from '../operations/sessions';
 
 const props = withDefaults(defineProps<{ session: SessionOut; printedAt?: Date | null }>(), { printedAt: null });
 

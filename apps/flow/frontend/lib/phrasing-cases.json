@@ -35,7 +35,28 @@
     { "language": "en", "step": { "id": "s2", "kind": "condition", "when": { "input.party_size": { "in": [6, 8] } } }, "said": "Party size one of 6, 8" },
     { "language": "en", "step": { "id": "s2", "kind": "condition", "when": { "input.total": { "eq": "input.customer_id" } } }, "said": "Total equal to Customer" },
     { "language": "en", "step": { "id": "s2", "kind": "condition", "when": { "input.note": { "eq": null } } }, "said": "Note equal to —" },
+    { "language": "en", "step": { "id": "s2", "kind": "condition", "when": { "input.text": { "neq": "" } } }, "said": "Text not equal to empty" },
+    { "language": "es", "step": { "id": "s2", "kind": "condition", "when": { "input.text": { "exists": true, "neq": "" } } }, "said": "Texto está presente: sí; Texto distinto de vacío" },
+    { "language": "en", "step": { "id": "s2", "kind": "condition", "when": { "input.note": { "in": ["", "paid"] } } }, "said": "Note one of empty, paid" },
     { "language": "en", "step": { "id": "s2", "kind": "condition", "when": {} }, "said": "nothing yet" },
+    {
+      "language": "es",
+      "step": { "id": "s2", "kind": "condition", "when": { "steps.s1.text": { "exists": true, "neq": "" } } },
+      "steps": [{ "id": "s1", "kind": "assistant", "prompt": "Una clienta escribió al salón por WhatsApp: {{input.body}}. Busca un hueco libre y contéstale en su idioma." }],
+      "said": "1. Pedírselo al asistente › Texto está presente: sí; 1. Pedírselo al asistente › Texto distinto de vacío"
+    },
+    {
+      "language": "en",
+      "step": { "id": "s2", "kind": "condition", "when": { "steps.s1.approved": { "eq": true } } },
+      "steps": [{ "id": "s1", "kind": "ask", "title": "Refund {{input.total}} to this customer and keep a note of why?" }],
+      "said": "1. Ask someone first › Approved equal to yes"
+    },
+    {
+      "language": "en",
+      "step": { "id": "s2", "kind": "condition", "when": { "steps.s1.status": { "eq": 200 } } },
+      "steps": [{ "id": "s1", "kind": "http", "url": "https://api.example.com/orders/{{input.id}}" }],
+      "said": "1. Call api.example.com › Status equal to 200"
+    },
     { "language": "en", "step": { "id": "s3", "kind": "delay", "seconds": 60 }, "said": "Wait 1 minute" },
     { "language": "es", "step": { "id": "s3", "kind": "delay", "seconds": 60 }, "said": "Esperar 1 minuto" },
     { "language": "en", "step": { "id": "s3", "kind": "delay", "seconds": 90 }, "said": "Wait 2 minutes" },
@@ -55,7 +76,7 @@
       "steps": [{ "id": "s1", "kind": "command", "operation": "task.task.create", "params": {} }],
       "said": "Ask: Close “1. Create a task › Number” with “Secret “API_KEY””?"
     },
-    { "language": "en", "step": { "id": "s5", "kind": "ask", "title": "Close {{steps.s9.id}}?" }, "said": "Ask: Close “steps.s9.id”?" },
+    { "language": "en", "step": { "id": "s5", "kind": "ask", "title": "Close {{steps.s9.id}}?" }, "said": "Ask: Close “Id”?" },
     { "language": "en", "step": { "id": "s5", "kind": "ask", "title": "" }, "said": "Ask someone first" },
     { "language": "en", "step": { "id": "s6", "kind": "assistant", "prompt": "input.customer_name" }, "said": "Ask the assistant: “Customer name”" },
     { "language": "es", "step": { "id": "s6", "kind": "assistant", "prompt": "Resume {{input.customer.name}}" }, "said": "Pedírselo al asistente: Resume «Cliente › Nombre»" },

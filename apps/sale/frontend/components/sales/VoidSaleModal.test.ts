@@ -9,7 +9,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { approvalDialog, approvalSettled, asksApproval, CANCELLED } from '../../__tests__/approval-dialog';
 import { click, EMPLOYEE, ionValue, mountSale } from '../../__tests__/mount-sale';
-import type { SaleRow } from '../../operations';
+import type { SaleRow } from '../../operations/sales';
 import VoidSaleModal from './VoidSaleModal.vue';
 
 vi.mock('@ionic/vue', async (importOriginal) => (await import('../../__tests__/approval-dialog')).ionicWithApprovalDialog(importOriginal));

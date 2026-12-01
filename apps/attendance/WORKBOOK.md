@@ -346,8 +346,9 @@ Actor: propietario, administrador, responsable; el empleado, de las suyas
 Pantalla: Registros
 Pasos:
 1. En «Registros», en una jornada, pulsa «Historial».
-2. En «Historial de correcciones» ve cada cambio, del más reciente al más antiguo: quién (o «Sistema»),
-   cuándo, lo de «Antes», lo de «Después» y el «Motivo».
+2. En «Historial de correcciones» ve cada cambio, del más reciente al más antiguo: quién (por su nombre de Mi
+   perfil o, sin él, el de su cuenta, o, si no tiene ninguno, por lo que va antes de la @ de su correo; o
+   «Sistema»), cuándo, lo de «Antes», lo de «Después» y el «Motivo».
 3. Si nadie la ha corregido, ve «Esta jornada no se ha corregido nunca.».
 Entra: las correcciones de ATTENDANCE-F08 y ATTENDANCE-F13.
 Sale: nada; el historial no se puede editar ni borrar.
@@ -366,12 +367,14 @@ Pasos:
    pausa, minutos trabajados, estado («Abierta», «Cerrada» o «Por revisar») y si la entrada y la salida
    fueron dentro del radio («Sí» o «No»; en blanco si no se registró la ubicación).
 4. El fichero se abre con los acentos bien en una hoja de cálculo.
+5. Pedido al asistente («Sácame en un fichero los fichajes de todo el equipo de este mes»), bajo su respuesta sale
+   «Descargar attendance-2026-11.csv», el mismo fichero que da el botón; el asistente no pega las jornadas en el chat.
 Entra: las jornadas del filtro (ATTENDANCE-F06, ATTENDANCE-F07).
 Sale: el fichero descargado en el dispositivo; nada se guarda en el Hub.
 Si falla: un mes sin jornadas descarga solo la cabecera y avisa «No hay jornadas con este filtro: el
 fichero solo lleva la cabecera.»; si la descarga falla, «No se ha podido exportar el CSV. Inténtalo de
 nuevo.».
-Implicados: ATTENDANCE-F06, ATTENDANCE-F07, BASE-F112 (dentro de la app)
+Implicados: ATTENDANCE-F06, ATTENDANCE-F07, BASE-F112 (dentro de la app y desde el asistente)
 
 ### ATTENDANCE-F11 Ver quién está fichado ahora
 Estado: hecho (servidor, pantalla y panel del Inicio)

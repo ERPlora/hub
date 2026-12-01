@@ -7,11 +7,13 @@ import { InlineFeedback } from '@erplora/ui/components';
 import { ApiError, useLiveClient } from '@erplora/ui/sdk';
 import { HubIcon, openExternalLink, toggleTheme, useSurface } from '@erplora/ui/shell';
 import { IonContent, IonLabel, IonPage, IonSegment, IonSegmentButton, IonSpinner } from '@ionic/vue';
-import { computed, onBeforeUnmount, onMounted, ref, watchEffect } from 'vue';
-import { useRoute } from 'vue-router';
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watchEffect } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 
+import EntryHoldDialog from '../components/EntryHoldDialog.vue';
 import PinDoor from '../components/PinDoor.vue';
 import { createBadgeReader, enterWith, leaveTo, nextWithHash, safeNext } from '../lib/access';
+import { ENTRY_HELD, useHeldEntry } from '../lib/held-entry';
 import { useBaseI18n } from '../lib/i18n';
 import type { AccessDoor } from '../operations/access';
 
@@ -19,6 +21,7 @@ const REREAD_MS = 60_000;
 
 const { t } = useBaseI18n();
 const route = useRoute();
+const router = useRouter();
 const client = useLiveClient();
 // «Upgrade plan» sells, so only on the web (surface.ts); its click goes out by `openExternalLink`, because the
 // installed app opens nothing on a `_blank` link.
@@ -35,6 +38,10 @@ const doorFailed = ref(false);
 const tab = ref<'pin' | 'account'>('pin');
 const busy = ref(false);
 const refusal = ref('');
+
+// An entry that would sign another device out waits for the person (BASE-F57): back from erplora.com with
+// `?entry=held`, or a right PIN or badge the Hub held back.
+const hold = reactive(useHeldEntry());
 
 const pinPad = computed(() => door.value?.pin === true);
 const waitMinutes = computed(() => Math.ceil((door.value?.wait ?? 0) / 60));
@@ -56,10 +63,22 @@ async function enter(path: '/auth/pin' | '/auth/badge', body: Record<string, str
   try {
     leaveTo(await enterWith(path, { ...body, next: next.value }));
   } catch (error) {
+    if (error instanceof ApiError && error.code === ENTRY_HELD) {
+      busy.value = false;
+      await hold.show();
+      return;
+    }
     refusal.value = error instanceof ApiError && error.message ? error.message : t('base.access.failed');
     busy.value = false;
     await readDoor();
   }
+}
+
+/** Cancelled: nobody is signed out, and the Access page is as it was, without `?entry=held`. */
+async function leaveHeld(): Promise<void> {
+  await hold.leave();
+  const { entry: _held, ...query } = route.query;
+  if (_held !== undefined) await router.replace({ query });
 }
 
 function enterWithAccount(): void {
@@ -78,6 +97,7 @@ const onVisible = (): void => {
 const onFocus = (): void => void readDoor();
 
 onMounted(() => {
+  if (route.query.entry === 'held') void hold.show();
   void readDoor();
   timer = setInterval(() => void readDoor(), REREAD_MS);
   window.addEventListener('focus', onFocus);
@@ -99,6 +119,7 @@ onBeforeUnmount(() => {
         class="access__theme"
         data-testid="access-theme"
         :aria-label="t('base.access.theme')"
+        :title="t('base.access.theme')"
         @click="toggleTheme()"
       >
         <HubIcon
@@ -140,6 +161,14 @@ onBeforeUnmount(() => {
             @click="openExternalLink(door.plan_url, $event)"
           >{{ t('base.access.notice.upgrade') }}</a>
         </InlineFeedback>
+
+        <InlineFeedback
+          v-if="hold.gone"
+          class="access__notice"
+          tone="warning"
+          data-testid="access-entry-gone"
+          :heading="t('base.access.held.gone')"
+        />
 
         <section class="access__card">
           <p
@@ -248,6 +277,14 @@ onBeforeUnmount(() => {
           {{ pinPad ? t('base.access.footerTrusted') : t('base.access.footer') }}
         </p>
       </main>
+      <EntryHoldDialog
+        v-model:open="hold.open"
+        :entry="hold.entry"
+        :pending="hold.pending"
+        :error="hold.error"
+        @confirm="hold.enter()"
+        @cancel="leaveHeld"
+      />
     </ion-content>
   </ion-page>
 </template>

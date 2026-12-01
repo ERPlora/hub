@@ -17,7 +17,7 @@ import { taxLabel } from '../lib/taxLabel';
 import { useServerTable } from '../composables/useServerTable';
 import { useTaxName } from '../../../tax/frontend/composables/useTaxName';
 import { useLocale, useT } from '../composables/useT';
-import type { DepartmentOut } from '../operations';
+import type { DepartmentOut } from '../operations/settings';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('sale');

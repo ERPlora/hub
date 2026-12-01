@@ -213,11 +213,12 @@ the one chosen stays in the link, so it can be shared and Back leaves Settings.
   each section has, and "Copies of the data", with the copies kept and their "Download".
 
 ### System · Usage and plan
-<!-- from WORKBOOK.md sha256:fe93f034b679 -->
+<!-- from WORKBOOK.md sha256:1a9faa3c27a5 -->
 From "System" in the side menu, which only whoever runs the business has. Four tabs at the bottom: "Usage and plan",
 "Updates", "Failed events" and "Logs"; "Usage and plan" opens: their plan with "Upgrade plan" (for the owner), a line that says whether
 it is enough or they have to upgrade and why, "What your plan includes", from the fullest down, with its bar, and "For
-your information", with the figures no plan limits.
+your information", with the figures no plan limits. In the ERPlora app on Android, with the device's notices refused,
+the card "Notices are off" turns them back on.
 
 ### System · Updates
 <!-- from WORKBOOK.md sha256:b89fb9d2bf20 -->
@@ -398,7 +399,7 @@ On the Employees screens and the API documentation:
 | No permission | Whoever does not run the business has no "API keys" or "Approvals" tabs (their address opens "Staff"), sees nobody's email and does not open a person's page; in Settings, "Only who runs the business can change it.". With the documentation hidden: "The API documentation is hidden in this business.". |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:a117d9d393f8 -->
+<!-- from WORKBOOK.md sha256:4a51b0558006 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -528,6 +529,7 @@ On the Employees screens and the API documentation:
 | BASE-F130 | Give a person a role of your own | done |
 | BASE-F131 | See in the bell the roles to review | done |
 | BASE-F132 | Open the Hub on a phone with the side menu's code | done |
+| BASE-F133 | Turn this device's notices back on (Android app) | done |
 
 ### BASE-F01 See what the business still has to set up
 <!-- from WORKBOOK.md sha256:ed75c3653f5d -->
@@ -1149,7 +1151,7 @@ naming them; one that is no app's: "No app has that name or id.".
 Involved: BASE-F93, BASE-F97, BASE-F18, BASE-F19, BASE-F20, BASE-F25
 
 ### BASE-F25 See an app refuse to be turned off
-<!-- from WORKBOOK.md sha256:1bde59055733 -->
+<!-- from WORKBOOK.md sha256:e79d6bfebeb3 -->
 Status: done
 Actor: administrator
 Screen: Apps
@@ -1171,10 +1173,11 @@ Steps:
 In: the running apps that need it, the reason of the app that refuses, or the business's country and the apps it
 requires.
 Out: nothing.
-If it fails: if it is asked for anyway through the assistant or the API, the hub answers the same reason and changes
-nothing. Without a reason of the app's own, the same notice says it could not be changed, with the app's name and
-what the hub answered.
-Involved: VERIFACTU-F32, BASE-F01, BASE-F14
+If it fails: if it is asked for anyway through the API, the hub answers the same reason and changes nothing. If the
+assistant is asked ("Turn VeriFactu off too"), no confirmation card shows: the assistant says that same reason, the
+one Apps shows below the app, without asking to type CONFIRM for something that will not be done. Without a reason
+of the app's own, the same notice says it could not be changed, with the app's name and what the hub answered.
+Involved: VERIFACTU-F32, BASE-F01, BASE-F14, BASE-F97
 
 ### BASE-F26 Understand why an app does not open
 <!-- from WORKBOOK.md sha256:2509089cfe30 -->
@@ -1353,7 +1356,7 @@ If it fails: "The retry failed:" with the reason and the report stays in sight.
 Involved: BASE-F32
 
 ### BASE-F34 Undo an import
-<!-- from WORKBOOK.md sha256:09fbceedeb5f -->
+<!-- from WORKBOOK.md sha256:bf257eb89a8e -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · Data and backups (Reset)
@@ -1369,13 +1372,14 @@ Steps:
 In: the import chosen.
 Out: exactly the rows it brought removed, also what came in later because it waited for an app, and what it still
 waited for no longer comes in; what was created afterwards stays (`base.import.undone`). The own tax categories and
-rates it brought stay, like the rest of the business's settings: they do not count among the rows to remove.
+rates, the Staff roles and the Cash register drawers it brought stay, like the rest of the business's settings: they
+do not count among the rows to remove.
 If it fails: the reason shows in the dialog itself, which does not close; an
 import already undone, "This load was undone already.".
 Involved: BASE-F32
 
 ### BASE-F35 Export a backup or a template
-<!-- from WORKBOOK.md sha256:2a92cefa684f -->
+<!-- from WORKBOOK.md sha256:3c703ce2d5d4 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · Data and backups (Export)
@@ -1398,7 +1402,30 @@ Tables, the zones and the tables; of Modifiers, the groups, each with its option
 categories it applies to; of Menus and combos, the menus, each with its closed price, its courses, the products to
 choose in each course (by their code) with their supplement, and its own photo inside; of Taxes, the business's own
 tax categories, each with its rates and its surcharges, never the factory ones, which every business already has and
-no file touches; and, only in a backup, the customers. Never the sales, people, PINs nor fiscal data. Loaded
+no file touches; of Services, also the vouchers, each with its services by name and its sessions; of Schedules, the
+usual week the business confirmed, the special days and the temporary changes, each with its hours (the week every
+business is born with, which nobody has confirmed, neither travels nor counts as the business's data, and it is the one
+the file's week replaces; a confirmed week is never overwritten by a file); of Appointments, the agenda blocks that have
+not passed yet, the whole business's and each professional's by their name (if the business loading it does not have
+that professional, the block does not go in and the report says so); of Reservations, the time slots and the blocked days; of Staff, the roles in use; of Tasks, the active
+projects and the open tasks, with their project, the task they hang from, their priority, due date, tags and status;
+of Automations, the automations, which arrive paused and with no permission given, for the owner to review them; of
+Kitchen, the stations with the products and categories that go to each; of Sales, the open price departments and the
+quick notes; of Customers, the groups, tags and own fields in use; of Price lists, the active price lists, each
+with its prices (the products by their code and the services by their name), its customer group by its name, its
+dates and whether it is the general one, and the active discount rules, with what they take off and what they apply
+to by its name (a price list or a rule of a customer group the business loading it does not have does not go in and
+the report says so, so that a group's price or discount never reaches everybody; the file's general price list
+arrives as one more list if the business already has its own, and the report says so); of Cash register, the drawers in
+use; of Demo, its items with their lines; of Website, the page as it is being edited (the template, the colours and what
+each section says), with its own images inside, as WebP of at most 2560 px a side, and the categories of its catalog by
+their name: it arrives as an unpublished draft and what Google says of the reviews is read again (a website the business
+never saved neither travels nor counts, a saved website is never overwritten by a file, and an image or a category that
+does not go in is told by the report); and, only in a backup, the customers, with what each card keeps in its own
+fields (a value whose field is not in the business loading it does not go in and the report says so). Never the history (sales, payments, cash sessions, reservations and
+appointments, clock-ins, kitchen tickets, done tasks, runs), the people and their access, PINs, fiscal data, each
+app's settings (like the Sales payment methods) nor what is bound to something outside the business (WhatsApp, printers, QR codes already printed,
+secrets). Loaded
 into another business, or into this same one (BASE-F30), it brings back what it takes as it was. Nothing is kept in
 the business.
 If it fails: "The export failed:" with the reason; without a name, "Write a name for the file." and it cannot be
@@ -1407,14 +1434,16 @@ administrator exports just like the owner: what is the owner's alone are the ful
 Involved: BASE-F112 (inside the app), BASE-F37, INVENTORY-F01, INVENTORY-F26, INVENTORY-F33, INVENTORY-F36, BASE-F36
 
 ### BASE-F36 Choose which apps, data and tables travel in the export
-<!-- from WORKBOOK.md sha256:da5ff03469f9 -->
+<!-- from WORKBOOK.md sha256:a06d4a4f47a0 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · Data and backups (Export)
 Steps:
   1. In "Export", under "Apps" ("Choose which apps the file registers and whether their data travels with
      it."), one row per app on with two boxes, "App" and "Data". They all come with the app ticked and no
-     data; an app with nothing of its own says "Nothing of its own to copy".
+     data; an app whose data does not travel in the file (only history, people, fiscal data, settings or what is
+     bound to something outside) says "Its data does not travel in the file", and one without data of its own,
+     "Nothing of its own to copy".
   2. Unticking the app unticks its data. "Select all" ticks every app and its data; "Deselect all" unticks
      them all.
   3. Ticking an app's "Data" shows "Data of Inventory" below, with one box per part and its rows;
@@ -1427,7 +1456,7 @@ be exported.
 Involved: none
 
 ### BASE-F37 Reset the business by sections
-<!-- from WORKBOOK.md sha256:a605cd01b7fc -->
+<!-- from WORKBOOK.md sha256:2b9b4e545fe5 -->
 Status: done
 Actor: owner
 Screen: Settings · Data and backups (Reset)
@@ -1437,8 +1466,11 @@ Steps:
   2. It says what is never removed: "Only what each section lists here is removed. Sales, invoices, fiscal
      records, people and their access, files and the business's settings always stay.", and "Before emptying, a
      full copy of the business's data is made and kept for 90 days, in «Copies» below.".
-  3. One row per section (an app) that has something, with what it has (each part and its rows) and its total. Taxes
-     is no section: its tax categories and rates are the business's settings.
+  3. One row per section (an app) that has something, with what it has (each part and its rows) and its total. Taxes,
+     Staff and Cash register are no sections: their tax categories and rates, their roles and their drawers are the
+     business's settings. Of Tasks, the open tasks and the active projects are removed;
+     the done or cancelled tasks stay, like the rest of the history. Of Price lists, the active price lists with
+     their prices are removed, the general one too, and the active discount rules; the deactivated ones stay.
   4. Tick the sections and tap "Reset the business": "This cannot be undone", with "120 rows will be removed for
      good:" and the breakdown. Type the business's name ("Type «Casa Ramón» to confirm") and tap "Remove for good" (or
      "Cancel").
@@ -1497,7 +1529,7 @@ could not be loaded." with "Retry" and "Not now".
 Involved: BASE-F01, INVENTORY-F12, VERIFACTU-F01
 
 ### BASE-F39 Open System and move between its tabs
-<!-- from WORKBOOK.md sha256:a114a0dda4bc -->
+<!-- from WORKBOOK.md sha256:b80fcd281fd3 -->
 Status: done
 Actor: owner, administrator
 Screen: System · Usage and plan
@@ -1511,12 +1543,13 @@ Steps:
      tells them they have no access.
   5. At the end of "Usage and plan" come the cards the apps on in the business put there and that the person may
      see, each with its own: Printing's is "Your printer". An app that is off puts none; turning it
-     on or off makes its card appear or go without reloading.
+     on or off makes its card appear or go without reloading. Before them, in the ERPlora app on Android with the
+     notices refused, the one of this device's notices.
 In: the cards of the apps that are on that the person may see.
 Out: nothing saved.
 If it fails: each tab says its own. If which cards apply cannot be read, none shows and the rest
 of the tab goes on; a card that does not load is left out and the others show.
-Involved: BASE-F40, BASE-F118, PRINTING-F21, BASE-F41, BASE-F42, BASE-F43
+Involved: BASE-F40, BASE-F118, PRINTING-F21, BASE-F41, BASE-F42, BASE-F43, BASE-F133
 
 ### BASE-F40 See what the business uses and whether to upgrade the plan
 <!-- from WORKBOOK.md sha256:3ca66ec72586 -->
@@ -1810,7 +1843,7 @@ on erplora.com: its data does not change.".
 Involved: HUBS-F15, HUBS-F08, BASE-F64
 
 ### BASE-F52 Enter with the erplora.com account
-<!-- from WORKBOOK.md sha256:7bece8ed6387 -->
+<!-- from WORKBOOK.md sha256:8e8bfc3d0307 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Access
@@ -1822,14 +1855,15 @@ Steps:
   3. They come back to the business already in, on the screen they had asked for (a link to a tab, such as
      `/settings#data` or `/system#plan`, comes back to that tab) or on **Home**. If this device asks for a PIN,
      the business already enters its tills with a PIN and the person has none yet, it first asks them to choose
-     it (BASE-F54).
+     it (BASE-F54). If entering here would close the session of another device, because the plan covers no more at
+     a time, it asks first (BASE-F57).
 In: the account erplora.com checks; this browser.
 Out: the person's session in this business and this browser turned into a trusted device of the business (it
 shows in "Devices", shared until someone says otherwise). The session lasts a 12-hour shift on a shared device,
 30 days on a personal one and 1 hour at most if the business always asks for the PIN.
 If it fails: erplora.com says why they do not get in (credentials, verification, "You don't have access to this
 hub"); the business keeps nothing until it comes back with the person identified.
-Involved: BASE-F13
+Involved: BASE-F13, BASE-F57
 
 ### BASE-F53 Enter from the erplora.com panel without typing the password again
 <!-- from WORKBOOK.md sha256:3ff821a2583d -->
@@ -1869,7 +1903,7 @@ entering: the first one is chosen in **My profile**.
 Involved: BASE-F52, BASE-F65
 
 ### BASE-F55 Enter with a PIN
-<!-- from WORKBOOK.md sha256:c0bec9cbce51 -->
+<!-- from WORKBOOK.md sha256:d9e543c9be40 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Access
@@ -1884,7 +1918,9 @@ Steps:
      key, without scrolling the screen: on a tablet in landscape (in its browser too), a laptop or a low phone, the
      name shows without the big face and the keys sit a little closer, always the size of a finger.
   3. They type the PIN: it enters by itself at the last digit, with no button.
-  4. They come in on the screen they had asked for or on **Home**. The footer says "ERPlora · trusted device".
+  4. They come in on the screen they had asked for or on **Home**. The footer says "ERPlora · trusted device". If
+     entering here would close the session of another device, because the plan covers no more at a time, it asks
+     first (BASE-F57).
 In: the business's people with a PIN, read again every minute and on coming back to the screen: whoever gets a
 PIN shows up and whoever leaves disappears without reloading. Only a shared device of the business that would
 let them in sees them.
@@ -1896,7 +1932,7 @@ which nobody ever entered with an account, or that an administrator removed: "Th
 PIN yet. Sign in once here with your account and from then on it will.". Without a connection, "Could not enter.
 Check the connection and try again."; if who works here cannot be read, "Could not load the PIN pad. You can
 still enter with your account.".
-Involved: BASE-F54, BASE-F67, STAFF-F03
+Involved: BASE-F54, BASE-F57, BASE-F67, STAFF-F03
 
 ### BASE-F56 Enter by passing the badge
 <!-- from WORKBOOK.md sha256:02f7b0bae2a8 -->
@@ -1916,23 +1952,41 @@ or ask an administrator."; it counts as a failed attempt. The PIN pad stays avai
 Involved: BASE-F55
 
 ### BASE-F57 Lose the session because it was opened on another device
-<!-- from WORKBOOK.md sha256:28a72686e4b4 -->
+<!-- from WORKBOOK.md sha256:fbca7de760cb -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Access
 Steps:
-  1. The business's plan covers a number of devices at a time (the Free one, one) and someone enters on another.
-  2. The session of the device that has gone longest without an entry ends at that moment: what it has open stops
-     updating.
-  3. Its next screen is **Access**, which says at the top "Session opened on another device" — "Your plan covers
-     one device at a time, so entering on another one closed the session on this one. Enter again to use it here,
-     or add devices to your plan." with "Upgrade plan" in the browser (in the installed app it is not there: what
-     sells is only on the web).
-  4. They can enter again (and it closes the other one's) or go to erplora.com to extend the plan.
-In: the devices the plan covers, which erplora.com passes to the business.
-Out: the sessions of the devices left over, ended, and the reason kept on each one to tell it.
-If it fails: with no limit in the plan nothing ends.
-Involved: BASE-F11, BASE-F40
+  1. The business's plan covers a number of devices at a time (the Free one, one) and someone enters on another,
+     with their account (BASE-F52, BASE-F53) or with their PIN or their badge (BASE-F55, BASE-F56), while the ones
+     the plan covers have their session open.
+  2. Before entering, **Access** asks "Another device will be signed out" — "Your plan covers one device at a time.
+     If you enter here, this one is signed out and stops working until someone enters on it again:" and below it the
+     device left out (the one that has gone longest without an entry): its name in "Devices" (without one, its
+     browser), who used it last and what it does for the apps (the one that prints: "Prints on Bar, Kitchen",
+     PRINTING-F18). In the browser, below, "Upgrade plan". Buttons "Enter here" and "Cancel".
+  3. "Cancel" closes nothing: the other device keeps its session and this screen stays on **Access**, from where
+     one can enter again. The question waits 5 minutes; after that, **Access** says "There is no entry waiting here
+     any more: enter again.".
+  4. "Enter here" enters where it was going, and at that moment the other device's session ends: what it has open
+     stops updating.
+  5. The other device's next screen is **Access**, which says at the top "Session opened on another device" — "Your
+     plan covers one device at a time, so entering on another one closed the session on this one. Enter again to
+     use it here, or add devices to your plan." with "Upgrade plan" in the browser (in the installed app it is not
+     there: what sells is only on the web).
+  6. From there it can enter again (with the same question, and it closes the other one's) or go to erplora.com to
+     extend the plan.
+In: the devices the plan covers, which erplora.com passes to the business; what each app says of a device
+(Printing: the active printers it prints on).
+Out: while it asks, nothing. On entering, the sessions of the devices left over, ended, and the reason kept on each
+one to tell it. If the one that loses its session is the one that prints, Printing says so in its list of devices and
+in the queue instead of "Device off" (PRINTING-F18, PRINTING-F01).
+If it fails: with no limit in the plan, or if entering leaves nobody out (entering again on the same device, or the
+others have no session), it enters without asking. If which device is left out cannot be read, the question says
+"Could not reach the business. Check the connection and try again." and still lets one enter or cancel. A person who
+meanwhile can no longer enter: "This account can no longer enter this business.". ERPlora's support's entry is no
+device of the business: it neither asks nor closes anything.
+Involved: BASE-F11, BASE-F40, BASE-F52, BASE-F53, BASE-F55, BASE-F56, PRINTING-F01, PRINTING-F18
 
 ### BASE-F58 The session ends while working
 <!-- from WORKBOOK.md sha256:9b2c63c0a89a -->
@@ -2056,7 +2110,7 @@ itself as soon as the freeze is lifted and it is done.
 Involved: none
 
 ### BASE-F64 Change my details, photo, language and appearance
-<!-- from WORKBOOK.md sha256:e2999f5c0cdc -->
+<!-- from WORKBOOK.md sha256:a3ccb18723e0 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: My profile
@@ -2074,19 +2128,22 @@ Steps:
      100%) are saved on choosing and applied at once on any device; "Use the business’s appearance" undoes their own
      and returns the size to 100%. The language reaches the whole open application, also the texts the server sends
      (the side menu, "My apps", the checklist, the Home's panels and the bell), without reloading or going back to
-     Home.
+     Home, and the same on their other devices with the session open, at once and on reloading, even if another
+     language was chosen there the last time. With "Use the business’s language", the device where they choose it
+     switches to the business's; on the others it is the language they were entered with or the last one chosen
+     there.
   5. If they ask the assistant for it ("switch me to English"), the card says only what they asked for, with the name
-     of its datum ("Language: English", "Interface scale: 110%"; what goes back to the business's, by its name: "The
+     of its datum ("Language: English", "Interface size: 110%"; what goes back to the business's, by its name: "The
      business's language"). On confirming it only that changes, and
      the theme, the palette and the size they did not name stay as they were. The new language applies just as from the
-     selector: the open application switches to it without reloading, and stays in it on reloading or opening it again
-     on this device. The same with the appearance ("put the app in dark mode"): the open application switches to the
-     new theme, palette or size without reloading.
+     selector: the open application switches to it without reloading, and stays in it on reloading or opening it again,
+     also on their other devices. The same with the appearance ("put the app in dark mode"): the open application
+     switches to the new theme, palette or size without reloading.
 In: the profile of whoever has the session.
 Out: their name in this business (the one in the side menu, on the faces and in "Devices"; without it, the side menu and the
 faces say the one of their linked Staff record, STAFF-F03), their photo, their language and their
-appearance, including the interface size, which follow them on any device they enter, with their PIN, badge or account. With "Use the
-business’s language", they enter with a PIN in the business's and with their account in their erplora.com
+appearance, including the interface size, which follow them on any device they enter, with their PIN, badge or account,
+or where they already have the session open. With "Use the business’s language", they enter with a PIN in the business's and with their account in their erplora.com
 account's (BASE-F51). The email is only for contact: it does not change the erplora.com account.
 If it fails: if the profile could not be read, "Could not load the profile" — "Your details stay the same. Check
 the connection and try again." with "Retry". On saving: "Could not save the profile"; a refused photo: "Could not
@@ -2525,7 +2582,7 @@ If it fails: whatever erplora.com says.
 Involved: BASE-F82, BASE-F13, BASE-F130
 
 ### BASE-F127 Make a role of your own from another
-<!-- from WORKBOOK.md sha256:46b2a5c91b8f -->
+<!-- from WORKBOOK.md sha256:b0e382fa3005 -->
 Status: done
 Actor: owner, administrator
 Screen: Employees · Roles; Assistant
@@ -2540,7 +2597,8 @@ Steps:
      in "Role in this business", or by asking the assistant. From then on it does not change with the role it came
      from.
   5. It is also asked of the assistant: "create the role Cashier from Employee", with a description if wanted. The card
-     says "Based on: Employee" and "Name: Cashier", and once accepted it is made the same way.
+     says the new role first and then the one it comes from, "Create in Employees: Cashier · Based on: Employee", and
+     once accepted it is made the same way.
 In: the role it comes from, the name (up to 80 letters) and, if wanted, the description.
 Out: the business's own role. Event `base.role.created`. It never leaves the business: erplora.com does not know it.
 If it fails: without a name, "Create role" cannot be pressed (the assistant and the API: "Give the role a name."); with
@@ -2885,7 +2943,7 @@ shows over whatever screen is there (BASE-F97).
 Involved: BASE-F93, BASE-F97, BASE-F103, BASE-F104
 
 ### BASE-F93 Ask the assistant and read how it writes
-<!-- from WORKBOOK.md sha256:59c89f4cdd0b -->
+<!-- from WORKBOOK.md sha256:ea21d971d17c -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -2928,7 +2986,9 @@ Steps:
      screens show, never in UTC: in a bar in Madrid, what happened at 16:18 it tells at 16:18, not at 15:18. Every
      amount it says is in the currency and with the decimals the screens show: what a customer's card says is «€3.60»
      it tells as €3.60, never as €360.00. An option of a closed list it says by the name the screens give it in the
-     person's language, never by its code: of a customer just added it says she came "Walk-in", not "walk_in".
+     person's language, never by its code: of a customer just added it says she came "Walk-in", not "walk_in". A tax
+     category it says by its name, the one Taxes gives it, never by its key: of a product just added it says
+     "Restaurant — food", not "restaurant.food".
 In: what the person writes; the whole conversation travels with each question (BASE-F102).
 Out: the question to erplora.com, which answers it and counts it in the month's messages (BASE-F104).
 If it fails: without a connection, with the service down, without a plan or without messages: BASE-F106 and BASE-F104.
@@ -3019,7 +3079,7 @@ that screen tells them.
 Involved: BASE-F92, BASE-F99
 
 ### BASE-F97 Confirm an action before it runs
-<!-- from WORKBOOK.md sha256:c292b3532729 -->
+<!-- from WORKBOOK.md sha256:2585e2f8670e -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant confirmation card
@@ -3028,13 +3088,16 @@ Steps:
      the action needs and the person has not said, the assistant looks up with its tools; if none gives it, it asks
      for it in one short question and never makes it up ("Which tax do you sell it with?"), and if the request fits
      several records, it asks which one. It never asks in its text whether to go ahead: the card asks that.
-  2. Before doing it, "Run this action?" shows over everything, with the action, the app and its first data in one line,
-     for example "Create in Services: Haircut · Price: €15.00 · Duration (minutes): 30". The first, what the action
-     touches (its record or its name), shows by its value alone when it reads on its own (a name, a record, a date or
-     records by their names); each datum after it, and a figure, an amount, a yes or a no or a value of a closed list in
+  2. Before doing it, "Run this action?" shows over everything, with the action, the app and every datum it sends in
+     one line, also the ones the assistant chose without asking, for example "Create in Services: Haircut · Price:
+     €15.00 · Duration (minutes): 30" or "Create in Inventory: Tarta de la abuela QA · Price: €5.50 · Tax category:
+     Restaurant — food · 10% · Categories: Postres". The first, what the action touches (its record or its name), shows
+     by its value alone when it reads on its own (a name, a record, a date or records by their names); when creating,
+     it is the name of the new one, never another record of its kind, which would read as the new one: "Create in
+     Employees: Cashier · Based on: Employee". Each datum after it, and a figure, an amount, a yes or a no or a value of a closed list in
      first place, carries the name of its datum in front, the same as on its screen, because alone it does not say what
      it is: "Change in Services: Highlights · Minimum price: €65.00", never "Highlights · €65.00", which reads the same
-     as its price; "Change in My profile: Interface scale: 110%" and "Change in Time clock: Allowed radius (m): 50 m",
+     as its price; "Change in My profile: Interface size: 110%" and "Change in Time clock: Allowed radius (m): 50 m",
      never a bare "110%" or "50 m", which do not say what changes; "Create in Sales & POS: Misc · Tax category: Product — generic · 21% · Position: 0"; "Open in Tables: Table: 4 ·
      Guests: 3". An amount, every datum its app declares as money, shows
      in the business's currency (never in cents), also inside a datum that groups others, and the assistant
@@ -3059,7 +3122,10 @@ Steps:
      screen, to see at a glance whether there is too much or too little (closing the till says "Difference: +€137.90" when there is too much, "-€4.90" when there is too little and
      no sign when it balances); a yes or a no, as "Yes" or "No", with the name of its datum in front, also on a normal action's line,
      because alone it says nothing of what changes ("Require an opening float: Yes · Require a count to close: Yes",
-     never "Yes · Yes"); a list that its app (the server) names, by its items
+     never "Yes · Yes"); a figure with decimals (a percentage, a quantity, a weight, a coordinate) as its screen writes
+     it in the person's language, without the zeros it does not need and with the name of its datum in front ("Rate
+     (%): 5.2", "Quantity: 0.5", "Counted stock: 1,500.25"; in Spanish, "5,2"), never "2.000" for two; a list that its
+     app (the server) names, by its items
      one after another ("Printers: Till, Kitchen"; past four, the first three and how many more: "Till, Kitchen, Bar and
      2 more"; when an item carries a comma, such as a date, separated by semicolons: "Nov 2, 2026, 10:00 AM; Nov 9,
      2026, 10:00 AM"); the permissions granted to an automation, by each action as its History names it ("Permissions:
@@ -3076,7 +3142,9 @@ Steps:
      way, by the name of each ("Services: Haircut, Colour"; one that cannot be named counts among the "more"), also
      when the assistant sends a service by its name because it does not know which one it is ("Services: Colour"; when
      it sends the service and a name as well, it says the service that is booked); a list of what the person wrote,
-     such as the options of a select field, by each one as written ("Options: Terrace, Inside"); a list of lines that
+     such as the options of a select field, the tags or groups of a customer, the tags of a task, the notes of an
+     automation's draft or the examples of a WhatsApp template, by each one as written ("Options: Terrace, Inside";
+     "Tags: VIP, Regular"); a list of lines that
      carry in words their record, the name the person said, what they wrote or a time or a date and, beside it, only
      figures — a goods receipt (product and quantity), the services of a voucher (service and sessions), the dishes of
      a ticket made by hand, the intervals of a day's hours or the lines of an invoice made by hand —, by its words
@@ -3084,7 +3152,11 @@ Steps:
      rate typed by hand as a percentage ("Products: Red wine · 6, Beer · 2.5"; "Services included: Haircut · 5,
      Colour · 3"; "Dishes: Espresso · 2, Latte · 1"; "Opening intervals: 9:00 AM · 2:00 PM"; "Lines: Private birthday
      menus · 10% · 1 · €681.82"; when a line cannot be named, the list says how many it carries: it would read as a
-     bare figure); the custom fields of a customer's card, each by its name and its value as the card shows it: a yes
+     bare figure), and the same with what the line says in words beside its record: the dishes of a menu added to a
+     check, by the dish and the course it goes in ("Dishes: Mixed salad · Starters, Grilled sea bass · Mains"), a line of a sale with its
+     note, its section or its name, a tender by its name and its reference, and the buttons of a WhatsApp template by
+     their kind, as its sheet calls it, and what they say ("Buttons: Quick reply · Yes, Call · Call us ·
+     +34910000000"); the custom fields of a customer's card, each by its name and its value as the card shows it: a yes
      or no in the person's language, a date as it is written in it and a field that is cleared, with a dash ("Custom
      fields: Table preference · Terrace, VIP · Yes"; "VIP · —"); the special days loaded at once, by their date and
      their name and, when that day opens, its hours ("Jan 1, 2027 · New Year's Day; Jan 6, 2027 · Epiphany; Mar 26,
@@ -3196,7 +3268,7 @@ allowed: …". If it can no longer be read after "Run it" is tapped, the receipt
 Involved: BASE-F35, BASE-F37, BASE-F97
 
 ### BASE-F99 Check what the assistant says against what it really did
-<!-- from WORKBOOK.md sha256:94943fbdee7f -->
+<!-- from WORKBOOK.md sha256:1b16923cc98c -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3205,7 +3277,9 @@ Steps:
      answer says about itself.
   2. If it says it changed something ("I have created…", "has been saved…", "se ha guardado…") and in the turn no action
      was done (or it was cancelled, failed or was not allowed), "The assistant said it made a change, but no action
-     was run. Nothing was changed." shows outside the bubble.
+     was run. Nothing was changed." shows outside the bubble. Describing how a record is does not show it: "the name,
+     which is already registered as…" or "a ticket whose customer has been deleted" speak of the record, not of a
+     change made in the turn.
   3. If it writes an identifier that no lookup of the turn returned and that the person did not write: "This answer
      shows an identifier the assistant did not really read. Do not trust it.". The same with a web address: the
      assistant only gives the ones it looked up in the turn (a web search, an exchange rate or what a tool returned),
@@ -3227,7 +3301,7 @@ anything, it is that action that has to say so. If the turn ends in an error, th
 Involved: BASE-F96, BASE-F97, BASE-F106
 
 ### BASE-F100 What the assistant can do depending on who asks: permissions and a manager's PIN
-<!-- from WORKBOOK.md sha256:cf87961c8f8c -->
+<!-- from WORKBOOK.md sha256:6271c0912347 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3242,7 +3316,11 @@ Steps:
      of them does, it neither looks for another way nor tells the state of something else, but says in one sentence
      that it is not available to them here, because their role cannot do it or because that app is not on, and who
      can (to an employee, a manager or the owner; to a manager, the owner or an administrator) or on which screen it
-     is done.
+     is done. What they ask for exists even when their role lacks it: asked for an action of an app that is on that
+     their role does not let them do ("Void my sale of the black coffee" to someone whose role says "No" to voiding),
+     the assistant knows which one it is and does not do another in its place (a refund for a void): it says their role
+     does not let them and who can, as the screen does on tapping the button, and offers something else only as a
+     question.
   2. That action comes with its card, like any other, and the assistant says beforehand that the card will ask a
      manager to approve it. Tapping "Run it" opens "An approval is needed", the same as on the screen: a manager taps
      their face and types their PIN, or swipes their badge, and the action is done once, with whoever asked for it as
@@ -3599,7 +3677,7 @@ Involved: HUB_APP-F30 (ERPlora/app), BASE-F35, BASE-F74, BASE-F85, BASE-F90, VER
 INVENTORY-F11, CUSTOMER-F09, WEBSITE-F09; hub#1041
 
 ### BASE-F113 Keep warning with the screen off (Android app)
-<!-- from WORKBOOK.md sha256:5be0188aa434 -->
+<!-- from WORKBOOK.md sha256:6b47b36385e2 -->
 Status: done
 Actor: system
 Screen: none; on Android, the ongoing notification "ERPlora is listening"
@@ -3622,8 +3700,41 @@ notes it in the console, does not ask again on that page and the person sees no 
 on screen. If Android does not let it start, the same, and it is asked again at the next sign-in. While the
 Hub does not know yet whether there is something to warn about, it asks the app nothing: reloading the page neither
 stops it nor turns it on again. Signing out never waits for the app more than 2 seconds. In a browser there is no app
-to ask.
-Involved: HUB_APP-F26 (ERPlora/app), HUB_APP-F07 (ERPlora/app), KITCHEN-F16, APPOINTMENT-F28, BASE-F61; hub#836
+to ask. Refused notices are turned back on from "System" (BASE-F133).
+Involved: HUB_APP-F26 (ERPlora/app), HUB_APP-F07 (ERPlora/app), KITCHEN-F16, APPOINTMENT-F28, BASE-F61, BASE-F133;
+hub#836
+
+### BASE-F133 Turn this device's notices back on (Android app)
+<!-- from WORKBOOK.md sha256:d45ba991ca6a -->
+Status: done
+Actor: owner, administrator
+Screen: System · Usage and plan
+Operations: none
+Steps:
+  1. In the ERPlora app on Android, "Let us keep you posted" was answered with "Not now", or the notices were refused in
+     Android's dialog or in its settings. Nothing asks again by itself.
+  2. Whoever runs the business opens "System" on that device. In "Usage and plan", below what their plan includes, a
+     card says "Notices are off": "This device won't let you know when something needs your attention while nobody is
+     looking at the screen.", with "Turn on notices".
+  3. "Turn on notices" asks Android again, which shows its dialog. If it allows them, the card goes and "Done: this
+     device will let you know when something needs your attention." shows.
+  4. If Android no longer asks (after two refusals it stops showing its dialog) or refuses them again, the card says
+     "Your device no longer asks: turn them on in its settings." and offers "Open settings", which opens ERPlora's page
+     in the system settings.
+  5. The person turns the notifications on there and comes back to the app: the card goes by itself, with the same
+     "Done…".
+In: what Android says about the app's notices, without bothering anyone, and whether the person hears some notice in
+this business (a new kitchen ticket, an appointment the customer booked, a customer waiting for an answer on
+WhatsApp).
+Out: nothing saved in the Hub: Android keeps the permission.
+If it fails: if the settings cannot be opened (an app older than that order or a device without that page), the card
+says where to go instead of staying silent: "The settings could not be opened. Open your device's settings, find
+ERPlora and turn on its notifications.". It does not show in a browser or on a computer, on an Android below 13 (there
+is no permission to give), if the app cannot say what Android says, with the notices allowed, nor in a business where
+nothing would notify this person. Whoever does not run the business has no "System": whoever runs it turns them on, on
+that device.
+Involved: HUB_APP-F08 (ERPlora/app), HUB_APP-F07 (ERPlora/app), HUB_APP-F24 (ERPlora/app), BASE-F39, BASE-F113,
+KITCHEN-F16, APPOINTMENT-F28
 
 ### BASE-F114 Put a business back as it was at a past moment from the Hub admin
 <!-- from WORKBOOK.md sha256:0b102c454f7a -->

@@ -4,9 +4,10 @@ from django.db.models import QuerySet
 from live.context import OperationContext
 from live.operations import operation
 
-from apps.whatsapp_inbox.queries.reads import page, person_name
+from apps.whatsapp_inbox.queries.reads import page
 from apps.whatsapp_inbox.schemas.agents import AgentListIn, AgentPage
 from base.models import HubUser, Membership
+from base.queries.people import by_shown_name, team_name
 from base.text_search import contains_text
 
 
@@ -45,13 +46,12 @@ def team(ctx: OperationContext, roles: dict[str, str] | None = None) -> QuerySet
 )
 def list_agents(ctx: OperationContext, params: AgentListIn) -> dict:
     roles = team_roles(ctx)
-    rows = team(ctx, roles)
+    rows = by_shown_name(team(ctx, roles))
     if params.search:
         text = params.search.strip()
-        rows = rows.filter(contains_text(text, "name", "username", "email"))
-    rows = rows.order_by("name", "username", "id")
+        rows = rows.filter(contains_text(text, "own_name", "name", "username", "email"))
     return page(
         rows,
         params,
-        lambda person: {"id": person.pk, "name": person_name(person), "role": roles[person.username]},
+        lambda person: {"id": person.pk, "name": team_name(person, person.own_name), "role": roles[person.username]},
     )

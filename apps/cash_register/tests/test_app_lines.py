@@ -121,7 +121,7 @@ def test_they_speak_the_readers_language():
         "Demo en efectivo",
         "Demo con tarjeta",
         "Demo con otras formas de pago",
-        "Demo pagadas",
+        "Pago de Demo",
     ]
     assert [label for _, label, _ in app_lines(session)][0] == "Demo in cash"
 
@@ -185,7 +185,7 @@ def test_the_z_report_prints_them_in_the_language_of_who_prints(till):
     assert labels[labels.index("Invitaciones") + 1 : labels.index("Esperado")] == [
         "Demo en efectivo",
         "Demo con tarjeta",
-        "Demo pagadas",
+        "Pago de Demo",
     ]
 
 

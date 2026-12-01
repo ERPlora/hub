@@ -6,7 +6,9 @@
 // finger after holding it), never into the past; the blocked periods are painted.
 import { describe, expect, it } from 'vitest';
 
-import type { AppointmentRow, BlockedTimeOut, LaneOut } from '../operations';
+import type { LaneOut } from '../operations/agenda';
+import type { AppointmentRow } from '../operations/appointments';
+import type { BlockedTimeOut } from '../operations/blocked_times';
 import type { DayHours } from './DayGrid.vue';
 import { click, mountAppointment, settle } from '../__tests__/mount-appointment';
 import DayGrid from './DayGrid.vue';

@@ -212,7 +212,8 @@ Desde «Sistema» en el menú lateral, que solo tiene quien administra el negoci
 «Actualizaciones», «Eventos caídos» y «Registros»; se abre «Uso y plan»: su plan con «Mejorar plan» (para el
 propietario), una línea
 que dice si le alcanza o tiene que ampliar y por qué, «Lo que incluye tu plan», de lo más lleno a lo menos, con su barra,
-y «Para tu información», con las cifras que ningún plan limita.
+y «Para tu información», con las cifras que ningún plan limita. En la app de ERPlora en Android, con los avisos del
+dispositivo negados, la tarjeta «Los avisos están desactivados» los vuelve a activar.
 
 ### Sistema · Actualizaciones
 «Qué te hemos actualizado»: la versión que corre, cuándo se publicó y que el hub se actualiza solo.
@@ -492,6 +493,7 @@ En la pantalla Archivos:
 | BASE-F130 | Dar un rol propio a una persona | hecho |
 | BASE-F131 | Ver en la campana los roles por revisar | hecho |
 | BASE-F132 | Abrir el Hub en el móvil con el código del menú lateral | hecho |
+| BASE-F133 | Volver a activar los avisos de este dispositivo (app de Android) | hecho |
 
 ### BASE-F01 Ver lo que le falta por configurar al negocio
 Estado: hecho
@@ -1107,10 +1109,12 @@ Pasos:
 Entra: las apps en marcha que la necesitan, el motivo de la app que se niega, o el país del negocio y las apps que
 exige.
 Sale: nada.
-Si falla: si aun así se pide por el asistente o por la API, el hub contesta el mismo motivo y no cambia nada. Sin
+Si falla: si aun así se pide por la API, el hub contesta el mismo motivo y no cambia nada. Si se le pide al
+asistente («Lo de VeriFactu desactívalo también»), no sale la tarjeta de confirmación: el asistente dice ese mismo
+motivo, el que Apps enseña debajo de la app, sin pedir que se escriba CONFIRMAR para algo que no se va a hacer. Sin
 motivo propio de la app, el mismo aviso dice que no se ha podido cambiar, con el nombre de la app y lo que ha
 contestado el hub.
-Implicados: VERIFACTU-F32, BASE-F01, BASE-F14
+Implicados: VERIFACTU-F32, BASE-F01, BASE-F14, BASE-F97
 
 ### BASE-F26 Entender por qué una app no se abre
 Estado: hecho
@@ -1298,8 +1302,9 @@ Pasos:
      día.
 Entra: la importación elegida.
 Sale: borradas exactamente las filas que trajo, también lo que entró después porque esperaba a una app, y lo que aún
-esperaba ya no entra; lo creado después se queda (`base.import.undone`). Las categorías fiscales propias y sus tipos
-que trajo se quedan, como el resto de los ajustes del negocio: no cuentan entre las filas que se van a borrar.
+esperaba ya no entra; lo creado después se queda (`base.import.undone`). Las categorías fiscales propias y sus tipos,
+los roles de Personal y los cajones de Caja que trajo se quedan, como el resto de los ajustes del negocio: no cuentan
+entre las filas que se van a borrar.
 Si falla: el motivo sale en la propia ventana, que no se cierra; una
 importación ya deshecha, «Esta importación ya se deshizo.».
 Implicados: BASE-F32
@@ -1327,8 +1332,31 @@ zonas y las mesas; de Suplementos, los grupos, cada uno con sus opciones y con l
 categorías a los que se aplica; de Menús y combos, los menús, cada uno con su precio cerrado, sus platos, los productos
 a elegir en cada plato (por su código) con su suplemento, y su foto propia dentro; de Impuestos, las categorías fiscales
 propias del negocio, cada una con sus tipos y sus recargos, nunca las de fábrica, que ya trae todo negocio y que un
-archivo no toca; y, solo en una copia de seguridad, los clientes. Nunca las ventas, las personas, los PIN
-ni los datos fiscales. Cargado en otro negocio, o en este mismo (BASE-F30), devuelve lo que lleva tal como era. En el
+archivo no toca; de Servicios, además, los bonos, cada uno con sus servicios por nombre y sus sesiones; de Horarios, la
+semana habitual que el negocio confirmó, los días especiales y los cambios temporales, cada uno con sus horas (la semana
+con la que nace todo negocio, que nadie ha confirmado, no viaja ni cuenta como dato del negocio, y es la que sustituye
+la del archivo; una semana confirmada nunca la pisa un archivo); de Citas, los bloqueos de la agenda que aún no han
+pasado, los de todo el negocio y los de cada profesional por su nombre (si el negocio que carga no tiene esa
+profesional, el bloqueo no entra y el informe lo dice); de Reservas, las franjas y los días bloqueados; de Personal, los roles en uso; de Tareas, los proyectos
+activos y las tareas abiertas, con su proyecto, la tarea de la que cuelgan, su prioridad, su fecha límite, sus etiquetas
+y su estado; de Automatizaciones, las automatizaciones, que llegan en pausa y sin ningún permiso dado, para que el dueño
+las revise; de Cocina, los puestos con los productos y las categorías que van a cada uno; de Ventas, las secciones de
+precio libre y las notas rápidas; de Clientes, los grupos, las etiquetas y los campos propios en uso; de
+Tarifas, las tarifas activas, cada una con sus precios (los productos por su código y los servicios por su nombre), su
+grupo de clientes por su nombre, sus fechas y si es la general, y las reglas de descuento activas, con lo que
+descuentan y a qué se aplican por su nombre (una tarifa o una regla de un grupo de clientes que el negocio que carga
+no tiene no entra y el informe lo dice, para que el precio o el descuento de un grupo nunca llegue a todos; la tarifa
+general del archivo llega como una tarifa más si el negocio ya tiene la suya, y el informe lo dice); de
+Caja, los cajones en uso; de Demo, sus elementos con sus líneas; de Página web, la página tal como se está editando
+(la plantilla, los colores y lo que dice cada sección), con sus imágenes propias dentro, como WebP de 2560 px de lado
+como mucho, y las categorías de su catálogo por su nombre: llega como borrador sin publicar y lo que Google dice de las
+reseñas se vuelve a leer (una web que el negocio nunca ha guardado no viaja ni cuenta, una web guardada no la pisa un
+archivo, y una imagen o una categoría que no entra lo dice el informe); y, solo en una copia de seguridad, los clientes, con lo
+que cada ficha guarda en sus campos propios (un valor cuyo campo no está en el negocio que carga no entra y el informe lo
+dice). Nunca el historial (ventas, cobros, sesiones
+de caja, reservas y citas, fichajes, comandas, tareas hechas, ejecuciones), las personas y sus accesos, los PIN, los datos
+fiscales, los ajustes de cada app (como los medios de pago de Ventas) ni lo ligado a algo de fuera del negocio (WhatsApp, impresoras, códigos QR ya impresos,
+secretos). Cargado en otro negocio, o en este mismo (BASE-F30), devuelve lo que lleva tal como era. En el
 negocio no se guarda nada.
 Si falla: «La exportación falló:» con el motivo; sin nombre, «Escribe un nombre para el archivo.» y no se puede
 exportar. Quien no administra el negocio lee «Solo un administrador puede exportar el negocio.». El administrador
@@ -1343,7 +1371,8 @@ Pantalla: Ajustes · Datos y copias (Exportar)
 Pasos:
   1. En «Exportar», bajo «Apps» («Elige qué apps registra el archivo y si sus datos viajan con él.»), una fila
      por app encendida con dos casillas, «App» y «Datos». Vienen todas con la app marcada y sin datos; una app
-     sin nada propio dice «Nada propio que copiar».
+     cuyos datos no viajan en el archivo (solo historial, personas, datos fiscales, ajustes o lo ligado a algo de
+     fuera) dice «Sus datos no viajan en el archivo», y una sin datos propios, «Nada propio que copiar».
   2. Desmarcar la app desmarca sus datos. «Seleccionar todo» marca todas las apps y sus datos;
      «Deseleccionar todo» las desmarca todas.
   3. Al marcar «Datos» de una app sale debajo «Datos de Inventario», con una casilla por cada parte y sus filas;
@@ -1368,8 +1397,11 @@ Pasos:
      los registros fiscales, las personas y sus accesos, los archivos y los ajustes del negocio se quedan
      siempre.», y «Antes de vaciar se hace una copia completa de los datos del negocio y se guarda 90 días, en
      «Copias», aquí debajo.».
-  3. Una fila por sección (una app) que tiene algo, con lo que tiene (cada parte y sus filas) y su total. Impuestos
-     no sale como sección: sus categorías fiscales y sus tipos son ajustes del negocio.
+  3. Una fila por sección (una app) que tiene algo, con lo que tiene (cada parte y sus filas) y su total. Impuestos,
+     Personal y Caja no salen como sección: sus categorías fiscales y sus tipos, sus roles y sus cajones son ajustes del
+     negocio. De Tareas se borran las tareas abiertas y los proyectos activos; las
+     tareas hechas o canceladas se quedan, como el resto del historial. De Tarifas se borran las tarifas activas con
+     sus precios, también la general, y las reglas de descuento activas; las desactivadas se quedan.
   4. Marca las secciones y pulsa «Restablecer el negocio»: «Esto no se puede deshacer», con «Se borrarán
      definitivamente 120 filas:» y el desglose. Escribe el nombre del negocio («Escribe «Casa Ramón» para confirmar») y
      pulsa «Borrar definitivamente» (o «Cancelar»).
@@ -1442,12 +1474,13 @@ Pasos:
      sus pestañas, le dice que no tiene acceso.
   5. Al final de «Uso y plan» salen las tarjetas que ponen ahí las apps encendidas en el negocio y que la persona puede
      ver, cada una con lo suyo: la de Impresión es «Tu impresora». Una app apagada no pone
-     la suya; al encenderla o apagarla, la tarjeta aparece o se va sin recargar.
+     la suya; al encenderla o apagarla, la tarjeta aparece o se va sin recargar. Antes de ellas, en la app de ERPlora en
+     Android con los avisos negados, la de los avisos de este dispositivo.
 Entra: las tarjetas de las apps encendidas que la persona puede ver.
 Sale: nada guardado.
 Si falla: cada pestaña dice lo suyo. Si no se puede leer qué tarjetas tocan, no sale ninguna y el
 resto de la pestaña sigue; una tarjeta que no carga se queda fuera y las demás salen.
-Implicados: BASE-F40, BASE-F118, PRINTING-F21, BASE-F41, BASE-F42, BASE-F43
+Implicados: BASE-F40, BASE-F118, PRINTING-F21, BASE-F41, BASE-F42, BASE-F43, BASE-F133
 
 ### BASE-F40 Ver lo que usa el negocio y si tiene que ampliar el plan
 Estado: hecho
@@ -1737,14 +1770,16 @@ Pasos:
   2. En erplora.com entra como siempre: email y contraseña, Google o su código de verificación.
   3. Vuelve al negocio ya dentro, en la pantalla que había pedido (un enlace a una pestaña, como
      `/settings#data` o `/system#plan`, vuelve a esa pestaña) o en **Inicio**. Si este dispositivo pide PIN,
-     el negocio ya entra en sus cajas con PIN y la persona aún no tiene uno, antes le pide elegirlo (BASE-F54).
+     el negocio ya entra en sus cajas con PIN y la persona aún no tiene uno, antes le pide elegirlo (BASE-F54). Si
+     entrar aquí cerraría la sesión de otro dispositivo, porque el plan no cubre más a la vez, antes lo pregunta
+     (BASE-F57).
 Entra: la cuenta que comprueba erplora.com; este navegador.
 Sale: la sesión de la persona en este negocio y este navegador convertido en un dispositivo de confianza del
 negocio (sale en «Dispositivos», compartido mientras nadie diga lo contrario). La sesión dura un turno de 12 horas
 en un dispositivo compartido, 30 días en uno personal y como mucho 1 hora si el negocio pide siempre el PIN.
 Si falla: erplora.com dice por qué no entra (credenciales, verificación, «No tienes acceso a este hub»); el
 negocio no guarda nada hasta que vuelve con la persona identificada.
-Implicados: BASE-F13
+Implicados: BASE-F13, BASE-F57
 
 ### BASE-F53 Entrar desde el panel de erplora.com sin volver a teclear la contraseña
 Estado: hecho
@@ -1796,7 +1831,9 @@ Pasos:
      desplazar la pantalla: en una tablet en horizontal (también dentro de su navegador), un portátil o un móvil
      bajo, el nombre sale sin la cara grande y las teclas se juntan algo, siempre del tamaño de un dedo.
   3. Teclea el PIN: entra solo al último dígito, sin botón.
-  4. Entras en la pantalla que habías pedido o en **Inicio**. El pie dice «ERPlora · dispositivo de confianza».
+  4. Entras en la pantalla que habías pedido o en **Inicio**. El pie dice «ERPlora · dispositivo de confianza». Si
+     entrar aquí cerraría la sesión de otro dispositivo, porque el plan no cubre más a la vez, antes lo pregunta
+     (BASE-F57).
 Entra: las personas del negocio con PIN, releídas cada minuto y al volver a la pantalla: quien recibe un PIN
 aparece y quien se va desaparece sin recargar. Solo las ve un dispositivo compartido del negocio que las dejaría
 entrar.
@@ -1808,7 +1845,7 @@ Un dispositivo en el que nunca se entró con una cuenta, o que un administrador 
 todavía no funciona el PIN. Entra una vez con tu cuenta aquí y a partir de entonces sí funcionará.». Sin
 conexión, «No se pudo entrar. Comprueba la conexión e inténtalo de nuevo.»; si no se puede leer quién trabaja
 aquí, «No se pudo cargar el pinpad. Puedes entrar con tu cuenta.».
-Implicados: BASE-F54, BASE-F67, STAFF-F03
+Implicados: BASE-F54, BASE-F57, BASE-F67, STAFF-F03
 
 ### BASE-F56 Entrar pasando la placa
 Estado: hecho
@@ -1831,18 +1868,37 @@ Estado: hecho
 Actor: propietario, administrador, responsable, empleado
 Pantalla: Acceso
 Pasos:
-  1. El plan del negocio cubre un número de dispositivos a la vez (el Gratis, uno) y alguien entra en otro.
-  2. La sesión del dispositivo que lleva más tiempo sin entrar se cierra en ese momento: lo que tiene abierto deja
-     de ponerse al día.
-  3. Su siguiente pantalla es **Acceso**, que arriba dice «Sesión abierta en otro dispositivo» — «Tu plan cubre un
-     dispositivo a la vez, así que al entrar en otro se cerró la sesión de este. Vuelve a entrar para usarlo aquí,
-     o amplía los dispositivos de tu plan.» con «Mejorar plan» en el navegador (en la app instalada no está: lo que
-     vende solo está en la web).
-  4. Puede volver a entrar (y cierra la del otro) o ir a ampliar el plan a erplora.com.
-Entra: los dispositivos que cubre el plan, que erplora.com le pasa al negocio.
-Sale: las sesiones de los dispositivos que sobran, cerradas, y el motivo guardado en cada uno para decírselo.
-Si falla: sin tope en el plan no se cierra nada.
-Implicados: BASE-F11, BASE-F40
+  1. El plan del negocio cubre un número de dispositivos a la vez (el Gratis, uno) y alguien entra en otro, con su
+     cuenta (BASE-F52, BASE-F53) o con su PIN o su placa (BASE-F55, BASE-F56), mientras los que cubre el plan tienen
+     su sesión abierta.
+  2. Antes de entrar, **Acceso** pregunta «Se cerrará la sesión de otro dispositivo» — «Tu plan cubre un dispositivo
+     a la vez. Si entras aquí, se cerrará la sesión de este y dejará de funcionar hasta que alguien vuelva a entrar en
+     él:» y debajo el dispositivo que se queda fuera (el que lleva más tiempo sin entrar): su nombre en
+     «Dispositivos» (sin nombre, su navegador), quién lo usó por última vez y lo que hace para las apps (el que
+     imprime: «Imprime en Barra, Cocina», PRINTING-F18). En el navegador, debajo, «Mejorar plan». Botones «Entrar
+     aquí» y «Cancelar».
+  3. «Cancelar» no cierra nada: el otro dispositivo sigue con su sesión y esta pantalla se queda en **Acceso**, desde
+     donde se puede volver a entrar. La pregunta espera 5 minutos; pasados, **Acceso** dice «Aquí ya no hay ninguna
+     entrada pendiente: vuelve a entrar.».
+  4. «Entrar aquí» entra donde iba, y en ese momento se cierra la sesión del otro dispositivo: lo que tiene abierto
+     deja de ponerse al día.
+  5. La siguiente pantalla del otro dispositivo es **Acceso**, que arriba dice «Sesión abierta en otro dispositivo»
+     — «Tu plan cubre un dispositivo a la vez, así que al entrar en otro se cerró la sesión de este. Vuelve a entrar
+     para usarlo aquí, o amplía los dispositivos de tu plan.» con «Mejorar plan» en el navegador (en la app instalada
+     no está: lo que vende solo está en la web).
+  6. Desde ahí puede volver a entrar (con la misma pregunta, y cierra la del otro) o ir a ampliar el plan a
+     erplora.com.
+Entra: los dispositivos que cubre el plan, que erplora.com le pasa al negocio; lo que cada app dice de un
+dispositivo (Impresión: las impresoras activas en las que imprime).
+Sale: mientras pregunta, nada. Al entrar, las sesiones de los dispositivos que sobran, cerradas, y el motivo guardado
+en cada uno para decírselo. Si el que pierde la sesión es el que imprime, Impresión lo dice en su lista de
+dispositivos y en la cola en vez de «Dispositivo apagado» (PRINTING-F18, PRINTING-F01).
+Si falla: sin tope en el plan, o si entrar no deja fuera a nadie (se vuelve a entrar en el mismo dispositivo, o los
+demás no tienen sesión), se entra sin preguntar. Si no se puede leer qué dispositivo se queda fuera, la pregunta dice
+«No se pudo conectar con el negocio. Comprueba la conexión e inténtalo de nuevo.» y deja igualmente entrar o
+cancelar. Una persona que mientras tanto ya no puede entrar: «Esta cuenta ya no puede entrar en este negocio.». La
+entrada del soporte de ERPlora no es un dispositivo del negocio: ni pregunta ni cierra nada.
+Implicados: BASE-F11, BASE-F40, BASE-F52, BASE-F53, BASE-F55, BASE-F56, PRINTING-F01, PRINTING-F18
 
 ### BASE-F58 La sesión termina mientras se trabaja
 Estado: hecho
@@ -1978,20 +2034,23 @@ Pasos:
      defecto 100%) se guardan al elegir y se aplican al momento en cualquier dispositivo; «Usar la apariencia del
      negocio» deshace lo propio y devuelve el tamaño a 100%. El idioma pasa a toda la aplicación abierta, también a
      los textos que manda el servidor (el menú lateral, «Mis apps», el checklist, los paneles de Inicio y la campana),
-     sin recargar ni volver a Inicio.
+     sin recargar ni volver a Inicio, y lo mismo en sus otros dispositivos con la sesión abierta, al momento y al
+     recargar, aunque allí se eligiera otro idioma la última vez. Con «Usar el idioma del negocio», el dispositivo donde
+     lo elige pasa al del negocio; en los demás manda el idioma con el que se entró en ellos o el último que se eligió
+     allí.
   5. Si se lo pide al asistente («ponme el idioma en inglés»), la tarjeta dice solo lo que ha pedido, con el nombre de
      su dato («Idioma: English», «Tamaño de la interfaz: 110%»; lo que vuelve a ser del negocio, por su nombre: «El
      idioma del negocio»). Al confirmarla cambia solo eso, y el tema, la
      paleta y el tamaño que no nombra siguen como estaban. El idioma nuevo se aplica igual que desde el selector: la
-     aplicación abierta pasa a él sin recargar, y sigue en él al recargar o volver a abrirla en este dispositivo. Con la
-     apariencia («ponme el modo oscuro»), igual: la aplicación abierta pasa al tema, la paleta o el tamaño nuevos sin
-     recargar.
+     aplicación abierta pasa a él sin recargar, y sigue en él al recargar o volver a abrirla, también en sus otros
+     dispositivos. Con la apariencia («ponme el modo oscuro»), igual: la aplicación abierta pasa al tema, la paleta o el
+     tamaño nuevos sin recargar.
 Entra: el perfil de quien tiene la sesión.
 Sale: su nombre en este negocio (el que sale en el menú lateral, en las caras y en «Dispositivos»; sin él, el menú
 lateral y las caras dicen el de su ficha de Personal vinculada, STAFF-F03), su foto, su idioma
 y su apariencia, incluido el tamaño de interfaz, que le siguen en cualquier dispositivo en el que entre, con su PIN,
-su placa o su cuenta. Con «Usar el idioma del negocio», entra con PIN en el del negocio y con su cuenta en el de su
-cuenta de erplora.com (BASE-F51). El correo es solo de contacto: no cambia la cuenta de erplora.com.
+su placa o su cuenta, o en el que ya tenga la sesión abierta. Con «Usar el idioma del negocio», entra con PIN en el
+del negocio y con su cuenta en el de su cuenta de erplora.com (BASE-F51). El correo es solo de contacto: no cambia la cuenta de erplora.com.
 Si falla: si el perfil no se pudo leer, «No se pudo cargar el perfil» — «Tus datos siguen igual. Comprueba la
 conexión y vuelve a intentarlo.» con «Reintentar». Al guardar: «No se pudo guardar el perfil»; foto rechazada:
 «No se pudo guardar la foto. Usa JPG, PNG o WebP de hasta 2 MB.»; preferencias: «No se pudieron guardar tus
@@ -2427,7 +2486,8 @@ Pasos:
   4. Sale al momento en **Empleados › Roles**, con «Propio» y nadie en él; se da a una persona en su ficha, en «Rol en
      este negocio», o pidiéndoselo al asistente. Desde entonces no cambia con el rol del que salió.
   5. También se pide al asistente: «crea el rol Cajero a partir de Empleado», con una descripción si se quiere. La
-     tarjeta dice «A partir de: Empleado» y «Nombre: Cajero», y al aceptarla queda creado igual.
+     tarjeta dice primero el rol nuevo y después de cuál parte, «Crear en Empleados: Cajero · A partir de: Empleado», y
+     al aceptarla queda creado igual.
 Entra: el rol del que parte, el nombre (hasta 80 letras) y, si se quiere, la descripción.
 Sale: el rol propio del negocio. Evento `base.role.created`. No sale del negocio: erplora.com no lo conoce.
 Si falla: sin nombre, «Crear rol» no se puede pulsar (el asistente y la API: «Ponle nombre al rol.»); con el nombre de otro rol propio, sin contar mayúsculas, «Ya hay un rol
@@ -2809,7 +2869,9 @@ Pasos:
      importe que dice va en la moneda y con los decimales que enseñan las pantallas: lo que la ficha de un cliente dice
      «3,60 €» lo cuenta como 3,60 €, nunca como 360,00 €. Una opción de una lista cerrada la dice con el nombre
      que le dan las pantallas en su idioma, nunca con su código: de una clienta recién dada de alta dice que ha quedado en
-     la etapa «Contacto» y con origen «En el local», no «lead» ni «walk_in».
+     la etapa «Contacto» y con origen «En el local», no «lead» ni «walk_in». Una categoría fiscal la dice por su
+     nombre, el de Impuestos, nunca por su clave: de un producto recién dado de alta dice «Restauración — comida», no
+     «restaurant.food».
 Entra: lo que escribe la persona; la conversación entera viaja con cada pregunta (BASE-F102).
 Sale: la pregunta a erplora.com, que la responde y la cuenta en los mensajes del mes (BASE-F104).
 Si falla: sin conexión, con el servicio caído, sin plan o sin mensajes: BASE-F106 y BASE-F104. Si la documentación no
@@ -2906,10 +2968,13 @@ Pasos:
      necesita y la persona no ha dicho, el asistente lo busca con sus herramientas; si ninguna lo da, se lo pregunta
      en una sola pregunta corta y nunca se lo inventa («¿Con qué impuesto lo vendes?»), y si la petición vale para
      varios registros, le pregunta cuál. Nunca pregunta en su texto si sigue adelante: eso lo pregunta la tarjeta.
-  2. Antes de hacerlo sale, encima de todo, «¿Ejecutar esta acción?» con la acción, la app y sus primeros datos en una
-     línea, por ejemplo «Crear en Servicios: Corte · Precio: 15,00 € · Duración (minutos): 30». El primero, lo que la
-     acción toca (su registro o su nombre), sale solo por su valor cuando se entiende solo (un nombre, un registro, una
-     fecha o unos registros por su nombre); cada dato detrás, y una cifra, un importe, un sí o un no o un valor de una
+  2. Antes de hacerlo sale, encima de todo, «¿Ejecutar esta acción?» con la acción, la app y todos los datos que manda
+     en una línea, también los que el asistente eligió sin preguntar, por ejemplo «Crear en Servicios: Corte · Precio:
+     15,00 € · Duración (minutos): 30» o «Crear en Inventario: Tarta de la abuela QA · Precio: 5,50 € · Categoría
+     fiscal: Restauración — comida · 10 % · Categorías: Postres». El primero, lo que la acción toca (su registro o su
+     nombre), sale solo por su valor cuando se entiende solo (un nombre, un registro, una fecha o unos registros por su
+     nombre); en un alta es el nombre de lo nuevo, nunca otro registro de su clase, que se leería como el nuevo: «Crear
+     en Empleados: Cajero · A partir de: Empleado». Cada dato detrás, y una cifra, un importe, un sí o un no o un valor de una
      lista cerrada en primer lugar, lleva delante el nombre de su dato, el mismo que en su pantalla, porque suelto no
      dice qué es: «Cambiar en Servicios: Mechas · Precio mínimo: 65,00 €», nunca «Mechas · 65,00 €», que se lee igual
      que su precio; «Cambiar en Mi perfil: Tamaño de la interfaz: 110%» y «Cambiar en Control horario: Radio permitido
@@ -2938,6 +3003,9 @@ Pasos:
      la misma moneda en su respuesta. Una diferencia sale con su signo como en la pantalla de su app, para ver de un
      vistazo si sobra o falta (el cierre de caja dice «Diferencia: +137,90 €» si sobra, «-4,90 €» si falta y sin signo si cuadra); un sí o un no, como «Sí» o «No», con el nombre de su dato delante, también en la línea de una acción normal,
      porque solo no dice qué cambia («Exigir fondo de apertura: Sí · Exigir recuento al cierre: Sí», nunca «Sí · Sí»);
+     una cifra con decimales (un porcentaje, una cantidad, un peso, una coordenada) como la escribe su pantalla en el
+     idioma de la persona, sin los ceros que no hacen falta y con el nombre de su dato delante («Tipo (%): 5,2»,
+     «Cantidad: 0,5», «Stock contado: 1.500,25»; en inglés, «5.2»), nunca «5.2» en español ni «2.000» por dos;
      una lista que su app (el servidor) nombra, por sus elementos uno tras otro («Impresoras: Caja, Cocina»; con más
      de cuatro, los tres primeros y cuántos más: «Caja, Cocina, Barra y 2 más»; si un elemento lleva coma, como una
      fecha, separados por punto y coma: «2 nov 2026, 10:00; 9 nov 2026, 10:00»); los permisos que se conceden a una
@@ -2957,15 +3025,22 @@ Pasos:
      su registro, como los servicios de una cita, igual, por el nombre de cada uno («Servicios: Corte de pelo, Tinte»;
      uno que no se puede nombrar cuenta entre los «más»), también cuando el asistente manda un servicio por su nombre
      porque no sabe cuál es («Servicios: Tinte»; si manda el servicio y además un nombre, dice el servicio que se
-     reserva); una lista de lo que escribió la persona, como las opciones de un campo de selección, por cada una tal
-     cual («Opciones: Terraza, Dentro»); una lista de líneas que llevan en palabras su registro, el nombre que dijo la
+     reserva); una lista de lo que escribió la persona, como las opciones de un campo de selección, las etiquetas o
+     los grupos de un cliente, las etiquetas de una tarea, las notas de un borrador de automatización o los ejemplos de
+     una plantilla de WhatsApp, por cada una tal cual («Opciones: Terraza, Dentro»; «Etiquetas: VIP, Habitual»); una
+     lista de líneas que llevan en palabras su registro, el nombre que dijo la
      persona, lo que escribió o una hora o una fecha y, al lado, solo cifras —una recepción de mercancía (producto y
      cantidad), los servicios de un bono (servicio y sesiones), los platos de una comanda hecha a mano, los tramos de
      un horario o las líneas de una factura hecha a mano—, por sus palabras seguidas de sus cifras, la cantidad como se
      escribe en el idioma de la persona, un importe como dinero y el IVA escrito a mano como porcentaje («Productos:
      Vino tinto · 6; Cerveza · 2,5»; «Servicios incluidos: Corte · 5, Tinte · 3»; «Platos: Espresso · 2, Café con
      leche · 1»; «Tramos horarios: 9:00 · 14:00»; «Líneas: Menús de cumpleaños privado · 10 % · 1 · 681,82 €»; si una
-     línea no se puede nombrar, la lista dice cuántas lleva: se leería como una cifra suelta); los campos
+     línea no se puede nombrar, la lista dice cuántas lleva: se leería como una cifra suelta), y lo mismo con lo que
+     la línea dice en palabras además de su registro: lo que se elige en un menú que se añade a una cuenta, por lo
+     elegido y el plato del menú en que va («Platos: Ensalada mixta · Primeros, Lubina a la plancha · Segundos»), una línea de una venta con su nota, su
+     sección o su nombre, una forma de pago por su nombre y su referencia, y los botones de una plantilla de WhatsApp
+     por su tipo, como lo llama su ficha, y lo que dicen («Botones: Respuesta rápida · Sí, Llamada · Llamar ·
+     +34910000000»); los campos
      personalizados de una ficha, cada uno por su nombre y su valor como lo enseña la ficha: un sí o un no en el idioma
      de la persona, una fecha como se escribe en él y un campo que se vacía, con una raya («Campos personalizados:
      Preferencia de mesa · Terraza, VIP · Sí»; «VIP · —»); los días especiales que se cargan de golpe, por su fecha y
@@ -3085,7 +3160,9 @@ Pasos:
      respuesta dice de sí misma.
   2. Si dice que cambió algo («he creado…», «se ha guardado…», «has been updated…») y en el turno no se hizo ninguna
      acción (o se canceló, falló o no tenía permiso), sale, fuera de la burbuja, «El asistente ha dicho que hizo un
-     cambio, pero no se ejecutó ninguna acción. No se ha modificado nada.».
+     cambio, pero no se ejecutó ninguna acción. No se ha modificado nada.». Describir cómo está un dato no lo saca:
+     «el nombre, que ya está registrado como…» o «un ticket cuyo cliente se ha borrado» hablan del dato, no de un
+     cambio hecho en el turno.
   3. Si escribe un identificador que ninguna consulta del turno devolvió y que la persona no escribió: «Esta
      respuesta muestra un identificador que el asistente no ha leído de verdad. No te fíes de él.». Con una dirección
      web, lo mismo: el asistente solo da las que ha consultado en el turno (una búsqueda en la web, un tipo de cambio o
@@ -3120,7 +3197,10 @@ Pasos:
      herramientas son las de ese rol: si le piden algo que ninguna hace, no busca otro camino ni cuenta el estado de otra
      cosa, sino que dice en una frase que no lo tiene disponible aquí, porque su rol no puede o porque esa app no está
      encendida, y quién puede (al empleado, un encargado o el propietario; al encargado, el propietario o un
-     administrador) o en qué pantalla se hace.
+     administrador) o en qué pantalla se hace. Lo que pide existe aunque su rol no lo tenga: si pide una acción de una
+     app encendida que su rol no le deja hacer («Anula mi venta del café solo» a quien su rol dice «No» a anular), el
+     asistente sabe cuál es y no hace otra en su lugar (una devolución por una anulación): dice que su rol no le deja y
+     quién puede, como la pantalla al pulsar el botón, y otra cosa solo la ofrece preguntando.
   2. Esa acción sale con su tarjeta, como cualquier otra, y el asistente avisa antes de que la tarjeta pedirá la
      aprobación de un responsable. Al pulsar «Ejecutar» se abre «Hace falta una aprobación», la misma de la pantalla:
      un responsable toca su cara y teclea su PIN, o pasa su placa, y la acción se hace una vez, con quien la pidió
@@ -3487,8 +3567,39 @@ qué dice Android, la app no se queda despierta. Una app sin esta orden (la 1.1.
 consola, no se la vuelve a pedir en esa página y la persona no ve ningún error; los avisos llegan con la app en
 pantalla. Si Android no deja empezar, igual, y se vuelve a pedir en la siguiente entrada. Mientras el Hub
 no sabe aún si hay algo que avisar, no pide nada a la app: recargar la página no la para ni la vuelve a encender.
-Cerrar la sesión nunca espera a la app más de 2 segundos. En un navegador no hay app a la que pedírselo.
-Implicados: HUB_APP-F26 (ERPlora/app), HUB_APP-F07 (ERPlora/app), KITCHEN-F16, APPOINTMENT-F28, BASE-F61; hub#836
+Cerrar la sesión nunca espera a la app más de 2 segundos. En un navegador no hay app a la que pedírselo. Los avisos
+negados se vuelven a activar desde «Sistema» (BASE-F133).
+Implicados: HUB_APP-F26 (ERPlora/app), HUB_APP-F07 (ERPlora/app), KITCHEN-F16, APPOINTMENT-F28, BASE-F61, BASE-F133;
+hub#836
+
+### BASE-F133 Volver a activar los avisos de este dispositivo (app de Android)
+Estado: hecho
+Actor: propietario, administrador
+Pantalla: Sistema · Uso y plan
+Operaciones: ninguna
+Pasos:
+  1. En la app de ERPlora en Android, a «Deja que te avisemos» se contestó «Ahora no», o los avisos se negaron en el
+     diálogo de Android o en sus ajustes. Nada vuelve a preguntar solo.
+  2. Quien administra el negocio abre «Sistema» en ese dispositivo. En «Uso y plan», debajo de lo que incluye su plan,
+     una tarjeta dice «Los avisos están desactivados»: «Este dispositivo no te avisará cuando algo necesite tu atención
+     mientras nadie mire la pantalla.», con «Activar los avisos».
+  3. «Activar los avisos» vuelve a preguntar a Android, que enseña su diálogo. Si los permite, la tarjeta se va y sale
+     «Listo: este dispositivo te avisará cuando algo necesite tu atención.».
+  4. Si Android ya no pregunta (tras dos negativas deja de enseñar su diálogo) o los vuelve a negar, la tarjeta dice
+     «Tu dispositivo ya no vuelve a preguntar: actívalos en sus ajustes.» y ofrece «Abrir los ajustes», que abre la
+     página de ERPlora en los ajustes del sistema.
+  5. La persona activa allí las notificaciones y vuelve a la app: la tarjeta se va sola, con el mismo «Listo…».
+Entra: lo que dice Android de los avisos de la app, sin molestar, y si la persona oye algún aviso en este negocio (una
+comanda nueva de Cocina, una cita que pidió la clienta, un cliente que espera respuesta en WhatsApp).
+Sale: nada guardado en el Hub: el permiso lo guarda Android.
+Si falla: si no se pueden abrir los ajustes (una app anterior a esa orden o un dispositivo sin esa página), la tarjeta
+dice dónde ir en vez de quedarse muda: «No se han podido abrir los ajustes. Abre los ajustes de tu dispositivo, busca
+ERPlora y activa sus notificaciones.». No sale en un navegador ni en el ordenador, en un Android anterior al 13 (no hay
+permiso que dar), si la app no sabe decir qué dice Android, con los avisos permitidos, ni en un negocio donde nada
+avisaría a esta persona. Quien no administra el negocio no tiene «Sistema»: los activa quien lo administra, en ese
+dispositivo.
+Implicados: HUB_APP-F08 (ERPlora/app), HUB_APP-F07 (ERPlora/app), HUB_APP-F24 (ERPlora/app), BASE-F39, BASE-F113,
+KITCHEN-F16, APPOINTMENT-F28
 
 ### BASE-F114 Devolver un negocio a un momento pasado desde el admin de Hubs
 Estado: hecho (la acción y la restauración, en su sitio o en una copia aparte, y recuperar desde la copia aparte los
@@ -4122,6 +4233,11 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `apps/<app>/frontend/components/` y que el permiso es de la app. `base.system.cards` (viva: la foto y
   encender o apagar una app la re-ejecutan; `GET /api/system/cards`) lista las de las apps encendidas que la persona
   puede ver, y `SystemAppCards.vue` las monta al final de «Uso y plan».
+- Los avisos del dispositivo en Sistema (BASE-F133): `SystemDeviceNotices.vue`, que `SystemPage.vue` monta solo con el
+  puente de la app instalada (`nativeBridge()`). Lee y pide con `noticesAllowed`, `askNoticesAgain` y `openAppSettings`
+  de `@erplora/ui/shell` (las órdenes `check_permissions`, `request_permissions` y `open_app_settings` del plugin
+  `erplora-android`), y sale solo si `base.notice.list` trae algún `sources` para la persona. La prueba e2e
+  `tests/e2e/base-system-device-notices.spec.ts` simula el puente de la app.
   Lo que dice una tarjeta es de su app. Las puertas de erplora.com a la app de ERPlora de cada sistema
   (`/app/download/<windows|linux|android>/`) van en `hub-home.app_downloads` (`base/spa.py`) para cualquier sesión, y
   `lib/app-downloads.ts` las ofrece solo en un navegador. Tests: `test_system_cards.py`, `test_queries_home.py`, `test_spa.py`,
@@ -4187,17 +4303,17 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `tests/e2e/base-sign-up-taxes-on.spec.ts`.
 - Un panel `chart` cuyas etiquetas son días (`YYYY-MM-DD`: día civil de negocio, sin zona) los nombra con
   `Intl` en UTC, nunca con `new Date(<día>)` en la zona del navegador (`isoDay` y `formatDay` de
-  `base/frontend/lib/home.ts`): una semana, por su día de la semana corto (`vie`); una serie más larga, por su
+  `base/frontend/lib/home-dates.ts`): una semana, por su día de la semana corto (`vie`); una serie más larga, por su
   fecha (`17 oct`); una etiqueta que no es un día se queda tal cual. Encima de las barras salen el día entero y el
   importe (`options.format`) de la barra elegida: la última hasta que se toca o enfoca otra (`tests/e2e/fix-hub-home-chart-iso-day-labels.spec.ts`).
-- Un panel `bar-list` cuyo `map` declara `color` pinta cada barra con el color de su fila (`color: row[map.color]`), solo si es un hex `#rgb` o `#rrggbb` (`HEX_COLOR` de `base/frontend/lib/home.ts`):
+- Un panel `bar-list` cuyo `map` declara `color` pinta cada barra con el color de su fila (`color: row[map.color]`), solo si es un hex `#rgb` o `#rrggbb` (`HEX_COLOR` de `base/frontend/lib/home-panels.ts`):
   lo teclea una persona y va al estilo de la barra, así que cualquier otra cosa (un nombre CSS, `var(…)`, `url(…)`)
   pinta como sin `map.color`. Una barra negativa no lleva color: su rojo gana, porque una alarma pesa más que la
   categoría (las barras de datos de Excel con su relleno de negativo, el formato condicional de Power BI sobre los
   colores de categoría, los umbrales de Grafana sobre su color fijo).
   Un color claro casi no se ve sobre la pista gris: el contraste es el del color que eligió quien lo tecleó. Un
   `chart` no pinta `map.color`.
-- Un panel `timeline` dice cuándo pasó cada entrada con `formatMoment` de `base/frontend/lib/home.ts` (`Intl`, en
+- Un panel `timeline` dice cuándo pasó cada entrada con `formatMoment` de `base/frontend/lib/home-dates.ts` (`Intl`, en
   la zona del dispositivo: el Hub aún no tiene la del negocio en el navegador, gh:hub#1212): de hoy, la hora sola;
   de ayer, la palabra de `Intl.RelativeTimeFormat` y la hora; antes, la fecha corta y la hora (con el año si es de
   otro). Un día civil `YYYY-MM-DD` dice hoy, ayer o su fecha, en UTC y sin hora; lo que no es un ISO se pinta tal
@@ -4242,7 +4358,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   datos de los paneles van en el mismo flujo vivo que la lista y el Inicio abre un solo `/api/live` por carga
   (sin él lo reabriría al llegar la lista, `net::ERR_ABORTED`, con cada consulta dos veces); manda la respuesta viva.
   Lo comprueban `test_the_shell_embeds_the_persons_panels_so_the_home_opens_one_live_stream` y
-  `tests/e2e/base-home.spec.ts` («one live stream»).
+  `tests/e2e/base-home.live.spec.ts` («one live stream»).
 - Las piezas de base en el marco (`CHROME` de `frontend/main.ts`: los destellos del asistente, las apps seguidas
   junto al panel y «Mejorar plan») van cada una en su trozo, que la SPA carga a la vez que la primera pantalla, y
   monta cuando han llegado (o han fallado: una que no carga lo vuelve a intentar al pintarse y Vue lo pasa al informe
@@ -4251,7 +4367,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   mismo `/api/live` de la pantalla. Montadas al llegar su trozo, con un equipo lento (la CPU de la pestaña ×6)
   llegarían más de 150 ms después que las de la pantalla y reabrirían el flujo (`net::ERR_ABORTED`). Se precargan con el cargador del propio componente de Vue: otro `import()` de un módulo ya cargado se
   resuelve en otra tarea, cuando el flujo ya ha abierto. Lo comprueban `frontend/main.chrome.test.ts`, `frontend/main.chrome-wait.test.ts` y
-  `tests/e2e/base-home.spec.ts` («when base's chrome arrives late»: cada pieza llega un segundo tarde).
+  `tests/e2e/base-home.live.spec.ts` («when base's chrome arrives late»: cada pieza llega un segundo tarde).
 - La SPA responde toda ruta sin URL propia en Django, salvo la que nombra un fichero (`base.spa.NOT_A_FILE`: el
   último segmento lleva extensión, con barra final o sin ella, como `/robots.txt`, `/favicon.ico` o
   `/wp-login.php`): esa no es ruta de la SPA (`spa_route` en `config/urls.py`) y recibe el 404 llano de Django, sin
@@ -4277,7 +4393,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   los destellos y «Mejorar plan» se enchufan en `frontend/main.ts` por `chrome` de `createShell`, y los avisos de la
   campana por `actionNotices`. La ruta `/` de base (`base-home`) gana a la rejilla del shell (`home`).
 - Tests: los `base/tests/test_<módulo>.py` de cada módulo de `base/home/`, `test_queries_home.py`, `test_live.py`, `test_api.py`, `test_spa.py`;
-  Vitest en `base/frontend/**`; e2e `tests/e2e/base-home.spec.ts` y `base-home-activity.spec.ts`.
+  Vitest en `base/frontend/**`; e2e `tests/e2e/base-home.spec.ts`, `base-home.live.spec.ts` y `base-home-activity.spec.ts`.
 - BASE-F13: cada login anota de quién y dónde es su sesión (`base.SessionOwner`, en control junto a las
   sesiones de Django; `CASCADE` con la sesión). `POST /internal/sessions/revoke {user_id, hub_id?}`
   (`base.internal.sessions_revoke` → `base.session.revoke`, firmada como todo `/internal`) borra por ese
@@ -4304,7 +4420,14 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   el catálogo (`base/seeds/<vertical>.<idioma>.json`, sus apps = `catalog.verticals.template_apps(vertical)`) y las siete
   partes que viajan (`inventory.category`, `inventory.product`, `service.category`, `service.service`, `table.zone`,
   `table.table` y `customer.customer`, personal: solo en una copia), cada una leída y escrita por las operaciones
-  de su app (nunca su ORM; las filas se enlazan por nombre, gh:hub#2626). Lo que ya existe se salta.
+  de su app (nunca su ORM; las filas se enlazan por nombre, gh:hub#2626). Lo que ya existe se salta. Las demás partes
+  las declara cada app en `blueprint_datasets()` de su `apps.py` (su `blueprint.py`), y cada `Dataset` nombra en
+  `models` los modelos cuyas filas lleva. Lo que no viaja lo dice el `blueprint_stays` del mismo `apps.py`, modelo a
+  modelo, con su motivo (`base.blueprint.calls.Stays`: historial, personas, fiscal, ajustes, ligado a algo de fuera,
+  o de la propia app). `base/tests/test_blueprint_coverage.py` recorre todas las apps y falla
+  si un modelo no está ni en una parte ni en `blueprint_stays`: una app nueva, o un modelo nuevo de una que ya viaja,
+  no se queda fuera de la copia sin que se vea. Exportar dice «Sus datos no viajan en el archivo» de una app sin partes
+  con `blueprint_stays` (`keeps_data` de `base.dataset.list`).
 - Operaciones (permiso `base.administer_hub`, ruta en `base/api/data.py` bajo `/api/settings/data/`): consultas
   `base.blueprint.list` (con `empty`, viva), `base.blueprint.export` (GET, el fichero en base64),
   `base.import.list` (con `unfinished`, viva) y `base.dataset.list`; órdenes `base.blueprint.inspect` (no escribe;
@@ -4538,7 +4661,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `tests/test_guardrails_money.py` no deja llamar a `format_currency` ni a `get_currency_symbol` de Babel fuera de él.
   Ventas, Facturación, Inventario, Tarifas, Impresión, Pagos y
   Carrito y pago la leen con `base.operations.business_currency(ctx.scope)`, sin copia propia (las `business_currency(ctx)`
-  de `apps/sale/queries/business.py` y `apps/cart_checkout/queries.py` solo la llaman); en pantalla, Pagos, Carrito y pago,
+  de `apps/sale/queries/business.py` y `apps/cart_checkout/queries/reads.py` solo la llaman); en pantalla, Pagos, Carrito y pago,
   Clientes, Menús y combos, Citas y la vista previa de Reserva online la leen con `useBusinessMoney` (ninguna fija
   una moneda; la ficha de prueba de `base.business.get` es `base/frontend/__tests__/business.ts`). Pantallas: `SettingsPage.vue` (pestañas por hash `#business`, `#tickets`,
   `#data`; `#tax` abre Negocio; `lib/settings-tabs.ts`) y `components/settings/{BusinessPanel,TicketsPanel,SettingsRow}.vue`.
@@ -4565,7 +4688,15 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
 - Entrar con la cuenta (BASE-F52, F53) es el canje de siempre (`/auth/callback`) más `services.trust_device` (la
   cookie `hub_device`), la duración de la sesión por dispositivo y negocio (`access.session_lifetime`: 12 h
   compartido, 30 días personal, tope de 1 h con `always`) y `_end_other_devices`, que aplica `plan.max_devices` de
-  la foto (BASE-F57). El PIN y la placa son vistas de Django tras el CSRF, porque abren sesión (ninguna operación
+  la foto (BASE-F57) con la misma selección que el aviso (`queries.devices.sessions_past_the_cap`). Una entrada que
+  dejaría fuera a otro dispositivo no abre sesión: se guarda en la sesión del navegador, 5 minutos
+  (`base/entry_hold.py`; en uno sin sesión, la sesión dura lo mismo y cancelar la vacía, así que se va su cookie), y
+  la cuenta vuelve a `/login?entry=held`; el PIN y la placa responden 409 `base.entry_held`. `/auth/entry`
+  (`base/entry_views.py`, CSRF como el PIN) dice con `GET` si hay una pendiente (`held`) y qué dispositivos cerraría
+  (`covered`, `devices` con `name`, `agent`, `last_user` y `duties`, y `plan_url`), con `POST` entra igualmente y con
+  `DELETE` la olvida; `POST` sin entrada pendiente, 404 `base.entry_not_held`. Lo que cada app dice de un dispositivo sale de la consulta que
+  declara en `device_duties` de su `apps.py` (`base/device_duties.py`; Impresión, `printing.device.duties`), con el
+  contexto del sistema y solo si la app está encendida. El PIN y la placa son vistas de Django tras el CSRF, porque abren sesión (ninguna operación
   lo hace): `POST /auth/pin {person, pin, next}` y `POST /auth/badge {badge, next}` (`base/auth_views.py`), en este
   orden: freno por dirección (`PIN_ADDRESS_LIMIT`, 20 en 15 min), dispositivo compartido de un negocio que pregunta
   (403 `base.device_not_trusted`, `base.pin_not_offered`), freno por persona (`PIN_PERSON_LIMIT`, 5 en 5 min; la
@@ -4682,8 +4813,10 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   409 `base.file_no_space` y su frase viven solo en `base.files.space.refuse_past_the_space`, nunca copiados en una app.
   Pantalla: `pages/FilesPage.vue`, `components/{FileTree,FilePreview}.vue` y `lib/{files,pdf}.ts` (pdf.js en el
   hilo principal). Tests: `base/tests/test_files.py`, `test_files_api.py`, el Vitest de cada pieza y el e2e
-  `tests/e2e/base-files.spec.ts` (tres tamaños, el empleado y el hub B que nunca ve los de A) y
-  `tests/e2e/fix-base-plan-space-check.spec.ts` (el tope en español: Archivos y la web dicen la misma frase).
+  `tests/e2e/base-files.spec.ts` (tres tamaños, el empleado y el hub B que nunca ve los de A),
+  `tests/e2e/base-files.documents.spec.ts` (la vista previa de un JSON, una hoja de cálculo y un Word, en los tres
+  tamaños) y `tests/e2e/fix-base-plan-space-check.spec.ts` (el tope en español: Archivos y la web dicen la misma
+  frase), con sus ayudantes comunes en `tests/e2e/base-files-helpers.ts`.
 - Al purgar un hub, `base.files.delete_hub.delete_hub_files` borra su prefijo entero (`base.storage.hub_prefix`) y ningún otro: lo
   llaman `base.services.demos.purge_demo_data` (demo, PUBLIC-F34) y `base.tenancy.offboarding` (baja, BASE-F109), siempre tras el
   `DROP` (PLAN-DB §6 «Baja», paso 4), fuera de toda transacción y antes de la fila. Un fallo es `HubFilesNotDeleted`, también
@@ -4887,7 +5020,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   (Ventas, Caja y Reservas), tal como los contesta esa lectura por `base.assistant.tools.run` y solo si la persona
   puede correrla; una línea corta por dato) y, con `setup`, la lista de `base.setup.status` releída; lo que
   el modelo lee de una herramienta sale de `base.assistant.tools.run`, que llama a `run_tool` de `live` con
-  `zone=business_zone()` y `money`, así que sus horas van en la zona del negocio y no en UTC, y cada importe marcado
+  `ResultWords(zone=business_zone(), money, reference)`, así que sus horas van en la zona del negocio y no en UTC, y cada importe marcado
   como dinero va como lo escriben las pantallas en el idioma de la persona («3,60 €» en español, «€3.60» en inglés:
   lo escribe `base.business.money_text`), en la moneda del objeto que la nombra (`currency`) o en la del negocio,
   nunca en la unidad menor: lo comprueban
@@ -4900,7 +5033,12 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   que el esquema no declara van por herramienta en `assistant_closed_lists_known.json`, que solo encoge),
   `apps/customer/tests/test_assistant_screen_names.py` y `apps/staff/tests/test_assistant_schedule_days.py`; los
   catorce alérgenos los nombra la plataforma (`base.allergens.NAMED`); el paso del asistente de Automatizaciones lo
-  lee igual), `base.assistant.usage` (query), `base.assistant.report`,
+  lee igual); y cada registro que una respuesta nombra por su clave (la categoría fiscal de un producto, de una línea
+  o de un cálculo) lleva bajo `screen_names` el nombre que lee para la persona la misma lectura que la tarjeta
+  (`reference`: `base.assistant.cards.record_name` con la marca `refers` del dato, en Impuestos `ITS_TAX_CATEGORY`, el
+  nombre solo, porque la línea o el cálculo dicen su propio tipo): lo comprueba `base/tests/test_assistant_record_names.py`
+  (todo dato de una respuesta que guarda la clave de un registro que alguna herramienta toma por su `key` lleva la
+  marca o su `<dato>_name` al lado, como `tax_category_name`), `base.assistant.usage` (query), `base.assistant.report`,
   `base.assistant.transcribe` y `base.assistant.speak` (command). Rutas en `base/api/assistant.py` (`/api/assistant/turn`,
   `usage`, `report`, `transcribe`, `speak`): el turno responde en streaming (`text/event-stream`, `turn_response`) a
   **una** petición `fetch` + `ReadableStream` que se cierra al acabar (tramas `text`, `executed`, `confirm`, `usage`,

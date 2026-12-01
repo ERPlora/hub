@@ -8,7 +8,7 @@ import { computed, type ComputedRef, type Ref, shallowRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { refusal } from '../../lib/refusal';
-import type { OrderOut } from '../../operations';
+import type { OrderOut } from '../../operations/orders';
 import { useT } from '../useT';
 
 /** The till's own address: Ionic keeps the till alive behind other pages, whose `order` may mean a sort. */

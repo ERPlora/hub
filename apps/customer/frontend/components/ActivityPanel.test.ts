@@ -23,7 +23,7 @@ import {
 } from '../__tests__/mount-customer';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
-import type { ActivityRow } from '../operations';
+import type { ActivityRow } from '../operations/activity';
 import ActivityPanel from './ActivityPanel.vue';
 
 const entry = (id: string, kind: string, extra: Partial<ActivityRow> = {}): ActivityRow => ({

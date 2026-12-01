@@ -11,7 +11,7 @@
 import type { OpName, OutputOf } from '@erplora/ui/sdk';
 import { computed, ref, watch } from 'vue';
 
-import type { SortDir } from '../operations';
+import type { SortDir } from '../operations/fields';
 import { type ListWindow, MAX_WINDOW, useLiveWindows } from './useLiveWindows';
 
 /** The largest page the server serves (`schemas.fields.PageIn.limit`). */

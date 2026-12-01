@@ -10,6 +10,8 @@ Para qué: lo que mira el dueño de vez en cuando: el uso del plan, la versión 
 
 - Un negocio con unas semanas de uso y algún evento entre apps que no se entregó.
 - Para el paso 18, una factura del plan sin pagar en erplora.com.
+- Para el paso 22, la app de ERPlora en una tableta Android, en un negocio con Cocina o Citas, con «Ahora no» a «Deja
+  que te avisemos».
 
 ## Recorrido
 
@@ -34,3 +36,4 @@ Para qué: lo que mira el dueño de vez en cuando: el uso del plan, la versión 
 19. BASE-F115 — la ayuda de la pantalla de un módulo, y la de Ajustes › Datos y copias al volver atrás desde Empleados.
 20. BASE-F108 — un problema, reportado a soporte.
 21. BASE-F111 — durante una actualización, la base de datos se corta un momento.
+22. BASE-F133 — en la app de ERPlora en Android, los avisos negados de este dispositivo, vueltos a activar desde Sistema.

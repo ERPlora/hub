@@ -4,7 +4,8 @@
 // another day or row moves it keeping its time (never into the past).
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { AppointmentRow, LaneOut } from '../operations';
+import type { LaneOut } from '../operations/agenda';
+import type { AppointmentRow } from '../operations/appointments';
 import { click, mountAppointment, settle } from '../__tests__/mount-appointment';
 import WeekBoard from './WeekBoard.vue';
 
@@ -69,7 +70,10 @@ describe('WeekBoard', () => {
     const item = row('a', 's1', '2026-10-21', '09:30');
     const s = await setup([item]);
     await click(s.chip('a').element);
-    await click(s.cell('s2', '2026-10-22').find('[data-testid="appointment-week-book"]').element);
+    const book = s.cell('s2', '2026-10-22').find('[data-testid="appointment-week-book"]');
+    expect(book.attributes('title')).toBeDefined();
+    expect(book.attributes('title')).toBe(book.attributes('aria-label'));
+    await click(book.element);
     expect(s.wrapper.emitted('open')).toEqual([[item]]);
     expect(s.wrapper.emitted('slot')).toEqual([[{ staffId: 's2', staffName: 'Bea Ruiz', day: '2026-10-22' }]]);
   });

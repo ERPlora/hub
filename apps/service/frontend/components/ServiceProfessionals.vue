@@ -19,7 +19,7 @@ import { computed, ref, watch } from 'vue';
 import { useLocale, useT } from '../composables/useT';
 import { formatMoney, type Money, useBusinessMoney } from '../lib/format';
 import { searchMembers } from '../lib/pickers';
-import type { AssignmentOut } from '../operations';
+import type { AssignmentOut } from '../operations/assignments';
 
 const props = defineProps<{
   serviceId: string;

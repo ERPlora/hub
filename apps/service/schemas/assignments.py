@@ -132,7 +132,6 @@ class EligibleOut(Schema):
     member_id: UUID
     full_name: str
     color: str
-    booking_buffer: int
     custom_duration: int | None
     custom_price: int | None = Field(json_schema_extra={"money": True})
     is_primary: bool

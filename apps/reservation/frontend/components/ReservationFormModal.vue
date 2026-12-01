@@ -9,7 +9,7 @@
 // one); once seated, completed, cancelled or not shown, only its notes change, as the server says — and a
 // cancelled one says why on top (F09, F13). A phone or an email that came without it (null: to whoever does not see the
 // customers' contact details) is neither shown nor sent, so saving keeps it; a card picked so books with the card's.
-import { Combo, type ComboOption, ConfirmDialog, DateField, FormModal, InlineFeedback, TimeField } from '@erplora/ui/components';
+import { Combo, type ComboOption, ConfirmDialog, DateField, FormModal, InlineFeedback, isoTime, TimeField } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonInput, IonLabel, IonSegment, IonSegmentButton, IonTextarea } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -18,9 +18,9 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 
 import CustomerSearch, { type CustomerSnapshot } from '../../../customer/frontend/components/CustomerSearch.vue';
 import { useT } from '../composables/useT';
-import { hhmm } from '../lib/clock';
 import { cancellationNote } from '../lib/states';
-import type { BookingSource, FreeTableOut, ReservationIn, ReservationOut, ReservationPatchIn } from '../operations';
+import type { FreeTableOut } from '../operations/availability';
+import type { BookingSource, ReservationIn, ReservationOut, ReservationPatchIn } from '../operations/reservations';
 import PartyField from './PartyField.vue';
 
 const props = defineProps<{
@@ -88,7 +88,7 @@ function reset(): void {
   phone.value = booked ? booked.guest_phone : '';
   email.value = booked ? booked.guest_email : '';
   date.value = booked?.date ?? props.day;
-  time.value = booked ? hhmm(booked.time) : '';
+  time.value = booked ? isoTime(booked.time) : '';
   party.value = String(booked?.party_size ?? 2);
   duration.value = booked ? String(booked.duration_minutes) : '';
   table.value = booked?.table_id ? { id: booked.table_id, label: booked.table_label } : null;
@@ -137,7 +137,7 @@ async function searchTables(query: string): Promise<ComboOption[]> {
   if (!date.value || !time.value) return [];
   const answer = await client.api.call('reservation.availability.tables', {
     date: date.value,
-    time: hhmm(time.value),
+    time: isoTime(time.value),
     ...(partySize.value ? { party_size: partySize.value } : {}),
     ...(minutes.value ? { duration_minutes: minutes.value } : {}),
     ...(props.reservation ? { exclude_id: props.reservation.id } : {}),
@@ -159,7 +159,7 @@ function newBooking(overbook: boolean): ReservationIn {
     ...(phone.value !== null ? { guest_phone: phone.value.trim() } : {}),
     ...(email.value !== null ? { guest_email: email.value.trim() } : {}),
     date: date.value,
-    time: hhmm(time.value),
+    time: isoTime(time.value),
     party_size: partySize.value ?? 0,
     ...(minutes.value ? { duration_minutes: minutes.value } : {}),
     ...(table.value ? { table_id: table.value.id } : {}),
@@ -187,7 +187,7 @@ function changes(booked: ReservationOut, overbook: boolean): ReservationPatchIn 
   if (name.value.trim() !== booked.guest_name) out.guest_name = name.value.trim();
   Object.assign(out, contactChanges(booked));
   if (date.value !== booked.date) out.date = date.value;
-  if (hhmm(time.value) !== hhmm(booked.time)) out.time = hhmm(time.value);
+  if (isoTime(time.value) !== isoTime(booked.time)) out.time = isoTime(time.value);
   if (partySize.value && partySize.value !== booked.party_size) out.party_size = partySize.value;
   if (minutes.value && minutes.value !== booked.duration_minutes) out.duration_minutes = minutes.value;
   if ((table.value?.id ?? null) !== booked.table_id) {

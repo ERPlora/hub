@@ -44,7 +44,7 @@ describe('BlockedDateFormModal', () => {
     await pick(s.field('blocked_from'), '20:00');
     const fields = ['date', 'blocked_from', 'blocked_until'].map((name) => s.field(name));
     expect(fields.map((field) => [field?.readonly, field?.required])).toEqual([[true, true], [true, true], [true, true]]);
-    expect([s.field('date')?.value, s.field('blocked_from')?.value]).toEqual(['10/15/2026', expect.stringMatching(/^08:00\sPM$/)]);
+    expect([s.field('date')?.value, s.field('blocked_from')?.value]).toEqual(['10/15/2026', expect.stringMatching(/^8:00\sPM$/)]);
   });
 
   it('says when the date is already blocked, and speaks Spanish', async () => {

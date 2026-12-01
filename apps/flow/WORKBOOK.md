@@ -425,11 +425,20 @@ Pantalla: Editor de automatización
 Pasos:
 1. Pulsa un botón de añadir; el paso sale al final, abierto. Arrastra el asa para cambiar el orden; ×
    lo quita.
-2. Rellena su formulario:
+2. Rellena su formulario. Un dato que solo admite unos valores (la prioridad de una tarea, el estado que busca una
+   consulta) se elige en una lista por sus nombres («Baja», «Media», «Alta», «Urgente»), y uno de sí o no entre
+   «Sí» y «No», nunca escribiendo el valor como lo guarda la acción («true»); **Insertar un dato** pone en su lugar
+   un dato de la automatización.
    - **Hacer algo**: «Qué hacer» (una acción de las apps activas, elegida de una lista con buscador:
      «Crear una tarea», «Apuntar una nota en un cliente»…, con el nombre de su app debajo de cada una y
      nunca su código) y «Con esta información»: un campo por cada dato que la acción pide (los
-     obligatorios marcados) y **Añadir información** para los opcionales.
+     obligatorios marcados) y **Añadir información** para los opcionales, cada uno una sola vez. Un registro
+     que la acción toma por su id o por las palabras con que se dice (el proyecto, la tarea superior y la
+     persona que la hace de «Crear una tarea», la tarea de «Completar una tarea», el cliente de una cita, la
+     factura por su número, la sesión de caja) es un solo campo con el nombre de sus palabras («Proyecto»,
+     «Quién la hace», «Tarea», nunca «Id»): lo que se escribe («Marketing») vale como su nombre, su código o
+     su número, y un dato insertado solo que es un id (el cliente del aviso, el que encontró un paso anterior)
+     vale como el registro por su id, sin que el campo cambie de nombre.
    - **Consultar algo**: «Qué consultar» (una consulta de las apps activas, elegida igual: «Buscar
      conversaciones de WhatsApp», con «Bandeja de WhatsApp» debajo), sus datos y «Qué guardar»
      («La primera fila que encuentre, campo a campo» o «Solo cuántas hay»). Si no encuentra nada, la
@@ -438,16 +447,26 @@ Pasos:
      presente», «contiene», «mayor que», «mayor o igual que», «menor que», «menor o igual que») y
      «Valor», con **Añadir una condición**. El «Valor» se escribe o, con **Insertar un dato**, es otro
      dato de la automatización (el total del aviso frente al mínimo que leyó una consulta), y entonces
-     sale como pastilla con «Quitar este dato». Si no se cumplen todas, la automatización termina ahí
-     sin error.
+     sale como pastilla con «Quitar este dato». Un dato que es un sí o un no (lo que deja un paso, como
+     «Falló», o uno del aviso que llega así, como «Por cliente») se compara con «Sí» o «No», elegido; las
+     condiciones del «Solo cuando…» del disparador son las mismas filas. Si no se cumplen todas, la
+     automatización termina ahí sin error. Cerrado, el paso dice sus condiciones en una línea («Solo sigue si
+     Total mayor que 10000»), como el «Solo si:» de un paso y la tarjeta del asistente, con cada valor en
+     palabras: un sí o un no como «sí» o «no», y un texto vacío como «vacío» («Texto distinto de vacío»),
+     nunca un hueco.
    - **Esperar**: «Cuánto» y la unidad (minutos, horas o días), contado desde el paso anterior; de un
      minuto a 30 días.
-3. En cada valor, **Insertar un dato** abre «¿Qué dato?», con los datos del aviso y un ejemplo real del
-   negocio al lado (el último aviso de ese tipo), y los datos que dejan los pasos anteriores: los de primer nivel
+3. En cada valor, el **+** de **Insertar un dato** (solo su icono, con su nombre al pasar el ratón) abre
+   «¿Qué dato?», con los datos del aviso y un ejemplo real del
+   negocio al lado (el último aviso de ese tipo; un sí o un no como «Sí» o «No», una fecha y una hora a la hora del
+   negocio, un importe en la moneda que trae el aviso o, si no trae ninguna, en la del negocio, como en una pregunta o un
+   WhatsApp («Total p. ej. 1,50 €», nunca en céntimos), y un dato vacío sin ejemplo), y los datos que dejan los pasos anteriores: los de primer nivel
    y también los que un paso deja dentro de otro dato, justo debajo de ese dato y con su nombre delante («1. Añadir
    algo a un carrito › Elemento › Precio unitario», «… › Carrito › Importe total», el número y el total de la
-   factura de una venta), nunca los que van dentro de una lista; se elige, no se escribe. Un dato elegido se ve como una
-   pastilla; el resto del valor es texto. En lo que lee una
+   factura de una venta), nunca los que van dentro de una lista; se elige, no se escribe. Lo que deja «Preguntar antes a
+   alguien» o «Pedírselo al asistente» lleva delante el número y el tipo del paso («10. Pedírselo al asistente › Texto»),
+   nunca su pregunta ni lo que se le pide, también en un «Solo sigue si…», en el «Solo si:» de un paso y en la tarjeta del
+   asistente. Un dato elegido se ve como una pastilla; el resto del valor es texto. En lo que lee una
    persona —la pregunta de «Preguntar antes a alguien» y el mensaje a un cliente— cada
    dato sale en palabras, en el idioma de quien guardó la automatización: un sí o un no como «Sí» o «No», una
    fecha y una hora como se escriben en ese idioma y a la hora del negocio («2 nov 2026, 10:00»), y un importe
@@ -524,7 +543,8 @@ Pasos:
 2. Arriba: «Nada de esto es real. No se envía nada, no se cobra nada y no se apunta nada: esto es solo
    lo que HARÍA tu automatización.» y con qué datos prueba («Con lo que pasó de verdad la última vez
    que …») o «Esto no ha pasado en tu negocio últimamente…».
-3. Paso a paso dice qué haría y con qué valores, y señala: si ni siquiera arrancaría por su «Solo
+3. Paso a paso dice qué haría y con qué valores (uno de una lista cerrada, por su nombre: «Prioridad: Alta»), y
+   señala: si ni siquiera arrancaría por su «Solo
    cuando…», lo que saldría vacío, lo que la acción rechazaría («Se lo rechazarían: …»), una condición
    que la pararía («Se pararía aquí, y eso es la automatización funcionando»), lo que no se puede saber
    porque sale de un paso que no ha corrido, una espera y un paso sin permiso («Todavía no le has
@@ -592,7 +612,10 @@ Pasos:
 3. Cada ejecución: su estado («Terminó bien», «Terminó: no se cumplía la condición», «Se paró por un
    error», «Esperando», «Cancelada»), el día y la hora, **Copiar la referencia** y ▾ para ver sus
    pasos en palabras («Hizo: Crear una tarea», «Encontró 3», «No encontró nada, y siguió», «Esperó 1
-   hora», «Se paró aquí porque no se cumplió esto: Total mayor que 10000»).
+   hora», «Se paró aquí porque no se cumplió esto: Total mayor que 10000»), cada uno por lo que hace y nunca
+   por su código («Llamar a api.example.com: No ha podido llegar…»). Una llamada a otro sistema o una petición
+   al asistente dice «Llamando a…» mientras sigue y, en cuanto acaba, solo cómo fue. Lo que contestó el asistente se
+   lee con su formato, como en su panel: tablas, listas y citas.
 4. Una parada por error dice qué pasó y, debajo y una sola vez, qué hacer, en tu idioma aunque la
    automatización se guardara en otro («Ha intentado hacer algo que no le has permitido («Crear una
    tarea»), así que ha parado.» y «Abre Permisos y concédele lo que necesita.»), con la acción nombrada
@@ -620,7 +643,10 @@ Pantalla: asistente
 Pasos:
 1. Abre el asistente del Hub y pídele algo que pase solo, hablando o escribiendo («crea un flujo que al completar
    una venta de más de 100 € me cree una tarea»).
-2. El asistente escribe un **borrador**: nombre, cuándo arranca, de uno a ocho pasos de «hacer algo»,
+2. Antes de escribir nada, mira las automatizaciones que traen tus apps (las de **Viene con …**). Si una ya hace lo
+   que pides, te ofrece encenderla en vez de montar otra (FLOW-F33), aunque no la nombres («quiero que cuando
+   confirme una reserva, al cliente le llegue un WhatsApp avisándole»); solo si le dices que quieres la tuya, sigue.
+3. El asistente escribe un **borrador**: nombre, cuándo arranca, de uno a ocho pasos de «hacer algo»,
    «solo sigue si» o «esperar», y las notas de lo que no supo decidir. Para escribirlo mira primero los nombres
    de los avisos y las acciones de las apps del caso, y después lee enteros, con los datos que pide cada acción,
    solo los que va a usar: también en un negocio con muchas apps llega a cualquier acción y usa los nombres y los
@@ -629,7 +655,7 @@ Pasos:
    frases que la lista y el editor («Cuando se cierra una caja», «Todos los días a las 10:00», «Crear una
    tarea», «Esperar 1 hora»), nunca los códigos de su definición; igual si le pides que cree la automatización
    directamente.
-3. Te dice que lo ha dejado esperando en Automatizaciones y repite sus dudas; lo revisas en **Propuestas por el
+4. Te dice que lo ha dejado esperando en Automatizaciones y repite sus dudas; lo revisas en **Propuestas por el
    asistente** (FLOW-F18).
 Entra: lo que se pide, en palabras, y lo que pueden usar las automatizaciones del negocio.
 Sale: un borrador pendiente (`flow.draft.proposed`). **No** crea ninguna automatización, no concede
@@ -637,7 +663,7 @@ permisos y no ejecuta nada. Solo quien puede gestionar las automatizaciones (pro
 puede pedir.
 Si falla: un borrador que no sigue la forma pedida, o con un paso que lee lo que no deja ningún paso
 anterior, se rechaza antes de guardarlo y el asistente lo dice.
-Implicados: FLOW-F18, FLOW-F19
+Implicados: FLOW-F18, FLOW-F19, FLOW-F33
 
 ### FLOW-F18 Revisar un borrador del asistente y crearlo
 Estado: hecho (servidor y pantalla)
@@ -765,7 +791,9 @@ Pasos:
    una respuesta en «Esperan tu respuesta».» o «…el asistente está en ello»; nunca «terminó bien» de una que
    sigue en marcha. Si vuelve a fallar, en el acto o cuando el otro sistema no responde, «Se reanudó y volvió a
    pararse por un error: …» junto a la ejecución, que se puede reanudar otra vez. En sus pasos queda
-   «Reanudada aquí, desde el paso que había fallado».
+   «Reanudada aquí, desde el paso que había fallado». Si se ejecutó con **Ejecutar ahora** y el editor decía arriba
+   «Se ejecutó y se paró por un error: …», ese aviso se quita en cuanto se reanuda: lo que hace después lo dice el
+   Historial.
 Entra: la ejecución parada por un error (por voz, por su referencia: «reanuda la de bienvenida que falló»). La
 tarjeta del asistente la nombra «Ejecución: Bienvenida · 15 oct 2026, 21:00», como el Historial y con su
 automatización delante, nunca por su código.
@@ -824,7 +852,9 @@ Pasos:
    «Secreto «STRIPE_KEY»» en **Secretos**.
 4. Para borrarlo, pulsa su **×** y confirma «¿Borrar STRIPE_KEY?» con **Sí, borrarlo** o **Conservarlo**.
 Entra: el nombre y el valor de cada secreto, tecleados en esta pantalla. El asistente no guarda secretos: un
-valor dicho en una conversación ya habría salido al historial.
+valor dicho en una conversación ya habría salido al historial. Si le dictas una clave para una llamada, tampoco la
+escribe en el paso, donde la leería quien abra la automatización: te pide que la guardes aquí y la pone por su
+nombre (`Bearer {{secret.NOMBRE}}`), o te pregunta cuál de los secretos guardados usar.
 Sale: el secreto sellado con la clave del servidor (`flow.secret.saved`, `flow.secret.deleted`). Su valor
 solo se abre en el momento de llamar y nunca sale: ni en la lista, ni en **Probar** (que enseña «••••»), ni
 en el historial, ni en un fallo; lo que el otro sistema responda con el secreto dentro también sale tapado.
@@ -1031,13 +1061,19 @@ Pasos:
    automatización en el editor) y **Restaurar la de fábrica**.
 4. Si ya se encendió antes, **Encenderla** solo la vuelve a encender tal como la dejaste: con tu nombre, tus
    pasos y tus permisos. Solo si se quedó sin ningún permiso vuelve a recibir los de su app.
+5. También se la puedes pedir al asistente, por su nombre o diciendo lo que quieres que pase solo: te ofrece
+   encenderla con una tarjeta que dice su nombre, qué hace y «Lo que podrá hacer, y por qué», como la de esta
+   pantalla, y con tu sí queda encendida igual que con **Encenderla**. Nunca monta en su lugar una copia en pausa
+   y sin permisos.
 Entra: las automatizaciones que traen las apps activas del negocio, en el idioma de quien la enciende. Hoy:
 «Cubrir el hueco cuando un cliente cancela» (Citas: cuando un cliente cancela su cita, una tarea de prioridad
 alta para cubrir el hueco; las cancelaciones que hace el equipo no la arrancan) y «Revisar cada cita reservada
 por internet» (Reservas online: cuando un cliente reserva en la página de reservas, una tarea para
-revisar la cita) y «Avisar por WhatsApp a la clienta cuando se confirma su cita» (Bandeja de WhatsApp: cuando se
+revisar la cita), «Avisar por WhatsApp a la clienta cuando se confirma su cita» (Bandeja de WhatsApp: cuando se
 confirma una cita, un WhatsApp a la clienta con el día, la hora, el servicio y el profesional, solo a la
-conversación del número exacto de su ficha; WHATSAPP_INBOX-F23).
+conversación del número exacto de su ficha; WHATSAPP_INBOX-F23) y «Avisar por WhatsApp al cliente cuando se
+confirma su reserva» (Bandeja de WhatsApp: cuando se confirma una reserva, un WhatsApp al cliente con el día, la
+hora y los comensales, solo si ese número exacto tiene conversación; WHATSAPP_INBOX-F26).
 Sale: la primera vez, una automatización nueva, encendida, con **exactamente** los permisos que pide su app
 (ni uno más, aunque quien la enciende pueda hacer más cosas), en la misma operación (`flow.flow.created`,
 `flow.flow.granted`, `flow.flow.enabled`): nunca queda encendida a medias. Pulsar dos veces, o dos personas a
@@ -1046,7 +1082,7 @@ Si falla: si quien la enciende no puede hacer él mismo algo de lo que pide («N
 puedes hacer: «…».»), no se crea nada; una que pide una app que el negocio no tiene (aunque solo la use el
 asistente de un paso **Pedírselo al asistente**) no sale en su sección y la línea de abajo dice cuál falta; el
 mensaje en rojo dentro de la tarjeta.
-Implicados: FLOW-F04, FLOW-F12, FLOW-F21, FLOW-F34, FLOW-F35
+Implicados: FLOW-F04, FLOW-F12, FLOW-F17, FLOW-F21, FLOW-F34, FLOW-F35
 
 ### FLOW-F34 Poner en pausa una automatización que trae otra app, sin borrarla
 Estado: hecho (servidor y pantalla)
@@ -1097,10 +1133,14 @@ Pasos:
    sus **Datos fijos**, y el asistente no lo ve ni puede cambiarlo. Así, la respuesta por WhatsApp
    montada antes de que su app fijara la ficha de quien escribe tampoco anula ni cambia la reserva de otra persona,
    ni siquiera tras el **Aprobar**.
-4. Lo que su app pone no se quita desde tu automatización: en el editor, esa condición del «Solo cuando…» y ese dato
-   fijo dicen «Lo fija …: puedes cambiarlo, pero no quitarlo.», sin × y sin poder elegir otro dato. Tus salidas: darle
-   otro valor (vale el tuyo), quitar esa consulta o acción de **Qué puede usar**, hacer que arranque con otro aviso, o
-   hacer una copia, que es tuya entera.
+4. Lo que su app pone no se quita desde tu automatización: en el editor, esa condición del «Solo cuando…» («Por
+   cliente · igual a · Sí») y ese dato fijo («Reservar una cita › Origen»: «WhatsApp») dicen «Lo fija …: puedes
+   cambiarlo, pero no quitarlo.», sin × y sin poder elegir otro dato. Tus salidas: darle otro valor (vale el tuyo),
+   quitar esa consulta o acción de **Qué puede usar**, hacer que arranque con otro aviso, o hacer una copia, que es
+   tuya entera.
+5. Si le preguntas al asistente si a una de ellas le falta algo de lo que trae hoy su app, lo mira en lo que dice
+   su app de ella, nunca lo supone: te dice qué añadiría la reparación, o que no le falta nada, sin proponerte
+   otros permisos ni otros pasos.
 Entra: las automatizaciones montadas desde una tarjeta de **Viene con …**, cuando se montaran, cuyo «Solo cuando…»
 no tiene lo que su app le pone hoy mientras arrancan con el mismo aviso, o que dejan al asistente un dato que su
 app fija hoy en ese paso.
@@ -1115,7 +1155,9 @@ Si falla: si su app ya no está activa, su automatización tampoco puede arranca
 fuera lo que su app pone, o deja vacío un dato que fija (pidiéndoselo al asistente o desde otro programa), no se
 guarda, y nada cambia: junto a «Solo cuando…», ««…» pone una condición en «…»: dale otro valor, haz que empiece
 con otra cosa o haz una copia.»; junto a **Datos fijos**, ««…» fija «…» de «…»: dale otro valor, quita «…» de lo
-que puede usar o haz una copia.».
+que puede usar o haz una copia.». Cada aviso nombra la app, el dato y la consulta o acción como los pinta el editor
+(««Bandeja de WhatsApp» fija «Cliente» de «Reservar una cita»…»), igual que el resto de avisos al guardar una
+automatización, nunca con sus nombres internos.
 Implicados: FLOW-F06, FLOW-F13, FLOW-F21, FLOW-F29, FLOW-F33, FLOW-F35, FLOW-F37, FLOW-F38
 
 ### FLOW-F37 Paso «Pedírselo al asistente»
@@ -1126,7 +1168,9 @@ Pasos:
 1. En **Pasos**, pulsa **Pedírselo al asistente**. Se abre su tarjeta.
 2. En **Qué le pides**, escribe el encargo («Busca un hueco libre mañana para» y, con **Insertar un dato**, el
    «Nombre del cliente» del aviso). Los datos que insertas, del aviso o de los pasos anteriores, se rellenan en el
-   momento de pedírselo.
+   momento de pedírselo. Cerrado, el paso se llama «Pedírselo al asistente» y enseña debajo el comienzo del encargo,
+   en dos líneas como mucho y cortado con «…», para que los pasos de después se vean sin desplazarse; el encargo
+   entero se lee y se cambia al abrirlo.
 3. En **Qué puede usar**, elige con **Añadir una consulta o una acción** lo que el asistente podrá consultar o
    hacer (solo salen las que el asistente sabe usar); × quita una. Sin ninguna, solo puede contestar con
    palabras: «Nada todavía: solo puede contestar con palabras.». «Anular una reserva» y «Anular una cita» solo salen
@@ -1134,7 +1178,8 @@ Pasos:
    reserva».».
 4. Si quieres que una consulta o una acción reciba siempre un dato que no decide el asistente, en **Datos fijos**
    elige con **Fijar un dato** cuál («En nombre del cliente», de «Anular una reserva») y rellénalo, con
-   **Insertar un dato** si quieres (la «Ficha» que leyó un paso anterior). Sale como «Anular una reserva › En
+   **Insertar un dato** si quieres (la «Ficha» que leyó un paso anterior); uno de sí o no se elige entre «Sí» y
+   «No», y uno de lista cerrada por sus nombres («Origen»: «WhatsApp»). Sale como «Anular una reserva › En
    nombre del cliente»; × lo quita, y quitar algo de **Qué puede usar** quita también sus datos fijos. Uno que fija la
    app de la receta desde la que la montaste no tiene ×: dice «Lo fija …: puedes cambiarlo, pero no quitarlo.».
    Sin ninguno: «Ninguno: el asistente rellena todos los datos.». La tarjeta lo explica: «El asistente no los ve ni
@@ -1199,8 +1244,9 @@ Pasos:
    - con «Que lo haga por su cuenta», se hace en el acto, como la automatización, con las mismas comprobaciones
      que su botón en la pantalla; si pide varios a la vez, se hacen todos y se le devuelve lo que pasó con cada uno.
      Anular una reserva o una cita nunca se le ofrece así.
-5. Cuando contesta sin pedir nada más, el historial dice «El asistente ha contestado: «…»» y la ejecución sigue
-   con los pasos de después.
+5. Cuando contesta sin pedir nada más, el historial dice «El asistente ha contestado:» y, debajo, lo que contestó,
+   con el mismo formato que en su panel: tablas, listas, citas y enlaces a pantallas del negocio (BASE-F95). La
+   ejecución sigue con los pasos de después.
 Entra: el encargo, lo que el paso nombra y la automatización tiene concedido, y los datos de la ejecución.
 Sale: lo que contestó al final, después de los cambios, para los pasos de después y en el historial; con «Que me
 lo pregunte», además, la última respuesta de la persona. Lo que consulta o cambia avisa como si lo hiciera la
@@ -1698,7 +1744,10 @@ Los avisos llevan ids, nunca nombres ni contenidos.
   (`flow.recipe.enable`, `risk: high`) crea, concede y enciende en **una** transacción, y quien la enciende
   debe poder hacer lo que pide (la regla de `grant`); dos a la vez dan una (la restricción única y un
   *savepoint*: la segunda lee la de la primera). Reencender conserva lo del dueño; sin ningún permiso, recibe
-  los de la receta. Restaurar (`risk: high`) sobrescribe nombre, disparador, pasos, permisos y huella y no toca
+  los de la receta. La tarjeta del asistente de las cuatro escrituras de recetas nombra la receta por
+  `flow.recipe.get` (lectura interna, sin ruta ni herramienta), y la de encender dice además qué hace y cada
+  permiso con su por qué; encender declara que también crea (`does`), para que pedirle al asistente que cree una
+  automatización la ofrezca junto a crear una propia. Restaurar (`risk: high`) sobrescribe nombre, disparador, pasos, permisos y huella y no toca
   el interruptor. Reparar (`missing_clauses`, `flow.recipe.repair`, sin pantalla): una montada que sigue en el
   aviso de la receta y a cuyo «Solo cuando…» le faltan **claves** del de hoy, se montara cuando se montara, recibe
   escritas solo esas (una clave que el dueño cambió se respeta) y los datos fijos de abajo. Las apps de este carril
@@ -1727,6 +1776,11 @@ Los avisos llevan ids, nunca nombres ni contenidos.
   rutas mientras arranca con ese aviso, o un campo (o lo deja vacío) mientras el paso de ese id ofrece su
   herramienta. En el editor, `TriggerCard` pasa a `ConditionRows` las rutas (`lockedBy`: sin quitar ni cambiar de
   dato) y `StepNode` a `AssistantStepPanel` el `fixedByApp` (sin ×); los dos con «Lo fija …» (`flow.recipes.setByApp`).
+  Ese aviso y el resto de los que rechazan guardar una automatización o concederle un permiso nombran la acción, el
+  aviso, el paso y el dato con `phrasing` (las palabras de la pantalla, en el idioma de la petición), nunca con sus
+  nombres internos; un dato de un paso que ya no está, por su dato. `tests/test_refusal_words.py` recorre lo que fija
+  cada receta y todo texto con hueco de la app (cada módulo de `apps.flow`): cada uno tiene su caso o su motivo para
+  quedar fuera, con el detector común `tests/internal_codes.py` (el gemelo del de las pantallas).
 - **Asistente**: toda operación declara `ai={"description"…}` (`risk` solo en las acciones; `high` al
   encender o pausar, conceder, ejecutar y borrar) y todo campo de entrada lleva `description`. Las escrituras de
   `flow.system` (solo la plataforma) empiezan por «System only» y `flow.secret.set` por «Not an assistant tool»:

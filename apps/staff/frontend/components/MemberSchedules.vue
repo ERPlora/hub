@@ -11,7 +11,7 @@ import { computed, ref } from 'vue';
 
 import { useLocale, useT } from '../composables/useT';
 import { formatDate, hoursSummary } from '../lib/format';
-import type { ScheduleOut } from '../operations';
+import type { ScheduleOut } from '../operations/schedules';
 import PageNotices, { blockingError } from './PageNotices.vue';
 import ScheduleFormModal from './ScheduleFormModal.vue';
 
@@ -40,7 +40,7 @@ const columns = computed<DataTableColumn<ScheduleOut>[]>(() => [
     label: t('staff.schedules.columns.hours'),
     width: 'minmax(12rem,2fr)',
     sortable: false,
-    format: (_, row) => hoursSummary(row.days, (weekday) => t(`staff.days.short.${weekday}`)),
+    format: (_, row) => hoursSummary(row.days, (weekday) => t(`staff.days.short.${weekday}`), locale.value),
   },
 ]);
 

@@ -234,6 +234,9 @@ msgstr "Una tarifa desactivada no puede ser la general."
 msgid "This is the general price list: make another one general or take its mark off before deactivating it."
 msgstr "Esta es la tarifa general: elige otra como general o quítale la marca antes de desactivarla."
 
+msgid "This is the general price list: make another one general or take its mark off before deleting it."
+msgstr "Esta es la tarifa general: elige otra como general o quítale la marca antes de borrarla."
+
 msgid "That price list is already deactivated."
 msgstr "Esa tarifa ya está desactivada."
 
@@ -264,8 +267,11 @@ msgstr "Otra persona está cambiando la tarifa general en este momento. Vuelve a
 msgid "The general list goes in the business's currency (%(currency)s), the one the till sells in."
 msgstr "La tarifa general va en la divisa del negocio (%(currency)s), la que cobra la caja."
 
-msgid "At most %(count)s tiers."
-msgstr "Como mucho %(count)s tramos."
+msgid "At most %(count)s tier."
+msgid_plural "At most %(count)s tiers."
+msgstr[0] "Como mucho %(count)s tramo."
+msgstr[1] "Como mucho %(count)s tramos."
+msgstr[2] "Como mucho %(count)s tramos."
 
 # How the assistant's card names the data of pricing's writes (titles of the schemas).
 msgid "Customer group"
@@ -294,3 +300,13 @@ msgstr "Ver las tarifas, los precios y las reglas"
 
 msgid "Create, change, deactivate and reactivate price lists, and pick the default one"
 msgstr "Crear, cambiar, desactivar y reactivar tarifas, y elegir la general"
+
+# What of Price lists travels in an export of the business (blueprint.py).
+msgid "Price lists"
+msgstr "Tarifas"
+
+msgid "Discount rules"
+msgstr "Reglas de descuento"
+
+msgid "“%(row)s” arrives as one more price list: this business already has its own general one."
+msgstr "«%(row)s» llega como una tarifa más: este negocio ya tiene su propia tarifa general."

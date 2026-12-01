@@ -565,7 +565,7 @@ Involved: TABLE-F13, TABLE-F14, TABLE-F15, TABLE-F16, TABLE-F17, TABLE-F18, TABL
 SALE-F19
 
 ### TABLE-F12 Take a check that is already open to a table
-<!-- from WORKBOOK.md sha256:e6f250a28dbb -->
+<!-- from WORKBOOK.md sha256:cdd5e295c423 -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Sales → Sell ("Choose table", SALE-F19); assistant
@@ -581,12 +581,16 @@ Steps:
 3. The check's header shows its table ("Table 4"), followed live. In the same window, "Remove from
    table" parks it (TABLE-F13), and a parked check is seated again by tapping another table
    (TABLE-F24).
-4. With the assistant: "put Ana's check at table 4".
+4. With the assistant: "put Ana's check at table 4". If that check was parked, it is seated again at
+   the table as with "Seat again", with its guests, its server and its opening time.
 In: the check (open) and the table.
-Out: the table check opened and linked to that check (announces: `table.session.opened`).
+Out: the table check opened and linked to that check (announces: `table.session.opened`), or the parked
+one seated again (announces: `table.session.restored`).
 If it fails: those of TABLE-F10, inside the window and with these words; a check already charged or
 voided: "That check is no longer open in Sales."; a check that is already at another table: "That check
-is already at table N.". The Occupied and Blocked tables cannot be tapped. Taking a check to a table
+is already at table N."; a parked check someone tries to link to a table that already has its table
+check: "That check is parked: seat it again at a free table.". The Occupied and Blocked tables cannot be
+tapped. Taking a check to a table
 is done with the party in front: an automation cannot do it.
 Involved: TABLE-F10, TABLE-F13, TABLE-F24, SALE-F19, FLOW-F12
 
@@ -608,7 +612,7 @@ closed, transferred, merged or parked.".
 Involved: TABLE-F24, SALE-F19
 
 ### TABLE-F14 Correct the guests of an occupied table
-<!-- from WORKBOOK.md sha256:0d46276b4f87 -->
+<!-- from WORKBOOK.md sha256:169423a1ddf0 -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Floor plan (Service); assistant
@@ -621,7 +625,7 @@ In: the open check of the table.
 Out: the check's guests (announces: `table.session.updated`).
 If it fails: a check already closed, transferred, merged or parked is not corrected: the same notice
 shows as when removing the table ("That check is not open…"). There is always at least 1 guest.
-Involved: TABLE-F10, TABLE-F13, TABLE-F17
+Involved: TABLE-F10, TABLE-F13, TABLE-F16, TABLE-F17
 
 ### TABLE-F15 Move the check to another table (transfer)
 <!-- from WORKBOOK.md sha256:5bd0c0ca19b8 -->
@@ -645,7 +649,7 @@ destination is no longer free; "That check is not open…" if someone else alrea
 Involved: TABLE-F28, SALE-F25, KITCHEN-F05
 
 ### TABLE-F16 Join the checks of two occupied tables (merge)
-<!-- from WORKBOOK.md sha256:3076e7e511ea -->
+<!-- from WORKBOOK.md sha256:8a82bde2f759 -->
 Status: done
 Actor: employee, manager
 Screen: Floor plan (Service)
@@ -660,12 +664,15 @@ Steps:
    had already charged stays in its "Charged". The till that had the origin check on screen (on this
    device or another) moves to the check of the table that stays and says "That check was joined with
    another one: the screen shows the joined check.".
+5. The guests of the origin check are added to those of the one that stays: a table of 3 joined with
+   one of 2 ends up "Occupied · 5/4 pax", and the zone keeps the same guests. If that is not right,
+   they are corrected with "Guests".
 In: the two checks.
-Out: a single open check at the table that stays (announces: `table.session.merged` and
-`sale.order.merged`).
+Out: a single open check at the table that stays, with the guests of both (announces:
+`table.session.merged` and `sale.order.merged`).
 If it fails: "That table has no other open check to merge with." if the destination is free or is the
 same table without another check.
-Involved: TABLE-F17, SALE-F24, KITCHEN-F05
+Involved: TABLE-F14, TABLE-F17, SALE-F24, KITCHEN-F05
 
 ### TABLE-F17 Split the check of a table
 <!-- from WORKBOOK.md sha256:c841f38aa4eb -->
@@ -792,15 +799,18 @@ deleting it.".
 Involved: TABLE-F22
 
 ### TABLE-F24 Seat a parked check again
-<!-- from WORKBOOK.md sha256:52d5718d7720 -->
+<!-- from WORKBOOK.md sha256:5a3ad4bad149 -->
 Status: done
 Actor: employee, manager, assistant
-Screen: Sessions; also in Sales → Sell, by tapping a table in "Choose table" with the check on screen (SALE-F19)
+Screen: Sessions; also in Sales → Sell, by tapping a table in "Choose table" with the check on screen (SALE-F19); assistant
 Steps:
 1. In **Sessions → All**, "Seat again" on a parked check and pick a free table.
 2. The table check goes back to "Open" at that table, with its guests, its server and its opening time,
    and its Sales check takes the table's title; the table turns Occupied and, if it was Reserved, its
    booking counts as seated.
+3. With the assistant: "seat the parked check at table 9", or by taking its check to a free table ("the
+   ones with the beers want to sit down again, put their tab on table 3"): both seat the same table check
+   again.
 In: the parked check and the table.
 Out: the seated table check (announces: `table.session.restored`).
 If it fails: "That check is not parked: it does not exist in this business, or it is already seated at

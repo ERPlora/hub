@@ -78,6 +78,13 @@ class PricingConfig(LiveAppConfig):
         },
     )
 
+    def blueprint_datasets(self) -> list:
+        """What of Price lists travels in an export of the business (BASE-F35): its active lists, each with its prices,
+        and its active discount rules."""
+        from apps.pricing import blueprint  # base.blueprint loads the apps' models, not loaded yet when this module is
+
+        return blueprint.DATASETS
+
     def recoverable_from_copy(self) -> list:
         """What a separate copy of the business gives back when ERPlora's staff recovers from it (BASE-F114): each price
         the business no longer has, put back by ``pricing.price_item.add``, the list detail's own, where the business

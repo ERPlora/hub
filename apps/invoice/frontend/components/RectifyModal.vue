@@ -15,7 +15,8 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 import { useT } from '../composables/useT';
 import { isSimplified } from '../lib/invoice';
 import { refusal } from '../lib/refusal';
-import type { InvoiceOut, InvoiceRowOut, RectificationType } from '../operations';
+import type { InvoiceOut, InvoiceRowOut } from '../operations/invoices';
+import type { RectificationType } from '../operations/rectifying';
 
 const props = defineProps<{ invoice: Pick<InvoiceRowOut, 'id' | 'number' | 'invoice_type' | 'status'> | null }>();
 

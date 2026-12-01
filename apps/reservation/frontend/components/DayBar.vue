@@ -11,7 +11,7 @@ import { computed } from 'vue';
 import { useLocale, useT } from '../composables/useT';
 import { addDays, formatDay, formatTime } from '../lib/clock';
 import { nextSlot } from '../lib/states';
-import type { DayOut } from '../operations';
+import type { DayOut } from '../operations/availability';
 
 const props = defineProps<{
   /** The day the book is on (`YYYY-MM-DD`). */
@@ -127,14 +127,14 @@ function go(day: string): void {
           data-testid="reservation-day-covers"
           :data-value="figures.covers"
         >
-          <strong>{{ figures.covers }}</strong> <span>{{ $t('reservation.day.covers') }}</span>
+          <strong>{{ figures.covers }}</strong> <span>{{ $t('reservation.day.covers', figures.covers) }}</span>
         </div>
         <div
           class="reservation-day__figure"
           data-testid="reservation-day-bookings"
           :data-value="figures.reservations"
         >
-          <strong>{{ figures.reservations }}</strong> <span>{{ $t('reservation.day.bookings') }}</span>
+          <strong>{{ figures.reservations }}</strong> <span>{{ $t('reservation.day.bookings', figures.reservations) }}</span>
         </div>
         <div
           class="reservation-day__figure"

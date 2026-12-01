@@ -3,7 +3,7 @@
 // only what changed (`null` clears the role, the Hub user or the hire date). The pay (hourly rate in the
 // business's currency → its whole minor units, commission in %, HR notes) only travels for whoever may see
 // it: the server refuses it otherwise. Nothing here judges a value: the server does, and says it under its field.
-import type { CompensationOut, MemberDetailOut, MemberIn, MemberPatchIn, MemberStatus } from '../operations';
+import type { CompensationOut, MemberDetailOut, MemberIn, MemberPatchIn, MemberStatus } from '../operations/members';
 import { centsFromText, type Money, moneyText } from './format';
 
 /** What the form holds while it is typed: every field as its control holds it. */
@@ -19,7 +19,6 @@ export interface MemberForm {
   user_id: string;
   status: MemberStatus;
   is_bookable: boolean;
-  booking_buffer: string;
   /** `YYYY-MM-DD`, or `''`. */
   hire_date: string;
   color: string;
@@ -52,7 +51,6 @@ export function blankMemberForm(): MemberForm {
     user_id: '',
     status: 'active',
     is_bookable: true,
-    booking_buffer: '0',
     hire_date: '',
     color: '',
     specialties: '',
@@ -75,13 +73,6 @@ function rate(text: string, money: Money): number {
   return (cents ?? text.trim()) as number;
 }
 
-/** A whole number field; what is not one goes as typed for the server to refuse. */
-function whole(text: string): number {
-  const trimmed = text.trim();
-  if (trimmed === '') return 0;
-  return (/^-?\d+$/.test(trimmed) ? Number(trimmed) : trimmed) as number;
-}
-
 /** «New»: the record as typed. Born active (no status); role, Hub user and hire date only when set. */
 export function createPayload(form: MemberForm, options: SendOptions): MemberIn {
   const payload: MemberIn = {
@@ -91,7 +82,6 @@ export function createPayload(form: MemberForm, options: SendOptions): MemberIn 
     phone: form.phone.trim(),
     employee_number: form.employee_number.trim(),
     is_bookable: form.is_bookable,
-    booking_buffer: whole(form.booking_buffer),
     color: form.color.trim(),
     specialties: form.specialties.trim(),
     bio: form.bio.trim(),
@@ -119,7 +109,6 @@ export function formFromRecord(record: MemberDetailOut, pay: CompensationOut | n
     user_id: record.user_id ?? '',
     status: record.status,
     is_bookable: record.is_bookable,
-    booking_buffer: String(record.booking_buffer),
     hire_date: record.hire_date ?? '',
     color: record.color,
     specialties: record.specialties,
@@ -138,7 +127,6 @@ export function patchPayload(id: string, original: MemberForm, form: MemberForm,
   }
   if (form.status !== original.status) patch.status = form.status;
   if (form.is_bookable !== original.is_bookable) patch.is_bookable = form.is_bookable;
-  if (form.booking_buffer.trim() !== original.booking_buffer.trim()) patch.booking_buffer = whole(form.booking_buffer);
   if (form.role_id !== original.role_id) patch.role_id = form.role_id || null;
   if (form.user_id !== original.user_id) patch.user_id = form.user_id || null;
   if (form.hire_date !== original.hire_date) patch.hire_date = form.hire_date || null;

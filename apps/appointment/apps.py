@@ -17,6 +17,15 @@ NOTICE_ROUTE = "/appointment/agenda?date={start:.10}"
 class AppointmentConfig(LiveAppConfig):
     name = "apps.appointment"
     label = "appointment"
+    blueprint_stays = {
+        "Settings": "settings",
+        "Counter": "internal",
+        "Recurring": "history",
+        "RecurringService": "history",
+        "Appointment": "history",
+        "AppointmentService": "history",
+        "History": "history",
+    }
     kind = "app"
     verbose_name = _("Appointments")
     icon = "ion:calendar-outline"
@@ -208,3 +217,9 @@ class AppointmentConfig(LiveAppConfig):
                 restore="appointment.recurring.restore",
             ),
         ]
+
+    def blueprint_datasets(self) -> list:
+        """What of Appointments travels in an export of the business (BASE-F35): the agenda's blocks still to come."""
+        from apps.appointment import blueprint  # base.blueprint loads the apps' models, not loaded yet when this module is
+
+        return blueprint.DATASETS

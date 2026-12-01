@@ -18,7 +18,6 @@ from django.contrib.auth.hashers import make_password
 from django.contrib.auth.models import Group, Permission
 from django.contrib.sessions.models import Session
 from django.db import transaction
-from django.db.models import Max
 from django.http import HttpRequest
 from django.utils import timezone
 from live.context import OperationContext, Scope, system_context
@@ -228,31 +227,14 @@ def _label_of(user) -> str:
 
 
 def _end_other_devices(slug: str, device: TrustedDevice) -> None:
-    """Keep within the devices the business's plan covers (``plan.max_devices`` of the SaaS's photo; 0 or none, no
-    cap): an entry on ``device`` ends the live sessions on this host of every other device past the
-    ``max_devices - 1`` most recently entered, and marks those devices so their next way in says why. A session with
-    no device (from before the rule) never counts as a kept one; ERPlora's support's is no device of the business and
-    stays. Their tabs wake after the COMMIT and leave."""
-    hub = Hub.objects.filter(slug=slug).first()
-    plan = (hub.state or {}).get("plan") if hub is not None and isinstance(hub.state, dict) else None
-    cap = plan.get("max_devices") if isinstance(plan, dict) else None
-    if not isinstance(cap, int) or cap < 1:
-        return
-    now = timezone.now()
-    others = (
-        SessionOwner.objects.filter(host=slug, session__expire_date__gt=now)
-        .exclude(device_id=device.pk)
-        .exclude(credential=SessionOwner.Credential.SUPPORT)
-    )
-    latest = (
-        others.exclude(device_id=None).values("device_id").annotate(opened=Max("created_at")).order_by("-opened")
-    )
-    kept = [row["device_id"] for row in latest[: cap - 1]]
-    ending = others.exclude(device_id__in=kept) if kept else others
+    """Keep within the devices the business's plan covers: an entry on ``device`` ends the live sessions on this host
+    that the cap leaves out (``queries.devices.sessions_past_the_cap``) and marks those devices so their next way in
+    says why. Their tabs wake after the COMMIT and leave."""
+    ending = queries.devices.sessions_past_the_cap(slug, device.pk)
     devices = {pk for pk in ending.values_list("device_id", flat=True) if pk is not None}
     _end_sessions(ending)
     TrustedDevice.objects.filter(pk__in=devices).update(
-        ended_reason=TrustedDevice.EndedReason.DEVICE_LIMIT, ended_at=now
+        ended_reason=TrustedDevice.EndedReason.DEVICE_LIMIT, ended_at=timezone.now()
     )
 
 

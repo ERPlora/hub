@@ -3,7 +3,7 @@
 // a note, and «Approve» or «No». A refusal (too late, someone already answered, paused…) stays on its card.
 import { describe, expect, it, vi } from 'vitest';
 
-import type { QuestionOut } from '../operations';
+import type { QuestionOut } from '../operations/questions';
 import { click, errorFrame, ionValue, mountFlow, settle } from '../__tests__/mount-flow';
 import QuestionInbox from './QuestionInbox.vue';
 
@@ -33,7 +33,7 @@ const CHANGE: QuestionOut = {
   ...Q,
   id: 'q2',
   role: '',
-  title: 'The assistant wants to change something in «Appointments»',
+  title: 'The assistant wants to change something in “Appointments”',
   action: 'Book an appointment',
   details: 'I will book Ana.',
   fields: [

@@ -9,12 +9,14 @@ export interface AppLine {
   amount: number;
 }
 
-declare module '../operations' {
+declare module './sessions' {
   interface SessionSummary {
     /** By app, what came in by payment method and what was paid out; null when a blind count hides it. */
     app_lines: AppLine[] | null;
   }
+}
 
+declare module './movements' {
   interface MovementRow {
     /** Empty for a line written by hand or a sale's. */
     app: string;

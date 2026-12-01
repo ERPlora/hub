@@ -13,6 +13,7 @@
 // What this file creates is deleted after it (VeriFactu's rows first: a record keeps its invoice).
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
+import { localDay, pickDay } from './date-time-fields';
 import { A, api, capture, login, psql, record as recordMetrics, saveSessionForTheSweep, shot, shown } from './helpers';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { cleanInvoices, ensureIssuer, issuedIds, snapshotSeries } from './invoice-helpers';
@@ -121,7 +122,7 @@ interface Box {
 }
 
 /** Where a row's (or card's) status pill and its «Corrected» sit: the pill inside the link and the link's own box. */
-async function correctionCell(row: Locator): Promise<{ status: Box; pill: Box; link: Box; underline: boolean }> {
+async function correctionCell(row: Locator): Promise<{ status: Box; pill: Box; link: Box; underline: boolean; card: boolean }> {
   return row.evaluate((element) => {
     const box = (found: Element | null | undefined) => {
       if (!found) throw new Error('the status and «Corrected» are painted');
@@ -134,6 +135,7 @@ async function correctionCell(row: Locator): Promise<{ status: Box; pill: Box; l
       pill: box(link?.querySelector('.status-pill')),
       link: box(link),
       underline: link ? getComputedStyle(link).textDecorationLine !== 'none' : false,
+      card: !!element.querySelector('.data-table__card-status [data-testid=verifactu-records-status]'),
     };
   });
 }
@@ -148,25 +150,24 @@ function clippingAncestor(element: Element): string | null {
   return null;
 }
 
-/** hub#865 - As the cell looked with the page's own sheet: the status and «Corrected» 4px apart, side by side and centred
- *  on one line (a card, a wide cell) or one under the other from the same left edge (a narrow cell); the link as tall
- *  as its pill, never a line of text around it that drops the pill below the status. */
+/** hub#865 - The status and «Corrected» as far apart as their box spaces its things (a table cell 4px, a card's statuses
+ *  6px), side by side and centred on one line (a card, a wide cell) or one under the other from the same left edge (a
+ *  narrow cell); the link as tall as its pill, never a line of text around it that drops the pill below the status. */
 function expectCorrectionBeside(
-  { status, pill, link, underline }: { status: Box; pill: Box; link: Box; underline: boolean },
+  { status, pill, link, underline, card }: { status: Box; pill: Box; link: Box; underline: boolean; card: boolean },
   at: string,
 ): 'side by side' | 'stacked' {
-  const boxes = `${at}: ${JSON.stringify({ status, pill, link })}`;
+  const boxes = `${at}: ${JSON.stringify({ status, pill, link, card })}`;
   expect(underline, `«Corrected» is a pill, not underlined text (${at})`).toBe(false);
   const sideBySide = status.y < pill.y + pill.height && pill.y < status.y + status.height;
   if (sideBySide) {
     const gap = pill.x - (status.x + status.width);
-    expect(gap, `side by side, 4px apart (${boxes})`).toBeGreaterThanOrEqual(3);
-    expect(gap, `side by side, 4px apart (${boxes})`).toBeLessThanOrEqual(5);
+    const apart = card ? 6 : 4;
+    expect(Math.abs(gap - apart), `side by side, ${apart}px apart (${boxes})`).toBeLessThanOrEqual(1);
     expect(Math.abs(status.y + status.height / 2 - (pill.y + pill.height / 2)), `centred on one line (${boxes})`).toBeLessThanOrEqual(1);
   } else {
     const gap = pill.y - (status.y + status.height);
-    expect(gap, `one under the other, 4px apart (${boxes})`).toBeGreaterThanOrEqual(3);
-    expect(gap, `one under the other, 4px apart (${boxes})`).toBeLessThanOrEqual(5);
+    expect(Math.abs(gap - 4), `one under the other, 4px apart (${boxes})`).toBeLessThanOrEqual(1);
     expect(Math.abs(pill.x - status.x), `from the same left edge (${boxes})`).toBeLessThanOrEqual(0.5);
   }
   expect(Math.abs(link.height - pill.height), `the link is as tall as its pill (${boxes})`).toBeLessThanOrEqual(0.5);
@@ -392,13 +393,6 @@ const FILTER_VIEWPORTS = [
   { label: '1440', width: 1440, height: 900 },
 ];
 
-/** `YYYY-MM-DD` of the local day `days` from today (the business's clock is the machine's in local runs). */
-function localDay(days = 0): string {
-  const day = new Date();
-  day.setDate(day.getDate() + days);
-  return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;
-}
-
 // flow: none — the column filters sit behind the table's funnel.
 test('Records filter by Date and Total (euros) behind the funnel, with its count, the panel open at every width; a wrong total or day is said under it', async ({
   page,
@@ -411,7 +405,8 @@ test('Records filter by Date and Total (euros) behind the funnel, with its count
   const panel = view.locator('[data-testid=verifactu-records-filters-panel]');
   const toggle = view.locator('[data-testid=verifactu-records-filters-toggle]');
   const count = view.locator('[data-testid=verifactu-records-filters-count]');
-  const box = (name: string) => panel.locator(`[data-testid=verifactu-records-filter-${name}] input`);
+  const field = (name: string) => panel.locator(`[data-testid=verifactu-records-filter-${name}]`);
+  const box = (name: string) => field(name).locator('input');
   const row = view.locator('[data-testid=verifactu-records-row]').filter({ hasText: issued.number });
   for (const vp of FILTER_VIEWPORTS) {
     await page.setViewportSize({ width: vp.width, height: vp.height });
@@ -420,8 +415,8 @@ test('Records filter by Date and Total (euros) behind the funnel, with its count
     await expect(row).toBeVisible();
     await toggle.click();
     await expect(panel).toBeVisible();
-    await box('issue_date_from').fill(localDay());
-    await box('issue_date_to').fill(localDay());
+    await pickDay(page, field('issue_date_from'), localDay());
+    await pickDay(page, field('issue_date_to'), localDay());
     // «12,10» as typed: euros, sent as 1210 cents.
     await box('total_amount_from').fill('12,10');
     await box('total_amount_to').fill('12,10');
@@ -484,8 +479,8 @@ test('Records filter by Date and Total (euros) behind the funnel, with its count
   // and neither filters (the «from» day still does).
   await toggle.click();
   await box('total_amount_from').fill('12x');
-  await box('issue_date_from').fill(localDay());
-  await box('issue_date_to').fill(localDay(-1));
+  await pickDay(page, field('issue_date_from'), localDay());
+  await pickDay(page, field('issue_date_to'), localDay(-1));
   await refused();
   await expect(panel.getByText('This is not an amount. Type a figure, for example 12.50.')).toBeVisible();
   await expect(panel.getByText('The end date cannot be before the start date.')).toBeVisible();
@@ -494,7 +489,7 @@ test('Records filter by Date and Total (euros) behind the funnel, with its count
   await page.setViewportSize({ width: 390, height: 844 });
   await box('total_amount_from').fill('1.000');
   await refused();
-  await expect(panel.getByText('This amount can be read in two ways: «1.000» could be €1,000.00 or €1.00. Write the decimals so there is no doubt.')).toBeVisible();
+  await expect(panel.getByText('This amount can be read in two ways: “1.000” could be €1,000.00 or €1.00. Write the decimals so there is no doubt.')).toBeVisible();
   await capturedAndCleared('HUB-1247-verifactu-total-two-readings-390');
 });
 
@@ -512,7 +507,7 @@ test('Events filter by Type and day behind the funnel, with its count; a day «u
   const toggle = view.locator('[data-testid=verifactu-events-filters-toggle]');
   const count = view.locator('[data-testid=verifactu-events-filters-count]');
   const rows = view.locator('[data-testid=verifactu-events-row]');
-  const box = (name: string) => panel.locator(`[data-testid=verifactu-events-filter-${name}] input`);
+  const field = (name: string) => panel.locator(`[data-testid=verifactu-events-filter-${name}]`);
   await expect(rows.first()).toBeVisible();
   await toggle.click();
   await expect(panel).toBeVisible();
@@ -520,8 +515,8 @@ test('Events filter by Type and day behind the funnel, with its count; a day «u
   const popover = page.locator('ion-popover.select-popover');
   await popover.locator('ion-radio').filter({ hasText: /^\s*Record created\s*$/ }).click();
   await expect(popover).toHaveCount(0);
-  await box('date_from').fill(localDay());
-  await box('date_to').fill(localDay());
+  await pickDay(page, field('date_from'), localDay());
+  await pickDay(page, field('date_to'), localDay());
   await panel.locator('[data-testid=verifactu-events-filters-apply]').click();
   await expect(panel).toBeHidden();
   await expect(count).toHaveText('2');
@@ -529,7 +524,7 @@ test('Events filter by Type and day behind the funnel, with its count; a day «u
   await expect(rows.filter({ hasNotText: 'Record created' })).toHaveCount(0);
   // The day «until» before its «from».
   await toggle.click();
-  await box('date_to').fill(localDay(-1));
+  await pickDay(page, field('date_to'), localDay(-1));
   await panel.locator('[data-testid=verifactu-events-filters-apply]').click();
   await expect(toggle).toHaveAttribute('data-invalid', 'true');
   await expect(rows.first()).toContainText('Record created');

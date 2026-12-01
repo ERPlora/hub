@@ -12,7 +12,7 @@ from live.errors import Conflict
 
 from apps.inventory.models import Product
 from apps.sale.apps import SaleConfig
-from apps.sale.models import Sale
+from apps.sale.models.sales import Sale
 from apps.sale.tests.conftest import HUB_DB, ctx_for, run
 from apps.tax.models import TaxRule
 
@@ -239,7 +239,7 @@ def test_without_a_region_the_business_charges_the_national_rule(product):
 def test_a_category_without_its_territorys_rule_is_not_charged_with_the_national_vat(product, region):
     # Outside the VAT territory the national rule of the category (restaurant.food, 10 % VAT) never stands in for
     # the missing IGIC or IPSI: the till refuses it as a category without any rule in the peninsula.
-    from apps.sale.models import Sale
+    from apps.sale.models.sales import Sale
 
     regional_rule("ES-CN", "7", "igic")
     run("tax.settings.update", {"region_code": region})
@@ -404,9 +404,10 @@ def test_a_line_without_a_rule_names_its_tax_category_as_taxes_does_and_where_it
         caught = refusals("MNU")
         where = where_rules_are_made()
     assert [refusal.code for refusal in caught] == ["sale.no_tax_rule", "sale.no_tax_rule"]
+    quoted = {"en": "“{}”", "es": "«{}»"}[language].format
     for refusal in caught:
-        assert "«Menu»" in refusal.message
-        assert f"«{shown}»" in refusal.message
+        assert quoted("Menu") in refusal.message
+        assert quoted(shown) in refusal.message
         assert "restaurant.food" not in refusal.message
         assert where in refusal.message
     assert not Sale.objects.exists()
@@ -417,7 +418,7 @@ def test_a_tax_category_of_the_business_without_a_rule_is_named_as_it_was_typed(
     product("Roses", "ROS", 900, "own.flowers")
     for refusal in refusals("ROS"):
         assert refusal.code == "sale.no_tax_rule"
-        assert "«Fresh flowers»" in refusal.message
+        assert "“Fresh flowers”" in refusal.message
         assert "own.flowers" not in refusal.message
 
 

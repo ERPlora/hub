@@ -50,7 +50,7 @@ for (const vp of VIEWPORTS) {
     // F01: seven fixed rows, Monday first; no «+».
     const rows = await rowTexts(page);
     expect(rows[0]).toContain('Monday');
-    expect(rows[0]).toContain('09:00 AM–06:00 PM');
+    expect(rows[0]).toContain('9:00 AM–6:00 PM');
     expect(rows[6]).toContain('Closed');
     await expect(view.locator('[data-testid=schedule-hours-add]')).toHaveCount(0);
     await noHorizontalScroll(page, `hours ${vp.label}`);
@@ -76,7 +76,7 @@ for (const vp of VIEWPORTS) {
     await page.screenshot({ path: shot(`APP-SCHEDULE-SCHEDULE-F02-${vp.label}`) });
     await page.locator('[data-testid=schedule-day-form-submit]').click();
     await expect(dialog).toBeHidden();
-    expect((await rowTexts(page))[5]).toContain('10:00 AM–02:00 PM');
+    expect((await rowTexts(page))[5]).toContain('10:00 AM–2:00 PM');
     // Whoever saves a day has seen the week: the notice goes, and the server agrees.
     await expect(notice).toHaveCount(0);
     const week = await api<{ confirmed: boolean; days: { weekday: number; is_closed: boolean }[] }>(context, A, 'GET', '/schedule/week');
@@ -135,7 +135,7 @@ for (const vp of VIEWPORTS) {
     await settled(page);
     await page.screenshot({ path: shot(`APP-SCHEDULE-SCHEDULE-F13-${vp.label}`) });
     await page.locator('[data-testid=schedule-special-day-form-submit]').click();
-    await expect(day).toContainText('10:00 AM–01:00 PM');
+    await expect(day).toContainText('10:00 AM–1:00 PM');
     const open = await api<{ is_open: boolean; source: string }>(context, A, 'GET', `/schedule/is_open?when=${CHRISTMAS}T12:00`);
     expect([open.data.is_open, open.data.source]).toEqual([true, 'special_day']);
 

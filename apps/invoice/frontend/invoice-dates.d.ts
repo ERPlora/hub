@@ -1,5 +1,6 @@
-// The dates of an invoice as apps/invoice/schemas/invoices.py takes and sends them, written by hand as `operations.d.ts`.
-import type { InvoiceStatus } from './operations';
+// The dates of an invoice as apps/invoice/schemas/invoices.py takes and sends them, written by hand as
+// `operations/fields.d.ts`.
+import type { InvoiceStatus } from './operations/fields';
 
 /** The day a manual invoice is dated (today, when it says none) and the day it has to be paid by, if it says one. */
 export interface InvoiceDatesIn {

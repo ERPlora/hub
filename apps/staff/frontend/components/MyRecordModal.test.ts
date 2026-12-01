@@ -4,7 +4,7 @@
 import { FormModal } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
-import type { MemberMineOut } from '../operations';
+import type { MemberMineOut } from '../operations/members';
 import { BUSINESS, business, click, JAPANESE, mountStaff, POLISH, settle } from '../__tests__/mount-staff';
 import MyRecordModal from './MyRecordModal.vue';
 
@@ -23,7 +23,6 @@ const MINE: MemberMineOut = {
   is_bookable: true,
   hire_date: '2025-03-04',
   color: '',
-  booking_buffer: 0,
   specialties: '',
   bio: '',
   created_at: '2026-01-01T10:00:00Z',

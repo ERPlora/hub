@@ -28,6 +28,11 @@ producto actual no tenía página por negocio.
 - **Publicar y desconectar** (F07, F08): publicar copia el borrador y sube la versión; desconectar devuelve la
   dirección al acceso del equipo sin perder nada.
 - **Compartir** (F09): la dirección, **Copiar enlace** y el QR en PNG y SVG.
+- **La copia del negocio** (BASE-F35, `blueprint.py`): la página que se está editando viaja en Exportar con sus
+  imágenes dentro del archivo, como WebP de 2560 px de lado como mucho (`base.images.carried`, leídas con
+  `website.image.download`), y las categorías del catálogo por su nombre; al cargarla, cada imagen se sube otra vez y la
+  página llega como borrador sin publicar. Una web que el negocio nunca guardó no viaja ni cuenta, y una guardada no la
+  pisa un archivo.
 - **La página pública** (F10): plantilla de Django con Bootstrap 5.3, en el idioma del navegador, sin cookies, con su
   propia CSP sin nonce, caché de una hora en el servidor por versión, idioma, día y moneda y un minuto en el navegador; sus tres
   lecturas públicas (`website.public.*`) admiten 60 por minuto por hub y visitante; las reseñas de Google las pide el
@@ -43,7 +48,7 @@ producto actual no tenía página por negocio.
 | Usa de otras apps | Inventario y Servicios por el nombre de sus consultas (`inventory.product.list_for_sale`, `inventory.category.list`, `inventory.product_category.list`, `service.service.list_for_sale`, `service.category.list`), solo con la app activa en el hub (`base.apps_on.active_apps`). De la plataforma: `base.operations.hub_id`, `base.operations.business_currency` (la moneda de los precios en la vista previa y el catálogo público), `base.business.currency_of` (la misma moneda en la página pública, de la fila del registro que el host ya cargó, sin una transacción por visita) y `base.business.currency_decimals` (sus decimales), `storages["hub_files"]`, `base.media` (`/p/media/…`), `base.throttle` y la zona horaria del hub (`control.Hub.timezone`, el «hoy» del horario; Madrid si está vacía) |
 | La usa | `base.public_home`: la entrada `/` del host del hub carga `apps/website/public_home.py` (`is_published`, `respond`) por `import_module`; ninguna app de negocio la lee |
 | Pantallas | `/website` (editor, vista previa y «Compartir y QR») y la página pública en `/` |
-| Operaciones | 9 consultas (`queries/`) y 4 acciones (`services.py`); 11 con su ruta en `/api/website/…` (las 3 `website.public.*` sin sesión) y `expose_api`, y `website.category.get` y `website.image.get` sin ruta; todas con `ai=`: 5 herramientas del asistente y las demás `INTERNAL` |
+| Operaciones | 10 consultas (`queries/`) y 4 acciones (`services.py`); 11 con su ruta en `/api/website/…` (las 3 `website.public.*` sin sesión) y `expose_api`, y `website.category.get`, `website.image.get` y `website.image.download` sin ruta; todas con `ai=`: 5 herramientas del asistente y las demás `INTERNAL` |
 | Eventos | 4, `website.<entidad>.<hecho>` (`events.py`); no reacciona a ninguno |
 | Tareas programadas | ninguna |
 | Migraciones | `0001_initial`, `0002_theme_palettes`, `0003_theme_overrides` (las dos, solo JSON del tema), `0004_site_reviews_snapshot` y `0005_image_filename`; todas reversibles |
@@ -62,16 +67,18 @@ PLAN §29 y §30.
 cd hub   # o tu worktree
 TEST_DB_NAME=test_hub_<tema> uv run pytest -q apps/website base/tests/test_public_home.py base/tests/test_media.py
 pnpm test apps/website
-pnpm e2e tests/e2e/website-flows.spec.ts tests/e2e/website.spec.ts   # sin GOOGLE_PLACES_API_KEY en el entorno
+pnpm e2e tests/e2e/website-flows.editor.spec.ts tests/e2e/website-flows.spec.ts tests/e2e/website.spec.ts   # sin GOOGLE_PLACES_API_KEY en el entorno
 ```
 
 - Servidor: un `tests/test_<fichero>.py` por fichero; `test_live.py` prueba que guardar y publicar en un hub no avisa
   a otro, y `test_queries_*.py`/`test_services.py` que cada hub lee y escribe solo su fila.
 - Pantallas y paquete público: `frontend/**/*.test.ts`; el catálogo y las reseñas se pintan igual en el servidor y en
   el paquete (`frontend/public/*.fixture.json`, comprobados por los dos lados).
-- `website-flows.spec.ts` recorre un test por flujo en 390, 834 y 1440 px y deja la página de `a` desconectada al
-  terminar (las demás e2e esperan el salto al acceso); se niega a correr con `GOOGLE_PLACES_API_KEY` y enseña las
-  reseñas desde una respuesta guardada en la fila. `website.spec.ts`, las cuatro plantillas en claro y oscuro.
+- `website-flows.editor.spec.ts` (el editor, F01–F06) y `website-flows.spec.ts` (publicar y la página, F07–F12)
+  recorren un test por flujo en 390, 834 y 1440 px, con los ganchos y los pasos comunes en
+  `tests/e2e/website-helpers.ts`, y dejan la página de `a` desconectada al terminar (las demás e2e esperan el salto al
+  acceso); se niegan a correr con `GOOGLE_PLACES_API_KEY` y enseñan las reseñas desde una respuesta guardada en la
+  fila. `website.spec.ts`, las cuatro plantillas en claro y oscuro.
 
 ## Qué queda fuera
 

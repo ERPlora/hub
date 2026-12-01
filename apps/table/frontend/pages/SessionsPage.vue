@@ -28,7 +28,8 @@ import { useNow } from '../composables/useNow';
 import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
 import { clockTime, durationMinutes, durationTone, formatMoney, recordMoney } from '../lib/format';
-import type { SessionListIn, SessionOut, SessionStatus, SettingsOut } from '../operations';
+import type { SessionListIn, SessionOut, SessionStatus } from '../operations/sessions';
+import type { SettingsOut } from '../operations/settings';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('table');

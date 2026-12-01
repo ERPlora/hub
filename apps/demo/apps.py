@@ -96,3 +96,9 @@ class DemoConfig(LiveAppConfig):
             action_label=_("See the items"),
         )
     ]
+
+    def blueprint_datasets(self) -> list:
+        """What of Demo travels in an export of the business (BASE-F35): its items with their lines."""
+        from apps.demo import blueprint  # base.blueprint loads the apps' models, not loaded yet when this module is
+
+        return blueprint.DATASETS

@@ -1,40 +1,11 @@
 // «Finish setting up your business» carries the demo's example because a development server shows it.
 // flow: BASE-F02 BASE-F01 BASE-F03 BASE-F05 BASE-F06 BASE-F07 BASE-F08 BASE-F09 BASE-F10 BASE-F11
-import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 
 import { bellSays, bellTotal, featureNotice, noticeButton } from './action-center';
+import { countMovingOverlays, PINNED_MIN, recentPanelInSpanish, type Session, VIEWPORTS } from './base-home-helpers';
 import { A, api, clearItems, horizontalOverflow, hostPage, login, psql, shot, shown, uniqueName, untilStill } from './helpers';
-import { boardValue, panelAdded, panelTitle, panelValue, spanishContext, spanishHome } from './home-helpers';
-import { countLiveOpens, isLiveStream } from './live-streams';
-
-const VIEWPORTS = {
-  390: { width: 390, height: 844 },
-  834: { width: 834, height: 1112 },
-  1440: { width: 1440, height: 900 },
-} as const;
-
-/** The demo's panel «Open items», whose figure only comes through a stream that carries the panel. */
-const OPEN_ITEMS = 'demo.open_items';
-
-/** The side menu is pinned from 992 px; below it is a drawer behind the bar's menu button. */
-const PINNED_MIN = 992;
-
-/**
- * Counts the Ionic overlays sliding in or out: their animations run in shadow roots, out of
- * `document.getAnimations()` (as demo-flows.spec.ts). A present counts from `ionMount`, not from «will
- * present»: an inline overlay paints its content on mount and waits a frame before its animation starts.
- */
-function countMovingOverlays(): void {
-  const w = window as unknown as { __overlaysMoving: number };
-  w.__overlaysMoving = 0;
-  const done = () => (w.__overlaysMoving = Math.max(0, w.__overlaysMoving - 1));
-  document.addEventListener('ionMount', () => (w.__overlaysMoving += 1));
-  for (const kind of ['Modal', 'Popover']) {
-    document.addEventListener(`ion${kind}DidPresent`, done);
-    document.addEventListener(`ion${kind}WillDismiss`, () => (w.__overlaysMoving += 1));
-    document.addEventListener(`ion${kind}DidDismiss`, done);
-  }
-}
+import { panelTitle, panelValue, spanishHome } from './home-helpers';
 
 /**
  * The capture of a flow, once the screen settled: no overlay sliding, no animation running in the page nor in a
@@ -161,89 +132,6 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
   });
 }
 
-// The shell carries the person's panels (`widget-list`), so one stream carries the board and its panels' data: the
-// board never reopens it for them (`net::ERR_ABORTED`, every query run twice).
-for (const [label, viewport] of Object.entries(VIEWPORTS)) {
-  test(`BASE-F06 BASE-F08 — the Home opens one live stream, with its panels' data in it, at ${label}`, async ({ browser }) => {
-    const { context, page } = await hostPage(browser, A, { viewport, next: '/' });
-    // The page the login left opens its own stream only once it mounts: the count starts when its panel's figure is in.
-    await expect(boardValue(page, OPEN_ITEMS)).toHaveText(/\d/);
-    const { opened, cut } = countLiveOpens(page);
-    await page.reload();
-    // The panel's figure only comes through a stream that carries the panel: by then any reopening has happened.
-    await panelOnOneStream(page, cut, opened);
-    await context.close();
-  });
-}
-
-/** The owner on the Home in Spanish at `viewport` with «Descuadres recientes» (`key`) added to the board and read: the
- *  context and page, the panel, and its bar of the session numbered `number`. The context is closed if it fails. */
-async function recentPanelInSpanish(
-  browser: Browser,
-  viewport: { width: number; height: number },
-  key: string,
-): Promise<{ context: BrowserContext; page: Page; panel: Locator; bar: (number: string) => Locator }> {
-  const context = await spanishContext(browser, viewport);
-  try {
-    const page = await context.newPage();
-    await spanishHome(page);
-    const panel = await panelAdded(page, key);
-    await expect(panelTitle(panel)).toHaveText('Descuadres recientes');
-    await expect(panel).toHaveAttribute('aria-busy', 'false');
-    const bar = (number: string) =>
-      panel.locator('[data-testid="widget-bar"]').filter({ has: page.locator('.widget-bar-label').getByText(number, { exact: true }) });
-    return { context, page, panel, bar };
-  } catch (error) {
-    await context.close();
-    throw error;
-  }
-}
-
-/** The panel's figure came, over the one `/api/live` the page opened, which was never cut. */
-async function panelOnOneStream(page: Page, cut: string[], opened: unknown[]): Promise<void> {
-  await expect(boardValue(page, OPEN_ITEMS)).toHaveText(/\d/);
-  expect(cut).toEqual([]);
-  expect(opened).toHaveLength(1);
-}
-
-/** The operations an `/api/live` address subscribes to (`?s=`, base64url JSON: `encodeSubscriptions` of @erplora/ui). */
-function liveOps(url: string): string[] {
-  const list = new URL(url).searchParams.get('s') ?? '';
-  return (JSON.parse(Buffer.from(list, 'base64url').toString()) as { op: string }[]).map((subscription) => subscription.op);
-}
-
-/** base's three pieces of the chrome (frontend/main.ts `CHROME`), by their module: the source in dev, the chunk in a build. */
-const CHROME_PIECE = /\/(TopbarChrome|SidebarFooter|BackgroundChrome)[.-]/;
-
-// On a slow device base's chrome can arrive well after the screen's queries; the stream must still open once, with the
-// bell's `base.bell.counters` and the apps beside the pane (`base.app.list`), never cut and opened again for them. Here
-// each piece arrives a second late, whatever the machine's load: the screen mounts with its chrome, and one stream
-// carries them all. The page that signed in is left first: its own stream is not counted.
-for (const [label, viewport] of Object.entries(VIEWPORTS)) {
-  test(`BASE-F06 BASE-F08 — the Home opens one live stream when base's chrome arrives late, at ${label}`, async ({ browser }) => {
-    const { context, page } = await hostPage(browser, A, { viewport, next: '/' });
-    await page.goto('about:blank');
-    await page.route(
-      (url) => CHROME_PIECE.test(url.pathname),
-      async (route) => {
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-        await route.continue();
-      },
-    );
-    const { opened, cut } = countLiveOpens(page);
-    // The chrome's queries only come in a stream opened once its pieces mounted: by then any reopening has happened.
-    const withChrome = page.waitForRequest((request) => {
-      if (!isLiveStream(request.url())) return false;
-      const ops = liveOps(request.url());
-      return ops.includes('base.bell.counters') && ops.includes('base.app.list');
-    });
-    await page.goto(`${A}/`);
-    await withChrome;
-    await panelOnOneStream(page, cut, opened);
-    await context.close();
-  });
-}
-
 // BASE-F06 — a panel's row without its value: with «Exigir recuento al cierre» off in Cash register, a session closed
 // without a count has no difference, which «Descuadres recientes» must never paint as «0,00 €». The owner of `a`, in
 // Spanish, adds the panel from «Personalizar panel»: the uncounted session says «—» with no bar, the one counted to the
@@ -260,13 +148,6 @@ test.describe('BASE-F06 — a panel row without its value', () => {
   const mine: string[] = [];
   const numbers = { uncounted: '', counted: '' };
   let zero = '';
-
-  interface Session {
-    id: string;
-    number: string;
-    expected_balance: number | null;
-    difference: number | null;
-  }
 
   test.beforeAll(async ({ browser }) => {
     psql([`drop table if exists ${PARKED}`, `create table ${PARKED} as select * from cash_register_settings`].join('; '));
@@ -367,13 +248,6 @@ test.describe('BASE-F06 — a bar-list with negatives', () => {
   const mine: string[] = [];
   const numbers = { short: '', over: '' };
   const said = { short: '', over: '' };
-
-  interface Session {
-    id: string;
-    number: string;
-    expected_balance: number | null;
-    difference: number | null;
-  }
 
   test.beforeAll(async ({ browser }) => {
     psql([`drop table if exists ${PARKED}`, `create table ${PARKED} as select * from cash_register_settings`].join('; '));
@@ -514,7 +388,7 @@ test.describe('BASE-F06 — a bar-list with negatives', () => {
 // BASE-F06 — a bar-list with the colour of its row: in Staff's «Empleados por rol» each role has its own colour. The
 // owner of `a`, in Spanish, with that panel alone on the board and two roles of colours of their own: each role's bar
 // is in its row's colour when the panel maps one (`map.color`, as the server declares it in `base.widget.list`) and in
-// the panel's otherwise. Staff maps it, so this run checks each row's colour; Vitest (`home.values.test.ts`,
+// the panel's otherwise. Staff maps it, so this run checks each row's colour; Vitest (`home-panels.values.test.ts`,
 // `WidgetPanel.test.ts`) pins the panel's colour without `map.color`, the hex-only rule and the red of a negative.
 // Everything this block creates is named «E2E-ROWCOLOR …» and removed after it.
 test.describe('BASE-F06 — a bar-list with the colour of its row', () => {

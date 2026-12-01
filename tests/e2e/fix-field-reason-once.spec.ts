@@ -113,8 +113,7 @@ for (const language of LANGUAGES) {
     try {
       const { modal, name } = await addDrawerNamed(page, DRAWER.toLowerCase());
       await saidOnceUnder(page, modal, name, modal.locator('[data-testid=cash-register-register-error]'), DRAWER_TAKEN[language], `drawer-${language}`);
-      await modal.locator('[data-testid=cash-register-register-cancel]').click();
-      await discardChanges(page);
+      await discardChanges(page, () => modal.locator('[data-testid=cash-register-register-cancel]').click());
       await expect(modal).toBeHidden();
       expect(psql(`select count(*) from cash_register_register where lower(name) = lower('${DRAWER}')`)).toBe('1');
       await noProblems();

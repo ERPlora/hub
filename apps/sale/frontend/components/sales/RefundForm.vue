@@ -19,7 +19,7 @@ import { useLocale, useT } from '../../composables/useT';
 import { withApproval } from '../../lib/approval';
 import { formatMoney, moneyOf } from '../../lib/format';
 import { refusal } from '../../lib/refusal';
-import type { RefundOptionsOut, TenderOption } from '../../operations';
+import type { RefundOptionsOut, TenderOption } from '../../operations/refunds';
 import {
   allocations,
   amountInput,

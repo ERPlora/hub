@@ -7,12 +7,13 @@ import dataclasses
 import datetime as dt
 import functools
 import json
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
 
 from babel.dates import format_time
 from django.apps import apps
+from django.utils import translation
 from live.operations import Operation, registry
 
 from apps.flow.document import TEMPLATE_RE, is_path, literal_origin
@@ -42,6 +43,11 @@ class Phrasing:
     @property
     def words(self) -> dict:
         return screen_words(self.language)
+
+
+def current(steps: Iterable[dict] = ()) -> Phrasing:
+    """The words of the screens in the language of what is being answered, for the automation of ``steps``."""
+    return Phrasing((translation.get_language() or "en").split("-")[0], tuple(steps))
 
 
 def _fill(text: str, /, **values: Any) -> str:
@@ -85,7 +91,7 @@ def action_label(op: Operation, language: str) -> str:
     return f"{verb_word} · {hub_assistant.cards.app_name(op)} ({entity.replace('_', ' ')})"
 
 
-def _action(name: str, p: Phrasing) -> str:
+def action_words(name: str, p: Phrasing) -> str:
     """An action a step names, by its words; one that no longer exists, by its verb and thing."""
     op = registry.get(name)
     if op is not None:
@@ -148,12 +154,19 @@ def path_label(path: str, p: Phrasing) -> str:
         return _fill(p.words["picker"]["secret"], name=rest[0])
     if path == "run.idempotency_key":
         return p.words["picker"]["idempotencyKey"]
-    index = next((i for i, step in enumerate(p.steps) if rest and step.get("id") == rest[0]), None)
-    if root != "steps" or len(rest) < 2 or index is None or p.steps[index].get("kind") in ("condition", "delay"):
+    if root != "steps" or len(rest) < 2:
         return path
+    index = next((i for i, step in enumerate(p.steps) if step.get("id") == rest[0]), None)
+    if index is None or p.steps[index].get("kind") in ("condition", "delay"):
+        # A step the automation no longer has (or one that leaves nothing): its datum alone.
+        return " › ".join(field_label(part, p) for part in rest[1:])
     step = p.steps[index]
-    named = step.get("kind") in ("http", "ask", "assistant")
-    what = describe_step(step, p) if named else _action(step.get("operation", ""), p)
+    kind = step.get("kind")
+    # A question or a request to the assistant is named by its kind: what it asks can run to paragraphs.
+    if kind in ("ask", "assistant"):
+        what = p.words["steps"]["add"][kind]
+    else:
+        what = describe_step(step, p) if kind == "http" else action_words(step.get("operation", ""), p)
     return f"{index + 1}. {what} › {' › '.join(field_label(part, p) for part in rest[1:])}"
 
 
@@ -164,6 +177,8 @@ def _value_text(value: Any, p: Phrasing) -> str:
         return ", ".join(_value_text(item, p) for item in value)
     if value is None:
         return "—"
+    if value == "":
+        return p.words["steps"]["empty"]
     if isinstance(value, float) and value.is_integer():
         # The screens have one kind of number: 10000.0 is said «10000».
         return str(int(value))
@@ -248,5 +263,5 @@ def describe_step(step: dict, p: Phrasing) -> str:
         return describe(step, p)
     if not step.get("operation"):
         return p.words["steps"]["noAction"]
-    action = _action(step["operation"], p)
+    action = action_words(step["operation"], p)
     return _fill(p.words["steps"]["describe"]["query"], action=action) if step.get("kind") == "query" else action
