@@ -83,6 +83,16 @@ def _dish(dish) -> str:
     return f"{name} ({', '.join(dish.modifiers)})" if dish.modifiers else name
 
 
+def _added(payments, decimals: int) -> list[dict]:
+    """What other apps added to the tenders (a tip), one line per name however many tenders carried it: printed under
+    the payment, outside the sale's figures."""
+    by_label: dict[str, int] = {}
+    for payment in payments:
+        if payment.extra:
+            by_label[payment.extra_label] = by_label.get(payment.extra_label, 0) + payment.extra
+    return [{"label": label, "amount": units(amount, decimals)} for label, amount in by_label.items()]
+
+
 def receipt(
     sale: SaleOut, *, letterhead: dict, footer: str, duplicate: bool, record: dict | None = None
 ) -> tuple[str, dict]:
@@ -105,6 +115,8 @@ def receipt(
         "paid": units(sale.tendered_total, decimals),
         "change": units(sale.change_total, decimals),
     }
+    if added := _added(sale.payments, decimals):
+        document["added"] = added
     if letterhead["tax_id"]:
         document["vat_number"] = letterhead["tax_id"]
     if sale.customer_name:

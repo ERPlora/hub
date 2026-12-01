@@ -1,9 +1,10 @@
 // flow: TIP-F02 — with Tips on and «Ask for a tip at the charge» turned on, the till's Charge sheet shows the «Tip» row
-// of the payment method chosen, opening on the suggestion the settings mark; the card charges the sale and the tip
-// together, the sale's payment carries the tip apart from its total, and the tip is recorded with that sale. Seen at a
+// of the payment method chosen, opening on the suggestion the settings mark, and who the tip is for: the person chosen
+// to serve the check. The card charges the sale and the tip together, the sale's payment carries the tip apart from its
+// total, and the tip is recorded with that sale and that person. Seen at a
 // phone, an Android tablet on its side and a desk. The row comes with the sheet: its tenders wait for the tips, so the
-// keypad never moves when the row comes. What this file makes is deleted after it, and the settings and the apps it
-// changed go back as they were.
+// keypad never moves when the row comes. What this file makes (its product, its sales, their tips and its member of
+// the team) is deleted after it, and the settings and the apps it changed go back as they were.
 import { expect, type Route, test } from '@playwright/test';
 
 import {
@@ -24,6 +25,7 @@ import { decodeSubs } from './live-streams';
 import { addToTill, cleanSales, stamp } from './sale-helpers';
 
 const RUN = stamp();
+const BEA = `E2E Tip Bea ${RUN}`;
 /** A low phone, a tablet upright and on its side, and a desk. */
 const SIZES = [
   { width: 375, height: 667 },
@@ -42,6 +44,7 @@ interface Settings {
 }
 interface Tip {
   sale_number: string;
+  member_name: string;
   method_type: string;
   amount: number;
   status: string;
@@ -56,6 +59,7 @@ const turnedOn: string[] = [];
 let before: Settings;
 let product: Product;
 let card: Method;
+let bea: { id: string; full_name: string };
 
 test.beforeAll(async ({ browser }) => {
   const context = await browser.newContext({ baseURL: A });
@@ -68,6 +72,9 @@ test.beforeAll(async ({ browser }) => {
   const methods = await api<{ rows: Method[] }>(context, A, 'GET', '/sale/payment_methods?limit=100');
   card = methods.data.rows.find((row) => row.type === 'card')!;
   product = await createProduct(context, { name: `E2E Tip ${RUN}`, sku: `E2E-TIP-${RUN}`, price: 1000 });
+  const member = await api<typeof bea>(context, A, 'POST', '/staff/members', { first_name: BEA, last_name: 'Ruiz' });
+  expect(member.status, JSON.stringify(member.data)).toBe(201);
+  bea = member.data;
   await context.close();
 });
 
@@ -76,6 +83,7 @@ test.afterAll(async ({ browser }) => {
   psql(`delete from tip_tip where sale_id in (select sale_id from sale_saleline where sku = 'E2E-TIP-${RUN}')`);
   cleanSales();
   cleanInventory();
+  psql("delete from staff_member where first_name like 'E2E Tip Bea %'");
   const context = await browser.newContext({ baseURL: A });
   const page = await context.newPage();
   await login(page, A, '/sale/pos');
@@ -84,11 +92,14 @@ test.afterAll(async ({ browser }) => {
   await context.close();
 });
 
-test('TIP-F02: the Charge sheet proposes the tips of the payment method, and the tip chosen is charged and recorded with its sale', async ({ page }) => {
+test('TIP-F02: the Charge sheet proposes the tips of the payment method for whoever serves, and the tip chosen is charged and recorded with its sale and that person', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await login(page, A, '/sale/pos');
   await saveSessionForTheSweep(page.context());
   await addToTill(page, product);
+  await shown(page).locator('[data-testid=pos-staff-chip]').click();
+  await page.locator(`[data-testid=pos-staff-${bea.id}]:visible`).click();
+  await expect(shown(page).locator('[data-testid=pos-staff-chip]')).toContainText(BEA);
   await shown(page).locator('[data-testid=pos-charge]').click();
   const sheet = page.locator('[data-testid=sale-checkout-modal]');
   const step = sheet.locator('[data-testid=tip-step]');
@@ -101,6 +112,7 @@ test('TIP-F02: the Charge sheet proposes the tips of the payment method, and the
   await expect(step.locator('[data-testid=tip-step-none] button')).toHaveAttribute('aria-pressed', 'false');
   await expect(step.locator('[data-testid=tip-step-suggestion-1]')).toContainText(/0[.,]50/);
   await expect(step.locator('[data-testid=tip-step-none]')).toBeVisible();
+  await expect(step.locator('[data-testid=tip-step-for]')).toHaveText(new RegExp(`^(For|Para) ${bea.full_name}$`));
   await expect(sheet.locator('[data-testid=sale-checkout-added]')).toContainText(/\+ .*0[.,]50.* (tip|de propina)/);
   await expect(sheet.locator('[data-testid=sale-checkout-confirm]')).toContainText(/10[.,]50/);
   for (const size of SIZES) {
@@ -124,7 +136,7 @@ test('TIP-F02: the Charge sheet proposes the tips of the payment method, and the
 
   const tips = await api<{ rows: Tip[] }>(page.context(), A, 'GET', '/tip/tips?limit=5');
   const tip = tips.data.rows[0];
-  expect([tip.method_type, tip.amount, tip.status]).toEqual(['card', 120, 'active']);
+  expect([tip.method_type, tip.amount, tip.status, tip.member_name]).toEqual(['card', 120, 'active', bea.full_name]);
   const sale = await api<Sale>(page.context(), A, 'GET', `/sale/sales/detail?sale=${tip.sale_number}`);
   expect(sale.status, JSON.stringify(sale.data)).toBe(200);
   expect(sale.data.total).toBe(1000);

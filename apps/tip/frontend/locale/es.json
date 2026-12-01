@@ -9,6 +9,7 @@
       "loading": "Cargando las propinas…",
       "retry": "Reintentar",
       "invalid": "Escribe la propina como un importe.",
+      "for": "Para {name}",
       "notSaved": "La venta está cobrada, pero la propina no se ha guardado."
     },
     "title": "Propinas",

@@ -2,13 +2,13 @@
 
 from uuid import UUID
 
-from django.utils import translation
+from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
 from live.operations import INTERNAL, operation
 
-from apps.sale.models.orders import OrderLine
+from apps.sale.models.orders import Order, OrderLine
 from apps.sale.models.payments import SalePayment
 from apps.sale.models.refunds import Refund
 from apps.sale.models.sales import SaleLine
@@ -18,6 +18,8 @@ from apps.sale.queries.orders import find_order
 from apps.sale.queries.other_apps import answer_if_on, call_app
 from apps.sale.queries.payment_methods import find_method, method_display_name
 from apps.sale.schemas.records import RecordRefIn
+from base.assistant.cards import moment
+from base.business import business_zone
 from base.schemas.assistant import RecordNameOut
 
 LINE_NOT_FOUND = _("That line does not exist.")
@@ -34,9 +36,15 @@ SEATED = "open"
 def _check_name(ctx: OperationContext, order_id: UUID) -> str:
     """A check at a table as Tables says where it is («4 (Dining room)»), in the reader's language: its title is
     written once, in the language of whoever seated it. Any other check as «Open checks» lists it: by its title or,
-    with none, by its amount."""
+    with none, by its amount and the hour it was opened («0,00 € · 9:15»), as an amount alone tells no empty check
+    from another."""
     order = find_order(order_id)
-    return _table_of(ctx, order_id) or order.label or money_text(order.provisional_total, business_currency(ctx))
+    return _table_of(ctx, order_id) or order.label or _untitled_check_name(ctx, order)
+
+
+def _untitled_check_name(ctx: OperationContext, order: Order) -> str:
+    opened = timezone.localtime(order.created_at, business_zone()).time().isoformat(timespec="minutes")
+    return f"{money_text(order.provisional_total, business_currency(ctx))} · {moment(opened, 'time', ctx.language)}"
 
 
 def _table_of(ctx: OperationContext, order_id: UUID) -> str | None:
@@ -98,7 +106,8 @@ RECORD_NAMES = {
     "dish_id": _named_by("combo.option.get", "sale.combo_unavailable", "product_name"),
     "modifier_id": _named_by("modifier.option.get", "sale.modifier_unavailable"),
     "staff_id": _named_by("staff.member.detail", "sale.staff_unavailable", "full_name"),
-    "appointment_id": _named_by("appointment.appointment.get", "sale.appointment_unavailable", "number"),
+    # As the Agenda tells one from another (its customer, day, hour and professional), never by its number.
+    "appointment_id": _named_by("appointment.appointment.get", "sale.appointment_unavailable", "label"),
     "grant_id": _named_by("service.grant.get", "sale.services_unavailable", "package_name"),
 }
 

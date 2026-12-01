@@ -5,6 +5,8 @@
 - «Remove this device» says when the device was last used: two devices without a name read the same («Chrome ·
   Linux») and only their last use tells them apart; and, for the one in hand, what «Devices» says of it: removing it
   closes the person's session.
+- A device without a name that is the one in hand is said as «Devices» marks it, «Chrome · Linux · The one you are
+  using» (BASE-F69): with several «Chrome · Linux» in the list, its browser alone does not say which.
 """
 
 import datetime as dt
@@ -45,6 +47,11 @@ FRONTEND = Path(apps.get_app_config("base").path) / "frontend/locale"
 #: What «Devices» says before removing the device in hand, in each language.
 REMOVE_YOURS = {
     language: json.loads((FRONTEND / f"{language}.json").read_text())["base"]["devices"]["removeYours"]
+    for language in ("en", "es")
+}
+#: How «Devices» marks the device in hand, in each language.
+IN_HAND = {
+    language: json.loads((FRONTEND / f"{language}.json").read_text())["base"]["devices"]["current"]
     for language in ("en", "es")
 }
 
@@ -109,6 +116,30 @@ def test_removing_one_of_two_devices_with_the_same_name_says_when_it_was_last_us
     assert [field["value"] for field in card["fields"]] == ["Chrome · Linux"]
     label, when = LAST_USE[language]
     assert preview_lines(card) == [("last_entry_at", label, when)]
+
+
+@pytest.mark.parametrize("language", ["en", "es"])
+def test_naming_the_device_in_hand_that_has_no_name_says_it_is_the_one_in_use(language):
+    """The case seen on the tablet, «Cambiar el nombre en Ajustes: Chrome · Linux · Nombre: Barra» with five «Chrome ·
+    Linux» in the list: the card says which one, as «Devices» marks it."""
+    here, in_hand = a_device(days_ago=0, agent="Chrome · Linux")
+    a_device(days_ago=3, agent="Chrome · Linux")
+    card = turn(in_hand, call("base.device.rename", {"id": str(here.pk), "name": "Bar"}), language=language)["confirm"]
+    assert [field["value"] for field in card["fields"]] == [f"Chrome · Linux · {IN_HAND[language]}", "Bar"]
+
+
+def test_a_device_with_a_name_is_said_by_it_even_in_hand():
+    here, in_hand = a_device(days_ago=0, name="Bar", agent="Chrome · Linux")
+    card = turn(in_hand, call("base.device.rename", {"id": str(here.pk), "name": "Till"}))["confirm"]
+    assert [field["value"] for field in card["fields"]] == ["Bar", "Till"]
+
+
+def test_the_device_in_hand_with_neither_a_name_nor_a_browser_is_not_said_by_the_mark_alone():
+    """A browser the Hub does not recognise leaves nothing to say the device by: «The one you are using» is a mark
+    beside what it is, never its name."""
+    here, in_hand = a_device(days_ago=0)
+    card = turn(in_hand, call("base.device.rename", {"id": str(here.pk), "name": "Bar"}))["confirm"]
+    assert [field["value"] for field in card["fields"]] == ["Bar"]
 
 
 @pytest.mark.parametrize("language", ["en", "es"])

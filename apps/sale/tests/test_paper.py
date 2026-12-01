@@ -74,6 +74,42 @@ def test_a_reprint_says_duplicate_and_a_business_without_issuer_prints_no_tax_id
     assert not {"vat_number", "business_address", "receipt_footer"} & set(document)
 
 
+def tipped(method: str, extra: int, **leg) -> dict:
+    return {"method": method, "extra": extra, "extra_label": "Tip", **leg}
+
+
+#: What a paper says of a sale's own figures: what the fiscal document declares.
+FIGURES = ("items", "subtotal", "tax_amount", "total")
+
+
+@pytest.mark.usefixtures("a_step_at_the_charge")
+@pytest.mark.parametrize(
+    ("leg", "paid", "change"),
+    [(tipped("cash", 150, tendered=1000), 10.0, 1.0), (tipped("card", 150), 9.0, 0.0)],
+)
+def test_a_tip_charged_with_the_sale_is_said_under_the_payment_and_never_in_its_figures(bar, leg, paid, change):
+    plain = charged(key="paper-plain-1", payments=[{"method": leg["method"], "tendered": 1000}])
+    sale = charged(key="paper-tip-1", payments=[leg])
+    _, document = paper.receipt(sale, letterhead=LETTERHEAD, footer="", duplicate=False)
+    _, without = paper.receipt(plain, letterhead=LETTERHEAD, footer="", duplicate=False)
+    assert documents.problems("receipt", document) is None
+    assert document["added"] == [{"label": "Tip", "amount": 1.5}]
+    assert (document["total"], document["paid"], document["change"]) == (7.5, paid, change)
+    assert {key: document[key] for key in FIGURES} == {key: without[key] for key in FIGURES}
+    assert "added" not in without
+    # A reprint is a copy of the paper of the charge: the same tip.
+    _, copy = paper.receipt(sale, letterhead=LETTERHEAD, footer="", duplicate=True)
+    assert (copy["duplicate"], copy["added"]) == (True, document["added"])
+
+
+@pytest.mark.usefixtures("a_step_at_the_charge")
+def test_the_tips_of_a_split_charge_are_one_line(bar):
+    sale = charged(payments=[tipped("cash", 100, amount=500, tendered=700), tipped("card", 50)])
+    _, document = paper.receipt(sale, letterhead=LETTERHEAD, footer="", duplicate=False)
+    assert document["added"] == [{"label": "Tip", "amount": 1.5}]
+    assert (document["total"], document["paid"], document["change"]) == (7.5, 10.0, 1.0)
+
+
 def test_a_gift_a_voucher_line_and_the_discount_say_so_as_on_screen(bar):
     sale = charged(
         lines=[{"product": "COF", "quantity": "1", "is_gift": True}, {"product": "TAP", "quantity": "1"}],

@@ -10,7 +10,7 @@ from live.operations import registry
 from apps.sale.models.payment_methods import PaymentMethod
 from base.tenancy.context import use_hub
 
-from .conftest import HUB_DB, A, B, ctx_for, run
+from .conftest import HUB_DB, A, B, as_user, ctx_for, member, run
 
 pytestmark = HUB_DB
 
@@ -19,8 +19,8 @@ def method(kind: str) -> PaymentMethod:
     return PaymentMethod.objects.get(type=kind, is_active=True)
 
 
-def suggested(kind: str = "card", total: int = 1000, ctx=None):
-    return run("tip.suggestion.get", {"method_id": str(method(kind).id), "total": total}, ctx)
+def suggested(kind: str = "card", total: int = 1000, ctx=None, **more):
+    return run("tip.suggestion.get", {"method_id": str(method(kind).id), "total": total, **more}, ctx)
 
 
 def tips_on(ctx=None, **more):
@@ -65,6 +65,48 @@ def test_each_business_proposes_its_own(hub_b):
     with use_hub(hub_b):
         assert suggested(ctx=ctx_for(scope=B)).enabled is False
     assert suggested().enabled is True
+
+
+# Who the tip is for
+
+
+def test_the_tip_is_for_whoever_serves_the_check():
+    tips_on()
+    bea = member("Bea")
+    assert suggested(staff_id=str(bea.id)).member_name == "Bea Ruiz"
+
+
+def test_left_on_me_the_tip_is_for_the_caller_s_own_record_of_the_team(make_user):
+    tips_on()
+    user = make_user("bea", role="hub_employee")
+    run("staff.member.update", {"id": str(member("Bea").id), "user_id": str(user.person.pk)})
+    assert suggested(ctx=as_user(user)).member_name == "Bea Ruiz"
+
+
+def test_left_on_me_without_a_record_of_the_team_the_tip_is_unassigned(make_user):
+    tips_on()
+    member("Bea")
+    assert suggested(ctx=as_user(make_user("eva", role="hub_employee"))).member_name == ""
+
+
+def test_with_tips_off_it_is_for_nobody():
+    assert suggested(staff_id=str(member("Bea").id)).member_name == ""
+
+
+def test_someone_who_left_the_business_is_nobody_as_the_tip_is_recorded():
+    tips_on()
+    bea = member("Bea")
+    run("staff.member.terminate", {"id": str(bea.id)})
+    assert suggested(staff_id=str(bea.id)).member_name == ""
+
+
+def test_someone_of_another_business_is_nobody_here(hub_b):
+    tips_on()
+    with use_hub(hub_b):
+        tips_on(ctx_for(scope=B))
+        ana = run("staff.member.create", {"first_name": "Ana", "last_name": "Gil"}, ctx_for(scope=B))
+        assert suggested(ctx=ctx_for(scope=B), staff_id=str(ana.id)).member_name == "Ana Gil"
+    assert suggested(staff_id=str(ana.id)).member_name == ""
 
 
 def steps_at_the_charge(ctx=None) -> list[str]:
