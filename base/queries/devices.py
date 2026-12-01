@@ -203,6 +203,7 @@ def _device_rows(ctx: OperationContext, devices: list[TrustedDevice]) -> list[di
             "id": device.pk,
             "name": device.name,
             "agent": device.agent,
+            "label": _label(device, here),
             "mode": device.mode,
             "current": here is not None and device.pk == here.pk,
             "in_use": device.pk in until,
@@ -214,6 +215,15 @@ def _device_rows(ctx: OperationContext, devices: list[TrustedDevice]) -> list[di
         }
         for device in devices
     ]
+
+
+def _label(device: TrustedDevice, here: TrustedDevice | None) -> str:
+    """A device without a name reads the same as any other of its browser («Chrome · Linux»): the one in hand is
+    marked as Devices marks it."""
+    if device.name or not device.agent:
+        return device.name
+    in_hand = here is not None and device.pk == here.pk
+    return f"{device.agent} · {gettext('The one you are using')}" if in_hand else device.agent
 
 
 def _unused(device: TrustedDevice, here: TrustedDevice | None, now) -> bool:

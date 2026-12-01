@@ -1018,7 +1018,10 @@ agenda tuya que enseñar.».
   sí prestaría lo que esa persona no puede hacer. Sigue juzgada como la clienta (`cancel`: `not by_person`).
 - **Cómo se nombra una cita en una tarjeta**: `AppointmentRefIn.id` lleva la marca `refers` a
   `appointment.appointment.get` y su `label` (clienta, día, hora y profesional, sin los que falten), y el título
-  «Cita»; quien no puede leerla no ve el dato. Vale para la tarjeta del chat y para «Esperan tu respuesta».
+  «Cita»; quien no puede leerla no ve el dato. Su `number`, cuando el modelo nombra la cita por su número, lleva
+  `BY_ITS_NUMBER` (la misma lectura por el número, el mismo `label` y el mismo título) y, si llega con el id, no se
+  repite; también lo usa `BookingRefIn` de Reservas online. Ventas (`sale.record.get`) y Servicios la nombran por el
+  mismo `label`. Vale para la tarjeta del chat y para «Esperan tu respuesta».
 - **Cómo se nombra cada dato en una tarjeta** (hub#637): un dato que ningún modelo de Citas nombra lleva su `title`
   en `schemas/`, con su `es` en `locale/`: «Reservar aunque se solape» (`confirm_overlap`), «Fechas y horas»
   (`starts`), «Lo pide la clienta» (`on_behalf_of_customer`), «Se aplica desde» (`from_date` al editar una serie),

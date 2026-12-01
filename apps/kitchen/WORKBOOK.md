@@ -31,8 +31,8 @@ no descuenta stock y no lleva recetas.
 
 Lo que se hace en sus pantallas se puede pedir también al asistente (por voz o por texto, con los permisos de quien
 habla). Antes de una acción, el asistente pide confirmar con su tarjeta (BASE-F97), que nombra cada registro como lo
-nombran las pantallas, nunca por su identificador: la comanda por su número («Comanda: 20261014-0012»), los platos uno
-a uno por su nombre («Platos: Hamburguesa, Tortilla»), la estación por su nombre («Estación: Plancha»), el producto y
+nombran las pantallas, nunca por su identificador: la comanda como titula el tablero su tarjeta, por su destino (o su
+tipo) y su número corto («Comanda: Mesa 4 · #0012»), los platos uno a uno por su nombre («Platos: Hamburguesa, Tortilla»), la estación por su nombre («Estación: Plancha»), el producto y
 la categoría por su nombre, la cuenta del TPV por su título («Cuenta: Terraza 2») y cada línea de la ronda por su
 plato; el tipo de comanda y su prioridad, con sus palabras («Para llevar», «Urgente»). Lo que quien pregunta no puede
 ver, o lo que ya no existe, no sale.
@@ -1097,8 +1097,8 @@ que no tiene ningún papel: solo el sistema (`*`).
   frase por grupo de sinónimos que sin él no llega. Marcar platos «listos» (F11, F12) necesita además que live lea
   «listo» y «listos» como terminado y no como la acción de listar (ERPlora/live#54, en `packages/live`).
 - **Tarjeta de confirmación del asistente** (BASE-F97, hub#671): nombra el registro que una escritura señala por su
-  id con las marcas `refers` de `schemas/fields.py`, leídas como quien pregunta: la comanda por su `number` con
-  `kitchen.ticket.get` (`A_TICKET`: el `ticket_id` de `TicketRefIn`, en todas las escrituras de comandas y platos),
+  id con las marcas `refers` de `schemas/fields.py`, leídas como quien pregunta: la comanda por su `heading` (destino
+  o tipo y número corto, como el tablero) con `kitchen.ticket.get` (`A_TICKET`: el `ticket_id` de `TicketRefIn`, en todas las escrituras de comandas y platos),
   cada plato por su `name` con `kitchen.item.get` (`A_DISH`: cada elemento de `item_ids`; lo busca en su comanda
   guardada y, si aún no lo está, en las rondas por recibir), la estación por su `name` con `kitchen.station.get`
   (`A_STATION`: el `station_id` de `StationRefIn` y de `RoutingSetIn`), el producto y la categoría por su `name` con

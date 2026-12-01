@@ -22,6 +22,9 @@ MAX_BULK_DELETE = 100
 #: How the assistant's card names an appointment, a repeating appointment, a blocked period and what booking one takes,
 #: by what their reads answer and never by an id (base/assistant/cards.py).
 AN_APPOINTMENT = names("appointment.appointment.get", name=("label",))
+#: An appointment sent by its number when its id is not known: the card says it as by its id, and leaves it to the id
+#: when both come.
+BY_ITS_NUMBER = {"name_of": "id", **names("appointment.appointment.get", by="number", name=("label",), unless=("id",))}
 A_SERIES = names("appointment.recurring.get", name=("label",))
 A_BLOCK = names("appointment.blocked_time.get", name=("label",))
 A_CUSTOMER = names("customer.customer.detail")
