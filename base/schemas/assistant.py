@@ -214,6 +214,10 @@ class AssistantFieldOut(Schema):
         default=False,
         description="A value of a closed list («Light», «50 m»): the card says it by the name of its datum, also first.",
     )
+    colour: bool = Field(
+        default=False,
+        description="A colour as #RRGGBB its schema declares: the card paints its swatch beside the code.",
+    )
     money: AssistantMoneyOut | None = Field(
         default=None,
         description="The currency of an amount of a preview, as its read answers it (an invoice's); none = the "

@@ -157,6 +157,17 @@ def test_a_colour_is_marked_so_the_card_paints_its_swatch_beside_it(sent):
 
 
 @HUB_DB
+def test_the_turn_hands_the_chat_the_mark_of_a_colour():
+    """The chat paints the swatch only if the card it gets still says the datum is a colour."""
+    from base.tests.test_services_assistant import call, turn
+
+    member = {"first_name": "Ana", "last_name": "Martín", "color": "#800080"}
+    drawn = turn(call("staff.member.create", member), permissions={"base.view_home", "staff.view_member", "staff.add_member"})
+    fields = {field["name"]: field for field in drawn["confirm"]["fields"]}
+    assert (fields["color"]["colour"], fields["first_name"]["colour"]) == (True, False)
+
+
+@HUB_DB
 @pytest.mark.parametrize("sent", ["morado", "#80008"])
 def test_a_colour_the_write_refuses_has_no_swatch(sent):
     """What is no colour is said as sent, and the write refuses it: no swatch paints a colour nobody chose."""
