@@ -1,5 +1,5 @@
 // The skeleton generator (`pnpm qa:probes`): a probe file to fill, drawn from the catalogues with a seed. Pure, so
-// Vitest proves it (assistant-probes.test.ts).
+// Vitest proves it (assistant-probes-skeleton.test.ts).
 import { ALWAYS } from './assistant-battery.ts';
 import {
   type Catalog,
