@@ -1638,7 +1638,10 @@ respuesta o un 200 que no es el de la puerta → 503 `whatsapp_inbox.connect_unk
 
 **La ventana de Meta sin el SDK de Facebook** (la CSP del Hub no carga nada de otro origen; decidido con el
 mercado: Meta «manual flow» y Embedded Signup, HubSpot, Chatwoot, respond.io, Chakra, Typewise y Bird). En el
-clic, `window.open` de `https://www.facebook.com/<graph_version>/dialog/oauth?client_id=<app_id>&config_id=<config_id>&response_type=code&override_default_response_type=true&redirect_uri=<redirect_uri>&state=<slug>.<32 hex>&display=popup&extras={"setup":{}}`.
+clic, `window.open` de `https://www.facebook.com/<graph_version>/dialog/oauth?client_id=<app_id>&config_id=<config_id>&response_type=code&override_default_response_type=true&redirect_uri=<redirect_uri>&state=<slug>.<32 hex>&display=popup&extras={"setup":{},"featureType":"whatsapp_business_app_onboarding","sessionInfoVersion":"3"}`.
+Con `featureType` la ventana deja conectar también un número que ya está en la app WhatsApp Business (la
+coexistencia de Meta): empieza pidiendo el número y, si es de la app, enseña su cuenta y un código QR que se
+escanea desde ella; si es nuevo, se verifica por SMS o llamada. Sin él, Meta rechaza el número de la app.
 Mientras corre, Meta manda a esta página por `postMessage`, desde `https://*.facebook.com`, la sesión
 (`WA_EMBEDDED_SIGNUP`: `FINISH*` con `waba_id`, `phone_number_id`, `business_id`; `CANCEL` o `ERROR` con su
 motivo); al terminar lleva el navegador a `redirect_uri` con `?code=…&state=…` (o `error`). **La vuelta en
