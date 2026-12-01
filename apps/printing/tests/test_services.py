@@ -41,7 +41,7 @@ def expire(job_id) -> None:
     PrintJob.objects.filter(pk=job_id).update(leased_until=timezone.now() - dt.timedelta(seconds=1))
 
 
-STAMPED = {**RECEIPT, "locale": "en", "decimals": 2}
+STAMPED = {**RECEIPT, "locale": "en", "decimals": 2, "currency_symbol": "€"}
 
 
 # ── PRINTING-F18 Only a device the business set up prints ─

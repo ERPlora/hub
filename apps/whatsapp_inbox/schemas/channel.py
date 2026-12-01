@@ -110,11 +110,6 @@ class ChannelOut(Schema):
 
 # ── Connecting the number from Settings (WHATSAPP_INBOX-F01, F02; erplora.com's doors 10–12) ────
 
-#: An id of Meta (an account, a number, a portfolio): digits only.
-META_ID = r"^\d{1,50}$"
-META_ID_OR_EMPTY = r"^\d{0,50}$"
-
-
 class ChannelPrepareIn(Schema):
     pass
 
@@ -140,25 +135,8 @@ class ChannelPrepareOut(Schema):
 class ChannelConnectIn(Schema):
     code: _text(2048, 1) = Field(
         title=gettext_noop("Meta connection code"),
-        description="The one-time code Meta's window returned (it lasts 30 seconds).",
-    )
-    event: Annotated[str, StringConstraints(pattern=r"^FINISH[A-Z_]{0,58}$")] = Field(
-        "FINISH",
-        title=gettext_noop("How Meta's window finished"),
-        description="How Meta's window finished (FINISH, or FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING for a "
-        "number of the WhatsApp Business app); a window cancelled or failed connects nothing.",
-    )
-    waba_id: Annotated[str, StringConstraints(strip_whitespace=True, pattern=META_ID)] = Field(
-        title=gettext_noop("WhatsApp Business account"),
-        description="The WhatsApp Business account chosen in Meta's window.",
-    )
-    phone_number_id: Annotated[str, StringConstraints(strip_whitespace=True, pattern=META_ID_OR_EMPTY)] = Field(
-        "",
-        title=gettext_noop("Your number"),
-        description="The number chosen in Meta's window (empty: the account's only number).",
-    )
-    business_id: Annotated[str, StringConstraints(strip_whitespace=True, pattern=META_ID_OR_EMPTY)] = Field(
-        "", title=gettext_noop("Business portfolio at Meta"), description="The business portfolio at Meta."
+        description="The one-time code Meta's window returned (it lasts 30 seconds); erplora.com asks Meta which "
+        "WhatsApp Business account and number were chosen.",
     )
 
 

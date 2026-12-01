@@ -293,7 +293,6 @@
         "blocked": "The browser did not let Meta’s window open. Allow pop-up windows for this site and try again.",
         "closed": "Meta’s window was closed before finishing: nothing was connected.",
         "metaFailed": "Meta did not finish the connection: {reason}",
-        "noAccount": "Meta did not say which WhatsApp Business account was chosen: nothing was connected. Try again.",
         "disconnect": "Disconnect",
         "disconnectTitle": "Disconnect the WhatsApp number?",
         "disconnectMessage": "{number} stops receiving and sending messages in the inbox until it is connected again.",

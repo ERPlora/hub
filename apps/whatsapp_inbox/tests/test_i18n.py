@@ -80,7 +80,7 @@ def test_the_card_says_each_title_with_whatsapp_inboxs_own_spanish():
     with (LOCALE / "django.mo").open("rb") as compiled:
         own = gettext.GNUTranslations(compiled)
     titles = operation_titles("whatsapp_inbox")
-    assert {"Assigned to", "Template", "WhatsApp Business account"} <= titles
+    assert {"Assigned to", "Template"} <= titles
     with override("es"):
         assert {title: gettext_(title) for title in titles} == {title: own.gettext(title) for title in titles}
 
