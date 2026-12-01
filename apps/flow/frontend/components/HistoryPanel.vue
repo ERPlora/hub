@@ -291,8 +291,8 @@ const attentionText = computed(() => phrasing.value.t('flow.history.stopped', { 
   border: 1px solid var(--ep-border, #d7d5cc);
   border-radius: 10px;
 }
-/* How the run ended, when, and its two buttons: on one line while they fit; on a phone the status takes its own
-   line and the date goes below it, with the buttons, rather than being squeezed beside them. */
+/* How the run ended, when, and its two buttons: on one line while they fit; otherwise what does not fit wraps to the
+   next line instead of being squeezed, and the two buttons stay together at the right. */
 .flow-history__head {
   display: flex;
   flex-wrap: wrap;

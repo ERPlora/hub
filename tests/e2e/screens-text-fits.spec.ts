@@ -111,6 +111,7 @@ test('the agenda «By professional», by day and by week, reads its customers an
 
 test('every screen of one record the seed fills reads its texts whole, in Spanish, at the three sizes', async () => {
   test.setTimeout(180_000);
+  expect(recordScreens.length, 'screens of one record the seed opened').toBeGreaterThan(0);
   const seen: Seen[] = [];
   for (const screen of recordScreens) {
     await page.setViewportSize(SIZES[0]);
