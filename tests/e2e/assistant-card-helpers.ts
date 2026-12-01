@@ -2,12 +2,14 @@
 // the e2e's provider (assistant-provider.ts, `E2E-ASK <tool> <JSON>`; the SaaS seeded with it, README «El asistente»),
 // around the spec's own cleaning and the apps it needs, and the data its card names, never by an id. The panel and the
 // card as a person drives them are in assistant-panel.ts.
+import { copyFileSync } from 'node:fs';
+
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import type { Provider } from './assistant-provider';
-import { ask, card, confirmedCard, type SentCard } from './assistant-panel';
+import { ask, cancel, captureStill, card, confirmedCard, type SentCard } from './assistant-panel';
 import { emptyMonth } from './assistant-real';
-import { A, api, login, turnOffTurnedOn, turnOnMissing } from './helpers';
+import { A, api, horizontalOverflow, login, shot, turnOffTurnedOn, turnOnMissing } from './helpers';
 import { seededProvider } from './provider-helpers';
 
 /** An id as a schema's `format: uuid` takes it: never on a card. */
@@ -76,6 +78,20 @@ export async function datumOf(
   const field = fields.find((one) => one.name === name);
   expect(field, `the card of ${tool} names no ${name}: ${JSON.stringify(fields)}`).toBeDefined();
   return field!;
+}
+
+/** The card at each size, saying `line`, whole and without a horizontal scroll, saved as `<key>-<name>-<size>`; also in
+ *  the run's own output, which a stack that removes its worktree afterwards keeps. Then it is cancelled. */
+export async function seenAtEachSize(page: Page, line: RegExp, key: string, name: string): Promise<void> {
+  for (const vp of VIEWPORTS) {
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    await expect(card(page)).toContainText(line);
+    expect(await horizontalOverflow(page)).toBe(0);
+    await captureStill(page, `${key}-${name}-${vp.label}`);
+    copyFileSync(shot(`${key}-${name}-${vp.label}`), test.info().outputPath(`${key}-${name}-${vp.label}.png`));
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await cancel(page);
 }
 
 /** A device of `a`, as Settings › Devices lists it. */

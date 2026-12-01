@@ -1,6 +1,6 @@
 """Every write of every app, on its card: an amount as money however the model writes it, never an id of ours, every
-datum by its name in the person's language, a value that means there is no limit said so and a price by weight with
-its unit. A new tool that breaks one of them fails here, not in front of a person."""
+datum by its name in the person's language, a value that means there is no limit said so, a price by weight with its
+unit and a colour beside its swatch. A new tool that breaks one of them fails here, not in front of a person."""
 
 import json
 import re
@@ -197,6 +197,73 @@ def test_every_price_beside_its_unit_of_sale_says_it():
     """Prawns at 45 € the kilo reached the card as «Precio: 45,00 €»: a price beside the unit it is for declares so
     (``per_unit``), and the card says «Precio por kg»."""
     assert [found for op in writes() for found in unmarked_per_unit(op)] == []
+
+
+#: A whole number whose description says what one of its figures stands for, in words («1 = Monday … 7 = Sunday»,
+#: «0: «No tip»», «0 = no limit»); never a figure that converts into another («1250 = 12.50»).
+FIGURE_WORDS = re.compile(r"(?<![\w.,])(\d+)\s*[=:]\s*(?=[«\"A-Za-z])")
+
+
+def figures_said_as_figures(op: Operation) -> list[str]:
+    """The figures of ``op``'s whole numbers whose description says what they stand for and its card paints as the
+    figure."""
+    props, defs = schema_of(op)
+    found = []
+    for name, prop in props.items():
+        datum = shared.resolved(prop, defs)
+        if "integer" not in {branch.get("type") for branch in datum.get("anyOf") or [datum]}:
+            continue
+        for figure in {int(said) for said in FIGURE_WORDS.findall(str(datum.get("description", "")))}:
+            shown = [field for field in assistant.cards.card(op, {name: figure}, "es")["fields"] if field["name"] == name]
+            if shown and shown[0]["kind"] != "empty" and shown[0]["value"] == figure:
+                found.append(f"{op.name}:{name}={figure}")
+    return found
+
+
+@HUB_DB
+def test_every_figure_that_stands_for_a_word_is_said_by_it():
+    """The day the week starts on reached the card as «La semana empieza: 1», the suggestion that comes chosen as
+    «Sugerencia marcada: 1»: a figure whose description says what it stands for is said so on the card (a day by its
+    name, the option by the name its screen gives it, «No limit»), or left out when it stands for nothing said."""
+    assert [found for op in writes() for found in figures_said_as_figures(op)] == []
+
+
+@pytest.mark.parametrize(
+    ("description", "figures"),
+    [
+        ("The day the week's table starts on: 1 = Monday … 7 = Sunday.", ["1", "7"]),
+        ("Which suggestion comes chosen, 1 to 3; 0: «No tip».", ["0"]),
+        ("Guests expected (0 = not said).", ["0"]),
+        ("Hourly rate in cents (1250 = 12.50 in euros).", []),
+        ("Percent off in basis points (1050 = 10.50 %).", []),
+    ],
+)
+def test_the_check_reads_the_figures_a_description_gives_words_to(description, figures):
+    assert FIGURE_WORDS.findall(description) == figures
+
+
+#: A text that takes a colour as ``#RRGGBB``: its pattern says six hexadecimal digits, or its description says so.
+COLOUR_PATTERN = re.compile(r"\[(?:0-9A-Fa-f|0-9a-fA-F|A-Fa-f0-9|a-fA-F0-9)\]\{6\}")
+COLOUR_WORDS = re.compile(r"#RRGGBB", re.IGNORECASE)
+
+
+def unmarked_colours(op: Operation) -> list[str]:
+    props, defs = schema_of(op)
+    found = []
+    for name, prop in props.items():
+        datum = shared.resolved(prop, defs)
+        takes_one = COLOUR_PATTERN.search(str(datum.get("pattern", ""))) or COLOUR_WORDS.search(str(datum.get("description", "")))
+        if takes_one and datum.get("colour") is not True:
+            found.append(f"{op.name}:{name}")
+    return found
+
+
+def test_every_colour_a_write_takes_is_painted_beside_its_swatch():
+    """A professional's colour in the agenda reached the card as «Color: #800080»: a datum that takes a colour as
+    ``#RRGGBB`` declares so (``colour``), and the chat paints its swatch beside the code, as its form does."""
+    found = [found for op in writes() for found in unmarked_colours(op)]
+    assert found == []
+    assert len([op for op in writes() if "color" in schema_of(op)[0]]) > 10  # positive control: colours are there
 
 
 @pytest.mark.parametrize(

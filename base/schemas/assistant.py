@@ -83,6 +83,18 @@ def per_unit(*units: str, quantity: str = "", each: str = "") -> dict:
     return {"per_unit": {"units": list(units), "quantity": quantity, "each": each}}
 
 
+def not_said(value: int = 0) -> dict:
+    """The mark of a whole number whose ``value`` stands for nothing said (base/assistant/card_marks.py ``NOT_SAID``):
+    the card leaves it out, as a datum not sent."""
+    return {"not_said": value}
+
+
+def colour() -> dict:
+    """The mark of a text that is a colour as ``#RRGGBB`` (base/assistant/card_marks.py ``COLOUR``): the card paints its
+    swatch beside the code, as the form does."""
+    return {"colour": True}
+
+
 def exactly_one(data: Any, message: Any) -> Any:
     """``data``, the input of an app's read of the names its assistant's card shows (``sale.record.get``,
     ``service.record.get``): one field per kind of record, of which exactly one is given; else ``message``, in the
@@ -201,6 +213,10 @@ class AssistantFieldOut(Schema):
     choice: bool = Field(
         default=False,
         description="A value of a closed list («Light», «50 m»): the card says it by the name of its datum, also first.",
+    )
+    colour: bool = Field(
+        default=False,
+        description="A colour as #RRGGBB its schema declares: the card paints its swatch beside the code.",
     )
     money: AssistantMoneyOut | None = Field(
         default=None,

@@ -1,16 +1,17 @@
 // flow: APPOINTMENT-F01, APPOINTMENT-F27 — every screen of the apps the salon's and the restaurant's QA journeys walk
 // (journey-screens.ts), in Spanish and with names as long as real ones (text-fits-seed.ts), at the three sizes, reads
 // its texts whole (text-cut.ts): no text cut by its box with no title to read it whole, no short word split over two
-// lines. Any text cut fails, with a screenshot of where it showed. The walk of every screen runs every night with the rest of the e2e; the browser smoke, which
+// lines, and nothing past the right edge of the page. The screens of one record open the seed's record (its
+// automation's editor and History). Any text cut fails, with a screenshot of where it showed. The walk of every screen runs every night with the rest of the e2e; the browser smoke, which
 // stops a merge, runs the agenda «By professional», day and week, which sits behind a switch of its screen. On the day,
 // each appointment says whole who and what, there and then: a title that gives it whole is not enough.
 // Every step that waits on the browser has a time limit (within-time.ts): a page that never answers fails its test.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { A, capture, settled, shown, signedInSpanish, turnOffTurnedOn, turnOnMissing } from './helpers';
+import { A, capture, horizontalOverflow, settled, shown, signedInSpanish, turnOffTurnedOn, turnOnMissing } from './helpers';
 import { journeyApps, registeredRoutes, screensAmong } from './journey-screens';
 import { cutTexts, measureInOneFont } from './text-cut';
-import { BOOKED_DAY, removeLongTexts, seedLongTexts } from './text-fits-seed';
+import { BOOKED_DAY, recordScreens, removeLongTexts, seedLongTexts } from './text-fits-seed';
 import { withinTime } from './within-time';
 
 const SIZES = [
@@ -50,6 +51,14 @@ const addressOf = (screen: string): string => (screen === '/appointment/agenda' 
 const described = (seen: Seen): string => `${seen.screen} · ${seen.size} · ${seen.kind} · ${seen.box} «${seen.text}»`;
 const snapName = (seen: Seen): string => `text-fits-${seen.screen.replace(/[^a-z0-9]+/gi, '-')}-${seen.size}`;
 
+/** The texts cut on the page on view (inside `whole`, also those a title gives whole), and what of it lies past the
+ *  right edge (a button half out of the screen). */
+async function cutsOnView(page: Page, whole?: string): Promise<Omit<Seen, 'screen' | 'size'>[]> {
+  const cuts = await cutTexts(page, whole);
+  const past = await horizontalOverflow(page);
+  return past > 0 ? [...cuts, { kind: 'overflow', box: 'page', text: `${past} px past the right edge` }] : cuts;
+}
+
 /** The texts cut on the screen on view at each size, a screenshot of each size that cuts one. */
 async function measured(page: Page, screen: string, whole?: string): Promise<Seen[]> {
   const out: Seen[] = [];
@@ -61,7 +70,7 @@ async function measured(page: Page, screen: string, whole?: string): Promise<See
     await expect(shown(page), `${where} on view`).not.toHaveClass(/ion-page-invisible/, { timeout: 20_000 });
     await expect(page.locator(LOADING), `${where} still loading`).toHaveCount(0, { timeout: 20_000 });
     await withinTime(`settling ${where}`, settled(page), STEP_MS);
-    const cuts = (await withinTime(`the scan of ${where}`, cutTexts(page, whole), STEP_MS)).map((cut) => ({ screen, size: size.label, ...cut }));
+    const cuts = (await withinTime(`the scan of ${where}`, cutsOnView(page, whole), STEP_MS)).map((cut) => ({ screen, size: size.label, ...cut }));
     if (cuts.length) await withinTime(`the screenshot of ${where}`, capture(page, snapName(cuts[0])), STEP_MS);
     out.push(...cuts);
   }
@@ -104,6 +113,18 @@ test.afterAll(async () => {
 test('the agenda «By professional», by day and by week, reads its customers and services whole at the three sizes @smoke', async () => {
   test.setTimeout(180_000);
   const seen = await agendaCuts(page);
+  expect(seen.map(described), 'texts cut').toEqual([]);
+});
+
+test('every screen of one record the seed fills reads its texts whole, in Spanish, at the three sizes', async () => {
+  test.setTimeout(180_000);
+  expect(recordScreens.length, 'screens of one record the seed opened').toBeGreaterThan(0);
+  const seen: Seen[] = [];
+  for (const screen of recordScreens) {
+    await page.setViewportSize(SIZES[0]);
+    await opened(page, screen);
+    seen.push(...(await measured(page, screen)));
+  }
   expect(seen.map(described), 'texts cut').toEqual([]);
 });
 
