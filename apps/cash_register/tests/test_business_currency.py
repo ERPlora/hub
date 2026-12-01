@@ -53,23 +53,15 @@ def test_a_count_takes_the_zloty_s_coins_and_refuses_the_euro_s_notes():
         run("cash_register.count.add", {"type": "closing", "denominations": {"bills": {"5": 1}}})
 
 
-def test_the_printed_report_takes_the_decimals_of_the_business_s_currency():
+@pytest.mark.parametrize(("country", "paper"), [("ES", (2, 100.0, "€")), ("JP", (0, 10000.0, "¥"))])
+def test_the_printed_report_takes_the_decimals_and_the_symbol_of_the_business_s_currency(country, paper):
     # The yen has no cents: 10000 is ¥10,000 on the paper, not 100.00.
-    business_in("JP")
-    run("printing.printer.create", {"name": "Till", "kind": "network", "address": "192.168.1.50", "usage": "receipt"})
-    session = open_session(10000)
-    printed = run("cash_register.session.print", {"session_id": str(session.id)})
-    document = PrintJob.objects.get(pk=printed.job_id).document
-    assert (document["decimals"], document["opening_balance"]) == (0, 10000.0)
-
-
-@pytest.mark.parametrize(("country", "symbol"), [("ES", "€"), ("JP", "¥")])
-def test_the_printed_report_carries_the_symbol_of_the_business_s_currency(country, symbol):
     business_in(country)
     run("printing.printer.create", {"name": "Till", "kind": "network", "address": "192.168.1.50", "usage": "receipt"})
     session = open_session(10000)
     printed = run("cash_register.session.print", {"session_id": str(session.id)})
-    assert PrintJob.objects.get(pk=printed.job_id).document["currency_symbol"] == symbol
+    document = PrintJob.objects.get(pk=printed.job_id).document
+    assert (document["decimals"], document["opening_balance"], document["currency_symbol"]) == paper
 
 
 @pytest.mark.parametrize(("country", "currency", "decimals", "three_ones"), [("PL", "PLN", 2, 300), ("JP", "JPY", 0, 3)])

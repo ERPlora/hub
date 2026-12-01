@@ -215,14 +215,16 @@ def test_the_cash_limit_of_spain_is_still_said_in_euros(product):
     assert refusal.value.code == "sale.cash_limit_exceeded" and "1.000,00\xa0€" in refusal.value.message
 
 
-def test_the_bill_on_paper_takes_the_decimals_of_the_business_s_currency(coffee, till):
+@pytest.mark.parametrize(("country", "paper"), [("ES", (2, 3.0, "€")), ("JP", (0, 300.0, "¥"))])
+def test_the_bill_on_paper_takes_the_decimals_and_the_symbol_of_the_business_s_currency(coffee, till, country, paper):
     # The yen has no cents: two coffees of 150 are ¥300 on the paper, not 3.00.
-    business_in("JP")
-    taxed_in("JP")
+    business_in(country)
+    if country != "ES":
+        taxed_in(country)  # the factory catalogue only has Spain's rules
     order = run("sale.order.open", {"lines": [{"product": "COF", "quantity": "2"}], "label": "Table 4"})
     run("sale.order.print_bill", {"order_id": str(order.id)})
     (job,) = jobs()
-    assert (job.document["decimals"], job.document["total"]) == (0, 300.0)
+    assert (job.document["decimals"], job.document["total"], job.document["currency_symbol"]) == paper
 
 
 def test_the_receipt_prints_in_the_currency_of_its_sale_even_after_the_business_s_changes(coffee, till):
@@ -233,30 +235,8 @@ def test_the_receipt_prints_in_the_currency_of_its_sale_even_after_the_business_
     business_in("ES")
     run("sale.sale.print", {"sale_id": str(sale.id), "duplicate": True})
     receipt, copy = jobs()
-    assert (receipt.document["decimals"], receipt.document["total"]) == (0, 300.0)
-    assert (copy.document["decimals"], copy.document["total"]) == (0, 300.0)
-
-
-@pytest.mark.parametrize(("country", "symbol"), [("ES", "€"), ("JP", "¥")])
-def test_the_bill_on_paper_carries_the_symbol_of_the_business_s_currency(coffee, till, country, symbol):
-    business_in(country)
-    if country != "ES":
-        taxed_in(country)  # the factory catalogue only has Spain's rules
-    order = run("sale.order.open", {"lines": [{"product": "COF", "quantity": "2"}], "label": "Table 4"})
-    run("sale.order.print_bill", {"order_id": str(order.id)})
-    (job,) = jobs()
-    assert job.document["currency_symbol"] == symbol
-
-
-def test_the_receipt_and_its_reprint_carry_the_symbol_of_their_sale_s_currency_after_the_business_s_changes(coffee, till):
-    run("invoice.issuer.update", ISSUER)
-    business_in("JP")
-    taxed_in("JP")
-    sale = charge()
-    business_in("ES")
-    run("sale.sale.print", {"sale_id": str(sale.id), "duplicate": True})
-    receipt, copy = jobs()
-    assert (receipt.document["currency_symbol"], copy.document["currency_symbol"]) == ("¥", "¥")
+    for paper in (receipt.document, copy.document):
+        assert (paper["decimals"], paper["total"], paper["currency_symbol"]) == (0, 300.0, "¥")
 
 
 def test_a_receipt_in_euros_carries_the_euro_sign(coffee, till):
