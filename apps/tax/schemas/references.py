@@ -28,3 +28,6 @@ A_RULE = names("tax.rule.get", name=("label",))
 A_TAX_CATEGORY = names("tax.category.get", by="key", name=("label",), as_said=True)
 #: The category of a rule: its name alone, because the rule has a country and a rate of its own.
 A_RULE_CATEGORY = names("tax.category.get", by="key", name=("display_name",), as_said=True)
+#: A category a tool's answer holds by its key: the assistant hears its name alone beside it, because the line, the
+#: option or the calculation that holds it says a rate of its own.
+ITS_TAX_CATEGORY = names("tax.category.get", by="key", name=("display_name",))
