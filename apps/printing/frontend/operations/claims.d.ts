@@ -1,11 +1,21 @@
 // Types of apps/printing/schemas/claims.py for the SDK, the device that prints (base's /ws/print); what they follow,
 // in ./fields.d.ts.
-import type { JobFormat, JobKind } from './fields';
+import type { Encoding, GraphicCommand, JobFormat, JobKind, PaperWidth, PrintMode } from './fields';
 import type { JobOut } from './jobs';
 
 export interface JobClaimIn {
   printers: string[];
   device: string;
+}
+
+/** What the app composes the paper with; its keys reach the device as written here (only the job's are camelCased). */
+export interface PrintProfileOut {
+  paper_width: PaperWidth;
+  print_mode: PrintMode;
+  graphic_command: GraphicCommand;
+  encoding: Encoding;
+  code_table: number | null;
+  auto_cut: boolean;
 }
 
 export interface HostJobOut {
@@ -14,6 +24,8 @@ export interface HostJobOut {
   printer_id: string;
   target: string;
   paper_width: number;
+  /** None for the system printer, which prints A4 pages through the computer's dialog. */
+  profile: PrintProfileOut | null;
   document_type: string;
   document: Record<string, unknown>;
   /** What the copies after the first print: a receipt or an invoice marked `duplicate`; none with one copy. */

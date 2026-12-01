@@ -522,3 +522,54 @@ msgstr "Reintentar y cancelar trabajos de impresión"
 #, python-format
 msgid "Prints on %(printers)s"
 msgstr "Imprime en %(printers)s"
+
+msgid "Graphic"
+msgstr "Gráfico"
+
+msgid "Text"
+msgstr "Texto"
+
+msgid "Raster (GS v 0)"
+msgstr "Raster (GS v 0)"
+
+msgid "Graphics (GS ( L)"
+msgstr "Gráficos (GS ( L)"
+
+msgid "Column (ESC *)"
+msgstr "Columnas (ESC *)"
+
+msgid "CP437 (USA)"
+msgstr "CP437 (EE. UU.)"
+
+msgid "CP850 (Multilingual)"
+msgstr "CP850 (multilingüe)"
+
+msgid "CP852 (Central European)"
+msgstr "CP852 (Europa central)"
+
+msgid "CP858 (Multilingual with €)"
+msgstr "CP858 (multilingüe con €)"
+
+msgid "CP1252 (Windows Western)"
+msgstr "CP1252 (Windows occidental)"
+
+msgid "UTF-8"
+msgstr "UTF-8"
+
+msgid "print mode"
+msgstr "modo de impresión"
+
+msgid "graphic command"
+msgstr "orden gráfica"
+
+msgid "character set"
+msgstr "juego de caracteres"
+
+msgid "code table"
+msgstr "tabla de caracteres"
+
+msgid "automatic cut"
+msgstr "corte automático"
+
+msgid "The code table goes from 0 to 255."
+msgstr "La tabla de caracteres va de 0 a 255."

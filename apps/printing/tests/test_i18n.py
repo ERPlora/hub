@@ -36,6 +36,9 @@ def visible_texts() -> set[str]:
         *models.Usage.labels,
         *models.Printer.Kind.labels,
         *models.Printer.Paper.labels,
+        *models.Printer.PrintMode.labels,
+        *models.Printer.GraphicCommand.labels,
+        *models.Printer.Encoding.labels,
         *models.PrintJob.Kind.labels,
         *models.PrintJob.Format.labels,
         *models.PrintJob.Status.labels,
@@ -65,6 +68,8 @@ def test_spanish_texts():
         assert str(apps.get_app_config("printing").verbose_name) == "Impresión"
         assert str(models.PrintJob.Status.FAILED.label) == "Fallido"
         assert str(services.printers.PRINTER_EXISTS) == "Ya hay una impresora con ese nombre."
+        assert str(services.printers.BAD_CODE_TABLE) == "La tabla de caracteres va de 0 a 255."
+        assert str(models.Printer.PrintMode.GRAPHIC.label) == "Gráfico"
 
 
 @HUB_DB

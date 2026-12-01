@@ -3,11 +3,12 @@
 import hashlib
 
 import pytest
+from django.core.exceptions import ValidationError
 from django.db import IntegrityError
 from django.db.models import ProtectedError
 from live.operations import atomic
 
-from apps.printing.models import PrintDevice, Printer, PrintJob, Settings
+from apps.printing.models import GENERIC_CODE_TABLES, PrintDevice, Printer, PrintJob, Settings
 from apps.printing.tests.conftest import HUB_DB
 
 pytestmark = HUB_DB
@@ -63,6 +64,51 @@ def test_a_printer_name_is_unique_whatever_its_case_and_never_empty():
 def test_the_paper_is_58_or_80_mm():
     refused(lambda: a_printer(paper_width=76))
     assert a_printer(paper_width=58).paper_width == 58
+
+
+def test_a_new_printer_prints_graphic_raster_in_cp858_with_table_19_and_cuts():
+    till = a_printer()
+    assert (till.print_mode, till.graphic_command, till.encoding, till.code_table, till.auto_cut) == (
+        "graphic",
+        "raster",
+        "cp858",
+        19,
+        True,
+    )
+
+
+def test_the_profile_is_what_the_app_composes_the_paper_with():
+    till = a_printer(paper_width=58, print_mode="text", encoding="cp850", code_table=2, auto_cut=False)
+    assert till.profile == {
+        "paper_width": 58,
+        "print_mode": "text",
+        "graphic_command": "raster",
+        "encoding": "cp850",
+        "code_table": 2,
+        "auto_cut": False,
+    }
+
+
+def test_the_system_printer_has_no_profile_it_prints_a4_pages_through_the_computer_s_dialog():
+    assert a_printer(kind="system", address="", port=None).profile is None
+
+
+def test_the_profile_s_closed_lists_are_the_schemas():
+    from typing import get_args
+
+    from apps.printing.schemas.fields import Encoding, GraphicCommand, PrintMode
+
+    assert Printer.PrintMode.values == list(get_args(PrintMode))
+    assert Printer.GraphicCommand.values == list(get_args(GraphicCommand))
+    assert Printer.Encoding.values == list(get_args(Encoding))
+    assert set(GENERIC_CODE_TABLES) == set(Printer.Encoding.values)
+
+
+def test_a_code_table_is_a_byte_or_none():
+    for table in (None, 0, 255):
+        a_printer(name=f"Till {table}", code_table=table).full_clean()
+    with pytest.raises(ValidationError):
+        a_printer(name="Wrong", code_table=256).full_clean()
 
 
 def test_a_network_printer_has_an_address_and_a_port_in_range():

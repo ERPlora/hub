@@ -17,15 +17,24 @@ Al registrarlo, cambiar a la vez `apps.py` (`icon`, `navigation`, `setup` y `bel
 acción `test` de `frontend/pages/PrintersPage.vue`, `frontend/components/SettingsCard.vue`, sus tests
 (`tests/test_apps.py`, `tests/test_integration_home.py`) y regenerar `pnpm gen:app-icons`.
 
-## App nativa (`ERPlora/app`, otro carril)
+## Ventana de la impresora
 
-- **Ancho del papel**: `crates/peripherals/src/escpos.rs` fija `LINE_WIDTH = 32` para todo papel. El trabajo
-  ya trae `paper_width` (58 u 80) en la respuesta de `printing.job.claim`; se pide que `erplora_print` lo
-  tome (o un `columns` en `data`: 32 en 58 mm, 48 en 80 mm) para que una impresora de 80 mm use su ancho.
-  Mientras tanto, «Nueva impresora» lo dice bajo «Ancho de papel».
+- **El perfil de impresión** (PRINTING-F03): «Nueva impresora» y «Editar impresora»
+  (`frontend/components/PrinterModal.vue`) aún no enseñan el «Modo de impresión», la «Orden gráfica», el «Juego de
+  caracteres», la «Tabla de caracteres» ni el «Corte automático». Las operaciones ya los aceptan y los devuelven
+  (`printing.printer.create`, `update`, `get` y `list`), y sus etiquetas y las de cada opción están en
+  `frontend/locale/` (`printing.modal.*`, `printing.printMode.*`, `printing.graphicCommand.*`,
+  `printing.encoding.*`). De fábrica toda impresora imprime como imagen, así que el modo, la orden gráfica, el juego
+  y la tabla van como opciones avanzadas: nadie tiene que elegirlos para imprimir. Con ellos se cambia la nota bajo
+  «Ancho de papel» (`printing.modal.paperHint`), que aún dice que la app imprime 32 caracteres por línea sea cual
+  sea el papel.
 
 ## Ya resuelto (fuera de la lista)
 
+- **El ancho del papel en la app nativa**: el trabajo lleva el perfil de su impresora, con su ancho de papel
+  (`profile` en la respuesta de `printing.job.claim`), y el dispositivo se lo pasa a `erplora_print` y a
+  `erplora_test_print` (`device-printer.ts` de `@erplora/ui`), y la app compone el papel con él. Una versión de
+  la app anterior al perfil lo ignora.
 - **Buscar en una red sin salida a internet** (PRINTING-F02): desde la 1.1.34 la app barre también la red de cada
   dirección privada del dispositivo (app#17, cerrada por ERPlora/app#19); falta probarlo en un dispositivo.
 - **El cliente de `/ws/print`** que recoge y confirma los trabajos: `print-channel.ts` del SDK y
