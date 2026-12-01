@@ -44,6 +44,7 @@
       "sent": "Enviado",
       "done": "Impreso",
       "failed": "Fallido",
+      "unknown": "Desconocido: revisa el papel",
       "cancelled": "Cancelado"
     },
     "documents": {
@@ -99,11 +100,14 @@
       "actions": {
         "edit": "Editar",
         "test": "Probar",
+        "testDrawer": "Probar el cajón",
         "deactivate": "Desactivar",
         "activate": "Activar"
       },
       "tested": "Hoja de prueba enviada a la cola de {name}.",
       "testFailed": "Falló la impresión de prueba",
+      "drawerTested": "Prueba del cajón enviada a la cola de {name}.",
+      "testDrawerFailed": "No se pudo probar el cajón.",
       "deactivated": "Impresora desactivada",
       "activated": "Impresora activada",
       "toggleFailed": "No se pudo cambiar la impresora."
@@ -142,7 +146,7 @@
       },
       "retire": {
         "title": "¿Retirar {name}?",
-        "message": "No imprimirá nada más, y los trabajos que tenga vuelven a la cola. Para imprimir otra vez desde él, dalo de alta de nuevo desde él.",
+        "message": "No imprimirá nada más; lo que estuviera imprimiendo queda «Desconocido» para que revises el papel. Para imprimir otra vez desde él, dalo de alta de nuevo desde él.",
         "confirm": "Sí, retirar",
         "back": "Volver",
         "done": "Dispositivo retirado: ya no imprime.",
@@ -225,6 +229,7 @@
       "oldest": "el más antiguo lleva {age}",
       "nothing": "Nada en cola",
       "failed": "Fallidos: {n}",
+      "unknown": "Desconocidos: {n}",
       "printsOn": "Imprime en: {name}.",
       "alert": "{n} trabajo de impresión de {usage} lleva {age} esperando. | {n} trabajos de impresión de {usage} llevan {age} esperando.",
       "alertCause": "Ninguna impresora activa tiene esta función: añade una abajo o dale esta función a una de ellas."
@@ -257,6 +262,7 @@
       "reason": "Motivo: {reason}",
       "retriedBy": "Reenviado por {who}",
       "stale": "El dispositivo no contestó",
+      "unknownHint": "No se sabe si salió: mira la impresora y reinténtalo o cancélalo.",
       "actions": {
         "retry": "Reintentar",
         "cancel": "Cancelar"
@@ -297,7 +303,8 @@
       "unreachable": "La impresora no contesta. Comprueba que está encendida y conectada.",
       "bluetoothPermission": "ERPlora no tiene permiso para usar el Bluetooth. Permite «Dispositivos cercanos» en los ajustes del dispositivo.",
       "invalidAddress": "La dirección de la impresora no es válida. Corrígela editando la impresora.",
-      "updateApp": "Este dispositivo no ha podido preparar el documento. Actualiza la app de ERPlora."
+      "updateApp": "Este dispositivo no ha podido preparar el documento. Actualiza la app de ERPlora.",
+      "outcomeUnknown": "La impresora se cortó a mitad del papel: mira si salió entero."
     },
     "host": {
       "drawerFailed": "El cajón no se ha abierto: comprueba que «{printer}» está encendida y conectada.",

@@ -27,6 +27,25 @@ acción `test` de `frontend/pages/PrintersPage.vue`, `frontend/components/Settin
   `printing.encoding.*`). Con ellos se cambia la nota bajo «Ancho de papel» (`printing.modal.paperHint`), que aún
   dice que la app imprime 32 caracteres por línea sea cual sea el papel.
 
+## Desconocido y prueba del cajón
+
+Lo del servidor ya está (PRINTING-F01, F14, F18, F23); falta en las pantallas:
+
+- **Cola** (`frontend/pages/JobsPage.vue`): el filtro de estado (`STATUSES`) aún no ofrece `unknown`. La fila ya pinta
+  «Desconocido: revisa el papel» (`printing.status.unknown`, tono de `JOB_TONE`) con «Reintentar» y «Cancelar»
+  (`jobFlags` de `frontend/lib/format.ts`) y su último error (`printing.deviceErrors.outcomeUnknown` para
+  `print_outcome_unknown`). Para explicar qué hacer con uno desconocido está `printing.jobs.unknownHint`.
+- **Tarjetas de función** (`frontend/components/QueueSummary.vue`): `unknown` de cada fila de `printing.job.summary`
+  con `printing.summary.unknown` («Desconocidos: N»); la tarjeta tiene que salir también con solo desconocidos, y
+  «Todo al día» (`allClear`) no puede salir mientras `unknown` del resumen pase de 0: hoy sale.
+- **Fila de la impresora** (`frontend/pages/PrintersPage.vue`): «Probar el cajón» (`printing.printers.actions.testDrawer`,
+  botón de icono con su etiqueta como `aria-label` y título), junto a «Probar», que llama a
+  `printing.printer.test_drawer` con `printer_id`; no en la impresora del sistema (`kind = "system"`, el servidor la
+  rechaza con `printing.printer_no_drawer`) ni en una inactiva (`printing.printer_inactive`). Al encolarse,
+  `printing.printers.drawerTested` con `{name}`; si falla, `printing.printers.testDrawerFailed` con el motivo del
+  servidor. La respuesta trae `waits_for_device`, como «Probar». Con el botón, PRINTING-F23 pasa a «hecho» y entra en
+  el recorrido `qa/journeys/printing-setup.md`, junto a PRINTING-F05.
+
 ## Ya resuelto (fuera de la lista)
 
 - **El ancho del papel en la app nativa**: el trabajo lleva el perfil de su impresora, con su ancho de papel

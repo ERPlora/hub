@@ -95,6 +95,8 @@ export interface UsageSummary extends SignedOut {
   oldest_pending_at: string | null;
   sent: number;
   failed: number;
+  /** Its jobs nobody knows whether they came out: they wait for a person to retry or cancel them. */
+  unknown: number;
   /** Its jobs waiting that no device set up here can print. */
   unattended: number;
   /** Its jobs that have waited a minute or more with no device on (seen in the last 90 s) to print them: the bell's. */
@@ -106,6 +108,12 @@ export interface JobSummaryOut {
   pending: number;
   sent: number;
   failed: number;
+  unknown: number;
+}
+
+/** A test page or a drawer test queued for its printer, and whether no device that is on prints it now. */
+export interface PrinterTestOut extends JobOut {
+  waits_for_device: boolean;
 }
 
 declare module '@erplora/ui/sdk' {

@@ -44,6 +44,7 @@
       "sent": "Sent",
       "done": "Printed",
       "failed": "Failed",
+      "unknown": "Unknown: check the paper",
       "cancelled": "Cancelled"
     },
     "documents": {
@@ -99,11 +100,14 @@
       "actions": {
         "edit": "Edit",
         "test": "Test",
+        "testDrawer": "Test the drawer",
         "deactivate": "Deactivate",
         "activate": "Activate"
       },
       "tested": "Test page sent to the queue of {name}.",
       "testFailed": "Test print failed",
+      "drawerTested": "Drawer test sent to the queue of {name}.",
+      "testDrawerFailed": "Could not test the drawer.",
       "deactivated": "Printer deactivated",
       "activated": "Printer activated",
       "toggleFailed": "Could not change the printer."
@@ -142,7 +146,7 @@
       },
       "retire": {
         "title": "Retire {name}?",
-        "message": "It will print nothing more, and the jobs it has go back to the queue. To print from it again, set it up again from it.",
+        "message": "It will print nothing more; what it was printing is left “Unknown” for you to check the paper. To print from it again, set it up again from it.",
         "confirm": "Yes, retire",
         "back": "Back",
         "done": "Device retired: it prints nothing more.",
@@ -225,6 +229,7 @@
       "oldest": "the oldest has waited {age}",
       "nothing": "Nothing waiting",
       "failed": "Failed: {n}",
+      "unknown": "Unknown: {n}",
       "printsOn": "Prints on: {name}.",
       "alert": "{n} print job for {usage} has been waiting {age}. | {n} print jobs for {usage} have been waiting {age}.",
       "alertCause": "No active printer has this role: add one below or give this role to one of them."
@@ -257,6 +262,7 @@
       "reason": "Reason: {reason}",
       "retriedBy": "Sent again by {who}",
       "stale": "No answer from the device",
+      "unknownHint": "Nobody knows whether it came out: check the printer, then try it again or cancel it.",
       "actions": {
         "retry": "Try again",
         "cancel": "Cancel"
@@ -297,7 +303,8 @@
       "unreachable": "The printer does not answer. Check that it is on and connected.",
       "bluetoothPermission": "ERPlora is not allowed to use Bluetooth. Allow “Nearby devices” in the device's settings.",
       "invalidAddress": "The printer's address is not valid. Correct it by editing the printer.",
-      "updateApp": "This device could not prepare the document. Update the ERPlora app."
+      "updateApp": "This device could not prepare the document. Update the ERPlora app.",
+      "outcomeUnknown": "The printer cut off partway through the paper: check whether it came out whole."
     },
     "host": {
       "drawerFailed": "The cash drawer did not open: check that “{printer}” is on and connected.",

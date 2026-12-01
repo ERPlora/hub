@@ -9,7 +9,10 @@
 //     opens the drawer (`erplora_open_drawer`) and the queue says «Printed» (F18, F13); when the drawer does not answer,
 //     the till says so and the receipt is not printed again;
 //   - a printer that does not print: the job goes back to the queue with the device's error, and after five hand-outs
-//     it is «Failed» (F14).
+//     it is «Failed» (F14);
+//   - a printer that cuts off with part of the paper sent: the app says `print_outcome_unknown`, the job is «Unknown»
+//     and is never sent again by itself, until a person prints it again from the queue (F14, F18);
+//   - the drawer test opens the drawer of its printer and prints nothing (F23).
 // Screenshots of the queue in the three viewports. What is made here is deleted, and the settings put back, after it.
 // flow: PRINTING-F18
 import { randomUUID } from 'node:crypto';
@@ -64,7 +67,8 @@ let settingsBefore: { open_drawer_on_sale: boolean; print_receipt_on_sale: boole
  * The installed app, faked on the hub's own pages only (the SaaS's login stays a browser's): the device's own id, which
  * the app keeps across starts, and Tauri's global bridge with an `invoke` that keeps each command and answers as the
  * tab's `e2e-print-mode` says (it outlives a reload, as the printer's state does) — `ok`, `fail` (every print refused,
- * as a printer switched off) or `drawer` (the paper prints, the drawer does not answer).
+ * as a printer switched off), `drawer` (the paper prints, the drawer does not answer) or `cut` (every print cut off
+ * with part of it written: the app's bare code, as it rejects).
  */
 function fakeApp(): void {
   if (!window.location.hostname.startsWith('a.')) return;
@@ -85,6 +89,7 @@ function fakeApp(): void {
           state.calls.push({ command, args });
           if (state.mode === 'fail') throw `printer_unreachable: ${ADDRESS_IN_PAGE} did not answer`;
           if (state.mode === 'drawer' && command === 'erplora_open_drawer') throw `printer_unreachable: ${ADDRESS_IN_PAGE}`;
+          if (state.mode === 'cut' && command !== 'erplora_open_drawer') throw 'print_outcome_unknown';
           return null;
         },
       },
@@ -103,7 +108,7 @@ async function appPage(page: Page, next: string): Promise<void> {
 const calls = (page: Page): Promise<Call[]> =>
   page.evaluate(() => (window as unknown as { __e2ePrint: { calls: Call[] } }).__e2ePrint.calls);
 
-async function setMode(page: Page, mode: 'ok' | 'fail' | 'drawer'): Promise<void> {
+async function setMode(page: Page, mode: 'ok' | 'fail' | 'drawer' | 'cut'): Promise<void> {
   await page.evaluate((m) => window.sessionStorage.setItem('e2e-print-mode', m), mode);
 }
 
@@ -308,4 +313,60 @@ test('PRINTING-F18, F14: a printer that does not print sends the job back with i
     await expect(shown(page).locator(`[data-testid=printing-jobs-status-${failing.id}]`).first()).toBeVisible();
     await capture(page, `${KEY}-${viewport.label}`);
   }
+});
+
+test('PRINTING-F18, F14: a test page cut off halfway is «Unknown», never sent again by itself, until the queue prints it again', async ({ page, context }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await appPage(page, '/printing/printers');
+  await setMode(page, 'cut');
+  await shown(page).locator('[data-testid=printing-printers-row]').filter({ hasText: PRINTER }).waitFor({ state: 'visible' });
+  const before = (await jobsOf(context)).length;
+  await rowAction(page, 'printing-printers', printer, 'test');
+  await expect.poll(async () => (await jobsOf(context)).length).toBe(before + 1);
+  await expect
+    .poll(async () => {
+      const job = await newestJob(context);
+      return [job.kind, job.status, job.attempts, job.last_error];
+    })
+    .toEqual(['test_page', 'unknown', 1, 'print_outcome_unknown']);
+  const cut = await newestJob(context);
+
+  // The app opened again connects and claims (a claim stamps the device's last news): nothing is handed out, the paper
+  // may be in the tray.
+  const reloadedAt = psql('select now()');
+  await page.reload();
+  await expect
+    .poll(() => psql(`select count(*) from printing_printdevice where name = '${DEVICE_NAME}' and last_seen_at > '${reloadedAt}'`))
+    .toBe('1');
+  expect(await calls(page)).toEqual([]);
+  expect([(await newestJob(context)).status, (await newestJob(context)).attempts]).toEqual(['unknown', 1]);
+
+  await page.goto('/printing/jobs');
+  await expect(shown(page).locator(`[data-testid=printing-jobs-status-${cut.id}]`).first()).toContainText(
+    /Unknown: check the paper|Desconocido: revisa el papel/,
+  );
+  for (const viewport of FLOW_VIEWPORTS) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await expect(shown(page).locator(`[data-testid=printing-jobs-status-${cut.id}]`).first()).toBeVisible();
+    await capture(page, `${KEY}-unknown-${viewport.label}`);
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await setMode(page, 'ok');
+  await rowAction(page, 'printing-jobs', cut.id, 'retry');
+  await expect.poll(async () => (await newestJob(context)).status).toBe('done');
+  expect((await calls(page)).filter((call) => call.command === 'erplora_test_print')).toHaveLength(1);
+});
+
+test('PRINTING-F23: the drawer test opens the drawer of its printer and prints nothing', async ({ page, context }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await appPage(page, '/printing/printers');
+  await shown(page).locator('[data-testid=printing-printers-row]').filter({ hasText: PRINTER }).waitFor({ state: 'visible' });
+  const asked = await api<{ id: string; kind: string; open_drawer: boolean }>(context, A, 'POST', '/printing/printers/test_drawer', {
+    printer_id: printer,
+  });
+  expect(asked.status, JSON.stringify(asked.data)).toBe(201);
+  expect([asked.data.kind, asked.data.open_drawer]).toEqual(['drawer', true]);
+  await expect.poll(async () => (await newestJob(context)).status).toBe('done');
+  await expect.poll(async () => (await calls(page)).map((call) => call.command)).toEqual(['erplora_open_drawer']);
+  expect((await calls(page))[0].args).toEqual({ printerId: TARGET });
 });

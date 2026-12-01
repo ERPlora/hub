@@ -13,7 +13,10 @@ export type Encoding = 'cp437' | 'cp850' | 'cp852' | 'cp858' | 'cp1252' | 'utf8'
 export type PrinterState = 'ready' | 'waiting' | 'failing' | 'inactive';
 export type JobKind = 'document' | 'test_page' | 'drawer';
 export type JobFormat = 'receipt' | 'a4';
-export type JobStatus = 'pending' | 'sent' | 'done' | 'failed' | 'cancelled';
+/** `unknown`: nobody knows whether its paper came out; a person retries or cancels it. */
+export type JobStatus = 'pending' | 'sent' | 'done' | 'failed' | 'unknown' | 'cancelled';
+/** What reached the printer of a job that did not print: nothing, or part of it. */
+export type Delivery = 'not_sent' | 'unknown';
 export type DocumentType =
   | 'receipt'
   | 'kitchen_order'
