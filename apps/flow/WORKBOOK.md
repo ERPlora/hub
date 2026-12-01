@@ -1166,7 +1166,9 @@ Pasos:
 1. En **Pasos**, pulsa **Pedírselo al asistente**. Se abre su tarjeta.
 2. En **Qué le pides**, escribe el encargo («Busca un hueco libre mañana para» y, con **Insertar un dato**, el
    «Nombre del cliente» del aviso). Los datos que insertas, del aviso o de los pasos anteriores, se rellenan en el
-   momento de pedírselo.
+   momento de pedírselo. Cerrado, el paso se llama «Pedírselo al asistente» y enseña debajo el comienzo del encargo,
+   en dos líneas como mucho y cortado con «…», para que los pasos de después se vean sin desplazarse; el encargo
+   entero se lee y se cambia al abrirlo.
 3. En **Qué puede usar**, elige con **Añadir una consulta o una acción** lo que el asistente podrá consultar o
    hacer (solo salen las que el asistente sabe usar); × quita una. Sin ninguna, solo puede contestar con
    palabras: «Nada todavía: solo puede contestar con palabras.». «Anular una reserva» y «Anular una cita» solo salen
