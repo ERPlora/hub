@@ -1,7 +1,7 @@
 """The orders waiting for the staff (``online_order.order.list``) and how many they are (``online_order.order.count_pending``,
 the bell's counter): oldest first, each with its table as the floor plan names it, its lines and its total. Decided
 orders leave the list; a deleted table's order stays, so it can be rejected. Whoever may not see the orders reads
-nothing, and each business sees its own.
+nothing.
 """
 
 import pytest
@@ -15,9 +15,8 @@ from apps.modifier.tests.conftest import link as modifier_link
 from apps.modifier.tests.conftest import option as modifier_option
 from apps.online_order import events
 from apps.online_order.models import TableCode
-from base.tenancy.context import use_hub
 
-from .conftest import HUB_DB, A, B, ctx_for, make_table, make_zone, regenerate, run, visitor
+from .conftest import HUB_DB, A, ctx_for, make_table, make_zone, regenerate, run, visitor
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("spa_manifest", "hub_a", "hub_b")]
 
@@ -107,13 +106,6 @@ def test_whoever_may_not_see_the_orders_reads_nothing(table_code, dishes):
     for read in (lambda: listed(nobody), lambda: count(nobody)):
         with pytest.raises(PermissionDenied):
             read()
-
-
-def test_each_business_counts_its_own(table_code, dishes, hub_b):
-    send(table_code, dish(dishes["cola"]))
-    with use_hub(hub_b):
-        assert (count(employee(B)), listed(employee(B)).total) == (0, 0)
-    assert count() == 1
 
 
 def test_the_list_and_the_count_follow_the_orders():

@@ -235,7 +235,8 @@ def test_an_order_that_is_not_there_is_not_found():
 
 def test_whoever_may_not_decide_on_orders_decides_nothing(table_code, dishes):
     sent = send(table_code, dish(dishes["cola"]))
-    nobody = ctx_for(None, permissions={"online_order.view_order"})
+    # An employee's every permission, of Tables and Sales too, but the one to decide on the tables' orders.
+    nobody = ctx_for(None, permissions=set(employee().permissions) - {"online_order.change_order"})
     for decide in (accept, reject):
         with pytest.raises(PermissionDenied):
             decide(sent.id, nobody)
