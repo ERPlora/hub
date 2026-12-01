@@ -50,7 +50,7 @@ useNativeAriaDisabled(() => tile.value?.$el);
     :aria-disabled="blocked || soldOut ? 'true' : undefined"
     :data-aria-disabled="String(blocked || soldOut)"
     :aria-label="label"
-    :title="label"
+    :title="label ?? name"
     @click="emit('pick')"
   >
     <span class="pos-tile__content">

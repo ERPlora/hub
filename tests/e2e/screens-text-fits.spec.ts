@@ -1,17 +1,16 @@
 // flow: APPOINTMENT-F01, APPOINTMENT-F27 — every screen of the apps the salon's and the restaurant's QA journeys walk
 // (journey-screens.ts), in Spanish and with names as long as real ones (text-fits-seed.ts), at the three sizes, reads
 // its texts whole (text-cut.ts): no text cut by its box with no title to read it whole, no short word split over two
-// lines. A site already known is in text-fits-known.json with its issue; anything else fails, with a screenshot of
-// where it showed. The walk of every screen runs every night with the rest of the e2e; the browser smoke, which
+// lines, and nothing past the right edge of the page. The screens of one record open the seed's record (its
+// automation's editor and History). Any text cut fails, with a screenshot of where it showed. The walk of every screen runs every night with the rest of the e2e; the browser smoke, which
 // stops a merge, runs the agenda «By professional», day and week, which sits behind a switch of its screen.
 // Every step that waits on the browser has a time limit (within-time.ts): a page that never answers fails its test.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { A, capture, settled, shown, signedInSpanish, turnOffTurnedOn, turnOnMissing } from './helpers';
+import { A, capture, horizontalOverflow, settled, shown, signedInSpanish, turnOffTurnedOn, turnOnMissing } from './helpers';
 import { journeyApps, registeredRoutes, screensAmong } from './journey-screens';
 import { cutTexts, measureInOneFont } from './text-cut';
-import { KNOWN_SITES, staleScreens } from './text-fits-known';
-import { BOOKED_DAY, removeLongTexts, seedLongTexts } from './text-fits-seed';
+import { BOOKED_DAY, recordScreens, removeLongTexts, seedLongTexts } from './text-fits-seed';
 import { withinTime } from './within-time';
 
 const SIZES = [
@@ -43,11 +42,17 @@ interface Seen {
 }
 
 const addressOf = (screen: string): string => (screen === '/appointment/agenda' ? `${screen}?date=${BOOKED_DAY}` : screen);
-const known = (seen: Seen): boolean => KNOWN_SITES.some((site) => site.box === seen.box && site.screens.includes(seen.screen));
 const described = (seen: Seen): string => `${seen.screen} · ${seen.size} · ${seen.kind} · ${seen.box} «${seen.text}»`;
 const snapName = (seen: Seen): string => `text-fits-${seen.screen.replace(/[^a-z0-9]+/gi, '-')}-${seen.size}`;
 
-/** The texts cut on the screen on view at each size, a screenshot of each size that cuts one it does not know. */
+/** The texts cut on the page on view, and what of it lies past the right edge (a button half out of the screen). */
+async function cutsOnView(page: Page): Promise<Omit<Seen, 'screen' | 'size'>[]> {
+  const cuts = await cutTexts(page);
+  const past = await horizontalOverflow(page);
+  return past > 0 ? [...cuts, { kind: 'overflow', box: 'page', text: `${past} px past the right edge` }] : cuts;
+}
+
+/** The texts cut on the screen on view at each size, a screenshot of each size that cuts one. */
 async function measured(page: Page, screen: string): Promise<Seen[]> {
   const out: Seen[] = [];
   for (const size of SIZES) {
@@ -58,8 +63,8 @@ async function measured(page: Page, screen: string): Promise<Seen[]> {
     await expect(shown(page), `${where} on view`).not.toHaveClass(/ion-page-invisible/, { timeout: 20_000 });
     await expect(page.locator(LOADING), `${where} still loading`).toHaveCount(0, { timeout: 20_000 });
     await withinTime(`settling ${where}`, settled(page), STEP_MS);
-    const cuts = (await withinTime(`the scan of ${where}`, cutTexts(page), STEP_MS)).map((cut) => ({ screen, size: size.label, ...cut }));
-    if (cuts.some((cut) => !known(cut))) await withinTime(`the screenshot of ${where}`, capture(page, snapName(cuts[0])), STEP_MS);
+    const cuts = (await withinTime(`the scan of ${where}`, cutsOnView(page), STEP_MS)).map((cut) => ({ screen, size: size.label, ...cut }));
+    if (cuts.length) await withinTime(`the screenshot of ${where}`, capture(page, snapName(cuts[0])), STEP_MS);
     out.push(...cuts);
   }
   return out;
@@ -101,7 +106,19 @@ test.afterAll(async () => {
 test('the agenda «By professional», by day and by week, reads its customers and services whole at the three sizes @smoke', async () => {
   test.setTimeout(180_000);
   const seen = await agendaCuts(page);
-  expect(seen.filter((cut) => !known(cut)).map(described), 'texts cut where no site is known').toEqual([]);
+  expect(seen.map(described), 'texts cut').toEqual([]);
+});
+
+test('every screen of one record the seed fills reads its texts whole, in Spanish, at the three sizes', async () => {
+  test.setTimeout(180_000);
+  expect(recordScreens.length, 'screens of one record the seed opened').toBeGreaterThan(0);
+  const seen: Seen[] = [];
+  for (const screen of recordScreens) {
+    await page.setViewportSize(SIZES[0]);
+    await opened(page, screen);
+    seen.push(...(await measured(page, screen)));
+  }
+  expect(seen.map(described), 'texts cut').toEqual([]);
 });
 
 test('every screen of the salon and restaurant journeys reads its texts whole, in Spanish, at the three sizes', async () => {
@@ -113,6 +130,5 @@ test('every screen of the salon and restaurant journeys reads its texts whole, i
     await opened(page, addressOf(screen));
     seen.push(...(await measured(page, screen)));
   }
-  expect(seen.filter((cut) => !known(cut)).map(described), 'texts cut where no site is known').toEqual([]);
-  expect(staleScreens(seen), 'known sites that no longer cut there: take those screens out of text-fits-known.json').toEqual([]);
+  expect(seen.map(described), 'texts cut').toEqual([]);
 });

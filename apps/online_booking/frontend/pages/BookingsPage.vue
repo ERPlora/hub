@@ -109,7 +109,7 @@ const columns = computed<DataTableColumn<BookingRow>[]>(() => [
     format: (_, row) => day(row.start),
     filter: { type: 'date', key: 'date' },
   },
-  { key: 'time', label: t('online_booking.bookings.columns.time'), width: '6rem', format: (_, row) => time(row.start) },
+  { key: 'time', label: t('online_booking.bookings.columns.time'), format: (_, row) => time(row.start) },
   {
     key: 'status',
     label: t('online_booking.bookings.columns.status'),
@@ -243,7 +243,10 @@ async function confirmDelete(): Promise<void> {
     >
       <template #customer="{ row }">
         <span class="ob-customer">
-          <span data-testid="ob-bookings-customer-name">{{ customer(row) }}</span>
+          <span
+            data-testid="ob-bookings-customer-name"
+            :title="customer(row)"
+          >{{ customer(row) }}</span>
           <small v-if="row.customer_phone">{{ row.customer_phone }}</small>
         </span>
       </template>

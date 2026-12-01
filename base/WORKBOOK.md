@@ -612,7 +612,9 @@ Pasos:
      resto. «Añadir apps», la última, lleva a Apps.
   5. Para salir de una app, toca «Mis apps» en la barra: la pantalla principal de una app no tiene
      «Atrás». La hoja empieza por «Inicio», que vuelve al Inicio, y sigue con las apps; tocar una la abre.
-     «Inicio» está ahí aunque la lista aún cargue, esté vacía o no se haya podido leer.
+     «Inicio» está ahí aunque la lista aún cargue, esté vacía o no se haya podido leer. La hoja cabe siempre en la
+     página, con su título y su «×» a la vista, también en el Chrome de una tableta o de un móvil con la barra de
+     direcciones y con el tamaño de la interfaz al 120 %; las apps que no caben se desplazan dentro de la hoja.
   6. En la aplicación de Android, el botón atrás del móvil cierra primero lo que haya abierto encima (una ventana, una
      hoja o el menú); una ventana que no se puede cerrar así se queda, y una de alta, de edición o de anulación con algo
      escrito sin guardar pregunta antes «¿Descartar los cambios?»: «Seguir editando», o atrás otra vez, la deja como
@@ -1885,7 +1887,9 @@ Pasos:
   5. La siguiente pantalla del otro dispositivo es **Acceso**, que arriba dice «Sesión abierta en otro dispositivo»
      — «Tu plan cubre un dispositivo a la vez, así que al entrar en otro se cerró la sesión de este. Vuelve a entrar
      para usarlo aquí, o amplía los dispositivos de tu plan.» con «Mejorar plan» en el navegador (en la app instalada
-     no está: lo que vende solo está en la web).
+     no está: lo que vende solo está en la web). El aviso ocupa el sitio del logotipo y de «…o pasa tu placa…» (la
+     placa sigue entrando), así que el teclado del PIN se ve entero debajo, hasta el 0 y el de borrar, sin desplazar
+     la pantalla: también en una tablet en horizontal (en la app o en su navegador), un portátil o un móvil bajo.
   6. Desde ahí puede volver a entrar (con la misma pregunta, y cierra la del otro) o ir a ampliar el plan a
      erplora.com.
 Entra: los dispositivos que cubre el plan, que erplora.com le pasa al negocio; lo que cada app dice de un
@@ -1910,8 +1914,8 @@ Pasos:
   2. Lo siguiente que abre la lleva a la entrada; si la sesión se cerró porque quitaron el dispositivo o la
      persona dejó el negocio, lo que tiene abierto se entera al momento.
   3. En una caja con pinpad, **Acceso** dice arriba «Tu sesión ha terminado» — «Caducó o se cerró. Vuelve a
-     entrar.» y, debajo, el teclado entero (también en una tablet en horizontal o un móvil bajo): la siguiente
-     persona entra con su PIN. En un dispositivo sin pinpad va a la entrada de erplora.com,
+     entrar.» y, debajo, el teclado entero, sin desplazar la pantalla (también en una tablet en horizontal o un móvil
+     bajo): el aviso ocupa el sitio del logotipo y de «…o pasa tu placa…», y la siguiente persona entra con su PIN. En un dispositivo sin pinpad va a la entrada de erplora.com,
      que la devuelve dentro si su sesión allí sigue abierta.
 Entra: la sesión que ya no existe.
 Sale: nada guardado; la venta a medias la conserva su app.
@@ -2989,8 +2993,12 @@ Pasos:
      app quiere decir sin límite sale «Máximo de elecciones: Sin límite», nunca «0» (igual los días de antelación de
      una reserva y el descuento máximo sin un responsable, cuyo 100 % es sin límite); un precio que no es por unidad
      dice para qué unidad es, como lo escribe el TPV: «Precio por kg: 45,00 €», «Precio por 100 g: 2,50 €» (y el
-     coste, por la unidad del producto). Un texto que es un código interno de un registro nunca sale: si la tarjeta no
-     puede nombrarlo, lo deja fuera. Si la
+     coste, por la unidad del producto); un número que su pantalla nombra sale por ese nombre: el día en que empieza la
+     semana, «Lunes», nunca «1», y la sugerencia que sale marcada en Propinas, «Sugerencia 1» o «Sin propina», nunca
+     «1» o «0»; uno que no dice nada no sale (unos comensales a 0, que son sin decir), y un color sale con su código y
+     su muestra al lado, como en su formulario («Color: #800080 ●»). Un texto que es un código interno de un registro
+     nunca sale: si la tarjeta no puede nombrarlo, lo deja fuera; tampoco la referencia que el asistente inventa para
+     pedir otra vez lo mismo (al apartar una mesa). Si la
      acción nombra su propia moneda, sale en ella y con sus decimales, como en Stripe o Square: un pago en dólares dice
      «15,00 $», y en yenes, sin decimales; una moneda que no existe no se inventa: si la acción ya no la acepta en sus
      datos, no sale tarjeta (ver «Si falla»); si no, el importe sale tal como se escribió y la acción la rechaza al

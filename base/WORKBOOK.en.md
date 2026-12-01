@@ -634,7 +634,7 @@ If it fails: if that step cannot be checked, it does not show.
 Involved: none
 
 ### BASE-F05 Open an app from "My apps"
-<!-- from WORKBOOK.md sha256:714fa4918199 -->
+<!-- from WORKBOOK.md sha256:4c3d71a56a52 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary, the top bar of any screen
@@ -654,7 +654,9 @@ Steps:
      "Add apps", the last one, leads to Apps.
   5. To leave an app, tap "My apps" in the bar: the main screen of an app has no "Back". The sheet starts
      with "Home", which goes back to the Home, and goes on with the apps; tapping one opens it. "Home" is
-     there even while the list loads, when it is empty or when it could not be read.
+     there even while the list loads, when it is empty or when it could not be read. The sheet always fits the
+     page, with its title and its "×" in view, also in Chrome on a tablet or a phone with the address bar shown and
+     with the interface size at 120 %; the apps that do not fit scroll inside the sheet.
   6. In the Android app, the phone's back button first closes whatever is open on top (a window, a sheet or the menu); a
      window that cannot be closed that way stays, and one that creates, edits or cancels something, with something typed
      and not saved, asks first "Discard changes?": "Keep editing", or back again, leaves it as it was, and "Discard
@@ -1952,7 +1954,7 @@ or ask an administrator."; it counts as a failed attempt. The PIN pad stays avai
 Involved: BASE-F55
 
 ### BASE-F57 Lose the session because it was opened on another device
-<!-- from WORKBOOK.md sha256:fbca7de760cb -->
+<!-- from WORKBOOK.md sha256:75decfbac378 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Access
@@ -1973,7 +1975,9 @@ Steps:
   5. The other device's next screen is **Access**, which says at the top "Session opened on another device" — "Your
      plan covers one device at a time, so entering on another one closed the session on this one. Enter again to
      use it here, or add devices to your plan." with "Upgrade plan" in the browser (in the installed app it is not
-     there: what sells is only on the web).
+     there: what sells is only on the web). The notice takes the place of the logo and of "…or pass your badge…" (the
+     badge still enters), so the PIN pad shows whole below it, down to the 0 and erase, without scrolling the screen:
+     also on a tablet in landscape (in the app or in its browser), a laptop or a low phone.
   6. From there it can enter again (with the same question, and it closes the other one's) or go to erplora.com to
      extend the plan.
 In: the devices the plan covers, which erplora.com passes to the business; what each app says of a device
@@ -1989,7 +1993,7 @@ device of the business: it neither asks nor closes anything.
 Involved: BASE-F11, BASE-F40, BASE-F52, BASE-F53, BASE-F55, BASE-F56, PRINTING-F01, PRINTING-F18
 
 ### BASE-F58 The session ends while working
-<!-- from WORKBOOK.md sha256:9b2c63c0a89a -->
+<!-- from WORKBOOK.md sha256:6ceac70f5a65 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Access
@@ -1999,7 +2003,8 @@ Steps:
   2. The next thing they open takes them to the way in; if the session ended because the device was removed or
      the person left the business, what they have open finds out at once.
   3. On a till with the PIN pad, **Access** says at the top "Your session has ended" — "It expired or it was
-     closed. Enter again." and, below it, the whole keypad (also on a tablet in landscape or a low phone): the next
+     closed. Enter again." and, below it, the whole keypad, without scrolling the screen (also on a tablet in
+     landscape or a low phone): the notice takes the place of the logo and of "…or pass your badge…", and the next
      person enters with their PIN. On a device without the PIN pad it goes to erplora.com's sign-in, which brings
      them back in if their session there is still open.
 In: the session that no longer exists.
@@ -3079,7 +3084,7 @@ that screen tells them.
 Involved: BASE-F92, BASE-F99
 
 ### BASE-F97 Confirm an action before it runs
-<!-- from WORKBOOK.md sha256:2585e2f8670e -->
+<!-- from WORKBOOK.md sha256:9bc8dcd3ed94 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant confirmation card
@@ -3107,8 +3112,12 @@ Steps:
      Regulation's. What its screen says in words, the card says too: a maximum that in its app means no limit shows
      "Maximum choices: No limit", never "0" (the same with the days ahead of a booking and the biggest discount without
      a manager, whose 100% is no limit); a price that is not per unit says which unit it is for, as the till writes it:
-     "Price per kg: €45.00", "Price per 100 g: €2.50" (and the cost, per the product's unit). A text that is the
-     internal code of a record never shows: if the card cannot name it, it leaves it out. If
+     "Price per kg: €45.00", "Price per 100 g: €2.50" (and the cost, per the product's unit); a number its screen names
+     shows by that name: the day the week starts on, "Monday", never "1", and the suggestion that comes chosen in Tips,
+     "Suggestion 1" or "No tip", never "1" or "0"; one that says nothing does not show (guests at 0, which is not
+     said), and a colour shows with its code and its swatch beside it, as in its form ("Colour: #800080 ●"). A text
+     that is the internal code of a record never shows: if the card cannot name it, it leaves it out; nor does the
+     reference the assistant makes up to ask for the same thing again (when setting a table aside). If
      the action names its own currency, the amount shows in it and with its decimals, as in Stripe or Square: a
      payment in dollars says "$15.00", and in yen, without decimals; a currency that does not exist is not made up:
      if the action no longer takes it in its data, no card shows (see "If it fails"); otherwise the amount shows as

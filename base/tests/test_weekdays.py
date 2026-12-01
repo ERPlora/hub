@@ -7,7 +7,7 @@ from django.utils import translation
 from ninja import Schema
 from pydantic import ValidationError
 
-from base.weekdays import Weekday, weekday_name, weekdays
+from base.weekdays import IsoWeekday, Weekday, iso_weekdays, weekday_name, weekdays
 
 SPANISH = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"]
 ENGLISH = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
@@ -15,6 +15,10 @@ ENGLISH = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "
 
 class Day(Schema):
     day: Weekday
+
+
+class IsoDay(Schema):
+    day: IsoWeekday
 
 
 @pytest.mark.parametrize(("language", "names"), [("es", SPANISH), ("en", ENGLISH)])
@@ -47,3 +51,20 @@ def test_a_day_sent_as_text_is_read_as_its_number_and_a_day_out_of_the_week_is_r
     for wrong in (7, -1):
         with pytest.raises(ValidationError):
             Day(day=wrong)
+
+
+@pytest.mark.parametrize(("language", "names"), [("es", SPANISH), ("en", ENGLISH)])
+def test_the_iso_choices_are_the_seven_days_from_monday_numbered_from_one(language, names):
+    """Where the week is numbered as ISO 8601 numbers it (1 = Monday … 7 = Sunday): the same names, one higher."""
+    with translation.override(language):
+        assert iso_weekdays() == list(enumerate(names, start=1))
+
+
+def test_a_schema_declares_an_iso_day_as_the_closed_list_of_one_to_seven():
+    prop = IsoDay.model_json_schema()["properties"]["day"]
+    assert prop["enum"] == list(range(1, 8))
+    assert (prop["type"], prop["minimum"], prop["maximum"]) == ("integer", 1, 7)
+    assert IsoDay(day="7").day == 7
+    for wrong in (0, 8):
+        with pytest.raises(ValidationError):
+            IsoDay(day=wrong)

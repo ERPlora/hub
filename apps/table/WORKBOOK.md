@@ -867,7 +867,9 @@ Estado: hecho
 Actor: responsable, empleado, asistente
 Pantalla: asistente y API
 Pasos:
-1. Pide al asistente apartar una mesa («guarda la 6 para Pedro de 21:00 a 23:00, 4 personas»).
+1. Pide al asistente apartar una mesa («guarda la 6 para Pedro de 21:00 a 23:00, 4 personas»). Su tarjeta dice la
+   mesa, su zona, desde, hasta, los comensales y el nombre, nunca la referencia que el asistente inventa para la
+   retención; unos comensales a 0, que son sin decir, no salen.
 2. Desde una hora antes la mesa sale Reservada, con el nombre y la hora; pedirlo otra vez con la misma
    referencia cambia la misma retención.
 3. Para soltarla, pide soltarla con la misma referencia.

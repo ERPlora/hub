@@ -346,6 +346,7 @@ Pasos:
 1. En **Ajustes**, elige en **Semana empieza** Lunes o Domingo.
 2. Pulsa **Guardar**.
 3. La tabla de **Horario** abre por el día elegido.
+4. Pedido al asistente, su tarjeta dice el día por su nombre («La semana empieza: Lunes»), nunca su número.
 Entra: el día de inicio (la pantalla ofrece lunes o domingo; el servidor acepta de 1, lunes, a 7,
 domingo, y la tabla gira con cualquiera).
 Sale: el ajuste (`schedule.settings.updated`, solo si cambia). Solo mueve el orden de las filas: no

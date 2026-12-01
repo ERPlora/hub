@@ -52,7 +52,8 @@ describe('LoginPage — the PIN pad of a shared till', () => {
     expect(wrapper.get('[data-testid="access-heading"]').text()).toBe('Enter your business');
     expect(wrapper.find('[data-testid="access-tabs"]').exists()).toBe(true);
     expect(wrapper.text()).toContain('Enter your PIN');
-    expect(wrapper.text()).toContain('…or pass your badge: no need to choose your name first.');
+    expect(wrapper.get('[data-testid="access-badge-hint"]').text()).toBe('…or pass your badge: no need to choose your name first.');
+    expect(wrapper.find('[data-testid="access-logo"]').exists()).toBe(true);
     expect(wrapper.findAll('[data-testid="pin-face"]')).toHaveLength(2);
     expect(wrapper.get('[data-testid="access-footer"]').text()).toBe('ERPlora · trusted device');
   });
@@ -215,6 +216,16 @@ describe('LoginPage — what happened', () => {
     }
   });
 
+  // On a short screen (a tablet in landscape) the pad under a notice would lose its last row, the 0 and erase.
+  it.each(['ended', 'device_limit'])('a notice («%s») takes the room of the logo and of the badge hint, not of the pad', async (why) => {
+    const { wrapper } = await login([PIN_DOOR], `/login?next=%2F&notice=${why}`);
+    expect(wrapper.find('[data-testid="access-notice"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="access-logo"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="access-badge-hint"]').exists()).toBe(false);
+    expect(wrapper.get('[data-testid="access-heading"]').text()).toBe('Enter your business');
+    expect(wrapper.findAll('[data-testid="pin-face"]')).toHaveLength(2);
+  });
+
   it('speaks Spanish', async () => {
     const { wrapper } = await login([PIN_DOOR], '/login?next=%2F&notice=ended', 'es');
     expect(wrapper.get('[data-testid="access-heading"]').text()).toBe('Entra en tu negocio');
@@ -267,6 +278,7 @@ describe('LoginPage — an entry that would sign another device out (BASE-F57)',
     door.doorRequest.mockResolvedValue({ held: false });
     const { wrapper } = await login([NO_PIN], '/login?entry=held&next=%2Fsale%2Fpos');
     expect(wrapper.get('[data-testid="access-entry-gone"]').text()).toBe('There is no entry waiting here any more: enter again.');
+    expect(wrapper.find('[data-testid="access-logo"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="access-account"]').exists()).toBe(true);
   });
 

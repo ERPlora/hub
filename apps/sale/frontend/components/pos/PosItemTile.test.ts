@@ -28,6 +28,15 @@ describe('PosItemTile', () => {
     expect(tile.find('.pos-tile__badge').text()).toBe('Servicio');
   });
 
+  it('gives its whole name in its tooltip, since two lines of the tile end a long one in «…»', async () => {
+    const name = 'Croquetas caseras de jamón ibérico de bellota';
+    const plain = await mountSale(PosItemTile, { props: { testid: 'pos-item', name, price: '6,50 €' } });
+    expect(plain.find('pos-item').attributes('title')).toBe(name);
+    // A tile with its reason keeps the reason, which starts with the name.
+    const blocked = await mountSale(PosItemTile, { props: { testid: 'pos-item', name, price: '6,50 €', blocked: true, label: `${name} · Falta el IVA` } });
+    expect(blocked.find('pos-item').attributes('title')).toBe(`${name} · Falta el IVA`);
+  });
+
   it('keeps its native button announcing the change when it sells out or goes back on sale with the till open', async () => {
     const m = await mountSale(PosItemTile, { props: { testid: 'pos-item', name: 'Croquetas', price: '6,50 €' } });
     const tile = m.find('pos-item');
