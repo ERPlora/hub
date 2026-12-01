@@ -8,7 +8,7 @@ import type { SaleOut } from '../../../operations/sales';
 
 export type Recorder = (sale: SaleOut, key: string) => Promise<void>;
 
-/** Paints «<total>/<discount>/<method id>/<locked>» under `testid`. */
+/** Paints «<total>/<discount>/<method id>/<locked>/<who serves, or me>» under `testid`. */
 export function fakeStep(testid: string, { adds, record, ready = () => true }: { adds: () => Added; record: Recorder; ready?: () => boolean }) {
   return defineComponent({
     props: {
@@ -16,13 +16,15 @@ export function fakeStep(testid: string, { adds, record, ready = () => true }: {
       discount: { type: Number, required: true },
       method: { type: Object, required: true },
       locked: { type: Boolean, required: true },
+      staffId: { type: String, default: null },
     },
     emits: ['update:added', 'ready'],
     setup(props, { emit, expose }) {
       watch(adds, (now) => emit('update:added', now), { immediate: true });
       watch(ready, (now) => now && emit('ready'), { immediate: true });
       expose({ afterCharge: record });
-      return () => h('p', { 'data-testid': testid }, `${props.total}/${props.discount}/${(props.method as { id: string }).id}/${props.locked}`);
+      return () =>
+        h('p', { 'data-testid': testid }, `${props.total}/${props.discount}/${(props.method as { id: string }).id}/${props.locked}/${props.staffId ?? 'me'}`);
     },
   });
 }

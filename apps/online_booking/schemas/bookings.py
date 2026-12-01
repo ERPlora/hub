@@ -9,7 +9,7 @@ from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 from pydantic import ValidationInfo, field_validator, model_validator
 
-from apps.appointment.schemas.fields import AN_APPOINTMENT, OF_STATUS
+from apps.appointment.schemas.fields import AN_APPOINTMENT, BY_ITS_NUMBER, OF_STATUS
 from apps.customer.schemas.contact import EMAIL, PHONE
 from apps.online_booking.schemas.fields import In, Page, Status, _text
 
@@ -89,9 +89,9 @@ class BookingRefIn(In):
     )
     number: _text(24, 1) | None = Field(
         None,
-        title=gettext_noop("No."),
+        title=T_BOOKING,
         description="The appointment number (APT-YYYYMMDD-NNNN).",
-        json_schema_extra={"name_of": "id"},
+        json_schema_extra=BY_ITS_NUMBER,
     )
     customer: _text(200, 1) | None = Field(
         None,

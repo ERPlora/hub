@@ -138,6 +138,7 @@ defineExpose({ afterCharge });
       :total="props.total"
       :discount="props.discount"
       :method="props.method"
+      :staff-id="props.staffId"
       :locked="props.locked"
       @update:added="(now: Added) => added.set(step.key, now)"
       @ready="settled.add(step.key)"

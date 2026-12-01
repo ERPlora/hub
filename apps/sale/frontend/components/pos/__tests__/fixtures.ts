@@ -243,6 +243,7 @@ export const kitchenTicket = (over: Partial<TicketOut> = {}): TicketOut => ({
   number: '20261014-0001',
   short_number: '0001',
   label: 'Table 4',
+  heading: 'Table 4 · #0001',
   order_type: 'dine_in',
   priority: 'normal',
   status: 'pending',

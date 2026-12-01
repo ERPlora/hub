@@ -41,9 +41,9 @@ afterEach(() => {
   roundReady.value = true;
 });
 
-async function setup(steps: (typeof TIP)[] | null = [TIP]) {
+async function setup(steps: (typeof TIP)[] | null = [TIP], props: Record<string, unknown> = {}) {
   vi.mocked(appComponent).mockImplementation((_app, name) => LOADERS[name]);
-  const m = await mountSale(CheckoutSteps, { props: { total: 900, discount: 100, method: CARD, locked: false } });
+  const m = await mountSale(CheckoutSteps, { props: { total: 900, discount: 100, method: CARD, locked: false, ...props } });
   await m.live();
   if (steps) await m.result(OP, { steps });
   await vi.waitFor(() => expect(m.wrapper.findAll('[data-testid^="step-"]').length).toBe(steps?.filter((s) => s.component !== 'Broken').length ?? 0));
@@ -59,7 +59,12 @@ describe('CheckoutSteps: the steps of the apps on', () => {
   it('mounts each by its app and its name, with the charge’s total, its discounts and whether it is charged', async () => {
     const s = await setup([TIP]);
     expect(appComponent).toHaveBeenCalledWith('tip', 'TipStep');
-    expect(s.find('step-Tip').text()).toBe('900/100/m-card/false');
+    expect(s.find('step-Tip').text()).toBe('900/100/m-card/false/me');
+  });
+
+  it('and who serves the check, whose the tip is', async () => {
+    const s = await setup([TIP], { staffId: 'm-bea' });
+    expect(s.find('step-Tip').text()).toBe('900/100/m-card/false/m-bea');
   });
 
   it('adds up what they add', async () => {

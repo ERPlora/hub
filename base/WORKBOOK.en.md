@@ -2246,7 +2246,7 @@ with no list. If it does not arrive: "Could not load the devices. Check the conn
 Involved: BASE-F69, BASE-F70, BASE-F71
 
 ### BASE-F69 Name a device
-<!-- from WORKBOOK.md sha256:31e9751c299c -->
+<!-- from WORKBOOK.md sha256:d6766eb1fca3 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · General
@@ -2254,6 +2254,9 @@ Steps:
   1. On the device's row, they tap "Name it".
   2. A field shows below: "Name the place: Bar, Kitchen, Office laptop" (up to 60 characters).
   3. They type and tap "Save" (or "Leave it" to close). The row takes that name as its title.
+  4. From the assistant ("call this device Bar"), the card says which device: by its name or, without one, by what it
+     is; when it is also the one in use, it says so as the list does ("Chrome · Linux · The one you are using"), since
+     several without a name read the same.
 In: the name.
 Out: the device's name, the only detail of the row the business decides.
 If it fails: "Could not change the name. Check the connection and try again." or "That name is too long. Give it
