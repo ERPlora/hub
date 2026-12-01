@@ -1,13 +1,14 @@
 """Every visible text of the pricing app has its Spanish translation, compiled and current."""
 
-import re
 from pathlib import Path
 
+import pytest
 from django.apps import apps
 from django.utils import translation
 
 from apps.pricing import queries, schemas, services
 from apps.pricing.models import DiscountRule, PriceItem, PriceList
+from apps.pricing.schemas.rules import TOO_MANY_TIERS
 from base.tests.po import catalogue_key as source
 from base.tests.po import (
     compiled_differences,
@@ -16,7 +17,7 @@ from base.tests.po import (
     model_texts,
     module_texts,
     operation_titles,
-    po_entries,
+    placeholders_lost,
     untranslated,
 )
 
@@ -69,8 +70,7 @@ def test_spanish_texts_are_the_old_modules():
 
 
 def test_placeholders_survive_the_translation():
-    for msgid, (msgstr, _) in po_entries(LOCALE / "django.po").items():
-        assert sorted(re.findall(r"%\(\w+\)s", msgid)) == sorted(re.findall(r"%\(\w+\)s", msgstr)), msgid
+    assert placeholders_lost(LOCALE / "django.po") == []
 
 
 def test_the_data_of_a_list_a_price_and_a_rule_are_said_as_pricing_says_them():
@@ -93,3 +93,16 @@ def test_the_data_of_a_list_a_price_and_a_rule_are_said_as_pricing_says_them():
     with translation.override("es"):
         said = {(model.__name__, name): str(model._meta.get_field(name).verbose_name) for model, names in fields.items() for name in names}
     assert said == {(model.__name__, name): words[name] for model, names in fields.items() for name in names}
+
+
+@pytest.mark.parametrize(
+    ("message", "values", "language", "said"),
+    [
+        (TOO_MANY_TIERS, {"count": 1}, 'en', 'At most 1 tier.'),
+        (TOO_MANY_TIERS, {"count": 1}, 'es', 'Como mucho 1 tramo.'),
+        (TOO_MANY_TIERS, {"count": 2}, 'es', 'Como mucho 2 tramos.'),
+    ],
+)
+def test_a_count_is_said_in_the_singular_or_the_plural(message, values, language, said):
+    with translation.override(language):
+        assert message % values == said
