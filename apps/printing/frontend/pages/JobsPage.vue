@@ -3,8 +3,9 @@
 // `printing.job.list` newest first in a server-side DataTable — Document («Receipt T-000123»), Role,
 // Printer, Status, Attempts, Asked on and Detail (the last error, no answer, who sent it again or cancelled
 // it and why) —, «Search document…», a filter per column (status, role, printer), 50 a page, list or cards.
-// Whoever manages the queue (PRINTING-F14) sees «Try again» on a failed or unanswered job and «Cancel» on a
-// queued, failed or unanswered one; nothing is ever deleted. Every change comes back through the stream.
+// Whoever manages the queue (PRINTING-F14) sees «Try again» on a failed, unknown or unanswered job and «Cancel» on a
+// queued, failed, unknown or unanswered one; nothing is ever deleted. While a job nobody knows came out is listed, a
+// notice above the list says what to do with it. Every change comes back through the stream.
 import {
   DataTable,
   type DataTableAction,
@@ -31,7 +32,7 @@ import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('printing');
 
-const STATUSES: readonly JobStatus[] = ['pending', 'sent', 'done', 'failed', 'cancelled'];
+const STATUSES: readonly JobStatus[] = ['pending', 'sent', 'done', 'failed', 'unknown', 'cancelled'];
 const USAGES: readonly Usage[] = ['receipt', 'kitchen', 'bar', 'label'];
 
 const session = useSession();
@@ -61,6 +62,9 @@ const table = useServerTable('printing.job.list', {
 const { data: result, status, error, refresh } = table;
 const printers = useLive('printing.printer.list', { limit: 100 });
 const retry = useCommand('printing.job.retry');
+
+/** A job on screen nobody knows came out: the notice above the list says what to do with it. */
+const unknownListed = computed(() => (result.value?.rows ?? []).some((row) => row.status === 'unknown'));
 
 const blocked = computed(() => (error.value?.code === 'app_inactive' || error.value?.code === 'permission_denied' ? error.value.code : null));
 const tableError = computed(() => (status.value === 'error' && !blocked.value ? t('printing.jobs.loadError') : undefined));
@@ -156,6 +160,14 @@ function onAction({ actionId, row }: { actionId: string; row: JobOut }): void {
       {{ $t('printing.jobs.heading') }}
     </h2>
     <InlineFeedback
+      v-if="unknownListed && !blocked"
+      tone="warning"
+      class="printing-jobs__hint"
+      data-testid="printing-jobs-unknown-hint"
+    >
+      {{ $t('printing.jobs.unknownHint') }}
+    </InlineFeedback>
+    <InlineFeedback
       v-if="blocked"
       tone="warning"
       :data-testid="blocked === 'app_inactive' ? 'printing-jobs-inactive' : 'printing-jobs-forbidden'"
@@ -229,5 +241,8 @@ function onAction({ actionId, row }: { actionId: string; row: JobOut }): void {
   padding-inline: 0.25rem;
   font-size: 1.05rem;
   font-weight: 600;
+}
+.printing-jobs__hint {
+  margin-bottom: 8px;
 }
 </style>

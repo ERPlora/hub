@@ -190,7 +190,7 @@
       "created": "Printer added",
       "saved": "Printer saved",
       "failed": "Could not save the printer.",
-      "paperHint": "Kept with the printer: the ERPlora app prints 32 characters a line for now, whatever the paper.",
+      "paperHint": "Kept with the printer: the ERPlora app fits each line to the paper (58 mm: 32 characters, 80 mm: 48).",
       "printMode": "Print mode",
       "graphicCommand": "Graphic command",
       "encoding": "Character set",
@@ -206,7 +206,8 @@
         "none": "None of them",
         "noneHint": "It keeps printing as an image.",
         "chosen": "The printer prints as text with line {label}.",
-        "failed": "Could not print the lettered test."
+        "failed": "Could not print the lettered test.",
+        "saveFirst": "Save the printer to print the lettered test."
       }
     },
     "discover": {

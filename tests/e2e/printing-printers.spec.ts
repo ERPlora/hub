@@ -1,17 +1,20 @@
-// Printing → Printers in Chrome (PRINTING-F01, F02, F03, F04, F05, F19; apps/printing/WORKBOOK.md): the owner
+// Printing → Printers in Chrome (PRINTING-F01, F02, F03, F04, F05, F19, F23; apps/printing/WORKBOOK.md): the owner
 // adds a network printer through its window, sends it a test page (it waits in the queue, and the summary says
 // so and names the printer each role prints on), the device fails it (the printer shows «With errors» and its
 // last error), the owner changes its role and deactivates it; «Search printers» says a browser cannot look,
 // and inside the app (its bridge answered by the test: no network scan here) opens «New printer» filled in with
-// what the device found; the employee sees the printers and tests, without adding or editing. Screenshots of
-// every flow in the three viewports. The printers and jobs made here are deleted after it.
+// what the device found; the employee sees the printers and tests, without adding or editing. The owner tests the
+// cash drawer from the printer's row, and from its window's folded «Advanced» prints the lettered test and picks the
+// line that shows € right. Screenshots of every flow in the three viewports. The printers and jobs made here are
+// deleted after it.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { A, api, EMPLOYEE, login, psql, shown, testid } from './helpers';
+import { A, api, capture, EMPLOYEE, login, psql, settled, shown, testid } from './helpers';
 import { dialog, fill, pick } from './inventory-helpers';
-import { claim, fail, flowShots, forgetDevices } from './printing-helpers';
+import { claim, editPrinter, fail, flowShots, forgetDevices, printersReady } from './printing-helpers';
 import { shots, stamp } from './sale-helpers';
-import { rowAction } from './service-helpers';
+import { offersRowAction, rowAction, rowActionIcon } from './service-helpers';
+import { toastSaying } from './toast-helpers';
 
 // One printer goes through every test, in order: a failure stops the rest instead of a new worker's names.
 test.describe.configure({ mode: 'serial' });
@@ -37,6 +40,12 @@ interface Usage {
   prints_on: string | null;
 }
 
+interface Profile {
+  print_mode: string;
+  encoding: string;
+  code_table: number | null;
+}
+
 test.afterAll(() => {
   psql(`delete from printing_printjob where printer_id in (select id from printing_printer where name like 'e2e %')`);
   // The test page is named after its printer: once «Till» became a kitchen printer (PRINTING-F04), its pending
@@ -51,10 +60,6 @@ test.afterAll(() => {
   // Nothing of this run stays in the queue: the next spec's device would take it as its own.
   expect(psql(`select count(*) from printing_printjob where reference in ('${TILL}', '${FOUND}')`)).toBe('0');
 });
-
-async function printersReady(page: Page): Promise<void> {
-  await shown(page).locator('[data-testid=printing-printers-row], [data-testid=printing-printers-empty]').first().waitFor({ state: 'visible' });
-}
 
 async function jobsReady(page: Page): Promise<void> {
   await shown(page).locator('[data-testid=printing-jobs-row], [data-testid=printing-jobs-empty]').first().waitFor({ state: 'visible' });
@@ -148,10 +153,7 @@ test('PRINTING-F19: a printer whose job did not come out says so, with its last 
 test('PRINTING-F04: the owner gives the printer another role and deactivates it', async ({ page, context }) => {
   await login(page, A, '/printing/printers');
   const till = await byName(context, TILL);
-  await printersReady(page);
-  await rowAction(page, 'printing-printers', till.id, 'edit');
-  const modal = dialog(page, 'printing-printer');
-  await expect(modal).toBeVisible();
+  const modal = await editPrinter(page, till.id);
   await pick(page, modal.locator('[data-testid=printing-printer-usage]'), /Kitchen|Cocina/);
   await flowShots(page, 'PRINTING-F04', async () => {
     await expect(modal.locator('[data-testid=printing-printer-usage]')).toBeVisible();
@@ -231,4 +233,73 @@ test('PRINTING-F03: the employee does not open the printers: «No access» by th
   await expect(testid(page, 'no-access')).toBeVisible();
   await expect(shown(page).locator('[data-testid=printing-printers-add]')).toHaveCount(0);
   await expect(shown(page).locator('[data-testid=printing-printers-discover]')).toHaveCount(0);
+});
+
+test('PRINTING-F23: the owner tests the cash drawer from the printer’s row', async ({ page, context }) => {
+  await login(page, A, '/printing/printers');
+  const till = await byName(context, TILL);
+  await printersReady(page);
+  // A row shows two buttons at most: the drawer test is one of them or an entry of its «⋮», with its icon and text.
+  expect(await offersRowAction(page, 'printing-printers', till.id, 'testDrawer')).toBe(true);
+  // Read in its «⋮», the menu stays open for its shot.
+  if ((await rowActionIcon(page, 'printing-printers', till.id, 'testDrawer', 'material-symbols:point-of-sale')) === 'in «⋮»') {
+    const rowMenu = page.locator('ion-popover.data-table__row-menu').last();
+    await rowMenu.waitFor({ state: 'visible' });
+    await expect(rowMenu.locator(`[data-testid=printing-printers-row-${till.id}-testDrawer]`)).toContainText(/Test the drawer|Probar el cajón/);
+    await settled(page);
+    await capture(page, 'APP-PRINTING-PRINTING-F23-row-menu');
+    await page.keyboard.press('Escape');
+    await rowMenu.waitFor({ state: 'hidden' });
+  }
+  await rowAction(page, 'printing-printers', till.id, 'testDrawer');
+  await expect(toastSaying(page, new RegExp(`(Drawer test sent to the queue of|Prueba del cajón enviada a la cola de) ${TILL}`))).toBeVisible();
+  const jobs = async () => (await api<{ rows: { kind: string }[] }>(context, A, 'GET', `/printing/jobs?printer_id=${till.id}`)).data.rows;
+  await expect.poll(async () => (await jobs()).filter((job) => job.kind === 'drawer').length).toBe(1);
+  await flowShots(page, 'PRINTING-F23', async (p) => {
+    await expect(shown(p).locator('[data-testid=printing-printers-row]').filter({ hasText: TILL }).first()).toBeVisible();
+  });
+});
+
+test('PRINTING-F05, F03: «Advanced» is folded; the lettered test asks which line shows € right, and the one picked is saved', async ({ page, context }) => {
+  await login(page, A, '/printing/printers');
+  const till = await byName(context, TILL);
+  const modal = await editPrinter(page, till.id);
+  // Every printer prints as an image: no mode nor character set in sight, the cut is.
+  await expect(modal.locator('[data-testid=printing-printer-auto-cut]')).toBeVisible();
+  await expect(modal.locator('[data-testid=printing-printer-print-mode]')).toBeHidden();
+  await expect(modal.locator('[data-testid=printing-printer-paper-hint]')).toContainText('58 mm: 32');
+  // Each shot scrolls the window to what it shows: on a phone the end of the form is below the fold.
+  await flowShots(page, 'PRINTING-F03-window', async () => {
+    await modal.locator('[data-testid=printing-printer-advanced-summary]').scrollIntoViewIfNeeded();
+    await expect(modal.locator('[data-testid=printing-printer-advanced-summary]')).toBeVisible();
+  });
+  await modal.locator('[data-testid=printing-printer-advanced-summary]').click();
+  await expect(modal.locator('[data-testid=printing-printer-print-mode]')).toBeVisible();
+  await expect(modal.locator('[data-testid=printing-printer-advanced-hint]')).toBeVisible();
+  await flowShots(page, 'PRINTING-F03-advanced', async () => {
+    await modal.locator('[data-testid=printing-probe-run]').scrollIntoViewIfNeeded();
+    await expect(modal.locator('[data-testid=printing-probe-run]')).toBeVisible();
+  });
+
+  await modal.locator('[data-testid=printing-probe-run]').click();
+  await expect(toastSaying(page, /Lettered test sent to the queue of|Prueba por letras enviada a la cola de/)).toBeVisible();
+  const question = modal.locator('[data-testid=printing-probe-question]');
+  await expect(question).toBeVisible();
+  await expect(question.locator('[data-testid^=printing-probe-line-]')).toHaveText([/Line A|Línea A/, /Line B|Línea B/, /Line C|Línea C/, /Line D|Línea D/, /Line E|Línea E/]);
+  await flowShots(page, 'PRINTING-F05-lettered', async () => {
+    await question.scrollIntoViewIfNeeded();
+    await expect(question).toBeVisible();
+  });
+  await question.locator('[data-testid=printing-probe-line-B]').click();
+  await expect(toastSaying(page, /The printer prints as text with line B|La impresora imprime en texto con la línea B/)).toBeVisible();
+  await expect(question).toBeHidden();
+  await expect.poll(async () => {
+    const saved = (await byName(context, TILL)) as Printer & Profile;
+    return [saved.print_mode, saved.encoding, saved.code_table];
+  }).toEqual(['text', 'cp1252', 16]);
+  // The window shows what was saved, and closes without asking about it.
+  const printMode = modal.locator('[data-testid=printing-printer-print-mode]');
+  await expect.poll(() => printMode.evaluate((el) => (el as HTMLElement & { value?: string }).value)).toBe('text');
+  await modal.locator('[data-testid=printing-printer-cancel]').click();
+  await expect(modal).toBeHidden();
 });

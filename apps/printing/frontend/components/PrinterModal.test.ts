@@ -1,33 +1,32 @@
-// «New printer» / «Edit printer» (PRINTING-F03, F04): its name, connection, address (IP and port, MAC or
-// queue; none for the system printer), paper, role and whether it is active. «Save» adds it or saves it and
-// says so; a refusal is said at its field, in the server's words.
+// «New printer» / «Edit printer» (PRINTING-F03, F04, F05): its name, connection, address (IP and port, MAC or
+// queue; none for the system printer), paper, automatic cut, role and whether it is active, and its print profile
+// folded under «Advanced». «Save» adds it or saves it and says so; a refusal is said at its field, in the server's words.
 import { toastSuccess } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
 import { itTellsTheCorrectedFieldApart, refusedWithTheSameWords } from '../../../../base/frontend/__tests__/same-words-refusal';
+import { unsavedChangesIn } from '../../../../base/frontend/lib/system-back';
 import { click, ionToggle, ionValue, mountPrinting, settle } from '../__tests__/mount-printing';
+import { printer } from '../__tests__/printers';
 import type { PrinterDraft } from '../lib/discovery';
 import type { PrinterOut } from '../operations/printers';
+import PrinterAdvanced from './PrinterAdvanced.vue';
 import PrinterModal from './PrinterModal.vue';
 
 const prop = (el: Element | null, name: string): unknown => (el as unknown as Record<string, unknown>)[name];
 
-const TILL = {
-  id: 'p1',
-  name: 'Till',
-  kind: 'network',
-  address: '192.168.1.50',
-  port: 9100,
-  paper_width: 80,
-  usage: 'receipt',
-  is_active: true,
-} as PrinterOut;
+const TILL = printer('p1');
+
+/** What a new printer is saved with unless the window says otherwise: an image, cut at the end. */
+const AS_IMAGE = { auto_cut: true, print_mode: 'graphic', graphic_command: 'raster', encoding: 'cp858', code_table: 19 };
 
 async function setup(printer: PrinterOut | null = null, draft: PrinterDraft | null = null, locale: 'en' | 'es' = 'en') {
   const m = await mountPrinting(PrinterModal, { props: { open: true, printer, draft }, locale });
-  const field = (name: string) => m.inDoc(`printing-printer-${name}`);
+  const field = (name: string) => m.inDoc(`printing-printer-${name.replaceAll('_', '-')}`);
   const submit = () => click(m.inDoc('printing-printer-submit'));
-  return { ...m, field, submit };
+  const advanced = () => m.inDoc('printing-printer-advanced');
+  const unfolded = () => prop(advanced(), 'value') === 'advanced';
+  return { ...m, field, submit, advanced, unfolded };
 }
 
 describe('PrinterModal', () => {
@@ -35,8 +34,8 @@ describe('PrinterModal', () => {
     const s = await setup();
     expect(s.inDoc('printing-printer')?.getAttribute('aria-label')).toBe('New printer');
     expect(prop(s.field('port'), 'value')).toBe('9100');
-    // The app prints 32 characters a line today, whatever the paper: the window does not promise otherwise.
-    expect(s.find('printing-printer-paper-hint').text()).toBe('Kept with the printer: the ERPlora app prints 32 characters a line for now, whatever the paper.');
+    // The app fits each line to the printer's paper.
+    expect(s.find('printing-printer-paper-hint').text()).toBe('Kept with the printer: the ERPlora app fits each line to the paper (58 mm: 32 characters, 80 mm: 48).');
     await ionValue(s.field('name'), ' Till ', 'ionInput');
     await ionValue(s.field('address'), '192.168.1.50', 'ionInput');
     s.answer(201, { ...TILL });
@@ -46,7 +45,7 @@ describe('PrinterModal', () => {
         method: 'POST',
         path: '/api/printing/printers',
         query: {},
-        body: { name: 'Till', kind: 'network', address: '192.168.1.50', port: 9100, paper_width: 80, usage: 'receipt', is_active: true },
+        body: { name: 'Till', kind: 'network', address: '192.168.1.50', port: 9100, paper_width: 80, usage: 'receipt', is_active: true, ...AS_IMAGE },
       },
     ]);
     expect(toastSuccess).toHaveBeenCalledWith('Printer added');
@@ -64,7 +63,16 @@ describe('PrinterModal', () => {
     ]);
     s.answer(201, { ...TILL, name: 'MTP-II' });
     await s.submit();
-    expect(s.sent()[0].body).toEqual({ name: 'MTP-II', kind: 'bluetooth', address: 'AA:BB:CC:DD:EE:FF', port: null, paper_width: 58, usage: 'receipt', is_active: true });
+    expect(s.sent()[0].body).toEqual({
+      name: 'MTP-II',
+      kind: 'bluetooth',
+      address: 'AA:BB:CC:DD:EE:FF',
+      port: null,
+      paper_width: 58,
+      usage: 'receipt',
+      is_active: true,
+      ...AS_IMAGE,
+    });
   });
 
   it('a Bluetooth printer asks for its MAC and has no port', async () => {
@@ -86,6 +94,7 @@ describe('PrinterModal', () => {
       paper_width: 58,
       usage: 'kitchen',
       is_active: true,
+      ...AS_IMAGE,
     });
   });
 
@@ -96,6 +105,9 @@ describe('PrinterModal', () => {
     expect(s.field('paper')).toBeNull();
     expect(prop(s.field('usage'), 'disabled')).toBe(true);
     expect(s.find('printing-printer-system-hint').exists()).toBe(true);
+    // It prints A4 pages from the computer: no cut, no print profile.
+    expect(s.field('auto-cut')).toBeNull();
+    expect(s.advanced()).toBeNull();
     await ionValue(s.field('name'), 'Office', 'ionInput');
     s.answer(201, { ...TILL, kind: 'system' });
     await s.submit();
@@ -113,7 +125,7 @@ describe('PrinterModal', () => {
     await s.submit();
     expect(s.sent()[0]).toMatchObject({
       path: '/api/printing/printers/update',
-      body: { printer_id: 'p1', name: 'Front till', is_active: false, kind: 'network', address: '192.168.1.50', port: 9100 },
+      body: { printer_id: 'p1', name: 'Front till', is_active: false, kind: 'network', address: '192.168.1.50', port: 9100, ...AS_IMAGE },
     });
     expect(toastSuccess).toHaveBeenCalledWith('Printer saved');
   });
@@ -132,9 +144,110 @@ describe('PrinterModal', () => {
   });
 });
 
+describe('PrinterModal: the paper is cut at the end, and the print profile is folded under «Advanced» (PRINTING-F03, F05)', () => {
+  const PROFILE = ['print-mode', 'encoding', 'code-table', 'graphic-command'];
+  const profileShown = (s: Awaited<ReturnType<typeof setup>>) => PROFILE.map((name) => prop(s.field(name), 'value'));
+
+  it('«Automatic cut» is in sight, on for a new printer, and saved as set', async () => {
+    const s = await setup();
+    expect(prop(s.field('auto-cut'), 'checked')).toBe(true);
+    expect(s.advanced()?.contains(s.field('auto-cut'))).toBe(false);
+    await ionValue(s.field('name'), 'Till', 'ionInput');
+    await ionValue(s.field('address'), '192.168.1.50', 'ionInput');
+    await ionToggle(s.field('auto-cut'), false);
+    s.answer(201, { ...TILL, auto_cut: false });
+    await s.submit();
+    expect(s.sent()[0].body).toMatchObject({ auto_cut: false });
+  });
+
+  it('a printer that does not cut opens with its cut off', async () => {
+    const s = await setup({ ...TILL, auto_cut: false });
+    expect(prop(s.field('auto-cut'), 'checked')).toBe(false);
+  });
+
+  it('no print mode nor character set in sight: they are folded under «Advanced», with what the printer has', async () => {
+    const s = await setup(TILL);
+    expect(s.unfolded()).toBe(false);
+    expect(PROFILE.every((name) => s.advanced()?.contains(s.field(name)))).toBe(true);
+    expect(profileShown(s)).toEqual(['graphic', 'cp858', '19', 'raster']);
+    expect(s.wrapper.findComponent(PrinterAdvanced).props('printer')).toEqual(TILL);
+  });
+
+  it('a new printer has no lettered test yet, and its profile starts as an image', async () => {
+    const s = await setup();
+    expect(s.wrapper.findComponent(PrinterAdvanced).props('printer')).toBeNull();
+    expect(profileShown(s)).toEqual(['graphic', 'cp858', '19', 'raster']);
+  });
+
+  it('what «Advanced» says is saved with the printer; an empty code table selects none', async () => {
+    const s = await setup({ ...TILL, print_mode: 'text', encoding: 'cp850', code_table: 2 });
+    expect(profileShown(s)).toEqual(['text', 'cp850', '2', 'raster']);
+    await ionValue(s.field('code-table'), '', 'ionInput');
+    await ionValue(s.field('graphic-command'), 'column');
+    s.answer(200, { ...TILL });
+    await s.submit();
+    expect(s.sent()[0].body).toMatchObject({ print_mode: 'text', encoding: 'cp850', code_table: null, graphic_command: 'column' });
+  });
+
+  it('a refusal of a field under «Advanced» unfolds it and is said at that field', async () => {
+    const s = await setup(TILL);
+    const message = 'The code table goes from 0 to 255.';
+    await ionValue(s.field('code-table'), '300', 'ionInput');
+    s.answer(422, { error: { code: 'invalid_payload', message, fields: { code_table: message } } });
+    await s.submit();
+    expect(s.sent()[0].body).toMatchObject({ code_table: 300 });
+    expect(s.unfolded()).toBe(true);
+    expect(prop(s.field('code-table'), 'errorText')).toBe(message);
+  });
+
+  it('a line the lettered test chose is the window’s profile: Back does not ask for it, and «Save» keeps it', async () => {
+    const s = await setup(TILL);
+    const chosen = { ...TILL, print_mode: 'text', encoding: 'cp1252', code_table: 16 } as PrinterOut;
+    s.wrapper.findComponent(PrinterAdvanced).vm.$emit('chosen', chosen);
+    await settle();
+    expect(profileShown(s)).toEqual(['text', 'cp1252', '16', 'raster']);
+    expect(unsavedChangesIn(s.inDoc('printing-printer')!)).toBeUndefined();
+    s.answer(200, chosen);
+    await s.submit();
+    expect(s.sent()[0].body).toMatchObject({ print_mode: 'text', encoding: 'cp1252', code_table: 16 });
+  });
+
+  it('after the line is chosen, a change under «Advanced» still asks before closing', async () => {
+    const s = await setup(TILL);
+    s.wrapper.findComponent(PrinterAdvanced).vm.$emit('chosen', { ...TILL, print_mode: 'text', encoding: 'cp1252', code_table: 16 });
+    await settle();
+    const { expectUnsavedFormAsksBeforeClosing } = await import('../../../../base/frontend/__tests__/unsaved-form');
+    await expectUnsavedFormAsksBeforeClosing({
+      overlay: () => s.inDoc('printing-printer'),
+      change: () => ionValue(s.field('encoding'), 'cp850'),
+      restore: () => ionValue(s.field('encoding'), 'cp1252'),
+    });
+  });
+
+  it('opens folded again each time', async () => {
+    const s = await setup(TILL);
+    await ionValue(s.advanced(), 'advanced');
+    expect(s.unfolded()).toBe(true);
+    await s.wrapper.setProps({ open: false });
+    await s.wrapper.setProps({ open: true });
+    await settle();
+    expect(s.unfolded()).toBe(false);
+  });
+
+  it('speaks Spanish', async () => {
+    const s = await setup(TILL, null, 'es');
+    expect(s.find('printing-printer-paper-hint').text()).toBe(
+      'Se guarda con la impresora: la app de ERPlora ajusta cada línea al papel (58 mm: 32 caracteres, 80 mm: 48).',
+    );
+    expect(prop(s.field('auto-cut'), 'ariaLabel') ?? s.field('auto-cut')?.getAttribute('aria-label')).toBe('Corte automático');
+  });
+});
+
 describe('PrinterModal: a refused field, corrected, loses its mark without saving again (hub#1470)', () => {
   const TAKEN = 'There is already a printer with that name.';
-  const KEYS = ['name', 'address', 'port', 'usage'];
+  const KEYS = ['name', 'address', 'port', 'usage', 'print_mode', 'graphic_command', 'encoding', 'code_table'];
+  /** The fields a person chooses in, with another value than the window opened with. */
+  const CHOSEN: Record<string, string> = { usage: 'kitchen', print_mode: 'text', graphic_command: 'column', encoding: 'cp850' };
 
   /** The window with a network printer filled in, its «Save» answered with `refusal`. */
   async function refused(refusal: object, locale: 'en' | 'es' = 'en', status = 422) {
@@ -176,7 +289,7 @@ describe('PrinterModal: a refused field, corrected, loses its mark without savin
     await s.submit();
     expect(KEYS.map((k) => marks(s.field(k)))).toEqual(KEYS.map(() => [true, true]));
     const field = s.field(key);
-    if (key === 'usage') await ionValue(field, 'kitchen');
+    if (CHOSEN[key]) await ionValue(field, CHOSEN[key]);
     else {
       field?.dispatchEvent(new Event('input', { bubbles: true }));
       await ionValue(field, `${String(prop(field, 'value') ?? '')}1`, 'ionInput');

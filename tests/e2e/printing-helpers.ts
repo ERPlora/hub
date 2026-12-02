@@ -5,10 +5,26 @@
 // a device up) and letting go of the devices a spec printed from (PRINTING-F18: the owner's claim sets the device up).
 // Also the two browsers of a spec about the plan's cap of devices (BASE-F57): the owner entering on one of their own,
 // a device setting itself up to print and whether a browser still has its session.
-import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
+import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { dropPlanFromPhoto, restorePhotoFrom } from './business';
-import { A, api, capture, login, OWNER, painted, psql, settled } from './helpers';
+import { A, api, capture, login, OWNER, painted, psql, settled, shown } from './helpers';
+import { dialog } from './inventory-helpers';
+import { rowAction } from './service-helpers';
+
+/** Printing → Printers is painted: its printers, or its empty list. */
+export async function printersReady(page: Page): Promise<void> {
+  await shown(page).locator('[data-testid=printing-printers-row], [data-testid=printing-printers-empty]').first().waitFor({ state: 'visible' });
+}
+
+/** On Printing → Printers, the window of the printer `id`, opened with «Edit» on its row. */
+export async function editPrinter(page: Page, id: string): Promise<Locator> {
+  await printersReady(page);
+  await rowAction(page, 'printing-printers', id, 'edit');
+  const modal = dialog(page, 'printing-printer');
+  await expect(modal).toBeVisible();
+  return modal;
+}
 
 /** Phone, tablet and desktop: 390×844, 834×1112 and 1440×900. */
 export const FLOW_VIEWPORTS = [
