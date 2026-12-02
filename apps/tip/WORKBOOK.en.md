@@ -101,12 +101,11 @@ set, "+ <tip> tip" shows below the big amount. When splitting the payment, the r
 taken, and each payment taken says its own.
 
 ### Tips
-<!-- from WORKBOOK.md sha256:328f530e757a -->
+<!-- from WORKBOOK.md sha256:b631854a7854 -->
 Title "Tips", period ("Today", "7 days", "30 days"), table (Date, Sale, For, Payment method, Amount,
 Status) with the search "Search sale or person…", filters (person, payment method, status), table or
 card view, 50 per page. **+** "Record tip" and, per row, "Adjust" and "Void" (only while its day is not
-distributed). At the top, "Declare shift tips" (TIP-F07). Empty: "No tips yet."; loading:
-"Loading tips…".
+distributed). Empty: "No tips yet."; loading: "Loading tips…".
 
 ### Distribution
 <!-- from WORKBOOK.md sha256:fe65478cb84a -->
@@ -116,19 +115,21 @@ days to approve with "Approve" (TIP-F11) and each person's pending amount with "
 has no tips." shows as the empty state (the query answers it with the code `tip.day_without_tips`).
 
 ### Report
-<!-- from WORKBOOK.md sha256:da04500ef3af -->
-The period ("Today", "7 days", "30 days") and the view, "By person" or "By shift" (TIP-F13). At the top, the
-period's figures: "Total", "By card", "In cash" and "Other ways", with how many tips they are. Below, one line per
+<!-- from WORKBOOK.md sha256:3ad6646b76d1 -->
+The period ("Today", "7 days", "30 days") and the view, "By person", "By shift" or "To pay" (TIP-F13). At the top,
+the period's figures: "Total", "By card", "In cash" and "Other ways", with how many tips they are. Below, one line per
 person (or per clocked working day) with "Tips", "By card", "In cash", "Other ways" and "Total", as a table or as
-cards, and "Export", which downloads what is shown as CSV. With the distribution, also what was declared, what was
-put into the pool and received, what is paid and what is pending (TIP-F07, TIP-F11, TIP-F12). Empty: "No tips in
-this period."; loading: "Loading the report…".
+cards, and "Export", which downloads what is shown as CSV. "To pay" does not go by period: at the top, "Pending
+payout", what is owed to the team as of today, and below one line per person with "Paid" and "Pending" (TIP-F12). With
+the distribution, also what was declared, what was put into the pool and received (TIP-F07, TIP-F11). Empty: "No tips
+in this period." (in "To pay", "No tips to pay."); loading: "Loading the report…".
 
 ### My tips
-<!-- from WORKBOOK.md sha256:d5d00f1d70fc -->
-The person's own, today's and this week's (TIP-F14): for each, "Total", "By card", "In cash" and "Other ways". With
-the distribution, also what they received from it, what is paid and what is pending (TIP-F11, TIP-F12). Empty: "You
-have no tips this week yet.".
+<!-- from WORKBOOK.md sha256:249b177379ad -->
+The person's own, today's and this week's (TIP-F14): for each, "Total", "By card", "In cash" and "Other ways". Below,
+"Payouts": "Paid" and "Pending", what the business has already paid them and what it still owes them (TIP-F12). With
+the distribution, also what they received from it (TIP-F11). In the bar, **+** "Declare shift tips" (TIP-F07). Empty:
+"You have no tips this week yet.".
 
 ### Settings
 <!-- from WORKBOOK.md sha256:84b2cb16920f -->
@@ -148,7 +149,7 @@ an amount), which one comes marked, "Allow other amount" and "Save".
 | No permission | What they cannot do does not show; if they get there another way, "You do not have permission". |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:31ff0f57ddcf -->
+<!-- from WORKBOOK.md sha256:767ca2e8d318 -->
 
 | ID | Flow | Vertical | Status |
 |---|---|---|---|
@@ -158,12 +159,12 @@ an amount), which one comes marked, "Allow other amount" and "Save".
 | TIP-F04 | Record a cash tip | common | done |
 | TIP-F05 | Put a tip with no ticket into the pool | restaurant | done |
 | TIP-F06 | Adjust or void a tip | common | done |
-| TIP-F07 | Declare the shift's cash tips | restaurant | partial — its button on the Tips screen is missing |
+| TIP-F07 | Declare the shift's cash tips | restaurant | done |
 | TIP-F08 | Define the distribution | restaurant | partial — the Distribution screen is missing |
 | TIP-F09 | Share with another role (tip-out) | restaurant | partial — the Distribution screen is missing |
 | TIP-F10 | See the distribution preview | restaurant | partial — the Distribution screen is missing |
 | TIP-F11 | Approve the distribution of a day | restaurant | partial — the Distribution screen is missing |
-| TIP-F12 | Pay out the tips | common | partial — "Pay" and the pending amount on the screens are missing |
+| TIP-F12 | Pay out the tips | common | partial — "Pay" on the Distribution screen is missing |
 | TIP-F13 | See the report by person and by shift | common | done |
 | TIP-F14 | See my tips | common | done |
 
@@ -300,23 +301,25 @@ longer changes.".
 Involved: SALE-F30, SALE-F31, CASH_REGISTER-F18
 
 ### TIP-F07 Declare the shift's cash tips
-<!-- from WORKBOOK.md sha256:d182cf5b795b -->
-Status: partial — it is declared through the API and the assistant; "Declare shift tips" on the Tips screen is missing
-(hub#1501)
+<!-- from WORKBOOK.md sha256:1d99123d37ba -->
+Status: done
 Vertical: restaurant
 Actor: employee, assistant
-Screen: Tips
+Screen: My tips
 Steps:
-1. Before clocking out, in **Tips** press "Declare shift tips".
-2. Write the cash tips you received in hand (those that did not go through the POS) and press "Declare".
+1. Before clocking out, in **Tips → My tips** press **+** "Declare shift tips".
+2. Write the cash tips you received in hand (those that did not go through the POS) and press "Declare": "Shift tips
+   declared." shows.
 3. If you make a mistake, declare again in the same working day: what you declared last is what counts.
 In: your working day of today in Time clock (ATTENDANCE-F01).
 Out: what is declared in that working day (announces: `tip.declaration.added`); it goes into the day's distribution
 (TIP-F10), but not into the cash register: that money did not go through the drawer.
 If it fails: without a clocked working day today, "You have no clocked working day today."; with Time clock off,
-"Time clock is not on: the distribution comes from the clocked working days."; without a linked Staff record, the
-warning of TIP-F14; a negative amount is said below its field.
-Involved: ATTENDANCE-F01, TIP-F10
+"Time clock is not on: the distribution comes from the clocked working days."; with the working day's day already
+distributed, the warning of TIP-F11; without a linked Staff record, the warning of TIP-F14, and "My tips" does not offer
+to declare; a negative amount or one that cannot be read is said below its field. Each warning shows inside the window,
+which stays open.
+Involved: ATTENDANCE-F01, TIP-F10, TIP-F14
 
 ### TIP-F08 Define the distribution
 <!-- from WORKBOOK.md sha256:0820ff148f6f -->
@@ -408,9 +411,9 @@ out.".
 Involved: TIP-F10, TIP-F12, ATTENDANCE-F05, ATTENDANCE-F08
 
 ### TIP-F12 Pay out the tips
-<!-- from WORKBOOK.md sha256:1d6c4fb47feb -->
-Status: partial — payouts and the pending amounts go through the API and the assistant; "Pay" on Distribution and what
-is paid and pending in the Report and in My tips are missing (hub#1501)
+<!-- from WORKBOOK.md sha256:b5ab330c234c -->
+Status: partial — payouts go through the API and the assistant, and what is paid and pending shows in the Report and
+in My tips; "Pay" on the Distribution screen is missing (hub#1501)
 Vertical: common
 Actor: manager, administrator, assistant
 Screen: Distribution, Report
@@ -431,7 +434,7 @@ pending.".
 Involved: TIP-F11, CASH_REGISTER-F05, CASH_REGISTER-F18
 
 ### TIP-F13 See the report by person and by shift
-<!-- from WORKBOOK.md sha256:78631bd7e106 -->
+<!-- from WORKBOOK.md sha256:666c534eb7ae -->
 Status: done
 Vertical: common
 Actor: manager, administrator, assistant
@@ -446,17 +449,20 @@ Steps:
 4. "By shift", one line per clocked working day (the person, the clock-in and the clock-out, or "still open") with
    the tips of that person recorded while it lasted, also the working days without tips; those recorded outside any
    working day go together at the end, in "Outside a clocked working day".
-5. "Export" downloads the lines shown as CSV, with the amounts as numbers.
-In: the tips and the clocked working days.
-Out: nothing; it shows. A tip recorded, adjusted or voided, or a working day clocked or corrected, changes the
-report by itself.
+5. "To pay", what is owed to the team as of today, with no period: at the top, "Pending payout", and one line per
+   person with what was paid to them and what is left to pay them (TIP-F12). The pending amount is negative if they
+   declared more than was theirs, and "Pending payout" does not subtract it.
+6. "Export" downloads the lines shown as CSV, with the amounts as numbers.
+In: the tips, the clocked working days and what is pending payout (TIP-F12).
+Out: nothing; it shows. A tip recorded, adjusted or voided, a working day clocked or corrected, a day approved or
+reopened, a distribution rule or a payout change the report by themselves.
 If it fails: the loading error with "Retry". "By shift" with Time clock off says "Time clock is not active" instead
 of the lines, with the period's figures at the top. Without permission to manage tips, "You do not have
 permission".
-Involved: ATTENDANCE-F01
+Involved: ATTENDANCE-F01, TIP-F12
 
 ### TIP-F14 See my tips
-<!-- from WORKBOOK.md sha256:9f02e0dffb66 -->
+<!-- from WORKBOOK.md sha256:64c379820d16 -->
 Status: done
 Vertical: common
 Actor: employee, assistant
@@ -465,11 +471,14 @@ Steps:
 1. Open **Tips** (whoever does not manage sees **My tips** straight away).
 2. They see their own, today's and this week's, since Monday: the total, by card, in cash and other ways, with how
    many tips they are. Only their own and only the active ones.
-In: the tips of their Staff record.
-Out: nothing; it shows. A tip of theirs recorded, adjusted or voided changes it by itself.
+3. In "Payouts", what the business has already paid them in tips and what it still owes them (TIP-F12), even with no
+   tips this week; with nothing paid or pending, it does not show.
+In: the tips of their Staff record and what is pending to pay them (TIP-F12).
+Out: nothing; it shows. A tip of theirs recorded, adjusted or voided, a day approved or reopened, a distribution rule
+or a payout changes it by itself.
 If it fails: without a linked Staff record, "Your user is not linked to any Staff record: ask a manager to link it
 in Staff.". Without tips this week, "You have no tips this week yet.". The loading error, with "Retry".
-Involved: STAFF-F03
+Involved: STAFF-F03, TIP-F12
 
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:dca180ea2f2f -->
@@ -479,7 +488,7 @@ rules and the same permissions. A tip is named by its sale ("the tip of 20261114
 name.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:fa825ca70250 -->
+<!-- from WORKBOOK.md sha256:7ee372699649 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -491,9 +500,9 @@ name.
 | A distribution rule, by its id or its name | manage | F08, F09 | `tip.rule.get` |
 | The distribution preview of a day | manage | F10 | `tip.policy.preview` |
 | A day of the distribution: whether it is approved and each person's fixed share | manage | F11 | `tip.pool.get` |
-| Each person's pending payout, or one person's: what was approved, what was paid and what is left | manage | F12 | `tip.payout.due` |
+| Each person's pending payout, or one person's: what was approved, what was paid and what is left | manage | F12, F13 | `tip.payout.due` |
 | The report of a period, by person or by shift | manage | F13 | `tip.report.get` |
-| The own tips of whoever asks, of today and of the week | view tips | F14 | `tip.report.mine` |
+| The own tips of whoever asks, of today and of the week, and what was paid to them and what is owed to them | view tips | F14 | `tip.report.mine` |
 
 ### What it offers: actions (they change data)
 <!-- from WORKBOOK.md sha256:d38b06cf1026 -->

@@ -84,7 +84,8 @@ def pending_of(member_id: UUID) -> int:
         },
         "description": "What the business owes each person of the team in tips (or one person), in cents: what was "
         "left to them on the approved days less the cash they declared, plus their own tips of the days not approved "
-        "while there are no split rules; what was already paid to them; and what is left to pay them.",
+        "while there are no split rules, or up to the last payout while there were none; what was already paid to "
+        "them; and what is left to pay them.",
     },
 )
 def get_pending(ctx: OperationContext, params: PendingIn) -> dict:
