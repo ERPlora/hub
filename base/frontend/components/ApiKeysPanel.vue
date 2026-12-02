@@ -225,12 +225,11 @@ async function confirmRevoke(): Promise<void> {
 
 <template>
   <section class="api-keys">
-    <header class="api-keys-head">
-      <p class="api-keys-intro">
-        {{ t('base.apiKeys.intro') }}
-      </p>
+    <header
+      v-if="data"
+      class="api-keys-head"
+    >
       <ion-button
-        v-if="data"
         data-testid="api-keys-new"
         @click="startCreating()"
       >
@@ -484,7 +483,7 @@ async function confirmRevoke(): Promise<void> {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 8px;
 }
 
@@ -494,10 +493,6 @@ async function confirmRevoke(): Promise<void> {
   margin: 0;
   color: var(--ion-color-medium-shade, #555);
   font-size: 0.875rem;
-}
-
-.api-keys-intro {
-  flex: 1 1 20rem;
 }
 
 .api-keys-error {

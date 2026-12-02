@@ -305,7 +305,6 @@
       "loadError": "The settings could not be loaded",
       "saved": "Settings saved",
       "workday": "Default working day",
-      "workdayIntro": "A new schedule proposes this working day from Monday to Friday, with the break in the middle of the day.",
       "fields": {
         "default_work_start": "Working day starts (HH:MM)",
         "default_work_end": "Working day ends (HH:MM)",

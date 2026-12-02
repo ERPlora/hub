@@ -59,7 +59,6 @@
     },
     "drafts": {
       "heading": "Proposed by the assistant",
-      "intro": "The assistant wrote them when you asked it for an automation. They do nothing until you review and turn them on.",
       "badge": "Draft",
       "review": "Review",
       "dismiss": "Discard",
@@ -67,7 +66,6 @@
     },
     "recipes": {
       "comesWith": "Comes with {app}",
-      "intro": "Your apps bring these ready-made: turn one on and it starts working at once, only with the permissions it names.",
       "comesWithLong": "This automation comes with {app}.",
       "asks": "What it may do, and why",
       "enable": "Turn it on",
@@ -91,7 +89,6 @@
     },
     "gallery": {
       "heading": "Ready-made automations",
-      "intro": "Pick one and it becomes yours, paused, so you can look at it before it does anything.",
       "guide": "How does this work?",
       "sectors": {
         "any": "Any business",
@@ -456,7 +453,6 @@
       "again": "Try again"
     },
     "permissions": {
-      "intro": "An automation runs with its own permissions, never with yours. Nothing below happens until you allow it.",
       "missing": "Waiting for your permission",
       "granted": "Allowed",
       "withdraw": "Withdraw",
@@ -3608,7 +3604,6 @@
     },
     "secrets": {
       "title": "Secrets",
-      "intro": "Keys and passwords of other systems. Insert them by name; once saved, nobody can read a value again, not even you.",
       "loading": "Loading the secrets…",
       "loadError": "The secrets could not be loaded. Try again in a moment.",
       "empty": "No secrets yet.",

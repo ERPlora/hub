@@ -95,9 +95,6 @@ async function confirmPrune(): Promise<void> {
     <h2 class="settings-card__title">
       {{ t('base.devices.title') }}
     </h2>
-    <p class="settings-card__intro">
-      {{ t('base.devices.intro') }}
-    </p>
     <InlineFeedback
       v-if="status === 'error' && !data"
       tone="danger"

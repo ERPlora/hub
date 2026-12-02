@@ -1,4 +1,4 @@
-// Sales & POS → Quick notes (SALE-F36; WORKBOOK «Pantallas · Notas rápidas»): the old intro, then the live
+// Sales & POS → Quick notes (SALE-F36; WORKBOOK «Pantallas · Notas rápidas»): the live
 // `sale.quick_note.list` in a server-side DataTable — Note and Position —, «Search a note…», 50 a page
 // sorted by position. Whoever may change the till settings gets «+», «Edit» (also a tap on the row) and
 // «Delete» (confirmed with the old «Delete quick note» text); anyone else sees the list read-only. Every
@@ -44,14 +44,11 @@ async function setup(options: MountOptions = {}) {
 }
 
 describe('QuickNotesPage: the live list', () => {
-  it('sits under «Sales & POS» with the tabbar of its sections, the old intro on top', async () => {
+  it('sits under «Sales & POS» with the tabbar of its sections', async () => {
     const s = await setup();
     const page = s.wrapper.findComponent(AppPage);
     expect([page.props('title'), page.props('tabsLabel')]).toEqual(['Sales & POS', 'Sales & POS sections']);
     expect((page.props('tabs') as Array<{ to: string }>).map((tab) => tab.to)).toContain('/sale/quick-notes');
-    expect(s.find('sale-quick-notes-intro').text()).toBe(
-      'The notes the till offers with one tap on the line-note sheet. The waiter can still type anything by hand.',
-    );
   });
 
   it('follows sale.quick_note.list, 50 sorted by position, «Loading quick notes…» until the first result', async () => {
@@ -211,9 +208,6 @@ describe('QuickNotesPage: anyone else', () => {
 describe('QuickNotesPage: Spanish', () => {
   it('speaks the old screen’s words', async () => {
     const s = await setup({ locale: 'es' });
-    expect(s.find('sale-quick-notes-intro').text()).toBe(
-      'Las notas que el TPV ofrece de un toque en la hoja de nota de la línea. Escribir a mano sigue funcionando.',
-    );
     expect(s.find('sale-quick-notes-loading').text()).toContain('Cargando notas rápidas…');
     await s.show(EMPTY);
     expect(s.prop('searchPlaceholder')).toBe('Buscar una nota…');

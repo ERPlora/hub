@@ -111,8 +111,8 @@ Menú **Automatizaciones**, una sola entrada. De arriba abajo:
   pregunta, lo que quiere hacer —«Anular una reserva»— y cada dato que mandaría, en palabras), a quién se le hizo, qué pasa si nadie contesta y qué hace un no, **Añadir una nota
   (opcional)**, **Aprobar** y **No** (FLOW-F29). Un responsable o un empleado,
   que solo contestan, ven solo esto: «No hay nada esperando tu respuesta.» cuando no hay nada.
-- **Propuestas por el asistente** — solo si hay borradores: «El asistente las escribió cuando le
-  pediste una automatización. No hacen nada hasta que las revises y las actives.», y por cada uno su
+- **Propuestas por el asistente** — solo si hay borradores, los que escribió el asistente cuando le
+  pediste una automatización, que no hacen nada hasta que los revises y los actives; por cada uno, su
   nombre, la etiqueta «Borrador», **Revisar** y una × («Descartar») (FLOW-F18, FLOW-F19).
 - **Tus automatizaciones** — solo si hay alguna. Bajo el título, el recuento («Se ven 1 de 3»). En la barra
   de la lista, como en las demás listas: el buscador «Buscar automatización…», el orden (tocadas al final,
@@ -122,8 +122,8 @@ Menú **Automatizaciones**, una sola entrada. De arriba abajo:
   las 9:00», «Solo cuando pulses Ejecutar»), la última ejecución, la etiqueta «Activa» o «En pausa»,
   el interruptor, **Hacer una copia** y **Borrar**. Con varias elegidas, **Encenderlas** y **Ponerlas en
   pausa** (FLOW-F02, FLOW-F03).
-- **La galería**, siempre debajo: «Elige una y pasa a ser tuya, apagada, para que la mires antes de que
-  haga nada.», el botón **¿Cómo funciona esto?** y las tarjetas en «Cualquier negocio», «Peluquería y
+- **La galería**, siempre debajo: elige una y pasa a ser tuya, apagada, para que la mires antes de que
+  haga nada. Lleva el botón **¿Cómo funciona esto?** y las tarjetas en «Cualquier negocio», «Peluquería y
   estética» y «Bares y restaurantes»; debajo, una sección **Viene con …** por cada app que trae
   automatizaciones hechas (hoy, «Citas», «Reservas online» y «Bandeja de WhatsApp»), con sus tarjetas, su estado («Activa»,
   «En pausa», «Versión nueva») y **Encenderla**, **Ponerla en pausa**, **Verla** y **Restaurar la de
@@ -144,8 +144,8 @@ nombre (vacío: «Automatización sin nombre»), la etiqueta «Activa»/«En pau
   (FLOW-F27), **Preguntar antes a alguien** (FLOW-F28) y **Pedírselo al asistente** (FLOW-F37). Sin pasos: «Todavía no hay pasos. Añade lo primero que debe hacer esta
   automatización.»
 - **Probar**: lo que haría con lo último que pasó, sin hacer nada (FLOW-F13).
-- **Permisos**: «Una automatización se ejecuta con sus propios permisos, nunca con los tuyos. Nada de
-  lo de abajo ocurre hasta que lo autorices.», las filas «Falta tu permiso» o «Autorizado» y
+- **Permisos**: una automatización se ejecuta con sus propios permisos, nunca con los tuyos, y nada de
+  lo que pide ocurre hasta que lo autorices. Las filas «Falta tu permiso» o «Autorizado» y
   **Autorizar todo lo que necesita** (FLOW-F12).
 - **Historial**: las ejecuciones, las más recientes primero y las paradas por error arriba (FLOW-F16);
   una parada por un error en un paso lleva **Reanudar desde el paso que falló** (FLOW-F24).
@@ -512,7 +512,8 @@ Estado: hecho (servidor y pantalla)
 Actor: propietario, administrador, asistente
 Pantalla: Editor de automatización
 Pasos:
-1. Abre **Permisos** (se abre sola al crear desde la galería).
+1. Abre **Permisos** (se abre sola al crear desde la galería): una automatización se ejecuta con sus propios
+   permisos, nunca con los tuyos, y nada de lo que pide ocurre hasta que lo autorices.
 2. Lee la lista, sacada de los pasos **guardados**: cada acción y cada consulta, dichas en palabras. Lo
    que falta sale como «Falta tu permiso»; lo concedido, «Autorizado» con **Retirar**. Con cambios
    sin guardar avisa: «Guárdala primero: lo que autorices es lo guardado.».
@@ -846,8 +847,8 @@ Estado: hecho
 Actor: propietario, administrador
 Pantalla: Editor de automatización
 Pasos:
-1. Abre un paso de **Llamar a otro sistema**. Debajo está **Secretos**: «Claves y contraseñas de otros
-   sistemas. Insértalas por su nombre; una vez guardado, nadie puede volver a leer un valor, ni siquiera tú.».
+1. Abre un paso de **Llamar a otro sistema**. Debajo está **Secretos**, las claves y contraseñas de otros
+   sistemas, que se insertan por su nombre: una vez guardado, nadie puede volver a leer un valor, ni siquiera tú.
 2. Escribe un **Nombre** (en mayúsculas, como «STRIPE_KEY») y su **Valor**, que se escribe tapado, y pulsa
    **Guardar secreto**. Sale «STRIPE_KEY guardado. Su valor ya no se puede mostrar.» y los dos campos se
    vacían. Guardar otra vez el mismo nombre cambia su valor.

@@ -75,9 +75,6 @@ const invalid = (message: string | undefined) => ({ 'ion-invalid ion-touched': !
     @submit.prevent="settings.save()"
   >
     <section class="settings-card">
-      <p class="settings-card__intro">
-        {{ t('base.role.introEdit') }}
-      </p>
       <p
         class="settings-card__note"
         data-testid="role-members"

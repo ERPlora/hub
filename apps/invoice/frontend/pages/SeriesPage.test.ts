@@ -1,8 +1,8 @@
-// Invoicing → Series (INVOICE-F12, F13; the old `erp-invoice-settings`): the intro, then the live
-// `invoice.series.list` in a server-side DataTable — Code, Name, Type, Year, Prefix, Format (empty reads
-// PREFIX-YYYY-NNNNNN), Current no., Active and Default —, this year's first, search «Search code, name…»;
-// in cards under 1280 px. «+» opens «New numbering series» and «Edit» (or the row) «Edit series <code>», for
-// whoever keeps the series; anyone else only looks. Every state of the screen.
+// Invoicing → Series (INVOICE-F12, F13; the old `erp-invoice-settings`): the live `invoice.series.list` in a
+// server-side DataTable — Code, Name, Type, Year, Prefix, Format (empty reads PREFIX-YYYY-NNNNNN), Current no.,
+// Active and Default —, this year's first, search «Search code, name…»; in cards under 1280 px. «+» opens «New
+// numbering series» and «Edit» (or the row) «Edit series <code>», for whoever keeps the series; anyone else only
+// looks. Every state of the screen.
 import { EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
@@ -50,10 +50,9 @@ async function setup(options: MountOptions = {}) {
 }
 
 describe('SeriesPage', () => {
-  it('follows invoice.series.list, this year’s first, with its intro', async () => {
+  it('follows invoice.series.list, this year’s first', async () => {
     const s = await setup();
     expect(s.params(OP)).toEqual([{ sort: 'year', dir: 'desc', limit: 50, offset: 0 }]);
-    expect(s.find('invoice-series-intro').text()).toContain('Each series sets the prefix, the format and the counter');
     expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Invoicing');
   });
 

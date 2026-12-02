@@ -252,9 +252,6 @@ function exportFirst(): void {
           <h3 class="data-title">
             {{ t('base.data.reset.title') }}
           </h3>
-          <p class="data-hint">
-            {{ t('base.data.reset.intro') }}
-          </p>
         </div>
         <ion-button
           fill="outline"

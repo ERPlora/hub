@@ -239,7 +239,6 @@
     },
     "routing": {
       "title": "Enrutado producto/categoría → estación",
-      "hint": "A qué estación va cada producto y categoría. Lo que no tiene enrutado sale en «Sin estación» y por la impresora de cocina.",
       "empty": "Nada enrutado todavía: todo sale en «Sin estación».",
       "search": "Buscar producto o categoría…",
       "route": "Enrutar",

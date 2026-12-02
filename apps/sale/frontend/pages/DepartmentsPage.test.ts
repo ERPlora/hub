@@ -1,4 +1,4 @@
-// Sales & POS → Sections (SALE-F35; WORKBOOK «Pantallas · Secciones»): the old intro, then the live
+// Sales & POS → Sections (SALE-F35; WORKBOOK «Pantallas · Secciones»): the live
 // `sale.department.list` in a server-side DataTable — Name, «VAT charged» («Name · rate», the rate the
 // server says the category charges today, never one the page works out) and Position —, «Search a
 // section…», 50 a page sorted by position. Whoever may change the till settings gets «+», «Edit» (also a
@@ -72,13 +72,11 @@ async function setup(options: MountOptions = {}) {
 }
 
 describe('DepartmentsPage: the live list', () => {
-  it('sits under «Sales & POS» with the tabbar of its sections, the old intro on top', async () => {
-    const s = await setup();
-    const page = s.wrapper.findComponent(AppPage);
-    expect([page.props('title'), page.props('tabsLabel')]).toEqual(['Sales & POS', 'Sales & POS sections']);
-    expect(s.find('sale-departments-intro').text()).toBe(
-      'The sections the till offers when you charge an amount that is not in the catalogue. Each one carries its own VAT. Leave the list empty and the till falls back to the plain tax categories.',
-    );
+  it('sits under «Sales & POS» with the tabbar of its sections, its own among them', async () => {
+    const { wrapper } = await setup();
+    const tabs = wrapper.findComponent(AppPage).props('tabs') as Array<{ to: string }>;
+    expect(wrapper.findComponent(AppPage).props()).toMatchObject({ title: 'Sales & POS', tabsLabel: 'Sales & POS sections' });
+    expect(tabs.map((tab) => tab.to)).toContain('/sale/departments');
   });
 
   it('follows sale.department.list, 50 sorted by position, «Loading sections…» until the first result', async () => {
@@ -186,11 +184,10 @@ describe('DepartmentsPage: whoever may change the till settings', () => {
     expect(s.sent()).toEqual([{ method: 'POST', path: '/api/sale/departments/delete', query: {}, body: { id: 'd2' } }]);
   });
 
-  it('in the Canary Islands the intro, the column and the deletion name the IGIC', async () => {
+  it('in the Canary Islands the column and the deletion name the IGIC', async () => {
     const s = await setup({ locale: 'es' });
     await s.result('tax.settings.get', taxSettings('igic'));
     await s.show(PAGE);
-    expect(s.find('sale-departments-intro').text()).toContain('Cada una lleva su IGIC.');
     expect(s.prop<Array<{ key: string; label: string }>>('columns')[1].label).toBe('IGIC que cobra');
     mocks.confirm.mockResolvedValue(false);
     await s.emit('action', { actionId: 'delete', row: PAGE.rows[1] });

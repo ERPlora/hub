@@ -102,15 +102,15 @@ highlighted), "VAT category" (only if it is "eaten in"), "Order on the menu list
 checkbox (ticked to begin with), with "Save" and "Cancel".
 
 #### Menu builder
-<!-- from WORKBOOK.md sha256:1d4779b701fb -->
+<!-- from WORKBOOK.md sha256:0bed6d0db840 -->
 It opens when a menu is tapped (`/combo/menus/<id>`). The back arrow of the top bar goes back to Menus.
 At the top of the page, the name and the price of the menu (in the business's currency), and a notice with what that menu will do on the ticket: "This menu is billed as a
 single service: one line at its VAT category, whatever the components are taxed at." or "This menu is
 billed as goods: its price will be split across the components you add, one line each.". Below, if
 the menu is not on the till yet, another notice, "Not on the till yet", says why, one reason per line.
 
-Then, the "Courses" section ("A course is a step of THIS menu — Starter, Main, Dessert, Drink. Its
-order is the order it is asked for.") and a card per course, in order: name, its rule ("Compulsory ·
+Then, the "Courses" section, the steps of the menu (starter, main, dessert, drink) in the order they are
+asked for, with a card per course, in order: name, its rule ("Compulsory ·
 pick 1 · up to 1 · no repeats") and, with the right to manage, the drag handle, "Move up", "Move
 down", "Edit details" and "Withdraw". Inside, "Choices": a row per product with its supplement with its
 sign ("+€2.00" in Spain, "+zł 2.00" in Poland), a "Sold out" mark if it is not available today, "Sold out in Inventory" if its product is sold out
@@ -265,7 +265,7 @@ what was said, nothing is withdrawn and the new card comes up.
 Involved: SALE-F12, COMBO-F15
 
 ### COMBO-F05 Set up the courses of a menu
-<!-- from WORKBOOK.md sha256:b4c2d5c77096 -->
+<!-- from WORKBOOK.md sha256:2e45972c1c6e -->
 Status: done
 Actor: owner, administrator, manager, assistant
 Screen: Menu builder
@@ -277,8 +277,8 @@ Steps:
 3. Tick "The same option may be picked more than once" only if it is needed (two coffees in the same
    menu).
 4. Tap "Save": the course goes in last, which is the last one asked.
-5. To change the order, drag the handle or use "Move up" and "Move down": the new order is saved whole
-   at once. "Edit details" opens the course in the form and keeps its place. "Withdraw" removes it with
+5. To change the order the courses are asked in, drag the handle or use "Move up" and "Move down": the new
+   order is saved whole at once. "Edit details" opens the course in the form and keeps its place. "Withdraw" removes it with
    its choices, after confirming it.
 In: name, minimum, maximum and repetition.
 Out: the course (announces: course new, changed, reordered or withdrawn).

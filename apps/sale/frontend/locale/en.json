@@ -559,7 +559,6 @@
       "confirmSession": "Give the session back"
     },
     "quickNotes": {
-      "intro": "The notes the till offers with one tap on the line-note sheet. The waiter can still type anything by hand.",
       "search": "Search a note…",
       "loading": "Loading quick notes…",
       "empty": "No quick notes yet. Add the ones your kitchen hears every day — “no salt”, “medium rare”, “no ice”.",
@@ -590,7 +589,6 @@
       "deleteFailed": "The quick note could not be deleted."
     },
     "departments": {
-      "intro": "The sections the till offers when you charge an amount that is not in the catalogue. Each one carries its own {tax}. Leave the list empty and the till falls back to the plain tax categories.",
       "search": "Search a section…",
       "loading": "Loading sections…",
       "empty": "No sections yet. Add the ones you ring up by hand — “Fruit and veg”, “Butchery”, “Household”.",

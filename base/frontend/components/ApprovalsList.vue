@@ -71,9 +71,6 @@ const columns = computed<DataTableColumn<ApprovalRow>[]>(() => [
 
 <template>
   <section class="approvals">
-    <p class="approvals-intro">
-      {{ t('base.approvals.intro') }}
-    </p>
     <DataTable
       v-model:search="search"
       v-model:filters="filters"
@@ -113,11 +110,5 @@ const columns = computed<DataTableColumn<ApprovalRow>[]>(() => [
   display: flex;
   flex-direction: column;
   gap: 12px;
-}
-
-.approvals-intro {
-  margin: 0;
-  color: var(--ion-color-medium);
-  font-size: 0.875rem;
 }
 </style>

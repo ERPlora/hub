@@ -71,9 +71,6 @@ watchEffect(() => {
         <h2>{{ t('base.system.updates.heading') }}</h2>
         <SystemRelease />
       </header>
-      <p class="system-updates-hint">
-        {{ t('base.system.updates.auto') }}
-      </p>
       <SystemReleaseNotes />
     </section>
     <div
@@ -111,11 +108,5 @@ watchEffect(() => {
   margin: 0;
   font-size: 1.25rem;
   font-weight: 700;
-}
-
-.system-updates-hint {
-  margin: 0;
-  color: var(--ion-color-medium-shade, #555);
-  font-size: 0.875rem;
 }
 </style>
