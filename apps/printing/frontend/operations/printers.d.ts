@@ -1,7 +1,7 @@
 // Types of apps/printing/schemas/printers.py for the SDK; what they follow, in ./fields.d.ts.
 import type { Page } from '../../../../frontend/sdk-types';
 import type { Encoding, GraphicCommand, PageIn, PaperWidth, PrinterKind, PrinterState, PrintMode, SortDir, Usage } from './fields';
-import type { JobOut } from './jobs';
+import type { PrinterTestOut } from './jobs';
 
 export interface PrinterIn {
   name: string;
@@ -22,6 +22,11 @@ export interface PrinterIn {
 export interface PrinterRefIn {
   printer_id?: string;
   printer?: string;
+}
+
+export interface PrinterTestIn extends PrinterRefIn {
+  /** The lettered test instead of the test page: one line per character set (A to E). Not for the system printer. */
+  encoding_probe?: boolean;
 }
 
 export interface PrinterUpdateIn extends PrinterRefIn {
@@ -82,6 +87,8 @@ export interface PrinterStatusOut {
   oldest_pending_at: string | null;
   sent: number;
   failed: number;
+  /** Its jobs nobody knows whether they came out. */
+  unknown: number;
 }
 
 declare module '@erplora/ui/sdk' {
@@ -91,6 +98,7 @@ declare module '@erplora/ui/sdk' {
     'printing.printer.status': { input: PrinterRefIn; output: PrinterStatusOut };
     'printing.printer.create': { input: PrinterIn; output: PrinterOut };
     'printing.printer.update': { input: PrinterUpdateIn; output: PrinterOut };
-    'printing.printer.test': { input: PrinterRefIn; output: JobOut };
+    'printing.printer.test': { input: PrinterTestIn; output: PrinterTestOut };
+    'printing.printer.test_drawer': { input: PrinterRefIn; output: PrinterTestOut };
   }
 }

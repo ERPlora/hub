@@ -1,7 +1,7 @@
 """The print queue: who acts in it, one job as the screens read it, the list and one job.
 
 A job sent to a device and unanswered past its 90 s lease is «stale»: it can be retried or cancelled, and the next claim
-puts it back in the queue (services/claims.py).
+leaves it unknown (services/claims.py).
 """
 
 import datetime as dt
@@ -38,13 +38,18 @@ def is_stale(job: PrintJob, now: dt.datetime) -> bool:
     return job.status == PrintJob.Status.SENT and job.leased_until is not None and job.leased_until < now
 
 
+#: What a person can retry or cancel, besides a sent job with no answer: it waits, gave up, or nobody knows whether it
+#: came out.
+OPEN = (PrintJob.Status.PENDING, PrintJob.Status.FAILED, PrintJob.Status.UNKNOWN)
+
+
 def retryable(job: PrintJob, now: dt.datetime) -> bool:
-    """Queued (it goes to the printer of its function now), failed, or sent with no answer."""
-    return job.status in (PrintJob.Status.PENDING, PrintJob.Status.FAILED) or is_stale(job, now)
+    """Queued (it goes to the printer of its function now), failed, unknown, or sent with no answer."""
+    return job.status in OPEN or is_stale(job, now)
 
 
 def cancellable(job: PrintJob, now: dt.datetime) -> bool:
-    return job.status in (PrintJob.Status.PENDING, PrintJob.Status.FAILED) or is_stale(job, now)
+    return job.status in OPEN or is_stale(job, now)
 
 
 def job_row(job: PrintJob, now: dt.datetime | None = None) -> dict:
@@ -116,8 +121,9 @@ def find_job(job_id: uuid.UUID | None, reference: str | None, *, lock: bool = Fa
             ),
         },
         "description": "List the print queue, newest first: each job's document and number, function, printer, state "
-        "(pending, sent, done, failed, cancelled), attempts, last error and who retried or cancelled it. Filter by "
-        "state, function or printer; search by the document's number («T-000123»)."
+        "(pending, sent, done, failed, unknown — nobody knows whether it printed —, cancelled), attempts, last error "
+        "and who retried or cancelled it. Filter by state, function or printer; search by the document's number "
+        "(«T-000123»)."
     },
 )
 def list_jobs(ctx: OperationContext, params: JobListIn) -> dict:

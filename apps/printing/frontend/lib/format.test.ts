@@ -88,7 +88,15 @@ describe('jobDetail', () => {
 describe('deviceError', () => {
   // The app says what went wrong with a stable code (its `PeripheralError::code`); the system's words stay in the
   // device's log.
-  const CODES = ['printer_unreachable', 'io_error', 'bluetooth_permission_denied', 'invalid_printer_address', 'unknown_document_type', 'invalid_payload'];
+  const CODES = [
+    'printer_unreachable',
+    'io_error',
+    'bluetooth_permission_denied',
+    'invalid_printer_address',
+    'unknown_document_type',
+    'invalid_payload',
+    'print_outcome_unknown',
+  ];
   const inSpanish = (key: string, named?: Record<string, unknown>) => i18n.global.t(key, named ?? {}, { locale: 'es' });
 
   it('says each code the app sends as a sentence in the reader’s language', () => {
@@ -112,6 +120,7 @@ describe('deviceError', () => {
     expect(deviceError('invalid_printer_address', t)).toBe(t('printing.deviceErrors.invalidAddress'));
     expect(deviceError('unknown_document_type', t)).toBe(t('printing.deviceErrors.updateApp'));
     expect(deviceError('invalid_payload', t)).toBe(t('printing.deviceErrors.updateApp'));
+    expect(deviceError('print_outcome_unknown', t)).toBe(t('printing.deviceErrors.outcomeUnknown'));
   });
 
   it('keeps any other text as the device said it', () => {
@@ -135,11 +144,43 @@ describe('jobFlags', () => {
     expect(jobFlags(sent, new Date('2026-10-14T21:11:00Z'))).toEqual({ stale: true, retryable: true, cancellable: true });
   });
 
-  it('a queued or failed job is retried and cancelled; a printed or cancelled one, neither', () => {
+  it('a queued, failed or unknown job is retried and cancelled; a printed or cancelled one, neither', () => {
     expect(jobFlags(job({ status: 'pending' }), NOW)).toEqual({ stale: false, retryable: true, cancellable: true });
     expect(jobFlags(job({ status: 'failed' }), NOW)).toEqual({ stale: false, retryable: true, cancellable: true });
+    expect(jobFlags(job({ status: 'unknown' }), NOW)).toEqual({ stale: false, retryable: true, cancellable: true });
     expect(jobFlags(job({ status: 'done' }), NOW)).toEqual({ stale: false, retryable: false, cancellable: false });
     expect(jobFlags(job({ status: 'cancelled' }), NOW)).toEqual({ stale: false, retryable: false, cancellable: false });
+  });
+});
+
+describe('an unknown job', () => {
+  const inSpanish = (key: string) => i18n.global.t(key, {}, { locale: 'es' });
+
+  it('is named as the paper a person has to check, in both languages', () => {
+    expect([t('printing.status.unknown'), inSpanish('printing.status.unknown')]).toEqual([
+      'Unknown: check the paper',
+      'Desconocido: revisa el papel',
+    ]);
+    expect([t('printing.deviceErrors.outcomeUnknown'), inSpanish('printing.deviceErrors.outcomeUnknown')]).toEqual([
+      'The printer cut off partway through the paper: check whether it came out whole.',
+      'La impresora se cortó a mitad del papel: mira si salió entero.',
+    ]);
+  });
+});
+
+describe('the lettered test', () => {
+  const inSpanish = (key: string, named: Record<string, unknown> = {}) => i18n.global.t(key, named, { locale: 'es' });
+
+  it('asks which line shows the € right, letter by letter, in both languages', () => {
+    expect([t('printing.modal.probe.question'), inSpanish('printing.modal.probe.question')]).toEqual([
+      'Which line shows € correctly?',
+      '¿Qué línea muestra bien el €?',
+    ]);
+    expect([t('printing.modal.probe.line', { label: 'D' }), inSpanish('printing.modal.probe.line', { label: 'D' })]).toEqual([
+      'Line D',
+      'Línea D',
+    ]);
+    expect([t('printing.modal.probe.none'), inSpanish('printing.modal.probe.none')]).toEqual(['None of them', 'Ninguna']);
   });
 });
 
@@ -175,6 +216,13 @@ describe('a printer', () => {
 describe('tones', () => {
   it('give each state and status its colour', () => {
     expect(STATE_TONE).toEqual({ ready: 'success', waiting: 'warning', failing: 'danger', inactive: 'neutral' });
-    expect(JOB_TONE).toEqual({ pending: 'warning', sent: 'info', done: 'success', failed: 'danger', cancelled: 'neutral' });
+    expect(JOB_TONE).toEqual({
+      pending: 'warning',
+      sent: 'info',
+      done: 'success',
+      failed: 'danger',
+      unknown: 'warning',
+      cancelled: 'neutral',
+    });
   });
 });

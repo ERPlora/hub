@@ -131,16 +131,22 @@ def test_two_devices_never_take_the_same_job():
     assert claim(till, device="B") is None
 
 
-def test_a_job_with_no_answer_goes_back_after_its_lease_and_fails_after_five_hand_outs():
+def test_a_job_with_no_answer_past_its_lease_is_unknown_and_never_handed_out_again():
+    """The hub cannot know whether the paper came out: a person decides (PRINTING-F14), the queue never sends it again."""
     till = printer("Till")
     queued = enqueue().job
-    for attempt in range(1, 6):
-        taken = claim(till)
-        assert (taken.id, taken.attempts) == (queued.id, attempt)
-        expire(queued.id)
+    claim(till)
+    expire(queued.id)
     assert claim(till) is None
-    failed = PrintJob.objects.get(pk=queued.id)
-    assert (failed.status, failed.attempts, failed.last_error) == ("failed", 5, "No answer from the device.")
+    unknown = PrintJob.objects.get(pk=queued.id)
+    assert (unknown.status, unknown.attempts, unknown.leased_until, unknown.last_error) == (
+        "unknown",
+        1,
+        None,
+        "No answer from the device.",
+    )
+    assert events("printing.job.outcome_unknown") == [{"id": str(queued.id)}]
+    assert claim(till) is None
 
 
 def test_the_device_confirms_the_paper_once_and_the_document_is_let_go():
@@ -160,17 +166,48 @@ def test_the_device_confirms_the_paper_once_and_the_document_is_let_go():
 
 
 def test_a_late_confirmation_of_the_same_device_is_taken_never_printed_twice():
-    # A slow printer with copies passes the 90 s; another claim puts the job back in the queue; the paper
-    # did come out: the device's «done» is taken from the queue too.
+    # A slow printer with copies passes the 90 s; another claim leaves the job unknown; the paper did come out: the
+    # device's «done» closes it.
     till = printer("Till")
     queued = enqueue().job
     claim(till)
     expire(queued.id)
     claim(printer("Kitchen", usage="kitchen", address="10.0.0.2"))  # reclaims the expired lease
-    assert PrintJob.objects.get(pk=queued.id).status == "pending"
+    assert PrintJob.objects.get(pk=queued.id).status == "unknown"
     ack = done(queued.id)
     assert (ack.confirmed, ack.job.status) == (True, "done")
+    assert PrintJob.objects.get(pk=queued.id).document == {}
+    assert len(events("printing.job.printed")) == 1
     assert claim(till) is None
+
+
+def test_a_failure_with_the_paper_partly_sent_leaves_the_job_unknown_and_never_hands_it_out_again():
+    """The printer cut off with part of the job already written: nobody knows whether it came out (PRINTING-F18)."""
+    till = printer("Till")
+    queued = enqueue().job
+    claim(till)
+    ack = failure(queued.id, "print_outcome_unknown", delivery="unknown")
+    assert (ack.confirmed, ack.job.status, ack.job.attempts, ack.job.last_error) == (
+        True,
+        "unknown",
+        1,
+        "print_outcome_unknown",
+    )
+    stored = Printer.objects.get(pk=till.id)
+    assert (stored.last_error, stored.last_failed_at is not None) == ("print_outcome_unknown", True)
+    assert events("printing.job.outcome_unknown") == [{"id": str(queued.id)}]
+    assert events("printing.job.failed") == []
+    assert claim(till) is None
+    # Its document stays, to print it again if the person says so.
+    assert PrintJob.objects.get(pk=queued.id).document == STAMPED
+    assert failure(queued.id, "late", delivery="unknown").confirmed is False
+
+
+def test_a_failure_with_nothing_sent_says_so_by_default():
+    till = printer("Till")
+    queued = enqueue().job
+    claim(till)
+    assert failure(queued.id, delivery="not_sent").job.status == "pending"
 
 
 def test_a_confirmation_from_another_device_or_an_attempt_never_handed_out_is_refused():
@@ -301,7 +338,7 @@ def test_printing_from_a_new_device_on_no_active_printer_pairs_nothing_and_chang
 
 def test_a_retired_device_confirms_and_fails_nothing_it_still_holds():
     # Retiring a device is a decision (a till lost or replaced): the job it had in hand is not confirmed nor failed
-    # from it any more, and goes back to the queue when its time to answer runs out.
+    # from it any more, and is left unknown when its time to answer runs out (it may have printed).
     till = printer("Till")
     device = register(till)
     queued = enqueue().job
@@ -314,4 +351,5 @@ def test_a_retired_device_confirms_and_fails_nothing_it_still_holds():
     assert PrintJob.objects.get(pk=queued.id).status == "sent"
     expire(queued.id)
     register(till, device=SPARE_ID, name="Spare")
-    assert take(till, device=SPARE_ID).id == queued.id, "back in the queue, the spare set up for Till takes it"
+    assert take(till, device=SPARE_ID) is None, "unknown: the spare set up for Till does not print it again by itself"
+    assert PrintJob.objects.get(pk=queued.id).status == "unknown"

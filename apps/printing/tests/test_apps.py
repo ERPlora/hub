@@ -111,6 +111,9 @@ COVERAGE = [E.PRINTER_UPDATED, *E.DEVICE_EVENTS]
 #: from a device that did not answer or that failed it, one moved off a printer), cancelled, and what decides who
 #: reaches its printer.
 UNATTENDED = [E.JOB_QUEUED, E.JOB_FAILED, E.JOB_CANCELLED, E.PRINTER_UPDATED, *E.DEVICE_EVENTS]
+#: What changes how many jobs of a function nobody knows whether they came out: one left unknown, and one printed again,
+#: cancelled, confirmed late by its device or forgotten by the prune.
+UNKNOWN = [E.JOB_OUTCOME_UNKNOWN, E.JOB_RETRIED, E.JOB_CANCELLED, E.JOB_PRINTED, E.JOB_PRUNED]
 
 
 def test_the_homes_step_is_set_up_your_printer_done_once_a_device_prints_the_receipts():
@@ -170,11 +173,22 @@ def test_the_step_is_refreshed_on_what_changes_who_prints_the_receipts():
 FUNCTIONS = [("receipt", "Receipt", "Recibo"), ("kitchen", "Kitchen", "Cocina"), ("bar", "Bar", "Barra"), ("label", "Label", "Etiqueta")]
 
 
+def counters_of(prefix: str) -> list[BellCounter]:
+    return [counter for counter in config().bell if counter.key.startswith(prefix)]
+
+
+def test_the_bell_has_a_row_per_function_for_nobody_printing_and_for_the_paper_to_check():
+    assert [counter.key for counter in config().bell] == [
+        *(f"stalled_{usage}" for usage, _english, _spanish in FUNCTIONS),
+        *(f"unknown_{usage}" for usage, _english, _spanish in FUNCTIONS),
+    ]
+
+
 def test_the_bell_says_which_function_nobody_is_printing_one_row_each():
     """One row per function (the kitchen and the bar are two places to go), named as Printing names them, never by
     their internal key, to everybody with Printing (who stands at the counter can switch the till on), leading to the
     printers' state by function."""
-    counters = config().bell
+    counters = counters_of("stalled_")
     assert all(isinstance(counter, BellCounter) for counter in counters)
     assert [
         (counter.key, counter.operation, dict(counter.params), counter.route, str(counter.label), counter.icon, counter.permission)
@@ -194,11 +208,51 @@ def test_the_bell_says_which_function_nobody_is_printing_one_row_each():
     assert all(list(counter.refresh_on) == UNATTENDED for counter in counters)
 
 
+def test_the_bell_says_which_function_has_paper_to_check_urgent_for_the_kitchen_and_the_bar():
+    """A job nobody knows whether it came out (PRINTING-F14): to everybody with Printing, at once, leading to the queue
+    where a person prints it again or cancels it. A kitchen or bar order that never came out is a dish nobody makes."""
+    counters = counters_of("unknown_")
+    assert [
+        (counter.operation, dict(counter.params), counter.route, counter.icon, counter.permission, counter.severity)
+        for counter in counters
+    ] == [
+        (
+            "printing.job.count_unknown",
+            {"usage": usage},
+            "/printing/jobs",
+            "lucide:receipt",
+            "printing.view_settings",
+            "danger" if usage in ("kitchen", "bar") else "warning",
+        )
+        for usage, _english, _spanish in FUNCTIONS
+    ]
+    assert all(list(counter.refresh_on) == UNKNOWN for counter in counters)
+    assert "count" in registry["printing.job.count_unknown"].output.model_fields
+    with translation.override("en"):
+        english = [(str(c.label), str(c.title % {"count": 2, "label": "L"}), str(c.body % {"count": 2})) for c in counters]
+        action = str(counters[0].action_label)
+    with translation.override("es"):
+        spanish = [(str(c.label), str(c.title % {"count": 1, "label": "L"}), str(c.body % {"count": 1})) for c in counters]
+        accion = str(counters[0].action_label)
+    assert english[1] == (
+        "Check the paper of “Kitchen”",
+        "L: 2 jobs may not have printed",
+        "Nobody knows whether they came out: check the printer, then print them again or discard them in the queue.",
+    )
+    assert spanish[1] == (
+        "Revisa el papel de «Cocina»",
+        "L: 1 trabajo puede no haber salido",
+        "No se sabe si salió: mira la impresora y, en la cola, vuelve a imprimirlo o descártalo.",
+    )
+    assert [label for label, _title, _body in spanish] == [f"Revisa el papel de «{es}»" for _usage, _en, es in FUNCTIONS]
+    assert (action, accion) == ("See the queue", "Ver la cola")
+
+
 def test_the_bell_reads_the_clock_every_30_seconds_for_each_function():
     """A job starts counting once it has waited a minute, and a device stops counting 90 s after its last news: the
-    number moves with no event, so the bell reads it again every 30 s."""
+    number moves with no event, so the bell reads it again every 30 s. An unknown job stays so until somebody acts:
+    no clock."""
     assert config().bell_refresh_every == {f"stalled_{usage}": 30 for usage, _english, _spanish in FUNCTIONS}
-    assert set(config().bell_refresh_every) == {counter.key for counter in config().bell}
 
 
 def test_the_devices_presence_is_printings_own_command_and_base_checks_it_clean():
@@ -214,7 +268,7 @@ def test_the_devices_presence_is_printings_own_command_and_base_checks_it_clean(
 
 def test_the_bell_rows_say_the_old_words_in_spanish():
     with translation.override("es"):
-        labels = [str(counter.label) for counter in config().bell]
+        labels = [str(counter.label) for counter in counters_of("stalled_")]
     assert labels == [f"Nadie está imprimiendo «{spanish}»" for _usage, _english, spanish in FUNCTIONS]
 
 
@@ -261,3 +315,10 @@ TASK_VIDEOS = [
 @pytest.mark.parametrize("language", ["es", "en"])
 def test_each_task_of_the_help_window_shows_its_short_videos_in_the_person_s_language(language):
     assert help_videos.shown("printing", language) == help_videos.by_task(TASK_VIDEOS, language)
+
+
+def test_what_reached_the_printer_is_said_in_words_on_the_assistants_card():
+    """``delivery`` of printing.job.fail is no field of a model: the app names its values (``choices``)."""
+    with translation.override("es"):
+        labels = {value: str(label) for value, label in config().choices["delivery"]}
+    assert labels == {"not_sent": "No llegó nada a la impresora", "unknown": "Llegó una parte a la impresora"}
