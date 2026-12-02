@@ -3,8 +3,9 @@
 // queue's summary by role (PRINTING-F01) and the business's printers, live, by name (PRINTING-F03, F04,
 // F19) — Name, Role, Connection, Address, Paper, Status (with the last error) and Active —, list or cards.
 // Whoever manages the settings adds one («Add printer»), edits it and deactivates or activates it (a printer
-// is never deleted: the queue names it); whoever prints sends it a test page (PRINTING-F05), active ones only.
-// Every change comes back through the stream by itself.
+// is never deleted: the queue names it); whoever prints sends it a test page (PRINTING-F05) and tests the cash
+// drawer on it (PRINTING-F23, never on the computer's own printer), active ones only. Every change comes back
+// through the stream by itself.
 import { DataTable, type DataTableAction, type DataTableColumn, EmptyState, InlineFeedback, StatusPill } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, toastError, toastSuccess, useSession, useSurface } from '@erplora/ui/shell';
@@ -40,7 +41,22 @@ const now = useNow();
 
 const list = useLive('printing.printer.list', { limit: 100 });
 const update = useCommand('printing.printer.update');
-const test = useCommand('printing.printer.test');
+
+/** The two tests a printer takes from its row: the test page and the cash drawer. */
+type TestKind = 'test' | 'testDrawer';
+const TESTS = {
+  test: { command: useCommand('printing.printer.test'), icon: 'lucide:receipt', done: 'printing.printers.tested', failed: 'printing.printers.testFailed' },
+  testDrawer: {
+    command: useCommand('printing.printer.test_drawer'),
+    icon: 'material-symbols:point-of-sale',
+    done: 'printing.printers.drawerTested',
+    failed: 'printing.printers.testDrawerFailed',
+  },
+} as const;
+const TEST_KINDS: readonly TestKind[] = ['test', 'testDrawer'];
+
+/** An active printer takes both; the computer's own printer has no drawer. */
+const takesTest = (kind: TestKind, row: PrinterOut): boolean => row.is_active && (kind === 'test' || row.kind !== 'system');
 
 const rows = computed(() => list.data.value?.rows ?? []);
 const { blocked, tableError } = useListBlock(list, () => t('printing.printers.loadError'));
@@ -62,15 +78,13 @@ const columns = computed<DataTableColumn<PrinterOut>[]>(() => [
 const actions = computed<DataTableAction<PrinterOut>[]>(() => [
   ...(canManage.value ? [{ id: 'edit', label: t('printing.printers.actions.edit'), icon: 'create-outline' }] : []),
   ...(canPrint.value
-    ? [
-        {
-          id: 'test',
-          label: t('printing.printers.actions.test'),
-          icon: 'lucide:receipt',
-          hidden: (row: PrinterOut) => !row.is_active,
-          loading: (row: PrinterOut) => testing.value === row.id,
-        },
-      ]
+    ? TEST_KINDS.map((kind) => ({
+        id: kind,
+        label: t(`printing.printers.actions.${kind}`),
+        icon: TESTS[kind].icon,
+        hidden: (row: PrinterOut) => !takesTest(kind, row),
+        loading: (row: PrinterOut) => testing.value === `${kind}:${row.id}`,
+      }))
     : []),
   ...(canManage.value
     ? [
@@ -90,6 +104,7 @@ const target = shallowRef<PrinterOut | null>(null);
 const discovering = shallowRef(false);
 const draft = shallowRef<PrinterDraft | null>(null);
 const known = computed(() => rows.value.map((row) => row.target));
+/** The test on its way, `<kind>:<printer id>`: one at a time. */
 const testing = shallowRef<string | null>(null);
 const toggling = shallowRef<string | null>(null);
 
@@ -100,13 +115,14 @@ function add(from: PrinterDraft | null = null): void {
   editing.value = true;
 }
 
-async function sendTest(row: PrinterOut): Promise<void> {
-  testing.value = row.id;
+async function sendTest(kind: TestKind, row: PrinterOut): Promise<void> {
+  const { command, done, failed } = TESTS[kind];
+  testing.value = `${kind}:${row.id}`;
   try {
-    await test.run({ printer_id: row.id });
-    toastSuccess(t('printing.printers.tested', { name: row.name }));
+    await command.run({ printer_id: row.id });
+    toastSuccess(t(done, { name: row.name }));
   } catch {
-    toastError(refusal(test.error.value, t('printing.printers.testFailed'))?.message ?? t('printing.printers.testFailed'));
+    toastError(refusal(command.error.value, t(failed))?.message ?? t(failed));
   } finally {
     testing.value = null;
   }
@@ -129,8 +145,9 @@ function onAction({ actionId, row }: { actionId: string; row: PrinterOut }): voi
     target.value = row;
     draft.value = null;
     editing.value = true;
-  } else if (actionId === 'test' && canPrint.value && row.is_active && !testing.value) void sendTest(row);
-  else if (actionId === 'toggle' && canManage.value && !toggling.value) void toggle(row);
+  } else if ((actionId === 'test' || actionId === 'testDrawer') && canPrint.value && takesTest(actionId, row) && !testing.value) {
+    void sendTest(actionId, row);
+  } else if (actionId === 'toggle' && canManage.value && !toggling.value) void toggle(row);
 }
 </script>
 
