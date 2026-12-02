@@ -5,6 +5,8 @@
 {{ document }} {{ invoice.number }}
 {% translate "Date" %}: {{ issue_date }}
 {% if due_date %}{% translate "Due date" context "invoice" %}: {{ due_date }}
+{% endif %}{% if invoice.payment_method %}{% translate "Payment method" context "invoice" %}: {{ invoice.payment_method }}
+{% endif %}{% if payment_iban %}{% translate "IBAN" %}: {{ payment_iban }}
 {% endif %}{% if payable %}{% translate "Amount due" context "invoice" %}{% else %}{% translate "Total" context "invoice email" %}{% endif %}: {{ amount }}
 
 {% translate "If you have any questions, just reply to this email." %}

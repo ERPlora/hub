@@ -33,6 +33,8 @@ const INVOICE = {
   withholding_rate: null,
   withholding_amount: 0,
   payable_amount: 2420,
+  payment_method: '',
+  payment_iban: '',
   currency: 'EUR',
   currency_decimals: 2,
   tax_breakdown: [{ tax: 'vat', regime: '01', qualification: 'subject', exempt_reason: '', rate: '21.00', surcharge_rate: '0.00', base: 2000, quota: 420, surcharge_quota: 0 }],
@@ -98,6 +100,21 @@ describe('InvoicePaper', () => {
     const es = await setup({ invoice: due }, 'es');
     expect(es.text('invoice-paper-due-date')).toBe('13/11/2026');
     expect(es.find('invoice-paper-due-date').element.previousElementSibling?.textContent).toBe('Vencimiento');
+  });
+
+  it('prints how it is paid after its due date, only what it says', async () => {
+    expect((await setup()).find('invoice-paper-payment-method').exists()).toBe(false);
+    expect((await setup()).find('invoice-paper-payment-iban').exists()).toBe(false);
+    const paid = { ...INVOICE, due_date: '2026-11-13', payment_method: 'Bank transfer', payment_iban: 'ES91 2100 0418 4502 0005 1332' };
+    const s = await setup({ invoice: paid });
+    const label = (testid: string) => s.find(testid).element.previousElementSibling?.textContent;
+    expect([s.text('invoice-paper-payment-method'), label('invoice-paper-payment-method')]).toEqual(['Bank transfer', 'Payment method']);
+    expect([s.text('invoice-paper-payment-iban'), label('invoice-paper-payment-iban')]).toEqual(['ES91 2100 0418 4502 0005 1332', 'IBAN']);
+    expect(label('invoice-paper-payment-method')).not.toBe(label('invoice-paper-due-date'));
+    expect(s.find('invoice-paper-due-date').element.nextElementSibling?.nextElementSibling?.textContent).toBe('Bank transfer');
+    const es = await setup({ invoice: { ...paid, payment_iban: '' } }, 'es');
+    expect(es.find('invoice-paper-payment-method').element.previousElementSibling?.textContent).toBe('Forma de pago');
+    expect(es.find('invoice-paper-payment-iban').exists()).toBe(false);
   });
 
   it('prints what is withheld and what is left to collect after its total, only if something is', async () => {

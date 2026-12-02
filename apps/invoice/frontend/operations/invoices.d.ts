@@ -3,6 +3,7 @@ import type { Page } from '../../../../frontend/sdk-types';
 import type { InvoiceDatesIn, InvoiceDueOut, InvoiceStatusFilter } from '../invoice-dates';
 import type { WithholdingIn, WithholdingOut } from '../invoice-withholding';
 import type { DocumentIssuerOut } from '../document-issuer';
+import type { PaymentDetailsIn, PaymentDetailsOut } from '../invoice-payment';
 import type { InvoiceRefIn, InvoiceSource, InvoiceStatus, InvoiceType, PageIn, RecipientIn, SortDir } from './fields';
 
 export interface InvoiceListIn extends PageIn {
@@ -85,7 +86,7 @@ export interface InvoiceRowOut extends InvoiceDueOut {
   can_substitute: boolean;
 }
 
-export interface InvoiceOut extends InvoiceRowOut, DocumentIssuerOut, WithholdingOut {
+export interface InvoiceOut extends InvoiceRowOut, DocumentIssuerOut, WithholdingOut, PaymentDetailsOut {
   series_id: string;
   sequence: number;
   operation_date: string;
@@ -161,7 +162,7 @@ export interface ManualLineIn {
   product_id?: string;
 }
 
-export interface InvoiceCreateIn extends RecipientIn, InvoiceDatesIn, WithholdingIn {
+export interface InvoiceCreateIn extends RecipientIn, InvoiceDatesIn, WithholdingIn, PaymentDetailsIn {
   series_id?: string;
   series_code?: string;
   notes?: string;

@@ -15,6 +15,7 @@ import { computed, ref, watch } from 'vue';
 
 import { countryOptions } from '../../../customer/frontend/components/CustomerSearch.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
+import PaymentDetailsForm from '../components/PaymentDetailsForm.vue';
 import { useLocale, useT } from '../composables/useT';
 import { refusal } from '../lib/refusal';
 import type { IssuerIn, IssuerOut } from '../operations/issuer';
@@ -215,6 +216,25 @@ async function submit(): Promise<void> {
           {{ $t('invoice.issuer.save') }}
         </ion-button>
       </form>
+      <section class="ion-margin-top">
+        <h2
+          class="invoice-issuer__title"
+          data-testid="invoice-payment-title"
+        >
+          {{ $t('invoice.payment.title') }}
+        </h2>
+        <p
+          class="invoice-issuer__intro"
+          data-testid="invoice-payment-intro"
+        >
+          {{ $t('invoice.payment.intro') }}
+        </p>
+        <PaymentDetailsForm
+          class="invoice-issuer__form"
+          :issuer="issuer"
+          :readonly="!canManage"
+        />
+      </section>
     </template>
   </AppPage>
 </template>

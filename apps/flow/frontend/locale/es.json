@@ -2233,6 +2233,7 @@
       "payment_date": "Fecha de pago",
       "payment_date_from": "Pago desde",
       "payment_date_to": "Pago hasta",
+      "payment_iban": "IBAN",
       "payment_id": "Pago",
       "payment_method": "Forma de pago",
       "payment_method_name": "Nombre de la forma de pago",
