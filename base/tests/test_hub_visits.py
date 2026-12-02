@@ -157,8 +157,9 @@ def test_a_minute_at_rest_costs_a_business_a_tenth_of_the_transactions_spent_loo
     hub_a, hub_b, worker_visits, monkeypatch
 ):
     """Two businesses at rest with every app on, the same minute: ``hub_b`` looked into on every tick of 5 s as before,
-    ``hub_a`` visited by the worker. The same tasks run in both, VeriFactu's queue among them; besides the
-    transaction of each task, the worker spends at least ten times fewer looking for work."""
+    ``hub_a`` visited by the worker. VeriFactu's queue runs in both; the tasks that run on demand (Automations') only in
+    ``hub_b``, where the minute of their cron came before anybody asked them, never in ``hub_a``, where they have
+    nothing to do. Besides the transaction of each task, the worker spends at least ten times fewer looking for work."""
     monkeypatch.setattr(scheduler, "_execute", lambda name, scope=None: None)
     with use_hub(fresh(hub_b)):
         scheduler.sync(BEFORE_A_MINUTE)
@@ -173,7 +174,8 @@ def test_a_minute_at_rest_costs_a_business_a_tenth_of_the_transactions_spent_loo
 
     before = counted[hubs.HUB_B_ALIAS] - counted[("tasks", hubs.HUB_B_ALIAS)]
     after = counted[hubs.HUB_A_ALIAS] - counted[("tasks", hubs.HUB_A_ALIAS)]
-    assert counted[("tasks", hubs.HUB_A_ALIAS)] == counted[("tasks", hubs.HUB_B_ALIAS)] >= 4
+    on_demand = sum(1 for task in scheduler.tasks() if task.pending is not None)
+    assert counted[("tasks", hubs.HUB_A_ALIAS)] + on_demand == counted[("tasks", hubs.HUB_B_ALIAS)] >= 4
     assert before >= 36 and after * 10 <= before, (before, after)
     with use_hub(fresh(hub_a)):
         queue = TaskSchedule.objects.get(app_label="verifactu", name="process_queue")

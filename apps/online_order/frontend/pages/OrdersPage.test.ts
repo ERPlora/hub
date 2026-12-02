@@ -1,6 +1,7 @@
-// Online orders → Orders (ONLINE_ORDER-F05): the orders of the tables without an open check, oldest first and
-// live, each with its table, what it orders, its total and when it came. «Accept» puts it into its table's check and
-// sends it to the kitchen; «Reject» asks first. Whoever may only see them decides nothing.
+// Online orders → Orders (ONLINE_ORDER-F05, F10): the orders of the tables without an open check and the pickup
+// orders, oldest first and live, each with its table (or its customer and pickup time), what it orders, its total and
+// when it came. «Accept» puts it into its table's check, or a pickup order into its takeaway check, and sends it to the
+// kitchen; «Reject» asks first. Whoever may only see them decides nothing.
 import type { DataTableAction } from '@erplora/ui/components';
 import { toastError, toastSuccess } from '@erplora/ui/shell';
 import { offeredRowActions, pressRowAction } from '@erplora/ui/testing/data-table';
@@ -214,13 +215,29 @@ describe('OrdersPage: a pickup order', () => {
     expect(customer).toBe('Ana García · +34600111222');
   });
 
-  it('can only be rejected for now, asking first by the customer’s name', async () => {
+  it('is rejected asking first by the customer’s name', async () => {
     confirm.mockResolvedValue(true);
     const s = await setup();
     await rejected(s, PICKUP);
-    expect(offeredRowActions(s.wrapper, 'ana')).toEqual(['reject']);
+    expect(offeredRowActions(s.wrapper, 'ana')).toEqual(['accept', 'reject']);
     expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ title: 'Reject Ana García’s pickup order?' }));
     expect(toastSuccess).toHaveBeenCalledWith('Ana García’s pickup order was rejected.');
+  });
+
+  it.each([
+    { locale: 'en', name: 'Ana García', toast: 'Ana García’s pickup order is on its way to the kitchen.' },
+    { locale: 'es', name: 'Ana García', toast: 'El encargo de Ana García va a cocina.' },
+    { locale: 'en', name: null, toast: 'The pickup order of a deleted customer is on its way to the kitchen.' },
+    { locale: 'es', name: null, toast: 'El encargo de un cliente borrado va a cocina.' },
+  ] as const)('«Accept» sends it to its takeaway check without asking, by the customer’s name ($locale, $name)', async (said) => {
+    const s = await setup({ locale: said.locale });
+    await s.show([{ ...PICKUP, customer_name: said.name }]);
+    s.answer(200, { id: 'ana', status: 'accepted' });
+    await pressRowAction(s.wrapper, 'ana', 'accept');
+    await flush();
+    expect(confirm).not.toHaveBeenCalled();
+    expect(s.sent()).toEqual([{ method: 'POST', path: ACCEPT, query: {}, body: { id: 'ana' } }]);
+    expect(toastSuccess).toHaveBeenCalledWith(said.toast);
   });
 
   it.each([

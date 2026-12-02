@@ -15,8 +15,9 @@ with their own database that have something to do are visited (``base.hub_visits
 a COMMIT, whose next task of an app on or next try of a delivery came, or not visited for a minute): its outbox relayed
 (``base.relay``: each new event to the reactions of the apps that listen to it, exactly once, in the scope of the hub
 that recorded it) and the tasks of its apps that are due run (``scheduler.run_due``: the VeriFactu queue every minute,
-and every other ``scheduled_tasks`` an app declares, each claimed with ``SKIP LOCKED``); a hub at rest is not entered
-between two of them. Control's own steps run in a pass of their own, only on the ticks ``base.control_pace`` says (a
+and every other ``scheduled_tasks`` an app declares, each claimed with ``SKIP LOCKED``; one that runs on demand, such as
+Automations', only when its app has work for it, worked out again at the end of each visit by ``scheduler.refresh``); a
+hub at rest is not entered between two of them. Control's own steps run in a pass of their own, only on the ticks ``base.control_pace`` says (a
 notice on the platform's channel, a time control keeps, a pass that worked or failed, or its look every minute), and
 nothing is sent to control's database between two: its own outbox (the registry's and the demos' events, which no app
 hears), the list of hubs the visits serve, and the steps below. A pass that fails (the database went away) is logged and

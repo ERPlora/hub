@@ -749,7 +749,8 @@ Estado: hecho
 Actor: la plataforma
 Pantalla: ninguna (se ve en Historial)
 Pasos:
-1. Cada minuto, la plataforma mira las automatizaciones encendidas con horario o fecha.
+1. La plataforma sabe a qué hora le toca a la primera automatización encendida con horario o fecha, y entra
+   en el negocio en ese minuto; mientras ninguna espera su hora, no entra por ellas.
 2. Las que han llegado a su hora (en la hora del negocio) arrancan una vez y hacen sus pasos.
 3. La siguiente hora del horario se cuenta desde ahora; una fecha arranca una sola vez.
 Entra: los horarios y las fechas de las automatizaciones encendidas.
@@ -765,7 +766,8 @@ Estado: hecho
 Actor: la plataforma
 Pantalla: ninguna (se ve en Historial)
 Pasos:
-1. Cada minuto, la plataforma mira las ejecuciones que esperaban («Esperar»).
+1. La plataforma sabe cuándo acaba la primera espera («Esperar») y entra en el negocio en ese minuto;
+   mientras ninguna ejecución espera, no entra por ellas.
 2. Las que han terminado su espera siguen por el paso siguiente, con la versión de la automatización
    con la que empezaron.
 Entra: las ejecuciones que esperan y la hora a la que despiertan.
@@ -980,7 +982,8 @@ Estado: hecho
 Actor: sistema
 Pantalla: ninguna
 Pasos:
-1. Cada minuto el Hub repasa las preguntas cuyo plazo ha vencido.
+1. El Hub sabe cuándo vence el plazo de la primera pregunta sin contestar y, en ese minuto, repasa las
+   que han vencido; mientras ninguna espera respuesta, no hace nada.
 2. Las cierra como caducadas y hace lo que dice su paso: contarlo como un no (lo que haga un no), parar o
    seguir con los pasos siguientes.
 Entra: las preguntas que esperan, con su plazo.
@@ -1696,7 +1699,7 @@ Los avisos llevan ids, nunca nombres ni contenidos.
   decide una `pending` dentro de plazo de una ejecución `asking`; quién contesta lo dice su permiso
   (`ROLE_PERMISSION`: '' → `flow.manage`, `manager` → `flow.answer_manager`, `employee` → `flow.answer`, y
   `flow.manage` siempre). El rechazo de una automatización en pausa sale en el idioma de quien contesta
-  (flows#166). `flow.question.expire_due` (cada minuto) toma las ejecuciones `asking` vencidas con `SKIP
+  (flows#166). `flow.question.expire_due` (por demanda, ver «Dónde corre») toma las ejecuciones `asking` vencidas con `SKIP
   LOCKED` y luego su pregunta; nunca coge la automatización, así que no se cruza con quien contesta. Un paso
   posterior lee `steps.<id>.approved`, `.expired`, `.note` y `.answered_by`. Borrar la automatización cancela
   sus ejecuciones `asking` y sus preguntas. Este paso no pide permiso: no hace nada fuera de la app.
@@ -1715,9 +1718,18 @@ Los avisos llevan ids, nunca nombres ni contenidos.
   real (`tests/test_relay.py`: una pasada del worker entrega el aviso de Clientes, la segunda no repite nada, y
   un aviso del negocio B arranca su ejecución en B y solo B lo oye).
 - **Dónde corre** (hub#602): el worker (`run_worker`) entra en cada negocio que sirve,
-  en su BD y en su propio ámbito (`base.hub_visits`: `use_hub` y `Scope("host", slug)`), y allí corre cada minuto
-  las dos tareas programadas (`fire_due`, `resume_due`) como el sistema: solo ve las automatizaciones de ese negocio
-  (FLOW-F22 y F23). `WORKER_SCOPE_SLUG` solo queda para `base.scheduler.run_due` sin ámbito, el de los tests que
+  en su BD y en su propio ámbito (`base.hub_visits`: `use_hub` y `Scope("host", slug)`), y allí corre las tres
+  tareas programadas por demanda (`fire_due`, `resume_due` y `expire_questions`) como el sistema: solo ve las
+  automatizaciones de ese negocio (FLOW-F22, F23 y F30). Cada una declara en `apps.py` su `pending`, una lectura de
+  `queries/scheduled_pending.py` que dice la primera hora a la que tiene trabajo, sacada de las mismas filas que toma
+  la tarea: `flow.schedule.next_fire` (el menor `next_fire_at` de las automatizaciones encendidas, sin borrar, con
+  horario o fecha; el mismo filtro, `scheduled_flows`, que usa `fire_due`), `flow.run.next_resume` (el menor
+  `resume_at` de las ejecuciones `waiting` y `calling`: el fin de una espera o del plazo de una llamada) y
+  `flow.question.next_expiry` (el menor `resume_at` de las `asking`, que es el plazo de su pregunta). Sin nada, ninguna
+  tiene próxima hora y el worker no entra por ellas; con algo, corren en el primer minuto de su cron desde esa hora
+  (`base.scheduler`). La hora se rehace al terminar cada ejecución y al final de cada visita: lo que deja trabajo
+  (guardar o encender una automatización con horario, aparcar una ejecución, hacer una pregunta) graba su evento, y
+  su aviso trae la visita. `prune` sigue en su hora fija. `WORKER_SCOPE_SLUG` solo queda para `base.scheduler.run_due` sin ámbito, el de los tests que
   llaman a una tarea directamente; una operación con el ámbito de otro negocio dentro de `use_hub` se rechaza (`HubContextMismatch`). El worker
   reparte además el outbox de cada negocio en cada tick (5 s, `base/relay.py`):
   entrega a `flow` los avisos de las demás apps y sus propios `flow.run.parked`

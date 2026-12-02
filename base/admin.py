@@ -110,7 +110,8 @@ class HubAdmin(ReadOnlyAdmin):
 class TaskScheduleAdmin(admin.ModelAdmin):
     """The apps' scheduled tasks (``base.scheduler``): the apps declare them and the worker writes them when it
     starts, so none is added here and the declaration is read-only; ``next_run`` can be brought forward (the
-    task runs on the worker's next tick once it has come)."""
+    task runs on the worker's next tick once it has come). One that runs on demand takes its time from its app again
+    at the end of every visit to the business: a time brought forward stands only until then."""
 
     list_display = ("app_label", "name", "operation", "cron", "next_run", "last_run")
     list_filter = ("app_label",)
