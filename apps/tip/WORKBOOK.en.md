@@ -92,12 +92,13 @@ Tips opens from the **Tips** menu. Whoever manages has **Tips**, **Distribution*
 also **My tips**; whoever cannot manage sees only **My tips**.
 
 ### "Tip" step in the Charge
-<!-- from WORKBOOK.md sha256:9dc63c745f90 -->
+<!-- from WORKBOOK.md sha256:e3005d74deea -->
 Inside the Sales **Charge** sheet (SALE-F39), only with tips turned on: the "Tip" row with
 the three suggestions of the chosen payment method ("3 %", "5 %", "10 %", each with its amount below),
 "Other amount" and "No tip"; the one marked by default is "No tip". Below, "For <name>": whoever
-serves the check, who the tip goes to, or "Unassigned" if they have no record in Staff. In cash, when what is tendered exceeds the total, the "Keep the change" button. With a tip
-set, "+ <tip> tip" shows below the big amount.
+serves the check, who the tip goes to, or "Unassigned" if they have no record in Staff. In cash, the "Keep the change" button, which can be pressed when what is tendered exceeds the total. With a tip
+set, "+ <tip> tip" shows below the big amount. When splitting the payment, the row is that of the payment being
+taken, and each payment taken says its own.
 
 ### Tips
 <!-- from WORKBOOK.md sha256:328f530e757a -->
@@ -147,14 +148,14 @@ an amount), which one comes marked, "Allow other amount" and "Save".
 | No permission | What they cannot do does not show; if they get there another way, "You do not have permission". |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:f1ffc13b3b6f -->
+<!-- from WORKBOOK.md sha256:31ff0f57ddcf -->
 
 | ID | Flow | Vertical | Status |
 |---|---|---|---|
 | TIP-F01 | Set up tips | common | done |
-| TIP-F02 | Suggest the tip when charging | common | partial — the tip of each payment when splitting is missing |
+| TIP-F02 | Suggest the tip when charging | common | done |
 | TIP-F03 | Record a card tip | common | done |
-| TIP-F04 | Record a cash tip | common | partial — "Keep the change" at the Charge is missing |
+| TIP-F04 | Record a cash tip | common | done |
 | TIP-F05 | Put a tip with no ticket into the pool | restaurant | done |
 | TIP-F06 | Adjust or void a tip | common | done |
 | TIP-F07 | Declare the shift's cash tips | restaurant | partial — its button on the Tips screen is missing |
@@ -190,10 +191,8 @@ the screen shows locked with "You do not have permission to change these setting
 Involved: SALE-F37
 
 ### TIP-F02 Suggest the tip when charging
-<!-- from WORKBOOK.md sha256:0f558dfd2955 -->
-Status: partial — the Charge sheet shows the "Tip" row with the payment method's suggestions and who it is for, charges
-the tip with the sale in a charge with a single payment method and records it with its sale, only once even if it is
-retried; the tip of each payment when splitting the charge, which today is charged with no tip, is missing (hub#1500)
+<!-- from WORKBOOK.md sha256:6061bb5affbe -->
+Status: done
 Vertical: common
 Actor: employee, manager
 Screen: Charge
@@ -208,11 +207,15 @@ Steps:
 3. Tap the one the customer says, or "Other amount" and type the amount, or "No tip". Changing the payment method
    changes the suggestions and keeps the chosen one if it is an amount.
 4. The big amount becomes "<total> + <tip> tip" and the button, "Charge <total + tip>".
-5. Charge as always (SALE-F01, F02): by card, TIP-F03; in cash, TIP-F04. With "Split the payment"
-   (SALE-F03), the row shows for each payment and each one carries its own tip.
+5. Charge as always (SALE-F01, F02): by card, TIP-F03; in cash, TIP-F04.
+6. With "Split the payment" (SALE-F03), the row is that of the payment being taken: its suggestions are worked out on
+   that payment's amount and its payment method. "Add this payment" takes the chosen tip with it and the row opens again
+   as at the start for the next one. Each payment taken says its own ("+ €0.75 tip") and "Remaining" counts only the
+   sale.
 In: the check's total, the payment method and whoever serves (SALE-F16).
 Out: the sale, the same as without a tip, and the tip saved with its sale, its payment method, its amount and the
-person it belongs to (announces: `tip.tip.added`).
+person it belongs to (announces: `tip.tip.added`); when splitting, one tip for each payment that carries one, with that
+payment's method.
 If it fails: a negative or unreadable amount is said below its field and it does not charge. If the sale is charged
 and the tip is not saved (the network drops), the sheet says "The sale is charged, but the tip has not been
 saved." with "Retry"; the retry does not duplicate it, and it can also be recorded afterwards (TIP-F03, TIP-F04).
@@ -239,25 +242,25 @@ If it fails: recording it on a voided or fully refunded sale, "That sale is void
 Involved: CASH_REGISTER-F18
 
 ### TIP-F04 Record a cash tip
-<!-- from WORKBOOK.md sha256:48b211427721 -->
-Status: partial — a cash tip is recorded at the Charge (what is tendered covers the bill and the tip, and the change
-takes both off) and, on its sale, on the Tips screen, and goes into the drawer; at the Charge, "Keep the change" and its
-own notice when what is tendered does not cover the total and the tip are missing (hub#1500)
+<!-- from WORKBOOK.md sha256:303847e66240 -->
+Status: done
 Vertical: common
 Actor: employee, manager, assistant
 Screen: Charge, Tips
 Steps:
 1. In the cash charge with a tip, what is tendered has to cover the total plus the tip; the change is what is
    tendered minus both.
-2. Or, with no tip chosen, enter what is tendered: if there is some left over, "Keep the change" shows. Press it if
-   the customer leaves the change: the tip is the change and the change stays at 0.
+2. Or enter what is tendered: in cash, the "Tip" row has "Keep the change" from the moment it opens (so the keypad
+   does not move), and it can be pressed as soon as what is tendered leaves change. Press it if the customer leaves the
+   change: the tip is all that is left over the total and the change stays at 0. When splitting the payment, it applies
+   to the cash payment being taken.
 3. After the charge, in **Tips**, **+** "Record tip", the sale, "Cash" and the amount.
 In: the sale, what is tendered and the tip.
 Out: the cash tip, which goes into the drawer: in the open cash session it shows as "Tips in cash" and raises
 the expected cash (CASH_REGISTER-F18).
 If it fails: with "Turn on the cash register" on and the cash register closed, "The cash register is closed: open a
-cash session to record a cash tip."; when what is tendered does not cover the total plus the tip, "The amount
-tendered does not cover the total and the tip".
+cash session to record a cash tip."; what is tendered that does not cover the total plus the tip does not charge, and
+over the keypad it says "The amount tendered does not cover the total + €0.50 tip".
 Involved: SALE-F01, CASH_REGISTER-F18
 
 ### TIP-F05 Put a tip with no ticket into the pool

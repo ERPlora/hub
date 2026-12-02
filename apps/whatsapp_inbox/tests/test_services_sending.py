@@ -84,6 +84,15 @@ def test_the_same_key_twice_is_one_message_and_leaves_once(delivered):
     assert Message.objects.filter(direction="outbound").count() == 1
 
 
+@respx.mock
+def test_a_markdown_bold_written_by_the_hub_s_assistant_leaves_as_whatsapp_s_bold(delivered):
+    c = ready()
+    route = answering()
+    out = delivered(lambda: send({"id": str(c.id), "text": "Tu cita sigue en pie: **mañana a las 10**."}))
+    assert json.loads(route.calls.last.request.content)["text"] == "Tu cita sigue en pie: *mañana a las 10*."
+    assert stored(out).body == "Tu cita sigue en pie: *mañana a las 10*."
+
+
 def test_the_key_is_required_so_a_retry_of_the_assistant_never_sends_twice():
     c = ready()
     with pytest.raises(pydantic.ValidationError):

@@ -107,9 +107,8 @@ test('TIP-F02: the Charge sheet proposes the tips of the payment method for whoe
   await sheet.locator(`[data-testid=sale-checkout-method-${card.id}]`).click();
 
   // The settings mark the second suggestion: 5 % of €10.00.
-  // Ionic hands aria-pressed to the native button inside each ion-button.
-  await expect(step.locator('[data-testid=tip-step-suggestion-1] button')).toHaveAttribute('aria-pressed', 'true');
-  await expect(step.locator('[data-testid=tip-step-none] button')).toHaveAttribute('aria-pressed', 'false');
+  await expect(step.locator('[data-testid=tip-step-suggestion-1]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(step.locator('[data-testid=tip-step-none]')).toHaveAttribute('aria-pressed', 'false');
   await expect(step.locator('[data-testid=tip-step-suggestion-1]')).toContainText(/0[.,]50/);
   await expect(step.locator('[data-testid=tip-step-none]')).toBeVisible();
   await expect(step.locator('[data-testid=tip-step-for]')).toHaveText(new RegExp(`^(For|Para) ${bea.full_name}$`));

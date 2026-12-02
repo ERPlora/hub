@@ -82,13 +82,13 @@ it, change its status or leave an internal note. Above the list, the warnings ab
 messages.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:271a055ccbf7 -->
+<!-- from WORKBOOK.md sha256:934f47a73f68 -->
 Menu **WhatsApp inbox → Inbox** (title "WhatsApp inbox"). Every role sees it. Table with **Contact** (the card's
 name, or the WhatsApp one, or the number), **Phone**, **Status** (Open, Pending, Closed), **Assigned to**,
 **Unread** and **Last message** (the time if it is from today, "Yesterday", or the date, on the business's clock);
-search box "Filter contact or phone…"; filters **Status**, **Assigned to** (Me, Unassigned) and **Unread** behind
-**Filters**, next to the search box (on the phone they open in a sheet over the list) and with **Apply**; 50 per
-page; the most recent activity first. Row action **Open** (or tap the row): the conversation opens in a panel on top
+search box "Filter contact or phone…"; filters **Status**, **Assigned to** (Me, Unassigned), **Unread** and
+**Waiting for a reply** behind **Filters**, next to the search box (on the phone they open in a sheet over the list)
+and with **Apply**; 50 per page; the most recent activity first. Row action **Open** (or tap the row): the conversation opens in a panel on top
 of the list, which stays underneath. Whoever does not see the customers' contact details works the inbox the same
 (reads, answers, assigns and changes the status), but without the number: the table has no "Phone", the search box
 says "Filter contact…" and only looks at the names, the panel does not show the number, and whoever wrote without a
@@ -392,13 +392,15 @@ If it fails: if it does not arrive, the thread does not show it; the phone still
 Involved: erplora.com, the WhatsApp Business app on the phone
 
 ### WHATSAPP_INBOX-F09 See who is waiting for an answer
-<!-- from WORKBOOK.md sha256:f6b317b309c6 -->
+<!-- from WORKBOOK.md sha256:8eca0f29990e -->
 Status: done
 Actor: everyone
 Screen: Inbox
 Steps:
-1. In **Filters**, choose **Status: Open** and **Unread** and press **Apply**: the conversations whose last message
-   is the customer's are left.
+1. In **Filters**, choose **Waiting for a reply: Yes** and press **Apply**: the same customers the bell counts are
+   left, the open conversations whose last message is the customer's or marked "Needs attention", whether they were
+   opened or not. **Unread** is something else: opening a conversation leaves it read, but the customer is still
+   waiting until someone answers.
 2. The Hub's bell counts **WhatsApp customers waiting for an answer** ("3 WhatsApp customers waiting for an answer",
    with "Answer within 24 hours of their last message: after that, WhatsApp only lets you send an approved
    template.") and leads with "Answer the customers" to the **Inbox**; it also counts the
@@ -955,7 +957,7 @@ back, even if it keeps listing it until deleting it; a new one with the same nam
 Involved: erplora.com, Meta
 
 ### WHATSAPP_INBOX-F32 Answer from the inbox
-<!-- from WORKBOOK.md sha256:467f9e4f1b24 -->
+<!-- from WORKBOOK.md sha256:18600c2b5f75 -->
 Status: done
 Actor: employee, manager, administrator, owner
 Screen: Inbox
@@ -968,6 +970,9 @@ In: the text (up to 4096 characters) and a message key (the screen and the assis
 retrying).
 Out: the message saved in the queue and, after saving, handed to erplora.com; notices `whatsapp_inbox.message.sent`
 and, when erplora.com answers, `whatsapp_inbox.message.status_changed`.
+A text with Markdown's marks goes out with WhatsApp's, also the one the assistant or an automatic answer writes (F21,
+F22, F24, F25): the bold `**like this**` as `*like this*`, the strikethrough with one tilde on each side instead of two
+and a heading as a bold line. The bubble shows the text as the customer gets it.
 If it fails: if it cannot even be saved, the box keeps the text with the reason: more than 24 hours have passed since
 the customer's last message ("More than 24 hours have passed…"), or the number is not connected, the month is spent
 or the Hub does not reach erplora.com (the box says so before you write). If erplora.com refuses it (number blocked,
@@ -1108,11 +1113,11 @@ would tell whose it is. They answer by choosing the conversation. Sorting by the
 (FLOW-F12), so its notices and answers by WhatsApp keep reading the number.
 
 ### What it offers: reads (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:296bc2fdb552 -->
+<!-- from WORKBOOK.md sha256:d616aae560e4 -->
 
 | Operation | What it returns | Flows |
 |---|---|---|
-| `whatsapp_inbox.conversation.list` | Conversations, with search by contact or phone and filters by status, assignment, unread and card | F05, F09 |
+| `whatsapp_inbox.conversation.list` | Conversations, with search by contact or phone and filters by status, assignment, unread, who is waiting for an answer and card | F05, F09 |
 | `whatsapp_inbox.conversation.detail` | A conversation (by id, number or name) with its card, its assignment and whether the 24 h window is open | F05 |
 | `whatsapp_inbox.conversation.by_phone` | The conversation of an exact number (international format), or none: to notify from another app | F23, F26 |
 | `whatsapp_inbox.conversation.summary` | Open, unread and waiting for an answer, and whether the month's cap is spent | F09, F13 |

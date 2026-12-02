@@ -18,13 +18,14 @@ import { useRouter } from 'vue-router';
 import type { CustomerSnapshot } from '../../../../customer/frontend/components/CustomerSearch.vue';
 import { useCheckout } from '../../composables/checkout/useCheckout';
 import { useTender } from '../../composables/checkout/useTender';
+import { useMoneyText } from '../../composables/useMoneyText';
 import { useLocale, useT } from '../../composables/useT';
-import { type ChargeBlock, chargeBlock } from '../../lib/checkout/blocks';
+import { type ChargeBlock, chargeBlock, shortOfAdded } from '../../lib/checkout/blocks';
 import { chargeableMethods } from '../../lib/checkout/methods';
 import { recipientComplete, recipientFrom, recipientPayload } from '../../lib/checkout/recipient';
-import { type Added, NOTHING_ADDED, stepBlock, withAdded } from '../../lib/checkout/steps';
+import { type Added, addedAcross, NOTHING_ADDED, stepBlock } from '../../lib/checkout/steps';
 import { recipientIssue } from '../../lib/checkout/taxId';
-import { formatMoney, useBusinessMoney } from '../../lib/format';
+import { useBusinessMoney } from '../../lib/format';
 import type { PreviewIn } from '../../operations/checkout';
 import type { DocumentType } from '../../operations/fields';
 import type { SaleOut } from '../../operations/sales';
@@ -68,7 +69,7 @@ const locale = useLocale();
 const business = useBusinessMoney();
 const router = useRouter();
 const session = useSession();
-const money = (cents: number | null | undefined): string => formatMoney(cents, locale.value, business.value);
+const money = useMoneyText();
 
 // ── What the server says ──────────────────────────────────────────────────────────────────────
 const partial = computed(() => lineIds.value.length > 0);
@@ -117,20 +118,16 @@ const partialText = computed(() => {
   return t('sale.checkout.payingPart', { n: lineIds.value.length, total: money(wholeTotal) });
 });
 
-// ── What the steps of other apps add (SALE-F39) ───────────────────────────────────────────────
-/** What they add to this charge, charged with the sale on its one payment; a split charges the sale alone. */
+// ── What the person chooses and types, and what the steps of other apps add (SALE-F39) ─────────
+/** What the steps add to the payment being typed; each leg of a split takes it with it. */
 const added = shallowRef<Added>(NOTHING_ADDED);
-/** What the one payment charges: the sale and what the steps add. */
-const due = computed(() => (total.value === undefined ? undefined : total.value + added.value.amount));
+const tender = useTender({ total, methods, cashLimit, operationTotal, money: business, added });
+/** What is charged: the sale and what the steps add to its payments. */
+const due = computed(() => (total.value === undefined ? undefined : tender.due.value));
 const discount = computed(() => preview.data.value?.discount_amount ?? 0);
-const addedText = computed(() =>
-  added.value.amount > 0 ? t('sale.checkout.added', { amount: money(added.value.amount), label: added.value.label.toLocaleLowerCase(locale.value) }) : '',
-);
-
-// ── What the person chooses and types ─────────────────────────────────────────────────────────
-const tender = useTender({ total: due, methods, cashLimit, operationTotal, money: business });
-// The steps go away while splitting, and what they added with them.
-watch(tender.splitting, (splitting) => splitting && (added.value = NOTHING_ADDED));
+const wordsOf = (what: Added): string =>
+  what.amount > 0 ? t('sale.checkout.added', { amount: money(what.amount), label: what.label.toLocaleLowerCase(locale.value) }) : '';
+const addedText = computed(() => wordsOf(tender.splitting.value ? addedAcross(tender.legs.value.map((leg) => leg.added)) : added.value));
 
 const recipient = ref(recipientFrom(props.customer));
 const complete = computed(() => recipientComplete(recipient.value));
@@ -154,20 +151,24 @@ watch(needsRecipient, (needed) => needed && (sideOpen.value = true), { immediate
 const block = computed<ChargeBlock | null>(() =>
   due.value === undefined
     ? null
-    : (chargeBlock({
-        requireCustomer: !!settings.data.value?.require_customer,
-        hasCustomer: !!props.customer,
-        documentType: documentType.value,
-        recipientComplete: complete.value,
-        recipientIssue: recipientIssue(recipient.value),
-        total: due.value,
-        operationTotal: operationTotal.value,
-        cashLimit: cashLimit.value,
-        method: tender.method.value,
-        typed: tender.typed.value,
-        splitting: tender.splitting.value,
-        legs: tender.legs.value,
-      }) ?? stepBlock(added.value)),
+    : (shortOfAdded(
+        chargeBlock({
+          requireCustomer: !!settings.data.value?.require_customer,
+          hasCustomer: !!props.customer,
+          documentType: documentType.value,
+          recipientComplete: complete.value,
+          recipientIssue: recipientIssue(recipient.value),
+          total: tender.splitting.value ? (total.value ?? 0) : due.value,
+          operationTotal: operationTotal.value,
+          cashLimit: cashLimit.value,
+          method: tender.method.value,
+          typed: tender.typed.value,
+          splitting: tender.splitting.value,
+          legs: tender.legs.value,
+        }),
+        tender.short.value,
+        wordsOf(added.value),
+      ) ?? (tender.taking.value ? stepBlock(added.value) : null)),
 );
 const ready = computed(
   () => total.value !== undefined && !readError.value && methodsLoaded.value && (methods.value.length > 0 || total.value === 0),
@@ -180,14 +181,15 @@ const charged = shallowRef<SaleOut | null>(null);
 const handed = shallowRef(false);
 const checkout = useCheckout({ onCharged: afterCharge });
 const busy = computed(() => checkout.busy.value || (charged.value !== null && !handed.value));
-/** The steps sit over the methods once they are there, for one payment of a sale that charges something. */
-const showSteps = computed(() => methodsLoaded.value && !tender.splitting.value);
-/** What the steps are mounted with, while they are. */
-const stepProps = computed(() =>
-  showSteps.value && tender.method.value && total.value
-    ? { total: total.value, discount: discount.value, method: tender.method.value, staffId: props.staffId }
-    : null,
-);
+/** What the steps are mounted with, once the methods are there, for a sale that charges something: the payment being
+ *  taken (none once a split is covered: they stay, hidden, to record theirs) and its share of the discounts. */
+const stepProps = computed(() => {
+  const method = tender.method.value;
+  if (!methodsLoaded.value || !method || !total.value) return null;
+  const { amount, tendered } = tender.taking.value ?? { amount: 0, tendered: 0 };
+  const payment = tender.splitting.value ? tender.legs.value.length + 1 : 1;
+  return { total: amount, discount: Math.round((discount.value * amount) / total.value), method, tendered, payment, staffId: props.staffId };
+});
 /** The tenders wait the first time for the steps over them: a row that came after the keypad would push it down. */
 const stepsReady = shallowRef(false);
 const tendersWait = computed(() => !!stepProps.value && !stepsReady.value);
@@ -195,7 +197,7 @@ const tendersWait = computed(() => !!stepProps.value && !stepsReady.value);
 function afterCharge(sale: SaleOut): void {
   if (!steps.value) return hand(sale);
   charged.value = sale;
-  steps.value.afterCharge(sale, checkout.key.value);
+  steps.value.afterCharge(sale, checkout.key.value, tender.splitting.value ? tender.legs.value.map((leg) => leg.added ?? NOTHING_ADDED) : [added.value]);
 }
 
 function hand(sale: SaleOut): void {
@@ -246,7 +248,7 @@ function confirm(): void {
     order_id: props.orderId,
     ...(partial.value ? { line_ids: [...lineIds.value] } : {}),
     order_version: preview.data.value?.order_version ?? openedVersion,
-    payments: withAdded(payments, added.value),
+    payments,
     document_type: documentType.value,
     ...(props.customer ? { customer_id: props.customer.customer_id } : {}),
     ...recipientPayload(recipient.value),
@@ -396,6 +398,7 @@ function goToDrawer(): void {
           v-if="stepProps"
           ref="steps"
           v-bind="stepProps"
+          :idle="!tender.taking.value"
           :locked="busy"
           @update:added="added = $event"
           @ready="stepsReady = true"

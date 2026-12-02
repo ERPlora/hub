@@ -353,13 +353,6 @@ def item_by_name(prop: dict, defs: dict):
     return line or None
 
 
-#: The lists the card still counts, because saying them needs what only their app knows: what a figure of a line means.
-COUNTED_UNTIL_THEIR_APP_SAYS_THEM = {
-    "pricing.rule.create:tiers": "a tier is two figures: from how many, and how much off",
-    "pricing.rule.update:tiers": "a tier is two figures: from how many, and how much off",
-}
-
-
 def another(item):
     """A second item unlike ``item`` in its words, as two items of a list are (a list may refuse the same one twice)."""
     if isinstance(item, dict):
@@ -394,9 +387,8 @@ def counted(op: Operation) -> list[str]:
 def test_every_list_a_write_sends_is_said_item_by_item():
     """A menu added to a check reached the card as «Platos: 3 elementos», a bundle as «Servicios incluidos: 1
     elemento»: the person confirmed without seeing what. Every list of every write says each item it carries (its
-    name, a record by its name, its figures beside them); the ones that need their app to say them are listed."""
-    found = [found for op in writes() for found in counted(op)]
-    assert sorted(found) == sorted(COUNTED_UNTIL_THEIR_APP_SAYS_THEM)
+    name, a record by its name, its figures beside them), or its app says them (a quantity tier, «10+: 5 %»)."""
+    assert [found for op in writes() for found in counted(op)] == []
 
 
 #: The lists the check above draws no card of: the write refuses the two items it makes up, because the data of a line
@@ -497,7 +489,6 @@ def lists_of_objects_said_by_nobody(op: Operation) -> list[str]:
 
 
 _ROWS = "said by its card's summary: each row by the name it gives (base.assistant.file_rows)"
-_LINES = "counted until Sales says a line with an invitation, its modifiers or the dishes of its menu"
 
 #: The lists of objects whose write names nobody who says their items: each said by its card's own summary, or counted
 #: until its app says them. A new one fails here, never in front of a person.
@@ -510,15 +501,6 @@ SAID_BY_NOBODY = {
     "schedule.special_day.bulk_create:special_days": "said by its card's summary: each day, its name and its hours",
     "staff.schedule.create:days": "said by its card's summary: each run of days with its hours",
     "staff.schedule.update:days": "said by its card's summary: each run of days with its hours",
-    "pricing.rule.create:tiers": "counted until Pricing says a tier: from how many, and how much off",
-    "pricing.rule.update:tiers": "counted until Pricing says a tier: from how many, and how much off",
-    "tax.rule.bulk_create:rules": "counted until Taxes names a region, a regime and an exemption, codes as sent",
-    "sale.order.add_combo_line:choices": _LINES,
-    **{
-        f"{write}:{lines}": _LINES
-        for write in ("sale.order.open", "sale.sale.complete", "sale.sale.complete_over_limit")
-        for lines in ("lines", "open_lines", "service_lines", "combo_lines")
-    },
 }
 
 

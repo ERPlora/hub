@@ -3059,8 +3059,13 @@ Pasos:
      por su tipo, como lo llama su ficha, y lo que dicen («Botones: Respuesta rápida · Sí, Llamada · Llamar ·
      +34910000000»); una lista cuyas líneas llevan sus propios ajustes, cada línea con las palabras de la pantalla de
      su app: las sugerencias de propina de cada forma de pago, como Propinas › Ajustes («Tarjeta: 5 %, 10 %, 2,00 €»),
-     y los pasos de una automatización que se crea o se cambia, como su editor («Pasos: Total mayor o igual que 10000,
-     Crear una tarea»); los campos
+     los pasos de una automatización que se crea o se cambia, como su editor («Pasos: Total mayor o igual que 10000,
+     Crear una tarea»), los tramos de un descuento por cantidad, como la tabla de Reglas de descuento («Tramos: 10+:
+     5 %, 20+: 7,5 %»), las reglas fiscales que se crean de golpe, como las nombra la lista de Reglas y con lo que
+     cambia su sentido («Restauración — comida · España (ES-CN) · 0 % · IGIC (Canarias) · Exenta · Causa de exención:
+     E1»), y las líneas de una cuenta que se abre o se cobra, como las pinta la cuenta: con sus suplementos, los platos
+     de su menú y si es una invitación y por qué («Hamburguesa (Queso, Bacon) · 2», «Menú del día · Lentejas, 2× Café
+     (Leche de avena)», «Tarta · Invitación: Cumpleaños»); los campos
      personalizados de una ficha, cada uno por su nombre y su valor como lo enseña la ficha: un sí o un no en el idioma
      de la persona, una fecha como se escribe en él y un campo que se vacía, con una raya («Campos personalizados:
      Preferencia de mesa · Terraza, VIP · Sí»; «VIP · —»); los días especiales que se cargan de golpe, por su fecha y

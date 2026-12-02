@@ -389,6 +389,8 @@ Pasos:
    mínima**, **Desde**, **Hasta** y **Prioridad** (100 por defecto; a igual descuento, gana la de número
    menor).
 6. **Crear**.
+7. Pedida al asistente, su tarjeta dice cada tramo como esta tabla pinta el valor de la regla («Tramos: 10+: 5 %,
+   20+: 7,5 %»), nunca cuántos tramos lleva.
 Entra: el formulario.
 Sale: la regla activa y `pricing.rule.created`.
 Si falla: debajo de su campo: «Ya existe una regla con ese código. Elige otro.», un valor que falta o
@@ -411,7 +413,8 @@ Pasos:
 1. **Editar** en la fila: **Editar regla — Happy hour**.
 2. Cambia lo que quieras y **Guardar**.
 Entra: solo lo cambiado; el asistente nombra la regla por su código o su nombre, o la busca por lo que descuenta
-(«el descuento de los cafés») y propone cambiarla, sin crear otra ni descontar una línea de una cuenta.
+(«el descuento de los cafés») y propone cambiarla, sin crear otra ni descontar una línea de una cuenta; si cambia los
+tramos, su tarjeta dice cada tramo nuevo como al crearla (PRICING-F10).
 Sale: la regla y `pricing.rule.updated` (sin cambios, nada).
 Si falla: los mismos rechazos que al crear.
 Implicados: Inventario, Servicios, Clientes, Ventas

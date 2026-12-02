@@ -4,7 +4,7 @@
 // whatever the screen says; this only spares the trip and says it before the tap.
 import { describe, expect, it } from 'vitest';
 
-import { type BlockState, chargeBlock, tenderReason } from './blocks';
+import { type BlockState, chargeBlock, shortOfAdded, tenderReason } from './blocks';
 import type { Leg, TenderMethod } from './tender';
 
 const CASH: TenderMethod = { id: 'm-cash', display_name: 'Cash', type: 'cash', requires_change: true };
@@ -88,5 +88,25 @@ describe('tenderReason', () => {
     expect(tenderReason({ kind: 'customerRequired' })).toBeNull();
     expect(tenderReason({ kind: 'cashLimit', limit: 100000 })).toBeNull();
     expect(tenderReason(null)).toBeNull();
+  });
+});
+
+describe('shortOfAdded', () => {
+  const ADDED = '+ €0.50 tip';
+
+  it('cash short of the sale and what the steps add says what they add', () => {
+    expect(shortOfAdded({ kind: 'tenderedShort' }, false, ADDED)).toEqual({ kind: 'tenderedShort', added: ADDED });
+    expect(tenderReason(shortOfAdded({ kind: 'tenderedShort' }, false, ADDED))).toBe('tenderedShort');
+  });
+
+  it('splitting, the leg being typed short of what is added says so instead of what is left to cover', () => {
+    expect(shortOfAdded({ kind: 'remaining', amount: 4250 }, true, ADDED)).toEqual({ kind: 'tenderedShort', added: ADDED });
+    expect(shortOfAdded({ kind: 'remaining', amount: 4250 }, false, ADDED)).toEqual({ kind: 'remaining', amount: 4250 });
+  });
+
+  it('leaves any other reason, and a short with nothing added, as they are', () => {
+    expect(shortOfAdded({ kind: 'tenderedShort' }, false, '')).toEqual({ kind: 'tenderedShort' });
+    expect(shortOfAdded({ kind: 'customerRequired' }, true, ADDED)).toEqual({ kind: 'customerRequired' });
+    expect(shortOfAdded(null, false, ADDED)).toBeNull();
   });
 });

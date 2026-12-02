@@ -8,8 +8,10 @@ import {
   changeDue,
   keypadAmount,
   type Leg,
+  legShort,
   needsTendered,
   paymentsIn,
+  pendingLeg,
   planLeg,
   pushKey,
   remainingCents,
@@ -24,6 +26,8 @@ const CARD: TenderMethod = { id: 'm-card', display_name: 'Card', type: 'card', r
 const type = (keys: string[], decimals = 2): string => keys.reduce((typed, key) => pushKey(typed, key, decimals), '');
 
 const leg = (method: TenderMethod, amount: number, tendered = amount, id = `${method.id}-${amount}`): Leg => ({ id, method, amount, tendered });
+/** What a step (the tip) adds to a payment. */
+const TIP = (amount: number) => ({ amount, label: 'Tip', issue: '' });
 
 describe('the keypad', () => {
   it('appends digits and clears with C', () => {
@@ -104,6 +108,37 @@ describe('the legs of a split payment', () => {
     expect(changeDue([leg(CARD, 2000), leg(CASH, 3000, 5000)])).toBe(2000);
     expect(changeDue([leg(CARD, 2000, 2500)])).toBe(0);
   });
+
+  it('the change of a cash leg takes off what the steps add to it as well', () => {
+    expect(changeDue([{ ...leg(CASH, 3000, 5000), added: TIP(300) }, { ...leg(CARD, 1000), added: TIP(100) }])).toBe(1700);
+    expect(changeDue([{ ...leg(CASH, 1000), added: TIP(100) }])).toBe(0);
+  });
+
+  it('a cash leg handed over beyond what it pays has to cover what is added too; handed over exactly, it covers both', () => {
+    expect(legShort({ ...leg(CASH, 3000, 3200), added: TIP(300) })).toBe(true);
+    expect(legShort({ ...leg(CASH, 3000, 3300), added: TIP(300) })).toBe(false);
+    expect(legShort({ ...leg(CASH, 1000), added: TIP(300) })).toBe(false);
+    expect(legShort(leg(CASH, 3000, 3200))).toBe(false);
+  });
+});
+
+describe('the payment being typed', () => {
+  const base = { typed: 0, remaining: 3000, total: 4250, splitting: false, added: TIP(50) };
+
+  it('one payment: the sale, in cash with what was handed over, with what the steps add to it', () => {
+    expect(pendingLeg({ ...base, method: CASH, typed: 5000 })).toMatchObject({ method: CASH, amount: 4250, tendered: 5000, added: TIP(50) });
+    expect(pendingLeg({ ...base, method: CARD })).toMatchObject({ amount: 4250, tendered: 4250 });
+  });
+
+  it('split: the leg «Add this payment» would take, with what the steps add to it', () => {
+    expect(pendingLeg({ ...base, method: CASH, typed: 5000, splitting: true })).toMatchObject({ amount: 3000, tendered: 5000, added: TIP(50) });
+    expect(pendingLeg({ ...base, method: CARD, typed: 1000, splitting: true })).toMatchObject({ amount: 1000, tendered: 1000 });
+    expect(pendingLeg({ ...base, method: CARD, remaining: 0, splitting: true })).toBeUndefined();
+  });
+
+  it('none without a method', () => {
+    expect(pendingLeg({ ...base, method: undefined })).toBeUndefined();
+  });
 });
 
 describe('the payments the charge sends', () => {
@@ -123,6 +158,23 @@ describe('the payments the charge sends', () => {
       { method_id: 'm-card', amount: 2000 },
       { method_id: 'm-cash', amount: 1250 },
       { method_id: 'm-cash', amount: 1000, tendered: 2000 },
+    ]);
+  });
+
+  it('what the steps add goes on the one payment, apart from it and named', () => {
+    expect(paymentsIn({ ...single, method: CARD, typed: 0, added: TIP(120) })).toEqual([{ method_id: 'm-card', extra: 120, extra_label: 'Tip' }]);
+    expect(paymentsIn({ ...single, method: CASH, typed: 5000, added: TIP(120) })).toEqual([
+      { method_id: 'm-cash', tendered: 5000, extra: 120, extra_label: 'Tip' },
+    ]);
+    expect(paymentsIn({ ...single, method: CARD, typed: 0, added: TIP(0) })).toEqual([{ method_id: 'm-card' }]);
+  });
+
+  it('split: each leg carries what was added to it, and only to it', () => {
+    const legs = [{ ...leg(CARD, 2000), added: TIP(200) }, leg(CARD, 1250), { ...leg(CASH, 1000, 2000), added: TIP(150) }];
+    expect(paymentsIn({ total: 4250, legs, splitting: true, method: CASH, typed: 0, added: TIP(999) })).toEqual([
+      { method_id: 'm-card', amount: 2000, extra: 200, extra_label: 'Tip' },
+      { method_id: 'm-card', amount: 1250 },
+      { method_id: 'm-cash', amount: 1000, tendered: 2000, extra: 150, extra_label: 'Tip' },
     ]);
   });
 

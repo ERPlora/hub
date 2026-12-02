@@ -5,6 +5,7 @@
       "label": "Tip",
       "none": "No tip",
       "custom": "Other amount",
+      "keepChange": "Keep the change",
       "amount": "Tip amount",
       "loading": "Loading the tips…",
       "retry": "Retry",

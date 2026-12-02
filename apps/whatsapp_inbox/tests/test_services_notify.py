@@ -87,6 +87,19 @@ def test_within_the_24_hours_the_notice_goes_as_text_to_the_exact_number_through
 
 
 @respx.mock
+def test_the_assistant_s_markdown_bold_reaches_her_and_the_inbox_in_whatsapp_s_own_bold(delivered):
+    ready()
+    route = answering()
+
+    out = delivered(lambda: notify({"phone": ANA, "text": "Te he reservado **Corte de hombre** el **viernes a las 10:00**."}))
+
+    whatsapp = "Te he reservado *Corte de hombre* el *viernes a las 10:00*."
+    assert json.loads(route.calls.last.request.content)["text"] == whatsapp
+    assert (out.body, Message.objects.get(pk=out.id).body) == (whatsapp, whatsapp)
+    assert Conversation.objects.get(phone=ANA).last_message_preview == whatsapp
+
+
+@respx.mock
 def test_after_the_24_hours_it_goes_with_the_approved_template(delivered):
     ready(minutes_ago=3 * 24 * 60)
     route = answering()
