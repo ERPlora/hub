@@ -1824,7 +1824,7 @@ If it fails: as in "See the business's country".
 Involved: BASE-F49
 
 ### BASE-F134 Put up the business's logo
-<!-- from WORKBOOK.md sha256:c5adf845c294 -->
+<!-- from WORKBOOK.md sha256:57852643cd19 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · Business
@@ -1846,7 +1846,7 @@ pixels a side is refused under the picture ("This file is not a PNG image.", "Th
 the logo stays as it was; one that does not fit in the plan's space, with Files' notice. If it cannot be removed, under
 it "Couldn’t remove the logo." shows. Whoever does not run the business sees it without being able to change it: "Only
 the owner or an administrator changes the logo.".
-Involved: ONLINE_BOOKING-F01, ONLINE_BOOKING-F07, PRINTING-F06, PRINTING-F23
+Involved: ONLINE_BOOKING-F01, ONLINE_BOOKING-F07, PRINTING-F06, PRINTING-F24
 
 ### BASE-F51 Change the business's language on erplora.com
 <!-- from WORKBOOK.md sha256:2cc38c90bc3e -->

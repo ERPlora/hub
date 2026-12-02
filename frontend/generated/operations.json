@@ -2635,6 +2635,10 @@
     "method": "post",
     "path": "/api/printing/printers/test"
   },
+  "printing.printer.test_drawer": {
+    "method": "post",
+    "path": "/api/printing/printers/test_drawer"
+  },
   "printing.job.list": {
     "method": "get",
     "path": "/api/printing/jobs"

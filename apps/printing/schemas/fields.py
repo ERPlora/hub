@@ -56,7 +56,9 @@ GraphicCommand = Literal["raster", "graphics", "column"]
 Encoding = Literal["cp437", "cp850", "cp852", "cp858", "cp1252", "utf8"]
 JobKind = Literal["document", "test_page", "drawer"]
 JobFormat = Literal["receipt", "a4"]
-JobStatus = Literal["pending", "sent", "done", "failed", "cancelled"]
+JobStatus = Literal["pending", "sent", "done", "failed", "unknown", "cancelled"]
+#: What the device says reached the printer of a job that did not print: nothing, or part of it.
+Delivery = Literal["not_sent", "unknown"]
 PrinterState = Literal["ready", "waiting", "failing", "inactive"]
 DocumentType = Literal[
     "receipt",

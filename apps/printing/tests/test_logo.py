@@ -1,4 +1,4 @@
-"""The business's logo on paper (PRINTING-F23): Printing puts it at the top of every receipt, table bill and invoice the
+"""The business's logo on paper (PRINTING-F24): Printing puts it at the top of every receipt, table bill and invoice the
 receipt printer prints, when the business has one (BASE-F134) and «Print the logo» is on; never on a kitchen order nor
 on any other paper. The key is Printing's own: what a caller sends under it is dropped. The dots were made when the logo
 was uploaded, so queueing opens no image."""

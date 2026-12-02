@@ -31,6 +31,30 @@ def test_the_summary_by_function():
     assert (out.pending, out.failed) == (2, 1)
 
 
+def test_the_summary_counts_the_unknown_jobs_apart_from_the_failed_and_the_waiting_ones():
+    """A job nobody knows whether it came out waits for a person: never counted as failed nor as waiting."""
+    printer("Kitchen", usage="kitchen", address="10.0.0.2")
+    cut = enqueue("kitchen_order", {"items": [{"name": "Soup", "quantity": 1}]}).job
+    PrintJob.objects.filter(pk=cut.id).update(status="unknown")
+    enqueue()
+    out = run("printing.job.summary")
+    by_usage = {row.usage: row for row in out.usages}
+    assert (by_usage["kitchen"].unknown, by_usage["kitchen"].failed, by_usage["kitchen"].pending) == (1, 0, 0)
+    assert (by_usage["receipt"].unknown, out.unknown, out.failed, out.pending, out.sent) == (0, 1, 0, 1, 0)
+
+
+def test_the_bell_counts_the_unknown_jobs_of_a_function():
+    printer("Kitchen", usage="kitchen", address="10.0.0.2")
+    for _ in range(2):
+        cut = enqueue("kitchen_order", {"items": [{"name": "Soup", "quantity": 1}]}).job
+        PrintJob.objects.filter(pk=cut.id).update(status="unknown")
+    receipt = enqueue().job
+    PrintJob.objects.filter(pk=receipt.id).update(status="failed")
+    employee = ctx_for("hub_employee")
+    counted = {usage: run("printing.job.count_unknown", {"usage": usage}, employee) for usage in ("kitchen", "receipt")}
+    assert (counted["kitchen"].usage, counted["kitchen"].count, counted["receipt"].count) == ("kitchen", 2, 0)
+
+
 def test_the_summary_names_the_printer_each_function_prints_on():
     # The card says WHERE a function prints, never only how many printers it has.
     def prints_on() -> dict:

@@ -1763,7 +1763,7 @@ se rechaza debajo de la imagen («Este archivo no es una imagen PNG.», «La ima
 logo se queda como estaba; uno que no cabe en el espacio del plan, con el aviso de Archivos. Si no se puede quitar,
 debajo sale «No se pudo quitar el logo.». Quien no administra el negocio lo ve sin poder cambiarlo: «Solo el
 propietario o un administrador cambian el logo.».
-Implicados: ONLINE_BOOKING-F01, ONLINE_BOOKING-F07, PRINTING-F06, PRINTING-F23
+Implicados: ONLINE_BOOKING-F01, ONLINE_BOOKING-F07, PRINTING-F06, PRINTING-F24
 
 ### BASE-F51 Cambiar el idioma del negocio en erplora.com
 Estado: hecho

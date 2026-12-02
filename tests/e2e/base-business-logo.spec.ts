@@ -1,4 +1,4 @@
-// flow: BASE-F134 PRINTING-F06 PRINTING-F23 ONLINE_BOOKING-F07
+// flow: BASE-F134 PRINTING-F06 PRINTING-F24 ONLINE_BOOKING-F07
 // The business's logo, uploaded once in Settings › Business and used wherever it is needed, in each of the three
 // sizes: the owner is refused a file that is no image, uploads the logo and sees it with how it prints (a 1-bit
 // picture beside it), removes it and puts it back; Printing's settings offer «Print the logo» and say where it prints;
@@ -71,7 +71,7 @@ FLOW_VIEWPORTS.forEach((vp, index) => {
       await expect(shown(page).locator('[data-testid=printing-setting-print_logo]')).toHaveJSProperty('checked', true);
       await shoot(page, `PRINTING-F06-print-logo-${vp.label}`);
 
-      // PRINTING-F23: a receipt carries the logo's dots; a kitchen order does not.
+      // PRINTING-F24: a receipt carries the logo's dots; a kitchen order does not.
       const key = `e2e-logo-${Date.now().toString(36)}-${index}`;
       const receipt = { receipt_id: `T-LOGO-${index}`, items: [{ name: 'Café', quantity: 1, total: 1.5 }], total: 1.5 };
       await post(context, '/printing/jobs', { document_type: 'receipt', document: receipt, job_key: `${key}-r` });

@@ -5,6 +5,7 @@ from typing import Literal
 from uuid import UUID
 
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 from pydantic import model_validator
 
@@ -90,6 +91,15 @@ class PrinterRefIn(Closed):
         return self
 
 
+class PrinterTestIn(PrinterRefIn):
+    encoding_probe: bool = Field(
+        False,
+        title=gettext_noop("Lettered test"),
+        description="Print the lettered test instead of the test page: one line per character set (A to E), for the "
+        "person to say which shows «€» right. Not for the system printer.",
+    )
+
+
 class PrinterUpdateIn(PrinterRefIn):
     name: Name | None = Field(None, description="Its new name.")
     kind: PrinterKind | None = Field(None, description="Its new connection.")
@@ -158,3 +168,7 @@ class PrinterStatusOut(Schema):
     oldest_pending_at: datetime | None = Field(description="When the oldest of them was queued.")
     sent: int = Field(description="Its jobs sent to a device and not confirmed yet.")
     failed: int = Field(description="Its failed jobs, waiting to be retried or cancelled.")
+    unknown: int = Field(
+        description="Its unknown jobs: nobody knows whether they printed (the printer cut off halfway, or the "
+        "device did not answer in time); they wait for a person to print them again or cancel them."
+    )

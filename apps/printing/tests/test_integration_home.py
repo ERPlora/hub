@@ -18,6 +18,7 @@ import pytest
 from django.apps import apps
 from django.db.models import F
 from django.utils import timezone
+from live.context import system_context
 from live.live_registry import live_registry
 from live.models import OutboxEvent
 from live.operations import get
@@ -57,8 +58,8 @@ def bell(ctx, **read) -> dict[str, dict]:
     return {row["key"]: row for row in bell_read(ctx, **read)["counters"] if row["app"] == "printing"}
 
 
-def counted(ctx=None) -> dict[str, int]:
-    return {key: row["count"] for key, row in bell(ctx or ctx_for("hub_employee")).items()}
+def counted(ctx=None, **read) -> dict[str, int]:
+    return {key: row["count"] for key, row in bell(ctx or ctx_for("hub_employee"), **read).items()}
 
 
 # ── «Set up your printer» ────────────────────────────────────────────────────────────────────────────────────────
@@ -358,9 +359,112 @@ def test_each_change_of_the_number_records_an_event_that_refreshes_the_bell(even
 
 def test_every_event_it_is_refreshed_on_changes_the_number():
     """Not one more: the counters are re-run on what changes them, and nothing else."""
-    counters = printing().bell
+    counters = [counter for counter in printing().bell if counter.key.startswith("stalled_")]
     assert len(counters) == 4
     assert all(set(counter.refresh_on) == set(CHANGES) for counter in counters)
+
+
+# ── «Check the paper of “…”» ─────────────────────────────────────────────────────────────────────────────────────
+
+
+def kitchen_order_cut_halfway(kitchen, key: str = "kitchen:cut"):
+    """A kitchen order its device took and reported cut off with part of it written: nobody knows if it came out."""
+    queued = enqueue("kitchen_order", {"items": [{"name": "Soup", "quantity": 1}]}, job_key=key).job
+    register(kitchen)
+    take(kitchen)
+    answer("printing.job.fail", queued.id, error="print_outcome_unknown", delivery="unknown")
+    return queued
+
+
+@HUB_DB
+def test_a_kitchen_order_nobody_knows_came_out_rings_the_bell_at_once_and_leads_to_the_queue():
+    kitchen = printer("Kitchen", usage="kitchen", address="10.0.0.2")
+    kitchen_order_cut_halfway(kitchen)
+    assert bell(ctx_for("hub_employee", language="es"), waited=None) == {
+        "printing.unknown_kitchen": {
+            "key": "printing.unknown_kitchen",
+            "app": "printing",
+            "count": 1,
+            "route": "/printing/jobs",
+            "label": "Revisa el papel de «Cocina»",
+            "icon": "lucide:receipt",
+            "severity": "danger",
+            "title": "Revisa el papel de «Cocina»: 1 trabajo puede no haber salido",
+            "body": "No se sabe si salió: mira la impresora y, en la cola, vuelve a imprimirlo o descártalo.",
+            "action_label": "Ver la cola",
+            "due": None,
+        }
+    }
+
+
+@HUB_DB
+def test_printing_it_again_or_discarding_it_quiets_the_bell():
+    kitchen = printer("Kitchen", usage="kitchen", address="10.0.0.2")
+    again = kitchen_order_cut_halfway(kitchen)
+    discarded = kitchen_order_cut_halfway(kitchen, "kitchen:cut:2")
+    assert counted(waited=None)["printing.unknown_kitchen"] == 2
+    run("printing.job.retry", {"job_id": str(again.id)})
+    run("printing.job.cancel", {"job_id": str(discarded.id)})
+    assert "printing.unknown_kitchen" not in counted(waited=None)
+
+
+def leave_one_unknown(kitchen):
+    kitchen_order_cut_halfway(kitchen)
+
+
+def one_unknown(kitchen):
+    return kitchen_order_cut_halfway(kitchen, "kitchen:cut:before")
+
+
+def retry_it(kitchen):
+    run("printing.job.retry", {"job_id": str(PrintJob.objects.get(status="unknown").id)})
+
+
+def cancel_it(kitchen):
+    run("printing.job.cancel", {"job_id": str(PrintJob.objects.get(status="unknown").id)})
+
+
+def confirm_it_late(kitchen):
+    answer("printing.job.complete", PrintJob.objects.get(status="unknown").id)
+
+
+def forget_it(kitchen):
+    PrintJob.objects.filter(status="unknown").update(sent_at=timezone.now() - dt.timedelta(days=31))
+    run("printing.job.prune", {}, ctx=system_context(A))
+
+
+#: Each event of the paper counters' ``refresh_on`` → (what comes before, the change of the number that records it).
+UNKNOWN_CHANGES = {
+    "printing.job.outcome_unknown": (lambda kitchen: None, leave_one_unknown),
+    "printing.job.retried": (one_unknown, retry_it),
+    "printing.job.cancelled": (one_unknown, cancel_it),
+    "printing.job.printed": (one_unknown, confirm_it_late),
+    "printing.job.pruned": (one_unknown, forget_it),
+}
+
+
+@HUB_DB
+@pytest.mark.parametrize("event", list(UNKNOWN_CHANGES))
+def test_each_change_of_the_paper_to_check_records_an_event_that_refreshes_the_bell(event):
+    kitchen = printer("Kitchen", usage="kitchen", address="10.0.0.2")
+    arrange, change = UNKNOWN_CHANGES[event]
+    arrange(kitchen)
+    before = counted(waited=None).get("printing.unknown_kitchen", 0)
+    seen = set(OutboxEvent.objects.values_list("id", flat=True))
+
+    change(kitchen)
+
+    recorded = set(OutboxEvent.objects.exclude(id__in=seen).values_list("name", flat=True))
+    counter = next(counter for counter in printing().bell if counter.key == "unknown_kitchen")
+    assert counted(waited=None).get("printing.unknown_kitchen", 0) != before
+    assert event in recorded & set(counter.refresh_on)
+
+
+def test_every_event_the_paper_counters_are_refreshed_on_changes_the_number():
+    counters = [counter for counter in printing().bell if counter.key.startswith("unknown_")]
+    assert len(counters) == 4
+    assert all(set(counter.refresh_on) == set(UNKNOWN_CHANGES) for counter in counters)
+    assert set(UNKNOWN_CHANGES) <= set(live_registry.subscribable["base.bell.counters"])
 
 
 def test_base_re_runs_the_home_on_them():

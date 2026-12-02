@@ -29,7 +29,7 @@ UPDATE_VERBS = frozenset(
         "regenerate", "register", "reject", "release", "release_unconfirmed", "remove_voucher", "rename", "reopen",
         "reorder", "reprint", "reschedule", "restore", "retire", "retry", "save", "seat", "send", "serve", "set",
         "set_active", "set_guests", "set_image", "set_rush", "set_sold_out", "set_status", "settle", "split", "start",
-        "test", "transfer", "unpublish", "update", "upload_image", "void", "write_off",
+        "test", "test_drawer", "transfer", "unpublish", "update", "upload_image", "void", "write_off",
     }
 )
 _BY_VERB = {

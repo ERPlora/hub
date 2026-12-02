@@ -6,7 +6,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('printing', '0008_printer_profile'),
+        ('printing', '0009_job_status_unknown'),
     ]
 
     operations = [

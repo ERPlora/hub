@@ -20,7 +20,7 @@ Para qué: que tiques, cuentas, comandas y etiquetas salgan por la impresora que
 3. PRINTING-F19 — su estado.
 4. PRINTING-F05 — una prueba de impresión.
 5. PRINTING-F06 — cómo imprime el negocio.
-6. BASE-F134, PRINTING-F23 — el logo del negocio, que sale en blanco y negro encima del tique y de la cuenta.
+6. BASE-F134, PRINTING-F24 — el logo del negocio, que sale en blanco y negro encima del tique y de la cuenta.
 7. PRINTING-F04 — la de la barra saca los tiques y las cuentas; la de la cocina, las comandas.
 8. PRINTING-F15 — el texto del tique, que se escribe en Ventas.
 9. PRINTING-F01 — cómo va la impresión, desde Inicio.

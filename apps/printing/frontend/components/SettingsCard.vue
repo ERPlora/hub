@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // The ticket settings (PRINTING-F06; the old «Ticket settings» zone): «Print receipt on checkout», «Open
-// drawer on checkout», «Print the logo» (PRINTING-F23) and «Receipt copies» (1 to 3); then «Printer of each role»: per role, «The first
+// drawer on checkout», «Print the logo» (PRINTING-F24) and «Receipt copies» (1 to 3); then «Printer of each role»: per role, «The first
 // active one of this role» or one of its active printers. The note that the receipt's header and footer
 // are the till's, with «Open the receipt settings» while Sales is on. The values are the business's, live
 // (the factory ones until saved). The form is every settings page's (`useSettingsForm` and

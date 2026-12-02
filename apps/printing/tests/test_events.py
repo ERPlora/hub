@@ -16,6 +16,7 @@ def test_every_event_is_named_by_the_convention():
         "printing.job.claimed",
         "printing.job.printed",
         "printing.job.failed",
+        "printing.job.outcome_unknown",
         "printing.job.retried",
         "printing.job.cancelled",
         "printing.job.pruned",

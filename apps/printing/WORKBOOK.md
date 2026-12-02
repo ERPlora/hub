@@ -176,22 +176,25 @@ su cable o emparejadas por Bluetooth.» y tiene «Nombre del dispositivo» y «I
 casilla por impresora activa, «Caja · Recibo»), con «Guardar» y «Cancelar». Sin nombre: «Escribe su nombre.»; sin
 impresoras: «Elige las impresoras a las que llega este dispositivo.»; sin ninguna impresora activa: «Todavía no
 hay ninguna impresora activa: añade una antes en Impresoras.». «Retirar» pregunta «¿Retirar Caja del mostrador?»
-con «No imprimirá nada más, y los trabajos que tenga vuelven a la cola. Para imprimir otra vez desde él, dalo de
-alta de nuevo desde él.», «Sí, retirar» y «Volver».
+con «No imprimirá nada más; lo que estuviera imprimiendo queda «Desconocido» para que revises el papel. Para imprimir
+otra vez desde él, dalo de alta de nuevo desde él.», «Sí, retirar» y «Volver».
 
 ### Cola
 La cola es cada trabajo de impresión que se ha pedido, del más reciente al más antiguo, con su documento, su
-impresora y su estado: Pendiente, Enviado, Impreso, Fallido o Cancelado. Fíltrala por estado, función o impresora, o
-busca por número de documento. Un trabajo atascado se vuelve a mandar con «Reintentar» o se retira con «Cancelar».
+impresora y su estado: Pendiente, Enviado, Impreso, Fallido, Desconocido o Cancelado. Fíltrala por estado, función o
+impresora, o busca por número de documento. Un trabajo atascado se vuelve a mandar con «Reintentar» o se retira con
+«Cancelar»; uno «Desconocido» (la impresora se cortó a medias y no se sabe si salió el papel) espera a que alguien
+mire el papel y elija una de las dos.
 
 #### Detalle
 Menú **Impresión → Cola**. Título «Cola de impresión». La tabla de trabajos, del más reciente al más
 antiguo, 50 por página: Documento («Recibo T-000123», o «Recibo · 14/10/26 23:05» si no trae número),
-Función, Impresora, Estado («Pendiente», «Enviado», «Impreso», «Fallido», «Cancelado»), Intentos, Pedido el
+Función, Impresora, Estado («Pendiente», «Enviado», «Impreso», «Fallido», «Desconocido: revisa el papel»,
+«Cancelado»), Intentos, Pedido el
 y Detalle («Último error: …», «El dispositivo no contestó», «Cancelado por Ana · Motivo: …», «Reenviado
 por Ana»); en tarjetas, cada dato lleva su nombre delante («Función Recibo», «Intentos 1»). Filtros por estado,
 función e impresora, y buscador por número de documento. Quien puede
-gestionar la cola ve en cada fila «Reintentar» y «Cancelar» en un trabajo en cola, fallido, o enviado y
+gestionar la cola ve en cada fila «Reintentar» y «Cancelar» en un trabajo en cola, fallido, desconocido, o enviado y
 sin respuesta pasado su plazo; «Cancelar» abre una ventana con «Motivo (opcional)», «Sí, cancelar» y
 «Volver». Vacía: «No hay trabajos de impresión.». Error al cargar: el mensaje con «Reintentar».
 
@@ -256,7 +259,8 @@ cierra sin preguntar (BASE-F05).
 | PRINTING-F20 | Cuánto tiempo guarda el hub los trabajos de impresión | común | hecho |
 | PRINTING-F21 | Ver en Sistema quién imprime y dónde bajar la app de ERPlora | común | hecho |
 | PRINTING-F22 | Sacar el tique y abrir el cajón en la caja que cobra | común | hecho |
-| PRINTING-F23 | El logo del negocio sale en el tique, la cuenta y la factura | común | hecho |
+| PRINTING-F23 | Probar el cajón de una impresora | común | parcial — falta el botón «Probar el cajón» en la fila de la impresora |
+| PRINTING-F24 | El logo del negocio sale en el tique, la cuenta y la factura | común | hecho |
 
 ### PRINTING-F01 Ver cómo va la impresión
 Estado: hecho
@@ -282,10 +286,17 @@ Pasos:
    tu plan no cubre más dispositivos a la vez. Vuelve a entrar en él, o amplía los dispositivos de tu plan.» cuando
    no está apagado sino que su sesión se cerró porque alguien entró en otro dispositivo y el plan no cubre más a la
    vez (el Gratis cubre uno), o «En cola, sin impresora» si no tiene ninguna impresora activa.
-3. Abre **Impresión → Impresoras**: las tarjetas de función dicen si cada una tiene impresora y cuál
+3. Si un trabajo de una función queda «Desconocido» (la impresora se cortó a medias, o el dispositivo no contestó a
+   tiempo, y nadie sabe si salió el papel), la campana de todos los que ven Impresión enseña una fila por función:
+   «Revisa el papel de «Cocina»» (o «Recibo», «Barra», «Etiqueta») con cuántos, urgente para «Cocina» y «Barra» (una
+   comanda que no salió es un plato que nadie prepara) y de atención para «Recibo» y «Etiqueta», con «No se sabe si
+   salió: mira la impresora y, en la cola, vuelve a imprimirlo o descártalo.». «Ver la cola» abre **Impresión →
+   Cola**, donde se decide. La fila se va sola en cuanto ninguno de esa función sigue «Desconocido»: se reimprime, se
+   cancela o el dispositivo confirma tarde que sí salió.
+4. Abre **Impresión → Impresoras**: las tarjetas de función dicen si cada una tiene impresora y cuál
    la imprime, cuánto espera y desde cuándo.
-4. Abre **Impresión → Cola** para ver cada trabajo con su estado, sus intentos y su último error.
-5. Si una función sale «En cola, sin impresora» o hay un aviso naranja, el papel no está saliendo: dale esa
+5. Abre **Impresión → Cola** para ver cada trabajo con su estado, sus intentos y su último error.
+6. Si una función sale «En cola, sin impresora» o hay un aviso naranja, el papel no está saliendo: dale esa
    función a una impresora en **Impresión → Impresoras** o saca el trabajo del atasco en **Impresión → Cola**.
 Entra: la cola, las impresoras y los dispositivos del negocio.
 Sale: nada guardado. Lo que depende del reloj (cuánto lleva esperando, el aviso naranja, «Esperando»,
@@ -294,7 +305,8 @@ Sale: nada guardado. Lo que depende del reloj (cuánto lleva esperando, el aviso
 día» exige que no haya nada en cola, enviado sin confirmar ni fallido. Las pantallas se refrescan solas al encolarse, enviarse, imprimirse, fallar,
 reintentarse o cancelarse un trabajo. El paso del Inicio y las filas de la campana cambian solos, sin
 recargar, al encolarse, fallar o cancelarse un trabajo, al darse de alta, cambiarse o retirarse un
-dispositivo y al cambiar una impresora; lo que mueve el reloj (un trabajo que cumple el minuto, un dispositivo
+dispositivo y al cambiar una impresora; las de «Revisa el papel», al quedar un trabajo «Desconocido» y al
+reimprimirse, cancelarse, confirmarse tarde u olvidarse (PRINTING-F20); lo que mueve el reloj (un trabajo que cumple el minuto, un dispositivo
 que deja de dar señales o vuelve) lo recogen solas cada 30 s la campana y la tarjeta de la
 función mientras hay algo en cola (una lectura que falla deja lo último). La fila se va sola
 cuando un dispositivo encendido puede sacar lo que espera (no hay «marcar como leído»).
@@ -404,12 +416,23 @@ Pasos:
 4. La hoja sale con el perfil de impresión de la impresora, como saldrá todo lo demás: si las tildes
    o el «€» salen como otras letras, el juego de caracteres o la tabla no son los de su firmware; si sale en blanco
    o con rayas, la orden gráfica no es la suya. Cámbialos y vuelve a probar.
-Entra: la impresora.
+5. La hoja de prueba nunca abre el cajón: el cajón se prueba aparte.
+6. Toda impresora imprime de fábrica como una imagen, y así salen el «€» y cualquier letra. Solo si la imagen no sale
+   bien hace falta el modo texto, y su juego de caracteres se elige mirando el papel, sin saber de tablas: la prueba
+   por letras saca, en vez de la hoja de prueba, una línea por cada juego posible (de la A a la E) con el «€» y las
+   tildes. «¿Qué línea muestra bien el €?»: la que se elige deja la impresora en texto con el juego y la tabla de esa
+   línea; «Ninguna» la deja en imagen. Hoy la piden el asistente y la API; la sección «Avanzado» de la ventana de la
+   impresora, que la ofrecerá, todavía no está.
+Entra: la impresora y, para la prueba por letras, que se pide así.
 Sale: un trabajo «Hoja de prueba» para esa impresora (avisa: `printing.job.queued`).
 Si falla: una impresora inactiva no se prueba: «Esa impresora está inactiva: actívala para probarla.».
 Si el papel no sale, la hoja vuelve a la cola con el error del dispositivo (con la impresora apagada: «La impresora
 no contesta. Comprueba que está encendida y conectada.») y, tras 5 intentos, queda «Fallido»: en **Impresión → Cola** se reintenta o se cancela.
-Implicados: PRINTING-F03, PRINTING-F18
+Si la impresora se corta a mitad de la hoja, queda «Desconocido» y no se vuelve a mandar sola: se decide en
+**Impresión → Cola**.
+La impresora del sistema no tiene prueba por letras: «La impresora del sistema imprime páginas A4 desde el ordenador:
+no tiene juego de caracteres que elegir.».
+Implicados: PRINTING-F03, PRINTING-F18, PRINTING-F23
 
 ### PRINTING-F06 Elegir cómo imprime el negocio
 Estado: hecho
@@ -432,7 +455,7 @@ función, una vez: el aviso de encima de «Guardar ajustes» no lo repite. Como 
 una función en cuanto se elige otra impresora para ella; los dos vuelven si el siguiente intento también
 se rechaza. Un rechazo sin campo se queda hasta el siguiente intento. Si la lectura falla, la
 pantalla no enseña valores y ofrece «Reintentar». Sin permiso, «Sin acceso».
-Implicados: PRINTING-F07, PRINTING-F13, PRINTING-F22, PRINTING-F23, BASE-F134
+Implicados: PRINTING-F07, PRINTING-F13, PRINTING-F22, PRINTING-F24, BASE-F134
 
 ### PRINTING-F07 Imprimir el tique al cobrar
 Estado: hecho
@@ -558,32 +581,37 @@ Pasos:
 Entra: el ajuste y si el cobro llevó efectivo.
 Sale: la orden de abrir el cajón, en el mismo trabajo que el tique; el dispositivo la manda al cajón
 cuando saca el trabajo (PRINTING-F18).
-Si falla: si el tique no sale, el cajón tampoco; el trabajo vuelve a la cola (PRINTING-F14). Si el tique sale y el
+Si falla: si el tique no sale, el cajón tampoco; el trabajo vuelve a la cola, o queda «Desconocido» si la impresora
+se cortó a medias (PRINTING-F14). Si el tique sale y el
 cajón no responde (la impresora se apagó, o el cajón no está conectado a ella), la pantalla del dispositivo lo dice:
 «El cajón no se ha abierto: comprueba que «Caja» está encendida y conectada.», y el tique, que ya salió, no se
 imprime otra vez; el cajón se abre a mano. Un trabajo solo de cajón que no se abre avisa igual y vuelve a la cola con
-el error del dispositivo.
-Implicados: PRINTING-F06, PRINTING-F07, PRINTING-F22
+el error del dispositivo. Para comprobar el cajón sin cobrar, PRINTING-F23.
+Implicados: PRINTING-F06, PRINTING-F07, PRINTING-F22, PRINTING-F23
 
 ### PRINTING-F14 Sacar del atasco un trabajo de impresión
 Estado: hecho
 Actor: propietario, administrador
 Pantalla: Cola
 Pasos:
-1. En **Impresión → Cola**, busca el trabajo «Fallido», el «Enviado» que no contestó («El dispositivo no
-   contestó») o el que sigue «Pendiente».
-2. «Reintentar» lo devuelve a la cola con los intentos a cero, hacia la impresora que toque ahora:
+1. En **Impresión → Cola**, busca el trabajo «Fallido», el «Desconocido: revisa el papel», el «Enviado» que no
+   contestó («El dispositivo no contestó») o el que sigue «Pendiente».
+2. Un trabajo «Desconocido» es uno que nadie sabe si salió: la impresora se cortó con parte del papel ya enviado, o el
+   dispositivo que lo tenía no contestó en su plazo. No se vuelve a mandar solo, para que no salga dos veces: mira la
+   impresora y decide. Si salió entero, «Cancelar»; si no salió, o salió cortado, «Reintentar». Si el dispositivo
+   confirma después que sí salió, queda «Impreso» solo.
+3. «Reintentar» lo devuelve a la cola con los intentos a cero, hacia la impresora que toque ahora:
    «Devuelto a la cola: lo imprimirá el próximo dispositivo que se conecte.».
-3. «Cancelar» pide un motivo (opcional) y lo retira: «Trabajo cancelado. No se imprimirá.». Queda en
+4. «Cancelar» pide un motivo (opcional) y lo retira: «Trabajo cancelado. No se imprimirá.». Queda en
    la cola con quién (por su nombre o, si no tiene ninguno, por lo que va antes de la @ de su correo, nunca el
    correo entero), cuándo y por qué.
 Entra: el trabajo y, al cancelar, el motivo.
 Sale: el trabajo en cola otra vez o cancelado (avisa: `printing.job.retried`, `printing.job.cancelled`); nadie
 lo borra a mano: la cola lo olvida 30 días después de acabar (PRINTING-F20).
-Si falla: «Solo vuelve a la cola un trabajo pendiente o fallido, o uno enviado que no contestó; este está
-…», «Un trabajo que se está imprimiendo o ya se imprimió no se cancela; este está …». Sin permiso no se
+Si falla: «Solo vuelve a la cola un trabajo pendiente, fallido o desconocido, o uno enviado que no contestó; este
+está …», «Un trabajo que se está imprimiendo o ya se imprimió no se cancela; este está …». Sin permiso no se
 ven los botones.
-Implicados: PRINTING-F01, BASE-F119
+Implicados: PRINTING-F01, PRINTING-F18, BASE-F119
 
 ### PRINTING-F15 Ir al texto del tique, que se escribe en Ventas
 Estado: hecho — el encabezado y el pie del tique viven en los ajustes de Ventas, y la nota de Ajustes lleva
@@ -607,7 +635,7 @@ Pantalla: Asistente
 Pasos:
 1. Pide al asistente «Imprime una prueba en la de cocina», «saca una página de prueba en la de la caja»,
    «cambia la IP, el papel y el nombre de la impresora de la caja», «reintenta los trabajos fallidos de
-   etiquetas» o «¿cómo está la impresora de la caja?».
+   etiquetas», «prueba el cajón de la impresora de la caja» o «¿cómo está la impresora de la caja?».
 2. El asistente hace lo mismo que las pantallas, nombrando la impresora por su nombre y el trabajo por
    su número, y contesta con lo que ha hecho. Antes de cambiar algo, su tarjeta de confirmación dice la
    impresora y el dispositivo por su nombre, el trabajo como lo titula la cola (su documento y su número) y
@@ -619,7 +647,7 @@ Pasos:
 Entra: la petición.
 Sale: lo mismo que la pantalla.
 Si falla: lo mismo que la pantalla, con las palabras del servidor.
-Implicados: PRINTING-F05, PRINTING-F14, PRINTING-F19
+Implicados: PRINTING-F05, PRINTING-F14, PRINTING-F19, PRINTING-F23
 
 ### PRINTING-F17 Imprimir el cierre de caja
 Estado: hecho
@@ -660,12 +688,15 @@ Pasos:
    pide el siguiente, hasta vaciar la cola.
 4. El dispositivo lo imprime con el perfil de impresión de la impresora (su papel, su modo, su juego de caracteres,
    su tabla y su corte) —la primera copia como original y las demás de un tique o una factura
-   como «DUPLICADO»— y confirma: «Impreso». Si no pudo, avisa con el error: vuelve a la cola hasta 5 intentos y
-   después queda «Fallido». Tras un fallo, el dispositivo no vuelve a pedir esa función hasta que llega otro
+   como «DUPLICADO»— y confirma: «Impreso». Si no pudo ni conectar con la impresora en la primera copia, avisa con el
+   error: vuelve a la cola hasta 5 intentos y después queda «Fallido». Si la impresora se cortó con parte del papel ya
+   enviado, o si una copia falla, por lo que sea, cuando otra ya salió (volver a mandarlo sacaría otro original), lo
+   dice: el trabajo queda «Desconocido» y no se vuelve a mandar solo, porque nadie sabe qué salió: se decide en
+   **Impresión → Cola**. Tras un fallo, el dispositivo no vuelve a pedir esa función hasta que llega otro
    trabajo, alguien pulsa «Reintentar» en la cola o la app vuelve a conectarse: una impresora sin papel no gasta
    los 5 intentos en un momento.
-5. Si el dispositivo se cae sin contestar, pasado el plazo el trabajo vuelve a la cola y se avisa a los
-   dispositivos. Si se corta la conexión, la app vuelve a conectarse sola, esperando cada vez un poco más (hasta
+5. Si el dispositivo se cae sin contestar, pasado el plazo el trabajo queda «Desconocido», como uno cortado a medias:
+   el Hub no sabe si salió el papel. Si se corta la conexión, la app vuelve a conectarse sola, esperando cada vez un poco más (hasta
    30 s), y lo primero que hace es confirmar lo que imprimió y no llegó a confirmar, para que no salga dos veces.
    Si se cortó mientras la app estaba en segundo plano (en Android, al pasar un momento a otra app), al volver a
    tenerla delante se conecta en el acto, sin esperar su siguiente intento, y saca enseguida lo que haya en cola.
@@ -682,15 +713,15 @@ Pasos:
    cuenta como apagado: sus trabajos hacen sonar la campana pasado el minuto.
 7. Desde cualquier dispositivo, quien gestiona las impresoras cambia en la lista el nombre o las impresoras de
    un dispositivo («Editar») o lo retira («Retirar», tras confirmarlo): la app de ese dispositivo lo nota al
-   momento, imprime para sus impresoras nuevas o deja de imprimir, y los trabajos que tenía vuelven a la cola cuando
-   vence su plazo. Un dispositivo retirado no vuelve a recibir trabajos, tampoco con
+   momento, imprime para sus impresoras nuevas o deja de imprimir, y los trabajos que tenía quedan «Desconocido»
+   cuando vence su plazo. Un dispositivo retirado no vuelve a recibir trabajos, tampoco con
    la sesión de quien gestiona las impresoras: hay que darlo de alta otra vez desde él («Imprimir desde este
    dispositivo»).
 Entra: el nombre del dispositivo y las impresoras a las que llega; al pedir, sus impresoras; al confirmar, el
 resultado.
 Sale: el dispositivo dado de alta, cambiado o retirado (avisa: `printing.device.registered`,
 `printing.device.updated`, `printing.device.retired`) y el trabajo con su estado (avisa: `printing.job.claimed`,
-`printing.job.printed`, `printing.job.failed`). Que el dispositivo está ahí no avisa a nadie: cada latido cada
+`printing.job.printed`, `printing.job.failed`, `printing.job.outcome_unknown`). Que el dispositivo está ahí no avisa a nadie: cada latido cada
 30 s despertaría todas las pantallas; la campana mira el reloj.
 Si falla: un dispositivo que nadie dio de alta, o retirado, no recoge nada aunque la sesión pueda imprimir: «Este
 dispositivo no está dado de alta para imprimir aquí: quien gestiona las impresoras lo da de alta en Impresión →
@@ -698,8 +729,8 @@ Dispositivos.», y la cola no cambia; imprimir desde un dispositivo retirado no 
 desde uno nuevo solo en impresoras inactivas lo da de alta. Pedir
 trabajos de una impresora que el dispositivo no tiene se rechaza («Este dispositivo no imprime para «Cocina»…»).
 Confirmar dos veces es una confirmación. Una confirmación tardía del mismo dispositivo (una impresora lenta con
-copias pasa de los 90 s y el trabajo ya había vuelto a la cola) se acepta: el papel salió y no se imprime otra
-vez. Una confirmación o un fallo de otro dispositivo, o de una entrega que no es la suya, se rechaza y no cambia
+copias pasa de los 90 s y el trabajo ya había quedado «Desconocido», o alguien ya lo había devuelto a la cola) se
+acepta: el papel salió y no se imprime otra vez. Una confirmación o un fallo de otro dispositivo, o de una entrega que no es la suya, se rechaza y no cambia
 nada. Dar de alta sin nombre o sin impresoras activas avisa en su campo, y el aviso se quita en cuanto se cambia
 ese campo (se escribe el nombre, se marca una impresora), sin volver a pulsar «Guardar»; el del otro se queda hasta
 que se cambia el suyo. Solo se da de alta desde el propio dispositivo, y en un navegador no: no sale «Imprimir desde
@@ -717,7 +748,8 @@ Pasos:
    su último error. La app de ERPlora dice qué pasó con un código y la pantalla lo cuenta en el idioma de
    quien mira, con qué hacer: la impresora no contesta (apagada, fuera de la red o del alcance del
    Bluetooth: «La impresora no contesta. Comprueba que está encendida y conectada.»), la app no tiene permiso para usar el Bluetooth, la dirección de la impresora no
-   es válida, o el dispositivo no ha podido preparar el documento (hay que actualizar la app). El detalle
+   es válida, el dispositivo no ha podido preparar el documento (hay que actualizar la app), o la impresora se cortó
+   con parte del papel ya enviado («La impresora se cortó a mitad del papel: mira si salió entero.»). El detalle
    del sistema queda en el registro del dispositivo. Una app anterior a los códigos lo dice con sus
    palabras, que salen tal cual hasta que se actualiza.
 2. El asistente lo contesta por el nombre de la impresora.
@@ -733,10 +765,10 @@ Actor: sistema
 Pantalla: ninguna
 Pasos:
 1. Un trabajo se queda en la cola mientras espera, mientras el dispositivo lo imprime y después de
-   acabar («Impreso», «Cancelado» o «Fallido»), con su número, su función, su impresora y sus sellos; al
-   imprimirse o cancelarse ya suelta el documento.
-2. Cada hora, la cola olvida los trabajos que acabaron hace más de 30 días; uno en cola o enviado no se
-   toca nunca.
+   acabar («Impreso», «Cancelado», «Fallido» o «Desconocido»), con su número, su función, su impresora y sus sellos;
+   al imprimirse o cancelarse ya suelta el documento.
+2. Cada hora, la cola olvida los trabajos que acabaron hace más de 30 días (uno «Desconocido», 30 días después de la
+   última vez que un dispositivo lo recogió); uno en cola o enviado no se toca nunca.
 3. Desde ese momento ya no sale en **Impresión → Cola** ni cuenta en el estado de la impresión.
 Entra: nada: lo hace la plataforma sola.
 Sale: los trabajos terminados hace más de 30 días, borrados (avisa: `printing.job.pruned`, con
@@ -810,7 +842,29 @@ del dispositivo.
 Implicados: PRINTING-F04, PRINTING-F06, PRINTING-F07, PRINTING-F08, PRINTING-F09, PRINTING-F13, PRINTING-F17,
 PRINTING-F18
 
-### PRINTING-F23 El logo del negocio sale en el tique, la cuenta y la factura
+### PRINTING-F23 Probar el cajón de una impresora
+Estado: parcial — la prueba ya la piden el asistente y la API; falta el botón «Probar el cajón» en la fila de la
+impresora (`UI-REQUESTS.md`)
+Actor: administrador, responsable, empleado
+Pantalla: Impresoras, Asistente
+Pasos:
+1. Pulsa «Probar el cajón» en la fila de la impresora de tiques a la que está conectado el cajón, o pídeselo al
+   asistente («prueba el cajón de la impresora de la caja»).
+2. Sale «Prueba del cajón enviada a la cola de Caja.» y en la cola aparece «Abrir el cajón».
+3. El dispositivo que imprime para esa impresora, con la app de ERPlora abierta, abre el cajón sin imprimir nada. En
+   la cola, el trabajo queda «Impreso».
+4. Es una prueba del equipo, no un movimiento de caja: no lleva importe, no pide la caja abierta y no deja nada en la
+   sesión de Caja. Solo sale cuando alguien la pide: ni la hoja de prueba (PRINTING-F05) ni nada automático abren el
+   cajón así. Abrir el cajón sin venta sigue fuera, en Caja y en el TPV.
+Entra: la impresora.
+Sale: un trabajo «Abrir el cajón» para esa impresora (avisa: `printing.job.queued`).
+Si falla: una impresora inactiva no se prueba: «Esa impresora está inactiva: actívala para probarla.»; la impresora
+del sistema no tiene cajón: «La impresora del sistema no tiene cajón: el cajón va conectado a una impresora de
+tiques.». Si el cajón no se abre, el dispositivo lo dice («El cajón no se ha abierto: comprueba que «Caja» está
+encendida y conectada.») y el trabajo vuelve a la cola con su error, como en PRINTING-F13.
+Implicados: PRINTING-F05, PRINTING-F13, PRINTING-F16, PRINTING-F18
+
+### PRINTING-F24 El logo del negocio sale en el tique, la cuenta y la factura
 Estado: hecho
 Actor: ninguno: lo hace Impresión al encolar el papel
 Pantalla: ninguna (se ve en el papel)
@@ -844,7 +898,8 @@ Las demás apps y el asistente usan Impresión por estas operaciones, por su nom
 | El estado de una impresora (por id o nombre) | ver | F19 | `printing.printer.status` |
 | La cola, del más reciente al más antiguo, con búsqueda por documento, filtros (estado, función, impresora) y páginas | ver | F01, F14 | `printing.job.list` |
 | Un trabajo de la cola por id o por el número de su documento (el más reciente), con su título como lo pone la cola | ver | F14, F16 | `printing.job.get` |
-| El resumen de la cola por función, con la impresora por la que sale cada una, cuántos trabajos no puede sacar ningún dispositivo dado de alta y cuántos llevan un minuto sin dispositivo encendido | ver | F01, F22 | `printing.job.summary` |
+| El resumen de la cola por función, con la impresora por la que sale cada una, cuántos trabajos no puede sacar ningún dispositivo dado de alta, cuántos llevan un minuto sin dispositivo encendido y cuántos son «Desconocido» | ver | F01, F22 | `printing.job.summary` |
+| Cuántos trabajos de una función son «Desconocido» (la campana «Revisa el papel de «…»»; sin ruta ni asistente: el resumen dice lo mismo) | ver | F01 | `printing.job.count_unknown` |
 | Si una función tiene un dispositivo dado de alta que la imprime, encendido o no (el paso del Inicio), y cuántos de sus trabajos llevan un minuto o más en cola sin un dispositivo encendido que los saque (la campana) | ver | F01 | `printing.device.coverage` |
 | Si la estación de una función responde ahora: lista (un dispositivo dado de alta que la imprime ha dado señales en los últimos 90 s), sin conectar (dado de alta, pero callado) o sin configurar (ninguno); para la fila de salud del Inicio y la tarjeta «Tu impresora» | ver | F21 | `printing.device.health` |
 
@@ -855,7 +910,8 @@ Las demás apps y el asistente usan Impresión por estas operaciones, por su nom
 | Guarda los ajustes (solo lo que se manda) | ajustes | F06 | `printing.settings.update` |
 | Da de alta una impresora | ajustes | F03 | `printing.printer.create` |
 | Cambia una impresora, o la desactiva y activa | ajustes | F04 | `printing.printer.update` |
-| Encola la hoja de prueba de una impresora | imprimir | F05 | `printing.printer.test` |
+| Encola la hoja de prueba de una impresora, o su prueba por letras | imprimir | F05 | `printing.printer.test` |
+| Encola la prueba del cajón de una impresora: lo abre sin imprimir nada | imprimir | F23 | `printing.printer.test_drawer` |
 | Encola un documento (idempotente por su clave) | imprimir | F07–F13, F16, F17, F22 | `printing.job.create` |
 | Da de alta el dispositivo desde el que se pide, con su nombre y sus impresoras | ajustes | F18 | `printing.device.register` |
 | Cambia el nombre o las impresoras de un dispositivo | ajustes | F18 | `printing.device.update` |
@@ -863,8 +919,8 @@ Las demás apps y el asistente usan Impresión por estas operaciones, por su nom
 | Apunta que el dispositivo dado de alta con un identificador está ahí (para el canal del dispositivo, al conectarse y en cada latido; sin ruta, sin asistente y sin aviso) | imprimir | F18 | `printing.device.seen` |
 | Da al dispositivo dado de alta el siguiente trabajo de sus impresoras | imprimir | F18 | `printing.job.claim` |
 | Confirma un trabajo impreso | imprimir | F18 | `printing.job.complete` |
-| Avisa de que un trabajo no salió | imprimir | F18 | `printing.job.fail` |
-| Devuelve a la cola un trabajo fallido o sin respuesta | cola | F14 | `printing.job.retry` |
+| Avisa de que un trabajo no salió, o de que no se sabe si salió | imprimir | F18 | `printing.job.fail` |
+| Devuelve a la cola un trabajo fallido, desconocido o sin respuesta | cola | F14 | `printing.job.retry` |
 | Cancela un trabajo | cola | F14 | `printing.job.cancel` |
 
 ### Lo que avisa
@@ -877,7 +933,8 @@ Las demás apps y el asistente usan Impresión por estas operaciones, por su nom
 | Trabajo en cola | Encolar (también reintentar) | El trabajo, su función y su impresora | `printing.job.queued` |
 | Trabajo enviado | Un dispositivo lo recoge | El trabajo y su impresora | `printing.job.claimed` |
 | Trabajo impreso | El dispositivo confirma | El trabajo | `printing.job.printed` |
-| Trabajo fallido | El dispositivo avisa del error | El trabajo y si ya no se reintenta | `printing.job.failed` |
+| Trabajo fallido | El dispositivo avisa de que no pudo imprimirlo | El trabajo y si ya no se reintenta | `printing.job.failed` |
+| No se sabe si salió | La impresora se cortó a medias, o el dispositivo no contestó en su plazo: queda «Desconocido» | El trabajo | `printing.job.outcome_unknown` |
 | Trabajo devuelto a la cola | Reintentar | El trabajo | `printing.job.retried` |
 | Trabajo cancelado | Cancelar | El trabajo | `printing.job.cancelled` |
 | Trabajos olvidados | La limpieza de cada hora borra lo terminado hace más de 30 días | Cuántos | `printing.job.pruned` |
@@ -895,7 +952,7 @@ transacción (la de la venta, la del cierre), y no esperan a un aviso.
 ### Lo que necesita de otras apps
 
 Nada (`requires = []`). No lee modelos de nadie: quien imprime manda el documento ya compuesto. De la plataforma
-lee el logo del negocio para el papel (`base.queries.business_logo.print_logo`, PRINTING-F23).
+lee el logo del negocio para el papel (`base.queries.business_logo.print_logo`, PRINTING-F24).
 
 ### Quién la usa
 
@@ -908,6 +965,7 @@ lee el logo del negocio para el papel (`base.queries.business_logo.print_logo`, 
 | Cocina | La comanda de cada estación y su reimpresión, solo si hay una impresora activa de su función | `printing.printer.list`, `printing.job.create` |
 | `base` (`/ws/print`) | Entregar y confirmar trabajos | `printing.job.claim`, `printing.job.complete`, `printing.job.fail` |
 | `base` (Inicio y campana) | «Configura la impresora» y «Nadie está imprimiendo «…»» | `printing.device.coverage` |
+| `base` (campana) | «Revisa el papel de «…»» | `printing.job.count_unknown` |
 | `base` (fila de salud del Inicio) | «Impresora lista», «Impresora sin conectar» o «Impresora sin configurar» | `printing.device.health` |
 
 ### Quién puede qué
@@ -916,7 +974,7 @@ lee el logo del negocio para el papel (`base.queries.business_logo.print_logo`, 
 |---|---|---|---|---|---|
 | Ver impresoras, ajustes y cola | sí | sí | sí | sí | `printing.view_settings` |
 | Impresoras, dispositivos que imprimen y ajustes | sí | sí | sí | no | `printing.manage_settings` |
-| Imprimir (pedir, probar y, desde un dispositivo dado de alta, recoger y confirmar) | sí | sí | sí | sí | `printing.print` |
+| Imprimir (pedir, probar la impresora y el cajón y, desde un dispositivo dado de alta, recoger y confirmar) | sí | sí | sí | sí | `printing.print` |
 | Reintentar y cancelar trabajos | sí | sí | no | no | `printing.manage_jobs` |
 
 ## Para quien lo mantiene
@@ -952,7 +1010,7 @@ junto a cada importe según el idioma del papel («26,50 €» en español, «�
 dispositivo que aún no lo lee imprime los importes sin símbolo (hub#2920).
 Un valor que no es JSON (un `Decimal`, una fecha) es 422, nunca un error del servidor.
 
-El `logo` lo pone siempre Impresión, nunca quien pide (`documents.LOGO_DOCUMENTS`, PRINTING-F23): en `receipt`,
+El `logo` lo pone siempre Impresión, nunca quien pide (`documents.LOGO_DOCUMENTS`, PRINTING-F24): en `receipt`,
 `prebill` e `invoice` de la impresora de tiques, con el negocio con logo y «Imprimir el logo» encendido, la clave de
 arriba `logo: {"width", "height", "data"}`: `width` en puntos, múltiplo de 8 y como mucho 384; `height`, como mucho
 200; `data`, en base64, las filas de arriba abajo, cada una de `width / 8` bytes empaquetados de izquierda a derecha,
@@ -1020,12 +1078,20 @@ canal llama a sus operaciones con el contexto de la sesión del dispositivo:
    `target` es el `printer_id` que entiende la app: `network:<ip>:<puerto>`, `bluetooth:<MAC>`,
    `usb:<cola>` o `system`.
 3. `done` → `printing.job.complete` con `device` y `attempt` (`{"confirmed": true}` → `ack`); se acepta
-   también si el trabajo ya volvió a la cola, siempre que sea del mismo dispositivo (el de su alta, no retirado).
-   `failed` → `printing.job.fail` con el error, `device` y `attempt`; solo vale para la entrega en curso. El
+   también si el trabajo ya quedó `unknown` o volvió a la cola, siempre que sea del mismo dispositivo (el de su alta,
+   no retirado).
+   `failed` → `printing.job.fail` con el error, `device`, `attempt` y `delivery`; solo vale para la entrega en curso. El
    error es el código de la app (`printer_unreachable`, `io_error`, `bluetooth_permission_denied`,
-   `invalid_printer_address`, `unknown_document_type`, `invalid_payload`), que `deviceError` de
-   `frontend/lib/format.ts` convierte en la frase; cualquier otro texto se enseña tal cual. Otro
-   dispositivo, uno sin alta u otra entrega → 409 `printing.job_not_yours`.
+   `invalid_printer_address`, `unknown_document_type`, `invalid_payload`, `print_outcome_unknown`), que `deviceError`
+   de `frontend/lib/format.ts` convierte en la frase; cualquier otro texto se enseña tal cual. `delivery` es
+   `not_sent` (de fábrica: no llegó nada a la impresora, el trabajo vuelve a la cola hasta 5 entregas) o `unknown`
+   (parte ya escrita: el trabajo queda `unknown`). La app rechaza `erplora_print`, `erplora_test_print` o
+   `erplora_open_drawer` con el código `print_outcome_unknown` cuando escribió parte del trabajo y después falló la
+   conexión; `deliveryOf` de `print-job.ts` lo mira por el código, nunca por el texto, y `print-channel.ts` manda
+   entonces `delivery: "unknown"`. También manda `unknown` cuando una copia falla, por cualquier motivo, después de que
+   otra ya saliera (`PrintedInPart` de `device-printer.ts`): reimprimir el trabajo sacaría otro original. Un fallo
+   antes de que salga ninguna copia sigue la regla de siempre.
+   Otro dispositivo, uno sin alta u otra entrega → 409 `printing.job_not_yours`.
 4. `wake`: tras el COMMIT de un trabajo nuevo llega el aviso `printing.job.queued` por la BD de control
    (el mismo NOTIFY que `/api/live`); el canal despierta a los dispositivos de esa impresora o función.
    Es un empujón: el documento solo viaja en la respuesta a `claim`.
@@ -1069,7 +1135,7 @@ canal llama a sus operaciones con el contexto de la sesión del dispositivo:
    en vivo `printing.device.list` (`limit: 100`, como Dispositivos) y pasa los ids de las impresoras **activas** de la
    fila `this_device` a `usePrintHost` de `@erplora/ui/shell`; sin fila, o sin ninguna activa, no se conecta. El
    bucle (`hello` con `deviceId` = `LiveClient.deviceId`, el mismo `X-Device-Id` del alta, y `printers`; un `claim`
-   por función; `done`/`failed` con el error del dispositivo cortado a 500; `beat` cada `heartbeatSeconds`; `wake`;
+   por función; `done`/`failed` con el error del dispositivo cortado a 500 y, en `failed`, su `delivery`; `beat` cada `heartbeatSeconds`; `wake`;
    reconexión de 1 s a 30 s; cierre 44xx o `refreshed: 0` = para) es `print-channel.ts` del SDK, y los comandos del
    punto 2 los llama `device-printer.ts` del shell (con el reintento mientras la app dice `not_the_linked_hub`). Un
    cajón que no se abre tras el papel no falla el trabajo (se imprimiría otra vez): `onDrawerFailed` saca el aviso
@@ -1127,13 +1193,16 @@ Tests: `tests/test_queries_health.py` y `tests/test_integration_home_health.py`.
   `job_key`, tipo, documento, HTML, formato, función, impresora, copias, cajón, estado, intentos,
   plazo, dispositivo —su alta y su nombre—, último error y los sellos de quién reintentó o canceló). Nadie borra un trabajo a
   mano: la tarea programada `prune` (`printing.job.prune`, cada hora, como sistema y sin ruta) borra los
-  terminados (`done`, `cancelled`, `failed`) 30 días después de acabar, 500 como mucho por pasada.
-- **Estados**: `pending` → (`claim`) `sent` → (`complete`) `done`; `sent` → (`fail`) `pending` hasta 5
-  intentos, después `failed`; `sent` con el plazo vencido (90 s) vuelve a `pending` (o `failed` si
-  agotó los intentos) en el siguiente `claim`; `failed` o `sent` vencido → (`retry`) `pending` con los
-  intentos a cero (también un `pending`, que va a la impresora de su función de ahora); `pending`,
-  `failed` o `sent` vencido → (`cancel`) `cancelled`. Un `done` tardío del mismo dispositivo se acepta
-  desde `pending`. `attempts` cuenta
+  terminados (`done`, `cancelled`, `failed`, `unknown`) 30 días después de acabar (un `unknown`, de su último
+  `sent_at`), 500 como mucho por pasada.
+- **Estados**: `pending` → (`claim`) `sent` → (`complete`) `done`; `sent` → (`fail`, `delivery: "not_sent"`)
+  `pending` hasta 5 intentos, después `failed`; `sent` → (`fail`, `delivery: "unknown"`) `unknown`; `sent` con el
+  plazo vencido (90 s) pasa a `unknown`, con «El dispositivo no contestó.», en el siguiente `claim` (de cualquier
+  dispositivo): el Hub no sabe si salió el papel. Un `unknown` no se entrega solo nunca más (`printing.job.outcome_unknown`;
+  la campana «Revisa el papel de «…»» lo cuenta con `printing.job.count_unknown`). `failed`, `unknown` o `sent`
+  vencido → (`retry`) `pending` con los intentos a cero (también un `pending`, que va a la impresora de su función de
+  ahora); `pending`, `failed`, `unknown` o `sent` vencido → (`cancel`) `cancelled`. Un `done` tardío del mismo
+  dispositivo se acepta desde `unknown` y desde `pending`. `attempts` cuenta
   entregas, no fallos: un dispositivo que se cae también gasta un intento.
 - **Concurrencia**: `claim` bloquea el trabajo con `SELECT … FOR UPDATE SKIP LOCKED`: dos
   dispositivos a la vez nunca reciben el mismo. `complete`, `fail`, `retry` y `cancel` bloquean la
@@ -1155,7 +1224,19 @@ Tests: `tests/test_queries_health.py` y `tests/test_integration_home_health.py`.
   lleva a **Dispositivos**.
 - **Hoja de prueba**: `kind = "test_page"` con `{"locale", "business_name"?}` para la térmica (el nombre,
   de `invoice.issuer.get` por su nombre, si Facturación está y lo deja leer), entregada con el `profile` de su
-  impresora como cualquier trabajo; para la del sistema, `templates/printing/test_page.html`.
+  impresora como cualquier trabajo; para la del sistema, `templates/printing/test_page.html`. Nunca lleva
+  `open_drawer`: el cajón se prueba aparte. Con `encoding_probe: true` (la prueba por letras, PRINTING-F05), el
+  documento lleva además `encoding_probe`, la lista de candidatos `[{"label", "encoding", "code_table"}]`, que vive en
+  un solo sitio, `ENCODING_PROBE` de `models.py`, junto a `GENERIC_CODE_TABLES` (los identificadores de los perfiles
+  genéricos de escpos-printer-db), y la app del dispositivo imprime una línea con su letra por candidato en vez de la
+  hoja de diagnóstico. La respuesta de `printing.printer.test` devuelve la misma lista en `encoding_probe` (nula sin la
+  prueba), para que la pantalla enseñe las letras sin otra consulta; la línea elegida se guarda con
+  `printing.printer.update` (`print_mode: "text"`, su `encoding` y su `code_table`). La impresora del sistema → 409
+  `printing.printer_no_encoding_probe`.
+- **Prueba del cajón** (PRINTING-F23): `printing.printer.test_drawer` encola un trabajo `kind = "drawer"`, sin
+  documento, para esa impresora, que el dispositivo manda a `erplora_open_drawer`. Solo se pide a mano: nada la lanza
+  solo. No toca Caja (`requires = []`): sin importe, sin sesión abierta y sin rastro en ella. Una impresora inactiva →
+  409 `printing.printer_inactive`; la del sistema → 409 `printing.printer_no_drawer`.
 - **Perfil de impresión** (PRINTING-F03): cinco campos de `Printer`, `print_mode`, `graphic_command`, `encoding`,
   `code_table` y `auto_cut`, que `printing.printer.create` y `printing.printer.update` aceptan y las lecturas de
   impresoras devuelven. Al dar de alta, un `encoding` sin `code_table` toma la tabla genérica de ese juego
@@ -1195,6 +1276,14 @@ Tests: `tests/test_queries_health.py` y `tests/test_integration_home_health.py`.
   app del dispositivo barre también la red de cada dirección privada suya (su wifi o su cable), no solo la de su
   ruta hacia internet (`discovery.rs` de `ERPlora/app`, app#19); falta probarlo en la tablet con una impresora de
   verdad en una red así. Lo del Hub está («Buscar impresoras», sus avisos y el alta por la dirección, PRINTING-F03).
+- **Lo que falta en las pantallas del estado «Desconocido» y de la prueba del cajón** (PRINTING-F01, F14, F23;
+  `UI-REQUESTS.md`, «Desconocido y prueba del cajón»): la cola ya pinta «Desconocido: revisa el papel» con
+  «Reintentar» y «Cancelar», y la campana avisa, pero el filtro de estado de **Impresión → Cola** aún no ofrece
+  «Desconocido», la tarjeta de cada función de **Impresión → Impresoras** aún no cuenta los desconocidos (y dice
+  «Todo al día» con uno), y la fila de la impresora aún no tiene «Probar el cajón».
+- **La prueba por letras en la ventana de la impresora** (PRINTING-F05; `UI-REQUESTS.md`, «Ventana de la impresora»):
+  la prueba y su lista de candidatos ya están (`printing.printer.test` con `encoding_probe`), pero la ventana aún no
+  tiene la sección «Avanzado» que la ofrece.
 - **El perfil de impresión en la ventana de la impresora** (PRINTING-F03): el perfil se guarda, viaja con cada
   trabajo y se cambia por la API o con el asistente, pero «Nueva impresora» y «Editar impresora» aún no lo enseñan,
   y su nota bajo «Ancho de papel» sigue diciendo que la app imprime 32 caracteres por línea, que solo es cierto en
@@ -1209,5 +1298,6 @@ Tests: `tests/test_queries_health.py` y `tests/test_integration_home_health.py`.
 - No habla con las impresoras ni busca impresoras: la app del dispositivo.
 - Nadie borra trabajos ni impresoras: se cancelan y se desactivan; la cola olvida sola lo terminado a los
   30 días (PRINTING-F20).
-- No abre el cajón a mano («sin venta»).
+- No abre el cajón «sin venta»: eso es un movimiento de caja, con su permiso y su rastro, y sigue fuera en Caja y en
+  el TPV. Lo que sí abre a mano es la prueba del cajón (PRINTING-F23), que es una prueba del equipo.
 - No enruta por categoría de producto: las estaciones de cocina serán de Cocina.

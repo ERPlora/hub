@@ -111,8 +111,8 @@ msgid "No answer from the device."
 msgstr "El dispositivo no contestó."
 
 #, python-format
-msgid "Only a queued or failed job, or a sent one with no answer, goes back to the queue; this one is %(status)s."
-msgstr "Solo vuelve a la cola un trabajo pendiente o fallido, o uno enviado que no contestó; este está %(status)s."
+msgid "Only a queued, failed or unknown job, or a sent one with no answer, goes back to the queue; this one is %(status)s."
+msgstr "Solo vuelve a la cola un trabajo pendiente, fallido o desconocido, o uno enviado que no contestó; este está %(status)s."
 
 msgid "Only a network printer has a port."
 msgstr "Solo una impresora de red tiene puerto."
@@ -468,6 +468,13 @@ msgstr "Impresión automática al cobrar"
 msgid "Print error"
 msgstr "Error de impresión"
 
+msgid "What reached the printer"
+msgstr "Lo que llegó a la impresora"
+
+msgctxt "printing"
+msgid "Unknown"
+msgstr "Desconocido"
+
 msgid "Device"
 msgstr "Dispositivo"
 
@@ -489,6 +496,51 @@ msgstr[2] "No saldrán hasta que un dispositivo con la app de ERPlora abierta pu
 #: apps.py
 msgid "See the printers"
 msgstr "Ver las impresoras"
+
+msgid "Check the paper of “Receipt”"
+msgstr "Revisa el papel de «Recibo»"
+
+msgid "Check the paper of “Kitchen”"
+msgstr "Revisa el papel de «Cocina»"
+
+msgid "Check the paper of “Bar”"
+msgstr "Revisa el papel de «Barra»"
+
+msgid "Check the paper of “Label”"
+msgstr "Revisa el papel de «Etiqueta»"
+
+#: apps.py
+#, python-format
+msgid "%(label)s: %(count)d job may not have printed"
+msgid_plural "%(label)s: %(count)d jobs may not have printed"
+msgstr[0] "%(label)s: %(count)d trabajo puede no haber salido"
+msgstr[1] "%(label)s: %(count)d trabajos pueden no haber salido"
+msgstr[2] "%(label)s: %(count)d trabajos pueden no haber salido"
+
+#: apps.py
+msgid "Nobody knows whether it came out: check the printer, then print it again or discard it in the queue."
+msgid_plural "Nobody knows whether they came out: check the printer, then print them again or discard them in the queue."
+msgstr[0] "No se sabe si salió: mira la impresora y, en la cola, vuelve a imprimirlo o descártalo."
+msgstr[1] "No se sabe si salieron: mira la impresora y, en la cola, vuelve a imprimirlos o descártalos."
+msgstr[2] "No se sabe si salieron: mira la impresora y, en la cola, vuelve a imprimirlos o descártalos."
+
+msgid "See the queue"
+msgstr "Ver la cola"
+
+msgid "The system printer has no cash drawer: the drawer is connected to a receipt printer."
+msgstr "La impresora del sistema no tiene cajón: el cajón va conectado a una impresora de tiques."
+
+msgid "The system printer prints A4 pages through the computer: it has no character set to choose."
+msgstr "La impresora del sistema imprime páginas A4 desde el ordenador: no tiene juego de caracteres que elegir."
+
+msgid "Lettered test"
+msgstr "Prueba por letras"
+
+msgid "Nothing reached the printer"
+msgstr "No llegó nada a la impresora"
+
+msgid "Part of it reached the printer"
+msgstr "Llegó una parte a la impresora"
 
 #: apps.py
 msgid "Set up printing"
