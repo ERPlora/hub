@@ -462,7 +462,7 @@ The three public ones answer only with the page online (otherwise, 404 `website.
 | Uploads an image (base64, up to 5 MB) | manage | F04 | `website.image.upload` |
 
 ### Assistant
-<!-- from WORKBOOK.md sha256:a7a71f3d050f -->
+<!-- from WORKBOOK.md sha256:6201093581dc -->
 The assistant (by voice or by text) uses, with the session and permissions of whoever speaks, `website.site.get`,
 `website.site.save`, `website.site.publish`, `website.site.unpublish` and `website.catalog.categories`. Every field of
 the draft carries its description (name, tagline, about text, gallery, Google reviews link, contact, opening hours,
@@ -482,8 +482,10 @@ visitors' three public reads (`website.public.*`), nor the two with which its ca
 Before saving, the assistant asks for confirmation with its card (BASE-F97), which sums up what changes in the
 editor's words, never dumping the whole website or its codes: the design («Modern»), the theme (the «Forest» palette,
 custom colours if any and the «Dark» background), each section hidden or shown again («Gallery: hidden») and, by their
-names, the other sections whose content changes («Content: Header, Contact»). If the draft does not change, it says
-«No changes».
+names, the other sections whose content changes («Content: Header, Contact»). A photo the assistant sends by its id
+alone, without the address the server writes when saving, is no change: putting the reviews on a website with a cover
+and a gallery says «Content: Google reviews», not «Header, Gallery, Google reviews». If the draft does not change, it
+says «No changes».
 
 ### What it announces
 <!-- from WORKBOOK.md sha256:13f8bc9a7443 -->

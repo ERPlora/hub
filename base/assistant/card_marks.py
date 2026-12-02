@@ -15,7 +15,8 @@ from django.utils import translation
 from django.utils.translation import pgettext
 from live import assistant as shared
 from live.assistant import CHOICE
-from live.operations import Operation
+from live.context import OperationContext
+from live.operations import Operation, registry
 from pydantic import Field, TypeAdapter, ValidationError
 from pydantic.fields import FieldInfo
 
@@ -28,6 +29,8 @@ NO_LIMIT = "no_limit"
 #: The mark of an amount that is a price for a unit (``{"per_unit": {"units": [...], "quantity": ..., "each": ...}}``):
 #: the data of its own object that name the unit, the first one sent; the datum that says how many of it; and the unit
 #: that is just «each one». The card names it «Price per kg» or «Price per 100 g», as the till writes «45,00 € / kg».
+#: On a change of a record, its ``read`` answers those data of the record: what the change does not send is the
+#: record's (``with_units``).
 PER_UNIT = "per_unit"
 
 #: The mark of a whole number one of whose values stands for nothing said (``{"not_said": 0}``, guests expected 0): the
@@ -71,6 +74,37 @@ def _taken(taker: TypeAdapter | None, value: Any) -> Any:
         return taker.dump_python(taker.validate_python(value), mode="json", by_alias=True, exclude_unset=True)
     except ValidationError:
         return value
+
+
+def with_units(op: Operation, data: dict, ctx: OperationContext | None) -> dict:
+    """``data`` with the data that say the unit of a price it sends (``PER_UNIT``) and does not send them, as the record
+    it changes has them: its mark's ``read``, run as ``ctx``'s person with the write's own data, as its check is. A new
+    price alone of prawns sold by the kilo is per kg. Without a person at hand (an automation's card reads nothing for
+    somebody else), or with a read that fails (not there, not theirs to read), ``data`` as it is."""
+    if ctx is None:
+        return data
+    schema = shared.input_schema(op)
+    props, defs = schema.get("properties", {}), schema.get("$defs", {})
+    missing: dict[str, set[str]] = {}
+    for name, prop in props.items():
+        per = shared.resolved(prop, defs).get(PER_UNIT)
+        if data.get(name) is not None and isinstance(per, dict) and per.get("read"):
+            unsent = {datum for datum in (*per["units"], per["quantity"]) if datum and data.get(datum) in (None, "")}
+            missing.setdefault(per["read"], set()).update(unsent)
+    had = [_record_data(ctx, read, data, wanted) for read, wanted in missing.items() if wanted]
+    return data | {key: value for record in had for key, value in record.items()}
+
+
+def _record_data(ctx: OperationContext, name: str, data: dict, wanted: set[str]) -> dict:
+    """The ``wanted`` data of the record the read ``name`` answers for the write's own ``data``; none when it fails."""
+    read = registry.get(name)
+    if read is None:
+        return {}
+    failure, answer = shared.run(ctx, read, {key: value for key, value in data.items() if key in read.input.model_fields})
+    if failure is not None:
+        return {}
+    said = answer.model_dump(mode="json")
+    return {datum: said[datum] for datum in wanted if datum in said}
 
 
 def marked(op: Operation, fields: list[dict], data: dict, language: str) -> list[dict]:

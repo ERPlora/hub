@@ -34,7 +34,7 @@ from apps.website import events, reviews
 from apps.website.choices import SECTION_LABELS
 from apps.website.models import ACTOR_MAX_LENGTH, Image, Site
 from apps.website.queries.catalog import read_catalog
-from apps.website.queries.editor import IMAGE_NOT_FOUND, current_site, draft, image_refs, kept, site_out
+from apps.website.queries.editor import IMAGE_NOT_FOUND, as_sent, current_site, draft, image_refs, kept, site_out
 from apps.website.queries.public import forget_cached
 from apps.website.schemas import (
     Content,
@@ -90,7 +90,7 @@ NO_CHANGES = pgettext_lazy("assistant card", "No changes")
 def _save_summary(ctx: OperationContext, arguments: dict, fields: list[dict]) -> list[dict]:
     before = draft(current_site())
     data = SaveIn.model_validate(arguments)
-    sent = {**data.model_dump(mode="json"), "content": kept(data.content)}
+    sent = data.model_dump(mode="json")
     by_name = {field["name"]: field for field in fields}
     parts = []
     if before["template"] != sent["template"]:
@@ -102,7 +102,7 @@ def _save_summary(ctx: OperationContext, arguments: dict, fields: list[dict]) ->
             values.append(str(CUSTOM_COLOURS))
         values.append(theme["mode"])
         parts.append(str(THEME_CHANGED) % {"theme": " · ".join(values)})
-    parts.extend(_content_parts(before["content"], sent["content"]))
+    parts.extend(_content_parts(as_sent(Content.model_validate(before["content"])), as_sent(data.content)))
     return [
         {
             "name": "summary",
