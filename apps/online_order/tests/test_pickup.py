@@ -67,6 +67,13 @@ def test_the_card_with_that_phone_and_that_name_is_the_customer_s(open_all_day, 
     assert Customer.objects.count() == 2
 
 
+def test_the_name_typed_without_its_accents_is_still_the_customer_s(open_all_day, dishes):
+    run("customer.customer.create", {"name": "Alba", "phone": "600111222"})
+    ana = run("customer.customer.create", {"name": "Ana García", "phone": "600111222"})
+    pickup(dish(dishes["cola"]), name="ana garcia")
+    assert (Order.objects.get().customer_id, Customer.objects.count()) == (ana.id, 2)
+
+
 def test_a_card_with_that_phone_and_another_name_is_taken_when_none_has_the_name(open_all_day, dishes):
     luis = run("customer.customer.create", {"name": "Luis", "phone": "600111222"})
     pickup(dish(dishes["cola"]))

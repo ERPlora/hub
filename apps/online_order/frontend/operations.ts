@@ -28,8 +28,7 @@ export interface TableCodePage {
   offset: number;
 }
 
-/** The table's page names its table by the code its QR carries. */
-/** The table's code; none on the page to order ahead for pickup. */
+/** The table's page names its table by the code its QR carries; none on the page to order ahead for pickup. */
 export interface PublicCodeIn {
   code?: string;
 }

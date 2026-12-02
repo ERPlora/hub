@@ -44,12 +44,19 @@ function tableOf(row: WaitingOrderOut): string {
   return t('online_order.orders.tableInZone', { number: row.number, zone: row.zone_name });
 }
 
+/** Who ordered it for pickup, with their phone; nothing for a table's order. */
+function customerOf(row: WaitingOrderOut): string {
+  if (row.channel !== 'takeaway') return '';
+  if (row.customer_name === null) return t('online_order.orders.deletedCustomer');
+  return [row.customer_name, row.customer_phone].filter(Boolean).join(' · ');
+}
+
 const columns = computed<DataTableColumn<WaitingOrderOut>[]>(() => [
   { key: 'table', label: t('online_order.orders.columns.table'), format: (_, row) => tableOf(row) },
   {
     key: 'customer',
     label: t('online_order.orders.columns.customer'),
-    format: (_, row) => [row.customer_name, row.customer_phone].filter(Boolean).join(' · '),
+    format: (_, row) => customerOf(row),
   },
   {
     key: 'summary',
@@ -98,9 +105,11 @@ const rejection = useCommand('online_order.order.reject');
 const failure = (error: unknown) => (error instanceof Error && error.message ? error.message : t('online_order.orders.failed'));
 
 /** A text about the row's order: by its table's number, the deleted table's own (`<key>DeletedTable`) or, for pickup,
- *  by who ordered it (`<key>Pickup`). */
+ *  by who ordered it (`<key>Pickup`; `<key>PickupDeletedCustomer` once their card was deleted). */
 function said(row: WaitingOrderOut, key: string): string {
-  if (row.channel === 'takeaway') return t(`${key}Pickup`, { name: row.customer_name ?? '' });
+  if (row.channel === 'takeaway') {
+    return row.customer_name === null ? t(`${key}PickupDeletedCustomer`) : t(`${key}Pickup`, { name: row.customer_name });
+  }
   return row.number === null ? t(`${key}DeletedTable`) : t(key, { number: row.number });
 }
 

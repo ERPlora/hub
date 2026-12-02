@@ -97,14 +97,15 @@ Here wait the orders of the tables that did not have an open check yet and the p
 newest. From here you accept each one, and it goes into its table's check and on to the kitchen, or you reject it.
 
 #### Details
-<!-- from WORKBOOK.md sha256:ce412c5f3cb9 -->
+<!-- from WORKBOOK.md sha256:73707ec8b6e2 -->
 Menu **Online orders → Orders**, or the notice "2 orders to accept" of the notification centre, which leads
 here while any is left. List: Where ("Table 4 · Terrace"; "Deleted table" if it no longer exists; "Pickup · Dec 2, 2026, 1:30 PM" for
-a pickup order), Customer (the name and phone of who ordered ahead; nothing for a table's), Order (each line with
+a pickup order), Customer (the name and phone of who ordered ahead, or "Deleted customer" if their card no longer
+exists; nothing for a table's), Order (each line with
 its quantity, what goes with it and its note: "2× Croquettes (Aioli) · 1× Menu of the day (Lentils, Hake)"), Total and
 Sent (the time), in table or cards view. Per row, **Accept** (the tick icon) and **Reject** (the cross one), which asks
 for confirmation ("Reject the order of table 4?"; that of a deleted table, "Reject the order of a deleted table?";
-that of a pickup order, "Reject Ana García's pickup order?"). A pickup order, for now, can only be rejected: accepting it
+that of a pickup order, "Reject Ana García's pickup order?", or "Reject the pickup order of a deleted customer?"). A pickup order, for now, can only be rejected: accepting it
 comes with ONLINE_ORDER-F10. It updates on its own: a new order shows up as it arrives and one another employee decides
 goes away.
 

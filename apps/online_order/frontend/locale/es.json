@@ -124,14 +124,17 @@
         "message": "No entra nada de él en la cuenta de la mesa ni en cocina.",
         "confirm": "Rechazar",
         "titleDeletedTable": "¿Rechazar el pedido de una mesa borrada?",
-        "titlePickup": "¿Rechazar el encargo de {name}?"
+        "titlePickup": "¿Rechazar el encargo de {name}?",
+        "titlePickupDeletedCustomer": "¿Rechazar el encargo de un cliente borrado?"
       },
       "accepted": "El pedido de la mesa {number} está en su cuenta y va a cocina.",
       "rejected": "Se ha rechazado el pedido de la mesa {number}.",
       "rejectedDeletedTable": "Se ha rechazado el pedido de una mesa borrada.",
       "failed": "No se ha podido decidir el pedido.",
       "pickupAt": "Para recoger · {time}",
-      "rejectedPickup": "Se ha rechazado el encargo de {name}."
+      "rejectedPickup": "Se ha rechazado el encargo de {name}.",
+      "rejectedPickupDeletedCustomer": "Se ha rechazado el encargo de un cliente borrado.",
+      "deletedCustomer": "Cliente borrado"
     },
     "settings": {
       "title": "Ajustes",

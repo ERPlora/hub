@@ -96,11 +96,12 @@ al más nuevo. Desde aquí aceptas cada uno, y entra en la cuenta de su mesa y v
 #### Detalle
 Menú **Pedidos online → Pedidos**, o el aviso «2 pedidos por aceptar» del centro de avisos, que lleva aquí
 mientras quede alguno. Lista: Dónde («Mesa 4 · Terraza»; «Mesa borrada» si ya no existe; «Para recoger · 2 dic 2026, 13:30» en
-un encargo), Cliente (el nombre y el teléfono de quien encarga; nada en el de una mesa), Pedido (cada línea con su
+un encargo), Cliente (el nombre y el teléfono de quien encarga, o «Cliente borrado» si su ficha ya no existe; nada en
+el de una mesa), Pedido (cada línea con su
 cantidad, lo que lleva y su nota: «2× Croquetas (Alioli) · 1× Menú del día (Lentejas, Merluza)»), Total y Llegó (la
 hora), en vista tabla o tarjetas. Por fila, **Aceptar** (el icono de la marca) y **Rechazar** (el de la equis), que pide
 confirmación («¿Rechazar el pedido de la mesa 4?»; el de una mesa borrada, «¿Rechazar el pedido de una mesa borrada?»;
-el de un encargo, «¿Rechazar el encargo de Ana García?»). Un encargo para recoger, por ahora, solo se rechaza: aceptarlo
+el de un encargo, «¿Rechazar el encargo de Ana García?», o «¿Rechazar el encargo de un cliente borrado?»). Un encargo para recoger, por ahora, solo se rechaza: aceptarlo
 llega con ONLINE_ORDER-F10. Se actualiza sola: un pedido nuevo aparece al llegar y uno que decide otro empleado se va.
 
 ### Ajustes

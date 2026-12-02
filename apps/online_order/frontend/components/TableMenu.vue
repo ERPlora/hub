@@ -282,12 +282,12 @@ onMounted(load);
             />
             <BasketSheet
               v-model:open="basketOpen"
+              v-model:pickup="pickup"
               :lines="lines"
               :money="money"
               :pending="sending"
               :error="sendError"
               :closed="closed"
-              v-model:pickup="pickup"
               @quantity="changeQuantity"
               @send="send"
             />

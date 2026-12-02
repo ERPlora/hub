@@ -14,6 +14,7 @@ from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload
 
+from apps.customer.phone_cards import card_with_phone
 from apps.online_order.queries import HOURS_READS
 from base.business import business_zone
 from base.operations import call
@@ -43,12 +44,10 @@ def pickup_moment(ctx: OperationContext, time: str) -> dt.datetime:
 
 def customer_card(ctx: OperationContext, name: str, phone: str) -> UUID:
     """The id of the customer's card: the one with ``phone`` and ``name``, else the first with ``phone``, else new."""
-    caller = replace(ctx, permissions=ctx.permissions | CUSTOMER_WRITES)
-    cards = call(caller, "customer.customer.by_phone", {"phone": phone}).rows
-    wanted = name.casefold()
-    same = next((card for card in cards if card.name.casefold() == wanted), cards[0] if cards else None)
+    same = card_with_phone(ctx, phone, name)
     if same is not None:
         return same.id
+    caller = replace(ctx, permissions=ctx.permissions | CUSTOMER_WRITES)
     try:
         return call(caller, "customer.customer.create", {"name": name, "phone": phone, "source": "website"}).id
     except InvalidPayload as refused:

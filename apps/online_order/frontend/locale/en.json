@@ -124,14 +124,17 @@
         "message": "Nothing of it goes into the table’s check or to the kitchen.",
         "confirm": "Reject",
         "titleDeletedTable": "Reject the order of a deleted table?",
-        "titlePickup": "Reject {name}’s pickup order?"
+        "titlePickup": "Reject {name}’s pickup order?",
+        "titlePickupDeletedCustomer": "Reject the pickup order of a deleted customer?"
       },
       "accepted": "The order of table {number} is in its check and on its way to the kitchen.",
       "rejected": "The order of table {number} was rejected.",
       "rejectedDeletedTable": "The order of a deleted table was rejected.",
       "failed": "The order could not be decided.",
       "pickupAt": "Pickup · {time}",
-      "rejectedPickup": "{name}’s pickup order was rejected."
+      "rejectedPickup": "{name}’s pickup order was rejected.",
+      "rejectedPickupDeletedCustomer": "The pickup order of a deleted customer was rejected.",
+      "deletedCustomer": "Deleted customer"
     },
     "settings": {
       "title": "Settings",
