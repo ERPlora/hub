@@ -17,6 +17,11 @@ def business_today() -> dt.date:
     return timezone.localdate(timezone=business_zone())
 
 
+def day_of(moment: dt.datetime) -> dt.date:
+    """The business day ``moment`` falls on, on the business's clock."""
+    return timezone.localtime(moment, business_zone()).date()
+
+
 def active_tips(first: dt.date, last: dt.date) -> QuerySet[Tip]:
     """The active tips recorded from the business day ``first`` to ``last``, both included."""
     return Tip.objects.filter(

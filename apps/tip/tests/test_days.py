@@ -5,8 +5,7 @@ import datetime as dt
 from django.utils import timezone
 
 from apps.tip.models import Tip
-from apps.tip.queries.days import active_tips, business_today, day_start
-from apps.tip.queries.pools import day_of
+from apps.tip.queries.days import active_tips, business_today, day_of, day_start
 from base.business import business_zone
 
 from .conftest import HUB_DB, run, with_cash

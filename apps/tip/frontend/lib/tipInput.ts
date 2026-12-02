@@ -1,16 +1,20 @@
-// What the tips screens send to record a tip (`tip.tip.add`), to adjust one (`tip.tip.update`) and to declare the
-// shift's cash tips (`tip.declaration.add`). The amount is typed in the business's money and read here; what the person
-// left empty does not travel, so the server says what is missing in its own words.
+// What the tips screens send to record a tip (`tip.tip.add`), to adjust one (`tip.tip.update`), to declare the
+// shift's cash tips (`tip.declaration.add`) and to pay a person their tips (`tip.payout.add`). The amount is typed in the
+// business's money and read here; what the person left empty does not travel, so the server says what is missing in its
+// own words.
 import { parseMoney } from '@erplora/ui/components';
 
 import type { Money } from '../../../../base/frontend/lib/money';
 import type { TipOut, TipPatchIn, TipRecordIn } from '../operations';
+import type { PayoutIn, PayoutWay } from '../operations/pools';
 import type { DeclarationIn } from '../operations/split';
 
 /** The key of the sentence under the amount when it is no tip. */
 export const AMOUNT_INVALID = 'tip.form.amountInvalid';
 /** The key of the sentence under the declared amount when it is not zero or more. */
 export const DECLARED_INVALID = 'tip.declare.amountInvalid';
+/** The key of the sentence under the amount paid when it is not above zero. */
+export const PAYOUT_INVALID = 'tip.payout.amountInvalid';
 
 export type Built<In> = { input: In } | { errors: { amount: string } };
 
@@ -59,4 +63,16 @@ export function declareInput(amount: string, money: Money | undefined): Built<De
   const read = parseMoney(amount, { money });
   if (!read.ok || read.cents === null || read.cents < 0) return { errors: { amount: DECLARED_INVALID } };
   return { input: { amount: read.cents } };
+}
+
+export interface PayoutForm {
+  memberId: string;
+  way: PayoutWay;
+  amount: string;
+}
+
+export function payoutInput(form: PayoutForm, money: Money | undefined): Built<PayoutIn> {
+  const amount = cents(form.amount, money);
+  if (amount === null) return { errors: { amount: PAYOUT_INVALID } };
+  return { input: { member_id: form.memberId, way: form.way, amount } };
 }

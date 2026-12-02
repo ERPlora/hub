@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { TipOut } from '../operations';
-import { adjustInput, declareInput, recordInput } from './tipInput';
+import { adjustInput, declareInput, payoutInput, recordInput } from './tipInput';
 
 const EURO = { currency: 'EUR', decimals: 2 };
 const TIP = { id: 't1', amount: 250, member_id: 'm-bea' } as TipOut;
@@ -60,5 +60,15 @@ describe('declareInput', () => {
 
   it.each(['', 'abc', '-2'])('an amount it cannot take (%j) is said under its field and nothing is sent', (amount) => {
     expect(declareInput(amount, EURO)).toEqual({ errors: { amount: 'tip.declare.amountInvalid' } });
+  });
+});
+
+describe('payoutInput', () => {
+  it('pays the person the amount in cents, the way chosen', () => {
+    expect(payoutInput({ memberId: 'm-bea', way: 'other', amount: '12,50' }, EURO)).toEqual({ input: { member_id: 'm-bea', way: 'other', amount: 1250 } });
+  });
+
+  it.each(['', 'abc', '-2', '0'])('an amount that is not above zero (%j) is said under its field and nothing is sent', (amount) => {
+    expect(payoutInput({ memberId: 'm-bea', way: 'cash', amount }, EURO)).toEqual({ errors: { amount: 'tip.payout.amountInvalid' } });
   });
 });

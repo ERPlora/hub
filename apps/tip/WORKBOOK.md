@@ -1,12 +1,12 @@
 # Workbook — Propinas (app)
 Prefijo: TIP
 Alcance MVP: etapa TPV (restaurante y peluquería)
-Estado de la app: parcial — la hoja Cobro propone la propina, también en cada cobro al repartir y con «Quédese el cambio»
+Estado de la app: hecho — la hoja Cobro propone la propina, también en cada cobro al repartir y con «Quédese el cambio»
 en efectivo, y la anota con su venta; en la pantalla Propinas se anota, se ajusta, se anula y se echa al bote, y sale aparte
-en la caja; Ajustes guarda las sugerencias de cada forma de pago; el Informe da las propinas por persona y por turno y cada
-empleado ve las suyas en «Mis propinas», donde declara las del turno; el Informe y «Mis propinas» dicen lo pagado y lo
-pendiente; en Reparto se crean, cambian y borran las reglas del reparto y se ve su vista previa; la aprobación del día y
-el pago van por la API y el asistente, y aún faltan en la pantalla Reparto (hub#1501)
+en la caja; Ajustes guarda las sugerencias de cada forma de pago; el Informe da las propinas por persona y por turno y lo
+que se debe a cada uno, con «Pagar»; cada empleado ve las suyas en «Mis propinas», donde declara las del turno y ve lo
+pagado y lo pendiente; en Reparto se crean, cambian y borran las reglas del reparto, se ve su vista previa y se aprueba o
+se reabre el reparto de un día
 
 > Manual de usuario y especificación de la app `tip`. Se escribe **antes** que el código: no se programa
 > nada que no esté aquí, y cada flujo pasa a `Estado: hecho` cuando sus tests están en verde (servidor y
@@ -131,23 +131,27 @@ Arriba, «Reglas» y «Vista previa».
   que recibe y lo que le queda, en tabla o en tarjetas. Sin reglas, encima, «Sin reparto: cada propina es de quien
   atendió.». Un día sin propinas no es un error: sale «Ese día no tiene propinas.» como estado vacío (la consulta lo
   contesta con el código `tip.day_without_tips`); cargando: «Cargando la vista previa…».
-
-Debajo de la vista previa, los días por aprobar con «Aprobar» (TIP-F11) y lo pendiente de cada persona con «Pagar»
-(TIP-F12).
+  Encima de la tabla, el estado del día (TIP-F11). Sin aprobar, «Sin aprobar: lo de cada persona aún cambia con las
+  propinas y las reglas.» con «Aprobar», que pregunta antes. Aprobado, la tabla y las cifras son lo fijado al aprobar, no la
+  vista previa, y la franja dice «Aprobado el <fecha y hora> por <quién>.» con «Reabrir». No se ofrece lo que el servidor
+  rechazaría: con alguna jornada del día sin cerrar o por revisar, en lugar de «Aprobar» sale «Hay jornadas de ese día sin
+  cerrar o por revisar: corrígelas en Control horario antes de aprobar.»; en un día con propinas ya pagadas (sin aprobar,
+  hasta el último pago hecho sin reglas; aprobado, con un pago a alguien de ese día después de aprobarlo), «Ese día ya
+  tiene propinas pagadas.», sin «Aprobar» ni «Reabrir». Sin reglas, sin propinas o con Control horario apagado no hay
+  estado del día: lo dicen los avisos de arriba. Lo que el servidor rechace al pulsar sale en la misma franja.
 
 ### Informe
 El periodo («Hoy», «7 días», «30 días») y la vista, «Por persona», «Por turno» o «Por pagar» (TIP-F13). Arriba, las
 cifras del periodo: «Total», «Con tarjeta», «En efectivo» y «Otras formas», con cuántas propinas son. Debajo, una línea
 por persona (o por jornada fichada) con «Propinas», «Con tarjeta», «En efectivo», «Otras formas» y «Total», en tabla o
 en tarjetas, y «Exportar», que baja en CSV lo que se ve. «Por pagar» no va por periodo: arriba, «Pendiente de pagar», lo
-que se debe al equipo a día de hoy, y debajo una línea por persona con «Pagado» y «Pendiente» (TIP-F12). Con el reparto,
-además lo declarado, lo aportado al bote y lo recibido (TIP-F07, TIP-F11). Vacío: «No hay propinas en este periodo.»
-(en «Por pagar», «No hay propinas por pagar.»); cargando: «Cargando el informe…».
+que se debe al equipo a día de hoy, y debajo una línea por persona con «Pagado» y «Pendiente» y, si le queda algo por
+pagar, «Pagar» (TIP-F12). Vacío: «No hay propinas en este periodo.» (en «Por pagar», «No hay propinas por pagar.»);
+cargando: «Cargando el informe…».
 
 ### Mis propinas
 Las propias, de hoy y de la semana (TIP-F14): para cada una, «Total», «Con tarjeta», «En efectivo» y «Otras formas».
-Debajo, «Pagos»: «Pagado» y «Pendiente», lo que el negocio ya le pagó y lo que aún le debe (TIP-F12). Con el reparto,
-además lo recibido del reparto (TIP-F11). En la barra, **+** «Declarar propinas del turno» (TIP-F07). Vacía: «Todavía
+Debajo, «Pagos»: «Pagado» y «Pendiente», lo que el negocio ya le pagó y lo que aún le debe (TIP-F12). En la barra, **+** «Declarar propinas del turno» (TIP-F07). Vacía: «Todavía
 no tienes propinas esta semana.».
 
 ### Ajustes
@@ -179,8 +183,8 @@ importe), cuál sale marcada, «Permitir otra cantidad» y «Guardar».
 | TIP-F08 | Definir el reparto | restaurante | hecho |
 | TIP-F09 | Repartir a otro puesto (tip-out) | restaurante | hecho |
 | TIP-F10 | Ver la vista previa del reparto | restaurante | hecho |
-| TIP-F11 | Aprobar el reparto de un día | restaurante | parcial — falta la pantalla Reparto |
-| TIP-F12 | Pagar las propinas | común | parcial — falta «Pagar» en la pantalla Reparto |
+| TIP-F11 | Aprobar el reparto de un día | restaurante | hecho |
+| TIP-F12 | Pagar las propinas | común | hecho |
 | TIP-F13 | Ver el informe por persona y por turno | común | hecho |
 | TIP-F14 | Ver mis propinas | común | hecho |
 
@@ -385,13 +389,15 @@ Si falla: un día sin propinas ni nada declarado, «Ese día no tiene propinas.�
 Implicados: TIP-F08, TIP-F09, ATTENDANCE-F01
 
 ### TIP-F11 Aprobar el reparto de un día
-Estado: parcial — se aprueba y se reabre por la API y el asistente; falta la pantalla Reparto (hub#1501)
+Estado: hecho
 Vertical: restaurante
 Actor: responsable, administrador, asistente
 Pantalla: Reparto
 Pasos:
-1. En **Reparto**, en el día por aprobar, revisa la vista previa (TIP-F10) y pulsa «Aprobar».
-2. Para corregir algo de un día aprobado, pulsa «Reabrir», corrige y vuelve a aprobar.
+1. En **Propinas → Reparto**, pulsa «Vista previa», elige el día y revisa lo de cada persona (TIP-F10).
+2. Pulsa «Aprobar» y confirma: sale «Reparto aprobado.», la tabla pasa a lo fijado y la franja dice «Aprobado el <fecha y
+   hora> por <quién>.».
+3. Para corregir algo de un día aprobado, pulsa «Reabrir»: sale «Reparto reabierto.»; corrige y vuelve a aprobar.
 Entra: las propinas, lo declarado, las ventas y las jornadas fichadas del día de todo el equipo, aunque quien aprueba no
 pueda ver todas las ventas o jornadas, y las reglas de ahora. El día va de las 00:00 a las 24:00 en la hora del negocio.
 Sale: lo de cada persona, fijado (avisa: `tip.pool.settled`, `tip.pool.reopened`): sus propinas, lo declarado, lo que
@@ -410,15 +416,14 @@ reparto, «Ese día ya tiene propinas pagadas.».
 Implicados: TIP-F10, TIP-F12, ATTENDANCE-F05, ATTENDANCE-F08
 
 ### TIP-F12 Pagar las propinas
-Estado: parcial — se paga por la API y el asistente, y lo pagado y lo pendiente salen en el Informe y en Mis propinas;
-falta «Pagar» en la pantalla Reparto (hub#1501)
+Estado: hecho
 Vertical: común
 Actor: responsable, administrador, asistente
-Pantalla: Reparto, Informe
+Pantalla: Informe
 Pasos:
-1. En lo pendiente de una persona, pulsa «Pagar».
-2. Elige «En efectivo, de la caja» o «Por otra vía» (transferencia, nómina) y el importe (de fábrica, todo lo pendiente),
-   y confirma.
+1. En **Propinas → Informe**, elige «Por pagar» y, en la línea de la persona, pulsa «Pagar».
+2. En la ventana «Pagar a <nombre>», elige «En efectivo, de la caja» o «Por otra vía» (transferencia, nómina) y el importe
+   (de fábrica, todo lo pendiente), y pulsa «Pagar»: sale «Propinas pagadas.» y la línea baja sola.
 Entra: lo pendiente de esa persona: lo que le queda de cada día aprobado menos lo que declaró ese día (ese efectivo ya lo
 tiene en mano) y sus propinas de los días sin aprobar en los que eran suyas (sin reglas de reparto, o hasta el último pago
 hecho sin reglas); menos lo ya pagado.
@@ -427,7 +432,9 @@ Sale: el pago (avisa: `tip.payout.paid`). En efectivo, sale del cajón como «Pa
 Informe (TIP-F13) y en Mis propinas (TIP-F14).
 Si falla: en efectivo con la caja cerrada, «La caja está cerrada: abre una sesión de caja para pagar en
 efectivo.»; un pago que dejaría la caja en negativo sin permitirlo, el aviso de Caja (CASH_REGISTER-F05); pagar
-más de lo pendiente, o sin nada pendiente, «No se puede pagar más de lo pendiente.».
+más de lo pendiente, o sin nada pendiente, «No se puede pagar más de lo pendiente.»; un importe que no se puede leer o
+que no pasa de cero se dice debajo de su campo. Cada aviso sale dentro de la ventana, que se queda abierta. Sin nada
+pendiente, la línea no ofrece «Pagar».
 Implicados: TIP-F11, CASH_REGISTER-F05, CASH_REGISTER-F18
 
 ### TIP-F13 Ver el informe por persona y por turno
@@ -446,8 +453,8 @@ Pasos:
    persona anotadas mientras duraba, también las jornadas sin propinas; las anotadas fuera de toda jornada van juntas
    al final, en «Fuera de una jornada fichada».
 5. «Por pagar», lo que se debe al equipo a día de hoy, sin periodo: arriba, «Pendiente de pagar», y una línea por
-   persona con lo que se le ha pagado y lo que queda por pagarle (TIP-F12). Lo pendiente sale negativo si declaró más
-   de lo que le tocaba, y «Pendiente de pagar» no lo resta.
+   persona con lo que se le ha pagado y lo que queda por pagarle, y «Pagar» si le queda algo (TIP-F12). Lo pendiente sale
+   negativo si declaró más de lo que le tocaba, y «Pendiente de pagar» no lo resta.
 6. «Exportar» baja en CSV las líneas que se ven, con los importes como números.
 Entra: las propinas, las jornadas fichadas y lo pendiente de pagar (TIP-F12).
 Sale: nada; enseña. Una propina anotada, ajustada o anulada, una jornada fichada o corregida, un día aprobado o reabierto,
@@ -619,3 +626,9 @@ pago del papel (SALE-F39), fuera del bloque fiscal.
   Toast a una norma fiscal de Estados Unidos, y lo que va a otros puestos ya lo calcula el reparto.
 - No imprime sugerencias de propina en la cuenta de la mesa.
 - No exporta a nómina: eso es de la etapa ERP.
+- No desglosa en el Informe ni en Mis propinas lo declarado, lo aportado al bote y lo recibido del reparto: lo de cada
+  persona en un día está en **Reparto → Vista previa** (lo fijado, si está aprobado), y lo que se le debe, en «Por
+  pagar» y en «Pagos».
+- «Pagar» va solo en «Por pagar» del Informe, la lista de lo que se debe a cada uno, y no se repite en Reparto: pagar es
+  de los dos negocios (una peluquería sin reparto paga ahí las propinas de cada profesional), y una sola lista de lo
+  pendiente no se descuadra con otra.

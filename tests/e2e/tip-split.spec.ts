@@ -7,13 +7,13 @@
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { localDay, pickDay } from './date-time-fields';
-import { A, api, capture, login, psql, saveSessionForTheSweep, shown, turnOffTurnedOn, turnOnMissing } from './helpers';
-import { cleanInventory, createProduct } from './inventory-helpers';
-import { chargeByApi, cleanSales, drawerOff, restoreDrawer, stamp } from './sale-helpers';
+import { A, api, capture, saveSessionForTheSweep, turnOnMissing } from './helpers';
+import { createProduct } from './inventory-helpers';
+import { chargeByApi, drawerOff, stamp } from './sale-helpers';
 import { capturedAtEachSize, THREE_SIZES } from './screen';
 import { ownerPage, rowAction } from './service-helpers';
-import { staffCleanUp } from './staff-helpers';
 import { pickSelect } from './tax-helpers';
+import { openTipPooling, splitSpecGone } from './tip-helpers';
 
 const RUN = stamp();
 const TAG = `E2E Split ${RUN}`;
@@ -81,31 +81,12 @@ test.beforeAll(async ({ browser }) => {
 });
 
 test.afterAll(async ({ browser }) => {
-  const named = `select id from tip_rule where name like '${TAG}%'`;
-  psql(
-    [
-      `delete from tip_tip where created_at >= '${started}'`,
-      `delete from tip_ruletipout where rule_id in (${named})`,
-      `delete from tip_rulerole where rule_id in (${named})`,
-      `delete from tip_rule where name like '${TAG}%'`,
-      `delete from attendance_break where record_id in (select id from attendance_record where member_id in ('${ana}', '${carl}'))`,
-      `delete from attendance_record where member_id in ('${ana}', '${carl}')`,
-    ].join('; '),
-  );
-  cleanSales();
-  cleanInventory();
-  staffCleanUp(TAG);
-  restoreDrawer();
-  const { context } = await ownerPage(browser, '/sale/pos');
-  await turnOffTurnedOn(context, A, turnedOn);
-  await context.close();
+  await splitSpecGone(browser, { tag: TAG, started, members: [ana, carl], turnedOn });
 });
 
 test('TIP-F08, TIP-F09: the owner creates the floor pool with its tip-out, changes it and deletes a spare rule', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await login(page, A, '/tip/split');
+  const screen = await openTipPooling(page);
   await saveSessionForTheSweep(page.context());
-  const screen = shown(page);
   await expect(screen.locator('[data-testid=tip-split-view]')).toBeVisible();
 
   await screen.locator('[data-testid=tip-split-rules-add]').click();
@@ -163,10 +144,7 @@ test('TIP-F08, TIP-F09: the owner creates the floor pool with its tip-out, chang
 });
 
 test('TIP-F10: the preview of today follows a new tip by itself, and a day without tips says so', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await login(page, A, '/tip/split');
-  const screen = shown(page);
-  await screen.locator('[data-testid=tip-split-view-preview]').click();
+  const screen = await openTipPooling(page, 'preview');
 
   const before = await preview(page.context());
   const line = (member: string) => before.rows.find((row) => row.member_id === member)!;
