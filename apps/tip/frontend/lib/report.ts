@@ -3,7 +3,7 @@
 import { formatDateTime, type Money } from '@erplora/ui/components';
 
 import type { ReportBy, ReportOut, ReportRowOut } from '../operations';
-import type { PendingRowOut } from '../operations/payouts';
+import type { PendingRowOut } from '../operations/pools';
 
 /** The report's views: its own by person and by shift, and what is pending to pay the team, which has no period. */
 export type ReportView = ReportBy | 'due';

@@ -5,7 +5,7 @@ import { parseMoney } from '@erplora/ui/components';
 
 import type { Money } from '../../../../base/frontend/lib/money';
 import type { TipOut, TipPatchIn, TipRecordIn } from '../operations';
-import type { DeclarationIn } from '../operations/payouts';
+import type { DeclarationIn } from '../operations/split';
 
 /** The key of the sentence under the amount when it is no tip. */
 export const AMOUNT_INVALID = 'tip.form.amountInvalid';

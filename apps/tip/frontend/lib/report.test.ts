@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { ReportOut, ReportRowOut } from '../operations';
-import type { PendingRowOut } from '../operations/payouts';
+import type { PendingRowOut } from '../operations/pools';
 import { dueCsv, dueFilename, lineName, reportCsv, reportFilename, shiftText } from './report';
 
 const t = (key: string): string =>

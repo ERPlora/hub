@@ -14,7 +14,7 @@ import { EMPLOYEE, MANAGER, mountTip, onTheTwentyFifth } from '../__tests__/moun
 import PayoutDueTable from '../components/PayoutDueTable.vue';
 import TipFigures from '../components/TipFigures.vue';
 import type { ReportOut, ReportRowOut } from '../operations';
-import type { PendingOut } from '../operations/payouts';
+import type { PendingOut } from '../operations/pools';
 import ReportPage from './ReportPage.vue';
 
 const download = vi.hoisted(() => ({ saveCsv: vi.fn(async () => true) }));

@@ -7,7 +7,7 @@ import type { Component } from 'vue';
 
 import { words } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { mountTip } from '../__tests__/mount-tip';
-import type { PendingOut } from '../operations/payouts';
+import type { PendingOut } from '../operations/pools';
 import PayoutDueTable from './PayoutDueTable.vue';
 
 const DUE: PendingOut = {

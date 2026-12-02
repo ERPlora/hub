@@ -8,7 +8,7 @@ import { computed } from 'vue';
 import { useLocale, useT } from '../../../sale/frontend/composables/useT';
 import { formatMoney } from '../../../sale/frontend/lib/format';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
-import type { PendingOut, PendingRowOut } from '../operations/payouts';
+import type { PendingOut, PendingRowOut } from '../operations/pools';
 
 const props = defineProps<{
   /** None while it loads. */
