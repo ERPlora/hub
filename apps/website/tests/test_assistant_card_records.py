@@ -255,6 +255,26 @@ def test_the_save_card_of_the_site_sent_back_as_read_says_nothing_changed(hub_fi
     assert summary(a_save(moved)) == {"summary": "Content: Header, Gallery"}
 
 
+@pytest.mark.parametrize(
+    ("language", "expected"), [("en", "Content: Google reviews"), ("es", "Contenido: Reseñas de Google")]
+)
+def test_an_image_sent_by_its_id_alone_is_no_change(hub_files, language, expected):
+    """The assistant sends each image by its id, without the address the save writes for it: with a cover and photos in
+    the gallery, putting the Google reviews on the site said «Content: Header, Gallery, Google reviews»."""
+    cover, photo = an_image("portada.jpg", 1), an_image("terraza.png", 2)
+    save_draft(full_content(hero={"cover": cover}, gallery={"images": [photo]}))
+    by_id = {"hero": {"cover": {"id": cover["id"]}}, "gallery": {"images": [{"id": photo["id"]}]}}
+    content = full_content(**by_id, reviews={"place_ref": "https://maps.app.goo.gl/abc"})
+    assert summary(a_save(content), language) == {"summary": expected}
+    assert summary(a_save(full_content(**by_id))) == {"summary": "No changes"}
+
+
+def test_another_image_in_its_place_is_still_a_change(hub_files):
+    cover, other = an_image("portada.jpg", 1), an_image("otra.jpg", 2)
+    save_draft(full_content(hero={"cover": cover}))
+    assert summary(a_save(full_content(hero={"cover": {"id": other["id"]}}))) == {"summary": "Content: Header"}
+
+
 def assistant_read() -> dict:
     """What website.site.get answers the assistant, as JSON."""
     return get("website.site.get")(ctx_for(), get("website.site.get").input()).model_dump(mode="json")
