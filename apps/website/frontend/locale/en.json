@@ -176,9 +176,6 @@
     "share": {
       "title": "Share your website",
       "url": "Your website's address",
-      "copy": "Copy link",
-      "copied": "Link copied",
-      "copyError": "The link could not be copied: select it and copy it by hand.",
       "qr": "QR code of your website",
       "downloadPng": "Download PNG",
       "downloadSvg": "Download SVG",

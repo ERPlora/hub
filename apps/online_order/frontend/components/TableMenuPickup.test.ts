@@ -68,3 +68,30 @@ describe('TableMenu for pickup', () => {
     expect(words(s.inDoc('oo-menu-table')!)).toBe('Para recoger');
   });
 });
+
+describe('TableMenu for pickup, turned off', () => {
+  const OFF: PublicMenuOut = { ...PICKUP_MENU, ordering_open: false, pickup_off: true, groups: [], combos: [] };
+
+  it('says the business is not taking pickup orders, under its name and nothing else', async () => {
+    const s = await setupPickup(OFF);
+    expect(words(s.inDoc('oo-menu-business')!)).toBe('Casa Pepe');
+    expect(s.inDoc('oo-menu-pickup-off')!.textContent).toContain('This business is not taking pickup orders right now');
+    expect(s.inDoc('oo-menu-empty')).toBeNull();
+    expect(s.inDoc('oo-menu-group')).toBeNull();
+  });
+
+  it('turned off while ordering, the refused order says so instead of the menu', async () => {
+    const s = await pickupPage();
+    s.answers['online_order.public.send'] = [
+      new ApiError(409, 'online_order.pickup_off', 'This business is not taking pickup orders right now.'),
+    ];
+    await fillAndSend(s);
+    expect(s.inDoc('oo-menu-pickup-off')).not.toBeNull();
+    expect(s.inDoc('oo-menu-group')).toBeNull();
+  });
+
+  it('speaks Spanish', async () => {
+    const s = await setupPickup(OFF, 'es');
+    expect(s.inDoc('oo-menu-pickup-off')!.textContent).toContain('Este negocio no acepta encargos para recoger ahora');
+  });
+});
