@@ -22,7 +22,7 @@ import { taxRow } from '../../lib/breakdown';
 import { dishLabel } from '../../lib/comboChoice';
 import { formatMoney, quantityWithUnit, useBusinessMoney } from '../../lib/format';
 import { printRefusal, withReason } from '../../../../../base/frontend/lib/print-paper';
-import { printPaper } from '../../lib/print';
+import { printPaper } from '../../../../../base/frontend/lib/print';
 import type { OrderLineOut, OrderOut } from '../../operations/orders';
 
 const props = defineProps<{ order: OrderOut; customerName: string | null }>();
@@ -272,7 +272,12 @@ async function queued(): Promise<boolean> {
   text-align: center;
   color: var(--ion-color-medium, #8b897f);
 }
+/* Printed in a browser, the bill fills the sheet: no margin of the browser's around it. */
+@page sale-bill {
+  margin: 0;
+}
 .pos-bill {
+  page: sale-bill;
   max-width: 22rem;
   margin: 0 auto;
   padding: 1rem;

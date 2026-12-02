@@ -2,6 +2,10 @@
 // `templates/invoice/invoice.html`, same layout): the issuer and the document block (title by kind,
 // «Copy» on a reprint, number, date and, when it differs, the operation date), «Bill to», the lines, the
 // breakdown with its bases, the totals and the note of what it rectifies — in the page's language.
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 import { PaperQrImage } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
@@ -9,6 +13,7 @@ import { mountInvoice } from '../__tests__/mount-invoice';
 import { plain } from '../lib/format';
 import type { InvoiceOut } from '../operations/invoices';
 import InvoicePaper from './InvoicePaper.vue';
+import source from './InvoicePaper.vue?raw';
 
 const INVOICE = {
   id: 'i1',
@@ -169,5 +174,14 @@ describe('InvoicePaper', () => {
     expect([s.text('invoice-paper-title'), s.text('invoice-paper-copy'), s.text('invoice-paper-date')]).toEqual(['Factura', 'Copia', '14/10/2026']);
     expect(s.text('invoice-paper-bill-to')).toContain('Facturar a');
     expect(s.text('invoice-paper-total')).toBe('24,20 €');
+  });
+
+  // Read from disk: Vitest empties a stylesheet imported in a test. The browser measures it in
+  // tests/e2e/invoice-sale.spec.ts.
+  it('printed in a browser, the invoice lays out on a page of its own with no margin', () => {
+    const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'InvoicePaper.css'), 'utf8').replace(/\s+/g, ' ');
+    expect(source).toContain("import './InvoicePaper.css';");
+    expect(css).toMatch(/@page invoice-paper \{ margin: 0;? \}/);
+    expect(css).toMatch(/\.invoice-paper \{[^}]*page: invoice-paper;/);
   });
 });

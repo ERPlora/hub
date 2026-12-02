@@ -99,6 +99,13 @@ describe('ReceiptPaper', () => {
     expect(css).toMatch(/\.sale-receipt__meta \{[^}]*flex-wrap: wrap;[^}]*gap: 0 0\.5rem;/);
   });
 
+  // The browser measures it in tests/e2e/sale-fiscal-qr.spec.ts; here, the rules that hold it.
+  it('printed in a browser, the receipt lays out on a page of its own with no margin', () => {
+    const css = source.replace(/\s+/g, ' ');
+    expect(css).toMatch(/@page sale-receipt \{ margin: 0;? \}/);
+    expect(css).toMatch(/\.sale-receipt \{[^}]*page: sale-receipt;/);
+  });
+
   it('a ticket whose fiscal document waits says so under its number (never posing as issued)', async () => {
     const s = await paper({ sale: saleOut({ invoice_status: 'pending', invoice_number: '', invoice_type: '' }), settings: SETTINGS });
     expect(s.text('sale-receipt-pending')).toBe('Documento fiscal pendiente');

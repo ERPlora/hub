@@ -8,13 +8,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { errorFrame, flush, mountSale } from '../../__tests__/mount-sale';
 import { PrintRefused } from '../../../../../base/frontend/lib/print-paper';
-import { printPaper } from '../../lib/print';
+import { printPaper } from '../../../../../base/frontend/lib/print';
 import { LETTERHEAD, saleOut, SETTINGS } from './__tests__/fixtures';
 import ReceiptPaper from './ReceiptPaper.vue';
 import ReprintJob from './ReprintJob.vue';
 import SaleDocument from './SaleDocument.vue';
 
-vi.mock('../../lib/print', () => ({ printPaper: vi.fn() }));
+vi.mock('../../../../../base/frontend/lib/print', () => ({ printPaper: vi.fn() }));
 
 beforeEach(() => {
   vi.mocked(printPaper).mockReset();

@@ -1,0 +1,8 @@
+/* Printed in a browser, the invoice fills the sheet: no margin of the browser's around it. */
+@page invoice-paper {
+  margin: 0;
+}
+
+.invoice-paper {
+  page: invoice-paper;
+}

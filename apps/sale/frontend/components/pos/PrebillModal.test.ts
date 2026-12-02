@@ -12,12 +12,13 @@ import { h, ref } from 'vue';
 import type { Business } from '../../../../../base/frontend/operations/business';
 import { business, click, errorFrame, JAPANESE, mountSale, settle } from '../../__tests__/mount-sale';
 import { PrintRefused } from '../../../../../base/frontend/lib/print-paper';
-import { printPaper } from '../../lib/print';
+import { printPaper } from '../../../../../base/frontend/lib/print';
 import { plain } from '../../lib/format';
 import { line, order, preview } from './__tests__/fixtures';
 import PrebillModal from './PrebillModal.vue';
+import source from './PrebillModal.vue?raw';
 
-vi.mock('../../lib/print', () => ({ printPaper: vi.fn() }));
+vi.mock('../../../../../base/frontend/lib/print', () => ({ printPaper: vi.fn() }));
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
@@ -216,6 +217,12 @@ describe('PrebillModal', () => {
     expect(printPaper).toHaveBeenCalledExactlyOnceWith(m.find('pos-prebill-paper').element, { title: 'Bill' });
     expect(notes(m)).toEqual([{ order_id: CHECK.id }]);
     expect(toastError).not.toHaveBeenCalled();
+  });
+
+  it('printed in a browser, the bill lays out on a page of its own with no margin', () => {
+    const css = source.replace(/\s+/g, ' ');
+    expect(css).toMatch(/@page sale-bill \{ margin: 0;? \}/);
+    expect(css).toMatch(/\.pos-bill \{[^}]*page: sale-bill;/);
   });
 
   it('a paper the device did not print notes nothing; a note that does not arrive says nothing', async () => {

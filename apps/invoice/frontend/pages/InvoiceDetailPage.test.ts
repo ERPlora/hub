@@ -22,7 +22,7 @@ vi.mock('@erplora/ui/components', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@erplora/ui/components')>()),
   useConfirm: () => ({ confirm: mocks.confirm }),
 }));
-vi.mock('../../../sale/frontend/lib/print', () => ({ printPaper: mocks.print }));
+vi.mock('../../../../base/frontend/lib/print', () => ({ printPaper: mocks.print }));
 beforeEach(() => {
   mocks.confirm.mockReset();
   mocks.print.mockReset();
