@@ -12,7 +12,7 @@ from apps.sale.queries.business import actor
 from apps.tip import events
 from apps.tip.models import Payout, Pool, PoolShare
 from apps.tip.queries.policy import day_split
-from apps.tip.queries.pools import read_pool, settled
+from apps.tip.queries.pools import read_pool
 from apps.tip.schemas.pools import PoolDayIn, PoolOut
 
 NO_RULES = _("No distribution: each tip belongs to whoever served.")
@@ -63,8 +63,6 @@ def _fixed(day, by: str, split: dict) -> Pool:
     },
 )
 def settle(ctx: OperationContext, data: PoolDayIn) -> dict:
-    if settled(data.day):
-        raise Conflict(str(ALREADY_SETTLED), code="tip.day_settled")
     split, unclosed = day_split(ctx, data.day)
     if not split["has_rules"]:
         raise Conflict(str(NO_RULES), code="tip.no_rules")
