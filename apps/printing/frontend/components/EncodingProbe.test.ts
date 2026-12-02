@@ -58,6 +58,9 @@ describe('EncodingProbe', () => {
       'Which line shows € correctly? Line C Line A Line E None of them It keeps printing as an image.',
     );
     expect(s.lines()).toEqual(['Line C', 'Line A', 'Line E']);
+    // One group named by the question, for a screen reader, with nothing chosen yet.
+    expect(s.find('printing-probe-question').find('[role="group"]').attributes('aria-label')).toBe('Which line shows € correctly?');
+    expect(s.wrapper.findAll('[data-testid^="printing-probe-"][aria-pressed="true"]')).toHaveLength(0);
   });
 
   it('a line chosen leaves the printer in text with that line’s character set and table, and says so', async () => {
@@ -145,6 +148,7 @@ describe('EncodingProbe', () => {
 
     await click(s.find('printing-probe-line-A').element);
     expect(['printing-probe-line-B', 'printing-probe-none'].map(s.disabled)).toEqual([true, true]);
+    expect(s.find('printing-probe-line-A').attributes('aria-pressed')).toBe('true');
     await click(s.find('printing-probe-line-B').element);
     expect(s.sent()).toHaveLength(2);
     release(Response.json({ ...TILL, print_mode: 'text', encoding: 'cp858', code_table: 19 }));

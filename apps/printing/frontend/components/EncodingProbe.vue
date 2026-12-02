@@ -2,11 +2,11 @@
 // The lettered test of a printer (PRINTING-F05), for one whose paper comes out wrong as an image: it prints one line
 // per character set the printer may know and asks which one shows «€» right. The line chosen leaves the printer in
 // text with that line's set and table, so nobody needs to know what a code page is; «None of them» changes nothing.
-import { InlineFeedback } from '@erplora/ui/components';
+import { ChoiceButton, ChoiceGroup, InlineFeedback } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
 import { IonButton, IonSpinner } from '@ionic/vue';
-import { shallowRef, useId } from 'vue';
+import { shallowRef } from 'vue';
 
 import { useT } from '../composables/useT';
 import { refusal } from '../lib/refusal';
@@ -26,7 +26,6 @@ const lines = shallowRef<EncodingCandidate[] | null>(null);
 /** The line being saved: one answer at a time. */
 const choosing = shallowRef<string | null>(null);
 const failure = shallowRef<{ heading: string; reason: string } | null>(null);
-const questionId = useId();
 
 /** The server's own words for a refusal; nothing for a failure it did not word. */
 const reasonOf = (error: unknown): string => refusal(error, '')?.message ?? '';
@@ -90,46 +89,34 @@ async function choose(line: EncodingCandidate): Promise<void> {
     <div
       v-if="lines"
       class="printing-probe__question"
-      role="group"
       data-testid="printing-probe-question"
-      :aria-labelledby="questionId"
     >
-      <p
-        :id="questionId"
-        class="printing-probe__ask"
-      >
+      <p class="printing-probe__ask">
         {{ $t('printing.modal.probe.question') }}
       </p>
-      <div class="printing-probe__lines">
-        <ion-button
+      <ChoiceGroup :label="$t('printing.modal.probe.question')">
+        <ChoiceButton
           v-for="line in lines"
           :key="line.label"
-          fill="outline"
-          :data-testid="`printing-probe-line-${line.label}`"
+          :pressed="choosing === line.label"
           :disabled="!!choosing"
+          :data-testid="`printing-probe-line-${line.label}`"
           @click="choose(line)"
         >
-          <ion-spinner
-            v-if="choosing === line.label"
-            slot="start"
-            name="crescent"
-            aria-hidden="true"
-          />
           {{ $t('printing.modal.probe.line', { label: line.label }) }}
-        </ion-button>
-      </div>
-      <div class="printing-probe__none">
-        <ion-button
-          fill="outline"
-          color="medium"
-          data-testid="printing-probe-none"
+        </ChoiceButton>
+        <ChoiceButton
+          :pressed="false"
           :disabled="!!choosing"
+          data-testid="printing-probe-none"
           @click="lines = null"
         >
           {{ $t('printing.modal.probe.none') }}
-        </ion-button>
-        <span>{{ $t('printing.modal.probe.noneHint') }}</span>
-      </div>
+        </ChoiceButton>
+        <template #below>
+          <span class="printing-probe__hint">{{ $t('printing.modal.probe.noneHint') }}</span>
+        </template>
+      </ChoiceGroup>
     </div>
   </div>
 </template>
@@ -147,33 +134,14 @@ async function choose(line: EncodingCandidate): Promise<void> {
 }
 .printing-probe__question {
   display: grid;
-  gap: 12px;
-  padding: 12px;
-  border-radius: var(--ep-radius-md, 12px);
-  background: var(--ep-surface-muted, var(--ion-color-step-50, #f4f5f8));
+  gap: 8px;
 }
 .printing-probe__ask {
   margin: 0;
   font-weight: 600;
 }
-/* One equal column per line while they fit: five side by side on a tablet, wrapping on a phone. */
-.printing-probe__lines {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
-  gap: 8px;
-}
-.printing-probe__lines ion-button {
-  --padding-start: 8px;
-  --padding-end: 8px;
-}
-.printing-probe__none {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 12px;
-}
-.printing-probe__none span {
+.printing-probe__hint {
   font-size: 0.875rem;
-  color: var(--ion-color-medium-shade, var(--ion-color-medium));
+  color: var(--ep-text-muted, var(--ion-color-medium-shade, var(--ion-color-medium)));
 }
 </style>
