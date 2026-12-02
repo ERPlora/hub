@@ -46,6 +46,13 @@ def test_what_the_write_sends_goes_over_what_the_product_has():
     assert said["label"] == "Precio por 100 g"
 
 
+def test_units_sent_empty_are_the_products_too():
+    """The model may send each datum it leaves as it is as null, which the change takes as not sent."""
+    ham = Product.objects.create(name="Jamón", sku="JAM", price=250, unit="g", pricing_unit="g", price_quantity=100)
+    unsent = {"unit": None, "pricing_unit": None, "price_quantity": None}
+    assert shown({"id": str(ham.id), "price": 300, **unsent})["label"] == "Precio por 100 g"
+
+
 def test_a_new_price_of_a_product_sold_by_the_unit_is_said_alone():
     coffee = Product.objects.create(name="Café", sku="CAF", price=150)
     assert "titled" not in shown({"id": str(coffee.id), "price": 180})

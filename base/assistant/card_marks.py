@@ -87,7 +87,7 @@ def with_units(op: Operation, data: dict, ctx: OperationContext | None) -> dict:
             unsent = {datum for datum in (*per["units"], per["quantity"]) if datum and data.get(datum) in (None, "")}
             missing.setdefault(per["read"], set()).update(unsent)
     had = [_record_data(ctx, read, data, wanted) for read, wanted in missing.items() if wanted]
-    return {key: value for record in had for key, value in record.items()} | data
+    return data | {key: value for record in had for key, value in record.items()}
 
 
 def _record_data(ctx: OperationContext, name: str, data: dict, wanted: set[str]) -> dict:
@@ -99,7 +99,7 @@ def _record_data(ctx: OperationContext, name: str, data: dict, wanted: set[str])
     if failure is not None:
         return {}
     said = answer.model_dump(mode="json")
-    return {datum: said[datum] for datum in wanted if said.get(datum) not in (None, "")}
+    return {datum: said[datum] for datum in wanted if datum in said}
 
 
 def marked(op: Operation, fields: list[dict], data: dict, language: str) -> list[dict]:
