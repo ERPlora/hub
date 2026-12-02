@@ -1154,6 +1154,7 @@
       "online_order__order__reject": "Reject a table's order",
       "online_order__public__menu": "Read a table's menu",
       "online_order__public__options": "Read the options of a dish of a table's menu",
+      "online_order__public__orders": "Read the orders a phone sent from a table",
       "online_order__public__send": "Send the order of a table",
       "online_order__qr_code__list": "Look for the tables' QR codes",
       "payment__method__activate": "Turn on a payment method",

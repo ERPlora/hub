@@ -18,7 +18,8 @@ import { useCommand } from '@erplora/ui/sdk';
 import { AppPage, toastError, toastSuccess, useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 
-import type { WaitingLineOut, WaitingOrderOut } from '../operations';
+import { orderSummary } from '../lib/order-summary';
+import type { WaitingOrderOut } from '../operations';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useLiveAllRows } from '../../../../base/frontend/lib/live-all-rows';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
@@ -39,19 +40,13 @@ function tableOf(row: WaitingOrderOut): string {
   return t('online_order.orders.tableInZone', { number: row.number, zone: row.zone_name });
 }
 
-function lineText(line: WaitingLineOut): string {
-  const picks = line.picks.length ? ` (${line.picks.join(', ')})` : '';
-  const note = line.notes ? ` «${line.notes}»` : '';
-  return `${line.quantity}× ${line.name}${picks}${note}`;
-}
-
 const columns = computed<DataTableColumn<WaitingOrderOut>[]>(() => [
   { key: 'table', label: t('online_order.orders.columns.table'), format: (_, row) => tableOf(row) },
   {
     key: 'summary',
     label: t('online_order.orders.columns.summary'),
     priority: 'high',
-    format: (_, row) => row.lines.map(lineText).join(' · '),
+    format: (_, row) => orderSummary(row.lines),
   },
   { key: 'total', label: t('online_order.orders.columns.total'), format: (_, row) => formatMoney(row.total, locale.value, money.value) },
   {

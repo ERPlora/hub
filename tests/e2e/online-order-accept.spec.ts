@@ -1,9 +1,11 @@
 // Orders to accept of Online orders, end to end in a browser: a table without an open check sends an order from the
 // phone; the bell of the restaurant says «1 order to accept» and leads to the list, where the order is accepted: the
 // table's check opens with it and its round goes to the kitchen. The table's next order goes straight into its check
-// without waiting, and the order of another table is rejected once confirmed. The run's tables, zone, dish and checks
-// are removed after it.
-// flow: ONLINE_ORDER-F05
+// without waiting, and the order of another table is rejected once confirmed. On the phone, the order sent from the
+// table's page shows under «Your orders» as pending and changes by itself when the staff decides it, reloading keeps
+// it, and a QR regenerated while an order waits shows no more orders. The run's tables, zone, dish and checks are
+// removed after it.
+// flow: ONLINE_ORDER-F05, ONLINE_ORDER-F06
 
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
@@ -40,6 +42,27 @@ async function table(number: string): Promise<string> {
 /** The phone at `tableId` orders `quantity` of the run's dish, with a new code of its QR. */
 async function send(tableId: string, quantity: number) {
   return sendFromTable(phone, await newTableCode(owner, tableId), { product_id: productId, quantity });
+}
+
+/** The page reads a pending order again every 10 seconds: one read, with room. */
+const BY_ITSELF = { timeout: 25_000 };
+
+/** The phone orders one of the run's dish from the page the QR `code` opens, as a customer does: the newest order. */
+async function orderFromPage(code: string, tableId: string): Promise<string> {
+  await phone.goto(`${A}/p/a/order/${code}`);
+  await shown(phone).locator(`[data-testid=oo-menu-dish-${productId}]`).click();
+  await phone.locator('[data-testid=oo-menu-sheet-submit]').last().click();
+  await phone.locator('[data-testid=oo-order-view]').click();
+  await phone.locator('[data-testid=oo-order-sheet-submit]').last().click();
+  await expect(phone.locator('[data-testid=oo-order-view]')).toHaveCount(0);
+  return psql(`select id from online_order_order where table_id = '${tableId}' order by created_at desc limit 1`);
+}
+
+const sentOnPhone = (orderId: string) => shown(phone).locator(`[data-testid=oo-sent-order-${orderId}]`);
+
+async function decide(action: 'accept' | 'reject', orderId: string): Promise<void> {
+  const decided = await api(owner, A, 'POST', `/online_order/orders/${action}`, { id: orderId });
+  expect(decided.status, JSON.stringify(decided.data)).toBe(200);
 }
 
 const row = (id: string) => shown(page).locator(`[data-testid=${LIST}-row][data-id="${id}"]`);
@@ -135,4 +158,53 @@ test('ONLINE_ORDER-F05: the order of another table is rejected once confirmed, a
   await expect(row(sent.id)).toHaveCount(0);
   expect(statusOf(sent.id)).toBe('rejected');
   expect(checkOf(corner)).toBe('');
+});
+
+test('ONLINE_ORDER-F06: the phone sees its order pending, and accepted by the staff without touching anything', async () => {
+  const porch = await table('906');
+  const orderId = await orderFromPage(await newTableCode(owner, porch), porch);
+  await expect(sentOnPhone(orderId)).toHaveAttribute('data-status', 'pending');
+  await expect(sentOnPhone(orderId)).toContainText(`1× ${DISH}`);
+  await expect(sentOnPhone(orderId)).toContainText('€7.50');
+  await expect(sentOnPhone(orderId)).toContainText('Pending');
+  await expect(sentOnPhone(orderId)).toContainText('The restaurant will confirm it shortly.');
+  for (const size of THREE_SIZES) {
+    await phone.setViewportSize(size);
+    await sentOnPhone(orderId).scrollIntoViewIfNeeded();
+    await untilStill(phone);
+    await capture(phone, `ONLINE-ORDER-STATUS-pending-${size.width}x${size.height}`);
+  }
+  await phone.setViewportSize(THREE_SIZES[0]);
+
+  await decide('accept', orderId);
+  await expect(sentOnPhone(orderId)).toHaveAttribute('data-status', 'accepted', BY_ITSELF);
+  await expect(sentOnPhone(orderId)).toContainText('It is on the table’s check and on its way to the kitchen.');
+  await untilStill(phone);
+  await capture(phone, 'ONLINE-ORDER-STATUS-accepted-375x667');
+
+  // Reloading the page keeps the orders this phone sent.
+  await phone.reload();
+  await expect(sentOnPhone(orderId)).toHaveAttribute('data-status', 'accepted');
+});
+
+test('ONLINE_ORDER-F06: an order the staff rejects reads rejected; a QR regenerated meanwhile shows no more orders', async () => {
+  const corner = await table('907');
+  const code = await newTableCode(owner, corner);
+  const rejected = await orderFromPage(code, corner);
+  await decide('reject', rejected);
+  await expect(sentOnPhone(rejected)).toHaveAttribute('data-status', 'rejected', BY_ITSELF);
+  await expect(sentOnPhone(rejected)).toContainText('The restaurant did not accept it. Ask the staff for help.');
+  await untilStill(phone);
+  await capture(phone, 'ONLINE-ORDER-STATUS-rejected-375x667');
+
+  const waiting = await orderFromPage(code, corner);
+  await expect(sentOnPhone(waiting)).toHaveAttribute('data-status', 'pending');
+  await newTableCode(owner, corner);
+  await expect(shown(phone).locator('[data-testid=oo-menu-not-active]')).toContainText(
+    'This QR is no longer active',
+    BY_ITSELF,
+  );
+  await expect(shown(phone)).not.toContainText(DISH);
+  await untilStill(phone);
+  await capture(phone, 'ONLINE-ORDER-STATUS-not-active-375x667');
 });

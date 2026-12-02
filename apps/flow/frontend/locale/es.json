@@ -1154,6 +1154,7 @@
       "online_order__order__reject": "Rechazar el pedido de una mesa",
       "online_order__public__menu": "Leer la carta de una mesa",
       "online_order__public__options": "Leer los suplementos de un plato de la carta de una mesa",
+      "online_order__public__orders": "Leer los pedidos que un móvil ha enviado desde una mesa",
       "online_order__public__send": "Enviar el pedido de una mesa",
       "online_order__qr_code__list": "Buscar los códigos QR de las mesas",
       "payment__method__activate": "Activar un método de pago",

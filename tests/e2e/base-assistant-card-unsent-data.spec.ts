@@ -72,7 +72,7 @@ test('BASE-F97 — in Spanish the card says what the write does not send, as eac
   };
   const save = { template: found.data.template, theme: found.data.theme, content: byId };
   await askForACard(page, `E2E-ASK website__site__save ${JSON.stringify(save)}`);
-  await seenAtEachSize(page, literally('Página web: Contenido: Reseñas de Google'), 'website-sections');
+  await seenAtEachSize(page, literally('Página web: Contenido: Reseñas de Google (Enlace de Google Maps o Place ID)'), 'website-sections');
   await siteAsFound(context, found.data);
 
   await leave(context, turnedOn);

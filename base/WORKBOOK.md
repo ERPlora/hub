@@ -3076,7 +3076,8 @@ Pasos:
      un cobro,
      por su total y cómo se paga, como el botón de la hoja **Cobro**: el total, tal como lo calcula el TPV para quien
      pregunta («Total: 12,50 €»), y cada forma de pago con lo que paga («Pagos: Efectivo · 12,50 €»; la que va sin
-     importe paga lo que dejan las otras y, si no se dice ninguna, todo en efectivo, como cobra la acción) y, en
+     importe paga lo que dejan las otras y, si no se dice ninguna, todo en efectivo, como cobra la acción; si no queda
+     nada que pagar porque los bonos o las invitaciones lo pagan todo, ninguna: «Total: 0,00 €» sin «Pagos») y, en
      efectivo, lo entregado y el cambio, como la hoja **Cobro** («Entregado: 70,00 € · Cambio: 9,20 €»; si lo entregado
      no llega a lo que paga, sin cambio, y la acción lo rechaza), nunca «1 elemento» ni la versión de la cuenta, que
      solo usa la hoja **Cobro**; unos pagos que no suman el total salen
