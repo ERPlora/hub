@@ -79,7 +79,6 @@
     },
     "courses": {
       "title": "Platos",
-      "help": "Un plato es un paso de ESTE menú: Primero, Segundo, Postre, Bebida. Su orden es el orden en que se pregunta.",
       "empty": "Aún no hay platos. Añade el primero: un menú sin platos no tiene nada que elegir.",
       "loading": "Cargando los platos…",
       "loadError": "No se han podido cargar los platos de este menú.",

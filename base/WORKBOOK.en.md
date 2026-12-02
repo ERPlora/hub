@@ -222,8 +222,9 @@ your information", with the figures no plan limits. In the ERPlora app on Androi
 the card "Notices are off" turns them back on.
 
 ### System · Updates
-<!-- from WORKBOOK.md sha256:b89fb9d2bf20 -->
-"What we have updated": the version running, when it was published and that the hub updates itself.
+<!-- from WORKBOOK.md sha256:55b872bc3b65 -->
+"What we have updated": the version running and when it was published. The hub updates itself when we publish a new
+version, without stopping the service: there is nothing to install.
 
 ### System · Failed events
 <!-- from WORKBOOK.md sha256:e905914173b2 -->
@@ -1225,14 +1226,13 @@ passes. A demo business has every app, the paid ones too, to try them.
 Involved: APPS-F07
 
 ### BASE-F29 Choose a template of the catalogue to import
-<!-- from WORKBOOK.md sha256:836f685700b5 -->
+<!-- from WORKBOOK.md sha256:5be36c37748c -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · Data and backups (Import)
 Steps:
-  1. Open "Settings" in the side menu; in "Data and backups", "Import" is what opens. It says "Load a
-     template: it fills your apps with its data — a menu, services, tables — ready to use." and, below,
-     "Choose what to load".
+  1. Open "Settings" in the side menu; in "Data and backups", "Import" is what opens, with "Choose what to load". A
+     template fills your apps with its data — a menu, services, tables — ready to use.
   2. While they arrive, "Loading templates…". Then one card per template: its name as the title, its
      description and each datum on its own line with the icon that says what it is: the language and the
      country by name, the version in words ("Version 1") and what it brings (how many categories, products,
@@ -1384,13 +1384,13 @@ import already undone, "This load was undone already.".
 Involved: BASE-F32
 
 ### BASE-F35 Export a backup or a template
-<!-- from WORKBOOK.md sha256:3c703ce2d5d4 -->
+<!-- from WORKBOOK.md sha256:cdf04ecefceb -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · Data and backups (Export)
 Steps:
-  1. Open "Export": "Packs this business's apps — and, if you want, their data — into a file you can load in
-     another business or keep as a backup.".
+  1. Open "Export": it packs this business's apps — and, if you want, their data — into a file you can load in
+     another business or keep as a backup.
   2. Write the "Name" (the business's comes in; without one, its address's) and choose the "Language"; below,
      the file's final name ("File: casa-ramon_en.blueprint.zip").
   3. Answer "What is this file for?": "Backup of this business" (the one ticked; it takes the customers too)
@@ -1461,13 +1461,13 @@ be exported.
 Involved: none
 
 ### BASE-F37 Reset the business by sections
-<!-- from WORKBOOK.md sha256:2b9b4e545fe5 -->
+<!-- from WORKBOOK.md sha256:647ecebf50de -->
 Status: done
 Actor: owner
 Screen: Settings · Data and backups (Reset)
 Steps:
-  1. In "Reset", "Reset the business": "Removes for good the data you mark. It cannot be undone: if in
-     doubt, export a copy first.", with "Export a copy first", which opens "Export".
+  1. In "Reset", "Reset the business" removes for good the data you mark and cannot be undone: if in doubt,
+     "Export a copy first" opens "Export".
   2. It says what is never removed: "Only what each section lists here is removed. Sales, invoices, fiscal
      records, people and their access, files and the business's settings always stay.", and "Before emptying, a
      full copy of the business's data is made and kept for 90 days, in «Copies» below.".
@@ -1485,7 +1485,9 @@ Steps:
   6. "Business reset:" shows with one line per section ("Inventory — 85 rows removed") and "A full copy of the data from
      before is kept in «Copies».", and the list is worked out again.
   7. Below, "Copies of the data": one row per copy, with why it was made ("Before a reset" or "When the business was
-     deleted"), its date, its size and "Download". With none: "No copies yet: one is made before each reset.".
+     deleted"), its date, its size and "Download". With none: "No copies yet: one is made before each reset.". A copy
+     keeps all the business's data as it was for 90 days: you download it to keep it yourself and it cannot be loaded in
+     "Import"; to take your products, services or settings to another business, use "Export".
 In: what each section has and what is ticked.
 Out: a copy of all the business's data, kept for 90 days, and then what is ticked, removed for good
 (`base.hub.data_reset`).
@@ -1622,7 +1624,7 @@ never have one: instead it says "This is ERPlora's own business: it has no plan.
 Involved: BASE-F10, BASE-F11, BASE-F39, BASE-F57, BASE-F72, BASE-F73, BASE-F108, HUBS-F21, HUBS-F22, BASE-F104
 
 ### BASE-F41 Know which version is running and when it was updated
-<!-- from WORKBOOK.md sha256:93231d294774 -->
+<!-- from WORKBOOK.md sha256:613187a95102 -->
 Status: done
 Actor: owner, administrator
 Screen: System · Updates
@@ -1631,9 +1633,9 @@ Steps:
      on. While it loads: "Reading the version…".
   2. Below, the day it was updated or, when that is not known, "We do not know when this version was
      published.": never a made-up date.
-  3. And: "This hub updates itself when we publish a new version, without stopping the service: there is nothing
-     to install.". There is no button to update.
-  4. Whoever does not run the business sees the title and that text, without the version.
+  3. This hub updates itself when we publish a new version, without stopping the service: there is nothing to
+     install, and there is no button to update.
+  4. Whoever does not run the business sees the title, without the version.
 In: the version running and when it was published.
 Out: nothing saved.
 If it fails: "We could not read the system" — "The figures and the logs are not available right now. You can
@@ -2104,13 +2106,13 @@ Involved: BASE-F113 (in the Android app, it stops listening before leaving); HUB
 app, "Change business" in the bar signs out the same way and only then forgets the business)
 
 ### BASE-F62 Decide whether this device is shared or personal
-<!-- from WORKBOOK.md sha256:817b601438cc -->
+<!-- from WORKBOOK.md sha256:f68467a11453 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · General
 Steps:
-  1. From the device itself, they open **Settings**; under "This device": "How this device asks who is using it.
-     Each device of the business is decided on its own.".
+  1. From the device itself, they open **Settings**; under "This device" they decide how this device asks who is
+     using it. Each device of the business is decided on its own.
   2. They choose "Shared — a till or tablet several people use" ("It asks for a PIN to enter and forgets it at
      the end of the shift, so every sale is in the name of whoever made it.") or "Personal — a device only you
      use" ("The session stays open and it never asks for a PIN.").
@@ -2143,13 +2145,13 @@ itself as soon as the freeze is lifted and it is done.
 Involved: none
 
 ### BASE-F64 Change my details, photo, language and appearance
-<!-- from WORKBOOK.md sha256:a3ccb18723e0 -->
+<!-- from WORKBOOK.md sha256:4589e1b0ec0c -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: My profile
 Steps:
-  1. They open the user card of the menu and tap "Profile". At the top, their face, their name, "Your identity
-     and your personal preferences in this business." and their role.
+  1. They open the user card of the menu and tap "Profile". At the top, their face, their name and their role:
+     their identity and their personal preferences in this business.
   2. In "Account details" they change "First name", "Last name" or "Email" ("Only to contact you: it is not the
      email you sign in with.") and tap "Save my details": "Profile saved", and the side menu already says the new name, without reloading.
      If their erplora.com account has no name, "First name" brings what goes before the @ of their email, never the
@@ -2185,13 +2187,13 @@ connection and try again.".
 Involved: BASE-F51
 
 ### BASE-F65 Change my PIN from My profile
-<!-- from WORKBOOK.md sha256:e5c17aa3ac08 -->
+<!-- from WORKBOOK.md sha256:73b548875bb2 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: My profile
 Steps:
-  1. In **My profile**, the "PIN" card: "The PIN you enter the till with. Change it whenever you want — nobody
-     else has to." (without a PIN: "You do not have a PIN yet. Set one to also enter from the till.").
+  1. In **My profile**, the "PIN" card: the PIN you enter the till with. You change it whenever you want, without
+     anybody else doing it; if you do not have one yet, you set it here to also enter from the till.
   2. If they already have a PIN, they type "Current PIN".
   3. They type "New PIN" and "Repeat the new PIN" and tap "Change PIN" (or "Set PIN"): "PIN updated".
 In: the session; the business's PIN digits.
@@ -2254,13 +2256,13 @@ inactivity" without its minutes does not reach the card: it goes back to the ass
 Involved: BASE-F55, BASE-F59, BASE-F97, BASE-F98
 
 ### BASE-F68 See the devices someone has entered on
-<!-- from WORKBOOK.md sha256:23371c4da102 -->
+<!-- from WORKBOOK.md sha256:5963f19589ff -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · General
 Steps:
-  1. In **Settings**, under "Devices": "The devices someone has entered on. If you lose one, remove it here: its
-     session closes at once and it can no longer enter with a PIN.".
+  1. In **Settings**, under "Devices", the devices someone has entered on. If you lose one, remove it here: its
+     session closes at once and it can no longer enter with a PIN.
   2. A row per device, the last used first: the name the business gave it (or "Unnamed device" and what it is, for
      example Chrome · Android), "The one you are using" on the current one, the mode ("Asks for a PIN" or "Stays open"),
      "In use right now" or "Last used Nov 24, 2026, 10:30 AM", "Its session stays open until Nov 24, 2026, 10:00 PM" and
@@ -2565,13 +2567,13 @@ If it fails: "The people of this business could not be loaded." with "Retry".
 Involved: BASE-F77, BASE-F78, BASE-F79, BASE-F119
 
 ### BASE-F82 See the business's roles and what each one allows
-<!-- from WORKBOOK.md sha256:0c583dda8c26 -->
+<!-- from WORKBOOK.md sha256:b77070289971 -->
 Status: done
 Actor: owner, administrator, manager, employee, accountancy firm
 Screen: Employees · Roles; Employees · Roles · What it allows
 Steps:
-  1. In **Employees › Roles**: "These are the roles of this business. Each person gets one when invited on
-     erplora.com, and it is changed there.".
+  1. In **Employees › Roles**, the roles of this business. Each person gets one when invited on erplora.com, and
+     it is changed there.
   2. A row per role (on a phone, a card): "Owner", "Administrator", "Manager", "Employee" and "Accountant", with
      "Basic", how many people have it and how many permissions it gives. They are erplora.com's basic roles:
      each app brings what it gives each basic role in it, and an app may bring a basic role of its own when its
@@ -2583,14 +2585,13 @@ Steps:
      its VeriFactu record. Its menu has Sales and Invoicing. It does not sell, charge, issue or rectify invoices nor
      change any setting, and it takes no place of the plan. That is why it is given no role of your own: with one, a
      free place could do more than read.
-  4. Tapping a role opens "What it allows", with the role's name at the top, "What this role lets a person do in this
-     business, app by app. It is given on erplora.com and is not changed here." and "People with this role: 2".
+  4. Tapping a role opens "What it allows": what this role lets a person do in this business, app by app. At the top,
+     the role's name and "People with this role: 2"; a role of erplora.com is given there and is not changed here.
      Below, a panel per app: "The business" first, then each app that is on by its name and "Sensitive data" last.
      In each panel, the phrase of each permission and its state: "Allowed", "With approval" (the person does it if a
      manager approves it with their PIN there and then) or "No". For example, the employee sees in "Sales
      & POS" "Void a sale" with "With approval". An app that is off does not show. It is read only: nothing is
-     changed here. A role of the business's own says "What this role lets a person do in this business, app by app."
-     and shows what the business saved; what no role of the business can give, owning the business, does not show.
+     changed here. A role of the business's own shows what the business saved; what no role of the business can give, owning the business, does not show.
      Whoever manages the roles adjusts it right there, save the role they have themselves, which they see the same, read
      only, with "Nobody changes their own role: ask somebody above you.".
   5. Whoever manages the roles (the owner and the administrator, or whoever has it in a role of the business's own)
@@ -2651,15 +2652,14 @@ it is not made. What is refused is said in the window itself, which stays open. 
 Involved: BASE-F82, BASE-F97, BASE-F128, BASE-F129, BASE-F130
 
 ### BASE-F128 Adjust what a role of your own allows
-<!-- from WORKBOOK.md sha256:39a1ffa3cfe7 -->
+<!-- from WORKBOOK.md sha256:bead86ecf3b0 -->
 Status: done
 Actor: owner, administrator
 Screen: Employees · Roles · What it allows; Assistant
 Steps:
   1. In **Employees › Roles**, tap a role of your own, or "Edit" in its "⋮" (the role one has oneself has no "Edit"). At
-     the top, "What this role lets a person do in this business, app by app. Whoever has it notices as soon as it is
-     saved.", how many people have it and its
-     "Name" and "Description", changed right there. Below, the same panels of "What it allows": each permission
+     the top, how many people have it and its "Name" and "Description", changed right there; whoever has it notices
+     as soon as it is saved. Below, the same panels of "What it allows": each permission
      with its phrase and a switch or, for what a manager can approve with their PIN, "Allowed", "With approval" or "No".
   2. They change what they want and press "Save" at the end: "Role saved.". With nothing changed, "Save" cannot be pressed.
   3. If another person saves it meanwhile, what was not touched here is brought up to date.
@@ -2708,13 +2708,13 @@ answered "This is one of erplora.com's roles. Duplicate it and change the copy."
 Involved: BASE-F82, BASE-F97, BASE-F98, BASE-F127, BASE-F130
 
 ### BASE-F130 Give a person a role of your own
-<!-- from WORKBOOK.md sha256:c2abac7a3d15 -->
+<!-- from WORKBOOK.md sha256:06debc1804a7 -->
 Status: done
 Actor: owner, administrator
 Screen: A person's page; Assistant
 Steps:
-  1. In **Employees › Staff**, tap a person. On their page, under "Their details", is "Role in this business": "It rules
-     over the role of their invitation: what they see and may do here changes at once, without signing in again.".
+  1. In **Employees › Staff**, tap a person. On their page, under "Their details", is "Role in this business", which rules
+     over the role of their invitation: what they see and may do here changes at once, without signing in again.
   2. "Role" shows the one they have: one of the business's own, by its name, or "From the invitation (Employee)". Choose
      another of your own, or "From the invitation (Employee)" to return them to the one of their invitation, and it is
      given as soon as it is chosen: "Eva Gil now has the role Cashier.".
@@ -2809,14 +2809,14 @@ with a PIN. Somebody who may do it can swipe their badge.". "Cancel" hands the a
 Involved: BASE-F85, BASE-F55, BASE-F56, BASE-F100, BASE-F128, BASE-F130, SALE-F30, SALE-F31
 
 ### BASE-F85 Look up who approved what
-<!-- from WORKBOOK.md sha256:2122ee4e3222 -->
+<!-- from WORKBOOK.md sha256:e41632bfb621 -->
 Status: done
 Actor: owner, administrator
 Screen: Employees · Approvals
 Steps:
-  1. In **Employees › Approvals** (the tab exists only for whoever runs the business): "Each action that can need a
+  1. In **Employees › Approvals** (the tab exists only for whoever runs the business), each action that can need a
      manager's approval: who did it, who approved it and with what. Nobody, not even an administrator, can edit or
-     delete it.".
+     delete it.
   2. A row per action, the latest first: "When", "Action" (in words and in their language; with the figures of what was
      done, when the app gives them: an approval nobody used did nothing and has no figures), "Approved by", "Who" (who
      did it, or asked to), "With" ("PIN", "Badge" or "Their role") and "State" ("Done", or "Not done" if the approval
@@ -2840,13 +2840,13 @@ and nothing is downloaded.
 Involved: BASE-F84, BASE-F100, BASE-F128, SALE-F30, SALE-F31, BASE-F112 (inside the app)
 
 ### BASE-F86 Create an API key and copy its token
-<!-- from WORKBOOK.md sha256:13209079c453 -->
+<!-- from WORKBOOK.md sha256:f7d494248954 -->
 Status: done
 Actor: owner, administrator
 Screen: Employees · API keys
 Steps:
-  1. In **Employees › API keys**: "A key lets another system (your accountant's, your online shop) read or write
-     this business's data through its API." and "New API key".
+  1. In **Employees › API keys**, "New API key": a key lets another system (your accountant's, your online shop)
+     read or write this business's data through its API.
   2. In "New API key", the "Name" ("Accountant — invoices"), the "Requests per minute" ("From 1 to 10,000.") and
      "What this key may do": "Choose apps" or "All apps", with the boxes "Read", "Create", "Update" and "Delete" of
      each app or, on "All apps", only once for all of them ("Every app of your business, also the ones you add

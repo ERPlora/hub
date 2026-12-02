@@ -96,9 +96,8 @@ or with "Search printers" you find it on the network; on each row, "Test" prints
 opens the drawer connected to it.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:76d46d892718 -->
-Menu **Printing → Printers**. Title "Printing" and the sentence "Add the business's printers, say what each one
-prints and check that paper comes out.". Two areas, in this order:
+<!-- from WORKBOOK.md sha256:f130906d4526 -->
+Menu **Printing → Printers**. Title "Printing". Two areas, in this order:
 
 - **Print queue**: one card for each role that has a printer or jobs
   waiting (a new business sees none), with its name ("Receipt", "Kitchen", "Bar",
@@ -154,10 +153,8 @@ the devices on this list print, with anybody's session. From that device, "Print
 the printers it reaches; the list says when each one was last seen, and on each row you can change it or retire it.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:a932cb69e92f -->
-Menu **Printing → Devices**. Title "Devices that print" and the sentence "Only the devices set up here
-print the queue, with anybody’s session: set up the one next to the printers from that
-device.". Underneath, a note about the device it is being looked at on: "This device prints for: Till,
+<!-- from WORKBOOK.md sha256:865f0977319f -->
+Menu **Printing → Devices**. Title "Devices that print". Underneath, a note about the device it is being looked at on: "This device prints for: Till,
 Kitchen." (in green); if it is not set up, to whoever manages the printers "This device does not print yet:
 «Print from this device» sets it up with the printers it reaches." and to everybody else "This device does not
 print here: someone who manages the printers sets it up from it.". In a browser, to everybody and in amber: "A
@@ -812,14 +809,14 @@ time.
 Involved: PRINTING-F01, PRINTING-F14
 
 ### PRINTING-F21 See in System who prints and where to get the ERPlora app
-<!-- from WORKBOOK.md sha256:0c8eeab8b017 -->
+<!-- from WORKBOOK.md sha256:7fcf6431459b -->
 Status: done
 Actor: owner, administrator
 Screen: System · Usage and plan
 Steps:
 1. With Printing on in the business, **System → Usage and plan** has, below what the business uses, the card
-   **Your printer**: "Receipts, kitchen orders and labels are printed by the ERPlora app on the device next to the
-   printer.". Whoever opens System sees it, the owner and the administrator (BASE-F39). With Printing off
+   **Your printer**, the one of the ERPlora app that prints receipts, kitchen orders and labels from the device next
+   to the printer. Whoever opens System sees it, the owner and the administrator (BASE-F39). With Printing off
    there is no card: a business that does not print sees none of this.
 2. Below, whether the receipt printer answers right now, with the same read and the same colours as the Home's row
    (BASE-F02): "Printer ready — Receipts print by themselves when you charge.", in green; "Printer not connected —

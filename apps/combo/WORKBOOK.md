@@ -110,8 +110,8 @@ se factura como entrega de bienes: su precio se repartirá entre los componentes
 por cada uno.». Debajo, si el menú todavía no sale en el TPV, otro aviso, «Todavía no sale en el TPV»,
 dice por qué, un motivo por línea.
 
-Después, la sección «Platos» («Un plato es un paso de ESTE menú: Primero, Segundo, Postre, Bebida. Su
-orden es el orden en que se pregunta.») y una tarjeta por plato, en orden: nombre, su regla
+Después, la sección «Platos», los pasos del menú (primero, segundo, postre, bebida) en el orden en que se
+preguntan, con una tarjeta por plato, en orden: nombre, su regla
 («Obligatorio · elige 1 · hasta 1 · sin repetir») y, con permiso de gestión, el asa de arrastre,
 «Subir», «Bajar», «Editar datos» y «Retirar». Dentro, «Elecciones»: una fila por producto con su
 suplemento con su signo («+2,00 €» en España, «+2,00 zł» en Polonia), una marca «Agotado» si no está disponible hoy, «Agotado en Inventario» si su producto está agotado
@@ -267,8 +267,8 @@ Pasos:
 3. Marca «Se puede elegir la misma opción más de una vez» solo si hace falta (dos cafés en el mismo
    menú).
 4. Pulsa «Guardar»: el plato entra el último, que es el último que se pregunta.
-5. Para cambiar el orden, arrastra el asa o usa «Subir» y «Bajar»: el orden nuevo se guarda entero de
-   una vez. «Editar datos» abre el plato en el formulario y conserva su sitio. «Retirar» lo quita con
+5. Para cambiar el orden en que se preguntan los platos, arrastra el asa o usa «Subir» y «Bajar»: el orden
+   nuevo se guarda entero de una vez. «Editar datos» abre el plato en el formulario y conserva su sitio. «Retirar» lo quita con
    sus elecciones, tras confirmarlo.
 Entra: nombre, mínimo, máximo y repetición.
 Sale: el plato (avisa: plato nuevo, cambiado, reordenado o retirado).

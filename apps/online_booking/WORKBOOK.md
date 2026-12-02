@@ -89,7 +89,7 @@ coincide con la búsqueda.»). Se refresca sola cuando cambia una cita online en
 
 ### Ajustes
 Aquí preparas la página de reservas que abren tus clientas: si está activada, su título, su mensaje de bienvenida,
-su color y qué datos pide, y las reglas de reserva que comparte con Citas (antelación, intervalo entre
+su color y qué datos pide, y las reglas de reserva que comparte con Citas y con WhatsApp (antelación, intervalo entre
 huecos, si las reservas se confirman solas y si la clienta puede cancelar). Abajo eliges qué servicios se reservan
 online. Tus clientas la abren en la dirección de tu negocio terminada en /book, por ejemplo
 aurora.erplora.com/p/aurora/book.

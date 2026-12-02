@@ -49,10 +49,9 @@ afterEach(() => {
 });
 
 describe('RolesList', () => {
-  it('follows the roles live and explains them', async () => {
+  it('follows the roles live', async () => {
     const m = await open({ locale: 'es' });
     expect(m.client.stream.subscriptions('base.role.list').map((sub) => sub.params)).toEqual([{}]);
-    expect(m.wrapper.text()).toContain('Estos son los roles de este negocio.');
   });
 
   it('a row per role, in the business’s language, with its people and permissions', async () => {

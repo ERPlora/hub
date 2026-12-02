@@ -119,6 +119,7 @@ describe('MenuBuilderPage', () => {
   it('one card per course, in order; no course says how to start', async () => {
     const s = await setup();
     await s.show(MENU);
+    expect(s.wrapper.text(), 'what a course is, the help says').not.toContain('A course is a step of THIS menu');
     expect(s.cards().map((card) => [card.props('course').name, card.props('index'), card.props('count')])).toEqual([
       ['Starters', 0, 3],
       ['Mains', 1, 3],

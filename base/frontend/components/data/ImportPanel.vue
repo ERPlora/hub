@@ -178,9 +178,6 @@ function toCatalogue(): void {
     v-else
     class="data-stack"
   >
-    <p class="data-hint">
-      {{ t('base.data.import.intro') }}
-    </p>
     <div class="data-head">
       <div>
         <h3 class="data-title">

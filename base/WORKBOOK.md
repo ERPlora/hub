@@ -217,7 +217,8 @@ y «Para tu información», con las cifras que ningún plan limita. En la app de
 dispositivo negados, la tarjeta «Los avisos están desactivados» los vuelve a activar.
 
 ### Sistema · Actualizaciones
-«Qué te hemos actualizado»: la versión que corre, cuándo se publicó y que el hub se actualiza solo.
+«Qué te hemos actualizado»: la versión que corre y cuándo se publicó. El hub se actualiza solo cuando publicamos una
+versión nueva, sin cortar el servicio: no hay nada que instalar.
 
 ### Sistema · Eventos caídos
 Una tarjeta por aviso entre apps que agotó sus reintentos, con «Reenviar» y «Descartar»; arriba, «Reenviar todos».
@@ -1165,9 +1166,8 @@ Estado: hecho
 Actor: propietario, administrador
 Pantalla: Ajustes · Datos y copias (Importar)
 Pasos:
-  1. Abre «Ajustes» en el menú lateral; en «Datos y copias», «Importar» es lo que se abre. Dice «Carga una
-     plantilla: llena tus apps con sus datos —una carta, servicios, mesas— listos para usar.» y, debajo,
-     «Elige qué cargar».
+  1. Abre «Ajustes» en el menú lateral; en «Datos y copias», «Importar» es lo que se abre, con «Elige qué cargar».
+     Una plantilla llena tus apps con sus datos —una carta, servicios, mesas— listos para usar.
   2. Mientras llegan, «Cargando plantillas…». Después, una tarjeta por plantilla: su nombre de título, su
      descripción y cada dato en su línea con el icono que dice qué es: el idioma y el país por su nombre, la
      versión en palabras («Versión 1») y lo que trae (cuántas categorías, productos, servicios, zonas o mesas).
@@ -1319,8 +1319,8 @@ Estado: hecho
 Actor: propietario, administrador
 Pantalla: Ajustes · Datos y copias (Exportar)
 Pasos:
-  1. Abre «Exportar»: «Empaqueta las apps de este negocio —y, si quieres, sus datos— en un archivo que
-     puedes cargar en otro negocio o guardar como copia.».
+  1. Abre «Exportar»: empaqueta las apps de este negocio —y, si quieres, sus datos— en un archivo que puedes
+     cargar en otro negocio o guardar como copia.
   2. Escribe el «Nombre» (viene el del negocio; sin él, el de su dirección) y elige el «Idioma»; debajo, el
      nombre final del archivo («Archivo: casa-ramon_es.blueprint.zip»).
   3. Responde «¿Para qué es este archivo?»: «Copia de seguridad de este negocio» (la que viene marcada; lleva
@@ -1396,8 +1396,8 @@ Estado: hecho
 Actor: propietario
 Pantalla: Ajustes · Datos y copias (Restablecer)
 Pasos:
-  1. En «Restablecer», «Restablecer el negocio»: «Borra definitivamente los datos que marques. No se puede
-     deshacer: si dudas, exporta antes una copia.», con «Exportar una copia antes», que abre «Exportar».
+  1. En «Restablecer», «Restablecer el negocio» borra definitivamente los datos que marques y no se puede deshacer:
+     si dudas, «Exportar una copia antes» abre «Exportar».
   2. Dice qué no se borra nunca: «Solo se borra lo que cada sección enumera aquí. Las ventas, las facturas,
      los registros fiscales, las personas y sus accesos, los archivos y los ajustes del negocio se quedan
      siempre.», y «Antes de vaciar se hace una copia completa de los datos del negocio y se guarda 90 días, en
@@ -1417,7 +1417,9 @@ Pasos:
      completa de los datos de antes en «Copias».», y la lista se recalcula.
   7. Abajo, «Copias de los datos»: una fila por copia, con por qué se hizo («Antes de restablecer» o «Al eliminar el
      negocio»), su fecha, lo que ocupa y «Descargar». Sin ninguna: «Todavía no hay copias: se hace una antes de cada
-     restablecimiento.».
+     restablecimiento.». Una copia guarda 90 días todos los datos del negocio tal como estaban: se descarga para
+     guardarla y no se carga en «Importar»; para llevar tus productos, servicios o ajustes a otro negocio, usa
+     «Exportar».
 Entra: lo que tiene cada sección y lo marcado.
 Sale: una copia de todos los datos del negocio, guardada 90 días, y después el borrado definitivo de lo marcado
 (`base.hub.data_reset`).
@@ -1559,9 +1561,9 @@ Pasos:
      versión va el hub. Mientras carga: «Consultando la versión…».
   2. Debajo, el día en que se actualizó o, si no se sabe, «No sabemos cuándo se publicó esta versión.»: nunca una
      fecha inventada.
-  3. Y: «Este hub se actualiza solo cuando publicamos una versión nueva, sin cortar el servicio: no tienes que
-     instalar nada.». No hay botón de actualizar.
-  4. Quien no administra el negocio ve el título y ese texto, sin la versión.
+  3. Este hub se actualiza solo cuando publicamos una versión nueva, sin cortar el servicio: no tienes que instalar
+     nada, y no hay botón de actualizar.
+  4. Quien no administra el negocio ve el título, sin la versión.
 Entra: la versión que corre y cuándo se publicó.
 Sale: nada guardado.
 Si falla: «No se pudo consultar el sistema» — «Las métricas y los registros no están disponibles ahora. Puedes
@@ -2015,8 +2017,8 @@ Estado: hecho
 Actor: propietario, administrador
 Pantalla: Ajustes · General
 Pasos:
-  1. Desde el propio dispositivo, abre **Ajustes**; en «Este dispositivo»: «Cómo pregunta este dispositivo quién lo
-     está usando. Cada dispositivo del negocio se decide por separado.».
+  1. Desde el propio dispositivo, abre **Ajustes**; en «Este dispositivo» se decide cómo pregunta este dispositivo
+     quién lo está usando. Cada dispositivo del negocio se decide por separado.
   2. Elige «Compartido — una caja o tablet que usan varias personas» («Pide PIN al entrar y lo olvida al acabar el
      turno, así que cada venta queda atribuida a quien la hizo.») o «Personal — un dispositivo que solo usas tú»
      («La sesión se queda abierta y nunca pide PIN.»).
@@ -2052,8 +2054,8 @@ Estado: hecho
 Actor: propietario, administrador, responsable, empleado
 Pantalla: Mi perfil
 Pasos:
-  1. Abre la tarjeta de usuario del menú y pulsa «Perfil». Arriba, su cara, su nombre, «Tu identidad y tus
-     preferencias personales en este negocio.» y su rol.
+  1. Abre la tarjeta de usuario del menú y pulsa «Perfil». Arriba, su cara, su nombre y su rol: su identidad
+     y sus preferencias personales en este negocio.
   2. En «Datos de la cuenta» cambia «Nombre», «Apellidos» o «Correo electrónico» («Solo para contactarte: no es el
      correo con el que entras.») y pulsa «Guardar mis datos»: «Perfil guardado», y el menú lateral ya dice el nombre nuevo, sin recargar.
      Si su cuenta de erplora.com no tiene nombre, «Nombre» trae lo que va antes de la @ de su correo, nunca el correo
@@ -2093,9 +2095,8 @@ Estado: hecho
 Actor: propietario, administrador, responsable, empleado
 Pantalla: Mi perfil
 Pasos:
-  1. En **Mi perfil**, tarjeta «PIN»: «El PIN con el que entras en la caja. Cámbialo cuando quieras — no hace
-     falta que lo haga nadie más.» (sin PIN: «Todavía no tienes un PIN. Establece uno para poder entrar también
-     desde la caja.»).
+  1. En **Mi perfil**, tarjeta «PIN»: el PIN con el que entras en la caja. Lo cambias cuando quieras, sin que lo haga
+     nadie más; si aún no tienes uno, lo estableces aquí para poder entrar también desde la caja.
   2. Si ya tiene PIN, escribe «PIN actual».
   3. Escribe «PIN nuevo» y «Repite el PIN nuevo» y pulsa «Cambiar PIN» (o «Establecer PIN»): «PIN actualizado».
 Entra: la sesión; los dígitos del PIN del negocio.
@@ -2161,8 +2162,8 @@ Estado: hecho
 Actor: propietario, administrador
 Pantalla: Ajustes · General
 Pasos:
-  1. En **Ajustes**, bajo «Dispositivos»: «Los dispositivos en los que alguien ha entrado. Si pierdes uno, quítalo
-     aquí: su sesión se cierra al momento y deja de poder entrar con PIN.».
+  1. En **Ajustes**, bajo «Dispositivos», los dispositivos en los que alguien ha entrado. Si pierdes uno, quítalo
+     aquí: su sesión se cierra al momento y deja de poder entrar con PIN.
   2. Una fila por dispositivo, el último en usarse primero: el nombre que le puso el negocio (o «Dispositivo sin nombre»
      y qué es, por ejemplo Chrome · Android), «El que estás usando» en el actual, el modo («Pide PIN» o «Se queda
      abierto»), «En uso ahora mismo» o «Se usó por última vez 24 nov 2026, 10:30», «Su sesión sigue abierta hasta 24 nov
@@ -2462,8 +2463,8 @@ Estado: hecho
 Actor: propietario, administrador, encargado, empleado, gestoría
 Pantalla: Empleados · Roles; Empleados · Roles · Qué permite
 Pasos:
-  1. En **Empleados › Roles**: «Estos son los roles de este negocio. Cada persona recibe uno al invitarla en
-     erplora.com, y allí se cambia.».
+  1. En **Empleados › Roles**, los roles de este negocio. Cada persona recibe uno al invitarla en erplora.com, y
+     allí se cambia.
   2. Una fila por rol (en el móvil, una tarjeta): «Propietario», «Administrador», «Encargado», «Empleado» y
      «Gestoría», con «Básico», cuántas personas lo tienen y cuántos permisos da. Son los roles básicos de erplora.com:
      cada app aporta lo que da a cada rol básico en ella, y una app puede traer un rol básico propio cuando su
@@ -2475,13 +2476,12 @@ Pasos:
      registro de VeriFactu. En el menú le salen Ventas y Facturación. No vende, no cobra, no emite ni rectifica
      facturas y no cambia ningún ajuste, y no ocupa plaza del plan. Por eso no se le da un rol propio: con él, una
      plaza gratis podría hacer más que leer.
-  4. Al tocar un rol se abre «Qué permite», con el nombre del rol arriba, «Lo que este rol deja hacer en este negocio,
-     app por app. Se da en erplora.com y aquí no se cambia.» y «Personas con este rol: 2». Debajo, un panel por app: «El
+  4. Al tocar un rol se abre «Qué permite»: lo que este rol deja hacer en este negocio, app por app. Arriba, el nombre
+     del rol y «Personas con este rol: 2»; un rol de erplora.com se da allí y aquí no se cambia. Debajo, un panel por app: «El
      negocio» primero, después cada app encendida por su nombre y «Datos sensibles» al final. En cada panel, la frase de
      cada permiso y su estado: «Permitido», «Con aprobación» (lo hace si un responsable lo aprueba con su PIN en ese
      momento) o «No». Por ejemplo, el empleado ve en «Ventas / TPV» «Anular una venta» con «Con aprobación». Una app
-     apagada no sale. Es solo lectura: aquí no se cambia nada. En un rol propio pone «Lo que este rol deja hacer en este
-     negocio, app por app.» y sale lo que el negocio guardó; lo que no se puede dar en un rol propio, ser el propietario
+     apagada no sale. Es solo lectura: aquí no se cambia nada. En un rol propio sale lo que el negocio guardó; lo que no se puede dar en un rol propio, ser el propietario
      del negocio, no sale. Quien gestiona los roles lo ajusta ahí mismo, salvo el rol que tiene él, que ve igual,
      de solo lectura, con «Nadie se cambia su propio rol: pídeselo a alguien por encima de ti.».
   5. Quien gestiona los roles (el propietario y el administrador, o quien lo tenga en su rol propio) crea uno con
@@ -2542,9 +2542,8 @@ Actor: propietario, administrador
 Pantalla: Empleados · Roles · Qué permite; Asistente
 Pasos:
   1. En **Empleados › Roles**, toca un rol propio, o «Editar» en su «⋮» (el rol que tiene uno mismo no tiene «Editar»).
-     Arriba, «Lo que este rol deja hacer en este negocio, app por app. Al guardar, quien lo tiene lo nota al momento.»,
-     cuántas personas lo tienen y su «Nombre» y
-     «Descripción», que se cambian ahí. Debajo, los mismos paneles de «Qué permite»: cada permiso con su frase
+     Arriba, cuántas personas lo tienen y su «Nombre» y «Descripción», que se cambian ahí; al guardar, quien lo tiene
+     lo nota al momento. Debajo, los mismos paneles de «Qué permite»: cada permiso con su frase
      y un interruptor o, en lo que un responsable puede aprobar con su PIN, «Permitido», «Con aprobación» o «No».
   2. Cambia lo que quiera y pulsa «Guardar» al final: «Rol guardado.». Sin nada cambiado, «Guardar» no se puede pulsar.
   3. Si otra persona lo guarda mientras tanto, lo que aquí no se ha tocado se pone al día.
@@ -2596,8 +2595,8 @@ Estado: hecho
 Actor: propietario, administrador
 Pantalla: Ficha de una persona; Asistente
 Pasos:
-  1. En **Empleados › Personal**, toca a una persona. En su ficha, bajo «Sus datos», está «Rol en este negocio»: «Manda
-     sobre el rol de su invitación: lo que ve y puede hacer aquí cambia al momento, sin volver a entrar.».
+  1. En **Empleados › Personal**, toca a una persona. En su ficha, bajo «Sus datos», está «Rol en este negocio», que manda
+     sobre el rol de su invitación: lo que ve y puede hacer aquí cambia al momento, sin volver a entrar.
   2. En «Rol» sale el que tiene: uno propio del negocio, por su nombre, o «El de la invitación (Empleado)». Elige otro de
      los propios, o «El de la invitación (Empleado)» para devolverla al de su invitación, y se da al elegirlo: «Eva Gil
      tiene ahora el rol Cajero.».
@@ -2693,9 +2692,9 @@ Estado: hecho
 Actor: propietario, administrador
 Pantalla: Empleados · Aprobaciones
 Pasos:
-  1. En **Empleados › Aprobaciones** (la pestaña solo existe para quien administra): «Cada acción que puede necesitar la
+  1. En **Empleados › Aprobaciones** (la pestaña solo existe para quien administra), cada acción que puede necesitar la
      autorización de un encargado: quién la hizo, quién la autorizó y con qué. Nadie, tampoco un administrador, puede
-     editarlo ni borrarlo.».
+     editarlo ni borrarlo.
   2. Una fila por acción, la última primero: «Cuándo», «Acción» (en palabras y en su idioma; con las cifras de lo que
      se hizo, cuando la app las da: una aprobación que nadie usó no hizo nada y no lleva cifras), «Autorizado por»,
      «Quién» (quien la hizo, o la pidió), «Con» («PIN», «Placa» o «Su rol») y «Estado» («Hecha», o «Sin hacer» si la
@@ -2724,8 +2723,8 @@ Estado: hecho
 Actor: propietario, administrador
 Pantalla: Empleados · API keys
 Pasos:
-  1. En **Empleados › API keys**: «Una llave deja que otro sistema (el de tu gestoría, tu tienda online) lea o
-     escriba datos de este negocio por su API.» y «Nueva API key».
+  1. En **Empleados › API keys**, «Nueva API key»: una llave deja que otro sistema (el de tu gestoría, tu tienda
+     online) lea o escriba datos de este negocio por su API.
   2. En «Nueva API key», el «Nombre» («Gestoría — facturas»), las «Peticiones por minuto» («De 1 a 10.000.») y
      «Qué puede hacer esta key»: «Elegir apps» o «Todas las apps», con las casillas «Leer», «Crear», «Modificar» y
      «Borrar» de cada app o, en «Todas las apps», una sola vez para todas («Todas las apps de tu negocio, también las
