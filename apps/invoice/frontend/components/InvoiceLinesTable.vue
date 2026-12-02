@@ -13,8 +13,12 @@ import { formatMoney, formatPercent, formatQuantity, formatUnitPrice, type Money
 import { rateHeader } from '../lib/invoice';
 import type { InvoiceLineOut } from '../operations/invoices';
 
+/** A line of an invoice, or of a quote: a quote's lines carry neither a discount nor a surcharge. */
+type DocumentLine = Pick<InvoiceLineOut, 'position' | 'description' | 'quantity' | 'unit_price' | 'tax_rate' | 'base_amount' | 'tax_amount' | 'total_amount'> &
+  Partial<Pick<InvoiceLineOut, 'discount_amount' | 'surcharge_rate'>>;
+
 const props = defineProps<{
-  lines: readonly InvoiceLineOut[];
+  lines: readonly DocumentLine[];
   /** The taxes of the invoice's breakdown (`vat`, `igic`, `ipsi`…): they name the rate's column. */
   taxes: readonly string[];
   /** The invoice's money: its currency (the business's when it was issued) and its decimals. */
@@ -44,7 +48,7 @@ const rows = computed(() =>
     const surcharge = Number(line.surcharge_rate) > 0 ? ` + ${formatPercent(line.surcharge_rate, locale.value)}` : '';
     const discount = line.discount_amount ? formatMoney(line.discount_amount, locale.value, props.money) : '';
     return {
-      id: line.id,
+      id: line.position,
       cells: [
         String(line.position),
         line.description,
@@ -127,9 +131,11 @@ const rows = computed(() =>
 .invoice-lines__table td:nth-child(-n + 2) {
   text-align: left;
 }
-.invoice-lines__description {
+/* As specific as the cell rule above, so a long description wraps instead of pushing the page sideways. */
+.invoice-lines__table td.invoice-lines__description {
   white-space: normal;
-  word-break: break-word;
+  overflow-wrap: anywhere;
+  min-width: 0;
 }
 .invoice-lines__none {
   color: var(--ion-color-medium, #8a8577);

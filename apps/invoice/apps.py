@@ -97,6 +97,7 @@ class InvoiceConfig(LiveAppConfig):
     # `bookmark-outline` wait in UI-REQUESTS.md.
     navigation = [
         Nav("invoices", _("Invoices"), "ion:receipt-outline", "/invoice/invoices", permission="invoice.view_invoice"),
+        Nav("quotes", _("Quotes"), "ion:pricetag-outline", "/invoice/quotes", permission="invoice.view_quote"),
         Nav("series", _("Series"), "ion:layers-outline", "/invoice/series", permission="invoice.manage_series"),
         Nav("issuer", _("Issuer"), "ion:storefront-outline", "/invoice/issuer", permission="invoice.manage_issuer"),
     ]

@@ -100,7 +100,7 @@ describe('InvoiceDetailPage: what it shows', () => {
     const s = await setup({ locale });
     await s.show({ ...INVOICE, source_type: 'platform', status: 'paid', can_mark_paid: false, can_rectify: false });
     expect([s.field('source'), s.field('status')]).toEqual(['erplora.com', paid]);
-    expect(s.wrapper.find('.invoice-detail__actions').findAll('ion-button')).toHaveLength(0);
+    expect(s.find('invoice-detail-actions').findAll('ion-button')).toHaveLength(0);
   });
 
   it('names the issuer with the tax ID its document prints: the EU VAT number of one in the ROI', async () => {

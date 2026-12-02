@@ -225,3 +225,21 @@ describe('useServerTable: the page’s own filters', () => {
     expect(s.table.filtered.value).toBe(true);
   });
 });
+
+describe('useServerTable: what the DataTable takes', () => {
+  it('binds the rows, the total, the paging, the sort and the loading, and its paging and sorting events', async () => {
+    const s = await setup();
+    expect(s.table.bound.value).toMatchObject({ serverSide: true, rows: [], total: 0, page: 0, pageSize: 50, sort: 'code', sortDir: 'asc', loading: true });
+    await s.result(OP, { rows: notes(0, 2), total: 120, limit: 50, offset: 0 });
+    expect(s.table.bound.value).toMatchObject({ rows: notes(0, 2), total: 120, loading: false });
+    await s.change(() => s.table.bound.value.onSortChange({ sort: 'year', dir: 'desc' }));
+    await s.change(() => s.table.bound.value.onPageChange(2));
+    expect([s.table.sort.value, s.table.dir.value, s.table.page.value]).toEqual(['year', 'desc', 2]);
+    await s.change(() => s.table.bound.value.onPageSizeChange(25));
+    expect([s.table.pageSize.value, s.table.page.value]).toEqual([25, 0]);
+    await s.change(() => s.table.bound.value.onLoadMore());
+    expect(s.params(OP).map((p) => [p.limit, p.offset])).toEqual([[50, 0]]);
+    expect(s.table.bound.value.onRetry).toBe(s.table.refresh);
+  });
+});
+

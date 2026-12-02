@@ -64,7 +64,7 @@ const table = useServerTable('invoice.invoice.list', {
   // Only the filters that really apply narrow the list (an amount it cannot read does not).
   narrowed: () => filtersInUse(filters.value, money.value) > 0,
 });
-const { data: result, status, error, refresh } = table;
+const { data: result, status, error } = table;
 
 const blocked = computed(() => blockingError(error.value));
 /** A filter the server refused (a 422 of the list): said under the filter, the rows stay. */
@@ -193,41 +193,29 @@ function onAction({ actionId, row }: { actionId: string; row: InvoiceRowOut }): 
     </InlineFeedback>
     <DataTable
       v-if="!blocked"
+      v-bind="table.bound.value"
       v-model:search="table.search.value"
       v-model:filters="filters"
       testid="invoice-list"
       fill
-      server-side
       searchable
       filterable
       :filter-fields="filterFields"
       :filter-errors="filterErrors"
       row-clickable
-      :rows="result?.rows ?? []"
-      :total="result?.total ?? 0"
-      :page="table.page.value"
-      :page-size="table.pageSize.value"
-      :sort="table.sort.value"
-      :sort-dir="table.dir.value"
       :views="['table', 'cards']"
       :card-title="(row: InvoiceRowOut) => row.number"
       :card-icon="() => 'receipt-outline'"
       :entity-label="{ one: $t('invoice.list.entity.one'), many: $t('invoice.list.entity.many') }"
-      :loading="status === 'loading'"
       :error="tableError"
       :addable="canAdd"
       :actions="actions"
       :search-placeholder="$t('invoice.list.search')"
       :labels="{ add: $t('invoice.list.add'), loading: $t('invoice.list.loading'), loadError: $t('invoice.list.loadError'), retry: $t('invoice.live.retry') }"
       :columns="columns"
-      @page-change="table.goToPage"
-      @load-more="table.loadMore"
-      @page-size-change="table.setPageSize"
-      @sort-change="table.setSort"
       @row-click="open"
       @action="onAction"
       @add="creating = true"
-      @retry="refresh()"
     >
       <template #status="{ row }">
         <StatusPill

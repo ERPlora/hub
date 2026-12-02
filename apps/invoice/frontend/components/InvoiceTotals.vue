@@ -14,15 +14,17 @@ import type { WithholdingOut } from '../invoice-withholding';
 import type { InvoiceOut } from '../operations/invoices';
 
 const props = defineProps<{
-  invoice: Pick<InvoiceOut, 'tax_breakdown' | 'base_amount' | 'tax_amount' | 'total_amount' | 'currency' | 'currency_decimals'> & WithholdingOut;
+  /** An invoice, or a quote: a quote has no breakdown and withholds nothing. */
+  invoice: Pick<InvoiceOut, 'base_amount' | 'tax_amount' | 'total_amount' | 'currency' | 'currency_decimals'> &
+    Partial<Pick<InvoiceOut, 'tax_breakdown'> & WithholdingOut>;
 }>();
 
 const t = useT();
 const locale = useLocale();
 const money = (cents: number) => formatMoney(cents, locale.value, moneyOf(props.invoice));
 
-const taxes = computed(() => taxRows(props.invoice.tax_breakdown, t, locale.value));
-const withholding = computed(() => withholdingOf(props.invoice, t, locale.value));
+const taxes = computed(() => taxRows(props.invoice.tax_breakdown ?? [], t, locale.value));
+const withholding = computed(() => withholdingOf({ withholding_rate: props.invoice.withholding_rate ?? null, withholding_amount: props.invoice.withholding_amount ?? 0 }, t, locale.value));
 </script>
 
 <template>
@@ -55,7 +57,7 @@ const withholding = computed(() => withholdingOf(props.invoice, t, locale.value)
         <span
           class="invoice-totals__total"
           data-testid="invoice-detail-payable"
-        >{{ $t('invoice.withholding.payable') }}: {{ money(invoice.payable_amount) }}</span>
+        >{{ $t('invoice.withholding.payable') }}: {{ money(invoice.payable_amount ?? invoice.total_amount) }}</span>
       </template>
     </div>
   </div>

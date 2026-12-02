@@ -49,7 +49,7 @@ def test_an_employee_s_menu_has_only_the_screens_of_its_work(make_user):
     menu = menu_of(make_user(), "hub_employee")
     assert menu["sale"] == ["/sale/pos", "/sale/sales"]
     assert menu["cash_register"] == ["/cash_register/sessions"]
-    assert menu["invoice"] == ["/invoice/invoices"]
+    assert menu["invoice"] == ["/invoice/invoices", "/invoice/quotes"]
     assert menu["kitchen"] == ["/kitchen/display", "/kitchen/tickets", "/kitchen/history"]
     assert menu["table"] == ["/table/floor-plan", "/table/sessions"]
     assert menu["customer"] == ["/customer/customers"]
@@ -75,7 +75,7 @@ def test_a_manager_opens_the_setup_apps_except_what_only_the_owner_and_admin_set
     assert SETUP_APPS - {"website"} <= menu.keys()
     assert "website" not in menu
     assert menu["verifactu"] == ["/verifactu/records", "/verifactu/contingency", "/verifactu/events", "/verifactu/recovery"]
-    assert menu["invoice"] == ["/invoice/invoices", "/invoice/series"]
+    assert menu["invoice"] == ["/invoice/invoices", "/invoice/quotes", "/invoice/series"]
 
 
 def test_the_owner_and_the_admin_open_every_screen_of_every_app(make_user):
