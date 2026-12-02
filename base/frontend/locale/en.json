@@ -1392,6 +1392,7 @@
       },
       "card": {
         "actions": {
+          "accept": "Accept",
           "activate": "Activate",
           "add": "Add",
           "add_combo_line": "Add",

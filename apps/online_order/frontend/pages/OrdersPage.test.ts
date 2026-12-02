@@ -1,0 +1,187 @@
+// Online orders → Orders (ONLINE_ORDER-F05): the orders of the tables without an open check, oldest first and
+// live, each with its table, what it orders, its total and when it came. «Accept» puts it into its table's check and
+// sends it to the kitchen; «Reject» asks first. Whoever may only see them decides nothing.
+import type { DataTableAction } from '@erplora/ui/components';
+import { toastError, toastSuccess } from '@erplora/ui/shell';
+import { offeredRowActions, pressRowAction } from '@erplora/ui/testing/data-table';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import type { WaitingOrderOut } from '../operations';
+import { flush, itFollowsTheListLive, type MountOptions, mountListPage, ORDER_VIEWER, STAFF, waitingRow } from '../__tests__/mount-online-order';
+import OrdersPage from './OrdersPage.vue';
+
+const confirm = vi.hoisted(() => vi.fn());
+vi.mock('@erplora/ui/components', async (original) => (await import('../__tests__/confirm')).componentsConfirmingWith(original, confirm));
+
+const OP = 'online_order.order.list';
+const ACCEPT = '/api/online_order/orders/accept';
+const REJECT = '/api/online_order/orders/reject';
+const FOUR = waitingRow();
+const TEN = waitingRow({
+  number: '10',
+  table: '10 (no zone)',
+  zone_name: null,
+  lines: [{ name: 'Cola', quantity: 1, picks: [], notes: '' }],
+  total: 250,
+});
+const GONE = waitingRow({ id: 'gone', number: null });
+
+beforeEach(() => confirm.mockReset());
+
+const setup = (options: MountOptions = {}) =>
+  mountListPage<WaitingOrderOut>(OrdersPage, { testid: 'online-order-orders', op: OP }, { session: STAFF, ...options });
+
+describe('OrdersPage: the list', () => {
+  it('follows the waiting orders oldest first with Table, Order, Total and Sent', async () => {
+    const s = await setup();
+    expect(s.params(OP)).toEqual([{ limit: 100, offset: 0 }]);
+    expect(s.prop('loading')).toBe(true);
+    await s.show([FOUR, TEN, GONE]);
+    expect(s.prop('loading')).toBe(false);
+    expect(s.prop<{ key: string; label: string }[]>('columns').map((c) => [c.key, c.label])).toEqual([
+      ['table', 'Table'],
+      ['summary', 'Order'],
+      ['total', 'Total'],
+      ['created_at', 'Sent'],
+    ]);
+    const four = s.cells(0);
+    expect(four.slice(0, 2)).toEqual([
+      'Table 4 · Terrace',
+      '2× Croquettes (Aioli) «No salt» · 1× Menu of the day (Lentils, 2× Hake)',
+    ]);
+    expect(four[2]).toMatch(/29[.,]50/);
+    expect(four[3]).toMatch(/2026/);
+    expect(s.cells(1).slice(0, 2)).toEqual(['Table 10', '1× Cola']);
+    expect(s.cells(2)[0]).toBe('Deleted table');
+  });
+
+  it('without orders says so', async () => {
+    const s = await setup();
+    expect(await s.emptySays()).toEqual(['No orders to accept', 'The orders of tables without an open check will show up here.']);
+  });
+
+  itFollowsTheListLive(setup, { op: OP, testid: 'online-order-orders', rows: [FOUR], firstCell: 'Table 4 · Terrace' });
+});
+
+describe('OrdersPage: deciding', () => {
+  it('offers Accept and Reject on each order', async () => {
+    const s = await setup();
+    await s.show([FOUR]);
+    expect(offeredRowActions(s.wrapper, 'o4')).toEqual(['accept', 'reject']);
+  });
+
+  it('«Accept» puts the order into its table’s check without asking', async () => {
+    const s = await setup();
+    await s.show([FOUR]);
+    s.answer(200, { id: 'o4', status: 'accepted' });
+    await pressRowAction(s.wrapper, 'o4', 'accept');
+    await flush();
+    expect(confirm).not.toHaveBeenCalled();
+    expect(s.sent()).toEqual([{ method: 'POST', path: ACCEPT, query: {}, body: { id: 'o4' } }]);
+    expect(toastSuccess).toHaveBeenCalledWith('The order of table 4 is in its check and on its way to the kitchen.');
+  });
+
+  it('«Reject» asks first and, confirmed, rejects the order', async () => {
+    confirm.mockResolvedValue(true);
+    const s = await setup();
+    await s.show([FOUR]);
+    s.answer(200, { id: 'o4', status: 'rejected' });
+    await pressRowAction(s.wrapper, 'o4', 'reject');
+    await flush();
+    expect(confirm).toHaveBeenCalledWith({
+      title: 'Reject the order of table 4?',
+      message: 'Nothing of it goes into the table’s check or to the kitchen.',
+      confirmLabel: 'Reject',
+      tone: 'danger',
+    });
+    expect(s.sent()).toEqual([{ method: 'POST', path: REJECT, query: {}, body: { id: 'o4' } }]);
+    expect(toastSuccess).toHaveBeenCalledWith('The order of table 4 was rejected.');
+  });
+
+  it('a rejection not confirmed changes nothing', async () => {
+    confirm.mockResolvedValue(false);
+    const s = await setup();
+    await s.show([FOUR]);
+    await pressRowAction(s.wrapper, 'o4', 'reject');
+    await flush();
+    expect(s.sent()).toEqual([]);
+  });
+
+  it('a refused decision says why', async () => {
+    const s = await setup();
+    await s.show([FOUR]);
+    s.answer(409, { error: { code: 'online_order.order_decided', message: 'This order has already been decided.' } });
+    await pressRowAction(s.wrapper, 'o4', 'accept');
+    await flush();
+    expect(toastError).toHaveBeenCalledWith('This order has already been decided.');
+  });
+
+  it('a deleted table’s order can only be rejected', async () => {
+    const s = await setup();
+    await s.show([GONE]);
+    expect(offeredRowActions(s.wrapper, 'gone')).toEqual(['reject']);
+  });
+
+  it('rejecting the order of a deleted table names no table number', async () => {
+    confirm.mockResolvedValue(true);
+    const s = await setup();
+    await s.show([GONE]);
+    s.answer(200, { id: 'gone', status: 'rejected' });
+    await pressRowAction(s.wrapper, 'gone', 'reject');
+    await flush();
+    expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ title: 'Reject the order of a deleted table?' }));
+    expect(toastSuccess).toHaveBeenCalledWith('The order of a deleted table was rejected.');
+  });
+
+  it('a double tap on Accept sends it once, and both buttons of the row wait meanwhile', async () => {
+    const s = await setup();
+    await s.show([FOUR, TEN]);
+    const action = (id: string) => s.prop<DataTableAction<WaitingOrderOut>[]>('actions').find((one) => one.id === id)!;
+    s.answer(200, { id: 'o4', status: 'accepted' });
+    s.table().vm.$emit('action', { actionId: 'accept', row: FOUR });
+    s.table().vm.$emit('action', { actionId: 'accept', row: FOUR });
+    s.table().vm.$emit('action', { actionId: 'reject', row: FOUR });
+    expect([action('accept').loading?.(FOUR), action('reject').loading?.(FOUR), action('accept').loading?.(TEN)]).toEqual([
+      true,
+      true,
+      false,
+    ]);
+    await flush();
+    expect(s.sent()).toEqual([{ method: 'POST', path: ACCEPT, query: {}, body: { id: 'o4' } }]);
+    expect(confirm).not.toHaveBeenCalled();
+    expect(action('accept').loading?.(FOUR)).toBe(false);
+  });
+
+  it('while one order is decided another can be decided too', async () => {
+    const s = await setup();
+    await s.show([FOUR, TEN]);
+    const accept = () => s.prop<DataTableAction<WaitingOrderOut>[]>('actions').find((one) => one.id === 'accept')!;
+    s.answer(200, { id: 'o4', status: 'accepted' });
+    s.table().vm.$emit('action', { actionId: 'accept', row: FOUR });
+    s.table().vm.$emit('action', { actionId: 'accept', row: TEN });
+    expect([accept().loading?.(FOUR), accept().loading?.(TEN)]).toEqual([true, true]);
+    await flush();
+    expect(s.sent().map((call) => (call as { body: unknown }).body)).toEqual([{ id: FOUR.id }, { id: TEN.id }]);
+    expect([accept().loading?.(FOUR), accept().loading?.(TEN)]).toEqual([false, false]);
+  });
+
+  it('whoever may only see the orders decides nothing', async () => {
+    const s = await setup({ session: ORDER_VIEWER });
+    await s.show([FOUR]);
+    expect(offeredRowActions(s.wrapper, 'o4')).toEqual([]);
+  });
+});
+
+describe('OrdersPage in Spanish', () => {
+  it('speaks Spanish', async () => {
+    const s = await setup({ locale: 'es' });
+    await s.show([FOUR, GONE]);
+    expect(s.cells(0)[0]).toBe('Mesa 4 · Terrace');
+    expect(s.cells(1)[0]).toBe('Mesa borrada');
+    confirm.mockResolvedValue(false);
+    await pressRowAction(s.wrapper, 'gone', 'reject');
+    await flush();
+    expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ title: '¿Rechazar el pedido de una mesa borrada?' }));
+    expect(s.prop<{ label: string }[]>('columns').map((c) => c.label)).toEqual(['Mesa', 'Pedido', 'Total', 'Llegó']);
+  });
+});

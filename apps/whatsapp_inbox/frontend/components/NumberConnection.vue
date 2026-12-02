@@ -70,6 +70,11 @@ watch(signup.result, (out: ChannelConnectOut | null) => {
   done.value = t(`whatsapp_inbox.settings.connection.${key}`, { number: label(out.phone_number, out.display_name) });
 });
 
+// erplora.com's photo may say the number is connected before or after a reply that did not confirm it.
+watch([() => props.channel.status, signup.failure], ([status, failure]) => {
+  if (status === 'connected' && failure) signup.failure.value = null;
+});
+
 function askDisconnect(): void {
   disconnect.error.value = null;
   disconnectOpen.value = true;

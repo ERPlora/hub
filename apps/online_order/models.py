@@ -23,7 +23,8 @@ class TableCode(UUIDModel):
 
 
 class Order(UUIDModel):
-    """What a table's customer sends from their phone: it waits as pending until an employee decides on it."""
+    """What a table's customer sends from their phone: it goes into the table's open check, or waits as pending until
+    somebody of the staff accepts or rejects it."""
 
     class Status(models.TextChoices):
         PENDING = "pending", _("Pending")
@@ -36,6 +37,9 @@ class Order(UUIDModel):
     # In the currency's minor unit, as the server priced it.
     total = models.PositiveIntegerField(_("total"))
     created_at = models.DateTimeField(_("sent at"), default=timezone.now)
+    # Who accepted or rejected it, by their id; empty when it went straight into the table's open check.
+    decided_by = models.CharField(_("decided by"), max_length=64, blank=True, default="", db_default="")
+    decided_at = models.DateTimeField(_("decided at"), null=True, blank=True)
 
     class Meta:
         verbose_name = _("online order")

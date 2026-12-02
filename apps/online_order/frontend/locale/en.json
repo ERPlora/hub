@@ -83,6 +83,41 @@
       "sent": "Order sent: the restaurant will confirm it shortly.",
       "offline": "No connection. Check it and send the order again.",
       "failed": "The order could not be sent."
+    },
+    "orders": {
+      "title": "Orders",
+      "columns": {
+        "table": "Table",
+        "summary": "Order",
+        "total": "Total",
+        "createdAt": "Sent"
+      },
+      "table": "Table {number}",
+      "tableInZone": "Table {number} · {zone}",
+      "deletedTable": "Deleted table",
+      "entity": {
+        "one": "order",
+        "many": "orders"
+      },
+      "empty": "No orders to accept",
+      "emptyMessage": "The orders of tables without an open check will show up here.",
+      "loadError": "The orders could not be loaded.",
+      "retry": "Retry",
+      "reconnecting": "Reconnecting…",
+      "actions": {
+        "accept": "Accept",
+        "reject": "Reject"
+      },
+      "reject": {
+        "title": "Reject the order of table {number}?",
+        "message": "Nothing of it goes into the table’s check or to the kitchen.",
+        "confirm": "Reject",
+        "titleDeletedTable": "Reject the order of a deleted table?"
+      },
+      "accepted": "The order of table {number} is in its check and on its way to the kitchen.",
+      "rejected": "The order of table {number} was rejected.",
+      "rejectedDeletedTable": "The order of a deleted table was rejected.",
+      "failed": "The order could not be decided."
     }
   }
 }
