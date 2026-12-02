@@ -7,10 +7,17 @@
 // flow: ONLINE_ORDER-F10, ONLINE_ORDER-F11
 import { expect, test } from '@playwright/test';
 
-import { cardDeletes } from './customer-helpers';
-import { pickTime } from './date-time-fields';
 import { A, api, capture, psql, saveSessionForTheSweep, shown, untilStill } from './helpers';
-import { addDishAndOpenTheOrder, endPhoneRun, type PhoneRun, startPhoneRun } from './online-order-helpers';
+import {
+  addDishAndOpenTheOrder,
+  endPhoneRun,
+  forgetThePickups,
+  openTodayForPickup,
+  type PhoneRun,
+  sendPickup,
+  sentAs,
+  startPhoneRun,
+} from './online-order-helpers';
 import { relayPass } from './outbox-relay';
 import { checkAtEachSize, stamp, tillReady } from './sale-helpers';
 import { THREE_SIZES } from './screen';
@@ -34,28 +41,14 @@ let checkId = '';
 
 test.beforeAll(async ({ browser }) => {
   started = await startPhoneRun(browser, `e2e Llevar ${RUN}`, { name: `e2e Bravas ${RUN}`, sku: `E2E-TAKEAWAY-${RUN}`, price: 550 });
-  const clock = await api<{ today: string; current_time: string }>(started.owner, A, 'GET', '/schedule/is_open');
-  expect(clock.status, JSON.stringify(clock.data)).toBe(200);
-  const [hours, minutes] = clock.data.current_time.split(':').map(Number);
-  const at = Math.ceil((hours * 60 + minutes + 30) / 5) * 5;
-  later = at < 24 * 60 ? `${String(Math.floor(at / 60)).padStart(2, '0')}:${String(at % 60).padStart(2, '0')}` : '';
-  const open = await api<{ id: string }>(started.owner, A, 'POST', '/schedule/special_days', {
-    date: clock.data.today,
-    name: `e2e Abierto ${RUN}`,
-    is_closed: false,
-    intervals: [{ open_time: '00:00', close_time: '00:00' }],
-  });
-  expect(open.status, JSON.stringify(open.data)).toBe(201);
-  openToday = open.data.id;
+  ({ openToday, later } = await openTodayForPickup(started.owner, `e2e Abierto ${RUN}`));
 });
 
 test.afterAll(async () => {
   try {
     if (checkId) expect((await api(started.owner, A, 'POST', '/sale/orders/void_ordered', { order_id: checkId })).status).toBe(200);
     relayPass();
-    psql(`delete from online_order_orderline where order_id in (${ORDERS}); delete from online_order_order where id in (${ORDERS})`);
-    psql(cardDeletes(CARDS).join('; '));
-    if (openToday) await api(started.owner, A, 'POST', '/schedule/special_days/delete', { id: openToday });
+    await forgetThePickups(started.owner, NAME, openToday);
   } finally {
     await endPhoneRun(started);
   }
@@ -66,13 +59,8 @@ test('ONLINE_ORDER-F10, F11: a pickup order accepted opens its takeaway check wi
   const { page, phone, run } = started;
   await phone.setViewportSize(THREE_SIZES[2]);
   await phone.goto(`${A}/p/a/order`);
-  const sheet = await addDishAndOpenTheOrder(phone, run.productId);
-  await sheet.locator('[data-testid=oo-pickup-name] input').fill(NAME);
-  await sheet.locator('[data-testid=oo-pickup-phone] input').fill('600 111 222');
-  await pickTime(phone, sheet.locator('[data-testid=oo-pickup-time]'), later);
-  await phone.locator('[data-testid=oo-order-sheet-submit]').last().click();
-  const sent = shown(phone).locator('[data-testid^=oo-sent-order-]');
-  await expect(sent).toHaveAttribute('data-status', 'pending');
+  await sendPickup(phone, await addDishAndOpenTheOrder(phone, run.productId), NAME, later);
+  const sent = await sentAs(phone, 'pending');
   const orderId = psql(ORDERS);
 
   // Orders offers Accept on the pickup order too.

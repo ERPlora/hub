@@ -1,8 +1,10 @@
 // What the specs of Online orders do alike: the owner of `a` with the app on and a zone of the run's own, the code a
-// table's QR carries, the order a customer's phone sends from the table's page, the run's tables, and the orders and
-// codes of a table and what the run made forgotten after it.
+// table's QR carries, the order a customer's phone sends from the table's page, the run's tables, a day open for pickup
+// and the pickup order a phone sends, and the orders and codes of a table and what the run made forgotten after it.
 import { type Browser, type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
 
+import { cardDeletes } from './customer-helpers';
+import { pickTime } from './date-time-fields';
 import { A, api, login, psql, shown, turnOffTurnedOn, turnOnMissing } from './helpers';
 import { createProduct } from './inventory-helpers';
 import { relayPass } from './outbox-relay';
@@ -127,4 +129,46 @@ export async function runTable({ owner, run }: PhoneRun, number: string): Promis
   const id = await newTable(owner, run.zoneId, number);
   run.tables.push(id);
   return id;
+}
+
+/** Today open all day for the pickup run `name` (a special day of Schedules, `openToday` to undo it), and `later`: half
+ *  an hour from now on the business's clock, on the picker's five minutes, or empty past the day's end. */
+export async function openTodayForPickup(owner: BrowserContext, name: string): Promise<{ openToday: string; later: string }> {
+  const clock = await api<{ today: string; current_time: string }>(owner, A, 'GET', '/schedule/is_open');
+  expect(clock.status, JSON.stringify(clock.data)).toBe(200);
+  const [hours, minutes] = clock.data.current_time.split(':').map(Number);
+  const at = Math.ceil((hours * 60 + minutes + 30) / 5) * 5;
+  const later = at < 24 * 60 ? `${String(Math.floor(at / 60)).padStart(2, '0')}:${String(at % 60).padStart(2, '0')}` : '';
+  const open = await api<{ id: string }>(owner, A, 'POST', '/schedule/special_days', {
+    date: clock.data.today,
+    name,
+    is_closed: false,
+    intervals: [{ open_time: '00:00', close_time: '00:00' }],
+  });
+  expect(open.status, JSON.stringify(open.data)).toBe(201);
+  return { openToday: open.data.id, later };
+}
+
+/** The pickup orders of the cards named `name` gone with their cards, and the day `openToday` opened, undone. */
+export async function forgetThePickups(owner: BrowserContext, name: string, openToday: string): Promise<void> {
+  const cards = `select id from customer_customer where name = '${name}'`;
+  const orders = `select id from online_order_order where customer_id in (${cards})`;
+  psql(`delete from online_order_orderline where order_id in (${orders}); delete from online_order_order where id in (${orders})`);
+  psql(cardDeletes(cards).join('; '));
+  if (openToday) await api(owner, A, 'POST', '/schedule/special_days/delete', { id: openToday });
+}
+
+/** On the order's sheet, the pickup by `name` with a phone at `time`, and «Send order» pressed. */
+export async function sendPickup(phone: Page, sheet: Locator, name: string, time: string): Promise<void> {
+  await sheet.locator('[data-testid=oo-pickup-name] input').fill(name);
+  await sheet.locator('[data-testid=oo-pickup-phone] input').fill('600 111 222');
+  await pickTime(phone, sheet.locator('[data-testid=oo-pickup-time]'), time);
+  await phone.locator('[data-testid=oo-order-sheet-submit]').last().click();
+}
+
+/** The run's one order sent from the phone, under «Your orders», once it shows `status`. */
+export async function sentAs(phone: Page, status: string): Promise<Locator> {
+  const sent = shown(phone).locator('[data-testid^=oo-sent-order-]');
+  await expect(sent).toHaveAttribute('data-status', status);
+  return sent;
 }
