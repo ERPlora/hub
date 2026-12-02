@@ -107,7 +107,8 @@ describe('QuoteDetailPage', () => {
     await s.show({ ...QUOTE, status: 'rejected', decided_at: '2026-11-21T09:30:00Z', decided_by: 'saas:01a23585-3e4e' });
     expect(s.text('quote-detail-status')).toBe('Rejected');
     expect(s.wrapper.find('[data-testid="quote-detail-decided"]').element.closest('div')?.querySelector('dt')?.textContent).toBe('Rejected');
-    expect(s.text('quote-detail-decided')).toBe('Nov 21, 2026, 10:30 AM');
+    // The hour is the device's own clock: only the day is the same everywhere.
+    expect(s.text('quote-detail-decided')).toContain('Nov 21, 2026');
     expect(s.text('quote-detail-decided')).not.toContain('saas:');
     expect(['edit', 'accept', 'reject'].map((id) => s.find(`quote-detail-${id}`).exists())).toEqual([false, false, false]);
   });
