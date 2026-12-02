@@ -152,7 +152,7 @@ def _legs(ctx: OperationContext, data: CompleteIn, total: int, settings: Setting
     is charged with it, on top of its amount, but never counts as the sale's."""
     _refuse_added_amounts(ctx, data.payments)
     if total == 0:
-        if any(leg.amount or leg.extra for leg in data.payments):
+        if money_for_nothing(data.payments):
             raise Conflict(
                 str(PAYMENTS_MISMATCH), code="sale.payments_do_not_match_total"
             )
@@ -163,6 +163,12 @@ def _legs(ctx: OperationContext, data: CompleteIn, total: int, settings: Setting
         _settle(leg)
     _check_cash_limit(legs, operation)
     return legs
+
+
+def money_for_nothing(payments: list[PaymentIn]) -> bool:
+    """Whether a tender sends an amount, or something added to it, where there is nothing to pay (vouchers or the house
+    pay it all): it does not add up. Otherwise such a charge takes no tender."""
+    return any(leg.amount or leg.extra for leg in payments)
 
 
 def _refuse_added_amounts(ctx: OperationContext, payments: list[PaymentIn]) -> None:
