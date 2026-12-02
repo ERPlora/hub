@@ -33,6 +33,15 @@ ERROR_MAX_LENGTH = 500
 #: The ``n`` of ``ESC t n`` that selects each character set in the generic profiles of escpos-printer-db; a printer's
 #: firmware may number its tables otherwise, which is why a printer's table can be changed. UTF-8 selects none.
 GENERIC_CODE_TABLES = {"cp437": 0, "cp850": 2, "cp852": 18, "cp858": 19, "cp1252": 16, "utf8": None}
+#: The lines of the lettered test page (PRINTING-F05), one per character set and table, so that whoever looks at the
+#: paper picks the one whose «€» comes out right: the ids of the generic profiles of escpos-printer-db.
+ENCODING_PROBE = (
+    {"label": "A", "encoding": "cp858", "code_table": 19},
+    {"label": "B", "encoding": "cp1252", "code_table": 16},
+    {"label": "C", "encoding": "cp858", "code_table": 53},
+    {"label": "D", "encoding": "cp1252", "code_table": 71},
+    {"label": "E", "encoding": "utf8", "code_table": None},
+)
 #: The highest ``n`` of ``ESC t n``: it is one byte.
 MAX_CODE_TABLE = 255
 
@@ -269,6 +278,8 @@ class PrintJob(UUIDModel):
         SENT = "sent", _("Sent")
         DONE = "done", _("Printed")
         FAILED = "failed", _("Failed")
+        #: Nobody knows whether the paper came out (cut off halfway, or no answer in time): a person decides.
+        UNKNOWN = "unknown", pgettext_lazy("printing", "Unknown")
         # «Cancelado» and «cancelado el» (a job), not appointment's «Cancelada» and «cancelada el».
         CANCELLED = "cancelled", pgettext_lazy("printing", "Cancelled")
 

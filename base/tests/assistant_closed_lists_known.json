@@ -172,6 +172,7 @@
     "printing.printer.list": ["rows[].paper_width"],
     "printing.printer.status": ["printer.paper_width"],
     "printing.printer.test": ["document_type"],
+    "printing.printer.test_drawer": ["document_type"],
     "printing.printer.update": ["paper_width"],
     "reservation.time_slot.create": ["day_of_week"],
     "reservation.time_slot.get": ["day_of_week"],

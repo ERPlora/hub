@@ -1,6 +1,6 @@
 // Types of apps/printing/schemas/claims.py for the SDK, the device that prints (base's /ws/print); what they follow,
 // in ./fields.d.ts.
-import type { Encoding, GraphicCommand, JobFormat, JobKind, PaperWidth, PrintMode } from './fields';
+import type { Delivery, Encoding, GraphicCommand, JobFormat, JobKind, PaperWidth, PrintMode } from './fields';
 import type { JobOut } from './jobs';
 
 export interface JobClaimIn {
@@ -35,8 +35,17 @@ export interface HostJobOut {
   copies: number;
   open_drawer: boolean;
   attempts: number;
-  /** When the device's time to answer runs out (90 s after it took the job). */
+  /** When the device's time to answer runs out (90 s after it took the job): past it, the job is left unknown. */
   leased_until: string;
+}
+
+export interface JobFailIn {
+  job_id: string;
+  device: string;
+  attempt: number;
+  error: string;
+  /** `not_sent` (the default) puts it back in the queue; `unknown` (part of it was written) leaves it for a person. */
+  delivery?: Delivery;
 }
 
 export interface JobAckOut {
@@ -48,6 +57,6 @@ declare module '@erplora/ui/sdk' {
   interface Operations {
     'printing.job.claim': { input: JobClaimIn; output: { job: HostJobOut | null } };
     'printing.job.complete': { input: { job_id: string; device: string; attempt: number }; output: JobAckOut };
-    'printing.job.fail': { input: { job_id: string; device: string; attempt: number; error: string }; output: JobAckOut };
+    'printing.job.fail': { input: JobFailIn; output: JobAckOut };
   }
 }

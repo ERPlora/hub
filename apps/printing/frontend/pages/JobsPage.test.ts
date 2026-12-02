@@ -123,7 +123,7 @@ describe('JobsPage', () => {
     await flush();
     expect(s.sent()).toEqual([{ method: 'POST', path: '/api/printing/jobs/retry', query: {}, body: { job_id: 'j2' } }]);
     expect(toastSuccess).toHaveBeenCalledWith('Sent back to the queue: the next device to connect will print it.');
-    const message = 'Only a queued or failed job, or a sent one with no answer, goes back to the queue; this one is sent.';
+    const message = 'Only a queued, failed or unknown job, or a sent one with no answer, goes back to the queue; this one is sent.';
     s.answer(409, { error: { code: 'printing.job_not_retryable', message } });
     s.table().vm.$emit('action', { actionId: 'retry', row: FAILED });
     await flush();

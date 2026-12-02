@@ -213,7 +213,7 @@ describe('DevicesPage', () => {
     await flush();
     expect(mocks.confirm).toHaveBeenLastCalledWith({
       title: 'Retire Kitchen tablet?',
-      message: 'It will print nothing more, and the jobs it has go back to the queue. To print from it again, set it up again from it.',
+      message: 'It will print nothing more; what it was printing is left “Unknown” for you to check the paper. To print from it again, set it up again from it.',
       confirmLabel: 'Yes, retire',
       cancelLabel: 'Back',
       tone: 'danger',
