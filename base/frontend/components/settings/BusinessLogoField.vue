@@ -9,6 +9,7 @@ import { computed, ref, watch } from 'vue';
 import { useBaseI18n } from '../../lib/i18n';
 import { readAsBase64 } from '../../lib/upload';
 import type { Business, BusinessLogo, LogoUploadIn } from '../../operations/business';
+import '../../settings.css';
 
 const props = defineProps<{ business: Business }>();
 
@@ -99,55 +100,3 @@ async function onChange(next: ImageUploadValue | null): Promise<void> {
     </p>
   </div>
 </template>
-
-<style scoped>
-.business-logo {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.business-logo__pictures {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 12px 16px;
-}
-
-.business-logo__upload {
-  flex: 1 1 260px;
-  min-width: 0;
-}
-
-.business-logo__print {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin: 0;
-  padding: 0 12px;
-}
-
-.business-logo__print figcaption {
-  color: var(--ion-color-medium);
-  font-size: 0.875rem;
-}
-
-.business-logo__print img {
-  display: block;
-  box-sizing: border-box;
-  max-width: 100%;
-  padding: 8px;
-  border: 1px solid var(--ion-color-step-150, #e4e7ec);
-  border-radius: var(--ep-radius-sm, 8px);
-  background: #fff;
-  image-rendering: pixelated;
-}
-
-.business-logo__note {
-  margin: 0;
-  padding: 0 12px;
-  color: var(--ion-color-medium);
-  font-size: 0.875rem;
-  overflow-wrap: anywhere;
-}
-</style>

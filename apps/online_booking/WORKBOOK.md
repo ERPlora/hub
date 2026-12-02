@@ -463,11 +463,10 @@ del equipo con su sesión abierta.
 - **El logo** es el del negocio (BASE-F134): la app no guarda ninguno. `logo_url` de `public.page`,
   `public.booking` y `public.cancel` es la dirección que da `base.queries.business_logo.logo_url`, servida desde la
   dirección del negocio, la única de la que la CSP de la página carga imágenes. El logo que un negocio había subido
-  aquí pasó a ser el del negocio con la migración `0003_logo_to_business`: copia el fichero de
-  `online_booking/logo/` a la carpeta del logo del negocio (`logo/`), sin borrar el original, y lo deja como logo del
-  negocio si aún no tenía uno. `Settings.logo` salió del modelo y su columna sigue en la base, con su valor por
-  defecto en la base, para el código del despliegue anterior: se borra en un despliegue posterior, como la de
-  `logo_url`, que ya no lee nadie.
+  aquí no se copia: una migración de esquema no lee ni escribe ficheros del negocio, así que se vuelve a subir una vez
+  en los datos del negocio. `Settings.logo` salió del modelo (`0003_settings_without_logo`) y su columna sigue en la
+  base, con su valor por defecto en la base, para el código del despliegue anterior: se borra en un despliegue
+  posterior, como la de `logo_url`, que ya no lee nadie.
 - **Operaciones públicas**: permiso `online_booking.public` (contrato arriba). Para lo que piden a otras
   apps usan `delegated(ctx)`: el mismo contexto con los permisos justos de Citas, Clientes, Servicios,
   Horarios y Personal (como `appointment.queries.agenda.reader`), y como actor «online booking» cuando no hay

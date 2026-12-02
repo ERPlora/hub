@@ -23,24 +23,7 @@ export const SETTINGS: SettingsOut = {
 
 /** The hub's business (`base.business.get`, the platform's): one in Spain, in euros, unless a test says another
  *  (the money the kitchen paints is the business's). */
-export function business(fields: Partial<Business> = {}): Business {
-  return {
-    name: 'Bar Pepe',
-    country: 'ES',
-    country_name: 'Spain',
-    timezone: 'Europe/Madrid',
-    language: 'es',
-    language_name: 'Spanish',
-    currency: 'EUR',
-    currency_label: 'EUR · Euro',
-    currency_decimals: 2,
-    demo: false,
-    settings_url: 'https://erplora.com/hubs/bar-pepe/settings',
-    logo_url: '',
-    logo_print_url: '',
-    ...fields,
-  };
-}
+export { business } from '../../../../base/frontend/__tests__/business';
 
 export const POLISH: Partial<Business> = { country: 'PL', country_name: 'Poland', currency: 'PLN', currency_label: 'PLN · Polish Zloty' };
 
