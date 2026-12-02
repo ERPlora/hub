@@ -92,6 +92,9 @@ test('TIP-F02: splitting the payment, each leg takes its own tip, «Remaining» 
   await expect(sheet.locator('[data-testid=sale-checkout-added]')).toContainText(/\+ .*1[.,]30.*(tip|propina)/);
   await expect(sheet.locator('[data-testid=sale-checkout-confirm]')).toContainText(/11[.,]30/);
   await expect(step).toBeHidden();
+  // Nothing left to take: the payments taken and «Charge», without the methods or the keypad.
+  await expect(sheet.locator('[data-testid=sale-checkout-keypad]')).toBeHidden();
+  await expect(method(sheet, 'cash')).toBeHidden();
   await lookedAtEachSize(page, 'tip-checkout-split-covered', sheet.locator('[data-testid=sale-checkout-remaining]'));
 
   const tips = await chargedTips(page, sheet);
