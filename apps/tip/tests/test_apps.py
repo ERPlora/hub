@@ -53,7 +53,7 @@ def test_its_menu_opens_the_tips_the_split_the_report_and_the_settings_to_whoeve
         ("settings", "/tip/settings", "tip.manage"),
         ("mine", "/tip/mine", "tip.view_tip"),
     ]
-    assert [str(nav.label) for nav in config().navigation] == ["Tips", "Distribution", "Report", "Settings", "My tips"]
+    assert [str(nav.label) for nav in config().navigation] == ["Tips", "Tip pooling", "Report", "Settings", "My tips"]
     with translation.override("es"):
         assert str(config().navigation[1].label) == "Reparto"
     for nav in config().navigation:

@@ -202,7 +202,7 @@ msgstr "Esa propina está anulada: ya no cambia."
 msgid "Report"
 msgstr "Informe"
 
-msgid "Distribution"
+msgid "Tip pooling"
 msgstr "Reparto"
 
 msgid "My tips"

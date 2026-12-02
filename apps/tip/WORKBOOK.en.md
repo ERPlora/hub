@@ -80,7 +80,7 @@ Initial setup, step by step:
 
 1. As administrator, open **Tips → Settings**, turn on "Ask for a tip when charging" and review the
    suggestions of each payment method (TIP-F01).
-2. If the business shares out the tips, define the distribution in **Tips → Distribution** (TIP-F08, TIP-F09) and
+2. If the business shares out the tips, define the distribution in **Tips → Tip pooling** (TIP-F08, TIP-F09) and
    look at its preview (TIP-F10). Without a distribution, each tip belongs to whoever served.
 3. Make a test charge with a card tip and another one in cash, and check the tip lines in **Cash register**
    (CASH_REGISTER-F18) and, in **Tips**, that they carry the name of whoever served.
@@ -88,7 +88,7 @@ Initial setup, step by step:
 ## Screens
 <!-- from WORKBOOK.md sha256:24aa4c2f760b -->
 
-Tips opens from the **Tips** menu. Whoever manages has **Tips**, **Distribution**, **Report**, **Settings** and
+Tips opens from the **Tips** menu. Whoever manages has **Tips**, **Tip pooling**, **Report**, **Settings** and
 also **My tips**; whoever cannot manage sees only **My tips**.
 
 ### "Tip" step in the Charge
@@ -108,7 +108,7 @@ card view, 50 per page. **+** "Record tip" and, per row, "Adjust" and "Void" (on
 distributed). At the top, "Declare shift tips" (TIP-F07). Empty: "No tips yet."; loading:
 "Loading tips…".
 
-### Distribution
+### Tip pooling
 <!-- from WORKBOOK.md sha256:aad21601beda -->
 At the top, "Rules" and "Preview".
 
@@ -176,7 +176,7 @@ an amount), which one comes marked, "Allow other amount" and "Save".
 | TIP-F08 | Define the distribution | restaurant | done |
 | TIP-F09 | Share with another role (tip-out) | restaurant | done |
 | TIP-F10 | See the distribution preview | restaurant | done |
-| TIP-F11 | Approve the distribution of a day | restaurant | partial — the Distribution screen is missing |
+| TIP-F11 | Approve the distribution of a day | restaurant | partial — the Tip pooling screen is missing |
 | TIP-F12 | Pay out the tips | common | partial — "Pay" and the pending amount on the screens are missing |
 | TIP-F13 | See the report by person and by shift | common | done |
 | TIP-F14 | See my tips | common | done |
@@ -337,9 +337,9 @@ Involved: ATTENDANCE-F01, TIP-F10
 Status: done
 Vertical: restaurant
 Actor: manager, administrator, assistant
-Screen: Distribution
+Screen: Tip pooling
 Steps:
-1. In **Tips → Distribution**, in "Rules", press **+** "New rule" and give it a name ("Floor pool").
+1. In **Tips → Tip pooling**, in "Rules", press **+** "New rule" and give it a name ("Floor pool").
 2. Choose the roles of the pool (the Staff roles) and the points of each one: waiter 1, bar 1, kitchen 0.5. Into the
    pool go all the day's tips of the people of those roles, what they declared (TIP-F07) and the tips of the pool with
    no ticket and unassigned (TIP-F05).
@@ -363,7 +363,7 @@ Involved: STAFF-F04, TIP-F05, TIP-F10
 Status: done
 Vertical: restaurant
 Actor: manager, administrator, assistant
-Screen: Distribution
+Screen: Tip pooling
 Steps:
 1. In the window of a rule (a new one or "Edit"), press "Add a tip-out to another role".
 2. Choose the role that gives (waiter), the one that receives (kitchen or bar) and what it gives: a % of its day's
@@ -382,9 +382,9 @@ Involved: TIP-F08
 Status: done
 Vertical: restaurant
 Actor: manager, administrator, assistant
-Screen: Distribution
+Screen: Tip pooling
 Steps:
-1. In **Distribution**, press "Preview" and choose a day (today by default).
+1. In **Tip pooling**, press "Preview" and choose a day (today by default).
 2. It shows, per person, their tips and what they declared that day, what they contribute, what they receive and what
    they are left with under the current rules, without saving anything; and what stays unassigned.
 In: the rules, and the day's tips, declarations, sales and clocked working days.
@@ -396,13 +396,13 @@ Involved: TIP-F08, TIP-F09, ATTENDANCE-F01
 
 ### TIP-F11 Approve the distribution of a day
 <!-- from WORKBOOK.md sha256:999f5eea6ff2 -->
-Status: partial — it is approved and reopened through the API and the assistant; the Distribution screen is missing
+Status: partial — it is approved and reopened through the API and the assistant; the Tip pooling screen is missing
 (hub#1501)
 Vertical: restaurant
 Actor: manager, administrator, assistant
-Screen: Distribution
+Screen: Tip pooling
 Steps:
-1. In **Distribution**, on the day to approve, review the preview (TIP-F10) and press "Approve".
+1. In **Tip pooling**, on the day to approve, review the preview (TIP-F10) and press "Approve".
 2. To correct something of an approved day, press "Reopen", correct it and approve it again.
 In: the day's tips, declarations, sales and clocked working days of the whole team, even when whoever approves cannot
 see every sale or working day, and the current rules. The day runs from 00:00 to 24:00 in the business's time.
@@ -424,11 +424,11 @@ Involved: TIP-F10, TIP-F12, ATTENDANCE-F05, ATTENDANCE-F08
 
 ### TIP-F12 Pay out the tips
 <!-- from WORKBOOK.md sha256:1d6c4fb47feb -->
-Status: partial — payouts and the pending amounts go through the API and the assistant; "Pay" on Distribution and what
+Status: partial — payouts and the pending amounts go through the API and the assistant; "Pay" on Tip pooling and what
 is paid and pending in the Report and in My tips are missing (hub#1501)
 Vertical: common
 Actor: manager, administrator, assistant
-Screen: Distribution, Report
+Screen: Tip pooling, Report
 Steps:
 1. On a person's pending amount, press "Pay".
 2. Choose "In cash, from the cash register" or "Another way" (bank transfer, payroll) and the amount (by default, all

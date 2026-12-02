@@ -30,7 +30,7 @@ export const OWNER: SessionMe = withMenu('tip', { ...MANAGER, permissions: [...M
 /** The sections of Tips whoever manages them has, as the screens' tab bar paints them. */
 export const MANAGER_TABS: [string, string][] = [
   ['tips', 'Tips'],
-  ['split', 'Distribution'],
+  ['split', 'Tip pooling'],
   ['report', 'Report'],
   ['settings', 'Settings'],
   ['mine', 'My tips'],
