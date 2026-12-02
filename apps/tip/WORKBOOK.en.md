@@ -1,5 +1,13 @@
 ## What it is for and who it is for
-<!-- from WORKBOOK.md sha256:e383045d4138 -->
+<!-- from WORKBOOK.md sha256:8e72563b210e -->
+
+Tips keeps the tip the customer leaves when paying, by card or in cash, and whose it is. It is chosen in the Sales
+Charge sheet with one tap: a suggestion, another amount or "Keep the change". A cash tip goes into the cash register
+and is paid later to whoever it belongs to; in the restaurant, tips can go into a pool shared among the team. A tip is
+not a sale: it carries no VAT and does not change the ticket.
+
+### In detail
+<!-- from WORKBOOK.md sha256:816054ba4b06 -->
 
 Tips keeps **the tip the customer leaves when paying**, by card or in cash, and **whose it is**.
 A tip is not a sale: it carries no VAT, does not change the ticket and does not reach the AEAT. It is recorded in
@@ -10,15 +18,28 @@ cash register if it is in cash and is paid later to whoever it belongs to. It se
   into a pool shared among the floor, the bar and the kitchen by clocked hours or by points.
 - In the **hair salon**, the tip belongs to the professional who served the client.
 
-Who uses it:
+### Who uses it and what each one does
+<!-- from WORKBOOK.md sha256:6316ece66258 -->
 
 - The **employee** who charges: records the tip when charging or afterwards on the ticket, and sees their own.
 - The **manager**: also adjusts or voids a tip, defines the distribution, approves it and pays out the
   tips, and sees the report of the whole team.
 - The **owner** and the **administrator**: everything, plus the settings.
 
+### What it does not do
+<!-- from WORKBOOK.md sha256:090e33dbe7cd -->
+
 Tips does not charge (that is Sales), does not balance the cash register (that is Cash register: Tips records
 in it what comes in and goes out) and does not do payroll.
+
+### The "Tip" step in the Sales Charge
+<!-- from WORKBOOK.md sha256:0751aa87dbaa -->
+It is not a tab of Tips: it goes inside the Sales **Charge** sheet (SALE-F39), only with tips turned on: the "Tip" row with
+the three suggestions of the chosen payment method ("3 %", "5 %", "10 %", each with its amount below), "Other amount"
+and "No tip"; the one marked by default is "No tip". Below, "For <name>": whoever serves the check, who the tip goes to,
+or "Unassigned" if they have no record in Staff. In cash, the "Keep the change" button, which can be pressed when what
+is tendered exceeds the total. With a tip set, "+ <tip> tip" shows below the big amount. When splitting the payment, the
+row is that of the payment being taken, and each payment taken says its own.
 
 ## Reference adopted
 <!-- from WORKBOOK.md sha256:2254761acdba -->
@@ -91,24 +112,29 @@ Initial setup, step by step:
 Tips opens from the **Tips** menu. Whoever manages has **Tips**, **Tip pooling**, **Report**, **Settings** and
 also **My tips**; whoever cannot manage sees only **My tips**.
 
-### "Tip" step in the Charge
-<!-- from WORKBOOK.md sha256:e3005d74deea -->
-Inside the Sales **Charge** sheet (SALE-F39), only with tips turned on: the "Tip" row with
-the three suggestions of the chosen payment method ("3 %", "5 %", "10 %", each with its amount below),
-"Other amount" and "No tip"; the one marked by default is "No tip". Below, "For <name>": whoever
-serves the check, who the tip goes to, or "Unassigned" if they have no record in Staff. In cash, the "Keep the change" button, which can be pressed when what is tendered exceeds the total. With a tip
-set, "+ <tip> tip" shows below the big amount. When splitting the payment, the row is that of the payment being
-taken, and each payment taken says its own.
-
 ### Tips
-<!-- from WORKBOOK.md sha256:b631854a7854 -->
+<!-- from WORKBOOK.md sha256:139a4dafb87d -->
+The list of the tips recorded, from the newest to the oldest, with their sale, who they go to, the payment method, the
+amount and their status. Choose the period, search by sale or person and filter. With **+** you record one that was not
+set when charging or one of the pool with no ticket; on each row you adjust it or void it, with its reason, while its
+day is not distributed.
+
+#### Detail
+<!-- from WORKBOOK.md sha256:d369583a18cd -->
 Title "Tips", period ("Today", "7 days", "30 days"), table (Date, Sale, For, Payment method, Amount,
 Status) with the search "Search sale or person…", filters (person, payment method, status), table or
 card view, 50 per page. **+** "Record tip" and, per row, "Adjust" and "Void" (only while its day is not
 distributed). Empty: "No tips yet."; loading: "Loading tips…".
 
 ### Tip pooling
-<!-- from WORKBOOK.md sha256:954584093dad -->
+<!-- from WORKBOOK.md sha256:8ee226ff23e3 -->
+This is where you decide how tips are shared when they do not belong only to whoever served. In "Rules" you create
+the pool, with the roles that join it and their points, and the tip-outs to another role, such as a percentage of the
+waiter's sales for the kitchen. In "Preview" you choose a day and see what each person contributes, receives and is
+left with; when it adds up, you approve it to fix it, and if something needs correcting, you reopen it.
+
+#### Detail
+<!-- from WORKBOOK.md sha256:d5907e53dd2b -->
 At the top, "Rules" and "Preview".
 
 - **Rules** (TIP-F08, TIP-F09): one card per rule (one row in the table) with its name, how it is shared ("By clocked
@@ -135,7 +161,13 @@ At the top, "Rules" and "Preview".
   say so. What the server refuses on pressing shows in the same strip.
 
 ### Report
-<!-- from WORKBOOK.md sha256:465bb8951371 -->
+<!-- from WORKBOOK.md sha256:df64dd0d89da -->
+The tips of a period, by person or by clocked shift, with what was taken by card, in cash and in other ways. In "To
+pay" you see what is owed to each person and pay it with "Pay", in cash from the cash register or another way.
+"Export" downloads what is shown as CSV.
+
+#### Detail
+<!-- from WORKBOOK.md sha256:f880341e5b76 -->
 The period ("Today", "7 days", "30 days") and the view, "By person", "By shift" or "To pay" (TIP-F13). At the top,
 the period's figures: "Total", "By card", "In cash" and "Other ways", with how many tips they are. Below, one line per
 person (or per clocked working day) with "Tips", "By card", "In cash", "Other ways" and "Total", as a table or as
@@ -145,14 +177,26 @@ something is left to pay them, "Pay" (TIP-F12). Empty: "No tips in this period."
 loading: "Loading the report…".
 
 ### My tips
-<!-- from WORKBOOK.md sha256:2038a3caf95e -->
+<!-- from WORKBOOK.md sha256:fbaf7b338995 -->
+Your tips of today and of the week, by card, in cash and in other ways, and what the business has already paid you
+and what it still owes you. With **+** you declare the cash tips you were handed during the shift.
+
+#### Detail
+<!-- from WORKBOOK.md sha256:68f958ad7abd -->
 The person's own, today's and this week's (TIP-F14): for each, "Total", "By card", "In cash" and "Other ways". Below,
 "Payouts": "Paid" and "Pending", what the business has already paid them and what it still owes them (TIP-F12). In the
 bar, **+** "Declare shift tips" (TIP-F07). Empty:
 "You have no tips this week yet.".
 
 ### Settings
-<!-- from WORKBOOK.md sha256:84b2cb16920f -->
+<!-- from WORKBOOK.md sha256:50660a564792 -->
+This is where you decide whether the Charge sheet asks for a tip and what it suggests. Each active payment method has
+three suggestions, and each one is a percentage of the check's total before discounts or a fixed amount; by default,
+3 %, 5 % and 10 %. You also choose which one comes marked when the charge opens and whether another amount can be
+typed.
+
+#### Detail
+<!-- from WORKBOOK.md sha256:bd6f3ef0f630 -->
 "Ask for a tip when charging" and, for each active payment method, its three suggestions (each one in "%" or as
 an amount), which one comes marked, "Allow other amount" and "Save".
 
@@ -189,7 +233,7 @@ an amount), which one comes marked, "Allow other amount" and "Save".
 | TIP-F14 | See my tips | common | done |
 
 ### TIP-F01 Set up tips
-<!-- from WORKBOOK.md sha256:ee977c85e426 -->
+<!-- from WORKBOOK.md sha256:a82bdf733662 -->
 Status: done
 Vertical: common
 Actor: owner, administrator, assistant
@@ -197,7 +241,8 @@ Screen: Settings
 Steps:
 1. Open **Tips → Settings** and turn on "Ask for a tip when charging".
 2. In each active payment method (Cash, Card, Bizum…) review its three suggestions: each one is a
-   percentage ("5 %") or an amount ("€2.00"). By default, 3 %, 5 % and 10 % in all of them.
+   percentage of the check's total before discounts ("5 %") or an amount ("€2.00"). By default, 3 %, 5 % and 10 % in
+   all of them.
 3. Choose which one comes marked when the charge opens (by default, "No tip") and whether "Other amount" is allowed.
 4. Press "Save". "Settings saved." shows.
 5. Asked of the assistant, its card says the one that comes chosen as this screen does ("Chosen suggestion:
@@ -245,14 +290,14 @@ assigned when it is adjusted (TIP-F06).
 Involved: SALE-F39, SALE-F16, CASH_REGISTER-F18
 
 ### TIP-F03 Record a card tip
-<!-- from WORKBOOK.md sha256:3e6e36fe28d4 -->
+<!-- from WORKBOOK.md sha256:c9e73122f0d7 -->
 Status: done
 Vertical: common
 Actor: employee, manager, assistant
 Screen: Charge, Tips
 Steps:
-1. In the card charge, with the tip chosen, the sheet says "Charge <total + tip> on the card terminal, then
-   confirm.": the card terminal charges the bill and the tip together.
+1. In the card charge, with the tip chosen, the sheet says how much to charge on the card terminal, the total plus
+   the tip, and asks to confirm it: the card terminal charges the bill and the tip together.
 2. If the customer adds it on the card terminal afterwards (or it was forgotten at the charge), in **Tips** press
    **+** "Record tip", choose the sale by its number, "Card" and the amount the card terminal charged on top, and
    "Save".
@@ -321,7 +366,7 @@ longer changes.".
 Involved: SALE-F30, SALE-F31, CASH_REGISTER-F18
 
 ### TIP-F07 Declare the shift's cash tips
-<!-- from WORKBOOK.md sha256:1d99123d37ba -->
+<!-- from WORKBOOK.md sha256:0fc4125c1871 -->
 Status: done
 Vertical: restaurant
 Actor: employee, assistant
@@ -336,13 +381,13 @@ Out: what is declared in that working day (announces: `tip.declaration.added`); 
 (TIP-F10), but not into the cash register: that money did not go through the drawer.
 If it fails: without a clocked working day today, "You have no clocked working day today."; with Time clock off,
 "Time clock is not on: the distribution comes from the clocked working days."; with the working day's day already
-distributed, the warning of TIP-F11; without a linked Staff record, the warning of TIP-F14, and "My tips" does not offer
-to declare; a negative amount or one that cannot be read is said below its field. Each warning shows inside the window,
+distributed, "That day is already distributed: reopen it to add tips."; without a linked Staff record, "Your user is
+not linked to any Staff record: ask a manager to link it in Staff.", and "My tips" does not offer to declare; a negative amount or one that cannot be read is said below its field. Each warning shows inside the window,
 which stays open.
 Involved: ATTENDANCE-F01, TIP-F10, TIP-F14
 
 ### TIP-F08 Define the distribution
-<!-- from WORKBOOK.md sha256:9b425e233f07 -->
+<!-- from WORKBOOK.md sha256:6c7e2c2530e4 -->
 Status: done
 Vertical: restaurant
 Actor: manager, administrator, assistant
@@ -350,8 +395,8 @@ Screen: Tip pooling
 Steps:
 1. In **Tips → Tip pooling**, in "Rules", press **+** "New rule" and give it a name ("Floor pool").
 2. Choose the roles of the pool (the Staff roles) and the points of each one: waiter 1, bar 1, kitchen 0.5. Into the
-   pool go all the day's tips of the people of those roles, what they declared (TIP-F07) and the tips of the pool with
-   no ticket and unassigned (TIP-F05).
+   pool go all the day's tips of the people of those roles, what they declared in cash and the tips of the pool with
+   no ticket and unassigned.
 3. Choose how it is shared among the people who clocked in that day: "By clocked hours" (their points times their
    hours) or "In equal parts" (their points).
 4. Press "Save".
@@ -404,15 +449,15 @@ clock is not on: the distribution comes from the clocked working days.".
 Involved: TIP-F08, TIP-F09, ATTENDANCE-F01
 
 ### TIP-F11 Approve the distribution of a day
-<!-- from WORKBOOK.md sha256:a857d0f67b3d -->
+<!-- from WORKBOOK.md sha256:8d961799e67a -->
 Status: done
 Vertical: restaurant
 Actor: manager, administrator, assistant
 Screen: Tip pooling
 Steps:
-1. In **Tips → Tip pooling**, press "Preview", choose the day and review each person's share (TIP-F10).
+1. In **Tips → Tip pooling**, press "Preview", choose the day and review each person's share.
 2. Press "Approve" and confirm: "Distribution approved." shows, the table turns to what is fixed and the strip says
-   "Approved on <date and time> by <who>.".
+   when and by whom it was approved.
 3. To correct something of an approved day, press "Reopen": "Distribution reopened." shows; correct it and approve it
    again.
 In: the day's tips, declarations, sales and clocked working days of the whole team, even when whoever approves cannot
@@ -423,25 +468,25 @@ into the pending payouts (TIP-F12). While the day is approved, its tips are not 
 anything declared in its working days: "That day is already distributed: reopen it to add tips." and "That day is
 already distributed: reopen it to change its tips.". Voiding or fully refunding a sale of that day still voids its tip,
 because the customer gets back what they paid; what is fixed does not change until the day is reopened.
-If it fails: without rules, "No distribution: each tip belongs to whoever served." (there is nothing to approve: TIP-F12
-pays each person their own tips); a day with no tips, "That day has no tips."; a day already approved, "That day is
-already distributed."; with a working day of that day open or pending review, "Some working days of that day are not
-closed or are pending review: correct them in Time clock before approving." (ATTENDANCE-F05, ATTENDANCE-F08); with Time
-clock off, the warning of TIP-F10; approving a day up to which tips were already paid without distribution rules (they
-belonged to whoever served), "That day already has tips paid out."; reopening a day not approved, "That day is not
-distributed."; reopening a day where someone of its distribution has already been paid, "That day already has tips paid
-out.".
+If it fails: without rules, "No distribution: each tip belongs to whoever served." (there is nothing to approve: in the
+Report each person is paid their own tips); a day with no tips, "That day has no tips."; a day already approved, "That
+day is already distributed."; with a working day of that day open or pending review, "Some working days of that day are
+not closed or are pending review: correct them in Time clock before approving."; with Time clock off, "Time clock is not
+on: the distribution comes from the clocked working days."; approving a day up to which tips were already paid without
+distribution rules (they belonged to whoever served), "That day already has tips paid out."; reopening a day not
+approved, "That day is not distributed."; reopening a day where someone of its distribution has already been paid, "That
+day already has tips paid out.".
 Involved: TIP-F10, TIP-F12, ATTENDANCE-F05, ATTENDANCE-F08
 
 ### TIP-F12 Pay out the tips
-<!-- from WORKBOOK.md sha256:e0e6dba1af1c -->
+<!-- from WORKBOOK.md sha256:8ba350035eaf -->
 Status: done
 Vertical: common
 Actor: manager, administrator, assistant
 Screen: Report
 Steps:
 1. In **Tips → Report**, choose "To pay" and, on the person's line, press "Pay".
-2. In the "Pay <name>" window, choose "In cash, from the cash register" or "Another way" (bank transfer, payroll) and
+2. In the window to pay them, with their name in its title, choose "In cash, from the cash register" or "Another way" (bank transfer, payroll) and
    the amount (by default, all that is pending), and press "Pay": "Tips paid out." shows and the line goes down by
    itself.
 In: that person's pending amount: what they are left with on each approved day minus what they declared that day (they
@@ -451,14 +496,14 @@ Out: the payout (announces: `tip.payout.paid`). In cash, it leaves the drawer as
 expected cash (CASH_REGISTER-F18), so that the cash register does not come out unbalanced. What is paid and what is
 pending for each person show in the Report (TIP-F13) and in My tips (TIP-F14).
 If it fails: in cash with the cash register closed, "The cash register is closed: open a cash session to pay in
-cash."; a payout that would leave the cash register negative when that is not allowed, the Cash register notice
-(CASH_REGISTER-F05); paying more than what is pending, or with nothing pending, "You cannot pay more than what is
+cash."; a payout that would leave the cash register negative when that is not allowed, the Cash register notice;
+paying more than what is pending, or with nothing pending, "You cannot pay more than what is
 pending."; an amount that cannot be read or is not above zero is said under its field. Each notice shows inside the
 window, which stays open. With nothing pending, the line does not offer "Pay".
 Involved: TIP-F11, CASH_REGISTER-F05, CASH_REGISTER-F18
 
 ### TIP-F13 See the report by person and by shift
-<!-- from WORKBOOK.md sha256:dc4e70f7dedc -->
+<!-- from WORKBOOK.md sha256:ed994b919206 -->
 Status: done
 Vertical: common
 Actor: manager, administrator, assistant
@@ -474,7 +519,7 @@ Steps:
    the tips of that person recorded while it lasted, also the working days without tips; those recorded outside any
    working day go together at the end, in "Outside a clocked working day".
 5. "To pay", what is owed to the team as of today, with no period: at the top, "Pending payout", and one line per
-   person with what was paid to them and what is left to pay them, and "Pay" if something is left (TIP-F12). The
+   person with what was paid to them and what is left to pay them, and "Pay" if something is left. The
    pending amount is negative if they declared more than was theirs, and "Pending payout" does not subtract it.
 6. "Export" downloads the lines shown as CSV, with the amounts as numbers.
 In: the tips, the clocked working days and what is pending payout (TIP-F12).
@@ -486,7 +531,7 @@ permission".
 Involved: ATTENDANCE-F01, TIP-F12
 
 ### TIP-F14 See my tips
-<!-- from WORKBOOK.md sha256:64c379820d16 -->
+<!-- from WORKBOOK.md sha256:7ec3d4b49fe1 -->
 Status: done
 Vertical: common
 Actor: employee, assistant
@@ -495,8 +540,8 @@ Steps:
 1. Open **Tips** (whoever does not manage sees **My tips** straight away).
 2. They see their own, today's and this week's, since Monday: the total, by card, in cash and other ways, with how
    many tips they are. Only their own and only the active ones.
-3. In "Payouts", what the business has already paid them in tips and what it still owes them (TIP-F12), even with no
-   tips this week; with nothing paid or pending, it does not show.
+3. In "Payouts", what the business has already paid them in tips and what it still owes them, even with no tips this
+   week; with nothing paid or pending, it does not show.
 In: the tips of their Staff record and what is pending to pay them (TIP-F12).
 Out: nothing; it shows. A tip of theirs recorded, adjusted or voided, a day approved or reopened, a distribution rule
 or a payout changes it by itself.

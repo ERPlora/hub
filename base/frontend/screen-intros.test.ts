@@ -1,9 +1,8 @@
 // A management screen of the Hub does not open with a fixed paragraph that explains it: what a screen is for and how
 // it works is read in its app's help («?»), which comes from the app's WORKBOOK in each language. Those paragraphs are
 // written with a key named `…intro…` or `…subtitle`, so this guard reads the code of base and of each app for one.
-// Only the places listed in KEPT may paint theirs, each with the keys it paints and why: pages without help (public,
-// before signing in, or of an app whose help is not ready), the API's own documentation, a dialog, an empty state and a
-// notice about the state of the screen.
+// Only the places listed in KEPT may paint theirs, each with the keys it paints and why: pages without help (public or
+// before signing in), the API's own documentation, a dialog, an empty state and a notice about the state of the screen.
 // The list only shrinks: an entry whose file no longer paints one of its keys fails too.
 import { readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -36,10 +35,6 @@ const KEPT: Record<string, { keys: string[]; why: string }> = {
   'apps/online_booking/frontend/pages/PreviewPage.vue': {
     keys: ['online_booking.door.intro', 'online_booking.preview.intro'],
     why: 'the public booking page as a customer sees it',
-  },
-  'apps/tip/frontend/pages/SettingsPage.vue': {
-    keys: ['tip.settings.intro'],
-    why: 'Tips has no help («?») yet: its WORKBOOK is not ready for the help window',
   },
   'apps/customer/frontend/pages/CustomerSearchPreviewPage.vue': {
     keys: ['customer.playground.intro'],

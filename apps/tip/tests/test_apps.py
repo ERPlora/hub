@@ -4,9 +4,10 @@ from django.apps import apps
 from django.conf import settings
 from django.utils import translation
 from live.assistant.fields import choice_label
-from live.meta import Category, CheckoutStep, LiveAppConfig, SetupCheck, module_configs, permissions_for_role
+from live.meta import Category, CheckoutStep, Help, LiveAppConfig, SetupCheck, module_configs, permissions_for_role
 from live.operations import registry
 
+from base.queries import app_help
 from base.tests.shell_icons import shell_icon_registry
 
 PERMISSIONS = ["tip.view_tip", "tip.add_tip", "tip.manage", "tip.manage_settings"]
@@ -125,3 +126,9 @@ def test_the_report_s_views_are_named_as_its_screen_names_them():
     for language, names in (("en", ["By person", "By shift"]), ("es", ["Por persona", "Por turno"])):
         with translation.override(language):
             assert [str(choice_label("tip", "report", "by", view)) for view in ("person", "shift")] == names
+
+
+def test_its_screens_open_their_help_without_a_tour_yet():
+    # Declared, its «?» shows what its WORKBOOK says in the person's language.
+    assert config().help == Help()
+    assert "tip" in app_help.ready_apps()
