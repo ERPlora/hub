@@ -15,7 +15,6 @@ from live.models import OutboxEvent
 from live.operations import Operation
 from pydantic import ValidationError
 
-from apps.combo.tests.conftest import make_combo, make_group, make_option
 from apps.modifier.tests.conftest import group as modifier_group
 from apps.modifier.tests.conftest import link as modifier_link
 from apps.modifier.tests.conftest import option as modifier_option
@@ -26,19 +25,13 @@ from base.tenancy.context import use_hub
 from base.tests.test_public_door import door, turn_off
 from base.throttle import RateLimited
 
-from .conftest import HOST, HUB_DB, A, B, make_table, regenerate, run, visitor
+from .conftest import HOST, HUB_DB, A, B, dish, make_table, regenerate, run, send
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("spa_manifest", "hub_a", "hub_b")]
 
 SEND = "online_order.public.send"
 
 
-def send(code: str, *lines: dict):
-    return run(SEND, {"code": code, "lines": list(lines)}, visitor())
-
-
-def dish(product, quantity: int = 1, **more) -> dict:
-    return {"product_id": str(product.id), "quantity": quantity, **more}
 
 
 def table_of(code: str):
@@ -55,23 +48,6 @@ def lines() -> list[tuple]:
 
 def outbox() -> list[tuple]:
     return list(OutboxEvent.objects.values_list("name", "scope_key", "payload"))
-
-
-@pytest.fixture
-def menu_of_the_day():
-    combo = make_combo("Menu of the day", price=1350)
-    starters = make_group(combo, "Starters", min_choices=1, max_choices=1)
-    mains = make_group(combo, "Mains", min_choices=1, max_choices=1)
-    lentils = make_option(starters, make_product_named("Lentils", 700))
-    hake = make_option(mains, make_product_named("Hake", 1400), price_delta=200)
-    make_option(mains, make_product_named("Omelette", 900))
-    return combo, lentils, hake
-
-
-def make_product_named(name: str, price: int):
-    from apps.combo.tests.conftest import make_product
-
-    return make_product(name, price=price, sku=name.upper()[:4], show_on_website=False)
 
 
 def test_the_order_waits_as_pending_for_its_table_with_the_menu_s_prices(table_code, dishes):

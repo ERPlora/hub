@@ -18,6 +18,10 @@ from .conftest import HOST, HUB_DB, A, make_table
 ROUTES = {
     ("GET", "/online_order/qr_codes", "online_order.qr_code.list"),
     ("POST", "/online_order/qr_codes/regenerate", "online_order.qr_code.regenerate"),
+    ("GET", "/online_order/orders", "online_order.order.list"),
+    ("GET", "/online_order/orders/count_pending", "online_order.order.count_pending"),
+    ("POST", "/online_order/orders/accept", "online_order.order.accept"),
+    ("POST", "/online_order/orders/reject", "online_order.order.reject"),
 }
 
 
@@ -83,3 +87,22 @@ def test_an_employee_neither_reads_nor_regenerates(employee_client):
 def test_a_table_not_said_is_a_422(manager_client):
     response = post(manager_client, "/online_order/qr_codes/regenerate", {})
     assert response.status_code == 422
+
+
+@HUB_DB
+def test_an_employee_reads_the_waiting_orders_and_accepts_one(employee_client, table_code, dishes):
+    from apps.online_order.models import Order
+
+    from .conftest import run, visitor
+
+    line = {"product_id": str(dishes["cola"].id)}
+    sent = run("online_order.public.send", {"code": table_code, "lines": [line]}, visitor())
+    listed = get(employee_client, "/online_order/orders")
+    assert (listed.status_code, [row["id"] for row in listed.json()["rows"]]) == (200, [str(sent.id)])
+    counted = get(employee_client, "/online_order/orders/count_pending")
+    assert (counted.status_code, counted.json()) == (200, {"count": 1})
+    accepted = post(employee_client, "/online_order/orders/accept", {"id": str(sent.id)})
+    assert (accepted.status_code, accepted.json()["status"]) == (200, "accepted")
+    again = post(employee_client, "/online_order/orders/reject", {"id": str(sent.id)})
+    assert (again.status_code, again.json()["error"]["code"]) == (409, "online_order.order_decided")
+    assert Order.objects.get().status == "accepted"

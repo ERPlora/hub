@@ -8,8 +8,9 @@
 
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { A, api, capture, login, psql, shown, turnOffTurnedOn, turnOnMissing, untilStill } from './helpers';
+import { A, api, capture, psql, shown, untilStill } from './helpers';
 import { createProduct } from './inventory-helpers';
+import { forgetOnlineOrdersOf, letOnlineOrdersGo, newTableCode, ownerWithOnlineOrders } from './online-order-helpers';
 import { stamp } from './sale-helpers';
 
 const RUN = stamp();
@@ -31,19 +32,10 @@ let tableId = '';
 let categoryId = '';
 let productId = '';
 
-async function regenerate(): Promise<string> {
-  const made = await api<{ code: string }>(owner, A, 'POST', '/online_order/qr_codes/regenerate', { id: tableId });
-  expect(made.status, JSON.stringify(made.data)).toBe(200);
-  return made.data.code;
-}
+const regenerate = () => newTableCode(owner, tableId);
 
 test.beforeAll(async ({ browser }) => {
-  owner = await browser.newContext({ viewport: SIZES[2] });
-  await login(await owner.newPage(), A, '/');
-  await turnOnMissing(owner, A, ['online_order'], turnedOn);
-  const zone = await api<{ id: string }>(owner, A, 'POST', '/table/zones', { name: ZONE });
-  expect(zone.status, JSON.stringify(zone.data)).toBe(201);
-  zoneId = zone.data.id;
+  ({ owner, zoneId } = await ownerWithOnlineOrders(browser, ZONE, turnedOn));
   const table = await api<{ id: string }>(owner, A, 'POST', '/table/tables', { zone_id: zoneId, number: '903' });
   expect(table.status, JSON.stringify(table.data)).toBe(201);
   tableId = table.data.id;
@@ -69,18 +61,13 @@ test.beforeAll(async ({ browser }) => {
 
 test.afterAll(async () => {
   try {
-    const orders = `select id from online_order_order where table_id = '${tableId}'`;
-    if (tableId) psql(`delete from online_order_orderline where order_id in (${orders})`);
-    if (tableId) psql(`delete from online_order_order where table_id = '${tableId}'`);
-    if (tableId) psql(`delete from online_order_tablecode where table_id = '${tableId}'`);
+    if (tableId) forgetOnlineOrdersOf(tableId);
     if (productId) await api(owner, A, 'POST', '/inventory/products/delete', { id: productId });
     if (categoryId) await api(owner, A, 'POST', '/inventory/categories/delete', { id: categoryId });
     if (tableId) await api(owner, A, 'POST', '/table/tables/delete', { id: tableId });
     if (zoneId) await api(owner, A, 'POST', '/table/zones/delete', { id: zoneId });
   } finally {
-    await turnOffTurnedOn(owner, A, turnedOn);
-    await visitor.close();
-    await owner.close();
+    await letOnlineOrdersGo(owner, turnedOn, visitor);
   }
 });
 
