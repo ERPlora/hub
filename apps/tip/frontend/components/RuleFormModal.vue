@@ -141,15 +141,15 @@ const canDismiss = useUnsavedFormOnOpen('tip-rule-form', () => JSON.stringify(dr
         >
           {{ fieldErrors.roles }}
         </InlineFeedback>
-        <ion-grid class="ion-no-padding">
+        <ion-grid class="ion-no-padding ion-margin-top">
           <ion-row
             v-for="(line, index) in draft.roles"
             :key="index"
-            class="ion-align-items-start ion-margin-bottom"
+            class="ion-align-items-center ion-margin-bottom"
           >
             <ion-col
-              size="12"
-              size-sm="7"
+              size="6"
+              class="ion-padding-end"
             >
               <ion-select
                 :data-testid="`tip-rule-form-role-${index}`"
@@ -159,8 +159,8 @@ const canDismiss = useUnsavedFormOnOpen('tip-rule-form', () => JSON.stringify(dr
                 mode="md"
                 interface="popover"
                 :value="line.roleId"
-                :error-text="lineError(fieldErrors, 'roles', index, 'role_id')"
-                :class="invalid(lineError(fieldErrors, 'roles', index, 'role_id'))"
+                :error-text="lineError(fieldErrors, `roles.${index}`, 'role_id')"
+                :class="invalid(lineError(fieldErrors, `roles.${index}`, 'role_id'))"
                 @ion-change="setRole(index, { roleId: String($event.detail.value ?? '') })"
               >
                 <ion-select-option
@@ -173,8 +173,8 @@ const canDismiss = useUnsavedFormOnOpen('tip-rule-form', () => JSON.stringify(dr
               </ion-select>
             </ion-col>
             <ion-col
-              size="9"
-              size-sm="4"
+              size="4"
+              class="ion-padding-end"
             >
               <ion-input
                 :data-testid="`tip-rule-form-points-${index}`"
@@ -184,14 +184,13 @@ const canDismiss = useUnsavedFormOnOpen('tip-rule-form', () => JSON.stringify(dr
                 mode="md"
                 inputmode="decimal"
                 :value="line.points"
-                :error-text="lineError(fieldErrors, 'roles', index, 'points')"
-                :class="invalid(lineError(fieldErrors, 'roles', index, 'points'))"
+                :error-text="lineError(fieldErrors, `roles.${index}`, 'points')"
+                :class="invalid(lineError(fieldErrors, `roles.${index}`, 'points'))"
                 @ion-input="setRole(index, { points: String($event.detail.value ?? '') })"
               />
             </ion-col>
             <ion-col
-              size="3"
-              size-sm="1"
+              size="2"
               class="ion-text-end"
             >
               <ion-button
@@ -210,19 +209,21 @@ const canDismiss = useUnsavedFormOnOpen('tip-rule-form', () => JSON.stringify(dr
             </ion-col>
           </ion-row>
         </ion-grid>
-        <ion-button
-          fill="outline"
-          size="small"
-          data-testid="tip-rule-form-add-role"
-          :aria-label="$t('tip.split.form.addRole')"
-          :title="$t('tip.split.form.addRole')"
-          @click="addRole"
-        >
-          <HubIcon
-            slot="icon-only"
-            name="ion:add-outline"
-          />
-        </ion-button>
+        <div>
+          <ion-button
+            fill="outline"
+            size="small"
+            data-testid="tip-rule-form-add-role"
+            :aria-label="$t('tip.split.form.addRole')"
+            :title="$t('tip.split.form.addRole')"
+            @click="addRole"
+          >
+            <HubIcon
+              slot="icon-only"
+              name="ion:add-outline"
+            />
+          </ion-button>
+        </div>
       </FieldGroup>
       <TipOutsField
         :lines="draft.tipOuts"

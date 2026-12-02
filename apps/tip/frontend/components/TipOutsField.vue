@@ -33,7 +33,7 @@ const remove = (index: number): void => emit('update:lines', props.lines.filter(
 const roleOf = (line: TipOutLine, end: (typeof ENDS)[number]): string => (end === 'from' ? line.fromRoleId : line.toRoleId);
 const pickRole = (index: number, end: (typeof ENDS)[number], value: unknown): void =>
   change(index, end === 'from' ? { fromRoleId: String(value ?? '') } : { toRoleId: String(value ?? '') });
-const reason = (index: number, field: string) => lineError(props.errors, 'tip_outs', index, field);
+const reason = (index: number, field: string) => lineError(props.errors, `tip_outs.${index}`, field);
 const invalid = (text: string | undefined) => ({ 'ion-invalid': !!text, 'ion-touched': !!text });
 </script>
 
@@ -49,17 +49,17 @@ const invalid = (text: string | undefined) => ({ 'ion-invalid': !!text, 'ion-tou
     >
       {{ errors.tip_outs }}
     </InlineFeedback>
-    <ion-grid class="ion-no-padding">
+    <ion-grid class="ion-no-padding ion-margin-top">
       <ion-row
         v-for="(line, index) in lines"
         :key="index"
-        class="ion-align-items-start ion-margin-bottom"
+        class="ion-align-items-center ion-margin-bottom"
       >
         <ion-col
           v-for="end in ENDS"
           :key="end"
-          size="12"
-          size-sm="6"
+          size="6"
+          :class="{ 'ion-padding-end': end === 'from' }"
         >
           <ion-select
             :data-testid="`tip-rule-form-${end}-${index}`"
@@ -83,8 +83,8 @@ const invalid = (text: string | undefined) => ({ 'ion-invalid': !!text, 'ion-tou
           </ion-select>
         </ion-col>
         <ion-col
-          size="4"
-          size-sm="3"
+          size="3"
+          class="ion-padding-end ion-margin-top"
         >
           <ion-input
             :data-testid="`tip-rule-form-percent-${index}`"
@@ -100,8 +100,8 @@ const invalid = (text: string | undefined) => ({ 'ion-invalid': !!text, 'ion-tou
           />
         </ion-col>
         <ion-col
-          size="6"
-          size-sm="8"
+          size="7"
+          class="ion-padding-end ion-margin-top"
         >
           <ion-select
             :data-testid="`tip-rule-form-base-${index}`"
@@ -124,8 +124,7 @@ const invalid = (text: string | undefined) => ({ 'ion-invalid': !!text, 'ion-tou
         </ion-col>
         <ion-col
           size="2"
-          size-sm="1"
-          class="ion-text-end"
+          class="ion-text-end ion-margin-top"
         >
           <ion-button
             fill="clear"
@@ -143,18 +142,20 @@ const invalid = (text: string | undefined) => ({ 'ion-invalid': !!text, 'ion-tou
         </ion-col>
       </ion-row>
     </ion-grid>
-    <ion-button
-      fill="outline"
-      size="small"
-      data-testid="tip-rule-form-add-tip-out"
-      :aria-label="$t('tip.split.form.addTipOut')"
-      :title="$t('tip.split.form.addTipOut')"
-      @click="add"
-    >
-      <HubIcon
-        slot="icon-only"
-        name="ion:add-outline"
-      />
-    </ion-button>
+    <div>
+      <ion-button
+        fill="outline"
+        size="small"
+        data-testid="tip-rule-form-add-tip-out"
+        :aria-label="$t('tip.split.form.addTipOut')"
+        :title="$t('tip.split.form.addTipOut')"
+        @click="add"
+      >
+        <HubIcon
+          slot="icon-only"
+          name="ion:add-outline"
+        />
+      </ion-button>
+    </div>
   </FieldGroup>
 </template>

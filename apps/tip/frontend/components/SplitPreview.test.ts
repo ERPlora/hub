@@ -44,7 +44,11 @@ async function setup(locale: 'en' | 'es' = 'en') {
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
   const cells = (i: number) => m.wrapper.findAll('[data-testid="tip-split-preview-row"]')[i].findAll('[role="cell"]').map((cell) => words(cell.element));
-  const figures = () => m.wrapper.findAllComponents(StatCard as unknown as Component).map((card) => [card.props('label'), card.props('value')]);
+  const figures = () =>
+    m.wrapper.findAllComponents(StatCard as unknown as Component).map((card) => {
+      const props = card.props() as Record<string, unknown>;
+      return [props.label, props.value];
+    });
   const empty = () => (m.wrapper.findComponent(EmptyState as unknown as Component).props() as Record<string, unknown>).heading;
   const show = (preview: PreviewOut) => m.result(OP, preview);
   async function fail(code: string) {

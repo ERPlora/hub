@@ -122,10 +122,10 @@ describe('lineError', () => {
   const errors = { 'roles.0.points': 'Too many.', 'roles.1': 'Say the role.', 'tip_outs.0.to_role_id': 'Gone.' };
 
   it('is the reason of a field of a line, or of the whole line for its role', () => {
-    expect(lineError(errors, 'roles', 0, 'points')).toBe('Too many.');
-    expect(lineError(errors, 'roles', 1, 'role_id')).toBe('Say the role.');
-    expect(lineError(errors, 'roles', 1, 'points')).toBeUndefined();
-    expect(lineError(errors, 'tip_outs', 0, 'to_role_id')).toBe('Gone.');
-    expect(lineError(errors, 'tip_outs', 0, 'from_role_id')).toBeUndefined();
+    expect(lineError(errors, 'roles.0', 'points')).toBe('Too many.');
+    expect(lineError(errors, 'roles.1', 'role_id')).toBe('Say the role.');
+    expect(lineError(errors, 'roles.1', 'points')).toBeUndefined();
+    expect(lineError(errors, 'tip_outs.0', 'to_role_id')).toBe('Gone.');
+    expect(lineError(errors, 'tip_outs.0', 'from_role_id')).toBeUndefined();
   });
 });

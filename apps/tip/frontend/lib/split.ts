@@ -102,12 +102,7 @@ export function ruleInput(draft: RuleDraft): RuleIn {
   };
 }
 
-/** The server's reason for `field` of a line of `list`; for a role, also the whole line's (a role not said). */
-export function lineError(
-  errors: Readonly<Record<string, string>>,
-  list: 'roles' | 'tip_outs',
-  index: number,
-  field: string,
-): string | undefined {
-  return errors[`${list}.${index}.${field}`] ?? (field.endsWith('role_id') ? errors[`${list}.${index}`] : undefined);
+/** The server's reason for `field` of the line at `line` (`roles.0`); for a role, also the whole line's (a role not said). */
+export function lineError(errors: Readonly<Record<string, string>>, line: string, field: string): string | undefined {
+  return errors[`${line}.${field}`] ?? (field.endsWith('role_id') ? errors[line] : undefined);
 }
