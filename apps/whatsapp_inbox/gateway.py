@@ -31,9 +31,10 @@ it) is ``accepted``; any other 404 is «nothing left».
 
 ``config`` / ``connect`` / ``disconnect`` → ``POST …/internal/whatsapp/{config,connect,disconnect}`` (doors 10–12,
 WHATSAPP_INBOX-F01, F02): what opens Meta's window (Embedded Signup), the number that window chose with its one-time
-code, and disconnecting it. A 200 is ``accepted`` with erplora.com's body (``data``); erplora.com's error envelope at
-any status is ``refused`` with that status, its code and its reason (nothing was done); a 4xx without the envelope
-(a door not served, a proxy) is «nothing left» and a 5xx without it, or a 200 that is no JSON object, ``unknown``.
+code (waited for 90 s: erplora.com goes through Meta's steps first), and disconnecting it. A 200 is ``accepted`` with
+erplora.com's body (``data``); erplora.com's error envelope at any status is ``refused`` with that status, its code and
+its reason (nothing was done); a 4xx without the envelope (a door not served, a proxy) is «nothing left» and a 5xx
+without it, or a 200 that is no JSON object, ``unknown``.
 
 No call ever raises past its caller: ``httpx`` also raises errors that are not ``HTTPError`` (an URL it
 cannot parse, a header it cannot encode), and they read as «nothing left» (``unreachable``).
@@ -59,6 +60,9 @@ IDEMPOTENCY_HEADER = "Idempotency-Key"
 TIMEOUT = httpx.Timeout(15.0, connect=5.0)
 #: Door 8 with a header's file: erplora.com uploads it to Meta (up to 25 MB) before registering the template.
 SAMPLE_TIMEOUT = httpx.Timeout(90.0, connect=5.0)
+#: Door 11: erplora.com answers only after Meta's steps (the code, the account, the number, the subscription and the
+#: registration), one after another.
+CONNECT_TIMEOUT = httpx.Timeout(90.0, connect=5.0)
 
 SENT = "sent"
 REFUSED = "refused"
@@ -270,7 +274,7 @@ def config(*, hub: str) -> Reply:
 
 def connect(*, hub: str, code: str) -> Reply:
     """Door 11: connect the number Meta's window chose, with the window's one-time code."""
-    return _door(CONNECT_PATH, {"hub": hub, "code": code})
+    return _door(CONNECT_PATH, {"hub": hub, "code": code}, CONNECT_TIMEOUT)
 
 
 def disconnect(*, hub: str) -> Reply:
@@ -278,8 +282,8 @@ def disconnect(*, hub: str) -> Reply:
     return _door(DISCONNECT_PATH, {"hub": hub})
 
 
-def _door(path: str, payload: dict) -> Reply:
-    response = _post(path, payload)
+def _door(path: str, payload: dict, timeout: httpx.Timeout = TIMEOUT) -> Reply:
+    response = _post(path, payload, timeout=timeout)
     if isinstance(response, Reply):
         return response
     error = _json(response).get("error")

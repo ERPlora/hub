@@ -4,7 +4,7 @@ from live.ninja import bind, run_operation
 from ninja import Query, Router
 
 from apps.online_order import queries, services
-from apps.online_order.schemas import TableCodeListIn
+from apps.online_order.schemas import OrderListIn, OrderRefIn, TableCodeListIn
 from apps.table.schemas.tables import TableRefIn
 
 router = Router(tags=["online_order"])
@@ -18,3 +18,23 @@ async def qr_code_list(request, params: Query[TableCodeListIn]):
 @bind(router, "online_order.qr_code.regenerate", "/online_order/qr_codes/regenerate")
 async def qr_code_regenerate(request, data: TableRefIn):
     return await run_operation(request, services.regenerate_qr_code, data)
+
+
+@bind(router, "online_order.order.list", "/online_order/orders")
+async def order_list(request, params: Query[OrderListIn]):
+    return await run_operation(request, queries.list_orders, params)
+
+
+@bind(router, "online_order.order.count_pending", "/online_order/orders/count_pending")
+async def order_count_pending(request):
+    return await run_operation(request, queries.count_pending)
+
+
+@bind(router, "online_order.order.accept", "/online_order/orders/accept")
+async def order_accept(request, data: OrderRefIn):
+    return await run_operation(request, services.accept_order, data)
+
+
+@bind(router, "online_order.order.reject", "/online_order/orders/reject")
+async def order_reject(request, data: OrderRefIn):
+    return await run_operation(request, services.reject_order, data)

@@ -245,7 +245,8 @@ disponible en ERPlora, lo dice y no ofrece conectar. Si el navegador no deja abr
 las ventanas emergentes; si la ventana se cierra antes de terminar o Meta no termina, no se conecta nada y
 se dice por qué. Si Meta rechaza el código (caduca a los 30 segundos) o no ha compartido ninguna cuenta con
 un número, se dice y no se conecta nada; una demo no puede
-conectar ningún número. Si erplora.com no confirma, en un momento **Tu número** dice si quedó conectado.
+conectar ningún número. Si erplora.com no confirma, en un momento **Tu número** dice si quedó conectado y, si
+lo está, el aviso se quita solo.
 Implicados: erplora.com (la cuenta de WhatsApp Business del negocio), Meta
 
 ### WHATSAPP_INBOX-F02 Desconectar o volver a conectar el número
@@ -1514,7 +1515,8 @@ número de pruebas en `tests/e2e/whatsapp-inbox-erplora.spec.ts`:
    puerta 3 (sin `hub`), con la `version` de la foto; `base` se la pasa a `whatsapp_inbox.channel.sync`.
 
 **Las puertas que sirve el SaaS** (el Hub → erplora.com; `apps/whatsapp_inbox/gateway.py`, `httpx`, 5 s
-para conectar y 15 s para leer; siempre después del COMMIT, nunca dentro de una transacción). Existen en
+para conectar y 15 s para leer, 90 s en la puerta 11, que antes da los pasos de Meta; siempre después del
+COMMIT, nunca dentro de una transacción). Existen en
 erplora.com, con su webhook de Meta (`saas/whatsapp/internal.py`; su WORKBOOK,
 «Contrato con el Hub», añade las 10–12):
 

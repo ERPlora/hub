@@ -5,12 +5,14 @@ repeats, its zone), so the assistant's card names it as the floor plan does. The
 QR carries, and reads only what a customer may see of the menu: never a cost, a stock, a tax or what the kitchen reads."""
 
 from datetime import datetime
+from typing import Literal
 from uuid import UUID
 
 from ninja import Field, Schema
 from pydantic import ConfigDict, model_validator
 
 from base.allergens import AllergensOut
+from base.schemas.assistant import names
 
 #: A price in the currency's minor unit, which the page writes in the business's money.
 MONEY = {"money": True}
@@ -160,5 +162,73 @@ class PublicSendIn(PublicCodeIn):
 
 class PublicSentOut(Schema):
     id: UUID = Field(description="The order.")
-    status: str = Field(description="pending: it waits for the staff to confirm it.")
+    status: str = Field(
+        description="accepted: it went into the table's open check; pending: it waits for the staff to accept it."
+    )
     total: int = Field(description="What it comes to, as the server priced it.", json_schema_extra=MONEY)
+
+
+class OrderListIn(Schema):
+    model_config = ConfigDict(extra="forbid")
+
+    limit: int = Field(50, ge=1, le=100, description="How many orders to return (1 to 100).")
+    offset: int = Field(0, ge=0, description="How many orders to skip, to read the next pages.")
+
+
+class OrderRefIn(Schema):
+    model_config = ConfigDict(extra="forbid")
+
+    id: UUID = Field(
+        description="The order, as online_order.order.list gives it.",
+        json_schema_extra=names("online_order.order.get", name=("label",)),
+    )
+
+
+class WaitingLineOut(Schema):
+    name: str = Field(description="The dish or the set menu.")
+    quantity: int = Field(description="How many of it.")
+    picks: list[str] = Field(description="Its options, or the set menu's dishes («2× Lentils» when picked twice).")
+    notes: str = Field(description="The customer's note for the kitchen; empty: none.")
+
+
+class WaitingOrderOut(Schema):
+    id: UUID = Field(description="The order.")
+    table_id: UUID = Field(description="Its table, in Tables.")
+    table: str | None = Field(
+        description="The table as the floor plan names it: its number with its zone («5 (Terrace)»); none if it was "
+        "deleted."
+    )
+    number: str | None = Field(description="The table's number; none if it was deleted.")
+    zone_name: str | None = Field(description="The table's zone, if it has one.")
+    lines: list[WaitingLineOut] = Field(description="What it orders, in the order sent.")
+    total: int = Field(description="What it comes to at the menu's prices, in cents.", json_schema_extra=MONEY)
+    created_at: datetime = Field(description="When it was sent.")
+
+
+class OrderOut(WaitingOrderOut):
+    label: str = Field(description="The order as the staff names it: its table («5 (Terrace)»), or «Deleted table».")
+    status: Literal["pending", "accepted", "rejected"] = Field(
+        description="pending: it waits for the staff; accepted: it is in its table's check; rejected."
+    )
+
+
+class WaitingOrderPage(Schema):
+    rows: list[WaitingOrderOut] = Field(description="The orders of this page, oldest first.")
+    total: int = Field(description="How many orders are waiting, across every page.")
+    limit: int = Field(description="The page size asked for.")
+    offset: int = Field(description="The orders skipped before this page.")
+
+
+class WaitingCountIn(Schema):
+    model_config = ConfigDict(extra="forbid")
+
+
+class WaitingCountOut(Schema):
+    count: int = Field(description="How many orders are waiting for the staff.")
+
+
+class OrderDecidedOut(Schema):
+    id: UUID = Field(description="The order.")
+    status: Literal["accepted", "rejected"] = Field(
+        description="accepted: it is in its table's check and the kitchen has it; rejected: nothing of it is."
+    )

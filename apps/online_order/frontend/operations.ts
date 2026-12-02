@@ -119,9 +119,51 @@ export interface PublicSendIn extends PublicCodeIn {
 
 export interface PublicSentOut {
   id: string;
-  /** `pending`: it waits for the staff to confirm it. */
+  /** `accepted`: it went into the table's open check; `pending`: it waits for the staff to accept it. */
   status: string;
   total: number;
+}
+
+export interface OrderListIn {
+  limit?: number;
+  offset?: number;
+}
+
+export interface OrderRefIn {
+  id: string;
+}
+
+export interface WaitingLineOut {
+  name: string;
+  quantity: number;
+  /** Its options, or the set menu's dishes («2× Lentils» when picked twice). */
+  picks: string[];
+  notes: string;
+}
+
+/** An order a table sent that waits for the staff; its table is none once deleted. */
+export interface WaitingOrderOut {
+  id: string;
+  table_id: string;
+  table: string | null;
+  number: string | null;
+  zone_name: string | null;
+  lines: WaitingLineOut[];
+  total: number;
+  created_at: string;
+}
+
+export interface WaitingOrderPage {
+  rows: WaitingOrderOut[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+export interface OrderDecidedOut {
+  id: string;
+  /** `accepted` or `rejected`. */
+  status: string;
 }
 
 declare module '@erplora/ui/sdk' {
@@ -131,5 +173,9 @@ declare module '@erplora/ui/sdk' {
     'online_order.public.menu': { input: PublicCodeIn; output: PublicMenuOut };
     'online_order.public.options': { input: PublicOptionsIn; output: PublicOptionsOut };
     'online_order.public.send': { input: PublicSendIn; output: PublicSentOut };
+    'online_order.order.list': { input: OrderListIn; output: WaitingOrderPage };
+    'online_order.order.count_pending': { input: Record<string, never>; output: { count: number } };
+    'online_order.order.accept': { input: OrderRefIn; output: OrderDecidedOut };
+    'online_order.order.reject': { input: OrderRefIn; output: OrderDecidedOut };
   }
 }
