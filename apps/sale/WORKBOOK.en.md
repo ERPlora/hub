@@ -419,7 +419,7 @@ payment method is not available in this business.".
 Involved: none
 
 ### SALE-F03 Split the payment across several payment methods
-<!-- from WORKBOOK.md sha256:e00404c181a7 -->
+<!-- from WORKBOOK.md sha256:b7be83b4424f -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -429,8 +429,10 @@ Steps:
 2. Choose a method: the "Amount for this payment" (in cash, "Tendered") already shows all that is left.
    To charge only part of it, or if more cash is handed over, type another amount, which replaces the one
    shown. Press "Add this payment".
-3. The payments taken show in "Payments taken"; the ✕ removes one.
-4. When the remainder reaches 0, press "Charge €18.50".
+3. The payments taken show in "Payments taken"; the ✕ removes one and tapping one brings it back to the keypad to
+   change it.
+4. When the remainder reaches 0, the sheet keeps only the payments taken and, if cash gave change, the "Change": the
+   payment methods and the keypad come back as soon as you remove or change a payment. Press "Charge €18.50".
 In: the payment methods and what the customer hands over.
 Out: one sale with one row per method; the change always comes out of the cash and is never split.
 If it fails: while money is missing, the button says "€5.00 still to cover"; if the payments do not

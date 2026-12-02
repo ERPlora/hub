@@ -50,6 +50,9 @@ const money = useMoneyText();
 
 const cash = computed(() => needsTendered(props.method));
 const typing = computed(() => cash.value || props.splitting);
+/** A split with nothing left to take: the payments taken and the change stay; what takes another one goes until one is
+ *  removed or brought back to the keypad. */
+const covered = computed(() => props.splitting && props.remaining === 0);
 const shown = computed(() => keypadAmount(props.typed, props.remaining, props.splitting));
 const amountLabel = computed(() => (props.splitting && !cash.value ? 'sale.checkout.legAmount' : 'sale.checkout.tendered'));
 /** What the keys are missing, in words; short of what another app adds as well, it says it (TIP-F04). */
@@ -70,7 +73,7 @@ const reason = computed(() => {
       @remove="emit('remove', $event)"
     />
     <MethodPicker
-      v-if="methods.length > 1"
+      v-if="methods.length > 1 && !covered"
       :methods="methods"
       :selected-id="method?.id"
       :cash-off="cashOff"
@@ -78,6 +81,7 @@ const reason = computed(() => {
     />
     <template v-if="typing">
       <div
+        v-if="!covered"
         class="amt"
         data-testid="sale-checkout-tendered"
       >
@@ -85,7 +89,7 @@ const reason = computed(() => {
         <span class="amt__value">{{ money(shown) }}</span>
       </div>
       <div
-        v-if="cash || change > 0"
+        v-if="(cash && !covered) || change > 0"
         class="tender-status"
         data-testid="sale-checkout-tender-status"
       >
@@ -106,6 +110,7 @@ const reason = computed(() => {
         </p>
       </div>
       <PayKeypad
+        v-if="!covered"
         :decimals="moneyDecimals(business)"
         @key="emit('key', $event)"
       />

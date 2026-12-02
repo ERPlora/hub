@@ -411,8 +411,9 @@ Pasos:
 2. Elige un medio: el «Importe de este cobro» (en efectivo, «Entregado») sale ya con todo lo que falta.
    Para cobrar solo una parte, o si en efectivo entrega más, teclea otro importe, que sustituye al que
    sale. Pulsa «Añadir este cobro».
-3. Los cobros tomados salen en «Cobros tomados»; la ✕ quita uno.
-4. Cuando el restante llega a 0, pulsa «Cobrar 18,50 €».
+3. Los cobros tomados salen en «Cobros tomados»; la ✕ quita uno y, al tocar uno, vuelve al teclado para cambiarlo.
+4. Cuando el restante llega a 0, la hoja deja solo los cobros tomados y, si el efectivo dio cambio, el «Cambio»: los
+   medios de pago y el teclado vuelven en cuanto quitas o cambias un cobro. Pulsa «Cobrar 18,50 €».
 Entra: los medios de pago y lo que entrega el cliente.
 Sale: una venta con una fila por medio; el cambio sale siempre del efectivo y nunca se reparte.
 Si falla: mientras falte dinero, el botón dice «Faltan 5,00 €»; si los cobros no suman el total, no

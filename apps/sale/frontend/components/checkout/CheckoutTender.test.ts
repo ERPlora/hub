@@ -150,6 +150,18 @@ describe('CheckoutTender: split', () => {
     const s = await setup({ splitting: true, legs: LEGS, remaining: 0 });
     expect(s.find('sale-checkout-add-leg').exists()).toBe(false);
   });
+
+  it('covered: the payments taken and, when cash gave some, the change; no methods, no amount and no keypad', async () => {
+    const s = await setup({ splitting: true, legs: LEGS, remaining: 0 });
+    expect(s.wrapper.findComponent(TenderList).exists()).toBe(true);
+    expect(s.wrapper.findComponent(MethodPicker).exists()).toBe(false);
+    expect(s.find('sale-checkout-tendered').exists()).toBe(false);
+    expect(s.find('sale-checkout-tender-status').exists()).toBe(false);
+    expect(s.wrapper.findComponent(PayKeypad).exists()).toBe(false);
+    const change = await setup({ splitting: true, legs: LEGS, remaining: 0, change: 750 });
+    expect(change.parts('sale-checkout-change')).toEqual(['Change', '€7.50']);
+    expect(change.wrapper.findComponent(PayKeypad).exists()).toBe(false);
+  });
 });
 
 describe('CheckoutTender: Spanish', () => {
