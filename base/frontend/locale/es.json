@@ -108,7 +108,7 @@
     },
     "userMenu": {
       "account": "Mi cuenta",
-      "reportProblem": "Reportar un problema",
+      "support": "Soporte",
       "profile": "Perfil",
       "switchUser": "Cambiar de usuario"
     },
@@ -619,7 +619,7 @@
           "full": "Completo"
         },
         "fellShort": "Se quedó corta 1 vez esta semana | Se quedó corta {count} veces esta semana",
-        "topCapacity": "Ya tienes la capacidad máxima: cuéntanoslo en «Reportar un problema».",
+        "topCapacity": "Ya tienes la capacidad máxima: cuéntanoslo en «Soporte».",
         "notMeasured": "Todavía sin medir.",
         "notMeasuredToday": "Todavía sin medir hoy.",
         "notMeasuredYet": "Se mide cada noche: la primera cifra llega mañana.",
@@ -1225,6 +1225,9 @@
         "retry": "Reintentar"
       }
     },
+    "support": {
+      "title": "Soporte"
+    },
     "supportAccess": {
       "title": "Acceso de soporte",
       "toggle": "Dejar entrar al soporte de ERPlora",
@@ -1657,7 +1660,7 @@
         "profile": "Mi perfil",
         "employees": "Empleados",
         "files": "Archivos",
-        "report": "Reportar un problema",
+        "support": "Soporte",
         "help": "Ayuda"
       },
       "setup": {

@@ -191,6 +191,7 @@ class TestTheRealScreens:
         "Ajustes · General",
         "Ajustes · Negocio",
         "Mi perfil",
+        "Soporte",
     ]
 
     def test_whoever_runs_the_business_gets_every_screen_in_spanish(self):
@@ -216,6 +217,7 @@ class TestTheRealScreens:
             "Ajustes · Impresión",
             "Ajustes · Datos y copias",
             "Mi perfil",
+            "Soporte",
         ]
         assert all(screen["text"] for screen in answer["screens"])
 
@@ -242,6 +244,7 @@ class TestTheRealScreens:
             "Settings · Printing",
             "Settings · Data and backups",
             "My profile",
+            "Support",
         ]
         assert all(screen["text"] for screen in answer["screens"])
 
@@ -252,7 +255,7 @@ class TestTheRealScreens:
     TASKS = (
         (
             Membership.Role.ACCOUNTANT,
-            "F01 F02 F04 F05 F06 F07 F08 F09 F12 F14 F15 F16 F17 F20 F48 F49 F50 F64 F65 F81 F82 F119 F120",
+            "F01 F02 F04 F05 F06 F07 F08 F09 F12 F14 F15 F16 F17 F20 F48 F49 F50 F64 F65 F81 F82 F119 F120 F135",
         ),
         (Membership.Role.EMPLOYEE, "F72 F74 F112"),
         (Membership.Role.MANAGER, "F03"),

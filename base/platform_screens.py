@@ -35,6 +35,7 @@ SCREENS = (
     Tab("settings_printing", pgettext_lazy("workbook", "Settings · Printing"), "/settings#tickets", "printing.manage_settings"),
     Tab("settings_data", pgettext_lazy("workbook", "Settings · Data and backups"), "/settings#data", ADMINISTER_HUB),
     Tab("profile", pgettext_lazy("workbook", "My profile"), "/profile", VIEW_HOME),
+    Tab("support", pgettext_lazy("workbook", "Support"), "/support", VIEW_HOME),
 )
 
 #: The roles base's WORKBOOK names as a task's actor, the least first, each with what it and those above it hold and those
