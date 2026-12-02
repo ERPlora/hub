@@ -16,6 +16,9 @@ class TipConfig(LiveAppConfig):
         "RuleRole": "settings",
         "RuleTipOut": "settings",
         "Declaration": "history",
+        "Pool": "history",
+        "PoolShare": "history",
+        "Payout": "history",
     }
     kind = "app"
     verbose_name = _("Tips")

@@ -14,6 +14,7 @@ __all__ = ["listen"]
 
 TIPS = ["tip.tip.added", "tip.tip.adjusted", "tip.tip.voided"]
 RULES = ["tip.rule.created", "tip.rule.updated", "tip.rule.deleted"]
+POOLS = ["tip.pool.settled", "tip.pool.reopened"]
 
 
 def tip_queries():
@@ -55,6 +56,9 @@ def test_each_query_and_its_events():
             "sale.sale.voided",
             "sale.sale.refunded",
         ],
+        "tip.pool.get": POOLS,
+        # Without split rules each one's own tips are pending; with them, the approved days.
+        "tip.payout.due": [*TIPS, *RULES, *POOLS, "tip.payout.paid"],
     }
 
 

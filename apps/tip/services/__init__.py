@@ -3,6 +3,8 @@
 from . import (
     declarations as declarations,
     drawer as drawer,
+    payouts as payouts,
+    pools as pools,
     reactions as reactions,
     rules as rules,
     settings as settings,

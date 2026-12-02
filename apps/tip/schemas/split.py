@@ -196,7 +196,7 @@ class PreviewLineOut(Schema):
     worked_seconds: int | None = Field(description="Seconds clocked that day; empty: no working day that day.")
     tips: int = Field(description="Their own tips of the day, in cents.", json_schema_extra={"money": True})
     declared: int = Field(description="The cash tips they declared that day, in cents.", json_schema_extra={"money": True})
-    gives: int = Field(description="What they hand over (tip-outs and into the pool), in cents.", json_schema_extra={"money": True})
+    gives: int = Field(description="What they give (tip-outs and into the pool), in cents.", json_schema_extra={"money": True})
     receives: int = Field(description="What they receive (tip-outs and from the pool), in cents.", json_schema_extra={"money": True})
     total: int = Field(description="What is theirs after the split, in cents.", json_schema_extra={"money": True})
 
