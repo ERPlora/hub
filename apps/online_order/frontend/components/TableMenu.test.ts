@@ -4,106 +4,15 @@
 // shows above the menu with its status. A QR that is no longer active says so and nothing of the business; a menu that
 // could not be loaded, why, with «Retry». Outside the opening hours, when the business orders only within them, the
 // menu shows but says orders are not taken now, and the order is not sent (ONLINE_ORDER-F07).
-import { ApiError, type ApiClient } from '@erplora/ui/sdk';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ApiError } from '@erplora/ui/sdk';
+import { beforeEach, describe, expect, it } from 'vitest';
 
-import { click, ionValue, mountInShell, settle } from '../__tests__/mount-online-order';
-import { MONEY, SAUCES, VISITOR, words } from '../__tests__/table-page';
-import en from '../locale/en.json';
-import es from '../locale/es.json';
-import type { PublicMenuOut, PublicOptionsOut, PublicOrdersOut, PublicSentOut } from '../operations';
-import TableMenu from './TableMenu.vue';
-
-const CODE = 'c'.repeat(22);
-const MENU: PublicMenuOut = {
-  business_name: 'Casa Pepe',
-  table_number: '4',
-  zone_name: 'Terrace',
-  ordering_open: true,
-  groups: [
-    {
-      name: 'Starters',
-      items: [
-        {
-          id: 'p1',
-          name: 'Croquettes',
-          description: 'Six, of ham',
-          price: 750,
-          image_url: '/p/media/hub-1/inventory/products/cro.webp',
-          allergens: ['gluten', 'milk'],
-        },
-      ],
-    },
-    { name: '', items: [{ id: 'p2', name: 'Bread', description: '', price: 120, image_url: '', allergens: [] }] },
-  ],
-  combos: [
-    {
-      id: 'm1',
-      name: 'Menu of the day',
-      price: 1350,
-      image_url: '',
-      courses: [
-        {
-          id: 'k1',
-          name: 'Mains',
-          min_choices: 1,
-          max_choices: 1,
-          allow_repeat: false,
-          choices: [{ id: 'c1', name: 'Hake', price_delta: 200, allergens: ['fish'] }],
-        },
-      ],
-    },
-  ],
-};
-const OPTIONS: PublicOptionsOut = { product_id: 'p1', groups: [SAUCES] };
-
-type Answer =
-  | PublicMenuOut
-  | PublicOptionsOut
-  | PublicSentOut
-  | PublicOrdersOut
-  | ApiError
-  | Error
-  | 'hang'
-  | Promise<PublicOptionsOut>;
-const SENT: PublicSentOut = { id: 'order-1', status: 'pending', total: 1600 };
-const SENT_ORDERS: PublicOrdersOut = {
-  orders: [
-    {
-      id: 'order-1',
-      status: 'pending',
-      lines: [{ name: 'Croquettes', quantity: 2, picks: ['Aioli'], notes: 'No salt' }],
-      total: 1600,
-      created_at: '2026-12-02T13:05:00Z',
-    },
-  ],
-};
+import { addDish, type Answer, CODE, MENU, type MenuPage, OPTIONS, SENT, setup } from '../__tests__/menu-page';
+import { click, ionValue, settle } from '../__tests__/mount-online-order';
+import { words } from '../__tests__/table-page';
+import type { PublicOptionsOut } from '../operations';
 
 beforeEach(() => sessionStorage.clear());
-
-async function setup(menu: Answer = MENU, options: Answer = OPTIONS, locale: 'en' | 'es' = 'en') {
-  const answers: Record<string, Answer[]> = {
-    'online_order.public.menu': [menu],
-    'online_order.public.options': [options],
-    'online_order.public.send': [SENT],
-    'online_order.public.orders': [SENT_ORDERS],
-  };
-  const call = vi.fn(async (op: string) => {
-    const queue = answers[op];
-    if (!queue) throw new Error(`Unexpected operation: ${op}`);
-    const answer = queue.length > 1 ? queue.shift()! : queue[0];
-    if (answer === 'hang') return new Promise<never>(() => {});
-    if (answer instanceof Error) throw answer;
-    return answer;
-  });
-  const mounted = await mountInShell(
-    TableMenu,
-    { props: { api: { call } as unknown as ApiClient, money: MONEY, code: CODE }, locale, session: VISITOR },
-    { path: `/p/casa-pepe/order/${CODE}`, session: VISITOR, messages: { en, es } },
-  );
-  await settle();
-  return { ...mounted, call, answers };
-}
 
 const NOT_ACTIVE = new ApiError(404, 'online_order.qr_not_active', 'This QR is no longer active; ask the staff for help.');
 
@@ -282,18 +191,8 @@ describe('TableMenu', () => {
   });
 });
 
-/** Adds the dish `id` with the options `picks`, `more` times one more unit and `note`, as a customer does. */
-async function addDish(s: Awaited<ReturnType<typeof setup>>, id: string, picks: string[] = [], more = 0, note = '') {
-  await click(s.inDoc(`oo-menu-dish-${id}`));
-  await settle();
-  for (const pick of picks) await ionValue(s.inDoc(`oo-pick-check-${pick}`), true);
-  for (let i = 0; i < more; i++) await click(s.inDoc('oo-dish-qty-plus'));
-  if (note) await ionValue(s.inDoc('oo-dish-note'), note, 'ionInput');
-  await click(s.inDoc('oo-menu-sheet-submit'));
-}
-
 /** Adds a bread and sends the order, which the server answers with `answers` in turn. */
-async function sendFailing(s: Awaited<ReturnType<typeof setup>>, ...answers: Answer[]) {
+async function sendFailing(s: MenuPage, ...answers: Answer[]) {
   s.answers['online_order.public.send'] = answers;
   await addDish(s, 'p2');
   await click(s.inDoc('oo-order-view'));
@@ -307,7 +206,7 @@ describe('TableMenu: the order', () => {
   it('adds a dish with an option, its quantity and a note, and shows the order with its total', async () => {
     const s = await setup();
     expect(s.inDoc('oo-order-view')).toBeNull();
-    await addDish(s, 'p1', ['o1'], 1, 'No salt');
+    await addDish(s, 'p1', { picks: ['o1'], more: 1, note: 'No salt' });
     expect(words(s.inDoc('oo-order-view')!)).toBe('View order (2) · €16.00');
   });
 
@@ -352,7 +251,7 @@ describe('TableMenu: the order', () => {
 
   it('sends the order by ids, and says the restaurant will confirm it', async () => {
     const s = await setup();
-    await addDish(s, 'p1', ['o1'], 1, 'No salt');
+    await addDish(s, 'p1', { picks: ['o1'], more: 1, note: 'No salt' });
     await click(s.inDoc('oo-menu-combo-m1'));
     await ionValue(s.inDoc('oo-pick-check-c1'), true);
     await click(s.inDoc('oo-menu-sheet-submit'));

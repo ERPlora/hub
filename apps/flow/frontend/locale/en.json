@@ -2305,6 +2305,8 @@
       "phone_is_international": "Phone is international",
       "phone_number": "Phone number",
       "picks": "Picks",
+      "pickup": "Pickup details",
+      "pickup_at": "Pickup time",
       "placed_at": "Placed at",
       "placed_from": "Placed from",
       "placed_to": "Placed to",
