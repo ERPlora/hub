@@ -244,6 +244,7 @@ def _upsert_apps(registry: list[AppEntry], this: Release) -> None:
                 listed=entry.listed,
                 hub_version=this.version,
                 registered_at=this.released_at,
+                videos=entry.videos,
             )
             for entry in registry
         ],

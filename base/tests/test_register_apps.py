@@ -19,6 +19,7 @@ from datetime import datetime, timedelta
 import pytest
 from django.core.management import CommandError, call_command
 from django.db import connections
+from live.meta import Help
 
 from base import catalog
 from base.catalog.app_registry import build_registry
@@ -90,6 +91,16 @@ class TestWrite:
         assert docs["things", "es"].markdown == USER_PART
         assert (docs["things", "en"].markdown, docs["things", "en"].source_hash) == (ENGLISH, source_hash(ENGLISH))
         assert docs["things", "es"].id.version == 7
+
+    def test_the_videos_follow_what_the_app_declares(self, tmp_path):
+        def release(name, **declared):
+            register_apps(registry([module(tmp_path / name, "things", **declared)]))
+            return App.objects.get(id="things").videos
+
+        assert release("first", help=Help(videos={"es": "DOqTuM2fCJE"})) == {"es": "DOqTuM2fCJE"}
+        both = {"es": "7k8rDOavPPQ", "en": "uFhhYJm3Mr8"}
+        assert release("second", help=Help(videos=both)) == both
+        assert release("third") == {}
 
     def test_the_same_release_twice_changes_nothing(self, modules):
         register_apps(registry(modules))
