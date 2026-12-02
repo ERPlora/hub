@@ -941,6 +941,9 @@ Entra: el texto (hasta 4096 caracteres) y una clave del mensaje (la pantalla y e
 la misma al reintentar).
 Sale: el mensaje guardado en cola y, tras el guardado, entregado a erplora.com; avisos
 `whatsapp_inbox.message.sent` y, al contestar erplora.com, `whatsapp_inbox.message.status_changed`.
+Un texto con las marcas de Markdown sale con las de WhatsApp, también el que escribe el asistente o una
+respuesta automática (F21, F22, F24, F25): la negrita `**así**` como `*así*`, el tachado `~~así~~` como `~así~` y
+un título como una línea en negrita. La burbuja enseña el texto tal como le llega al cliente.
 Si falla: si no se puede ni guardar, el cuadro conserva el texto con el motivo: han pasado más de 24
 horas desde el último mensaje del cliente («Han pasado más de 24 horas…»), o el número no está
 conectado, el mes está gastado o el Hub no llega a erplora.com (el cuadro lo dice antes de escribir).

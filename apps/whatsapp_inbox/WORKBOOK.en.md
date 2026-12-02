@@ -955,7 +955,7 @@ back, even if it keeps listing it until deleting it; a new one with the same nam
 Involved: erplora.com, Meta
 
 ### WHATSAPP_INBOX-F32 Answer from the inbox
-<!-- from WORKBOOK.md sha256:467f9e4f1b24 -->
+<!-- from WORKBOOK.md sha256:a2306520b222 -->
 Status: done
 Actor: employee, manager, administrator, owner
 Screen: Inbox
@@ -968,6 +968,9 @@ In: the text (up to 4096 characters) and a message key (the screen and the assis
 retrying).
 Out: the message saved in the queue and, after saving, handed to erplora.com; notices `whatsapp_inbox.message.sent`
 and, when erplora.com answers, `whatsapp_inbox.message.status_changed`.
+A text with Markdown's marks goes out with WhatsApp's, also the one the assistant or an automatic answer writes (F21,
+F22, F24, F25): the bold `**like this**` as `*like this*`, the strikethrough `~~like this~~` as `~like this~` and a
+heading as a bold line. The bubble shows the text as the customer gets it.
 If it fails: if it cannot even be saved, the box keeps the text with the reason: more than 24 hours have passed since
 the customer's last message ("More than 24 hours have passed…"), or the number is not connected, the month is spent
 or the Hub does not reach erplora.com (the box says so before you write). If erplora.com refuses it (number blocked,

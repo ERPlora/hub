@@ -15,6 +15,7 @@ from live.outbox import record_event
 from apps.customer.models import Consent
 from apps.customer.phones import InvalidPhone
 from apps.whatsapp_inbox import clock, events, samples
+from apps.whatsapp_inbox.formatting import whatsapp_text
 from apps.whatsapp_inbox.models.channel import Channel
 from apps.whatsapp_inbox.models.conversations import Conversation, Message
 from apps.whatsapp_inbox.models.templates import Template, TemplateSample
@@ -215,7 +216,8 @@ def send_message(ctx: OperationContext, data: SendIn) -> dict:
     sample = _file_to_send(ctx, template, data.template.header_sample) if template else None
     # Somebody of the business answers from the inbox: she waits no more (F20); an automation's notice leaves the mark.
     conversation.needs_attention = False
-    return _queue_message(ctx, conversation, data.text, template, variables, data.client_message_id, now, sample)
+    text = whatsapp_text(data.text) if template is None else None
+    return _queue_message(ctx, conversation, text, template, variables, data.client_message_id, now, sample)
 
 
 def _file_to_send(ctx: OperationContext, template: Template, chosen: UUID | None) -> TemplateSample | None:
@@ -406,6 +408,5 @@ def notify(ctx: OperationContext, data: NotifyIn) -> dict:
             raise Conflict(str(MARKETING_CONSENT), code="whatsapp_inbox.marketing_consent_missing")
     variables = list(data.template.variables) if template else []
     sample = _file_to_send(ctx, template, data.template.header_sample) if template else None
-    return _queue_message(
-        ctx, conversation, data.text if template is None else None, template, variables, key, now, sample
-    )
+    text = whatsapp_text(data.text) if template is None else None
+    return _queue_message(ctx, conversation, text, template, variables, key, now, sample)
