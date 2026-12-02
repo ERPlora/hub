@@ -121,7 +121,7 @@ def test_whoever_changes_the_hours_is_told_and_who_only_reads_them_is_not():
 def test_with_schedules_off_the_home_does_not_ask_to_confirm_the_hours(hub_b):
     # base brings only the steps of the modules on in the scope: Schedules off (after the apps that need it), no step.
     administrator = OperationContext(scope=A, actor="ana", permissions=frozenset({"*"}))
-    for app in ("online_booking", "appointment", "reservation", "schedule"):
+    for app in ("online_booking", "appointment", "reservation", "online_order", "schedule"):
         run("base.app.disable", {"app": app}, administrator)
     assert step() is None
     with use_hub(hub_b):
