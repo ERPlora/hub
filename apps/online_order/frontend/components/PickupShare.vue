@@ -61,42 +61,43 @@ async function download(): Promise<void> {
       data-testid="online-order-pickup-qr-error"
       :heading="t('online_order.share.drawFailed')"
     />
-    <img
-      v-else-if="image"
-      class="pickup-share__qr"
-      :src="image"
-      :alt="t('online_order.share.alt')"
-      width="200"
-      height="200"
-      data-testid="online-order-pickup-qr"
-    >
-    <div class="pickup-share__actions">
-      <ion-button
-        fill="outline"
-        data-testid="online-order-pickup-print"
-        :disabled="waiting"
-        :aria-label="t('online_order.share.print')"
-        :title="t('online_order.share.print')"
-        @click="print"
+    <div class="ion-text-center ion-margin-top">
+      <img
+        v-if="image"
+        :src="image"
+        :alt="t('online_order.share.alt')"
+        width="200"
+        height="200"
+        data-testid="online-order-pickup-qr"
       >
-        <HubIcon
-          slot="icon-only"
-          name="ion:qr-code-outline"
-        />
-      </ion-button>
-      <ion-button
-        fill="outline"
-        data-testid="online-order-pickup-download"
-        :disabled="waiting"
-        :aria-label="t('online_order.share.download')"
-        :title="t('online_order.share.download')"
-        @click="download"
-      >
-        <HubIcon
-          slot="icon-only"
-          name="ion:download-outline"
-        />
-      </ion-button>
+      <div>
+        <ion-button
+          fill="outline"
+          data-testid="online-order-pickup-print"
+          :disabled="waiting"
+          :aria-label="t('online_order.share.print')"
+          :title="t('online_order.share.print')"
+          @click="print"
+        >
+          <HubIcon
+            slot="icon-only"
+            name="ion:qr-code-outline"
+          />
+        </ion-button>
+        <ion-button
+          fill="outline"
+          data-testid="online-order-pickup-download"
+          :disabled="waiting"
+          :aria-label="t('online_order.share.download')"
+          :title="t('online_order.share.download')"
+          @click="download"
+        >
+          <HubIcon
+            slot="icon-only"
+            name="ion:download-outline"
+          />
+        </ion-button>
+      </div>
     </div>
     <div
       ref="holder"
@@ -109,17 +110,3 @@ async function download(): Promise<void> {
     </div>
   </section>
 </template>
-
-<style scoped>
-.pickup-share__qr {
-  display: block;
-  margin: 16px auto 8px;
-  background: #fff;
-  border-radius: 8px;
-}
-.pickup-share__actions {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-}
-</style>
