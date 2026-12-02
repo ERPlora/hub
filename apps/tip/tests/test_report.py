@@ -184,6 +184,14 @@ def test_my_tips_of_the_week_start_on_monday(bea_signed_in, team, today):
     assert figures(shown.week) == (0, 200, 0, 200, 1)
 
 
+def test_my_tips_say_what_was_paid_to_me_and_what_is_still_owed_to_me(bea_signed_in, team):
+    shown = mine(bea_signed_in)
+    assert (shown.paid, shown.pending) == (0, 300)  # no split rules: her own active tips are hers
+    run("tip.payout.add", {"member_id": str(team["bea"].id), "amount": 100, "way": "other"})
+    shown = mine(bea_signed_in)
+    assert (shown.paid, shown.pending) == (100, 200)
+
+
 def test_without_a_record_of_the_team_there_are_no_tips_of_mine(team, make_user):
     with pytest.raises(Conflict) as refused:
         mine(as_user(make_user("eva", role="hub_employee")))
@@ -207,6 +215,7 @@ def test_my_tips_in_one_business_are_never_those_of_another(bea_signed_in, team,
             "staff.member.create", {"first_name": "Bea", "last_name": "B", "user_id": str(person.pk)}, ctx_for(scope=B)
         )
         assert figures(mine(in_b).day) == (0, 0, 0, 0, 0)
+        assert (mine(in_b).paid, mine(in_b).pending) == (0, 0)
         assert mine(in_b).member_name == "Bea B"
         assert bea_in_b.id != team["bea"].id
     assert figures(mine(bea_signed_in).day) == (100, 200, 0, 300, 2)
