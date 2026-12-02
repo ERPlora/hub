@@ -1,7 +1,7 @@
 # Workbook — Pedidos online (app)
 Prefijo: ONLINE_ORDER
 Alcance MVP: restaurante (no viene en ninguna plantilla; entra en la tienda cuando el cliente pueda pedir)
-Estado de la app: en construcción — hoy, el código de cada mesa, su regeneración, la hoja de QR, la carta que abre el QR de cada mesa, el pedido que el cliente envía desde ella, aceptarlo o rechazarlo en el local y el origen «Pedido online» de la cuenta que abre; falta que el cliente vea en su página si se ha aceptado y los ajustes
+Estado de la app: en construcción — hoy, el código de cada mesa, su regeneración, la hoja de QR, la carta que abre el QR de cada mesa, el pedido que el cliente envía desde ella, aceptarlo o rechazarlo en el local, que el cliente vea en su página si se ha aceptado y el origen «Pedido online» de la cuenta que abre; faltan los ajustes
 
 > Manual de usuario y especificación de la app `online_order`. Se escribe **antes** que el código: no se
 > programa nada que no esté aquí, y cada flujo pasa a `hecho` cuando sus tests están en verde (servidor y
@@ -106,8 +106,12 @@ lo que se quiere de cada grupo (en uno de un solo elegido, marcar otro cambia el
 demás; lo que se puede repetir lleva uno menos y uno más con su cuenta), cuántos y una nota para cocina; **Añadir · 8,00 €**
 lo pone en el pedido, y espera mientras un grupo no tiene lo que pide. Abajo, **Ver pedido (3) · 25,50 €** abre el
 pedido: cada línea con lo que lleva, su nota y su importe, uno menos y uno más (uno menos en una línea de uno la quita) y
-el total; **Enviar pedido** lo manda al local. Enviado, la página dice «Pedido enviado: el local lo confirmará
-enseguida.». Los importes son los de la carta; el local vuelve a ponerles precio al recibir el pedido.
+el total; **Enviar pedido** lo manda al local. Los importes son los de la carta; el local vuelve a ponerles precio al
+recibir el pedido. Enviado, el pedido sale arriba, en **Tus pedidos**: cada pedido que ha enviado ese móvil, el más
+nuevo primero, con lo que pide («2× Croquetas (Alioli) · 1× Menú del día (Lentejas, Merluza)»), su total, la hora y su
+estado: **Pendiente** («El local lo confirmará enseguida.»), **Aceptado** («Ya está en la cuenta de la mesa y va a
+cocina.») o **Rechazado** («El local no lo ha aceptado. Pide ayuda al personal.»). Se pone al día sola mientras alguno
+está pendiente, y recargar la página los conserva.
 
 ## Estados de cada pantalla
 
@@ -115,7 +119,7 @@ enseguida.». Los importes son los de la carta; el local vuelve a ponerles preci
 |---|---|---|---|
 | Códigos QR | La lista en carga; **Imprimir hoja**, apagado hasta tener todas las mesas | «Aún no hay mesas», con **Ir a Mesas** a quien puede añadirlas | El de la lista con «Reintentar»; el de generar o regenerar, en un aviso efímero con su motivo; «No se ha podido imprimir la hoja.» |
 | Pedidos | La lista en carga; mientras se acepta o se rechaza un pedido, sus dos botones esperan | «No hay pedidos por aceptar», con «Los pedidos de las mesas sin cuenta abierta aparecerán aquí.» | El de la lista con «Reintentar»; el de aceptar o rechazar, en un aviso efímero con su motivo |
-| Página de la mesa | «Cargando la carta…»; en la ficha de un plato, «Cargando sus suplementos…»; mientras se envía, **Enviar pedido** espera | «Aún no hay platos en la carta», con «Pregunta al personal qué puedes pedir.»; el pedido sin nada, «Tu pedido está vacío» con «Añade platos de la carta.» | «No se ha podido cargar la carta.» con «Reintentar»; en la ficha, «No se han podido cargar sus suplementos.» con «Reintentar»; un QR que ya no vale, «Este QR ya no está activo» con «Pide ayuda al personal.», sin nada del negocio; un pedido rechazado, su motivo en el pedido, que se queda para enviarlo otra vez; sin conexión, «Sin conexión. Compruébala y vuelve a enviar el pedido.» |
+| Página de la mesa | «Cargando la carta…»; en la ficha de un plato, «Cargando sus suplementos…»; mientras se envía, **Enviar pedido** espera | «Aún no hay platos en la carta», con «Pregunta al personal qué puedes pedir.»; el pedido sin nada, «Tu pedido está vacío» con «Añade platos de la carta.» | «No se ha podido cargar la carta.» con «Reintentar»; en la ficha, «No se han podido cargar sus suplementos.» con «Reintentar»; un QR que ya no vale, «Este QR ya no está activo» con «Pide ayuda al personal.», sin nada del negocio; un pedido rechazado, su motivo en el pedido, que se queda para enviarlo otra vez; sin conexión, «Sin conexión. Compruébala y vuelve a enviar el pedido.»; si **Tus pedidos** no se puede poner al día, «Reconectando…» y lo pintado se queda |
 
 «Reconectando…» mientras se recupera la conexión en vivo (lo pintado se queda).
 
@@ -128,7 +132,7 @@ enseguida.». Los importes son los de la carta; el local vuelve a ponerles preci
 | ONLINE_ORDER-F03 | El cliente abre la carta desde el QR de su mesa | hecho |
 | ONLINE_ORDER-F04 | El cliente pide desde su mesa | hecho |
 | ONLINE_ORDER-F05 | Aceptar o rechazar el primer pedido de una mesa | hecho |
-| ONLINE_ORDER-F06 | El cliente ve si su pedido se ha aceptado | no hecho |
+| ONLINE_ORDER-F06 | El cliente ve si su pedido se ha aceptado | hecho |
 | ONLINE_ORDER-F07 | Configurar los pedidos desde la mesa | no hecho |
 | ONLINE_ORDER-F08 | La cuenta dice que el pedido es online | hecho |
 
@@ -195,9 +199,8 @@ Pasos:
 1. En la carta de su mesa, toca un plato o un menú, marca sus suplementos o los platos de cada curso, elige cuántos,
    escribe si quiere una nota para cocina y pulsa **Añadir**.
 2. Pulsa **Ver pedido**: revisa cada línea y el total, cambia cuántos o quita alguna.
-3. Pulsa **Enviar pedido**: el pedido queda guardado en el local, y la página dice «Pedido enviado: el local lo
-   confirmará enseguida.». Si la mesa tiene la cuenta abierta entra en ella; si no, espera a que lo acepten
-   (ONLINE_ORDER-F05).
+3. Pulsa **Enviar pedido**: el pedido queda guardado en el local y sale en **Tus pedidos** (ONLINE_ORDER-F06). Si la
+   mesa tiene la cuenta abierta entra en ella; si no, espera a que lo acepten (ONLINE_ORDER-F05).
 Entra: la carta (Inventario y, si están encendidas, Suplementos y Menús) y la mesa (Mesas).
 Sale: el pedido de la mesa, cada plato con sus suplementos y cada menú con sus platos al precio de la carta, y su
 aviso.
@@ -207,7 +210,7 @@ enviarlo.»); un grupo de suplementos o un curso del menú sin lo que pide, o un
 Suplementos o de Menús); demasiados pedidos seguidos desde la misma mesa o en el negocio («Demasiados pedidos seguidos.
 Inténtalo dentro de unos minutos o pide ayuda al personal.»); un QR que ya no vale («Este QR ya no está activo»); sin
 conexión («Sin conexión. Compruébala y vuelve a enviar el pedido.»).
-Implicados: ONLINE_ORDER-F03, ONLINE_ORDER-F05
+Implicados: ONLINE_ORDER-F03, ONLINE_ORDER-F05, ONLINE_ORDER-F06
 
 ### ONLINE_ORDER-F05 Aceptar o rechazar el primer pedido de una mesa
 Estado: hecho
@@ -231,16 +234,22 @@ tienes permiso»).
 Implicados: ONLINE_ORDER-F04, ONLINE_ORDER-F06, TABLE-F10, TABLE-F18, SALE-F20, KITCHEN-F05
 
 ### ONLINE_ORDER-F06 El cliente ve si su pedido se ha aceptado
-Estado: no hecho — falta el pedido
+Estado: hecho
 Actor: cliente (sin sesión)
 Pantalla: Página de la mesa
 Pasos:
-1. Tras pedir, la página de la mesa enseña su pedido como pendiente, aceptado o rechazado.
-2. Se actualiza sola cuando un empleado lo decide.
-Entra: el pedido.
-Sale: nada; solo se lee.
-Si falla: un QR que ya no vale deja de enseñar el pedido.
-Implicados: ONLINE_ORDER-F05
+1. Tras enviar su pedido (ONLINE_ORDER-F04), la página de la mesa lo enseña arriba, en **Tus pedidos**, con lo que
+   pide, su total, la hora y su estado: **Pendiente** mientras el local lo decide; **Aceptado** si la mesa tenía la
+   cuenta abierta o cuando un empleado lo acepta; **Rechazado** si un empleado lo rechaza, con «Pide ayuda al
+   personal.».
+2. Mientras alguno está pendiente, la página se pone al día sola: cuando un empleado lo decide, su estado cambia sin
+   tocar nada.
+3. Al recargar la página siguen ahí los pedidos que ha enviado ese móvil; los de otro móvil de la mesa, no.
+Entra: los pedidos que ha enviado ese móvil desde el QR de su mesa.
+Sale: nada; solo se lee. La página no dice quién lo decidió ni nada de otras mesas.
+Si falla: un QR que ya no vale (regenerado, o de una mesa borrada) deja de enseñar los pedidos y dice «Este QR ya no
+está activo» con «Pide ayuda al personal.»; sin conexión, «Reconectando…» y lo pintado se queda hasta que vuelve.
+Implicados: ONLINE_ORDER-F04, ONLINE_ORDER-F05
 
 ### ONLINE_ORDER-F07 Configurar los pedidos desde la mesa
 Estado: no hecho — faltan los ajustes y pedir solo con el negocio abierto
@@ -286,11 +295,12 @@ zona.
 | Las mesas en el orden del plano de sala, cada una con su zona y, si ya lo tiene, su código, la dirección de su página y cuándo se generó, en páginas (hasta 100) | ver los QR de las mesas (+ ver mesas) | F02 | `online_order.qr_code.list` |
 | La carta de la mesa de un código: el nombre del negocio, el número y la zona de la mesa, los platos a la venta que se muestran en la carta por categoría y los menús con sus platos | cualquiera con el QR de la mesa, sin sesión | F03 | `online_order.public.menu` |
 | Los grupos de suplementos de un plato de esa carta, con sus opciones | cualquiera con el QR de la mesa, sin sesión | F03 | `online_order.public.options` |
+| Los pedidos que ha enviado un móvil desde la mesa de un código, por sus ids y del más nuevo al más antiguo, cada uno con lo que pide, su total, cuándo llegó y su estado (pendiente, aceptado o rechazado); los de otra mesa no salen | cualquiera con el QR de la mesa, sin sesión | F06 | `online_order.public.orders` |
 | Los pedidos que esperan, del más antiguo al más nuevo, cada uno con su mesa, sus líneas, su total y cuándo llegó, en páginas (hasta 100) | ver los pedidos de las mesas | F05 | `online_order.order.list` |
 | Cuántos pedidos esperan (el aviso del centro de avisos) | ver los pedidos de las mesas | F05 | `online_order.order.count_pending` |
 | Un pedido por su id, esté como esté, con su mesa como la nombra el plano de sala («Mesa borrada» si ya no existe) | ver los pedidos de las mesas | F05 | `online_order.order.get` |
 
-Las dos de la carta y el envío del pedido son de la página de la mesa: las llama su móvil por la puerta pública del Hub,
+Las dos de la carta, la de los pedidos enviados y el envío del pedido son de la página de la mesa: las llama su móvil por la puerta pública del Hub,
 con el código en el cuerpo de la llamada, y no son herramientas del asistente. Tampoco lo son la cuenta de pedidos, que
 es la del centro de avisos, ni la lectura de un pedido, con la que la tarjeta del asistente nombra el pedido que acepta o
 rechaza; los pedidos que esperan los da la lista.
@@ -353,7 +363,7 @@ más.
   (`base.qr.public_url`, la misma que usa Página web para su QR). La sirve la puerta pública de `base`
   (`base/public_door.py`), porque la app declara `public_pages = {"order": "online_order.public"}`: el HTML es el mismo
   valga o no el código, y sus llamadas van por `POST /p/<negocio>/api/<operación>` con el código en el cuerpo, nunca en
-  la dirección. La puerta solo corre las tres operaciones cuyo permiso es `online_order.public`.
+  la dirección. La puerta solo corre las cuatro operaciones cuyo permiso es `online_order.public`.
 - Las dos lecturas de la carta leen las otras apps con `menu_reader(ctx)` (`queries.py`): el contexto del visitante más
   `MENU_READS`, los permisos de ver mesas, productos, categorías, suplementos y menús, y ninguno que escriba. Su salida
   es propia (`schemas.py`): nunca el coste, el SKU, la categoría de impuesto, las existencias ni el nombre de cocina que
@@ -391,6 +401,12 @@ más.
 - Aceptar y rechazar bloquean primero la fila del código de la mesa y después la del pedido: dos empleados a la vez
   sobre el mismo pedido, uno lo decide y el otro recibe el 409 `online_order.order_decided`; y dos pedidos de una mesa
   sin cuenta aceptados a la vez, o uno aceptado mientras llega otro, abren una sola cuenta.
+- **Tus pedidos** guarda los ids que devuelve `online_order.public.send` en el `sessionStorage` del móvil, por código, y
+  los lee con `online_order.public.orders`, con el código y los ids en el cuerpo: salen solo los de la mesa de ese
+  código, sin quién los decidió. La página no se suscribe a `/api/live`, que exige sesión y lleva sus suscripciones en
+  la dirección, que los servidores guardan en sus registros: mientras algún pedido está pendiente, los vuelve a leer
+  cada 10 segundos y al volver a la pestaña, y deja de hacerlo cuando todos están decididos. Un código que ya no vale
+  da el 404 `online_order.qr_not_active`, y la página deja de enseñarlos.
 - Límite de envíos con `base.throttle.allow`, como las lecturas públicas de Página web: 10 pedidos por mesa y 120 en el
   negocio cada 10 minutos, con el 429 `base.rate_limited`. Por mesa y no por móvil, porque los móviles que usan el wifi
   del local comparten una sola dirección.

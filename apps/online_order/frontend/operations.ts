@@ -124,6 +124,25 @@ export interface PublicSentOut {
   total: number;
 }
 
+/** The orders a phone sent from its table's page, by the ids the send answered. */
+export interface PublicOrdersIn extends PublicCodeIn {
+  ids: string[];
+}
+
+/** An order the phone sent, as its customer sees it: never who decided it. */
+export interface PublicOrderOut {
+  id: string;
+  status: 'pending' | 'accepted' | 'rejected';
+  lines: WaitingLineOut[];
+  total: number;
+  created_at: string;
+}
+
+/** Those of the ids that are the code's table's, newest first. */
+export interface PublicOrdersOut {
+  orders: PublicOrderOut[];
+}
+
 export interface OrderListIn {
   limit?: number;
   offset?: number;
@@ -173,6 +192,7 @@ declare module '@erplora/ui/sdk' {
     'online_order.public.menu': { input: PublicCodeIn; output: PublicMenuOut };
     'online_order.public.options': { input: PublicOptionsIn; output: PublicOptionsOut };
     'online_order.public.send': { input: PublicSendIn; output: PublicSentOut };
+    'online_order.public.orders': { input: PublicOrdersIn; output: PublicOrdersOut };
     'online_order.order.list': { input: OrderListIn; output: WaitingOrderPage };
     'online_order.order.count_pending': { input: Record<string, never>; output: { count: number } };
     'online_order.order.accept': { input: OrderRefIn; output: OrderDecidedOut };

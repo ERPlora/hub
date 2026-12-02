@@ -240,7 +240,7 @@ _SORTS = {
         },
         "description": "Lists the business's WhatsApp conversations, latest activity first: search by the "
         "customer's or profile's name or by the number written any way; filter by status (open, pending, "
-        "closed), assignment (me, none, a person) or unread."
+        "closed), assignment (me, none, a person), unread, or the customers waiting for an answer (the bell's count)."
     },
 )
 def list_conversations(ctx: OperationContext, params: ConversationListIn) -> dict:
@@ -258,6 +258,8 @@ def list_conversations(ctx: OperationContext, params: ConversationListIn) -> dic
         rows = rows.filter(unread_count__gt=0)
     elif params.unread is False:
         rows = rows.filter(unread_count=0)
+    if params.awaiting_reply is not None:
+        rows = rows.filter(AWAITING_REPLY if params.awaiting_reply else ~AWAITING_REPLY)
     if params.customer_id:
         rows = rows.filter(customer_id=params.customer_id)
     # A conversation without a name sorts by its number only for whoever sees it: the order would tell it.

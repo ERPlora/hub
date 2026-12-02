@@ -46,6 +46,11 @@ class ConversationListIn(PageIn):
     unread: bool | None = Field(
         None, description="True: only those with unread messages."
     )
+    awaiting_reply: bool | None = Field(
+        None,
+        description="True: only the customers waiting for an answer, as the bell counts them, whether their "
+        "conversation was opened or not; false: the others.",
+    )
     customer_id: UUID | None = Field(
         None, description="Only the conversations of this customer card."
     )

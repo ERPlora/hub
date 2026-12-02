@@ -12,6 +12,7 @@ export interface ConversationListIn extends PageIn {
   /** `me`, `none` or a person's id. */
   assigned?: string;
   unread?: boolean;
+  awaiting_reply?: boolean;
   customer_id?: string;
   sort?: 'last_message_at' | 'contact' | 'status' | 'unread_count' | 'assigned_to';
   dir?: SortDir;

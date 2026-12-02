@@ -140,7 +140,7 @@ test('ONLINE_ORDER-F04: the customer sends their order from the table; a QR rege
   }
   await page.setViewportSize(SIZES[0]);
   await page.locator('[data-testid=oo-order-sheet-submit]').last().click();
-  await expect(view.locator('[data-testid=oo-order-sent]')).toContainText('Order sent: the restaurant will confirm it shortly.');
+  await expect(view.locator('[data-testid=oo-sent-orders]')).toContainText('The restaurant will confirm it shortly.');
   await untilStill(page);
   await capture(page, 'ONLINE-ORDER-ORDER-sent-phone');
   expect(orders()).toBe('1:1500');
