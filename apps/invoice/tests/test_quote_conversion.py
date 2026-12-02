@@ -80,6 +80,7 @@ def test_the_quote_is_left_invoiced_and_linked_with_its_invoice_both_ways():
 
 
 def test_an_invoice_issued_by_hand_comes_from_no_quote():
+    convert(accepted(), **TAX_DATA)
     made = run("invoice.invoice.create", {"customer_name": "Reformas Lema", **TAX_DATA, "lines": [WORK]})
     assert made.quote is None
 
