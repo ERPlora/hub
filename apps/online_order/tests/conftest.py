@@ -131,3 +131,21 @@ def spy_operations(monkeypatch):
         return called
 
     return start
+
+
+@pytest.fixture
+def held_permissions(monkeypatch):
+    """Called, records from then on what each operation run first holds, by its name, in the dict it returns."""
+
+    def start() -> dict[str, frozenset[str]]:
+        held = {}
+        real = Operation.__call__
+
+        def spy(self, ctx, data):
+            held.setdefault(self.name, frozenset(ctx.permissions))
+            return real(self, ctx, data)
+
+        monkeypatch.setattr(Operation, "__call__", spy)
+        return held
+
+    return start

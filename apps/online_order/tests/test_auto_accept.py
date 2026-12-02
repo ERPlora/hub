@@ -8,7 +8,6 @@ the customer reads its reason. Turned off, the first order of a table without a 
 import pytest
 from live.errors import Conflict
 from live.models import OutboxEvent
-from live.operations import Operation
 
 from apps.online_order import services
 from apps.online_order.models import Order, TableCode
@@ -65,16 +64,9 @@ def test_the_next_order_goes_into_the_check_the_first_one_opened(table_code, dis
     assert set(Order.objects.values_list("status", flat=True)) == {"accepted"}
 
 
-def test_it_opens_the_table_with_no_more_than_seating_it_and_writing_in_its_check(monkeypatch, table_code, dishes):
+def test_it_opens_the_table_with_no_more_than_seating_it_and_writing_in_its_check(held_permissions, table_code, dishes):
     accept_automatically()
-    held = {}
-    real = Operation.__call__
-
-    def spy(self, ctx, data):
-        held.setdefault(self.name, frozenset(ctx.permissions))
-        return real(self, ctx, data)
-
-    monkeypatch.setattr(Operation, "__call__", spy)
+    held = held_permissions()
     send(table_code, dish(dishes["cola"]))
     assert services.SEAT_WRITES == {"table.add_session", "sale.add_sale"}
     assert held["table.session.open"] == frozenset(

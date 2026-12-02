@@ -6,65 +6,47 @@
 // kitchen tickets stay, cancelled, as Kitchen keeps them.
 // flow: ONLINE_ORDER-F07
 
-import { type BrowserContext, expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
-import { A, api, psql, shown, turnOnMissing } from './helpers';
-import { createProduct } from './inventory-helpers';
-import { forgetTheRun, letOnlineOrdersGo, newTable, newTableCode, ownerWithOnlineOrders, sendFromTable } from './online-order-helpers';
+import { A, api, psql, shown } from './helpers';
+import { endPhoneRun, newTableCode, type PhoneRun, runTable, sendFromTable, startPhoneRun } from './online-order-helpers';
 import { relayPass } from './outbox-relay';
-import { drawerOff, restoreDrawer, stamp } from './sale-helpers';
-import { capturedAtEachSize, THREE_SIZES } from './screen';
+import { stamp } from './sale-helpers';
+import { capturedAtEachSize } from './screen';
 
 const RUN = stamp();
-const ZONE = `e2e Patio ${RUN}`;
-const DISH = `e2e Pimientos ${RUN}`;
 
-let owner: BrowserContext;
-let visitor: BrowserContext;
-let page: Page;
-let phone: Page;
-/** What the run made and turned on, gone after it. */
-const run = { tables: [] as string[], turnedOn: [] as string[], zoneId: '', productId: '', specialDayId: '' };
-
-async function table(number: string): Promise<string> {
-  const id = await newTable(owner, run.zoneId, number);
-  run.tables.push(id);
-  return id;
-}
+let started: PhoneRun;
+/** The special day that closes the business today, gone after the run. */
+let closedToday = '';
 
 async function settings(values: { auto_accept?: boolean; only_when_open?: boolean }): Promise<void> {
-  const saved = await api(owner, A, 'POST', '/online_order/settings', values);
+  const saved = await api(started.owner, A, 'POST', '/online_order/settings', values);
   expect(saved.status, JSON.stringify(saved.data)).toBe(200);
 }
 
 test.beforeAll(async ({ browser }) => {
-  ({ owner, page, zoneId: run.zoneId } = await ownerWithOnlineOrders(browser, ZONE, run.turnedOn));
-  await turnOnMissing(owner, A, ['kitchen'], run.turnedOn);
-  await drawerOff(owner);
-  run.productId = (await createProduct(owner, { name: DISH, sku: `E2E-SETTINGS-${RUN}`, price: 550 })).id;
-  visitor = await browser.newContext({ viewport: THREE_SIZES[0] });
-  phone = await visitor.newPage();
+  started = await startPhoneRun(browser, `e2e Patio ${RUN}`, { name: `e2e Pimientos ${RUN}`, sku: `E2E-SETTINGS-${RUN}`, price: 550 });
 });
 
 test.afterAll(async () => {
   try {
     await settings({ auto_accept: false, only_when_open: false });
-    if (run.specialDayId) await api(owner, A, 'POST', '/schedule/special_days/delete', { id: run.specialDayId });
-    await forgetTheRun(owner, run);
+    if (closedToday) await api(started.owner, A, 'POST', '/schedule/special_days/delete', { id: closedToday });
   } finally {
-    restoreDrawer();
-    await letOnlineOrdersGo(owner, run.turnedOn, visitor);
+    await endPhoneRun(started);
   }
 });
 
 test('ONLINE_ORDER-F07: with orders accepted automatically, a table’s first order opens its check on its own', async () => {
+  const { owner, page, phone, run } = started;
   await page.goto(`${A}/online_order/settings`);
   await capturedAtEachSize(page, 'ONLINE-ORDER-SETTINGS', 'online-order-settings');
   await shown(page).locator('[data-testid=online-order-settings-auto_accept]').click();
   await shown(page).locator('[data-testid=online-order-settings-save]').click();
   await expect(shown(page).locator('[data-testid=online-order-settings-saved]')).toContainText('Settings saved.');
 
-  const patio = await table('931');
+  const patio = await runTable(started, '931');
   const sent = await sendFromTable(phone, await newTableCode(owner, patio), { product_id: run.productId, quantity: 2 });
   expect(sent.status).toBe('accepted');
   const session = `from table_tablesession where table_id = '${patio}' and status = 'open'`;
@@ -78,6 +60,7 @@ test('ONLINE_ORDER-F07: with orders accepted automatically, a table’s first or
 });
 
 test('ONLINE_ORDER-F07: outside the opening hours the table’s page shows the menu but lets nothing be sent', async () => {
+  const { owner, phone, run } = started;
   await settings({ auto_accept: false, only_when_open: true });
   const today = await api<{ today: string }>(owner, A, 'GET', '/schedule/is_open');
   expect(today.status, JSON.stringify(today.data)).toBe(200);
@@ -87,9 +70,9 @@ test('ONLINE_ORDER-F07: outside the opening hours the table’s page shows the m
     is_closed: true,
   });
   expect(closed.status, JSON.stringify(closed.data)).toBe(201);
-  run.specialDayId = closed.data.id;
+  closedToday = closed.data.id;
 
-  const code = await newTableCode(owner, await table('932'));
+  const code = await newTableCode(owner, await runTable(started, '932'));
   await phone.goto(`${A}/p/a/order/${code}`);
   await expect(shown(phone).locator('[data-testid=oo-menu-closed]')).toContainText('Orders are not being taken right now');
   await capturedAtEachSize(phone, 'ONLINE-ORDER-CLOSED', 'oo-menu-closed');
