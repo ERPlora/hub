@@ -9,6 +9,7 @@ from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import operation
 
+from apps.sale.queries.people import person_names
 from apps.tip.models import Pool, PoolShare
 from apps.tip.queries.payouts import day_paid
 from apps.tip.schemas.pools import PoolDayIn, PoolOut
@@ -46,7 +47,8 @@ def pool_row(day: dt.date, pool: Pool | None) -> dict:
          "total": share.total}
         for share in pool.shares.all()
     ]
-    return {"id": pool.id, "day": pool.day, "settled": True, "settled_at": pool.created_at, "settled_by": pool.created_by,
+    by = person_names([pool.created_by]).get(pool.created_by, pool.created_by)
+    return {"id": pool.id, "day": pool.day, "settled": True, "settled_at": pool.created_at, "settled_by": by,
             "paid": paid, "rows": rows, "tips": pool.tips, "declared": pool.declared, "unassigned": pool.unassigned}
 
 

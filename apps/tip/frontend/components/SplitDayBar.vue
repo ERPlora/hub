@@ -44,7 +44,7 @@ function openState(pool: PoolOut, preview: PreviewOut | undefined): DayState | n
   if (preview?.day !== props.day || !preview.has_rules) return null;
   if (pool.paid) return { tone: 'info', text: t('tip.split.day.paid') };
   if (preview.open_shifts) return { tone: 'warning', text: t('tip.split.day.openShifts') };
-  return { tone: 'neutral', text: t('tip.split.day.open'), action: 'approve' };
+  return { tone: 'info', text: t('tip.split.day.open'), action: 'approve' };
 }
 
 const state = computed<DayState | null>(() => {

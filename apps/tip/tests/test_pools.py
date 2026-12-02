@@ -14,6 +14,7 @@ from live.outbox import OutboxEvent
 from apps.attendance.models import Record
 from apps.tip.models import Pool, PoolShare, Tip
 from apps.tip.queries.days import business_today, day_start
+from base.queries.people import face_name
 from base.tenancy.context import current_alias, use_hub
 
 from .conftest import CARD, HUB_DB, B, add_tip, as_user, charge, ctx_for, member, run
@@ -287,3 +288,14 @@ def test_each_fixed_share_says_the_person_s_role(team):
         ("Bea Ruiz", "Waiter"),
         ("Carlos Ruiz", "Kitchen"),
     ]
+
+
+def test_who_approved_is_named_as_a_colleague_reads_them_never_by_their_username(team, make_user):
+    run("tip.rule.create", EVERYONE)
+    lucia = make_user("saas:0190f0f0-0000-7000-8000-0000000000aa")
+    lucia.first_name, lucia.last_name = "Lucía", "Gil"
+    lucia.save(update_fields=["first_name", "last_name"])
+    settled_by = settle(ctx=as_user(lucia, "hub_manager")).settled_by
+    assert settled_by == face_name(lucia)
+    assert "saas:" not in settled_by
+    assert pool_of().settled_by == settled_by

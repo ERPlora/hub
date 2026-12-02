@@ -35,7 +35,7 @@ class PoolOut(Schema):
     day: date
     settled: bool = Field(description="Approved: each one's share is fixed.")
     settled_at: datetime | None = Field(description="When it was approved.")
-    settled_by: str = Field(description="Who approved it.")
+    settled_by: str = Field(description="Who approved it, by the name a colleague reads.")
     paid: bool = Field(
         description="true: tips of that day are paid out already, so it cannot be reopened (someone of it was paid "
         "since it was approved) or approved (it is up to the last payout made without split rules)."
