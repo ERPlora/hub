@@ -7,11 +7,11 @@ import pytest
 from live.errors import NotFound, OperationError, PermissionDenied
 
 from apps.invoice.models import Issuer
-from apps.invoice.tests.conftest import B, HUB_DB, ctx_for, run
-from apps.invoice.tests.printed import A4, content, fonts_not_embedded, language, qr_urls, sizes, text, title, words
+from apps.invoice.tests.conftest import A, B, HUB_DB, ctx_for, run
+from apps.invoice.tests.printed import A4, content, fonts_not_embedded, language, qr_urls, sizes, text, title
 from apps.invoice.tests.quoted import WORK, make_quote, stored
 from base import pdf
-from base.operations import business_name
+from base.models import Hub
 from base.tenancy.context import use_hub
 
 pytestmark = HUB_DB
@@ -82,12 +82,11 @@ def test_the_business_on_top_is_its_issuer(issuer):
 
 
 def test_without_an_issuer_the_business_goes_by_its_name(db):
+    Hub.objects.filter(slug=A.key).update(name="Bar Manolo")
     quote = make_quote()
     assert not Issuer.objects.exists()
 
-    out = downloaded(quote)
-
-    assert words(business_name(ctx_for().scope)) <= words(text(out))
+    assert "Bar Manolo" in on_paper(downloaded(quote))
 
 
 def test_it_changes_nothing_of_the_quote(issuer):
