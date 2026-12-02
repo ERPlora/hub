@@ -3108,7 +3108,9 @@ Pasos:
      entrada o salida de efectivo «Registrar movimiento en Caja», como sus pantallas, nunca «Añadir»; y la prueba en
      vivo de VeriFactu, como sus botones, «Probar la conexión en VeriFactu» y «Crear factura de prueba en VeriFactu»,
      nunca «Ejecutar» ni «Crear». Una acción que no lleva ningún dato que enseñar dice solo su acción y su app, acabada
-     en punto y sin dos puntos vacíos detrás: «Probar la conexión en VeriFactu.».
+     en punto y sin dos puntos vacíos detrás: «Probar la conexión en VeriFactu.». Lo que se abre o se crea sin decir
+     nada de ello sale como lo llama su pantalla, para que se sepa qué es: «Abrir en Ventas / TPV: Cuenta nueva, vacía y
+     sin mesa ni título», «Crear en Mesas: Nueva mesa».
   3. «Ejecutar» lo hace con la sesión de quien preguntó, con los mismos permisos y las mismas comprobaciones que el
      botón de su pantalla. «Cancelar» o Esc no hacen nada: el asistente sabe que la persona dijo que no y dice que no
      se hizo porque lo canceló, sin pedirle que lo confirme, porque esa tarjeta ya está cerrada. Tras «Ejecutar», el

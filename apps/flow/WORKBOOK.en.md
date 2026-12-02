@@ -648,7 +648,7 @@ run yet.".
 Involved: FLOW-F13, FLOW-F15, FLOW-F21, FLOW-F22, FLOW-F23, CUSTOMER-F16
 
 ### FLOW-F17 Ask the assistant for an automation
-<!-- from WORKBOOK.md sha256:7613bd30bf95 -->
+<!-- from WORKBOOK.md sha256:4857371019d1 -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: assistant
@@ -669,7 +669,8 @@ Steps:
    "Wait 1 hour"), never the codes of its definition; the same if you ask it to create the automation directly,
    and if you ask it to change when one you already have starts ("Change in Automations: Birthday greetings ·
    Starts with: Every day at 10:00") or its steps ("Change in Automations: Flag big sales · Steps: Total greater than
-   or equal to 10000, Create a task"), never how many steps it has.
+   or equal to 10000, Create a task"), never how many steps it has. One created with nothing said about it shows by
+   the name it will have: "Create in Automations: Untitled automation".
 4. It tells you it has left it waiting in Automations and repeats its doubts; you review it in **Proposed by
    the assistant** (FLOW-F18).
 In: what is asked for, in words, and what the business's automations can use.

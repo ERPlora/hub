@@ -3091,7 +3091,7 @@ that screen tells them.
 Involved: BASE-F92, BASE-F99
 
 ### BASE-F97 Confirm an action before it runs
-<!-- from WORKBOOK.md sha256:2694d42e5d29 -->
+<!-- from WORKBOOK.md sha256:da3cf691a769 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant confirmation card
@@ -3223,7 +3223,9 @@ Steps:
      in Cash register" and cash brought in or taken out "Register movement in Cash register", as their screens do,
      never "Add"; and VeriFactu's live test, as its buttons do, "Test the connection in VeriFactu" and "Create test
      invoice in VeriFactu", never "Run" or "Create". An action that carries no datum to show says only its action and
-     its app, ending in a full stop and with no empty colon after it: "Test the connection in VeriFactu.".
+     its app, ending in a full stop and with no empty colon after it: "Test the connection in VeriFactu.". What is
+     opened or created with nothing said about it shows as its screen calls it, so that you know what it is: "Open in
+     Sales & POS: New check, empty and with no table or title", "Create in Tables: New table".
   3. "Run it" does it with the session of whoever asked, with the same permissions and the same checks as the button
      on its screen. "Cancel" or Esc do nothing: the assistant knows the person said no and says it was not done
      because they cancelled it, without asking them to confirm it, since that card is already closed. After "Run it",
