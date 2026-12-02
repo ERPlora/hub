@@ -11,6 +11,7 @@ import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 
 import type { SettingsOut } from '../operations';
+import '../../../../base/frontend/settings.css';
 
 const SWITCHES = [
   ['auto_accept', 'online_order.settings.autoAccept', 'online_order.settings.autoAcceptHint'],
