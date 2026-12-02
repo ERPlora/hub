@@ -209,6 +209,17 @@ describe('SplitPreview: the day’s approval (TIP-F11)', () => {
     expect([s.prop('error'), s.prop<unknown[]>('rows').length]).toEqual([undefined, 1]);
   });
 
+  it('an approved day does not stay on screen under another day picked, while that one comes', async () => {
+    const s = await setup();
+    await s.show(PREVIEW);
+    await s.result(POOL_OP, APPROVED);
+    expect(s.figures()[2]).toEqual(['Unassigned', '€1.00']);
+    await pickDay(s.inDoc('tip-split-preview-day') as Element, '2026-11-24');
+    await s.reopen();
+    expect(s.figures().map(([, value]) => value)).not.toContain('€1.00');
+    expect(s.wrapper.findAll('[data-testid="tip-split-preview-row"]').map((row) => words(row.element)).join(' ')).not.toContain('€20.00');
+  });
+
   it('whether the day is approved failing to load is the table’s error', async () => {
     const s = await setup();
     await s.show(PREVIEW);

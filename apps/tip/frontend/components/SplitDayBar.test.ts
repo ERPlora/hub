@@ -130,6 +130,15 @@ describe('SplitDayBar: an approved day', () => {
     expect(toastSuccess).toHaveBeenCalledWith('Distribution reopened.');
   });
 
+  it('while the server answers, «Reopen» cannot be pressed again', async () => {
+    const s = await setup({ pool: SETTLED });
+    s.net.onApi(() => new Promise<Response>(() => undefined));
+    expect((s.button('reopen').element as HTMLIonButtonElement).disabled).toBe(false);
+    await s.button('reopen').trigger('click');
+    await flush();
+    expect((s.button('reopen').element as HTMLIonButtonElement).disabled).toBe(true);
+  });
+
   it('with someone of it paid says so, without «Reopen»', async () => {
     const s = await setup({ pool: { ...SETTLED, paid: true }, preview: PREVIEW });
     expect(s.text()).toContain(`Approved on ${when} by Ana. That day already has tips paid out.`);
