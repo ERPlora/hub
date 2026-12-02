@@ -12,7 +12,7 @@ from live.errors import Conflict, PermissionDenied
 from live.outbox import OutboxEvent
 
 from apps.attendance.models import Record
-from apps.tip.models import Pool, PoolShare, Tip
+from apps.tip.models import Payout, Pool, PoolShare, Tip
 from apps.tip.queries.days import business_today, day_start
 from base.queries.people import face_name
 from base.tenancy.context import current_alias, use_hub
@@ -299,3 +299,12 @@ def test_who_approved_is_named_as_a_colleague_reads_them_never_by_their_username
     assert settled_by == face_name(lucia)
     assert "saas:" not in settled_by
     assert pool_of().settled_by == settled_by
+
+
+def test_a_payout_made_before_the_day_was_approved_does_not_stop_reopening_it(team):
+    run("tip.payout.add", {"member_id": str(team["ana"].id), "way": "other"})
+    Payout.objects.update(created_at=timezone.now() - dt.timedelta(days=2))
+    run("tip.rule.create", EVERYONE)
+    settle()
+    assert pool_of().paid is False
+    assert reopen().settled is False

@@ -186,8 +186,9 @@ describe('SplitPreview: the day’s approval (TIP-F11)', () => {
 
   it('an approved day shows what was fixed, not the preview under the rules of now', async () => {
     const s = await setup();
-    await s.show(PREVIEW);
+    await s.show({ ...PREVIEW, has_rules: false });
     await s.result(POOL_OP, APPROVED);
+    expect(s.find('tip-split-preview-no-rules').exists()).toBe(false);
     expect(s.figures()).toEqual([
       ['Tips', '€30.00'],
       ['Declared', '€0.00'],
@@ -200,6 +201,7 @@ describe('SplitPreview: the day’s approval (TIP-F11)', () => {
   it('an approved day stays on screen when its preview no longer can be worked out', async () => {
     const s = await setup();
     await s.result(POOL_OP, APPROVED);
+    expect([s.prop('loading'), s.cells(0)[0]]).toEqual([false, 'Bea Gil']);
     await s.fail('tip.attendance_off');
     expect(s.find('tip-split-preview-attendance-off').exists()).toBe(false);
     expect(s.cells(0)[0]).toBe('Bea Gil');
