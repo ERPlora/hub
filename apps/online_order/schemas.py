@@ -102,6 +102,10 @@ class PublicMenuOut(Schema):
         description="Whether the table may send orders now: false outside the opening hours when the business takes "
         "orders only within them."
     )
+    pickup_off: bool = Field(
+        description="Whether the page to order ahead for pickup is closed because the business turned it off: then "
+        "only the business's name comes. Always false for a table."
+    )
     groups: list[MenuGroupOut] = Field(description="The dishes on sale shown on the menu, by category in their order.")
     combos: list[MenuComboOut] = Field(description="The menus on sale; none while Menus and combos is off.")
 
@@ -317,11 +321,21 @@ class SettingsIn(Schema):
     only_when_open: bool | None = Field(
         None, description="Tables may send orders only within the business's opening hours (Schedules)."
     )
+    pickup_orders: bool | None = Field(
+        None,
+        description="Customers may order ahead for pickup from the business's pickup address; off, that address says "
+        "the business is not taking pickup orders now.",
+    )
 
 
 class SettingsOut(Schema):
     auto_accept: bool = Field(description="Orders go in on their own, the first one of a table without a check too.")
     only_when_open: bool = Field(description="Tables send orders only within the business's opening hours.")
+    pickup_orders: bool = Field(description="Customers may order ahead for pickup from the pickup address.")
+    pickup_url: str = Field(
+        description="The pickup address, the business's one for ordering ahead for pickup: it has no table's code and "
+        "never changes."
+    )
     hours_confirmed: bool = Field(
         description="Whether the business's usual week in Schedules is its own; false while it is the default one "
         "nobody confirmed (Monday to Friday, 9:00 to 18:00)."

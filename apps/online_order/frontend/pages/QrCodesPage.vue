@@ -16,15 +16,15 @@ import {
 } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { AppPage, toastError, toastSuccess, useSession } from '@erplora/ui/shell';
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import QrSheet from '../components/QrSheet.vue';
 import { useQrImages } from '../composables/useQrImages';
+import { type QrCard, useQrPrint } from '../composables/useQrPrint';
 import type { TableCodeOut } from '../operations';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useLiveAllRows } from '../../../../base/frontend/lib/live-all-rows';
-import { printPaper } from '../../../../base/frontend/lib/print';
 import { printRefusal, withReason } from '../../../../base/frontend/lib/print-paper';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
@@ -104,35 +104,19 @@ async function generateMissing(): Promise<void> {
 }
 
 // The sheet waits out of sight for what is printed: every table with a QR, or the one row asked for.
-const holder = ref<HTMLElement | null>(null);
-const sheetRows = ref<TableCodeOut[]>([]);
-const printing = ref(false);
+const { holder, cards: sheetCards, printing, print: printCards } = useQrPrint(ready);
 const canPrint = computed(() => list.complete.value && coded.value.length > 0 && !printing.value);
 
-function drawn(): Promise<void> {
-  if (ready.value) return Promise.resolve();
-  return new Promise((resolve) => {
-    const stop = watch(ready, (now) => {
-      if (!now) return;
-      stop();
-      resolve();
-    });
-  });
+function tableCard(row: TableCodeOut): QrCard {
+  const title = t('online_order.sheet.table', { number: row.number });
+  return { key: row.table_id, url: row.url!, title, detail: row.zone_name, alt: t('online_order.sheet.alt', { table: row.table }) };
 }
 
 async function print(only?: TableCodeOut): Promise<void> {
-  printing.value = true;
   try {
-    sheetRows.value = only ? [only] : coded.value;
-    await drawn();
-    await nextTick();
-    const paper = holder.value?.firstElementChild as HTMLElement;
-    await Promise.all([...paper.querySelectorAll('img')].map((img) => img.decode?.().catch(() => undefined)));
-    await printPaper(paper, { title: t('online_order.sheet.title') });
+    await printCards((only ? [only] : coded.value).map(tableCard), t('online_order.sheet.title'));
   } catch (error) {
     toastError(withReason(t('online_order.qrCodes.printFailed'), printRefusal(error, t)));
-  } finally {
-    printing.value = false;
   }
 }
 
@@ -226,7 +210,7 @@ function onAction({ actionId, row }: DataTableActionEvent<TableCodeOut>): void {
       hidden
     >
       <QrSheet
-        :rows="sheetRows"
+        :cards="sheetCards"
         :images="images"
       />
     </div>
