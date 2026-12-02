@@ -432,6 +432,31 @@ def test_the_card_of_a_new_record_never_starts_with_another_of_its_kind():
     assert [op.name for op in writes() if starts_with_one_of_its_kind(op)] == []
 
 
+# ── Something new, never unsaid ──────────────────────────────────────────────────────────────────────────────────────
+
+#: The verbs that say something is made, never what.
+MAKES = ("add", "create", "open")
+
+
+def made_unsaid(op: Operation) -> bool:
+    """Whether ``op`` makes something with no datum at all and its card shows none: «Abrir en Ventas / TPV.»."""
+    if op.name.rsplit(".", 1)[1] not in MAKES:
+        return False
+    try:
+        op.input.model_validate({})
+    except ValidationError:
+        return False
+    return all(field["kind"] == "empty" for field in assistant.cards.card(op, {}, "es", card_values.ctx())["fields"])
+
+
+@HUB_DB
+def test_what_a_write_makes_is_said_when_nothing_sent_says_it():
+    """«Ábreme una cuenta nueva» drew «Abrir en Ventas / TPV.»: whoever confirmed could not tell what was opened. A write
+    that can make something from no data says what (``base.assistant.card_order.unnamed``)."""
+    # «Abrir en Caja»: the till is all that opens there.
+    assert [op.name for op in writes() if made_unsaid(op)] == ["cash_register.session.open"]
+
+
 # ── A list of objects, by who says its items ─────────────────────────────────────────────────────────────────────────
 
 

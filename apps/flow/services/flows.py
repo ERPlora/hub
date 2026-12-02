@@ -14,7 +14,7 @@ from apps.flow.queries.catalog import asked_first, grantable_operations
 from apps.flow.queries.flows import flow_row, live_flows, resolve_flow
 from apps.flow.queries.problems import HIGH_RISK_CODE, operation_problem
 from apps.flow.queries.reads import MANAGE
-from apps.flow.schemas.fields import DeletedOut
+from apps.flow.schemas.fields import UNTITLED, DeletedOut
 from apps.flow.schemas.flows import CreateIn, EnabledIn, FlowOut, FlowRefIn, GrantIn, UpdateIn
 
 from .drafts import _decide_draft
@@ -22,7 +22,6 @@ from .engine import _finish, _own
 from .flow_document import _apply_trigger, _check, _next_fire, _record_switch, refresh_search_text, _taken_off
 from .writes import _actor, beyond_caller
 
-UNTITLED = _("Untitled automation")
 COPY_OF = _("Copy of %(name)s")
 NUMBERED = "%(name)s (%(n)s)"
 

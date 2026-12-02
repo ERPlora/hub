@@ -16,7 +16,7 @@ from live.operations import get
 
 from base import assistant
 
-from .conftest import HUB_DB, ctx_for, make_flow
+from .conftest import HUB_DB, ctx_for, make_draft, make_flow
 from .internal_codes import internal_codes_in
 
 pytestmark = HUB_DB
@@ -136,6 +136,16 @@ def test_the_card_of_a_new_automation_says_when_it_starts_and_its_steps():
         ]
         shown = json.dumps(fields, ensure_ascii=False)
         assert "sale.sale.completed" not in shown and "task.task.create" not in shown
+
+
+@pytest.mark.parametrize("language", ["es", "en"])
+def test_a_new_automation_with_nothing_said_goes_by_the_name_it_will_have(language):
+    assert its_line(drawn("flow.flow.create", {}, language)) == [("name", WORDS[language]["unnamed"])]
+    started = its_line(drawn("flow.flow.create", {"trigger": CLOSED}, language))
+    assert [name for name, _ in started] == ["when"]
+    assert [name for name, _ in its_line(drawn("flow.flow.create", {"steps": [TASK]}, language))] == ["steps"]
+    from_draft = drawn("flow.flow.create", {"draft_id": str(make_draft("Repasar el cierre").pk)}, language)
+    assert its_line(from_draft) == [("draft_id", "Repasar el cierre")]
 
 
 @pytest.mark.parametrize("language", ["es", "en"])

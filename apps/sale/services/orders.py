@@ -19,7 +19,10 @@ from apps.sale.queries.orders import ORDER_CHANGED, find_order, order_detail
 from apps.sale.queries.people import member_name
 from apps.sale.queries.service_lines import Booking
 from apps.sale.schemas.orders import OrderOpenIn, OrderOut
+from base.assistant import card_order
 
+#: What the assistant's card says of a new check with nothing on it, which the till calls «New check».
+BLANK_CHECK = _("New check, empty and with no table or title")
 ORDER_UNAVAILABLE = _("That check is no longer open.")
 LINE_NOT_AVAILABLE = _(
     "That line can no longer be changed: it was sent to the kitchen, charged or removed."
@@ -159,6 +162,9 @@ def _open_check_of(appointment_id) -> Order | None:
             ),
         },
         "items": assistant_lines.CHECK_LINES,
+        "summary": card_order.unnamed(
+            "sale.order.open", BLANK_CHECK, "label", "appointment_id", *assistant_lines.CHECK_LINES
+        ),
     },
 )
 def open_order(ctx: OperationContext, data: OrderOpenIn) -> dict:
