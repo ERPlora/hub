@@ -342,7 +342,7 @@ def test_a_task_that_touches_it_is_logged_with_the_refusal_and_moves_to_its_next
             app_label="demo", name="touches", operation="demo.touches", cron="0 * * * *", next_run=now
         )
         outcome = relay_runs.run_next_due_task(
-            now, execute=lambda name: PrintJob.objects.count(), reschedule=lambda cron, at: later
+            now, execute=lambda name: PrintJob.objects.count(), reschedule=lambda task, cron, at: later
         )
         schedule.refresh_from_db()
 

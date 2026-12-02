@@ -14,7 +14,7 @@ from apps.flow import document, events, recipes
 from apps.flow.apps import RUN_ACTOR
 from apps.flow.models import Flow, FlowRun
 from apps.flow.queries.catalog import active_apps
-from apps.flow.queries.flows import live_flows, resolve_flow
+from apps.flow.queries.flows import live_flows, resolve_flow, scheduled_flows
 from apps.flow.queries.reads import MANAGE, SYSTEM
 from apps.flow.queries.runs import RUN_NOT_FOUND, resume_problem, run_row
 from apps.flow.schemas.fields import DueIn, DueOut
@@ -122,20 +122,17 @@ def _looped(flow: Flow, chain: list[str]) -> StepFailed | None:
     input=DueIn,
     output=DueOut,
     ai={
-        "description": "System only, a scheduled task, every minute: starts once each automation whose schedule or "
-        "date has come, and moves its schedule on from now.",
+        "description": "System only, a scheduled task, run in the minute an automation's schedule or date comes "
+        "(flow.schedule.next_fire): starts once each automation whose schedule or date has come, and moves its "
+        "schedule on from now.",
         "risk": "normal",
     },
 )
 def fire_due(ctx: OperationContext, data: DueIn) -> dict:
     now = timezone.now()
     due = (
-        live_flows()
-        .filter(
-            enabled=True,
-            trigger_kind__in=[Flow.Trigger.SCHEDULE, Flow.Trigger.AT],
-            next_fire_at__lte=now,
-        )
+        scheduled_flows()
+        .filter(next_fire_at__lte=now)
         .select_for_update(skip_locked=True)
         .order_by("next_fire_at", "id")
     )
@@ -162,8 +159,9 @@ def fire_due(ctx: OperationContext, data: DueIn) -> dict:
     input=DueIn,
     output=DueOut,
     ai={
-        "description": "System only, a scheduled task, every minute: the runs whose wait is over go on with their "
-        "next step; those of a paused or deleted automation are cancelled.",
+        "description": "System only, a scheduled task, run in the minute a wait or a call's lease runs out "
+        "(flow.run.next_resume): the runs whose wait is over go on with their next step; those of a paused or deleted "
+        "automation are cancelled.",
         "risk": "normal",
     },
 )

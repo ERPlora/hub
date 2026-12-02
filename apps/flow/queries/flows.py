@@ -31,6 +31,11 @@ def live_flows() -> QuerySet[Flow]:
     return Flow.objects.filter(deleted_at__isnull=True)
 
 
+def scheduled_flows() -> QuerySet[Flow]:
+    """The automations a schedule or a date starts at their ``next_fire_at``: on and not deleted."""
+    return live_flows().filter(enabled=True, trigger_kind__in=[Flow.Trigger.SCHEDULE, Flow.Trigger.AT])
+
+
 def resolve_flow(
     flow_id, text: str | None, *, lock: bool = False, rows: QuerySet[Flow] | None = None
 ) -> Flow:

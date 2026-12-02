@@ -27,6 +27,7 @@ from . import (
     reasons as reasons,
     recipe_flows as recipe_flows,
     runs as runs,
+    scheduled_pending as scheduled_pending,
     stored_secrets as stored_secrets,
     values as values,
 )

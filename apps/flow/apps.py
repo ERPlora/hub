@@ -117,20 +117,23 @@ class FlowConfig(LiveAppConfig):
             "FLOW-F35": {"es": ["DGub4fEPBzE"], "en": ["XOpfDSEqGQg"]},
         },
     )
-    # FLOW-F22 and FLOW-F23: the worker runs them every minute as the system (cron in UTC), in each business it
-    # serves, in its database and on its scope (base.hub_visits).
+    # FLOW-F22, FLOW-F23 and FLOW-F30: the worker runs them as the system (cron in UTC), in each business it serves,
+    # in its database and on its scope (base.hub_visits), in the minute their ``pending`` says something is due: an
+    # automation's time, the end of a wait or of a call's lease, a question's deadline. While nothing is, never.
     scheduled_tasks = [
         {
             "name": "fire_due",
             "operation": "flow.schedule.fire_due",
             "cron": "* * * * *",
             "catch_up": "collapse",
+            "pending": "flow.schedule.next_fire",
         },
         {
             "name": "resume_due",
             "operation": "flow.run.resume_due",
             "cron": "* * * * *",
             "catch_up": "collapse",
+            "pending": "flow.run.next_resume",
         },
         # FLOW-F16: the history forgets the finished runs older than 90 days, once an hour.
         {
@@ -139,12 +142,13 @@ class FlowConfig(LiveAppConfig):
             "cron": "17 * * * *",
             "catch_up": "collapse",
         },
-        # FLOW-F30: the questions nobody answered in time, every minute.
+        # FLOW-F30: the questions nobody answered in time.
         {
             "name": "expire_questions",
             "operation": "flow.question.expire_due",
             "cron": "* * * * *",
             "catch_up": "collapse",
+            "pending": "flow.question.next_expiry",
         },
     ]
 

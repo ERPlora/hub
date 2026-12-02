@@ -757,12 +757,13 @@ run with "This "Only continue if…" can no longer be read…".
 Involved: FLOW-F10, FLOW-F11, FLOW-F15, FLOW-F16, BASE-F114, WHATSAPP_INBOX-F04
 
 ### FLOW-F22 When the time comes, the automation starts
-<!-- from WORKBOOK.md sha256:98a5805fb8fa -->
+<!-- from WORKBOOK.md sha256:ab3dc5b77da3 -->
 Status: done
 Actor: the platform
 Screen: none (it is seen in History)
 Steps:
-1. Every minute, the platform looks at the automations that are on with a schedule or a date.
+1. The platform knows when the first automation that is on with a schedule or a date is due, and enters the
+   business in that minute; while none is waiting for its time, it does not enter for them.
 2. Those that have reached their time (in the business's time) start once and do their steps.
 3. The schedule's next time is counted from now; a date starts only once.
 In: the schedules and dates of the automations that are on.
@@ -774,12 +775,13 @@ still stands.
 Involved: FLOW-F03, FLOW-F10, FLOW-F16
 
 ### FLOW-F23 When a wait ends, the automation carries on
-<!-- from WORKBOOK.md sha256:59b67d88241f -->
+<!-- from WORKBOOK.md sha256:5d90475f439c -->
 Status: done
 Actor: the platform
 Screen: none (it is seen in History)
 Steps:
-1. Every minute, the platform looks at the runs that were waiting ("Wait").
+1. The platform knows when the first wait ("Wait") ends and enters the business in that minute; while no run
+   is waiting, it does not enter for them.
 2. Those whose wait is over go on to the next step, with the version of the automation they started with.
 In: the runs that are waiting and the time they wake up.
 Out: the run carries on (`flow.run.resumed`) and finishes or waits again. A pass with nothing to do leaves
@@ -998,12 +1000,13 @@ questions.
 Involved: FLOW-F16, FLOW-F28, FLOW-F30
 
 ### FLOW-F30 Close what nobody answered in time
-<!-- from WORKBOOK.md sha256:ba6609cac75c -->
+<!-- from WORKBOOK.md sha256:7b93c93ccfe7 -->
 Status: done
 Actor: system
 Screen: none
 Steps:
-1. Every minute the Hub goes over the questions whose time is up.
+1. The Hub knows when the first unanswered question's time limit is up and, in that minute, goes over the
+   questions whose time is up; while none is waiting for an answer, it does nothing.
 2. It closes them as expired and does what their step says: count it as a no (whatever a no does), stop or
    carry on with the next steps.
 In: the questions that are waiting, with their time limit.

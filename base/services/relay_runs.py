@@ -2,11 +2,13 @@
 
 import datetime as dt
 import logging
+import operator
 from collections.abc import Callable, Collection, Iterable
 from contextvars import ContextVar
-from functools import partial
+from functools import partial, reduce
 
 from django.db import transaction
+from django.db.models import Q
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from live.context import Scope, system_context
@@ -47,11 +49,15 @@ def sync_task_schedules(declared: Iterable[tuple[str, str, str, str, dt.datetime
         TaskSchedule.objects.filter(pk__in=gone).delete()
 
 
+#: ``reschedule(task, cron, now)``: the next run after ``now`` of ``task`` (``<app>.<name>``) on ``cron``, or none.
+Reschedule = Callable[[str, str, dt.datetime], dt.datetime | None]
+
+
 def run_next_due_task(
     now: dt.datetime,
     *,
     execute: Callable[[str], object],
-    reschedule: Callable[[str, dt.datetime], dt.datetime],
+    reschedule: Reschedule,
     apps: Collection[str] | None = None,
 ) -> tuple[str, bool] | None:
     """Claim one task due at ``now``, run it and move its ``next_run``, all in one transaction. With ``apps`` (those on
@@ -62,9 +68,9 @@ def run_next_due_task(
     skips the row this one holds, and once it commits the row is no longer due. ``execute(operation)``
     runs in a savepoint: a task that raises is logged and its writes undone, and it is rescheduled all the
     same, so it runs again at its next time instead of on every tick; ``last_run`` is the last run that
-    finished. ``reschedule(cron, now)`` is the next time strictly after ``now``: missed times collapse into
-    this one run. Returns ``("<app>.<name>", ran)``,
-    or ``None`` when nothing is due.
+    finished. ``reschedule(task, cron, now)`` is the next run strictly after ``now``, read after the run's writes:
+    missed times collapse into this one run, and a task on demand with nothing left to do keeps none. Returns
+    ``("<app>.<name>", ran)``, or ``None`` when nothing is due.
     """
     with atomic():
         due = TaskSchedule.objects.select_for_update(skip_locked=True).filter(next_run__lte=now)
@@ -84,11 +90,28 @@ def run_next_due_task(
                 row,
                 row.operation,
             )
-        row.next_run = reschedule(row.cron, now)
+        row.next_run = reschedule(str(row), row.cron, now)
         if ran:
             row.last_run = now
         row.save(update_fields=["next_run", "last_run"])
     return str(row), ran
+
+
+def refresh_task_schedules(now: dt.datetime, *, tasks: Collection[tuple[str, str]], reschedule: Reschedule) -> None:
+    """Move each of ``tasks`` (``(app_label, name)``) to ``reschedule(task, cron, now)``, in one transaction; a row
+    whose time stays as it was is not written.
+
+    ``SKIP LOCKED``: a row another worker holds is left to it (it is running that task, and moves it when it ends).
+    """
+    if not tasks:
+        return
+    which = reduce(operator.or_, (Q(app_label=app_label, name=name) for app_label, name in tasks))
+    with atomic():
+        for row in TaskSchedule.objects.select_for_update(skip_locked=True).filter(which).order_by("app_label", "name"):
+            next_run = reschedule(str(row), row.cron, now)
+            if next_run != row.next_run:
+                row.next_run = next_run
+                row.save(update_fields=["next_run"])
 
 
 # ── The outbox relay's deliveries (base.relay) ───────────────────────────────────────────────────────────────────
