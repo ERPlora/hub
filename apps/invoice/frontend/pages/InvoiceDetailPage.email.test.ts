@@ -48,7 +48,7 @@ describe('InvoiceDetailPage: «Send by email»', () => {
 
   it('opens the window of this invoice with the customer’s email', async () => {
     const s = await opened();
-    expect(s.window().props()).toMatchObject({ open: false, proposed: 'ana@example.com', invoice: { id: 'i1', number: 'FACT-2026-000001' } });
+    expect(s.window().props()).toMatchObject({ open: false, proposed: 'ana@example.com', document: { id: 'i1', number: 'FACT-2026-000001' } });
     await s.find('invoice-detail-email').trigger('click');
     expect(s.window().props('open')).toBe(true);
   });

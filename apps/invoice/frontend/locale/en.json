@@ -139,7 +139,8 @@
         "rectifications": "Rectifying invoices",
         "paidAt": "Paid on",
         "emailed": "Email",
-        "notes": "Notes"
+        "notes": "Notes",
+        "quote": "Quote"
       },
       "lines": {
         "index": "#",
@@ -436,7 +437,8 @@
         "title": "Quote {number}",
         "notFound": "Quote not found",
         "loadError": "The quote could not be loaded",
-        "edit": "Edit quote"
+        "edit": "Edit quote",
+        "invoice": "Invoice"
       },
       "answer": {
         "message": "An answered quote can no longer be changed.",
@@ -451,6 +453,25 @@
           "button": "Mark as rejected",
           "done": "Quote {number} marked as rejected"
         }
+      },
+      "email": {
+        "help": "Quote {number} goes attached as a PDF. Replies reach the business owner’s email.",
+        "failed": "The quote could not be sent",
+        "onItsWay": "Sending the quote to {to}…",
+        "sentTo": "Sent to {to} on {date}",
+        "sent": "Sent on {date}",
+        "sendingTo": "Sending to {to}…",
+        "sending": "Sending…",
+        "notSentTo": "Not sent to {to}",
+        "notSent": "Not sent",
+        "unsent": "The quote was not sent by email"
+      },
+      "convert": {
+        "button": "Convert into invoice",
+        "title": "Convert {number} into an invoice",
+        "note": "The invoice carries the quote’s lines, amounts and notes.",
+        "failed": "The invoice could not be issued",
+        "cardFailed": "The customer’s card could not be read: type their details."
       }
     }
   }
