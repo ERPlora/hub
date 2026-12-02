@@ -1,7 +1,8 @@
 // Where a table's check comes from, end to end in a browser: the check an accepted order from the customer's phone
 // opens says «Online order» in its heading on the till, at each size, and its round reaches the kitchen to eat in; a
-// check seated at the till keeps its origin when the table's next order goes into it. The run's tables, zone, dish,
-// checks and kitchen tickets are removed after it.
+// check seated at the till keeps its origin when the table's next order goes into it. The run's tables, zone and dish
+// are removed after it and its checks voided; their kitchen tickets stay, cancelled: Kitchen saves again the round of
+// a check closed within the last day whose ticket is missing, so deleting them would not last.
 // flow: ONLINE_ORDER-F08
 
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
@@ -58,12 +59,6 @@ test.beforeAll(async ({ browser }) => {
 
 test.afterAll(async () => {
   try {
-    for (const tableId of run.tables) {
-      const tickets = `select t.id from kitchen_ticket t join table_tablesession s on s.order_id = t.order_id where s.table_id = '${tableId}'`;
-      psql(`delete from kitchen_logentry where ticket_id in (${tickets})`);
-      psql(`delete from kitchen_ticketitem where ticket_id in (${tickets})`);
-      psql(`delete from kitchen_ticket where id in (${tickets})`);
-    }
     await forgetTheRun(owner, run);
   } finally {
     restoreDrawer();
