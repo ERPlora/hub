@@ -99,8 +99,7 @@ conexión, su papel y su estado. Con «Añadir impresora» das de alta una por s
 encuentras en la red; en cada fila, «Probar» saca una hoja de prueba y «Probar el cajón» abre el cajón conectado a ella.
 
 #### Detalle
-Menú **Impresión → Impresoras**. Título «Impresión» y la frase «Da de alta las impresoras del negocio,
-di qué sale por cada una y comprueba que el papel sale.». Dos zonas, en este orden:
+Menú **Impresión → Impresoras**. Título «Impresión». Dos zonas, en este orden:
 
 - **Cola de impresión**: una tarjeta por cada función que tenga alguna impresora o trabajos
   esperando (un negocio nuevo no ve ninguna), con su nombre («Recibo», «Cocina», «Barra»,
@@ -157,9 +156,7 @@ desde este dispositivo» lo da de alta con las impresoras a las que llega; la li
 última vez, y en cada fila puedes cambiarlo o retirarlo.
 
 #### Detalle
-Menú **Impresión → Dispositivos**. Título «Dispositivos que imprimen» y la frase «Solo los dispositivos dados de
-alta aquí imprimen la cola, con la sesión de cualquiera: da de alta el que está junto a las impresoras desde ese
-dispositivo.». Debajo, una nota sobre el dispositivo en el que se mira: «Este dispositivo imprime para: Caja,
+Menú **Impresión → Dispositivos**. Título «Dispositivos que imprimen». Debajo, una nota sobre el dispositivo en el que se mira: «Este dispositivo imprime para: Caja,
 Cocina.» (en verde); si no está dado de alta, a quien gestiona las impresoras «Este dispositivo todavía no imprime:
 «Imprimir desde este dispositivo» lo da de alta con las impresoras a las que llega.» y al resto «Este dispositivo no
 imprime aquí: quien gestiona las impresoras lo da de alta desde él.». En un navegador, a todos y en ámbar: «Un
@@ -796,8 +793,8 @@ Actor: propietario, administrador
 Pantalla: Sistema · Uso y plan
 Pasos:
 1. Con Impresión encendida en el negocio, **Sistema → Uso y plan** tiene, debajo de lo que usa el negocio, la
-   tarjeta **Tu impresora**: «Los tiques, las comandas y las etiquetas los imprime la app de ERPlora del dispositivo
-   que está junto a la impresora.». La ve quien abre Sistema, el propietario y el administrador (BASE-F39).
+   tarjeta **Tu impresora**, la de la app de ERPlora que imprime los tiques, las comandas y las etiquetas desde el
+   dispositivo que está junto a la impresora. La ve quien abre Sistema, el propietario y el administrador (BASE-F39).
    Con Impresión apagada no hay tarjeta: un negocio que no imprime no ve nada de esto.
 2. Debajo, si la impresora de tiques responde ahora, con la misma lectura y los mismos colores que la fila del Inicio
    (BASE-F02): «Impresora lista — Los tiques salen solos al cobrar.», en verde; «Impresora sin conectar — El

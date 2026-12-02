@@ -225,9 +225,6 @@ const text = (value: unknown): string => (value === null || value === undefined 
           >
             {{ fullName }}
           </h1>
-          <p class="profile__subtitle">
-            {{ t('base.profile.subtitle') }}
-          </p>
           <span
             v-if="roleLabel"
             class="profile__role"
@@ -455,9 +452,6 @@ const text = (value: unknown): string => (value === null || value === undefined 
         <h2 class="profile__card-title">
           {{ t('base.profile.pin.title') }}
         </h2>
-        <p class="profile__note">
-          {{ profile.has_pin ? t('base.profile.pin.intro') : t('base.profile.pin.introNone') }}
-        </p>
         <form
           class="profile__form profile__form--pin"
           @submit.prevent="savePin"
@@ -569,11 +563,6 @@ const text = (value: unknown): string => (value === null || value === undefined 
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-}
-
-.profile__subtitle {
-  margin: 0;
-  color: var(--ion-color-medium);
 }
 
 .profile__role {

@@ -74,7 +74,6 @@ async function forget(secret: string): Promise<void> {
     :data-testid="testid"
   >
     <span class="flow-card__label">{{ $t('flow.secrets.title') }}</span>
-    <span class="flow-card__hint">{{ $t('flow.secrets.intro') }}</span>
     <InlineFeedback
       v-if="loadError"
       tone="danger"

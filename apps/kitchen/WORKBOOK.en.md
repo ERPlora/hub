@@ -167,11 +167,11 @@ tickets.". Loading: the table skeleton. Load error: the table's, with retry; a r
 shows in its dialog or above the table, and one of the creation, inside the panel.
 
 ### Stations
-<!-- from WORKBOOK.md sha256:c5fddb736ba4 -->
+<!-- from WORKBOOK.md sha256:0921b3af7074 -->
 Your kitchen's stations (grill, bar, desserts…), each with its colour, where its dishes come out (on the display, on
 paper or both) and through which printer. "Add station" creates one; in each row you change it, delete it or send
 products to it. Below, the routing says which products and categories go to each station: whatever has no station
-shows under "No station".
+shows under "No station" and prints on the kitchen printer.
 
 #### Detail
 <!-- from WORKBOOK.md sha256:c11404725295 -->

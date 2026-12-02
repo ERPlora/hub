@@ -79,9 +79,8 @@ describe('ImportPanel', () => {
     expect(m.client.stream.subscriptions('base.import.list')).toEqual([]);
   });
 
-  it('says what it does and offers the catalogue and «Upload from file»', async () => {
+  it('offers the catalogue and «Upload from file»', async () => {
     const m = await panel();
-    expect(m.wrapper.text()).toContain('Load a template: it fills your apps with its data');
     expect(m.wrapper.get('h3').text()).toBe('Choose what to load');
     const upload = m.wrapper.get('[data-testid="import-upload"]');
     // The upload icon alone: «Upload from file» is its name and its tooltip.

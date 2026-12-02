@@ -109,10 +109,6 @@ const checked = (event: CustomEvent) => Boolean((event.detail as { checked?: boo
     v-else
     class="data-stack"
   >
-    <p class="data-hint">
-      {{ t('base.data.export.intro') }}
-    </p>
-
     <section class="data-card export-file">
       <ion-input
         data-testid="export-name"

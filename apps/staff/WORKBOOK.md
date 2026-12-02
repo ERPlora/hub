@@ -166,8 +166,8 @@ nombre, rol, producción o comisión. En el móvil, una tarjeta por persona. Se 
 o devolver una venta y al cambiar una ficha.
 
 ### Ajustes
-«Jornada por defecto», con «Un horario nuevo propone esta jornada de lunes a viernes, con el descanso
-en mitad del día.»: «Inicio de jornada (HH:MM)», «Fin de jornada (HH:MM)»,
+«Jornada por defecto», la que propone un horario nuevo de lunes a viernes, con el descanso en mitad del día:
+«Inicio de jornada (HH:MM)», «Fin de jornada (HH:MM)»,
 «Duración del descanso (minutos)» y **Guardar**. Mientras el negocio no ha guardado nunca, salen los
 valores propuestos.
 

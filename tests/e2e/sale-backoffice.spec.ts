@@ -38,8 +38,6 @@ const threeShots = (page: Page, name: string, ready: (page: Page) => Promise<voi
 test('SALE-F36: the owner prepares a quick note, changes it and deletes it', async ({ page }) => {
   await login(page, A, '/sale/quick-notes');
   await listReady(page, 'sale-quick-notes');
-  await expect(shown(page).locator('[data-testid=sale-quick-notes-intro]')).toBeVisible();
-
   await shown(page).locator('[data-testid=sale-quick-notes-add]').click();
   const form = page.locator('ion-modal[data-testid=sale-quick-note-form]');
   await expect(form).toBeVisible();

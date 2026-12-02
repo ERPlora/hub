@@ -136,12 +136,6 @@ function onAction({ actionId, row }: { actionId: string; row: DeviceOut }): void
         >
           {{ $t('printing.devices.heading') }}
         </h2>
-        <p
-          class="printing-devices__intro"
-          data-testid="printing-devices-intro"
-        >
-          {{ $t('printing.devices.intro') }}
-        </p>
       </div>
       <InlineFeedback
         v-if="blocked"
@@ -255,10 +249,6 @@ function onAction({ actionId, row }: { actionId: string; row: DeviceOut }): void
   margin: 0;
   font-size: 1.05rem;
   font-weight: 600;
-}
-.printing-devices__intro {
-  margin: 0;
-  color: var(--ion-color-medium-shade, var(--ion-color-medium));
 }
 /* The name wraps inside its column (a long one is never cut), the «This device» pill under it. */
 .printing-devices__name {

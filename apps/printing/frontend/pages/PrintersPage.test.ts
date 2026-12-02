@@ -1,4 +1,4 @@
-// Printing → Printers (PRINTING-F01, F03–F05, F19; WORKBOOK «Pantallas · Impresoras»): the intro, the print
+// Printing → Printers (PRINTING-F01, F03–F05, F19; WORKBOOK «Pantallas · Impresoras»): the print
 // queue's summary, and the business's printers, live, by name — Name, Role, Connection, Address, Paper,
 // Status (with the last error) and Active —, with «Add printer», «Edit», «Test» and «Deactivate»/«Activate»
 // by permission. «Test» queues the test page and says so; a refusal is said in the server's words.
@@ -46,12 +46,11 @@ async function setup(options: MountOptions = {}) {
 }
 
 describe('PrintersPage', () => {
-  it('is Printing’s page: its tabs, the intro, the queue’s summary and the printers', async () => {
+  it('is Printing’s page: its tabs, the queue’s summary and the printers', async () => {
     const s = await setup();
     const page = s.wrapper.findComponent(AppPage);
     expect(page.props('title')).toBe('Printing');
     expect((page.props('tabs') as Array<{ id: string }>).map((tab) => tab.id)).toEqual(['printers', 'devices', 'jobs', 'settings']);
-    expect(s.find('printing-printers-intro').text()).toBe("Add the business's printers, say what each one prints and check that paper comes out.");
     expect(s.wrapper.findComponent(QueueSummary).exists()).toBe(true);
     expect(s.find('printing-printers-heading').text()).toBe('Printers');
     expect(s.find('printing-printers-app-note').exists()).toBe(true);
