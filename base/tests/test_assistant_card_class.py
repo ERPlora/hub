@@ -9,8 +9,8 @@ from pathlib import Path
 import pytest
 from django.utils import translation
 from live import assistant as shared
-from live.assistant import generated_title, own_title, refers_of, verbose_name
-from live.operations import Operation
+from live.assistant import generated_title, own_title, preview_of, refers_of, verbose_name
+from live.operations import Operation, registry
 from pydantic import ValidationError
 
 from base import assistant
@@ -535,3 +535,25 @@ def test_every_list_of_objects_a_write_sends_has_who_says_its_items():
     elementos»: a list whose items carry their own settings is said by its app, in the words of its screen."""
     found = [found for op in writes() for found in lists_of_objects_said_by_nobody(op)]
     assert sorted(found) == sorted(SAID_BY_NOBODY)
+
+
+def counted_in_its_preview(op: Operation) -> list[str]:
+    """The lists of what ``op`` will do (its preview) whose items the card cannot say: it counts them."""
+    declared = preview_of(op)
+    if not declared:
+        return []
+    schema = shared.output_schema(registry[declared["operation"]])
+    props, defs = schema.get("properties", {}), schema.get("$defs", {})
+    found = []
+    for name in declared["fields"]:
+        lists = [branch for branch in _branches(props[name], defs) if branch.get("type") == "array"]
+        items = [item for listed in lists for item in _branches(listed.get("items") or {}, defs)]
+        if not all(said_line(item, defs) if "properties" in item else in_words(item, defs) for item in items):
+            found.append(f"{op.name}:{name}")
+    return found
+
+
+def test_every_list_of_what_a_write_will_do_is_said_item_by_item():
+    """Turning on a ready-made automation said «Lo que podrá hacer, y por qué: 4 elementos»: what it was allowed to do
+    was not on the card that asked for the yes."""
+    assert [found for op in writes() for found in counted_in_its_preview(op)] == []
