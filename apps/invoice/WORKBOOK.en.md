@@ -1139,7 +1139,7 @@ assistant is told they lack the permission.
 Involved: INVOICE-F03, INVOICE-F18, INVOICE-F21, INVOICE-F25, INVOICE-F26
 
 ### INVOICE-F28 Make a quote
-<!-- from WORKBOOK.md sha256:a066270b0806 -->
+<!-- from WORKBOOK.md sha256:e4b672aeb5d9 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, assistant, API
@@ -1160,7 +1160,7 @@ top of the price and closed once per rate, as the manual invoice: its base, its 
 `invoice.quote.created`. It is not an invoice: it spends no number of any invoice series, carries no QR and does not go
 to VeriFactu.
 If it fails: in the window, "Make quote" stays grey without a name or with a half-written line, and a price that is not
-an amount says "Line {n}: the price is not an amount…" without sending anything. Without a name or a card, "Enter the
+an amount says which one ("Line 2: the price is not an amount…") without sending anything. Without a name or a card, "Enter the
 customer's name or choose their card." under "Customer"; without any line, or a line without a description, with
 quantity 0 or without a rate, it is said under its field; a validity before
 the date, "The validity cannot be before the quote's date."; a card that is not found, or a name that fits several, is
@@ -1168,7 +1168,7 @@ said by Customers with its own message. Nothing is saved and no number is spent.
 Involved: INVOICE-F29, INVOICE-F30, INVOICE-F31, INVOICE-F32, CUSTOMER-F17
 
 ### INVOICE-F29 Change a quote
-<!-- from WORKBOOK.md sha256:d08bd38e8a9d -->
+<!-- from WORKBOOK.md sha256:39e786526ee8 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote page, assistant, API
@@ -1183,7 +1183,7 @@ Out: the quote with its changes and its amounts added up again; its number does 
 another year. Announces `invoice.quote.updated` with the fields changed; if nothing changes, it announces nothing.
 If it fails: only a "Pending" one is changed (also once it has expired: that is how its validity is extended). An
 accepted, rejected or invoiced one: "This quote can no longer be changed: a quote is changed only while it is pending.". A
-validity before the date and the rest, as when making it (INVOICE-F28). One that does not exist, "Quote not found.".
+validity before the date and the rest, as when making it. One that does not exist, "Quote not found.".
 Nothing changes.
 Involved: INVOICE-F28, INVOICE-F30
 
@@ -1225,22 +1225,21 @@ If it fails: one that does not exist, "Quote not found.".
 Involved: INVOICE-F28, INVOICE-F30
 
 ### INVOICE-F32 Change the numbering of the quotes
-<!-- from WORKBOOK.md sha256:68a2fa108caa -->
+<!-- from WORKBOOK.md sha256:c6623ab8b02e -->
 Status: done
 Actor: manager, administrator, assistant
 Screen: Quotes (Quote numbering), assistant, API
 Steps:
 1. In **Quotes**, the "Quote numbering" button, which says the next number; or ask the assistant which number the next
    quote will get, or ask it to change the prefix ("make our quotes start with OF"), or do it through the API.
-2. The prefix is PRE to begin with and the format, that of the invoice series (`{prefix}-{year}-{seq:06d}`, with
-   PRE-2026-000001 as the first number). The format is written as a series' is: with the year (`{year}`) and the
-   sequence (`{seq}` or `{seq:01d}`…`{seq:09d}`).
+2. The prefix is PRE to begin with and the format, that of the invoice series, with PRE-2026-000001 as the first
+   number. The format is written as a series' is, with the year and the sequence: the window's help says how.
 In: the prefix, the format or both.
 Out: the numbering of the year, which the quotes made from now on use; the ones already made keep their numbers. Each
 year starts at 1 with the prefix and the format of the last one. It is apart from the invoice series: none of them
 changes. Announces `invoice.quote_numbering.updated`.
 If it fails: a format without the year or without the sequence, or a prefix with accents, is refused with the series'
-message (INVOICE-F12); numbers that would not fit in 60 characters, "The numbers would not fit in 60 characters: shorten
+message; numbers that would not fit in 60 characters, "The numbers would not fit in 60 characters: shorten
 the prefix or the format.". If a number is already another quote's, the quote is not made: "The number PRE-2026-000001
 already exists: change the format of the quote numbering.".
 Involved: INVOICE-F28, INVOICE-F12

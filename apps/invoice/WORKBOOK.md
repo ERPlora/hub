@@ -1108,7 +1108,7 @@ impuesto calculado encima del precio y cerrado una vez por tipo, como la factura
 total; avisa `invoice.quote.created`. No es una factura: no gasta número de ninguna serie de facturas, no lleva QR y no
 entra en VeriFactu.
 Si falla: en la ventana, «Crear presupuesto» sigue en gris sin nombre o con una línea a medias, y un precio que no es un
-importe dice «Línea {n}: el precio no es un importe…» sin enviar nada. Sin nombre ni ficha, «Escribe el nombre del cliente
+importe dice cuál («Línea 2: el precio no es un importe…») sin enviar nada. Sin nombre ni ficha, «Escribe el nombre del cliente
 o elige su ficha.» bajo «Cliente»; sin ninguna línea, o una línea sin descripción, con cantidad 0 o sin tipo, se dice
 bajo su campo; una validez anterior a la fecha, «La validez no
 puede ser anterior a la fecha del presupuesto.»; una ficha que no se encuentra, o un nombre que encaja con varias, lo
@@ -1130,7 +1130,7 @@ Sale: el presupuesto con sus cambios y sus importes recalculados; su número no 
 Avisa `invoice.quote.updated` con los campos cambiados; si no cambia nada, no avisa.
 Si falla: solo se cambia uno «Pendiente» (también si ya caducó: así se le alarga la validez). Uno aceptado, rechazado o
 facturado: «Este presupuesto ya no se puede cambiar: solo se cambia mientras está pendiente.». Una validez anterior a la
-fecha y lo demás, como al hacerlo (INVOICE-F28). Uno que no existe, «Presupuesto no encontrado.». No se cambia nada.
+fecha y lo demás, como al hacerlo. Uno que no existe, «Presupuesto no encontrado.». No se cambia nada.
 Implicados: INVOICE-F28, INVOICE-F30
 
 ### INVOICE-F30 Marcar un presupuesto como aceptado o rechazado
@@ -1176,14 +1176,13 @@ Pasos:
 1. En **Presupuestos**, el botón «Numeración de presupuestos», que dice el siguiente número; o pregunta al asistente con
    qué número saldrá el próximo presupuesto o pídele que cambie el prefijo («que los presupuestos empiecen por OF»), o
    hazlo por la API.
-2. El prefijo es PRE de entrada y el formato, el de las series de facturas (`{prefix}-{year}-{seq:06d}`, con
-   PRE-2026-000001 de primer número). El formato se escribe como el de una serie: con el año (`{year}`) y la secuencia
-   (`{seq}` o `{seq:01d}`…`{seq:09d}`).
+2. El prefijo es PRE de entrada y el formato, el de las series de facturas, con PRE-2026-000001 de primer número. El
+   formato se escribe como el de una serie, con el año y la secuencia: la ayuda de la ventana dice cómo.
 Entra: el prefijo, el formato o los dos.
 Sale: la numeración del año, que usan los presupuestos que se hagan desde ahora; los ya hechos conservan su número. Cada
 año empieza en 1 con el prefijo y el formato del último. Es aparte de las series de facturas: no cambia ninguna.
 Avisa `invoice.quote_numbering.updated`.
-Si falla: un formato sin año o sin secuencia o un prefijo con acentos se rechazan con el mensaje de las series (INVOICE-F12);
+Si falla: un formato sin año o sin secuencia o un prefijo con acentos se rechazan con el mensaje de las series;
 unos números que no caben en 60 caracteres, «Los números no cabrían en 60 caracteres: acorta el prefijo o el formato.».
 Si un número ya lo tiene otro presupuesto, no se hace el presupuesto: «El número PRE-2026-000001 ya existe: cambia el
 formato de la numeración de los presupuestos.».
