@@ -132,8 +132,8 @@ Menú **Automatizaciones**, una sola entrada. De arriba abajo:
 
 #### Editor de automatización
 Se abre al tocar una fila, al pulsar **Nueva automatización**, al usar una tarjeta o al revisar un
-borrador. Cabecera: ← (vuelve a la lista; si hay cambios sin guardar, pregunta antes), el nombre
-(vacío: «Automatización sin nombre»), la etiqueta «Activa»/«En pausa», el interruptor, **Probar**,
+borrador. La flecha atrás de la barra vuelve a la lista; si hay cambios sin guardar, pregunta antes. Cabecera: el
+nombre (vacío: «Automatización sin nombre»), la etiqueta «Activa»/«En pausa», el interruptor, **Probar**,
 **Ejecutar ahora** y **Guardar** («Guardando…»). Cuatro pestañas:
 
 - **Pasos**: la tarjeta del disparador («Cuando pase esto…»), los pasos en columna, cada uno con su asa

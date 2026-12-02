@@ -629,8 +629,14 @@ Pasos:
      encendiendo dice «Activando…» y no abre nada.
   4. En el móvil, con seis apps o más, se ven las cuatro primeras y «Ver todas las apps», que enseña el
      resto. «Añadir apps», la última, lleva a Apps.
-  5. Para salir de una app, toca «Mis apps» en la barra: la pantalla principal de una app no tiene
-     «Atrás». La hoja empieza por «Inicio», que vuelve al Inicio, y sigue con las apps; tocar una la abre.
+  5. Para salir de una app, la flecha atrás de la barra: está en todas las pantallas salvo el Inicio, también en la
+     pantalla principal de cada app, siempre en el extremo izquierdo de la barra y solo con su icono (su nombre,
+     «Atrás», al pasar por encima y para el lector de pantalla); en la tableta y el móvil, la hamburguesa del menú va
+     a su lado. Vuelve a la pantalla desde la que se bajó; si se llegó de otra forma (un enlace, una recarga, el menú
+     lateral o «Mis apps»), va a la pantalla de la que cuelga: de una ficha, a su lista, y de la pantalla principal
+     de una app, al Inicio. En una pantalla con cambios sin guardar que lo pregunta (el editor de Automatizaciones),
+     la flecha pregunta antes de salir. También sale «Mis apps» en la barra: la hoja empieza por «Inicio», que
+     vuelve al Inicio, y sigue con las apps; tocar una la abre.
      «Inicio» está ahí aunque la lista aún cargue, esté vacía o no se haya podido leer. La hoja cabe siempre en la
      página, con su título y su «×» a la vista, también en el Chrome de una tableta o de un móvil con la barra de
      direcciones y con el tamaño de la interfaz al 120 %; las apps que no caben se desplazan dentro de la hoja.
@@ -639,8 +645,8 @@ Pasos:
      escrito sin guardar pregunta antes «¿Descartar los cambios?»: «Seguir editando», o atrás otra vez, la deja como
      estaba, y «Descartar cambios» la cierra. Esas mismas ventanas hacen la misma pregunta al pulsar «Cancelar»,
      «Cerrar», la «×» o Escape y al tocar fuera, en el móvil y en el ordenador, y sin nada escrito se cierran sin
-     preguntar. Sin nada abierto, en una ficha o un alta hace lo mismo que «Atrás»; en la pantalla principal de una app
-     vuelve al Inicio, también si se llegó a ella por un enlace; y en el Inicio deja la aplicación en segundo plano.
+     preguntar. Sin nada abierto, hace lo mismo que la flecha atrás de la barra (en la pantalla principal de una app,
+     vuelve al Inicio, también si se llegó a ella por un enlace), y en el Inicio deja la aplicación en segundo plano.
 Entra: las apps del menú de la persona (las mismas del botón «Mis apps» de la barra).
 Sale: cuántas veces se abre cada app en este navegador (solo para ordenar).
 Si falla: mientras carga, baldosas grises y «Cargando tus apps…» para el lector de pantalla. Sin apps:

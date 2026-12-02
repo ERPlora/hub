@@ -1,7 +1,7 @@
 // List, detail, «New item» and «Edit item» at 390×844 (phone), 834×1194 (tablet) and
 // 1440×900 (desktop) with no horizontal scroll. The hub's shell is the old hub's:
 // the side menu pinned from 992 px (the topbar's rail toggle) and a drawer below (its hamburger), the ⠿
-// «My apps» sheet in the topbar, and no Back on the list, the root of the app.
+// «My apps» sheet in the topbar, and Back on the list, the root of the app, as on every screen but Home.
 import { type Page, expect, test } from '@playwright/test';
 
 import { A, api, horizontalOverflow, login, MY_APPS_DOOR, record, shot, shown, uniqueName } from './helpers';
@@ -70,7 +70,7 @@ test('390 / 834 / 1440: no horizontal scroll on list, detail, create and edit; t
       expect(measured, `${vp.label} ${screen}`).toBeLessThanOrEqual(0);
     }
     const pinned = vp.width >= 992;
-    expect(chrome, `${vp.label} chrome`).toEqual({ pinnedMenu: pinned, drawerButton: !pinned, railToggle: pinned, back: false, apps: true });
+    expect(chrome, `${vp.label} chrome`).toEqual({ pinnedMenu: pinned, drawerButton: !pinned, railToggle: pinned, back: true, apps: true });
   }
   record('08-viewports', results);
 });
