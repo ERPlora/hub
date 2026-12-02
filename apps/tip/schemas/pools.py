@@ -21,6 +21,7 @@ class PoolDayIn(Closed):
 class PoolShareOut(Schema):
     member_id: UUID
     member_name: str
+    role_name: str = Field(description="Their role in Staff now; empty: none.")
     worked_seconds: int | None = Field(description="Seconds clocked that day; empty: no working day that day.")
     tips: int = Field(description="Their own tips of the day, in cents.", json_schema_extra=MONEY)
     declared: int = Field(description="The cash tips they declared that day, in cents.", json_schema_extra=MONEY)
@@ -35,6 +36,10 @@ class PoolOut(Schema):
     settled: bool = Field(description="Approved: each one's share is fixed.")
     settled_at: datetime | None = Field(description="When it was approved.")
     settled_by: str = Field(description="Who approved it.")
+    paid: bool = Field(
+        description="true: tips of that day are paid out already, so it cannot be reopened (someone of it was paid "
+        "since it was approved) or approved (it is up to the last payout made without split rules)."
+    )
     rows: list[PoolShareOut] = Field(description="Each person's fixed share, by name; none when not approved.")
     tips: int = Field(description="All the day's active tips when approved, in cents.", json_schema_extra=MONEY)
     declared: int = Field(description="All the cash declared that day, in cents.", json_schema_extra=MONEY)

@@ -256,3 +256,34 @@ def test_reopening_and_paying_lock_the_same_people(team):
 def test_a_payout_made_with_rules_does_not_stop_approving_the_days_after(yesterday):
     run("tip.payout.add", {"member_id": str(yesterday["dani"].id), "way": "other"})
     assert settle().settled is True
+
+
+def pool_of(day: dt.date | None = None):
+    return run("tip.pool.get", {"day": (day or business_today()).isoformat()})
+
+
+def test_a_day_up_to_the_last_payout_without_rules_reads_as_paid(team):
+    """Its tips were paid as whoever served's: the screen does not offer to approve it."""
+    assert pool_of().paid is False
+    run("tip.payout.add", {"member_id": str(team["ana"].id), "way": "other"})
+    run("tip.rule.create", EVERYONE)
+    assert (pool_of().settled, pool_of().paid) == (False, True)
+    assert pool_of(business_today() - dt.timedelta(days=1)).paid is True
+    assert pool_of(business_today() + dt.timedelta(days=1)).paid is False
+
+
+def test_an_approved_day_reads_as_paid_once_someone_of_it_is_paid(yesterday, team):
+    """The screen does not offer to reopen it; a payout to someone of another day does not count."""
+    settle()
+    assert (pool_of().paid, pool_of(yesterday["day"]).paid) == (False, False)
+    run("tip.payout.add", {"member_id": str(team["carlos"].id), "way": "other"})
+    assert (pool_of().paid, pool_of(yesterday["day"]).paid) == (True, False)
+
+
+def test_each_fixed_share_says_the_person_s_role(team):
+    run("tip.rule.create", EVERYONE)
+    assert [(row.member_name, row.role_name) for row in settle().rows] == [
+        ("Ana Ruiz", "Waiter"),
+        ("Bea Ruiz", "Waiter"),
+        ("Carlos Ruiz", "Kitchen"),
+    ]

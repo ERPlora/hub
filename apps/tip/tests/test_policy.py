@@ -205,3 +205,16 @@ def test_a_working_day_waiting_for_review_counts_as_there_with_no_hours(team):
     rows = {row.member_name: (row.worked_seconds, row.receives) for row in preview().rows}
     assert rows["Bea Ruiz"] == (0, 450)
     assert rows["Ana Ruiz"] == (4 * HOUR, 450)
+
+
+def test_the_preview_says_when_a_working_day_of_that_day_is_open_or_waiting_for_review(team):
+    """Approving waits until Time clock closes them; without rules Time clock is not read, so nothing is said."""
+    assert preview().open_shifts is False
+    open_one = run("attendance.record.clock_in", {"member_id": str(team["bea"].id)})
+    assert preview().open_shifts is False
+    run("tip.rule.create", {"name": "Everyone", "roles": [{"role": "Waiter"}]})
+    assert preview().open_shifts is True
+    Record.objects.filter(pk=open_one.id).update(status=Record.Status.NEEDS_REVIEW)
+    assert preview().open_shifts is True
+    Record.objects.filter(pk=open_one.id).update(status=Record.Status.CLOSED, clock_out_at=timezone.now())
+    assert preview().open_shifts is False

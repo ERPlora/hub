@@ -57,7 +57,8 @@ def test_each_query_and_its_events():
             "sale.sale.voided",
             "sale.sale.refunded",
         ],
-        "tip.pool.get": POOLS,
+        # Whether someone of the day was paid, which stops approving or reopening it, moves with the payouts.
+        "tip.pool.get": [*POOLS, "tip.payout.paid"],
         # Without split rules each one's own tips are pending; with them, the approved days.
         "tip.payout.due": [*TIPS, *RULES, *POOLS, "tip.payout.paid"],
     }

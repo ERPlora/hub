@@ -15,7 +15,7 @@ from apps.sale.schemas.fields import Cents, Closed
 from apps.staff.schemas.fields import A_ROLE
 from base.schemas.assistant import names
 
-SAY_ROLE = _("Say the role: its id or its name.")
+SAY_ROLE = _("Choose the role.")
 SAY_RULE = _("Say which rule: its id or its name.")
 SOME_POINTS = _("Some role of the pool has to have points.")
 NOTHING_TO_SPLIT = _("Choose the roles of the pool or add a tip-out to another role.")
@@ -204,6 +204,10 @@ class PreviewLineOut(Schema):
 class PreviewOut(Schema):
     day: date
     has_rules: bool = Field(description="false: no rule, each tip is whoever served's.")
+    open_shifts: bool = Field(
+        description="true: a working day of that day is open or waiting for review in Time clock, so it cannot be "
+        "approved yet; only read with rules."
+    )
     rows: list[PreviewLineOut] = Field(description="A line per person with tips, a declaration or a working day, by name.")
     tips: int = Field(description="All the day's active tips, in cents.", json_schema_extra={"money": True})
     declared: int = Field(description="All the day's declared cash tips, in cents.", json_schema_extra={"money": True})
