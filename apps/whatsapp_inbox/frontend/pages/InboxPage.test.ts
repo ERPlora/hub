@@ -168,6 +168,19 @@ describe('InboxPage: the live list', () => {
     expect(s.params(LIST)).toEqual([{ status: 'pending', assigned: 'me', unread: true, sort: 'last_message_at', dir: 'desc', limit: 50, offset: 0 }]);
   });
 
+  it('«Waiting for a reply» is a filter of its own, apart from «Unread»: whom the bell counts, opened or not (WHATSAPP_INBOX-F09)', async () => {
+    const s = await setup();
+    expect(s.prop('filterFields')).toEqual([{ type: 'boolean', key: 'awaiting_reply', label: 'Waiting for a reply' }]);
+    s.table().vm.$emit('filtersChange', { awaiting_reply: 'true' });
+    await flush();
+    await s.reopen();
+    expect(s.params(LIST)).toEqual([{ awaiting_reply: true, sort: 'last_message_at', dir: 'desc', limit: 50, offset: 0 }]);
+    s.table().vm.$emit('filtersChange', { awaiting_reply: 'false', unread: 'true' });
+    await flush();
+    await s.reopen();
+    expect(s.params(LIST)).toEqual([{ unread: true, awaiting_reply: false, sort: 'last_message_at', dir: 'desc', limit: 50, offset: 0 }]);
+  });
+
   it('a search goes to the server from the first page', async () => {
     const s = await setup();
     s.table().vm.$emit('update:search', '600 111');
@@ -358,6 +371,7 @@ describe('InboxPage: the channel notices (WHATSAPP_INBOX-F01, F02, F13)', () => 
     expect(near.find('whatsapp-inbox-upgrade').text()).toBe('Mejorar el plan');
     await s.result(LIST, PAGE);
     expect(s.prop('searchPlaceholder')).toBe('Filtrar contacto o teléfono…');
+    expect(s.prop('filterFields')).toEqual([{ type: 'boolean', key: 'awaiting_reply', label: 'Esperan respuesta' }]);
   });
 });
 
