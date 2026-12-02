@@ -9,10 +9,11 @@
 import { HubIcon } from '@erplora/ui/shell';
 import { computed } from 'vue';
 
-import { useLocale, useT } from '../../composables/useT';
+import { useMoneyText } from '../../composables/useMoneyText';
+import { useT } from '../../composables/useT';
 import { type ChargeBlock, tenderReason } from '../../lib/checkout/blocks';
 import { keypadAmount, type Leg, needsTendered, type TenderMethod } from '../../lib/checkout/tender';
-import { formatMoney, moneyDecimals, useBusinessMoney } from '../../lib/format';
+import { moneyDecimals, useBusinessMoney } from '../../lib/format';
 import type { PaymentMethodOut } from '../../operations/settings';
 import MethodPicker from './MethodPicker.vue';
 import PayKeypad from './PayKeypad.vue';
@@ -44,9 +45,8 @@ const emit = defineEmits<{
 }>();
 
 const t = useT();
-const locale = useLocale();
 const business = useBusinessMoney();
-const money = (cents: number): string => formatMoney(cents, locale.value, business.value);
+const money = useMoneyText();
 
 const cash = computed(() => needsTendered(props.method));
 const typing = computed(() => cash.value || props.splitting);

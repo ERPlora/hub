@@ -12,11 +12,11 @@ import { IonButton, IonFooter, IonSpinner } from '@ionic/vue';
 import { computed, useTemplateRef } from 'vue';
 
 import type { CheckoutFailure } from '../../composables/checkout/useCheckout';
-import { useLocale, useT } from '../../composables/useT';
+import { useMoneyText } from '../../composables/useMoneyText';
+import { useT } from '../../composables/useT';
 import { useNativeAriaDisabled } from '../../lib/ariaDisabled';
 import { type ChargeBlock, tenderReason } from '../../lib/checkout/blocks';
 import { needsTendered, type TenderMethod } from '../../lib/checkout/tender';
-import { formatMoney, useBusinessMoney } from '../../lib/format';
 
 const props = defineProps<{
   /** The server's total of this charge; `undefined` while it loads. */
@@ -54,9 +54,7 @@ const chargeButton = useTemplateRef<{ $el: HTMLElement }>('chargeButton');
 useNativeAriaDisabled(() => chargeButton.value?.$el);
 
 const t = useT();
-const locale = useLocale();
-const business = useBusinessMoney();
-const money = (cents: number): string => formatMoney(cents, locale.value, business.value);
+const money = useMoneyText();
 
 /** The short form, on the button; none keeps «Charge <amount>». */
 const short = computed(() => {

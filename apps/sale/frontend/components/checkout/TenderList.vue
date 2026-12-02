@@ -5,10 +5,10 @@
 // to the keypad to be taken again (a text field inside a list is missed with a finger); ✕ removes it.
 import { HubIcon } from '@erplora/ui/shell';
 
+import { useMoneyText } from '../../composables/useMoneyText';
 import { useLocale, useT } from '../../composables/useT';
 import { methodIcon } from '../../lib/checkout/methods';
 import { addedTo, changeDue, type Leg } from '../../lib/checkout/tender';
-import { formatMoney, useBusinessMoney } from '../../lib/format';
 
 defineProps<{ legs: readonly Leg[] }>();
 
@@ -16,9 +16,8 @@ const emit = defineEmits<{ edit: [id: string]; remove: [id: string] }>();
 
 const t = useT();
 const locale = useLocale();
-const business = useBusinessMoney();
+const money = useMoneyText();
 
-const money = (cents: number): string => formatMoney(cents, locale.value, business.value);
 const named = (leg: Leg) => ({ name: leg.method.display_name, amount: money(leg.amount) });
 const addedWords = (leg: Leg) =>
   t('sale.checkout.added', { amount: money(addedTo(leg)), label: (leg.added?.label ?? '').toLocaleLowerCase(locale.value) });

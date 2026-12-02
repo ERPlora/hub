@@ -15,7 +15,8 @@ import { computed, shallowRef, watch } from 'vue';
 
 import { useLocale, useT } from '../../../sale/frontend/composables/useT';
 import type { Added, StepPart, StepProps } from '../../../sale/frontend/lib/checkout/steps';
-import { formatMoney, useBusinessMoney } from '../../../sale/frontend/lib/format';
+import { useMoneyText } from '../../../sale/frontend/composables/useMoneyText';
+import { useBusinessMoney } from '../../../sale/frontend/lib/format';
 import type { SaleOut } from '../../../sale/frontend/operations/sales';
 import { afterMethod, type Choice, opening, type Rechosen } from '../lib/choice';
 import type { SuggestedTip, SuggestionOut } from '../operations';
@@ -91,7 +92,7 @@ watch(
   { immediate: true },
 );
 
-const money = (cents: number): string => formatMoney(cents, locale.value, business.value);
+const money = useMoneyText();
 const percent = (value: number): string => new Intl.NumberFormat(locale.value, { style: 'percent' }).format(value / 100);
 const pressed = (kind: Choice['kind'], index?: number): 'true' | 'false' =>
   choice.value.kind === kind && (kind !== 'suggestion' || (choice.value as { index: number }).index === index) ? 'true' : 'false';

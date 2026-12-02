@@ -18,13 +18,14 @@ import { useRouter } from 'vue-router';
 import type { CustomerSnapshot } from '../../../../customer/frontend/components/CustomerSearch.vue';
 import { useCheckout } from '../../composables/checkout/useCheckout';
 import { useTender } from '../../composables/checkout/useTender';
+import { useMoneyText } from '../../composables/useMoneyText';
 import { useLocale, useT } from '../../composables/useT';
 import { type ChargeBlock, chargeBlock, shortOfAdded } from '../../lib/checkout/blocks';
 import { chargeableMethods } from '../../lib/checkout/methods';
 import { recipientComplete, recipientFrom, recipientPayload } from '../../lib/checkout/recipient';
 import { type Added, addedAcross, NOTHING_ADDED, stepBlock } from '../../lib/checkout/steps';
 import { recipientIssue } from '../../lib/checkout/taxId';
-import { formatMoney, useBusinessMoney } from '../../lib/format';
+import { useBusinessMoney } from '../../lib/format';
 import type { PreviewIn } from '../../operations/checkout';
 import type { DocumentType } from '../../operations/fields';
 import type { SaleOut } from '../../operations/sales';
@@ -68,7 +69,7 @@ const locale = useLocale();
 const business = useBusinessMoney();
 const router = useRouter();
 const session = useSession();
-const money = (cents: number | null | undefined): string => formatMoney(cents, locale.value, business.value);
+const money = useMoneyText();
 
 // ── What the server says ──────────────────────────────────────────────────────────────────────
 const partial = computed(() => lineIds.value.length > 0);
