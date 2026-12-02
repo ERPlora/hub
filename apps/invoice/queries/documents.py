@@ -1,5 +1,6 @@
 """The printable document: the A4 page of an invoice (``templates/invoice/invoice.html``) in the reader's language, and
-the VeriFactu QR it carries."""
+the VeriFactu QR it carries. The page only paints what it is given, so a quote prints on it too
+(``queries/quote_documents.py``)."""
 
 from decimal import Decimal
 
@@ -7,7 +8,7 @@ from babel.numbers import format_decimal, format_percent
 from django.template.loader import render_to_string
 from django.utils import translation
 from django.utils.formats import date_format
-from django.utils.translation import gettext, pgettext_lazy
+from django.utils.translation import gettext, pgettext, pgettext_lazy
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import AppInactive, Conflict, OperationError
@@ -39,6 +40,42 @@ TAX_REVERSE_CHARGE = _("Reverse charge")
 WITHHOLDING = pgettext_lazy("invoice", "IRPF withholding %(rate)s")
 RECTIFIES_NOTE = _("Rectifies invoice %(number)s. Reason: %(reason)s")
 RECTIFIES_NOTE_NO_REASON = _("Rectifies invoice %(number)s.")
+BILL_TO = _("Bill to")
+
+
+def short_date(day) -> str:
+    return date_format(day, "SHORT_DATE_FORMAT")
+
+
+def payment_facts(invoice: Invoice) -> list[tuple[str, str]]:
+    """What a document and its email say of how it is paid, as ``(label, value)``, in the active language."""
+    facts = []
+    if invoice.due_date:
+        facts.append((pgettext("invoice", "Due date"), short_date(invoice.due_date)))
+    if invoice.payment_method:
+        facts.append((pgettext("invoice", "Payment method"), invoice.payment_method))
+    if iban := printed_iban(invoice.payment_iban):
+        facts.append((gettext("IBAN"), iban))
+    return facts
+
+
+def _facts(invoice: Invoice) -> list[tuple[str, str]]:
+    facts = [(gettext("Date"), short_date(invoice.issue_date))]
+    if invoice.operation_date != invoice.issue_date:
+        facts.append((gettext("Operation date"), short_date(invoice.operation_date)))
+    return facts + payment_facts(invoice)
+
+
+def _bill_to(invoice: Invoice) -> dict | None:
+    if not (invoice.customer_name or invoice.customer_tax_id):
+        return None
+    return {
+        "label": gettext(BILL_TO),
+        "name": invoice.customer_name,
+        "address": invoice.customer_address,
+        "country": invoice.customer_country,
+        "tax_id": invoice.customer_tax_id,
+    }
 
 
 def _money(cents: int | Decimal, currency: str, language: str) -> str:
@@ -138,18 +175,19 @@ def render_document(invoice: Invoice, *, duplicate: bool = False, qr: dict | Non
     lines = list(invoice.lines.all())
     discounted = any(line.discount_amount for line in lines)
     context = {
-        "invoice": invoice,
-        "issuer_vat_number": document_issuer(invoice)["issuer_vat_number"],
+        "number": invoice.number,
+        "kind": invoice.invoice_type,
+        "issuer": {
+            "name": invoice.issuer_name,
+            "address": invoice.issuer_address,
+            "vat_number": document_issuer(invoice)["issuer_vat_number"],
+        },
+        "party": _bill_to(invoice),
+        "facts": _facts(invoice),
         "language": language,
         "title": document_title(invoice),
         "duplicate": duplicate,
         "copy_label": DOC_COPY,
-        "issue_date": date_format(invoice.issue_date, "SHORT_DATE_FORMAT"),
-        "operation_date": date_format(invoice.operation_date, "SHORT_DATE_FORMAT")
-        if invoice.operation_date != invoice.issue_date
-        else "",
-        "due_date": date_format(invoice.due_date, "SHORT_DATE_FORMAT") if invoice.due_date else "",
-        "payment_iban": printed_iban(invoice.payment_iban),
         # RD 1619/2012 art. 6.1.f: the unit price without VAT and the discount apart, the amount its base.
         "discounted": discounted,
         "lines": [

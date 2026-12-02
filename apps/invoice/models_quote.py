@@ -5,7 +5,8 @@ an invoice series and VeriFactu never sees it.
   of the quote (never a sequence). Its prefix and format are the business's choice and may change at any time; a new
   year's counter is born with the latest ones.
 - ``Quote`` keeps the customer's name (and the card it was taken from, if any), its free lines and its money squared;
-  it is changed only while pending. Expired is not a status: a pending quote past its validity reads as expired.
+  it is changed only while pending. Expired is not a status: a pending quote past its validity reads as expired. Once
+  invoiced it keeps the invoice it became: the link lives here because an issued invoice never changes.
 - ``QuoteLine`` is one concept, its money squared (base + tax = total).
 """
 
@@ -80,6 +81,14 @@ class Quote(UUIDModel):
     currency = models.CharField(_("currency"), max_length=3)
     status = models.CharField(
         pgettext_lazy("quote", "status"), max_length=10, choices=Status.choices, default=Status.PENDING
+    )
+    invoice = models.OneToOneField(
+        "invoice.Invoice",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="quote",
+        verbose_name=_("invoice"),
     )
     # When and by whom it was accepted or rejected.
     decided_at = models.DateTimeField(pgettext_lazy("quote", "answered at"), null=True, blank=True)

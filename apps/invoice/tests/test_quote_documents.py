@@ -1,0 +1,126 @@
+"""The PDF of a quote (INVOICE-F33): printed by the real WeasyPrint on the A4 of an invoice, then opened and read as
+whoever receives it does. It calls itself a quote, says its validity and its money, and never says invoice."""
+
+import dataclasses
+
+import pytest
+from live.errors import NotFound, OperationError, PermissionDenied
+
+from apps.invoice.models import Issuer
+from apps.invoice.tests.conftest import A, B, HUB_DB, ctx_for, run
+from apps.invoice.tests.printed import A4, content, fonts_not_embedded, language, qr_urls, sizes, text, title
+from apps.invoice.tests.quoted import WORK, make_quote, stored
+from base import pdf
+from base.models import Hub
+from base.tenancy.context import use_hub
+
+pytestmark = HUB_DB
+
+MATERIALS = {"description": "Materials", "quantity": "2", "unit_price": 1000, "tax_rate": "10"}
+
+
+def downloaded(quote, ctx=None):
+    return run("invoice.quote.pdf", {"number": quote.number}, ctx)
+
+
+def on_paper(out) -> str:
+    """The words of the file, one space between them."""
+    return " ".join(text(out).split())
+
+
+def test_it_is_an_a4_pdf_called_as_the_quote(issuer):
+    quote = make_quote()
+
+    out = downloaded(quote)
+
+    assert (out.filename, out.content_type) == (f"{quote.number}.pdf", "application/pdf")
+    assert content(out).startswith(b"%PDF-")
+    assert (sizes(out), qr_urls(out), fonts_not_embedded(out)) == ([A4], [], 0)
+
+
+@pytest.mark.parametrize(("language_", "called"), [("en", "Quote"), ("es", "Presupuesto")])
+def test_it_says_its_title_and_its_language_to_whoever_reads_it_aloud(issuer, language_, called):
+    quote = make_quote()
+
+    out = downloaded(quote, ctx_for(language=language_))
+
+    assert (title(out), language(out)) == (f"{called} {quote.number}", language_)
+
+
+@pytest.mark.parametrize(
+    ("language_", "said", "never"),
+    [
+        ("en", ["quote", "valid until", "customer", "968.00"], "invoice"),
+        ("es", ["presupuesto", "válido hasta", "cliente", "968,00"], "factura"),
+    ],
+)
+def test_it_says_quote_its_validity_and_its_money_and_never_invoice(issuer, language_, said, never):
+    quote = make_quote(notes="Materials not included.", valid_until="2999-12-31")
+
+    paper = on_paper(downloaded(quote, ctx_for(language=language_))).casefold()
+
+    for words_ in [*said, quote.number.casefold(), "reformas lema", "hours of work", "materials not included.", "2999"]:
+        assert words_ in paper, words_
+    assert never not in paper
+
+
+def test_its_lines_and_its_tax_by_rate_add_up_to_its_total(issuer):
+    quote = make_quote(lines=[WORK, MATERIALS])
+
+    paper = on_paper(downloaded(quote))
+
+    # 800 € at 21 % and 20 € at 10 %: 168 € and 2 € of tax, 990 € in all.
+    for printed in ("Hours of work", "Materials", "VAT 21% (€800.00) €168.00", "VAT 10% (€20.00) €2.00"):
+        assert printed in paper, printed
+    assert "Tax base €820.00" in paper and "TOTAL €990.00" in paper
+
+
+def test_the_business_on_top_is_its_issuer(issuer):
+    paper = on_paper(downloaded(make_quote()))
+
+    assert "Peluquería Ana SL" in paper and "B12345674" in paper and "Calle Mayor 1" in paper
+
+
+def test_without_an_issuer_the_business_goes_by_its_name(db):
+    Hub.objects.filter(slug=A.key).update(name="Bar Manolo")
+    quote = make_quote()
+    assert not Issuer.objects.exists()
+
+    assert "Bar Manolo" in on_paper(downloaded(quote))
+
+
+def test_it_changes_nothing_of_the_quote(issuer):
+    quote = make_quote()
+    before = stored(quote).updated_at
+
+    downloaded(quote)
+
+    assert (stored(quote).updated_at, stored(quote).status) == (before, "pending")
+
+
+def test_without_permission_to_see_quotes_there_is_no_pdf(issuer):
+    quote = make_quote()
+    admin = ctx_for()
+
+    with pytest.raises(PermissionDenied):
+        downloaded(quote, dataclasses.replace(admin, permissions=admin.permissions - {"invoice.view_quote"}))
+
+
+def test_the_quote_of_another_business_does_not_exist(issuer, hub_b):
+    quote = make_quote()
+
+    with use_hub(hub_b), pytest.raises(NotFound):
+        downloaded(quote, ctx_for(scope=B))
+
+
+def test_without_the_libraries_that_print_it_says_so(issuer, monkeypatch):
+    quote = make_quote()
+
+    def missing():
+        raise OSError("cannot load library 'libpango-1.0-0'")
+
+    monkeypatch.setattr(pdf, "_weasyprint", missing)
+
+    with pytest.raises(OperationError) as refused:
+        downloaded(quote)
+    assert (refused.value.status, refused.value.code) == (503, "invoice.pdf_unavailable")

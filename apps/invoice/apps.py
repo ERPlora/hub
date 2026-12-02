@@ -61,7 +61,7 @@ class InvoiceConfig(LiveAppConfig):
         "invoice.manage_issuer": _("Set up the issuer"),
         "invoice.public": _("Request the full invoice of a receipt on the public page"),
         "invoice.view_quote": _("View quotes"),
-        "invoice.add_quote": _("Make, change, accept and reject quotes"),
+        "invoice.add_quote": _("Make, change, accept, reject and email quotes"),
     }
     # The page base's public door serves without a session at /p/<slug>/invoice/<code> (INVOICE-F04): whoever opens
     # it holds ``invoice.public`` and nothing else.

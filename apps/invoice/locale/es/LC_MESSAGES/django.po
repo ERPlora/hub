@@ -1339,8 +1339,8 @@ msgstr "Ese IBAN no es válido."
 msgid "View quotes"
 msgstr "Ver los presupuestos"
 
-msgid "Make, change, accept and reject quotes"
-msgstr "Hacer, cambiar, aceptar y rechazar presupuestos"
+msgid "Make, change, accept, reject and email quotes"
+msgstr "Hacer, cambiar, aceptar, rechazar y enviar por correo presupuestos"
 
 msgid "quote numbering"
 msgstr "numeración de presupuestos"
@@ -1418,3 +1418,23 @@ msgstr "El número %(number)s ya existe: cambia el formato de la numeración de 
 
 msgid "The numbers would not fit in 60 characters: shorten the prefix or the format."
 msgstr "Los números no cabrían en 60 caracteres: acorta el prefijo o el formato."
+
+#: queries/quote_documents.py
+msgid "Quote"
+msgstr "Presupuesto"
+
+#: queries/quote_documents.py
+msgid "Valid until"
+msgstr "Válido hasta"
+
+#: queries/quote_documents.py
+msgid "Customer"
+msgstr "Cliente"
+
+#: services/quote_conversion.py
+msgid "Only an accepted quote is turned into an invoice. Nothing was issued."
+msgstr "Solo se convierte en factura un presupuesto aceptado. No se ha emitido nada."
+
+#: services/emails.py
+msgid "Enter the email to send the quote to."
+msgstr "Escribe el correo al que enviar el presupuesto."

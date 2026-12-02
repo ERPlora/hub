@@ -144,6 +144,13 @@ class DocumentAmountsOut(Schema):
     currency_decimals: int = Field(description="The decimals of its currency (2 in EUR, 0 in JPY): its amounts' minor unit.")
 
 
+class DocumentLinkOut(Schema):
+    """Another document this one is linked with: an invoice's quote, a quote's invoice."""
+
+    id: UUID
+    number: str
+
+
 class Page(Schema, Generic[T]):
     rows: list[T] = Field(description="The rows of this page.")
     total: int = Field(description="Rows that match, in every page.")

@@ -20,12 +20,14 @@ from apps.invoice.schemas.fields import (
     SEARCH,
     Direction,
     DocumentAmountsOut,
+    DocumentLinkOut,
     Page,
     PageIn,
     _blank_to_none,
     _refused,
     _text,
 )
+from apps.invoice.schemas.invoices import ManualTermsIn
 from base.schemas.assistant import IN_OWN_WORDS, names
 
 NAME_REQUIRED = _("Enter the customer's name or choose their card.")
@@ -127,6 +129,11 @@ class QuoteDecisionIn(QuoteRefIn):
     """A pending quote the customer answered."""
 
 
+class QuoteConvertIn(QuoteRefIn, ManualTermsIn):
+    """An accepted quote and what its invoice needs that the quote does not say; the customer, the lines and the notes
+    are the quote's unless the customer is sent."""
+
+
 class QuoteListIn(PageIn):
     """The quotes, newest first unless sorted otherwise."""
 
@@ -174,6 +181,7 @@ class QuoteOut(QuoteRowOut):
     decided_by: str = Field(description="Who accepted or rejected it.")
     created_at: dt.datetime
     created_by: str
+    invoice: DocumentLinkOut | None = Field(description="The invoice it became once invoiced; none until then.")
 
 
 QuotePage = Page[QuoteRowOut]
