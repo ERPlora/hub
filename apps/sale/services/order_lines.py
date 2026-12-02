@@ -9,7 +9,7 @@ from live.errors import Conflict
 from live.operations import AI, operation
 from live.outbox import record_event
 
-from apps.sale import events
+from apps.sale import assistant_lines, events
 from apps.sale.models.orders import Order, OrderLine
 from apps.sale.queries.business import authoriser
 from apps.sale.queries.departments import hold_departments
@@ -170,13 +170,14 @@ def add_service_line(ctx: OperationContext, data: OrderAddServiceLineIn) -> dict
     input=OrderAddComboLineIn,
     output=OrderOut,
     expose_api=True,
-    ai=AI(
-        description="Add a menu of Menus (by id or name) to an open check with the dishes picked in each course "
+    # A dict, not AI(...): AI has no ``items``, who says each line on the card (base.assistant.card_items).
+    ai={
+        "description": "Add a menu of Menus (by id or name) to an open check with the dishes picked in each course "
         "(«menu of the day with lentils, hake and flan»). Find a check the person names with "
         "sale.order.list(search=...); never ask them for order_id. Menus checks the courses and prices it: its closed "
         "price plus the supplements, frozen on the line; the kitchen receives its dishes.",
-        risk="normal",
-        asks={
+        "risk": "normal",
+        "asks": {
             "en": (
                 "add a menu of the day with lentils, hake and flan",
                 "add two lunch menus to table 3",
@@ -186,7 +187,8 @@ def add_service_line(ctx: OperationContext, data: OrderAddServiceLineIn) -> dict
                 "añade dos menús a la mesa 3",
             ),
         },
-    ),
+        "items": assistant_lines.DISHES,
+    },
 )
 def add_combo_line(ctx: OperationContext, data: OrderAddComboLineIn) -> dict:
     find_order(data.order_id)

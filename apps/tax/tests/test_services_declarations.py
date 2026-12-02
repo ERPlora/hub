@@ -5,6 +5,7 @@ from live.errors import PermissionDenied
 from live.models import OutboxEvent
 from live.operations import get
 
+from apps.tax import assistant_card
 from apps.tax.models import TaxAlias, TaxCategory, TaxRule
 from apps.tax.schemas.aliases import AliasIn, AliasOut
 from apps.tax.schemas.categories import CategoryIn, CategoryOut
@@ -40,10 +41,14 @@ def test_declarations(name, input, output, expose_api, risk):
         output,
         expose_api,
     )
-    # asks: what a person says to ask for it; does: what its name does not say (a rule created sets a rate).
+    # asks: what a person says to ask for it; does: what its name does not say (a rule created sets a rate); items:
+    # who says each rule of a batch on the card.
     does = {"does"} if name == "tax.rule.create" else set()
+    items = {"items"} if name == "tax.rule.bulk_create" else set()
     assert op.ai["description"].strip() and op.ai["risk"] == risk
-    assert set(op.ai) == {"asks", "description", "risk"} | does
+    assert set(op.ai) == {"asks", "description", "risk"} | does | items
+    if items:
+        assert op.ai["items"] == {"rules": assistant_card.rules}
 
 
 # Permissions
