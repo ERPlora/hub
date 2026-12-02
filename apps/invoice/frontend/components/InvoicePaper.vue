@@ -16,7 +16,7 @@ import { formatDate, formatMoney, formatPercent, formatQuantity, formatUnitPrice
 import { documentNote, taxRows } from '../lib/invoice';
 import { withholdingOf } from '../lib/withholding';
 import type { InvoiceOut } from '../operations/invoices';
-import './InvoicePaper.css';
+import '../../../../base/frontend/lib/print-no-page-margin.css';
 
 const props = withDefaults(
   defineProps<{

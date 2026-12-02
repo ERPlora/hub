@@ -7,7 +7,7 @@ import { type Browser, expect, type Page, test } from '@playwright/test';
 import { A, HUB_DIR, psql } from './helpers';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { cleanInvoices, deliver, ensureIssuer, FLOW_VIEWPORTS, flowShots, snapshotSeries } from './invoice-helpers';
-import { paperPage } from './paper-page';
+import { printedPageMargin } from './print-page-margin';
 import { chargeByApi, cleanSales, type SaleOut, stamp } from './sale-helpers';
 import { noHorizontalScroll, ownerPage } from './service-helpers';
 
@@ -112,7 +112,7 @@ test('a customer asks for the full invoice and reopens the same one', async ({ b
     await expect.poll(() => page.evaluate(() => (window as unknown as { __printed: number }).__printed)).toBe(1);
     const printed = page.locator('body.ep-printing > .ep-print-root [data-testid=invoice-paper]');
     await expect(printed).toContainText('Ana López');
-    expect(await paperPage(printed)).toEqual({ name: 'invoice-paper', margin: '0px' });
+    expect(await printedPageMargin(page)).toBe('0px');
 
     await page.reload();
     await expect(page.locator('[data-testid=invoice-public-already]')).toContainText('Ya pediste esta factura.');

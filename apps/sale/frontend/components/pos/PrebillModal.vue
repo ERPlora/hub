@@ -24,6 +24,7 @@ import { formatMoney, quantityWithUnit, useBusinessMoney } from '../../lib/forma
 import { printRefusal, withReason } from '../../../../../base/frontend/lib/print-paper';
 import { printPaper } from '../../../../../base/frontend/lib/print';
 import type { OrderLineOut, OrderOut } from '../../operations/orders';
+import '../../../../../base/frontend/lib/print-no-page-margin.css';
 
 const props = defineProps<{ order: OrderOut; customerName: string | null }>();
 const open = defineModel<boolean>('open', { default: false });
@@ -272,12 +273,7 @@ async function queued(): Promise<boolean> {
   text-align: center;
   color: var(--ion-color-medium, #8b897f);
 }
-/* Printed in a browser, the bill fills the sheet: no margin of the browser's around it. */
-@page sale-bill {
-  margin: 0;
-}
 .pos-bill {
-  page: sale-bill;
   max-width: 22rem;
   margin: 0 auto;
   padding: 1rem;

@@ -25,6 +25,7 @@ import { formatMoney, moneyOf, quantityWithUnit } from '../../lib/format';
 import type { LetterheadOut, SaleOut } from '../../operations/sales';
 import type { SettingsOut } from '../../operations/settings';
 import type { FiscalRecord } from './FiscalRecordFollower.vue';
+import '../../../../../base/frontend/lib/print-no-page-margin.css';
 
 const props = withDefaults(
   defineProps<{
@@ -377,15 +378,9 @@ const footer = computed(() =>
 </template>
 
 <style scoped>
-/* Printed in a browser, the receipt fills the sheet: no margin of the browser's around it. */
-@page sale-receipt {
-  margin: 0;
-}
-
 /* The old `ok-receipt`: thermal paper (80 mm), black on white whatever the theme, monospace with
    tabular figures so the amounts line up. */
 .sale-receipt {
-  page: sale-receipt;
   box-sizing: border-box;
   width: 80mm;
   max-width: 100%;

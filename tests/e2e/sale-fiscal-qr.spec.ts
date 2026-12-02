@@ -10,7 +10,7 @@ import { rowAction } from './service-helpers';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { ensureIssuer, snapshotSeries } from './invoice-helpers';
 import { chargeByApi, cleanSales, drawerOff, restoreDrawer, shots, stamp } from './sale-helpers';
-import { paperPage } from './paper-page';
+import { printedPageMargin } from './print-page-margin';
 import { numberRow } from './sale-receipt';
 
 const RUN = stamp();
@@ -147,7 +147,7 @@ test('SALE-F29 (hub#695): the ticket number never splits — whole on one line, 
     await page.emulateMedia({ media: 'print' });
     const printed = page.locator('body.ep-printing > .ep-print-root [data-testid=sale-receipt]');
     await expect(printed).toBeVisible();
-    expect(await paperPage(printed), `${language} on paper: the whole sheet, no margin of the browser's`).toEqual({ name: 'sale-receipt', margin: '0px' });
+    expect(await printedPageMargin(page), `${language} on paper: the whole sheet, no margin of the browser's`).toBe('0px');
     const row = await numberRow(printed);
     expect(row.numberLines, `${language} on paper: «${sale.invoice_number}» on one line`).toBe(1);
     expect(row.dateLines, `${language} on paper: the date and time on one line`).toBe(1);

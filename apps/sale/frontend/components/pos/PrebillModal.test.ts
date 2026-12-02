@@ -219,10 +219,8 @@ describe('PrebillModal', () => {
     expect(toastError).not.toHaveBeenCalled();
   });
 
-  it('printed in a browser, the bill lays out on a page of its own with no margin', () => {
-    const css = source.replace(/\s+/g, ' ');
-    expect(css).toMatch(/@page sale-bill \{ margin: 0;? \}/);
-    expect(css).toMatch(/\.pos-bill \{[^}]*page: sale-bill;/);
+  it('printed in a browser, the bill fills the sheet: it brings the stylesheet that takes the page margin away', () => {
+    expect(source).toMatch(/import '(\.\.\/)+base\/frontend\/lib\/print-no-page-margin\.css';/);
   });
 
   it('a paper the device did not print notes nothing; a note that does not arrive says nothing', async () => {

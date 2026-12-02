@@ -16,7 +16,7 @@ import { A, api, login, shot, shown } from './helpers';
 import { cleanUp as cleanCustomers } from './customer-helpers';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { cleanInvoices, deliver, ensureIssuer, flowShots, invoiceOf, snapshotSeries } from './invoice-helpers';
-import { paperPage } from './paper-page';
+import { printedPageMargin } from './print-page-margin';
 import { chargeByApi, cleanSales, newestSaleOf, stamp } from './sale-helpers';
 
 const RUN = stamp();
@@ -150,9 +150,8 @@ test('INVOICE-F02 and F18: a sale charged as an invoice at the till is a full in
   // The screen's paper carries the record's QR, in the AEAT's words: never without it.
   expect(printed[0]).toContain('QR tributario:');
   expect(printed[0]).toContain('VERI*FACTU');
-  // On paper it fills the sheet, with no margin of the browser's (the copy stays there until afterprint).
-  const copy = page.locator('body.ep-printing > .ep-print-root [data-testid=invoice-paper]');
-  expect(await paperPage(copy)).toEqual({ name: 'invoice-paper', margin: '0px' });
+  // On paper it fills the sheet, with no margin of the browser's.
+  expect(await printedPageMargin(page)).toBe('0px');
   await flowShots(page, 'INVOICE-F18', async (p) => {
     await expect(shown(p).locator('[data-testid=invoice-detail-print]')).toBeVisible();
   });
