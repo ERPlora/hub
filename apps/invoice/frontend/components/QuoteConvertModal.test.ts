@@ -5,7 +5,7 @@ import { toastError, toastSuccess } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
-import { CustomerSearchStub, RECIPIENT, SeriesSelectStub } from '../__tests__/invoice-create';
+import { CustomerSearchStub, RECIPIENT, SeriesSelectStub, seriesPicker } from '../__tests__/invoice-create';
 import { click, flush, mountInvoice, OWNER } from '../__tests__/mount-invoice';
 import { QUOTE } from '../__tests__/quote';
 import type { QuoteOut } from '../operations/quotes';
@@ -31,12 +31,7 @@ async function setup(options: { quote?: QuoteOut; card?: [number, unknown]; sess
   });
   await m.live();
   await flush();
-  const series = () => m.wrapper.findComponent(SeriesSelectStub);
-  async function choose(code: string, type: string) {
-    series().vm.$emit('update:modelValue', code);
-    series().vm.$emit('update:invoiceType', type);
-    await m.wrapper.vm.$nextTick();
-  }
+  const choose = seriesPicker(m);
   const recipient = () => m.wrapper.findComponent(RecipientFields);
   const submit = () => m.inDoc('quote-convert-submit') as HTMLElement & { disabled: boolean };
   return { ...m, choose, recipient, submit };

@@ -1,11 +1,11 @@
 <script setup lang="ts">
 // The body of a manual invoice's window, the same in «New manual invoice» (INVOICE-F03) and «Convert into invoice»
 // (INVOICE-F35): its terms (`useInvoiceTerms`: the series, the two dates, the payment details, the recipient and, except
-// on a ticket, the withholding) around the notes and the lines, which only the window that types them has.
+// on a ticket, the withholding) around the notes and the lines, which only the window that types them has: those, with
+// the tax of the lines, go straight to `DocumentFormFields`.
 import type { InvoiceTerms } from '../composables/useInvoiceTerms';
 import DocumentFormFields from './DocumentFormFields.vue';
 import InvoiceDateFields from './InvoiceDateFields.vue';
-import type { DraftLine } from './lines';
 import PaymentDetailsFields from './PaymentDetailsFields.vue';
 import RecipientFields from './RecipientFields.vue';
 import SeriesSelect from './SeriesSelect.vue';
@@ -17,26 +17,17 @@ const props = withDefaults(
     testid: string;
     terms: InvoiceTerms;
     fieldErrors?: Readonly<Record<string, string>>;
-    tax?: string;
-    defaultRate?: string;
   }>(),
-  { fieldErrors: () => ({}), tax: undefined, defaultRate: '' },
+  { fieldErrors: () => ({}) },
 );
-
-const notes = defineModel<string>('notes');
-const lines = defineModel<DraftLine[]>('lines');
 
 const { seriesCode, invoiceType, issueDate, dueDate, paymentMethod, paymentIban, recipient, withholding, today, full } = props.terms;
 </script>
 
 <template>
   <DocumentFormFields
-    v-model:notes="notes"
-    v-model:lines="lines"
     :testid="testid"
     :field-errors="fieldErrors"
-    :tax="tax"
-    :default-rate="defaultRate"
   >
     <template #head>
       <SeriesSelect

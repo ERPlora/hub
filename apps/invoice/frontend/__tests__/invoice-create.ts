@@ -8,7 +8,7 @@ import InvoiceCreateModal from '../components/InvoiceCreateModal.vue';
 import InvoiceLinesEditor from '../components/InvoiceLinesEditor.vue';
 import RecipientFields from '../components/RecipientFields.vue';
 import type { Recipient } from '../lib/recipient';
-import { business, click, mountInvoice } from './mount-invoice';
+import { business, click, type MountedInvoice, mountInvoice } from './mount-invoice';
 
 /** The series select, as a stub the test drives (its own test follows the live list). */
 export const SeriesSelectStub = defineComponent({
@@ -18,6 +18,16 @@ export const SeriesSelectStub = defineComponent({
   setup: () => () => h('div', { 'data-testid': 'series-select-stub' }),
 });
 export const CustomerSearchStub = defineComponent({ name: 'CustomerSearch', setup: () => () => h('div') });
+
+/** Picks the series `code`, whose documents are of `type`, in the window's series select (a stub). */
+export function seriesPicker(m: MountedInvoice) {
+  return async (code: string, type: string): Promise<void> => {
+    const series = m.wrapper.findComponent(SeriesSelectStub);
+    series.vm.$emit('update:modelValue', code);
+    series.vm.$emit('update:invoiceType', type);
+    await m.wrapper.vm.$nextTick();
+  };
+}
 
 export const DEFAULTS = 'invoice.invoice.line_defaults';
 export const SETTINGS = 'tax.settings.get';
@@ -35,12 +45,7 @@ export async function setup(locale: 'en' | 'es' = 'en', company: Partial<Busines
     locale,
     stubs: { SeriesSelect: SeriesSelectStub, CustomerSearch: CustomerSearchStub },
   });
-  const series = () => m.wrapper.findComponent(SeriesSelectStub);
-  async function choose(code: string, type: string) {
-    series().vm.$emit('update:modelValue', code);
-    series().vm.$emit('update:invoiceType', type);
-    await m.wrapper.vm.$nextTick();
-  }
+  const choose = seriesPicker(m);
   async function recipient(value = RECIPIENT) {
     m.wrapper.findComponent(RecipientFields).vm.$emit('update:modelValue', value);
     await m.wrapper.vm.$nextTick();
