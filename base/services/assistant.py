@@ -53,6 +53,7 @@ def _assistant_screens(ctx: OperationContext, apps: dict) -> dict[str, str]:
             "/apps": pgettext("base", "Apps"),
             "/settings": pgettext("base", "Settings"),
             "/profile": pgettext("base", "My profile"),
+            "/support": pgettext("base", "Support"),
         }
         if ctx.has(ADMINISTER_HUB):
             screens["/system"] = pgettext("base", "System")

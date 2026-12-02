@@ -76,9 +76,6 @@ const members = computed(() => new Intl.NumberFormat(locale.value).format(role.v
     />
     <template v-else-if="role">
       <section class="settings-card">
-        <p class="settings-card__intro">
-          {{ t(role.origin === 'own' ? 'base.role.introOwn' : 'base.role.intro') }}
-        </p>
         <p
           class="settings-card__note"
           data-testid="role-members"

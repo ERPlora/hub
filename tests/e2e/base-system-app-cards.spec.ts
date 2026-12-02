@@ -38,12 +38,9 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
       await page.reload();
       await saveSessionForTheSweep(context);
 
-      // The card, below what the business uses: who prints, and the way to Printing.
+      // The card, below what the business uses, and the way to Printing.
       await expect(testid(page, 'tab-usage')).toHaveClass(/segment-button-checked/);
       await expect(testid(page, 'printing-system-card-title')).toHaveText('Your printer');
-      await expect(testid(page, 'printing-system-card-intro')).toHaveText(
-        'Receipts, kitchen orders and labels are printed by the ERPlora app on the device next to the printer.',
-      );
       // In a browser, the ERPlora app of each system erplora.com publishes, its door on the stack's SaaS, in a new tab.
       for (const platform of ['windows', 'linux', 'android']) {
         await expect(download(page, platform)).toHaveJSProperty('href', `${STACK.saas}/app/download/${platform}/`);

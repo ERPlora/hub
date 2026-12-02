@@ -284,7 +284,6 @@
     },
     "series": {
       "title": "Series de numeración",
-      "intro": "Cada serie define el prefijo, el formato y el contador de la numeración de un tipo de factura y un año (PREFIJO-AAAA-NNNNNN). El código, el tipo, el año y el contador no cambian nunca; el prefijo, el formato y el siguiente número, solo hasta que la serie emite su primera factura.",
       "search": "Buscar código, nombre…",
       "columns": {
         "code": "Código",
@@ -336,7 +335,6 @@
     },
     "issuer": {
       "title": "Emisor",
-      "intro": "La identidad fiscal del negocio: sale como emisor en cada factura que se emita desde ahora.",
       "missing": "Sin el emisor no se puede emitir ninguna factura.",
       "fromSaas": "Datos recibidos de tu cuenta de ERPlora el {date}.",
       "readOnly": "Puedes consultar el emisor pero no cambiarlo.",
@@ -358,7 +356,6 @@
     },
     "payment": {
       "title": "Datos de cobro",
-      "intro": "Cómo te paga un cliente una factura hecha a mano. Cada factura nueva los trae puestos y en ella se pueden cambiar o quitar.",
       "method": "Forma de pago",
       "iban": "IBAN",
       "saved": "Datos de cobro guardados.",

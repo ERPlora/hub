@@ -371,7 +371,6 @@
       "canSend": "This business can send.",
       "cannotSend": "It cannot send yet:",
       "declaration": "Responsible declaration",
-      "declarationDesc": "The declaration ERPlora signs for the version of the system you are running, and the identifying data every record carries.",
       "declarationRead": "Read the signed declaration",
       "declarationVersion": "Declaration version",
       "identity": "Identifying data of this system",

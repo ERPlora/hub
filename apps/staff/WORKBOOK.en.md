@@ -170,9 +170,9 @@ name, role, production or commission. On a phone, one card per person. It update
 charged, voided or refunded and when a record changes.
 
 ### Settings
-<!-- from WORKBOOK.md sha256:59f2453475ad -->
-"Default working day", with "A new schedule proposes this working day from Monday to Friday, with the
-break in the middle of the day.": "Working day starts (HH:MM)", "Working day ends (HH:MM)", "Break
+<!-- from WORKBOOK.md sha256:fc71cca964e9 -->
+"Default working day", the one a new schedule proposes from Monday to Friday, with the break in the middle
+of the day: "Working day starts (HH:MM)", "Working day ends (HH:MM)", "Break
 duration (minutes)" and **Save**. While the business has never saved, the proposed values show.
 
 ## States of each screen

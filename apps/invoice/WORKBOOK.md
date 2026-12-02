@@ -271,9 +271,7 @@ por el que va. Se crean solas con tu primera venta: crea o cambia una solo si qu
 seguir la numeración que traías de otro sistema. Solo la ve quien lleva las series.
 
 #### Detalle
-Menú **Facturación → Series** (solo con permiso de llevar las series). La entrada «Cada serie define
-el prefijo, el formato y el contador de la numeración de un tipo de factura y un año…» y una tabla con
-«Código», «Nombre», «Tipo», «Año», «Prefijo», «Formato» (vacío se lee `PREFIJO-AAAA-NNNNNN`), «Nº
+Menú **Facturación → Series** (solo con permiso de llevar las series). Una tabla con «Código», «Nombre», «Tipo», «Año», «Prefijo», «Formato» (vacío se lee `PREFIJO-AAAA-NNNNNN`), «Nº
 actual», «Activa» y «Predet.»; buscador «Buscar código, nombre…». Por debajo de 1280 px abre en
 tarjetas. **+** abre «Nueva serie de numeración»; «Editar» (o pulsar la fila) abre «Editar serie
 {código}» (INVOICE-F12, INVOICE-F13). Sin emisor, lo dice el mismo aviso «Todavía no puedes facturar» de la
@@ -295,8 +293,7 @@ prefijo.» debajo; y «Guardar». Arriba, si aún no está completo, «Sin el em
 ninguna factura.»; si lo mandó la cuenta de ERPlora, «Datos recibidos de tu cuenta de ERPlora el
 {fecha}.». Solo lo cambian el propietario y el administrador; el resto lo ve sin poder editar.
 
-Debajo, «Datos de cobro», con «Cómo te paga un cliente una factura hecha a mano. Cada factura nueva los trae puestos y en
-ella se pueden cambiar o quitar.», la «Forma de pago» (un texto corto, como «Transferencia bancaria»), el «IBAN» y su
+Debajo, «Datos de cobro», con la «Forma de pago» (un texto corto, como «Transferencia bancaria»), el «IBAN» y su
 propio «Guardar», apagado mientras no hay cambios; al guardar, «Datos de cobro guardados.» (INVOICE-F27).
 
 ## Estados de cada pantalla
@@ -1643,6 +1640,10 @@ permisos, hacer presupuestos y emitir (`invoice.add_quote` e `invoice.add_invoic
   `--execute` para ver lo que hará). Su emisor es solo el de su BD: ningún otro negocio lo ve. Una fila que ya existe
   nunca se hace otra vez, se llame como se llame, y solo `--rename` le pone el nombre `PLATFORM_HUB_SLUG` (los pasos, en
   el `README.md` del Hub, «Registro de hubs y `/internal`»).
+- **Las apps del hub de plataforma**: empieza con todas las de la tienda encendidas y su propietario apaga en Apps las
+  que no usa, como cualquier negocio; Facturación, VeriFactu y lo que necesitan siguen siempre encendidas y no se pueden desactivar, así
+  que las facturas de ERPlora se emiten siempre (`base.activation.platform_states`; test
+  `tests/test_platform_apps_chosen.py`).
 
 - Anatomía completa: `apps.py`, `models.py` (`InvoiceSeries`, `Issuer`, `Invoice`, `InvoiceLine`),
   `migrations/`, `schemas/` (`platform.py`, el cuerpo que manda el SaaS al hub de plataforma;

@@ -198,9 +198,6 @@ async function toggleService(event: Event, id: string, online: boolean): Promise
         <h3 class="ob-settings__section">
           {{ $t('online_booking.settings.sections.rules') }}
         </h3>
-        <p class="ob-settings__help">
-          {{ $t('online_booking.settings.sections.rulesHelp') }}
-        </p>
         <SettingsNumberField
           v-for="field in RULE_NUMBERS"
           :key="field"

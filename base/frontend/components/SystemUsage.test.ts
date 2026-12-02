@@ -149,7 +149,7 @@ describe('SystemUsage', () => {
 
     const top = await open(figures({ connections: TOP_PLAN, files: { ...FIGURES.files, limit: null, percent: null, status: null } }), { locale: 'es', assistant: { ...MESSAGES, limit: 0, used: 0 } });
     expect(top.part('verdict').text()).toContain('No hace falta que amplíes: ya tienes la capacidad máxima, pero a veces se queda corta.');
-    expect(top.row('capacity').text()).toContain('Ya tienes la capacidad máxima: cuéntanoslo en «Reportar un problema».');
+    expect(top.row('capacity').text()).toContain('Ya tienes la capacidad máxima: cuéntanoslo en «Soporte».');
     expect(top.row('files').text()).toContain('2 GB · Sin límite');
     expect(top.row('assistant').text()).toContain('Tu plan no incluye asistente');
     top.wrapper.unmount();

@@ -46,9 +46,6 @@ describe('SettingsPage (STAFF-F22)', () => {
     await s.result('staff.settings.get', PROPOSED);
     expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Staff');
     expect(s.find('staff-settings-workday').text()).toContain('Default working day');
-    expect(s.find('staff-settings-workday-intro').text()).toBe(
-      'A new schedule proposes this working day from Monday to Friday, with the break in the middle of the day.',
-    );
     // The hours are picked in the app's time wheel, and always hold one: no Clear.
     const hours = ['default_work_start', 'default_work_end'];
     expect(hours.map((name) => [s.field(name).label, picked(s.field(name)), s.field(name).readonly, s.field(name).required, s.field(name).helperText])).toEqual([
@@ -215,13 +212,11 @@ describe('SettingsPage (STAFF-F22)', () => {
     await s.result('staff.settings.get', PROPOSED);
     expect([
       s.find('staff-settings-workday').text(),
-      s.find('staff-settings-workday-intro').text(),
       s.field('default_work_start').label,
       s.field('default_break_duration').helperText,
       s.save().textContent?.trim(),
     ]).toEqual([
       'Jornada por defecto',
-      'Un horario nuevo propone esta jornada de lunes a viernes, con el descanso en mitad del día.',
       'Inicio de jornada (HH:MM)',
       'De 0 (sin descanso) a 480 minutos, más corto que la jornada.',
       'Guardar',

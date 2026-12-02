@@ -55,7 +55,6 @@ def _weigh(files: list[SupportFileIn]) -> None:
     input=SupportSendIn,
     output=SupportMessageOut,
     ai=AI(
-        # base.assistant.tools.NOT_FROM_CHAT keeps it out of the chat while its answers have no screen in the hub.
         description=(
             "Writes to ERPlora's support team in the person's conversation with it: what they ask or the problem they "
             "describe, in their own words. Their account, this business, the screen and the browser go with it. Support "

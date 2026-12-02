@@ -8,7 +8,7 @@ from the same menu, gives their name, their phone and when they will come, and t
 accept it. It is paid on pickup, at the POS.
 
 ### In detail
-<!-- from WORKBOOK.md sha256:38b8fc1f1a61 -->
+<!-- from WORKBOOK.md sha256:f98e82ab668f -->
 
 - **Every table has its own QR**, with a code nobody can guess. The QR is printed once and left on the table; it does
   not expire or change on its own.
@@ -22,8 +22,9 @@ accept it. It is paid on pickup, at the POS.
   orders automatically»: then every order goes in on its own and opens the table's check if there is none.
 - **If the business turns it on, orders are only taken within its opening hours**, those of Schedules: outside them,
   the table's page shows the menu but does not let the order be sent.
-- **Ordering ahead for pickup**: on the business's pickup address, the same one without a table's code, the customer
-  builds their order from the same menu, gives their name, their phone and the time they will come today (within the
+- **Ordering ahead for pickup**, if the business turns on **Orders ahead for pickup** in the settings and shares its
+  address or its QR: on the business's pickup address, the same one without a table's code, the customer builds their
+  order from the same menu, gives their name, their phone and the time they will come today (within the
   hours of Schedules) and sends it. Every pickup order waits for an employee to accept or reject it in **Orders**.
 - The check is charged at the POS like any other; the pickup order, when it is collected.
 
@@ -111,19 +112,26 @@ a pickup order opens its takeaway check in Sales, "Ana García · 13:30", and se
 goes away.
 
 ### Settings
-<!-- from WORKBOOK.md sha256:2601eae919b2 -->
+<!-- from WORKBOOK.md sha256:b2247b9af33e -->
 Here you decide whether the tables' orders go in on their own or the first one of each table waits for someone to
-accept it, and whether the tables can only order within the business's opening hours.
+accept it, whether the tables can only order within the business's opening hours and whether the business takes orders
+ahead for pickup, and you have the pickup address with its QR to share it.
 
 #### Details
-<!-- from WORKBOOK.md sha256:e56d3a860033 -->
-Menu **Online orders → Settings**. Two switches, each with what it does below it: **Accept orders automatically**
+<!-- from WORKBOOK.md sha256:4226faf07469 -->
+Menu **Online orders → Settings**. Three switches, each with what it does below it: **Accept orders automatically**
 ("Every order goes into the table's check and on to the kitchen without anyone accepting it, the first one of a table
-without an open check too.") and **Order only within opening hours** ("Outside the opening hours of Schedules, the
-table's page shows the menu but does not let orders be sent."). Both come off from the factory. With the second one on
-and the Schedules week not confirmed, a notice says the table will only be able to order in the factory week, Monday
-to Friday from 9:00 to 18:00, with **Go to Schedules** for whoever can change the hours. **Save**, off without changes.
-It updates on its own if another person changes them or the hours are confirmed.
+without an open check too."), **Order only within opening hours** ("Outside the opening hours of Schedules, the
+table's page shows the menu but does not let orders be sent.") and **Orders ahead for pickup** ("Customers order from
+the pickup address and come to collect it. Off, that address says the business is not taking pickup orders right
+now."). All three come off from the factory. With the Schedules week not confirmed, a notice says the table will only
+be able to order (with the second one on) and the customers will only be able to pick up (with the third one on) in the
+factory week, Monday to Friday from 9:00 to 18:00, with **Go to Schedules** for whoever can change the hours. **Save**,
+off without changes. Below, **Pickup address**: the address, with **Copy link** (the copy icon) beside it, its QR and,
+under it, **Print QR** (the QR icon: a card with "Scan to order", the QR and "Pickup", to cut out) and **Download QR**
+(the download icon: the QR's PNG image, for the website, social media or a print shop). It is one for the business,
+different from the tables', and it does not change. It updates on its own if another person changes them or the hours
+are confirmed.
 
 ### Table page
 <!-- from WORKBOOK.md sha256:731fe33e6666 -->
@@ -159,30 +167,32 @@ The one the customer sees on their phone when opening the business's pickup addr
 send it to the restaurant.
 
 #### Details
-<!-- from WORKBOOK.md sha256:50c559b64660 -->
+<!-- from WORKBOOK.md sha256:7c19cdd41f25 -->
 Address `/p/<business>/order`, with no session, in the phone's language. At the top, the business's name and "Pickup".
 The menu, each dish's or set menu's card and the order are those of the **Table page**. In the order, above **Send
 order**, three fields: **Name**, **Phone** and **Pickup time** (today, on the business's clock). Once sent, the order
 shows at the top, under **Your orders**, as **Pending** ("The restaurant will confirm it shortly."); when the
 restaurant accepts it, as **Accepted** ("It is on its way to the kitchen. You pay when you pick it up."), and if it
-rejects it, as **Rejected**. The hours of "Order only within opening hours" are the tables': here the pickup
-time rules.
+rejects it, as **Rejected**. The hours of "Order only within opening hours" are the tables': here the pickup time
+rules. With **Orders ahead for pickup** off (ONLINE_ORDER-F12), the page says "This business is not taking pickup
+orders right now" with "Try again later or call the restaurant.", under the business's name, with no menu or order; the
+pickup orders that phone already sent stay under **Your orders**.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:20f9555e9ca6 -->
+<!-- from WORKBOOK.md sha256:f1ae9f800cbd -->
 
 | Screen | Loading | Empty | Error |
 |---|---|---|---|
 | QR codes | The list loading; **Print sheet**, off until all the tables are in | "No tables yet", with **Go to Tables** for whoever can add them | The list's, with "Retry"; that of generating or regenerating, in a passing notice with its reason; "The sheet could not be printed." |
-| Settings | "Loading…"; while saving, **Save** waits | Not applicable: until saved, the factory ones | "The settings could not be loaded."; that of saving, in a notice above **Save** with its reason |
+| Settings | "Loading…"; while saving, **Save** waits; while the QR is drawn, **Print QR** and **Download QR** wait | Not applicable: until saved, the factory ones | "The settings could not be loaded."; that of saving, in a notice above **Save** with its reason; "The link could not be copied: select it and copy it by hand."; "The QR could not be drawn."; "The QR could not be printed." with its reason; that of downloading, in a passing notice |
 | Orders | The list loading; while an order is accepted or rejected, its two buttons wait | "No orders to accept", with "The orders of tables without an open check will show up here." | The list's, with "Retry"; that of accepting or rejecting, in a passing notice with its reason |
-| Pickup page | Those of the Table page | Those of the Table page | Those of the Table page, except the QR's, which there is none of here; an empty field of the order, under the field; a phone that is not valid, its reason from Customers; "That time has already passed: pick a later one."; "There is no pickup at that time: pick a time within today's opening hours." |
+| Pickup page | Those of the Table page | Those of the Table page | Those of the Table page, except the QR's, which there is none of here; with **Orders ahead for pickup** off, "This business is not taking pickup orders right now" with "Try again later or call the restaurant.", with only the business's name; an empty field of the order, under the field; a phone that is not valid, its reason from Customers; "That time has already passed: pick a later one."; "There is no pickup at that time: pick a time within today's opening hours." |
 | Table page | "Loading the menu…"; on a dish's card, "Loading its options…"; while it is sent, **Send order** waits | "No dishes on the menu yet", with "Ask the staff what you can order."; the order with nothing in it, "Your order is empty" with "Add dishes from the menu." | "The menu could not be loaded." with "Retry"; on the card, "Its options could not be loaded." with "Retry"; a QR that no longer works, "This QR is no longer active" with "Ask the staff for help.", with nothing of the business; a refused order, its reason in the order, which stays to be sent again; without a connection, "No connection. Check it and send the order again."; outside the opening hours, if the business only lets orders in within them, "Orders are not being taken right now" with "Ask the staff."; if **Your orders** cannot be brought up to date, "Reconnecting…" and what is painted stays |
 
 "Reconnecting…" while the live connection recovers (what is painted stays).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:076ac30d35ac -->
+<!-- from WORKBOOK.md sha256:200ca835b8c7 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -197,7 +207,7 @@ time rules.
 | ONLINE_ORDER-F09 | The customer orders ahead for pickup | done |
 | ONLINE_ORDER-F10 | Accept or reject a pickup order | done |
 | ONLINE_ORDER-F11 | The customer sees whether their pickup order was accepted | done |
-| ONLINE_ORDER-F12 | Turn on pickup orders and share their address | not done |
+| ONLINE_ORDER-F12 | Turn on pickup orders and share their address | done |
 
 ### ONLINE_ORDER-F01 Generate or regenerate a table's QR
 <!-- from WORKBOOK.md sha256:8ca4c9e30385 -->
@@ -370,7 +380,7 @@ If it fails: does not apply; the order itself sets it.
 Involved: ONLINE_ORDER-F05, SALE-F19, KITCHEN-F05
 
 ### ONLINE_ORDER-F09 The customer orders ahead for pickup
-<!-- from WORKBOOK.md sha256:ab008dc3e6ec -->
+<!-- from WORKBOOK.md sha256:eaf5a8331eb2 -->
 Status: done
 Actor: customer (no session)
 Screen: Pickup page
@@ -391,7 +401,8 @@ If it fails: nothing is saved and the order stays on the phone to be sent again.
 missing (the field says so); the phone is not a valid number (Customers' reason); the time has already passed ("That
 time has already passed: pick a later one."); the business is closed at that time according to Schedules ("There is no
 pickup at that time: pick a time within today's opening hours."); too many orders in a row from the same phone or in
-the business ("Too many orders in a row…"); a dish or a set menu no longer on the menu; no connection.
+the business ("Too many orders in a row…"); a dish or a set menu no longer on the menu; the business turned orders
+ahead for pickup off while ordering ("This business is not taking pickup orders right now"); no connection.
 Involved: ONLINE_ORDER-F03, ONLINE_ORDER-F04, ONLINE_ORDER-F10, ONLINE_ORDER-F11, ONLINE_ORDER-F12, SCHEDULE-F10,
 CUSTOMER-F01
 
@@ -439,21 +450,26 @@ If it fails: without a connection, "Reconnecting…" and what is painted stays u
 Involved: ONLINE_ORDER-F06, ONLINE_ORDER-F09, ONLINE_ORDER-F10
 
 ### ONLINE_ORDER-F12 Turn on pickup orders and share their address
-<!-- from WORKBOOK.md sha256:2772ff663cf6 -->
-Status: not done — today the pickup address answers in every business with the app on, with no switch nor a QR to
-print
+<!-- from WORKBOOK.md sha256:3d5702929a0b -->
+Status: done
 Actor: owner or administrator; the assistant, with the session of who speaks
 Screen: Settings
 Steps:
-1. Opens **Online orders → Settings** and turns on **Pickup orders** (off from the factory). Off, the pickup address
-   says "This business is not taking pickup orders right now", and nothing of the business but its name.
-2. Below, the pickup address with **Copy** and its QR, to print or download: a single one for the business, different
-   from the tables', which does not expire. It goes on the business's website, its social networks or its shop window.
-3. Taps **Save**: it applies from the next pickup order; those already waiting keep waiting.
-In: the app's settings and the business's hours (Schedules).
-Out: the saved settings, with who and when, and their notice.
-If it fails: nothing is saved and the notice says why. With the Schedules week unconfirmed, it warns that pickup will
-only be possible in the factory week (Monday to Friday, 9:00 to 18:00), with **Go to Schedules**.
+1. Opens **Online orders → Settings** and turns on **Orders ahead for pickup** (off from the factory). Off, the pickup
+   address says "This business is not taking pickup orders right now", and nothing of the business but its name: neither
+   the menu nor sending an order, through the public API either.
+2. Taps **Save**: it applies from the next pickup order. Those already waiting keep waiting for someone to decide them,
+   and the phone that sent them keeps seeing them under **Your orders**, also if it is turned off again.
+3. Below, in **Pickup address**, **Copy link** copies the address ("Link copied") to put it on the business's website or
+   social media; **Print QR** prints its QR on a card for the shop window or the counter, and **Download QR** downloads
+   the image. It is a single one for the business, different from the tables', and it neither expires nor changes.
+In: the app's settings and the business's hours (Schedules), which says whether its week is confirmed.
+Out: the saved settings, with who and when, and their notice; the pickup address and its QR.
+If it fails: nothing is saved and the notice says why. Whoever cannot change the settings does not see the tab ("You do
+not have permission" through the API). With **Orders ahead for pickup** on and the Schedules week unconfirmed, it warns
+that pickup will only be possible in the factory week (Monday to Friday, 9:00 to 18:00), with **Go to Schedules**. If the
+device does not let it copy, "The link could not be copied: select it and copy it by hand."; if it does not print, "The
+QR could not be printed." with its reason.
 Involved: ONLINE_ORDER-F07, ONLINE_ORDER-F09, SCHEDULE-F03
 
 ## Services: what comes in and what goes out
@@ -464,18 +480,18 @@ whoever speaks), with the same rules and permissions. A table is named by its id
 and, if it repeats, its zone.
 
 ### What it offers: queries
-<!-- from WORKBOOK.md sha256:9e54f04b6ced -->
+<!-- from WORKBOOK.md sha256:d434b2a3bc85 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
 | The tables in the floor plan's order, each with its zone and, if it already has one, its code, the address of its page and when it was generated, in pages (up to 100) | see the tables' QR codes (+ see tables) | F02 | `online_order.qr_code.list` |
-| The menu of a code's table, or without a code the pickup one: the business's name, the table's number and zone, whether ordering is possible now, the dishes on sale shown on the menu by category and the set menus with their dishes | anyone with the table's QR or the pickup address, without a session | F03, F07, F09 | `online_order.public.menu` |
-| The modifier groups of a dish of that menu, with their options | anyone with the table's QR or the pickup address, without a session | F03, F09 | `online_order.public.options` |
+| The menu of a code's table, or without a code the pickup one: the business's name, the table's number and zone, whether ordering is possible now, the dishes on sale shown on the menu by category and the set menus with their dishes; without a code and with orders ahead for pickup off, only the business's name and that they are off | anyone with the table's QR or the pickup address, without a session | F03, F07, F09, F12 | `online_order.public.menu` |
+| The modifier groups of a dish of that menu, with their options; without a code and with orders ahead for pickup off, nothing (409 `online_order.pickup_off`) | anyone with the table's QR or the pickup address, without a session | F03, F09, F12 | `online_order.public.options` |
 | The orders a phone sent from a code's table, or without a code its pickup orders, by their ids and from the newest to the oldest, each with what it asks for, its total, when it arrived, its pickup time and its status (pending, accepted or rejected); those of another table are left out | anyone with the table's QR or the pickup address, without a session | F06, F11 | `online_order.public.orders` |
 | The orders waiting, from the oldest to the newest, each with its table (or, for pickup, the customer's name and phone and the pickup time), its lines, its total and when it arrived, in pages (up to 100) | see the tables' orders | F05, F10 | `online_order.order.list` |
 | How many orders are waiting (the notice of the notification centre) | see the tables' orders | F05 | `online_order.order.count_pending` |
 | One order by its id, whatever its state, with its table as the floor plan names it ("Deleted table" if it no longer exists) | see the tables' orders | F05 | `online_order.order.get` |
-| The settings: whether orders go in on their own, whether ordering is only within opening hours and whether the Schedules week is confirmed | change the settings | F07 | `online_order.settings.get` |
+| The settings: whether orders go in on their own, whether ordering is only within opening hours, whether orders ahead for pickup are taken, the pickup address and whether the Schedules week is confirmed | change the settings | F07, F12 | `online_order.settings.get` |
 
 The two of the menu, the one of the orders sent and the sending of the order belong to the table's page: its phone calls them through the Hub's
 public door, with the code in the call's body, and they are not tools of the assistant. Neither are the count of
@@ -483,15 +499,15 @@ orders, which is the notification centre's, nor the read of one order, with whic
 it accepts or rejects; the orders waiting are given by the list.
 
 ### What it offers: actions
-<!-- from WORKBOOK.md sha256:d2895feffbe0 -->
+<!-- from WORKBOOK.md sha256:c03e42ccb825 -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
 | Gives a table a new code; the previous one stops working at once | regenerate the tables' QR codes (+ see tables) | F01 | `online_order.qr_code.regenerate` |
-| Saves the order of the table of a code: each dish with its modifiers and each set menu with its dishes, at the menu's price; if the table has an open check it goes into it and on to the kitchen, if the business accepts orders automatically it also opens the check, and if not, it waits; outside the opening hours, if the business only lets orders in within them, it saves nothing. Without a code, it saves a pickup order with the name, the phone and the pickup time, which always waits | anyone with the table's QR or the pickup address, without a session | F04, F05, F07, F09 | `online_order.public.send` |
+| Saves the order of the table of a code: each dish with its modifiers and each set menu with its dishes, at the menu's price; if the table has an open check it goes into it and on to the kitchen, if the business accepts orders automatically it also opens the check, and if not, it waits; outside the opening hours, if the business only lets orders in within them, it saves nothing. Without a code, it saves a pickup order with the name, the phone and the pickup time, which always waits; with orders ahead for pickup off, it saves nothing (409 `online_order.pickup_off`) | anyone with the table's QR or the pickup address, without a session | F04, F05, F07, F09, F12 | `online_order.public.send` |
 | Accepts an order that waits: opens its table's check if it has none, puts its lines in it and sends them to the kitchen; a pickup order, into a new takeaway check with its customer and its pickup time | accept or reject the tables' orders (+ open a table's check and write in it; for a pickup order, write in a check and put the customer on it) | F05, F10 | `online_order.order.accept` |
 | Rejects an order or a pickup order that waits, without touching any table's check | accept or reject the tables' orders | F05, F10 | `online_order.order.reject` |
-| Changes the settings: accept orders automatically and order only within opening hours; only what is sent changes | change the settings | F07 | `online_order.settings.update` |
+| Changes the settings: accept orders automatically, order only within opening hours and take orders ahead for pickup; only what is sent changes | change the settings | F07, F12 | `online_order.settings.update` |
 
 Regenerating is **high risk** for the assistant: the printed QR stops working and it cannot be undone, so its card
 asks for confirmation before doing it.

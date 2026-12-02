@@ -354,12 +354,13 @@ def turn_every_app_on(hub: Hub) -> None:
 def turn_on_born_apps(hub: Hub) -> list[str]:
     """Inside ``use_hub(hub)``, at its seeding (``base.tenancy.provision``), before the SaaS's photo kept is applied:
     write down every module of the business ``hub`` just born, those its country requires that the platform turns on by
-    itself and what they need (``activation.born_apps``: Taxes, hub#997) on and not chosen (they take nothing of the
-    plan's limit), every other off; unless it has rows already (its seeding wrote them: the local hubs, born with
-    every app on; or a preparation run again). Outside any operation, before the hub serves anything: what was kept of
-    its apps is forgotten at once. What went on."""
+    itself and what they need (``activation.born_apps``: Taxes) on and not chosen (they take nothing of the plan's
+    limit), every other off; unless it has rows already (its seeding wrote them: the local hubs, born with every app on;
+    or a preparation run again) or it is ERPlora's own hub, which starts without rows, with every app on
+    (``activation.platform_states``). Outside any operation, before the hub serves anything: what was kept of its apps
+    is forgotten at once. What went on."""
     host = hub.slug
-    if AppActivation.objects.filter(host=host).exists():
+    if hub.is_platform or AppActivation.objects.filter(host=host).exists():
         return []
     states = activation.born(activation.born_apps(hub.country), activation.module_graph())
     AppActivation.objects.bulk_create(

@@ -97,12 +97,6 @@ const cardTitle = (row: QuickNoteOut): string => row.text;
     :tabs="tabs"
     :tabs-label="$t('sale.tabs.label')"
   >
-    <p
-      class="sale-backoffice-intro"
-      data-testid="sale-quick-notes-intro"
-    >
-      {{ $t('sale.quickNotes.intro') }}
-    </p>
     <ListNotices
       testid="sale-quick-notes"
       :status="status"
@@ -163,10 +157,3 @@ const cardTitle = (row: QuickNoteOut): string => row.text;
     />
   </AppPage>
 </template>
-
-<style scoped>
-.sale-backoffice-intro {
-  margin: 0 0 12px;
-  color: var(--ion-color-medium-shade, #5f5f5f);
-}
-</style>

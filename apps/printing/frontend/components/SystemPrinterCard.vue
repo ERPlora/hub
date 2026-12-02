@@ -51,12 +51,6 @@ client.api.call('printing.device.health', { usage: 'receipt' }).then(
       {{ t('printing.systemCard.title') }}
     </h2>
     <p
-      class="settings-card__intro"
-      data-testid="printing-system-card-intro"
-    >
-      {{ t('printing.systemCard.intro') }}
-    </p>
-    <p
       class="settings-card__status"
       data-testid="printing-system-card-state"
       :aria-busy="health === undefined"

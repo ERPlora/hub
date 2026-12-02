@@ -98,11 +98,13 @@ class BaseConfig(LiveAppConfig):
     @cached_property
     def choices(self) -> dict[str, tuple[tuple[str, Any], ...]]:
         """The closed lists base names that no field holds: the fourteen allergens, which an answer of any app names by
-        these (``base.allergens.NAMED``), and why a person may not be given a role, as their page says it. Those words
-        live with the role rules, which need the models, so they are read once the apps are ready."""
+        these (``base.allergens.NAMED``), why a person may not be given a role, as their page says it, and who wrote a
+        message of the support chat. Those words live with the role rules, which need the models, and with the chat's
+        schemas, so they are read once the apps are ready."""
         from base.people import ROLE_REFUSALS
+        from base.schemas.support_chat import AUTHORS
 
-        return {"allergens": ALLERGENS, "role_refusal": tuple(ROLE_REFUSALS.items())}
+        return {"allergens": ALLERGENS, "role_refusal": tuple(ROLE_REFUSALS.items()), "support_author": AUTHORS}
 
     @cached_property
     def assistant_synonyms(self) -> tuple[tuple[str, ...], ...]:

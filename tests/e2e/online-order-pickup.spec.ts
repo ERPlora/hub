@@ -2,8 +2,8 @@
 // on their phone, sees the same menu with «Pickup» above it, adds the run's dish and writes their name, phone and a
 // pickup time today. A time already passed is refused under its field and nothing is saved; a later one sends the
 // order, which shows as pending on the phone and waits in the staff's Orders with the customer's name and phone,
-// without a table. The business is open all day today for the run (a special day of Schedules), undone after it, and
-// the run's order, card, dish and zone are removed.
+// without a table. The business takes orders ahead for pickup and is open all day today for the run (a special day of
+// Schedules), both undone after it, and the run's order, card, dish and zone are removed.
 // flow: ONLINE_ORDER-F09
 import { expect, test } from '@playwright/test';
 

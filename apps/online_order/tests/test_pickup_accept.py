@@ -4,10 +4,8 @@ prices go to the kitchen as a takeaway round. A deleted card leaves the check wi
 another hands its orders to the card that stays. What Sales refuses leaves the order waiting and nothing written.
 """
 
-import datetime as dt
 
 import pytest
-from django.utils import timezone
 from live.context import system_context
 from live.errors import Conflict, PermissionDenied
 from live.models import OutboxEvent
@@ -17,7 +15,6 @@ from apps.online_order import events as online_order_events
 from apps.online_order.models import Order
 from apps.sale.models.orders import Order as Check
 from base import relay
-from base.business import business_zone
 from base.models import Hub
 from base.tenancy.context import use_hub
 
@@ -27,11 +24,9 @@ pytestmark = [HUB_DB, pytest.mark.usefixtures("spa_manifest", "hub_a", "hub_b")]
 
 
 @pytest.fixture
-def noon(monkeypatch):
-    moment = dt.datetime.combine(dt.date(2026, 12, 2), dt.time(12, 0), tzinfo=business_zone())
-    monkeypatch.setattr(timezone, "now", lambda: moment)
+def open_for_pickup(noon, pickup_on):
+    """Noon in business A, open all day and taking orders ahead for pickup."""
     week()
-    return moment
 
 
 def order_ahead(*lines: dict, name="Ana García", phone="600111222", scope=A):
@@ -53,7 +48,7 @@ def linked_customer(check: Check):
     return run("customer.order.customer", {"order_id": str(check.id)}, employee()).customer_id
 
 
-def test_accepting_opens_a_takeaway_check_with_the_customer_and_sends_it_to_the_kitchen(noon, dishes):
+def test_accepting_opens_a_takeaway_check_with_the_customer_and_sends_it_to_the_kitchen(open_for_pickup, dishes):
     sent = order_ahead(dish(dishes["croquettes"], 2, notes="No salt"), dish(dishes["cola"]))
     OutboxEvent.objects.all().delete()
     accepted = accept(sent.id)
@@ -72,14 +67,14 @@ def test_accepting_opens_a_takeaway_check_with_the_customer_and_sends_it_to_the_
     ]
 
 
-def test_the_customer_s_page_shows_it_accepted(noon, dishes):
+def test_the_customer_s_page_shows_it_accepted(open_for_pickup, dishes):
     sent = order_ahead(dish(dishes["cola"]))
     accept(sent.id)
     read = run("online_order.public.orders", {"ids": [str(sent.id)]}, visitor())
     assert [(row.id, row.status) for row in read.orders] == [(sent.id, "accepted")]
 
 
-def test_the_check_is_titled_in_the_business_s_language_whoever_accepts(noon, dishes):
+def test_the_check_is_titled_in_the_business_s_language_whoever_accepts(open_for_pickup, dishes):
     Hub.objects.filter(slug=A.key).update(language="es")
     sent = order_ahead(dish(dishes["cola"]))
     run("customer.customer.delete", {"id": str(Order.objects.get().customer_id)}, ctx_for("hub_owner"))
@@ -87,7 +82,7 @@ def test_the_check_is_titled_in_the_business_s_language_whoever_accepts(noon, di
     assert Check.objects.get().label == "Para recoger · 13:30"
 
 
-def test_a_deleted_card_is_accepted_into_a_check_without_a_customer(noon, dishes):
+def test_a_deleted_card_is_accepted_into_a_check_without_a_customer(open_for_pickup, dishes):
     sent = order_ahead(dish(dishes["cola"]))
     run("customer.customer.delete", {"id": str(Order.objects.get().customer_id)}, ctx_for("hub_owner"))
     assert accept(sent.id).status == "accepted"
@@ -96,7 +91,7 @@ def test_a_deleted_card_is_accepted_into_a_check_without_a_customer(noon, dishes
     assert events("sale.order.fired")[-1]["channel"] == "takeaway"
 
 
-def test_a_merged_card_hands_its_orders_to_the_card_that_stays_and_the_check_takes_that_one(noon, dishes):
+def test_a_merged_card_hands_its_orders_to_the_card_that_stays_and_the_check_takes_that_one(open_for_pickup, dishes):
     stays = run("customer.customer.create", {"name": "Ana García López", "phone": "600999888"}, employee())
     sent = order_ahead(dish(dishes["cola"]))
     absorbed = Order.objects.get().customer_id
@@ -117,7 +112,7 @@ def test_the_relay_hands_a_merge_in_customers_to_this_app():
     assert "online_order" in relay.listeners(merged)
 
 
-def test_the_merge_reaction_is_the_system_s_alone(noon, dishes):
+def test_the_merge_reaction_is_the_system_s_alone(open_for_pickup, dishes):
     order_ahead(dish(dishes["cola"]))
     payload = {"id": str(Customer.objects.get().id), "absorbed_id": str(Customer.objects.get().id)}
     reaction = "online_order.customer.reassign"
@@ -126,7 +121,7 @@ def test_the_merge_reaction_is_the_system_s_alone(noon, dishes):
     assert run(reaction, payload, system_context(A)).changed == 0
 
 
-def test_a_dish_no_longer_sold_leaves_it_waiting_and_writes_nothing(noon, dishes):
+def test_a_dish_no_longer_sold_leaves_it_waiting_and_writes_nothing(open_for_pickup, dishes):
     sent = order_ahead(dish(dishes["croquettes"]), dish(dishes["cola"]))
     dishes["cola"].is_sold_out = True
     dishes["cola"].save(update_fields=["is_sold_out"])
@@ -136,7 +131,7 @@ def test_a_dish_no_longer_sold_leaves_it_waiting_and_writes_nothing(noon, dishes
     assert (Order.objects.get().status, Check.objects.count(), OrderLink.objects.count()) == ("pending", 0, 0)
 
 
-def test_whoever_may_not_write_in_a_check_accepts_nothing(noon, dishes):
+def test_whoever_may_not_write_in_a_check_accepts_nothing(open_for_pickup, dishes):
     sent = order_ahead(dish(dishes["cola"]))
     no_sales = ctx_for(None, permissions=set(employee().permissions) - {"sale.add_sale"})
     with pytest.raises(PermissionDenied):
@@ -144,13 +139,14 @@ def test_whoever_may_not_write_in_a_check_accepts_nothing(noon, dishes):
     assert (Order.objects.get().status, Check.objects.count()) == ("pending", 0)
 
 
-def test_accepting_in_one_business_leaves_the_other_alone(noon, dishes, hub_b):
+def test_accepting_in_one_business_leaves_the_other_alone(open_for_pickup, dishes, hub_b):
     from apps.combo.tests.conftest import make_product
 
     with use_hub(hub_b):
         for weekday in range(7):
             hours = {"weekday": weekday, "is_closed": False, "intervals": [{"open_time": "00:00", "close_time": "00:00"}]}
             run("schedule.week.set_day", hours, ctx_for("hub_owner", B))
+        run("online_order.settings.update", {"pickup_orders": True}, ctx_for("hub_owner", B))
         water = make_product("Water", price=150, sku="WAT")
         theirs = order_ahead(dish(water), scope=B)
     ours = order_ahead(dish(dishes["cola"]))

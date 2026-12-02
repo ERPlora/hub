@@ -7,7 +7,10 @@ Every test with the database runs as production does: inside business A's own da
 ``in_business_a``). Business B (``hub_b``) has its own database beside it; a test of B asks for ``hub_b`` and enters it.
 """
 
+import datetime as dt
+
 import pytest
+from django.utils import timezone
 from live.context import OperationContext, Scope
 from live.meta import all_live_app_configs, permissions_for_role
 from live.operations import Operation, get
@@ -16,6 +19,7 @@ from apps.combo.tests.conftest import make_combo, make_group, make_option, make_
 from apps.flow.tests.test_relay import listen
 from apps.sale.tests.conftest import db_dsn, make_user
 from apps.table.tests.conftest import make_table, make_zone
+from base.business import business_zone
 from base.tenancy.tests.business import HOST, HUB_DB, HUB_DB_COMMITTED, A, B, in_business_a
 
 PUBLIC = "online_order.public"
@@ -69,6 +73,20 @@ def week(open_all_day: bool = True, *, hours: tuple[str, str] = ("00:00", "00:00
             {"weekday": weekday, "is_closed": not open_all_day, "intervals": intervals},
             ctx_for("hub_owner"),
         )
+
+
+@pytest.fixture
+def noon(monkeypatch):
+    """Today at noon on the business's clock, as now."""
+    moment = dt.datetime.combine(dt.date(2026, 12, 2), dt.time(12, 0), tzinfo=business_zone())
+    monkeypatch.setattr(timezone, "now", lambda: moment)
+    return moment
+
+
+@pytest.fixture
+def pickup_on():
+    """Orders ahead for pickup turned on in business A, as its owner does in the settings."""
+    run("online_order.settings.update", {"pickup_orders": True})
 
 
 def send(code: str, *lines: dict):

@@ -50,9 +50,6 @@ const MODES: DeviceMode[] = ['shared', 'personal'];
     <h2 class="settings-card__title">
       {{ t('base.device.title') }}
     </h2>
-    <p class="settings-card__intro">
-      {{ t('base.device.intro') }}
-    </p>
     <InlineFeedback
       v-if="status === 'error' && !data"
       tone="danger"

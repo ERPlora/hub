@@ -88,9 +88,6 @@ const when = (occurredAt: string, extra: string | null): string =>
     data-testid="customer-consent"
   >
     <h3>{{ $t('customer.consent.heading') }}</h3>
-    <p class="customer-consent__muted">
-      {{ $t('customer.consent.intro') }}
-    </p>
     <InlineFeedback
       v-if="failure"
       tone="danger"

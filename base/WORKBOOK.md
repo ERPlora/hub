@@ -37,6 +37,8 @@ El Inicio es lo primero que ve cualquier persona del negocio al entrar. De un vi
   proveedores, contratos, cartas, fotos), para abrirlos, descargarlos y ordenarlos desde cualquier dispositivo.
 - **El asistente**, con los destellos de la barra de arriba: se le pregunta por el negocio, escribiendo o con la voz,
   y hace lo que la persona podría hacer con sus botones, siempre después de que ella lo confirme.
+- **El soporte de ERPlora**, en «Soporte» del menú de usuario: un chat con una persona del equipo, que también contesta
+  por correo.
 
 Quién lo usa:
 
@@ -148,7 +150,7 @@ abierta con PIN o con la placa. No vende, así que también está en la app inst
 Se abre tocando a la persona, arriba del menú lateral. Primero «Perfil» y, en una caja compartida de un negocio
 que pide PIN, «Cambiar de usuario»; después, solo si se entró con la cuenta (nunca en una sesión de PIN), «Mi
 cuenta», que abre esa página en erplora.com (en una pestaña nueva; en la app instalada, en el navegador del
-dispositivo), y «Reportar un problema», que abre un formulario en una ventana sin salir del hub (BASE-F108); al
+dispositivo), y «Soporte», la conversación con el soporte de ERPlora, sin salir del hub (BASE-F135); al
 final «Tema» (claro, oscuro o el del sistema) y «Cerrar sesión». Las dos salen también en la app instalada:
 ninguna vende nada.
 
@@ -217,7 +219,8 @@ y «Para tu información», con las cifras que ningún plan limita. En la app de
 dispositivo negados, la tarjeta «Los avisos están desactivados» los vuelve a activar.
 
 ### Sistema · Actualizaciones
-«Qué te hemos actualizado»: la versión que corre, cuándo se publicó y que el hub se actualiza solo.
+«Qué te hemos actualizado»: la versión que corre y cuándo se publicó. El hub se actualiza solo cuando publicamos una
+versión nueva, sin cortar el servicio: no hay nada que instalar.
 
 ### Sistema · Eventos caídos
 Una tarjeta por aviso entre apps que agotó sus reintentos, con «Reenviar» y «Descartar»; arriba, «Reenviar todos».
@@ -243,6 +246,12 @@ aquí.», «¿Quién se pone?» con las caras, el teclado y «Cancelar».
 Desde «Perfil» del menú de usuario. Arriba, la persona (cara, nombre y rol); debajo, «Datos de la cuenta» (con la
 foto), «Preferencias» (idioma y apariencia: paleta, tema y tamaño de interfaz del 80 al 120%, por defecto 100%) y
 «PIN».
+
+### Soporte
+Desde «Soporte» del menú de usuario o con «Leer la respuesta» de la campana. La conversación con el soporte de ERPlora
+ocupa toda la pantalla: los mensajes de la persona a la derecha, los de soporte a la izquierda con el nombre de quien
+contesta, la hora de cada uno y el día encima de los suyos. Abajo, «Escribe un mensaje…», con el clip («Adjuntar
+archivos») y el avión («Enviar»).
 
 ### Ajustes · General
 Lo que se abre con «Ajustes» en el menú lateral: la primera pestaña de abajo, «General», con «Este dispositivo»
@@ -336,6 +345,15 @@ En la pantalla Ajustes · Negocio:
 | Vacío | Una demo no tiene nombre ni país: esas filas dicen «—», y debajo, «Esta demo no tiene un negocio en erplora.com: sus datos no se cambian.». |
 | Error | «No se pudieron cargar los datos del negocio» con «Nada ha cambiado. Comprueba la conexión y vuelve a intentarlo.» y «Reintentar»; nunca la tarjeta en blanco. |
 | Sin permiso | Quien no administra el negocio lo ve igual, sin «Cambiar en erplora.com» y con «Solo el propietario o un administrador los cambian, en erplora.com.»; «Datos fiscales» no le sale a quien no puede escribir el emisor. |
+
+En la pantalla Soporte:
+
+| Estado | Qué ve la persona |
+|---|---|
+| Cargando | «Cargando la conversación…»; ya se puede escribir. |
+| Vacío | «¿En qué podemos ayudarte?» y «Escríbenos aquí. Te contestará una persona, en este chat y por correo.». |
+| Error | «No se ha podido cargar la conversación. Si sigue fallando, escríbenos a », con la dirección de soporte, y «Reintentar»; lo que ya se veía sigue ahí. Un mensaje que no sale, con su motivo encima del cuadro; lo escrito y sus archivos se quedan para enviarlos otra vez. |
+| Sin permiso | Quien entró con un PIN o una placa no tiene la entrada en el menú; si abre su dirección, «Entra con tu cuenta de erplora.com para hablar con soporte.», sin cuadro donde escribir. |
 
 En el panel del asistente:
 
@@ -474,7 +492,6 @@ En la pantalla Archivos:
 | BASE-F105 | Informar de una respuesta mala | hecho |
 | BASE-F106 | El asistente sin conexión, con el servicio caído o sin plan | hecho |
 | BASE-F107 | Pasar la QA maestra del Hub | hecho |
-| BASE-F108 | Reportar un problema a soporte | hecho |
 | BASE-F109 | Borrar un negocio eliminado pasados sus 90 días | hecho |
 | BASE-F110 | Abrir la web del negocio por su dominio propio | hecho |
 | BASE-F111 | Esperar a la base de datos cuando se corta un momento | hecho |
@@ -496,7 +513,7 @@ En la pantalla Archivos:
 | BASE-F132 | Abrir el Hub en el móvil con el código del menú lateral | hecho |
 | BASE-F133 | Volver a activar los avisos de este dispositivo (app de Android) | hecho |
 | BASE-F134 | Poner el logo del negocio | hecho |
-| BASE-F135 | Hablar con soporte por el chat | parcial — falta la pantalla «Soporte» |
+| BASE-F135 | Hablar con soporte por el chat | hecho |
 
 ### BASE-F01 Ver lo que le falta por configurar al negocio
 Estado: hecho
@@ -1165,9 +1182,8 @@ Estado: hecho
 Actor: propietario, administrador
 Pantalla: Ajustes · Datos y copias (Importar)
 Pasos:
-  1. Abre «Ajustes» en el menú lateral; en «Datos y copias», «Importar» es lo que se abre. Dice «Carga una
-     plantilla: llena tus apps con sus datos —una carta, servicios, mesas— listos para usar.» y, debajo,
-     «Elige qué cargar».
+  1. Abre «Ajustes» en el menú lateral; en «Datos y copias», «Importar» es lo que se abre, con «Elige qué cargar».
+     Una plantilla llena tus apps con sus datos —una carta, servicios, mesas— listos para usar.
   2. Mientras llegan, «Cargando plantillas…». Después, una tarjeta por plantilla: su nombre de título, su
      descripción y cada dato en su línea con el icono que dice qué es: el idioma y el país por su nombre, la
      versión en palabras («Versión 1») y lo que trae (cuántas categorías, productos, servicios, zonas o mesas).
@@ -1319,8 +1335,8 @@ Estado: hecho
 Actor: propietario, administrador
 Pantalla: Ajustes · Datos y copias (Exportar)
 Pasos:
-  1. Abre «Exportar»: «Empaqueta las apps de este negocio —y, si quieres, sus datos— en un archivo que
-     puedes cargar en otro negocio o guardar como copia.».
+  1. Abre «Exportar»: empaqueta las apps de este negocio —y, si quieres, sus datos— en un archivo que puedes
+     cargar en otro negocio o guardar como copia.
   2. Escribe el «Nombre» (viene el del negocio; sin él, el de su dirección) y elige el «Idioma»; debajo, el
      nombre final del archivo («Archivo: casa-ramon_es.blueprint.zip»).
   3. Responde «¿Para qué es este archivo?»: «Copia de seguridad de este negocio» (la que viene marcada; lleva
@@ -1396,8 +1412,8 @@ Estado: hecho
 Actor: propietario
 Pantalla: Ajustes · Datos y copias (Restablecer)
 Pasos:
-  1. En «Restablecer», «Restablecer el negocio»: «Borra definitivamente los datos que marques. No se puede
-     deshacer: si dudas, exporta antes una copia.», con «Exportar una copia antes», que abre «Exportar».
+  1. En «Restablecer», «Restablecer el negocio» borra definitivamente los datos que marques y no se puede deshacer:
+     si dudas, «Exportar una copia antes» abre «Exportar».
   2. Dice qué no se borra nunca: «Solo se borra lo que cada sección enumera aquí. Las ventas, las facturas,
      los registros fiscales, las personas y sus accesos, los archivos y los ajustes del negocio se quedan
      siempre.», y «Antes de vaciar se hace una copia completa de los datos del negocio y se guarda 90 días, en
@@ -1417,7 +1433,9 @@ Pasos:
      completa de los datos de antes en «Copias».», y la lista se recalcula.
   7. Abajo, «Copias de los datos»: una fila por copia, con por qué se hizo («Antes de restablecer» o «Al eliminar el
      negocio»), su fecha, lo que ocupa y «Descargar». Sin ninguna: «Todavía no hay copias: se hace una antes de cada
-     restablecimiento.».
+     restablecimiento.». Una copia guarda 90 días todos los datos del negocio tal como estaban: se descarga para
+     guardarla y no se carga en «Importar»; para llevar tus productos, servicios o ajustes a otro negocio, usa
+     «Exportar».
 Entra: lo que tiene cada sección y lo marcado.
 Sale: una copia de todos los datos del negocio, guardada 90 días, y después el borrado definitivo de lo marcado
 (`base.hub.data_reset`).
@@ -1519,8 +1537,8 @@ Pasos:
      peticiones. Inténtalo de nuevo en un momento.»: «Se quedó corta 3 veces esta semana». Entonces, si un plan
      mayor daría más, sube al principio de la lista y la línea de arriba se pone en rojo.
   7. Si su plan ya incluye toda la capacidad que da el servicio, un plan mayor no le daría más: la fila no ofrece
-     ampliar, no pone rojo arriba y, cuando se queda corta, dice «Ya tienes la capacidad máxima: cuéntanoslo en «Reportar
-     un problema».». Arriba tampoco sale el verde: la línea, neutra, dice «No hace falta que amplíes: ya tienes la capacidad
+     ampliar, no pone rojo arriba y, cuando se queda corta, dice «Ya tienes la capacidad máxima: cuéntanoslo en
+     «Soporte».». Arriba tampoco sale el verde: la línea, neutra, dice «No hace falta que amplíes: ya tienes la capacidad
      máxima, pero a veces se queda corta.». Si hay otro motivo (los archivos o los mensajes), gana ese.
   8. «Para tu información», lo que ningún plan limita, sin barra ni pastilla: «Peticiones este mes», las que ha atendido
      el negocio desde el día 1; «Activas ahora», las personas con actividad en los últimos 5 minutos; «Últimos 30 días»
@@ -1548,7 +1566,7 @@ WhatsApp. En una demo, en lugar de todo: «En una demo no se mide el uso: sus da
 hub no conoce el plan: «Todavía no conocemos el plan de este negocio: aparecerá en cuanto erplora.com lo envíe.» y, bajo
 «Lo que usas», las cifras sin tope, barra, pastilla ni línea de arriba. El negocio propio de ERPlora no lo tendrá nunca:
 en su lugar dice «Este es el negocio de ERPlora: no tiene plan.», con las mismas cifras.
-Implicados: BASE-F10, BASE-F11, BASE-F39, BASE-F57, BASE-F72, BASE-F73, BASE-F108, HUBS-F21, HUBS-F22, BASE-F104
+Implicados: BASE-F10, BASE-F11, BASE-F39, BASE-F57, BASE-F72, BASE-F73, BASE-F135, HUBS-F21, HUBS-F22, BASE-F104
 
 ### BASE-F41 Saber qué versión corre y cuándo se actualizó
 Estado: hecho
@@ -1559,9 +1577,9 @@ Pasos:
      versión va el hub. Mientras carga: «Consultando la versión…».
   2. Debajo, el día en que se actualizó o, si no se sabe, «No sabemos cuándo se publicó esta versión.»: nunca una
      fecha inventada.
-  3. Y: «Este hub se actualiza solo cuando publicamos una versión nueva, sin cortar el servicio: no tienes que
-     instalar nada.». No hay botón de actualizar.
-  4. Quien no administra el negocio ve el título y ese texto, sin la versión.
+  3. Este hub se actualiza solo cuando publicamos una versión nueva, sin cortar el servicio: no tienes que instalar
+     nada, y no hay botón de actualizar.
+  4. Quien no administra el negocio ve el título, sin la versión.
 Entra: la versión que corre y cuándo se publicó.
 Sale: nada guardado.
 Si falla: «No se pudo consultar el sistema» — «Las métricas y los registros no están disponibles ahora. Puedes
@@ -1679,8 +1697,8 @@ Pasos:
 Entra: el mensaje del error, su traza y la pantalla, solo con sesión.
 Sale: una línea en el registro de errores del hub; en el navegador no se guarda nada.
 Si falla: no pasa nada visible: el envío no se reintenta ni genera otro informe. Sin sesión, o con más de 30
-informes por minuto de la misma persona, el hub no lo apunta. Para contar algo a mano, «Reportar un problema» del
-menú de usuario (BASE-F108).
+informes por minuto de la misma persona, el hub no lo apunta. Para contar algo a mano, «Soporte» del menú de usuario
+(BASE-F135).
 Implicados: ninguno
 
 ### BASE-F48 Abrir Ajustes y moverse por sus pestañas
@@ -2015,8 +2033,8 @@ Estado: hecho
 Actor: propietario, administrador
 Pantalla: Ajustes · General
 Pasos:
-  1. Desde el propio dispositivo, abre **Ajustes**; en «Este dispositivo»: «Cómo pregunta este dispositivo quién lo
-     está usando. Cada dispositivo del negocio se decide por separado.».
+  1. Desde el propio dispositivo, abre **Ajustes**; en «Este dispositivo» se decide cómo pregunta este dispositivo
+     quién lo está usando. Cada dispositivo del negocio se decide por separado.
   2. Elige «Compartido — una caja o tablet que usan varias personas» («Pide PIN al entrar y lo olvida al acabar el
      turno, así que cada venta queda atribuida a quien la hizo.») o «Personal — un dispositivo que solo usas tú»
      («La sesión se queda abierta y nunca pide PIN.»).
@@ -2052,8 +2070,8 @@ Estado: hecho
 Actor: propietario, administrador, responsable, empleado
 Pantalla: Mi perfil
 Pasos:
-  1. Abre la tarjeta de usuario del menú y pulsa «Perfil». Arriba, su cara, su nombre, «Tu identidad y tus
-     preferencias personales en este negocio.» y su rol.
+  1. Abre la tarjeta de usuario del menú y pulsa «Perfil». Arriba, su cara, su nombre y su rol: su identidad
+     y sus preferencias personales en este negocio.
   2. En «Datos de la cuenta» cambia «Nombre», «Apellidos» o «Correo electrónico» («Solo para contactarte: no es el
      correo con el que entras.») y pulsa «Guardar mis datos»: «Perfil guardado», y el menú lateral ya dice el nombre nuevo, sin recargar.
      Si su cuenta de erplora.com no tiene nombre, «Nombre» trae lo que va antes de la @ de su correo, nunca el correo
@@ -2093,9 +2111,8 @@ Estado: hecho
 Actor: propietario, administrador, responsable, empleado
 Pantalla: Mi perfil
 Pasos:
-  1. En **Mi perfil**, tarjeta «PIN»: «El PIN con el que entras en la caja. Cámbialo cuando quieras — no hace
-     falta que lo haga nadie más.» (sin PIN: «Todavía no tienes un PIN. Establece uno para poder entrar también
-     desde la caja.»).
+  1. En **Mi perfil**, tarjeta «PIN»: el PIN con el que entras en la caja. Lo cambias cuando quieras, sin que lo haga
+     nadie más; si aún no tienes uno, lo estableces aquí para poder entrar también desde la caja.
   2. Si ya tiene PIN, escribe «PIN actual».
   3. Escribe «PIN nuevo» y «Repite el PIN nuevo» y pulsa «Cambiar PIN» (o «Establecer PIN»): «PIN actualizado».
 Entra: la sesión; los dígitos del PIN del negocio.
@@ -2161,8 +2178,8 @@ Estado: hecho
 Actor: propietario, administrador
 Pantalla: Ajustes · General
 Pasos:
-  1. En **Ajustes**, bajo «Dispositivos»: «Los dispositivos en los que alguien ha entrado. Si pierdes uno, quítalo
-     aquí: su sesión se cierra al momento y deja de poder entrar con PIN.».
+  1. En **Ajustes**, bajo «Dispositivos», los dispositivos en los que alguien ha entrado. Si pierdes uno, quítalo
+     aquí: su sesión se cierra al momento y deja de poder entrar con PIN.
   2. Una fila por dispositivo, el último en usarse primero: el nombre que le puso el negocio (o «Dispositivo sin nombre»
      y qué es, por ejemplo Chrome · Android), «El que estás usando» en el actual, el modo («Pide PIN» o «Se queda
      abierto»), «En uso ahora mismo» o «Se usó por última vez 24 nov 2026, 10:30», «Su sesión sigue abierta hasta 24 nov
@@ -2462,8 +2479,8 @@ Estado: hecho
 Actor: propietario, administrador, encargado, empleado, gestoría
 Pantalla: Empleados · Roles; Empleados · Roles · Qué permite
 Pasos:
-  1. En **Empleados › Roles**: «Estos son los roles de este negocio. Cada persona recibe uno al invitarla en
-     erplora.com, y allí se cambia.».
+  1. En **Empleados › Roles**, los roles de este negocio. Cada persona recibe uno al invitarla en erplora.com, y
+     allí se cambia.
   2. Una fila por rol (en el móvil, una tarjeta): «Propietario», «Administrador», «Encargado», «Empleado» y
      «Gestoría», con «Básico», cuántas personas lo tienen y cuántos permisos da. Son los roles básicos de erplora.com:
      cada app aporta lo que da a cada rol básico en ella, y una app puede traer un rol básico propio cuando su
@@ -2475,13 +2492,12 @@ Pasos:
      registro de VeriFactu. En el menú le salen Ventas y Facturación. No vende, no cobra, no emite ni rectifica
      facturas y no cambia ningún ajuste, y no ocupa plaza del plan. Por eso no se le da un rol propio: con él, una
      plaza gratis podría hacer más que leer.
-  4. Al tocar un rol se abre «Qué permite», con el nombre del rol arriba, «Lo que este rol deja hacer en este negocio,
-     app por app. Se da en erplora.com y aquí no se cambia.» y «Personas con este rol: 2». Debajo, un panel por app: «El
+  4. Al tocar un rol se abre «Qué permite»: lo que este rol deja hacer en este negocio, app por app. Arriba, el nombre
+     del rol y «Personas con este rol: 2»; un rol de erplora.com se da allí y aquí no se cambia. Debajo, un panel por app: «El
      negocio» primero, después cada app encendida por su nombre y «Datos sensibles» al final. En cada panel, la frase de
      cada permiso y su estado: «Permitido», «Con aprobación» (lo hace si un responsable lo aprueba con su PIN en ese
      momento) o «No». Por ejemplo, el empleado ve en «Ventas / TPV» «Anular una venta» con «Con aprobación». Una app
-     apagada no sale. Es solo lectura: aquí no se cambia nada. En un rol propio pone «Lo que este rol deja hacer en este
-     negocio, app por app.» y sale lo que el negocio guardó; lo que no se puede dar en un rol propio, ser el propietario
+     apagada no sale. Es solo lectura: aquí no se cambia nada. En un rol propio sale lo que el negocio guardó; lo que no se puede dar en un rol propio, ser el propietario
      del negocio, no sale. Quien gestiona los roles lo ajusta ahí mismo, salvo el rol que tiene él, que ve igual,
      de solo lectura, con «Nadie se cambia su propio rol: pídeselo a alguien por encima de ti.».
   5. Quien gestiona los roles (el propietario y el administrador, o quien lo tenga en su rol propio) crea uno con
@@ -2542,9 +2558,8 @@ Actor: propietario, administrador
 Pantalla: Empleados · Roles · Qué permite; Asistente
 Pasos:
   1. En **Empleados › Roles**, toca un rol propio, o «Editar» en su «⋮» (el rol que tiene uno mismo no tiene «Editar»).
-     Arriba, «Lo que este rol deja hacer en este negocio, app por app. Al guardar, quien lo tiene lo nota al momento.»,
-     cuántas personas lo tienen y su «Nombre» y
-     «Descripción», que se cambian ahí. Debajo, los mismos paneles de «Qué permite»: cada permiso con su frase
+     Arriba, cuántas personas lo tienen y su «Nombre» y «Descripción», que se cambian ahí; al guardar, quien lo tiene
+     lo nota al momento. Debajo, los mismos paneles de «Qué permite»: cada permiso con su frase
      y un interruptor o, en lo que un responsable puede aprobar con su PIN, «Permitido», «Con aprobación» o «No».
   2. Cambia lo que quiera y pulsa «Guardar» al final: «Rol guardado.». Sin nada cambiado, «Guardar» no se puede pulsar.
   3. Si otra persona lo guarda mientras tanto, lo que aquí no se ha tocado se pone al día.
@@ -2596,8 +2611,8 @@ Estado: hecho
 Actor: propietario, administrador
 Pantalla: Ficha de una persona; Asistente
 Pasos:
-  1. En **Empleados › Personal**, toca a una persona. En su ficha, bajo «Sus datos», está «Rol en este negocio»: «Manda
-     sobre el rol de su invitación: lo que ve y puede hacer aquí cambia al momento, sin volver a entrar.».
+  1. En **Empleados › Personal**, toca a una persona. En su ficha, bajo «Sus datos», está «Rol en este negocio», que manda
+     sobre el rol de su invitación: lo que ve y puede hacer aquí cambia al momento, sin volver a entrar.
   2. En «Rol» sale el que tiene: uno propio del negocio, por su nombre, o «El de la invitación (Empleado)». Elige otro de
      los propios, o «El de la invitación (Empleado)» para devolverla al de su invitación, y se da al elegirlo: «Eva Gil
      tiene ahora el rol Cajero.».
@@ -2693,9 +2708,9 @@ Estado: hecho
 Actor: propietario, administrador
 Pantalla: Empleados · Aprobaciones
 Pasos:
-  1. En **Empleados › Aprobaciones** (la pestaña solo existe para quien administra): «Cada acción que puede necesitar la
+  1. En **Empleados › Aprobaciones** (la pestaña solo existe para quien administra), cada acción que puede necesitar la
      autorización de un encargado: quién la hizo, quién la autorizó y con qué. Nadie, tampoco un administrador, puede
-     editarlo ni borrarlo.».
+     editarlo ni borrarlo.
   2. Una fila por acción, la última primero: «Cuándo», «Acción» (en palabras y en su idioma; con las cifras de lo que
      se hizo, cuando la app las da: una aprobación que nadie usó no hizo nada y no lleva cifras), «Autorizado por»,
      «Quién» (quien la hizo, o la pidió), «Con» («PIN», «Placa» o «Su rol») y «Estado» («Hecha», o «Sin hacer» si la
@@ -2724,8 +2739,8 @@ Estado: hecho
 Actor: propietario, administrador
 Pantalla: Empleados · API keys
 Pasos:
-  1. En **Empleados › API keys**: «Una llave deja que otro sistema (el de tu gestoría, tu tienda online) lea o
-     escriba datos de este negocio por su API.» y «Nueva API key».
+  1. En **Empleados › API keys**, «Nueva API key»: una llave deja que otro sistema (el de tu gestoría, tu tienda
+     online) lea o escriba datos de este negocio por su API.
   2. En «Nueva API key», el «Nombre» («Gestoría — facturas»), las «Peticiones por minuto» («De 1 a 10.000.») y
      «Qué puede hacer esta key»: «Elegir apps» o «Todas las apps», con las casillas «Leer», «Crear», «Modificar» y
      «Borrar» de cada app o, en «Todas las apps», una sola vez para todas («Todas las apps de tu negocio, también las
@@ -2982,8 +2997,8 @@ Pantalla: Asistente
 Pasos:
   1. Si la respuesta nombra una pantalla de este negocio, bajo la burbuja sale «Ir a …» con su nombre (hasta cuatro,
      sin repetir) y la propia mención se puede pulsar.
-  2. Puede llevar al Inicio, a Empleados, a Apps, a Ajustes, a Mi perfil, a Archivos (a quien los ve), a Sistema (a
-     quien administra), a cada pestaña de esas pantallas que la persona puede abrir (Empleados › Roles, Ajustes ›
+  2. Puede llevar al Inicio, a Empleados, a Apps, a Ajustes, a Mi perfil, a Soporte, a Archivos (a quien los ve), a
+     Sistema (a quien administra), a cada pestaña de esas pantallas que la persona puede abrir (Empleados › Roles, Ajustes ›
      Negocio…) y a las pantallas del menú de cada app encendida. Los roles del negocio los manda a Empleados › Roles,
      no a los puestos de la app Personal.
   3. El botón usa el nombre que la persona ve en el menú («Ir a Ajustes», «Ir a Inicio» y, para una app, su nombre y
@@ -3449,58 +3464,42 @@ Si falla: lo que falla en una pantalla es un fallo de la app que la tiene y se a
 todavía los tipos de negocio o el asistente de pruebas, la QA no empieza y dice cuál falta.
 Implicados: HUBS-F01, BASE-F05, BASE-F14, BASE-F29, BASE-F38, BASE-F39, BASE-F48, BASE-F92
 
-### BASE-F108 Reportar un problema a soporte
-Estado: hecho
-Actor: propietario, administrador, responsable, empleado (quien entró con su cuenta de erplora.com)
-Pantalla: El menú de usuario
-Pasos:
-  1. En el menú de usuario, «Reportar un problema». Solo sale si se entró con la cuenta: nunca en una sesión de PIN
-     de una caja compartida, que no tiene una cuenta a la que responder.
-  2. Se abre «Reportar un problema» en una ventana, sin salir del hub: «Cuéntanos qué ha fallado. Te responderemos
-     por correo electrónico.», con «Asunto» y «¿Qué pasó?» («Describe los pasos y lo que esperabas que pasara») y,
-     debajo, «Con tu informe van tu cuenta, tus negocios, la página de la que vienes y tu navegador.».
-  3. «Enviar informe» espera a que los dos estén escritos; mientras se envía, la ventana no se cierra ni se envía
-     dos veces.
-  4. Sale «Informe enviado», con el correo al que soporte responderá, y «Cerrar».
-  5. «Cancelar» o cerrar la ventana no manda nada, y lo escrito sigue ahí si se vuelve a abrir.
-Entra: el asunto y lo que pasó.
-Sale: un correo al buzón de soporte de erplora.com con el asunto, el texto y, debajo, la cuenta, sus negocios, este
-negocio, la pantalla en la que estaba y su navegador; soporte contesta al correo de la cuenta (ACCOUNTS-F38). El hub
-no guarda nada.
-Si falla: tras cinco informes en una hora (los del hub y los de erplora.com juntos), «Demasiados intentos. Vuelve a
-intentarlo en unos minutos.»; si erplora.com no responde o no puede enviarlo, un aviso con la dirección de soporte
-para escribir directamente. En los dos casos lo escrito se queda y se puede volver a enviar.
-Implicados: BASE-F135, ACCOUNTS-F38, BASE-F40
-
 ### BASE-F135 Hablar con soporte por el chat
-Estado: parcial — el Hub ya manda los mensajes, recibe las respuestas y las avisa; falta la pantalla «Soporte», y hasta que llegue se sigue reportando un problema (BASE-F108)
+Estado: hecho
 Actor: propietario, administrador, responsable, empleado (quien entró con su cuenta de erplora.com)
 Pantalla: Soporte, La campana
 Pasos:
-  1. Quien entró con su cuenta tiene una conversación con el soporte de ERPlora, una sola: la misma en erplora.com y en
-     todos sus negocios. En una sesión de PIN de una caja compartida no la hay, porque no tiene una cuenta a la que
-     responder.
-  2. Escribe como en un chat y adjunta lo que haga falta: hasta cinco archivos de cualquier tipo por mensaje, 20 MB
-     entre todos. Un mensaje lleva texto (hasta 10.000 caracteres), archivos o las dos cosas. Con él van su cuenta, el
-     negocio, la pantalla en la que estaba y su navegador.
-  3. Ve toda la conversación, los mensajes de soporte con el nombre de quien contesta, y puede leer hacia atrás los
-     anteriores. Las fotos y los vídeos se ven ahí mismo; cualquier otro archivo se descarga.
+  1. En el menú de usuario, «Soporte». Quien entró con su cuenta tiene una conversación con el soporte de ERPlora, una
+     sola: la misma en erplora.com y en todos sus negocios. En una sesión de PIN de una caja compartida no sale, porque
+     no tiene una cuenta a la que responder.
+  2. Escribe como en un chat y adjunta lo que haga falta con el clip («Adjuntar archivos»): hasta cinco archivos de
+     cualquier tipo por mensaje, 20 MB entre todos, que ve antes de enviarlos y puede quitar. Un mensaje lleva texto
+     (hasta 10.000 caracteres), archivos o las dos cosas. Con él van su cuenta, el negocio, la pantalla de la que venía y
+     su navegador. Intro lo envía y Mayús+Intro salta de línea; en una pantalla táctil lo envía el avión («Enviar»).
+  3. Ve toda la conversación, los mensajes de soporte con el nombre de quien contesta, y lee hacia atrás con «Ver mensajes
+     anteriores». Las fotos y los vídeos se ven ahí mismo; cualquier otro archivo se descarga. En la app de ERPlora, una
+     foto o un archivo, al tocarlo, se guarda en la carpeta de descargas del dispositivo, y un aviso dice dónde.
   4. Cuando soporte contesta, sube sin recargar a su campana «1 respuesta nueva de soporte», con «Leer la respuesta», y
      el dispositivo avisa con «Soporte · » y el nombre de quien contesta y el principio de lo que dice. Solo se entera la
      persona a la que contestan, en los dispositivos en los que entró con su cuenta; la respuesta le llega también a su
      correo.
-  5. Al abrir la conversación, la respuesta queda leída, también en erplora.com, y el aviso desaparece de la campana.
+  5. «Leer la respuesta», o tocar el aviso del dispositivo, abre la conversación. Con ella abierta, la respuesta entra
+     sola. Al verla queda leída, también en erplora.com, y el aviso desaparece de la campana; en una pestaña que no está a
+     la vista espera a que se mire.
+  6. También se le puede pedir al asistente: «avisa a soporte de que la app se queda colgada». Enseña el mensaje y lo envía
+     cuando la persona lo confirma; los archivos se adjuntan en «Soporte».
 Entra: el texto y los archivos de la persona; las respuestas que erplora.com avisa al negocio.
 Sale: el mensaje en la conversación, que guarda erplora.com: el negocio no tiene copia de los mensajes ni de los
 archivos, solo cuántas respuestas le quedan por leer a cada persona y el principio de la última, que se borra al
 leerla. Eventos `base.support_message.received` y `base.support_message.read`.
-Si falla: un mensaje sin texto ni archivos, «Escribe un mensaje o adjunta un archivo.»; si los archivos pesan de más,
-«Los archivos de un mensaje pueden pesar 20 MB como máximo entre todos.»; con demasiados mensajes en una hora,
+Si falla: un mensaje sin texto ni archivos, «Escribe un mensaje o adjunta un archivo.»; un archivo que pasa de
+cinco o de 20 MB entre todos no se adjunta, y se dice cuál; con demasiados mensajes en una hora,
 «Demasiados intentos. Vuelve a intentarlo en unos minutos.»; si erplora.com no responde, «No hemos podido enviar tu
-mensaje.» o «No hemos podido abrir tu conversación con soporte.», con la dirección de soporte para escribir
-directamente. Una respuesta que no pudo avisarse al negocio en su momento se vuelve a avisar, y la misma respuesta
+mensaje.» o «No se ha podido cargar la conversación.», con la dirección de soporte para escribir directamente; lo
+escrito y sus archivos se quedan para enviarlos otra vez. Un archivo que no llega en la app de ERPlora, «No se pudo
+descargar «factura.pdf»» con el motivo. Una respuesta que no pudo avisarse al negocio en su momento se vuelve a avisar, y la misma respuesta
 nunca cuenta dos veces.
-Implicados: BASE-F10, BASE-F108, BASE-F113, SUPPORT-F02 (erplora.com), SUPPORT-F04 (erplora.com)
+Implicados: BASE-F10, BASE-F40, BASE-F112, BASE-F113, SUPPORT-F02 (erplora.com), SUPPORT-F04 (erplora.com)
 
 ### BASE-F109 Borrar un negocio eliminado pasados sus 90 días
 Estado: hecho
@@ -3607,8 +3606,8 @@ Estado: hecho
 Actor: cualquier persona del negocio que descarga un archivo en el Hub
 Pantalla: las que descargan un archivo que la pantalla ya tiene: VeriFactu › Configuración (el modelo del
 otorgamiento), Ajustes · Datos y copias (Exportar), Archivos, Empleados · Aprobaciones, la documentación de la API,
-Fichajes, Inventario (Productos y Categorías), Clientes, «Compartir y QR» de la web y el asistente (la exportación que
-se le pide)
+Fichajes, Inventario (Productos y Categorías), Clientes, «Compartir y QR» de la web, Soporte (una foto o un archivo de la
+conversación) y el asistente (la exportación que se le pide)
 Pasos:
   1. La persona pulsa descargar: el modelo del otorgamiento, una exportación, un archivo, un CSV, el fichero OpenAPI o
      el QR.
@@ -3630,7 +3629,7 @@ archivos. Actualízala para descargar.»; cualquier otro fallo (un nombre que la
 asistente vive en esa pestaña: tras recargar la página, en su lugar dice «El fichero «carta.csv» ya no está aquí: pídelo
 otra vez para descargarlo.». Las copias que guarda
 ERPlora (Datos y copias › Copias) bajan por un enlace firmado y no pasan por aquí.
-Implicados: HUB_APP-F30 (ERPlora/app), BASE-F35, BASE-F74, BASE-F85, BASE-F90, VERIFACTU-F05, ATTENDANCE-F10,
+Implicados: BASE-F135, HUB_APP-F30 (ERPlora/app), BASE-F35, BASE-F74, BASE-F85, BASE-F90, VERIFACTU-F05, ATTENDANCE-F10,
 INVENTORY-F11, CUSTOMER-F09, WEBSITE-F09; hub#1041
 
 ### BASE-F113 Seguir avisando con la pantalla apagada (app de Android)
@@ -3975,7 +3974,7 @@ Pantalla: la barra de arriba de un módulo con la ayuda lista o de una pantalla 
 de ayuda
 Pasos:
   1. En un módulo con la ayuda lista y en las pantallas propias del Hub (Inicio, Empleados, la ficha de una persona, lo
-     que permite un rol, Archivos, Apps, Sistema, Ajustes y Mi perfil), arriba a la derecha, junto al asistente, está el
+     que permite un rol, Archivos, Apps, Sistema, Ajustes, Mi perfil y Soporte), arriba a la derecha, junto al asistente, está el
      botón «?» («Ayuda»), también al volver atrás. No sale en un módulo cuya ayuda aún no está lista, en una pantalla sin
      ayuda (la documentación de la API), en la de «Sin acceso» ni a quien no puede ver el Inicio.
   2. Al pulsarlo se abre la ventana «Ayuda · <módulo>», con el icono del módulo («Ayuda · ERPlora» en una pantalla del
@@ -4010,7 +4009,7 @@ ayuda.» y «Reintentar» la vuelve a pedir. La ayuda ya leída se queda guardad
 conexión se vuelve a abrir, también desde otra pestaña del módulo u otra pantalla del Hub, y cada vídeo dice «Sin
 conexión: el vídeo no está disponible», con el texto a la vista. Si el manual no está traducido al idioma de la persona,
 o su traducción se quedó atrás, la ayuda sale en español.
-Implicados: BASE-F92, BASE-F93
+Implicados: BASE-F92, BASE-F93, PUBLIC-F38 (erplora.com, la ficha pública del módulo con el mismo vídeo)
 
 ### BASE-F116 Leer las novedades de ERPlora
 Estado: hecho
@@ -4627,8 +4626,22 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   al cambiar se lleva las apps como estaban: `base.services.address_change`; un negocio nace con todo
   apagado, también una demo, salvo las obligatorias de su país que la plataforma
   enciende sola, con sus filas escritas al nacer (Impuestos, hub#997); un hub sin filas lo tiene todo apagado; los hubs
-  anteriores a la migración `base/0017` conservan todo encendido con sus raíces elegidas, y los locales `a`/`b` salen así de `seed_local_hubs`; el hub de
-  ERPlora y el ámbito del worker lo tienen todo encendido siempre, `activation.is_platform`; `base/activation.py`).
+  anteriores a la migración `base/0017` conservan todo encendido con sus raíces elegidas, y los locales `a`/`b` salen así de `seed_local_hubs`; un
+  ámbito que no es de ningún negocio lo tiene todo encendido siempre, `activation.is_platform`; `base/activation.py`).
+  El hub de ERPlora (`base.platform_hub`) elige sus apps como cualquier negocio, pero empieza con todas las de la tienda
+  encendidas: nace sin filas (`turn_on_born_apps` no le escribe ninguna), sin filas las tiene encendidas y su primer
+  cambio parte de ahí (`services.apps._locked_states`). Una app fuera de la tienda (`listed = False`: la de referencia y
+  Pedidos online) está apagada allí, como en cualquier negocio: no sale en Apps, así que nadie podría apagarla, y
+  Pedidos online tendría encendidas Mesas, Horarios e Inventario. De las filas que escribió mientras nadie las leía, la
+  migración `base/0039` borra las que parten de todo apagado (VeriFactu apagada: su primer cambio escribía eso y no
+  cambiaba nada) y deja las que tienen VeriFactu encendida, que guardan lo que su propietario apagó; la `base/0040`
+  apaga en sus filas las apps fuera de la tienda que su primer cambio escribió encendidas (lo que llegó con ellas se
+  queda como está y lo apaga su propietario en Apps).
+  Lo que necesita para emitir las facturas de ERPlora (`platform_hub.ISSUING_APPS`: Facturación y VeriFactu, con lo
+  que requieren: Ventas, Clientes e Impuestos) está siempre encendido, digan lo que digan sus filas
+  (`activation.platform_states`), y no se puede desactivar: VeriFactu, encendida en España, se niega (BASE-F25). Tests:
+  `test_app_activation_platform.py`, `test_platform_rows_migration.py`, `test_platform_unlisted_rows_migration.py` y
+  `apps/invoice/tests/test_platform_apps_chosen.py`.
   `base.blueprint.import` enciende antes de cargar las apps que lista el manifiesto, cada una elegida, por
   `base.app.enable` y primero lo que necesita cada una (tope, derechos y evento), salvo las que la plataforma enciende
   al darse de alta (`activation.born_on`: Impuestos), que van al final y llegan sin elegir con las que las necesitan;
@@ -5163,7 +5176,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   primeros flujos, para que el asistente siga leyendo donde se cortó una respuesta que no le cabía de una vez; la
   ventana de ayuda no lo manda. Un módulo tiene la ayuda
   lista cuando declara `help = Help(…)` (`live.meta.Help`, con un vídeo de YouTube opcional por idioma, que valida
-  `live.E023`), y el JSON `hub-home` de `base/spa.py` nombra esas apps en `help_apps`. Con ellas, `HelpEntry.vue`
+  `live.E023` y que `register_apps` registra también en el catálogo de erplora.com, para su ficha pública), y el JSON `hub-home` de `base/spa.py` nombra esas apps en `help_apps`. Con ellas, `HelpEntry.vue`
   pinta el «?» en la barra de la página visible y abre `HelpWindow.vue` (con `HelpContent.vue` y `HelpFlowList.vue`, en
   `base/frontend/components/`); `base/frontend/lib/help.ts` guarda lo leído por módulo e idioma hasta que se recarga la
   página, y `tests/e2e/base-help.spec.ts` la recorre en tres tamaños (`tests/e2e/base-help-video.spec.ts`, con el
@@ -5437,33 +5450,25 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   internet desde la 1.1.34, pero falta probarlo en un dispositivo con una impresora de verdad), y de SERVICE-F14 la
   venta del bono en el
   TPV está en «Lo que queda fuera» de Servicios. La propina queda fuera (pm#100).
-- «Reportar un problema» (BASE-F108): la entrada `report` del menú de usuario
-  (`frontend/main.ts`) es una acción (`run` de `ShellUserMenuItem`, `packages/ui`) que abre `ReportProblemDialog.vue`
-  (en `BackgroundChrome.vue`, con `lib/report-problem.ts`), el `ReportProblemModal` de `@erplora/ui/components`
-  sobre `FormModal`. Sale con `account_url` (la sesión abierta con la cuenta; `base/spa.py` no incrusta
-  `report_url`). `base.support.report` (`base/services/`, `database=False`: espera a erplora.com sin transacción
-  abierta) solo acepta una sesión abierta con la cuenta (`CREDENTIAL_SESSION_KEY` de `base/access.py`, que escribe
-  `_log_in` como `SessionOwner.credential`; una sesión sin ella no es de la cuenta, y el shell, `base/spa.py`, la
-  copia de `SessionOwner` al cargar, así que una sesión anterior al cambio sigue igual: la de la cuenta puede, la de
-  un turno con PIN no) y un usuario `saas:<id>`; si no, 403 `base.support_needs_account`. Firma v1 + v2 hacia
-  `POST {SAAS_INTERNAL_URL}/internal/support/report` del SaaS (`accounts/internal.py`), que llama al mismo
-  `send_support_report` que su panel (límite `SUPPORT_REPORT_RATELIMIT` por cuenta, «Reply-To» la cuenta, «From: Hub»
-  y el negocio). Un 429 del SaaS es 429 `base.too_many_attempts`; caído, fuera de tiempo o cualquier otra respuesta,
-  503 `base.report_not_sent` con `SUPPORT_EMAIL`. El hub no pone límite propio (el del SaaS ya va por cuenta) ni
-  registra el texto. Tests: `base/tests/test_support_report.py`; Vitest de `base/frontend/lib/report-problem.test.ts`,
-  `components/ReportProblemDialog.test.ts` y `frontend/main.test.ts`; e2e `tests/e2e/base-report-problem.spec.ts`
-  contra el SaaS de la pila.
 - El chat de soporte (BASE-F135). erplora.com es la única fuente: guarda la conversación (una por cuenta) y sus ficheros,
   y el Hub se los pide cuando la persona abre la pantalla, sin copia. `base/support_chat.py` es el cliente de sus puertas
   (`POST {SAAS_INTERNAL_URL}/internal/support/messages/{send,list,read}` y `/internal/support/attachments/get`, firmadas
   v1 + v2, con la cuenta de la sesión, el `slug` y el id del negocio) y dice a la persona cada negativa; los textos no se
   registran. Las cinco operaciones piden una sesión abierta con la cuenta (`base/account_session.py`, la misma regla que
-  `base.support.report` y el pase a erplora.com); si no, 403 `base.support_needs_account`. Enviar, leer la conversación y
+  el pase a erplora.com); si no, 403 `base.support_needs_account`. Enviar, leer la conversación y
   bajar un fichero no abren transacción (`database=False`); los adjuntos viajan en base64 en el mismo JSON
   (`accept_body_up_to` en `base/api/support.py`). `GET /api/support/attachments?id=…` sirve el fichero desde el propio
   origen, con `nosniff`, sin caché y en un `sandbox`: en línea solo fotos y vídeos (`SHOWN_TYPES`); lo demás, como
-  descarga. `base.support.send` tiene su `ai=`, pero no se ofrece en el chat del asistente
-  (`base.assistant.tools.NOT_FROM_CHAT`) mientras el Hub no tenga la pantalla donde leer la respuesta.
+  descarga. `base.support.send` es una herramienta del asistente: `attachments` queda fuera de su esquema
+  (`SkipJsonSchema` en `base/schemas/support_chat.py`), así que el modelo no lo ve (`base/tests/test_support_tool.py`).
+- La pantalla (BASE-F135) es `base/frontend/pages/SupportPage.vue`, el `SupportChat` de `@erplora/ui` a pantalla completa, y
+  su lógica, `base/frontend/lib/support-chat.ts`: pide la conversación al abrirla, al volver a ella y cuando
+  `base.support.unread` trae una respuesta que aún no enseña; la marca leída (`base.support.read`) solo con la pestaña a la
+  vista y, al enviar, manda como `page` la pantalla anterior del historial del navegador. La dirección de soporte llega en
+  `hub-home` (`support_email`, `base/spa.py`), solo en una sesión abierta con la cuenta, la misma que da la entrada del
+  menú (`userMenu` en `frontend/main.ts`). En la app instalada, una foto o un fichero se baja y se guarda con
+  `save_download` (`base/frontend/lib/download.ts`). e2e: `tests/e2e/base-support.spec.ts`, entera contra el SaaS de
+  la pila, que guarda la respuesta del agente y avisa al Hub (`tests/e2e/support-agent.ts`).
 - Lo que soporte contesta (BASE-F135) llega por `POST /internal/support/message` (`base/internal_support.py`), que ejecuta
   `base.support.receive` como el sistema en el negocio que nombra el cuerpo, por el mismo camino que las puertas de
   WhatsApp (`base/internal_business.py`). El negocio guarda una fila por persona (`SupportUnread`,
@@ -5696,7 +5701,6 @@ usa ningún flujo del Hub dicen quién las llama.
 | `base.assistant.find_tools`, `base.assistant.speak`, `base.docs.search` | F93 |
 | `base.assistant.transcribe` | F94 |
 | `base.assistant.report` | F105 |
-| `base.support.report` | F108 |
 | `base.support.messages`, `base.support.send`, `base.support.read`, `base.support.unread`, `base.support.attachment` | F135 |
 | `base.support.receive` | F135: erplora.com, al contestar soporte |
 | `base.hub.cancel` | ninguno: erplora.com, al eliminar un negocio o darlo de baja por impago |
@@ -5737,9 +5741,8 @@ usa ningún flujo del Hub dicen quién las llama.
 - No enseña nunca a un cliente los ejemplos de la app Demo.
 - Importar no trae personas, PIN, datos fiscales ni los ajustes del negocio; exportar no los lleva nunca, ni
   archivos ni imágenes.
-- No guarda los informes de «Reportar un problema» ni abre incidencias: los manda a erplora.com, que los envía al
-  buzón de soporte con la cuenta y el negocio (BASE-F108). No acepta un informe desde una sesión de PIN, que no tiene
-  una cuenta a la que responder, ni capturas adjuntas.
+- No guarda la conversación con soporte ni sus archivos, que son de erplora.com, ni la abre en una sesión de PIN, que no
+  tiene una cuenta a la que responder (BASE-F135).
 - No vende ni enseña importes: el precio y la compra de una app de pago son de la Tienda de erplora.com, y en la
   app instalada ni siquiera lleva a ella.
 - No pregunta a erplora.com al abrir una app: usa lo último que erplora.com le pasó del negocio.

@@ -3311,10 +3311,6 @@
     "method": "post",
     "path": "/api/assistant/speak"
   },
-  "base.support.report": {
-    "method": "post",
-    "path": "/api/support/report"
-  },
   "base.support.messages": {
     "method": "get",
     "path": "/api/support/messages"

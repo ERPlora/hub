@@ -108,12 +108,6 @@ const cardTitle = (row: DepartmentOut): string => row.name;
     :tabs="tabs"
     :tabs-label="$t('sale.tabs.label')"
   >
-    <p
-      class="sale-backoffice-intro"
-      data-testid="sale-departments-intro"
-    >
-      {{ $t('sale.departments.intro', { tax: taxName }) }}
-    </p>
     <ListNotices
       testid="sale-departments"
       :status="status"
@@ -174,10 +168,3 @@ const cardTitle = (row: DepartmentOut): string => row.name;
     />
   </AppPage>
 </template>
-
-<style scoped>
-.sale-backoffice-intro {
-  margin: 0 0 12px;
-  color: var(--ion-color-medium-shade, #5f5f5f);
-}
-</style>

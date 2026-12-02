@@ -18,12 +18,10 @@ The rules, without the database: ``base.services`` (``base.app.enable``, ``base.
   country), on with what they need and none chosen (:func:`born`), a demo too. Never one that binds the business to a
   tax authority (VeriFactu): its owner turns it on, asked by the Home. A template or a copy turns on its modules as
   Apps does, each one chosen but :func:`born_on`'s, which come along (``base.blueprint.import``).
-- **Every module on** (:func:`every_on`), its roots chosen: what a hub without rows had before hubs started with every
-  module off. The migration ``base.0017`` writes it down for every hub of before, so none loses an app,
-  and the developer's local hubs ``a`` and ``b`` are seeded with it. The platform always has it, rows or not: a scope
-  that is no business's and ERPlora's own hub (``base.platform_hub``, Invoicing and VeriFactu always active;
-  :func:`is_platform`). The worker runs each hub's scheduled tasks on that hub's own scope (``base.scheduler``), so a
-  business's apps are its own there too (hub#1053).
+- **Every module on** (:func:`every_on`), its roots chosen: the local hubs ``a`` and ``b`` are seeded with it, and a
+  scope that is no business's always has it (:func:`is_platform`). ERPlora's own hub (``base.platform_hub``) starts
+  with every module of the store on and chooses as any business, but never turns off what it issues ERPlora's invoices
+  with (:func:`platform_states`). The worker runs a hub's scheduled tasks on that hub's own scope (``base.scheduler``).
 - **The plan's limit**: the SaaS's photo carries ``plan.max_apps`` (0, or no key: no limit), how many modules the
   business may *choose*; the ones brought along do not count. A photo with a lower limit than the chosen ones (a plan
   lowered) turns nothing off: it only refuses turning on one more.
@@ -212,8 +210,7 @@ def born(labels: Iterable[str], graph: Graph) -> dict[str, Activation]:
 
 
 def every_on(graph: Graph) -> dict[str, Activation]:
-    """Every module on, its roots chosen: the hubs made before every module started off, the local hubs and the
-    platform."""
+    """Every module on, its roots chosen: the local hubs and a scope that is no business's."""
     return template(graph, graph)
 
 
@@ -359,20 +356,32 @@ def veto(
 
 
 def is_platform(scope: Scope) -> bool:
-    """A scope that is no business choosing its apps: no business's at all, or ERPlora's own hub. Every module is on
-    in it."""
-    return scope.kind != HUB_SCOPE_KIND or platform_hub.is_platform_slug(scope.key)
+    """A scope that is no business's: every module is on in it."""
+    return scope.kind != HUB_SCOPE_KIND
 
 
 def states_of(scope: Scope) -> dict[str, Activation]:
-    """Every module's state in ``scope``'s business, read from its rows (``base.queries.apps.app_activations``); the
-    platform (:func:`is_platform`) has every module on: nothing of it is ever off."""
+    """Every module's state in ``scope``'s business, read from its rows (``base.queries.apps.app_activations``); in a
+    scope that is no business's (:func:`is_platform`), every module on; in ERPlora's own hub, :func:`platform_states`."""
     graph = module_graph()
     if is_platform(scope):
         return every_on(graph)
     from base import queries  # base.queries imports this module
 
-    return effective(queries.apps.app_activations(scope.key), graph)
+    rows = queries.apps.app_activations(scope.key)
+    if platform_hub.is_platform_slug(scope.key):
+        return platform_states(rows, graph)
+    return effective(rows, graph)
+
+
+def platform_states(rows: Mapping[str, Activation], graph: Graph) -> dict[str, Activation]:
+    """ERPlora's own hub's states with ``rows``: without any, every module of the store on (one out of it is off, as in
+    any business); what it issues ERPlora's invoices with (``ISSUING_APPS``) on, with its needs, whatever rows say."""
+    from base.home.shown_modules import business_apps  # base.home reads the modules' declarations
+
+    issuing = {*platform_hub.ISSUING_APPS, *needs(platform_hub.ISSUING_APPS, graph)}
+    states = effective(rows, graph) if rows else template(business_apps(), graph)
+    return {label: Activation(ON, False) if label in issuing and not row.wanted else row for label, row in states.items()}
 
 
 def off_apps(scope: Scope) -> frozenset[str]:

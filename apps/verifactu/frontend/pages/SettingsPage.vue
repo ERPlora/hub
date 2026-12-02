@@ -332,9 +332,6 @@ const yesNo = (value: boolean | null) => (value === null ? t('verifactu.settings
         data-testid="verifactu-settings-declaration-card"
       >
         <h3>{{ $t('verifactu.settings.declaration') }}</h3>
-        <p class="verifactu-settings__hint">
-          {{ $t('verifactu.settings.declarationDesc') }}
-        </p>
         <a
           :href="config.declaration_url"
           target="_blank"

@@ -174,9 +174,6 @@ async function useMyLocation(): Promise<void> {
       >
         <header>
           <h2>{{ $t('attendance.settings.title') }}</h2>
-          <p class="attendance-settings__muted">
-            {{ $t('attendance.settings.intro') }}
-          </p>
         </header>
         <InlineFeedback
           v-if="!canEdit"

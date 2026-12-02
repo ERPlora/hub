@@ -189,9 +189,6 @@ async function confirmRemove(): Promise<void> {
         <h2 class="combo-builder__title">
           {{ $t('combo.courses.title') }}
         </h2>
-        <p class="combo-builder__help">
-          {{ $t('combo.courses.help') }}
-        </p>
         <p
           v-if="status === 'loading' && !menu"
           class="combo-builder__muted"
@@ -296,7 +293,6 @@ async function confirmRemove(): Promise<void> {
   font-size: 1rem;
   font-weight: 600;
 }
-.combo-builder__help,
 .combo-builder__muted {
   margin: 0;
   font-size: 0.85rem;

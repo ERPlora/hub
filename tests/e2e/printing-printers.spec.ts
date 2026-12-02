@@ -79,7 +79,6 @@ async function printsOn(context: BrowserContext, usage: string): Promise<string 
 test('PRINTING-F03, F05, F01: the owner adds a network printer and sends it a test page', async ({ page, context }) => {
   await login(page, A, '/printing/printers');
   await printersReady(page);
-  await expect(shown(page).locator('[data-testid=printing-printers-intro]')).toBeVisible();
   await expect(shown(page).locator('[data-testid=printing-summary-heading]')).toBeVisible();
   // In a browser the note speaks of the browser: it cannot reach a printer by itself.
   await expect(shown(page).locator('[data-testid=printing-printers-app-note]')).toContainText(/browser|navegador/);

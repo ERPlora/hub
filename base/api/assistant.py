@@ -11,7 +11,7 @@ from django.http import HttpResponse
 from base import assistant, queries, services
 from base.request_body import accept_body_up_to
 from base.schemas.assistant import AssistantReportIn, AssistantSpeakIn, AssistantTranscribeIn, AssistantTurnIn
-from base.schemas.support import SaasPassIn, SupportReportIn
+from base.schemas.saas_pass import SaasPassIn
 
 router = Router()
 
@@ -44,14 +44,9 @@ async def assistant_report(request, data: AssistantReportIn):
     return await run_operation(request, services.assistant.assistant_report, data)
 
 
-@bind(router, "base.support.report", "/support/report")
-async def support_report(request, data: SupportReportIn):
-    return await run_operation(request, services.support.support_report, data)
-
-
 @bind(router, "base.saas_pass.create", "/saas-pass")
 async def saas_pass_create(request, data: SaasPassIn):
-    return await run_operation(request, services.support.saas_pass_create, data)
+    return await run_operation(request, services.saas_pass.saas_pass_create, data)
 
 
 @bind(router, "base.assistant.transcribe", "/assistant/transcribe")

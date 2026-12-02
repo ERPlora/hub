@@ -131,8 +131,9 @@ export async function runTable({ owner, run }: PhoneRun, number: string): Promis
   return id;
 }
 
-/** Today open all day for the pickup run `name` (a special day of Schedules, `openToday` to undo it), and `later`: half
- *  an hour from now on the business's clock, on the picker's five minutes, or empty past the day's end. */
+/** Today open all day for the pickup run `name` (a special day of Schedules, `openToday` to undo it) with orders ahead
+ *  for pickup on, and `later`: half an hour from now on the business's clock, on the picker's five minutes, or empty
+ *  past the day's end. */
 export async function openTodayForPickup(owner: BrowserContext, name: string): Promise<{ openToday: string; later: string }> {
   const clock = await api<{ today: string; current_time: string }>(owner, A, 'GET', '/schedule/is_open');
   expect(clock.status, JSON.stringify(clock.data)).toBe(200);
@@ -146,16 +147,19 @@ export async function openTodayForPickup(owner: BrowserContext, name: string): P
     intervals: [{ open_time: '00:00', close_time: '00:00' }],
   });
   expect(open.status, JSON.stringify(open.data)).toBe(201);
+  await pickupOrders(owner, true);
   return { openToday: open.data.id, later };
 }
 
-/** The pickup orders of the cards named `name` gone with their cards, and the day `openToday` opened, undone. */
+/** The pickup orders of the cards named `name` gone with their cards, and the day `openToday` opened and orders ahead
+ *  for pickup, undone. */
 export async function forgetThePickups(owner: BrowserContext, name: string, openToday: string): Promise<void> {
   const cards = `select id from customer_customer where name = '${name}'`;
   const orders = `select id from online_order_order where customer_id in (${cards})`;
   psql(`delete from online_order_orderline where order_id in (${orders}); delete from online_order_order where id in (${orders})`);
   psql(cardDeletes(cards).join('; '));
   if (openToday) await api(owner, A, 'POST', '/schedule/special_days/delete', { id: openToday });
+  await pickupOrders(owner, false);
 }
 
 /** On the order's sheet, the pickup by `name` with a phone at `time`, and «Send order» pressed. */
@@ -171,4 +175,38 @@ export async function sentAs(phone: Page, status: string): Promise<Locator> {
   const sent = shown(phone).locator('[data-testid^=oo-sent-order-]');
   await expect(sent).toHaveAttribute('data-status', status);
   return sent;
+}
+
+/** What a page handed the browser to print: each QR card's words and whether its QR is a drawn image. */
+export interface PrintedQr {
+  count: number;
+  cards: { words: string; drawn: boolean }[];
+}
+
+/** The browser's print dialog of `context`'s pages, stood in for: it reads the QR cards handed to it, as the printer
+ *  would, and counts each print (`printedQr`). */
+export async function standInForThePrintDialog(context: BrowserContext): Promise<void> {
+  await context.addInitScript(() => {
+    const state = window as unknown as { printed: PrintedQr };
+    state.printed = { count: 0, cards: [] };
+    window.print = () => {
+      const cards = [...document.querySelectorAll('body.ep-printing > .ep-print-root [data-testid=online-order-qr-sheet-card]')];
+      state.printed = {
+        count: state.printed.count + 1,
+        cards: cards.map((card) => ({
+          words: [...card.querySelectorAll('p')].map((line) => (line.textContent ?? '').trim()).join(' '),
+          drawn: (card.querySelector('img')?.getAttribute('src') ?? '').startsWith('data:image/png;base64,'),
+        })),
+      };
+    };
+  });
+}
+
+/** What `page` has printed so far, through the stand-in of `standInForThePrintDialog`. */
+export const printedQr = (page: Page) => page.evaluate(() => (window as unknown as { printed: PrintedQr }).printed);
+
+/** Orders ahead for pickup turned on or off in `a`, saved in the settings as the owner does (ONLINE_ORDER-F12). */
+export async function pickupOrders(owner: BrowserContext, on: boolean): Promise<void> {
+  const saved = await api(owner, A, 'POST', '/online_order/settings', { pickup_orders: on });
+  expect(saved.status, JSON.stringify(saved.data)).toBe(200);
 }

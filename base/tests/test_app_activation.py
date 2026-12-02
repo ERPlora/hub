@@ -22,6 +22,7 @@ from live.operations import atomic, get
 from base import activation, apps_on, events
 from base.activation import OFF, ON, Activation
 from base.entitlement import EntitlementBlocked
+from base.home.shown_modules import business_apps
 from base.models.activation import AppActivation
 from base.models import Hub
 from base.schemas.apps import AppChangeIn, AppChangeOut
@@ -154,14 +155,14 @@ def test_a_hub_of_before_keeps_every_app_on_and_its_roots_chosen():
 
 @HUB_DB
 @pytest.mark.parametrize("name", ["erp", "erplora"], ids=["renamed", "not-renamed-yet"])
-def test_erploras_own_hub_has_every_app_on_and_the_worker_scope_is_not_the_platform(settings, name):
-    """ERPlora's own hub issues its invoices with Invoicing and VeriFactu, under its name and under the one its row had
-    before; the worker's legacy scope is not it."""
+def test_erploras_own_hub_starts_with_every_app_of_the_store_on_and_the_worker_scope_is_not_it(settings, name):
+    """ERPlora's own hub, before it chooses any app, has every app of the store on, under its name and under the one
+    its row had before; the worker's legacy scope is not it. How it chooses its apps: ``test_app_activation_platform``."""
     settings.WORKER_SCOPE_SLUG = "worker-scope"
     graph = activation.module_graph()
     scope = Scope("host", name)
-    assert activation.off_apps(scope) == frozenset()
-    assert activation.states_of(scope) == activation.every_on(graph)
+    assert activation.off_apps(scope) == frozenset(graph) - frozenset(business_apps())
+    assert "online_order" in activation.off_apps(scope)
     assert {"invoice", "verifactu", "whatsapp_inbox"} <= apps_on.active_apps(scope)
     assert activation.off_apps(Scope("host", "worker-scope")) == frozenset(graph)
     assert activation.off_apps(Scope("host", "c")) == frozenset(graph)

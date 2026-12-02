@@ -5,12 +5,15 @@ import datetime as dt
 from typing import Literal
 from uuid import UUID
 
-from django.utils.translation import gettext_noop
+from django.utils.translation import gettext_lazy, gettext_noop, pgettext_lazy
 from ninja import Schema
 from pydantic import AwareDatetime, Field
+from pydantic.json_schema import SkipJsonSchema
 
 MAX_TEXT = 10_000
 MAX_FILES = 5
+#: Who wrote a message, as the conversation says it.
+AUTHORS = (("customer", pgettext_lazy("support chat", "You")), ("agent", gettext_lazy("ERPlora support")))
 
 
 class SupportFileIn(Schema):
@@ -23,11 +26,10 @@ class SupportSendIn(Schema):
     """A message to ERPlora's support: words, files or both. The account, the business and the browser go with it."""
 
     text: str = Field("", max_length=MAX_TEXT, title=gettext_noop("Message"))
-    attachments: list[SupportFileIn] = Field(
-        default_factory=list,
-        max_length=MAX_FILES,
-        title=gettext_noop("Attached files"),
-        description="Up to five files of any type, 20 MB in all.",
+    #: Up to five files of any type, 20 MB in all. Out of the schema, so out of the assistant's tool: they are attached on
+    #: the Support screen, and a model would make up their base64.
+    attachments: SkipJsonSchema[list[SupportFileIn]] = Field(
+        default_factory=list, max_length=MAX_FILES, title=gettext_noop("Attached files")
     )
     #: The hub's screen the person was on, as the SPA's router knew it.
     page: str | None = Field(None, max_length=500, title=gettext_noop("Screen"))
@@ -42,7 +44,9 @@ class SupportAttachmentOut(Schema):
 
 class SupportMessageOut(Schema):
     id: UUID
-    author: Literal["customer", "agent"] = Field(description="«agent» is ERPlora's support.")
+    author: Literal["customer", "agent"] = Field(
+        description="«agent» is ERPlora's support.", json_schema_extra={"choices_of": "support_author"}
+    )
     author_name: str
     text: str
     created_at: dt.datetime

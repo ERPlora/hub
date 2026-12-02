@@ -34,6 +34,7 @@ from apps.online_order.queries import (
     code_row,
     current_settings,
     ordering_open,
+    refuse_while_pickup_off,
     settings_row,
     table_of,
 )
@@ -229,6 +230,7 @@ def public_send(ctx: OperationContext, data: PublicSendIn) -> dict:
 
 def _send_pickup(caller: OperationContext, data: PublicSendIn) -> dict:
     """An order ahead for pickup: today's time within the hours, the customer's card, and it waits for the staff."""
+    refuse_while_pickup_off()
     pickup_at = pickup_moment(caller, data.pickup.time)
     _count(caller, f"pickup:{client_key(caller.request) if caller.request else ''}")
     lines = _priced(caller, data.lines, Order.Channel.TAKEAWAY)
@@ -397,17 +399,20 @@ def _settings_row_locked() -> Settings:
     output=SettingsOut,
     expose_api=True,
     ai={
-        "description": "Changes whether what diners choose on the table's QR goes straight onto the table, and whether "
-        "they may only choose within the opening hours. Only the settings given change.",
+        "description": "Changes whether what diners choose on the table's QR goes straight onto the table, whether "
+        "they may only choose within the opening hours, and whether customers may order ahead for pickup from the "
+        "pickup address. Only the settings given change.",
         "risk": "normal",
         "asks": {
             "en": (
                 "let what diners choose on the table's QR go straight onto the table",
                 "diners can use the table's QR only within opening hours",
+                "let customers order ahead for pickup",
             ),
             "es": (
                 "que lo que elijan los clientes con el QR de la mesa entre directo en la mesa",
                 "que los clientes solo puedan usar el QR de la mesa dentro del horario",
+                "que los clientes puedan encargar para recoger",
             ),
         },
     },

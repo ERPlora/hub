@@ -100,6 +100,7 @@ class Settings(UUIDModel):
     singleton = models.BooleanField(_("single row"), default=True, editable=False)
     auto_accept = models.BooleanField(_("accept orders automatically"), default=False)
     only_when_open = models.BooleanField(_("order only within opening hours"), default=False)
+    pickup_orders = models.BooleanField(_("orders ahead for pickup"), default=False, db_default=False)
     updated_at = models.DateTimeField(_("updated at"), auto_now=True)
     updated_by = models.CharField(_("updated by"), max_length=64, blank=True)
 
