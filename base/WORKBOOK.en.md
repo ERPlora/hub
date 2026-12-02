@@ -3091,7 +3091,7 @@ that screen tells them.
 Involved: BASE-F92, BASE-F99
 
 ### BASE-F97 Confirm an action before it runs
-<!-- from WORKBOOK.md sha256:2694d42e5d29 -->
+<!-- from WORKBOOK.md sha256:6af73c425a54 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant confirmation card
@@ -3192,7 +3192,8 @@ Steps:
      yes or no or a list inside or a list of codes, by how many items it carries; a charge, by its total and how it is paid, as the button of the
      **Charge** sheet: the total, as the POS works it out for whoever asks ("Total: €12.50"), and each payment method
      with what it pays ("Payments: Cash · €12.50"; the one without an amount pays what the others leave and, when none
-     is said, all of it in cash, as the action charges) and, in cash, what was tendered and the change, as the
+     is said, all of it in cash, as the action charges; when nothing is left to pay because vouchers or items on the
+     house pay it all, none: "Total: €0.00" without "Payments") and, in cash, what was tendered and the change, as the
      **Charge** sheet shows them ("Tendered: €70.00 · Change: €9.20"; when what was tendered does not reach what it
      pays, no change, and the action refuses it), never "1 item" nor the check's version, which only the
      **Charge** sheet uses; payments that do not add up to the total show as they were said, beside the total, and

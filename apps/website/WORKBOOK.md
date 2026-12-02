@@ -472,10 +472,12 @@ o una categoría (`website.image.get` y `website.category.get`).
 Antes de guardar, el asistente pide confirmar con su tarjeta (BASE-F97), que resume lo que cambia con las palabras del
 editor, nunca volcando la web entera ni sus códigos: el diseño («Moderna»), el tema (la paleta «Bosque», los colores
 propios si los hay y el fondo «Oscuro»), cada sección que se oculta o se muestra («Galería: se oculta») y, por sus
-nombres, las demás secciones cuyo contenido cambia («Contenido: Cabecera, Contacto»). Una foto que el asistente manda
-solo por su identificador, sin la dirección que escribe el servidor al guardar, no es un cambio: poner las reseñas en
-una web con portada y galería dice «Contenido: Reseñas de Google», no «Cabecera, Galería, Reseñas de Google». Si el
-borrador no cambia, dice «Sin cambios».
+nombres, las demás secciones cuyo contenido cambia, cada una con los datos que cambian en ella, por la etiqueta que les
+pone el editor («Contenido: Cabecera (Título), Contacto (Teléfono, Horario)»; una red social por su nombre y cada línea
+de la dirección por la suya: «Ubicación (Línea 2 de la dirección)»), así que un lema puesto como título se ve antes de
+guardarlo. Una foto que el asistente manda solo por su identificador, sin la dirección que escribe el servidor al
+guardar, no es un cambio: poner las reseñas en una web con portada y galería dice «Contenido: Reseñas de Google (Enlace
+de Google Maps o Place ID)», sin la cabecera ni la galería. Si el borrador no cambia, dice «Sin cambios».
 
 ### Lo que avisa
 
