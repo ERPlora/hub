@@ -1,9 +1,10 @@
 // What the specs of Online orders do alike: the owner of `a` with the app on and a zone of the run's own, the code a
-// table's QR carries, the order a customer's phone sends from the table's page, and the orders and codes of a table
-// forgotten after the run.
+// table's QR carries, the order a customer's phone sends from the table's page, the run's tables, and the orders and
+// codes of a table and what the run made forgotten after it.
 import { type Browser, type BrowserContext, expect, type Page } from '@playwright/test';
 
 import { A, api, login, psql, shown, turnOffTurnedOn, turnOnMissing } from './helpers';
+import { relayPass } from './outbox-relay';
 
 /** The owner of `a` signed in on a desk, with Online orders on (recorded in `turnedOn`) and the run's zone `zone`. */
 export async function ownerWithOnlineOrders(browser: Browser, zone: string, turnedOn: string[]) {
@@ -50,6 +51,30 @@ export function forgetOnlineOrdersOf(tableId: string): void {
   psql(`delete from online_order_orderline where order_id in (${orders})`);
   psql(`delete from online_order_order where table_id = '${tableId}'`);
   psql(`delete from online_order_tablecode where table_id = '${tableId}'`);
+}
+
+/** A table numbered `number` in the zone `zoneId`, made by the owner: its id. */
+export async function newTable(owner: BrowserContext, zoneId: string, number: string): Promise<string> {
+  const made = await api<{ id: string }>(owner, A, 'POST', '/table/tables', { zone_id: zoneId, number });
+  expect(made.status, JSON.stringify(made.data)).toBe(201);
+  return made.data.id;
+}
+
+/** What a run made gone: each table's open check voided by the owner (it has dishes, so through the manager's door)
+ *  and its table freed as Tables does when the relay hands it the void, the orders and code of its QR forgotten and the
+ *  table deleted; then the run's dish and zone, if it made them. */
+export async function forgetTheRun(owner: BrowserContext, made: { tables: string[]; productId: string; zoneId: string }) {
+  for (const tableId of made.tables) {
+    const open = psql(`select order_id from table_tablesession where table_id = '${tableId}' and status = 'open'`);
+    if (open) expect((await api(owner, A, 'POST', '/sale/orders/void_ordered', { order_id: open })).status).toBe(200);
+  }
+  relayPass();
+  for (const tableId of made.tables) {
+    forgetOnlineOrdersOf(tableId);
+    expect((await api(owner, A, 'POST', '/table/tables/delete', { id: tableId })).status).toBe(200);
+  }
+  if (made.productId) await api(owner, A, 'POST', '/inventory/products/delete', { id: made.productId });
+  if (made.zoneId) expect((await api(owner, A, 'POST', '/table/zones/delete', { id: made.zoneId })).status).toBe(200);
 }
 
 /** Online orders off again if the run turned it on, and the run's browsers closed. */

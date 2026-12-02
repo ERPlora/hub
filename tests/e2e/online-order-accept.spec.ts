@@ -10,7 +10,7 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 import { expectTheServersWords, featureNotice, noticeButton, serverCounter } from './action-center';
 import { A, api, capture, psql, shown, untilStill } from './helpers';
 import { createProduct } from './inventory-helpers';
-import { forgetOnlineOrdersOf, letOnlineOrdersGo, newTableCode, ownerWithOnlineOrders, sendFromTable } from './online-order-helpers';
+import { forgetTheRun, letOnlineOrdersGo, newTableCode, ownerWithOnlineOrders, sendFromTable } from './online-order-helpers';
 import { stamp } from './sale-helpers';
 import { THREE_SIZES } from './screen';
 import { rowAction } from './service-helpers';
@@ -64,14 +64,7 @@ test.beforeAll(async ({ browser }) => {
 
 test.afterAll(async () => {
   try {
-    for (const tableId of tables) {
-      const open = psql(`select order_id from table_tablesession where table_id = '${tableId}' and status = 'open'`);
-      if (open) await api(owner, A, 'POST', '/sale/orders/void', { order_id: open, reason: 'e2e' });
-      forgetOnlineOrdersOf(tableId);
-      await api(owner, A, 'POST', '/table/tables/delete', { id: tableId });
-    }
-    if (productId) await api(owner, A, 'POST', '/inventory/products/delete', { id: productId });
-    if (zoneId) await api(owner, A, 'POST', '/table/zones/delete', { id: zoneId });
+    await forgetTheRun(owner, { tables, productId, zoneId });
   } finally {
     await letOnlineOrdersGo(owner, turnedOn, visitor);
   }

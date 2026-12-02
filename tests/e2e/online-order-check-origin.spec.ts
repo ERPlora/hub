@@ -8,7 +8,7 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { A, api, capture, psql, shown, turnOnMissing } from './helpers';
 import { createProduct } from './inventory-helpers';
-import { forgetOnlineOrdersOf, letOnlineOrdersGo, newTableCode, ownerWithOnlineOrders, sendFromTable } from './online-order-helpers';
+import { forgetTheRun, letOnlineOrdersGo, newTable, newTableCode, ownerWithOnlineOrders, sendFromTable } from './online-order-helpers';
 import { relayPass } from './outbox-relay';
 import { checkAtEachSize, drawerOff, restoreDrawer, stamp, tillReady } from './sale-helpers';
 import { THREE_SIZES } from './screen';
@@ -22,20 +22,17 @@ let owner: BrowserContext;
 let visitor: BrowserContext;
 let page: Page;
 let phone: Page;
-const turnedOn: string[] = [];
-let zoneId = '';
-let productId = '';
-const tables: string[] = [];
+/** What the run made and turned on, gone after it. */
+const run = { tables: [] as string[], turnedOn: [] as string[], zoneId: '', productId: '' };
 
 async function table(number: string): Promise<string> {
-  const made = await api<{ id: string }>(owner, A, 'POST', '/table/tables', { zone_id: zoneId, number });
-  expect(made.status, JSON.stringify(made.data)).toBe(201);
-  tables.push(made.data.id);
-  return made.data.id;
+  const id = await newTable(owner, run.zoneId, number);
+  run.tables.push(id);
+  return id;
 }
 
 async function send(tableId: string) {
-  return sendFromTable(phone, await newTableCode(owner, tableId), { product_id: productId, quantity: 1 });
+  return sendFromTable(phone, await newTableCode(owner, tableId), { product_id: run.productId, quantity: 1 });
 }
 
 const checkOf = (tableId: string) =>
@@ -51,31 +48,26 @@ async function onTheTill(checkId: string): Promise<void> {
 }
 
 test.beforeAll(async ({ browser }) => {
-  ({ owner, page, zoneId } = await ownerWithOnlineOrders(browser, ZONE, turnedOn));
-  await turnOnMissing(owner, A, ['kitchen'], turnedOn);
+  ({ owner, page, zoneId: run.zoneId } = await ownerWithOnlineOrders(browser, ZONE, run.turnedOn));
+  await turnOnMissing(owner, A, ['kitchen'], run.turnedOn);
   await drawerOff(owner);
-  productId = (await createProduct(owner, { name: DISH, sku: `E2E-ORIGIN-${RUN}`, price: 450 })).id;
+  run.productId = (await createProduct(owner, { name: DISH, sku: `E2E-ORIGIN-${RUN}`, price: 450 })).id;
   visitor = await browser.newContext({ viewport: THREE_SIZES[0] });
   phone = await visitor.newPage();
 });
 
 test.afterAll(async () => {
   try {
-    for (const tableId of tables) {
-      const open = checkOf(tableId);
-      if (open) await api(owner, A, 'POST', '/sale/orders/void', { order_id: open, reason: 'e2e' });
+    for (const tableId of run.tables) {
       const tickets = `select t.id from kitchen_ticket t join table_tablesession s on s.order_id = t.order_id where s.table_id = '${tableId}'`;
       psql(`delete from kitchen_logentry where ticket_id in (${tickets})`);
       psql(`delete from kitchen_ticketitem where ticket_id in (${tickets})`);
       psql(`delete from kitchen_ticket where id in (${tickets})`);
-      forgetOnlineOrdersOf(tableId);
-      await api(owner, A, 'POST', '/table/tables/delete', { id: tableId });
     }
-    if (productId) await api(owner, A, 'POST', '/inventory/products/delete', { id: productId });
-    if (zoneId) await api(owner, A, 'POST', '/table/zones/delete', { id: zoneId });
+    await forgetTheRun(owner, run);
   } finally {
     restoreDrawer();
-    await letOnlineOrdersGo(owner, turnedOn, visitor);
+    await letOnlineOrdersGo(owner, run.turnedOn, visitor);
   }
 });
 
