@@ -10,7 +10,7 @@ from live.operations import atomic, operation
 from live.outbox import record_event
 
 from apps.inventory.queries.reads import find_category
-from apps.pricing import events
+from apps.pricing import assistant_card, events
 from apps.pricing.models import DiscountRule
 from apps.pricing.queries.other_apps import call_service
 from apps.pricing.queries.reads import find_rule
@@ -118,6 +118,7 @@ def _save_rule(rule: DiscountRule) -> None:
         "wanted a customer group, a minimum quantity, first and last day and a priority. A line gets only the rule that "
         "takes the most off, so a lower discount for what a rule already covers is a change of that rule.",
         "risk": "normal",
+        "items": {"tiers": assistant_card.tiers},
     },
 )
 def create_rule(ctx: OperationContext, data: RuleIn) -> dict:
@@ -186,6 +187,7 @@ _COMPARED = (
         "coffee discount), named by its id, code or name: only the fields sent. A new type asks for its value; a new "
         "target, for what it applies to. null takes the group, the minimum quantity or a day off.",
         "risk": "normal",
+        "items": {"tiers": assistant_card.tiers},
     },
 )
 def update_rule(ctx: OperationContext, data: RulePatchIn) -> dict:  # noqa: C901

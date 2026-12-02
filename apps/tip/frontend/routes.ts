@@ -10,6 +10,11 @@ const routes: RouteRecordRaw[] = [
     meta: { auth: true },
   },
   {
+    path: '/tip/split',
+    component: () => import('./pages/SplitPage.vue'),
+    meta: { auth: true },
+  },
+  {
     path: '/tip/report',
     component: () => import('./pages/ReportPage.vue'),
     meta: { auth: true },

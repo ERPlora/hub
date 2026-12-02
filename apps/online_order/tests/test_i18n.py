@@ -5,7 +5,7 @@ from pathlib import Path
 from django.apps import apps
 from django.utils import translation
 
-from apps.online_order import services
+from apps.online_order import queries, services
 from apps.online_order.models import Order, OrderLine, TableCode
 from base.tests.po import compiled_differences, config_texts, missing_from_catalogue, model_texts, untranslated
 
@@ -20,6 +20,9 @@ def visible_texts() -> set[str]:
         *model_texts((TableCode, Order, OrderLine)),
         services.TOO_MANY_ORDERS,
         services.NOT_ON_MENU,
+        services.DECIDED,
+        queries.ORDER_NOT_FOUND,
+        queries.DELETED_TABLE,
     ]
     with translation.override("en"):
         return {str(text) for text in lazies}
@@ -43,4 +46,8 @@ def test_spanish_texts():
         assert str(config.verbose_name) == "Pedidos online"
         assert str(config.permissions["online_order.view_qr_code"]) == "Ver los QR de las mesas"
         assert str(config.permissions["online_order.change_qr_code"]) == "Regenerar los QR de las mesas"
-        assert [str(nav.label) for nav in config.navigation] == ["Códigos QR"]
+        assert str(config.permissions["online_order.view_order"]) == "Ver los pedidos de las mesas"
+        assert str(config.permissions["online_order.change_order"]) == "Aceptar o rechazar los pedidos de las mesas"
+        assert [str(nav.label) for nav in config.navigation] == ["Códigos QR", "Pedidos"]
+        assert config.bell[0].title % {"count": 2} == "2 pedidos por aceptar"
+        assert str(services.DECIDED) == "Este pedido ya está decidido."

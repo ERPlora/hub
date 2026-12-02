@@ -31,10 +31,10 @@ from live.operations import INTERNAL, on_commit, operation
 from live.outbox import record_event
 
 from apps.website import events, reviews
-from apps.website.choices import SECTION_LABELS
+from apps.website.choices import FIELD_LABELS, SECTION_LABELS
 from apps.website.models import ACTOR_MAX_LENGTH, Image, Site
 from apps.website.queries.catalog import read_catalog
-from apps.website.queries.editor import IMAGE_NOT_FOUND, current_site, draft, image_refs, kept, site_out
+from apps.website.queries.editor import IMAGE_NOT_FOUND, as_sent, current_site, draft, image_refs, kept, site_out
 from apps.website.queries.public import forget_cached
 from apps.website.schemas import (
     Content,
@@ -82,6 +82,7 @@ DESIGN_CHANGED = pgettext_lazy("assistant card", "Design: %(template)s")
 THEME_CHANGED = pgettext_lazy("assistant card", "Theme: %(theme)s")
 CUSTOM_COLOURS = pgettext_lazy("assistant card", "Custom colours")
 CONTENT_CHANGED = pgettext_lazy("assistant card", "Content: %(sections)s")
+SECTION_CHANGED = pgettext_lazy("assistant card", "%(section)s (%(fields)s)")
 SECTION_HIDDEN = pgettext_lazy("assistant card", "%(section)s: hidden")
 SECTION_SHOWN = pgettext_lazy("assistant card", "%(section)s: shown")
 NO_CHANGES = pgettext_lazy("assistant card", "No changes")
@@ -90,7 +91,7 @@ NO_CHANGES = pgettext_lazy("assistant card", "No changes")
 def _save_summary(ctx: OperationContext, arguments: dict, fields: list[dict]) -> list[dict]:
     before = draft(current_site())
     data = SaveIn.model_validate(arguments)
-    sent = {**data.model_dump(mode="json"), "content": kept(data.content)}
+    sent = data.model_dump(mode="json")
     by_name = {field["name"]: field for field in fields}
     parts = []
     if before["template"] != sent["template"]:
@@ -102,7 +103,7 @@ def _save_summary(ctx: OperationContext, arguments: dict, fields: list[dict]) ->
             values.append(str(CUSTOM_COLOURS))
         values.append(theme["mode"])
         parts.append(str(THEME_CHANGED) % {"theme": " · ".join(values)})
-    parts.extend(_content_parts(before["content"], sent["content"]))
+    parts.extend(_content_parts(as_sent(Content.model_validate(before["content"])), as_sent(data.content)))
     return [
         {
             "name": "summary",
@@ -114,7 +115,8 @@ def _save_summary(ctx: OperationContext, arguments: dict, fields: list[dict]) ->
 
 
 def _content_parts(before: dict, sent: dict) -> list[str]:
-    """What the card says of the content: each section hidden or shown again, then those whose content changes."""
+    """What the card says of the content: each section hidden or shown again, then those whose content changes, each
+    with the data that change in it."""
     parts, changed = [], []
     for name in Content.model_fields:
         previous_section, sent_section = before[name], sent[name]
@@ -124,13 +126,23 @@ def _content_parts(before: dict, sent: dict) -> list[str]:
         if "hidden" in sent_section and previous_section.get("hidden") != sent_section["hidden"]:
             message = SECTION_HIDDEN if sent_section["hidden"] else SECTION_SHOWN
             parts.append(str(message) % {"section": label})
-        previous_values = {key: value for key, value in previous_section.items() if key != "hidden"}
-        sent_values = {key: value for key, value in sent_section.items() if key != "hidden"}
-        if previous_values != sent_values:
-            changed.append(label)
+        fields = [str(word) for path, word in FIELD_LABELS[name].items() if _at(previous_section, path) != _at(sent_section, path)]
+        if fields:
+            changed.append(str(SECTION_CHANGED) % {"section": label, "fields": ", ".join(fields)})
     if changed:
         parts.append(str(CONTENT_CHANGED) % {"sections": ", ".join(changed)})
     return parts
+
+
+def _at(section: dict, path: str) -> Any:
+    """The datum of ``section`` at ``path`` («socials.instagram», «address_lines.1»); ``None`` past the end of a list."""
+    value: Any = section
+    for step in path.split("."):
+        if isinstance(value, list):
+            value = value[int(step)] if int(step) < len(value) else None
+        else:
+            value = value[step]
+    return value
 
 
 @operation(

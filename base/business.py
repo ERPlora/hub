@@ -19,6 +19,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from babel import Locale, UnknownLocaleError
 from babel.numbers import (
     format_currency,
+    format_decimal,
     format_percent,
     get_currency_name,
     get_currency_precision,
@@ -131,6 +132,13 @@ def percent_text(percent: Decimal, *, language: str | None = None) -> str:
     ``language`` (the active one by default): «21 %», «21%», «5,2 %»."""
     locale = babel_locale(language or translation.get_language() or settings.LANGUAGE_CODE)
     return format_percent(percent / 100, locale=locale, decimal_quantization=False)
+
+
+def quantity_text(quantity: Decimal, *, language: str | None = None) -> str:
+    """``quantity`` as the screens write one (``formatQuantity`` of @erplora/ui, the browser's ``Intl.NumberFormat``), in
+    ``language`` (the active one by default): every decimal it carries and none it does not need («0,532», «2»)."""
+    locale = babel_locale(language or translation.get_language() or settings.LANGUAGE_CODE)
+    return format_decimal(quantity.normalize(), locale=locale, decimal_quantization=False)
 
 
 def _spaced(text: str, symbol: str) -> str:

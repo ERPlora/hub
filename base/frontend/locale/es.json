@@ -670,7 +670,13 @@
       "change": "Cambiar en erplora.com",
       "fiscal": "Datos fiscales",
       "fiscalHint": "Razón social, NIF y domicilio: los que usan las facturas",
-      "fiscalInstall": "Instala la app Facturación para escribir los datos fiscales"
+      "fiscalInstall": "Instala la app Facturación para escribir los datos fiscales",
+      "logo": "Logo",
+      "logoPrint": "Así sale en el papel",
+      "logoPrintAlt": "El logo en blanco y negro, como lo imprime la impresora de tiques",
+      "logoUse": "Sale en la página de reservas y se imprime en el tique, la cuenta y la factura.",
+      "logoOthers": "Solo el propietario o un administrador cambian el logo.",
+      "logoRemoveError": "No se pudo quitar el logo."
     },
     "settingsTickets": {
       "printers": "Impresoras y tique",
@@ -1392,6 +1398,7 @@
       },
       "card": {
         "actions": {
+          "accept": "Aceptar",
           "activate": "Activar",
           "add": "Añadir",
           "add_combo_line": "Añadir",
@@ -1523,6 +1530,7 @@
           "remove_line": "Quitar",
           "remove_voucher": "Quitar",
           "rename": "Cambiar el nombre",
+          "reopen": "Reabrir",
           "reorder": "Reordenar",
           "repair": "Reparar",
           "report": "Informar de un problema",
@@ -1576,6 +1584,7 @@
           "sync_reservation": "Sincronizar",
           "terminate": "Dar de baja",
           "test": "Imprimir una prueba",
+          "test_drawer": "Probar el cajón",
           "transfer": "Traspasar",
           "transmit": "Enviar a la AEAT",
           "undo": "Deshacer",
@@ -1620,6 +1629,11 @@
           "schedule": {
             "week": {
               "confirm": "Confirmar el horario de la semana"
+            }
+          },
+          "tip": {
+            "pool": {
+              "settle": "Aprobar"
             }
           },
           "verifactu": {

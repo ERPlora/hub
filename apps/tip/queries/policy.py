@@ -1,5 +1,9 @@
 """The split's reads (TIP-F08 to TIP-F10): its rules and the preview of a day, worked out by ``split`` from the day's
-tips, declared cash, sales and the working days Time clock answers. The preview saves nothing."""
+tips, declared cash, sales and the working days Time clock answers. The preview saves nothing; approving a day
+(services/pools.py) fixes the same figures.
+
+The day's split is money, so it is worked out from the whole team's working days and sales, read as the platform, never
+as the caller sees them (as Staff's commissions): only whoever manages tips reads it."""
 
 import datetime as dt
 from collections import defaultdict
@@ -7,7 +11,7 @@ from uuid import UUID
 
 from django.db.models import Prefetch, QuerySet, Sum
 from django.utils.translation import gettext_lazy as _
-from live.context import OperationContext
+from live.context import OperationContext, system_context
 from live.errors import Conflict, NotFound
 from live.operations import operation
 
@@ -29,6 +33,8 @@ DAY_WITHOUT_TIPS = _("That day has no tips.")
 SHIFTS = "attendance.record.list"
 #: How many working days each read of Time clock brings (its page's top).
 SHIFTS_PAGE = 100
+#: A working day Time clock shows closed: neither open nor waiting for review.
+CLOSED = "closed"
 
 
 def attendance_off() -> Conflict:
@@ -129,17 +135,19 @@ def _sum_by(rows: QuerySet, key: str, field: str) -> dict:
     return {row[key]: row["total"] for row in rows.values(key).annotate(total=Sum(field)).order_by()}
 
 
-def _worked(ctx: OperationContext, day: dt.date) -> dict[UUID, int]:
-    """Seconds each person clocked in the working days of ``day``, as Time clock answers the caller."""
-    worked, offset = defaultdict(int), 0
+def _worked(platform: OperationContext, day: dt.date) -> tuple[dict[UUID, int], bool]:
+    """Seconds each person clocked in the working days of ``day``, and whether any of them is still open or waiting
+    for review."""
+    worked, offset, unclosed = defaultdict(int), 0, False
     while True:
         asked = {"date_from": day, "date_to": day, "limit": SHIFTS_PAGE, "offset": offset, "sort": "clock_in_at"}
-        page = call(ctx, SHIFTS, asked, unavailable=attendance_off())
+        page = call(platform, SHIFTS, asked, unavailable=attendance_off())
         for shift in page.rows:
             worked[shift.member_id] += shift.worked_seconds or 0
+            unclosed = unclosed or shift.status != CLOSED
         offset += len(page.rows)
         if not page.rows or offset >= page.total:
-            return worked
+            return worked, unclosed
 
 
 def _pools(found: list[Rule]) -> list[Pool]:
@@ -197,13 +205,18 @@ def _line(member: Member, person: Person, share) -> dict:
             "es": ("¿cómo quedaría el reparto de las propinas de hoy?", "¿cuánto le toca a cada uno del bote de ayer?"),
         },
         "description": "The preview of a business day's tip split (today unless said) under the rules of now, in "
-        "cents, without saving anything: per person, their tips and the cash they declared that day, what they hand "
-        "over (tip-outs and into the pool), what they receive and what is theirs after it; and the pool's tips no rule "
+        "cents, without saving anything: per person, their tips and the cash they declared that day, what they give "
+        "(tip-outs and into the pool), what they receive and what is theirs after it; and the pool's tips no rule "
         "takes. With rules it needs Time clock on: who clocked in that day, and their hours.",
     },
 )
 def preview(ctx: OperationContext, params: PreviewIn) -> dict:
-    day = params.day or business_today()
+    return day_split(ctx, params.day or business_today())[0]
+
+
+def day_split(ctx: OperationContext, day: dt.date) -> tuple[dict, bool]:
+    """The split of ``day`` under the rules of now, as the preview answers it, and whether any working day of that day is
+    still open or waiting for review. 409 ``tip.day_without_tips`` without tips nor declared cash."""
     tips = active_tips(day, day)
     figures = {
         "tips": _sum_by(tips.filter(member__isnull=False), "member_id", "amount"),
@@ -213,8 +226,9 @@ def preview(ctx: OperationContext, params: PreviewIn) -> dict:
     if not total and not declared:
         raise Conflict(str(DAY_WITHOUT_TIPS), code="tip.day_without_tips")
     found = list(rules())
-    worked = _worked(ctx, day) if found else None
-    completed = SALES.counted(ctx).filter(business_day=day, status=Sale.Status.COMPLETED, staff_id__isnull=False)
+    platform = system_context(ctx.scope)
+    worked, unclosed = _worked(platform, day) if found else (None, False)
+    completed = SALES.counted(platform).filter(business_day=day, status=Sale.Status.COMPLETED, staff_id__isnull=False)
     figures["sales"] = _sum_by(completed, "staff_id", "subtotal")
     ids = {*figures["tips"], *figures["declared"], *(worked or {})}
     members = sorted(
@@ -223,11 +237,6 @@ def preview(ctx: OperationContext, params: PreviewIn) -> dict:
     people = _people(members, figures, worked)
     unassigned = total - sum(figures["tips"].values())
     shares, left = split(people, _pools(found), unassigned)
-    return {
-        "day": day,
-        "has_rules": bool(found),
-        "rows": [_line(member, person, shares[member.id]) for member, person in zip(members, people, strict=True)],
-        "tips": total,
-        "declared": declared,
-        "unassigned": left,
-    }
+    rows = [_line(member, person, shares[member.id]) for member, person in zip(members, people, strict=True)]
+    result = {"day": day, "has_rules": bool(found), "rows": rows, "tips": total, "declared": declared, "unassigned": left}
+    return result, unclosed

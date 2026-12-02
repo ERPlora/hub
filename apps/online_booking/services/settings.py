@@ -11,8 +11,6 @@ from apps.online_booking.queries.settings import RULE_FIELDS, settings_out
 from apps.online_booking.schemas.settings import SettingsIn, SettingsOut
 from base.queries.people import actor_name
 
-from .logo import check_logo
-
 MANAGE = "online_booking.manage_settings"
 
 
@@ -53,8 +51,6 @@ def update_settings(ctx: OperationContext, data: SettingsIn) -> dict:
         for field, value in sent.items()
         if field not in RULE_FIELDS and getattr(settings, field) != value
     }
-    if "logo" in changed:
-        check_logo(ctx, changed["logo"])
     if changed:
         for field, value in changed.items():
             setattr(settings, field, value)

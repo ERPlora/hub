@@ -35,6 +35,11 @@ ROUTES = {
     ("POST", "/tip/rules", "tip.rule.create"),
     ("POST", "/tip/rules/update", "tip.rule.update"),
     ("POST", "/tip/rules/delete", "tip.rule.delete"),
+    ("GET", "/tip/pool", "tip.pool.get"),
+    ("POST", "/tip/pool/settle", "tip.pool.settle"),
+    ("POST", "/tip/pool/reopen", "tip.pool.reopen"),
+    ("GET", "/tip/payouts/due", "tip.payout.due"),
+    ("POST", "/tip/payouts", "tip.payout.add"),
 }
 #: The platform's own reactions to Sales' events: no route.
 REACTIONS = {"tip.sale.void", "tip.sale.refund"}
@@ -150,3 +155,18 @@ def test_an_employee_without_a_working_day_is_told_so_over_http(employee_client)
     assert (refused.status_code, refused.json()["error"]["code"]) == (409, "tip.member_not_linked")
     bad = post(employee_client, "/tip/declarations", {"amount": -5})
     assert (bad.status_code, list(bad.json()["error"]["fields"])) == (422, ["amount"])
+
+
+@HUB_DB
+def test_a_day_is_approved_and_its_tips_paid_over_http_by_whoever_manages(coffee, employee_client, admin_client):
+    added = post(admin_client, "/tip/tips", {"sale": charge(payments=CARD).number, "method": "card", "amount": 150})
+    assert added.status_code == 201, added.content
+    today = added.json()["created_at"][:10]
+    refused = post(admin_client, "/tip/pool/settle", {"day": today})
+    assert (refused.status_code, refused.json()["error"]["code"]) == (409, "tip.no_rules")
+    assert get(admin_client, "/tip/pool", day=today).json()["settled"] is False
+    assert get(admin_client, "/tip/payouts/due").json() == {"rows": [], "pending": 0}
+    over = post(admin_client, "/tip/payouts", {"member_id": "01934f6c-0000-7000-8000-000000000000", "way": "other"})
+    assert (over.status_code, over.json()["error"]["code"]) == (409, "tip.member_not_found")
+    assert get(employee_client, "/tip/payouts/due").status_code == 403
+    assert post(employee_client, "/tip/pool/reopen", {"day": today}).status_code == 403

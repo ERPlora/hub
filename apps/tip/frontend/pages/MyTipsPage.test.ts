@@ -1,13 +1,16 @@
-// Tips → My tips (TIP-F14; WORKBOOK «Pantallas · Mis propinas»): an employee's own tips of today and of the week, from
-// Monday, live (`tip.report.mine`), each as its figures in all, by card, in cash and other ways; nothing of managing the
-// tips is offered. Every state: loading, none this week, a user with no record of the team, an error with Retry,
-// reconnecting and the app off.
+// Tips → My tips (TIP-F14, TIP-F07): an employee's own tips of today and of the week, from Monday, live
+// (`tip.report.mine`), each as its figures in all, by card, in cash and other ways, what was paid to them and what is
+// still owed to them, and «Declare shift tips»; nothing of managing the tips is offered. Every state: loading, none
+// this week, a user with no record of the team, an error with Retry, reconnecting and the app off.
+import { StatCard } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
+import type { Component } from 'vue';
 
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
 import { BYE, errorFrame, flush, tabsOf } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { EMPLOYEE, MANAGER, mountTip, onTheTwentyFifth } from '../__tests__/mount-tip';
+import DeclareTipsModal from '../components/DeclareTipsModal.vue';
 import TipFigures from '../components/TipFigures.vue';
 import type { MineOut } from '../operations';
 import MyTipsPage from './MyTipsPage.vue';
@@ -21,6 +24,8 @@ const MINE: MineOut = {
   week_from: '2026-11-23',
   day: { card: 300, cash: 200, other: 0, total: 500, count: 2 },
   week: { card: 900, cash: 200, other: 150, total: 1250, count: 5 },
+  paid: 0,
+  pending: 0,
 };
 const NONE = { card: 0, cash: 0, other: 0, total: 0, count: 0 };
 
@@ -30,7 +35,14 @@ async function setup(locale: 'en' | 'es' = 'en', session = EMPLOYEE_WITH_MENU) {
   const m = await mountTip(MyTipsPage, { path: '/tip/mine', locale, session });
   await m.live();
   const figures = () => m.wrapper.findAllComponents(TipFigures).map((row) => [row.props('testid'), row.props('figures')]);
-  return { ...m, figures };
+  const payouts = () =>
+    m.wrapper
+      .findAllComponents(StatCard as unknown as Component)
+      .map((card) => card.props() as Record<string, unknown>)
+      .filter((card) => String(card.testid).startsWith('tip-mine-p'))
+      .map((card) => [card.label, card.value, card.testid]);
+  const declaring = () => m.wrapper.findComponent(DeclareTipsModal).props('open');
+  return { ...m, figures, payouts, declaring };
 }
 
 describe('MyTipsPage', () => {
@@ -63,12 +75,59 @@ describe('MyTipsPage', () => {
   it('offers nothing of managing the tips: no list, no report, no recording, adjusting, voiding nor export', async () => {
     const s = await setup();
     await s.result(OP, MINE);
-    expect(s.wrapper.findAll('ion-button')).toHaveLength(0);
+    const buttons = (page: typeof s) => page.wrapper.findAll('ion-button').map((button) => button.attributes('data-testid'));
+    expect(buttons(s)).toEqual(['tip-mine-declare']);
     expect(s.wrapper.find('[data-testid^="tip-list"]').exists()).toBe(false);
     expect(s.wrapper.find('[data-testid^="tip-report"]').exists()).toBe(false);
     const manager = await setup('en', MANAGER);
     await manager.result(OP, MINE);
-    expect(manager.wrapper.findAll('ion-button')).toHaveLength(0);
+    expect(buttons(manager)).toEqual(['tip-mine-declare']);
+  });
+
+  it('«Declare shift tips» is an icon in the bar that opens its window', async () => {
+    const s = await setup();
+    await s.result(OP, MINE);
+    const button = s.find('tip-mine-declare');
+    expect([button.attributes('aria-label'), button.attributes('title'), button.text()]).toEqual([
+      'Declare shift tips',
+      'Declare shift tips',
+      '',
+    ]);
+    expect(s.declaring()).toBe(false);
+    await button.trigger('click');
+    expect(s.declaring()).toBe(true);
+  });
+
+  it('whoever cannot record tips, or has no record of the team, is not offered to declare', async () => {
+    const viewer = await setup('en', { ...EMPLOYEE_WITH_MENU, permissions: ['tip.view_tip'] });
+    await viewer.result(OP, MINE);
+    expect(viewer.find('tip-mine-declare').exists()).toBe(false);
+    const unlinked = await setup();
+    unlinked.net.lastStream().push(errorFrame(unlinked.subId(OP), 'tip.member_not_linked'));
+    await flush();
+    expect(unlinked.find('tip-mine-declare').exists()).toBe(false);
+  });
+
+  it('says what was paid to them and what is still owed to them, even with no tip this week', async () => {
+    const s = await setup();
+    await s.result(OP, { ...MINE, day: NONE, week: NONE, paid: 1000, pending: 450 });
+    expect(s.find('tip-mine-empty').exists()).toBe(true);
+    expect(s.find('tip-mine-payouts-heading').text()).toBe('Payouts');
+    expect(s.payouts()).toEqual([
+      ['Paid', '€10.00', 'tip-mine-paid'],
+      ['Pending', '€4.50', 'tip-mine-pending'],
+    ]);
+  });
+
+  it('with nothing paid nor pending there are no payouts to show', async () => {
+    const s = await setup();
+    await s.result(OP, MINE);
+    expect(s.find('tip-mine-payouts').exists()).toBe(false);
+    await s.result(OP, { ...MINE, pending: 300 });
+    expect(s.payouts()).toEqual([
+      ['Paid', '€0.00', 'tip-mine-paid'],
+      ['Pending', '€3.00', 'tip-mine-pending'],
+    ]);
   });
 
   it('with none today but some this week, paints both rows', async () => {
@@ -128,5 +187,9 @@ describe('MyTipsPage', () => {
     expect(tabsOf(s.wrapper)).toEqual([['mine', 'My tips']]);
     expect(s.find('tip-mine-day-heading').text()).toBe('Hoy');
     expect(s.find('tip-mine-week-heading').text()).toBe(`Esta semana, desde el ${new Date('2026-11-23').toLocaleDateString('es')}`);
+    expect(s.find('tip-mine-declare').attributes('aria-label')).toBe('Declarar propinas del turno');
+    await s.result(OP, { ...MINE, paid: 1000 });
+    expect(s.find('tip-mine-payouts-heading').text()).toBe('Pagos');
+    expect(s.payouts().map(([label]) => label)).toEqual(['Pagado', 'Pendiente']);
   });
 });

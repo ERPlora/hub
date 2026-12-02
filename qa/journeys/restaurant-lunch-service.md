@@ -11,7 +11,8 @@ Para qué: un servicio de mediodía normal, desde que se abre la caja hasta que 
 - La carta, la sala, la cocina y la impresión preparadas: `restaurant-menu-setup.md`,
   `restaurant-floor-and-kitchen-setup.md` y `printing-setup.md`.
 - Una reserva confirmada para hoy a las 14:00, a nombre de Lucía, en la mesa 8 (`restaurant-reservations.md`).
-- La tableta de la barra, la de la cocina y el móvil de un camarero.
+- La tableta de la barra, la de la cocina, el móvil de un camarero y el de un cliente.
+- Propinas pidiendo propina al cobrar, con el 5 % marcado (TIP-F01, `restaurant-new-business.md`).
 
 ## Recorrido
 
@@ -35,15 +36,18 @@ Para qué: un servicio de mediodía normal, desde que se abre la caja hasta que 
 18. KITCHEN-F11 — los primeros, listos.
 19. KITCHEN-F19 — el camarero lo ve desde el TPV.
 20. KITCHEN-F13 — se entregan.
-21. TABLE-F28 — llega Lucía: su reserva se sienta en la mesa 8.
-22. SALE-F16 — la cuenta de la mesa 8, a nombre del camarero que la atiende, también al volver a ella desde el plano.
-23. TABLE-F33 — cuánto lleva cada mesa.
-24. TABLE-F11 — se vuelve a la mesa 4 a por los postres.
-25. TABLE-F34 — la mesa 4 pide la cuenta.
-26. SALE-F21, PRINTING-F09 — la precuenta de la mesa 4.
-27. COMBO-F08, COMBO-F09 — los menús y el suplemento del entrecot, en la cuenta de la mesa 4.
-28. SALE-F01, PRINTING-F07, PRINTING-F13 — la mesa 4 paga en efectivo con un billete de 50 €.
-29. TABLE-F18, CASH_REGISTER-F13 — la mesa 4 queda libre y el cobro, en la caja.
-30. BASE-F08 — en el móvil del propietario, los paneles de Inicio se ponen al día con ese cobro.
-31. SALE-F02 — la mesa 8 paga con tarjeta.
-32. SALE-F03 — la mesa 6 paga a medias, en efectivo y con tarjeta.
+21. ONLINE_ORDER-F04 — en la mesa 7, aún sin cuenta, un cliente pide desde su móvil con el QR de la mesa dos cañas y unas croquetas.
+22. ONLINE_ORDER-F05, ONLINE_ORDER-F06, ONLINE_ORDER-F08 — en la tableta de la barra, el aviso «1 pedido por aceptar»: el empleado lo acepta, la mesa 7 se abre con él, con «Pedido online» en la cabecera de su cuenta, y la ronda sale en cocina «En sala», y en el móvil del cliente el pedido pasa solo de pendiente a aceptado; un segundo pedido de la mesa 7 entra solo en su cuenta y sale aceptado al momento.
+23. TABLE-F28 — llega Lucía: su reserva se sienta en la mesa 8.
+24. SALE-F16 — la cuenta de la mesa 8, a nombre del camarero que la atiende, también al volver a ella desde el plano.
+25. TABLE-F33 — cuánto lleva cada mesa.
+26. TABLE-F11 — se vuelve a la mesa 4 a por los postres.
+27. TABLE-F34 — la mesa 4 pide la cuenta.
+28. SALE-F21, PRINTING-F09 — la precuenta de la mesa 4.
+29. COMBO-F08, COMBO-F09 — los menús y el suplemento del entrecot, en la cuenta de la mesa 4.
+30. SALE-F01, PRINTING-F07, PRINTING-F13 — la mesa 4 paga en efectivo con un billete de 50 €.
+31. TABLE-F18, CASH_REGISTER-F13 — la mesa 4 queda libre y el cobro, en la caja.
+32. BASE-F08 — en el móvil del propietario, los paneles de Inicio se ponen al día con ese cobro.
+33. SALE-F02, SALE-F39, TIP-F02 — la mesa 8 paga con tarjeta y deja el 5 % para el camarero que la atiende.
+34. SALE-F03, TIP-F02 — la mesa 6 paga a medias, en efectivo y con tarjeta, cada parte con su propina.
+35. SALE-F01, TIP-F04 — en la barra, un café pagado con una moneda de 2 €: el cliente deja el cambio.

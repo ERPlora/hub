@@ -198,6 +198,9 @@ msgstr "TPV"
 msgid "Counter sale"
 msgstr "Venta de mostrador"
 
+msgid "Online order"
+msgstr "Pedido online"
+
 msgid "status"
 msgstr "estado"
 
@@ -591,6 +594,9 @@ msgstr "El descuento de una cuenta abierta se pone en la propia cuenta, no al co
 
 msgid "Enter the country's ISO code, e.g. ES, FR or GB."
 msgstr "Escribe el código ISO del país, p. ej. ES, FR o GB."
+
+msgid "New check, empty and with no table or title"
+msgstr "Cuenta nueva, vacía y sin mesa ni título"
 
 msgid "That check is no longer open."
 msgstr "Esa cuenta ya no está abierta."

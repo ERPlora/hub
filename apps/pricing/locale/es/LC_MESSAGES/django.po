@@ -273,6 +273,10 @@ msgstr[0] "Como mucho %(count)s tramo."
 msgstr[1] "Como mucho %(count)s tramos."
 msgstr[2] "Como mucho %(count)s tramos."
 
+# A quantity tier on the assistant's card, as the Rules table paints the value of a rule («10+: 5 %»).
+msgid "%(quantity)s+: %(percent)s"
+msgstr "%(quantity)s+: %(percent)s"
+
 # How the assistant's card names the data of pricing's writes (titles of the schemas).
 msgid "Customer group"
 msgstr "Grupo de clientes"

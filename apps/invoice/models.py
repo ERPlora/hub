@@ -10,6 +10,7 @@
   copies its issuer and its recipient; only ``status`` and ``paid_at`` ever change.
 - ``InvoiceLine`` is one concept of a document, its money squared (base + tax = total).
 - ``InvoiceEmail`` (``models_email.py``) is one email of a document, kept beside it.
+- ``QuoteSeries``, ``Quote`` and ``QuoteLine`` (``models_quote.py``): the quotes, which are not fiscal documents.
 
 Money is in whole cents with a sign (a rectifying document is negative); quantities have three
 decimals, as the sale's.
@@ -25,6 +26,9 @@ from django.utils.translation import pgettext_lazy
 from live.models import UUIDModel
 
 from apps.invoice.models_email import InvoiceEmail as InvoiceEmail
+from apps.invoice.models_quote import Quote as Quote
+from apps.invoice.models_quote import QuoteLine as QuoteLine
+from apps.invoice.models_quote import QuoteSeries as QuoteSeries
 from apps.invoice.payment_details import IBAN_MAX, METHOD_MAX
 
 QUANTITY = {"max_digits": 15, "decimal_places": 3}

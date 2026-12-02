@@ -187,12 +187,13 @@ screen" — "Your role in this business does not open it.", the names of who can
 avatar, and "Go to Home".
 
 ### Settings · Business
-<!-- from WORKBOOK.md sha256:1a0de23672c9 -->
+<!-- from WORKBOOK.md sha256:97405cf7748c -->
 The second of the tabs at the bottom of "Settings" ("General", "Business", "Printing" and "Data and backups").
 The "Your business" card shows, with no fields to fill in, "Business name", "Country", "Time
 zone" (with the time it is there), "Currency" and "Business language", each with a line that says what it is
 for. Below, where they are changed and, for the owner and the administrator, "Change on erplora.com" (in the installed app, in the device's browser; the Google Play copy does not have it). Further
-down, "Fiscal data", which opens Invoicing's issuer.
+down, the "Logo" card, with the business's logo and how it prints, and "Fiscal data", which opens Invoicing's
+issuer.
 
 ### Settings · Printing
 <!-- from WORKBOOK.md sha256:35026ff0c1c7 -->
@@ -399,7 +400,7 @@ On the Employees screens and the API documentation:
 | No permission | Whoever does not run the business has no "API keys" or "Approvals" tabs (their address opens "Staff"), sees nobody's email and does not open a person's page; in Settings, "Only who runs the business can change it.". With the documentation hidden: "The API documentation is hidden in this business.". |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:4a51b0558006 -->
+<!-- from WORKBOOK.md sha256:1804478c4462 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -530,6 +531,7 @@ On the Employees screens and the API documentation:
 | BASE-F131 | See in the bell the roles to review | done |
 | BASE-F132 | Open the Hub on a phone with the side menu's code | done |
 | BASE-F133 | Turn this device's notices back on (Android app) | done |
+| BASE-F134 | Put up the business's logo | done |
 
 ### BASE-F01 See what the business still has to set up
 <!-- from WORKBOOK.md sha256:ed75c3653f5d -->
@@ -1821,6 +1823,31 @@ Out: nothing saved.
 If it fails: as in "See the business's country".
 Involved: BASE-F49
 
+### BASE-F134 Put up the business's logo
+<!-- from WORKBOOK.md sha256:57852643cd19 -->
+Status: done
+Actor: owner, administrator
+Screen: Settings · Business
+Steps:
+  1. In "Business", the "Logo" card shows the business's logo and, beside it, "How it prints": the same logo in black
+     and white, at the size the receipt printer prints it. Without a logo, "No image yet".
+  2. Tap **Choose image** and choose a JPG, PNG or WebP image (up to 5 MB and 8000 pixels a side): it is saved at once,
+     with no other button, and both pictures show. **Replace image** puts another one in its place and **Remove**
+     leaves the business without a logo.
+  3. The logo is one per business and whoever needs it uses it: the booking page shows it at the top and the receipt
+     printer prints it in black and white, centred, on the receipt and on the invoice (under the fiscal QR, which goes
+     first) and at the very top of the table bill, if Printing's "Print the logo" is on.
+In: the image the business chooses.
+Out: the business's logo and its version for paper (black and white, at most 384 dots wide and 200 high, dithered),
+kept together; `base.business.get` gives both addresses (`logo_url`, `logo_print_url`), served from the business's own
+address. Event `base.business.logo_changed`.
+If it fails: a file that is not a JPG, PNG or WebP image, that weighs more than 5 MB or that measures more than 8000
+pixels a side is refused under the picture ("This file is not a PNG image.", "The image may weigh 5 MB at most.") and
+the logo stays as it was; one that does not fit in the plan's space, with Files' notice. If it cannot be removed, under
+it "Couldn’t remove the logo." shows. Whoever does not run the business sees it without being able to change it: "Only
+the owner or an administrator changes the logo.".
+Involved: ONLINE_BOOKING-F01, ONLINE_BOOKING-F07, PRINTING-F06, PRINTING-F24
+
 ### BASE-F51 Change the business's language on erplora.com
 <!-- from WORKBOOK.md sha256:2cc38c90bc3e -->
 Status: done
@@ -3091,7 +3118,7 @@ that screen tells them.
 Involved: BASE-F92, BASE-F99
 
 ### BASE-F97 Confirm an action before it runs
-<!-- from WORKBOOK.md sha256:e435a547bb75 -->
+<!-- from WORKBOOK.md sha256:dddad1568c7f -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant confirmation card
@@ -3119,7 +3146,10 @@ Steps:
      Regulation's. What its screen says in words, the card says too: a maximum that in its app means no limit shows
      "Maximum choices: No limit", never "0" (the same with the days ahead of a booking and the biggest discount without
      a manager, whose 100% is no limit); a price that is not per unit says which unit it is for, as the till writes it:
-     "Price per kg: €45.00", "Price per 100 g: €2.50" (and the cost, per the product's unit); a number its screen names
+     "Price per kg: €45.00", "Price per 100 g: €2.50" (and the cost, per the product's unit), also when only the price
+     changes, with the unit the product already has ("Price per kg: €50.00"); the top folder of Files, where what is
+     moved without naming a folder goes, by the name the "Move to…" dialog gives it ("Move to: Files"), never without
+     saying where; a number its screen names
      shows by that name: the day the week starts on, "Monday", never "1", and the suggestion that comes chosen in Tips,
      "Suggestion 1" or "No tip", never "1" or "0"; one that says nothing does not show (guests at 0, which is not
      said), and a colour shows with its code and its swatch beside it, as in its form ("Colour: #800080 ●"). A text
@@ -3173,9 +3203,14 @@ Steps:
      note, its section or its name, a tender by its name and its reference, and the buttons of a WhatsApp template by
      their kind, as its sheet calls it, and what they say ("Buttons: Quick reply · Yes, Call · Call us ·
      +34910000000"); a list whose lines carry their own settings, each line in the words of its app's screen: the tip
-     suggestions of each payment method, as Tips › Settings shows them ("Card: 5%, 10%, €2.00"), and the steps of an
+     suggestions of each payment method, as Tips › Settings shows them ("Card: 5%, 10%, €2.00"), the steps of an
      automation that is created or changed, as its editor says them ("Steps: Total greater than or equal to 10000,
-     Create a task"); the custom fields of a customer's card, each by its name and its value as the card shows it: a yes
+     Create a task"), the tiers of a discount by quantity, as the Discount rules table paints them ("Tiers: 10+: 5%,
+     20+: 7.5%"), the tax rules created at once, as the Rules list names them and with what changes their meaning
+     ("Restaurant — food · Spain (ES-CN) · 0% · IGIC (Canary Islands) · Exempt · Exemption cause: E1"), and the lines of
+     a check that is opened or charged, as the check paints them: with their modifiers, the dishes of their menu and
+     whether one is on the house and why ("Burger (Cheese, Bacon) · 2", "Menu of the day · Lentils, 2× Coffee (Oat
+     milk)", "Cake · Comp: Birthday"); the custom fields of a customer's card, each by its name and its value as the card shows it: a yes
      or no in the person's language, a date as it is written in it and a field that is cleared, with a dash ("Custom
      fields: Table preference · Terrace, VIP · Yes"; "VIP · —"); the special days loaded at once, by their date and
      their name and, when that day opens, its hours ("Jan 1, 2027 · New Year's Day; Jan 6, 2027 · Epiphany; Mar 26,
@@ -3184,7 +3219,10 @@ Steps:
      yes or no or a list inside or a list of codes, by how many items it carries; a charge, by its total and how it is paid, as the button of the
      **Charge** sheet: the total, as the POS works it out for whoever asks ("Total: €12.50"), and each payment method
      with what it pays ("Payments: Cash · €12.50"; the one without an amount pays what the others leave and, when none
-     is said, all of it in cash, as the action charges), never "1 item" nor the check's version, which only the
+     is said, all of it in cash, as the action charges; when nothing is left to pay because vouchers or items on the
+     house pay it all, none: "Total: €0.00" without "Payments") and, in cash, what was tendered and the change, as the
+     **Charge** sheet shows them ("Tendered: €70.00 · Change: €9.20"; when what was tendered does not reach what it
+     pays, no change, and the action refuses it), never "1 item" nor the check's version, which only the
      **Charge** sheet uses; payments that do not add up to the total show as they were said, beside the total, and
      when the total cannot be worked out (the check is no longer there or whoever asks cannot see it) it is not made
      up: in both cases the action refuses it when it runs; and a datum that groups others, such as a WhatsApp template, by its values, without the name of each one ("Template:
@@ -3213,7 +3251,9 @@ Steps:
      in Cash register" and cash brought in or taken out "Register movement in Cash register", as their screens do,
      never "Add"; and VeriFactu's live test, as its buttons do, "Test the connection in VeriFactu" and "Create test
      invoice in VeriFactu", never "Run" or "Create". An action that carries no datum to show says only its action and
-     its app, ending in a full stop and with no empty colon after it: "Test the connection in VeriFactu.".
+     its app, ending in a full stop and with no empty colon after it: "Test the connection in VeriFactu.". What is
+     opened or created with nothing said about it shows as its screen calls it, so that you know what it is: "Open in
+     Sales & POS: New check, empty and with no table or title", "Create in Tables: New table".
   3. "Run it" does it with the session of whoever asked, with the same permissions and the same checks as the button
      on its screen. "Cancel" or Esc do nothing: the assistant knows the person said no and says it was not done
      because they cancelled it, without asking them to confirm it, since that card is already closed. After "Run it",

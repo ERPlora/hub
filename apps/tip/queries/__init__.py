@@ -36,7 +36,7 @@ from base.operations import answer_if_on, call
 from base.only_theirs import only_theirs
 from base.text_search import contains_text
 
-from . import days as days, policy as policy, split as split
+from . import days as days, payouts as payouts, policy as policy, pools as pools, split as split
 
 
 TIP_NOT_FOUND = _("That tip no longer exists.")
@@ -379,8 +379,8 @@ def _shift_lines(ctx: OperationContext, first: dt.date, last: dt.date, rows: Que
             "es": ("¿cuánto llevo hoy de propinas?", "enséñame mis propinas de esta semana"),
         },
         "description": "The caller's own active tips, those of their record of the team: today's and this week's (from "
-        "Monday), by card, in cash and any other way, in cents, with how many. Refused when the caller's user has no "
-        "record of the team.",
+        "Monday), by card, in cash and any other way, in cents, with how many; and what was already paid to them in "
+        "tips and what is still to pay them, in cents. Refused when the caller's user has no record of the team.",
     },
 )
 def my_tips(ctx: OperationContext, params: EmptyIn) -> dict:
@@ -390,10 +390,13 @@ def my_tips(ctx: OperationContext, params: EmptyIn) -> dict:
     today = business_today()
     week_from = today - dt.timedelta(days=today.weekday())
     own = active_tips(week_from, today).filter(member_id=current.id)
+    due = next(iter(payouts.pending_rows(current.id)), {"paid": 0, "pending": 0})
     return {
         "member_name": current.full_name,
         "today": today,
         "week_from": week_from,
         "day": own.filter(created_at__gte=day_start(today)).aggregate(**_figures()),
         "week": own.aggregate(**_figures()),
+        "paid": due["paid"],
+        "pending": due["pending"],
     }

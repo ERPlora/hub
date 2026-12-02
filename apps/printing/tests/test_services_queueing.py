@@ -5,10 +5,11 @@ import datetime as dt
 
 import pytest
 from live.errors import Conflict, InvalidPayload, NotFound, PermissionDenied
+from live.models import OutboxEvent
 
 from apps.printing.models import PrintJob
 from apps.printing.tests.conftest import HUB_DB, RECEIPT, ctx_for, enqueue, printer, reaches, run
-from apps.printing.tests.test_services import ITEM, STAMPED, events, job
+from apps.printing.tests.test_services import ITEM, STAMPED, claim, events, job
 
 pytestmark = HUB_DB
 
@@ -292,3 +293,104 @@ def test_a_chosen_printer_that_is_inactive_is_passed_over_for_the_first_active_o
     run("printing.printer.update", {"printer_id": str(till.id), "is_active": False})
     queued = enqueue()
     assert (queued.job.printer_id, queued.job.printer_name) == (spare.id, "Spare")
+
+
+# ── PRINTING-F23 Test the drawer of a printer ───────────────────────────────────────────────────
+
+
+def test_the_drawer_test_opens_the_drawer_of_its_printer_and_prints_nothing():
+    """An equipment test, not a cash movement: no amount, no cash session, and only Printing's own queue moves."""
+    till = printer("Till")
+    reaches(till)
+    before = set(OutboxEvent.objects.values_list("id", flat=True))
+    out = run("printing.printer.test_drawer", {"printer": "Till"}, ctx_for("hub_employee"))
+    queued = PrintJob.objects.get(pk=out.id)
+    assert (queued.kind, queued.open_drawer, queued.printer_id, queued.usage, queued.format, queued.copies) == (
+        "drawer",
+        True,
+        till.id,
+        "receipt",
+        "receipt",
+        1,
+    )
+    assert (queued.document, queued.document_type, queued.html, out.reference, out.status) == ({}, "", "", "Till", "pending")
+    assert out.waits_for_device is False
+    assert list(OutboxEvent.objects.exclude(id__in=before).values_list("name", flat=True)) == ["printing.job.queued"]
+    taken = claim(till)
+    assert (taken.kind, taken.document, taken.copies, taken.target) == (
+        "drawer",
+        {},
+        1,
+        "network:192.168.1.50:9100",
+    )
+
+
+def test_the_drawer_is_only_tested_on_an_active_printer_that_can_have_one():
+    printer("Till", is_active=False)
+    printer("Office", kind="system", address="")
+    with pytest.raises(Conflict) as inactive:
+        run("printing.printer.test_drawer", {"printer": "Till"})
+    with pytest.raises(Conflict) as system:
+        run("printing.printer.test_drawer", {"printer": "Office"})
+    assert (inactive.value.code, inactive.value.message) == (
+        "printing.printer_inactive",
+        "That printer is inactive: activate it to test it.",
+    )
+    assert (system.value.code, system.value.message) == (
+        "printing.printer_no_drawer",
+        "The system printer has no cash drawer: the drawer is connected to a receipt printer.",
+    )
+    assert PrintJob.objects.count() == 0
+
+
+def test_only_who_prints_tests_the_drawer():
+    printer("Till")
+    with pytest.raises(PermissionDenied):
+        run("printing.printer.test_drawer", {"printer": "Till"}, ctx_for("nobody"))
+
+
+def test_the_test_page_never_opens_the_drawer_whatever_the_settings():
+    printer("Till")
+    run("printing.settings.update", {"open_drawer_on_sale": True})
+    out = run("printing.printer.test", {"printer": "Till"})
+    assert (out.kind, out.open_drawer, PrintJob.objects.get(pk=out.id).open_drawer) == ("test_page", False, False)
+
+
+# ── PRINTING-F05 The lettered test: the person picks the character set by looking at the paper ─────
+
+
+#: The candidates the lettered test prints, one line each (the generic profiles of escpos-printer-db): its letter, its
+#: character set and its table.
+LINES = [("A", "cp858", 19), ("B", "cp1252", 16), ("C", "cp858", 53), ("D", "cp1252", 71), ("E", "utf8", None)]
+CANDIDATES = [{"label": label, "encoding": encoding, "code_table": table} for label, encoding, table in LINES]
+
+
+def test_the_lettered_test_page_prints_a_line_per_candidate_and_the_answer_lists_them():
+    till = printer("Till")
+    out = run("printing.printer.test", {"printer": "Till", "encoding_probe": True}, ctx_for("hub_employee"))
+    queued = PrintJob.objects.get(pk=out.id)
+    assert (queued.kind, queued.document["encoding_probe"]) == ("test_page", CANDIDATES)
+    assert [candidate.model_dump() for candidate in out.encoding_probe] == CANDIDATES
+    assert claim(till).document["encoding_probe"] == CANDIDATES
+    plain = run("printing.printer.test", {"printer": "Till"})
+    assert ("encoding_probe" in PrintJob.objects.get(pk=plain.id).document, plain.encoding_probe) == (False, None)
+
+
+def test_the_line_the_person_picks_sets_the_printer_to_text_with_its_character_set():
+    printer("Till")
+    picked = next(c for c in run("printing.printer.test", {"printer": "Till", "encoding_probe": True}).encoding_probe if c.label == "D")
+    run("printing.printer.update", {"printer": "Till", "print_mode": "text", "encoding": picked.encoding, "code_table": picked.code_table})
+    saved = run("printing.printer.get", {"printer": "Till"})
+    assert (saved.print_mode, saved.encoding, saved.code_table) == ("text", "cp1252", 71)
+
+
+def test_the_system_printer_has_no_lettered_test():
+    printer("Office", kind="system", address="")
+    with pytest.raises(Conflict) as refused:
+        run("printing.printer.test", {"printer": "Office", "encoding_probe": True})
+    assert (refused.value.code, refused.value.message) == (
+        "printing.printer_no_encoding_probe",
+        "The system printer prints A4 pages through the computer: it has no character set to choose.",
+    )
+    assert PrintJob.objects.count() == 0
+    assert run("printing.printer.test", {"printer": "Office"}).format == "a4"

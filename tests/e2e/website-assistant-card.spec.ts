@@ -1,21 +1,22 @@
 // hub#693: saving the website from the assistant showed its whole draft as loose values, with a hidden section's yes or
 // no saying nothing about its section. Now the card sums up the actual changes: design, theme, sections hidden or shown
-// and the names of the other sections whose content changes, in the person's language. End to end with the stack's SaaS
-// gateway and the e2e's provider (assistant-provider.ts, `E2E-ASK <tool> <JSON>`): the SaaS must be seeded with it
-// (README of this folder, «El asistente»). Cancelled, nothing changes.
+// and the names of the other sections whose content changes, each with the data that change in it by the editor's
+// labels, in the person's language. End to end with the stack's SaaS gateway and the e2e's provider
+// (assistant-provider.ts, `E2E-ASK <tool> <JSON>`): the SaaS must be seeded with it (README of this folder, «El
+// asistente»). Cancelled, nothing changes.
 // flow: WEBSITE-F01 WEBSITE-F02 WEBSITE-F03 BASE-F97
 import { expect, test } from '@playwright/test';
 
 import { cardSpec, fieldsOf, VIEWPORTS } from './assistant-card-helpers';
 import { cancel, card, openPanelAtTheDesk, ownerIn } from './assistant-panel';
 import { A, api, capture, untilStill } from './helpers';
-import { type Site } from './website-helpers';
+import { type Site, siteAsFound } from './website-helpers';
 
 cardSpec(['website'], () => undefined);
 
 const EXPECTED = {
-  es: 'Diseño: Moderna · Tema: Bosque · Oscuro · Galería: se oculta · Contenido: Cabecera, Contacto',
-  en: 'Design: Modern · Theme: Forest · Dark · Gallery: hidden · Content: Header, Contact',
+  es: 'Diseño: Moderna · Tema: Bosque · Oscuro · Galería: se oculta · Contenido: Cabecera (Título), Contacto (Teléfono)',
+  en: 'Design: Modern · Theme: Forest · Dark · Gallery: hidden · Content: Header (Title), Contact (Phone)',
 };
 
 for (const language of ['es', 'en'] as const) {
@@ -67,12 +68,7 @@ for (const language of ['es', 'en'] as const) {
     const after = await api<Site>(context, A, 'GET', '/website/site');
     expect(after.status).toBe(200);
     expect([after.data.template, after.data.theme, after.data.content]).toEqual([before.template, before.theme, before.content]);
-    const restored = await api<Site>(context, A, 'POST', '/website/site', {
-      template: found.data.template,
-      theme: found.data.theme,
-      content: found.data.content,
-    });
-    expect(restored.status, JSON.stringify(restored.data)).toBe(200);
+    await siteAsFound(context, found.data);
     await context.close();
   });
 }

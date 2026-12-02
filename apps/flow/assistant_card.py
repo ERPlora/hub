@@ -9,12 +9,13 @@ from pydantic import BaseModel, ValidationError
 
 from apps.flow import phrasing
 from apps.flow.schemas.drafts import DraftProposeIn
-from apps.flow.schemas.fields import STARTS_WITH
+from apps.flow.schemas.fields import STARTS_WITH, UNTITLED
 from apps.flow.schemas.flows import CreateIn, UpdateIn
 from apps.flow.schemas.steps import Step
 from base.assistant import card_order
 
 STEPS = gettext_noop("Steps")
+_unnamed = card_order.unnamed("flow.flow.create", UNTITLED, "name", "trigger", "steps", "draft_id")
 
 
 def draft(ctx: OperationContext, arguments: dict, fields: list[dict]) -> list[dict]:
@@ -45,8 +46,8 @@ def _steps_in_words(given: list[dict]) -> list[str]:
 
 def automation(ctx: OperationContext, arguments: dict, fields: list[dict]) -> list[dict]:
     """A new automation: its name, then when it starts in place of its trigger's codes, when it is given one (one made
-    from a draft may be given only the draft)."""
-    return _when_first(CreateIn, arguments, fields, ("name",))
+    from a draft may be given only the draft); one given nothing, by the name it will have."""
+    return _when_first(CreateIn, arguments, _unnamed(ctx, arguments, fields), ("name",))
 
 
 def change(ctx: OperationContext, arguments: dict, fields: list[dict]) -> list[dict]:

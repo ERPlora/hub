@@ -1,5 +1,5 @@
-"""Asking for a print (PRINTING-F05, F07–F13, F16): a job goes into the queue, to the printer of its function or to
-the one it names; a test page is a job of its printer."""
+"""Asking for a print (PRINTING-F05, F07–F13, F16, F23): a job goes into the queue, to the printer of its function or
+to the one it names; a test page and a drawer test are jobs of their printer."""
 
 import uuid
 
@@ -13,7 +13,7 @@ from live.operations import UnknownOperation, atomic, operation
 from live.operations import get as operation_named
 
 from apps.printing import documents
-from apps.printing.models import Printer, PrintJob
+from apps.printing.models import ENCODING_PROBE, Printer, PrintJob, Settings
 from apps.printing.queries.device_reads import this_device_key
 from apps.printing.queries.job_printer import job_printer
 from apps.printing.queries.jobs import actor, job_row
@@ -21,17 +21,20 @@ from apps.printing.queries.printers import find_printer
 from apps.printing.queries.settings import current_settings
 from apps.printing.queries.waiting import waits_for_device
 from apps.printing.schemas.jobs import JobCreateIn, JobCreateOut, PrinterTestOut
-from apps.printing.schemas.printers import PrinterRefIn
+from apps.printing.schemas.printers import PrinterRefIn, PrinterTestIn
 from base import operations as platform
 from base.business import business_zone, currency_decimals, currency_symbol
+from base.queries.business_logo import print_logo
 from apps.printing.services.writes import _queued
 
 TEST_INACTIVE = _("That printer is inactive: activate it to test it.")
+NO_ENCODING_PROBE = _("The system printer prints A4 pages through the computer: it has no character set to choose.")
 JOB_PRINTER_INACTIVE = _("That printer is inactive: activate it or print on another one.")
 JOB_PRINTER_INCOMPATIBLE = _(
     "That printer cannot print this paper: A4 pages go to the system printer and receipts to a receipt printer."
 )
 TEST_PAGE = _("Test page")
+NO_DRAWER = _("The system printer has no cash drawer: the drawer is connected to a receipt printer.")
 
 
 def _given_printer(ref: str, paper: str) -> Printer:
@@ -44,13 +47,15 @@ def _given_printer(ref: str, paper: str) -> Printer:
     return printer
 
 
-def _stamped(ctx: OperationContext, data: JobCreateIn) -> dict:
+def _stamped(ctx: OperationContext, data: JobCreateIn, settings: Settings) -> dict:
     """The document with the envelope the paper needs when the caller left it out: its language (the
     caller's) and, but on a generic document (which prints every key), its money: the decimals and the symbol
-    (as the caller's language writes it) of the caller's currency or, when it does not say, of the business's."""
+    (as the caller's language writes it) of the caller's currency or, when it does not say, of the business's.
+    The business's logo goes on top of what carries it (``_with_logo``)."""
     document = dict(data.document)
     if data.format != PrintJob.Format.RECEIPT:
         return document
+    _with_logo(document, data.document_type, settings)
     document.setdefault("locale", ctx.language)
     if data.document_type == "generic" or {"decimals", "currency_symbol"} <= document.keys():
         return document
@@ -58,6 +63,15 @@ def _stamped(ctx: OperationContext, data: JobCreateIn) -> dict:
     document.setdefault("decimals", currency_decimals(currency))
     document.setdefault("currency_symbol", currency_symbol(currency, ctx.language))
     return document
+
+
+def _with_logo(document: dict, document_type: str, settings: Settings) -> None:
+    """The business's logo on top of a receipt, a table bill or an invoice (``documents.LOGO_DOCUMENTS``) when it has
+    one and the settings print it (PRINTING-F24). The key is Printing's alone: one a caller sent never goes."""
+    document.pop("logo", None)
+    logo = print_logo() if settings.print_logo and document_type in documents.LOGO_DOCUMENTS else None
+    if logo is not None:
+        document["logo"] = logo
 
 
 def _business_name(ctx: OperationContext) -> str:
@@ -113,15 +127,18 @@ def _new_job(ctx: OperationContext, **values) -> PrintJob:
     },
 )
 def create_job(ctx: OperationContext, data: JobCreateIn) -> dict:
+    settings = current_settings()
+    # Checked as it will print, with its logo: the cap is the paper's.
+    document = _stamped(ctx, data, settings)
     # An A4 page carries its own content: the receipt printer's checks are for the structured document.
-    problem = documents.problems(data.document_type if data.format == "receipt" else "generic", data.document)
+    problem = documents.problems(data.document_type if data.format == "receipt" else "generic", document)
     if problem:
         raise InvalidPayload(problem, fields={"document": problem})
     job_key = data.job_key or f"job-{uuid.uuid7()}"
     existing = PrintJob.objects.select_related("printer").filter(job_key=job_key).first()
     if existing is not None:
         return _answer(existing, duplicate=True)
-    job, skipped = _queue_job(ctx, data, job_key)
+    job, skipped = _queue_job(ctx, data, job_key, document, settings)
     if job is None:
         return {"job": None, "duplicate": False, "skipped": skipped, "waits_for_device": False}
     if getattr(job, "duplicate", False):
@@ -134,17 +151,18 @@ def _answer(job: PrintJob, *, duplicate: bool, skipped: str | None = None) -> di
     return {"job": job_row(job), "duplicate": duplicate, "skipped": skipped, "waits_for_device": waits_for_device(job)}
 
 
-def _queue_job(ctx: OperationContext, data: JobCreateIn, job_key: str) -> tuple[PrintJob | None, str | None]:
-    """The job ``data`` asks for, written under ``job_key``, and why its receipt was left out, if it was: at checkout
-    with the receipt off, only the drawer's kick travels, and nothing at all without cash to open it for."""
-    settings = current_settings()
+def _queue_job(
+    ctx: OperationContext, data: JobCreateIn, job_key: str, document: dict, settings: Settings
+) -> tuple[PrintJob | None, str | None]:
+    """The job ``data`` asks for, its ``document`` stamped, written under ``job_key``, and why its receipt was left out,
+    if it was: at checkout with the receipt off, only the drawer's kick travels, and nothing at all without cash to open
+    it for."""
     usage = data.usage or documents.default_usage(data.document_type)
     if data.printer is not None:
         printer = _given_printer(data.printer, data.format)
     else:
         printer = job_printer(usage, data.format, settings, this_device_key(ctx))
     reference = (data.source_ref or documents.reference(data.document))[:64]
-    document = _stamped(ctx, data)
     common = {
         "job_key": job_key,
         "usage": usage,
@@ -185,7 +203,7 @@ def _copies(data: JobCreateIn, settings) -> int:
     kind="command",
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
     permission="printing.print",
-    input=PrinterRefIn,
+    input=PrinterTestIn,
     output=PrinterTestOut,
     expose_api=True,
     ai={
@@ -206,18 +224,26 @@ def _copies(data: JobCreateIn, settings) -> int:
         "description": "Print a test page on a printer, named by its name or id («test the kitchen printer»): the device "
         "next to it prints the sheet with the printer's address and the time, or an A4 page on the system printer. When "
         "the answer says no device that prints that printer is on, say the page stays in that printer's queue until a "
-        "device set up in Printing › Devices prints it, never that it printed.",
+        "device set up in Printing › Devices prints it, never that it printed. Printers print as an image; only when "
+        "the image prints wrong, encoding_probe prints the lettered test instead (one line per character set, A to "
+        "E) and the answer lists the lines: ask which one shows «€» right and set the printer to text with that "
+        "line's values (printing.printer.update); none of them, it stays graphic.",
         "risk": "normal",
     },
 )
-def test_printer(ctx: OperationContext, data: PrinterRefIn) -> dict:
+def test_printer(ctx: OperationContext, data: PrinterTestIn) -> dict:
     # Held until its test page is saved: a deletion waits for it.
     printer = find_printer(data.printer_id, data.printer, hold=True)
     if not printer.is_active:
         raise Conflict(str(TEST_INACTIVE), code="printing.printer_inactive")
+    if data.encoding_probe and printer.kind == Printer.Kind.SYSTEM:
+        raise Conflict(str(NO_ENCODING_PROBE), code="printing.printer_no_encoding_probe")
     # Read before any write of this command (a query runs READ ONLY).
     business_name = _business_name(ctx)
     page = {"locale": ctx.language, **({"business_name": business_name} if business_name else {})}
+    probe = [dict(candidate) for candidate in ENCODING_PROBE] if data.encoding_probe else None
+    if probe:
+        page["encoding_probe"] = probe
     html = ""
     if printer.format == PrintJob.Format.A4:
         with translation.override(ctx.language):
@@ -237,6 +263,54 @@ def test_printer(ctx: OperationContext, data: PrinterRefIn) -> dict:
         kind=PrintJob.Kind.TEST_PAGE,
         document=page,
         html=html,
+        format=printer.format,
+        usage=printer.usage,
+        printer=printer,
+        reference=printer.name[:64],
+    )
+    _queued(ctx, job)
+    return {**job_row(job), "waits_for_device": waits_for_device(job), "encoding_probe": probe}
+
+
+@operation(
+    "printing.printer.test_drawer",
+    kind="command",
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
+    permission="printing.print",
+    input=PrinterRefIn,
+    output=PrinterTestOut,
+    expose_api=True,
+    ai={
+        "asks": {
+            "en": (
+                "test the cash drawer of the Till printer",
+                "see if the cash drawer of Caja 2 pops open",
+            ),
+            "es": (
+                "prueba el cajón de la impresora de la caja",
+                "comprueba que se abre el cajón de Caja 2",
+            ),
+        },
+        "description": "Test the cash drawer connected to a receipt printer, named by its name or id («test the drawer "
+        "of the till printer»): the device next to it opens the drawer and prints nothing. An equipment test, not a "
+        "cash movement: no amount, no open cash session, nothing in the Cash Register session. Not for the system "
+        "printer, which has no drawer. When the answer says no device that prints that printer is on, say the drawer "
+        "opens once a device set up in Printing › Devices takes it, never that it opened.",
+        "risk": "normal",
+    },
+)
+def test_drawer(ctx: OperationContext, data: PrinterRefIn) -> dict:
+    # Held until its job is saved: a deletion waits for it.
+    printer = find_printer(data.printer_id, data.printer, hold=True)
+    if not printer.is_active:
+        raise Conflict(str(TEST_INACTIVE), code="printing.printer_inactive")
+    if printer.kind == Printer.Kind.SYSTEM:
+        raise Conflict(str(NO_DRAWER), code="printing.printer_no_drawer")
+    job = _new_job(
+        ctx,
+        job_key=f"drawer-test-{uuid.uuid7()}",
+        kind=PrintJob.Kind.DRAWER,
+        open_drawer=True,
         format=printer.format,
         usage=printer.usage,
         printer=printer,

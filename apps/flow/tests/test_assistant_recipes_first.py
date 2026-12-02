@@ -13,6 +13,7 @@ import re
 
 import pytest
 from live import assistant as shared
+from live.assistant import NAMED
 from live.operations import get, registry
 
 from apps.flow import recipes
@@ -120,8 +121,13 @@ def test_the_card_of_turning_one_on_says_what_it_does_and_what_it_may_do(languag
     reasons = recipes.reasons(recipe, language)
     for grant in recipes.grants(recipe):
         assert action_label(registry[grant], language) in text
-        assert reasons[grant] in text
+        assert reasons[grant].removesuffix(".") in text
     assert internal_codes_in(text) == []
+    (allowed,) = [field for field in shown if field["name"] == "grants"]
+    # Said one by one: the screen only counts a list that is not marked so («4 elementos»).
+    assert allowed.get(NAMED) is True
+    # In a list, each sentence goes without its full stop («…a qué número escribir; Leer una cita…»).
+    assert [one for one in allowed["value"] if one.endswith(".")] == []
 
 
 def test_the_card_of_turning_on_one_no_app_brings_here_is_not_drawn_blind():

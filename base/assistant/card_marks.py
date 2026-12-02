@@ -1,9 +1,9 @@
 """What the card of a write says of a datum beyond its value, as the datum's screen says it: each datum as the write
-takes it (``as_taken``), never one of our ids, a value that means there is no limit (``NO_LIMIT``), a figure with
-decimals as the person's language writes it, a price with the unit it is for (``PER_UNIT``), a colour beside its
-swatch (``COLOUR``) and none for a value that stands for nothing said (``NOT_SAID``). The marks are declared on the
-datum's schema, as its other marks are (``base.schemas.assistant.no_limit``, ``per_unit``, ``colour`` and
-``not_said``)."""
+takes it (``as_taken``), never one of our ids nor the words of a record beside the id the write takes it by, a value
+that means there is no limit (``NO_LIMIT``), a figure with decimals as the person's language writes it, a price with
+the unit it is for (``PER_UNIT``), a colour beside its swatch (``COLOUR``) and none for a value that stands for nothing
+said (``NOT_SAID``). The marks are declared on the datum's schema, as its other marks are
+(``base.schemas.assistant.no_limit``, ``per_unit``, ``colour`` and ``not_said``)."""
 
 import re
 from decimal import Decimal, InvalidOperation
@@ -15,7 +15,8 @@ from django.utils import translation
 from django.utils.translation import pgettext
 from live import assistant as shared
 from live.assistant import CHOICE
-from live.operations import Operation
+from live.context import OperationContext
+from live.operations import Operation, registry
 from pydantic import Field, TypeAdapter, ValidationError
 from pydantic.fields import FieldInfo
 
@@ -28,6 +29,8 @@ NO_LIMIT = "no_limit"
 #: The mark of an amount that is a price for a unit (``{"per_unit": {"units": [...], "quantity": ..., "each": ...}}``):
 #: the data of its own object that name the unit, the first one sent; the datum that says how many of it; and the unit
 #: that is just «each one». The card names it «Price per kg» or «Price per 100 g», as the till writes «45,00 € / kg».
+#: On a change of a record, its ``read`` answers those data of the record: what the change does not send is the
+#: record's (``with_units``).
 PER_UNIT = "per_unit"
 
 #: The mark of a whole number one of whose values stands for nothing said (``{"not_said": 0}``, guests expected 0): the
@@ -73,18 +76,67 @@ def _taken(taker: TypeAdapter | None, value: Any) -> Any:
         return value
 
 
-def marked(op: Operation, fields: list[dict], data: dict, language: str) -> list[dict]:
-    """The ``fields`` of the card of ``op`` as their screens say them: none that is one of our ids (a record the card
-    could not name), a value that means no limit in words and a price with its unit. ``data``: what the write takes."""
+def with_units(op: Operation, data: dict, ctx: OperationContext | None) -> dict:
+    """``data`` with the data that say the unit of a price it sends (``PER_UNIT``) and does not send them, as the record
+    it changes has them: its mark's ``read``, run as ``ctx``'s person with the write's own data, as its check is. A new
+    price alone of prawns sold by the kilo is per kg. Without a person at hand (an automation's card reads nothing for
+    somebody else), or with a read that fails (not there, not theirs to read), ``data`` as it is."""
+    if ctx is None:
+        return data
     schema = shared.input_schema(op)
     props, defs = schema.get("properties", {}), schema.get("$defs", {})
+    missing: dict[str, set[str]] = {}
+    for name, prop in props.items():
+        per = shared.resolved(prop, defs).get(PER_UNIT)
+        if data.get(name) is not None and isinstance(per, dict) and per.get("read"):
+            unsent = {datum for datum in (*per["units"], per["quantity"]) if datum and data.get(datum) in (None, "")}
+            missing.setdefault(per["read"], set()).update(unsent)
+    had = [_record_data(ctx, read, data, wanted) for read, wanted in missing.items() if wanted]
+    return data | {key: value for record in had for key, value in record.items()}
+
+
+def _record_data(ctx: OperationContext, name: str, data: dict, wanted: set[str]) -> dict:
+    """The ``wanted`` data of the record the read ``name`` answers for the write's own ``data``; none when it fails."""
+    read = registry.get(name)
+    if read is None:
+        return {}
+    failure, answer = shared.run(ctx, read, {key: value for key, value in data.items() if key in read.input.model_fields})
+    if failure is not None:
+        return {}
+    said = answer.model_dump(mode="json")
+    return {datum: said[datum] for datum in wanted if datum in said}
+
+
+def marked(op: Operation, fields: list[dict], data: dict, language: str) -> list[dict]:
+    """The ``fields`` of the card of ``op`` as their screens say them: none that is one of our ids (a record the card
+    could not name) nor the words of a record the write takes by its id beside them, a value that means no limit in
+    words and a price with its unit. ``data``: what the write takes."""
+    schema = shared.input_schema(op)
+    props, defs = schema.get("properties", {}), schema.get("$defs", {})
+    beside_their_id = _said_beside_their_id(props, set(schema.get("required", [])), data)
     with translation.override(language):
         return [
             _said(field, prop, data, language)
             for field in fields
             if not (field["kind"] == "text" and shared.is_uuid(field["value"]))
+            and field["name"] not in beside_their_id
             and not _stands_for_nothing(field, prop := shared.resolved(props.get(field["name"], {}), defs))
         ]
+
+
+def _said_beside_their_id(props: dict, required: set[str], data: dict) -> set[str]:
+    """The data that say in words the record another datum of the write takes by its id — the one their ``name_of``
+    mark names, else ``<datum>_id`` —, when that id came: the write takes the record by it and leaves the words aside,
+    so the card names it once. Not words the write needs (required), nor those it takes over the id, whose own mark
+    leaves it unread beside them (``unless``)."""
+    left = set()
+    for name, prop in props.items():
+        of = prop.get(shared.NAME_OF) or f"{name}_id"
+        if of not in props or {name, of} & required or data.get(of) in (None, ""):
+            continue
+        if name not in (shared.refers_of(props[of]) or {}).get("unless", ()):
+            left.add(name)
+    return left
 
 
 def _stands_for_nothing(field: dict, prop: dict) -> bool:

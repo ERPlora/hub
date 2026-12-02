@@ -8,10 +8,10 @@ from django.db.models import F, Max, Sum
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict
-from live.operations import AI, atomic, operation
+from live.operations import atomic, operation
 from live.outbox import record_event
 
-from apps.sale import events
+from apps.sale import assistant_lines, events
 from apps.sale.models.orders import Order, OrderLine
 from apps.sale.queries.business import actor
 from apps.sale.queries.checkout import loose_lines
@@ -19,7 +19,10 @@ from apps.sale.queries.orders import ORDER_CHANGED, find_order, order_detail
 from apps.sale.queries.people import member_name
 from apps.sale.queries.service_lines import Booking
 from apps.sale.schemas.orders import OrderOpenIn, OrderOut
+from base.assistant import card_order
 
+#: What the assistant's card says of a new check with nothing on it, which the till calls «New check».
+BLANK_CHECK = _("New check, empty and with no table or title")
 ORDER_UNAVAILABLE = _("That check is no longer open.")
 LINE_NOT_AVAILABLE = _(
     "That line can no longer be changed: it was sent to the kitchen, charged or removed."
@@ -139,13 +142,14 @@ def _open_check_of(appointment_id) -> Order | None:
     permission="sale.add_sale",
     input=OrderOpenIn,
     output=OrderOut,
-    ai=AI(
-        description="Open a check (an open ticket), empty or with lines: products of the catalog (by id, SKU or name, priced "
+    # A dict, not AI(...): AI has no ``items``, who says each line on the card (base.assistant.card_items).
+    ai={
+        "description": "Open a check (an open ticket), empty or with lines: products of the catalog (by id, SKU or name, priced "
         "by the catalog and frozen), services of Services (by id or name) and, with the open-price permission, "
         "open-price lines by department. A title helps find it among the open checks. An appointment has one open "
         "check at a time: opening it again answers that check (already) and adds nothing.",
-        risk="normal",
-        asks={
+        "risk": "normal",
+        "asks": {
             "en": (
                 "start a check for table 4",
                 "open a tab for Ana with two beers",
@@ -157,7 +161,11 @@ def _open_check_of(appointment_id) -> Order | None:
                 "abre un ticket con un café",
             ),
         },
-    ),
+        "items": assistant_lines.CHECK_LINES,
+        "summary": card_order.unnamed(
+            "sale.order.open", BLANK_CHECK, "label", "appointment_id", *assistant_lines.CHECK_LINES
+        ),
+    },
 )
 def open_order(ctx: OperationContext, data: OrderOpenIn) -> dict:
     # An appointment has one open check at a time: a second «Charge» answers it as it is (``already``).
@@ -176,6 +184,7 @@ def open_order(ctx: OperationContext, data: OrderOpenIn) -> dict:
     try:
         with atomic():
             order = Order.objects.create(
+                source=data.source,
                 label=data.label,
                 notes=data.notes,
                 appointment_id=data.appointment_id,

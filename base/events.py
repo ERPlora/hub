@@ -86,6 +86,8 @@ API_DOC_SETTINGS_CHANGED = "base.api_doc.settings_changed"
 SUPPORT_ACCESS_CHANGED = "base.support_access.changed"
 #: A person of ERPlora's support came into the business (``base.support_access.enter``).
 SUPPORT_ACCESS_ENTERED = "base.support_access.entered"
+#: Whoever runs the business uploaded its logo or removed it: its file (``logo``), empty once removed.
+BUSINESS_LOGO_CHANGED = "base.business.logo_changed"
 
 # ── Files ───────────────
 #: A file went up to the business's files: its path.
@@ -144,5 +146,6 @@ ALL = [
     API_DOC_SETTINGS_CHANGED,
     SUPPORT_ACCESS_CHANGED,
     SUPPORT_ACCESS_ENTERED,
+    BUSINESS_LOGO_CHANGED,
     *APP_EVENTS,
 ]

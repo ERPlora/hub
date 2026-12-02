@@ -38,7 +38,7 @@ DEFAULT_TITLE = _("Book an appointment")
 def public_page(ctx: OperationContext, data: NoIn) -> dict:
     own = page_settings()
     rules = current_rules()
-    return PageOut.owner(ctx, own.logo) | {
+    return PageOut.owner(ctx) | {
         "title": own.page_title or str(DEFAULT_TITLE),
         "welcome_message": own.welcome_message,
         "primary_color": own.primary_color,

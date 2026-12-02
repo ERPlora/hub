@@ -5,6 +5,7 @@
       "label": "Tip",
       "none": "No tip",
       "custom": "Other amount",
+      "keepChange": "Keep the change",
       "amount": "Tip amount",
       "loading": "Loading the tips…",
       "retry": "Retry",
@@ -142,7 +143,8 @@
       "by": {
         "label": "View",
         "person": "By person",
-        "shift": "By shift"
+        "shift": "By shift",
+        "due": "To pay"
       },
       "columns": {
         "person": "Person",
@@ -167,7 +169,26 @@
         "one": "line",
         "many": "lines"
       },
-      "export": "Export"
+      "export": "Export",
+      "due": {
+        "pending": "Pending payout",
+        "columns": {
+          "paid": "Paid",
+          "pending": "Pending"
+        },
+        "empty": "No tips to pay.",
+        "emptyMessage": "What the team is owed in tips adds up here: each one's own tips while there is no split, and what each approved day left them."
+      }
+    },
+    "declare": {
+      "title": "Declare shift tips",
+      "amount": "Cash tips received in hand",
+      "hint": "Only those that did not go through the till. Declaring again replaces what you declared in this working day.",
+      "save": "Declare",
+      "cancel": "Cancel",
+      "failed": "The shift tips could not be declared.",
+      "done": "Shift tips declared.",
+      "amountInvalid": "Write what you received in hand as an amount of zero or more."
     },
     "mine": {
       "today": "Today",
@@ -176,7 +197,103 @@
       "loadError": "Your tips could not be loaded.",
       "retry": "Retry",
       "empty": "You have no tips this week yet.",
-      "emptyMessage": "The tips of the checks you serve show up here as soon as they are charged."
+      "emptyMessage": "The tips of the checks you serve show up here as soon as they are charged.",
+      "payouts": "Payouts",
+      "paid": "Paid",
+      "pending": "Pending"
+    },
+    "split": {
+      "views": {
+        "label": "What to see",
+        "rules": "Rules",
+        "preview": "Preview"
+      },
+      "noRules": "No distribution: each tip belongs to whoever served.",
+      "rules": {
+        "columns": {
+          "name": "Rule",
+          "splitBy": "How it is shared",
+          "pool": "Roles of the pool",
+          "tipOuts": "Tip-outs to another role"
+        },
+        "splitBy": {
+          "hours": "By clocked hours",
+          "equal": "In equal parts"
+        },
+        "tipOut": {
+          "sales": "{from} → {to}: {percent} of sales",
+          "tips": "{from} → {to}: {percent} of tips"
+        },
+        "entity": {
+          "one": "rule",
+          "many": "rules"
+        },
+        "add": "New rule",
+        "loading": "Loading the rules…",
+        "loadError": "The rules could not be loaded.",
+        "emptyMessage": "Add a rule to share the day's tips among roles.",
+        "edit": "Edit",
+        "delete": "Delete",
+        "deleteTitle": "Delete the rule",
+        "deleteMessage": "{name} — It no longer counts in the preview.",
+        "deleteCancel": "Cancel",
+        "deleteFailed": "The rule could not be deleted."
+      },
+      "form": {
+        "newTitle": "New rule",
+        "editTitle": "Edit rule",
+        "name": "Name",
+        "splitBy": "How it is shared",
+        "pool": "Roles of the pool",
+        "role": "Role",
+        "points": "Points",
+        "addRole": "Add role",
+        "removeRole": "Remove role",
+        "tipOuts": "Tip-outs to another role",
+        "gives": "Role that gives",
+        "receives": "Role that receives",
+        "percent": "%",
+        "base": "Of",
+        "bases": {
+          "sales": "Their sales without VAT",
+          "tips": "Their tips"
+        },
+        "addTipOut": "Add a tip-out to another role",
+        "removeTipOut": "Remove tip-out",
+        "noRoles": "Staff has no roles yet: create them in Staff → Roles.",
+        "save": "Save",
+        "cancel": "Cancel",
+        "created": "Rule created.",
+        "saved": "Rule saved.",
+        "failed": "The rule could not be saved."
+      },
+      "preview": {
+        "day": "Day",
+        "figures": {
+          "tips": "Tips",
+          "declared": "Declared",
+          "unassigned": "Unassigned"
+        },
+        "columns": {
+          "person": "Person",
+          "role": "Role",
+          "hours": "Hours",
+          "tips": "Tips",
+          "declared": "Declared",
+          "gives": "Contributes",
+          "receives": "Receives",
+          "total": "Is left with"
+        },
+        "entity": {
+          "one": "person",
+          "many": "people"
+        },
+        "loading": "Loading the preview…",
+        "loadError": "The preview could not be loaded.",
+        "noTips": "That day has no tips.",
+        "noTipsMessage": "Choose another day.",
+        "nobody": "No one in the team has tips that day."
+      }
     }
   }
 }

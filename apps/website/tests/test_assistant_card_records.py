@@ -225,7 +225,8 @@ def test_the_save_card_names_the_section_it_shows_again(language, expected):
 
 
 @pytest.mark.parametrize(
-    ("language", "expected"), [("en", "Content: Header, Contact"), ("es", "Contenido: Cabecera, Contacto")]
+    ("language", "expected"),
+    [("en", "Content: Header (Title), Contact (Phone)"), ("es", "Contenido: Cabecera (Título), Contacto (Teléfono)")],
 )
 def test_the_save_card_names_changed_sections_without_dumping_their_values(language, expected):
     save_draft()
@@ -252,7 +253,80 @@ def test_the_save_card_of_the_site_sent_back_as_read_says_nothing_changed(hub_fi
     assert read["content"]["gallery"]["images"][0]["name"] == "terraza.png"  # positive control: the names were read
     assert summary(a_save(read["content"])) == {"summary": "No changes"}
     moved = full_content(hero={"cover": photo}, gallery={"images": []})
-    assert summary(a_save(moved)) == {"summary": "Content: Header, Gallery"}
+    assert summary(a_save(moved)) == {"summary": "Content: Header (Cover photo), Gallery (Gallery photos)"}
+
+
+@pytest.mark.parametrize(
+    ("language", "expected"),
+    [
+        ("en", "Content: Google reviews (Google Maps link or Place ID)"),
+        ("es", "Contenido: Reseñas de Google (Enlace de Google Maps o Place ID)"),
+    ],
+)
+def test_an_image_sent_by_its_id_alone_is_no_change(hub_files, language, expected):
+    """The assistant sends each image by its id, without the address the save writes for it: with a cover and photos in
+    the gallery, putting the Google reviews on the site said «Content: Header, Gallery, Google reviews»."""
+    cover, photo = an_image("portada.jpg", 1), an_image("terraza.png", 2)
+    save_draft(full_content(hero={"cover": cover}, gallery={"images": [photo]}))
+    by_id = {"hero": {"cover": {"id": cover["id"]}}, "gallery": {"images": [{"id": photo["id"]}]}}
+    content = full_content(**by_id, reviews={"place_ref": "https://maps.app.goo.gl/abc"})
+    assert summary(a_save(content), language) == {"summary": expected}
+    assert summary(a_save(full_content(**by_id))) == {"summary": "No changes"}
+
+
+def test_another_image_in_its_place_is_still_a_change(hub_files):
+    cover, other = an_image("portada.jpg", 1), an_image("otra.jpg", 2)
+    save_draft(full_content(hero={"cover": cover}))
+    assert summary(a_save(full_content(hero={"cover": {"id": other["id"]}}))) == {"summary": "Content: Header (Cover photo)"}
+
+
+@pytest.mark.parametrize(
+    ("changed", "expected"),
+    [
+        ({"tagline": "Cocina de mercado"}, "Contenido: Cabecera (Lema)"),
+        ({"title": "Cocina de mercado"}, "Contenido: Cabecera (Título)"),
+    ],
+    ids=["tagline", "title"],
+)
+def test_the_save_card_says_which_datum_of_a_section_changes(changed, expected):
+    """Asked for a tagline, the assistant put it as the title, which takes the place of the name in the header, and the
+    card only said «Contenido: Cabecera»: it says which datum changes, by the editor's word for it."""
+    save_draft()
+    assert summary(a_save(full_content(hero=changed)), "es") == {"summary": expected}
+
+
+@pytest.mark.parametrize(
+    ("language", "expected"),
+    [
+        ("en", "Content: Header (Title, Tagline), Contact (Phone, Opening hours)"),
+        ("es", "Contenido: Cabecera (Título, Lema), Contacto (Teléfono, Horario)"),
+    ],
+)
+def test_the_save_card_says_each_datum_that_changes_in_each_section_in_the_editor_s_order(language, expected):
+    save_draft()
+    contact = {"phone": "+34 911 111 111", "hours": []}
+    content = full_content(hero={"tagline": "Cocina de mercado", "title": "Casa Pepe"}, contact=contact)
+    assert summary(a_save(content), language) == {"summary": expected}
+
+
+def test_a_datum_inside_another_is_said_by_its_own_word():
+    save_draft()
+    socials = {"instagram": "https://instagram.com/pepe", "facebook": "https://facebook.com/pepe", "tiktok": "", "x": ""}
+    assert summary(a_save(full_content(contact={"socials": socials}))) == {"summary": "Content: Contact (Facebook)"}
+
+
+@pytest.mark.parametrize(
+    ("lines", "expected"),
+    [
+        (["Gran Vía 1", "28014 Madrid"], "Content: Location (Address line 2)"),
+        (["Gran Vía 1", "28013 Madrid", "Bajo B"], "Content: Location (Address line 3)"),
+        (["Gran Vía 1"], "Content: Location (Address line 2)"),
+    ],
+    ids=["changed", "added", "taken_off"],
+)
+def test_each_line_of_the_address_is_said_apart_as_the_editor_asks_it(lines, expected):
+    save_draft()
+    assert summary(a_save(full_content(location={"address_lines": lines}))) == {"summary": expected}
 
 
 def assistant_read() -> dict:

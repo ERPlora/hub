@@ -51,6 +51,14 @@
     "method": "get",
     "path": "/api/business"
   },
+  "base.business.logo_set": {
+    "method": "post",
+    "path": "/api/business/logo"
+  },
+  "base.business.logo_remove": {
+    "method": "post",
+    "path": "/api/business/logo/remove"
+  },
   "base.location.list": {
     "method": "get",
     "path": "/api/locations"
@@ -1375,6 +1383,38 @@
     "method": "post",
     "path": "/api/invoice/payment_details"
   },
+  "invoice.quote.list": {
+    "method": "get",
+    "path": "/api/invoice/quotes"
+  },
+  "invoice.quote.get": {
+    "method": "get",
+    "path": "/api/invoice/quotes/detail"
+  },
+  "invoice.quote.create": {
+    "method": "post",
+    "path": "/api/invoice/quotes"
+  },
+  "invoice.quote.update": {
+    "method": "post",
+    "path": "/api/invoice/quotes/update"
+  },
+  "invoice.quote.accept": {
+    "method": "post",
+    "path": "/api/invoice/quotes/accept"
+  },
+  "invoice.quote.reject": {
+    "method": "post",
+    "path": "/api/invoice/quotes/reject"
+  },
+  "invoice.quote_numbering.get": {
+    "method": "get",
+    "path": "/api/invoice/quote_numbering"
+  },
+  "invoice.quote_numbering.update": {
+    "method": "post",
+    "path": "/api/invoice/quote_numbering"
+  },
   "online_booking.booking.list": {
     "method": "get",
     "path": "/api/online_booking/bookings"
@@ -1411,10 +1451,6 @@
     "method": "post",
     "path": "/api/online_booking/settings"
   },
-  "online_booking.settings.upload_logo": {
-    "method": "post",
-    "path": "/api/online_booking/settings/logo"
-  },
   "online_booking.public.page": {
     "method": "get",
     "path": "/api/online_booking/public/page"
@@ -1438,6 +1474,22 @@
   "online_booking.public.cancel": {
     "method": "post",
     "path": "/api/online_booking/public/cancel"
+  },
+  "online_order.order.accept": {
+    "method": "post",
+    "path": "/api/online_order/orders/accept"
+  },
+  "online_order.order.count_pending": {
+    "method": "get",
+    "path": "/api/online_order/orders/count_pending"
+  },
+  "online_order.order.list": {
+    "method": "get",
+    "path": "/api/online_order/orders"
+  },
+  "online_order.order.reject": {
+    "method": "post",
+    "path": "/api/online_order/orders/reject"
   },
   "online_order.qr_code.list": {
     "method": "get",
@@ -2583,6 +2635,10 @@
     "method": "post",
     "path": "/api/printing/printers/test"
   },
+  "printing.printer.test_drawer": {
+    "method": "post",
+    "path": "/api/printing/printers/test_drawer"
+  },
   "printing.job.list": {
     "method": "get",
     "path": "/api/printing/jobs"
@@ -2858,6 +2914,26 @@
   "tip.rule.delete": {
     "method": "post",
     "path": "/api/tip/rules/delete"
+  },
+  "tip.pool.get": {
+    "method": "get",
+    "path": "/api/tip/pool"
+  },
+  "tip.pool.settle": {
+    "method": "post",
+    "path": "/api/tip/pool/settle"
+  },
+  "tip.pool.reopen": {
+    "method": "post",
+    "path": "/api/tip/pool/reopen"
+  },
+  "tip.payout.due": {
+    "method": "get",
+    "path": "/api/tip/payouts/due"
+  },
+  "tip.payout.add": {
+    "method": "post",
+    "path": "/api/tip/payouts"
   },
   "verifactu.config.get": {
     "method": "get",

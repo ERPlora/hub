@@ -1,4 +1,5 @@
-"""The settings of the public page: its colour and logo, the limit per customer and the diary's rules, each in range."""
+"""The settings of the public page: its colour, the limit per customer and the diary's rules, each in range. The logo
+is the business's (Settings › Business): the page's settings take none."""
 
 import pytest
 from pydantic import ValidationError
@@ -8,12 +9,10 @@ from apps.online_booking.schemas.settings import SettingsIn
 from .schema_checks import fields_of
 
 
-def test_the_page_settings_check_the_colour_and_name_the_logo_an_upload_answered():
+def test_the_page_settings_check_the_colour_and_take_no_logo():
     assert SettingsIn(primary_color="#A1b2C3").primary_color == "#A1b2C3"
-    assert SettingsIn(logo="").logo == ""
-    assert SettingsIn(logo="0123456789abcdef.webp").logo == "0123456789abcdef.webp"
     with pytest.raises(ValidationError) as error:
-        SettingsIn(primary_color="red", logo="https://salon.example/logo.png")
+        SettingsIn(primary_color="red", logo="0123456789abcdef.webp")
     assert fields_of(error.value) == {"primary_color", "logo"}
     with pytest.raises(ValidationError) as error:
         SettingsIn(logo_url="https://salon.example/logo.png")

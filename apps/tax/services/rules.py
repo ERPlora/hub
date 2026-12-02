@@ -8,7 +8,7 @@ from live.errors import Conflict, InvalidPayload
 from live.operations import operation
 from live.outbox import record_event
 
-from apps.tax import events
+from apps.tax import assistant_card, events
 from apps.tax.models import TaxCategory, TaxRule
 from apps.tax.queries.categories import CATEGORY_NOT_FOUND
 from apps.tax.queries.jurisdiction import tax_kind_of
@@ -168,6 +168,7 @@ def create_rule(ctx: OperationContext, data: RuleIn) -> dict:
         "each with the checks of tax.rule.create: either all are saved or none, and every refusal names its "
         "row. Components are created one by one with tax.rule.create.",
         "risk": "high",
+        "items": {"rules": assistant_card.rules},
     },
 )
 def bulk_create_rules(ctx: OperationContext, data: RuleBulkIn) -> dict:

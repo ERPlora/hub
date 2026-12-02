@@ -1,11 +1,35 @@
-// Tips asking for a tip at the till's charge for a spec, and given back after it as the spec found them.
-import { type BrowserContext, expect } from '@playwright/test';
+// Tips asking for a tip at the till's charge for a spec, and given back after it as the spec found them; the Charge
+// sheet opened with its «Tip» row, what the specs read back of it, and its captures at the three sizes. And what the
+// specs of the team's tips start from: a check the employee served, and her own page.
+import { type Browser, type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
 
-import { A, api, turnOffTurnedOn, turnOnMissing } from './helpers';
+import { forgetSessions } from './cash-session-helpers';
+import { A, api, capture, EMPLOYEE, horizontalOverflow, login, psql, saveSessionForTheSweep, turnOffTurnedOn, turnOnMissing } from './helpers';
+import { cleanInventory, createProduct, type Product } from './inventory-helpers';
+import { openCharge } from './sale-charge-helpers';
+import { addToTill, chargeByApi, cleanSales, drawerOff, restoreDrawer } from './sale-helpers';
+import { THREE_SIZES } from './screen';
+import { ownerPage } from './service-helpers';
+import { recordOf } from './staff-helpers';
 
 export interface TipSettings {
   enabled: boolean;
   preselected: number;
+}
+
+/** A payment method of the business, as the specs choose it. */
+export interface PayMethod {
+  id: string;
+  type: string;
+}
+
+/** A tip as Tips lists it. */
+export interface TipRow {
+  id: string;
+  sale_id: string | null;
+  sale_number: string;
+  method_type: string;
+  amount: number;
 }
 
 /** Tips on (noted in `turnedOn` when this turned it on) and asking for a tip at the charge, opening on the suggestion
@@ -22,4 +46,110 @@ export async function askForTips(context: BrowserContext, turnedOn: string[], pr
 export async function tipsBack(context: BrowserContext, before: TipSettings, turnedOn: string[]): Promise<void> {
   await api(context, A, 'POST', '/tip/settings', { enabled: before.enabled, preselected: before.preselected });
   await turnOffTurnedOn(context, A, turnedOn);
+}
+
+/** The business's payment methods. */
+export async function payMethods(context: BrowserContext): Promise<PayMethod[]> {
+  return (await api<{ rows: PayMethod[] }>(context, A, 'GET', '/sale/payment_methods?limit=100')).data.rows;
+}
+
+/** What a spec that charged its product `sku` with tips leaves, gone: its tips first (a tip keeps its sale), its sales,
+ *  products and the cash sessions it `opened`; and Tips back as `askForTips` found it. */
+export async function tipSpecGone(browser: Browser, left: { sku: string; before: TipSettings; turnedOn: string[]; opened: Set<string> }): Promise<void> {
+  psql(`delete from tip_tip where sale_id in (select sale_id from sale_saleline where sku = '${left.sku}')`);
+  cleanSales();
+  cleanInventory();
+  forgetSessions(left.opened);
+  const { context } = await ownerPage(browser, '/sale/pos');
+  await tipsBack(context, left.before, left.turnedOn);
+  await context.close();
+}
+
+/** At the till of a desk, `product` on the check and «Charge» pressed: its sheet, and its «Tip» row on view. */
+export async function chargeSheetWithTip(page: Page, product: Product): Promise<{ sheet: Locator; step: Locator }> {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await login(page, A, '/sale/pos');
+  await saveSessionForTheSweep(page.context());
+  await addToTill(page, product);
+  const sheet = await openCharge(page);
+  const step = sheet.locator('[data-testid=tip-step]');
+  await expect(step).toBeVisible();
+  return { sheet, step };
+}
+
+/** `look` scrolled into view at a low phone, an Android tablet upright and a desk, with nothing past the right edge,
+ *  captured as `<name>-<W>x<H>`; then back at the desk. */
+export async function lookedAtEachSize(page: Page, name: string, look: Locator): Promise<void> {
+  for (const size of THREE_SIZES) {
+    await page.setViewportSize(size);
+    await look.scrollIntoViewIfNeeded();
+    expect(await horizontalOverflow(page), `${name} at ${size.width}x${size.height}`).toBe(0);
+    await capture(page, `${name}-${size.width}x${size.height}`);
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+}
+
+/** What a spec of the team's tips starts from: when it began, the employee's record of Staff, the check she served and
+ *  the apps it turned on. */
+export interface ServedCheck {
+  started: string;
+  bea: { id: string; full_name: string };
+  saleNumber: string;
+  turnedOn: string[];
+}
+
+/** Tips and Time clock on, the drawer off (a cash tip then takes no open session), the employee's record of Staff linked
+ *  to her user and clocked in, and a check by card she served, of the product `sku`. The owner's context stays open for
+ *  the spec's own tips; the spec closes it. */
+export async function checkServedByTheEmployee(browser: Browser, run: string, sku: string): Promise<{ served: ServedCheck; context: BrowserContext }> {
+  const started = new Date().toISOString();
+  // Her user has to have entered once for a record of Staff to be linked to it.
+  const employee = await browser.newContext({ baseURL: A });
+  await login(await employee.newPage(), A, '/tip/mine', EMPLOYEE);
+  await employee.close();
+  const turnedOn: string[] = [];
+  const { context } = await ownerPage(browser, '/sale/pos');
+  await turnOnMissing(context, A, ['tip', 'attendance'], turnedOn);
+  await drawerOff(context);
+  const bea = await recordOf(context, EMPLOYEE.email, `E2E Tip Bea ${run}`);
+  const clockIn = await api(context, A, 'POST', '/attendance/clock_in', { member_id: bea.id });
+  expect([200, 201, 409], JSON.stringify(clockIn.data)).toContain(clockIn.status);
+  const product = await createProduct(context, { name: `E2E Tip ${sku}`, sku, price: 2000 });
+  const sale = await chargeByApi(context, { lines: [{ product: product.sku, quantity: '1' }], payments: [{ method: 'card' }], staff_id: bea.id });
+  return { served: { started, bea, saleNumber: sale.number, turnedOn }, context };
+}
+
+/** What `checkServedByTheEmployee` and the spec made since it began, gone — tips, declarations, payouts, the working
+ *  day, sales and products — and the drawer and the apps back as they were. */
+export async function servedCheckGone(browser: Browser, served: ServedCheck): Promise<void> {
+  const { bea, started, turnedOn } = served;
+  psql(`delete from tip_declaration where member_id = '${bea.id}' and created_at >= '${started}'`);
+  psql(`delete from tip_payout where member_id = '${bea.id}' and created_at >= '${started}'`);
+  psql(`delete from tip_tip where created_at >= '${started}'`);
+  psql(`delete from attendance_break where record_id in (select id from attendance_record where member_id = '${bea.id}' and clock_in_at >= '${started}')`);
+  psql(`delete from attendance_record where member_id = '${bea.id}' and clock_in_at >= '${started}'`);
+  cleanSales();
+  cleanInventory();
+  restoreDrawer();
+  const { context } = await ownerPage(browser, '/sale/pos');
+  await turnOffTurnedOn(context, A, turnedOn);
+  await context.close();
+}
+
+/** `body` sent to `path`, which must take it. */
+export async function posted(context: BrowserContext, path: string, body: Record<string, unknown>): Promise<void> {
+  const res = await api(context, A, 'POST', path, body);
+  expect(res.status, `${path} ${JSON.stringify(res.data)}`).toBeLessThan(300);
+}
+
+/** `look` on a desk-sized page of the employee signed in at `path`; her context closed after it. */
+export async function asTheEmployee(browser: Browser, path: string, look: (page: Page) => Promise<void>): Promise<void> {
+  const context = await browser.newContext({ baseURL: A, viewport: { width: 1440, height: 900 } });
+  try {
+    const page = await context.newPage();
+    await login(page, A, path, EMPLOYEE);
+    await look(page);
+  } finally {
+    await context.close();
+  }
 }

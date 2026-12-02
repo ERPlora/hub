@@ -72,6 +72,7 @@
       "customerRequiredShort": "Falta el cliente",
       "customerRequiredCharge": "Este negocio exige un cliente en cada venta. Elige uno para seguir con el cobro.",
       "noCheckContext": "Cuenta sin mesa ni cliente",
+      "onlineOrder": "Pedido online",
       "cartLabel": "Cuenta",
       "cartEmptyTouch": "Toca un producto para añadirlo.",
       "checkGone": "Esa cuenta se ha cerrado en otro dispositivo: la pantalla empieza una nueva.",
@@ -334,6 +335,7 @@
         "cashLimit": "Efectivo no permitido",
         "remaining": "Faltan {amount}",
         "tenderedShort": "Lo entregado no cubre el total",
+        "tenderedShortAdded": "Lo entregado no cubre el total {added}",
         "taxIdInvalid": "Revisa el NIF",
         "idTypeRequired": "Elige el tipo de documento"
       },
@@ -341,7 +343,8 @@
         "customerRequired": "Este negocio exige un cliente en cada venta. Elige uno para seguir con el cobro.",
         "remaining": "Faltan {amount} por cubrir para poder cobrar la venta.",
         "tenderedMissing": "Marca en el teclado el importe entregado",
-        "tenderedShort": "Lo entregado no cubre el total"
+        "tenderedShort": "Lo entregado no cubre el total",
+        "tenderedShortAdded": "Lo entregado no cubre el total {added}"
       },
       "serverUnavailable": "El servidor no responde (puede estar reiniciándose). Inténtalo de nuevo en unos segundos y, si persiste, avisa al encargado.",
       "checkoutUnknown": "No hemos podido confirmar si el cobro se completó. Compruébalo en Ventas antes de volver a cobrar.",

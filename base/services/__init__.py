@@ -8,6 +8,7 @@ from . import (
     apps as apps,
     assistant as assistant,
     blueprints as blueprints,
+    business_logo as business_logo,
     demos as demos,
     devices as devices,
     dumps as dumps,

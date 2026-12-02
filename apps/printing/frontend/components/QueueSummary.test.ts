@@ -20,6 +20,7 @@ const usage = (name: UsageSummary['usage'], more: Partial<UsageSummary> = {}): U
   oldest_pending_at: null,
   sent: 0,
   failed: 0,
+  unknown: 0,
   unattended: 0,
   stalled: 0,
   signed_out: false,
@@ -28,8 +29,8 @@ const usage = (name: UsageSummary['usage'], more: Partial<UsageSummary> = {}): U
 
 function summary(...usages: UsageSummary[]): JobSummaryOut {
   const all = (['receipt', 'kitchen', 'bar', 'label'] as const).map((name) => usages.find((u) => u.usage === name) ?? usage(name));
-  const total = (key: 'pending' | 'sent' | 'failed') => all.reduce((n, u) => n + u[key], 0);
-  return { usages: all, pending: total('pending'), sent: total('sent'), failed: total('failed') };
+  const total = (key: 'pending' | 'sent' | 'failed' | 'unknown') => all.reduce((n, u) => n + u[key], 0);
+  return { usages: all, pending: total('pending'), sent: total('sent'), failed: total('failed'), unknown: total('unknown') };
 }
 
 async function setup(locale: 'en' | 'es' = 'en') {
@@ -98,6 +99,28 @@ describe('QueueSummary', () => {
     const s = await setup();
     await s.result(OP, summary(usage('receipt', { printers: 1, sent: 1 })));
     expect(s.find('printing-summary-all-clear').exists()).toBe(false);
+  });
+
+  it('a role whose only jobs nobody knows came out has its card, says how many, and is not «All clear»', async () => {
+    const s = await setup();
+    await s.result(OP, summary(usage('kitchen', { unknown: 2 })));
+    expect(s.wrapper.findAll('[data-testid^="printing-summary-card-"]').map((c) => c.attributes('data-testid'))).toEqual([
+      'printing-summary-card-kitchen',
+    ]);
+    expect(s.find('printing-summary-unknown-kitchen').text()).toBe('Unknown: 2');
+    expect(s.find('printing-summary-all-clear').exists()).toBe(false);
+  });
+
+  it('says the unknown ones beside the rest of the role, in Spanish too', async () => {
+    const s = await setup('es');
+    await s.result(OP, summary(usage('receipt', { printers: 1, prints_on: 'Caja', failed: 1, unknown: 1 })));
+    expect(words(s.find('printing-summary-card-receipt').element)).toBe('Recibo Con errores Nada en cola Fallidos: 1 Desconocidos: 1 Imprime en: Caja.');
+  });
+
+  it('a role with no unknown job does not mention them', async () => {
+    const s = await setup();
+    await s.result(OP, summary(usage('receipt', { printers: 1 })));
+    expect(s.wrapper.find('[data-testid="printing-summary-unknown-receipt"]').exists()).toBe(false);
   });
 });
 

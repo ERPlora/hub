@@ -114,6 +114,8 @@ DocumentType = Literal["ticket", "invoice"]
 MethodType = Literal["cash", "card", "transfer", "other"]
 SaleStatus = Literal["completed", "voided", "refunded"]
 OrderStatus = Literal["open", "completed", "voided"]
+#: How a check was opened: the till (pos), a counter sale charged at once (counter) or a customer's online order.
+OrderSource = Literal["pos", "counter", "online"]
 #: AEAT's IDType of a foreign customer: 02 EU VAT, 03 passport, 04 foreign tax id, 05 residence
 #: certificate, 06 other, 07 not registered; empty for a Spanish one.
 IdType = Literal["", "02", "03", "04", "05", "06", "07"]

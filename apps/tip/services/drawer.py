@@ -13,6 +13,7 @@ from apps.tip.models import Tip
 from base.operations import call
 
 CASH_REGISTER_CLOSED = _("The drawer is closed: open a cash register session to record a tip in cash.")
+PAY_OUT_CLOSED = _("The cash register is closed: open a cash session to pay in cash.")
 
 #: Cash register's answer to «is the drawer on, and which session is open?» (CASH_REGISTER-F04).
 CURRENT = "cash_register.session.current"
@@ -34,19 +35,26 @@ def move(ctx: OperationContext, tip: Tip, kind: str, amount: int, *, strict: boo
         if strict and current.required and tip.method_type == PaymentMethod.Type.CASH:
             raise Conflict(str(CASH_REGISTER_CLOSED), code="tip.cash_register_closed")
         return None
-    call(
-        ctx,
-        MOVEMENT_ADD,
-        {
-            "session_id": str(current.session.id),
-            "type": kind,
-            "amount": amount,
-            "method_type": tip.method_type,
-            "description": tip.sale.number if tip.sale else "",
-            "app": APP,
-        },
-    )
+    concept = tip.sale.number if tip.sale else ""
+    line = {"type": kind, "amount": amount, "method_type": tip.method_type, "description": concept}
+    _line(ctx, current.session.id, line)
     return current.session.id
+
+
+def pay_out(ctx: OperationContext, amount: int, concept: str) -> UUID:
+    """Takes ``amount`` of tips paid to a person out of the open session in cash, as «Tips paid out», and gives its id;
+    409 ``tip.cash_register_closed`` with no session open. Cash register's refusals reach the caller as they are."""
+    current = call(ctx, CURRENT, {})
+    if current.session is None:
+        raise Conflict(str(PAY_OUT_CLOSED), code="tip.cash_register_closed")
+    line = {"type": "out", "amount": amount, "method_type": PaymentMethod.Type.CASH, "description": concept}
+    _line(ctx, current.session.id, line)
+    return current.session.id
+
+
+def _line(ctx: OperationContext, session_id: UUID, line: dict) -> None:
+    """Records ``line`` (its type, amount, payment method type and concept) in the session, as Tips' own."""
+    call(ctx, MOVEMENT_ADD, {"session_id": str(session_id), **line, "app": APP})
 
 
 def move_with_its_sale(ctx: OperationContext, tip: Tip) -> None:

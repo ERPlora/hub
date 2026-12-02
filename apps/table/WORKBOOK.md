@@ -326,8 +326,8 @@ Implicados: TABLE-F06, TABLE-F09
 
 ### TABLE-F02 Añadir mesas
 Estado: hecho
-Actor: responsable, administrador
-Pantalla: Inicio, Plano de sala (Editar plano), Mesas
+Actor: responsable, administrador, asistente
+Pantalla: Inicio, Plano de sala (Editar plano), Mesas; asistente
 Pasos:
 1. En el **Inicio**, mientras no haya ninguna mesa en uso, «Termina de configurar tu negocio» trae
    «Tus mesas» («Añade las mesas de tu sala: sin ellas no hay comanda por mesa, ni dividir ni
@@ -341,6 +341,8 @@ Pasos:
 6. Otra forma: en **Mesas → Mesas**, «+» con Número, Aforo, Ancho y Alto (vacíos, «Estándar»: la mesa
    de siempre, 72 × 72) y Zona y «Añadir mesa»; también nace en el primer hueco libre de su zona, del
    tamaño que tenga.
+7. Con el asistente: «añade la mesa 15 en la terraza». Sin decir su número, se numera sola y la tarjeta
+   dice que es una mesa: «Crear en Mesas: Nueva mesa · Zona: Terraza».
 Entra: número (o ninguno), y en la lista también aforo, ancho, alto y zona.
 Sale: la mesa (avisa: `table.table.created`). Con una mesa en uso, «Elegir mesa» del TPV deja de decir
 «Aún no hay mesas. Créalas en Mesas → Plano de sala.» (`table.floor.status`), y «Tus mesas» queda
@@ -996,7 +998,7 @@ en vivo.
 |---|---|---|---|
 | Crea, cambia y borra zonas | crear / cambiar / borrar zonas | F01, F06 | `table.zone.create`, `.update`, `.delete` |
 | Crea una mesa, muchas de golpe, la cambia, la mueve o la borra | crear / cambiar / borrar mesas | F02–F07 | `table.table.create`, `.bulk_create`, `.update`, `.move`, `.delete` |
-| Sienta un grupo en una mesa (con una cuenta nueva o una ya abierta, y su cliente) | abrir cuentas | F10, F12, F32 | `table.session.open` |
+| Sienta un grupo en una mesa (con una cuenta nueva o una ya abierta, y su cliente); la cuenta nueva lleva el origen que se le diga: el TPV o un pedido online de la mesa | abrir cuentas | F10, F12, F32 | `table.session.open` |
 | Cierra a mano una cuenta de mesa | cambiar cuentas | F21 | `table.session.close` |
 | Pasa una cuenta a otra mesa | trasladar cuentas | F15 | `table.session.transfer` |
 | Junta la cuenta de una mesa con la de otra | trasladar cuentas | F16 | `table.session.merge` |
@@ -1076,6 +1078,7 @@ Lo que Reservas manda al llamar (los mismos nombres que sus avisos `status_chang
 | Ventas | «Elegir mesa» del TPV (SALE-F19): las mesas y su estado, sentar o volver a sentar la cuenta de pantalla, quitarle la mesa y seguir la mesa de una cuenta; la tarjeta del asistente dice la cuenta de una mesa por su mesa | `table.table.list`, `table.floor.status`, `table.session.open`, `table.session.restore`, `table.session.park`, `table.session.by_order` |
 | Reservas | Retener, mover y soltar la mesa de una reserva y sentarla, dentro de su operación | `table.hold.sync_reservation`, `table.hold.move_reservation`, `table.hold.release`, `table.session.open` |
 | Plataforma (Inicio) | El paso «Tus mesas» de «Termina de configurar tu negocio» (TABLE-F02) | `table.floor.status` |
+| Pedidos online | Lee las mesas y su cuenta abierta, y sienta la mesa de un pedido aceptado con una cuenta de origen «Pedido online» (ONLINE_ORDER-F05, ONLINE_ORDER-F08) | `table.table.list`, `table.table.get`, `table.session.open` |
 
 Cocina no llama a Mesas: la comanda lleva el título de su cuenta, el que Mesas le pone en Ventas («Mesa 4»).
 Reservas, además, repinta sus pantallas con los avisos de las mesas y las zonas (`table.table.created`,

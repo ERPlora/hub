@@ -1,31 +1,53 @@
 <script setup lang="ts">
-// Tips → My tips (TIP-F14; WORKBOOK «Pantallas · Mis propinas»): the caller's own tips of today and of the week, from
-// Monday, live (`tip.report.mine`), each as its figures in all, by card, in cash and other ways. Nothing of managing the
-// tips is here: whoever only records tips opens this screen alone.
-import { EmptyState, InlineFeedback } from '@erplora/ui/components';
+// Tips → My tips (TIP-F14, TIP-F07): the caller's own tips of today and of the week, from Monday, live
+// (`tip.report.mine`), what was paid to them and what is still owed to them, and «Declare shift tips». Nothing of
+// managing the tips is here: whoever only records tips opens this screen alone.
+import { EmptyState, InlineFeedback, StatCard, type StatCardTone } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
-import { AppPage } from '@erplora/ui/shell';
+import { AppPage, HubIcon, useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
-import { computed } from 'vue';
+import { computed, shallowRef } from 'vue';
 
 import ListNotices, { blockingError } from '../../../sale/frontend/components/backoffice/ListNotices.vue';
 import { useLocale, useT } from '../../../sale/frontend/composables/useT';
-import { formatDay } from '../../../sale/frontend/lib/format';
+import { formatDay, formatMoney } from '../../../sale/frontend/lib/format';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { useBusinessMoney } from '../../../../base/frontend/lib/money';
+import DeclareTipsModal from '../components/DeclareTipsModal.vue';
 import TipFigures from '../components/TipFigures.vue';
 
 /** The refusal of a user with no record of the team: nothing to retry until a manager links one. */
 const UNLINKED = 'tip.member_not_linked';
 
+const PAYOUTS: readonly { id: 'paid' | 'pending'; icon: string; tone: StatCardTone }[] = [
+  { id: 'paid', icon: 'ion:checkmark-done-outline', tone: 5 },
+  { id: 'pending', icon: 'ion:time-outline', tone: 6 },
+];
+
 const tabs = useAppTabs('tip');
+const session = useSession();
 const t = useT();
 const locale = useLocale();
+const money = useBusinessMoney();
 const { data, status, error, refresh } = useLive('tip.report.mine', {});
+const declaring = shallowRef(false);
 
 const blocked = computed(() => blockingError(error.value));
 const unlinked = computed(() => error.value?.code === UNLINKED);
 const failed = computed(() => status.value === 'error' && !blocked.value);
 const empty = computed(() => data.value?.week.count === 0);
+const canDeclare = computed(() => session.can('tip.add_tip') && !blocked.value && !unlinked.value);
+const payouts = computed(() => {
+  const mine = data.value;
+  if (!mine || (mine.paid === 0 && mine.pending === 0)) return [];
+  return PAYOUTS.map(({ id, icon, tone }) => ({
+    id,
+    icon,
+    tone,
+    label: t(`tip.mine.${id}`),
+    value: formatMoney(mine[id], locale.value, money.value),
+  }));
+});
 const weekHeading = computed(() =>
   data.value ? t('tip.mine.week', { day: formatDay(data.value.week_from, locale.value) }) : t('tip.mine.thisWeek'),
 );
@@ -37,6 +59,23 @@ const weekHeading = computed(() =>
     :tabs="tabs"
     :tabs-label="$t('tip.tabs.label')"
   >
+    <template #actions>
+      <ion-button
+        v-if="canDeclare"
+        size="small"
+        fill="outline"
+        mode="md"
+        data-testid="tip-mine-declare"
+        :aria-label="$t('tip.declare.title')"
+        :title="$t('tip.declare.title')"
+        @click="declaring = true"
+      >
+        <HubIcon
+          slot="icon-only"
+          name="ion:add-outline"
+        />
+      </ion-button>
+    </template>
     <ListNotices
       testid="tip-mine"
       :status="status"
@@ -66,35 +105,60 @@ const weekHeading = computed(() =>
         </ion-button>
       </template>
     </InlineFeedback>
-    <EmptyState
-      v-else-if="empty"
-      data-testid="tip-mine-empty"
-      icon="wallet-outline"
-      :heading="$t('tip.mine.empty')"
-      :message="$t('tip.mine.emptyMessage')"
-    />
     <template v-else-if="!blocked">
-      <h2
-        class="ion-no-margin ion-margin-bottom"
-        data-testid="tip-mine-day-heading"
-      >
-        {{ $t('tip.mine.today') }}
-      </h2>
-      <TipFigures
-        class="ion-margin-bottom"
-        testid="tip-mine-day"
-        :figures="data?.day"
+      <EmptyState
+        v-if="empty"
+        data-testid="tip-mine-empty"
+        icon="wallet-outline"
+        :heading="$t('tip.mine.empty')"
+        :message="$t('tip.mine.emptyMessage')"
       />
-      <h2
-        class="ion-no-margin ion-margin-bottom"
-        data-testid="tip-mine-week-heading"
-      >
-        {{ weekHeading }}
-      </h2>
-      <TipFigures
-        testid="tip-mine-week"
-        :figures="data?.week"
-      />
+      <template v-else>
+        <h2
+          class="ion-no-margin ion-margin-bottom"
+          data-testid="tip-mine-day-heading"
+        >
+          {{ $t('tip.mine.today') }}
+        </h2>
+        <TipFigures
+          class="ion-margin-bottom"
+          testid="tip-mine-day"
+          :figures="data?.day"
+        />
+        <h2
+          class="ion-no-margin ion-margin-bottom"
+          data-testid="tip-mine-week-heading"
+        >
+          {{ weekHeading }}
+        </h2>
+        <TipFigures
+          testid="tip-mine-week"
+          :figures="data?.week"
+        />
+      </template>
+      <template v-if="payouts.length">
+        <h2
+          class="ion-no-margin ion-margin-vertical"
+          data-testid="tip-mine-payouts-heading"
+        >
+          {{ $t('tip.mine.payouts') }}
+        </h2>
+        <div
+          class="ep-stat-grid"
+          data-testid="tip-mine-payouts"
+        >
+          <StatCard
+            v-for="card in payouts"
+            :key="card.id"
+            :label="card.label"
+            :value="card.value"
+            :icon="card.icon"
+            :tone="card.tone"
+            :testid="`tip-mine-${card.id}`"
+          />
+        </div>
+      </template>
     </template>
+    <DeclareTipsModal v-model:open="declaring" />
   </AppPage>
 </template>

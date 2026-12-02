@@ -14,6 +14,7 @@ __all__ = ["listen"]
 
 TIPS = ["tip.tip.added", "tip.tip.adjusted", "tip.tip.voided"]
 RULES = ["tip.rule.created", "tip.rule.updated", "tip.rule.deleted"]
+POOLS = ["tip.pool.settled", "tip.pool.reopened"]
 
 
 def tip_queries():
@@ -39,7 +40,8 @@ def test_each_query_and_its_events():
             "attendance.record.clocked_out",
             "attendance.record.corrected",
         ],
-        "tip.report.mine": TIPS,
+        # What is paid and pending to the caller moves with the rules, the approved days and the payouts too.
+        "tip.report.mine": [*TIPS, *RULES, *POOLS, "tip.payout.paid"],
         "tip.policy.get": RULES,
         "tip.rule.get": RULES,
         # The day's split: its tips, the declared cash, the rules, the working days and the sales of tip-outs (a sale
@@ -55,6 +57,9 @@ def test_each_query_and_its_events():
             "sale.sale.voided",
             "sale.sale.refunded",
         ],
+        "tip.pool.get": POOLS,
+        # Without split rules each one's own tips are pending; with them, the approved days.
+        "tip.payout.due": [*TIPS, *RULES, *POOLS, "tip.payout.paid"],
     }
 
 

@@ -13,6 +13,7 @@ from apps.printing.schemas.fields import (
     JOB,
     MAX_CLAIM_PRINTERS,
     Closed,
+    Delivery,
     DeviceError,
     DeviceName,
     Encoding,
@@ -71,7 +72,8 @@ class HostJobOut(Schema):
     open_drawer: bool = Field(description="Open the drawer after printing.")
     attempts: int = Field(description="Times it has been handed out, this one included.")
     leased_until: datetime = Field(
-        description="When the device's time to answer runs out: past it, the job goes back to the queue."
+        description="When the device's time to answer runs out: past it, nobody knows whether it printed and the job "
+        "is left unknown, for a person to print it again or discard it."
     )
 
 
@@ -91,6 +93,12 @@ class JobFailIn(Closed):
     attempt: int = Field(ge=1, title=ATTEMPT, description="The hand-out that failed (the `attempts` it was given).")
     error: DeviceError = Field(
         title=gettext_noop("Print error"), description="Why, as the device says it (cut at 500 characters)."
+    )
+    delivery: Delivery = Field(
+        "not_sent",
+        title=gettext_noop("What reached the printer"),
+        description="not_sent: nothing reached the printer, the job goes back to the queue. unknown: part of it was "
+        "written before the printer cut off, nobody knows whether it printed and it is left for a person.",
     )
 
 

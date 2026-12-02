@@ -52,12 +52,15 @@ def a_job() -> str:
 
 @HUB_DB
 def test_the_card_names_a_job_of_the_queue_as_the_queue_does():
-    """The job by the queue's word («trabajo») and its document's number, as retrying or cancelling one names it."""
+    """The job by the queue's word («trabajo») or, without its id, by its document's number, as retrying or cancelling
+    one names it; beside its id the number is left aside, as the retry does."""
     retry = get("printing.job.retry")
-    arguments = {"job_id": a_job(), "reference": "T-000123"}
+    by_id, by_number = {"job_id": a_job(), "reference": "T-000123"}, {"reference": "T-000123"}
     job, job_en = SCREENS["jobs"]["entity"]["one"].capitalize(), SCREENS_EN["jobs"]["entity"]["one"].capitalize()
-    assert labels(assistant.cards.card(retry, arguments, "es", ctx_for(language="es"))) == [job, "Referencia"]
-    assert labels(assistant.cards.card(retry, arguments, "en", ctx_for())) == [job_en, "Reference"]
+    assert labels(assistant.cards.card(retry, by_id, "es", ctx_for(language="es"))) == [job]
+    assert labels(assistant.cards.card(retry, by_id, "en", ctx_for())) == [job_en]
+    assert labels(assistant.cards.card(retry, by_number, "es", ctx_for(language="es"))) == ["Referencia"]
+    assert labels(assistant.cards.card(retry, by_number, "en", ctx_for())) == ["Reference"]
 
 
 @HUB_DB
@@ -131,6 +134,7 @@ NAMED = {
     "printing.job.fail": ("job_id",),
     "printing.job.retry": ("job_id",),
     "printing.printer.test": ("printer_id",),
+    "printing.printer.test_drawer": ("printer_id",),
     "printing.printer.update": ("printer_id",),
 }
 #: The roles a business gives (``apps.py``'s ``role_permissions``; the owner and the admin hold every permission).
@@ -306,7 +310,7 @@ def test_whoever_may_run_a_write_reads_the_record_its_card_names():
                 checked += 1
                 if marked is None or not mine.has(registry[marked["read"]].permission):
                     unread.append((role, name, datum))
-    # Positive control: the employee runs the writes of «print» (4 records), the manager all but the queue's retry and
-    # cancel (9), the admin and the owner every one (11).
-    assert checked == 4 + 9 + 11 + 11
+    # Positive control: the employee runs the writes of «print» (5 records), the manager all but the queue's retry and
+    # cancel (10), the admin and the owner every one (12).
+    assert checked == 5 + 10 + 12 + 12
     assert unread == []

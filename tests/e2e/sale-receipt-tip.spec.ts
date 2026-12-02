@@ -5,63 +5,38 @@
 // deleted after it, and the settings and the apps it changed go back as they were.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, api, capture, horizontalOverflow, login, psql, saveSessionForTheSweep, shown } from './helpers';
-import { forgetSessions, freshSession } from './cash-session-helpers';
-import { cleanInventory, createProduct, type Product } from './inventory-helpers';
+import { A, api, capture, login, saveSessionForTheSweep, shown } from './helpers';
+import { freshSession } from './cash-session-helpers';
+import { createProduct, type Product } from './inventory-helpers';
 import { openCharge } from './sale-charge-helpers';
-import { addToTill, cleanSales, stamp } from './sale-helpers';
+import { addToTill, stamp } from './sale-helpers';
 import { ownerPage, rowAction } from './service-helpers';
-import { askForTips, tipsBack, type TipSettings } from './tip-helpers';
+import { askForTips, lookedAtEachSize, type PayMethod, payMethods, type TipRow, type TipSettings, tipSpecGone } from './tip-helpers';
 
 const RUN = stamp();
 const TIP = /^(Tip|Propina) /;
-/** A low phone, an Android tablet upright and a desk. */
-const SIZES = [
-  { width: 375, height: 667 },
-  { width: 820, height: 1180 },
-  { width: 1440, height: 900 },
-];
-
-interface Method {
-  id: string;
-  type: string;
-}
-interface Tip {
-  id: string;
-  sale_id: string | null;
-  sale_number: string;
-  method_type: string;
-  amount: number;
-}
 
 const turnedOn: string[] = [];
 const opened = new Set<string>();
 let before: TipSettings;
 let product: Product;
-let methods: Method[];
+let methods: PayMethod[];
 let session: string;
-const charged: Record<'card' | 'cash', Tip | null> = { card: null, cash: null };
+const charged: Record<'card' | 'cash', TipRow | null> = { card: null, cash: null };
 
 test.describe.configure({ mode: 'serial' });
 
 test.beforeAll(async ({ browser }) => {
   const { context } = await ownerPage(browser, '/sale/pos');
   before = await askForTips(context, turnedOn, 0);
-  methods = (await api<{ rows: Method[] }>(context, A, 'GET', '/sale/payment_methods?limit=100')).data.rows;
+  methods = await payMethods(context);
   session = await freshSession(context, opened);
   product = await createProduct(context, { name: `E2E Tip paper ${RUN}`, sku: `E2E-TIPP-${RUN}`, price: 1000 });
   await context.close();
 });
 
 test.afterAll(async ({ browser }) => {
-  // A tip keeps its sale: it goes first, or the sales of this run could not be deleted.
-  psql(`delete from tip_tip where sale_id in (select sale_id from sale_saleline where sku = 'E2E-TIPP-${RUN}')`);
-  cleanSales();
-  cleanInventory();
-  forgetSessions(opened);
-  const { context } = await ownerPage(browser, '/sale/pos');
-  await tipsBack(context, before, turnedOn);
-  await context.close();
+  await tipSpecGone(browser, { sku: `E2E-TIPP-${RUN}`, before, turnedOn, opened });
 });
 
 /** The rows of the paper's totals block, as a person reads each one. */
@@ -87,18 +62,8 @@ async function chargeWithTip(page: Page, type: 'card' | 'cash', tip: string, ten
   return receipt;
 }
 
-async function newestTip(page: Page): Promise<Tip> {
-  return (await api<{ rows: Tip[] }>(page.context(), A, 'GET', '/tip/tips?limit=1')).data.rows[0];
-}
-
-async function atEachSize(page: Page, name: string, look: Locator): Promise<void> {
-  for (const size of SIZES) {
-    await page.setViewportSize(size);
-    await look.scrollIntoViewIfNeeded();
-    expect(await horizontalOverflow(page), `${name} at ${size.width}x${size.height}`).toBe(0);
-    await capture(page, `${name}-${size.width}x${size.height}`);
-  }
-  await page.setViewportSize({ width: 1440, height: 900 });
+async function newestTip(page: Page): Promise<TipRow> {
+  return (await api<{ rows: TipRow[] }>(page.context(), A, 'GET', '/tip/tips?limit=1')).data.rows[0];
 }
 
 test('SALE-F39: the ticket of a sale charged with a tip says it under what was handed over, by card and in cash', async ({ page }) => {
@@ -125,7 +90,7 @@ test('SALE-F39: the ticket of a sale charged with a tip says it under what was h
   ]);
   charged.cash = await newestTip(page);
   expect([charged.cash.method_type, charged.cash.amount]).toEqual(['cash', 200]);
-  await atEachSize(page, 'sale-receipt-tip-cash', cash.locator('[data-testid=sale-receipt-total-row]').last());
+  await lookedAtEachSize(page, 'sale-receipt-tip-cash', cash.locator('[data-testid=sale-receipt-total-row]').last());
 });
 
 test('SALE-F29: Sales reprints the ticket as a copy that says the same tip', async ({ page }) => {
@@ -140,7 +105,7 @@ test('SALE-F29: Sales reprints the ticket as a copy that says the same tip', asy
     expect.stringMatching(new RegExp(`${TIP.source}.*2[.,]00`)),
     expect.stringMatching(/^(Change|Cambio) .*8[.,]00/),
   ]);
-  await atEachSize(page, 'sale-receipt-tip-reprint', receipt.locator('[data-testid=sale-receipt-total-row]').last());
+  await lookedAtEachSize(page, 'sale-receipt-tip-reprint', receipt.locator('[data-testid=sale-receipt-total-row]').last());
 });
 
 test('CASH_REGISTER-F18 and Tips: the open session shows both tips apart and Tips lists them with their sale', async ({ page }) => {

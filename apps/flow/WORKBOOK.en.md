@@ -648,7 +648,7 @@ run yet.".
 Involved: FLOW-F13, FLOW-F15, FLOW-F21, FLOW-F22, FLOW-F23, CUSTOMER-F16
 
 ### FLOW-F17 Ask the assistant for an automation
-<!-- from WORKBOOK.md sha256:7613bd30bf95 -->
+<!-- from WORKBOOK.md sha256:4857371019d1 -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: assistant
@@ -669,7 +669,8 @@ Steps:
    "Wait 1 hour"), never the codes of its definition; the same if you ask it to create the automation directly,
    and if you ask it to change when one you already have starts ("Change in Automations: Birthday greetings ·
    Starts with: Every day at 10:00") or its steps ("Change in Automations: Flag big sales · Steps: Total greater than
-   or equal to 10000, Create a task"), never how many steps it has.
+   or equal to 10000, Create a task"), never how many steps it has. One created with nothing said about it shows by
+   the name it will have: "Create in Automations: Untitled automation".
 4. It tells you it has left it waiting in Automations and repeats its doubts; you review it in **Proposed by
    the assistant** (FLOW-F18).
 In: what is asked for, in words, and what the business's automations can use.
@@ -1076,7 +1077,7 @@ in the automation's history; a file of another business is never sent.
 Involved: FLOW-F11, FLOW-F16, FLOW-F31, WHATSAPP_INBOX-F29, WHATSAPP_INBOX-F33
 
 ### FLOW-F33 Turn on an automation another app brings
-<!-- from WORKBOOK.md sha256:802d06c0c129 -->
+<!-- from WORKBOOK.md sha256:c948b554ee6f -->
 Status: done (server and screen)
 Actor: owner, administrator, assistant
 Screen: Automations
@@ -1090,8 +1091,9 @@ Steps:
 4. If it was turned on before, **Turn it on** only turns it on again as you left it: with your name, your
    steps and your permissions. Only if it was left without any permission does it get its app's again.
 5. You can also ask the assistant for it, by its name or by saying what you want to happen on its own: it
-   offers to turn it on with a card that says its name, what it does and "What it may do, and why", like the one
-   on this screen, and with your yes it is on just as with **Turn it on**. It never sets up a paused copy with no
+   offers to turn it on with a card that says its name, what it does and "What it may do, and why", each permission
+   with its sentence as on this screen (with more than four, the first three and how many more), never just how many
+   there are, and with your yes it is on just as with **Turn it on**. It never sets up a paused copy with no
    permissions in its place.
 In: the automations the business's active apps bring, in the language of whoever turns it on. Today: "Fill
 the gap when a customer cancels" (Appointments: when a customer cancels their appointment, a high-priority

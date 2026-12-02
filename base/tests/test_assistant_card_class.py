@@ -9,8 +9,8 @@ from pathlib import Path
 import pytest
 from django.utils import translation
 from live import assistant as shared
-from live.assistant import generated_title, own_title, refers_of, verbose_name
-from live.operations import Operation
+from live.assistant import generated_title, own_title, preview_of, refers_of, verbose_name
+from live.operations import Operation, registry
 from pydantic import ValidationError
 
 from base import assistant
@@ -199,6 +199,27 @@ def test_every_price_beside_its_unit_of_sale_says_it():
     assert [found for op in writes() for found in unmarked_per_unit(op)] == []
 
 
+def per_unit_unread(op: Operation) -> list[str]:
+    """The prices of ``op`` for a unit whose data all default to nothing (a change keeps the record's) and whose mark
+    names no read of that record."""
+    props, defs = schema_of(op)
+    found = []
+    for name, prop in props.items():
+        per = shared.resolved(prop, defs).get("per_unit")
+        units = [props.get(datum, {}) for datum in (*per["units"], per["quantity"]) if datum] if per else []
+        if units and all(unit.get("default", None) is None for unit in units) and not per.get("read"):
+            found.append(f"{op.name}:{name}")
+    return found
+
+
+@HUB_DB
+def test_every_new_price_alone_says_the_unit_its_record_has():
+    """A new price alone of prawns sold by the kilo reached the card as «Precio: 50,00 €»: a change that keeps the
+    units of its record when it does not send them declares the read that answers them (``per_unit(read=…)``), and the
+    card says «Precio por kg»."""
+    assert [found for op in writes() for found in per_unit_unread(op)] == []
+
+
 #: A whole number whose description says what one of its figures stands for, in words («1 = Monday … 7 = Sunday»,
 #: «0: «No tip»», «0 = no limit»); never a figure that converts into another («1250 = 12.50»).
 FIGURE_WORDS = re.compile(r"(?<![\w.,])(\d+)\s*[=:]\s*(?=[«\"A-Za-z])")
@@ -332,13 +353,6 @@ def item_by_name(prop: dict, defs: dict):
     return line or None
 
 
-#: The lists the card still counts, because saying them needs what only their app knows: what a figure of a line means.
-COUNTED_UNTIL_THEIR_APP_SAYS_THEM = {
-    "pricing.rule.create:tiers": "a tier is two figures: from how many, and how much off",
-    "pricing.rule.update:tiers": "a tier is two figures: from how many, and how much off",
-}
-
-
 def another(item):
     """A second item unlike ``item`` in its words, as two items of a list are (a list may refuse the same one twice)."""
     if isinstance(item, dict):
@@ -373,9 +387,8 @@ def counted(op: Operation) -> list[str]:
 def test_every_list_a_write_sends_is_said_item_by_item():
     """A menu added to a check reached the card as «Platos: 3 elementos», a bundle as «Servicios incluidos: 1
     elemento»: the person confirmed without seeing what. Every list of every write says each item it carries (its
-    name, a record by its name, its figures beside them); the ones that need their app to say them are listed."""
-    found = [found for op in writes() for found in counted(op)]
-    assert sorted(found) == sorted(COUNTED_UNTIL_THEIR_APP_SAYS_THEM)
+    name, a record by its name, its figures beside them), or its app says them (a quantity tier, «10+: 5 %»)."""
+    assert [found for op in writes() for found in counted(op)] == []
 
 
 #: The lists the check above draws no card of: the write refuses the two items it makes up, because the data of a line
@@ -417,6 +430,31 @@ def starts_with_one_of_its_kind(op: Operation) -> bool:
 @HUB_DB
 def test_the_card_of_a_new_record_never_starts_with_another_of_its_kind():
     assert [op.name for op in writes() if starts_with_one_of_its_kind(op)] == []
+
+
+# ── Something new, never unsaid ──────────────────────────────────────────────────────────────────────────────────────
+
+#: The verbs that say something is made, never what.
+MAKES = ("add", "create", "open")
+
+
+def made_unsaid(op: Operation) -> bool:
+    """Whether ``op`` makes something with no datum at all and its card shows none: «Abrir en Ventas / TPV.»."""
+    if op.name.rsplit(".", 1)[1] not in MAKES:
+        return False
+    try:
+        op.input.model_validate({})
+    except ValidationError:
+        return False
+    return all(field["kind"] == "empty" for field in assistant.cards.card(op, {}, "es", card_values.ctx())["fields"])
+
+
+@HUB_DB
+def test_what_a_write_makes_is_said_when_nothing_sent_says_it():
+    """«Ábreme una cuenta nueva» drew «Abrir en Ventas / TPV.»: whoever confirmed could not tell what was opened. A write
+    that can make something from no data says what (``base.assistant.card_order.unnamed``)."""
+    # «Abrir en Caja»: the till is all that opens there.
+    assert [op.name for op in writes() if made_unsaid(op)] == ["cash_register.session.open"]
 
 
 # ── A list of objects, by who says its items ─────────────────────────────────────────────────────────────────────────
@@ -476,7 +514,6 @@ def lists_of_objects_said_by_nobody(op: Operation) -> list[str]:
 
 
 _ROWS = "said by its card's summary: each row by the name it gives (base.assistant.file_rows)"
-_LINES = "counted until Sales says a line with an invitation, its modifiers or the dishes of its menu"
 
 #: The lists of objects whose write names nobody who says their items: each said by its card's own summary, or counted
 #: until its app says them. A new one fails here, never in front of a person.
@@ -489,15 +526,6 @@ SAID_BY_NOBODY = {
     "schedule.special_day.bulk_create:special_days": "said by its card's summary: each day, its name and its hours",
     "staff.schedule.create:days": "said by its card's summary: each run of days with its hours",
     "staff.schedule.update:days": "said by its card's summary: each run of days with its hours",
-    "pricing.rule.create:tiers": "counted until Pricing says a tier: from how many, and how much off",
-    "pricing.rule.update:tiers": "counted until Pricing says a tier: from how many, and how much off",
-    "tax.rule.bulk_create:rules": "counted until Taxes names a region, a regime and an exemption, codes as sent",
-    "sale.order.add_combo_line:choices": _LINES,
-    **{
-        f"{write}:{lines}": _LINES
-        for write in ("sale.order.open", "sale.sale.complete", "sale.sale.complete_over_limit")
-        for lines in ("lines", "open_lines", "service_lines", "combo_lines")
-    },
 }
 
 
@@ -507,3 +535,25 @@ def test_every_list_of_objects_a_write_sends_has_who_says_its_items():
     elementos»: a list whose items carry their own settings is said by its app, in the words of its screen."""
     found = [found for op in writes() for found in lists_of_objects_said_by_nobody(op)]
     assert sorted(found) == sorted(SAID_BY_NOBODY)
+
+
+def counted_in_its_preview(op: Operation) -> list[str]:
+    """The lists of what ``op`` will do (its preview) whose items the card cannot say: it counts them."""
+    declared = preview_of(op)
+    if not declared:
+        return []
+    schema = shared.output_schema(registry[declared["operation"]])
+    props, defs = schema.get("properties", {}), schema.get("$defs", {})
+    found = []
+    for name in declared["fields"]:
+        lists = [branch for branch in _branches(props[name], defs) if branch.get("type") == "array"]
+        items = [item for listed in lists for item in _branches(listed.get("items") or {}, defs)]
+        if not all(said_line(item, defs) if "properties" in item else in_words(item, defs) for item in items):
+            found.append(f"{op.name}:{name}")
+    return found
+
+
+def test_every_list_of_what_a_write_will_do_is_said_item_by_item():
+    """Turning on a ready-made automation said «Lo que podrá hacer, y por qué: 4 elementos»: what it was allowed to do
+    was not on the card that asked for the yes."""
+    assert [found for op in writes() for found in counted_in_its_preview(op)] == []

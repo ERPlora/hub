@@ -188,7 +188,8 @@ La segunda pestaña de las de abajo de «Ajustes» («General», «Negocio», «
 tarjeta «Tu negocio» enseña, sin campos que rellenar, «Nombre del negocio», «País», «Zona
 horaria» (con la hora que es allí), «Moneda» e «Idioma del negocio», cada uno con una línea que dice para qué
 sirve. Debajo, dónde se cambian y, para el propietario y el administrador, «Cambiar en erplora.com» (en la app instalada, en el navegador del dispositivo; en la de Google Play no está). Más abajo,
-«Datos fiscales», que abre el emisor de Facturación.
+la tarjeta «Logo», con el logo del negocio y cómo sale en el papel, y «Datos fiscales», que abre el emisor de
+Facturación.
 
 ### Ajustes · Impresión
 La pestaña «Impresión»: una sola fila, «Impresoras y tique», que abre la app Impresión.
@@ -494,6 +495,7 @@ En la pantalla Archivos:
 | BASE-F131 | Ver en la campana los roles por revisar | hecho |
 | BASE-F132 | Abrir el Hub en el móvil con el código del menú lateral | hecho |
 | BASE-F133 | Volver a activar los avisos de este dispositivo (app de Android) | hecho |
+| BASE-F134 | Poner el logo del negocio | hecho |
 
 ### BASE-F01 Ver lo que le falta por configurar al negocio
 Estado: hecho
@@ -1738,6 +1740,30 @@ Entra: el país del negocio.
 Sale: nada guardado.
 Si falla: como en «Ver el país del negocio».
 Implicados: BASE-F49
+
+### BASE-F134 Poner el logo del negocio
+Estado: hecho
+Actor: propietario, administrador
+Pantalla: Ajustes · Negocio
+Pasos:
+  1. En «Negocio», la tarjeta «Logo» enseña el logo del negocio y, a su lado, «Así sale en el papel»: el mismo logo en
+     blanco y negro, del tamaño con que lo imprime la impresora de tiques. Sin logo, «Todavía no hay imagen».
+  2. Pulsa **Elegir imagen** y elige una imagen JPG, PNG o WebP (hasta 5 MB y 8000 píxeles por lado): se guarda al
+     momento, sin otro botón, y salen las dos imágenes. **Cambiar imagen** pone otra en su lugar y **Quitar** deja el
+     negocio sin logo.
+  3. El logo es uno por negocio y lo usa quien lo necesita: la página de reservas lo enseña arriba y la impresora de
+     tiques lo imprime en blanco y negro, centrado, en el tique y en la factura (debajo del QR fiscal, que va primero) y
+     arriba del todo en la cuenta de la mesa, si «Imprimir el logo» de Impresión está encendido.
+Entra: la imagen que elige el negocio.
+Sale: el logo del negocio y su versión para el papel (blanco y negro, como mucho 384 puntos de ancho y 200 de alto,
+con tramado), guardados juntos; `base.business.get` da sus dos direcciones (`logo_url`, `logo_print_url`), servidas
+desde la dirección del propio negocio. Evento `base.business.logo_changed`.
+Si falla: un archivo que no es una imagen JPG, PNG o WebP, que pesa más de 5 MB o que mide más de 8000 píxeles por lado
+se rechaza debajo de la imagen («Este archivo no es una imagen PNG.», «La imagen puede pesar 5 MB como mucho.») y el
+logo se queda como estaba; uno que no cabe en el espacio del plan, con el aviso de Archivos. Si no se puede quitar,
+debajo sale «No se pudo quitar el logo.». Quien no administra el negocio lo ve sin poder cambiarlo: «Solo el
+propietario o un administrador cambian el logo.».
+Implicados: ONLINE_BOOKING-F01, ONLINE_BOOKING-F07, PRINTING-F06, PRINTING-F24
 
 ### BASE-F51 Cambiar el idioma del negocio en erplora.com
 Estado: hecho
@@ -3000,7 +3026,9 @@ Pasos:
      app quiere decir sin límite sale «Máximo de elecciones: Sin límite», nunca «0» (igual los días de antelación de
      una reserva y el descuento máximo sin un responsable, cuyo 100 % es sin límite); un precio que no es por unidad
      dice para qué unidad es, como lo escribe el TPV: «Precio por kg: 45,00 €», «Precio por 100 g: 2,50 €» (y el
-     coste, por la unidad del producto); un número que su pantalla nombra sale por ese nombre: el día en que empieza la
+     coste, por la unidad del producto), también al cambiar solo el precio, con la unidad que ya tiene el producto
+     («Precio por kg: 50,00 €»); la carpeta principal de Archivos, adonde va lo que se mueve sin decir carpeta, por el
+     nombre que le da el diálogo «Mover a…» («Mover a: Archivos»), nunca sin decir adónde; un número que su pantalla nombra sale por ese nombre: el día en que empieza la
      semana, «Lunes», nunca «1», y la sugerencia que sale marcada en Propinas, «Sugerencia 1» o «Sin propina», nunca
      «1» o «0»; uno que no dice nada no sale (unos comensales a 0, que son sin decir), y un color sale con su código y
      su muestra al lado, como en su formulario («Color: #800080 ●»). Un texto que es un código interno de un registro
@@ -3057,8 +3085,13 @@ Pasos:
      por su tipo, como lo llama su ficha, y lo que dicen («Botones: Respuesta rápida · Sí, Llamada · Llamar ·
      +34910000000»); una lista cuyas líneas llevan sus propios ajustes, cada línea con las palabras de la pantalla de
      su app: las sugerencias de propina de cada forma de pago, como Propinas › Ajustes («Tarjeta: 5 %, 10 %, 2,00 €»),
-     y los pasos de una automatización que se crea o se cambia, como su editor («Pasos: Total mayor o igual que 10000,
-     Crear una tarea»); los campos
+     los pasos de una automatización que se crea o se cambia, como su editor («Pasos: Total mayor o igual que 10000,
+     Crear una tarea»), los tramos de un descuento por cantidad, como la tabla de Reglas de descuento («Tramos: 10+:
+     5 %, 20+: 7,5 %»), las reglas fiscales que se crean de golpe, como las nombra la lista de Reglas y con lo que
+     cambia su sentido («Restauración — comida · España (ES-CN) · 0 % · IGIC (Canarias) · Exenta · Causa de exención:
+     E1»), y las líneas de una cuenta que se abre o se cobra, como las pinta la cuenta: con sus suplementos, los platos
+     de su menú y si es una invitación y por qué («Hamburguesa (Queso, Bacon) · 2», «Menú del día · Lentejas, 2× Café
+     (Leche de avena)», «Tarta · Invitación: Cumpleaños»); los campos
      personalizados de una ficha, cada uno por su nombre y su valor como lo enseña la ficha: un sí o un no en el idioma
      de la persona, una fecha como se escribe en él y un campo que se vacía, con una raya («Campos personalizados:
      Preferencia de mesa · Terraza, VIP · Sí»; «VIP · —»); los días especiales que se cargan de golpe, por su fecha y
@@ -3069,8 +3102,11 @@ Pasos:
      un cobro,
      por su total y cómo se paga, como el botón de la hoja **Cobro**: el total, tal como lo calcula el TPV para quien
      pregunta («Total: 12,50 €»), y cada forma de pago con lo que paga («Pagos: Efectivo · 12,50 €»; la que va sin
-     importe paga lo que dejan las otras y, si no se dice ninguna, todo en efectivo, como cobra la acción), nunca
-     «1 elemento» ni la versión de la cuenta, que solo usa la hoja **Cobro**; unos pagos que no suman el total salen
+     importe paga lo que dejan las otras y, si no se dice ninguna, todo en efectivo, como cobra la acción; si no queda
+     nada que pagar porque los bonos o las invitaciones lo pagan todo, ninguna: «Total: 0,00 €» sin «Pagos») y, en
+     efectivo, lo entregado y el cambio, como la hoja **Cobro** («Entregado: 70,00 € · Cambio: 9,20 €»; si lo entregado
+     no llega a lo que paga, sin cambio, y la acción lo rechaza), nunca «1 elemento» ni la versión de la cuenta, que
+     solo usa la hoja **Cobro**; unos pagos que no suman el total salen
      tal como se dijeron, junto al total, y si el total no se puede calcular (la cuenta ya no está o quien pregunta no
      puede verla) no se inventa: en los dos casos la acción lo rechaza al ejecutarse; y un dato
      que agrupa otros, como la plantilla de un WhatsApp, por sus
@@ -3099,7 +3135,9 @@ Pasos:
      entrada o salida de efectivo «Registrar movimiento en Caja», como sus pantallas, nunca «Añadir»; y la prueba en
      vivo de VeriFactu, como sus botones, «Probar la conexión en VeriFactu» y «Crear factura de prueba en VeriFactu»,
      nunca «Ejecutar» ni «Crear». Una acción que no lleva ningún dato que enseñar dice solo su acción y su app, acabada
-     en punto y sin dos puntos vacíos detrás: «Probar la conexión en VeriFactu.».
+     en punto y sin dos puntos vacíos detrás: «Probar la conexión en VeriFactu.». Lo que se abre o se crea sin decir
+     nada de ello sale como lo llama su pantalla, para que se sepa qué es: «Abrir en Ventas / TPV: Cuenta nueva, vacía y
+     sin mesa ni título», «Crear en Mesas: Nueva mesa».
   3. «Ejecutar» lo hace con la sesión de quien preguntó, con los mismos permisos y las mismas comprobaciones que el
      botón de su pantalla. «Cancelar» o Esc no hacen nada: el asistente sabe que la persona dijo que no y dice que no
      se hizo porque lo canceló, sin pedirle que lo confirme, porque esa tarjeta ya está cerrada. Tras «Ejecutar», el
@@ -4688,6 +4726,17 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `#data`; `#tax` abre Negocio; `lib/settings-tabs.ts`) y `components/settings/{BusinessPanel,TicketsPanel,SettingsRow}.vue`.
   Tests: `base/tests/test_business.py`, `test_queries_business.py`, `test_business_live.py`; e2e
   `tests/e2e/base-settings-business.spec.ts`, con el Hub y el SaaS reales.
+- **El logo del negocio (BASE-F134).** Es del negocio, no del registro: una sola fila en su base (`BusinessLogo`,
+  `base/models/business_logo.py`). `base.business.logo_set` (`POST /api/business/logo`, `base.administer_hub`, sin
+  asistente: lleva el fichero) lo guarda como toda imagen que el negocio enseña a cualquiera (`base.public_images`) en
+  la carpeta pública de base `logo/` (`base.media.LOGO_FOLDER`), y al subirlo hace una sola vez su versión para el papel
+  (`base/logo_raster.py`, con Pillow: sobre blanco, en grises, reducida sin agrandar a 384 × 200 puntos, el ancho a
+  múltiplo de 8 y tramado de Floyd–Steinberg): las filas empaquetadas van en la fila, para que imprimir no abra
+  Pillow, y un PNG de un bit al lado del original (`<nombre>.print.png`) para la vista previa.
+  `base.business.logo_remove` (`POST /api/business/logo/remove`) lo quita y deja los ficheros, que se nombran por su
+  contenido. Las dos avisan con `base.business.logo_changed`, y `base.business.get` sigue viva con él.
+  `base.queries.business_logo` da a las apps lo que necesitan: `logo_url(scope)` (Reserva online) y `print_logo()`
+  (Impresión: `{width, height, data}` en base64, o `None`).
 - **La hora del negocio** (hub#687): la zona la lee un solo sitio, `base.business.business_zone()`: la del hub en el que se
   trabaja (`control.Hub.timezone`, la manda el SaaS), la del despliegue en la plataforma o si no tiene una que Python
   conozca (`zone_of`); sin contexto, `HubContextMissing`, como un modelo de hub. La usan la tarjeta del asistente, los
@@ -5549,7 +5598,8 @@ usa ningún flujo del Hub dicen quién las llama.
 | `base.failed_event.retry_all` | F45 |
 | `base.failed_event.discard` | F46 |
 | `base.failed_event.detail` | F44, F46, F97 |
-| `base.business.get` | F49, F50, F51 |
+| `base.business.get` | F49, F50, F51, F134 |
+| `base.business.logo_set`, `base.business.logo_remove` | F134 |
 | `base.access.door` | F52, F55, F56, F57, F58, F59 |
 | `base.hub_user.sync` | ninguno: erplora.com, al mandar las personas del negocio |
 | `base.pin.set` | F54, F65 |

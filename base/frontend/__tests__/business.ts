@@ -17,6 +17,8 @@ export function business(fields: Partial<Business> = {}): Business {
     currency_decimals: 2,
     demo: false,
     settings_url: 'https://erplora.com/hubs/bar-pepe/settings',
+    logo_url: '',
+    logo_print_url: '',
     ...fields,
   };
 }

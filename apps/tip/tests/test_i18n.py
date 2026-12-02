@@ -7,10 +7,11 @@ from django.utils import translation
 
 from apps import tip
 from apps.tip import queries, schemas, services
-from apps.tip.models import Declaration, Rule, RuleRole, RuleTipOut, Settings, Tip
+from apps.tip.models import Declaration, Payout, Pool, PoolShare, Rule, RuleRole, RuleTipOut, Settings, Tip
 from apps.tip.queries import policy
+from apps.tip.queries import pools as pool_reads
 from apps.tip.schemas import split
-from apps.tip.services import declarations, drawer, rules
+from apps.tip.services import declarations, drawer, payouts, pools, rules
 from apps.tip.services import tips as tip_services
 from base.tests.po import (
     catalogue_key,
@@ -33,7 +34,8 @@ def visible_texts() -> set[str]:
         *config_texts(config),
         *config.permissions.values(),
         *module_texts(queries, schemas, services),
-        *model_texts((Settings, Tip, Rule, RuleRole, RuleTipOut, Declaration)),
+        *model_texts((Settings, Tip, Rule, RuleRole, RuleTipOut, Declaration, Pool, PoolShare, Payout)),
+        *Payout.Way.labels,
         *Tip.Status.labels,
         *Rule.SplitBy.labels,
         *RuleTipOut.Base.labels,
@@ -79,3 +81,19 @@ def test_spanish_texts_of_the_split():
         assert str(split.SOME_POINTS) == "Algún puesto del bote tiene que tener puntos."
         assert str(split.NOTHING_TO_SPLIT) == "Elige los puestos del bote o añade un reparto a otro puesto."
         assert [str(label) for label in Rule.SplitBy.labels] == ["Por horas fichadas", "A partes iguales"]
+
+
+def test_spanish_texts_of_approving_and_paying():
+    with translation.override("es"):
+        assert str(pools.NO_RULES) == "Sin reparto: cada propina es de quien atendió."
+        assert str(pools.ALREADY_SETTLED) == "Ese día ya está repartido."
+        assert str(pools.NOT_SETTLED) == "Ese día no está repartido."
+        assert str(pools.SHIFTS_NOT_CLOSED) == (
+            "Hay jornadas de ese día sin cerrar o por revisar: corrígelas en Control horario antes de aprobar."
+        )
+        assert str(pools.ALREADY_PAID) == "Ese día ya tiene propinas pagadas."
+        assert str(pool_reads.TO_ADD) == "Ese día ya está repartido: reábrelo para añadir propinas."
+        assert str(pool_reads.TO_CHANGE) == "Ese día ya está repartido: reábrelo para cambiar sus propinas."
+        assert str(payouts.OVER_PENDING) == "No se puede pagar más de lo pendiente."
+        assert str(drawer.PAY_OUT_CLOSED) == "La caja está cerrada: abre una sesión de caja para pagar en efectivo."
+        assert [str(label) for label in Payout.Way.labels] == ["En efectivo, de la caja", "Por otra vía"]

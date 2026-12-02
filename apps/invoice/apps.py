@@ -17,6 +17,9 @@ class InvoiceConfig(LiveAppConfig):
         "Issuer": "fiscal",
         "Invoice": "fiscal",
         "InvoiceLine": "fiscal",
+        "QuoteSeries": "settings",
+        "Quote": "history",
+        "QuoteLine": "history",
     }
     kind = "app"
     verbose_name = _("Invoicing")
@@ -54,9 +57,11 @@ class InvoiceConfig(LiveAppConfig):
         "invoice.view_all_invoices": _("View everyone's invoices"),
         "invoice.add_invoice": _("Issue and email invoices, invoice a sale, replace a receipt and mark invoices paid"),
         "invoice.rectify_invoice": _("Issue corrective invoices"),
-        "invoice.manage_series": _("Create and change invoice series"),
+        "invoice.manage_series": _("Create and change invoice series and the quote numbering"),
         "invoice.manage_issuer": _("Set up the issuer"),
         "invoice.public": _("Request the full invoice of a receipt on the public page"),
+        "invoice.view_quote": _("View quotes"),
+        "invoice.add_quote": _("Make, change, accept and reject quotes"),
     }
     # The page base's public door serves without a session at /p/<slug>/invoice/<code> (INVOICE-F04): whoever opens
     # it holds ``invoice.public`` and nothing else.
@@ -72,8 +77,10 @@ class InvoiceConfig(LiveAppConfig):
             "invoice.add_invoice",
             "invoice.rectify_invoice",
             "invoice.manage_series",
+            "invoice.view_quote",
+            "invoice.add_quote",
         ],
-        "hub_employee": ["invoice.view_invoice", "invoice.add_invoice"],
+        "hub_employee": ["invoice.view_invoice", "invoice.add_invoice", "invoice.view_quote", "invoice.add_quote"],
         "hub_accountant": ["invoice.view_invoice", "invoice.view_all_invoices"],
     }
     # The worker hands over again the emails nobody took, and tells the ones that stopped half-way (cron in UTC).

@@ -3,7 +3,7 @@ Prefijo: SALE
 Alcance MVP: núcleo
 Estado de la app: completa (2026-10-31)
 Lo que no entra todavía: ver «Lo que queda fuera». La propina (SALE-G06) es de la app Propinas (`tip`), que añade
-su paso al cobro (SALE-F39, parcial).
+su paso al cobro (SALE-F39).
 
 > Manual de usuario y especificación de la app `sale`. Se escribe **antes** que el código: no se
 > programa nada que no esté aquí, y cada flujo pasa a `Estado: hecho` cuando sus tests están en verde
@@ -327,7 +327,7 @@ cierra la ventana sin guardarlo. Con la ventana como se abrió, atrás la cierra
 | SALE-F36 | Preparar las notas rápidas | común | hecho |
 | SALE-F37 | Añadir un medio de pago (Bizum, transferencia…) | común | hecho |
 | SALE-F38 | Vender un servicio de Servicios | peluquería | hecho |
-| SALE-F39 | Cobrar con lo que añade otra app (la propina) | común | parcial — falta lo añadido en cada cobro al repartir |
+| SALE-F39 | Cobrar con lo que añade otra app (la propina) | común | hecho |
 | SALE-F40 | Ver los alérgenos de un plato al pedirlo | común | hecho |
 | SALE-F41 | Marcar la alergia del cliente en una línea | restaurante | hecho |
 | SALE-F42 | Elegir los suplementos de un plato del menú | restaurante | hecho |
@@ -411,8 +411,9 @@ Pasos:
 2. Elige un medio: el «Importe de este cobro» (en efectivo, «Entregado») sale ya con todo lo que falta.
    Para cobrar solo una parte, o si en efectivo entrega más, teclea otro importe, que sustituye al que
    sale. Pulsa «Añadir este cobro».
-3. Los cobros tomados salen en «Cobros tomados»; la ✕ quita uno.
-4. Cuando el restante llega a 0, pulsa «Cobrar 18,50 €».
+3. Los cobros tomados salen en «Cobros tomados»; la ✕ quita uno y, al tocar uno, vuelve al teclado para cambiarlo.
+4. Cuando el restante llega a 0, la hoja deja solo los cobros tomados y, si el efectivo dio cambio, el «Cambio»: los
+   medios de pago y el teclado vuelven en cuanto quitas o cambias un cobro. Pulsa «Cobrar 18,50 €».
 Entra: los medios de pago y lo que entrega el cliente.
 Sale: una venta con una fila por medio; el cambio sale siempre del efectivo y nunca se reparte.
 Si falla: mientras falte dinero, el botón dice «Faltan 5,00 €»; si los cobros no suman el total, no
@@ -840,7 +841,8 @@ Pasos:
    título («Mesa 4»); sin cuenta aún, Mesas abre una con ese título y el TPV la pone en pantalla. Una
    cuenta a la que se quitó la mesa se vuelve a sentar igual. Las Ocupadas y Bloqueadas no se pueden
    tocar (su título dice por qué).
-3. La cabecera de la cuenta enseña su mesa («Mesa 4») y el botón se pinta en color.
+3. La cabecera de la cuenta enseña su mesa («Mesa 4») y el botón se pinta en color. La cuenta que abrió el
+   pedido que un cliente mandó desde su móvil lleva además «Pedido online».
 4. «Quitar de la mesa», en la misma ventana, suelta la mesa sin cobrar: la mesa queda libre y la cuenta
    sigue abierta en **Cuentas abiertas**.
 Entra: las mesas, su estado y la mesa de la cuenta, de Mesas (`table.table.list`,
@@ -850,7 +852,7 @@ Sale: nada propio; Mesas sienta (`table.session.open` con la cuenta, `.restore`)
 Si falla: el rechazo de Mesas dentro de la ventana, con sus palabras («Otro dispositivo acaba de ocupar
 esa mesa…», «Esa cuenta ya está en la mesa N.»…). Sin Mesas activa, o sin permiso de ver sus mesas y
 sentar, no hay botón ni se pregunta nada a Mesas.
-Implicados: TABLE-F10, TABLE-F12, TABLE-F13, TABLE-F24, TABLE-F33
+Implicados: TABLE-F10, TABLE-F12, TABLE-F13, TABLE-F24, TABLE-F33, ONLINE_ORDER-F08
 
 ### SALE-F20 Enviar la comanda a cocina y anular una línea enviada
 Estado: hecho
@@ -901,7 +903,7 @@ Impresión.». Una línea ya enviada no se puede quitar: «Esa línea ya no se p
 (anúlala con un motivo), ya está cobrada o ya no está en una cuenta abierta.». Anular una línea sin enviar, cobrada, ya anulada o sin motivo
 se rechaza con «Esa línea no se puede anular…». Sin Cocina activa no hay pestañas ni envío: la cuenta se
 cobra como siempre.
-Por el asistente: su tarjeta de confirmación dice la cuenta (la de una mesa, por la mesa como la dice Mesas y en el idioma de quien lee, «4 (Comedor)»; otra, o sin poder ver Mesas, por su título o, sin título, por su importe y la hora a la que se abrió, como Cuentas abiertas, «0,00 € · 9:15»), la línea, el producto, el servicio, el menú y quién atiende por su nombre, el tipo de pedido con las palabras de Cocina, nunca por un identificador; lo que quien pregunta no puede ver, o lo que ya no está, no sale en la tarjeta (BASE-F97). Un producto pedido con palabras sale como el que se va a añadir: «dos cafés» con «Espresso» y «White coffee» en la carta dice «2 · White coffee · 4 (Comedor)»; si las palabras valen para varios productos o para ninguno («dos cafés con leche» con «White coffee» en la carta), no sale tarjeta: el asistente oye qué productos valen o que no hay ninguno con esas palabras, y lo busca en la carta o pregunta cuál. Si el rechazo llega al confirmar (la carta cambió entre la tarjeta y el sí, o por la API), no se añade nada y dice «No hay ningún producto «café con leche». Di cuál.».
+Por el asistente: su tarjeta de confirmación dice la cuenta (la de una mesa, por la mesa como la dice Mesas y en el idioma de quien lee, «4 (Comedor)»; otra, o sin poder ver Mesas, por su título o, sin título, por su importe y la hora a la que se abrió, como Cuentas abiertas, «0,00 € · 9:15»), la línea, el producto, el servicio, el menú y quién atiende por su nombre, el tipo de pedido con las palabras de Cocina, nunca por un identificador; lo que quien pregunta no puede ver, o lo que ya no está, no sale en la tarjeta (BASE-F97). Un producto pedido con palabras sale como el que se va a añadir: «dos cafés» con «Espresso» y «White coffee» en la carta dice «2 · White coffee · 4 (Comedor)»; si las palabras valen para varios productos o para ninguno («dos cafés con leche» con «White coffee» en la carta), no sale tarjeta: el asistente oye qué productos valen o que no hay ninguno con esas palabras, y lo busca en la carta o pregunta cuál. Si el rechazo llega al confirmar (la carta cambió entre la tarjeta y el sí, o por la API), no se añade nada y dice «No hay ningún producto «café con leche». Di cuál.». Al abrir una cuenta con líneas, al cobrar líneas sueltas o al añadir un menú, la tarjeta dice cada línea como la pinta la cuenta: el producto con sus suplementos, el menú con sus platos («2× Café (Leche de avena)»), si es una invitación y por qué, su nota, quién la atiende, su cantidad y su precio («Hamburguesa (Queso, Bacon) · 2», «Menú del día · Lentejas, 2× Café (Leche de avena)», «Tarta · Invitación: Cumpleaños»), nunca cuántas líneas lleva; si no puede leer uno de sus productos, suplementos o platos, las cuenta. Al abrir una cuenta sin título ni líneas («ábreme una cuenta nueva») dice que es nueva y que no lleva nada, «Abrir en Ventas / TPV: Cuenta nueva, vacía y sin mesa ni título», y detrás quién la atiende o su nota, si se dijeron.
 Implicados: KITCHEN-F05, KITCHEN-F18, KITCHEN-F19, KITCHEN-F20, KITCHEN-F29, BASE-F84, BASE-F97
 
 ### SALE-F21 Imprimir la cuenta para la mesa (precuenta)
@@ -1439,30 +1441,31 @@ enseña y cuenta solo los artículos de Inventario.
 Implicados: SERVICE-F09, SERVICE-F03, SERVICE-F31, APPOINTMENT-F17
 
 ### SALE-F39 Cobrar con lo que añade otra app (la propina)
-Estado: parcial — la hoja Cobro pinta los pasos que declaran las apps encendidas (hoy, la propina de Propinas), cobra con la
-venta lo que añaden en un cobro de una sola forma de pago y, ya cobrada, deja que cada paso guarde lo suyo, con «Reintentar» si
-no puede, y el tique lo dice en su bloque del pago; falta lo añadido en cada cobro al repartir el cobro, que hoy se cobra
-sin los pasos (hub#1500)
+Estado: hecho
 Vertical: común
 Actor: empleado, responsable
 Pantalla: Cobro, Documento de venta
 Pasos:
 1. Con una app encendida que añade un paso al cobro (hoy solo Propinas, con «Pedir propina al cobrar»), la hoja
-   **Cobro** pinta su fila entre el importe y los medios de pago (la de Propinas, TIP-F02). La fila llega con la hoja:
-   los medios de pago y el teclado esperan a que el paso tenga lo que enseña y no se mueven cuando llega. Sin ninguna, o
-   si el negocio no pide el paso (Propinas sin «Pedir propina al cobrar»), la hoja es la de siempre y la fila no sale
-   en ningún momento.
-2. Lo que el paso añade se cobra junto con la venta, pero fuera de ella: el importe grande dice «<total> + <propina>
-   de propina»; con tarjeta, «Cobra <total + propina> en el datáfono y confirma.» y el botón «Cobrar <total +
-   propina>»; en efectivo, lo entregado tiene que cubrir las dos cosas y el cambio las descuenta. Con «Repartir el
-   cobro», cada cobro lleva lo suyo y «Restante» cuenta solo la venta.
+   **Cobro** pinta su fila entre el importe y los medios de pago (la fila «Propina» de **Propinas**). La fila llega con
+   la hoja: los medios de pago y el teclado esperan a que el paso tenga lo que enseña y no se mueven cuando llega. Sin
+   ninguna, o si el negocio no pide el paso (Propinas sin «Pedir propina al cobrar»), la hoja es la de siempre y la fila
+   no sale en ningún momento.
+2. Lo que el paso añade se cobra junto con la venta, pero fuera de ella: en una cuenta de 18,50 € con 1,85 € de
+   propina, el importe grande dice «18,50 €» y, debajo, «+ 1,85 € de propina»; con tarjeta, «Cobra 20,35 € en el
+   datáfono y confirma.» y el botón «Cobrar 20,35 €»; en efectivo, lo entregado tiene que cubrir las dos cosas y el
+   cambio las descuenta.
+   Con «Repartir el cobro», la fila es la del cobro que se está tomando: «Añadir este cobro» se lleva lo que añade y
+   la fila vuelve a empezar para el siguiente. Cada cobro de «Cobros tomados» dice lo suyo junto a su importe («+ 0,75 €
+   de propina»), «Restante» cuenta solo la venta, y el importe grande y el botón suman lo añadido en todos los cobros.
+   Un cobro que se vuelve a editar vuelve al teclado sin lo suyo: se elige otra vez.
 3. Cobra. Se abre el **Documento de venta**: el tique es el de siempre (líneas, IVA y total de la venta) y, en el
-   bloque del pago, debajo de «Entregado», sale la línea «Propina <importe>» antes del «Cambio»: con tarjeta, «Tarjeta
-   <total + propina>» y «Propina <propina>»; en efectivo, «Efectivo <entregado>», «Propina <propina>» y «Cambio». El
-   papel de la impresora de tiques dice lo mismo. Varios cobros con propina suman una sola línea «Propina».
-4. La reimpresión desde **Ventas** (SALE-F29) es una copia: con «DUPLICADO», dice la misma propina que se cobró con la
-   venta, aunque después **Propinas** la ajuste, la anule o anote otra sobre ella (TIP-F03, TIP-F06): esas cifras son
-   de Propinas y no cambian lo que se entregó ni el cambio.
+   bloque del pago, debajo de «Entregado», sale la línea de la propina antes del «Cambio»: con tarjeta, «Tarjeta
+   20,35 €» y «Propina 1,85 €»; en efectivo, «Efectivo 25,00 €», «Propina 1,85 €» y «Cambio 4,65 €». El papel de la
+   impresora de tiques dice lo mismo. Varios cobros con propina suman una sola línea «Propina».
+4. La reimpresión desde **Ventas** es una copia: con «DUPLICADO», dice la misma propina que se cobró con la venta,
+   aunque después **Propinas** la ajuste, la anule o anote otra sobre ella: esas cifras son de Propinas y no cambian
+   lo que se entregó ni el cambio.
 Entra: los pasos que declaran las apps activas y lo que cada uno añade a cada cobro.
 Sale: la venta con su base, su IVA y su total **sin la propina**: el tique, la factura de Facturación y su
 registro de VeriFactu son los mismos que sin ella (INVOICE-F01), porque la propina voluntaria no es precio y no
@@ -1475,10 +1478,12 @@ Si falla: sin ninguna app encendida que añada un paso al cobro de quien cobra, 
 venta.»; si la app está encendida pero quien cobra no tiene permiso para su paso, «No tienes permiso para añadir nada
 al cobro, como una propina: cobra solo la venta.». Si la app del paso se apaga con la hoja abierta, la fila desaparece y se cobra sin ella. Si la venta se
 cobra y el paso no consigue guardar lo suyo, la venta queda cobrada y la hoja dice el aviso del paso con
-«Reintentar» (TIP-F02); el reintento usa la misma clave del intento y no cobra dos veces (SALE-F06), y esa misma
+«Reintentar»; el reintento usa la misma clave del intento y no cobra dos veces, y esa misma
 clave con otro importe añadido es otro cobro: «Esa clave de intento ya se usó para otro cobro. Vuelve a abrir el
-cobro para cobrar este.». Un importe añadido sin decir qué es no cobra: «Di qué es el importe añadido a este cobro
-(una propina, por ejemplo).». El tope del tique (3.000 €) y el del efectivo (1.000 €) miran el total de la venta, como
+cobro para cobrar este.». En efectivo, lo entregado que no cubre el total más lo añadido no cobra y lo dice encima del
+teclado: «Lo entregado no cubre el total + 0,50 € de propina»; al repartir, un cobro en efectivo así no se añade.
+Un importe añadido sin decir qué es no cobra: «Di qué es el importe añadido a este cobro (una propina, por
+ejemplo).». El tope del tique (3.000 €) y el del efectivo (1.000 €) miran el total de la venta, como
 siempre: la propina no es precio.
 Implicados: TIP-F02, TIP-F03, TIP-F04, CASH_REGISTER-F18, INVOICE-F01
 
@@ -1625,7 +1630,7 @@ atribuyeron. Una que no ve no existe para ella (404 `sale.sale_not_found`).
 | Lo que cobraría una cuenta, o unas líneas, sin cobrar nada (total, base, IVA, descuentos, desglose y líneas) | ver ventas | F01, F21, F22 | `sale.checkout.preview` |
 | Los pasos que añaden al cobro las apps encendidas, los que ve quien cobra y en su orden: de qué app es cada uno y qué parte suya lo pinta; sin ninguno, el cobro no acepta nada añadido | cobrar | F39 | `sale.checkout.steps` |
 | Las cuentas abiertas (o de otro estado), con búsqueda por título y páginas | ver ventas | F17 | `sale.order.list` |
-| Una cuenta con sus líneas sin cobrar | ver ventas | F17, F19, F40 | `sale.order.get` |
+| Una cuenta con sus líneas sin cobrar y su origen (el TPV, una venta de mostrador o un pedido online) | ver ventas | F17, F19, F40 | `sale.order.get` |
 | Los medios de pago activos, con los que permite hoy el negocio | ver medios de pago | F02, F03 | `sale.payment_method.list` |
 | Los ajustes del TPV (para editarlos) | ajustes | F34 | `sale.settings.get` |
 | Los ajustes que el TPV necesita para vender | ver ventas | F01–F05 | `sale.pos_settings.get` |
@@ -1651,7 +1656,7 @@ secciones, las notas rápidas y lo devolvible se pueden seguir en vivo.
 | Emite ahora los documentos fiscales de una venta que esperan («Emitir ahora»): su tique o factura y las rectificativas de su anulación y de sus devoluciones | cobrar (y el permiso de Facturación de cada documento) | F29 | `sale.sale.issue_documents` |
 | Vuelve a imprimir el tique o la factura de una venta, con «DUPLICADO», por la impresora de tiques; si ninguna lo recibe (o su documento fiscal está pendiente, o no se puede leer su QR), falla y dice por qué, y la pantalla lo imprime en el dispositivo | ver ventas | F29 | `sale.sale.print` |
 | Devuelve dinero de una venta por cobro, y las líneas que vuelven (las pagadas con bono devuelven su sesión); con su rectificativa en la misma devolución | devolver | F31, F32 | `sale.sale.refund` |
-| Abre una cuenta, con o sin líneas (artículos, servicios —a su precio reservado o al de la profesional— o precio libre); la de una cita que ya tiene una abierta devuelve esa (`already`) | montar la cuenta | F01, F17, F26, F38 | `sale.order.open` |
+| Abre una cuenta, con o sin líneas (artículos, servicios —a su precio reservado o al de la profesional— o precio libre) y con su origen (el TPV, o un pedido online que la abre); la de una cita que ya tiene una abierta devuelve esa (`already`) | montar la cuenta | F01, F17, F19, F26, F38 | `sale.order.open` |
 | Añade un artículo del catálogo a una cuenta | montar la cuenta | F01, F10, F11, F40 | `sale.order.add_line` |
 | Añade un servicio de Servicios a una cuenta | montar la cuenta | F38 | `sale.order.add_service_line` |
 | Añade un menú de Menús y combos a una cuenta, con lo elegido en cada plato; Menús comprueba la elección y pone el precio | montar la cuenta | F12, F40, F42 | `sale.order.add_combo_line` |
@@ -1763,6 +1768,7 @@ secciones, las notas rápidas y lo devolvible se pueden seguir en vivo.
 | Caja | No reacciona a avisos: lee las ventas, anulaciones y devoluciones de cada turno (la requiere); Ventas le pregunta si la caja está abierta | `Sale`, `Refund`, `sale.order.list` |
 | Citas | Marca cobrada la cita de una venta y lo deshace al anularla; abre la cuenta de una cita (`sale.order.open`) y la lleva al TPV por su dirección | `sale.sale.created_from_appointment`, `sale.sale.voided` |
 | Mesas | Abre, retitula, divide y junta las cuentas de sus mesas y anula la vacía de una mesa que se cierra, por las operaciones de Ventas con la sesión de quien está en la sala; lee el estado de cada cuenta | `sale.order.open`, `.set_label`, `.split`, `.merge`, `.void` |
+| Pedidos online | Pone en la cuenta de una mesa lo que el cliente pide desde su móvil y lo manda a cocina para comer en el local; la cuenta que abre su pedido, por Mesas, lleva el origen «Pedido online» (ONLINE_ORDER-F05, ONLINE_ORDER-F08) | `sale.order.add_line`, `.add_combo_line`, `.fire` |
 | Cocina | Abre la comanda de cada ronda enviada y la pone al día cuando la cuenta se cobra entera, se anula o se anula una de sus líneas (KITCHEN-F05, KITCHEN-F27 a KITCHEN-F29) | `sale.order.fired`, `sale.order.completed`, `sale.order.voided`, `sale.order.line_voided` |
 
 ### Quién puede qué
@@ -1966,6 +1972,10 @@ es una línea.
   403 sin `sale.sell_open_price`) manda sobre el precio propio de la profesional (asignación activa con
   `custom_price`, `service.assignment.list`), que manda sobre el del servicio; solo en servicios de
   precio fijo, porque los demás se teclean. La duración propia no entra en la venta.
+- **El origen de la cuenta** (`Order.source`) dice cómo se abrió y no cambia después: `pos` (el TPV, Mesas o
+  Citas), `counter` (el cobro directo de mostrador, que la abre y la cierra en el mismo paso) u `online` (un pedido
+  del cliente desde su móvil, que Pedidos online abre por `table.session.open`). `sale.order.open` acepta `pos` u
+  `online`; `counter` solo lo pone el cobro de mostrador.
 - **Una cuenta abierta por cita**: restricción única parcial `sale_order_one_open_per_appointment`
   (`appointment_id` con `status = open` y `source = pos`); `sale.order.open` devuelve la abierta
   (`already`), también con dos a la vez (la segunda espera al índice y la lee); `set_appointment` sobre
@@ -2084,7 +2094,8 @@ título, sus pasos y «Si falla»: ahí no van nombres de código, incidencias, 
   icono en uno de 320 px (hub#630). La tecla «Hablar» confirma lo pedido como BASE-F94 y BASE-F97.
 - **Cobro**: la fila de «Entregado» tiene alto fijo y las teclas no se mueven bajo el dedo (hub#456). La fila que
   otra app añade al cobro (la propina, SALE-F39) la monta `CheckoutSteps.vue` por el nombre de su componente, con el
-  contrato de `lib/checkout/steps.ts`; al repartir el cobro se quita.
+  contrato de `lib/checkout/steps.ts`; al repartir el cobro sigue montada para el cobro que se está tomando, y cada
+  cobro tomado guarda lo que añadió cada paso, que este graba después con su posición.
 - **SALE-F01**: con el móvil tumbado o una ventana de hasta 500 px de alto, el catálogo se desplaza con la página,
   con el botón flotante a la vista, y la cuenta tapa la barra de pestañas (hub#800); en un móvil de
   320×568 el importe del cobro sube junto al título (hub#630). El cobro pide el tique a la cola de Impresión en su

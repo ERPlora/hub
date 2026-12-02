@@ -54,6 +54,8 @@ describe('CheckoutTender: one method', () => {
     expect(missing.text('sale-checkout-block-reason')).toBe('Enter the amount tendered on the keypad');
     const short = await setup({ typed: 100, block: { kind: 'tenderedShort' } });
     expect(short.text('sale-checkout-block-reason')).toBe('The amount tendered does not cover the total');
+    const shortOfTip = await setup({ typed: 4260, block: { kind: 'tenderedShort', added: '+ €0.50 tip' } });
+    expect(shortOfTip.text('sale-checkout-block-reason')).toBe('The amount tendered does not cover the total + €0.50 tip');
     expect(short.find('sale-checkout-change').exists()).toBe(false);
     const covered = await setup({ typed: 5000, change: 750 });
     expect(covered.find('sale-checkout-block-reason').exists()).toBe(false);
@@ -148,6 +150,18 @@ describe('CheckoutTender: split', () => {
     const s = await setup({ splitting: true, legs: LEGS, remaining: 0 });
     expect(s.find('sale-checkout-add-leg').exists()).toBe(false);
   });
+
+  it('covered: the payments taken and, when cash gave some, the change; no methods, no amount and no keypad', async () => {
+    const s = await setup({ splitting: true, legs: LEGS, remaining: 0 });
+    expect(s.wrapper.findComponent(TenderList).exists()).toBe(true);
+    expect(s.wrapper.findComponent(MethodPicker).exists()).toBe(false);
+    expect(s.find('sale-checkout-tendered').exists()).toBe(false);
+    expect(s.find('sale-checkout-tender-status').exists()).toBe(false);
+    expect(s.wrapper.findComponent(PayKeypad).exists()).toBe(false);
+    const change = await setup({ splitting: true, legs: LEGS, remaining: 0, change: 750 });
+    expect(change.parts('sale-checkout-change')).toEqual(['Change', '€7.50']);
+    expect(change.wrapper.findComponent(PayKeypad).exists()).toBe(false);
+  });
 });
 
 describe('CheckoutTender: Spanish', () => {
@@ -158,6 +172,9 @@ describe('CheckoutTender: Spanish', () => {
     expect(s.text('sale-checkout-split')).toBe('Repartir el cobro');
     expect((await setup({ block: { kind: 'tenderedMissing' } }, 'es')).text('sale-checkout-block-reason')).toBe('Marca en el teclado el importe entregado');
     expect((await setup({ block: { kind: 'tenderedShort' } }, 'es')).text('sale-checkout-block-reason')).toBe('Lo entregado no cubre el total');
+    expect((await setup({ block: { kind: 'tenderedShort', added: '+ 0,50 € de propina' } }, 'es')).text('sale-checkout-block-reason')).toBe(
+      'Lo entregado no cubre el total + 0,50 € de propina',
+    );
     const card = await setup({ method: CARD }, 'es');
     expect(card.parts('sale-checkout-exact')).toEqual(['Importe exacto', '42,50 €']);
     expect(card.text('sale-checkout-hint')).toBe('Cobra 42,50 € en el datáfono y confirma.');

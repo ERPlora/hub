@@ -221,6 +221,12 @@ def test_an_open_check_is_brought_to_a_table_and_takes_its_title(room):
     assert Order.objects.count() == 1
 
 
+def test_the_new_check_comes_from_where_it_is_said_and_from_the_till_otherwise(room):
+    phone = seat(make_table("7", zone=room), source="online")
+    till = seat(make_table("8", zone=room))
+    assert (order_of(phone).source, order_of(till).source) == ("online", "pos")
+
+
 def test_the_till_seats_its_check_on_screen_and_follows_its_table(room, product):
     # Sales' «Choose table» (TABLE-F12, F13, F24 from the till), as the waiter: the check on screen,
     # with its round, is seated without asking the guests; the till then follows its table by order,

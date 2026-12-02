@@ -194,6 +194,12 @@ class SessionOpenIn(In):
         "already showing the table Reserved.",
         json_schema_extra=A_RESERVATION,
     )
+    # Sales' own words for a check's origin: Tables requires Sales, and the mark only reads its models' metadata.
+    source: Literal["pos", "online"] = Field(
+        "pos",
+        description="Where a new check comes from: pos, the till; online, a customer's order from their phone.",
+        json_schema_extra={"choices_of": "sale.source"},
+    )
 
     @model_validator(mode="after")
     def _said(self):

@@ -89,9 +89,9 @@ Menú **Bandeja de WhatsApp → Bandeja de entrada** (título «Bandeja de Whats
 roles. Tabla con **Contacto** (el nombre de la ficha, o el de WhatsApp, o el número), **Teléfono**,
 **Estado** (Abierta, Pendiente, Cerrada), **Asignada a**, **Sin leer** y **Último mensaje** (hora si es
 de hoy, «Ayer», o la fecha, en el reloj del negocio); buscador «Filtrar contacto o teléfono…»; filtros
-**Estado**, **Asignada a** (A mí, Sin asignar) y **Sin leer** detrás de **Filtros**, junto al buscador (en
-el móvil se abren en una hoja sobre la lista) y con **Aplicar**; 50 por página; primero la actividad
-más reciente. Acción de fila **Abrir** (o tocar la fila): la conversación se abre en un panel encima
+**Estado**, **Asignada a** (A mí, Sin asignar), **Sin leer** y **Esperan respuesta** detrás de **Filtros**,
+junto al buscador (en el móvil se abren en una hoja sobre la lista) y con **Aplicar**; 50 por página; primero la
+actividad más reciente. Acción de fila **Abrir** (o tocar la fila): la conversación se abre en un panel encima
 de la lista, que se queda debajo. Quien no ve el contacto de los clientes atiende la bandeja igual (lee, contesta,
 asigna y cambia el estado), pero sin el número: la tabla no tiene «Teléfono», el buscador dice «Filtrar contacto…» y
 solo mira los nombres, el panel no enseña el número y a quien escribió sin nombre lo ve por su número enmascarado, con
@@ -392,8 +392,10 @@ Estado: hecho
 Actor: todos
 Pantalla: Bandeja de entrada
 Pasos:
-1. En **Filtros**, elegir **Estado: Abierta** y **Sin leer** y pulsar **Aplicar**: quedan las
-   conversaciones cuyo último mensaje es del cliente.
+1. En **Filtros**, elegir **Esperan respuesta: Sí** y pulsar **Aplicar**: quedan los mismos clientes que cuenta la
+   campana, las conversaciones abiertas cuyo último mensaje es del cliente o marcadas «Necesita atención», se hayan
+   abierto o no. **Sin leer** es otra cosa: abrir una conversación la deja leída, pero el cliente sigue esperando
+   hasta que alguien le contesta.
 2. La campana del Hub cuenta **Clientes de WhatsApp esperando respuesta** («3 clientes de WhatsApp esperando
    respuesta», con «Contesta antes de 24 horas desde su último mensaje: después, WhatsApp solo deja mandar una
    plantilla aprobada.») y lleva con «Contestar a los clientes» a la **Bandeja de entrada**;
@@ -941,6 +943,9 @@ Entra: el texto (hasta 4096 caracteres) y una clave del mensaje (la pantalla y e
 la misma al reintentar).
 Sale: el mensaje guardado en cola y, tras el guardado, entregado a erplora.com; avisos
 `whatsapp_inbox.message.sent` y, al contestar erplora.com, `whatsapp_inbox.message.status_changed`.
+Un texto con las marcas de Markdown sale con las de WhatsApp, también el que escribe el asistente o una
+respuesta automática (F21, F22, F24, F25): la negrita `**así**` como `*así*`, el tachado con una virgulilla a cada lado
+en vez de dos y un título como una línea en negrita. La burbuja enseña el texto tal como le llega al cliente.
 Si falla: si no se puede ni guardar, el cuadro conserva el texto con el motivo: han pasado más de 24
 horas desde el último mensaje del cliente («Han pasado más de 24 horas…»), o el número no está
 conectado, el mes está gastado o el Hub no llega a erplora.com (el cuadro lo dice antes de escribir).
@@ -1084,7 +1089,7 @@ diría de quién es. Contesta eligiendo la conversación. Ordenar por el teléfo
 
 | Operación | Qué devuelve | Flujos |
 |---|---|---|
-| `whatsapp_inbox.conversation.list` | Conversaciones, con búsqueda por contacto o teléfono y filtros de estado, asignación, sin leer y ficha | F05, F09 |
+| `whatsapp_inbox.conversation.list` | Conversaciones, con búsqueda por contacto o teléfono y filtros de estado, asignación, sin leer, quién espera respuesta y ficha | F05, F09 |
 | `whatsapp_inbox.conversation.detail` | Una conversación (por id, número o nombre) con su ficha, su asignación y si la ventana de 24 h está abierta | F05 |
 | `whatsapp_inbox.conversation.by_phone` | La conversación de un número exacto (formato internacional), o ninguna: para avisar desde otra app | F23, F26 |
 | `whatsapp_inbox.conversation.summary` | Abiertas, sin leer y esperando respuesta, y si el tope del mes está gastado | F09, F13 |

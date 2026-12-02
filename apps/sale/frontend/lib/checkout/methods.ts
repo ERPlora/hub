@@ -45,3 +45,8 @@ export function cashOverLimit(limit: number | null | undefined, total: number | 
 export function defaultMethod<T extends Pick<PaymentMethodOut, 'type'>>(methods: readonly T[], cashOff: boolean): T | undefined {
   return methods.find((m) => !(cashOff && isCash(m))) ?? methods[0];
 }
+
+/** The method that charges: the one chosen (`id`) while it is offered, else the one the sheet starts on. */
+export function chosenMethod<T extends Pick<PaymentMethodOut, 'id' | 'type'>>(methods: readonly T[], id: string | null, cashOff: boolean): T | undefined {
+  return methods.find((m) => m.id === id) ?? defaultMethod(methods, cashOff);
+}

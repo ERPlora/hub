@@ -5,21 +5,22 @@
 // before it answers (hub#921). The arithmetic is lib/checkout/tender.ts.
 import { computed, type MaybeRefOrGetter, shallowRef, toValue } from 'vue';
 
-import { cashOverLimit, defaultMethod, isCash } from '../../lib/checkout/methods';
-import { type Money, moneyDecimals } from '../../lib/format';
+import { cashOverLimit, chosenMethod, isCash } from '../../lib/checkout/methods';
+import { type Added, NOTHING_ADDED } from '../../lib/checkout/steps';
 import {
-  centsToTyped,
+  addedTo,
   changeDue,
   type Leg,
+  legShort,
   needsTendered,
   paymentsIn,
-  planLeg,
-  pushKey,
+  pendingLeg,
   remainingCents,
   type TenderMethod,
-  typedCents,
 } from '../../lib/checkout/tender';
+import type { Money } from '../../lib/format';
 import type { PaymentIn } from '../../operations/checkout';
+import { useKeypad } from './useKeypad';
 
 export interface UseTenderOptions<M extends TenderMethod> {
   /** The server's total of this charge; `undefined` while it loads. */
@@ -36,59 +37,53 @@ export interface UseTenderOptions<M extends TenderMethod> {
   /** The business's money (`useBusinessMoney`; flow business-currency): the keypad types its decimals (none in JPY;
    *  two while it is unknown), and what was typed is handed up only in it (hub#921). */
   money: MaybeRefOrGetter<Money | undefined>;
+  /** What the steps of other apps add to the payment being typed (a tip, SALE-F39); nothing without it. */
+  added?: MaybeRefOrGetter<Added | undefined>;
 }
 
 export function useTender<M extends TenderMethod>(options: UseTenderOptions<M>) {
   const pickedId = shallowRef<string | null>(null);
-  const text = shallowRef('');
-  /** After a leg comes back to be edited, the next key replaces its amount instead of extending it. */
-  const primed = shallowRef(false);
+  const keypad = useKeypad(options.money);
   const splitting = shallowRef(false);
   const legs = shallowRef<Leg[]>([]);
   let legSeq = 0;
 
   const total = computed(() => toValue(options.total) ?? 0);
   const cashOff = computed(() => cashOverLimit(toValue(options.cashLimit), toValue(options.operationTotal) ?? toValue(options.total)));
-  const method = computed<M | undefined>(() => {
-    const methods = toValue(options.methods);
-    return methods.find((m) => m.id === pickedId.value) ?? defaultMethod(methods, cashOff.value);
-  });
-  const decimals = (): number => moneyDecimals(toValue(options.money));
-  const typed = computed(() => typedCents(text.value, decimals()));
+  const method = computed<M | undefined>(() => chosenMethod(toValue(options.methods), pickedId.value, cashOff.value));
   const remaining = computed(() => remainingCents(total.value, legs.value));
-  /** The leg «Add this payment» would take now. */
-  const pending = computed(() => (splitting.value ? planLeg(method.value, typed.value, remaining.value) : undefined));
-  const change = computed(() => {
-    if (!splitting.value) return needsTendered(method.value) ? Math.max(0, typed.value - total.value) : 0;
-    const next = pending.value && method.value ? [{ id: 'pending', method: method.value, ...pending.value }] : [];
-    return changeDue([...legs.value, ...next]);
-  });
+  const added = computed(() => toValue(options.added) ?? NOTHING_ADDED);
+  /** The payment being typed: the leg «Add this payment» would take, or the one payment. */
+  const pending = computed(() =>
+    pendingLeg({ method: method.value, typed: keypad.typed.value, remaining: remaining.value, total: total.value, splitting: splitting.value, added: added.value }),
+  );
+  /** What it pays of the sale and what cash was handed over for it: what the steps work theirs out on. */
+  const taking = computed(() => pending.value && { amount: pending.value.amount, tendered: needsTendered(method.value) ? pending.value.tendered : 0 });
+  const change = computed(() => changeDue([...(splitting.value ? legs.value : []), ...(pending.value ? [pending.value] : [])]));
+  /** Cash handed over beyond what the payment pays that does not cover what is added to it. */
+  const short = computed(() => !!pending.value && legShort(pending.value));
+  /** What is charged: the sale and what the steps add to its payments. */
+  const due = computed(() => total.value + (splitting.value ? legs.value.reduce((sum, leg) => sum + addedTo(leg), 0) : added.value.amount));
 
   /** Chooses a method; cash over the legal limit is refused (`false`): the sheet says why. */
   function pick(next: M): boolean {
     if (cashOff.value && isCash(next)) return false;
     pickedId.value = next.id;
-    if (!needsTendered(next) && !splitting.value) text.value = '';
+    if (!needsTendered(next) && !splitting.value) keypad.hold(0);
     return true;
-  }
-
-  function press(key: string): void {
-    text.value = pushKey(primed.value ? '' : text.value, key, decimals());
-    primed.value = false;
   }
 
   function startSplit(): void {
     if (total.value > 0) splitting.value = true;
   }
 
-  /** Takes the leg «Add this payment» shows, what was typed read in the business's money: none before it answers. */
+  /** Takes the leg «Add this payment» shows, with what is added to it, once the business's money is known; a short one
+   *  is not taken. */
   function addLeg(): void {
-    const money = toValue(options.money);
-    const plan = money && splitting.value ? planLeg(method.value, typedCents(text.value, money.decimals), remaining.value) : undefined;
-    if (!plan || !method.value) return;
-    legs.value = [...legs.value, { id: `leg-${++legSeq}`, method: method.value, ...plan }];
-    text.value = '';
-    primed.value = false;
+    const leg = toValue(options.money) && splitting.value ? pending.value : undefined;
+    if (!leg || legShort(leg)) return;
+    legs.value = [...legs.value, { ...leg, id: `leg-${++legSeq}` }];
+    keypad.hold(0);
   }
 
   function removeLeg(id: string): void {
@@ -101,19 +96,17 @@ export function useTender<M extends TenderMethod>(options: UseTenderOptions<M>) 
     if (!leg) return;
     removeLeg(id);
     pickedId.value = leg.method.id;
-    text.value = centsToTyped(leg.tendered, decimals());
-    primed.value = true;
+    keypad.hold(leg.tendered, true);
   }
 
-  /** The payments of `sale.sale.complete`, what was typed read in the business's money; none until it answers. */
+  /** The payments of `sale.sale.complete`, with what is added to each; none until the business's money is known. */
   function payments(): PaymentIn[] | undefined {
-    const money = toValue(options.money);
-    if (!money) return undefined;
-    const now = typedCents(text.value, money.decimals);
-    return paymentsIn({ total: total.value, method: method.value, typed: now, splitting: splitting.value, legs: legs.value });
+    if (!toValue(options.money)) return undefined;
+    return paymentsIn({ total: total.value, method: method.value, typed: keypad.typed.value, splitting: splitting.value, legs: legs.value, added: added.value });
   }
 
-  return { method, typed, cashOff, splitting, legs, remaining, change, pick, press, startSplit, addLeg, editLeg, removeLeg, payments };
+  const { typed, press } = keypad;
+  return { method, typed, cashOff, splitting, legs, remaining, taking, change, short, due, pick, press, startSplit, addLeg, editLeg, removeLeg, payments };
 }
 
 export type Tender<M extends TenderMethod = TenderMethod> = ReturnType<typeof useTender<M>>;

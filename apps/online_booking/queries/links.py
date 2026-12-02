@@ -47,7 +47,7 @@ def cancel_until(appointment: Appointment) -> dt.datetime | None:
 def public_booking_out(ctx: OperationContext, appointment: Appointment) -> dict:
     zone, own = business_zone(), current_settings()
     until = cancel_until(appointment)
-    return PublicBookingOut.owner(ctx, own.logo) | {
+    return PublicBookingOut.owner(ctx) | {
         "number": appointment.number,
         "status": appointment.status,
         "start": appointment.start.astimezone(zone),

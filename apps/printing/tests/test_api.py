@@ -22,6 +22,7 @@ ROUTES = {
     ("POST", "/printing/printers", "printing.printer.create"),
     ("POST", "/printing/printers/update", "printing.printer.update"),
     ("POST", "/printing/printers/test", "printing.printer.test"),
+    ("POST", "/printing/printers/test_drawer", "printing.printer.test_drawer"),
     ("GET", "/printing/jobs", "printing.job.list"),
     ("GET", "/printing/jobs/summary", "printing.job.summary"),
     ("GET", "/printing/jobs/detail", "printing.job.get"),
@@ -86,8 +87,15 @@ def test_every_operation_has_a_route_and_is_open_to_api_keys():
     # The platform's own have no door: no route, no API key, no assistant — the scheduled prune (PRINTING-F20),
     # the read of /ws/print's hello (printing.device.get: the device's id never travels in a URL) and the device's
     # presence /ws/print tells at its hello and beats (printing.device.seen, print_presence), and what the hub's devices
-    # print, which base says before an entry on another device signs them out (printing.device.duties, device_duties).
-    platform = {"printing.job.prune", "printing.device.get", "printing.device.seen", "printing.device.duties"}
+    # print, which base says before an entry on another device signs them out (printing.device.duties, device_duties),
+    # and the count of the bell's «Check the paper of “…”» (printing.job.count_unknown; printing.job.summary says it).
+    platform = {
+        "printing.job.prune",
+        "printing.device.get",
+        "printing.device.seen",
+        "printing.device.duties",
+        "printing.job.count_unknown",
+    }
     assert platform <= ops
     assert all(not registry[name].expose_api and not registry[name].ai for name in platform)
     ops -= platform

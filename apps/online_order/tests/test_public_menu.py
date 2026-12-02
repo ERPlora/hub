@@ -10,7 +10,7 @@ internal to the business: costs, stock, taxes or its staff.
 
 import pytest
 from live.errors import NotFound
-from live.operations import Operation, registry
+from live.operations import registry
 
 from apps.combo.tests.conftest import make_combo, make_group, make_option, make_product
 from apps.modifier.tests.conftest import group as modifier_group
@@ -256,12 +256,13 @@ def test_the_door_runs_only_the_menu_s_own_reads(client, make_user, table_code, 
     assert (refused.status_code, refused.json()["error"]["code"]) == (404, "not_found")
 
 
-def test_the_page_reads_its_table_and_the_menu_and_nothing_else(monkeypatch, table_code, dishes):
-    # The door runs only this app's two reads and the order (test_public_send.py); the reads read the other apps with
-    # the menu's permissions, and only these.
+def test_the_page_reads_its_table_and_the_menu_and_nothing_else(spy_operations, table_code, dishes):
+    # The door runs only this app's two reads of the menu, the order (test_public_send.py) and the orders sent
+    # (test_public_orders.py); the reads read the other apps with the menu's permissions, and only these.
     assert sorted(op.name for op in registry.values() if op.permission == PUBLIC) == [
         "online_order.public.menu",
         "online_order.public.options",
+        "online_order.public.orders",
         "online_order.public.send",
     ]
     assert queries.MENU_READS == {
@@ -271,14 +272,7 @@ def test_the_page_reads_its_table_and_the_menu_and_nothing_else(monkeypatch, tab
         "modifier.view",
         "combo.view",
     }
-    called = []
-    real = Operation.__call__
-
-    def spy(self, ctx, data):
-        called.append((self.name, self.kind))
-        return real(self, ctx, data)
-
-    monkeypatch.setattr(Operation, "__call__", spy)
+    called = spy_operations()
     menu(table_code)
     options(table_code, dishes["croquettes"])
     assert {name for name, _kind in called} == {

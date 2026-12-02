@@ -21,6 +21,9 @@ DECLARATION_ADDED = "tip.declaration.added"
 RULE_CREATED = "tip.rule.created"
 RULE_UPDATED = "tip.rule.updated"
 RULE_DELETED = "tip.rule.deleted"
+POOL_SETTLED = "tip.pool.settled"
+POOL_REOPENED = "tip.pool.reopened"
+PAYOUT_PAID = "tip.payout.paid"
 
 ALL = [
     SETTINGS_UPDATED,
@@ -31,12 +34,16 @@ ALL = [
     RULE_CREATED,
     RULE_UPDATED,
     RULE_DELETED,
+    POOL_SETTLED,
+    POOL_REOPENED,
+    PAYOUT_PAID,
 ]
 TIP_EVENTS = [TIP_ADDED, TIP_ADJUSTED, TIP_VOIDED]
 RULE_EVENTS = [RULE_CREATED, RULE_UPDATED, RULE_DELETED]
+POOL_EVENTS = [POOL_SETTLED, POOL_REOPENED]
 
 #: The amounts its events bring, in cents of the business's currency: an automation says them as money.
-AMOUNTS = frozenset({"amount", "before.amount", "after.amount"})
+AMOUNTS = frozenset({"amount", "before.amount", "after.amount", "total"})
 
 SALE_VOIDED = "sale.sale.voided"
 SALE_REFUNDED = "sale.sale.refunded"

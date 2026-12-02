@@ -44,6 +44,7 @@
       "sent": "Enviado",
       "done": "Impreso",
       "failed": "Fallido",
+      "unknown": "Desconocido: revisa el papel",
       "cancelled": "Cancelado"
     },
     "documents": {
@@ -99,11 +100,14 @@
       "actions": {
         "edit": "Editar",
         "test": "Probar",
+        "testDrawer": "Probar el cajón",
         "deactivate": "Desactivar",
         "activate": "Activar"
       },
       "tested": "Hoja de prueba enviada a la cola de {name}.",
       "testFailed": "Falló la impresión de prueba",
+      "drawerTested": "Prueba del cajón enviada a la cola de {name}.",
+      "testDrawerFailed": "No se pudo probar el cajón.",
       "deactivated": "Impresora desactivada",
       "activated": "Impresora activada",
       "toggleFailed": "No se pudo cambiar la impresora."
@@ -142,7 +146,7 @@
       },
       "retire": {
         "title": "¿Retirar {name}?",
-        "message": "No imprimirá nada más, y los trabajos que tenga vuelven a la cola. Para imprimir otra vez desde él, dalo de alta de nuevo desde él.",
+        "message": "No imprimirá nada más; lo que estuviera imprimiendo queda «Desconocido» para que revises el papel. Para imprimir otra vez desde él, dalo de alta de nuevo desde él.",
         "confirm": "Sí, retirar",
         "back": "Volver",
         "done": "Dispositivo retirado: ya no imprime.",
@@ -186,12 +190,25 @@
       "created": "Impresora añadida",
       "saved": "Impresora guardada",
       "failed": "No se pudo guardar la impresora.",
-      "paperHint": "Se guarda con la impresora: la app de ERPlora imprime por ahora 32 caracteres por línea, sea cual sea el papel.",
+      "paperHint": "Se guarda con la impresora: la app de ERPlora ajusta cada línea al papel (58 mm: 32 caracteres, 80 mm: 48).",
       "printMode": "Modo de impresión",
       "graphicCommand": "Orden gráfica",
       "encoding": "Juego de caracteres",
       "codeTable": "Tabla de caracteres",
-      "autoCut": "Corte automático"
+      "autoCut": "Corte automático",
+      "advanced": "Avanzado",
+      "advancedHint": "Solo si el papel sale mal como imagen: imprime la prueba por letras y elige la línea que muestra bien el €.",
+      "probe": {
+        "run": "Imprimir la prueba por letras",
+        "sent": "Prueba por letras enviada a la cola de {name}: mira el papel.",
+        "question": "¿Qué línea muestra bien el €?",
+        "line": "Línea {label}",
+        "none": "Ninguna",
+        "noneHint": "Sigue imprimiendo como imagen.",
+        "chosen": "La impresora imprime en texto con la línea {label}.",
+        "failed": "No se pudo imprimir la prueba por letras.",
+        "saveFirst": "Guarda la impresora para imprimir la prueba por letras."
+      }
     },
     "discover": {
       "action": "Buscar impresoras",
@@ -225,6 +242,7 @@
       "oldest": "el más antiguo lleva {age}",
       "nothing": "Nada en cola",
       "failed": "Fallidos: {n}",
+      "unknown": "Desconocidos: {n}",
       "printsOn": "Imprime en: {name}.",
       "alert": "{n} trabajo de impresión de {usage} lleva {age} esperando. | {n} trabajos de impresión de {usage} llevan {age} esperando.",
       "alertCause": "Ninguna impresora activa tiene esta función: añade una abajo o dale esta función a una de ellas."
@@ -257,6 +275,7 @@
       "reason": "Motivo: {reason}",
       "retriedBy": "Reenviado por {who}",
       "stale": "El dispositivo no contestó",
+      "unknownHint": "No se sabe si salió: mira la impresora y reinténtalo o cancélalo.",
       "actions": {
         "retry": "Reintentar",
         "cancel": "Cancelar"
@@ -279,7 +298,11 @@
       "fields": {
         "print_receipt_on_sale": "Imprimir tique al cobrar",
         "open_drawer_on_sale": "Abrir cajón al cobrar",
+        "print_logo": "Imprimir el logo",
         "receipt_copies": "Copias del tique"
+      },
+      "hints": {
+        "print_logo": "En el tique, la cuenta de la mesa y la factura; nunca en las comandas. El logo se sube en Ajustes › Negocio."
       },
       "automatic": "La primera activa con esa función",
       "receiptPerDevice": "Desde un dispositivo con su propia impresora de tiques, el tique sale por la suya.",
@@ -297,7 +320,8 @@
       "unreachable": "La impresora no contesta. Comprueba que está encendida y conectada.",
       "bluetoothPermission": "ERPlora no tiene permiso para usar el Bluetooth. Permite «Dispositivos cercanos» en los ajustes del dispositivo.",
       "invalidAddress": "La dirección de la impresora no es válida. Corrígela editando la impresora.",
-      "updateApp": "Este dispositivo no ha podido preparar el documento. Actualiza la app de ERPlora."
+      "updateApp": "Este dispositivo no ha podido preparar el documento. Actualiza la app de ERPlora.",
+      "outcomeUnknown": "La impresora se cortó a mitad del papel: mira si salió entero."
     },
     "host": {
       "drawerFailed": "El cajón no se ha abierto: comprueba que «{printer}» está encendida y conectada.",
