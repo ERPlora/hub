@@ -216,7 +216,7 @@ def send_message(ctx: OperationContext, data: SendIn) -> dict:
     sample = _file_to_send(ctx, template, data.template.header_sample) if template else None
     # Somebody of the business answers from the inbox: she waits no more (F20); an automation's notice leaves the mark.
     conversation.needs_attention = False
-    text = whatsapp_text(data.text) if template is None else None
+    text = whatsapp_text(data.text)
     return _queue_message(ctx, conversation, text, template, variables, data.client_message_id, now, sample)
 
 

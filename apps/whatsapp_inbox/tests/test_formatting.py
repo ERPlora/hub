@@ -37,3 +37,7 @@ def test_a_markdown_heading_becomes_a_bold_line(written, sent):
 )
 def test_what_whatsapp_already_paints_and_plain_text_go_as_written(written):
     assert whatsapp_text(written) == written
+
+
+def test_a_message_with_no_text_has_none_to_convert():
+    assert whatsapp_text(None) is None
