@@ -508,7 +508,7 @@ reason) and offers "Retry", which asks for it again; as soon as it arrives, "Iss
 Involved: TAX-F18, CUSTOMER-F17, TAX-F11, INVOICE-F16, INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, INVOICE-F36
 
 ### INVOICE-F04 The customer asks for the full invoice of their ticket
-<!-- from WORKBOOK.md sha256:91d0d524459a -->
+<!-- from WORKBOOK.md sha256:f7feb1728682 -->
 Status: done
 Actor: customer, without an account
 Screen: Ask for the ticket's invoice (the business's public page, `/p/<business>/invoice/<code>`)
@@ -535,7 +535,7 @@ customer's details are checked as at the counter, with each refusal under its fi
 valid, "That tax ID is not valid."), and a voided or refunded ticket is refused the same way.
 If the ticket already has its full invoice, the page shows that same one, without issuing another or spending a
 number, even if other details are typed.
-Involved: SALE-F29, INVOICE-F05, INVOICE-F18
+Involved: SALE-F29, INVOICE-F05, INVOICE-F18, INVOICE-F39
 
 ### INVOICE-F05 Turn a ticket into a full invoice at the counter
 <!-- from WORKBOOK.md sha256:78da7c840d80 -->
@@ -1434,7 +1434,7 @@ annex is added or removed, like the rest of the quote.
 Involved: INVOICE-F28, INVOICE-F29, INVOICE-F31, INVOICE-F33, INVOICE-F34, INVOICE-F35, INVOICE-F36, BASE-F73
 
 ### INVOICE-F39 Choose how invoices and quotes look on A4
-<!-- from WORKBOOK.md sha256:e2de30551512 -->
+<!-- from WORKBOOK.md sha256:6b72cd27de70 -->
 Status: not done — the template, the colour and the logo on the A4 and the place to choose them are missing
 Actor: owner, administrator
 Screen: Issuer, API
@@ -1457,7 +1457,7 @@ QR measures 30 to 40 mm, as the AEAT requires. The ticket and the invoice the ti
 Printing decides their logo.
 If it fails: a colour that is not one is refused under its field, "That colour is not valid.", and nothing is saved.
 Whoever does not set up the issuer does not see "Look of the documents"; through the API, they have no permission.
-Involved: INVOICE-F18, INVOICE-F21, INVOICE-F25, INVOICE-F26, INVOICE-F33, INVOICE-F34, BASE-F134, PRINTING-F24
+Involved: INVOICE-F04, INVOICE-F18, INVOICE-F21, INVOICE-F25, INVOICE-F26, INVOICE-F33, INVOICE-F34, BASE-F134, PRINTING-F24
 
 ### INVOICE-F40 Choose the number's format from a list
 <!-- from WORKBOOK.md sha256:dbfe121f69af -->

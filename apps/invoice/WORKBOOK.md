@@ -510,7 +510,7 @@ cuenta). Los datos del cliente se comprueban igual que en el mostrador, con cada
 español que no es válido, «Ese NIF no es válido.»), y un tique anulado o devuelto se rechaza igual.
 Si el tique ya tiene su factura completa, la página enseña esa misma, sin emitir otra ni gastar número, aunque se
 escriban otros datos.
-Implicados: SALE-F29, INVOICE-F05, INVOICE-F18
+Implicados: SALE-F29, INVOICE-F05, INVOICE-F18, INVOICE-F39
 
 ### INVOICE-F05 Pasar un tique a factura completa desde el mostrador
 Estado: hecho
@@ -1390,7 +1390,7 @@ mide de 30 a 40 mm, como pide la AEAT. El tique y la factura que saca la impreso
 decide Impresión.
 Si falla: un color que no lo es se rechaza bajo su campo, «Ese color no es válido.», y no se guarda nada. Quien no
 configura el emisor no ve «Aspecto de los documentos»; por la API, no tiene permiso.
-Implicados: INVOICE-F18, INVOICE-F21, INVOICE-F25, INVOICE-F26, INVOICE-F33, INVOICE-F34, BASE-F134, PRINTING-F24
+Implicados: INVOICE-F04, INVOICE-F18, INVOICE-F21, INVOICE-F25, INVOICE-F26, INVOICE-F33, INVOICE-F34, BASE-F134, PRINTING-F24
 
 ### INVOICE-F40 Elegir el formato del número de una lista
 Estado: no hecho — falta la lista de formatos en las series y en la numeración de presupuestos
