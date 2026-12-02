@@ -1,7 +1,8 @@
-// Online orders → Settings (ONLINE_ORDER-F07): «Accept orders automatically» and «Order only within opening hours»,
-// live (the factory ones, both off, until the business saves). «Save» sends only what was touched; with the hours on
-// and the week of Schedules not confirmed, a notice says the table orders only in the factory week, with a way to
-// Schedules for whoever may change the hours.
+// Online orders → Settings (ONLINE_ORDER-F07, F12): «Accept orders automatically», «Order only within opening hours»
+// and «Orders ahead for pickup», live (the factory ones, all off, until the business saves). «Save» sends only what was
+// touched; with the hours on, or pickup on, and the week of Schedules not confirmed, a notice says the tables order or
+// the customers pick up only in the factory week, with a way to Schedules for whoever may change the hours. Below, the
+// pickup address to share.
 import type { SessionMe } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
@@ -13,7 +14,14 @@ import type { SettingsOut } from '../operations';
 import SettingsPage from './SettingsPage.vue';
 
 const OP = 'online_order.settings.get';
-const FACTORY: SettingsOut = { auto_accept: false, only_when_open: false, hours_confirmed: false };
+const PICKUP_URL = 'http://tenant-a.localhost/p/tenant-a/order';
+const FACTORY: SettingsOut = {
+  auto_accept: false,
+  only_when_open: false,
+  pickup_orders: false,
+  pickup_url: PICKUP_URL,
+  hours_confirmed: false,
+};
 
 /** The owner: changes the settings and the hours of Schedules. */
 const SETTINGS_OWNER: SessionMe = withMenu('online_order', {
@@ -31,15 +39,18 @@ async function setup(options: MountOptions = {}) {
 }
 
 describe('SettingsPage', () => {
-  it('paints both switches off from the factory, each with what it does', async () => {
+  it('paints the three switches off from the factory, each with what it does', async () => {
     const s = await setup();
     expect(s.field('loading')?.textContent).toContain('Loading…');
     await s.show(FACTORY);
     expect(s.field('auto_accept')?.textContent?.trim()).toBe('Accept orders automatically');
     expect(s.field('only_when_open')?.textContent?.trim()).toBe('Order only within opening hours');
-    expect([s.field('auto_accept')?.checked, s.field('only_when_open')?.checked]).toEqual([false, false]);
+    expect(s.field('pickup_orders')?.textContent?.trim()).toBe('Orders ahead for pickup');
+    const fields = ['auto_accept', 'only_when_open', 'pickup_orders'] as const;
+    expect(fields.map((name) => s.field(name)?.checked)).toEqual([false, false, false]);
     expect(s.field('auto_accept-hint')?.textContent).toContain('without anyone accepting it');
     expect(s.field('only_when_open-hint')?.textContent).toContain('does not let orders be sent');
+    expect(s.field('pickup_orders-hint')?.textContent).toContain('not taking pickup orders right now');
     expect(s.field('save')?.disabled).toBe(true);
     expect(s.field('hours')).toBeNull();
   });
@@ -69,6 +80,32 @@ describe('SettingsPage', () => {
     await click(s.field('to-schedule'));
     await flush();
     expect(s.router.currentRoute.value.path).toBe('/schedule/hours');
+  });
+
+  it('turns pickup on, sending only that', async () => {
+    const s = await setup();
+    await s.show(FACTORY);
+    s.answer(200, { ...FACTORY, pickup_orders: true });
+    await ionChecked(s.field('pickup_orders'), true);
+    await click(s.field('save'));
+    expect(s.sent().at(-1)?.body).toEqual({ pickup_orders: true });
+  });
+
+  it('with pickup on and the week of Schedules not confirmed, says the customers only pick up then', async () => {
+    const s = await setup();
+    await s.show({ ...FACTORY, pickup_orders: true });
+    expect(s.field('hours')?.textContent).toContain('customers will only be able to pick up then');
+    expect(s.field('hours')?.textContent).not.toContain('tables will only');
+    // With the tables' hours on too, it says both.
+    await ionChecked(s.field('only_when_open'), true);
+    expect(s.field('hours')?.textContent).toContain('the tables will only be able to order then');
+    expect(s.field('hours')?.textContent).toContain('customers will only be able to pick up then');
+  });
+
+  it('shows the pickup address to share, on or off', async () => {
+    const s = await setup();
+    await s.show(FACTORY);
+    expect(s.inDoc('online-order-pickup-url')?.textContent).toBe(PICKUP_URL);
   });
 
   it('says nothing of the hours once the week is confirmed', async () => {
@@ -107,6 +144,7 @@ describe('SettingsPage', () => {
     await s.show({ ...FACTORY, only_when_open: true });
     expect(s.field('auto_accept')?.textContent?.trim()).toBe('Aceptar los pedidos automáticamente');
     expect(s.field('only_when_open')?.textContent?.trim()).toBe('Pedir solo dentro del horario');
+    expect(s.field('pickup_orders')?.textContent?.trim()).toBe('Encargos para recoger');
     expect(s.field('to-schedule')?.textContent?.trim()).toBe('Ir a Horarios');
     expect(s.field('save')?.textContent?.trim()).toBe('Guardar');
   });

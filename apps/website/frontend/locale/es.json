@@ -176,9 +176,6 @@
     "share": {
       "title": "Comparte tu página web",
       "url": "La dirección de tu página web",
-      "copy": "Copiar enlace",
-      "copied": "Enlace copiado",
-      "copyError": "No se pudo copiar el enlace: selecciónalo y cópialo a mano.",
       "qr": "Código QR de tu página web",
       "downloadPng": "Descargar PNG",
       "downloadSvg": "Descargar SVG",

@@ -2,15 +2,11 @@
 card in Customers, and its pickup time, instead of a table. It is rejected as a table's order is; accepting it into a
 takeaway check is not there yet, so it is refused and the order keeps waiting. Another business never sees it."""
 
-import datetime as dt
-
 import pytest
-from django.utils import timezone
 from live.errors import Conflict
 from live.models import OutboxEvent
 
 from apps.online_order.models import Order
-from base.business import business_zone
 from base.tenancy.context import use_hub
 
 from .conftest import HUB_DB, B, dish, employee, run, visitor, week
@@ -19,10 +15,8 @@ pytestmark = [HUB_DB, pytest.mark.usefixtures("spa_manifest", "hub_a", "hub_b")]
 
 
 @pytest.fixture
-def sent(monkeypatch, dishes):
+def sent(noon, pickup_on, dishes):
     """A pickup order of Ana García's for 13:30, sent at noon with the business open all day."""
-    noon = dt.datetime.combine(dt.date(2026, 12, 2), dt.time(12, 0), tzinfo=business_zone())
-    monkeypatch.setattr(timezone, "now", lambda: noon)
     week()
     lines = [dish(dishes["cola"], 2)]
     details = {"name": "Ana García", "phone": "600111222", "time": "13:30"}

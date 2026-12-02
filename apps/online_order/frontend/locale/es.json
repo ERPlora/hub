@@ -67,7 +67,9 @@
         "atLeast": "Elige al menos {min}"
       },
       "closed": "Ahora no se aceptan pedidos",
-      "closedMessage": "Pregunta al personal."
+      "closedMessage": "Pregunta al personal.",
+      "pickupOff": "Este negocio no acepta encargos para recoger ahora",
+      "pickupOffMessage": "Vuelve a intentarlo más tarde o llama al local."
     },
     "order": {
       "less": "Uno menos de {name}",
@@ -149,13 +151,25 @@
       "toSchedule": "Ir a Horarios",
       "save": "Guardar",
       "saved": "Ajustes guardados.",
-      "saveError": "No se han podido guardar los ajustes"
+      "saveError": "No se han podido guardar los ajustes",
+      "pickupOrders": "Encargos para recoger",
+      "pickupOrdersHint": "Los clientes encargan desde la dirección para recoger y pasan a por su encargo. Apagado, esa dirección dice que el negocio no acepta encargos para recoger ahora.",
+      "pickupHoursNotConfirmed": "Tu horario aún es el de fábrica, de lunes a viernes de 9:00 a 18:00: los clientes solo podrán recoger entonces."
     },
     "pickup": {
       "title": "Para recoger",
       "name": "Nombre",
       "phone": "Teléfono",
       "time": "Hora de recogida"
+    },
+    "share": {
+      "title": "Dirección para recoger",
+      "hint": "Ponla en tu web, en las redes o en el escaparate: no cambia nunca.",
+      "alt": "Código QR de la dirección para recoger",
+      "print": "Imprimir QR",
+      "download": "Descargar QR",
+      "drawFailed": "No se ha podido dibujar el QR.",
+      "printFailed": "No se ha podido imprimir el QR."
     }
   }
 }
