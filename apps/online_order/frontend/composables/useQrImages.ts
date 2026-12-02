@@ -40,3 +40,9 @@ export function useQrImages(urls: MaybeRefOrGetter<readonly string[]>) {
 
   return { images, ready: computed(() => pending.value === 0) };
 }
+
+/** A drawn QR as the PNG file it is, to save: its `data:` URL's bytes, since the CSP lets no `fetch` read that URL. */
+export function pngBlob(image: string): Blob {
+  const bytes = Uint8Array.from(atob(image.slice(image.indexOf(',') + 1)), (char) => char.charCodeAt(0));
+  return new Blob([bytes], { type: 'image/png' });
+}

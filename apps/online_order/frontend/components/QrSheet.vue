@@ -1,21 +1,22 @@
 <script setup lang="ts">
-// QrSheet (ONLINE_ORDER-F02): the paper the tables' QR codes are printed on, three cards to a row, each one to cut out
-// along its dashed edge and leave on its table: «Scan to order», the QR, the table's number and its zone. Only the
-// tables with a code and a drawn QR are on it. Black on white whatever the theme, so every phone reads the print.
+// QrSheet (ONLINE_ORDER-F02, F12): the paper QR codes are printed on, three cards to a row, each one to cut out along
+// its dashed edge and leave where it is scanned: «Scan to order», the QR, what it opens (a table's number, «Pickup»)
+// and its detail (the table's zone). Only the cards with a drawn QR are on it. Black on white whatever the theme, so
+// every phone reads the print.
 import { computed } from 'vue';
 
-import type { TableCodeOut } from '../operations';
+import type { QrCard } from '../composables/useQrPrint';
 
 const props = defineProps<{
-  rows: readonly TableCodeOut[];
-  /** The drawn QR of each table's address (`useQrImages`). */
+  cards: readonly QrCard[];
+  /** The drawn QR of each address (`useQrImages`). */
   images: Readonly<Record<string, string>>;
 }>();
 
-const cards = computed(() =>
-  props.rows.flatMap((row) => {
-    const image = row.url ? props.images[row.url] : undefined;
-    return image ? [{ row, image }] : [];
+const printed = computed(() =>
+  props.cards.flatMap((card) => {
+    const image = props.images[card.url];
+    return image ? [{ card, image }] : [];
   }),
 );
 </script>
@@ -26,8 +27,8 @@ const cards = computed(() =>
     data-testid="online-order-qr-sheet"
   >
     <article
-      v-for="{ row, image } in cards"
-      :key="row.table_id"
+      v-for="{ card, image } in printed"
+      :key="card.key"
       class="qr-sheet__card"
       data-testid="online-order-qr-sheet-card"
     >
@@ -37,16 +38,16 @@ const cards = computed(() =>
       <img
         class="qr-sheet__code"
         :src="image"
-        :alt="$t('online_order.sheet.alt', { table: row.table })"
+        :alt="card.alt"
       >
       <p class="qr-sheet__table">
-        {{ $t('online_order.sheet.table', { number: row.number }) }}
+        {{ card.title }}
       </p>
       <p
-        v-if="row.zone_name"
+        v-if="card.detail"
         class="qr-sheet__zone"
       >
-        {{ row.zone_name }}
+        {{ card.detail }}
       </p>
     </article>
   </section>

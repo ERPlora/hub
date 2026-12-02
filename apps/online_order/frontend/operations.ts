@@ -87,6 +87,8 @@ export interface PublicMenuOut {
   zone_name: string | null;
   /** False outside the opening hours when the business takes orders only within them. */
   ordering_open: boolean;
+  /** The pickup page while the business has orders ahead for pickup off: only its name comes. */
+  pickup_off: boolean;
   groups: MenuGroupOut[];
   combos: MenuComboOut[];
 }
@@ -205,15 +207,18 @@ export interface OrderDecidedOut {
   status: string;
 }
 
-/** «Accept orders automatically» and «Order only within opening hours», with whether the week of Schedules is the
- *  business's own. */
+/** «Accept orders automatically», «Order only within opening hours» and «Orders ahead for pickup», with the pickup
+ *  address and whether the week of Schedules is the business's own. */
 export interface SettingsOut {
   auto_accept: boolean;
   only_when_open: boolean;
+  pickup_orders: boolean;
+  /** `/p/<slug>/order` on the business's public address: no table's code, and it never changes. */
+  pickup_url: string;
   hours_confirmed: boolean;
 }
 
-export type SettingsIn = Partial<Pick<SettingsOut, 'auto_accept' | 'only_when_open'>>;
+export type SettingsIn = Partial<Pick<SettingsOut, 'auto_accept' | 'only_when_open' | 'pickup_orders'>>;
 
 declare module '@erplora/ui/sdk' {
   interface Operations {

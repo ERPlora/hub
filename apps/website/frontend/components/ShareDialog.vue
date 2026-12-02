@@ -1,15 +1,16 @@
 <script setup lang="ts">
-// ShareDialog — «Share and QR»: the website's address to copy, its QR code to download (a PNG to print, an SVG to
+// ShareDialog — «Share and QR»: the website's address to copy (`CopyField`), its QR code to download (a PNG to print, an SVG to
 // scale; `website.qr.get`, served as the image file it is) and, honestly, why that address opens the app on the
 // owner's own device: she is signed in there, and a session gets the shell on `/`. While the site is not online the
 // address still opens the team's sign-in page, and the dialog says so. With a catalog on the page, a second address
 // and QR open it right at the catalog (its section's anchor), to print for the tables. Each download brings the image
 // with the session and hands it to the Hub's `saveFile`: the browser's downloads, or the installed app's, which says
 // where (hub#1041).
+import { CopyField } from '@erplora/ui/components';
 import { fetchFile } from '@erplora/ui/sdk';
 import { HubIcon, toastError, toastSuccess } from '@erplora/ui/shell';
 import { IonButton, IonButtons, IonContent, IonHeader, IonModal, IonTitle, IonToolbar } from '@ionic/vue';
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 
 import { saveFile } from '../../../../base/frontend/lib/download';
 import { useT } from '../composables/useT';
@@ -30,8 +31,6 @@ type Target = 'page' | 'catalog';
 const t = useT();
 const QR = '/api/website/qr';
 const QR_TYPES = { png: 'image/png', svg: 'image/svg+xml' } as const;
-/** The target whose link could not be copied, if any. */
-const copyFailed = ref<Target | null>(null);
 
 /** What the dialog shares: the page and, with a catalog on it, the page right at its catalog. */
 const targets = computed(() => [
@@ -46,7 +45,6 @@ function qrUrl(format: keyof typeof QR_TYPES, target: Target): string {
 }
 
 function close(): void {
-  copyFailed.value = null;
   emit('update:open', false);
 }
 
@@ -57,16 +55,6 @@ async function downloadQr(format: keyof typeof QR_TYPES, target: Target): Promis
   } catch (error) {
     console.error('website: the QR did not come', error);
     toastError(t('base.download.refusal.failed'));
-  }
-}
-
-async function copy(url: string, target: Target): Promise<void> {
-  copyFailed.value = null;
-  try {
-    await navigator.clipboard.writeText(url);
-    toastSuccess(t('website.share.copied'));
-  } catch {
-    copyFailed.value = target;
   }
 }
 </script>
@@ -108,29 +96,12 @@ async function copy(url: string, target: Target): Promise<void> {
         >
           {{ one.label }}
         </p>
-        <div class="ws-share__url">
-          <code :data-testid="`${one.testid}-url`">{{ one.url }}</code>
-          <ion-button
-            fill="outline"
-            :data-testid="`${one.testid}-copy`"
-            :aria-label="t('website.share.copy')"
-            :title="t('website.share.copy')"
-            @click="copy(one.url, one.target)"
-          >
-            <HubIcon
-              slot="icon-only"
-              name="ion:copy-outline"
-            />
-          </ion-button>
-        </div>
-        <p
-          v-if="copyFailed === one.target"
-          class="ws-share__error"
-          role="alert"
-          :data-testid="`${one.testid}-copy-error`"
-        >
-          {{ t('website.share.copyError') }}
-        </p>
+        <CopyField
+          class="ws-share__url"
+          :value="one.url"
+          :testid="one.testid"
+          @copied="toastSuccess"
+        />
         <template v-if="one.target === 'page'">
           <p
             v-if="!isLive"
@@ -196,22 +167,9 @@ async function copy(url: string, target: Target): Promise<void> {
   color: var(--ion-color-medium);
   font-size: 0.875rem;
 }
-/* The address and, beside it, its «Copy link». */
 .ws-share__url {
-  display: flex;
-  align-items: center;
-  gap: 8px;
   margin: 4px 0 12px;
   font-size: 1rem;
-}
-.ws-share__url code {
-  flex: 1;
-  min-width: 0;
-  word-break: break-all;
-}
-.ws-share__url ion-button {
-  flex: none;
-  margin: 0;
 }
 .ws-share__note {
   font-size: 0.875rem;
@@ -219,10 +177,6 @@ async function copy(url: string, target: Target): Promise<void> {
 }
 .ws-share__note--warning {
   color: var(--ion-color-warning-shade);
-}
-.ws-share__error {
-  color: var(--ion-color-danger);
-  font-size: 0.875rem;
 }
 .ws-share__qr {
   display: block;

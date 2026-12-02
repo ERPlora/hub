@@ -128,3 +128,37 @@ export async function runTable({ owner, run }: PhoneRun, number: string): Promis
   run.tables.push(id);
   return id;
 }
+
+/** What a page handed the browser to print: each QR card's words and whether its QR is a drawn image. */
+export interface PrintedQr {
+  count: number;
+  cards: { words: string; drawn: boolean }[];
+}
+
+/** The browser's print dialog of `context`'s pages, stood in for: it reads the QR cards handed to it, as the printer
+ *  would, and counts each print (`printedQr`). */
+export async function standInForThePrintDialog(context: BrowserContext): Promise<void> {
+  await context.addInitScript(() => {
+    const state = window as unknown as { printed: PrintedQr };
+    state.printed = { count: 0, cards: [] };
+    window.print = () => {
+      const cards = [...document.querySelectorAll('body.ep-printing > .ep-print-root [data-testid=online-order-qr-sheet-card]')];
+      state.printed = {
+        count: state.printed.count + 1,
+        cards: cards.map((card) => ({
+          words: [...card.querySelectorAll('p')].map((line) => (line.textContent ?? '').trim()).join(' '),
+          drawn: (card.querySelector('img')?.getAttribute('src') ?? '').startsWith('data:image/png;base64,'),
+        })),
+      };
+    };
+  });
+}
+
+/** What `page` has printed so far, through the stand-in of `standInForThePrintDialog`. */
+export const printedQr = (page: Page) => page.evaluate(() => (window as unknown as { printed: PrintedQr }).printed);
+
+/** Orders ahead for pickup turned on or off in `a`, saved in the settings as the owner does (ONLINE_ORDER-F12). */
+export async function pickupOrders(owner: BrowserContext, on: boolean): Promise<void> {
+  const saved = await api(owner, A, 'POST', '/online_order/settings', { pickup_orders: on });
+  expect(saved.status, JSON.stringify(saved.data)).toBe(200);
+}

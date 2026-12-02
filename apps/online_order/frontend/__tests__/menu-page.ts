@@ -16,6 +16,7 @@ export const MENU: PublicMenuOut = {
   table_number: '4',
   zone_name: 'Terrace',
   ordering_open: true,
+  pickup_off: false,
   groups: [
     {
       name: 'Starters',

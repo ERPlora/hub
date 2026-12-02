@@ -6,7 +6,8 @@
 // calls go through base's public door, with the table's code in their body. Outside the opening hours, when the business
 // takes orders only within them, the menu still shows but the order is not sent (ONLINE_ORDER-F07). Without a table's
 // code it is the page to order ahead for pickup (ONLINE_ORDER-F09): «Pickup» instead of the table, and the order asks
-// who orders and when they come.
+// who orders and when they come. While the business has orders ahead for pickup off (ONLINE_ORDER-F12), that page says
+// so under the business's name, with no menu; the orders this phone already sent still show.
 import { EmptyState, type FormModalError, formatMoney, InlineFeedback, type Money } from '@erplora/ui/components';
 import { type ApiClient, ApiError } from '@erplora/ui/sdk';
 import { AppPage } from '@erplora/ui/shell';
@@ -37,11 +38,15 @@ const isEmpty = computed(() => !!menu.value && !menu.value.groups.length && !men
 /** The send was refused because the hours ended while ordering. */
 const closedNow = ref(false);
 const closed = computed(() => menu.value?.ordering_open === false || closedNow.value);
+/** The send was refused because the business turned orders ahead for pickup off while ordering. */
+const pickupOffNow = ref(false);
+const pickupOff = computed(() => !!menu.value?.pickup_off || pickupOffNow.value);
 
 async function load(): Promise<void> {
   loading.value = true;
   failure.value = null;
   closedNow.value = false;
+  pickupOffNow.value = false;
   try {
     menu.value = await props.api.call('online_order.public.menu', { ...where });
   } catch (error) {
@@ -130,6 +135,7 @@ async function send(): Promise<void> {
     // A refusal says why; anything else never reached the restaurant. Closed, the page says so instead.
     const answered = error instanceof ApiError && error.status > 0;
     if (answered && error.code === 'online_order.closed') closedNow.value = true;
+    else if (answered && error.code === 'online_order.pickup_off') pickupOffNow.value = true;
     else sendError.value = answered ? error : { message: t('online_order.order.offline') };
   } finally {
     sending.value = false;
@@ -212,8 +218,15 @@ onMounted(load);
                 </p>
               </ion-text>
             </header>
+            <EmptyState
+              v-if="pickupOff"
+              icon="ion:storefront-outline"
+              :heading="t('online_order.menu.pickupOff')"
+              :message="t('online_order.menu.pickupOffMessage')"
+              data-testid="oo-menu-pickup-off"
+            />
             <InlineFeedback
-              v-if="closed"
+              v-else-if="closed"
               tone="warning"
               data-testid="oo-menu-closed"
               :heading="t('online_order.menu.closed')"
@@ -226,77 +239,79 @@ onMounted(load);
               :money="money"
               :reconnecting="reconnecting"
             />
-            <EmptyState
-              v-if="isEmpty"
-              icon="ion:storefront-outline"
-              :heading="t('online_order.menu.empty')"
-              :message="t('online_order.menu.emptyMessage')"
-              data-testid="oo-menu-empty"
-            />
-            <ion-list
-              v-if="menu.combos.length"
-              data-testid="oo-menu-group"
-            >
-              <ion-list-header>{{ t('online_order.menu.menus') }}</ion-list-header>
-              <MenuDish
-                v-for="combo in menu.combos"
-                :key="combo.id"
-                :name="combo.name"
-                :detail="courses(combo)"
-                :price="combo.price"
-                :image-url="combo.image_url"
-                :allergens="[]"
-                :money="money"
-                :testid="`oo-menu-combo-${combo.id}`"
-                @open="openCombo(combo)"
+            <template v-if="!pickupOff">
+              <EmptyState
+                v-if="isEmpty"
+                icon="ion:storefront-outline"
+                :heading="t('online_order.menu.empty')"
+                :message="t('online_order.menu.emptyMessage')"
+                data-testid="oo-menu-empty"
               />
-            </ion-list>
-            <ion-list
-              v-for="(group, index) in menu.groups"
-              :key="`${index}-${group.name}`"
-              data-testid="oo-menu-group"
-            >
-              <ion-list-header>{{ group.name || t('online_order.menu.moreDishes') }}</ion-list-header>
-              <MenuDish
-                v-for="dish in group.items"
-                :key="dish.id"
-                :name="dish.name"
-                :detail="dish.description"
-                :price="dish.price"
-                :image-url="dish.image_url"
-                :allergens="dish.allergens"
+              <ion-list
+                v-if="menu.combos.length"
+                data-testid="oo-menu-group"
+              >
+                <ion-list-header>{{ t('online_order.menu.menus') }}</ion-list-header>
+                <MenuDish
+                  v-for="combo in menu.combos"
+                  :key="combo.id"
+                  :name="combo.name"
+                  :detail="courses(combo)"
+                  :price="combo.price"
+                  :image-url="combo.image_url"
+                  :allergens="[]"
+                  :money="money"
+                  :testid="`oo-menu-combo-${combo.id}`"
+                  @open="openCombo(combo)"
+                />
+              </ion-list>
+              <ion-list
+                v-for="(group, index) in menu.groups"
+                :key="`${index}-${group.name}`"
+                data-testid="oo-menu-group"
+              >
+                <ion-list-header>{{ group.name || t('online_order.menu.moreDishes') }}</ion-list-header>
+                <MenuDish
+                  v-for="dish in group.items"
+                  :key="dish.id"
+                  :name="dish.name"
+                  :detail="dish.description"
+                  :price="dish.price"
+                  :image-url="dish.image_url"
+                  :allergens="dish.allergens"
+                  :money="money"
+                  :testid="`oo-menu-dish-${dish.id}`"
+                  @open="openDish(dish)"
+                />
+              </ion-list>
+              <DishSheet
+                v-model:open="sheetOpen"
+                :dish="opened"
+                :groups="groups"
                 :money="money"
-                :testid="`oo-menu-dish-${dish.id}`"
-                @open="openDish(dish)"
+                :loading="optionsLoading"
+                :error="optionsFailed"
+                @retry="loadOptions"
+                @add="add"
               />
-            </ion-list>
-            <DishSheet
-              v-model:open="sheetOpen"
-              :dish="opened"
-              :groups="groups"
-              :money="money"
-              :loading="optionsLoading"
-              :error="optionsFailed"
-              @retry="loadOptions"
-              @add="add"
-            />
-            <BasketSheet
-              v-model:open="basketOpen"
-              v-model:pickup="pickup"
-              :lines="lines"
-              :money="money"
-              :pending="sending"
-              :error="sendError"
-              :closed="closed"
-              @quantity="changeQuantity"
-              @send="send"
-            />
+              <BasketSheet
+                v-model:open="basketOpen"
+                v-model:pickup="pickup"
+                :lines="lines"
+                :money="money"
+                :pending="sending"
+                :error="sendError"
+                :closed="closed"
+                @quantity="changeQuantity"
+                @send="send"
+              />
+            </template>
           </template>
         </ion-col>
       </ion-row>
     </ion-grid>
     <template
-      v-if="lines.length"
+      v-if="lines.length && !pickupOff"
       #footer
     >
       <ion-toolbar>

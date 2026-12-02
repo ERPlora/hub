@@ -6,10 +6,7 @@ phone in Customers or created there. The order always waits as pending, with no 
 it back by its id. Nothing is saved when anything is refused.
 """
 
-import datetime as dt
-
 import pytest
-from django.utils import timezone
 from live.errors import Conflict, InvalidPayload
 from live.models import OutboxEvent
 from pydantic import ValidationError
@@ -18,23 +15,13 @@ from apps.customer.models import Customer
 from apps.online_order import services
 from apps.online_order.models import Order
 from apps.online_order.schemas import PublicSendIn
-from base.business import business_zone
 from base.throttle import RateLimited
 
 from .conftest import HUB_DB, dish, run, send, visitor, week
 
-pytestmark = [HUB_DB, pytest.mark.usefixtures("spa_manifest", "hub_a", "hub_b")]
+pytestmark = [HUB_DB, pytest.mark.usefixtures("spa_manifest", "hub_a", "hub_b", "pickup_on")]
 
 SEND = "online_order.public.send"
-NOON = dt.time(12, 0)
-
-
-@pytest.fixture
-def noon(monkeypatch):
-    """Today at noon on the business's clock, as now."""
-    moment = dt.datetime.combine(dt.date(2026, 12, 2), NOON, tzinfo=business_zone())
-    monkeypatch.setattr(timezone, "now", lambda: moment)
-    return moment
 
 
 @pytest.fixture
