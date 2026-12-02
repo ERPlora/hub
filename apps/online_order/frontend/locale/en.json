@@ -80,9 +80,17 @@
       "remove": "Take {name} out",
       "empty": "Your order is empty",
       "emptyMessage": "Add dishes from the menu.",
-      "sent": "Order sent: the restaurant will confirm it shortly.",
       "offline": "No connection. Check it and send the order again.",
       "failed": "The order could not be sent."
+    },
+    "sent": {
+      "title": "Your orders",
+      "pending": "Pending",
+      "pendingMessage": "The restaurant will confirm it shortly.",
+      "accepted": "Accepted",
+      "acceptedMessage": "It is on the table’s check and on its way to the kitchen.",
+      "rejected": "Rejected",
+      "rejectedMessage": "The restaurant did not accept it. Ask the staff for help."
     },
     "orders": {
       "title": "Orders",

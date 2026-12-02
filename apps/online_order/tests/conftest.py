@@ -10,7 +10,7 @@ Every test with the database runs as production does: inside business A's own da
 import pytest
 from live.context import OperationContext, Scope
 from live.meta import all_live_app_configs, permissions_for_role
-from live.operations import get
+from live.operations import Operation, get
 
 from apps.combo.tests.conftest import make_combo, make_group, make_option, make_product
 from apps.flow.tests.test_relay import listen
@@ -113,3 +113,21 @@ def menu_of_the_day():
     hake = make_option(mains, make_product_named("Hake", 1400), price_delta=200)
     make_option(mains, make_product_named("Omelette", 900))
     return combo, lentils, hake
+
+
+@pytest.fixture
+def spy_operations(monkeypatch):
+    """Called, records from then on each operation run, by its name and kind, in the list it returns."""
+
+    def start() -> list[tuple[str, str]]:
+        called = []
+        real = Operation.__call__
+
+        def spy(self, ctx, data):
+            called.append((self.name, self.kind))
+            return real(self, ctx, data)
+
+        monkeypatch.setattr(Operation, "__call__", spy)
+        return called
+
+    return start

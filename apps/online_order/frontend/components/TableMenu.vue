@@ -1,8 +1,9 @@
 <script setup lang="ts">
 // The menu a customer reads on their phone after scanning their table's QR (ONLINE_ORDER-F03) and orders from
-// (ONLINE_ORDER-F04): the business and the table with its zone above it, the set menus and then each category with its
-// dishes. Opening a dish reads its options; opening a set menu shows its courses; either is added to the order, which
-// the page's footer opens and sends. Its calls go through base's public door, with the table's code in their body.
+// (ONLINE_ORDER-F04): the business and the table with its zone above it, the orders sent from this phone with their
+// status (ONLINE_ORDER-F06), the set menus and then each category with its dishes. Opening a dish reads its options;
+// opening a set menu shows its courses; either is added to the order, which the page's footer opens and sends. Its
+// calls go through base's public door, with the table's code in their body.
 import { EmptyState, type FormModalError, formatMoney, InlineFeedback, type Money } from '@erplora/ui/components';
 import { type ApiClient, ApiError } from '@erplora/ui/sdk';
 import { AppPage } from '@erplora/ui/shell';
@@ -10,12 +11,14 @@ import { IonButton, IonCol, IonGrid, IonList, IonListHeader, IonRow, IonSpinner,
 import { computed, onMounted, ref } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
+import { useSentOrders } from '../composables/useSentOrders';
 import { addLine, type BasketLine, basketTotal, setQuantity, toSend } from '../lib/basket';
 import type { MenuComboOut, MenuItemOut, PublicMenuOut } from '../operations';
 import BasketSheet from './BasketSheet.vue';
 import type { PickGroup } from './ChoicePicker.vue';
 import DishSheet, { type Added, type OpenedDish } from './DishSheet.vue';
 import MenuDish from './MenuDish.vue';
+import SentOrders from './SentOrders.vue';
 
 const props = defineProps<{ api: ApiClient; money: Money | undefined; code: string }>();
 const { t, locale } = useBaseI18n();
@@ -23,7 +26,8 @@ const { t, locale } = useBaseI18n();
 const menu = ref<PublicMenuOut | null>(null);
 const loading = ref(true);
 const failure = ref<ApiError | null>(null);
-const notActive = computed(() => failure.value?.code === 'online_order.qr_not_active');
+const { orders: sentOrders, notActive: codeGone, reconnecting, track } = useSentOrders(props.api, props.code);
+const notActive = computed(() => failure.value?.code === 'online_order.qr_not_active' || codeGone.value);
 const isEmpty = computed(() => !!menu.value && !menu.value.groups.length && !menu.value.combos.length);
 
 async function load(): Promise<void> {
@@ -90,7 +94,6 @@ const lines = ref<BasketLine[]>([]);
 const basketOpen = ref(false);
 const sending = ref(false);
 const sendError = ref<FormModalError | null>(null);
-const sent = ref(false);
 const units = computed(() => lines.value.reduce((sum, line) => sum + line.quantity, 0));
 const total = computed(() => formatMoney(basketTotal(lines.value), locale.value, props.money));
 
@@ -108,10 +111,9 @@ async function send(): Promise<void> {
   sending.value = true;
   sendError.value = null;
   try {
-    await props.api.call('online_order.public.send', { code: props.code, lines: toSend(lines.value) });
+    track(await props.api.call('online_order.public.send', { code: props.code, lines: toSend(lines.value) }));
     lines.value = [];
     basketOpen.value = false;
-    sent.value = true;
   } catch (error) {
     // A refusal says why; anything else never reached the restaurant.
     const answered = error instanceof ApiError && error.status > 0;
@@ -170,14 +172,6 @@ onMounted(load);
             </template>
           </InlineFeedback>
           <template v-else-if="menu">
-            <InlineFeedback
-              v-if="sent"
-              tone="success"
-              role="status"
-              data-testid="oo-order-sent"
-            >
-              {{ t('online_order.order.sent') }}
-            </InlineFeedback>
             <header>
               <h2
                 v-if="menu.business_name"
@@ -197,6 +191,12 @@ onMounted(load);
                 </p>
               </ion-text>
             </header>
+            <SentOrders
+              v-if="sentOrders.length"
+              :orders="sentOrders"
+              :money="money"
+              :reconnecting="reconnecting"
+            />
             <EmptyState
               v-if="isEmpty"
               icon="ion:storefront-outline"

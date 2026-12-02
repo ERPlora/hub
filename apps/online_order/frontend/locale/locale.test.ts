@@ -32,5 +32,12 @@ describe('online_order catalogues (en source + es)', () => {
     expect(ES.get('online_order.orders.deletedTable')).toBe('Mesa borrada');
     expect(ES.get('online_order.orders.empty')).toBe('No hay pedidos por aceptar');
     expect(ES.get('online_order.orders.emptyMessage')).toBe('Los pedidos de las mesas sin cuenta abierta aparecerán aquí.');
+    expect(ES.get('online_order.sent.title')).toBe('Tus pedidos');
+    expect(ES.get('online_order.sent.pending')).toBe('Pendiente');
+    expect(ES.get('online_order.sent.pendingMessage')).toBe('El local lo confirmará enseguida.');
+    expect(ES.get('online_order.sent.accepted')).toBe('Aceptado');
+    expect(ES.get('online_order.sent.acceptedMessage')).toBe('Ya está en la cuenta de la mesa y va a cocina.');
+    expect(ES.get('online_order.sent.rejected')).toBe('Rechazado');
+    expect(ES.get('online_order.sent.rejectedMessage')).toBe('El local no lo ha aceptado. Pide ayuda al personal.');
   });
 });
