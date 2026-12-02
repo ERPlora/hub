@@ -70,7 +70,8 @@ def test_it_waits_as_pending_without_a_table_with_the_customer_s_card_and_the_ti
 
 
 def test_the_card_with_that_phone_and_that_name_is_the_customer_s(open_all_day, dishes):
-    run("customer.customer.create", {"name": "Luis", "phone": "600111222"})
+    # «Alba» comes first by name: the card taken is the one with the name, not the first.
+    run("customer.customer.create", {"name": "Alba", "phone": "600111222"})
     ana = run("customer.customer.create", {"name": "ana garcía", "phone": "+34 600 111 222"})
     pickup(dish(dishes["cola"]))
     assert Order.objects.get().customer_id == ana.id
