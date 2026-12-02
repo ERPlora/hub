@@ -62,9 +62,9 @@ def forget_the_credential(client) -> None:
     session.save()
 
 
-def report(client, host=HOST, **body):
+def report(client, host=HOST, browser=BROWSER, **body):
     payload = {"subject": "The printer stops", "description": "It prints half a ticket.", "page": "/sales/pos", **body}
-    return client.post(URL, json.dumps(payload), content_type="application/json", HTTP_HOST=host, HTTP_USER_AGENT=BROWSER)
+    return client.post(URL, json.dumps(payload), content_type="application/json", HTTP_HOST=host, HTTP_USER_AGENT=browser)
 
 
 class TestSent:
@@ -110,6 +110,11 @@ class TestSent:
 
         assert json.loads(door.calls.last.request.content)["page"] is None
 
+    def test_a_browser_s_long_name_goes_cut_to_what_erplora_com_keeps(self, client, account, door):
+        report(client, browser="x" * 400)
+
+        assert json.loads(door.calls.last.request.content)["browser"] == "x" * 300
+
 
 class TestOnlyWithTheAccount:
     def test_a_pin_session_on_a_till_cannot_report_and_nothing_leaves(self, client, ana, make_user, door):
@@ -120,6 +125,7 @@ class TestOnlyWithTheAccount:
 
         assert response.status_code == 403
         assert response.json()["error"]["code"] == "base.support_needs_account"
+        assert response.json()["error"]["message"] == "Sign in with your erplora.com account to report a problem."
         assert not door.called
 
     def test_a_pin_session_opened_before_the_session_kept_its_credential_cannot_report(
