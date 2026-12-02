@@ -25,6 +25,7 @@ const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'i
 <template>
   <ion-input
     data-testid="oo-pickup-name"
+    class="ion-margin-vertical"
     name="pickup.name"
     :value="details.name"
     :label="t('online_order.pickup.name')"
@@ -39,6 +40,7 @@ const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'i
   />
   <ion-input
     data-testid="oo-pickup-phone"
+    class="ion-margin-bottom"
     name="pickup.phone"
     type="tel"
     :value="details.phone"
