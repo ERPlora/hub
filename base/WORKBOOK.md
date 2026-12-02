@@ -4739,6 +4739,27 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   (`<label>:` o `<label>_<nombre>:`; hoy Automatizaciones, para que su guarda de bucles siga una cadena a través de
   otra app). Una declaración que no es de la propia app (vacía, `system`, la de otra) la rechaza `base.E017` al
   arrancar y no se usa. Tests: `base/tests/test_relay_carried.py`.
+- **Cuándo entra el worker en cada negocio** (`base/hub_visits.py`, `base/visit_index.py`): en cada vuelta (5 s) el
+  worker toma de una lista ordenada «negocio → hora de su próxima visita» los negocios cuya hora llegó, uno a uno y
+  durante `HUB_PASS_SECONDS` (3 s) como mucho; la vuelta siguiente sigue con los que quedan, primero el que más esperó.
+  Al salir de cada uno apunta su próxima hora: la primera entre su próxima tarea, su próxima entrega pendiente y su
+  comprobación, un minuto después si alguien lo usó en los últimos 7 días (`ACTIVE_WINDOW`, las filas `HubVisit`) y
+  una hora después si no; un negocio en reposo pasa de unas 1.440 visitas al día a unas 24. El aviso de un negocio tras
+  su COMMIT lo adelanta a ahora, también si llega durante la visita, y una escucha rehecha los adelanta todos. Un
+  negocio que pasa a servirse entra con la hora de ahora y uno que deja de servirse sale de la lista en la pasada
+  siguiente del worker por control (como mucho, un minuto). En AWS la lista es un único conjunto ordenado de Valkey
+  (`<prefijo de la caché>:1:base.visits:{due}`, que caduca a un día y se renueva en cada escritura) que comparten todos
+  los workers, así que se pueden añadir workers sin cambiar código: solo visita un negocio quien lo saca de la lista
+  (`ZREM`), y al devolverlo (`ZADD LT`) no retrasa un aviso llegado entretanto. Los avisos de los negocios los escucha
+  un solo worker, con un arriendo de 60 s en `…{due}:ear` que renueva en cada vuelta y suelta al parar: si los
+  escucharan todos, cada aviso traería una visita por worker. Sin Valkey (desarrollo, la suite) la lista vive en la
+  memoria del proceso y el worker escucha él mismo. La lista es solo un índice; la verdad sigue en cada negocio. Si un
+  worker muere con un negocio tomado, la pasada siguiente de cualquiera lo devuelve con la hora de ahora. Si Valkey no
+  contesta, el worker lo registra (`base.worker.visit_index_lost`, ERROR), sigue con una lista en su memoria con todos
+  los negocios vencidos, los escucha todos y vuelve a probar Valkey en cada pasada por control; cuando contesta,
+  rehace allí la lista con todos vencidos (`base.worker.visit_index_back`). Una visita doble ocasional no hace daño:
+  cada toma dentro del negocio es `SKIP LOCKED`. Tests: `base/tests/test_visit_index.py`,
+  `base/tests/test_hub_visits_rest.py` y `base/tests/test_hub_visits.py`.
 - **Tareas programadas por demanda** (`base/scheduler.py`, `base.hub_visits`): una app declara cada tarea en
   `scheduled_tasks` de su `LiveAppConfig` (`name`, `operation`, `cron` en UTC y `catch_up`) y, si solo tiene trabajo a
   veces, `"pending": "<app>.<entidad>.<acción>"`: una consulta `@operation` de la propia app, sin entrada, que devuelve
