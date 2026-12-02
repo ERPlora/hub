@@ -126,7 +126,7 @@ class JobOut(Schema):
     open_drawer: bool = Field(description="The drawer opens after it prints.")
     status: JobStatus = Field(
         description="pending (queued), sent (a device has it), done (printed), failed (gave up after 5 hand-outs), "
-        "unknown (nobody knows whether the paper came out: the printer cut off halfway, or the device did not answer "
+        "unknown (nobody knows whether it printed: the printer cut off halfway, or the device did not answer "
         "in time; never handed out again by itself, a person prints it again or cancels it) or cancelled."
     )
     attempts: int = Field(description="Times a device took it.")
@@ -228,7 +228,7 @@ class UsageSummary(Schema):
     sent: int = Field(description="Its jobs a device has and has not confirmed.")
     failed: int = Field(description="Its failed jobs.")
     unknown: int = Field(
-        description="Its unknown jobs: nobody knows whether their paper came out, and they wait for a person to print "
+        description="Its unknown jobs: nobody knows whether they printed, and they wait for a person to print "
         "them again or cancel them."
     )
     unattended: int = Field(
@@ -250,12 +250,12 @@ class JobSummaryOut(Schema):
     pending: int = Field(description="Jobs waiting, every function.")
     sent: int = Field(description="Jobs a device has and has not confirmed, every function.")
     failed: int = Field(description="Failed jobs, every function.")
-    unknown: int = Field(description="Unknown jobs, every function: nobody knows whether their paper came out.")
+    unknown: int = Field(description="Unknown jobs, every function: nobody knows whether they printed.")
 
 
 class UnknownCountOut(Schema):
     usage: Usage = Field(description="The function asked about.")
-    count: int = Field(description="Its unknown jobs: nobody knows whether their paper came out.")
+    count: int = Field(description="Its unknown jobs: nobody knows whether they printed.")
 
 
 class PruneOut(Schema):

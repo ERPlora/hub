@@ -209,7 +209,7 @@ def _copies(data: JobCreateIn, settings) -> int:
         "next to it prints the sheet with the printer's address and the time, or an A4 page on the system printer. When "
         "the answer says no device that prints that printer is on, say the page stays in that printer's queue until a "
         "device set up in Printing › Devices prints it, never that it printed. Printers print as an image; only when "
-        "the image comes out wrong, encoding_probe prints the lettered test instead (one line per character set, A to "
+        "the image prints wrong, encoding_probe prints the lettered test instead (one line per character set, A to "
         "E) and the answer lists the lines: ask which one shows «€» right and set the printer to text with that "
         "line's values (printing.printer.update); none of them, it stays graphic.",
         "risk": "normal",

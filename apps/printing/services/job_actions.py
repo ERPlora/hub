@@ -49,7 +49,7 @@ def _status_label(job: PrintJob) -> str:
         },
         "description": "Send a queued, failed or unknown print job (or a sent one with no answer) back to the queue, "
         "named by its id or the number of its document («retry ticket T-000123»): its attempts start again, and if its "
-        "printer is no longer active it goes to the printer of its function now. An unknown job may have come out: "
+        "printer is no longer active it goes to the printer of its function now. An unknown job may have printed: "
         "print it again only when the person says it did not.",
         "risk": "normal",
     },

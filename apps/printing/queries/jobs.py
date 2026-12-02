@@ -121,7 +121,7 @@ def find_job(job_id: uuid.UUID | None, reference: str | None, *, lock: bool = Fa
             ),
         },
         "description": "List the print queue, newest first: each job's document and number, function, printer, state "
-        "(pending, sent, done, failed, unknown — nobody knows whether it came out —, cancelled), attempts, last error "
+        "(pending, sent, done, failed, unknown — nobody knows whether it printed —, cancelled), attempts, last error "
         "and who retried or cancelled it. Filter by state, function or printer; search by the document's number "
         "(«T-000123»)."
     },

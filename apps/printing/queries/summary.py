@@ -36,7 +36,7 @@ from .waiting import UNKNOWN, coverage, queue_counts, signed_out_usages, stalled
         },
         "description": "How printing is going, by function (receipts, kitchen, bar, labels): its active printers, the "
         "one chosen in the settings, how many jobs wait and since when, how many a device has, how many failed, how "
-        "many are unknown (nobody knows whether they came out: a person prints them again or cancels them), how "
+        "many are unknown (nobody knows whether they printed: a person prints them again or cancels them), how "
         "many have waited a minute with no device on to print them, and whether the device set up for it lost its "
         "session because someone entered on another device and the plan covers no more devices at a time."
     },
