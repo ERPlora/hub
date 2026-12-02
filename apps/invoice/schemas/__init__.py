@@ -18,6 +18,8 @@ from . import (
     pdf as pdf,
     platform as platform,
     public as public,
+    quote_numbering as quote_numbering,
+    quotes as quotes,
     rectifying as rectifying,
     refunds as refunds,
     series as series,

@@ -24,6 +24,8 @@ from . import (
     platform_invoices as platform_invoices,
     documents as documents,
     fiscal_archive as fiscal_archive,
+    quotes as quotes,
+    quote_numbering as quote_numbering,
     overdue as overdue,
     ownership as ownership,
     platform_reading as platform_reading,

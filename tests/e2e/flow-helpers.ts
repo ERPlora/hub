@@ -31,6 +31,28 @@ export async function choose(page: Page, testid: string, text: string): Promise<
   await expect(popover).toHaveCount(0);
 }
 
+/** The editor of a new automation, read in `language`: its cookie set, the page opened and answering in it. */
+export async function newAutomationIn(page: Page, language: string): Promise<Locator> {
+  await page.context().addCookies([{ name: 'django_language', value: language, domain: new URL(A).hostname, path: '/' }]);
+  await page.goto(`${A}/flow/automations/new`);
+  await expect(page.locator('html')).toHaveAttribute('lang', new RegExp(`^${language}`));
+  return shown(page);
+}
+
+/** «Which data?» of the title of a task the automation creates when `event` happens (`happens`: the words of its kind
+ *  of start in the page's language), open on the page. */
+export async function whichDataOfATaskWhen(page: Page, happens: string, event: string): Promise<void> {
+  const editor = shown(page);
+  await editor.locator('[data-testid=flow-trigger-open]').click();
+  await choose(page, 'flow-trigger-kind', happens);
+  await editor.locator('[data-testid=flow-trigger-event] input').click();
+  await page.locator(`[data-testid="flow-trigger-event-option-${event}"]`).click();
+  await editor.locator('[data-testid=flow-editor-add-command]').click();
+  await editor.locator('[data-testid=flow-step-action-s1] input').click();
+  await page.locator('[data-testid="flow-step-action-s1-option-task.task.create"]').click();
+  await editor.locator('[data-testid=flow-step-param-s1-title-insert]').click();
+}
+
 /** Narrows the list `table` by picking `text` in its filter `filter`, behind the list's filters button. */
 export async function filterList(page: Page, table: string, filter: string, text: string): Promise<void> {
   await shown(page).locator(`[data-testid="${table}-filters-toggle"]`).click();

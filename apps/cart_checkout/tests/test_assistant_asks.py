@@ -186,11 +186,14 @@ NOT_EMPTYING = ("cart_checkout.cart.delete", "cart_checkout.item.remove")
 @HUB_DB  # the catalogue is of the apps on in the business (base.activation)
 @pytest.mark.parametrize("instead", NOT_EMPTYING)
 def test_the_reported_request_to_empty_a_cart_offers_emptying_it_before_deleting_it_or_a_line(catalog_of, instead):
+    """Emptying is offered, and ranks before each rival. Their order is measured on the whole ranking: another app's
+    tool that changes lines may take a rival's place among the ones a turn offers, and the search still finds it."""
     tools = catalog_of(Membership.Role.OWNER, "es")
-    offered = offered_to(tools, dict(REPORTED)["cart_checkout.cart.clear"])
-    assert "cart_checkout.cart.clear" in offered, offered
-    assert instead in offered, offered  # positive control: the rival is offered too, so their order is measured
-    assert offered.index("cart_checkout.cart.clear") < offered.index(instead), offered
+    phrase = dict(REPORTED)["cart_checkout.cart.clear"]
+    assert "cart_checkout.cart.clear" in offered_to(tools, phrase)
+    ranked = [op.name for op in shared.relevant(tools, [phrase], "es", **assistant.relevance.ranking(tools))]
+    assert instead in ranked, ranked  # positive control: the rival is ranked too, so their order is measured
+    assert ranked.index("cart_checkout.cart.clear") < ranked.index(instead), ranked
 
 
 #: The cart's reads that give a line's id (``cart_checkout.item.update`` and ``.item.remove`` take it, never a product).

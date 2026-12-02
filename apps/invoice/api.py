@@ -24,6 +24,8 @@ from apps.invoice.schemas.invoices import (
 from apps.invoice.schemas.issuer import IssuerIn
 from apps.invoice.schemas.numbering import AllocationsIn, GapsIn
 from apps.invoice.schemas.payment_details import PaymentDetailsIn
+from apps.invoice.schemas.quote_numbering import QuoteNumberingIn
+from apps.invoice.schemas.quotes import QuoteCreateIn, QuoteDecisionIn, QuoteListIn, QuoteRefIn, QuoteUpdateIn
 from apps.invoice.schemas.rectifying import FromRefundIn, FromVoidIn, RectificationPreviewIn, RectifyIn
 from apps.invoice.schemas.refunds import RefundGetIn
 from apps.invoice.schemas.series import SeriesCreateIn, SeriesListIn, SeriesPeekIn, SeriesUpdateIn
@@ -206,3 +208,46 @@ async def issuer_update(request, data: IssuerIn):
 @bind(router, "invoice.payment_details.update", "/invoice/payment_details")
 async def payment_details_update(request, data: PaymentDetailsIn):
     return await run_operation(request, services.payment_details.update_payment_details, data)
+
+
+# Quotes
+
+
+@bind(router, "invoice.quote.list", "/invoice/quotes")
+async def quote_list(request, params: Query[QuoteListIn]):
+    return await run_operation(request, queries.quotes.list_quotes, params)
+
+
+@bind(router, "invoice.quote.get", "/invoice/quotes/detail")
+async def quote_get(request, params: Query[QuoteRefIn]):
+    return await run_operation(request, queries.quotes.get_quote, params)
+
+
+@bind(router, "invoice.quote.create", "/invoice/quotes", status=201)
+async def quote_create(request, data: QuoteCreateIn):
+    return await run_operation(request, services.quotes.create_quote, data)
+
+
+@bind(router, "invoice.quote.update", "/invoice/quotes/update")
+async def quote_update(request, data: QuoteUpdateIn):
+    return await run_operation(request, services.quotes.update_quote, data)
+
+
+@bind(router, "invoice.quote.accept", "/invoice/quotes/accept")
+async def quote_accept(request, data: QuoteDecisionIn):
+    return await run_operation(request, services.quotes.accept_quote, data)
+
+
+@bind(router, "invoice.quote.reject", "/invoice/quotes/reject")
+async def quote_reject(request, data: QuoteDecisionIn):
+    return await run_operation(request, services.quotes.reject_quote, data)
+
+
+@bind(router, "invoice.quote_numbering.get", "/invoice/quote_numbering")
+async def quote_numbering_get(request):
+    return await run_operation(request, queries.quote_numbering.get_quote_numbering)
+
+
+@bind(router, "invoice.quote_numbering.update", "/invoice/quote_numbering")
+async def quote_numbering_update(request, data: QuoteNumberingIn):
+    return await run_operation(request, services.quote_numbering.update_quote_numbering, data)
