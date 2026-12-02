@@ -56,7 +56,6 @@ for (const size of SIZES) {
       expect(await answered(message)).toBe(true);
 
       await expect(arrivalCard(page)).toContainText(TITLE);
-      await snap(page, 'arrival', size.width, size.height);
       await bellSays(page, before + 1);
       expect(await answered(message), 'told again').toBe(false);
       const counter = await serverCounter(context, KEY);
