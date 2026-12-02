@@ -14,7 +14,7 @@ from pydantic import ValidationError
 from apps.sale.models.payment_methods import PaymentMethod
 from apps.sale.queries.payment_methods import find_method
 from apps.sale.schemas.checkout import ChargeLinesIn, CompleteIn, PaymentIn
-from apps.sale.services.charge_validation import tender_amounts
+from apps.sale.services.charge_validation import money_for_nothing, tender_amounts
 from base.assistant import card_order
 
 CHARGE = "sale.sale.complete"
@@ -55,9 +55,11 @@ def _cash(handed: list[tuple[int, int | None]]) -> list[dict]:
 
 def _paid(data: CompleteIn, total: int) -> list[dict]:
     """The tenders, each by its method and what it pays (``tender_amounts``); none sent is cash for the whole, as the
-    charge takes it. Tenders that do not add up go with the amounts sent: the charge refuses them. Then what was
-    handed over in cash, when a cash tender says it (``_cash``); with any other method, what is handed over is what
-    it pays."""
+    charge takes it, and none at all when there is nothing to pay. Tenders that do not add up go with the amounts sent:
+    the charge refuses them. Then what was handed over in cash, when a cash tender says it (``_cash``); with any other
+    method, what is handed over is what it pays."""
+    if total == 0 and not money_for_nothing(data.payments):
+        return []
     legs = data.payments or [PaymentIn(method="cash")]
     sent = [leg.amount for leg in legs]
     amounts = tender_amounts(sent, total) or sent
@@ -85,4 +87,4 @@ def summary(ctx: OperationContext, arguments: dict, fields: list[dict]) -> list[
         return fields
     total = _money("total", valued.total)
     charged = tuple(ChargeLinesIn.model_fields)
-    return card_order.put_first(fields, charged, total, *_paid(data, valued.total), dropped=SCREEN_ONLY)
+    return card_order.put_first(fields, charged, total, *_paid(data, valued.total), dropped=(*SCREEN_ONLY, "payments"))

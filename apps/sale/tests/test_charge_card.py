@@ -8,7 +8,7 @@ import pytest
 from live.assistant import NAMED
 from live.operations import get
 
-from apps.sale.tests.conftest import HUB_DB, ctx_for, run
+from apps.sale.tests.conftest import HUB_DB, ctx_for, pay_with, run, voucher
 from base import assistant
 
 pytestmark = HUB_DB
@@ -196,3 +196,37 @@ def test_the_yes_is_for_that_total(check, espresso):
     before = assistant.cards.fingerprint(drawn(arguments), [])
     run("sale.order.add_line", {"order_id": str(check.id), "product_id": str(espresso.id)})
     assert assistant.cards.fingerprint(drawn(arguments), []) != before
+
+
+@pytest.fixture
+def paid_with_a_voucher(haircut, lucia):
+    """Lucía's haircut, its line paid with a session of her voucher: the check comes to 0,00 € (SALE-F27)."""
+    opened = run("sale.order.open", {"service_lines": [{"service_id": str(haircut.id)}]})
+    return pay_with(opened, opened.lines[0].id, voucher(lucia, haircut))
+
+
+@pytest.mark.parametrize(
+    "payments", [None, [{"method": "cash"}], [{"method": "Efectivo", "tendered": 2000}]], ids=["none", "cash", "handed"]
+)
+def test_a_charge_a_voucher_pays_whole_says_its_total_and_no_tender(paid_with_a_voucher, lucia, payments):
+    """A voucher pays the whole check: the charge takes 0,00 € with no tender, and the card said «Pagos: Efectivo»."""
+    arguments = {"order_id": str(paid_with_a_voucher.id), "customer_id": str(lucia.id)}
+    shown = card_fields(arguments if payments is None else {**arguments, "payments": payments})
+    assert list(shown) == ["order_id", "total", "customer_id"]
+    assert (shown["total"]["kind"], shown["total"]["value"]) == ("money", 0)
+
+
+@pytest.mark.parametrize(
+    ("tender", "said"),
+    [
+        ({"method": "cash", "amount": 500}, {"method": "Efectivo", "amount": money(500)}),
+        ({"method": "card", "extra": 100, "extra_label": "Propina"}, {"method": "Tarjeta"}),
+    ],
+    ids=["an_amount", "something_added"],
+)
+def test_a_tender_with_money_for_a_charge_of_nothing_is_said_as_sent(paid_with_a_voucher, tender, said):
+    """Money sent for a check that comes to nothing does not add up: the card says it as sent, beside its total of
+    0,00 €, and the charge refuses it on its own."""
+    shown = card_fields({"order_id": str(paid_with_a_voucher.id), "payments": [tender]})
+    assert shown["total"]["value"] == 0
+    assert shown["payments"]["value"] == [said]
