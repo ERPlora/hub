@@ -27,6 +27,15 @@ export const MANAGER: SessionMe = withMenu('tip', { ...EMPLOYEE, permissions: [.
 /** Everything, the settings too. */
 export const OWNER: SessionMe = withMenu('tip', { ...MANAGER, permissions: [...MANAGER.permissions, 'tip.manage_settings'] });
 
+/** The sections of Tips whoever manages them has, as the screens' tab bar paints them. */
+export const MANAGER_TABS: [string, string][] = [
+  ['tips', 'Tips'],
+  ['split', 'Tip pooling'],
+  ['report', 'Report'],
+  ['settings', 'Settings'],
+  ['mine', 'My tips'],
+];
+
 export async function mountTip(component: Component, options: BusinessMountOptions = {}) {
   return mountInShell(component, options, {
     path: '/sale/pos',

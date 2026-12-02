@@ -1,4 +1,4 @@
-// The tips app's `routes.ts`: the list of tips, the report, the settings and my tips → their pages, behind a session, and nothing else
+// The tips app's `routes.ts`: the list of tips, the tip pooling, the report, the settings and my tips → their pages, behind a session, and nothing else
 // (main.ts reads the default export; menu, permissions and active apps come from the server).
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -11,6 +11,7 @@ import routes from './routes';
 // The pages, stubbed: this file checks which page each route loads and that it loads it on demand (their own tests
 // mount them).
 vi.mock('./pages/TipsPage.vue', () => ({ default: { name: 'TipsPage' } }));
+vi.mock('./pages/SplitPage.vue', () => ({ default: { name: 'SplitPage' } }));
 vi.mock('./pages/SettingsPage.vue', () => ({ default: { name: 'SettingsPage' } }));
 vi.mock('./pages/ReportPage.vue', () => ({ default: { name: 'ReportPage' } }));
 vi.mock('./pages/MyTipsPage.vue', () => ({ default: { name: 'MyTipsPage' } }));
@@ -23,9 +24,10 @@ async function load(r: RouteRecordRaw): Promise<RouteComponent> {
 }
 
 describe('tips routes.ts', () => {
-  it('maps the tips, the report, the settings and my tips, behind a session', () => {
+  it('maps the tips, the tip pooling, the report, the settings and my tips, behind a session', () => {
     expect(routes.map((r) => [r.path, r.meta?.auth])).toEqual([
       ['/tip/tips', true],
+      ['/tip/split', true],
       ['/tip/report', true],
       ['/tip/settings', true],
       ['/tip/mine', true],
@@ -35,9 +37,10 @@ describe('tips routes.ts', () => {
   it('loads each page on demand (one chunk per page), not at boot', async () => {
     for (const r of routes) expect(typeof r.component).toBe('function');
     expect(await load(routes[0])).toEqual({ name: 'TipsPage' });
-    expect(await load(routes[1])).toEqual({ name: 'ReportPage' });
-    expect(await load(routes[2])).toEqual({ name: 'SettingsPage' });
-    expect(await load(routes[3])).toEqual({ name: 'MyTipsPage' });
+    expect(await load(routes[1])).toEqual({ name: 'SplitPage' });
+    expect(await load(routes[2])).toEqual({ name: 'ReportPage' });
+    expect(await load(routes[3])).toEqual({ name: 'SettingsPage' });
+    expect(await load(routes[4])).toEqual({ name: 'MyTipsPage' });
   });
 
   it('imports types only: Vite hoists the eager glob of main.ts above the shell boot hooks', () => {
@@ -48,7 +51,7 @@ describe('tips routes.ts', () => {
   it('has a page for every path of its menu in apps.py', () => {
     const appsPy = readFileSync(join(HERE, '..', 'apps.py'), 'utf8');
     const paths = [...new Set([...appsPy.matchAll(/"(\/tip\/[a-z_]+)"/g)].map((m) => m[1]))];
-    expect(paths).toEqual(['/tip/tips', '/tip/report', '/tip/settings', '/tip/mine']);
+    expect(paths).toEqual(['/tip/tips', '/tip/split', '/tip/report', '/tip/settings', '/tip/mine']);
     for (const path of paths) expect(routes.some((r) => r.path === path), path).toBe(true);
   });
 });

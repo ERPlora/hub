@@ -75,7 +75,7 @@ describe('TipsPage: the list', () => {
     const s = await setup();
     const page = s.wrapper.findComponent(AppPage);
     expect([page.props('title'), page.props('tabsLabel')]).toEqual(['Tips', 'Tips sections']);
-    expect((page.props('tabs') as Array<{ to: string }>).map((tab) => tab.to)).toEqual(['/tip/tips', '/tip/report', '/tip/settings', '/tip/mine']);
+    expect((page.props('tabs') as Array<{ to: string }>).map((tab) => tab.to)).toEqual(['/tip/tips', '/tip/split', '/tip/report', '/tip/settings', '/tip/mine']);
   });
 
   it('follows today’s tips, 50 from the first, «Loading tips…» until the first result', async () => {
