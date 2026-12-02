@@ -1,9 +1,9 @@
 """What the card of a write says of a datum beyond its value, as the datum's screen says it: each datum as the write
-takes it (``as_taken``), never one of our ids, a value that means there is no limit (``NO_LIMIT``), a figure with
-decimals as the person's language writes it, a price with the unit it is for (``PER_UNIT``), a colour beside its
-swatch (``COLOUR``) and none for a value that stands for nothing said (``NOT_SAID``). The marks are declared on the
-datum's schema, as its other marks are (``base.schemas.assistant.no_limit``, ``per_unit``, ``colour`` and
-``not_said``)."""
+takes it (``as_taken``), never one of our ids nor the words of a record beside the id the write takes it by, a value
+that means there is no limit (``NO_LIMIT``), a figure with decimals as the person's language writes it, a price with
+the unit it is for (``PER_UNIT``), a colour beside its swatch (``COLOUR``) and none for a value that stands for nothing
+said (``NOT_SAID``). The marks are declared on the datum's schema, as its other marks are
+(``base.schemas.assistant.no_limit``, ``per_unit``, ``colour`` and ``not_said``)."""
 
 import re
 from decimal import Decimal, InvalidOperation
@@ -109,16 +109,34 @@ def _record_data(ctx: OperationContext, name: str, data: dict, wanted: set[str])
 
 def marked(op: Operation, fields: list[dict], data: dict, language: str) -> list[dict]:
     """The ``fields`` of the card of ``op`` as their screens say them: none that is one of our ids (a record the card
-    could not name), a value that means no limit in words and a price with its unit. ``data``: what the write takes."""
+    could not name) nor the words of a record the write takes by its id beside them, a value that means no limit in
+    words and a price with its unit. ``data``: what the write takes."""
     schema = shared.input_schema(op)
     props, defs = schema.get("properties", {}), schema.get("$defs", {})
+    beside_their_id = _said_beside_their_id(props, set(schema.get("required", [])), data)
     with translation.override(language):
         return [
             _said(field, prop, data, language)
             for field in fields
             if not (field["kind"] == "text" and shared.is_uuid(field["value"]))
+            and field["name"] not in beside_their_id
             and not _stands_for_nothing(field, prop := shared.resolved(props.get(field["name"], {}), defs))
         ]
+
+
+def _said_beside_their_id(props: dict, required: set[str], data: dict) -> set[str]:
+    """The data that say in words the record another datum of the write takes by its id — the one their ``name_of``
+    mark names, else ``<datum>_id`` —, when that id came: the write takes the record by it and leaves the words aside
+    (``find_customer(ctx, customer_id, customer)``), so the card names it once. Not words the write needs (required),
+    nor those it takes over the id, whose own mark leaves it unread beside them (``unless``)."""
+    left = set()
+    for name, prop in props.items():
+        of = prop.get(shared.NAME_OF) or f"{name}_id"
+        if of not in props or {name, of} & required or data.get(of) in (None, ""):
+            continue
+        if name not in (shared.refers_of(props[of]) or {}).get("unless", ()):
+            left.add(name)
+    return left
 
 
 def _stands_for_nothing(field: dict, prop: dict) -> bool:

@@ -62,21 +62,22 @@ def test_the_card_names_the_colour_of_a_zone_never_by_its_technical_name():
 
 @HUB_DB
 def test_the_card_names_the_table_a_check_goes_to_when_it_is_transferred(room):
-    """«Transferir 4 a…»: the table it goes to (by id or by number) and that table's zone."""
+    """«Transferir 4 a…»: the table it goes to (by id or by number, once: beside its id its number is left aside) and
+    that table's zone."""
     transfer = get("table.session.transfer")
     arguments = {"table": "4", "to_table_id": room["two"], "to_table": "7", "to_zone": "Terraza"}
     assert labels(assistant.cards.card(transfer, arguments, "es", ctx=ctx_for(language="es"))) == [
         "Mesa",
-        "Mesa de destino",
         "Mesa de destino",
         "Zona de destino",
     ]
     assert labels(assistant.cards.card(transfer, arguments, "en", ctx=ctx_for())) == [
         "Table",
         "Destination table",
-        "Destination table",
         "Destination zone",
     ]
+    by_number = {"table": "4", "to_table": "7", "to_zone": "Terraza"}
+    assert labels(assistant.cards.card(transfer, by_number, "es", ctx=ctx_for(language="es")))[1] == "Mesa de destino"
 
 
 @HUB_DB
@@ -87,12 +88,10 @@ def test_the_card_names_the_check_that_stays_when_two_tables_are_merged(room):
     assert labels(assistant.cards.card(merge, arguments, "es", ctx=ctx_for(language="es"))) == [
         "Cuenta de destino",
         "Mesa de destino",
-        "Mesa de destino",
         "Zona de destino",
     ]
     assert labels(assistant.cards.card(merge, arguments, "en", ctx=ctx_for())) == [
         "Into check",
-        "Destination table",
         "Destination table",
         "Destination zone",
     ]

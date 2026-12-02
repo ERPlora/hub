@@ -143,7 +143,8 @@ def test_a_record_named_by_its_id_never_reaches_the_card_by_it(language):
         assert not AN_ID.search(json.dumps(assistant.cards.card(get(name), arguments, language))), name
     shown = values(assistant.cards.card(get("appointment.appointment.create"), BOOKING, language))
     assert "customer_id" not in shown and "staff_id" not in shown
-    assert shown["customer"] == "Ana López"
+    # Nor by the words beside her id, which the booking leaves aside (hub#2948): only her card, read as a person, names her.
+    assert "customer" not in shown
     # Its service left out (nobody at hand reads it): the screen counts it among the more, never by its id (hub#835).
     assert shown["services"] == [{}]
 

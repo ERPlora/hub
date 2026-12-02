@@ -47,12 +47,12 @@ def test_no_datum_of_a_write_of_customer_reaches_a_spanish_card_by_its_technical
 
 def test_the_card_names_the_duplicate_card_merged_into_the_one_that_stays(named):
     """«Fusionar con…»: the card that stays is the customer, the one picked is the duplicate the merge screen asks for
-    («Buscar la ficha duplicada»), by its id or by its name."""
+    («Buscar la ficha duplicada»), by its id or by its name: once, since beside its id the merge leaves its name aside."""
     merge = get("customer.customer.merge")
     assert labels(assistant.cards.card(merge, {"absorbed": "x"}, "es")) == ["Ficha duplicada"]
     arguments = {"customer": "Ana", "absorbed_id": "x", "absorbed": "Ana López"}
-    assert labels(assistant.cards.card(merge, arguments, "es")) == ["Cliente", "Ficha duplicada", "Ficha duplicada"]
-    assert labels(assistant.cards.card(merge, arguments, "en")) == ["Customer", "Duplicate customer", "Duplicate customer"]
+    assert labels(assistant.cards.card(merge, arguments, "es")) == ["Cliente", "Ficha duplicada"]
+    assert labels(assistant.cards.card(merge, arguments, "en")) == ["Customer", "Duplicate customer"]
 
 
 def test_the_card_names_the_groups_and_tags_of_a_card_as_its_membership_sheet():
