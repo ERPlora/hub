@@ -10,7 +10,7 @@ import { askForACard, leave, openPanelInSpanish, signedInWith } from './assistan
 import { A, api } from './helpers';
 import { post } from './pricing-helpers';
 import { panelSpec } from './provider-helpers';
-import { photo, type Site } from './website-helpers';
+import { photo, type Site, siteAsFound } from './website-helpers';
 
 panelSpec();
 
@@ -73,12 +73,7 @@ test('BASE-F97 — in Spanish the card says what the write does not send, as eac
   const save = { template: found.data.template, theme: found.data.theme, content: byId };
   await askForACard(page, `E2E-ASK website__site__save ${JSON.stringify(save)}`);
   await seenAtEachSize(page, literally('Página web: Contenido: Reseñas de Google'), 'website-sections');
-  const restored = await api<Site>(context, A, 'POST', '/website/site', {
-    template: found.data.template,
-    theme: found.data.theme,
-    content: found.data.content,
-  });
-  expect(restored.status, JSON.stringify(restored.data)).toBe(200);
+  await siteAsFound(context, found.data);
 
   await leave(context, turnedOn);
 });
