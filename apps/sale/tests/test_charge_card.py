@@ -138,6 +138,21 @@ def test_what_was_handed_over_with_a_card_says_nothing(check):
     assert ("tendered_total" in shown, "change_total" in shown) == (False, False)
 
 
+def test_a_method_the_charge_does_not_find_gives_no_change(check):
+    """Words that are no method of the business: the charge refuses them, and the card takes nothing as cash."""
+    shown = card_fields({"order_id": str(check.id), "payments": [{"method": "trueque", "tendered": 2000}]})
+    assert shown["payments"]["value"][0]["method"] == "trueque"
+    assert ("tendered_total" in shown, "change_total" in shown) == (False, False)
+
+
+def test_cash_whose_part_cannot_be_told_says_what_was_handed_over_and_no_change(check):
+    """Two tenders without an amount do not add up: what the cash pays is not known, so no change comes out of it."""
+    payments = [{"method": "card"}, {"method": "cash", "tendered": 2000}]
+    shown = card_fields({"order_id": str(check.id), "payments": payments})
+    assert shown["tendered_total"]["value"] == 2000
+    assert "change_total" not in shown
+
+
 def test_a_tender_by_its_id_is_said_by_its_name(espresso):
     card = next(row for row in run("sale.payment_method.list", {}).rows if row.type == "card")
     shown = card_fields({"lines": [{"product_id": str(espresso.id)}], "payments": [{"method_id": str(card.id)}]})
