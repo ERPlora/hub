@@ -32,9 +32,5 @@ class Migration(migrations.Migration):
             name='invoice',
             field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.CASCADE, related_name='emails', to='invoice.invoice', verbose_name='invoice'),
         ),
-        migrations.AddConstraint(
-            model_name='invoiceemail',
-            constraint=models.CheckConstraint(condition=models.Q(models.Q(('invoice__isnull', False), ('quote__isnull', True)), models.Q(('invoice__isnull', True), ('quote__isnull', False)), _connector='OR'), name='invoice_email_of_one_document'),
-        ),
         migrations.RunPython(migrations.RunPython.noop, drop_quote_emails),
     ]

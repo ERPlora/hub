@@ -53,12 +53,6 @@ class InvoiceEmail(UUIDModel):
         verbose_name = _("email of an invoice")
         verbose_name_plural = _("emails of invoices")
         ordering = ["-requested_at", "-id"]
-        constraints = [
-            models.CheckConstraint(
-                condition=Q(invoice__isnull=False, quote__isnull=True) | Q(invoice__isnull=True, quote__isnull=False),
-                name="invoice_email_of_one_document",
-            ),
-        ]
         indexes = [
             # What the worker looks for every few minutes.
             models.Index(
