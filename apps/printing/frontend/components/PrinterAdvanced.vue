@@ -10,7 +10,7 @@ export type PrinterProfile = Pick<PrinterOut, 'print_mode' | 'graphic_command' |
 // profile is folded away here: when it is needed, the lettered test of a saved printer (to whoever may print) and the
 // profile's own fields. A refusal of one of those fields unfolds it, so it is seen.
 import { useSession } from '@erplora/ui/shell';
-import { IonAccordion, IonAccordionGroup, IonCol, IonGrid, IonInput, IonItem, IonLabel, IonNote, IonRow, IonSelect, IonSelectOption } from '@ionic/vue';
+import { IonAccordion, IonAccordionGroup, IonGrid, IonInput, IonItem, IonLabel, IonNote, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, shallowRef, watch } from 'vue';
 
 import { useT } from '../composables/useT';
@@ -88,86 +88,72 @@ function typeCodeTable(typed: string): void {
       >
         <ion-label>{{ $t('printing.modal.advanced') }}</ion-label>
       </ion-item>
+      <!-- Ionic's grid as a plain block: one field a row, as in the rest of the window. -->
       <ion-grid
         slot="content"
         class="ion-no-padding ion-padding-top"
       >
-        <ion-row>
-          <ion-col size="12">
-            <ion-note
-              class="ion-display-block"
-              data-testid="printing-printer-advanced-hint"
-            >
-              {{ $t('printing.modal.advancedHint') }}
-            </ion-note>
-          </ion-col>
-          <ion-col
-            v-if="canPrint"
-            size="12"
+        <ion-note
+          class="ion-display-block ion-margin-bottom"
+          data-testid="printing-printer-advanced-hint"
+        >
+          {{ $t('printing.modal.advancedHint') }}
+        </ion-note>
+        <template v-if="canPrint">
+          <EncodingProbe
+            v-if="printer"
+            class="ion-margin-bottom"
+            :printer="printer"
+            @chosen="emit('chosen', $event)"
+          />
+          <ion-note
+            v-else
+            class="ion-display-block ion-margin-bottom"
+            data-testid="printing-printer-save-first"
           >
-            <EncodingProbe
-              v-if="printer"
-              :printer="printer"
-              @chosen="emit('chosen', $event)"
-            />
-            <ion-note
-              v-else
-              class="ion-display-block"
-              data-testid="printing-printer-save-first"
-            >
-              {{ $t('printing.modal.probe.saveFirst') }}
-            </ion-note>
-          </ion-col>
-          <ion-col
-            v-for="choice in CHOICES"
-            :key="choice.field"
-            size="12"
-            size-sm="6"
+            {{ $t('printing.modal.probe.saveFirst') }}
+          </ion-note>
+        </template>
+        <ion-select
+          v-for="choice in CHOICES"
+          :key="choice.field"
+          class="ion-margin-bottom"
+          :data-testid="`printing-printer-${choice.testid}`"
+          :name="choice.field"
+          :label="t(choice.label)"
+          label-placement="stacked"
+          fill="outline"
+          mode="md"
+          interface="popover"
+          :value="profile[choice.field]"
+          :error-text="fieldErrors[choice.field]"
+          :class="invalid(choice.field)"
+          @ion-change="choose(choice.field, String($event.detail.value))"
+        >
+          <ion-select-option
+            v-for="option in choice.options"
+            :key="option"
+            :value="option"
           >
-            <ion-select
-              :data-testid="`printing-printer-${choice.testid}`"
-              :name="choice.field"
-              :label="t(choice.label)"
-              label-placement="stacked"
-              fill="outline"
-              mode="md"
-              interface="popover"
-              :value="profile[choice.field]"
-              :error-text="fieldErrors[choice.field]"
-              :class="invalid(choice.field)"
-              @ion-change="choose(choice.field, String($event.detail.value))"
-            >
-              <ion-select-option
-                v-for="option in choice.options"
-                :key="option"
-                :value="option"
-              >
-                {{ $t(`${choice.option}.${option}`) }}
-              </ion-select-option>
-            </ion-select>
-          </ion-col>
-          <ion-col
-            size="12"
-            size-sm="6"
-          >
-            <ion-input
-              data-testid="printing-printer-code-table"
-              name="code_table"
-              type="number"
-              inputmode="numeric"
-              :min="0"
-              :max="255"
-              :label="$t('printing.modal.codeTable')"
-              label-placement="stacked"
-              fill="outline"
-              mode="md"
-              :value="profile.code_table === null ? '' : String(profile.code_table)"
-              :error-text="fieldErrors.code_table"
-              :class="invalid('code_table')"
-              @ion-input="typeCodeTable(String($event.detail.value ?? ''))"
-            />
-          </ion-col>
-        </ion-row>
+            {{ $t(`${choice.option}.${option}`) }}
+          </ion-select-option>
+        </ion-select>
+        <ion-input
+          data-testid="printing-printer-code-table"
+          name="code_table"
+          type="number"
+          inputmode="numeric"
+          :min="0"
+          :max="255"
+          :label="$t('printing.modal.codeTable')"
+          label-placement="stacked"
+          fill="outline"
+          mode="md"
+          :value="profile.code_table === null ? '' : String(profile.code_table)"
+          :error-text="fieldErrors.code_table"
+          :class="invalid('code_table')"
+          @ion-input="typeCodeTable(String($event.detail.value ?? ''))"
+        />
       </ion-grid>
     </ion-accordion>
   </ion-accordion-group>
