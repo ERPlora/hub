@@ -294,20 +294,14 @@ async function change(kind: 'enable' | 'disable' | 'retry', app: AppRow): Promis
   }
 }
 
-/** Why the server said no, from its code: the limit (the notice), another app needs it, the app's own reason. */
+/** Why the server said no, from its code: the limit (the notice); another app needs it, or the app's own reason, in the
+ * server's words, which name every app, also one this list does not show. */
 function refused(error: ApiError | undefined, app: AppRow): void {
   if (error?.code === 'base.app_limit_reached') {
     limitHit.value = Number(error.details.max_apps) || data.value?.max_apps || 0;
     return;
   }
-  if (error?.code === 'base.app_required') {
-    const ids = Array.isArray(error.details.required_by) ? (error.details.required_by as string[]) : [];
-    const named = offFirst({ ...app, required_by: ids }, apps.value);
-    const names = named.length ? named : ids.map((id) => apps.value.find((row) => row.id === id)?.name ?? id);
-    refusal.value = t('base.appsPage.offFirst', { apps: listOf(names) });
-    return;
-  }
-  if (error?.code === 'base.app_vetoed') {
+  if (error?.code === 'base.app_required' || error?.code === 'base.app_vetoed') {
     refusal.value = error.message;
     return;
   }

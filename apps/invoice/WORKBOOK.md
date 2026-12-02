@@ -1643,8 +1643,8 @@ permisos, hacer presupuestos y emitir (`invoice.add_quote` e `invoice.add_invoic
   `--execute` para ver lo que hará). Su emisor es solo el de su BD: ningún otro negocio lo ve. Una fila que ya existe
   nunca se hace otra vez, se llame como se llame, y solo `--rename` le pone el nombre `PLATFORM_HUB_SLUG` (los pasos, en
   el `README.md` del Hub, «Registro de hubs y `/internal`»).
-- **Las apps del hub de plataforma**: empieza con todas encendidas y su propietario apaga en Apps las que no usa, como
-  cualquier negocio; Facturación, VeriFactu y lo que necesitan siguen siempre encendidas y no se pueden desactivar, así
+- **Las apps del hub de plataforma**: empieza con todas las de la tienda encendidas y su propietario apaga en Apps las
+  que no usa, como cualquier negocio; Facturación, VeriFactu y lo que necesitan siguen siempre encendidas y no se pueden desactivar, así
   que las facturas de ERPlora se emiten siempre (`base.activation.platform_states`; test
   `tests/test_platform_apps_chosen.py`).
 
