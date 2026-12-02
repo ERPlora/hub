@@ -1,24 +1,15 @@
 // The IRPF withholding in «New manual invoice» (INVOICE-F03): none unless one is chosen, never on a ticket.
 import { describe, expect, it } from 'vitest';
 
-import { CREATED, setup } from '../__tests__/invoice-create';
+import { readyToIssue, setup } from '../__tests__/invoice-create';
 import { click, ionValue } from '../__tests__/mount-invoice';
 
 describe('InvoiceCreateModal: the IRPF withholding', () => {
   type Select = HTMLElement & { value: unknown; errorText?: string };
   async function invoiceReady() {
-    const s = await setup();
-    await s.choose('FACT', 'F1');
-    await s.recipient();
-    await s.line('Course', '100');
+    const s = await readyToIssue();
     const withholding = () => s.inDoc('invoice-create-withholding') as Select | null;
-    /** What the window sends. */
-    async function sent() {
-      s.answer(201, CREATED);
-      await click(s.submit());
-      return s.sent().at(-1)?.body as { withholding_rate?: number };
-    }
-    return { ...s, withholding, sent };
+    return { ...s, withholding };
   }
 
   it('starts without one, and the server is not told', async () => {

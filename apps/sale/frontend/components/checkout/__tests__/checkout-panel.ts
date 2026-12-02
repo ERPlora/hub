@@ -69,7 +69,7 @@ export const CUSTOMER: CustomerSnapshot = {
   customer_country: 'ES',
 };
 
-export const SALE = { id: 's1', number: '20261014-0001', total: 4250, already: false } as SaleOut;
+export const SALE = { id: 's1', number: '20261014-0001', total: 4250, already: false, payments: [{ position: 1, method_id: 'm-card' }] } as SaleOut;
 
 export const BLANK_RECIPIENT = { customer_name: '', customer_tax_id: '', customer_address: '', customer_country: '', customer_id_type: '' };
 

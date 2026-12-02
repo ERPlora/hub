@@ -11,7 +11,7 @@ from live.errors import Conflict
 from live.operations import atomic, operation
 from live.outbox import record_event
 
-from apps.sale import events
+from apps.sale import assistant_lines, events
 from apps.sale.models.numbering import SaleCounter, sale_number
 from apps.sale.models.orders import Order, OrderLine
 from apps.sale.models.payments import SalePayment
@@ -378,6 +378,7 @@ def _complete(ctx: OperationContext, data: CompleteIn, *, over_limit: bool) -> d
             ),
         },
         "summary": charge_card.summary,
+        "items": assistant_lines.CHECK_LINES,
     },
 )
 def complete(ctx: OperationContext, data: CompleteIn) -> dict:
@@ -407,6 +408,7 @@ def complete(ctx: OperationContext, data: CompleteIn) -> dict:
             ),
         },
         "summary": charge_card.summary,
+        "items": assistant_lines.CHECK_LINES,
     },
 )
 def complete_over_limit(ctx: OperationContext, data: CompleteIn) -> dict:

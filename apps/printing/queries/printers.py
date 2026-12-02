@@ -217,7 +217,7 @@ def get_printer(ctx: OperationContext, params: PrinterRefIn) -> dict:
             ),
         },
         "description": "How a printer is doing, by its name or id: its state, how many of its jobs wait and since when, "
-        "how many a device has, how many failed and how many are unknown (nobody knows whether they came out), when it "
+        "how many a device has, how many failed and how many are unknown (nobody knows whether they printed), when it "
         "last printed, its last error and whether it is the printer of its function. «Is the kitchen printer working?»"
     },
 )

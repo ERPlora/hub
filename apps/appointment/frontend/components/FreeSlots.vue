@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The free times of the booking panel, in one tab per span the professional works that day. Live: a booking
 // elsewhere takes its time away at once. The parent mounts it only once there is something to ask.
-import { InlineFeedback } from '@erplora/ui/components';
+import { ChoiceButton, InlineFeedback } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
 import { IonButton, IonLabel, IonSegment, IonSegmentButton, IonSkeletonText, IonSpinner } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -10,7 +10,6 @@ import { useLocale, useT } from '../composables/useT';
 import { formatDayMonth, formatTime, timeOf } from '../lib/clock';
 import { defaultWindow, groupByWindow, type WindowGroup } from '../lib/free-times';
 import type { SlotsIn } from '../operations/availability';
-import ChoiceButton from './ChoiceButton.vue';
 
 const props = defineProps<{
   date: string;

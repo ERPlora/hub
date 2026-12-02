@@ -4,10 +4,12 @@ table and its code that a regeneration answers with too; and the table's page, w
 The tables are Tables' own, read by its operations' names (``base.operations.call``) with the permission of whoever
 asks: whoever may not see the tables does not see their codes either.
 
+The orders waiting for the staff are this app's own; their tables are read from Tables as the codes' are.
+
 The page's reads (``online_order.public``, the one permission base's public door holds) name the table by its code and
 read the other apps with ``menu_reader(ctx)``: the same context able to read the table and the menu, and nothing that
 changes anything. A code that is no table's (regenerated, of a deleted table) is refused alike, saying nothing of the
-business.
+business. The orders a phone sent are read by their ids, and only those of the code's table.
 """
 
 from dataclasses import replace
@@ -19,14 +21,22 @@ from live.context import OperationContext
 from live.errors import NotFound
 from live.operations import INTERNAL, operation
 
-from apps.online_order.models import TableCode
+from apps.online_order.models import Order, TableCode
 from apps.online_order.schemas import (
+    OrderListIn,
+    OrderOut,
+    OrderRefIn,
     PublicCodeIn,
     PublicMenuOut,
     PublicOptionsIn,
     PublicOptionsOut,
+    PublicOrdersIn,
+    PublicOrdersOut,
     TableCodeListIn,
     TableCodePage,
+    WaitingCountIn,
+    WaitingCountOut,
+    WaitingOrderPage,
 )
 from base.apps_on import active_apps
 from base.catalog_groups import every_row, product_groups
@@ -41,6 +51,8 @@ MENU_READS = frozenset(
 QR_NOT_ACTIVE = _("This QR is no longer active; ask the staff for help.")
 QR_NOT_ACTIVE_CODE = "online_order.qr_not_active"
 NOT_ON_MENU = _("This dish is not on the menu.")
+ORDER_NOT_FOUND = _("This order does not exist.")
+DELETED_TABLE = _("Deleted table")
 #: The most menus a page of ``combo.combo.for_sale`` gives.
 COMBO_PAGE = 50
 
@@ -211,3 +223,132 @@ def public_options(ctx: OperationContext, data: PublicOptionsIn) -> dict:
             for group in groups
         ],
     }
+
+
+def _waiting_line(line) -> dict:
+    if line.combo_id:
+        picks = [f"{pick['quantity']}× {pick['name']}" if pick["quantity"] > 1 else pick["name"] for pick in line.picks]
+    else:
+        picks = [pick["name"] for pick in line.picks]
+    return {"name": line.name, "quantity": line.quantity, "picks": picks, "notes": line.notes}
+
+
+@operation(
+    "online_order.public.orders",
+    kind="query",
+    permission=PUBLIC,
+    input=PublicOrdersIn,
+    output=PublicOrdersOut,
+    ai=INTERNAL,
+)
+def public_orders(ctx: OperationContext, data: PublicOrdersIn) -> dict:
+    table = table_of(menu_reader(ctx), data.code)
+    sent = Order.objects.filter(table_id=table.id, pk__in=data.ids).prefetch_related("lines")
+    return {
+        "orders": [
+            {
+                "id": order.id,
+                "status": order.status,
+                "lines": [_waiting_line(line) for line in order.lines.all()],
+                "total": order.total,
+                "created_at": order.created_at,
+            }
+            for order in sent.order_by("-created_at", "-id")
+        ]
+    }
+
+
+def _tables(ctx: OperationContext, table_ids: set) -> dict:
+    """The tables of ``table_ids`` as Tables answers them, by id; a deleted one is left out."""
+    found = {}
+    for table_id in table_ids:
+        try:
+            found[table_id] = call(ctx, "table.table.get", {"id": table_id})
+        except NotFound:
+            continue
+    return found
+
+
+def _waiting_row(order: Order, table) -> dict:
+    return {
+        "id": order.id,
+        "table_id": order.table_id,
+        "table": table.label if table else None,
+        "number": table.number if table else None,
+        "zone_name": table.zone_name if table else None,
+        "lines": [_waiting_line(line) for line in order.lines.all()],
+        "total": order.total,
+        "created_at": order.created_at,
+    }
+
+
+def waiting_orders():
+    """The orders the staff has yet to accept or reject, oldest first."""
+    return Order.objects.filter(status=Order.Status.PENDING).order_by("created_at", "id")
+
+
+@operation(
+    "online_order.order.list",
+    kind="query",
+    permission="online_order.view_order",
+    input=OrderListIn,
+    output=WaitingOrderPage,
+    expose_api=True,
+    ai={
+        # Neither «order» nor «pedido» in its words: a question of Staff's or Sales' about their own («he pedido»,
+        # «cuentas») brought it before theirs.
+        "description": "Lists what the tables' customers sent from their phones that still waits for the staff, oldest "
+        "first: the table, the dishes and the total of each. A page at a time.",
+        "asks": {
+            "en": (
+                "what have the tables sent from their phones that is still waiting?",
+                "what did table 4 send from the phone?",
+            ),
+            "es": (
+                "¿qué han mandado las mesas desde el móvil que sigue esperando?",
+                "¿qué ha mandado la mesa 4 desde el móvil?",
+            ),
+        },
+    },
+)
+def list_orders(ctx: OperationContext, params: OrderListIn) -> dict:
+    waiting = waiting_orders()
+    page = list(waiting.prefetch_related("lines")[params.offset : params.offset + params.limit])
+    tables = _tables(ctx, {order.table_id for order in page})
+    return {
+        "rows": [_waiting_row(order, tables.get(order.table_id)) for order in page],
+        "total": waiting.count(),
+        "limit": params.limit,
+        "offset": params.offset,
+    }
+
+
+@operation(
+    "online_order.order.count_pending",
+    kind="query",
+    permission="online_order.view_order",
+    input=WaitingCountIn,
+    output=WaitingCountOut,
+    expose_api=True,
+    # The bell's counter.
+    ai=INTERNAL,
+)
+def count_pending(ctx: OperationContext, data: WaitingCountIn) -> dict:
+    return {"count": waiting_orders().count()}
+
+
+@operation(
+    "online_order.order.get",
+    kind="query",
+    permission="online_order.view_order",
+    input=OrderRefIn,
+    output=OrderOut,
+    # What names an order on the assistant's card; the list is what answers a person.
+    ai=INTERNAL,
+)
+def get_order(ctx: OperationContext, data: OrderRefIn) -> dict:
+    order = Order.objects.prefetch_related("lines").filter(pk=data.id).first()
+    if order is None:
+        raise NotFound(str(ORDER_NOT_FOUND), code="online_order.order_not_found")
+    table = _tables(ctx, {order.table_id}).get(order.table_id)
+    return {**_waiting_row(order, table), "label": table.label if table else str(DELETED_TABLE), "status": order.status}

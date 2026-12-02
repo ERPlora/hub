@@ -72,7 +72,7 @@ class HostJobOut(Schema):
     open_drawer: bool = Field(description="Open the drawer after printing.")
     attempts: int = Field(description="Times it has been handed out, this one included.")
     leased_until: datetime = Field(
-        description="When the device's time to answer runs out: past it, nobody knows whether it came out and the job "
+        description="When the device's time to answer runs out: past it, nobody knows whether it printed and the job "
         "is left unknown, for a person to print it again or discard it."
     )
 
@@ -98,7 +98,7 @@ class JobFailIn(Closed):
         "not_sent",
         title=gettext_noop("What reached the printer"),
         description="not_sent: nothing reached the printer, the job goes back to the queue. unknown: part of it was "
-        "written before the printer cut off, nobody knows whether it came out and it is left for a person.",
+        "written before the printer cut off, nobody knows whether it printed and it is left for a person.",
     )
 
 

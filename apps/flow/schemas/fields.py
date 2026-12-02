@@ -68,6 +68,8 @@ Time = Annotated[str, StringConstraints(pattern=r"^([01][0-9]|2[0-3]):[0-5][0-9]
 
 #: How the Automations list names how an automation starts (the assistant's card names each datum by its title).
 STARTS_WITH = gettext_noop("Starts with")
+#: The name of an automation without one.
+UNTITLED = _("Untitled automation")
 
 #: The marks of the ids of the records a write names (``names``): the read that names each one, and by what.
 AN_AUTOMATION = names("flow.flow.detail")

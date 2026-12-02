@@ -2157,6 +2157,9 @@ Pasos:
   2. Debajo sale un campo: «Ponle el nombre del sitio: Barra, Cocina, Portátil del despacho» (hasta 60
      caracteres).
   3. Escribe y pulsa «Guardar» (o «Dejarlo» para cerrar). La fila pasa a titularse con ese nombre.
+  4. Desde el asistente («ponle Barra a este aparato»), la tarjeta dice qué dispositivo: por su nombre o, sin nombre,
+     por lo que es; si además es el que se está usando, lo dice como la lista («Chrome · Linux · El que estás
+     usando»), porque varios sin nombre se llaman igual.
 Entra: el nombre.
 Sale: el nombre del dispositivo, el único dato de la fila que decide el negocio.
 Si falla: «No se pudo cambiar el nombre. Comprueba la conexión e inténtalo de nuevo.» o «Ese nombre es demasiado
@@ -2357,7 +2360,7 @@ Implicados: BASE-F81, BASE-F83
 
 ### BASE-F78 Retirar el PIN a una persona
 Estado: hecho
-Actor: propietario, administrador
+Actor: propietario, administrador, asistente
 Pantalla: Ficha de una persona
 Pasos:
   1. En **Empleados › Personal**, toca a la persona: se abre su ficha.
@@ -2366,6 +2369,10 @@ Pasos:
      sigue entrando.». Confirma con «Retirar el PIN».
   4. Sale «PIN retirado.» y la ficha dice «Sin PIN: lo elige la propia persona en «Mi perfil» o la primera vez que
      entra en una caja.».
+  5. Por el asistente («quítale el PIN a Ana, que se le ha olvidado»): la tarjeta dice lo que se retira, con las
+     palabras del botón, y nombra a la persona una sola vez, con su correo en «Lo que va a pasar» («Retirar el PIN en
+     Empleados. Revisa cada dato antes de seguir.» · «Correo: ana@…» · «Persona: Ana»). Se confirma escribiendo
+     CONFIRMAR.
 Entra: la persona.
 Sale: la persona sin PIN: desaparece de las caras de las cajas al momento. Evento `base.person.pin_removed`.
 Si falla: «No se pudo retirar el PIN.»; el acceso del propietario solo lo cambia el propietario: «Solo el
@@ -2993,7 +3000,9 @@ Pasos:
      app quiere decir sin límite sale «Máximo de elecciones: Sin límite», nunca «0» (igual los días de antelación de
      una reserva y el descuento máximo sin un responsable, cuyo 100 % es sin límite); un precio que no es por unidad
      dice para qué unidad es, como lo escribe el TPV: «Precio por kg: 45,00 €», «Precio por 100 g: 2,50 €» (y el
-     coste, por la unidad del producto); un número que su pantalla nombra sale por ese nombre: el día en que empieza la
+     coste, por la unidad del producto), también al cambiar solo el precio, con la unidad que ya tiene el producto
+     («Precio por kg: 50,00 €»); la carpeta principal de Archivos, adonde va lo que se mueve sin decir carpeta, por el
+     nombre que le da el diálogo «Mover a…» («Mover a: Archivos»), nunca sin decir adónde; un número que su pantalla nombra sale por ese nombre: el día en que empieza la
      semana, «Lunes», nunca «1», y la sugerencia que sale marcada en Propinas, «Sugerencia 1» o «Sin propina», nunca
      «1» o «0»; uno que no dice nada no sale (unos comensales a 0, que son sin decir), y un color sale con su código y
      su muestra al lado, como en su formulario («Color: #800080 ●»). Un texto que es un código interno de un registro
@@ -3048,7 +3057,15 @@ Pasos:
      elegido y el plato del menú en que va («Platos: Ensalada mixta · Primeros, Lubina a la plancha · Segundos»), una línea de una venta con su nota, su
      sección o su nombre, una forma de pago por su nombre y su referencia, y los botones de una plantilla de WhatsApp
      por su tipo, como lo llama su ficha, y lo que dicen («Botones: Respuesta rápida · Sí, Llamada · Llamar ·
-     +34910000000»); los campos
+     +34910000000»); una lista cuyas líneas llevan sus propios ajustes, cada línea con las palabras de la pantalla de
+     su app: las sugerencias de propina de cada forma de pago, como Propinas › Ajustes («Tarjeta: 5 %, 10 %, 2,00 €»),
+     los pasos de una automatización que se crea o se cambia, como su editor («Pasos: Total mayor o igual que 10000,
+     Crear una tarea»), los tramos de un descuento por cantidad, como la tabla de Reglas de descuento («Tramos: 10+:
+     5 %, 20+: 7,5 %»), las reglas fiscales que se crean de golpe, como las nombra la lista de Reglas y con lo que
+     cambia su sentido («Restauración — comida · España (ES-CN) · 0 % · IGIC (Canarias) · Exenta · Causa de exención:
+     E1»), y las líneas de una cuenta que se abre o se cobra, como las pinta la cuenta: con sus suplementos, los platos
+     de su menú y si es una invitación y por qué («Hamburguesa (Queso, Bacon) · 2», «Menú del día · Lentejas, 2× Café
+     (Leche de avena)», «Tarta · Invitación: Cumpleaños»); los campos
      personalizados de una ficha, cada uno por su nombre y su valor como lo enseña la ficha: un sí o un no en el idioma
      de la persona, una fecha como se escribe en él y un campo que se vacía, con una raya («Campos personalizados:
      Preferencia de mesa · Terraza, VIP · Sí»; «VIP · —»); los días especiales que se cargan de golpe, por su fecha y
@@ -3059,8 +3076,11 @@ Pasos:
      un cobro,
      por su total y cómo se paga, como el botón de la hoja **Cobro**: el total, tal como lo calcula el TPV para quien
      pregunta («Total: 12,50 €»), y cada forma de pago con lo que paga («Pagos: Efectivo · 12,50 €»; la que va sin
-     importe paga lo que dejan las otras y, si no se dice ninguna, todo en efectivo, como cobra la acción), nunca
-     «1 elemento» ni la versión de la cuenta, que solo usa la hoja **Cobro**; unos pagos que no suman el total salen
+     importe paga lo que dejan las otras y, si no se dice ninguna, todo en efectivo, como cobra la acción; si no queda
+     nada que pagar porque los bonos o las invitaciones lo pagan todo, ninguna: «Total: 0,00 €» sin «Pagos») y, en
+     efectivo, lo entregado y el cambio, como la hoja **Cobro** («Entregado: 70,00 € · Cambio: 9,20 €»; si lo entregado
+     no llega a lo que paga, sin cambio, y la acción lo rechaza), nunca «1 elemento» ni la versión de la cuenta, que
+     solo usa la hoja **Cobro**; unos pagos que no suman el total salen
      tal como se dijeron, junto al total, y si el total no se puede calcular (la cuenta ya no está o quien pregunta no
      puede verla) no se inventa: en los dos casos la acción lo rechaza al ejecutarse; y un dato
      que agrupa otros, como la plantilla de un WhatsApp, por sus
@@ -3089,7 +3109,9 @@ Pasos:
      entrada o salida de efectivo «Registrar movimiento en Caja», como sus pantallas, nunca «Añadir»; y la prueba en
      vivo de VeriFactu, como sus botones, «Probar la conexión en VeriFactu» y «Crear factura de prueba en VeriFactu»,
      nunca «Ejecutar» ni «Crear». Una acción que no lleva ningún dato que enseñar dice solo su acción y su app, acabada
-     en punto y sin dos puntos vacíos detrás: «Probar la conexión en VeriFactu.».
+     en punto y sin dos puntos vacíos detrás: «Probar la conexión en VeriFactu.». Lo que se abre o se crea sin decir
+     nada de ello sale como lo llama su pantalla, para que se sepa qué es: «Abrir en Ventas / TPV: Cuenta nueva, vacía y
+     sin mesa ni título», «Crear en Mesas: Nueva mesa».
   3. «Ejecutar» lo hace con la sesión de quien preguntó, con los mismos permisos y las mismas comprobaciones que el
      botón de su pantalla. «Cancelar» o Esc no hacen nada: el asistente sabe que la persona dijo que no y dice que no
      se hizo porque lo canceló, sin pedirle que lo confirme, porque esa tarjeta ya está cerrada. Tras «Ejecutar», el
@@ -4667,6 +4689,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `grouped=False` para la exportación que su importación relee (flujo money-text). Lo usan el aviso y el tique de
   Ventas, el documento de Facturación, la exportación de Inventario, la web pública y los huecos de las aprobaciones;
   `tests/test_guardrails_money.py` no deja llamar a `format_currency` ni a `get_currency_symbol` de Babel fuera de él.
+  El símbolo solo, para el papel que compone la app del dispositivo, lo da `base.business.currency_symbol(currency,
+  language)`: el de CLDR en ese idioma («€»; «$» y «£» en inglés; «US$» en español; el código cuando CLDR no tiene
+  otro), que Impresión pone en cada documento que imprime (hub#2920).
   Ventas, Facturación, Inventario, Tarifas, Impresión, Pagos y
   Carrito y pago la leen con `base.operations.business_currency(ctx.scope)`, sin copia propia (las `business_currency(ctx)`
   de `apps/sale/queries/business.py` y `apps/cart_checkout/queries/reads.py` solo la llaman); en pantalla, Pagos, Carrito y pago,

@@ -2,9 +2,10 @@
 // The steps the apps on add to the charge (SALE-F39; today the «Tip» row of Tips), between the amount and the tenders.
 // Sales follows `sale.checkout.steps` live — an app turned on brings its step, one turned off takes it away — and mounts
 // each step's component of its app by its name (`lib/app-components.ts`), knowing it only by the contract of
-// lib/checkout/steps.ts. What they add is added up for the charge (`update:added`). Once the sale is charged,
-// `afterCharge` has each step record its part; when one cannot, its own words stay here with «Retry», which asks only
-// that one again, and «Close», which leaves it so (the sale is charged: the app records it later). `done` comes when
+// lib/checkout/steps.ts. What they add to the payment being taken is added up, each one's part kept by its key
+// (`update:added`). Once the sale is charged, `afterCharge` has each step record what it added to each payment; when one
+// cannot, its own words stay here with «Retry», which asks only that one again, and «Close», which leaves it so (the
+// sale is charged: the app records it later). `done` comes when
 // they are all recorded or closed. A step whose app lacks its component, or whose code does not arrive, is left out and
 // logged, and the others stay; while the list loads there is none. Each step stays hidden until it says it has what it
 // shows (`ready`), and `ready` comes once the list is read and every step has: the sheet paints its tenders with them.
@@ -14,11 +15,26 @@ import { IonButton } from '@ionic/vue';
 import { type Component, computed, type ComponentPublicInstance, reactive, shallowRef, watch } from 'vue';
 
 import { appComponent, loadedComponent } from '../../../../../base/frontend/lib/app-components';
-import { type Added, allAdded, NOTHING_ADDED, type StepHandle, type StepProps } from '../../lib/checkout/steps';
+import { type Added, allAdded, NOTHING_ADDED, partsOf, type StepHandle, type StepProps } from '../../lib/checkout/steps';
 import type { SaleOut } from '../../operations/sales';
 import type { CheckoutStepOut } from '../../operations/checkout-steps';
 
-const props = defineProps<StepProps>();
+const props = defineProps<
+  StepProps & {
+    /** No payment is being taken (a split charge already covered): the rows stay mounted, hidden, to record theirs. */
+    idle?: boolean;
+  }
+>();
+/** What each step is mounted with: the contract of lib/checkout/steps.ts, nothing else. */
+const stepProps = computed<StepProps>(() => ({
+  total: props.total,
+  discount: props.discount,
+  method: props.method,
+  tendered: props.tendered,
+  payment: props.payment,
+  staffId: props.staffId,
+  locked: props.locked,
+}));
 const emit = defineEmits<{ 'update:added': [added: Added]; ready: []; done: [] }>();
 
 const read = useLive('sale.checkout.steps', {});
@@ -50,7 +66,7 @@ const steps = computed(() =>
 
 const added = reactive(new Map<string, Added>());
 watch(
-  () => allAdded(steps.value.map((step) => added.get(step.key) ?? NOTHING_ADDED)),
+  () => allAdded(steps.value.map((step) => [step.key, added.get(step.key) ?? NOTHING_ADDED] as const)),
   (now) => emit('update:added', now),
   { immediate: true },
 );
@@ -71,19 +87,19 @@ function keep(key: string, instance: Element | ComponentPublicInstance | null): 
 }
 
 // ── Once the sale is charged ───────────────────────────────────────────────────────────────────
-let charged: { sale: SaleOut; attemptKey: string } | null = null;
+let charged: { sale: SaleOut; attemptKey: string; each: readonly Added[] } | null = null;
 const failures = shallowRef<{ key: string; message: string }[]>([]);
 const recording = shallowRef(false);
 
-/** The steps of `keys` record their part of the charged sale; what each could not, in its words. */
+/** The steps of `keys` record what they added to each payment of the charged sale; what each could not, in its words. */
 async function record(keys: readonly string[]): Promise<void> {
   if (!charged) return;
-  const { sale, attemptKey } = charged;
+  const { sale, attemptKey, each } = charged;
   recording.value = true;
   const outcomes = await Promise.all(
     keys.map(async (key) => {
       try {
-        await handles.get(key)?.afterCharge(sale, attemptKey);
+        await handles.get(key)?.afterCharge(sale, attemptKey, partsOf(key, sale.payments, each));
         return null;
       } catch (error) {
         return { key, message: error instanceof Error ? error.message : String(error) };
@@ -95,8 +111,9 @@ async function record(keys: readonly string[]): Promise<void> {
   if (!failures.value.length) emit('done');
 }
 
-function afterCharge(sale: SaleOut, attemptKey: string): void {
-  charged = { sale, attemptKey };
+/** The sale is charged under `attemptKey`, with what the steps added to each of its payments (`each`, in the order sent). */
+function afterCharge(sale: SaleOut, attemptKey: string, each: readonly Added[]): void {
+  charged = { sale, attemptKey, each };
   void record(steps.value.map((step) => step.key));
 }
 
@@ -132,13 +149,10 @@ defineExpose({ afterCharge });
     <component
       :is="step.component"
       v-for="step in steps"
-      v-show="settled.has(step.key)"
+      v-show="settled.has(step.key) && !idle"
       :key="step.key"
+      v-bind="stepProps"
       :ref="(instance: Element | ComponentPublicInstance | null) => keep(step.key, instance)"
-      :total="props.total"
-      :discount="props.discount"
-      :method="props.method"
-      :locked="props.locked"
       @update:added="(now: Added) => added.set(step.key, now)"
       @ready="settled.add(step.key)"
     />

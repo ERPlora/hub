@@ -496,3 +496,93 @@ msgstr "Cambiar, previsualizar, publicar y desconectar la web"
 
 msgid "Design, texts and images"
 msgstr "Diseño, textos e imágenes"
+
+msgctxt "website"
+msgid "Heading"
+msgstr "Encabezado"
+
+#, python-brace-format
+msgctxt "website"
+msgid "Address line {n}"
+msgstr "Línea {n} de la dirección"
+
+msgctxt "website"
+msgid "Business name"
+msgstr "Nombre del negocio"
+
+msgctxt "website"
+msgid "Logo"
+msgstr "Logotipo"
+
+msgctxt "website"
+msgid "Title"
+msgstr "Título"
+
+msgctxt "website"
+msgid "Tagline"
+msgstr "Lema"
+
+msgctxt "website"
+msgid "Cover photo"
+msgstr "Foto de portada"
+
+msgctxt "website"
+msgid "Text"
+msgstr "Texto"
+
+msgctxt "website"
+msgid "Photo"
+msgstr "Foto"
+
+msgctxt "website"
+msgid "What to show"
+msgstr "Qué mostrar"
+
+msgctxt "website"
+msgid "Categories"
+msgstr "Categorías"
+
+msgctxt "website"
+msgid "Show prices"
+msgstr "Mostrar precios"
+
+msgctxt "website"
+msgid "Gallery photos"
+msgstr "Fotos de la galería"
+
+msgctxt "website"
+msgid "Google Maps link or Place ID"
+msgstr "Enlace de Google Maps o Place ID"
+
+msgctxt "website"
+msgid "WhatsApp"
+msgstr "WhatsApp"
+
+msgctxt "website"
+msgid "Instagram"
+msgstr "Instagram"
+
+msgctxt "website"
+msgid "Facebook"
+msgstr "Facebook"
+
+msgctxt "website"
+msgid "TikTok"
+msgstr "TikTok"
+
+msgctxt "website"
+msgid "X"
+msgstr "X"
+
+msgctxt "website"
+msgid "Map link"
+msgstr "Enlace al mapa"
+
+msgctxt "website"
+msgid "Footer text"
+msgstr "Texto del pie"
+
+#, python-format
+msgctxt "assistant card"
+msgid "%(section)s (%(fields)s)"
+msgstr "%(section)s (%(fields)s)"

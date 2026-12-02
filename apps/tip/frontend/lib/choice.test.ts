@@ -12,6 +12,7 @@ const read = (over: Partial<SuggestionOut> = {}): SuggestionOut => ({
     { percent: null, amount: 200 },
     { percent: 10, amount: 100 },
   ],
+  member_name: '',
   ...over,
 });
 
@@ -42,6 +43,10 @@ describe('afterMethod', () => {
   it('takes a percentage back to how the charge opens with the new method', () => {
     expect(afterMethod({ kind: 'suggestion', index: 0 }, read(), card)).toEqual({ choice: { kind: 'suggestion', index: 0 } });
     expect(afterMethod({ kind: 'suggestion', index: 2 }, read(), { ...card, preselected: 0 })).toEqual({ choice: { kind: 'none' } });
+  });
+
+  it('gives «Keep the change» up for how the charge opens with the new method: its change was the old method’s', () => {
+    expect(afterMethod({ kind: 'change' }, read(), card)).toEqual({ choice: { kind: 'suggestion', index: 0 } });
   });
 
   it('keeps «No tip» and another amount as they are', () => {

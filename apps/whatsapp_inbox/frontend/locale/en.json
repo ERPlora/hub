@@ -43,7 +43,8 @@
         "me": "Me",
         "none": "Unassigned",
         "withUnread": "With unread",
-        "allRead": "All read"
+        "allRead": "All read",
+        "awaitingReply": "Waiting for a reply"
       },
       "open": "Open",
       "notConnected": "WhatsApp is not connected. Connect the business’s number in Settings to receive and send messages.",
@@ -293,7 +294,6 @@
         "blocked": "The browser did not let Meta’s window open. Allow pop-up windows for this site and try again.",
         "closed": "Meta’s window was closed before finishing: nothing was connected.",
         "metaFailed": "Meta did not finish the connection: {reason}",
-        "noAccount": "Meta did not say which WhatsApp Business account was chosen: nothing was connected. Try again.",
         "disconnect": "Disconnect",
         "disconnectTitle": "Disconnect the WhatsApp number?",
         "disconnectMessage": "{number} stops receiving and sending messages in the inbox until it is connected again.",

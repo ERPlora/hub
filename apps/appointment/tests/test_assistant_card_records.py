@@ -307,6 +307,56 @@ def test_a_record_that_does_not_exist_is_left_out(salon, write):
     assert shown(write, {"id": A_MISSING_ID}) == {}
 
 
+# ── An appointment sent by its number, as the Agenda tells it ─────────────────────────────────────────────────────────
+
+
+@HUB_DB
+@pytest.mark.parametrize("language", ["en", "es"])
+@pytest.mark.parametrize("write", ON_AN_APPOINTMENT)
+def test_an_appointment_sent_by_its_number_is_said_as_the_agenda_tells_it(salon, write, language):
+    """The cases seen on the tablet, «Completar en Citas: APT-20261126-0002» and «Cobrar en Citas · Número: APT-…»: the
+    model names the appointment by the number it read in a list, and the card says whose it is, when and with whom,
+    under the word the list calls one, as it does with its id, never by the number."""
+    diary = make_diary(salon)
+    field = fields_of(write, {"number": diary.bea_at_eleven.number}, language).get("number", {})
+    assert (field.get("value"), field.get("label")) == (
+        appointment_said(language, "11:00", "Bea Ruiz"),
+        word(language, "list", "entity", "one"),
+    )
+
+
+@HUB_DB
+def test_an_appointment_sent_by_its_id_and_its_number_is_said_once(salon):
+    diary = make_diary(salon)
+    sent = {"id": str(diary.ana_at_ten.id), "number": diary.ana_at_ten.number}
+    assert shown("appointment.appointment.complete", sent) == {"id": appointment_said("en", "10:00", "Ana López")}
+
+
+@HUB_DB
+def test_an_appointment_by_a_number_that_is_not_theirs_or_not_there_is_left_out_never_said_as_sent(salon):
+    diary = make_diary(salon)
+    sent = {"number": diary.ana_at_ten.number}
+    assert "number" in shown("appointment.appointment.complete", sent)  # positive control
+    blind = without({"appointment.view_appointment", "appointment.view_own_appointment"})
+    assert shown("appointment.appointment.complete", sent, ctx=blind) == {}
+    assert shown("appointment.appointment.complete", {"number": "APT-20300101-9999"}) == {}
+
+
+def test_every_write_that_takes_an_appointment_by_its_number_says_it_as_the_agenda_tells_it():
+    """Any app's write whose datum names an appointment by its number when the id is not known (Appointments' own,
+    Online booking's) reads it by that number as the Agenda tells it, never shows the number as sent."""
+    by_number = {}
+    for name, op in sorted(registry.items()):
+        props = op.input.model_json_schema().get("properties", {}) if op.kind == "command" else {}
+        for datum, prop in props.items():
+            record = props.get(prop.get("name_of"), {}).get("refers", {})
+            if record.get("read") == "appointment.appointment.get":
+                by_number[f"{name}:{datum}"] = prop.get("refers")
+    assert len(by_number) >= len(ON_AN_APPOINTMENT) + 5
+    mark = {"read": "appointment.appointment.get", "by": "number", "name": ["label"], "unless": ["id"]}
+    assert by_number == dict.fromkeys(by_number, mark)
+
+
 @HUB_DB
 def test_nobody_behind_the_request_reads_no_record(salon):
     """An automation's card (no person at hand) names no professional, series nor block: nothing is read."""

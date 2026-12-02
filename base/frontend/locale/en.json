@@ -1392,6 +1392,7 @@
       },
       "card": {
         "actions": {
+          "accept": "Accept",
           "activate": "Activate",
           "add": "Add",
           "add_combo_line": "Add",
@@ -1485,7 +1486,7 @@
           "notify": "Notify",
           "open": "Open",
           "park": "Park",
-          "pin_remove": "Remove",
+          "pin_remove": "Remove the PIN",
           "place": "Set aside",
           "preferences_set": "Change",
           "prepare": "Prepare the connection",
@@ -1611,6 +1612,11 @@
             },
             "movement": {
               "add": "Register movement"
+            }
+          },
+          "reservation": {
+            "waitlist": {
+              "create": "Add to the waitlist"
             }
           },
           "schedule": {

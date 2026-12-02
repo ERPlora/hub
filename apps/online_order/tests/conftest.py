@@ -10,9 +10,9 @@ Every test with the database runs as production does: inside business A's own da
 import pytest
 from live.context import OperationContext, Scope
 from live.meta import all_live_app_configs, permissions_for_role
-from live.operations import get
+from live.operations import Operation, get
 
-from apps.combo.tests.conftest import make_product
+from apps.combo.tests.conftest import make_combo, make_group, make_option, make_product
 from apps.flow.tests.test_relay import listen
 from apps.sale.tests.conftest import db_dsn, make_user
 from apps.table.tests.conftest import make_table, make_zone
@@ -55,6 +55,21 @@ def visitor():
     return ctx_for(None, permissions={PUBLIC})
 
 
+def employee(scope: Scope = A) -> OperationContext:
+    """Whoever serves the tables: what an employee holds, as the roles give it."""
+    return ctx_for("hub_employee", scope)
+
+
+def send(code: str, *lines: dict):
+    """The order the phone of the table whose QR carries ``code`` sends."""
+    return run("online_order.public.send", {"code": code, "lines": list(lines)}, visitor())
+
+
+def dish(product, quantity: int = 1, **more) -> dict:
+    """A line of an order: ``quantity`` of ``product``, with ``more`` (its options, its note)."""
+    return {"product_id": str(product.id), "quantity": quantity, **more}
+
+
 def regenerate(table, scope=A) -> str:
     return run("online_order.qr_code.regenerate", {"id": str(table.id)}, ctx_for(scope=scope)).code
 
@@ -81,3 +96,38 @@ def dishes():
     ProductCategory.objects.create(product=staff_meal, category=starters)
     ProductCategory.objects.create(product=gone, category=starters)
     return {"croquettes": croquettes, "cola": cola, "staff_meal": staff_meal, "gone": gone}
+
+
+def make_product_named(name: str, price: int):
+    """A dish only a set menu offers: it is not shown on its own on the menu."""
+    return make_product(name, price=price, sku=name.upper()[:4], show_on_website=False)
+
+
+@pytest.fixture
+def menu_of_the_day():
+    """«Menu of the day», 13,50 €: Starters (lentils) and Mains (hake +2 €, omelette), one of each."""
+    combo = make_combo("Menu of the day", price=1350)
+    starters = make_group(combo, "Starters", min_choices=1, max_choices=1)
+    mains = make_group(combo, "Mains", min_choices=1, max_choices=1)
+    lentils = make_option(starters, make_product_named("Lentils", 700))
+    hake = make_option(mains, make_product_named("Hake", 1400), price_delta=200)
+    make_option(mains, make_product_named("Omelette", 900))
+    return combo, lentils, hake
+
+
+@pytest.fixture
+def spy_operations(monkeypatch):
+    """Called, records from then on each operation run, by its name and kind, in the list it returns."""
+
+    def start() -> list[tuple[str, str]]:
+        called = []
+        real = Operation.__call__
+
+        def spy(self, ctx, data):
+            called.append((self.name, self.kind))
+            return real(self, ctx, data)
+
+        monkeypatch.setattr(Operation, "__call__", spy)
+        return called
+
+    return start

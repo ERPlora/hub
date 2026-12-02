@@ -1,8 +1,8 @@
 // hub#671: since hub#416 the assistant's card left out every id its schema does not mark, so «cancel ticket 12», «delete
 // the grill», «the burger and the omelette of table 4 are ready», «send the burgers to the grill» or «send the terrace's
 // check to the kitchen, takeaway» said no ticket, no station, no dish, no product and no check, and the ticket type went
-// as its code. Now each one is named as the screens name it — a ticket by its number, a dish, a station and a product
-// by their name, a check of Sales by its title, the type by its label —, read as the person, in their language, never
+// as its code. Now each one is named as the screens name it — a ticket as the board heads its card (where it goes and
+// «#0012»), a dish, a station and a product by their name, a check of Sales by its title, the type by its label —, read as the person, in their language, never
 // by its id. End to end with the stack's SaaS gateway and the e2e's provider (assistant-provider.ts,
 // `E2E-ASK <tool> <JSON>`): the SaaS must be seeded with it (README of this folder, «El asistente»). Cancelled, nothing
 // changes. What this file creates is named «E2E Tarjeta …» (the check «e2e tarjeta …», SKU `E2E-TJK-…`) and goes away
@@ -10,7 +10,7 @@
 // flow: KITCHEN-F03 KITCHEN-F04 KITCHEN-F11 KITCHEN-F18 KITCHEN-F22 BASE-F97
 import { type BrowserContext, expect, test } from '@playwright/test';
 
-import { cardSpec, datumOf, fieldsOf, VIEWPORTS } from './assistant-card-helpers';
+import { cardSpec, datumOf, fieldsOf, literally, seenAtEachSize, VIEWPORTS } from './assistant-card-helpers';
 import { cancel, card, openPanelAtTheDesk, ownerIn } from './assistant-panel';
 import { A, api, capture, psql } from './helpers';
 import { cleanInventory, createProduct, stamp } from './inventory-helpers';
@@ -52,6 +52,7 @@ cardSpec(NEEDED, cleanUp);
 interface Ticket {
   id: string;
   number: string;
+  heading: string;
   label: string;
   status: string;
   items: { id: string; name: string }[];
@@ -87,15 +88,16 @@ for (const language of ['es', 'en'] as const) {
     const [burgerDish, omelette] = ticket.items;
     await openPanelAtTheDesk(page);
 
-    // «Cancela la comanda de la mesa 4», a dangerous write: the ticket by its number (never its label), titled as its
-    // list calls one, in every size.
+    // «Cancela la comanda de la mesa 4», a dangerous write: the ticket as the board heads it, by its table and its
+    // short number (never the sale's whole number), titled as its list calls one, in every size.
     const cancelled = await datumOf(page, 'kitchen__ticket__cancel', { ticket_id: ticket.id }, 'ticket_id');
-    expect([cancelled.label, cancelled.value]).toEqual([words.ticket, ticket.number]);
+    expect([cancelled.label, cancelled.value]).toEqual([words.ticket, `${ticket.label} · #${ticket.number.slice(-4)}`]);
+    expect(ticket.heading).toBe(cancelled.value);
     for (const vp of VIEWPORTS) {
       await page.setViewportSize({ width: vp.width, height: vp.height });
-      await expect(card(page)).toContainText(`${words.ticket}: ${ticket.number}`);
+      await expect(card(page)).toContainText(`${words.ticket}: ${ticket.heading}`);
       await expect(card(page)).not.toContainText(GENERIC[language]);
-      await expect(card(page)).not.toContainText(ticket.label);
+      await expect(card(page)).not.toContainText(ticket.number);
       await capture(page, `hub-671-ticket-${language}-${vp.label}`);
     }
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -114,18 +116,19 @@ for (const language of ['es', 'en'] as const) {
     await page.setViewportSize({ width: 1440, height: 900 });
     await cancel(page);
 
-    // «La tortilla y la hamburguesa de la mesa 4 están listas»: the ticket by its number and its dishes by their names,
+    // «La tortilla y la hamburguesa de la mesa 4 están listas»: the ticket by its table and its dishes by their names,
     // in the order sent, said one by one (never «2 items») and never by their notes.
     const bumped = await fieldsOf(page, 'kitchen__item__bump', { ticket_id: ticket.id, item_ids: [omelette.id, burgerDish.id] });
     expect(bumped.map((field) => [field.name, field.label, field.value])).toEqual([
-      ['ticket_id', words.ticket, ticket.number],
+      ['ticket_id', words.ticket, ticket.heading],
       ['item_ids', words.dishes, [omelette.name, burgerDish.name]],
     ]);
     expect(bumped[1].named).toBe(true);
     await expect(card(page)).toContainText(omelette.name);
     await expect(card(page)).toContainText(burger.name);
     await expect(card(page)).not.toContainText('sin cebolla');
-    await cancel(page);
+    await expect(card(page)).not.toContainText(ticket.number);
+    await seenAtEachSize(page, literally(ticket.heading), 'FIX-HUB-2654-CARD-RECORD-NAMES', `ticket-${language}`);
 
     // «Manda las hamburguesas a la plancha»: the product and the station by their names, never the SKU.
     const routed = await fieldsOf(page, 'kitchen__routing__set', { product_id: burger.id, station_id: station.id });

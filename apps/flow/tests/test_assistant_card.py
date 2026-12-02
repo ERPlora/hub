@@ -16,7 +16,7 @@ from live.operations import get
 
 from base import assistant
 
-from .conftest import HUB_DB, ctx_for, make_flow
+from .conftest import HUB_DB, ctx_for, make_draft, make_flow
 from .internal_codes import internal_codes_in
 
 pytestmark = HUB_DB
@@ -139,6 +139,16 @@ def test_the_card_of_a_new_automation_says_when_it_starts_and_its_steps():
 
 
 @pytest.mark.parametrize("language", ["es", "en"])
+def test_a_new_automation_with_nothing_said_goes_by_the_name_it_will_have(language):
+    assert its_line(drawn("flow.flow.create", {}, language)) == [("name", WORDS[language]["unnamed"])]
+    started = its_line(drawn("flow.flow.create", {"trigger": CLOSED}, language))
+    assert [name for name, _ in started] == ["when"]
+    assert [name for name, _ in its_line(drawn("flow.flow.create", {"steps": [TASK]}, language))] == ["steps"]
+    from_draft = drawn("flow.flow.create", {"draft_id": str(make_draft("Repasar el cierre").pk)}, language)
+    assert its_line(from_draft) == [("draft_id", "Repasar el cierre")]
+
+
+@pytest.mark.parametrize("language", ["es", "en"])
 def test_changing_when_an_automation_starts_says_it_as_the_list_does(language):
     """Changing the hour of the birthdays drew «Cambiar en Automatizaciones: Felicitar clientes que cumplen años ·
     Arranca con: schedule · day · 10:00»: which automation first, then when it will start, in the list's words."""
@@ -152,9 +162,23 @@ def test_changing_when_an_automation_starts_says_it_as_the_list_does(language):
     assert started["label"] == {"es": "Arranca con", "en": "Starts with"}[language]
 
 
-def test_changing_only_the_name_of_an_automation_says_nothing_of_when_it_starts():
+@pytest.mark.parametrize("language", ["es", "en"])
+def test_changing_the_steps_of_an_automation_says_each_step_as_the_editor_does(language):
+    """Changing the steps drew «Cambiar en Automatizaciones: … · Pasos: 2 elementos», four times in three conversations:
+    the owner could not see which step was added or taken out."""
+    flow = make_flow("Avisar de las ventas grandes")
+    steps = [{"id": "big", "kind": "condition", "when": {"input.total": {"gte": 10000}}}, {**TASK, "id": "task"}]
+    fields = drawn("flow.flow.update", {"id": str(flow.id), "steps": steps}, language)
+    words = WORDS[language]
+    said = [f"{words['fields']['total']} {words['steps']['operators']['gte']} 10000", action(language, "task.task.create")]
+    assert its_line(fields) == [("id", "Avisar de las ventas grandes"), ("steps", said)]
+    assert next(field for field in fields if field["name"] == "steps").get("named") is True
+
+
+@pytest.mark.parametrize("sent", [{}, {"trigger": None}], ids=["left out", "empty"])
+def test_changing_only_the_name_of_an_automation_says_nothing_of_when_it_starts(sent):
     flow = make_flow("Welcome")
-    fields = drawn("flow.flow.update", {"id": str(flow.id), "name": "Bienvenida"}, "es")
+    fields = drawn("flow.flow.update", {"id": str(flow.id), "name": "Bienvenida", **sent}, "es")
     assert its_line(fields) == [("id", "Welcome"), ("name", "Bienvenida")]
 
 

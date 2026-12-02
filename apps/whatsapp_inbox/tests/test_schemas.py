@@ -231,35 +231,12 @@ def test_local_development_takes_the_local_saas_s_own_origin(settings):
 
 # ── WHATSAPP_INBOX-F01 What Meta's window gave (door 11, as erplora.com reads it) ───────────────
 
-WINDOW = {"code": " AQD-one-time ", "waba_id": "102290129340398"}
+
+def test_meta_s_window_gives_its_one_time_code_and_nothing_else_is_asked():
+    data = ChannelConnectIn.model_validate({"code": " AQD-one-time "})
+    assert data.model_dump() == {"code": "AQD-one-time"}
 
 
-def test_meta_s_window_gives_a_code_and_its_account_and_the_rest_may_be_missing():
-    data = ChannelConnectIn.model_validate(WINDOW)
-    assert (data.code, data.event, data.waba_id, data.phone_number_id, data.business_id) == (
-        "AQD-one-time",
-        "FINISH",
-        "102290129340398",
-        "",
-        "",
-    )
-    coexistence = {**WINDOW, "event": "FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING"}
-    assert ChannelConnectIn.model_validate(coexistence).event == "FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING"
-
-
-@pytest.mark.parametrize(
-    ("field", "value"),
-    [
-        ("code", ""),
-        ("code", "x" * 2049),
-        ("waba_id", "abc"),
-        ("waba_id", ""),
-        ("phone_number_id", "10654-0352"),
-        ("business_id", "1" * 51),
-        # A window that did not finish never connects anything.
-        ("event", "CANCEL"),
-        ("event", "ERROR"),
-    ],
-)
-def test_what_the_window_did_not_give_is_never_sent_to_erplora(field, value):
-    assert field in errors(ChannelConnectIn, {**WINDOW, field: value})
+@pytest.mark.parametrize("code", ["", "x" * 2049])
+def test_a_code_the_window_did_not_give_is_never_sent_to_erplora(code):
+    assert "code" in errors(ChannelConnectIn, {"code": code})

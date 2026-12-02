@@ -33,6 +33,11 @@ def visible_texts() -> set[str]:
     lazies += model_texts((Site, Image))
     lazies += list(choices.SECTION_LABELS.values())
     lazies += [
+        label for labels in choices.FIELD_LABELS.values() for path, label in labels.items() if "address_lines" not in path
+    ]
+    lazies += [
+        choices.ADDRESS_LINE,
+        services.SECTION_CHANGED,
         services.SUMMARY,
         services.DESIGN_CHANGED,
         services.THEME_CHANGED,

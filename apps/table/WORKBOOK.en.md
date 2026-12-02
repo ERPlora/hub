@@ -340,10 +340,10 @@ of permission.
 Involved: TABLE-F06, TABLE-F09
 
 ### TABLE-F02 Add tables
-<!-- from WORKBOOK.md sha256:a24292b9d079 -->
+<!-- from WORKBOOK.md sha256:ac591e43be7e -->
 Status: done
-Actor: manager, administrator
-Screen: Home, Floor plan (Edit plan), Tables
+Actor: manager, administrator, assistant
+Screen: Home, Floor plan (Edit plan), Tables; assistant
 Steps:
 1. On the **Home**, while no table is in use, "Finish setting up your business" brings "Your tables"
    ("Add the tables of your dining room: without them there is no order per table, no split and no
@@ -357,6 +357,8 @@ Steps:
 6. Another way: in **Tables → Tables**, "+" with Number, Capacity, Width and Height (empty, "Standard":
    the usual table, 72 × 72) and Zone and "Add table"; it is also born in the first free spot of its
    zone, at the size it has.
+7. With the assistant: "add table 15 to the terrace". Without its number, it is auto-numbered and the card
+   says that it is a table: "Create in Tables: New table · Zone: Terrace".
 In: number (or none), and in the list also capacity, width, height and zone.
 Out: the table (announces: `table.table.created`). With a table in use, "Choose table" of the till stops
 saying "There are no tables yet. Set them up in Tables → Floor plan." (`table.floor.status`), and "Your

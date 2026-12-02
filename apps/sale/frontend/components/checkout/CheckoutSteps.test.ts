@@ -1,6 +1,7 @@
 // The steps the apps on add to the charge (SALE-F39), mounted between the amount and the tenders by their app and
-// their component's name, without Sales knowing them: what they add is added up for the charge, and once the sale is
-// charged each records its part; one that cannot is said with «Retry» and «Close». Each stays hidden until it has what
+// their component's name, without Sales knowing them: what they add is added up for the payment being taken, each one's
+// part kept by its key, and once the sale is charged each records what it added to each payment; one that cannot is said
+// with «Retry» and «Close». Each stays hidden until it has what
 // it shows, and the steps say they are ready once all have: the sheet paints its tenders with them, so neither moves.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { shallowRef } from 'vue';
@@ -17,7 +18,19 @@ vi.mock('../../../../../base/frontend/lib/app-components', { spy: true });
 
 const OP = 'sale.checkout.steps';
 const CARD = { id: 'm-card', display_name: 'Card', type: 'card' as const, requires_change: false };
-const SALE = { id: 's1', number: '20261125-0001' } as SaleOut;
+const SALE = {
+  id: 's1',
+  number: '20261125-0001',
+  payments: [
+    { position: 1, method_id: 'm-card' },
+    { position: 2, method_id: 'm-cash' },
+  ],
+} as SaleOut;
+/** What the steps added to each payment of SALE, in the order they were sent. */
+const CHARGED: Added[] = [
+  { amount: 80, label: 'Tip, Round', issue: '', parts: { 'tip.tip': 50, 'round.round': 30 } },
+  { amount: 20, label: 'Tip', issue: '', parts: { 'tip.tip': 20 } },
+];
 const TIP = { key: 'tip.tip', app: 'tip', component: 'TipStep' };
 const ROUND = { key: 'round.round', app: 'round', component: 'RoundStep' };
 
@@ -41,49 +54,56 @@ afterEach(() => {
   roundReady.value = true;
 });
 
-async function setup(steps: (typeof TIP)[] | null = [TIP]) {
+async function setup(steps: (typeof TIP)[] | null = [TIP], props: Record<string, unknown> = {}) {
   vi.mocked(appComponent).mockImplementation((_app, name) => LOADERS[name]);
-  const m = await mountSale(CheckoutSteps, { props: { total: 900, discount: 100, method: CARD, locked: false } });
+  const m = await mountSale(CheckoutSteps, { props: { total: 900, discount: 100, method: CARD, tendered: 0, payment: 1, locked: false, ...props } });
   await m.live();
   if (steps) await m.result(OP, { steps });
   await vi.waitFor(() => expect(m.wrapper.findAll('[data-testid^="step-"]').length).toBe(steps?.filter((s) => s.component !== 'Broken').length ?? 0));
   const added = () => m.wrapper.emitted<[Added]>('update:added')?.at(-1)?.[0];
   const charged = async () => {
-    (m.wrapper.vm as unknown as { afterCharge: (sale: SaleOut, key: string) => void }).afterCharge(SALE, 'sale-key');
+    (m.wrapper.vm as unknown as { afterCharge: (sale: SaleOut, key: string, charged: Added[]) => void }).afterCharge(SALE, 'sale-key', CHARGED);
     await flush();
   };
   return { ...m, added, charged };
 }
 
 describe('CheckoutSteps: the steps of the apps on', () => {
-  it('mounts each by its app and its name, with the charge’s total, its discounts and whether it is charged', async () => {
+  it('mounts each by its app and its name, with the payment being taken, its discounts, what cash was handed over for it, which payment it is and whether it is charged', async () => {
     const s = await setup([TIP]);
     expect(appComponent).toHaveBeenCalledWith('tip', 'TipStep');
-    expect(s.find('step-Tip').text()).toBe('900/100/m-card/false');
+    expect(s.find('step-Tip').text()).toBe('900/100/m-card/0/1/false/me');
+    await s.wrapper.setProps({ total: 400, discount: 44, tendered: 500, payment: 2 });
+    expect(s.find('step-Tip').text()).toBe('400/44/m-card/500/2/false/me');
   });
 
-  it('adds up what they add', async () => {
+  it('and who serves the check, whose the tip is', async () => {
+    const s = await setup([TIP], { staffId: 'm-bea' });
+    expect(s.find('step-Tip').text()).toBe('900/100/m-card/0/1/false/m-bea');
+  });
+
+  it('adds up what they add, keeping each one’s part by its key', async () => {
     const s = await setup([TIP, ROUND]);
-    expect(s.added()).toEqual({ amount: 80, label: 'Tip, Round', issue: '' });
+    expect(s.added()).toEqual({ amount: 80, label: 'Tip, Round', issue: '', parts: { 'tip.tip': 50, 'round.round': 30 } });
   });
 
   it('a step whose app is turned off with the sheet open goes, and what it added with it', async () => {
     const s = await setup([TIP, ROUND]);
     await s.result(OP, { steps: [ROUND] });
     expect(s.find('step-Tip').exists()).toBe(false);
-    expect(s.added()).toEqual({ amount: 30, label: 'Round', issue: '' });
+    expect(s.added()).toEqual({ amount: 30, label: 'Round', issue: '', parts: { 'round.round': 30 } });
   });
 
   it('none while their list loads, and nothing added', async () => {
     const s = await setup(null);
     expect(s.find('sale-checkout-steps').exists()).toBe(false);
-    expect(s.added()).toEqual({ amount: 0, label: '', issue: '' });
+    expect(s.added()).toEqual({ amount: 0, label: '', issue: '', parts: {} });
   });
 
   it('a step whose code does not arrive is left out and logged, and the others stay', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const s = await setup([{ key: 'x.broken', app: 'x', component: 'Broken' }, TIP]);
-    expect(s.added()).toEqual({ amount: 50, label: 'Tip', issue: '' });
+    expect(s.added()).toEqual({ amount: 50, label: 'Tip', issue: '', parts: { 'tip.tip': 50 } });
     await vi.waitFor(() => expect(warn).toHaveBeenCalledWith(expect.stringContaining('the step x.broken of the charge could not load'), expect.any(Error)));
   });
 
@@ -137,11 +157,14 @@ describe('CheckoutSteps: ready, so that the sheet paints its tenders with them',
 });
 
 describe('CheckoutSteps: once the sale is charged', () => {
-  it('each step records its part with the sale and the attempt key, and then it is done', async () => {
+  it('each step records what it added to each payment, with the sale and the attempt key, and then it is done', async () => {
     const s = await setup([TIP, ROUND]);
     await s.charged();
-    expect(recordTip).toHaveBeenCalledWith(SALE, 'sale-key');
-    expect(recordRound).toHaveBeenCalledWith(SALE, 'sale-key');
+    expect(recordTip).toHaveBeenCalledWith(SALE, 'sale-key', [
+      { position: 1, method_id: 'm-card', amount: 50 },
+      { position: 2, method_id: 'm-cash', amount: 20 },
+    ]);
+    expect(recordRound).toHaveBeenCalledWith(SALE, 'sale-key', [{ position: 1, method_id: 'm-card', amount: 30 }]);
     expect(s.wrapper.emitted('done')).toEqual([[]]);
   });
 

@@ -79,6 +79,20 @@ describe('InvoiceDetailPage: what it shows', () => {
     expect(s.find('invoice-detail-due-date').element.previousElementSibling?.textContent).toBe('Due date');
   });
 
+  it('says how it is paid after its due date, only what it says', async () => {
+    const s = await setup();
+    await s.show(INVOICE);
+    expect(s.find('invoice-detail-payment-method').exists()).toBe(false);
+    expect(s.find('invoice-detail-payment-iban').exists()).toBe(false);
+    await s.show({ ...INVOICE, due_date: '2026-11-13', payment_method: 'Bank transfer', payment_iban: 'ES91 2100 0418 4502 0005 1332' });
+    expect([s.field('payment-method'), s.field('payment-iban')]).toEqual(['Bank transfer', 'ES91 2100 0418 4502 0005 1332']);
+    expect(s.find('invoice-detail-payment-method').element.previousElementSibling?.textContent).toBe('Payment method');
+    expect(s.find('invoice-detail-payment-iban').element.previousElementSibling?.textContent).toBe('IBAN');
+    const shown = s.wrapper.findAll('dd').map((dd) => dd.attributes('data-testid'));
+    const due = shown.indexOf('invoice-detail-due-date');
+    expect(shown.slice(due, due + 3)).toEqual(['invoice-detail-due-date', 'invoice-detail-payment-method', 'invoice-detail-payment-iban']);
+  });
+
   it.each([
     ['en', 'Paid'],
     ['es', 'Pagada'],

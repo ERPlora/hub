@@ -8,13 +8,13 @@
 // invoice, with the tax ID and address it was issued to: art. 6), the lines
 // («qty × unit price», a gift «(On the house)», a line a voucher paid «Already paid · <voucher>»
 // (SALE-F27), the note), «Subtotal», a VAT row per fiscal key from the sale's breakdown (an
-// exempt key names its cause), «TOTAL», the payment rows and «Change», the discount already applied and
-// the fiscal QR and the footer. Every figure is the server's; this only lays them out. The fiscal QR is
+// exempt key names its cause), «TOTAL», the payment rows, a tip charged with them and «Change», the discount already
+// applied and the fiscal QR and the footer. Every figure is the server's; this only lays them out. The fiscal QR is
 // VeriFactu's (VERIFACTU-F19): «Tax QR:» over it, «VERI*FACTU» under it and how to check the ticket or
 // the invoice at the AEAT — its CSV once the AEAT answered. A ticket that carries its code adds a second QR after
 // it, the page where its customer asks for the full invoice (INVOICE-F04), with the code under it to type.
 // `printPaper` prints a copy of this very element.
-import { formatDateTime } from '@erplora/ui/components';
+import { formatDateTime, PaperQrImage } from '@erplora/ui/components';
 import { computed } from 'vue';
 
 import { useLocale, useT } from '../../composables/useT';
@@ -94,13 +94,21 @@ const taxes = computed(() =>
   props.sale.breakdown.map((row) => ({ ...taxRow(row, taxWords.value), amount: money(row.tax) })),
 );
 
-const payments = computed(() =>
-  [...props.sale.payments]
-    .sort((a, b) => a.position - b.position)
-    .map((payment) => ({ id: payment.id, method: payment.method_name, amount: money(payment.tendered || payment.amount) })),
-);
-/** Change is given in cash: a cash tender always says it, 0 included. */
-const showsChange = computed(() => props.sale.payments.some((payment) => payment.method_type === 'cash'));
+/** The payment block, in order: what each tender took; what other apps added to the tenders (a tip), one row per name
+ *  with the sum of all of them, outside the sale's totals; and the change, which a cash tender always says, 0 included. */
+const paymentRows = computed(() => {
+  const tenders = [...props.sale.payments].sort((a, b) => a.position - b.position);
+  const added = new Map<string, number>();
+  for (const { extra, extra_label: label } of tenders) if (extra > 0) added.set(label, (added.get(label) ?? 0) + extra);
+  const change = tenders.some((payment) => payment.method_type === 'cash')
+    ? [{ id: 'change', label: t('sale.document.change'), amount: money(props.sale.change_total) }]
+    : [];
+  return [
+    ...tenders.map((payment) => ({ id: payment.id, label: payment.method_name, amount: money(payment.tendered || payment.amount) })),
+    ...[...added].map(([label, amount]) => ({ id: `added-${label}`, label, amount: money(amount) })),
+    ...change,
+  ];
+});
 
 /** Under the QR: the AEAT's CSV once it answered, else how to check what the customer holds. */
 const qrHint = computed(() => {
@@ -311,24 +319,14 @@ const footer = computed(() =>
           </td>
         </tr>
         <tr
-          v-for="payment in payments"
-          :key="payment.id"
+          v-for="row in paymentRows"
+          :key="row.id"
           class="sale-receipt__pay"
           data-testid="sale-receipt-total-row"
         >
-          <td>{{ payment.method }}</td>
+          <td>{{ row.label }}</td>
           <td class="sale-receipt__num">
-            {{ payment.amount }}
-          </td>
-        </tr>
-        <tr
-          v-if="showsChange"
-          class="sale-receipt__pay"
-          data-testid="sale-receipt-total-row"
-        >
-          <td>{{ $t('sale.document.change') }}</td>
-          <td class="sale-receipt__num">
-            {{ money(sale.change_total) }}
+            {{ row.amount }}
           </td>
         </tr>
       </tbody>
@@ -345,12 +343,11 @@ const footer = computed(() =>
         <div class="sale-receipt__center">
           {{ qr.heading }}
         </div>
-        <img
+        <PaperQrImage
           v-if="qr.image"
-          class="sale-receipt__qr-image"
           :src="qr.image"
           :alt="qr.alt"
-        >
+        />
         <div
           v-if="qr.mark"
           class="sale-receipt__center sale-receipt__qr-mark"
@@ -494,11 +491,6 @@ const footer = computed(() =>
   flex-direction: column;
   align-items: center;
   gap: 0.2rem;
-}
-/* The AEAT asks for a QR between 30 and 40 mm a side. */
-.sale-receipt__qr-image {
-  width: 35mm;
-  height: 35mm;
 }
 .sale-receipt__qr-mark {
   font-weight: 700;

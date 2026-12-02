@@ -7,8 +7,9 @@ la caja la enseña en su propia línea.
 - **Estado**: parcial, en la tienda y en las plantillas de restaurante y peluquería. La hoja Cobro propone la propina y
   la anota con su venta en un cobro de una sola forma de pago; la pantalla **Propinas** anota, ajusta, anula y echa al
   bote, y **Ajustes** guarda las sugerencias; el **Informe** da las propinas por persona y por turno y cada empleado ve
-  las suyas en **Mis propinas** (TIP-F01, F03, F05, F06, F13 y F14 hechos); faltan la propina de cada cobro al
-  repartir, «Quédese el cambio» y el reparto.
+  las suyas en **Mis propinas** (TIP-F01, F03, F05, F06, F13 y F14 hechos); la declaración del turno, las reglas del
+  reparto y su vista previa van por la API y el asistente (TIP-F07 a F10, sin pantalla); faltan la propina de cada
+  cobro al repartir, «Quédese el cambio», las pantallas del reparto, su aprobación y el pago.
 - **Especificación**: [`WORKBOOK.md`](WORKBOOK.md) (en inglés, [`WORKBOOK.en.md`](WORKBOOK.en.md), hasta «Para quien
   lo mantiene»). Lo que se cambie de la app se cambia antes allí.
 
@@ -34,6 +35,14 @@ la caja la enseña en su propia línea.
   por su nombre (`attendance.record.list`) si está activo; las anotadas fuera de toda jornada, en una línea aparte.
 - **Mis propinas** (F14, `tip.report.mine`): las de la ficha de Personal de quien pregunta, de hoy y de la semana
   (desde el lunes); sin ficha, 409 `tip.member_not_linked`.
+- **Declarar** (F07, `tip.declaration.add`): las propinas en efectivo que quien pregunta recibió en mano en su jornada
+  de hoy de Control horario (o en la de ayer aún abierta); una por jornada, la última manda, y no entra en el cajón.
+- **Las reglas del reparto** (F08 y F09, `tip.policy.get`, `tip.rule.{get,create,update,delete}`): el bote de cada
+  regla son sus puestos de Personal con sus puntos, repartido por puntos y horas fichadas o a partes iguales; un puesto
+  está en un solo bote; el reparto a otro puesto da un % de las ventas sin IVA o de las propinas de un puesto a otro.
+- **La vista previa** (F10, `tip.policy.preview`): el reparto de un día con las reglas de ahora, calculado en
+  `queries/split.py` sin base de datos, sin guardar nada; con reglas lee las jornadas de Control horario por su nombre
+  y, si está apagado, 409 `tip.attendance_off`.
 - **Las pantallas** (`frontend/`): **Propinas** (`pages/TipsPage.vue`: el periodo, la tabla o las tarjetas, «Anotar
   propina», «Ajustar» y «Anular»), **Informe** (`pages/ReportPage.vue`: el periodo, por persona o por turno, las cifras
   y «Exportar» en CSV) y **Ajustes** (`pages/SettingsPage.vue`), en el menú de quien gestiona (`tip.manage`; los
@@ -47,11 +56,11 @@ la caja la enseña en su propia línea.
 | `LiveAppConfig` | `kind = "app"`, icono `ion:wallet-outline`, categoría `people`, gratuita (`premium = False`) |
 | Verticales y tienda | `hair_salon` y `restaurant`, en la tienda |
 | `requires` | `sale` (la venta y su forma de pago), `cash_register` (el cajón) y `staff` (de quién es) |
-| Operaciones | 6 consultas (`queries.py`) y 6 acciones (`services/`), todas con `ai=`; 10 rutas en `/api/tip/…` (sin ruta: `tip.sale.void` y `tip.sale.refund`, las reacciones a Ventas) |
+| Operaciones | 9 consultas (`queries/`) y 10 acciones (`services/`), todas con `ai=`; 17 rutas en `/api/tip/…` (sin ruta: `tip.sale.void` y `tip.sale.refund`, las reacciones a Ventas) |
 | Paso del cobro | `checkout = [CheckoutStep(key="tip", component="TipStep", permission="tip.add_tip")]` |
-| Eventos | 4, `tip.settings.updated` y `tip.tip.{added,adjusted,voided}` (`events.py`); reacciona a `sale.sale.voided` y `sale.sale.refunded` |
+| Eventos | 8, `tip.settings.updated`, `tip.tip.{added,adjusted,voided}`, `tip.declaration.added` y `tip.rule.{created,updated,deleted}` (`events.py`); reacciona a `sale.sale.voided` y `sale.sale.refunded` |
 | Tarea programada | ninguna |
-| Migraciones | `0001_initial` |
+| Migraciones | `0001_initial`, `0002_preselected_choices` y `0003_split` |
 | Admin | Django admin de propinas y ajustes en `hubs.erplora.com` |
 
 ## Tests

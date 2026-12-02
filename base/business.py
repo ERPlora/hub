@@ -19,6 +19,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from babel import Locale, UnknownLocaleError
 from babel.numbers import (
     format_currency,
+    format_decimal,
     format_percent,
     get_currency_name,
     get_currency_precision,
@@ -98,6 +99,12 @@ def currency_decimals(currency: str) -> int:
     return get_currency_precision(currency)
 
 
+def currency_symbol(currency: str, language: str) -> str:
+    """The symbol CLDR writes ``currency`` with in ``language``: «€»; «$» and «£» in English, «US$» in Spanish; the code
+    itself when CLDR has no other («PLN»). A printed document carries it for the device to put beside each amount."""
+    return get_currency_symbol(currency, locale=babel_locale(language))
+
+
 def money_text(cents: int | Decimal, currency: str, *, language: str | None = None, grouped: bool = True) -> str:
     """``cents`` (minor units of ``currency``, with its decimals: 1550 is 15.50, and ¥1,550 in yen) as the Hub writes
     money, the same as the browser (``Intl.NumberFormat``): «PLN 15.50», «€15.50», «15,50 PLN», «¥1,500».
@@ -125,6 +132,13 @@ def percent_text(percent: Decimal, *, language: str | None = None) -> str:
     ``language`` (the active one by default): «21 %», «21%», «5,2 %»."""
     locale = babel_locale(language or translation.get_language() or settings.LANGUAGE_CODE)
     return format_percent(percent / 100, locale=locale, decimal_quantization=False)
+
+
+def quantity_text(quantity: Decimal, *, language: str | None = None) -> str:
+    """``quantity`` as the screens write one (``formatQuantity`` of @erplora/ui, the browser's ``Intl.NumberFormat``), in
+    ``language`` (the active one by default): every decimal it carries and none it does not need («0,532», «2»)."""
+    locale = babel_locale(language or translation.get_language() or settings.LANGUAGE_CODE)
+    return format_decimal(quantity.normalize(), locale=locale, decimal_quantization=False)
 
 
 def _spaced(text: str, symbol: str) -> str:

@@ -260,6 +260,19 @@ describe('CheckoutPanel: split (SALE-F03)', () => {
       { method_id: 'm-cash', amount: 2250, tendered: 3000 },
     ]);
   });
+
+  it('covered, the keypad goes until a payment taken is removed or brought back to it', async () => {
+    const s = await setup();
+    await click(s.find('sale-checkout-split').element);
+    await click(s.find('sale-checkout-method-m-card').element);
+    await click(s.find('sale-checkout-add-leg').element);
+    expect(s.find('sale-checkout-keypad').exists()).toBe(false);
+    await click(s.find('sale-checkout-leg-edit').element);
+    expect(s.find('sale-checkout-keypad').exists()).toBe(true);
+    await click(s.find('sale-checkout-add-leg').element);
+    await click(s.find('sale-checkout-leg-remove').element);
+    expect(s.find('sale-checkout-keypad').exists()).toBe(true);
+  });
 });
 
 describe('CheckoutPanel: the legal limits', () => {

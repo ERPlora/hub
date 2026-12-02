@@ -4,22 +4,31 @@ from django.apps import apps
 from live.meta import Category, LiveAppConfig, module_configs, permissions_for_role
 from live.operations import registry
 
-PERMISSIONS = ["online_order.view_qr_code", "online_order.change_qr_code", "online_order.public"]
-#: What the manager holds: the codes, never the public page's permission, which only the owner and the admin hold.
-MANAGER = {"online_order.view_qr_code", "online_order.change_qr_code"}
+PERMISSIONS = [
+    "online_order.view_qr_code",
+    "online_order.change_qr_code",
+    "online_order.view_order",
+    "online_order.change_order",
+    "online_order.public",
+]
+#: Whoever serves the tables sees their orders and accepts or rejects them.
+ORDERS = {"online_order.view_order", "online_order.change_order"}
+#: What the manager holds: the codes and the orders, never the public page's permission, which only the owner and the
+#: admin hold.
+MANAGER = {"online_order.view_qr_code", "online_order.change_qr_code"} | ORDERS
 
 
 def online_order():
     return apps.get_app_config("online_order")
 
 
-def test_online_order_is_a_restaurant_module_that_requires_tables_and_inventory():
+def test_online_order_is_a_restaurant_module_that_requires_tables_inventory_and_sales():
     config = online_order()
     assert isinstance(config, LiveAppConfig)
     assert (config.name, config.label, config.kind) == ("apps.online_order", "online_order", "app")
     assert config in module_configs()
-    # It reads Tables' operations and the menu by Inventory's; Sales comes with Tables.
-    assert config.requires == ["table", "inventory"]
+    # It reads Tables' operations and the menu by Inventory's, and puts an order into the table's check of Sales.
+    assert config.requires == ["table", "inventory", "sale"]
     assert config.category is Category.RESTAURANT
     # Never turned on by a template (a vertical lists only what every hub of it turns on).
     assert config.verticals == []
@@ -28,9 +37,10 @@ def test_online_order_is_a_restaurant_module_that_requires_tables_and_inventory(
     assert config.listed is False
     assert 0 < len(str(config.summary)) <= 120
     assert str(config.description)
-    # One screen, the tables' QR codes, for whoever may see them.
+    # The tables' QR codes, and the orders waiting, each for whoever may see them.
     assert [(nav.id, str(nav.label), nav.icon, nav.path, nav.permission) for nav in config.navigation] == [
         ("qr_codes", "QR codes", "ion:qr-code-outline", "/online_order/qr-codes", "online_order.view_qr_code"),
+        ("orders", "Orders", "ion:receipt-outline", "/online_order/orders", "online_order.view_order"),
     ]
 
 
@@ -41,7 +51,7 @@ def test_permissions_and_roles():
     for role in ("hub_owner", "hub_admin"):
         assert permissions_for_role([config], role) == set(PERMISSIONS), role
     assert permissions_for_role([config], "hub_manager") == MANAGER
-    assert permissions_for_role([config], "hub_employee") == set()
+    assert permissions_for_role([config], "hub_employee") == ORDERS
 
 
 def test_the_operations_of_the_app():
@@ -52,12 +62,24 @@ def test_the_operations_of_the_app():
         "online_order.public.menu": ("query", "online_order.public"),
         "online_order.public.options": ("query", "online_order.public"),
         "online_order.public.send": ("command", "online_order.public"),
+        "online_order.public.orders": ("query", "online_order.public"),
+        "online_order.order.list": ("query", "online_order.view_order"),
+        "online_order.order.get": ("query", "online_order.view_order"),
+        "online_order.order.count_pending": ("query", "online_order.view_order"),
+        "online_order.order.accept": ("command", "online_order.change_order"),
+        "online_order.order.reject": ("command", "online_order.change_order"),
     }
     # Both are assistant tools; regenerating cannot be undone, so its card asks to type the confirmation.
     assert operations["online_order.qr_code.list"].ai_spec().risk == "normal"
     assert operations["online_order.qr_code.regenerate"].ai_spec().risk == "high"
-    # The table's page reads and its order are the customer's, not the team's assistant's tools.
-    assert not any(operations[f"online_order.public.{name}"].ai for name in ("menu", "options", "send"))
+    # The table's page reads, its order and the orders it sent are the customer's, not the team's assistant's tools.
+    assert not any(operations[f"online_order.public.{name}"].ai for name in ("menu", "options", "send", "orders"))
+    # The staff reads and decides on the orders with the assistant too; the count is the bell's, and the read of one
+    # order names it on the assistant's card.
+    assert [operations[f"online_order.order.{name}"].ai_spec().risk for name in ("list", "accept", "reject")] == [
+        "normal"
+    ] * 3
+    assert not any(operations[f"online_order.order.{name}"].ai for name in ("count_pending", "get"))
 
 
 def test_its_table_page_is_served_by_base_s_public_door():

@@ -169,6 +169,6 @@ class PrinterStatusOut(Schema):
     sent: int = Field(description="Its jobs sent to a device and not confirmed yet.")
     failed: int = Field(description="Its failed jobs, waiting to be retried or cancelled.")
     unknown: int = Field(
-        description="Its unknown jobs: nobody knows whether their paper came out (the printer cut off halfway, or the "
+        description="Its unknown jobs: nobody knows whether they printed (the printer cut off halfway, or the "
         "device did not answer in time); they wait for a person to print them again or cancel them."
     )

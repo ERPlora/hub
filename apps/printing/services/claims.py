@@ -127,7 +127,7 @@ def _copy_of(job: PrintJob) -> dict | None:
         },
         "description": "For the device that prints (base's /ws/print): take the oldest queued job of the printers this "
         "device reaches, or one with no printer of their function. It is marked sent for 90 s; without an answer "
-        "nobody knows whether it came out, and it is left unknown for a person. Not for a person.",
+        "nobody knows whether it printed, and it is left unknown for a person. Not for a person.",
         "risk": "high",
     },
 )
@@ -248,7 +248,7 @@ def complete_job(ctx: OperationContext, data: JobCompleteIn) -> dict:
         },
         "description": "For the device that prints: say a job did not come out, with the device's error, the device "
         "and the hand-out it answers. With nothing sent to the printer it goes back to the queue, and fails after its "
-        "fifth hand-out; with part of it sent (delivery unknown) nobody knows whether it came out, and it is left "
+        "fifth hand-out; with part of it sent (delivery unknown) nobody knows whether it printed, and it is left "
         "unknown for a person. Another device or another hand-out: refused. Not for a person.",
         "risk": "high",
     },

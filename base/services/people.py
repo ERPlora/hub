@@ -51,7 +51,8 @@ def _person_answer(ctx: OperationContext, person_id: str) -> dict:
             "keep entering with their erplora.com account. The owner's, only the owner."
         ),
         risk="high",
-        preview={"operation": "base.person.detail", "fields": ["name", "email"]},
+        # The person is named by the datum it sends; their address tells two people of the same name apart.
+        preview={"operation": "base.person.detail", "fields": ["email"]},
         asks={
             "en": ("Ana forgot her PIN, remove it", "take away Luis's PIN, he shared it"),
             "es": ("quítale el PIN a Luis, lo ha compartido", "Ana ha olvidado su PIN, bórraselo"),

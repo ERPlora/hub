@@ -393,7 +393,7 @@ def test_without_the_saas_url_no_template_leaves(settings):
 CONFIG = f"{URL}/internal/whatsapp/config"
 CONNECT = f"{URL}/internal/whatsapp/connect"
 DISCONNECT = f"{URL}/internal/whatsapp/disconnect"
-WINDOW = {"code": "AQD-one-time", "event": "FINISH", "waba_id": "102290129340398", "phone_number_id": "106540352242922", "business_id": "2729063490586005"}
+WINDOW = {"code": "AQD-one-time"}
 CONFIGURED = {"configured": True, "app_id": "1234567890", "config_id": "9876543210", "graph_version": "v25.0"}
 
 
@@ -412,13 +412,35 @@ def test_door_10_is_asked_signed_for_the_business_and_its_200_is_its_body():
 
 
 @respx.mock
-def test_door_11_gets_what_meta_s_window_gave_as_it_came_and_its_200_is_the_number():
+def test_door_11_gets_the_window_s_one_time_code_and_its_200_is_the_number():
     connected = {"connected": True, "phone_number": "+34910000000", "display_name": "Peluquería Ana", "history_requested": False}
     route = respx.post(CONNECT).mock(return_value=httpx.Response(200, json=connected))
     reply = gateway.connect(hub="a", **WINDOW)
     assert (reply.kind, reply.data) == (gateway.ACCEPTED, connected)
     request = route.calls.last.request
     assert json.loads(request.content) == {"hub": "a", **WINDOW} and signed_by_the_hub(request)
+
+
+def test_door_11_waits_for_meta_s_steps_and_doors_10_and_12_keep_the_short_wait(monkeypatch):
+    """erplora.com answers door 11 only after Meta's steps (the code, the account, the number, the subscription and
+    the registration), one after another; giving up earlier says «not confirmed» about a number that gets connected."""
+    used = []
+    real = httpx.Client
+
+    def client(*args, **kwargs):
+        used.append(kwargs["timeout"])
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(gateway.httpx, "Client", client)
+    with respx.mock:
+        respx.post(CONFIG).mock(return_value=httpx.Response(200, json=CONFIGURED))
+        respx.post(CONNECT).mock(return_value=httpx.Response(200, json={"connected": True}))
+        respx.post(DISCONNECT).mock(return_value=httpx.Response(200, json={"disconnected": True}))
+        gateway.config(hub="a")
+        gateway.connect(hub="a", **WINDOW)
+        gateway.disconnect(hub="a")
+
+    assert [(t.connect, t.read) for t in used] == [(5.0, 15.0), (5.0, 90.0), (5.0, 15.0)]
 
 
 @respx.mock

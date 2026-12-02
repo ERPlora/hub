@@ -1,6 +1,6 @@
 // The charge sheet with a step another app adds to it (SALE-F39; the tip of Tips is one): the step sits between the
-// amount and the tenders, what it adds is charged with the sale on its one payment but apart from it, and the sheet
-// hands the sale to the till once the step has recorded its part. The steps are read with the sheet's other reads, and
+// amount and the tenders, what it adds is charged with the sale on its payment but apart from it (splitting, on each
+// leg), and the sheet hands the sale to the till once the step has recorded its parts. The steps are read with the sheet's other reads, and
 // its tenders wait for them the first time: a row that came after the keypad would push it down.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { shallowRef } from 'vue';
@@ -88,12 +88,19 @@ describe('CheckoutPanel: its tenders come with the steps (SALE-F39)', () => {
 });
 
 describe('CheckoutPanel: a step of another app (SALE-F39)', () => {
-  it('sits between the amount and the tenders with the charge’s total, its discounts and the method chosen', async () => {
+  it('sits between the amount and the tenders with the charge’s total, its discounts, the method chosen and what cash was handed over', async () => {
     const s = await setup({ preview: preview({ discount_amount: 300 }) });
     expect(s.params(STEPS_OP)).toEqual([{}]);
-    expect(s.find('tip-row').text()).toBe('4250/300/m-cash/false');
+    expect(s.find('tip-row').text()).toBe('4250/300/m-cash/0/1/false/me');
+    await s.type('5', '0');
+    expect(s.find('tip-row').text()).toBe('4250/300/m-cash/5000/1/false/me');
     await click(s.find('sale-checkout-method-m-card').element);
-    expect(s.find('tip-row').text()).toBe('4250/300/m-card/false');
+    expect(s.find('tip-row').text()).toBe('4250/300/m-card/0/1/false/me');
+  });
+
+  it('and who serves the check, whose the tip is', async () => {
+    const s = await setup({ props: { staffId: 's-bea' } });
+    expect(s.find('tip-row').text()).toMatch(/\/s-bea$/);
   });
 
   it('what it adds is said under the amount and charged on the card with the sale, apart from it and named', async () => {
@@ -111,7 +118,8 @@ describe('CheckoutPanel: a step of another app (SALE-F39)', () => {
   it('in cash, what is handed over covers the sale and what is added, and the change takes both off', async () => {
     const s = await setup();
     await s.type('4', '2', 'dot', '5', '0');
-    expect(s.label()).toBe('The amount tendered does not cover the total');
+    expect(s.label()).toBe('The amount tendered does not cover the total + €0.50 tip');
+    expect(s.text('sale-checkout-block-reason')).toBe('The amount tendered does not cover the total + €0.50 tip');
     await s.type('clear', '5', '0');
     expect(s.text('sale-checkout-change')).toBe('Change €7.00');
     s.replies({ '/api/sale/sales': [Response.json(SALE)] });
@@ -136,20 +144,12 @@ describe('CheckoutPanel: a step of another app (SALE-F39)', () => {
     expect(s.charges()).toEqual([]);
   });
 
-  it('splitting the payment takes the step away: each leg charges the sale only', async () => {
-    const s = await setup();
-    await click(s.find('sale-checkout-split').element);
-    expect(s.find('tip-row').exists()).toBe(false);
-    expect(s.find('sale-checkout-added').exists()).toBe(false);
-    expect(s.text('sale-checkout-remaining')).toBe('Remaining €42.50');
-  });
-
   it('once charged the step records its part with the sale and this attempt’s key, and then the till gets the sale', async () => {
     let recorded!: () => void;
     record.mockImplementation(() => new Promise<void>((resolve) => (recorded = resolve)));
     const s = await chargedByCard();
-    expect(record).toHaveBeenCalledWith(SALE, s.body().idempotency_key);
-    expect(s.find('tip-row').text()).toBe('4250/0/m-card/true');
+    expect(record).toHaveBeenCalledWith(SALE, s.body().idempotency_key, [{ position: 1, method_id: 'm-card', amount: 50 }]);
+    expect(s.find('tip-row').text()).toBe('4250/0/m-card/0/1/true/me');
     expect(s.wrapper.emitted('charged')).toBeUndefined();
     expect(s.wrapper.emitted('busy')?.at(-1)).toEqual([true]);
     recorded();
@@ -172,5 +172,116 @@ describe('CheckoutPanel: a step of another app (SALE-F39)', () => {
     adding.value = { amount: 50, label: 'Propina', issue: '' };
     const s = await setup({ locale: 'es' });
     expect(s.text('sale-checkout-added')).toBe('+ 0,50 € de propina');
+  });
+});
+
+describe('CheckoutPanel: a step of another app while splitting the payment (SALE-F39)', () => {
+  /** The step adds `amount` now, as after a tap on the row. */
+  const tip = async (amount: number) => {
+    adding.value = { amount, label: 'Tip', issue: '' };
+    await flush();
+  };
+  /** Whether `testid` is painted: neither it nor a box around it is set aside with `display: none`. */
+  const shown = (s: Awaited<ReturnType<typeof setup>>, testid: string): boolean => {
+    for (let el: HTMLElement | null = s.find(testid).element as HTMLElement; el; el = el.parentElement) if (el.style.display === 'none') return false;
+    return true;
+  };
+  const hidden = (s: Awaited<ReturnType<typeof setup>>) => !shown(s, 'tip-row');
+  /** The sheet with the step, the payment split; once charged, the server answers with `sale`. */
+  async function splitting(sale = SALE) {
+    const s = await setup();
+    s.replies({ '/api/sale/sales': [Response.json(sale)] });
+    await click(s.find('sale-checkout-split').element);
+    return s;
+  }
+  /** A leg taken by `method`, with `keys` typed first. */
+  async function leg(s: Awaited<ReturnType<typeof setup>>, method: string, ...keys: string[]) {
+    await click(s.find(`sale-checkout-method-${method}`).element);
+    if (keys.length) await s.type(...keys);
+    await click(s.find('sale-checkout-add-leg').element);
+  }
+
+  it('stays over the keypad for the leg being taken: its part of the sale, its share of the discounts and which payment it is', async () => {
+    const s = await setup({ preview: preview({ discount_amount: 300 }) });
+    await click(s.find('sale-checkout-split').element);
+    await click(s.find('sale-checkout-method-m-card').element);
+    expect(s.find('tip-row').text()).toBe('4250/300/m-card/0/1/false/me');
+    await s.type('2', '0');
+    expect(s.find('tip-row').text()).toBe('2000/141/m-card/0/1/false/me');
+    await click(s.find('sale-checkout-add-leg').element);
+    expect(s.find('tip-row').text()).toBe('2250/159/m-card/0/2/false/me');
+  });
+
+  it('each leg takes what the step adds then and says it; «Remaining» counts only the sale, and the amount and «Charge» add them all up', async () => {
+    const s = await splitting();
+    await leg(s, 'm-card', '2', '0');
+    expect(s.text('sale-checkout-remaining')).toBe('Remaining €22.50');
+    expect(s.find('sale-checkout-leg').text()).toContain('+ €0.50 tip');
+    await tip(100);
+    await leg(s, 'm-cash');
+    expect(s.text('sale-checkout-remaining')).toBe('Remaining €0.00');
+    expect(s.text('sale-checkout-total')).toBe('€42.50');
+    expect(s.text('sale-checkout-added')).toBe('+ €1.50 tip');
+    expect(s.label()).toBe('Charge €44.00');
+    await click(s.confirm());
+    expect(s.body().payments).toEqual([
+      { method_id: 'm-card', amount: 2000, extra: 50, extra_label: 'Tip' },
+      { method_id: 'm-cash', amount: 2250, extra: 100, extra_label: 'Tip' },
+    ]);
+  });
+
+  it('a leg with nothing added carries nothing, and the others theirs', async () => {
+    await tip(0);
+    const s = await splitting();
+    await leg(s, 'm-card', '2', '0');
+    expect(s.find('sale-checkout-leg').text()).not.toContain('tip');
+    await tip(100);
+    await leg(s, 'm-card');
+    await click(s.confirm());
+    expect(s.body().payments).toEqual([
+      { method_id: 'm-card', amount: 2000 },
+      { method_id: 'm-card', amount: 2250, extra: 100, extra_label: 'Tip' },
+    ]);
+  });
+
+  it('cash handed over beyond what is left that does not cover the leg’s tip says so over the keypad, and the leg is not taken', async () => {
+    await tip(300);
+    const s = await setup();
+    await click(s.find('sale-checkout-split').element);
+    await s.type('4', '3');
+    expect(s.text('sale-checkout-block-reason')).toBe('The amount tendered does not cover the total + €3.00 tip');
+    await click(s.find('sale-checkout-add-leg').element);
+    expect(s.find('sale-checkout-leg').exists()).toBe(false);
+    await s.type('clear', '5', '0');
+    expect(s.text('sale-checkout-change')).toBe('Change €4.50');
+    await click(s.find('sale-checkout-add-leg').element);
+    expect(s.find('sale-checkout-leg').text()).toContain('Change €4.50');
+  });
+
+  it('once every leg is taken the row hides, and once charged it records what it added to each payment', async () => {
+    const sale = { ...SALE, payments: [{ position: 2, method_id: 'm-cash' }, { position: 1, method_id: 'm-card' }] } as typeof SALE;
+    const s = await splitting(sale);
+    await leg(s, 'm-card', '2', '0');
+    await tip(100);
+    await leg(s, 'm-cash');
+    expect(hidden(s)).toBe(true);
+    await click(s.confirm());
+    await flush();
+    expect(record).toHaveBeenCalledWith(sale, s.body().idempotency_key, [
+      { position: 1, method_id: 'm-card', amount: 50 },
+      { position: 2, method_id: 'm-cash', amount: 100 },
+    ]);
+    expect(s.wrapper.emitted('charged')).toEqual([[sale, []]]);
+  });
+
+  it('a split charge whose step cannot record says so with «Retry», though the row stays hidden', async () => {
+    record.mockRejectedValue(new Error('The sale is charged, but the tip has not been saved.'));
+    const s = await splitting();
+    await leg(s, 'm-card');
+    await click(s.confirm());
+    await flush();
+    expect(shown(s, 'sale-checkout-steps-failed')).toBe(true);
+    expect(shown(s, 'sale-checkout-steps-retry')).toBe(true);
+    expect(hidden(s)).toBe(true);
   });
 });

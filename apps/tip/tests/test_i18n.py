@@ -7,8 +7,10 @@ from django.utils import translation
 
 from apps import tip
 from apps.tip import queries, schemas, services
-from apps.tip.models import Settings, Tip
-from apps.tip.services import drawer
+from apps.tip.models import Declaration, Rule, RuleRole, RuleTipOut, Settings, Tip
+from apps.tip.queries import policy
+from apps.tip.schemas import split
+from apps.tip.services import declarations, drawer, rules
 from apps.tip.services import tips as tip_services
 from base.tests.po import (
     catalogue_key,
@@ -31,8 +33,10 @@ def visible_texts() -> set[str]:
         *config_texts(config),
         *config.permissions.values(),
         *module_texts(queries, schemas, services),
-        *model_texts((Settings, Tip)),
+        *model_texts((Settings, Tip, Rule, RuleRole, RuleTipOut, Declaration)),
         *Tip.Status.labels,
+        *Rule.SplitBy.labels,
+        *RuleTipOut.Base.labels,
     ]
     return {catalogue_key(text) for text in lazies} | operation_titles(tip.__name__.rsplit(".", 1)[-1])
 
@@ -62,3 +66,16 @@ def test_spanish_texts():
         assert str(queries.MEMBER_NOT_LINKED) == (
             "Tu usuario no está vinculado a ninguna ficha de Personal: pide a un responsable que la vincule en Personal."
         )
+
+
+def test_spanish_texts_of_the_split():
+    with translation.override("es"):
+        assert str(declarations.NO_SHIFT_TODAY) == "No tienes una jornada fichada hoy."
+        assert str(policy.ATTENDANCE_OFF) == "Control horario no está activo: el reparto sale de las jornadas fichadas."
+        assert str(policy.DAY_WITHOUT_TIPS) == "Ese día no tiene propinas."
+        assert str(rules.ROLE_IN_A_POOL) == "Ese puesto ya está en un bote."
+        assert str(rules.RULE_NAME_TAKEN) == "Ya hay una regla con ese nombre."
+        assert str(rules.SAME_ROLE) == "Un puesto no puede dar y recibir en el mismo reparto."
+        assert str(split.SOME_POINTS) == "Algún puesto del bote tiene que tener puntos."
+        assert str(split.NOTHING_TO_SPLIT) == "Elige los puestos del bote o añade un reparto a otro puesto."
+        assert [str(label) for label in Rule.SplitBy.labels] == ["Por horas fichadas", "A partes iguales"]

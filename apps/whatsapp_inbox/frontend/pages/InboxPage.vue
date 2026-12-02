@@ -3,7 +3,7 @@
 // live `whatsapp_inbox.conversation.list` in a server-side DataTable — Contact, Phone (only for whoever sees the
 // customers' contact details), Status, Assigned to, Unread and Last message (the time if today, «Yesterday» or the
 // date, on the business clock) —, «Filter contact or phone…» (a number typed any way; «Filter contact…» to whoever
-// does not see the numbers), column filters by status, assignment and unread,
+// does not see the numbers), column filters by status, assignment and unread, «Waiting for a reply» (whom the bell counts),
 // 50 a page, the latest activity first. «Open» (or the row) opens the conversation in a panel above the
 // list, kept in the address (`?conversation=`). Above it: «Reconnecting…», the number not connected or to
 // reconnect («Go to Settings», where it is connected, for whoever configures), the month's messages spent or a plan
@@ -12,6 +12,7 @@
 import {
   type DataTableAction,
   type DataTableColumn,
+  type DataTableFilterField,
   type DataTableFilters,
   DataTable,
   EmptyState,
@@ -62,8 +63,14 @@ const query = computed<Partial<ConversationListIn>>(() => {
     ...(f.status ? { status: f.status as ConversationStatus } : {}),
     ...(f.assigned ? { assigned: f.assigned } : {}),
     ...(f.unread ? { unread: f.unread === 'true' } : {}),
+    ...(f.awaiting_reply ? { awaiting_reply: f.awaiting_reply === 'true' } : {}),
   };
 });
+
+// Apart from «Unread»: opening a conversation reads it, but she still waits until someone answers.
+const filterFields = computed<DataTableFilterField[]>(() => [
+  { type: 'boolean', key: 'awaiting_reply', label: t('whatsapp_inbox.inbox.filters.awaitingReply') },
+]);
 
 function onFilters(now: DataTableFilters): void {
   filters.value = now;
@@ -300,6 +307,7 @@ const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
       :labels="{ loadError: $t('whatsapp_inbox.inbox.loadError'), retry: $t('whatsapp_inbox.live.retry') }"
       :actions="actions"
       :columns="columns"
+      :filter-fields="filterFields"
       @filters-change="onFilters"
       @page-change="table.goToPage"
       @load-more="table.loadMore"

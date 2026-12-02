@@ -1,10 +1,11 @@
 # Workbook — Propinas (app)
 Prefijo: TIP
 Alcance MVP: etapa TPV (restaurante y peluquería)
-Estado de la app: parcial — la hoja Cobro propone la propina y la anota con su venta en un cobro de una sola forma de pago;
-en la pantalla Propinas se anota, se ajusta, se anula y se echa al bote, y sale aparte en la caja; Ajustes guarda las
-sugerencias de cada forma de pago; el Informe da las propinas por persona y por turno y cada empleado ve las suyas en «Mis
-propinas»; faltan la propina de cada cobro al repartir y «Quédese el cambio» (hub#1500) y el reparto y el pago (hub#1501)
+Estado de la app: parcial — la hoja Cobro propone la propina, también en cada cobro al repartir y con «Quédese el cambio»
+en efectivo, y la anota con su venta; en la pantalla Propinas se anota, se ajusta, se anula y se echa al bote, y sale aparte
+en la caja; Ajustes guarda las sugerencias de cada forma de pago; el Informe da las propinas por persona y por turno y cada
+empleado ve las suyas en «Mis propinas»; la declaración del turno, las reglas del reparto y su vista previa van por la API y
+el asistente; faltan las pantallas del reparto, su aprobación y el pago (hub#1501)
 
 > Manual de usuario y especificación de la app `tip`. Se escribe **antes** que el código: no se programa
 > nada que no esté aquí, y cada flujo pasa a `Estado: hecho` cuando sus tests están en verde (servidor y
@@ -77,6 +78,8 @@ ERPlora no inventa flujos: adopta los que el mercado ya probó (consultado el 20
 
 - **Ventas**, **Caja** y **Personal** se encienden con Propinas: la propina va con su venta, la de efectivo entra
   en la caja y es de una persona del equipo.
+- **Control horario**: declarar las propinas del turno y repartirlas salen de las jornadas fichadas (TIP-F07 a TIP-F10);
+  enciéndelo si el negocio reparte.
 - **Ajustes**: de fábrica, las propinas están **apagadas** (como en Square, SumUp, Revo u Odoo). Se encienden en
   **Propinas → Ajustes** (TIP-F01).
 - **Quien atiende**: la propina es de la persona del chip «Atiende» de la cuenta (SALE-F16); con «Yo», de quien
@@ -101,9 +104,10 @@ y también **Mis propinas**; quien no puede gestionar ve solo **Mis propinas**.
 ### Paso «Propina» en el Cobro
 Dentro de la hoja **Cobro** de Ventas (SALE-F39), solo con las propinas encendidas: la fila «Propina» con
 las tres sugerencias de la forma de pago elegida («3 %», «5 %», «10 %», cada una con su importe debajo),
-«Otra cantidad» y «Sin propina»; la marcada de fábrica es «Sin propina». Debajo, «Para <nombre>» (quien
-atiende). En efectivo, cuando lo entregado pasa del total, el botón «Quédese el cambio». Con una propina
-puesta, bajo el importe grande sale «+ <propina> de propina».
+«Otra cantidad» y «Sin propina»; la marcada de fábrica es «Sin propina». Debajo, «Para <nombre>»: quien
+atiende la cuenta, a quien va la propina, o «Sin asignar» si no tiene ficha en Personal. En efectivo, el botón «Quédese el cambio», que se puede pulsar cuando lo entregado pasa del total. Con una propina
+puesta, bajo el importe grande sale «+ <propina> de propina». Al repartir el cobro, la fila es la del cobro que se
+está tomando, y cada cobro tomado dice la suya.
 
 ### Propinas
 Título «Propinas», periodo («Hoy», «7 días», «30 días»), tabla (Fecha, Venta, Para, Forma de pago, Importe,
@@ -113,7 +117,7 @@ está repartido). Arriba, «Declarar propinas del turno» (TIP-F07). Vacía: «T
 cargando: «Cargando propinas…».
 
 ### Reparto
-Las reglas del reparto (TIP-F08, TIP-F09), una tarjeta por regla, con «Vista previa» (TIP-F10) y, debajo, los
+Las reglas del reparto (TIP-F08, TIP-F09), una tarjeta por regla, y «Vista previa» (TIP-F10); debajo, los
 días y servicios por aprobar con «Aprobar» (TIP-F11) y los aprobados con «Pagar» (TIP-F12). Sin reglas:
 «Sin reparto: cada propina es de quien atendió.».
 
@@ -150,15 +154,15 @@ importe), cuál sale marcada, «Permitir otra cantidad» y «Guardar».
 | ID | Flujo | Vertical | Estado |
 |---|---|---|---|
 | TIP-F01 | Configurar las propinas | común | hecho |
-| TIP-F02 | Proponer la propina al cobrar | común | parcial — faltan «Para <nombre>» y la propina de cada cobro al repartir |
+| TIP-F02 | Proponer la propina al cobrar | común | hecho |
 | TIP-F03 | Anotar una propina con tarjeta | común | hecho |
-| TIP-F04 | Anotar una propina en efectivo | común | parcial — falta «Quédese el cambio» en el Cobro |
+| TIP-F04 | Anotar una propina en efectivo | común | hecho |
 | TIP-F05 | Echar al bote una propina sin tique | restaurante | hecho |
 | TIP-F06 | Ajustar o anular una propina | común | hecho |
-| TIP-F07 | Declarar las propinas en efectivo al cerrar el turno | restaurante | no hecho |
-| TIP-F08 | Definir el reparto | restaurante | no hecho |
-| TIP-F09 | Repartir a otro puesto (tip-out) | restaurante | no hecho |
-| TIP-F10 | Ver la vista previa del reparto | restaurante | no hecho |
+| TIP-F07 | Declarar las propinas en efectivo del turno | restaurante | parcial — falta su botón en la pantalla Propinas |
+| TIP-F08 | Definir el reparto | restaurante | parcial — falta la pantalla Reparto |
+| TIP-F09 | Repartir a otro puesto (tip-out) | restaurante | parcial — falta la pantalla Reparto |
+| TIP-F10 | Ver la vista previa del reparto | restaurante | parcial — falta la pantalla Reparto |
 | TIP-F11 | Aprobar el reparto de un día o servicio | restaurante | no hecho |
 | TIP-F12 | Pagar las propinas | común | no hecho |
 | TIP-F13 | Ver el informe por persona y por turno | común | hecho |
@@ -176,7 +180,8 @@ Pasos:
 3. Elige cuál sale marcada al abrir el cobro (de fábrica, «Sin propina») y si se permite «Otra cantidad».
 4. Pulsa «Guardar». Sale «Ajustes guardados.».
 5. Pedido al asistente, su tarjeta dice la que sale marcada como esta pantalla («Sugerencia marcada: Sugerencia 1»,
-   «Sin propina»), nunca su posición.
+   «Sin propina»), nunca su posición, y cada forma de pago que cambia por su nombre y sus tres sugerencias
+   («Tarjeta: 5 %, 10 %, 2,00 €»), nunca cuántas formas de pago cambian.
 Entra: las formas de pago de Ventas.
 Sale: los ajustes; el siguiente cobro ya los usa. El porcentaje se calcula sobre el total de la cuenta antes de
 descuentos, como en Toast, y se redondea a la unidad de la moneda.
@@ -186,9 +191,7 @@ bloqueada con «No tienes permiso para cambiar estos ajustes.».
 Implicados: SALE-F37
 
 ### TIP-F02 Proponer la propina al cobrar
-Estado: parcial — la hoja Cobro enseña la fila «Propina» con las sugerencias de la forma de pago, cobra la propina con la
-venta en un cobro de una sola forma de pago y la anota con su venta, una sola vez aunque se reintente; faltan «Para <nombre>»
-y la propina de cada cobro al repartir el cobro, que hoy se cobra sin propina (hub#1500)
+Estado: hecho
 Vertical: común
 Actor: empleado, responsable
 Pantalla: Cobro
@@ -197,14 +200,21 @@ Pasos:
    sugerencias de la forma de pago elegida y su importe debajo. La fila llega con la hoja: los medios de pago y el
    teclado esperan a las sugerencias y no se mueven cuando llegan. Sin «Pedir propina al cobrar», la hoja no la enseña
    en ningún momento.
-2. Toca la que dice el cliente, o «Otra cantidad» y teclea el importe, o «Sin propina». Cambiar de forma de pago
+2. Debajo de las sugerencias, «Para <nombre>» dice a quién va la propina: quien atiende la cuenta (SALE-F16) o, con
+   «Atiende yo», quien tiene la sesión. Si esa persona no tiene ficha en Personal, dice «Sin asignar». Para dársela a
+   otra persona, se cambia quién atiende antes de cobrar.
+3. Toca la que dice el cliente, o «Otra cantidad» y teclea el importe, o «Sin propina». Cambiar de forma de pago
    cambia las sugerencias y conserva la elegida si es un importe.
-3. El importe grande pasa a «<total> + <propina> de propina» y el botón a «Cobrar <total + propina>».
-4. Cobra como siempre (SALE-F01, F02): con tarjeta, TIP-F03; en efectivo, TIP-F04. Con «Repartir el cobro»
-   (SALE-F03), la fila sale para cada cobro y cada uno lleva su propina.
+4. El importe grande pasa a «<total> + <propina> de propina» y el botón a «Cobrar <total + propina>».
+5. Cobra como siempre (SALE-F01, F02): con tarjeta, TIP-F03; en efectivo, TIP-F04.
+6. Con «Repartir el cobro» (SALE-F03), la fila es la del cobro que se está tomando: sus sugerencias salen sobre el
+   importe de ese cobro y su forma de pago. «Añadir este cobro» se lleva la propina elegida y la fila vuelve a abrir
+   como al principio para el siguiente. Cada cobro tomado dice la suya («+ 0,75 € de propina») y «Restante» cuenta
+   solo la venta.
 Entra: el total de la cuenta, la forma de pago y quien atiende (SALE-F16).
 Sale: la venta, igual que sin propina, y la propina guardada con su venta, su forma de pago, su importe y la
-persona a quien pertenece (avisa: `tip.tip.added`).
+persona a quien pertenece (avisa: `tip.tip.added`); al repartir, una propina por cada cobro que la lleva, con la
+forma de pago de ese cobro.
 Si falla: una cantidad negativa o ilegible se dice debajo de su campo y no cobra. Si la venta se cobra y la
 propina no se guarda (se corta la red), la hoja dice «La venta está cobrada, pero la propina no se ha
 guardado.» con «Reintentar»; el reintento no la duplica, y también se puede anotar después (TIP-F03, TIP-F04).
@@ -229,24 +239,24 @@ Si falla: anotarla sobre una venta anulada o devuelta entera, «Esa venta está 
 Implicados: CASH_REGISTER-F18
 
 ### TIP-F04 Anotar una propina en efectivo
-Estado: parcial — la propina en efectivo se anota en el Cobro (lo entregado cubre la cuenta y la propina, y el cambio
-descuenta las dos) y, sobre su venta, en la pantalla Propinas, y entra en el cajón; faltan en el Cobro «Quédese el cambio» y
-el aviso propio cuando lo entregado no cubre el total y la propina (hub#1500)
+Estado: hecho
 Vertical: común
 Actor: empleado, responsable, asistente
 Pantalla: Cobro, Propinas
 Pasos:
 1. En el cobro en efectivo con propina, lo entregado tiene que cubrir el total más la propina; el cambio es lo
    entregado menos los dos.
-2. O, sin propina elegida, marca lo entregado: si sobra, sale «Quédese el cambio». Púlsalo si el cliente deja el
-   cambio: la propina es el cambio y el cambio queda en 0.
+2. O marca lo entregado: en efectivo, la fila «Propina» lleva «Quédese el cambio» desde que se abre (así el teclado no
+   se mueve), y se puede pulsar en cuanto lo entregado deja cambio. Púlsalo si el cliente deja el cambio: la propina
+   es todo lo que sobra sobre el total y el cambio queda en 0. Al repartir el cobro, vale para el cobro en efectivo que
+   se está tomando.
 3. Después del cobro, en **Propinas**, **+** «Anotar propina», la venta, «Efectivo» y el importe.
 Entra: la venta, lo entregado y la propina.
 Sale: la propina en efectivo, que entra en el cajón: en la caja abierta sale como «Propinas en efectivo» y sube
 el esperado (CASH_REGISTER-F18).
 Si falla: con «Activar caja» encendido y la caja cerrada, «La caja está cerrada: abre una sesión de caja para
-anotar una propina en efectivo.»; lo entregado que no cubre el total más la propina, «Lo entregado no cubre el
-total y la propina».
+anotar una propina en efectivo.»; lo entregado que no cubre el total más la propina no cobra, y encima del teclado
+dice «Lo entregado no cubre el total + 0,50 € de propina».
 Implicados: SALE-F01, CASH_REGISTER-F18
 
 ### TIP-F05 Echar al bote una propina sin tique
@@ -282,68 +292,79 @@ ya cerrada.
 Si falla: sin motivo, «Escribe el motivo.»; una propina ya anulada no cambia: «Esa propina está anulada: ya no cambia.».
 Implicados: SALE-F30, SALE-F31, CASH_REGISTER-F18
 
-### TIP-F07 Declarar las propinas en efectivo al cerrar el turno
-Estado: no hecho — llega con el reparto (hub#1501)
+### TIP-F07 Declarar las propinas en efectivo del turno
+Estado: parcial — se declara por la API y el asistente; falta «Declarar propinas del turno» en la pantalla Propinas
+(hub#1501)
 Vertical: restaurante
-Actor: empleado
+Actor: empleado, asistente
 Pantalla: Propinas
 Pasos:
 1. Antes de fichar la salida, en **Propinas** pulsa «Declarar propinas del turno».
-2. Escribe las propinas en efectivo que recibiste en mano (las que no pasaron por el TPV) y lo que diste a otros
-   puestos, y pulsa «Declarar».
-3. Si lo declarado queda por debajo del porcentaje mínimo de tus ventas en efectivo que fija el negocio, sale un
-   aviso, que no impide declarar.
-Entra: la jornada fichada (ATTENDANCE-F01) y las ventas en efectivo de esa persona en el turno.
-Sale: la declaración del turno (avisa: `tip.declaration.added`); cuenta en el informe y en el reparto, pero no
-entra en la caja: ese dinero no pasó por el cajón.
-Si falla: sin una jornada fichada ese día, «No tienes una jornada fichada hoy.»; un importe negativo se dice
-debajo de su campo.
-Implicados: ATTENDANCE-F01
+2. Escribe las propinas en efectivo que recibiste en mano (las que no pasaron por el TPV) y pulsa «Declarar».
+3. Si te equivocas, vuelve a declarar en la misma jornada: cuenta lo último que declaraste.
+Entra: tu jornada de hoy en Control horario (ATTENDANCE-F01).
+Sale: lo declarado en esa jornada (avisa: `tip.declaration.added`); entra en el reparto del día (TIP-F10), pero no en la
+caja: ese dinero no pasó por el cajón.
+Si falla: sin una jornada fichada hoy, «No tienes una jornada fichada hoy.»; con Control horario apagado, «Control horario
+no está activo: el reparto sale de las jornadas fichadas.»; sin ficha de Personal vinculada, el aviso de TIP-F14; un
+importe negativo se dice debajo de su campo.
+Implicados: ATTENDANCE-F01, TIP-F10
 
 ### TIP-F08 Definir el reparto
-Estado: no hecho — llega con el reparto (hub#1501)
+Estado: parcial — las reglas se crean, se cambian y se borran por la API y el asistente; falta la pantalla Reparto
+(hub#1501)
 Vertical: restaurante
-Actor: responsable, administrador
+Actor: responsable, administrador, asistente
 Pantalla: Reparto
 Pasos:
-1. En **Propinas → Reparto**, pulsa **+** «Nueva regla».
-2. Elige los puestos que aportan y los que reciben (los roles de Personal), qué parte de cada fuente va al bote
-   (tarjeta, efectivo, bote), cómo se reparte entre puestos (puntos o %) y entre personas (por horas fichadas o a
-   partes iguales), y cada cuánto: día, servicio (comida, cena) o tique.
-3. Pulsa «Guardar».
-Entra: los roles de Personal (STAFF-F04) y los fichajes (ATTENDANCE-F01).
-Sale: la regla (avisa: `tip.rule.created`, `tip.rule.updated`, `tip.rule.deleted`); vale desde ese momento, nunca
-hacia atrás.
-Si falla: una regla cuyos porcentajes no suman 100, «Los porcentajes tienen que sumar 100.»; un puesto que
-aporta y recibe a la vez en la misma regla, «Un puesto no puede aportar y recibir en la misma regla.».
-Implicados: STAFF-F04, ATTENDANCE-F01
+1. En **Propinas → Reparto**, pulsa **+** «Nueva regla» y ponle nombre («Bote de sala»).
+2. Elige los puestos del bote (los roles de Personal) y los puntos de cada uno: camarero 1, barra 1, cocina 0,5. Van al
+   bote todas las propinas del día de las personas de esos puestos, lo que declararon (TIP-F07) y las propinas del bote
+   sin tique y sin asignar (TIP-F05).
+3. Elige cómo se reparte entre las personas que ficharon ese día: «Por horas fichadas» (sus puntos por sus horas) o «A
+   partes iguales» (sus puntos).
+4. Pulsa «Guardar».
+Entra: los roles de Personal (STAFF-F04).
+Sale: la regla (avisa: `tip.rule.created`, `tip.rule.updated`, `tip.rule.deleted`), que cuenta en la vista previa
+(TIP-F10). Un puesto con 0 puntos pone sus propinas en el bote y no recibe. Con varias reglas con bote, las propinas del
+bote sin tique y las sin asignar se reparten a partes iguales entre ellas.
+Si falla: un puesto que ya está en un bote (de otra regla o dos veces en esta), «Ese puesto ya está en un bote.»; un bote sin ningún puesto
+con puntos, «Algún puesto del bote tiene que tener puntos.»; una regla sin puestos ni reparto a otro puesto, «Elige los
+puestos del bote o añade un reparto a otro puesto.»; un nombre que ya tiene otra regla, «Ya hay una regla con ese
+nombre.»; un rol retirado o que no existe, el aviso de Personal.
+Implicados: STAFF-F04, TIP-F05, TIP-F10
 
 ### TIP-F09 Repartir a otro puesto (tip-out)
-Estado: no hecho — llega con el reparto (hub#1501)
+Estado: parcial — por la API y el asistente; falta la pantalla Reparto (hub#1501)
 Vertical: restaurante
-Actor: responsable, administrador
+Actor: responsable, administrador, asistente
 Pantalla: Reparto
 Pasos:
 1. En una regla, pulsa «Añadir reparto a otro puesto».
-2. Elige el puesto que da (camarero), el que recibe (cocina o barra) y qué da: un % de sus ventas o de sus
-   propinas. Pulsa «Guardar».
-Entra: las ventas y las propinas de cada persona del puesto que da.
-Sale: la regla con su reparto a otro puesto, que entra en la vista previa y en el reparto del día.
-Si falla: un % de más de 100 o negativo se dice debajo de su campo.
+2. Elige el puesto que da (camarero), el que recibe (cocina o barra) y qué da: un % de sus ventas del día, sin IVA, o
+   de sus propinas del día. Pulsa «Guardar».
+Entra: las ventas cobradas y las propinas del día de cada persona del puesto que da.
+Sale: la regla con su reparto a otro puesto. Cada persona del puesto que da entrega su parte antes del bote, nunca más de
+las propinas que tiene ese día, y su parte se reparte entre las personas del puesto que recibe que ficharon ese día, como
+dice la regla (por horas o a partes iguales). Sin nadie de ese puesto fichado ese día, no da nada.
+Si falla: un % de más de 100, cero o negativo se dice debajo de su campo; el mismo puesto que da y recibe, «Un puesto no
+puede dar y recibir en el mismo reparto.».
 Implicados: TIP-F08
 
 ### TIP-F10 Ver la vista previa del reparto
-Estado: no hecho — llega con el reparto (hub#1501)
+Estado: parcial — por la API y el asistente; falta la pantalla Reparto (hub#1501)
 Vertical: restaurante
-Actor: responsable, administrador
+Actor: responsable, administrador, asistente
 Pantalla: Reparto
 Pasos:
-1. En una regla, pulsa «Vista previa» y elige un día reciente.
-2. Sale, por persona, lo que aportó y lo que recibiría con esa regla, sin guardar nada.
-Entra: la regla y las propinas, ventas y fichajes del día.
-Sale: nada; enseña.
-Si falla: un día sin propinas, «Ese día no tiene propinas.».
-Implicados: TIP-F08
+1. En **Reparto**, pulsa «Vista previa» y elige un día (de fábrica, hoy).
+2. Sale, por persona, sus propinas y lo que declaró ese día, lo que aporta, lo que recibe y lo que le queda con las
+   reglas de ahora, sin guardar nada; y lo que queda sin asignar.
+Entra: las reglas, y las propinas, lo declarado, las ventas y las jornadas fichadas del día.
+Sale: nada; enseña. Sin reglas, cada propina es de quien atendió y las del bote sin tique quedan sin asignar.
+Si falla: un día sin propinas ni nada declarado, «Ese día no tiene propinas.»; con reglas y Control horario apagado,
+«Control horario no está activo: el reparto sale de las jornadas fichadas.».
+Implicados: TIP-F08, TIP-F09, ATTENDANCE-F01
 
 ### TIP-F11 Aprobar el reparto de un día o servicio
 Estado: no hecho — llega con el reparto (hub#1501)
@@ -430,10 +451,11 @@ permisos. Una propina se nombra por su venta («la propina de la 20261114-0007»
 | Qué da | Quién puede | Flujos | Servicio |
 |---|---|---|---|
 | Los ajustes de propinas | ver propinas | F01, F02 | `tip.settings.get` |
-| Las sugerencias para un cobro: total, forma de pago y su importe | anotar | F02 | `tip.suggestion.get` |
+| Las sugerencias para un cobro: total, forma de pago y su importe, y para quién es la propina | anotar | F02 | `tip.suggestion.get` |
 | Las propinas, con búsqueda, filtros y páginas | ver propinas | F03–F06 | `tip.tip.list` |
 | Una propina, por su id o por el número de su venta (la activa) | ver propinas | F06 | `tip.tip.get` |
 | Las reglas del reparto | gestionar | F08, F09 | `tip.policy.get` |
+| Una regla del reparto, por su id o su nombre | gestionar | F08, F09 | `tip.rule.get` |
 | La vista previa del reparto de un día | gestionar | F10 | `tip.policy.preview` |
 | El informe de un periodo, por persona o por turno | gestionar | F13 | `tip.report.get` |
 | Las propias de quien pregunta, de hoy y de la semana | ver propinas | F14 | `tip.report.mine` |
@@ -461,7 +483,7 @@ confirmar.
 | Ajustes guardados | Guardar los ajustes | Qué cambió | `tip.settings.updated` |
 | Propina anotada | Anotarla | La venta, la persona, la forma de pago y el importe | `tip.tip.added` |
 | Propina ajustada o anulada | Ajustarla o anularla | Lo de antes, lo nuevo y el motivo | `tip.tip.adjusted`, `tip.tip.voided` |
-| Propinas declaradas | Declarar | La persona, el turno y los importes | `tip.declaration.added` |
+| Propinas declaradas | Declarar | La persona, la jornada, el día y el importe | `tip.declaration.added` |
 | Regla creada, cambiada o borrada | Cambiar el reparto | La regla | `tip.rule.created`, `tip.rule.updated`, `tip.rule.deleted` |
 | Reparto aprobado o reabierto | Aprobar o reabrir | El día o servicio y lo de cada persona | `tip.pool.settled`, `tip.pool.reopened` |
 | Propinas pagadas | Pagar | La persona, el importe y la vía | `tip.payout.paid` |
@@ -479,8 +501,9 @@ confirmar.
 - **Caja** (requisito): apunta en la sesión abierta lo que entra y sale de propinas (`cash_register.movement.add`,
   CASH_REGISTER-F18).
 - **Personal** (requisito): las personas y su rol, para saber de quién es cada propina y repartir por puesto.
-- **Control horario**: las jornadas fichadas, para el informe por turno, que las lee si Control horario está activo (si
-  no, lo dice), y las horas fichadas, para el reparto por horas; se enciende con Propinas cuando llega el reparto.
+- **Control horario** (no es requisito): las jornadas fichadas, para el informe por turno, la declaración del turno y el
+  reparto (quién fichó ese día y sus horas). Se leen si Control horario está activo; si no, el informe por turno lo dice
+  y la declaración y el reparto con reglas avisan de que no está activo.
 
 ### Quién puede qué
 
@@ -523,6 +546,13 @@ pago del papel (SALE-F39), fuera del bloque fiscal.
   como suyas para que Caja las enseñe en su propia línea (CASH_REGISTER-F18).
 - **Una propina se anota una sola vez por cobro**: la clave del intento del cobro de Ventas (SALE-F06) la hace
   idempotente; el reintento no la duplica.
+- **Control horario no es requisito.** Propinas lee las jornadas por el nombre de su operación
+  (`attendance.record.list`), con los permisos de quien pregunta: una peluquería que no reparte no tiene que encenderlo,
+  y la declaración y el reparto dicen cuándo falta. Encenderlo con Propinas lo contaría en el límite de apps del plan.
+- **El reparto se calcula, no se guarda**, hasta que se aprueba (TIP-F11): la vista previa aplica las reglas de ahora a
+  las propinas, lo declarado, las ventas y las jornadas del día. Primero cada persona da su reparto a otro puesto (nunca
+  más de sus propinas del día) y después cada bote se reparte por puntos, por horas o a partes iguales. Los céntimos
+  que sobran del redondeo van a quien más fracción tenía, como en el método del resto mayor: la suma cuadra siempre.
 
 ### Lo que NO hace, a propósito
 
@@ -533,5 +563,10 @@ pago del papel (SALE-F39), fuera del bloque fiscal.
 - No pone propina en los pedidos en línea (`cart_checkout` no cobra en línea).
 - No cobra un cargo de servicio obligatorio (es precio con IVA, ver arriba).
 - No reparte por categoría de producto ni por el puesto fichado ese día: manda el rol de la ficha de Personal.
+- No reparte por servicio (comida, cena) ni por tique: el reparto es del día del negocio, como el bote de toda la vida.
+- No da una parte distinta de cada forma de pago al bote: van todas las propinas del puesto; quien quiera que el puesto
+  se quede una parte usa un reparto a otro puesto sobre sus propinas (TIP-F09).
+- No pide un mínimo a lo declarado en efectivo ni guarda lo que se dio en mano a otros puestos: el mínimo responde en
+  Toast a una norma fiscal de Estados Unidos, y lo que va a otros puestos ya lo calcula el reparto.
 - No imprime sugerencias de propina en la cuenta de la mesa.
 - No exporta a nómina: eso es de la etapa ERP.

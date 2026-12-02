@@ -10,7 +10,7 @@ from pydantic import StringConstraints
 
 from apps.flow.schemas.fields import In
 from apps.flow.schemas.flows import FlowOut
-from base.schemas.assistant import ReadOn, names
+from base.schemas.assistant import IN_OWN_WORDS, ReadOn, names
 
 RecipeRef = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{0,46}/[a-z][a-z0-9_]{0,47}$")]
 
@@ -33,7 +33,7 @@ class RecipeCardOut(Schema):
 
     name: str
     summary: str = Field(title=gettext_noop("What it does"))
-    grants: list[str] = Field(
+    grants: list[Annotated[str, Field(json_schema_extra=IN_OWN_WORDS)]] = Field(
         title=gettext_noop("What it may do, and why"),
         description="Each permission it asks for, by the action's name, with the sentence of the app that brings it.",
     )

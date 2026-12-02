@@ -9,10 +9,11 @@
 import { HubIcon } from '@erplora/ui/shell';
 import { computed } from 'vue';
 
-import { useLocale } from '../../composables/useT';
+import { useMoneyText } from '../../composables/useMoneyText';
+import { useT } from '../../composables/useT';
 import { type ChargeBlock, tenderReason } from '../../lib/checkout/blocks';
 import { keypadAmount, type Leg, needsTendered, type TenderMethod } from '../../lib/checkout/tender';
-import { formatMoney, moneyDecimals, useBusinessMoney } from '../../lib/format';
+import { moneyDecimals, useBusinessMoney } from '../../lib/format';
 import type { PaymentMethodOut } from '../../operations/settings';
 import MethodPicker from './MethodPicker.vue';
 import PayKeypad from './PayKeypad.vue';
@@ -43,15 +44,24 @@ const emit = defineEmits<{
   remove: [id: string];
 }>();
 
-const locale = useLocale();
+const t = useT();
 const business = useBusinessMoney();
-const money = (cents: number): string => formatMoney(cents, locale.value, business.value);
+const money = useMoneyText();
 
 const cash = computed(() => needsTendered(props.method));
 const typing = computed(() => cash.value || props.splitting);
+/** A split with nothing left to take: the payments taken and the change stay; what takes another one goes until one is
+ *  removed or brought back to the keypad. */
+const covered = computed(() => props.splitting && props.remaining === 0);
 const shown = computed(() => keypadAmount(props.typed, props.remaining, props.splitting));
 const amountLabel = computed(() => (props.splitting && !cash.value ? 'sale.checkout.legAmount' : 'sale.checkout.tendered'));
-const reason = computed(() => tenderReason(props.block));
+/** What the keys are missing, in words; short of what another app adds as well, it says it (TIP-F04). */
+const reason = computed(() => {
+  const kind = tenderReason(props.block);
+  const added = props.block?.kind === 'tenderedShort' ? props.block.added : undefined;
+  if (!kind) return '';
+  return added ? t('sale.checkout.reason.tenderedShortAdded', { added }) : t(`sale.checkout.reason.${kind}`);
+});
 </script>
 
 <template>
@@ -63,7 +73,7 @@ const reason = computed(() => tenderReason(props.block));
       @remove="emit('remove', $event)"
     />
     <MethodPicker
-      v-if="methods.length > 1"
+      v-if="methods.length > 1 && !covered"
       :methods="methods"
       :selected-id="method?.id"
       :cash-off="cashOff"
@@ -71,6 +81,7 @@ const reason = computed(() => tenderReason(props.block));
     />
     <template v-if="typing">
       <div
+        v-if="!covered"
         class="amt"
         data-testid="sale-checkout-tendered"
       >
@@ -78,7 +89,7 @@ const reason = computed(() => tenderReason(props.block));
         <span class="amt__value">{{ money(shown) }}</span>
       </div>
       <div
-        v-if="cash || change > 0"
+        v-if="(cash && !covered) || change > 0"
         class="tender-status"
         data-testid="sale-checkout-tender-status"
       >
@@ -95,10 +106,11 @@ const reason = computed(() => tenderReason(props.block));
           class="tender-status__reason"
           data-testid="sale-checkout-block-reason"
         >
-          {{ $t(`sale.checkout.reason.${reason}`) }}
+          {{ reason }}
         </p>
       </div>
       <PayKeypad
+        v-if="!covered"
         :decimals="moneyDecimals(business)"
         @key="emit('key', $event)"
       />

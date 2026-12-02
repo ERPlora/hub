@@ -403,7 +403,7 @@ does not change it.
 Involved: INVOICE-F01, INVOICE-F03, SALE-F01
 
 ### TAX-F12 Create several rules at once
-<!-- from WORKBOOK.md sha256:3c2112afdc28 -->
+<!-- from WORKBOOK.md sha256:c34f1cb4d689 -->
 Status: done
 Actor: owner, administrator, manager (through the assistant or through the API with their session; an API key does not reach it)
 Screen: none (API)
@@ -413,6 +413,11 @@ Steps:
    others of the same batch.
 3. If all are valid, all are saved; if any fails, none is saved and the answer says which rule failed and
    why.
+4. Asked of the assistant, its card says each rule as the Rules list names it (category, country and region, %) and
+   then what changes its meaning, by the Rules titles: the tax type, the qualification, the exemption cause and the
+   regime (the AEAT's codes, as they are) and its dates ("Restaurant — food · Spain (ES-CN) · 0% · IGIC (Canary
+   Islands) · Exempt · Exemption cause: E1 · Regime: 02 · Valid from: Jan 1, 2026"); never how many rules it
+   carries.
 In: the list of rules.
 Out: the created rules; one `tax.rule.created` for each one.
 If it fails: each refusal carries the rule's position (`rules.3.rate_pct`…). Components do not go by batch:

@@ -2,7 +2,7 @@
 // «Your number» in Settings (WHATSAPP_INBOX-F01, F02): the number's state as erplora.com reports it, and connecting,
 // reconnecting or disconnecting it here. Not connected (or to reconnect), it asks erplora.com what opens Meta's window
 // (`whatsapp_inbox.channel.prepare`, door 10) and offers «Connect WhatsApp» («Reconnect») only when that window can be
-// opened, saying why not otherwise; the window is followed by useMetaSignup and what it gave goes to
+// opened, saying why not otherwise; the window is followed by useMetaSignup and its one-time code goes to
 // `whatsapp_inbox.channel.connect` (door 11). «Disconnect» asks first (`whatsapp_inbox.channel.disconnect`, door 12).
 // The state itself comes back live: the parent's `channel.get` follows erplora.com's answer and its photo.
 import { ConfirmDialog, InlineFeedback, StatusPill } from '@erplora/ui/components';
@@ -18,7 +18,7 @@ const props = defineProps<{ channel: ChannelOut }>();
 
 const TONES = { connected: 'success', not_connected: 'neutral', reconnect_needed: 'warning' } as const;
 const LABELS = { connected: 'connected', not_connected: 'notConnected', reconnect_needed: 'reconnectNeeded' } as const;
-const FAILURES = { blocked: 'blocked', closed: 'closed', meta: 'metaFailed', no_account: 'noAccount' } as const;
+const FAILURES = { blocked: 'blocked', closed: 'closed', meta: 'metaFailed' } as const;
 
 const t = useT();
 const prepare = useCommand('whatsapp_inbox.channel.prepare');
@@ -68,6 +68,11 @@ watch(signup.result, (out: ChannelConnectOut | null) => {
   if (!out) return;
   const key = out.history_requested ? 'connectedHistory' : 'connected';
   done.value = t(`whatsapp_inbox.settings.connection.${key}`, { number: label(out.phone_number, out.display_name) });
+});
+
+// erplora.com's photo may say the number is connected before or after a reply that did not confirm it.
+watch([() => props.channel.status, signup.failure], ([status, failure]) => {
+  if (status === 'connected' && failure) signup.failure.value = null;
 });
 
 function askDisconnect(): void {

@@ -4,6 +4,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { click, flush, mountInbox, settle } from '../__tests__/mount-inbox';
+import { CLOSE_GRACE_MS } from '../composables/useMetaSignup';
 import type { ChannelOut, ChannelPrepareOut } from '../operations/channel';
 import NumberConnection from './NumberConnection.vue';
 
@@ -64,10 +65,6 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const meta = (event: string, data: Record<string, unknown>) =>
-  window.dispatchEvent(
-    new MessageEvent('message', { origin: 'https://www.facebook.com', data: JSON.stringify({ type: 'WA_EMBEDDED_SIGNUP', event, data }) }),
-  );
 const back = (data: Record<string, unknown>) =>
   window.dispatchEvent(new MessageEvent('message', { origin: 'https://erplora.com', data: { type: 'erplora.whatsapp.signup', ...data } }));
 
@@ -128,7 +125,7 @@ describe('NumberConnection: the number’s state', () => {
 describe('NumberConnection: Meta’s window (WHATSAPP_INBOX-F01)', () => {
   const finished = { connected: true, phone_number: '+34910000000', display_name: 'Peluquería Ana', history_requested: true };
 
-  it('opens Meta’s window in the click, follows it and connects what it gave', async () => {
+  it('opens Meta’s window in the click, follows it and connects the code it brought back', async () => {
     const s = await setup(CHANNEL, { [PREPARE]: [200, READY], [CONNECT]: [200, finished] });
     await click(s.find('whatsapp-inbox-number-connect').element);
     expect(opened).toHaveLength(1);
@@ -137,16 +134,10 @@ describe('NumberConnection: Meta’s window (WHATSAPP_INBOX-F01)', () => {
     expect(s.find('whatsapp-inbox-number-waiting').text()).toBe('Finish in Meta’s window…');
     expect(disabled(s.find('whatsapp-inbox-number-connect').element)).toBe(true);
 
-    meta('FINISH', { waba_id: '102290129340398', phone_number_id: '106540352242922', business_id: '2729063490586005' });
     back({ state: url.searchParams.get('state'), code: 'AQD-one-time' });
     await settle();
 
-    expect(s.sent().at(-1)).toEqual({
-      method: 'POST',
-      path: CONNECT,
-      query: {},
-      body: { code: 'AQD-one-time', event: 'FINISH', waba_id: '102290129340398', phone_number_id: '106540352242922', business_id: '2729063490586005' },
-    });
+    expect(s.sent().at(-1)).toEqual({ method: 'POST', path: CONNECT, query: {}, body: { code: 'AQD-one-time' } });
     expect(s.find('whatsapp-inbox-number-done').text()).toBe(
       'WhatsApp connected: +34910000000 (Peluquería Ana). Its contacts and chats arrive in the inbox in a few minutes.',
     );
@@ -156,26 +147,54 @@ describe('NumberConnection: Meta’s window (WHATSAPP_INBOX-F01)', () => {
     const message = 'Meta did not accept the connection: This authorization code has expired.';
     const s = await setup(CHANNEL, { [PREPARE]: [200, READY], [CONNECT]: [409, { error: { code: 'whatsapp_inbox.meta_rejected', message } }] });
     await click(s.find('whatsapp-inbox-number-connect').element);
-    meta('FINISH', { waba_id: '1', phone_number_id: '2' });
     back({ state: new URL(opened[0]).searchParams.get('state'), code: 'AQD' });
     await settle();
     expect(s.find('whatsapp-inbox-number-failed').text()).toBe(message);
     expect(disabled(s.find('whatsapp-inbox-number-connect').element)).toBe(false);
   });
 
-  it('a window cancelled, refused by Meta or blocked by the browser says so', async () => {
-    const cancelled = await setup(CHANNEL);
-    await click(cancelled.find('whatsapp-inbox-number-connect').element);
-    meta('CANCEL', { current_step: 'PHONE_NUMBER_SETUP' });
+  const UNCONFIRMED = 'erplora.com did not confirm the connection. In a moment “Your number” will say whether it is connected; if it is not, connect it again.';
+  const unconfirmed: Answers = { [PREPARE]: [200, READY], [CONNECT]: [503, { error: { code: 'whatsapp_inbox.connect_unknown', message: UNCONFIRMED } }] };
+
+  it('a connection erplora.com did not confirm stops being said once «Your number» shows it connected', async () => {
+    const s = await setup(CHANNEL, unconfirmed);
+    await click(s.find('whatsapp-inbox-number-connect').element);
+    back({ state: new URL(opened[0]).searchParams.get('state'), code: 'AQD' });
+    await settle();
+    expect(s.find('whatsapp-inbox-number-failed').text()).toBe(UNCONFIRMED);
+
+    await s.wrapper.setProps({ channel: CONNECTED });
     await flush();
-    expect(cancelled.find('whatsapp-inbox-number-failed').text()).toBe('Meta’s window was closed before finishing: nothing was connected.');
-    cancelled.wrapper.unmount();
+    expect(s.find('whatsapp-inbox-number-failed').exists()).toBe(false);
+    expect(s.text()).toContain('Connected');
+  });
+
+  it('a number already shown connected is not contradicted by a late «not confirmed»', async () => {
+    const s = await setup(CHANNEL, unconfirmed);
+    await click(s.find('whatsapp-inbox-number-connect').element);
+    await s.wrapper.setProps({ channel: CONNECTED });
+    back({ state: new URL(opened[0]).searchParams.get('state'), code: 'AQD' });
+    await settle();
+    expect(s.sent().at(-1)?.path).toBe(CONNECT);
+    expect(s.find('whatsapp-inbox-number-failed').exists()).toBe(false);
+  });
+
+  it('a window closed, refused by Meta or blocked by the browser says so', async () => {
+    const closed = await setup(CHANNEL);
+    vi.useFakeTimers({ toFake: ['setInterval', 'Date'] });
+    await click(closed.find('whatsapp-inbox-number-connect').element);
+    popup.closed = true;
+    vi.advanceTimersByTime(CLOSE_GRACE_MS + 1000);
+    vi.useRealTimers();
+    await flush();
+    expect(closed.find('whatsapp-inbox-number-failed').text()).toBe('Meta’s window was closed before finishing: nothing was connected.');
+    closed.wrapper.unmount();
 
     const refused = await setup(CHANNEL);
     await click(refused.find('whatsapp-inbox-number-connect').element);
-    meta('CANCEL', { error_message: 'Number already in use' });
+    back({ state: new URL(opened.at(-1) as string).searchParams.get('state'), error: 'access_denied', error_description: 'Permissions error' });
     await flush();
-    expect(refused.find('whatsapp-inbox-number-failed').text()).toBe('Meta did not finish the connection: Number already in use');
+    expect(refused.find('whatsapp-inbox-number-failed').text()).toBe('Meta did not finish the connection: Permissions error');
     refused.wrapper.unmount();
 
     vi.spyOn(window, 'open').mockReturnValue(null);

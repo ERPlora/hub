@@ -300,7 +300,7 @@ or chosen has not been saved: "Keep editing" keeps it and "Discard changes" clos
 With the window as it opened, Back closes it without asking (BASE-F05).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:f68cc86f0cbe -->
+<!-- from WORKBOOK.md sha256:c8b24b2aee84 -->
 
 | ID | Flow | Vertical | Status |
 |---|---|---|---|
@@ -342,7 +342,7 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 | SALE-F36 | Prepare the quick notes | common | done |
 | SALE-F37 | Add a payment method (Bizum, bank transfer…) | common | done |
 | SALE-F38 | Sell a service from Services | hair salon | done |
-| SALE-F39 | Charge with what another app adds (the tip) | common | partial — what is added to each payment when splitting and on the Sale document are missing |
+| SALE-F39 | Charge with what another app adds (the tip) | common | done |
 | SALE-F40 | See a dish's allergens when ordering it | common | done |
 | SALE-F41 | Mark the customer's allergy on a line | restaurant | done |
 | SALE-F42 | Choose the modifiers of a dish in a menu | restaurant | done |
@@ -419,7 +419,7 @@ payment method is not available in this business.".
 Involved: none
 
 ### SALE-F03 Split the payment across several payment methods
-<!-- from WORKBOOK.md sha256:e00404c181a7 -->
+<!-- from WORKBOOK.md sha256:b7be83b4424f -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -429,8 +429,10 @@ Steps:
 2. Choose a method: the "Amount for this payment" (in cash, "Tendered") already shows all that is left.
    To charge only part of it, or if more cash is handed over, type another amount, which replaces the one
    shown. Press "Add this payment".
-3. The payments taken show in "Payments taken"; the ✕ removes one.
-4. When the remainder reaches 0, press "Charge €18.50".
+3. The payments taken show in "Payments taken"; the ✕ removes one and tapping one brings it back to the keypad to
+   change it.
+4. When the remainder reaches 0, the sheet keeps only the payments taken and, if cash gave change, the "Change": the
+   payment methods and the keypad come back as soon as you remove or change a payment. Press "Charge €18.50".
 In: the payment methods and what the customer hands over.
 Out: one sale with one row per method; the change always comes out of the cash and is never split.
 If it fails: while money is missing, the button says "€5.00 still to cover"; if the payments do not
@@ -894,7 +896,7 @@ its tables and seat, there is no button and Tables is not asked anything.
 Involved: TABLE-F10, TABLE-F12, TABLE-F13, TABLE-F24, TABLE-F33
 
 ### SALE-F20 Send the order to the kitchen and void a sent line
-<!-- from WORKBOOK.md sha256:7606363eeda3 -->
+<!-- from WORKBOOK.md sha256:13df91c98a1a -->
 Status: done
 Vertical: restaurant
 Actor: employee (send), manager (void; the cashier, with a manager's approval)
@@ -945,7 +947,7 @@ longer be removed: it was sent to the kitchen (void it with a reason), it is cha
 an open check.". Voiding a line not sent, charged, already voided or without a reason is
 refused with "That line cannot be voided…". Without Kitchen active there are no tabs and no sending: the
 check is charged as always.
-Through the assistant: its confirmation card says the check (a table's, by its table as Tables says it and in the reader's language, "4 (Dining room)"; any other, or without access to Tables, by its title or, with none, by its amount), the line, the product, the service, the menu and who serves by their name, and the order type in Kitchen's words, never by an id; what the person asking may not see, or what is no longer there, stays off the card (BASE-F97). A product asked for in words shows as the one that will be added: "two coffees" with "Espresso" and "White coffee" on the menu says "2 · White coffee · 4 (Dining room)"; if the words fit several products or none ("two cafés con leche" with "White coffee" on the menu), no card shows: the assistant hears which products fit or that none has those words, and looks it up on the menu or asks which one. Should the refusal come on confirming (the menu changed between the card and the yes, or through the API), nothing is added and it says "There is no product “café con leche”. Say which one.".
+Through the assistant: its confirmation card says the check (a table's, by its table as Tables says it and in the reader's language, "4 (Dining room)"; any other, or without access to Tables, by its title or, with none, by its amount and the hour it was opened, as Open checks does, "€0.00 · 9:15 AM"), the line, the product, the service, the menu and who serves by their name, and the order type in Kitchen's words, never by an id; what the person asking may not see, or what is no longer there, stays off the card (BASE-F97). A product asked for in words shows as the one that will be added: "two coffees" with "Espresso" and "White coffee" on the menu says "2 · White coffee · 4 (Dining room)"; if the words fit several products or none ("two cafés con leche" with "White coffee" on the menu), no card shows: the assistant hears which products fit or that none has those words, and looks it up on the menu or asks which one. Should the refusal come on confirming (the menu changed between the card and the yes, or through the API), nothing is added and it says "There is no product “café con leche”. Say which one.". When opening a check with lines, charging loose lines or adding a menu, the card says each line as the check paints it: the product with its modifiers, the menu with its dishes ("2× Coffee (Oat milk)"), whether it is on the house and why, its note, who serves it, its quantity and its price ("Burger (Cheese, Bacon) · 2", "Menu of the day · Lentils, 2× Coffee (Oat milk)", "Cake · Comp: Birthday"), never how many lines it carries; if it cannot read one of its products, modifiers or dishes, it counts them. When opening a check with no title or lines ("open me a new check") it says that it is new and carries nothing, "Open in Sales & POS: New check, empty and with no table or title", and after it who serves it or its note, when they were said.
 Involved: KITCHEN-F05, KITCHEN-F18, KITCHEN-F19, KITCHEN-F20, KITCHEN-F29, BASE-F84, BASE-F97
 
 ### SALE-F21 Print the bill for the table (pre-bill)
@@ -1195,7 +1197,7 @@ be read, "Unavailable".
 Involved: STAFF-F21, BASE-F06, BASE-F07, BASE-F08, BASE-F119, SALE-F27, SERVICE-F21, SERVICE-F24
 
 ### SALE-F29 See and reprint a sale's document
-<!-- from WORKBOOK.md sha256:b299e5b0a8e5 -->
+<!-- from WORKBOOK.md sha256:9bb7183177f5 -->
 Status: done
 Vertical: common
 Actor: employee (of their sales), manager (of all of them)
@@ -1209,7 +1211,7 @@ Steps:
    name and the rest the address. On an invoice, under "Customer", its tax ID and its address. Then, the number Invoicing gave it when charging ("Invoice FACT-2026-000012", "Receipt TICKET-2026-000031"; without
    Invoicing, or while its document is pending, the sale's number), date, lines, one VAT row per tax key
    (an exempt one says its cause: "Exempt (E1)"), total, payment method (charged with several methods,
-   all of them: "Cash + Card"), tendered and change, and the footer. With **VeriFactu**, before the
+   all of them: "Cash + Card"), tendered, the tip if it was charged with one and change, and the footer. With **VeriFactu**, before the
    footer goes the fiscal QR: "Tax QR:" above, "VERI*FACTU" below
    and "Scan it to check this receipt at the AEAT" ("…this invoice…" if it is an invoice); once the AEAT
    has answered, its code ("CSV: …") instead of that sentence. While VeriFactu has no record of that
@@ -1499,26 +1501,32 @@ Services active, "Services" does not show in the strip and "All" shows and count
 Involved: SERVICE-F09, SERVICE-F03, SERVICE-F31, APPOINTMENT-F17
 
 ### SALE-F39 Charge with what another app adds (the tip)
-<!-- from WORKBOOK.md sha256:efb3c97a9ba2 -->
-Status: partial — the Charge sheet paints the steps the apps turned on declare (today, the tip of Tips), charges what they
-add with the sale in a charge with a single payment method and, once charged, lets each step save its own part, with "Retry"
-when it cannot; what is added to each payment when splitting the charge, which today is charged without the steps
-(hub#1500), and the line of what was added on the Sale document (hub#1502) are missing
+<!-- from WORKBOOK.md sha256:1bd79c97485e -->
+Status: done
 Vertical: common
 Actor: employee, manager
 Screen: Charge, Sale document
 Steps:
-1. With an app turned on that adds a step to the charge (today only Tips, with "Ask for a tip when charging"),
-   the **Charge** sheet paints its row between the amount and the payment methods (the Tips one, TIP-F02). The row
+1. With an app turned on that adds a step to the charge (today only Tips, with "Ask for a tip when charging"), the
+   **Charge** sheet paints its row between the amount and the payment methods (the "Tip" row of **Tips**). The row
    comes with the sheet: the payment methods and the keypad wait until the step has what it shows and do not move
    when it comes. With none, or if the business does not ask for the step (Tips without "Ask for a tip when
    charging"), the sheet is the usual one and the row never shows.
-2. What the step adds is charged together with the sale, but outside it: the big amount says "<total> +
-   <tip> tip"; by card, "Charge <total + tip> on the card terminal, then confirm." and the button "Charge
-   <total + tip>"; in cash, the amount tendered has to cover both and the change takes both off. With "Split
-   the payment", each payment carries its own and "Remaining" counts only the sale.
-3. Charge. The **Sale document** opens: the ticket is the usual one (lines, VAT and total of the sale) and, in
-   the payment block, below "Tendered", the line "Tip <amount>" shows before the "Change".
+2. What the step adds is charged together with the sale, but outside it: on a check of €18.50 with a €1.85 tip, the
+   big amount says "€18.50" and, below it, "+ €1.85 tip"; by card, "Charge €20.35 on the card terminal, then
+   confirm." and the button "Charge €20.35"; in cash, the amount tendered has to cover both and the change takes both
+   off.
+   With "Split the payment", the row is that of the payment being taken: "Add this payment" takes what it adds with
+   it and the row starts again for the next one. Each payment in "Payments taken" says its own next to its amount
+   ("+ €0.75 tip"), "Remaining" counts only the sale, and the big amount and the button add up what was added to every
+   payment. A payment that is edited again goes back to the keypad without its own: it is chosen again.
+3. Charge. The **Sale document** opens: the ticket is the usual one (lines, VAT and total of the sale) and, in the
+   payment block, below "Tendered", the tip's line shows before the "Change": by card, "Card €20.35" and "Tip
+   €1.85"; in cash, "Cash €25.00", "Tip €1.85" and "Change €4.65". The receipt printer's paper says the same. Several
+   payments with a tip add up to a single "Tip" line.
+4. The reprint from **Sales** is a copy: with "DUPLICATE", it says the same tip that was charged with the sale, even
+   if **Tips** later adjusts it, voids it or records another one on it: those figures belong to Tips and do not change
+   what was tendered or the change.
 In: the steps the active apps declare and what each one adds to each payment.
 Out: the sale with its base, its VAT and its total **without the tip**: the ticket, Invoicing's invoice and its
 VeriFactu record are the same as without it (INVOICE-F01), because a voluntary tip is not a price and carries no
@@ -1532,9 +1540,11 @@ charge the sale alone."; if the app is turned on but whoever charges has no perm
 permission to add anything to a charge, such as a tip: charge the sale alone.". If the step's app is turned off with the sheet open, the row goes away and it charges without
 it.
 If the sale is charged and the step cannot save its own, the sale stays charged and the sheet says the step's
-notice with "Retry" (TIP-F02); the retry uses the same attempt key and never charges twice (SALE-F06), and that
+notice with "Retry"; the retry uses the same attempt key and never charges twice, and that
 same key with another added amount is another charge: "That attempt key was already used for another charge. Open it
-again to charge this one.". An added amount that does not say what it is does not charge: "Say what the amount added
+again to charge this one.". In cash, what is tendered that does not cover the total plus what is added does not charge
+and says so over the keypad: "The amount tendered does not cover the total + €0.50 tip"; when splitting, such a cash
+payment is not added. An added amount that does not say what it is does not charge: "Say what the amount added
 to this payment is (a tip, for instance).". The ticket's cap (€3,000) and the cash cap (€1,000) look at the sale's
 total, as always: the tip is no price.
 Involved: TIP-F02, TIP-F03, TIP-F04, CASH_REGISTER-F18, INVOICE-F01

@@ -18,7 +18,8 @@ export type ChargeBlock =
   | { kind: 'cashLimit'; limit: number }
   | { kind: 'remaining'; amount: number }
   | { kind: 'tenderedMissing' }
-  | { kind: 'tenderedShort' }
+  /** With `added`, short of what the steps add as well, in words («+ €0.50 tip»). */
+  | { kind: 'tenderedShort'; added?: string }
   /** A step another app adds to the charge cannot be charged as it stands: its own words (lib/checkout/steps.ts). */
   | { kind: 'step'; message: string };
 
@@ -66,4 +67,11 @@ export function chargeBlock(state: BlockState): ChargeBlock | null {
     if (state.typed < state.total) return { kind: 'tenderedShort' };
   }
   return null;
+}
+
+/** Cash short of the sale and of what the steps add to its payment says what they add (`added`, in words; TIP-F04): over
+ *  one payment when what was handed over does not cover both, and, splitting, when the leg being typed is `short`. */
+export function shortOfAdded(block: ChargeBlock | null, short: boolean, added: string): ChargeBlock | null {
+  const tender = block?.kind === 'tenderedShort' || (short && block?.kind === 'remaining');
+  return tender && added ? { kind: 'tenderedShort', added } : block;
 }

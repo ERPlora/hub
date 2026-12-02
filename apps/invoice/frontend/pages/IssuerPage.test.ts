@@ -30,6 +30,8 @@ const EMPTY: IssuerOut = {
   updated_at: null,
   intra_eu_operator: false,
   vat_number: '',
+  payment_method: '',
+  payment_iban: '',
 };
 const SET: IssuerOut = { ...EMPTY, configured: true, legal_name: 'Peluquería Ana SL', tax_id: 'B12345674', vat_number: 'B12345674', address: 'Calle Mayor 1', city: 'Madrid' };
 
@@ -58,6 +60,20 @@ describe('IssuerPage', () => {
     expect(prop(s.field('country'), 'value')).toBe('ES');
     // What VeriFactu's record holds: NombreRazonEmisor 120, the NIF 9 (20 for a document abroad).
     expect([prop(s.field('legal-name'), 'maxlength'), prop(s.field('tax-id'), 'maxlength')]).toEqual([120, 20]);
+  });
+
+  it('below, the payment details, with their own «Save»', async () => {
+    const s = await setup();
+    await s.result(OP, { ...SET, payment_method: 'Bank transfer' });
+    expect(s.find('invoice-payment-title').text()).toBe('Payment details');
+    expect(s.find('invoice-payment-intro').text()).toBe(
+      'How a customer pays you an invoice made by hand. Every new invoice comes with them, and they can be changed or removed in it.',
+    );
+    expect(prop(s.find('invoice-payment-payment-method').element, 'value')).toBe('Bank transfer');
+    expect(s.find('invoice-payment-save').exists()).toBe(true);
+    const es = await setup({ locale: 'es' });
+    await es.result(OP, SET);
+    expect(es.find('invoice-payment-title').text()).toBe('Datos de cobro');
   });
 
   it('paints what is saved, and when the account sent it', async () => {

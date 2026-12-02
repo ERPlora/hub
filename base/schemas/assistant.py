@@ -76,11 +76,14 @@ def no_limit(value: int = 0) -> dict:
     return {"no_limit": value}
 
 
-def per_unit(*units: str, quantity: str = "", each: str = "") -> dict:
+def per_unit(*units: str, quantity: str = "", each: str = "", read: str = "") -> dict:
     """The mark of an amount that is a price for a unit (base/assistant/card_marks.py ``PER_UNIT``): ``units``, the data
     beside it that name the unit, the first one sent; ``quantity``, the one that says how many of it; ``each``, the unit
-    that is just each one. The card names it «Price per kg», as the till writes «45,00 € / kg»."""
-    return {"per_unit": {"units": list(units), "quantity": quantity, "each": each}}
+    that is just each one; ``read``, on a change of a record, the read that answers those data of it by the same names:
+    the ones the change does not send are the record's. The card names it «Price per kg», as the till writes
+    «45,00 € / kg»."""
+    declared = {"units": list(units), "quantity": quantity, "each": each}
+    return {"per_unit": {**declared, "read": read} if read else declared}
 
 
 def not_said(value: int = 0) -> dict:

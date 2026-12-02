@@ -70,8 +70,15 @@ def test_what_each_role_may_do():
 
 def test_its_operations_are_the_ones_of_this_layer():
     assert sorted(name for name in registry if name.startswith("tip.")) == [
+        "tip.declaration.add",
+        "tip.policy.get",
+        "tip.policy.preview",
         "tip.report.get",
         "tip.report.mine",
+        "tip.rule.create",
+        "tip.rule.delete",
+        "tip.rule.get",
+        "tip.rule.update",
         "tip.sale.refund",
         "tip.sale.void",
         "tip.settings.get",
