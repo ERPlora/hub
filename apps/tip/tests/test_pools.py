@@ -251,3 +251,8 @@ def test_reopening_and_paying_lock_the_same_people(team):
     with CaptureQueriesContext(connections[current_alias()]) as paying:
         run("tip.payout.add", {"member_id": str(team["carlos"].id), "way": "other"})
     assert locked(paying.captured_queries, "staff_member")
+
+
+def test_a_payout_made_with_rules_does_not_stop_approving_the_days_after(yesterday):
+    run("tip.payout.add", {"member_id": str(yesterday["dani"].id), "way": "other"})
+    assert settle().settled is True
