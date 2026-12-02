@@ -19,11 +19,10 @@ The rules, without the database: ``base.services`` (``base.app.enable``, ``base.
   tax authority (VeriFactu): its owner turns it on, asked by the Home. A template or a copy turns on its modules as
   Apps does, each one chosen but :func:`born_on`'s, which come along (``base.blueprint.import``).
 - **Every module on** (:func:`every_on`), its roots chosen: what a hub without rows had before hubs started with every
-  module off. The migration ``base.0017`` writes it down for every hub of before, so none loses an app,
-  and the developer's local hubs ``a`` and ``b`` are seeded with it. The platform always has it, rows or not: a scope
-  that is no business's and ERPlora's own hub (``base.platform_hub``, Invoicing and VeriFactu always active;
-  :func:`is_platform`). The worker runs each hub's scheduled tasks on that hub's own scope (``base.scheduler``), so a
-  business's apps are its own there too (hub#1053).
+  module off, which the developer's local hubs ``a`` and ``b`` are seeded with. A scope that is no business's always
+  has it (:func:`is_platform`). ERPlora's own hub (``base.platform_hub``) starts with it and chooses its apps as any
+  business, but what it issues ERPlora's invoices with never goes off (:func:`platform_states`). The worker runs each
+  hub's scheduled tasks on that hub's own scope (``base.scheduler``), so a business's apps are its own there too.
 - **The plan's limit**: the SaaS's photo carries ``plan.max_apps`` (0, or no key: no limit), how many modules the
   business may *choose*; the ones brought along do not count. A photo with a lower limit than the chosen ones (a plan
   lowered) turns nothing off: it only refuses turning on one more.
@@ -359,20 +358,30 @@ def veto(
 
 
 def is_platform(scope: Scope) -> bool:
-    """A scope that is no business choosing its apps: no business's at all, or ERPlora's own hub. Every module is on
-    in it."""
-    return scope.kind != HUB_SCOPE_KIND or platform_hub.is_platform_slug(scope.key)
+    """A scope that is no business's: every module is on in it."""
+    return scope.kind != HUB_SCOPE_KIND
 
 
 def states_of(scope: Scope) -> dict[str, Activation]:
-    """Every module's state in ``scope``'s business, read from its rows (``base.queries.apps.app_activations``); the
-    platform (:func:`is_platform`) has every module on: nothing of it is ever off."""
+    """Every module's state in ``scope``'s business, read from its rows (``base.queries.apps.app_activations``); in a
+    scope that is no business's (:func:`is_platform`), every module on; in ERPlora's own hub, :func:`platform_states`."""
     graph = module_graph()
     if is_platform(scope):
         return every_on(graph)
     from base import queries  # base.queries imports this module
 
-    return effective(queries.apps.app_activations(scope.key), graph)
+    rows = queries.apps.app_activations(scope.key)
+    if platform_hub.is_platform_slug(scope.key):
+        return platform_states(rows, graph)
+    return effective(rows, graph)
+
+
+def platform_states(rows: Mapping[str, Activation], graph: Graph) -> dict[str, Activation]:
+    """ERPlora's own hub's states with ``rows``: every module on without any (it never chose), and what it issues
+    ERPlora's invoices with (``platform_hub.ISSUING_APPS``) on, with what that needs, whatever its rows say."""
+    issuing = {*platform_hub.ISSUING_APPS, *needs(platform_hub.ISSUING_APPS, graph)}
+    states = effective(rows, graph) if rows else every_on(graph)
+    return {label: Activation(ON, False) if label in issuing and not row.wanted else row for label, row in states.items()}
 
 
 def off_apps(scope: Scope) -> frozenset[str]:
