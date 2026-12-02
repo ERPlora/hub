@@ -6,6 +6,7 @@ import type { SessionMe } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
+import { pressEnter } from '../../../../base/frontend/__tests__/settings-form';
 import { click, errorFrame, ionChecked, type MountOptions } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { flush, mountOnlineOrder, OWNER } from '../__tests__/mount-online-order';
 import type { SettingsOut } from '../operations';
@@ -53,6 +54,11 @@ describe('SettingsPage', () => {
       { method: 'POST', path: '/api/online_order/settings', query: {}, body: { auto_accept: true } },
     ]);
     expect(s.field('saved')?.textContent).toContain('Settings saved.');
+    // Enter in the form saves too (Ionic puts a hidden submit button in it).
+    s.answer(200, { ...FACTORY, auto_accept: true, only_when_open: true });
+    await ionChecked(s.field('only_when_open'), true);
+    await pressEnter(s.inDoc('online-order-settings'));
+    expect(s.sent().at(-1)?.body).toEqual({ only_when_open: true });
   });
 
   it('with the hours on and the week of Schedules not confirmed, says so and leads to Schedules', async () => {
