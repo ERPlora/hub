@@ -93,7 +93,7 @@ async function askAndApprove(page: Page, phone: string, text: string, viewport: 
   await expect(question).toBeVisible();
   for (const word of says) await expect(question).toContainText(word);
   await expect(question).not.toContainText(/[0-9a-f]{8}-[0-9a-f]{4}-/);
-  await expect(question.locator('[data-testid^=flow-question-data-] li').filter({ hasText: 'Customer:' })).toHaveText([`Customer: ${CUSTOMER}`]);
+  await expect(question.locator('[data-testid^=flow-question-data-] li').filter({ hasText: /^\s*Customer:/ })).toHaveText([`Customer: ${CUSTOMER}`]);
   await expect(question).not.toContainText(phone.slice(-9));
   if (shot) {
     await question.scrollIntoViewIfNeeded();
