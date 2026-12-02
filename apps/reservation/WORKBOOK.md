@@ -495,8 +495,9 @@ Pasos:
    una reserva), la fecha, la hora que prefiere, los comensales y las notas.
 2. «Añadir a la lista de espera»: sale en la lista, en el orden en que se apuntó, En espera.
 3. Por voz: «apunta en la lista de espera a Antonio Pérez para mañana a las nueve, son dos». La tarjeta del
-   asistente dice primero para quién, una sola vez aunque se diga también como nombre del cliente, y después el
-   día y la hora que prefiere («Crear en Reservas: Antonio Pérez · Fecha: 15 oct 2026 · Hora preferida: 21:00 ·
+   asistente dice que apunta en la lista de espera, con las palabras del botón, y no «Crear», como una reserva;
+   después, para quién, una sola vez aunque se diga también como nombre del cliente, y el día y la hora que
+   prefiere («Añadir a la lista de espera en Reservas: Antonio Pérez · Fecha: 15 oct 2026 · Hora preferida: 21:00 ·
    Comensales: 2»).
 Entra: cliente (o nombre y teléfono), fecha, hora preferida, comensales, notas. El teléfono se guarda en
 formato internacional, como en una reserva (RESERVATION-F06), también con la ficha ya elegida.

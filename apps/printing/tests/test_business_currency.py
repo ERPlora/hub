@@ -41,6 +41,33 @@ def test_a_receipt_without_currency_in_a_business_in_poland_prints_zlotys_and_no
     assert "EUR" not in json.dumps(document) and "€" not in json.dumps(document, ensure_ascii=False)
 
 
+@pytest.mark.parametrize(("country", "symbol"), [("ES", "€"), ("JP", "¥"), ("PL", "PLN")])
+def test_a_receipt_without_currency_carries_the_symbol_of_the_business_s_currency(country, symbol):
+    business_in(country)
+    assert printed(enqueue())["currency_symbol"] == symbol
+
+
+def test_the_symbol_is_the_caller_s_currency_s_as_the_caller_s_language_writes_it():
+    business_in("ES")
+    assert printed(enqueue(currency="GBP"))["currency_symbol"] == "£"
+    data = {"document_type": "receipt", "document": RECEIPT, "currency": "USD"}
+    assert printed(run("printing.job.create", data, ctx_for(language="es")))["currency_symbol"] == "US$"
+
+
+def test_a_symbol_or_a_scale_the_caller_sends_is_kept_and_the_other_is_stamped():
+    business_in("JP")
+    own_symbol = printed(enqueue(document={**RECEIPT, "currency_symbol": "JP¥"}))
+    assert (own_symbol["currency_symbol"], own_symbol["decimals"]) == ("JP¥", 0)
+    own_scale = printed(enqueue(document={**RECEIPT, "decimals": 2}))
+    assert (own_scale["currency_symbol"], own_scale["decimals"]) == ("¥", 2)
+
+
+def test_an_a4_page_carries_no_symbol():
+    # An A4 page is HTML with its amounts already written: only a structured document takes the envelope.
+    queued = enqueue("invoice", {}, format="a4", html="<p>Invoice</p>")
+    assert "currency_symbol" not in printed(queued)
+
+
 def test_the_caller_s_currency_still_wins_over_the_business_s():
     # Sales and Cash pass the currency the sale kept: a sale charged before the business moved keeps its own.
     business_in("JP")

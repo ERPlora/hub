@@ -655,7 +655,8 @@ Pasos:
    frases que la lista y el editor («Cuando se cierra una caja», «Todos los días a las 10:00», «Crear una
    tarea», «Esperar 1 hora»), nunca los códigos de su definición; igual si le pides que cree la automatización
    directamente, y si le pides que cambie cuándo arranca una que ya tienes («Cambiar en Automatizaciones: Felicitar
-   cumpleaños · Arranca con: Todos los días a las 10:00»).
+   cumpleaños · Arranca con: Todos los días a las 10:00») o sus pasos («Cambiar en Automatizaciones: Avisar de las
+   ventas grandes · Pasos: Total mayor o igual que 10000, Crear una tarea»), nunca cuántos pasos lleva.
 4. Te dice que lo ha dejado esperando en Automatizaciones y repite sus dudas; lo revisas en **Propuestas por el
    asistente** (FLOW-F18).
 Entra: lo que se pide, en palabras, y lo que pueden usar las automatizaciones del negocio.

@@ -2360,7 +2360,7 @@ Implicados: BASE-F81, BASE-F83
 
 ### BASE-F78 Retirar el PIN a una persona
 Estado: hecho
-Actor: propietario, administrador
+Actor: propietario, administrador, asistente
 Pantalla: Ficha de una persona
 Pasos:
   1. En **Empleados › Personal**, toca a la persona: se abre su ficha.
@@ -2369,6 +2369,10 @@ Pasos:
      sigue entrando.». Confirma con «Retirar el PIN».
   4. Sale «PIN retirado.» y la ficha dice «Sin PIN: lo elige la propia persona en «Mi perfil» o la primera vez que
      entra en una caja.».
+  5. Por el asistente («quítale el PIN a Ana, que se le ha olvidado»): la tarjeta dice lo que se retira, con las
+     palabras del botón, y nombra a la persona una sola vez, con su correo en «Lo que va a pasar» («Retirar el PIN en
+     Empleados. Revisa cada dato antes de seguir.» · «Correo: ana@…» · «Persona: Ana»). Se confirma escribiendo
+     CONFIRMAR.
 Entra: la persona.
 Sale: la persona sin PIN: desaparece de las caras de las cajas al momento. Evento `base.person.pin_removed`.
 Si falla: «No se pudo retirar el PIN.»; el acceso del propietario solo lo cambia el propietario: «Solo el
@@ -3051,7 +3055,10 @@ Pasos:
      elegido y el plato del menú en que va («Platos: Ensalada mixta · Primeros, Lubina a la plancha · Segundos»), una línea de una venta con su nota, su
      sección o su nombre, una forma de pago por su nombre y su referencia, y los botones de una plantilla de WhatsApp
      por su tipo, como lo llama su ficha, y lo que dicen («Botones: Respuesta rápida · Sí, Llamada · Llamar ·
-     +34910000000»); los campos
+     +34910000000»); una lista cuyas líneas llevan sus propios ajustes, cada línea con las palabras de la pantalla de
+     su app: las sugerencias de propina de cada forma de pago, como Propinas › Ajustes («Tarjeta: 5 %, 10 %, 2,00 €»),
+     y los pasos de una automatización que se crea o se cambia, como su editor («Pasos: Total mayor o igual que 10000,
+     Crear una tarea»); los campos
      personalizados de una ficha, cada uno por su nombre y su valor como lo enseña la ficha: un sí o un no en el idioma
      de la persona, una fecha como se escribe en él y un campo que se vacía, con una raya («Campos personalizados:
      Preferencia de mesa · Terraza, VIP · Sí»; «VIP · —»); los días especiales que se cargan de golpe, por su fecha y
@@ -4670,6 +4677,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `grouped=False` para la exportación que su importación relee (flujo money-text). Lo usan el aviso y el tique de
   Ventas, el documento de Facturación, la exportación de Inventario, la web pública y los huecos de las aprobaciones;
   `tests/test_guardrails_money.py` no deja llamar a `format_currency` ni a `get_currency_symbol` de Babel fuera de él.
+  El símbolo solo, para el papel que compone la app del dispositivo, lo da `base.business.currency_symbol(currency,
+  language)`: el de CLDR en ese idioma («€»; «$» y «£» en inglés; «US$» en español; el código cuando CLDR no tiene
+  otro), que Impresión pone en cada documento que imprime (hub#2920).
   Ventas, Facturación, Inventario, Tarifas, Impresión, Pagos y
   Carrito y pago la leen con `base.operations.business_currency(ctx.scope)`, sin copia propia (las `business_currency(ctx)`
   de `apps/sale/queries/business.py` y `apps/cart_checkout/queries/reads.py` solo la llaman); en pantalla, Pagos, Carrito y pago,

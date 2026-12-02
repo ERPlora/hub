@@ -221,7 +221,7 @@ without saving. With the window as it opened, Back closes it without asking (BAS
 | WHATSAPP_INBOX-F38 | Know which question what the customer taps answers | done | common |
 
 ### WHATSAPP_INBOX-F01 Connect the business's WhatsApp number
-<!-- from WORKBOOK.md sha256:6e6ed635c373 -->
+<!-- from WORKBOOK.md sha256:2a23a3f3e128 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings
@@ -243,7 +243,8 @@ ERPlora yet, it says so and does not offer to connect. If the browser does not l
 allow pop-ups; if the window closes before finishing or Meta does not finish, nothing is connected and it says why.
 If Meta refuses the code (it expires after 30 seconds) or shared no account with a number, it says so and nothing is
 connected; a demo cannot connect any number. If erplora.com
-does not confirm, in a moment **Your number** says whether it ended up connected.
+does not confirm, in a moment **Your number** says whether it ended up connected and, if it is, the notice goes away
+by itself.
 Involved: erplora.com (the business's WhatsApp Business account), Meta
 
 ### WHATSAPP_INBOX-F02 Disconnect or reconnect the number

@@ -10,6 +10,7 @@ from live.context import OperationContext
 from live.operations import operation
 
 from apps.invoice.models import Invoice, InvoiceEmail
+from apps.invoice.payment_details import printed_iban
 from apps.invoice.queries.documents import RECORD_UNREADABLE, document_title
 from apps.invoice.queries.pdf import CONTENT_TYPE, PDF_UNAVAILABLE, file_name, printed
 from apps.invoice.queries.platform_reading import source_of
@@ -95,6 +96,7 @@ def message_of(ctx: OperationContext, invoice_id) -> Message:
                     "business": business,
                     "issue_date": date_format(invoice.issue_date, "SHORT_DATE_FORMAT"),
                     "due_date": date_format(invoice.due_date, "SHORT_DATE_FORMAT") if invoice.due_date else "",
+                    "payment_iban": printed_iban(invoice.payment_iban),
                     "payable": payable,
                     "amount": money_text(amount, invoice.currency, language=language),
                 },

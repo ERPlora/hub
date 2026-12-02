@@ -42,6 +42,25 @@ export async function openManualInvoice(page: Page): Promise<Locator> {
 
 /** Ids of the documents a spec issued (to clean up whatever their names say). */
 export const issuedIds = new Set<string>();
+
+/** In «New manual invoice», a company as the customer and one line of 100 at 21 %. */
+export async function fillCompanyInvoice(dialog: Locator, customer: string, concept: string): Promise<void> {
+  await dialog.locator('[data-testid=invoice-recipient-name] input').fill(customer);
+  await dialog.locator('[data-testid=invoice-recipient-tax-id] input').fill('B12345674');
+  await dialog.locator('[data-testid=invoice-recipient-address] input').fill('Calle Luna 3');
+  await dialog.locator('[data-testid=invoice-line-1-description] input').fill(concept);
+  await dialog.locator('[data-testid=invoice-line-1-price] input').fill('100');
+  await dialog.locator('[data-testid=invoice-line-1-tax-rate] input').fill('21');
+}
+
+/** The invoice of `customer` the list shows, opened, and its id, kept for the cleanup. */
+export async function openListedInvoice(page: Page, customer: string): Promise<string> {
+  await shown(page).locator('[data-testid=invoice-list-row]', { hasText: customer }).click();
+  await page.waitForURL(/\/invoice\/invoices\/[0-9a-f-]+$/);
+  const id = page.url().split('/').at(-1)!;
+  issuedIds.add(id);
+  return id;
+}
 /** The issuer this run had to set up (it is removed after); `false` while it found one. */
 let setUpIssuer = false;
 /** Each series' counter before the spec (`id:current_number`), to give back the numbers it used. */

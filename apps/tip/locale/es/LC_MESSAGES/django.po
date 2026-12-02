@@ -35,11 +35,11 @@ msgstr "Propinas guarda la propina que el cliente deja al pagar, con tarjeta o e
 msgid "View tips (an employee, their own)"
 msgstr "Ver propinas (el empleado, las suyas)"
 
-msgid "Record tips"
-msgstr "Anotar propinas"
+msgid "Record tips and declare cash tips"
+msgstr "Anotar propinas y declarar las de efectivo"
 
-msgid "Adjust and void tips"
-msgstr "Ajustar y anular propinas"
+msgid "Adjust and void tips, and share them out"
+msgstr "Ajustar y anular propinas, y repartirlas"
 
 msgid "Change the tip settings"
 msgstr "Cambiar los ajustes de propinas"
@@ -213,3 +213,135 @@ msgstr "Por persona"
 
 msgid "By shift"
 msgstr "Por turno"
+
+# The split: declared cash tips, its rules and its preview.
+
+msgid "A role cannot give and receive in the same tip-out."
+msgstr "Un puesto no puede dar y recibir en el mismo reparto."
+
+msgid "Choose the roles of the pool or add a tip-out to another role."
+msgstr "Elige los puestos del bote o añade un reparto a otro puesto."
+
+msgid "Rule"
+msgstr "Regla"
+
+msgid "Role"
+msgstr "Rol"
+
+msgid "Role that gives"
+msgstr "Puesto que da"
+
+msgid "Role that receives"
+msgstr "Puesto que recibe"
+
+msgid "Say the role: its id or its name."
+msgstr "Di el puesto: su id o su nombre."
+
+msgid "Say what changes: the name, how it is shared, the roles or the tip-outs."
+msgstr "Di qué cambia: el nombre, cómo se reparte, los puestos o los repartos a otro puesto."
+
+msgid "Say which rule: its id or its name."
+msgstr "Di qué regla: su id o su nombre."
+
+msgid "Some role of the pool has to have points."
+msgstr "Algún puesto del bote tiene que tener puntos."
+
+msgid "That day has no tips."
+msgstr "Ese día no tiene propinas."
+
+msgid "That role is already in a pool."
+msgstr "Ese puesto ya está en un bote."
+
+msgid "That rule no longer exists."
+msgstr "Esa regla ya no existe."
+
+msgid "There is already a rule with that name."
+msgstr "Ya hay una regla con ese nombre."
+
+msgid "Time clock is not on: the distribution comes from the clocked working days."
+msgstr "Control horario no está activo: el reparto sale de las jornadas fichadas."
+
+msgid "You have no clocked working day today."
+msgstr "No tienes una jornada fichada hoy."
+
+msgid "business day"
+msgstr "día del negocio"
+
+msgid "declaration of cash tips"
+msgstr "declaración de propinas en efectivo"
+
+msgid "declarations of cash tips"
+msgstr "declaraciones de propinas en efectivo"
+
+msgid "name"
+msgstr "nombre"
+
+msgid "percentage"
+msgstr "porcentaje"
+
+msgid "percentage of"
+msgstr "porcentaje de"
+
+msgid "points"
+msgstr "puntos"
+
+msgid "role"
+msgstr "rol"
+
+msgid "role of the pool"
+msgstr "puesto del bote"
+
+msgid "roles of the pool"
+msgstr "puestos del bote"
+
+msgid "role that gives"
+msgstr "puesto que da"
+
+msgid "role that receives"
+msgstr "puesto que recibe"
+
+msgid "rule"
+msgstr "regla"
+
+msgid "shared among people"
+msgstr "reparto entre personas"
+
+msgid "split rule"
+msgstr "regla del reparto"
+
+msgid "split rules"
+msgstr "reglas del reparto"
+
+msgid "staff member"
+msgstr "miembro del personal"
+
+msgctxt "tip split"
+msgid "By clocked hours"
+msgstr "Por horas fichadas"
+
+msgctxt "tip split"
+msgid "In equal parts"
+msgstr "A partes iguales"
+
+msgid "tip-out"
+msgstr "reparto a otro puesto"
+
+msgid "tip-outs"
+msgstr "repartos a otro puesto"
+
+msgid "Tip-outs to another role"
+msgstr "Repartos a otro puesto"
+
+msgid "Roles of the pool"
+msgstr "Puestos del bote"
+
+msgctxt "tip-out base"
+msgid "Of their sales"
+msgstr "De sus ventas"
+
+msgctxt "tip-out base"
+msgid "Of their tips"
+msgstr "De sus propinas"
+
+msgid "working day of Time clock"
+msgstr "jornada de Control horario"
