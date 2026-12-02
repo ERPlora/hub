@@ -70,6 +70,8 @@ describe('roleOptions', () => {
       { id: 'k', name: 'Kitchen' },
       { id: 'w', name: 'Waiter' },
     ]);
+    const poolOnly = { ...RULE, roles: [{ role_id: 'd', role_name: 'Dishwasher', points: '1.00' }], tip_outs: [] };
+    expect(roleOptions(active, poolOnly).map((role) => role.name)).toEqual(['Bar', 'Dishwasher', 'Waiter']);
     expect(roleOptions(active, null)).toEqual([
       { id: 'b', name: 'Bar' },
       { id: 'w', name: 'Waiter' },

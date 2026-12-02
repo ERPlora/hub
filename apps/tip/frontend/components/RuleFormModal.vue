@@ -21,8 +21,6 @@ const open = defineModel<boolean>('open', { required: true });
 const props = defineProps<{ rule: RuleOut | null }>();
 
 const SPLITS: readonly SplitBy[] = ['hours', 'equal'];
-/** The fields the window paints next to a control; the server's reason for any other one is said at the top. */
-const PAINTED = /^(name|roles|tip_outs)(\.|$)/;
 
 const t = useT();
 const locale = useLocale();
@@ -56,11 +54,7 @@ function setRole(index: number, next: Partial<PoolLine>): void {
 const addRole = (): void => set('roles', [...draft.value.roles, newPoolLine()]);
 const removeRole = (index: number): void => set('roles', draft.value.roles.filter((_, at) => at !== index));
 
-const error = computed(() => {
-  const refused = refusal((props.rule ? updating : creating).error.value, t('tip.split.form.failed'));
-  if (!refused?.fields) return refused;
-  return { ...refused, fields: Object.fromEntries(Object.entries(refused.fields).filter(([name]) => PAINTED.test(name))) };
-});
+const error = computed(() => refusal((props.rule ? updating : creating).error.value, t('tip.split.form.failed')));
 
 const invalid = (reason: string | undefined) => ({ 'ion-invalid': !!reason, 'ion-touched': !!reason });
 

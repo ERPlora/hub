@@ -45,6 +45,7 @@ describe('SplitPage', () => {
     expect([s.wrapper.findComponent(SplitRules).exists(), s.wrapper.findComponent(SplitPreview).exists()]).toEqual([false, true]);
     expect(s.params('tip.policy.preview')).toEqual([{ day: '2026-11-25' }]);
     await s.view('nonsense');
+    expect((s.find('tip-split-view').element as unknown as { value: string }).value).toBe('preview');
     expect(s.wrapper.findComponent(SplitPreview).exists()).toBe(true);
   });
 
