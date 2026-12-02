@@ -10,7 +10,6 @@ import uuid
 
 import pytest
 from live.errors import NotFound
-from live.operations import Operation
 from pydantic import ValidationError
 
 from apps.combo.tests.conftest import make_product
@@ -115,16 +114,9 @@ def test_the_phone_reads_them_through_the_door_without_anything_of_the_staff(cli
         assert internal not in read.content.decode()
 
 
-def test_the_read_asks_tables_for_the_code_s_table_and_nothing_else(monkeypatch, table_code, dishes):
+def test_the_read_asks_tables_for_the_code_s_table_and_nothing_else(spy_operations, table_code, dishes):
     sent = send(table_code, dish(dishes["cola"]))
-    called = []
-    real = Operation.__call__
-
-    def spy(self, ctx, data):
-        called.append((self.name, self.kind))
-        return real(self, ctx, data)
-
-    monkeypatch.setattr(Operation, "__call__", spy)
+    called = spy_operations()
     orders(table_code, sent.id)
     assert called == [(ORDERS, "query"), ("table.table.get", "query")]
 
