@@ -111,6 +111,22 @@ def test_the_customer_card_of_the_quote_gives_the_invoice_its_tax_id_and_address
     assert invoice.customer_address == "Calle Luna 3, 27001 Lugo"
 
 
+def test_an_empty_card_issues_the_invoice_to_the_customer_written_without_the_quotes_card(customer):
+    card = customer("Reformas Lema SL", tax_id="B12345674", address="Calle Luna 3")
+    quote = accepted(customer_id=str(card.id))
+    other = {"customer_tax_id": "B76543214", "customer_address": "Calle Mar 2"}
+    invoice = Invoice.objects.get(pk=convert(quote, customer_id="", customer_name="Otra Empresa SL", **other).invoice.id)
+    assert (invoice.customer_id, invoice.customer_name, invoice.customer_tax_id) == (None, "Otra Empresa SL", "B76543214")
+    assert stored(quote).customer_id == card.id
+
+
+def test_an_empty_card_keeps_the_quotes_name_when_none_is_written(customer):
+    card = customer("Reformas Lema SL", tax_id="B12345674", address="Calle Luna 3")
+    quote = accepted(customer_id=str(card.id))
+    invoice = Invoice.objects.get(pk=convert(quote, customer_id="", **TAX_DATA).invoice.id)
+    assert (invoice.customer_id, invoice.customer_name) == (None, "Reformas Lema")
+
+
 def test_what_the_invoice_needs_and_the_quote_lacks_is_said_when_converting(today):
     run("invoice.series.create", {"code": "OBRA", "invoice_type": "F1", "year": today.year})
     quote = accepted()

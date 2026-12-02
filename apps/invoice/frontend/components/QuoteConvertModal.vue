@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // «Convert into invoice» (INVOICE-F35): the window of a manual invoice without its notes and lines, which are the
 // accepted quote's. Its customer starts as the quote's: its name and, for whoever reads the cards, the tax details of the
-// card it is linked to. It runs `invoice.quote.convert`, says «Invoice <number> issued», closes and hands the quote, now
+// card it is linked to, which can be changed or taken away (the card always travels: empty, the invoice goes to no card,
+// as editing a quote does). It runs `invoice.quote.convert`, says «Invoice <number> issued», closes and hands the quote, now
 // invoiced, to the page; a refusal stays in the window, under its field when it is one.
 import { FormModal, type FormModalError } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
@@ -37,7 +38,8 @@ async function readCard(quote: QuoteOut): Promise<void> {
   if (!quote.customer_id || !session.can('customer.view')) return;
   try {
     const card = await client.api.call('customer.customer.detail', { id: quote.customer_id });
-    if (open.value && props.quote?.id === quote.id) terms.startWith(recipientFrom(snapshotOf(card, locale.value)));
+    // Read when the window opened: the quote it now shows may be another.
+    if (props.quote?.id === quote.id) terms.startWith(recipientFrom(snapshotOf(card, locale.value)));
   } catch {
     toastError(t('invoice.quotes.convert.cardFailed'));
   }
@@ -62,7 +64,7 @@ async function convert(): Promise<void> {
   if (!quote || !terms.ready.value || command.pending.value) return;
   let converted: QuoteOut;
   try {
-    converted = await command.run({ quote_id: quote.id, ...terms.payload() });
+    converted = await command.run({ quote_id: quote.id, ...terms.payload(), customer_id: terms.recipient.value.customerId ?? '' });
   } catch {
     return; // The window shows `command.error`.
   }

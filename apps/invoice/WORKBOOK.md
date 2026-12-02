@@ -246,7 +246,7 @@ Ventana que abre «Convertir en factura» en la ficha de un presupuesto aceptado
 nota «La factura lleva las líneas, los importes y las notas del presupuesto.». Debajo, lo mismo que «Nueva factura manual»
 salvo las notas y las líneas: la «Serie», la «Fecha», el «Vencimiento», la «Forma de pago» y el «IBAN», el buscador de
 clientes con la ficha del presupuesto ya elegida y sus datos («Cliente», «NIF cliente», «Dirección», «País»), que se pueden
-cambiar, y la «Retención de IRPF». «Emitir factura» (con una rueda que gira mientras va) está en gris, en una serie de
+cambiar (quitar la ficha deja los datos escritos y la factura no queda enlazada a ninguna), y la «Retención de IRPF». «Emitir factura» (con una rueda que gira mientras va) está en gris, en una serie de
 facturas, hasta que el cliente tiene nombre, NIF y dirección. Al emitirla, la ventana se cierra, un aviso dice «Factura
 {número} emitida» y se abre su ficha. Un rechazo sale encima de los botones, por campo cuando es de un campo.
 
@@ -1271,11 +1271,13 @@ Pasos:
    entrada, la predeterminada del año o «FACT»), la fecha (hoy de entrada), el vencimiento, la forma de pago y el IBAN (de
    entrada, los datos de cobro del negocio) y la retención de IRPF.
 3. El cliente sale de la ficha del presupuesto, con su NIF y su dirección; si no los tiene, escríbelos: una factura completa
-   los necesita.
+   los necesita. Se puede elegir otra ficha o quitarla: sin ficha, la factura va al cliente escrito y no queda enlazada a
+   ninguna ficha.
 4. Pulsa «Emitir factura». La factura sale con su número de su serie, se abre su ficha, que dice de qué presupuesto sale, y
    el presupuesto pasa a «Facturado» con el número de su factura, que la abre. El asistente enseña antes la tarjeta con el
    presupuesto y espera a que confirmes.
-Entra: el presupuesto aceptado y lo que la factura necesita y el presupuesto no lleva.
+Entra: el presupuesto aceptado y lo que la factura necesita y el presupuesto no lleva. Sin ficha de cliente, la de su
+presupuesto; con `customer_id` vacío (lo que manda la ventana al quitarla), ninguna.
 Sale: la factura, emitida como en INVOICE-F03 (avisa `invoice.invoice.issued` y VeriFactu la registra), con las líneas, la
 base, el impuesto y el total del presupuesto; y el presupuesto «Facturado», enlazado con ella en los dos sentidos: el
 presupuesto dice el número de su factura y la factura, el del presupuesto del que sale. Avisa `invoice.quote.invoiced`. Un

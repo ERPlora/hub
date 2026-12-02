@@ -21,7 +21,9 @@ const MAKER = withMenu('invoice', { ...OWNER, permissions: [...OWNER.permissions
 const BLIND = withMenu('invoice', { ...MAKER, permissions: MAKER.permissions.filter((code) => !code.startsWith('customer.')) });
 const CARD_PATH = '/api/customer/customers/detail';
 
-async function setup(options: { quote?: QuoteOut; card?: [number, unknown]; session?: typeof MAKER; locale?: 'en' | 'es' } = {}) {
+type CardAnswer = [number, unknown] | (() => Promise<Response>);
+
+async function setup(options: { quote?: QuoteOut; card?: CardAnswer; session?: typeof MAKER; locale?: 'en' | 'es' } = {}) {
   const m = await mountInvoice(QuoteConvertModal, {
     props: { open: true, quote: options.quote ?? ACCEPTED },
     session: options.session ?? MAKER,
@@ -80,6 +82,28 @@ describe('QuoteConvertModal', () => {
     expect(toastSuccess).toHaveBeenCalledWith('Invoice FACT-2026-000009 issued');
     expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
     expect(s.wrapper.emitted('converted')?.at(-1)).toEqual([INVOICED]);
+  });
+
+  it('taking the quote’s card away issues it to the customer written, without any card', async () => {
+    const s = await setup();
+    await s.choose('FACT', 'F1');
+    s.recipient().vm.$emit('update:modelValue', { ...RECIPIENT, customerId: null });
+    s.answerBy({ '/api/invoice/quotes/convert': [200, INVOICED] });
+    await click(s.submit());
+    await flush();
+    const call = s.sent().find((sent) => sent.path === '/api/invoice/quotes/convert');
+    expect(call?.body).toMatchObject({ quote_id: 'q1', customer_id: '', customer_name: 'Talleres Pérez SL', customer_tax_id: 'B12345674' });
+  });
+
+  it('a card that answers once the window shows another quote is not taken', async () => {
+    let answer: (response: Response) => void = () => {};
+    const s = await setup({ card: () => new Promise<Response>((resolve) => (answer = resolve)) });
+    await s.wrapper.setProps({ open: false });
+    const other: QuoteOut = { ...ACCEPTED, id: 'q2', number: 'PRE-2026-000002', customer_id: null, customer_name: 'Ana Pérez' };
+    await s.wrapper.setProps({ quote: other, open: true });
+    answer(Response.json(CARD));
+    await flush();
+    expect(s.recipient().props('modelValue')).toMatchObject({ customerId: null, name: 'Ana Pérez', taxId: '', address: '' });
   });
 
   it('on an invoice series it waits for the customer’s tax ID and address; a ticket does not', async () => {

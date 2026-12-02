@@ -248,12 +248,13 @@ attached as a PDF. Replies reach the business owner's email." and, on sending, t
 Error on opening: "Quote not found" or "The quote could not be loaded", with "← Back".
 
 #### Convert into invoice
-<!-- from WORKBOOK.md sha256:9cdf04042641 -->
+<!-- from WORKBOOK.md sha256:0e5972eb25ab -->
 A window that "Convert into invoice" opens on the page of an accepted quote. Title "Convert {number} into an invoice" and
 the note "The invoice carries the quote's lines, amounts and notes.". Below, the same as "New manual invoice" but the
 notes and the lines: the "Series", the "Date", the "Due date", the "Payment method" and the "IBAN", the customer search
 with the quote's card already chosen and its details ("Customer", "Customer tax ID", "Address", "Country"), which can be
-changed, and the "IRPF withholding". "Issue invoice" (with a wheel that spins while it goes) is grey, on an invoice
+changed (taking the card away keeps the details written and the invoice is linked to no card), and the "IRPF
+withholding". "Issue invoice" (with a wheel that spins while it goes) is grey, on an invoice
 series, until the customer has a name, a tax ID and an address. On issuing, the window closes, a notice says "Invoice
 {number} issued" and its page opens. A refusal shows above the buttons, by field when it is about a field.
 
@@ -1322,7 +1323,7 @@ does not exist, "Quote not found.".
 Involved: INVOICE-F26, INVOICE-F33, INVOICE-F31, CUSTOMER-F16
 
 ### INVOICE-F35 Convert an accepted quote into an invoice
-<!-- from WORKBOOK.md sha256:3412365f81ab -->
+<!-- from WORKBOOK.md sha256:0f3adb4a72d0 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote page, assistant, API
@@ -1333,11 +1334,13 @@ Steps:
    begin with, the year's default or "FACT"), the date (today to begin with), the due date, the payment method and the
    IBAN (to begin with, the business's payment details) and the IRPF withholding.
 3. The customer comes from the quote's card, with their tax ID and address; if it lacks them, type them: a full invoice
-   needs them.
+   needs them. Another card can be chosen, or the card taken away: without a card, the invoice goes to the customer
+   written and is linked to no card.
 4. Press "Issue invoice". The invoice comes out with its number of its series, its page opens and says which quote it
    comes from, and the quote becomes "Invoiced" with the number of its invoice, which opens it. The assistant shows the
    card with the quote first and waits for you to confirm.
-In: the accepted quote and what the invoice needs that the quote does not carry.
+In: the accepted quote and what the invoice needs that the quote does not carry. Without a customer card, its quote's;
+with an empty `customer_id` (what the window sends when the card is taken away), none.
 Out: the invoice, issued as in INVOICE-F03 (it announces `invoice.invoice.issued` and VeriFactu registers it), with the
 quote's lines, base, tax and total; and the quote "Invoiced", linked with it both ways: the quote says the number of its
 invoice and the invoice, that of the quote it comes from. Announces `invoice.quote.invoiced`. A quote is invoiced only

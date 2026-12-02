@@ -79,7 +79,10 @@ export interface QuoteOut extends QuoteRowOut {
 }
 
 /** An accepted quote and what its invoice needs that the quote does not say. */
-export interface QuoteConvertIn extends QuoteRefIn, ManualTermsIn {}
+export interface QuoteConvertIn extends QuoteRefIn, ManualTermsIn {
+  /** Empty: the invoice goes to no card; left out, to the quote's. */
+  customer_id?: string;
+}
 
 export interface QuoteNumberingIn {
   prefix?: string;
