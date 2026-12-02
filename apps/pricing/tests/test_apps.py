@@ -6,7 +6,7 @@ from django.apps import apps
 from live.meta import Category, LiveAppConfig, Nav, module_configs, permissions_for_role
 from live.operations import registry
 
-from apps.pricing import queries, services  # noqa: F401  (importing them registers the operations)
+from apps.pricing import assistant_card, queries, services  # noqa: F401  (importing them registers the operations)
 from base import assistant
 from base.tenancy.tests.business import HUB_DB
 from base.tests import help_videos
@@ -143,6 +143,10 @@ def test_the_operations_of_the_app():
     assert {name for name, op in operations.items() if op.kind == "command"} == COMMANDS
 
 
+#: The writes whose card says each quantity tier they send as the Rules table paints it (``ai={"items": …}``).
+TIERS_SAID = {"pricing.rule.create", "pricing.rule.update"}
+
+
 def test_every_operation_tells_the_assistant_what_it_does():
     for name, op in pricing_operations().items():
         assert isinstance(op.ai, dict), name
@@ -150,6 +154,9 @@ def test_every_operation_tells_the_assistant_what_it_does():
         expected = {"description", "risk"} if op.kind == "command" else {"description"}
         if assistant.tools.is_tool(op):  # a tool says what a person types to ask for it (live.E020); a reaction, no
             expected |= {"asks"}
+        if name in TIERS_SAID:
+            expected |= {"items"}
+            assert op.ai["items"] == {"tiers": assistant_card.tiers}, name
         assert set(op.ai) == expected, name
         if op.kind == "command":
             assert op.ai["risk"] in {"normal", "high"}, name

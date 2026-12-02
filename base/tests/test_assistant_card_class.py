@@ -489,9 +489,6 @@ SAID_BY_NOBODY = {
     "schedule.special_day.bulk_create:special_days": "said by its card's summary: each day, its name and its hours",
     "staff.schedule.create:days": "said by its card's summary: each run of days with its hours",
     "staff.schedule.update:days": "said by its card's summary: each run of days with its hours",
-    "pricing.rule.create:tiers": "counted until Pricing says a tier: from how many, and how much off",
-    "pricing.rule.update:tiers": "counted until Pricing says a tier: from how many, and how much off",
-    "tax.rule.bulk_create:rules": "counted until Taxes names a region, a regime and an exemption, codes as sent",
     "sale.order.add_combo_line:choices": _LINES,
     **{
         f"{write}:{lines}": _LINES
