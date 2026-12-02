@@ -3,6 +3,11 @@
 import { formatDateTime, type Money } from '@erplora/ui/components';
 
 import type { ReportBy, ReportOut, ReportRowOut } from '../operations';
+import type { PendingRowOut } from '../operations/payouts';
+
+/** The report's views: its own by person and by shift, and what is pending to pay the team, which has no period. */
+export type ReportView = ReportBy | 'due';
+export const REPORT_VIEWS: readonly ReportView[] = ['person', 'shift', 'due'];
 
 type Translate = (key: string) => string;
 
@@ -43,6 +48,10 @@ function cell(text: string): string {
   return /[",\r\n]/.test(safe) || safe !== text ? `"${safe.replaceAll('"', '""')}"` : safe;
 }
 
+function csv(lines: string[][]): string {
+  return lines.map((line) => `${line.join(',')}\r\n`).join('');
+}
+
 /** The report as CSV, a line per row of the screen under its column names. */
 export function reportCsv(report: ReportOut, say: ReportSay): string {
   const byShift = report.by === 'shift';
@@ -53,7 +62,18 @@ export function reportCsv(report: ReportOut, say: ReportSay): string {
     String(row.count),
     ...AMOUNTS.map((amount) => plain(row[amount], say.money)),
   ]);
-  return [header.map(cell), ...lines].map((line) => `${line.join(',')}\r\n`).join('');
+  return csv([header.map(cell), ...lines]);
+}
+
+/** What is pending to pay the team as CSV: a line per person with what was paid to them and what is pending. */
+export function dueCsv(rows: PendingRowOut[], say: ReportSay): string {
+  const header = ['tip.report.columns.person', 'tip.report.due.columns.paid', 'tip.report.due.columns.pending'].map((key) => cell(say.t(key)));
+  return csv([header, ...rows.map((row) => [cell(row.member_name), plain(row.paid, say.money), plain(row.pending, say.money)])]);
+}
+
+/** `tips-due-2026-11-25.csv`: what is pending on the day it was saved. */
+export function dueFilename(day: string): string {
+  return `tips-due-${day}.csv`;
 }
 
 /** `tips-by-person-2026-11-19_2026-11-25.csv`; a single day once. */

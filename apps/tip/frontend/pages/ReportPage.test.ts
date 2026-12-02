@@ -1,8 +1,9 @@
 // Tips → Report (TIP-F13; WORKBOOK «Pantallas · Informe»): the team's tips of the period — Today to begin with, 7 or
 // 30 days — live, by person or by shift (`tip.report.get`): the period's figures above, and a line per person (the
 // unassigned last) or per clocked working day (those outside every day last), with how many and how much by card, in
-// cash and other ways; «Export» saves what is on screen as CSV. Every state of the screen: loading, empty, error,
-// reconnecting, Time clock off by shift, the app off and a session without the permission.
+// cash and other ways; «To pay», what is owed to the team as of today (`tip.payout.due`); «Export» saves what is on
+// screen as CSV. Every state of the screen: loading, empty, error, reconnecting, Time clock off by shift, the app off and
+// a session without the permission.
 import { DataTable, EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -10,14 +11,17 @@ import type { Component } from 'vue';
 
 import { BYE, errorFrame, flush, tabsOf, words } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { EMPLOYEE, MANAGER, mountTip, onTheTwentyFifth } from '../__tests__/mount-tip';
+import PayoutDueTable from '../components/PayoutDueTable.vue';
 import TipFigures from '../components/TipFigures.vue';
 import type { ReportOut, ReportRowOut } from '../operations';
+import type { PendingOut } from '../operations/payouts';
 import ReportPage from './ReportPage.vue';
 
 const download = vi.hoisted(() => ({ saveCsv: vi.fn(async () => true) }));
 vi.mock('../../../../base/frontend/lib/download', () => download);
 
 const OP = 'tip.report.get';
+const DUE_OP = 'tip.payout.due';
 const TODAY = { date_from: '2026-11-25', date_to: '2026-11-25' };
 
 const line = (member: string | null, fields: Partial<ReportRowOut> = {}): ReportRowOut => ({
@@ -183,6 +187,54 @@ describe('ReportPage: Export', () => {
     const [filename, csv] = download.saveCsv.mock.calls[0] as unknown as [string, string];
     expect(filename).toBe('tips-by-person-2026-11-25.csv');
     expect(csv.split('\r\n').slice(0, 3)).toEqual(['Person,Tips,By card,In cash,Other ways,Total', 'Bea Gil,3,10.00,2.50,0.00,12.50', 'Unassigned,1,0.00,12.00,0.00,12.00']);
+  });
+});
+
+const DUE: PendingOut = {
+  rows: [{ member_id: 'm-ana', member_name: 'Ana Gil', owed: 360, paid: 100, pending: 260 }],
+  pending: 260,
+};
+
+describe('ReportPage: To pay', () => {
+  it('follows what is owed to the team, with no period and without the period’s figures', async () => {
+    const s = await setup();
+    await s.show(BY_PERSON);
+    expect(s.wrapper.findComponent(PayoutDueTable).exists()).toBe(false);
+    await s.choose('tip-report-by', 'due');
+    expect(s.params(DUE_OP)).toEqual([{}]);
+    expect(s.params(OP)).toEqual([{ by: 'person', ...TODAY }]);
+    expect(s.wrapper.findComponent(PayoutDueTable).props()).toMatchObject({ due: undefined, loading: true });
+    expect(s.find('tip-report-period').exists()).toBe(false);
+    expect(s.wrapper.findComponent(TipFigures).exists()).toBe(false);
+    await s.result(DUE_OP, DUE);
+    expect(s.wrapper.findComponent(PayoutDueTable).props()).toMatchObject({ due: DUE, loading: false });
+    await s.choose('tip-report-by', 'shift');
+    expect(s.params(OP)).toEqual([{ by: 'shift', ...TODAY }]);
+    expect(s.wrapper.findComponent(PayoutDueTable).exists()).toBe(false);
+  });
+
+  it('a read that fails is its table’s error, and «Retry» reads it again', async () => {
+    const s = await setup();
+    await s.choose('tip-report-by', 'due');
+    s.net.lastStream().push(errorFrame(s.subId(DUE_OP), 'tip.boom'));
+    await flush();
+    expect(s.wrapper.findComponent(PayoutDueTable).props('error')).toBe('msg tip.boom');
+    const streams = s.net.streams.length;
+    s.wrapper.findComponent(PayoutDueTable).vm.$emit('retry');
+    await flush();
+    expect(s.net.streams.length).toBeGreaterThan(streams);
+  });
+
+  it('exports a line per person with what was paid and what is pending, named after today', async () => {
+    const s = await setup();
+    await s.choose('tip-report-by', 'due');
+    const exportButton = () => s.find('tip-report-export').element as HTMLIonButtonElement;
+    expect(exportButton().disabled).toBe(true);
+    await s.result(DUE_OP, DUE);
+    await s.find('tip-report-export').trigger('click');
+    await flush();
+    const [filename, csv] = download.saveCsv.mock.calls[0] as unknown as [string, string];
+    expect([filename, csv]).toEqual(['tips-due-2026-11-25.csv', 'Person,Paid,Pending\r\nAna Gil,1.00,2.60\r\n']);
   });
 });
 

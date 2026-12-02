@@ -4,7 +4,8 @@
 import { describe, expect, it } from 'vitest';
 
 import type { ReportOut, ReportRowOut } from '../operations';
-import { lineName, reportCsv, reportFilename, shiftText } from './report';
+import type { PendingRowOut } from '../operations/payouts';
+import { dueCsv, dueFilename, lineName, reportCsv, reportFilename, shiftText } from './report';
 
 const t = (key: string): string =>
   ({
@@ -18,6 +19,8 @@ const t = (key: string): string =>
     'tip.report.columns.cash': 'In cash',
     'tip.report.columns.other': 'Other ways',
     'tip.report.columns.total': 'Total',
+    'tip.report.due.columns.paid': 'Paid',
+    'tip.report.due.columns.pending': 'Pending',
   })[key] ?? key;
 
 const SAY = { t, locale: 'es', zone: 'Europe/Madrid', money: { currency: 'EUR', decimals: 2 } };
@@ -87,5 +90,26 @@ describe('the CSV of the report', () => {
   it('is named after the view and the days it covers', () => {
     expect(reportFilename(report('person', []))).toBe('tips-by-person-2026-11-19_2026-11-25.csv');
     expect(reportFilename({ ...report('shift', []), date_from: '2026-11-25' })).toBe('tips-by-shift-2026-11-25.csv');
+  });
+});
+
+describe('the CSV of what is pending to pay', () => {
+  const due = (fields: Partial<PendingRowOut> = {}): PendingRowOut => ({
+    member_id: 'm-bea',
+    member_name: 'Bea Gil',
+    owed: 1500,
+    paid: 1000,
+    pending: 500,
+    ...fields,
+  });
+
+  it('a line per person with what was paid and what is pending, a negative pending as a plain number', () => {
+    expect(dueCsv([due(), due({ member_name: '=Ana', paid: 0, pending: -300 })], SAY)).toBe(
+      `Person,Paid,Pending\r\nBea Gil,10.00,5.00\r\n"'=Ana",0.00,-3.00\r\n`,
+    );
+  });
+
+  it('is named after the day it was saved on', () => {
+    expect(dueFilename('2026-11-25')).toBe('tips-due-2026-11-25.csv');
   });
 });

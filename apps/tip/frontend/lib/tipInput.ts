@@ -1,13 +1,16 @@
-// What the Tips screen sends to record a tip (`tip.tip.add`) and to adjust one (`tip.tip.update`). The amount is typed
-// in the business's money and read here; what the person left empty does not travel, so the server says what is
-// missing in its own words.
+// What the tips screens send to record a tip (`tip.tip.add`), to adjust one (`tip.tip.update`) and to declare the
+// shift's cash tips (`tip.declaration.add`). The amount is typed in the business's money and read here; what the person
+// left empty does not travel, so the server says what is missing in its own words.
 import { parseMoney } from '@erplora/ui/components';
 
 import type { Money } from '../../../../base/frontend/lib/money';
 import type { TipOut, TipPatchIn, TipRecordIn } from '../operations';
+import type { DeclarationIn } from '../operations/payouts';
 
 /** The key of the sentence under the amount when it is no tip. */
 export const AMOUNT_INVALID = 'tip.form.amountInvalid';
+/** The key of the sentence under the declared amount when it is not zero or more. */
+export const DECLARED_INVALID = 'tip.declare.amountInvalid';
 
 export type Built<In> = { input: In } | { errors: { amount: string } };
 
@@ -50,4 +53,10 @@ export function adjustInput(tip: TipOut, form: AdjustForm, money: Money | undefi
       reason: form.reason,
     },
   };
+}
+
+export function declareInput(amount: string, money: Money | undefined): Built<DeclarationIn> {
+  const read = parseMoney(amount, { money });
+  if (!read.ok || read.cents === null || read.cents < 0) return { errors: { amount: DECLARED_INVALID } };
+  return { input: { amount: read.cents } };
 }
