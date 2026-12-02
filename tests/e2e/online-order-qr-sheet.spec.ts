@@ -8,6 +8,7 @@
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { A, api, capture, login, psql, saveSessionForTheSweep, shown, turnOffTurnedOn, turnOnMissing, untilStill } from './helpers';
+import { printedQr, standInForThePrintDialog } from './online-order-helpers';
 import { stamp } from './sale-helpers';
 import { rowAction } from './service-helpers';
 import { toasts } from './toast-helpers';
@@ -28,12 +29,6 @@ interface CodeRow {
   url: string | null;
 }
 
-/** What the page handed the browser to print: each card's words and whether its QR is a drawn image. */
-interface Printed {
-  count: number;
-  cards: { words: string; drawn: boolean }[];
-}
-
 let context: BrowserContext;
 let page: Page;
 const turnedOn: string[] = [];
@@ -47,7 +42,7 @@ async function codes(): Promise<CodeRow[]> {
 }
 
 const row = (id: string) => shown(page).locator(`[data-testid=${LIST}-row][data-id="${id}"]`);
-const printed = () => page.evaluate(() => (window as unknown as { printed: Printed }).printed);
+const printed = () => printedQr(page);
 
 test.beforeAll(async ({ browser }) => {
   context = await browser.newContext({ viewport: SIZES[0] });
@@ -63,21 +58,7 @@ test.beforeAll(async ({ browser }) => {
     expect(made.status, JSON.stringify(made.data)).toBe(201);
     tables.push({ id: made.data.id, number });
   }
-  // The browser's print dialog, stood in for: it reads the paper handed to it, as the printer would.
-  await context.addInitScript(() => {
-    const state = window as unknown as { printed: Printed };
-    state.printed = { count: 0, cards: [] };
-    window.print = () => {
-      const cards = [...document.querySelectorAll('body.ep-printing > .ep-print-root [data-testid=online-order-qr-sheet-card]')];
-      state.printed = {
-        count: state.printed.count + 1,
-        cards: cards.map((card) => ({
-          words: [...card.querySelectorAll('p')].map((line) => (line.textContent ?? '').trim()).join(' '),
-          drawn: (card.querySelector('img')?.getAttribute('src') ?? '').startsWith('data:image/png;base64,'),
-        })),
-      };
-    };
-  });
+  await standInForThePrintDialog(context);
 });
 
 test.afterAll(async () => {

@@ -6,7 +6,7 @@ import QRCode from 'qrcode';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, nextTick, type Ref, ref } from 'vue';
 
-import { QR_OPTIONS, useQrImages } from './useQrImages';
+import { pngBlob, QR_OPTIONS, useQrImages } from './useQrImages';
 
 const FOUR = 'https://bar-pepe.erplora.com/p/bar-pepe/order/abc';
 const SEVEN = 'https://bar-pepe.erplora.com/p/bar-pepe/order/xyz';
@@ -72,5 +72,14 @@ describe('useQrImages', () => {
     await vi.waitFor(() => expect(ready.value).toBe(true));
     expect(images.value).toEqual({ [FOUR]: 'data:image/png;base64,FOUR' });
     expect(error).toHaveBeenCalledOnce();
+  });
+});
+
+describe('pngBlob', () => {
+  it('is the drawn QR as a PNG file to save', async () => {
+    const blob = pngBlob(await QRCode.toDataURL(FOUR, { ...QR_OPTIONS }));
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    expect(blob.type).toBe('image/png');
+    expect([...bytes.slice(0, 8)]).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
   });
 });

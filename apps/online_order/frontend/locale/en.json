@@ -67,7 +67,9 @@
         "atLeast": "Choose at least {min}"
       },
       "closed": "Orders are not being taken right now",
-      "closedMessage": "Ask the staff."
+      "closedMessage": "Ask the staff.",
+      "pickupOff": "This business is not taking pickup orders right now",
+      "pickupOffMessage": "Try again later or call the restaurant."
     },
     "order": {
       "less": "One less {name}",
@@ -149,13 +151,26 @@
       "toSchedule": "Go to Schedules",
       "save": "Save",
       "saved": "Settings saved.",
-      "saveError": "Could not save the settings"
+      "saveError": "Could not save the settings",
+      "pickupOrders": "Orders ahead for pickup",
+      "pickupOrdersHint": "Customers order from the pickup address and come to collect it. Off, that address says the business is not taking pickup orders right now.",
+      "pickupHoursNotConfirmed": "Your opening hours are still the factory ones, Monday to Friday from 9:00 to 18:00: customers will only be able to pick up then.",
+      "bothHoursNotConfirmed": "Your opening hours are still the factory ones, Monday to Friday from 9:00 to 18:00: the tables will only be able to order and the customers to pick up then."
     },
     "pickup": {
       "title": "Pickup",
       "name": "Name",
       "phone": "Phone",
       "time": "Pickup time"
+    },
+    "share": {
+      "title": "Pickup address",
+      "hint": "Put it on your website, on social media or in the shop window: it never changes.",
+      "alt": "QR code of the pickup address",
+      "print": "Print QR",
+      "download": "Download QR",
+      "drawFailed": "The QR could not be drawn.",
+      "printFailed": "The QR could not be printed."
     }
   }
 }

@@ -41,7 +41,9 @@ async function setup(options: MountOptions = {}) {
   const printed = () => {
     const [paper, options] = mocks.print.mock.calls.at(-1) as [HTMLElement, { title: string }];
     const cards = [...paper.querySelectorAll('[data-testid="online-order-qr-sheet-card"]')];
-    return { title: options.title, tables: cards.map((card) => card.querySelectorAll('p')[1].textContent?.trim()) };
+    // Each card's table, with its zone below it when it has one.
+    const words = (card: Element) => [...card.querySelectorAll('p')].slice(1).map((p) => p.textContent?.trim());
+    return { title: options.title, tables: cards.map((card) => words(card).join(' · ')) };
   };
   return { ...m, printButton, printable, printed };
 }
@@ -92,7 +94,19 @@ describe('QrCodesPage: printing', () => {
     expect(s.printable()).toBe(true);
     await s.printButton().trigger('click');
     await flush();
-    expect(s.printed()).toEqual({ title: 'QR codes of the tables', tables: ['Table 4', 'Table 10'] });
+    expect(s.printed()).toEqual({ title: 'QR codes of the tables', tables: ['Table 4 · Terrace', 'Table 10'] });
+    const [paper] = mocks.print.mock.calls.at(-1) as [HTMLElement];
+    expect(paper.querySelector('img')?.getAttribute('alt')).toBe('QR code of table 4 (Terrace)');
+  });
+
+  it('the printed card of a table speaks Spanish, the name of its QR too', async () => {
+    const s = await setup({ locale: 'es' });
+    await s.show([FOUR]);
+    await s.printButton().trigger('click');
+    await flush();
+    expect(s.printed().tables).toEqual(['Mesa 4 · Terrace']);
+    const [paper] = mocks.print.mock.calls.at(-1) as [HTMLElement];
+    expect(paper.querySelector('img')?.getAttribute('alt')).toBe('Código QR de la mesa 4 (Terrace)');
   });
 
   it('«Print sheet» stays off until every window of a long list has come', async () => {
