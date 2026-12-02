@@ -16,7 +16,7 @@
 // does not require VeriFactu): the «VeriFactu receipt» card under the invoice and the record's QR on the screen's
 // paper, which waits for it and is never printed without it (a record it cannot read prints nothing). It follows
 // `invoice.invoice.get` live: a payment or a rectification made elsewhere shows by itself.
-import { formatDateTime, InlineFeedback, StatusPill } from '@erplora/ui/components';
+import { formatDateTime, InlineFeedback } from '@erplora/ui/components';
 import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, toastError, toastSuccess, useSession } from '@erplora/ui/shell';
 import { IonButton, IonSpinner } from '@ionic/vue';
@@ -28,6 +28,8 @@ import ExportButton from '../../../../base/frontend/components/ExportButton.vue'
 import { base64ToBlob } from '../../../../base/frontend/lib/data';
 import { printRefusal, withReason } from '../../../../base/frontend/lib/print-paper';
 import { printPaper } from '../../../sale/frontend/lib/print';
+import DocumentFacts from '../components/DocumentFacts.vue';
+import DocumentSheet from '../components/DocumentSheet.vue';
 import InvoiceLinesTable from '../components/InvoiceLinesTable.vue';
 import InvoicePaper from '../components/InvoicePaper.vue';
 import InvoiceTotals from '../components/InvoiceTotals.vue';
@@ -228,18 +230,13 @@ function onSubstituted(full: InvoiceOut): void {
     </div>
 
     <template v-if="invoice">
-      <header class="invoice-detail__header">
-        <div class="invoice-detail__title">
-          <h2 data-testid="invoice-detail-title">
-            {{ $t('invoice.detail.title', { number: invoice.number }) }}
-          </h2>
-          <StatusPill
-            data-testid="invoice-detail-status"
-            :tone="statusTone(shownStatus(invoice))"
-            :label="$t(`invoice.status.${shownStatus(invoice)}`)"
-          />
-        </div>
-        <div class="invoice-detail__header-actions">
+      <DocumentSheet
+        testid="invoice-detail"
+        :title="$t('invoice.detail.title', { number: invoice.number })"
+        :status="$t(`invoice.status.${shownStatus(invoice)}`)"
+        :tone="statusTone(shownStatus(invoice))"
+      >
+        <template #actions>
           <ion-button
             :disabled="sending || waitingRecord"
             data-testid="invoice-detail-print"
@@ -281,37 +278,30 @@ function onSubstituted(full: InvoiceOut): void {
           >
             ← {{ $t('invoice.back') }}
           </ion-button>
-        </div>
-      </header>
+        </template>
 
-      <InlineFeedback
-        v-if="missingTaxId(invoice)"
-        tone="warning"
-        data-testid="invoice-missing-tax-id"
-      >
-        {{ $t('invoice.detail.missingTaxId') }}
-      </InlineFeedback>
-
-      <InlineFeedback
-        v-if="unsent"
-        tone="danger"
-        data-testid="invoice-detail-email-failed"
-        :heading="$t('invoice.email.unsent')"
-      >
-        {{ unsent.reason }}
-      </InlineFeedback>
-
-      <section class="invoice-detail__card">
-        <dl class="invoice-detail__grid">
-          <div
-            v-for="field in fields"
-            :key="field.key"
+        <template #notices>
+          <InlineFeedback
+            v-if="missingTaxId(invoice)"
+            tone="warning"
+            data-testid="invoice-missing-tax-id"
           >
-            <dt>{{ field.label }}</dt>
-            <dd :data-testid="`invoice-detail-${field.key}`">
-              {{ field.value }}
-            </dd>
-          </div>
+            {{ $t('invoice.detail.missingTaxId') }}
+          </InlineFeedback>
+          <InlineFeedback
+            v-if="unsent"
+            tone="danger"
+            data-testid="invoice-detail-email-failed"
+            :heading="$t('invoice.email.unsent')"
+          >
+            {{ unsent.reason }}
+          </InlineFeedback>
+        </template>
+
+        <DocumentFacts
+          testid="invoice-detail"
+          :fields="fields"
+        >
           <div
             v-for="link in links"
             :key="link.key"
@@ -340,10 +330,11 @@ function onSubstituted(full: InvoiceOut): void {
               {{ note }}
             </dd>
           </div>
-        </dl>
-        <dl
+        </DocumentFacts>
+        <DocumentFacts
           v-if="emailed.length"
-          class="invoice-detail__grid"
+          testid="invoice-detail"
+          :fields="[]"
         >
           <div>
             <dt>{{ $t('invoice.detail.fields.emailed') }}</dt>
@@ -355,7 +346,7 @@ function onSubstituted(full: InvoiceOut): void {
               {{ line.text }}
             </dd>
           </div>
-        </dl>
+        </DocumentFacts>
         <InvoiceLinesTable
           :lines="invoice.lines"
           :taxes="invoice.tax_breakdown.map((entry) => entry.tax)"
@@ -369,7 +360,8 @@ function onSubstituted(full: InvoiceOut): void {
         >
           {{ paid.refused.value }}
         </InlineFeedback>
-        <div class="invoice-detail__actions">
+
+        <template #footer>
           <ion-button
             v-if="canAdd && invoice.can_mark_paid"
             color="success"
@@ -396,8 +388,8 @@ function onSubstituted(full: InvoiceOut): void {
           >
             {{ $t('invoice.detail.actions.substitute') }}
           </ion-button>
-        </div>
-      </section>
+        </template>
+      </DocumentSheet>
 
       <VerifactuReceipt
         v-if="record"
@@ -438,76 +430,11 @@ function onSubstituted(full: InvoiceOut): void {
 </template>
 
 <style scoped>
-/* The header wraps: on a phone the buttons drop below instead of breaking the number or the status. */
-.invoice-detail__header {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  align-items: center;
-  margin-bottom: 0.75rem;
-}
-.invoice-detail__title {
-  display: flex;
-  flex-wrap: wrap;
-  flex: 1 1 auto;
-  min-width: 0;
-  gap: 0.5rem;
-  align-items: center;
-}
-.invoice-detail__title h2 {
-  margin: 0;
-  font-size: 1.15rem;
-}
-.invoice-detail__header-actions {
-  display: flex;
-  flex-wrap: wrap;
-  flex: 0 1 auto;
-  gap: 0.5rem;
-  align-items: center;
-  justify-content: flex-end;
-  margin-inline-start: auto;
-}
-.invoice-detail__header-actions ion-button,
-.invoice-detail__actions ion-button {
-  min-height: 44px;
-  white-space: nowrap;
-}
-.invoice-detail__card {
-  border: 1px solid var(--ion-border-color, #e7e2d6);
-  border-radius: var(--ep-radius-sm, 10px);
-  padding: 1rem;
-  margin: 0.75rem 0 1rem;
-  background: var(--ion-card-background, #fffdf7);
-}
-.invoice-detail__grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-  gap: 0.35rem 0.75rem;
-  margin: 0.5rem 0;
-}
-.invoice-detail__grid dt {
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: var(--ion-color-medium, #8a8577);
-  margin: 0;
-}
-.invoice-detail__grid dd {
-  margin: 0 0 0.4rem;
-  font-weight: 500;
-  word-break: break-word;
-}
 .invoice-detail__link {
   display: inline-block;
   margin-inline-end: 0.5rem;
   color: var(--ion-color-primary, #3880ff);
   font-weight: 600;
   text-decoration: none;
-}
-.invoice-detail__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.6rem;
 }
 </style>

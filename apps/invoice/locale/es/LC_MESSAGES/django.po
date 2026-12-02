@@ -49,6 +49,10 @@ msgstr ""
 msgid "Invoices"
 msgstr "Facturas"
 
+#: apps.py:99
+msgid "Quotes"
+msgstr "Presupuestos"
+
 #: apps.py:59
 msgid "Series"
 msgstr "Series"

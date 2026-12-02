@@ -89,4 +89,12 @@ describe('InvoiceLinesTable', () => {
     expect(s.cells()[0]).toContain('zł 24.20');
     expect(s.cells()[0].join(' ')).not.toContain('€');
   });
+
+  it('paints a quote’s lines, which carry neither a discount nor a surcharge', async () => {
+    const quoteLine = { position: 1, description: 'Hours of work', quantity: '20.000', unit_price: '4000.00', tax_rate: '21.00', base_amount: 80000, tax_amount: 16800, total_amount: 96800 };
+    const m = await mountInvoice(InvoiceLinesTable, { props: { lines: [quoteLine, { ...quoteLine, position: 2 }], taxes: ['vat'], money: { currency: 'EUR', decimals: 2 } } });
+    const rows = m.wrapper.findAll('[data-testid="invoice-line-row"]').map((row) => row.findAll('td').map((td) => plain(td.text())));
+    expect(rows[0]).toEqual(['1', 'Hours of work', '20', '€40.00', '21%', '€800.00', '€168.00', '€968.00']);
+    expect(rows.map((row) => row[0])).toEqual(['1', '2']);
+  });
 });

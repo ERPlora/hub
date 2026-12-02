@@ -383,6 +383,76 @@
       "taxBase": "Base imponible",
       "total": "TOTAL",
       "discount": "Dto."
+    },
+    "quotes": {
+      "form": {
+        "newTitle": "Nuevo presupuesto",
+        "editTitle": "Editar presupuesto {number}",
+        "create": "Crear presupuesto",
+        "save": "Guardar",
+        "customer": "Cliente",
+        "date": "Fecha",
+        "validUntil": "Válido hasta",
+        "validUntilHint": "Si lo dejas vacío, vale 30 días desde su fecha.",
+        "created": "Presupuesto {number} creado",
+        "saved": "Presupuesto {number} guardado",
+        "failed": "No se pudo guardar el presupuesto"
+      },
+      "numbering": {
+        "title": "Numeración de presupuestos",
+        "saved": "Numeración de presupuestos guardada: el próximo presupuesto será {number}",
+        "failed": "No se pudo guardar la numeración de los presupuestos",
+        "loadError": "No se pudo leer la numeración de los presupuestos"
+      },
+      "list": {
+        "search": "Buscar presupuestos…",
+        "columns": {
+          "number": "Número",
+          "customer": "Cliente",
+          "total": "Total",
+          "status": "Estado",
+          "date": "Fecha",
+          "validUntil": "Válido hasta"
+        },
+        "entity": {
+          "one": "presupuesto",
+          "many": "presupuestos"
+        },
+        "empty": "Aún no hay presupuestos.",
+        "emptyMessage": "Haz el primero con +.",
+        "loading": "Cargando…",
+        "loadError": "No se pudieron cargar los presupuestos",
+        "add": "Nuevo presupuesto",
+        "view": "Ver"
+      },
+      "status": {
+        "pending": "Pendiente",
+        "expired": "Caducado",
+        "accepted": "Aceptado",
+        "rejected": "Rechazado",
+        "invoiced": "Facturado"
+      },
+      "detail": {
+        "title": "Presupuesto {number}",
+        "notFound": "Presupuesto no encontrado",
+        "loadError": "No se pudo cargar el presupuesto",
+        "createdBy": "Hecho por",
+        "edit": "Editar presupuesto"
+      },
+      "answer": {
+        "message": "Un presupuesto contestado ya no se puede cambiar.",
+        "failed": "No se pudo marcar el presupuesto",
+        "accepted": {
+          "title": "¿Marcar {number} como aceptado?",
+          "button": "Marcar aceptado",
+          "done": "Presupuesto {number} marcado como aceptado"
+        },
+        "rejected": {
+          "title": "¿Marcar {number} como rechazado?",
+          "button": "Marcar rechazado",
+          "done": "Presupuesto {number} marcado como rechazado"
+        }
+      }
     }
   }
 }

@@ -114,13 +114,14 @@ def test_roles():
     assert permissions_for_role([config], "hub_accountant") == {"invoice.view_invoice", "invoice.view_all_invoices"}
 
 
-def test_navigation_is_the_three_tabs_with_registered_icons():
+def test_navigation_is_the_four_tabs_with_registered_icons():
     entries = invoice().navigation
     assert all(isinstance(entry, Nav) for entry in entries)
     assert [
         (entry.id, str(entry.label), entry.path, entry.icon) for entry in entries
     ] == [
         ("invoices", "Invoices", "/invoice/invoices", "ion:receipt-outline"),
+        ("quotes", "Quotes", "/invoice/quotes", "ion:pricetag-outline"),
         ("series", "Series", "/invoice/series", "ion:layers-outline"),
         ("issuer", "Issuer", "/invoice/issuer", "ion:storefront-outline"),
     ]
