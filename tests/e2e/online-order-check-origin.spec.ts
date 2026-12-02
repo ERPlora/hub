@@ -1,0 +1,100 @@
+// Where a table's check comes from, end to end in a browser: the check an accepted order from the customer's phone
+// opens says «Online order» in its heading on the till, at each size, and its round reaches the kitchen to eat in; a
+// check seated at the till keeps its origin when the table's next order goes into it. The run's tables, zone and dish
+// are removed after it and its checks voided; their kitchen tickets stay, cancelled: Kitchen saves again the round of
+// a check closed within the last day whose ticket is missing, so deleting them would not last.
+// flow: ONLINE_ORDER-F08
+
+import { type BrowserContext, expect, type Page, test } from '@playwright/test';
+
+import { A, api, capture, psql, shown, turnOnMissing } from './helpers';
+import { createProduct } from './inventory-helpers';
+import { forgetTheRun, letOnlineOrdersGo, newTable, newTableCode, ownerWithOnlineOrders, sendFromTable } from './online-order-helpers';
+import { relayPass } from './outbox-relay';
+import { checkAtEachSize, drawerOff, restoreDrawer, stamp, tillReady } from './sale-helpers';
+import { THREE_SIZES } from './screen';
+
+const RUN = stamp();
+const ZONE = `e2e Porch ${RUN}`;
+const DISH = `e2e Patatas ${RUN}`;
+const SIZES = THREE_SIZES.map((size) => ({ ...size, label: `${size.width}x${size.height}` }));
+
+let owner: BrowserContext;
+let visitor: BrowserContext;
+let page: Page;
+let phone: Page;
+/** What the run made and turned on, gone after it. */
+const run = { tables: [] as string[], turnedOn: [] as string[], zoneId: '', productId: '' };
+
+async function table(number: string): Promise<string> {
+  const id = await newTable(owner, run.zoneId, number);
+  run.tables.push(id);
+  return id;
+}
+
+async function send(tableId: string) {
+  return sendFromTable(phone, await newTableCode(owner, tableId), { product_id: run.productId, quantity: 1 });
+}
+
+const checkOf = (tableId: string) =>
+  psql(`select order_id from table_tablesession where table_id = '${tableId}' and status = 'open'`);
+const kitchenTypesOf = (checkId: string) =>
+  psql(`select string_agg(order_type, ',' order by round_no) from kitchen_ticket where order_id = '${checkId}'`);
+
+/** The till with the check `checkId` on screen, as its address opens it. */
+async function onTheTill(checkId: string): Promise<void> {
+  await page.setViewportSize(THREE_SIZES[2]);
+  await page.goto(`${A}/sale/pos?order=${checkId}`);
+  await tillReady(page);
+}
+
+test.beforeAll(async ({ browser }) => {
+  ({ owner, page, zoneId: run.zoneId } = await ownerWithOnlineOrders(browser, ZONE, run.turnedOn));
+  await turnOnMissing(owner, A, ['kitchen'], run.turnedOn);
+  await drawerOff(owner);
+  run.productId = (await createProduct(owner, { name: DISH, sku: `E2E-ORIGIN-${RUN}`, price: 450 })).id;
+  visitor = await browser.newContext({ viewport: THREE_SIZES[0] });
+  phone = await visitor.newPage();
+});
+
+test.afterAll(async () => {
+  try {
+    await forgetTheRun(owner, run);
+  } finally {
+    restoreDrawer();
+    await letOnlineOrdersGo(owner, run.turnedOn, visitor);
+  }
+});
+
+test('ONLINE_ORDER-F08: the check an accepted order opens says «Online order» on the till, and its round is to eat in', async () => {
+  const porch = await table('911');
+  const sent = await send(porch);
+  const accepted = await api(owner, A, 'POST', '/online_order/orders/accept', { id: sent.id });
+  expect(accepted.status, JSON.stringify(accepted.data)).toBe(200);
+  const checkId = checkOf(porch);
+  expect(checkId).not.toBe('');
+  relayPass();
+  expect(kitchenTypesOf(checkId)).toBe('dine_in');
+
+  await onTheTill(checkId);
+  await checkAtEachSize(page, SIZES, async (label) => {
+    const heading = shown(page).locator('.pos-heading');
+    await expect(heading.locator('[data-testid=pos-table-chip]')).toHaveText('Table 911');
+    await expect(heading.locator('[data-testid=pos-online-chip]')).toHaveText('Online order');
+    await capture(page, `ONLINE-ORDER-CHECK-ORIGIN-${label}`);
+  });
+});
+
+test('ONLINE_ORDER-F08: a check seated at the till keeps its origin when the table orders from the phone', async () => {
+  const corner = await table('912');
+  const seated = await api<{ order_id: string }>(owner, A, 'POST', '/table/sessions/open', { table_id: corner });
+  expect(seated.status, JSON.stringify(seated.data)).toBe(201);
+  expect((await send(corner)).status).toBe('accepted');
+  relayPass();
+  expect(kitchenTypesOf(seated.data.order_id)).toBe('dine_in');
+
+  await onTheTill(seated.data.order_id);
+  const heading = shown(page).locator('.pos-heading');
+  await expect(heading.locator('[data-testid=pos-table-chip]')).toHaveText('Table 912');
+  await expect(heading.locator('[data-testid=pos-online-chip]')).toHaveCount(0);
+});

@@ -100,7 +100,7 @@ def open_session(ctx: OperationContext, data: SessionOpenIn) -> dict:
         _bring_order(ctx, data.order_id, table)
         order_id = data.order_id
     else:
-        order_id = call_app(ctx, "sale.order.open", {"label": title(ctx, table)}).id
+        order_id = call_app(ctx, "sale.order.open", {"label": title(ctx, table), "source": data.source}).id
     session = TableSession(
         table=table,
         order_id=order_id,

@@ -109,10 +109,11 @@ distributed). At the top, "Declare shift tips" (TIP-F07). Empty: "No tips yet.";
 "Loading tips…".
 
 ### Distribution
-<!-- from WORKBOOK.md sha256:6e40d138269f -->
+<!-- from WORKBOOK.md sha256:fe65478cb84a -->
 The distribution rules (TIP-F08, TIP-F09), one card per rule, and "Preview" (TIP-F10); below, the
-days and services to approve with "Approve" (TIP-F11) and the approved ones with "Pay" (TIP-F12). Without rules:
-"No distribution: each tip belongs to whoever served.".
+days to approve with "Approve" (TIP-F11) and each person's pending amount with "Pay" (TIP-F12). Without rules:
+"No distribution: each tip belongs to whoever served.". A day with no tips is no error: where the preview goes, "That day
+has no tips." shows as the empty state (the query answers it with the code `tip.day_without_tips`).
 
 ### Report
 <!-- from WORKBOOK.md sha256:da04500ef3af -->
@@ -147,7 +148,7 @@ an amount), which one comes marked, "Allow other amount" and "Save".
 | No permission | What they cannot do does not show; if they get there another way, "You do not have permission". |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:aeceea1f89fe -->
+<!-- from WORKBOOK.md sha256:31ff0f57ddcf -->
 
 | ID | Flow | Vertical | Status |
 |---|---|---|---|
@@ -161,8 +162,8 @@ an amount), which one comes marked, "Allow other amount" and "Save".
 | TIP-F08 | Define the distribution | restaurant | partial — the Distribution screen is missing |
 | TIP-F09 | Share with another role (tip-out) | restaurant | partial — the Distribution screen is missing |
 | TIP-F10 | See the distribution preview | restaurant | partial — the Distribution screen is missing |
-| TIP-F11 | Approve the distribution of a day or service | restaurant | not done |
-| TIP-F12 | Pay out the tips | common | not done |
+| TIP-F11 | Approve the distribution of a day | restaurant | partial — the Distribution screen is missing |
+| TIP-F12 | Pay out the tips | common | partial — "Pay" and the pending amount on the screens are missing |
 | TIP-F13 | See the report by person and by shift | common | done |
 | TIP-F14 | See my tips | common | done |
 
@@ -378,43 +379,56 @@ If it fails: a day with no tips nor anything declared, "That day has no tips."; 
 clock is not on: the distribution comes from the clocked working days.".
 Involved: TIP-F08, TIP-F09, ATTENDANCE-F01
 
-### TIP-F11 Approve the distribution of a day or service
-<!-- from WORKBOOK.md sha256:a1f386db8fca -->
-Status: not done — it comes with the distribution (hub#1501)
+### TIP-F11 Approve the distribution of a day
+<!-- from WORKBOOK.md sha256:999f5eea6ff2 -->
+Status: partial — it is approved and reopened through the API and the assistant; the Distribution screen is missing
+(hub#1501)
 Vertical: restaurant
 Actor: manager, administrator, assistant
 Screen: Distribution
 Steps:
-1. In **Distribution**, on the day or service to approve, review each person's share and press "Approve".
+1. In **Distribution**, on the day to approve, review the preview (TIP-F10) and press "Approve".
 2. To correct something of an approved day, press "Reopen", correct it and approve it again.
-In: the day's tips, declarations, sales and clock-ins and the rules in force that day.
-Out: each person's share, fixed (announces: `tip.pool.settled`, `tip.pool.reopened`), which goes into the Report
-(TIP-F13) as put in and received and into My tips (TIP-F14) as received. Without rules, each tip already belongs to
-whoever served and there is nothing to approve. While the day is approved, its tips are not
-recorded, adjusted or voided: "That day is already distributed: reopen it to add tips." and "That day is already
-distributed: reopen it to change its tips.".
-If it fails: with a clock-in of that day open or pending review, "Some working days of that day are not closed or
-are pending review: correct them in Time clock before approving." (ATTENDANCE-F05, ATTENDANCE-F08); a day with tips
-already paid out is not reopened: "That day already has tips paid out.".
-Involved: ATTENDANCE-F05, ATTENDANCE-F08
+In: the day's tips, declarations, sales and clocked working days of the whole team, even when whoever approves cannot
+see every sale or working day, and the current rules. The day runs from 00:00 to 24:00 in the business's time.
+Out: each person's share, fixed (announces: `tip.pool.settled`, `tip.pool.reopened`): their tips, what they declared,
+what they put in, what they receive and what they are left with; changing the rules later does not touch it, and it goes
+into the pending payouts (TIP-F12). While the day is approved, its tips are not recorded, adjusted or voided, nor is
+anything declared in its working days: "That day is already distributed: reopen it to add tips." and "That day is
+already distributed: reopen it to change its tips.". Voiding or fully refunding a sale of that day still voids its tip,
+because the customer gets back what they paid; what is fixed does not change until the day is reopened.
+If it fails: without rules, "No distribution: each tip belongs to whoever served." (there is nothing to approve: TIP-F12
+pays each person their own tips); a day with no tips, "That day has no tips."; a day already approved, "That day is
+already distributed."; with a working day of that day open or pending review, "Some working days of that day are not
+closed or are pending review: correct them in Time clock before approving." (ATTENDANCE-F05, ATTENDANCE-F08); with Time
+clock off, the warning of TIP-F10; approving a day up to which tips were already paid without distribution rules (they
+belonged to whoever served), "That day already has tips paid out."; reopening a day not approved, "That day is not
+distributed."; reopening a day where someone of its distribution has already been paid, "That day already has tips paid
+out.".
+Involved: TIP-F10, TIP-F12, ATTENDANCE-F05, ATTENDANCE-F08
 
 ### TIP-F12 Pay out the tips
-<!-- from WORKBOOK.md sha256:10904f6db776 -->
-Status: not done — it comes with the distribution (hub#1501)
+<!-- from WORKBOOK.md sha256:1d6c4fb47feb -->
+Status: partial — payouts and the pending amounts go through the API and the assistant; "Pay" on Distribution and what
+is paid and pending in the Report and in My tips are missing (hub#1501)
 Vertical: common
 Actor: manager, administrator, assistant
 Screen: Distribution, Report
 Steps:
 1. On a person's pending amount, press "Pay".
-2. Choose "In cash, from the cash register" or "Another way" (bank transfer, payroll) and confirm.
-In: that person's pending amount (approved or, without a distribution, their own tips).
+2. Choose "In cash, from the cash register" or "Another way" (bank transfer, payroll) and the amount (by default, all
+   that is pending), and confirm.
+In: that person's pending amount: what they are left with on each approved day minus what they declared that day (they
+already hold that cash) and their own tips of the days not approved on which those tips were theirs (without
+distribution rules, or up to the last payout made without rules); minus what was already paid.
 Out: the payout (announces: `tip.payout.paid`). In cash, it leaves the drawer as "Tips paid out" and lowers the
 expected cash (CASH_REGISTER-F18), so that the cash register does not come out unbalanced. What is paid and what is
 pending for each person show in the Report (TIP-F13) and in My tips (TIP-F14).
 If it fails: in cash with the cash register closed, "The cash register is closed: open a cash session to pay in
 cash."; a payout that would leave the cash register negative when that is not allowed, the Cash register notice
-(CASH_REGISTER-F05); paying more than what is pending, "You cannot pay more than what is pending.".
-Involved: CASH_REGISTER-F05, CASH_REGISTER-F18
+(CASH_REGISTER-F05); paying more than what is pending, or with nothing pending, "You cannot pay more than what is
+pending.".
+Involved: TIP-F11, CASH_REGISTER-F05, CASH_REGISTER-F18
 
 ### TIP-F13 See the report by person and by shift
 <!-- from WORKBOOK.md sha256:78631bd7e106 -->
@@ -465,7 +479,7 @@ rules and the same permissions. A tip is named by its sale ("the tip of 20261114
 name.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:7c45af49c684 -->
+<!-- from WORKBOOK.md sha256:fa825ca70250 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -476,6 +490,8 @@ name.
 | The distribution rules | manage | F08, F09 | `tip.policy.get` |
 | A distribution rule, by its id or its name | manage | F08, F09 | `tip.rule.get` |
 | The distribution preview of a day | manage | F10 | `tip.policy.preview` |
+| A day of the distribution: whether it is approved and each person's fixed share | manage | F11 | `tip.pool.get` |
+| Each person's pending payout, or one person's: what was approved, what was paid and what is left | manage | F12 | `tip.payout.due` |
 | The report of a period, by person or by shift | manage | F13 | `tip.report.get` |
 | The own tips of whoever asks, of today and of the week | view tips | F14 | `tip.report.mine` |
 
@@ -497,7 +513,7 @@ name.
 confirming.
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:37916a2cdef4 -->
+<!-- from WORKBOOK.md sha256:241556dbc10b -->
 
 | Notice | When | What it carries | Service |
 |---|---|---|---|
@@ -506,7 +522,7 @@ confirming.
 | Tip adjusted or voided | Adjusting or voiding it | What it was, what it is now and the reason | `tip.tip.adjusted`, `tip.tip.voided` |
 | Tips declared | Declaring | The person, the working day, the day and the amount | `tip.declaration.added` |
 | Rule created, changed or deleted | Changing the distribution | The rule | `tip.rule.created`, `tip.rule.updated`, `tip.rule.deleted` |
-| Distribution approved or reopened | Approving or reopening | The day or service and each person's share | `tip.pool.settled`, `tip.pool.reopened` |
+| Distribution approved or reopened | Approving or reopening | The day, each person's share and what was shared out | `tip.pool.settled`, `tip.pool.reopened` |
 | Tips paid out | Paying | The person, the amount and the way | `tip.payout.paid` |
 
 ### What it reacts to

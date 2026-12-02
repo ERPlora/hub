@@ -1055,13 +1055,13 @@ The zones, the tables, the checks, the servers, the status of the plan and the s
 live.
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:c83317f25cba -->
+<!-- from WORKBOOK.md sha256:707a9cc2f175 -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
 | Creates, changes and deletes zones | create / change / delete zones | F01, F06 | `table.zone.create`, `.update`, `.delete` |
 | Creates a table, many at once, changes it, moves it or deletes it | create / change / delete tables | F02–F07 | `table.table.create`, `.bulk_create`, `.update`, `.move`, `.delete` |
-| Seats a party at a table (with a new check or one already open, and its customer) | open checks | F10, F12, F32 | `table.session.open` |
+| Seats a party at a table (with a new check or one already open, and its customer); the new check carries the origin it is told: the POS or an online order from the table | open checks | F10, F12, F32 | `table.session.open` |
 | Closes a table check by hand | change checks | F21 | `table.session.close` |
 | Moves a check to another table | transfer checks | F15 | `table.session.transfer` |
 | Joins the check of a table with that of another one | transfer checks | F16 | `table.session.merge` |
@@ -1138,13 +1138,14 @@ What Reservations sends when it calls (the same names as its notices `status_cha
   to paint it) and the search by name or phone (`find_customer`).
 
 ### Who uses it
-<!-- from WORKBOOK.md sha256:7d47c0101e6f -->
+<!-- from WORKBOOK.md sha256:01e241301c7c -->
 
 | App | What for | Service |
 |---|---|---|
 | Sales & POS | "Choose table" of the till (SALE-F19): the tables and their status, seating or seating again the check on screen, taking its table away and following the table of a check; the assistant's card says a table's check by its table | `table.table.list`, `table.floor.status`, `table.session.open`, `table.session.restore`, `table.session.park`, `table.session.by_order` |
 | Reservations | Holding, moving and releasing the table of a booking and seating it, inside its operation | `table.hold.sync_reservation`, `table.hold.move_reservation`, `table.hold.release`, `table.session.open` |
 | Platform (Home) | The "Your tables" step of "Finish setting up your business" (TABLE-F02) | `table.floor.status` |
+| Online orders | Reads the tables and their open check, and seats the table of an accepted order with a check of origin "Online order" (ONLINE_ORDER-F05, ONLINE_ORDER-F08) | `table.table.list`, `table.table.get`, `table.session.open` |
 
 Kitchen does not call Tables: the ticket carries the title of its check, the one Tables sets in Sales
 ("Table 4"). Reservations, besides, repaints its screens with the notices of the tables and the zones

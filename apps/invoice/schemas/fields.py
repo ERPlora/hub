@@ -134,6 +134,16 @@ class PageIn(Schema):
     offset: int = Field(0, ge=0, description="Rows to skip.")
 
 
+class DocumentAmountsOut(Schema):
+    """A document's money, in the minor unit of its currency: an invoice's and a quote's."""
+
+    base_amount: int = Field(json_schema_extra={"money": True})
+    tax_amount: int = Field(json_schema_extra={"money": True})
+    total_amount: int = Field(json_schema_extra={"money": True})
+    currency: str
+    currency_decimals: int = Field(description="The decimals of its currency (2 in EUR, 0 in JPY): its amounts' minor unit.")
+
+
 class Page(Schema, Generic[T]):
     rows: list[T] = Field(description="The rows of this page.")
     total: int = Field(description="Rows that match, in every page.")

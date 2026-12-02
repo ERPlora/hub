@@ -1,7 +1,7 @@
 # Workbook — Pedidos online (app)
 Prefijo: ONLINE_ORDER
 Alcance MVP: restaurante (no viene en ninguna plantilla; entra en la tienda cuando el cliente pueda pedir)
-Estado de la app: en construcción — hoy, el código de cada mesa, su regeneración, la hoja de QR, la carta que abre el QR de cada mesa, el pedido que el cliente envía desde ella, aceptarlo o rechazarlo en el local y que el cliente vea en su página si se ha aceptado; faltan los ajustes y el origen del pedido en la cuenta
+Estado de la app: en construcción — hoy, el código de cada mesa, su regeneración, la hoja de QR, la carta que abre el QR de cada mesa, el pedido que el cliente envía desde ella, aceptarlo o rechazarlo en el local, que el cliente vea en su página si se ha aceptado y el origen «Pedido online» de la cuenta que abre; faltan los ajustes
 
 > Manual de usuario y especificación de la app `online_order`. Se escribe **antes** que el código: no se
 > programa nada que no esté aquí, y cada flujo pasa a `hecho` cuando sus tests están en verde (servidor y
@@ -134,7 +134,7 @@ está pendiente, y recargar la página los conserva.
 | ONLINE_ORDER-F05 | Aceptar o rechazar el primer pedido de una mesa | hecho |
 | ONLINE_ORDER-F06 | El cliente ve si su pedido se ha aceptado | hecho |
 | ONLINE_ORDER-F07 | Configurar los pedidos desde la mesa | no hecho |
-| ONLINE_ORDER-F08 | La cuenta dice que el pedido es online | no hecho |
+| ONLINE_ORDER-F08 | La cuenta dice que el pedido es online | hecho |
 
 ### ONLINE_ORDER-F01 Generar o regenerar el QR de una mesa
 Estado: hecho
@@ -267,16 +267,20 @@ Si falla: sin horario del negocio, los ajustes avisan de que no se aceptarán pe
 Implicados: SCHEDULE-F02
 
 ### ONLINE_ORDER-F08 La cuenta dice que el pedido es online
-Estado: no hecho — faltan el origen y el canal en la cuenta de Ventas
+Estado: hecho
 Actor: camarero o cocina
-Pantalla: ninguna propia (se ve en la cuenta de Ventas y en la comanda de Cocina)
+Pantalla: ninguna propia (se ve en la cuenta del TPV y en la comanda de Cocina)
 Pasos:
-1. Una cuenta abierta por un pedido desde la mesa lleva el origen «Pedido online».
-2. Su comanda sale en cocina como un pedido para comer en el local.
+1. La cuenta que abre un pedido desde la mesa, al aceptarlo (ONLINE_ORDER-F05), lleva el origen «Pedido online»: el TPV
+   lo enseña en la cabecera de la cuenta, junto a su mesa (SALE-F19).
+2. Una cuenta que ya estaba abierta en el TPV conserva su origen: el pedido entra en ella igual. El origen dice cómo se
+   abrió la cuenta, no de dónde salió cada ronda.
+3. Su comanda sale en cocina como un pedido para comer en el local («En sala»), también la de un pedido que entra en
+   una cuenta ya abierta.
 Entra: el pedido del cliente.
-Sale: la cuenta de Ventas con su origen y su canal.
+Sale: la cuenta de Ventas con su origen y la comanda con su tipo.
 Si falla: no aplica; lo pone el propio pedido.
-Implicados: SALE-F19, KITCHEN-F05
+Implicados: ONLINE_ORDER-F05, SALE-F19, KITCHEN-F05
 
 ## Servicios: lo que entra y lo que sale
 
@@ -385,9 +389,11 @@ más.
   una que llegó antes el código viejo ya no abre nada, así que nunca se guarda un pedido de un QR que ya no vale.
 - Un pedido entra en la cuenta de su mesa por un solo camino (`into_check` de `services.py`), al enviarlo si
   `table.table.get` da una cuenta abierta (la más antigua, si se ha dividido) o al aceptarlo: si no hay cuenta, la
-  abre `table.session.open`; cada línea entra con `sale.order.add_line` (el plato y sus suplementos, por sus ids) o
-  `sale.order.add_combo_line` (el menú y sus platos), que le ponen el precio de Ventas, y `sale.order.fire` manda a
-  cocina todo lo pendiente de la cuenta, para comer en el local; Cocina recibe la ronda por `sale.order.fired`. Al
+  abre `table.session.open` con `source = online`, que Mesas pasa a `sale.order.open` y la cuenta guarda como su origen
+  (`Order.Source.ONLINE`, «Pedido online»); cada línea entra con `sale.order.add_line` (el plato y sus suplementos, por
+  sus ids) o `sale.order.add_combo_line` (el menú y sus platos), que le ponen el precio de Ventas, y `sale.order.fire`
+  manda a cocina todo lo pendiente de la cuenta con `channel = dine_in`; Cocina recibe la ronda por `sale.order.fired`.
+  El canal se queda en la llamada y no en la cuenta mientras todo pedido sea de una mesa. Al
   enviar, el pedido entra con `order_caller(ctx)` más `sale.add_sale`, lo justo para apuntar y mandar a cocina; al
   aceptar, con los permisos de quien acepta, que es quien abre la mesa. Si Mesas o Ventas lo rechazan, no se escribe
   nada: al enviar, el cliente ve el motivo y el pedido se queda en su móvil; al aceptar, sigue esperando con el motivo a

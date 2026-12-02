@@ -9,7 +9,7 @@ from live.operations import atomic
 
 from apps.sale.models.payment_methods import PaymentMethod
 from apps.staff.models import Member, Role
-from apps.tip.models import Declaration, Rule, RuleRole, RuleTipOut, Settings, Tip
+from apps.tip.models import Declaration, Payout, Pool, PoolShare, Rule, RuleRole, RuleTipOut, Settings, Tip
 
 from .conftest import HUB_DB
 
@@ -103,3 +103,25 @@ def test_a_working_day_has_one_declaration_of_cash_tips():
     assert first.pk.version == 7
     with pytest.raises(IntegrityError), atomic():
         Declaration.objects.create(member=bea, day=dt.date(2026, 12, 1), shift_id=shift, amount=500)
+
+
+# Approved days and payouts
+
+
+def test_a_day_is_approved_once_with_one_share_per_person():
+    day = dt.date(2026, 12, 1)
+    pool = Pool.objects.create(day=day, tips=900, declared=0, unassigned=0)
+    with pytest.raises(IntegrityError), atomic():
+        Pool.objects.create(day=day, tips=0, declared=0, unassigned=0)
+    bea = Member.objects.create(first_name="Bea", last_name="Ruiz")
+    share = {"tips": 0, "declared": 0, "gives": 0, "receives": 450, "total": 450}
+    PoolShare.objects.create(pool=pool, member=bea, **share)
+    with pytest.raises(IntegrityError), atomic():
+        PoolShare.objects.create(pool=pool, member=bea, **share)
+
+
+def test_a_payout_pays_something():
+    bea = Member.objects.create(first_name="Bea", last_name="Ruiz")
+    assert Payout.objects.create(member=bea, amount=1, way=Payout.Way.OTHER).pk.version == 7
+    with pytest.raises(IntegrityError), atomic():
+        Payout.objects.create(member=bea, amount=0, way=Payout.Way.OTHER)

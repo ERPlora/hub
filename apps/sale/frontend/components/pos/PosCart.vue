@@ -165,6 +165,7 @@ function park(): void {
         :staff-name="staffName"
         :needs-customer="needsCustomer"
         :table-number="tableNumber ?? null"
+        :online="order?.source === 'online'"
         @rename="emit('rename', $event)"
         @staff="emit('staff')"
         @ask-customer="emit('askCustomer')"
