@@ -25,6 +25,7 @@ from django.utils.translation import pgettext_lazy
 from live.models import UUIDModel
 
 from apps.invoice.models_email import InvoiceEmail as InvoiceEmail
+from apps.invoice.payment_details import IBAN_MAX, METHOD_MAX
 
 QUANTITY = {"max_digits": 15, "decimal_places": 3}
 RATE = {"max_digits": 6, "decimal_places": 2}
@@ -173,6 +174,9 @@ class Issuer(UUIDModel):
     country = models.CharField(_("country"), max_length=2, default="ES")
     # Registered in the ROI: the documents print its EU VAT number (ESB12345674); VeriFactu keeps the bare tax ID.
     intra_eu_operator = models.BooleanField(_("registered for intra-EU operations"), default=False, db_default=False)
+    # How a manual invoice is paid: each one copies them and may say its own (INVOICE-F27).
+    payment_method = models.CharField(pgettext_lazy("invoice", "payment method"), max_length=METHOD_MAX, blank=True, default="", db_default="")
+    payment_iban = models.CharField(_("IBAN"), max_length=IBAN_MAX, blank=True, default="", db_default="")
     source = models.CharField(
         _("source"), max_length=8, choices=Source.choices, default=Source.MANUAL
     )
@@ -292,6 +296,8 @@ class Invoice(UUIDModel):
     # The reason of a rectifying document (DescripcionOperacion); empty otherwise.
     description = models.CharField(_("description"), max_length=500, blank=True)
     notes = models.TextField(_("notes"), blank=True)
+    payment_method = models.CharField(pgettext_lazy("invoice", "payment method"), max_length=METHOD_MAX, blank=True, default="", db_default="")
+    payment_iban = models.CharField(_("IBAN"), max_length=IBAN_MAX, blank=True, default="", db_default="")
     base_amount = models.BigIntegerField(_("taxable base"))
     tax_amount = models.BigIntegerField(_("tax"))
     total_amount = models.BigIntegerField(_("total"))

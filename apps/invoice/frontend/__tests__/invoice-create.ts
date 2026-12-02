@@ -7,7 +7,7 @@ import type { Business } from '../../../../base/frontend/operations/business';
 import InvoiceCreateModal from '../components/InvoiceCreateModal.vue';
 import InvoiceLinesEditor from '../components/InvoiceLinesEditor.vue';
 import RecipientFields from '../components/RecipientFields.vue';
-import { business, mountInvoice } from './mount-invoice';
+import { business, click, mountInvoice } from './mount-invoice';
 
 /** The series select, as a stub the test drives (its own test follows the live list). */
 const SeriesSelectStub = defineComponent({
@@ -63,4 +63,19 @@ export async function setup(locale: 'en' | 'es' = 'en', company: Partial<Busines
     await expectUnsavedFormAsksBeforeClosing({ overlay: () => m.inDoc('invoice-create'), change, restore });
   }
   return { ...m, call, choose, recipient, line, submit, editor, territory, asksBeforeClosing };
+}
+
+/** An invoice of 100 to Talleres Pérez SL in FACT, ready to issue, and `sent()`: the body the window sends when it is
+ *  issued. */
+export async function readyToIssue() {
+  const s = await setup();
+  await s.choose('FACT', 'F1');
+  await s.recipient();
+  await s.line('Course', '100');
+  async function sent() {
+    s.answer(201, CREATED);
+    await click(s.submit());
+    return s.sent().at(-1)?.body as Record<string, unknown>;
+  }
+  return { ...s, sent };
 }

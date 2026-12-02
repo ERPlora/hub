@@ -8,7 +8,7 @@ import { expect, type Page, test } from '@playwright/test';
 import readXlsxFile from 'read-excel-file/node';
 
 import { A, api, shown } from './helpers';
-import { cleanInvoices, flowShots, invoiceOf, issuedIds, openDialog, openManualInvoice, readyToInvoice } from './invoice-helpers';
+import { cleanInvoices, fillCompanyInvoice, flowShots, invoiceOf, issuedIds, openDialog, openListedInvoice, openManualInvoice, readyToInvoice } from './invoice-helpers';
 import { stamp } from './sale-helpers';
 import { choose } from './task-helpers';
 
@@ -31,12 +31,7 @@ test('INVOICE-F03, F17, F18, F08 and F24: an invoice with 15 % withheld says wha
   await choose(page, series, 'TICKET — .*');
   await expect(dialog.locator('[data-testid=invoice-create-withholding]')).toHaveCount(0);
   await choose(page, series, 'FACT — .*');
-  await dialog.locator('[data-testid=invoice-recipient-name] input').fill(CUSTOMER);
-  await dialog.locator('[data-testid=invoice-recipient-tax-id] input').fill('B12345674');
-  await dialog.locator('[data-testid=invoice-recipient-address] input').fill('Calle Luna 3');
-  await dialog.locator('[data-testid=invoice-line-1-description] input').fill(`e2e Consulting ${RUN}`);
-  await dialog.locator('[data-testid=invoice-line-1-price] input').fill('100');
-  await dialog.locator('[data-testid=invoice-line-1-tax-rate] input').fill('21');
+  await fillCompanyInvoice(dialog, CUSTOMER, `e2e Consulting ${RUN}`);
   await choose(page, dialog.locator('[data-testid=invoice-create-withholding]'), '15%');
   await flowShots(page, 'INVOICE-F03-withholding', async (p) => {
     await openDialog(p, 'invoice-create').locator('[data-testid=invoice-create-withholding]').scrollIntoViewIfNeeded();
@@ -46,12 +41,8 @@ test('INVOICE-F03, F17, F18, F08 and F24: an invoice with 15 % withheld says wha
   await expect(dialog).toBeHidden();
 
   // The list shows the invoice's total, as ever.
-  const row = shown(page).locator('[data-testid=invoice-list-row]', { hasText: CUSTOMER });
-  await expect(row).toContainText('€121.00');
-  await row.click();
-  await page.waitForURL(/\/invoice\/invoices\/[0-9a-f-]+$/);
-  const id = page.url().split('/').at(-1)!;
-  issuedIds.add(id);
+  await expect(shown(page).locator('[data-testid=invoice-list-row]', { hasText: CUSTOMER })).toContainText('€121.00');
+  const id = await openListedInvoice(page, CUSTOMER);
   await expect(shown(page).locator('[data-testid=invoice-detail-payable]')).toBeVisible();
   expect(await totals(page)).toEqual(['Total: €121.00', 'IRPF withholding 15%: -€15.00', 'Amount due: €106.00']);
   await flowShots(page, 'INVOICE-F17-withholding', async (p) => {

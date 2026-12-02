@@ -3,7 +3,7 @@
 // «(On the house)», the note), «Subtotal», the VAT rows by rate from the sale's breakdown, «TOTAL», the
 // payment rows and «Change», the discount already applied and the footer. With VeriFactu's record of its
 // fiscal document, the fiscal QR: «Tax QR:» over it, «VERI*FACTU» under it and how to check it, or the AEAT's CSV.
-import { formatDateTime } from '@erplora/ui/components';
+import { formatDateTime, PaperQrImage } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
 import { mountSale } from '../../__tests__/mount-sale';
@@ -305,9 +305,8 @@ describe('ReceiptPaper', () => {
       const s = await paper({ sale: saleOut({ discount_amount: 0 }), settings: SETTINGS, record: RECORD });
       const qr = s.find('sale-receipt-qr');
       expect(words(qr.element)).toBe('QR tributario: VERI*FACTU Escanéalo para cotejar este tique en la AEAT');
-      const image = qr.find('img');
-      expect(image.attributes('src')).toBe(RECORD.qr_svg);
-      expect(image.attributes('alt')).toBe('Código QR de VeriFactu');
+      // Drawn by PaperQrImage, whose test in @erplora/ui measures it against the AEAT's 30 to 40 mm.
+      expect(qr.findComponent(PaperQrImage).props()).toEqual({ src: RECORD.qr_svg, alt: 'Código QR de VeriFactu' });
       const footer = s.find('sale-receipt-footer').element;
       expect(qr.element.compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
       const totals = s.all('sale-receipt-total-row');
@@ -348,9 +347,7 @@ describe('ReceiptPaper', () => {
       const claim = s.find('sale-receipt-claim');
       expect(words(claim.element)).toBe(`Escanea para pedir tu factura completa ${CLAIM.code}`);
       expect(s.text('sale-receipt-claim-hint')).toBe(CLAIM.code);
-      const image = claim.find('img');
-      expect(image.attributes('src')).toBe(CLAIM.image);
-      expect(image.attributes('alt')).toBe('Código QR para pedir la factura completa');
+      expect(claim.findComponent(PaperQrImage).props()).toEqual({ src: CLAIM.image, alt: 'Código QR para pedir la factura completa' });
       const fiscal = s.find('sale-receipt-qr').element;
       expect(fiscal.compareDocumentPosition(claim.element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
       const footer = s.find('sale-receipt-footer').element;
