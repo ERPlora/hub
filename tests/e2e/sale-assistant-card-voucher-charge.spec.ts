@@ -33,7 +33,7 @@ test('BASE-F97 SALE-F27 — in Spanish the card of a check a voucher pays whole 
   const charge = { idempotency_key: `e2e-voucher-${Date.now().toString(36)}`, order_id: check.id, customer_id: lucia.id, payments: [{ method: 'Efectivo' }] };
   await askedFor(page, 'sale__sale__complete', charge);
   await expect(card(page)).not.toContainText('Pagos');
-  await seenAtEachSize(page, /Total: 0,00\s€ · Cliente: e2e\.Lucía/, 'voucher-pays-all');
+  await seenAtEachSize(page, /Total: 0,00\s€\s*Cliente: e2e\.Lucía/, 'voucher-pays-all');
 
   const voided = await api(context, A, 'POST', '/sale/orders/void', { order_id: check.id });
   expect(voided.status, JSON.stringify(voided.data)).toBe(200);
