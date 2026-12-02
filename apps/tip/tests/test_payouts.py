@@ -1,6 +1,7 @@
 """Paying the team their tips (TIP-F12): what is pending for each person (what is left to them on each approved day,
-less the cash they declared and already hold, and, without rules, their own tips of the days not approved; less what was
-paid) and the payout, in cash out of the open drawer or another way."""
+less the cash they declared and already hold, and their own tips of the days not approved on which those were theirs:
+without rules, or up to the last payout made without rules; less what was paid) and the payout, in cash out of the open
+drawer or another way."""
 
 import datetime as dt
 

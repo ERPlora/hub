@@ -48,9 +48,10 @@ la caja la enseña en su propia línea.
   persona (`Pool` y `PoolShare`) con ese mismo cálculo; mientras el día está aprobado no se anotan, ajustan ni anulan
   sus propinas ni se declara en sus jornadas (409 `tip.day_settled`). Reabrir borra lo fijado, salvo que a alguien de
   ese día se le haya pagado después.
-- **Pagar** (F12, `tip.payout.add`, `tip.payout.due`): lo pendiente es lo fijado menos lo declarado (y, sin reglas,
-  las propias propinas de los días sin aprobar), menos lo pagado; en efectivo sale de la sesión abierta como «Pago de
-  Propinas» (`cash_register.movement.add`).
+- **Pagar** (F12, `tip.payout.add`, `tip.payout.due`): lo pendiente es lo fijado menos lo declarado, más las propias
+  propinas de los días sin aprobar en los que eran de quien atendió (sin reglas, o hasta el último pago hecho sin
+  reglas, días que ya no se aprueban), menos lo pagado; en efectivo sale de la sesión abierta como «Pago de Propinas»
+  (`cash_register.movement.add`). Reabrir y pagar bloquean a las mismas personas.
 - **Las pantallas** (`frontend/`): **Propinas** (`pages/TipsPage.vue`: el periodo, la tabla o las tarjetas, «Anotar
   propina», «Ajustar» y «Anular»), **Informe** (`pages/ReportPage.vue`: el periodo, por persona o por turno, las cifras
   y «Exportar» en CSV) y **Ajustes** (`pages/SettingsPage.vue`), en el menú de quien gestiona (`tip.manage`; los
