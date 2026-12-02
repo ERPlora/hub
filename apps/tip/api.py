@@ -5,6 +5,7 @@ from live.ninja import bind, run_operation
 from ninja import Query, Router
 
 from apps.tip import queries
+from apps.tip.queries import policy
 from apps.tip.schemas import (
     ReportIn,
     SettingsPatchIn,
@@ -15,7 +16,8 @@ from apps.tip.schemas import (
     TipRefIn,
     TipVoidIn,
 )
-from apps.tip.services import settings, tips
+from apps.tip.schemas.split import DeclarationIn, PreviewIn, RuleIn, RulePatchIn, RuleRefIn
+from apps.tip.services import declarations, rules, settings, tips
 
 router = Router(tags=["tip"])
 
@@ -68,3 +70,38 @@ async def report_get(request, params: Query[ReportIn]):
 @bind(router, "tip.report.mine", "/tip/report/mine")
 async def report_mine(request):
     return await run_operation(request, queries.my_tips)
+
+
+@bind(router, "tip.declaration.add", "/tip/declarations", status=201)
+async def declaration_add(request, data: DeclarationIn):
+    return await run_operation(request, declarations.add_declaration, data)
+
+
+@bind(router, "tip.policy.get", "/tip/policy")
+async def policy_get(request):
+    return await run_operation(request, policy.get_policy)
+
+
+@bind(router, "tip.policy.preview", "/tip/policy/preview")
+async def policy_preview(request, params: Query[PreviewIn]):
+    return await run_operation(request, policy.preview, params)
+
+
+@bind(router, "tip.rule.get", "/tip/rules/detail")
+async def rule_get(request, params: Query[RuleRefIn]):
+    return await run_operation(request, policy.get_rule, params)
+
+
+@bind(router, "tip.rule.create", "/tip/rules", status=201)
+async def rule_create(request, data: RuleIn):
+    return await run_operation(request, rules.create_rule, data)
+
+
+@bind(router, "tip.rule.update", "/tip/rules/update")
+async def rule_update(request, data: RulePatchIn):
+    return await run_operation(request, rules.update_rule, data)
+
+
+@bind(router, "tip.rule.delete", "/tip/rules/delete")
+async def rule_delete(request, data: RuleRefIn):
+    return await run_operation(request, rules.delete_rule, data)
