@@ -2,6 +2,8 @@
 named, then what the card computes, then the rest as the form asks it, none twice. A normal card's line is read from
 its start, so this order is what the person checks before saying yes."""
 
+import pytest
+
 from base.assistant import card_order
 
 
@@ -78,3 +80,26 @@ def test_nothing_said_together_is_no_datum_and_one_alone_is_itself():
 def test_a_datum_left_empty_is_not_said_together():
     empty = {**datum("note"), "kind": "empty", "value": None}
     assert card_order.together([*CARD, empty], "with", ("day", "note")) == datum("day")
+
+
+NEW = card_order.unnamed("sale.order.open", "New check", "label", "lines")
+
+
+@pytest.mark.parametrize("sent", [{}, {"label": "", "lines": []}, {"label": "  ", "lines": None}], ids=["none", "empty", "blank"])
+def test_something_new_with_no_datum_that_says_which_is_said_by_the_words_of_its_screen(sent):
+    (said,) = NEW(None, sent, [])
+    assert (said["name"], said["kind"], said["value"]) == ("label", "text", "New check")
+    assert said["label"]
+
+
+def test_those_words_go_first_in_place_of_the_empty_datum_and_the_rest_stays():
+    empty = {**datum("label"), "kind": "empty", "value": ""}
+    shown = NEW(None, {"label": "", "staff_id": "ana"}, [empty, datum("staff_id")])
+    assert [(field["name"], field["value"]) for field in shown] == [("label", "New check"), ("staff_id", "staff_id said")]
+
+
+@pytest.mark.parametrize("sent", [{"label": "Ana"}, {"lines": [{"product": "COF"}]}, {"label": "", "lines": [{}]}])
+def test_something_new_that_says_which_keeps_its_card(sent):
+    """Also when the card leaves out what was sent (a record the person may not read): it is not a blank one."""
+    assert NEW(None, sent, []) == []
+    assert NEW(None, sent, CARD) is CARD

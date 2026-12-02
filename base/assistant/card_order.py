@@ -4,8 +4,11 @@ computes, then the rest as the form asks it. A normal card's line is read from i
 whom a payment goes to, the cart a line goes into, the guest of a booking."""
 
 from collections.abc import Callable, Collection, Sequence
+from typing import Any
 
+from live.assistant import label
 from live.context import OperationContext
+from live.operations import get
 
 Summary = Callable[[OperationContext, dict, list[dict]], list[dict]]
 
@@ -26,6 +29,23 @@ def said_first(*names: str) -> Summary:
         return put_first(fields, names)
 
     return summary
+
+
+def unnamed(write: str, words: Any, *names: str) -> Summary:
+    """The ``summary`` of ``write``, which makes something new and may be sent none of the data that say which
+    (``names``): ``words``, what its screen calls one without them («New check»), first, as the first of them."""
+
+    def summary(ctx: OperationContext, arguments: dict, fields: list[dict]) -> list[dict]:
+        if not all(_blank(arguments.get(name)) for name in names):
+            return fields
+        title = label(get(write), names[0], None)
+        return put_first(fields, (), {"name": names[0], "label": title, "kind": "text", "value": str(words)})
+
+    return summary
+
+
+def _blank(value: Any) -> bool:
+    return not value.strip() if isinstance(value, str) else value in (None, [])
 
 
 def together(fields: list[dict], name: str, names: Sequence[str]) -> dict | None:

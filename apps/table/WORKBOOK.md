@@ -326,8 +326,8 @@ Implicados: TABLE-F06, TABLE-F09
 
 ### TABLE-F02 Añadir mesas
 Estado: hecho
-Actor: responsable, administrador
-Pantalla: Inicio, Plano de sala (Editar plano), Mesas
+Actor: responsable, administrador, asistente
+Pantalla: Inicio, Plano de sala (Editar plano), Mesas; asistente
 Pasos:
 1. En el **Inicio**, mientras no haya ninguna mesa en uso, «Termina de configurar tu negocio» trae
    «Tus mesas» («Añade las mesas de tu sala: sin ellas no hay comanda por mesa, ni dividir ni
@@ -341,6 +341,8 @@ Pasos:
 6. Otra forma: en **Mesas → Mesas**, «+» con Número, Aforo, Ancho y Alto (vacíos, «Estándar»: la mesa
    de siempre, 72 × 72) y Zona y «Añadir mesa»; también nace en el primer hueco libre de su zona, del
    tamaño que tenga.
+7. Con el asistente: «añade la mesa 15 en la terraza». Sin decir su número, se numera sola y la tarjeta
+   dice que es una mesa: «Crear en Mesas: Nueva mesa · Zona: Terraza».
 Entra: número (o ninguno), y en la lista también aforo, ancho, alto y zona.
 Sale: la mesa (avisa: `table.table.created`). Con una mesa en uso, «Elegir mesa» del TPV deja de decir
 «Aún no hay mesas. Créalas en Mesas → Plano de sala.» (`table.floor.status`), y «Tus mesas» queda
