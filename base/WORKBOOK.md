@@ -749,7 +749,7 @@ Sale: nada.
 Si falla: un empleado o un responsable no ve el aviso. Si no se puede preguntar, la campana se queda con
 lo último que supo y su panel dice «No se pudieron actualizar los avisos. Lo que ves puede no estar al día.»; si
 nunca lo supo: «No se pudieron cargar los avisos» con «Reintentar».
-Implicados: BASE-F40
+Implicados: BASE-F135, BASE-F40
 
 ### BASE-F11 Ir a erplora.com a gestionar o mejorar el plan
 Estado: hecho
@@ -3470,7 +3470,7 @@ no guarda nada.
 Si falla: tras cinco informes en una hora (los del hub y los de erplora.com juntos), «Demasiados intentos. Vuelve a
 intentarlo en unos minutos.»; si erplora.com no responde o no puede enviarlo, un aviso con la dirección de soporte
 para escribir directamente. En los dos casos lo escrito se queda y se puede volver a enviar.
-Implicados: ACCOUNTS-F38, BASE-F40
+Implicados: BASE-F135, ACCOUNTS-F38, BASE-F40
 
 ### BASE-F135 Hablar con soporte por el chat
 Estado: parcial — el Hub ya manda los mensajes, recibe las respuestas y las avisa; falta la pantalla «Soporte», y hasta que llegue se sigue reportando un problema (BASE-F108)
@@ -3500,8 +3500,7 @@ Si falla: un mensaje sin texto ni archivos, «Escribe un mensaje o adjunta un ar
 mensaje.» o «No hemos podido abrir tu conversación con soporte.», con la dirección de soporte para escribir
 directamente. Una respuesta que no pudo avisarse al negocio en su momento se vuelve a avisar, y la misma respuesta
 nunca cuenta dos veces.
-Implicados: BASE-F10, BASE-F108, BASE-F113. Pendiente de enlazar: erplora.com — el chat de soporte del panel y sus
-correos
+Implicados: BASE-F10, BASE-F108, BASE-F113, SUPPORT-F02 (erplora.com), SUPPORT-F04 (erplora.com)
 
 ### BASE-F109 Borrar un negocio eliminado pasados sus 90 días
 Estado: hecho
@@ -3657,7 +3656,7 @@ pantalla. Si Android no deja empezar, igual, y se vuelve a pedir en la siguiente
 no sabe aún si hay algo que avisar, no pide nada a la app: recargar la página no la para ni la vuelve a encender.
 Cerrar la sesión nunca espera a la app más de 2 segundos. En un navegador no hay app a la que pedírselo. Los avisos
 negados se vuelven a activar desde «Sistema» (BASE-F133).
-Implicados: HUB_APP-F26 (ERPlora/app), HUB_APP-F07 (ERPlora/app), KITCHEN-F16, APPOINTMENT-F28, BASE-F61, BASE-F133;
+Implicados: BASE-F135, HUB_APP-F26 (ERPlora/app), HUB_APP-F07 (ERPlora/app), KITCHEN-F16, APPOINTMENT-F28, BASE-F61, BASE-F133;
 hub#836
 
 ### BASE-F133 Volver a activar los avisos de este dispositivo (app de Android)
