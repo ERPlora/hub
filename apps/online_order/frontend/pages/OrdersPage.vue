@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Online orders → Orders to accept (ONLINE_ORDER-F05): the orders of the tables without an open check, oldest first and
+// Online orders → Orders (ONLINE_ORDER-F05): the orders of the tables without an open check, oldest first and
 // live, read whole as the QR codes are. «Accept» puts one into its table's check and sends it to the kitchen without
 // asking; «Reject» asks first, because it cannot be undone. While an order is decided both its buttons wait, so a second
 // tap sends nothing. A deleted table's order can only be rejected.
@@ -62,9 +62,9 @@ const columns = computed<DataTableColumn<WaitingOrderOut>[]>(() => [
   },
 ]);
 
-/** The order being decided now. */
-const busy = ref<string | null>(null);
-const waits = (row: WaitingOrderOut) => busy.value === row.id;
+/** The orders being decided now. */
+const busy = ref(new Set<string>());
+const waits = (row: WaitingOrderOut) => busy.value.has(row.id);
 
 const actions = computed<DataTableAction<WaitingOrderOut>[]>(() =>
   canDecide.value
@@ -98,7 +98,7 @@ const said = (row: WaitingOrderOut, key: string) =>
   row.number === null ? t(`${key}DeletedTable`) : t(key, { number: row.number });
 
 async function decide(row: WaitingOrderOut, accepting: boolean): Promise<void> {
-  if (busy.value) return;
+  if (waits(row)) return;
   if (!accepting) {
     const yes = await confirm({
       title: said(row, 'online_order.orders.reject.title'),
@@ -106,16 +106,16 @@ async function decide(row: WaitingOrderOut, accepting: boolean): Promise<void> {
       confirmLabel: t('online_order.orders.reject.confirm'),
       tone: 'danger',
     });
-    if (!yes || busy.value) return;
+    if (!yes || waits(row)) return;
   }
-  busy.value = row.id;
+  busy.value.add(row.id);
   try {
     await (accepting ? acceptance : rejection).run({ id: row.id });
     toastSuccess(said(row, accepting ? 'online_order.orders.accepted' : 'online_order.orders.rejected'));
   } catch (error) {
     toastError(failure(error));
   } finally {
-    busy.value = null;
+    busy.value.delete(row.id);
   }
 }
 

@@ -1,4 +1,4 @@
-// Online orders → Orders to accept (ONLINE_ORDER-F05): the orders of the tables without an open check, oldest first and
+// Online orders → Orders (ONLINE_ORDER-F05): the orders of the tables without an open check, oldest first and
 // live, each with its table, what it orders, its total and when it came. «Accept» puts it into its table's check and
 // sends it to the kitchen; «Reject» asks first. Whoever may only see them decides nothing.
 import type { DataTableAction } from '@erplora/ui/components';
@@ -150,6 +150,19 @@ describe('OrdersPage: deciding', () => {
     expect(s.sent()).toEqual([{ method: 'POST', path: ACCEPT, query: {}, body: { id: 'o4' } }]);
     expect(confirm).not.toHaveBeenCalled();
     expect(action('accept').loading?.(FOUR)).toBe(false);
+  });
+
+  it('while one order is decided another can be decided too', async () => {
+    const s = await setup();
+    await s.show([FOUR, TEN]);
+    const accept = () => s.prop<DataTableAction<WaitingOrderOut>[]>('actions').find((one) => one.id === 'accept')!;
+    s.answer(200, { id: 'o4', status: 'accepted' });
+    s.table().vm.$emit('action', { actionId: 'accept', row: FOUR });
+    s.table().vm.$emit('action', { actionId: 'accept', row: TEN });
+    expect([accept().loading?.(FOUR), accept().loading?.(TEN)]).toEqual([true, true]);
+    await flush();
+    expect(s.sent().map((call) => (call as { body: unknown }).body)).toEqual([{ id: FOUR.id }, { id: TEN.id }]);
+    expect([accept().loading?.(FOUR), accept().loading?.(TEN)]).toEqual([false, false]);
   });
 
   it('whoever may only see the orders decides nothing', async () => {
