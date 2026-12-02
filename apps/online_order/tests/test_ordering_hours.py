@@ -7,20 +7,9 @@ from live.errors import Conflict
 
 from apps.online_order.models import Order
 
-from .conftest import HUB_DB, ctx_for, dish, run, send, visitor
+from .conftest import HUB_DB, dish, run, send, visitor, week
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("spa_manifest", "hub_a", "hub_b")]
-
-
-def week(open_all_day: bool) -> None:
-    """Every day of the business's usual week open 24 hours, or closed."""
-    intervals = [{"open_time": "00:00", "close_time": "00:00"}] if open_all_day else []
-    for weekday in range(7):
-        run(
-            "schedule.week.set_day",
-            {"weekday": weekday, "is_closed": not open_all_day, "intervals": intervals},
-            ctx_for("hub_owner"),
-        )
 
 
 def only_when_open(on: bool = True) -> None:

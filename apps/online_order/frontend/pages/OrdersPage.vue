@@ -1,8 +1,9 @@
 <script setup lang="ts">
-// Online orders → Orders (ONLINE_ORDER-F05): the orders of the tables without an open check, oldest first and
-// live, read whole as the QR codes are. «Accept» puts one into its table's check and sends it to the kitchen without
-// asking; «Reject» asks first, because it cannot be undone. While an order is decided both its buttons wait, so a second
-// tap sends nothing. A deleted table's order can only be rejected.
+// Online orders → Orders (ONLINE_ORDER-F05, F10): the orders of the tables without an open check and those ordered
+// ahead for pickup, oldest first and live, read whole as the QR codes are. «Accept» puts one into its table's check and
+// sends it to the kitchen without asking; «Reject» asks first, because it cannot be undone. While an order is decided
+// both its buttons wait, so a second tap sends nothing. A deleted table's order, and for now a pickup one, can only be
+// rejected.
 import {
   DataTable,
   type DataTableAction,
@@ -35,13 +36,28 @@ const canDecide = computed(() => session.can('online_order.change_order'));
 const list = useLiveAllRows('online_order.order.list');
 
 function tableOf(row: WaitingOrderOut): string {
+  if (row.channel === 'takeaway') {
+    return t('online_order.orders.pickupAt', { time: formatDateTime(row.pickup_at, locale.value, { timeZone: zone.value }) });
+  }
   if (row.number === null) return t('online_order.orders.deletedTable');
   if (row.zone_name === null) return t('online_order.orders.table', { number: row.number });
   return t('online_order.orders.tableInZone', { number: row.number, zone: row.zone_name });
 }
 
+/** Who ordered it for pickup, with their phone; nothing for a table's order. */
+function customerOf(row: WaitingOrderOut): string {
+  if (row.channel !== 'takeaway') return '';
+  if (row.customer_name === null) return t('online_order.orders.deletedCustomer');
+  return [row.customer_name, row.customer_phone].filter(Boolean).join(' · ');
+}
+
 const columns = computed<DataTableColumn<WaitingOrderOut>[]>(() => [
   { key: 'table', label: t('online_order.orders.columns.table'), format: (_, row) => tableOf(row) },
+  {
+    key: 'customer',
+    label: t('online_order.orders.columns.customer'),
+    format: (_, row) => customerOf(row),
+  },
   {
     key: 'summary',
     label: t('online_order.orders.columns.summary'),
@@ -88,9 +104,14 @@ const acceptance = useCommand('online_order.order.accept');
 const rejection = useCommand('online_order.order.reject');
 const failure = (error: unknown) => (error instanceof Error && error.message ? error.message : t('online_order.orders.failed'));
 
-/** A text about the row's order: by its table's number, or the deleted table's own (`<key>DeletedTable`). */
-const said = (row: WaitingOrderOut, key: string) =>
-  row.number === null ? t(`${key}DeletedTable`) : t(key, { number: row.number });
+/** A text about the row's order: by its table's number, the deleted table's own (`<key>DeletedTable`) or, for pickup,
+ *  by who ordered it (`<key>Pickup`; `<key>PickupDeletedCustomer` once their card was deleted). */
+function said(row: WaitingOrderOut, key: string): string {
+  if (row.channel === 'takeaway') {
+    return row.customer_name === null ? t(`${key}PickupDeletedCustomer`) : t(`${key}Pickup`, { name: row.customer_name });
+  }
+  return row.number === null ? t(`${key}DeletedTable`) : t(key, { number: row.number });
+}
 
 async function decide(row: WaitingOrderOut, accepting: boolean): Promise<void> {
   if (waits(row)) return;

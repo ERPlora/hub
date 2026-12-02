@@ -4,7 +4,9 @@
 // status (ONLINE_ORDER-F06), the set menus and then each category with its dishes. Opening a dish reads its options;
 // opening a set menu shows its courses; either is added to the order, which the page's footer opens and sends. Its
 // calls go through base's public door, with the table's code in their body. Outside the opening hours, when the business
-// takes orders only within them, the menu still shows but the order is not sent (ONLINE_ORDER-F07).
+// takes orders only within them, the menu still shows but the order is not sent (ONLINE_ORDER-F07). Without a table's
+// code it is the page to order ahead for pickup (ONLINE_ORDER-F09): «Pickup» instead of the table, and the order asks
+// who orders and when they come.
 import { EmptyState, type FormModalError, formatMoney, InlineFeedback, type Money } from '@erplora/ui/components';
 import { type ApiClient, ApiError } from '@erplora/ui/sdk';
 import { AppPage } from '@erplora/ui/shell';
@@ -14,14 +16,16 @@ import { computed, onMounted, ref } from 'vue';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useSentOrders } from '../composables/useSentOrders';
 import { addLine, type BasketLine, basketTotal, setQuantity, toSend } from '../lib/basket';
-import type { MenuComboOut, MenuItemOut, PublicMenuOut } from '../operations';
+import type { MenuComboOut, MenuItemOut, PickupIn, PublicMenuOut } from '../operations';
 import BasketSheet from './BasketSheet.vue';
 import type { PickGroup } from './ChoicePicker.vue';
 import DishSheet, { type Added, type OpenedDish } from './DishSheet.vue';
 import MenuDish from './MenuDish.vue';
 import SentOrders from './SentOrders.vue';
 
-const props = defineProps<{ api: ApiClient; money: Money | undefined; code: string }>();
+const props = defineProps<{ api: ApiClient; money: Money | undefined; code?: string }>();
+/** Where the page's calls say they come from: the table's code, or nothing for pickup. */
+const where = props.code ? { code: props.code } : {};
 const { t, locale } = useBaseI18n();
 
 const menu = ref<PublicMenuOut | null>(null);
@@ -39,7 +43,7 @@ async function load(): Promise<void> {
   failure.value = null;
   closedNow.value = false;
   try {
-    menu.value = await props.api.call('online_order.public.menu', { code: props.code });
+    menu.value = await props.api.call('online_order.public.menu', { ...where });
   } catch (error) {
     menu.value = null;
     failure.value = error instanceof ApiError ? error : new ApiError(0, 'client_error', String(error));
@@ -62,7 +66,7 @@ async function loadOptions(): Promise<void> {
   optionsLoading.value = true;
   optionsFailed.value = false;
   try {
-    const read = await props.api.call('online_order.public.options', { code: props.code, product_id: dish });
+    const read = await props.api.call('online_order.public.options', { ...where, product_id: dish });
     if (dish !== openedDish) return;
     groups.value = read.groups;
   } catch {
@@ -96,6 +100,8 @@ function courses(combo: MenuComboOut): string {
 }
 
 const lines = ref<BasketLine[]>([]);
+/** Who orders ahead for pickup and when: only without a table's code. */
+const pickup = ref<PickupIn | null>(props.code ? null : { name: '', phone: '', time: '' });
 const basketOpen = ref(false);
 const sending = ref(false);
 const sendError = ref<FormModalError | null>(null);
@@ -116,7 +122,8 @@ async function send(): Promise<void> {
   sending.value = true;
   sendError.value = null;
   try {
-    track(await props.api.call('online_order.public.send', { code: props.code, lines: toSend(lines.value) }));
+    const who = pickup.value ? { pickup: pickup.value } : {};
+    track(await props.api.call('online_order.public.send', { ...where, lines: toSend(lines.value), ...who }));
     lines.value = [];
     basketOpen.value = false;
   } catch (error) {
@@ -188,6 +195,14 @@ onMounted(load);
               </h2>
               <ion-text color="medium">
                 <p
+                  v-if="menu.table_number === null"
+                  class="ion-no-margin"
+                  data-testid="oo-menu-table"
+                >
+                  {{ t('online_order.pickup.title') }}
+                </p>
+                <p
+                  v-else
                   class="ion-no-margin"
                   data-testid="oo-menu-table"
                 >
@@ -267,6 +282,7 @@ onMounted(load);
             />
             <BasketSheet
               v-model:open="basketOpen"
+              v-model:pickup="pickup"
               :lines="lines"
               :money="money"
               :pending="sending"

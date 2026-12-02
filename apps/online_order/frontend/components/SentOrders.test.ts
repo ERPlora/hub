@@ -17,6 +17,7 @@ const ORDERS: PublicOrderOut[] = [
     lines: [{ name: 'Cola', quantity: 3, picks: [], notes: '' }],
     total: 750,
     created_at: '2026-12-02T13:20:00Z',
+    pickup_at: null,
   },
   {
     id: 'o2',
@@ -24,6 +25,7 @@ const ORDERS: PublicOrderOut[] = [
     lines: [{ name: 'Menu of the day', quantity: 1, picks: ['Lentils', 'Hake'], notes: '' }],
     total: 1550,
     created_at: '2026-12-02T13:10:00Z',
+    pickup_at: null,
   },
   {
     id: 'o1',
@@ -31,6 +33,7 @@ const ORDERS: PublicOrderOut[] = [
     lines: [{ name: 'Croquettes', quantity: 2, picks: ['Aioli'], notes: 'No salt' }],
     total: 1600,
     created_at: '2026-12-02T13:05:00Z',
+    pickup_at: null,
   },
 ];
 

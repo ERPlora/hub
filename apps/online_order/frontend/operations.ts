@@ -28,9 +28,9 @@ export interface TableCodePage {
   offset: number;
 }
 
-/** The table's page names its table by the code its QR carries. */
+/** The table's page names its table by the code its QR carries; none on the page to order ahead for pickup. */
 export interface PublicCodeIn {
-  code: string;
+  code?: string;
 }
 
 export interface PublicOptionsIn extends PublicCodeIn {
@@ -82,7 +82,8 @@ export interface MenuComboOut {
 
 export interface PublicMenuOut {
   business_name: string;
-  table_number: string;
+  /** None on the page to order ahead for pickup. */
+  table_number: string | null;
   zone_name: string | null;
   /** False outside the opening hours when the business takes orders only within them. */
   ordering_open: boolean;
@@ -115,8 +116,17 @@ export interface SendLineIn {
   notes: string;
 }
 
+/** Who orders ahead for pickup, and when they come today (`HH:MM`, on the business's clock). */
+export interface PickupIn {
+  name: string;
+  phone: string;
+  time: string;
+}
+
+/** A table's code, or the pickup details without a code. */
 export interface PublicSendIn extends PublicCodeIn {
   lines: SendLineIn[];
+  pickup?: PickupIn;
 }
 
 export interface PublicSentOut {
@@ -138,6 +148,8 @@ export interface PublicOrderOut {
   lines: WaitingLineOut[];
   total: number;
   created_at: string;
+  /** When it is picked up; none for a table's. */
+  pickup_at: string | null;
 }
 
 /** Those of the ids that are the code's table's, newest first. */
@@ -165,10 +177,16 @@ export interface WaitingLineOut {
 /** An order a table sent that waits for the staff; its table is none once deleted. */
 export interface WaitingOrderOut {
   id: string;
-  table_id: string;
+  /** `takeaway`: ordered ahead for pickup, with no table. */
+  channel: 'dine_in' | 'takeaway';
+  table_id: string | null;
   table: string | null;
   number: string | null;
   zone_name: string | null;
+  /** Who ordered it for pickup, from their card in Customers; none for a table's. */
+  customer_name: string | null;
+  customer_phone: string | null;
+  pickup_at: string | null;
   lines: WaitingLineOut[];
   total: number;
   created_at: string;
