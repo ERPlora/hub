@@ -213,12 +213,14 @@ def _copies(data: JobCreateIn, settings) -> int:
                 "test the kitchen printer",
                 "send a test ticket to the Till printer",
                 "check that the euro sign comes out right on the terrace printer",
+                "send a test sheet to the bar printer",
             ),
             "es": (
                 "saca una página de prueba en la impresora Caja 2",
                 "prueba la impresora de cocina",
                 "manda un ticket de prueba a la impresora de la caja",
                 "comprueba si el euro sale bien en la impresora de la terraza",
+                "manda una hoja de prueba a la impresora de la barra",
             ),
         },
         "description": "Print a test page on a printer, named by its name or id («test the kitchen printer»): the device "

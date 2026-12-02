@@ -237,6 +237,21 @@ describe('what support answers', () => {
     expect(m.read()).toBe(2);
   });
 
+  it('that comes while the screen is kept under another is not read until the person comes back to it', async () => {
+    const m = await open();
+    for (const hook of ionic.leave) hook();
+
+    m.kept.messages = [MINE, ANSWER];
+    await m.told(1, ANSWER.id);
+    expect(m.read()).toBe(0);
+
+    for (const hook of ionic.enter) hook();
+    await flush();
+
+    expect(m.texts()).toEqual([MINE.text, ANSWER.text]);
+    expect(m.read()).toBe(1);
+  });
+
   it('is asked for again when the person comes back to the screen, which was kept under another', async () => {
     const m = await open();
     for (const hook of ionic.enter) hook();
