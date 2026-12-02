@@ -1,6 +1,6 @@
 // Types of apps/sale/schemas/orders.py for the SDK; what they follow, in ./fields.d.ts.
 import type { Page } from '../../../../frontend/sdk-types';
-import type { OrderStatus, PageIn } from './fields';
+import type { OrderSource, OrderStatus, PageIn } from './fields';
 import type { ComboLineIn, OpenLineIn, ProductLineIn, ServiceLineIn } from './lines';
 import type { PaperOut } from './sales';
 
@@ -8,6 +8,7 @@ export interface OrderOpenIn {
   label?: string;
   notes?: string;
   appointment_id?: string | null;
+  source?: 'pos' | 'online';
   lines?: ProductLineIn[];
   open_lines?: OpenLineIn[];
   service_lines?: ServiceLineIn[];
@@ -202,6 +203,8 @@ export interface ModifierLineOut {
 export interface OrderOut {
   id: string;
   status: OrderStatus;
+  /** How it was opened: the till, a counter sale or a customer's online order. */
+  source: OrderSource;
   label: string;
   notes: string;
   appointment_id: string | null;

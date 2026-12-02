@@ -25,6 +25,7 @@ from apps.sale.schemas.fields import (
     Closed,
     Label,
     Note,
+    OrderSource,
     OrderStatus,
     Page,
     PageIn,
@@ -58,6 +59,9 @@ class OrderOpenIn(Closed):
         None, description="The appointment (Appointments) this check charges.", json_schema_extra=A_BOOKING
     )
     staff_id: UUID | None = Field(None, description=SERVED_BY, json_schema_extra=A_MEMBER)
+    source: Literal["pos", "online"] = Field(
+        "pos", description="Where it comes from: pos, the till; online, a customer's order from their phone."
+    )
     lines: list[ProductLineIn] = Field(
         default_factory=list,
         max_length=MAX_LINES,
@@ -343,6 +347,7 @@ class OrderLineOut(AllergyOut):
 class OrderOut(Schema):
     id: UUID = Field(description="The check's id.")
     status: OrderStatus = Field(description="open, completed or voided.")
+    source: OrderSource = Field(description="How it was opened: pos (the till), counter or online (a customer's order).")
     label: str = Field(description="Title.")
     notes: str = Field(description="Notes.")
     appointment_id: UUID | None = Field(description="The appointment it charges.")

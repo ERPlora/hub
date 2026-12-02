@@ -107,6 +107,7 @@ def order_detail(order: Order) -> dict:
     return {
         "id": order.id,
         "status": order.status,
+        "source": order.source,
         "label": order.label,
         "notes": order.notes,
         "appointment_id": order.appointment_id,
