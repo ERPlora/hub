@@ -154,6 +154,7 @@ def module(
         "requires": [],
         "verticals": [],
         "listed": True,
+        "help": None,
     }
     return SimpleNamespace(**(config | fields))
 

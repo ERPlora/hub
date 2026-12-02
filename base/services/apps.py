@@ -83,22 +83,23 @@ def _business_module(ctx: OperationContext, said: str, hub: Hub | None) -> Any:
     return queries.apps.find_app(said, demo=bool(hub and hub.is_demo), language=ctx.language)
 
 
-def _locked_states(ctx: OperationContext, graph: dict) -> dict[str, activation.Activation]:
-    """Every module's state in the business, its rows locked until the COMMIT: a business on its baseline writes it
-    down first (another doing it at the same time leaves its rows: ON CONFLICT DO NOTHING). The rows are read again
-    once locked, a new statement, which sees what another committed meanwhile."""
+def _locked_states(ctx: OperationContext) -> dict[str, activation.Activation]:
+    """Every module's state in the business, its rows locked until the COMMIT: a business without rows writes down
+    where it starts first (every module off; ERPlora's own hub, every module on), and another doing it at the same time
+    leaves its rows (ON CONFLICT DO NOTHING). The rows are read again once locked, a new statement, which sees what
+    another committed meanwhile."""
     host = ctx.scope.key
     rows = AppActivation.objects.filter(host=host)
     if not rows.exists():
         AppActivation.objects.bulk_create(
             [
                 AppActivation(host=host, app=label, state=row.state, chosen=row.chosen)
-                for label, row in activation.baseline(graph).items()
+                for label, row in activation.states_of(ctx.scope).items()
             ],
             ignore_conflicts=True,
         )
     list(rows.select_for_update().order_by("app").values_list("id", flat=True))
-    return activation.effective(queries.apps.app_activations(host), graph)
+    return activation.states_of(ctx.scope)
 
 
 def _write_states(host: str, changes: dict[str, activation.Activation]) -> None:
@@ -285,7 +286,7 @@ def _enable(ctx: OperationContext, data: AppChangeIn) -> dict:
     current = activation.states_of(ctx.scope)
     if not activation.enabling(app, current, graph):
         return _unchanged(hub, app, current[app])
-    current = _locked_states(ctx, graph)
+    current = _locked_states(ctx)
     changes = activation.enabling(app, current, graph)
     if not changes:
         return _unchanged(hub, app, current[app])
@@ -387,7 +388,7 @@ def _disable(ctx: OperationContext, data: AppChangeIn) -> dict:
     graph = activation.module_graph()
     if not activation.states_of(ctx.scope)[app].wanted:
         return _app_answer(app, activation.OFF_ROW, [], already=True)
-    current = _locked_states(ctx, graph)
+    current = _locked_states(ctx)
     if not current[app].wanted:
         return _app_answer(app, activation.OFF_ROW, [], already=True)
     country = hub.country if hub else ""
@@ -446,7 +447,7 @@ def app_retry(ctx: OperationContext, data: AppChangeIn) -> dict:
     with activation.changing(ctx.scope.key):
         hub = _business_hub(ctx)
         app = _business_module(ctx, data.app, hub).label
-        current = _locked_states(ctx, activation.module_graph())
+        current = _locked_states(ctx)
         if current[app].state != FAILED:
             raise Conflict(gettext("This app is not waiting to be set up again."), code="base.app_not_failed")
         graph = activation.module_graph()
