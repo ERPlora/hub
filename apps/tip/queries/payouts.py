@@ -67,7 +67,7 @@ def pending_of(member_id: UUID) -> int:
     ai={
         "asks": {
             "en": ("how much do we owe each one in tips?", "how much is still to pay Ana in tips?"),
-            "es": ("¿cuánto debemos de propinas a cada uno?", "¿cuánto le queda por cobrar de propinas a Ana?"),
+            "es": ("¿cuánto debemos de propinas a cada uno?", "¿qué propinas tiene pendientes Ana?"),
         },
         "description": "What is pending to pay each person of the team in tips (or one person), in cents: what was "
         "left to them on the approved days less the cash they declared, plus their own tips of the days not approved "

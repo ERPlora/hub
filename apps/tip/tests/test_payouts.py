@@ -137,3 +137,15 @@ def test_a_business_never_pays_out_what_is_another_s(team, hub_b):
         with pytest.raises(Conflict):
             pay(someone, ctx=in_b, way="other")
     assert owed(pending()) == [("Ana Ruiz", 600, 0, 600)]
+
+
+def test_without_rules_only_the_active_tips_are_pending(team):
+    voided = run("tip.tip.add", {"amount": 250, "method": "card", "sale_id": str(team["sale"].id)})
+    run("tip.tip.void", {"id": str(voided.id), "reason": "wrong sale"})
+    assert owed(pending()) == [("Ana Ruiz", 600, 0, 600)]
+
+
+def test_an_approved_day_counts_once_even_when_the_rules_are_gone(team):
+    settled_today()
+    run("tip.rule.delete", {"rule": "Everyone"})
+    assert owed(pending(team["ana"].id)) == [("Ana Ruiz", 360, 0, 360)]
