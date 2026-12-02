@@ -8,7 +8,7 @@
 // them, who the tip is for, as the server will record it. Each payment of a split charge starts the row again. It is `ready` once they are read (or cannot be), so the sheet paints it whole with
 // its tenders. Once the sale is charged it records the tip of each payment that carries one, with that payment's method,
 // under the charge's attempt key and that payment's position: a retry records each once.
-import { InlineFeedback, MoneyInput, moneyFieldText, parseMoney } from '@erplora/ui/components';
+import { ChoiceButton, ChoiceGroup, InlineFeedback, MoneyInput, moneyFieldText, parseMoney } from '@erplora/ui/components';
 import { ApiError, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { IonButton, IonNote, IonSpinner } from '@ionic/vue';
 import { computed, shallowRef, watch } from 'vue';
@@ -94,8 +94,8 @@ watch(
 
 const money = useMoneyText();
 const percent = (value: number): string => new Intl.NumberFormat(locale.value, { style: 'percent' }).format(value / 100);
-const pressed = (kind: Choice['kind'], index?: number): 'true' | 'false' =>
-  choice.value.kind === kind && (kind !== 'suggestion' || (choice.value as { index: number }).index === index) ? 'true' : 'false';
+const pressed = (kind: Choice['kind'], index?: number): boolean =>
+  choice.value.kind === kind && (kind !== 'suggestion' || (choice.value as { index: number }).index === index);
 
 function pick(next: Choice): void {
   choice.value = next;
@@ -133,13 +133,11 @@ defineExpose({ afterCharge });
 <template>
   <section
     v-if="shown"
-   
     data-testid="tip-step"
     :aria-label="$t('tip.step.title')"
   >
     <p
       v-if="loading"
-     
       role="status"
       data-testid="tip-step-loading"
     >
@@ -166,65 +164,60 @@ defineExpose({ afterCharge });
         </ion-button>
       </template>
     </InlineFeedback>
-    <template v-else-if="offered">
-      <div
-       
-        role="group"
-        :aria-label="$t('tip.step.title')"
-      >
-        <ion-button
-          data-testid="tip-step-none"
-          :fill="pressed('none') === 'true' ? 'solid' : 'outline'"
-          :aria-pressed="pressed('none')"
-          :disabled="locked"
-          @click="pick({ kind: 'none' })"
-        >
-          {{ $t('tip.step.none') }}
-        </ion-button>
-        <ion-button
-          v-for="(suggestion, index) in offered.suggestions"
-          :key="index"
-          :data-testid="`tip-step-suggestion-${index}`"
-          :fill="pressed('suggestion', index) === 'true' ? 'solid' : 'outline'"
-          :aria-pressed="pressed('suggestion', index)"
-          :disabled="locked"
-          @click="pick({ kind: 'suggestion', index })"
-        >
-          {{ nameOf(suggestion) }}
-        </ion-button>
-        <ion-button
-          v-if="offered.allow_custom"
-          data-testid="tip-step-custom"
-          :fill="pressed('custom') === 'true' ? 'solid' : 'outline'"
-          :aria-pressed="pressed('custom')"
-          :disabled="locked"
-          @click="pick({ kind: 'custom' })"
-        >
-          {{ $t('tip.step.custom') }}
-        </ion-button>
-        <ion-button
-          v-if="method.requires_change"
-          data-testid="tip-step-change"
-          :fill="pressed('change') === 'true' ? 'solid' : 'outline'"
-          :aria-pressed="pressed('change')"
-          :disabled="locked || (change === 0 && choice.kind !== 'change')"
-          @click="pick({ kind: 'change' })"
-        >
-          {{ $t('tip.step.keepChange') }}
-        </ion-button>
-      </div>
-      <MoneyInput
-        v-if="choice.kind === 'custom'"
-        v-model="customText"
-        testid="tip-step-amount"
-        :label="$t('tip.step.amount')"
-        :money="business"
-        :show-error="!!issue"
+    <ChoiceGroup
+      v-else-if="offered"
+      :label="$t('tip.step.title')"
+    >
+      <ChoiceButton
+        data-testid="tip-step-none"
+        :pressed="pressed('none')"
         :disabled="locked"
-      />
-      <ion-note data-testid="tip-step-for">
-        {{ recipient }}
-      </ion-note>
-    </template>
+        @click="pick({ kind: 'none' })"
+      >
+        {{ $t('tip.step.none') }}
+      </ChoiceButton>
+      <ChoiceButton
+        v-for="(suggestion, index) in offered.suggestions"
+        :key="index"
+        :data-testid="`tip-step-suggestion-${index}`"
+        :pressed="pressed('suggestion', index)"
+        :disabled="locked"
+        @click="pick({ kind: 'suggestion', index })"
+      >
+        {{ nameOf(suggestion) }}
+      </ChoiceButton>
+      <ChoiceButton
+        v-if="offered.allow_custom"
+        data-testid="tip-step-custom"
+        :pressed="pressed('custom')"
+        :disabled="locked"
+        @click="pick({ kind: 'custom' })"
+      >
+        {{ $t('tip.step.custom') }}
+      </ChoiceButton>
+      <ChoiceButton
+        v-if="method.requires_change"
+        data-testid="tip-step-change"
+        :pressed="pressed('change')"
+        :disabled="locked || (change === 0 && choice.kind !== 'change')"
+        @click="pick({ kind: 'change' })"
+      >
+        {{ $t('tip.step.keepChange') }}
+      </ChoiceButton>
+      <template #below>
+        <MoneyInput
+          v-if="choice.kind === 'custom'"
+          v-model="customText"
+          testid="tip-step-amount"
+          :label="$t('tip.step.amount')"
+          :money="business"
+          :show-error="!!issue"
+          :disabled="locked"
+        />
+        <ion-note data-testid="tip-step-for">
+          {{ recipient }}
+        </ion-note>
+      </template>
+    </ChoiceGroup>
   </section>
 </template>

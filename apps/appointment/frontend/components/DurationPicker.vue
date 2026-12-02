@@ -1,8 +1,7 @@
 <script setup lang="ts">
+import { ChoiceButton } from '@erplora/ui/components';
 import { IonInput } from '@ionic/vue';
 import { nextTick, ref, useId, useTemplateRef, watch } from 'vue';
-
-import ChoiceButton from './ChoiceButton.vue';
 
 const PRESETS = [15, 30, 45, 60, 90, 120];
 

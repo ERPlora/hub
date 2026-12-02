@@ -79,7 +79,7 @@ test('TIP-F02: splitting the payment, each leg takes its own tip, «Remaining» 
   // The rest in cash with a 5.00 note: the row starts again on 5 % of what is left, and the customer keeps no change.
   await method(sheet, 'cash').click();
   await keys(sheet, '5');
-  await expect(step.locator('[data-testid=tip-step-suggestion-1] button')).toHaveAttribute('aria-pressed', 'true');
+  await expect(step.locator('[data-testid=tip-step-suggestion-1]')).toHaveAttribute('aria-pressed', 'true');
   await expect(step.locator('[data-testid=tip-step-suggestion-1]')).toContainText(/0[.,]20/);
   await expect(sheet.locator('[data-testid=sale-checkout-change]')).toContainText(/0[.,]80/);
   await step.locator('[data-testid=tip-step-change]').click();
@@ -116,7 +116,7 @@ test('TIP-F04: in cash, what does not cover the sale and its tip says so, and «
   await expect(sheet.locator('[data-testid=sale-checkout-block-reason]')).toHaveText(
     /^(The amount tendered does not cover the total|Lo entregado no cubre el total) \+ .*0[.,]50.*(tip|propina)$/,
   );
-  await expect(step.locator('[data-testid=tip-step-change] button')).toBeDisabled();
+  await expect(step.locator('[data-testid=tip-step-change]')).toBeDisabled();
   await lookedAtEachSize(page, 'tip-checkout-cash-short', sheet.locator('[data-testid=sale-checkout-block-reason]'));
 
   // 12.00: «Keep the change», there from the start, makes the 2.00 left over the tip; the keypad has not moved.
@@ -125,7 +125,7 @@ test('TIP-F04: in cash, what does not cover the sale and its tip says so, and «
   expect(await sheet.locator('[data-testid=sale-checkout-keypad]').boundingBox()).toEqual(keypadAt);
   await expect(sheet.locator('[data-testid=sale-checkout-change]')).toContainText(/1[.,]50/);
   await step.locator('[data-testid=tip-step-change]').click();
-  await expect(step.locator('[data-testid=tip-step-change] button')).toHaveAttribute('aria-pressed', 'true');
+  await expect(step.locator('[data-testid=tip-step-change]')).toHaveAttribute('aria-pressed', 'true');
   await expect(sheet.locator('[data-testid=sale-checkout-change]')).toBeHidden();
   await expect(sheet.locator('[data-testid=sale-checkout-added]')).toContainText(/\+ .*2[.,]00.*(tip|propina)/);
   await expect(sheet.locator('[data-testid=sale-checkout-confirm]')).toContainText(/12[.,]00/);

@@ -2,6 +2,7 @@
 // suggestions with the tip each comes to, «Other amount» and, in cash with change, «Keep the change», and who the tip is
 // for; it says what it adds to the payment being taken, starts again for the next one, and once the sale is charged
 // records the tip of each payment that carries one, once per attempt.
+import { ChoiceButton, ChoiceGroup } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
 import { click, errorFrame, flush, ionValue } from '../../../../base/frontend/__tests__/mount-in-shell';
@@ -108,6 +109,29 @@ describe('TipStep: what it reads', () => {
 
   it('with tips off: paints nothing and adds nothing', async () => {
     expectGone(await setup(OFF));
+  });
+});
+
+describe('TipStep: how the row is laid out', () => {
+  it('one group of choices named «Tip», a choice button per option, and who it is for under them', async () => {
+    const s = await setup(ON, { method: CASH });
+    const group = s.wrapper.findComponent(ChoiceGroup);
+    expect(group.props('label')).toBe('Tip');
+    expect(group.findAllComponents(ChoiceButton).map((choice) => choice.attributes('data-testid'))).toEqual([
+      'tip-step-none',
+      'tip-step-suggestion-0',
+      'tip-step-suggestion-1',
+      'tip-step-suggestion-2',
+      'tip-step-custom',
+      'tip-step-change',
+    ]);
+    expect(group.find('.choice-group__below [data-testid="tip-step-for"]').exists()).toBe(true);
+  });
+
+  it('the amount of «Other amount» goes under the options too', async () => {
+    const s = await setup();
+    await click(s.choice('tip-step-custom'));
+    expect(s.wrapper.findComponent(ChoiceGroup).find('.choice-group__below [data-testid="tip-step-amount"]').exists()).toBe(true);
   });
 });
 
