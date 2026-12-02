@@ -1,13 +1,18 @@
-// Types of the operations on the emails of an invoice, from apps/invoice/schemas/emails.py, written by hand as
+// Types of the operations on the emails of an invoice and of a quote, from apps/invoice/schemas/emails.py, written by hand as
 // `./fields.d.ts`.
 import type { InvoiceRefIn } from './fields';
+import type { QuoteRefIn } from './quotes';
 
-export interface SendEmailIn extends InvoiceRefIn {
+export interface EmailRequestIn {
   /** The customer's card's, without it. */
   to?: string;
   /** Of one email: the same on a retry, which then never sends twice. */
   attempt_key?: string;
 }
+
+export interface SendEmailIn extends EmailRequestIn, InvoiceRefIn {}
+
+export interface SendQuoteEmailIn extends EmailRequestIn, QuoteRefIn {}
 
 export interface InvoiceEmailOut {
   id: string;
@@ -31,5 +36,7 @@ declare module '@erplora/ui/sdk' {
   interface Operations {
     'invoice.email.list': { input: InvoiceRefIn; output: EmailListOut };
     'invoice.email.send': { input: SendEmailIn; output: InvoiceEmailOut };
+    'invoice.quote_email.list': { input: QuoteRefIn; output: EmailListOut };
+    'invoice.quote_email.send': { input: SendQuoteEmailIn; output: InvoiceEmailOut };
   }
 }

@@ -38,6 +38,7 @@ export const INVOICE: InvoiceOut = {
   substitutes: null,
   substituted_by: null,
   rectifications: [],
+  quote: null,
   remaining: 1210,
   paid_at: null,
   created_by: 'ana',

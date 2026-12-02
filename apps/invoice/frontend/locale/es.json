@@ -139,7 +139,8 @@
         "rectifications": "Rectificativas",
         "paidAt": "Pagada el",
         "emailed": "Correo",
-        "notes": "Notas"
+        "notes": "Notas",
+        "quote": "Presupuesto"
       },
       "lines": {
         "index": "#",
@@ -436,7 +437,8 @@
         "title": "Presupuesto {number}",
         "notFound": "Presupuesto no encontrado",
         "loadError": "No se pudo cargar el presupuesto",
-        "edit": "Editar presupuesto"
+        "edit": "Editar presupuesto",
+        "invoice": "Factura"
       },
       "answer": {
         "message": "Un presupuesto contestado ya no se puede cambiar.",
@@ -451,6 +453,25 @@
           "button": "Marcar rechazado",
           "done": "Presupuesto {number} marcado como rechazado"
         }
+      },
+      "email": {
+        "help": "El presupuesto {number} va adjunto en PDF. Las respuestas llegan al correo del propietario del negocio.",
+        "failed": "No se ha podido enviar el presupuesto",
+        "onItsWay": "Enviando el presupuesto a {to}…",
+        "sentTo": "Enviado a {to} el {date}",
+        "sent": "Enviado el {date}",
+        "sendingTo": "Enviando a {to}…",
+        "sending": "Enviando…",
+        "notSentTo": "No enviado a {to}",
+        "notSent": "No enviado",
+        "unsent": "El presupuesto no se ha enviado por correo"
+      },
+      "convert": {
+        "button": "Convertir en factura",
+        "title": "Convertir {number} en factura",
+        "note": "La factura lleva las líneas, los importes y las notas del presupuesto.",
+        "failed": "No se pudo emitir la factura",
+        "cardFailed": "No se ha podido leer la ficha del cliente: escribe sus datos."
       }
     }
   }

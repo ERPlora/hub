@@ -1,7 +1,7 @@
 // Types of apps/invoice/schemas/quotes.py and quote_numbering.py for the SDK; what they follow, in ./fields.d.ts.
 import type { Page } from '../../../../frontend/sdk-types';
-import type { PageIn, SortDir } from './fields';
-import type { ManualLineIn } from './invoices';
+import type { DocumentLinkOut, PageIn, SortDir } from './fields';
+import type { ManualLineIn, ManualTermsIn } from './invoices';
 
 export type QuoteStatus = 'pending' | 'accepted' | 'rejected' | 'invoiced';
 /** What a quote shows: its status, or `expired` when it is pending past its validity. */
@@ -74,6 +74,14 @@ export interface QuoteOut extends QuoteRowOut {
   decided_by: string;
   created_at: string;
   created_by: string;
+  /** The invoice it became once invoiced. */
+  invoice: DocumentLinkOut | null;
+}
+
+/** An accepted quote and what its invoice needs that the quote does not say. */
+export interface QuoteConvertIn extends QuoteRefIn, ManualTermsIn {
+  /** Empty: the invoice goes to no card; left out, to the quote's. */
+  customer_id?: string;
 }
 
 export interface QuoteNumberingIn {
@@ -97,6 +105,7 @@ declare module '@erplora/ui/sdk' {
     'invoice.quote.update': { input: QuoteUpdateIn; output: QuoteOut };
     'invoice.quote.accept': { input: QuoteRefIn; output: QuoteOut };
     'invoice.quote.reject': { input: QuoteRefIn; output: QuoteOut };
+    'invoice.quote.convert': { input: QuoteConvertIn; output: QuoteOut };
     'invoice.quote_numbering.get': { input: Record<string, never>; output: QuoteNumberingOut };
     'invoice.quote_numbering.update': { input: QuoteNumberingIn; output: QuoteNumberingOut };
   }
