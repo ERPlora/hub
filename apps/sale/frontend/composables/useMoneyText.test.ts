@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { defineComponent, h } from 'vue';
 
-import { JAPANESE, mountSale } from '../__tests__/mount-sale';
+import { business, JAPANESE, mountSale } from '../__tests__/mount-sale';
 import { plain } from '../lib/format';
 import { useMoneyText } from './useMoneyText';
 
@@ -27,6 +27,6 @@ describe('useMoneyText', () => {
   });
 
   it('in the business’s own currency: yen have no decimals', async () => {
-    expect(await written({ business: JAPANESE })).toBe('¥1,250 | — | —');
+    expect(await written({ business: business(JAPANESE) })).toBe('¥1,250 | — | —');
   });
 });
