@@ -168,15 +168,15 @@ def send_email(ctx: OperationContext, data: SendEmailIn) -> dict:
         "asks": {
             "en": (
                 "email quote PRE-2026-000001 to Reformas Lema",
-                "send the Reformas Lema quote to lema@example.com",
+                "put the Reformas Lema estimate in their inbox",
             ),
             "es": (
                 "mándale a Reformas Lema el presupuesto PRE-2026-000001 por correo",
                 "envía el presupuesto de Reformas Lema a lema@example.com",
             ),
         },
-        "description": "Emails one quote (by its number), with its PDF, to its customer: to the address given, or else "
-        "to the one on their card; their replies go to the owner of the business. It leaves in a moment, really and "
+        "description": "Emails one quote, with its PDF, to its customer: to the email given, or else to the one on "
+        "their card; their replies go to the owner of the business. It leaves in a moment, really and "
         "once per call: invoice.quote_email.list says whether it left. The quote does not change.",
         # What leaves cannot be called back, and no automation sends it alone.
         "risk": "high",

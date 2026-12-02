@@ -124,8 +124,8 @@ def printed_quote(ctx: OperationContext, quote: Quote) -> bytes:
                 "bájame en PDF el presupuesto de Reformas Lema, que lo quiero imprimir",
             ),
         },
-        "description": "Writes the PDF file of one quote (by its number), for the person to keep: its A4 page, as "
-        "an invoice's, titled quote and with its validity.",
+        "description": "One quote (by its number) for the person to download, on the A4 page of an invoice: titled "
+        "quote and with its validity.",
     },
 )
 def quote_pdf(ctx: OperationContext, params: QuoteRefIn) -> dict:

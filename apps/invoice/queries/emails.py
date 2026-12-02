@@ -168,15 +168,15 @@ def list_emails(ctx: OperationContext, params: EmailListIn) -> dict:
         "asks": {
             "en": (
                 "did quote PRE-2026-000001 reach Reformas Lema?",
-                "has the Reformas Lema quote been emailed?",
+                "did the Reformas Lema estimate bounce?",
             ),
             "es": (
                 "¿le llegó a Reformas Lema el presupuesto PRE-2026-000001?",
                 "¿ya le mandamos por correo el presupuesto a Reformas Lema?",
             ),
         },
-        "description": "The emails one quote was sent in (by its number), the newest first: to which address, when, "
-        "whether each left and, if not, why; and the email on its customer's card.",
+        "description": "The emails a quote was sent in, newest on top: to which address, when, whether the mail "
+        "server took each one and, if not, why; and the email on its customer's card.",
     },
 )
 def list_quote_emails(ctx: OperationContext, params: QuoteEmailListIn) -> dict:

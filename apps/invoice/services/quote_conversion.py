@@ -48,7 +48,7 @@ def _manual_invoice(quote: Quote, data: QuoteConvertIn) -> InvoiceCreateIn:
         "asks": {
             "en": (
                 "turn quote PRE-2026-000001 into an invoice",
-                "Reformas Lema accepted it: invoice quote PRE-2026-000003",
+                "Reformas Lema said yes to quote PRE-2026-000003: bill it",
             ),
             "es": (
                 "convierte en factura el presupuesto PRE-2026-000001",
@@ -56,10 +56,10 @@ def _manual_invoice(quote: Quote, data: QuoteConvertIn) -> InvoiceCreateIn:
             ),
         },
         "description": "Issue the invoice of an accepted quote (by its number) as a manual invoice with the quote's "
-        "customer, lines and notes, and leave the quote invoiced, linked with it. Send only what the invoice needs and "
-        "the quote lacks, as invoice.invoice.create takes it: a full invoice (F1) needs the customer's tax ID and "
-        "address unless their card has them; the series, issue_date, due_date, payment details and withholding_rate "
-        "are optional. Only an accepted quote is converted, once.",
+        "customer, lines and notes, and leave the quote invoiced, linked with it. Give only what the invoice needs and "
+        "the quote lacks, as invoice.invoice.create takes it: a full invoice (F1) needs the customer's tax details "
+        "unless their card has them; the series, issue_date, due_date, payment details and withholding_rate are "
+        "optional. Only an accepted quote is converted, once.",
         # It issues an invoice that goes to the tax agency, as issuing one by hand does.
         "risk": "high",
     },
