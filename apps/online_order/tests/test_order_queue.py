@@ -104,6 +104,7 @@ def test_the_list_and_the_count_follow_the_orders():
         events.ORDER_SENT,
         events.ORDER_ACCEPTED,
         events.ORDER_REJECTED,
+        events.CUSTOMER_REASSIGNED,
         "table.table.created",
         "table.table.updated",
         "table.table.deleted",

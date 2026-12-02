@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// The orders a customer's phone sent from its table's page (ONLINE_ORDER-F06), newest first: what each asks for, its
-// total, when it was sent and its status, with what that status means for the customer.
+// The orders a customer's phone sent from its table's page or the pickup page (ONLINE_ORDER-F06, F11), newest first:
+// what each asks for, its total, when it was sent and its status, with what that status means for the customer.
 import { formatDateTime, formatMoney, type Money, StatusPill, type StatusPillTone } from '@erplora/ui/components';
 import { IonItem, IonLabel, IonList, IonListHeader, IonNote } from '@ionic/vue';
 
@@ -17,6 +17,12 @@ const STATUS: Record<PublicOrderOut['status'], { label: string; message: string;
 };
 
 const { t, locale } = useBaseI18n();
+
+/** What its status means for the customer: an accepted pickup order is not on a table's check, it is paid on pickup. */
+function meaning(order: PublicOrderOut): string {
+  if (order.status === 'accepted' && order.pickup_at !== null) return t('online_order.sent.acceptedPickupMessage');
+  return t(STATUS[order.status].message);
+}
 
 function sentAt(order: PublicOrderOut): string {
   return `${formatMoney(order.total, locale.value, props.money)} · ${formatDateTime(order.created_at, locale.value)}`;
@@ -38,7 +44,7 @@ function sentAt(order: PublicOrderOut): string {
       <ion-label class="ion-text-wrap">
         <h3>{{ orderSummary(order.lines) }}</h3>
         <p>{{ sentAt(order) }}</p>
-        <p>{{ t(STATUS[order.status].message) }}</p>
+        <p>{{ meaning(order) }}</p>
       </ion-label>
       <ion-note slot="end">
         <StatusPill

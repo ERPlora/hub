@@ -2,7 +2,7 @@
 belongs to, and entered in the open drawer as its own line (WORKBOOK.md)."""
 
 from django.utils.translation import gettext_lazy as _
-from live.meta import Category, CheckoutStep, LiveAppConfig, Nav, SetupCheck
+from live.meta import Category, CheckoutStep, Help, LiveAppConfig, Nav, SetupCheck
 
 
 class TipConfig(LiveAppConfig):
@@ -78,3 +78,4 @@ class TipConfig(LiveAppConfig):
         Nav("settings", _("Settings"), "ion:settings-outline", "/tip/settings", permission="tip.manage"),
         Nav("mine", _("My tips"), "ion:person-outline", "/tip/mine", permission="tip.view_tip"),
     ]
+    help = Help()

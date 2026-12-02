@@ -1,14 +1,15 @@
 // flow: TIP-F01, TIP-F03, TIP-F05, TIP-F06 — on Tips → Tips the manager records the card tip the customer added on the
 // card terminal, on its sale by its number, and puts the jar's cash into the pool; adjusts the first one and voids the
 // second, each with its reason. On Tips → Settings the owner asks for a tip at the charge and changes a card suggestion
-// to an amount, and «Save» says «Settings saved.». Both screens seen at a phone, an Android tablet and a desk. What this
-// file makes is deleted after it, and the settings, the drawer and the apps it changed go back as they were.
+// to an amount, and «Save» says «Settings saved.»; Settings opens with no paragraph explaining it, and its «?» says what
+// each suggestion is. Both screens seen at a phone, an Android tablet and a desk. What this file makes is deleted after
+// it, and the settings, the drawer and the apps it changed go back as they were.
 import { expect, type Page, test } from '@playwright/test';
 
-import { A, api, capture, login, psql, shown, signedInSpanish, turnOffTurnedOn, turnOnMissing } from './helpers';
+import { A, api, capture, login, psql, saveSessionForTheSweep, shown, signedInSpanish, turnOffTurnedOn, turnOnMissing } from './helpers';
 import { cleanInventory, createProduct } from './inventory-helpers';
 import { chargeByApi, cleanSales, drawerOff, restoreDrawer, stamp } from './sale-helpers';
-import { capturedAtEachSize } from './screen';
+import { capturedAtEachSize, THREE_SIZES } from './screen';
 import { ownerPage, post, rowAction, VIEWPORTS } from './service-helpers';
 import { pickSelect } from './tax-helpers';
 
@@ -165,4 +166,24 @@ test('TIP-F01: the owner asks for a tip at the charge and gives the card an amou
   expect(saved.enabled).toBe(true);
   const suggestion = saved.methods.find((method) => method.method_id === card.method_id)!.suggestions[0];
   expect([suggestion.percent ?? null, suggestion.amount]).toEqual([null, 200]);
+});
+
+test('TIP-F01: Settings opens without a paragraph that explains it, and its «?» says what each suggestion is', async ({ browser }) => {
+  const { context, page } = await signedInSpanish(browser, VIEWPORTS.desktop, '/tip/settings');
+  const form = shown(page).locator('[data-testid=tip-settings]');
+  const screen = page.getByTestId('help-current-screen');
+  for (const size of THREE_SIZES) {
+    await page.setViewportSize(size);
+    await expect(form.locator('[data-testid=tip-settings-heading]')).toHaveText('Propinas al cobrar');
+    await expect(form).not.toContainText('Lo que ofrece la hoja Cobro');
+    await capture(page, `tip-screens-settings-es-${size.width}x${size.height}`);
+    await page.getByTestId('help-button').click();
+    await expect(screen).toContainText('En esta pantalla · Ajustes');
+    await expect(screen).toContainText('un porcentaje del total de la cuenta antes de descuentos o un importe fijo');
+    await capture(page, `tip-screens-settings-help-es-${size.width}x${size.height}`);
+    await page.getByTestId('help-close').click();
+    await expect(screen).toBeHidden();
+  }
+  await saveSessionForTheSweep(context);
+  await context.close();
 });
