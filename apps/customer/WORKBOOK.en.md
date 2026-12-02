@@ -545,7 +545,7 @@ approval is needed", "This needs a manager's approval.". Nothing changes.
 Involved: APPOINTMENT-F23, RESERVATION-F21, SALE-F33, SERVICE-F28, WHATSAPP_INBOX-F12, ONLINE_BOOKING-F09, BASE-F84
 
 ### CUSTOMER-F14 Record the consent of a channel
-<!-- from WORKBOOK.md sha256:267361b6ee06 -->
+<!-- from WORKBOOK.md sha256:b504fa5b2b74 -->
 Status: done
 Actor: everyone who manages cards
 Screen: Customer card
@@ -557,7 +557,8 @@ Steps:
    this channel. I can unsubscribe whenever I want." shows with the hint "Read it out loud and only press
    if they say yes. This exact sentence is what gets stored as the record, together with your name and
    the time.".
-3. If the customer says yes, tap **They said yes**. "Consent recorded." shows.
+3. If the customer says yes, tap **They said yes**. "Consent recorded." shows and the decision joins
+   "Everything that was decided", with its date, where it came from and the words the customer was shown.
 4. It can also be asked of the assistant ("Lucía says yes to the WhatsApp offers"). Its card says the
    customer, the channel and "Read it out loud" with the same sentence, to read it to her before tapping
    **Run it**; nobody types or dictates it. Running it leaves the same as **They said yes**.

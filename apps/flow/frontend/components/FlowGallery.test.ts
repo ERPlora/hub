@@ -44,6 +44,13 @@ describe('Gallery', () => {
     expect(m.find('flow-card-open-welcome').text()).toContain('A day after a customer card is created');
   });
 
+  it('opens with the guide’s button and then the cards: no paragraph before them', async () => {
+    const m = await setup();
+    const guide = m.find('flow-gallery-guide').element;
+    expect(guide.previousElementSibling).toBeNull();
+    expect(guide.parentElement?.nextElementSibling).toBe(m.find('flow-gallery-sector-any').element);
+  });
+
   it('a card opens, one at a time, to say what it does, what you decide and what it asks', async () => {
     const m = await setup();
     await click(m.find('flow-card-open-welcome').element);

@@ -190,7 +190,6 @@
     },
     "consent": {
       "heading": "Marketing consent",
-      "intro": "One decision per channel, with the date, where it came from and the words the customer was shown. Nothing here is filled in by editing the card.",
       "neverAsked": "Never asked",
       "granted": "Given",
       "withdrawn": "Withdrawn",

@@ -30,6 +30,12 @@ describe('SecretsBox', () => {
     expect((m.find('flow-secrets-value').element as HTMLElement & { type: string }).type).toBe('password');
   });
 
+  it('its title leads straight to the names: no paragraph between them', async () => {
+    const m = await setup();
+    const list = m.find('flow-secrets-name-STRIPE_KEY').element.closest('ul');
+    expect(list?.previousElementSibling?.classList.contains('flow-card__label')).toBe(true);
+  });
+
   it('saves a secret, in capitals, and says its value cannot be shown again', async () => {
     mocks.toastSuccess.mockClear();
     const m = await setup([]);

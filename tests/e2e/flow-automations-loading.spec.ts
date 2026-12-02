@@ -52,7 +52,7 @@ for (const viewport of VIEWPORTS) {
       const screen = shown(page);
       const gallery = screen.locator('[data-testid=flow-gallery]');
       const loading = screen.locator('[data-testid=flow-page-loading]');
-      await expect(gallery).toContainText('Pick one and it becomes yours, paused');
+      await expect(gallery.locator('[data-testid=flow-gallery-guide]')).toBeVisible();
       // The catalog is in (its cards are painted): the moment the gallery stood alone before.
       await expect(gallery.locator('[data-testid^=flow-card-open-]').first()).toBeVisible();
       await expect(loading).toHaveText('Loading…');

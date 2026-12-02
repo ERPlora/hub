@@ -190,7 +190,6 @@
     },
     "consent": {
       "heading": "Consentimiento de marketing",
-      "intro": "Una decisión por canal, con la fecha, de dónde vino y la frase que se le enseñó al cliente. Aquí no se rellena nada editando la ficha.",
       "neverAsked": "Nunca se le ha preguntado",
       "granted": "Dado",
       "withdrawn": "Retirado",

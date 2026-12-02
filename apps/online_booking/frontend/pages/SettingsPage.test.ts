@@ -66,6 +66,12 @@ describe('SettingsPage', () => {
     expect(s.field('save').disabled).toBe(true);
   });
 
+  it('the booking rules open straight on their first field: no paragraph under their heading', async () => {
+    const s = await setup();
+    await s.show(SETTINGS);
+    expect(s.field('min_booking_notice').previousElementSibling?.tagName).toBe('H3');
+  });
+
   it('the page’s logo is the business’s: a note takes to Settings › Business, where it is uploaded', async () => {
     const s = await setup({ locale: 'es' });
     await s.show(SETTINGS);

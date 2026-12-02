@@ -99,9 +99,6 @@ const T = (card: FlowTemplate, key: string): string =>
     data-testid="flow-gallery"
   >
     <div class="flow-gallery__head">
-      <p class="flow-gallery__intro">
-        {{ $t('flow.gallery.intro') }}
-      </p>
       <IonButton
         size="small"
         fill="clear"
@@ -234,10 +231,6 @@ const T = (card: FlowTemplate, key: string): string =>
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-}
-.flow-gallery__intro {
-  margin: 0;
-  color: var(--ep-muted, var(--ion-color-medium));
 }
 .flow-gallery__title {
   margin: 0.25rem 0 0.4rem;

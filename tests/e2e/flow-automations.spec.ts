@@ -55,7 +55,7 @@ test('an automation from the gallery and one from scratch, allowed, on, run by h
   try {
     // FLOW-F04: a card of the gallery, created paused, opens on its Permissions.
     const gallery = shown(page).locator('[data-testid=flow-gallery]');
-    await expect(gallery).toContainText('Pick one and it becomes yours, paused');
+    await expect(gallery.locator('[data-testid=flow-gallery-guide]')).toBeVisible();
     await shown(page).locator('[data-testid=flow-card-open-welcome]').click();
     await expect(shown(page).locator('[data-testid=flow-card-panel-welcome]')).toContainText('Create a task');
     await shown(page).locator('[data-testid=flow-card-use-welcome]').click();

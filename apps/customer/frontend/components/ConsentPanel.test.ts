@@ -68,6 +68,11 @@ describe('ConsentPanel: the state per channel', () => {
     expect(s.line('postal').get('strong').text()).toBe('Post');
   });
 
+  it('opens straight on the channels: no paragraph between the heading and the first one', async () => {
+    const s = await setup();
+    expect(s.line('email').element.previousElementSibling?.tagName).toBe('H3');
+  });
+
   it('a given channel offers «Withdraw»; the others «Record consent»', async () => {
     const s = await setup();
     expect(s.line('email').find('[data-testid="customer-consent-email-withdraw"]').text()).toBe('Withdraw');

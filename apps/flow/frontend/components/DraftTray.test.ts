@@ -44,6 +44,11 @@ describe('DraftTray', () => {
     expect(m.find('flow-drafts').exists()).toBe(false);
   });
 
+  it('opens straight on the drafts: no paragraph between the heading and the first one', async () => {
+    const m = await setup([draft('d1', 'A')]);
+    expect(m.find('flow-draft-d1').element.previousElementSibling?.tagName).toBe('H2');
+  });
+
   it('lists the drafts with their badge', async () => {
     const m = await setup([draft('d1', 'Call who did not come')]);
     expect(m.find('flow-drafts').text()).toContain('Proposed by the assistant');

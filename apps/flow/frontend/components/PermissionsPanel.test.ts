@@ -33,13 +33,15 @@ async function setup(flow: FlowOut | null, steps: Step[] = STEPS, answer: [numbe
 describe('PermissionsPanel', () => {
   it('lists what the steps ask for: waiting or allowed, in words', async () => {
     const m = await setup(FLOW);
-    expect(m.find('flow-perm-intro').text()).toBe(
-      'An automation runs with its own permissions, never with yours. Nothing below happens until you allow it.',
-    );
     expect(m.find('flow-perm-missing-customer.customer.detail').text()).toContain('Waiting for your permission');
     expect(m.find('flow-perm-missing-customer.customer.detail').text()).toContain('Read a customer');
     expect(m.find('flow-perm-granted-task.task.create').text()).toContain('Allowed');
     expect(m.find('flow-perm-granted-task.task.create').text()).toContain('Create a task');
+  });
+
+  it('opens straight on what the steps ask for: no paragraph before the first one', async () => {
+    const m = await setup(FLOW);
+    expect(m.find('flow-perm-missing-customer.customer.detail').element.previousElementSibling).toBeNull();
   });
 
   it('«Allow everything it needs» sends the whole list and says so', async () => {

@@ -72,7 +72,6 @@
       "sections": {
         "page": "Public page",
         "rules": "Booking rules",
-        "rulesHelp": "They are the rules of Appointments, shared with WhatsApp.",
         "services": "Services booked online",
         "servicesHelp": "Each switch is saved at once, in Services."
       },

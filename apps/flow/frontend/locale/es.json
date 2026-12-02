@@ -59,7 +59,6 @@
     },
     "drafts": {
       "heading": "Propuestas por el asistente",
-      "intro": "El asistente las escribió cuando le pediste una automatización. No hacen nada hasta que las revises y las actives.",
       "badge": "Borrador",
       "review": "Revisar",
       "dismiss": "Descartar",
@@ -67,7 +66,6 @@
     },
     "recipes": {
       "comesWith": "Viene con {app}",
-      "intro": "Tus apps traen estas ya hechas: enciende una y empieza a funcionar ya, solo con los permisos que nombra.",
       "comesWithLong": "Esta automatización viene con {app}.",
       "asks": "Lo que podrá hacer, y por qué",
       "enable": "Encenderla",
@@ -91,7 +89,6 @@
     },
     "gallery": {
       "heading": "Automatizaciones hechas",
-      "intro": "Elige una y pasa a ser tuya, apagada, para que la mires antes de que haga nada.",
       "guide": "¿Cómo funciona esto?",
       "sectors": {
         "any": "Cualquier negocio",
@@ -457,7 +454,6 @@
       "again": "Volver a probar"
     },
     "permissions": {
-      "intro": "Una automatización se ejecuta con sus propios permisos, nunca con los tuyos. Nada de lo de abajo ocurre hasta que lo autorices.",
       "missing": "Falta tu permiso",
       "granted": "Autorizado",
       "withdraw": "Retirar",
@@ -3609,7 +3605,6 @@
     },
     "secrets": {
       "title": "Secretos",
-      "intro": "Claves y contraseñas de otros sistemas. Insértalas por su nombre; una vez guardado, nadie puede volver a leer un valor, ni siquiera tú.",
       "loading": "Cargando los secretos…",
       "loadError": "No se han podido cargar los secretos. Prueba de nuevo en un momento.",
       "empty": "Todavía no hay secretos.",

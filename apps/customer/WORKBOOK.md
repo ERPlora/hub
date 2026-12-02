@@ -533,7 +533,8 @@ Pasos:
    negocio por este canal. Puedo darme de baja cuando quiera.» con la indicación «Léelo en voz alta y
    pulsa solo si dice que sí. Esta frase exacta es la que queda guardada como prueba, junto a tu
    nombre y la hora.».
-3. Si el cliente dice que sí, pulsa **Ha dicho que sí**. Sale «Consentimiento registrado.».
+3. Si el cliente dice que sí, pulsa **Ha dicho que sí**. Sale «Consentimiento registrado.» y la decisión se
+   suma a «Todo lo que se decidió», con su fecha, de dónde vino y la frase que se le enseñó.
 4. También se le puede pedir al asistente («Lucía dice que sí a las ofertas por WhatsApp»). Su tarjeta
    dice la clienta, el canal y «Léelo en voz alta» con la misma frase, para leérsela antes de pulsar
    **Ejecutar**; nadie la escribe ni la dicta. Al ejecutarla queda lo mismo que con **Ha dicho que sí**.

@@ -37,7 +37,7 @@ for (const viewport of VIEWPORTS) {
     };
     try {
       // FLOW-F01: the drafts (if any), the automations (if any) and the gallery, always.
-      await expect(shown(page).locator('[data-testid=flow-gallery]')).toContainText('Pick one and it becomes yours, paused');
+      await expect(shown(page).locator('[data-testid=flow-gallery-guide]')).toBeVisible();
       await expectBarAction(page, 'flow-new');
       await expect(shown(page).locator('[data-testid=flow-card-welcome]')).toBeVisible();
       await noHorizontalScroll(page, viewport.label);
