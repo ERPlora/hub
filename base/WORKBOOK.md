@@ -496,6 +496,7 @@ En la pantalla Archivos:
 | BASE-F132 | Abrir el Hub en el móvil con el código del menú lateral | hecho |
 | BASE-F133 | Volver a activar los avisos de este dispositivo (app de Android) | hecho |
 | BASE-F134 | Poner el logo del negocio | hecho |
+| BASE-F135 | Hablar con soporte por el chat | parcial — falta la pantalla «Soporte» |
 
 ### BASE-F01 Ver lo que le falta por configurar al negocio
 Estado: hecho
@@ -3471,6 +3472,37 @@ intentarlo en unos minutos.»; si erplora.com no responde o no puede enviarlo, u
 para escribir directamente. En los dos casos lo escrito se queda y se puede volver a enviar.
 Implicados: ACCOUNTS-F38, BASE-F40
 
+### BASE-F135 Hablar con soporte por el chat
+Estado: parcial — el Hub ya manda los mensajes, recibe las respuestas y las avisa; falta la pantalla «Soporte», y hasta que llegue se sigue reportando un problema (BASE-F108)
+Actor: propietario, administrador, responsable, empleado (quien entró con su cuenta de erplora.com)
+Pantalla: Soporte, La campana
+Pasos:
+  1. Quien entró con su cuenta tiene una conversación con el soporte de ERPlora, una sola: la misma en erplora.com y en
+     todos sus negocios. En una sesión de PIN de una caja compartida no la hay, porque no tiene una cuenta a la que
+     responder.
+  2. Escribe como en un chat y adjunta lo que haga falta: hasta cinco archivos de cualquier tipo por mensaje, 20 MB
+     entre todos. Un mensaje lleva texto (hasta 10.000 caracteres), archivos o las dos cosas. Con él van su cuenta, el
+     negocio, la pantalla en la que estaba y su navegador.
+  3. Ve toda la conversación, los mensajes de soporte con el nombre de quien contesta, y puede leer hacia atrás los
+     anteriores. Las fotos y los vídeos se ven ahí mismo; cualquier otro archivo se descarga.
+  4. Cuando soporte contesta, sube sin recargar a su campana «1 respuesta nueva de soporte», con «Leer la respuesta», y
+     el dispositivo avisa con «Soporte · » y el nombre de quien contesta y el principio de lo que dice. Solo se entera la
+     persona a la que contestan, en los dispositivos en los que entró con su cuenta; la respuesta le llega también a su
+     correo.
+  5. Al abrir la conversación, la respuesta queda leída, también en erplora.com, y el aviso desaparece de la campana.
+Entra: el texto y los archivos de la persona; las respuestas que erplora.com avisa al negocio.
+Sale: el mensaje en la conversación, que guarda erplora.com: el negocio no tiene copia de los mensajes ni de los
+archivos, solo cuántas respuestas le quedan por leer a cada persona y el principio de la última, que se borra al
+leerla. Eventos `base.support_message.received` y `base.support_message.read`.
+Si falla: un mensaje sin texto ni archivos, «Escribe un mensaje o adjunta un archivo.»; si los archivos pesan de más,
+«Los archivos de un mensaje pueden pesar 20 MB como máximo entre todos.»; con demasiados mensajes en una hora,
+«Demasiados intentos. Vuelve a intentarlo en unos minutos.»; si erplora.com no responde, «No hemos podido enviar tu
+mensaje.» o «No hemos podido abrir tu conversación con soporte.», con la dirección de soporte para escribir
+directamente. Una respuesta que no pudo avisarse al negocio en su momento se vuelve a avisar, y la misma respuesta
+nunca cuenta dos veces.
+Implicados: BASE-F10, BASE-F108, BASE-F113. Pendiente de enlazar: erplora.com — el chat de soporte del panel y sus
+correos
+
 ### BASE-F109 Borrar un negocio eliminado pasados sus 90 días
 Estado: hecho
 Actor: nadie: lo hace el Hub solo, sin que nadie pulse nada
@@ -5422,6 +5454,27 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   registra el texto. Tests: `base/tests/test_support_report.py`; Vitest de `base/frontend/lib/report-problem.test.ts`,
   `components/ReportProblemDialog.test.ts` y `frontend/main.test.ts`; e2e `tests/e2e/base-report-problem.spec.ts`
   contra el SaaS de la pila.
+- El chat de soporte (BASE-F135). erplora.com es la única fuente: guarda la conversación (una por cuenta) y sus ficheros,
+  y el Hub se los pide cuando la persona abre la pantalla, sin copia. `base/support_chat.py` es el cliente de sus puertas
+  (`POST {SAAS_INTERNAL_URL}/internal/support/messages/{send,list,read}` y `/internal/support/attachments/get`, firmadas
+  v1 + v2, con la cuenta de la sesión, el `slug` y el id del negocio) y dice a la persona cada negativa; los textos no se
+  registran. Las cinco operaciones piden una sesión abierta con la cuenta (`base/account_session.py`, la misma regla que
+  `base.support.report` y el pase a erplora.com); si no, 403 `base.support_needs_account`. Enviar, leer la conversación y
+  bajar un fichero no abren transacción (`database=False`); los adjuntos viajan en base64 en el mismo JSON
+  (`accept_body_up_to` en `base/api/support.py`). `GET /api/support/attachments/{id}` sirve el fichero desde el propio
+  origen, con `nosniff`, sin caché y en un `sandbox`: en línea solo fotos y vídeos (`SHOWN_TYPES`); lo demás, como
+  descarga. `base.support.send` tiene su `ai=`, pero no se ofrece en el chat del asistente
+  (`base.assistant.tools.NOT_FROM_CHAT`) mientras el Hub no tenga la pantalla donde leer la respuesta.
+- Lo que soporte contesta (BASE-F135) llega por `POST /internal/support/message` (`base/internal_support.py`), que ejecuta
+  `base.support.receive` como el sistema en el negocio que nombra el cuerpo, por el mismo camino que las puertas de
+  WhatsApp (`base/internal_business.py`). El negocio guarda una fila por persona (`SupportUnread`,
+  `base/models/support_chat.py`): cuántas respuestas quedan por leer, la última (id, instante, autor y 140 caracteres) y
+  los ids de las 50 últimas avisadas, para que una repetida no cuente dos veces ni vuelva a avisar una ya leída. De ella
+  salen la fila de la campana (`base.support_replies`), el aviso del dispositivo (`base.support_reply`) y la consulta viva
+  `base.support.unread`, cuyo `last_message_id` dice a una conversación abierta que se vuelva a pedir.
+  `base.support.read` se lo dice primero a erplora.com y después vacía la fila: si erplora.com no responde, sigue sin leer
+  en los dos sitios. Tests: `base/tests/test_support_chat.py`, `test_support_unread.py`, `test_internal_support.py`,
+  `test_internal_business.py` y `test_account_session.py`.
 
 - **La caché es un clúster** (hub#440): en AWS es ElastiCache Serverless, un Valkey en modo clúster, que rechaza
   con `CROSSSLOT` una llamada con varias claves de ranuras distintas (`get_many`, `set_many`, `delete_many`). Las
@@ -5645,6 +5698,8 @@ usa ningún flujo del Hub dicen quién las llama.
 | `base.assistant.transcribe` | F94 |
 | `base.assistant.report` | F105 |
 | `base.support.report` | F108 |
+| `base.support.messages`, `base.support.send`, `base.support.read`, `base.support.unread`, `base.support.attachment` | F135 |
+| `base.support.receive` | F135: erplora.com, al contestar soporte |
 | `base.hub.cancel` | ninguno: erplora.com, al eliminar un negocio o darlo de baja por impago |
 | `base.hub.purge` | F109 |
 | `base.help.get` | F115 |

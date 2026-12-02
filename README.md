@@ -202,6 +202,13 @@ otro hub), y erplora.com también reintenta; un corte de la base dentro de la op
 reintenta igual; un cuerpo fuera de contrato, 422 con `fields`; y el sobre de cualquier otra negativa de la operación,
 tal cual.
 
+La puerta del chat de soporte (BASE-F135) entra en el negocio de la misma forma (`base/internal_business.py`), sin ninguna
+app que mirar:
+
+| Ruta | Operación | Respuesta |
+|---|---|---|
+| `POST /internal/support/message` `{hub, account, message_id, author_name, preview, created_at}` | `base.support.receive` | 200 `{created}`: soporte ha contestado a esa cuenta; el mismo `message_id` otra vez, `created: false`; 404 `support.unknown_person` si la cuenta no es de nadie de ese negocio |
+
 ## Un corte de la base de datos (BASE-F111)
 
 Un reinicio del escritor, un mantenimiento de AWS o el cambio de Blue/Green cortan la base unos segundos (PLAN-DB, ronda

@@ -54,6 +54,18 @@ ROLES_TO_REVIEW = BellCounter(
     action_label=_("Review the roles"),
 )
 
+SUPPORT_REPLIES = BellCounter(
+    key="support_replies",
+    operation="",
+    route="/support",
+    label=_("Answers from support"),
+    icon="ion:chatbubbles-outline",
+    severity="info",
+    title=ngettext_lazy("%(count)d new answer from support", "%(count)d new answers from support", "count"),
+    body=_("ERPlora’s support team has answered you: the conversation goes on in the same place."),
+    action_label=_("Read the answer"),
+)
+
 
 def notice(key: str, counter: BellCounter, row: Mapping[str, Any] | None) -> dict:
     """The bell's row for ``counter`` (``key`` is ``<app>.<counter>``) and the first row of its query, ``row``.

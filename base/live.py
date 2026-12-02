@@ -39,9 +39,15 @@ def events_of(hook: str) -> list[str]:
 
 live("base.setup.status", on=sorted({*events_of("setup"), *DATA_EVENTS}))
 live("base.widget.list", on=sorted({*events_of("widgets"), *DATA_EVENTS}))
-# The failed events of System change the bell's row of them too, and the roles of the business the one to review them.
-live("base.bell.counters", on=sorted({*events_of("bell"), *DATA_EVENTS, *FAILED_EVENTS, *events.ROLE_EVENTS}))
-live("base.notice.list", on=events_of("notices"))
+# The failed events of System change the bell's row of them too, the roles of the business the one to review them, and
+# what support answers a person, or they read of it, their own.
+live(
+    "base.bell.counters",
+    on=sorted(
+        {*events_of("bell"), *DATA_EVENTS, *FAILED_EVENTS, *events.ROLE_EVENTS, *events.SUPPORT_CHAT_EVENTS}
+    ),
+)
+live("base.notice.list", on=sorted({*events_of("notices"), *events.SUPPORT_CHAT_EVENTS}))
 
 # ── Apps ───────────────────────────────────────────────────────────────────────────────────────────────────────
 # The SaaS's photo gives or takes the right to a paid module (base.entitlement) and carries the plan's limit of apps;
@@ -123,5 +129,7 @@ live("base.approval.list", on=sorted(events.APPROVAL_EVENTS))
 live("base.api_doc.settings", on=[events.API_DOC_SETTINGS_CHANGED])
 # Support access: turned on or off, and each entry of support.
 live("base.support_access.get", on=sorted({events.SUPPORT_ACCESS_CHANGED, events.SUPPORT_ACCESS_ENTERED}))
+# What support answered the person and they have not read: an open conversation reads itself again by it.
+live("base.support.unread", on=sorted(events.SUPPORT_CHAT_EVENTS))
 _APPROVERS = {events.PIN_SET, events.PROFILE_UPDATED, HUB_STATE_APPLIED, *events.PERSON_EVENTS, *events.ROLE_EVENTS}
 live("base.approval.approvers", on=sorted(_APPROVERS))

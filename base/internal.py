@@ -67,8 +67,9 @@ While the SaaS may still sign v1 only, a body that names the hub of its path (``
 same one (422 ``internal.hub_mismatch``).
 
 Their databases: the registry's and the demos' operations run on control
-(``base.tenancy.context.operation_database``). erplora.com's WhatsApp doors are ``base.internal_whatsapp`` and the door
-to ERPlora's own invoices is ``base.internal_platform``; both sit behind this module's :func:`internal_view`.
+(``base.tenancy.context.operation_database``). erplora.com's WhatsApp doors are ``base.internal_whatsapp``, the door
+of the support chat ``base.internal_support`` and the one to ERPlora's own invoices ``base.internal_platform``; all sit
+behind this module's :func:`internal_view`.
 """
 
 import json
