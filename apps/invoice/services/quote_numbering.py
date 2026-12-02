@@ -51,7 +51,7 @@ def take_quote_number(series: QuoteSeries) -> tuple[int, str]:
     ai={
         "asks": {
             "en": (
-                "our quotes should start with OF",
+                "our quotes should start with the OF prefix",
                 "number the quotes as OF/2026/001",
                 "begin the estimate numbers with OFE",
             ),

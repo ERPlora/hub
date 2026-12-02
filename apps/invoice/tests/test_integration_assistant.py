@@ -493,6 +493,8 @@ NAMED = {
     "invoice.quote.update": ("customer_id", "quote_id"),
     "invoice.quote.accept": ("quote_id",),
     "invoice.quote.reject": ("quote_id",),
+    "invoice.quote.convert": ("customer_id", "quote_id", "series_id"),
+    "invoice.quote_email.send": ("quote_id",),
 }
 #: What each write sends besides its records, as the model would.
 BESIDES = {"invoice.invoice.rectify": {"reason": REASON}}
@@ -722,9 +724,9 @@ def test_whoever_may_run_a_write_reads_the_record_its_card_names():
                 marked = shared.refers_of(shared.resolved(schema["properties"][datum], schema.get("$defs", {})))
                 if marked is None or not mine.has(registry[marked["read"]].permission):
                     unread.append((role, name, datum))
-    # Positive control: the employee issues, prints, emails and marks as paid (8 records) and makes, changes and answers
-    # quotes (5); the manager, the admin and the owner run every one of the 17.
-    assert checked == 13 + 17 * 3
+    # Positive control: the employee issues, prints, emails and marks as paid (8 records) and makes, changes, answers,
+    # emails and invoices quotes (9); the manager, the admin and the owner run every one of the 21.
+    assert checked == 17 + 21 * 3
     assert unread == []
 
 

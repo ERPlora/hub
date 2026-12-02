@@ -1,21 +1,23 @@
-"""The emails of an invoice (INVOICE-F26): their log, the address proposed and what one of them says."""
+"""The emails of an invoice (INVOICE-F26) and of a quote (INVOICE-F34): their log, the address proposed and what one of
+them says. Both say it with the same words (``templates/invoice/email.txt``)."""
 
 from dataclasses import dataclass, replace
 
 from django.template.loader import render_to_string
 from django.utils import translation
-from django.utils.formats import date_format
+from django.utils.translation import gettext, pgettext
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.operations import operation
 
 from apps.invoice.models import Invoice, InvoiceEmail
-from apps.invoice.payment_details import printed_iban
-from apps.invoice.queries.documents import RECORD_UNREADABLE, document_title
+from apps.invoice.queries.documents import RECORD_UNREADABLE, document_title, payment_facts, short_date
 from apps.invoice.queries.pdf import CONTENT_TYPE, PDF_UNAVAILABLE, file_name, printed
 from apps.invoice.queries.platform_reading import source_of
+from apps.invoice.queries.quote_documents import DOC_QUOTE, issuer_name, printed_quote, quote_facts
+from apps.invoice.queries.quotes import find_quote
 from apps.invoice.queries.rows import find_invoice
-from apps.invoice.schemas.emails import EmailListIn, EmailListOut
+from apps.invoice.schemas.emails import EmailListIn, EmailListOut, QuoteEmailListIn
 from base.business import money_text
 from base.operations import business_name
 from base.queries.catalog_images import business_language
@@ -43,7 +45,7 @@ REASONS = {
 
 @dataclass(frozen=True)
 class Message:
-    """What one email of an invoice says, with the PDF it carries."""
+    """What one email of an invoice or a quote says, with the PDF it carries."""
 
     subject: str
     body: str
@@ -69,10 +71,19 @@ def email_row(email: InvoiceEmail) -> dict:
     }
 
 
-def proposed_address(invoice: Invoice) -> str:
-    """The email on the customer's card; empty without one, and once the card is deleted or erased."""
-    card = invoice.customer
+def proposed_address(document) -> str:
+    """The email on the card of an invoice's or a quote's customer; empty without one, and once the card is deleted or
+    erased."""
+    card = document.customer
     return card.email if card is not None and card.deleted_at is None else ""
+
+
+def _message(said: dict, document, content: bytes) -> Message:
+    """The email that says ``said`` (``document``, ``number``, ``customer``, ``facts``, ``amount_label``, ``amount`` and
+    ``business``) of ``document``, with its PDF, in the active language."""
+    subject = str(SUBJECT) % {"document": said["document"], "number": said["number"], "business": said["business"]}
+    body = render_to_string("invoice/email.txt", said)
+    return Message(subject=subject, body=body, filename=file_name(document), content=content)
 
 
 def message_of(ctx: OperationContext, invoice_id) -> Message:
@@ -82,28 +93,37 @@ def message_of(ctx: OperationContext, invoice_id) -> Message:
     content = printed(ctx, invoice, duplicate=source_of(invoice) in COPIES)
     language = invoice.language or ctx.language
     with translation.override(language):
-        document = document_title(invoice)
         payable = invoice.withholding_rate is not None
-        amount = invoice.payable_amount if payable else invoice.total_amount
-        business = business_name(ctx.scope) or invoice.issuer_name
-        return Message(
-            subject=str(SUBJECT) % {"document": document, "number": invoice.number, "business": business},
-            body=render_to_string(
-                "invoice/email.txt",
-                {
-                    "invoice": invoice,
-                    "document": document,
-                    "business": business,
-                    "issue_date": date_format(invoice.issue_date, "SHORT_DATE_FORMAT"),
-                    "due_date": date_format(invoice.due_date, "SHORT_DATE_FORMAT") if invoice.due_date else "",
-                    "payment_iban": printed_iban(invoice.payment_iban),
-                    "payable": payable,
-                    "amount": money_text(amount, invoice.currency, language=language),
-                },
+        said = {
+            "document": document_title(invoice),
+            "number": invoice.number,
+            "customer": invoice.customer_name,
+            "facts": [(gettext("Date"), short_date(invoice.issue_date)), *payment_facts(invoice)],
+            "amount_label": pgettext("invoice", "Amount due") if payable else pgettext("invoice email", "Total"),
+            "amount": money_text(
+                invoice.payable_amount if payable else invoice.total_amount, invoice.currency, language=language
             ),
-            filename=file_name(invoice),
-            content=content,
-        )
+            "business": business_name(ctx.scope) or invoice.issuer_name,
+        }
+        return _message(said, invoice, content)
+
+
+def quote_message_of(ctx: OperationContext, quote_id) -> Message:
+    """The email of a quote, in the business's language. It prints its PDF: never inside a command."""
+    ctx = replace(ctx, language=business_language(ctx))
+    quote = find_quote(quote_id, None)
+    content = printed_quote(ctx, quote)
+    with translation.override(ctx.language):
+        said = {
+            "document": gettext(DOC_QUOTE),
+            "number": quote.number,
+            "customer": quote.customer_name,
+            "facts": quote_facts(quote),
+            "amount_label": pgettext("invoice email", "Total"),
+            "amount": money_text(quote.total_amount, quote.currency, language=ctx.language),
+            "business": business_name(ctx.scope) or issuer_name(ctx),
+        }
+        return _message(said, quote, content)
 
 
 @operation(
@@ -134,4 +154,35 @@ def list_emails(ctx: OperationContext, params: EmailListIn) -> dict:
         return {
             "customer_email": proposed_address(invoice),
             "emails": [email_row(email) for email in invoice.emails.all()],
+        }
+
+
+@operation(
+    "invoice.quote_email.list",
+    kind="query",
+    permission="invoice.view_quote",
+    input=QuoteEmailListIn,
+    output=EmailListOut,
+    expose_api=True,
+    ai={
+        "asks": {
+            "en": (
+                "did quote PRE-2026-000001 reach Reformas Lema?",
+                "did the Reformas Lema estimate bounce?",
+            ),
+            "es": (
+                "¿le llegó a Reformas Lema el presupuesto PRE-2026-000001?",
+                "¿ya le mandamos por correo el presupuesto a Reformas Lema?",
+            ),
+        },
+        "description": "The emails a quote was sent in, newest on top: to which address, when, whether the mail "
+        "server took each one and, if not, why; and the email on its customer's card.",
+    },
+)
+def list_quote_emails(ctx: OperationContext, params: QuoteEmailListIn) -> dict:
+    quote = find_quote(params.quote_id, params.number)
+    with translation.override(ctx.language):
+        return {
+            "customer_email": proposed_address(quote),
+            "emails": [email_row(email) for email in quote.emails.all()],
         }

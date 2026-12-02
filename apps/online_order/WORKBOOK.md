@@ -1,7 +1,7 @@
 # Workbook — Pedidos online (app)
 Prefijo: ONLINE_ORDER
 Alcance MVP: restaurante (no viene en ninguna plantilla; entra en la tienda cuando el cliente pueda pedir)
-Estado de la app: en construcción — hoy, el código de cada mesa, su regeneración, la hoja de QR, la carta que abre el QR de cada mesa, el pedido que el cliente envía desde ella, aceptarlo o rechazarlo en el local, que el cliente vea en su página si se ha aceptado y el origen «Pedido online» de la cuenta que abre; faltan los ajustes
+Estado de la app: en construcción — hoy, el pedido desde la mesa entero: el código de cada mesa, su regeneración, la hoja de QR, la carta que abre el QR de cada mesa, el pedido que el cliente envía desde ella, aceptarlo o rechazarlo en el local, que el cliente vea en su página si se ha aceptado, el origen «Pedido online» de la cuenta que abre y los ajustes (aceptar los pedidos automáticamente y pedir solo dentro del horario); y el primer paso de encargar para recoger: el cliente envía su encargo desde la dirección para recoger del negocio y espera en Pedidos. Faltan aceptarlo hacia una cuenta para llevar, encender y compartir esa dirección, y encargar a domicilio
 
 > Manual de usuario y especificación de la app `online_order`. Se escribe **antes** que el código: no se
 > programa nada que no esté aquí, y cada flujo pasa a `hecho` cuando sus tests están en verde (servidor y
@@ -11,7 +11,8 @@ Estado de la app: en construcción — hoy, el código de cada mesa, su regenera
 
 Pedidos online deja que el cliente sentado a la mesa pida él mismo desde su móvil: escanea el QR de su mesa, ve la
 carta y pide, y el pedido llega a la cuenta de la mesa y a cocina. El pago no cambia: se cobra en el TPV como
-siempre.
+siempre. También deja encargar para recoger: desde la dirección del negocio, el cliente elige de la misma carta, dice
+su nombre, su teléfono y a qué hora pasa, y el encargo espera a que el local lo acepte. Se paga al recogerlo, en el TPV.
 
 ### En detalle
 
@@ -21,48 +22,58 @@ siempre.
   el nuevo. Sirve cuando alguien se ha llevado una foto del QR y pide desde fuera, o cuando el papel se ha perdido.
 - **El cliente pide sin cuenta ni app instalada**: abre la página de su mesa con la cámara del móvil, ve la carta
   (fotos, descripción, alérgenos, suplementos y menús) y manda su pedido.
-- **Solo se pide con el negocio abierto**, según el horario de Horarios.
 - **Si la mesa ya tiene la cuenta abierta**, el pedido entra en ella y va a cocina. Si no, el primer pedido espera a
-  que un empleado lo acepte o lo rechace desde el centro de avisos, salvo que el negocio apague «Aceptar el primer
-  pedido de cada mesa».
-- La cuenta se cobra en el TPV como cualquier otra.
+  que un empleado lo acepte o lo rechace desde el centro de avisos, salvo que el negocio encienda «Aceptar los pedidos
+  automáticamente»: entonces todo pedido entra solo y abre la cuenta de la mesa si no la hay.
+- **Si el negocio lo enciende, solo se pide dentro de su horario**, el de Horarios: fuera de él, la página de la mesa
+  enseña la carta, pero no deja enviar el pedido.
+- **Encargar para recoger**: en la dirección para recoger del negocio, la misma sin el código de una mesa, el cliente
+  arma su encargo con la misma carta, dice su nombre, su teléfono y a qué hora pasa hoy (dentro del horario de
+  Horarios) y lo envía. Todo encargo espera a que un empleado lo acepte o lo rechace en **Pedidos**.
+- La cuenta se cobra en el TPV como cualquier otra; el encargo, al recogerlo.
 
 ### Quién la usa y qué hace cada uno
 
 - El **propietario**, el **administrador** y el **responsable** ven el código de cada mesa y lo regeneran.
 - Todos, también el **empleado**, ven los pedidos que esperan y los aceptan o los rechazan.
 - El **empleado** no ve los códigos de las mesas.
+- El **propietario** y el **administrador** cambian los ajustes.
 - El **asistente** (por voz o por texto, con la sesión de quien habla) hace lo mismo: «¿qué mesas tienen ya su código
   QR para pedir?», «regenera el código QR de la mesa 4 de la terraza», «¿qué ha mandado la mesa 4 desde el móvil?», «da
-  paso al pedido online de la mesa 4». Antes de regenerar, aceptar o rechazar pide confirmar con su tarjeta, que nombra
+  paso al pedido online de la mesa 4», «que lo que elijan los clientes con el QR de la mesa entre directo en la mesa». Antes de regenerar, aceptar o rechazar pide confirmar con su tarjeta, que nombra
   la mesa por su número y su zona, como la nombra el plano de sala.
 
 ## Referencia adoptada
 
 **Odoo, Square, Toast, Lightspeed, Qamarero, Last.app, SumUp y GloriaFood** (tabla y enlaces en «Decisiones de
-mercado»): un QR fijo por mesa con un identificador imposible de adivinar, pedir solo con el negocio abierto y que un
-empleado acepte el primer pedido de una mesa sin cuenta abierta (el «open table» de Qamarero, la aceptación manual de
-Lightspeed y Toast). Nadie rota el QR impreso por tiempo ni usa la ubicación del móvil, que pide permiso y falla en
+mercado»): un QR fijo por mesa con un identificador imposible de adivinar y que un empleado acepte el primer pedido de
+una mesa sin cuenta abierta (el «open table» de Qamarero, la aceptación manual de Lightspeed y Toast), con un ajuste
+para que todo pedido entre solo (la aceptación automática de Lightspeed y Toast) y otro para pedir solo dentro del
+horario del negocio (Last.app). Nadie rota el QR impreso por tiempo ni usa la ubicación del móvil, que pide permiso y falla en
 interiores; volver a generar el QR de una mesa es la salida cuando uno ya no se quiere que valga.
 
 ## Antes de empezar
 
-1. Pedidos online enciende con ella **Mesas** (y, por Mesas, **Ventas** y **Clientes**) e **Inventario**, y no se
-   pueden apagar mientras esté encendida. Con **Suplementos** y **Menús** encendidas, la carta enseña también los
+1. Pedidos online enciende con ella **Mesas** (y, por Mesas, **Ventas**), **Clientes**, **Inventario** y **Horarios**,
+   y no se pueden apagar mientras esté encendida. Con **Suplementos** y **Menús** encendidas, la carta enseña también los
    suplementos de cada plato y los menús.
 2. En **Mesas**, da de alta las zonas y las mesas del local: cada mesa tiene su QR.
 3. Cada mesa recibe su código la primera vez que se genera su QR; desde entonces el mismo código vale hasta que se
    regenera.
 4. En **Inventario**, la carta de la mesa enseña los productos a la venta que tienen encendido «Mostrar en la carta»,
    como la carta de la Página web, con su foto, su descripción, sus alérgenos y su categoría.
+5. Antes de encender «Pedir solo dentro del horario», confirma en **Horarios** la semana del negocio: la que trae de
+   fábrica (de lunes a viernes, de 9:00 a 18:00) es una propuesta. Los encargos para recoger la usan siempre: la hora de
+   recogida tiene que caer dentro de ella.
 
 ## Pantallas
 
-El menú **Pedidos online** tiene dos pestañas: **Códigos QR**, que solo ven quienes pueden ver los QR de las mesas
+El menú **Pedidos online** tiene tres pestañas: **Códigos QR**, que solo ven quienes pueden ver los QR de las mesas
 (el propietario, el administrador y el responsable), con los botones para generar y regenerar solo para quienes pueden
-regenerarlos; y **Pedidos**, con los pedidos por aceptar, que ven todos los que pueden aceptar o rechazar los pedidos, también el
-empleado. La **Página de la mesa** no está en el menú: es la que abre el QR de cada mesa en el móvil del cliente, sin
-cuenta ni sesión.
+regenerarlos; **Pedidos**, con los pedidos por aceptar, que ven todos los que pueden aceptar o rechazar los pedidos, también el
+empleado; y **Ajustes**, que solo ven el propietario y el administrador. La **Página de la mesa** y la **Página para
+recoger** no están en el menú: son las que abren, en el móvil del cliente y sin cuenta ni sesión, el QR de cada mesa y
+la dirección para recoger del negocio.
 
 ### Códigos QR
 Aquí tienes todas las mesas del local, en el orden del plano de sala, cada una con la dirección que abre su QR y
@@ -79,16 +90,32 @@ QR** (solo esa mesa) y **Regenerar QR**, que pide confirmación («¿Regenerar e
 **Generar los QR que faltan**. El QR se dibuja en el propio aparato: la hoja no pide nada a internet.
 
 ### Pedidos
-Aquí esperan los pedidos de las mesas que aún no tenían la cuenta abierta, del más antiguo al más nuevo. Desde aquí
-aceptas cada uno, y entra en la cuenta de su mesa y va a cocina, o lo rechazas.
+Aquí esperan los pedidos de las mesas que aún no tenían la cuenta abierta y los encargos para recoger, del más antiguo
+al más nuevo. Desde aquí aceptas cada uno, y entra en la cuenta de su mesa y va a cocina, o lo rechazas.
 
 #### Detalle
 Menú **Pedidos online → Pedidos**, o el aviso «2 pedidos por aceptar» del centro de avisos, que lleva aquí
-mientras quede alguno. Lista: Mesa («Mesa 4 · Terraza»; «Mesa borrada» si ya no existe), Pedido (cada línea con su
+mientras quede alguno. Lista: Dónde («Mesa 4 · Terraza»; «Mesa borrada» si ya no existe; «Para recoger · 2 dic 2026, 13:30» en
+un encargo), Cliente (el nombre y el teléfono de quien encarga, o «Cliente borrado» si su ficha ya no existe; nada en
+el de una mesa), Pedido (cada línea con su
 cantidad, lo que lleva y su nota: «2× Croquetas (Alioli) · 1× Menú del día (Lentejas, Merluza)»), Total y Llegó (la
 hora), en vista tabla o tarjetas. Por fila, **Aceptar** (el icono de la marca) y **Rechazar** (el de la equis), que pide
-confirmación («¿Rechazar el pedido de la mesa 4?»; el de una mesa borrada, «¿Rechazar el pedido de una mesa borrada?»). Se actualiza sola: un pedido nuevo aparece al llegar y uno que
-decide otro empleado se va.
+confirmación («¿Rechazar el pedido de la mesa 4?»; el de una mesa borrada, «¿Rechazar el pedido de una mesa borrada?»;
+el de un encargo, «¿Rechazar el encargo de Ana García?», o «¿Rechazar el encargo de un cliente borrado?»). Un encargo para recoger, por ahora, solo se rechaza: aceptarlo
+llega con ONLINE_ORDER-F10. Se actualiza sola: un pedido nuevo aparece al llegar y uno que decide otro empleado se va.
+
+### Ajustes
+Aquí decides si los pedidos de las mesas entran solos o el primero de cada mesa espera a que lo acepte alguien, y si
+las mesas solo pueden pedir dentro del horario del negocio.
+
+#### Detalle
+Menú **Pedidos online → Ajustes**. Dos interruptores, cada uno con lo que hace debajo: **Aceptar los pedidos
+automáticamente** («Todo pedido entra en la cuenta de la mesa y va a cocina sin que nadie lo acepte, también el primero
+de una mesa sin cuenta abierta.») y **Pedir solo dentro del horario** («Fuera del horario de Horarios, la página de la
+mesa enseña la carta, pero no deja enviar pedidos.»). Los dos vienen apagados de fábrica. Con el segundo encendido y la
+semana de Horarios sin confirmar, un aviso dice que la mesa solo podrá pedir en la semana de fábrica, de lunes a
+viernes de 9:00 a 18:00, con **Ir a Horarios** para quien puede cambiar el horario. **Guardar**, apagado sin cambios.
+Se actualiza sola si otra persona los cambia o si se confirma el horario.
 
 ### Página de la mesa
 La que ve el cliente en su móvil al escanear el QR de su mesa: la carta del negocio, con la mesa en la que está
@@ -106,20 +133,35 @@ lo que se quiere de cada grupo (en uno de un solo elegido, marcar otro cambia el
 demás; lo que se puede repetir lleva uno menos y uno más con su cuenta), cuántos y una nota para cocina; **Añadir · 8,00 €**
 lo pone en el pedido, y espera mientras un grupo no tiene lo que pide. Abajo, **Ver pedido (3) · 25,50 €** abre el
 pedido: cada línea con lo que lleva, su nota y su importe, uno menos y uno más (uno menos en una línea de uno la quita) y
-el total; **Enviar pedido** lo manda al local. Los importes son los de la carta; el local vuelve a ponerles precio al
+el total; **Enviar pedido** lo manda al local. Si el negocio solo deja pedir dentro de su horario y ahora está
+cerrado, arriba dice «Ahora no se aceptan pedidos» con «Pregunta al personal.», y en el pedido **Enviar pedido** se
+queda apagado con el mismo aviso. Los importes son los de la carta; el local vuelve a ponerles precio al
 recibir el pedido. Enviado, el pedido sale arriba, en **Tus pedidos**: cada pedido que ha enviado ese móvil, el más
 nuevo primero, con lo que pide («2× Croquetas (Alioli) · 1× Menú del día (Lentejas, Merluza)»), su total, la hora y su
 estado: **Pendiente** («El local lo confirmará enseguida.»), **Aceptado** («Ya está en la cuenta de la mesa y va a
 cocina.») o **Rechazado** («El local no lo ha aceptado. Pide ayuda al personal.»). Se pone al día sola mientras alguno
 está pendiente, y recargar la página los conserva.
 
+### Página para recoger
+La que ve el cliente en su móvil al abrir la dirección para recoger del negocio: la misma carta que la de una mesa, con
+«Para recoger» arriba. Desde aquí arma su encargo, dice su nombre, su teléfono y a qué hora pasa, y lo envía al local.
+
+#### Detalle
+Dirección `/p/<negocio>/order`, sin sesión, en el idioma del móvil. Arriba, el nombre del negocio y «Para recoger».
+La carta, la ficha de cada plato o menú y el pedido son los de la **Página de la mesa**. En el pedido, encima de **Enviar
+pedido**, tres campos: **Nombre**, **Teléfono** y **Hora de recogida** (de hoy, a la hora del negocio). Enviado, el encargo
+sale arriba, en **Tus pedidos**, como **Pendiente** («El local lo confirmará enseguida.»), y si el local lo rechaza, como
+**Rechazado**. El horario de «Pedir solo dentro del horario» es de las mesas: aquí manda la hora de recogida.
+
 ## Estados de cada pantalla
 
 | Pantalla | Cargando | Vacío | Error |
 |---|---|---|---|
 | Códigos QR | La lista en carga; **Imprimir hoja**, apagado hasta tener todas las mesas | «Aún no hay mesas», con **Ir a Mesas** a quien puede añadirlas | El de la lista con «Reintentar»; el de generar o regenerar, en un aviso efímero con su motivo; «No se ha podido imprimir la hoja.» |
+| Ajustes | «Cargando…»; mientras se guarda, **Guardar** espera | No aplica: hasta guardarlos, los de fábrica | «No se han podido cargar los ajustes.»; el de guardar, en un aviso sobre **Guardar** con su motivo |
 | Pedidos | La lista en carga; mientras se acepta o se rechaza un pedido, sus dos botones esperan | «No hay pedidos por aceptar», con «Los pedidos de las mesas sin cuenta abierta aparecerán aquí.» | El de la lista con «Reintentar»; el de aceptar o rechazar, en un aviso efímero con su motivo |
-| Página de la mesa | «Cargando la carta…»; en la ficha de un plato, «Cargando sus suplementos…»; mientras se envía, **Enviar pedido** espera | «Aún no hay platos en la carta», con «Pregunta al personal qué puedes pedir.»; el pedido sin nada, «Tu pedido está vacío» con «Añade platos de la carta.» | «No se ha podido cargar la carta.» con «Reintentar»; en la ficha, «No se han podido cargar sus suplementos.» con «Reintentar»; un QR que ya no vale, «Este QR ya no está activo» con «Pide ayuda al personal.», sin nada del negocio; un pedido rechazado, su motivo en el pedido, que se queda para enviarlo otra vez; sin conexión, «Sin conexión. Compruébala y vuelve a enviar el pedido.»; si **Tus pedidos** no se puede poner al día, «Reconectando…» y lo pintado se queda |
+| Página para recoger | Los de la Página de la mesa | Los de la Página de la mesa | Los de la Página de la mesa, salvo el del QR, que aquí no hay; un campo vacío del encargo, debajo del campo; un teléfono que no es válido, su motivo de Clientes; «Esa hora ya ha pasado: elige una más tarde.»; «A esa hora no se recoge: elige una hora dentro del horario de hoy.» |
+| Página de la mesa | «Cargando la carta…»; en la ficha de un plato, «Cargando sus suplementos…»; mientras se envía, **Enviar pedido** espera | «Aún no hay platos en la carta», con «Pregunta al personal qué puedes pedir.»; el pedido sin nada, «Tu pedido está vacío» con «Añade platos de la carta.» | «No se ha podido cargar la carta.» con «Reintentar»; en la ficha, «No se han podido cargar sus suplementos.» con «Reintentar»; un QR que ya no vale, «Este QR ya no está activo» con «Pide ayuda al personal.», sin nada del negocio; un pedido rechazado, su motivo en el pedido, que se queda para enviarlo otra vez; sin conexión, «Sin conexión. Compruébala y vuelve a enviar el pedido.»; fuera del horario, si el negocio solo deja pedir dentro de él, «Ahora no se aceptan pedidos» con «Pregunta al personal.»; si **Tus pedidos** no se puede poner al día, «Reconectando…» y lo pintado se queda |
 
 «Reconectando…» mientras se recupera la conexión en vivo (lo pintado se queda).
 
@@ -133,8 +175,12 @@ está pendiente, y recargar la página los conserva.
 | ONLINE_ORDER-F04 | El cliente pide desde su mesa | hecho |
 | ONLINE_ORDER-F05 | Aceptar o rechazar el primer pedido de una mesa | hecho |
 | ONLINE_ORDER-F06 | El cliente ve si su pedido se ha aceptado | hecho |
-| ONLINE_ORDER-F07 | Configurar los pedidos desde la mesa | no hecho |
+| ONLINE_ORDER-F07 | Configurar los pedidos desde la mesa | hecho |
 | ONLINE_ORDER-F08 | La cuenta dice que el pedido es online | hecho |
+| ONLINE_ORDER-F09 | El cliente encarga para recoger | hecho |
+| ONLINE_ORDER-F10 | Aceptar o rechazar un encargo para recoger | parcial |
+| ONLINE_ORDER-F11 | El cliente ve si su encargo se ha aceptado | parcial |
+| ONLINE_ORDER-F12 | Encender los encargos para recoger y compartir su dirección | no hecho |
 
 ### ONLINE_ORDER-F01 Generar o regenerar el QR de una mesa
 Estado: hecho
@@ -200,7 +246,8 @@ Pasos:
    escribe si quiere una nota para cocina y pulsa **Añadir**.
 2. Pulsa **Ver pedido**: revisa cada línea y el total, cambia cuántos o quita alguna.
 3. Pulsa **Enviar pedido**: el pedido queda guardado en el local y sale en **Tus pedidos** (ONLINE_ORDER-F06). Si la
-   mesa tiene la cuenta abierta entra en ella; si no, espera a que lo acepten (ONLINE_ORDER-F05).
+   mesa tiene la cuenta abierta, o el negocio acepta los pedidos automáticamente (ONLINE_ORDER-F07), entra en ella; si
+   no, espera a que lo acepten (ONLINE_ORDER-F05).
 Entra: la carta (Inventario y, si están encendidas, Suplementos y Menús) y la mesa (Mesas).
 Sale: el pedido de la mesa, cada plato con sus suplementos y cada menú con sus platos al precio de la carta, y su
 aviso.
@@ -208,9 +255,10 @@ Si falla: no se guarda nada y el pedido se queda en el móvil para enviarlo otra
 en la carta (agotado, oculto o quitado mientras pedía: «Esto ya no está en la carta: quítalo de tu pedido y vuelve a
 enviarlo.»); un grupo de suplementos o un curso del menú sin lo que pide, o un plato del menú agotado (el motivo de
 Suplementos o de Menús); demasiados pedidos seguidos desde la misma mesa o en el negocio («Demasiados pedidos seguidos.
-Inténtalo dentro de unos minutos o pide ayuda al personal.»); un QR que ya no vale («Este QR ya no está activo»); sin
+Inténtalo dentro de unos minutos o pide ayuda al personal.»); un QR que ya no vale («Este QR ya no está activo»); fuera
+del horario, si el negocio solo deja pedir dentro de él («Ahora no se aceptan pedidos. Pregunta al personal.»); sin
 conexión («Sin conexión. Compruébala y vuelve a enviar el pedido.»).
-Implicados: ONLINE_ORDER-F03, ONLINE_ORDER-F05, ONLINE_ORDER-F06
+Implicados: ONLINE_ORDER-F03, ONLINE_ORDER-F05, ONLINE_ORDER-F06, ONLINE_ORDER-F07
 
 ### ONLINE_ORDER-F05 Aceptar o rechazar el primer pedido de una mesa
 Estado: hecho
@@ -220,7 +268,8 @@ Pasos:
 1. Si la mesa ya tiene la cuenta abierta, el pedido entra en ella sin esperar y se manda a cocina con todo lo que la
    cuenta tenía sin mandar, también lo que el camarero había apuntado en el TPV.
 2. Si no la tiene, el pedido espera: el centro de avisos dice «1 pedido por aceptar» y lleva a **Pedidos**, con cada
-   pedido pendiente: la mesa, lo que pide, su total y cuándo llegó.
+   pedido pendiente: la mesa, lo que pide, su total y cuándo llegó. Con «Aceptar los pedidos automáticamente» encendido
+   (ONLINE_ORDER-F07) no espera: abre la cuenta de la mesa él solo, como al aceptarlo, sin camarero.
 3. Pulsa **Aceptar**: se abre la cuenta de la mesa, como al sentar a alguien en Mesas, entran las líneas con los
    precios de Ventas y se mandan a cocina; el pedido sale de la lista.
 4. O pulsa **Rechazar** y confirma: el pedido sale de la lista y la cuenta de la mesa no cambia.
@@ -231,7 +280,7 @@ Si falla: no cambia nada, el pedido sigue esperando y el aviso dice el motivo. O
 pedido ya está decidido.»); Mesas o Ventas no lo dejan entrar (la mesa está fuera de servicio o se ha borrado, un plato
 ya no se vende: su motivo), y entonces se rechaza; quien no puede aceptar pedidos o abrir la cuenta de una mesa («No
 tienes permiso»).
-Implicados: ONLINE_ORDER-F04, ONLINE_ORDER-F06, TABLE-F10, TABLE-F18, SALE-F20, KITCHEN-F05
+Implicados: ONLINE_ORDER-F04, ONLINE_ORDER-F06, ONLINE_ORDER-F07, TABLE-F10, TABLE-F18, SALE-F20, KITCHEN-F05
 
 ### ONLINE_ORDER-F06 El cliente ve si su pedido se ha aceptado
 Estado: hecho
@@ -240,7 +289,7 @@ Pantalla: Página de la mesa
 Pasos:
 1. Tras enviar su pedido (ONLINE_ORDER-F04), la página de la mesa lo enseña arriba, en **Tus pedidos**, con lo que
    pide, su total, la hora y su estado: **Pendiente** mientras el local lo decide; **Aceptado** si la mesa tenía la
-   cuenta abierta o cuando un empleado lo acepta; **Rechazado** si un empleado lo rechaza, con «Pide ayuda al
+   cuenta abierta, si el negocio acepta los pedidos automáticamente o cuando un empleado lo acepta; **Rechazado** si un empleado lo rechaza, con «Pide ayuda al
    personal.».
 2. Mientras alguno está pendiente, la página se pone al día sola: cuando un empleado lo decide, su estado cambia sin
    tocar nada.
@@ -252,19 +301,27 @@ está activo» con «Pide ayuda al personal.»; sin conexión, «Reconectando…
 Implicados: ONLINE_ORDER-F04, ONLINE_ORDER-F05
 
 ### ONLINE_ORDER-F07 Configurar los pedidos desde la mesa
-Estado: no hecho — faltan los ajustes y pedir solo con el negocio abierto
-Actor: propietario o administrador
+Estado: hecho
+Actor: propietario o administrador; el asistente, con la sesión de quien habla
 Pantalla: Ajustes
 Pasos:
-1. Enciende o apaga «Aceptar el primer pedido de cada mesa» (encendido de fábrica). Apagado, todo pedido entra solo
-   y abre la cuenta de la mesa si no la hay.
-2. Pulsa **Guardar**.
-3. Fuera del horario de Horarios, la página de la mesa sigue enseñando la carta, pero dice que ahora no se aceptan
-   pedidos y no deja enviarlos.
-Entra: los ajustes de la app y el horario del negocio (Horarios), que dicen si hoy se aceptan pedidos.
-Sale: los ajustes guardados.
-Si falla: sin horario del negocio, los ajustes avisan de que no se aceptarán pedidos hasta configurarlo.
-Implicados: SCHEDULE-F02
+1. Abre **Pedidos online → Ajustes**.
+2. Enciende o apaga **Aceptar los pedidos automáticamente** (apagado de fábrica). Apagado, el primer pedido de una mesa
+   sin cuenta abierta espera a que lo acepte un empleado (ONLINE_ORDER-F05). Encendido, todo pedido entra solo en la
+   cuenta de la mesa y va a cocina; si la mesa no tiene cuenta, la abre con el origen «Pedido online» y sin camarero.
+3. Enciende o apaga **Pedir solo dentro del horario** (apagado de fábrica). Encendido, fuera del horario de Horarios la
+   página de la mesa sigue enseñando la carta, pero dice «Ahora no se aceptan pedidos» y no deja enviarlos; dentro del
+   horario, se pide como siempre.
+4. Pulsa **Guardar**: los cambios valen desde el pedido siguiente. Los pedidos que ya esperan siguen esperando a que
+   alguien los decida.
+Entra: los ajustes de la app y el horario del negocio (Horarios), que dice si ahora está abierto y si su semana está
+confirmada.
+Sale: los ajustes guardados, con quién y cuándo, y su aviso.
+Si falla: no se guarda nada y el aviso dice el motivo. Quien no puede cambiar los ajustes no ve la pestaña («No tienes
+permiso» por la API). Con «Pedir solo dentro del horario» encendido y la semana de Horarios sin confirmar, los ajustes
+avisan de que la mesa solo podrá pedir en la semana de fábrica (de lunes a viernes, de 9:00 a 18:00), con **Ir a
+Horarios**.
+Implicados: ONLINE_ORDER-F04, ONLINE_ORDER-F05, SCHEDULE-F03, SCHEDULE-F10
 
 ### ONLINE_ORDER-F08 La cuenta dice que el pedido es online
 Estado: hecho
@@ -282,6 +339,82 @@ Sale: la cuenta de Ventas con su origen y la comanda con su tipo.
 Si falla: no aplica; lo pone el propio pedido.
 Implicados: ONLINE_ORDER-F05, SALE-F19, KITCHEN-F05
 
+### ONLINE_ORDER-F09 El cliente encarga para recoger
+Estado: hecho
+Actor: cliente (sin sesión)
+Pantalla: Página para recoger
+Pasos:
+1. Abre la dirección para recoger del negocio (`/p/<negocio>/order`), la que el negocio comparte (ONLINE_ORDER-F12): la
+   misma carta que la de una mesa (ONLINE_ORDER-F03), con «Para recoger» arriba en lugar de la mesa.
+2. Arma su encargo como en la mesa: platos y menús con sus suplementos, cuántos y una nota para cocina (ONLINE_ORDER-F04).
+3. Pulsa **Ver pedido**, revisa las líneas y el total, y escribe su **Nombre**, su **Teléfono** y la **Hora de recogida**,
+   de hoy y a la hora del negocio.
+4. Pulsa **Enviar pedido**: el encargo queda guardado y espera en **Pedidos** del local a que lo acepten o lo rechacen
+   (ONLINE_ORDER-F10); en la página sale en **Tus pedidos** como **Pendiente** (ONLINE_ORDER-F11).
+Entra: la carta (como en la mesa), el horario de hoy (Horarios) y Clientes: el cliente se busca por su teléfono (con su
+mismo nombre, si varios lo comparten) y, si no está, se crea su ficha con el origen «Web».
+Sale: el encargo, cada plato y cada menú al precio de la carta, con la ficha del cliente y la hora de recogida, pendiente
+en **Pedidos**, y su aviso.
+Si falla: no se guarda nada y el encargo se queda en el móvil para enviarlo otra vez. Falta el nombre, el teléfono o la
+hora (lo dice el campo); el teléfono no es un número válido (el motivo de Clientes); la hora ya ha pasado («Esa hora ya
+ha pasado: elige una más tarde.»); a esa hora el negocio está cerrado según Horarios («A esa hora no se recoge: elige
+una hora dentro del horario de hoy.»); demasiados encargos seguidos desde el mismo móvil o en el negocio («Demasiados
+pedidos seguidos…»); un plato o un menú que ya no está en la carta; sin conexión.
+Implicados: ONLINE_ORDER-F03, ONLINE_ORDER-F04, ONLINE_ORDER-F10, ONLINE_ORDER-F11, ONLINE_ORDER-F12, SCHEDULE-F10,
+CUSTOMER-F01
+
+### ONLINE_ORDER-F10 Aceptar o rechazar un encargo para recoger
+Estado: parcial — hoy el encargo espera en Pedidos y se rechaza; aceptarlo hacia una cuenta de Ventas para llevar falta
+Actor: empleado, responsable, administrador o propietario; el asistente, con la sesión de quien habla
+Pantalla: Pedidos
+Pasos:
+1. El encargo espera en **Pedidos** con «Para recoger · 2 dic 2026, 13:30», el nombre y el teléfono del cliente, lo que pide y
+   su total; el centro de avisos lo cuenta con los de las mesas. Siempre espera: «Aceptar los pedidos automáticamente»
+   es de las mesas.
+2. Pulsa **Aceptar**: se abre una cuenta de Ventas para llevar, con el origen «Pedido online» y el cliente de la ficha,
+   entran las líneas con los precios de Ventas y se mandan a cocina como un pedido para llevar, con la hora de recogida.
+3. O pulsa **Rechazar** y confirma («¿Rechazar el encargo de Ana García?»): sale de la lista y el cliente lo ve rechazado
+   (ONLINE_ORDER-F11).
+4. Se cobra al recogerlo, en el TPV, como cualquier cuenta.
+Entra: el encargo pendiente.
+Sale: la cuenta para llevar con sus líneas y la comanda, o el encargo rechazado, con quién lo decidió y cuándo, y su
+aviso.
+Si falla: no cambia nada, el encargo sigue esperando y el aviso dice el motivo. Otro empleado ya lo ha decidido («Este
+pedido ya está decidido.»); Ventas no lo deja entrar (un plato ya no se vende: su motivo); quien no puede aceptar
+pedidos («No tienes permiso»).
+Implicados: ONLINE_ORDER-F09, ONLINE_ORDER-F11, SALE-F19, SALE-F20, KITCHEN-F05
+
+### ONLINE_ORDER-F11 El cliente ve si su encargo se ha aceptado
+Estado: parcial — ve **Pendiente** y **Rechazado**; **Aceptado** llega con aceptar el encargo (ONLINE_ORDER-F10)
+Actor: cliente (sin sesión)
+Pantalla: Página para recoger
+Pasos:
+1. Tras enviar su encargo (ONLINE_ORDER-F09), la página lo enseña arriba, en **Tus pedidos**, como en la mesa
+   (ONLINE_ORDER-F06): **Pendiente** mientras el local lo decide, **Aceptado** cuando un empleado lo acepta y
+   **Rechazado** si lo rechaza, con «Pide ayuda al personal.».
+2. Mientras está pendiente, la página se pone al día sola; al recargarla, sigue ahí.
+Entra: los encargos que ha enviado ese móvil desde la dirección para recoger.
+Sale: nada; solo se lee. La página no dice quién lo decidió ni nada de otros encargos.
+Si falla: sin conexión, «Reconectando…» y lo pintado se queda hasta que vuelve.
+Implicados: ONLINE_ORDER-F06, ONLINE_ORDER-F09, ONLINE_ORDER-F10
+
+### ONLINE_ORDER-F12 Encender los encargos para recoger y compartir su dirección
+Estado: no hecho — hoy la dirección para recoger responde en todo negocio con la app encendida, sin interruptor ni QR
+que imprimir
+Actor: propietario o administrador; el asistente, con la sesión de quien habla
+Pantalla: Ajustes
+Pasos:
+1. Abre **Pedidos online → Ajustes** y enciende **Encargos para recoger** (apagado de fábrica). Apagado, la dirección
+   para recoger dice «Este negocio no acepta encargos para recoger ahora», y nada del negocio más que su nombre.
+2. Debajo, la dirección para recoger con **Copiar** y su QR, para imprimirlo o descargarlo: uno solo para el negocio,
+   distinto de los de las mesas, que no caduca. Va en la web del negocio, en las redes o en el escaparate.
+3. Pulsa **Guardar**: vale desde el encargo siguiente; los que ya esperan siguen esperando.
+Entra: los ajustes de la app y el horario del negocio (Horarios).
+Sale: los ajustes guardados, con quién y cuándo, y su aviso.
+Si falla: no se guarda nada y el aviso dice el motivo. Con la semana de Horarios sin confirmar, avisa de que solo se
+podrá recoger en la semana de fábrica (de lunes a viernes, de 9:00 a 18:00), con **Ir a Horarios**.
+Implicados: ONLINE_ORDER-F07, ONLINE_ORDER-F09, SCHEDULE-F03
+
 ## Servicios: lo que entra y lo que sale
 
 Todo se puede pedir por la pantalla, la API y el asistente (por voz o por texto, con la sesión de quien habla), con
@@ -293,12 +426,13 @@ zona.
 | Qué da | Quién puede | Flujos | Servicio |
 |---|---|---|---|
 | Las mesas en el orden del plano de sala, cada una con su zona y, si ya lo tiene, su código, la dirección de su página y cuándo se generó, en páginas (hasta 100) | ver los QR de las mesas (+ ver mesas) | F02 | `online_order.qr_code.list` |
-| La carta de la mesa de un código: el nombre del negocio, el número y la zona de la mesa, los platos a la venta que se muestran en la carta por categoría y los menús con sus platos | cualquiera con el QR de la mesa, sin sesión | F03 | `online_order.public.menu` |
-| Los grupos de suplementos de un plato de esa carta, con sus opciones | cualquiera con el QR de la mesa, sin sesión | F03 | `online_order.public.options` |
-| Los pedidos que ha enviado un móvil desde la mesa de un código, por sus ids y del más nuevo al más antiguo, cada uno con lo que pide, su total, cuándo llegó y su estado (pendiente, aceptado o rechazado); los de otra mesa no salen | cualquiera con el QR de la mesa, sin sesión | F06 | `online_order.public.orders` |
-| Los pedidos que esperan, del más antiguo al más nuevo, cada uno con su mesa, sus líneas, su total y cuándo llegó, en páginas (hasta 100) | ver los pedidos de las mesas | F05 | `online_order.order.list` |
+| La carta de la mesa de un código, o sin código la de recoger: el nombre del negocio, el número y la zona de la mesa, si ahora se puede pedir, los platos a la venta que se muestran en la carta por categoría y los menús con sus platos | cualquiera con el QR de la mesa o la dirección para recoger, sin sesión | F03, F07, F09 | `online_order.public.menu` |
+| Los grupos de suplementos de un plato de esa carta, con sus opciones | cualquiera con el QR de la mesa o la dirección para recoger, sin sesión | F03, F09 | `online_order.public.options` |
+| Los pedidos que ha enviado un móvil desde la mesa de un código, o sin código los encargos para recoger, por sus ids y del más nuevo al más antiguo, cada uno con lo que pide, su total, cuándo llegó, su hora de recogida y su estado (pendiente, aceptado o rechazado); los de otra mesa no salen | cualquiera con el QR de la mesa o la dirección para recoger, sin sesión | F06, F11 | `online_order.public.orders` |
+| Los pedidos que esperan, del más antiguo al más nuevo, cada uno con su mesa (o, si es para recoger, el nombre y el teléfono del cliente y la hora de recogida), sus líneas, su total y cuándo llegó, en páginas (hasta 100) | ver los pedidos de las mesas | F05, F10 | `online_order.order.list` |
 | Cuántos pedidos esperan (el aviso del centro de avisos) | ver los pedidos de las mesas | F05 | `online_order.order.count_pending` |
 | Un pedido por su id, esté como esté, con su mesa como la nombra el plano de sala («Mesa borrada» si ya no existe) | ver los pedidos de las mesas | F05 | `online_order.order.get` |
+| Los ajustes: si los pedidos entran solos, si solo se pide dentro del horario y si la semana de Horarios está confirmada | cambiar los ajustes | F07 | `online_order.settings.get` |
 
 Las dos de la carta, la de los pedidos enviados y el envío del pedido son de la página de la mesa: las llama su móvil por la puerta pública del Hub,
 con el código en el cuerpo de la llamada, y no son herramientas del asistente. Tampoco lo son la cuenta de pedidos, que
@@ -310,9 +444,10 @@ rechaza; los pedidos que esperan los da la lista.
 | Qué hace | Quién puede | Flujos | Servicio |
 |---|---|---|---|
 | Da a una mesa un código nuevo; el anterior deja de valer al momento | regenerar los QR de las mesas (+ ver mesas) | F01 | `online_order.qr_code.regenerate` |
-| Guarda el pedido de la mesa de un código: cada plato con sus suplementos y cada menú con sus platos, al precio de la carta; si la mesa tiene la cuenta abierta entra en ella y va a cocina, y si no, espera | cualquiera con el QR de la mesa, sin sesión | F04, F05 | `online_order.public.send` |
-| Acepta un pedido que espera: abre la cuenta de su mesa si no la tiene, le pone sus líneas y las manda a cocina | aceptar o rechazar los pedidos de las mesas (+ abrir la cuenta de una mesa y apuntar en ella) | F05 | `online_order.order.accept` |
-| Rechaza un pedido que espera, sin tocar la cuenta de la mesa | aceptar o rechazar los pedidos de las mesas | F05 | `online_order.order.reject` |
+| Guarda el pedido de la mesa de un código: cada plato con sus suplementos y cada menú con sus platos, al precio de la carta; si la mesa tiene la cuenta abierta entra en ella y va a cocina, si el negocio acepta los pedidos automáticamente también abre la cuenta, y si no, espera; fuera del horario, si el negocio solo deja pedir dentro de él, no guarda nada. Sin código, guarda un encargo para recoger con el nombre, el teléfono y la hora de recogida, que siempre espera | cualquiera con el QR de la mesa o la dirección para recoger, sin sesión | F04, F05, F07, F09 | `online_order.public.send` |
+| Acepta un pedido que espera: abre la cuenta de su mesa si no la tiene, le pone sus líneas y las manda a cocina; un encargo para recoger aún no (409 `online_order.pickup_not_acceptable`) | aceptar o rechazar los pedidos de las mesas (+ abrir la cuenta de una mesa y apuntar en ella) | F05 | `online_order.order.accept` |
+| Rechaza un pedido o un encargo que espera, sin tocar la cuenta de ninguna mesa | aceptar o rechazar los pedidos de las mesas | F05, F10 | `online_order.order.reject` |
+| Cambia los ajustes: aceptar los pedidos automáticamente y pedir solo dentro del horario; solo cambia lo que se manda | cambiar los ajustes | F07 | `online_order.settings.update` |
 
 Regenerar es de **riesgo alto** para el asistente: el QR impreso deja de valer y no se puede volver atrás, así que su
 tarjeta pide la confirmación antes de hacerlo.
@@ -322,9 +457,10 @@ tarjeta pide la confirmación antes de hacerlo.
 | Aviso | Cuándo | Qué lleva |
 |---|---|---|
 | `online_order.qr_code.regenerated` | Se genera o se regenera el código de una mesa | La mesa (`table_id`); nunca el código |
-| `online_order.order.sent` | Llega el pedido de una mesa | El pedido (`order_id`), la mesa (`table_id`) y su total (`total`) |
+| `online_order.order.sent` | Llega el pedido de una mesa o un encargo para recoger | El pedido (`order_id`), la mesa (`table_id`; vacía en un encargo para recoger) y su total (`total`) |
 | `online_order.order.accepted` | Un pedido entra en la cuenta de su mesa, aceptado o porque la tenía abierta | El pedido (`order_id`), la mesa (`table_id`), la cuenta de Ventas (`sale_order_id`) y su total (`total`) |
-| `online_order.order.rejected` | Se rechaza un pedido | El pedido (`order_id`), la mesa (`table_id`) y su total (`total`) |
+| `online_order.order.rejected` | Se rechaza un pedido | El pedido (`order_id`), la mesa (`table_id`; vacía en un encargo) y su total (`total`) |
+| `online_order.settings.updated` | Se guardan los ajustes | Los ajustes que cambiaron (`fields`) |
 
 ### A qué reacciona
 
@@ -338,6 +474,7 @@ A ningún aviso de otra app.
 | Regenerar los QR de las mesas | sí | sí | sí | no | `online_order.change_qr_code` |
 | Ver los pedidos de las mesas | sí | sí | sí | sí | `online_order.view_order` |
 | Aceptar o rechazar los pedidos de las mesas | sí | sí | sí | sí | `online_order.change_order` |
+| Cambiar los ajustes | sí | sí | no | no | `online_order.manage_settings` |
 | Abrir la página de pedidos de una mesa | sí | sí | no | no | `online_order.public` |
 
 Las mesas las lee Mesas con el permiso de quien pregunta: hace falta el de esta app **y** el de ver mesas. Aceptar
@@ -348,13 +485,14 @@ más.
 
 ## Para quien lo mantiene
 
-- **`requires = ["table", "inventory", "sale"]`**: llama a las lecturas de Mesas (`table.table.list` y
+- **`requires = ["table", "customer", "inventory", "sale", "schedule"]`**: llama a las lecturas de Mesas (`table.table.list` y
   `table.table.get`) y a `table.session.open`, a las de la carta de Inventario (`inventory.product.list_for_sale`,
-  `inventory.category.list` e `inventory.product_category.list`) y a las de la cuenta de Ventas
-  (`sale.order.add_line`, `sale.order.add_combo_line` y `sale.order.fire`) por su nombre. Suplementos
+  `inventory.category.list` e `inventory.product_category.list`), a las de la cuenta de Ventas
+  (`sale.order.add_line`, `sale.order.add_combo_line` y `sale.order.fire`) y a las del horario de Horarios
+  (`schedule.business.is_open` y `schedule.week.get`), y a las de Clientes (`customer.customer.by_phone`,
+  `customer.customer.create` y `customer.customer.detail`) por su nombre. Suplementos
   (`modifier.group.for_target`) y Menús (`combo.combo.for_sale`) se leen solo si están encendidas en el negocio
-  (`base.apps_on.active_apps`): sin ellas, la carta va sin suplementos ni menús. Las apps que necesitarán la recogida
-  y el domicilio (Clientes y Horarios) entran en `requires` en el mismo cambio que empiece a llamarlas.
+  (`base.apps_on.active_apps`): sin ellas, la carta va sin suplementos ni menús.
 - Modelo (UUIDv7, sin `hub_id`): `TableCode`, una fila por mesa con código: el id de la mesa de Mesas (`table_id`,
   único, sin clave ajena, como `order_id` de Mesas hacia Ventas), el código (`secrets.token_urlsafe(16)`, guardado tal
   cual porque la hoja se vuelve a imprimir, único) y cuándo se generó. Regenerar escribe con un solo `INSERT … ON
@@ -401,6 +539,37 @@ más.
 - Aceptar y rechazar bloquean primero la fila del código de la mesa y después la del pedido: dos empleados a la vez
   sobre el mismo pedido, uno lo decide y el otro recibe el 409 `online_order.order_decided`; y dos pedidos de una mesa
   sin cuenta aceptados a la vez, o uno aceptado mientras llega otro, abren una sola cuenta.
+- Los ajustes son una fila (`Settings`, UUIDv7, a lo sumo una, como los de Mesas): sin guardar, valen los de fábrica,
+  los dos apagados. `online_order.settings.update` solo cambia lo que se manda, bloquea la fila y deja su aviso
+  `online_order.settings.updated` con los campos que cambiaron. `online_order.settings.get` añade si la semana de
+  Horarios está confirmada (`schedule.week.get`), y se vuelve a leer en vivo con sus avisos y con los de la semana y los
+  ajustes de Horarios.
+- «Pedir solo dentro del horario» pregunta a Horarios con `schedule.business.is_open`, para ahora, con el contexto de
+  quien pide más `schedule.view` (leer el horario no es de nadie del personal). Lo responde con sus propias reglas
+  (días especiales, cambios temporales y la semana; un día sin nada es `no_hours`, cerrado), también la semana de
+  fábrica sin confirmar: por eso el ajuste viene apagado, como hace Reservas con esa semana. La carta lo dice con
+  `ordering_open`, y el envío lo vuelve a comprobar y, si está cerrado, da el 409 `online_order.closed` sin guardar nada.
+- Con «Aceptar los pedidos automáticamente» encendido, el envío mete el pedido en la cuenta de la mesa por el mismo
+  `into_check`, y si no la hay la abre `table.session.open` con `order_caller(ctx)` más `table.add_session` y
+  `sale.add_sale`. La mesa se abre sin camarero (`actor` vacío solo para abrirla): nadie del personal la ha sentado, y
+  el plano no diría «Atendida por online order». El pedido queda aceptado sin `decided_by`, como el que entra en una
+  cuenta abierta. Dos pedidos a la vez de una mesa sin cuenta abren una sola, porque el envío bloquea la fila del código
+  de la mesa antes de leerla.
+- **Encargar para recoger** (ONLINE_ORDER-F09): las cuatro operaciones públicas llevan el código de una mesa o, sin
+  él, son las de la dirección para recoger (`/p/<negocio>/order`, la misma página de la puerta pública sin código). El
+  pedido gana para qué es (`channel`: `dine_in` o `takeaway`, como el tipo de pedido de Cocina), la ficha de Clientes
+  (`customer_id`, por su id y sin clave ajena) y la hora de recogida (`pickup_at`); en un encargo `table_id` queda
+  vacío, y una restricción exige la mesa en `dine_in` y la ficha y la hora en `takeaway`. El nombre y el teléfono no se
+  copian al pedido: **Pedidos** los lee de la ficha (`customer.customer.detail`, con `customer.view` añadido), así que
+  borrar los datos de un cliente en Clientes los borra también aquí.
+- `online_order.public.send` sin código: la hora de recogida (`HH:MM`, de hoy en la zona del negocio) tiene que ser
+  posterior a ahora (409 `online_order.pickup_past`) y caer dentro del horario (`schedule.business.is_open` para ese
+  momento, con `schedule.view` añadido; 409 `online_order.pickup_closed`). Después cuenta el límite por móvil
+  (`client_key`, 10 cada 10 minutos) y el del negocio, valora las líneas como en la mesa (los menús, con
+  `channel = takeaway`), busca la ficha con `customer.customer.by_phone` (la de su mismo nombre si varias comparten el
+  teléfono; si no, la primera) o la crea con `customer.customer.create` (origen `website`), con `customer.view` y
+  `customer.manage` añadidos, y guarda el encargo pendiente. Nunca entra solo: aceptar un encargo da el 409
+  `online_order.pickup_not_acceptable` hasta que aceptarlo abra su cuenta para llevar (ONLINE_ORDER-F10).
 - **Tus pedidos** guarda los ids que devuelve `online_order.public.send` en el `sessionStorage` del móvil, por código, y
   los lee con `online_order.public.orders`, con el código y los ids en el cuerpo: salen solo los de la mesa de ese
   código, sin quién los decidió. La página no se suscribe a `/api/live`, que exige sesión y lleva sus suscripciones en
@@ -432,8 +601,10 @@ más.
 
 ## Lo que queda fuera
 
-- **Encargar para recoger** y **a domicilio** (con la dirección, las zonas de reparto, el pedido mínimo y los gastos
-  de envío) son las dos entregas siguientes de esta app, después del pedido desde la mesa.
+- **Encargar a domicilio** (con la dirección, las zonas de reparto, el pedido mínimo y los gastos de envío) es la
+  entrega siguiente de esta app, después de encargar para recoger.
+- Encargar para otro día que hoy, una antelación mínima propia o un tope de encargos por franja: la hora de recogida es
+  de hoy y dentro del horario de Horarios.
 - **Pagar desde el móvil**: el pago sigue en el TPV.
 - La verificación del teléfono por SMS, la rotación automática del QR y su caducidad por tiempo.
 - La carta solo para mirar, con un QR para todo el local, es la de la Página web del negocio.
@@ -453,3 +624,30 @@ más.
 
 La ubicación del móvil se descarta: su precisión depende del dispositivo y del entorno y exige permiso
 (https://developer.mozilla.org/en-US/docs/Web/API/GeolocationCoordinates/accuracy).
+
+**Ajustes (2026-12-02).** Aceptar solo o a mano es un interruptor en Toast (aprobar a mano los pedidos online,
+https://support.toasttab.com/en/article/Approving-Online-Orders-Manually-14928108550801), Lightspeed (aceptación
+automática o manual), Qamarero (aceptar o no el primer pedido de cada mesa) y GloriaFood (aceptar cada pedido): aquí,
+«Aceptar los pedidos automáticamente», apagado de fábrica para no cambiar lo que ya hacía la app (el primer pedido de
+una mesa sin cuenta espera a un empleado). Pedir solo en horario: Last.app lo ata al horario de su QR y Odoo a la caja
+abierta; aquí se reutiliza el horario de Horarios en vez de uno propio, con «Pedir solo dentro del horario», apagado de
+fábrica porque la semana que Horarios trae sin confirmar (de lunes a viernes, de 9:00 a 18:00) cerraría las cenas y los
+fines de semana de un restaurante, la misma razón por la que Reservas no la aplica.
+
+**Para recoger (2026-12-02).**
+
+| Producto | Cómo lo resuelve | Fuente |
+|---|---|---|
+| Toast | El cliente elige el día y la hora de recogida entre las franjas de su horario de pedidos; la comanda sale a esa hora menos la preparación | https://support.toasttab.com/en/article/Scheduling-Future-Orders |
+| Square | Se pide a cualquier hora y se recoge dentro del horario de recogida, que de fábrica es el del negocio; a una hora concreta o en una franja | https://squareup.com/help/us/en/article/8608-set-up-pickup-options-for-your-online-ordering-profile |
+| Qamarero | Módulo de recogida que se enciende en el TPV: el cliente pide desde su QR y dice a qué hora pasa, con franjas y un tope por franja | https://intercom.help/qamarero-9e4c4f5026e3/es/articles/14315529-configurar-el-modulo-de-pedidos-para-recoger |
+| Last.app | Para llevar, al momento o programado a una hora, con su propio QR | https://help.last.app/portal/en/kb/articles/take-away-standard-and-scheduled-pickup-orders |
+| GloriaFood | Cada pedido se acepta o se rechaza; el programado para más tarde se acepta aunque se pidiera con el local cerrado | https://www.gloriafood.com/pre-order-food-with-online-ordering-system |
+| Uber Eats | El pedido programado llega marcado y el local lo cancela si no puede atenderlo | https://www.uber.com/en-GB/newsroom/ubereats-scheduled-orders |
+| Lightspeed | Pedidos online para recoger o en la mesa desde la misma carta | https://lightspeedhq.com/es/tpv/restaurant/order-anywhere |
+| Deliveroo | El local gestiona en su tableta los pedidos que el cliente recoge | https://help.deliveroo.com/en/articles/3504824-how-to-manage-pickup-orders |
+
+Gana la misma carta de la mesa con el nombre, el teléfono y una hora de recogida de hoy dentro del horario del negocio
+(el de Horarios, como el de fábrica de Square), y que un empleado acepte o rechace cada encargo; se paga al recoger. La
+antelación mínima, el tope por franja y los encargos para otro día (Toast, Square, Qamarero) son ajustes que se añaden
+cuando un negocio los pida; sin ellos, el horario ya dice cuándo se recoge.

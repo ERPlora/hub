@@ -237,8 +237,8 @@ msgstr "Puesto que da"
 msgid "Role that receives"
 msgstr "Puesto que recibe"
 
-msgid "Say the role: its id or its name."
-msgstr "Di el puesto: su id o su nombre."
+msgid "Choose the role."
+msgstr "Elige el puesto."
 
 msgid "Say what changes: the name, how it is shared, the roles or the tip-outs."
 msgstr "Di qué cambia: el nombre, cómo se reparte, los puestos o los repartos a otro puesto."

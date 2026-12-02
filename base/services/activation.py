@@ -120,7 +120,7 @@ def app_activation_settle(ctx: OperationContext, data: AppActivationSettleIn) ->
     hub = _business_hub(ctx)
     with activation.changing(host):
         graph = activation.module_graph()
-        current = _locked_states(ctx, graph)
+        current = _locked_states(ctx)
         now = timezone.now()
         asked = [label for label in dict.fromkeys(data.apps) if label in current and current[label].state in (CREATING, FAILED)]
         after_commit(partial(activation.forget, host))

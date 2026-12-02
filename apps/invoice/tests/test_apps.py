@@ -114,13 +114,14 @@ def test_roles():
     assert permissions_for_role([config], "hub_accountant") == {"invoice.view_invoice", "invoice.view_all_invoices"}
 
 
-def test_navigation_is_the_three_tabs_with_registered_icons():
+def test_navigation_is_the_four_tabs_with_registered_icons():
     entries = invoice().navigation
     assert all(isinstance(entry, Nav) for entry in entries)
     assert [
         (entry.id, str(entry.label), entry.path, entry.icon) for entry in entries
     ] == [
         ("invoices", "Invoices", "/invoice/invoices", "ion:receipt-outline"),
+        ("quotes", "Quotes", "/invoice/quotes", "ion:pricetag-outline"),
         ("series", "Series", "/invoice/series", "ion:layers-outline"),
         ("issuer", "Issuer", "/invoice/issuer", "ion:storefront-outline"),
     ]
@@ -180,6 +181,10 @@ def test_every_operation_is_described_for_the_assistant():
         "invoice.quote.update",
         "invoice.quote.accept",
         "invoice.quote.reject",
+        "invoice.quote.convert",
+        "invoice.quote.pdf",
+        "invoice.quote_email.send",
+        "invoice.quote_email.list",
         "invoice.quote_numbering.get",
         "invoice.quote_numbering.update",
     }
@@ -196,6 +201,8 @@ def test_every_operation_is_described_for_the_assistant():
         "invoice.invoice.issue_platform",
         "invoice.public.substitute",
         "invoice.email.send",
+        "invoice.quote_email.send",
+        "invoice.quote.convert",
     }
     # The ticket's public page's read is the page's own, never an assistant tool.
     assert ops.pop("invoice.public.ticket").ai is INTERNAL
@@ -205,7 +212,7 @@ def test_every_operation_is_described_for_the_assistant():
         )
         if op.kind == "command":
             assert op.ai.get("risk") == ("high" if name in high else "normal"), name
-        elif name in ("invoice.invoice.export", "invoice.invoice.pdf"):
+        elif name in ("invoice.invoice.export", "invoice.invoice.pdf", "invoice.quote.pdf"):
             # A file with customers' names and tax IDs, for a person to download: no automation runs it alone.
             assert op.ai.get("risk") == "high"
         else:

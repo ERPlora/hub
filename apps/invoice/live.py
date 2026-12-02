@@ -3,7 +3,7 @@
 A document changes when one is issued, rectified (its status, what is left) or paid; a series and its next
 number change when one is created, updated or numbers a document; the book and the gaps, when a document is
 issued; a rectification's preview, when a document is issued or rectified or a series changes; its emails, when
-one is asked for or ends and when the customer's card changes; the issuer, when it is saved or received; a quote, when it is made, changed or answered; the quotes' next number, when
+one is asked for or ends and when the customer's card changes; the issuer, when it is saved or received; a quote, when it is made, changed, answered or invoiced, and its emails as an invoice's; the quotes' next number, when
 one is made or their numbering changes; what a typed line starts with, when the business's territory or
 a rule of Taxes changes.
 """
@@ -45,5 +45,16 @@ live("invoice.numbering.allocations", on=[E.INVOICE_ISSUED])
 live("invoice.issuer.get", on=[E.ISSUER_UPDATED])
 live("invoice.quote.list", on=E.QUOTE_EVENTS)
 live("invoice.quote.get", on=E.QUOTE_EVENTS)
+live(
+    "invoice.quote_email.list",
+    on=[
+        *E.QUOTE_EMAIL_EVENTS,
+        customer.CUSTOMER_UPDATED,
+        customer.CUSTOMER_MERGED,
+        customer.CUSTOMER_DELETED,
+        customer.CUSTOMER_ERASED,
+        customer.CUSTOMER_RESTORED,
+    ],
+)
 # A new quote takes the next number; the numbering's own change, its prefix or its format.
 live("invoice.quote_numbering.get", on=[E.QUOTE_CREATED, E.QUOTE_NUMBERING_UPDATED])

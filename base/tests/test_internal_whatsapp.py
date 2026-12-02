@@ -24,7 +24,7 @@ from live.operations import get as get_operation
 
 from apps.whatsapp_inbox.models.channel import Channel
 from apps.whatsapp_inbox.models.conversations import Message
-from base import activation, apps_on, internal, internal_whatsapp
+from base import activation, apps_on, internal, internal_business, internal_whatsapp
 from base.models.activation import AppActivation
 from base.models import Hub
 from base.services import photo as photo_service
@@ -386,7 +386,7 @@ def test_each_business_answers_from_its_own_database(hub_a, hub_b, production, m
         reached.append((name, context.current_hub().slug, ctx.scope.key))
         return None, internal.refuse(418, "probe", "reached")
 
-    monkeypatch.setattr(internal_whatsapp, "_operation_call", operation)
+    monkeypatch.setattr(internal_business, "_operation_call", operation)
     door = production()
     cold(hub_a.slug, hub_b.slug)
 

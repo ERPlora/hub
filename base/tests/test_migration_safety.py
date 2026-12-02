@@ -141,6 +141,9 @@ ACCEPTED = {
     # The actions a line of an appointment's history may say are widened, dropped and added again in one migration
     # with ``restored``; every action the code of before writes still passes it.
     ("appointment", "0004_history_restored", "AddConstraint", "history.appointment_history_action"),
+    # An online order gains its channel and the pickup's customer and time: the code of before writes only a table's
+    # orders, with their table and the new column channel at its database default (dine_in), which the check passes.
+    ("online_order", "0005_order_pickup", "AddConstraint", "order.online_order_order_table_or_pickup"),
     # The website's one site per database: both constraints are on the new column singleton, which the code of
     # before never names, so its database default (true) passes the check. The code of before inserts a site only
     # when none names its hub, and every site of before does: the single-row index refuses at most a second site of

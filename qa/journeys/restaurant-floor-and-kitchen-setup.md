@@ -32,4 +32,5 @@ Para qué: dibujar la sala con sus zonas y mesas, repartir la carta por estacion
 17. ONLINE_ORDER-F03 — en un móvil sin sesión, el QR nuevo de la mesa 7 abre su carta y un plato; el viejo, ya no.
 18. ONLINE_ORDER-F04 — desde ese móvil, unas croquetas con un suplemento y un menú del día van al pedido y se envían; el QR viejo no envía nada.
 19. ONLINE_ORDER-F05, ONLINE_ORDER-F06 — ese pedido de prueba sale en el aviso «1 pedido por aceptar» y se rechaza: el móvil lo enseña rechazado y la mesa 7 sigue sin cuenta.
-20. TABLE-F09 — la sala, lista para el servicio.
+20. ONLINE_ORDER-F07 — en los ajustes de Pedidos online, con «Pedir solo dentro del horario» encendido, un día de cierre de la semana de Horarios el móvil de la mesa 7 enseña la carta pero dice «Ahora no se aceptan pedidos»; con «Aceptar los pedidos automáticamente» encendido, un pedido de prueba de la mesa 2 abre solo su cuenta sin camarero, y se vuelve a apagar para el servicio.
+21. TABLE-F09 — la sala, lista para el servicio.

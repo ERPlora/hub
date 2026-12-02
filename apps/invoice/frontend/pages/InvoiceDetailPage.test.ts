@@ -100,7 +100,7 @@ describe('InvoiceDetailPage: what it shows', () => {
     const s = await setup({ locale });
     await s.show({ ...INVOICE, source_type: 'platform', status: 'paid', can_mark_paid: false, can_rectify: false });
     expect([s.field('source'), s.field('status')]).toEqual(['erplora.com', paid]);
-    expect(s.wrapper.find('.invoice-detail__actions').findAll('ion-button')).toHaveLength(0);
+    expect(s.find('invoice-detail-actions').findAll('ion-button')).toHaveLength(0);
   });
 
   it('names the issuer with the tax ID its document prints: the EU VAT number of one in the ROI', async () => {
@@ -142,6 +142,21 @@ describe('InvoiceDetailPage: what it shows', () => {
     expect(push).toHaveBeenCalledWith('/invoice/invoices/o1');
     expect(s.find('invoice-detail-mark-paid').exists()).toBe(false);
     expect(s.find('invoice-detail-rectify').exists()).toBe(false);
+  });
+
+  it('an invoice made from a quote names it (a link that opens the quote)', async () => {
+    const s = await setup();
+    await s.show({ ...INVOICE, quote: { id: 'q1', number: 'PRE-2026-000001' } });
+    expect(s.wrapper.find('[data-testid="invoice-detail-quote"]').element.closest('div')?.querySelector('dt')?.textContent).toBe('Quote');
+    const push = vi.spyOn(s.router, 'push');
+    await click(s.find('invoice-detail-quote-link').element);
+    expect(push).toHaveBeenCalledWith('/invoice/quotes/q1');
+  });
+
+  it('any other names no quote', async () => {
+    const s = await setup();
+    await s.show(INVOICE);
+    expect(s.find('invoice-detail-quote').exists()).toBe(false);
   });
 
   it('a replaced ticket says by which invoice, and that one by which ticket', async () => {

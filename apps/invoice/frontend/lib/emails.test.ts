@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { InvoiceEmailOut } from '../operations/emails';
-import { emailLine, lastFailure } from './emails';
+import { emailLine, emailWords, lastFailure } from './emails';
 
 const SENT: InvoiceEmailOut = {
   id: 'e1',
@@ -13,7 +13,7 @@ const SENT: InvoiceEmailOut = {
   reason: '',
 };
 const t = (key: string, values: Record<string, string> = {}) => `${key}(${Object.values(values).join('|')})`;
-const line = (email: Partial<InvoiceEmailOut>) => emailLine({ ...SENT, ...email }, t, () => 'WHEN');
+const line = (email: Partial<InvoiceEmailOut>) => emailLine({ ...SENT, ...email }, emailWords(t, 'invoice'), () => 'WHEN');
 
 describe('emailLine', () => {
   it('says to whom and when it was sent', () => {
@@ -32,6 +32,16 @@ describe('emailLine', () => {
     expect(line({ to })).toBe('invoice.email.sent(WHEN)');
     expect(line({ to, status: 'queued', sent_at: null })).toBe('invoice.email.sending()');
     expect(line({ to, status: 'failed', sent_at: null })).toBe('invoice.email.notSent()');
+  });
+});
+
+describe('emailLine of a quote', () => {
+  const quoted = (email: Partial<InvoiceEmailOut>) => emailLine({ ...SENT, ...email }, emailWords(t, 'quote'), () => 'WHEN');
+
+  it('says it with the quote’s words', () => {
+    expect(quoted({})).toBe('invoice.quotes.email.sentTo(ana@example.com|WHEN)');
+    expect(quoted({ status: 'queued', sent_at: null })).toBe('invoice.quotes.email.sendingTo(ana@example.com)');
+    expect(quoted({ status: 'failed', sent_at: null, to: null })).toBe('invoice.quotes.email.notSent()');
   });
 });
 

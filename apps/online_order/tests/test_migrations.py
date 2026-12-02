@@ -1,5 +1,6 @@
 """Online orders' migrations go both ways: 0001 makes the table of the tables' codes, 0002 the tables of the orders a
-table sends and their lines, 0003 who decided an order and when, and going back undoes each.
+table sends and their lines, 0003 who decided an order and when, 0004 the settings, 0005 the pickup orders, and going
+back undoes each.
 
 They run on a business's own database, cloned from the template for the test, through the migrator's alias as
 ``migrate_hubs`` runs them.
@@ -57,3 +58,21 @@ def test_0003_goes_back_and_forth(database):
     assert not decided & columns(database, "online_order_order")
     migrate(database, [("online_order", "0003_order_decision")])
     assert decided <= columns(database, "online_order_order")
+
+
+def test_0004_goes_back_and_forth(database):
+    settings = "online_order_settings"
+    assert settings in tables(database)
+    migrate(database, [("online_order", "0003_order_decision")])
+    assert settings not in tables(database)
+    migrate(database, [("online_order", "0004_settings")])
+    assert settings in tables(database)
+
+
+def test_0005_goes_back_and_forth(database):
+    pickup = {"channel", "customer_id", "pickup_at"}
+    assert pickup <= columns(database, "online_order_order")
+    migrate(database, [("online_order", "0004_settings")])
+    assert not pickup & columns(database, "online_order_order")
+    migrate(database, [("online_order", "0005_order_pickup")])
+    assert pickup <= columns(database, "online_order_order")

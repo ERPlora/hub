@@ -12,6 +12,7 @@ from ninja import Field, Schema
 from pydantic import ConfigDict, model_validator
 
 from base.allergens import AllergensOut
+from base.sensitive import CUSTOMER_CONTACT
 from base.schemas.assistant import names
 
 #: A price in the currency's minor unit, which the page writes in the business's money.
@@ -45,7 +46,12 @@ class TableCodePage(Schema):
 class PublicCodeIn(Schema):
     model_config = ConfigDict(extra="forbid")
 
-    code: str = Field(min_length=1, max_length=32, description="The code the table's QR carries.")
+    code: str | None = Field(
+        None,
+        min_length=1,
+        max_length=32,
+        description="The code the table's QR carries; none on the page to order ahead for pickup.",
+    )
 
 
 class PublicOptionsIn(PublicCodeIn):
@@ -90,8 +96,12 @@ class MenuComboOut(Schema):
 
 class PublicMenuOut(Schema):
     business_name: str = Field(description="The business's name, as erplora.com registered it; empty in a demo.")
-    table_number: str = Field(description="The table's number.")
+    table_number: str | None = Field(description="The table's number; none on the page to order ahead for pickup.")
     zone_name: str | None = Field(description="The table's zone, if it has one.")
+    ordering_open: bool = Field(
+        description="Whether the table may send orders now: false outside the opening hours when the business takes "
+        "orders only within them."
+    )
     groups: list[MenuGroupOut] = Field(description="The dishes on sale shown on the menu, by category in their order.")
     combos: list[MenuComboOut] = Field(description="The menus on sale; none while Menus and combos is off.")
 
@@ -156,8 +166,30 @@ class SendLineIn(Schema):
         return self
 
 
+class PickupIn(Schema):
+    """Who orders ahead for pickup, and when they come today."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    name: str = Field(min_length=1, max_length=100, description="The customer's name.")
+    phone: str = Field(min_length=1, max_length=30, description="The customer's phone, as they typed it.")
+    time: str = Field(
+        pattern=r"^([01][0-9]|2[0-3]):[0-5][0-9]$", description="When they pick it up today, HH:MM on the business's clock."
+    )
+
+
+WHERE = "An order names a table's code, or the pickup details without a code."
+
+
 class PublicSendIn(PublicCodeIn):
     lines: list[SendLineIn] = Field(min_length=1, max_length=MAX_LINES, description="What the table orders.")
+    pickup: PickupIn | None = Field(None, description="Without a table's code: who orders ahead for pickup, and when.")
+
+    @model_validator(mode="after")
+    def _a_table_or_pickup(self):
+        if (self.code is None) == (self.pickup is None):
+            raise ValueError(WHERE)
+        return self
 
 
 class PublicSentOut(Schema):
@@ -193,20 +225,29 @@ class WaitingLineOut(Schema):
 
 class WaitingOrderOut(Schema):
     id: UUID = Field(description="The order.")
-    table_id: UUID = Field(description="Its table, in Tables.")
+    channel: Literal["dine_in", "takeaway"] = Field(description="dine_in: a table's order; takeaway: ordered for pickup.")
+    table_id: UUID | None = Field(description="Its table, in Tables; none when ordered for pickup.")
     table: str | None = Field(
         description="The table as the floor plan names it: its number with its zone («5 (Terrace)»); none if it was "
         "deleted."
     )
     number: str | None = Field(description="The table's number; none if it was deleted.")
     zone_name: str | None = Field(description="The table's zone, if it has one.")
+    customer_name: str | None = Field(description="Who ordered it for pickup, from their card; none for a table's.")
+    customer_phone: str | None = Field(
+        description="Their phone, from their card; none for a table's.", json_schema_extra=CUSTOMER_CONTACT
+    )
+    pickup_at: datetime | None = Field(description="When it is picked up; none for a table's.")
     lines: list[WaitingLineOut] = Field(description="What it orders, in the order sent.")
     total: int = Field(description="What it comes to at the menu's prices, in cents.", json_schema_extra=MONEY)
     created_at: datetime = Field(description="When it was sent.")
 
 
 class OrderOut(WaitingOrderOut):
-    label: str = Field(description="The order as the staff names it: its table («5 (Terrace)»), or «Deleted table».")
+    label: str = Field(
+        description="The order as the staff names it: its table («5 (Terrace)»), «Deleted table», or who ordered it for "
+        "pickup."
+    )
     status: Literal["pending", "accepted", "rejected"] = Field(
         description="pending: it waits for the staff; accepted: it is in its table's check; rejected."
     )
@@ -245,6 +286,7 @@ class PublicOrderOut(Schema):
     lines: list[WaitingLineOut] = Field(description="What it orders, in the order sent.")
     total: int = Field(description="What it comes to at the menu's prices.", json_schema_extra=MONEY)
     created_at: datetime = Field(description="When it was sent.")
+    pickup_at: datetime | None = Field(description="When it is picked up; none for a table's.")
 
 
 class PublicOrdersOut(Schema):
@@ -257,4 +299,30 @@ class OrderDecidedOut(Schema):
     id: UUID = Field(description="The order.")
     status: Literal["accepted", "rejected"] = Field(
         description="accepted: it is in its table's check and the kitchen has it; rejected: nothing of it is."
+    )
+
+
+class NoIn(Schema):
+    model_config = ConfigDict(extra="forbid")
+
+
+class SettingsIn(Schema):
+    model_config = ConfigDict(extra="forbid")
+
+    auto_accept: bool | None = Field(
+        None,
+        description="Every order a table sends from its QR goes into the table's check and on to the kitchen on its "
+        "own, the first one of a table without a check too; off, that first one waits for the staff.",
+    )
+    only_when_open: bool | None = Field(
+        None, description="Tables may send orders only within the business's opening hours (Schedules)."
+    )
+
+
+class SettingsOut(Schema):
+    auto_accept: bool = Field(description="Orders go in on their own, the first one of a table without a check too.")
+    only_when_open: bool = Field(description="Tables send orders only within the business's opening hours.")
+    hours_confirmed: bool = Field(
+        description="Whether the business's usual week in Schedules is its own; false while it is the default one "
+        "nobody confirmed (Monday to Friday, 9:00 to 18:00)."
     )

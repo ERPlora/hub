@@ -2026,7 +2026,7 @@ msgstr[2] "Has llegado al límite de %(count)s apps de tu plan. Mejora el plan o
 msgid "Template"
 msgstr "Plantilla"
 
-#: base/schemas/blueprints.py base/schemas/files.py
+#: base/schemas/blueprints.py base/schemas/files.py base/schemas/support_chat.py
 msgid "File"
 msgstr "Archivo"
 
@@ -3004,3 +3004,122 @@ msgstr "Esta cuenta ya no puede entrar en este negocio."
 #: entry_views.py
 msgid "There is no entry waiting here any more: enter again."
 msgstr "Aquí ya no hay ninguna entrada pendiente: vuelve a entrar."
+
+#: base/models/support_chat.py
+msgctxt "support chat"
+msgid "person"
+msgstr "persona"
+
+#: base/models/support_chat.py
+msgctxt "support chat"
+msgid "unread answers"
+msgstr "respuestas sin leer"
+
+#: base/models/support_chat.py
+msgctxt "support chat"
+msgid "last answer"
+msgstr "última respuesta"
+
+#: base/models/support_chat.py
+msgctxt "support chat"
+msgid "answered at"
+msgstr "respondido el"
+
+#: base/models/support_chat.py
+msgctxt "support chat"
+msgid "answered by"
+msgstr "respondido por"
+
+#: base/models/support_chat.py
+msgctxt "support chat"
+msgid "beginning of the answer"
+msgstr "principio de la respuesta"
+
+#: base/models/support_chat.py
+msgctxt "support chat"
+msgid "answers told"
+msgstr "respuestas avisadas"
+
+#: base/models/support_chat.py
+msgctxt "support chat"
+msgid "unread support answers"
+msgstr "respuestas de soporte sin leer"
+
+#: base/schemas/support_chat.py
+msgid "File name"
+msgstr "Nombre del archivo"
+
+#: base/schemas/support_chat.py
+msgid "File type"
+msgstr "Tipo de archivo"
+
+#: base/schemas/support_chat.py
+msgid "Message"
+msgstr "Mensaje"
+
+#: base/schemas/support_chat.py
+msgid "Attached files"
+msgstr "Archivos adjuntos"
+
+#: base/support_chat.py
+msgid "Sign in with your erplora.com account to talk to support."
+msgstr "Entra con tu cuenta de erplora.com para hablar con soporte."
+
+#: base/support_chat.py
+#, python-format
+msgid "We could not send your message. Write to us directly at %(email)s."
+msgstr "No hemos podido enviar tu mensaje. Escríbenos directamente a %(email)s."
+
+#: base/support_chat.py
+#, python-format
+msgid "We could not open your conversation with support. Try again, or write to us at %(email)s."
+msgstr "No hemos podido abrir tu conversación con soporte. Vuelve a intentarlo o escríbenos a %(email)s."
+
+#: base/support_chat.py
+msgid "That file is no longer in the conversation."
+msgstr "Ese archivo ya no está en la conversación."
+
+#: base/services/support_chat.py
+msgid "A file did not arrive whole. Attach it again."
+msgstr "Un archivo no ha llegado entero. Vuelve a adjuntarlo."
+
+#: base/services/support_chat.py
+#, python-format
+msgid "The files of a message may weigh %(mb)s MB at most in all."
+msgstr "Los archivos de un mensaje pueden pesar %(mb)s MB como máximo entre todos."
+
+#: base/services/support_chat.py
+msgid "Write a message or attach a file."
+msgstr "Escribe un mensaje o adjunta un archivo."
+
+#: base/services/support_chat.py
+msgid "Nobody in this business has that account."
+msgstr "Nadie de este negocio tiene esa cuenta."
+
+#: base/bell.py
+msgid "Answers from support"
+msgstr "Respuestas de soporte"
+
+#: base/bell.py
+#, python-format
+msgid "%(count)d new answer from support"
+msgid_plural "%(count)d new answers from support"
+msgstr[0] "%(count)d respuesta nueva de soporte"
+msgstr[1] "%(count)d respuestas nuevas de soporte"
+msgstr[2] "%(count)d respuestas nuevas de soporte"
+
+#: base/bell.py
+msgid "ERPlora’s support team has answered you. The answer has reached your email too."
+msgstr "El equipo de soporte de ERPlora te ha respondido. La respuesta te ha llegado también al correo."
+
+#: base/bell.py
+msgid "Read the answer"
+msgstr "Leer la respuesta"
+
+#: base/home/device_notices.py
+msgid "Support · {author_name}"
+msgstr "Soporte · {author_name}"
+
+#: base/home/device_notices.py
+msgid "Support has answered you"
+msgstr "Soporte te ha respondido"

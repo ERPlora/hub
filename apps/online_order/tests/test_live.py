@@ -19,3 +19,11 @@ def test_the_list_follows_its_codes_and_the_tables():
         "table.zone.updated",
         "table.zone.deleted",
     ]
+
+
+def test_the_settings_follow_their_own_changes_and_the_week_of_schedules():
+    assert live_registry.subscribable["online_order.settings.get"] == [
+        events.SETTINGS_UPDATED,
+        "schedule.week.updated",
+        "schedule.settings.updated",
+    ]

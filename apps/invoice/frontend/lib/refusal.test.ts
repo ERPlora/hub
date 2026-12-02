@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { ApiError } from '@erplora/ui/sdk';
 import { describe, expect, it } from 'vitest';
 
-import { refusal } from './refusal';
+import { invalidMarks, refusal } from './refusal';
 
 const FALLBACK = 'Could not mark it as paid.';
 
@@ -69,3 +69,11 @@ describe('one refusal helper in the app', () => {
     expect(defining).toEqual(['/lib/refusal.ts']);
   });
 });
+
+describe('invalidMarks', () => {
+  it('marks a field invalid and touched while it has a refusal, so Ionic paints the message under it', () => {
+    expect(invalidMarks('Too long.')).toEqual({ 'ion-invalid': true, 'ion-touched': true });
+    expect(invalidMarks(undefined)).toEqual({ 'ion-invalid': false, 'ion-touched': false });
+  });
+});
+

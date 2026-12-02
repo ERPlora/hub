@@ -28,9 +28,9 @@ export interface TableCodePage {
   offset: number;
 }
 
-/** The table's page names its table by the code its QR carries. */
+/** The table's page names its table by the code its QR carries; none on the page to order ahead for pickup. */
 export interface PublicCodeIn {
-  code: string;
+  code?: string;
 }
 
 export interface PublicOptionsIn extends PublicCodeIn {
@@ -82,8 +82,11 @@ export interface MenuComboOut {
 
 export interface PublicMenuOut {
   business_name: string;
-  table_number: string;
+  /** None on the page to order ahead for pickup. */
+  table_number: string | null;
   zone_name: string | null;
+  /** False outside the opening hours when the business takes orders only within them. */
+  ordering_open: boolean;
   groups: MenuGroupOut[];
   combos: MenuComboOut[];
 }
@@ -113,8 +116,17 @@ export interface SendLineIn {
   notes: string;
 }
 
+/** Who orders ahead for pickup, and when they come today (`HH:MM`, on the business's clock). */
+export interface PickupIn {
+  name: string;
+  phone: string;
+  time: string;
+}
+
+/** A table's code, or the pickup details without a code. */
 export interface PublicSendIn extends PublicCodeIn {
   lines: SendLineIn[];
+  pickup?: PickupIn;
 }
 
 export interface PublicSentOut {
@@ -136,6 +148,8 @@ export interface PublicOrderOut {
   lines: WaitingLineOut[];
   total: number;
   created_at: string;
+  /** When it is picked up; none for a table's. */
+  pickup_at: string | null;
 }
 
 /** Those of the ids that are the code's table's, newest first. */
@@ -163,10 +177,16 @@ export interface WaitingLineOut {
 /** An order a table sent that waits for the staff; its table is none once deleted. */
 export interface WaitingOrderOut {
   id: string;
-  table_id: string;
+  /** `takeaway`: ordered ahead for pickup, with no table. */
+  channel: 'dine_in' | 'takeaway';
+  table_id: string | null;
   table: string | null;
   number: string | null;
   zone_name: string | null;
+  /** Who ordered it for pickup, from their card in Customers; none for a table's. */
+  customer_name: string | null;
+  customer_phone: string | null;
+  pickup_at: string | null;
   lines: WaitingLineOut[];
   total: number;
   created_at: string;
@@ -185,6 +205,16 @@ export interface OrderDecidedOut {
   status: string;
 }
 
+/** «Accept orders automatically» and «Order only within opening hours», with whether the week of Schedules is the
+ *  business's own. */
+export interface SettingsOut {
+  auto_accept: boolean;
+  only_when_open: boolean;
+  hours_confirmed: boolean;
+}
+
+export type SettingsIn = Partial<Pick<SettingsOut, 'auto_accept' | 'only_when_open'>>;
+
 declare module '@erplora/ui/sdk' {
   interface Operations {
     'online_order.qr_code.list': { input: TableCodeListIn; output: TableCodePage };
@@ -197,5 +227,7 @@ declare module '@erplora/ui/sdk' {
     'online_order.order.count_pending': { input: Record<string, never>; output: { count: number } };
     'online_order.order.accept': { input: OrderRefIn; output: OrderDecidedOut };
     'online_order.order.reject': { input: OrderRefIn; output: OrderDecidedOut };
+    'online_order.settings.get': { input: Record<string, never>; output: SettingsOut };
+    'online_order.settings.update': { input: SettingsIn; output: SettingsOut };
   }
 }

@@ -9,6 +9,7 @@ PERMISSIONS = [
     "online_order.change_qr_code",
     "online_order.view_order",
     "online_order.change_order",
+    "online_order.manage_settings",
     "online_order.public",
 ]
 #: Whoever serves the tables sees their orders and accepts or rejects them.
@@ -22,13 +23,14 @@ def online_order():
     return apps.get_app_config("online_order")
 
 
-def test_online_order_is_a_restaurant_module_that_requires_tables_inventory_and_sales():
+def test_online_order_is_a_restaurant_module_that_requires_tables_customers_inventory_sales_and_schedules():
     config = online_order()
     assert isinstance(config, LiveAppConfig)
     assert (config.name, config.label, config.kind) == ("apps.online_order", "online_order", "app")
     assert config in module_configs()
-    # It reads Tables' operations and the menu by Inventory's, and puts an order into the table's check of Sales.
-    assert config.requires == ["table", "inventory", "sale"]
+    # It reads Tables' operations and the menu by Inventory's, puts an order into the table's check of Sales, asks
+    # Schedules whether the business is open and finds or creates in Customers who orders ahead for pickup.
+    assert config.requires == ["table", "customer", "inventory", "sale", "schedule"]
     assert config.category is Category.RESTAURANT
     # Never turned on by a template (a vertical lists only what every hub of it turns on).
     assert config.verticals == []
@@ -37,10 +39,11 @@ def test_online_order_is_a_restaurant_module_that_requires_tables_inventory_and_
     assert config.listed is False
     assert 0 < len(str(config.summary)) <= 120
     assert str(config.description)
-    # The tables' QR codes, and the orders waiting, each for whoever may see them.
+    # The tables' QR codes, the orders waiting and the settings, each for whoever may see them.
     assert [(nav.id, str(nav.label), nav.icon, nav.path, nav.permission) for nav in config.navigation] == [
         ("qr_codes", "QR codes", "ion:qr-code-outline", "/online_order/qr-codes", "online_order.view_qr_code"),
         ("orders", "Orders", "ion:receipt-outline", "/online_order/orders", "online_order.view_order"),
+        ("settings", "Settings", "ion:settings-outline", "/online_order/settings", "online_order.manage_settings"),
     ]
 
 
@@ -68,6 +71,8 @@ def test_the_operations_of_the_app():
         "online_order.order.count_pending": ("query", "online_order.view_order"),
         "online_order.order.accept": ("command", "online_order.change_order"),
         "online_order.order.reject": ("command", "online_order.change_order"),
+        "online_order.settings.get": ("query", "online_order.manage_settings"),
+        "online_order.settings.update": ("command", "online_order.manage_settings"),
     }
     # Both are assistant tools; regenerating cannot be undone, so its card asks to type the confirmation.
     assert operations["online_order.qr_code.list"].ai_spec().risk == "normal"
@@ -80,6 +85,8 @@ def test_the_operations_of_the_app():
         "normal"
     ] * 3
     assert not any(operations[f"online_order.order.{name}"].ai for name in ("count_pending", "get"))
+    # Whoever runs the business reads and changes the settings with the assistant too.
+    assert [operations[f"online_order.settings.{name}"].ai_spec().risk for name in ("get", "update")] == ["normal"] * 2
 
 
 def test_its_table_page_is_served_by_base_s_public_door():

@@ -6,7 +6,7 @@ sustituye a un tique (F3) y la rectificativa (R1–R5) de cada devolución, anul
 entre Ventas y VeriFactu en la cadena fiscal española: aquí nace el número de serie que luego viaja a la AEAT.
 Sirve igual al restaurante y a la peluquería.
 
-- **Estado**: completa (2026-10-31): sus 24 flujos están `hecho`; lo que no entra, con su issue, en «Qué queda
+- **Estado**: completa: sus 34 flujos están `hecho`; lo que no entra, con su issue, en «Qué queda
   fuera».
 - **Especificación**: [`WORKBOOK.md`](WORKBOOK.md) (en inglés, [`WORKBOOK.en.md`](WORKBOOK.en.md), hasta
   «Para quien lo mantiene»). Lo que se cambie de la app se cambia antes allí.
@@ -38,10 +38,10 @@ Sirve igual al restaurante y a la peluquería.
   abierto. Cada línea trae su descuento (`discount_cents`, sin IVA; `net_cents` ya descontado): la factura
   guarda el precio del plan y el descuento aparte, y un mes gratis de un código promocional es una factura de
   0 € que se emite y se registra como cualquier otra.
-- **Presupuestos** (F28–F32, por ahora por la API y el asistente): un documento que no es fiscal, con su numeración
-  propia por año (`PRE-<año>-<n>` de entrada, prefijo y formato configurables, `UPDATE … RETURNING`) aparte de las
-  series de factura; pendiente, aceptado, rechazado o facturado, y caducado cuando pasa su validez sin respuesta. No
-  entra en VeriFactu.
+- **Presupuestos** (F28–F35): un documento que no es fiscal, con su numeración propia por año (`PRE-<año>-<n>` de
+  entrada, prefijo y formato configurables, `UPDATE … RETURNING`) aparte de las series de factura; pendiente, aceptado,
+  rechazado o facturado, y caducado cuando pasa su validez sin respuesta. Su lista y su ficha, desde la que se descarga
+  en PDF, se envía por correo y, aceptado, se convierte en factura (que se abre al emitirla). No entra en VeriFactu.
 
 ## Ficha
 
@@ -52,11 +52,11 @@ Sirve igual al restaurante y a la peluquería.
 | `requires` | `["tax", "sale", "customer"]` |
 | Usa de otras apps | la venta, sus líneas, devoluciones y anulación (filas de Ventas) y `sale.sale.record_invoice`; la regla fiscal congelada y `resolve_tax`/`tax_kind_of` de Impuestos; la ficha del cliente de Clientes; la moneda del negocio (`base.business.get`); por nombre y sin requisito, `printing.job.create` y `verifactu.record.by_invoice` |
 | Quién la lee | VeriFactu (el aviso `invoice.invoice.issued` y la factura; `invoice.invoice.create` para su factura de prueba), Ventas (emite dentro de su cobro, anulación y devolución), Ventas e Impresión (`invoice.issuer.get`), la plataforma (los dos pasos del Inicio) |
-| Pantallas | `/invoice/invoices` (y la ficha `/invoice/invoices/<id>`), `/invoice/series` y `/invoice/issuer` |
+| Pantallas | `/invoice/invoices` (y la ficha `/invoice/invoices/<id>`), `/invoice/quotes` (y la ficha `/invoice/quotes/<id>`), `/invoice/series` y `/invoice/issuer` |
 | Inicio | los pasos «Los datos de tu negocio» (`invoice.issuer.get`, `required=True`) y «Tu numeración de facturas» (`invoice.numbering.status`, recomendado) |
-| Operaciones | 24 consultas (`queries/`) y 25 acciones (`services/`), todas con `ai=`; 38 con ruta en `/api/invoice/…` (`invoice.issuer.sync`, las cuatro del hub de plataforma y las cuatro de la entrega de los correos no tienen ruta: solo el sistema; las dos de la página pública del tique, `invoice.public.ticket` e `invoice.public.substitute`, tampoco: se llaman por la puerta pública de `base`, sin sesión) |
-| Eventos | 14, `invoice.invoice.{issued,rectified,paid}`, `invoice.series.{created,updated}`, `invoice.issuer.updated`, `invoice.email.{requested,sent,failed}`, `invoice.quote.{created,updated,accepted,rejected}` e `invoice.quote_numbering.updated` (`events.py`); reacciona a `sale.sale.completed`, `sale.sale.refunded` y `sale.sale.voided` |
-| Migraciones | `0001_initial` … `0012_quotes` |
+| Operaciones | 26 consultas (`queries/`) y 27 acciones (`services/`), todas con `ai=`; 42 con ruta en `/api/invoice/…` (`invoice.issuer.sync`, las cuatro del hub de plataforma y las cuatro de la entrega de los correos no tienen ruta: solo el sistema; las dos de la página pública del tique, `invoice.public.ticket` e `invoice.public.substitute`, tampoco: se llaman por la puerta pública de `base`, sin sesión) |
+| Eventos | 18, `invoice.invoice.{issued,rectified,paid}`, `invoice.series.{created,updated}`, `invoice.issuer.updated`, `invoice.email.{requested,sent,failed}`, `invoice.quote.{created,updated,accepted,rejected,invoiced}`, `invoice.quote_email.{requested,sent,failed}` e `invoice.quote_numbering.updated` (`events.py`); reacciona a `sale.sale.completed`, `sale.sale.refunded` y `sale.sale.voided` |
+| Migraciones | `0001_initial` … `0013_quote_links` |
 | Admin | Django admin en `hubs.erplora.com`: series y emisor editables; facturas y líneas en solo lectura, sin alta ni borrado (solo las notas) |
 
 Las decisiones de diseño (el número se gasta al cobrar, el libro de números es la propia factura, la factura de
@@ -85,6 +85,6 @@ CI=1 pnpm e2e tests/e2e/invoice-sale.spec.ts tests/e2e/invoice-manual.spec.ts te
 - **hub#501** — El emisor de Facturación no se rellena con los datos fiscales de la cuenta de ERPlora;
   choca con «Dos identidades» de PLAN-SAAS (los datos fiscales del negocio viven en el Hub): contradicción señalada,
   sin elegir.
-- Lo que no hace a propósito (enviar a la AEAT, cobrar, presupuestos, recordatorios de impago, el libro registro para la
+- Lo que no hace a propósito (enviar a la AEAT, cobrar, recordatorios de impago, el libro registro para la
   gestoría…): «Lo que NO hace, a propósito» del WORKBOOK.
 - Los iconos y las piezas compartidas de [`UI-REQUESTS.md`](UI-REQUESTS.md).

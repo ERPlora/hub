@@ -24,15 +24,27 @@ class TableCode(UUIDModel):
 
 class Order(UUIDModel):
     """What a table's customer sends from their phone: it goes into the table's open check, or waits as pending until
-    somebody of the staff accepts or rejects it."""
+    somebody of the staff accepts or rejects it. Ordered ahead for pickup, it has no table: the customer's card and the
+    pickup time instead, and it always waits."""
 
     class Status(models.TextChoices):
         PENDING = "pending", _("Pending")
         ACCEPTED = "accepted", _("Accepted")
         REJECTED = "rejected", _("Rejected")
 
+    class Channel(models.TextChoices):
+        # The values of the kitchen's order types.
+        DINE_IN = "dine_in", _("At the table")
+        TAKEAWAY = "takeaway", _("For pickup")
+
+    channel = models.CharField(
+        _("for"), max_length=10, choices=Channel.choices, default=Channel.DINE_IN, db_default=Channel.DINE_IN
+    )
     # The table whose QR it was sent from, by its id in Tables.
-    table_id = models.UUIDField(_("table"))
+    table_id = models.UUIDField(_("table"), null=True, blank=True)
+    # The customer's card in Customers, by its id: their name and phone are read from it, never copied.
+    customer_id = models.UUIDField(_("customer"), null=True, blank=True)
+    pickup_at = models.DateTimeField(_("pickup at"), null=True, blank=True)
     status = models.CharField(_("status"), max_length=10, choices=Status.choices, default=Status.PENDING)
     # In the currency's minor unit, as the server priced it.
     total = models.PositiveIntegerField(_("total"))
@@ -45,6 +57,13 @@ class Order(UUIDModel):
         verbose_name = _("online order")
         verbose_name_plural = _("online orders")
         ordering = ["created_at", "id"]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(channel="dine_in", table_id__isnull=False)
+                | models.Q(channel="takeaway", table_id__isnull=True, customer_id__isnull=False, pickup_at__isnull=False),
+                name="online_order_order_table_or_pickup",
+            ),
+        ]
 
 
 class OrderLine(UUIDModel):
@@ -73,3 +92,18 @@ class OrderLine(UUIDModel):
                 name="online_order_line_dish_or_set_menu",
             ),
         ]
+
+
+class Settings(UUIDModel):
+    """The settings of Online orders: one row at most; without it, the factory values apply."""
+
+    singleton = models.BooleanField(_("single row"), default=True, editable=False)
+    auto_accept = models.BooleanField(_("accept orders automatically"), default=False)
+    only_when_open = models.BooleanField(_("order only within opening hours"), default=False)
+    updated_at = models.DateTimeField(_("updated at"), auto_now=True)
+    updated_by = models.CharField(_("updated by"), max_length=64, blank=True)
+
+    class Meta:
+        verbose_name = _("online order settings")
+        verbose_name_plural = _("online order settings")
+        constraints = [models.UniqueConstraint(fields=["singleton"], name="online_order_settings_single_row")]

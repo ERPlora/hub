@@ -2,7 +2,7 @@
 // The open invoice (INVOICE-F17, F18, F19, F05, F08; the old detail of `erp-invoice-list`, now its own page
 // with Back to the list): «Invoice <number>» with its status, «Print / PDF» and «Back»; the warning of a full
 // invoice without the customer's tax ID; Type, Series, Issue date (and Operation date when it differs),
-// Customer, Customer tax ID, Address, Issuer, Source, Sale, Rectifies / Replaces / Replaced by / Rectifying
+// Customer, Customer tax ID, Address, Issuer, Source, Sale, Quote, Rectifies / Replaces / Replaced by / Rectifying
 // invoices (each opens), Paid on and Notes (a rectifying invoice's note says what it rectifies and why, in
 // the reader's language); the lines, the breakdown and the totals; «Mark as paid», «Rectify» and «Full
 // invoice» where they apply and for whoever may, a refusal said right above them. «Download PDF» saves the
@@ -16,7 +16,7 @@
 // does not require VeriFactu): the «VeriFactu receipt» card under the invoice and the record's QR on the screen's
 // paper, which waits for it and is never printed without it (a record it cannot read prints nothing). It follows
 // `invoice.invoice.get` live: a payment or a rectification made elsewhere shows by itself.
-import { formatDateTime, InlineFeedback, StatusPill } from '@erplora/ui/components';
+import { formatDateTime, InlineFeedback } from '@erplora/ui/components';
 import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, toastError, toastSuccess, useSession } from '@erplora/ui/shell';
 import { IonButton, IonSpinner } from '@ionic/vue';
@@ -25,9 +25,10 @@ import { useRouter } from 'vue-router';
 
 import FiscalRecordFollower, { type FiscalRecordState } from '../../../sale/frontend/components/document/FiscalRecordFollower.vue';
 import ExportButton from '../../../../base/frontend/components/ExportButton.vue';
-import { base64ToBlob } from '../../../../base/frontend/lib/data';
 import { printRefusal, withReason } from '../../../../base/frontend/lib/print-paper';
 import { printPaper } from '../../../sale/frontend/lib/print';
+import DocumentFacts, { type DocumentFact } from '../components/DocumentFacts.vue';
+import DocumentSheet from '../components/DocumentSheet.vue';
 import InvoiceLinesTable from '../components/InvoiceLinesTable.vue';
 import InvoicePaper from '../components/InvoicePaper.vue';
 import InvoiceTotals from '../components/InvoiceTotals.vue';
@@ -36,13 +37,13 @@ import RectifyModal from '../components/RectifyModal.vue';
 import SendEmailModal from '../components/SendEmailModal.vue';
 import SubstituteModal from '../components/SubstituteModal.vue';
 import VerifactuReceipt from '../components/VerifactuReceipt.vue';
+import { useDocumentEmails } from '../composables/useDocumentEmails';
 import { useMarkPaid } from '../composables/useMarkPaid';
 import { useLocale, useT } from '../composables/useT';
-import { emailLine, lastFailure } from '../lib/emails';
+import { downloadable } from '../lib/files';
 import { formatDate, moneyOf } from '../lib/format';
 import { documentNote, missingTaxId, shownStatus, statusTone } from '../lib/invoice';
 import type { InvoiceLinkOut, InvoiceOut } from '../operations/invoices';
-import '../operations/emails';
 
 const props = defineProps<{ id: string }>();
 
@@ -98,24 +99,23 @@ const fields = computed(() => {
   return rows;
 });
 
+const toInvoices = (items: readonly InvoiceLinkOut[]) => items.map((item) => ({ ...item, to: `/invoice/invoices/${item.id}` }));
+
+/** The documents it is linked with, each opening its own page. */
 const links = computed(() => {
   const doc = invoice.value;
   if (!doc) return [];
-  const out: { key: string; label: string; items: InvoiceLinkOut[] }[] = [];
-  if (doc.rectifies) out.push({ key: 'rectifies', label: t('invoice.detail.fields.rectifies'), items: [doc.rectifies] });
-  if (doc.substitutes) out.push({ key: 'substitutes', label: t('invoice.detail.fields.substitutes'), items: [doc.substitutes] });
-  if (doc.substituted_by) out.push({ key: 'substituted-by', label: t('invoice.detail.fields.substitutedBy'), items: [doc.substituted_by] });
-  if (doc.rectifications.length) out.push({ key: 'rectifications', label: t('invoice.detail.fields.rectifications'), items: doc.rectifications });
+  const out: DocumentFact[] = [];
+  if (doc.quote) out.push({ key: 'quote', label: t('invoice.detail.fields.quote'), links: [{ ...doc.quote, to: `/invoice/quotes/${doc.quote.id}` }] });
+  if (doc.rectifies) out.push({ key: 'rectifies', label: t('invoice.detail.fields.rectifies'), links: toInvoices([doc.rectifies]) });
+  if (doc.substitutes) out.push({ key: 'substitutes', label: t('invoice.detail.fields.substitutes'), links: toInvoices([doc.substitutes]) });
+  if (doc.substituted_by) out.push({ key: 'substituted-by', label: t('invoice.detail.fields.substitutedBy'), links: toInvoices([doc.substituted_by]) });
+  if (doc.rectifications.length) out.push({ key: 'rectifications', label: t('invoice.detail.fields.rectifications'), links: toInvoices(doc.rectifications) });
   return out;
 });
 
-const { data: mail } = useLive('invoice.email.list', () => ({ invoice_id: props.id }));
-const emails = computed(() => mail.value?.emails ?? []);
-const emailed = computed(() =>
-  emails.value.map((email) => ({ id: email.id, text: emailLine(email, t, (moment) => formatDateTime(moment, locale.value)) })),
-);
-/** The last email, when it did not leave: it stays said until another leaves. */
-const unsent = computed(() => lastFailure(emails.value));
+/** Its emails; the last one, when it did not leave, stays said until another leaves. */
+const { proposed, fact: emailed, unsent } = useDocumentEmails('invoice', () => props.id);
 
 const note = computed(() => (invoice.value ? documentNote(invoice.value, t) : ''));
 
@@ -135,10 +135,6 @@ const record = computed(() => (recordOf.value ? (fiscal.value.record ?? null) : 
 const waitingRecord = computed(() => !!recordOf.value && fiscal.value.record === undefined && !fiscal.value.error);
 /** A document of a sale, a refund or a void: its original was the till's paper. */
 const duplicate = computed(() => ['sale', 'refund', 'void'].includes(invoice.value?.source_type ?? ''));
-
-function go(link: InvoiceLinkOut): void {
-  void router.push(`/invoice/invoices/${link.id}`);
-}
 
 // ── Actions ──────────────────────────────────────────────────────────────────────────────────────
 const paid = useMarkPaid();
@@ -186,8 +182,7 @@ async function queued(): Promise<boolean> {
 
 /** The PDF of its A4, as the server prints it (INVOICE-F25). */
 async function pdfFile(): Promise<{ filename: string; blob: Blob }> {
-  const file = await client.api.call('invoice.invoice.pdf', { invoice_id: props.id, duplicate: duplicate.value });
-  return { filename: file.filename, blob: base64ToBlob(file.content_base64, file.content_type) };
+  return downloadable(await client.api.call('invoice.invoice.pdf', { invoice_id: props.id, duplicate: duplicate.value }));
 }
 
 function onSubstituted(full: InvoiceOut): void {
@@ -228,18 +223,13 @@ function onSubstituted(full: InvoiceOut): void {
     </div>
 
     <template v-if="invoice">
-      <header class="invoice-detail__header">
-        <div class="invoice-detail__title">
-          <h2 data-testid="invoice-detail-title">
-            {{ $t('invoice.detail.title', { number: invoice.number }) }}
-          </h2>
-          <StatusPill
-            data-testid="invoice-detail-status"
-            :tone="statusTone(shownStatus(invoice))"
-            :label="$t(`invoice.status.${shownStatus(invoice)}`)"
-          />
-        </div>
-        <div class="invoice-detail__header-actions">
+      <DocumentSheet
+        testid="invoice-detail"
+        :title="$t('invoice.detail.title', { number: invoice.number })"
+        :status="$t(`invoice.status.${shownStatus(invoice)}`)"
+        :tone="statusTone(shownStatus(invoice))"
+      >
+        <template #actions>
           <ion-button
             :disabled="sending || waitingRecord"
             data-testid="invoice-detail-print"
@@ -281,53 +271,30 @@ function onSubstituted(full: InvoiceOut): void {
           >
             ← {{ $t('invoice.back') }}
           </ion-button>
-        </div>
-      </header>
+        </template>
 
-      <InlineFeedback
-        v-if="missingTaxId(invoice)"
-        tone="warning"
-        data-testid="invoice-missing-tax-id"
-      >
-        {{ $t('invoice.detail.missingTaxId') }}
-      </InlineFeedback>
-
-      <InlineFeedback
-        v-if="unsent"
-        tone="danger"
-        data-testid="invoice-detail-email-failed"
-        :heading="$t('invoice.email.unsent')"
-      >
-        {{ unsent.reason }}
-      </InlineFeedback>
-
-      <section class="invoice-detail__card">
-        <dl class="invoice-detail__grid">
-          <div
-            v-for="field in fields"
-            :key="field.key"
+        <template #notices>
+          <InlineFeedback
+            v-if="missingTaxId(invoice)"
+            tone="warning"
+            data-testid="invoice-missing-tax-id"
           >
-            <dt>{{ field.label }}</dt>
-            <dd :data-testid="`invoice-detail-${field.key}`">
-              {{ field.value }}
-            </dd>
-          </div>
-          <div
-            v-for="link in links"
-            :key="link.key"
+            {{ $t('invoice.detail.missingTaxId') }}
+          </InlineFeedback>
+          <InlineFeedback
+            v-if="unsent"
+            tone="danger"
+            data-testid="invoice-detail-email-failed"
+            :heading="$t('invoice.email.unsent')"
           >
-            <dt>{{ link.label }}</dt>
-            <dd :data-testid="`invoice-detail-${link.key}`">
-              <a
-                v-for="item in link.items"
-                :key="item.id"
-                class="invoice-detail__link"
-                href="#"
-                :data-testid="`invoice-detail-${link.key}-link`"
-                @click.prevent="go(item)"
-              >{{ item.number }}</a>
-            </dd>
-          </div>
+            {{ unsent.reason }}
+          </InlineFeedback>
+        </template>
+
+        <DocumentFacts
+          testid="invoice-detail"
+          :fields="[...fields, ...links]"
+        >
           <div v-if="invoice.paid_at">
             <dt>{{ $t('invoice.detail.fields.paidAt') }}</dt>
             <dd data-testid="invoice-detail-paid-at">
@@ -340,22 +307,12 @@ function onSubstituted(full: InvoiceOut): void {
               {{ note }}
             </dd>
           </div>
-        </dl>
-        <dl
-          v-if="emailed.length"
-          class="invoice-detail__grid"
-        >
-          <div>
-            <dt>{{ $t('invoice.detail.fields.emailed') }}</dt>
-            <dd
-              v-for="line in emailed"
-              :key="line.id"
-              data-testid="invoice-detail-emailed"
-            >
-              {{ line.text }}
-            </dd>
-          </div>
-        </dl>
+        </DocumentFacts>
+        <DocumentFacts
+          v-if="emailed"
+          testid="invoice-detail"
+          :fields="[emailed]"
+        />
         <InvoiceLinesTable
           :lines="invoice.lines"
           :taxes="invoice.tax_breakdown.map((entry) => entry.tax)"
@@ -369,7 +326,8 @@ function onSubstituted(full: InvoiceOut): void {
         >
           {{ paid.refused.value }}
         </InlineFeedback>
-        <div class="invoice-detail__actions">
+
+        <template #footer>
           <ion-button
             v-if="canAdd && invoice.can_mark_paid"
             color="success"
@@ -396,8 +354,8 @@ function onSubstituted(full: InvoiceOut): void {
           >
             {{ $t('invoice.detail.actions.substitute') }}
           </ion-button>
-        </div>
-      </section>
+        </template>
+      </DocumentSheet>
 
       <VerifactuReceipt
         v-if="record"
@@ -425,8 +383,8 @@ function onSubstituted(full: InvoiceOut): void {
     <SendEmailModal
       v-if="canAdd"
       v-model:open="emailOpen"
-      :invoice="invoice ?? null"
-      :proposed="mail?.customer_email ?? ''"
+      :document="invoice ?? null"
+      :proposed="proposed"
     />
     <SubstituteModal
       v-if="canAdd"
@@ -436,78 +394,3 @@ function onSubstituted(full: InvoiceOut): void {
     />
   </AppPage>
 </template>
-
-<style scoped>
-/* The header wraps: on a phone the buttons drop below instead of breaking the number or the status. */
-.invoice-detail__header {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  align-items: center;
-  margin-bottom: 0.75rem;
-}
-.invoice-detail__title {
-  display: flex;
-  flex-wrap: wrap;
-  flex: 1 1 auto;
-  min-width: 0;
-  gap: 0.5rem;
-  align-items: center;
-}
-.invoice-detail__title h2 {
-  margin: 0;
-  font-size: 1.15rem;
-}
-.invoice-detail__header-actions {
-  display: flex;
-  flex-wrap: wrap;
-  flex: 0 1 auto;
-  gap: 0.5rem;
-  align-items: center;
-  justify-content: flex-end;
-  margin-inline-start: auto;
-}
-.invoice-detail__header-actions ion-button,
-.invoice-detail__actions ion-button {
-  min-height: 44px;
-  white-space: nowrap;
-}
-.invoice-detail__card {
-  border: 1px solid var(--ion-border-color, #e7e2d6);
-  border-radius: var(--ep-radius-sm, 10px);
-  padding: 1rem;
-  margin: 0.75rem 0 1rem;
-  background: var(--ion-card-background, #fffdf7);
-}
-.invoice-detail__grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-  gap: 0.35rem 0.75rem;
-  margin: 0.5rem 0;
-}
-.invoice-detail__grid dt {
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: var(--ion-color-medium, #8a8577);
-  margin: 0;
-}
-.invoice-detail__grid dd {
-  margin: 0 0 0.4rem;
-  font-weight: 500;
-  word-break: break-word;
-}
-.invoice-detail__link {
-  display: inline-block;
-  margin-inline-end: 0.5rem;
-  color: var(--ion-color-primary, #3880ff);
-  font-weight: 600;
-  text-decoration: none;
-}
-.invoice-detail__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.6rem;
-}
-</style>

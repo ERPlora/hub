@@ -66,6 +66,10 @@ ROUTES = {
     ("POST", "/invoice/quotes/update", "invoice.quote.update"),
     ("POST", "/invoice/quotes/accept", "invoice.quote.accept"),
     ("POST", "/invoice/quotes/reject", "invoice.quote.reject"),
+    ("POST", "/invoice/quotes/convert", "invoice.quote.convert"),
+    ("GET", "/invoice/quotes/pdf", "invoice.quote.pdf"),
+    ("GET", "/invoice/quote_emails", "invoice.quote_email.list"),
+    ("POST", "/invoice/quote_emails/send", "invoice.quote_email.send"),
     ("GET", "/invoice/quote_numbering", "invoice.quote_numbering.get"),
     ("POST", "/invoice/quote_numbering", "invoice.quote_numbering.update"),
 }
@@ -250,6 +254,27 @@ def test_a_quote_is_made_read_and_answered_by_the_api_and_a_late_change_is_refus
     }
     numbering = post(employee_client, "/invoice/quote_numbering", {"prefix": "OF"})
     assert numbering.status_code == 403
+
+
+@HUB_DB
+def test_an_accepted_quote_is_downloaded_and_converted_by_the_api_and_a_second_time_is_refused_in_spanish(
+    employee_client, issuer
+):
+    number = post(employee_client, "/invoice/quotes", {"customer_name": "Reformas Lema", "lines": [LINE]}).json()["number"]
+    pdf = get(employee_client, "/invoice/quotes/pdf", number=number).json()
+    assert (pdf["filename"], pdf["content_type"]) == (f"{number}.pdf", "application/pdf")
+    post(employee_client, "/invoice/quotes/accept", {"number": number})
+    customer = {k: RECIPIENT[k] for k in ("customer_tax_id", "customer_address")}
+    converted = post(employee_client, "/invoice/quotes/convert", {"number": number, **customer})
+    assert (converted.status_code, converted.json()["status"]) == (200, "invoiced")
+    invoice = get(employee_client, "/invoice/invoices/detail", number=converted.json()["invoice"]["number"]).json()
+    assert (invoice["quote"]["number"], invoice["total_amount"]) == (number, 12100)
+    again = post(employee_client, "/invoice/quotes/convert", {"number": number, **customer}, HTTP_ACCEPT_LANGUAGE="es")
+    assert again.status_code == 409
+    assert again.json()["error"] == {
+        "code": "invoice.quote_not_accepted",
+        "message": "Solo se convierte en factura un presupuesto aceptado. No se ha emitido nada.",
+    }
 
 
 @HUB_DB

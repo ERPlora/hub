@@ -333,8 +333,7 @@ describe('InvoicesPage: the states of the screen', () => {
 
   it('on an error the table says so with Retry', async () => {
     const s = await setup();
-    s.call.push(errorFrame(s.subId(OP), 'invoice.boom'));
-    await flush();
+    await s.fail(OP);
     expect(s.prop('error')).toBe('msg invoice.boom');
     const reconnect = vi.spyOn(s.client.stream, 'reconnect');
     await s.find('invoice-list-retry').trigger('click');

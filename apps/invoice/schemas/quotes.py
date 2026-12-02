@@ -20,12 +20,14 @@ from apps.invoice.schemas.fields import (
     SEARCH,
     Direction,
     DocumentAmountsOut,
+    DocumentLinkOut,
     Page,
     PageIn,
     _blank_to_none,
     _refused,
     _text,
 )
+from apps.invoice.schemas.invoices import ManualTermsIn
 from base.schemas.assistant import IN_OWN_WORDS, names
 
 NAME_REQUIRED = _("Enter the customer's name or choose their card.")
@@ -106,6 +108,11 @@ class QuoteCreateIn(QuoteCustomerIn):
 class QuoteUpdateIn(QuoteRefIn, QuoteCustomerIn):
     """What changes of a pending quote: only what is sent."""
 
+    customer_id: UUID | Literal[""] | None = Field(
+        None,
+        description=CUSTOMER_ID + " An empty text unlinks the card it has and keeps its name; leave it out to keep it.",
+        json_schema_extra=A_CUSTOMER,
+    )
     customer_name: _text(NAME_MAX_LENGTH, min_length=1) | None = Field(
         None, description="Customer's name or company name.", json_schema_extra=IN_OWN_WORDS
     )
@@ -125,6 +132,18 @@ class QuoteUpdateIn(QuoteRefIn, QuoteCustomerIn):
 
 class QuoteDecisionIn(QuoteRefIn):
     """A pending quote the customer answered."""
+
+
+class QuoteConvertIn(QuoteRefIn, ManualTermsIn):
+    """An accepted quote and what its invoice needs that the quote does not say; the customer, the lines and the notes
+    are the quote's unless the customer is sent."""
+
+    customer_id: UUID | Literal[""] | None = Field(
+        None,
+        description=CUSTOMER_ID + " An empty text issues it without any card, to the customer written (the quote's name "
+        "if none); leave it out to issue it to the quote's card.",
+        json_schema_extra=A_CUSTOMER,
+    )
 
 
 class QuoteListIn(PageIn):
@@ -174,6 +193,7 @@ class QuoteOut(QuoteRowOut):
     decided_by: str = Field(description="Who accepted or rejected it.")
     created_at: dt.datetime
     created_by: str
+    invoice: DocumentLinkOut | None = Field(description="The invoice it became once invoiced; none until then.")
 
 
 QuotePage = Page[QuoteRowOut]

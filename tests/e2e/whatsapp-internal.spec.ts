@@ -9,20 +9,15 @@
 // is called before anything else asked which apps are on (a fresh runserver: the cache of the apps off is cold) and on
 // 127.0.0.1, a host that opens no database context: it answers 200, never 500.
 // The final screen in three sizes. What it creates is deleted after the file.
-import { createHmac } from 'node:crypto';
-
 import { expect, type Page, test } from '@playwright/test';
 
 import { A, login, shot, shown } from './helpers';
+import { internalCall } from './internal-door';
 import { FLOW_VIEWPORTS, noHorizontalScroll, settled } from './service-helpers';
-import { STACK } from './stack';
 import { cleanUp, e2ePhone, keepPhoto, PREFIX, restorePhoto, waId } from './whatsapp-helpers';
 
 /** The name of the final screen's shots. */
 const SHOTS = 'FIX-HUB-BASE-INTERNAL-WHATSAPP-DOORS-500-ON-COLD-ACTIVATION-CACHE';
-
-/** The secret this stack's Hub signs `/internal` with (its local default unless the run exports another). */
-const SECRET = process.env.INTERNAL_SHARED_SECRET || 'local-internal-shared-secret';
 
 /** Above the channel versions of whatsapp-helpers.ts (900 000 000 + …): what this spec pushes wins, and cleanUp finds it. */
 let version = 950_000_000 + (Math.floor(Date.now() / 1000) % 1_000_000);
@@ -33,14 +28,8 @@ interface DoorAnswer {
 }
 
 /** Calls a WhatsApp door of the stack's Hub as erplora.com does (v1 signature over the body), or unsigned. */
-async function door(method: 'POST' | 'PUT', path: string, body: unknown, secret: string | null = SECRET): Promise<DoorAnswer> {
-  const raw = JSON.stringify(body);
-  const timestamp = String(Math.floor(Date.now() / 1000));
-  const headers: Record<string, string> = { 'Content-Type': 'application/json', 'X-Erplora-Timestamp': timestamp };
-  if (secret !== null) {
-    headers['X-Erplora-Signature'] = createHmac('sha256', secret).update(`${timestamp}.${raw}`).digest('hex');
-  }
-  const response = await fetch(`http://127.0.0.1:${STACK.hubPort}/internal/whatsapp/${path}`, { method, headers, body: raw });
+async function door(method: 'POST' | 'PUT', path: string, body: unknown, secret?: string | null): Promise<DoorAnswer> {
+  const response = await internalCall(method, `/internal/whatsapp/${path}`, JSON.stringify(body), secret);
   const text = await response.text();
   try {
     return { status: response.status, body: JSON.parse(text) as Record<string, unknown> };

@@ -24,6 +24,7 @@ from base.events import (
     ROLE_EVENTS,
     SUPPORT_ACCESS_CHANGED,
     SUPPORT_ACCESS_ENTERED,
+    SUPPORT_CHAT_EVENTS,
 )
 
 #: What Settings › Data does to the business: the Home reads itself again after each.
@@ -55,10 +56,12 @@ def test_the_three_queries_and_their_events():
         "base.setup.status": sorted({*declared("setup"), HUB_STATE_APPLIED, *DATA, *APP_EVENTS}),
         "base.widget.list": sorted({*declared("widgets"), HUB_STATE_APPLIED, *DATA, *APP_EVENTS}),
         # The failed events the relay gives up on, resent or discarded change the bell's row; so do the roles to review.
+        # What support answers a person, or they read of it, changes their own row and their device's notice.
         "base.bell.counters": sorted(
-            {*declared("bell"), HUB_STATE_APPLIED, *DATA, *FAILED_EVENTS, *APP_EVENTS, *ROLE_EVENTS}
+            {*declared("bell"), HUB_STATE_APPLIED, *DATA, *FAILED_EVENTS, *APP_EVENTS, *ROLE_EVENTS, *SUPPORT_CHAT_EVENTS}
         ),
-        "base.notice.list": sorted({*declared("notices"), HUB_STATE_APPLIED, *APP_EVENTS}),
+        "base.notice.list": sorted({*declared("notices"), HUB_STATE_APPLIED, *APP_EVENTS, *SUPPORT_CHAT_EVENTS}),
+        "base.support.unread": sorted(SUPPORT_CHAT_EVENTS),
         # Apps: the photo gives or takes the right to a paid module; the business turns them on and off.
         "base.app.list": sorted({HUB_STATE_APPLIED, *APP_EVENTS}),
         # The photo, and the night that measured the business's own database (BASE-F40, base.usage).

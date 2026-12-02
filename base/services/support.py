@@ -22,13 +22,10 @@ from live.errors import Conflict, InvalidPayload, OperationError, PermissionDeni
 from live.operations import AI, INTERNAL, operation
 
 from base import auth, signing
-from base.access import CREDENTIAL_SESSION_KEY
-from base.models.sessions import SessionOwner
+from base.account_session import session_account
 from base.operations import is_platform_hub
 from base.permissions import OPEN_MANAGEMENT, VIEW_HOME
 from base.schemas.support import SaasPassIn, SaasPassOut, SupportReportIn, SupportReportOut
-from base.services.devices import saas_user_id_of
-from base.services.sessions import SAAS_USERNAME_PREFIX
 
 logger = logging.getLogger(__name__)
 
@@ -38,25 +35,9 @@ SUPPORT_REPORT_PATH = "/internal/support/report"
 REPORT_BROWSER_MAX = 300
 
 
-def _session_account(ctx: OperationContext) -> str | None:
-    """The erplora.com account behind this session: only a session opened with it on this hub. A PIN or a badge on a
-    shared till, a demo's visitor or a call without a session has none, and neither has a session that
-    does not say how it was opened (``CREDENTIAL_SESSION_KEY``): never the account by default."""
-    request, user = ctx.request, ctx.actor
-    username = user.get_username() if hasattr(user, "get_username") else ""
-    opened_with = request.session.get(CREDENTIAL_SESSION_KEY) if request is not None else None
-    if (
-        not username.startswith(SAAS_USERNAME_PREFIX)
-        or opened_with != SessionOwner.Credential.ACCOUNT
-        or getattr(request, "hub", None) is None
-    ):
-        return None
-    return saas_user_id_of(user)
-
-
 def _reporting_account(ctx: OperationContext) -> str:
-    """The account support answers to (``_session_account``), or the refusal that says how to report."""
-    account = _session_account(ctx)
+    """The account support answers to (``session_account``), or the refusal that says how to report."""
+    account = session_account(ctx)
     if account is None:
         raise PermissionDenied(
             gettext("Sign in with your erplora.com account to report a problem."), code="base.support_needs_account"
@@ -178,7 +159,7 @@ def saas_pass_create(ctx: OperationContext, data: SaasPassIn) -> dict:
     """The address of erplora.com with a pass of this person to this business's plan or panel: a minute, one use. The
     SaaS decides again whether the account is a member; ``business`` here only for who may see that button, ``plan``
     never on ERPlora's own hub, which has none."""
-    account = _session_account(ctx)
+    account = session_account(ctx)
     if account is None:
         raise PermissionDenied(
             gettext("Sign in with your erplora.com account to go there directly."), code="base.saas_pass_needs_account"

@@ -9,10 +9,13 @@ import type { Component } from 'vue';
 import { pick as pickDay, picked } from '../../../../base/frontend/__tests__/date-time-fields';
 import { BYE, errorFrame, flush, words } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { MANAGER, mountTip, onTheTwentyFifth } from '../__tests__/mount-tip';
+import type { PoolOut } from '../operations/pools';
 import type { PreviewLineOut, PreviewOut } from '../operations/split';
+import SplitDayBar from './SplitDayBar.vue';
 import SplitPreview from './SplitPreview.vue';
 
 const OP = 'tip.policy.preview';
+const POOL_OP = 'tip.pool.get';
 
 const line = (name: string, fields: Partial<PreviewLineOut> = {}): PreviewLineOut => ({
   member_id: name.toLowerCase(),
@@ -30,6 +33,7 @@ const line = (name: string, fields: Partial<PreviewLineOut> = {}): PreviewLineOu
 const PREVIEW: PreviewOut = {
   day: '2026-11-25',
   has_rules: true,
+  open_shifts: false,
   rows: [line('Bea'), line('Ciro', { role_name: '', worked_seconds: null, tips: 0, declared: 0, gives: 0, receives: 1000, total: 1000 })],
   tips: 4200,
   declared: 500,
@@ -151,6 +155,77 @@ describe('SplitPreview: a day’s split', () => {
     expect(s.inDoc('tip-split-preview-day')).toBeNull();
     await s.fail('permission_denied');
     expect(s.find('tip-split-preview-forbidden').exists()).toBe(true);
+  });
+});
+
+const APPROVED: PoolOut = {
+  id: 'p1',
+  day: '2026-11-25',
+  settled: true,
+  settled_at: '2026-11-25T22:30:00Z',
+  settled_by: 'Ana',
+  paid: false,
+  rows: [{ ...line('Bea', { tips: 3000, total: 2000 }), role_name: 'Waiter' }],
+  tips: 3000,
+  declared: 0,
+  unassigned: 100,
+};
+
+describe('SplitPreview: the day’s approval (TIP-F11)', () => {
+  it('follows whether the day picked is approved, and hands it to the day’s strip with its preview', async () => {
+    const s = await setup();
+    expect(s.params(POOL_OP)).toEqual([{ day: '2026-11-25' }]);
+    await s.show(PREVIEW);
+    await s.result(POOL_OP, { ...APPROVED, settled: false, rows: [] });
+    const bar = s.wrapper.findComponent(SplitDayBar as unknown as Component);
+    expect(bar.props()).toMatchObject({ day: '2026-11-25', preview: PREVIEW, pool: { settled: false } });
+    await pickDay(s.inDoc('tip-split-preview-day') as Element, '2026-11-24');
+    await s.reopen();
+    expect(s.params(POOL_OP)).toEqual([{ day: '2026-11-24' }]);
+  });
+
+  it('an approved day shows what was fixed, not the preview under the rules of now', async () => {
+    const s = await setup();
+    await s.show({ ...PREVIEW, has_rules: false });
+    await s.result(POOL_OP, APPROVED);
+    expect(s.find('tip-split-preview-no-rules').exists()).toBe(false);
+    expect(s.figures()).toEqual([
+      ['Tips', '€30.00'],
+      ['Declared', '€0.00'],
+      ['Unassigned', '€1.00'],
+    ]);
+    expect(s.prop<unknown[]>('rows')).toHaveLength(1);
+    expect(s.cells(0)).toEqual(['Bea Gil', 'Waiter', '7.5 hr', '€30.00', '€5.00', '€10.00', '€0.00', '€20.00']);
+  });
+
+  it('an approved day stays on screen when its preview no longer can be worked out', async () => {
+    const s = await setup();
+    await s.result(POOL_OP, APPROVED);
+    expect([s.prop('loading'), s.cells(0)[0]]).toEqual([false, 'Bea Gil']);
+    await s.fail('tip.attendance_off');
+    expect(s.find('tip-split-preview-attendance-off').exists()).toBe(false);
+    expect(s.cells(0)[0]).toBe('Bea Gil');
+    await s.fail('tip.day_without_tips');
+    expect([s.prop('error'), s.prop<unknown[]>('rows').length]).toEqual([undefined, 1]);
+  });
+
+  it('an approved day does not stay on screen under another day picked, while that one comes', async () => {
+    const s = await setup();
+    await s.show(PREVIEW);
+    await s.result(POOL_OP, APPROVED);
+    expect(s.figures()[2]).toEqual(['Unassigned', '€1.00']);
+    await pickDay(s.inDoc('tip-split-preview-day') as Element, '2026-11-24');
+    await s.reopen();
+    expect(s.figures().map(([, value]) => value)).not.toContain('€1.00');
+    expect(s.wrapper.findAll('[data-testid="tip-split-preview-row"]').map((row) => words(row.element)).join(' ')).not.toContain('€20.00');
+  });
+
+  it('whether the day is approved failing to load is the table’s error', async () => {
+    const s = await setup();
+    await s.show(PREVIEW);
+    s.net.lastStream().push(errorFrame(s.subId(POOL_OP), 'tip.boom'));
+    await flush();
+    expect(s.prop('error')).toBe('msg tip.boom');
   });
 });
 

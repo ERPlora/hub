@@ -11,7 +11,9 @@ ORDER_REJECTED = "online_order.order.rejected"
 #: What changes the orders waiting for the staff.
 ORDER_EVENTS = (ORDER_SENT, ORDER_ACCEPTED, ORDER_REJECTED)
 
-ALL = [QR_CODE_REGENERATED, *ORDER_EVENTS]
+SETTINGS_UPDATED = "online_order.settings.updated"
+
+ALL = [QR_CODE_REGENERATED, *ORDER_EVENTS, SETTINGS_UPDATED]
 
 #: The amounts its events bring (an order's total), in the business's minor unit: an automation says them as money in
 #: what a person reads.

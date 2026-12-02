@@ -61,7 +61,7 @@ class InvoiceConfig(LiveAppConfig):
         "invoice.manage_issuer": _("Set up the issuer"),
         "invoice.public": _("Request the full invoice of a receipt on the public page"),
         "invoice.view_quote": _("View quotes"),
-        "invoice.add_quote": _("Make, change, accept and reject quotes"),
+        "invoice.add_quote": _("Make, change, accept, reject and email quotes"),
     }
     # The page base's public door serves without a session at /p/<slug>/invoice/<code> (INVOICE-F04): whoever opens
     # it holds ``invoice.public`` and nothing else.
@@ -97,6 +97,7 @@ class InvoiceConfig(LiveAppConfig):
     # `bookmark-outline` wait in UI-REQUESTS.md.
     navigation = [
         Nav("invoices", _("Invoices"), "ion:receipt-outline", "/invoice/invoices", permission="invoice.view_invoice"),
+        Nav("quotes", _("Quotes"), "ion:pricetag-outline", "/invoice/quotes", permission="invoice.view_quote"),
         Nav("series", _("Series"), "ion:layers-outline", "/invoice/series", permission="invoice.manage_series"),
         Nav("issuer", _("Issuer"), "ion:storefront-outline", "/invoice/issuer", permission="invoice.manage_issuer"),
     ]

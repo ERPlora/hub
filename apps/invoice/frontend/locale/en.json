@@ -139,7 +139,8 @@
         "rectifications": "Rectifying invoices",
         "paidAt": "Paid on",
         "emailed": "Email",
-        "notes": "Notes"
+        "notes": "Notes",
+        "quote": "Quote"
       },
       "lines": {
         "index": "#",
@@ -383,6 +384,95 @@
       "taxBase": "Tax base",
       "total": "TOTAL",
       "discount": "Disc."
+    },
+    "quotes": {
+      "form": {
+        "newTitle": "New quote",
+        "editTitle": "Edit quote {number}",
+        "create": "Make quote",
+        "save": "Save",
+        "customer": "Customer",
+        "date": "Date",
+        "validUntil": "Valid until",
+        "validUntilHint": "Left empty, it is valid for 30 days from its date.",
+        "created": "Quote {number} created",
+        "saved": "Quote {number} saved",
+        "failed": "Could not save the quote"
+      },
+      "numbering": {
+        "title": "Quote numbering",
+        "saved": "Quote numbering saved: the next quote will be {number}",
+        "failed": "Could not save the quote numbering",
+        "loadError": "Could not read the quote numbering"
+      },
+      "list": {
+        "search": "Search quotes…",
+        "columns": {
+          "number": "Number",
+          "customer": "Customer",
+          "total": "Total",
+          "status": "Status",
+          "date": "Date",
+          "validUntil": "Valid until"
+        },
+        "entity": {
+          "one": "quote",
+          "many": "quotes"
+        },
+        "empty": "No quotes yet.",
+        "emptyMessage": "Make the first one with +.",
+        "loading": "Loading…",
+        "loadError": "The quotes could not be loaded",
+        "add": "New quote",
+        "view": "View"
+      },
+      "status": {
+        "pending": "Pending",
+        "expired": "Expired",
+        "accepted": "Accepted",
+        "rejected": "Rejected",
+        "invoiced": "Invoiced"
+      },
+      "detail": {
+        "title": "Quote {number}",
+        "notFound": "Quote not found",
+        "loadError": "The quote could not be loaded",
+        "edit": "Edit quote",
+        "invoice": "Invoice"
+      },
+      "answer": {
+        "message": "An answered quote can no longer be changed.",
+        "failed": "Could not mark the quote",
+        "accepted": {
+          "title": "Mark {number} as accepted?",
+          "button": "Mark as accepted",
+          "done": "Quote {number} marked as accepted"
+        },
+        "rejected": {
+          "title": "Mark {number} as rejected?",
+          "button": "Mark as rejected",
+          "done": "Quote {number} marked as rejected"
+        }
+      },
+      "email": {
+        "help": "Quote {number} goes attached as a PDF. Replies reach the business owner’s email.",
+        "failed": "The quote could not be sent",
+        "onItsWay": "Sending the quote to {to}…",
+        "sentTo": "Sent to {to} on {date}",
+        "sent": "Sent on {date}",
+        "sendingTo": "Sending to {to}…",
+        "sending": "Sending…",
+        "notSentTo": "Not sent to {to}",
+        "notSent": "Not sent",
+        "unsent": "The quote was not sent by email"
+      },
+      "convert": {
+        "button": "Convert into invoice",
+        "title": "Convert {number} into an invoice",
+        "note": "The invoice carries the quote’s lines, amounts and notes.",
+        "failed": "The invoice could not be issued",
+        "cardFailed": "The customer’s card could not be read: type their details."
+      }
     }
   }
 }

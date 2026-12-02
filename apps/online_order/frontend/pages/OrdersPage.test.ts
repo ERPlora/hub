@@ -25,6 +25,15 @@ const TEN = waitingRow({
   total: 250,
 });
 const GONE = waitingRow({ id: 'gone', number: null });
+const PICKUP = waitingRow({
+  id: 'ana',
+  channel: 'takeaway',
+  table_id: null,
+  number: null,
+  customer_name: 'Ana García',
+  customer_phone: '+34600111222',
+  pickup_at: '2026-11-20T12:30:00Z',
+});
 
 beforeEach(() => confirm.mockReset());
 
@@ -32,26 +41,28 @@ const setup = (options: MountOptions = {}) =>
   mountListPage<WaitingOrderOut>(OrdersPage, { testid: 'online-order-orders', op: OP }, { session: STAFF, ...options });
 
 describe('OrdersPage: the list', () => {
-  it('follows the waiting orders oldest first with Table, Order, Total and Sent', async () => {
+  it('follows the waiting orders oldest first with Where, Customer, Order, Total and Sent', async () => {
     const s = await setup();
     expect(s.params(OP)).toEqual([{ limit: 100, offset: 0 }]);
     expect(s.prop('loading')).toBe(true);
     await s.show([FOUR, TEN, GONE]);
     expect(s.prop('loading')).toBe(false);
     expect(s.prop<{ key: string; label: string }[]>('columns').map((c) => [c.key, c.label])).toEqual([
-      ['table', 'Table'],
+      ['table', 'Where'],
+      ['customer', 'Customer'],
       ['summary', 'Order'],
       ['total', 'Total'],
       ['created_at', 'Sent'],
     ]);
     const four = s.cells(0);
-    expect(four.slice(0, 2)).toEqual([
+    expect(four.slice(0, 3)).toEqual([
       'Table 4 · Terrace',
+      '',
       '2× Croquettes (Aioli) «No salt» · 1× Menu of the day (Lentils, 2× Hake)',
     ]);
-    expect(four[2]).toMatch(/29[.,]50/);
-    expect(four[3]).toMatch(/2026/);
-    expect(s.cells(1).slice(0, 2)).toEqual(['Table 10', '1× Cola']);
+    expect(four[3]).toMatch(/29[.,]50/);
+    expect(four[4]).toMatch(/2026/);
+    expect(s.cells(1).slice(0, 3)).toEqual(['Table 10', '', '1× Cola']);
     expect(s.cells(2)[0]).toBe('Deleted table');
   });
 
@@ -182,6 +193,65 @@ describe('OrdersPage in Spanish', () => {
     await pressRowAction(s.wrapper, 'gone', 'reject');
     await flush();
     expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ title: '¿Rechazar el pedido de una mesa borrada?' }));
-    expect(s.prop<{ label: string }[]>('columns').map((c) => c.label)).toEqual(['Mesa', 'Pedido', 'Total', 'Llegó']);
+    expect(s.prop<{ label: string }[]>('columns').map((c) => c.label)).toEqual(['Dónde', 'Cliente', 'Pedido', 'Total', 'Llegó']);
+  });
+});
+
+/** Shows `row` alone and rejects it, the person confirming as `confirm` answers and the server agreeing. */
+async function rejected(s: Awaited<ReturnType<typeof setup>>, row: WaitingOrderOut): Promise<void> {
+  await s.show([row]);
+  s.answer(200, { id: row.id, status: 'rejected' });
+  await pressRowAction(s.wrapper, row.id, 'reject');
+  await flush();
+}
+
+describe('OrdersPage: a pickup order', () => {
+  it('says it is for pickup and when, and who ordered it with their phone', async () => {
+    const s = await setup();
+    await s.show([PICKUP]);
+    const [where, customer] = s.cells(0);
+    expect(where).toMatch(/^Pickup · .*2026.*(12|1):30/);
+    expect(customer).toBe('Ana García · +34600111222');
+  });
+
+  it('can only be rejected for now, asking first by the customer’s name', async () => {
+    confirm.mockResolvedValue(true);
+    const s = await setup();
+    await rejected(s, PICKUP);
+    expect(offeredRowActions(s.wrapper, 'ana')).toEqual(['reject']);
+    expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ title: 'Reject Ana García’s pickup order?' }));
+    expect(toastSuccess).toHaveBeenCalledWith('Ana García’s pickup order was rejected.');
+  });
+
+  it.each([
+    {
+      locale: 'en',
+      cell: 'Deleted customer',
+      title: 'Reject the pickup order of a deleted customer?',
+      toast: 'The pickup order of a deleted customer was rejected.',
+    },
+    {
+      locale: 'es',
+      cell: 'Cliente borrado',
+      title: '¿Rechazar el encargo de un cliente borrado?',
+      toast: 'Se ha rechazado el encargo de un cliente borrado.',
+    },
+  ] as const)('of a customer whose card was deleted says so, and is rejected without a name ($locale)', async (said) => {
+    confirm.mockResolvedValue(true);
+    const s = await setup({ locale: said.locale });
+    await rejected(s, { ...PICKUP, customer_name: null, customer_phone: null });
+    expect(s.cells(0)[1]).toBe(said.cell);
+    expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ title: said.title }));
+    expect(toastSuccess).toHaveBeenCalledWith(said.toast);
+  });
+
+  it('speaks Spanish', async () => {
+    confirm.mockResolvedValue(false);
+    const s = await setup({ locale: 'es' });
+    await s.show([PICKUP]);
+    expect(s.cells(0)[0]).toMatch(/^Para recoger · /);
+    await pressRowAction(s.wrapper, 'ana', 'reject');
+    await flush();
+    expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ title: '¿Rechazar el encargo de Ana García?' }));
   });
 });

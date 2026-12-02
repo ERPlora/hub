@@ -1407,6 +1407,22 @@
     "method": "post",
     "path": "/api/invoice/quotes/reject"
   },
+  "invoice.quote.convert": {
+    "method": "post",
+    "path": "/api/invoice/quotes/convert"
+  },
+  "invoice.quote.pdf": {
+    "method": "get",
+    "path": "/api/invoice/quotes/pdf"
+  },
+  "invoice.quote_email.list": {
+    "method": "get",
+    "path": "/api/invoice/quote_emails"
+  },
+  "invoice.quote_email.send": {
+    "method": "post",
+    "path": "/api/invoice/quote_emails/send"
+  },
   "invoice.quote_numbering.get": {
     "method": "get",
     "path": "/api/invoice/quote_numbering"
@@ -1498,6 +1514,14 @@
   "online_order.qr_code.regenerate": {
     "method": "post",
     "path": "/api/online_order/qr_codes/regenerate"
+  },
+  "online_order.settings.get": {
+    "method": "get",
+    "path": "/api/online_order/settings"
+  },
+  "online_order.settings.update": {
+    "method": "post",
+    "path": "/api/online_order/settings"
   },
   "reservation.reservation.list": {
     "method": "get",
@@ -3290,6 +3314,26 @@
   "base.support.report": {
     "method": "post",
     "path": "/api/support/report"
+  },
+  "base.support.messages": {
+    "method": "get",
+    "path": "/api/support/messages"
+  },
+  "base.support.send": {
+    "method": "post",
+    "path": "/api/support/messages/send"
+  },
+  "base.support.read": {
+    "method": "post",
+    "path": "/api/support/messages/read"
+  },
+  "base.support.unread": {
+    "method": "get",
+    "path": "/api/support/unread"
+  },
+  "base.support.attachment": {
+    "method": "get",
+    "path": "/api/support/attachments"
   },
   "base.saas_pass.create": {
     "method": "post",

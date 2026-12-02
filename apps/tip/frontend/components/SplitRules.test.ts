@@ -6,17 +6,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import { BYE, errorFrame, flush, words } from '../../../../base/frontend/__tests__/mount-in-shell';
+import { confirm } from '../__tests__/confirm-spy';
 import { MANAGER, mountTip } from '../__tests__/mount-tip';
 import type { PolicyOut, RuleOut } from '../operations/split';
 import RuleFormModal from './RuleFormModal.vue';
 import SplitRules from './SplitRules.vue';
 
-const mocks = vi.hoisted(() => ({ confirm: vi.fn() }));
-vi.mock('@erplora/ui/components', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@erplora/ui/components')>()),
-  useConfirm: () => ({ confirm: mocks.confirm }),
-}));
-beforeEach(() => mocks.confirm.mockReset());
+vi.mock('@erplora/ui/components', async (original) => (await import('../__tests__/confirm-spy')).componentsConfirming(original));
+beforeEach(() => confirm.mockReset());
 
 const OP = 'tip.policy.get';
 
@@ -120,10 +117,10 @@ describe('SplitRules: the rules', () => {
   it('«Delete» asks first and, confirmed, deletes the rule by its id', async () => {
     const s = await setup();
     await s.show(POLICY);
-    mocks.confirm.mockResolvedValue(true);
+    confirm.mockResolvedValue(true);
     s.answer(200, FLOOR);
     await s.emit('action', { actionId: 'delete', row: FLOOR });
-    expect(mocks.confirm).toHaveBeenCalledWith({
+    expect(confirm).toHaveBeenCalledWith({
       title: 'Delete the rule',
       message: 'Floor pool — It no longer counts in the preview.',
       confirmLabel: 'Delete',
@@ -137,7 +134,7 @@ describe('SplitRules: the rules', () => {
   it('«Delete» not confirmed deletes nothing', async () => {
     const s = await setup();
     await s.show(POLICY);
-    mocks.confirm.mockResolvedValue(false);
+    confirm.mockResolvedValue(false);
     await s.emit('action', { actionId: 'delete', row: FLOOR });
     expect(s.sent()).toEqual([]);
   });
@@ -145,7 +142,7 @@ describe('SplitRules: the rules', () => {
   it('a deletion the server refuses is said above the list, with its words', async () => {
     const s = await setup();
     await s.show(POLICY);
-    mocks.confirm.mockResolvedValue(true);
+    confirm.mockResolvedValue(true);
     s.answer(404, { error: { code: 'tip.rule_not_found', message: 'That rule no longer exists.' } });
     await s.emit('action', { actionId: 'delete', row: FLOOR });
     const notice = s.find('tip-split-rules-error').text();

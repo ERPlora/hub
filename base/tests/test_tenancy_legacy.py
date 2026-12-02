@@ -24,8 +24,10 @@ def test_the_worker_scope_is_not_mistaken_for_the_platform(hub_a, hub_b, setting
         AppActivation.objects.filter(host=hub_a.slug, app="task").update(state="off")
         assert activation.is_platform(Scope("host", hub_a.slug)) is False
         assert activation.off_apps(Scope("host", hub_a.slug)) == frozenset({"task"})
+    # Only a scope that is no business's is the platform: ERPlora's own hub chooses its apps as any business.
+    assert activation.is_platform(Scope("platform", "registry")) is True
     with use_hub(hub_b):
-        assert activation.is_platform(Scope("host", settings.PLATFORM_HUB_SLUG)) is True
+        assert activation.is_platform(Scope("host", settings.PLATFORM_HUB_SLUG)) is False
 
 
 def test_after_commit_has_no_legacy_scope_parameter(hub_a, django_capture_on_commit_callbacks):

@@ -5,8 +5,8 @@ from pathlib import Path
 from django.apps import apps
 from django.utils import translation
 
-from apps.online_order import queries, services
-from apps.online_order.models import Order, OrderLine, TableCode
+from apps.online_order import pickup, queries, services
+from apps.online_order.models import Order, OrderLine, Settings, TableCode
 from base.tests.po import compiled_differences, config_texts, missing_from_catalogue, model_texts, untranslated
 
 LOCALE = Path(apps.get_app_config("online_order").path) / "locale" / "es" / "LC_MESSAGES"
@@ -17,12 +17,17 @@ def visible_texts() -> set[str]:
     page is told when its order is refused)."""
     lazies = [
         *config_texts(apps.get_app_config("online_order")),
-        *model_texts((TableCode, Order, OrderLine)),
+        *model_texts((TableCode, Order, OrderLine, Settings)),
         services.TOO_MANY_ORDERS,
         services.NOT_ON_MENU,
         services.DECIDED,
+        services.CLOSED,
+        services.PICKUP_NOT_ACCEPTABLE,
+        pickup.PICKUP_PAST,
+        pickup.PICKUP_CLOSED,
         queries.ORDER_NOT_FOUND,
         queries.DELETED_TABLE,
+        queries.DELETED_CUSTOMER,
     ]
     with translation.override("en"):
         return {str(text) for text in lazies}
@@ -48,6 +53,8 @@ def test_spanish_texts():
         assert str(config.permissions["online_order.change_qr_code"]) == "Regenerar los QR de las mesas"
         assert str(config.permissions["online_order.view_order"]) == "Ver los pedidos de las mesas"
         assert str(config.permissions["online_order.change_order"]) == "Aceptar o rechazar los pedidos de las mesas"
-        assert [str(nav.label) for nav in config.navigation] == ["Códigos QR", "Pedidos"]
+        assert str(config.permissions["online_order.manage_settings"]) == "Cambiar los ajustes de Pedidos online"
+        assert [str(nav.label) for nav in config.navigation] == ["Códigos QR", "Pedidos", "Ajustes"]
         assert config.bell[0].title % {"count": 2} == "2 pedidos por aceptar"
         assert str(services.DECIDED) == "Este pedido ya está decidido."
+        assert str(services.CLOSED) == "Ahora no se aceptan pedidos. Pregunta al personal."

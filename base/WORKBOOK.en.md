@@ -400,7 +400,7 @@ On the Employees screens and the API documentation:
 | No permission | Whoever does not run the business has no "API keys" or "Approvals" tabs (their address opens "Staff"), sees nobody's email and does not open a person's page; in Settings, "Only who runs the business can change it.". With the documentation hidden: "The API documentation is hidden in this business.". |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:1804478c4462 -->
+<!-- from WORKBOOK.md sha256:2a53edcadce2 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -532,6 +532,7 @@ On the Employees screens and the API documentation:
 | BASE-F132 | Open the Hub on a phone with the side menu's code | done |
 | BASE-F133 | Turn this device's notices back on (Android app) | done |
 | BASE-F134 | Put up the business's logo | done |
+| BASE-F135 | Talk to support in the chat | partial — the "Support" screen is missing |
 
 ### BASE-F01 See what the business still has to set up
 <!-- from WORKBOOK.md sha256:ed75c3653f5d -->
@@ -777,7 +778,7 @@ already sales on screen, they stay under the notice.
 Involved: SALE-F28
 
 ### BASE-F10 See in the bell the notices between apps that were not delivered
-<!-- from WORKBOOK.md sha256:fca556381650 -->
+<!-- from WORKBOOK.md sha256:c3e4c5d50ccb -->
 Status: done
 Actor: owner, administrator
 Screen: The bell
@@ -793,7 +794,7 @@ Out: nothing.
 If it fails: an employee or a manager does not see the notice. If it cannot ask, the bell keeps what it
 last knew and its panel says "Could not refresh the notifications. What you see may be out of date."; if it never
 knew: "Could not load notifications" with "Retry".
-Involved: BASE-F40
+Involved: BASE-F135, BASE-F40
 
 ### BASE-F11 Go to erplora.com to manage or upgrade the plan
 <!-- from WORKBOOK.md sha256:523d203421e1 -->
@@ -3581,7 +3582,7 @@ have the business types or the test assistant yet, the QA does not start and say
 Involved: HUBS-F01, BASE-F05, BASE-F14, BASE-F29, BASE-F38, BASE-F39, BASE-F48, BASE-F92
 
 ### BASE-F108 Report a problem to support
-<!-- from WORKBOOK.md sha256:c25e6271691a -->
+<!-- from WORKBOOK.md sha256:678457bf06d1 -->
 Status: done
 Actor: owner, administrator, manager, employee (whoever entered with their erplora.com account)
 Screen: The user menu
@@ -3601,7 +3602,36 @@ keeps nothing.
 If it fails: after five reports in an hour (the hub's and erplora.com's together), "Too many attempts. Please try
 again in a few minutes."; if erplora.com does not answer or cannot send it, a notice with the support address to
 write to directly. In both cases what was written stays and can be sent again.
-Involved: ACCOUNTS-F38, BASE-F40
+Involved: BASE-F135, ACCOUNTS-F38, BASE-F40
+
+### BASE-F135 Talk to support in the chat
+<!-- from WORKBOOK.md sha256:37bd3ba715d3 -->
+Status: partial — the Hub already sends the messages, receives the answers and tells them; the "Support" screen is missing, and until it comes a problem is still reported (BASE-F108)
+Actor: owner, administrator, manager, employee (whoever entered with their erplora.com account)
+Screen: Support, The bell
+Steps:
+  1. Whoever entered with their account has one conversation with ERPlora's support, only one: the same on erplora.com
+     and in all their businesses. In a PIN session on a shared till there is none, because it has no account to answer
+     to.
+  2. They write as in a chat and attach what is needed: up to five files of any type per message, 20 MB in all. A
+     message carries text (up to 10,000 characters), files or both. Their account, the business, the screen they were on
+     and their browser go with it.
+  3. They see the whole conversation, support's messages with the name of who answers, and can read back the earlier
+     ones. Photos and videos show right there; any other file is downloaded.
+  4. When support answers, "1 new answer from support" comes up in their bell without reloading, with "Read the answer",
+     and the device tells it with "Support · " and the name of who answers and the beginning of what they say. Only the
+     person who is answered hears it, on the devices they entered with their account; the answer reaches their email too.
+  5. On opening the conversation the answer is read, on erplora.com too, and the notice leaves the bell.
+In: the person's text and files; the answers erplora.com tells the business of.
+Out: the message in the conversation, which erplora.com keeps: the business has no copy of the messages or the files,
+only how many answers each person has left to read and the beginning of the last one, which is erased on reading it.
+Events `base.support_message.received` and `base.support_message.read`.
+If it fails: a message with neither text nor files, "Write a message or attach a file."; if the files weigh too much,
+"The files of a message may weigh 20 MB at most in all."; with too many messages in an hour, "Too many attempts. Please
+try again in a few minutes."; if erplora.com does not answer, "We could not send your message." or "We could not open
+your conversation with support.", with the support address to write to directly. An answer the business could not be
+told of at its time is told again, and the same answer never counts twice.
+Involved: BASE-F10, BASE-F108, BASE-F113, SUPPORT-F02 (erplora.com), SUPPORT-F04 (erplora.com)
 
 ### BASE-F109 Delete a deleted business after its 90 days
 <!-- from WORKBOOK.md sha256:d96eeeea1106 -->
@@ -3736,7 +3766,7 @@ Involved: HUB_APP-F30 (ERPlora/app), BASE-F35, BASE-F74, BASE-F85, BASE-F90, VER
 INVENTORY-F11, CUSTOMER-F09, WEBSITE-F09; hub#1041
 
 ### BASE-F113 Keep warning with the screen off (Android app)
-<!-- from WORKBOOK.md sha256:6b47b36385e2 -->
+<!-- from WORKBOOK.md sha256:06486b086cc0 -->
 Status: done
 Actor: system
 Screen: none; on Android, the ongoing notification "ERPlora is listening"
@@ -3760,7 +3790,7 @@ on screen. If Android does not let it start, the same, and it is asked again at 
 Hub does not know yet whether there is something to warn about, it asks the app nothing: reloading the page neither
 stops it nor turns it on again. Signing out never waits for the app more than 2 seconds. In a browser there is no app
 to ask. Refused notices are turned back on from "System" (BASE-F133).
-Involved: HUB_APP-F26 (ERPlora/app), HUB_APP-F07 (ERPlora/app), KITCHEN-F16, APPOINTMENT-F28, BASE-F61, BASE-F133;
+Involved: BASE-F135, HUB_APP-F26 (ERPlora/app), HUB_APP-F07 (ERPlora/app), KITCHEN-F16, APPOINTMENT-F28, BASE-F61, BASE-F133;
 hub#836
 
 ### BASE-F133 Turn this device's notices back on (Android app)

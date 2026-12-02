@@ -231,8 +231,8 @@ def test_a_rename_whose_database_cannot_be_reached_leaves_it_as_it_was(peopled, 
     assert all(alive(session) for session in peopled.sessions)
 
 
-def test_every_app_stays_on_in_it_whatever_is_written_down(peopled):
+def test_its_apps_stay_as_its_owner_left_them_under_its_new_name(peopled):
     here = rename(peopled)
 
     with use_hub(here):
-        assert activation.off_apps(Scope("host", here.slug)) == frozenset()
+        assert activation.off_apps(Scope("host", here.slug)) == frozenset({"task"})

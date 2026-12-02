@@ -21,6 +21,7 @@ WORDS = [
     ("/inventory/categories", "Categories", "Categorías"),
     ("/inventory/settings", "Settings", "Ajustes"),
     ("/invoice/invoices", "Invoices", "Facturas"),
+    ("/invoice/quotes", "Quotes", "Presupuestos"),
     ("/invoice/series", "Series", "Series"),
     ("/kitchen/display", "Display", "Pantalla"),
     ("/kitchen/tickets", "Tickets", "Comandas"),

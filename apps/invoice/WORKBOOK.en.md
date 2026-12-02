@@ -1,10 +1,10 @@
 ## What it is for and who it is for
-<!-- from WORKBOOK.md sha256:f11adaa65fc6 -->
+<!-- from WORKBOOK.md sha256:5f6eb22070bd -->
 
 Invoicing turns every charged sale into a numbered fiscal document and keeps it forever: the ticket of every charge,
 the full invoice when the customer gives their tax ID and the rectifying invoice when money is refunded or a document
-was wrong. Here you search and view your invoices, issue one by hand, keep your numbering series and write your
-business's fiscal details.
+was wrong. Here you search and view your invoices, issue one by hand, prepare quotes, keep your numbering series and
+write your business's fiscal details.
 
 ### In detail
 <!-- from WORKBOOK.md sha256:5a4b37d89479 -->
@@ -18,13 +18,13 @@ the link between Sales and VeriFactu in the Spanish fiscal chain (sale → invoi
 restaurant and the hair salon alike: nothing in it belongs to one vertical.
 
 ### Who uses it and what each one does
-<!-- from WORKBOOK.md sha256:e17f5ebb2061 -->
+<!-- from WORKBOOK.md sha256:40cb10e58202 -->
 
 - The **employee** looks at their invoices (the ones they issued and the ones of their sales), prints them, downloads
   them in PDF, sends them by email, issues an invoice by hand, turns one of their tickets into a full invoice and marks one of their invoices as
-  paid.
+  paid; they also make quotes, change them and note down whether the customer accepts or rejects them.
 - The **manager**, besides, sees everyone's invoices, downloads them in Excel, rectifies and keeps the numbering
-  series.
+  series and that of the quotes.
 - The **owner** and the **administrator**, besides, set up the **issuer** (the business's tax identity
   that appears on every invoice) and the **payment details** (how an invoice made by hand is paid).
 - The **accountancy firm** sees everyone's invoices and downloads them, in Excel or one by one in PDF, without issuing or
@@ -129,15 +129,15 @@ Empty: "No invoices yet.". Loading: "Loading…". Error: the message with "Retry
 action shows as a notice above the table.
 
 #### Invoice detail
-<!-- from WORKBOOK.md sha256:49107244638c -->
+<!-- from WORKBOOK.md sha256:71417ee1613e -->
 Opens from a row of **Invoices** (`/invoice/invoices/<id>`). On top, "Invoice {number}" with the status
 tag and the icon-only buttons "Print / PDF", "Download PDF" and "Send by email" (this one, for whoever issues invoices;
 each says its name when hovered) and "← Back". If the last email did not leave, the notice "The invoice was not sent by email" and why. If it is a full invoice, or a rectifying invoice of a full
 invoice, without the customer's tax ID, the notice "This invoice has no customer tax ID: the ticket
 printer cannot print it as a full invoice.". Below, "Type", "Series", "Issue date", "Operation date" (if
 it is another), "Due date", "Payment method" and "IBAN" (the ones it has), "Customer", "Customer tax ID", "Address", "Issuer", "Source" ("POS sale", "Manual",
-"Replaces a simplified invoice", "Rectification", "Sale refund", "Sale void"), "Sale" (its number),
-"Rectifies" (the number of the original, which opens it), "Replaces" / "Replaced by" (links), "Rectifying
+"Replaces a simplified invoice", "Rectification", "Sale refund", "Sale void"), "Sale" (its number), "Quote" (the
+number of the quote it comes from, which opens it), "Rectifies" (the number of the original, which opens it), "Replaces" / "Replaced by" (links), "Rectifying
 invoices" (those that correct it), "Paid on" and "Notes"; below, "Email": to whom and when it was sent each time ("Sent to … on
 …", "Sending to …" or "Not sent to …"). The lines: "#", "Description", "Qty", "Price",
 the rate with the name of the tax the invoice declares ("VAT %", "IGIC %" or "IPSI %"; "Tax %" if it mixes
@@ -208,6 +208,73 @@ ticket series nor in a business outside Spain. "Issue invoice" (with a spinning 
 currency and every line has a description, quantity, price and rate. A refusal shows above the buttons, per field when it is about a
 field.
 
+### Quotes
+<!-- from WORKBOOK.md sha256:410a42e16ea7 -->
+The quotes you prepare for a customer before doing the work: their number, the customer, the total and whether it is
+pending, accepted, rejected or invoiced. Search them by number or customer, filter them by status or date and open them
+to change them, download them as a PDF, send them by email or note down what the customer answered; an accepted one
+becomes an invoice with one button. With **+** you make a new one. They are not invoices: they spend no number of any
+invoice series and never reach VeriFactu.
+
+#### Detail
+<!-- from WORKBOOK.md sha256:436609a476cd -->
+Menu **Invoicing → Quotes** (with permission to view quotes). A table paged 50 at a time (table or card view; on the
+phone, cards titled by the number) with "Number", "Customer", "Total", "Status", "Date" and "Valid until"; each column
+sorts. Unsorted, the newest is on top. Search box "Search quotes…" (number or customer) and filters of "Status"
+("Pending", which are all the ones waiting for an answer, expired or not; "Expired", "Accepted", "Rejected" and
+"Invoiced") and "Date" (between two days). A pending one whose validity has passed says "Expired" instead of "Pending".
+Per row, "View" (also by tapping the row), which opens its page. The **+** button, for whoever makes quotes, opens "New
+quote" (INVOICE-F28); the icon-only "Quote numbering" button of the bar, for whoever keeps the series, opens the window
+of the same name (INVOICE-F32). The list updates by itself when a quote is made, changed or answered on any device.
+Empty: "No quotes yet." with "Make the first one with +.". Loading: "Loading…". Error: "The quotes could not be loaded"
+with "Retry".
+
+#### Quote page
+<!-- from WORKBOOK.md sha256:b4e16a91ff7f -->
+It opens from a row of **Quotes** (`/invoice/quotes/<id>`). On top, "Quote {number}" with the label of its status, the
+icon-only buttons "Edit quote" (while it is pending, also expired, and for whoever makes quotes), "Download PDF" and "Send
+by email" (this one, for whoever makes quotes), each saying its name on hover, and "← Back". If the last email did not
+leave, the notice "The quote was not sent by email" and why. Below, "Customer", "Date", "Valid until", "Accepted" or
+"Rejected" with when it was marked, "Invoice" (the number of its invoice, which opens it) once it is invoiced, and "Notes"
+if it has any; below, "Email": to whom and when it was sent each time, as on the invoice page. Then the lines ("#",
+"Description", "Qty", "Price", the rate, "Base", "Tax", "Total") and the totals "Base", "Taxes" and "Total", as on the
+invoice page. While it is pending, for whoever makes quotes, "Mark as accepted" and "Mark as rejected", which ask first
+("Mark {number} as accepted?", "An answered quote can no longer be changed.") and, on confirming, say "Quote {number}
+marked as accepted" (or "as rejected"). Accepted, for whoever makes quotes and issues invoices, "Convert into invoice"
+(INVOICE-F35). A refusal shows right above those buttons. "Download PDF" saves the quote's A4 named after its number
+(INVOICE-F33); "Send by email" opens the invoice's window (**Invoices** › "Send by email") with the note "Quote … goes
+attached as a PDF. Replies reach the business owner's email." and, on sending, the notice "Sending the quote to …"
+(INVOICE-F34). The page updates by itself.
+Error on opening: "Quote not found" or "The quote could not be loaded", with "← Back".
+
+#### Convert into invoice
+<!-- from WORKBOOK.md sha256:0e5972eb25ab -->
+A window that "Convert into invoice" opens on the page of an accepted quote. Title "Convert {number} into an invoice" and
+the note "The invoice carries the quote's lines, amounts and notes.". Below, the same as "New manual invoice" but the
+notes and the lines: the "Series", the "Date", the "Due date", the "Payment method" and the "IBAN", the customer search
+with the quote's card already chosen and its details ("Customer", "Customer tax ID", "Address", "Country"), which can be
+changed (taking the card away keeps the details written and the invoice is linked to no card), and the "IRPF
+withholding". "Issue invoice" (with a wheel that spins while it goes) is grey, on an invoice
+series, until the customer has a name, a tax ID and an address. On issuing, the window closes, a notice says "Invoice
+{number} issued" and its page opens. A refusal shows above the buttons, by field when it is about a field.
+
+#### New quote
+<!-- from WORKBOOK.md sha256:5141862f2ad4 -->
+A window with the customer search of Customers (choosing a card puts its name; removing it keeps the name written and no
+longer links the card), "Customer", "Date" (today to begin with), "Valid until" (empty to begin with: "Left empty, it is
+valid for 30 days from its date."; never before the date), "Notes" and the lines of the manual invoice: "Description",
+"Qty", "Price" (without tax) and the rate named by the tax of the business's tax territory, "+ Line" and the cross. "Make
+quote" is grey until the business has told its currency, there is a customer name and every line has a description,
+quantity, price and rate. On making it the window closes and a notice says "Quote {number} created". From the quote's
+page, "Edit quote" opens the same window as "Edit quote {number}", with what the quote says (its card too, in the
+search) and "Save", which says "Quote {number} saved". A refusal shows above the buttons, and under its field when it is about a field.
+
+#### Quote numbering
+<!-- from WORKBOOK.md sha256:ff8ab1acb005 -->
+A window with the "Prefix" and the "Number format" of this year's quotes, with the series' format help under it, and
+"Next number: PRE-2026-000001". "Save" is grey until something changes; on saving the window closes and a notice says
+"Quote numbering saved: the next quote will be {number}". A refusal shows under its field.
+
 ### Series
 <!-- from WORKBOOK.md sha256:a6b504427144 -->
 The series your documents are numbered with, each with its code, type, year, prefix and the number it has reached.
@@ -247,28 +314,28 @@ they can be changed or removed in it.", the "Payment method" (a short text, such
 own "Save", off while nothing has changed; on saving, "Payment details saved." (INVOICE-F27).
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:4bf663a3acae -->
+<!-- from WORKBOOK.md sha256:dc72c7aad198 -->
 
 | State | What the person sees |
 |---|---|
 | Loading | "Loading…" (or "Loading series…") while the first result arrives. |
-| Empty | "No invoices yet." / "No series yet…" (or "No results" with a search or filter), with **+** if they can create. |
+| Empty | "No invoices yet." / "No quotes yet." / "No series yet…" (or "No results" with a search or filter), with **+** if they can create. |
 | Error | The table's notice with "Retry"; a refusal in a window shows inside it, next to its field if it is about a field. |
 | Reconnecting | What is painted stays; a banner warns "Reconnecting…". |
 | App inactive (`app_inactive`) | "This app is not active in this business". |
 | No permission | What they cannot do does not appear; if they arrive through another door, "You do not have permission". |
 
 ## Unsaved changes on Android
-<!-- from WORKBOOK.md sha256:76581dd3cc1a -->
+<!-- from WORKBOOK.md sha256:15fe897eed76 -->
 
-In "New manual invoice", "Rectify", "New numbering series", "Edit series" and "Full invoice of ticket", the phone's
-Back button asks "Discard changes?" when something typed or chosen has not been saved: "Keep editing" keeps it and
+In "New manual invoice", "Rectify", "New numbering series", "Edit series", "Full invoice of ticket", "New quote", "Edit
+quote", "Quote numbering" and "Convert into invoice", the phone's Back button asks "Discard changes?" when something typed or chosen has not been saved: "Keep editing" keeps it and
 "Discard changes" closes the window without saving. With the window as it opened, Back closes it without asking;
 the series the window picks by itself on opening and the rate that comes from the territory are no change, nor is a
 rectifying invoice already issued: Back closes its result (BASE-F05).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:1f0c1dcd967b -->
+<!-- from WORKBOOK.md sha256:adcf2fd7ee88 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -298,11 +365,14 @@ rectifying invoice already issued: Back closes its result (BASE-F05).
 | INVOICE-F25 | Download an invoice in PDF | done |
 | INVOICE-F26 | Send an invoice by email | done |
 | INVOICE-F27 | Set the business's payment details | done |
-| INVOICE-F28 | Make a quote | partial — through the API and the assistant; the screens are missing |
-| INVOICE-F29 | Change a quote | partial — through the API and the assistant; the screens are missing |
-| INVOICE-F30 | Mark a quote as accepted or rejected | partial — through the API and the assistant; the screens are missing |
-| INVOICE-F31 | Find and view the quotes | partial — through the API and the assistant; the screens are missing |
-| INVOICE-F32 | Change the numbering of the quotes | partial — through the API and the assistant; the screens are missing |
+| INVOICE-F28 | Make a quote | done |
+| INVOICE-F29 | Change a quote | done |
+| INVOICE-F30 | Mark a quote as accepted or rejected | done |
+| INVOICE-F31 | Find and view the quotes | done |
+| INVOICE-F32 | Change the numbering of the quotes | done |
+| INVOICE-F33 | Download a quote in PDF | done |
+| INVOICE-F34 | Send a quote by email | done |
+| INVOICE-F35 | Convert an accepted quote into an invoice | done |
 
 ### INVOICE-F01 The ticket (simplified invoice) born when charging
 <!-- from WORKBOOK.md sha256:420fc999d774 -->
@@ -1090,105 +1160,197 @@ assistant is told they lack the permission.
 Involved: INVOICE-F03, INVOICE-F18, INVOICE-F21, INVOICE-F25, INVOICE-F26
 
 ### INVOICE-F28 Make a quote
-<!-- from WORKBOOK.md sha256:b90e7271380b -->
-Status: partial — done through the API and the assistant; the Quotes screen, the PDF, the email and "Convert to invoice" come later
+<!-- from WORKBOOK.md sha256:8caea5837d74 -->
+Status: done
 Actor: employee, manager, administrator, assistant
-Screen: assistant, API
+Screen: Quotes, assistant, API
 Steps:
-1. Ask the assistant ("make a quote for Reformas Lema for 20 hours of work at 40 €") or use the API.
-2. The customer: their name is enough, or a card of Customers (by its name, its phone or its email), which gives its own.
-   Their tax ID and their address are not asked for: they are asked for when invoicing.
+1. In **Quotes**, press **+** ("New quote"), or ask the assistant ("make a quote for Reformas Lema for 20 hours of work at
+   40 €") or use the API.
+2. The customer: their name is enough, or a card of Customers (in the window, with the search; to the assistant, by its
+   name, its phone or its email), which gives its own. Their tax ID and their address are not asked for: they are asked
+   for when invoicing.
 3. Each line is free text: description, quantity (up to three decimals), price without tax and the rate (%) of the tax
    of the business's tax territory, as on the manual invoice.
 4. Without a date, the quote is of today; without a validity, it is valid 30 days from its date. The notes are optional.
-5. The assistant shows the card with the customer and the lines; on confirming, the quote is "Pending" with its number,
-   PRE-2026-000001 to begin with.
+5. In the window, "Make quote"; the assistant shows the card with the customer and the lines and waits for you to
+   confirm. The quote is "Pending" with its number, PRE-2026-000001 to begin with, and shows in the list.
 In: what the person says.
 Out: the quote, "Pending", numbered in the quote numbering of the year of its date (INVOICE-F32), with the tax computed on
 top of the price and closed once per rate, as the manual invoice: its base, its tax and its total; announces
 `invoice.quote.created`. It is not an invoice: it spends no number of any invoice series, carries no QR and does not go
 to VeriFactu.
-If it fails: without a name or a card, "Enter the customer's name or choose their card." under "Customer"; without any
-line, or a line without a description, with quantity 0 or without a rate, it is said under its field; a validity before
+If it fails: in the window, "Make quote" stays grey without a name or with a half-written line, and a price that is not
+an amount says which one ("Line 2: the price is not an amount…") without sending anything. Without a name or a card, "Enter the
+customer's name or choose their card." under "Customer"; without any line, or a line without a description, with
+quantity 0 or without a rate, it is said under its field; a validity before
 the date, "The validity cannot be before the quote's date."; a card that is not found, or a name that fits several, is
 said by Customers with its own message. Nothing is saved and no number is spent.
-Involved: INVOICE-F29, INVOICE-F30, INVOICE-F31, INVOICE-F32, CUSTOMER-F17
+Involved: INVOICE-F29, INVOICE-F30, INVOICE-F31, INVOICE-F32, INVOICE-F33, INVOICE-F34, INVOICE-F35, CUSTOMER-F17
 
 ### INVOICE-F29 Change a quote
-<!-- from WORKBOOK.md sha256:54791fc6c421 -->
-Status: partial — done through the API and the assistant; the screen comes later
+<!-- from WORKBOOK.md sha256:d1e95e43130b -->
+Status: done
 Actor: employee, manager, administrator, assistant
-Screen: assistant, API
+Screen: Quote page, assistant, API
 Steps:
-1. Ask the assistant ("change the validity of quote PRE-2026-000001 to 31 December") or use the API, with the quote by
-   its number.
-2. Only what is said changes: the customer, the date, the validity, the notes or the lines (the lines go all at once:
-   the ones sent replace the ones it had).
+1. On the page of a pending quote, "Edit quote", or ask the assistant ("change the validity of quote PRE-2026-000001 to
+   31 December") or use the API, with the quote by its number.
+2. The window opens with what the quote says, also the Customers card it is linked to, and "Save" sends it whole: if the
+   card is taken away, the quote keeps the name and is no longer linked to it. To the assistant or through the API only
+   what is said changes: the customer, the date, the validity, the notes or the lines (the lines go all at once: the
+   ones sent replace the ones it had); the card stays unless another one is said, and through the API an empty card
+   unlinks it.
 In: the quote and what changes.
 Out: the quote with its changes and its amounts added up again; its number does not change, even if the date moves to
 another year. Announces `invoice.quote.updated` with the fields changed; if nothing changes, it announces nothing.
 If it fails: only a "Pending" one is changed (also once it has expired: that is how its validity is extended). An
 accepted, rejected or invoiced one: "This quote can no longer be changed: a quote is changed only while it is pending.". A
-validity before the date and the rest, as when making it (INVOICE-F28). One that does not exist, "Quote not found.".
+validity before the date and the rest, as when making it. One that does not exist, "Quote not found.".
 Nothing changes.
 Involved: INVOICE-F28, INVOICE-F30
 
 ### INVOICE-F30 Mark a quote as accepted or rejected
-<!-- from WORKBOOK.md sha256:771125ec49f6 -->
-Status: partial — done through the API and the assistant; the screen comes later
+<!-- from WORKBOOK.md sha256:67cc7204ef5d -->
+Status: done
 Actor: employee, manager, administrator, assistant
-Screen: assistant, API
+Screen: Quote page, assistant, API
 Steps:
-1. When the customer answers, ask the assistant ("Reformas Lema accepted quote PRE-2026-000001", "mark quote
-   PRE-2026-000002 as rejected") or use the API.
-2. The assistant shows the card with the quote by its number; on confirming, it becomes "Accepted" or "Rejected".
+1. When the customer answers, on the quote's page, "Mark as accepted" or "Mark as rejected", or ask the assistant
+   ("Reformas Lema accepted quote PRE-2026-000001", "mark quote PRE-2026-000002 as rejected") or use the API.
+2. The page asks first, because an answered quote no longer changes; the assistant shows the card with the quote by its
+   number. On confirming, it becomes "Accepted" or "Rejected" and the page says when it was marked.
 In: the quote.
 Out: the status, and when and by whom it was marked; announces `invoice.quote.accepted` or `invoice.quote.rejected`. An
-accepted or rejected quote is no longer changed. The "Invoiced" status is set by converting it into an invoice, which
-comes later.
+accepted or rejected quote is no longer changed. The "Invoiced" status is set by converting it into an invoice
+(INVOICE-F35).
 If it fails: only a "Pending" one is marked, also once it has expired (the customer may answer late). One that is no
 longer pending: "This quote is no longer pending: only a pending quote is accepted or rejected. Nothing was changed.".
-Involved: INVOICE-F28, INVOICE-F29, INVOICE-F31
+Involved: INVOICE-F28, INVOICE-F29, INVOICE-F31, INVOICE-F35
 
 ### INVOICE-F31 Find and view the quotes
-<!-- from WORKBOOK.md sha256:122b411b3e87 -->
-Status: partial — done through the API and the assistant; the screen comes later
+<!-- from WORKBOOK.md sha256:facf9be241da -->
+Status: done
 Actor: employee, manager, administrator, assistant
-Screen: assistant, API
+Screen: Quotes, Quote page, assistant, API
 Steps:
-1. Ask the assistant for the quotes ("which quotes has the customer not answered yet?", "show me quote
-   PRE-2026-000001") or ask for them through the API.
+1. Open **Quotes** and tap one to see its page, or ask the assistant for the quotes ("which quotes has the customer not
+   answered yet?", "show me quote PRE-2026-000001") or ask for them through the API.
 2. The list goes from the newest date to the oldest, searches by number or customer, filters by status, customer card
    and dates, sorts by any column and goes in pages (up to 100).
 3. The quote says its number, its customer, its date and its validity, its lines with their amounts, its base, its tax
-   and its total, its notes, its status and who made it.
+   and its total, its notes, its status, who made it and, once invoiced, the number of its invoice.
 In: the search and the filters, or the quote by its id or its number.
 Out: the quotes with their status: "Pending", "Accepted", "Rejected" or "Invoiced"; a pending one whose validity has
 passed (from the next day) also reads as expired (`expired`), without anything being saved. The "pending" filter brings
 them all, expired or not, and "expired", only the expired ones.
 If it fails: one that does not exist, "Quote not found.".
-Involved: INVOICE-F28, INVOICE-F30
+Involved: INVOICE-F28, INVOICE-F30, INVOICE-F33, INVOICE-F35
 
 ### INVOICE-F32 Change the numbering of the quotes
-<!-- from WORKBOOK.md sha256:0b6f5abb272d -->
-Status: partial — done through the API and the assistant; the screen comes later
+<!-- from WORKBOOK.md sha256:c6623ab8b02e -->
+Status: done
 Actor: manager, administrator, assistant
-Screen: assistant, API
+Screen: Quotes (Quote numbering), assistant, API
 Steps:
-1. Ask the assistant which number the next quote will get, or ask it to change the prefix ("make our quotes start with
-   OF"), or do it through the API.
-2. The prefix is PRE to begin with and the format, that of the invoice series (`{prefix}-{year}-{seq:06d}`, with
-   PRE-2026-000001 as the first number). The format is written as a series' is: with the year (`{year}`) and the
-   sequence (`{seq}` or `{seq:01d}`…`{seq:09d}`).
+1. In **Quotes**, the "Quote numbering" button, which says the next number; or ask the assistant which number the next
+   quote will get, or ask it to change the prefix ("make our quotes start with OF"), or do it through the API.
+2. The prefix is PRE to begin with and the format, that of the invoice series, with PRE-2026-000001 as the first
+   number. The format is written as a series' is, with the year and the sequence: the window's help says how.
 In: the prefix, the format or both.
 Out: the numbering of the year, which the quotes made from now on use; the ones already made keep their numbers. Each
 year starts at 1 with the prefix and the format of the last one. It is apart from the invoice series: none of them
 changes. Announces `invoice.quote_numbering.updated`.
 If it fails: a format without the year or without the sequence, or a prefix with accents, is refused with the series'
-message (INVOICE-F12); numbers that would not fit in 60 characters, "The numbers would not fit in 60 characters: shorten
+message; numbers that would not fit in 60 characters, "The numbers would not fit in 60 characters: shorten
 the prefix or the format.". If a number is already another quote's, the quote is not made: "The number PRE-2026-000001
 already exists: change the format of the quote numbering.".
 Involved: INVOICE-F28, INVOICE-F12
+
+### INVOICE-F33 Download a quote in PDF
+<!-- from WORKBOOK.md sha256:a882c8386888 -->
+Status: done
+Actor: employee, manager, administrator, assistant
+Screen: Quote page, assistant, API
+Steps:
+1. In **Quotes**, open the quote and press "Download PDF", or ask the assistant ("give me quote PRE-2026-000001 as a PDF")
+   or use the API, with the quote by its number.
+2. A file named after the quote is downloaded, for example "PRE-2026-000001.pdf"; if the number carries a sign a file does
+   not take, a dash goes in its place. In the installed app it stays in Downloads and a notice says where; the assistant
+   leaves it under its answer, with "Download" and its name.
+3. It is an A4 with the layout of an invoice's PDF: on top, the business with the name, the address and the tax ID of its
+   fiscal details (without them, the business's name); on the right, "Quote", its number, its date and "Valid until";
+   below, "Customer" with their name; the lines with their quantity, their price without tax, their rate and their amount;
+   the breakdown by rate, the taxable base and the total; and its notes at the foot. It carries no QR and says "Invoice"
+   nowhere.
+4. It comes out in the language of whoever downloads it, and it is downloaded in any status.
+In: the quote, its lines and the issuer.
+Out: the file; the quote does not change and the file is not kept in the Hub. While it is being made, the button spins and
+is called "Preparing…".
+If it fails: a notice says "The PDF could not be downloaded" and why, and it can be pressed again. If the server cannot
+make it, "The PDF cannot be made right now. Try again later.". One that does not exist, "Quote not found.".
+Involved: INVOICE-F25, INVOICE-F21, INVOICE-F31, INVOICE-F34
+
+### INVOICE-F34 Send a quote by email
+<!-- from WORKBOOK.md sha256:75dae81bb701 -->
+Status: done
+Actor: employee, manager, administrator, assistant
+Screen: Quote page, assistant, API
+Steps:
+1. In **Quotes**, open the quote and press "Send by email", or ask the assistant ("email quote PRE-2026-000001 to Reformas
+   Lema") or use the API.
+2. The window proposes the email on the card of the quote's customer. Leave it or type another: the one you type is for
+   this sending and does not change the card. The assistant shows first which address it goes to and asks for
+   confirmation.
+3. Press "Send". The window closes and the page says "Sending to …" until it leaves; then it says "Sent to …" with the day
+   and the time, without anything else to do.
+4. The customer gets an email in the business's language with "Quote", its number, its date, "Valid until" and the total,
+   and with the quote attached as a PDF: the same file as "Download PDF".
+5. ERPlora (noreply@erplora.com) sends it on behalf of the business, and if the customer replies, their answer reaches the
+   email of the owner's account, as with an invoice.
+6. It is sent as many times as needed, to the same address or to another, and in any status: the page keeps each sending,
+   the last one on top. The assistant answers about it too ("did quote PRE-2026-000001 reach Reformas Lema?").
+In: the quote and the address (without it, the one on the customer's card).
+Out: an email and its line on the page; the quote does not change. Announces `invoice.quote_email.requested` and, once it
+ends, `invoice.quote_email.sent` or `invoice.quote_email.failed`. If the same request is sent again after a network
+failure, the customer does not get it twice.
+If it fails: without an address and without a customer's card with an email, "Send" stays grey; to the assistant or
+through the API, "Enter the email to send the quote to.". A mistyped address shows under its field and nothing is sent. If
+the email cannot leave, the page does not say it was sent: it says "Not sent to …" and, on top, "The quote was not sent by
+email" with the reason, as with an invoice. It is sent again with the same button. An owner's account without an email and
+a demo do not send, and the business's 50 emails an hour count those of invoices and those of quotes together. One that
+does not exist, "Quote not found.".
+Involved: INVOICE-F26, INVOICE-F33, INVOICE-F31, CUSTOMER-F16
+
+### INVOICE-F35 Convert an accepted quote into an invoice
+<!-- from WORKBOOK.md sha256:0f3adb4a72d0 -->
+Status: done
+Actor: employee, manager, administrator, assistant
+Screen: Quote page, assistant, API
+Steps:
+1. Once the customer has accepted the quote, press "Convert into invoice" on its page, or ask the assistant ("turn quote
+   PRE-2026-000001 into an invoice") or use the API.
+2. The window is that of the manual invoice without the notes and the lines, which are the quote's: choose the series (to
+   begin with, the year's default or "FACT"), the date (today to begin with), the due date, the payment method and the
+   IBAN (to begin with, the business's payment details) and the IRPF withholding.
+3. The customer comes from the quote's card, with their tax ID and address; if it lacks them, type them: a full invoice
+   needs them. Another card can be chosen, or the card taken away: without a card, the invoice goes to the customer
+   written and is linked to no card.
+4. Press "Issue invoice". The invoice comes out with its number of its series, its page opens and says which quote it
+   comes from, and the quote becomes "Invoiced" with the number of its invoice, which opens it. The assistant shows the
+   card with the quote first and waits for you to confirm.
+In: the accepted quote and what the invoice needs that the quote does not carry. Without a customer card, its quote's;
+with an empty `customer_id` (what the window sends when the card is taken away), none.
+Out: the invoice, issued as in INVOICE-F03 (it announces `invoice.invoice.issued` and VeriFactu registers it), with the
+quote's lines, base, tax and total; and the quote "Invoiced", linked with it both ways: the quote says the number of its
+invoice and the invoice, that of the quote it comes from. Announces `invoice.quote.invoiced`. A quote is invoiced only
+once; what happens to the invoice afterwards (collecting it, rectifying it) does not change it.
+If it fails: only an "Accepted" one is converted: a pending, rejected or already invoiced one, "Only an accepted quote is
+turned into an invoice. Nothing was issued.". The rest, as when issuing a manual invoice: on an invoice series, "Issue
+invoice" stays grey without the customer's name, tax ID or address; an inactive series, a date after today or missing
+business details are said in the window, by field when they are about a field. Whoever cannot issue invoices does not see
+the button. Nothing is issued, no number is spent and the quote stays "Accepted".
+Involved: INVOICE-F03, INVOICE-F30, INVOICE-F31, INVOICE-F11
 
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:8fb8b9e9c251 -->
@@ -1207,7 +1369,7 @@ not a person, reach all the ones their permission opens. The numbering (its gaps
 whole series'.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:e252120b5773 -->
+<!-- from WORKBOOK.md sha256:caab6ba75d62 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -1232,14 +1394,16 @@ whole series'.
 | The quotes, with search, filters (also the expired ones), sorting and pages (up to 100) | view the quotes | F31 | `invoice.quote.list` |
 | A quote with its lines and its amounts, by its id or its number | view the quotes | F31 | `invoice.quote.get` |
 | The numbering of the year's quotes: prefix, format and the number the next one will carry, without spending it | view the quotes | F32 | `invoice.quote_numbering.get` |
+| The PDF of a quote, in a file | view the quotes | F33 | `invoice.quote.pdf` |
+| The emails a quote was sent in (to whom, when and how each one ended) and the email on its customer's card | view the quotes | F34 | `invoice.quote_email.list` |
 | How an ERPlora invoice is going (by the SaaS's `id`) | only the system | F23 | `invoice.invoice.platform_status` |
 | The A4 of an ERPlora invoice, in its language | only the system | F23 | `invoice.invoice.platform_document` |
 | Whether the platform hub can issue now (in production, only with real filing with the AEAT open) | only the system | F23 | `invoice.invoice.platform_health` |
 
-All of them but the Excel and the PDF can be followed live.
+All of them but the Excel and the PDFs can be followed live.
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:ef01be7eb11e -->
+<!-- from WORKBOOK.md sha256:7a0bfeadccbc -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
@@ -1256,18 +1420,20 @@ All of them but the Excel and the PDF can be followed live.
 | Saves the issuer | set up the issuer | F21 | `invoice.issuer.update` |
 | Saves the payment details (only what is sent) | set up the issuer | F27 | `invoice.payment_details.update` |
 | Makes a quote, numbered in the quote numbering | make quotes | F28 | `invoice.quote.create` |
-| Changes a pending quote (only what is sent) | make quotes | F29 | `invoice.quote.update` |
+| Changes a pending quote (only what is sent; an empty card unlinks it) | make quotes | F29 | `invoice.quote.update` |
 | Marks a pending quote as accepted | make quotes | F30 | `invoice.quote.accept` |
 | Marks a pending quote as rejected | make quotes | F30 | `invoice.quote.reject` |
+| Emails a quote with its PDF (only once per request key) | make quotes | F34 | `invoice.quote_email.send` |
+| Issues by hand the invoice of an accepted quote, with its lines, and leaves it invoiced | make quotes and issue | F35 | `invoice.quote.convert` |
 | Changes the prefix and the format of the quote numbering | keep the series | F32 | `invoice.quote_numbering.update` |
 | Sends the A4 page of an invoice to the Printing queue (with no printer to take it, it fails and says why) | view | F18 | `invoice.invoice.print` |
 | Emails an invoice with its PDF (once per request key) | issue | F26 | `invoice.email.send` |
-| Takes an email to send it, keeps how it ended and, every five minutes, hands over again the ones nobody took and tells as not confirmed the ones that stopped half-way | system only | F26 | `invoice.email.claim`, `invoice.email.record`, `invoice.email.resume` |
+| Takes an email, of an invoice or of a quote, to send it, keeps how it ended and, every five minutes, hands over again the ones nobody took and tells as not confirmed the ones that stopped half-way | system only | F26, F34 | `invoice.email.claim`, `invoice.email.record`, `invoice.email.resume` |
 | Saves the issuer as the system; nothing calls it today | only the system | — | `invoice.issuer.sync` |
 | Issues an ERPlora invoice with its VeriFactu record | only the system | F23 | `invoice.invoice.issue_platform` |
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:6707b923b6a1 -->
+<!-- from WORKBOOK.md sha256:6141dea23019 -->
 
 | Notice | When | What it carries | Service |
 |---|---|---|---|
@@ -1280,8 +1446,10 @@ All of them but the Excel and the PDF can be followed live.
 | Quote made | Making a quote | `quote_id`, `number`, `total` | `invoice.quote.created` |
 | Quote changed | Changing a quote | `quote_id`, `number`, `fields` | `invoice.quote.updated` |
 | Quote accepted or rejected | Marking it | `quote_id`, `number` | `invoice.quote.accepted`, `invoice.quote.rejected` |
+| Quote invoiced | Converting it into an invoice | `quote_id`, `number`, `invoice_id`, `invoice_number` | `invoice.quote.invoiced` |
 | Quote numbering changed | Changing its prefix or its format | `year`, `fields` | `invoice.quote_numbering.updated` |
 | Email asked for, sent or not sent | Asking to email an invoice, the mail server taking it or it not leaving | `id` (of the email), `invoice_id`, `number`; never the address | `invoice.email.requested`, `invoice.email.sent`, `invoice.email.failed` |
+| Email of a quote asked for, sent or not sent | The same, with a quote | `id` (of the email), `quote_id`, `number`; never the address | `invoice.quote_email.requested`, `invoice.quote_email.sent`, `invoice.quote_email.failed` |
 
 Contract of the source with Sales: `source.type` is the document's `source_type` (`sale`, `manual`,
 `substitution`, `rectification`, `refund`, `void`); `source.sale_id` the sale it comes from (also in its F3
@@ -1295,18 +1463,19 @@ longer changes anything.
 What each notice refreshes: the list, the detail, the invoice of a sale and the document, with "issued",
 "rectified" and "paid"; the series, the next number, the status of the numbering, the gaps and the book,
 with "issued" and those of the series; the emails of an invoice, with the three notices of the email and with the changes
-of the customer's card; the issuer, with "issuer changed"; the list and the detail of the quotes, with their four
-notices; and the quote numbering, with "quote made" and "quote numbering changed".
+of the customer's card; the issuer, with "issuer changed"; the list and the detail of the quotes, with their five
+notices; the emails of a quote, with the three notices of its email and with the changes of the customer's card; and the
+quote numbering, with "quote made" and "quote numbering changed".
 
 ### What it reacts to
-<!-- from WORKBOOK.md sha256:7f86fa512f22 -->
+<!-- from WORKBOOK.md sha256:c8d40aea4301 -->
 
 | Notice | From | What it does | Service |
 |---|---|---|---|
 | Sale charged (`sale.sale.completed`) | Sales | Issues its F2 or its F1 (F01, F02) | `invoice.invoice.create_from_sale` |
 | Sale refunded (`sale.sale.refunded`) | Sales | Issues the rectifying invoice of the refund (F09, F10) | `invoice.invoice.rectify_from_refund` |
 | Sale voided (`sale.sale.voided`) | Sales | Issues the rectifying invoice of the whole ticket (F07) | `invoice.invoice.rectify_from_void` |
-| A customer's data erased (`customer.customer.erased`) | Customers | Takes the address off the emails of their invoices; the invoices are kept (F26) | `invoice.email.forget_customer` |
+| A customer's data erased (`customer.customer.erased`) | Customers | Takes the address off the emails of their invoices and of their quotes; the invoices and the quotes are kept (F26, F34) | `invoice.email.forget_customer` |
 
 Each reaction runs as the system, in its own transaction, and is idempotent: one per sale, one per refund
 and one per void. Sales asks for the document first within its charge, its void or its refund; the hub's
@@ -1354,7 +1523,7 @@ notice delivery hands it these notices afterwards and, if that one stayed "pendi
 | Platform (Home) | The steps "Your business details" (F21) and "Your invoice numbering" (F14) of "Finish setting up your business" | `invoice.issuer.get`, `invoice.numbering.status` |
 
 ### Who can do what
-<!-- from WORKBOOK.md sha256:1bc4c06c8e9c -->
+<!-- from WORKBOOK.md sha256:79707ff591a8 -->
 
 | Permission | Owner | Administrator | Manager | Employee | Service |
 |---|---|---|---|---|---|
@@ -1364,8 +1533,8 @@ notice delivery hands it these notices afterwards and, if that one stayed "pendi
 | Issue by hand, invoice a sale, replace a ticket, mark as paid, email an invoice | yes | yes | yes | yes | `invoice.add_invoice` |
 | Rectify (by hand, by refund and by void) | yes | yes | yes | no | `invoice.rectify_invoice` |
 | Create and change series and the quote numbering | yes | yes | yes | no | `invoice.manage_series` |
-| View the quotes | yes | yes | yes | yes | `invoice.view_quote` |
-| Make, change, accept and reject quotes | yes | yes | yes | yes | `invoice.add_quote` |
+| View the quotes, download them in PDF and see their emails | yes | yes | yes | yes | `invoice.view_quote` |
+| Make, change, accept, reject and email quotes | yes | yes | yes | yes | `invoice.add_quote` |
 | Set up the issuer and the payment details | yes | yes | no | no | `invoice.manage_issuer` |
 | Ask for the full invoice of a ticket with its code (the public page, without a session) | yes | yes | no | no | `invoice.public` |
 
@@ -1376,4 +1545,5 @@ issues from it alone (high risk, as replacing a ticket at the counter).
 
 The accountancy firm (`hub_accountant`) only has "View invoices, series, numbering and issuer; print and download an invoice in PDF" and "View
 everyone's invoices": it opens, prints and downloads in PDF (INVOICE-F25) and in Excel (INVOICE-F24) everyone's invoices issued, without
-issuing, rectifying or setting up anything. The quotes are not the firm's business: it does not see them.
+issuing, rectifying or setting up anything. The quotes are not the firm's business: it does not see them. Converting a
+quote into an invoice takes both permissions, making quotes and issuing (`invoice.add_quote` and `invoice.add_invoice`).

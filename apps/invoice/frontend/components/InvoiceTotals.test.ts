@@ -75,4 +75,11 @@ describe('InvoiceTotals', () => {
     expect(s.taxes()[0]).toMatch(/\(zł [\d.,]+\) = zł [\d.,]+$/);
     expect(plain(s.find('invoice-detail-total').text())).toMatch(/zł 65\.24$/);
   });
+
+  it('adds up a quote, which has no breakdown and withholds nothing', async () => {
+    const m = await mountInvoice(InvoiceTotals, { props: { invoice: { base_amount: 80000, tax_amount: 16800, total_amount: 96800, currency: 'EUR', currency_decimals: 2 } } });
+    expect(m.wrapper.findAll('[data-testid="invoice-detail-tax"]')).toHaveLength(0);
+    expect(plain(m.find('invoice-detail-total').text())).toBe('Total: €968.00');
+    expect(m.find('invoice-detail-withholding').exists()).toBe(false);
+  });
 });

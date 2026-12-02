@@ -129,6 +129,23 @@ def test_another_card_brings_its_name_unless_one_is_typed(customer):
     ]
 
 
+def test_an_empty_card_unlinks_the_quote_and_a_change_that_sends_none_keeps_it(customer):
+    """The screen sends the card it shows: an empty one unlinks it and keeps the name; the assistant, which says only
+    what changes, leaves the link as it was."""
+    card = customer("Pinturas Sol")
+    quote = make_quote(customer_name="", customer_id=str(card.id))
+    kept = change(quote, notes="Paint included")
+    assert (kept.customer_id, kept.customer_name) == (card.id, "Pinturas Sol")
+    unlinked = change(quote, customer_id="", customer_name="Sol y Sombra")
+    assert (unlinked.customer_id, unlinked.customer_name) == (None, "Sol y Sombra")
+    assert stored(quote).customer_id is None
+    assert change(quote, customer_id="").customer_id is None
+    assert [event["fields"] for event in events("invoice.quote.updated")] == [
+        ["notes"],
+        ["customer_id", "customer_name"],
+    ]
+
+
 def test_a_change_keeps_its_date_and_validity_in_order(today):
     quote = make_quote()
     with pytest.raises(Conflict) as refused:

@@ -11,8 +11,8 @@ from live.outbox import record_event
 from apps.sale.queries.business import actor
 from apps.staff.models import Member
 from apps.tip import events
-from apps.tip.models import Payout, Pool, PoolShare
-from apps.tip.queries.payouts import paid_as_their_own_through
+from apps.tip.models import Pool, PoolShare
+from apps.tip.queries.payouts import day_paid
 from apps.tip.queries.policy import day_split
 from apps.tip.queries.pools import read_pool
 from apps.tip.schemas.pools import PoolDayIn, PoolOut
@@ -66,8 +66,7 @@ def _fixed(day, by: str, split: dict) -> Pool:
     },
 )
 def settle(ctx: OperationContext, data: PoolDayIn) -> dict:
-    through = paid_as_their_own_through()
-    if through is not None and data.day <= through:
+    if day_paid(data.day, None):
         raise Conflict(str(ALREADY_PAID), code="tip.day_paid")
     split, unclosed = day_split(ctx, data.day)
     if not split["has_rules"]:
@@ -107,8 +106,8 @@ def reopen(ctx: OperationContext, data: PoolDayIn) -> dict:
     if pool is None:
         raise Conflict(str(NOT_SETTLED), code="tip.day_not_settled")
     # The same rows a payout locks, in one order: a payout still running to someone of the day is waited for and seen.
-    people = list(Member.objects.select_for_update().filter(pk__in=pool.shares.values("member_id")).order_by("pk"))
-    if Payout.objects.filter(member__in=people, created_at__gt=pool.created_at).exists():
+    list(Member.objects.select_for_update().filter(pk__in=pool.shares.values("member_id")).order_by("pk"))
+    if day_paid(data.day, pool):
         raise Conflict(str(ALREADY_PAID), code="tip.day_paid")
     pool_id = pool.id
     pool.delete()

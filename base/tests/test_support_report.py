@@ -19,22 +19,16 @@ from base.models.sessions import SessionOwner
 from base.models.access import TrustedDevice
 from base.access import CREDENTIAL_SESSION_KEY
 from base.tenancy.tests.business import HOST, HUB_DB, A, B, in_business_a
+from base.tests.account_sessions import ACCOUNT_ID, account, ana, bea_enters_with_her_pin
 from base.tests.conftest import ANA, SECRET
 from base.tests.test_access_account import enter
 from base.tests.test_access_badge import badge, with_badge
-from base.tests.test_access_spa import a_device, enter_with_pin, with_pin
+from base.tests.test_access_spa import a_device, with_pin
 from base.tests.test_spa import B_HOST
 
-__all__ = ["in_business_a"]
+__all__ = ["account", "ana", "in_business_a"]
 
 pytestmark = HUB_DB
-
-
-def bea_enters_with_her_pin(client, make_user):
-    """Bea enters this browser, a shared till of the business, with her PIN."""
-    bea = make_user("saas:2", host=A.key, role=Membership.Role.EMPLOYEE, first_name="Bea")
-    a_device(client)
-    enter_with_pin(client, with_pin(bea, "9071"), "9071")
 
 
 URL = "/api/support/report"
@@ -46,24 +40,6 @@ SENT = {"reply_to": "ana@example.com"}
 @pytest.fixture(autouse=True)
 def _support(settings):
     settings.SUPPORT_EMAIL = "support@example.com"
-
-
-ACCOUNT_ID = "019a2b3c-0000-7000-8000-000000000042"
-
-
-@pytest.fixture
-def ana(make_user, saas, spa_manifest):
-    return make_user(f"saas:{ACCOUNT_ID}", host=A.key, role=Membership.Role.MANAGER, first_name="Ana")
-
-
-@pytest.fixture
-def account(client, ana, fake_saas):
-    """Ana enters with her erplora.com account the real way, the SaaS's jump and its one-time code, on a tablet (which
-    makes it a shared device of the hub): ``_log_in`` keeps the session's credential in it. A test's own
-    ``fake_saas`` then answers the report."""
-    fake_saas(body={**ANA, "user_id": ACCOUNT_ID, "locale": "en"})
-    assert enter(client).status_code == 302
-    return ana
 
 
 def load_the_shell(client) -> None:

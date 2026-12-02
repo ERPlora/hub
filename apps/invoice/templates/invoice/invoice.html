@@ -1,15 +1,16 @@
 {% load i18n %}<!doctype html>
 {% comment %}
-  The A4 document of an invoice (INVOICE-F18), the same sheet the old <ok-invoice> painted: the issuer and the
-  document block on top, «Bill to», the lines, the breakdown by rate with the totals and the note of what it
-  rectifies. Every figure comes written from queries.render_document in the reader's language. A whole page with
-  its own styles, so the Printing app, a PDF or an e-mail can take it as it is. With a QR, VeriFactu's on top, its
-  texts fixed by the AEAT in Spanish («QR tributario:», «VERI*FACTU»; Orden HAC/1177/2024, art. 21).
+  The A4 document of an invoice (INVOICE-F18) or a quote (INVOICE-F33), the same sheet the old <ok-invoice> painted:
+  the issuer and the document block on top, the customer, the lines, the breakdown by rate with the totals and the
+  note. Every word and figure comes written in the reader's language from queries.render_document or
+  queries.quote_documents.render_quote. A whole page with its own styles, so the Printing app, a PDF or an e-mail can
+  take it as it is. With a QR, VeriFactu's on top, its texts fixed by the AEAT in Spanish («QR tributario:»,
+  «VERI*FACTU»; Orden HAC/1177/2024, art. 21).
 {% endcomment %}
 <html lang="{{ language }}">
 <head>
 <meta charset="utf-8">
-<title>{{ title }} {{ invoice.number }}</title>
+<title>{{ title }} {{ number }}</title>
 <style>
   @page { size: A4; margin: 14mm; }
   body { margin: 0; background: #fff; }
@@ -72,34 +73,30 @@
   {% endif %}
   <div class="top">
     <div>
-      <div class="issuer-name">{{ invoice.issuer_name }}</div>
+      <div class="issuer-name">{{ issuer.name }}</div>
       <div class="issuer-meta">
-        {% if invoice.issuer_address %}<div>{{ invoice.issuer_address }}</div>{% endif %}
-        <div>{% translate "Tax ID" %}: {{ issuer_vat_number }}</div>
+        {% if issuer.address %}<div>{{ issuer.address }}</div>{% endif %}
+        {% if issuer.vat_number %}<div>{% translate "Tax ID" %}: {{ issuer.vat_number }}</div>{% endif %}
       </div>
     </div>
     <div class="doc">
       <div class="doc-title">{{ title }}</div>
       {% if duplicate %}<div class="doc-copy">{{ copy_label }}</div>{% endif %}
-      <div class="doc-type">{{ invoice.invoice_type }}</div>
+      {% if kind %}<div class="doc-type">{{ kind }}</div>{% endif %}
       <table class="doc-grid">
-        <tr><td class="k">{% translate "No." %}</td><td class="v">{{ invoice.number }}</td></tr>
-        <tr><td class="k">{% translate "Date" %}</td><td class="v">{{ issue_date }}</td></tr>
-        {% if operation_date %}<tr><td class="k">{% translate "Operation date" %}</td><td class="v">{{ operation_date }}</td></tr>{% endif %}
-        {% if due_date %}<tr><td class="k">{% translate "Due date" context "invoice" %}</td><td class="v">{{ due_date }}</td></tr>{% endif %}
-        {% if invoice.payment_method %}<tr><td class="k">{% translate "Payment method" context "invoice" %}</td><td class="v">{{ invoice.payment_method }}</td></tr>{% endif %}
-        {% if payment_iban %}<tr><td class="k">{% translate "IBAN" %}</td><td class="v">{{ payment_iban }}</td></tr>{% endif %}
+        <tr><td class="k">{% translate "No." %}</td><td class="v">{{ number }}</td></tr>
+        {% for label, value in facts %}<tr><td class="k">{{ label }}</td><td class="v">{{ value }}</td></tr>{% endfor %}
       </table>
     </div>
   </div>
-  {% if invoice.customer_name or invoice.customer_tax_id %}
+  {% if party %}
   <div class="bill-to">
-    <div class="label">{% translate "Bill to" %}</div>
-    <div class="name">{{ invoice.customer_name }}</div>
+    <div class="label">{{ party.label }}</div>
+    <div class="name">{{ party.name }}</div>
     <div class="party-meta">
-      {% if invoice.customer_address %}<div>{{ invoice.customer_address }}</div>{% endif %}
-      {% if invoice.customer_country %}<div>{{ invoice.customer_country }}</div>{% endif %}
-      {% if invoice.customer_tax_id %}<div>{% translate "Tax ID" %}: {{ invoice.customer_tax_id }}</div>{% endif %}
+      {% if party.address %}<div>{{ party.address }}</div>{% endif %}
+      {% if party.country %}<div>{{ party.country }}</div>{% endif %}
+      {% if party.tax_id %}<div>{% translate "Tax ID" %}: {{ party.tax_id }}</div>{% endif %}
     </div>
   </div>
   {% endif %}
