@@ -72,7 +72,7 @@ def test_its_operations_are_the_ones_of_this_layer():
     assert sorted(name for name in registry if name.startswith("tip.")) == [
         "tip.declaration.add",
         "tip.payout.add",
-        "tip.payout.pending",
+        "tip.payout.due",
         "tip.policy.get",
         "tip.policy.preview",
         "tip.pool.get",

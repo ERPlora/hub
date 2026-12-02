@@ -1496,7 +1496,7 @@
       "tip__pool__get": "Look at a day of the tip split",
       "tip__pool__settle": "Approve a day's tip split",
       "tip__pool__reopen": "Reopen a day's tip split",
-      "tip__payout__pending": "Read the tips pending to pay",
+      "tip__payout__due": "Read the tips pending to pay",
       "tip__payout__add": "Pay someone their tips"
     },
     "facts": {

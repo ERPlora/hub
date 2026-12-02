@@ -48,9 +48,9 @@ def _row(payout: Payout, member: Member, left: int) -> dict:
         },
         "description": "Pay a person of the team their tips, in cents: all that is pending unless an amount is said, "
         "never more. In cash it leaves the open drawer as tips paid out (refused with the drawer closed); another way "
-        "(a bank transfer, the payroll) leaves the drawer alone. Read tip.payout.pending of that person first.",
+        "(a bank transfer, the payroll) leaves the drawer alone. Read tip.payout.due of that person first.",
         "risk": "high",
-        "preview": {"operation": "tip.payout.pending", "fields": ["pending"]},
+        "preview": {"operation": "tip.payout.due", "fields": ["pending"]},
     },
 )
 def add_payout(ctx: OperationContext, data: PayoutIn) -> dict:

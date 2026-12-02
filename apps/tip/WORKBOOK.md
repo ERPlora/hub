@@ -465,7 +465,7 @@ permisos. Una propina se nombra por su venta («la propina de la 20261114-0007»
 | Una regla del reparto, por su id o su nombre | gestionar | F08, F09 | `tip.rule.get` |
 | La vista previa del reparto de un día | gestionar | F10 | `tip.policy.preview` |
 | Un día del reparto: si está aprobado y lo fijado de cada persona | gestionar | F11 | `tip.pool.get` |
-| Lo pendiente de pagar de cada persona, o de una: lo aprobado, lo pagado y lo que queda | gestionar | F12 | `tip.payout.pending` |
+| Lo pendiente de pagar de cada persona, o de una: lo aprobado, lo pagado y lo que queda | gestionar | F12 | `tip.payout.due` |
 | El informe de un periodo, por persona o por turno | gestionar | F13 | `tip.report.get` |
 | Las propias de quien pregunta, de hoy y de la semana | ver propinas | F14 | `tip.report.mine` |
 

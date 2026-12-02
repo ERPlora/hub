@@ -37,4 +37,4 @@ live(
 )
 live("tip.pool.get", on=POOL_EVENTS)
 # Without split rules each one's own tips are pending; with them, the approved days.
-live("tip.payout.pending", on=[*TIP_EVENTS, *RULE_EVENTS, *POOL_EVENTS, PAYOUT_PAID])
+live("tip.payout.due", on=[*TIP_EVENTS, *RULE_EVENTS, *POOL_EVENTS, PAYOUT_PAID])

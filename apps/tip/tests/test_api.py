@@ -38,7 +38,7 @@ ROUTES = {
     ("GET", "/tip/pool", "tip.pool.get"),
     ("POST", "/tip/pool/settle", "tip.pool.settle"),
     ("POST", "/tip/pool/reopen", "tip.pool.reopen"),
-    ("GET", "/tip/payouts/pending", "tip.payout.pending"),
+    ("GET", "/tip/payouts/due", "tip.payout.due"),
     ("POST", "/tip/payouts", "tip.payout.add"),
 }
 #: The platform's own reactions to Sales' events: no route.
@@ -165,8 +165,8 @@ def test_a_day_is_approved_and_its_tips_paid_over_http_by_whoever_manages(coffee
     refused = post(admin_client, "/tip/pool/settle", {"day": today})
     assert (refused.status_code, refused.json()["error"]["code"]) == (409, "tip.no_rules")
     assert get(admin_client, "/tip/pool", day=today).json()["settled"] is False
-    assert get(admin_client, "/tip/payouts/pending").json() == {"rows": [], "pending": 0}
+    assert get(admin_client, "/tip/payouts/due").json() == {"rows": [], "pending": 0}
     over = post(admin_client, "/tip/payouts", {"member_id": "01934f6c-0000-7000-8000-000000000000", "way": "other"})
     assert (over.status_code, over.json()["error"]["code"]) == (409, "tip.member_not_found")
-    assert get(employee_client, "/tip/payouts/pending").status_code == 403
+    assert get(employee_client, "/tip/payouts/due").status_code == 403
     assert post(employee_client, "/tip/pool/reopen", {"day": today}).status_code == 403

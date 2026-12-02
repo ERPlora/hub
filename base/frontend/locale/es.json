@@ -1591,7 +1591,8 @@
           "void_ordered": "Anular",
           "withdraw": "Retirar",
           "write_off": "Dar de baja",
-          "other": "Hacer esto"
+          "other": "Hacer esto",
+          "reopen": "Reabrir"
         },
         "operations": {
           "attendance": {
@@ -1621,6 +1622,11 @@
           "schedule": {
             "week": {
               "confirm": "Confirmar el horario de la semana"
+            }
+          },
+          "tip": {
+            "pool": {
+              "settle": "Aprobar"
             }
           },
           "verifactu": {

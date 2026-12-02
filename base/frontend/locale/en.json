@@ -1591,7 +1591,8 @@
           "void_ordered": "Void",
           "withdraw": "Withdraw",
           "write_off": "Write off",
-          "other": "Do this"
+          "other": "Do this",
+          "reopen": "Reopen"
         },
         "operations": {
           "attendance": {
@@ -1621,6 +1622,11 @@
           "schedule": {
             "week": {
               "confirm": "Confirm the weekly hours"
+            }
+          },
+          "tip": {
+            "pool": {
+              "settle": "Approve"
             }
           },
           "verifactu": {

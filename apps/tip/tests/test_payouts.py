@@ -23,7 +23,7 @@ EVERYONE = {"name": "Everyone", "roles": [{"role": "Waiter"}, {"role": "Kitchen"
 
 
 def pending(member_id=None, ctx=None):
-    return run("tip.payout.pending", {"member_id": str(member_id)} if member_id else {}, ctx)
+    return run("tip.payout.due", {"member_id": str(member_id)} if member_id else {}, ctx)
 
 
 def owed(shown) -> list[tuple]:

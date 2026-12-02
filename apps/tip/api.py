@@ -124,8 +124,8 @@ async def pool_reopen(request, data: PoolDayIn):
     return await run_operation(request, pools.reopen, data)
 
 
-@bind(router, "tip.payout.pending", "/tip/payouts/pending")
-async def payout_pending(request, params: Query[PendingIn]):
+@bind(router, "tip.payout.due", "/tip/payouts/due")
+async def payout_due(request, params: Query[PendingIn]):
     return await run_operation(request, payout_reads.get_pending, params)
 
 

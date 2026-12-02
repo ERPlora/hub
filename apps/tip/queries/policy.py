@@ -205,8 +205,8 @@ def _line(member: Member, person: Person, share) -> dict:
             "es": ("¿cómo quedaría el reparto de las propinas de hoy?", "¿cuánto le toca a cada uno del bote de ayer?"),
         },
         "description": "The preview of a business day's tip split (today unless said) under the rules of now, in "
-        "cents, without saving anything: per person, their tips and the cash they declared that day, what they hand "
-        "over (tip-outs and into the pool), what they receive and what is theirs after it; and the pool's tips no rule "
+        "cents, without saving anything: per person, their tips and the cash they declared that day, what they give "
+        "(tip-outs and into the pool), what they receive and what is theirs after it; and the pool's tips no rule "
         "takes. With rules it needs Time clock on: who clocked in that day, and their hours.",
     },
 )

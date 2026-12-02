@@ -2887,9 +2887,9 @@
     "method": "post",
     "path": "/api/tip/pool/reopen"
   },
-  "tip.payout.pending": {
+  "tip.payout.due": {
     "method": "get",
-    "path": "/api/tip/payouts/pending"
+    "path": "/api/tip/payouts/due"
   },
   "tip.payout.add": {
     "method": "post",

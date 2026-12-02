@@ -58,7 +58,7 @@ def pending_of(member_id: UUID) -> int:
 
 
 @operation(
-    "tip.payout.pending",
+    "tip.payout.due",
     kind="query",
     permission="tip.manage",
     input=PendingIn,
@@ -66,12 +66,12 @@ def pending_of(member_id: UUID) -> int:
     expose_api=True,
     ai={
         "asks": {
-            "en": ("how much do we owe each one in tips?", "how much is still to pay Ana in tips?"),
+            "en": ("how much do we owe each one in tips?", "how much do we owe Ana in tips?"),
             "es": ("¿cuánto debemos de propinas a cada uno?", "¿qué propinas tiene pendientes Ana?"),
         },
-        "description": "What is pending to pay each person of the team in tips (or one person), in cents: what was "
+        "description": "What the business owes each person of the team in tips (or one person), in cents: what was "
         "left to them on the approved days less the cash they declared, plus their own tips of the days not approved "
-        "while there are no split rules; what was already paid; and what is still to pay.",
+        "while there are no split rules; what was already paid to them; and what is left to pay them.",
     },
 )
 def get_pending(ctx: OperationContext, params: PendingIn) -> dict:

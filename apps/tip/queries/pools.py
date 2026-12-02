@@ -71,7 +71,7 @@ def read_pool(day: dt.date) -> dict:
             "es": ("¿está aprobado el reparto de propinas de ayer?", "¿cuánto quedó a cada uno en el reparto aprobado del viernes?"),
         },
         "description": "One business day of the tip split: whether it is approved and, if so, each person's fixed "
-        "share in cents (their tips, the cash they declared, what they handed over, what they received and what was "
+        "share in cents (their tips, the cash they declared, what they gave, what they received and what was "
         "left to them), who approved it and when.",
     },
 )

@@ -1496,7 +1496,7 @@
       "tip__pool__get": "Consultar un día del reparto de propinas",
       "tip__pool__settle": "Aprobar el reparto de propinas de un día",
       "tip__pool__reopen": "Reabrir el reparto de propinas de un día",
-      "tip__payout__pending": "Consultar las propinas pendientes de pagar",
+      "tip__payout__due": "Consultar las propinas pendientes de pagar",
       "tip__payout__add": "Pagar a alguien sus propinas"
     },
     "facts": {

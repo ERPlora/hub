@@ -474,7 +474,7 @@ rules and the same permissions. A tip is named by its sale ("the tip of 20261114
 name.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:99423411bf47 -->
+<!-- from WORKBOOK.md sha256:fa825ca70250 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -486,7 +486,7 @@ name.
 | A distribution rule, by its id or its name | manage | F08, F09 | `tip.rule.get` |
 | The distribution preview of a day | manage | F10 | `tip.policy.preview` |
 | A day of the distribution: whether it is approved and each person's fixed share | manage | F11 | `tip.pool.get` |
-| Each person's pending payout, or one person's: what was approved, what was paid and what is left | manage | F12 | `tip.payout.pending` |
+| Each person's pending payout, or one person's: what was approved, what was paid and what is left | manage | F12 | `tip.payout.due` |
 | The report of a period, by person or by shift | manage | F13 | `tip.report.get` |
 | The own tips of whoever asks, of today and of the week | view tips | F14 | `tip.report.mine` |
 

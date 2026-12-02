@@ -58,7 +58,7 @@ def test_each_query_and_its_events():
         ],
         "tip.pool.get": POOLS,
         # Without split rules each one's own tips are pending; with them, the approved days.
-        "tip.payout.pending": [*TIPS, *RULES, *POOLS, "tip.payout.paid"],
+        "tip.payout.due": [*TIPS, *RULES, *POOLS, "tip.payout.paid"],
     }
 
 
