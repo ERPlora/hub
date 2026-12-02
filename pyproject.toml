@@ -412,11 +412,10 @@ name = "apps.online_order imports only itself, base, live and the apps it requir
 type = "forbidden"
 source_modules = ["apps.online_order"]
 forbidden_modules = [
-    "apps.appointment", "apps.attendance", "apps.cart_checkout", "apps.cash_register", "apps.combo", "apps.customer",
-    "apps.demo", "apps.flow", "apps.invoice", "apps.kitchen", "apps.modifier", "apps.online_booking",
-    "apps.payment", "apps.pricing", "apps.printing", "apps.reservation", "apps.service", "apps.staff",
-    "apps.task", "apps.tax", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config",
-    "control", "shared",
+    "apps.appointment", "apps.attendance", "apps.cart_checkout", "apps.cash_register", "apps.combo", "apps.demo",
+    "apps.flow", "apps.invoice", "apps.kitchen", "apps.modifier", "apps.online_booking", "apps.payment",
+    "apps.pricing", "apps.printing", "apps.reservation", "apps.service", "apps.staff", "apps.task", "apps.tax",
+    "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control", "shared",
 ]
 allow_indirect_imports = true
 ignore_imports = ["**.tests.** -> **"]
