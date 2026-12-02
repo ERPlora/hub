@@ -9,7 +9,7 @@
 // (Meta's statuses through erplora.com: whatsapp-inbox-erplora.spec.ts); a template with its variable, handed over
 // the same way; a note, «Pending», «Assign to me»,
 // «Create card» joining a Customers card; «Erase this number's data» asked first. An attachment, the
-// echo of the owner's phone and an option tapped show in the thread; the filters keep who waits; the
+// echo of the owner's phone and an option tapped show in the thread; «Waiting for a reply» keeps whom the bell counts; the
 // month spent and a number to reconnect are said and go by themselves. An employee notes and takes a
 // conversation but neither erases nor opens Settings. «Retry» on another business's reply, from an inbox shared
 // with it, hands it to erplora.com at once, for that business (WHATSAPP_INBOX-F34). Each flow's screen in three sizes
@@ -265,23 +265,26 @@ test('an attachment, the echo of the owner’s phone and an option tapped show i
 
 test('who waits, the month spent and a number to reconnect are said, and go by themselves', async ({ page }) => {
   const waiting = e2ePhone();
+  const opened = e2ePhone();
   const answered = e2ePhone();
   pushChannel({ status: 'connected' });
   receive(waiting, 'Hola, ¿abrís el sábado?', `${PREFIX}Dani ${Date.now().toString(36)}`);
+  receive(opened, '¿Me dais hora el lunes?', `${PREFIX}Fina ${Date.now().toString(36)}`);
   receive(answered, 'Gracias por todo', `${PREFIX}Eva ${Date.now().toString(36)}`);
+  receive(answered, 'A ti, Eva.', `${PREFIX}Eva`, { direction: 'outbound' });
   await login(page, A, '/whatsapp_inbox/inbox');
   await searchInbox(page, '69900');
-  await rowOf(page, answered).click();
-  await expect(rowOf(page, answered).locator('[data-testid=whatsapp-inbox-unread]')).toHaveText('—');
+  await rowOf(page, opened).click();
+  await expect(rowOf(page, opened).locator('[data-testid=whatsapp-inbox-unread]')).toHaveText('—');
   await panel(page).locator('[data-testid=whatsapp-inbox-detail-close]').click();
 
-  // F09: «Open» and «With unread» keep who waits for an answer.
-  await filterInbox(page, 'status', 'Open');
-  await filterInbox(page, 'unread', 'With unread');
+  // F09: «Waiting for a reply» keeps whom the bell counts: also the conversation read but not answered yet.
+  await filterInbox(page, 'awaiting_reply', 'Yes');
   await expect(rowOf(page, waiting)).toBeVisible();
+  await expect(rowOf(page, opened)).toBeVisible();
   await expect(rowOf(page, answered)).toHaveCount(0);
   await flowShots(page, 'WHATSAPP_INBOX-F09', async (p) => {
-    await expect(rowOf(p, waiting)).toBeVisible();
+    await expect(rowOf(p, opened)).toBeVisible();
   });
 
   // F13: the month spent is said above the list and in Settings; what customers write still arrives.
