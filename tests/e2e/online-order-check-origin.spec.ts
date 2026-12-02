@@ -9,6 +9,7 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 import { A, api, capture, psql, shown, turnOnMissing } from './helpers';
 import { createProduct } from './inventory-helpers';
 import { forgetOnlineOrdersOf, letOnlineOrdersGo, newTableCode, ownerWithOnlineOrders, sendFromTable } from './online-order-helpers';
+import { relayPass } from './outbox-relay';
 import { checkAtEachSize, drawerOff, restoreDrawer, stamp, tillReady } from './sale-helpers';
 import { THREE_SIZES } from './screen';
 
@@ -85,7 +86,8 @@ test('ONLINE_ORDER-F08: the check an accepted order opens says «Online order» 
   expect(accepted.status, JSON.stringify(accepted.data)).toBe(200);
   const checkId = checkOf(porch);
   expect(checkId).not.toBe('');
-  await expect.poll(() => kitchenTypesOf(checkId)).toBe('dine_in');
+  relayPass();
+  expect(kitchenTypesOf(checkId)).toBe('dine_in');
 
   await onTheTill(checkId);
   await checkAtEachSize(page, SIZES, async (label) => {
@@ -101,7 +103,8 @@ test('ONLINE_ORDER-F08: a check seated at the till keeps its origin when the tab
   const seated = await api<{ order_id: string }>(owner, A, 'POST', '/table/sessions/open', { table_id: corner });
   expect(seated.status, JSON.stringify(seated.data)).toBe(201);
   expect((await send(corner)).status).toBe('accepted');
-  await expect.poll(() => kitchenTypesOf(seated.data.order_id)).toBe('dine_in');
+  relayPass();
+  expect(kitchenTypesOf(seated.data.order_id)).toBe('dine_in');
 
   await onTheTill(seated.data.order_id);
   const heading = shown(page).locator('.pos-heading');
