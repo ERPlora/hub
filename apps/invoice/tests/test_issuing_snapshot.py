@@ -17,6 +17,8 @@ import os
 from pathlib import Path
 
 import pytest
+from django.apps import apps
+from django.utils import timezone
 from live.context import system_context
 
 from apps.invoice.models import Invoice
@@ -24,7 +26,7 @@ from apps.invoice.tests.conftest import A, HUB_DB, deliver, run
 from apps.sale.models.sales import Sale, SaleLine
 from apps.verifactu.models import Record
 
-pytestmark = [HUB_DB, pytest.mark.usefixtures("issuer", "nothing_leaves")]
+pytestmark = [HUB_DB, pytest.mark.usefixtures("issuer", "nothing_leaves", "stamped_on_the_stopped_clock")]
 
 SNAPSHOT = Path(__file__).parent / "snapshots" / "issuing.json"
 ZONE = "Europe/Madrid"
@@ -116,6 +118,18 @@ RECORD = (
     "status",
     "transmitted_at",
 )
+
+
+@pytest.fixture
+def stamped_on_the_stopped_clock(monkeypatch):
+    """A field with ``default=timezone.now`` keeps the real function, which a stopped clock does not replace: a refund
+    would be stamped with today and its rectification dated the day the test runs. Here those fields read the clock
+    each time they stamp a row."""
+    real = timezone.now
+    for model in apps.get_models():
+        for field in model._meta.concrete_fields:
+            if field.default is real:
+                monkeypatch.setattr(field, "_get_default", lambda: timezone.now())
 
 
 def at_hour(at, hour):
