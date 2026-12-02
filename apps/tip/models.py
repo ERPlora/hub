@@ -246,6 +246,8 @@ class Payout(UUIDModel):
     session = models.ForeignKey(
         Session, on_delete=models.PROTECT, null=True, blank=True, related_name="+", verbose_name=_("cash session")
     )
+    # Paid while the business had no split rules: the tips of the days up to it were whoever served's, and stay so.
+    without_rules = models.BooleanField(_("paid without split rules"), default=False)
     created_at = models.DateTimeField(_("created at"), auto_now_add=True)
     created_by = _actor(_("created by"))
 

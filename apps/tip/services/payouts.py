@@ -10,7 +10,7 @@ from live.outbox import record_event
 from apps.sale.queries.business import actor
 from apps.staff.models import Member
 from apps.tip import events
-from apps.tip.models import Payout
+from apps.tip.models import Payout, Rule
 from apps.tip.queries.payouts import pending_of
 from apps.tip.schemas.pools import PayoutIn, PayoutOut
 from apps.tip.services import drawer
@@ -61,7 +61,9 @@ def add_payout(ctx: OperationContext, data: PayoutIn) -> dict:
     amount = pending if data.amount is None else data.amount
     if amount <= 0 or amount > pending:
         raise Conflict(str(OVER_PENDING), code="tip.payout_over_pending")
-    payout = Payout(member=member, amount=amount, way=data.way, created_by=actor(ctx))
+    payout = Payout(
+        member=member, amount=amount, way=data.way, without_rules=not Rule.objects.exists(), created_by=actor(ctx)
+    )
     if data.way == Payout.Way.CASH:
         payout.session_id = drawer.pay_out(ctx, amount, member.full_name)
     payout.save()

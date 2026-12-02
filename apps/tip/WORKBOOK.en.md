@@ -380,7 +380,7 @@ clock is not on: the distribution comes from the clocked working days.".
 Involved: TIP-F08, TIP-F09, ATTENDANCE-F01
 
 ### TIP-F11 Approve the distribution of a day
-<!-- from WORKBOOK.md sha256:43f4dcba8f24 -->
+<!-- from WORKBOOK.md sha256:999f5eea6ff2 -->
 Status: partial — it is approved and reopened through the API and the assistant; the Distribution screen is missing
 (hub#1501)
 Vertical: restaurant
@@ -401,12 +401,14 @@ If it fails: without rules, "No distribution: each tip belongs to whoever served
 pays each person their own tips); a day with no tips, "That day has no tips."; a day already approved, "That day is
 already distributed."; with a working day of that day open or pending review, "Some working days of that day are not
 closed or are pending review: correct them in Time clock before approving." (ATTENDANCE-F05, ATTENDANCE-F08); with Time
-clock off, the warning of TIP-F10; reopening a day not approved, "That day is not distributed."; reopening a day where
-someone of its distribution has already been paid, "That day already has tips paid out.".
+clock off, the warning of TIP-F10; approving a day up to which tips were already paid without distribution rules (they
+belonged to whoever served), "That day already has tips paid out."; reopening a day not approved, "That day is not
+distributed."; reopening a day where someone of its distribution has already been paid, "That day already has tips paid
+out.".
 Involved: TIP-F10, TIP-F12, ATTENDANCE-F05, ATTENDANCE-F08
 
 ### TIP-F12 Pay out the tips
-<!-- from WORKBOOK.md sha256:5b7dc4479a82 -->
+<!-- from WORKBOOK.md sha256:1d6c4fb47feb -->
 Status: partial — payouts and the pending amounts go through the API and the assistant; "Pay" on Distribution and what
 is paid and pending in the Report and in My tips are missing (hub#1501)
 Vertical: common
@@ -417,8 +419,8 @@ Steps:
 2. Choose "In cash, from the cash register" or "Another way" (bank transfer, payroll) and the amount (by default, all
    that is pending), and confirm.
 In: that person's pending amount: what they are left with on each approved day minus what they declared that day (they
-already hold that cash) and, without distribution rules, their own tips of the days not approved; minus what was
-already paid.
+already hold that cash) and their own tips of the days not approved on which those tips were theirs (without
+distribution rules, or up to the last payout made without rules); minus what was already paid.
 Out: the payout (announces: `tip.payout.paid`). In cash, it leaves the drawer as "Tips paid out" and lowers the
 expected cash (CASH_REGISTER-F18), so that the cash register does not come out unbalanced. What is paid and what is
 pending for each person show in the Report (TIP-F13) and in My tips (TIP-F14).

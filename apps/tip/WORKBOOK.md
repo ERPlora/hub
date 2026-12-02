@@ -386,9 +386,10 @@ pagó; lo fijado no cambia hasta que se reabre.
 Si falla: sin reglas, «Sin reparto: cada propina es de quien atendió.» (no hay nada que aprobar: TIP-F12 paga a cada uno
 sus propinas); un día sin propinas, «Ese día no tiene propinas.»; un día ya aprobado, «Ese día ya está repartido.»; con
 una jornada de ese día abierta o por revisar, «Hay jornadas de ese día sin cerrar o por revisar: corrígelas en Control
-horario antes de aprobar.» (ATTENDANCE-F05, ATTENDANCE-F08); con Control horario apagado, el aviso de TIP-F10; reabrir un
-día sin aprobar, «Ese día no está repartido.»; reabrir un día en el que ya se pagó a alguien de su reparto, «Ese día ya
-tiene propinas pagadas.».
+horario antes de aprobar.» (ATTENDANCE-F05, ATTENDANCE-F08); con Control horario apagado, el aviso de TIP-F10; aprobar un
+día hasta el que ya se pagaron propinas sin reglas de reparto (eran de quien atendió), «Ese día ya tiene propinas
+pagadas.»; reabrir un día sin aprobar, «Ese día no está repartido.»; reabrir un día en el que ya se pagó a alguien de su
+reparto, «Ese día ya tiene propinas pagadas.».
 Implicados: TIP-F10, TIP-F12, ATTENDANCE-F05, ATTENDANCE-F08
 
 ### TIP-F12 Pagar las propinas
@@ -402,7 +403,8 @@ Pasos:
 2. Elige «En efectivo, de la caja» o «Por otra vía» (transferencia, nómina) y el importe (de fábrica, todo lo pendiente),
    y confirma.
 Entra: lo pendiente de esa persona: lo que le queda de cada día aprobado menos lo que declaró ese día (ese efectivo ya lo
-tiene en mano) y, sin reglas de reparto, sus propinas de los días sin aprobar; menos lo ya pagado.
+tiene en mano) y sus propinas de los días sin aprobar en los que eran suyas (sin reglas de reparto, o hasta el último pago
+hecho sin reglas); menos lo ya pagado.
 Sale: el pago (avisa: `tip.payout.paid`). En efectivo, sale del cajón como «Pago de Propinas» y baja el esperado
 (CASH_REGISTER-F18), para que la caja no salga descuadrada. Lo pagado y lo pendiente de cada persona salen en el
 Informe (TIP-F13) y en Mis propinas (TIP-F14).
@@ -565,9 +567,13 @@ pago del papel (SALE-F39), fuera del bloque fiscal.
   de quién pulsa «Aprobar». Solo lo ve quien gestiona las propinas. El informe por turno sigue leyendo las jornadas con
   los permisos de quien pregunta.
 - **Lo pendiente de pagar** de una persona es lo que le queda de cada día aprobado menos lo que declaró ese día (ese
-  efectivo ya lo tiene), más, si el negocio no tiene reglas de reparto, sus propinas de los días sin aprobar, menos lo
-  ya pagado. Sale negativo si declaró más de lo que le toca: entonces no hay nada que pagarle. Reabrir un día borra lo
-  fijado; no se reabre si a alguien de su reparto ya se le pagó después de aprobarlo.
+  efectivo ya lo tiene), más sus propinas de los días sin aprobar en los que eran suyas, menos lo ya pagado. Sus propinas
+  de un día sin aprobar son suyas mientras el negocio no tiene reglas de reparto, y siempre en los días hasta el último
+  pago hecho sin reglas: lo pagado como propinas de quien atendió no se reparte después, así que crear la primera regla
+  no deja a nadie a deber, y esos días ya no se aprueban. Sale negativo si declaró más de lo que le toca: entonces no hay
+  nada que pagarle, y el total pendiente no lo resta. Reabrir un día borra lo fijado; no se reabre si a alguien de su
+  reparto ya se le pagó después de aprobarlo. Reabrir y pagar bloquean a las mismas personas, así que un pago en curso
+  frena la reapertura de su día.
 - **El reparto se calcula, no se guarda**, hasta que se aprueba (TIP-F11): la vista previa aplica las reglas de ahora a
   las propinas, lo declarado, las ventas y las jornadas del día. Primero cada persona da su reparto a otro puesto (nunca
   más de sus propinas del día) y después cada bote se reparte por puntos, por horas o a partes iguales. Los céntimos

@@ -1,17 +1,21 @@
 """What is pending to pay each person of the team (TIP-F12): what was left to them on each approved day, less the cash
-they declared that day (they already hold it), and, while the business has no split rules, their own tips of the days
-not approved; less what was paid to them."""
+they declared that day (they already hold it), and their own tips of the days not approved on which those were theirs:
+while the business has no split rules, and always on the days up to the last payout made without rules, which are not
+split afterwards; less what was paid to them."""
+
+import datetime as dt
 
 from collections import defaultdict
 from uuid import UUID
 
-from django.db.models import F, QuerySet, Sum
+from django.db.models import F, Max, QuerySet, Sum
 from django.db.models.functions import TruncDate
 from live.context import OperationContext
 from live.operations import operation
 
 from apps.staff.models import Member
 from apps.tip.models import Payout, Pool, PoolShare, Rule, Tip
+from apps.tip.queries.pools import day_of
 from apps.tip.schemas.pools import PendingIn, PendingOut
 from base.business import business_zone
 
@@ -24,12 +28,21 @@ def _summed(rows: QuerySet, value) -> dict[UUID, int]:
     return {row["member_id"]: row["sum"] for row in rows.values("member_id").annotate(sum=Sum(value)).order_by()}
 
 
+def paid_as_their_own_through() -> dt.date | None:
+    """The business day of the last payout made without split rules: up to it, each tip was whoever served's."""
+    last = Payout.objects.filter(without_rules=True).aggregate(last=Max("created_at"))["last"]
+    return None if last is None else day_of(last)
+
+
 def _own_tips_not_approved(member_id: UUID | None) -> dict[UUID, int]:
-    """Each one's active tips of the days not approved: theirs to be paid while the business has no split rules."""
-    if Rule.objects.exists():
-        return {}
+    """Each one's active tips of the days not approved on which they were theirs."""
     tips = _of(Tip.objects.filter(status=Tip.Status.ACTIVE, member__isnull=False), member_id)
     on_days = tips.annotate(day=TruncDate("created_at", tzinfo=business_zone()))
+    if Rule.objects.exists():
+        through = paid_as_their_own_through()
+        if through is None:
+            return {}
+        on_days = on_days.filter(day__lte=through)
     return _summed(on_days.exclude(day__in=Pool.objects.values("day")), "amount")
 
 

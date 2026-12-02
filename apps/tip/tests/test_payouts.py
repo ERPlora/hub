@@ -2,17 +2,20 @@
 less the cash they declared and already hold, and, without rules, their own tips of the days not approved; less what was
 paid) and the payout, in cash out of the open drawer or another way."""
 
+import datetime as dt
+
 import pytest
+from django.utils import timezone
 from live.errors import Conflict, PermissionDenied
 from live.outbox import OutboxEvent
 from pydantic import ValidationError
 
 from apps.cash_register.models import Movement
-from apps.tip.models import Payout
+from apps.tip.models import Payout, Tip
 from apps.tip.queries.days import business_today
 from base.tenancy.context import use_hub
 
-from .conftest import HUB_DB, B, as_user, ctx_for, run
+from .conftest import CARD, HUB_DB, B, add_tip, as_user, charge, ctx_for, run
 from .test_policy import team
 
 __all__ = ["team"]
@@ -149,3 +152,29 @@ def test_an_approved_day_counts_once_even_when_the_rules_are_gone(team):
     settled_today()
     run("tip.rule.delete", {"rule": "Everyone"})
     assert owed(pending(team["ana"].id)) == [("Ana Ruiz", 360, 0, 360)]
+
+
+def test_tips_paid_without_rules_stay_theirs_when_the_first_rule_comes(team):
+    """Paid as whoever served's, those days are not split afterwards: nobody is left owing."""
+    assert pay(team["ana"], way="other").amount == 600
+    run("tip.rule.create", EVERYONE)
+    assert owed(pending()) == [("Ana Ruiz", 600, 600, 0)]
+    add_tip(100, "card", sale_id=str(team["sale"].id))
+    assert owed(pending()) == [("Ana Ruiz", 700, 600, 100)]
+    with pytest.raises(Conflict) as refused:
+        run("tip.pool.settle", {"day": business_today().isoformat()})
+    assert (refused.value.code, str(refused.value)) == ("tip.day_paid", "That day already has tips paid out.")
+    run("tip.rule.delete", {"rule": "Everyone"})
+    assert owed(pending()) == [("Ana Ruiz", 700, 600, 100)]
+
+
+def test_the_days_after_the_last_payout_without_rules_wait_for_their_approval(team):
+    yesterday = timezone.now() - dt.timedelta(days=1)
+    Tip.objects.update(created_at=yesterday)
+    pay(team["ana"], way="other")
+    Payout.objects.update(created_at=yesterday)
+    add_tip(200, "card", sale_id=str(charge(payments=CARD, staff_id=str(team["ana"].id)).id))
+    run("tip.rule.create", EVERYONE)
+    assert owed(pending()) == [("Ana Ruiz", 600, 600, 0)]
+    run("tip.pool.settle", {"day": business_today().isoformat()})
+    assert owed(pending()) == [("Ana Ruiz", 680, 600, 80), ("Bea Ruiz", 80, 0, 80), ("Carlos Ruiz", 40, 0, 40)]

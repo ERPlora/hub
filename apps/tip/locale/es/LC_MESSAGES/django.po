@@ -396,6 +396,9 @@ msgstr "le queda"
 msgid "how it was paid"
 msgstr "cómo se pagó"
 
+msgid "paid without split rules"
+msgstr "pagado sin reglas de reparto"
+
 msgid "payout of tips"
 msgstr "pago de propinas"
 

@@ -11,6 +11,7 @@ from live.outbox import record_event
 from apps.sale.queries.business import actor
 from apps.tip import events
 from apps.tip.models import Payout, Pool, PoolShare
+from apps.tip.queries.payouts import paid_as_their_own_through
 from apps.tip.queries.policy import day_split
 from apps.tip.queries.pools import read_pool
 from apps.tip.schemas.pools import PoolDayIn, PoolOut
@@ -56,13 +57,17 @@ def _fixed(day, by: str, split: dict) -> Pool:
         },
         "description": "Approve the tip split of a business day: each person's share, worked out under the rules of now "
         "from the whole team's day, is fixed in cents and becomes pending to pay; while approved, that day's tips and "
-        "declarations do not change. Refused without split rules, for a day with no tips, an already approved one, or "
-        "with a working day of that day open or waiting for review. Read tip.policy.preview of that day first.",
+        "declarations do not change. Refused without split rules, for a day with no tips, an already approved one, one "
+        "up to which tips were paid without rules, or with a working day of that day open or waiting for review. Read "
+        "tip.policy.preview of that day first.",
         "risk": "high",
         "preview": {"operation": "tip.policy.preview", "fields": ["tips", "declared", "unassigned"]},
     },
 )
 def settle(ctx: OperationContext, data: PoolDayIn) -> dict:
+    through = paid_as_their_own_through()
+    if through is not None and data.day <= through:
+        raise Conflict(str(ALREADY_PAID), code="tip.day_paid")
     split, unclosed = day_split(ctx, data.day)
     if not split["has_rules"]:
         raise Conflict(str(NO_RULES), code="tip.no_rules")
