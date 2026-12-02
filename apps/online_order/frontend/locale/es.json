@@ -65,7 +65,9 @@
         "exactly": "Elige {min}",
         "between": "Elige de {min} a {max}",
         "atLeast": "Elige al menos {min}"
-      }
+      },
+      "closed": "Ahora no se aceptan pedidos",
+      "closedMessage": "Pregunta al personal."
     },
     "order": {
       "less": "Uno menos de {name}",
@@ -126,6 +128,21 @@
       "rejected": "Se ha rechazado el pedido de la mesa {number}.",
       "rejectedDeletedTable": "Se ha rechazado el pedido de una mesa borrada.",
       "failed": "No se ha podido decidir el pedido."
+    },
+    "settings": {
+      "title": "Ajustes",
+      "loading": "Cargando…",
+      "loadError": "No se han podido cargar los ajustes.",
+      "forbidden": "No tienes permiso para cambiar estos ajustes.",
+      "autoAccept": "Aceptar los pedidos automáticamente",
+      "autoAcceptHint": "Todo pedido entra en la cuenta de la mesa y va a cocina sin que nadie lo acepte, también el primero de una mesa sin cuenta abierta.",
+      "onlyWhenOpen": "Pedir solo dentro del horario",
+      "onlyWhenOpenHint": "Fuera del horario de Horarios, la página de la mesa enseña la carta, pero no deja enviar pedidos.",
+      "hoursNotConfirmed": "Tu horario aún es el de fábrica, de lunes a viernes de 9:00 a 18:00: las mesas solo podrán pedir entonces.",
+      "toSchedule": "Ir a Horarios",
+      "save": "Guardar",
+      "saved": "Ajustes guardados.",
+      "saveError": "No se han podido guardar los ajustes"
     }
   }
 }

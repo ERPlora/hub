@@ -11,7 +11,6 @@ import uuid
 import pytest
 from live.errors import Conflict, NotFound, PermissionDenied
 from live.models import OutboxEvent
-from live.operations import Operation
 
 from apps.combo.tests.conftest import make_product
 from apps.modifier.tests.conftest import group as modifier_group
@@ -135,16 +134,9 @@ def test_a_check_already_open_at_the_till_keeps_its_origin_when_an_order_goes_in
     assert Check.objects.get(pk=check_id).source == "pos"
 
 
-def test_putting_it_straight_in_writes_sales_lines_with_no_more_than_it_needs(monkeypatch, table_code, dishes):
+def test_putting_it_straight_in_writes_sales_lines_with_no_more_than_it_needs(held_permissions, table_code, dishes):
     check_id = seat(table_of(table_code)).order_id
-    held = {}
-    real = Operation.__call__
-
-    def spy(self, ctx, data):
-        held.setdefault(self.name, frozenset(ctx.permissions))
-        return real(self, ctx, data)
-
-    monkeypatch.setattr(Operation, "__call__", spy)
+    held = held_permissions()
     send(table_code, dish(dishes["cola"]))
     assert services.CHECK_WRITES == {"sale.add_sale"}
     assert held["sale.order.add_line"] == held["sale.order.fire"] == frozenset(

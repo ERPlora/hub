@@ -13,4 +13,5 @@ def test_the_events():
         "ORDER_SENT": "online_order.order.sent",
         "ORDER_ACCEPTED": "online_order.order.accepted",
         "ORDER_REJECTED": "online_order.order.rejected",
+        "SETTINGS_UPDATED": "online_order.settings.updated",
     }

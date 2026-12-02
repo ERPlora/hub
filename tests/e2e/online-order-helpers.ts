@@ -4,7 +4,10 @@
 import { type Browser, type BrowserContext, expect, type Page } from '@playwright/test';
 
 import { A, api, login, psql, shown, turnOffTurnedOn, turnOnMissing } from './helpers';
+import { createProduct } from './inventory-helpers';
 import { relayPass } from './outbox-relay';
+import { drawerOff, restoreDrawer } from './sale-helpers';
+import { THREE_SIZES } from './screen';
 
 /** The owner of `a` signed in on a desk, with Online orders on (recorded in `turnedOn`) and the run's zone `zone`. */
 export async function ownerWithOnlineOrders(browser: Browser, zone: string, turnedOn: string[]) {
@@ -82,4 +85,36 @@ export async function letOnlineOrdersGo(owner: BrowserContext, turnedOn: string[
   await turnOffTurnedOn(owner, A, turnedOn);
   for (const other of others) await other.close();
   await owner.close();
+}
+
+/** What a spec whose phone orders from a table starts from: the owner of `a` with Online orders and Kitchen on and the
+ *  drawer off, the run's zone and dish, and a phone without a session; `run` lists what it made, for `endPhoneRun`. */
+export async function startPhoneRun(browser: Browser, zone: string, dish: { name: string; sku: string; price: number }) {
+  const run = { tables: [] as string[], turnedOn: [] as string[], zoneId: '', productId: '' };
+  const { owner, page, zoneId } = await ownerWithOnlineOrders(browser, zone, run.turnedOn);
+  run.zoneId = zoneId;
+  await turnOnMissing(owner, A, ['kitchen'], run.turnedOn);
+  await drawerOff(owner);
+  run.productId = (await createProduct(owner, dish)).id;
+  const visitor = await browser.newContext({ viewport: THREE_SIZES[0] });
+  return { owner, page, visitor, phone: await visitor.newPage(), run };
+}
+
+export type PhoneRun = Awaited<ReturnType<typeof startPhoneRun>>;
+
+/** What `startPhoneRun` made, gone, and what it turned on, off again. */
+export async function endPhoneRun({ owner, visitor, run }: PhoneRun): Promise<void> {
+  try {
+    await forgetTheRun(owner, run);
+  } finally {
+    restoreDrawer();
+    await letOnlineOrdersGo(owner, run.turnedOn, visitor);
+  }
+}
+
+/** A table numbered `number` in the run's zone, listed in what the run made: its id. */
+export async function runTable({ owner, run }: PhoneRun, number: string): Promise<string> {
+  const id = await newTable(owner, run.zoneId, number);
+  run.tables.push(id);
+  return id;
 }

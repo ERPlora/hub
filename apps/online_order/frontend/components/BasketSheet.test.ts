@@ -65,3 +65,11 @@ describe('BasketSheet', () => {
     expect(s.wrapper.emitted('send')).toHaveLength(1);
   });
 });
+
+describe('BasketSheet: outside the opening hours', () => {
+  it('says orders are not taken now and does not let the order be sent', async () => {
+    const s = await setup([CROQUETTES], { closed: true });
+    expect(s.inDoc('oo-order-closed')?.textContent).toContain('Orders are not being taken right now');
+    expect((s.inDoc('oo-order-sheet-submit') as HTMLElement & { disabled: boolean }).disabled).toBe(true);
+  });
+});

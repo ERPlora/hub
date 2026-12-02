@@ -6,7 +6,7 @@ import uuid
 import pytest
 from django.db import IntegrityError, transaction
 
-from apps.online_order.models import Order, OrderLine, TableCode
+from apps.online_order.models import Order, OrderLine, Settings, TableCode
 
 from .conftest import HUB_DB
 
@@ -41,3 +41,10 @@ def test_a_line_is_a_dish_or_a_set_menu_never_both_nor_neither(named):
     order = Order.objects.create(table_id=uuid.uuid7(), total=0)
     with pytest.raises(IntegrityError), transaction.atomic():
         OrderLine.objects.create(order=order, position=0, name="Croquettes", quantity=1, unit_price=750, **named)
+
+
+def test_the_settings_are_one_row_at_most_and_come_off_from_the_factory():
+    settings = Settings.objects.create()
+    assert (settings.id.version, settings.auto_accept, settings.only_when_open) == (7, False, False)
+    with pytest.raises(IntegrityError), transaction.atomic():
+        Settings.objects.create()

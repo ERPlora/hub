@@ -10,23 +10,26 @@ import routes from './routes';
 // The pages, stubbed: `routeChecks` checks which one each route loads (app-routes.ts says why).
 vi.mock('./pages/QrCodesPage.vue', () => ({ default: { name: 'QrCodesPage' } }));
 vi.mock('./pages/OrdersPage.vue', () => ({ default: { name: 'OrdersPage' } }));
+vi.mock('./pages/SettingsPage.vue', () => ({ default: { name: 'SettingsPage' } }));
 vi.mock('./pages/TableMenuPage.vue', () => ({ default: { name: 'TableMenuPage' } }));
 
 describe('online_order routes.ts', () => {
-  it('maps the QR codes and the orders behind a session and the table’s page without one, without the shell', () => {
+  it('maps the QR codes, the orders and the settings behind a session and the table’s page without one, without the shell', () => {
     expect(routes.map((r) => [r.path, r.meta?.auth, r.meta?.chrome])).toEqual([
       ['/online_order/qr-codes', true, undefined],
       ['/online_order/orders', true, undefined],
+      ['/online_order/settings', true, undefined],
       ['/p/:slug/order/:code', false, false],
     ]);
   });
 
-  routeChecks(import.meta.url, routes, ['QrCodesPage', 'OrdersPage', 'TableMenuPage']);
+  routeChecks(import.meta.url, routes, ['QrCodesPage', 'OrdersPage', 'SettingsPage', 'TableMenuPage']);
 
   it('every menu entry of apps.py has its page, opened by whoever may see it', () => {
     expect(appMenu('online_order').map((entry) => [entry.path, entry.permission])).toEqual([
       ['/online_order/qr-codes', 'online_order.view_qr_code'],
       ['/online_order/orders', 'online_order.view_order'],
+      ['/online_order/settings', 'online_order.manage_settings'],
     ]);
     for (const entry of appMenu('online_order')) expect(routes.some((r) => r.path === entry.path), entry.path).toBe(true);
   });
