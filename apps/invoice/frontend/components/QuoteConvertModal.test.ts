@@ -36,7 +36,14 @@ async function setup(options: { quote?: QuoteOut; card?: CardAnswer; session?: t
   const choose = seriesPicker(m);
   const recipient = () => m.wrapper.findComponent(RecipientFields);
   const submit = () => m.inDoc('quote-convert-submit') as HTMLElement & { disabled: boolean };
-  return { ...m, choose, recipient, submit };
+  /** «Issue invoice» pressed, the server answering `answer`; the body the window sent. */
+  async function issue(answer: [number, unknown] = [200, INVOICED]): Promise<unknown> {
+    m.answerBy({ '/api/invoice/quotes/convert': answer });
+    await click(submit());
+    await flush();
+    return m.sent().find((sent) => sent.path === '/api/invoice/quotes/convert')?.body;
+  }
+  return { ...m, choose, recipient, submit, issue };
 }
 
 describe('QuoteConvertModal', () => {
@@ -65,11 +72,7 @@ describe('QuoteConvertModal', () => {
   it('issues the invoice by the quote’s id with what the window says, says so, closes and hands over the quote', async () => {
     const s = await setup();
     await s.choose('FACT', 'F1');
-    s.answerBy({ '/api/invoice/quotes/convert': [200, INVOICED] });
-    await click(s.submit());
-    await flush();
-    const call = s.sent().find((sent) => sent.path === '/api/invoice/quotes/convert');
-    expect(call?.body).toEqual({
+    expect(await s.issue()).toEqual({
       quote_id: 'q1',
       series_code: 'FACT',
       customer_id: 'c1',
@@ -88,11 +91,7 @@ describe('QuoteConvertModal', () => {
     const s = await setup();
     await s.choose('FACT', 'F1');
     s.recipient().vm.$emit('update:modelValue', { ...RECIPIENT, customerId: null });
-    s.answerBy({ '/api/invoice/quotes/convert': [200, INVOICED] });
-    await click(s.submit());
-    await flush();
-    const call = s.sent().find((sent) => sent.path === '/api/invoice/quotes/convert');
-    expect(call?.body).toMatchObject({ quote_id: 'q1', customer_id: '', customer_name: 'Talleres Pérez SL', customer_tax_id: 'B12345674' });
+    expect(await s.issue()).toMatchObject({ quote_id: 'q1', customer_id: '', customer_name: 'Talleres Pérez SL', customer_tax_id: 'B12345674' });
   });
 
   it('a card that answers once the window shows another quote is not taken', async () => {
@@ -124,9 +123,7 @@ describe('QuoteConvertModal', () => {
     const s = await setup();
     await s.choose('FACT', 'F1');
     const refusal = 'Only an accepted quote is turned into an invoice. Nothing was issued.';
-    s.answerBy({ '/api/invoice/quotes/convert': [409, { error: { code: 'invoice.quote_not_accepted', message: refusal } }] });
-    await click(s.submit());
-    await flush();
+    await s.issue([409, { error: { code: 'invoice.quote_not_accepted', message: refusal } }]);
     expect(s.inDoc('quote-convert-error')?.textContent).toContain(refusal);
     expect(s.wrapper.emitted('update:open')).toBeUndefined();
     expect(s.recipient().props('modelValue')).toMatchObject({ taxId: 'B76543214' });
