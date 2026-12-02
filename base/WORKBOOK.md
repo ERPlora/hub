@@ -37,6 +37,8 @@ El Inicio es lo primero que ve cualquier persona del negocio al entrar. De un vi
   proveedores, contratos, cartas, fotos), para abrirlos, descargarlos y ordenarlos desde cualquier dispositivo.
 - **El asistente**, con los destellos de la barra de arriba: se le pregunta por el negocio, escribiendo o con la voz,
   y hace lo que la persona podría hacer con sus botones, siempre después de que ella lo confirme.
+- **El soporte de ERPlora**, en «Soporte» del menú de usuario: un chat con una persona del equipo, que también contesta
+  por correo.
 
 Quién lo usa:
 
@@ -148,7 +150,7 @@ abierta con PIN o con la placa. No vende, así que también está en la app inst
 Se abre tocando a la persona, arriba del menú lateral. Primero «Perfil» y, en una caja compartida de un negocio
 que pide PIN, «Cambiar de usuario»; después, solo si se entró con la cuenta (nunca en una sesión de PIN), «Mi
 cuenta», que abre esa página en erplora.com (en una pestaña nueva; en la app instalada, en el navegador del
-dispositivo), y «Reportar un problema», que abre un formulario en una ventana sin salir del hub (BASE-F108); al
+dispositivo), y «Soporte», la conversación con el soporte de ERPlora, sin salir del hub (BASE-F135); al
 final «Tema» (claro, oscuro o el del sistema) y «Cerrar sesión». Las dos salen también en la app instalada:
 ninguna vende nada.
 
@@ -244,6 +246,12 @@ Desde «Perfil» del menú de usuario. Arriba, la persona (cara, nombre y rol); 
 foto), «Preferencias» (idioma y apariencia: paleta, tema y tamaño de interfaz del 80 al 120%, por defecto 100%) y
 «PIN».
 
+### Soporte
+Desde «Soporte» del menú de usuario o con «Leer la respuesta» de la campana. La conversación con el soporte de ERPlora
+ocupa toda la pantalla: los mensajes de la persona a la derecha, los de soporte a la izquierda con el nombre de quien
+contesta, la hora de cada uno y el día encima de los suyos. Abajo, «Escribe un mensaje…», con el clip («Adjuntar
+archivos») y el avión («Enviar»).
+
 ### Ajustes · General
 Lo que se abre con «Ajustes» en el menú lateral: la primera pestaña de abajo, «General», con «Este dispositivo»
 (en la app de ERPlora de un ordenador, también «Arrancar al iniciar sesión»), «Pinpad», para quien administra
@@ -336,6 +344,15 @@ En la pantalla Ajustes · Negocio:
 | Vacío | Una demo no tiene nombre ni país: esas filas dicen «—», y debajo, «Esta demo no tiene un negocio en erplora.com: sus datos no se cambian.». |
 | Error | «No se pudieron cargar los datos del negocio» con «Nada ha cambiado. Comprueba la conexión y vuelve a intentarlo.» y «Reintentar»; nunca la tarjeta en blanco. |
 | Sin permiso | Quien no administra el negocio lo ve igual, sin «Cambiar en erplora.com» y con «Solo el propietario o un administrador los cambian, en erplora.com.»; «Datos fiscales» no le sale a quien no puede escribir el emisor. |
+
+En la pantalla Soporte:
+
+| Estado | Qué ve la persona |
+|---|---|
+| Cargando | «Cargando la conversación…»; ya se puede escribir. |
+| Vacío | «¿En qué podemos ayudarte?» y «Escríbenos aquí. Te contestará una persona, en este chat y por correo.». |
+| Error | «No se ha podido cargar la conversación. Si sigue fallando, escríbenos a », con la dirección de soporte, y «Reintentar»; lo que ya se veía sigue ahí. Un mensaje que no sale, con su motivo encima del cuadro; lo escrito y sus archivos se quedan para enviarlos otra vez. |
+| Sin permiso | Quien entró con un PIN o una placa no tiene la entrada en el menú; si abre su dirección, «Entra con tu cuenta de erplora.com para hablar con soporte.», sin cuadro donde escribir. |
 
 En el panel del asistente:
 
@@ -474,7 +491,6 @@ En la pantalla Archivos:
 | BASE-F105 | Informar de una respuesta mala | hecho |
 | BASE-F106 | El asistente sin conexión, con el servicio caído o sin plan | hecho |
 | BASE-F107 | Pasar la QA maestra del Hub | hecho |
-| BASE-F108 | Reportar un problema a soporte | hecho |
 | BASE-F109 | Borrar un negocio eliminado pasados sus 90 días | hecho |
 | BASE-F110 | Abrir la web del negocio por su dominio propio | hecho |
 | BASE-F111 | Esperar a la base de datos cuando se corta un momento | hecho |
@@ -496,7 +512,7 @@ En la pantalla Archivos:
 | BASE-F132 | Abrir el Hub en el móvil con el código del menú lateral | hecho |
 | BASE-F133 | Volver a activar los avisos de este dispositivo (app de Android) | hecho |
 | BASE-F134 | Poner el logo del negocio | hecho |
-| BASE-F135 | Hablar con soporte por el chat | parcial — falta la pantalla «Soporte» |
+| BASE-F135 | Hablar con soporte por el chat | hecho |
 
 ### BASE-F01 Ver lo que le falta por configurar al negocio
 Estado: hecho
@@ -1519,8 +1535,8 @@ Pasos:
      peticiones. Inténtalo de nuevo en un momento.»: «Se quedó corta 3 veces esta semana». Entonces, si un plan
      mayor daría más, sube al principio de la lista y la línea de arriba se pone en rojo.
   7. Si su plan ya incluye toda la capacidad que da el servicio, un plan mayor no le daría más: la fila no ofrece
-     ampliar, no pone rojo arriba y, cuando se queda corta, dice «Ya tienes la capacidad máxima: cuéntanoslo en «Reportar
-     un problema».». Arriba tampoco sale el verde: la línea, neutra, dice «No hace falta que amplíes: ya tienes la capacidad
+     ampliar, no pone rojo arriba y, cuando se queda corta, dice «Ya tienes la capacidad máxima: cuéntanoslo en
+     «Soporte».». Arriba tampoco sale el verde: la línea, neutra, dice «No hace falta que amplíes: ya tienes la capacidad
      máxima, pero a veces se queda corta.». Si hay otro motivo (los archivos o los mensajes), gana ese.
   8. «Para tu información», lo que ningún plan limita, sin barra ni pastilla: «Peticiones este mes», las que ha atendido
      el negocio desde el día 1; «Activas ahora», las personas con actividad en los últimos 5 minutos; «Últimos 30 días»
@@ -1548,7 +1564,7 @@ WhatsApp. En una demo, en lugar de todo: «En una demo no se mide el uso: sus da
 hub no conoce el plan: «Todavía no conocemos el plan de este negocio: aparecerá en cuanto erplora.com lo envíe.» y, bajo
 «Lo que usas», las cifras sin tope, barra, pastilla ni línea de arriba. El negocio propio de ERPlora no lo tendrá nunca:
 en su lugar dice «Este es el negocio de ERPlora: no tiene plan.», con las mismas cifras.
-Implicados: BASE-F10, BASE-F11, BASE-F39, BASE-F57, BASE-F72, BASE-F73, BASE-F108, HUBS-F21, HUBS-F22, BASE-F104
+Implicados: BASE-F10, BASE-F11, BASE-F39, BASE-F57, BASE-F72, BASE-F73, BASE-F135, HUBS-F21, HUBS-F22, BASE-F104
 
 ### BASE-F41 Saber qué versión corre y cuándo se actualizó
 Estado: hecho
@@ -1679,8 +1695,8 @@ Pasos:
 Entra: el mensaje del error, su traza y la pantalla, solo con sesión.
 Sale: una línea en el registro de errores del hub; en el navegador no se guarda nada.
 Si falla: no pasa nada visible: el envío no se reintenta ni genera otro informe. Sin sesión, o con más de 30
-informes por minuto de la misma persona, el hub no lo apunta. Para contar algo a mano, «Reportar un problema» del
-menú de usuario (BASE-F108).
+informes por minuto de la misma persona, el hub no lo apunta. Para contar algo a mano, «Soporte» del menú de usuario
+(BASE-F135).
 Implicados: ninguno
 
 ### BASE-F48 Abrir Ajustes y moverse por sus pestañas
@@ -2982,8 +2998,8 @@ Pantalla: Asistente
 Pasos:
   1. Si la respuesta nombra una pantalla de este negocio, bajo la burbuja sale «Ir a …» con su nombre (hasta cuatro,
      sin repetir) y la propia mención se puede pulsar.
-  2. Puede llevar al Inicio, a Empleados, a Apps, a Ajustes, a Mi perfil, a Archivos (a quien los ve), a Sistema (a
-     quien administra), a cada pestaña de esas pantallas que la persona puede abrir (Empleados › Roles, Ajustes ›
+  2. Puede llevar al Inicio, a Empleados, a Apps, a Ajustes, a Mi perfil, a Soporte, a Archivos (a quien los ve), a
+     Sistema (a quien administra), a cada pestaña de esas pantallas que la persona puede abrir (Empleados › Roles, Ajustes ›
      Negocio…) y a las pantallas del menú de cada app encendida. Los roles del negocio los manda a Empleados › Roles,
      no a los puestos de la app Personal.
   3. El botón usa el nombre que la persona ve en el menú («Ir a Ajustes», «Ir a Inicio» y, para una app, su nombre y
@@ -3449,58 +3465,42 @@ Si falla: lo que falla en una pantalla es un fallo de la app que la tiene y se a
 todavía los tipos de negocio o el asistente de pruebas, la QA no empieza y dice cuál falta.
 Implicados: HUBS-F01, BASE-F05, BASE-F14, BASE-F29, BASE-F38, BASE-F39, BASE-F48, BASE-F92
 
-### BASE-F108 Reportar un problema a soporte
-Estado: hecho
-Actor: propietario, administrador, responsable, empleado (quien entró con su cuenta de erplora.com)
-Pantalla: El menú de usuario
-Pasos:
-  1. En el menú de usuario, «Reportar un problema». Solo sale si se entró con la cuenta: nunca en una sesión de PIN
-     de una caja compartida, que no tiene una cuenta a la que responder.
-  2. Se abre «Reportar un problema» en una ventana, sin salir del hub: «Cuéntanos qué ha fallado. Te responderemos
-     por correo electrónico.», con «Asunto» y «¿Qué pasó?» («Describe los pasos y lo que esperabas que pasara») y,
-     debajo, «Con tu informe van tu cuenta, tus negocios, la página de la que vienes y tu navegador.».
-  3. «Enviar informe» espera a que los dos estén escritos; mientras se envía, la ventana no se cierra ni se envía
-     dos veces.
-  4. Sale «Informe enviado», con el correo al que soporte responderá, y «Cerrar».
-  5. «Cancelar» o cerrar la ventana no manda nada, y lo escrito sigue ahí si se vuelve a abrir.
-Entra: el asunto y lo que pasó.
-Sale: un correo al buzón de soporte de erplora.com con el asunto, el texto y, debajo, la cuenta, sus negocios, este
-negocio, la pantalla en la que estaba y su navegador; soporte contesta al correo de la cuenta (ACCOUNTS-F38). El hub
-no guarda nada.
-Si falla: tras cinco informes en una hora (los del hub y los de erplora.com juntos), «Demasiados intentos. Vuelve a
-intentarlo en unos minutos.»; si erplora.com no responde o no puede enviarlo, un aviso con la dirección de soporte
-para escribir directamente. En los dos casos lo escrito se queda y se puede volver a enviar.
-Implicados: BASE-F135, ACCOUNTS-F38, BASE-F40
-
 ### BASE-F135 Hablar con soporte por el chat
-Estado: parcial — el Hub ya manda los mensajes, recibe las respuestas y las avisa; falta la pantalla «Soporte», y hasta que llegue se sigue reportando un problema (BASE-F108)
+Estado: hecho
 Actor: propietario, administrador, responsable, empleado (quien entró con su cuenta de erplora.com)
 Pantalla: Soporte, La campana
 Pasos:
-  1. Quien entró con su cuenta tiene una conversación con el soporte de ERPlora, una sola: la misma en erplora.com y en
-     todos sus negocios. En una sesión de PIN de una caja compartida no la hay, porque no tiene una cuenta a la que
-     responder.
-  2. Escribe como en un chat y adjunta lo que haga falta: hasta cinco archivos de cualquier tipo por mensaje, 20 MB
-     entre todos. Un mensaje lleva texto (hasta 10.000 caracteres), archivos o las dos cosas. Con él van su cuenta, el
-     negocio, la pantalla en la que estaba y su navegador.
-  3. Ve toda la conversación, los mensajes de soporte con el nombre de quien contesta, y puede leer hacia atrás los
-     anteriores. Las fotos y los vídeos se ven ahí mismo; cualquier otro archivo se descarga.
+  1. En el menú de usuario, «Soporte». Quien entró con su cuenta tiene una conversación con el soporte de ERPlora, una
+     sola: la misma en erplora.com y en todos sus negocios. En una sesión de PIN de una caja compartida no sale, porque
+     no tiene una cuenta a la que responder.
+  2. Escribe como en un chat y adjunta lo que haga falta con el clip («Adjuntar archivos»): hasta cinco archivos de
+     cualquier tipo por mensaje, 20 MB entre todos, que ve antes de enviarlos y puede quitar. Un mensaje lleva texto
+     (hasta 10.000 caracteres), archivos o las dos cosas. Con él van su cuenta, el negocio, la pantalla de la que venía y
+     su navegador. Intro lo envía y Mayús+Intro salta de línea; en una pantalla táctil lo envía el avión («Enviar»).
+  3. Ve toda la conversación, los mensajes de soporte con el nombre de quien contesta, y lee hacia atrás con «Ver mensajes
+     anteriores». Las fotos y los vídeos se ven ahí mismo; cualquier otro archivo se descarga. En la app de ERPlora, una
+     foto o un archivo, al tocarlo, se guarda en la carpeta de descargas del dispositivo, y un aviso dice dónde.
   4. Cuando soporte contesta, sube sin recargar a su campana «1 respuesta nueva de soporte», con «Leer la respuesta», y
      el dispositivo avisa con «Soporte · » y el nombre de quien contesta y el principio de lo que dice. Solo se entera la
      persona a la que contestan, en los dispositivos en los que entró con su cuenta; la respuesta le llega también a su
      correo.
-  5. Al abrir la conversación, la respuesta queda leída, también en erplora.com, y el aviso desaparece de la campana.
+  5. «Leer la respuesta», o tocar el aviso del dispositivo, abre la conversación. Con ella abierta, la respuesta entra
+     sola. Al verla queda leída, también en erplora.com, y el aviso desaparece de la campana; en una pestaña que no está a
+     la vista espera a que se mire.
+  6. También se le puede pedir al asistente: «avisa a soporte de que la app se queda colgada». Enseña el mensaje y lo envía
+     cuando la persona lo confirma; los archivos se adjuntan en «Soporte».
 Entra: el texto y los archivos de la persona; las respuestas que erplora.com avisa al negocio.
 Sale: el mensaje en la conversación, que guarda erplora.com: el negocio no tiene copia de los mensajes ni de los
 archivos, solo cuántas respuestas le quedan por leer a cada persona y el principio de la última, que se borra al
 leerla. Eventos `base.support_message.received` y `base.support_message.read`.
-Si falla: un mensaje sin texto ni archivos, «Escribe un mensaje o adjunta un archivo.»; si los archivos pesan de más,
-«Los archivos de un mensaje pueden pesar 20 MB como máximo entre todos.»; con demasiados mensajes en una hora,
+Si falla: un mensaje sin texto ni archivos, «Escribe un mensaje o adjunta un archivo.»; un archivo que pasa de
+cinco o de 20 MB entre todos no se adjunta, y se dice cuál; con demasiados mensajes en una hora,
 «Demasiados intentos. Vuelve a intentarlo en unos minutos.»; si erplora.com no responde, «No hemos podido enviar tu
-mensaje.» o «No hemos podido abrir tu conversación con soporte.», con la dirección de soporte para escribir
-directamente. Una respuesta que no pudo avisarse al negocio en su momento se vuelve a avisar, y la misma respuesta
+mensaje.» o «No se ha podido cargar la conversación.», con la dirección de soporte para escribir directamente; lo
+escrito y sus archivos se quedan para enviarlos otra vez. Un archivo que no llega en la app de ERPlora, «No se pudo
+descargar «factura.pdf»» con el motivo. Una respuesta que no pudo avisarse al negocio en su momento se vuelve a avisar, y la misma respuesta
 nunca cuenta dos veces.
-Implicados: BASE-F10, BASE-F108, BASE-F113, SUPPORT-F02 (erplora.com), SUPPORT-F04 (erplora.com)
+Implicados: BASE-F10, BASE-F40, BASE-F112, BASE-F113, SUPPORT-F02 (erplora.com), SUPPORT-F04 (erplora.com)
 
 ### BASE-F109 Borrar un negocio eliminado pasados sus 90 días
 Estado: hecho
@@ -3607,8 +3607,8 @@ Estado: hecho
 Actor: cualquier persona del negocio que descarga un archivo en el Hub
 Pantalla: las que descargan un archivo que la pantalla ya tiene: VeriFactu › Configuración (el modelo del
 otorgamiento), Ajustes · Datos y copias (Exportar), Archivos, Empleados · Aprobaciones, la documentación de la API,
-Fichajes, Inventario (Productos y Categorías), Clientes, «Compartir y QR» de la web y el asistente (la exportación que
-se le pide)
+Fichajes, Inventario (Productos y Categorías), Clientes, «Compartir y QR» de la web, Soporte (una foto o un archivo de la
+conversación) y el asistente (la exportación que se le pide)
 Pasos:
   1. La persona pulsa descargar: el modelo del otorgamiento, una exportación, un archivo, un CSV, el fichero OpenAPI o
      el QR.
@@ -3630,7 +3630,7 @@ archivos. Actualízala para descargar.»; cualquier otro fallo (un nombre que la
 asistente vive en esa pestaña: tras recargar la página, en su lugar dice «El fichero «carta.csv» ya no está aquí: pídelo
 otra vez para descargarlo.». Las copias que guarda
 ERPlora (Datos y copias › Copias) bajan por un enlace firmado y no pasan por aquí.
-Implicados: HUB_APP-F30 (ERPlora/app), BASE-F35, BASE-F74, BASE-F85, BASE-F90, VERIFACTU-F05, ATTENDANCE-F10,
+Implicados: BASE-F135, HUB_APP-F30 (ERPlora/app), BASE-F35, BASE-F74, BASE-F85, BASE-F90, VERIFACTU-F05, ATTENDANCE-F10,
 INVENTORY-F11, CUSTOMER-F09, WEBSITE-F09; hub#1041
 
 ### BASE-F113 Seguir avisando con la pantalla apagada (app de Android)
@@ -3975,7 +3975,7 @@ Pantalla: la barra de arriba de un módulo con la ayuda lista o de una pantalla 
 de ayuda
 Pasos:
   1. En un módulo con la ayuda lista y en las pantallas propias del Hub (Inicio, Empleados, la ficha de una persona, lo
-     que permite un rol, Archivos, Apps, Sistema, Ajustes y Mi perfil), arriba a la derecha, junto al asistente, está el
+     que permite un rol, Archivos, Apps, Sistema, Ajustes, Mi perfil y Soporte), arriba a la derecha, junto al asistente, está el
      botón «?» («Ayuda»), también al volver atrás. No sale en un módulo cuya ayuda aún no está lista, en una pantalla sin
      ayuda (la documentación de la API), en la de «Sin acceso» ni a quien no puede ver el Inicio.
   2. Al pulsarlo se abre la ventana «Ayuda · <módulo>», con el icono del módulo («Ayuda · ERPlora» en una pantalla del
@@ -5437,33 +5437,25 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   internet desde la 1.1.34, pero falta probarlo en un dispositivo con una impresora de verdad), y de SERVICE-F14 la
   venta del bono en el
   TPV está en «Lo que queda fuera» de Servicios. La propina queda fuera (pm#100).
-- «Reportar un problema» (BASE-F108): la entrada `report` del menú de usuario
-  (`frontend/main.ts`) es una acción (`run` de `ShellUserMenuItem`, `packages/ui`) que abre `ReportProblemDialog.vue`
-  (en `BackgroundChrome.vue`, con `lib/report-problem.ts`), el `ReportProblemModal` de `@erplora/ui/components`
-  sobre `FormModal`. Sale con `account_url` (la sesión abierta con la cuenta; `base/spa.py` no incrusta
-  `report_url`). `base.support.report` (`base/services/`, `database=False`: espera a erplora.com sin transacción
-  abierta) solo acepta una sesión abierta con la cuenta (`CREDENTIAL_SESSION_KEY` de `base/access.py`, que escribe
-  `_log_in` como `SessionOwner.credential`; una sesión sin ella no es de la cuenta, y el shell, `base/spa.py`, la
-  copia de `SessionOwner` al cargar, así que una sesión anterior al cambio sigue igual: la de la cuenta puede, la de
-  un turno con PIN no) y un usuario `saas:<id>`; si no, 403 `base.support_needs_account`. Firma v1 + v2 hacia
-  `POST {SAAS_INTERNAL_URL}/internal/support/report` del SaaS (`accounts/internal.py`), que llama al mismo
-  `send_support_report` que su panel (límite `SUPPORT_REPORT_RATELIMIT` por cuenta, «Reply-To» la cuenta, «From: Hub»
-  y el negocio). Un 429 del SaaS es 429 `base.too_many_attempts`; caído, fuera de tiempo o cualquier otra respuesta,
-  503 `base.report_not_sent` con `SUPPORT_EMAIL`. El hub no pone límite propio (el del SaaS ya va por cuenta) ni
-  registra el texto. Tests: `base/tests/test_support_report.py`; Vitest de `base/frontend/lib/report-problem.test.ts`,
-  `components/ReportProblemDialog.test.ts` y `frontend/main.test.ts`; e2e `tests/e2e/base-report-problem.spec.ts`
-  contra el SaaS de la pila.
 - El chat de soporte (BASE-F135). erplora.com es la única fuente: guarda la conversación (una por cuenta) y sus ficheros,
   y el Hub se los pide cuando la persona abre la pantalla, sin copia. `base/support_chat.py` es el cliente de sus puertas
   (`POST {SAAS_INTERNAL_URL}/internal/support/messages/{send,list,read}` y `/internal/support/attachments/get`, firmadas
   v1 + v2, con la cuenta de la sesión, el `slug` y el id del negocio) y dice a la persona cada negativa; los textos no se
   registran. Las cinco operaciones piden una sesión abierta con la cuenta (`base/account_session.py`, la misma regla que
-  `base.support.report` y el pase a erplora.com); si no, 403 `base.support_needs_account`. Enviar, leer la conversación y
+  el pase a erplora.com); si no, 403 `base.support_needs_account`. Enviar, leer la conversación y
   bajar un fichero no abren transacción (`database=False`); los adjuntos viajan en base64 en el mismo JSON
   (`accept_body_up_to` en `base/api/support.py`). `GET /api/support/attachments?id=…` sirve el fichero desde el propio
   origen, con `nosniff`, sin caché y en un `sandbox`: en línea solo fotos y vídeos (`SHOWN_TYPES`); lo demás, como
-  descarga. `base.support.send` tiene su `ai=`, pero no se ofrece en el chat del asistente
-  (`base.assistant.tools.NOT_FROM_CHAT`) mientras el Hub no tenga la pantalla donde leer la respuesta.
+  descarga. `base.support.send` es una herramienta del asistente: `attachments` queda fuera de su esquema
+  (`SkipJsonSchema` en `base/schemas/support_chat.py`), así que el modelo no lo ve (`base/tests/test_support_tool.py`).
+- La pantalla (BASE-F135) es `base/frontend/pages/SupportPage.vue`, el `SupportChat` de `@erplora/ui` a pantalla completa, y
+  su lógica, `base/frontend/lib/support-chat.ts`: pide la conversación al abrirla, al volver a ella y cuando
+  `base.support.unread` trae una respuesta que aún no enseña; la marca leída (`base.support.read`) solo con la pestaña a la
+  vista y, al enviar, manda como `page` la pantalla anterior del historial del navegador. La dirección de soporte llega en
+  `hub-home` (`support_email`, `base/spa.py`), solo en una sesión abierta con la cuenta, la misma que da la entrada del
+  menú (`userMenu` en `frontend/main.ts`). En la app instalada, una foto o un fichero se baja y se guarda con
+  `save_download` (`base/frontend/lib/download.ts`). e2e: `tests/e2e/base-support.spec.ts`, contra el SaaS de la pila, y
+  `tests/e2e/base-support-answered.spec.ts`.
 - Lo que soporte contesta (BASE-F135) llega por `POST /internal/support/message` (`base/internal_support.py`), que ejecuta
   `base.support.receive` como el sistema en el negocio que nombra el cuerpo, por el mismo camino que las puertas de
   WhatsApp (`base/internal_business.py`). El negocio guarda una fila por persona (`SupportUnread`,
@@ -5696,7 +5688,6 @@ usa ningún flujo del Hub dicen quién las llama.
 | `base.assistant.find_tools`, `base.assistant.speak`, `base.docs.search` | F93 |
 | `base.assistant.transcribe` | F94 |
 | `base.assistant.report` | F105 |
-| `base.support.report` | F108 |
 | `base.support.messages`, `base.support.send`, `base.support.read`, `base.support.unread`, `base.support.attachment` | F135 |
 | `base.support.receive` | F135: erplora.com, al contestar soporte |
 | `base.hub.cancel` | ninguno: erplora.com, al eliminar un negocio o darlo de baja por impago |
@@ -5737,9 +5728,8 @@ usa ningún flujo del Hub dicen quién las llama.
 - No enseña nunca a un cliente los ejemplos de la app Demo.
 - Importar no trae personas, PIN, datos fiscales ni los ajustes del negocio; exportar no los lleva nunca, ni
   archivos ni imágenes.
-- No guarda los informes de «Reportar un problema» ni abre incidencias: los manda a erplora.com, que los envía al
-  buzón de soporte con la cuenta y el negocio (BASE-F108). No acepta un informe desde una sesión de PIN, que no tiene
-  una cuenta a la que responder, ni capturas adjuntas.
+- No guarda la conversación con soporte ni sus archivos, que son de erplora.com, ni la abre en una sesión de PIN, que no
+  tiene una cuenta a la que responder (BASE-F135).
 - No vende ni enseña importes: el precio y la compra de una app de pago son de la Tienda de erplora.com, y en la
   app instalada ni siquiera lleva a ella.
 - No pregunta a erplora.com al abrir una app: usa lo último que erplora.com le pasó del negocio.
