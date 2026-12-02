@@ -1,4 +1,5 @@
-// «Send by email» (INVOICE-F26): the address proposed, editable, and one email per press.
+// «Send by email» of an invoice (INVOICE-F26) and of a quote (INVOICE-F34): the address proposed, editable, and one email
+// per press.
 import { toastSuccess } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
@@ -6,11 +7,13 @@ import { click, ionValue, mountInvoice, settle } from '../__tests__/mount-invoic
 import SendEmailModal from './SendEmailModal.vue';
 
 const INVOICE = { id: 'i1', number: 'FACT-2026-000001' };
+const QUOTE = { id: 'q1', number: 'PRE-2026-000001' };
 const QUEUED = { id: 'e1', to: 'ana@example.com', status: 'queued', requested_at: '2026-11-24T11:00:00Z', sent_at: null, reason: '' };
 
-async function setup(options: { proposed?: string; locale?: 'en' | 'es' } = {}) {
+async function setup(options: { proposed?: string; locale?: 'en' | 'es'; quote?: boolean } = {}) {
+  const document = options.quote ? { document: QUOTE, kind: 'quote' } : { document: INVOICE };
   const m = await mountInvoice(SendEmailModal, {
-    props: { open: true, invoice: INVOICE, proposed: options.proposed ?? 'ana@example.com' },
+    props: { open: true, ...document, proposed: options.proposed ?? 'ana@example.com' },
     locale: options.locale ?? 'en',
   });
   const address = () => m.inDoc('invoice-email-to') as HTMLElement & { value?: string; errorText?: string; label?: string; helperText?: string };
@@ -124,5 +127,31 @@ describe('SendEmailModal', () => {
     expect(s.address().label).toBe('Correo del cliente');
     expect(s.address().helperText).toBe('La factura FACT-2026-000001 va adjunta en PDF. Las respuestas llegan al correo del propietario del negocio.');
     expect(s.submit()?.textContent?.trim()).toBe('Enviar');
+  });
+});
+
+describe('SendEmailModal of a quote', () => {
+  it('says the quote goes attached, sends it by its id, says so and closes', async () => {
+    const s = await setup({ quote: true });
+    expect(s.address().helperText).toBe('Quote PRE-2026-000001 goes attached as a PDF. Replies reach the business owner’s email.');
+    s.answer(200, QUEUED);
+    await click(s.submit());
+    const [request] = s.sent();
+    expect(request).toMatchObject({ method: 'POST', path: '/api/invoice/quote_emails/send' });
+    expect(request.body).toEqual({ quote_id: 'q1', to: 'ana@example.com', attempt_key: expect.stringMatching(/^invoice-email-[\w-]{36}$/) });
+    expect(toastSuccess).toHaveBeenCalledWith('Sending the quote to ana@example.com…');
+    expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
+  });
+
+  it('a failure nobody worded says the quote’s sentence', async () => {
+    const s = await setup({ quote: true });
+    s.answer(500, { error: { code: 'internal_error', message: 'boom' } });
+    await click(s.submit());
+    expect(s.inDoc('invoice-email-error')?.textContent).toContain('The quote could not be sent');
+  });
+
+  it('speaks Spanish', async () => {
+    const s = await setup({ quote: true, locale: 'es' });
+    expect(s.address().helperText).toBe('El presupuesto PRE-2026-000001 va adjunto en PDF. Las respuestas llegan al correo del propietario del negocio.');
   });
 });

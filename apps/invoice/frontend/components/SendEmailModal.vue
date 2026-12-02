@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// «Send by email» (INVOICE-F26): the customer's email, editable, and «Send». A retry goes with the key of the email it
-// retries, so nobody gets it twice.
+// «Send by email» of an invoice (INVOICE-F26) or of a quote (INVOICE-F34): the customer's email, editable, and «Send». A
+// retry goes with the key of the email it retries, so nobody gets it twice.
 import { FormModal } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
@@ -10,20 +10,28 @@ import { computed, shallowRef, watch } from 'vue';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
 import { useT } from '../composables/useT';
+import { type DocumentKind, emailWords } from '../lib/emails';
 import { refusal } from '../lib/refusal';
-import type { InvoiceRowOut } from '../operations/invoices';
+import type { DocumentLinkOut } from '../operations/fields';
 import '../operations/emails';
 
-const props = defineProps<{
-  invoice: Pick<InvoiceRowOut, 'id' | 'number'> | null;
-  /** The email on the customer's card; empty without one. */
-  proposed: string;
-}>();
+const props = withDefaults(
+  defineProps<{
+    document: DocumentLinkOut | null;
+    kind?: DocumentKind;
+    /** The email on the customer's card; empty without one. */
+    proposed: string;
+  }>(),
+  { kind: 'invoice' },
+);
 
 const open = defineModel<boolean>('open', { required: true });
 
 const t = useT();
-const command = useCommand('invoice.email.send');
+const words = emailWords(t, props.kind);
+const byInvoice = useCommand('invoice.email.send');
+const byQuote = useCommand('invoice.quote_email.send');
+const command = props.kind === 'quote' ? byQuote : byInvoice;
 const to = shallowRef('');
 const written = shallowRef(false);
 const attempt = shallowRef('');
@@ -50,7 +58,7 @@ watch(
 );
 
 const address = computed(() => to.value.trim());
-const error = computed(() => refusal(command.error.value, t('invoice.email.failed')));
+const error = computed(() => refusal(command.error.value, words('failed')));
 
 function write(value: unknown): void {
   written.value = true;
@@ -58,13 +66,15 @@ function write(value: unknown): void {
 }
 
 async function send(): Promise<void> {
-  if (!props.invoice || !address.value) return;
+  if (!props.document || !address.value) return;
+  const email = { to: address.value, attempt_key: attempt.value };
   try {
-    await command.run({ invoice_id: props.invoice.id, to: address.value, attempt_key: attempt.value });
+    if (props.kind === 'quote') await byQuote.run({ quote_id: props.document.id, ...email });
+    else await byInvoice.run({ invoice_id: props.document.id, ...email });
   } catch {
     return; // The window shows `command.error`.
   }
-  toastSuccess(t('invoice.email.onItsWay', { to: address.value }));
+  toastSuccess(words('onItsWay', { to: address.value }));
   open.value = false;
 }
 
@@ -92,7 +102,7 @@ const canDismiss = useUnsavedFormOnOpen('invoice-email', to, open);
         inputmode="email"
         autocomplete="off"
         :label="$t('invoice.email.to')"
-        :helper-text="$t('invoice.email.help', { number: invoice?.number ?? '' })"
+        :helper-text="words('help', { number: document?.number ?? '' })"
         label-placement="floating"
         fill="outline"
         mode="md"
