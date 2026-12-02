@@ -18,6 +18,12 @@ export interface PageIn {
   offset?: number;
 }
 
+/** Another document one is linked with: an invoice's quote, a quote's invoice. */
+export interface DocumentLinkOut {
+  id: string;
+  number: string;
+}
+
 /** An invoice by its id or its number. */
 export interface InvoiceRefIn {
   invoice_id?: string;

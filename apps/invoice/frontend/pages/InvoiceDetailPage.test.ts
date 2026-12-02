@@ -144,6 +144,21 @@ describe('InvoiceDetailPage: what it shows', () => {
     expect(s.find('invoice-detail-rectify').exists()).toBe(false);
   });
 
+  it('an invoice made from a quote names it (a link that opens the quote)', async () => {
+    const s = await setup();
+    await s.show({ ...INVOICE, quote: { id: 'q1', number: 'PRE-2026-000001' } });
+    expect(s.wrapper.find('[data-testid="invoice-detail-quote"]').element.closest('div')?.querySelector('dt')?.textContent).toBe('Quote');
+    const push = vi.spyOn(s.router, 'push');
+    await click(s.find('invoice-detail-quote-link').element);
+    expect(push).toHaveBeenCalledWith('/invoice/quotes/q1');
+  });
+
+  it('any other names no quote', async () => {
+    const s = await setup();
+    await s.show(INVOICE);
+    expect(s.find('invoice-detail-quote').exists()).toBe(false);
+  });
+
   it('a replaced ticket says by which invoice, and that one by which ticket', async () => {
     const s = await setup();
     await s.show({ ...INVOICE, invoice_type: 'F2', substituted: true, substituted_by: { id: 'f3', number: 'FACT-2026-000002', invoice_type: 'F3', status: 'paid', issue_date: '2026-10-14', total_amount: 1210 } });

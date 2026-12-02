@@ -14,7 +14,8 @@ def session_account(ctx: OperationContext) -> str | None:
     does not say how it was opened (``CREDENTIAL_SESSION_KEY``): never the account by default."""
     request, user = ctx.request, ctx.actor
     username = user.get_username() if hasattr(user, "get_username") else ""
-    opened_with = request.session.get(CREDENTIAL_SESSION_KEY) if request is not None else None
+    session = getattr(request, "session", None)
+    opened_with = session.get(CREDENTIAL_SESSION_KEY) if session is not None else None
     if (
         not username.startswith(SAAS_PREFIX)
         or opened_with != SessionOwner.Credential.ACCOUNT

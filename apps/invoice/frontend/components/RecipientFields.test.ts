@@ -80,6 +80,17 @@ describe('RecipientFields', () => {
     expect(s.emitted().at(-1)).toEqual({ ...filled, customerId: null });
   });
 
+  it('a recipient that comes linked to a card shows that card in the search, and a card picked shows as picked', async () => {
+    const search = (s: Awaited<ReturnType<typeof setup>>) => s.wrapper.findComponent(CustomerSearchStub).props('modelValue');
+    const linked = await setup({ ...BLANK, customerId: 'c9', name: 'Reformas Lema SL', taxId: 'B76543214', address: 'Calle Mar 2' });
+    expect(search(linked)).toEqual({ customer_id: 'c9', customer_name: 'Reformas Lema SL', customer_tax_id: 'B76543214', customer_address: 'Calle Mar 2', customer_country: 'ES' });
+    const s = await setup();
+    expect(search(s)).toBeNull();
+    s.wrapper.findComponent(CustomerSearchStub).vm.$emit('update:modelValue', { ...CARD, display_name: 'Ana' });
+    await s.wrapper.setProps({ modelValue: s.emitted().at(-1) });
+    expect(search(s)).toMatchObject({ customer_id: 'c1', display_name: 'Ana' });
+  });
+
   it('says what the server refused under its field', async () => {
     const s = await setup(BLANK, { fieldErrors: { customer_tax_id: 'That tax ID is not valid.', customer_address: 'This field is required.' } });
     expect(prop(s.field('tax-id'), 'errorText')).toBe('That tax ID is not valid.');

@@ -7,7 +7,7 @@ import type { OpName } from '@erplora/ui/sdk';
 import type { Component } from 'vue';
 
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
-import { memoryRouter, mountInShell, overBase } from '../../../../base/frontend/__tests__/mount-in-shell';
+import { type Answers, memoryRouter, mountInShell, overBase } from '../../../../base/frontend/__tests__/mount-in-shell';
 import type { Business } from '../../../../base/frontend/operations/business';
 import type { SetupStatus } from '../../../../base/frontend/operations/home';
 import { ComposableHost } from './composable-host';
@@ -84,6 +84,8 @@ export interface MountOptions {
   locale?: 'en' | 'es';
   session?: SessionMe;
   stubs?: Record<string, Component | boolean>;
+  /** API answers by path, in place before it mounts (what it reads as it opens). */
+  answers?: Answers;
   /** The page behind a session with the hub's chrome: base's action center fed beside it, in base's words too. */
   platformNotice?: boolean;
 }
