@@ -876,6 +876,9 @@
       "tip__rule__created": "a tip split rule is created",
       "tip__rule__updated": "a tip split rule changes",
       "tip__rule__deleted": "a tip split rule is deleted",
+      "tip__pool__settled": "a day's tip split is approved",
+      "tip__pool__reopened": "a day's tip split is reopened",
+      "tip__payout__paid": "tips are paid to someone",
       "website__image__uploaded": "an image is uploaded to the website",
       "website__site__updated": "the website changes",
       "website__site__published": "the website is published",
@@ -1489,7 +1492,12 @@
       "tip__rule__get": "Look at a tip split rule",
       "tip__rule__create": "Create a tip split rule",
       "tip__rule__update": "Change a tip split rule",
-      "tip__rule__delete": "Delete a tip split rule"
+      "tip__rule__delete": "Delete a tip split rule",
+      "tip__pool__get": "Look at a day of the tip split",
+      "tip__pool__settle": "Approve a day's tip split",
+      "tip__pool__reopen": "Reopen a day's tip split",
+      "tip__payout__pending": "Read the tips pending to pay",
+      "tip__payout__add": "Pay someone their tips"
     },
     "facts": {
       "created": "created",
@@ -2898,7 +2906,16 @@
       "split_by": "Shared among people",
       "tip_outs": "Tip-outs to another role",
       "tips": "Tips",
-      "declaration_id": "Declaration of cash tips"
+      "declaration_id": "Declaration of cash tips",
+      "owed": "Owed",
+      "paid": "Paid",
+      "settled": "Approved",
+      "settled_at": "Approved on",
+      "settled_by": "Approved by",
+      "payout_id": "Payout of tips",
+      "people": "People",
+      "pool_id": "Approved day of the tip split",
+      "way": "Paid how"
     },
     "choices": {
       "action": {

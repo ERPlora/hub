@@ -876,6 +876,9 @@
       "tip__rule__created": "se crea una regla del reparto de propinas",
       "tip__rule__updated": "cambia una regla del reparto de propinas",
       "tip__rule__deleted": "se borra una regla del reparto de propinas",
+      "tip__pool__settled": "se aprueba el reparto de propinas de un día",
+      "tip__pool__reopened": "se reabre el reparto de propinas de un día",
+      "tip__payout__paid": "se pagan propinas a alguien",
       "website__image__uploaded": "se sube una imagen a la página web",
       "website__site__updated": "cambia la página web",
       "website__site__published": "se publica la página web",
@@ -1489,7 +1492,12 @@
       "tip__rule__get": "Consultar una regla del reparto",
       "tip__rule__create": "Crear una regla del reparto",
       "tip__rule__update": "Cambiar una regla del reparto",
-      "tip__rule__delete": "Borrar una regla del reparto"
+      "tip__rule__delete": "Borrar una regla del reparto",
+      "tip__pool__get": "Consultar un día del reparto de propinas",
+      "tip__pool__settle": "Aprobar el reparto de propinas de un día",
+      "tip__pool__reopen": "Reabrir el reparto de propinas de un día",
+      "tip__payout__pending": "Consultar las propinas pendientes de pagar",
+      "tip__payout__add": "Pagar a alguien sus propinas"
     },
     "facts": {
       "created": "alta",
@@ -2898,7 +2906,16 @@
       "split_by": "Reparto entre personas",
       "tip_outs": "Repartos a otro puesto",
       "tips": "Propinas",
-      "declaration_id": "Declaración de propinas en efectivo"
+      "declaration_id": "Declaración de propinas en efectivo",
+      "owed": "Se le debe",
+      "paid": "Pagado",
+      "settled": "Aprobado",
+      "settled_at": "Aprobado el",
+      "settled_by": "Aprobado por",
+      "payout_id": "Pago de propinas",
+      "people": "Personas",
+      "pool_id": "Día aprobado del reparto de propinas",
+      "way": "Cómo se pagó"
     },
     "choices": {
       "action": {

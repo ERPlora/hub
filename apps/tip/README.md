@@ -8,8 +8,8 @@ la caja la enseña en su propia línea.
   la anota con su venta en un cobro de una sola forma de pago; la pantalla **Propinas** anota, ajusta, anula y echa al
   bote, y **Ajustes** guarda las sugerencias; el **Informe** da las propinas por persona y por turno y cada empleado ve
   las suyas en **Mis propinas** (TIP-F01, F03, F05, F06, F13 y F14 hechos); la declaración del turno, las reglas del
-  reparto y su vista previa van por la API y el asistente (TIP-F07 a F10, sin pantalla); faltan la propina de cada
-  cobro al repartir, «Quédese el cambio», las pantallas del reparto, su aprobación y el pago.
+  reparto, su vista previa, la aprobación del día y el pago van por la API y el asistente (TIP-F07 a F12, sin
+  pantalla); faltan la propina de cada cobro al repartir, «Quédese el cambio» y las pantallas del reparto y del pago.
 - **Especificación**: [`WORKBOOK.md`](WORKBOOK.md) (en inglés, [`WORKBOOK.en.md`](WORKBOOK.en.md), hasta «Para quien
   lo mantiene»). Lo que se cambie de la app se cambia antes allí.
 
@@ -42,7 +42,15 @@ la caja la enseña en su propia línea.
   está en un solo bote; el reparto a otro puesto da un % de las ventas sin IVA o de las propinas de un puesto a otro.
 - **La vista previa** (F10, `tip.policy.preview`): el reparto de un día con las reglas de ahora, calculado en
   `queries/split.py` sin base de datos, sin guardar nada; con reglas lee las jornadas de Control horario por su nombre
-  y, si está apagado, 409 `tip.attendance_off`.
+  y, si está apagado, 409 `tip.attendance_off`. Las jornadas y las ventas se leen como la plataforma, no como quien
+  pregunta: el reparto es dinero y sale igual lo mire quien lo mire.
+- **Aprobar y reabrir el día** (F11, `tip.pool.settle`, `tip.pool.reopen`, `tip.pool.get`): aprobar fija lo de cada
+  persona (`Pool` y `PoolShare`) con ese mismo cálculo; mientras el día está aprobado no se anotan, ajustan ni anulan
+  sus propinas ni se declara en sus jornadas (409 `tip.day_settled`). Reabrir borra lo fijado, salvo que a alguien de
+  ese día se le haya pagado después.
+- **Pagar** (F12, `tip.payout.add`, `tip.payout.pending`): lo pendiente es lo fijado menos lo declarado (y, sin reglas,
+  las propias propinas de los días sin aprobar), menos lo pagado; en efectivo sale de la sesión abierta como «Pago de
+  Propinas» (`cash_register.movement.add`).
 - **Las pantallas** (`frontend/`): **Propinas** (`pages/TipsPage.vue`: el periodo, la tabla o las tarjetas, «Anotar
   propina», «Ajustar» y «Anular»), **Informe** (`pages/ReportPage.vue`: el periodo, por persona o por turno, las cifras
   y «Exportar» en CSV) y **Ajustes** (`pages/SettingsPage.vue`), en el menú de quien gestiona (`tip.manage`; los
@@ -56,11 +64,11 @@ la caja la enseña en su propia línea.
 | `LiveAppConfig` | `kind = "app"`, icono `ion:wallet-outline`, categoría `people`, gratuita (`premium = False`) |
 | Verticales y tienda | `hair_salon` y `restaurant`, en la tienda |
 | `requires` | `sale` (la venta y su forma de pago), `cash_register` (el cajón) y `staff` (de quién es) |
-| Operaciones | 9 consultas (`queries/`) y 10 acciones (`services/`), todas con `ai=`; 17 rutas en `/api/tip/…` (sin ruta: `tip.sale.void` y `tip.sale.refund`, las reacciones a Ventas) |
+| Operaciones | 11 consultas (`queries/`) y 13 acciones (`services/`), todas con `ai=`; 22 rutas en `/api/tip/…` (sin ruta: `tip.sale.void` y `tip.sale.refund`, las reacciones a Ventas) |
 | Paso del cobro | `checkout = [CheckoutStep(key="tip", component="TipStep", permission="tip.add_tip")]` |
-| Eventos | 8, `tip.settings.updated`, `tip.tip.{added,adjusted,voided}`, `tip.declaration.added` y `tip.rule.{created,updated,deleted}` (`events.py`); reacciona a `sale.sale.voided` y `sale.sale.refunded` |
+| Eventos | 11, `tip.settings.updated`, `tip.tip.{added,adjusted,voided}`, `tip.declaration.added`, `tip.rule.{created,updated,deleted}`, `tip.pool.{settled,reopened}` y `tip.payout.paid` (`events.py`); reacciona a `sale.sale.voided` y `sale.sale.refunded` |
 | Tarea programada | ninguna |
-| Migraciones | `0001_initial`, `0002_preselected_choices` y `0003_split` |
+| Migraciones | `0001_initial`, `0002_preselected_choices`, `0003_split` y `0004_settle_payout` |
 | Admin | Django admin de propinas y ajustes en `hubs.erplora.com` |
 
 ## Tests
