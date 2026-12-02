@@ -1,8 +1,9 @@
 <script setup lang="ts">
-// Online orders → Settings (ONLINE_ORDER-F07): whether the tables' orders go in on their own and whether the tables
-// order only within the opening hours of Schedules, live (the factory ones until the business saves). «Save» sends only
-// what was touched, so it never undoes someone else's change. With the hours on and the week of Schedules not
-// confirmed, the page says the tables will only order in its factory week.
+// Online orders → Settings (ONLINE_ORDER-F07, F12): whether the tables' orders go in on their own, whether the tables
+// order only within the opening hours of Schedules and whether the business takes orders ahead for pickup, live (the
+// factory ones until the business saves). «Save» sends only what was touched, so it never undoes someone else's change.
+// With the week of Schedules not confirmed, the page says the tables will only order, or the customers pick up, in its
+// factory week. Below, the pickup address to share.
 import { InlineFeedback, SettingsFormFooter, useSettingsForm } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
@@ -10,16 +11,18 @@ import { IonButton, IonSpinner, IonToggle } from '@ionic/vue';
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 
+import PickupShare from '../components/PickupShare.vue';
 import type { SettingsOut } from '../operations';
 import '../../../../base/frontend/settings.css';
 
 const SWITCHES = [
   ['auto_accept', 'online_order.settings.autoAccept', 'online_order.settings.autoAcceptHint'],
   ['only_when_open', 'online_order.settings.onlyWhenOpen', 'online_order.settings.onlyWhenOpenHint'],
+  ['pickup_orders', 'online_order.settings.pickupOrders', 'online_order.settings.pickupOrdersHint'],
 ] as const;
 const SCHEDULE_HOURS = '/schedule/hours';
 
-type Form = Pick<SettingsOut, 'auto_accept' | 'only_when_open'>;
+type Form = Pick<SettingsOut, 'auto_accept' | 'only_when_open' | 'pickup_orders'>;
 
 const session = useSession();
 const router = useRouter();
@@ -28,10 +31,19 @@ const canManage = computed(() => session.can('online_order.manage_settings'));
 const { data, status } = useLive('online_order.settings.get', {});
 const settingsForm = useSettingsForm(data, useCommand('online_order.settings.update'), { toForm });
 const { form, set } = settingsForm;
-const factoryHours = computed(() => !!form.value?.only_when_open && data.value?.hours_confirmed === false);
+/** What the factory week of Schedules limits while it is not confirmed, said once: the tables' hours, the pickup
+ *  times or both. */
+const factoryHours = computed(() => {
+  if (data.value?.hours_confirmed !== false) return null;
+  const tables = !!form.value?.only_when_open;
+  const pickup = !!form.value?.pickup_orders;
+  if (tables && pickup) return 'online_order.settings.bothHoursNotConfirmed';
+  if (tables) return 'online_order.settings.hoursNotConfirmed';
+  return pickup ? 'online_order.settings.pickupHoursNotConfirmed' : null;
+});
 
 function toForm(settings: SettingsOut): Form {
-  return { auto_accept: settings.auto_accept, only_when_open: settings.only_when_open };
+  return { auto_accept: settings.auto_accept, only_when_open: settings.only_when_open, pickup_orders: settings.pickup_orders };
 }
 </script>
 
@@ -95,7 +107,7 @@ function toForm(settings: SettingsOut): Form {
         tone="warning"
         data-testid="online-order-settings-hours"
       >
-        {{ $t('online_order.settings.hoursNotConfirmed') }}
+        {{ $t(factoryHours) }}
         <template
           v-if="session.can('schedule.change')"
           #actions
@@ -117,5 +129,9 @@ function toForm(settings: SettingsOut): Form {
         :error-heading="$t('online_order.settings.saveError')"
       />
     </form>
+    <PickupShare
+      v-if="canManage && data"
+      :url="data.pickup_url"
+    />
   </AppPage>
 </template>
