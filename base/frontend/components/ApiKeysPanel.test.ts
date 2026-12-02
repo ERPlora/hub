@@ -131,6 +131,13 @@ describe('ApiKeysPanel', () => {
     expect(m.client.stream.subscriptions('base.api_key.list').map((sub) => sub.params)).toEqual([{}]);
   });
 
+  it('heads with «New API key» alone, with no paragraph explaining what a key is: that is the help’s', async () => {
+    const m = await open();
+    await m.result(m.call, 'base.api_key.list', LIST);
+    expect(m.wrapper.find('header p').exists()).toBe(false);
+    expect(m.wrapper.find('header [data-testid="api-keys-new"]').exists()).toBe(true);
+  });
+
   it('a row per key: name, the start of its token, what it may do, who made it, state, last use and pace', async () => {
     const m = await open({ locale: 'es' });
     await m.result(m.call, 'base.api_key.list', LIST);

@@ -76,6 +76,11 @@ describe('ExportPanel', () => {
     expect((m.wrapper.get('[data-testid="export-purpose"]').element as HTMLElement & { value?: string }).value).toBe('backup');
   });
 
+  it('opens on the file to make, with no paragraph explaining the export: that is the help’s', async () => {
+    const m = await panel();
+    expect(m.wrapper.get('.data-stack').element.firstElementChild?.tagName).not.toBe('P');
+  });
+
   it('lists the apps on: every one registered, none with its data; an app with nothing to copy says so', async () => {
     const m = await panel();
     expect(m.wrapper.findAll('[data-testid="export-app"]').map((row) => row.attributes('data-id'))).toEqual(['inventory', 'customer', 'kitchen']);

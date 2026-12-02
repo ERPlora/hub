@@ -68,6 +68,12 @@ afterEach(() => {
 });
 
 describe('DevicesCard — the list', () => {
+  it('goes from its title to the list, with no paragraph explaining it: that is the help’s', async () => {
+    const { wrapper } = await card();
+    const title = wrapper.get('[data-testid="devices-card"] h2').element;
+    expect(title.nextElementSibling?.tagName).not.toBe('P');
+  });
+
   it('names each device, marks the one in hand, says how it asks and who entered last; never its identifier', async () => {
     const { wrapper, row } = await card();
     expect(row(0).text()).toContain('Bar');

@@ -301,9 +301,7 @@
       },
       "import": {
         "adminOnly": "Solo un administrador puede ver e importar plantillas.",
-        "intro": "Carga una plantilla: llena tus apps con sus datos —una carta, servicios, mesas— listos para usar.",
         "chooseTitle": "Elige qué cargar",
-        "chooseHint": "Elige una plantilla para tu negocio, o sube un .blueprint.zip que hayas exportado o guardado como copia.",
         "upload": "Subir desde archivo",
         "search": "Buscar plantillas",
         "loading": "Cargando plantillas…",
@@ -362,7 +360,6 @@
       },
       "export": {
         "adminOnly": "Solo un administrador puede exportar el negocio.",
-        "intro": "Empaqueta las apps de este negocio —y, si quieres, sus datos— en un archivo que puedes cargar en otro negocio o guardar como copia.",
         "name": "Nombre",
         "language": "Idioma",
         "languages": {
@@ -398,7 +395,6 @@
         "adminOnly": "Solo un administrador puede deshacer importaciones o restablecer el negocio.",
         "ownerOnly": "Solo el propietario del negocio puede restablecerlo o descargar las copias de sus datos.",
         "undoTitle": "Deshacer una importación",
-        "undoHint": "Quita solo lo que trajo esa importación. Lo que hayas creado después se conserva.",
         "undo": "Deshacer",
         "undoConfirmTitle": "Deshacer «{name}»",
         "undoConfirmMessage": "Se borrará la fila que trajo esta importación. Lo que creaste después se conserva. | Se borrarán las {n} filas que trajo esta importación. Lo que creaste después se conserva.",
@@ -406,7 +402,6 @@
         "removed": "{app} — {n} fila borrada | {app} — {n} filas borradas",
         "notRemoved": "{app} — {n} fila no se pudo borrar | {app} — {n} filas no se pudieron borrar",
         "title": "Restablecer el negocio",
-        "intro": "Borra definitivamente los datos que marques. No se puede deshacer: si dudas, exporta antes una copia.",
         "exportFirst": "Exportar una copia antes",
         "keeps": "Solo se borra lo que cada sección enumera aquí. Las ventas, las facturas, los registros fiscales, las personas y sus accesos, los archivos y los ajustes del negocio se quedan siempre.",
         "loading": "Calculando lo que tiene cada sección…",
@@ -437,7 +432,6 @@
       },
       "copies": {
         "title": "Copias de los datos",
-        "intro": "Antes de cada restablecimiento, y al eliminar el negocio, ERPlora hace una copia completa de todos los datos del negocio tal como estaban y la guarda 90 días. Puedes descargarla para guardarla tú; no se carga en «Importar». Para llevar tus productos, servicios o ajustes a otro negocio, usa «Exportar».",
         "loading": "Leyendo las copias…",
         "loadError": "No se han podido leer las copias.",
         "empty": "Todavía no hay copias: se hace una antes de cada restablecimiento.",
@@ -491,7 +485,6 @@
         "heading": "Qué te hemos actualizado",
         "loading": "Consultando la versión…",
         "version": "Vas por la {version}",
-        "auto": "Este hub se actualiza solo cuando publicamos una versión nueva, sin cortar el servicio: no tienes que instalar nada.",
         "releasedAt": "Actualizado el {date}.",
         "unknownDate": "No sabemos cuándo se publicó esta versión."
       },
@@ -749,7 +742,6 @@
     },
     "profile": {
       "title": "Mi perfil",
-      "subtitle": "Tu identidad y tus preferencias personales en este negocio.",
       "summary": "Resumen de la cuenta",
       "loading": "Cargando tu perfil…",
       "loadErrorTitle": "No se pudo cargar el perfil",
@@ -802,8 +794,6 @@
       },
       "pin": {
         "title": "PIN",
-        "intro": "El PIN con el que entras en la caja. Cámbialo cuando quieras — no hace falta que lo haga nadie más.",
-        "introNone": "Todavía no tienes un PIN. Establece uno para poder entrar también desde la caja.",
         "current": "PIN actual",
         "new": "PIN nuevo",
         "repeat": "Repite el PIN nuevo",
@@ -823,7 +813,6 @@
     },
     "device": {
       "title": "Este dispositivo",
-      "intro": "Cómo pregunta este dispositivo quién lo está usando. Cada dispositivo del negocio se decide por separado.",
       "shared": "Compartido — una caja o tablet que usan varias personas",
       "sharedHelp": "Pide PIN al entrar y lo olvida al acabar el turno, así que cada venta queda atribuida a quien la hizo.",
       "personal": "Personal — un dispositivo que solo usas tú",
@@ -857,7 +846,6 @@
     },
     "devices": {
       "title": "Dispositivos",
-      "intro": "Los dispositivos en los que alguien ha entrado. Si pierdes uno, quítalo aquí: su sesión se cierra al momento y deja de poder entrar con PIN.",
       "unnamed": "Dispositivo sin nombre",
       "current": "El que estás usando",
       "modeShared": "Pide PIN",
@@ -939,7 +927,6 @@
       }
     },
     "roles": {
-      "intro": "Estos son los roles de este negocio. Cada persona recibe uno al invitarla en erplora.com, y allí se cambia.",
       "columns": {
         "role": "Rol",
         "origin": "Tipo",
@@ -973,8 +960,6 @@
     },
     "role": {
       "title": "Qué permite",
-      "intro": "Lo que este rol deja hacer en este negocio, app por app. Se da en erplora.com y aquí no se cambia.",
-      "introOwn": "Lo que este rol deja hacer en este negocio, app por app.",
       "members": "Personas con este rol: {n}",
       "loading": "Cargando lo que permite este rol…",
       "error": "No se pudo cargar lo que permite este rol.",
@@ -985,7 +970,6 @@
         "approval": "Con aprobación",
         "off": "No"
       },
-      "introEdit": "Lo que este rol deja hacer en este negocio, app por app. Al guardar, quien lo tiene lo nota al momento.",
       "name": "Nombre",
       "description": "Descripción",
       "review": {
@@ -1046,7 +1030,6 @@
       },
       "role": {
         "heading": "Rol en este negocio",
-        "intro": "Manda sobre el rol de su invitación: lo que ve y puede hacer aquí cambia al momento, sin volver a entrar.",
         "label": "Rol",
         "invitation": "El de la invitación ({role})",
         "given": "{name} tiene ahora el rol {role}.",
@@ -1066,7 +1049,6 @@
       }
     },
     "apiKeys": {
-      "intro": "Una llave deja que otro sistema (el de tu gestoría, tu tienda online) lea o escriba datos de este negocio por su API.",
       "new": "Nueva API key",
       "search": "Buscar API key…",
       "empty": "Aún no hay API keys. Crea una para que un sistema externo pueda leer o escribir datos de tu negocio.",
@@ -1176,7 +1158,6 @@
       }
     },
     "approvals": {
-      "intro": "Cada acción que puede necesitar la autorización de un encargado: quién la hizo, quién la autorizó y con qué. Nadie, tampoco un administrador, puede editarlo ni borrarlo.",
       "search": "Buscar por persona o acción…",
       "empty": "Todavía no hay ninguna acción de este tipo en este negocio.",
       "error": "No se pudo cargar el registro de aprobaciones.",

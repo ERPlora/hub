@@ -80,11 +80,11 @@ describe('SystemPage › its tabs', () => {
     expect(m.wrapper.findComponent(FailedEvents).exists()).toBe(true);
   });
 
-  it('Updates says the hub updates itself, with its version', async () => {
+  it('Updates heads with its version, and no paragraph explaining the tab: that is the help’s', async () => {
     const owner = await at('/system#updates');
     expect(owner.wrapper.find('[data-testid="system-updates"] h2').text()).toBe('What we have updated');
-    expect(owner.wrapper.text()).toContain('This hub updates itself when we publish a new version');
     expect(owner.wrapper.findComponent(SystemRelease).exists()).toBe(true);
+    expect(owner.wrapper.findAll('[data-testid="system-updates"] > p')).toHaveLength(0);
   });
 
   it('Updates lists what is new below the version and its date', async () => {

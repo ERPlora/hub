@@ -118,6 +118,7 @@ describe('ResetPanel', () => {
     const confirm = dialog(m, 'undo-confirm');
     expect([confirm.props('open'), confirm.props('title'), confirm.props('requireText')]).toEqual([true, 'Undo “Restaurant”', undefined]);
     expect(confirm.props('message')).toBe('The 14 rows this import brought will be removed. What you created afterwards stays.');
+    expect(m.wrapper.get('[data-testid="undo-card"] h3').element.nextElementSibling?.tagName).not.toBe('P');
     confirm.vm.$emit('confirm');
     await settle();
     expect(m.sent.filter((call) => call.url.endsWith('/undo'))).toEqual([{ url: '/api/settings/data/imports/undo', body: { id: load().id } }]);
@@ -156,6 +157,7 @@ describe('ResetPanel', () => {
     expect(m.wrapper.get('[data-testid="reset-copy-first"]').text()).toBe(
       'Before emptying, a full copy of the business\'s data is made and kept for 90 days, in “Copies” below.',
     );
+    expect(m.wrapper.get('[data-testid="reset-export-first"]').element.parentElement?.querySelector('p')).toBeNull();
     await m.wrapper.get('[data-testid="reset-export-first"]').trigger('click');
     await settle();
     expect(m.router.currentRoute.value.fullPath).toBe('/settings?data=export#data');

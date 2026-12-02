@@ -49,10 +49,13 @@ afterEach(() => {
 });
 
 describe('RolesList', () => {
-  it('follows the roles live and explains them', async () => {
+  it('follows the roles live, with no paragraph explaining them: that is the help’s', async () => {
+    embed({ name: 'Bar', plan_url: '', members_url: MEMBERS_URL });
     const m = await open({ locale: 'es' });
     expect(m.client.stream.subscriptions('base.role.list').map((sub) => sub.params)).toEqual([{}]);
-    expect(m.wrapper.text()).toContain('Estos son los roles de este negocio.');
+    await m.result(m.call, 'base.role.list', { roles: ROLES });
+    expect(m.wrapper.find('header [data-testid="roles-change"]').exists()).toBe(true);
+    expect(m.wrapper.find('header p').exists()).toBe(false);
   });
 
   it('a row per role, in the business’s language, with its people and permissions', async () => {

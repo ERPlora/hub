@@ -79,10 +79,10 @@ describe('ImportPanel', () => {
     expect(m.client.stream.subscriptions('base.import.list')).toEqual([]);
   });
 
-  it('says what it does and offers the catalogue and «Upload from file»', async () => {
+  it('offers the catalogue and «Upload from file», with no paragraph explaining them: that is the help’s', async () => {
     const m = await panel();
-    expect(m.wrapper.text()).toContain('Load a template: it fills your apps with its data');
     expect(m.wrapper.get('h3').text()).toBe('Choose what to load');
+    expect(m.wrapper.findAll('.data-stack > p, .data-head p')).toHaveLength(0);
     const upload = m.wrapper.get('[data-testid="import-upload"]');
     // The upload icon alone: «Upload from file» is its name and its tooltip.
     expect([upload.text(), accessibleName(upload.element), upload.attributes('title')]).toEqual(['', 'Upload from file', 'Upload from file']);

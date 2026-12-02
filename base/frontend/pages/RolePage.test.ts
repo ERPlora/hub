@@ -77,15 +77,20 @@ describe('RolePage', () => {
     expect(line(m, 'sale.void_sale').text()).toContain('Con aprobación');
     expect(line(m, 'sale.take_payment').text()).toContain('Permitido');
     expect(line(m, 'sale.view_all_sales').text()).toContain('No');
-    expect(m.wrapper.text()).toContain('Lo que este rol deja hacer en este negocio, app por app.');
     expect(m.wrapper.get('[data-testid="role-members"]').text()).toBe('Personas con este rol: 2');
+  });
+
+  it.each(['basic', 'own'] as const)('opens on who has the role, with no paragraph explaining the page (%s)', async (origin) => {
+    const m = await open({ locale: 'es' });
+    await m.result(m.call, 'base.role.detail', employee({ origin }));
+    const head = m.wrapper.get('section.settings-card').element;
+    expect(head.firstElementChild?.getAttribute('data-testid')).toBe('role-members');
   });
 
   it('a role the business made goes by its own name, and says nothing of erplora.com', async () => {
     const m = await open({ locale: 'es' });
     await m.result(m.call, 'base.role.detail', employee({ key: '0199aaaa-0000-7000-8000-000000000001', label: 'Cajero', origin: 'own' }));
     expect(m.wrapper.text()).toContain('Cajero');
-    expect(m.wrapper.text()).toContain('Lo que este rol deja hacer en este negocio, app por app.');
     expect(m.wrapper.text()).not.toContain('erplora.com');
   });
 
@@ -119,7 +124,7 @@ describe('RolePage', () => {
     await m.result(m.call, 'base.role.detail', own);
     expect(m.wrapper.find('[data-testid="role-switch-sale.take_payment"]').exists()).toBe(true);
     expect(m.wrapper.find('[data-testid="role-save"]').exists()).toBe(true);
-    expect(m.wrapper.text()).toContain('Al guardar, quien lo tiene lo nota al momento.');
+    expect(m.wrapper.find('[data-testid="role-form"]').exists()).toBe(true);
 
     const other = await open({ locale: 'es' });
     await other.result(other.call, 'base.role.detail', own);

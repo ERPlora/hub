@@ -69,6 +69,11 @@ describe('ProfilePage — who I am', () => {
     expect(summary.text()).toContain('Owner');
   });
 
+  it('heads with no paragraph explaining the page: that is the help’s', async () => {
+    const { wrapper } = await profile();
+    expect(wrapper.get('[data-testid="profile-summary"]').find('p').exists()).toBe(false);
+  });
+
   it('names the accountancy firm’s role «Gestoría» in Spanish', async () => {
     const { wrapper } = await profile({ ...PROFILE, role: 'hub_accountant' }, ok, 'es');
     expect(wrapper.get('[data-testid="profile-summary"]').text()).toContain('Gestoría');
@@ -193,9 +198,13 @@ describe('ProfilePage — preferences', () => {
 });
 
 describe('ProfilePage — my PIN', () => {
+  it.each([true, false])('the card goes from its title to the form, with no paragraph explaining it (has a PIN: %s)', async (hasPin) => {
+    const { wrapper } = await profile({ ...PROFILE, has_pin: hasPin });
+    expect(wrapper.findAll('[data-testid="profile-pin"] > p')).toHaveLength(0);
+  });
+
   it('with a PIN: the current one, the new one twice, «Change PIN»', async () => {
     const { wrapper, calls, type } = await profile();
-    expect(wrapper.get('[data-testid="profile-pin"]').text()).toContain('The PIN you enter the till with.');
     await type('profile-pin-current', '4826');
     await type('profile-pin-new', '9071');
     await type('profile-pin-repeat', '9071');
@@ -207,7 +216,6 @@ describe('ProfilePage — my PIN', () => {
 
   it('without one: «Set PIN», no current PIN asked', async () => {
     const { wrapper, calls, type } = await profile({ ...PROFILE, has_pin: false });
-    expect(wrapper.text()).toContain('You do not have a PIN yet.');
     expect(wrapper.find('[data-testid="profile-pin-current"]').exists()).toBe(false);
     await type('profile-pin-new', '9071');
     await type('profile-pin-repeat', '9071');

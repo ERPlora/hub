@@ -90,12 +90,11 @@ async function confirmDelete(): Promise<void> {
 
 <template>
   <section class="roles">
-    <header class="roles-head">
-      <p class="roles-intro">
-        {{ t('base.roles.intro') }}
-      </p>
+    <header
+      v-if="admin && membersUrl && offered"
+      class="roles-head"
+    >
       <a
-        v-if="admin && membersUrl && offered"
         class="roles-change"
         data-testid="roles-change"
         :href="membersUrl"
@@ -180,17 +179,7 @@ async function confirmDelete(): Promise<void> {
 
 .roles-head {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.roles-intro {
-  flex: 1 1 20rem;
-  margin: 0;
-  color: var(--ion-color-medium-shade, #555);
-  font-size: 0.875rem;
+  justify-content: flex-end;
 }
 
 .roles-change {

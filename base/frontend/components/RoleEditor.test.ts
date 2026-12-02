@@ -100,6 +100,12 @@ describe('RoleEditor', () => {
     expect(m.wrapper.find('form').attributes()).toHaveProperty('novalidate');
   });
 
+  it('opens on who has the role, with no paragraph explaining it: that is the help’s', async () => {
+    const m = await open();
+    const head = m.wrapper.get('section.settings-card').element;
+    expect(head.firstElementChild?.getAttribute('data-testid')).toBe('role-members');
+  });
+
   it('has nothing to save until something changes, and back as it was neither', async () => {
     const m = await open();
     expect(saveIsOff(m)).toBe(true);

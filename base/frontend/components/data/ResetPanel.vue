@@ -180,9 +180,6 @@ function exportFirst(): void {
       <h3 class="data-title">
         {{ t('base.data.reset.undoTitle') }}
       </h3>
-      <p class="data-hint">
-        {{ t('base.data.reset.undoHint') }}
-      </p>
       <ul class="data-rows">
         <li
           v-for="row in undoable"
@@ -248,14 +245,9 @@ function exportFirst(): void {
       class="data-card"
     >
       <div class="data-head">
-        <div>
-          <h3 class="data-title">
-            {{ t('base.data.reset.title') }}
-          </h3>
-          <p class="data-hint">
-            {{ t('base.data.reset.intro') }}
-          </p>
-        </div>
+        <h3 class="data-title">
+          {{ t('base.data.reset.title') }}
+        </h3>
         <ion-button
           fill="outline"
           data-testid="reset-export-first"

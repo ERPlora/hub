@@ -1,9 +1,9 @@
-// Settings › Data › Reset › «Copies of the data» tells the owner what a copy is in plain words, with no database
-// jargon, in English and in Spanish, and the text fits its card at the three sizes.
+// Settings › Data › Reset › «Copies of the data» carries no paragraph explaining what a copy is: the help «?» of the
+// tab tells the owner, in plain words and with no database jargon, in English and in Spanish, at the three sizes.
 // flow: BASE-F37
 import { expect, type Page, test } from '@playwright/test';
 
-import { A, capture, horizontalOverflow, hostPage, saveSessionForTheSweep, signedInSpanish, testid } from './helpers';
+import { A, capture, horizontalOverflow, hostPage, saveSessionForTheSweep, settled, signedInSpanish, testid } from './helpers';
 
 const SIZES = [
   { width: 375, height: 667 },
@@ -14,38 +14,37 @@ const SIZES = [
 const RESET = '/settings?data=reset#data';
 const JARGON = /postgres|pg_restore|pg_dump|sql/i;
 
-async function introFits(page: Page, kept: string, name: string): Promise<void> {
-  const intro = testid(page, 'dumps-intro');
-  await expect(intro).toContainText(kept);
-  expect(await intro.innerText()).not.toMatch(JARGON);
-  const [text, card] = await Promise.all([intro.boundingBox(), testid(page, 'dumps-card').boundingBox()]);
-  expect(text && card).toBeTruthy();
-  if (!text || !card) return;
-  expect(text.x).toBeGreaterThanOrEqual(card.x);
-  expect(text.x + text.width).toBeLessThanOrEqual(card.x + card.width + 0.5);
-  expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+async function helpExplainsTheCopies(page: Page, kept: string, name: string): Promise<void> {
+  await expect(testid(page, 'dumps-card')).toBeVisible();
   await expect(testid(page, 'dumps-loading')).toHaveCount(0);
-  await testid(page, 'dumps-card').scrollIntoViewIfNeeded();
+  await expect(page.locator('[data-testid="dumps-card"] h3 + p')).toHaveCount(0);
+  await testid(page, 'help-button').click();
+  const current = page.getByTestId('help-current-screen');
+  await expect(current).toContainText(kept);
+  await expect(page.getByTestId('help-loading')).toHaveCount(0);
+  expect(await current.innerText()).not.toMatch(JARGON);
+  expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+  await settled(page);
   await capture(page, name);
 }
 
 for (const viewport of SIZES) {
   const size = `${viewport.width}×${viewport.height}`;
 
-  test(`«Copies of the data» in plain words in English at ${size}`, async ({ browser }) => {
+  test(`the help says what a copy of the data is, in plain English, at ${size}`, async ({ browser }) => {
     const { context, page } = await hostPage(browser, A, { viewport, next: RESET });
     try {
-      await introFits(page, 'keeps it for 90 days', `BASE-F37-copies-intro-en-${viewport.width}`);
+      await helpExplainsTheCopies(page, 'keeps it for 90 days', `BASE-F37-copies-help-en-${viewport.width}`);
       await saveSessionForTheSweep(context);
     } finally {
       await context.close();
     }
   });
 
-  test(`«Copies of the data» in plain words in Spanish at ${size}`, async ({ browser }) => {
+  test(`the help says what a copy of the data is, in plain Spanish, at ${size}`, async ({ browser }) => {
     const { context, page } = await signedInSpanish(browser, viewport, RESET);
     try {
-      await introFits(page, 'la guarda 90 días', `BASE-F37-copies-intro-es-${viewport.width}`);
+      await helpExplainsTheCopies(page, 'la guarda 90 días', `BASE-F37-copies-help-es-${viewport.width}`);
       await saveSessionForTheSweep(context);
     } finally {
       await context.close();

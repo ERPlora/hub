@@ -72,9 +72,6 @@ async function give(role: string): Promise<void> {
     <h2 class="settings-card__title">
       {{ t('base.person.role.heading') }}
     </h2>
-    <p class="settings-card__intro">
-      {{ t('base.person.role.intro') }}
-    </p>
     <p
       v-if="loading"
       class="settings-card__note"

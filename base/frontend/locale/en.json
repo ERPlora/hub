@@ -301,9 +301,7 @@
       },
       "import": {
         "adminOnly": "Only an administrator can see and import templates.",
-        "intro": "Load a template: it fills your apps with its data — a menu, services, tables — ready to use.",
         "chooseTitle": "Choose what to load",
-        "chooseHint": "Choose a template for your business, or upload a .blueprint.zip you exported or saved as a backup.",
         "upload": "Upload from file",
         "search": "Search templates",
         "loading": "Loading templates…",
@@ -362,7 +360,6 @@
       },
       "export": {
         "adminOnly": "Only an administrator can export the business.",
-        "intro": "Packs this business's apps — and, if you want, their data — into a file you can load in another business or keep as a backup.",
         "name": "Name",
         "language": "Language",
         "languages": {
@@ -398,7 +395,6 @@
         "adminOnly": "Only an administrator can undo imports or reset the business.",
         "ownerOnly": "Only the business's owner can reset it or download the copies of its data.",
         "undoTitle": "Undo an import",
-        "undoHint": "Removes only what that import brought. What you created afterwards stays.",
         "undo": "Undo",
         "undoConfirmTitle": "Undo “{name}”",
         "undoConfirmMessage": "The row this import brought will be removed. What you created afterwards stays. | The {n} rows this import brought will be removed. What you created afterwards stays.",
@@ -406,7 +402,6 @@
         "removed": "{app} — {n} row removed | {app} — {n} rows removed",
         "notRemoved": "{app} — {n} row could not be removed | {app} — {n} rows could not be removed",
         "title": "Reset the business",
-        "intro": "Removes for good the data you mark. It cannot be undone: if in doubt, export a copy first.",
         "exportFirst": "Export a copy first",
         "keeps": "Only what each section lists here is removed. Sales, invoices, fiscal records, people and their access, files and the business's settings always stay.",
         "loading": "Working out what each section has…",
@@ -437,7 +432,6 @@
       },
       "copies": {
         "title": "Copies of the data",
-        "intro": "Before each reset, and when the business is deleted, ERPlora makes a full copy of all the business's data as it was and keeps it for 90 days. You can download it to keep it yourself; it cannot be loaded in “Import”. To take your products, services or settings to another business, use “Export”.",
         "loading": "Reading the copies…",
         "loadError": "The copies could not be read.",
         "empty": "No copies yet: one is made before each reset.",
@@ -491,7 +485,6 @@
         "heading": "What we have updated",
         "loading": "Reading the version…",
         "version": "You are on {version}",
-        "auto": "This hub updates itself when we publish a new version, without stopping the service: there is nothing to install.",
         "releasedAt": "Updated on {date}.",
         "unknownDate": "We do not know when this version was published."
       },
@@ -749,7 +742,6 @@
     },
     "profile": {
       "title": "My profile",
-      "subtitle": "Your identity and your personal preferences in this business.",
       "summary": "Account summary",
       "loading": "Loading your profile…",
       "loadErrorTitle": "Could not load the profile",
@@ -802,8 +794,6 @@
       },
       "pin": {
         "title": "PIN",
-        "intro": "The PIN you enter the till with. Change it whenever you want — nobody else has to.",
-        "introNone": "You do not have a PIN yet. Set one to also enter from the till.",
         "current": "Current PIN",
         "new": "New PIN",
         "repeat": "Repeat the new PIN",
@@ -823,7 +813,6 @@
     },
     "device": {
       "title": "This device",
-      "intro": "How this device asks who is using it. Each device of the business is decided on its own.",
       "shared": "Shared — a till or tablet several people use",
       "sharedHelp": "It asks for a PIN to enter and forgets it at the end of the shift, so every sale is in the name of whoever made it.",
       "personal": "Personal — a device only you use",
@@ -857,7 +846,6 @@
     },
     "devices": {
       "title": "Devices",
-      "intro": "The devices someone has entered on. If you lose one, remove it here: its session closes at once and it can no longer enter with a PIN.",
       "unnamed": "Unnamed device",
       "current": "The one you are using",
       "modeShared": "Asks for a PIN",
@@ -939,7 +927,6 @@
       }
     },
     "roles": {
-      "intro": "These are the roles of this business. Each person gets one when invited on erplora.com, and it is changed there.",
       "columns": {
         "role": "Role",
         "origin": "Type",
@@ -973,8 +960,6 @@
     },
     "role": {
       "title": "What it allows",
-      "intro": "What this role lets a person do in this business, app by app. It is given on erplora.com and is not changed here.",
-      "introOwn": "What this role lets a person do in this business, app by app.",
       "members": "People with this role: {n}",
       "loading": "Loading what this role allows…",
       "error": "Could not load what this role allows.",
@@ -985,7 +970,6 @@
         "approval": "With approval",
         "off": "No"
       },
-      "introEdit": "What this role lets a person do in this business, app by app. Whoever has it notices as soon as it is saved.",
       "name": "Name",
       "description": "Description",
       "review": {
@@ -1046,7 +1030,6 @@
       },
       "role": {
         "heading": "Role in this business",
-        "intro": "It rules over the role of their invitation: what they see and may do here changes at once, without signing in again.",
         "label": "Role",
         "invitation": "From the invitation ({role})",
         "given": "{name} now has the role {role}.",
@@ -1066,7 +1049,6 @@
       }
     },
     "apiKeys": {
-      "intro": "A key lets another system (your accountant's, your online shop) read or write this business's data through its API.",
       "new": "New API key",
       "search": "Search API key…",
       "empty": "No API keys yet. Create one so that another system can read or write your business's data.",
@@ -1176,7 +1158,6 @@
       }
     },
     "approvals": {
-      "intro": "Each action that can need a manager's approval: who did it, who approved it and with what. Nobody, not even an administrator, can edit or delete it.",
       "search": "Search by person or action…",
       "empty": "There is no action of this kind in this business yet.",
       "error": "Could not load the record of approvals.",

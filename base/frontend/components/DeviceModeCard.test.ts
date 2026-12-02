@@ -34,6 +34,12 @@ describe('DeviceModeCard', () => {
     expect(ionProp(wrapper, 'device-mode', 'value')).toBe('shared');
   });
 
+  it('goes from its title to the choices, with no paragraph explaining them: that is the help’s', async () => {
+    const { wrapper } = await card();
+    const title = wrapper.get('[data-testid="device-mode-card"] h2').element;
+    expect(title.nextElementSibling?.tagName).not.toBe('P');
+  });
+
   it('an administrator changes it, and the mark is the Hub’s answer', async () => {
     const { wrapper, choose, sent } = await card();
     await choose('personal');

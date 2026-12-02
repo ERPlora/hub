@@ -63,6 +63,12 @@ describe('PersonRoleCard', () => {
     expect(m.client.stream.subscriptions('base.role.list')).toHaveLength(1);
   });
 
+  it('goes from its title to the choice, with no paragraph explaining it: that is the help’s', async () => {
+    const m = await open();
+    const title = m.wrapper.get('[data-testid="person-role"] h2').element;
+    expect(title.nextElementSibling?.tagName).not.toBe('P');
+  });
+
   it('offers the role of their invitation and the business’s own, with the one that rules chosen', async () => {
     const m = await open();
     expect(m.inDoc('person-role')?.querySelector('h2')?.textContent).toContain('Rol en este negocio');

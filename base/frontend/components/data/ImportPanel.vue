@@ -178,18 +178,10 @@ function toCatalogue(): void {
     v-else
     class="data-stack"
   >
-    <p class="data-hint">
-      {{ t('base.data.import.intro') }}
-    </p>
     <div class="data-head">
-      <div>
-        <h3 class="data-title">
-          {{ t('base.data.import.chooseTitle') }}
-        </h3>
-        <p class="data-hint">
-          {{ t('base.data.import.chooseHint') }}
-        </p>
-      </div>
+      <h3 class="data-title">
+        {{ t('base.data.import.chooseTitle') }}
+      </h3>
       <ion-button
         fill="outline"
         data-testid="import-upload"

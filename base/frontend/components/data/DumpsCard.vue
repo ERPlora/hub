@@ -53,12 +53,6 @@ async function download(dump: HubDump): Promise<void> {
     <h3 class="data-title">
       {{ t('base.data.copies.title') }}
     </h3>
-    <p
-      class="data-hint"
-      data-testid="dumps-intro"
-    >
-      {{ t('base.data.copies.intro') }}
-    </p>
 
     <InlineFeedback
       v-if="failed"

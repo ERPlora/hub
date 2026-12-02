@@ -213,8 +213,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
     await submit.scrollIntoViewIfNeeded();
     await snap(page, 'BASE-G109', width);
 
-    // BASE-F37 — «Copies»: what a copy of the data is next to «Export»; `a` was never reset, so it has none.
-    await expect(testid(page, 'dumps-intro')).toContainText('keeps it for 90 days');
+    // BASE-F37 — «Copies»: `a` was never reset, so it has none.
     await expect(testid(page, 'dumps-empty')).toContainText('No copies yet');
     await testid(page, 'dumps-card').scrollIntoViewIfNeeded();
     await snap(page, 'BASE-F37-copies', width);
