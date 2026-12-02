@@ -101,7 +101,7 @@ set, "+ <tip> tip" shows below the big amount. When splitting the payment, the r
 taken, and each payment taken says its own.
 
 ### Tips
-<!-- from WORKBOOK.md sha256:328f530e757a -->
+<!-- from WORKBOOK.md sha256:b631854a7854 -->
 Title "Tips", period ("Today", "7 days", "30 days"), table (Date, Sale, For, Payment method, Amount,
 Status) with the search "Search sale or person…", filters (person, payment method, status), table or
 card view, 50 per page. **+** "Record tip" and, per row, "Adjust" and "Void" (only while its day is not
@@ -115,7 +115,7 @@ days to approve with "Approve" (TIP-F11) and each person's pending amount with "
 has no tips." shows as the empty state (the query answers it with the code `tip.day_without_tips`).
 
 ### Report
-<!-- from WORKBOOK.md sha256:da04500ef3af -->
+<!-- from WORKBOOK.md sha256:3ad6646b76d1 -->
 The period ("Today", "7 days", "30 days") and the view, "By person", "By shift" or "To pay" (TIP-F13). At the top,
 the period's figures: "Total", "By card", "In cash" and "Other ways", with how many tips they are. Below, one line per
 person (or per clocked working day) with "Tips", "By card", "In cash", "Other ways" and "Total", as a table or as
@@ -125,7 +125,7 @@ the distribution, also what was declared, what was put into the pool and receive
 in this period." (in "To pay", "No tips to pay."); loading: "Loading the report…".
 
 ### My tips
-<!-- from WORKBOOK.md sha256:d5d00f1d70fc -->
+<!-- from WORKBOOK.md sha256:249b177379ad -->
 The person's own, today's and this week's (TIP-F14): for each, "Total", "By card", "In cash" and "Other ways". Below,
 "Payouts": "Paid" and "Pending", what the business has already paid them and what it still owes them (TIP-F12). With
 the distribution, also what they received from it (TIP-F11). In the bar, **+** "Declare shift tips" (TIP-F07). Empty:
@@ -149,7 +149,7 @@ an amount), which one comes marked, "Allow other amount" and "Save".
 | No permission | What they cannot do does not show; if they get there another way, "You do not have permission". |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:31ff0f57ddcf -->
+<!-- from WORKBOOK.md sha256:767ca2e8d318 -->
 
 | ID | Flow | Vertical | Status |
 |---|---|---|---|
@@ -301,7 +301,7 @@ longer changes.".
 Involved: SALE-F30, SALE-F31, CASH_REGISTER-F18
 
 ### TIP-F07 Declare the shift's cash tips
-<!-- from WORKBOOK.md sha256:d182cf5b795b -->
+<!-- from WORKBOOK.md sha256:1d99123d37ba -->
 Status: done
 Vertical: restaurant
 Actor: employee, assistant
@@ -411,7 +411,7 @@ out.".
 Involved: TIP-F10, TIP-F12, ATTENDANCE-F05, ATTENDANCE-F08
 
 ### TIP-F12 Pay out the tips
-<!-- from WORKBOOK.md sha256:1d6c4fb47feb -->
+<!-- from WORKBOOK.md sha256:b5ab330c234c -->
 Status: partial — payouts go through the API and the assistant, and what is paid and pending shows in the Report and
 in My tips; "Pay" on the Distribution screen is missing (hub#1501)
 Vertical: common
@@ -434,7 +434,7 @@ pending.".
 Involved: TIP-F11, CASH_REGISTER-F05, CASH_REGISTER-F18
 
 ### TIP-F13 See the report by person and by shift
-<!-- from WORKBOOK.md sha256:78631bd7e106 -->
+<!-- from WORKBOOK.md sha256:666c534eb7ae -->
 Status: done
 Vertical: common
 Actor: manager, administrator, assistant
@@ -462,7 +462,7 @@ permission".
 Involved: ATTENDANCE-F01, TIP-F12
 
 ### TIP-F14 See my tips
-<!-- from WORKBOOK.md sha256:9f02e0dffb66 -->
+<!-- from WORKBOOK.md sha256:64c379820d16 -->
 Status: done
 Vertical: common
 Actor: employee, assistant
@@ -488,7 +488,7 @@ rules and the same permissions. A tip is named by its sale ("the tip of 20261114
 name.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:fa825ca70250 -->
+<!-- from WORKBOOK.md sha256:7ee372699649 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
