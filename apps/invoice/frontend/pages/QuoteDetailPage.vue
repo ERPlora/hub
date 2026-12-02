@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The open quote (INVOICE-F31, F29, F30), its own page with Back to the list: «Quote <number>» with its status (a
-// pending quote past its validity says «Expired»), its customer, date, validity, who made it, who answered it and
-// when, its notes, its lines and its totals, the server's figures, followed live (`invoice.quote.get`). While it is
+// pending quote past its validity says «Expired»), its customer, date, validity, when it was answered, its notes, its
+// lines and its totals, the server's figures, followed live (`invoice.quote.get`). While it is
 // pending (expired too: a late answer still counts), whoever makes quotes changes it («Edit quote») and marks it
 // accepted or rejected; each answer is asked first, because an answered quote no longer changes, and a refusal is said
 // right above the buttons.
@@ -12,6 +12,7 @@ import { IonButton, IonSpinner } from '@ionic/vue';
 import { computed, shallowRef } from 'vue';
 import { useRouter } from 'vue-router';
 
+import { useTaxKind } from '../../../tax/frontend/composables/useTaxName';
 import DocumentFacts from '../components/DocumentFacts.vue';
 import DocumentSheet from '../components/DocumentSheet.vue';
 import InvoiceLinesTable from '../components/InvoiceLinesTable.vue';
@@ -32,6 +33,8 @@ const canAdd = computed(() => session.can('invoice.add_quote'));
 const t = useT();
 const locale = useLocale();
 const { confirm } = useConfirm();
+/** The tax its rates are declared with: the business territory's, as in the window that made it. */
+const tax = useTaxKind();
 
 const { data: quote, status, error } = useLive('invoice.quote.get', () => ({ quote_id: props.id }));
 
@@ -44,11 +47,11 @@ const loadError = computed(() => {
 const shown = computed(() => (quote.value ? quoteStatus(quote.value) : 'pending'));
 const pending = computed(() => canAdd.value && quote.value?.status === 'pending');
 
-/** Who answered it and when, under the status it answered. */
+/** When it was answered, under the status it answered. Who did it is kept as the server's reference of the person, which
+ *  is no name to show. */
 function decidedRow(doc: QuoteOut) {
   if (!doc.decided_at || (doc.status !== 'accepted' && doc.status !== 'rejected')) return [];
-  const when = formatDateTime(doc.decided_at, locale.value);
-  return [{ key: 'decided', label: t(`invoice.quotes.status.${doc.status}`), value: doc.decided_by ? `${when} · ${doc.decided_by}` : when }];
+  return [{ key: 'decided', label: t(`invoice.quotes.status.${doc.status}`), value: formatDateTime(doc.decided_at, locale.value) }];
 }
 
 const fields = computed(() => {
@@ -58,7 +61,6 @@ const fields = computed(() => {
     { key: 'customer', label: t('invoice.quotes.form.customer'), value: doc.customer_name },
     { key: 'date', label: t('invoice.quotes.form.date'), value: formatDate(doc.date, locale.value) },
     { key: 'valid-until', label: t('invoice.quotes.form.validUntil'), value: formatDate(doc.valid_until, locale.value) },
-    { key: 'created-by', label: t('invoice.quotes.detail.createdBy'), value: doc.created_by || '—' },
     ...decidedRow(doc),
     ...(doc.notes ? [{ key: 'notes', label: t('invoice.create.notes'), value: doc.notes }] : []),
   ];
@@ -160,7 +162,7 @@ async function answerWith(answer: 'accepted' | 'rejected'): Promise<void> {
       />
       <InvoiceLinesTable
         :lines="quote.lines"
-        :taxes="[]"
+        :taxes="tax ? [tax] : []"
         :money="moneyOf(quote)"
       />
       <InvoiceTotals :invoice="quote" />

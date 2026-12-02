@@ -436,7 +436,6 @@
         "title": "Quote {number}",
         "notFound": "Quote not found",
         "loadError": "The quote could not be loaded",
-        "createdBy": "Made by",
         "edit": "Edit quote"
       },
       "answer": {

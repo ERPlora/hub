@@ -174,3 +174,26 @@ describe('QuoteFormModal: changing a quote', () => {
     expect(toastSuccess).toHaveBeenCalledWith('Quote PRE-2026-000001 saved');
   });
 });
+
+describe('QuoteFormModal: unsaved changes ask before closing (BASE-F05)', () => {
+  async function asksBeforeClosing(s: Awaited<ReturnType<typeof setup>>, change: () => Promise<void>, restore: () => Promise<void>) {
+    const { expectUnsavedFormAsksBeforeClosing } = await import('../../../../base/frontend/__tests__/unsaved-form');
+    await expectUnsavedFormAsksBeforeClosing({ overlay: () => s.inDoc('quote-form'), change, restore });
+  }
+
+  it('a new quote as opened closes, also once the default rate arrives; a customer or a line written ask', async () => {
+    const s = await setup();
+    await s.result('invoice.invoice.line_defaults', { tax_rate: '21.00' });
+    await asksBeforeClosing(s, () => ionValue(s.field('customer'), 'Bodas Mar', 'ionInput'), () => ionValue(s.field('customer'), '', 'ionInput'));
+    await asksBeforeClosing(s, () => s.line('Hours of work', '40'), async () => {
+      s.editor().vm.$emit('update:modelValue', [{ uid: 1, description: '', quantity: '1', price: '', taxRate: '21' }]);
+      await s.wrapper.vm.$nextTick();
+    });
+  });
+
+  it('a quote being changed as opened closes; its notes changed ask', async () => {
+    const s = await setup(QUOTE);
+    await asksBeforeClosing(s, () => ionValue(s.field('notes'), 'Paid by transfer', 'ionInput'), () => ionValue(s.field('notes'), 'Materials not included', 'ionInput'));
+  });
+});
+

@@ -1,5 +1,5 @@
 // The open quote (INVOICE-F31, F29, F30): «Quote <number>» with its status (an expired one says so), its customer,
-// date, validity, who made it, who answered it and when, its notes, its lines and its totals, followed live. While it is
+// date, validity, when it was answered, its notes, its lines and its totals, followed live. While it is
 // pending, whoever makes quotes changes it («Edit quote») and marks it accepted or rejected, each asked first and said;
 // a refusal is said right above the buttons. A quote that does not exist says so, with Back.
 import { toastSuccess } from '@erplora/ui/shell';
@@ -69,15 +69,18 @@ describe('QuoteDetailPage', () => {
     await s.show({ ...QUOTE, expired: true });
     expect(s.text('quote-detail-title')).toBe('Quote PRE-2026-000001');
     expect(s.text('quote-detail-status')).toBe('Expired');
-    expect(['customer', 'date', 'valid-until', 'created-by', 'notes'].map((key) => s.text(`quote-detail-${key}`))).toEqual([
+    expect(['customer', 'date', 'valid-until', 'notes'].map((key) => s.text(`quote-detail-${key}`))).toEqual([
       'Reformas Lema SL',
       '11/20/2026',
       '12/20/2026',
-      'Ana',
       'Materials not included',
     ]);
+    expect(s.find('quote-detail-created-by').exists()).toBe(false);
     expect(s.find('quote-detail-decided').exists()).toBe(false);
     expect(s.wrapper.findComponent(InvoiceLinesTable).props('lines')).toEqual(QUOTE.lines);
+    // The rate is named by the tax of the business's territory, as in the window that made it.
+    await s.result('tax.settings.get', { country_code: 'ES', region_code: 'ES-CN', regions: ['ES-CN'], tax_kind: 'igic', updated_at: null });
+    expect(s.wrapper.findComponent(InvoiceLinesTable).props('taxes')).toEqual(['igic']);
     expect(s.wrapper.findComponent(InvoiceTotals).props('invoice')).toMatchObject({ total_amount: 96800 });
   });
 
@@ -121,12 +124,13 @@ describe('QuoteDetailPage', () => {
     expect(s.text('quote-detail-error')).toBe(refusal);
   });
 
-  it('answered, it says who and when, and offers nothing more', async () => {
+  it('answered, it says when, never the internal reference of who marked it, and offers nothing more', async () => {
     const s = await setup();
-    await s.show({ ...QUOTE, status: 'rejected', decided_at: '2026-11-21T09:30:00Z', decided_by: 'Luis' });
+    await s.show({ ...QUOTE, status: 'rejected', decided_at: '2026-11-21T09:30:00Z', decided_by: 'saas:01a23585-3e4e' });
     expect(s.text('quote-detail-status')).toBe('Rejected');
     expect(s.wrapper.find('[data-testid="quote-detail-decided"]').element.closest('div')?.querySelector('dt')?.textContent).toBe('Rejected');
-    expect(s.text('quote-detail-decided')).toContain('Luis');
+    expect(s.text('quote-detail-decided')).toBe('Nov 21, 2026, 10:30 AM');
+    expect(s.text('quote-detail-decided')).not.toContain('saas:');
     expect(['edit', 'accept', 'reject'].map((id) => s.find(`quote-detail-${id}`).exists())).toEqual([false, false, false]);
   });
 

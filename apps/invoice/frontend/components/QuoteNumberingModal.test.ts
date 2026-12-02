@@ -57,3 +57,16 @@ describe('QuoteNumberingModal', () => {
     expect(s.wrapper.emitted('update:open')).toBeUndefined();
   });
 });
+
+describe('QuoteNumberingModal: unsaved changes ask before closing (BASE-F05)', () => {
+  it('as opened closes; a prefix written asks; written back as it was closes again', async () => {
+    const s = await setup();
+    const { expectUnsavedFormAsksBeforeClosing } = await import('../../../../base/frontend/__tests__/unsaved-form');
+    await expectUnsavedFormAsksBeforeClosing({
+      overlay: () => s.inDoc('quote-numbering'),
+      change: () => ionValue(s.field('prefix'), 'OF', 'ionInput'),
+      restore: () => ionValue(s.field('prefix'), 'PRE', 'ionInput'),
+    });
+  });
+});
+

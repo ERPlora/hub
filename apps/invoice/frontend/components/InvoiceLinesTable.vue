@@ -131,9 +131,11 @@ const rows = computed(() =>
 .invoice-lines__table td:nth-child(-n + 2) {
   text-align: left;
 }
-.invoice-lines__description {
+/* As specific as the cell rule above, so a long description wraps instead of pushing the page sideways. */
+.invoice-lines__table td.invoice-lines__description {
   white-space: normal;
-  word-break: break-word;
+  overflow-wrap: anywhere;
+  min-width: 0;
 }
 .invoice-lines__none {
   color: var(--ion-color-medium, #8a8577);

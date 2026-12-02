@@ -436,7 +436,6 @@
         "title": "Presupuesto {number}",
         "notFound": "Presupuesto no encontrado",
         "loadError": "No se pudo cargar el presupuesto",
-        "createdBy": "Hecho por",
         "edit": "Editar presupuesto"
       },
       "answer": {
