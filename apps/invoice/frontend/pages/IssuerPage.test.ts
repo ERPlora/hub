@@ -62,13 +62,18 @@ describe('IssuerPage', () => {
     expect([prop(s.field('legal-name'), 'maxlength'), prop(s.field('tax-id'), 'maxlength')]).toEqual([120, 20]);
   });
 
+  it('heads the issuer and the payment details with no paragraph explaining them: that is the help’s', async () => {
+    const s = await setup();
+    await s.result(OP, SET);
+    expect(s.find('invoice-payment-title').exists()).toBe(true);
+    expect(s.wrapper.text()).not.toContain('tax identity');
+    expect(s.wrapper.text()).not.toContain('How a customer pays you');
+  });
+
   it('below, the payment details, with their own «Save»', async () => {
     const s = await setup();
     await s.result(OP, { ...SET, payment_method: 'Bank transfer' });
     expect(s.find('invoice-payment-title').text()).toBe('Payment details');
-    expect(s.find('invoice-payment-intro').text()).toBe(
-      'How a customer pays you an invoice made by hand. Every new invoice comes with them, and they can be changed or removed in it.',
-    );
     expect(prop(s.find('invoice-payment-payment-method').element, 'value')).toBe('Bank transfer');
     expect(s.find('invoice-payment-save').exists()).toBe(true);
     const es = await setup({ locale: 'es' });

@@ -256,7 +256,8 @@ sin subirlo ni quitarlo.
 Aquí ves por qué vía salen tus registros (con tu certificado o por ERPlora) y en qué entorno de la AEAT estás, pruebas
 o producción. Pasas a producción cuando ya no falta nada (si falta algo, la pantalla dice qué), o vuelves a pruebas
 mientras no se haya sellado ningún registro en producción. También pruebas la conexión con la AEAT sin enviar nada,
-creas una factura de prueba mientras estás en pruebas y lees la declaración responsable del sistema.
+creas una factura de prueba mientras estás en pruebas y lees la declaración responsable que ERPlora firma para la versión
+del sistema que usas, con los datos identificativos que lleva cada registro.
 
 #### Detalle
 Menú **VeriFactu → Ajustes**. Título «Ajustes de VeriFactu». Tres bloques:

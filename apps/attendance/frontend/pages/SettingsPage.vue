@@ -172,12 +172,7 @@ async function useMyLocation(): Promise<void> {
         novalidate
         @submit.prevent="save"
       >
-        <header>
-          <h2>{{ $t('attendance.settings.title') }}</h2>
-          <p class="attendance-settings__muted">
-            {{ $t('attendance.settings.intro') }}
-          </p>
-        </header>
+        <h2>{{ $t('attendance.settings.title') }}</h2>
         <InlineFeedback
           v-if="!canEdit"
           tone="info"
@@ -321,7 +316,7 @@ async function useMyLocation(): Promise<void> {
   display: grid;
   gap: 1.1rem;
 }
-.attendance-settings header h2 {
+.attendance-settings h2 {
   margin: 0;
   font-size: 1.15rem;
 }

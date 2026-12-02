@@ -276,15 +276,15 @@ A window with the "Prefix" and the "Number format" of this year's quotes, with t
 "Quote numbering saved: the next quote will be {number}". A refusal shows under its field.
 
 ### Series
-<!-- from WORKBOOK.md sha256:a6b504427144 -->
-The series your documents are numbered with, each with its code, type, year, prefix and the number it has reached.
+<!-- from WORKBOOK.md sha256:364a824767b8 -->
+The series your documents are numbered with, each with its code, type, year, prefix, format and the number it has
+reached.
 They are created by themselves with your first sale: create or change one only if you want another prefix or
 another format, or to continue the numbering you brought from another system. Only whoever keeps the series sees it.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:52c5039d98c5 -->
-Menu **Invoicing → Series** (only with permission to keep the series). The intro "Each series sets the
-prefix, the format and the counter of the numbering of one invoice type and one year…" and a table with
+<!-- from WORKBOOK.md sha256:a96f30f0290a -->
+Menu **Invoicing → Series** (only with permission to keep the series). A table with
 "Code", "Name", "Type", "Year", "Prefix", "Format" (empty reads `PREFIX-YYYY-NNNNNN`), "Current no.",
 "Active" and "Default"; search box "Search code, name…". Below 1280 px it opens as cards. **+** opens
 "New numbering series"; "Edit" (or tapping the row) opens "Edit series {code}" (INVOICE-F12,
@@ -295,13 +295,13 @@ continue another system’s numbering.". Loading: "Loading series…".
 Error: "Could not load the series" with "Retry".
 
 ### Issuer
-<!-- from WORKBOOK.md sha256:6d46270ac9a0 -->
-Your business's fiscal details that appear on every invoice: legal name, tax ID and full address, and whether it is
+<!-- from WORKBOOK.md sha256:2207af0164ac -->
+Your business's fiscal details that appear as the issuer on every invoice you issue from now on: legal name, tax ID and full address, and whether it is
 registered in the ROI. Without them no ticket or invoice is issued. Below, the payment details: how a customer pays you
 an invoice made by hand. Only the owner and the administrator see this tab and change them.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:1c7334601774 -->
+<!-- from WORKBOOK.md sha256:99b642af2aaf -->
 Menu **Invoicing → Issuer**. "Legal name", "Tax ID", "Address", "Postal code", "City", "Province" and
 "Country"; the switch "Registered in the ROI (intra-EU operations)", off at first, with "Your invoices and tickets
 will print your tax ID with your country’s prefix (ES…). VeriFactu keeps receiving it without the prefix." under
@@ -309,8 +309,7 @@ it; and "Save". On top, if it is not complete yet, "Without the issuer no invoic
 if the ERPlora account sent it, "Received from your ERPlora account on {date}.". Only the owner and the
 administrator change it; the rest see it without being able to edit.
 
-Below, "Payment details", with "How a customer pays you an invoice made by hand. Every new invoice comes with them, and
-they can be changed or removed in it.", the "Payment method" (a short text, such as "Bank transfer"), the "IBAN" and its
+Below, "Payment details", with the "Payment method" (a short text, such as "Bank transfer"), the "IBAN" and its
 own "Save", off while nothing has changed; on saving, "Payment details saved." (INVOICE-F27).
 
 ## States of each screen

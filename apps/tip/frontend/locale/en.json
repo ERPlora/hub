@@ -103,7 +103,6 @@
     },
     "settings": {
       "heading": "Tips at the charge",
-      "intro": "What the charge sheet offers: three suggestions for each payment method, each a percentage of the check's total before discounts or an amount.",
       "loading": "Loading the settings…",
       "loadError": "The settings could not be loaded.",
       "enabled": "Ask for a tip at the charge",

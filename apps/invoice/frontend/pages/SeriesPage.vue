@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Invoicing → Series (INVOICE-F12, F13; the old `erp-invoice-settings`): the intro, then the live
+// Invoicing → Series (INVOICE-F12, F13; the old `erp-invoice-settings`): the live
 // `invoice.series.list` in a server-side DataTable — Code, Name, Type, Year, Prefix, Format (empty reads
 // PREFIX-YYYY-NNNNNN), Current no., Active and Default —, this year's first, search «Search code, name…»;
 // under 1280 px it opens in cards (the nine columns do not fit). «+» opens «New numbering series» and «Edit»
@@ -80,12 +80,6 @@ function onAction({ actionId, row }: { actionId: string; row: SeriesOut }): void
       :status="status"
       :error="error"
     />
-    <p
-      class="invoice-series__intro"
-      data-testid="invoice-series-intro"
-    >
-      {{ $t('invoice.series.intro') }}
-    </p>
     <DataTable
       v-if="!blocked"
       v-model:search="table.search.value"
@@ -137,13 +131,3 @@ function onAction({ actionId, row }: { actionId: string; row: SeriesOut }): void
     />
   </AppPage>
 </template>
-
-<style scoped>
-.invoice-series__intro {
-  color: var(--ion-color-medium, #8a8577);
-  font-size: 0.85rem;
-  margin: 0 0 0.75rem;
-  max-width: 60ch;
-  line-height: 1.45;
-}
-</style>

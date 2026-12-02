@@ -166,8 +166,9 @@ describe('SettingsPage', () => {
     expect(live.find('verifactu-settings-test-invoice').exists()).toBe(false);
   });
 
-  it('the responsible declaration and the identifying data of this system', async () => {
+  it('the responsible declaration and the identifying data of this system, with no paragraph explaining them', async () => {
     const s = await setup();
+    expect(s.find('verifactu-settings-declaration-card').text()).not.toContain('The declaration ERPlora signs');
     const read = s.find('verifactu-settings-declaration');
     expect([read.attributes('href'), read.attributes('target')]).toEqual([CONFIG.declaration_url, '_blank']);
     const identity = s.find('verifactu-settings-identity').text();

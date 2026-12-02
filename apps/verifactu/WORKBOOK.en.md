@@ -258,12 +258,12 @@ files for you", if available, shows neither the authorisation nor the procedure,
 status, without uploading or removing it.
 
 ### Settings
-<!-- from WORKBOOK.md sha256:797fd74ed063 -->
+<!-- from WORKBOOK.md sha256:7b4922fa3e87 -->
 Here you see which route your records go out by (with your certificate or through ERPlora) and which AEAT
 environment you are in, testing or production. You go live once nothing is missing (if something is, the screen
 says what), or go back to testing while no record has been sealed in production. You also test the connection with
-the AEAT without sending anything, create a test invoice while in testing and read the system's responsible
-declaration.
+the AEAT without sending anything, create a test invoice while in testing and read the responsible declaration
+ERPlora signs for the version of the system you are running, with the identifying data every record carries.
 
 #### Detail
 <!-- from WORKBOOK.md sha256:bcc7de3e4474 -->

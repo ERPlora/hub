@@ -266,13 +266,12 @@ series debajo, y «Siguiente número: PRE-2026-000001». «Guardar» está en gr
 un aviso dice «Numeración de presupuestos guardada: el próximo presupuesto será {número}». Un rechazo sale bajo su campo.
 
 ### Series
-Las series con las que se numeran tus documentos, cada una con su código, su tipo, su año, su prefijo y el número
-por el que va. Se crean solas con tu primera venta: crea o cambia una solo si quieres otro prefijo u otro formato, o
+Las series con las que se numeran tus documentos, cada una con su código, su tipo, su año, su prefijo, su formato y el
+número por el que va. Se crean solas con tu primera venta: crea o cambia una solo si quieres otro prefijo u otro formato, o
 seguir la numeración que traías de otro sistema. Solo la ve quien lleva las series.
 
 #### Detalle
-Menú **Facturación → Series** (solo con permiso de llevar las series). La entrada «Cada serie define
-el prefijo, el formato y el contador de la numeración de un tipo de factura y un año…» y una tabla con
+Menú **Facturación → Series** (solo con permiso de llevar las series). Una tabla con
 «Código», «Nombre», «Tipo», «Año», «Prefijo», «Formato» (vacío se lee `PREFIJO-AAAA-NNNNNN`), «Nº
 actual», «Activa» y «Predet.»; buscador «Buscar código, nombre…». Por debajo de 1280 px abre en
 tarjetas. **+** abre «Nueva serie de numeración»; «Editar» (o pulsar la fila) abre «Editar serie
@@ -283,7 +282,7 @@ la numeración de otro sistema.». Cargando: «Cargando series…».
 Error: «No se pudieron cargar las series» con «Reintentar».
 
 ### Emisor
-Los datos fiscales de tu negocio que salen en cada factura: razón social, NIF y domicilio completo, y si está
+Los datos fiscales de tu negocio que salen como emisor en cada factura que emitas desde ahora: razón social, NIF y domicilio completo, y si está
 inscrito en el ROI. Sin ellos no se emite ningún tique ni factura. Debajo, los datos de cobro: cómo te paga un cliente
 una factura hecha a mano. Solo el propietario y el administrador ven esta pestaña y los cambian.
 
@@ -295,8 +294,7 @@ prefijo.» debajo; y «Guardar». Arriba, si aún no está completo, «Sin el em
 ninguna factura.»; si lo mandó la cuenta de ERPlora, «Datos recibidos de tu cuenta de ERPlora el
 {fecha}.». Solo lo cambian el propietario y el administrador; el resto lo ve sin poder editar.
 
-Debajo, «Datos de cobro», con «Cómo te paga un cliente una factura hecha a mano. Cada factura nueva los trae puestos y en
-ella se pueden cambiar o quitar.», la «Forma de pago» (un texto corto, como «Transferencia bancaria»), el «IBAN» y su
+Debajo, «Datos de cobro», con la «Forma de pago» (un texto corto, como «Transferencia bancaria»), el «IBAN» y su
 propio «Guardar», apagado mientras no hay cambios; al guardar, «Datos de cobro guardados.» (INVOICE-F27).
 
 ## Estados de cada pantalla

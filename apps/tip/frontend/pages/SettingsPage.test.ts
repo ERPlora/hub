@@ -38,6 +38,7 @@ describe('SettingsPage: what it shows', () => {
     await s.result(OP, SETTINGS);
     expect(s.find('tip-settings-loading').exists()).toBe(false);
     expect(s.find('tip-settings-heading').text()).toBe('Tips at the charge');
+    expect(s.find('tip-settings').text()).not.toContain('What the charge sheet offers');
   });
 
   it('paints the settings as they are, and each method’s three suggestions', async () => {

@@ -152,9 +152,10 @@ bar, **+** "Declare shift tips" (TIP-F07). Empty:
 "You have no tips this week yet.".
 
 ### Settings
-<!-- from WORKBOOK.md sha256:84b2cb16920f -->
-"Ask for a tip when charging" and, for each active payment method, its three suggestions (each one in "%" or as
-an amount), which one comes marked, "Allow other amount" and "Save".
+<!-- from WORKBOOK.md sha256:4fe36fe30f79 -->
+What the **Charge** sheet offers: "Ask for a tip when charging" and, for each active payment method, its three
+suggestions, each a percentage ("%") of the check's total before discounts or an amount; which one comes marked,
+"Allow other amount" and "Save".
 
 ## States of each screen
 <!-- from WORKBOOK.md sha256:16a45fbb24f4 -->

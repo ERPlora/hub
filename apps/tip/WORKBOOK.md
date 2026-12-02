@@ -155,8 +155,9 @@ Debajo, «Pagos»: «Pagado» y «Pendiente», lo que el negocio ya le pagó y l
 no tienes propinas esta semana.».
 
 ### Ajustes
-«Pedir propina al cobrar», y por cada forma de pago activa sus tres sugerencias (cada una en «%» o en
-importe), cuál sale marcada, «Permitir otra cantidad» y «Guardar».
+Lo que ofrece la hoja **Cobro**: «Pedir propina al cobrar» y, por cada forma de pago activa, sus tres sugerencias, cada
+una un porcentaje («%») del total de la cuenta antes de descuentos o un importe; cuál sale marcada, «Permitir otra
+cantidad» y «Guardar».
 
 ## Estados de cada pantalla
 

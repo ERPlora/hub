@@ -45,8 +45,9 @@ describe('SettingsPage (ATTENDANCE-F04)', () => {
     expect(s.find('attendance-settings-loading').exists()).toBe(true);
   });
 
-  it('paints the values, the defaults until the business saves', async () => {
+  it('paints the values, the defaults until the business saves, with no paragraph explaining the screen', async () => {
     const s = await setup();
+    expect(s.find('attendance-settings-form').text()).not.toContain('Decide whether a personal device');
     expect(s.field('require_location').checked).toBe(false);
     expect(s.field('geofence_radius_m').value).toBe('100');
     expect([s.field('workplace_lat').value, s.field('workplace_lng').value]).toEqual(['', '']);

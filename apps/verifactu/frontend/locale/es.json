@@ -371,7 +371,6 @@
       "canSend": "Este negocio puede enviar.",
       "cannotSend": "Todavía no puede enviar:",
       "declaration": "Declaración responsable",
-      "declarationDesc": "La declaración que ERPlora firma para la versión del sistema que estás usando, y los datos identificativos que lleva cada registro.",
       "declarationRead": "Leer la declaración firmada",
       "declarationVersion": "Versión de la declaración",
       "identity": "Datos identificativos de este sistema",

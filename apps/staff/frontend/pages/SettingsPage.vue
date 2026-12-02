@@ -110,12 +110,6 @@ function toForm(settings: SettingsOut): Form {
           <h2 data-testid="staff-settings-workday">
             {{ $t('staff.settings.workday') }}
           </h2>
-          <p
-            class="staff-settings__intro"
-            data-testid="staff-settings-workday-intro"
-          >
-            {{ $t('staff.settings.workdayIntro') }}
-          </p>
           <div class="staff-settings__grid">
             <TimeField
               v-for="key in TIMES"
@@ -162,10 +156,6 @@ function toForm(settings: SettingsOut): Form {
   margin: 0 0 0.25rem;
   font-size: 1rem;
   font-weight: 600;
-}
-.staff-settings__intro {
-  margin: 0 0 0.75rem;
-  color: var(--ion-color-medium-shade, #5f5f5f);
 }
 .staff-settings__grid {
   display: grid;
