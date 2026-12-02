@@ -3333,7 +3333,7 @@
   },
   "base.support.attachment": {
     "method": "get",
-    "path": "/api/support/attachments/{id}"
+    "path": "/api/support/attachments"
   },
   "base.saas_pass.create": {
     "method": "post",

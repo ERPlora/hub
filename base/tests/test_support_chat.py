@@ -15,11 +15,9 @@ import pytest
 import respx
 
 from base import registry, signing, support_chat
-from base.schemas.support_chat import MAX_TEXT
 from base.tenancy.tests.business import HOST, HUB_DB, A, in_business_a
 from base.tests.account_sessions import ACCOUNT_ID, account, ana, bea_enters_with_her_pin
 from base.tests.conftest import SECRET
-from base.tests.routes import bound_routes
 
 __all__ = ["account", "ana", "in_business_a"]
 
@@ -87,27 +85,11 @@ def unread(client):
 
 
 def attachment(client, file_id: str = PHOTO_ID):
-    return client.get(f"/api/support/attachments/{file_id}", HTTP_HOST=HOST)
+    return client.get("/api/support/attachments", {"id": file_id}, HTTP_HOST=HOST)
 
 
 def error_of(response) -> dict:
     return response.json()["error"]
-
-
-SUPPORT_CHAT_ROUTES = {
-    ("POST", "/support/messages/send", "base.support.send"),
-    ("GET", "/support/messages", "base.support.messages"),
-    ("POST", "/support/messages/read", "base.support.read"),
-    ("GET", "/support/unread", "base.support.unread"),
-    # A file's own address, for the page to show it or link to it.
-    ("GET", "/support/attachments/{id}", "base.support.attachment"),
-}
-
-
-def test_the_routes_are_the_chat_s_operations():
-    from base.api import support
-
-    assert bound_routes(support.router) == SUPPORT_CHAT_ROUTES
 
 
 class TestSend:
@@ -149,31 +131,6 @@ class TestSend:
 
         assert send(client, text="", attachments=[photo()]).status_code == 200
         assert json.loads(route.calls.last.request.content)["text"] == ""
-
-    @respx.mock
-    def test_a_message_weighs_more_than_any_other_body_of_the_api(self, client, account, settings):
-        settings.DATA_UPLOAD_MAX_MEMORY_SIZE = 1024
-        respx.post(SAAS + SEND).mock(return_value=httpx.Response(200, json=MESSAGE))
-
-        assert send(client, attachments=[photo(b"x" * 4096)]).status_code == 200
-
-    def test_five_files_that_weigh_the_most_allowed_fit_in_its_body(self):
-        from base.api.support import MAX_SEND_BODY
-
-        assert MAX_SEND_BODY > 4 * support_chat.MAX_FILES_BYTES / 3 + 6 * MAX_TEXT
-
-    def test_a_body_past_the_limit_is_refused_before_it_is_read(self, client, account):
-        from base.api.support import MAX_SEND_BODY
-
-        response = client.post(
-            "/api/support/messages/send",
-            "{}",
-            content_type="application/json",
-            HTTP_HOST=HOST,
-            CONTENT_LENGTH=str(MAX_SEND_BODY + 1),
-        )
-
-        assert response.status_code == 413
 
     @pytest.mark.parametrize(
         ("body", "field", "code"),

@@ -3,7 +3,7 @@
 import base64
 
 from live.ninja import bind, run_operation
-from ninja import Path, Query, Router
+from ninja import Query, Router
 from ninja.decorators import decorate_view
 
 from base import queries, services, support_chat
@@ -40,7 +40,7 @@ async def support_unread(request):
 @bind(
     router,
     "base.support.attachment",
-    "/support/attachments/{id}",
+    "/support/attachments",
     openapi_extra={
         "responses": {
             200: {
@@ -50,6 +50,6 @@ async def support_unread(request):
         }
     },
 )
-async def support_attachment(request, params: Path[SupportAttachmentIn]):
+async def support_attachment(request, params: Query[SupportAttachmentIn]):
     file = await run_operation(request, queries.support_chat.support_attachment, params)
     return support_chat.file_response(base64.b64decode(file.content_base64), file.content_type, file.name)

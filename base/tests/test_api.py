@@ -99,7 +99,7 @@ def test_the_spas_route_map_names_every_base_route():
     from base.tests.test_image_catalog import CATALOG_IMAGE_ROUTES as CATALOG_IMAGES
     from base.tests.test_location import LOCATION_ROUTES as LOCATIONS
     from base.tests.test_people import PEOPLE_ROUTES as PEOPLE
-    from base.tests.test_support_chat import SUPPORT_CHAT_ROUTES as SUPPORT_CHAT
+    from base.tests.test_api_support import SUPPORT_CHAT_ROUTES as SUPPORT_CHAT
 
     assert spa_route_map("base.") == {
         ("GET", "/api/me", "base.session.me"),

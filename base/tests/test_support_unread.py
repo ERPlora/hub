@@ -9,9 +9,11 @@ on a shared till cannot open the conversation.
 import json
 
 import httpx
+import pytest
 import respx
 from django.contrib.auth import get_user_model
-from live.context import system_context
+from live.context import OperationContext, system_context
+from live.errors import PermissionDenied
 from live.live_registry import live_registry
 from live.models import OutboxEvent
 from live.operations import get
@@ -237,3 +239,12 @@ class TestTheRow:
         row = SupportUnread.objects.get()
         assert (row.count, len(row.told_ids)) == (REMEMBERED + 3, REMEMBERED)
         assert row.told_ids[-1] == f"019c0000-0000-7000-8000-{REMEMBERED + 2:012d}"
+
+    def test_only_the_platform_says_support_answered(self, account):
+        op = get("base.support.receive")
+        data = op.input.model_validate({"account": ACCOUNT_ID, "message_id": FIRST, "created_at": "2026-12-02T10:00:00Z"})
+
+        with pytest.raises(PermissionDenied):
+            op(OperationContext(scope=A, actor=account, permissions=frozenset({"base.*"})), data)
+
+        assert not SupportUnread.objects.exists()

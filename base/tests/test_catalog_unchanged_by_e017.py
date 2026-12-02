@@ -24,7 +24,8 @@ __all__ = ["in_business_a"]
 
 #: The words a dictionary started with to say it was no tool, and what was never done from the chat, as they were.
 LEGACY_NOT_A_TOOL = ("Not an assistant tool", "System only")
-LEGACY_NOT_FROM_CHAT = frozenset({"base.hub.reset", "base.blueprint.export"})
+#: Writing to support came later and is kept out on purpose, while the hub has no screen to read its answer on.
+LEGACY_NOT_FROM_CHAT = frozenset({"base.hub.reset", "base.blueprint.export", "base.support.send"})
 
 
 def legacy_declaration(op: Operation) -> dict:

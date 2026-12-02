@@ -43,7 +43,7 @@ export interface SupportUnread {
 
 declare module '@erplora/ui/sdk' {
   interface Operations {
-    // The support chat (BASE-F135). A file of it is at GET /api/support/attachments/{id}.
+    // The support chat (BASE-F135). A file of it is at GET /api/support/attachments?id=….
     'base.support.messages': {
       input: { before?: string | null };
       output: { messages: SupportMessage[]; has_more: boolean };

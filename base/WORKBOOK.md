@@ -5461,7 +5461,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   registran. Las cinco operaciones piden una sesión abierta con la cuenta (`base/account_session.py`, la misma regla que
   `base.support.report` y el pase a erplora.com); si no, 403 `base.support_needs_account`. Enviar, leer la conversación y
   bajar un fichero no abren transacción (`database=False`); los adjuntos viajan en base64 en el mismo JSON
-  (`accept_body_up_to` en `base/api/support.py`). `GET /api/support/attachments/{id}` sirve el fichero desde el propio
+  (`accept_body_up_to` en `base/api/support.py`). `GET /api/support/attachments?id=…` sirve el fichero desde el propio
   origen, con `nosniff`, sin caché y en un `sandbox`: en línea solo fotos y vídeos (`SHOWN_TYPES`); lo demás, como
   descarga. `base.support.send` tiene su `ai=`, pero no se ofrece en el chat del asistente
   (`base.assistant.tools.NOT_FROM_CHAT`) mientras el Hub no tenga la pantalla donde leer la respuesta.
