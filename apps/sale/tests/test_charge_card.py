@@ -216,6 +216,13 @@ def test_a_charge_a_voucher_pays_whole_says_its_total_and_no_tender(paid_with_a_
     assert (shown["total"]["kind"], shown["total"]["value"]) == ("money", 0)
 
 
+def test_a_charge_of_the_least_there_is_to_pay_still_says_how_it_is_paid(product):
+    """Only nothing to pay goes without a tender: a cent is still charged in cash."""
+    sweet = product("Caramelo", "CAR", 1, "restaurant.food")
+    shown = card_fields({"lines": [{"product_id": str(sweet.id)}]})
+    assert shown["payments"]["value"] == [{"method": "Efectivo", "amount": money(1)}]
+
+
 @pytest.mark.parametrize(
     ("tender", "said"),
     [
