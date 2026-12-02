@@ -31,5 +31,6 @@ from . import (
     support_access as support_access,
     support_chat as support_chat,
     support_entry as support_entry,
+    support_report as support_report,
     usage as usage,
 )

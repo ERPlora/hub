@@ -1,4 +1,4 @@
-"""Routes of the support chat."""
+"""Routes of ERPlora's support: the chat and «Report a problem»."""
 
 import base64
 
@@ -9,6 +9,7 @@ from ninja.decorators import decorate_view
 from base import queries, services, support_chat
 from base.request_body import accept_body_up_to
 from base.schemas.support_chat import SupportAttachmentIn, SupportMessagesIn, SupportSendIn
+from base.schemas.support_report import SupportReportIn
 
 router = Router()
 
@@ -53,3 +54,8 @@ async def support_unread(request):
 async def support_attachment(request, params: Query[SupportAttachmentIn]):
     file = await run_operation(request, queries.support_chat.support_attachment, params)
     return support_chat.file_response(base64.b64decode(file.content_base64), file.content_type, file.name)
+
+
+@bind(router, "base.support.report", "/support/report")
+async def support_report(request, data: SupportReportIn):
+    return await run_operation(request, services.support_report.support_report, data)

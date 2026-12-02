@@ -43,6 +43,7 @@ import { HUB_ASSISTANT } from '../base/frontend/lib/assistant-hub';
 
 import { sessionChanged } from '../base/frontend/lib/access';
 import { APP_BLOCKED_ROUTE } from '../base/frontend/lib/app-gate';
+import { openReportProblem, reportProblemOpen } from '../base/frontend/lib/report-problem';
 import { OPERATION_ROUTES } from './generated/operation-routes';
 
 type Main = typeof import('./main');
@@ -238,9 +239,9 @@ describe('main.ts', () => {
   });
 
   // The account lives on erplora.com, which the Hub links in a new tab from the address base/spa.py
-  // embeds (never written here); «Support» is a screen of the Hub, offered with it: only a session opened with the
-  // account has an account for support to answer to.
-  it("gives the user menu «My account» on erplora.com and «Support» in the Hub, then the Hub's sign out", async () => {
+  // embeds (never written here); «Support» is a screen of the Hub and «Report a problem» a dialog of its own, both
+  // offered with it: only a session opened with the account has an account for support to answer to.
+  it("gives the user menu «My account» on erplora.com, «Support» and «Report a problem» in the Hub, then the Hub's sign out", async () => {
     const home = {
       name: 'Bar A',
       plan_url: 'https://erplora.com/store/plans?business=h1',
@@ -251,10 +252,22 @@ describe('main.ts', () => {
       items: [
         PROFILE_ITEM,
         { id: 'account', labelKey: 'base.userMenu.account', icon: 'ion:person-outline', href: home.account_url },
-        { id: 'support', labelKey: 'base.userMenu.support', icon: 'ion:chatbubbles-outline', to: '/support' },
+        { id: 'support', labelKey: 'base.userMenu.support', icon: 'ion:headset-outline', to: '/support' },
+        { id: 'report', labelKey: 'base.userMenu.reportProblem', icon: 'ion:chatbubbles-outline', run: openReportProblem },
       ],
       logout: main.signOut,
     });
+  });
+
+  it('«Report a problem» opens the dialog in the Hub, never an address of erplora.com', async () => {
+    const home = { name: 'Bar A', plan_url: '', account_url: 'https://erplora.com/account' };
+    await bootWithHome(home);
+    const report = shellOptions().userMenu?.items?.find((item) => item.id === 'report');
+    expect(report).not.toHaveProperty('href');
+    expect(reportProblemOpen.value).toBe(false);
+    report?.run?.();
+    expect(reportProblemOpen.value).toBe(true);
+    reportProblemOpen.value = false;
   });
 
   // A PIN session on a shared till has «Switch user» and never erplora.com's pages.

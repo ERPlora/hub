@@ -109,6 +109,7 @@
     "userMenu": {
       "account": "My account",
       "support": "Support",
+      "reportProblem": "Report a problem",
       "profile": "Profile",
       "switchUser": "Switch user"
     },
@@ -1644,6 +1645,7 @@
         "employees": "Employees",
         "files": "Files",
         "support": "Support",
+        "report": "Report a problem",
         "help": "Help"
       },
       "setup": {

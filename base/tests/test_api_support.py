@@ -1,5 +1,5 @@
-"""The routes of the support chat (``base.api.support``): each one its operation, and the one body of the API that carries
-the files of a message."""
+"""The routes of ERPlora's support (``base.api.support``): the chat's and the report of a problem, each one its operation,
+and the one body of the API that carries the files of a message."""
 
 import httpx
 import respx
@@ -23,10 +23,11 @@ SUPPORT_CHAT_ROUTES = {
     ("GET", "/support/unread", "base.support.unread"),
     # A file's own address, for the page to show it or link to it.
     ("GET", "/support/attachments", "base.support.attachment"),
+    ("POST", "/support/report", "base.support.report"),
 }
 
 
-def test_the_routes_are_the_chat_s_operations():
+def test_the_routes_are_the_operations_of_support():
     assert bound_routes(support.router) == SUPPORT_CHAT_ROUTES
 
 

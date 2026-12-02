@@ -56,21 +56,22 @@ def _weigh(files: list[SupportFileIn]) -> None:
     output=SupportMessageOut,
     ai=AI(
         description=(
-            "Writes to ERPlora's support team in the person's conversation with it: what they ask or the problem they "
-            "describe, in their own words. Their account, this business, the screen and the browser go with it. Support "
-            "answers in that same conversation and by email to their account. Only for a person who entered with their "
-            "erplora.com account, never with a PIN. The files are attached on the Support screen, never here."
+            "Writes to ERPlora's support team in the person's chat with it, to talk to a person: a question, help with how "
+            "something is done, a question about a plan, in their own words. Their account, this business, the screen and "
+            "the browser go with it. Support answers in that same chat and by email to their account. Only for a person "
+            "who entered with their erplora.com account, never with a PIN. The files are attached on the Support screen, "
+            "never here."
         ),
         asks={
             "en": (
-                "tell support the payment screen freezes",
-                "report a bug: the totals don't add up",
-                "send ERPlora a problem",
+                "I want to talk to a person from support",
+                "ask ERPlora's team which plan suits us",
+                "write to support, I have a question about closing the year",
             ),
             "es": (
-                "reporta un fallo: no me cuadran los totales",
-                "mándale una incidencia a ERPlora",
-                "avisa a soporte de que la app se queda colgada",
+                "quiero hablar con una persona de soporte",
+                "pregúntale al equipo de ERPlora qué plan me conviene",
+                "chatea con soporte: tengo una duda con el cierre del año",
             ),
         },
     ),
