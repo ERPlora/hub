@@ -14,6 +14,7 @@ from django.contrib.auth import get_user_model
 from live.operations import Operation, registry
 from ninja import Field, Schema
 
+from apps.customer.models import Customer
 from apps.flow import gateway as flow_gateway
 from apps.flow.models import Flow, Question
 from apps.flow.queries.reads import TURN
@@ -200,6 +201,27 @@ def test_a_booking_s_services_are_a_list_never_its_ids(gateway, clock, worker):
     assert (values(row)["start"], values(row)["source"]) == ("2 nov 2026, 10:00", "Mostrador")
     assert "staff_id" not in values(row)
     assert "[{}]" not in row["details"] and SERVICE not in row["details"]
+
+
+@pytest.mark.parametrize("language", ["es", "en"])
+def test_a_booking_for_her_card_names_the_customer_once_never_by_the_phone_beside_it(gateway, clock, worker, language):
+    # The symptom (WhatsApp's answer that books, WHATSAPP_INBOX-F21): the booking goes on her card and the assistant also
+    # wrote her phone, which the write leaves aside beside the card; the card said «Cliente» twice, then the phone.
+    clock(NOON)
+    ana = Customer.objects.create(name="Ana López", phone="+34600111222")
+    booking = {
+        "customer_id": str(ana.id),
+        "customer": "+34600111222",
+        "services": [{"service_id": SERVICE}],
+        "start": "2026-11-02T10:00:00+01:00",
+        "source": "whatsapp",
+    }
+    question = waiting(worker, gateway, "appointment.appointment.create", booking)
+    row = row_of(question, OWNER | {"customer.view"}, language)
+    assert {name: value for name, value in values(row).items() if name.startswith("customer")} == {"customer_id": "Ana López"}
+    labels = [field["label"] for field in row["fields"]]
+    assert len(labels) == len(set(labels))
+    assert "600111222" not in json.dumps(row["fields"])
 
 
 def test_a_question_an_automation_step_asks_has_no_data_of_a_change(clock):

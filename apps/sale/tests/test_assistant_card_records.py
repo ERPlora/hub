@@ -8,9 +8,12 @@ the card through ``sale.record.get``, which asks each of those apps by its own o
 
 import dataclasses
 import datetime as dt
+import json
 import uuid
+from pathlib import Path
 
 import pytest
+from django.apps import apps
 from django.utils import timezone
 from live.assistant import NAMED
 from live.context import Scope, system_context
@@ -109,6 +112,49 @@ def test_a_quick_note_is_said_by_its_text_and_titled_as_its_screen(language, tit
     for write in ("sale.quick_note.delete", "sale.quick_note.update"):
         field = fields_of(write, {"id": str(note.id)}, language)["id"]
         assert (field["value"], field["label"]) == ("No salt", title)
+
+
+#: What the card says of a new check with nothing on it: it starts as the till names one without a title.
+BLANK_CHECK = {
+    "en": "New check, empty and with no table or title",
+    "es": "Cuenta nueva, vacía y sin mesa ni título",
+}
+
+
+@HUB_DB
+@pytest.mark.parametrize("language", ["en", "es"])
+@pytest.mark.parametrize("sent", [{}, {"label": "", "notes": "", "lines": [], "open_lines": []}], ids=["none", "empty"])
+def test_a_new_check_with_nothing_on_it_says_so(language, sent):
+    """«Ábreme una cuenta nueva» drew «Abrir en Ventas / TPV.»: nothing said what was opened."""
+    (said,) = [field for field in fields_of("sale.order.open", sent, language).values() if field["kind"] != "empty"]
+    assert (said["kind"], said["value"]) == ("text", BLANK_CHECK[language])
+    till = json.loads((Path(apps.get_app_config("sale").path) / "frontend/locale" / f"{language}.json").read_text())
+    assert said["value"].startswith(till["sale"]["pos"]["newCheckTitle"])
+
+
+@HUB_DB
+def test_a_new_check_with_only_its_notes_or_who_serves_it_says_it_is_new_first():
+    bea = setup("staff.member.create", {"first_name": "Bea", "last_name": "Ruiz"})
+    said = shown("sale.order.open", {"staff_id": str(bea.id), "notes": "No ice"}, "es")
+    assert said == {"label": BLANK_CHECK["es"], "staff_id": "Bea Ruiz", "notes": "No ice"}
+    assert next(iter(said)) == "label"
+
+
+@HUB_DB
+def test_a_new_check_with_a_title_or_lines_says_only_them(shampoo):
+    line = {"product_id": str(shampoo.id), "quantity": "2"}
+    price = {"name": "Candle", "tax_category_key": "product.generic", "unit_price": 500}
+    assert shown("sale.order.open", {"label": "Ana"}) == {"label": "Ana"}
+    assert shown("sale.order.open", {"lines": [line]}) == {"lines": ["Shampoo · 2"]}
+    assert list(shown("sale.order.open", {"open_lines": [price]})) == ["open_lines"]
+    assert list(shown("sale.order.open", {"service_lines": [{"service": "Cut"}]})) == ["service_lines"]
+    assert list(shown("sale.order.open", {"combo_lines": [{"combo": "Lunch", "choices": []}]})) == ["combo_lines"]
+
+
+@HUB_DB
+def test_a_new_check_of_a_booking_is_never_said_to_be_blank():
+    """Not even when the person may not read the booking, and the card leaves it out."""
+    assert shown("sale.order.open", {"appointment_id": AN_ID}) == {}
 
 
 @HUB_DB
@@ -284,7 +330,7 @@ def test_a_menu_line_says_its_menu_and_its_dishes(product, order):
         {"order_id": str(order.id), "combo_id": str(menu.id), "choices": [{"option_id": str(choice.id)}]},
     )
     assert said["combo_id"] == "Menu of the day"
-    assert said["choices"] == [{"option_id": "Lentils"}]
+    assert said["choices"] == ["Lentils"]
 
 
 @HUB_DB
@@ -471,4 +517,4 @@ def test_the_lines_of_a_sale_are_said_by_their_product_and_who_serves_it(shampoo
     bea = setup("staff.member.create", {"first_name": "Bea", "last_name": "Ruiz"})
     lines = [{"product_id": str(shampoo.id), "staff_id": str(bea.id), "quantity": "2"}]
     said = fields_of("sale.sale.complete", {"idempotency_key": KEY, "lines": lines})["lines"]
-    assert (said["value"], said.get(NAMED)) == ([{"product_id": "Shampoo", "staff_id": "Bea Ruiz", "quantity": "2"}], True)
+    assert (said["value"], said.get(NAMED)) == (["Shampoo · Bea Ruiz · 2"], True)

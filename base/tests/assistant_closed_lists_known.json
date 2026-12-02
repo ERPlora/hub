@@ -154,6 +154,7 @@
     "invoice.issuer.get": ["source"],
     "invoice.issuer.update": ["source"],
     "invoice.numbering.allocations": ["rows[].invoice_type"],
+    "invoice.payment_details.update": ["source"],
     "invoice.series.create": ["invoice_type"],
     "invoice.series.get": ["invoice_type"],
     "invoice.series.list": ["rows[].invoice_type"],

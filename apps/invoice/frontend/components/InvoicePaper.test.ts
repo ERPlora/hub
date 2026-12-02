@@ -2,6 +2,7 @@
 // `templates/invoice/invoice.html`, same layout): the issuer and the document block (title by kind,
 // «Copy» on a reprint, number, date and, when it differs, the operation date), «Bill to», the lines, the
 // breakdown with its bases, the totals and the note of what it rectifies — in the page's language.
+import { PaperQrImage } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
 import { mountInvoice } from '../__tests__/mount-invoice';
@@ -32,6 +33,8 @@ const INVOICE = {
   withholding_rate: null,
   withholding_amount: 0,
   payable_amount: 2420,
+  payment_method: '',
+  payment_iban: '',
   currency: 'EUR',
   currency_decimals: 2,
   tax_breakdown: [{ tax: 'vat', regime: '01', qualification: 'subject', exempt_reason: '', rate: '21.00', surcharge_rate: '0.00', base: 2000, quota: 420, surcharge_quota: 0 }],
@@ -99,6 +102,21 @@ describe('InvoicePaper', () => {
     expect(es.find('invoice-paper-due-date').element.previousElementSibling?.textContent).toBe('Vencimiento');
   });
 
+  it('prints how it is paid after its due date, only what it says', async () => {
+    expect((await setup()).find('invoice-paper-payment-method').exists()).toBe(false);
+    expect((await setup()).find('invoice-paper-payment-iban').exists()).toBe(false);
+    const paid = { ...INVOICE, due_date: '2026-11-13', payment_method: 'Bank transfer', payment_iban: 'ES91 2100 0418 4502 0005 1332' };
+    const s = await setup({ invoice: paid });
+    const label = (testid: string) => s.find(testid).element.previousElementSibling?.textContent;
+    expect([s.text('invoice-paper-payment-method'), label('invoice-paper-payment-method')]).toEqual(['Bank transfer', 'Payment method']);
+    expect([s.text('invoice-paper-payment-iban'), label('invoice-paper-payment-iban')]).toEqual(['ES91 2100 0418 4502 0005 1332', 'IBAN']);
+    expect(label('invoice-paper-payment-method')).not.toBe(label('invoice-paper-due-date'));
+    expect(s.find('invoice-paper-due-date').element.nextElementSibling?.nextElementSibling?.textContent).toBe('Bank transfer');
+    const es = await setup({ invoice: { ...paid, payment_iban: '' } }, 'es');
+    expect(es.find('invoice-paper-payment-method').element.previousElementSibling?.textContent).toBe('Forma de pago');
+    expect(es.find('invoice-paper-payment-iban').exists()).toBe(false);
+  });
+
   it('prints what is withheld and what is left to collect after its total, only if something is', async () => {
     const rows = (s: Awaited<ReturnType<typeof setup>>) => s.find('invoice-paper-taxes').findAll('tr').map((tr) => tr.findAll('td').map((td) => plain(td.text())));
     const withheld = { ...INVOICE, withholding_rate: '15.00', withholding_amount: 300, payable_amount: 2120 };
@@ -132,7 +150,11 @@ describe('InvoicePaper', () => {
     const qr = s.find('invoice-paper-qr');
     expect(qr.text()).toContain('QR tributario:');
     expect(qr.text()).toContain('VERI*FACTU');
-    expect(qr.find('img').attributes('src')).toBe('data:image/svg+xml;base64,PHN2Zy8+');
+    // Drawn by the ticket's piece, PaperQrImage, whose test in @erplora/ui measures it against the AEAT's 30 to 40 mm.
+    expect(qr.findComponent(PaperQrImage).props()).toEqual({
+      src: 'data:image/svg+xml;base64,PHN2Zy8+',
+      alt: 'https://prewww2.aeat.es/wlpl/TIKE-CONT/ValidarQR?nif=B12345674',
+    });
     // The QR is the first thing of the sheet, as on the server's paper.
     expect(s.wrapper.find('[data-testid="invoice-paper"]').element.firstElementChild?.getAttribute('data-testid')).toBe('invoice-paper-qr');
   });

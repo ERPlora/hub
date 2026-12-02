@@ -43,7 +43,8 @@
         "me": "Me",
         "none": "Unassigned",
         "withUnread": "With unread",
-        "allRead": "All read"
+        "allRead": "All read",
+        "awaitingReply": "Waiting for a reply"
       },
       "open": "Open",
       "notConnected": "WhatsApp is not connected. Connect the business’s number in Settings to receive and send messages.",

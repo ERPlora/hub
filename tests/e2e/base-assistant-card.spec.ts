@@ -1,10 +1,12 @@
 // The card of the Hub's assistant end to end, set up as in base-assistant.spec.ts: a write waits on it, a dangerous one
 // asks to type its word and says what will happen, and what the person may not do is refused.
+import { copyFileSync } from 'node:fs';
+
 import { expect, test } from '@playwright/test';
 
 import { answers, ask, askForACard, cancelAtComputerSize, captureConfirmation, card, confirmationReady, confirmationSettled, decide, freshPage, lastAnswer, lastAnswerAtEachSize, openPanelAtTheDesk, panel, panelAtTheDesk, receipts, shots } from './assistant-panel';
 import { DONE, NOT_DONE, STEPS_SAID } from './assistant-provider';
-import { A, api, EMPLOYEE, login, THREE_SIZES as VIEWPORTS } from './helpers';
+import { A, api, EMPLOYEE, login, shot, THREE_SIZES as VIEWPORTS } from './helpers';
 import { panelSpec } from './provider-helpers';
 
 const provider = panelSpec();
@@ -91,9 +93,10 @@ test('a dangerous write lists its data and runs only after typing the word', asy
 });
 
 // flow: BASE-F98 (dangerous actions: type to confirm) and BASE-F97 (the card)
-// A dangerous write's card shows what it will do, not only what it sends: Base's «Remove the PIN» names whose PIN goes,
-// as its read (`base.person.detail`) answers it to who asks. One whose preview cannot be read shows no card: nothing to
-// confirm blind. Cancelled, and the second refused: nothing changes. A write confirmed and refused by its app says why.
+// A dangerous write's card shows what it will do, not only what it sends: Base's «Remove the PIN» says that it is the
+// PIN that goes, and whose, once, with their address as its read (`base.person.detail`) answers it to who asks. One
+// whose preview cannot be read shows no card: nothing to confirm blind. Cancelled, and the second refused: nothing
+// changes. A write confirmed and refused by its app says why.
 test('BASE-F98 — a dangerous card shows what will happen, as its app reads it for the person; one whose preview cannot be read shows no card', async ({ browser }) => {
   const KEY = 'FIX-HUB-BASE-ASSISTANT-HIGH-RISK-CARD-NO-OPERATION-PREVIEW';
   // The employee enters once, as on their first day: a fresh database knows only who has entered.
@@ -111,16 +114,20 @@ test('BASE-F98 — a dangerous card shows what will happen, as its app reads it 
   const preview = card(page).locator('[data-testid="assistant-confirm-preview"]');
   for (const vp of VIEWPORTS) {
     await page.setViewportSize({ width: vp.width, height: vp.height });
-    await expect(card(page)).toContainText('Quitar en Empleados. Revisa cada dato antes de seguir.');
+    await expect(card(page)).toContainText('Retirar el PIN en Empleados. Revisa cada dato antes de seguir.');
     await expect(preview).toContainText('Lo que va a pasar');
-    await expect(preview.locator('li')).toHaveText([`Nombre: ${employee!.name}`, `Correo: ${EMPLOYEE.email}`]);
-    // The person by their name, as Employees reads it, never by the id sent.
+    await expect(preview.locator('li')).toHaveText([`Correo: ${EMPLOYEE.email}`]);
+    // The person by their name, as Employees reads it, never by the id sent, and once (hub#2654: twice).
     await expect(card(page)).toContainText(`Persona: ${employee!.name}`);
     await expect(card(page)).not.toContainText(employee!.id);
+    const said = (await card(page).innerText()).replaceAll(EMPLOYEE.email, '');
+    expect(said.split(employee!.name).length - 1, said).toBe(1);
     await captureConfirmation(page, `${KEY}-${vp.label}`);
+    // Kept in the run's own output too: a stack that removes its worktree afterwards keeps it.
+    copyFileSync(shot(`${KEY}-${vp.label}`), test.info().outputPath(`${KEY}-${vp.label}.png`));
   }
   await cancelAtComputerSize(page);
-  await expect(panel(page).locator('[data-testid="assistant-receipt"]').last()).toHaveText('No se hizo, cancelado: Quitar en Empleados');
+  await expect(panel(page).locator('[data-testid="assistant-receipt"]').last()).toHaveText('No se hizo, cancelado: Retirar el PIN en Empleados');
   // A person this business does not have: the preview cannot be read, so no card, and no receipt either, since the
   // person was never asked: the assistant says it was not done.
   const shown = await receipts(page).count();

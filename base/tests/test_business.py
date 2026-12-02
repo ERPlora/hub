@@ -178,3 +178,27 @@ def test_a_percentage_is_written_in_the_active_language_by_default():
         assert business.percent_text(Decimal("5.20")) == "5.2%"
     with translation.override("es"):
         assert business.percent_text(Decimal("5.20")) == "5,2\xa0%"
+
+
+@pytest.mark.parametrize(
+    ("quantity", "language", "text"),
+    [
+        ("2", "es", "2"),
+        ("10.000", "en", "10"),
+        ("100", "es", "100"),
+        ("0.532", "es", "0,532"),
+        ("0.5", "en", "0.5"),
+        ("0.0005", "en", "0.0005"),
+        ("1500.25", "es", "1.500,25"),
+        ("1500.25", "en", "1,500.25"),
+    ],
+)
+def test_a_quantity_is_written_as_the_screens_write_one(quantity, language, text):
+    """Every decimal it carries and none it does not need («0,532 kg», never «0,53» nor «2,000»), as ``formatQuantity``
+    (@erplora/ui) and the browser write it."""
+    assert business.quantity_text(Decimal(quantity), language=language) == text
+
+
+def test_a_quantity_is_written_in_the_active_language_by_default():
+    with translation.override("es"):
+        assert business.quantity_text(Decimal("0.5")) == "0,5"

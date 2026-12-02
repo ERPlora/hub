@@ -63,14 +63,17 @@ def load_rule(rule_id: UUID) -> TaxRule | None:
 
 
 def rule_label(rule: TaxRule) -> str:
-    """How a person names ``rule``, in the active language: its category, a component's label, its country (and its
+    """How a person names ``rule`` (``rule_words``)."""
+    return rule_words(rule.category.display_name, rule.component_label, rule.country_code, rule.region_code, rule.rate_pct)
+
+
+def rule_words(category: str, component: str, country: str, region: str | None, rate: Decimal) -> str:
+    """How a person names a rule, in the active language: its category, a component's label, its country (and its
     region) and its rate, as the Rules screen tells one from another («Cervezas · España (ES-CN) · 7 %»)."""
-    language = translation.get_language()
-    place = country_name(rule.country_code, language)
-    if rule.region_code:
-        place = f"{place} ({rule.region_code})"
-    parts = (rule.category.display_name, rule.component_label, place, percent_text(rule.rate_pct))
-    return " · ".join(part for part in parts if part)
+    place = country_name(country, translation.get_language())
+    if region:
+        place = f"{place} ({region})"
+    return " · ".join(part for part in (category, component, place, percent_text(rate)) if part)
 
 
 @operation(

@@ -385,7 +385,7 @@ If it fails: the table's notice with "Retry".
 Involved: Inventory, Customers
 
 ### PRICING-F10 Create a discount rule
-<!-- from WORKBOOK.md sha256:cd0731a1a764 -->
+<!-- from WORKBOOK.md sha256:ffa8c6db6d19 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Price Lists
@@ -405,6 +405,8 @@ Steps:
    quantity**, **From**, **Until** and **Priority** (100 by default; with equal discounts, the lower number
    wins).
 6. **Create**.
+7. Asked of the assistant, its card says each tier as this table paints the rule's value ("Tiers: 10+: 5%,
+   20+: 7.5%"), never how many tiers it carries.
 In: the form.
 Out: the active rule and `pricing.rule.created`.
 If it fails: under its field: "A discount rule with that code already exists. Pick a different code.", a value that is missing or
@@ -419,7 +421,7 @@ reason) and offers "Retry", which asks for it again; as soon as it arrives, **Cr
 Involved: Inventory, Services, Customers
 
 ### PRICING-F11 Edit a rule
-<!-- from WORKBOOK.md sha256:a8a9718e0ccb -->
+<!-- from WORKBOOK.md sha256:a22651bdab0e -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Price Lists
@@ -427,7 +429,8 @@ Steps:
 1. **Edit** on the row: **Editing rule — Happy hour**.
 2. Change whatever you want and **Save**.
 In: only what changed; the assistant names the rule by its code or its name, or looks it up by what it takes
-off ("the coffee discount") and offers to change it, without creating another one or discounting a line of a check.
+off ("the coffee discount") and offers to change it, without creating another one or discounting a line of a check;
+if it changes the tiers, its card says each new tier as when creating it (PRICING-F10).
 Out: the rule and `pricing.rule.updated` (without changes, nothing).
 If it fails: the same refusals as when creating.
 Involved: Inventory, Services, Customers, Sales

@@ -52,12 +52,15 @@ def a_job() -> str:
 
 @HUB_DB
 def test_the_card_names_a_job_of_the_queue_as_the_queue_does():
-    """The job by the queue's word («trabajo») and its document's number, as retrying or cancelling one names it."""
+    """The job by the queue's word («trabajo») or, without its id, by its document's number, as retrying or cancelling
+    one names it; beside its id the number is left aside, as the retry does."""
     retry = get("printing.job.retry")
-    arguments = {"job_id": a_job(), "reference": "T-000123"}
+    by_id, by_number = {"job_id": a_job(), "reference": "T-000123"}, {"reference": "T-000123"}
     job, job_en = SCREENS["jobs"]["entity"]["one"].capitalize(), SCREENS_EN["jobs"]["entity"]["one"].capitalize()
-    assert labels(assistant.cards.card(retry, arguments, "es", ctx_for(language="es"))) == [job, "Referencia"]
-    assert labels(assistant.cards.card(retry, arguments, "en", ctx_for())) == [job_en, "Reference"]
+    assert labels(assistant.cards.card(retry, by_id, "es", ctx_for(language="es"))) == [job]
+    assert labels(assistant.cards.card(retry, by_id, "en", ctx_for())) == [job_en]
+    assert labels(assistant.cards.card(retry, by_number, "es", ctx_for(language="es"))) == ["Referencia"]
+    assert labels(assistant.cards.card(retry, by_number, "en", ctx_for())) == ["Reference"]
 
 
 @HUB_DB

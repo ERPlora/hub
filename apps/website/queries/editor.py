@@ -54,6 +54,11 @@ NOT_KEPT = {
     **{section: {field: {"name"}} for section, field in IMAGE_FIELDS},
     "gallery": {"images": {"__all__": {"name"}}},
 }
+#: What a person sends of the content leaves out each image's address too: the save writes it from the upload.
+NOT_SENT = {
+    **{section: {field: {"name", "url"}} for section, field in IMAGE_FIELDS},
+    "gallery": {"images": {"__all__": {"name", "url"}}},
+}
 
 
 def image_refs(content: Content) -> Iterator[tuple[str, ImageRef]]:
@@ -69,6 +74,11 @@ def image_refs(content: Content) -> Iterator[tuple[str, ImageRef]]:
 def kept(content: Content) -> dict[str, Any]:
     """``content`` as the site keeps it."""
     return content.model_dump(mode="json", exclude=NOT_KEPT)
+
+
+def as_sent(content: Content) -> dict[str, Any]:
+    """``content`` as a person sends it, which is what a change of it is judged by."""
+    return content.model_dump(mode="json", exclude=NOT_SENT)
 
 
 def current_site() -> Site:

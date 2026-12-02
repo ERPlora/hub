@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { effectScope, ref } from 'vue';
 
+import type { Added } from '../../lib/checkout/steps';
 import type { Money } from '../../lib/format';
 import type { PaymentMethodOut } from '../../operations/settings';
 import { useTender } from './useTender';
@@ -24,12 +25,17 @@ function setup(total: number | undefined = 4250, cashLimit: number | null = 1000
   const totalRef = ref(total);
   const methods = ref<PaymentMethodOut[]>([CASH, CARD]);
   const limit = ref(cashLimit);
+  /** What the steps add to the payment being typed (a tip). */
+  const added = ref<Added | undefined>(undefined);
   const scope = effectScope();
   const money: Money = { currency: decimals === 0 ? 'JPY' : 'EUR', decimals };
-  const tender = scope.run(() => useTender({ total: totalRef, methods, cashLimit: limit, money }))!;
+  const tender = scope.run(() => useTender({ total: totalRef, methods, cashLimit: limit, money, added }))!;
   const type = (...keys: string[]) => keys.forEach((k) => tender.press(k));
-  return { tender, totalRef, methods, limit, type };
+  return { tender, totalRef, methods, limit, added, type };
 }
+
+/** A tip of `amount` cents, as the steps add it. */
+const tip = (amount: number): Added => ({ amount, label: 'Tip', issue: '', parts: { 'tip.tip': amount } });
 
 describe('useTender: one method', () => {
   it('starts on cash with nothing typed', () => {
@@ -215,5 +221,68 @@ describe('useTender: before the business answers its money (hub#921)', () => {
     money.value = YEN;
     tender.addLeg();
     expect(tender.legs.value.map(({ amount, tendered }) => [amount, tendered])).toEqual([[1500, 1500]]);
+  });
+});
+
+describe('useTender: what the steps add (SALE-F39)', () => {
+  it('one payment: what is charged is the sale and what is added, the change takes both off and the payment carries it', () => {
+    const { tender, added, type } = setup();
+    added.value = tip(50);
+    type('5', '0');
+    expect([tender.due.value, tender.change.value]).toEqual([4300, 700]);
+    expect(tender.payments()).toEqual([{ method_id: 'cash', tendered: 5000, extra: 50, extra_label: 'Tip' }]);
+  });
+
+  it('says what the payment being typed pays of the sale and what cash was handed over for it', () => {
+    const { tender, type } = setup();
+    type('5', '0');
+    expect(tender.taking.value).toEqual({ amount: 4250, tendered: 5000 });
+    tender.pick(CARD);
+    expect(tender.taking.value).toEqual({ amount: 4250, tendered: 0 });
+    tender.startSplit();
+    type('2', '0');
+    expect(tender.taking.value).toEqual({ amount: 2000, tendered: 0 });
+    tender.addLeg();
+    tender.pick(CASH);
+    type('5', '0');
+    expect(tender.taking.value).toEqual({ amount: 2250, tendered: 5000 });
+    tender.addLeg();
+    expect(tender.taking.value).toBeUndefined();
+  });
+
+  it('split: each leg takes what is added to it then; «Remaining» counts only the sale and what is charged adds them all up', () => {
+    const { tender, added, type } = setup();
+    tender.startSplit();
+    tender.pick(CARD);
+    type('2', '0');
+    added.value = tip(200);
+    tender.addLeg();
+    added.value = tip(100);
+    tender.pick(CASH);
+    tender.addLeg();
+    expect(tender.legs.value.map((leg) => [leg.method.id, leg.amount, leg.added?.amount])).toEqual([
+      ['card', 2000, 200],
+      ['cash', 2250, 100],
+    ]);
+    expect([tender.remaining.value, tender.due.value]).toEqual([0, 4550]);
+    expect(tender.payments()).toEqual([
+      { method_id: 'card', amount: 2000, extra: 200, extra_label: 'Tip' },
+      { method_id: 'cash', amount: 2250, extra: 100, extra_label: 'Tip' },
+    ]);
+  });
+
+  it('cash handed over beyond what is left that does not cover what is added is short: the leg is not taken until it does', () => {
+    const { tender, added, type } = setup();
+    tender.startSplit();
+    added.value = tip(300);
+    type('4', '3');
+    expect([tender.short.value, tender.change.value]).toEqual([true, 0]);
+    tender.addLeg();
+    expect(tender.legs.value).toEqual([]);
+    type('C', '4', '6');
+    expect([tender.short.value, tender.change.value]).toEqual([false, 50]);
+    tender.addLeg();
+    expect(tender.legs.value.map(({ amount, tendered, added }) => [amount, tendered, added?.amount])).toEqual([[4250, 4600, 300]]);
+    expect([tender.short.value, tender.change.value]).toEqual([false, 50]);
   });
 });

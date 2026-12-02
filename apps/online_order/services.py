@@ -2,7 +2,9 @@
 
 The order a table's customer sends (``online_order.public.send``) runs through base's public door holding
 ``online_order.public`` alone, and asks the other apps with ``order_caller(ctx)``: the visitor's context able to read
-the table and the menu with its prices (``ORDER_READS``), and nothing that changes anything. Every price is the server's.
+the table and the menu with its prices (``ORDER_READS``). Every price is the server's. When the table has an open check
+the order goes straight into it, with no more than writing in that check (``CHECK_WRITES``); otherwise it waits until
+somebody of the staff accepts it (the table's check opens with their own permissions) or rejects it.
 """
 
 import secrets
@@ -11,14 +13,14 @@ from dataclasses import replace
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
-from live.errors import Conflict
+from live.errors import Conflict, NotFound
 from live.operations import INTERNAL, operation
 from live.outbox import record_event
 
 from apps.online_order import events
 from apps.online_order.models import Order, OrderLine, TableCode
-from apps.online_order.queries import COMBO_PAGE, PUBLIC, code_row, table_of
-from apps.online_order.schemas import PublicSendIn, PublicSentOut, SendLineIn, TableCodeOut
+from apps.online_order.queries import COMBO_PAGE, ORDER_NOT_FOUND, PUBLIC, code_row, table_of
+from apps.online_order.schemas import OrderDecidedOut, OrderRefIn, PublicSendIn, PublicSentOut, SendLineIn, TableCodeOut
 from apps.table.schemas.tables import TableRefIn
 from base.apps_on import active_apps
 from base.catalog_groups import every_row
@@ -74,7 +76,10 @@ ONLINE_ACTOR = "online order"
 TABLE_LIMIT = 10
 BUSINESS_LIMIT = 120
 LIMIT_WINDOW = 600
+#: What putting an order straight into the table's open check adds to the visitor's: writing in that check of Sales.
+CHECK_WRITES = frozenset({"sale.add_sale"})
 TOO_MANY_ORDERS = _("Too many orders in a row. Try again in a few minutes or ask the staff for help.")
+DECIDED = _("This order has already been decided.")
 NOT_ON_MENU = _("This is no longer on the menu: take it out of your order and send it again.")
 
 
@@ -176,4 +181,111 @@ def public_send(ctx: OperationContext, data: PublicSendIn) -> dict:
         line.order = order
     OrderLine.objects.bulk_create(lines)
     record_event(caller, events.ORDER_SENT, {"order_id": str(order.id), "table_id": str(table.id), "total": order.total})
+    open_checks = [check.order_id for check in table.checks if check.order_id]
+    if open_checks:
+        writer = replace(caller, permissions=caller.permissions | CHECK_WRITES)
+        _accepted(writer, order, into_check(writer, order, lines, open_checks[0]), decided_by="")
     return {"id": order.id, "status": order.status, "total": order.total}
+
+
+def into_check(ctx: OperationContext, order: Order, lines: list[OrderLine], check_id=None):
+    """Puts ``lines`` of ``order`` into the table's check (opening it in Tables when none is given) at Sales' prices,
+    and sends the check's round to the kitchen; the check's id."""
+    if check_id is None:
+        check_id = call(ctx, "table.session.open", {"table_id": str(order.table_id)}).order_id
+    for line in lines:
+        call(ctx, *_sale_line(check_id, line))
+    call(ctx, "sale.order.fire", {"order_id": str(check_id)})
+    return check_id
+
+
+def _sale_line(check_id, line: OrderLine) -> tuple[str, dict]:
+    """The operation of Sales that adds ``line`` to the check, and its input: the dish or the set menu by its ids."""
+    common = {"order_id": str(check_id), "quantity": line.quantity, "notes": line.notes}
+    if line.product_id:
+        options = [pick["option_id"] for pick in line.picks]
+        return "sale.order.add_line", {**common, "product_id": str(line.product_id), "option_ids": options}
+    choices = [{"option_id": pick["option_id"], "quantity": pick["quantity"]} for pick in line.picks]
+    return "sale.order.add_combo_line", {**common, "combo_id": str(line.combo_id), "choices": choices}
+
+
+def _who(ctx: OperationContext) -> str:
+    """Who decides, by their id: a person's own, or the platform's label."""
+    pk = getattr(ctx.actor, "pk", None)
+    return str(pk if pk is not None else (ctx.actor or ""))[:64]
+
+
+def _decided(ctx: OperationContext, order: Order, status: str, decided_by: str) -> dict:
+    order.status, order.decided_by, order.decided_at = status, decided_by, timezone.now()
+    order.save(update_fields=["status", "decided_by", "decided_at"])
+    return {"order_id": str(order.id), "table_id": str(order.table_id), "total": order.total}
+
+
+def _accepted(ctx: OperationContext, order: Order, check_id, *, decided_by: str) -> None:
+    payload = _decided(ctx, order, Order.Status.ACCEPTED, decided_by)
+    record_event(ctx, events.ORDER_ACCEPTED, {**payload, "sale_order_id": str(check_id)})
+
+
+def _waiting(order_id) -> Order:
+    """The order, locked after its table's code (as the send locks them); refused once somebody decided on it."""
+    found = Order.objects.filter(pk=order_id).values_list("table_id", flat=True).first()
+    if found is None:
+        raise NotFound(str(ORDER_NOT_FOUND), code="online_order.order_not_found")
+    list(TableCode.objects.select_for_update().filter(table_id=found))
+    order = Order.objects.select_for_update().get(pk=order_id)
+    if order.status != Order.Status.PENDING:
+        raise Conflict(str(DECIDED), code="online_order.order_decided")
+    return order
+
+
+@operation(
+    "online_order.order.accept",
+    kind="command",
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
+    permission="online_order.change_order",
+    input=OrderRefIn,
+    output=OrderDecidedOut,
+    expose_api=True,
+    ai={
+        "description": "Lets through an online order a table's customer sent from their phone that waits for the staff "
+        "(find it with online_order.order.list): it goes on the table and its dishes go to the kitchen.",
+        "risk": "normal",
+        "asks": {
+            "en": ("let table 4's online order through", "the online order from the terrace can go through"),
+            "es": ("da paso al pedido online de la mesa 4", "el pedido online de la terraza, adelante"),
+        },
+    },
+)
+def accept_order(ctx: OperationContext, data: OrderRefIn) -> dict:
+    order = _waiting(data.id)
+    # With the person's own permissions: whoever accepts is who seats the table and writes in its check.
+    table = call(ctx, "table.table.get", {"id": str(order.table_id)})
+    open_checks = [check.order_id for check in table.checks if check.order_id]
+    check_id = into_check(ctx, order, list(order.lines.all()), open_checks[0] if open_checks else None)
+    _accepted(ctx, order, check_id, decided_by=_who(ctx))
+    return {"id": order.id, "status": order.status}
+
+
+@operation(
+    "online_order.order.reject",
+    kind="command",
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
+    permission="online_order.change_order",
+    input=OrderRefIn,
+    output=OrderDecidedOut,
+    expose_api=True,
+    ai={
+        "description": "Rejects an online order a table's customer sent from their phone that waits for the staff "
+        "(find it with online_order.order.list): nothing of it goes on the table nor to the kitchen. It cannot be "
+        "undone.",
+        "risk": "normal",
+        "asks": {
+            "en": ("reject table 9's online order, nobody is sitting there", "refuse the online order from table 4"),
+            "es": ("rechaza el pedido online de la mesa 9, que ahí no hay nadie", "no admitas el pedido online de la mesa 4"),
+        },
+    },
+)
+def reject_order(ctx: OperationContext, data: OrderRefIn) -> dict:
+    order = _waiting(data.id)
+    record_event(ctx, events.ORDER_REJECTED, _decided(ctx, order, Order.Status.REJECTED, _who(ctx)))
+    return {"id": order.id, "status": order.status}

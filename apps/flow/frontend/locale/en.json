@@ -698,6 +698,10 @@
       "modifier__option__deleted": "an extra is deleted",
       "modifier__option__updated": "an extra changes",
       "online_booking__settings__updated": "the online booking settings change",
+      "online_order__qr_code__regenerated": "a table's ordering QR is regenerated",
+      "online_order__order__sent": "a table sends an order from the phone",
+      "online_order__order__accepted": "a table's order goes into its check",
+      "online_order__order__rejected": "a table's order is rejected",
       "payment__method__activated": "a payment method is turned on",
       "payment__method__created": "a payment method is created",
       "payment__method__deactivated": "a payment method is turned off",
@@ -869,6 +873,10 @@
       "tip__tip__added": "a tip is left",
       "tip__tip__adjusted": "a tip is corrected",
       "tip__tip__voided": "a tip is voided",
+      "tip__declaration__added": "cash tips are declared",
+      "tip__rule__created": "a tip split rule is created",
+      "tip__rule__updated": "a tip split rule changes",
+      "tip__rule__deleted": "a tip split rule is deleted",
       "website__image__uploaded": "an image is uploaded to the website",
       "website__site__updated": "the website changes",
       "website__site__published": "the website is published",
@@ -1137,8 +1145,14 @@
       "online_booking__settings__get": "Read the online booking settings",
       "online_booking__settings__update": "Change the online booking settings",
       "online_booking__settings__upload_logo": "Upload the booking page's logo",
+      "online_order__order__accept": "Accept a table's order",
+      "online_order__order__count_pending": "Count the tables' orders to accept",
+      "online_order__order__get": "Read a table's order",
+      "online_order__order__list": "Look for the tables' orders to accept",
+      "online_order__order__reject": "Reject a table's order",
       "online_order__public__menu": "Read a table's menu",
       "online_order__public__options": "Read the options of a dish of a table's menu",
+      "online_order__public__orders": "Read the orders a phone sent from a table",
       "online_order__public__send": "Send the order of a table",
       "online_order__qr_code__list": "Look for the tables' QR codes",
       "payment__method__activate": "Turn on a payment method",
@@ -1472,7 +1486,14 @@
       "tip__tip__get": "Look at a tip",
       "tip__suggestion__get": "Read the tips a charge suggests",
       "tip__report__get": "Read the tips report",
-      "tip__report__mine": "Read my tips"
+      "tip__report__mine": "Read my tips",
+      "tip__declaration__add": "Declare cash tips",
+      "tip__policy__get": "Read how tips are shared out",
+      "tip__policy__preview": "Preview a day's tip split",
+      "tip__rule__get": "Look at a tip split rule",
+      "tip__rule__create": "Create a tip split rule",
+      "tip__rule__update": "Change a tip split rule",
+      "tip__rule__delete": "Delete a tip split rule"
     },
     "facts": {
       "created": "created",
@@ -2237,6 +2258,7 @@
       "payment_date": "Payment date",
       "payment_date_from": "Payment date from",
       "payment_date_to": "Payment date to",
+      "payment_iban": "IBAN",
       "payment_id": "Payment",
       "payment_method": "Payment method",
       "payment_method_name": "Payment method name",
@@ -2427,6 +2449,7 @@
       "rush_count": "Rush count",
       "sale": "Sale",
       "sale_id": "Sale",
+      "sale_order_id": "Check",
       "sale_number": "Sale number",
       "sales_count": "Sales count",
       "saved": "Saved",
@@ -2872,7 +2895,16 @@
       "week": "This week",
       "week_from": "Week from",
       "assigned_to": "Assigned to",
-      "starts_at": "Date and time"
+      "starts_at": "Date and time",
+      "declared": "Declared",
+      "gives": "Gives",
+      "receives": "Receives",
+      "roles": "Roles",
+      "rules": "Rules",
+      "split_by": "Shared among people",
+      "tip_outs": "Tip-outs to another role",
+      "tips": "Tips",
+      "declaration_id": "Declaration of cash tips"
     },
     "choices": {
       "action": {
@@ -3225,6 +3257,10 @@
         "sale": "POS sale",
         "substitution": "Replaces a simplified invoice",
         "void": "Sale void"
+      },
+      "split_by": {
+        "equal": "In equal parts",
+        "hours": "By clocked hours"
       },
       "state": {
         "AceptadoConErrores": "Accepted with errors",

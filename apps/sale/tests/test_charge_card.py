@@ -6,9 +6,10 @@ an amount pays what the others leave, and none at all is cash for the whole, as 
 
 import pytest
 from live.assistant import NAMED
+from live.errors import Conflict
 from live.operations import get
 
-from apps.sale.tests.conftest import HUB_DB, ctx_for, run
+from apps.sale.tests.conftest import HUB_DB, ctx_for, pay_with, run, voucher
 from base import assistant
 
 pytestmark = HUB_DB
@@ -101,6 +102,58 @@ def test_a_split_says_each_tender_and_the_one_without_an_amount_pays_the_rest(ch
     ]
 
 
+@pytest.mark.parametrize(("language", "labels"), [("es", ("Entregado", "Cambio")), ("en", ("Tendered", "Change"))])
+def test_cash_handed_over_says_what_was_handed_over_and_the_change(check, language, labels):
+    """«Me da un billete de 50 y otro de 20»: the card said «Pagos: Efectivo · 60,80 €», without what was handed over
+    nor the change, which the charge sheet shows under its tenders and the answer only said afterwards."""
+    shown = card_fields({"order_id": str(check.id), "payments": [{"method": "cash", "tendered": 2000}]}, language)
+    assert list(shown) == ["order_id", "total", "payments", "tendered_total", "change_total"]
+    assert (shown["tendered_total"]["label"], shown["change_total"]["label"]) == labels
+    assert (shown["tendered_total"]["kind"], shown["tendered_total"]["value"]) == ("money", 2000)
+    assert (shown["change_total"]["kind"], shown["change_total"]["value"]) == ("money", 1600)
+
+
+def test_the_change_comes_out_of_the_cash_part_of_a_split(check):
+    shown = card_fields(
+        {"order_id": str(check.id), "payments": [{"method": "card", "amount": 100}, {"method": "cash", "tendered": 500}]}
+    )
+    assert (shown["tendered_total"]["value"], shown["change_total"]["value"]) == (500, 200)
+
+
+def test_cash_handed_over_exactly_says_no_change(check):
+    shown = card_fields({"order_id": str(check.id), "payments": [{"method": "cash", "tendered": 400}]})
+    assert (shown["tendered_total"]["value"], shown["change_total"]["value"]) == (400, 0)
+
+
+def test_cash_that_does_not_cover_it_says_what_was_handed_over_and_no_change(check):
+    """Short of the total, the charge refuses it («Lo entregado no cubre el total»): the card says what was handed
+    over, so the person sees it, and no change is made up."""
+    shown = card_fields({"order_id": str(check.id), "payments": [{"method": "cash", "tendered": 300}]})
+    assert shown["tendered_total"]["value"] == 300
+    assert "change_total" not in shown
+
+
+def test_what_was_handed_over_with_a_card_says_nothing(check):
+    """Only cash gives change: any other method charges exactly its amount, as the charge does."""
+    shown = card_fields({"order_id": str(check.id), "payments": [{"method": "card", "tendered": 2000}]})
+    assert ("tendered_total" in shown, "change_total" in shown) == (False, False)
+
+
+def test_a_method_the_charge_does_not_find_gives_no_change(check):
+    """Words that are no method of the business: the charge refuses them, and the card takes nothing as cash."""
+    shown = card_fields({"order_id": str(check.id), "payments": [{"method": "trueque", "tendered": 2000}]})
+    assert shown["payments"]["value"][0]["method"] == "trueque"
+    assert ("tendered_total" in shown, "change_total" in shown) == (False, False)
+
+
+def test_cash_whose_part_cannot_be_told_says_what_was_handed_over_and_no_change(check):
+    """Two tenders without an amount do not add up: what the cash pays is not known, so no change comes out of it."""
+    payments = [{"method": "card"}, {"method": "cash", "tendered": 2000}]
+    shown = card_fields({"order_id": str(check.id), "payments": payments})
+    assert shown["tendered_total"]["value"] == 2000
+    assert "change_total" not in shown
+
+
 def test_a_tender_by_its_id_is_said_by_its_name(espresso):
     card = next(row for row in run("sale.payment_method.list", {}).rows if row.type == "card")
     shown = card_fields({"lines": [{"product_id": str(espresso.id)}], "payments": [{"method_id": str(card.id)}]})
@@ -144,3 +197,61 @@ def test_the_yes_is_for_that_total(check, espresso):
     before = assistant.cards.fingerprint(drawn(arguments), [])
     run("sale.order.add_line", {"order_id": str(check.id), "product_id": str(espresso.id)})
     assert assistant.cards.fingerprint(drawn(arguments), []) != before
+
+
+@pytest.fixture
+def paid_with_a_voucher(haircut, lucia):
+    """Lucía's haircut, its line paid with a session of her voucher: the check comes to 0,00 € (SALE-F27)."""
+    opened = run("sale.order.open", {"service_lines": [{"service_id": str(haircut.id)}]})
+    return pay_with(opened, opened.lines[0].id, voucher(lucia, haircut))
+
+
+@pytest.mark.parametrize(
+    "payments", [None, [{"method": "cash"}], [{"method": "Efectivo", "tendered": 2000}]], ids=["none", "cash", "handed"]
+)
+def test_a_charge_a_voucher_pays_whole_says_its_total_and_no_tender(paid_with_a_voucher, lucia, payments):
+    """A voucher pays the whole check: the charge takes 0,00 € with no tender, and the card said «Pagos: Efectivo»."""
+    arguments = {"order_id": str(paid_with_a_voucher.id), "customer_id": str(lucia.id)}
+    shown = card_fields(arguments if payments is None else {**arguments, "payments": payments})
+    assert list(shown) == ["order_id", "total", "customer_id"]
+    assert (shown["total"]["kind"], shown["total"]["value"]) == ("money", 0)
+
+
+def test_a_charge_of_the_least_there_is_to_pay_still_says_how_it_is_paid(product):
+    """Only nothing to pay goes without a tender: a cent is still charged in cash."""
+    sweet = product("Caramelo", "CAR", 1, "restaurant.food")
+    shown = card_fields({"lines": [{"product_id": str(sweet.id)}]})
+    assert shown["payments"]["value"] == [{"method": "Efectivo", "amount": money(1)}]
+
+
+@pytest.mark.parametrize(
+    ("tender", "said"),
+    [
+        ({"method": "cash", "amount": 500}, {"method": "Efectivo", "amount": money(500)}),
+        ({"method": "card", "extra": 100, "extra_label": "Propina"}, {"method": "Tarjeta"}),
+    ],
+    ids=["an_amount", "something_added"],
+)
+def test_a_tender_with_money_for_a_charge_of_nothing_is_said_as_sent(paid_with_a_voucher, tender, said):
+    """Money sent for a check that comes to nothing does not add up: the card says it as sent, beside its total of
+    0,00 €, and the charge refuses it on its own."""
+    shown = card_fields({"order_id": str(paid_with_a_voucher.id), "payments": [tender]})
+    assert shown["total"]["value"] == 0
+    assert shown["payments"]["value"] == [said]
+
+
+@pytest.mark.parametrize(
+    "payments", [[{"method": "cash"}], [{"method": "Efectivo", "tendered": 2000}]], ids=["cash", "handed"]
+)
+def test_the_charge_a_voucher_pays_whole_takes_no_tender_as_its_card_says(paid_with_a_voucher, lucia, payments):
+    charge = {"idempotency_key": KEY, "order_id": str(paid_with_a_voucher.id), "customer_id": str(lucia.id)}
+    sale = run("sale.sale.complete", {**charge, "payments": payments})
+    assert (sale.total, sale.payments) == (0, [])
+
+
+def test_the_charge_refuses_an_amount_sent_where_there_is_nothing_to_pay(paid_with_a_voucher):
+    """The card says such a tender as sent because the charge does not take it."""
+    charge = {"idempotency_key": KEY, "order_id": str(paid_with_a_voucher.id)}
+    with pytest.raises(Conflict) as refusal:
+        run("sale.sale.complete", {**charge, "payments": [{"method": "cash", "amount": 500}]})
+    assert refusal.value.code == "sale.payments_do_not_match_total"

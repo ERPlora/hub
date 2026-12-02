@@ -1,6 +1,6 @@
 """Read operations of the tips app (``READ ONLY``): its settings, the tips, the team's report and one's own tips, which can
 be followed live (live.py); and the finders services/ reuses: the settings row, a tip by its id or its sale's number, and
-a tip as a row."""
+a tip as a row. The split's reads live in ``policy``."""
 
 import datetime as dt
 from uuid import UUID
@@ -18,6 +18,8 @@ from apps.sale.schemas.fields import EmptyIn
 from apps.staff.models import Member
 from apps.staff.queries.reads import live_members
 from apps.tip.models import Settings, Tip
+from apps.tip.queries.days import active_tips, business_today, day_start
+from apps.tip.queries.policy import SHIFTS, SHIFTS_PAGE
 from apps.tip.schemas import (
     MineOut,
     ReportIn,
@@ -30,10 +32,11 @@ from apps.tip.schemas import (
     TipPage,
     TipRefIn,
 )
-from base.business import business_zone
 from base.operations import answer_if_on, call
 from base.only_theirs import only_theirs
 from base.text_search import contains_text
+
+from . import days as days, policy as policy, split as split
 
 
 TIP_NOT_FOUND = _("That tip no longer exists.")
@@ -44,10 +47,6 @@ MEMBER_NOT_LINKED = _("Your user is not linked to any staff record: ask a manage
 FACTORY_SUGGESTIONS = [{"percent": value, "amount": None} for value in (3, 5, 10)]
 #: Staff's answer to «whose record is the caller's?»: what an employee's own tips are.
 CURRENT_MEMBER = "staff.member.current"
-#: Time clock's working days, asked by name: Time clock is no requirement of Tips.
-SHIFTS = "attendance.record.list"
-#: How many working days each read of Time clock brings (its page's top).
-SHIFTS_PAGE = 100
 
 
 def current_settings() -> Settings:
@@ -213,10 +212,6 @@ def own_member_id(ctx: OperationContext) -> UUID | None:
     return current.member.id if current.member else None
 
 
-def _day_start(day: dt.date) -> dt.datetime:
-    return dt.datetime.combine(day, dt.time.min, tzinfo=business_zone())
-
-
 def _filtered(params: TipListIn) -> QuerySet[Tip]:
     rows = tips()
     if params.search:
@@ -225,9 +220,9 @@ def _filtered(params: TipListIn) -> QuerySet[Tip]:
         if getattr(params, field) is not None:
             rows = rows.filter(**{field: getattr(params, field)})
     if params.date_from is not None:
-        rows = rows.filter(created_at__gte=_day_start(params.date_from))
+        rows = rows.filter(created_at__gte=day_start(params.date_from))
     if params.date_to is not None:
-        rows = rows.filter(created_at__lt=_day_start(params.date_to + dt.timedelta(days=1)))
+        rows = rows.filter(created_at__lt=day_start(params.date_to + dt.timedelta(days=1)))
     return rows
 
 
@@ -276,19 +271,6 @@ def _figures() -> dict:
     }
 
 
-def _active(first: dt.date, last: dt.date) -> QuerySet[Tip]:
-    """The active tips recorded from the business day ``first`` to ``last``, both included."""
-    return Tip.objects.filter(
-        status=Tip.Status.ACTIVE,
-        created_at__gte=_day_start(first),
-        created_at__lt=_day_start(last + dt.timedelta(days=1)),
-    )
-
-
-def _business_today() -> dt.date:
-    return timezone.localdate(timezone=business_zone())
-
-
 def _no_one(**more) -> dict:
     return {"member_id": None, "member_name": "", "shift_id": None, "clock_in_at": None, "clock_out_at": None, **more}
 
@@ -307,7 +289,7 @@ def _shifts(ctx: OperationContext, first: dt.date, last: dt.date) -> list | None
     """Time clock's working days that ran in the period, as the caller may read them; ``None`` with Time clock absent,
     off or not theirs to read. A working day belongs to the day it was clocked in on, so those of the evening before
     are asked for too: one still running after midnight keeps its tips."""
-    since, found = _day_start(first), []
+    since, found = day_start(first), []
     while True:
         asked = {"date_from": first - dt.timedelta(days=1), "date_to": last, "sort": "clock_in_at"}
         page = answer_if_on(ctx, SHIFTS, {**asked, "limit": SHIFTS_PAGE, "offset": len(found)})
@@ -365,9 +347,9 @@ def _by_shift(shifts: list, rows: QuerySet[Tip]) -> list[dict]:
     },
 )
 def get_report(ctx: OperationContext, params: ReportIn) -> dict:
-    last = params.date_to or _business_today()
+    last = params.date_to or business_today()
     first = params.date_from or last
-    rows = _active(first, last)
+    rows = active_tips(first, last)
     lines = _by_person(rows) if params.by == "person" else _shift_lines(ctx, first, last, rows)
     return {
         "by": params.by,
@@ -405,13 +387,13 @@ def my_tips(ctx: OperationContext, params: EmptyIn) -> dict:
     current = call(ctx, CURRENT_MEMBER, {}).member
     if current is None:
         raise Conflict(str(MEMBER_NOT_LINKED), code="tip.member_not_linked")
-    today = _business_today()
+    today = business_today()
     week_from = today - dt.timedelta(days=today.weekday())
-    own = _active(week_from, today).filter(member_id=current.id)
+    own = active_tips(week_from, today).filter(member_id=current.id)
     return {
         "member_name": current.full_name,
         "today": today,
         "week_from": week_from,
-        "day": own.filter(created_at__gte=_day_start(today)).aggregate(**_figures()),
+        "day": own.filter(created_at__gte=day_start(today)).aggregate(**_figures()),
         "week": own.aggregate(**_figures()),
     }

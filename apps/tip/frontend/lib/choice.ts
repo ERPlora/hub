@@ -1,9 +1,10 @@
-// Which tip the charge has chosen (TIP-F02): «No tip», one of the payment method's suggestions or another amount. It
-// opens on the suggestion the settings mark (none: «No tip»), and another payment method changes the suggestions but
-// keeps an amount chosen; a percentage goes back to how the charge opens with that method.
+// Which tip the charge has chosen (TIP-F02, TIP-F04): «No tip», one of the payment method's suggestions, another amount
+// or, in cash, «Keep the change». It opens on the suggestion the settings mark (none: «No tip»), and another payment
+// method changes the suggestions but keeps an amount chosen; a percentage, or the change of the old method, goes back to
+// how the charge opens with that method.
 import type { SuggestionOut } from '../operations';
 
-export type Choice = { kind: 'none' } | { kind: 'suggestion'; index: number } | { kind: 'custom' };
+export type Choice = { kind: 'none' } | { kind: 'suggestion'; index: number } | { kind: 'custom' } | { kind: 'change' };
 
 /** What the charge chooses after another method: and, when an amount turns into another amount, that amount. */
 export interface Rechosen {
@@ -19,6 +20,7 @@ export function opening(read: SuggestionOut): Choice {
 
 /** `choice`, made on `before`'s suggestions, with the suggestions of another payment method. */
 export function afterMethod(choice: Choice, before: SuggestionOut, after: SuggestionOut): Rechosen {
+  if (choice.kind === 'change') return { choice: opening(after) };
   if (choice.kind !== 'suggestion') return { choice };
   const chosen = before.suggestions[choice.index];
   if (!chosen || chosen.percent !== null) return { choice: opening(after) };

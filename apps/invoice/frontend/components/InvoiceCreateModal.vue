@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // «New manual invoice» (INVOICE-F03; the old create panel of the table, now a dialog): the «Series» (the
 // active invoice and ticket series), the «Date» (today on the business's clock, or an earlier day: left as it is,
-// the server dates it), the «Due date», if any, the recipient (a card of Customers or typed: name, country, tax ID,
+// the server dates it), the «Due date», if any, the «Payment method» and the «IBAN» (the business's payment details,
+// followed live and left to the server until the person changes them: INVOICE-F27), the recipient (a card of Customers or typed: name, country, tax ID,
 // address), «Notes», the lines (description, quantity, price WITHOUT the tax, rate %) and, except on a ticket, the «IRPF
 // withholding», none to begin with. The rate is named by
 // the tax of the business's territory, as Taxes publishes it (`useTaxKind`, `tax.settings.get`), and starts at
@@ -35,6 +36,7 @@ import type { InvoiceType } from '../operations/fields';
 import type { InvoiceOut } from '../operations/invoices';
 import InvoiceLinesEditor from './InvoiceLinesEditor.vue';
 import { blankLine, type DraftLine, linePayload, linesReady, unreadablePrice } from './lines';
+import PaymentDetailsFields from './PaymentDetailsFields.vue';
 import RecipientFields from './RecipientFields.vue';
 import SeriesSelect from './SeriesSelect.vue';
 import WithholdingSelect from './WithholdingSelect.vue';
@@ -63,6 +65,18 @@ const dueDate = shallowRef('');
 const notes = shallowRef('');
 const lines = shallowRef<DraftLine[]>([blankLine(1)]);
 const withholding = shallowRef<WithholdingRate | null>(null);
+const issuer = useLive('invoice.issuer.get', () => ({}));
+/** What the person typed of the payment details; `null` is the business's, which the server puts itself. */
+const typedMethod = shallowRef<string | null>(null);
+const typedIban = shallowRef<string | null>(null);
+const paymentMethod = computed({
+  get: () => typedMethod.value ?? issuer.data.value?.payment_method ?? '',
+  set: (value: string) => (typedMethod.value = value),
+});
+const paymentIban = computed({
+  get: () => typedIban.value ?? issuer.data.value?.payment_iban ?? '',
+  set: (value: string) => (typedIban.value = value),
+});
 /** The form's own refusal (a price that is not an amount), before anything is sent. */
 const local = shallowRef<string | null>(null);
 
@@ -77,6 +91,8 @@ watch(
     notes.value = '';
     lines.value = [blankLine(1, defaultRate.value)];
     withholding.value = null;
+    typedMethod.value = null;
+    typedIban.value = null;
     local.value = null;
     command.error.value = null;
   },
@@ -110,6 +126,7 @@ const opened = () => ({
   notes: '',
   lines: [blankLine(1, defaultRate.value)],
   withholding: null,
+  payment: [issuer.data.value?.payment_method ?? '', issuer.data.value?.payment_iban ?? ''],
 });
 const written = () => ({
   series: seriesCode.value,
@@ -119,6 +136,7 @@ const written = () => ({
   notes: notes.value,
   lines: lines.value,
   withholding: withholding.value,
+  payment: [paymentMethod.value, paymentIban.value],
 });
 const canDismiss = useUnsavedForm(
   'invoice-create',
@@ -141,6 +159,14 @@ const error = computed<FormModalError | null>(() => {
 });
 const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });
 
+/** What the person changed of the payment details; the rest goes as the business's. */
+function paymentPayload() {
+  return {
+    ...(typedMethod.value === null ? {} : { payment_method: typedMethod.value.trim() }),
+    ...(typedIban.value === null ? {} : { payment_iban: typedIban.value.trim() }),
+  };
+}
+
 async function issue(): Promise<void> {
   const business = money.value;
   if (!business || !ready.value || command.pending.value) return;
@@ -155,6 +181,7 @@ async function issue(): Promise<void> {
       ...(dueDate.value ? { due_date: dueDate.value } : {}),
       ...recipientPayload(recipient.value),
       ...(full.value && withholding.value ? { withholding_rate: withholding.value } : {}),
+      ...paymentPayload(),
       notes: notes.value.trim(),
       lines: lines.value.map((line) => linePayload(line, business)),
     });
@@ -207,6 +234,12 @@ async function issue(): Promise<void> {
             :error-text="fieldErrors.due_date"
           />
         </div>
+        <PaymentDetailsFields
+          v-model:method="paymentMethod"
+          v-model:iban="paymentIban"
+          testid="invoice-create"
+          :field-errors="fieldErrors"
+        />
         <RecipientFields
           v-model="recipient"
           :field-errors="fieldErrors"

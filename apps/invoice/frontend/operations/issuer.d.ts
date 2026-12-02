@@ -1,5 +1,6 @@
 // Types of apps/invoice/schemas/issuer.py for the SDK; what they follow, in ./fields.d.ts.
 import type { IntraEuOperatorIn, IntraEuOperatorOut } from '../document-issuer';
+import type { PaymentDetailsOut } from '../invoice-payment';
 
 export type IssuerGetIn = Record<string, never>;
 
@@ -13,7 +14,7 @@ export interface IssuerIn extends IntraEuOperatorIn {
   province?: string;
 }
 
-export interface IssuerOut extends IntraEuOperatorOut {
+export interface IssuerOut extends IntraEuOperatorOut, PaymentDetailsOut {
   configured: boolean;
   legal_name: string;
   tax_id: string;

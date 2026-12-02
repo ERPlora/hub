@@ -58,6 +58,9 @@ SHOWN_ON_WEBSITE = "Whether the website's catalog shows it; off, the till still 
 #: A price is for its quantity of its pricing unit, else of the product's unit; a cost, for the product's unit.
 PRICE_PER_UNIT = per_unit("pricing_unit", "unit", quantity="price_quantity", each="ud")
 COST_PER_UNIT = {**COSTS, **per_unit("unit", each="ud")}
+#: A change that sends a price or a cost alone keeps the units the product has: its card reads them.
+NEW_PRICE_PER_UNIT = per_unit("pricing_unit", "unit", quantity="price_quantity", each="ud", read="inventory.product.get")
+NEW_COST_PER_UNIT = {**COSTS, **per_unit("unit", each="ud", read="inventory.product.get")}
 Name = _text(200, 1)
 Sku = _text(64)
 Ean13 = _text(13)
@@ -214,9 +217,9 @@ class ProductPatchIn(ProductRefIn, AllergensPatchIn):
     model_config = ConfigDict(extra="forbid")
 
     name: Name | None = Field(None, description="New name.")
-    price: Cents | None = Field(None, description="New price in cents.", json_schema_extra=PRICE_PER_UNIT)
+    price: Cents | None = Field(None, description="New price in cents.", json_schema_extra=NEW_PRICE_PER_UNIT)
     cost: Cents | None = Field(
-        None, description="New cost in cents; only whoever sees the costs sends one.", json_schema_extra=COST_PER_UNIT
+        None, description="New cost in cents; only whoever sees the costs sends one.", json_schema_extra=NEW_COST_PER_UNIT
     )
     low_stock_threshold: Quantity | None = Field(
         None, ge=0, description="New low-stock threshold."

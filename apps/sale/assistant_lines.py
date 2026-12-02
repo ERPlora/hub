@@ -1,0 +1,132 @@
+"""The assistant's card of a write that sends several lines of a check (``sale.order.open``, ``sale.sale.complete`` and
+its manager's door, ``sale.order.add_combo_line``): each line as the check on the till paints it — its product, menu,
+service or section by its name, with its modifiers or the dishes of its menu («2× Coffee (Oat milk)»), on the house
+and why, its note and who serves it, then its quantity and its price —, every record read as the person reads it."""
+
+from collections.abc import Callable
+from typing import Any
+from uuid import UUID
+
+from live import assistant as shared
+from live.assistant import label
+from live.context import OperationContext
+from live.operations import get
+
+from apps.sale.queries.business import business_currency, money_text
+from apps.sale.schemas.lines import ComboChoiceIn, ComboLineIn, LineFields, OpenLineIn, ProductLineIn, ServiceLineIn
+from base.business import quantity_text
+
+RECORD = "sale.record.get"
+CATEGORY = "tax.category.get"
+#: The write whose titles a line's data take on the card: every write of lines sends them under the same names.
+LINES = "sale.order.open"
+
+
+class _Unread(Exception):
+    """A record the person cannot read, or that is not there: the card counts the lines, never names one by a guess."""
+
+
+def _name(ctx: OperationContext, by: str, record: UUID) -> str:
+    failure, said = shared.run(ctx, get(RECORD), {by: str(record)})
+    if failure is not None:
+        raise _Unread
+    return said.name
+
+
+def _found(ctx: OperationContext, read: str, by: str, words: str, name: str = "name") -> str:
+    """The ``name`` of what ``words`` name, found by ``read`` as the write finds it; the words as said when they find
+    none or several (the write refuses them)."""
+    failure, said = shared.run(ctx, get(read), {by: words})
+    return words if failure is not None else getattr(said, name)
+
+
+def _with_modifiers(ctx: OperationContext, name: str, option_ids: list[UUID]) -> str:
+    if not option_ids:
+        return name
+    return f"{name} ({', '.join(_name(ctx, 'modifier_id', option) for option in option_ids)})"
+
+
+def _line(ctx: OperationContext, title: str, line: LineFields, *prices: int) -> str:
+    """A line's words: its title; on the house, and why; its note, who serves it, its quantity when sent and its prices."""
+    words = [title]
+    if line.is_gift:
+        gift = str(label(get(LINES), "is_gift", None))
+        words.append(f"{gift}: {line.gift_reason}" if line.gift_reason else gift)
+    if line.notes:
+        words.append(line.notes)
+    if line.staff_id is not None:
+        words.append(_name(ctx, "staff_id", line.staff_id))
+    if "quantity" in line.model_fields_set:
+        words.append(quantity_text(line.quantity))
+    currency = business_currency(ctx)
+    return " · ".join(words + [money_text(price, currency) for price in prices])
+
+
+def _product(ctx: OperationContext, line: ProductLineIn) -> str:
+    if line.product_id is not None:
+        name = _name(ctx, "product_id", line.product_id)
+    else:
+        name = _found(ctx, RECORD, "product", line.product)
+    return _line(ctx, _with_modifiers(ctx, name, line.option_ids), line)
+
+
+def _section(ctx: OperationContext, line: OpenLineIn) -> str:
+    """What an open price line is called without a name of its own: its section's, else its tax category's."""
+    if line.department_id is not None:
+        return _name(ctx, "department_id", line.department_id)
+    if line.department:
+        return line.department
+    return _found(ctx, CATEGORY, "key", line.tax_category_key, "display_name")
+
+
+def _open(ctx: OperationContext, line: OpenLineIn) -> str:
+    return _line(ctx, line.name or _section(ctx, line), line, line.unit_price)
+
+
+def _service(ctx: OperationContext, line: ServiceLineIn) -> str:
+    name = _name(ctx, "service_id", line.service_id) if line.service_id is not None else line.service
+    prices = [price for price in (line.unit_price, line.booked_price) if price is not None]
+    return _line(ctx, name, line, *prices)
+
+
+def _dish(ctx: OperationContext, choice: ComboChoiceIn) -> str:
+    """A dish as the check paints it under its menu: how many times when more than one, and its modifiers."""
+    name = _name(ctx, "dish_id", choice.option_id) if choice.option_id is not None else choice.product
+    named = _with_modifiers(ctx, name, choice.option_ids)
+    return f"{choice.quantity}× {named}" if choice.quantity > 1 else named
+
+
+def _menu(ctx: OperationContext, line: ComboLineIn) -> str:
+    name = _name(ctx, "combo_id", line.combo_id) if line.combo_id is not None else line.combo
+    dishes = ", ".join(_dish(ctx, choice) for choice in line.choices)
+    return _line(ctx, f"{name} · {dishes}" if dishes else name, line)
+
+
+def _picked(ctx: OperationContext, choice: ComboChoiceIn) -> str:
+    """A dish picked for a menu, with the course it is picked in when the person said it."""
+    dish = _dish(ctx, choice)
+    return f"{dish} · {choice.group}" if choice.group else dish
+
+
+def _each(say: Callable[[OperationContext, Any], str]) -> Callable[[OperationContext, list], list[str] | None]:
+    """Who says a list of lines (``base.assistant.card_items``): each line by ``say``; ``None`` when a record of one
+    cannot be read, and then the card counts them."""
+
+    def said(ctx: OperationContext, sent: list) -> list[str] | None:
+        try:
+            return [say(ctx, line) for line in sent]
+        except _Unread:
+            return None
+
+    return said
+
+
+#: Who says each list of lines a write of a check sends (``ai={"items": CHECK_LINES}``).
+CHECK_LINES = {
+    "lines": _each(_product),
+    "open_lines": _each(_open),
+    "service_lines": _each(_service),
+    "combo_lines": _each(_menu),
+}
+#: Who says the dishes picked for a menu added to a check.
+DISHES = {"choices": _each(_picked)}

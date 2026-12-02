@@ -401,6 +401,11 @@ Pasos:
    demás del mismo envío.
 3. Si todas valen, se guardan todas; si alguna falla, no se guarda ninguna y la respuesta dice qué
    regla falló y por qué.
+4. Pedidas al asistente, su tarjeta dice cada regla como la nombra la lista de Reglas (categoría, país y región, %) y
+   después lo que cambia su sentido, con los títulos de Reglas: el tipo de impuesto, la calificación, la causa de
+   exención y el régimen (los códigos de la AEAT, tal cual) y sus fechas («Restauración — comida · España (ES-CN) ·
+   0 % · IGIC (Canarias) · Exenta · Causa de exención: E1 · Régimen: 02 · Vigente desde: 1 ene 2026»); nunca cuántas
+   reglas lleva.
 Entra: la lista de reglas.
 Sale: las reglas creadas; un `tax.rule.created` por cada una.
 Si falla: cada rechazo lleva la posición de la regla (`rules.3.rate_pct`…). Los componentes no van por

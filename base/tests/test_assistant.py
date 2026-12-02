@@ -480,6 +480,19 @@ def test_a_write_whose_actions_verb_does_not_say_what_it_does_is_named_by_its_ow
     }
 
 
+def test_removing_a_pin_and_adding_to_the_waitlist_say_what_is_done_in_the_words_of_their_screens():
+    """hub#2654: taking a person's PIN away said «Quitar en Empleados», read as taking the person away, and writing
+    somebody on the waitlist said «Crear en Reservas», read as a booking. Each says what it does as its screen's button
+    does; a booking is still created."""
+    verbs = named_actions()
+    names = ("base.person.pin_remove", "reservation.waitlist.create", "reservation.reservation.create")
+    assert {name: (verb(get(name), verbs["es"], "es"), verb(get(name), verbs["en"])) for name in names} == {
+        "base.person.pin_remove": ("Retirar el PIN", "Remove the PIN"),
+        "reservation.waitlist.create": ("Añadir a la lista de espera", "Add to the waitlist"),
+        "reservation.reservation.create": ("Crear", "Create"),
+    }
+
+
 def test_each_verb_of_its_own_names_a_write_the_assistant_may_call_in_english_and_spanish():
     assert misnamed(named_operations()) == []
 
