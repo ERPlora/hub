@@ -10,7 +10,7 @@ import { expect, test } from '@playwright/test';
 import { cardDeletes } from './customer-helpers';
 import { pickTime } from './date-time-fields';
 import { A, api, psql, saveSessionForTheSweep, shown } from './helpers';
-import { endPhoneRun, type PhoneRun, startPhoneRun } from './online-order-helpers';
+import { addDishAndOpenTheOrder, endPhoneRun, type PhoneRun, startPhoneRun } from './online-order-helpers';
 import { stamp } from './sale-helpers';
 import { capturedAtEachSize, capturedFitting, THREE_SIZES } from './screen';
 
@@ -59,11 +59,7 @@ test('ONLINE_ORDER-F09: a customer orders ahead for pickup and the order waits i
   await capturedAtEachSize(phone, 'ONLINE-ORDER-PICKUP', `oo-menu-dish-${run.productId}`);
   await phone.setViewportSize({ width: 375, height: 667 });
 
-  await shown(phone).locator(`[data-testid=oo-menu-dish-${run.productId}]`).click();
-  // The dish's card and the order are sheets over the page.
-  await phone.locator('[data-testid=oo-menu-sheet-submit]').last().click();
-  await phone.locator('[data-testid=oo-order-view]').click();
-  const sheet = phone.locator('[data-testid=oo-order-sheet]').last();
+  const sheet = await addDishAndOpenTheOrder(phone, run.productId);
   await sheet.locator('[data-testid=oo-pickup-name] input').fill(NAME);
   await sheet.locator('[data-testid=oo-pickup-phone] input').fill('600 111 222');
   await pickTime(phone, sheet.locator('[data-testid=oo-pickup-time]'), '00:00');

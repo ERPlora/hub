@@ -1,7 +1,7 @@
 // What the specs of Online orders do alike: the owner of `a` with the app on and a zone of the run's own, the code a
 // table's QR carries, the order a customer's phone sends from the table's page, the run's tables, and the orders and
 // codes of a table and what the run made forgotten after it.
-import { type Browser, type BrowserContext, expect, type Page } from '@playwright/test';
+import { type Browser, type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
 
 import { A, api, login, psql, shown, turnOffTurnedOn, turnOnMissing } from './helpers';
 import { createProduct } from './inventory-helpers';
@@ -46,6 +46,16 @@ export async function sendFromTable(phone: Page, code: string, line: { product_i
   );
   expect(sent.status, JSON.stringify(sent.body)).toBe(200);
   return sent.body as { id: string; status: string };
+}
+
+/** On the menu page `phone` shows, the dish `productId` added to the order as it comes and the order opened: the
+ *  sheet of the order. */
+export async function addDishAndOpenTheOrder(phone: Page, productId: string): Promise<Locator> {
+  await shown(phone).locator(`[data-testid=oo-menu-dish-${productId}]`).click();
+  // The dish's card and the order are sheets over the page.
+  await phone.locator('[data-testid=oo-menu-sheet-submit]').last().click();
+  await phone.locator('[data-testid=oo-order-view]').click();
+  return phone.locator('[data-testid=oo-order-sheet]').last();
 }
 
 /** The orders the table's QR sent and its code, gone. */

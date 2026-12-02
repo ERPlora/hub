@@ -21,23 +21,12 @@ from apps.online_order.schemas import PublicSendIn
 from base.business import business_zone
 from base.throttle import RateLimited
 
-from .conftest import HUB_DB, ctx_for, dish, run, send, visitor
+from .conftest import HUB_DB, dish, run, send, visitor, week
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("spa_manifest", "hub_a", "hub_b")]
 
 SEND = "online_order.public.send"
 NOON = dt.time(12, 0)
-
-
-def week(open_all_day: bool) -> None:
-    """Every day of the business's usual week open 24 hours, or closed."""
-    intervals = [{"open_time": "00:00", "close_time": "00:00"}] if open_all_day else []
-    for weekday in range(7):
-        run(
-            "schedule.week.set_day",
-            {"weekday": weekday, "is_closed": not open_all_day, "intervals": intervals},
-            ctx_for("hub_owner"),
-        )
 
 
 @pytest.fixture
@@ -163,12 +152,7 @@ def test_the_phone_reads_its_pickup_orders_and_no_table_s(open_all_day, dishes, 
 
 
 def test_ordering_only_within_hours_is_the_tables_the_pickup_time_rules_pickup(noon, dishes, table_code):
-    for weekday in range(7):
-        run(
-            "schedule.week.set_day",
-            {"weekday": weekday, "is_closed": False, "intervals": [{"open_time": "13:00", "close_time": "23:00"}]},
-            ctx_for("hub_owner"),
-        )
+    week(hours=("13:00", "23:00"))
     run("online_order.settings.update", {"only_when_open": True})
     assert run("online_order.public.menu", {"code": table_code}, visitor()).ordering_open is False
     assert run("online_order.public.menu", {}, visitor()).ordering_open is True

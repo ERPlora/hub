@@ -13,7 +13,7 @@ from apps.online_order.models import Order
 from base.business import business_zone
 from base.tenancy.context import use_hub
 
-from .conftest import HUB_DB, B, ctx_for, dish, employee, run, visitor
+from .conftest import HUB_DB, B, dish, employee, run, visitor, week
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("spa_manifest", "hub_a", "hub_b")]
 
@@ -23,12 +23,7 @@ def sent(monkeypatch, dishes):
     """A pickup order of Ana García's for 13:30, sent at noon with the business open all day."""
     noon = dt.datetime.combine(dt.date(2026, 12, 2), dt.time(12, 0), tzinfo=business_zone())
     monkeypatch.setattr(timezone, "now", lambda: noon)
-    for weekday in range(7):
-        run(
-            "schedule.week.set_day",
-            {"weekday": weekday, "is_closed": False, "intervals": [{"open_time": "00:00", "close_time": "00:00"}]},
-            ctx_for("hub_owner"),
-        )
+    week()
     lines = [dish(dishes["cola"], 2)]
     details = {"name": "Ana García", "phone": "600111222", "time": "13:30"}
     order = run("online_order.public.send", {"lines": lines, "pickup": details}, visitor())
