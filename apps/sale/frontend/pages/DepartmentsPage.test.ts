@@ -72,10 +72,11 @@ async function setup(options: MountOptions = {}) {
 }
 
 describe('DepartmentsPage: the live list', () => {
-  it('sits under «Sales & POS» with the tabbar of its sections', async () => {
-    const s = await setup();
-    const page = s.wrapper.findComponent(AppPage);
-    expect([page.props('title'), page.props('tabsLabel')]).toEqual(['Sales & POS', 'Sales & POS sections']);
+  it('sits under «Sales & POS» with the tabbar of its sections, its own among them', async () => {
+    const { wrapper } = await setup();
+    const tabs = wrapper.findComponent(AppPage).props('tabs') as Array<{ to: string }>;
+    expect(wrapper.findComponent(AppPage).props()).toMatchObject({ title: 'Sales & POS', tabsLabel: 'Sales & POS sections' });
+    expect(tabs.map((tab) => tab.to)).toContain('/sale/departments');
   });
 
   it('follows sale.department.list, 50 sorted by position, «Loading sections…» until the first result', async () => {
