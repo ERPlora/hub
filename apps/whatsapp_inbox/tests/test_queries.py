@@ -449,6 +449,26 @@ def test_the_count_is_the_summarys_waiting_for_an_answer(three):
     assert waiting_count()["count"] == summary.awaiting_reply
 
 
+def test_the_waiting_filter_lists_whom_the_bell_counts_read_or_not(three):
+    connect()
+    run("whatsapp_inbox.conversation.mark_read", {"id": str(three["Ana"].id)})
+    answer(three["Bea"])
+    run("whatsapp_inbox.conversation.set_status", {"id": str(three["Carla"].id), "status": "pending"})
+    receive("wamid.d", "34600444444", contact_name="Dora", sent_at=at(8))
+    echo("34600444444")
+    receive("wamid.e", "34600555555", contact_name="Eva", sent_at=at(7))
+    run("whatsapp_inbox.conversation.set_status", {"id": str(Conversation.objects.get(contact_name="Eva").id), "status": "closed"})
+    Conversation.objects.filter(contact_name__in=["Dora", "Eva"]).update(needs_attention=True)
+
+    # Ana was opened and read but nobody answered her; Dora's automatic answer could not help her. Eva, closed, waits no
+    # more, marked or not.
+    assert sorted(listed({"awaiting_reply": True}, ctx_for("hub_employee"))) == ["+34600111111", "+34600444444"]
+    assert len(listed({"awaiting_reply": True})) == waiting_count()["count"]
+    assert sorted(listed({"awaiting_reply": False})) == ["+34600222222", "+34600333333", "+34600555555"]
+    # «Unread» is another question: Ana, already read, is not there.
+    assert listed({"status": "open", "unread": True}) == ["+34600444444"]
+
+
 def test_a_customer_writing_again_counts_her_again(three):
     connect()
     answer(three["Ana"])

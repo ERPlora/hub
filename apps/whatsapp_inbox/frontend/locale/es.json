@@ -43,7 +43,8 @@
         "me": "A mí",
         "none": "Sin asignar",
         "withUnread": "Con mensajes sin leer",
-        "allRead": "Todo leído"
+        "allRead": "Todo leído",
+        "awaitingReply": "Esperan respuesta"
       },
       "open": "Abrir",
       "notConnected": "WhatsApp no está conectado. Conecta el número del negocio en Ajustes para recibir y enviar mensajes.",
