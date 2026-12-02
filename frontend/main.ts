@@ -29,6 +29,7 @@ import { approvalPass } from '../base/frontend/lib/approval';
 import { hubAssistant } from '../base/frontend/lib/assistant-hub';
 import { reloadOrForgetGone } from '../base/frontend/lib/change-business';
 import { type HubHome, readJsonBlock } from '../base/frontend/lib/embedded';
+import { openReportProblem } from '../base/frontend/lib/report-problem';
 import { shellSidebar, SIDEBAR } from '../base/frontend/lib/sidebar';
 import { beforeSignOut } from '../base/frontend/lib/sign-out';
 import { OPERATION_ROUTES } from './generated/operation-routes';
@@ -133,9 +134,10 @@ export function appMessages(catalogues: Record<string, AppCatalogue>): CreateShe
  * The user menu: «Profile» (the person's page in this hub) and, on a shared till of a business that asks,
  * «Switch user», both from `hub-home`'s `access`; then the person's account, erplora.com's
  * page, opened from the address `base/spa.py` embeds only in a session opened with the account (a new
- * tab; the system browser in the installed app), and with it «Support», base's own screen, since only
- * that session has an account for support to answer to; then the Hub's sign out, a form POST
- * to `/auth/logout` once the assistant's conversation is forgotten (`signOut`). Without `hub-home` (no hub), only the sign out.
+ * tab; the system browser in the installed app), and with it «Support» (base's own screen: a conversation) and «Report
+ * a problem» (base's own dialog: something that fails), since only that session has an account for support to
+ * answer to; then the Hub's sign out, a form POST to `/auth/logout` once the assistant's conversation is forgotten
+ * (`signOut`). Without `hub-home` (no hub), only the sign out.
  */
 export function userMenu(doc: Document): ShellUserMenu {
   const home = readJsonBlock<HubHome>('hub-home', doc);
@@ -149,7 +151,8 @@ export function userMenu(doc: Document): ShellUserMenu {
   if (home.account_url) {
     items.push(
       { id: 'account', labelKey: 'base.userMenu.account', icon: 'ion:person-outline', href: home.account_url },
-      { id: 'support', labelKey: 'base.userMenu.support', icon: 'ion:chatbubbles-outline', to: '/support' },
+      { id: 'support', labelKey: 'base.userMenu.support', icon: 'ion:headset-outline', to: '/support' },
+      { id: 'report', labelKey: 'base.userMenu.reportProblem', icon: 'ion:chatbubbles-outline', run: openReportProblem },
     );
   }
   return { items, logout: signOut };

@@ -5,7 +5,7 @@ It is what the Hub always brings, without turning on any app: the **Home**, the 
 **apps**, the **system** and the **settings**. From here each app is opened and the business is set up to work.
 
 ### At a glance
-<!-- from WORKBOOK.md sha256:269059f0bad9 -->
+<!-- from WORKBOOK.md sha256:93e85a4a9231 -->
 
 The Home is the first thing anyone in the business sees on coming in. At a glance:
 
@@ -24,7 +24,8 @@ The Home is the first thing anyone in the business sees on coming in. At a glanc
   contracts, letters, photos), to open, download and tidy them from any device.
 - **The assistant**, with the sparkles in the top bar: they ask it about the business, writing or by voice, and it
   does what the person could do with their buttons, always after they confirm it.
-- **ERPlora's support**, in "Support" in the user menu: a chat with a person of the team, who also answers by email.
+- **ERPlora's support**, in the user menu: "Support" is a chat with a person of the team, for a question or to talk over
+  whatever is needed; "Report a problem" tells them of something that fails, which is looked into and answered by email.
 
 Who uses it:
 
@@ -144,12 +145,13 @@ the administrator and the manager have it, and only if they came in with their a
 with a PIN or with the badge. It does not sell, so the installed app has it too, except the Google Play one.
 
 ### The user menu
-<!-- from WORKBOOK.md sha256:fea2419e8cd1 -->
+<!-- from WORKBOOK.md sha256:c32c59c69e80 -->
 It opens by tapping the person, at the top of the side menu. First "Profile" and, on a shared till of a business
 that asks for a PIN, "Switch user"; then, only if they entered with the account (never in a PIN session), "My
 account", which opens that page on erplora.com (in a new tab; in the installed app, in the device's browser), and
-"Support", the conversation with ERPlora's support, without leaving the hub (BASE-F135); last "Theme" (light, dark
-or the system's) and "Sign out". Both also show in the installed app: neither sells anything.
+"Support", the conversation with ERPlora's support, without leaving the hub (BASE-F135), and "Report a problem", which
+opens a form in a window to tell of something that fails, without leaving the hub either (BASE-F108); last "Theme" (light,
+dark or the system's) and "Sign out". The three also show in the installed app: none of them sells anything.
 
 ### The "You cannot issue invoices yet" notice
 <!-- from WORKBOOK.md sha256:506c454662c8 -->
@@ -417,7 +419,7 @@ On the Employees screens and the API documentation:
 | No permission | Whoever does not run the business has no "API keys" or "Approvals" tabs (their address opens "Staff"), sees nobody's email and does not open a person's page; in Settings, "Only who runs the business can change it.". With the documentation hidden: "The API documentation is hidden in this business.". |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:56e19b0687ec -->
+<!-- from WORKBOOK.md sha256:41d84c2fd553 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -527,6 +529,7 @@ On the Employees screens and the API documentation:
 | BASE-F105 | Report a bad answer | done |
 | BASE-F106 | The assistant without a connection, with the service down or without a plan | done |
 | BASE-F107 | Pass the master QA of the Hub | done |
+| BASE-F108 | Report a problem to support | done |
 | BASE-F109 | Delete a deleted business after its 90 days | done |
 | BASE-F110 | Open the business's website on its own domain | done |
 | BASE-F111 | Wait for the database when it is cut for a moment | done |
@@ -1760,7 +1763,7 @@ If it fails: "Could not discard:" and the reason, as in "Resend a failed event".
 Involved: BASE-F44
 
 ### BASE-F47 Report an error of the screen without anyone asking
-<!-- from WORKBOOK.md sha256:685011f18bf8 -->
+<!-- from WORKBOOK.md sha256:7a72341c0b28 -->
 Status: done
 Actor: system
 Screen: none
@@ -1775,8 +1778,8 @@ Steps:
 In: the error's message, its trace and the screen, only with a session.
 Out: one line in the hub's error log; nothing is kept in the browser.
 If it fails: nothing visible happens: the sending is not retried and makes no other report. With no session, or
-with more than 30 reports a minute from the same person, the hub does not note it. To tell something by hand,
-"Support" in the user menu (BASE-F135).
+with more than 30 reports a minute from the same person, the hub does not note it. To tell of a failure by hand,
+"Report a problem" in the user menu (BASE-F108).
 Involved: none
 
 ### BASE-F48 Open Settings and move through its tabs
@@ -3596,15 +3599,42 @@ If it fails: what fails on a screen is a failure of the app that has it and is f
 have the business types or the test assistant yet, the QA does not start and says which is missing.
 Involved: HUBS-F01, BASE-F05, BASE-F14, BASE-F29, BASE-F38, BASE-F39, BASE-F48, BASE-F92
 
+### BASE-F108 Report a problem to support
+<!-- from WORKBOOK.md sha256:f175d452dccf -->
+Status: done
+Actor: owner, administrator, manager, employee (whoever entered with their erplora.com account)
+Screen: The user menu
+Steps:
+  1. In the user menu, "Report a problem", to tell of something that fails: it is looked into and answered by email. A
+     question or a conversation goes in "Support". It only shows if they entered with the account: never in a PIN session
+     on a shared till, which has no account to answer to.
+  2. "Report a problem" opens in a window, without leaving the hub: "Tell us what went wrong. We will reply by
+     email.", with "Subject" and "What happened?" ("Describe the steps and what you expected to happen") and, below,
+     "Your account, your businesses, the page you came from and your browser go with your report.".
+  3. "Send report" waits until both are written; while it is sent, the window neither closes nor sends it twice.
+  4. "Report sent" shows, with the email support will answer to, and "Close".
+  5. "Cancel" or closing the window sends nothing, and what was written is still there if it opens again.
+  6. The assistant can be asked too: "tell support the payment screen freezes". It shows the subject and what happened, and
+     sends it once the person confirms it.
+In: the subject and what happened.
+Out: a mail to erplora.com's support mailbox with the subject, the text and, below, the account, its businesses, this
+business, the screen they were on and their browser; support answers to the account's email (ACCOUNTS-F38). The hub
+keeps nothing.
+If it fails: with too many sent in an hour (the reports and the messages to support, the hub's and erplora.com's together),
+"Too many attempts. Please try again in a few minutes."; if erplora.com does not answer or cannot send it, a notice with
+the support address to write to directly. In both cases what was written stays and can be sent again.
+Involved: BASE-F135, ACCOUNTS-F38
+
 ### BASE-F135 Talk to support in the chat
-<!-- from WORKBOOK.md sha256:8a805dd2c51b -->
+<!-- from WORKBOOK.md sha256:fc2d9d5f75fc -->
 Status: done
 Actor: owner, administrator, manager, employee (whoever entered with their erplora.com account)
 Screen: Support, The bell
 Steps:
-  1. In the user menu, "Support". Whoever entered with their account has one conversation with ERPlora's support, only
-     one: the same on erplora.com and in all their businesses. In a PIN session on a shared till it does not show, because
-     it has no account to answer to.
+  1. In the user menu, "Support", for a question or to talk to a person of the team; something that fails is told with "Report
+     a problem". Whoever entered with their account has one conversation with ERPlora's support, only one: the
+     same on erplora.com and in all their businesses. In a PIN session on a shared till it does not show, because it has no
+     account to answer to.
   2. They write as in a chat and attach what is needed with the clip ("Attach files"): up to five files of any type per
      message, 20 MB in all, which they see before sending them and can remove. A message carries text (up to 10,000
      characters), files or both. Their account, the business, the screen they came from and their browser go with it.
@@ -3618,19 +3648,19 @@ Steps:
   5. "Read the answer", or tapping the device's notice, opens the conversation. With it open, the answer comes in by
      itself. Once seen it is read, on erplora.com too, and the notice leaves the bell; in a tab that is not in view it
      waits to be looked at.
-  6. The assistant can be asked too: "tell support the payment screen freezes". It shows the message and sends it once the
+  6. The assistant can be asked too: "ask ERPlora's team which plan suits us". It shows the message and sends it once the
      person confirms it; files are attached in "Support".
 In: the person's text and files; the answers erplora.com tells the business of.
 Out: the message in the conversation, which erplora.com keeps: the business has no copy of the messages or the files,
 only how many answers each person has left to read and the beginning of the last one, which is erased on reading it.
 Events `base.support_message.received` and `base.support_message.read`.
 If it fails: a message with neither text nor files, "Write a message or attach a file."; a file past
-five or past 20 MB in all is not attached, and it says which; with too many messages in an hour, "Too many attempts. Please
+five or past 20 MB in all is not attached, and it says which; with too many sent in an hour (the messages and the reports), "Too many attempts. Please
 try again in a few minutes."; if erplora.com does not answer, "We could not send your message." or "The conversation
 could not be loaded.", with the support address to write to directly; what was written and its files stay to be sent
 again. A file that does not arrive in the ERPlora app, "Could not download “invoice.pdf”" with the reason. An answer the business could not be
 told of at its time is told again, and the same answer never counts twice.
-Involved: BASE-F10, BASE-F40, BASE-F112, BASE-F113, SUPPORT-F02 (erplora.com), SUPPORT-F04 (erplora.com)
+Involved: BASE-F10, BASE-F40, BASE-F108, BASE-F112, BASE-F113, SUPPORT-F02 (erplora.com), SUPPORT-F04 (erplora.com)
 
 ### BASE-F109 Delete a deleted business after its 90 days
 <!-- from WORKBOOK.md sha256:d96eeeea1106 -->

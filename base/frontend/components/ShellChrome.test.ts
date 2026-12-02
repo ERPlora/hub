@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createAssistant, installAssistant, useAssistant } from '@erplora/ui/components';
 
 import { flush, memoryStorage, mountBase } from '../__tests__/mount-base';
+import { openReportProblem, reportProblemOpen } from '../lib/report-problem';
 import BackgroundChrome from './BackgroundChrome.vue';
 import TopbarChrome from './TopbarChrome.vue';
 
@@ -12,6 +13,7 @@ beforeEach(() => {
 
 afterEach(() => {
   installAssistant(undefined);
+  reportProblemOpen.value = false;
   document.body.innerHTML = '';
 });
 
@@ -58,6 +60,14 @@ describe('the chrome of base', () => {
     const empty = wrapper.get('[data-testid="assistant-empty"]');
     expect(empty.text()).toContain('Pregúntame por tus ventas, tu inventario o cualquier cosa de tu negocio.');
     expect(empty.findAll('[data-testid="assistant-shortcut"]').map((button) => button.text())).toEqual(['¿Qué falta por configurar?']);
+  });
+
+  it('beside the pane, the dialog the user menu’s «Report a problem» opens, on any screen', async () => {
+    await mountBase(BackgroundChrome);
+    expect(document.querySelector('[data-testid="report-problem-subject"]')).toBeNull();
+    openReportProblem();
+    await flush();
+    expect(document.querySelector('[data-testid="report-problem-subject"]')).not.toBeNull();
   });
 
   it('beside the pane, the business’s apps followed live: the menu follows an app turned on or off', async () => {
