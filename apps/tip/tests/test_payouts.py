@@ -178,3 +178,13 @@ def test_the_days_after_the_last_payout_without_rules_wait_for_their_approval(te
     assert owed(pending()) == [("Ana Ruiz", 600, 600, 0)]
     run("tip.pool.settle", {"day": business_today().isoformat()})
     assert owed(pending()) == [("Ana Ruiz", 680, 600, 80), ("Bea Ruiz", 80, 0, 80), ("Carlos Ruiz", 40, 0, 40)]
+
+
+def test_the_total_to_pay_leaves_out_who_declared_more_than_was_left_to_them(team, make_user):
+    user = make_user("bea", role="hub_employee")
+    run("staff.member.update", {"id": str(team["bea"].id), "user_id": str(user.person.pk)})
+    run("tip.declaration.add", {"amount": 2000}, as_user(user))
+    settled_today()
+    shown = pending()
+    assert owed(shown) == [("Ana Ruiz", 1160, 0, 1160), ("Bea Ruiz", -840, 0, -840), ("Carlos Ruiz", 580, 0, 580)]
+    assert shown.pending == 1160 + 580

@@ -1524,6 +1524,7 @@
           "remove_line": "Quitar",
           "remove_voucher": "Quitar",
           "rename": "Cambiar el nombre",
+          "reopen": "Reabrir",
           "reorder": "Reordenar",
           "repair": "Reparar",
           "report": "Informar de un problema",
@@ -1591,8 +1592,7 @@
           "void_ordered": "Anular",
           "withdraw": "Retirar",
           "write_off": "Dar de baja",
-          "other": "Hacer esto",
-          "reopen": "Reabrir"
+          "other": "Hacer esto"
         },
         "operations": {
           "attendance": {

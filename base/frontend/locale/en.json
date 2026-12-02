@@ -1524,6 +1524,7 @@
           "remove_line": "Remove",
           "remove_voucher": "Remove",
           "rename": "Rename",
+          "reopen": "Reopen",
           "reorder": "Reorder",
           "repair": "Repair",
           "report": "Report a problem",
@@ -1591,8 +1592,7 @@
           "void_ordered": "Void",
           "withdraw": "Withdraw",
           "write_off": "Write off",
-          "other": "Do this",
-          "reopen": "Reopen"
+          "other": "Do this"
         },
         "operations": {
           "attendance": {

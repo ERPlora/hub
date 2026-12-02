@@ -9,6 +9,7 @@ from live.operations import atomic, operation
 from live.outbox import record_event
 
 from apps.sale.queries.business import actor
+from apps.staff.models import Member
 from apps.tip import events
 from apps.tip.models import Payout, Pool, PoolShare
 from apps.tip.queries.payouts import paid_as_their_own_through
@@ -105,8 +106,9 @@ def reopen(ctx: OperationContext, data: PoolDayIn) -> dict:
     pool = Pool.objects.select_for_update().filter(day=data.day).first()
     if pool is None:
         raise Conflict(str(NOT_SETTLED), code="tip.day_not_settled")
-    people = pool.shares.values("member_id")
-    if Payout.objects.filter(member_id__in=people, created_at__gt=pool.created_at).exists():
+    # The same rows a payout locks, in one order: a payout still running to someone of the day is waited for and seen.
+    people = list(Member.objects.select_for_update().filter(pk__in=pool.shares.values("member_id")).order_by("pk"))
+    if Payout.objects.filter(member__in=people, created_at__gt=pool.created_at).exists():
         raise Conflict(str(ALREADY_PAID), code="tip.day_paid")
     pool_id = pool.id
     pool.delete()

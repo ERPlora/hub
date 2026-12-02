@@ -5,6 +5,8 @@ import dataclasses
 import datetime as dt
 
 import pytest
+from django.db import connections
+from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 from live.errors import Conflict, PermissionDenied
 from live.outbox import OutboxEvent
@@ -12,9 +14,9 @@ from live.outbox import OutboxEvent
 from apps.attendance.models import Record
 from apps.tip.models import Pool, PoolShare, Tip
 from apps.tip.queries.days import business_today, day_start
-from base.tenancy.context import use_hub
+from base.tenancy.context import current_alias, use_hub
 
-from .conftest import CARD, HUB_DB, B, add_tip, as_user, charge, ctx_for, run
+from .conftest import CARD, HUB_DB, B, add_tip, as_user, charge, ctx_for, member, run
 from .test_policy import clocked, team
 from .test_reactions import deliver
 
@@ -202,3 +204,50 @@ def test_a_business_never_approves_the_day_of_another(team, hub_b):
         assert Pool.objects.count() == 0
         assert run("tip.pool.get", {"day": business_today().isoformat()}, ctx_for(scope=B)).settled is False
     assert Pool.objects.count() == 1
+
+
+@pytest.fixture
+def yesterday(team):
+    """Dani, a waiter who worked yesterday only, with a 500 card tip of yesterday; and yesterday approved."""
+    day = business_today() - dt.timedelta(days=1)
+    dani = member("Dani", role_id=str(team["ana"].role_id))
+    clocked(dani, 4, day=day)
+    tip = add_tip(500, "card", sale_id=str(charge(payments=CARD, staff_id=str(dani.id)).id))
+    Tip.objects.filter(pk=tip.id).update(created_at=timezone.now() - dt.timedelta(days=1))
+    run("tip.rule.create", EVERYONE)
+    assert [row.member_name for row in settle(day).rows] == ["Dani Ruiz"]
+    return {"day": day, "dani": dani, "tip": tip}
+
+
+def test_only_a_payout_to_someone_of_that_day_stops_reopening_it(yesterday):
+    settle()
+    run("tip.payout.add", {"member_id": str(yesterday["dani"].id), "way": "other"})
+    assert reopen().settled is False
+    with pytest.raises(Conflict):
+        reopen(yesterday["day"])
+
+
+def test_adjusting_or_voiding_looks_at_the_day_of_the_tip_not_today(yesterday, team):
+    with pytest.raises(Conflict) as refused:
+        run("tip.tip.update", {"id": str(yesterday["tip"].id), "amount": 400, "reason": "typo"})
+    assert str(refused.value) == "That day is already distributed: reopen it to change its tips."
+    today_s = Tip.objects.filter(member_id=team["ana"].id).get()
+    assert run("tip.tip.update", {"id": str(today_s.id), "amount": 700, "reason": "typo"}).amount == 700
+
+
+def locked(queries, table: str) -> bool:
+    return any(f'"{table}"' in query["sql"] and "FOR UPDATE" in query["sql"] for query in queries)
+
+
+def test_reopening_and_paying_lock_the_same_people(team):
+    """A payout still running holds its person: reopening their day waits for it, then sees it and is refused."""
+    run("tip.rule.create", EVERYONE)
+    settle()
+    with CaptureQueriesContext(connections[current_alias()]) as reopening:
+        reopen()
+    assert locked(reopening.captured_queries, "tip_pool")
+    assert locked(reopening.captured_queries, "staff_member")
+    settle()
+    with CaptureQueriesContext(connections[current_alias()]) as paying:
+        run("tip.payout.add", {"member_id": str(team["carlos"].id), "way": "other"})
+    assert locked(paying.captured_queries, "staff_member")
