@@ -7,6 +7,7 @@ import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonCol, IonGrid, IonInput, IonRow, IonSelect, IonSelectOption } from '@ionic/vue';
 
 import FieldGroup from '../../../../base/frontend/components/FieldGroup.vue';
+import { useGroupChange } from '../../../../base/frontend/lib/group-change';
 import '../../../../base/frontend/settings.css';
 import { lineError, newTipOutLine, type RoleOption, type TipOutLine } from '../lib/split';
 import type { TipOutBase } from '../operations/split';
@@ -24,11 +25,16 @@ const emit = defineEmits<{ 'update:lines': [lines: TipOutLine[]] }>();
 const ENDS = ['from', 'to'] as const;
 const BASES: readonly TipOutBase[] = ['sales', 'tips'];
 
-function change(index: number, next: Partial<TipOutLine>): void {
-  emit('update:lines', props.lines.map((line, at) => (at === index ? { ...line, ...next } : line)));
+/** The tip-outs are refused as one («A role cannot give and receive…»): any change to them takes that away. */
+const tipOutsChanged = useGroupChange('tipOutsGroup');
+function give(lines: TipOutLine[]): void {
+  emit('update:lines', lines);
+  tipOutsChanged();
 }
-const add = (): void => emit('update:lines', [...props.lines, newTipOutLine()]);
-const remove = (index: number): void => emit('update:lines', props.lines.filter((_, at) => at !== index));
+const change = (index: number, next: Partial<TipOutLine>): void =>
+  give(props.lines.map((line, at) => (at === index ? { ...line, ...next } : line)));
+const add = (): void => give([...props.lines, newTipOutLine()]);
+const remove = (index: number): void => give(props.lines.filter((_, at) => at !== index));
 
 const roleOf = (line: TipOutLine, end: (typeof ENDS)[number]): string => (end === 'from' ? line.fromRoleId : line.toRoleId);
 const pickRole = (index: number, end: (typeof ENDS)[number], value: unknown): void =>
@@ -38,7 +44,11 @@ const invalid = (text: string | undefined) => ({ 'ion-invalid': !!text, 'ion-tou
 </script>
 
 <template>
-  <FieldGroup class="settings-card__field ion-margin-top">
+  <FieldGroup
+    ref="tipOutsGroup"
+    name="tip_outs"
+    class="settings-card__field ion-margin-top"
+  >
     <legend class="settings-card__label">
       {{ $t('tip.split.form.tipOuts') }}
     </legend>
@@ -63,6 +73,7 @@ const invalid = (text: string | undefined) => ({ 'ion-invalid': !!text, 'ion-tou
         >
           <ion-select
             :data-testid="`tip-rule-form-${end}-${index}`"
+            :name="`tip_outs.${index}.${end}_role_id`"
             :label="end === 'from' ? $t('tip.split.form.gives') : $t('tip.split.form.receives')"
             label-placement="stacked"
             fill="outline"
@@ -88,6 +99,7 @@ const invalid = (text: string | undefined) => ({ 'ion-invalid': !!text, 'ion-tou
         >
           <ion-input
             :data-testid="`tip-rule-form-percent-${index}`"
+            :name="`tip_outs.${index}.percent`"
             :label="$t('tip.split.form.percent')"
             label-placement="stacked"
             fill="outline"
@@ -105,6 +117,7 @@ const invalid = (text: string | undefined) => ({ 'ion-invalid': !!text, 'ion-tou
         >
           <ion-select
             :data-testid="`tip-rule-form-base-${index}`"
+            :name="`tip_outs.${index}.base`"
             :label="$t('tip.split.form.base')"
             label-placement="stacked"
             fill="outline"

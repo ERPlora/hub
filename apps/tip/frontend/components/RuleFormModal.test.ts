@@ -172,6 +172,27 @@ describe('RuleFormModal: what the server refuses', () => {
     expect(s.inDoc('tip-rule-form-tip-outs-error')?.textContent).toContain('A role cannot give and receive in the same tip-out.');
   });
 
+  it('a list’s reason goes once the person changes that list, and a field’s once that field changes', async () => {
+    const s = await setup(FLOOR);
+    s.answer(422, {
+      error: {
+        code: 'invalid_payload',
+        message: 'Check the highlighted details.',
+        fields: { roles: 'Some role of the pool has to have points.', tip_outs: 'A role cannot give and receive.', 'roles.0.points': 'Too many.' },
+      },
+    });
+    await s.submit();
+    expect([s.field('role-0').name, s.field('points-0').name, s.field('percent-0').name]).toEqual(['roles.0.role_id', 'roles.0.points', 'tip_outs.0.percent']);
+    // A keystroke, as a person makes it: the native `input` bubbling out of the field, then Ionic's `ionInput`.
+    s.field('points-0').dispatchEvent(new Event('input', { bubbles: true }));
+    await s.type('points-0', '2');
+    expect(s.field('points-0').errorText).toBeFalsy();
+    expect(s.inDoc('tip-rule-form-roles-error')).toBeNull();
+    expect(s.inDoc('tip-rule-form-tip-outs-error')).not.toBeNull();
+    await s.type('percent-0', '3');
+    expect(s.inDoc('tip-rule-form-tip-outs-error')).toBeNull();
+  });
+
   it('a role Staff no longer offers is said at the top: no field of the window names it', async () => {
     const s = await setup(FLOOR);
     const gone = 'That role is retired or does not exist.';

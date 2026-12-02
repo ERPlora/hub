@@ -11,6 +11,7 @@ import { computed, shallowRef, watch } from 'vue';
 import { useLocale, useT } from '../../../sale/frontend/composables/useT';
 import { refusal } from '../../../sale/frontend/lib/refusal';
 import FieldGroup from '../../../../base/frontend/components/FieldGroup.vue';
+import { useGroupChange } from '../../../../base/frontend/lib/group-change';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 import '../../../../base/frontend/settings.css';
 import { lineError, newPoolLine, type PoolLine, roleOptions, type RuleDraft, ruleDraft, ruleInput } from '../lib/split';
@@ -48,11 +49,16 @@ watch(
 function set<K extends keyof RuleDraft>(field: K, value: RuleDraft[K]): void {
   draft.value = { ...draft.value, [field]: value };
 }
-function setRole(index: number, next: Partial<PoolLine>): void {
-  set('roles', draft.value.roles.map((line, at) => (at === index ? { ...line, ...next } : line)));
+/** The pool is refused as one («Some role of the pool has to have points.»): any change to it takes that away. */
+const rolesChanged = useGroupChange('rolesGroup');
+function setRoles(roles: PoolLine[]): void {
+  set('roles', roles);
+  rolesChanged();
 }
-const addRole = (): void => set('roles', [...draft.value.roles, newPoolLine()]);
-const removeRole = (index: number): void => set('roles', draft.value.roles.filter((_, at) => at !== index));
+const setRole = (index: number, next: Partial<PoolLine>): void =>
+  setRoles(draft.value.roles.map((line, at) => (at === index ? { ...line, ...next } : line)));
+const addRole = (): void => setRoles([...draft.value.roles, newPoolLine()]);
+const removeRole = (index: number): void => setRoles(draft.value.roles.filter((_, at) => at !== index));
 
 const error = computed(() => refusal((props.rule ? updating : creating).error.value, t('tip.split.form.failed')));
 
@@ -124,7 +130,11 @@ const canDismiss = useUnsavedFormOnOpen('tip-rule-form', () => JSON.stringify(dr
       >
         {{ $t('tip.split.form.noRoles') }}
       </InlineFeedback>
-      <FieldGroup class="settings-card__field">
+      <FieldGroup
+        ref="rolesGroup"
+        name="roles"
+        class="settings-card__field"
+      >
         <legend class="settings-card__label">
           {{ $t('tip.split.form.pool') }}
         </legend>
@@ -147,6 +157,7 @@ const canDismiss = useUnsavedFormOnOpen('tip-rule-form', () => JSON.stringify(dr
             >
               <ion-select
                 :data-testid="`tip-rule-form-role-${index}`"
+                :name="`roles.${index}.role_id`"
                 :label="$t('tip.split.form.role')"
                 label-placement="stacked"
                 fill="outline"
@@ -172,6 +183,7 @@ const canDismiss = useUnsavedFormOnOpen('tip-rule-form', () => JSON.stringify(dr
             >
               <ion-input
                 :data-testid="`tip-rule-form-points-${index}`"
+                :name="`roles.${index}.points`"
                 :label="$t('tip.split.form.points')"
                 label-placement="stacked"
                 fill="outline"
