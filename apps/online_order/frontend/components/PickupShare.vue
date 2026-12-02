@@ -64,6 +64,7 @@ async function download(): Promise<void> {
     <div class="ion-text-center ion-margin-top">
       <img
         v-if="image"
+        class="ion-display-inline-block"
         :src="image"
         :alt="t('online_order.share.alt')"
         width="200"
