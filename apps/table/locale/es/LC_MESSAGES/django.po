@@ -327,6 +327,9 @@ msgstr "Ya hay una zona con ese nombre."
 msgid "That zone still has tables. Move them to another zone or delete them first."
 msgstr "Esta zona todavía tiene mesas. Muévelas a otra zona o bórralas antes."
 
+msgid "New table"
+msgstr "Nueva mesa"
+
 msgid "There is already a table with that number in this zone."
 msgstr "Ya hay una mesa con ese número en esta zona."
 

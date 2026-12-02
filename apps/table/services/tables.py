@@ -18,12 +18,15 @@ from apps.table.schemas.fields import DeletedOut
 from apps.table.schemas.tables import TableBulkIn, TableIn, TableMoveIn, TablePatchIn, TableRefIn
 from apps.table.schemas.floor import TableOut, TablesOut
 from apps.table.services.writes import _stamp, settle
+from base.assistant import card_order
 
 #: The free spots of a new table on the plan: a grid of 88 px cells, five a row, 16 px from the edge.
 GAP = 16
 CELL = BOX + GAP
 COLS = 5
 
+#: What the assistant's card says of a table without its number, as the window that adds one is titled.
+NEW_TABLE = _("New table")
 NUMBER_TAKEN = _("There is already a table with that number in this zone.")
 NUMBERS_TAKEN = _("These numbers are already taken in this zone: %(numbers)s.")
 TABLE_HAS_OPEN_SESSION = _(
@@ -110,6 +113,7 @@ def _save_unique(row) -> None:
                 "pon una mesa redonda nueva para dos en el comedor",
             ),
         },
+        "summary": card_order.unnamed("table.table.create", NEW_TABLE, "number", "name"),
     },
 )
 def create_table(ctx: OperationContext, data: TableIn) -> dict:

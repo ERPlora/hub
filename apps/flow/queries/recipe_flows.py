@@ -113,5 +113,5 @@ def recipe_card(ctx: OperationContext, data: RecipeRefIn) -> dict:
     said = recipes.words(recipe, ctx.language)
     with translation.override(ctx.language):
         words = current()
-        grants = [f"{action_words(name, words)} — {reasons[name]}" for name in recipes.grants(recipe)]
+        grants = [f"{action_words(name, words)} — {reasons[name].removesuffix('.')}" for name in recipes.grants(recipe)]
     return {"name": said["name"], "summary": said["summary"], "grants": grants}
