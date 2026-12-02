@@ -1,13 +1,5 @@
-// Types of base/schemas/support.py and base/schemas/support_chat.py for the SDK (`useLive`, `useCommand`,
+// Types of base/schemas/support_chat.py for the SDK (`useLive`, `useCommand`,
 // `client.api.call`), written by hand: keep them in step with them and with `frontend/generated/operations.json`.
-
-/** `base.SupportReportIn` («Report a problem» of the user menu, BASE-F108). */
-export interface SupportReportInput {
-  subject: string;
-  description: string;
-  /** The hub's screen the person was on. */
-  page?: string | null;
-}
 
 /** `base.SupportFileIn`: a file of a message, in base64. */
 export interface SupportFileInput {
@@ -51,8 +43,6 @@ declare module '@erplora/ui/sdk' {
     'base.support.send': { input: SupportSendInput; output: SupportMessage };
     'base.support.read': { input: Record<string, never>; output: SupportUnread };
     'base.support.unread': { input: Record<string, never>; output: SupportUnread };
-    // «Report a problem» of the user menu (BASE-F108): erplora.com answers the address support writes back to.
-    'base.support.report': { input: SupportReportInput; output: { reply_to: string } };
     // The pass to erplora.com (BASE-F11): its address, signed at the click, opens for a minute, once.
     'base.saas_pass.create': { input: { next: 'plan' | 'business' }; output: { url: string } };
   }

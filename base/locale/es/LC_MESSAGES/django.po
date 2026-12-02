@@ -1814,10 +1814,6 @@ msgid "The report could not be sent: try again in a moment."
 msgstr "No se ha podido enviar la denuncia: inténtalo de nuevo en un momento."
 
 #: base/services.py
-msgid "Sign in with your erplora.com account to report a problem."
-msgstr "Entra con tu cuenta de erplora.com para reportar un problema."
-
-#: base/services.py
 msgid "Sign in with your erplora.com account to go there directly."
 msgstr "Entra con tu cuenta de erplora.com para ir directamente."
 
@@ -1825,7 +1821,7 @@ msgstr "Entra con tu cuenta de erplora.com para ir directamente."
 msgid "You don't have permission to manage this business on erplora.com."
 msgstr "No tienes permiso para gestionar este negocio en erplora.com."
 
-#: base/services/support.py
+#: base/services/saas_pass.py
 msgid "This business has no plan."
 msgstr "Este negocio no tiene plan."
 
@@ -1834,45 +1830,24 @@ msgid "We could not open erplora.com directly."
 msgstr "No se ha podido abrir erplora.com directamente."
 
 #: base/services.py
-msgid "Add a subject."
-msgstr "Añade un asunto."
-
-#: base/services.py
-msgid "Describe the problem, please."
-msgstr "Describe el problema, por favor."
-
-#: base/services.py
-#, python-format
-msgid "We could not send your report. Write to us directly at %(email)s."
-msgstr "No hemos podido enviar tu informe. Escríbenos directamente a %(email)s."
-
-#: base/services.py
 msgid "Too many attempts. Please try again in a few minutes."
 msgstr "Demasiados intentos. Vuelve a intentarlo en unos minutos."
 
-#: base/assistant.py
+#: base/assistant/cards.py
 msgctxt "base"
-msgid "Report a problem"
-msgstr "Reportar un problema"
+msgid "Support"
+msgstr "Soporte"
 
 #: base/assistant.py
 msgctxt "base"
 msgid "Help"
 msgstr "Ayuda"
 
-#: base/schemas/support.py
-msgid "Report subject"
-msgstr "Asunto del informe"
-
-#: base/schemas/support.py
+#: base/schemas/saas_pass.py
 msgid "Where to go"
 msgstr "A dónde ir"
 
-#: base/schemas/support.py
-msgid "What happened?"
-msgstr "¿Qué pasó?"
-
-#: base/schemas/support.py
+#: base/schemas/support_chat.py
 msgid "Screen"
 msgstr "Pantalla"
 
@@ -2509,6 +2484,11 @@ msgstr "Ajustes · Datos y copias"
 msgctxt "workbook"
 msgid "My profile"
 msgstr "Mi perfil"
+
+#: base/platform_screens.py
+msgctxt "workbook"
+msgid "Support"
+msgstr "Soporte"
 
 #: platform_screens.py
 msgctxt "workbook"

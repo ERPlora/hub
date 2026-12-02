@@ -5,7 +5,7 @@ paints the menu and decides on the login without a first round trip. ``spa-confi
 ``loginUrl``, ``/auth/login``, where the shell's auth gate sends (appending ``?next=``): the Hub's own
 jump to the SaaS's login, which gives it its ``state``. ``hub-home`` carries this hub's name (the SaaS's, which heads the
 Home), where its plan is changed on the SaaS (``/dashboard/store/plans?business=<hub id>``, the menu's «Upgrade
-plan»), the SaaS's account page (the user menu's «My account»; its «Report a problem» is the hub's own dialog) and this
+plan»), the SaaS's account page (the user menu's «My account»), the address of its support (the Support screen) and this
 business on the SaaS's panel (``manage_url``, the bar's «erplora.com»; only with ``base.open_management``), those only
 to a session opened with the account, and the session's way in (``access``: «Switch user», the idle lock;
 ``base.queries.access.shell_access``), the person's own appearance (``preferences``) and the apps whose help is ready
@@ -89,7 +89,7 @@ def shell(request: HttpRequest, *, blocks: dict | None = None) -> HttpResponse:
     if hub is not None and request.user.is_authenticated:
         way_in = queries.access.shell_access(request, hub.slug)
         # A session opened before the login kept its credential in it: the shell copies what SessionOwner says, so the
-        # user menu's «Report a problem» (only for the account) and its operation (BASE-F108) say the same.
+        # user menu's «Support» (only for the account) and its operations (BASE-F135) say the same.
         request.session.setdefault(CREDENTIAL_SESSION_KEY, way_in["credential"])
         # erplora.com's pages only for a session opened with the account: on a shared till, the browser's erplora.com
         # session is whoever made it a device of the hub, never the person who entered with a PIN.
@@ -98,6 +98,8 @@ def shell(request: HttpRequest, *, blocks: dict | None = None) -> HttpResponse:
             "name": hub.name,
             "plan_url": saas_store.plans_url(hub.slug, hub.id) if account else "",
             "account_url": saas_url(f"{SAAS_PANEL_PATH}/account") if account else "",
+            # Where the Support screen says to write when erplora.com does not answer.
+            "support_email": settings.SUPPORT_EMAIL if account else "",
             # «Members» of the business on erplora.com, where people are invited.
             "members_url": saas_url(f"{SAAS_PANEL_PATH}/businesses/{hub.id}/members") if account else "",
             # The bar's «erplora.com»: this business on the panel, for who runs it.

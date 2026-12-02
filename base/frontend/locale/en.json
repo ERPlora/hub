@@ -108,7 +108,7 @@
     },
     "userMenu": {
       "account": "My account",
-      "reportProblem": "Report a problem",
+      "support": "Support",
       "profile": "Profile",
       "switchUser": "Switch user"
     },
@@ -619,7 +619,7 @@
           "full": "Full"
         },
         "fellShort": "Fell short once this week | Fell short {count} times this week",
-        "topCapacity": "You already have the maximum capacity: tell us in “Report a problem”.",
+        "topCapacity": "You already have the maximum capacity: tell us in “Support”.",
         "notMeasured": "Not measured yet.",
         "notMeasuredToday": "Not measured today yet.",
         "notMeasuredYet": "Measured every night: the first figure comes tomorrow.",
@@ -1225,6 +1225,9 @@
         "retry": "Retry"
       }
     },
+    "support": {
+      "title": "Support"
+    },
     "supportAccess": {
       "title": "Support access",
       "toggle": "Let ERPlora support in",
@@ -1657,7 +1660,7 @@
         "profile": "My profile",
         "employees": "Employees",
         "files": "Files",
-        "report": "Report a problem",
+        "support": "Support",
         "help": "Help"
       },
       "setup": {

@@ -88,6 +88,13 @@ const routes: RouteRecordRaw[] = [
     component: () => import('./pages/ApiDocsPage.vue'),
     meta: { auth: true },
   },
+  // The person's conversation with ERPlora's support; the bell and the device's notice of an answer open it.
+  {
+    path: '/support',
+    name: 'base-support',
+    component: () => import('./pages/SupportPage.vue'),
+    meta: { auth: true, help: true },
+  },
   { path: '/import', redirect: { path: '/settings', hash: '#data' } },
   { path: '/export', redirect: { path: '/settings', query: { data: 'export' }, hash: '#data' } },
   // ── Files ───────────────
