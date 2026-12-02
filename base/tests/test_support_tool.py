@@ -6,7 +6,6 @@ import json
 import httpx
 import pytest
 import respx
-from django.utils import translation
 from live import assistant as shared
 from live.operations import get
 
@@ -42,8 +41,11 @@ def test_a_message_without_files_reaches_support(client, account):
     assert (sent["account"], sent["text"], sent["attachments"]) == (ACCOUNT_ID, "The printer stops", [])
 
 
-@pytest.mark.parametrize(("language", "name"), [("en", "Support"), ("es", "Soporte")])
-def test_its_card_names_the_screen_the_answer_is_read_on(language, name):
-    op = get("base.support.send")
-    with translation.override(language):
-        assert (assistant.cards.screen(op), assistant.cards.app_name(op)) == ("support", name)
+@pytest.mark.parametrize(("language", "name", "label"), [("en", "Support", "Message"), ("es", "Soporte", "Mensaje")])
+def test_its_card_says_the_message_and_the_screen_the_answer_is_read_on(language, name, label):
+    card = assistant.cards.card(get("base.support.send"), {"text": "La pantalla de cobro se queda colgada"}, language)
+
+    assert card["app_name"] == name
+    assert [(field["label"], field["value"]) for field in card["fields"]] == [
+        (label, "La pantalla de cobro se queda colgada")
+    ]
