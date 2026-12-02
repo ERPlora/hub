@@ -89,7 +89,7 @@ coincide con la búsqueda.»). Se refresca sola cuando cambia una cita online en
 
 ### Ajustes
 Aquí preparas la página de reservas que abren tus clientas: si está activada, su título, su mensaje de bienvenida,
-su color, su logo y qué datos pide, y las reglas de reserva que comparte con Citas (antelación, intervalo entre
+su color y qué datos pide, y las reglas de reserva que comparte con Citas (antelación, intervalo entre
 huecos, si las reservas se confirman solas y si la clienta puede cancelar). Abajo eliges qué servicios se reservan
 online. Tus clientas la abren en la dirección de tu negocio terminada en /book, por ejemplo
 aurora.erplora.com/p/aurora/book.
@@ -98,8 +98,7 @@ aurora.erplora.com/p/aurora/book.
 Título «Configuración de la página de reservas». Tres bloques y un botón **Guardar**:
 
 - **Página pública**: «Página pública activada», «Título de la página», «Mensaje de bienvenida», «Color
-  primario» (`#RRGGBB`), «Logo» (una imagen JPG, PNG o WebP que se sube con **Elegir imagen**, se cambia con
-  **Cambiar imagen** y se retira con **Quitar**), «Email obligatorio», «Reservas próximas por móvil» (1 a 50), «Permitir elegir
+  primario» (`#RRGGBB`), «Email obligatorio», «Reservas próximas por móvil» (1 a 50), «Permitir elegir
   profesional», «Permitir notas», «Mensaje de confirmación» y «Política de cancelación» (el texto que lee la
   clienta).
 - **Reglas de reserva** (son las de Citas, compartidas con WhatsApp): «Antelación mínima para reservar
@@ -114,8 +113,8 @@ Al guardar: «Configuración guardada.»; un rechazo sale debajo de su campo («
 
 #### Página de reservas (la clienta, sin sesión)
 Página `/p/<negocio>/book` en la dirección del negocio: la abre cualquiera, sin iniciar sesión ni ver nada del equipo
-(sin su menú). Arriba, el nombre del negocio, su logo (el que se sube en Ajustes, servido desde la dirección del
-propio negocio; sin logo, solo el nombre) y su color. También «Reserva online» y «Elige tus servicios, un día y una hora
+(sin su menú). Arriba, el nombre del negocio, su logo (el del negocio, que se sube en Ajustes › Negocio, servido desde la
+dirección del propio negocio; sin logo, solo el nombre) y su color. También «Reserva online» y «Elige tus servicios, un día y una hora
 libre, y deja tu nombre y tu móvil.»; debajo, el título y el mensaje de bienvenida de los Ajustes y el recorrido:
 servicios con su precio (con su tarifa, como en el TPV: «Desde 65,00 €») y su duración, profesional o «Sin
 preferencia», día, horas libres, nombre, móvil, email, nota y **Reservar**. Junto a **Reservar**, el aviso de quién usa sus datos y el enlace a la política de privacidad.
@@ -169,7 +168,7 @@ Estado: hecho
 Actor: clienta (sin sesión); propietario o administrador, con la vista previa o con el asistente
 Pantalla: Página de reservas (`/p/<negocio>/book`; en desarrollo, también la vista previa)
 Pasos:
-1. Abre la página del negocio: su nombre, su logo (el de los Ajustes, desde la dirección del propio negocio; sin
+1. Abre la página del negocio: su nombre, su logo (el del negocio, desde la dirección del propio negocio; sin
    logo, solo el nombre), título, mensaje de bienvenida y color.
 2. Elige uno o varios servicios (hasta 5) de los **reservables online**, con su precio (en la moneda del negocio,
    la de su país: «20,00 zł» en Polonia; agrupado desde cuatro cifras: «1.234,56 €»), con su tarifa como en el
@@ -282,23 +281,19 @@ Pasos:
 1. Cambia los campos de **Página pública** y de **Reglas de reserva** y pulsa **Guardar**: «Configuración
    guardada.». Se guarda solo lo que cambia, todo junto o nada.
    Lo que se cambia mientras se está guardando no se pierde: se queda en pantalla, por guardar.
-2. En **Logo**, elige una imagen JPG, PNG o WebP (hasta 5 MB y 8000 píxeles por lado): se sube al momento y sale
-   en la miniatura; la página la enseña cuando se pulsa **Guardar**. **Quitar** y **Guardar** dejan la página sin
-   logo. La página lo carga desde la dirección del negocio, nunca desde otra.
+2. El logo de la página es el del negocio: la nota «El logo de la página es el de tu negocio.» lleva con
+   «Cambiar el logo» a **Ajustes › Negocio**, donde se sube.
 3. En **Servicios reservables online**, toca el interruptor de un servicio: se guarda al momento en
    Servicios.
 Entra: los ajustes guardados (o los de fábrica: página apagada, email no obligatorio, 3 reservas próximas por
 móvil, elegir profesional y notas permitidos) y las reglas de Citas.
 Sale: `online_booking.settings.updated` (si cambia algo de la página) y `appointment.settings.updated` (si
 cambia una regla); el interruptor de un servicio, `service.service.updated`.
-Si falla: un color que no es un código como #1A73E8, un logo que no se subió a este negocio («Ese logo no se subió a este
-negocio: vuelve a subirlo.»), un número fuera de rango o un texto demasiado largo, debajo de su campo; no se guarda
-nada. Al subir el logo, un archivo que no es una imagen JPG, PNG o WebP, que pesa más de 5 MB o que mide más de
-8000 píxeles por lado se rechaza debajo de **Logo** («Este archivo no es una imagen PNG.», «La imagen puede pesar 5 MB
-como mucho.»), y uno que no cabe en el espacio del plan, con el aviso de Archivos. Como en las ventanas de formulario, el aviso se quita
+Si falla: un color que no es un código como #1A73E8, un número fuera de rango o un texto demasiado largo, debajo de su
+campo; no se guarda nada. Como en las ventanas de formulario, el aviso se quita
 en cuanto se cambia algo y el motivo de un campo en cuanto se corrige ese campo; los dos vuelven si el
 siguiente intento también se rechaza. Un rechazo sin campo se queda hasta el siguiente intento.
-Implicados: APPOINTMENT-F19, SERVICE-F02
+Implicados: APPOINTMENT-F19, SERVICE-F02, BASE-F134
 
 ### ONLINE_BOOKING-F08 Ver y buscar las reservas
 Estado: hecho
@@ -404,7 +399,6 @@ como «la reserva de internet de Olga» o «lo que tengo en la bandeja».
 | Cancela, con motivo | cambiar reservas (+ cambiar citas) | F05 | `online_booking.booking.cancel` |
 | Borra | borrar reservas (+ borrar citas) | F06 | `online_booking.booking.delete` |
 | Guarda la configuración (y las reglas de Citas) | ajustes (+ ajustes de Citas para las reglas) | F07 | `online_booking.settings.update` |
-| Sube el logo de la página (JPG, PNG o WebP, hasta 5 MB); se enseña al guardar la configuración | ajustes | F07 | `online_booking.settings.upload_logo` |
 | Reserva y cancela desde la página (públicas) | `online_booking.public` | F01, F11 | `online_booking.public.book`, `.cancel` |
 
 No-show, cancelar y borrar son de **riesgo alto** para el asistente: su tarjeta pide la confirmación antes de
@@ -466,15 +460,13 @@ del equipo con su sesión abierta.
 - Modelos (UUIDv7, sin `hub_id`): `Settings` (una fila; sin ella, los de fábrica) y `Booking` (una por cita
   reservada desde la página: la cita, el hash del enlace y la huella del visitante). Cada negocio tiene su propia
   BD, así que la fila única de `Settings` (y las `Booking`) es la de ese negocio.
-- **El logo** (`logo.py`, `services/logo.py`): `online_booking.settings.upload_logo` lo guarda como toda imagen que
-  un negocio enseña a cualquiera (`base.public_images`, la misma subida que Página web), sin pasar por el asistente
-  (lleva el fichero), en la carpeta pública `online_booking/logo/` de su prefijo (`public_media`), que `/p/media/`
-  sirve desde la dirección del negocio: la única de la que la CSP de la página carga imágenes. `Settings.logo`
-  guarda el nombre del fichero (`<16 hex>.<jpg|png|webp>`) y `settings.update` solo acepta uno subido a este
-  negocio (422 en `logo`); `logo_url` de `settings.get` y de `public.page` es su dirección, del propio negocio.
-  Subir no cambia la página: la cambia **Guardar**. La dirección externa de antes (`logo_url`) ya no se acepta
-  (422 en `logo_url`); su columna salió del modelo sin copiar nada, porque la página nunca la enseñó, y se borra
-  de la base en un despliegue posterior.
+- **El logo** es el del negocio (BASE-F134): la app no guarda ninguno. `logo_url` de `public.page`,
+  `public.booking` y `public.cancel` es la dirección que da `base.queries.business_logo.logo_url`, servida desde la
+  dirección del negocio, la única de la que la CSP de la página carga imágenes. El logo que un negocio había subido
+  aquí no se copia: una migración de esquema no lee ni escribe ficheros del negocio, así que se vuelve a subir una vez
+  en los datos del negocio. `Settings.logo` salió del modelo (`0003_settings_without_logo`) y su columna sigue en la
+  base, con su valor por defecto en la base, para el código del despliegue anterior: se borra en un despliegue
+  posterior, como la de `logo_url`, que ya no lee nadie.
 - **Operaciones públicas**: permiso `online_booking.public` (contrato arriba). Para lo que piden a otras
   apps usan `delegated(ctx)`: el mismo contexto con los permisos justos de Citas, Clientes, Servicios,
   Horarios y Personal (como `appointment.queries.agenda.reader`), y como actor «online booking» cuando no hay
@@ -573,7 +565,7 @@ Cómo las expone la plataforma (la puerta pública `/p/` de `base`):
   aviso con el nombre del negocio y ese enlace. De lo demás del negocio no da nada.
 - **De quién es el enlace**: `public.booking` y `public.cancel` dan el mismo nombre del negocio (`business_name`) y la
   dirección de su logo (`logo_url`, vacía sin logo) que `public.page`, de la misma pieza (`LinkOwnerOut` de
-  `public_page.py`); el logo sale de los ajustes guardados aunque la página esté apagada. Un enlace que no existe da
+  `public_page.py`); el logo es el del negocio y sale aunque la página esté apagada. Un enlace que no existe da
   el 404 `online_booking.booking_not_found` sin nada del negocio.
 
 ## Cómo son las páginas (para quien lo mantiene)
@@ -626,7 +618,7 @@ leída, (S) solo el extracto del buscador).
 | ¿Qué pide el formulario y cómo se reconoce a la clienta? | **Nombre y móvil obligatorios, email opcional** (ajuste); la ficha se reconoce por el **móvil en E.164**, se enlaza o se crea, y la página nunca cambia una ficha que existe; sin código SMS en la v1 | Fresha (F) fresha.com/help-center/knowledge-base/online-presence/102398-learn-how-clients-book-appointments-online · Square (S) community.squareup.com/t5/Questions-How-To/Appointments-Client-Code-needed-to-book-online/m-p/130880 · Mangomint (F) mangomint.com/learn/online-booking-from-the-clients-perspective · Timely (S) help.gettimely.com/article/827-client-login-faq · Acuity (F) acuityscheduling.com/learn/how-clients-book-with-acuity · Microsoft Bookings (F) learn.microsoft.com/en-us/microsoft-365/bookings/define-service-offerings · Google Calendar (F) support.google.com/calendar/answer/10729749 · SimplyBook.me (S) tech-support.simplybook.me/t/719-cant-book-using-new-simplybook-account-client-phone-value-is-wrong/725 · foro: Square, fichas duplicadas (S) community.squareup.com/t5/Appointments-Bookings/Customer-Profile-Duplication/td-p/829070 |
 | ¿Qué antiabuso lleva la página pública? | **Límite de reservas próximas por móvil (ajuste), límite por dispositivo y hora, límite por negocio y hora, y la confirmación manual como válvula**; campo trampa en la plantilla. Sin reCAPTCHA (choca con la CSP, nada por CDN) ni SMS por reserva (coste). Bloquear clienta, a Clientes | SimplyBook.me (F) help.simplybook.me/wiki/Anti-Fraud/Spam_Protection_Custom_Feature · Cal.com (F) cal.com/help/event-types/booker-active-booking-limit · Fresha (F) fresha.com/help-center/knowledge-base/clients/346-block-clients-from-booking · Timely (S) help.gettimely.com/hc/en-gb/articles/4410438923031-How-to-block-a-client · Calendly (F) calendly.com/help/abuse-prevention · Google Calendar (F) support.google.com/calendar/answer/11902347 · Square (F) squareup.com/help/us/en/article/5351-manage-your-square-appointments-account-settings · Vagaro (F) vagaro.com/pro/updates/limit-customer-booking · Microsoft Bookings (F) learn.microsoft.com/en-us/microsoft-365/bookings/define-service-offerings |
 | ¿A qué política de privacidad enlaza el formulario de reserva? (2026-11-19) | **A la de ERPlora en erplora.com, junto al nombre del negocio**: el negocio decide sobre los datos de su clienta y ERPlora los trata por su encargo, como dice esa política. Es lo de las herramientas en las que el responsable es el negocio (Square, Calendly, SimplyBook.me; Microsoft Bookings, sin enlace propio, nombra al negocio); los marketplaces (Fresha, Booksy, Treatwell) enlazan la suya porque el responsable son ellos. Un enlace propio del negocio (Microsoft Bookings, Appointedd) sería un ajuste nuevo: no entra en esta versión | Square (S) squareup.com/legal/privacy-no-account-archive · foro Square (S) community.squareup.com/t5/Using-Square/Privacy-Policy-Link-when-booking-appointment/td-p/304895 · Calendly (S) calendly.com/privacy · SimplyBook.me (S) ovhi.simplybook.me/en/gdpr-compliance · Microsoft Bookings (S) github.com/microsoftgraph/microsoft-graph-docs-contrib/blob/main/api-reference/beta/resources/bookingpagesettings.md · Appointedd (F) support.appointedd.com/en/articles/1856059-how-to-link-your-privacy-policy-in-your-online-booking-tools · Setmore (S) support.setmore.com/en/articles/490929-add-booking-policy-terms-conditions · Fresha (S) terms.fresha.com/partner-terms · Booksy (S) booksy.com/en-ie/p/information-obligation · Treatwell (S) treatwell.es/en/info/privacy-policy |
-| ¿El logo de la página es una dirección o una imagen que se sube? ¿Y las direcciones ya guardadas? (2026-11-19) | **Una imagen que se sube** en los ajustes, con **Cambiar** y **Quitar**, servida desde la dirección del negocio, la única que deja cargar la CSP de la página. Las direcciones guardadas **no se copian ni se siguen leyendo**: nunca se vieron (la CSP las bloqueaba) y descargarlas desde el servidor abriría la puerta a pedir cualquier dirección; el negocio sube su logo. Discourse cambió sus campos de logo por dirección a subida y su respaldo a la dirección antigua cuando el logo nuevo estaba vacío le dio fallos: aquí no hay respaldo | Square (S) squareup.com/help/us/en/article/8425-promote-your-brand-and-services-on-your-booking-site · Acuity (S) help.acuityscheduling.com/hc/articles/31039924251661 · Calendly (S) calendly.com/help/account-settings-overview · Setmore (S) support.setmore.com/en/articles/9756019-your-brand · Fresha (S) fresha.com/help-center/knowledge-base/online-presence/266-create-your-online-profile · Shopify (S) help.shopify.com/en/manual/online-store/images/theme-images · Odoo (S) hibou.io/docs/website-ecommerce-72/websites-1445 · Salonist (S) help.salonist.io/en/articles/9158245-how-to-add-logo-on-the-online-booking-page · foro: Discourse (S) meta.discourse.org/t/logo-upload-is-not-working-in-wizard-or-site-settings/102119 |
+| ¿El logo de la página es una dirección o una imagen que se sube? ¿Y las direcciones ya guardadas? (2026-11-19) | **Una imagen que se sube**, con **Cambiar** y **Quitar**, servida desde la dirección del negocio, la única que deja cargar la CSP de la página; hoy es la del logo del negocio, que se sube una vez en sus datos y usan la página y el papel (BASE-F134). Las direcciones guardadas **no se copian ni se siguen leyendo**: nunca se vieron (la CSP las bloqueaba) y descargarlas desde el servidor abriría la puerta a pedir cualquier dirección; el negocio sube su logo. Discourse cambió sus campos de logo por dirección a subida y su respaldo a la dirección antigua cuando el logo nuevo estaba vacío le dio fallos: aquí no hay respaldo | Square (S) squareup.com/help/us/en/article/8425-promote-your-brand-and-services-on-your-booking-site · Acuity (S) help.acuityscheduling.com/hc/articles/31039924251661 · Calendly (S) calendly.com/help/account-settings-overview · Setmore (S) support.setmore.com/en/articles/9756019-your-brand · Fresha (S) fresha.com/help-center/knowledge-base/online-presence/266-create-your-online-profile · Shopify (S) help.shopify.com/en/manual/online-store/images/theme-images · Odoo (S) hibou.io/docs/website-ecommerce-72/websites-1445 · Salonist (S) help.salonist.io/en/articles/9158245-how-to-add-logo-on-the-online-booking-page · foro: Discourse (S) meta.discourse.org/t/logo-upload-is-not-working-in-wizard-or-site-settings/102119 |
 | ¿Cómo gestiona su reserva la clienta sin cuenta? | **Enlace secreto en la confirmación** que enseña la cita y la cancela; el corte en horas lo aplica el servidor y, pasado, «contacta con el negocio» | Square (F) community.squareup.com/t5/Using-Square/How-do-clients-cancel-their-own-appointments/m-p/21338 y squareup.com/gb/en/appointments/features/cancellation-policy · Treatwell (F) treatwell.es/en/info/booking-terms-and-conditions · SimplyBook.me (F) help.simplybook.me/wiki/Cancellation_Policy_custom_feature · Acuity (F) acuityscheduling.com/learn/how-clients-book-with-acuity · Odoo (F) odoo.com/documentation/19.0/applications/productivity/appointments.html · Microsoft Bookings (F) learn.microsoft.com/en-us/microsoft-365/bookings/set-scheduling-policies · Fresha (S) fresha.com/help-center/knowledge-base/calendar/102184-manage-online-bookings-settings · Calendly (F, sin corte: queja en su foro) calendly.com/help/how-to-add-a-cancellation-policy |
 | «Sin preferencia» de profesional | **Estándar**; se asigna al **primer profesional libre por un orden fijo del equipo** (determinista, se puede probar); el negocio puede ocultar la elección | Fresha (F) fresha.com/help-center/knowledge-base/calendar/102178-set-up-new-appointment-assignment · Square (F) squareup.com/help/us/en/article/5351-manage-your-square-appointments-account-settings · Mangomint (F) mangomint.com/learn/adjusting-staff-selection-options-in-online-booking · SimplyBook.me (F) help.simplybook.me/wiki/Any_Employee_Selector_custom_feature · Timely (S) help.gettimely.com/hc/en-gb/articles/1500002268342 · Acuity (S) help.acuityscheduling.com/hc/articles/16676903042829 · Microsoft Bookings (F) learn.microsoft.com/en-us/microsoft-365/bookings/define-service-offerings · Odoo (F) odoo.com/documentation/18.0/applications/productivity/appointments.html · Calendly (S) help.calendly.com/hc/en-us/articles/4402432846999 |
 | ¿Dónde viven antelaciones, intervalo y confirmación automática? | **En los ajustes de reserva online del negocio, un solo bloque**, que solo ata al canal de la clienta (la agenda interna no). Aquí son las reglas de Citas (que ya solo atan a la clienta y valen también para WhatsApp) y se editan desde los Ajustes de esta app | Square (F) squareup.com/help/us/en/article/5351-manage-your-square-appointments-account-settings · Fresha (S) fresha.com/help-center/knowledge-base/calendar/102184-manage-online-bookings-settings · Phorest (S) phorest.helpjuice.com/305579-your-checklist-for-going-live-with-online-bookings-gb · Vagaro (F) vagaro.com/learn/the-quickstart-guide-to-vagaro · Timely (S) help.gettimely.com/hc/en-gb/articles/33525019868183 · Microsoft Bookings (F) learn.microsoft.com/en-us/microsoft-365/bookings/set-scheduling-policies · Odoo (F) odoo.com/documentation/19.0/applications/productivity/appointments.html · Google Calendar (F) support.google.com/calendar/answer/10729749 · Calendly (S) help.calendly.com/hc/en-us/articles/1500004754122 |

@@ -67,6 +67,10 @@ TOOLS = {
     "invoice.quote.update",
     "invoice.quote.accept",
     "invoice.quote.reject",
+    "invoice.quote.convert",
+    "invoice.quote.pdf",
+    "invoice.quote_email.send",
+    "invoice.quote_email.list",
     "invoice.quote_numbering.get",
     "invoice.quote_numbering.update",
 }
@@ -247,10 +251,18 @@ OWN_WORDS = [
     ("en", "invoice.quote_numbering.get", "what will our next estimate be called?"),
     ("es", "invoice.quote_numbering.update", "quiero que la numeración de los presupuestos lleve OFE delante"),
     ("en", "invoice.quote_numbering.update", "I want OFE at the beginning of every estimate"),
+    ("es", "invoice.quote.convert", "Talleres Mercedes ya ha aceptado el PRE-2026-000007: hazle ya su factura"),
+    ("en", "invoice.quote.convert", "Talleres Mercedes said yes to PRE-2025-000317, so bill it now"),
+    ("es", "invoice.quote.pdf", "necesito el PRE-2026-000007 en un archivo PDF para imprimirlo"),
+    ("en", "invoice.quote.pdf", "save PRE-2025-000317 as a PDF for me, I'll print it"),
+    ("es", "invoice.quote_email.send", "hazle llegar a Talleres Mercedes el presupuesto PRE-2026-000007 a su email"),
+    ("en", "invoice.quote_email.send", "Talleres Mercedes want their estimate dropped into their inbox"),
+    ("es", "invoice.quote_email.list", "el PRE-2026-000007 que mandamos a Talleres Mercedes, ¿les llegó o falló?"),
+    ("en", "invoice.quote_email.list", "did the estimate reach Talleres Mercedes or did it bounce?"),
 ]
 
 
-def test_invoice_offers_its_thirty_eight_tools():
+def test_invoice_offers_its_forty_two_tools():
     """Invoicing's assistant tools (``AI``, never ``INTERNAL``): a silent drop of a tool fails."""
     tools = {name for name, op in registry.items() if op.app_label == "invoice" and assistant.tools.is_tool(op)}
     assert all(isinstance(registry[name].ai_spec(), AI) for name in tools)

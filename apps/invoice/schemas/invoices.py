@@ -20,6 +20,7 @@ from apps.invoice.schemas.fields import (
     DIRECTION,
     MAX_AMOUNT,
     DocumentAmountsOut,
+    DocumentLinkOut,
     SEARCH,
     Direction,
     InvoiceRefIn,
@@ -178,8 +179,8 @@ class ManualLineIn(Schema):
         return value
 
 
-class InvoiceCreateIn(RecipientIn, InvoicePaymentIn):
-    """A manual invoice: VAT on top of each price, closed once per rate."""
+class ManualTermsIn(RecipientIn, InvoicePaymentIn):
+    """What a manual invoice says besides its lines: its customer, series, dates, payment and withholding."""
 
     series_id: UUID | None = Field(
         None, description="Id of the series to number it in (F1 or F2, active).", json_schema_extra=A_SERIES
@@ -206,6 +207,11 @@ class InvoiceCreateIn(RecipientIn, InvoicePaymentIn):
         description="IRPF the customer withholds, % of the taxable base, if any: 15, 7, 1 or 19. It only takes from what is "
         "collected. Never on a ticket.",
     )
+
+
+class InvoiceCreateIn(ManualTermsIn):
+    """A manual invoice: VAT on top of each price, closed once per rate."""
+
     notes: _text(2000) = Field("", description="Free notes printed on the invoice.")
     lines: list[ManualLineIn] = Field(
         min_length=1,
@@ -354,6 +360,7 @@ class InvoiceOut(InvoiceRowOut, DocumentIssuerOut, WithholdingOut, PaymentDetail
     substitutes: InvoiceLinkOut | None
     substituted_by: InvoiceLinkOut | None
     rectifications: list[InvoiceLinkOut]
+    quote: DocumentLinkOut | None = Field(description="The quote it was made from; none for any other invoice.")
     remaining: int = Field(
         description="What is left of it after its rectifications, cents.", json_schema_extra={"money": True}
     )

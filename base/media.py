@@ -10,7 +10,8 @@ never served here. A name that is a folder on disk (local development) is not fo
 
 Each app says which folders of its own are served, in its ``LiveAppConfig``: ``public_media``, whose files anyone sees
 (the website's images), and ``members_media``, whose files only a session of this hub sees (a template's sample in the
-WhatsApp inbox); base's own are the people's photos (:data:`AVATARS_FOLDER`, for the hub's sessions). A folder starts
+WhatsApp inbox); base's own are the people's photos (:data:`AVATARS_FOLDER`, for the hub's sessions) and the
+business's logo (:data:`LOGO_FOLDER`, for anyone, whatever apps are on). A folder starts
 with the app's label and a ``/`` and never climbs out of it, so no app opens another's files: what does not is never
 served and is said at start (``base.E010``). A visitor asking for a members' file gets the 404 of a missing one, and an
 app the business turned off serves none of its own.
@@ -38,6 +39,8 @@ from base.storage import hub_prefix
 MAX_NAME_LENGTH = 200
 #: The people's photos («My profile»): base's own folder, served only to a session of this hub.
 AVATARS_FOLDER = "avatars/"
+#: The business's logo and its print version (``base.services.business_logo``): base's own folder, served to anyone.
+LOGO_FOLDER = "logo/"
 #: What an app declares in its ``LiveAppConfig``: the folders of its own whose files anyone may see…
 PUBLIC_MEDIA = "public_media"
 #: …and the ones only a session of this hub may see.
@@ -84,8 +87,9 @@ def media(request: HttpRequest, hub: str, name: str) -> FileResponse:
 
 def served_folders() -> list[Folder]:
     """Every folder served, the members' first (a members' folder inside a public one stays theirs): base's people's
-    photos and the sound ones each installed app declares (what ``base.E010`` refuses is never served)."""
-    folders = [Folder(AVATARS_FOLDER, "base", members=True)]
+    photos and business logo, and the sound ones each installed app declares (what ``base.E010`` refuses is never
+    served)."""
+    folders = [Folder(AVATARS_FOLDER, "base", members=True), Folder(LOGO_FOLDER, "base", members=False)]
     for config in all_live_app_configs():
         for attribute, members in ((MEMBERS_MEDIA, True), (PUBLIC_MEDIA, False)):
             if _problems(config, attribute):

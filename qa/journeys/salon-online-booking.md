@@ -13,7 +13,7 @@ Para qué: que las clientas reserven solas desde el móvil y que el salón confi
 
 ## Recorrido
 
-1. ONLINE_BOOKING-F07 — la página de reservas del salón.
+1. BASE-F134, ONLINE_BOOKING-F07 — el logo del salón, en los datos del negocio, y la página de reservas del salón.
 2. ONLINE_BOOKING-F01 — la clienta reserva un corte desde su móvil.
 3. ONLINE_BOOKING-F10 — la clienta vuelve a ver su reserva con su enlace.
 4. ONLINE_BOOKING-F08 — en el salón, la reserva nueva, buscada por el móvil de la clienta: el responsable la ve con su teléfono.

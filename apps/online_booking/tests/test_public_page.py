@@ -12,6 +12,7 @@ from apps.customer.models import Customer
 from apps.online_booking import public_page
 from apps.online_booking.models import Booking, Settings
 from apps.online_booking.schemas.public import PublicBookIn
+from base.models.business_logo import BusinessLogo
 from base.tenancy.context import use_hub
 from base.tests.test_public_door import B_HOST, TOKEN, book_here, door
 from config.api import api
@@ -53,7 +54,7 @@ BOOKING_FIELDS = {
 }
 LINK_OWNER_FIELDS = {"business_name", "logo_url"}
 SPAM = "https://cheap-pills.example"
-#: An upload's name, as ``apps.online_booking.logo`` keeps it.
+#: The business's logo, as Settings › Business keeps it (``base.models.business_logo``).
 LOGO = "0123456789abcdef.png"
 
 
@@ -134,10 +135,11 @@ def test_a_trap_field_filled_with_something_that_is_no_text_is_refused_the_same(
 
 
 def booked_with_logo(client) -> tuple[dict, str]:
-    """A booking made on the page of «Salón Lucía», whose page then shows :data:`LOGO`; with the address it shows it at."""
+    """A booking made on the page of «Salón Lucía», whose business then has :data:`LOGO`; with the address the page
+    shows it at."""
     named(A, "Salón Lucía")
     booked = book_here(client, open_salon())
-    assert Settings.objects.update(logo=LOGO) == 1
+    BusinessLogo.objects.create(name=LOGO)
     shown = public("page").logo_url
     assert shown.startswith("/p/media/") and shown.endswith(LOGO)
     return booked, shown

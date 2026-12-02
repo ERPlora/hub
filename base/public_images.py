@@ -1,11 +1,12 @@
-"""An image a business uploads for anyone to see on its own pages: the website's images, the booking page's logo.
+"""An image a business uploads for anyone to see on its own pages: the website's images, the business's logo.
 
 It comes in base64 (``base.schemas.public_images.ImageUploadIn``) as a JPG, PNG or WebP of :data:`MAX_BYTES` and
 :data:`MAX_SIDE` pixels a side at most, read whole by Pillow as the type it claims, and is kept as it came in the hub
 file store (``base.storage``) under its hub's prefix, in its app's folder (one its app declares in ``public_media``,
 which ``base.media`` serves to anyone from the hub's own host), named by the first :data:`HASH_CHARS` hex of its
-sha256: the same file uploaded twice is one object, whose URL never changes. A new file must fit in the plan's space
-as Files counts it (409 ``base.file_no_space``). No ORM here: the app keeps what it needs of the image.
+sha256: the same file uploaded twice is one object, whose URL never changes. A file the Hub makes from one of them (the
+logo's print version) is kept beside it the same way (:func:`keep_made`). A new file must fit in the plan's space as
+Files counts it (409 ``base.file_no_space``). No ORM here: the app keeps what it needs of the image.
 """
 
 import base64
@@ -70,12 +71,23 @@ def keep(ctx: OperationContext, folder: str, data: ImageUploadIn) -> Kept:
     sha = hashlib.sha256(raw).hexdigest()
     name = f"{sha[:HASH_CHARS]}.{EXTENSIONS[data.content_type]}"
     key = f"{hub_prefix(hub)}/{folder}{name}"
+    _save_once(ctx, key, raw)
+    return Kept(key, name, media_url(hub, f"{folder}{name}"), sha, width, height, len(raw))
+
+
+def keep_made(ctx: OperationContext, folder: str, name: str, raw: bytes) -> str:
+    """Keep ``raw``, a file the Hub made from an image kept in ``folder``, as ``name`` beside it; where it is served."""
+    hub = hub_id(ctx.scope)
+    _save_once(ctx, f"{hub_prefix(hub)}/{folder}{name}", raw)
+    return media_url(hub, f"{folder}{name}")
+
+
+def _save_once(ctx: OperationContext, key: str, raw: bytes) -> None:
     store = storages["hub_files"]
     if not store.exists(key):
         # Files' own check of the plan's space: the hub's prefix already counts its files and its apps' images.
         refuse_past_the_plans_space(ctx, store, len(raw))
         store.save(key, ContentFile(raw))
-    return Kept(key, name, media_url(hub, f"{folder}{name}"), sha, width, height, len(raw))
 
 
 def _refuse_file(message: str) -> InvalidPayload:

@@ -2,7 +2,7 @@
 // The booking page a customer opens without a session at `/p/<slug>/book` of the business's own host, in each of the
 // three sizes (apps/online_booking/WORKBOOK.md), with a Spanish browser: it says it is loading, books a service with no
 // preference of professional on a day and at a free time with her name and mobile (the appointment is in the diary,
-// pending, booked online), with the logo the owner uploaded served from the business's own address (none without one),
+// pending, booked online), with the business's logo served from its own address (none without one),
 // sees and cancels it right away on the same page, says when the business has nothing to book
 // online and when it does not take online bookings, with no menu of the team's, all under the strict CSP of every page
 // (no violation reported). Another business's slug on this host is not found, nor this one's on another host. The
@@ -12,9 +12,10 @@
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
 import { aMonday } from './appointment-helpers';
+import { removeBusinessLogo, setBusinessLogo } from './business-logo';
 import { pickDay } from './date-time-fields';
 import { A, B, capture, psql } from './helpers';
-import { BOOKING_LOGO, cast, keepTheBusiness } from './online-booking-helpers';
+import { cast, keepTheBusiness } from './online-booking-helpers';
 import { FLOW_VIEWPORTS, noHorizontalScroll, ownerPage, post } from './service-helpers';
 
 const TAG = 'E2E PB';
@@ -46,11 +47,10 @@ FLOW_VIEWPORTS.forEach((vp, index) => {
     const day = aMonday(index);
     try {
       const who = await cast(owner, named(vp.label), day);
-      const logo = await post<{ id: string; url: string }>(owner, '/online_booking/settings/logo', BOOKING_LOGO, 201);
+      const logo = await setBusinessLogo(owner);
       await post(owner, '/online_booking/settings', {
         page_title: named(`Salon ${vp.label}`),
         welcome_message: 'Tu próxima cita, sin llamar.',
-        logo: logo.id,
         primary_color: '#6366f1',
       }, 200);
 
@@ -80,14 +80,14 @@ FLOW_VIEWPORTS.forEach((vp, index) => {
       await expect(page.locator('[data-testid=ob-preview-trap-input]')).toHaveAttribute('tabindex', '-1');
       await expect(page.locator('[data-testid=ob-preview-trap-input]')).toHaveAttribute('autocomplete', 'off');
       await shoot('form');
-      // An address of somewhere else is no logo any more; without a logo, the page shows the business's name alone.
-      await post(owner, '/online_booking/settings', { logo_url: 'https://www.python.org/static/img/python-logo.png' }, 422);
-      await post(owner, '/online_booking/settings', { logo: '' }, 200);
+      // The page takes no logo of its own; without the business's, it shows the business's name alone.
+      await post(owner, '/online_booking/settings', { logo: logo.id }, 422);
+      await removeBusinessLogo(owner);
       await page.goto(PAGE);
       await expect(page.locator('[data-testid=ob-preview-title]')).toBeVisible();
       await expect(page.locator('[data-testid=ob-preview-business-logo]')).toHaveCount(0);
       await shoot('no-logo');
-      await post(owner, '/online_booking/settings', { logo: logo.id }, 200);
+      await setBusinessLogo(owner);
       await page.goto(PAGE);
       await expect(page.locator('[data-testid=ob-preview-business-logo]')).toBeVisible();
       // A customer is no member of the team: no side menu, and no button to open one.
@@ -140,12 +140,12 @@ FLOW_VIEWPORTS.forEach((vp, index) => {
       const statusBox = (await status.boundingBox())!;
       expect(Math.round(statusBox.y - (logoBox.y + logoBox.height))).toBeGreaterThanOrEqual(12);
       await shoot('personal');
-      await post(owner, '/online_booking/settings', { logo: '' }, 200);
+      await removeBusinessLogo(owner);
       await page.goto(address ?? '');
       await expect(status).toContainText('Pendiente');
       await expect(personal.locator('[data-testid=ob-preview-business-logo]')).toHaveCount(0);
       await shoot('personal-no-logo');
-      await post(owner, '/online_booking/settings', { logo: logo.id }, 200);
+      await setBusinessLogo(owner);
       await page.goto(address ?? '');
       await expect(status).toContainText('Pendiente');
       await page.locator('[data-testid=ob-preview-cancel]').click();

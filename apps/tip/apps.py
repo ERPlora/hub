@@ -73,6 +73,7 @@ class TipConfig(LiveAppConfig):
     # module's own icon. Whoever only records tips opens «My tips» alone; a manager reads the settings blocked.
     navigation = [
         Nav("tips", _("Tips"), "ion:wallet-outline", "/tip/tips", permission="tip.manage"),
+        Nav("split", _("Tip pooling"), "ion:people-outline", "/tip/split", permission="tip.manage"),
         Nav("report", _("Report"), "ion:list-outline", "/tip/report", permission="tip.manage"),
         Nav("settings", _("Settings"), "ion:settings-outline", "/tip/settings", permission="tip.manage"),
         Nav("mine", _("My tips"), "ion:person-outline", "/tip/mine", permission="tip.view_tip"),

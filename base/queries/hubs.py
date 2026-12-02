@@ -11,6 +11,7 @@ from live.operations import AI, INTERNAL, operation
 
 from base import business
 from base.auth import SAAS_PANEL_PATH, saas_url
+from base.queries.business_logo import logo_urls
 from base.models import Hub
 from base.models.locations import Location
 from base.operations import is_platform_hub
@@ -61,8 +62,8 @@ def hubs_by_slugs(ctx: OperationContext, data: HubsBySlugIn) -> dict[str, Any]:
     output=BusinessOut,
     ai=AI(
         description=(
-            "Reads this business's name, country, time zone, language and currency, as erplora.com registered it. Its "
-            "name, time zone and language are changed on erplora.com by the owner or an administrator, never here. Its "
+            "Reads this business's name, country, time zone, language and currency, as erplora.com registered it, and "
+            "whether it has a logo (uploaded in Settings › Business). Its name, time zone and language are changed on erplora.com by the owner or an administrator, never here. Its "
             "country no longer changes once the business is ready, and its currency is always the country's: it "
             "changes only with the country. Without settings_url and not a demo, it is ERPlora's own business: only "
             "ERPlora sets all of this, on its server."
@@ -130,6 +131,7 @@ def _business(  # noqa: PLR0913
         "currency_decimals": business.currency_decimals(currency),
         "demo": demo,
         "settings_url": settings_url,
+        **logo_urls(ctx.scope),
     }
 
 

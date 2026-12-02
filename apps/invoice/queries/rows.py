@@ -11,7 +11,7 @@ from live.context import OperationContext
 from live.errors import NotFound
 
 from apps.invoice.document_issuer import document_issuer
-from apps.invoice.models import Invoice, InvoiceLine
+from apps.invoice.models import Invoice, InvoiceLine, Quote
 from apps.invoice.payment_details import printed_iban
 from apps.invoice.queries.overdue import is_overdue
 from apps.invoice.queries.ownership import INVOICES
@@ -169,6 +169,7 @@ def invoice_detail(invoice: Invoice) -> dict:
         "sale_id": invoice.source_sale_id,
         "sale_number": invoice.source_sale.number if invoice.source_sale_id else "",
         "refund_id": invoice.source_refund_id,
+        "quote": Quote.objects.filter(invoice=invoice).values("id", "number").first(),
         "rectifies": _link(invoice.rectifies),
         "substitutes": _link(invoice.substitutes),
         "substituted_by": _link(substituted_by),

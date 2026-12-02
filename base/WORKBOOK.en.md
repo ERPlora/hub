@@ -187,12 +187,13 @@ screen" — "Your role in this business does not open it.", the names of who can
 avatar, and "Go to Home".
 
 ### Settings · Business
-<!-- from WORKBOOK.md sha256:1a0de23672c9 -->
+<!-- from WORKBOOK.md sha256:97405cf7748c -->
 The second of the tabs at the bottom of "Settings" ("General", "Business", "Printing" and "Data and backups").
 The "Your business" card shows, with no fields to fill in, "Business name", "Country", "Time
 zone" (with the time it is there), "Currency" and "Business language", each with a line that says what it is
 for. Below, where they are changed and, for the owner and the administrator, "Change on erplora.com" (in the installed app, in the device's browser; the Google Play copy does not have it). Further
-down, "Fiscal data", which opens Invoicing's issuer.
+down, the "Logo" card, with the business's logo and how it prints, and "Fiscal data", which opens Invoicing's
+issuer.
 
 ### Settings · Printing
 <!-- from WORKBOOK.md sha256:35026ff0c1c7 -->
@@ -399,7 +400,7 @@ On the Employees screens and the API documentation:
 | No permission | Whoever does not run the business has no "API keys" or "Approvals" tabs (their address opens "Staff"), sees nobody's email and does not open a person's page; in Settings, "Only who runs the business can change it.". With the documentation hidden: "The API documentation is hidden in this business.". |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:4a51b0558006 -->
+<!-- from WORKBOOK.md sha256:1804478c4462 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -530,6 +531,7 @@ On the Employees screens and the API documentation:
 | BASE-F131 | See in the bell the roles to review | done |
 | BASE-F132 | Open the Hub on a phone with the side menu's code | done |
 | BASE-F133 | Turn this device's notices back on (Android app) | done |
+| BASE-F134 | Put up the business's logo | done |
 
 ### BASE-F01 See what the business still has to set up
 <!-- from WORKBOOK.md sha256:ed75c3653f5d -->
@@ -1820,6 +1822,31 @@ In: the business's country.
 Out: nothing saved.
 If it fails: as in "See the business's country".
 Involved: BASE-F49
+
+### BASE-F134 Put up the business's logo
+<!-- from WORKBOOK.md sha256:57852643cd19 -->
+Status: done
+Actor: owner, administrator
+Screen: Settings · Business
+Steps:
+  1. In "Business", the "Logo" card shows the business's logo and, beside it, "How it prints": the same logo in black
+     and white, at the size the receipt printer prints it. Without a logo, "No image yet".
+  2. Tap **Choose image** and choose a JPG, PNG or WebP image (up to 5 MB and 8000 pixels a side): it is saved at once,
+     with no other button, and both pictures show. **Replace image** puts another one in its place and **Remove**
+     leaves the business without a logo.
+  3. The logo is one per business and whoever needs it uses it: the booking page shows it at the top and the receipt
+     printer prints it in black and white, centred, on the receipt and on the invoice (under the fiscal QR, which goes
+     first) and at the very top of the table bill, if Printing's "Print the logo" is on.
+In: the image the business chooses.
+Out: the business's logo and its version for paper (black and white, at most 384 dots wide and 200 high, dithered),
+kept together; `base.business.get` gives both addresses (`logo_url`, `logo_print_url`), served from the business's own
+address. Event `base.business.logo_changed`.
+If it fails: a file that is not a JPG, PNG or WebP image, that weighs more than 5 MB or that measures more than 8000
+pixels a side is refused under the picture ("This file is not a PNG image.", "The image may weigh 5 MB at most.") and
+the logo stays as it was; one that does not fit in the plan's space, with Files' notice. If it cannot be removed, under
+it "Couldn’t remove the logo." shows. Whoever does not run the business sees it without being able to change it: "Only
+the owner or an administrator changes the logo.".
+Involved: ONLINE_BOOKING-F01, ONLINE_BOOKING-F07, PRINTING-F06, PRINTING-F24
 
 ### BASE-F51 Change the business's language on erplora.com
 <!-- from WORKBOOK.md sha256:2cc38c90bc3e -->

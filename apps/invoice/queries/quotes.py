@@ -56,6 +56,7 @@ def quote_detail(quote: Quote) -> dict:
         "decided_by": quote.decided_by,
         "created_at": quote.created_at,
         "created_by": quote.created_by,
+        "invoice": {"id": quote.invoice_id, "number": quote.invoice.number} if quote.invoice_id else None,
     }
 
 

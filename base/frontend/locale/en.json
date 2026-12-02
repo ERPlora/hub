@@ -670,7 +670,13 @@
       "change": "Change on erplora.com",
       "fiscal": "Fiscal data",
       "fiscalHint": "Legal name, tax ID and address: the ones the invoices use",
-      "fiscalInstall": "Install the Invoicing app to write the fiscal data"
+      "fiscalInstall": "Install the Invoicing app to write the fiscal data",
+      "logo": "Logo",
+      "logoPrint": "How it prints",
+      "logoPrintAlt": "The logo in black and white, as the receipt printer prints it",
+      "logoUse": "It shows on the booking page and prints on the receipt, the bill and the invoice.",
+      "logoOthers": "Only the owner or an administrator changes the logo.",
+      "logoRemoveError": "Couldn’t remove the logo."
     },
     "settingsTickets": {
       "printers": "Printers and ticket",

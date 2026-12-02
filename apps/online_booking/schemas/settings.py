@@ -5,11 +5,10 @@ from typing import Annotated
 
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import gettext_noop
-from ninja import Field
+from ninja import Field, Schema
 from pydantic import AfterValidator, StringConstraints
 
 from apps.appointment.schemas.settings import AdvanceDays
-from apps.online_booking.logo import LogoFieldsOut, LogoName
 from apps.online_booking.schemas.fields import In, _text
 from base.schemas.assistant import colour
 
@@ -49,9 +48,6 @@ class SettingsIn(In):
     )
     primary_color: Colour | None = Field(
         None, description="The page's colour, as #RRGGBB."
-    )
-    logo: LogoName | None = Field(
-        None, description="The logo, as online_booking.settings.upload_logo answered it; empty = no logo."
     )
     require_email: bool | None = Field(
         None, description="The customer must leave her email."
@@ -111,7 +107,7 @@ class SettingsIn(In):
     )
 
 
-class SettingsOut(LogoFieldsOut):
+class SettingsOut(Schema):
     is_enabled: bool
     page_title: str
     welcome_message: str

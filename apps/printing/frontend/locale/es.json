@@ -298,7 +298,11 @@
       "fields": {
         "print_receipt_on_sale": "Imprimir tique al cobrar",
         "open_drawer_on_sale": "Abrir cajón al cobrar",
+        "print_logo": "Imprimir el logo",
         "receipt_copies": "Copias del tique"
+      },
+      "hints": {
+        "print_logo": "En el tique, la cuenta de la mesa y la factura; nunca en las comandas. El logo se sube en Ajustes › Negocio."
       },
       "automatic": "La primera activa con esa función",
       "receiptPerDevice": "Desde un dispositivo con su propia impresora de tiques, el tique sale por la suya.",

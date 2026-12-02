@@ -1,4 +1,5 @@
-"""Schemas of the emails of an invoice (INVOICE-F26): sending one, their log and what the platform runs on them."""
+"""Schemas of the emails of an invoice (INVOICE-F26) and of a quote (INVOICE-F34): sending one, their log and what the
+platform runs on them."""
 
 import datetime as dt
 from typing import Annotated, Literal
@@ -11,13 +12,16 @@ from pydantic import BeforeValidator
 from apps.customer.schemas.fields import Email
 from apps.invoice.models import InvoiceEmail
 from apps.invoice.schemas.fields import InvoiceRefIn, _blank_to_none
+from apps.invoice.schemas.quotes import QuoteRefIn
 from apps.sale.schemas.fields import AttemptKey
 from base.sensitive import CUSTOMER_CONTACT
 
 EmailStatus = Literal[*InvoiceEmail.Status.values]
 
 
-class SendEmailIn(InvoiceRefIn):
+class EmailRequestIn(Schema):
+    """Where an email goes and the caller's key of the request."""
+
     to: Annotated[Email | None, BeforeValidator(_blank_to_none)] = Field(
         None,
         title=gettext_noop("Send to"),
@@ -30,8 +34,20 @@ class SendEmailIn(InvoiceRefIn):
     )
 
 
+class SendEmailIn(EmailRequestIn, InvoiceRefIn):
+    """An invoice to email."""
+
+
+class SendQuoteEmailIn(EmailRequestIn, QuoteRefIn):
+    """A quote to email."""
+
+
 class EmailListIn(InvoiceRefIn):
     """The emails of an invoice."""
+
+
+class QuoteEmailListIn(QuoteRefIn):
+    """The emails of a quote."""
 
 
 class InvoiceEmailOut(Schema):
@@ -64,6 +80,7 @@ class EmailRefIn(Schema):
 class EmailClaimOut(Schema):
     claimed: bool = Field(description="False when it was taken already, or there is nothing left to send.")
     invoice_id: UUID | None = None
+    quote_id: UUID | None = None
     to: str = ""
 
 

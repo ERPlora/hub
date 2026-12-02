@@ -21,6 +21,7 @@ from . import (
     api_keys as api_keys,
     approvals as approvals,
     blueprints as blueprints,
+    business_logo as business_logo,
     identity as identity,
     locations as locations,
     profile as profile,

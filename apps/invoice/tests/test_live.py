@@ -17,7 +17,13 @@ INVOICE = [
     "invoice.invoice.paid",
 ]
 SERIES = ["invoice.series.created", "invoice.series.updated", "invoice.invoice.issued"]
-QUOTES = ["invoice.quote.created", "invoice.quote.updated", "invoice.quote.accepted", "invoice.quote.rejected"]
+QUOTES = [
+    "invoice.quote.created",
+    "invoice.quote.updated",
+    "invoice.quote.accepted",
+    "invoice.quote.rejected",
+    "invoice.quote.invoiced",
+]
 # The rectification's preview: what is left of the invoice and the next number of the rectifying series (INVOICE-F08).
 PREVIEW = [
     "invoice.invoice.issued",
@@ -35,6 +41,13 @@ EMAILS = [
     "customer.customer.deleted",
     "customer.customer.erased",
     "customer.customer.restored",
+]
+# The emails of a quote, and the address proposed: the one on the customer's card.
+QUOTE_EMAILS = [
+    "invoice.quote_email.requested",
+    "invoice.quote_email.sent",
+    "invoice.quote_email.failed",
+    *EMAILS[3:],
 ]
 # What a typed line starts with follows the business's territory and Taxes' rules (TAX-F11).
 TAX_RULES = [
@@ -75,6 +88,7 @@ def test_each_query_and_its_events():
         "invoice.issuer.get": ["invoice.issuer.updated"],
         "invoice.quote.list": QUOTES,
         "invoice.quote.get": QUOTES,
+        "invoice.quote_email.list": QUOTE_EMAILS,
         "invoice.quote_numbering.get": ["invoice.quote.created", "invoice.quote_numbering.updated"],
     }
 
@@ -106,6 +120,7 @@ def test_issuing_re_runs_the_lists_the_series_and_the_book_but_not_the_issuer():
         "invoice.issuer.get",
         "invoice.invoice.line_defaults",
         "invoice.email.list",
+        "invoice.quote_email.list",
         "invoice.quote.list",
         "invoice.quote.get",
         "invoice.quote_numbering.get",

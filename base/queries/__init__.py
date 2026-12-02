@@ -9,6 +9,7 @@ from . import (
     apps as apps,
     assistant as assistant,
     blueprints as blueprints,
+    business_logo as business_logo,
     catalog_images as catalog_images,
     demos as demos,
     devices as devices,

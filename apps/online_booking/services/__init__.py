@@ -15,7 +15,6 @@
 
 # Importing a module registers its operations: they come in the order the registry lists them, not alphabetical.
 from . import (
-    logo as logo,
     bookings as bookings,
     settings as settings,
     public_booking as public_booking,

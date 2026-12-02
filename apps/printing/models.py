@@ -182,6 +182,8 @@ class Settings(UUIDModel):
     singleton = models.BooleanField(_("single row"), default=True, editable=False)
     print_receipt_on_sale = models.BooleanField(_("print the receipt at checkout"), default=True)
     open_drawer_on_sale = models.BooleanField(_("open the drawer at checkout"), default=False)
+    # The business's logo on top of its receipts, bills and invoices (``base.business_logo``), when it has one.
+    print_logo = models.BooleanField(_("print the logo"), default=True, db_default=True)
     receipt_copies = models.PositiveSmallIntegerField(_("receipt copies"), default=1)
     receipt_printer = models.ForeignKey(
         Printer, on_delete=models.SET_NULL, null=True, blank=True, related_name="+", verbose_name=_("receipt printer")

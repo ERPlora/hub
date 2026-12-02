@@ -9,8 +9,8 @@ import { AppPage } from '@erplora/ui/shell';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
-import { BYE, errorFrame, flush, tabsOf, words } from '../../../../base/frontend/__tests__/mount-in-shell';
-import { EMPLOYEE, MANAGER, mountTip, onTheTwentyFifth } from '../__tests__/mount-tip';
+import { BYE, errorFrame, flush, itPaintsTheTabsItsSessionOpens, words } from '../../../../base/frontend/__tests__/mount-in-shell';
+import { EMPLOYEE, MANAGER, MANAGER_TABS, mountTip, onTheTwentyFifth } from '../__tests__/mount-tip';
 import TipFigures from '../components/TipFigures.vue';
 import type { ReportOut, ReportRowOut } from '../operations';
 import type { PendingOut } from '../operations/pools';
@@ -79,15 +79,11 @@ async function setup(locale: 'en' | 'es' = 'en', session = MANAGER) {
 }
 
 describe('ReportPage: the report', () => {
-  it('sits under «Tips», among the sections of whoever manages them', async () => {
+  itPaintsTheTabsItsSessionOpens(() => setup(), MANAGER_TABS);
+
+  it('sits under «Tips»', async () => {
     const { wrapper } = await setup();
     expect(wrapper.findComponent(AppPage).props('title')).toBe('Tips');
-    expect(tabsOf(wrapper)).toEqual([
-      ['tips', 'Tips'],
-      ['report', 'Report'],
-      ['settings', 'Settings'],
-      ['mine', 'My tips'],
-    ]);
   });
 
   it('follows today’s report by person, loading until the first result', async () => {

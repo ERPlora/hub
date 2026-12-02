@@ -13,7 +13,7 @@ from live.operations import UnknownOperation, atomic, operation
 from live.operations import get as operation_named
 
 from apps.printing import documents
-from apps.printing.models import ENCODING_PROBE, Printer, PrintJob
+from apps.printing.models import ENCODING_PROBE, Printer, PrintJob, Settings
 from apps.printing.queries.device_reads import this_device_key
 from apps.printing.queries.job_printer import job_printer
 from apps.printing.queries.jobs import actor, job_row
@@ -24,6 +24,7 @@ from apps.printing.schemas.jobs import JobCreateIn, JobCreateOut, PrinterTestOut
 from apps.printing.schemas.printers import PrinterRefIn, PrinterTestIn
 from base import operations as platform
 from base.business import business_zone, currency_decimals, currency_symbol
+from base.queries.business_logo import print_logo
 from apps.printing.services.writes import _queued
 
 TEST_INACTIVE = _("That printer is inactive: activate it to test it.")
@@ -46,13 +47,15 @@ def _given_printer(ref: str, paper: str) -> Printer:
     return printer
 
 
-def _stamped(ctx: OperationContext, data: JobCreateIn) -> dict:
+def _stamped(ctx: OperationContext, data: JobCreateIn, settings: Settings) -> dict:
     """The document with the envelope the paper needs when the caller left it out: its language (the
     caller's) and, but on a generic document (which prints every key), its money: the decimals and the symbol
-    (as the caller's language writes it) of the caller's currency or, when it does not say, of the business's."""
+    (as the caller's language writes it) of the caller's currency or, when it does not say, of the business's.
+    The business's logo goes on top of what carries it (``_with_logo``)."""
     document = dict(data.document)
     if data.format != PrintJob.Format.RECEIPT:
         return document
+    _with_logo(document, data.document_type, settings)
     document.setdefault("locale", ctx.language)
     if data.document_type == "generic" or {"decimals", "currency_symbol"} <= document.keys():
         return document
@@ -60,6 +63,15 @@ def _stamped(ctx: OperationContext, data: JobCreateIn) -> dict:
     document.setdefault("decimals", currency_decimals(currency))
     document.setdefault("currency_symbol", currency_symbol(currency, ctx.language))
     return document
+
+
+def _with_logo(document: dict, document_type: str, settings: Settings) -> None:
+    """The business's logo on top of a receipt, a table bill or an invoice (``documents.LOGO_DOCUMENTS``) when it has
+    one and the settings print it (PRINTING-F24). The key is Printing's alone: one a caller sent never goes."""
+    document.pop("logo", None)
+    logo = print_logo() if settings.print_logo and document_type in documents.LOGO_DOCUMENTS else None
+    if logo is not None:
+        document["logo"] = logo
 
 
 def _business_name(ctx: OperationContext) -> str:
@@ -115,15 +127,18 @@ def _new_job(ctx: OperationContext, **values) -> PrintJob:
     },
 )
 def create_job(ctx: OperationContext, data: JobCreateIn) -> dict:
+    settings = current_settings()
+    # Checked as it will print, with its logo: the cap is the paper's.
+    document = _stamped(ctx, data, settings)
     # An A4 page carries its own content: the receipt printer's checks are for the structured document.
-    problem = documents.problems(data.document_type if data.format == "receipt" else "generic", data.document)
+    problem = documents.problems(data.document_type if data.format == "receipt" else "generic", document)
     if problem:
         raise InvalidPayload(problem, fields={"document": problem})
     job_key = data.job_key or f"job-{uuid.uuid7()}"
     existing = PrintJob.objects.select_related("printer").filter(job_key=job_key).first()
     if existing is not None:
         return _answer(existing, duplicate=True)
-    job, skipped = _queue_job(ctx, data, job_key)
+    job, skipped = _queue_job(ctx, data, job_key, document, settings)
     if job is None:
         return {"job": None, "duplicate": False, "skipped": skipped, "waits_for_device": False}
     if getattr(job, "duplicate", False):
@@ -136,17 +151,18 @@ def _answer(job: PrintJob, *, duplicate: bool, skipped: str | None = None) -> di
     return {"job": job_row(job), "duplicate": duplicate, "skipped": skipped, "waits_for_device": waits_for_device(job)}
 
 
-def _queue_job(ctx: OperationContext, data: JobCreateIn, job_key: str) -> tuple[PrintJob | None, str | None]:
-    """The job ``data`` asks for, written under ``job_key``, and why its receipt was left out, if it was: at checkout
-    with the receipt off, only the drawer's kick travels, and nothing at all without cash to open it for."""
-    settings = current_settings()
+def _queue_job(
+    ctx: OperationContext, data: JobCreateIn, job_key: str, document: dict, settings: Settings
+) -> tuple[PrintJob | None, str | None]:
+    """The job ``data`` asks for, its ``document`` stamped, written under ``job_key``, and why its receipt was left out,
+    if it was: at checkout with the receipt off, only the drawer's kick travels, and nothing at all without cash to open
+    it for."""
     usage = data.usage or documents.default_usage(data.document_type)
     if data.printer is not None:
         printer = _given_printer(data.printer, data.format)
     else:
         printer = job_printer(usage, data.format, settings, this_device_key(ctx))
     reference = (data.source_ref or documents.reference(data.document))[:64]
-    document = _stamped(ctx, data)
     common = {
         "job_key": job_key,
         "usage": usage,

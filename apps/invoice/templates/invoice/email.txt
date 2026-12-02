@@ -1,13 +1,10 @@
-{% load i18n %}{% autoescape off %}{% if invoice.customer_name %}{% blocktranslate with customer=invoice.customer_name %}Hello, {{ customer }}:{% endblocktranslate %}{% else %}{% translate "Hello:" %}{% endif %}
+{% load i18n %}{% autoescape off %}{% if customer %}{% blocktranslate with customer=customer %}Hello, {{ customer }}:{% endblocktranslate %}{% else %}{% translate "Hello:" %}{% endif %}
 
 {% translate "Attached you will find this document as a PDF:" %}
 
-{{ document }} {{ invoice.number }}
-{% translate "Date" %}: {{ issue_date }}
-{% if due_date %}{% translate "Due date" context "invoice" %}: {{ due_date }}
-{% endif %}{% if invoice.payment_method %}{% translate "Payment method" context "invoice" %}: {{ invoice.payment_method }}
-{% endif %}{% if payment_iban %}{% translate "IBAN" %}: {{ payment_iban }}
-{% endif %}{% if payable %}{% translate "Amount due" context "invoice" %}{% else %}{% translate "Total" context "invoice email" %}{% endif %}: {{ amount }}
+{{ document }} {{ number }}
+{% for label, value in facts %}{{ label }}: {{ value }}
+{% endfor %}{{ amount_label }}: {{ amount }}
 
 {% translate "If you have any questions, just reply to this email." %}
 

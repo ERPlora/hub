@@ -103,22 +103,7 @@ export function sessionRow(overrides: Partial<SessionOut> = {}): SessionOut {
 export const charged = (paid_total: number, currency = 'EUR', currency_decimals = 2): Partial<SessionOut> => ({ paid_total, currency, currency_decimals });
 
 /** The hub's business (`base.business.get`, the platform's): one in Spain, in euros, unless a test says another. */
-export function business(fields: Partial<Business> = {}): Business {
-  return {
-    name: 'Bar Pepe',
-    country: 'ES',
-    country_name: 'Spain',
-    timezone: 'Europe/Madrid',
-    language: 'es',
-    language_name: 'Spanish',
-    currency: 'EUR',
-    currency_label: 'EUR · Euro',
-    currency_decimals: 2,
-    demo: false,
-    settings_url: 'https://erplora.com/hubs/bar-pepe/settings',
-    ...fields,
-  };
-}
+export { business } from '../../../../base/frontend/__tests__/business';
 
 /** A business in Poland: it sells in złoty. */
 export const POLISH: Partial<Business> = { country: 'PL', country_name: 'Poland', currency: 'PLN', currency_label: 'PLN · Polish Zloty' };

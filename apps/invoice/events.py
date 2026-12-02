@@ -28,6 +28,10 @@ QUOTE_CREATED = "invoice.quote.created"
 QUOTE_UPDATED = "invoice.quote.updated"
 QUOTE_ACCEPTED = "invoice.quote.accepted"
 QUOTE_REJECTED = "invoice.quote.rejected"
+QUOTE_INVOICED = "invoice.quote.invoiced"
+QUOTE_EMAIL_REQUESTED = "invoice.quote_email.requested"
+QUOTE_EMAIL_SENT = "invoice.quote_email.sent"
+QUOTE_EMAIL_FAILED = "invoice.quote_email.failed"
 QUOTE_NUMBERING_UPDATED = "invoice.quote_numbering.updated"
 
 ALL = [
@@ -44,6 +48,10 @@ ALL = [
     QUOTE_UPDATED,
     QUOTE_ACCEPTED,
     QUOTE_REJECTED,
+    QUOTE_INVOICED,
+    QUOTE_EMAIL_REQUESTED,
+    QUOTE_EMAIL_SENT,
+    QUOTE_EMAIL_FAILED,
     QUOTE_NUMBERING_UPDATED,
 ]
 
@@ -54,8 +62,10 @@ AMOUNTS = frozenset({"total", "remaining"})
 INVOICE_EVENTS = [INVOICE_ISSUED, INVOICE_RECTIFIED, INVOICE_PAID]
 #: Every event that changes the emails of an invoice.
 EMAIL_EVENTS = [EMAIL_REQUESTED, EMAIL_SENT, EMAIL_FAILED]
+#: Every event that changes the emails of a quote.
+QUOTE_EMAIL_EVENTS = [QUOTE_EMAIL_REQUESTED, QUOTE_EMAIL_SENT, QUOTE_EMAIL_FAILED]
 #: Every event that changes what a quote says.
-QUOTE_EVENTS = [QUOTE_CREATED, QUOTE_UPDATED, QUOTE_ACCEPTED, QUOTE_REJECTED]
+QUOTE_EVENTS = [QUOTE_CREATED, QUOTE_UPDATED, QUOTE_ACCEPTED, QUOTE_REJECTED, QUOTE_INVOICED]
 #: Every event that changes a series or its counter.
 SERIES_EVENTS = [SERIES_CREATED, SERIES_UPDATED, INVOICE_ISSUED]
 

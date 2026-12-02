@@ -1,32 +1,12 @@
 // What the Online booking specs share: the cast (Appointments' salon, `openForACut`, with the booking page on), the
 // clean-up of a spec's rows by the name they carry, and the settings of Appointments and of the page read before a spec
-// and put back after it.
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-
-import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
+// and put back after it, with the business without the logo a spec uploaded.
+import { type Browser, type BrowserContext, expect, test } from '@playwright/test';
 
 import { openForACut, salonCleanUp } from './appointment-helpers';
-import { A, api, HUB_DIR, psql } from './helpers';
+import { hasBusinessLogo, removeBusinessLogo } from './business-logo';
+import { A, api, psql } from './helpers';
 import { ownerPage, post } from './service-helpers';
-
-export const BOOKING_LOGO = {
-  filename: 'logo.png',
-  content_type: 'image/png',
-  data_base64: readFileSync(join(HUB_DIR, 'base', 'static', 'base', 'img', 'logo.png')).toString('base64'),
-};
-
-export async function uploadBookingLogo(page: Page): Promise<{ id: string; url: string }> {
-  const uploaded = page.waitForResponse((response) => response.url().endsWith('/api/online_booking/settings/logo') && response.status() === 201);
-  await page.locator('[data-testid=ob-settings-logo-file]').setInputFiles({
-    name: BOOKING_LOGO.filename,
-    mimeType: BOOKING_LOGO.content_type,
-    buffer: Buffer.from(BOOKING_LOGO.data_base64, 'base64'),
-  });
-  const stored = (await (await uploaded).json()) as { id: string; url: string };
-  await expect(page.locator('[data-testid=ob-settings-logo-image]')).toHaveAttribute('src', stored.url);
-  return stored;
-}
 
 /** Removes every row a spec named `tag…`: its bookings, the salon (`salonCleanUp`) and its customers. */
 function cleanUp(tag: string): void {
@@ -44,13 +24,15 @@ function cleanUp(tag: string): void {
 
 /** The diary's rules the page's settings also change: put back with Appointments' settings, not the page's. */
 const RULES = ['min_booking_notice', 'max_advance_booking', 'slot_interval', 'auto_confirm_online', 'allow_customer_cancellation', 'cancellation_notice_hours'];
-/** What the settings say but never take: the zone and where the logo is served (the logo itself is `logo`). */
-const READ_ONLY = ['timezone', 'logo_url'];
+/** What the settings say but never take: the zone. */
+const READ_ONLY = ['timezone'];
 
 /** What the business had before a spec: the rules of Appointments and the page's own settings. */
 interface Settings {
   rules: Record<string, unknown>;
   page: Record<string, unknown>;
+  /** The business had a logo of its own before the spec. */
+  logo: boolean;
 }
 
 async function readSettings(browser: Browser): Promise<Settings> {
@@ -62,6 +44,7 @@ async function readSettings(browser: Browser): Promise<Settings> {
     return {
       rules: Object.fromEntries(Object.entries(rules.data).filter(([key]) => key !== 'timezone')),
       page: Object.fromEntries(Object.entries(page.data).filter(([key]) => !READ_ONLY.includes(key) && !RULES.includes(key))),
+      logo: await hasBusinessLogo(context),
     };
   } finally {
     await context.close();
@@ -74,6 +57,7 @@ async function putBack(browser: Browser, saved: Settings | null): Promise<void> 
   try {
     await post(context, '/appointment/settings', saved.rules, 200);
     await post(context, '/online_booking/settings', saved.page, 200);
+    if (!saved.logo) await removeBusinessLogo(context);
   } finally {
     await context.close();
   }

@@ -60,7 +60,6 @@ def settings_out(ctx: OperationContext, own: Settings) -> dict:
     rules = current_rules()
     return {
         **{field: getattr(own, field) for field in _OWN_FIELDS},
-        **SettingsOut.logo_of(ctx.scope, own.logo),
         **{field: getattr(rules, field) for field in RULE_FIELDS},
         "timezone": zone_name(),
     }
@@ -84,7 +83,7 @@ def settings_out(ctx: OperationContext, own: Settings) -> dict:
                 "¿la web de reservas obliga a dejar el email?",
             ),
         },
-        "description": "The booking page's settings (on or off, title, texts, colour, logo, email required, choose "
+        "description": "The booking page's settings (on or off, title, texts, colour, email required, choose "
         "the professional, notes, upcoming bookings per customer) and the diary's booking rules it uses (minimum "
         "notice, maximum advance, slot interval, auto-confirm, customer cancellation and its notice)."
     },

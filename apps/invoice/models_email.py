@@ -1,4 +1,4 @@
-"""The log of the emails of an invoice. Sending one changes nothing of the document."""
+"""The log of the emails of an invoice or a quote. Sending one changes nothing of the document."""
 
 from django.db import models
 from django.db.models import Q
@@ -11,7 +11,7 @@ ADDRESS_MAX_LENGTH = 254
 
 
 class InvoiceEmail(UUIDModel):
-    """One email of an invoice: to whom, when and how it ended."""
+    """One email of an invoice or of a quote, never both: to whom, when and how it ended."""
 
     class Status(models.TextChoices):
         QUEUED = "queued", pgettext_lazy("invoice email", "Waiting to be sent")
@@ -20,7 +20,10 @@ class InvoiceEmail(UUIDModel):
         FAILED = "failed", pgettext_lazy("invoice email", "Not sent")
 
     invoice = models.ForeignKey(
-        "invoice.Invoice", on_delete=models.CASCADE, related_name="emails", verbose_name=_("invoice")
+        "invoice.Invoice", on_delete=models.CASCADE, null=True, blank=True, related_name="emails", verbose_name=_("invoice")
+    )
+    quote = models.ForeignKey(
+        "invoice.Quote", on_delete=models.CASCADE, null=True, blank=True, related_name="emails", verbose_name=_("quote")
     )
     # Empty once the personal data of its customer is erased.
     to_address = models.EmailField(

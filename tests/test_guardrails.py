@@ -127,6 +127,10 @@ ORM_EXCEPTIONS: dict[str, str] = {
     "base/qr.py": (
         "Pillow's Image.save writes a QR code as a PNG into a memory buffer: no model and no database."
     ),
+    "base/logo_raster.py": (
+        "Pillow's Image.save writes the logo's print version as a 1-bit PNG into a memory buffer: no model and no "
+        "database."
+    ),
     "base/images.py": (
         "Pillow's Image.save writes a photo into a memory buffer, and the hub file store's save and delete keep and "
         "remove its file (storages, not the ORM): no model and no database."
