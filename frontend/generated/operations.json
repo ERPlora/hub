@@ -1399,6 +1399,22 @@
     "method": "post",
     "path": "/api/invoice/quotes/reject"
   },
+  "invoice.quote.convert": {
+    "method": "post",
+    "path": "/api/invoice/quotes/convert"
+  },
+  "invoice.quote.pdf": {
+    "method": "get",
+    "path": "/api/invoice/quotes/pdf"
+  },
+  "invoice.quote_email.list": {
+    "method": "get",
+    "path": "/api/invoice/quote_emails"
+  },
+  "invoice.quote_email.send": {
+    "method": "post",
+    "path": "/api/invoice/quote_emails/send"
+  },
   "invoice.quote_numbering.get": {
     "method": "get",
     "path": "/api/invoice/quote_numbering"

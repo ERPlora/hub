@@ -9,7 +9,7 @@ from live.ninja import bind, run_operation
 from ninja import Query, Router
 
 from apps.invoice import queries, services
-from apps.invoice.schemas.emails import EmailListIn, SendEmailIn
+from apps.invoice.schemas.emails import EmailListIn, QuoteEmailListIn, SendEmailIn, SendQuoteEmailIn
 from apps.invoice.schemas.export import InvoiceExportIn
 from apps.invoice.schemas.invoices import (
     BySourceIn,
@@ -25,7 +25,14 @@ from apps.invoice.schemas.issuer import IssuerIn
 from apps.invoice.schemas.numbering import AllocationsIn, GapsIn
 from apps.invoice.schemas.payment_details import PaymentDetailsIn
 from apps.invoice.schemas.quote_numbering import QuoteNumberingIn
-from apps.invoice.schemas.quotes import QuoteCreateIn, QuoteDecisionIn, QuoteListIn, QuoteRefIn, QuoteUpdateIn
+from apps.invoice.schemas.quotes import (
+    QuoteConvertIn,
+    QuoteCreateIn,
+    QuoteDecisionIn,
+    QuoteListIn,
+    QuoteRefIn,
+    QuoteUpdateIn,
+)
 from apps.invoice.schemas.rectifying import FromRefundIn, FromVoidIn, RectificationPreviewIn, RectifyIn
 from apps.invoice.schemas.refunds import RefundGetIn
 from apps.invoice.schemas.series import SeriesCreateIn, SeriesListIn, SeriesPeekIn, SeriesUpdateIn
@@ -241,6 +248,26 @@ async def quote_accept(request, data: QuoteDecisionIn):
 @bind(router, "invoice.quote.reject", "/invoice/quotes/reject")
 async def quote_reject(request, data: QuoteDecisionIn):
     return await run_operation(request, services.quotes.reject_quote, data)
+
+
+@bind(router, "invoice.quote.pdf", "/invoice/quotes/pdf")
+async def quote_pdf(request, params: Query[QuoteRefIn]):
+    return await run_operation(request, queries.quote_documents.quote_pdf, params)
+
+
+@bind(router, "invoice.quote.convert", "/invoice/quotes/convert")
+async def quote_convert(request, data: QuoteConvertIn):
+    return await run_operation(request, services.quote_conversion.convert_quote, data)
+
+
+@bind(router, "invoice.quote_email.list", "/invoice/quote_emails")
+async def quote_email_list(request, params: Query[QuoteEmailListIn]):
+    return await run_operation(request, queries.emails.list_quote_emails, params)
+
+
+@bind(router, "invoice.quote_email.send", "/invoice/quote_emails/send")
+async def quote_email_send(request, data: SendQuoteEmailIn):
+    return await run_operation(request, services.emails.send_quote_email, data)
 
 
 @bind(router, "invoice.quote_numbering.get", "/invoice/quote_numbering")

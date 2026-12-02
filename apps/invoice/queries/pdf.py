@@ -1,5 +1,5 @@
 """The PDF of an invoice (INVOICE-F25): its A4 page printed as a file, for the person who downloads it and for whatever
-sends it."""
+sends it. A quote's prints the same way (``queries/quote_documents.py``)."""
 
 import base64
 import re
@@ -31,6 +31,11 @@ def printed(ctx: OperationContext, invoice: Invoice, *, duplicate: bool = False)
     qr = qr_of(replace(ctx, permissions=ctx.permissions | {QR_PERMISSION}), invoice)
     with translation.override(invoice.language or ctx.language):
         page = render_document(invoice, duplicate=duplicate, qr=qr)
+    return pdf_of(ctx, page)
+
+
+def pdf_of(ctx: OperationContext, page: str) -> bytes:
+    """The A4 ``page`` printed as a PDF; a server that cannot print says so in the language of ``ctx``."""
     try:
         return pdf.render_pdf(page)
     except OSError as missing:
@@ -39,9 +44,9 @@ def printed(ctx: OperationContext, invoice: Invoice, *, duplicate: bool = False)
             raise OperationError(str(PDF_UNAVAILABLE), code="invoice.pdf_unavailable", status=503) from missing
 
 
-def file_name(invoice: Invoice) -> str:
-    """The invoice's number, with a dash for what no file can be called."""
-    return f"{_REFUSED.sub('-', invoice.number).strip('-. ')}.pdf"
+def file_name(document) -> str:
+    """The number of an invoice or a quote, with a dash for what no file can be called."""
+    return f"{_REFUSED.sub('-', document.number).strip('-. ')}.pdf"
 
 
 @operation(

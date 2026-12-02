@@ -1,5 +1,5 @@
-"""Emailing an invoice (INVOICE-F26). The request is kept in a short transaction; its PDF is printed and the mail server is
-asked after the COMMIT, in a thread of the process's own (``base.outbound``), with no transaction and no lock; how it
+"""Emailing an invoice (INVOICE-F26) or a quote (INVOICE-F34). The request is kept in a short transaction; its PDF is
+printed and the mail server is asked after the COMMIT, in a thread of the process's own (``base.outbound``), with no transaction and no lock; how it
 ended is kept in another short one. A mail server takes no key of ours, so one it may have taken is never sent again on
 its own."""
 
@@ -14,18 +14,29 @@ from live.operations import get, operation
 from live.outbox import record_event
 
 from apps.invoice import events
-from apps.invoice.models import Invoice, InvoiceEmail
-from apps.invoice.queries.emails import NO_REPLY, REASONS, UNAVAILABLE, email_row, message_of, proposed_address
+from apps.invoice.models import InvoiceEmail
+from apps.invoice.queries.emails import (
+    NO_REPLY,
+    REASONS,
+    UNAVAILABLE,
+    email_row,
+    message_of,
+    proposed_address,
+    quote_message_of,
+)
+from apps.invoice.queries.quotes import find_quote
 from apps.invoice.queries.rows import find_invoice
 from apps.invoice.schemas.emails import (
     EmailClaimOut,
     EmailRecordIn,
     EmailRecordOut,
     EmailRefIn,
+    EmailRequestIn,
     EmailResumeIn,
     EmailResumeOut,
     InvoiceEmailOut,
     SendEmailIn,
+    SendQuoteEmailIn,
 )
 from apps.invoice.services.writes import _now, actor
 from base import business_mail, outbound, throttle
@@ -44,6 +55,7 @@ EMAILS_PER_HOUR = 50
 HOUR = 3600
 
 ADDRESS_MISSING = _("Enter the email to send it to.")
+QUOTE_ADDRESS_MISSING = _("Enter the email to send the quote to.")
 DEMO = _("A demo does not send emails.")
 KEY_REUSED = _("That request key already belongs to another email.")
 TOO_MANY = _("This business has sent all the emails it can send in an hour. Try again later.")
@@ -63,11 +75,12 @@ def _count_one_more(ctx: OperationContext) -> None:
             raise throttle.RateLimited(str(TOO_MANY))
 
 
-def _address(ctx: OperationContext, data: SendEmailIn, invoice: Invoice) -> str:
-    to = data.to or proposed_address(invoice)
+def _address(ctx: OperationContext, data: EmailRequestIn, document, field: str) -> str:
+    to = data.to or proposed_address(document)
     if not to:
+        missing = ADDRESS_MISSING if field == "invoice" else QUOTE_ADDRESS_MISSING
         with translation.override(ctx.language):
-            raise InvalidPayload(str(ADDRESS_MISSING), fields={"to": str(ADDRESS_MISSING)})
+            raise InvalidPayload(str(missing), fields={"to": str(missing)})
     return to
 
 
@@ -76,10 +89,42 @@ def _said(ctx: OperationContext, email: InvoiceEmail) -> dict:
         return email_row(email)
 
 
-def _tell(ctx: OperationContext, name: str, email: InvoiceEmail) -> None:
-    record_event(
-        ctx, name, {"id": str(email.id), "invoice_id": str(email.invoice_id), "number": email.invoice.number}
-    )
+#: The event of each step of an email: an invoice's, a quote's.
+INVOICE_TOLD = {"requested": events.EMAIL_REQUESTED, "sent": events.EMAIL_SENT, "failed": events.EMAIL_FAILED}
+QUOTE_TOLD = {
+    "requested": events.QUOTE_EMAIL_REQUESTED,
+    "sent": events.QUOTE_EMAIL_SENT,
+    "failed": events.QUOTE_EMAIL_FAILED,
+}
+
+
+def _tell(ctx: OperationContext, step: str, email: InvoiceEmail) -> None:
+    if email.quote_id is not None:
+        payload = {"id": str(email.id), "quote_id": str(email.quote_id), "number": email.quote.number}
+        record_event(ctx, QUOTE_TOLD[step], payload)
+    else:
+        payload = {"id": str(email.id), "invoice_id": str(email.invoice_id), "number": email.invoice.number}
+        record_event(ctx, INVOICE_TOLD[step], payload)
+
+
+def _queue(ctx: OperationContext, data: EmailRequestIn, **document) -> dict:
+    """Keep the request of the email of ``document`` (``invoice=`` or ``quote=``) and deliver it after the COMMIT."""
+    [(field, owner)] = document.items()
+    _refuse_unless_it_may_send(ctx)
+    wanted = {"to_address": _address(ctx, data, owner, field), "requested_by": actor(ctx), field: owner}
+    if data.attempt_key is None:
+        email, created = InvoiceEmail.objects.create(**wanted), True
+    else:
+        email, created = InvoiceEmail.objects.get_or_create(attempt_key=data.attempt_key, defaults=wanted)
+    if not created:
+        if getattr(email, f"{field}_id") != owner.id:
+            with translation.override(ctx.language):
+                raise Conflict(str(KEY_REUSED), code="invoice.email_key_reused")
+        return _said(ctx, email)
+    _count_one_more(ctx)
+    _tell(ctx, "requested", email)
+    outbound.after_commit(deliver, ctx.scope, email.id)
+    return _said(ctx, email)
 
 
 @operation(
@@ -109,22 +154,37 @@ def _tell(ctx: OperationContext, name: str, email: InvoiceEmail) -> None:
     },
 )
 def send_email(ctx: OperationContext, data: SendEmailIn) -> dict:
-    invoice = find_invoice(ctx, data.invoice_id, data.number)
-    _refuse_unless_it_may_send(ctx)
-    wanted = {"to_address": _address(ctx, data, invoice), "requested_by": actor(ctx), "invoice": invoice}
-    if data.attempt_key is None:
-        email, created = InvoiceEmail.objects.create(**wanted), True
-    else:
-        email, created = InvoiceEmail.objects.get_or_create(attempt_key=data.attempt_key, defaults=wanted)
-    if not created:
-        if email.invoice_id != invoice.id:
-            with translation.override(ctx.language):
-                raise Conflict(str(KEY_REUSED), code="invoice.email_key_reused")
-        return _said(ctx, email)
-    _count_one_more(ctx)
-    _tell(ctx, events.EMAIL_REQUESTED, email)
-    outbound.after_commit(deliver, ctx.scope, email.id)
-    return _said(ctx, email)
+    return _queue(ctx, data, invoice=find_invoice(ctx, data.invoice_id, data.number))
+
+
+@operation(
+    "invoice.quote_email.send",
+    kind="command",
+    permission="invoice.add_quote",
+    input=SendQuoteEmailIn,
+    output=InvoiceEmailOut,
+    expose_api=True,
+    ai={
+        "asks": {
+            "en": (
+                "email quote PRE-2026-000001 to Reformas Lema",
+                "send the Reformas Lema quote to lema@example.com",
+            ),
+            "es": (
+                "mándale a Reformas Lema el presupuesto PRE-2026-000001 por correo",
+                "envía el presupuesto de Reformas Lema a lema@example.com",
+            ),
+        },
+        "description": "Emails one quote (by its number), with its PDF, to its customer: to the address given, or else "
+        "to the one on their card; their replies go to the owner of the business. It leaves in a moment, really and "
+        "once per call: invoice.quote_email.list says whether it left. The quote does not change.",
+        # What leaves cannot be called back, and no automation sends it alone.
+        "risk": "high",
+        "preview": {"operation": "invoice.quote_email.list", "fields": ["customer_email"]},
+    },
+)
+def send_quote_email(ctx: OperationContext, data: SendQuoteEmailIn) -> dict:
+    return _queue(ctx, data, quote=find_quote(data.quote_id, data.number))
 
 
 # ── The delivery, outside any transaction ───────────────────────────────────────────────────────
@@ -149,7 +209,10 @@ def _handed_over(ctx: OperationContext, email_id: UUID, claimed: EmailClaimOut) 
     if not reply_to:
         return NO_REPLY
     try:
-        message = message_of(ctx, claimed.invoice_id)
+        if claimed.quote_id is not None:
+            message = quote_message_of(ctx, claimed.quote_id)
+        else:
+            message = message_of(ctx, claimed.invoice_id)
     except OperationError as refused:
         return refused.code
     letter = business_mail.Letter(
@@ -191,7 +254,7 @@ def claim_email(ctx: OperationContext, data: EmailRefIn) -> dict:
         return {"claimed": False}
     email.status, email.status_at = InvoiceEmail.Status.SENDING, _now()
     email.save(update_fields=["status", "status_at"])
-    return {"claimed": True, "invoice_id": email.invoice_id, "to": email.to_address}
+    return {"claimed": True, "invoice_id": email.invoice_id, "quote_id": email.quote_id, "to": email.to_address}
 
 
 @operation(
@@ -208,7 +271,7 @@ def claim_email(ctx: OperationContext, data: EmailRefIn) -> dict:
 def record_email(ctx: OperationContext, data: EmailRecordIn) -> dict:
     email = (
         InvoiceEmail.objects.select_for_update(of=("self",))
-        .select_related("invoice")
+        .select_related("invoice", "quote")
         .filter(pk=data.id, status=InvoiceEmail.Status.SENDING)
         .first()
     )
@@ -224,7 +287,7 @@ def _end(ctx: OperationContext, email: InvoiceEmail, failure: str) -> None:
     email.status_at, email.error_code = now, failure
     email.sent_at = None if failure else now
     email.save(update_fields=["status", "status_at", "error_code", "sent_at"])
-    _tell(ctx, events.EMAIL_FAILED if failure else events.EMAIL_SENT, email)
+    _tell(ctx, "failed" if failure else "sent", email)
 
 
 @operation(
@@ -245,7 +308,7 @@ def resume_emails(ctx: OperationContext, data: EmailResumeIn) -> dict:
     lost = waiting.filter(status=InvoiceEmail.Status.QUEUED, status_at__lt=now - QUEUED_AT_MOST)
     lost = list(lost.values_list("id", flat=True)[:RESUME_BATCH])
     stopped = waiting.filter(status=InvoiceEmail.Status.SENDING, status_at__lt=now - SENDING_AT_MOST)
-    stopped = list(stopped.select_related("invoice")[:RESUME_BATCH])
+    stopped = list(stopped.select_related("invoice", "quote")[:RESUME_BATCH])
     for email_id in lost:
         outbound.after_commit(deliver, ctx.scope, email_id)
     for email in stopped:

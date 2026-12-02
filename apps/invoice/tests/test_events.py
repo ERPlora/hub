@@ -40,6 +40,10 @@ def test_the_events_of_the_workbook():
         "QUOTE_UPDATED": "invoice.quote.updated",
         "QUOTE_ACCEPTED": "invoice.quote.accepted",
         "QUOTE_REJECTED": "invoice.quote.rejected",
+        "QUOTE_INVOICED": "invoice.quote.invoiced",
+        "QUOTE_EMAIL_REQUESTED": "invoice.quote_email.requested",
+        "QUOTE_EMAIL_SENT": "invoice.quote_email.sent",
+        "QUOTE_EMAIL_FAILED": "invoice.quote_email.failed",
         "QUOTE_NUMBERING_UPDATED": "invoice.quote_numbering.updated",
     }
 
