@@ -17,6 +17,7 @@ import {
   mountPrinting,
   words,
 } from '../__tests__/mount-printing';
+import { printer } from '../__tests__/printers';
 import DiscoverPrintersModal from '../components/DiscoverPrintersModal.vue';
 import PrinterModal from '../components/PrinterModal.vue';
 import QueueSummary from '../components/QueueSummary.vue';
@@ -27,30 +28,6 @@ import { listFillProblems } from '../../../../frontend/testing/list-fill';
 import { accessibleName } from '../../../../base/frontend/__tests__/mount-base';
 
 const LIST = 'printing.printer.list';
-const printer = (id: string, more: Partial<PrinterOut> = {}): PrinterOut => ({
-  id,
-  name: 'Till',
-  kind: 'network',
-  address: '192.168.1.50',
-  port: 9100,
-  paper_width: 80,
-  usage: 'receipt',
-  is_active: true,
-  print_mode: 'graphic',
-  graphic_command: 'raster',
-  encoding: 'cp858',
-  code_table: 19,
-  auto_cut: true,
-  target: 'network:192.168.1.50:9100',
-  oldest_pending_at: null,
-  state: 'ready',
-  pending: 0,
-  last_printed_at: null,
-  last_failed_at: null,
-  last_error: '',
-  created_at: '2026-10-14T08:00:00Z',
-  ...more,
-});
 const TILL = printer('p1');
 const KITCHEN = printer('p2', { name: 'Kitchen', usage: 'kitchen', kind: 'bluetooth', address: 'AA:BB:CC:DD:EE:FF', port: null, paper_width: 58, state: 'failing', last_failed_at: '2026-10-14T09:00:00Z', last_error: 'out of paper' });
 const OFFICE = printer('p3', { name: 'Office', kind: 'system', address: '', port: null, is_active: false, state: 'inactive' });
@@ -112,15 +89,24 @@ describe('PrintersPage', () => {
     const s = await setup();
     await s.result(LIST, PAGE);
     expect(s.prop('addable')).toBe(true);
-    expect(s.actions(TILL)).toEqual(['edit', 'test', 'toggle']);
+    expect(s.actions(TILL)).toEqual(['edit', 'test', 'testDrawer', 'toggle']);
     expect(s.actions(OFFICE)).toEqual(['edit', 'toggle']);
     const manager = await setup({ session: MANAGER });
     await manager.result(LIST, PAGE);
-    expect(manager.actions(TILL)).toEqual(['edit', 'test', 'toggle']);
+    expect(manager.actions(TILL)).toEqual(['edit', 'test', 'testDrawer', 'toggle']);
     const employee = await setup({ session: EMPLOYEE });
     await employee.result(LIST, PAGE);
     expect(employee.prop('addable')).toBe(false);
-    expect(employee.actions(TILL)).toEqual(['test']);
+    expect(employee.actions(TILL)).toEqual(['test', 'testDrawer']);
+  });
+
+  it('the drawer is tested on an active receipt-style printer only: never the computer’s, nor an inactive one', async () => {
+    const s = await setup();
+    const shelved = printer('p5', { name: 'Shelved', is_active: false, state: 'inactive' });
+    const computer = printer('p6', { name: 'Computer', kind: 'system', address: '', port: null });
+    await s.result(LIST, { rows: [shelved, computer], total: 2, limit: 100, offset: 0 });
+    expect(s.actions(shelved)).toEqual(['edit', 'toggle']);
+    expect(s.actions(computer)).toEqual(['edit', 'test', 'toggle']);
   });
 
   it('«Test» queues the test page and says so; a refusal is said', async () => {
@@ -135,6 +121,43 @@ describe('PrintersPage', () => {
     s.table().vm.$emit('action', { actionId: 'test', row: TILL });
     await flush();
     expect(toastError).toHaveBeenCalledWith('That printer is inactive: activate it to test it.');
+  });
+
+  it('«Test the drawer» is its icon alone, queues the drawer test and says so; a refusal is said in the server’s words', async () => {
+    const s = await setup();
+    await s.result(LIST, PAGE);
+    const drawer = s.prop<DataTableAction<PrinterOut>[]>('actions').find((a) => a.id === 'testDrawer')!;
+    expect([drawer.label, drawer.icon, drawer.showLabel]).toEqual(['Test the drawer', 'material-symbols:point-of-sale', undefined]);
+    s.answer(201, { id: 'j9', kind: 'drawer', waits_for_device: false, encoding_probe: null });
+    s.table().vm.$emit('action', { actionId: 'testDrawer', row: TILL });
+    await flush();
+    expect(s.sent()).toEqual([{ method: 'POST', path: '/api/printing/printers/test_drawer', query: {}, body: { printer_id: 'p1' } }]);
+    expect(toastSuccess).toHaveBeenCalledWith('Drawer test sent to the queue of Till.');
+    s.answer(409, { error: { code: 'printing.printer_inactive', message: 'That printer is inactive: activate it to test it.' } });
+    s.table().vm.$emit('action', { actionId: 'testDrawer', row: TILL });
+    await flush();
+    expect(toastError).toHaveBeenCalledWith('That printer is inactive: activate it to test it.');
+    s.answer(500, { error: { code: 'internal_error', message: 'boom' } });
+    s.table().vm.$emit('action', { actionId: 'testDrawer', row: TILL });
+    await flush();
+    expect(toastError).toHaveBeenLastCalledWith('Could not test the drawer.');
+  });
+
+  it('«Test the drawer» spins on its row while it is sent, and is not sent twice meanwhile', async () => {
+    const s = await setup();
+    await s.result(LIST, PAGE);
+    let release: (response: Response) => void = () => undefined;
+    s.net.onApi(() => new Promise<Response>((resolve) => (release = resolve)));
+    s.table().vm.$emit('action', { actionId: 'testDrawer', row: TILL });
+    await flush();
+    const drawer = () => s.prop<DataTableAction<PrinterOut>[]>('actions').find((a) => a.id === 'testDrawer')!;
+    expect([drawer().loading?.(TILL), drawer().loading?.(KITCHEN)]).toEqual([true, false]);
+    s.table().vm.$emit('action', { actionId: 'testDrawer', row: TILL });
+    await flush();
+    release(Response.json({ id: 'j9', kind: 'drawer', waits_for_device: false, encoding_probe: null }, { status: 201 }));
+    await flush();
+    expect(s.sent()).toHaveLength(1);
+    expect(drawer().loading?.(TILL)).toBe(false);
   });
 
   it('deactivates and activates a printer and says so', async () => {

@@ -3,7 +3,9 @@
 // owner sends it back to the queue and then cancels it with a reason; the owner sets the ticket settings and
 // the kitchen's printer, and follows the note to the receipt's texts in Sales; the employee reads them blocked.
 // The barcode label asked from Inventory's product sheet waits in the «Label» card, which says it has no printer,
-// until a label printer is added and its device takes it (PRINTING-F12, INVENTORY-F25).
+// until a label printer is added and its device takes it (PRINTING-F12, INVENTORY-F25). A kitchen order the printer
+// cut off halfway is «Unknown»: the queue's status filter finds it, a notice above the list says what to do with it,
+// and the «Kitchen» card counts it (PRINTING-F01, F14).
 // Screenshots of both pages, and of each flow, in the three viewports. What is made here is deleted, and the
 // settings put back, after it.
 // On a database other runs used, the job goes to this run's printer by its id (a kitchen printer the settings still
@@ -299,4 +301,51 @@ test('PRINTING-F12: the label asked from the product sheet waits in the «Label�
   } finally {
     switchLabelPrintersBackOn();
   }
+});
+
+test('PRINTING-F14, F01: a kitchen order nobody knows came out is filtered by its status, explained above the list and counted in its card', async ({
+  page,
+  context,
+}) => {
+  await login(page, A, '/printing/jobs');
+  const kitchen = await kitchenPrinter(context);
+  const reference = `e2e-U-${RUN}`;
+  const queued = await api<{ job: { id: string } }>(context, A, 'POST', '/printing/jobs', {
+    document_type: 'kitchen_order',
+    document: { order_number: 8, table: '5', items: [{ name: 'Croquetas', quantity: 1 }] },
+    source_ref: reference,
+    job_key: `e2e-unknown-${RUN}`,
+    printer: kitchen,
+  });
+  expect(queued.status).toBe(201);
+  // The device's side: the printer took part of it and cut off, so nobody knows whether it came out.
+  const taken = await claimUntil(context, kitchen, queued.data.job.id);
+  expect(taken?.id).toBe(queued.data.job.id);
+  const cut = await api(context, A, 'POST', '/printing/jobs/fail', {
+    job_id: taken!.id,
+    error: 'print_outcome_unknown',
+    device: DEVICE,
+    attempt: taken!.attempts,
+    delivery: 'unknown',
+  });
+  expect(cut.status, JSON.stringify(cut.data)).toBe(200);
+
+  await jobsReady(page);
+  await pick(page, shown(page).locator('[data-testid=printing-jobs-filter-status]').first(), /Unknown: check the paper|Desconocido: revisa el papel/);
+  await expect(shown(page).locator('[data-testid=printing-jobs-row]').filter({ hasText: /Cancelled|Cancelado|Sent|Enviado/ })).toHaveCount(0);
+  const row = shown(page).locator('[data-testid=printing-jobs-row]').filter({ hasText: reference });
+  await expect(row).toContainText(/Unknown: check the paper|Desconocido: revisa el papel/);
+  const notice = shown(page).locator('[data-testid=printing-jobs-unknown-hint]');
+  await expect(notice).toContainText(/Nobody knows whether it came out|No se sabe si salió/);
+  await flowShots(page, 'PRINTING-F14-unknown', async (p) => {
+    await expect(shown(p).locator('[data-testid=printing-jobs-unknown-hint]')).toBeVisible();
+  });
+
+  await page.goto(`${A}/printing/printers`);
+  const card = shown(page).locator('[data-testid=printing-summary-card-kitchen]');
+  await expect(card.locator('[data-testid=printing-summary-unknown-kitchen]')).toHaveText(/(Unknown|Desconocidos): [1-9]/);
+  await expect(shown(page).locator('[data-testid=printing-summary-all-clear]')).toHaveCount(0);
+  await flowShots(page, 'PRINTING-F01-unknown', async (p) => {
+    await expect(shown(p).locator('[data-testid=printing-summary-unknown-kitchen]')).toBeVisible();
+  });
 });
