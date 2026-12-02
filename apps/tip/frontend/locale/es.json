@@ -143,7 +143,8 @@
       "by": {
         "label": "Ver",
         "person": "Por persona",
-        "shift": "Por turno"
+        "shift": "Por turno",
+        "due": "Por pagar"
       },
       "columns": {
         "person": "Persona",
@@ -168,7 +169,26 @@
         "one": "línea",
         "many": "líneas"
       },
-      "export": "Exportar"
+      "export": "Exportar",
+      "due": {
+        "pending": "Pendiente de pagar",
+        "columns": {
+          "paid": "Pagado",
+          "pending": "Pendiente"
+        },
+        "empty": "No hay propinas por pagar.",
+        "emptyMessage": "Aquí se suma lo que se debe al equipo de propinas: las suyas mientras no hay reparto y lo que le dejó cada día aprobado."
+      }
+    },
+    "declare": {
+      "title": "Declarar propinas del turno",
+      "amount": "Propinas en efectivo recibidas en mano",
+      "hint": "Solo las que no pasaron por el TPV. Si vuelves a declarar en la misma jornada, cuenta lo último.",
+      "save": "Declarar",
+      "cancel": "Cancelar",
+      "failed": "No se han podido declarar las propinas del turno.",
+      "done": "Propinas del turno declaradas.",
+      "amountInvalid": "Escribe lo que recibiste en mano como un importe de cero o más."
     },
     "mine": {
       "today": "Hoy",
@@ -177,7 +197,10 @@
       "loadError": "No se han podido cargar tus propinas.",
       "retry": "Reintentar",
       "empty": "Todavía no tienes propinas esta semana.",
-      "emptyMessage": "Las propinas de las cuentas que atiendes salen aquí en cuanto se cobran."
+      "emptyMessage": "Las propinas de las cuentas que atiendes salen aquí en cuanto se cobran.",
+      "payouts": "Pagos",
+      "paid": "Pagado",
+      "pending": "Pendiente"
     }
   }
 }

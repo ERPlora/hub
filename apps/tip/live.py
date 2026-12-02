@@ -26,7 +26,8 @@ live("tip.settings.get", on=[SETTINGS_UPDATED, PAYMENT_METHOD_CREATED, SALE_SETT
 live("tip.suggestion.get", on=[SETTINGS_UPDATED, PAYMENT_METHOD_CREATED, SALE_SETTINGS_UPDATED])
 # By shift, a working day clocked in, out or corrected in Time clock moves the tips from one line to another.
 live("tip.report.get", on=[*TIP_EVENTS, *SHIFT_EVENTS])
-live("tip.report.mine", on=TIP_EVENTS)
+# What is paid and pending to the caller moves with the rules, the approved days and the payouts too.
+live("tip.report.mine", on=[*TIP_EVENTS, *RULE_EVENTS, *POOL_EVENTS, PAYOUT_PAID])
 live("tip.policy.get", on=RULE_EVENTS)
 live("tip.rule.get", on=RULE_EVENTS)
 # The day's split: its tips, the declared cash, the rules, who clocked in and for how long, and the sales of tip-outs,
