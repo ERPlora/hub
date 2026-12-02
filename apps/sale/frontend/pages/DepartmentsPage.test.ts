@@ -3,6 +3,7 @@
 // server says the category charges today, never one the page works out) and Position —, «Search a
 // section…», 50 a page sorted by position. Whoever may change the till settings gets «+», «Edit» (also a
 // tap on the row) and «Delete» (confirmed with «Delete section»); anyone else sees it read-only.
+import { paragraphsBeside } from '../../../../frontend/testing/screen-intro';
 import { DataTable, EmptyState } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -23,7 +24,6 @@ import { plain } from '../lib/format';
 import type { DepartmentOut } from '../operations/settings';
 import DepartmentsPage from './DepartmentsPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
-import { paragraphsBeside } from '../../../../frontend/testing/screen-intro';
 
 const mocks = vi.hoisted(() => ({ confirm: vi.fn() }));
 vi.mock('@erplora/ui/components', async (importOriginal) => ({
@@ -73,10 +73,14 @@ async function setup(options: MountOptions = {}) {
 }
 
 describe('DepartmentsPage: the live list', () => {
-  it('sits under «Sales & POS» with the tabbar of its sections and opens on the list: its «?» help explains it', async () => {
+  it('sits under «Sales & POS» with the tabbar of its sections', async () => {
     const s = await setup();
     const page = s.wrapper.findComponent(AppPage);
     expect([page.props('title'), page.props('tabsLabel')]).toEqual(['Sales & POS', 'Sales & POS sections']);
+  });
+
+  it('opens on the sections themselves: what an empty list means is in its «?» help', async () => {
+    const s = await setup();
     await s.show(PAGE);
     expect(paragraphsBeside(s.table().element)).toEqual([]);
   });

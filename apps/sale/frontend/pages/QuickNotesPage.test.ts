@@ -8,12 +8,12 @@ import { AppPage } from '@erplora/ui/shell';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
+import { paragraphsBeside } from '../../../../frontend/testing/screen-intro';
 import { BYE, EMPLOYEE, errorFrame, flush, type MountOptions, mountSale } from '../__tests__/mount-sale';
 import QuickNoteFormModal from '../components/backoffice/QuickNoteFormModal.vue';
 import type { QuickNoteOut } from '../operations/settings';
 import QuickNotesPage from './QuickNotesPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
-import { paragraphsBeside } from '../../../../frontend/testing/screen-intro';
 
 const mocks = vi.hoisted(() => ({ confirm: vi.fn() }));
 vi.mock('@erplora/ui/components', async (importOriginal) => ({
