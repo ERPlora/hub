@@ -4,7 +4,7 @@
 // again adds nothing; an employee of the business never sees it. Reading the answer is the Support screen's.
 import { expect, type Page, test } from '@playwright/test';
 
-import { arrivalCard, bellSays, bellTotal, expectTheServersWords, featureNotice, serverCounter } from './action-center';
+import { arrivalCard, bellSays, bellTotal, featureNotice, noticeButton, serverCounter } from './action-center';
 import { capture, EMPLOYEE, horizontalOverflow, hubUserIdOf, OWNER, psql, saveSessionForTheSweep } from './helpers';
 import { spanishPerson } from './home-helpers';
 import { internalCall } from './internal-door';
@@ -63,7 +63,11 @@ for (const size of SIZES) {
       expect(counter).toMatchObject({ count: 1, title: TITLE, severity: 'info' });
 
       await expect(arrivalCard(page)).toHaveCount(0, { timeout: 15_000 });
-      await expectTheServersWords(await featureNotice(page, TITLE), counter!);
+      const featured = await featureNotice(page, TITLE);
+      await expect(featured.locator('h3')).toHaveText(TITLE);
+      await expect(featured.locator('.action-featured__body')).toHaveText(counter!.body!);
+      // The shell paints no button to a screen the hub does not have: «Leer la respuesta» comes with Support.
+      await expect(noticeButton(featured, counter!.action_label)).toHaveCount(0);
       await snap(page, 'bell', size.width, size.height);
       await saveSessionForTheSweep(context);
     } finally {

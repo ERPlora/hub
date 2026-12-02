@@ -62,7 +62,7 @@ SUPPORT_REPLIES = BellCounter(
     icon="ion:chatbubbles-outline",
     severity="info",
     title=ngettext_lazy("%(count)d new answer from support", "%(count)d new answers from support", "count"),
-    body=_("ERPlora’s support team has answered you: the conversation goes on in the same place."),
+    body=_("ERPlora’s support team has answered you. The answer has reached your email too."),
     action_label=_("Read the answer"),
 )
 

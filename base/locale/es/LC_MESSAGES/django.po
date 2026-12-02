@@ -3109,8 +3109,8 @@ msgstr[1] "%(count)d respuestas nuevas de soporte"
 msgstr[2] "%(count)d respuestas nuevas de soporte"
 
 #: base/bell.py
-msgid "ERPlora’s support team has answered you: the conversation goes on in the same place."
-msgstr "El equipo de soporte de ERPlora te ha respondido: la conversación sigue en el mismo sitio."
+msgid "ERPlora’s support team has answered you. The answer has reached your email too."
+msgstr "El equipo de soporte de ERPlora te ha respondido. La respuesta te ha llegado también al correo."
 
 #: base/bell.py
 msgid "Read the answer"
