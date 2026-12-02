@@ -2875,6 +2875,26 @@
     "method": "post",
     "path": "/api/tip/rules/delete"
   },
+  "tip.pool.get": {
+    "method": "get",
+    "path": "/api/tip/pool"
+  },
+  "tip.pool.settle": {
+    "method": "post",
+    "path": "/api/tip/pool/settle"
+  },
+  "tip.pool.reopen": {
+    "method": "post",
+    "path": "/api/tip/pool/reopen"
+  },
+  "tip.payout.pending": {
+    "method": "get",
+    "path": "/api/tip/payouts/pending"
+  },
+  "tip.payout.add": {
+    "method": "post",
+    "path": "/api/tip/payouts"
+  },
   "verifactu.config.get": {
     "method": "get",
     "path": "/api/verifactu/config"

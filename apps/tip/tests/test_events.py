@@ -16,8 +16,11 @@ def test_its_events():
         "tip.rule.created",
         "tip.rule.updated",
         "tip.rule.deleted",
+        "tip.pool.settled",
+        "tip.pool.reopened",
+        "tip.payout.paid",
     ]
-    assert events.AMOUNTS == {"amount", "before.amount", "after.amount"}
+    assert events.AMOUNTS == {"amount", "before.amount", "after.amount", "total"}
 
 
 def test_tips_react_to_a_void_and_to_a_refund_of_sales():

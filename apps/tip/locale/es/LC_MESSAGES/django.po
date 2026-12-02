@@ -345,3 +345,82 @@ msgstr "De sus propinas"
 
 msgid "working day of Time clock"
 msgstr "jornada de Control horario"
+
+# Approving a day of the split and paying the team.
+
+msgid "No distribution: each tip belongs to whoever served."
+msgstr "Sin reparto: cada propina es de quien atendió."
+
+msgid "Some working days of that day are not closed or are pending review: correct them in Time clock before approving."
+msgstr "Hay jornadas de ese día sin cerrar o por revisar: corrígelas en Control horario antes de aprobar."
+
+msgid "That day already has tips paid out."
+msgstr "Ese día ya tiene propinas pagadas."
+
+msgid "That day is already distributed."
+msgstr "Ese día ya está repartido."
+
+msgid "That day is already distributed: reopen it to add tips."
+msgstr "Ese día ya está repartido: reábrelo para añadir propinas."
+
+msgid "That day is already distributed: reopen it to change its tips."
+msgstr "Ese día ya está repartido: reábrelo para cambiar sus propinas."
+
+msgid "That day is not distributed."
+msgstr "Ese día no está repartido."
+
+msgid "The cash register is closed: open a cash session to pay in cash."
+msgstr "La caja está cerrada: abre una sesión de caja para pagar en efectivo."
+
+msgid "You cannot pay more than what is pending."
+msgstr "No se puede pagar más de lo pendiente."
+
+msgid "approved day"
+msgstr "día aprobado"
+
+msgid "approved day of the split"
+msgstr "día aprobado del reparto"
+
+msgid "approved days of the split"
+msgstr "días aprobados del reparto"
+
+msgid "declared cash"
+msgstr "efectivo declarado"
+
+msgid "gives"
+msgstr "aporta"
+
+msgid "left to them"
+msgstr "le queda"
+
+msgid "how it was paid"
+msgstr "cómo se pagó"
+
+msgid "payout of tips"
+msgstr "pago de propinas"
+
+msgid "payouts of tips"
+msgstr "pagos de propinas"
+
+msgid "receives"
+msgstr "recibe"
+
+msgid "seconds clocked"
+msgstr "segundos fichados"
+
+msgid "share of an approved day"
+msgstr "parte de un día aprobado"
+
+msgid "shares of an approved day"
+msgstr "partes de un día aprobado"
+
+msgctxt "tip payout"
+msgid "Another way"
+msgstr "Por otra vía"
+
+msgctxt "tip payout"
+msgid "In cash, from the drawer"
+msgstr "En efectivo, de la caja"
+
+msgid "unassigned"
+msgstr "sin asignar"

@@ -4,6 +4,8 @@ from live.live_registry import live
 
 from apps.tip.events import (
     DECLARATION_ADDED,
+    PAYOUT_PAID,
+    POOL_EVENTS,
     PAYMENT_METHOD_CREATED,
     RULE_EVENTS,
     SALE_COMPLETED,
@@ -33,3 +35,6 @@ live(
     "tip.policy.preview",
     on=[*TIP_EVENTS, DECLARATION_ADDED, *RULE_EVENTS, *SHIFT_EVENTS, SALE_COMPLETED, SALE_VOIDED, SALE_REFUNDED],
 )
+live("tip.pool.get", on=POOL_EVENTS)
+# Without split rules each one's own tips are pending; with them, the approved days.
+live("tip.payout.pending", on=[*TIP_EVENTS, *RULE_EVENTS, *POOL_EVENTS, PAYOUT_PAID])

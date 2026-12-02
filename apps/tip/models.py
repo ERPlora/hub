@@ -193,3 +193,67 @@ class Declaration(Stamped):
 
     def __str__(self) -> str:
         return f"{self.member} {self.day} {self.amount}"
+
+
+class Pool(Stamped):
+    """An approved day of the split (TIP-F11): what each person was left, fixed. Reopening the day deletes it."""
+
+    day = models.DateField(_("business day"), unique=True)
+    tips = models.PositiveBigIntegerField(_("tips"))
+    declared = models.PositiveBigIntegerField(_("declared cash"))
+    unassigned = models.PositiveBigIntegerField(_("unassigned"))
+
+    class Meta:
+        verbose_name = _("approved day of the split")
+        verbose_name_plural = _("approved days of the split")
+        ordering = ["-day"]
+
+    def __str__(self) -> str:
+        return str(self.day)
+
+
+class PoolShare(UUIDModel):
+    """One person's share of an approved day, in cents."""
+
+    pool = models.ForeignKey(Pool, on_delete=models.CASCADE, related_name="shares", verbose_name=_("approved day"))
+    member = models.ForeignKey(Member, on_delete=models.PROTECT, related_name="+", verbose_name=_("staff member"))
+    worked_seconds = models.PositiveIntegerField(_("seconds clocked"), null=True, blank=True)
+    tips = models.PositiveBigIntegerField(_("tips"))
+    declared = models.PositiveBigIntegerField(_("declared cash"))
+    gives = models.PositiveBigIntegerField(_("gives"))
+    receives = models.PositiveBigIntegerField(_("receives"))
+    total = models.PositiveBigIntegerField(_("left to them"))
+
+    class Meta:
+        verbose_name = _("share of an approved day")
+        verbose_name_plural = _("shares of an approved day")
+        constraints = [models.UniqueConstraint(fields=["pool", "member"], name="tip_pool_share_one_per_person")]
+
+    def __str__(self) -> str:
+        return f"{self.member} {self.total}"
+
+
+class Payout(UUIDModel):
+    """Tips paid to a person (TIP-F12): in cash out of the open drawer, or another way."""
+
+    class Way(models.TextChoices):
+        CASH = "cash", pgettext_lazy("tip payout", "In cash, from the drawer")
+        OTHER = "other", pgettext_lazy("tip payout", "Another way")
+
+    member = models.ForeignKey(Member, on_delete=models.PROTECT, related_name="+", verbose_name=_("staff member"))
+    amount = models.PositiveBigIntegerField(_("amount"))
+    way = models.CharField(_("how it was paid"), max_length=8, choices=Way.choices)
+    session = models.ForeignKey(
+        Session, on_delete=models.PROTECT, null=True, blank=True, related_name="+", verbose_name=_("cash session")
+    )
+    created_at = models.DateTimeField(_("created at"), auto_now_add=True)
+    created_by = _actor(_("created by"))
+
+    class Meta:
+        verbose_name = _("payout of tips")
+        verbose_name_plural = _("payouts of tips")
+        ordering = ["-created_at", "id"]
+        constraints = [models.CheckConstraint(condition=Q(amount__gt=0), name="tip_payout_amount_positive")]
+
+    def __str__(self) -> str:
+        return f"{self.member} {self.amount}"

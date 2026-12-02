@@ -18,6 +18,8 @@ from apps.staff.queries.reads import live_members
 from apps.tip import events
 from apps.tip.models import Tip
 from apps.tip.queries import find_tip, tip_row
+from apps.tip.queries.days import business_today
+from apps.tip.queries.pools import TO_ADD, TO_CHANGE, day_of, refuse_on_settled
 from apps.tip.schemas import TipAddIn, TipOut, TipPatchIn, TipVoidIn
 from apps.tip.services import drawer
 
@@ -72,6 +74,7 @@ def _attempted(key: str | None) -> Tip | None:
 def _still_active(tip: Tip) -> None:
     if tip.status == Tip.Status.VOIDED:
         raise Conflict(str(TIP_VOIDED), code="tip.tip_voided")
+    refuse_on_settled(day_of(tip.created_at), TO_CHANGE)
 
 
 @operation(
@@ -98,6 +101,7 @@ def add_tip(ctx: OperationContext, data: TipAddIn) -> dict:
     done = _attempted(data.attempt_key)
     if done is not None:
         return tip_row(_the_same(done, data))
+    refuse_on_settled(business_today(), TO_ADD)
     sale = _sale(data)
     method = find_method(None, PaymentMethod.Type.CASH) if data.pool else find_method(data.method_id, data.method)
     tip = Tip(
