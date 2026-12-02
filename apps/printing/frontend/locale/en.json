@@ -71,7 +71,6 @@
     },
     "printers": {
       "heading": "Printers",
-      "intro": "Add the business's printers, say what each one prints and check that paper comes out.",
       "appNote": "Paper comes out through the ERPlora app on the device next to the printer: a browser cannot reach printers.",
       "appNoteInApp": "Paper comes out through the ERPlora app on the device next to the printer.",
       "add": "Add printer",
@@ -114,7 +113,6 @@
     },
     "devices": {
       "heading": "Devices that print",
-      "intro": "Only the devices set up here print the queue, with anybody’s session: set up the one next to the printers from that device.",
       "add": "Print from this device",
       "empty": "No device prints yet. Set up the one next to the printers from that device.",
       "loading": "Loading…",
@@ -329,7 +327,6 @@
     },
     "systemCard": {
       "title": "Your printer",
-      "intro": "Receipts, kitchen orders and labels are printed by the ERPlora app on the device next to the printer.",
       "setup": "Set up printing",
       "downloadTitle": "Download the ERPlora app",
       "downloadIntro": "The ERPlora app is what talks to your printers, the cash drawer and the scanners. Choose your system to continue.",

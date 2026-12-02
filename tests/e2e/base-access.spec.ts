@@ -130,12 +130,12 @@ test('the owner enters with the account, names themselves and chooses their PIN 
   await expect(profile.getByTestId('profile-saved')).toHaveText('Profile saved');
   // The side menu (pinned at 1440) takes the new name at once, without a reload.
   await expect(page.locator('ion-menu [data-testid="user-menu-trigger"] .sidebar-user-name')).toHaveText('Ana López');
-  await expect(profile.getByTestId('profile-pin')).toContainText('You do not have a PIN yet.');
+  await expect(profile.getByTestId('profile-pin-current')).toHaveCount(0);
   await fill(profile.getByTestId('profile-pin-new'), OWNER_PIN);
   await fill(profile.getByTestId('profile-pin-repeat'), OWNER_PIN);
   await profile.getByTestId('profile-pin-save').click();
   await expect(profile.getByTestId('profile-pin-saved')).toHaveText('PIN updated');
-  await expect(profile.getByTestId('profile-pin')).toContainText('The PIN you enter the till with.');
+  await expect(profile.getByTestId('profile-pin-current')).toBeVisible();
   expect(own(`SELECT count(*) FROM base_credential WHERE username = '${usernameOf(owner.credentials.email)}' AND pin_hash <> ''`)).toBe('1');
   await atEverySize(page, 'BASE-G125', async () => {
     await expect(shown(page).getByTestId('profile-summary')).toContainText('Ana López');

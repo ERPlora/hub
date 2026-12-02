@@ -72,7 +72,6 @@
       "sections": {
         "page": "Página pública",
         "rules": "Reglas de reserva",
-        "rulesHelp": "Son las reglas de Citas, compartidas con WhatsApp.",
         "services": "Servicios reservables online",
         "servicesHelp": "Cada interruptor se guarda al momento, en Servicios."
       },

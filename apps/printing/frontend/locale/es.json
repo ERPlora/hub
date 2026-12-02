@@ -71,7 +71,6 @@
     },
     "printers": {
       "heading": "Impresoras",
-      "intro": "Da de alta las impresoras del negocio, di qué sale por cada una y comprueba que el papel sale.",
       "appNote": "El papel lo saca la app de ERPlora del dispositivo que está junto a la impresora: un navegador no llega a las impresoras.",
       "appNoteInApp": "El papel lo saca la app de ERPlora del dispositivo que está junto a la impresora.",
       "add": "Añadir impresora",
@@ -114,7 +113,6 @@
     },
     "devices": {
       "heading": "Dispositivos que imprimen",
-      "intro": "Solo los dispositivos dados de alta aquí imprimen la cola, con la sesión de cualquiera: da de alta el que está junto a las impresoras desde ese dispositivo.",
       "add": "Imprimir desde este dispositivo",
       "empty": "Todavía no imprime ningún dispositivo. Da de alta el que está junto a las impresoras desde ese dispositivo.",
       "loading": "Cargando…",
@@ -329,7 +327,6 @@
     },
     "systemCard": {
       "title": "Tu impresora",
-      "intro": "Los tiques, las comandas y las etiquetas los imprime la app de ERPlora del dispositivo que está junto a la impresora.",
       "setup": "Configurar la impresión",
       "downloadTitle": "Descargar la app de ERPlora",
       "downloadIntro": "La app de ERPlora es la que habla con tus impresoras, el cajón y los escáneres. Elige tu sistema para continuar.",

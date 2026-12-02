@@ -100,7 +100,7 @@ gallery**, with ready-made automations to start from and the ones other apps bri
 and each row open the editor, and **How does this work?** opens the guide.
 
 #### What it shows, from top to bottom
-<!-- from WORKBOOK.md sha256:28fe347730fe -->
+<!-- from WORKBOOK.md sha256:07894db181e9 -->
 Menu **Automations**, a single entry. From top to bottom:
 
 - The **New automation** button, top right: only its **+**, with its name on hover.
@@ -110,8 +110,8 @@ Menu **Automations**, a single entry. From top to bottom:
   who it was asked of, what happens if nobody answers and what a no does, **Add a note (optional)**,
   **Approve** and **No** (FLOW-F29). A manager or an employee, who only answer, see only this: "Nothing is
   waiting for your answer." when there is nothing.
-- **Proposed by the assistant** — only if there are drafts: "The assistant wrote them when you asked it
-  for an automation. They do nothing until you review and turn them on.", and for each one its name, the
+- **Proposed by the assistant** — only if there are drafts, the ones the assistant wrote when you asked it
+  for an automation, which do nothing until you review and turn them on; for each one, its name, the
   "Draft" label, **Review** and an × ("Discard") (FLOW-F18, FLOW-F19).
 - **Your automations** — only if there is some. Under the heading, the count ("Showing 1 of 3"). In the
   list's bar, as in the other lists: the search box "Search automation…", the order (touched last, name)
@@ -120,8 +120,8 @@ Menu **Automations**, a single entry. From top to bottom:
   the name, when it starts in words ("When a sale is charged", "Every day at 9:00 AM", "Only when you press
   Run"), the last run, the "Active" or "Paused" label, the switch, **Make a copy** and **Delete**. With
   several picked, **Turn them on** and **Pause them** (FLOW-F02, FLOW-F03).
-- **The gallery**, always below: "Pick one and it becomes yours, paused, so you can look at it before it
-  does anything.", the **How does this work?** button and the cards in "Any business", "Hair and beauty"
+- **The gallery**, always below: pick one and it becomes yours, paused, so you can look at it before it
+  does anything. It has the **How does this work?** button and the cards in "Any business", "Hair and beauty"
   and "Bars and restaurants"; below, a **Comes with …** section for each app that brings ready-made
   automations (today, "Appointments", "Online booking" and "WhatsApp inbox"), with its cards, their state
   ("Active", "Paused", "New version") and **Turn it on**, **Pause it**, **See it** and **Restore the factory
@@ -129,7 +129,7 @@ Menu **Automations**, a single entry. From top to bottom:
   Tasks.") (FLOW-F04).
 
 #### Automation editor
-<!-- from WORKBOOK.md sha256:57e78ff26488 -->
+<!-- from WORKBOOK.md sha256:0a211365f3b7 -->
 It opens when you tap a row, press **New automation**, use a card or review a draft. Header: ← (back to
 the list; if there are unsaved changes, it asks first), the name (empty: "Untitled automation"), the
 "Active"/"Paused" label, the switch, **Try it**, **Run now** and **Save** ("Saving…"). Four tabs:
@@ -142,8 +142,8 @@ the list; if there are unsaved changes, it asks first), the name (empty: "Untitl
   (FLOW-F28) and **Ask the assistant** (FLOW-F37). With no steps: "No steps yet. Add the first thing this
   automation should do."
 - **Try it**: what it would do with the last thing that happened, doing nothing (FLOW-F13).
-- **Permissions**: "An automation runs with its own permissions, never with yours. Nothing below happens
-  until you allow it.", the "Waiting for your permission" or "Allowed" rows and **Allow everything it
+- **Permissions**: an automation runs with its own permissions, never with yours, and nothing it asks for
+  happens until you allow it. The "Waiting for your permission" or "Allowed" rows and **Allow everything it
   needs** (FLOW-F12).
 - **History**: the runs, the most recent first and those stopped by an error at the top (FLOW-F16); one
   stopped by an error in a step carries **Resume from the step that failed** (FLOW-F24).
@@ -514,12 +514,13 @@ another action.") and saving from it is refused with that same reason. After tur
 Involved: FLOW-F12, FLOW-F13, FLOW-F16, FLOW-F24
 
 ### FLOW-F12 Grant and withdraw the permissions
-<!-- from WORKBOOK.md sha256:f409fa27faa7 -->
+<!-- from WORKBOOK.md sha256:5649e9baf731 -->
 Status: done (server and screen)
 Actor: owner, administrator, assistant
 Screen: Automation editor
 Steps:
-1. Open **Permissions** (it opens by itself when creating from the gallery).
+1. Open **Permissions** (it opens by itself when creating from the gallery): an automation runs with its own
+   permissions, never with yours, and nothing it asks for happens until you allow it.
 2. Read the list, taken from the **saved** steps: each action and each query, said in words. What is missing
    shows as "Waiting for your permission"; what is granted, "Allowed" with **Withdraw**. With unsaved
    changes it warns: "Save it first: what you allow is what is saved.".
@@ -858,13 +859,13 @@ read…", and that run is not resumed: the step has to be corrected.
 Involved: FLOW-F11, FLOW-F13, FLOW-F16, FLOW-F24
 
 ### FLOW-F26 Keep secrets that cannot be read again
-<!-- from WORKBOOK.md sha256:95169825ab41 -->
+<!-- from WORKBOOK.md sha256:d7d860add1b7 -->
 Status: done
 Actor: owner, administrator
 Screen: Automation editor
 Steps:
-1. Open a **Call another system** step. Below it is **Secrets**: "Keys and passwords of other systems.
-   Insert them by name; once saved, nobody can read a value again, not even you.".
+1. Open a **Call another system** step. Below it is **Secrets**, the keys and passwords of other systems,
+   inserted by name: once saved, nobody can read a value again, not even you.
 2. Write a **Name** (in capitals, like "STRIPE_KEY") and its **Value**, which is typed hidden, and press
    **Save secret**. "STRIPE_KEY saved. Its value can no longer be shown." appears and both fields are
    emptied. Saving the same name again changes its value.

@@ -54,6 +54,7 @@ describe('SettingsPage', () => {
     expect(s.field('loading')?.textContent).toContain('Loading settings…');
     await s.show(SETTINGS);
     expect(s.find('ob-settings').text()).toContain('Booking page settings');
+    expect(s.find('ob-settings').text(), 'where the rules come from, the help says').not.toContain('They are the rules of Appointments');
     expect([s.field('page_title').label, s.field('primary_color').label, s.field('min_booking_notice').label]).toEqual([
       'Page title',
       'Primary colour',

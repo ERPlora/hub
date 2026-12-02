@@ -210,9 +210,6 @@ async function onRouteAction({ row }: { actionId: string; row: RouteOut }): Prom
       >
         {{ $t('kitchen.routing.title') }}
       </h2>
-      <p class="kitchen-routing__hint">
-        {{ $t('kitchen.routing.hint') }}
-      </p>
       <InlineFeedback
         v-if="routeError"
         tone="danger"
@@ -303,9 +300,5 @@ async function onRouteAction({ row }: { actionId: string; row: RouteOut }): Prom
 .kitchen-routing__title {
   margin: 0 0 0.25rem;
   font-size: 1.1rem;
-}
-.kitchen-routing__hint {
-  margin: 0 0 0.75rem;
-  color: var(--ion-color-medium, #8b897f);
 }
 </style>

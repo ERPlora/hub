@@ -115,7 +115,6 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
     await snap(page, 'BASE-G146', width);
     await tab(page, 'approvals');
     await expect(page).toHaveURL(/\/employees#approvals$/);
-    await expect(shown(page).getByText('Each action that can need a manager')).toBeVisible();
     // BASE-F85: the record filters by day, action, how and whether it was done, behind its funnel (as the old hub's).
     await expect(shown(page).locator('[data-testid=approvals-filters-toggle]')).toBeVisible();
     // BASE-F85: «Export CSV» downloads what the search and the filters keep, in the person's language: here, a search

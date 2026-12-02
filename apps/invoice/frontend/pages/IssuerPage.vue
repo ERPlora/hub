@@ -132,9 +132,6 @@ async function submit(): Promise<void> {
       <h2 class="invoice-issuer__title">
         {{ $t('invoice.issuer.title') }}
       </h2>
-      <p class="invoice-issuer__intro">
-        {{ $t('invoice.issuer.intro') }}
-      </p>
       <InlineFeedback
         v-if="!issuer.configured"
         tone="warning"
@@ -223,12 +220,6 @@ async function submit(): Promise<void> {
         >
           {{ $t('invoice.payment.title') }}
         </h2>
-        <p
-          class="invoice-issuer__intro"
-          data-testid="invoice-payment-intro"
-        >
-          {{ $t('invoice.payment.intro') }}
-        </p>
         <PaymentDetailsForm
           class="invoice-issuer__form"
           :issuer="issuer"
@@ -243,11 +234,6 @@ async function submit(): Promise<void> {
 .invoice-issuer__title {
   margin: 0 0 0.35rem;
   font-size: 1.15rem;
-}
-.invoice-issuer__intro {
-  margin: 0 0 0.75rem;
-  color: var(--ion-color-medium, #8a8577);
-  font-size: 0.9rem;
 }
 .invoice-issuer__form {
   display: grid;

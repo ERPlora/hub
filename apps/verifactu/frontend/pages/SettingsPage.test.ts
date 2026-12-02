@@ -56,6 +56,8 @@ describe('SettingsPage', () => {
     expect(s.find('verifactu-settings-environment').text()).toContain('Testing (AEAT test)');
     expect(s.find('verifactu-settings-go-live').exists()).toBe(true);
     expect(s.wrapper.find('ion-toggle').exists()).toBe(false);
+    expect(s.find('verifactu-settings-declaration-card').exists()).toBe(true);
+    expect(s.wrapper.text(), 'what the declaration is, the help says').not.toContain('The declaration ERPlora signs');
   });
 
   it('with the own route it says the certificate is the one uploaded in Configuration', async () => {

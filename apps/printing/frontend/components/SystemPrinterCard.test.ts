@@ -31,13 +31,10 @@ function state(m: Awaited<ReturnType<typeof card>>) {
 afterEach(forgetHubHome);
 
 describe('SystemPrinterCard', () => {
-  it('says who prints and leads to Printing', async () => {
+  it('leads to Printing', async () => {
     embed(DOWNLOADS);
     const m = await card();
     expect(m.find('printing-system-card-title').text()).toBe('Your printer');
-    expect(m.find('printing-system-card-intro').text()).toBe(
-      'Receipts, kitchen orders and labels are printed by the ERPlora app on the device next to the printer.',
-    );
     expect(m.find('printing-system-card-setup').text()).toBe('Set up printing');
     await m.find('printing-system-card-setup').trigger('click');
     await flush();
@@ -108,9 +105,6 @@ describe('SystemPrinterCard', () => {
     embed(DOWNLOADS);
     const m = await card('es');
     expect(m.find('printing-system-card-title').text()).toBe('Tu impresora');
-    expect(m.find('printing-system-card-intro').text()).toBe(
-      'Los tiques, las comandas y las etiquetas los imprime la app de ERPlora del dispositivo que está junto a la impresora.',
-    );
     expect(m.find('printing-system-card-setup').text()).toBe('Configurar la impresión');
     expect(state(m)).toEqual({ pill: expect.objectContaining({ label: 'Impresora lista' }), says: 'Los tiques salen solos al cobrar.' });
     expect(m.find('printing-system-card-download-title').text()).toBe('Descargar la app de ERPlora');

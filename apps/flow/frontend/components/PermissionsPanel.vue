@@ -43,12 +43,6 @@ async function send(operations: string[]): Promise<void> {
 
 <template>
   <div class="flow-perms">
-    <p
-      class="flow-perms__intro"
-      data-testid="flow-perm-intro"
-    >
-      {{ $t('flow.permissions.intro') }}
-    </p>
     <InlineFeedback
       v-if="error"
       tone="danger"
@@ -136,7 +130,6 @@ async function send(operations: string[]): Promise<void> {
 .flow-perms > ion-button {
   align-self: flex-start;
 }
-.flow-perms__intro,
 .flow-perms__muted {
   margin: 0;
   font-size: 0.9rem;

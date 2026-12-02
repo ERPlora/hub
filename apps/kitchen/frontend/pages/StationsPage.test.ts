@@ -67,6 +67,7 @@ describe('StationsPage', () => {
     for (const words of ['Grill', 'Screen and paper', 'Kitchen', 'Bar printer', 'Paper only', 'Yes', 'No', 'Burger']) expect(text, words).toContain(words);
     expect(prop(s.stations(), 'searchPlaceholder')).toBe('Search station…');
     expect(s.find('kitchen-routing-title').text()).toBe('Product/category routing → station');
+    expect(text, 'the routing is explained in the help').not.toContain('Where each product and category goes');
   });
 
   it('adds, edits and routes from the stations', async () => {

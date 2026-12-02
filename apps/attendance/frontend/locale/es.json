@@ -127,7 +127,6 @@
     },
     "settings": {
       "title": "Ajustes del control horario",
-      "intro": "Decide si un dispositivo personal tiene que estar en el lugar de trabajo para fichar. Al TPV del mostrador (dispositivo compartido) nunca se le pide la ubicación.",
       "requireLocation": "Pedir la ubicación al fichar desde un dispositivo personal",
       "radius": "Radio permitido",
       "radiusOption": "{radius} m",

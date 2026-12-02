@@ -159,13 +159,6 @@ function onAction({ actionId, row }: { actionId: string; row: PrinterOut }): voi
     :tabs-label="$t('printing.tabs.label')"
   >
     <div class="printing-printers page-fill">
-      <p
-        class="printing-printers__intro"
-        data-testid="printing-printers-intro"
-      >
-        {{ $t('printing.printers.intro') }}
-      </p>
-
       <QueueSummary />
 
       <section class="printing-printers__list page-fill">
@@ -274,11 +267,6 @@ function onAction({ actionId, row }: { actionId: string; row: PrinterOut }): voi
 /* Both boxes are `.page-fill` stacks (polish.css): the list fills the page between the topbar and the tabbar. */
 .printing-printers {
   gap: 1.5rem;
-}
-.printing-printers__intro {
-  margin: 0;
-  padding-inline: 0.25rem;
-  color: var(--ion-color-medium-shade, var(--ion-color-medium));
 }
 .printing-printers__list {
   gap: 8px;

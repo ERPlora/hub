@@ -80,12 +80,6 @@ function onAction({ actionId, row }: { actionId: string; row: SeriesOut }): void
       :status="status"
       :error="error"
     />
-    <p
-      class="invoice-series__intro"
-      data-testid="invoice-series-intro"
-    >
-      {{ $t('invoice.series.intro') }}
-    </p>
     <DataTable
       v-if="!blocked"
       v-model:search="table.search.value"
@@ -137,13 +131,3 @@ function onAction({ actionId, row }: { actionId: string; row: SeriesOut }): void
     />
   </AppPage>
 </template>
-
-<style scoped>
-.invoice-series__intro {
-  color: var(--ion-color-medium, #8a8577);
-  font-size: 0.85rem;
-  margin: 0 0 0.75rem;
-  max-width: 60ch;
-  line-height: 1.45;
-}
-</style>

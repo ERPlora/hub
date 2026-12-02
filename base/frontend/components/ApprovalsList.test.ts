@@ -33,12 +33,9 @@ afterEach(() => {
 });
 
 describe('ApprovalsList', () => {
-  it('follows the record live and explains it', async () => {
+  it('follows the record live', async () => {
     const m = await open({ locale: 'es' });
     expect(m.client.stream.subscriptions('base.approval.list').map((sub) => sub.params)).toEqual([{}]);
-    expect(m.wrapper.text()).toContain(
-      'Cada acción que puede necesitar la autorización de un encargado: quién la hizo, quién la autorizó y con qué. Nadie, tampoco un administrador, puede editarlo ni borrarlo.',
-    );
   });
 
   it('a row per approval: what in words, who approved, who asked, how and whether it was used', async () => {
