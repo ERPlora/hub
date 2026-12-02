@@ -6,7 +6,7 @@ from live.outbox import record_event
 
 from apps.sale.queries.business import actor
 from apps.sale.queries.payment_methods import find_method
-from apps.tip import events
+from apps.tip import assistant_card, events
 from apps.tip.models import Settings
 from apps.tip.queries import FACTORY_SUGGESTIONS, settings_row
 from apps.tip.schemas import SettingsOut, SettingsPatchIn
@@ -43,6 +43,7 @@ def _suggestions(settings: Settings, data: SettingsPatchIn) -> dict | None:
         "of the three suggestions comes chosen (0: no tip), whether another amount is allowed, and the three "
         "suggestions of a payment method, each a percentage (1 to 100) or an amount in cents, none twice.",
         "risk": "normal",
+        "items": {"methods": assistant_card.methods},
         "check": "tip.settings.get",
     },
 )

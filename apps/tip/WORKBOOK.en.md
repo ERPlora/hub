@@ -166,7 +166,7 @@ an amount), which one comes marked, "Allow other amount" and "Save".
 | TIP-F14 | See my tips | common | done |
 
 ### TIP-F01 Set up tips
-<!-- from WORKBOOK.md sha256:e0bb3bb29476 -->
+<!-- from WORKBOOK.md sha256:ee977c85e426 -->
 Status: done
 Vertical: common
 Actor: owner, administrator, assistant
@@ -178,7 +178,8 @@ Steps:
 3. Choose which one comes marked when the charge opens (by default, "No tip") and whether "Other amount" is allowed.
 4. Press "Save". "Settings saved." shows.
 5. Asked of the assistant, its card says the one that comes chosen as this screen does ("Chosen suggestion:
-   Suggestion 1", "No tip"), never its position.
+   Suggestion 1", "No tip"), never its position, and each payment method that changes by its name and its three
+   suggestions ("Card: 5%, 10%, €2.00"), never how many payment methods change.
 In: the payment methods of Sales.
 Out: the settings; the next charge already uses them. The percentage is worked out on the check's total before
 discounts, as in Toast, and rounded to the currency's unit.

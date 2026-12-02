@@ -47,6 +47,11 @@ def as_taken(op: Operation, arguments: dict) -> dict:
     return {key: _taken(takers.get(key), value) for key, value in arguments.items()}
 
 
+def taker(op: Operation, name: str) -> TypeAdapter | None:
+    """What validates the datum ``name`` of ``op`` as the write does, or ``None`` when it takes no such datum."""
+    return _takers(op.input).get(name)
+
+
 @cache
 def _takers(model: type) -> dict[str, TypeAdapter]:
     return {info.alias or name: _taker(info) for name, info in model.model_fields.items()}

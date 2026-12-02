@@ -29,7 +29,7 @@ from live.operations import Operation, registry
 
 from base.business import babel_locale, business_zone, currency_decimals
 
-from . import card_marks
+from . import card_items, card_marks
 
 # The card's helpers by the names this module reads them by (``live.assistant``'s).
 _LEFT_OUT = LEFT_OUT
@@ -226,18 +226,21 @@ def card(
     """What the person sees before ``op`` runs with ``arguments`` (``live.assistant.card``), in the Hub's words: a
     moment at the business's hour, a record by its name read as ``ctx``'s person, an amount in the currency the write
     names (``CURRENCY``) or the business's; its app by its name, a platform action by its screen (``app_name``).
-    With ``ctx`` and a callable ``ai["summary"]``, its fields are exactly what that callable returns; it receives
+    With ``ctx``, a list of objects whose write names who says its items is said in those words (``card_items``); and
+    with a callable ``ai["summary"]``, its fields are exactly what that callable returns; it receives
     ``(ctx, arguments, fields) -> list[dict]``, with the detailed fields already in ``language``, and runs in it too.
     ``found`` gathers the ids of the records it read to name them (``fingerprint``). Each datum is said as the write
     takes it, and as its screen says it (``card_marks``)."""
     taken = card_marks.as_taken(op, arguments)
     shown = _card_details(op, taken, language, ctx, found)
     shown["fields"] = card_marks.marked(op, shown["fields"], taken, language)
-    summary = op.ai.get("summary") if isinstance(op.ai, dict) else None
-    if ctx is None or not callable(summary):
+    if ctx is None:
         return shown
+    summary = op.ai.get("summary") if isinstance(op.ai, dict) else None
     with translation.override(language):
-        shown["fields"] = summary(ctx, arguments, shown["fields"])
+        shown["fields"] = card_items.said(op, ctx, shown["fields"], taken)
+        if callable(summary):
+            shown["fields"] = summary(ctx, arguments, shown["fields"])
     return shown
 
 

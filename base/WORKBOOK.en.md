@@ -3091,7 +3091,7 @@ that screen tells them.
 Involved: BASE-F92, BASE-F99
 
 ### BASE-F97 Confirm an action before it runs
-<!-- from WORKBOOK.md sha256:9bc8dcd3ed94 -->
+<!-- from WORKBOOK.md sha256:e435a547bb75 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant confirmation card
@@ -3172,7 +3172,10 @@ Steps:
      check, by the dish and the course it goes in ("Dishes: Mixed salad · Starters, Grilled sea bass · Mains"), a line of a sale with its
      note, its section or its name, a tender by its name and its reference, and the buttons of a WhatsApp template by
      their kind, as its sheet calls it, and what they say ("Buttons: Quick reply · Yes, Call · Call us ·
-     +34910000000"); the custom fields of a customer's card, each by its name and its value as the card shows it: a yes
+     +34910000000"); a list whose lines carry their own settings, each line in the words of its app's screen: the tip
+     suggestions of each payment method, as Tips › Settings shows them ("Card: 5%, 10%, €2.00"), and the steps of an
+     automation that is created or changed, as its editor says them ("Steps: Total greater than or equal to 10000,
+     Create a task"); the custom fields of a customer's card, each by its name and its value as the card shows it: a yes
      or no in the person's language, a date as it is written in it and a field that is cleared, with a dash ("Custom
      fields: Table preference · Terrace, VIP · Yes"; "VIP · —"); the special days loaded at once, by their date and
      their name and, when that day opens, its hours ("Jan 1, 2027 · New Year's Day; Jan 6, 2027 · Epiphany; Mar 26,
