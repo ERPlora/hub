@@ -1,5 +1,5 @@
-"""A cart's schemas: how one is named, a new one, its abandonment, the cleanup of the expired ones, its list and what
-it says."""
+"""A cart's schemas: how one is named, a new one, its abandonment, the cleanup of the expired ones and when it has
+work, its list and what it says."""
 
 import datetime as dt
 from decimal import Decimal
@@ -99,6 +99,13 @@ class CleanupIn(In):
 
 class CleanupOut(Schema):
     expired: int = Field(description="How many carts were marked as expired now.")
+
+
+class PendingOut(Schema):
+    at: dt.datetime | None = Field(
+        description="The earliest expiry of an active cart, the first time the cleanup has work; none when no cart "
+        "expires."
+    )
 
 
 class CartListIn(PageIn):

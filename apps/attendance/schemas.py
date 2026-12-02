@@ -424,6 +424,12 @@ class ReviewOut(Schema):
     record_ids: list[UUID]
 
 
+class PendingOut(Schema):
+    at: dt.datetime | None = Field(
+        description="The first time a working day still open is a forgotten one; none when no day is open."
+    )
+
+
 class ClosedOut(Schema):
     record: RecordOut | None
 

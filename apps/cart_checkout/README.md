@@ -23,8 +23,8 @@ caja ni de stock. Para cobrar está Ventas.
 - **Moneda**: cada carrito y pedido se pinta en la suya con los decimales que cuenta el servidor
   (`currency_decimals`); el filtro de Total se teclea en la del negocio (`useBusinessMoney`), sin euro por
   defecto (flujo `cart-checkout-business-currency`).
-- **Caducidad** (F07): un carrito vencido se lee como Expirado en el acto, y la tarea de cada 15 minutos lo
-  guarda.
+- **Caducidad** (F07): un carrito vencido se lee como Expirado en el acto, y la tarea programada lo guarda en el
+  primer cuarto de hora desde su caducidad; mientras ningún carrito caduca, no corre.
 - **Pedidos** (F08–F11): iniciar desde un carrito activo con número `OS-AAAAMMDD-NNNN` sin huecos por día del
   negocio y el total congelado; marcar pagado, fallido (con motivo) o completado (convierte el carrito).
 - **Consultar** (F12): las pantallas Carritos y Pedidos, con búsqueda, filtros por columna tras el embudo de la
@@ -44,10 +44,10 @@ caja ni de stock. Para cobrar está Ventas.
 | `requires` | ninguno (`[]`): sin FK a Inventario ni a Clientes; nadie la requiere |
 | Usa de otras apps | nada: no lee ni llama a ninguna |
 | Pantallas | `/cart_checkout/carts`, `/cart_checkout/orders` (pestañas: las entradas del menú que la persona puede abrir) |
-| Operaciones | 6 consultas (`queries/`) y 13 acciones (`services/`), todas con `ai=` (`risk = "high"` en borrar un carrito, marcar pagado, fallar y borrar los datos de un cliente); 19 rutas en `/api/cart_checkout/…`, una por operación |
+| Operaciones | 7 consultas (`queries/`) y 13 acciones (`services/`), todas con `ai=` (`risk = "high"` en borrar un carrito, marcar pagado, fallar y borrar los datos de un cliente); 19 rutas en `/api/cart_checkout/…`, una por operación salvo `cart_checkout.cart.next_expiry`, solo del sistema, que dice cuándo tiene trabajo la caducidad |
 | Eventos | 13, `cart_checkout.<entidad>.<hecho>` (`events.py`); sin `REACTIONS`: no escucha a nadie |
 | Consultas vivas | las 6 consultas, re-ejecutadas tras el COMMIT de sus eventos (`live.py`) |
-| Tarea programada | `expire_overdue_carts` → `cart_checkout.cart.cleanup_expired`, `*/15 * * * *`, `collapse` (la corre el worker, en cada negocio y con su ámbito) |
+| Tarea programada | `expire_overdue_carts` → `cart_checkout.cart.cleanup_expired`, `*/15 * * * *`, `collapse`, por demanda (`pending`: `cart_checkout.cart.next_expiry`); la corre el worker, en cada negocio y con su ámbito |
 | Permisos | `view_cart` (todos, también el empleado), `manage_cart` y `checkout` (responsable, administrador y propietario) |
 | Migraciones | `0001_initial`, `0002_order_email_erasable`, `0003_currency_without_default`, `0004_actors_without_address` |
 | Admin | Django admin con CRUD en `hubs.erplora.com` (PLAN §17–§18) y la acción «Borrar los datos personales de sus clientes», que es la operación `cart_checkout.customer.erase` |

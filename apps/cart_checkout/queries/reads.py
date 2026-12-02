@@ -1,5 +1,6 @@
 """What the reads of the cart_checkout app share, and services/ too, inside the command's own transaction: the
-currency a new cart takes, a cart's status now, how a person names a cart, a line or an order, and how a list pages.
+currency a new cart takes, a cart's status now, the carts that expire, how a person names a cart, a line or an order,
+and how a list pages.
 """
 
 from collections.abc import Callable
@@ -22,6 +23,8 @@ ORDER_NOT_FOUND = _("That order does not exist in this business.")
 
 #: How many session codes an ambiguous reference lists.
 MAX_CANDIDATES = 5
+#: Run only by the platform (the scheduler): no role holds it.
+SYSTEM = "cart_checkout.system"
 
 
 def business_currency(ctx: OperationContext) -> str:
@@ -40,6 +43,11 @@ def state_of(cart: Cart) -> str:
     if cart.status == Cart.Status.ACTIVE and is_overdue(cart):
         return Cart.Status.EXPIRED
     return cart.status
+
+
+def expiring_carts() -> QuerySet:
+    """The active carts with an expiry, not deleted: those the cleanup marks as expired once their expiry comes."""
+    return Cart.objects.filter(deleted_at__isnull=True, status=Cart.Status.ACTIVE, expires_at__isnull=False)
 
 
 def live_carts() -> QuerySet:

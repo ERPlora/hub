@@ -273,15 +273,16 @@ If it fails: a cart that does not exist (or is already deleted) is refused; noth
 Involved: none
 
 ### CART_CHECKOUT-F07 Expire the overdue carts
-<!-- from WORKBOOK.md sha256:a2a294ae9602 -->
+<!-- from WORKBOOK.md sha256:5f98bf3e19a3 -->
 Status: done
 Actor: system (scheduled task), administrator, assistant
 Screen: Carts (the status)
 Steps:
 1. An active cart whose expiry date has already passed **reads as Expired** in the list, in the
    status filter and in what the assistant answers, and no longer takes changes or orders.
-2. Every fifteen minutes, the app's task stores it as Expired. The assistant or the API can also be asked
-   to "expire the overdue carts".
+2. In the first quarter of an hour from its expiry, the app's task stores it as Expired; while no active
+   cart has an expiry, it does not run. The assistant or the API can also be asked to "expire the overdue
+   carts".
 In: nothing; the Hub sets the time.
 Out: the overdue carts become Expired and the order says how many
 (`cart_checkout.cart.expired`, with the number; with none it announces nothing).

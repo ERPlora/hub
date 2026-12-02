@@ -1,4 +1,5 @@
-"""The reservations: the list with its filters, and one by id or as a person says it."""
+"""The reservations: the list with its filters, one by id or as a person says it, and the pending ones nobody
+confirmed."""
 
 import datetime as dt
 from uuid import UUID
@@ -32,6 +33,13 @@ RESERVATION_NOT_FOUND = _("That reservation does not exist in this business.")
 RESERVATION_AMBIGUOUS = _(
     "“%(said)s” has several reservations: %(matches)s. Say which day."
 )
+
+
+def unconfirmed() -> QuerySet[Reservation]:
+    """The pending reservations nobody confirmed (never the deleted ones), the first to start first: those the release
+    of the unconfirmed ones takes once their window ends."""
+    pending = Reservation.objects.filter(is_deleted=False, status=Reservation.Status.PENDING)
+    return pending.order_by("date", "time", "id")
 
 
 def reservations() -> QuerySet[Reservation]:

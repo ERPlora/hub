@@ -48,6 +48,8 @@ COMMANDS = {
 }
 #: The read that only checks whom a clocking or a break is for before its card: no tool, no route (hub#2297).
 CARD_ONLY = {"attendance.person.check"}
+#: The read that tells the scheduler when the review of forgotten days has work: only the platform runs it.
+SYSTEM = {"attendance.record.next_review"}
 #: The writes that check the person they name with it before their card.
 CHECKED = {"attendance.record.clock_in", "attendance.record.clock_out", "attendance.break.start", "attendance.break.end"}
 
@@ -114,21 +116,30 @@ def test_navigation_is_three_entries_with_iconify_icons():
     ]
 
 
-def test_the_review_of_forgotten_days_is_a_scheduled_task():
-    # ATTENDANCE-F05: every 15 minutes (UTC), collapsing missed runs.
+def test_the_review_of_forgotten_days_is_a_scheduled_task_on_demand():
+    # ATTENDANCE-F05: at a quarter of an hour (UTC), only once a day is forgotten, collapsing missed runs.
     assert attendance().scheduled_tasks == [
         {
             "name": "review_stale",
             "operation": "attendance.record.review_stale",
             "cron": "*/15 * * * *",
             "catch_up": "collapse",
+            "pending": "attendance.record.next_review",
         }
     ]
 
 
+def test_what_tells_the_scheduler_when_it_has_work_is_the_platform_s_only():
+    for name in SYSTEM:
+        op = registry[name]
+        assert op.permission == "attendance.system", name
+        assert op.permission not in attendance().permissions, name
+        assert op.ai_spec() is INTERNAL and op.expose_api is False, name
+
+
 def test_the_operations_are_the_workbooks():
     ops = {name: op for name, op in registry.items() if name.startswith("attendance.")}
-    assert {name for name, op in ops.items() if op.kind == "query"} == QUERIES | CARD_ONLY
+    assert {name for name, op in ops.items() if op.kind == "query"} == QUERIES | CARD_ONLY | SYSTEM
     assert {name for name, op in ops.items() if op.kind == "command"} == COMMANDS
 
 
