@@ -7,7 +7,6 @@
 // `database.ts` runs it on an e2e database and `global-setup.ts` checks it (`seed_local_hubs --check`) before
 // the first spec. The shared `hub` database needs it once, by hand.
 import { execSync } from 'node:child_process';
-import { createHmac } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -28,6 +27,7 @@ import {
 import { turnOffRecorded, turnOnRecording } from './apps-turned-on';
 import { movingInPage, repeatedTop } from './detectors';
 import { hubDatabases, plan } from './hub-databases';
+import { internalCall } from './internal-door';
 import { HELD_QUESTION, landedOrHeld, onToNext, sameAddress } from './landing';
 import { mailDirFrom, readMailCode } from './mail';
 import { withRetry } from './retry';
@@ -1028,19 +1028,8 @@ export function hubUserIdOf(email: string, hub = 'a'): string {
 
 // ── The business's registration (flow business-currency) ──────────────────────────────────────────
 
-/** The secret `/internal` is signed with; the local default of both projects. */
-const INTERNAL_SECRET = process.env.INTERNAL_SHARED_SECRET || 'local-internal-shared-secret';
-
 /** `PUT <path>` on the Hub's `/internal` door, with `body` signed the way erplora.com signs it. */
-export async function internalPut(path: string, body: string): Promise<Response> {
-  const timestamp = String(Math.floor(Date.now() / 1000));
-  const signature = createHmac('sha256', INTERNAL_SECRET).update(`${timestamp}.${body}`).digest('hex');
-  return fetch(`http://127.0.0.1:${STACK.hubPort}${path}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', 'X-Erplora-Timestamp': timestamp, 'X-Erplora-Signature': signature },
-    body,
-  });
-}
+export const internalPut = (path: string, body: string): Promise<Response> => internalCall('PUT', path, body);
 
 /** A hub's registration as erplora.com sent it (`base_hub`): read before a run moves its business, put back after. */
 export interface Registration {
