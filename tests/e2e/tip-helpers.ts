@@ -175,6 +175,7 @@ export interface SplitSpec {
 
 /** All a spec of the split made, gone, and the drawer and the apps back as it found them. */
 export async function splitSpecGone(browser: Browser, spec: SplitSpec): Promise<void> {
+  const { turnedOn } = spec;
   const named = `select id from tip_rule where name like '${spec.tag}%'`;
   const members = spec.members.map((id) => `'${id}'`).join(', ');
   psql(
@@ -195,6 +196,6 @@ export async function splitSpecGone(browser: Browser, spec: SplitSpec): Promise<
   staffCleanUp(spec.tag);
   restoreDrawer();
   const { context } = await ownerPage(browser, '/sale/pos');
-  await turnOffTurnedOn(context, A, spec.turnedOn);
+  await turnOffTurnedOn(context, A, turnedOn);
   await context.close();
 }
