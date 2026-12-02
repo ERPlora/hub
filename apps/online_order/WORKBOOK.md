@@ -530,7 +530,7 @@ más.
   (`base/public_door.py`), porque la app declara `public_pages = {"order": "online_order.public"}`: el HTML es el mismo
   valga o no el código, y sus llamadas van por `POST /p/<negocio>/api/<operación>` con el código en el cuerpo, nunca en
   la dirección. La puerta solo corre las cuatro operaciones cuyo permiso es `online_order.public`.
-- Las dos lecturas de la carta leen las otras apps con `menu_reader(ctx)` (`queries.py`): el contexto del visitante más
+- Las dos lecturas de la carta leen las otras apps con `menu_reader(ctx)` (`queries/`): el contexto del visitante más
   `MENU_READS`, los permisos de ver mesas, productos, categorías, suplementos y menús, y ninguno que escriba. Su salida
   es propia (`schemas.py`): nunca el coste, el SKU, la categoría de impuesto, las existencias ni el nombre de cocina que
   dan las lecturas del TPV. Un código que no es de ninguna mesa, el viejo de una regenerada o el de una mesa borrada
