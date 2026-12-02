@@ -20,6 +20,7 @@ const usage = (name: UsageSummary['usage'], more: Partial<UsageSummary> = {}): U
   oldest_pending_at: null,
   sent: 0,
   failed: 0,
+  unknown: 0,
   unattended: 0,
   stalled: 0,
   signed_out: false,
@@ -28,8 +29,8 @@ const usage = (name: UsageSummary['usage'], more: Partial<UsageSummary> = {}): U
 
 function summary(...usages: UsageSummary[]): JobSummaryOut {
   const all = (['receipt', 'kitchen', 'bar', 'label'] as const).map((name) => usages.find((u) => u.usage === name) ?? usage(name));
-  const total = (key: 'pending' | 'sent' | 'failed') => all.reduce((n, u) => n + u[key], 0);
-  return { usages: all, pending: total('pending'), sent: total('sent'), failed: total('failed') };
+  const total = (key: 'pending' | 'sent' | 'failed' | 'unknown') => all.reduce((n, u) => n + u[key], 0);
+  return { usages: all, pending: total('pending'), sent: total('sent'), failed: total('failed'), unknown: total('unknown') };
 }
 
 async function setup(locale: 'en' | 'es' = 'en') {

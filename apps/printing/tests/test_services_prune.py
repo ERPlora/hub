@@ -22,7 +22,7 @@ def ended(days: int, status: str, **more) -> PrintJob:
     """A job of the queue that ended ``days`` ago in ``status`` (or, still waiting, was queued then)."""
     when = timezone.now() - dt.timedelta(days=days)
     queued = PrintJob.objects.get(pk=enqueue(source_ref=f"{status}-{days}").job.id)
-    stamp = {"done": "printed_at", "cancelled": "cancelled_at", "failed": "failed_at"}.get(status)
+    stamp = {"done": "printed_at", "cancelled": "cancelled_at", "failed": "failed_at", "unknown": "sent_at"}.get(status)
     PrintJob.objects.filter(pk=queued.pk).update(status=status, created_at=when - dt.timedelta(minutes=5), **({stamp: when} if stamp else {}), **more)
     return queued
 
@@ -33,14 +33,26 @@ def prune(ctx=None):
 
 def test_a_finished_job_is_forgotten_30_days_after_it_ended_and_a_waiting_one_never():
     printer("Till")
-    gone = [ended(31, "done"), ended(31, "cancelled"), ended(31, "failed")]
-    kept = [ended(29, "done"), ended(29, "failed"), ended(60, "pending"), ended(60, "sent")]
+    gone = [ended(31, "done"), ended(31, "cancelled"), ended(31, "failed"), ended(31, "unknown")]
+    kept = [ended(29, "done"), ended(29, "failed"), ended(29, "unknown"), ended(60, "pending"), ended(60, "sent")]
     out = prune()
-    assert out.count == 3
+    assert out.count == 4
     assert set(PrintJob.objects.values_list("pk", flat=True)) == {job.pk for job in kept}
     assert not PrintJob.objects.filter(pk__in=[job.pk for job in gone]).exists()
     # The screens that show the queue re-run: a deleted failed job no longer counts.
-    assert events("printing.job.pruned") == [{"count": 3}]
+    assert events("printing.job.pruned") == [{"count": 4}]
+
+
+def test_an_unknown_job_is_forgotten_30_days_after_a_device_last_took_it():
+    """Unknown since its last hand-out: a job asked for long before it was taken still gets its 30 days."""
+    printer("Till")
+    queued = PrintJob.objects.get(pk=enqueue().job.id)
+    now = timezone.now()
+    PrintJob.objects.filter(pk=queued.pk).update(
+        status="unknown", created_at=now - dt.timedelta(days=40), sent_at=now - dt.timedelta(days=20)
+    )
+    assert prune().count == 0
+    assert PrintJob.objects.filter(pk=queued.pk).exists()
 
 
 def test_nothing_to_forget_is_no_event():

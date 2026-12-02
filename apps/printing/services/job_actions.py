@@ -1,4 +1,4 @@
-"""A person retries a queued, failed or unanswered job, or cancels it, stamped (PRINTING-F14)."""
+"""A person retries a queued, failed, unknown or unanswered job, or cancels it, stamped (PRINTING-F14)."""
 
 
 from django.utils import timezone
@@ -17,7 +17,7 @@ from apps.printing.schemas.jobs import JobCancelIn, JobOut, JobRefIn
 from apps.printing.services.writes import _queued
 
 NOT_RETRYABLE = _(
-    "Only a queued or failed job, or a sent one with no answer, goes back to the queue; this one is %(status)s."
+    "Only a queued, failed or unknown job, or a sent one with no answer, goes back to the queue; this one is %(status)s."
 )
 NOT_CANCELLABLE = _("A job that is printing or has printed is not cancelled; this one is %(status)s.")
 
@@ -47,9 +47,10 @@ def _status_label(job: PrintJob) -> str:
                 "reenvía la impresión atascada a la cola",
             ),
         },
-        "description": "Send a queued or failed print job (or a sent one with no answer) back to the queue, named by its id or "
-        "the number of its document («retry ticket T-000123»): its attempts start again, and if its printer is no "
-        "longer active it goes to the printer of its function now.",
+        "description": "Send a queued, failed or unknown print job (or a sent one with no answer) back to the queue, "
+        "named by its id or the number of its document («retry ticket T-000123»): its attempts start again, and if its "
+        "printer is no longer active it goes to the printer of its function now. An unknown job may have printed: "
+        "print it again only when the person says it did not.",
         "risk": "normal",
     },
 )
@@ -89,8 +90,8 @@ def retry_job(ctx: OperationContext, data: JobRefIn) -> dict:
                 "saca de la cola la impresión atascada",
             ),
         },
-        "description": "Cancel a print job that is queued, failed or sent with no answer, named by its id or the "
-        "number of its document, with an optional reason. It is not printed and stays in the queue with who, when "
+        "description": "Cancel a print job that is queued, failed, unknown or sent with no answer, named by its id or "
+        "the number of its document, with an optional reason. It is not printed and stays in the queue with who, when "
         "and why. A job a printer is printing or has printed is not cancelled.",
         "risk": "normal",
     },

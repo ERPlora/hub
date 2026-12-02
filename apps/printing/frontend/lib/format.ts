@@ -31,7 +31,7 @@ export function jobTitle(job: JobOut, t: Translate, locale: string): string {
 /** What a job allows now, read from the clock: a sent job past its lease is «stale» (no answer). */
 export function jobFlags(job: JobOut, now: Date): { stale: boolean; retryable: boolean; cancellable: boolean } {
   const stale = job.status === 'sent' && !!job.leased_until && new Date(job.leased_until).getTime() < now.getTime();
-  const open = job.status === 'pending' || job.status === 'failed';
+  const open = job.status === 'pending' || job.status === 'failed' || job.status === 'unknown';
   return { stale, retryable: open || stale, cancellable: open || stale };
 }
 
@@ -54,6 +54,7 @@ const DEVICE_ERRORS: ReadonlyMap<string, string> = new Map([
   ['invalid_printer_address', 'invalidAddress'],
   ['unknown_document_type', 'updateApp'],
   ['invalid_payload', 'updateApp'],
+  ['print_outcome_unknown', 'outcomeUnknown'],
 ]);
 
 /** A device's last error in the reader's language when it is one of the app's codes; any other text, as it came (an
@@ -101,5 +102,6 @@ export const JOB_TONE: Readonly<Record<JobStatus, StatusPillTone>> = Object.free
   sent: 'info',
   done: 'success',
   failed: 'danger',
+  unknown: 'warning',
   cancelled: 'neutral',
 });

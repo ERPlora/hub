@@ -146,7 +146,7 @@ the devices on this list print, with anybody's session. From that device, "Print
 the printers it reaches; the list says when each one was last seen, and on each row you can change it or retire it.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:d92e0288bde0 -->
+<!-- from WORKBOOK.md sha256:a932cb69e92f -->
 Menu **Printing → Devices**. Title "Devices that print" and the sentence "Only the devices set up here
 print the queue, with anybody’s session: set up the one next to the printers from that
 device.". Underneath, a note about the device it is being looked at on: "This device prints for: Till,
@@ -173,24 +173,27 @@ its cable or paired by Bluetooth." and has "Device name" and "Printers it reache
 checkbox per active printer, "Till · Receipt"), with "Save" and "Cancel". Without a name: "Type its name."; without
 printers: "Choose the printers this device reaches."; with no active printer at all: "There is no
 active printer yet: add one in Printers first.". "Retire" asks "Retire Counter till?"
-with "It will print nothing more, and the jobs it has go back to the queue. To print from it again, set it
-up again from it.", "Yes, retire" and "Back".
+with "It will print nothing more; what it was printing is left "Unknown" for you to check the paper. To print
+from it again, set it up again from it.", "Yes, retire" and "Back".
 
 ### Queue
-<!-- from WORKBOOK.md sha256:c19d3e08bd95 -->
+<!-- from WORKBOOK.md sha256:45e61ff37d01 -->
 The queue is every print job that has been asked for, from the most recent to the oldest, with its document, its
-printer and its status: Pending, Sent, Printed, Failed or Cancelled. Filter it by status, role or printer, or search
-by document number. A stuck job is sent again with "Retry" or withdrawn with "Cancel".
+printer and its status: Pending, Sent, Printed, Failed, Unknown or Cancelled. Filter it by status, role or printer, or
+search by document number. A stuck job is sent again with "Retry" or withdrawn with "Cancel"; an "Unknown" one (the
+printer cut off halfway and nobody knows whether the paper came out) waits for someone to look at the paper and choose
+one of the two.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:289c68d0f194 -->
+<!-- from WORKBOOK.md sha256:f40f58de154d -->
 Menu **Printing → Queue**. Title "Print queue". The table of jobs, from the most recent to the
 oldest, 50 per page: Document ("Receipt T-000123", or "Receipt · 14/10/26 23:05" if it carries no number),
-Role, Printer, Status ("Pending", "Sent", "Printed", "Failed", "Cancelled"), Attempts, Asked on
+Role, Printer, Status ("Pending", "Sent", "Printed", "Failed", "Unknown: check the paper", "Cancelled"), Attempts,
+Asked on
 and Detail ("Last error: …", "No answer from the device", "Cancelled by Ana · Reason: …", "Sent again
 by Ana"); as cards, each value carries its name before it ("Role Receipt", "Attempts 1"). Filters by status,
 role and printer, and a search by document number. Whoever may
-manage the queue sees on each row "Try again" and "Cancel" on a job that is waiting, failed, or sent and
+manage the queue sees on each row "Try again" and "Cancel" on a job that is waiting, failed, unknown, or sent and
 without an answer once its time is up; "Cancel" opens a window with "Reason (optional)", "Yes, cancel" and
 "Back". Empty: "No print jobs.". Error when loading: the message with "Retry".
 
@@ -232,7 +235,7 @@ changes?" when something typed or chosen has not been saved: "Keep editing" keep
 the window without saving. With the window as it opened, Back closes it without asking (BASE-F05).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:94b98614d91b -->
+<!-- from WORKBOOK.md sha256:64e176b307b7 -->
 
 | ID | Flow | Vertical | Status |
 |---|---|---|---|
@@ -258,9 +261,10 @@ the window without saving. With the window as it opened, Back closes it without 
 | PRINTING-F20 | How long the hub keeps the print jobs | common | done |
 | PRINTING-F21 | See in System who prints and where to get the ERPlora app | common | done |
 | PRINTING-F22 | Print the receipt and open the drawer at the till that charges | common | done |
+| PRINTING-F23 | Test the drawer of a printer | common | partial — the "Test the drawer" button on the printer's row is missing |
 
 ### PRINTING-F01 See how printing is going
-<!-- from WORKBOOK.md sha256:131b1a0761b8 -->
+<!-- from WORKBOOK.md sha256:dcf1038df0cb -->
 Status: done
 Actor: administrator, manager; the employee, only on the Home
 Screen: Home, Printers, Queue
@@ -283,11 +287,18 @@ Steps:
    another one: your plan covers no more devices at a time. Enter on it again, or add devices to your plan." when it
    is not off but its session was closed because someone entered on another device and the plan covers no more at
    a time (the Free one covers one), or "Waiting, no printer" if it has no active printer.
-3. Open **Printing → Printers**: the role cards say whether each one has a printer and which one
+3. If a job of a role is left "Unknown" (the printer cut off halfway, or the device did not answer in time, and
+   nobody knows whether the paper came out), the bell of everybody who sees Printing shows one row per role: "Check
+   the paper of “Kitchen”" (or "Receipt", "Bar", "Label") with how many, urgent for "Kitchen" and "Bar" (an order
+   that did not come out is a dish nobody makes) and a warning for "Receipt" and "Label", with "Nobody knows whether
+   it came out: check the printer, then print it again or discard it in the queue.". "See the queue" opens
+   **Printing → Queue**, where it is decided. The row goes away on its own as soon as none of that role is still
+   "Unknown": it is printed again, cancelled, or the device confirms late that it did come out.
+4. Open **Printing → Printers**: the role cards say whether each one has a printer and which one
    prints it, how many are waiting and since when.
-4. Open **Printing → Queue** to see each job with its status, its attempts and its last
+5. Open **Printing → Queue** to see each job with its status, its attempts and its last
    error.
-5. If a role shows "Waiting, no printer" or there is an orange warning, the paper is not coming out: give that
+6. If a role shows "Waiting, no printer" or there is an orange warning, the paper is not coming out: give that
    role to a printer in **Printing → Printers** or get the job unstuck in **Printing → Queue**.
 In: the business's queue, printers and devices.
 Out: nothing saved. What depends on the clock (how long it has been waiting, the orange warning, "Waiting",
@@ -296,7 +307,8 @@ Out: nothing saved. What depends on the clock (how long it has been waiting, the
 clear" requires nothing waiting, sent without confirmation or failed. The screens refresh on their own when a job is queued, sent, printed, fails,
 is retried or is cancelled. The Home step and the bell rows change on their own, without
 reloading, when a job is queued, fails or is cancelled, when a
-device is set up, changed or retired and when a printer changes; what the clock moves (a job that
+device is set up, changed or retired and when a printer changes; the "Check the paper" ones, when a job is left
+"Unknown" and when it is printed again, cancelled, confirmed late or forgotten (PRINTING-F20); what the clock moves (a job that
 reaches the minute, a device that stops giving signs or comes back) is picked up on its own every 30 s by the bell
 and by the role's card while something is waiting (a read that fails keeps the last one). The row goes away on its own
 when a switched-on device can take out what is waiting (there is no "mark as read").
@@ -394,7 +406,7 @@ role or an inactive one is refused: "That printer does not have this role.", "Th
 Involved: PRINTING-F01, PRINTING-F06, INVENTORY-F25, PRINTING-F22
 
 ### PRINTING-F05 Do a test print
-<!-- from WORKBOOK.md sha256:be201c414237 -->
+<!-- from WORKBOOK.md sha256:5ec667bf0773 -->
 Status: done
 Actor: administrator, manager
 Screen: Printers
@@ -408,12 +420,23 @@ Steps:
 4. The page comes out with the printer's print profile, as everything else will: if the accents or
    the "€" come out as other letters, the character set or the table are not those of its firmware; if it comes out
    blank or striped, the graphic command is not its own. Change them and test again.
-In: the printer.
+5. The test page never opens the drawer: the drawer is tested apart.
+6. Every printer prints as an image by default, and that is how the "€" and any letter come out. Text mode is only
+   needed if the image does not come out well, and its character set is chosen by looking at the paper, without
+   knowing about tables: the lettered test prints, instead of the test page, one line per possible set (from A to E)
+   with the "€" and the accents. "Which line shows € correctly?": the one chosen leaves the printer in text with that
+   line's set and table; "None of them" leaves it as an image. Today the assistant and the API ask for it; the
+   "Advanced" section of the printer's window, which will offer it, is not there yet.
+In: the printer and, for the lettered test, that it is asked for that way.
 Out: a "Test page" job for that printer (announces: `printing.job.queued`).
 If it fails: an inactive printer is not tested: "That printer is inactive: activate it to test it.".
 If the paper does not come out, the page goes back to the queue with the device's error (with the printer switched
 off: "The printer does not answer. Check that it is on and connected.") and, after 5 attempts, ends up "Failed": in **Printing → Queue** it is retried or cancelled.
-Involved: PRINTING-F03, PRINTING-F18
+If the printer cuts off halfway through the page, it is left "Unknown" and is not sent again by itself: it is
+decided in **Printing → Queue**.
+The system printer has no lettered test: "The system printer prints A4 pages through the computer: it has no
+character set to choose.".
+Involved: PRINTING-F03, PRINTING-F18, PRINTING-F23
 
 ### PRINTING-F06 Choose how the business prints
 <!-- from WORKBOOK.md sha256:9b04cd94978a -->
@@ -556,7 +579,7 @@ oldest to the newest.
 Involved: INVENTORY-F25, PRINTING-F01, PRINTING-F04, PRINTING-F18
 
 ### PRINTING-F13 Open the drawer when charging
-<!-- from WORKBOOK.md sha256:aefce3c516ce -->
+<!-- from WORKBOOK.md sha256:ff7f8ba99efb -->
 Status: done
 Actor: employee
 Screen: Sell (from Sales)
@@ -570,33 +593,38 @@ Steps:
 In: the setting and whether the charge carried cash.
 Out: the order to open the drawer, in the same job as the receipt; the device sends it to the drawer
 when it takes out the job (PRINTING-F18).
-If it fails: if the receipt does not come out, the drawer does not either; the job goes back to the queue (PRINTING-F14). If the receipt comes out and the
+If it fails: if the receipt does not come out, the drawer does not either; the job goes back to the queue, or is left
+"Unknown" if the printer cut off halfway (PRINTING-F14). If the receipt comes out and the
 drawer does not answer (the printer was switched off, or the drawer is not connected to it), the device's screen says so:
 "The cash drawer did not open: check that “Till” is on and connected.", and the receipt, which already came out, is not
 printed again; the drawer is opened by hand. A drawer-only job that does not open warns the same way and goes back to the queue with
-the device's error.
-Involved: PRINTING-F06, PRINTING-F07, PRINTING-F22
+the device's error. To check the drawer without charging, PRINTING-F23.
+Involved: PRINTING-F06, PRINTING-F07, PRINTING-F22, PRINTING-F23
 
 ### PRINTING-F14 Get a print job unstuck
-<!-- from WORKBOOK.md sha256:b74db612c271 -->
+<!-- from WORKBOOK.md sha256:2d001dd6b77e -->
 Status: done
 Actor: owner, administrator
 Screen: Queue
 Steps:
-1. In **Printing → Queue**, find the "Failed" job, the "Sent" one that did not answer ("No answer from the
-   device") or the one still "Pending".
-2. "Try again" sends it back to the queue with the attempts at zero, towards whichever printer fits now:
+1. In **Printing → Queue**, find the "Failed" job, the "Unknown: check the paper" one, the "Sent" one that did not
+   answer ("No answer from the device") or the one still "Pending".
+2. An "Unknown" job is one nobody knows whether it came out: the printer cut off with part of the paper already sent,
+   or the device that had it did not answer in time. It is not sent again by itself, so that it does not come out
+   twice: look at the printer and decide. If it came out whole, "Cancel"; if it did not come out, or came out cut,
+   "Try again". If the device confirms later that it did come out, it ends up "Printed" on its own.
+3. "Try again" sends it back to the queue with the attempts at zero, towards whichever printer fits now:
    "Sent back to the queue: the next device to connect will print it.".
-3. "Cancel" asks for a reason (optional) and withdraws it: "Job cancelled. It will not be printed.". It stays in
+4. "Cancel" asks for a reason (optional) and withdraws it: "Job cancelled. It will not be printed.". It stays in
    the queue with who (by their name or, if they have none, by what goes before the @ of their email,
    never the whole email), when and why.
 In: the job and, when cancelling, the reason.
 Out: the job waiting again or cancelled (announces: `printing.job.retried`, `printing.job.cancelled`); nobody
 deletes it by hand: the queue forgets it 30 days after it finished (PRINTING-F20).
-If it fails: "Only a pending or failed job, or a sent one that did not answer, goes back to the queue; this one is
-…", "A job that is printing or has printed is not cancelled; this one is …". Without permission the
+If it fails: "Only a pending, failed or unknown job, or a sent one that did not answer, goes back to the queue; this
+one is …", "A job that is printing or has printed is not cancelled; this one is …". Without permission the
 buttons are not seen.
-Involved: PRINTING-F01, BASE-F119
+Involved: PRINTING-F01, PRINTING-F18, BASE-F119
 
 ### PRINTING-F15 Go to the receipt text, which is written in Sales
 <!-- from WORKBOOK.md sha256:6b283cc7f829 -->
@@ -615,14 +643,14 @@ If it fails: with Sales switched off, the note shows without the link.
 Involved: SALE-F02
 
 ### PRINTING-F16 Send to print from the assistant
-<!-- from WORKBOOK.md sha256:7ac6cc0d2fe6 -->
+<!-- from WORKBOOK.md sha256:b602b1b73c06 -->
 Status: done
 Actor: administrator, manager, employee
 Screen: Assistant
 Steps:
 1. Ask the assistant "Print a test on the kitchen one", "print a test page on the till one",
    "change the IP, the paper and the name of the till printer", "retry the failed label
-   jobs" or "how is the till's printer doing?".
+   jobs", "test the drawer of the till printer" or "how is the till's printer doing?".
 2. The assistant does the same as the screens, naming the printer by its name and the job by
    its number, and answers with what it has done. Before changing something, its confirmation card says the
    printer and the device by their name, the job as the queue titles it (its document and its number) and
@@ -634,7 +662,7 @@ Steps:
 In: the request.
 Out: the same as the screen.
 If it fails: the same as the screen, with the server's words.
-Involved: PRINTING-F05, PRINTING-F14, PRINTING-F19
+Involved: PRINTING-F05, PRINTING-F14, PRINTING-F19, PRINTING-F23
 
 ### PRINTING-F17 Print the cash register closing
 <!-- from WORKBOOK.md sha256:4a8df525c78e -->
@@ -653,7 +681,7 @@ If it fails: as in F07.
 Involved: CASH_REGISTER-F16, PRINTING-F22
 
 ### PRINTING-F18 Take the paper out: the device picks up and confirms the jobs
-<!-- from WORKBOOK.md sha256:e0214059f213 -->
+<!-- from WORKBOOK.md sha256:6d7e06c7e914 -->
 Status: done
 Actor: the owner, the administrator or the manager (they set up the device) and the device's app
 (it picks up)
@@ -677,12 +705,15 @@ Steps:
    when it finishes it, it asks for the next one, until the queue is empty.
 4. The device prints it with the printer's print profile (its paper, its mode, its character set, its table and
    its cut) —the first copy as the original and the others of a receipt or an invoice
-   as "DUPLICATE"— and confirms: "Printed". If it could not, it reports the error: it goes back to the queue up to 5 attempts and
-   then ends up "Failed". After a failure, the device does not ask for that role again until another
+   as "DUPLICATE"— and confirms: "Printed". If it could not even connect to the printer on the first copy, it reports
+   the error: it goes back to the queue up to 5 attempts and then ends up "Failed". If the printer cut off with part of
+   the paper already sent, or a copy fails, for whatever reason, after another one came out (sending it again would
+   print another original), it says so: the job is left "Unknown" and is not sent again by itself, because nobody
+   knows what came out: it is decided in **Printing → Queue**. After a failure, the device does not ask for that role again until another
    job arrives, somebody presses "Try again" in the queue or the app connects again: a printer without paper does not use up
    the 5 attempts in a moment.
-5. If the device goes down without answering, once the deadline has passed the job goes back to the queue and the
-   devices are told. If the connection drops, the app connects again on its own, waiting a little longer each time (up to
+5. If the device goes down without answering, once the deadline has passed the job is left "Unknown", like one cut
+   off halfway: the hub does not know whether the paper came out. If the connection drops, the app connects again on its own, waiting a little longer each time (up to
    30 s), and the first thing it does is confirm what it printed and did not get to confirm, so that it does not come out twice.
    If it dropped while the app was in the background (on Android, when switching to another app for a moment), as soon
    as the app is in front again it connects at once, without waiting for its next try, and takes out what is queued.
@@ -699,7 +730,7 @@ Steps:
    counts as switched off: its jobs make the bell ring once the minute has passed.
 7. From any device, whoever manages the printers changes in the list the name or the printers of
    a device ("Edit") or retires it ("Retire", after confirming it): the app on that device notices it
-   at once, prints for its new printers or stops printing, and the jobs it had go back to the queue when
+   at once, prints for its new printers or stops printing, and the jobs it had are left "Unknown" when
    their deadline expires. A retired device does not receive jobs again, not even with
    the session of whoever manages the printers: it has to be set up again from it ("Print from this
    device").
@@ -707,7 +738,7 @@ In: the device's name and the printers it reaches; when asking, its printers; wh
 result.
 Out: the device set up, changed or retired (announces: `printing.device.registered`,
 `printing.device.updated`, `printing.device.retired`) and the job with its status (announces: `printing.job.claimed`,
-`printing.job.printed`, `printing.job.failed`). That the device is there announces nothing to anybody: each heartbeat every
+`printing.job.printed`, `printing.job.failed`, `printing.job.outcome_unknown`). That the device is there announces nothing to anybody: each heartbeat every
 30 s would wake up every screen; the bell looks at the clock.
 If it fails: a device nobody set up, or a retired one, picks up nothing even if the session can print: "This
 device is not set up to print here: someone who manages the printers sets it up in Printing →
@@ -715,8 +746,8 @@ Devices.", and the queue does not change; printing from a retired device does no
 does printing from a new one only on inactive printers set it up. Asking
 for jobs of a printer the device does not have is refused ("This device does not print for “Kitchen”…").
 Confirming twice is one confirmation. A late confirmation from the same device (a slow printer with
-copies goes past the 90 s and the job had already gone back to the queue) is accepted: the paper came out and it is not printed
-again. A confirmation or a failure from another device, or from a hand-out that is not its own, is refused and changes
+copies goes past the 90 s and the job had already been left "Unknown", or someone had already sent it back to the
+queue) is accepted: the paper came out and it is not printed again. A confirmation or a failure from another device, or from a hand-out that is not its own, is refused and changes
 nothing. Setting up without a name or without active printers warns in its field, and the notice goes as soon as
 that field changes (the name is typed, a printer is ticked), without tapping "Save" again; the other's stays until
 its own changes. It is only set up from the device itself, and not in a browser: "Print from this device" is not
@@ -725,7 +756,7 @@ anybody could pretend to be the till.
 Involved: PRINTING-F03, PRINTING-F05, PRINTING-F07, PRINTING-F14, PRINTING-F21, PRINTING-F22, BASE-F57
 
 ### PRINTING-F19 See the state of a printer
-<!-- from WORKBOOK.md sha256:4c410470a0af -->
+<!-- from WORKBOOK.md sha256:94853f0ed370 -->
 Status: done
 Actor: administrator, manager, employee
 Screen: Printers
@@ -733,8 +764,9 @@ Steps:
 1. The "Status" column of each printer says "Ready", "Waiting", "With errors" or "Inactive", with
    its last error. The ERPlora app says what happened with a code and the screen tells it in the
    reader's language, with what to do: the printer does not answer (switched off, off the network or out
-   of Bluetooth range: "The printer does not answer. Check that it is on and connected."), the app may not use Bluetooth, the printer's address is not valid, or the
-   device could not prepare the document (the app needs updating). The system's detail stays in the
+   of Bluetooth range: "The printer does not answer. Check that it is on and connected."), the app may not use Bluetooth, the printer's address is not valid, the
+   device could not prepare the document (the app needs updating), or the printer cut off with part of the paper
+   already sent ("The printer cut off partway through the paper: check whether it came out whole."). The system's detail stays in the
    device's log. An app older than the codes says it in its own words, shown as they are until it is
    updated.
 2. The assistant answers it by the printer's name.
@@ -745,16 +777,16 @@ If it fails: "There is no printer with that name.".
 Involved: PRINTING-F01
 
 ### PRINTING-F20 How long the hub keeps the print jobs
-<!-- from WORKBOOK.md sha256:b8da91d53af6 -->
+<!-- from WORKBOOK.md sha256:c3932911d809 -->
 Status: done
 Actor: system
 Screen: none
 Steps:
 1. A job stays in the queue while it waits, while the device prints it and after it
-   finishes ("Printed", "Cancelled" or "Failed"), with its number, its role, its printer and its stamps; when
-   it is printed or cancelled it already lets go of the document.
-2. Every hour, the queue forgets the jobs that finished more than 30 days ago; one waiting or sent is never
-   touched.
+   finishes ("Printed", "Cancelled", "Failed" or "Unknown"), with its number, its role, its printer and its stamps;
+   when it is printed or cancelled it already lets go of the document.
+2. Every hour, the queue forgets the jobs that finished more than 30 days ago (an "Unknown" one, 30 days after a
+   device last took it); one waiting or sent is never touched.
 3. From that moment it no longer shows in **Printing → Queue** nor counts in the state of printing.
 In: nothing: the platform does it on its own.
 Out: the jobs finished more than 30 days ago, deleted (announces: `printing.job.pruned`, with
@@ -828,13 +860,37 @@ device's dialog.
 Involved: PRINTING-F04, PRINTING-F06, PRINTING-F07, PRINTING-F08, PRINTING-F09, PRINTING-F13, PRINTING-F17,
 PRINTING-F18
 
+### PRINTING-F23 Test the drawer of a printer
+<!-- from WORKBOOK.md sha256:957bb3b25d63 -->
+Status: partial — the assistant and the API already ask for the test; the "Test the drawer" button on the printer's
+row is missing (`UI-REQUESTS.md`)
+Actor: administrator, manager, employee
+Screen: Printers, Assistant
+Steps:
+1. Press "Test the drawer" on the row of the receipt printer the drawer is connected to, or ask the assistant ("test
+   the drawer of the till printer").
+2. "Drawer test sent to the queue of Till." appears and "Open the drawer" shows up in the queue.
+3. The device that prints for that printer, with the ERPlora app open, opens the drawer and prints nothing. In the
+   queue, the job ends up "Printed".
+4. It is an equipment test, not a cash movement: it carries no amount, does not need the cash session open and leaves
+   nothing in the Cash Register session. It only happens when someone asks for it: neither the test page
+   (PRINTING-F05) nor anything automatic opens the drawer this way. Opening the drawer with no sale stays out, in Cash
+   Register and in the point of sale.
+In: the printer.
+Out: an "Open the drawer" job for that printer (announces: `printing.job.queued`).
+If it fails: an inactive printer is not tested: "That printer is inactive: activate it to test it."; the system
+printer has no drawer: "The system printer has no cash drawer: the drawer is connected to a receipt printer.". If the
+drawer does not open, the device says so ("The cash drawer did not open: check that “Till” is on and connected.") and
+the job goes back to the queue with its error, as in PRINTING-F13.
+Involved: PRINTING-F05, PRINTING-F13, PRINTING-F16, PRINTING-F18
+
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:79fbdbb33ea2 -->
 
 The other apps and the assistant use Printing through these operations, by their name; never its tables.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:a0d468f987b2 -->
+<!-- from WORKBOOK.md sha256:d26bc2cffc46 -->
 
 | What it gives | Who may | Flows | Service |
 |---|---|---|---|
@@ -847,19 +903,21 @@ The other apps and the assistant use Printing through these operations, by their
 | The state of a printer (by id or name) | view | F19 | `printing.printer.status` |
 | The queue, from the most recent to the oldest, with search by document, filters (status, role, printer) and pages | view | F01, F14 | `printing.job.list` |
 | A queue job by id or by its document's number (the most recent one), with its title as the queue puts it | view | F14, F16 | `printing.job.get` |
-| The queue summary per role, with the printer each one comes out of, how many jobs no device set up can take out and how many have waited a minute without a switched-on device | view | F01, F22 | `printing.job.summary` |
+| The queue summary per role, with the printer each one comes out of, how many jobs no device set up can take out, how many have waited a minute without a switched-on device and how many are "Unknown" | view | F01, F22 | `printing.job.summary` |
+| How many jobs of a role are "Unknown" (the bell's "Check the paper of “…”"; no route and no assistant: the summary says the same) | view | F01 | `printing.job.count_unknown` |
 | Whether a role has a set-up device that prints it, switched on or not (the Home step), and how many of its jobs have waited a minute or more in the queue without a switched-on device to take them out (the bell) | view | F01 | `printing.device.coverage` |
 | Whether a role's station answers right now: ready (a set-up device that prints it gave signs in the last 90 s), not connected (set up, but silent) or not set up (none); for the Home's health row and the "Your printer" card | view | F21 | `printing.device.health` |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:9433afcb7150 -->
+<!-- from WORKBOOK.md sha256:41f56694854c -->
 
 | What it does | Who may | Flows | Service |
 |---|---|---|---|
 | Saves the settings (only what is sent) | settings | F06 | `printing.settings.update` |
 | Adds a printer | settings | F03 | `printing.printer.create` |
 | Changes a printer, or deactivates and activates it | settings | F04 | `printing.printer.update` |
-| Queues a printer's test page | print | F05 | `printing.printer.test` |
+| Queues a printer's test page, or its lettered test | print | F05 | `printing.printer.test` |
+| Queues a printer's drawer test: it opens the drawer and prints nothing | print | F23 | `printing.printer.test_drawer` |
 | Queues a document (idempotent by its key) | print | F07–F13, F16, F17, F22 | `printing.job.create` |
 | Sets up the device it is asked from, with its name and its printers | settings | F18 | `printing.device.register` |
 | Changes the name or the printers of a device | settings | F18 | `printing.device.update` |
@@ -867,12 +925,12 @@ The other apps and the assistant use Printing through these operations, by their
 | Notes that the device set up with an identifier is there (for the device's channel, when it connects and in each heartbeat; with no route, no assistant and no notice) | print | F18 | `printing.device.seen` |
 | Gives the set-up device the next job of its printers | print | F18 | `printing.job.claim` |
 | Confirms a printed job | print | F18 | `printing.job.complete` |
-| Reports that a job did not come out | print | F18 | `printing.job.fail` |
-| Sends a failed or unanswered job back to the queue | queue | F14 | `printing.job.retry` |
+| Reports that a job did not come out, or that nobody knows whether it did | print | F18 | `printing.job.fail` |
+| Sends a failed, unknown or unanswered job back to the queue | queue | F14 | `printing.job.retry` |
 | Cancels a job | queue | F14 | `printing.job.cancel` |
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:7855b609be60 -->
+<!-- from WORKBOOK.md sha256:ba5ec7c28185 -->
 
 | Notice | When | What it carries | Service |
 |---|---|---|---|
@@ -882,7 +940,8 @@ The other apps and the assistant use Printing through these operations, by their
 | Job waiting | Queuing (also retrying) | The job, its role and its printer | `printing.job.queued` |
 | Job sent | A device picks it up | The job and its printer | `printing.job.claimed` |
 | Job printed | The device confirms | The job | `printing.job.printed` |
-| Job failed | The device reports the error | The job and whether it is no longer retried | `printing.job.failed` |
+| Job failed | The device reports it could not print it | The job and whether it is no longer retried | `printing.job.failed` |
+| Nobody knows whether it came out | The printer cut off halfway, or the device did not answer in time: it is left "Unknown" | The job | `printing.job.outcome_unknown` |
 | Job sent back to the queue | Retrying | The job | `printing.job.retried` |
 | Job cancelled | Cancelling | The job | `printing.job.cancelled` |
 | Jobs forgotten | The hourly clean-up deletes what finished more than 30 days ago | How many | `printing.job.pruned` |
@@ -904,7 +963,7 @@ transaction (the sale's, the closing's), and do not wait for a notice.
 Nothing (`requires = []`). It reads nobody's models: whoever prints sends the document already composed.
 
 ### Who uses it
-<!-- from WORKBOOK.md sha256:2b1e48397819 -->
+<!-- from WORKBOOK.md sha256:8a99038d9e34 -->
 
 | App | What for | Service |
 |---|---|---|
@@ -915,14 +974,15 @@ Nothing (`requires = []`). It reads nobody's models: whoever prints sends the do
 | Kitchen | Each station's order and its reprint, only if there is an active printer of its role | `printing.printer.list`, `printing.job.create` |
 | `base` (`/ws/print`) | Hand out and confirm jobs | `printing.job.claim`, `printing.job.complete`, `printing.job.fail` |
 | `base` (Home and bell) | "Set up your printer" and "Nothing is printing “…”" | `printing.device.coverage` |
+| `base` (bell) | "Check the paper of “…”" | `printing.job.count_unknown` |
 | `base` (the Home's health row) | "Printer ready", "Printer not connected" or "Printer not set up" | `printing.device.health` |
 
 ### Who may do what
-<!-- from WORKBOOK.md sha256:7c70724508da -->
+<!-- from WORKBOOK.md sha256:bed2d610b6e2 -->
 
 | Permission | Owner | Administrator | Manager | Employee | Service |
 |---|---|---|---|---|---|
 | View printers, settings and queue | yes | yes | yes | yes | `printing.view_settings` |
 | Printers, devices that print and settings | yes | yes | yes | no | `printing.manage_settings` |
-| Print (ask, test and, from a set-up device, pick up and confirm) | yes | yes | yes | yes | `printing.print` |
+| Print (ask, test the printer and the drawer and, from a set-up device, pick up and confirm) | yes | yes | yes | yes | `printing.print` |
 | Retry and cancel jobs | yes | yes | no | no | `printing.manage_jobs` |

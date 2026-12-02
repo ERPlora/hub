@@ -3,7 +3,7 @@ prints its receipts, and how many of its jobs no device can print."""
 
 import datetime as dt
 
-from django.db.models import Count, Q, QuerySet
+from django.db.models import Count, Min, Q, QuerySet
 from django.utils import timezone
 
 from apps.printing.models import PrintDevice, Printer, PrintJob
@@ -15,6 +15,20 @@ from .device_reads import active_devices, devices_on, signed_out_by_the_plan
 STALLED_AFTER = dt.timedelta(seconds=60)
 
 PENDING = Q(status=PrintJob.Status.PENDING)
+#: Nobody knows whether their paper came out: they wait for a person (PRINTING-F14).
+UNKNOWN = Q(status=PrintJob.Status.UNKNOWN)
+
+
+def queue_counts() -> dict:
+    """A queue's jobs by state, for an aggregate or an annotation over jobs: waiting (and since when the oldest), sent,
+    failed and unknown."""
+    return {
+        "pending": Count("id", filter=PENDING),
+        "oldest": Min("created_at", filter=PENDING),
+        "sent": Count("id", filter=Q(status=PrintJob.Status.SENT)),
+        "failed": Count("id", filter=Q(status=PrintJob.Status.FAILED)),
+        "unknown": Count("id", filter=UNKNOWN),
+    }
 
 
 def _takeable(devices: QuerySet[PrintDevice], usages: list[str]) -> tuple[set[tuple[str, str]], Q]:
