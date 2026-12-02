@@ -1,0 +1,152 @@
+<script setup lang="ts">
+// Distribution → «Preview» (TIP-F10): a day's split under the rules of now, live (`tip.policy.preview`), today (the
+// hub's business day) to begin with: the day's tips, declared cash and unassigned above, and a line per person with
+// their role, hours, tips, what they declared, contribute, receive and are left with. Nothing is saved. A day without
+// tips is the empty state, not a failure; with rules and Time clock off, the server's words take the lines' place.
+import { DataTable, type DataTableColumn, DateField, EmptyState, InlineFeedback, StatCard, type StatCardTone } from '@erplora/ui/components';
+import { useLive } from '@erplora/ui/sdk';
+import { computed, onMounted, shallowRef } from 'vue';
+
+import ListNotices, { blockingError } from '../../../sale/frontend/components/backoffice/ListNotices.vue';
+import { useBusinessDay } from '../../../sale/frontend/components/sales/useBusinessDay';
+import { useLocale, useT } from '../../../sale/frontend/composables/useT';
+import { formatMoney } from '../../../sale/frontend/lib/format';
+import { useBusinessMoney } from '../../../../base/frontend/lib/money';
+import { hoursText } from '../lib/split';
+import type { PreviewLineOut, PreviewOut } from '../operations/split';
+
+type Amount = 'tips' | 'declared' | 'gives' | 'receives' | 'total';
+type Figure = 'tips' | 'declared' | 'unassigned';
+
+const FIGURES: readonly { id: Figure; icon: string; tone: StatCardTone }[] = [
+  { id: 'tips', icon: 'ion:wallet-outline', tone: 1 },
+  { id: 'declared', icon: 'ion:cash-outline', tone: 3 },
+  { id: 'unassigned', icon: 'ion:help-circle-outline', tone: 4 },
+];
+
+const t = useT();
+const locale = useLocale();
+const money = useBusinessMoney();
+
+const businessDay = useBusinessDay();
+onMounted(() => void businessDay.read());
+/** The day picked; none: the hub's business day. */
+const picked = shallowRef('');
+const day = computed(() => picked.value || businessDay.today.value);
+
+const { data, status, error, refresh } = useLive('tip.policy.preview', () => ({ day: day.value }));
+const blocked = computed(() => blockingError(error.value));
+const failedWith = (code: string) => status.value === 'error' && error.value?.code === code;
+const noTips = computed(() => failedWith('tip.day_without_tips'));
+const attendanceOff = computed(() => failedWith('tip.attendance_off'));
+const tableError = computed(() => (status.value === 'error' && !noTips.value ? error.value?.message : undefined));
+/** What is on screen: nothing for a day without tips (the last day's figures stay in `data` until another comes). */
+const shown = computed<PreviewOut | undefined>(() => (noTips.value ? undefined : data.value));
+
+const cash = (cents: number): string => formatMoney(cents, locale.value, money.value);
+const amount = (key: Amount): DataTableColumn<PreviewLineOut> => ({
+  key,
+  label: t(`tip.split.preview.columns.${key}`),
+  align: 'right',
+  format: (_, row) => cash(row[key]),
+});
+
+const columns = computed<DataTableColumn<PreviewLineOut>[]>(() => [
+  { key: 'member_name', label: t('tip.split.preview.columns.person'), priority: 'high' },
+  { key: 'role_name', label: t('tip.split.preview.columns.role'), priority: 'low', format: (_, row) => row.role_name || '—' },
+  {
+    key: 'worked_seconds',
+    label: t('tip.split.preview.columns.hours'),
+    align: 'right',
+    priority: 'low',
+    format: (_, row) => hoursText(row.worked_seconds, locale.value),
+  },
+  amount('tips'),
+  { ...amount('declared'), priority: 'low' },
+  amount('gives'),
+  amount('receives'),
+  { ...amount('total'), priority: 'high' },
+]);
+
+const figures = computed(() =>
+  FIGURES.map(({ id, icon, tone }) => ({ id, icon, tone, label: t(`tip.split.preview.figures.${id}`), value: shown.value ? cash(shown.value[id]) : null })),
+);
+</script>
+
+<template>
+  <ListNotices
+    testid="tip-split-preview"
+    :status="status"
+    :error="error"
+  />
+  <template v-if="!blocked">
+    <div
+      v-if="!noTips && !attendanceOff"
+      class="ep-stat-grid ion-margin-bottom"
+      data-testid="tip-split-preview-figures"
+    >
+      <StatCard
+        v-for="figure in figures"
+        :key="figure.id"
+        :label="figure.label"
+        :value="figure.value"
+        :icon="figure.icon"
+        :tone="figure.tone"
+        :loading="!shown"
+        :testid="`tip-split-preview-figure-${figure.id}`"
+      />
+    </div>
+    <InlineFeedback
+      v-if="shown && !shown.has_rules"
+      class="ion-margin-bottom"
+      tone="info"
+      data-testid="tip-split-preview-no-rules"
+    >
+      {{ $t('tip.split.noRules') }}
+    </InlineFeedback>
+    <InlineFeedback
+      v-if="attendanceOff"
+      tone="warning"
+      data-testid="tip-split-preview-attendance-off"
+    >
+      {{ error?.message }}
+    </InlineFeedback>
+    <DataTable
+      v-else
+      testid="tip-split-preview"
+      fill
+      :rows="shown?.rows ?? []"
+      row-key="member_id"
+      :page-size="100"
+      :page-size-chooser="false"
+      :views="['table', 'cards']"
+      card-title-column="member_name"
+      :card-icon="() => 'person-outline'"
+      :entity-label="{ one: $t('tip.split.preview.entity.one'), many: $t('tip.split.preview.entity.many') }"
+      :loading="status === 'loading'"
+      :error="tableError"
+      :labels="{ loading: $t('tip.split.preview.loading'), loadError: $t('tip.split.preview.loadError'), retry: $t('sale.live.retry') }"
+      :columns="columns"
+      @retry="refresh()"
+    >
+      <template #toolbar>
+        <DateField
+          :model-value="day"
+          compact
+          required
+          testid="tip-split-preview-day"
+          :label="$t('tip.split.preview.day')"
+          @update:model-value="picked = $event"
+        />
+      </template>
+      <template #empty>
+        <EmptyState
+          data-testid="tip-split-preview-empty"
+          icon="wallet-outline"
+          :heading="noTips ? $t('tip.split.preview.noTips') : $t('tip.split.preview.nobody')"
+          :message="noTips ? $t('tip.split.preview.noTipsMessage') : undefined"
+        />
+      </template>
+    </DataTable>
+  </template>
+</template>

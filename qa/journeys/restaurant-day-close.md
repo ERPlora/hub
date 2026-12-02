@@ -10,6 +10,7 @@ Para qué: comprobar que no queda nada abierto, cuadrar la caja con su descuadre
 
 - El servicio terminado (`restaurant-lunch-service.md`), sin mesas abiertas por cobrar y la caja abierta con los
   cobros del día.
+- En Personal, un camarero y un cocinero con su rol, los dos con la jornada de hoy fichada (ATTENDANCE-F01).
 
 ## Recorrido
 
@@ -24,18 +25,20 @@ Para qué: comprobar que no queda nada abierto, cuadrar la caja con su descuadre
 9. CASH_REGISTER-F07 — el empleado cuenta a ciegas.
 10. CASH_REGISTER-F18 — las propinas del día, aparte, en la sesión y en la ventana del cierre.
 11. TIP-F13 — el responsable ve las propinas del día por persona y por turno, y las exporta en CSV.
-12. CASH_REGISTER-F09 — se cierra con 5,00 € de menos.
-13. CASH_REGISTER-F11 — el responsable revisa el descuadre.
-14. CASH_REGISTER-F11 — el empleado solo tiene en Caja los turnos que abrió o cerró él y el abierto; el de un compañero no se abre ni por su número.
-15. SALE-F08 — con la caja cerrada, un café de última hora no se cobra en efectivo.
-16. SALE-F02, CASH_REGISTER-F17 — se cobra con tarjeta y sale como cobro fuera de turno.
-17. CASH_REGISTER-F16, PRINTING-F17 — el informe Z, en papel.
-18. CASH_REGISTER-F12 — la caja, en Inicio.
-19. TIP-F14 — el empleado ve sus propinas de hoy y de la semana, sin nada de gestión.
-20. SALE-F28, SALE-F29 — el empleado solo ve en Ventas los cobros que hizo él, con las cifras de esos cobros, y reimprime uno.
-21. SALE-F28 — el responsable ve las ventas de todos y las cifras del día, también en Inicio, con las del empleado.
-22. INVENTORY-F17 — lo que se ha quedado bajo de stock.
-23. VERIFACTU-F31 — que todo ha llegado a la AEAT.
-24. BASE-F09 — la actividad del día.
-25. ATTENDANCE-F01 — el responsable ficha la salida.
-26. BASE-F61 — cierra la sesión.
+12. TIP-F08, TIP-F09 — el responsable crea el «Bote de sala» (camarero 1 punto, cocina 0,5, por horas fichadas) con un reparto del 2 % de las ventas del camarero a cocina; cambia sus puntos y borra una regla de prueba.
+13. TIP-F10 — la vista previa del reparto de hoy: lo que aporta, recibe y le queda a cada uno; ayer, sin propinas, lo dice.
+14. CASH_REGISTER-F09 — se cierra con 5,00 € de menos.
+15. CASH_REGISTER-F11 — el responsable revisa el descuadre.
+16. CASH_REGISTER-F11 — el empleado solo tiene en Caja los turnos que abrió o cerró él y el abierto; el de un compañero no se abre ni por su número.
+17. SALE-F08 — con la caja cerrada, un café de última hora no se cobra en efectivo.
+18. SALE-F02, CASH_REGISTER-F17 — se cobra con tarjeta y sale como cobro fuera de turno.
+19. CASH_REGISTER-F16, PRINTING-F17 — el informe Z, en papel.
+20. CASH_REGISTER-F12 — la caja, en Inicio.
+21. TIP-F14 — el empleado ve sus propinas de hoy y de la semana, sin nada de gestión.
+22. SALE-F28, SALE-F29 — el empleado solo ve en Ventas los cobros que hizo él, con las cifras de esos cobros, y reimprime uno.
+23. SALE-F28 — el responsable ve las ventas de todos y las cifras del día, también en Inicio, con las del empleado.
+24. INVENTORY-F17 — lo que se ha quedado bajo de stock.
+25. VERIFACTU-F31 — que todo ha llegado a la AEAT.
+26. BASE-F09 — la actividad del día.
+27. ATTENDANCE-F01 — el responsable ficha la salida.
+28. BASE-F61 — cierra la sesión.

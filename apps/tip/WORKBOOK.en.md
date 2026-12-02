@@ -109,11 +109,25 @@ distributed). At the top, "Declare shift tips" (TIP-F07). Empty: "No tips yet.";
 "Loading tips…".
 
 ### Distribution
-<!-- from WORKBOOK.md sha256:fe65478cb84a -->
-The distribution rules (TIP-F08, TIP-F09), one card per rule, and "Preview" (TIP-F10); below, the
-days to approve with "Approve" (TIP-F11) and each person's pending amount with "Pay" (TIP-F12). Without rules:
-"No distribution: each tip belongs to whoever served.". A day with no tips is no error: where the preview goes, "That day
-has no tips." shows as the empty state (the query answers it with the code `tip.day_without_tips`).
+<!-- from WORKBOOK.md sha256:aad21601beda -->
+At the top, "Rules" and "Preview".
+
+- **Rules** (TIP-F08, TIP-F09): one card per rule (one row in the table) with its name, how it is shared ("By clocked
+  hours" or "In equal parts"), the roles of the pool with their points ("Waiter 1 · Kitchen 0.5") and the tip-outs to
+  another role ("Waiter → Kitchen: 2% of sales"). **+** "New rule" and, per rule, "Edit" and "Delete" (it asks first).
+  The rule's window has "Name", "How it is shared", "Roles of the pool" (each with its role and its points, and "Add
+  role") and "Tip-outs to another role" (the role that gives, the one that receives, the % and whether it is of their
+  sales without VAT or of their tips, and "Add a tip-out to another role"); what the server refuses shows inside the
+  window, next to its field. Without rules: "No distribution: each tip belongs to whoever served."; loading: "Loading
+  the rules…".
+- **Preview** (TIP-F10): the day (today by default); at the top, the day's figures, "Tips", "Declared" and
+  "Unassigned"; below, one line per person with their role, their clocked hours, their tips, what they declared, what
+  they contribute, what they receive and what they are left with, as a table or as cards. Without rules, above it, "No
+  distribution: each tip belongs to whoever served.". A day without tips is not an error: "That day has no tips." shows
+  as the empty state (the query answers it with the code `tip.day_without_tips`); loading: "Loading the preview…".
+
+Below the preview, the days to approve with "Approve" (TIP-F11) and each person's pending amount with "Pay"
+(TIP-F12).
 
 ### Report
 <!-- from WORKBOOK.md sha256:da04500ef3af -->
@@ -148,7 +162,7 @@ an amount), which one comes marked, "Allow other amount" and "Save".
 | No permission | What they cannot do does not show; if they get there another way, "You do not have permission". |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:31ff0f57ddcf -->
+<!-- from WORKBOOK.md sha256:fba0d93897e2 -->
 
 | ID | Flow | Vertical | Status |
 |---|---|---|---|
@@ -159,9 +173,9 @@ an amount), which one comes marked, "Allow other amount" and "Save".
 | TIP-F05 | Put a tip with no ticket into the pool | restaurant | done |
 | TIP-F06 | Adjust or void a tip | common | done |
 | TIP-F07 | Declare the shift's cash tips | restaurant | partial — its button on the Tips screen is missing |
-| TIP-F08 | Define the distribution | restaurant | partial — the Distribution screen is missing |
-| TIP-F09 | Share with another role (tip-out) | restaurant | partial — the Distribution screen is missing |
-| TIP-F10 | See the distribution preview | restaurant | partial — the Distribution screen is missing |
+| TIP-F08 | Define the distribution | restaurant | done |
+| TIP-F09 | Share with another role (tip-out) | restaurant | done |
+| TIP-F10 | See the distribution preview | restaurant | done |
 | TIP-F11 | Approve the distribution of a day | restaurant | partial — the Distribution screen is missing |
 | TIP-F12 | Pay out the tips | common | partial — "Pay" and the pending amount on the screens are missing |
 | TIP-F13 | See the report by person and by shift | common | done |
@@ -319,20 +333,21 @@ warning of TIP-F14; a negative amount is said below its field.
 Involved: ATTENDANCE-F01, TIP-F10
 
 ### TIP-F08 Define the distribution
-<!-- from WORKBOOK.md sha256:0820ff148f6f -->
-Status: partial — rules are created, changed and deleted through the API and the assistant; the Distribution screen is
-missing (hub#1501)
+<!-- from WORKBOOK.md sha256:9b425e233f07 -->
+Status: done
 Vertical: restaurant
 Actor: manager, administrator, assistant
 Screen: Distribution
 Steps:
-1. In **Tips → Distribution**, press **+** "New rule" and give it a name ("Floor pool").
+1. In **Tips → Distribution**, in "Rules", press **+** "New rule" and give it a name ("Floor pool").
 2. Choose the roles of the pool (the Staff roles) and the points of each one: waiter 1, bar 1, kitchen 0.5. Into the
    pool go all the day's tips of the people of those roles, what they declared (TIP-F07) and the tips of the pool with
    no ticket and unassigned (TIP-F05).
 3. Choose how it is shared among the people who clocked in that day: "By clocked hours" (their points times their
    hours) or "In equal parts" (their points).
 4. Press "Save".
+5. To change a rule, press "Edit" on its card; to remove it, "Delete" and confirm: it no longer counts in the
+   preview.
 In: the Staff roles (STAFF-F04).
 Out: the rule (announces: `tip.rule.created`, `tip.rule.updated`, `tip.rule.deleted`), which counts in the preview
 (TIP-F10). A role with 0 points puts its tips into the pool and receives nothing. With several rules with a pool, the
@@ -344,13 +359,13 @@ name."; a retired or missing role, the Staff warning.
 Involved: STAFF-F04, TIP-F05, TIP-F10
 
 ### TIP-F09 Share with another role (tip-out)
-<!-- from WORKBOOK.md sha256:943cdef48bad -->
-Status: partial — through the API and the assistant; the Distribution screen is missing (hub#1501)
+<!-- from WORKBOOK.md sha256:572b0e30f40d -->
+Status: done
 Vertical: restaurant
 Actor: manager, administrator, assistant
 Screen: Distribution
 Steps:
-1. In a rule, press "Add a tip-out to another role".
+1. In the window of a rule (a new one or "Edit"), press "Add a tip-out to another role".
 2. Choose the role that gives (waiter), the one that receives (kitchen or bar) and what it gives: a % of its day's
    sales, without VAT, or of its day's tips. Press "Save".
 In: the day's charged sales and tips of each person of the role that gives.
@@ -363,8 +378,8 @@ cannot give and receive in the same tip-out.".
 Involved: TIP-F08
 
 ### TIP-F10 See the distribution preview
-<!-- from WORKBOOK.md sha256:ca2cf2f1a635 -->
-Status: partial — through the API and the assistant; the Distribution screen is missing (hub#1501)
+<!-- from WORKBOOK.md sha256:5cc2b175ff18 -->
+Status: done
 Vertical: restaurant
 Actor: manager, administrator, assistant
 Screen: Distribution
@@ -526,11 +541,11 @@ confirming.
 | Tips paid out | Paying | The person, the amount and the way | `tip.payout.paid` |
 
 ### What it reacts to
-<!-- from WORKBOOK.md sha256:735c149928af -->
+<!-- from WORKBOOK.md sha256:c9a022df0419 -->
 
 - `sale.sale.voided` and `sale.sale.refunded` (full refund): voids that sale's tip (F06).
 - `attendance.record.clocked_in`, `attendance.record.clocked_out` and `attendance.record.corrected`: the report by
-  shift refreshes by itself, and the distribution screen when it arrives.
+  shift refreshes by itself, and so does the distribution preview (TIP-F10).
 
 ### What it needs from other apps
 <!-- from WORKBOOK.md sha256:ad6c2d98d13b -->

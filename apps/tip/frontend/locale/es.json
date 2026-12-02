@@ -178,6 +178,99 @@
       "retry": "Reintentar",
       "empty": "Todavía no tienes propinas esta semana.",
       "emptyMessage": "Las propinas de las cuentas que atiendes salen aquí en cuanto se cobran."
+    },
+    "split": {
+      "views": {
+        "label": "Qué ver",
+        "rules": "Reglas",
+        "preview": "Vista previa"
+      },
+      "noRules": "Sin reparto: cada propina es de quien atendió.",
+      "rules": {
+        "columns": {
+          "name": "Regla",
+          "splitBy": "Cómo se reparte",
+          "pool": "Puestos del bote",
+          "tipOuts": "Repartos a otro puesto"
+        },
+        "splitBy": {
+          "hours": "Por horas fichadas",
+          "equal": "A partes iguales"
+        },
+        "tipOut": {
+          "sales": "{from} → {to}: {percent} de las ventas",
+          "tips": "{from} → {to}: {percent} de las propinas"
+        },
+        "entity": {
+          "one": "regla",
+          "many": "reglas"
+        },
+        "add": "Nueva regla",
+        "loading": "Cargando las reglas…",
+        "loadError": "No se han podido cargar las reglas.",
+        "emptyMessage": "Añade una regla para repartir las propinas del día entre puestos.",
+        "edit": "Editar",
+        "delete": "Borrar",
+        "deleteTitle": "Borrar la regla",
+        "deleteMessage": "{name} — Deja de contar en la vista previa.",
+        "deleteCancel": "Cancelar",
+        "deleteFailed": "No se ha podido borrar la regla."
+      },
+      "form": {
+        "newTitle": "Nueva regla",
+        "editTitle": "Editar la regla",
+        "name": "Nombre",
+        "splitBy": "Cómo se reparte",
+        "pool": "Puestos del bote",
+        "role": "Puesto",
+        "points": "Puntos",
+        "addRole": "Añadir puesto",
+        "removeRole": "Quitar puesto",
+        "tipOuts": "Repartos a otro puesto",
+        "gives": "Puesto que da",
+        "receives": "Puesto que recibe",
+        "percent": "%",
+        "base": "De",
+        "bases": {
+          "sales": "Sus ventas sin IVA",
+          "tips": "Sus propinas"
+        },
+        "addTipOut": "Añadir reparto a otro puesto",
+        "removeTipOut": "Quitar reparto",
+        "noRoles": "Personal aún no tiene roles: créalos en Personal → Roles.",
+        "save": "Guardar",
+        "cancel": "Cancelar",
+        "created": "Regla creada.",
+        "saved": "Regla guardada.",
+        "failed": "No se ha podido guardar la regla."
+      },
+      "preview": {
+        "day": "Día",
+        "figures": {
+          "tips": "Propinas",
+          "declared": "Declarado",
+          "unassigned": "Sin asignar"
+        },
+        "columns": {
+          "person": "Persona",
+          "role": "Puesto",
+          "hours": "Horas",
+          "tips": "Propinas",
+          "declared": "Declarado",
+          "gives": "Aporta",
+          "receives": "Recibe",
+          "total": "Le queda"
+        },
+        "entity": {
+          "one": "persona",
+          "many": "personas"
+        },
+        "loading": "Cargando la vista previa…",
+        "loadError": "No se ha podido cargar la vista previa.",
+        "noTips": "Ese día no tiene propinas.",
+        "noTipsMessage": "Elige otro día.",
+        "nobody": "Nadie del equipo tiene propinas ese día."
+      }
     }
   }
 }

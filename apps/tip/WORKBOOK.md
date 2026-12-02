@@ -4,8 +4,9 @@ Alcance MVP: etapa TPV (restaurante y peluquería)
 Estado de la app: parcial — la hoja Cobro propone la propina, también en cada cobro al repartir y con «Quédese el cambio»
 en efectivo, y la anota con su venta; en la pantalla Propinas se anota, se ajusta, se anula y se echa al bote, y sale aparte
 en la caja; Ajustes guarda las sugerencias de cada forma de pago; el Informe da las propinas por persona y por turno y cada
-empleado ve las suyas en «Mis propinas»; la declaración del turno, las reglas del reparto, su vista previa, la aprobación
-del día y el pago van por la API y el asistente; faltan las pantallas del reparto y del pago (hub#1501)
+empleado ve las suyas en «Mis propinas»; en Reparto se crean, cambian y borran las reglas del reparto y se ve su vista
+previa; la declaración del turno, la aprobación del día y el pago van por la API y el asistente; faltan el botón de la
+declaración, la aprobación y el pago en pantalla (hub#1501)
 
 > Manual de usuario y especificación de la app `tip`. Se escribe **antes** que el código: no se programa
 > nada que no esté aquí, y cada flujo pasa a `Estado: hecho` cuando sus tests están en verde (servidor y
@@ -117,10 +118,23 @@ está repartido). Arriba, «Declarar propinas del turno» (TIP-F07). Vacía: «T
 cargando: «Cargando propinas…».
 
 ### Reparto
-Las reglas del reparto (TIP-F08, TIP-F09), una tarjeta por regla, y «Vista previa» (TIP-F10); debajo, los
-días por aprobar con «Aprobar» (TIP-F11) y lo pendiente de cada persona con «Pagar» (TIP-F12). Sin reglas:
-«Sin reparto: cada propina es de quien atendió.». Un día sin propinas no es un error: en el sitio de la vista previa sale
-«Ese día no tiene propinas.» como estado vacío (la consulta lo contesta con el código `tip.day_without_tips`).
+Arriba, «Reglas» y «Vista previa».
+
+- **Reglas** (TIP-F08, TIP-F09): una tarjeta por regla (en tabla, una fila) con su nombre, cómo se reparte («Por horas
+  fichadas» o «A partes iguales»), los puestos del bote con sus puntos («Camarero 1 · Cocina 0,5») y los repartos a otro
+  puesto («Camarero → Cocina: 2 % de las ventas»). **+** «Nueva regla» y, por regla, «Editar» y «Borrar» (pregunta antes).
+  La ventana de la regla lleva «Nombre», «Cómo se reparte», «Puestos del bote» (cada uno con su puesto y sus puntos, y
+  «Añadir puesto») y «Repartos a otro puesto» (el puesto que da, el que recibe, el % y si es de sus ventas sin IVA o de sus
+  propinas, y «Añadir reparto a otro puesto»); lo que el servidor rechaza sale dentro de la ventana, junto a su campo. Sin
+  reglas: «Sin reparto: cada propina es de quien atendió.»; cargando: «Cargando las reglas…».
+- **Vista previa** (TIP-F10): el día (de fábrica, hoy); arriba, las cifras del día, «Propinas», «Declarado» y «Sin
+  asignar»; debajo, una línea por persona con su puesto, sus horas fichadas, sus propinas, lo declarado, lo que aporta, lo
+  que recibe y lo que le queda, en tabla o en tarjetas. Sin reglas, encima, «Sin reparto: cada propina es de quien
+  atendió.». Un día sin propinas no es un error: sale «Ese día no tiene propinas.» como estado vacío (la consulta lo
+  contesta con el código `tip.day_without_tips`); cargando: «Cargando la vista previa…».
+
+Debajo de la vista previa, los días por aprobar con «Aprobar» (TIP-F11) y lo pendiente de cada persona con «Pagar»
+(TIP-F12).
 
 ### Informe
 El periodo («Hoy», «7 días», «30 días») y la vista, «Por persona» o «Por turno» (TIP-F13). Arriba, las cifras del
@@ -161,9 +175,9 @@ importe), cuál sale marcada, «Permitir otra cantidad» y «Guardar».
 | TIP-F05 | Echar al bote una propina sin tique | restaurante | hecho |
 | TIP-F06 | Ajustar o anular una propina | común | hecho |
 | TIP-F07 | Declarar las propinas en efectivo del turno | restaurante | parcial — falta su botón en la pantalla Propinas |
-| TIP-F08 | Definir el reparto | restaurante | parcial — falta la pantalla Reparto |
-| TIP-F09 | Repartir a otro puesto (tip-out) | restaurante | parcial — falta la pantalla Reparto |
-| TIP-F10 | Ver la vista previa del reparto | restaurante | parcial — falta la pantalla Reparto |
+| TIP-F08 | Definir el reparto | restaurante | hecho |
+| TIP-F09 | Repartir a otro puesto (tip-out) | restaurante | hecho |
+| TIP-F10 | Ver la vista previa del reparto | restaurante | hecho |
 | TIP-F11 | Aprobar el reparto de un día | restaurante | parcial — falta la pantalla Reparto |
 | TIP-F12 | Pagar las propinas | común | parcial — faltan «Pagar» y lo pendiente en las pantallas |
 | TIP-F13 | Ver el informe por persona y por turno | común | hecho |
@@ -312,19 +326,20 @@ importe negativo se dice debajo de su campo.
 Implicados: ATTENDANCE-F01, TIP-F10
 
 ### TIP-F08 Definir el reparto
-Estado: parcial — las reglas se crean, se cambian y se borran por la API y el asistente; falta la pantalla Reparto
-(hub#1501)
+Estado: hecho
 Vertical: restaurante
 Actor: responsable, administrador, asistente
 Pantalla: Reparto
 Pasos:
-1. En **Propinas → Reparto**, pulsa **+** «Nueva regla» y ponle nombre («Bote de sala»).
+1. En **Propinas → Reparto**, en «Reglas», pulsa **+** «Nueva regla» y ponle nombre («Bote de sala»).
 2. Elige los puestos del bote (los roles de Personal) y los puntos de cada uno: camarero 1, barra 1, cocina 0,5. Van al
    bote todas las propinas del día de las personas de esos puestos, lo que declararon (TIP-F07) y las propinas del bote
    sin tique y sin asignar (TIP-F05).
 3. Elige cómo se reparte entre las personas que ficharon ese día: «Por horas fichadas» (sus puntos por sus horas) o «A
    partes iguales» (sus puntos).
 4. Pulsa «Guardar».
+5. Para cambiar una regla, pulsa «Editar» en su tarjeta; para quitarla, «Borrar» y confirma: deja de contar en la vista
+   previa.
 Entra: los roles de Personal (STAFF-F04).
 Sale: la regla (avisa: `tip.rule.created`, `tip.rule.updated`, `tip.rule.deleted`), que cuenta en la vista previa
 (TIP-F10). Un puesto con 0 puntos pone sus propinas en el bote y no recibe. Con varias reglas con bote, las propinas del
@@ -336,12 +351,12 @@ nombre.»; un rol retirado o que no existe, el aviso de Personal.
 Implicados: STAFF-F04, TIP-F05, TIP-F10
 
 ### TIP-F09 Repartir a otro puesto (tip-out)
-Estado: parcial — por la API y el asistente; falta la pantalla Reparto (hub#1501)
+Estado: hecho
 Vertical: restaurante
 Actor: responsable, administrador, asistente
 Pantalla: Reparto
 Pasos:
-1. En una regla, pulsa «Añadir reparto a otro puesto».
+1. En la ventana de una regla (nueva o «Editar»), pulsa «Añadir reparto a otro puesto».
 2. Elige el puesto que da (camarero), el que recibe (cocina o barra) y qué da: un % de sus ventas del día, sin IVA, o
    de sus propinas del día. Pulsa «Guardar».
 Entra: las ventas cobradas y las propinas del día de cada persona del puesto que da.
@@ -353,7 +368,7 @@ puede dar y recibir en el mismo reparto.».
 Implicados: TIP-F08
 
 ### TIP-F10 Ver la vista previa del reparto
-Estado: parcial — por la API y el asistente; falta la pantalla Reparto (hub#1501)
+Estado: hecho
 Vertical: restaurante
 Actor: responsable, administrador, asistente
 Pantalla: Reparto
@@ -505,7 +520,7 @@ confirmar.
 
 - `sale.sale.voided` y `sale.sale.refunded` (devolución entera): anula la propina de esa venta (F06).
 - `attendance.record.clocked_in`, `attendance.record.clocked_out` y `attendance.record.corrected`: el informe por turno
-  se refresca solo, y la pantalla del reparto cuando llegue.
+  se refresca solo, y también la vista previa del reparto (TIP-F10).
 
 ### Lo que necesita de otras apps
 

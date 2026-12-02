@@ -80,6 +80,7 @@ describe('ReportPage: the report', () => {
     expect(wrapper.findComponent(AppPage).props('title')).toBe('Tips');
     expect(tabsOf(wrapper)).toEqual([
       ['tips', 'Tips'],
+      ['split', 'Distribution'],
       ['report', 'Report'],
       ['settings', 'Settings'],
       ['mine', 'My tips'],
