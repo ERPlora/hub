@@ -103,7 +103,6 @@
     },
     "settings": {
       "heading": "Propinas al cobrar",
-      "intro": "Lo que ofrece la hoja Cobro: tres sugerencias por cada forma de pago, cada una un porcentaje del total de la cuenta antes de descuentos o un importe.",
       "loading": "Cargando los ajustes…",
       "loadError": "No se han podido cargar los ajustes.",
       "enabled": "Pedir propina al cobrar",
