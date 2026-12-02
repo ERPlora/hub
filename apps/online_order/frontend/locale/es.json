@@ -80,9 +80,17 @@
       "remove": "Quitar {name}",
       "empty": "Tu pedido está vacío",
       "emptyMessage": "Añade platos de la carta.",
-      "sent": "Pedido enviado: el local lo confirmará enseguida.",
       "offline": "Sin conexión. Compruébala y vuelve a enviar el pedido.",
       "failed": "No se ha podido enviar el pedido."
+    },
+    "sent": {
+      "title": "Tus pedidos",
+      "pending": "Pendiente",
+      "pendingMessage": "El local lo confirmará enseguida.",
+      "accepted": "Aceptado",
+      "acceptedMessage": "Ya está en la cuenta de la mesa y va a cocina.",
+      "rejected": "Rechazado",
+      "rejectedMessage": "El local no lo ha aceptado. Pide ayuda al personal."
     },
     "orders": {
       "title": "Pedidos",
