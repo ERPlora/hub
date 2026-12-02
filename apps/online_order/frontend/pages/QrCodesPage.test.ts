@@ -41,7 +41,9 @@ async function setup(options: MountOptions = {}) {
   const printed = () => {
     const [paper, options] = mocks.print.mock.calls.at(-1) as [HTMLElement, { title: string }];
     const cards = [...paper.querySelectorAll('[data-testid="online-order-qr-sheet-card"]')];
-    return { title: options.title, tables: cards.map((card) => card.querySelectorAll('p')[1].textContent?.trim()) };
+    // Each card's table, with its zone below it when it has one.
+    const words = (card: Element) => [...card.querySelectorAll('p')].slice(1).map((p) => p.textContent?.trim());
+    return { title: options.title, tables: cards.map((card) => words(card).join(' · ')) };
   };
   return { ...m, printButton, printable, printed };
 }
@@ -92,7 +94,9 @@ describe('QrCodesPage: printing', () => {
     expect(s.printable()).toBe(true);
     await s.printButton().trigger('click');
     await flush();
-    expect(s.printed()).toEqual({ title: 'QR codes of the tables', tables: ['Table 4', 'Table 10'] });
+    expect(s.printed()).toEqual({ title: 'QR codes of the tables', tables: ['Table 4 · Terrace', 'Table 10'] });
+    const [paper] = mocks.print.mock.calls.at(-1) as [HTMLElement];
+    expect(paper.querySelector('img')?.getAttribute('alt')).toBe('QR code of table 4 (Terrace)');
   });
 
   it('«Print sheet» stays off until every window of a long list has come', async () => {

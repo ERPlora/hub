@@ -96,10 +96,10 @@ describe('SettingsPage', () => {
     await s.show({ ...FACTORY, pickup_orders: true });
     expect(s.field('hours')?.textContent).toContain('customers will only be able to pick up then');
     expect(s.field('hours')?.textContent).not.toContain('tables will only');
-    // With the tables' hours on too, it says both.
+    // With the tables' hours on too, one sentence says both.
     await ionChecked(s.field('only_when_open'), true);
-    expect(s.field('hours')?.textContent).toContain('the tables will only be able to order then');
-    expect(s.field('hours')?.textContent).toContain('customers will only be able to pick up then');
+    expect(s.field('hours')?.textContent?.match(/factory ones/g)).toHaveLength(1);
+    expect(s.field('hours')?.textContent).toContain('the tables will only be able to order and the customers to pick up then');
   });
 
   it('shows the pickup address to share, on or off', async () => {

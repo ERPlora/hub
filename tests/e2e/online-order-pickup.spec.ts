@@ -2,15 +2,15 @@
 // on their phone, sees the same menu with «Pickup» above it, adds the run's dish and writes their name, phone and a
 // pickup time today. A time already passed is refused under its field and nothing is saved; a later one sends the
 // order, which shows as pending on the phone and waits in the staff's Orders with the customer's name and phone,
-// without a table. The business is open all day today for the run (a special day of Schedules), undone after it, and
-// the run's order, card, dish and zone are removed.
+// without a table. The business takes orders ahead for pickup and is open all day today for the run (a special day of
+// Schedules), both undone after it, and the run's order, card, dish and zone are removed.
 // flow: ONLINE_ORDER-F09
 import { expect, test } from '@playwright/test';
 
 import { cardDeletes } from './customer-helpers';
 import { pickTime } from './date-time-fields';
 import { A, api, psql, saveSessionForTheSweep, shown } from './helpers';
-import { addDishAndOpenTheOrder, endPhoneRun, type PhoneRun, startPhoneRun } from './online-order-helpers';
+import { addDishAndOpenTheOrder, endPhoneRun, type PhoneRun, pickupOrders, startPhoneRun } from './online-order-helpers';
 import { stamp } from './sale-helpers';
 import { capturedAtEachSize, capturedFitting, THREE_SIZES } from './screen';
 
@@ -39,6 +39,7 @@ test.beforeAll(async ({ browser }) => {
   });
   expect(open.status, JSON.stringify(open.data)).toBe(201);
   openToday = open.data.id;
+  await pickupOrders(started.owner, true);
 });
 
 test.afterAll(async () => {
@@ -46,6 +47,7 @@ test.afterAll(async () => {
     psql(`delete from online_order_orderline where order_id in (${ORDERS}); delete from online_order_order where id in (${ORDERS})`);
     psql(cardDeletes(CARDS).join('; '));
     if (openToday) await api(started.owner, A, 'POST', '/schedule/special_days/delete', { id: openToday });
+    await pickupOrders(started.owner, false);
   } finally {
     await endPhoneRun(started);
   }

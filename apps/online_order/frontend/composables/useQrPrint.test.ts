@@ -1,6 +1,6 @@
 // `useQrPrint(ready)`: prints the QR cards a hidden sheet holds, once every QR is drawn and its image decoded, with the
 // paper's title; while it prints, `printing` says so, and a print that fails rejects for the page to say why.
-import { mount } from '@vue/test-utils';
+import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, nextTick, ref } from 'vue';
 
@@ -40,6 +40,7 @@ describe('useQrPrint', () => {
   it('waits for every QR to be drawn before it prints', async () => {
     const { ready, printer } = host(false);
     const done = printer.print([CARD], 'Pickup QR');
+    await flushPromises();
     await nextTick();
     expect(printer.printing.value).toBe(true);
     expect(mocks.print).not.toHaveBeenCalled();

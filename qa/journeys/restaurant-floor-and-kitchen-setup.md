@@ -4,7 +4,7 @@ vertical: restaurant
 roles: administrador, responsable
 ---
 
-Para qué: dibujar la sala con sus zonas y mesas, repartir la carta por estaciones de cocina, preparar el cajón e imprimir el QR de cada mesa.
+Para qué: dibujar la sala con sus zonas y mesas, repartir la carta por estaciones de cocina, preparar el cajón, imprimir el QR de cada mesa y abrir los encargos para recoger con su QR.
 
 ## Punto de partida
 
@@ -33,4 +33,5 @@ Para qué: dibujar la sala con sus zonas y mesas, repartir la carta por estacion
 18. ONLINE_ORDER-F04 — desde ese móvil, unas croquetas con un suplemento y un menú del día van al pedido y se envían; el QR viejo no envía nada.
 19. ONLINE_ORDER-F05, ONLINE_ORDER-F06 — ese pedido de prueba sale en el aviso «1 pedido por aceptar» y se rechaza: el móvil lo enseña rechazado y la mesa 7 sigue sin cuenta.
 20. ONLINE_ORDER-F07 — en los ajustes de Pedidos online, con «Pedir solo dentro del horario» encendido, un día de cierre de la semana de Horarios el móvil de la mesa 7 enseña la carta pero dice «Ahora no se aceptan pedidos»; con «Aceptar los pedidos automáticamente» encendido, un pedido de prueba de la mesa 2 abre solo su cuenta sin camarero, y se vuelve a apagar para el servicio.
-21. TABLE-F09 — la sala, lista para el servicio.
+21. ONLINE_ORDER-F12 — en un móvil sin sesión, la dirección para recoger dice que el negocio no acepta encargos para recoger, solo con su nombre; en los ajustes se encienden «Encargos para recoger», se copia la dirección y se imprime y se descarga su QR para el escaparate, y el móvil ya enseña la carta para recoger.
+22. TABLE-F09 — la sala, lista para el servicio.

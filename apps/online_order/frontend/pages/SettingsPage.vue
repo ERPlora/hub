@@ -31,14 +31,15 @@ const canManage = computed(() => session.can('online_order.manage_settings'));
 const { data, status } = useLive('online_order.settings.get', {});
 const settingsForm = useSettingsForm(data, useCommand('online_order.settings.update'), { toForm });
 const { form, set } = settingsForm;
-/** What the factory week of Schedules limits while it is not confirmed: the tables' hours, the pickup times. */
+/** What the factory week of Schedules limits while it is not confirmed, said once: the tables' hours, the pickup
+ *  times or both. */
 const factoryHours = computed(() => {
-  if (data.value?.hours_confirmed !== false) return [];
-  const limited = [
-    form.value?.only_when_open && 'online_order.settings.hoursNotConfirmed',
-    form.value?.pickup_orders && 'online_order.settings.pickupHoursNotConfirmed',
-  ];
-  return limited.filter((key): key is string => !!key);
+  if (data.value?.hours_confirmed !== false) return null;
+  const tables = !!form.value?.only_when_open;
+  const pickup = !!form.value?.pickup_orders;
+  if (tables && pickup) return 'online_order.settings.bothHoursNotConfirmed';
+  if (tables) return 'online_order.settings.hoursNotConfirmed';
+  return pickup ? 'online_order.settings.pickupHoursNotConfirmed' : null;
 });
 
 function toForm(settings: SettingsOut): Form {
@@ -102,17 +103,11 @@ function toForm(settings: SettingsOut): Form {
         </p>
       </div>
       <InlineFeedback
-        v-if="factoryHours.length"
+        v-if="factoryHours"
         tone="warning"
         data-testid="online-order-settings-hours"
       >
-        <p
-          v-for="key in factoryHours"
-          :key="key"
-          class="ion-no-margin"
-        >
-          {{ $t(key) }}
-        </p>
+        {{ $t(factoryHours) }}
         <template
           v-if="session.can('schedule.change')"
           #actions

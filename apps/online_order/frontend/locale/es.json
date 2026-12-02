@@ -154,7 +154,8 @@
       "saveError": "No se han podido guardar los ajustes",
       "pickupOrders": "Encargos para recoger",
       "pickupOrdersHint": "Los clientes encargan desde la dirección para recoger y pasan a por su encargo. Apagado, esa dirección dice que el negocio no acepta encargos para recoger ahora.",
-      "pickupHoursNotConfirmed": "Tu horario aún es el de fábrica, de lunes a viernes de 9:00 a 18:00: los clientes solo podrán recoger entonces."
+      "pickupHoursNotConfirmed": "Tu horario aún es el de fábrica, de lunes a viernes de 9:00 a 18:00: los clientes solo podrán recoger entonces.",
+      "bothHoursNotConfirmed": "Tu horario aún es el de fábrica, de lunes a viernes de 9:00 a 18:00: las mesas solo podrán pedir y los clientes recoger entonces."
     },
     "pickup": {
       "title": "Para recoger",
