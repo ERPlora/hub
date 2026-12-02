@@ -3472,7 +3472,7 @@ Actor: propietario, administrador, responsable, empleado (quien entró con su cu
 Pantalla: El menú de usuario
 Pasos:
   1. En el menú de usuario, «Reportar un problema», para avisar de algo que falla: se analiza y se contesta por correo.
-     Una duda o una conversación va en «Soporte» (BASE-F135). Solo sale si se entró con la cuenta: nunca en una sesión
+     Una duda o una conversación va en «Soporte». Solo sale si se entró con la cuenta: nunca en una sesión
      de PIN de una caja compartida, que no tiene una cuenta a la que responder.
   2. Se abre «Reportar un problema» en una ventana, sin salir del hub: «Cuéntanos qué ha fallado. Te responderemos
      por correo electrónico.», con «Asunto» y «¿Qué pasó?» («Describe los pasos y lo que esperabas que pasara») y,
@@ -3498,8 +3498,8 @@ Actor: propietario, administrador, responsable, empleado (quien entró con su cu
 Pantalla: Soporte, La campana
 Pasos:
   1. En el menú de usuario, «Soporte», para una duda o para hablar con una persona del equipo; de un fallo se avisa con
-     «Reportar un problema» (BASE-F108). Quien entró con su cuenta tiene una conversación con el soporte de ERPlora, una
-     sola: la misma en erplora.com y en todos sus negocios. En una sesión de PIN de una caja compartida no sale, porque
+     «Reportar un problema». Quien entró con su cuenta tiene una conversación con el soporte de ERPlora, una sola: la
+     misma en erplora.com y en todos sus negocios. En una sesión de PIN de una caja compartida no sale, porque
      no tiene una cuenta a la que responder.
   2. Escribe como en un chat y adjunta lo que haga falta con el clip («Adjuntar archivos»): hasta cinco archivos de
      cualquier tipo por mensaje, 20 MB entre todos, que ve antes de enviarlos y puede quitar. Un mensaje lleva texto

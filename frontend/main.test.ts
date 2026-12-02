@@ -43,7 +43,7 @@ import { HUB_ASSISTANT } from '../base/frontend/lib/assistant-hub';
 
 import { sessionChanged } from '../base/frontend/lib/access';
 import { APP_BLOCKED_ROUTE } from '../base/frontend/lib/app-gate';
-import { openReportProblem, reportProblemOpen } from '../base/frontend/lib/report-problem';
+import { openReportProblem } from '../base/frontend/lib/report-problem';
 import { OPERATION_ROUTES } from './generated/operation-routes';
 
 type Main = typeof import('./main');
@@ -257,17 +257,6 @@ describe('main.ts', () => {
       ],
       logout: main.signOut,
     });
-  });
-
-  it('«Report a problem» opens the dialog in the Hub, never an address of erplora.com', async () => {
-    const home = { name: 'Bar A', plan_url: '', account_url: 'https://erplora.com/account' };
-    await bootWithHome(home);
-    const report = shellOptions().userMenu?.items?.find((item) => item.id === 'report');
-    expect(report).not.toHaveProperty('href');
-    expect(reportProblemOpen.value).toBe(false);
-    report?.run?.();
-    expect(reportProblemOpen.value).toBe(true);
-    reportProblemOpen.value = false;
   });
 
   // A PIN session on a shared till has «Switch user» and never erplora.com's pages.

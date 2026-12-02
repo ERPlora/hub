@@ -3600,13 +3600,13 @@ have the business types or the test assistant yet, the QA does not start and say
 Involved: HUBS-F01, BASE-F05, BASE-F14, BASE-F29, BASE-F38, BASE-F39, BASE-F48, BASE-F92
 
 ### BASE-F108 Report a problem to support
-<!-- from WORKBOOK.md sha256:f44f2a5b48ea -->
+<!-- from WORKBOOK.md sha256:f175d452dccf -->
 Status: done
 Actor: owner, administrator, manager, employee (whoever entered with their erplora.com account)
 Screen: The user menu
 Steps:
   1. In the user menu, "Report a problem", to tell of something that fails: it is looked into and answered by email. A
-     question or a conversation goes in "Support" (BASE-F135). It only shows if they entered with the account: never in a PIN session
+     question or a conversation goes in "Support". It only shows if they entered with the account: never in a PIN session
      on a shared till, which has no account to answer to.
   2. "Report a problem" opens in a window, without leaving the hub: "Tell us what went wrong. We will reply by
      email.", with "Subject" and "What happened?" ("Describe the steps and what you expected to happen") and, below,
@@ -3626,13 +3626,13 @@ the support address to write to directly. In both cases what was written stays a
 Involved: BASE-F135, ACCOUNTS-F38
 
 ### BASE-F135 Talk to support in the chat
-<!-- from WORKBOOK.md sha256:264d3f9d6e1e -->
+<!-- from WORKBOOK.md sha256:fc2d9d5f75fc -->
 Status: done
 Actor: owner, administrator, manager, employee (whoever entered with their erplora.com account)
 Screen: Support, The bell
 Steps:
   1. In the user menu, "Support", for a question or to talk to a person of the team; something that fails is told with "Report
-     a problem" (BASE-F108). Whoever entered with their account has one conversation with ERPlora's support, only one: the
+     a problem". Whoever entered with their account has one conversation with ERPlora's support, only one: the
      same on erplora.com and in all their businesses. In a PIN session on a shared till it does not show, because it has no
      account to answer to.
   2. They write as in a chat and attach what is needed with the clip ("Attach files"): up to five files of any type per
