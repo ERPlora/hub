@@ -18,7 +18,7 @@ the link between Sales and VeriFactu in the Spanish fiscal chain (sale → invoi
 restaurant and the hair salon alike: nothing in it belongs to one vertical.
 
 ### Who uses it and what each one does
-<!-- from WORKBOOK.md sha256:17d871062173 -->
+<!-- from WORKBOOK.md sha256:e17f5ebb2061 -->
 
 - The **employee** looks at their invoices (the ones they issued and the ones of their sales), prints them, downloads
   them in PDF, sends them by email, issues an invoice by hand, turns one of their tickets into a full invoice and marks one of their invoices as
@@ -26,13 +26,14 @@ restaurant and the hair salon alike: nothing in it belongs to one vertical.
 - The **manager**, besides, sees everyone's invoices, downloads them in Excel, rectifies and keeps the numbering
   series.
 - The **owner** and the **administrator**, besides, set up the **issuer** (the business's tax identity
-  that appears on every invoice).
+  that appears on every invoice) and the **payment details** (how an invoice made by hand is paid).
 - The **accountancy firm** sees everyone's invoices and downloads them, in Excel or one by one in PDF, without issuing or
   changing anything.
 - The **system**, with nobody in front, invoices every charge and rectifies every refund and every void.
 
-It does not charge or refund money (that is Sales), it sends nothing to the AEAT and does not compute the
-fingerprint (that is VeriFactu), and it does not keep the payment method.
+It does not charge or refund money (that is Sales), nor does it send anything to the AEAT or compute the
+fingerprint (that is VeriFactu). It does not keep the payment method of a sale, which lives in Sales; an invoice made by
+hand says how to pay it with the business's payment details.
 
 ## Reference adopted
 <!-- from WORKBOOK.md sha256:27ba2a3ddf4a -->
@@ -128,13 +129,13 @@ Empty: "No invoices yet.". Loading: "Loading…". Error: the message with "Retry
 action shows as a notice above the table.
 
 #### Invoice detail
-<!-- from WORKBOOK.md sha256:946e8ba70aa3 -->
+<!-- from WORKBOOK.md sha256:49107244638c -->
 Opens from a row of **Invoices** (`/invoice/invoices/<id>`). On top, "Invoice {number}" with the status
 tag and the icon-only buttons "Print / PDF", "Download PDF" and "Send by email" (this one, for whoever issues invoices;
 each says its name when hovered) and "← Back". If the last email did not leave, the notice "The invoice was not sent by email" and why. If it is a full invoice, or a rectifying invoice of a full
 invoice, without the customer's tax ID, the notice "This invoice has no customer tax ID: the ticket
 printer cannot print it as a full invoice.". Below, "Type", "Series", "Issue date", "Operation date" (if
-it is another), "Due date" (if it has one), "Customer", "Customer tax ID", "Address", "Issuer", "Source" ("POS sale", "Manual",
+it is another), "Due date", "Payment method" and "IBAN" (the ones it has), "Customer", "Customer tax ID", "Address", "Issuer", "Source" ("POS sale", "Manual",
 "Replaces a simplified invoice", "Rectification", "Sale refund", "Sale void"), "Sale" (its number),
 "Rectifies" (the number of the original, which opens it), "Replaces" / "Replaced by" (links), "Rectifying
 invoices" (those that correct it), "Paid on" and "Notes"; below, "Email": to whom and when it was sent each time ("Sent to … on
@@ -192,10 +193,11 @@ registered or too many attempts), with "Retry" except when the code opens nothin
 from the server, "The ticket could not be loaded. Try again.".
 
 #### New manual invoice
-<!-- from WORKBOOK.md sha256:1c58167f1130 -->
+<!-- from WORKBOOK.md sha256:368d9d4ef0c0 -->
 Window with the "Series" (each series that issues F1 or F2, once, while the row of its latest year is active; at
 first, the year's default one or FACT), the "Date" (today at first; the calendar does not offer a later day), the "Due date" (empty at first; not
-before the date), the customer search of Customers, "Customer", "Customer tax ID", "Address", "Country", "Notes" and
+before the date), the "Payment method" and the "IBAN" (at first, the business's payment details; they can be changed or
+emptied), the customer search of Customers, "Customer", "Customer tax ID", "Address", "Country", "Notes" and
 the lines: "Description", "Qty" (1 at first; it takes decimals), "Price" (without tax, in the business's
 currency and with its decimals; its symbol or its code around the figure do not count, as in 12,50 zł)
 and the rate, with the name of the tax of the business's tax territory: "VAT %" (21 at first), "IGIC %"
@@ -226,19 +228,23 @@ continue another system’s numbering.". Loading: "Loading series…".
 Error: "Could not load the series" with "Retry".
 
 ### Issuer
-<!-- from WORKBOOK.md sha256:a6d8c1a79747 -->
+<!-- from WORKBOOK.md sha256:6d46270ac9a0 -->
 Your business's fiscal details that appear on every invoice: legal name, tax ID and full address, and whether it is
-registered in the ROI. Without them no ticket or invoice is issued. Only the owner and the administrator see this tab and change
-them.
+registered in the ROI. Without them no ticket or invoice is issued. Below, the payment details: how a customer pays you
+an invoice made by hand. Only the owner and the administrator see this tab and change them.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:5cd5d82f821f -->
+<!-- from WORKBOOK.md sha256:1c7334601774 -->
 Menu **Invoicing → Issuer**. "Legal name", "Tax ID", "Address", "Postal code", "City", "Province" and
 "Country"; the switch "Registered in the ROI (intra-EU operations)", off at first, with "Your invoices and tickets
 will print your tax ID with your country’s prefix (ES…). VeriFactu keeps receiving it without the prefix." under
 it; and "Save". On top, if it is not complete yet, "Without the issuer no invoice can be issued.";
 if the ERPlora account sent it, "Received from your ERPlora account on {date}.". Only the owner and the
 administrator change it; the rest see it without being able to edit.
+
+Below, "Payment details", with "How a customer pays you an invoice made by hand. Every new invoice comes with them, and
+they can be changed or removed in it.", the "Payment method" (a short text, such as "Bank transfer"), the "IBAN" and its
+own "Save", off while nothing has changed; on saving, "Payment details saved." (INVOICE-F27).
 
 ## States of each screen
 <!-- from WORKBOOK.md sha256:4bf663a3acae -->
@@ -262,7 +268,7 @@ the series the window picks by itself on opening and the rate that comes from th
 rectifying invoice already issued: Back closes its result (BASE-F05).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:ea5c6c62f6b9 -->
+<!-- from WORKBOOK.md sha256:ec9e0f3c0505 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -291,6 +297,7 @@ rectifying invoice already issued: Back closes its result (BASE-F05).
 | INVOICE-F24 | Download the issued invoices in Excel | done |
 | INVOICE-F25 | Download an invoice in PDF | done |
 | INVOICE-F26 | Send an invoice by email | done |
+| INVOICE-F27 | Set the business's payment details | done |
 
 ### INVOICE-F01 The ticket (simplified invoice) born when charging
 <!-- from WORKBOOK.md sha256:420fc999d774 -->
@@ -352,7 +359,7 @@ without the tax ID (it stays in the application's log), so that it never stays "
 Involved: SALE-F04, CUSTOMER-F17
 
 ### INVOICE-F03 Issue an invoice by hand
-<!-- from WORKBOOK.md sha256:99e4c3732d21 -->
+<!-- from WORKBOOK.md sha256:c71ceeaa0a0b -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Invoices, New manual invoice
@@ -362,7 +369,9 @@ Steps:
    latest year and while that row is active, even if the new year has not opened it yet (it opens by itself with its
    first invoice, with the name, type and format of last year's); "FACT" and "TICKET" appear even if the business
    does not have them yet. It starts at the year's default one or at "FACT".
-3. Leave the "Date" on today or choose an earlier day, and set the "Due date" if the invoice is paid later on.
+3. Leave the "Date" on today or choose an earlier day, and set the "Due date" if the invoice is paid later on. The
+   "Payment method" and the "IBAN" come with the business's payment details: change or empty them if this invoice is
+   paid another way.
 4. If you want, look the customer up in Customers: it fills in name, tax ID, address and country. Type or correct
    "Customer", "Customer tax ID", "Address" and "Notes".
 5. Fill in each line: "Description", "Qty" (1 at first; up to three decimals), "Price" without tax and in
@@ -377,15 +386,17 @@ Steps:
 7. Tap "Issue invoice"; it is grey until the business has told its currency (each price is read in it) and
    every line has a description, quantity, price and rate. The window closes and the invoice appears in the
    list with its number, "Issued" and "Source" "Manual".
-8. The due date shows on the detail and on the paper. From the day after, if it has not been paid, the list and the
-   detail say "Overdue" and, once marked as paid, "Paid".
+8. The due date, the payment method and the IBAN show on the detail and on the paper, and go in its PDF and its email.
+   From the day after the due date, if it has not been paid, the list and the detail say "Overdue" and, once marked as
+   paid, "Paid".
 9. The withholding shows on the detail and on the paper, after the total: on an invoice of €100 plus 21% VAT with 15%
    withheld, "Total" €121.00, "IRPF withholding 15%" -€15.00 and "Amount due" €106.00. The list shows the invoice's
    total.
 In: what the person types; the configured issuer. The date, the due date and the withholding can also be told to the
 assistant ("make an invoice for Carpintería Lema dated yesterday, due in 30 days", "make an invoice for Carpintería Lema
 with 15% withholding") and through the API; without a date, the invoice is of today, and without a withholding, its total
-is collected. Through the API or the assistant a line can also carry
+is collected. Without a payment method or an IBAN, it carries the business's payment details; an empty one leaves it
+without it. Through the API or the assistant a line can also carry
 the tax category of Taxes: then its rate and its qualification are those of the rule in force on the day of the
 invoice, not the typed rate. The typed rate belongs to the tax of the business's tax territory (Taxes → Settings,
 TAX-F11): in the Canary Islands it is declared as IGIC and in Ceuta and Melilla as IPSI.
@@ -393,15 +404,17 @@ Out: the invoice (F1 in an invoice series, F2 in a ticket series), numbered in t
 that same date as its operation date and with the tax computed on top of the
 price, closed once per rate and spread over the lines by largest remainder (the items add up to the
 printed total), and as the description of the operation its items ("Curso de corte, Kit de tinte", up to
-500 characters); announces `invoice.invoice.issued`. The due date is not declared in VeriFactu, nor is the withholding:
-the invoice's record, its fingerprint and its QR are the same with it and without it.
+500 characters); announces `invoice.invoice.issued`. The payment method and the IBAN are kept with the invoice: changing
+the payment details later does not change the invoices already issued. The due date, the payment method, the IBAN and
+the withholding are not declared in VeriFactu: the invoice's record, its fingerprint and its QR are the same with them
+and without them.
 If it fails: inside the window, above the buttons: "A full invoice needs the customer's name, tax ID and
 address.", "That tax ID is not valid." (under the field), "Line 2: the price is not an amount…", a line
 with a price that comes to 0.00, a series that is inactive, does not issue invoices or belongs to another
 year than the date ("That series numbers another year…"), a date after today ("An invoice cannot be dated after
 today.") or before that of the last invoice of its series ("An invoice cannot be dated before the last one of its
-series, which is of 11/24/2026."), a due date before the date ("The due date cannot be before the invoice's date."), a
-withholding on a ticket, asked for through the API or the assistant ("A ticket carries no IRPF withholding: issue an
+series, which is of 11/24/2026."), a due date before the date ("The due date cannot be before the invoice's date."), an IBAN
+that is not valid ("That IBAN is not valid.", under its field), a withholding on a ticket, asked for through the API or the assistant ("A ticket carries no IRPF withholding: issue an
 invoice (F1) with the customer's details.") or in a business outside Spain ("IRPF withholding is a Spanish tax: a
 business outside Spain does not withhold it."), a ticket above the Sales limit ("Above €3,000.00 a ticket
 cannot be issued…", RD 1619/2012 art. 4), or the missing issuer. A line with a tax category (through the API
@@ -415,7 +428,7 @@ too. If the tax territory cannot be read, the rate is called "Tax %", comes empt
 read the business’s tax territory: type the rate of each line."; the invoice is issued anyway, with the
 territory's tax. If the currency cannot be read, the window says so ("The business's currency could not be read", with the
 reason) and offers "Retry", which asks for it again; as soon as it arrives, "Issue invoice" lights up.
-Involved: TAX-F18, CUSTOMER-F17, TAX-F11, INVOICE-F16, INVOICE-F17, INVOICE-F18, INVOICE-F23
+Involved: TAX-F18, CUSTOMER-F17, TAX-F11, INVOICE-F16, INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27
 
 ### INVOICE-F04 The customer asks for the full invoice of their ticket
 <!-- from WORKBOOK.md sha256:91d0d524459a -->
@@ -796,7 +809,7 @@ or replaces one of theirs is theirs, so its links open.
 Involved: INVOICE-F03, VERIFACTU-F19
 
 ### INVOICE-F18 Print or save an invoice as PDF
-<!-- from WORKBOOK.md sha256:bd3b17e6d065 -->
+<!-- from WORKBOOK.md sha256:9228bef81141 -->
 Status: done
 Actor: employee (their invoices), manager and administrator (everyone's)
 Screen: Invoice detail
@@ -809,7 +822,7 @@ Steps:
    print screen: the system's dialog, with the printer or "Save as PDF", and the job named, for example,
    "Invoice FACT-2026-000003") with the A4 invoice (with VeriFactu, on top
    the record's QR with "QR tributario:" and "VERI*FACTU", fixed in Spanish by the AEAT; issuer, with its EU VAT
-   number if it is registered in the ROI, date and, if it has one, "Due date", "Bill
+   number if it is registered in the ROI, date and, the ones it has, "Due date", "Payment method" and "IBAN", "Bill
    to", lines, breakdown per rate, totals, if it carries a withholding what is withheld and what is collected, and the
    note of what it rectifies), from where it can be saved as PDF. While the record arrives, "Print / PDF" waits: the paper never goes out without its QR.
 4. Always in the language of whoever prints. A document of a sale comes out as "Copy" (the original was
@@ -828,7 +841,7 @@ open it to print it or save it as PDF." or, if its record cannot be read, "Its V
 and an invoice never prints without its QR.". If the printer takes it but no device that is on prints its queue, the
 assistant says it waits in that printer's queue and will come out when a device set up to print it does, never that it
 has printed it.
-Involved: PRINTING-F08, VERIFACTU-F19, BASE-F97, BASE-F109 (the fiscal archive of a deleted business keeps this A4 as a PDF), INVOICE-F03, INVOICE-F21, INVOICE-F25
+Involved: PRINTING-F08, VERIFACTU-F19, BASE-F97, BASE-F109 (the fiscal archive of a deleted business keeps this A4 as a PDF), INVOICE-F03, INVOICE-F21, INVOICE-F25, INVOICE-F27
 
 ### INVOICE-F19 Mark an invoice as paid
 <!-- from WORKBOOK.md sha256:3bb70b44599f -->
@@ -982,7 +995,7 @@ tapped again.
 Involved: INVOICE-F16, BASE-F112
 
 ### INVOICE-F25 Download an invoice in PDF
-<!-- from WORKBOOK.md sha256:8079b60e9dbf -->
+<!-- from WORKBOOK.md sha256:05cc03e8f4a0 -->
 Status: done
 Actor: employee (their invoices), manager, administrator, owner and accountancy firm (everyone's), assistant
 Screen: Invoice detail
@@ -991,7 +1004,8 @@ Steps:
 2. A file called as the invoice is downloaded, for example "FACT-2026-000003.pdf"; if the number has a slash or another
    sign a file does not take, a dash goes in its place. In the installed app it stays in Downloads and a notice says
    where.
-3. It is the A4 that "Print / PDF" prints and it says the same: issuer, date and, if it has one, "Due date", "Bill to",
+3. It is the A4 that "Print / PDF" prints and it says the same: issuer, date and, the ones it has, "Due date", "Payment
+   method" and "IBAN", "Bill to",
    the lines with their discounts, the breakdown per rate with its surcharge, the totals, the withholding and "Amount
    due" if it carries one, what it rectifies and the notes. With VeriFactu, on top goes the record's QR, with "QR
    tributario:" and "VERI*FACTU", which can be scanned. The text can be selected and searched. A long invoice goes on
@@ -1007,10 +1021,10 @@ If it fails: a notice says "The PDF could not be downloaded" and why, and it can
 of an invoice that has one cannot be read, "Its VeriFactu record could not be read, and an invoice never prints without
 its QR."; if the server cannot make it, "The PDF cannot be made right now. Try again later.". Someone else's, for an
 employee, is not downloaded, through the API or with the assistant either: "Invoice not found.".
-Involved: INVOICE-F17, INVOICE-F18, INVOICE-F23, VERIFACTU-F19, BASE-F112
+Involved: INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, VERIFACTU-F19, BASE-F112
 
 ### INVOICE-F26 Send an invoice by email
-<!-- from WORKBOOK.md sha256:adc0599b2824 -->
+<!-- from WORKBOOK.md sha256:d06791a2d409 -->
 Status: done
 Actor: employee (their invoices), manager, administrator and owner (everyone's), assistant
 Screen: Invoice detail
@@ -1021,8 +1035,8 @@ Steps:
 3. Tap "Send". The window closes and the detail says "Sending to …" until it leaves; then it says "Sent to …" with the day
    and the time, with nothing else to do.
 4. The customer gets an email in the business's language (the invoice's, if it keeps one) with the number, the date, the
-   due date if it carries one and the total, or the "Amount due" if it carries a withholding, and with the invoice
-   attached as a PDF: the same file as "Download PDF", with the QR of its VeriFactu record.
+   due date, the payment method and the IBAN if it carries them, and the total, or the "Amount due" if it carries a
+   withholding, and with the invoice attached as a PDF: the same file as "Download PDF", with the QR of its VeriFactu record.
 5. ERPlora sends it (noreply@erplora.com) on the business's behalf. If the customer answers, their reply reaches the email
    of the owner's account.
 6. It can be sent again as many times as needed, to the same address or to another: the detail keeps each one, the last
@@ -1041,7 +1055,34 @@ here. If the owner's account has no email, it is not sent and it says so; a demo
 most 50 emails an hour, because every business shares ERPlora's sending mailbox; the next one is not sent and says "This
 business has sent all the emails it can send in an hour. Try again later.". Someone else's, for an employee, is not
 sent: "Invoice not found.". The accountancy firm sees the emails and sends none.
-Involved: INVOICE-F17, INVOICE-F25, CUSTOMER-F16, VERIFACTU-F19
+Involved: INVOICE-F17, INVOICE-F25, INVOICE-F27, CUSTOMER-F16, VERIFACTU-F19
+
+### INVOICE-F27 Set the business's payment details
+<!-- from WORKBOOK.md sha256:9d18ac0dba8c -->
+Status: done
+Actor: owner, administrator, assistant
+Screen: Issuer, New manual invoice
+Steps:
+1. Open **Invoicing → Issuer** and scroll down to "Payment details".
+2. Type the "Payment method", a short text the customer reads ("Bank transfer", "Bizum to 600 000 000"), and the "IBAN"
+   of the account you are paid into. Both are optional: you can set one, both or neither.
+3. Tap its "Save": "Payment details saved." shows. The IBAN is kept without spaces and in capitals, and shown in groups
+   of four, also on the invoice ("ES91 2100 0418 4502 0005 1332").
+4. From now on, every "New manual invoice" comes with them in its "Payment method" and its "IBAN", and in each one they
+   can be changed or emptied. The invoices already issued do not change.
+5. It can also be asked of the assistant ("our invoices are paid by bank transfer to ES91 2100 0418 4502 0005 1332"): its
+   card shows what it is going to save and, on confirming, it is saved as with "Save". An empty one removes the detail;
+   what is not said stays as it was.
+In: what the person types.
+Out: the business's payment details, which every invoice made by hand copies from now on; announces
+`invoice.issuer.updated`, and the screen updates by itself, also on the other devices. The invoices of a POS sale, which
+are already paid, the tickets of the charge and the invoices erplora.com issues do not carry them. They are not declared
+in VeriFactu.
+If it fails: an IBAN that is not valid (a country that does not exist, a length that is not its country's or check
+digits that do not add up) shows under its field, "That IBAN is not valid.", and nothing is saved; the reason goes as
+soon as that field is changed. Whoever cannot set up the issuer does not see the tab, and through the API or the
+assistant is told they lack the permission.
+Involved: INVOICE-F03, INVOICE-F18, INVOICE-F21, INVOICE-F25, INVOICE-F26
 
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:8fb8b9e9c251 -->
@@ -1060,7 +1101,7 @@ not a person, reach all the ones their permission opens. The numbering (its gaps
 whole series'.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:a870c57de80f -->
+<!-- from WORKBOOK.md sha256:db3a3cf358dc -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -1081,7 +1122,7 @@ whole series'.
 | Whether the year's numbering is ready | view | F14 | `invoice.numbering.status` |
 | The gaps of the numbering | view | F15 | `invoice.numbering.gaps` |
 | The book of numbers given | view | F15 | `invoice.numbering.allocations` |
-| The issuer | view | F21 | `invoice.issuer.get` |
+| The issuer and the payment details | view | F21, F27 | `invoice.issuer.get` |
 | How an ERPlora invoice is going (by the SaaS's `id`) | only the system | F23 | `invoice.invoice.platform_status` |
 | The A4 of an ERPlora invoice, in its language | only the system | F23 | `invoice.invoice.platform_document` |
 | Whether the platform hub can issue now (in production, only with real filing with the AEAT open) | only the system | F23 | `invoice.invoice.platform_health` |
@@ -1089,11 +1130,11 @@ whole series'.
 All of them but the Excel and the PDF can be followed live.
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:0bcf1ecf524d -->
+<!-- from WORKBOOK.md sha256:279367c031c5 -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
-| Issues an invoice by hand, with its date and, if wanted, its due date and its IRPF withholding | issue | F03 | `invoice.invoice.create` |
+| Issues an invoice by hand, with its date and, if wanted, its due date, its payment details and its IRPF withholding | issue | F03 | `invoice.invoice.create` |
 | Issues the invoice of a charged sale (also the reaction to its charge) | issue | F01, F02, F06 | `invoice.invoice.create_from_sale` |
 | Replaces a ticket by a full invoice | issue | F04, F05 | `invoice.invoice.substitute` |
 | Issues, with the ticket's code and the customer's details, the full invoice that replaces it, and answers it with its VeriFactu QR | the public page | F04 | `invoice.public.substitute` |
@@ -1104,6 +1145,7 @@ All of them but the Excel and the PDF can be followed live.
 | Creates a series | keep the series | F12 | `invoice.series.create` |
 | Changes a series | keep the series | F13 | `invoice.series.update` |
 | Saves the issuer | set up the issuer | F21 | `invoice.issuer.update` |
+| Saves the payment details (only what is sent) | set up the issuer | F27 | `invoice.payment_details.update` |
 | Sends the A4 page of an invoice to the Printing queue (with no printer to take it, it fails and says why) | view | F18 | `invoice.invoice.print` |
 | Emails an invoice with its PDF (once per request key) | issue | F26 | `invoice.email.send` |
 | Takes an email to send it, keeps how it ended and, every five minutes, hands over again the ones nobody took and tells as not confirmed the ones that stopped half-way | system only | F26 | `invoice.email.claim`, `invoice.email.record`, `invoice.email.resume` |
@@ -1111,7 +1153,7 @@ All of them but the Excel and the PDF can be followed live.
 | Issues an ERPlora invoice with its VeriFactu record | only the system | F23 | `invoice.invoice.issue_platform` |
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:68bc605887e7 -->
+<!-- from WORKBOOK.md sha256:656736d15957 -->
 
 | Notice | When | What it carries | Service |
 |---|---|---|---|
@@ -1120,7 +1162,7 @@ All of them but the Excel and the PDF can be followed live.
 | Invoice paid | Mark as paid | `invoice_id`, `number`, `paid_at` | `invoice.invoice.paid` |
 | New series | Create a series | `id`, `code`, `year` | `invoice.series.created` |
 | Series changed | Change a series | `id`, `code`, `year`, `fields` | `invoice.series.updated` |
-| Issuer changed | Save or receive the issuer | `source` | `invoice.issuer.updated` |
+| Issuer changed | Save or receive the issuer, or save the payment details | `source` | `invoice.issuer.updated` |
 | Email asked for, sent or not sent | Asking to email an invoice, the mail server taking it or it not leaving | `id` (of the email), `invoice_id`, `number`; never the address | `invoice.email.requested`, `invoice.email.sent`, `invoice.email.failed` |
 
 Contract of the source with Sales: `source.type` is the document's `source_type` (`sale`, `manual`,
@@ -1193,7 +1235,7 @@ notice delivery hands it these notices afterwards and, if that one stayed "pendi
 | Platform (Home) | The steps "Your business details" (F21) and "Your invoice numbering" (F14) of "Finish setting up your business" | `invoice.issuer.get`, `invoice.numbering.status` |
 
 ### Who can do what
-<!-- from WORKBOOK.md sha256:5e4b09781db1 -->
+<!-- from WORKBOOK.md sha256:5749187fb34e -->
 
 | Permission | Owner | Administrator | Manager | Employee | Service |
 |---|---|---|---|---|---|
@@ -1203,7 +1245,7 @@ notice delivery hands it these notices afterwards and, if that one stayed "pendi
 | Issue by hand, invoice a sale, replace a ticket, mark as paid, email an invoice | yes | yes | yes | yes | `invoice.add_invoice` |
 | Rectify (by hand, by refund and by void) | yes | yes | yes | no | `invoice.rectify_invoice` |
 | Create and change series | yes | yes | yes | no | `invoice.manage_series` |
-| Set up the issuer | yes | yes | no | no | `invoice.manage_issuer` |
+| Set up the issuer and the payment details | yes | yes | no | no | `invoice.manage_issuer` |
 | Ask for the full invoice of a ticket with its code (the public page, without a session) | yes | yes | no | no | `invoice.public` |
 
 The roles arrive from the SaaS with a prefix (`hub_owner`, `hub_admin`, `hub_manager`, `hub_employee`).

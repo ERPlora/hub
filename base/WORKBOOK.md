@@ -3057,7 +3057,10 @@ Pasos:
      elegido y el plato del menú en que va («Platos: Ensalada mixta · Primeros, Lubina a la plancha · Segundos»), una línea de una venta con su nota, su
      sección o su nombre, una forma de pago por su nombre y su referencia, y los botones de una plantilla de WhatsApp
      por su tipo, como lo llama su ficha, y lo que dicen («Botones: Respuesta rápida · Sí, Llamada · Llamar ·
-     +34910000000»); los campos
+     +34910000000»); una lista cuyas líneas llevan sus propios ajustes, cada línea con las palabras de la pantalla de
+     su app: las sugerencias de propina de cada forma de pago, como Propinas › Ajustes («Tarjeta: 5 %, 10 %, 2,00 €»),
+     y los pasos de una automatización que se crea o se cambia, como su editor («Pasos: Total mayor o igual que 10000,
+     Crear una tarea»); los campos
      personalizados de una ficha, cada uno por su nombre y su valor como lo enseña la ficha: un sí o un no en el idioma
      de la persona, una fecha como se escribe en él y un campo que se vacía, con una raya («Campos personalizados:
      Preferencia de mesa · Terraza, VIP · Sí»; «VIP · —»); los días especiales que se cargan de golpe, por su fecha y

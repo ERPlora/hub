@@ -63,10 +63,12 @@ ERPlora does not invent flows: it adopts the ones the market has already proven 
   and Ágora's blog ([should we declare tips?](https://www.agorapos.com/blog/debemos-declarar-las-propinas/)).
 
 ## Before you start
-<!-- from WORKBOOK.md sha256:30c7d764fa51 -->
+<!-- from WORKBOOK.md sha256:6c27eae2ad7f -->
 
 - **Sales & POS**, **Cash register** and **Staff** are turned on with Tips: the tip goes with its sale, the cash one
   goes into the cash register and it belongs to a person of the team.
+- **Time clock**: declaring the shift's tips and sharing them out come from the clocked working days (TIP-F07 to
+  TIP-F10); turn it on if the business shares out its tips.
 - **Settings**: by default, tips are **off** (as in Square, SumUp, Revo or Odoo). They are turned on in
   **Tips → Settings** (TIP-F01).
 - **Who serves**: the tip belongs to the person of the check's "Served by" chip (SALE-F16); with "Me", to whoever
@@ -106,8 +108,8 @@ distributed). At the top, "Declare shift tips" (TIP-F07). Empty: "No tips yet.";
 "Loading tips…".
 
 ### Distribution
-<!-- from WORKBOOK.md sha256:dfe9877e73a2 -->
-The distribution rules (TIP-F08, TIP-F09), one card per rule, with "Preview" (TIP-F10) and, below, the
+<!-- from WORKBOOK.md sha256:6e40d138269f -->
+The distribution rules (TIP-F08, TIP-F09), one card per rule, and "Preview" (TIP-F10); below, the
 days and services to approve with "Approve" (TIP-F11) and the approved ones with "Pay" (TIP-F12). Without rules:
 "No distribution: each tip belongs to whoever served.".
 
@@ -144,7 +146,7 @@ an amount), which one comes marked, "Allow other amount" and "Save".
 | No permission | What they cannot do does not show; if they get there another way, "You do not have permission". |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:333216e9f247 -->
+<!-- from WORKBOOK.md sha256:8e91dfd31751 -->
 
 | ID | Flow | Vertical | Status |
 |---|---|---|---|
@@ -154,17 +156,17 @@ an amount), which one comes marked, "Allow other amount" and "Save".
 | TIP-F04 | Record a cash tip | common | partial — "Keep the change" at the Charge is missing |
 | TIP-F05 | Put a tip with no ticket into the pool | restaurant | done |
 | TIP-F06 | Adjust or void a tip | common | done |
-| TIP-F07 | Declare the cash tips when closing the shift | restaurant | not done |
-| TIP-F08 | Define the distribution | restaurant | not done |
-| TIP-F09 | Share with another role (tip-out) | restaurant | not done |
-| TIP-F10 | See the distribution preview | restaurant | not done |
+| TIP-F07 | Declare the shift's cash tips | restaurant | partial — its button on the Tips screen is missing |
+| TIP-F08 | Define the distribution | restaurant | partial — the Distribution screen is missing |
+| TIP-F09 | Share with another role (tip-out) | restaurant | partial — the Distribution screen is missing |
+| TIP-F10 | See the distribution preview | restaurant | partial — the Distribution screen is missing |
 | TIP-F11 | Approve the distribution of a day or service | restaurant | not done |
 | TIP-F12 | Pay out the tips | common | not done |
 | TIP-F13 | See the report by person and by shift | common | done |
 | TIP-F14 | See my tips | common | done |
 
 ### TIP-F01 Set up tips
-<!-- from WORKBOOK.md sha256:e0bb3bb29476 -->
+<!-- from WORKBOOK.md sha256:ee977c85e426 -->
 Status: done
 Vertical: common
 Actor: owner, administrator, assistant
@@ -176,7 +178,8 @@ Steps:
 3. Choose which one comes marked when the charge opens (by default, "No tip") and whether "Other amount" is allowed.
 4. Press "Save". "Settings saved." shows.
 5. Asked of the assistant, its card says the one that comes chosen as this screen does ("Chosen suggestion:
-   Suggestion 1", "No tip"), never its position.
+   Suggestion 1", "No tip"), never its position, and each payment method that changes by its name and its three
+   suggestions ("Card: 5%, 10%, €2.00"), never how many payment methods change.
 In: the payment methods of Sales.
 Out: the settings; the next charge already uses them. The percentage is worked out on the check's total before
 discounts, as in Toast, and rounded to the currency's unit.
@@ -292,73 +295,85 @@ If it fails: with no reason, "Write the reason."; a tip already voided does not 
 longer changes.".
 Involved: SALE-F30, SALE-F31, CASH_REGISTER-F18
 
-### TIP-F07 Declare the cash tips when closing the shift
-<!-- from WORKBOOK.md sha256:425c3afc39c5 -->
-Status: not done — it comes with the distribution (hub#1501)
+### TIP-F07 Declare the shift's cash tips
+<!-- from WORKBOOK.md sha256:d182cf5b795b -->
+Status: partial — it is declared through the API and the assistant; "Declare shift tips" on the Tips screen is missing
+(hub#1501)
 Vertical: restaurant
-Actor: employee
+Actor: employee, assistant
 Screen: Tips
 Steps:
 1. Before clocking out, in **Tips** press "Declare shift tips".
-2. Write the cash tips you received in hand (those that did not go through the POS) and what you gave to other
-   roles, and press "Declare".
-3. If what is declared falls below the minimum percentage of your cash sales that the business sets, a
-   warning shows, which does not stop you from declaring.
-In: the clocked working day (ATTENDANCE-F01) and that person's cash sales in the shift.
-Out: the shift's declaration (announces: `tip.declaration.added`); it counts in the report and in the
-distribution, but does not go into the cash register: that money did not go through the drawer.
-If it fails: without a clocked working day that day, "You have no clocked working day today."; a negative amount
-is said below its field.
-Involved: ATTENDANCE-F01
+2. Write the cash tips you received in hand (those that did not go through the POS) and press "Declare".
+3. If you make a mistake, declare again in the same working day: what you declared last is what counts.
+In: your working day of today in Time clock (ATTENDANCE-F01).
+Out: what is declared in that working day (announces: `tip.declaration.added`); it goes into the day's distribution
+(TIP-F10), but not into the cash register: that money did not go through the drawer.
+If it fails: without a clocked working day today, "You have no clocked working day today."; with Time clock off,
+"Time clock is not on: the distribution comes from the clocked working days."; without a linked Staff record, the
+warning of TIP-F14; a negative amount is said below its field.
+Involved: ATTENDANCE-F01, TIP-F10
 
 ### TIP-F08 Define the distribution
-<!-- from WORKBOOK.md sha256:c676d1d01895 -->
-Status: not done — it comes with the distribution (hub#1501)
+<!-- from WORKBOOK.md sha256:0820ff148f6f -->
+Status: partial — rules are created, changed and deleted through the API and the assistant; the Distribution screen is
+missing (hub#1501)
 Vertical: restaurant
-Actor: manager, administrator
+Actor: manager, administrator, assistant
 Screen: Distribution
 Steps:
-1. In **Tips → Distribution**, press **+** "New rule".
-2. Choose the roles that contribute and those that receive (the Staff roles), which part of each source goes into
-   the pool (card, cash, pool), how it is shared among roles (points or %) and among people (by clocked hours or
-   in equal parts), and how often: day, service (lunch, dinner) or ticket.
-3. Press "Save".
-In: the Staff roles (STAFF-F04) and the clock-ins (ATTENDANCE-F01).
-Out: the rule (announces: `tip.rule.created`, `tip.rule.updated`, `tip.rule.deleted`); it applies from that
-moment on, never backwards.
-If it fails: a rule whose percentages do not add up to 100, "The percentages have to add up to 100."; a role that
-contributes and receives at the same time in the same rule, "A role cannot contribute and receive in the same
-rule.".
-Involved: STAFF-F04, ATTENDANCE-F01
+1. In **Tips → Distribution**, press **+** "New rule" and give it a name ("Floor pool").
+2. Choose the roles of the pool (the Staff roles) and the points of each one: waiter 1, bar 1, kitchen 0.5. Into the
+   pool go all the day's tips of the people of those roles, what they declared (TIP-F07) and the tips of the pool with
+   no ticket and unassigned (TIP-F05).
+3. Choose how it is shared among the people who clocked in that day: "By clocked hours" (their points times their
+   hours) or "In equal parts" (their points).
+4. Press "Save".
+In: the Staff roles (STAFF-F04).
+Out: the rule (announces: `tip.rule.created`, `tip.rule.updated`, `tip.rule.deleted`), which counts in the preview
+(TIP-F10). A role with 0 points puts its tips into the pool and receives nothing. With several rules with a pool, the
+tips of the pool with no ticket and the unassigned ones are shared in equal parts among them.
+If it fails: a role already in a pool (of another rule or twice in this one), "That role is already in a pool."; a pool without any
+role with points, "Some role of the pool has to have points."; a rule with no roles and no tip-out, "Choose the roles
+of the pool or add a tip-out to another role."; a name another rule already has, "There is already a rule with that
+name."; a retired or missing role, the Staff warning.
+Involved: STAFF-F04, TIP-F05, TIP-F10
 
 ### TIP-F09 Share with another role (tip-out)
-<!-- from WORKBOOK.md sha256:9169caa3339f -->
-Status: not done — it comes with the distribution (hub#1501)
+<!-- from WORKBOOK.md sha256:943cdef48bad -->
+Status: partial — through the API and the assistant; the Distribution screen is missing (hub#1501)
 Vertical: restaurant
-Actor: manager, administrator
+Actor: manager, administrator, assistant
 Screen: Distribution
 Steps:
 1. In a rule, press "Add a tip-out to another role".
-2. Choose the role that gives (waiter), the one that receives (kitchen or bar) and what it gives: a % of its sales
-   or of its tips. Press "Save".
-In: the sales and the tips of each person of the role that gives.
-Out: the rule with its tip-out to another role, which goes into the preview and into the day's distribution.
-If it fails: a % over 100 or a negative one is said below its field.
+2. Choose the role that gives (waiter), the one that receives (kitchen or bar) and what it gives: a % of its day's
+   sales, without VAT, or of its day's tips. Press "Save".
+In: the day's charged sales and tips of each person of the role that gives.
+Out: the rule with its tip-out to another role. Each person of the role that gives hands over their part before the
+pool, never more than the tips they have that day, and their part is shared among the people of the receiving role
+who clocked in that day, as the rule says (by hours or in equal parts). With nobody of that role clocked in that day,
+nothing is given.
+If it fails: a % over 100, zero or negative is said below its field; the same role giving and receiving, "A role
+cannot give and receive in the same tip-out.".
 Involved: TIP-F08
 
 ### TIP-F10 See the distribution preview
-<!-- from WORKBOOK.md sha256:655362e814b7 -->
-Status: not done — it comes with the distribution (hub#1501)
+<!-- from WORKBOOK.md sha256:ca2cf2f1a635 -->
+Status: partial — through the API and the assistant; the Distribution screen is missing (hub#1501)
 Vertical: restaurant
-Actor: manager, administrator
+Actor: manager, administrator, assistant
 Screen: Distribution
 Steps:
-1. In a rule, press "Preview" and choose a recent day.
-2. It shows, per person, what they contributed and what they would receive with that rule, without saving anything.
-In: the rule and the day's tips, sales and clock-ins.
-Out: nothing; it shows.
-If it fails: a day with no tips, "That day has no tips.".
-Involved: TIP-F08
+1. In **Distribution**, press "Preview" and choose a day (today by default).
+2. It shows, per person, their tips and what they declared that day, what they contribute, what they receive and what
+   they are left with under the current rules, without saving anything; and what stays unassigned.
+In: the rules, and the day's tips, declarations, sales and clocked working days.
+Out: nothing; it shows. Without rules, each tip belongs to whoever served and the pool's tips with no ticket stay
+unassigned.
+If it fails: a day with no tips nor anything declared, "That day has no tips."; with rules and Time clock off, "Time
+clock is not on: the distribution comes from the clocked working days.".
+Involved: TIP-F08, TIP-F09, ATTENDANCE-F01
 
 ### TIP-F11 Approve the distribution of a day or service
 <!-- from WORKBOOK.md sha256:a1f386db8fca -->
@@ -447,7 +462,7 @@ rules and the same permissions. A tip is named by its sale ("the tip of 20261114
 name.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:088e4d3cae8c -->
+<!-- from WORKBOOK.md sha256:7c45af49c684 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -456,6 +471,7 @@ name.
 | The tips, with search, filters and pages | view tips | F03–F06 | `tip.tip.list` |
 | One tip, by its id or by its sale's number (the active one) | view tips | F06 | `tip.tip.get` |
 | The distribution rules | manage | F08, F09 | `tip.policy.get` |
+| A distribution rule, by its id or its name | manage | F08, F09 | `tip.rule.get` |
 | The distribution preview of a day | manage | F10 | `tip.policy.preview` |
 | The report of a period, by person or by shift | manage | F13 | `tip.report.get` |
 | The own tips of whoever asks, of today and of the week | view tips | F14 | `tip.report.mine` |
@@ -478,14 +494,14 @@ name.
 confirming.
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:046ef8541eff -->
+<!-- from WORKBOOK.md sha256:37916a2cdef4 -->
 
 | Notice | When | What it carries | Service |
 |---|---|---|---|
 | Settings saved | Saving the settings | What changed | `tip.settings.updated` |
 | Tip recorded | Recording it | The sale, the person, the payment method and the amount | `tip.tip.added` |
 | Tip adjusted or voided | Adjusting or voiding it | What it was, what it is now and the reason | `tip.tip.adjusted`, `tip.tip.voided` |
-| Tips declared | Declaring | The person, the shift and the amounts | `tip.declaration.added` |
+| Tips declared | Declaring | The person, the working day, the day and the amount | `tip.declaration.added` |
 | Rule created, changed or deleted | Changing the distribution | The rule | `tip.rule.created`, `tip.rule.updated`, `tip.rule.deleted` |
 | Distribution approved or reopened | Approving or reopening | The day or service and each person's share | `tip.pool.settled`, `tip.pool.reopened` |
 | Tips paid out | Paying | The person, the amount and the way | `tip.payout.paid` |
@@ -498,16 +514,16 @@ confirming.
   shift refreshes by itself, and the distribution screen when it arrives.
 
 ### What it needs from other apps
-<!-- from WORKBOOK.md sha256:6b374bf5e602 -->
+<!-- from WORKBOOK.md sha256:ad6c2d98d13b -->
 
 - **Sales & POS** (requirement): the tip's sale, who served and its payment methods; the **Charge** sheet paints
   the "Tip" step because Tips declares it (SALE-F39), without Sales knowing about tips.
 - **Cash register** (requirement): records in the open session what comes in and goes out in tips
   (`cash_register.movement.add`, CASH_REGISTER-F18).
 - **Staff** (requirement): the people and their role, to know whose each tip is and to share out by role.
-- **Time clock**: the clocked working days, for the report by shift, which reads them if Time clock is on (if not,
-  it says so), and the clocked hours, for the distribution by hours; it is turned on with Tips when the distribution
-  arrives.
+- **Time clock** (no requirement): the clocked working days, for the report by shift, the shift's declaration and the
+  distribution (who clocked in that day and their hours). They are read if Time clock is on; if not, the report by
+  shift says so and the declaration and the distribution with rules warn that it is not on.
 
 ### Who can do what
 <!-- from WORKBOOK.md sha256:307405264216 -->

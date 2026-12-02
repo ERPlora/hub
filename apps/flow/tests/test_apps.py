@@ -8,6 +8,7 @@ from django.utils import translation
 from live.meta import Category, LiveAppConfig, Nav, module_configs, permissions_for_role
 from live.operations import INTERNAL, registry
 
+from apps.flow import assistant_card
 from base import assistant
 from base.queries import app_help
 from base.tenancy.tests.business import HUB_DB
@@ -205,6 +206,8 @@ def test_the_scheduled_tasks_run_as_the_platform_two_every_minute_and_the_prune_
 #: The writes whose card says in words, not by the codes of its definition, when the automation starts and, for a
 #: draft or a new one, its steps (hub#2300).
 SAID_IN_WORDS = {"flow.draft.propose", "flow.flow.create", "flow.flow.update"}
+#: The writes whose card says each step they send as the editor does (``ai={"items": …}``).
+STEPS_SAID = {"flow.flow.create", "flow.flow.update"}
 #: The writes whose calls are checked before the assistant's card: a key told in the chat is never written in a step.
 CHECKED_FIRST = {"flow.flow.create", "flow.flow.update"}
 #: The write whose card says what it will do (its ``preview``) and that does what its name does not say (``does``):
@@ -228,6 +231,9 @@ def declared_for_the_assistant(name: str, op) -> set[str]:
         expected |= {"asks"}
     if name in SAID_IN_WORDS:
         expected |= {"summary"}
+    if name in STEPS_SAID:
+        expected |= {"items"}
+        assert op.ai["items"] == {"steps": assistant_card.steps}, name
     if name in CHECKED_FIRST:
         expected |= {"check"}
         assert op.ai["check"] == "flow.flow.check", name

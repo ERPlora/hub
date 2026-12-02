@@ -20,6 +20,7 @@ from apps.invoice.schemas.invoices import InvoiceCreateIn, InvoiceOut
 from apps.invoice.services.issuer import _configured_issuer, _issuer_copy
 from apps.invoice.services.issuing import GENERAL_REGIME, _issue, _line_values
 from apps.invoice.services.numbering import SERIES_NOT_FOUND, series_of_year
+from apps.invoice.services.payment_details import payment_of
 from apps.invoice.services.recipient import _chosen_card, _recipient
 from apps.invoice.services.writes import _detail, _today
 from apps.invoice.withholding import columns
@@ -255,6 +256,7 @@ def create(ctx: OperationContext, data: InvoiceCreateIn) -> dict:
         issue_date=issue_date,
         operation_date=issue_date,
         due_date=data.due_date,
+        **payment_of(data, issuer),
         **columns(closed.base, data.withholding_rate),
         source_type=Invoice.Source.MANUAL,
         currency=base_operations.business_currency(ctx.scope),

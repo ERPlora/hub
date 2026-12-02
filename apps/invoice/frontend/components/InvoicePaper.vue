@@ -2,7 +2,8 @@
 // The A4 paper of an invoice (INVOICE-F18), what «Print / PDF» prints: the old `<ok-invoice>` sheet, the
 // same layout as the server's `templates/invoice/invoice.html` (the Printing app's and a PDF's). The issuer
 // and the document block on top (the title by kind — invoice, simplified invoice, rectifying invoice —,
-// «Copy» on a reprint, number, date and, when it differs, the operation date), «Bill to» (a ticket without
+// «Copy» on a reprint, number, date and, when it differs, the operation date; the due date and how it is paid, the ones it
+// says), «Bill to» (a ticket without
 // recipient has none), the lines with their price without VAT, their discount apart and their rate, the breakdown with its bases, the totals and the
 // note of what it rectifies — in the page's language. Every figure is the server's. With its VeriFactu record
 // (VERIFACTU-F19), the record's QR on top, as on the server's paper, with the AEAT's own Spanish words («QR
@@ -134,6 +135,20 @@ const note = computed(() => documentNote(props.invoice, t));
               class="invoice-paper__v"
               data-testid="invoice-paper-due-date"
             >{{ formatDate(invoice.due_date, locale) }}</span>
+          </template>
+          <template v-if="invoice.payment_method">
+            <span class="invoice-paper__k">{{ $t('invoice.payment.method') }}</span>
+            <span
+              class="invoice-paper__v"
+              data-testid="invoice-paper-payment-method"
+            >{{ invoice.payment_method }}</span>
+          </template>
+          <template v-if="invoice.payment_iban">
+            <span class="invoice-paper__k">{{ $t('invoice.payment.iban') }}</span>
+            <span
+              class="invoice-paper__v"
+              data-testid="invoice-paper-payment-iban"
+            >{{ invoice.payment_iban }}</span>
           </template>
         </div>
       </div>

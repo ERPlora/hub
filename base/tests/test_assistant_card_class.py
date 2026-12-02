@@ -438,3 +438,93 @@ def starts_with_one_of_its_kind(op: Operation) -> bool:
 @HUB_DB
 def test_the_card_of_a_new_record_never_starts_with_another_of_its_kind():
     assert [op.name for op in writes() if starts_with_one_of_its_kind(op)] == []
+
+
+# ── A list of objects, by who says its items ─────────────────────────────────────────────────────────────────────────
+
+
+def _branches(prop: dict, defs: dict) -> list[dict]:
+    prop = shared.resolved(prop, defs)
+    union = [shared.resolved(branch, defs) for branch in (*prop.get("anyOf", []), *prop.get("oneOf", []))]
+    return [branch for branch in union if branch.get("type") != "null"] or [prop]
+
+
+#: The marks of a datum of a line the card says in words by itself (``live.assistant``): a record, a name a person said
+#: of one, the person's own words. A value of a closed list, a moment and an amount are said by their schemas.
+SAID_BY_THEIR_MARK = ("refers", "name_of", "own_words")
+
+
+def in_words(prop: dict, defs: dict) -> bool:
+    """Whether the card says a datum of a line in words by itself, as ``live.assistant`` says a line: a record (by its
+    id or the words the write finds it by), a name or the words a person said, a moment, a value of a closed list or an
+    amount; or leaves it out (an attempt key). A text as sent may be a code nobody names: the card counts its list."""
+    return all(
+        any(mark in branch for mark in SAID_BY_THEIR_MARK)
+        or "enum" in branch
+        or "const" in branch
+        or shared.is_money(branch)
+        or branch.get("format") in ("uuid", *MOMENT_SAMPLES)
+        or branch.get("attempt_key") is True
+        for branch in _branches(prop, defs)
+    )
+
+
+def is_figure(prop: dict, defs: dict) -> bool:
+    return all(branch.get("type") in ("integer", "number") for branch in _branches(prop, defs))
+
+
+def said_line(line: dict, defs: dict) -> bool:
+    """Whether the card says a line of a list by itself: every datum in words or a figure beside them, one at least in
+    words («Vino tinto · 6»); never a line with a yes or no, a list, an object or a text as sent, nor only figures."""
+    data = list(line["properties"].values())
+    words = [prop for prop in data if in_words(prop, defs)]
+    return bool(words) and all(in_words(prop, defs) or is_figure(prop, defs) for prop in data)
+
+
+def lists_of_objects_said_by_nobody(op: Operation) -> list[str]:
+    """The lists of ``op`` whose items are objects the card cannot say by itself (``said_line``: a step with its
+    settings, a payment method with its suggestions, a tier of two figures) and whose write names nobody who says them
+    (``ai={"items": {"<datum>": …}}``, ``base.assistant.card_items``)."""
+    props, defs = schema_of(op)
+    sayers = (op.ai.get("items") if isinstance(op.ai, dict) else None) or {}
+    found = []
+    for name, prop in props.items():
+        lists = [branch for branch in _branches(prop, defs) if branch.get("type") == "array"]
+        lines = [line for listed in lists for line in _branches(listed.get("items") or {}, defs) if "properties" in line]
+        if lines and not callable(sayers.get(name)) and not all(said_line(line, defs) for line in lines):
+            found.append(f"{op.name}:{name}")
+    return found
+
+
+_ROWS = "said by its card's summary: each row by the name it gives (base.assistant.file_rows)"
+_LINES = "counted until Sales says a line with an invitation, its modifiers or the dishes of its menu"
+
+#: The lists of objects whose write names nobody who says their items: each said by its card's own summary, or counted
+#: until its app says them. A new one fails here, never in front of a person.
+SAID_BY_NOBODY = {
+    "customer.customer.import:rows": _ROWS,
+    "inventory.category.bulk_create:rows": _ROWS,
+    "inventory.product.bulk_create:rows": _ROWS,
+    "service.service.bulk_create:services": _ROWS,
+    "staff.member.bulk_create:members": _ROWS,
+    "schedule.special_day.bulk_create:special_days": "said by its card's summary: each day, its name and its hours",
+    "staff.schedule.create:days": "said by its card's summary: each run of days with its hours",
+    "staff.schedule.update:days": "said by its card's summary: each run of days with its hours",
+    "pricing.rule.create:tiers": "counted until Pricing says a tier: from how many, and how much off",
+    "pricing.rule.update:tiers": "counted until Pricing says a tier: from how many, and how much off",
+    "tax.rule.bulk_create:rules": "counted until Taxes names a region, a regime and an exemption, codes as sent",
+    "sale.order.add_combo_line:choices": _LINES,
+    **{
+        f"{write}:{lines}": _LINES
+        for write in ("sale.order.open", "sale.sale.complete", "sale.sale.complete_over_limit")
+        for lines in ("lines", "open_lines", "service_lines", "combo_lines")
+    },
+}
+
+
+@HUB_DB
+def test_every_list_of_objects_a_write_sends_has_who_says_its_items():
+    """Tips' suggestions by payment method reached the card as «Métodos: 1 elemento», an automation's steps as «Pasos: 5
+    elementos»: a list whose items carry their own settings is said by its app, in the words of its screen."""
+    found = [found for op in writes() for found in lists_of_objects_said_by_nobody(op)]
+    assert sorted(found) == sorted(SAID_BY_NOBODY)

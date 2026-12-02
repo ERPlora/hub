@@ -32,12 +32,13 @@ peluquería: no hay nada propio de un vertical.
 - El **responsable**, además, ve las facturas de todos, las descarga en Excel, rectifica y lleva las series de
   numeración.
 - El **propietario** y el **administrador**, además, configuran el **emisor** (la identidad fiscal del
-  negocio que sale en cada factura).
+  negocio que sale en cada factura) y los **datos de cobro** (cómo se paga una factura hecha a mano).
 - La **gestoría** ve las facturas de todos y las descarga, en Excel o una a una en PDF, sin emitir ni cambiar nada.
 - El **sistema**, sin nadie delante, factura cada cobro y rectifica cada devolución y cada anulación.
 
-No cobra ni devuelve dinero (eso es Ventas), no envía nada a la AEAT ni calcula la huella (eso es
-VeriFactu) y no guarda la forma de pago.
+No cobra ni devuelve dinero (eso es Ventas) ni envía nada a la AEAT ni calcula la huella (eso es
+VeriFactu). De una venta no guarda la forma de pago, que vive en Ventas; una factura hecha a mano dice cómo pagarla con
+los datos de cobro del negocio.
 
 ## Referencia adoptada
 
@@ -131,7 +132,7 @@ etiqueta de estado y los botones de solo icono «Imprimir / PDF», «Descargar P
 quien emite facturas; cada uno dice su nombre al pasar el ratón) y «← Volver». Si el último correo no salió, el aviso «La factura no se ha enviado por correo» y por qué. Si es una factura completa o una
 rectificativa de una factura completa sin NIF del cliente, el aviso «Esta factura no tiene el NIF del
 cliente: la impresora de tiques no puede sacarla como factura completa.». Debajo, «Tipo», «Serie»,
-«Fecha de emisión», «Fecha de operación» (si es otra), «Vencimiento» (si lo tiene), «Cliente», «NIF cliente», «Dirección», «Emisor»,
+«Fecha de emisión», «Fecha de operación» (si es otra), «Vencimiento», «Forma de pago» e «IBAN» (los que tenga), «Cliente», «NIF cliente», «Dirección», «Emisor»,
 «Origen» («Venta del TPV», «Alta manual», «Sustituye a una factura simplificada», «Rectificación»,
 «Devolución de la venta», «Anulación de la venta»), «Venta» (su número), «Rectifica a» (el número de la
 original, que la abre), «Sustituye a» / «Sustituida por» (enlaces), «Rectificativas» (las que la
@@ -189,7 +190,8 @@ del servidor, «No se pudo cargar el tique. Inténtalo de nuevo.».
 Ventana con la «Serie» (cada serie que emite F1 o F2, una vez, mientras la fila de su último año esté activa; de
 entrada, la predeterminada del año o FACT),
 la «Fecha» (hoy de entrada; el calendario no deja elegir un día posterior), el «Vencimiento» (vacío de entrada; no
-antes que la fecha), el buscador de clientes de Clientes, «Cliente», «NIF cliente», «Dirección», «País», «Notas» y las
+antes que la fecha), la «Forma de pago» y el «IBAN» (de entrada, los datos de cobro del negocio; se cambian o se vacían),
+el buscador de clientes de Clientes, «Cliente», «NIF cliente», «Dirección», «País», «Notas» y las
 líneas: «Descripción», «Cant.» (1 de entrada; admite decimales), «Precio» (sin impuesto, en la moneda del negocio y con sus decimales; su símbolo o su código alrededor de la
 cifra no cuentan, como en 12,50 zł) y el
 tipo, con el nombre del impuesto del territorio fiscal del negocio: «IVA %» (21 de entrada), «IGIC %» en
@@ -219,8 +221,8 @@ Error: «No se pudieron cargar las series» con «Reintentar».
 
 ### Emisor
 Los datos fiscales de tu negocio que salen en cada factura: razón social, NIF y domicilio completo, y si está
-inscrito en el ROI. Sin ellos no se emite ningún tique ni factura. Solo el propietario y el administrador ven esta pestaña y
-los cambian.
+inscrito en el ROI. Sin ellos no se emite ningún tique ni factura. Debajo, los datos de cobro: cómo te paga un cliente
+una factura hecha a mano. Solo el propietario y el administrador ven esta pestaña y los cambian.
 
 #### Detalle
 Menú **Facturación → Emisor**. «Razón social», «NIF», «Domicilio», «Código postal», «Ciudad»,
@@ -229,6 +231,10 @@ Menú **Facturación → Emisor**. «Razón social», «NIF», «Domicilio», «
 prefijo.» debajo; y «Guardar». Arriba, si aún no está completo, «Sin el emisor no se puede emitir
 ninguna factura.»; si lo mandó la cuenta de ERPlora, «Datos recibidos de tu cuenta de ERPlora el
 {fecha}.». Solo lo cambian el propietario y el administrador; el resto lo ve sin poder editar.
+
+Debajo, «Datos de cobro», con «Cómo te paga un cliente una factura hecha a mano. Cada factura nueva los trae puestos y en
+ella se pueden cambiar o quitar.», la «Forma de pago» (un texto corto, como «Transferencia bancaria»), el «IBAN» y su
+propio «Guardar», apagado mientras no hay cambios; al guardar, «Datos de cobro guardados.» (INVOICE-F27).
 
 ## Estados de cada pantalla
 
@@ -278,6 +284,7 @@ territorio no cuentan como cambio, ni una rectificativa ya emitida: atrás cierr
 | INVOICE-F24 | Descargar en Excel las facturas emitidas | hecho |
 | INVOICE-F25 | Descargar en PDF una factura | hecho |
 | INVOICE-F26 | Enviar una factura por correo | hecho |
+| INVOICE-F27 | Poner los datos de cobro del negocio | hecho |
 
 ### INVOICE-F01 El tique (factura simplificada) que nace al cobrar
 Estado: hecho — Ventas lo pide dentro del mismo cobro
@@ -347,7 +354,9 @@ Pasos:
    mientras esa fila esté activa, aunque el año nuevo aún no la haya abierto (se abre sola con su primera factura, con
    el nombre, el tipo y el formato de la del año anterior); «FACT» y «TICKET» salen aunque el negocio aún no las
    tenga. Empieza en la predeterminada del año o en «FACT».
-3. Deja la «Fecha» en hoy o elige un día anterior, y pon el «Vencimiento» si la factura se paga más adelante.
+3. Deja la «Fecha» en hoy o elige un día anterior, y pon el «Vencimiento» si la factura se paga más adelante. La
+   «Forma de pago» y el «IBAN» vienen con los datos de cobro del negocio: cámbialos o vacíalos si esta factura se cobra
+   de otra manera.
 4. Si quieres, busca al cliente en Clientes: rellena nombre, NIF, dirección y país. Escribe o corrige «Cliente»,
    «NIF cliente», «Dirección» y «Notas».
 5. Rellena cada línea: «Descripción», «Cant.» (1 de entrada; hasta tres decimales), «Precio» sin impuesto
@@ -361,15 +370,16 @@ Pasos:
 7. Pulsa «Emitir factura»; está en gris hasta que el negocio ha dicho su moneda (cada precio se lee en ella) y
    cada línea tiene descripción, cantidad, precio y tipo. La ventana se cierra y la factura aparece en la lista
    con su número, «Emitida» y «Origen» «Alta manual».
-8. El vencimiento se ve en la ficha y en el papel. Desde el día siguiente, si no se ha cobrado, la lista y la ficha
-   dicen «Vencida», y al marcarla pagada, «Pagada».
+8. El vencimiento, la forma de pago y el IBAN se ven en la ficha y en el papel, y van en su PDF y en su correo. Desde
+   el día siguiente al vencimiento, si no se ha cobrado, la lista y la ficha dicen «Vencida», y al marcarla pagada,
+   «Pagada».
 9. La retención se ve en la ficha y en el papel, después del total: en una factura de 100 € más el 21 % de IVA con
    retención del 15 %, «Total» 121,00 €, «Retención IRPF 15 %» -15,00 € y «Total a pagar» 106,00 €. La lista enseña el
    total de la factura.
 Entra: lo que escribe la persona; el emisor configurado. La fecha, el vencimiento y la retención se pueden decir
 también al asistente («hazle una factura a Carpintería Lema con fecha de ayer y vencimiento a 30 días», «hazle una
 factura a Carpintería Lema con retención del 15») y por la API; sin fecha, la factura es de hoy, y sin retención, se
-cobra su total. Por la API o el asistente una línea puede
+cobra su total. Sin forma de pago ni IBAN, lleva los datos de cobro del negocio; uno vacío la deja sin él. Por la API o el asistente una línea puede
 llevar además la categoría fiscal de Impuestos: entonces su tipo y su calificación son los de la regla
 vigente el día de la factura, no el tipo escrito. El tipo escrito es del impuesto del territorio fiscal del negocio
 (Impuestos → Ajustes, TAX-F11): en Canarias se declara como IGIC y en Ceuta y Melilla como IPSI.
@@ -377,15 +387,16 @@ Sale: la factura (F1 en una serie de facturas, F2 en una de tiques), numerada en
 esa misma fecha como fecha de operación y con el impuesto calculado encima del
 precio, cerrado una vez por tipo y repartido entre las líneas por resto mayor (los conceptos suman el
 total impreso), y como descripción de la operación sus conceptos («Curso de corte, Kit de tinte», hasta
-500 caracteres); avisa `invoice.invoice.issued`. El vencimiento no se declara en VeriFactu, y la retención tampoco: el
-registro de la factura, su huella y su QR son los mismos con ella que sin ella.
+500 caracteres); avisa `invoice.invoice.issued`. La forma de pago y el IBAN se guardan con la factura: cambiar después
+los datos de cobro no cambia las ya emitidas. El vencimiento, la forma de pago, el IBAN y la retención no se declaran en
+VeriFactu: el registro de la factura, su huella y su QR son los mismos con ellos que sin ellos.
 Si falla: dentro de la ventana, encima de los botones: «Una factura completa necesita el nombre, el NIF y
 la dirección del cliente.», «Ese NIF no es válido.» (bajo el campo), «Línea 2: el precio no es un
 importe…», una línea con precio que sale a 0,00, una serie inactiva, que no emite facturas o de otro año que la fecha
 («Esa serie numera otro año…»), una fecha posterior a hoy («La fecha de una factura no puede ser posterior a hoy.») o
 anterior a la de la última factura de su serie («La fecha de una factura no puede ser anterior a la de la última de su
 serie, que es del 24/11/2026.»), un vencimiento anterior a la fecha («El vencimiento no puede ser anterior a la fecha
-de la factura.»), una retención en un tique, pedida por la API o el asistente («Un tique no lleva retención de IRPF:
+de la factura.»), un IBAN que no es válido («Ese IBAN no es válido.», bajo su campo), una retención en un tique, pedida por la API o el asistente («Un tique no lleva retención de IRPF:
 emite una factura (F1) con los datos del cliente.») o en un negocio de fuera de España («La retención de IRPF es
 un impuesto español: un negocio de fuera de España no la practica.»), un tique por encima del límite de Ventas («Por encima de 3.000,00 € no se
 puede emitir un tique…», RD 1619/2012 art. 4), o la falta de emisor. Una línea con categoría fiscal (por la API o
@@ -399,7 +410,7 @@ rechaza. Si no se puede leer el territorio fiscal, el tipo se llama «Imp. %», 
 pudo leer el territorio fiscal del negocio: escribe el tipo de cada línea.»; la factura se emite igual,
 con el impuesto del territorio. Si la moneda no se puede leer, la ventana lo dice («No se ha podido leer la moneda del negocio», con el
 motivo) y ofrece «Reintentar», que la vuelve a pedir; en cuanto llega, «Emitir factura» se enciende.
-Implicados: TAX-F18, CUSTOMER-F17, TAX-F11, INVOICE-F16, INVOICE-F17, INVOICE-F18, INVOICE-F23
+Implicados: TAX-F18, CUSTOMER-F17, TAX-F11, INVOICE-F16, INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27
 
 ### INVOICE-F04 El cliente pide la factura completa de su tique
 Estado: hecho
@@ -774,7 +785,7 @@ Pasos:
    instalada, su pantalla de impresión: el diálogo del sistema, con la impresora o «Guardar como PDF», y el
    trabajo llamado, por ejemplo, «Factura FACT-2026-000003») con la factura en A4 (con VeriFactu, arriba el QR del registro con
    «QR tributario:» y
-   «VERI*FACTU»; emisor, con su NIF-IVA si está inscrito en el ROI, fecha y, si lo tiene, «Vencimiento», «Facturar a», líneas, desglose por tipo, totales, si lleva retención lo retenido y lo que se cobra, y la nota de lo que rectifica),
+   «VERI*FACTU»; emisor, con su NIF-IVA si está inscrito en el ROI, fecha y, los que tenga, «Vencimiento», «Forma de pago» e «IBAN», «Facturar a», líneas, desglose por tipo, totales, si lleva retención lo retenido y lo que se cobra, y la nota de lo que rectifica),
    desde donde se puede guardar como PDF. Mientras llega el registro, «Imprimir / PDF» espera: el papel
    nunca sale sin su QR.
 4. Siempre en el idioma de quien imprime. Un documento de una venta sale como «Copia» (el original fue
@@ -793,7 +804,7 @@ impresora del sistema recibe esta factura: ábrela para imprimirla o guardarla e
 registro, «No se pudo leer su registro de VeriFactu, y una factura nunca se imprime sin su QR.». Si la impresora la
 recibe pero ningún dispositivo encendido imprime su cola, el asistente dice que queda en la cola de esa impresora y que
 saldrá cuando un dispositivo dado de alta la imprima, nunca que la ha impreso.
-Implicados: PRINTING-F08, VERIFACTU-F19, BASE-F97, BASE-F109 (el archivo fiscal de una baja guarda este A4 en PDF), INVOICE-F03, INVOICE-F21, INVOICE-F25
+Implicados: PRINTING-F08, VERIFACTU-F19, BASE-F97, BASE-F109 (el archivo fiscal de una baja guarda este A4 en PDF), INVOICE-F03, INVOICE-F21, INVOICE-F25, INVOICE-F27
 
 ### INVOICE-F19 Marcar una factura como pagada
 Estado: hecho
@@ -947,7 +958,8 @@ Pasos:
 2. Se descarga un fichero que se llama como la factura, por ejemplo «FACT-2026-000003.pdf»; si el número lleva una barra
    u otro signo que un fichero no admite, en su lugar va un guion. En la app instalada queda en Descargas y un aviso
    dice dónde.
-3. Es el A4 que saca «Imprimir / PDF» y dice lo mismo: emisor, fecha y, si lo tiene, «Vencimiento», «Facturar a», las
+3. Es el A4 que saca «Imprimir / PDF» y dice lo mismo: emisor, fecha y, los que tenga, «Vencimiento», «Forma de pago» e
+   «IBAN», «Facturar a», las
    líneas con sus descuentos, el desglose por tipo con su recargo, los totales, la retención y «Total a pagar» si la
    lleva, lo que rectifica y las notas. Con VeriFactu, arriba va el QR del registro, con «QR tributario:» y
    «VERI*FACTU», que se puede escanear. El texto se puede seleccionar y buscar. Una factura larga sigue en más páginas,
@@ -963,7 +975,7 @@ Si falla: un aviso dice «No se ha podido descargar el PDF» y por qué, y se pu
 registro de VeriFactu de una factura que lo tiene, «No se pudo leer su registro de VeriFactu, y una factura nunca se
 imprime sin su QR.»; si el servidor no puede hacerlo, «El PDF no se puede hacer ahora mismo. Inténtalo más tarde.». La
 de otro, para un empleado, no se descarga, tampoco por la API ni con el asistente: «Factura no encontrada.».
-Implicados: INVOICE-F17, INVOICE-F18, INVOICE-F23, VERIFACTU-F19, BASE-F112
+Implicados: INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, VERIFACTU-F19, BASE-F112
 
 ### INVOICE-F26 Enviar una factura por correo
 Estado: hecho
@@ -976,7 +988,8 @@ Pasos:
 3. Pulsa «Enviar». La ventana se cierra y la ficha dice «Enviando a …» hasta que sale; entonces dice «Enviada a …» con el
    día y la hora, sin que haya que hacer nada más.
 4. Al cliente le llega un correo en el idioma del negocio (el de la factura, si lo tiene guardado) con el número, la
-   fecha, el vencimiento si lo lleva y el total, o el «Total a pagar» si lleva retención, y con la factura adjunta en PDF:
+   fecha, el vencimiento, la forma de pago y el IBAN si los lleva, y el total, o el «Total a pagar» si lleva retención, y
+   con la factura adjunta en PDF:
    el mismo fichero de «Descargar PDF», con el QR de su registro de VeriFactu.
 5. Lo envía ERPlora (noreply@erplora.com) en nombre del negocio. Si el cliente contesta, su respuesta llega al correo de
    la cuenta del propietario.
@@ -996,7 +1009,32 @@ cuenta del propietario no tiene correo, no se envía y lo dice; una demo no env�
 correos por hora, porque todos comparten el buzón de envío de ERPlora; el siguiente no se envía y dice «Este negocio ya
 ha enviado todos los correos que puede enviar en una hora. Vuelve a intentarlo más tarde.». La de otro, para un
 empleado, no se envía: «Factura no encontrada.». La gestoría ve los envíos y no envía.
-Implicados: INVOICE-F17, INVOICE-F25, CUSTOMER-F16, VERIFACTU-F19
+Implicados: INVOICE-F17, INVOICE-F25, INVOICE-F27, CUSTOMER-F16, VERIFACTU-F19
+
+### INVOICE-F27 Poner los datos de cobro del negocio
+Estado: hecho
+Actor: propietario, administrador, asistente
+Pantalla: Emisor, Nueva factura manual
+Pasos:
+1. Abre **Facturación → Emisor** y baja a «Datos de cobro».
+2. Escribe la «Forma de pago», un texto corto que lee el cliente («Transferencia bancaria», «Bizum al 600 000 000»), y el
+   «IBAN» de la cuenta donde cobras. Los dos son opcionales: se puede poner uno, los dos o ninguno.
+3. Pulsa su «Guardar»: sale «Datos de cobro guardados.». El IBAN se guarda sin espacios y en mayúsculas, y se enseña
+   en grupos de cuatro, también en la factura («ES91 2100 0418 4502 0005 1332»).
+4. Desde ahora, cada «Nueva factura manual» los trae puestos en su «Forma de pago» y su «IBAN», y en cada una se pueden
+   cambiar o vaciar. Las facturas ya emitidas no cambian.
+5. También se le puede pedir al asistente («pon en las facturas que se pagan por transferencia al ES91 2100 0418 4502 0005
+   1332»): su tarjeta enseña lo que va a guardar y, al confirmar, se guarda igual que con «Guardar». Uno vacío quita el
+   dato; lo que no se dice se queda como estaba.
+Entra: lo que escribe la persona.
+Sale: los datos de cobro del negocio, que copia cada factura hecha a mano desde ahora; avisa `invoice.issuer.updated`, y
+la pantalla se pone al día sola, también en los demás dispositivos. Las facturas de una venta del TPV, que ya están
+pagadas, los tiques del cobro y las facturas que emite erplora.com no los llevan. No se declaran en VeriFactu.
+Si falla: un IBAN que no es válido (un país que no existe, una longitud que no es la de su país o los dígitos de control
+que no cuadran) sale bajo su campo, «Ese IBAN no es válido.», y no se guarda nada; el motivo se quita en cuanto se cambia
+ese campo. Quien no puede configurar el emisor no ve la pestaña, y por la API o el asistente se le dice que no tiene
+permiso.
+Implicados: INVOICE-F03, INVOICE-F18, INVOICE-F21, INVOICE-F25, INVOICE-F26
 
 ## Servicios: lo que entra y lo que sale
 
@@ -1034,7 +1072,7 @@ entera.
 | Si la numeración del año está preparada | ver | F14 | `invoice.numbering.status` |
 | Los huecos de la numeración | ver | F15 | `invoice.numbering.gaps` |
 | El libro de números entregados | ver | F15 | `invoice.numbering.allocations` |
-| El emisor | ver | F21 | `invoice.issuer.get` |
+| El emisor y los datos de cobro | ver | F21, F27 | `invoice.issuer.get` |
 | Cómo va una factura de ERPlora (por el `id` del SaaS) | solo el sistema | F23 | `invoice.invoice.platform_status` |
 | El A4 de una factura de ERPlora, en su idioma | solo el sistema | F23 | `invoice.invoice.platform_document` |
 | Si el hub de plataforma puede emitir ahora (en producción, solo con el envío real a la AEAT abierto) | solo el sistema | F23 | `invoice.invoice.platform_health` |
@@ -1045,7 +1083,7 @@ Todas menos el Excel y el PDF se pueden seguir en vivo.
 
 | Qué hace | Quién puede | Flujos | Servicio |
 |---|---|---|---|
-| Emite una factura a mano, con su fecha y, si se quiere, su vencimiento y su retención de IRPF | emitir | F03 | `invoice.invoice.create` |
+| Emite una factura a mano, con su fecha y, si se quiere, su vencimiento, sus datos de cobro y su retención de IRPF | emitir | F03 | `invoice.invoice.create` |
 | Emite la factura de una venta cobrada (también la reacción a su cobro) | emitir | F01, F02, F06 | `invoice.invoice.create_from_sale` |
 | Sustituye un tique por una factura completa | emitir | F04, F05 | `invoice.invoice.substitute` |
 | Emite, con el código del tique y los datos del cliente, la factura completa que lo sustituye, y la devuelve con su QR de VeriFactu | la página pública | F04 | `invoice.public.substitute` |
@@ -1056,6 +1094,7 @@ Todas menos el Excel y el PDF se pueden seguir en vivo.
 | Crea una serie | llevar las series | F12 | `invoice.series.create` |
 | Cambia una serie | llevar las series | F13 | `invoice.series.update` |
 | Guarda el emisor | configurar el emisor | F21 | `invoice.issuer.update` |
+| Guarda los datos de cobro (solo lo que se envía) | configurar el emisor | F27 | `invoice.payment_details.update` |
 | Manda la página A4 de una factura a la cola de Impresión (sin una impresora que la reciba, falla y dice por qué) | ver | F18 | `invoice.invoice.print` |
 | Envía una factura por correo con su PDF (una sola vez por clave de petición) | emitir | F26 | `invoice.email.send` |
 | Toma un correo para enviarlo, guarda cómo acabó y, cada cinco minutos, retoma los que nadie tomó y da por no confirmados los que se quedaron a medias | solo el sistema | F26 | `invoice.email.claim`, `invoice.email.record`, `invoice.email.resume` |
@@ -1071,7 +1110,7 @@ Todas menos el Excel y el PDF se pueden seguir en vivo.
 | Factura pagada | Marcar pagada | `invoice_id`, `number`, `paid_at` | `invoice.invoice.paid` |
 | Serie nueva | Crear una serie | `id`, `code`, `year` | `invoice.series.created` |
 | Serie cambiada | Cambiar una serie | `id`, `code`, `year`, `fields` | `invoice.series.updated` |
-| Emisor cambiado | Guardar o recibir el emisor | `source` | `invoice.issuer.updated` |
+| Emisor cambiado | Guardar o recibir el emisor, o guardar los datos de cobro | `source` | `invoice.issuer.updated` |
 | Correo pedido, enviado o no enviado | Pedir que se envíe una factura, que el servidor de correo lo acepte o que no salga | `id` (del correo), `invoice_id`, `number`; nunca la dirección | `invoice.email.requested`, `invoice.email.sent`, `invoice.email.failed` |
 
 Contrato del origen con Ventas: `source.type` es el `source_type` del documento (`sale`, `manual`,
@@ -1149,7 +1188,7 @@ lo reintenta a los 2, 4, 8… segundos hasta 8 veces; pasado eso, sale con «Emi
 | Emitir a mano, facturar una venta, sustituir un tique, marcar pagada, enviar una factura por correo | sí | sí | sí | sí | `invoice.add_invoice` |
 | Rectificar (a mano, por devolución y por anulación) | sí | sí | sí | no | `invoice.rectify_invoice` |
 | Crear y cambiar series | sí | sí | sí | no | `invoice.manage_series` |
-| Configurar el emisor | sí | sí | no | no | `invoice.manage_issuer` |
+| Configurar el emisor y los datos de cobro | sí | sí | no | no | `invoice.manage_issuer` |
 | Pedir la factura completa de un tique con su código (la página pública, sin sesión) | sí | sí | no | no | `invoice.public` |
 
 Los papeles llegan del SaaS con prefijo (`hub_owner`, `hub_admin`, `hub_manager`, `hub_employee`).
@@ -1784,11 +1823,49 @@ se publican en esa pestaña. Lo que esas partes dejaron de decir, y quien mantie
     | Stripe | enviar y reenviar desde la factura, con registro de los correos | https://docs.stripe.com/invoicing/send-email |
     | Square | se reenvía desde la factura; las respuestas no llegan al negocio, y se quejan | https://community.squareup.com/t5/Questions-How-to/Reply-to-Invoice/m-p/133019 |
 
+29. **Los datos de cobro de la factura manual** (INVOICE-F27, INVOICE-F03, INVOICE-F18, INVOICE-F25, INVOICE-F26):
+    - **Guardados una vez en el negocio, puestos por defecto en cada factura y editables en ella**: lo común a Holded
+      (formas de pago con su texto visible en el documento y su banco) y Odoo (el IBAN de la empresa se rellena solo y se
+      quita en cada factura); es lo que menos trabajo deja a quien factura. Una lista de varias formas de pago (Holded)
+      solo hace falta cuando un negocio cobra de varias maneras y se puede añadir después sin rehacer esto; el cobro en
+      línea (Square, Toast, Shopify) es otra funcionalidad.
+    - **Van en la pantalla del Emisor**: son los datos del negocio que salen en cada factura, como la cuenta bancaria va en
+      la ficha de la empresa en Odoo. El mismo permiso, «Configurar el emisor», porque cambiar el IBAN al que pagan los
+      clientes es tan delicado como cambiar la razón social (la «estafa del cambio de IBAN»): riesgo alto, ninguna
+      automatización lo cambia sola.
+    - **Se guardan con la factura**: como el emisor, se copian al emitirla y cambiarlos después no cambia las emitidas.
+    - **El IBAN se comprueba**: Odoo rechaza el que no cuadra con su país y sus dígitos de control y Holded tiene un
+      validador; un dígito mal tecleado en todas las facturas manda los pagos de los clientes a ninguna parte. Se comprueba
+      con `python-stdnum`, que ya usa el Hub para el NIF (la longitud de cada país y los dígitos de control, ISO 13616), sin
+      una lista propia. Se guarda sin espacios y en mayúsculas, como lo quiere un banco, y se imprime en grupos de cuatro.
+      La forma de pago es texto libre: no hay nada que comprobar.
+    - **Por la API y el asistente, lo que no se dice es lo del negocio**: una factura sin `payment_method` ni
+      `payment_iban` lleva los datos de cobro, y uno vacío la deja sin él. Guardar los datos de cobro cambia solo lo que se
+      envía, como los ajustes de las demás apps.
+    - **No los llevan los documentos de una venta ni las facturas de erplora.com**: los primeros ya están pagados y las de
+      erplora.com las cobra Stripe.
+    - **Fuera de VeriFactu**: el registro no tiene sitio para ellos; la factura se declara igual con ellos que sin ellos.
+
+    | Producto | Cómo lo resuelve | Fuente |
+    |---|---|---|
+    | Holded | formas de pago guardadas, con un texto visible en el documento y un banco enlazado; una por defecto | https://intercom.help/holded/es/articles/6881253-incluir-formas-de-pago-en-tus-facturas |
+    | Holded | la cuenta bancaria lleva su IBAN, y la cuenta por defecto es la que usa la factura; un validador de IBAN propio | https://intercom.help/holded/es/articles/6927398-anadir-y-configurar-un-banco-tarjeta-pasarela-de-pago-o-caja · https://www.holded.com/es/herramientas/validador-iban |
+    | Odoo | campo «Banco destinatario» en la factura, que sale en el PDF junto a la referencia de pago | https://www.odoo.com/forum/help-1/change-default-recipient-bank-224462 |
+    | Odoo (QR) | el IBAN del negocio se rellena solo en la factura y se puede quitar en cada una | https://www.odoo.com/documentation/17.0/applications/finance/accounting/customer_invoices/epc_qr_code.html |
+    | Odoo (`base_iban`) | rechaza un IBAN que no cuadra con su país o sus dígitos de control | https://bugs.launchpad.net/openobject-addons/+bug/1062822 |
+    | Sage 50 | los usuarios piden en el foro que la cuenta corriente salga en la forma de pago de la factura | https://communityhub.sage.com/es/sage-50/f/discusion-general/257482/formato-factura-venta/616717 |
+    | Shopify | condiciones de pago con fecha de vencimiento en el pedido y su factura | https://help.shopify.com/en/manual/orders/payment-terms |
+    | Business Central | la factura lleva sus condiciones de pago, tomadas de la configuración de ventas | https://learn.microsoft.com/en-gb/dynamics365/business-central/sales-how-sell-products |
+    | Square | la factura se envía con el medio de cobro ya definido al crearla | https://squareup.com/help/us/en/article/7215-create-and-send-invoice-estimates |
+    | Toast | la factura enviada al cliente incluye cómo pagarla (importe completo o anticipo) | https://support.toasttab.com/en/article/How-to-Send-an-Invoice |
+    | AEAT (FACe) | el IBAN de una factura, en mayúsculas y sin espacios ni otros signos | https://www.pap.hacienda.gob.es/sitios/sorolla2/es-ES/soporte/Documents/GUÍA-FACTURAS-ELECTRÓNICAS-CON-ERRORES%20-%20v3.pdf |
+
 ### Lo que NO hace, a propósito
 
 - No envía nada a la AEAT ni calcula la huella ni el QR: eso es VeriFactu.
 - No cobra ni devuelve dinero: «Marcar pagada» no toca la caja y «Rectificar» no devuelve dinero.
-- No guarda la forma de pago: vive en la venta.
+- No guarda la forma de pago de una venta: vive en Ventas. Los datos de cobro son uno por negocio: no guarda varias formas
+  de pago para elegir, no cobra la factura en línea y no imprime el código QR de transferencia.
 - No envía facturas por WhatsApp, ni por correo sola: cada correo lo pide una persona (INVOICE-F26). No envía varias a la
   vez, no deja escribir el texto del correo y no sabe si el cliente lo abrió.
 - No hace presupuestos, proformas, borradores ni albaranes.

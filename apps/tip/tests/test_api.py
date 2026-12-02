@@ -15,7 +15,7 @@ from apps.tip.api import router
 from base.tests.routes import bound_routes, spa_routes
 from config.api import api
 
-from .conftest import CARD, HUB_DB, charge
+from .conftest import CARD, HUB_DB, charge, run
 
 ROUTES = {
     ("GET", "/tip/settings", "tip.settings.get"),
@@ -28,6 +28,13 @@ ROUTES = {
     ("POST", "/tip/tips/void", "tip.tip.void"),
     ("GET", "/tip/report", "tip.report.get"),
     ("GET", "/tip/report/mine", "tip.report.mine"),
+    ("POST", "/tip/declarations", "tip.declaration.add"),
+    ("GET", "/tip/policy", "tip.policy.get"),
+    ("GET", "/tip/policy/preview", "tip.policy.preview"),
+    ("GET", "/tip/rules/detail", "tip.rule.get"),
+    ("POST", "/tip/rules", "tip.rule.create"),
+    ("POST", "/tip/rules/update", "tip.rule.update"),
+    ("POST", "/tip/rules/delete", "tip.rule.delete"),
 }
 #: The platform's own reactions to Sales' events: no route.
 REACTIONS = {"tip.sale.void", "tip.sale.refund"}
@@ -117,3 +124,29 @@ def test_the_report_is_read_by_whoever_manages_and_my_tips_by_the_employee(coffe
     assert get(employee_client, "/tip/report").status_code == 403
     unlinked = get(employee_client, "/tip/report/mine")
     assert (unlinked.status_code, unlinked.json()["error"]["code"]) == (409, "tip.member_not_linked")
+
+
+@HUB_DB
+def test_the_split_is_set_and_previewed_over_http_by_whoever_manages(coffee, employee_client, admin_client):
+    run("staff.role.create", {"name": "Waiter"})
+    created = post(admin_client, "/tip/rules", {"name": "Floor pool", "roles": [{"role": "Waiter"}]})
+    assert created.status_code == 201, created.content
+    rule = created.json()
+    assert (rule["name"], [line["role_name"] for line in rule["roles"]]) == ("Floor pool", ["Waiter"])
+    assert get(admin_client, "/tip/rules/detail", rule="floor pool").json()["id"] == rule["id"]
+    assert [found["id"] for found in get(admin_client, "/tip/policy").json()["rules"]] == [rule["id"]]
+    renamed = post(admin_client, "/tip/rules/update", {"id": rule["id"], "split_by": "equal"})
+    assert renamed.json()["split_by"] == "equal"
+    empty = get(admin_client, "/tip/policy/preview")
+    assert (empty.status_code, empty.json()["error"]["code"]) == (409, "tip.day_without_tips")
+    assert get(employee_client, "/tip/policy").status_code == 403
+    assert post(employee_client, "/tip/rules/delete", {"id": rule["id"]}).status_code == 403
+    assert post(admin_client, "/tip/rules/delete", {"id": rule["id"]}).json()["id"] == rule["id"]
+
+
+@HUB_DB
+def test_an_employee_without_a_working_day_is_told_so_over_http(employee_client):
+    refused = post(employee_client, "/tip/declarations", {"amount": 500})
+    assert (refused.status_code, refused.json()["error"]["code"]) == (409, "tip.member_not_linked")
+    bad = post(employee_client, "/tip/declarations", {"amount": -5})
+    assert (bad.status_code, list(bad.json()["error"]["fields"])) == (422, ["amount"])

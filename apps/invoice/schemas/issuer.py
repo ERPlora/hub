@@ -9,6 +9,7 @@ from pydantic import ValidationInfo, field_validator
 
 from apps.invoice.schemas.document_issuer import IntraEuOperatorIn, IntraEuOperatorOut
 from apps.invoice.schemas.fields import HOME_COUNTRY, NAME_MAX, TAX_ID_MAX, _country, _text, check_tax_id
+from apps.invoice.schemas.payment_details import PaymentDetailsOut
 from apps.tax.choices import COUNTRY_CODES
 
 
@@ -56,7 +57,7 @@ class IssuerSyncIn(IssuerIn):
     )
 
 
-class IssuerOut(IntraEuOperatorOut):
+class IssuerOut(IntraEuOperatorOut, PaymentDetailsOut):
     configured: bool
     legal_name: str
     tax_id: str

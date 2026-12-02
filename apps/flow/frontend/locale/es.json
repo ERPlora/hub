@@ -868,6 +868,10 @@
       "tip__tip__added": "se deja una propina",
       "tip__tip__adjusted": "se corrige una propina",
       "tip__tip__voided": "se anula una propina",
+      "tip__declaration__added": "se declaran propinas en efectivo",
+      "tip__rule__created": "se crea una regla del reparto de propinas",
+      "tip__rule__updated": "cambia una regla del reparto de propinas",
+      "tip__rule__deleted": "se borra una regla del reparto de propinas",
       "website__image__uploaded": "se sube una imagen a la página web",
       "website__site__updated": "cambia la página web",
       "website__site__published": "se publica la página web",
@@ -1469,7 +1473,14 @@
       "tip__tip__get": "Consultar una propina",
       "tip__suggestion__get": "Consultar las propinas que sugiere un cobro",
       "tip__report__get": "Consultar el informe de propinas",
-      "tip__report__mine": "Consultar mis propinas"
+      "tip__report__mine": "Consultar mis propinas",
+      "tip__declaration__add": "Declarar propinas en efectivo",
+      "tip__policy__get": "Consultar el reparto de propinas",
+      "tip__policy__preview": "Ver la vista previa del reparto de un día",
+      "tip__rule__get": "Consultar una regla del reparto",
+      "tip__rule__create": "Crear una regla del reparto",
+      "tip__rule__update": "Cambiar una regla del reparto",
+      "tip__rule__delete": "Borrar una regla del reparto"
     },
     "facts": {
       "created": "alta",
@@ -2233,6 +2244,7 @@
       "payment_date": "Fecha de pago",
       "payment_date_from": "Pago desde",
       "payment_date_to": "Pago hasta",
+      "payment_iban": "IBAN",
       "payment_id": "Pago",
       "payment_method": "Forma de pago",
       "payment_method_name": "Nombre de la forma de pago",
@@ -2867,7 +2879,16 @@
       "week": "Esta semana",
       "week_from": "Semana desde",
       "assigned_to": "Asignada a",
-      "starts_at": "Fecha y hora"
+      "starts_at": "Fecha y hora",
+      "declared": "Declarado",
+      "gives": "Aporta",
+      "receives": "Recibe",
+      "roles": "Roles",
+      "rules": "Reglas",
+      "split_by": "Reparto entre personas",
+      "tip_outs": "Repartos a otro puesto",
+      "tips": "Propinas",
+      "declaration_id": "Declaración de propinas en efectivo"
     },
     "choices": {
       "action": {
@@ -3220,6 +3241,10 @@
         "sale": "Venta del TPV",
         "substitution": "Sustituye a una factura simplificada",
         "void": "Anulación de la venta"
+      },
+      "split_by": {
+        "equal": "A partes iguales",
+        "hours": "Por horas fichadas"
       },
       "state": {
         "AceptadoConErrores": "Aceptado con errores",

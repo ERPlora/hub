@@ -7,7 +7,16 @@ from .conftest import A
 
 
 def test_its_events():
-    assert events.ALL == ["tip.settings.updated", "tip.tip.added", "tip.tip.adjusted", "tip.tip.voided"]
+    assert events.ALL == [
+        "tip.settings.updated",
+        "tip.tip.added",
+        "tip.tip.adjusted",
+        "tip.tip.voided",
+        "tip.declaration.added",
+        "tip.rule.created",
+        "tip.rule.updated",
+        "tip.rule.deleted",
+    ]
     assert events.AMOUNTS == {"amount", "before.amount", "after.amount"}
 
 

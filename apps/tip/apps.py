@@ -11,6 +11,11 @@ class TipConfig(LiveAppConfig):
     blueprint_stays = {
         "Settings": "settings",
         "Tip": "history",
+        # The split's rules are set by each business for its own team; the declared cash tips are what happened.
+        "Rule": "settings",
+        "RuleRole": "settings",
+        "RuleTipOut": "settings",
+        "Declaration": "history",
     }
     kind = "app"
     verbose_name = _("Tips")
@@ -50,8 +55,8 @@ class TipConfig(LiveAppConfig):
     choices = {"by": (("person", _("By person")), ("shift", _("By shift")))}
     permissions = {
         "tip.view_tip": _("View tips (an employee, their own)"),
-        "tip.add_tip": _("Record tips"),
-        "tip.manage": _("Adjust and void tips"),
+        "tip.add_tip": _("Record tips and declare cash tips"),
+        "tip.manage": _("Adjust and void tips, and share them out"),
         "tip.manage_settings": _("Change the tip settings"),
     }
     # Keys are the customer roles as the SaaS sends them (``hub_`` prefix included).

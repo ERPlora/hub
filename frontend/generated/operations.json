@@ -1371,6 +1371,10 @@
     "method": "post",
     "path": "/api/invoice/issuer"
   },
+  "invoice.payment_details.update": {
+    "method": "post",
+    "path": "/api/invoice/payment_details"
+  },
   "online_booking.booking.list": {
     "method": "get",
     "path": "/api/online_booking/bookings"
@@ -2826,6 +2830,34 @@
   "tip.report.mine": {
     "method": "get",
     "path": "/api/tip/report/mine"
+  },
+  "tip.declaration.add": {
+    "method": "post",
+    "path": "/api/tip/declarations"
+  },
+  "tip.policy.get": {
+    "method": "get",
+    "path": "/api/tip/policy"
+  },
+  "tip.policy.preview": {
+    "method": "get",
+    "path": "/api/tip/policy/preview"
+  },
+  "tip.rule.get": {
+    "method": "get",
+    "path": "/api/tip/rules/detail"
+  },
+  "tip.rule.create": {
+    "method": "post",
+    "path": "/api/tip/rules"
+  },
+  "tip.rule.update": {
+    "method": "post",
+    "path": "/api/tip/rules/update"
+  },
+  "tip.rule.delete": {
+    "method": "post",
+    "path": "/api/tip/rules/delete"
   },
   "verifactu.config.get": {
     "method": "get",
