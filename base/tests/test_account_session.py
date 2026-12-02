@@ -36,6 +36,8 @@ def test_a_session_opened_with_the_account_is_that_account_s():
         context_of(username="saas-support:42"),
         context_of(hub=None),
         context_of(request=False),
+        # A request that went through no session middleware (a test's or a script's own): no session, no account.
+        OperationContext(scope=A, actor=SimpleNamespace(get_username=lambda: "saas:42"), request=SimpleNamespace(hub=HUB)),
         OperationContext(scope=A, actor="system"),
         OperationContext(scope=A, actor=None),
     ],
