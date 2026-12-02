@@ -9,7 +9,7 @@ from django.utils import timezone
 from live.errors import Conflict, PermissionDenied
 
 from apps.attendance.models import Record
-from apps.tip.models import Tip
+from apps.tip.models import Pool, PoolShare, Tip
 from base import activation
 from base.business import business_zone
 from base.models import Membership
@@ -190,6 +190,15 @@ def test_my_tips_say_what_was_paid_to_me_and_what_is_still_owed_to_me(bea_signed
     run("tip.payout.add", {"member_id": str(team["bea"].id), "amount": 100, "way": "other"})
     shown = mine(bea_signed_in)
     assert (shown.paid, shown.pending) == (100, 200)
+
+
+def test_what_is_still_owed_to_me_is_negative_when_i_declared_more_than_was_left_to_me(bea_signed_in, team, today):
+    approved = Pool.objects.create(day=today, tips=300, declared=500, unassigned=0)
+    PoolShare.objects.create(
+        pool=approved, member_id=team["bea"].id, tips=300, declared=500, gives=0, receives=0, total=100
+    )
+    shown = mine(bea_signed_in)
+    assert (shown.paid, shown.pending) == (0, -400)
 
 
 def test_without_a_record_of_the_team_there_are_no_tips_of_mine(team, make_user):
