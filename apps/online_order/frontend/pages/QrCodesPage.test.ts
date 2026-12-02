@@ -99,6 +99,16 @@ describe('QrCodesPage: printing', () => {
     expect(paper.querySelector('img')?.getAttribute('alt')).toBe('QR code of table 4 (Terrace)');
   });
 
+  it('the printed card of a table speaks Spanish, the name of its QR too', async () => {
+    const s = await setup({ locale: 'es' });
+    await s.show([FOUR]);
+    await s.printButton().trigger('click');
+    await flush();
+    expect(s.printed().tables).toEqual(['Mesa 4 · Terrace']);
+    const [paper] = mocks.print.mock.calls.at(-1) as [HTMLElement];
+    expect(paper.querySelector('img')?.getAttribute('alt')).toBe('Código QR de la mesa 4 (Terrace)');
+  });
+
   it('«Print sheet» stays off until every window of a long list has come', async () => {
     const s = await setup();
     await s.result(OP, page([FOUR], 150, 100, 0));

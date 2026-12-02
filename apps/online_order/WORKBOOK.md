@@ -119,7 +119,7 @@ recoger ahora.»). Los tres vienen apagados de fábrica. Con la semana de Horari
 mesa solo podrá pedir (con el segundo encendido) y que los clientes solo podrán recoger (con el tercero encendido) en la
 semana de fábrica, de lunes a viernes de 9:00 a 18:00, con **Ir a Horarios** para quien puede cambiar el horario.
 **Guardar**, apagado sin cambios. Debajo, **Dirección para recoger**: la dirección, con **Copiar** (el icono de copiar)
-al lado, su QR y, debajo, **Imprimir QR** (el icono de la impresora: una tarjeta con «Escanea para pedir», el QR y
+al lado, su QR y, debajo, **Imprimir QR** (el icono del QR: una tarjeta con «Escanea para pedir», el QR y
 «Para recoger», para recortarla) y **Descargar QR** (el icono de descarga: la imagen PNG del QR, para la web, las redes o
 una imprenta). Es una sola para el negocio, distinta de las de las mesas, y no cambia. Se actualiza sola si otra persona
 los cambia o si se confirma el horario.

@@ -117,7 +117,7 @@ accept it, whether the tables can only order within the business's opening hours
 ahead for pickup, and you have the pickup address with its QR to share it.
 
 #### Details
-<!-- from WORKBOOK.md sha256:ae54514d453a -->
+<!-- from WORKBOOK.md sha256:4226faf07469 -->
 Menu **Online orders → Settings**. Three switches, each with what it does below it: **Accept orders automatically**
 ("Every order goes into the table's check and on to the kitchen without anyone accepting it, the first one of a table
 without an open check too."), **Order only within opening hours** ("Outside the opening hours of Schedules, the
