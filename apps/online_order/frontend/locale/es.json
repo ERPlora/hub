@@ -91,6 +91,7 @@
       "pendingMessage": "El local lo confirmará enseguida.",
       "accepted": "Aceptado",
       "acceptedMessage": "Ya está en la cuenta de la mesa y va a cocina.",
+      "acceptedPickupMessage": "Ya va a cocina. Se paga al recogerlo.",
       "rejected": "Rechazado",
       "rejectedMessage": "El local no lo ha aceptado. Pide ayuda al personal."
     },
@@ -134,6 +135,8 @@
       "pickupAt": "Para recoger · {time}",
       "rejectedPickup": "Se ha rechazado el encargo de {name}.",
       "rejectedPickupDeletedCustomer": "Se ha rechazado el encargo de un cliente borrado.",
+      "acceptedPickup": "El encargo de {name} va a cocina.",
+      "acceptedPickupDeletedCustomer": "El encargo de un cliente borrado va a cocina.",
       "deletedCustomer": "Cliente borrado"
     },
     "settings": {

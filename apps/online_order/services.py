@@ -22,9 +22,11 @@ from live.errors import Conflict, NotFound
 from live.operations import INTERNAL, atomic, operation
 from live.outbox import record_event
 
+from apps.customer.services.writes import lock_customers
 from apps.online_order import events
 from apps.online_order.models import Order, OrderLine, Settings, TableCode
-from apps.online_order.pickup import customer_card, pickup_moment
+from apps.online_order.pickup import customer_card, pickup_check, pickup_moment
+from apps.online_order.sale_check import into_sale_check
 from apps.online_order.queries import (
     COMBO_PAGE,
     ORDER_NOT_FOUND,
@@ -36,10 +38,12 @@ from apps.online_order.queries import (
     table_of,
 )
 from apps.online_order.schemas import (
+    MergedIn,
     OrderDecidedOut,
     OrderRefIn,
     PublicSendIn,
     PublicSentOut,
+    ReassignedOut,
     SendLineIn,
     SettingsIn,
     SettingsOut,
@@ -106,7 +110,6 @@ CHECK_WRITES = frozenset({"sale.add_sale"})
 SEAT_WRITES = CHECK_WRITES | {"table.add_session"}
 TOO_MANY_ORDERS = _("Too many orders in a row. Try again in a few minutes or ask the staff for help.")
 DECIDED = _("This order has already been decided.")
-PICKUP_NOT_ACCEPTABLE = _("A pickup order cannot be accepted here yet: reject it, or call the customer.")
 CLOSED = _("Orders are not being taken right now. Ask the staff.")
 NOT_ON_MENU = _("This is no longer on the menu: take it out of your order and send it again.")
 
@@ -257,20 +260,8 @@ def into_check(ctx: OperationContext, order: Order, lines: list[OrderLine], chec
     if check_id is None:
         seater = ctx if seated_by is None else replace(ctx, actor=seated_by)
         check_id = call(seater, "table.session.open", {"table_id": str(order.table_id), "source": "online"}).order_id
-    for line in lines:
-        call(ctx, *_sale_line(check_id, line))
-    call(ctx, "sale.order.fire", {"order_id": str(check_id), "channel": "dine_in"})
+    into_sale_check(ctx, check_id, lines, Order.Channel.DINE_IN)
     return check_id
-
-
-def _sale_line(check_id, line: OrderLine) -> tuple[str, dict]:
-    """The operation of Sales that adds ``line`` to the check, and its input: the dish or the set menu by its ids."""
-    common = {"order_id": str(check_id), "quantity": line.quantity, "notes": line.notes}
-    if line.product_id:
-        options = [pick["option_id"] for pick in line.picks]
-        return "sale.order.add_line", {**common, "product_id": str(line.product_id), "option_ids": options}
-    choices = [{"option_id": pick["option_id"], "quantity": pick["quantity"]} for pick in line.picks]
-    return "sale.order.add_combo_line", {**common, "combo_id": str(line.combo_id), "choices": choices}
 
 
 def _who(ctx: OperationContext) -> str:
@@ -311,8 +302,9 @@ def _waiting(order_id) -> Order:
     output=OrderDecidedOut,
     expose_api=True,
     ai={
-        "description": "Lets through an online order a table's customer sent from their phone that waits for the staff "
-        "(find it with online_order.order.list): it goes on the table and its dishes go to the kitchen.",
+        "description": "Lets through an online order that waits for the staff, one a table's customer sent from their "
+        "phone or one ordered ahead for pickup (find it with online_order.order.list): a table's goes on the table, a "
+        "pickup one opens its own takeaway check in the customer's name, and its dishes go to the kitchen.",
         "risk": "normal",
         "asks": {
             "en": ("let table 4's online order through", "the online order from the terrace can go through"),
@@ -322,12 +314,14 @@ def _waiting(order_id) -> Order:
 )
 def accept_order(ctx: OperationContext, data: OrderRefIn) -> dict:
     order = _waiting(data.id)
+    # With the person's own permissions: whoever accepts is who seats the table, or opens the takeaway check, and
+    # writes in it.
     if order.channel == Order.Channel.TAKEAWAY:
-        raise Conflict(str(PICKUP_NOT_ACCEPTABLE), code="online_order.pickup_not_acceptable")
-    # With the person's own permissions: whoever accepts is who seats the table and writes in its check.
-    table = call(ctx, "table.table.get", {"id": str(order.table_id)})
-    open_checks = [check.order_id for check in table.checks if check.order_id]
-    check_id = into_check(ctx, order, list(order.lines.all()), open_checks[0] if open_checks else None)
+        check_id = pickup_check(ctx, order, list(order.lines.all()))
+    else:
+        table = call(ctx, "table.table.get", {"id": str(order.table_id)})
+        open_checks = [check.order_id for check in table.checks if check.order_id]
+        check_id = into_check(ctx, order, list(order.lines.all()), open_checks[0] if open_checks else None)
     _accepted(ctx, order, check_id, decided_by=_who(ctx))
     return {"id": order.id, "status": order.status}
 
@@ -355,6 +349,30 @@ def reject_order(ctx: OperationContext, data: OrderRefIn) -> dict:
     order = _waiting(data.id)
     record_event(ctx, events.ORDER_REJECTED, _decided(ctx, order, Order.Status.REJECTED, _who(ctx)))
     return {"id": order.id, "status": order.status}
+
+
+#: The platform's own writes (reactions): the system has every permission; no role is given this one.
+SYSTEM = "online_order.system"
+
+
+@operation(
+    "online_order.customer.reassign",
+    kind="command",
+    permission=SYSTEM,
+    input=MergedIn,
+    output=ReassignedOut,
+    ai=INTERNAL,
+)
+def reassign_customer(ctx: OperationContext, data: MergedIn) -> dict:
+    """The orders of a card merged into another move to the card that stays."""
+    # The card that stays before the orders that move to it, as Customers locks it while merging; one already gone
+    # takes nothing.
+    if data.id == data.absorbed_id or not lock_customers([data.id]):
+        return {"changed": 0}
+    moved = Order.objects.filter(customer_id=data.absorbed_id).update(customer_id=data.id)
+    if moved:
+        record_event(ctx, events.CUSTOMER_REASSIGNED, {"id": str(data.id), "absorbed_id": str(data.absorbed_id)})
+    return {"changed": moved}
 
 
 def _settings_row_locked() -> Settings:

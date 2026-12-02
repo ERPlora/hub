@@ -1,9 +1,9 @@
 <script setup lang="ts">
 // Online orders → Orders (ONLINE_ORDER-F05, F10): the orders of the tables without an open check and those ordered
-// ahead for pickup, oldest first and live, read whole as the QR codes are. «Accept» puts one into its table's check and
-// sends it to the kitchen without asking; «Reject» asks first, because it cannot be undone. While an order is decided
-// both its buttons wait, so a second tap sends nothing. A deleted table's order, and for now a pickup one, can only be
-// rejected.
+// ahead for pickup, oldest first and live, read whole as the QR codes are. «Accept» puts one into its table's check, or
+// a pickup one into its own takeaway check, and sends it to the kitchen without asking; «Reject» asks first, because it
+// cannot be undone. While an order is decided both its buttons wait, so a second tap sends nothing. A deleted table's
+// order can only be rejected.
 import {
   DataTable,
   type DataTableAction,
@@ -86,7 +86,7 @@ const actions = computed<DataTableAction<WaitingOrderOut>[]>(() =>
           icon: 'ion:checkmark-outline',
           color: 'success',
           pinned: true,
-          hidden: (row) => row.number === null,
+          hidden: (row) => row.channel !== 'takeaway' && row.number === null,
           loading: waits,
         },
         {

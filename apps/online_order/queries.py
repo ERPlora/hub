@@ -337,7 +337,7 @@ def _tables(ctx: OperationContext, table_ids: set) -> dict:
     return found
 
 
-def _cards(ctx: OperationContext, customer_ids: set) -> dict:
+def customer_cards(ctx: OperationContext, customer_ids: set) -> dict:
     """The cards of ``customer_ids`` as Customers answers them, by id; a deleted one is left out."""
     reader = replace(ctx, permissions=ctx.permissions | CUSTOMER_READS)
     found = {}
@@ -399,7 +399,7 @@ def list_orders(ctx: OperationContext, params: OrderListIn) -> dict:
     waiting = waiting_orders()
     page = list(waiting.prefetch_related("lines")[params.offset : params.offset + params.limit])
     tables = _tables(ctx, {order.table_id for order in page} - {None})
-    cards = _cards(ctx, {order.customer_id for order in page})
+    cards = customer_cards(ctx, {order.customer_id for order in page})
     return {
         "rows": [_waiting_row(order, tables.get(order.table_id), cards.get(order.customer_id)) for order in page],
         "total": waiting.count(),
@@ -436,7 +436,7 @@ def get_order(ctx: OperationContext, data: OrderRefIn) -> dict:
     if order is None:
         raise NotFound(str(ORDER_NOT_FOUND), code="online_order.order_not_found")
     table = _tables(ctx, {order.table_id} - {None}).get(order.table_id)
-    card = _cards(ctx, {order.customer_id}).get(order.customer_id)
+    card = customer_cards(ctx, {order.customer_id}).get(order.customer_id)
     return {**_waiting_row(order, table, card), "label": _label(order, table, card), "status": order.status}
 
 

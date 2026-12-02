@@ -1,6 +1,7 @@
-// SentOrders (ONLINE_ORDER-F06): the orders a customer's phone sent from the table's page, above the menu. Each one
-// with what it asks for, its total and when it was sent, and its status in a pill with what it means for the customer:
-// pending, accepted or rejected. While a read does not get through, it says it is reconnecting and keeps what it shows.
+// SentOrders (ONLINE_ORDER-F06, F11): the orders a customer's phone sent from the table's page or the pickup page,
+// above the menu. Each one with what it asks for, its total and when it was sent, and its status in a pill with what it
+// means for the customer: pending, accepted (a pickup order's, that it is paid on pickup) or rejected. While a read
+// does not get through, it says it is reconnecting and keeps what it shows.
 import { describe, expect, it } from 'vitest';
 
 import { mountInShell, settle } from '../__tests__/mount-online-order';
@@ -37,10 +38,10 @@ const ORDERS: PublicOrderOut[] = [
   },
 ];
 
-async function setup(reconnecting = false, locale: 'en' | 'es' = 'en') {
+async function setup(reconnecting = false, locale: 'en' | 'es' = 'en', orders = ORDERS) {
   const mounted = await mountInShell(
     SentOrders,
-    { props: { orders: ORDERS, money: MONEY, reconnecting }, locale, session: VISITOR },
+    { props: { orders, money: MONEY, reconnecting }, locale, session: VISITOR },
     { path: '/p/casa-pepe/order/code', session: VISITOR, messages: { en, es } },
   );
   await settle();
@@ -69,6 +70,17 @@ describe('SentOrders', () => {
     const rejected = words(s.inDoc('oo-sent-order-o3')!);
     expect(rejected).toContain('Rejected');
     expect(rejected).toContain('The restaurant did not accept it. Ask the staff for help.');
+  });
+
+  it.each([
+    { locale: 'en', said: 'It is on its way to the kitchen. You pay when you pick it up.' },
+    { locale: 'es', said: 'Ya va a cocina. Se paga al recogerlo.' },
+  ] as const)('says an accepted pickup order is on its way and paid on pickup ($locale)', async ({ locale, said }) => {
+    const ahead = { ...ORDERS[1]!, id: 'p1', pickup_at: '2026-12-02T13:30:00Z' };
+    const s = await setup(false, locale, [ahead]);
+    const accepted = words(s.inDoc('oo-sent-order-p1')!);
+    expect(accepted).toContain(said);
+    expect(accepted).not.toContain(locale === 'en' ? 'table' : 'mesa');
   });
 
   it('says it is reconnecting only while a read does not get through, keeping the orders', async () => {

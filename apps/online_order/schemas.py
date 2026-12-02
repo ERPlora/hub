@@ -295,6 +295,20 @@ class PublicOrdersOut(Schema):
     )
 
 
+class MergedIn(Schema):
+    """``customer.customer.merged``: the card that stays and the one merged into it; the rest of the payload is
+    ignored."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    id: UUID = Field(description="The customer's card that stays.")
+    absorbed_id: UUID = Field(description="The card merged into it.")
+
+
+class ReassignedOut(Schema):
+    changed: int = Field(description="How many orders moved to the card that stays.")
+
+
 class OrderDecidedOut(Schema):
     id: UUID = Field(description="The order.")
     status: Literal["accepted", "rejected"] = Field(

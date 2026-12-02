@@ -1,12 +1,11 @@
-"""A pickup order in Orders (ONLINE_ORDER-F10, for now): it waits with the customer's name and phone, read from their
-card in Customers, and its pickup time, instead of a table. It is rejected as a table's order is; accepting it into a
-takeaway check is not there yet, so it is refused and the order keeps waiting. Another business never sees it."""
+"""A pickup order in Orders (ONLINE_ORDER-F10): it waits with the customer's name and phone, read from their card in
+Customers, and its pickup time, instead of a table. It is rejected as a table's order is (accepting it, in
+test_pickup_accept.py). Another business never sees it."""
 
 import datetime as dt
 
 import pytest
 from django.utils import timezone
-from live.errors import Conflict
 from live.models import OutboxEvent
 
 from apps.online_order.models import Order
@@ -44,14 +43,6 @@ def test_a_table_s_order_has_no_customer_nor_pickup_time(table_code, dishes):
     run("online_order.public.send", {"code": table_code, "lines": [dish(dishes["cola"])]}, visitor())
     row = run("online_order.order.list", {}, employee()).rows[0]
     assert (row.channel, row.customer_name, row.customer_phone, row.pickup_at) == ("dine_in", None, None, None)
-
-
-def test_it_cannot_be_accepted_yet_and_keeps_waiting(sent):
-    order, _ = sent
-    with pytest.raises(Conflict) as refused:
-        run("online_order.order.accept", {"id": str(order.id)}, employee())
-    assert refused.value.code == "online_order.pickup_not_acceptable"
-    assert Order.objects.get().status == "pending"
 
 
 def test_it_is_rejected_and_its_event_names_no_table(sent):

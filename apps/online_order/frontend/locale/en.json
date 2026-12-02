@@ -91,6 +91,7 @@
       "pendingMessage": "The restaurant will confirm it shortly.",
       "accepted": "Accepted",
       "acceptedMessage": "It is on the table’s check and on its way to the kitchen.",
+      "acceptedPickupMessage": "It is on its way to the kitchen. You pay when you pick it up.",
       "rejected": "Rejected",
       "rejectedMessage": "The restaurant did not accept it. Ask the staff for help."
     },
@@ -134,6 +135,8 @@
       "pickupAt": "Pickup · {time}",
       "rejectedPickup": "{name}’s pickup order was rejected.",
       "rejectedPickupDeletedCustomer": "The pickup order of a deleted customer was rejected.",
+      "acceptedPickup": "{name}’s pickup order is on its way to the kitchen.",
+      "acceptedPickupDeletedCustomer": "The pickup order of a deleted customer is on its way to the kitchen.",
       "deletedCustomer": "Deleted customer"
     },
     "settings": {
