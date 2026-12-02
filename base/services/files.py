@@ -14,11 +14,13 @@ from django.core.files.storage import storages
 from django.utils import translation
 from django.utils.translation import gettext
 from live.context import OperationContext
+from live.assistant import label
 from live.errors import InvalidPayload, PermissionDenied
-from live.operations import AI, operation
+from live.operations import AI, get, operation
 from live.outbox import record_event
 
 from base import events, files, queries
+from base.assistant.cards import FILES
 from base.operations import hub_id
 from base.schemas.files import (
     FileDeletedOut,
@@ -135,6 +137,16 @@ def file_rename(ctx: OperationContext, data: FileRenameIn) -> dict:
     return renamed
 
 
+def _moved_to(ctx: OperationContext, arguments: dict, fields: list[dict]) -> list[dict]:
+    """The card of a move says where it goes, the top folder too, which the write takes empty or not at all: by the
+    name the «Move to…» dialog of Files gives it, the screen's own."""
+    if arguments.get("to"):
+        return fields
+    title = FileMoveIn.model_fields["to"].title
+    top = {"name": "to", "label": label(get("base.file.move"), "to", title), "kind": "text", "value": str(FILES)}
+    return [*(field for field in fields if field["name"] != "to"), top]
+
+
 @operation(
     "base.file.move",
     kind="command",
@@ -142,17 +154,19 @@ def file_rename(ctx: OperationContext, data: FileRenameIn) -> dict:
     input=FileMoveIn,
     output=FilePathOut,
     expose_api=True,
-    ai=AI(
-        description=(
+    # A dict, not AI(...): AI has no ``summary``, the card's own words (base.assistant.cards.card).
+    ai={
+        "description": (
             "Moves a file or a folder of the business's files into another folder, both by their path (the file "
             "«marzo.pdf» into the folder «Facturas»; empty: the top). Never overwrites, and a folder never goes inside "
             "itself."
         ),
-        asks={
+        "asks": {
             "en": ("move march.pdf into Invoices", "put the contracts folder inside Legal"),
             "es": ("mueve marzo.pdf a la carpeta Facturas", "mete la carpeta de contratos dentro de Legal"),
         },
-    ),
+        "summary": _moved_to,
+    },
 )
 def file_move(ctx: OperationContext, data: FileMoveIn) -> dict:
     """To another folder; deleting where it was and uploading where it goes."""
