@@ -77,7 +77,8 @@ async function theSalon(context: BrowserContext, stamp: string): Promise<{ servi
 }
 
 /** She writes `text` from `phone`: the relay starts the answer, which asks the assistant; what it wants waits in «Waiting
- *  for your answer», saying `says`, until the owner's «Approve», and then the assistant hears what Citas answered. */
+ *  for your answer», saying `says` and her once, by her card, never by her phone (hub#2948), until the owner's
+ *  «Approve», and then the assistant hears what Citas answered. */
 async function askAndApprove(page: Page, phone: string, text: string, viewport: string, says: string[], shot?: string): Promise<void> {
   await customerWrites(phone, text, CUSTOMER);
   const flowId = psql(`select id from flow_flow where recipe = '${ANSWER}'`);
@@ -92,6 +93,8 @@ async function askAndApprove(page: Page, phone: string, text: string, viewport: 
   await expect(question).toBeVisible();
   for (const word of says) await expect(question).toContainText(word);
   await expect(question).not.toContainText(/[0-9a-f]{8}-[0-9a-f]{4}-/);
+  await expect(question.locator('[data-testid^=flow-question-data-] li').filter({ hasText: 'Customer:' })).toHaveText([`Customer: ${CUSTOMER}`]);
+  await expect(question).not.toContainText(phone.slice(-9));
   if (shot) {
     await question.scrollIntoViewIfNeeded();
     await noHorizontalScroll(page, viewport);
@@ -154,9 +157,10 @@ for (const viewport of VIEWPORTS) {
       await capture(page, `${TASK}-settings-${viewport.label}`);
 
       // F21, CUSTOMER-F26: she has no card yet and asks for a haircut at 10:00; the card is made before the assistant is
-      // asked, and the booking waits saying for whom, with whom and which service (hub#835).
+      // asked, and the booking waits saying for whom, with whom and which service (hub#835). The assistant also writes her
+      // phone, as a real one does: the booking takes her card and leaves it aside.
       const phone = e2ePhone();
-      const booking = { services: [{ service_id: service.id }], staff_id: member.id, start: `${DAY}T10:00` };
+      const booking = { customer: phone, services: [{ service_id: service.id }], staff_id: member.id, start: `${DAY}T10:00` };
       await askAndApprove(
         page,
         phone,
@@ -189,7 +193,7 @@ for (const viewport of VIEWPORTS) {
       await capture(page, `${TASK}-diary-${viewport.label}`);
 
       // F22: she asks to come at 12:00; after the yes, the Diary shows the new time, with the same professional.
-      const move = { id, start: `${DAY}T12:00` };
+      const move = { id, customer: phone, start: `${DAY}T12:00` };
       await askAndApprove(page, phone, `Can I come at 12:00?\nE2E-ASK appointment__appointment__reschedule ${JSON.stringify(move)}`, viewport.label, [CUSTOMER]);
       const moved = await diaryRow(page, id);
       await expect(moved).toContainText('12:00');
