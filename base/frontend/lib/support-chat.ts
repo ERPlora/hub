@@ -1,6 +1,14 @@
 // The person's conversation with ERPlora's support (BASE-F135), which erplora.com keeps and the Hub hands over: asked for
 // when the screen opens and each time support answers, and marked read while somebody can see it.
-import { attachmentKind, type SupportChatAttachment, type SupportChatDraft } from '@erplora/ui/components';
+import {
+  attachmentKind,
+  type SupportChatAttachment,
+  type SupportChatDraft,
+  type SupportChatThread,
+  withEarlier,
+  withNewest,
+  withSent,
+} from '@erplora/ui/components';
 import { ApiError, fetchFile, type OutputOf, useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { onIonViewDidLeave, onIonViewWillEnter } from '@ionic/vue';
 import { computed, onBeforeUnmount, onMounted, type Ref, shallowRef, watch } from 'vue';
@@ -8,22 +16,10 @@ import { computed, onBeforeUnmount, onMounted, type Ref, shallowRef, watch } fro
 import type { SupportMessage } from '../operations/support';
 
 type MessagesPage = OutputOf<'base.support.messages'>;
-
-interface Thread {
-  /** Oldest first. */
-  messages: SupportMessage[];
-  hasMore: boolean;
-}
+type Thread = SupportChatThread<SupportMessage>;
 
 /** What the server keeps of the screen a message was written from. */
 const PAGE_MAX = 500;
-
-/** `held` with the newest page of the conversation: earlier messages already read back stay, if the page reaches them. */
-export function withNewest(held: Thread, newest: MessagesPage): Thread {
-  const from = held.messages.findIndex(({ id }) => id === newest.messages[0]?.id);
-  if (from < 0) return { messages: newest.messages, hasMore: newest.has_more };
-  return { messages: [...held.messages.slice(0, from), ...newest.messages], hasMore: from > 0 ? held.hasMore : newest.has_more };
-}
 
 const holds = (thread: Thread, id: string): boolean => thread.messages.some((message) => message.id === id);
 
@@ -53,14 +49,14 @@ function useThread(api: Api) {
   const refusal = shallowRef('');
   let lastAsked = 0;
 
-  /** Asks for a page and hands it to `take`, unless another was asked for meanwhile. */
-  async function ask(before: string | null, take: (page: MessagesPage) => void): Promise<void> {
+  /** Asks for a page and shows what `take` makes of it, unless another was asked for meanwhile. */
+  async function ask(before: string | undefined, take: (page: MessagesPage) => Thread): Promise<void> {
     const asked = ++lastAsked;
     loading.value = true;
     failed.value = false;
     try {
       const page = await api.call('base.support.messages', before ? { before } : {});
-      if (asked === lastAsked) take(page);
+      if (asked === lastAsked) thread.value = take(page);
     } catch (error) {
       if (asked !== lastAsked) return;
       if (error instanceof ApiError && error.code === 'base.support_needs_account') refusal.value = error.message;
@@ -70,11 +66,11 @@ function useThread(api: Api) {
     }
   }
 
-  const loadNewest = () => ask(null, (page) => (thread.value = withNewest(thread.value, page)));
-  const loadEarlier = () =>
-    ask(thread.value.messages[0]?.id ?? null, (page) => {
-      thread.value = { messages: [...page.messages, ...thread.value.messages], hasMore: page.has_more };
-    });
+  const loadNewest = () => ask(undefined, (page) => withNewest(thread.value, page));
+  const loadEarlier = async () => {
+    const first = thread.value.messages[0]?.id;
+    if (first) await ask(first, (page) => withEarlier(thread.value, page, first));
+  };
 
   return { thread, loading, failed, refusal, loadNewest, loadEarlier };
 }
@@ -142,7 +138,7 @@ export function useSupportChat() {
 
   async function send(draft: SupportChatDraft): Promise<void> {
     const kept = await sending.run({ ...draft, page: cameFrom() });
-    thread.value = { ...thread.value, messages: [...thread.value.messages, kept] };
+    thread.value = withSent(thread.value, kept);
     // A page asked for before the message was kept may not carry it.
     if (loading.value) void refresh();
   }

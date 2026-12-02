@@ -133,7 +133,7 @@ describe('the conversation', () => {
     expect(m.read()).toBe(1);
   });
 
-  it('gives its earlier messages before the first one, and the last ones stay', async () => {
+  it('gives its earlier messages before the first one, and they stay when support answers', async () => {
     const m = await open({ messages: [MINE, ANSWER], more: true });
 
     m.kept.messages = [said('m0', 'customer', 'Hello')];
@@ -142,6 +142,13 @@ describe('the conversation', () => {
 
     expect(m.asked()).toEqual([null, MINE.id]);
     expect(m.texts()).toEqual(['Hello', MINE.text, ANSWER.text]);
+    expect(m.chat().props('hasMore')).toBe(false);
+
+    m.kept.messages = [MINE, ANSWER, said('m3', 'agent', 'Try this')];
+    m.kept.more = true;
+    await m.told(1, 'm3');
+
+    expect(m.texts()).toEqual(['Hello', MINE.text, ANSWER.text, 'Try this']);
     expect(m.chat().props('hasMore')).toBe(false);
   });
 
@@ -300,6 +307,21 @@ describe('writing', () => {
     await flush();
 
     expect(m.texts()).toEqual([MINE.text, 'Sent']);
+  });
+
+  it('a message that a refresh brings before its own answer shows once', async () => {
+    let keep!: (response: Response) => void;
+    const m = await open({ send: () => new Promise<Response>((resolve) => (keep = resolve)) });
+    const sent = said('m9', 'customer', 'Sent');
+
+    const sending = m.chat().props('send')(DRAFT);
+    m.kept.messages = [MINE, sent, ANSWER];
+    await m.told(1, ANSWER.id);
+    keep(Response.json(sent));
+    await sending;
+    await flush();
+
+    expect(m.texts()).toEqual([MINE.text, 'Sent', ANSWER.text]);
   });
 
   it('a refusal goes back to the chat, which says it and keeps what was written', async () => {
