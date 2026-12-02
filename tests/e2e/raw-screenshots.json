@@ -22,7 +22,6 @@
   "base-home-activity.spec.ts": 1,
   "base-home.spec.ts": 4,
   "base-qa-master.spec.ts": 3,
-  "base-report-problem.spec.ts": 2,
   "base-session-revoke.spec.ts": 1,
   "base-settings-business.spec.ts": 1,
   "base-sign-out.spec.ts": 1,

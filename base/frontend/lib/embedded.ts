@@ -16,6 +16,8 @@ export interface HubHome {
   plan_url: string;
   /** The person's account on erplora.com (the user menu's «My account»). */
   account_url: string;
+  /** Where to write to ERPlora's support when its chat does not answer. */
+  support_email?: string;
   /** «Members» of this business on erplora.com, where people are invited, given a role and removed. */
   members_url?: string;
   /** This business on erplora.com's panel (the bar's «erplora.com», BASE-F11); empty for who may not open it. */

@@ -40,6 +40,7 @@ READS = {
     "system_logs": "base.event.list",
     "settings_data": "base.blueprint.list",
     "profile": "base.profile.get",
+    "support": "base.support.messages",
 }
 
 

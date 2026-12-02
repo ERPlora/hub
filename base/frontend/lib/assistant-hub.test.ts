@@ -335,6 +335,7 @@ describe("the platform's screens (base's catalogue)", () => {
     expect(platformScreenKey('/')).toBe('base.assistant.screens.home');
     expect(platformScreenKey('/settings')).toBe('base.assistant.screens.settings');
     expect(platformScreenKey('/employees')).toBe('base.assistant.screens.employees');
+    expect(platformScreenKey('/support')).toBe('base.assistant.screens.support');
     expect(platformScreenKey('/customer/customers')).toBeNull();
     expect(platformScreenKey('toString')).toBeNull();
   });
