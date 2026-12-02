@@ -24,6 +24,7 @@ def settings_row(settings: Settings) -> dict:
     return {
         "print_receipt_on_sale": settings.print_receipt_on_sale,
         "open_drawer_on_sale": settings.open_drawer_on_sale,
+        "print_logo": settings.print_logo,
         "receipt_copies": settings.receipt_copies,
         **{f"{field}_id": getattr(settings, f"{field}_id") for field in DEFAULT_FIELDS.values()},
         # The factory values are an unsaved row: they were never saved.
@@ -52,7 +53,7 @@ def settings_row(settings: Settings) -> dict:
             ),
         },
         "description": "Get the printing settings: whether the receipt prints and the drawer opens by itself at checkout, "
-        "the receipt copies and the printer chosen for each function (receipts, kitchen, bar, labels). The receipt's "
+        "whether the receipts, bills and invoices carry the business's logo, the receipt copies and the printer chosen for each function (receipts, kitchen, bar, labels). The receipt's "
         "header and footer are not here: they are Sales' settings."
     },
 )

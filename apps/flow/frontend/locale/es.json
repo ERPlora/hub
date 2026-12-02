@@ -2324,6 +2324,7 @@
       "primary_color": "Color principal",
       "print_error": "Error de impresión",
       "print_pass": "Pasada de impresión",
+      "print_logo": "Imprimir el logo",
       "print_receipt_on_sale": "Imprimir el tique al vender",
       "printed_at": "Fecha de impresión",
       "printer": "Impresora",

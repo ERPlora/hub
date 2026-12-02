@@ -76,12 +76,13 @@
         "services": "Services booked online",
         "servicesHelp": "Each switch is saved at once, in Services."
       },
+      "logoNote": "The page’s logo is your business’s.",
+      "logoLink": "Change the logo",
       "fields": {
         "is_enabled": "Public page on",
         "page_title": "Page title",
         "welcome_message": "Welcome message",
         "primary_color": "Primary colour",
-        "logo": "Logo",
         "require_email": "Email required",
         "max_upcoming_per_customer": "Upcoming bookings per mobile",
         "allow_staff_selection": "Let the customer choose the professional",

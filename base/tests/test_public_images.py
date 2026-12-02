@@ -1,4 +1,4 @@
-"""An image a business uploads for anyone to see on its own pages (the website's images, the booking page's logo):
+"""An image a business uploads for anyone to see on its own pages (the website's images, the business's logo):
 ``base.public_images``. It comes in base64 as a JPG, PNG or WebP of 5 MB and 8000 pixels a side at most, read whole by
 Pillow as the type it claims, and is kept as it came under its hub's prefix, in its app's folder, named by its
 content, within the plan's space as Files counts it."""
@@ -27,7 +27,7 @@ pytestmark = pytest.mark.django_db
 
 A = Scope("host", "a")
 BASE_PO = Path(public_images.__file__).parent / "locale" / "es" / "LC_MESSAGES" / "django.po"
-FOLDER = "online_booking/logo/"
+FOLDER = "logo/"
 
 
 def ctx(language: str = "en") -> OperationContext:

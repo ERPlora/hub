@@ -2849,6 +2849,34 @@ msgstr "roles propios"
 msgid "role in this business"
 msgstr "rol en este negocio"
 
+msgctxt "business logo"
+msgid "single row"
+msgstr "fila única"
+
+msgctxt "business logo"
+msgid "file"
+msgstr "fichero"
+
+msgctxt "business logo"
+msgid "print width"
+msgstr "ancho impreso"
+
+msgctxt "business logo"
+msgid "print height"
+msgstr "alto impreso"
+
+msgctxt "business logo"
+msgid "print dots"
+msgstr "puntos impresos"
+
+msgctxt "business logo"
+msgid "updated at"
+msgstr "actualizado el"
+
+msgctxt "business logo"
+msgid "business logo"
+msgstr "logo del negocio"
+
 msgctxt "support access"
 msgid "support may come in"
 msgstr "soporte puede entrar"

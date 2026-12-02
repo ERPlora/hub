@@ -1,4 +1,5 @@
-"""Schemas of the business's settings (``base.business.get``) and its locations (``base.location.list``)."""
+"""Schemas of the business's settings (``base.business.get``), its logo (``base.business.logo_set``,
+``base.business.logo_remove``) and its locations (``base.location.list``)."""
 
 from uuid import UUID
 
@@ -30,7 +31,21 @@ class BusinessOut(Schema):
         description="The business's settings on erplora.com, where an owner or an administrator changes its name, time "
         "zone and language; empty in a demo and on ERPlora's own hub."
     )
+    logo_url: str = Field(description="Where the business's own address serves its logo; empty = none.")
+    logo_print_url: str = Field(
+        description="Where the business's own address serves its logo as the receipt printer prints it, in black and "
+        "white; empty = none."
+    )
 
+
+class LogoRemoveIn(Schema):
+    """No input: the business's logo."""
+
+
+class BusinessLogoOut(Schema):
+    id: str = Field(description="The logo's file; empty = none.")
+    url: str = Field(description="Where the business's own address serves the logo; empty = none.")
+    print_url: str = Field(description="Where it serves the logo as it prints, in black and white; empty = none.")
 
 
 # ── Locations ──────────────────────────────────────────────────────────────────────────────────────────────────────

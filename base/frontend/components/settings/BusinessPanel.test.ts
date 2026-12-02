@@ -17,6 +17,8 @@ const BUSINESS: Business = {
   currency_decimals: 2,
   demo: false,
   settings_url: 'https://erplora.com/businesses/0199/settings',
+  logo_url: '',
+  logo_print_url: '',
 };
 
 const withInvoice = (session: SessionMe, state: 'on' | 'off' = 'on'): SessionMe => ({
@@ -91,7 +93,15 @@ describe('BusinessPanel', () => {
     expect(m.wrapper.get('[data-testid="business-where"]').text()).toBe(
       'El nombre, la zona horaria y el idioma se cambian en erplora.com. El país no cambia una vez listo el negocio.',
     );
-    expect(m.wrapper.findAll('ion-input, ion-select, input, select')).toHaveLength(0);
+    const registered = m.wrapper.findAll('.settings-business__card')[0];
+    expect(registered.findAll('ion-input, ion-select, input, select')).toHaveLength(0);
+  });
+
+  it('below, the business’s logo, which whoever runs it uploads here', async () => {
+    const m = await panel({ business: { ...BUSINESS, logo_url: '/p/media/hub/logo/0123456789abcdef.png', logo_print_url: '/p/media/hub/logo/0123456789abcdef.print.png' } });
+    const card = m.wrapper.get('[data-testid="business-logo-card"]');
+    expect(card.get('[data-testid="business-logo-image"]').attributes('src')).toBe('/p/media/hub/logo/0123456789abcdef.png');
+    expect(card.get('[data-testid="business-logo-print-label"]').text()).toBe('Así sale en el papel');
   });
 
   // The installed app's webview opens nothing on a `_blank` link.

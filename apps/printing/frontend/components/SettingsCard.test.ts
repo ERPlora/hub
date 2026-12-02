@@ -17,6 +17,7 @@ const prop = (el: Element | null, name: string): unknown => (el as unknown as Re
 const FACTORY: SettingsOut = {
   print_receipt_on_sale: true,
   open_drawer_on_sale: false,
+  print_logo: true,
   receipt_copies: 1,
   receipt_printer_id: null,
   kitchen_printer_id: null,
@@ -149,10 +150,28 @@ describe('SettingsCard', () => {
     expect(s.find('printing-settings-read-only').text()).toContain('You do not have permission');
   });
 
+  it('«Print the logo» comes on, says where it prints and where the logo is uploaded, and saves when turned off', async () => {
+    const s = await setup();
+    await s.result(OP, FACTORY);
+    expect(s.find('printing-settings-label-print_logo').text()).toBe('Print the logo');
+    expect(s.find('printing-settings-hint-print_logo').text()).toBe(
+      'On the receipt, the table bill and the invoice; never on the kitchen orders. The logo is uploaded in Settings › Business.',
+    );
+    expect(prop(s.field('print_logo'), 'checked')).toBe(true);
+    await ionToggle(s.field('print_logo'), false);
+    s.answer(200, { ...FACTORY, print_logo: false });
+    await click(s.inDoc('printing-settings-save'));
+    expect(s.sent().at(-1)?.body).toEqual({ print_logo: false });
+  });
+
   it('speaks Spanish', async () => {
     const s = await setup(true, 'es');
     await s.result(OP, FACTORY);
     expect(s.find('printing-settings-label-print_receipt_on_sale').text()).toBe('Imprimir tique al cobrar');
+    expect(s.find('printing-settings-label-print_logo').text()).toBe('Imprimir el logo');
+    expect(s.find('printing-settings-hint-print_logo').text()).toBe(
+      'En el tique, la cuenta de la mesa y la factura; nunca en las comandas. El logo se sube en Ajustes › Negocio.',
+    );
     expect(s.inDoc('printing-settings-save')?.textContent?.trim()).toBe('Guardar ajustes');
   });
 

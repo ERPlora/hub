@@ -62,9 +62,9 @@ live("base.import.list", on=sorted({*DATA_EVENTS, *APP_EVENTS}))
 live("base.hub.dumps", on=sorted([HUB_RESET_PROGRESSED, HUB_DATA_RESET]))
 
 # ── Business settings and the hub's context ───────────────
-# The SaaS registers the business again when its owner changes its name, time zone or language on erplora.com
-# Settings › Business follows it without reloading.
-live("base.business.get", on=[HUB_REGISTERED])
+# The SaaS registers the business again when its owner changes its name, time zone or language on erplora.com, and
+# whoever runs it changes its logo here: Settings › Business follows both without reloading.
+live("base.business.get", on=[HUB_REGISTERED, events.BUSINESS_LOGO_CHANGED])
 
 # ── System ─────────────────────────────────────────────────────────────────────────────────────────────────────
 # The failed events follow the relay, who resends or discards them, and the photo (it turns their app on or off).

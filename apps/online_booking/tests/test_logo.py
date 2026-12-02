@@ -1,32 +1,27 @@
-"""The booking page's logo: the owner uploads it in Settings (a JPG, PNG or WebP, as the website takes its images),
-saves it with the page's other settings and the page shows it from the business's own address, the only one its
-Content Security Policy loads images from. An address of somewhere else is no longer taken."""
+"""The booking page's logo is the business's (BASE-F134): uploaded once in Settings › Business, it shows at the top of
+the page and of the customer's personal link, from the business's own address, the only one the page's Content Security
+Policy loads images from. The app keeps no logo of its own: its settings neither take nor give one, and the upload it
+had is gone."""
 
 import base64
 import hashlib
 import io
-import os
 
 import pytest
-from django.conf import settings as django_settings
-from django.core.files.base import ContentFile
-from live.errors import InvalidPayload, PermissionDenied
+from live.operations import UnknownOperation
 from PIL import Image as PILImage
 
 from apps.flow.tests.test_api import post
-from apps.online_booking.models import Settings
-from base.storage import hub_prefix
-from base.tenancy.context import use_hub
+from base.media import LOGO_FOLDER
+from base.storage import media_url
 from base.tests.test_images import hub_files as hub_files
 from base.tests.test_public_door import B_HOST, door
 from control.models.hubs import Hub
 
-from .conftest import HOST, HUB_DB, A, B, make_page, public, run
+from .conftest import HOST, HUB_DB, A, make_page, public, run
 from .test_api import admin_client as admin_client
 
 pytestmark = HUB_DB
-
-FOLDER = "online_booking/logo/"
 
 
 def png(colour=(200, 30, 30)) -> bytes:
@@ -35,136 +30,69 @@ def png(colour=(200, 30, 30)) -> bytes:
     return buffer.getvalue()
 
 
-def upload(raw: bytes, **options):
+def business_logo(raw: bytes) -> str:
+    """The business's logo, uploaded as Settings › Business uploads it; its address."""
     data = {"filename": "logo.png", "content_type": "image/png", "data_base64": base64.b64encode(raw).decode()}
-    return run("online_booking.settings.upload_logo", data, **options)
+    return run("base.business.logo_set", data, role="hub_owner").url
 
 
 def hub_of(scope):
     return Hub.objects.get(slug=scope.key).id
 
 
-def name_of(raw: bytes) -> str:
-    return f"{hashlib.sha256(raw).hexdigest()[:16]}.png"
-
-
-def test_the_owner_uploads_a_logo_and_it_is_kept_in_the_business_s_public_folder(hub_files):
+def test_the_page_shows_the_business_s_logo_from_its_own_address(hub_files):
+    make_page()
     raw = png()
 
-    logo = upload(raw)
+    url = business_logo(raw)
 
-    assert logo.id == name_of(raw)
-    assert logo.url == f"/p/media/{hub_of(A).hex}/{FOLDER}{name_of(raw)}"
-    assert hub_files.open(f"{hub_prefix(hub_of(A))}/{FOLDER}{name_of(raw)}").read() == raw
-    # Uploading is not saving: the page keeps its logo until the settings are saved.
-    assert not Settings.objects.exists()
+    assert url == media_url(hub_of(A), f"{LOGO_FOLDER}{hashlib.sha256(raw).hexdigest()[:16]}.png")
+    assert public("page").logo_url == url
 
 
-def test_only_who_saves_the_settings_uploads_a_logo(hub_files):
-    with pytest.raises(PermissionDenied):
-        upload(png(), role="hub_manager")
-    assert not hub_files.exists(f"{hub_prefix(hub_of(A))}/{FOLDER}")
-
-
-def test_a_file_that_is_no_image_is_refused_on_its_field(hub_files):
-    with pytest.raises(InvalidPayload) as refused:
-        run(
-            "online_booking.settings.upload_logo",
-            {"filename": "logo.png", "content_type": "image/png", "data_base64": base64.b64encode(b"text").decode()},
-        )
-    assert set(refused.value.fields) == {"data_base64"}
-
-
-def test_the_saved_logo_is_in_the_settings_and_on_the_page_from_the_business_s_own_address(hub_files):
+def test_without_a_logo_of_the_business_the_page_shows_its_name_alone():
     make_page()
-    logo = upload(png())
-
-    saved = run("online_booking.settings.update", {"logo": logo.id})
-
-    assert (saved.logo, saved.logo_url) == (logo.id, logo.url)
-    assert run("online_booking.settings.get").logo_url == logo.url
-    assert Settings.objects.get().logo == logo.id
-    page_logo = public("page").logo_url
-    assert page_logo == logo.url
-    assert page_logo.startswith("/p/media/")
-
-
-def test_removing_the_logo_leaves_the_page_without_one(hub_files):
-    make_page()
-    run("online_booking.settings.update", {"logo": upload(png()).id})
-
-    saved = run("online_booking.settings.update", {"logo": ""})
-
-    assert (saved.logo, saved.logo_url) == ("", "")
     assert public("page").logo_url == ""
 
 
-def test_a_logo_never_uploaded_is_refused_on_its_field_and_nothing_is_saved(hub_files):
-    make_page(page_title="Salón Lucía")
-    never = name_of(png(colour=(1, 2, 3)))
+def test_the_settings_neither_give_nor_take_a_logo(admin_client):
+    make_page()
 
-    with pytest.raises(InvalidPayload) as refused:
-        run("online_booking.settings.update", {"logo": never, "page_title": "Otro"})
+    shown = run("online_booking.settings.get").model_dump()
+    refused = post(admin_client, "/online_booking/settings", {"logo": "0123456789abcdef.png"})
 
-    assert set(refused.value.fields) == {"logo"}
-    assert (Settings.objects.get().logo, Settings.objects.get().page_title) == ("", "Salón Lucía")
-
-
-@pytest.mark.parametrize(
-    "logo", ["https://salon.example/logo.png", "../avatars/0123456789abcdef.png", "0123456789abcdef.gif", "logo.png"]
-)
-def test_a_logo_that_is_no_name_of_an_upload_is_refused_on_its_field(admin_client, logo):
-    refused = post(admin_client, "/online_booking/settings", {"logo": logo})
-
+    assert "logo" not in shown and "logo_url" not in shown
     assert (refused.status_code, set(refused.json()["error"]["fields"])) == (422, {"logo"})
-    assert refused.json()["error"]["fields"]["logo"] == "That logo was not uploaded to this business: upload it again."
 
 
-def test_an_address_of_somewhere_else_is_no_longer_taken(admin_client):
-    refused = post(admin_client, "/online_booking/settings", {"logo_url": "https://salon.example/logo.png"})
+def test_the_app_s_own_upload_is_gone(admin_client):
+    body = {"filename": "logo.png", "content_type": "image/png", "data_base64": base64.b64encode(png()).decode()}
 
-    assert (refused.status_code, set(refused.json()["error"]["fields"])) == (422, {"logo_url"})
-    assert not Settings.objects.exists()
-
-
-def test_a_logo_bigger_than_djangos_ceiling_still_uploads(admin_client, hub_files):
-    buffer = io.BytesIO()
-    PILImage.frombytes("RGB", (1000, 1000), os.urandom(3_000_000)).save(buffer, format="PNG")
-    raw = buffer.getvalue()
-    assert len(raw) > django_settings.DATA_UPLOAD_MAX_MEMORY_SIZE
-    body = {"filename": "logo.png", "content_type": "image/png", "data_base64": base64.b64encode(raw).decode()}
-
-    response = post(admin_client, "/online_booking/settings/logo", body)
-
-    assert (response.status_code, response.json()["id"]) == (201, name_of(raw))
+    assert post(admin_client, "/online_booking/settings/logo", body).status_code in (404, 405)
+    with pytest.raises(UnknownOperation):
+        run("online_booking.settings.upload_logo", body)
 
 
-def test_another_business_s_logo_is_never_taken_nor_shown(hub_files, hub_b):
-    make_page()
-    with use_hub(hub_b):
-        make_page()
-        theirs = upload(png(colour=(9, 9, 9)), scope=B)
-        run("online_booking.settings.update", {"logo": theirs.id}, scope=B)
-
-    with pytest.raises(InvalidPayload) as refused:
-        run("online_booking.settings.update", {"logo": theirs.id})
-
-    assert set(refused.value.fields) == {"logo"}
-    assert public("page").logo_url == ""
-    with use_hub(hub_b):
-        assert theirs.url.startswith(f"/p/media/{hub_of(B).hex}/")
-
-
-def test_the_page_shows_the_logo_a_visitor_can_open_on_the_business_s_address(client, hub_files, hub_b):
+def test_the_logo_a_visitor_opens_is_the_business_s_and_another_business_does_not_serve_it(client, hub_files):
     raw = png()
     make_page()
-    run("online_booking.settings.update", {"logo": upload(raw).id})
-    hub_files.save(f"{hub_prefix(hub_of(B))}/{FOLDER}{name_of(raw)}", ContentFile(raw))
+    business_logo(raw)
 
     url = door(client, "online_booking.public.page").json()["logo_url"]
     served = client.get(url, HTTP_HOST=HOST)
 
     assert served.status_code == 200
     assert b"".join(served.streaming_content) == raw
-    # From another business's address, even the same file is not its to serve.
     assert client.get(url, HTTP_HOST=B_HOST).status_code == 404
+
+
+def test_a_business_s_logo_never_shows_on_another_s_page(hub_files, hub_b):
+    from base.tenancy.context import use_hub
+
+    from .conftest import B
+
+    make_page()
+    business_logo(png())
+    with use_hub(hub_b):
+        make_page()
+        assert run("online_booking.public.page", ctx=None, scope=B, permissions={"online_booking.public"}).logo_url == ""

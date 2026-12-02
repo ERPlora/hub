@@ -22,10 +22,30 @@ export interface Business {
   demo: boolean;
   /** The business's settings on erplora.com; empty in a demo and on ERPlora's own hub. */
   settings_url: string;
+  /** Its logo, served from the business's own address; empty = none. */
+  logo_url: string;
+  /** Its logo in black and white, as the receipt printer prints it; empty = none. */
+  logo_print_url: string;
+}
+
+/** `base.ImageUploadIn`: a JPG, PNG or WebP in base64. */
+export interface LogoUploadIn {
+  filename: string;
+  content_type: 'image/jpeg' | 'image/png' | 'image/webp';
+  data_base64: string;
+}
+
+/** `base.BusinessLogoOut`: the logo kept; all empty once removed. */
+export interface BusinessLogo {
+  id: string;
+  url: string;
+  print_url: string;
 }
 
 declare module '@erplora/ui/sdk' {
   interface Operations {
     'base.business.get': { input: NoInput; output: Business };
+    'base.business.logo_set': { input: LogoUploadIn; output: BusinessLogo };
+    'base.business.logo_remove': { input: NoInput; output: BusinessLogo };
   }
 }

@@ -2324,6 +2324,7 @@
       "primary_color": "Primary color",
       "print_error": "Print error",
       "print_pass": "Print pass",
+      "print_logo": "Print the logo",
       "print_receipt_on_sale": "Print receipt on sale",
       "printed_at": "Printed at",
       "printer": "Printer",

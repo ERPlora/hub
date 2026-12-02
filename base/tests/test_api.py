@@ -120,6 +120,8 @@ def test_the_spas_route_map_names_every_base_route():
         *DATA_ROUTES,
         # Business settings.
         ("GET", "/api/business", "base.business.get"),
+        ("POST", "/api/business/logo", "base.business.logo_set"),
+        ("POST", "/api/business/logo/remove", "base.business.logo_remove"),
         # System.
         ("GET", "/api/system/status", "base.system.status"),
         ("GET", "/api/system/events", "base.event.list"),

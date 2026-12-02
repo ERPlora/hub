@@ -4,6 +4,7 @@ import type { EmptyIn } from './fields';
 export interface SettingsOut {
   print_receipt_on_sale: boolean;
   open_drawer_on_sale: boolean;
+  print_logo: boolean;
   receipt_copies: number;
   receipt_printer_id: string | null;
   kitchen_printer_id: string | null;
@@ -16,6 +17,7 @@ export interface SettingsOut {
 export interface SettingsPatchIn {
   print_receipt_on_sale?: boolean;
   open_drawer_on_sale?: boolean;
+  print_logo?: boolean;
   receipt_copies?: number;
   receipt_printer?: string | null;
   kitchen_printer?: string | null;

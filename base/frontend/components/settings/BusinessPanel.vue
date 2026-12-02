@@ -2,6 +2,7 @@
 // Settings › Business: the business as erplora.com registered it (ERPlora's own, as its server says), read only because
 // erplora.com owns it and pushes every change. «Change on erplora.com» leaves the Hub by `openExternalLink` (the
 // installed app opens nothing on a `_blank` link) and is never offered in the Google Play copy (`managementOffered`).
+// Below, the business's logo, the one thing of the business uploaded here (`BusinessLogoField`).
 import { InlineFeedback } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
 import { HubIcon, openExternalLink, useSession } from '@erplora/ui/shell';
@@ -10,6 +11,7 @@ import { computed, onBeforeUnmount, ref } from 'vue';
 
 import { useBaseI18n } from '../../lib/i18n';
 import { managementOffered } from '../../lib/management';
+import BusinessLogoField from './BusinessLogoField.vue';
 import SettingsRow from './SettingsRow.vue';
 
 /** How often the time of the business's zone moves on while the screen is open. */
@@ -167,6 +169,13 @@ const shown = (text: string | undefined) => text || t('base.settingsBusiness.non
             <span data-testid="business-change-label">{{ t('base.settingsBusiness.change') }}</span>
           </ion-button>
         </footer>
+      </section>
+
+      <section
+        class="settings-business__card"
+        data-testid="business-logo-card"
+      >
+        <BusinessLogoField :business="data" />
       </section>
 
       <section
