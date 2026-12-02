@@ -84,6 +84,11 @@ describe('SplitRules: the rules', () => {
     expect(s.table().props()).toMatchObject({ views: ['table', 'cards'], addable: true, testid: 'tip-split-rules' });
   });
 
+  it('on a tablet upright the rules are cards, which keep the pool and the tip-outs whole', async () => {
+    const s = await setup();
+    expect(s.prop('cardBreakpoint')).toBe(900);
+  });
+
   it('without rules says each tip is whoever served’s', async () => {
     const s = await setup();
     await s.show({ rules: [] });

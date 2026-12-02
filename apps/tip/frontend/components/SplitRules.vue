@@ -13,6 +13,9 @@ import { poolText, tipOutTexts } from '../lib/split';
 import type { RuleOut } from '../operations/split';
 import RuleFormModal from './RuleFormModal.vue';
 
+/** A rule is its pool and its tip-outs, too long for a row on a tablet upright: there, cards keep them whole. */
+const RULES_AS_CARDS_BELOW = 900;
+
 const t = useT();
 const locale = useLocale();
 const { confirm } = useConfirm();
@@ -100,6 +103,7 @@ function onAction({ actionId, row }: { actionId: string; row: RuleOut }): void {
     :page-size="100"
     :page-size-chooser="false"
     :views="['table', 'cards']"
+    :card-breakpoint="RULES_AS_CARDS_BELOW"
     card-title-column="name"
     :card-icon="() => 'people-outline'"
     :entity-label="{ one: $t('tip.split.rules.entity.one'), many: $t('tip.split.rules.entity.many') }"

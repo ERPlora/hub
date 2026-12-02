@@ -7,7 +7,7 @@
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { localDay, pickDay } from './date-time-fields';
-import { A, api, capture, login, psql, shown, turnOffTurnedOn, turnOnMissing } from './helpers';
+import { A, api, capture, login, psql, saveSessionForTheSweep, shown, turnOffTurnedOn, turnOnMissing } from './helpers';
 import { cleanInventory, createProduct } from './inventory-helpers';
 import { chargeByApi, cleanSales, drawerOff, restoreDrawer, stamp } from './sale-helpers';
 import { capturedAtEachSize, THREE_SIZES } from './screen';
@@ -98,6 +98,7 @@ test.afterAll(async ({ browser }) => {
 test('TIP-F08, TIP-F09: the owner creates the floor pool with its tip-out, changes it and deletes a spare rule', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await login(page, A, '/tip/split');
+  await saveSessionForTheSweep(page.context());
   const screen = shown(page);
   await expect(screen.locator('[data-testid=tip-split-view]')).toBeVisible();
 
