@@ -20,8 +20,8 @@ msgstr "Impuestos"
 msgid "Tax categories and the VAT rate of each one, by country, region and date."
 msgstr "Las categorías fiscales y el tipo de IVA de cada una, por país, región y fecha."
 
-msgid "Taxes keeps the tax categories your products and services point to, and the rules that give each one its rate in your country or region and between two dates: VAT, IGIC or IPSI, exempt or not subject operations and the equivalence surcharge. It comes with the Spanish rates ready, lets you schedule a rate change ahead, never lets two rates apply on the same day, and is what the till and the invoices use to charge and declare each line."
-msgstr "Impuestos guarda las categorías fiscales a las que apuntan tus productos y servicios, y las reglas que dan a cada una su tipo en tu país o región y entre dos fechas: IVA, IGIC o IPSI, operaciones exentas o no sujetas y el recargo de equivalencia. Trae los tipos de España listos, deja programar un cambio de tipo por adelantado, nunca deja dos tipos vigentes el mismo día y es lo que usan la caja y las facturas para cobrar y declarar cada línea."
+msgid "Taxes keeps the tax categories your products and services point to, and the rules that give each one its rate in your country or region and between two dates: VAT, IGIC or IPSI, exempt or not subject operations and the equivalence surcharge. It comes with the Spanish rates ready, lets you schedule a rate change ahead, never lets two rates apply on the same day, and is what your sales and invoices use to charge and declare each line."
+msgstr "Impuestos guarda las categorías fiscales a las que apuntan tus productos y servicios, y las reglas que dan a cada una su tipo en tu país o región y entre dos fechas: IVA, IGIC o IPSI, operaciones exentas o no sujetas y el recargo de equivalencia. Trae los tipos de España listos, deja programar un cambio de tipo por adelantado, nunca deja dos tipos vigentes el mismo día y es lo que usan tus ventas y tus facturas para cobrar y declarar cada línea."
 
 msgid "Categories"
 msgstr "Categorías"
@@ -42,8 +42,8 @@ msgstr "Ajustes"
 msgid "Your taxes"
 msgstr "Tus impuestos"
 
-msgid "Set up the VAT rates of the country you sell in so the till can price a sale."
-msgstr "Configura los tipos de IVA del país en el que vendes para que el TPV pueda calcular el precio de una venta."
+msgid "Set up the VAT rates of the country you sell in so every sale and invoice carries the right tax."
+msgstr "Configura los tipos de IVA del país en el que vendes para que cada venta y cada factura lleve el impuesto correcto."
 
 msgid "Restaurant — food"
 msgstr "Restauración — comida"

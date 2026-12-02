@@ -785,15 +785,15 @@ is part of the VeriFactu chain. Create a new series if you need others." says so
 Involved: none
 
 ### INVOICE-F14 Know whether the year's numbering is ready
-<!-- from WORKBOOK.md sha256:d205ec105467 -->
+<!-- from WORKBOOK.md sha256:28fd85817c36 -->
 Status: done
 Actor: owner, manager, administrator, assistant
 Screen: Home, Series
 Steps:
 1. On Home, while the business has no series, "Finish setting up your business" shows the step "Your
-   invoice numbering" with the pill "Recommended": "Before your first sale, check the prefix your invoice
-   numbers will carry. If you are coming from another system, continue its numbering instead of starting
-   again at 1.". Only whoever keeps the series sees it.
+   invoice numbering" with the pill "Recommended": "Before you issue your first ticket or invoice, check the
+   prefix your invoice numbers will carry. If you are coming from another system, continue its numbering
+   instead of starting again at 1.". Only whoever keeps the series sees it.
 2. "Set up" opens **Invoicing → Series**. If you want another prefix, another format or to continue the
    numbering of another system, create the year's series there; if not, there is nothing to
    do: the series are created by themselves with the first document.

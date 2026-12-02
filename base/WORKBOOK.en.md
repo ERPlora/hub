@@ -554,7 +554,7 @@ On the Employees screens and the API documentation:
 | BASE-F135 | Talk to support in the chat | done |
 
 ### BASE-F01 See what the business still has to set up
-<!-- from WORKBOOK.md sha256:ed75c3653f5d -->
+<!-- from WORKBOOK.md sha256:49193a64fb71 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary, The "You cannot issue invoices yet" notice
@@ -566,8 +566,8 @@ Steps:
      "Recommended" ones show folded only if nothing else is left. "View all" shows every step, the done ones
      too, in the order the apps set.
   3. The platform's are "Your apps" (turn on at least one business app; Taxes, which every business is born
-     with, does not count, since with it alone the till has nothing to sell) and "Your team" (add the people who
-     will use the till); the rest come from each app that is on.
+     with, does not count, since with it alone there is nothing to sell or invoice) and "Your team" (add the
+     people who work with you); the rest come from each app that is on.
   4. Besides, for each app mandatory in the business's country that is off, an "Important" step of the
      platform: "Turn on VeriFactu" with "It is mandatory for businesses in Spain." (VeriFactu, in Spain) or
      "Turn on Taxes" with the business's country (Taxes, in every one). Only whoever runs the business sees it,

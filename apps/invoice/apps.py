@@ -28,15 +28,15 @@ class InvoiceConfig(LiveAppConfig):
     premium = False
     # The app store's texts, which register_apps writes to shared.app.
     summary = _(
-        "Every charged sale becomes a numbered ticket or invoice, corrected only by rectifying invoices."
+        "Invoices by hand, from a quote or from each sale, numbered with no gaps and corrected only by rectifying ones."
     )
     description = _(
-        "Invoicing turns every charged sale into its fiscal document: a simplified invoice for a ticket, "
-        "a full invoice when the customer gives a tax ID, the full invoice that replaces a ticket the "
-        "customer already took, and the rectifying invoice of every refund and void. Each document is "
-        "numbered in its series and year with no gaps, carries the business as issuer, is never edited "
-        "and is printed or saved as PDF. Invoices issued by hand, marked as paid and the numbering "
-        "series are managed here too, ready for VeriFactu."
+        "Invoicing issues your quotes and invoices. An invoice is made by hand, from an accepted quote or "
+        "from every charged sale: a simplified invoice for a ticket, a full invoice when the customer gives "
+        "a tax ID, the full invoice that replaces a ticket the customer already took, and the rectifying "
+        "invoice of every refund and void. Each invoice is numbered in its series and year with no gaps, "
+        "carries the business as issuer, is never edited and is printed or saved as PDF. Invoices are "
+        "emailed and marked as paid, and the numbering series are managed here too, ready for VeriFactu."
     )
     verticals = ["hair_salon", "restaurant"]
     # An invoice is born from a sale (its lines, amounts and frozen rules: a foreign key), its fiscal
@@ -138,8 +138,8 @@ class InvoiceConfig(LiveAppConfig):
             configured_when=[SetupCheck(field="total_series", truthy=True)],
             title=_("Your invoice numbering"),
             description=_(
-                "Before your first sale, check the prefix your invoice numbers will carry. If you are coming from "
-                "another system, continue its numbering instead of starting again at 1."
+                "Before you issue your first ticket or invoice, check the prefix your invoice numbers will carry. "
+                "If you are coming from another system, continue its numbering instead of starting again at 1."
             ),
             icon="ion:layers-outline",
             route="/invoice/series",
