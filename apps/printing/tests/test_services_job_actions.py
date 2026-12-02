@@ -5,7 +5,7 @@ from live.errors import Conflict, NotFound, PermissionDenied
 
 from apps.printing.models import Printer, PrintJob
 from apps.printing.tests.conftest import HUB_DB, ctx_for, enqueue, printer, run
-from apps.printing.tests.test_services import claim, done, events, expire
+from apps.printing.tests.test_services import claim, done, events, expire, failure
 
 pytestmark = HUB_DB
 
@@ -47,10 +47,35 @@ def test_a_queued_failed_or_unanswered_job_is_retried_and_nothing_else():
         run("printing.job.retry", {"reference": "T-7"})
     assert refused.value.code == "printing.job_not_retryable"
     assert refused.value.message == (
-        "Only a queued or failed job, or a sent one with no answer, goes back to the queue; this one is sent."
+        "Only a queued, failed or unknown job, or a sent one with no answer, goes back to the queue; this one is sent."
     )
     expire(queued.id)
     assert run("printing.job.retry", {"reference": "T-7"}).status == "pending"
+
+
+def unknown_job(till: Printer) -> PrintJob:
+    queued = enqueue().job
+    claim(till)
+    failure(queued.id, "print_outcome_unknown", delivery="unknown")
+    return PrintJob.objects.get(pk=queued.id)
+
+
+def test_a_person_prints_an_unknown_job_again():
+    till = printer("Till")
+    unknown = unknown_job(till)
+    out = run("printing.job.retry", {"job_id": str(unknown.id)}, ctx_for(actor="Ana"))
+    assert (out.status, out.attempts, out.retried_by, out.retryable, out.cancellable) == ("pending", 0, "Ana", True, True)
+    assert events("printing.job.retried") == [{"id": str(unknown.id)}]
+    assert claim(till).id == unknown.id
+
+
+def test_a_person_discards_an_unknown_job():
+    till = printer("Till")
+    unknown = unknown_job(till)
+    assert (run("printing.job.get", {"job_id": str(unknown.id)}).retryable, unknown.status) == (True, "unknown")
+    out = run("printing.job.cancel", {"job_id": str(unknown.id), "reason": "it came out"})
+    assert (out.status, out.cancel_reason) == ("cancelled", "it came out")
+    assert PrintJob.objects.get(pk=unknown.id).document == {}
 
 
 def test_a_job_is_cancelled_with_its_reason_stays_and_lets_its_document_go():

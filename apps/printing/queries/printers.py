@@ -22,7 +22,7 @@ from base.ordering import list_order
 from base.text_search import contains_text
 
 from .settings import DEFAULT_FIELDS, current_settings
-from .waiting import PENDING
+from .waiting import queue_counts
 
 #: A job of a printer queued for longer than this makes the printer «waiting».
 WAITING_AFTER = dt.timedelta(minutes=1)
@@ -217,18 +217,13 @@ def get_printer(ctx: OperationContext, params: PrinterRefIn) -> dict:
             ),
         },
         "description": "How a printer is doing, by its name or id: its state, how many of its jobs wait and since when, "
-        "how many a device has and how many failed, when it last printed, its last error and whether it is the printer "
-        "of its function. «Is the kitchen printer working?»"
+        "how many a device has, how many failed and how many are unknown (nobody knows whether they printed), when it "
+        "last printed, its last error and whether it is the printer of its function. «Is the kitchen printer working?»"
     },
 )
 def printer_status(ctx: OperationContext, params: PrinterRefIn) -> dict:
     printer = find_printer(params.printer_id, params.printer, rows=_with_queue(Printer.objects.all()))
-    jobs = PrintJob.objects.filter(printer=printer).aggregate(
-        pending=Count("id", filter=PENDING),
-        oldest=Min("created_at", filter=PENDING),
-        sent=Count("id", filter=Q(status=PrintJob.Status.SENT)),
-        failed=Count("id", filter=Q(status=PrintJob.Status.FAILED)),
-    )
+    jobs = PrintJob.objects.filter(printer=printer).aggregate(**queue_counts())
     settings = current_settings()
     return {
         "printer": printer_row(printer),
@@ -237,4 +232,5 @@ def printer_status(ctx: OperationContext, params: PrinterRefIn) -> dict:
         "oldest_pending_at": jobs["oldest"],
         "sent": jobs["sent"],
         "failed": jobs["failed"],
+        "unknown": jobs["unknown"],
     }

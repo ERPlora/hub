@@ -17,18 +17,6 @@ Al registrarlo, cambiar a la vez `apps.py` (`icon`, `navigation`, `setup` y `bel
 acción `test` de `frontend/pages/PrintersPage.vue`, `frontend/components/SettingsCard.vue`, sus tests
 (`tests/test_apps.py`, `tests/test_integration_home.py`) y regenerar `pnpm gen:app-icons`.
 
-## Ventana de la impresora
-
-- **El perfil de impresión** (PRINTING-F03): «Nueva impresora» y «Editar impresora»
-  (`frontend/components/PrinterModal.vue`) aún no enseñan el «Modo de impresión», la «Orden gráfica», el «Juego de
-  caracteres», la «Tabla de caracteres» ni el «Corte automático». Las operaciones ya los aceptan y los devuelven
-  (`printing.printer.create`, `update`, `get` y `list`), y sus etiquetas y las de cada opción están en
-  `frontend/locale/` (`printing.modal.*`, `printing.printMode.*`, `printing.graphicCommand.*`,
-  `printing.encoding.*`). De fábrica toda impresora imprime como imagen, así que el modo, la orden gráfica, el juego
-  y la tabla van como opciones avanzadas: nadie tiene que elegirlos para imprimir. Con ellos se cambia la nota bajo
-  «Ancho de papel» (`printing.modal.paperHint`), que aún dice que la app imprime 32 caracteres por línea sea cual
-  sea el papel.
-
 ## Ya resuelto (fuera de la lista)
 
 - **El ancho del papel en la app nativa**: el trabajo lleva el perfil de su impresora, con su ancho de papel

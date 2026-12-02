@@ -17,16 +17,18 @@ mandan el documento ya compuesto, y la app de ERPlora del dispositivo lo imprime
 
 ## Qué hace hoy
 
-- **Las impresoras** (F02–F05, F19): darlas de alta por su dirección, buscarlas desde la app del dispositivo,
-  darles su función y su perfil de impresión, probarlas con una hoja de prueba y ver su estado («Lista», «Esperando»,
+- **Las impresoras** (F02–F05, F19, F23): darlas de alta por su dirección, buscarlas desde la app del dispositivo,
+  darles su función y su perfil de impresión, probarlas con una hoja de prueba (o con la prueba por letras, para elegir
+  el juego de caracteres mirando el papel), probar su cajón y ver su estado («Lista», «Esperando»,
   «Con errores», «Inactiva») con su último error. El perfil viaja con cada trabajo hasta la app (`profile`); la
   impresora del sistema no lo usa.
 - **Los dispositivos que imprimen** (F18): se dan de alta desde el propio dispositivo con las impresoras a las
   que llega; con la app de ERPlora abierta recogen sus trabajos por `/ws/print`, los imprimen y los confirman,
-  con 5 intentos y un plazo de 90 s por entrega. Su presencia (cada 30 s) alimenta la campana.
+  con 5 intentos y un plazo de 90 s por entrega; uno cortado a medias, o sin respuesta en su plazo, queda «Desconocido»
+  y lo decide una persona. Su presencia (cada 30 s) alimenta la campana.
 - **La cola** (F01, F14, F20): las tarjetas por función en Impresoras, la tabla completa en Cola con filtros,
-  «Reintentar» y «Cancelar» con motivo, el paso «Configura la impresora» del Inicio, la fila «Nadie está
-  imprimiendo «…»» de la campana y la limpieza de lo terminado a los 30 días.
+  «Reintentar» y «Cancelar» con motivo, el paso «Configura la impresora» del Inicio, las filas «Nadie está
+  imprimiendo «…»» y «Revisa el papel de «…»» de la campana y la limpieza de lo terminado a los 30 días.
 - **Lo que piden las demás apps** (F07–F13, F17): el tique al cobrar con sus copias y el cajón si entró
   efectivo, la reimpresión como «DUPLICADO», la cuenta de la mesa, la comanda de cada estación y su
   reimpresión, la etiqueta del código de barras, el informe X/Z y la página A4 de una factura.
@@ -43,7 +45,7 @@ mandan el documento ya compuesto, y la app de ERPlora del dispositivo lo imprime
 | `requires` | ninguna: se enciende sola |
 | La usan | Ventas, Facturación, Caja, Inventario y Cocina (llaman a `printing.job.create` por su nombre; ninguna la requiere: sin Impresión, el papel sale por el diálogo del dispositivo); `base` con `/ws/print`, el Inicio y la campana |
 | Pantallas | `/printing/printers`, `/printing/devices`, `/printing/jobs`, `/printing/settings`; `PrintHost.vue` (`/printing/print-host`, `meta.background`) corre de fondo en el dispositivo dado de alta |
-| Operaciones | 13 consultas (`queries/`) y 15 acciones (`services/`), todas con `ai=`; `printing.device.get`, `printing.device.seen`, `printing.device.duties` y `printing.job.prune` con `ai=INTERNAL` (las dos primeras, del canal del dispositivo; la tercera, de la pregunta de Acceso antes de dejar fuera a un dispositivo; la última, del sistema); 24 rutas en `/api/printing/…` |
+| Operaciones | 14 consultas (`queries/`) y 16 acciones (`services/`), todas con `ai=`; `printing.device.get`, `printing.device.seen`, `printing.device.duties`, `printing.job.count_unknown` y `printing.job.prune` con `ai=INTERNAL` (las dos primeras, del canal del dispositivo; la tercera, de la pregunta de Acceso antes de dejar fuera a un dispositivo; la cuarta, de la campana; la última, del sistema); 25 rutas en `/api/printing/…` |
 | Hooks del Inicio | `setup` «Configura la impresora» y `bell` «Nadie está imprimiendo «…»» por función, con `printing.device.coverage`; `bell_refresh_every` de 30 s; `health` «Impresora lista / sin conectar / sin configurar» de la fila de salud, con `printing.device.health`; y `print_presence = "printing.device.seen"` |
 | Eventos | 13, `printing.<entidad>.<hecho>` (`events.py`), solo con identificadores; no reacciona a ninguno |
 | Migraciones | `0001_initial`, `0002_print_device`, `0003_printdevice_last_seen_at`, `0004_printjob_document_type_labels`, `0005_cancel_kitchen_orders_without_printer`, `0006_actor_without_address` (quien actuó guardado por su correo se queda con lo que va antes de la @), `0007_printdevice_hub_device` (el dispositivo del negocio de la sesión que imprime) y `0008_printer_profile` (el perfil de impresión, el mismo para las impresoras que ya había que para una nueva) |

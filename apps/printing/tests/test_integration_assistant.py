@@ -134,6 +134,7 @@ NAMED = {
     "printing.job.fail": ("job_id",),
     "printing.job.retry": ("job_id",),
     "printing.printer.test": ("printer_id",),
+    "printing.printer.test_drawer": ("printer_id",),
     "printing.printer.update": ("printer_id",),
 }
 #: The roles a business gives (``apps.py``'s ``role_permissions``; the owner and the admin hold every permission).
@@ -309,7 +310,7 @@ def test_whoever_may_run_a_write_reads_the_record_its_card_names():
                 checked += 1
                 if marked is None or not mine.has(registry[marked["read"]].permission):
                     unread.append((role, name, datum))
-    # Positive control: the employee runs the writes of «print» (4 records), the manager all but the queue's retry and
-    # cancel (9), the admin and the owner every one (11).
-    assert checked == 4 + 9 + 11 + 11
+    # Positive control: the employee runs the writes of «print» (5 records), the manager all but the queue's retry and
+    # cancel (10), the admin and the owner every one (12).
+    assert checked == 5 + 10 + 12 + 12
     assert unread == []

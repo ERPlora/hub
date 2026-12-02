@@ -62,6 +62,8 @@ def test_the_status_of_a_printer_counts_its_queue():
     age(first.id, 3)
     second = enqueue().job
     PrintJob.objects.filter(pk=second.id).update(status="failed")
+    third = enqueue().job
+    PrintJob.objects.filter(pk=third.id).update(status="unknown")
     out = run("printing.printer.status", {"printer": "till"}, ctx_for("hub_employee"))
-    assert (out.printer.name, out.is_default, out.pending, out.sent, out.failed) == ("Till", True, 1, 0, 1)
+    assert (out.printer.name, out.is_default, out.pending, out.sent, out.failed, out.unknown) == ("Till", True, 1, 0, 1, 1)
     assert out.oldest_pending_at < timezone.now() - dt.timedelta(minutes=2)
