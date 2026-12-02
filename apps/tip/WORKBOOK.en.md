@@ -32,15 +32,6 @@ cash register if it is in cash and is paid later to whoever it belongs to. It se
 Tips does not charge (that is Sales), does not balance the cash register (that is Cash register: Tips records
 in it what comes in and goes out) and does not do payroll.
 
-### The "Tip" step in the Sales Charge
-<!-- from WORKBOOK.md sha256:0751aa87dbaa -->
-It is not a tab of Tips: it goes inside the Sales **Charge** sheet (SALE-F39), only with tips turned on: the "Tip" row with
-the three suggestions of the chosen payment method ("3 %", "5 %", "10 %", each with its amount below), "Other amount"
-and "No tip"; the one marked by default is "No tip". Below, "For <name>": whoever serves the check, who the tip goes to,
-or "Unassigned" if they have no record in Staff. In cash, the "Keep the change" button, which can be pressed when what
-is tendered exceeds the total. With a tip set, "+ <tip> tip" shows below the big amount. When splitting the payment, the
-row is that of the payment being taken, and each payment taken says its own.
-
 ## Reference adopted
 <!-- from WORKBOOK.md sha256:2254761acdba -->
 
@@ -199,6 +190,15 @@ typed.
 <!-- from WORKBOOK.md sha256:bd6f3ef0f630 -->
 "Ask for a tip when charging" and, for each active payment method, its three suggestions (each one in "%" or as
 an amount), which one comes marked, "Allow other amount" and "Save".
+
+#### The "Tip" step in the Sales Charge
+<!-- from WORKBOOK.md sha256:f10d410d84cf -->
+What the Sales **Charge** sheet (SALE-F39) paints with these settings, only with tips turned on: the "Tip" row with the
+three suggestions of the chosen payment method ("3 %", "5 %", "10 %", each with its amount below), "Other amount" and
+"No tip"; the one marked by default is "No tip". Below, "For <name>": whoever serves the check, who the tip goes to, or
+"Unassigned" if they have no record in Staff. In cash, the "Keep the change" button, which can be pressed when what is
+tendered exceeds the total. With a tip set, "+ <tip> tip" shows below the big amount. When splitting the payment, the
+row is that of the payment being taken, and each payment taken says its own.
 
 ## States of each screen
 <!-- from WORKBOOK.md sha256:16a45fbb24f4 -->

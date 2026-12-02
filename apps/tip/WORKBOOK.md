@@ -43,15 +43,6 @@ caja si es en efectivo y se le paga después a quien le toca. Sirve a los dos ne
 Propinas no cobra (es de Ventas), no cuadra la caja (es de Caja: Propinas le apunta lo que entra y sale) y
 no hace nóminas.
 
-### El paso «Propina» en el Cobro de Ventas
-No es una pestaña de Propinas: va dentro de la hoja **Cobro** de Ventas (SALE-F39), solo con las propinas encendidas: la
-fila «Propina» con las tres sugerencias de la forma de pago elegida («3 %», «5 %», «10 %», cada una con su importe
-debajo), «Otra cantidad» y «Sin propina»; la marcada de fábrica es «Sin propina». Debajo, «Para <nombre>»: quien atiende
-la cuenta, a quien va la propina, o «Sin asignar» si no tiene ficha en Personal. En efectivo, el botón
-«Quédese el cambio», que se puede pulsar cuando lo entregado pasa del total. Con una propina puesta, bajo el importe
-grande sale «+ <propina> de propina». Al repartir el cobro, la fila es la del cobro que se está tomando, y cada cobro
-tomado dice la suya.
-
 ## Referencia adoptada
 
 ERPlora no inventa flujos: adopta los que el mercado ya probó (consultado el 2026-11-14).
@@ -192,6 +183,15 @@ también cuál sale marcada al abrir el cobro y si se puede teclear otra cantida
 #### Detalle
 «Pedir propina al cobrar», y por cada forma de pago activa sus tres sugerencias (cada una en «%» o en
 importe), cuál sale marcada, «Permitir otra cantidad» y «Guardar».
+
+#### El paso «Propina» en el Cobro de Ventas
+Lo que pinta con estos ajustes la hoja **Cobro** de Ventas (SALE-F39), solo con las propinas encendidas: la fila
+«Propina» con las tres sugerencias de la forma de pago elegida («3 %», «5 %», «10 %», cada una con su importe debajo),
+«Otra cantidad» y «Sin propina»; la marcada de fábrica es «Sin propina». Debajo, «Para <nombre>»: quien atiende la
+cuenta, a quien va la propina, o «Sin asignar» si no tiene ficha en Personal. En efectivo, el botón «Quédese el cambio»,
+que se puede pulsar cuando lo entregado pasa del total. Con una propina puesta, bajo el importe grande sale
+«+ <propina> de propina». Al repartir el cobro, la fila es la del cobro que se está tomando, y cada cobro tomado dice la
+suya.
 
 ## Estados de cada pantalla
 
