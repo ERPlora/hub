@@ -11,7 +11,7 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { A, api, capture, EMPLOYEE, login, psql, settled, shown, testid } from './helpers';
 import { dialog, fill, pick } from './inventory-helpers';
-import { claim, fail, flowShots, forgetDevices } from './printing-helpers';
+import { claim, editPrinter, fail, flowShots, forgetDevices, printersReady } from './printing-helpers';
 import { shots, stamp } from './sale-helpers';
 import { offersRowAction, rowAction, rowActionIcon } from './service-helpers';
 import { toastSaying } from './toast-helpers';
@@ -60,10 +60,6 @@ test.afterAll(() => {
   // Nothing of this run stays in the queue: the next spec's device would take it as its own.
   expect(psql(`select count(*) from printing_printjob where reference in ('${TILL}', '${FOUND}')`)).toBe('0');
 });
-
-async function printersReady(page: Page): Promise<void> {
-  await shown(page).locator('[data-testid=printing-printers-row], [data-testid=printing-printers-empty]').first().waitFor({ state: 'visible' });
-}
 
 async function jobsReady(page: Page): Promise<void> {
   await shown(page).locator('[data-testid=printing-jobs-row], [data-testid=printing-jobs-empty]').first().waitFor({ state: 'visible' });
@@ -157,10 +153,7 @@ test('PRINTING-F19: a printer whose job did not come out says so, with its last 
 test('PRINTING-F04: the owner gives the printer another role and deactivates it', async ({ page, context }) => {
   await login(page, A, '/printing/printers');
   const till = await byName(context, TILL);
-  await printersReady(page);
-  await rowAction(page, 'printing-printers', till.id, 'edit');
-  const modal = dialog(page, 'printing-printer');
-  await expect(modal).toBeVisible();
+  const modal = await editPrinter(page, till.id);
   await pick(page, modal.locator('[data-testid=printing-printer-usage]'), /Kitchen|Cocina/);
   await flowShots(page, 'PRINTING-F04', async () => {
     await expect(modal.locator('[data-testid=printing-printer-usage]')).toBeVisible();
@@ -270,10 +263,7 @@ test('PRINTING-F23: the owner tests the cash drawer from the printer’s row', a
 test('PRINTING-F05, F03: «Advanced» is folded; the lettered test asks which line shows € right, and the one picked is saved', async ({ page, context }) => {
   await login(page, A, '/printing/printers');
   const till = await byName(context, TILL);
-  await printersReady(page);
-  await rowAction(page, 'printing-printers', till.id, 'edit');
-  const modal = dialog(page, 'printing-printer');
-  await expect(modal).toBeVisible();
+  const modal = await editPrinter(page, till.id);
   // Every printer prints as an image: no mode nor character set in sight, the cut is.
   await expect(modal.locator('[data-testid=printing-printer-auto-cut]')).toBeVisible();
   await expect(modal.locator('[data-testid=printing-printer-print-mode]')).toBeHidden();

@@ -5,7 +5,7 @@
 import { ChoiceButton, ChoiceGroup, InlineFeedback } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
-import { IonButton, IonSpinner } from '@ionic/vue';
+import { IonButton, IonNote, IonSpinner } from '@ionic/vue';
 import { shallowRef } from 'vue';
 
 import { useT } from '../composables/useT';
@@ -61,10 +61,10 @@ async function choose(line: EncodingCandidate): Promise<void> {
 </script>
 
 <template>
-  <div class="printing-probe">
+  <div>
     <ion-button
       fill="outline"
-      class="printing-probe__run"
+      class="ion-no-margin"
       data-testid="printing-probe-run"
       :disabled="printing"
       @click="printProbe"
@@ -81,6 +81,7 @@ async function choose(line: EncodingCandidate): Promise<void> {
       v-if="failure"
       tone="danger"
       role="alert"
+      class="ion-margin-top"
       data-testid="printing-probe-error"
       :heading="failure.heading"
     >
@@ -88,11 +89,11 @@ async function choose(line: EncodingCandidate): Promise<void> {
     </InlineFeedback>
     <div
       v-if="lines"
-      class="printing-probe__question"
+      class="ion-margin-top"
       data-testid="printing-probe-question"
     >
-      <p class="printing-probe__ask">
-        {{ $t('printing.modal.probe.question') }}
+      <p class="ion-margin-bottom">
+        <strong>{{ $t('printing.modal.probe.question') }}</strong>
       </p>
       <ChoiceGroup :label="$t('printing.modal.probe.question')">
         <ChoiceButton
@@ -114,34 +115,9 @@ async function choose(line: EncodingCandidate): Promise<void> {
           {{ $t('printing.modal.probe.none') }}
         </ChoiceButton>
         <template #below>
-          <span class="printing-probe__hint">{{ $t('printing.modal.probe.noneHint') }}</span>
+          <ion-note>{{ $t('printing.modal.probe.noneHint') }}</ion-note>
         </template>
       </ChoiceGroup>
     </div>
   </div>
 </template>
-
-<style scoped>
-.printing-probe {
-  display: grid;
-  gap: 12px;
-}
-.printing-probe ion-button {
-  margin: 0;
-}
-.printing-probe__run {
-  justify-self: start;
-}
-.printing-probe__question {
-  display: grid;
-  gap: 8px;
-}
-.printing-probe__ask {
-  margin: 0;
-  font-weight: 600;
-}
-.printing-probe__hint {
-  font-size: 0.875rem;
-  color: var(--ep-text-muted, var(--ion-color-medium-shade, var(--ion-color-medium)));
-}
-</style>

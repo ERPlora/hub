@@ -9,8 +9,8 @@ export type PrinterProfile = Pick<PrinterOut, 'print_mode' | 'graphic_command' |
 // «Advanced» of the printer window (PRINTING-F03, F05). Every printer prints as an image out of the box, so its print
 // profile is folded away here: when it is needed, the lettered test of a saved printer (to whoever may print) and the
 // profile's own fields. A refusal of one of those fields unfolds it, so it is seen.
-import { HubIcon, useSession } from '@erplora/ui/shell';
-import { IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
+import { useSession } from '@erplora/ui/shell';
+import { IonAccordion, IonAccordionGroup, IonCol, IonGrid, IonInput, IonItem, IonLabel, IonNote, IonRow, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, shallowRef, watch } from 'vue';
 
 import { useT } from '../composables/useT';
@@ -45,6 +45,8 @@ const t = useT();
 const session = useSession();
 const canPrint = computed(() => session.can('printing.print'));
 
+/** Ionic's accordion group names the open accordion by its value: this one is «advanced». */
+const SECTION = 'advanced';
 const open = shallowRef(false);
 watch(
   () => props.fieldErrors,
@@ -53,6 +55,11 @@ watch(
   },
   { immediate: true },
 );
+
+/** The group's own change: a field inside it speaks with an `ionChange` too, which bubbles up to it. */
+function follow(event: CustomEvent<{ value: unknown }>): void {
+  if (event.target === event.currentTarget) open.value = event.detail.value === SECTION;
+}
 
 const invalid = (field: keyof PrinterProfile) => ({ 'ion-invalid': !!props.fieldErrors[field], 'ion-touched': !!props.fieldErrors[field] });
 
@@ -68,124 +75,100 @@ function typeCodeTable(typed: string): void {
 </script>
 
 <template>
-  <details
-    class="printing-advanced"
+  <ion-accordion-group
     data-testid="printing-printer-advanced"
-    :open="open"
-    @toggle="open = ($event.target as HTMLDetailsElement).open"
+    :value="open ? SECTION : undefined"
+    @ion-change="follow"
   >
-    <summary data-testid="printing-printer-advanced-summary">
-      <span>{{ $t('printing.modal.advanced') }}</span>
-      <HubIcon
-        class="printing-advanced__chevron"
-        name="ion:chevron-down-outline"
-      />
-    </summary>
-    <div class="printing-advanced__body">
-      <p
-        class="printing-advanced__hint"
-        data-testid="printing-printer-advanced-hint"
+    <ion-accordion :value="SECTION">
+      <ion-item
+        slot="header"
+        lines="none"
+        data-testid="printing-printer-advanced-summary"
       >
-        {{ $t('printing.modal.advancedHint') }}
-      </p>
-      <template v-if="canPrint">
-        <EncodingProbe
-          v-if="printer"
-          :printer="printer"
-          @chosen="emit('chosen', $event)"
-        />
-        <p
-          v-else
-          class="printing-advanced__hint"
-          data-testid="printing-printer-save-first"
-        >
-          {{ $t('printing.modal.probe.saveFirst') }}
-        </p>
-      </template>
-      <div class="printing-advanced__fields">
-        <ion-select
-          v-for="choice in CHOICES"
-          :key="choice.field"
-          :data-testid="`printing-printer-${choice.testid}`"
-          :name="choice.field"
-          :label="t(choice.label)"
-          label-placement="stacked"
-          fill="outline"
-          mode="md"
-          interface="popover"
-          :value="profile[choice.field]"
-          :error-text="fieldErrors[choice.field]"
-          :class="invalid(choice.field)"
-          @ion-change="choose(choice.field, String($event.detail.value))"
-        >
-          <ion-select-option
-            v-for="option in choice.options"
-            :key="option"
-            :value="option"
+        <ion-label>{{ $t('printing.modal.advanced') }}</ion-label>
+      </ion-item>
+      <ion-grid
+        slot="content"
+        class="ion-no-padding ion-padding-top"
+      >
+        <ion-row>
+          <ion-col size="12">
+            <ion-note
+              class="ion-display-block"
+              data-testid="printing-printer-advanced-hint"
+            >
+              {{ $t('printing.modal.advancedHint') }}
+            </ion-note>
+          </ion-col>
+          <ion-col
+            v-if="canPrint"
+            size="12"
           >
-            {{ $t(`${choice.option}.${option}`) }}
-          </ion-select-option>
-        </ion-select>
-        <ion-input
-          data-testid="printing-printer-code-table"
-          name="code_table"
-          type="number"
-          inputmode="numeric"
-          :min="0"
-          :max="255"
-          :label="$t('printing.modal.codeTable')"
-          label-placement="stacked"
-          fill="outline"
-          mode="md"
-          :value="profile.code_table === null ? '' : String(profile.code_table)"
-          :error-text="fieldErrors.code_table"
-          :class="invalid('code_table')"
-          @ion-input="typeCodeTable(String($event.detail.value ?? ''))"
-        />
-      </div>
-    </div>
-  </details>
+            <EncodingProbe
+              v-if="printer"
+              :printer="printer"
+              @chosen="emit('chosen', $event)"
+            />
+            <ion-note
+              v-else
+              class="ion-display-block"
+              data-testid="printing-printer-save-first"
+            >
+              {{ $t('printing.modal.probe.saveFirst') }}
+            </ion-note>
+          </ion-col>
+          <ion-col
+            v-for="choice in CHOICES"
+            :key="choice.field"
+            size="12"
+            size-sm="6"
+          >
+            <ion-select
+              :data-testid="`printing-printer-${choice.testid}`"
+              :name="choice.field"
+              :label="t(choice.label)"
+              label-placement="stacked"
+              fill="outline"
+              mode="md"
+              interface="popover"
+              :value="profile[choice.field]"
+              :error-text="fieldErrors[choice.field]"
+              :class="invalid(choice.field)"
+              @ion-change="choose(choice.field, String($event.detail.value))"
+            >
+              <ion-select-option
+                v-for="option in choice.options"
+                :key="option"
+                :value="option"
+              >
+                {{ $t(`${choice.option}.${option}`) }}
+              </ion-select-option>
+            </ion-select>
+          </ion-col>
+          <ion-col
+            size="12"
+            size-sm="6"
+          >
+            <ion-input
+              data-testid="printing-printer-code-table"
+              name="code_table"
+              type="number"
+              inputmode="numeric"
+              :min="0"
+              :max="255"
+              :label="$t('printing.modal.codeTable')"
+              label-placement="stacked"
+              fill="outline"
+              mode="md"
+              :value="profile.code_table === null ? '' : String(profile.code_table)"
+              :error-text="fieldErrors.code_table"
+              :class="invalid('code_table')"
+              @ion-input="typeCodeTable(String($event.detail.value ?? ''))"
+            />
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </ion-accordion>
+  </ion-accordion-group>
 </template>
-
-<style scoped>
-.printing-advanced {
-  border-top: 1px solid var(--ep-border, var(--ion-color-step-150, #e5e7eb));
-}
-.printing-advanced > summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  min-height: 44px;
-  padding: 0.25rem;
-  cursor: pointer;
-  font-weight: 600;
-  list-style: none;
-}
-.printing-advanced > summary::-webkit-details-marker {
-  display: none;
-}
-.printing-advanced__chevron {
-  flex: none;
-  font-size: 1.15rem;
-  transition: transform 0.2s ease;
-}
-.printing-advanced[open] .printing-advanced__chevron {
-  transform: rotate(180deg);
-}
-.printing-advanced__body {
-  display: grid;
-  gap: 12px;
-  padding: 4px 0 0;
-}
-.printing-advanced__hint {
-  margin: 0;
-  font-size: 0.875rem;
-  color: var(--ep-text-muted, var(--ion-color-medium-shade, var(--ion-color-medium)));
-}
-.printing-advanced__fields {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-  gap: 12px;
-}
-</style>

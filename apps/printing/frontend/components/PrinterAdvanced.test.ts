@@ -3,13 +3,14 @@
 import { describe, expect, it } from 'vitest';
 
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
-import { ADMIN, ionValue, mountPrinting, words } from '../__tests__/mount-printing';
+import { ADMIN, ionValue, mountPrinting } from '../__tests__/mount-printing';
+import { printer } from '../__tests__/printers';
 import type { PrinterOut } from '../operations/printers';
 import EncodingProbe from './EncodingProbe.vue';
 import PrinterAdvanced, { type PrinterProfile } from './PrinterAdvanced.vue';
 
 const PROFILE: PrinterProfile = { print_mode: 'graphic', graphic_command: 'raster', encoding: 'cp858', code_table: 19 };
-const TILL = { id: 'p1', name: 'Till', kind: 'network', is_active: true, ...PROFILE, auto_cut: true } as PrinterOut;
+const TILL = printer('p1');
 
 const prop = (el: Element | null, name: string): unknown => (el as unknown as Record<string, unknown>)[name];
 
@@ -22,28 +23,32 @@ interface Options {
 
 async function setup({ printer = TILL, fieldErrors = {}, locale = 'en', session = ADMIN }: Options = {}) {
   const m = await mountPrinting(PrinterAdvanced, { props: { printer, fieldErrors, profile: PROFILE }, locale, session });
-  const section = () => m.find('printing-printer-advanced').element as HTMLDetailsElement;
+  const section = () => m.find('printing-printer-advanced').element;
+  /** Ionic's accordion group says its open accordion by its value: «advanced», or none. */
+  const unfolded = () => prop(section(), 'value') === 'advanced';
   const field = (name: string) => m.wrapper.find(`[data-testid="printing-printer-${name}"]`).element ?? null;
-  const unfold = async () => {
-    section().open = true;
-    section().dispatchEvent(new Event('toggle'));
-    await m.wrapper.vm.$nextTick();
-  };
+  const unfold = () => ionValue(section(), 'advanced');
   const profiles = () => (m.wrapper.emitted('update:profile') ?? []).map(([profile]) => profile);
-  return { ...m, section, field, unfold, profiles };
+  return { ...m, section, unfolded, field, unfold, profiles };
 }
 
 describe('PrinterAdvanced', () => {
   it('is folded, under «Advanced», and says when it is needed', async () => {
     const s = await setup();
-    expect(s.section().tagName).toBe('DETAILS');
-    expect(s.section().open).toBe(false);
-    expect(s.find('printing-printer-advanced-summary').text()).toBe('Advanced');
+    expect(s.section().tagName).toBe('ION-ACCORDION-GROUP');
+    expect(s.unfolded()).toBe(false);
+    // In the test page Ionic's label keeps its text out of `textContent`: it is read as written.
+    expect(s.find('printing-printer-advanced-summary').html()).toContain('>Advanced</ion-label>');
     expect(s.find('printing-printer-advanced-hint').text()).toBe(
       'Only if the paper comes out wrong as an image: print the lettered test and choose the line that shows € correctly.',
     );
     await s.unfold();
-    expect(s.section().open).toBe(true);
+    expect(s.unfolded()).toBe(true);
+    // A choice inside it speaks with the same event: it does not fold it.
+    await ionValue(s.field('print-mode'), 'text');
+    expect(s.unfolded()).toBe(true);
+    await ionValue(s.section(), undefined);
+    expect(s.unfolded()).toBe(false);
   });
 
   it('holds the print profile’s fields with what the printer has', async () => {
@@ -85,11 +90,11 @@ describe('PrinterAdvanced', () => {
   it('a refusal of one of its fields unfolds it and is said at that field', async () => {
     const message = 'The code table goes from 0 to 255.';
     const s = await setup({ fieldErrors: { code_table: message } });
-    expect(s.section().open).toBe(true);
+    expect(s.unfolded()).toBe(true);
     expect(prop(s.field('code-table'), 'errorText')).toBe(message);
     expect(s.field('code-table')?.classList.contains('ion-invalid')).toBe(true);
     const other = await setup({ fieldErrors: { name: 'Taken.' } });
-    expect(other.section().open).toBe(false);
+    expect(other.unfolded()).toBe(false);
   });
 
   it('offers the lettered test of a saved printer, to whoever may print, and passes on the line chosen', async () => {
@@ -117,7 +122,7 @@ describe('PrinterAdvanced', () => {
 
   it('speaks Spanish', async () => {
     const s = await setup({ locale: 'es', printer: null });
-    expect(words(s.find('printing-printer-advanced-summary').element)).toBe('Avanzado');
+    expect(s.find('printing-printer-advanced-summary').html()).toContain('>Avanzado</ion-label>');
     expect(s.find('printing-printer-save-first').text()).toBe('Guarda la impresora para imprimir la prueba por letras.');
   });
 });

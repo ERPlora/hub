@@ -6,25 +6,11 @@ import { toastError, toastSuccess } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
 import { click, mountPrinting, settle, words } from '../__tests__/mount-printing';
+import { printer } from '../__tests__/printers';
 import type { EncodingCandidate } from '../operations/jobs';
-import type { PrinterOut } from '../operations/printers';
 import EncodingProbe from './EncodingProbe.vue';
 
-const TILL = {
-  id: 'p1',
-  name: 'Till',
-  kind: 'network',
-  address: '192.168.1.50',
-  port: 9100,
-  paper_width: 80,
-  usage: 'receipt',
-  is_active: true,
-  print_mode: 'graphic',
-  graphic_command: 'raster',
-  encoding: 'cp858',
-  code_table: 19,
-  auto_cut: true,
-} as PrinterOut;
+const TILL = printer('p1');
 
 const LINES: EncodingCandidate[] = [
   { label: 'A', encoding: 'cp858', code_table: 19 },

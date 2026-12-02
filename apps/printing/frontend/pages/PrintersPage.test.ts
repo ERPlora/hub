@@ -17,6 +17,7 @@ import {
   mountPrinting,
   words,
 } from '../__tests__/mount-printing';
+import { printer } from '../__tests__/printers';
 import DiscoverPrintersModal from '../components/DiscoverPrintersModal.vue';
 import PrinterModal from '../components/PrinterModal.vue';
 import QueueSummary from '../components/QueueSummary.vue';
@@ -27,30 +28,6 @@ import { listFillProblems } from '../../../../frontend/testing/list-fill';
 import { accessibleName } from '../../../../base/frontend/__tests__/mount-base';
 
 const LIST = 'printing.printer.list';
-const printer = (id: string, more: Partial<PrinterOut> = {}): PrinterOut => ({
-  id,
-  name: 'Till',
-  kind: 'network',
-  address: '192.168.1.50',
-  port: 9100,
-  paper_width: 80,
-  usage: 'receipt',
-  is_active: true,
-  print_mode: 'graphic',
-  graphic_command: 'raster',
-  encoding: 'cp858',
-  code_table: 19,
-  auto_cut: true,
-  target: 'network:192.168.1.50:9100',
-  oldest_pending_at: null,
-  state: 'ready',
-  pending: 0,
-  last_printed_at: null,
-  last_failed_at: null,
-  last_error: '',
-  created_at: '2026-10-14T08:00:00Z',
-  ...more,
-});
 const TILL = printer('p1');
 const KITCHEN = printer('p2', { name: 'Kitchen', usage: 'kitchen', kind: 'bluetooth', address: 'AA:BB:CC:DD:EE:FF', port: null, paper_width: 58, state: 'failing', last_failed_at: '2026-10-14T09:00:00Z', last_error: 'out of paper' });
 const OFFICE = printer('p3', { name: 'Office', kind: 'system', address: '', port: null, is_active: false, state: 'inactive' });

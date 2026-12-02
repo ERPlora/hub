@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { itTellsTheCorrectedFieldApart, refusedWithTheSameWords } from '../../../../base/frontend/__tests__/same-words-refusal';
 import { unsavedChangesIn } from '../../../../base/frontend/lib/system-back';
 import { click, ionToggle, ionValue, mountPrinting, settle } from '../__tests__/mount-printing';
+import { printer } from '../__tests__/printers';
 import type { PrinterDraft } from '../lib/discovery';
 import type { PrinterOut } from '../operations/printers';
 import PrinterAdvanced from './PrinterAdvanced.vue';
@@ -14,21 +15,7 @@ import PrinterModal from './PrinterModal.vue';
 
 const prop = (el: Element | null, name: string): unknown => (el as unknown as Record<string, unknown>)[name];
 
-const TILL = {
-  id: 'p1',
-  name: 'Till',
-  kind: 'network',
-  address: '192.168.1.50',
-  port: 9100,
-  paper_width: 80,
-  usage: 'receipt',
-  is_active: true,
-  print_mode: 'graphic',
-  graphic_command: 'raster',
-  encoding: 'cp858',
-  code_table: 19,
-  auto_cut: true,
-} as PrinterOut;
+const TILL = printer('p1');
 
 /** What a new printer is saved with unless the window says otherwise: an image, cut at the end. */
 const AS_IMAGE = { auto_cut: true, print_mode: 'graphic', graphic_command: 'raster', encoding: 'cp858', code_table: 19 };
@@ -37,8 +24,9 @@ async function setup(printer: PrinterOut | null = null, draft: PrinterDraft | nu
   const m = await mountPrinting(PrinterModal, { props: { open: true, printer, draft }, locale });
   const field = (name: string) => m.inDoc(`printing-printer-${name.replaceAll('_', '-')}`);
   const submit = () => click(m.inDoc('printing-printer-submit'));
-  const advanced = () => m.inDoc('printing-printer-advanced') as HTMLDetailsElement | null;
-  return { ...m, field, submit, advanced };
+  const advanced = () => m.inDoc('printing-printer-advanced');
+  const unfolded = () => prop(advanced(), 'value') === 'advanced';
+  return { ...m, field, submit, advanced, unfolded };
 }
 
 describe('PrinterModal', () => {
@@ -179,7 +167,7 @@ describe('PrinterModal: the paper is cut at the end, and the print profile is fo
 
   it('no print mode nor character set in sight: they are folded under «Advanced», with what the printer has', async () => {
     const s = await setup(TILL);
-    expect(s.advanced()?.open).toBe(false);
+    expect(s.unfolded()).toBe(false);
     expect(PROFILE.every((name) => s.advanced()?.contains(s.field(name)))).toBe(true);
     expect(profileShown(s)).toEqual(['graphic', 'cp858', '19', 'raster']);
     expect(s.wrapper.findComponent(PrinterAdvanced).props('printer')).toEqual(TILL);
@@ -208,7 +196,7 @@ describe('PrinterModal: the paper is cut at the end, and the print profile is fo
     s.answer(422, { error: { code: 'invalid_payload', message, fields: { code_table: message } } });
     await s.submit();
     expect(s.sent()[0].body).toMatchObject({ code_table: 300 });
-    expect(s.advanced()?.open).toBe(true);
+    expect(s.unfolded()).toBe(true);
     expect(prop(s.field('code-table'), 'errorText')).toBe(message);
   });
 
@@ -238,13 +226,12 @@ describe('PrinterModal: the paper is cut at the end, and the print profile is fo
 
   it('opens folded again each time', async () => {
     const s = await setup(TILL);
-    s.advanced()!.open = true;
-    s.advanced()!.dispatchEvent(new Event('toggle'));
-    await settle();
+    await ionValue(s.advanced(), 'advanced');
+    expect(s.unfolded()).toBe(true);
     await s.wrapper.setProps({ open: false });
     await s.wrapper.setProps({ open: true });
     await settle();
-    expect(s.advanced()?.open).toBe(false);
+    expect(s.unfolded()).toBe(false);
   });
 
   it('speaks Spanish', async () => {
