@@ -3091,7 +3091,7 @@ that screen tells them.
 Involved: BASE-F92, BASE-F99
 
 ### BASE-F97 Confirm an action before it runs
-<!-- from WORKBOOK.md sha256:e435a547bb75 -->
+<!-- from WORKBOOK.md sha256:666285d6de8d -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant confirmation card
@@ -3119,7 +3119,10 @@ Steps:
      Regulation's. What its screen says in words, the card says too: a maximum that in its app means no limit shows
      "Maximum choices: No limit", never "0" (the same with the days ahead of a booking and the biggest discount without
      a manager, whose 100% is no limit); a price that is not per unit says which unit it is for, as the till writes it:
-     "Price per kg: €45.00", "Price per 100 g: €2.50" (and the cost, per the product's unit); a number its screen names
+     "Price per kg: €45.00", "Price per 100 g: €2.50" (and the cost, per the product's unit), also when only the price
+     changes, with the unit the product already has ("Price per kg: €50.00"); the top folder of Files, where what is
+     moved without naming a folder goes, by the name the "Move to…" dialog gives it ("Move to: Files"), never without
+     saying where; a number its screen names
      shows by that name: the day the week starts on, "Monday", never "1", and the suggestion that comes chosen in Tips,
      "Suggestion 1" or "No tip", never "1" or "0"; one that says nothing does not show (guests at 0, which is not
      said), and a colour shows with its code and its swatch beside it, as in its form ("Colour: #800080 ●"). A text
@@ -3184,7 +3187,9 @@ Steps:
      yes or no or a list inside or a list of codes, by how many items it carries; a charge, by its total and how it is paid, as the button of the
      **Charge** sheet: the total, as the POS works it out for whoever asks ("Total: €12.50"), and each payment method
      with what it pays ("Payments: Cash · €12.50"; the one without an amount pays what the others leave and, when none
-     is said, all of it in cash, as the action charges), never "1 item" nor the check's version, which only the
+     is said, all of it in cash, as the action charges) and, in cash, what was tendered and the change, as the
+     **Charge** sheet shows them ("Tendered: €70.00 · Change: €9.20"; when what was tendered does not reach what it
+     pays, no change, and the action refuses it), never "1 item" nor the check's version, which only the
      **Charge** sheet uses; payments that do not add up to the total show as they were said, beside the total, and
      when the total cannot be worked out (the check is no longer there or whoever asks cannot see it) it is not made
      up: in both cases the action refuses it when it runs; and a datum that groups others, such as a WhatsApp template, by its values, without the name of each one ("Template:
