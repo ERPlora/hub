@@ -12,6 +12,7 @@ from ninja import Field, Schema
 from pydantic import ConfigDict, model_validator
 
 from base.allergens import AllergensOut
+from base.sensitive import CUSTOMER_CONTACT
 from base.schemas.assistant import names
 
 #: A price in the currency's minor unit, which the page writes in the business's money.
@@ -233,7 +234,9 @@ class WaitingOrderOut(Schema):
     number: str | None = Field(description="The table's number; none if it was deleted.")
     zone_name: str | None = Field(description="The table's zone, if it has one.")
     customer_name: str | None = Field(description="Who ordered it for pickup, from their card; none for a table's.")
-    customer_phone: str | None = Field(description="Their phone, from their card; none for a table's.")
+    customer_phone: str | None = Field(
+        description="Their phone, from their card; none for a table's.", json_schema_extra=CUSTOMER_CONTACT
+    )
     pickup_at: datetime | None = Field(description="When it is picked up; none for a table's.")
     lines: list[WaitingLineOut] = Field(description="What it orders, in the order sent.")
     total: int = Field(description="What it comes to at the menu's prices, in cents.", json_schema_extra=MONEY)

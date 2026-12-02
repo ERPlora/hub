@@ -7,9 +7,10 @@ import { mountInShell } from '../__tests__/mount-online-order';
 import { VISITOR } from '../__tests__/table-page';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
-import PickupFields, { type PickupDetails } from './PickupFields.vue';
+import type { PickupIn } from '../operations';
+import PickupFields from './PickupFields.vue';
 
-const EMPTY: PickupDetails = { name: '', phone: '', time: '' };
+const EMPTY: PickupIn = { name: '', phone: '', time: '' };
 
 async function setup(fieldErrors: Record<string, string> = {}, locale: 'en' | 'es' = 'en') {
   const { wrapper } = await mountInShell(

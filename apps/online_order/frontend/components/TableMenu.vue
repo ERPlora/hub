@@ -16,12 +16,11 @@ import { computed, onMounted, ref } from 'vue';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useSentOrders } from '../composables/useSentOrders';
 import { addLine, type BasketLine, basketTotal, setQuantity, toSend } from '../lib/basket';
-import type { MenuComboOut, MenuItemOut, PublicMenuOut } from '../operations';
+import type { MenuComboOut, MenuItemOut, PickupIn, PublicMenuOut } from '../operations';
 import BasketSheet from './BasketSheet.vue';
 import type { PickGroup } from './ChoicePicker.vue';
 import DishSheet, { type Added, type OpenedDish } from './DishSheet.vue';
 import MenuDish from './MenuDish.vue';
-import PickupFields, { type PickupDetails } from './PickupFields.vue';
 import SentOrders from './SentOrders.vue';
 
 const props = defineProps<{ api: ApiClient; money: Money | undefined; code?: string }>();
@@ -101,7 +100,8 @@ function courses(combo: MenuComboOut): string {
 }
 
 const lines = ref<BasketLine[]>([]);
-const pickup = ref<PickupDetails>({ name: '', phone: '', time: '' });
+/** Who orders ahead for pickup and when: only without a table's code. */
+const pickup = ref<PickupIn | null>(props.code ? null : { name: '', phone: '', time: '' });
 const basketOpen = ref(false);
 const sending = ref(false);
 const sendError = ref<FormModalError | null>(null);
@@ -122,7 +122,7 @@ async function send(): Promise<void> {
   sending.value = true;
   sendError.value = null;
   try {
-    const who = props.code ? {} : { pickup: pickup.value };
+    const who = pickup.value ? { pickup: pickup.value } : {};
     track(await props.api.call('online_order.public.send', { ...where, lines: toSend(lines.value), ...who }));
     lines.value = [];
     basketOpen.value = false;
@@ -287,19 +287,10 @@ onMounted(load);
               :pending="sending"
               :error="sendError"
               :closed="closed"
+              v-model:pickup="pickup"
               @quantity="changeQuantity"
               @send="send"
-            >
-              <template
-                v-if="!code"
-                #details="{ fieldErrors }"
-              >
-                <PickupFields
-                  v-model="pickup"
-                  :field-errors="fieldErrors"
-                />
-              </template>
-            </BasketSheet>
+            />
           </template>
         </ion-col>
       </ion-row>

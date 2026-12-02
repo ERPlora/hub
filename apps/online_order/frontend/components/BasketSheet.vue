@@ -2,8 +2,8 @@
 // The order a customer is about to send from their table: each line with what goes with it, its note, one less and one
 // more, and its amount; the total; «Send order». The amounts are the menu's as the page shows them: the server prices
 // the order again when it arrives. One less of a line of one takes it out. While the business takes no orders (outside
-// its opening hours), it says so and «Send order» stays off. Its `details` slot asks what the order needs besides its
-// lines (who orders ahead for pickup), with the server's reason for each field.
+// its opening hours), it says so and «Send order» stays off. Ordered ahead for pickup (`pickup`), it also asks who
+// orders and when they come, with the server's reason under each field.
 import {
   EmptyState,
   FormModal,
@@ -18,6 +18,8 @@ import { computed } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { basketTotal, type BasketLine, MAX_QUANTITY, unitPrice } from '../lib/basket';
+import type { PickupIn } from '../operations';
+import PickupFields from './PickupFields.vue';
 
 const props = defineProps<{
   lines: BasketLine[];
@@ -25,9 +27,11 @@ const props = defineProps<{
   pending?: boolean;
   error?: FormModalError | null;
   closed?: boolean;
+  /** Who orders ahead for pickup and when; none for a table's order. */
+  pickup?: PickupIn | null;
 }>();
 const open = defineModel<boolean>('open', { required: true });
-defineEmits<{ quantity: [key: number, quantity: number]; send: [] }>();
+defineEmits<{ quantity: [key: number, quantity: number]; send: []; 'update:pickup': [details: PickupIn] }>();
 
 const { t, locale } = useBaseI18n();
 const money = (minor: number) => formatMoney(minor, locale.value, props.money);
@@ -109,10 +113,11 @@ function picked(line: BasketLine): string {
           </ion-note>
         </ion-item>
       </ion-list>
-      <slot
-        v-if="lines.length"
-        name="details"
+      <PickupFields
+        v-if="pickup && lines.length"
+        :model-value="pickup"
         :field-errors="fieldErrors"
+        @update:model-value="$emit('update:pickup', $event)"
       />
     </template>
   </FormModal>

@@ -5,18 +5,13 @@ import { TimeField } from '@erplora/ui/components';
 import { IonInput } from '@ionic/vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
-
-export interface PickupDetails {
-  name: string;
-  phone: string;
-  time: string;
-}
+import type { PickupIn } from '../operations';
 
 defineProps<{ fieldErrors: Readonly<Record<string, string>> }>();
-const details = defineModel<PickupDetails>({ required: true });
+const details = defineModel<PickupIn>({ required: true });
 const { t } = useBaseI18n();
 
-function set(field: keyof PickupDetails, value: unknown): void {
+function set(field: keyof PickupIn, value: unknown): void {
   details.value = { ...details.value, [field]: String(value ?? '') };
 }
 const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });
