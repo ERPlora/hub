@@ -6,6 +6,7 @@
 import { IonInput } from '@ionic/vue';
 
 import BusinessMoneyError from '../../../../base/frontend/components/BusinessMoneyError.vue';
+import { invalidMarks } from '../lib/refusal';
 import InvoiceLinesEditor from './InvoiceLinesEditor.vue';
 import type { DraftLine } from './lines';
 
@@ -26,7 +27,6 @@ withDefaults(
 const notes = defineModel<string>('notes', { required: true });
 const lines = defineModel<DraftLine[]>('lines', { required: true });
 
-const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });
 </script>
 
 <template>
@@ -50,7 +50,7 @@ const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'i
       :maxlength="2000"
       :value="notes"
       :error-text="fieldErrors.notes"
-      :class="invalid(fieldErrors.notes)"
+      :class="invalidMarks(fieldErrors.notes)"
       @ion-input="notes = String($event.detail.value ?? '')"
     />
     <InvoiceLinesEditor

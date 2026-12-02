@@ -17,7 +17,7 @@ import { useDocumentLines } from '../composables/useDocumentLines';
 import { useLocale, useT } from '../composables/useT';
 import { moneyOf } from '../lib/format';
 import { draftLinesOf } from '../lib/quote';
-import { refusal } from '../lib/refusal';
+import { invalidMarks, refusal } from '../lib/refusal';
 import type { QuoteOut } from '../operations/quotes';
 import DocumentFormFields from './DocumentFormFields.vue';
 
@@ -93,7 +93,6 @@ const error = computed<FormModalError | null>(() => {
   const territory = draft.territoryUnknown.value ? { message: draft.territoryUnknown.value } : null;
   return refusal(command.value.error.value, t('invoice.quotes.form.failed')) ?? territory;
 });
-const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });
 
 async function save(): Promise<void> {
   if (!ready.value || command.value.pending.value) return;
@@ -158,7 +157,7 @@ async function save(): Promise<void> {
             :maxlength="120"
             :value="customerName"
             :error-text="fieldErrors.customer_name"
-            :class="invalid(fieldErrors.customer_name)"
+            :class="invalidMarks(fieldErrors.customer_name)"
             @ion-input="customerName = String($event.detail.value ?? '')"
           />
         </template>

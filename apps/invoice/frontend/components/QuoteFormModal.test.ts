@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { defineComponent, h } from 'vue';
 
 import { business, click, ionValue, mountInvoice } from '../__tests__/mount-invoice';
+import { QUOTE } from '../__tests__/quote';
 import type { QuoteOut } from '../operations/quotes';
 import InvoiceLinesEditor from './InvoiceLinesEditor.vue';
 import QuoteFormModal from './QuoteFormModal.vue';
@@ -20,28 +21,6 @@ const CustomerSearchStub = defineComponent({
 });
 
 const CARD = { customer_id: 'c1', customer_name: 'Reformas Lema SL', display_name: 'Lema' };
-const QUOTE: QuoteOut = {
-  id: 'q1',
-  number: 'PRE-2026-000001',
-  status: 'pending',
-  expired: false,
-  date: '2026-11-20',
-  valid_until: '2026-12-20',
-  customer_id: 'c1',
-  customer_name: 'Reformas Lema SL',
-  base_amount: 80000,
-  tax_amount: 16800,
-  total_amount: 96800,
-  currency: 'EUR',
-  currency_decimals: 2,
-  notes: 'Materials not included',
-  lines: [{ position: 1, description: 'Hours of work', quantity: '20.000', unit_price: '4000.00', tax_rate: '21.00', base_amount: 80000, tax_amount: 16800, total_amount: 96800 }],
-  decided_at: null,
-  decided_by: '',
-  created_at: '2026-11-20T10:00:00Z',
-  created_by: 'Ana',
-};
-
 async function setup(quote: QuoteOut | null = null) {
   const m = await mountInvoice(QuoteFormModal, { props: { open: true, quote }, stubs: { CustomerSearch: CustomerSearchStub } });
   await m.live();

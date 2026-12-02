@@ -11,7 +11,7 @@ import { computed, shallowRef, watch } from 'vue';
 
 import { useUnsavedForm } from '../../../../base/frontend/lib/unsaved-changes';
 import { useT } from '../composables/useT';
-import { refusal } from '../lib/refusal';
+import { invalidMarks, refusal } from '../lib/refusal';
 
 const open = defineModel<boolean>('open', { required: true });
 
@@ -44,7 +44,6 @@ const error = computed<FormModalError | null>(() => {
   const unread = numbering.error.value ? { message: t('invoice.quotes.numbering.loadError') } : null;
   return refusal(command.error.value, t('invoice.quotes.numbering.failed')) ?? unread;
 });
-const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });
 
 async function save(): Promise<void> {
   if (!ready.value || command.pending.value) return;
@@ -83,7 +82,7 @@ async function save(): Promise<void> {
         :maxlength="20"
         :value="prefix"
         :error-text="fieldErrors.prefix"
-        :class="invalid(fieldErrors.prefix)"
+        :class="invalidMarks(fieldErrors.prefix)"
         @ion-input="typedPrefix = String($event.detail.value ?? '')"
       />
       <ion-input
@@ -97,7 +96,7 @@ async function save(): Promise<void> {
         :maxlength="60"
         :value="format"
         :error-text="fieldErrors.format"
-        :class="invalid(fieldErrors.format)"
+        :class="invalidMarks(fieldErrors.format)"
         @ion-input="typedFormat = String($event.detail.value ?? '')"
       />
       <InlineFeedback

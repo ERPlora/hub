@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
 import { liveTable } from '../__tests__/live-table';
-import { errorFrame, flush, type MountOptions, mountInvoice, OWNER } from '../__tests__/mount-invoice';
+import { flush, type MountOptions, mountInvoice, OWNER } from '../__tests__/mount-invoice';
 import QuoteFormModal from '../components/QuoteFormModal.vue';
 import QuoteNumberingModal from '../components/QuoteNumberingModal.vue';
 import { plain } from '../lib/format';
@@ -133,8 +133,7 @@ describe('QuotesPage', () => {
 
   it('says why it could not load, with Retry', async () => {
     const s = await setup();
-    s.call.push(errorFrame(s.subId(OP), 'invoice.boom'));
-    await flush();
+    await s.fail(OP);
     expect(s.prop('error')).toBe('msg invoice.boom');
     expect(s.prop<Record<string, string>>('labels')).toMatchObject({ loadError: 'The quotes could not be loaded', retry: 'Retry' });
   });

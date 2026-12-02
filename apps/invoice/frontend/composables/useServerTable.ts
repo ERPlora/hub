@@ -8,7 +8,7 @@
 // subscription. A page emptied by changes elsewhere steps back to the last page that still has rows. A
 // page with filters of its own (Invoices: status, type, series, source, dates, total) passes them as
 // `filters`: they travel with every window, a change of them starts again from the first page, and
-// `narrowed` says whether they narrow the rows.
+// `narrowed` says whether they narrow the rows. `bound` is what the page's DataTable takes from it.
 import type { OpName, OutputOf } from '@erplora/ui/sdk';
 import { computed, ref, watch } from 'vue';
 
@@ -32,6 +32,9 @@ export interface ServerTableOptions {
   /** The page's filters narrow the rows (the empty state says «No results»). */
   narrowed?: () => boolean;
 }
+
+/** The rows of a page of `Op`. */
+type RowsOf<Op extends OpName> = OutputOf<Op> extends { rows: infer Rows } ? Rows : unknown[];
 
 /** What a list query answers: a page of rows. */
 interface PageOut {
@@ -124,7 +127,29 @@ export function useServerTable<Op extends OpName>(op: Op, options: ServerTableOp
     }
   });
 
+  /** What a server-side DataTable takes from the list, spread with `v-bind`: the rows on screen, the total, the paging,
+   *  the sort, the loading, and the handlers of its paging, sorting and «Retry» events. */
+  const bound = computed(() => {
+    const shown = data.value as { rows: RowsOf<Op>; total: number } | undefined;
+    return {
+      serverSide: true,
+      rows: shown?.rows ?? ([] as unknown as RowsOf<Op>),
+      total: shown?.total ?? 0,
+      page: page.value,
+      pageSize: pageSize.value,
+      sort: sort.value,
+      sortDir: dir.value,
+      loading: list.status.value === 'loading',
+      onPageChange: goToPage,
+      onLoadMore: loadMore,
+      onPageSizeChange: setPageSize,
+      onSortChange: setSort,
+      onRetry: list.refresh,
+    };
+  });
+
   return {
+    bound,
     search,
     page,
     pageSize,

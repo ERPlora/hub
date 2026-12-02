@@ -44,7 +44,7 @@ const table = useServerTable('invoice.quote.list', {
   filters: () => quoteFilterQuery(filters.value),
   narrowed: () => Object.keys(quoteFilterQuery(filters.value)).length > 0,
 });
-const { data: result, status, error, refresh } = table;
+const { status, error } = table;
 
 const blocked = computed(() => blockingError(error.value));
 const tableError = computed(() => (status.value === 'error' ? error.value?.message : undefined));
@@ -117,39 +117,27 @@ function onAction({ actionId, row }: { actionId: string; row: QuoteRowOut }): vo
     />
     <DataTable
       v-if="!blocked"
+      v-bind="table.bound.value"
       v-model:search="table.search.value"
       v-model:filters="filters"
       testid="quote-list"
       fill
-      server-side
       searchable
       filterable
       row-clickable
-      :rows="result?.rows ?? []"
-      :total="result?.total ?? 0"
-      :page="table.page.value"
-      :page-size="table.pageSize.value"
-      :sort="table.sort.value"
-      :sort-dir="table.dir.value"
       :views="['table', 'cards']"
       :card-title="(row: QuoteRowOut) => row.number"
       :card-icon="() => 'pricetag-outline'"
       :entity-label="{ one: $t('invoice.quotes.list.entity.one'), many: $t('invoice.quotes.list.entity.many') }"
-      :loading="status === 'loading'"
       :error="tableError"
       :addable="canAdd"
       :actions="actions"
       :search-placeholder="$t('invoice.quotes.list.search')"
       :labels="{ add: $t('invoice.quotes.list.add'), loading: $t('invoice.quotes.list.loading'), loadError: $t('invoice.quotes.list.loadError'), retry: $t('invoice.live.retry') }"
       :columns="columns"
-      @page-change="table.goToPage"
-      @load-more="table.loadMore"
-      @page-size-change="table.setPageSize"
-      @sort-change="table.setSort"
       @row-click="open"
       @action="onAction"
       @add="creating = true"
-      @retry="refresh()"
     >
       <template #status="{ row }">
         <StatusPill

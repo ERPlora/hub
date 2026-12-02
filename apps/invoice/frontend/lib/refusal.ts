@@ -21,3 +21,6 @@ export function refusal(error: unknown, fallback: string): FormModalError | null
     ...(error.fields ? { fields: error.fields } : {}),
   };
 }
+
+/** The classes that make Ionic paint a field's refusal under it: invalid and touched while there is one. */
+export const invalidMarks = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });
