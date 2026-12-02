@@ -6,6 +6,7 @@ an amount pays what the others leave, and none at all is cash for the whole, as 
 
 import pytest
 from live.assistant import NAMED
+from live.errors import Conflict
 from live.operations import get
 
 from apps.sale.tests.conftest import HUB_DB, ctx_for, pay_with, run, voucher
@@ -237,3 +238,20 @@ def test_a_tender_with_money_for_a_charge_of_nothing_is_said_as_sent(paid_with_a
     shown = card_fields({"order_id": str(paid_with_a_voucher.id), "payments": [tender]})
     assert shown["total"]["value"] == 0
     assert shown["payments"]["value"] == [said]
+
+
+@pytest.mark.parametrize(
+    "payments", [[{"method": "cash"}], [{"method": "Efectivo", "tendered": 2000}]], ids=["cash", "handed"]
+)
+def test_the_charge_a_voucher_pays_whole_takes_no_tender_as_its_card_says(paid_with_a_voucher, lucia, payments):
+    charge = {"idempotency_key": KEY, "order_id": str(paid_with_a_voucher.id), "customer_id": str(lucia.id)}
+    sale = run("sale.sale.complete", {**charge, "payments": payments})
+    assert (sale.total, sale.payments) == (0, [])
+
+
+def test_the_charge_refuses_an_amount_sent_where_there_is_nothing_to_pay(paid_with_a_voucher):
+    """The card says such a tender as sent because the charge does not take it."""
+    charge = {"idempotency_key": KEY, "order_id": str(paid_with_a_voucher.id)}
+    with pytest.raises(Conflict) as refusal:
+        run("sale.sale.complete", {**charge, "payments": [{"method": "cash", "amount": 500}]})
+    assert refusal.value.code == "sale.payments_do_not_match_total"
