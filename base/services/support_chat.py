@@ -66,7 +66,7 @@ def _weigh(files: list[SupportFileIn]) -> None:
             "en": (
                 "I want to talk to a person from support",
                 "ask ERPlora's team which plan suits us",
-                "write to support, I have a question about closing the year",
+                "ask support a question about closing the year",
             ),
             "es": (
                 "quiero hablar con una persona de soporte",
