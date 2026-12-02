@@ -628,12 +628,9 @@ def test_the_workers_tick_fires_a_due_schedule_and_resumes_a_wait(clock, monkeyp
     assert (fired.trigger_kind, fired.status) == ("schedule", FlowRun.Status.SUCCEEDED)
     assert FlowRun.objects.get(flow=waits).status == FlowRun.Status.WAITING
 
+    # Each run moved its task to when it has work next: the schedule tomorrow, the wait in a minute, no question.
     clock(NOON + dt.timedelta(minutes=1))
-    assert sorted(scheduler.run_due(NOON + dt.timedelta(minutes=1), scope=A)) == [
-        "flow.expire_questions",
-        "flow.fire_due",
-        "flow.resume_due",
-    ]
+    assert scheduler.run_due(NOON + dt.timedelta(minutes=1), scope=A) == ["flow.resume_due"]
     assert FlowRun.objects.get(flow=waits).status == FlowRun.Status.SUCCEEDED
     assert FlowRun.objects.filter(flow=daily).count() == 1
     assert Task.objects.count() == 2

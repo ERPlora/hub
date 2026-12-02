@@ -10,14 +10,15 @@ class TaskSchedule(UUIDModel):
 
     One row per task an app declares (``LiveAppConfig.scheduled_tasks``), written by the worker when it
     starts: the operation and the cron come from the code, the clock is the row's. It lives in each hub's database,
-    beside the rest of the hub's business.
+    beside the rest of the hub's business. A task that runs on demand (its ``pending``) has no ``next_run`` while its
+    app has nothing for it to do.
     """
 
     app_label = models.CharField(_("app"), max_length=100)
     name = models.CharField(_("name"), max_length=100)
     operation = models.CharField(_("operation"), max_length=200)
     cron = models.CharField(_("cron (UTC)"), max_length=100)
-    next_run = models.DateTimeField(_("next run"))
+    next_run = models.DateTimeField(_("next run"), null=True)
     last_run = models.DateTimeField(_("last run"), null=True, blank=True)
 
     class Meta:

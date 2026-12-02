@@ -123,9 +123,6 @@ const choiceLabel = (choice: number): string =>
       >
         {{ $t('tip.settings.heading') }}
       </h2>
-      <p class="settings-card__intro">
-        {{ $t('tip.settings.intro') }}
-      </p>
       <InlineFeedback
         v-if="!editable"
         tone="warning"

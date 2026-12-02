@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: hub-next online_order\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 17:42+0100\n"
+"POT-Creation-Date: 2026-12-02 22:40+0100\n"
 "PO-Revision-Date: 2026-11-25 08:56+0100\n"
 "Last-Translator: ERPlora\n"
 "Language-Team: Spanish\n"
@@ -258,14 +258,19 @@ msgstr "actualizado por"
 msgid "online order settings"
 msgstr "ajustes de pedidos online"
 
-#: pickup.py:24
+#: pickup.py:28
 msgid "That time has already passed: pick a later one."
 msgstr "Esa hora ya ha pasado: elige una más tarde."
 
-#: pickup.py:25
+#: pickup.py:31
 msgid ""
 "There is no pickup at that time: pick a time within today's opening hours."
 msgstr "A esa hora no se recoge: elige una hora dentro del horario de hoy."
+
+#: pickup.py:33
+#, python-format
+msgid "Pickup · %(time)s"
+msgstr "Para recoger · %(time)s"
 
 #: queries.py:58
 msgid "This QR is no longer active; ask the staff for help."
@@ -291,7 +296,7 @@ msgstr "Cliente borrado"
 msgid "This business is not taking pickup orders right now."
 msgstr "Este negocio no acepta encargos para recoger ahora."
 
-#: services.py:108
+#: services.py:112
 msgid ""
 "Too many orders in a row. Try again in a few minutes or ask the staff for "
 "help."
@@ -299,22 +304,15 @@ msgstr ""
 "Demasiados pedidos seguidos. Inténtalo dentro de unos minutos o pide ayuda "
 "al personal."
 
-#: services.py:109
+#: services.py:113
 msgid "This order has already been decided."
 msgstr "Este pedido ya está decidido."
 
-#: services.py:110
-msgid ""
-"A pickup order cannot be accepted here yet: reject it, or call the customer."
-msgstr ""
-"Un encargo para recoger aún no se puede aceptar aquí: recházalo o llama al "
-"cliente."
-
-#: services.py:111
+#: services.py:114
 msgid "Orders are not being taken right now. Ask the staff."
 msgstr "Ahora no se aceptan pedidos. Pregunta al personal."
 
-#: services.py:112
+#: services.py:115
 msgid ""
 "This is no longer on the menu: take it out of your order and send it again."
 msgstr "Esto ya no está en la carta: quítalo de tu pedido y vuelve a enviarlo."

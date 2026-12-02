@@ -19,8 +19,8 @@ INTERNAL_SHARED_SECRET = (
 # During a rotation of the shared secret, the one a call of the SaaS may still be signed with (base.internal; the
 # SaaS's accounts/signing.py has the same steps); empty otherwise.
 INTERNAL_SHARED_SECRET_PREVIOUS = config("INTERNAL_SHARED_SECRET_PREVIOUS", default="")
-#: Where the support chat tells the person to write when erplora.com does not answer (BASE-F135): the SaaS's own support
-#: mailbox.
+#: Where the support chat and «Report a problem» tell the person to write when erplora.com does not answer (BASE-F135,
+#: BASE-F108): the SaaS's own support mailbox.
 SUPPORT_EMAIL = config("SUPPORT_EMAIL", default="support@erplora.com")
 #: Whether erplora.com reads the assistant's answers aloud in its own voices (base.assistant.speak). Off until a voice
 #: provider is configured there: the panel reads with the device's voice and offers no choice.

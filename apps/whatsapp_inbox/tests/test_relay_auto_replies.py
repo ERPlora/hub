@@ -454,8 +454,20 @@ def test_the_answer_never_cancels_the_reservation_of_another_number(
 
 
 def test_a_tick_past_the_minute_runs_the_minute_s_tasks(tick):
-    """What ``past_the_minute`` stands on: that tick does run ``flow.run.resume_due``, or the test above measures
-    nothing of the minute it lands on (hub#625)."""
+    """What ``past_the_minute`` stands on: with a run waiting, as the one parked after the yes, that tick does run
+    ``flow.run.resume_due`` (it runs only when a run waits), or the test above measures nothing of the minute it lands
+    on."""
+    flow = Flow.objects.create(name="Waits a minute", trigger_kind=Flow.Trigger.MANUAL, enabled=True)
+    FlowRun.objects.create(
+        flow=flow,
+        trigger_kind=Flow.Trigger.MANUAL,
+        trigger_key="waits",
+        flow_version=flow.version,
+        definition={"steps": [{"id": "s1", "kind": "delay", "seconds": 60}]},
+        step_index=1,
+        status=FlowRun.Status.WAITING,
+        resume_at=timezone.now(),
+    )
     tick()
     tick(dt.timedelta(minutes=2))
 

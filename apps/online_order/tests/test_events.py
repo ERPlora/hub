@@ -14,4 +14,11 @@ def test_the_events():
         "ORDER_ACCEPTED": "online_order.order.accepted",
         "ORDER_REJECTED": "online_order.order.rejected",
         "SETTINGS_UPDATED": "online_order.settings.updated",
+        "CUSTOMER_REASSIGNED": "online_order.customer.reassigned",
+        # Customers', the one this app reacts to.
+        "CUSTOMER_MERGED": "customer.customer.merged",
     }
+
+
+def test_it_reacts_to_a_card_merged_into_another():
+    assert events.REACTIONS == {"customer.customer.merged": "online_order.customer.reassign"}

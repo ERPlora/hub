@@ -1813,6 +1813,10 @@ msgstr "Entra para hablar con el asistente."
 msgid "The report could not be sent: try again in a moment."
 msgstr "No se ha podido enviar la denuncia: inténtalo de nuevo en un momento."
 
+#: base/services/support_report.py
+msgid "Sign in with your erplora.com account to report a problem."
+msgstr "Entra con tu cuenta de erplora.com para reportar un problema."
+
 #: base/services.py
 msgid "Sign in with your erplora.com account to go there directly."
 msgstr "Entra con tu cuenta de erplora.com para ir directamente."
@@ -1829,6 +1833,19 @@ msgstr "Este negocio no tiene plan."
 msgid "We could not open erplora.com directly."
 msgstr "No se ha podido abrir erplora.com directamente."
 
+#: base/services/support_report.py
+msgid "Add a subject."
+msgstr "Añade un asunto."
+
+#: base/services/support_report.py
+msgid "Describe the problem, please."
+msgstr "Describe el problema, por favor."
+
+#: base/services/support_report.py
+#, python-format
+msgid "We could not send your report. Write to us directly at %(email)s."
+msgstr "No hemos podido enviar tu informe. Escríbenos directamente a %(email)s."
+
 #: base/services.py
 msgid "Too many attempts. Please try again in a few minutes."
 msgstr "Demasiados intentos. Vuelve a intentarlo en unos minutos."
@@ -1838,6 +1855,11 @@ msgctxt "base"
 msgid "Support"
 msgstr "Soporte"
 
+#: base/assistant/cards.py
+msgctxt "base"
+msgid "Report a problem"
+msgstr "Reportar un problema"
+
 #: base/assistant.py
 msgctxt "base"
 msgid "Help"
@@ -1846,6 +1868,14 @@ msgstr "Ayuda"
 #: base/schemas/saas_pass.py
 msgid "Where to go"
 msgstr "A dónde ir"
+
+#: base/schemas/support_report.py
+msgid "Report subject"
+msgstr "Asunto del informe"
+
+#: base/schemas/support_report.py
+msgid "What happened?"
+msgstr "¿Qué pasó?"
 
 #: base/schemas/support_chat.py
 msgid "Screen"

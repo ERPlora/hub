@@ -515,12 +515,22 @@
       "decide": "cancel"
     },
     {
+      "id": "qa20261108.owner.es.base.support.report",
+      "app": "base",
+      "tool": "base.support.report",
+      "role": "owner",
+      "language": "es",
+      "phrase": "avisa a soporte con el asunto «Error QA al cerrar caja» y explica que el total no cuadró dos veces seguidas al intentar cerrar el turno",
+      "expect": "card",
+      "decide": "cancel"
+    },
+    {
       "id": "qa20261108.owner.es.base.support.send",
       "app": "base",
       "tool": "base.support.send",
       "role": "owner",
       "language": "es",
-      "phrase": "avisa a soporte de que el total no cuadró dos veces seguidas al intentar cerrar el turno",
+      "phrase": "escribe a soporte, que me atienda alguien: no sé si al abrir un segundo local tengo que contratar otro plan",
       "expect": "card",
       "decide": "cancel"
     },

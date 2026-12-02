@@ -17,7 +17,7 @@ from control.models.hubs import Cluster, Hub, HubDue
 
 pytestmark = pytest.mark.django_db(databases=hubs.HUB_DATABASES)
 
-def task(app_label: str, name: str, at: dt.datetime) -> None:
+def task(app_label: str, name: str, at: dt.datetime | None) -> None:
     TaskSchedule.objects.create(app_label=app_label, name=name, operation=f"{app_label}.x.run", cron="* * * * *", next_run=at)
 
 
@@ -45,6 +45,16 @@ def test_the_earliest_task_of_an_app_that_is_on_and_the_earliest_delivery_waitin
         due = due_work.next_due(frozenset({"verifactu", "printing"}))
 
     assert due == due_work.DueWork(task_at=now + dt.timedelta(minutes=1), delivery_at=now + dt.timedelta(seconds=8))
+
+
+def test_a_task_with_nothing_to_do_has_no_time_and_hides_no_other(hub_a):
+    now = timezone.now()
+    with use_hub(hub_a):
+        task("flow", "fire_due", None)
+        assert due_work.next_due(frozenset({"flow"})) == due_work.DueWork(task_at=None, delivery_at=None)
+
+        task("flow", "prune", now + dt.timedelta(minutes=30))
+        assert due_work.next_due(frozenset({"flow"})).task_at == now + dt.timedelta(minutes=30)
 
 
 def test_control_keeps_no_time_when_nothing_is_to_come(hub_a):

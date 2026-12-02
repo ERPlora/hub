@@ -54,7 +54,7 @@ test('WEBSITE-F07: «Publish» asks first, saves what is unsaved and puts the pa
   await openSection(page, 'hero');
   await field(page, 'website-field-hero-tagline').fill('Open every day');
   await page.getByTestId('website-publish').click();
-  // The shell keeps its own dialogs (the assistant's) mounted and hidden: this one by its title.
+  // The shell keeps its own dialogs (the assistant's, «Report a problem») mounted and hidden: this one by its title.
   await expect(page.locator('ion-modal.ep-form-modal').filter({ hasText: 'Publish your website?' })).toContainText(
     `Whoever opens ${PUBLIC_URL} will see this version`,
   );

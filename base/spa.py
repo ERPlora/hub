@@ -108,7 +108,8 @@ def shell(request: HttpRequest, *, blocks: dict | None = None) -> HttpResponse:
     if hub is not None and request.user.is_authenticated:
         way_in = queries.access.shell_access(request, hub.slug)
         # A session opened before the login kept its credential in it: the shell copies what SessionOwner says, so the
-        # user menu's «Support» (only for the account) and its operations (BASE-F135) say the same.
+        # user menu's «Support» and «Report a problem» (only for the account) and their operations (BASE-F135, BASE-F108)
+        # say the same.
         request.session.setdefault(CREDENTIAL_SESSION_KEY, way_in["credential"])
         extra_json[HUB_HOME_ID] = {
             "name": hub.name,
