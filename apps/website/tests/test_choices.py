@@ -12,8 +12,10 @@ from django.apps import apps
 from django.conf import settings
 from django.utils import translation
 
-from apps.website.choices import CHOICES, DAY_LABELS, SECTION_LABELS
-from apps.website.schemas import CATALOG_SOURCES, DAYS, MODES, PALETTE_IDS
+from pydantic import BaseModel
+
+from apps.website.choices import CHOICES, DAY_LABELS, FIELD_LABELS, SECTION_LABELS
+from apps.website.schemas import CATALOG_SOURCES, DAYS, MODES, PALETTE_IDS, Content, LocationSection
 
 #: The editor's own words, by language.
 EDITOR = {
@@ -69,3 +71,60 @@ def test_the_public_page_says_the_days_with_the_same_labels():
 
     with translation.override("es"):
         assert _day_names() == {day: str(label) for day, label in DAY_LABELS}
+
+
+def editor_fields(language: str) -> dict[str, dict[str, str]]:
+    """What the editor calls each datum of each section, in ``language``: its label beside the input."""
+    words = EDITOR[language]
+    field, heading = words["fields"], words["fields"]["heading"]
+    lines = LocationSection.model_fields["address_lines"].metadata[0].max_length
+    return {
+        "topbar": {"name": field["name"], "logo": field["logo"]},
+        "hero": {"title": field["title"], "tagline": field["tagline"], "cover": field["cover"]},
+        "about": {"title": heading, "text": field["text"], "image": field["image"]},
+        "catalog": {
+            "title": heading, "source": field["source"], "category_ids": field["categories"], "show_prices": field["showPrices"]
+        },
+        "gallery": {"title": heading, "images": words["gallery"]["label"]},
+        "reviews": {"title": heading, "place_ref": words["reviews"]["label"]},
+        "contact": {
+            "title": heading,
+            **{name: field[name] for name in ("phone", "whatsapp", "email")},
+            **{f"socials.{name}": field[name] for name in ("instagram", "facebook", "tiktok", "x")},
+            "hours": words["hours"]["label"],
+        },
+        "location": {
+            "title": heading,
+            **{f"address_lines.{n}": field["addressLine"].replace("{n}", str(n + 1)) for n in range(lines)},
+            "map_url": field["mapUrl"],
+        },
+        "footer": {"text": field["footerText"]},
+    }  # fmt: skip
+
+
+def leaves(model: type[BaseModel]) -> list[str]:
+    """Each datum a section sends but whether it is hidden: one inside another by its path, each address line apart."""
+    paths = []
+    for name, field in model.model_fields.items():
+        if name == "hidden":
+            continue
+        if isinstance(field.annotation, type) and issubclass(field.annotation, BaseModel):
+            paths += [f"{name}.{inner}" for inner in field.annotation.model_fields]
+        elif name == "address_lines":
+            paths += [f"{name}.{n}" for n in range(field.metadata[0].max_length)]
+        else:
+            paths.append(name)
+    return paths
+
+
+def test_every_datum_of_every_section_has_its_word_in_the_order_the_editor_asks_it():
+    """A datum the card cannot name would hide which one changes inside its section."""
+    sections = {name: field.annotation for name, field in Content.model_fields.items()}
+    assert {name: list(FIELD_LABELS[name]) for name in FIELD_LABELS} == {name: leaves(model) for name, model in sections.items()}
+
+
+@pytest.mark.parametrize("language", ["en", "es"])
+def test_each_datum_of_a_section_is_said_with_the_word_the_editor_shows(language):
+    with translation.override(language):
+        said = {section: {path: str(label) for path, label in labels.items()} for section, labels in FIELD_LABELS.items()}
+    assert said == editor_fields(language)
