@@ -332,7 +332,7 @@ the series the window picks by itself on opening and the rate that comes from th
 rectifying invoice already issued: Back closes its result (BASE-F05).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:adcf2fd7ee88 -->
+<!-- from WORKBOOK.md sha256:ad26e2600ea3 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -370,6 +370,11 @@ rectifying invoice already issued: Back closes its result (BASE-F05).
 | INVOICE-F33 | Download a quote in PDF | done |
 | INVOICE-F34 | Send a quote by email | done |
 | INVOICE-F35 | Convert an accepted quote into an invoice | done |
+| INVOICE-F36 | Group the lines into sections and add notes | not done — the section and note rows, the quote's editing page, their paper and PDF, their passing to the invoice and the manual invoice are missing |
+| INVOICE-F37 | Write a quote's introduction, its terms and whose attention it is for | not done — the three texts are missing from the quote, its page and its PDF |
+| INVOICE-F38 | Attach annexes to a quote and send them with its email | not done — the annexes, their place on the editing page and on the quote page and their sending with the email are missing |
+| INVOICE-F39 | Choose how invoices and quotes look on A4 | not done — the template, the colour and the logo on the A4 and the place to choose them are missing |
+| INVOICE-F40 | Choose the number's format from a list | not done — the list of formats is missing from the series and from the quotes' numbering |
 
 ### INVOICE-F01 The ticket (simplified invoice) born when charging
 <!-- from WORKBOOK.md sha256:420fc999d774 -->
@@ -431,7 +436,7 @@ without the tax ID (it stays in the application's log), so that it never stays "
 Involved: SALE-F04, CUSTOMER-F17
 
 ### INVOICE-F03 Issue an invoice by hand
-<!-- from WORKBOOK.md sha256:c71ceeaa0a0b -->
+<!-- from WORKBOOK.md sha256:566bdc08d471 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Invoices, New manual invoice
@@ -500,7 +505,7 @@ too. If the tax territory cannot be read, the rate is called "Tax %", comes empt
 read the business’s tax territory: type the rate of each line."; the invoice is issued anyway, with the
 territory's tax. If the currency cannot be read, the window says so ("The business's currency could not be read", with the
 reason) and offers "Retry", which asks for it again; as soon as it arrives, "Issue invoice" lights up.
-Involved: TAX-F18, CUSTOMER-F17, TAX-F11, INVOICE-F16, INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27
+Involved: TAX-F18, CUSTOMER-F17, TAX-F11, INVOICE-F16, INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, INVOICE-F36
 
 ### INVOICE-F04 The customer asks for the full invoice of their ticket
 <!-- from WORKBOOK.md sha256:91d0d524459a -->
@@ -614,7 +619,7 @@ cannot, the void goes ahead and both stay "pending", in sight, until "Issue now"
 Involved: SALE-F30
 
 ### INVOICE-F08 Rectify an invoice by hand
-<!-- from WORKBOOK.md sha256:bf91ff98284c -->
+<!-- from WORKBOOK.md sha256:98e78e828427 -->
 Status: done
 Actor: manager, administrator, assistant
 Screen: Rectify
@@ -662,7 +667,7 @@ same notices and the confirmation does not come; if another rectifying invoice i
 preview and your confirmation, yours is not issued: the confirmation comes again with the next number,
 and it is issued with it once you confirm; if another device rectifies that invoice before
 you confirm, no other is issued: "The invoice is already cancelled." comes.
-Involved: SALE-F31
+Involved: SALE-F31, INVOICE-F36
 
 ### INVOICE-F09 The rectifying invoice when refunding a whole sale
 <!-- from WORKBOOK.md sha256:8865f5c99f3e -->
@@ -732,7 +737,7 @@ documents of the same series cannot carry the same number ("The number {number} 
 Involved: none
 
 ### INVOICE-F12 Create a numbering series
-<!-- from WORKBOOK.md sha256:b2b766a5beba -->
+<!-- from WORKBOOK.md sha256:6b91a5d30c15 -->
 Status: done
 Actor: manager, administrator
 Screen: Series
@@ -760,10 +765,10 @@ that code that year.". Each refused field, the invoice type too, is marked red w
 and "Check the highlighted details." shows on top; a field's message and mark go as soon as that field is
 corrected, the notice on top as soon as anything is changed, and they come back if the next try is
 refused too.
-Involved: none
+Involved: INVOICE-F40
 
 ### INVOICE-F13 Change a series
-<!-- from WORKBOOK.md sha256:c479e2eb3ede -->
+<!-- from WORKBOOK.md sha256:0ca9600e77cd -->
 Status: done
 Actor: manager, administrator
 Screen: Series
@@ -782,7 +787,7 @@ offered (and is refused) in the manual entry; sales keep numbering in TICKET, FA
 If it fails: with the series already used, prefix, format and next number are locked and "This series has
 already issued invoices, so its prefix, its format and its next number can no longer change: the number
 is part of the VeriFactu chain. Create a new series if you need others." says so.
-Involved: none
+Involved: INVOICE-F40
 
 ### INVOICE-F14 Know whether the year's numbering is ready
 <!-- from WORKBOOK.md sha256:d205ec105467 -->
@@ -856,7 +861,7 @@ before the start date."; neither of the two filters.
 Involved: INVOICE-F03, INVOICE-F24
 
 ### INVOICE-F17 View an invoice
-<!-- from WORKBOOK.md sha256:dbecc5c6d846 -->
+<!-- from WORKBOOK.md sha256:555c8c7c763c -->
 Status: done
 Actor: employee (their invoices), manager and administrator (everyone's)
 Screen: Invoice detail
@@ -878,10 +883,10 @@ without permission to see it, the detail shows without the receipt card. In the 
 AEAT's page, "Could not open that page. Try again.". An invoice the person does not see (someone else's, for an
 employee) does not open, not even by its number: "Invoice not found", as one that does not exist. What rectifies
 or replaces one of theirs is theirs, so its links open.
-Involved: INVOICE-F03, VERIFACTU-F19
+Involved: INVOICE-F03, VERIFACTU-F19, INVOICE-F36
 
 ### INVOICE-F18 Print or save an invoice as PDF
-<!-- from WORKBOOK.md sha256:9228bef81141 -->
+<!-- from WORKBOOK.md sha256:aabf3ca70fa2 -->
 Status: done
 Actor: employee (their invoices), manager and administrator (everyone's)
 Screen: Invoice detail
@@ -913,7 +918,7 @@ open it to print it or save it as PDF." or, if its record cannot be read, "Its V
 and an invoice never prints without its QR.". If the printer takes it but no device that is on prints its queue, the
 assistant says it waits in that printer's queue and will come out when a device set up to print it does, never that it
 has printed it.
-Involved: PRINTING-F08, VERIFACTU-F19, BASE-F97, BASE-F109 (the fiscal archive of a deleted business keeps this A4 as a PDF), INVOICE-F03, INVOICE-F21, INVOICE-F25, INVOICE-F27
+Involved: PRINTING-F08, VERIFACTU-F19, BASE-F97, BASE-F109 (the fiscal archive of a deleted business keeps this A4 as a PDF), INVOICE-F03, INVOICE-F21, INVOICE-F25, INVOICE-F27, INVOICE-F36, INVOICE-F39
 
 ### INVOICE-F19 Mark an invoice as paid
 <!-- from WORKBOOK.md sha256:3bb70b44599f -->
@@ -954,7 +959,7 @@ answers about a sale they see: someone else's, for an employee, "That sale does 
 Involved: SALE-F29
 
 ### INVOICE-F21 Set up the issuer
-<!-- from WORKBOOK.md sha256:8803f74e391e -->
+<!-- from WORKBOOK.md sha256:829c8c16439d -->
 Status: done
 Actor: owner, administrator
 Screen: Home, Invoices, Series, Issuer
@@ -985,7 +990,7 @@ If it fails: without legal name, tax ID or address, "This field is required." un
 that is not valid, "That tax ID is not valid.". A field's reason goes as soon as that field is corrected and comes
 back if the next try is refused too; a refusal that names no field shows above the form and stays until the next
 try.
-Involved: INVOICE-F18, SALE-F21, SALE-F29, BASE-F97
+Involved: INVOICE-F18, SALE-F21, SALE-F29, BASE-F97, INVOICE-F39
 
 ### INVOICE-F23 Issue ERPlora's invoices (platform hub)
 <!-- from WORKBOOK.md sha256:e0e635e87417 -->
@@ -1067,7 +1072,7 @@ tapped again.
 Involved: INVOICE-F16, BASE-F112
 
 ### INVOICE-F25 Download an invoice in PDF
-<!-- from WORKBOOK.md sha256:05cc03e8f4a0 -->
+<!-- from WORKBOOK.md sha256:b7601b6f4b82 -->
 Status: done
 Actor: employee (their invoices), manager, administrator, owner and accountancy firm (everyone's), assistant
 Screen: Invoice detail
@@ -1093,10 +1098,10 @@ If it fails: a notice says "The PDF could not be downloaded" and why, and it can
 of an invoice that has one cannot be read, "Its VeriFactu record could not be read, and an invoice never prints without
 its QR."; if the server cannot make it, "The PDF cannot be made right now. Try again later.". Someone else's, for an
 employee, is not downloaded, through the API or with the assistant either: "Invoice not found.".
-Involved: INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, VERIFACTU-F19, BASE-F112
+Involved: INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, VERIFACTU-F19, BASE-F112, INVOICE-F36, INVOICE-F39
 
 ### INVOICE-F26 Send an invoice by email
-<!-- from WORKBOOK.md sha256:d06791a2d409 -->
+<!-- from WORKBOOK.md sha256:8ecda3b61341 -->
 Status: done
 Actor: employee (their invoices), manager, administrator and owner (everyone's), assistant
 Screen: Invoice detail
@@ -1127,7 +1132,7 @@ here. If the owner's account has no email, it is not sent and it says so; a demo
 most 50 emails an hour, because every business shares ERPlora's sending mailbox; the next one is not sent and says "This
 business has sent all the emails it can send in an hour. Try again later.". Someone else's, for an employee, is not
 sent: "Invoice not found.". The accountancy firm sees the emails and sends none.
-Involved: INVOICE-F17, INVOICE-F25, INVOICE-F27, CUSTOMER-F16, VERIFACTU-F19
+Involved: INVOICE-F17, INVOICE-F25, INVOICE-F27, CUSTOMER-F16, VERIFACTU-F19, INVOICE-F39
 
 ### INVOICE-F27 Set the business's payment details
 <!-- from WORKBOOK.md sha256:9d18ac0dba8c -->
@@ -1157,7 +1162,7 @@ assistant is told they lack the permission.
 Involved: INVOICE-F03, INVOICE-F18, INVOICE-F21, INVOICE-F25, INVOICE-F26
 
 ### INVOICE-F28 Make a quote
-<!-- from WORKBOOK.md sha256:8caea5837d74 -->
+<!-- from WORKBOOK.md sha256:9ef48185b0a8 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, assistant, API
@@ -1183,10 +1188,10 @@ customer's name or choose their card." under "Customer"; without any line, or a 
 quantity 0 or without a rate, it is said under its field; a validity before
 the date, "The validity cannot be before the quote's date."; a card that is not found, or a name that fits several, is
 said by Customers with its own message. Nothing is saved and no number is spent.
-Involved: INVOICE-F29, INVOICE-F30, INVOICE-F31, INVOICE-F32, INVOICE-F33, INVOICE-F34, INVOICE-F35, CUSTOMER-F17
+Involved: INVOICE-F29, INVOICE-F30, INVOICE-F31, INVOICE-F32, INVOICE-F33, INVOICE-F34, INVOICE-F35, CUSTOMER-F17, INVOICE-F36, INVOICE-F37, INVOICE-F38
 
 ### INVOICE-F29 Change a quote
-<!-- from WORKBOOK.md sha256:d1e95e43130b -->
+<!-- from WORKBOOK.md sha256:5aa41f799570 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote page, assistant, API
@@ -1205,7 +1210,7 @@ If it fails: only a "Pending" one is changed (also once it has expired: that is 
 accepted, rejected or invoiced one: "This quote can no longer be changed: a quote is changed only while it is pending.". A
 validity before the date and the rest, as when making it. One that does not exist, "Quote not found.".
 Nothing changes.
-Involved: INVOICE-F28, INVOICE-F30
+Involved: INVOICE-F28, INVOICE-F30, INVOICE-F36, INVOICE-F37, INVOICE-F38
 
 ### INVOICE-F30 Mark a quote as accepted or rejected
 <!-- from WORKBOOK.md sha256:67cc7204ef5d -->
@@ -1226,7 +1231,7 @@ longer pending: "This quote is no longer pending: only a pending quote is accept
 Involved: INVOICE-F28, INVOICE-F29, INVOICE-F31, INVOICE-F35
 
 ### INVOICE-F31 Find and view the quotes
-<!-- from WORKBOOK.md sha256:facf9be241da -->
+<!-- from WORKBOOK.md sha256:b96dcc55cae3 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, Quote page, assistant, API
@@ -1242,10 +1247,10 @@ Out: the quotes with their status: "Pending", "Accepted", "Rejected" or "Invoice
 passed (from the next day) also reads as expired (`expired`), without anything being saved. The "pending" filter brings
 them all, expired or not, and "expired", only the expired ones.
 If it fails: one that does not exist, "Quote not found.".
-Involved: INVOICE-F28, INVOICE-F30, INVOICE-F33, INVOICE-F35
+Involved: INVOICE-F28, INVOICE-F30, INVOICE-F33, INVOICE-F35, INVOICE-F36, INVOICE-F37, INVOICE-F38
 
 ### INVOICE-F32 Change the numbering of the quotes
-<!-- from WORKBOOK.md sha256:c6623ab8b02e -->
+<!-- from WORKBOOK.md sha256:6a29ab17f378 -->
 Status: done
 Actor: manager, administrator, assistant
 Screen: Quotes (Quote numbering), assistant, API
@@ -1262,10 +1267,10 @@ If it fails: a format without the year or without the sequence, or a prefix with
 message; numbers that would not fit in 60 characters, "The numbers would not fit in 60 characters: shorten
 the prefix or the format.". If a number is already another quote's, the quote is not made: "The number PRE-2026-000001
 already exists: change the format of the quote numbering.".
-Involved: INVOICE-F28, INVOICE-F12
+Involved: INVOICE-F28, INVOICE-F12, INVOICE-F40
 
 ### INVOICE-F33 Download a quote in PDF
-<!-- from WORKBOOK.md sha256:a882c8386888 -->
+<!-- from WORKBOOK.md sha256:704ed14ee810 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote page, assistant, API
@@ -1286,10 +1291,10 @@ Out: the file; the quote does not change and the file is not kept in the Hub. Wh
 is called "Preparing…".
 If it fails: a notice says "The PDF could not be downloaded" and why, and it can be pressed again. If the server cannot
 make it, "The PDF cannot be made right now. Try again later.". One that does not exist, "Quote not found.".
-Involved: INVOICE-F25, INVOICE-F21, INVOICE-F31, INVOICE-F34
+Involved: INVOICE-F25, INVOICE-F21, INVOICE-F31, INVOICE-F34, INVOICE-F36, INVOICE-F37, INVOICE-F38, INVOICE-F39
 
 ### INVOICE-F34 Send a quote by email
-<!-- from WORKBOOK.md sha256:75dae81bb701 -->
+<!-- from WORKBOOK.md sha256:dce2d70cfba2 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote page, assistant, API
@@ -1317,10 +1322,10 @@ the email cannot leave, the page does not say it was sent: it says "Not sent to 
 email" with the reason, as with an invoice. It is sent again with the same button. An owner's account without an email and
 a demo do not send, and the business's 50 emails an hour count those of invoices and those of quotes together. One that
 does not exist, "Quote not found.".
-Involved: INVOICE-F26, INVOICE-F33, INVOICE-F31, CUSTOMER-F16
+Involved: INVOICE-F26, INVOICE-F33, INVOICE-F31, CUSTOMER-F16, INVOICE-F38, INVOICE-F39
 
 ### INVOICE-F35 Convert an accepted quote into an invoice
-<!-- from WORKBOOK.md sha256:0f3adb4a72d0 -->
+<!-- from WORKBOOK.md sha256:501f1982a11d -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote page, assistant, API
@@ -1347,7 +1352,132 @@ turned into an invoice. Nothing was issued.". The rest, as when issuing a manual
 invoice" stays grey without the customer's name, tax ID or address; an inactive series, a date after today or missing
 business details are said in the window, by field when they are about a field. Whoever cannot issue invoices does not see
 the button. Nothing is issued, no number is spent and the quote stays "Accepted".
-Involved: INVOICE-F03, INVOICE-F30, INVOICE-F31, INVOICE-F11
+Involved: INVOICE-F03, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F37, INVOICE-F38
+
+### INVOICE-F36 Group the lines into sections and add notes
+<!-- from WORKBOOK.md sha256:c568e4b362a9 -->
+Status: not done — the section and note rows, the quote's editing page, their paper and PDF, their passing to the invoice and the manual invoice are missing
+Actor: employee, manager, administrator
+Screen: Quotes, Invoices, API
+Steps:
+1. In **Quotes**, **+** opens the "New quote" page, which takes the whole screen; on the quote page of a pending
+   quote, "Edit quote" opens the same editing page with what it says. In **Invoices**, **+** opens "New manual
+   invoice".
+2. Below the lines there are three buttons. "+ Item" adds a line with description, quantity, price and rate, as always.
+   "+ Section" adds a title that groups the items below it, up to the next section ("Development", "Maintenance"). "+
+   Note" adds a text read between the lines ("Price per hour: €40") that carries no amount.
+3. Each row is dragged by its handle to another place and removed with its cross. The order on screen is the
+   document's.
+4. At the end of each section its "Subtotal" shows, the sum of the bases of its items. The totals are still those of all
+   the items: sections and notes add nothing.
+5. Press "Create quote", "Save" or "Issue invoice", as always. If you leave the page with unsaved changes, it asks
+   "Discard the changes?".
+6. On the quote page and the invoice detail, on paper and in the PDF, each section shows as a title with its items
+   below and its "Subtotal" at the end; each note, as a line of text across the table.
+7. When the quote is converted into an invoice, its sections and notes pass to the invoice with its items, in the same
+   order.
+In: the rows in their order; through the API, each line says whether it is an item, a section or a note, and a section
+or a note carries only its text.
+Out: the quote or the invoice with its rows in their order. A section or a note has no quantity, price, rate or amount:
+it does not count in the base, the tax or the total, nor in the breakdown by rate or in closing the tax per rate. The
+concepts of the operation sent to VeriFactu are only those of the items, and the record, its fingerprint and its QR are
+the same with them as without them. A section without items carries no subtotal. The rectifying invoice of an invoice
+with sections carries only its items, with the amounts negated.
+If it fails: a section without a title says "Write the section's title." and an empty note, "Write the note's text.",
+under its row. Without any item, "Add at least one item.". Nothing is saved or issued and what was typed is kept.
+Involved: INVOICE-F03, INVOICE-F08, INVOICE-F17, INVOICE-F18, INVOICE-F25, INVOICE-F28, INVOICE-F29, INVOICE-F31, INVOICE-F33, INVOICE-F35, INVOICE-F37, INVOICE-F38
+
+### INVOICE-F37 Write a quote's introduction, its terms and whose attention it is for
+<!-- from WORKBOOK.md sha256:282b0dd5a2aa -->
+Status: not done — the three texts are missing from the quote, its page and its PDF
+Actor: employee, manager, administrator
+Screen: Quotes, API
+Steps:
+1. On the quote's editing page, below the customer, type "For the attention of" if it is addressed to a person at the
+   company ("Ana López, technical director").
+2. Type the "Introduction": what is quoted and what for, the text read before the lines ("Object: the business's online
+   shop, with its catalogue and card payment.").
+3. Type the "Terms": what it does not include, what you need from the customer, the deadlines and how it is paid, the
+   text read after the totals. The "Notes" stay as always.
+4. The three are optional and plain text: line breaks are kept, and a list is written with a dash at the start of each
+   line.
+5. On the quote page and in the PDF, "For the attention of" shows under the customer's name; the introduction,
+   between the customer and the lines; and the terms, after the totals and the notes, on more pages if they do not fit
+   on one.
+In: the three texts; through the API, in the same fields of the quote.
+Out: the quote with its texts, which change like the rest while it is pending. An empty text does not show in the PDF.
+When the quote is converted into an invoice, the three stay in the quote: the invoice carries its lines and its notes.
+If it fails: on an accepted, rejected or invoiced one they do not change, like the rest of the quote: "This quote can no
+longer be changed: it is only changed while it is pending.".
+Involved: INVOICE-F28, INVOICE-F29, INVOICE-F31, INVOICE-F33, INVOICE-F35, INVOICE-F36
+
+### INVOICE-F38 Attach annexes to a quote and send them with its email
+<!-- from WORKBOOK.md sha256:679d4b3e031d -->
+Status: not done — the annexes, their place on the editing page and on the quote page and their sending with the email are missing
+Actor: employee, manager, administrator
+Screen: Quotes, API
+Steps:
+1. On the quote's editing page, in "Annexes", press "Add annex" and choose one or more files: a work plan in PDF, a
+   spreadsheet, some photos. Each shows with its name and size, and the cross removes it.
+2. Once saved, the quote page shows them in "Annexes"; pressing one downloads it.
+3. When the quote is sent by email, the window says the PDF and its annexes go. The customer gets each annex as one more
+   attachment, with its name, apart from the quote's PDF.
+4. "Download PDF" saves only the quote: the annexes are not put inside the PDF.
+In: the files, of any type but programs, not over 20 MB all together, what fits in an email.
+Out: the quote with its annexes, which take up the plan's file space, like those in Files, and change like the rest
+while it is pending. Every email of the quote carries them all. When the quote is converted into an invoice, they stay in
+the quote: the invoice and its email do not carry them.
+If it fails: a file that would go over 20 MB says "A quote's annexes add up to 20 MB at most, what fits in an email.";
+a program, "Programs (.exe) cannot be attached: they could harm whoever opens them."; and without space in the plan,
+the notice of Files. The refused file is not added and the others stay. On an accepted, rejected or invoiced one no
+annex is added or removed, like the rest of the quote.
+Involved: INVOICE-F28, INVOICE-F29, INVOICE-F31, INVOICE-F33, INVOICE-F34, INVOICE-F35, INVOICE-F36, BASE-F73
+
+### INVOICE-F39 Choose how invoices and quotes look on A4
+<!-- from WORKBOOK.md sha256:e2de30551512 -->
+Status: not done — the template, the colour and the logo on the A4 and the place to choose them are missing
+Actor: owner, administrator
+Screen: Issuer, API
+Steps:
+1. In **Invoicing → Issuer**, scroll down to "Look of the documents".
+2. Choose the "Template": "Classic", the usual one; "Compact", with smaller type and margins, so that more lines fit on
+   each page; or "Bold", with the table's header and the total on a band of colour.
+3. Choose the "Colour" of the titles, the rules and the bands with the device's colour picker. To begin with, the usual
+   dark grey.
+4. The "Logo" is the business's, the one in Settings › Business: if there is one, it shows at the top left, above the
+   business's details. "Change in Settings" takes you there.
+5. "Preview" opens a sample A4 with what was chosen. "Save" saves it and says "Look of the documents saved.".
+6. From then on, every invoice and every quote on A4 comes out with that template, that colour and the logo: when it is
+   printed, when its PDF is downloaded, in its email and on the page where the customer asks for their invoice. Also
+   the ones already issued: it changes how they look, not what they say.
+In: the template and the colour; the business's logo.
+Out: the look of the A4, one per business and the same for invoices and quotes. The data of an issued invoice, its
+number, its breakdown, its VeriFactu record, its fingerprint and its QR do not change, and in the three templates the
+QR measures 30 to 40 mm, as the AEAT requires. The ticket and the invoice the ticket printer prints do not change:
+Printing decides their logo.
+If it fails: a colour that is not one is refused under its field, "That colour is not valid.", and nothing is saved.
+Whoever does not set up the issuer does not see "Look of the documents"; through the API, they have no permission.
+Involved: INVOICE-F18, INVOICE-F21, INVOICE-F25, INVOICE-F26, INVOICE-F33, INVOICE-F34, BASE-F134, PRINTING-F24
+
+### INVOICE-F40 Choose the number's format from a list
+<!-- from WORKBOOK.md sha256:dbfe121f69af -->
+Status: not done — the list of formats is missing from the series and from the quotes' numbering
+Actor: manager, administrator
+Screen: Series, Quotes, API
+Steps:
+1. In "New numbering series", in "Edit series" while the series has issued nothing, or in "Quote numbering", open
+   "Number format".
+2. Choose one from the list, each with the number it would give with the series' prefix and year: "FACT-2026-000001",
+   the one to begin with; "FACT-2026-0001"; "FACT/2026/0001"; or "FACT20260001".
+3. If none suits you, choose "Other format" and type it by hand, as always: the placeholders it accepts show under the
+   field.
+4. "Next number" says the number that will come out with the chosen format.
+In: the format chosen or typed; through the API, the same format field as always.
+Out: the series or the quotes' numbering with that format, the same as if it had been typed by hand: the list only
+writes it for you. A saved format that is one of the list shows chosen in it; any other shows in "Other format".
+If it fails: the formats of the list are always valid. One typed by hand is refused as always, under its field: without
+the year, without the sequence or with signs VeriFactu does not accept.
+Involved: INVOICE-F12, INVOICE-F13, INVOICE-F32
 
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:8fb8b9e9c251 -->

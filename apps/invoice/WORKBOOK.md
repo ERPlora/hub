@@ -353,6 +353,11 @@ territorio no cuentan como cambio, ni una rectificativa ya emitida: atrás cierr
 | INVOICE-F33 | Descargar en PDF un presupuesto | hecho |
 | INVOICE-F34 | Enviar un presupuesto por correo | hecho |
 | INVOICE-F35 | Convertir un presupuesto aceptado en factura | hecho |
+| INVOICE-F36 | Agrupar las líneas en secciones y añadir notas | no hecho — faltan las filas de sección y de nota, la página del presupuesto, su papel y su PDF, su paso a la factura y la factura a mano |
+| INVOICE-F37 | Escribir la introducción, las condiciones y a la atención de quién va un presupuesto | no hecho — faltan los tres textos en el presupuesto, en su página y en su PDF |
+| INVOICE-F38 | Adjuntar anexos a un presupuesto y enviarlos con su correo | no hecho — faltan los anexos, su sitio en la página y en la ficha y su envío con el correo |
+| INVOICE-F39 | Elegir cómo se ven las facturas y los presupuestos en A4 | no hecho — faltan la plantilla, el color y el logo en el A4 y dónde elegirlos |
+| INVOICE-F40 | Elegir el formato del número de una lista | no hecho — falta la lista de formatos en las series y en la numeración de presupuestos |
 
 ### INVOICE-F01 El tique (factura simplificada) que nace al cobrar
 Estado: hecho — Ventas lo pide dentro del mismo cobro
@@ -478,7 +483,7 @@ rechaza. Si no se puede leer el territorio fiscal, el tipo se llama «Imp. %», 
 pudo leer el territorio fiscal del negocio: escribe el tipo de cada línea.»; la factura se emite igual,
 con el impuesto del territorio. Si la moneda no se puede leer, la ventana lo dice («No se ha podido leer la moneda del negocio», con el
 motivo) y ofrece «Reintentar», que la vuelve a pedir; en cuanto llega, «Emitir factura» se enciende.
-Implicados: TAX-F18, CUSTOMER-F17, TAX-F11, INVOICE-F16, INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27
+Implicados: TAX-F18, CUSTOMER-F17, TAX-F11, INVOICE-F16, INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, INVOICE-F36
 
 ### INVOICE-F04 El cliente pide la factura completa de su tique
 Estado: hecho
@@ -632,7 +637,7 @@ por qué con esos mismos avisos y no sale la confirmación; si otra rectificativ
 previa y tu confirmación, la tuya no se emite: sale otra vez la confirmación con el número siguiente, y
 se emite con él cuando la confirmes; si otro dispositivo rectifica esa factura antes de que
 confirmes, no se emite otra: sale «La factura ya está cancelada.».
-Implicados: SALE-F31
+Implicados: SALE-F31, INVOICE-F36
 
 ### INVOICE-F09 La rectificativa al devolver una venta entera
 Estado: hecho — Ventas la pide dentro de la misma devolución
@@ -725,7 +730,7 @@ formato; un código que ya existe ese año, «Ya hay una serie con ese código e
 rechazado, también el tipo de factura, se marca en rojo con su mensaje debajo y arriba sale «Revisa los
 datos marcados.»; el mensaje y la marca de un campo se van en cuanto se corrige ese campo, el aviso de
 arriba en cuanto se cambia algo, y vuelven si el siguiente intento también se rechaza.
-Implicados: ninguno
+Implicados: INVOICE-F40
 
 ### INVOICE-F13 Cambiar una serie
 Estado: hecho
@@ -746,7 +751,7 @@ rechaza) en el alta manual; las ventas siguen numerando en TICKET, FACT y RECT.
 Si falla: con la serie ya usada, prefijo, formato y siguiente número están bloqueados y lo dice «Esta
 serie ya ha emitido facturas, así que su prefijo, su formato y su siguiente número ya no se pueden
 cambiar: el número forma parte de la cadena de VeriFactu. Crea una serie nueva si necesitas otros.».
-Implicados: ninguno
+Implicados: INVOICE-F40
 
 ### INVOICE-F14 Saber si la numeración del año está preparada
 Estado: hecho
@@ -837,7 +842,7 @@ para verlo, la ficha sale sin la tarjeta del justificante. En la app instalada, 
 AEAT, «No se ha podido abrir esa página. Inténtalo de nuevo.». Una factura que la persona no ve (la de otro,
 para un empleado) no se abre, tampoco por su número: «Factura no encontrada», como una que no existe. Lo que
 rectifica o sustituye a una suya es suyo, así que sus enlaces se abren.
-Implicados: INVOICE-F03, VERIFACTU-F19
+Implicados: INVOICE-F03, VERIFACTU-F19, INVOICE-F36
 
 ### INVOICE-F18 Imprimir o guardar en PDF una factura
 Estado: hecho
@@ -872,7 +877,7 @@ impresora del sistema recibe esta factura: ábrela para imprimirla o guardarla e
 registro, «No se pudo leer su registro de VeriFactu, y una factura nunca se imprime sin su QR.». Si la impresora la
 recibe pero ningún dispositivo encendido imprime su cola, el asistente dice que queda en la cola de esa impresora y que
 saldrá cuando un dispositivo dado de alta la imprima, nunca que la ha impreso.
-Implicados: PRINTING-F08, VERIFACTU-F19, BASE-F97, BASE-F109 (el archivo fiscal de una baja guarda este A4 en PDF), INVOICE-F03, INVOICE-F21, INVOICE-F25, INVOICE-F27
+Implicados: PRINTING-F08, VERIFACTU-F19, BASE-F97, BASE-F109 (el archivo fiscal de una baja guarda este A4 en PDF), INVOICE-F03, INVOICE-F21, INVOICE-F25, INVOICE-F27, INVOICE-F36, INVOICE-F39
 
 ### INVOICE-F19 Marcar una factura como pagada
 Estado: hecho
@@ -942,7 +947,7 @@ Si falla: sin razón social, NIF o domicilio, «Este campo es obligatorio.» baj
 es válido, «Ese NIF no es válido.». El motivo de un campo se quita en cuanto se corrige ese campo y vuelve si el
 siguiente intento también se rechaza; un rechazo sin campo sale encima del formulario y se queda hasta el siguiente
 intento.
-Implicados: INVOICE-F18, SALE-F21, SALE-F29, BASE-F97
+Implicados: INVOICE-F18, SALE-F21, SALE-F29, BASE-F97, INVOICE-F39
 
 ### INVOICE-F23 Emitir las facturas de ERPlora (hub de plataforma)
 Estado: hecho
@@ -1043,7 +1048,7 @@ Si falla: un aviso dice «No se ha podido descargar el PDF» y por qué, y se pu
 registro de VeriFactu de una factura que lo tiene, «No se pudo leer su registro de VeriFactu, y una factura nunca se
 imprime sin su QR.»; si el servidor no puede hacerlo, «El PDF no se puede hacer ahora mismo. Inténtalo más tarde.». La
 de otro, para un empleado, no se descarga, tampoco por la API ni con el asistente: «Factura no encontrada.».
-Implicados: INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, VERIFACTU-F19, BASE-F112
+Implicados: INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, VERIFACTU-F19, BASE-F112, INVOICE-F36, INVOICE-F39
 
 ### INVOICE-F26 Enviar una factura por correo
 Estado: hecho
@@ -1077,7 +1082,7 @@ cuenta del propietario no tiene correo, no se envía y lo dice; una demo no env�
 correos por hora, porque todos comparten el buzón de envío de ERPlora; el siguiente no se envía y dice «Este negocio ya
 ha enviado todos los correos que puede enviar en una hora. Vuelve a intentarlo más tarde.». La de otro, para un
 empleado, no se envía: «Factura no encontrada.». La gestoría ve los envíos y no envía.
-Implicados: INVOICE-F17, INVOICE-F25, INVOICE-F27, CUSTOMER-F16, VERIFACTU-F19
+Implicados: INVOICE-F17, INVOICE-F25, INVOICE-F27, CUSTOMER-F16, VERIFACTU-F19, INVOICE-F39
 
 ### INVOICE-F27 Poner los datos de cobro del negocio
 Estado: hecho
@@ -1129,7 +1134,7 @@ o elige su ficha.» bajo «Cliente»; sin ninguna línea, o una línea sin descr
 bajo su campo; una validez anterior a la fecha, «La validez no
 puede ser anterior a la fecha del presupuesto.»; una ficha que no se encuentra, o un nombre que encaja con varias, lo
 dice Clientes con su aviso. No se guarda nada ni se gasta número.
-Implicados: INVOICE-F29, INVOICE-F30, INVOICE-F31, INVOICE-F32, INVOICE-F33, INVOICE-F34, INVOICE-F35, CUSTOMER-F17
+Implicados: INVOICE-F29, INVOICE-F30, INVOICE-F31, INVOICE-F32, INVOICE-F33, INVOICE-F34, INVOICE-F35, CUSTOMER-F17, INVOICE-F36, INVOICE-F37, INVOICE-F38
 
 ### INVOICE-F29 Cambiar un presupuesto
 Estado: hecho
@@ -1149,7 +1154,7 @@ Avisa `invoice.quote.updated` con los campos cambiados; si no cambia nada, no av
 Si falla: solo se cambia uno «Pendiente» (también si ya caducó: así se le alarga la validez). Uno aceptado, rechazado o
 facturado: «Este presupuesto ya no se puede cambiar: solo se cambia mientras está pendiente.». Una validez anterior a la
 fecha y lo demás, como al hacerlo. Uno que no existe, «Presupuesto no encontrado.». No se cambia nada.
-Implicados: INVOICE-F28, INVOICE-F30
+Implicados: INVOICE-F28, INVOICE-F30, INVOICE-F36, INVOICE-F37, INVOICE-F38
 
 ### INVOICE-F30 Marcar un presupuesto como aceptado o rechazado
 Estado: hecho
@@ -1184,7 +1189,7 @@ Sale: los presupuestos con su estado: «Pendiente», «Aceptado», «Rechazado»
 pasó (desde el día siguiente) sale además como caducado (`expired`), sin que se guarde nada. El filtro «pendiente» los
 trae todos, caducados o no, y «caducado», solo los caducados.
 Si falla: uno que no existe, «Presupuesto no encontrado.».
-Implicados: INVOICE-F28, INVOICE-F30, INVOICE-F33, INVOICE-F35
+Implicados: INVOICE-F28, INVOICE-F30, INVOICE-F33, INVOICE-F35, INVOICE-F36, INVOICE-F37, INVOICE-F38
 
 ### INVOICE-F32 Cambiar la numeración de los presupuestos
 Estado: hecho
@@ -1204,7 +1209,7 @@ Si falla: un formato sin año o sin secuencia o un prefijo con acentos se rechaz
 unos números que no caben en 60 caracteres, «Los números no cabrían en 60 caracteres: acorta el prefijo o el formato.».
 Si un número ya lo tiene otro presupuesto, no se hace el presupuesto: «El número PRE-2026-000001 ya existe: cambia el
 formato de la numeración de los presupuestos.».
-Implicados: INVOICE-F28, INVOICE-F12
+Implicados: INVOICE-F28, INVOICE-F12, INVOICE-F40
 
 ### INVOICE-F33 Descargar en PDF un presupuesto
 Estado: hecho
@@ -1226,7 +1231,7 @@ Sale: el fichero; el presupuesto no cambia y el fichero no se guarda en el Hub. 
 llama «Preparando…».
 Si falla: un aviso dice «No se ha podido descargar el PDF» y por qué, y se puede volver a pulsar. Si el servidor no puede
 hacerlo, «El PDF no se puede hacer ahora mismo. Inténtalo más tarde.». Uno que no existe, «Presupuesto no encontrado.».
-Implicados: INVOICE-F25, INVOICE-F21, INVOICE-F31, INVOICE-F34
+Implicados: INVOICE-F25, INVOICE-F21, INVOICE-F31, INVOICE-F34, INVOICE-F36, INVOICE-F37, INVOICE-F38, INVOICE-F39
 
 ### INVOICE-F34 Enviar un presupuesto por correo
 Estado: hecho
@@ -1255,7 +1260,7 @@ puede salir, la ficha no dice que se ha enviado: dice «No enviado a …» y, ar
 correo» con el motivo, como con una factura. Se envía otra vez con el mismo botón. Una cuenta del propietario sin correo y
 una demo no envían, y los 50 correos por hora del negocio cuentan juntos los de facturas y los de presupuestos. Uno que no
 existe, «Presupuesto no encontrado.».
-Implicados: INVOICE-F26, INVOICE-F33, INVOICE-F31, CUSTOMER-F16
+Implicados: INVOICE-F26, INVOICE-F33, INVOICE-F31, CUSTOMER-F16, INVOICE-F38, INVOICE-F39
 
 ### INVOICE-F35 Convertir un presupuesto aceptado en factura
 Estado: hecho
@@ -1284,7 +1289,127 @@ presupuesto aceptado. No se ha emitido nada.». Lo demás, como al emitir una fa
 «Emitir factura» sigue en gris sin el nombre, el NIF o la dirección del cliente; una serie inactiva, una fecha posterior a
 hoy o la falta de los datos del negocio se dicen en la ventana, por campo cuando son de un campo. Quien no puede emitir
 facturas no ve el botón. No se emite nada, no se gasta número y el presupuesto sigue «Aceptado».
-Implicados: INVOICE-F03, INVOICE-F30, INVOICE-F31, INVOICE-F11
+Implicados: INVOICE-F03, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F37, INVOICE-F38
+
+### INVOICE-F36 Agrupar las líneas en secciones y añadir notas
+Estado: no hecho — faltan las filas de sección y de nota, la página del presupuesto, su papel y su PDF, su paso a la factura y la factura a mano
+Actor: empleado, responsable, administrador
+Pantalla: Presupuestos, Facturas, API
+Pasos:
+1. En **Presupuestos**, **+** abre la página «Nuevo presupuesto», que ocupa la pantalla entera; en la ficha de un
+   presupuesto pendiente, «Editar presupuesto» abre la misma página con lo que dice. En **Facturas**, **+** abre «Nueva
+   factura manual».
+2. Debajo de las líneas hay tres botones. «+ Partida» añade una línea con descripción, cantidad, precio y tipo, como
+   siempre. «+ Sección» añade un título que agrupa las partidas que van debajo, hasta la sección siguiente
+   («Desarrollo», «Mantenimiento»). «+ Nota» añade un texto que se lee entre las líneas («Precio por hora: 40 €») y no
+   lleva importe.
+3. Cada fila se arrastra por su asa a otro sitio y se quita con su cruz. El orden de la pantalla es el del documento.
+4. Al final de cada sección se ve su «Subtotal», la suma de las bases de sus partidas. Los totales siguen siendo los de
+   todas las partidas: las secciones y las notas no suman nada.
+5. Pulsa «Crear presupuesto», «Guardar» o «Emitir factura», como siempre. Si sales de la página con cambios sin
+   guardar, pregunta «¿Descartar los cambios?».
+6. En la ficha, en el papel y en el PDF, del presupuesto y de la factura, cada sección sale como un título con sus
+   partidas debajo y su «Subtotal» al final; cada nota, como una línea de texto a lo ancho de la tabla.
+7. Al convertir el presupuesto en factura, sus secciones y sus notas pasan a la factura con sus partidas, en el mismo
+   orden.
+Entra: las filas en su orden; por la API, cada línea dice si es una partida, una sección o una nota, y una sección o una
+nota lleva solo su texto.
+Sale: el presupuesto o la factura con sus filas en su orden. Una sección o una nota no tiene cantidad, precio, tipo ni
+importe: no cuenta en la base, el impuesto ni el total, ni en el desglose por tipo ni en el cierre del impuesto por tipo.
+Los conceptos de la operación que van a VeriFactu son solo los de las partidas, y el registro, su huella y su QR son los
+mismos con ellas que sin ellas. Una sección sin partidas no lleva subtotal. La rectificativa de una factura con
+secciones lleva solo sus partidas, con los importes negados.
+Si falla: una sección sin título dice «Escribe el título de la sección.» y una nota vacía, «Escribe el texto de la
+nota.», bajo su fila. Sin ninguna partida, «Añade al menos una partida.». No se guarda ni se emite nada y lo escrito se
+conserva.
+Implicados: INVOICE-F03, INVOICE-F08, INVOICE-F17, INVOICE-F18, INVOICE-F25, INVOICE-F28, INVOICE-F29, INVOICE-F31, INVOICE-F33, INVOICE-F35, INVOICE-F37, INVOICE-F38
+
+### INVOICE-F37 Escribir la introducción, las condiciones y a la atención de quién va un presupuesto
+Estado: no hecho — faltan los tres textos en el presupuesto, en su página y en su PDF
+Actor: empleado, responsable, administrador
+Pantalla: Presupuestos, API
+Pasos:
+1. En la página del presupuesto, debajo del cliente, escribe «A la atención de» si va dirigido a una persona de la
+   empresa («Ana López, directora técnica»).
+2. Escribe la «Introducción»: qué se presupuesta y para qué, el texto que se lee antes de las líneas («Objeto: la
+   tienda en línea del negocio, con su catálogo y su pago con tarjeta.»).
+3. Escribe las «Condiciones»: lo que no incluye, lo que necesitas del cliente, los plazos y cómo se paga, el texto que se
+   lee después de los totales. Las «Notas» siguen como siempre.
+4. Los tres son opcionales y de texto sin formato: se respetan los saltos de línea, y una lista se escribe con un guion
+   al principio de cada línea.
+5. En la ficha y en el PDF, «A la atención de» sale bajo el nombre del cliente; la introducción, entre el cliente y las
+   líneas; y las condiciones, después de los totales y de las notas, en más páginas si no caben en una.
+Entra: los tres textos; por la API, en los mismos campos del presupuesto.
+Sale: el presupuesto con sus textos, que se cambian como lo demás mientras está pendiente. Un texto vacío no sale en el
+PDF. Al convertirlo en factura, los tres se quedan en el presupuesto: la factura lleva sus líneas y sus notas.
+Si falla: en uno aceptado, rechazado o facturado no se cambian, como el resto del presupuesto: «Este presupuesto ya no se
+puede cambiar: solo se cambia mientras está pendiente.».
+Implicados: INVOICE-F28, INVOICE-F29, INVOICE-F31, INVOICE-F33, INVOICE-F35, INVOICE-F36
+
+### INVOICE-F38 Adjuntar anexos a un presupuesto y enviarlos con su correo
+Estado: no hecho — faltan los anexos, su sitio en la página y en la ficha y su envío con el correo
+Actor: empleado, responsable, administrador
+Pantalla: Presupuestos, API
+Pasos:
+1. En la página del presupuesto, en «Anexos», pulsa «Añadir anexo» y elige uno o varios ficheros: un plan de trabajo en
+   PDF, una hoja de cálculo, unas fotos. Cada uno sale con su nombre y su tamaño, y la cruz lo quita.
+2. Al guardar, la ficha del presupuesto los enseña en «Anexos»; al pulsar uno, se descarga.
+3. Al enviar el presupuesto por correo, la ventana dice que van el PDF y sus anexos. Al cliente le llega cada anexo como
+   un adjunto más, con su nombre, aparte del PDF del presupuesto.
+4. «Descargar PDF» guarda solo el presupuesto: los anexos no se meten dentro del PDF.
+Entra: los ficheros, de cualquier tipo salvo programas, que entre todos no pasen de 20 MB, lo que cabe en un correo.
+Sale: el presupuesto con sus anexos, que ocupan espacio de archivos del plan, como los de Archivos, y se cambian como lo
+demás mientras está pendiente. Cada correo del presupuesto los lleva todos. Al convertirlo en factura, se quedan en el
+presupuesto: la factura y su correo no los llevan.
+Si falla: un fichero que haría pasar de 20 MB dice «Los anexos de un presupuesto suman como mucho 20 MB, lo que cabe en un
+correo.»; un programa, «Los programas (.exe) no se pueden adjuntar: podrían dañar a quien los abra.»; y sin espacio en
+el plan, el aviso de Archivos. El fichero rechazado no se añade y los demás se quedan. En uno aceptado, rechazado o
+facturado no se añaden ni se quitan anexos, como en el resto del presupuesto.
+Implicados: INVOICE-F28, INVOICE-F29, INVOICE-F31, INVOICE-F33, INVOICE-F34, INVOICE-F35, INVOICE-F36, BASE-F73
+
+### INVOICE-F39 Elegir cómo se ven las facturas y los presupuestos en A4
+Estado: no hecho — faltan la plantilla, el color y el logo en el A4 y dónde elegirlos
+Actor: propietario, administrador
+Pantalla: Emisor, API
+Pasos:
+1. En **Facturación → Emisor**, baja a «Aspecto de los documentos».
+2. Elige la «Plantilla»: «Clásica», la de siempre; «Compacta», con la letra y los márgenes más pequeños, para que quepan
+   más líneas en cada página; o «Destacada», con la cabecera de la tabla y el total sobre una franja de color.
+3. Elige el «Color» de los títulos, las rayas y las franjas con el selector de color del dispositivo. De entrada, el gris
+   oscuro de siempre.
+4. El «Logo» es el del negocio, el de Ajustes › Negocio: si lo hay, sale arriba a la izquierda, encima de los datos del
+   negocio. «Cambiar en Ajustes» lleva allí.
+5. «Vista previa» abre un A4 de muestra con lo elegido. «Guardar» lo guarda y dice «Aspecto de los documentos guardado.».
+6. Desde entonces, cada factura y cada presupuesto en A4 sale con esa plantilla, ese color y el logo: al imprimirlo, al
+   descargar su PDF, en su correo y en la página donde el cliente pide su factura. También los ya emitidos: cambia cómo se
+   ven, no lo que dicen.
+Entra: la plantilla y el color; el logo del negocio.
+Sale: el aspecto del A4, uno por negocio y el mismo para las facturas y los presupuestos. Los datos de una factura
+emitida, su número, su desglose, su registro de VeriFactu, su huella y su QR no cambian, y en las tres plantillas el QR
+mide de 30 a 40 mm, como pide la AEAT. El tique y la factura que saca la impresora de tiques no cambian: su logo lo
+decide Impresión.
+Si falla: un color que no lo es se rechaza bajo su campo, «Ese color no es válido.», y no se guarda nada. Quien no
+configura el emisor no ve «Aspecto de los documentos»; por la API, no tiene permiso.
+Implicados: INVOICE-F18, INVOICE-F21, INVOICE-F25, INVOICE-F26, INVOICE-F33, INVOICE-F34, BASE-F134, PRINTING-F24
+
+### INVOICE-F40 Elegir el formato del número de una lista
+Estado: no hecho — falta la lista de formatos en las series y en la numeración de presupuestos
+Actor: responsable, administrador
+Pantalla: Series, Presupuestos, API
+Pasos:
+1. En «Nueva serie de numeración», en «Editar serie» mientras la serie no ha emitido nada o en «Numeración de
+   presupuestos», abre «Formato del número».
+2. Elige uno de la lista, cada uno con el número que saldría con el prefijo y el año de la serie: «FACT-2026-000001», el
+   de entrada; «FACT-2026-0001»; «FACT/2026/0001»; o «FACT20260001».
+3. Si ninguno te sirve, elige «Otro formato» y escríbelo a mano, como siempre: los marcadores que admite salen debajo del
+   campo.
+4. «Siguiente número» dice el número que saldrá con el formato elegido.
+Entra: el formato elegido o escrito; por la API, el mismo campo de formato de siempre.
+Sale: la serie o la numeración de presupuestos con ese formato, el mismo que si se hubiera escrito a mano: la lista solo
+lo escribe por ti. Un formato guardado que es uno de la lista sale elegido en ella; otro sale en «Otro formato».
+Si falla: los formatos de la lista siempre valen. Uno escrito a mano se rechaza como siempre, bajo su campo: sin el año,
+sin la secuencia o con signos que VeriFactu no admite.
+Implicados: INVOICE-F12, INVOICE-F13, INVOICE-F32
 
 ## Servicios: lo que entra y lo que sale
 
@@ -2181,6 +2306,48 @@ se publican en esa pestaña. Lo que esas partes dejaron de decir, y quien mantie
     | Sage | cualquier presupuesto se convierte en factura con un clic | https://www.sage.com/es-es/software-contabilidad/presupuestos/ |
     | Stripe | presupuesto con estados (borrador, abierto, aceptado) y «Convertir en factura»; caduca a los 30 días si no se dice otra cosa | https://docs.stripe.com/quotes/overview |
 
+31. **Secciones, textos, anexos y aspecto del A4** (INVOICE-F36 a INVOICE-F40):
+    - **Filas de sección y de nota, como Odoo**: cada línea del presupuesto y de la factura lleva un `display_type`
+      (vacío, la partida; `line_section`; `line_note`), y una sección o una nota guarda solo su texto. Cada sección cierra
+      con el subtotal de las bases de sus partidas, como el informe de Odoo y las líneas de subtotal de QuickBooks. No
+      tocan el cálculo fiscal: el cierre del impuesto por tipo, el desglose, la descripción de la operación de VeriFactu
+      y su tolerancia leen solo las partidas, así que la misma factura con y sin secciones da el mismo desglose, el mismo
+      registro y la misma huella.
+    - **Textos sin formato**: la introducción y las condiciones son texto con saltos de línea, como las notas y los
+      términos de Zoho Invoice, FreshBooks y QuickBooks; Odoo es el único con editor de texto enriquecido. Sin Markdown
+      ni HTML no hay nada que sanear ni que pintar aparte.
+    - **«A la atención de» es un texto del presupuesto**: la persona de contacto que Odoo saca de la ficha de una empresa
+      y el campo de atención de la dirección de Zoho. Clientes no guarda personas de contacto, y la factura sigue con los
+      datos fiscales del cliente: el texto se queda en el presupuesto.
+    - **Los anexos viajan aparte en el correo**, como «Attach to email» en un presupuesto de QuickBooks y los adjuntos de
+      Zoho: no se funden en el PDF. Suman 20 MB como mucho, el tope de adjuntos de QuickBooks, para que el correo llegue;
+      siguen las reglas de Archivos (sin programas, en el espacio del plan). Se quedan en el presupuesto al facturarlo.
+    - **Pocas plantillas hechas, logo y un color**, comunes a factura y presupuesto: Odoo (diseños Light, Boxed, Bold y
+      Striped, con logo y colores), QuickBooks (estilos Airy, Modern, Fresh, Bold y Friendly, con logo y color), Holded
+      (plantillas con logo y colores corporativos) y Zoho (plantillas). Tres: «Clásica», el A4 de siempre, que es la de
+      entrada para que nada cambie hasta que el negocio elija; «Compacta»; y «Destacada», como Bold. Las secciones
+      salen en todas: una plantilla cambia el aspecto, no lo que el documento dice. El logo es el del negocio, sin subir
+      otro. Ni se sube un PDF como plantilla (un PDF no tiene huecos que la app pueda rellenar con fiabilidad) ni se
+      edita el HTML de una plantilla, como deja Holded. El A4 no se guarda (decisión 27): uno ya emitido sale con el
+      aspecto de hoy y sus datos de siempre.
+    - **El formato del número se elige de una lista que lo escribe por ti**: Holded escribe el año y el contador con
+      marcadores (`F[YYYY]%%%%`), Zoho pone marcadores de fecha en el prefijo y Odoo los pone en el prefijo de la
+      secuencia. La lista ofrece formatos con el prefijo, el año y la secuencia, y el campo libre sigue como «Otro
+      formato». No ofrece un formato sin el año (decisión 18) ni uno sin el prefijo, en el que TICKET, FACT y RECT darían
+      los mismos números.
+    - **Al convertir pasan las filas, no los textos**: las secciones y las notas pasan a la factura con sus partidas, como
+      las líneas de Odoo; las notas pasan como hasta ahora; la introducción, las condiciones, «A la atención de» y los
+      anexos se quedan en el presupuesto, como en Zoho cuando no se marca copiar los términos.
+
+    | Producto | Cómo lo resuelve | Fuente |
+    |---|---|---|
+    | Odoo | «Add a section» y «Add a note» en las líneas del presupuesto (`display_type` `line_section` y `line_note`); el diseño del documento se elige con su logo y sus colores | https://www.odoo.com/documentation/18.0/applications/sales/sales/sales_quotations/quote_template.html · https://www.odoo.com/forum/help-1/how-to-import-a-section-or-a-note-in-a-quotationsale-order-208909 · https://www.odoo.com/documentation/latest/applications/studio/pdf_reports.html |
+    | QuickBooks | estilos de formulario con logo y color, los mismos para factura y presupuesto; adjuntos de un presupuesto con «Attach to email», 20 MB como mucho | https://quickbooks.intuit.com/learn-support/en-ca/help-article/customise-forms/customize-invoices-estimates-sales-receipts-online/L57kKA6b6_CA_en_CA · https://quickbooks.intuit.com/learn-support/en-uk/transactions/my-client-wants-to-add-an-attachment-to-an-estimate-can-this-be/00/1154639 |
+    | Holded | plantillas con logo y colores corporativos para todos los documentos; formato de numeración con marcadores de año y contador | https://intercom.help/holded/es/articles/6883800-crear-y-asignar-las-plantillas-de-tus-documentos · https://intercom.help/holded/es/articles/6878171-crear-la-numeracion-de-tus-documentos |
+    | Zoho Invoice | notas para el cliente y términos y condiciones de texto, que se pueden copiar a la factura; campo de asunto en la plantilla | https://www.zoho.com/invoice/kb/estimates/customer-notes-terms-conditions.html · https://www.zoho.com/us/invoice/help/settings/templates.md |
+    | Zoho Billing | prefijo y siguiente número, con series de numeración propias | https://www.zoho.com/billing/help/settings/customisation/transaction-number-series.md |
+    | FreshBooks | notas y términos de texto en cada presupuesto; adjuntos de una factura de hasta 30 MB | https://support.freshbooks.com/hc/en-us/articles/115006136447 · https://support.freshbooks.com/hc/en-us/articles/216631328 |
+
 ### Lo que NO hace, a propósito
 
 - No envía nada a la AEAT ni calcula la huella ni el QR: eso es VeriFactu.
@@ -2192,6 +2359,9 @@ se publican en esa pestaña. Lo que esas partes dejaron de decir, y quien mantie
 - No hace proformas, borradores ni albaranes. Los presupuestos (INVOICE-F28 a INVOICE-F35) no son documentos fiscales:
   no gastan número de las series de facturas, no llevan QR ni entran en VeriFactu.
 - Un presupuesto no se acepta en línea desde un enlace, no se firma, no lleva anticipos ni se factura por partes.
+- No deja subir un PDF, un Word ni un diseño propio como plantilla del A4: se elige una de sus plantillas, con el logo y
+  el color del negocio (INVOICE-F39). Los anexos no se funden en el PDF del presupuesto: van aparte en su correo
+  (INVOICE-F38).
 - No lleva cobros parciales, plazos ni recordatorios de impago.
 - No recuerda la retención de un cliente ni la pone sola: se elige en cada factura. Tampoco lleva las retenciones de las
   compras ni hace los modelos 111, 115, 180 y 190.
@@ -2206,3 +2376,6 @@ se publican en esa pestaña. Lo que esas partes dejaron de decir, y quien mantie
 Lo que no entra tiene su issue abierta:
 
 - Las piezas compartidas que la app pide a `@erplora/ui` y aún no han llegado: [`UI-REQUESTS.md`](UI-REQUESTS.md).
+- Las secciones y las notas, los textos y los anexos del presupuesto, el aspecto del A4 y el formato del número elegido
+  de una lista (INVOICE-F36 a INVOICE-F40): hub#2994.
+- Pasar al asistente un presupuesto en PDF o Word con sus secciones, sus textos y sus anexos: hub#2996.
