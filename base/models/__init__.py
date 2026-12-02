@@ -30,6 +30,7 @@ from . import (
     scheduler as scheduler,
     sessions as sessions,
     support_access as support_access,
+    support_chat as support_chat,
 )
 
 # One DNS label, lowercase: what HostScopeResolver takes from the Host.

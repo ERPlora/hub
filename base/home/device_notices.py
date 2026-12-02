@@ -8,6 +8,7 @@ from collections.abc import Iterable, Mapping
 from typing import Any
 
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.meta import DeviceNotice, LiveAppConfig
 from live.operations import get
@@ -18,6 +19,15 @@ from base.home.step_conditions import is_configured
 
 #: What joins the parts of a notice's body (the old shell's «service · day at hour · professional»).
 BODY_JOINER = " · "
+
+#: The platform's own notice: ERPlora's support answered the person (``base.queries.support_chat`` gives its row).
+SUPPORT_REPLY = DeviceNotice(
+    key="support_reply",
+    operation="",
+    title=(_("Support · {author_name}"), _("Support has answered you")),
+    body=("{preview}",),
+    route="/support",
+)
 
 
 def rows_of(ctx: OperationContext, operation: str, params: Mapping[str, Any]) -> list[dict]:

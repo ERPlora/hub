@@ -61,6 +61,9 @@ def test_every_event_is_named_as_the_convention_says():
         # ERPlora's support access turned on or off, and each entry of support.
         "base.support_access.changed",
         "base.support_access.entered",
+        # ERPlora's support answered a person, and they read it.
+        "base.support_message.received",
+        "base.support_message.read",
         # The business's logo uploaded or removed.
         "base.business.logo_changed",
         # An app turned on or off by the business.

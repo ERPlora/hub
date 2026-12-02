@@ -86,6 +86,11 @@ API_DOC_SETTINGS_CHANGED = "base.api_doc.settings_changed"
 SUPPORT_ACCESS_CHANGED = "base.support_access.changed"
 #: A person of ERPlora's support came into the business (``base.support_access.enter``).
 SUPPORT_ACCESS_ENTERED = "base.support_access.entered"
+#: ERPlora's support answered a person of the business (``person``: their id in the hub; ``message``: the answer's), and
+#: that person read their conversation with it. What anybody wrote is never in them.
+SUPPORT_MESSAGE_RECEIVED = "base.support_message.received"
+SUPPORT_MESSAGE_READ = "base.support_message.read"
+SUPPORT_CHAT_EVENTS = (SUPPORT_MESSAGE_RECEIVED, SUPPORT_MESSAGE_READ)
 #: Whoever runs the business uploaded its logo or removed it: its file (``logo``), empty once removed.
 BUSINESS_LOGO_CHANGED = "base.business.logo_changed"
 
@@ -146,6 +151,7 @@ ALL = [
     API_DOC_SETTINGS_CHANGED,
     SUPPORT_ACCESS_CHANGED,
     SUPPORT_ACCESS_ENTERED,
+    *SUPPORT_CHAT_EVENTS,
     BUSINESS_LOGO_CHANGED,
     *APP_EVENTS,
 ]

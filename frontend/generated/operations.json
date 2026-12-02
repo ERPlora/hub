@@ -3315,6 +3315,26 @@
     "method": "post",
     "path": "/api/support/report"
   },
+  "base.support.messages": {
+    "method": "get",
+    "path": "/api/support/messages"
+  },
+  "base.support.send": {
+    "method": "post",
+    "path": "/api/support/messages/send"
+  },
+  "base.support.read": {
+    "method": "post",
+    "path": "/api/support/messages/read"
+  },
+  "base.support.unread": {
+    "method": "get",
+    "path": "/api/support/unread"
+  },
+  "base.support.attachment": {
+    "method": "get",
+    "path": "/api/support/attachments"
+  },
   "base.saas_pass.create": {
     "method": "post",
     "path": "/api/saas-pass"

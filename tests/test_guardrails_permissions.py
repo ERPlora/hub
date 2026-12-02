@@ -96,6 +96,7 @@ OPEN_OPERATIONS: dict[str, tuple[str, str]] = {
         "/auth/callback notes the entry of a person of ERPlora's support, before there is an actor, when the business "
         "lets support in.",
     ),
+    "base.support.receive": (PLATFORM, "The SaaS tells that support answered a person of the business (/internal)."),
     "base.app.activation_settle": (
         PLATFORM,
         "The worker turns on, or marks failed, the apps whose tables it has just made in the business's own database "
