@@ -27,12 +27,24 @@ const model = defineModel<Recipient>({ required: true });
 
 const locale = useLocale();
 const countries = computed(() => countryOptions(locale.value));
-const card = shallowRef<CustomerSnapshot | null>(null);
 const choosing = shallowRef(false);
 const root = useTemplateRef<HTMLElement>('root');
 
-watch(card, (picked) => {
-  model.value = picked ? recipientFrom(picked) : { ...model.value, customerId: null };
+/** The card last picked in the search. */
+const picked = shallowRef<CustomerSnapshot | null>(null);
+/** The card the recipient is linked to, as the search shows it: the one picked, or one the recipient came linked to. */
+const card = computed<CustomerSnapshot | null>({
+  get: () => {
+    const { customerId } = model.value;
+    if (!customerId) return null;
+    if (picked.value?.customer_id === customerId) return picked.value;
+    const { name, taxId, address, country } = model.value;
+    return { customer_id: customerId, customer_name: name, customer_tax_id: taxId, customer_address: address, customer_country: country };
+  },
+  set: (value) => {
+    picked.value = value;
+    model.value = value ? recipientFrom(value) : { ...model.value, customerId: null };
+  },
 });
 
 /** Each field by the command's name, with what the server judges it on: a tax ID is checked against its

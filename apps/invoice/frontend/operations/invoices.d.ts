@@ -4,7 +4,7 @@ import type { InvoiceDatesIn, InvoiceDueOut, InvoiceStatusFilter } from '../invo
 import type { WithholdingIn, WithholdingOut } from '../invoice-withholding';
 import type { DocumentIssuerOut } from '../document-issuer';
 import type { PaymentDetailsIn, PaymentDetailsOut } from '../invoice-payment';
-import type { InvoiceRefIn, InvoiceSource, InvoiceStatus, InvoiceType, PageIn, RecipientIn, SortDir } from './fields';
+import type { DocumentLinkOut, InvoiceRefIn, InvoiceSource, InvoiceStatus, InvoiceType, PageIn, RecipientIn, SortDir } from './fields';
 
 export interface InvoiceListIn extends PageIn {
   search?: string;
@@ -105,6 +105,8 @@ export interface InvoiceOut extends InvoiceRowOut, DocumentIssuerOut, Withholdin
   substitutes: InvoiceLinkOut | null;
   substituted_by: InvoiceLinkOut | null;
   rectifications: InvoiceLinkOut[];
+  /** The quote it was made from. */
+  quote: DocumentLinkOut | null;
   remaining: number;
   paid_at: string | null;
   created_by: string;
@@ -162,9 +164,13 @@ export interface ManualLineIn {
   product_id?: string;
 }
 
-export interface InvoiceCreateIn extends RecipientIn, InvoiceDatesIn, WithholdingIn, PaymentDetailsIn {
+/** What a manual invoice says besides its lines and notes. */
+export interface ManualTermsIn extends RecipientIn, InvoiceDatesIn, WithholdingIn, PaymentDetailsIn {
   series_id?: string;
   series_code?: string;
+}
+
+export interface InvoiceCreateIn extends ManualTermsIn {
   notes?: string;
   lines: ManualLineIn[];
 }

@@ -138,6 +138,13 @@ class QuoteConvertIn(QuoteRefIn, ManualTermsIn):
     """An accepted quote and what its invoice needs that the quote does not say; the customer, the lines and the notes
     are the quote's unless the customer is sent."""
 
+    customer_id: UUID | Literal[""] | None = Field(
+        None,
+        description=CUSTOMER_ID + " An empty text issues it without any card, to the customer written (the quote's name "
+        "if none); leave it out to issue it to the quote's card.",
+        json_schema_extra=A_CUSTOMER,
+    )
+
 
 class QuoteListIn(PageIn):
     """The quotes, newest first unless sorted otherwise."""

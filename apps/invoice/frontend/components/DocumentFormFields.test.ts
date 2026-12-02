@@ -26,8 +26,8 @@ async function setup(props: Record<string, unknown> = {}) {
           tax: 'igic',
           defaultRate: '7',
           fieldErrors: { notes: 'Too long.' },
-          'onUpdate:notes': (value: string) => (notes = value),
-          'onUpdate:lines': (value: typeof lines) => (lines = value),
+          'onUpdate:notes': (value: string | undefined) => (notes = value ?? ''),
+          'onUpdate:lines': (value: typeof lines | undefined) => (lines = value ?? []),
           ...props,
         },
         { head: slot('head'), dates: slot('dates'), default: slot('middle'), after: slot('after') },
@@ -44,6 +44,13 @@ describe('DocumentFormFields', () => {
     const wanted = ['head', 'document-form-dates', 'dates', 'middle', 'quote-form-notes', 'invoice-lines-editor', 'after'];
     expect(order.filter((id) => wanted.includes(id ?? ''))).toEqual(wanted);
     expect(s.wrapper.findComponent({ name: 'BusinessMoneyError' }).exists()).toBe(true);
+  });
+
+  it('a form whose notes and lines are another document’s (converting a quote) lays out the rest without them', async () => {
+    const s = await setup({ notes: undefined, lines: undefined, 'onUpdate:notes': undefined, 'onUpdate:lines': undefined });
+    expect(['head', 'dates', 'middle', 'after'].map((id) => s.find(id).exists())).toEqual([true, true, true, true]);
+    expect(s.find('quote-form-notes').exists()).toBe(false);
+    expect(s.wrapper.findComponent(InvoiceLinesEditor).exists()).toBe(false);
   });
 
   it('gives the lines to the editor with the territory’s tax and rate, and takes them back', async () => {

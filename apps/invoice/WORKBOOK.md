@@ -135,8 +135,8 @@ rectificativa de una factura completa sin NIF del cliente, el aviso «Esta factu
 cliente: la impresora de tiques no puede sacarla como factura completa.». Debajo, «Tipo», «Serie»,
 «Fecha de emisión», «Fecha de operación» (si es otra), «Vencimiento», «Forma de pago» e «IBAN» (los que tenga), «Cliente», «NIF cliente», «Dirección», «Emisor»,
 «Origen» («Venta del TPV», «Alta manual», «Sustituye a una factura simplificada», «Rectificación»,
-«Devolución de la venta», «Anulación de la venta»), «Venta» (su número), «Rectifica a» (el número de la
-original, que la abre), «Sustituye a» / «Sustituida por» (enlaces), «Rectificativas» (las que la
+«Devolución de la venta», «Anulación de la venta»), «Venta» (su número), «Presupuesto» (el número del presupuesto del que
+sale, que lo abre), «Rectifica a» (el número de la original, que la abre), «Sustituye a» / «Sustituida por» (enlaces), «Rectificativas» (las que la
 corrigen), «Pagada el» y «Notas»; debajo, «Correo»: a quién y cuándo se ha enviado cada vez («Enviada a … el …»,
 «Enviando a …» o «No enviada a …»). Las líneas: «#», «Descripción», «Cant.», «Precio», el tipo con el
 nombre del impuesto que declara la factura («IVA %», «IGIC %» o «IPSI %»; «Imp. %» si mezcla impuestos),
@@ -206,8 +206,9 @@ descripción, cantidad, precio y tipo. Un rechazo sale encima de los botones, po
 ### Presupuestos
 Los presupuestos que preparas para un cliente antes de hacer el trabajo: su número, el cliente, el total y si está
 pendiente, aceptado, rechazado o facturado. Búscalos por número o cliente, fíltralos por estado o fecha y ábrelos para
-cambiarlos o apuntar lo que contestó el cliente; con **+** haces uno nuevo. No son facturas: no gastan número de ninguna
-serie de facturas ni llegan a VeriFactu.
+cambiarlos, descargarlos en PDF, enviarlos por correo o apuntar lo que contestó el cliente; uno aceptado se convierte en
+factura con un botón. Con **+** haces uno nuevo. No son facturas: no gastan número de ninguna serie de facturas ni llegan
+a VeriFactu.
 
 #### Detalle
 Menú **Facturación → Presupuestos** (con permiso de ver presupuestos). Tabla paginada de 50 en 50 (vista de tabla o de
@@ -224,15 +225,30 @@ presupuestos» con «Reintentar».
 
 #### Ficha de presupuesto
 Se abre desde una fila de **Presupuestos** (`/invoice/quotes/<id>`). Arriba, «Presupuesto {número}» con la etiqueta de
-su estado, el botón de solo icono «Editar presupuesto» (mientras está pendiente, también caducado, y para quien hace
-presupuestos; dice su nombre al pasar el ratón) y «← Volver». Debajo, «Cliente», «Fecha», «Válido hasta», «Aceptado» o
-«Rechazado» con cuándo se marcó, y «Notas» si las tiene; después, las líneas («#», «Descripción»,
-«Cant.», «Precio», el tipo, «Base», «Impuesto», «Total») y los totales «Base», «Impuestos» y «Total», como en la ficha de
-factura. Mientras está pendiente, para quien hace presupuestos, «Marcar aceptado» y «Marcar rechazado», que preguntan
-antes («¿Marcar {número} como aceptado?», «Un presupuesto contestado ya no se puede cambiar.») y, al confirmar, dicen
-«Presupuesto {número} marcado como aceptado» (o «como rechazado»). Un rechazo sale justo encima de esos botones. La ficha
-se pone al día sola.
+su estado, los botones de solo icono «Editar presupuesto» (mientras está pendiente, también caducado, y para quien hace
+presupuestos), «Descargar PDF» y «Enviar por correo» (este, para quien hace presupuestos), cada uno con su nombre al pasar
+el ratón, y «← Volver». Si el último correo no salió, el aviso «El presupuesto no se ha enviado por correo» y por qué.
+Debajo, «Cliente», «Fecha», «Válido hasta», «Aceptado» o «Rechazado» con cuándo se marcó, «Factura» (el número de su
+factura, que la abre) si ya está facturado, y «Notas» si las tiene; debajo, «Correo»: a quién y cuándo se ha enviado cada
+vez, como en la ficha de factura. Después, las líneas («#», «Descripción», «Cant.», «Precio», el tipo, «Base», «Impuesto»,
+«Total») y los totales «Base», «Impuestos» y «Total», como en la ficha de factura. Mientras está pendiente, para quien hace
+presupuestos, «Marcar aceptado» y «Marcar rechazado», que preguntan antes («¿Marcar {número} como aceptado?», «Un
+presupuesto contestado ya no se puede cambiar.») y, al confirmar, dicen «Presupuesto {número} marcado como aceptado» (o
+«como rechazado»). Aceptado, para quien hace presupuestos y emite facturas, «Convertir en factura» (INVOICE-F35). Un
+rechazo sale justo encima de esos botones. «Descargar PDF» guarda el A4 del presupuesto con su número de nombre (INVOICE-F33);
+«Enviar por correo» abre la ventana de la factura (**Facturas** › «Enviar por correo») con la nota «El presupuesto … va
+adjunto en PDF. Las respuestas llegan al correo del propietario del negocio.» y, al enviar, el aviso «Enviando el
+presupuesto a …» (INVOICE-F34). La ficha se pone al día sola.
 Error al abrir: «Presupuesto no encontrado» o «No se pudo cargar el presupuesto», con «← Volver».
+
+#### Convertir en factura
+Ventana que abre «Convertir en factura» en la ficha de un presupuesto aceptado. Título «Convertir {número} en factura» y la
+nota «La factura lleva las líneas, los importes y las notas del presupuesto.». Debajo, lo mismo que «Nueva factura manual»
+salvo las notas y las líneas: la «Serie», la «Fecha», el «Vencimiento», la «Forma de pago» y el «IBAN», el buscador de
+clientes con la ficha del presupuesto ya elegida y sus datos («Cliente», «NIF cliente», «Dirección», «País»), que se pueden
+cambiar (quitar la ficha deja los datos escritos y la factura no queda enlazada a ninguna), y la «Retención de IRPF». «Emitir factura» (con una rueda que gira mientras va) está en gris, en una serie de
+facturas, hasta que el cliente tiene nombre, NIF y dirección. Al emitirla, la ventana se cierra, un aviso dice «Factura
+{número} emitida» y se abre su ficha. Un rechazo sale encima de los botones, por campo cuando es de un campo.
 
 #### Nuevo presupuesto
 Ventana con el buscador de clientes de Clientes (elegir una ficha pone su nombre; quitarla deja el nombre escrito y ya no
@@ -297,7 +313,7 @@ propio «Guardar», apagado mientras no hay cambios; al guardar, «Datos de cobr
 ## Cambios sin guardar en Android
 
 En «Nueva factura manual», «Rectificar», «Nueva serie de numeración», «Editar serie», «Factura completa del
-tique», «Nuevo presupuesto», «Editar presupuesto» y «Numeración de presupuestos», el botón atrás del móvil pregunta «¿Descartar los cambios?» cuando hay algo escrito o elegido sin guardar:
+tique», «Nuevo presupuesto», «Editar presupuesto», «Numeración de presupuestos» y «Convertir en factura», el botón atrás del móvil pregunta «¿Descartar los cambios?» cuando hay algo escrito o elegido sin guardar:
 «Seguir editando» conserva lo tecleado y «Descartar cambios» cierra la ventana sin guardarlo. Con la ventana como
 se abrió, atrás la cierra sin preguntar; la serie que la ventana elige sola al abrirse y el tipo que llega del
 territorio no cuentan como cambio, ni una rectificativa ya emitida: atrás cierra su resultado (BASE-F05).
@@ -337,9 +353,9 @@ territorio no cuentan como cambio, ni una rectificativa ya emitida: atrás cierr
 | INVOICE-F30 | Marcar un presupuesto como aceptado o rechazado | hecho |
 | INVOICE-F31 | Buscar y ver los presupuestos | hecho |
 | INVOICE-F32 | Cambiar la numeración de los presupuestos | hecho |
-| INVOICE-F33 | Descargar en PDF un presupuesto | parcial — por la API y el asistente; faltan las pantallas |
-| INVOICE-F34 | Enviar un presupuesto por correo | parcial — por la API y el asistente; faltan las pantallas |
-| INVOICE-F35 | Convertir un presupuesto aceptado en factura | parcial — por la API y el asistente; faltan las pantallas |
+| INVOICE-F33 | Descargar en PDF un presupuesto | hecho |
+| INVOICE-F34 | Enviar un presupuesto por correo | hecho |
+| INVOICE-F35 | Convertir un presupuesto aceptado en factura | hecho |
 
 ### INVOICE-F01 El tique (factura simplificada) que nace al cobrar
 Estado: hecho — Ventas lo pide dentro del mismo cobro
@@ -1194,73 +1210,83 @@ formato de la numeración de los presupuestos.».
 Implicados: INVOICE-F28, INVOICE-F12
 
 ### INVOICE-F33 Descargar en PDF un presupuesto
-Estado: parcial — se hace por la API y el asistente; la pantalla de Presupuestos llega después
+Estado: hecho
 Actor: empleado, responsable, administrador, asistente
-Pantalla: asistente, API
+Pantalla: Ficha de presupuesto, asistente, API
 Pasos:
-1. Pídeselo al asistente («dame el PDF del presupuesto PRE-2026-000001») o por la API, con el presupuesto por su número.
+1. En **Presupuestos**, abre el presupuesto y pulsa «Descargar PDF», o pídeselo al asistente («dame el PDF del presupuesto
+   PRE-2026-000001») o por la API, con el presupuesto por su número.
 2. Se descarga un fichero que se llama como el presupuesto, por ejemplo «PRE-2026-000001.pdf»; si el número lleva un signo
-   que un fichero no admite, en su lugar va un guion. El asistente lo deja bajo su respuesta, con «Descargar» y su nombre.
-3. Es un A4 con el diseño del PDF de una factura (INVOICE-F25): arriba, el negocio con el nombre, la dirección y el NIF de
-   su emisor (INVOICE-F21; sin emisor, el nombre del negocio); a la derecha, «Presupuesto», su número, su fecha y «Válido
-   hasta»; debajo, «Cliente» con su nombre; las líneas con su cantidad, su precio sin impuesto, su tipo y su importe; el
-   desglose por tipo, la base imponible y el total; y sus notas al pie. No lleva QR ni dice «Factura» en ningún sitio.
+   que un fichero no admite, en su lugar va un guion. En la app instalada queda en Descargas y un aviso dice dónde; el
+   asistente lo deja bajo su respuesta, con «Descargar» y su nombre.
+3. Es un A4 con el diseño del PDF de una factura: arriba, el negocio con el nombre, la dirección y el NIF de sus datos
+   fiscales (sin ellos, el nombre del negocio); a la derecha, «Presupuesto», su número, su fecha y «Válido hasta»; debajo,
+   «Cliente» con su nombre; las líneas con su cantidad, su precio sin impuesto, su tipo y su importe; el desglose por tipo,
+   la base imponible y el total; y sus notas al pie. No lleva QR ni dice «Factura» en ningún sitio.
 4. Sale en el idioma de quien lo descarga, y se descarga en cualquier estado.
 Entra: el presupuesto, sus líneas y el emisor.
-Sale: el fichero; el presupuesto no cambia y el fichero no se guarda en el Hub.
-Si falla: uno que no existe, «Presupuesto no encontrado.»; si el servidor no puede hacerlo, «El PDF no se puede hacer ahora
-mismo. Inténtalo más tarde.».
+Sale: el fichero; el presupuesto no cambia y el fichero no se guarda en el Hub. Mientras se hace, el botón da vueltas y se
+llama «Preparando…».
+Si falla: un aviso dice «No se ha podido descargar el PDF» y por qué, y se puede volver a pulsar. Si el servidor no puede
+hacerlo, «El PDF no se puede hacer ahora mismo. Inténtalo más tarde.». Uno que no existe, «Presupuesto no encontrado.».
 Implicados: INVOICE-F25, INVOICE-F21, INVOICE-F31, INVOICE-F34
 
 ### INVOICE-F34 Enviar un presupuesto por correo
-Estado: parcial — se hace por la API y el asistente; la pantalla de Presupuestos llega después
+Estado: hecho
 Actor: empleado, responsable, administrador, asistente
-Pantalla: asistente, API
+Pantalla: Ficha de presupuesto, asistente, API
 Pasos:
-1. Pídeselo al asistente («mándale a Reformas Lema el presupuesto PRE-2026-000001 por correo») o por la API.
-2. Va a la dirección que se dé o, sin ella, al correo de la ficha del cliente del presupuesto. El asistente enseña antes a qué
-   dirección va y pide confirmación.
-3. Al cliente le llega un correo en el idioma del negocio con «Presupuesto», su número, su fecha, «Válido hasta» y el
-   total, y con el presupuesto adjunto en PDF: el mismo fichero de INVOICE-F33.
-4. Lo envía ERPlora (noreply@erplora.com) en nombre del negocio, y si el cliente contesta, su respuesta llega al correo de
-   la cuenta del propietario, como con una factura (INVOICE-F26).
-5. Se envía las veces que haga falta y en cualquier estado. Cada envío queda apuntado (a quién, cuándo y si salió), y se
-   consulta por la API o al asistente («¿le llegó a Reformas Lema el presupuesto PRE-2026-000001?»).
+1. En **Presupuestos**, abre el presupuesto y pulsa «Enviar por correo», o pídeselo al asistente («mándale a Reformas Lema
+   el presupuesto PRE-2026-000001 por correo») o por la API.
+2. La ventana propone el correo de la ficha del cliente del presupuesto. Déjalo o escribe otro: el que escribas vale para
+   este envío y no cambia la ficha. El asistente enseña antes a qué dirección va y pide confirmación.
+3. Pulsa «Enviar». La ventana se cierra y la ficha dice «Enviando a …» hasta que sale; entonces dice «Enviado a …» con el
+   día y la hora, sin que haya que hacer nada más.
+4. Al cliente le llega un correo en el idioma del negocio con «Presupuesto», su número, su fecha, «Válido hasta» y el
+   total, y con el presupuesto adjunto en PDF: el mismo fichero de «Descargar PDF».
+5. Lo envía ERPlora (noreply@erplora.com) en nombre del negocio, y si el cliente contesta, su respuesta llega al correo de
+   la cuenta del propietario, como con una factura.
+6. Se envía las veces que haga falta, a la misma dirección o a otra, y en cualquier estado: la ficha guarda cada envío,
+   con el último arriba. También se pregunta al asistente («¿le llegó a Reformas Lema el presupuesto PRE-2026-000001?»).
 Entra: el presupuesto y la dirección (sin ella, la de la ficha del cliente).
-Sale: un correo y su apunte; el presupuesto no cambia. Avisa `invoice.quote_email.requested` y, al acabar,
+Sale: un correo y su línea en la ficha; el presupuesto no cambia. Avisa `invoice.quote_email.requested` y, al acabar,
 `invoice.quote_email.sent` o `invoice.quote_email.failed`. Si se vuelve a enviar la misma petición tras un fallo de la red,
 el cliente no lo recibe dos veces.
-Si falla: sin dirección y sin ficha de cliente con correo, «Escribe el correo al que enviar el presupuesto.» bajo su campo;
-una dirección mal escrita, también bajo su campo, y no se envía nada. Lo demás, como el correo de una factura (INVOICE-F26):
-si el correo no sale, su apunte dice que no se ha enviado y por qué; una cuenta del propietario sin correo y una demo no
-envían; y los 50 correos por hora del negocio cuentan juntos los de facturas y los de presupuestos. Uno que no existe,
-«Presupuesto no encontrado.».
+Si falla: sin dirección y sin ficha de cliente con correo, «Enviar» sigue en gris; al asistente o por la API, «Escribe el
+correo al que enviar el presupuesto.». Una dirección mal escrita sale bajo su campo y no se envía nada. Si el correo no
+puede salir, la ficha no dice que se ha enviado: dice «No enviado a …» y, arriba, «El presupuesto no se ha enviado por
+correo» con el motivo, como con una factura. Se envía otra vez con el mismo botón. Una cuenta del propietario sin correo y
+una demo no envían, y los 50 correos por hora del negocio cuentan juntos los de facturas y los de presupuestos. Uno que no
+existe, «Presupuesto no encontrado.».
 Implicados: INVOICE-F26, INVOICE-F33, INVOICE-F31, CUSTOMER-F16
 
 ### INVOICE-F35 Convertir un presupuesto aceptado en factura
-Estado: parcial — se hace por la API y el asistente; la pantalla de Presupuestos llega después
+Estado: hecho
 Actor: empleado, responsable, administrador, asistente
-Pantalla: asistente, API
+Pantalla: Ficha de presupuesto, asistente, API
 Pasos:
-1. Cuando el cliente ha aceptado el presupuesto (INVOICE-F30), pídeselo al asistente («convierte en factura el presupuesto
-   PRE-2026-000001») o por la API.
-2. La factura se emite como una a mano (INVOICE-F03), con el cliente, las líneas (descripción, cantidad, precio sin impuesto
-   y tipo) y las notas del presupuesto. Como al emitirla a mano, se puede elegir la serie (sin ella, la predeterminada del
-   año o «FACT»), la fecha (sin ella, hoy), el vencimiento, la forma de pago y el IBAN (sin ellos, los datos de cobro del
-   negocio) y la retención de IRPF.
-3. Una factura completa necesita el NIF y la dirección del cliente: salen de su ficha o se dan al convertir.
-4. El asistente enseña la tarjeta con el presupuesto; al confirmar, la factura sale con su número de su serie y el
-   presupuesto pasa a «Facturado».
-Entra: el presupuesto aceptado y lo que la factura necesita y el presupuesto no lleva.
+1. Cuando el cliente ha aceptado el presupuesto, en su ficha pulsa «Convertir en factura», o pídeselo al asistente
+   («convierte en factura el presupuesto PRE-2026-000001») o por la API.
+2. La ventana es la de la factura a mano sin las notas ni las líneas, que son las del presupuesto: elige la serie (de
+   entrada, la predeterminada del año o «FACT»), la fecha (hoy de entrada), el vencimiento, la forma de pago y el IBAN (de
+   entrada, los datos de cobro del negocio) y la retención de IRPF.
+3. El cliente sale de la ficha del presupuesto, con su NIF y su dirección; si no los tiene, escríbelos: una factura completa
+   los necesita. Se puede elegir otra ficha o quitarla: sin ficha, la factura va al cliente escrito y no queda enlazada a
+   ninguna ficha.
+4. Pulsa «Emitir factura». La factura sale con su número de su serie, se abre su ficha, que dice de qué presupuesto sale, y
+   el presupuesto pasa a «Facturado» con el número de su factura, que la abre. El asistente enseña antes la tarjeta con el
+   presupuesto y espera a que confirmes.
+Entra: el presupuesto aceptado y lo que la factura necesita y el presupuesto no lleva. Sin ficha de cliente, la de su
+presupuesto; con `customer_id` vacío (lo que manda la ventana al quitarla), ninguna.
 Sale: la factura, emitida como en INVOICE-F03 (avisa `invoice.invoice.issued` y VeriFactu la registra), con las líneas, la
 base, el impuesto y el total del presupuesto; y el presupuesto «Facturado», enlazado con ella en los dos sentidos: el
 presupuesto dice el número de su factura y la factura, el del presupuesto del que sale. Avisa `invoice.quote.invoiced`. Un
 presupuesto se factura una sola vez; lo que pase después con la factura (cobrarla, rectificarla) no lo cambia.
 Si falla: solo se convierte uno «Aceptado»: uno pendiente, rechazado o ya facturado, «Solo se convierte en factura un
-presupuesto aceptado. No se ha emitido nada.». Lo demás, como al emitir una factura a mano (INVOICE-F03): sin el NIF o la
-dirección del cliente, «Una factura completa necesita el nombre, el NIF y la dirección del cliente.» con los campos que
-faltan; una serie inactiva, una fecha posterior a hoy o la falta de emisor. Quien no puede emitir facturas no lo
-convierte. No se emite nada, no se gasta número y el presupuesto sigue «Aceptado».
+presupuesto aceptado. No se ha emitido nada.». Lo demás, como al emitir una factura a mano: en una serie de facturas,
+«Emitir factura» sigue en gris sin el nombre, el NIF o la dirección del cliente; una serie inactiva, una fecha posterior a
+hoy o la falta de los datos del negocio se dicen en la ventana, por campo cuando son de un campo. Quien no puede emitir
+facturas no ve el botón. No se emite nada, no se gasta número y el presupuesto sigue «Aceptado».
 Implicados: INVOICE-F03, INVOICE-F30, INVOICE-F31, INVOICE-F11
 
 ## Servicios: lo que entra y lo que sale
@@ -1518,7 +1544,10 @@ permisos, hacer presupuestos y emitir (`invoice.add_quote` e `invoice.add_invoic
   `invoice` (una de las dos, nunca ambas: migración `0013`), y pasa por el mismo envío tras el COMMIT, `claim`, `record` y
   `resume`; sus avisos son los de `invoice.quote_email.*`. Convertir llama por su nombre a `invoice.invoice.create` en la
   misma transacción, con el presupuesto bloqueado: la factura no sabe de presupuestos y el enlace lo guarda el presupuesto
-  (`Quote.invoice`, uno a uno, migración `0013`), porque una factura emitida no se cambia.
+  (`Quote.invoice`, uno a uno, migración `0013`), porque una factura emitida no se cambia. En pantalla, la ficha del
+  presupuesto usa las piezas de la de factura: `ExportButton`, `SendEmailModal` (con `kind="quote"`), `useDocumentEmails`
+  y los enlaces de `DocumentFacts`; la ventana de convertir comparte con la factura a mano `useInvoiceTerms` (la serie, las
+  fechas, el cobro, el cliente y la retención) e `InvoiceDateFields`.
 - **Moneda**: la factura hecha a mano guarda la moneda del negocio, que Facturas pregunta a
   `base.operations.business_currency` como toda app que cobra (BASE-F50), sin copia propia: la de su país, que contesta
   `base.business.get` leído como la plataforma (una API key solo tiene el permiso de su operación); la nacida de una
@@ -2118,7 +2147,7 @@ se publican en esa pestaña. Lo que esas partes dejaron de decir, y quien mantie
     | Toast | la factura enviada al cliente incluye cómo pagarla (importe completo o anticipo) | https://support.toasttab.com/en/article/How-to-Send-an-Invoice |
     | AEAT (FACe) | el IBAN de una factura, en mayúsculas y sin espacios ni otros signos | https://www.pap.hacienda.gob.es/sitios/sorolla2/es-ES/soporte/Documents/GUÍA-FACTURAS-ELECTRÓNICAS-CON-ERRORES%20-%20v3.pdf |
 
-30. **Los presupuestos** (INVOICE-F28 a INVOICE-F32):
+30. **Los presupuestos** (INVOICE-F28 a INVOICE-F35):
     - **Dentro de Facturación, con numeración propia**: Holded, Quipu, Sage, Square y Stripe hacen el presupuesto en la
       misma facturación, con su propio número, y lo convierten en factura con un botón. El paso intermedio por un pedido
       (Odoo, Business Central, WooCommerce) es un documento que un negocio pequeño de servicios no usa.
@@ -2132,6 +2161,10 @@ se publican en esa pestaña. Lo que esas partes dejaron de decir, y quien mantie
     - **Cliente con el nombre y líneas de texto libre**: los datos fiscales se piden al facturar; las líneas son las de la
       factura a mano (descripción, cantidad, precio sin impuesto y tipo), con el impuesto cerrado una vez por tipo, para
       que el total del presupuesto sea el de su factura.
+    - **Convertir pide solo lo que el presupuesto no lleva**: Holded, Quipu, Sage, Square y Stripe convierten el
+      presupuesto con un botón en una factura con su cliente y sus líneas, que toma su número de su serie. Aquí la ventana
+      es la de la factura a mano sin las líneas ni las notas (la serie, las fechas, el cobro, los datos fiscales del cliente
+      y la retención), porque lo aceptado es lo que se factura; al emitirla se abre su ficha, como en Holded y Square.
 
     | Producto | Cómo lo resuelve | Fuente |
     |---|---|---|
@@ -2155,7 +2188,7 @@ se publican en esa pestaña. Lo que esas partes dejaron de decir, y quien mantie
   de pago para elegir, no cobra la factura en línea y no imprime el código QR de transferencia.
 - No envía facturas por WhatsApp, ni por correo sola: cada correo lo pide una persona (INVOICE-F26). No envía varias a la
   vez, no deja escribir el texto del correo y no sabe si el cliente lo abrió.
-- No hace proformas, borradores ni albaranes. Los presupuestos (INVOICE-F28 a INVOICE-F32) no son documentos fiscales:
+- No hace proformas, borradores ni albaranes. Los presupuestos (INVOICE-F28 a INVOICE-F35) no son documentos fiscales:
   no gastan número de las series de facturas, no llevan QR ni entran en VeriFactu.
 - Un presupuesto no se acepta en línea desde un enlace, no se firma, no lleva anticipos ni se factura por partes.
 - No lleva cobros parciales, plazos ni recordatorios de impago.
