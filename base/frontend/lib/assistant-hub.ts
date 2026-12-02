@@ -50,6 +50,7 @@ const PLATFORM_SCREENS: Readonly<Record<string, string>> = {
   '/profile': 'profile',
   '/employees': 'employees',
   '/files': 'files',
+  '/support': 'support',
 };
 
 /** The key of the verb of a write, by its operation's name (`<app>.<entity>.<action>`; an action alone is one too):

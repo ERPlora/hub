@@ -44,9 +44,6 @@ async function discard(id: string): Promise<void> {
     <h2 class="flow-section">
       {{ $t('flow.drafts.heading') }}
     </h2>
-    <p class="flow-drafts__intro">
-      {{ $t('flow.drafts.intro') }}
-    </p>
     <InlineFeedback
       v-if="error"
       tone="danger"
@@ -99,11 +96,6 @@ async function discard(id: string): Promise<void> {
   margin: 0.5rem 0 0;
   font-size: 1.05rem;
   font-weight: 600;
-}
-.flow-drafts__intro {
-  margin: 0;
-  font-size: 0.88rem;
-  color: var(--ep-muted, var(--ion-color-medium));
 }
 .flow-drafts__row {
   display: flex;

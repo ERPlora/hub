@@ -256,8 +256,7 @@ PROFILE = pgettext_lazy("base", "My profile")
 SYSTEM = pgettext_lazy("base", "System")
 FILES = pgettext_lazy("base", "Files")
 APPS = pgettext_lazy("base", "Apps")
-#: The user menu's «Report a problem» (BASE-F108), a dialog of its own.
-REPORT_A_PROBLEM = pgettext_lazy("base", "Report a problem")
+SUPPORT = pgettext_lazy("base", "Support")
 #: ERPlora's documentation (``base.docs.search``), as the panel of erplora.com names its receipt: no screen of the Hub.
 HELP = pgettext_lazy("base", "Help")
 
@@ -271,7 +270,7 @@ SCREEN_NAMES = {
     "system": SYSTEM,
     "files": FILES,
     "apps": APPS,
-    "report": REPORT_A_PROBLEM,
+    "support": SUPPORT,
     "help": HELP,
 }
 
@@ -307,7 +306,7 @@ BASE_SCREENS = {
     "release_note": "system",
     "role": "employees",
     "setup": "home",
-    "support": "report",
+    "support": "support",
     "support_access": "settings",
     "system": "system",
 }

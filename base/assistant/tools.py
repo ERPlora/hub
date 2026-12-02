@@ -23,9 +23,8 @@ from base.permissions import refused_outright
 from . import cards
 from .relevance import FIND_TOOLS
 
-#: Never from the chat (the old hub's «destructive actions of the hub itself»): emptying the business; a file. Nor
-#: writing to support while the hub has no screen to read its answer on: a problem is reported (``base.support.report``).
-NOT_FROM_CHAT = frozenset({"base.hub.reset", "base.blueprint.export", "base.support.send"})
+#: Never from the chat (the old hub's «destructive actions of the hub itself»): emptying the business; a file.
+NOT_FROM_CHAT = frozenset({"base.hub.reset", "base.blueprint.export"})
 
 
 def is_tool(op: Operation) -> bool:

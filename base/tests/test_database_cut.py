@@ -536,7 +536,6 @@ def test_every_routed_command_declares_whether_a_cut_may_repeat_it():
         "base.profile.avatar_set",
         "base.saas_pass.create",
         "base.support.read",
-        "base.support.report",
         "base.support.send",
         "cart_checkout.checkout.initiate",
         "cash_register.session.open",

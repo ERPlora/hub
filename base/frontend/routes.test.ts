@@ -13,6 +13,7 @@ vi.mock('./pages/EmployeesPage.vue', () => ({ default: { name: 'EmployeesPage' }
 vi.mock('./pages/PersonPage.vue', () => ({ default: { name: 'PersonPage' } }));
 vi.mock('./pages/RolePage.vue', () => ({ default: { name: 'RolePage' } }));
 vi.mock('./pages/ApiDocsPage.vue', () => ({ default: { name: 'ApiDocsPage' } }));
+vi.mock('./pages/SupportPage.vue', () => ({ default: { name: 'SupportPage' } }));
 
 async function page(path: string): Promise<string> {
   const route = routes.find((r) => r.path === path);
@@ -37,6 +38,8 @@ describe('base routes', () => {
       ['/employees/roles/:role', 'base-role', true],
       ['/employees/:person', 'base-person', true],
       ['/api-docs', 'base-api-docs', true],
+      // Where the bell and the device's notice of an answer lead too.
+      ['/support', 'base-support', true],
       // Files: routes.files.test.ts.
       ['/files', 'base-files', true],
     ]);
@@ -54,6 +57,7 @@ describe('base routes', () => {
     expect(await page('/employees/:person')).toBe('PersonPage');
     expect(await page('/employees/roles/:role')).toBe('RolePage');
     expect(await page('/api-docs')).toBe('ApiDocsPage');
+    expect(await page('/support')).toBe('SupportPage');
   });
 
   it('takes the old `/import` and `/export` pages to Settings › Data, Export already open for the second', () => {

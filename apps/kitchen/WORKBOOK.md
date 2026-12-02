@@ -170,7 +170,7 @@ dentro del panel.
 Las estaciones de tu cocina (plancha, barra, postres…), cada una con su color, dónde sale lo suyo (en la pantalla,
 en papel o en las dos) y por qué impresora. Con «Añadir estación» creas una; en cada fila la cambias, la eliminas o
 le mandas productos. Debajo, el enrutado dice qué productos y categorías van a cada estación: lo que no tiene
-estación sale en «Sin estación».
+estación sale en «Sin estación» y por la impresora de cocina.
 
 #### Detalle
 Menú **Cocina → Estaciones**. Tabla: Estación (con su color), Destino («Pantalla y papel», «Solo

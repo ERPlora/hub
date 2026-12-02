@@ -127,7 +127,6 @@
     },
     "settings": {
       "title": "Time clock settings",
-      "intro": "Decide whether a personal device must be at the workplace to clock in. The counter POS (shared device) is never asked for a location.",
       "requireLocation": "Require location when clocking in from a personal device",
       "radius": "Allowed radius",
       "radiusOption": "{radius} m",

@@ -18,11 +18,10 @@ The rules, without the database: ``base.services`` (``base.app.enable``, ``base.
   country), on with what they need and none chosen (:func:`born`), a demo too. Never one that binds the business to a
   tax authority (VeriFactu): its owner turns it on, asked by the Home. A template or a copy turns on its modules as
   Apps does, each one chosen but :func:`born_on`'s, which come along (``base.blueprint.import``).
-- **Every module on** (:func:`every_on`), its roots chosen: what a hub without rows had before hubs started with every
-  module off, which the developer's local hubs ``a`` and ``b`` are seeded with. A scope that is no business's always
-  has it (:func:`is_platform`). ERPlora's own hub (``base.platform_hub``) starts with it and chooses its apps as any
-  business, but what it issues ERPlora's invoices with never goes off (:func:`platform_states`). The worker runs each
-  hub's scheduled tasks on that hub's own scope (``base.scheduler``), so a business's apps are its own there too.
+- **Every module on** (:func:`every_on`), its roots chosen: the local hubs ``a`` and ``b`` are seeded with it, and a
+  scope that is no business's always has it (:func:`is_platform`). ERPlora's own hub (``base.platform_hub``) starts
+  with every module of the store on and chooses as any business, but never turns off what it issues ERPlora's invoices
+  with (:func:`platform_states`). The worker runs a hub's scheduled tasks on that hub's own scope (``base.scheduler``).
 - **The plan's limit**: the SaaS's photo carries ``plan.max_apps`` (0, or no key: no limit), how many modules the
   business may *choose*; the ones brought along do not count. A photo with a lower limit than the chosen ones (a plan
   lowered) turns nothing off: it only refuses turning on one more.
@@ -211,8 +210,7 @@ def born(labels: Iterable[str], graph: Graph) -> dict[str, Activation]:
 
 
 def every_on(graph: Graph) -> dict[str, Activation]:
-    """Every module on, its roots chosen: the hubs made before every module started off, the local hubs and the
-    platform."""
+    """Every module on, its roots chosen: the local hubs and a scope that is no business's."""
     return template(graph, graph)
 
 
@@ -377,10 +375,12 @@ def states_of(scope: Scope) -> dict[str, Activation]:
 
 
 def platform_states(rows: Mapping[str, Activation], graph: Graph) -> dict[str, Activation]:
-    """ERPlora's own hub's states with ``rows``: every module on without any (it never chose), and what it issues
-    ERPlora's invoices with (``platform_hub.ISSUING_APPS``) on, with what that needs, whatever its rows say."""
+    """ERPlora's own hub's states with ``rows``: without any, every module of the store on (one out of it is off, as in
+    any business); what it issues ERPlora's invoices with (``ISSUING_APPS``) on, with its needs, whatever rows say."""
+    from base.home.shown_modules import business_apps  # base.home reads the modules' declarations
+
     issuing = {*platform_hub.ISSUING_APPS, *needs(platform_hub.ISSUING_APPS, graph)}
-    states = effective(rows, graph) if rows else every_on(graph)
+    states = effective(rows, graph) if rows else template(business_apps(), graph)
     return {label: Activation(ON, False) if label in issuing and not row.wanted else row for label, row in states.items()}
 
 

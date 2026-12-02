@@ -7,6 +7,7 @@ import hashlib
 
 import pytest
 from django.utils.translation import pgettext_lazy
+from live.meta import Help
 
 from base.catalog.app_registry import AppEntry, build_registry
 from base.catalog.errors import RegistryError
@@ -60,6 +61,22 @@ def test_a_module_becomes_one_entry_with_both_languages_its_icon_and_its_documen
         listed=True,
         docs={"es": USER_PART, "en": ENGLISH},
     )
+
+
+@pytest.mark.parametrize(
+    ("help", "videos"),
+    [
+        (Help(videos={"es": "DOqTuM2fCJE", "en": "uFhhYJm3Mr8"}), {"es": "DOqTuM2fCJE", "en": "uFhhYJm3Mr8"}),
+        # Only the video that presents the app: the ones of its tasks belong to the help.
+        (Help(flow_videos={"THINGS-F01": {"es": ["7k8rDOavPPQ"]}}), {}),
+        (None, {}),
+    ],
+    ids=["presented", "only-tasks", "no-help"],
+)
+def test_the_entry_carries_the_video_that_presents_the_app(tmp_path, help, videos):
+    [entry] = build_registry([module(tmp_path, help=help)], icons=ICONS)
+
+    assert entry.videos == videos
 
 
 def test_without_a_translation_there_is_no_english_document(tmp_path):

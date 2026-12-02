@@ -88,9 +88,9 @@ confirmation with an optional reason; **Delete** asks for confirmation. Empty: "
 in the diary.
 
 ### Settings
-<!-- from WORKBOOK.md sha256:f2cab173b8e3 -->
+<!-- from WORKBOOK.md sha256:c76e1606f75b -->
 Here you set up the booking page your customers open: whether it is on, its title, its welcome message, its colour
-and which details it asks for, and the booking rules it shares with Appointments (notice, slot interval,
+and which details it asks for, and the booking rules it shares with Appointments and WhatsApp (notice, slot interval,
 whether bookings confirm themselves and whether the customer can cancel). Below, you choose which services are booked
 online. Your customers open it at your business's address ending in /book, for example
 aurora.erplora.com/p/aurora/book.

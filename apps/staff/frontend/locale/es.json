@@ -305,7 +305,6 @@
       "loadError": "No se pudieron cargar los ajustes",
       "saved": "Ajustes guardados",
       "workday": "Jornada por defecto",
-      "workdayIntro": "Un horario nuevo propone esta jornada de lunes a viernes, con el descanso en mitad del día.",
       "fields": {
         "default_work_start": "Inicio de jornada (HH:MM)",
         "default_work_end": "Fin de jornada (HH:MM)",
