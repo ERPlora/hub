@@ -868,6 +868,10 @@
       "tip__tip__added": "a tip is left",
       "tip__tip__adjusted": "a tip is corrected",
       "tip__tip__voided": "a tip is voided",
+      "tip__declaration__added": "cash tips are declared",
+      "tip__rule__created": "a tip split rule is created",
+      "tip__rule__updated": "a tip split rule changes",
+      "tip__rule__deleted": "a tip split rule is deleted",
       "website__image__uploaded": "an image is uploaded to the website",
       "website__site__updated": "the website changes",
       "website__site__published": "the website is published",
@@ -1469,7 +1473,14 @@
       "tip__tip__get": "Look at a tip",
       "tip__suggestion__get": "Read the tips a charge suggests",
       "tip__report__get": "Read the tips report",
-      "tip__report__mine": "Read my tips"
+      "tip__report__mine": "Read my tips",
+      "tip__declaration__add": "Declare cash tips",
+      "tip__policy__get": "Read how tips are shared out",
+      "tip__policy__preview": "Preview a day's tip split",
+      "tip__rule__get": "Look at a tip split rule",
+      "tip__rule__create": "Create a tip split rule",
+      "tip__rule__update": "Change a tip split rule",
+      "tip__rule__delete": "Delete a tip split rule"
     },
     "facts": {
       "created": "created",
@@ -2868,7 +2879,16 @@
       "week": "This week",
       "week_from": "Week from",
       "assigned_to": "Assigned to",
-      "starts_at": "Date and time"
+      "starts_at": "Date and time",
+      "declared": "Declared",
+      "gives": "Gives",
+      "receives": "Receives",
+      "roles": "Roles",
+      "rules": "Rules",
+      "split_by": "Shared among people",
+      "tip_outs": "Tip-outs to another role",
+      "tips": "Tips",
+      "declaration_id": "Declaration of cash tips"
     },
     "choices": {
       "action": {
@@ -3221,6 +3241,10 @@
         "sale": "POS sale",
         "substitution": "Replaces a simplified invoice",
         "void": "Sale void"
+      },
+      "split_by": {
+        "equal": "In equal parts",
+        "hours": "By clocked hours"
       },
       "state": {
         "AceptadoConErrores": "Accepted with errors",

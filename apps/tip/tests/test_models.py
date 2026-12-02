@@ -1,11 +1,15 @@
-"""The tip and the settings rows: what the database itself refuses."""
+"""The tip, the settings, the split's rules and the declarations of cash tips: what the database itself refuses."""
+
+import datetime as dt
+import uuid
 
 import pytest
 from django.db import IntegrityError
 from live.operations import atomic
 
 from apps.sale.models.payment_methods import PaymentMethod
-from apps.tip.models import Settings, Tip
+from apps.staff.models import Member, Role
+from apps.tip.models import Declaration, Rule, RuleRole, RuleTipOut, Settings, Tip
 
 from .conftest import HUB_DB
 
@@ -47,3 +51,55 @@ def test_there_is_one_row_of_settings_at_most():
 
 def test_a_tip_reads_as_its_payment_method_and_amount():
     assert str(a_tip()) == f"{cash().name} 100"
+
+
+# The split
+
+
+def a_rule(name: str = "Floor pool", **fields):
+    return Rule.objects.create(name=name, **fields)
+
+
+def a_role(name: str):
+    return Role.objects.create(name=name)
+
+
+def test_two_rules_never_share_a_name_whatever_its_case():
+    a_rule("Floor pool")
+    with pytest.raises(IntegrityError), atomic():
+        a_rule("floor POOL")
+
+
+def test_a_role_is_in_the_pool_of_one_rule_only():
+    waiter = a_role("Waiter")
+    RuleRole.objects.create(rule=a_rule("Floor"), role=waiter, points=1)
+    with pytest.raises(IntegrityError), atomic():
+        RuleRole.objects.create(rule=a_rule("Bar"), role=waiter, points=1)
+
+
+def test_a_tip_out_goes_to_another_role_and_gives_some_of_it():
+    rule, waiter, kitchen = a_rule(), a_role("Waiter"), a_role("Kitchen")
+    with pytest.raises(IntegrityError), atomic():
+        RuleTipOut.objects.create(rule=rule, from_role=waiter, to_role=waiter, percent=2)
+    with pytest.raises(IntegrityError), atomic():
+        RuleTipOut.objects.create(rule=rule, from_role=waiter, to_role=kitchen, percent=0)
+    with pytest.raises(IntegrityError), atomic():
+        RuleTipOut.objects.create(rule=rule, from_role=waiter, to_role=kitchen, percent=101)
+    assert RuleTipOut.objects.create(rule=rule, from_role=waiter, to_role=kitchen, percent=2).base == "sales"
+
+
+def test_deleting_a_rule_takes_its_roles_and_tip_outs_with_it():
+    rule, waiter, kitchen = a_rule(), a_role("Waiter"), a_role("Kitchen")
+    RuleRole.objects.create(rule=rule, role=waiter, points=1)
+    RuleTipOut.objects.create(rule=rule, from_role=waiter, to_role=kitchen, percent=2)
+    rule.delete()
+    assert (RuleRole.objects.count(), RuleTipOut.objects.count()) == (0, 0)
+
+
+def test_a_working_day_has_one_declaration_of_cash_tips():
+    bea = Member.objects.create(first_name="Bea", last_name="Ruiz")
+    shift = uuid.uuid4()
+    first = Declaration.objects.create(member=bea, day=dt.date(2026, 12, 1), shift_id=shift, amount=0)
+    assert first.pk.version == 7
+    with pytest.raises(IntegrityError), atomic():
+        Declaration.objects.create(member=bea, day=dt.date(2026, 12, 1), shift_id=shift, amount=500)

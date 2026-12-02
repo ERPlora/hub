@@ -13,6 +13,7 @@ from .conftest import HUB_DB_COMMITTED, A, B, ctx_for, run, with_cash
 __all__ = ["listen"]
 
 TIPS = ["tip.tip.added", "tip.tip.adjusted", "tip.tip.voided"]
+RULES = ["tip.rule.created", "tip.rule.updated", "tip.rule.deleted"]
 
 
 def tip_queries():
@@ -39,6 +40,21 @@ def test_each_query_and_its_events():
             "attendance.record.corrected",
         ],
         "tip.report.mine": TIPS,
+        "tip.policy.get": RULES,
+        "tip.rule.get": RULES,
+        # The day's split: its tips, the declared cash, the rules, the working days and the sales of tip-outs (a sale
+        # voided or refunded whole stops counting, with a tip of its own or without one).
+        "tip.policy.preview": [
+            *TIPS,
+            "tip.declaration.added",
+            *RULES,
+            "attendance.record.clocked_in",
+            "attendance.record.clocked_out",
+            "attendance.record.corrected",
+            "sale.sale.completed",
+            "sale.sale.voided",
+            "sale.sale.refunded",
+        ],
     }
 
 

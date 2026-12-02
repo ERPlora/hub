@@ -53,6 +53,7 @@ NUMBERED = "%(name)s (%(n)s)"
         "call's `headers`).",
         "risk": "normal",
         "summary": assistant_card.automation,
+        "items": {"steps": assistant_card.steps},
         "check": "flow.flow.check",
     },
 )
@@ -108,6 +109,7 @@ def create_flow(ctx: OperationContext, data: CreateIn) -> dict:
         "call's `headers`).",
         "risk": "normal",
         "summary": assistant_card.change,
+        "items": {"steps": assistant_card.steps},
         "check": "flow.flow.check",
     },
 )

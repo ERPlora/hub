@@ -1,8 +1,10 @@
 """Write operations of the tips app, one module per entity; importing each registers its operations."""
 
 from . import (
+    declarations as declarations,
     drawer as drawer,
     reactions as reactions,
+    rules as rules,
     settings as settings,
     tips as tips,
 )
