@@ -3,7 +3,7 @@
 import { attachmentKind, type SupportChatAttachment, type SupportChatDraft } from '@erplora/ui/components';
 import { ApiError, fetchFile, type OutputOf, useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { onIonViewDidLeave, onIonViewWillEnter } from '@ionic/vue';
-import { onBeforeUnmount, onMounted, type Ref, shallowRef, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, type Ref, shallowRef, watch } from 'vue';
 
 import type { SupportMessage } from '../operations/support';
 
@@ -24,6 +24,8 @@ export function withNewest(held: Thread, newest: MessagesPage): Thread {
   if (from < 0) return { messages: newest.messages, hasMore: newest.has_more };
   return { messages: [...held.messages.slice(0, from), ...newest.messages], hasMore: from > 0 ? held.hasMore : newest.has_more };
 }
+
+const holds = (thread: Thread, id: string): boolean => thread.messages.some((message) => message.id === id);
 
 export const attachmentUrl = ({ id }: Pick<SupportChatAttachment, 'id'>): string => `/api/support/attachments?id=${id}`;
 
@@ -77,16 +79,17 @@ function useThread(api: Api) {
   return { thread, loading, failed, refusal, loadNewest, loadEarlier };
 }
 
-/** Marks read what support answered, on erplora.com and in the bell, while somebody can see it. `unread` is what the
- *  business was told of and nobody has read. */
-function useReadMark(api: Api, thread: Readonly<Ref<Thread>>, unread: () => number) {
+/** Marks read what support answered, on erplora.com and in the bell, while somebody can see it. `waiting` is the last
+ *  answer the business was told of and nobody has read: it has to be on screen, or all would be marked without it. */
+function useReadMark(api: Api, thread: Readonly<Ref<Thread>>, waiting: () => string | null) {
   const inView = shallowRef(true);
   let readUpTo: string | undefined;
 
   async function markRead(): Promise<void> {
     if (!inView.value || document.visibilityState === 'hidden') return;
     const answer = thread.value.messages.findLast(({ author }) => author === 'agent')?.id;
-    if (!answer || (answer === readUpTo && !unread())) return;
+    const told = waiting();
+    if (told ? !holds(thread.value, told) : answer === readUpTo) return;
     try {
       await api.call('base.support.read', {});
       readUpTo = answer;
@@ -106,7 +109,8 @@ export function useSupportChat() {
   const sending = useCommand('base.support.send');
   const told = useLive('base.support.unread', {});
   const { thread, loading, failed, refusal, loadNewest, loadEarlier: askEarlier } = useThread(api);
-  const { inView, markRead } = useReadMark(api, thread, () => told.data.value?.count ?? 0);
+  const waiting = computed(() => (told.data.value?.count ? told.data.value.last_message_id : null));
+  const { inView, markRead } = useReadMark(api, thread, () => waiting.value);
 
   /** What «Retry» does again: the last that was asked for. */
   let again = refresh;
@@ -122,10 +126,8 @@ export function useSupportChat() {
     await askEarlier();
   }
 
-  watch(told.data, (now) => {
-    if (!now?.count) return;
-    const here = thread.value.messages.some(({ id }) => id === now.last_message_id);
-    void (here ? markRead() : refresh());
+  watch(waiting, (answer) => {
+    if (answer) void (holds(thread.value, answer) ? markRead() : refresh());
   });
   onMounted(refresh);
   // The screen stays mounted under the one opened over it.

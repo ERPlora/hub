@@ -2904,6 +2904,11 @@ msgctxt "way in"
 msgid "ERPlora support"
 msgstr "Soporte de ERPlora"
 
+#: base/schemas/support_chat.py
+msgctxt "support chat"
+msgid "You"
+msgstr "Tú"
+
 msgid "This business does not let support in"
 msgstr "Este negocio no deja entrar a soporte"
 

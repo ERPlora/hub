@@ -197,6 +197,19 @@ describe('what support answers', () => {
     expect([m.asked().length, m.read()]).toEqual([1, 2]);
   });
 
+  it('that could not be brought to the screen is not read, though others were', async () => {
+    let down = false;
+    const m = await open({
+      list: () => (down ? refused(503, 'base.support_unavailable') : Response.json({ messages: [MINE, ANSWER], has_more: false })),
+    });
+    down = true;
+    await m.told(1, 'm3');
+    seen('visible');
+    await flush();
+
+    expect([m.asked().length, m.read()]).toEqual([2, 1]);
+  });
+
   it('in a tab nobody sees waits to be read until it is seen', async () => {
     seen('hidden');
     const m = await open({ messages: [MINE, ANSWER] });
@@ -266,11 +279,10 @@ describe('writing', () => {
     const m = await open({ list: () => new Promise<Response>((resolve) => waiting.push(resolve)) });
 
     await m.chat().props('send')(DRAFT);
-    for (const arrive of [...waiting].reverse()) {
-      const asked = arrive === waiting.at(-1) ? [MINE, said('m9', 'customer', 'Sent')] : [MINE];
-      arrive(Response.json({ messages: asked, has_more: false }));
-      await flush();
-    }
+    const [askedBefore, askedAfter] = waiting;
+    askedAfter?.(Response.json({ messages: [MINE, said('m9', 'customer', 'Sent')], has_more: false }));
+    askedBefore(Response.json({ messages: [MINE], has_more: false }));
+    await flush();
 
     expect(m.texts()).toEqual([MINE.text, 'Sent']);
   });

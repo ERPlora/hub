@@ -5,13 +5,15 @@ import datetime as dt
 from typing import Literal
 from uuid import UUID
 
-from django.utils.translation import gettext_noop
+from django.utils.translation import gettext_lazy, gettext_noop, pgettext_lazy
 from ninja import Schema
 from pydantic import AwareDatetime, Field
 from pydantic.json_schema import SkipJsonSchema
 
 MAX_TEXT = 10_000
 MAX_FILES = 5
+#: Who wrote a message, as the conversation says it.
+AUTHORS = (("customer", pgettext_lazy("support chat", "You")), ("agent", gettext_lazy("ERPlora support")))
 
 
 class SupportFileIn(Schema):
@@ -42,7 +44,9 @@ class SupportAttachmentOut(Schema):
 
 class SupportMessageOut(Schema):
     id: UUID
-    author: Literal["customer", "agent"] = Field(description="«agent» is ERPlora's support.")
+    author: Literal["customer", "agent"] = Field(
+        description="«agent» is ERPlora's support.", json_schema_extra={"choices_of": "support_author"}
+    )
     author_name: str
     text: str
     created_at: dt.datetime
