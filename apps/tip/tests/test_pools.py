@@ -12,8 +12,9 @@ from live.errors import Conflict, PermissionDenied
 from live.outbox import OutboxEvent
 
 from apps.attendance.models import Record
-from apps.tip.models import Pool, PoolShare, Tip
+from apps.tip.models import Payout, Pool, PoolShare, Tip
 from apps.tip.queries.days import business_today, day_start
+from base.queries.people import face_name
 from base.tenancy.context import current_alias, use_hub
 
 from .conftest import CARD, HUB_DB, B, add_tip, as_user, charge, ctx_for, member, run
@@ -256,3 +257,54 @@ def test_reopening_and_paying_lock_the_same_people(team):
 def test_a_payout_made_with_rules_does_not_stop_approving_the_days_after(yesterday):
     run("tip.payout.add", {"member_id": str(yesterday["dani"].id), "way": "other"})
     assert settle().settled is True
+
+
+def pool_of(day: dt.date | None = None):
+    return run("tip.pool.get", {"day": (day or business_today()).isoformat()})
+
+
+def test_a_day_up_to_the_last_payout_without_rules_reads_as_paid(team):
+    """Its tips were paid as whoever served's: the screen does not offer to approve it."""
+    assert pool_of().paid is False
+    run("tip.payout.add", {"member_id": str(team["ana"].id), "way": "other"})
+    run("tip.rule.create", EVERYONE)
+    assert (pool_of().settled, pool_of().paid) == (False, True)
+    assert pool_of(business_today() - dt.timedelta(days=1)).paid is True
+    assert pool_of(business_today() + dt.timedelta(days=1)).paid is False
+
+
+def test_an_approved_day_reads_as_paid_once_someone_of_it_is_paid(yesterday, team):
+    """The screen does not offer to reopen it; a payout to someone of another day does not count."""
+    settle()
+    assert (pool_of().paid, pool_of(yesterday["day"]).paid) == (False, False)
+    run("tip.payout.add", {"member_id": str(team["carlos"].id), "way": "other"})
+    assert (pool_of().paid, pool_of(yesterday["day"]).paid) == (True, False)
+
+
+def test_each_fixed_share_says_the_person_s_role(team):
+    run("tip.rule.create", EVERYONE)
+    assert [(row.member_name, row.role_name) for row in settle().rows] == [
+        ("Ana Ruiz", "Waiter"),
+        ("Bea Ruiz", "Waiter"),
+        ("Carlos Ruiz", "Kitchen"),
+    ]
+
+
+def test_who_approved_is_named_as_a_colleague_reads_them_never_by_their_username(team, make_user):
+    run("tip.rule.create", EVERYONE)
+    lucia = make_user("saas:0190f0f0-0000-7000-8000-0000000000aa")
+    lucia.first_name, lucia.last_name = "Lucía", "Gil"
+    lucia.save(update_fields=["first_name", "last_name"])
+    settled_by = settle(ctx=as_user(lucia, "hub_manager")).settled_by
+    assert settled_by == face_name(lucia)
+    assert "saas:" not in settled_by
+    assert pool_of().settled_by == settled_by
+
+
+def test_a_payout_made_before_the_day_was_approved_does_not_stop_reopening_it(team):
+    run("tip.payout.add", {"member_id": str(team["ana"].id), "way": "other"})
+    Payout.objects.update(created_at=timezone.now() - dt.timedelta(days=2))
+    run("tip.rule.create", EVERYONE)
+    settle()
+    assert pool_of().paid is False
+    assert reopen().settled is False

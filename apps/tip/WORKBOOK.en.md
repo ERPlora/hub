@@ -108,7 +108,7 @@ card view, 50 per page. **+** "Record tip" and, per row, "Adjust" and "Void" (on
 distributed). Empty: "No tips yet."; loading: "Loading tips…".
 
 ### Tip pooling
-<!-- from WORKBOOK.md sha256:aad21601beda -->
+<!-- from WORKBOOK.md sha256:954584093dad -->
 At the top, "Rules" and "Preview".
 
 - **Rules** (TIP-F08, TIP-F09): one card per rule (one row in the table) with its name, how it is shared ("By clocked
@@ -124,25 +124,31 @@ At the top, "Rules" and "Preview".
   they contribute, what they receive and what they are left with, as a table or as cards. Without rules, above it, "No
   distribution: each tip belongs to whoever served.". A day without tips is not an error: "That day has no tips." shows
   as the empty state (the query answers it with the code `tip.day_without_tips`); loading: "Loading the preview…".
-
-Below the preview, the days to approve with "Approve" (TIP-F11) and each person's pending amount with "Pay"
-(TIP-F12).
+  Above the table, the day's state (TIP-F11). Not approved, "Not approved: each person's share still follows the tips
+  and the rules." with "Approve", which asks first. Approved, the table and the figures are what was fixed when
+  approving, not the preview, and the strip says "Approved on <date and time> by <who>." with "Reopen". What the server
+  would refuse is not offered: with some working day of the day not closed or pending review, instead of "Approve" it
+  says "Some working days of that day are not closed or are pending review: correct them in Time clock before
+  approving."; on a day with tips already paid out (not approved, up to the last payout made without rules; approved,
+  with a payout to someone of that day after approving it), "That day already has tips paid out.", with neither
+  "Approve" nor "Reopen". Without rules, without tips or with Time clock off there is no day state: the notices above
+  say so. What the server refuses on pressing shows in the same strip.
 
 ### Report
-<!-- from WORKBOOK.md sha256:3ad6646b76d1 -->
+<!-- from WORKBOOK.md sha256:465bb8951371 -->
 The period ("Today", "7 days", "30 days") and the view, "By person", "By shift" or "To pay" (TIP-F13). At the top,
 the period's figures: "Total", "By card", "In cash" and "Other ways", with how many tips they are. Below, one line per
 person (or per clocked working day) with "Tips", "By card", "In cash", "Other ways" and "Total", as a table or as
 cards, and "Export", which downloads what is shown as CSV. "To pay" does not go by period: at the top, "Pending
-payout", what is owed to the team as of today, and below one line per person with "Paid" and "Pending" (TIP-F12). With
-the distribution, also what was declared, what was put into the pool and received (TIP-F07, TIP-F11). Empty: "No tips
-in this period." (in "To pay", "No tips to pay."); loading: "Loading the report…".
+payout", what is owed to the team as of today, and below one line per person with "Paid" and "Pending" and, if
+something is left to pay them, "Pay" (TIP-F12). Empty: "No tips in this period." (in "To pay", "No tips to pay.");
+loading: "Loading the report…".
 
 ### My tips
-<!-- from WORKBOOK.md sha256:249b177379ad -->
+<!-- from WORKBOOK.md sha256:2038a3caf95e -->
 The person's own, today's and this week's (TIP-F14): for each, "Total", "By card", "In cash" and "Other ways". Below,
-"Payouts": "Paid" and "Pending", what the business has already paid them and what it still owes them (TIP-F12). With
-the distribution, also what they received from it (TIP-F11). In the bar, **+** "Declare shift tips" (TIP-F07). Empty:
+"Payouts": "Paid" and "Pending", what the business has already paid them and what it still owes them (TIP-F12). In the
+bar, **+** "Declare shift tips" (TIP-F07). Empty:
 "You have no tips this week yet.".
 
 ### Settings
@@ -163,7 +169,7 @@ an amount), which one comes marked, "Allow other amount" and "Save".
 | No permission | What they cannot do does not show; if they get there another way, "You do not have permission". |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:8e396755b64d -->
+<!-- from WORKBOOK.md sha256:cb139cc65353 -->
 
 | ID | Flow | Vertical | Status |
 |---|---|---|---|
@@ -177,8 +183,8 @@ an amount), which one comes marked, "Allow other amount" and "Save".
 | TIP-F08 | Define the distribution | restaurant | done |
 | TIP-F09 | Share with another role (tip-out) | restaurant | done |
 | TIP-F10 | See the distribution preview | restaurant | done |
-| TIP-F11 | Approve the distribution of a day | restaurant | partial — the Tip pooling screen is missing |
-| TIP-F12 | Pay out the tips | common | partial — "Pay" on the Tip pooling screen is missing |
+| TIP-F11 | Approve the distribution of a day | restaurant | done |
+| TIP-F12 | Pay out the tips | common | done |
 | TIP-F13 | See the report by person and by shift | common | done |
 | TIP-F14 | See my tips | common | done |
 
@@ -398,15 +404,17 @@ clock is not on: the distribution comes from the clocked working days.".
 Involved: TIP-F08, TIP-F09, ATTENDANCE-F01
 
 ### TIP-F11 Approve the distribution of a day
-<!-- from WORKBOOK.md sha256:999f5eea6ff2 -->
-Status: partial — it is approved and reopened through the API and the assistant; the Tip pooling screen is missing
-(hub#1501)
+<!-- from WORKBOOK.md sha256:a857d0f67b3d -->
+Status: done
 Vertical: restaurant
 Actor: manager, administrator, assistant
 Screen: Tip pooling
 Steps:
-1. In **Tip pooling**, on the day to approve, review the preview (TIP-F10) and press "Approve".
-2. To correct something of an approved day, press "Reopen", correct it and approve it again.
+1. In **Tips → Tip pooling**, press "Preview", choose the day and review each person's share (TIP-F10).
+2. Press "Approve" and confirm: "Distribution approved." shows, the table turns to what is fixed and the strip says
+   "Approved on <date and time> by <who>.".
+3. To correct something of an approved day, press "Reopen": "Distribution reopened." shows; correct it and approve it
+   again.
 In: the day's tips, declarations, sales and clocked working days of the whole team, even when whoever approves cannot
 see every sale or working day, and the current rules. The day runs from 00:00 to 24:00 in the business's time.
 Out: each person's share, fixed (announces: `tip.pool.settled`, `tip.pool.reopened`): their tips, what they declared,
@@ -426,16 +434,16 @@ out.".
 Involved: TIP-F10, TIP-F12, ATTENDANCE-F05, ATTENDANCE-F08
 
 ### TIP-F12 Pay out the tips
-<!-- from WORKBOOK.md sha256:b5ab330c234c -->
-Status: partial — payouts go through the API and the assistant, and what is paid and pending shows in the Report and
-in My tips; "Pay" on the Tip pooling screen is missing (hub#1501)
+<!-- from WORKBOOK.md sha256:e0e6dba1af1c -->
+Status: done
 Vertical: common
 Actor: manager, administrator, assistant
-Screen: Tip pooling, Report
+Screen: Report
 Steps:
-1. On a person's pending amount, press "Pay".
-2. Choose "In cash, from the cash register" or "Another way" (bank transfer, payroll) and the amount (by default, all
-   that is pending), and confirm.
+1. In **Tips → Report**, choose "To pay" and, on the person's line, press "Pay".
+2. In the "Pay <name>" window, choose "In cash, from the cash register" or "Another way" (bank transfer, payroll) and
+   the amount (by default, all that is pending), and press "Pay": "Tips paid out." shows and the line goes down by
+   itself.
 In: that person's pending amount: what they are left with on each approved day minus what they declared that day (they
 already hold that cash) and their own tips of the days not approved on which those tips were theirs (without
 distribution rules, or up to the last payout made without rules); minus what was already paid.
@@ -445,11 +453,12 @@ pending for each person show in the Report (TIP-F13) and in My tips (TIP-F14).
 If it fails: in cash with the cash register closed, "The cash register is closed: open a cash session to pay in
 cash."; a payout that would leave the cash register negative when that is not allowed, the Cash register notice
 (CASH_REGISTER-F05); paying more than what is pending, or with nothing pending, "You cannot pay more than what is
-pending.".
+pending."; an amount that cannot be read or is not above zero is said under its field. Each notice shows inside the
+window, which stays open. With nothing pending, the line does not offer "Pay".
 Involved: TIP-F11, CASH_REGISTER-F05, CASH_REGISTER-F18
 
 ### TIP-F13 See the report by person and by shift
-<!-- from WORKBOOK.md sha256:666c534eb7ae -->
+<!-- from WORKBOOK.md sha256:dc4e70f7dedc -->
 Status: done
 Vertical: common
 Actor: manager, administrator, assistant
@@ -465,8 +474,8 @@ Steps:
    the tips of that person recorded while it lasted, also the working days without tips; those recorded outside any
    working day go together at the end, in "Outside a clocked working day".
 5. "To pay", what is owed to the team as of today, with no period: at the top, "Pending payout", and one line per
-   person with what was paid to them and what is left to pay them (TIP-F12). The pending amount is negative if they
-   declared more than was theirs, and "Pending payout" does not subtract it.
+   person with what was paid to them and what is left to pay them, and "Pay" if something is left (TIP-F12). The
+   pending amount is negative if they declared more than was theirs, and "Pending payout" does not subtract it.
 6. "Export" downloads the lines shown as CSV, with the amounts as numbers.
 In: the tips, the clocked working days and what is pending payout (TIP-F12).
 Out: nothing; it shows. A tip recorded, adjusted or voided, a working day clocked or corrected, a day approved or

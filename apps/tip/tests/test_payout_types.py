@@ -21,6 +21,11 @@ TYPES = Path(__file__).resolve().parents[1] / "frontend"
         (pools.PendingIn, "operations/pools.d.ts"),
         (pools.PendingRowOut, "operations/pools.d.ts"),
         (pools.PendingOut, "operations/pools.d.ts"),
+        (pools.PoolDayIn, "operations/pools.d.ts"),
+        (pools.PoolShareOut, "operations/pools.d.ts"),
+        (pools.PoolOut, "operations/pools.d.ts"),
+        (pools.PayoutIn, "operations/pools.d.ts"),
+        (pools.PayoutOut, "operations/pools.d.ts"),
     ],
     ids=lambda value: getattr(value, "__name__", value),
 )

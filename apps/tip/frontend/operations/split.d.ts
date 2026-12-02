@@ -106,6 +106,8 @@ export interface PreviewLineOut {
 export interface PreviewOut {
   day: string;
   has_rules: boolean;
+  /** A working day of that day is open or waiting for review: it cannot be approved yet. */
+  open_shifts: boolean;
   rows: PreviewLineOut[];
   tips: number;
   declared: number;

@@ -2,8 +2,9 @@
 // Tips → Report (TIP-F13): the team's tips of the period — «Today» to begin with, «7 days» or «30 days» — live
 // (`tip.report.get`), by person or by working day clocked in Time clock: the period's figures above, and a line per
 // person or per working day with how many and how much by card, in cash and other ways. «To pay» is what is owed to the
-// team as of today (`tip.payout.due`), with no period. «Export» saves the lines on screen as CSV.
-import { DataTable, type DataTableColumn, EmptyState, StatCard } from '@erplora/ui/components';
+// team as of today (`tip.payout.due`), with no period, and «Pay» on each person owed something (TIP-F12). «Export» saves
+// the lines on screen as CSV.
+import { DataTable, type DataTableAction, type DataTableColumn, EmptyState, StatCard } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
 import { AppPage, HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonSelect, IonSelectOption } from '@ionic/vue';
@@ -16,6 +17,7 @@ import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { saveCsv } from '../../../../base/frontend/lib/download';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
+import PayoutModal from '../components/PayoutModal.vue';
 import PeriodSelect from '../components/PeriodSelect.vue';
 import TipFigures from '../components/TipFigures.vue';
 import { usePeriod } from '../composables/usePeriod';
@@ -90,6 +92,19 @@ const rows = computed<Row[]>(() => (owing.value ? dueLines.value : lines.value))
 const tableColumns = computed(() => (owing.value ? dueColumns.value : columns.value) as DataTableColumn<Row>[]);
 const cardTitle = (row: Row): string => ('owed' in row ? row.member_name : lineName(row, shown.value, t));
 
+const owedSomething = (row: Row): row is DueLine => 'owed' in row && row.pending > 0;
+const actions = computed<DataTableAction<Row>[]>(() =>
+  owing.value ? [{ id: 'pay', label: t('tip.payout.pay'), icon: 'ion:cash-outline', hidden: (row) => !owedSomething(row) }] : [],
+);
+const paying = shallowRef<DueLine | null>(null);
+const payOpen = shallowRef(false);
+
+function act({ row }: { actionId: string; row: Row }): void {
+  if (!owedSomething(row)) return;
+  paying.value = row;
+  payOpen.value = true;
+}
+
 const exporting = shallowRef(false);
 const canExport = computed(() => Boolean(onScreen.value.data.value && money.value) && !exporting.value);
 
@@ -161,6 +176,8 @@ async function exportCsv(): Promise<void> {
         :error="tableError"
         :labels="{ loading: $t('tip.report.loading'), loadError: $t('tip.report.loadError'), retry: $t('sale.live.retry') }"
         :columns="tableColumns"
+        :actions="actions"
+        @action="act"
         @retry="onScreen.refresh()"
       >
         <template #toolbar>
@@ -224,6 +241,10 @@ async function exportCsv(): Promise<void> {
           />
         </template>
       </DataTable>
+      <PayoutModal
+        v-model:open="payOpen"
+        :person="paying"
+      />
     </template>
   </AppPage>
 </template>

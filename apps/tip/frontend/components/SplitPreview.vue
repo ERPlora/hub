@@ -3,6 +3,8 @@
 // hub's business day) to begin with: the day's tips, declared cash and unassigned above, and a line per person with
 // their role, hours, tips, what they declared, contribute, receive and are left with. Nothing is saved. A day without
 // tips is the empty state, not a failure; with rules and Time clock off, the server's words take the lines' place.
+// An approved day (`tip.pool.get`, TIP-F11) shows what was fixed instead, and the day's strip above the lines says
+// whether it is approved and offers to approve or reopen it.
 import { DataTable, type DataTableColumn, DateField, EmptyState, InlineFeedback, StatCard, type StatCardTone } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
 import { computed, onMounted, shallowRef } from 'vue';
@@ -13,7 +15,9 @@ import { useLocale, useT } from '../../../sale/frontend/composables/useT';
 import { formatMoney } from '../../../sale/frontend/lib/format';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { hoursText } from '../lib/split';
+import type { PoolOut } from '../operations/pools';
 import type { PreviewLineOut, PreviewOut } from '../operations/split';
+import SplitDayBar from './SplitDayBar.vue';
 
 type Amount = 'tips' | 'declared' | 'gives' | 'receives' | 'total';
 type Figure = 'tips' | 'declared' | 'unassigned';
@@ -35,13 +39,27 @@ const picked = shallowRef('');
 const day = computed(() => picked.value || businessDay.today.value);
 
 const { data, status, error, refresh } = useLive('tip.policy.preview', () => ({ day: day.value }));
+const pool = useLive('tip.pool.get', () => ({ day: day.value }));
+/** The day picked, approved: what was fixed then, which no failure of the preview takes off the screen. */
+const fixed = computed<PoolOut | undefined>(() => (pool.data.value?.settled && pool.data.value.day === day.value ? pool.data.value : undefined));
 const blocked = computed(() => blockingError(error.value));
-const failedWith = (code: string) => status.value === 'error' && error.value?.code === code;
+const failedWith = (code: string) => !fixed.value && status.value === 'error' && error.value?.code === code;
 const noTips = computed(() => failedWith('tip.day_without_tips'));
 const attendanceOff = computed(() => failedWith('tip.attendance_off'));
-const tableError = computed(() => (status.value === 'error' && !noTips.value ? error.value?.message : undefined));
+const tableError = computed(() => {
+  if (pool.status.value === 'error') return pool.error.value?.message;
+  return !fixed.value && status.value === 'error' && !noTips.value ? error.value?.message : undefined;
+});
+/** The preview as the server last answered it; none while it fails. */
+const preview = computed<PreviewOut | undefined>(() => (status.value === 'error' ? undefined : data.value));
 /** What is on screen: nothing for a day without tips (the last day's figures stay in `data` until another comes). */
-const shown = computed<PreviewOut | undefined>(() => (noTips.value ? undefined : data.value));
+const shown = computed<PreviewOut | PoolOut | undefined>(() => fixed.value ?? (noTips.value ? undefined : data.value));
+const unshared = computed(() => !fixed.value && preview.value !== undefined && !preview.value.has_rules);
+
+function retry(): void {
+  refresh();
+  pool.refresh();
+}
 
 const cash = (cents: number): string => formatMoney(cents, locale.value, money.value);
 const amount = (key: Amount): DataTableColumn<PreviewLineOut> => ({
@@ -97,13 +115,18 @@ const figures = computed(() =>
       />
     </div>
     <InlineFeedback
-      v-if="shown && !shown.has_rules"
+      v-if="unshared"
       class="ion-margin-bottom"
       tone="info"
       data-testid="tip-split-preview-no-rules"
     >
       {{ $t('tip.split.noRules') }}
     </InlineFeedback>
+    <SplitDayBar
+      :day="day"
+      :pool="pool.data.value"
+      :preview="preview"
+    />
     <InlineFeedback
       v-if="attendanceOff"
       tone="warning"
@@ -123,11 +146,11 @@ const figures = computed(() =>
       card-title-column="member_name"
       :card-icon="() => 'person-outline'"
       :entity-label="{ one: $t('tip.split.preview.entity.one'), many: $t('tip.split.preview.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="status === 'loading' && !fixed"
       :error="tableError"
       :labels="{ loading: $t('tip.split.preview.loading'), loadError: $t('tip.split.preview.loadError'), retry: $t('sale.live.retry') }"
       :columns="columns"
-      @retry="refresh()"
+      @retry="retry()"
     >
       <template #toolbar>
         <DateField

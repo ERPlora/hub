@@ -1,9 +1,13 @@
 """What the tips app's inputs refuse before any operation runs: a 422 by field."""
 
+import re
+
 import pydantic
 import pytest
+from django.utils import translation
 
 from apps.tip.schemas import SettingsPatchIn, TipAddIn, TipPatchIn
+from apps.tip.schemas.split import SAY_ROLE, RuleIn
 
 METHOD = "0190f0f0-0000-7000-8000-00000000000c"
 
@@ -60,3 +64,23 @@ def test_a_suggestion_s_amount_is_money_and_its_percentage_is_not():
     suggestion = SettingsPatchIn.model_json_schema()["$defs"]["Suggestion"]["properties"]
     assert suggestion["amount"]["anyOf"][0].get("money") is True
     assert "money" not in suggestion["percent"]["anyOf"][0]
+
+
+@pytest.mark.parametrize(
+    "rule",
+    [
+        {"name": "Floor", "roles": [{"points": 1}]},
+        {"name": "Floor", "tip_outs": [{"to_role": "Kitchen", "percent": 2}]},
+        {"name": "Floor", "tip_outs": [{"from_role": "Waiter", "percent": 2}]},
+    ],
+)
+@pytest.mark.parametrize("language", ["en", "es"])
+def test_a_role_left_unchosen_is_asked_for_in_words_a_screen_can_follow(rule, language):
+    """Whoever is at the rule's window picks a role from a list: they cannot type its id."""
+    with translation.override(language), pytest.raises(pydantic.ValidationError) as refused:
+        RuleIn.model_validate(rule)
+    message = refused.value.errors()[0]["msg"]
+    assert "id" not in re.findall(r"\w+", message.casefold())
+    with translation.override("en"):
+        english = str(SAY_ROLE)
+    assert language == "en" or message != f"Value error, {english}"

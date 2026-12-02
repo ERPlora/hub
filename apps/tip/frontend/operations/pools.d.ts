@@ -19,8 +19,63 @@ export interface PendingOut {
   pending: number;
 }
 
+export interface PoolDayIn {
+  day: string;
+}
+
+export interface PoolShareOut {
+  member_id: string;
+  member_name: string;
+  role_name: string;
+  worked_seconds: number | null;
+  tips: number;
+  declared: number;
+  gives: number;
+  receives: number;
+  total: number;
+}
+
+export interface PoolOut {
+  id: string | null;
+  day: string;
+  settled: boolean;
+  settled_at: string | null;
+  settled_by: string;
+  /** Tips of that day are paid out already: it can be neither reopened nor approved. */
+  paid: boolean;
+  rows: PoolShareOut[];
+  tips: number;
+  declared: number;
+  unassigned: number;
+}
+
+export type PayoutWay = 'cash' | 'other';
+
+export interface PayoutIn {
+  member_id: string;
+  /** None: all that is pending. */
+  amount?: number | null;
+  way: PayoutWay;
+}
+
+export interface PayoutOut {
+  id: string;
+  member_id: string;
+  member_name: string;
+  amount: number;
+  way: PayoutWay;
+  session_id: string | null;
+  pending: number;
+  created_at: string;
+  created_by: string;
+}
+
 declare module '@erplora/ui/sdk' {
   interface Operations {
     'tip.payout.due': { input: PendingIn; output: PendingOut };
+    'tip.payout.add': { input: PayoutIn; output: PayoutOut };
+    'tip.pool.get': { input: PoolDayIn; output: PoolOut };
+    'tip.pool.settle': { input: PoolDayIn; output: PoolOut };
+    'tip.pool.reopen': { input: PoolDayIn; output: PoolOut };
   }
 }
