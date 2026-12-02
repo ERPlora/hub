@@ -284,7 +284,7 @@ def test_a_menu_line_says_its_menu_and_its_dishes(product, order):
         {"order_id": str(order.id), "combo_id": str(menu.id), "choices": [{"option_id": str(choice.id)}]},
     )
     assert said["combo_id"] == "Menu of the day"
-    assert said["choices"] == [{"option_id": "Lentils"}]
+    assert said["choices"] == ["Lentils"]
 
 
 @HUB_DB
@@ -471,4 +471,4 @@ def test_the_lines_of_a_sale_are_said_by_their_product_and_who_serves_it(shampoo
     bea = setup("staff.member.create", {"first_name": "Bea", "last_name": "Ruiz"})
     lines = [{"product_id": str(shampoo.id), "staff_id": str(bea.id), "quantity": "2"}]
     said = fields_of("sale.sale.complete", {"idempotency_key": KEY, "lines": lines})["lines"]
-    assert (said["value"], said.get(NAMED)) == ([{"product_id": "Shampoo", "staff_id": "Bea Ruiz", "quantity": "2"}], True)
+    assert (said["value"], said.get(NAMED)) == (["Shampoo · Bea Ruiz · 2"], True)
