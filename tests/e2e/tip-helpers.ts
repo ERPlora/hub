@@ -122,7 +122,7 @@ export async function checkServedByTheEmployee(browser: Browser, run: string, sk
 /** What `checkServedByTheEmployee` and the spec made since it began, gone — tips, declarations, payouts, the working
  *  day, sales and products — and the drawer and the apps back as they were. */
 export async function servedCheckGone(browser: Browser, served: ServedCheck): Promise<void> {
-  const { bea, started } = served;
+  const { bea, started, turnedOn } = served;
   psql(`delete from tip_declaration where member_id = '${bea.id}' and created_at >= '${started}'`);
   psql(`delete from tip_payout where member_id = '${bea.id}' and created_at >= '${started}'`);
   psql(`delete from tip_tip where created_at >= '${started}'`);
@@ -132,7 +132,7 @@ export async function servedCheckGone(browser: Browser, served: ServedCheck): Pr
   cleanInventory();
   restoreDrawer();
   const { context } = await ownerPage(browser, '/sale/pos');
-  await turnOffTurnedOn(context, A, served.turnedOn);
+  await turnOffTurnedOn(context, A, turnedOn);
   await context.close();
 }
 
