@@ -1,5 +1,5 @@
 // flow: TIP-F08, TIP-F09, TIP-F10 — a waiter and a cook clock in and the waiter's table leaves a tip by card. On Tips →
-// Distribution the owner creates the floor pool (waiter 1 point, kitchen 0.5, by clocked hours) with a tip-out of 2% of
+// Tip pooling the owner creates the floor pool (waiter 1 point, kitchen 0.5, by clocked hours) with a tip-out of 2% of
 // the waiter's sales to the kitchen, changes the kitchen's points and deletes a spare rule, asking first. In «Preview»
 // today's split shows each one's line as the server works it out and follows a new tip by itself; a day with no tips
 // says so. Seen at a phone, an Android tablet and a desk. What this file makes is deleted after it, and the drawer and
@@ -48,6 +48,12 @@ const rules = async (context: BrowserContext): Promise<Rule[]> =>
 const preview = async (context: BrowserContext): Promise<Preview> => (await api<Preview>(context, A, 'GET', '/tip/policy/preview')).data;
 /** An amount in cents as the screen writes it, in either language («12.50» or «12,50»). */
 const money = (cents: number): RegExp => new RegExp(`${Math.trunc(cents / 100)}[.,]${String(cents % 100).padStart(2, '0')}`);
+
+/** The pixels between the bottom of the part `above` and the top of the part `below` of the rule's window. */
+async function gapBetween(page: Page, above: string, below: string): Promise<number> {
+  const [upper, lower] = await Promise.all([above, below].map((part) => page.locator(part).boundingBox()));
+  return lower!.y - (upper!.y + upper!.height);
+}
 
 async function captureForm(page: Page, name: string): Promise<void> {
   for (const size of THREE_SIZES) {
@@ -112,6 +118,9 @@ test('TIP-F08, TIP-F09: the owner creates the floor pool with its tip-out, chang
   await pickSelect(page, page.locator('[data-testid=tip-rule-form-from-0]'), `${TAG} Waiter`);
   await pickSelect(page, page.locator('[data-testid=tip-rule-form-to-0]'), `${TAG} Kitchen`);
   await page.locator('[data-testid=tip-rule-form-percent-0] input').fill('2');
+  // Each part of the window stands apart from the one above it.
+  expect(await gapBetween(page, '[data-testid=tip-rule-form-name]', 'fieldset:has([data-testid=tip-rule-form-split-hours])')).toBeGreaterThanOrEqual(12);
+  expect(await gapBetween(page, 'fieldset[name=roles]', 'fieldset[name=tip_outs]')).toBeGreaterThanOrEqual(12);
   await captureForm(page, 'tip-split-rule-form');
   await page.locator('[data-testid=tip-rule-form-submit]').click();
   await expect(page.locator('[data-testid=tip-rule-form-name]')).toBeHidden();

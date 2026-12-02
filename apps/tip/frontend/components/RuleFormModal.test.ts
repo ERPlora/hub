@@ -157,6 +157,18 @@ describe('RuleFormModal: what the server refuses', () => {
     expect(s.wrapper.emitted('update:open')).toBeUndefined();
   });
 
+  it('opened again, no longer says what the server refused the last time', async () => {
+    const s = await setup();
+    s.answer(409, { error: { code: 'tip.rule_name_taken', message: 'There is already a rule with that name.' } });
+    await s.type('name', 'Bar');
+    await s.submit();
+    expect(s.inDoc('tip-rule-form-error')).not.toBeNull();
+    await s.wrapper.setProps({ open: false });
+    await s.wrapper.setProps({ open: true });
+    await flush();
+    expect(s.inDoc('tip-rule-form-error')).toBeNull();
+  });
+
   it('a figure of a line is said under its field, and a list’s reason under its list', async () => {
     const s = await setup(FLOOR);
     s.answer(422, {

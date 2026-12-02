@@ -1,4 +1,4 @@
-// Distribution → «Preview» (TIP-F10): a day's split under the rules of now (`tip.policy.preview`), today to begin with:
+// Tip pooling → «Preview» (TIP-F10): a day's split under the rules of now (`tip.policy.preview`), today to begin with:
 // the day's tips, declared cash and unassigned above, and a line per person with their role, hours, tips, what they
 // declared, contribute, receive and are left with. A day without tips is an empty state, not a failure; Time clock off
 // is said with the server's words. Every state: loading, empty, error, reconnecting, the app off, no permission.
@@ -129,6 +129,7 @@ describe('SplitPreview: a day’s split', () => {
     await s.fail('tip.attendance_off');
     expect(s.find('tip-split-preview-attendance-off').text()).toContain('msg tip.attendance_off');
     expect(s.table().exists()).toBe(false);
+    expect(s.figures()).toEqual([]);
   });
 
   it('while the stream reconnects keeps the lines and says «Reconnecting…»', async () => {

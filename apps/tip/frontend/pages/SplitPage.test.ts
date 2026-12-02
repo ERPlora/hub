@@ -1,4 +1,4 @@
-// Tips → Distribution (TIP-F08 to TIP-F10; WORKBOOK «Pantallas · Reparto»): under «Tips», among the sections of whoever
+// Tips → Tip pooling (TIP-F08 to TIP-F10; WORKBOOK «Pantallas · Reparto»): under «Tips», among the sections of whoever
 // manages them, «Rules» to begin with and «Preview» a tap away.
 import { AppPage } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';

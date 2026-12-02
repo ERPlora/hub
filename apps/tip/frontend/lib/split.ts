@@ -1,4 +1,4 @@
-// What the Distribution screen says of a rule and of a person's day, and the rule's window as a draft: figures as the
+// What the Tip pooling screen says of a rule and of a person's day, and the rule's window as a draft: figures as the
 // page writes decimals («0,5» in Spanish), sent back with a decimal point; the server judges what was written.
 import { decimalMark } from '@erplora/ui/components';
 

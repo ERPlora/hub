@@ -1,4 +1,4 @@
-// Distribution → «Rules» (TIP-F08, TIP-F09): the live rules of the split (`tip.policy.get`), a row (a card on a phone)
+// Tip pooling → «Rules» (TIP-F08, TIP-F09): the live rules of the split (`tip.policy.get`), a row (a card on a phone)
 // per rule with how it is shared, its pool and its tip-outs; «+» and «Edit» open the rule's window, «Delete» asks first.
 // Every state: loading, empty, error, reconnecting, the app off and a session without the permission.
 import { DataTable, EmptyState } from '@erplora/ui/components';

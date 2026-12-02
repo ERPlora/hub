@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Tips → Distribution (TIP-F08 to TIP-F10; WORKBOOK «Pantallas · Reparto»): «Rules», how the day's tips are shared, and
+// Tips → Tip pooling (TIP-F08 to TIP-F10; WORKBOOK «Pantallas · Reparto»): «Rules», how the day's tips are shared, and
 // «Preview», what each person would get on a day under them.
 import { AppPage } from '@erplora/ui/shell';
 import { IonLabel, IonSegment, IonSegmentButton } from '@ionic/vue';

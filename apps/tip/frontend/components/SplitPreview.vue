@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Distribution → «Preview» (TIP-F10): a day's split under the rules of now, live (`tip.policy.preview`), today (the
+// Tip pooling → «Preview» (TIP-F10): a day's split under the rules of now, live (`tip.policy.preview`), today (the
 // hub's business day) to begin with: the day's tips, declared cash and unassigned above, and a line per person with
 // their role, hours, tips, what they declared, contribute, receive and are left with. Nothing is saved. A day without
 // tips is the empty state, not a failure; with rules and Time clock off, the server's words take the lines' place.

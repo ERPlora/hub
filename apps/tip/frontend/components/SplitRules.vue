@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Distribution → «Rules» (TIP-F08, TIP-F09): the live rules of the split, a row per rule (a card on a phone) with how
+// Tip pooling → «Rules» (TIP-F08, TIP-F09): the live rules of the split, a row per rule (a card on a phone) with how
 // it is shared, its pool and its tip-outs. «+» and «Edit» open the rule's window; «Delete» asks first, and what the
 // server refuses is said above the list.
 import { DataTable, type DataTableAction, type DataTableColumn, EmptyState, useConfirm } from '@erplora/ui/components';

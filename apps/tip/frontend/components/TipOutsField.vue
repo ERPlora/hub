@@ -47,7 +47,7 @@ const invalid = (text: string | undefined) => ({ 'ion-invalid': !!text, 'ion-tou
   <FieldGroup
     ref="tipOutsGroup"
     name="tip_outs"
-    class="settings-card__field ion-margin-top"
+    class="settings-card__field"
   >
     <legend class="settings-card__label">
       {{ $t('tip.split.form.tipOuts') }}

@@ -1,4 +1,4 @@
-// The tips app's `routes.ts`: the list of tips, the distribution, the report, the settings and my tips → their pages, behind a session, and nothing else
+// The tips app's `routes.ts`: the list of tips, the tip pooling, the report, the settings and my tips → their pages, behind a session, and nothing else
 // (main.ts reads the default export; menu, permissions and active apps come from the server).
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -24,7 +24,7 @@ async function load(r: RouteRecordRaw): Promise<RouteComponent> {
 }
 
 describe('tips routes.ts', () => {
-  it('maps the tips, the distribution, the report, the settings and my tips, behind a session', () => {
+  it('maps the tips, the tip pooling, the report, the settings and my tips, behind a session', () => {
     expect(routes.map((r) => [r.path, r.meta?.auth])).toEqual([
       ['/tip/tips', true],
       ['/tip/split', true],

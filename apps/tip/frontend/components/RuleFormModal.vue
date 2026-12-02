@@ -107,22 +107,25 @@ const canDismiss = useUnsavedFormOnOpen('tip-rule-form', () => JSON.stringify(dr
         :class="invalid(fieldErrors.name)"
         @ion-input="set('name', String($event.detail.value ?? ''))"
       />
-      <FieldGroup class="settings-card__field ion-margin-top">
-        <legend class="settings-card__label">
-          {{ $t('tip.split.form.splitBy') }}
-        </legend>
-        <ChoiceGroup :label="$t('tip.split.form.splitBy')">
-          <ChoiceButton
-            v-for="way in SPLITS"
-            :key="way"
-            :pressed="draft.splitBy === way"
-            :data-testid="`tip-rule-form-split-${way}`"
-            @click="set('splitBy', way)"
-          >
-            {{ $t(`tip.split.rules.splitBy.${way}`) }}
-          </ChoiceButton>
-        </ChoiceGroup>
-      </FieldGroup>
+      <!-- The gap goes on a box around each group: a FieldGroup keeps no margin of its own. -->
+      <div class="ion-margin-top">
+        <FieldGroup class="settings-card__field">
+          <legend class="settings-card__label">
+            {{ $t('tip.split.form.splitBy') }}
+          </legend>
+          <ChoiceGroup :label="$t('tip.split.form.splitBy')">
+            <ChoiceButton
+              v-for="way in SPLITS"
+              :key="way"
+              :pressed="draft.splitBy === way"
+              :data-testid="`tip-rule-form-split-${way}`"
+              @click="set('splitBy', way)"
+            >
+              {{ $t(`tip.split.rules.splitBy.${way}`) }}
+            </ChoiceButton>
+          </ChoiceGroup>
+        </FieldGroup>
+      </div>
       <InlineFeedback
         v-if="noRoles"
         tone="warning"
@@ -231,12 +234,14 @@ const canDismiss = useUnsavedFormOnOpen('tip-rule-form', () => JSON.stringify(dr
           </ion-button>
         </div>
       </FieldGroup>
-      <TipOutsField
-        :lines="draft.tipOuts"
-        :options="options"
-        :errors="fieldErrors"
-        @update:lines="set('tipOuts', $event)"
-      />
+      <div class="ion-margin-top">
+        <TipOutsField
+          :lines="draft.tipOuts"
+          :options="options"
+          :errors="fieldErrors"
+          @update:lines="set('tipOuts', $event)"
+        />
+      </div>
     </template>
   </FormModal>
 </template>
