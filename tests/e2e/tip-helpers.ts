@@ -1,16 +1,17 @@
 // Tips asking for a tip at the till's charge for a spec, and given back after it as the spec found them; the Charge
 // sheet opened with its «Tip» row, what the specs read back of it, and its captures at the three sizes. And what the
-// specs of the team's tips start from: a check the employee served, and her own page.
+// specs of the team's tips start from: a check the employee served, and her own page. And the specs of the split: Tip
+// pooling opened, and what they made gone after them.
 import { type Browser, type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
 
 import { forgetSessions } from './cash-session-helpers';
-import { A, api, capture, EMPLOYEE, horizontalOverflow, login, psql, saveSessionForTheSweep, turnOffTurnedOn, turnOnMissing } from './helpers';
+import { A, api, capture, EMPLOYEE, horizontalOverflow, login, psql, saveSessionForTheSweep, shown, turnOffTurnedOn, turnOnMissing } from './helpers';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { openCharge } from './sale-charge-helpers';
 import { addToTill, chargeByApi, cleanSales, drawerOff, restoreDrawer } from './sale-helpers';
 import { THREE_SIZES } from './screen';
 import { ownerPage } from './service-helpers';
-import { recordOf } from './staff-helpers';
+import { recordOf, staffCleanUp } from './staff-helpers';
 
 export interface TipSettings {
   enabled: boolean;
@@ -152,4 +153,48 @@ export async function asTheEmployee(browser: Browser, path: string, look: (page:
   } finally {
     await context.close();
   }
+}
+
+/** Tips → Tip pooling at a desk, the owner signed in, on its `view`: what is on screen. */
+export async function openTipPooling(page: Page, view: 'rules' | 'preview' = 'rules'): Promise<Locator> {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await login(page, A, '/tip/split');
+  const screen = shown(page);
+  if (view === 'preview') await screen.locator('[data-testid=tip-split-view-preview]').click();
+  return screen;
+}
+
+/** What a spec of the split made since it `started`: its members' payouts and working days, the days approved, the
+ *  tips, the rules and the team named `tag…`, sales and products. */
+export interface SplitSpec {
+  tag: string;
+  started: string;
+  members: string[];
+  turnedOn: string[];
+}
+
+/** All a spec of the split made, gone, and the drawer and the apps back as it found them. */
+export async function splitSpecGone(browser: Browser, spec: SplitSpec): Promise<void> {
+  const named = `select id from tip_rule where name like '${spec.tag}%'`;
+  const members = spec.members.map((id) => `'${id}'`).join(', ');
+  psql(
+    [
+      `delete from tip_payout where member_id in (${members}) and created_at >= '${spec.started}'`,
+      `delete from tip_poolshare where pool_id in (select id from tip_pool where created_at >= '${spec.started}')`,
+      `delete from tip_pool where created_at >= '${spec.started}'`,
+      `delete from tip_tip where created_at >= '${spec.started}'`,
+      `delete from tip_ruletipout where rule_id in (${named})`,
+      `delete from tip_rulerole where rule_id in (${named})`,
+      `delete from tip_rule where name like '${spec.tag}%'`,
+      `delete from attendance_break where record_id in (select id from attendance_record where member_id in (${members}))`,
+      `delete from attendance_record where member_id in (${members})`,
+    ].join('; '),
+  );
+  cleanSales();
+  cleanInventory();
+  staffCleanUp(spec.tag);
+  restoreDrawer();
+  const { context } = await ownerPage(browser, '/sale/pos');
+  await turnOffTurnedOn(context, A, spec.turnedOn);
+  await context.close();
 }

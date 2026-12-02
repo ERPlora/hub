@@ -7,14 +7,13 @@
 import { type BrowserContext, expect, test } from '@playwright/test';
 
 import { localDay } from './date-time-fields';
-import { A, api, login, psql, saveSessionForTheSweep, shown, turnOffTurnedOn, turnOnMissing } from './helpers';
-import { cleanInventory, createProduct } from './inventory-helpers';
-import { chargeByApi, cleanSales, drawerOff, restoreDrawer, stamp } from './sale-helpers';
+import { A, api, login, saveSessionForTheSweep, shown, turnOnMissing } from './helpers';
+import { createProduct } from './inventory-helpers';
+import { chargeByApi, drawerOff, stamp } from './sale-helpers';
 import { capturedAtEachSize } from './screen';
 import { offersRowAction, ownerPage, rowAction } from './service-helpers';
-import { staffCleanUp } from './staff-helpers';
 import { pickSelect } from './tax-helpers';
-import { lookedAtEachSize, posted } from './tip-helpers';
+import { lookedAtEachSize, openTipPooling, posted, splitSpecGone } from './tip-helpers';
 
 const RUN = stamp();
 const TAG = `E2E Approve ${RUN}`;
@@ -68,35 +67,11 @@ test.beforeAll(async ({ browser }) => {
   await context.close();
 });
 
-test.afterAll(async ({ browser }) => {
-  const named = `select id from tip_rule where name like '${TAG}%'`;
-  psql(
-    [
-      `delete from tip_payout where member_id in ('${ana}', '${carl}') and created_at >= '${started}'`,
-      `delete from tip_poolshare where pool_id in (select id from tip_pool where day = '${today}' and created_at >= '${started}')`,
-      `delete from tip_pool where day = '${today}' and created_at >= '${started}'`,
-      `delete from tip_tip where created_at >= '${started}'`,
-      `delete from tip_rulerole where rule_id in (${named})`,
-      `delete from tip_rule where name like '${TAG}%'`,
-      `delete from attendance_break where record_id in (select id from attendance_record where member_id in ('${ana}', '${carl}'))`,
-      `delete from attendance_record where member_id in ('${ana}', '${carl}')`,
-    ].join('; '),
-  );
-  cleanSales();
-  cleanInventory();
-  staffCleanUp(TAG);
-  restoreDrawer();
-  const { context } = await ownerPage(browser, '/sale/pos');
-  await turnOffTurnedOn(context, A, turnedOn);
-  await context.close();
-});
+test.afterAll(({ browser }) => splitSpecGone(browser, { tag: TAG, started, members: [ana, carl], turnedOn }));
 
 test('TIP-F11: today is approved once its working days are closed, reopened and approved again', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await login(page, A, '/tip/split');
+  const screen = await openTipPooling(page, 'preview');
   await saveSessionForTheSweep(page.context());
-  const screen = shown(page);
-  await screen.locator('[data-testid=tip-split-view-preview]').click();
   const strip = screen.locator('[data-testid=tip-split-day]');
   const approve = strip.locator('[data-testid=tip-split-day-approve]');
   const reopen = strip.locator('[data-testid=tip-split-day-reopen]');
@@ -152,9 +127,7 @@ test('TIP-F12: the owner pays the cook his share another way from «To pay», an
   await expect.poll(async () => dueOf(page.context(), carl)).toMatchObject({ paid: 200, pending: 0 });
   await expect.poll(async () => offersRowAction(page, 'tip-report', carl, 'pay')).toBe(false);
 
-  await page.goto(`${A}/tip/split`);
-  await shown(page).locator('[data-testid=tip-split-view-preview]').click();
-  const strip = shown(page).locator('[data-testid=tip-split-day]');
+  const strip = (await openTipPooling(page, 'preview')).locator('[data-testid=tip-split-day]');
   await expect(strip).toContainText(/That day already has tips paid out\.|Ese día ya tiene propinas pagadas\./);
   await expect(strip.locator('[data-testid=tip-split-day-reopen]')).toHaveCount(0);
   await capturedAtEachSize(page, 'tip-split-day-paid', 'tip-split-day');

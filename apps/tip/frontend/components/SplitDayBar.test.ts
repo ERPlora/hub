@@ -6,17 +6,14 @@ import { toastSuccess } from '@erplora/ui/shell';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { flush } from '../../../../base/frontend/__tests__/mount-in-shell';
+import { confirm } from '../__tests__/confirm-spy';
 import { MANAGER, mountTip } from '../__tests__/mount-tip';
 import type { PoolOut } from '../operations/pools';
 import type { PreviewOut } from '../operations/split';
 import SplitDayBar from './SplitDayBar.vue';
 
-const mocks = vi.hoisted(() => ({ confirm: vi.fn() }));
-vi.mock('@erplora/ui/components', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@erplora/ui/components')>()),
-  useConfirm: () => ({ confirm: mocks.confirm }),
-}));
-beforeEach(() => mocks.confirm.mockReset());
+vi.mock('@erplora/ui/components', async (original) => (await import('../__tests__/confirm-spy')).componentsConfirming(original));
+beforeEach(() => confirm.mockReset());
 
 const DAY = '2026-11-25';
 const PREVIEW: PreviewOut = { day: DAY, has_rules: true, open_shifts: false, rows: [], tips: 4200, declared: 500, unassigned: 0 };
@@ -70,11 +67,11 @@ describe('SplitDayBar: a day not approved', () => {
     const approve = s.button('approve');
     expect([approve.text(), approve.attributes('aria-label'), approve.attributes('title')]).toEqual(['', 'Approve', 'Approve']);
     expect(s.button('reopen').exists()).toBe(false);
-    mocks.confirm.mockResolvedValue(true);
+    confirm.mockResolvedValue(true);
     s.answer(200, SETTLED);
     await approve.trigger('click');
     await flush();
-    expect(mocks.confirm).toHaveBeenCalledWith(
+    expect(confirm).toHaveBeenCalledWith(
       expect.objectContaining({ title: "Approve this day's distribution?", confirmLabel: 'Approve', tone: 'primary' }),
     );
     expect(s.commands()).toEqual([{ method: 'POST', path: '/api/tip/pool/settle', query: {}, body: { day: DAY } }]);
@@ -83,7 +80,7 @@ describe('SplitDayBar: a day not approved', () => {
 
   it('not confirmed, approves nothing', async () => {
     const s = await setup({ pool: OPEN, preview: PREVIEW });
-    mocks.confirm.mockResolvedValue(false);
+    confirm.mockResolvedValue(false);
     await s.button('approve').trigger('click');
     await flush();
     expect(s.commands()).toEqual([]);
@@ -91,7 +88,7 @@ describe('SplitDayBar: a day not approved', () => {
 
   it('what the server refuses shows in the strip, until another day is picked', async () => {
     const s = await setup({ pool: OPEN, preview: PREVIEW });
-    mocks.confirm.mockResolvedValue(true);
+    confirm.mockResolvedValue(true);
     s.answer(409, { error: { code: 'tip.day_settled', message: 'That day is already distributed.' } });
     await s.button('approve').trigger('click');
     await flush();
@@ -128,7 +125,7 @@ describe('SplitDayBar: an approved day', () => {
     s.answer(200, OPEN);
     await reopen.trigger('click');
     await flush();
-    expect(mocks.confirm).not.toHaveBeenCalled();
+    expect(confirm).not.toHaveBeenCalled();
     expect(s.commands()).toEqual([{ method: 'POST', path: '/api/tip/pool/reopen', query: {}, body: { day: DAY } }]);
     expect(toastSuccess).toHaveBeenCalledWith('Distribution reopened.');
   });
