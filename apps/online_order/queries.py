@@ -9,7 +9,8 @@ The orders waiting for the staff are this app's own; their tables are read from 
 The page's reads (``online_order.public``, the one permission base's public door holds) name the table by its code and
 read the other apps with ``menu_reader(ctx)``: the same context able to read the table and the menu, and nothing that
 changes anything. A code that is no table's (regenerated, of a deleted table) is refused alike, saying nothing of the
-business. The orders a phone sent are read by their ids, and only those of the code's table.
+business. The orders a phone sent are read by their ids, and only those of the code's table. Without a code, the same
+reads are those of the page to order ahead for pickup: the menu with no table, and only the orders for pickup.
 
 Whether the business is open is Schedules' own answer, read with ``schedule.view`` added: nobody of the staff, nor the
 visitor, needs a right in Schedules to know whether a table may order.
@@ -58,10 +59,13 @@ QR_NOT_ACTIVE_CODE = "online_order.qr_not_active"
 NOT_ON_MENU = _("This dish is not on the menu.")
 ORDER_NOT_FOUND = _("This order does not exist.")
 DELETED_TABLE = _("Deleted table")
+DELETED_CUSTOMER = _("Deleted customer")
 #: The most menus a page of ``combo.combo.for_sale`` gives.
 COMBO_PAGE = 50
 #: What reading the business's hours adds: Schedules' read.
 HOURS_READS = frozenset({"schedule.view"})
+#: What naming who ordered for pickup adds: reading their card in Customers.
+CUSTOMER_READS = frozenset({"customer.view"})
 
 
 def page_url(ctx: OperationContext, code: str) -> str:
@@ -235,13 +239,14 @@ def _combos(reader: OperationContext) -> list[dict]:
 )
 def public_menu(ctx: OperationContext, data: PublicCodeIn) -> dict:
     reader = menu_reader(ctx)
-    table = table_of(reader, data.code)
+    table = table_of(reader, data.code) if data.code else None
     shown = every_row(reader, "inventory.product.list_for_sale", show_on_website=True)
     return {
         "business_name": business_name(ctx.scope),
-        "table_number": table.number,
-        "zone_name": table.zone_name,
-        "ordering_open": ordering_open(ctx),
+        "table_number": table.number if table else None,
+        "zone_name": table.zone_name if table else None,
+        # For pickup, the pickup time is what has to be within the hours.
+        "ordering_open": ordering_open(ctx) if table else True,
         "groups": [{"name": name, "items": items} for _id, name, items in product_groups(reader, shown, _dish)],
         "combos": _combos(reader),
     }
@@ -257,7 +262,8 @@ def public_menu(ctx: OperationContext, data: PublicCodeIn) -> dict:
 )
 def public_options(ctx: OperationContext, data: PublicOptionsIn) -> dict:
     reader = menu_reader(ctx)
-    table_of(reader, data.code)
+    if data.code:
+        table_of(reader, data.code)
     shown = every_row(reader, "inventory.product.list_for_sale", show_on_website=True)
     if not any(row.id == data.product_id for row in shown):
         raise NotFound(str(NOT_ON_MENU), code="online_order.not_on_menu")
@@ -300,8 +306,11 @@ def _waiting_line(line) -> dict:
     ai=INTERNAL,
 )
 def public_orders(ctx: OperationContext, data: PublicOrdersIn) -> dict:
-    table = table_of(menu_reader(ctx), data.code)
-    sent = Order.objects.filter(table_id=table.id, pk__in=data.ids).prefetch_related("lines")
+    if data.code:
+        own = Order.objects.filter(table_id=table_of(menu_reader(ctx), data.code).id)
+    else:
+        own = Order.objects.filter(channel=Order.Channel.TAKEAWAY)
+    sent = own.filter(pk__in=data.ids).prefetch_related("lines")
     return {
         "orders": [
             {
@@ -310,6 +319,7 @@ def public_orders(ctx: OperationContext, data: PublicOrdersIn) -> dict:
                 "lines": [_waiting_line(line) for line in order.lines.all()],
                 "total": order.total,
                 "created_at": order.created_at,
+                "pickup_at": order.pickup_at,
             }
             for order in sent.order_by("-created_at", "-id")
         ]
@@ -327,13 +337,29 @@ def _tables(ctx: OperationContext, table_ids: set) -> dict:
     return found
 
 
-def _waiting_row(order: Order, table) -> dict:
+def _cards(ctx: OperationContext, customer_ids: set) -> dict:
+    """The cards of ``customer_ids`` as Customers answers them, by id; a deleted one is left out."""
+    reader = replace(ctx, permissions=ctx.permissions | CUSTOMER_READS)
+    found = {}
+    for customer_id in customer_ids - {None}:
+        try:
+            found[customer_id] = call(reader, "customer.customer.detail", {"id": customer_id})
+        except NotFound:
+            continue
+    return found
+
+
+def _waiting_row(order: Order, table, card=None) -> dict:
     return {
         "id": order.id,
+        "channel": order.channel,
         "table_id": order.table_id,
         "table": table.label if table else None,
         "number": table.number if table else None,
         "zone_name": table.zone_name if table else None,
+        "customer_name": card.name if card else None,
+        "customer_phone": (card.phone or None) if card else None,
+        "pickup_at": order.pickup_at,
         "lines": [_waiting_line(line) for line in order.lines.all()],
         "total": order.total,
         "created_at": order.created_at,
@@ -372,9 +398,10 @@ def waiting_orders():
 def list_orders(ctx: OperationContext, params: OrderListIn) -> dict:
     waiting = waiting_orders()
     page = list(waiting.prefetch_related("lines")[params.offset : params.offset + params.limit])
-    tables = _tables(ctx, {order.table_id for order in page})
+    tables = _tables(ctx, {order.table_id for order in page} - {None})
+    cards = _cards(ctx, {order.customer_id for order in page})
     return {
-        "rows": [_waiting_row(order, tables.get(order.table_id)) for order in page],
+        "rows": [_waiting_row(order, tables.get(order.table_id), cards.get(order.customer_id)) for order in page],
         "total": waiting.count(),
         "limit": params.limit,
         "offset": params.offset,
@@ -408,5 +435,13 @@ def get_order(ctx: OperationContext, data: OrderRefIn) -> dict:
     order = Order.objects.prefetch_related("lines").filter(pk=data.id).first()
     if order is None:
         raise NotFound(str(ORDER_NOT_FOUND), code="online_order.order_not_found")
-    table = _tables(ctx, {order.table_id}).get(order.table_id)
-    return {**_waiting_row(order, table), "label": table.label if table else str(DELETED_TABLE), "status": order.status}
+    table = _tables(ctx, {order.table_id} - {None}).get(order.table_id)
+    card = _cards(ctx, {order.customer_id}).get(order.customer_id)
+    return {**_waiting_row(order, table, card), "label": _label(order, table, card), "status": order.status}
+
+
+def _label(order: Order, table, card) -> str:
+    """The order as the staff names it: its table, or who ordered it for pickup."""
+    if order.channel == Order.Channel.TAKEAWAY:
+        return card.name if card else str(DELETED_CUSTOMER)
+    return table.label if table else str(DELETED_TABLE)

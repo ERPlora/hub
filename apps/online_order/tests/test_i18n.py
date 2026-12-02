@@ -5,7 +5,7 @@ from pathlib import Path
 from django.apps import apps
 from django.utils import translation
 
-from apps.online_order import queries, services
+from apps.online_order import pickup, queries, services
 from apps.online_order.models import Order, OrderLine, Settings, TableCode
 from base.tests.po import compiled_differences, config_texts, missing_from_catalogue, model_texts, untranslated
 
@@ -22,8 +22,12 @@ def visible_texts() -> set[str]:
         services.NOT_ON_MENU,
         services.DECIDED,
         services.CLOSED,
+        services.PICKUP_NOT_ACCEPTABLE,
+        pickup.PICKUP_PAST,
+        pickup.PICKUP_CLOSED,
         queries.ORDER_NOT_FOUND,
         queries.DELETED_TABLE,
+        queries.DELETED_CUSTOMER,
     ]
     with translation.override("en"):
         return {str(text) for text in lazies}

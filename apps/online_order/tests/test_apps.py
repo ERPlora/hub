@@ -23,14 +23,14 @@ def online_order():
     return apps.get_app_config("online_order")
 
 
-def test_online_order_is_a_restaurant_module_that_requires_tables_inventory_sales_and_schedules():
+def test_online_order_is_a_restaurant_module_that_requires_tables_customers_inventory_sales_and_schedules():
     config = online_order()
     assert isinstance(config, LiveAppConfig)
     assert (config.name, config.label, config.kind) == ("apps.online_order", "online_order", "app")
     assert config in module_configs()
-    # It reads Tables' operations and the menu by Inventory's, puts an order into the table's check of Sales and asks
-    # Schedules whether the business is open.
-    assert config.requires == ["table", "inventory", "sale", "schedule"]
+    # It reads Tables' operations and the menu by Inventory's, puts an order into the table's check of Sales, asks
+    # Schedules whether the business is open and finds or creates in Customers who orders ahead for pickup.
+    assert config.requires == ["table", "customer", "inventory", "sale", "schedule"]
     assert config.category is Category.RESTAURANT
     # Never turned on by a template (a vertical lists only what every hub of it turns on).
     assert config.verticals == []

@@ -456,7 +456,7 @@ tarjeta pide la confirmación antes de hacerlo.
 | Aviso | Cuándo | Qué lleva |
 |---|---|---|
 | `online_order.qr_code.regenerated` | Se genera o se regenera el código de una mesa | La mesa (`table_id`); nunca el código |
-| `online_order.order.sent` | Llega el pedido de una mesa o un encargo para recoger | El pedido (`order_id`), la mesa (`table_id`; vacía en un encargo), para qué es (`channel`: `dine_in`, en la mesa, o `takeaway`, para recoger) y su total (`total`) |
+| `online_order.order.sent` | Llega el pedido de una mesa o un encargo para recoger | El pedido (`order_id`), la mesa (`table_id`; vacía en un encargo para recoger) y su total (`total`) |
 | `online_order.order.accepted` | Un pedido entra en la cuenta de su mesa, aceptado o porque la tenía abierta | El pedido (`order_id`), la mesa (`table_id`), la cuenta de Ventas (`sale_order_id`) y su total (`total`) |
 | `online_order.order.rejected` | Se rechaza un pedido | El pedido (`order_id`), la mesa (`table_id`; vacía en un encargo) y su total (`total`) |
 | `online_order.settings.updated` | Se guardan los ajustes | Los ajustes que cambiaron (`fields`) |

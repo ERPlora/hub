@@ -490,12 +490,12 @@ Regenerating is **high risk** for the assistant: the printed QR stops working an
 asks for confirmation before doing it.
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:62c8e7289e09 -->
+<!-- from WORKBOOK.md sha256:d8c5f3cac086 -->
 
 | Notice | When | What it carries |
 |---|---|---|
 | `online_order.qr_code.regenerated` | A table's code is generated or regenerated | The table (`table_id`); never the code |
-| `online_order.order.sent` | A table's order or a pickup order arrives | The order (`order_id`), the table (`table_id`; empty for a pickup order), what it is for (`channel`: `dine_in`, at the table, or `takeaway`, for pickup) and its total (`total`) |
+| `online_order.order.sent` | A table's order or a pickup order arrives | The order (`order_id`), the table (`table_id`; empty for a pickup order) and its total (`total`) |
 | `online_order.order.accepted` | An order goes into its table's check, accepted or because the check was open | The order (`order_id`), the table (`table_id`), the check of Sales (`sale_order_id`) and its total (`total`) |
 | `online_order.order.rejected` | An order is rejected | The order (`order_id`), the table (`table_id`; empty for a pickup order) and its total (`total`) |
 | `online_order.settings.updated` | The settings are saved | The settings that changed (`fields`) |
