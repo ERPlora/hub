@@ -38,7 +38,7 @@ Para qué: un servicio de mediodía normal, desde que se abre la caja hasta que 
 20. KITCHEN-F13 — se entregan.
 21. ONLINE_ORDER-F04 — en la mesa 7, aún sin cuenta, un cliente pide desde su móvil con el QR de la mesa dos cañas y unas croquetas.
 22. ONLINE_ORDER-F05, ONLINE_ORDER-F06, ONLINE_ORDER-F08 — en la tableta de la barra, el aviso «1 pedido por aceptar»: el empleado lo acepta, la mesa 7 se abre con él, con «Pedido online» en la cabecera de su cuenta, y la ronda sale en cocina «En sala», y en el móvil del cliente el pedido pasa solo de pendiente a aceptado; un segundo pedido de la mesa 7 entra solo en su cuenta y sale aceptado al momento.
-23. ONLINE_ORDER-F09 — en un móvil sin sesión, desde la dirección para recoger del negocio, un cliente encarga unas croquetas para recoger a las 14:30 con su nombre y su teléfono, y el encargo sale en Pedidos de la tableta de la barra «Para recoger a las 14:30» con su nombre y su teléfono, pendiente; una hora que ya ha pasado no se envía.
+23. ONLINE_ORDER-F09 — en un móvil sin sesión, desde la dirección para recoger del negocio, un cliente encarga unas croquetas para recoger a las 14:30 con su nombre y su teléfono, y el encargo sale en Pedidos de la tableta de la barra «Para recoger» con la hora, y el nombre y el teléfono del cliente, pendiente; una hora que ya ha pasado no se envía.
 24. TABLE-F28 — llega Lucía: su reserva se sienta en la mesa 8.
 25. SALE-F16 — la cuenta de la mesa 8, a nombre del camarero que la atiende, también al volver a ella desde el plano.
 26. TABLE-F33 — cuánto lleva cada mesa.

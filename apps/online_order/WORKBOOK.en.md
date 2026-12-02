@@ -97,9 +97,9 @@ Here wait the orders of the tables that did not have an open check yet and the p
 newest. From here you accept each one, and it goes into its table's check and on to the kitchen, or you reject it.
 
 #### Details
-<!-- from WORKBOOK.md sha256:66395a7ee08e -->
+<!-- from WORKBOOK.md sha256:ce412c5f3cb9 -->
 Menu **Online orders → Orders**, or the notice "2 orders to accept" of the notification centre, which leads
-here while any is left. List: Where ("Table 4 · Terrace"; "Deleted table" if it no longer exists; "Pickup at 13:30" for
+here while any is left. List: Where ("Table 4 · Terrace"; "Deleted table" if it no longer exists; "Pickup · Dec 2, 2026, 1:30 PM" for
 a pickup order), Customer (the name and phone of who ordered ahead; nothing for a table's), Order (each line with
 its quantity, what goes with it and its note: "2× Croquettes (Aioli) · 1× Menu of the day (Lentils, Hake)"), Total and
 Sent (the time), in table or cards view. Per row, **Accept** (the tick icon) and **Reject** (the cross one), which asks
@@ -393,13 +393,13 @@ Involved: ONLINE_ORDER-F03, ONLINE_ORDER-F04, ONLINE_ORDER-F10, ONLINE_ORDER-F11
 CUSTOMER-F01
 
 ### ONLINE_ORDER-F10 Accept or reject a pickup order
-<!-- from WORKBOOK.md sha256:897828f72fd1 -->
+<!-- from WORKBOOK.md sha256:34eceac783ee -->
 Status: partial — today the pickup order waits in Orders and is rejected; accepting it into a takeaway check of Sales is
 missing
 Actor: employee, manager, administrator or owner; the assistant, with the session of who speaks
 Screen: Orders
 Steps:
-1. The pickup order waits in **Orders** with "Pickup at 13:30", the customer's name and phone, what it asks for and its
+1. The pickup order waits in **Orders** with "Pickup · Dec 2, 2026, 1:30 PM", the customer's name and phone, what it asks for and its
    total; the notification centre counts it with the tables'. It always waits: "Accept orders automatically" is the
    tables'.
 2. Taps **Accept**: a takeaway check of Sales opens, with the source "Online order" and the card's customer, the lines go

@@ -95,7 +95,7 @@ al más nuevo. Desde aquí aceptas cada uno, y entra en la cuenta de su mesa y v
 
 #### Detalle
 Menú **Pedidos online → Pedidos**, o el aviso «2 pedidos por aceptar» del centro de avisos, que lleva aquí
-mientras quede alguno. Lista: Dónde («Mesa 4 · Terraza»; «Mesa borrada» si ya no existe; «Para recoger a las 13:30» en
+mientras quede alguno. Lista: Dónde («Mesa 4 · Terraza»; «Mesa borrada» si ya no existe; «Para recoger · 2 dic 2026, 13:30» en
 un encargo), Cliente (el nombre y el teléfono de quien encarga; nada en el de una mesa), Pedido (cada línea con su
 cantidad, lo que lleva y su nota: «2× Croquetas (Alioli) · 1× Menú del día (Lentejas, Merluza)»), Total y Llegó (la
 hora), en vista tabla o tarjetas. Por fila, **Aceptar** (el icono de la marca) y **Rechazar** (el de la equis), que pide
@@ -367,7 +367,7 @@ Estado: parcial — hoy el encargo espera en Pedidos y se rechaza; aceptarlo hac
 Actor: empleado, responsable, administrador o propietario; el asistente, con la sesión de quien habla
 Pantalla: Pedidos
 Pasos:
-1. El encargo espera en **Pedidos** con «Para recoger a las 13:30», el nombre y el teléfono del cliente, lo que pide y
+1. El encargo espera en **Pedidos** con «Para recoger · 2 dic 2026, 13:30», el nombre y el teléfono del cliente, lo que pide y
    su total; el centro de avisos lo cuenta con los de las mesas. Siempre espera: «Aceptar los pedidos automáticamente»
    es de las mesas.
 2. Pulsa **Aceptar**: se abre una cuenta de Ventas para llevar, con el origen «Pedido online» y el cliente de la ficha,

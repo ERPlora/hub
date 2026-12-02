@@ -97,7 +97,8 @@
     "orders": {
       "title": "Pedidos",
       "columns": {
-        "table": "Mesa",
+        "table": "Dónde",
+        "customer": "Cliente",
         "summary": "Pedido",
         "total": "Total",
         "createdAt": "Llegó"
@@ -122,12 +123,15 @@
         "title": "¿Rechazar el pedido de la mesa {number}?",
         "message": "No entra nada de él en la cuenta de la mesa ni en cocina.",
         "confirm": "Rechazar",
-        "titleDeletedTable": "¿Rechazar el pedido de una mesa borrada?"
+        "titleDeletedTable": "¿Rechazar el pedido de una mesa borrada?",
+        "titlePickup": "¿Rechazar el encargo de {name}?"
       },
       "accepted": "El pedido de la mesa {number} está en su cuenta y va a cocina.",
       "rejected": "Se ha rechazado el pedido de la mesa {number}.",
       "rejectedDeletedTable": "Se ha rechazado el pedido de una mesa borrada.",
-      "failed": "No se ha podido decidir el pedido."
+      "failed": "No se ha podido decidir el pedido.",
+      "pickupAt": "Para recoger · {time}",
+      "rejectedPickup": "Se ha rechazado el encargo de {name}."
     },
     "settings": {
       "title": "Ajustes",
@@ -143,6 +147,12 @@
       "save": "Guardar",
       "saved": "Ajustes guardados.",
       "saveError": "No se han podido guardar los ajustes"
+    },
+    "pickup": {
+      "title": "Para recoger",
+      "name": "Nombre",
+      "phone": "Teléfono",
+      "time": "Hora de recogida"
     }
   }
 }

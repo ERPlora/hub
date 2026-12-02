@@ -2,7 +2,8 @@
 // The order a customer is about to send from their table: each line with what goes with it, its note, one less and one
 // more, and its amount; the total; «Send order». The amounts are the menu's as the page shows them: the server prices
 // the order again when it arrives. One less of a line of one takes it out. While the business takes no orders (outside
-// its opening hours), it says so and «Send order» stays off.
+// its opening hours), it says so and «Send order» stays off. Its `details` slot asks what the order needs besides its
+// lines (who orders ahead for pickup), with the server's reason for each field.
 import {
   EmptyState,
   FormModal,
@@ -49,63 +50,70 @@ function picked(line: BasketLine): string {
     testid="oo-order-sheet"
     @submit="$emit('send')"
   >
-    <InlineFeedback
-      v-if="closed"
-      tone="warning"
-      data-testid="oo-order-closed"
-      :heading="t('online_order.menu.closed')"
-    >
-      {{ t('online_order.menu.closedMessage') }}
-    </InlineFeedback>
-    <EmptyState
-      v-if="!lines.length"
-      icon="ion:cart-outline"
-      :heading="t('online_order.order.empty')"
-      :message="t('online_order.order.emptyMessage')"
-      data-testid="oo-order-empty"
-    />
-    <!-- The order opens on its lines, not in a quantity field that would raise a phone's keyboard. -->
-    <ion-list
-      v-else
-      lines="inset"
-      data-autofocus
-      tabindex="-1"
-      data-testid="oo-order-lines"
-    >
-      <ion-item
-        v-for="line in lines"
-        :key="line.key"
-        :data-testid="`oo-order-line-${line.key}`"
+    <template #default="{ fieldErrors }">
+      <InlineFeedback
+        v-if="closed"
+        tone="warning"
+        data-testid="oo-order-closed"
+        :heading="t('online_order.menu.closed')"
       >
-        <ion-label class="ion-text-wrap">
-          <h3>{{ line.name }}</h3>
-          <p v-if="line.picks.length">
-            {{ picked(line) }}
-          </p>
-          <p v-if="line.notes">
-            {{ line.notes }}
-          </p>
-          <p>{{ money(unitPrice(line) * line.quantity) }}</p>
-        </ion-label>
-        <QuantityStepper
-          :quantity="line.quantity"
-          :max="MAX_QUANTITY"
-          :decrease-label="line.quantity === 1 ? t('online_order.order.remove', { name: line.name }) : undefined"
-          :testid="`oo-order-qty-${line.key}`"
-          @change="$emit('quantity', line.key, Number($event))"
-        />
-      </ion-item>
-      <ion-item
-        lines="none"
-        data-testid="oo-order-total"
+        {{ t('online_order.menu.closedMessage') }}
+      </InlineFeedback>
+      <EmptyState
+        v-if="!lines.length"
+        icon="ion:cart-outline"
+        :heading="t('online_order.order.empty')"
+        :message="t('online_order.order.emptyMessage')"
+        data-testid="oo-order-empty"
+      />
+      <!-- The order opens on its lines, not in a quantity field that would raise a phone's keyboard. -->
+      <ion-list
+        v-else
+        lines="inset"
+        data-autofocus
+        tabindex="-1"
+        data-testid="oo-order-lines"
       >
-        <ion-label>
-          <strong>{{ t('online_order.order.total') }}</strong>
-        </ion-label>
-        <ion-note slot="end">
-          <strong>{{ total }}</strong>
-        </ion-note>
-      </ion-item>
-    </ion-list>
+        <ion-item
+          v-for="line in lines"
+          :key="line.key"
+          :data-testid="`oo-order-line-${line.key}`"
+        >
+          <ion-label class="ion-text-wrap">
+            <h3>{{ line.name }}</h3>
+            <p v-if="line.picks.length">
+              {{ picked(line) }}
+            </p>
+            <p v-if="line.notes">
+              {{ line.notes }}
+            </p>
+            <p>{{ money(unitPrice(line) * line.quantity) }}</p>
+          </ion-label>
+          <QuantityStepper
+            :quantity="line.quantity"
+            :max="MAX_QUANTITY"
+            :decrease-label="line.quantity === 1 ? t('online_order.order.remove', { name: line.name }) : undefined"
+            :testid="`oo-order-qty-${line.key}`"
+            @change="$emit('quantity', line.key, Number($event))"
+          />
+        </ion-item>
+        <ion-item
+          lines="none"
+          data-testid="oo-order-total"
+        >
+          <ion-label>
+            <strong>{{ t('online_order.order.total') }}</strong>
+          </ion-label>
+          <ion-note slot="end">
+            <strong>{{ total }}</strong>
+          </ion-note>
+        </ion-item>
+      </ion-list>
+      <slot
+        v-if="lines.length"
+        name="details"
+        :field-errors="fieldErrors"
+      />
+    </template>
   </FormModal>
 </template>

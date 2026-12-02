@@ -45,10 +45,14 @@ export function waitingRow(overrides: Partial<WaitingOrderOut> = {}): WaitingOrd
   const number = overrides.number === undefined ? '4' : overrides.number;
   return {
     id: `o${number}`,
+    channel: 'dine_in',
     table_id: `t${number}`,
     table: number ? `${number} (Terrace)` : null,
     number,
     zone_name: number ? 'Terrace' : null,
+    customer_name: null,
+    customer_phone: null,
+    pickup_at: null,
     lines: [
       { name: 'Croquettes', quantity: 2, picks: ['Aioli'], notes: 'No salt' },
       { name: 'Menu of the day', quantity: 1, picks: ['Lentils', '2× Hake'], notes: '' },

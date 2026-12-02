@@ -97,7 +97,8 @@
     "orders": {
       "title": "Orders",
       "columns": {
-        "table": "Table",
+        "table": "Where",
+        "customer": "Customer",
         "summary": "Order",
         "total": "Total",
         "createdAt": "Sent"
@@ -122,12 +123,15 @@
         "title": "Reject the order of table {number}?",
         "message": "Nothing of it goes into the table’s check or to the kitchen.",
         "confirm": "Reject",
-        "titleDeletedTable": "Reject the order of a deleted table?"
+        "titleDeletedTable": "Reject the order of a deleted table?",
+        "titlePickup": "Reject {name}’s pickup order?"
       },
       "accepted": "The order of table {number} is in its check and on its way to the kitchen.",
       "rejected": "The order of table {number} was rejected.",
       "rejectedDeletedTable": "The order of a deleted table was rejected.",
-      "failed": "The order could not be decided."
+      "failed": "The order could not be decided.",
+      "pickupAt": "Pickup · {time}",
+      "rejectedPickup": "{name}’s pickup order was rejected."
     },
     "settings": {
       "title": "Settings",
@@ -143,6 +147,12 @@
       "save": "Save",
       "saved": "Settings saved.",
       "saveError": "Could not save the settings"
+    },
+    "pickup": {
+      "title": "Pickup",
+      "name": "Name",
+      "phone": "Phone",
+      "time": "Pickup time"
     }
   }
 }
