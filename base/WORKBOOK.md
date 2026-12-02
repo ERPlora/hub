@@ -3000,7 +3000,9 @@ Pasos:
      app quiere decir sin límite sale «Máximo de elecciones: Sin límite», nunca «0» (igual los días de antelación de
      una reserva y el descuento máximo sin un responsable, cuyo 100 % es sin límite); un precio que no es por unidad
      dice para qué unidad es, como lo escribe el TPV: «Precio por kg: 45,00 €», «Precio por 100 g: 2,50 €» (y el
-     coste, por la unidad del producto); un número que su pantalla nombra sale por ese nombre: el día en que empieza la
+     coste, por la unidad del producto), también al cambiar solo el precio, con la unidad que ya tiene el producto
+     («Precio por kg: 50,00 €»); la carpeta principal de Archivos, adonde va lo que se mueve sin decir carpeta, por el
+     nombre que le da el diálogo «Mover a…» («Mover a: Archivos»), nunca sin decir adónde; un número que su pantalla nombra sale por ese nombre: el día en que empieza la
      semana, «Lunes», nunca «1», y la sugerencia que sale marcada en Propinas, «Sugerencia 1» o «Sin propina», nunca
      «1» o «0»; uno que no dice nada no sale (unos comensales a 0, que son sin decir), y un color sale con su código y
      su muestra al lado, como en su formulario («Color: #800080 ●»). Un texto que es un código interno de un registro
@@ -3074,8 +3076,10 @@ Pasos:
      un cobro,
      por su total y cómo se paga, como el botón de la hoja **Cobro**: el total, tal como lo calcula el TPV para quien
      pregunta («Total: 12,50 €»), y cada forma de pago con lo que paga («Pagos: Efectivo · 12,50 €»; la que va sin
-     importe paga lo que dejan las otras y, si no se dice ninguna, todo en efectivo, como cobra la acción), nunca
-     «1 elemento» ni la versión de la cuenta, que solo usa la hoja **Cobro**; unos pagos que no suman el total salen
+     importe paga lo que dejan las otras y, si no se dice ninguna, todo en efectivo, como cobra la acción) y, en
+     efectivo, lo entregado y el cambio, como la hoja **Cobro** («Entregado: 70,00 € · Cambio: 9,20 €»; si lo entregado
+     no llega a lo que paga, sin cambio, y la acción lo rechaza), nunca «1 elemento» ni la versión de la cuenta, que
+     solo usa la hoja **Cobro**; unos pagos que no suman el total salen
      tal como se dijeron, junto al total, y si el total no se puede calcular (la cuenta ya no está o quien pregunta no
      puede verla) no se inventa: en los dos casos la acción lo rechaza al ejecutarse; y un dato
      que agrupa otros, como la plantilla de un WhatsApp, por sus

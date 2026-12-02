@@ -199,6 +199,27 @@ def test_every_price_beside_its_unit_of_sale_says_it():
     assert [found for op in writes() for found in unmarked_per_unit(op)] == []
 
 
+def per_unit_unread(op: Operation) -> list[str]:
+    """The prices of ``op`` for a unit whose data all default to nothing (a change keeps the record's) and whose mark
+    names no read of that record."""
+    props, defs = schema_of(op)
+    found = []
+    for name, prop in props.items():
+        per = shared.resolved(prop, defs).get("per_unit")
+        units = [props.get(datum, {}) for datum in (*per["units"], per["quantity"]) if datum] if per else []
+        if units and all(unit.get("default", None) is None for unit in units) and not per.get("read"):
+            found.append(f"{op.name}:{name}")
+    return found
+
+
+@HUB_DB
+def test_every_new_price_alone_says_the_unit_its_record_has():
+    """A new price alone of prawns sold by the kilo reached the card as «Precio: 50,00 €»: a change that keeps the
+    units of its record when it does not send them declares the read that answers them (``per_unit(read=…)``), and the
+    card says «Precio por kg»."""
+    assert [found for op in writes() for found in per_unit_unread(op)] == []
+
+
 #: A whole number whose description says what one of its figures stands for, in words («1 = Monday … 7 = Sunday»,
 #: «0: «No tip»», «0 = no limit»); never a figure that converts into another («1250 = 12.50»).
 FIGURE_WORDS = re.compile(r"(?<![\w.,])(\d+)\s*[=:]\s*(?=[«\"A-Za-z])")
