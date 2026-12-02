@@ -20,22 +20,18 @@
 import { DateField, FormModal, type FormModalError } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
-import { IonInput } from '@ionic/vue';
 import { computed, shallowRef, watch } from 'vue';
 
-import BusinessMoneyError from '../../../../base/frontend/components/BusinessMoneyError.vue';
 import { useUnsavedForm } from '../../../../base/frontend/lib/unsaved-changes';
 import { todayIn, useBusinessZone } from '../../../../base/frontend/lib/zone';
-import { useTaxKind } from '../../../tax/frontend/composables/useTaxName';
-import { useLocale, useT } from '../composables/useT';
-import { typedRate, useBusinessMoney } from '../lib/format';
+import { useDocumentLines } from '../composables/useDocumentLines';
+import { useT } from '../composables/useT';
 import type { WithholdingRate } from '../invoice-withholding';
 import { type Recipient, recipientComplete, recipientFrom, recipientPayload } from '../lib/recipient';
 import { refusal } from '../lib/refusal';
 import type { InvoiceType } from '../operations/fields';
 import type { InvoiceOut } from '../operations/invoices';
-import InvoiceLinesEditor from './InvoiceLinesEditor.vue';
-import { blankLine, type DraftLine, linePayload, linesReady, unreadablePrice } from './lines';
+import DocumentFormFields from './DocumentFormFields.vue';
 import PaymentDetailsFields from './PaymentDetailsFields.vue';
 import RecipientFields from './RecipientFields.vue';
 import SeriesSelect from './SeriesSelect.vue';
@@ -45,14 +41,9 @@ const open = defineModel<boolean>('open', { required: true });
 const emit = defineEmits<{ created: [invoice: InvoiceOut] }>();
 
 const t = useT();
-const locale = useLocale();
 const command = useCommand('invoice.invoice.create');
-/** The tax a typed rate is declared with (the business territory's, from Taxes) and its general rate. */
-const tax = useTaxKind();
-const defaults = useLive('invoice.invoice.line_defaults', () => ({}));
-const defaultRate = computed(() => typedRate(defaults.data.value?.tax_rate ?? null, locale.value));
-/** The business's money: each price is read in it (its symbol is no part of it; its own decimals). */
-const money = useBusinessMoney();
+const draft = useDocumentLines();
+const { lines } = draft;
 const seriesCode = shallowRef('');
 const invoiceType = shallowRef<InvoiceType | undefined>(undefined);
 const recipient = shallowRef<Recipient>(recipientFrom(null));
@@ -63,7 +54,6 @@ const today = computed(() => todayIn(zone.value, openedAt.value));
 const issueDate = shallowRef('');
 const dueDate = shallowRef('');
 const notes = shallowRef('');
-const lines = shallowRef<DraftLine[]>([blankLine(1)]);
 const withholding = shallowRef<WithholdingRate | null>(null);
 const issuer = useLive('invoice.issuer.get', () => ({}));
 /** What the person typed of the payment details; `null` is the business's, which the server puts itself. */
@@ -77,9 +67,6 @@ const paymentIban = computed({
   get: () => typedIban.value ?? issuer.data.value?.payment_iban ?? '',
   set: (value: string) => (typedIban.value = value),
 });
-/** The form's own refusal (a price that is not an amount), before anything is sent. */
-const local = shallowRef<string | null>(null);
-
 watch(
   open,
   (now) => {
@@ -89,21 +76,14 @@ watch(
     issueDate.value = '';
     dueDate.value = '';
     notes.value = '';
-    lines.value = [blankLine(1, defaultRate.value)];
+    draft.reset();
     withholding.value = null;
     typedMethod.value = null;
     typedIban.value = null;
-    local.value = null;
     command.error.value = null;
   },
   { immediate: true },
 );
-
-// A line still at the rate it started with follows the territory's answer (it may come after the window
-// opens, or change while it is open); a rate the person typed stays.
-watch(defaultRate, (now, before) => {
-  lines.value = lines.value.map((line) => (line.taxRate === before ? { ...line, taxRate: now } : line));
-});
 
 /** The series the window opened with; the first one the select picks for it, if it had none. */
 const openedSeries = shallowRef('');
@@ -124,7 +104,7 @@ const opened = () => ({
   dueDate: '',
   recipient: recipientFrom(null),
   notes: '',
-  lines: [blankLine(1, defaultRate.value)],
+  lines: draft.blank(),
   withholding: null,
   payment: [issuer.data.value?.payment_method ?? '', issuer.data.value?.payment_iban ?? ''],
 });
@@ -146,18 +126,12 @@ const canDismiss = useUnsavedForm(
 
 /** An invoice (F1) names its recipient whole and may be withheld; a ticket (F2) may name nobody and never is. */
 const full = computed(() => invoiceType.value !== 'F2');
-// No price is read before the business answers its money: until then «12,50 zł» is not an amount and «1234»
-// would be read with two decimals, whatever its currency counts (hub#907).
-const ready = computed(
-  () => !!money.value && linesReady(lines.value) && (!full.value || recipientComplete(recipient.value)),
-);
+const ready = computed(() => draft.ready.value && (!full.value || recipientComplete(recipient.value)));
 const error = computed<FormModalError | null>(() => {
-  if (local.value) return { message: local.value };
-  // Without the territory's general rate the line starts blank: the person types it.
-  const unknownTerritory = defaults.error.value ? { message: t('invoice.create.defaultsFailed') } : null;
+  if (draft.refused.value) return { message: draft.refused.value };
+  const unknownTerritory = draft.territoryUnknown.value ? { message: draft.territoryUnknown.value } : null;
   return refusal(command.error.value, t('invoice.create.failed')) ?? unknownTerritory;
 });
-const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });
 
 /** What the person changed of the payment details; the rest goes as the business's. */
 function paymentPayload() {
@@ -168,11 +142,9 @@ function paymentPayload() {
 }
 
 async function issue(): Promise<void> {
-  const business = money.value;
-  if (!business || !ready.value || command.pending.value) return;
-  const unreadable = unreadablePrice(lines.value, business);
-  local.value = unreadable === null ? null : t('invoice.create.notAnAmount', { line: unreadable });
-  if (local.value) return;
+  if (!ready.value || command.pending.value) return;
+  const sent = draft.payload();
+  if (!sent) return;
   let invoice;
   try {
     invoice = await command.run({
@@ -183,7 +155,7 @@ async function issue(): Promise<void> {
       ...(full.value && withholding.value ? { withholding_rate: withholding.value } : {}),
       ...paymentPayload(),
       notes: notes.value.trim(),
-      lines: lines.value.map((line) => linePayload(line, business)),
+      lines: sent,
     });
   } catch {
     return; // The window shows `command.error`.
@@ -208,13 +180,21 @@ async function issue(): Promise<void> {
     @submit="issue"
   >
     <template #default="{ fieldErrors }">
-      <div class="invoice-create__fields">
-        <BusinessMoneyError />
-        <SeriesSelect
-          v-model="seriesCode"
-          v-model:invoice-type="invoiceType"
-        />
-        <div class="invoice-create__dates">
+      <DocumentFormFields
+        v-model:notes="notes"
+        v-model:lines="lines"
+        testid="invoice-create"
+        :field-errors="fieldErrors"
+        :tax="draft.tax.value"
+        :default-rate="draft.defaultRate.value"
+      >
+        <template #head>
+          <SeriesSelect
+            v-model="seriesCode"
+            v-model:invoice-type="invoiceType"
+          />
+        </template>
+        <template #dates>
           <DateField
             testid="invoice-create-issue-date"
             name="issue_date"
@@ -233,7 +213,7 @@ async function issue(): Promise<void> {
             :min="issueDate || today"
             :error-text="fieldErrors.due_date"
           />
-        </div>
+        </template>
         <PaymentDetailsFields
           v-model:method="paymentMethod"
           v-model:iban="paymentIban"
@@ -244,44 +224,15 @@ async function issue(): Promise<void> {
           v-model="recipient"
           :field-errors="fieldErrors"
         />
-        <ion-input
-          data-testid="invoice-create-notes"
-          name="notes"
-          :label="$t('invoice.create.notes')"
-          label-placement="floating"
-          fill="outline"
-          mode="md"
-          :maxlength="2000"
-          :value="notes"
-          :error-text="fieldErrors.notes"
-          :class="invalid(fieldErrors.notes)"
-          @ion-input="notes = String($event.detail.value ?? '')"
-        />
-        <InvoiceLinesEditor
-          v-model="lines"
-          :field-errors="fieldErrors"
-          :tax="tax"
-          :default-rate="defaultRate"
-        />
-        <WithholdingSelect
-          v-if="full"
-          v-model="withholding"
-          name="withholding_rate"
-          :error-text="fieldErrors.withholding_rate"
-        />
-      </div>
+        <template #after>
+          <WithholdingSelect
+            v-if="full"
+            v-model="withholding"
+            name="withholding_rate"
+            :error-text="fieldErrors.withholding_rate"
+          />
+        </template>
+      </DocumentFormFields>
     </template>
   </FormModal>
 </template>
-
-<style scoped>
-.invoice-create__fields {
-  display: grid;
-  gap: 14px;
-}
-.invoice-create__dates {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-  gap: 14px;
-}
-</style>

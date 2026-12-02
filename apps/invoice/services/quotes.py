@@ -138,8 +138,9 @@ def create_quote(ctx: OperationContext, data: QuoteCreateIn) -> dict:
 
 
 def _changes(ctx: OperationContext, quote: Quote, data: QuoteUpdateIn) -> list[str]:
-    """Apply to ``quote`` what ``data`` changes and name each field that changed."""
-    card = _card(ctx, data)
+    """Apply to ``quote`` what ``data`` changes and name each field that changed; an empty card unlinks it."""
+    unlinked = data.customer_id == ""
+    card = None if unlinked else _card(ctx, data)
     wanted = {
         "customer_id": card.id if card is not None else None,
         "customer_name": data.customer_name or _card_name(card) or None,
@@ -150,6 +151,9 @@ def _changes(ctx: OperationContext, quote: Quote, data: QuoteUpdateIn) -> list[s
     changed = [field for field, value in wanted.items() if value is not None and getattr(quote, field) != value]
     for field in changed:
         setattr(quote, field, wanted[field])
+    if unlinked and quote.customer_id is not None:
+        quote.customer = None
+        changed.insert(0, "customer_id")
     if data.lines is not None and not _same_lines(quote, data.lines):
         _write_lines(quote, data.lines)
         changed.append("lines")
@@ -175,8 +179,8 @@ def _changes(ctx: OperationContext, quote: Quote, data: QuoteUpdateIn) -> list[s
             ),
         },
         "description": "Change a pending quote (by its number): only what is sent changes, the customer, the date, "
-        "valid_until, the notes, or all its lines at once (the lines sent replace the old ones). Its number never "
-        "changes. An accepted, rejected or invoiced quote is refused.",
+        "valid_until, the notes, or all its lines at once (the lines sent replace the old ones); an empty customer_id "
+        "unlinks its customer card. Its number never changes. An accepted, rejected or invoiced quote is refused.",
         "risk": "normal",
         "summary": assistant_cards.lines,
     },

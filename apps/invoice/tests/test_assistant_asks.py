@@ -231,7 +231,7 @@ OWN_WORDS = [
     ("en", "invoice.series.create", "we open at the airport next month: it needs a separate numbering"),
     ("es", "invoice.series.update", "renombra la de Obras como Reformas"),
     ("en", "invoice.series.update", "please rename the Obras one: Reformas suits it better"),
-    ("es", "invoice.quote.list", "¿a qué presupuestos nos falta respuesta?"),
+    ("es", "invoice.quote.list", "¿Reformas Lema todavía no nos ha contestado?"),
     ("en", "invoice.quote.list", "anything Reformas Lema hasn't answered yet?"),
     ("es", "invoice.quote.get", "dime qué pusimos en el presupuesto PRE-2026-000007"),
     ("en", "invoice.quote.get", "what's included in PRE-2025-000317?"),
@@ -241,7 +241,7 @@ OWN_WORDS = [
         "invoice.quote.create",
         "Talleres Mercedes wants a price for painting the warehouse, 3 days at 300 €: prepare an estimate",
     ),
-    ("es", "invoice.quote.update", "en el presupuesto PRE-2026-000007 alarga la fecha de validez un mes"),
+    ("es", "invoice.quote.update", "alarga un mes la validez del PRE-2026-000007"),
     ("en", "invoice.quote.update", "push the validity of PRE-2025-000317 to the end of January"),
     ("es", "invoice.quote.accept", "Talleres Mercedes nos ha dicho que sí al presupuesto PRE-2026-000007"),
     ("en", "invoice.quote.accept", "Talleres Mercedes agreed to the estimate"),
@@ -257,7 +257,7 @@ OWN_WORDS = [
     ("en", "invoice.quote.pdf", "save PRE-2025-000317 as a PDF for me, I'll print it"),
     ("es", "invoice.quote_email.send", "hazle llegar a Talleres Mercedes el presupuesto PRE-2026-000007 a su email"),
     ("en", "invoice.quote_email.send", "Talleres Mercedes want their estimate dropped into their inbox"),
-    ("es", "invoice.quote_email.list", "el presupuesto que mandamos a Talleres Mercedes, ¿les llegó o falló?"),
+    ("es", "invoice.quote_email.list", "el PRE-2026-000007 que mandamos a Talleres Mercedes, ¿les llegó o falló?"),
     ("en", "invoice.quote_email.list", "did the estimate reach Talleres Mercedes or did it bounce?"),
 ]
 
