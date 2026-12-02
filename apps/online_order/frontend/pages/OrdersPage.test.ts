@@ -197,6 +197,14 @@ describe('OrdersPage in Spanish', () => {
   });
 });
 
+/** Shows `row` alone and rejects it, the person confirming as `confirm` answers and the server agreeing. */
+async function rejected(s: Awaited<ReturnType<typeof setup>>, row: WaitingOrderOut): Promise<void> {
+  await s.show([row]);
+  s.answer(200, { id: row.id, status: 'rejected' });
+  await pressRowAction(s.wrapper, row.id, 'reject');
+  await flush();
+}
+
 describe('OrdersPage: a pickup order', () => {
   it('says it is for pickup and when, and who ordered it with their phone', async () => {
     const s = await setup();
@@ -209,39 +217,32 @@ describe('OrdersPage: a pickup order', () => {
   it('can only be rejected for now, asking first by the customer’s name', async () => {
     confirm.mockResolvedValue(true);
     const s = await setup();
-    await s.show([PICKUP]);
+    await rejected(s, PICKUP);
     expect(offeredRowActions(s.wrapper, 'ana')).toEqual(['reject']);
-    s.answer(200, { id: 'ana', status: 'rejected' });
-    await pressRowAction(s.wrapper, 'ana', 'reject');
-    await flush();
     expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ title: 'Reject Ana García’s pickup order?' }));
     expect(toastSuccess).toHaveBeenCalledWith('Ana García’s pickup order was rejected.');
   });
 
-  it('of a customer whose card was deleted says so, and is rejected without a name', async () => {
+  it.each([
+    {
+      locale: 'en',
+      cell: 'Deleted customer',
+      title: 'Reject the pickup order of a deleted customer?',
+      toast: 'The pickup order of a deleted customer was rejected.',
+    },
+    {
+      locale: 'es',
+      cell: 'Cliente borrado',
+      title: '¿Rechazar el encargo de un cliente borrado?',
+      toast: 'Se ha rechazado el encargo de un cliente borrado.',
+    },
+  ] as const)('of a customer whose card was deleted says so, and is rejected without a name ($locale)', async (said) => {
     confirm.mockResolvedValue(true);
-    const s = await setup();
-    await s.show([{ ...PICKUP, customer_name: null, customer_phone: null }]);
-    expect(s.cells(0)[1]).toBe('Deleted customer');
-    s.answer(200, { id: 'ana', status: 'rejected' });
-    await pressRowAction(s.wrapper, 'ana', 'reject');
-    await flush();
-    expect(confirm).toHaveBeenCalledWith(
-      expect.objectContaining({ title: 'Reject the pickup order of a deleted customer?' }),
-    );
-    expect(toastSuccess).toHaveBeenCalledWith('The pickup order of a deleted customer was rejected.');
-  });
-
-  it('of a deleted customer speaks Spanish', async () => {
-    confirm.mockResolvedValue(true);
-    const s = await setup({ locale: 'es' });
-    await s.show([{ ...PICKUP, customer_name: null, customer_phone: null }]);
-    expect(s.cells(0)[1]).toBe('Cliente borrado');
-    s.answer(200, { id: 'ana', status: 'rejected' });
-    await pressRowAction(s.wrapper, 'ana', 'reject');
-    await flush();
-    expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ title: '¿Rechazar el encargo de un cliente borrado?' }));
-    expect(toastSuccess).toHaveBeenCalledWith('Se ha rechazado el encargo de un cliente borrado.');
+    const s = await setup({ locale: said.locale });
+    await rejected(s, { ...PICKUP, customer_name: null, customer_phone: null });
+    expect(s.cells(0)[1]).toBe(said.cell);
+    expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ title: said.title }));
+    expect(toastSuccess).toHaveBeenCalledWith(said.toast);
   });
 
   it('speaks Spanish', async () => {
