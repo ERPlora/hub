@@ -334,6 +334,7 @@
         "cashLimit": "Cash not allowed",
         "remaining": "{amount} still to cover",
         "tenderedShort": "The amount tendered does not cover the total",
+        "tenderedShortAdded": "The amount tendered does not cover the total {added}",
         "taxIdInvalid": "Check the tax ID",
         "idTypeRequired": "Choose the kind of document"
       },
@@ -341,7 +342,8 @@
         "customerRequired": "This business requires a customer on every sale. Choose one to carry on with the charge.",
         "remaining": "{amount} still to cover before the sale can be charged.",
         "tenderedMissing": "Enter the amount tendered on the keypad",
-        "tenderedShort": "The amount tendered does not cover the total"
+        "tenderedShort": "The amount tendered does not cover the total",
+        "tenderedShortAdded": "The amount tendered does not cover the total {added}"
       },
       "serverUnavailable": "The server isn't responding (it may be restarting). Try again in a few seconds and, if it keeps happening, call the manager.",
       "checkoutUnknown": "We couldn't confirm whether this charge went through. Check it in Sales before charging again.",

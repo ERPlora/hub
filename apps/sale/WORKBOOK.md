@@ -3,7 +3,7 @@ Prefijo: SALE
 Alcance MVP: núcleo
 Estado de la app: completa (2026-10-31)
 Lo que no entra todavía: ver «Lo que queda fuera». La propina (SALE-G06) es de la app Propinas (`tip`), que añade
-su paso al cobro (SALE-F39, parcial).
+su paso al cobro (SALE-F39).
 
 > Manual de usuario y especificación de la app `sale`. Se escribe **antes** que el código: no se
 > programa nada que no esté aquí, y cada flujo pasa a `Estado: hecho` cuando sus tests están en verde
@@ -327,7 +327,7 @@ cierra la ventana sin guardarlo. Con la ventana como se abrió, atrás la cierra
 | SALE-F36 | Preparar las notas rápidas | común | hecho |
 | SALE-F37 | Añadir un medio de pago (Bizum, transferencia…) | común | hecho |
 | SALE-F38 | Vender un servicio de Servicios | peluquería | hecho |
-| SALE-F39 | Cobrar con lo que añade otra app (la propina) | común | parcial — falta lo añadido en cada cobro al repartir |
+| SALE-F39 | Cobrar con lo que añade otra app (la propina) | común | hecho |
 | SALE-F40 | Ver los alérgenos de un plato al pedirlo | común | hecho |
 | SALE-F41 | Marcar la alergia del cliente en una línea | restaurante | hecho |
 | SALE-F42 | Elegir los suplementos de un plato del menú | restaurante | hecho |
@@ -411,8 +411,9 @@ Pasos:
 2. Elige un medio: el «Importe de este cobro» (en efectivo, «Entregado») sale ya con todo lo que falta.
    Para cobrar solo una parte, o si en efectivo entrega más, teclea otro importe, que sustituye al que
    sale. Pulsa «Añadir este cobro».
-3. Los cobros tomados salen en «Cobros tomados»; la ✕ quita uno.
-4. Cuando el restante llega a 0, pulsa «Cobrar 18,50 €».
+3. Los cobros tomados salen en «Cobros tomados»; la ✕ quita uno y, al tocar uno, vuelve al teclado para cambiarlo.
+4. Cuando el restante llega a 0, la hoja deja solo los cobros tomados y, si el efectivo dio cambio, el «Cambio»: los
+   medios de pago y el teclado vuelven en cuanto quitas o cambias un cobro. Pulsa «Cobrar 18,50 €».
 Entra: los medios de pago y lo que entrega el cliente.
 Sale: una venta con una fila por medio; el cambio sale siempre del efectivo y nunca se reparte.
 Si falla: mientras falte dinero, el botón dice «Faltan 5,00 €»; si los cobros no suman el total, no
@@ -1439,30 +1440,31 @@ enseña y cuenta solo los artículos de Inventario.
 Implicados: SERVICE-F09, SERVICE-F03, SERVICE-F31, APPOINTMENT-F17
 
 ### SALE-F39 Cobrar con lo que añade otra app (la propina)
-Estado: parcial — la hoja Cobro pinta los pasos que declaran las apps encendidas (hoy, la propina de Propinas), cobra con la
-venta lo que añaden en un cobro de una sola forma de pago y, ya cobrada, deja que cada paso guarde lo suyo, con «Reintentar» si
-no puede, y el tique lo dice en su bloque del pago; falta lo añadido en cada cobro al repartir el cobro, que hoy se cobra
-sin los pasos (hub#1500)
+Estado: hecho
 Vertical: común
 Actor: empleado, responsable
 Pantalla: Cobro, Documento de venta
 Pasos:
 1. Con una app encendida que añade un paso al cobro (hoy solo Propinas, con «Pedir propina al cobrar»), la hoja
-   **Cobro** pinta su fila entre el importe y los medios de pago (la de Propinas, TIP-F02). La fila llega con la hoja:
-   los medios de pago y el teclado esperan a que el paso tenga lo que enseña y no se mueven cuando llega. Sin ninguna, o
-   si el negocio no pide el paso (Propinas sin «Pedir propina al cobrar»), la hoja es la de siempre y la fila no sale
-   en ningún momento.
-2. Lo que el paso añade se cobra junto con la venta, pero fuera de ella: el importe grande dice «<total> + <propina>
-   de propina»; con tarjeta, «Cobra <total + propina> en el datáfono y confirma.» y el botón «Cobrar <total +
-   propina>»; en efectivo, lo entregado tiene que cubrir las dos cosas y el cambio las descuenta. Con «Repartir el
-   cobro», cada cobro lleva lo suyo y «Restante» cuenta solo la venta.
+   **Cobro** pinta su fila entre el importe y los medios de pago (la fila «Propina» de **Propinas**). La fila llega con
+   la hoja: los medios de pago y el teclado esperan a que el paso tenga lo que enseña y no se mueven cuando llega. Sin
+   ninguna, o si el negocio no pide el paso (Propinas sin «Pedir propina al cobrar»), la hoja es la de siempre y la fila
+   no sale en ningún momento.
+2. Lo que el paso añade se cobra junto con la venta, pero fuera de ella: en una cuenta de 18,50 € con 1,85 € de
+   propina, el importe grande dice «18,50 €» y, debajo, «+ 1,85 € de propina»; con tarjeta, «Cobra 20,35 € en el
+   datáfono y confirma.» y el botón «Cobrar 20,35 €»; en efectivo, lo entregado tiene que cubrir las dos cosas y el
+   cambio las descuenta.
+   Con «Repartir el cobro», la fila es la del cobro que se está tomando: «Añadir este cobro» se lleva lo que añade y
+   la fila vuelve a empezar para el siguiente. Cada cobro de «Cobros tomados» dice lo suyo junto a su importe («+ 0,75 €
+   de propina»), «Restante» cuenta solo la venta, y el importe grande y el botón suman lo añadido en todos los cobros.
+   Un cobro que se vuelve a editar vuelve al teclado sin lo suyo: se elige otra vez.
 3. Cobra. Se abre el **Documento de venta**: el tique es el de siempre (líneas, IVA y total de la venta) y, en el
-   bloque del pago, debajo de «Entregado», sale la línea «Propina <importe>» antes del «Cambio»: con tarjeta, «Tarjeta
-   <total + propina>» y «Propina <propina>»; en efectivo, «Efectivo <entregado>», «Propina <propina>» y «Cambio». El
-   papel de la impresora de tiques dice lo mismo. Varios cobros con propina suman una sola línea «Propina».
-4. La reimpresión desde **Ventas** (SALE-F29) es una copia: con «DUPLICADO», dice la misma propina que se cobró con la
-   venta, aunque después **Propinas** la ajuste, la anule o anote otra sobre ella (TIP-F03, TIP-F06): esas cifras son
-   de Propinas y no cambian lo que se entregó ni el cambio.
+   bloque del pago, debajo de «Entregado», sale la línea de la propina antes del «Cambio»: con tarjeta, «Tarjeta
+   20,35 €» y «Propina 1,85 €»; en efectivo, «Efectivo 25,00 €», «Propina 1,85 €» y «Cambio 4,65 €». El papel de la
+   impresora de tiques dice lo mismo. Varios cobros con propina suman una sola línea «Propina».
+4. La reimpresión desde **Ventas** es una copia: con «DUPLICADO», dice la misma propina que se cobró con la venta,
+   aunque después **Propinas** la ajuste, la anule o anote otra sobre ella: esas cifras son de Propinas y no cambian
+   lo que se entregó ni el cambio.
 Entra: los pasos que declaran las apps activas y lo que cada uno añade a cada cobro.
 Sale: la venta con su base, su IVA y su total **sin la propina**: el tique, la factura de Facturación y su
 registro de VeriFactu son los mismos que sin ella (INVOICE-F01), porque la propina voluntaria no es precio y no
@@ -1475,10 +1477,12 @@ Si falla: sin ninguna app encendida que añada un paso al cobro de quien cobra, 
 venta.»; si la app está encendida pero quien cobra no tiene permiso para su paso, «No tienes permiso para añadir nada
 al cobro, como una propina: cobra solo la venta.». Si la app del paso se apaga con la hoja abierta, la fila desaparece y se cobra sin ella. Si la venta se
 cobra y el paso no consigue guardar lo suyo, la venta queda cobrada y la hoja dice el aviso del paso con
-«Reintentar» (TIP-F02); el reintento usa la misma clave del intento y no cobra dos veces (SALE-F06), y esa misma
+«Reintentar»; el reintento usa la misma clave del intento y no cobra dos veces, y esa misma
 clave con otro importe añadido es otro cobro: «Esa clave de intento ya se usó para otro cobro. Vuelve a abrir el
-cobro para cobrar este.». Un importe añadido sin decir qué es no cobra: «Di qué es el importe añadido a este cobro
-(una propina, por ejemplo).». El tope del tique (3.000 €) y el del efectivo (1.000 €) miran el total de la venta, como
+cobro para cobrar este.». En efectivo, lo entregado que no cubre el total más lo añadido no cobra y lo dice encima del
+teclado: «Lo entregado no cubre el total + 0,50 € de propina»; al repartir, un cobro en efectivo así no se añade.
+Un importe añadido sin decir qué es no cobra: «Di qué es el importe añadido a este cobro (una propina, por
+ejemplo).». El tope del tique (3.000 €) y el del efectivo (1.000 €) miran el total de la venta, como
 siempre: la propina no es precio.
 Implicados: TIP-F02, TIP-F03, TIP-F04, CASH_REGISTER-F18, INVOICE-F01
 
@@ -2084,7 +2088,8 @@ título, sus pasos y «Si falla»: ahí no van nombres de código, incidencias, 
   icono en uno de 320 px (hub#630). La tecla «Hablar» confirma lo pedido como BASE-F94 y BASE-F97.
 - **Cobro**: la fila de «Entregado» tiene alto fijo y las teclas no se mueven bajo el dedo (hub#456). La fila que
   otra app añade al cobro (la propina, SALE-F39) la monta `CheckoutSteps.vue` por el nombre de su componente, con el
-  contrato de `lib/checkout/steps.ts`; al repartir el cobro se quita.
+  contrato de `lib/checkout/steps.ts`; al repartir el cobro sigue montada para el cobro que se está tomando, y cada
+  cobro tomado guarda lo que añadió cada paso, que este graba después con su posición.
 - **SALE-F01**: con el móvil tumbado o una ventana de hasta 500 px de alto, el catálogo se desplaza con la página,
   con el botón flotante a la vista, y la cuenta tapa la barra de pestañas (hub#800); en un móvil de
   320×568 el importe del cobro sube junto al título (hub#630). El cobro pide el tique a la cola de Impresión en su

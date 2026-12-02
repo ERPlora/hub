@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { PaymentMethodOut } from '../../operations/settings';
-import { cashOverLimit, chargeableMethods, defaultMethod, isCash, methodIcon } from './methods';
+import { cashOverLimit, chargeableMethods, chosenMethod, defaultMethod, isCash, methodIcon } from './methods';
 
 const method = (id: string, type: PaymentMethodOut['type'], over: Partial<PaymentMethodOut> = {}): PaymentMethodOut => ({
   id,
@@ -59,5 +59,11 @@ describe('payment methods of the sheet', () => {
     expect(defaultMethod([CASH, CARD], true)?.id).toBe('card');
     expect(defaultMethod([CASH], true)?.id).toBe('cash');
     expect(defaultMethod([], false)).toBeUndefined();
+  });
+
+  it('charges with the method chosen while it is offered, else with the one the sheet starts on', () => {
+    expect(chosenMethod([CASH, CARD], 'card', false)?.id).toBe('card');
+    expect(chosenMethod([CASH, CARD], 'gone', false)?.id).toBe('cash');
+    expect(chosenMethod([CASH, CARD], null, true)?.id).toBe('card');
   });
 });
