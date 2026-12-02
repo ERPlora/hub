@@ -584,7 +584,7 @@ más.
 - Aceptar un encargo (ONLINE_ORDER-F10, `apps/online_order/pickup.py`) abre una cuenta nueva con `sale.order.open`
   (`source = online`), titulada en el idioma del negocio con el nombre de la ficha y la hora de recogida («Ana García ·
   13:30»; «Para recoger · 13:30» si Clientes ya no tiene la ficha), le pone el cliente con `customer.order.link`, como
-  hace Citas con la cuenta de una cita (si Clientes no la enlaza, la cuenta sigue sin cliente), y le mete las líneas y
+  hace Citas con la cuenta de una cita (sin ficha, la cuenta se abre sin cliente), y le mete las líneas y
   manda la ronda a cocina por el mismo camino que la cuenta de una mesa (`into_sale_check` de
   `apps/online_order/sale_check.py`), con `channel = takeaway`. Todo con los permisos de quien acepta y en la misma
   transacción: si Ventas rechaza una línea, no queda cuenta ni nada escrito y el encargo sigue esperando. Cocina no
