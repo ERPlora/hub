@@ -73,3 +73,18 @@ class OrderLine(UUIDModel):
                 name="online_order_line_dish_or_set_menu",
             ),
         ]
+
+
+class Settings(UUIDModel):
+    """The settings of Online orders: one row at most; without it, the factory values apply."""
+
+    singleton = models.BooleanField(_("single row"), default=True, editable=False)
+    auto_accept = models.BooleanField(_("accept orders automatically"), default=False)
+    only_when_open = models.BooleanField(_("order only within opening hours"), default=False)
+    updated_at = models.DateTimeField(_("updated at"), auto_now=True)
+    updated_by = models.CharField(_("updated by"), max_length=64, blank=True)
+
+    class Meta:
+        verbose_name = _("online order settings")
+        verbose_name_plural = _("online order settings")
+        constraints = [models.UniqueConstraint(fields=["singleton"], name="online_order_settings_single_row")]

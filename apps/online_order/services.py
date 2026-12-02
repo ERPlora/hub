@@ -3,24 +3,45 @@
 The order a table's customer sends (``online_order.public.send``) runs through base's public door holding
 ``online_order.public`` alone, and asks the other apps with ``order_caller(ctx)``: the visitor's context able to read
 the table and the menu with its prices (``ORDER_READS``). Every price is the server's. When the table has an open check
-the order goes straight into it, with no more than writing in that check (``CHECK_WRITES``); otherwise it waits until
-somebody of the staff accepts it (the table's check opens with their own permissions) or rejects it.
+the order goes straight into it, with no more than writing in that check (``CHECK_WRITES``); when the business accepts
+orders automatically it also opens the check, with no more than seating the table (``SEAT_WRITES``); otherwise it
+waits until somebody of the staff accepts it (the table's check opens with their own permissions) or rejects it.
+Outside the opening hours, when the business takes orders only within them, nothing is saved.
 """
 
 import secrets
 from dataclasses import replace
 
+from django.db import IntegrityError
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict, NotFound
-from live.operations import INTERNAL, operation
+from live.operations import INTERNAL, atomic, operation
 from live.outbox import record_event
 
 from apps.online_order import events
-from apps.online_order.models import Order, OrderLine, TableCode
-from apps.online_order.queries import COMBO_PAGE, ORDER_NOT_FOUND, PUBLIC, code_row, table_of
-from apps.online_order.schemas import OrderDecidedOut, OrderRefIn, PublicSendIn, PublicSentOut, SendLineIn, TableCodeOut
+from apps.online_order.models import Order, OrderLine, Settings, TableCode
+from apps.online_order.queries import (
+    COMBO_PAGE,
+    ORDER_NOT_FOUND,
+    PUBLIC,
+    code_row,
+    current_settings,
+    ordering_open,
+    settings_row,
+    table_of,
+)
+from apps.online_order.schemas import (
+    OrderDecidedOut,
+    OrderRefIn,
+    PublicSendIn,
+    PublicSentOut,
+    SendLineIn,
+    SettingsIn,
+    SettingsOut,
+    TableCodeOut,
+)
 from apps.table.schemas.tables import TableRefIn
 from base.apps_on import active_apps
 from base.catalog_groups import every_row
@@ -78,8 +99,11 @@ BUSINESS_LIMIT = 120
 LIMIT_WINDOW = 600
 #: What putting an order straight into the table's open check adds to the visitor's: writing in that check of Sales.
 CHECK_WRITES = frozenset({"sale.add_sale"})
+#: What accepting it automatically adds when the table has no check: seating the table, which opens its check.
+SEAT_WRITES = CHECK_WRITES | {"table.add_session"}
 TOO_MANY_ORDERS = _("Too many orders in a row. Try again in a few minutes or ask the staff for help.")
 DECIDED = _("This order has already been decided.")
+CLOSED = _("Orders are not being taken right now. Ask the staff.")
 NOT_ON_MENU = _("This is no longer on the menu: take it out of your order and send it again.")
 
 
@@ -174,6 +198,8 @@ def public_send(ctx: OperationContext, data: PublicSendIn) -> dict:
     # The code's row stays locked until the COMMIT: a regeneration of the table's code waits for this order, and one
     # that came first leaves the old code opening nothing.
     table = table_of(caller, data.code, codes=TableCode.objects.select_for_update())
+    if not ordering_open(caller):
+        raise Conflict(str(CLOSED), code="online_order.closed")
     _count(ctx, table.id)
     lines = _priced(caller, data.lines)
     order = Order.objects.create(table_id=table.id, total=sum(line.unit_price * line.quantity for line in lines))
@@ -185,14 +211,19 @@ def public_send(ctx: OperationContext, data: PublicSendIn) -> dict:
     if open_checks:
         writer = replace(caller, permissions=caller.permissions | CHECK_WRITES)
         _accepted(writer, order, into_check(writer, order, lines, open_checks[0]), decided_by="")
+    elif current_settings().auto_accept:
+        writer = replace(caller, permissions=caller.permissions | SEAT_WRITES)
+        _accepted(writer, order, into_check(writer, order, lines, seated_by=""), decided_by="")
     return {"id": order.id, "status": order.status, "total": order.total}
 
 
-def into_check(ctx: OperationContext, order: Order, lines: list[OrderLine], check_id=None):
+def into_check(ctx: OperationContext, order: Order, lines: list[OrderLine], check_id=None, *, seated_by=None):
     """Puts ``lines`` of ``order`` into the table's check (opening it in Tables, as an online order's, when none is
-    given) at Sales' prices, and sends the check's round to the kitchen to eat in; the check's id."""
+    given) at Sales' prices, and sends the check's round to the kitchen to eat in; the check's id. ``seated_by`` is who
+    Tables names as the table's waiter when it opens it, ``ctx``'s actor if not said."""
     if check_id is None:
-        check_id = call(ctx, "table.session.open", {"table_id": str(order.table_id), "source": "online"}).order_id
+        seater = ctx if seated_by is None else replace(ctx, actor=seated_by)
+        check_id = call(seater, "table.session.open", {"table_id": str(order.table_id), "source": "online"}).order_id
     for line in lines:
         call(ctx, *_sale_line(check_id, line))
     call(ctx, "sale.order.fire", {"order_id": str(check_id), "channel": "dine_in"})
@@ -289,3 +320,54 @@ def reject_order(ctx: OperationContext, data: OrderRefIn) -> dict:
     order = _waiting(data.id)
     record_event(ctx, events.ORDER_REJECTED, _decided(ctx, order, Order.Status.REJECTED, _who(ctx)))
     return {"id": order.id, "status": order.status}
+
+
+def _settings_row_locked() -> Settings:
+    """The settings' one row, locked; created with the factory values the first time. Two first saves at once: the
+    second one's row loses to the unique single row, and it takes the first one's, locked."""
+    settings = Settings.objects.select_for_update().first()
+    if settings is not None:
+        return settings
+    try:
+        with atomic():
+            return Settings.objects.create()
+    except IntegrityError:
+        return Settings.objects.select_for_update().get()
+
+
+@operation(
+    "online_order.settings.update",
+    kind="command",
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
+    permission="online_order.manage_settings",
+    input=SettingsIn,
+    output=SettingsOut,
+    expose_api=True,
+    ai={
+        "description": "Changes whether what diners choose on the table's QR goes straight onto the table, and whether "
+        "they may only choose within the opening hours. Only the settings given change.",
+        "risk": "normal",
+        "asks": {
+            "en": (
+                "let what diners choose on the table's QR go straight onto the table",
+                "diners can use the table's QR only within opening hours",
+            ),
+            "es": (
+                "que lo que elijan los clientes con el QR de la mesa entre directo en la mesa",
+                "que los clientes solo puedan usar el QR de la mesa dentro del horario",
+            ),
+        },
+    },
+)
+def update_settings(ctx: OperationContext, data: SettingsIn) -> dict:
+    wanted, current = data.model_dump(exclude_none=True), current_settings()
+    changed = sorted(field for field, value in wanted.items() if getattr(current, field) != value)
+    if not changed:
+        return settings_row(ctx, current)
+    settings = _settings_row_locked()
+    for field in changed:
+        setattr(settings, field, wanted[field])
+    settings.updated_by = _who(ctx)
+    settings.save()
+    record_event(ctx, events.SETTINGS_UPDATED, {"fields": changed})
+    return settings_row(ctx, settings)

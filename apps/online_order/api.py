@@ -4,7 +4,7 @@ from live.ninja import bind, run_operation
 from ninja import Query, Router
 
 from apps.online_order import queries, services
-from apps.online_order.schemas import OrderListIn, OrderRefIn, TableCodeListIn
+from apps.online_order.schemas import OrderListIn, OrderRefIn, SettingsIn, TableCodeListIn
 from apps.table.schemas.tables import TableRefIn
 
 router = Router(tags=["online_order"])
@@ -38,3 +38,13 @@ async def order_accept(request, data: OrderRefIn):
 @bind(router, "online_order.order.reject", "/online_order/orders/reject")
 async def order_reject(request, data: OrderRefIn):
     return await run_operation(request, services.reject_order, data)
+
+
+@bind(router, "online_order.settings.get", "/online_order/settings")
+async def settings_get(request):
+    return await run_operation(request, queries.get_settings)
+
+
+@bind(router, "online_order.settings.update", "/online_order/settings")
+async def settings_update(request, data: SettingsIn):
+    return await run_operation(request, services.update_settings, data)

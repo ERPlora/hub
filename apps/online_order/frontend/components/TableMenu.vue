@@ -3,7 +3,8 @@
 // (ONLINE_ORDER-F04): the business and the table with its zone above it, the orders sent from this phone with their
 // status (ONLINE_ORDER-F06), the set menus and then each category with its dishes. Opening a dish reads its options;
 // opening a set menu shows its courses; either is added to the order, which the page's footer opens and sends. Its
-// calls go through base's public door, with the table's code in their body.
+// calls go through base's public door, with the table's code in their body. Outside the opening hours, when the business
+// takes orders only within them, the menu still shows but the order is not sent (ONLINE_ORDER-F07).
 import { EmptyState, type FormModalError, formatMoney, InlineFeedback, type Money } from '@erplora/ui/components';
 import { type ApiClient, ApiError } from '@erplora/ui/sdk';
 import { AppPage } from '@erplora/ui/shell';
@@ -29,10 +30,14 @@ const failure = ref<ApiError | null>(null);
 const { orders: sentOrders, notActive: codeGone, reconnecting, track } = useSentOrders(props.api, props.code);
 const notActive = computed(() => failure.value?.code === 'online_order.qr_not_active' || codeGone.value);
 const isEmpty = computed(() => !!menu.value && !menu.value.groups.length && !menu.value.combos.length);
+/** The send was refused because the hours ended while ordering. */
+const closedNow = ref(false);
+const closed = computed(() => menu.value?.ordering_open === false || closedNow.value);
 
 async function load(): Promise<void> {
   loading.value = true;
   failure.value = null;
+  closedNow.value = false;
   try {
     menu.value = await props.api.call('online_order.public.menu', { code: props.code });
   } catch (error) {
@@ -115,9 +120,10 @@ async function send(): Promise<void> {
     lines.value = [];
     basketOpen.value = false;
   } catch (error) {
-    // A refusal says why; anything else never reached the restaurant.
+    // A refusal says why; anything else never reached the restaurant. Closed, the page says so instead.
     const answered = error instanceof ApiError && error.status > 0;
-    sendError.value = answered ? error : { message: t('online_order.order.offline') };
+    if (answered && error.code === 'online_order.closed') closedNow.value = true;
+    else sendError.value = answered ? error : { message: t('online_order.order.offline') };
   } finally {
     sending.value = false;
   }
@@ -191,6 +197,14 @@ onMounted(load);
                 </p>
               </ion-text>
             </header>
+            <InlineFeedback
+              v-if="closed"
+              tone="warning"
+              data-testid="oo-menu-closed"
+              :heading="t('online_order.menu.closed')"
+            >
+              {{ t('online_order.menu.closedMessage') }}
+            </InlineFeedback>
             <SentOrders
               v-if="sentOrders.length"
               :orders="sentOrders"
@@ -257,6 +271,7 @@ onMounted(load);
               :money="money"
               :pending="sending"
               :error="sendError"
+              :closed="closed"
               @quantity="changeQuantity"
               @send="send"
             />

@@ -10,6 +10,9 @@ The page's reads (``online_order.public``, the one permission base's public door
 read the other apps with ``menu_reader(ctx)``: the same context able to read the table and the menu, and nothing that
 changes anything. A code that is no table's (regenerated, of a deleted table) is refused alike, saying nothing of the
 business. The orders a phone sent are read by their ids, and only those of the code's table.
+
+Whether the business is open is Schedules' own answer, read with ``schedule.view`` added: nobody of the staff, nor the
+visitor, needs a right in Schedules to know whether a table may order.
 """
 
 from dataclasses import replace
@@ -21,8 +24,9 @@ from live.context import OperationContext
 from live.errors import NotFound
 from live.operations import INTERNAL, operation
 
-from apps.online_order.models import Order, TableCode
+from apps.online_order.models import Order, Settings, TableCode
 from apps.online_order.schemas import (
+    NoIn,
     OrderListIn,
     OrderOut,
     OrderRefIn,
@@ -32,6 +36,7 @@ from apps.online_order.schemas import (
     PublicOptionsOut,
     PublicOrdersIn,
     PublicOrdersOut,
+    SettingsOut,
     TableCodeListIn,
     TableCodePage,
     WaitingCountIn,
@@ -55,6 +60,8 @@ ORDER_NOT_FOUND = _("This order does not exist.")
 DELETED_TABLE = _("Deleted table")
 #: The most menus a page of ``combo.combo.for_sale`` gives.
 COMBO_PAGE = 50
+#: What reading the business's hours adds: Schedules' read.
+HOURS_READS = frozenset({"schedule.view"})
 
 
 def page_url(ctx: OperationContext, code: str) -> str:
@@ -128,6 +135,56 @@ def table_of(reader: OperationContext, code: str, *, codes: QuerySet[TableCode] 
         raise NotFound(str(QR_NOT_ACTIVE), code=QR_NOT_ACTIVE_CODE) from gone
 
 
+def current_settings() -> Settings:
+    """The settings; the factory ones (unsaved) if they were never saved."""
+    return Settings.objects.first() or Settings()
+
+
+def _hours_reader(ctx: OperationContext) -> OperationContext:
+    return replace(ctx, permissions=ctx.permissions | HOURS_READS)
+
+
+def ordering_open(ctx: OperationContext) -> bool:
+    """Whether a table may send an order now: always, unless the business takes orders only within its hours."""
+    if not current_settings().only_when_open:
+        return True
+    return call(_hours_reader(ctx), "schedule.business.is_open", {}).is_open
+
+
+def settings_row(ctx: OperationContext, settings: Settings) -> dict:
+    return {
+        "auto_accept": settings.auto_accept,
+        "only_when_open": settings.only_when_open,
+        "hours_confirmed": call(_hours_reader(ctx), "schedule.week.get", {}).confirmed,
+    }
+
+
+@operation(
+    "online_order.settings.get",
+    kind="query",
+    permission="online_order.manage_settings",
+    input=NoIn,
+    output=SettingsOut,
+    expose_api=True,
+    ai={
+        "description": "Reads whether what diners choose on the table's QR goes straight onto the table, whether they "
+        "may only choose within the opening hours, and whether those hours are the business's own.",
+        "asks": {
+            "en": (
+                "does what diners choose on the table's QR go straight onto the table?",
+                "can diners use the table's QR outside opening hours?",
+            ),
+            "es": (
+                "¿lo que eligen los clientes con el QR de la mesa entra directo en la mesa?",
+                "¿los clientes pueden usar el QR de la mesa fuera del horario?",
+            ),
+        },
+    },
+)
+def get_settings(ctx: OperationContext, data: NoIn) -> dict:
+    return settings_row(ctx, current_settings())
+
+
 def _dish(row: Any) -> dict:
     """A row of ``inventory.product.list_for_sale``, as the customer sees it."""
     fields = ("id", "name", "description", "price", "image_url", "allergens")
@@ -184,6 +241,7 @@ def public_menu(ctx: OperationContext, data: PublicCodeIn) -> dict:
         "business_name": business_name(ctx.scope),
         "table_number": table.number,
         "zone_name": table.zone_name,
+        "ordering_open": ordering_open(ctx),
         "groups": [{"name": name, "items": items} for _id, name, items in product_groups(reader, shown, _dish)],
         "combos": _combos(reader),
     }

@@ -22,6 +22,8 @@ ROUTES = {
     ("GET", "/online_order/orders/count_pending", "online_order.order.count_pending"),
     ("POST", "/online_order/orders/accept", "online_order.order.accept"),
     ("POST", "/online_order/orders/reject", "online_order.order.reject"),
+    ("GET", "/online_order/settings", "online_order.settings.get"),
+    ("POST", "/online_order/settings", "online_order.settings.update"),
 }
 
 
@@ -106,3 +108,14 @@ def test_an_employee_reads_the_waiting_orders_and_accepts_one(employee_client, t
     again = post(employee_client, "/online_order/orders/reject", {"id": str(sent.id)})
     assert (again.status_code, again.json()["error"]["code"]) == (409, "online_order.order_decided")
     assert Order.objects.get().status == "accepted"
+
+
+@HUB_DB
+def test_the_owner_turns_on_accepting_orders_automatically_and_a_manager_may_not(client, make_user):
+    client.force_login(make_user("owner", host=A.key, role="hub_owner"))
+    saved = post(client, "/online_order/settings", {"auto_accept": True})
+    assert (saved.status_code, saved.json()["auto_accept"], saved.json()["only_when_open"]) == (200, True, False)
+    assert get(client, "/online_order/settings").json()["auto_accept"] is True
+    client.force_login(make_user("boss", host=A.key, role="hub_manager"))
+    for response in (get(client, "/online_order/settings"), post(client, "/online_order/settings", {"auto_accept": False})):
+        assert (response.status_code, response.json()["error"]["code"]) == (403, "permission_denied")

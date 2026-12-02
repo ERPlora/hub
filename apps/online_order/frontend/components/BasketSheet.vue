@@ -1,8 +1,17 @@
 <script setup lang="ts">
 // The order a customer is about to send from their table: each line with what goes with it, its note, one less and one
 // more, and its amount; the total; «Send order». The amounts are the menu's as the page shows them: the server prices
-// the order again when it arrives. One less of a line of one takes it out.
-import { EmptyState, FormModal, type FormModalError, formatMoney, type Money, QuantityStepper } from '@erplora/ui/components';
+// the order again when it arrives. One less of a line of one takes it out. While the business takes no orders (outside
+// its opening hours), it says so and «Send order» stays off.
+import {
+  EmptyState,
+  FormModal,
+  type FormModalError,
+  formatMoney,
+  InlineFeedback,
+  type Money,
+  QuantityStepper,
+} from '@erplora/ui/components';
 import { IonItem, IonLabel, IonList, IonNote } from '@ionic/vue';
 import { computed } from 'vue';
 
@@ -14,6 +23,7 @@ const props = defineProps<{
   money: Money | undefined;
   pending?: boolean;
   error?: FormModalError | null;
+  closed?: boolean;
 }>();
 const open = defineModel<boolean>('open', { required: true });
 defineEmits<{ quantity: [key: number, quantity: number]; send: [] }>();
@@ -32,13 +42,21 @@ function picked(line: BasketLine): string {
     v-model:open="open"
     :title="t('online_order.order.title')"
     :submit-label="t('online_order.order.send')"
-    :submit-disabled="!lines.length"
+    :submit-disabled="!lines.length || closed"
     :pending="pending"
     :error="error"
     size="md"
     testid="oo-order-sheet"
     @submit="$emit('send')"
   >
+    <InlineFeedback
+      v-if="closed"
+      tone="warning"
+      data-testid="oo-order-closed"
+      :heading="t('online_order.menu.closed')"
+    >
+      {{ t('online_order.menu.closedMessage') }}
+    </InlineFeedback>
     <EmptyState
       v-if="!lines.length"
       icon="ion:cart-outline"

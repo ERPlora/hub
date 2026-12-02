@@ -73,3 +73,19 @@ def test_an_order_whose_table_code_is_gone_is_still_decided_once(dishes):
         decide("online_order.order.reject", order_id)()
     assert getattr(other[0], "code", other[0]) == "online_order.order_decided"
     assert Order.objects.get().status == "rejected"
+
+
+def test_two_orders_of_a_table_without_a_check_sent_at_once_open_one_check_when_accepted_automatically(dishes):
+    run("online_order.settings.update", {"auto_accept": True}, ctx_for())
+    code = regenerate(make_table("4"))
+    line = {"product_id": str(dishes["cola"].id)}
+
+    def send():
+        return run("online_order.public.send", {"code": code, "lines": [line]}, visitor())
+
+    with meanwhile(writes("table_tablesession"), send) as other:
+        send()
+    assert getattr(other[0], "status", other[0]) == "accepted"
+    assert set(Order.objects.values_list("status", flat=True)) == {"accepted"}
+    [session] = TableSession.objects.all()
+    assert Check.objects.get(pk=session.order_id).lines.count() == 2

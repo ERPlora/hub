@@ -15,6 +15,7 @@ class OnlineOrderConfig(LiveAppConfig):
         "TableCode": "outside",
         "Order": "history",
         "OrderLine": "history",
+        "Settings": "settings",
     }
     kind = "app"
     verbose_name = _("Online orders")
@@ -33,15 +34,16 @@ class OnlineOrderConfig(LiveAppConfig):
     verticals = []
     # Out of the store until the customer can order: a printed QR must not open a page that does not exist yet.
     listed = False
-    # The tables and the menu, read by Tables' and Inventory's operations, and the table's check of Sales that an order
-    # goes into. Modifiers and Menus and combos add to the menu when they are on.
-    requires = ["table", "inventory", "sale"]
+    # The tables and the menu, read by Tables' and Inventory's operations, the table's check of Sales that an order
+    # goes into, and the opening hours of Schedules. Modifiers and Menus and combos add to the menu when they are on.
+    requires = ["table", "inventory", "sale", "schedule"]
     default_auto_field = "django.db.models.BigAutoField"
     permissions = {
         "online_order.view_qr_code": _("See the tables' QR codes"),
         "online_order.change_qr_code": _("Regenerate the tables' QR codes"),
         "online_order.view_order": _("See the tables' orders"),
         "online_order.change_order": _("Accept or reject the tables' orders"),
+        "online_order.manage_settings": _("Change the online orders settings"),
         "online_order.public": _("Open a table's ordering page"),
     }
     # The page base's public door serves without a session at /p/<slug>/order/<code>: whoever opens it holds
@@ -65,6 +67,10 @@ class OnlineOrderConfig(LiveAppConfig):
         Nav("qr_codes", _("QR codes"), "ion:qr-code-outline", "/online_order/qr-codes", permission="online_order.view_qr_code"),
         # «Orders», not «Orders to accept»: «accept» in the menu took the turn of Appointments' and Sales' tools.
         Nav("orders", _("Orders"), "ion:receipt-outline", "/online_order/orders", permission="online_order.view_order"),
+        Nav(
+            "settings", _("Settings"), "ion:settings-outline", "/online_order/settings",
+            permission="online_order.manage_settings",
+        ),
     ]
     # The bell counts the orders waiting for the staff, leading to them.
     bell = [

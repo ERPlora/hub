@@ -92,6 +92,10 @@ class PublicMenuOut(Schema):
     business_name: str = Field(description="The business's name, as erplora.com registered it; empty in a demo.")
     table_number: str = Field(description="The table's number.")
     zone_name: str | None = Field(description="The table's zone, if it has one.")
+    ordering_open: bool = Field(
+        description="Whether the table may send orders now: false outside the opening hours when the business takes "
+        "orders only within them."
+    )
     groups: list[MenuGroupOut] = Field(description="The dishes on sale shown on the menu, by category in their order.")
     combos: list[MenuComboOut] = Field(description="The menus on sale; none while Menus and combos is off.")
 
@@ -257,4 +261,30 @@ class OrderDecidedOut(Schema):
     id: UUID = Field(description="The order.")
     status: Literal["accepted", "rejected"] = Field(
         description="accepted: it is in its table's check and the kitchen has it; rejected: nothing of it is."
+    )
+
+
+class NoIn(Schema):
+    model_config = ConfigDict(extra="forbid")
+
+
+class SettingsIn(Schema):
+    model_config = ConfigDict(extra="forbid")
+
+    auto_accept: bool | None = Field(
+        None,
+        description="Every order a table sends from its QR goes into the table's check and on to the kitchen on its "
+        "own, the first one of a table without a check too; off, that first one waits for the staff.",
+    )
+    only_when_open: bool | None = Field(
+        None, description="Tables may send orders only within the business's opening hours (Schedules)."
+    )
+
+
+class SettingsOut(Schema):
+    auto_accept: bool = Field(description="Orders go in on their own, the first one of a table without a check too.")
+    only_when_open: bool = Field(description="Tables send orders only within the business's opening hours.")
+    hours_confirmed: bool = Field(
+        description="Whether the business's usual week in Schedules is its own; false while it is the default one "
+        "nobody confirmed (Monday to Friday, 9:00 to 18:00)."
     )

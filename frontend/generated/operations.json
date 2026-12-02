@@ -1495,6 +1495,14 @@
     "method": "post",
     "path": "/api/online_order/qr_codes/regenerate"
   },
+  "online_order.settings.get": {
+    "method": "get",
+    "path": "/api/online_order/settings"
+  },
+  "online_order.settings.update": {
+    "method": "post",
+    "path": "/api/online_order/settings"
+  },
   "reservation.reservation.list": {
     "method": "get",
     "path": "/api/reservation/reservations"

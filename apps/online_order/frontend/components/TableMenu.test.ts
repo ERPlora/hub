@@ -2,7 +2,8 @@
 // business's menu by category, each dish with its photo, description, allergens and price, and the set menus; the table
 // and its zone above it. Opening a dish shows its options, read then; opening a set menu, its courses. An order sent
 // shows above the menu with its status. A QR that is no longer active says so and nothing of the business; a menu that
-// could not be loaded, why, with «Retry».
+// could not be loaded, why, with «Retry». Outside the opening hours, when the business orders only within them, the
+// menu shows but says orders are not taken now, and the order is not sent (ONLINE_ORDER-F07).
 import { ApiError, type ApiClient } from '@erplora/ui/sdk';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -18,6 +19,7 @@ const MENU: PublicMenuOut = {
   business_name: 'Casa Pepe',
   table_number: '4',
   zone_name: 'Terrace',
+  ordering_open: true,
   groups: [
     {
       name: 'Starters',
@@ -417,5 +419,34 @@ describe('TableMenu: the order', () => {
     await click(s.inDoc('oo-order-sheet-submit'));
     await settle();
     expect(words(s.inDoc('oo-sent-order-order-1')!)).toContain('El local lo confirmará enseguida.');
+  });
+});
+
+describe('TableMenu: outside the opening hours', () => {
+  const CLOSED = 'Orders are not being taken right now';
+
+  it('shows the menu but says orders are not taken now, and the order is not sent', async () => {
+    const s = await setup({ ...MENU, ordering_open: false });
+    expect(words(s.inDoc('oo-menu-closed')!)).toContain(CLOSED);
+    expect(s.inDoc('oo-menu-dish-p1')).not.toBeNull();
+    await addDish(s, 'p2');
+    await click(s.inDoc('oo-order-view'));
+    expect(words(s.inDoc('oo-order-sheet')!)).toContain(CLOSED);
+    expect(disabled(s.inDoc('oo-order-sheet-submit'))).toBe(true);
+  });
+
+  it('when the hours end while ordering, the refusal turns the page closed and keeps the order', async () => {
+    const s = await setup();
+    expect(s.inDoc('oo-menu-closed')).toBeNull();
+    await sendFailing(s, new ApiError(409, 'online_order.closed', 'Orders are not being taken right now. Ask the staff.'));
+    expect(s.inDoc('oo-menu-closed')).not.toBeNull();
+    expect(disabled(s.inDoc('oo-order-sheet-submit'))).toBe(true);
+    expect(s.inDoc('oo-order-line-1')).not.toBeNull();
+  });
+
+  it('speaks Spanish', async () => {
+    const s = await setup({ ...MENU, ordering_open: false }, OPTIONS, 'es');
+    expect(words(s.inDoc('oo-menu-closed')!)).toContain('Ahora no se aceptan pedidos');
+    expect(words(s.inDoc('oo-menu-closed')!)).toContain('Pregunta al personal.');
   });
 });

@@ -65,7 +65,9 @@
         "exactly": "Choose {min}",
         "between": "Choose {min} to {max}",
         "atLeast": "Choose at least {min}"
-      }
+      },
+      "closed": "Orders are not being taken right now",
+      "closedMessage": "Ask the staff."
     },
     "order": {
       "less": "One less {name}",
@@ -126,6 +128,21 @@
       "rejected": "The order of table {number} was rejected.",
       "rejectedDeletedTable": "The order of a deleted table was rejected.",
       "failed": "The order could not be decided."
+    },
+    "settings": {
+      "title": "Settings",
+      "loading": "Loading…",
+      "loadError": "The settings could not be loaded.",
+      "forbidden": "You do not have permission to change these settings.",
+      "autoAccept": "Accept orders automatically",
+      "autoAcceptHint": "Every order goes into the table's check and on to the kitchen without anyone accepting it, the first one of a table without an open check too.",
+      "onlyWhenOpen": "Order only within opening hours",
+      "onlyWhenOpenHint": "Outside the opening hours of Schedules, the table's page shows the menu but does not let orders be sent.",
+      "hoursNotConfirmed": "Your opening hours are still the factory ones, Monday to Friday from 9:00 to 18:00: the tables will only be able to order then.",
+      "toSchedule": "Go to Schedules",
+      "save": "Save",
+      "saved": "Settings saved.",
+      "saveError": "Could not save the settings"
     }
   }
 }

@@ -84,6 +84,8 @@ export interface PublicMenuOut {
   business_name: string;
   table_number: string;
   zone_name: string | null;
+  /** False outside the opening hours when the business takes orders only within them. */
+  ordering_open: boolean;
   groups: MenuGroupOut[];
   combos: MenuComboOut[];
 }
@@ -185,6 +187,16 @@ export interface OrderDecidedOut {
   status: string;
 }
 
+/** «Accept orders automatically» and «Order only within opening hours», with whether the week of Schedules is the
+ *  business's own. */
+export interface SettingsOut {
+  auto_accept: boolean;
+  only_when_open: boolean;
+  hours_confirmed: boolean;
+}
+
+export type SettingsIn = Partial<Pick<SettingsOut, 'auto_accept' | 'only_when_open'>>;
+
 declare module '@erplora/ui/sdk' {
   interface Operations {
     'online_order.qr_code.list': { input: TableCodeListIn; output: TableCodePage };
@@ -197,5 +209,7 @@ declare module '@erplora/ui/sdk' {
     'online_order.order.count_pending': { input: Record<string, never>; output: { count: number } };
     'online_order.order.accept': { input: OrderRefIn; output: OrderDecidedOut };
     'online_order.order.reject': { input: OrderRefIn; output: OrderDecidedOut };
+    'online_order.settings.get': { input: Record<string, never>; output: SettingsOut };
+    'online_order.settings.update': { input: SettingsIn; output: SettingsOut };
   }
 }
