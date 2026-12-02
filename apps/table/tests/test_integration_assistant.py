@@ -95,6 +95,9 @@ def test_the_card_names_the_check_that_stays_when_two_tables_are_merged(room):
         "Destination table",
         "Destination zone",
     ]
+    by_number = {"into_table": "7", "into_zone": "Terraza"}
+    assert labels(assistant.cards.card(merge, by_number, "es", ctx=ctx_for(language="es"))) == ["Mesa de destino", "Zona de destino"]
+    assert labels(assistant.cards.card(merge, by_number, "en", ctx=ctx_for())) == ["Destination table", "Destination zone"]
 
 
 @HUB_DB
