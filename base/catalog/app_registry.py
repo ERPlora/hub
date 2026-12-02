@@ -45,6 +45,7 @@ class AppEntry:
     verticals: list[str]
     listed: bool
     docs: dict[str, str] = field(default_factory=dict)
+    videos: dict[str, str] = field(default_factory=dict)
 
 
 def load_app_icons() -> dict[str, str] | None:
@@ -157,6 +158,11 @@ def _documents(config, problems: list[str]) -> dict[str, str]:
     return docs
 
 
+def _videos(config) -> dict[str, str]:
+    """The video that presents the app, by language; the ones of its tasks only show in its help."""
+    return dict(config.help.videos) if config.help else {}
+
+
 def _image_files(app: Path) -> Iterator[tuple[PurePosixPath, str | None]]:
     """``(path relative to the app, problem)`` of everything under its ``docs/img/``, hidden ones left out.
 
@@ -242,6 +248,7 @@ def build_registry(
                     verticals=sorted(config.verticals),
                     listed=bool(config.listed),
                     docs=docs,
+                    videos=_videos(config),
                 )
             )
     if problems:
