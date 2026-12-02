@@ -14,6 +14,7 @@ did, without spending a number. The clock is ``_now()``, and a day is its date o
 from . import (
     public as public,
     issuer as issuer,
+    payment_details as payment_details,
     manual as manual,
     from_sale as from_sale,
     substitution as substitution,

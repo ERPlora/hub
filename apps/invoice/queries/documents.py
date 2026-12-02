@@ -16,6 +16,7 @@ from live.operations import get as get_operation
 
 from apps.invoice.document_issuer import document_issuer
 from apps.invoice.models import Invoice
+from apps.invoice.payment_details import printed_iban
 from apps.invoice.queries.rows import _loaded
 from base.business import money_text
 
@@ -148,6 +149,7 @@ def render_document(invoice: Invoice, *, duplicate: bool = False, qr: dict | Non
         if invoice.operation_date != invoice.issue_date
         else "",
         "due_date": date_format(invoice.due_date, "SHORT_DATE_FORMAT") if invoice.due_date else "",
+        "payment_iban": printed_iban(invoice.payment_iban),
         # RD 1619/2012 art. 6.1.f: the unit price without VAT and the discount apart, the amount its base.
         "discounted": discounted,
         "lines": [

@@ -317,7 +317,7 @@ describe('OPERATION_ROUTES', () => {
     expect(Object.keys(OPERATION_ROUTES).filter((op) => op.startsWith('cash_register.'))).toHaveLength(19);
   });
 
-  it('binds the twenty-nine routed invoice operations to apps/invoice/api.py (issuer.sync is the system\'s)', () => {
+  it('binds the thirty routed invoice operations to apps/invoice/api.py (issuer.sync is the system\'s)', () => {
     expect(OPERATION_ROUTES).toMatchObject({
       'invoice.invoice.list': { method: 'get', path: '/api/invoice/invoices' },
       'invoice.invoice.export': { method: 'get', path: '/api/invoice/invoices/export' },
@@ -348,8 +348,9 @@ describe('OPERATION_ROUTES', () => {
       'invoice.numbering.allocations': { method: 'get', path: '/api/invoice/numbering/allocations' },
       'invoice.issuer.get': { method: 'get', path: '/api/invoice/issuer' },
       'invoice.issuer.update': { method: 'post', path: '/api/invoice/issuer' },
+      'invoice.payment_details.update': { method: 'post', path: '/api/invoice/payment_details' },
     });
-    expect(Object.keys(OPERATION_ROUTES).filter((op) => op.startsWith('invoice.'))).toHaveLength(29);
+    expect(Object.keys(OPERATION_ROUTES).filter((op) => op.startsWith('invoice.'))).toHaveLength(30);
   });
 
   it('names every operation <app>.<entity>.<action> and keeps every route under /api/', () => {

@@ -64,6 +64,15 @@ const loadError = computed(() => {
 });
 
 
+/** How it is paid, the ones it says (INVOICE-F27). */
+function paymentRows(doc: InvoiceOut) {
+  const rows = [
+    { key: 'payment-method', label: t('invoice.payment.method'), value: doc.payment_method },
+    { key: 'payment-iban', label: t('invoice.payment.iban'), value: doc.payment_iban },
+  ];
+  return rows.filter((row) => row.value);
+}
+
 const fields = computed(() => {
   const doc = invoice.value;
   if (!doc) return [];
@@ -77,6 +86,7 @@ const fields = computed(() => {
     rows.push({ key: 'operation-date', label: t('invoice.detail.fields.operationDate'), value: formatDate(doc.operation_date, locale.value) });
   }
   if (doc.due_date) rows.push({ key: 'due-date', label: t('invoice.detail.fields.dueDate'), value: formatDate(doc.due_date, locale.value) });
+  rows.push(...paymentRows(doc));
   rows.push(
     { key: 'customer', label: t('invoice.detail.fields.customer'), value: doc.customer_name || '—' },
     { key: 'customer-tax-id', label: t('invoice.detail.fields.customerTaxId'), value: doc.customer_tax_id || '—' },

@@ -27,6 +27,8 @@ export const INVOICE: InvoiceOut = {
   withholding_rate: null,
   withholding_amount: 0,
   payable_amount: 1210,
+  payment_method: '',
+  payment_iban: '',
   tax_breakdown: [{ tax: 'vat', regime: '01', qualification: 'subject', exempt_reason: '', rate: '21.00', surcharge_rate: '0.00', base: 1000, quota: 210, surcharge_quota: 0 }],
   rectification_kind: '',
   sale_id: null,

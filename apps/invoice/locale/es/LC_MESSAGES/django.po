@@ -1317,3 +1317,21 @@ msgstr "Total"
 #: templates/invoice/email.txt
 msgid "If you have any questions, just reply to this email."
 msgstr "Para cualquier duda, basta con responder a este correo."
+
+#: models.py templates/invoice/invoice.html templates/invoice/email.txt
+msgctxt "invoice"
+msgid "payment method"
+msgstr "forma de pago"
+
+#: models.py templates/invoice/invoice.html templates/invoice/email.txt
+msgid "IBAN"
+msgstr "IBAN"
+
+#: templates/invoice/invoice.html templates/invoice/email.txt
+msgctxt "invoice"
+msgid "Payment method"
+msgstr "Forma de pago"
+
+#: schemas/payment_details.py
+msgid "That IBAN is not valid."
+msgstr "Ese IBAN no es válido."

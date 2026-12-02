@@ -27,8 +27,8 @@ from base.tests.test_assistant_asks import english_words_test, own_words_test, s
 
 #: Invoicing's assistant tools: its reads (invoices, their A4 page, its PDF, its emails and what a sale or a refund has, a manual line's
 #: rate, the rectification it would issue, the issuer, the numbering and its series) and its writes (issue by hand or
-#: from a sale, replace a ticket, mark paid, print, email, rectify by hand, from a refund or from a void, the issuer and the
-#: series). What only the platform does (the hub of ERPlora's own invoices, the issuer from the account) is
+#: from a sale, replace a ticket, mark paid, print, email, rectify by hand, from a refund or from a void, the issuer, the
+#: payment details and the series). What only the platform does (the hub of ERPlora's own invoices, the issuer from the account) is
 #: ``INTERNAL``.
 TOOLS = {
     "invoice.invoice.list",
@@ -58,13 +58,14 @@ TOOLS = {
     "invoice.invoice.rectify_from_refund",
     "invoice.invoice.rectify_from_void",
     "invoice.issuer.update",
+    "invoice.payment_details.update",
     "invoice.series.create",
     "invoice.series.update",
 }
 #: What rectifies an invoice, decides how the documents are numbered and who issues them, or downloads everyone's
 #: (``invoice.rectify_invoice``, ``invoice.manage_series``, ``invoice.manage_issuer``, ``invoice.view_all_invoices``;
 #: WORKBOOK «Quién puede qué»), none of them a write a manager approves: an employee's assistant is never offered them,
-#: as the screens give an employee no «Rectificar», no series, no issuer and no «Descargar en Excel».
+#: as the screens give an employee no «Rectificar», no series, no issuer nor payment details and no «Descargar en Excel».
 NOT_THE_EMPLOYEES = {
     "invoice.invoice.export",
     "invoice.invoice.rectification_preview",
@@ -72,11 +73,13 @@ NOT_THE_EMPLOYEES = {
     "invoice.invoice.rectify_from_refund",
     "invoice.invoice.rectify_from_void",
     "invoice.issuer.update",
+    "invoice.payment_details.update",
     "invoice.series.create",
     "invoice.series.update",
 }
-#: The issuer is set by who runs the business and an administrator only (``invoice.manage_issuer``).
-NOT_THE_MANAGERS = {"invoice.issuer.update"}
+#: The issuer and the payment details are set by who runs the business and an administrator only
+#: (``invoice.manage_issuer``).
+NOT_THE_MANAGERS = {"invoice.issuer.update", "invoice.payment_details.update"}
 
 #: The owner's requests of the real-model QA (``tests/e2e/qa/probes/owner-es-invoice-2026-11-08.json``) as they were
 #: said, and nothing of the tools' ``asks``: before Invoicing said its asks, marking an invoice paid and replacing a
@@ -208,6 +211,8 @@ OWN_WORDS = [
     ("en", "invoice.invoice.rectify_from_void", "I voided this morning's one and it still has nothing to show for it"),
     ("es", "invoice.issuer.update", "ya no estamos en la calle de antes: el domicilio ahora es Avenida Castilla 8"),
     ("en", "invoice.issuer.update", "our company moved to Avenida Castilla 8: change where it is"),
+    ("es", "invoice.payment_details.update", "que los clientes nos abonen con Bizum al 600 111 222 a partir de ahora"),
+    ("en", "invoice.payment_details.update", "from now on we get paid through Bizum at 600 111 222"),
     ("es", "invoice.series.create", "para la feria de 2027 quiero una numeración propia, aparte de la normal"),
     ("en", "invoice.series.create", "we open at the airport next month: it needs a separate numbering"),
     ("es", "invoice.series.update", "renombra la de Obras como Reformas"),
