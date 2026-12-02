@@ -154,9 +154,9 @@ def test_a_hub_of_before_keeps_every_app_on_and_its_roots_chosen():
 
 @HUB_DB
 @pytest.mark.parametrize("name", ["erp", "erplora"], ids=["renamed", "not-renamed-yet"])
-def test_erploras_own_hub_has_every_app_on_and_the_worker_scope_is_not_the_platform(settings, name):
-    """ERPlora's own hub issues its invoices with Invoicing and VeriFactu, under its name and under the one its row had
-    before; the worker's legacy scope is not it."""
+def test_erploras_own_hub_starts_with_every_app_on_and_the_worker_scope_is_not_the_platform(settings, name):
+    """ERPlora's own hub, before it chooses any app, has every app on, under its name and under the one its row had
+    before; the worker's legacy scope is not it. How it chooses its apps is ``test_app_activation_platform.py``."""
     settings.WORKER_SCOPE_SLUG = "worker-scope"
     graph = activation.module_graph()
     scope = Scope("host", name)

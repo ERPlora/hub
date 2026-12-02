@@ -10,6 +10,10 @@ from typing import Any
 from django.conf import settings
 from live.slugs import validate_hub_slug
 
+#: What ERPlora's own hub issues ERPlora's invoices with: always on in it, with what they need, whatever its owner
+#: turns off (``base.activation.platform_states``).
+ISSUING_APPS = ("invoice", "verifactu")
+
 
 def names() -> tuple[str, str]:
     return settings.PLATFORM_HUB_SLUG, settings.PLATFORM_HUB_FORMER_SLUG
