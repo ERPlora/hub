@@ -3,13 +3,13 @@
 // working day replaces what was declared; the server says when there is no working day to declare in.
 import { FormModal, MoneyInput } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
-import { toastSuccess } from '@erplora/ui/shell';
 import { computed, shallowRef, watch } from 'vue';
 
 import { useT } from '../../../sale/frontend/composables/useT';
 import { refusal } from '../../../sale/frontend/lib/refusal';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
+import { useAmountSave } from '../composables/useAmountSave';
 import { declareInput } from '../lib/tipInput';
 
 const open = defineModel<boolean>('open', { required: true });
@@ -19,8 +19,7 @@ const money = useBusinessMoney();
 const command = useCommand('tip.declaration.add');
 
 const amount = shallowRef('');
-/** The key of what the screen could not read in the amount. */
-const amountError = shallowRef('');
+const { amountError, save: submit } = useAmountSave(command, open);
 
 watch(
   open,
@@ -36,19 +35,7 @@ watch(
 const error = computed(() => refusal(command.error.value, t('tip.declare.failed')));
 
 async function save(): Promise<void> {
-  const built = declareInput(amount.value, money.value);
-  if ('errors' in built) {
-    amountError.value = built.errors.amount;
-    return;
-  }
-  amountError.value = '';
-  try {
-    await command.run(built.input);
-  } catch {
-    return; // The window shows `command.error`.
-  }
-  toastSuccess(t('tip.declare.done'));
-  open.value = false;
+  await submit(declareInput(amount.value, money.value), t('tip.declare.done'));
 }
 
 const canDismiss = useUnsavedFormOnOpen('tip-declare', () => amount.value, open);

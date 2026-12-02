@@ -5,7 +5,6 @@
 // said by the server, inside the window. The new row comes back through the list's stream.
 import { FormModal, MoneyInput } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
-import { toastSuccess } from '@erplora/ui/shell';
 import { IonInput, IonLabel, IonSegment, IonSegmentButton, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, shallowRef, watch } from 'vue';
 
@@ -13,7 +12,9 @@ import { useT } from '../../../sale/frontend/composables/useT';
 import { refusal } from '../../../sale/frontend/lib/refusal';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
-import { type RecordForm, recordInput } from '../lib/tipInput';
+import { useAmountSave } from '../composables/useAmountSave';
+import { type Built, type RecordForm, recordInput } from '../lib/tipInput';
+import type { TipRecordIn } from '../operations';
 
 const open = defineModel<boolean>('open', { required: true });
 
@@ -25,8 +26,7 @@ const command = useCommand('tip.tip.add');
 
 const EMPTY: RecordForm = { target: 'sale', sale: '', methodId: '', amount: '' };
 const form = shallowRef<RecordForm>({ ...EMPTY });
-/** The key of what the screen could not read in the amount. */
-const amountError = shallowRef('');
+const { amountError, save: submit } = useAmountSave(command, open);
 
 function set<K extends keyof RecordForm>(field: K, value: RecordForm[K]): void {
   form.value = { ...form.value, [field]: value };
@@ -46,19 +46,9 @@ watch(
 const error = computed(() => refusal(command.error.value, t('tip.form.failed')));
 
 async function save(): Promise<void> {
-  const built = recordInput(form.value, money.value);
-  if ('errors' in built) {
-    amountError.value = built.errors.amount;
-    return;
-  }
-  amountError.value = '';
-  try {
-    await command.run(built.input as Parameters<typeof command.run>[0]);
-  } catch {
-    return; // The window shows `command.error`.
-  }
-  toastSuccess(t('tip.form.done'));
-  open.value = false;
+  // What was left empty does not travel: the server says what is missing in its own words.
+  const built = recordInput(form.value, money.value) as Built<TipRecordIn>;
+  await submit(built, t('tip.form.done'));
 }
 
 const canDismiss = useUnsavedFormOnOpen('tip-form', () => `${form.value.sale}${form.value.amount}`, open);
