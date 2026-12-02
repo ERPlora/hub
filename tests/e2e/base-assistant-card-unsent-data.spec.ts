@@ -19,7 +19,12 @@ const NEEDED = ['customer', 'tax', 'sale', 'inventory', 'website'];
 /** A photo of the website's own, uploaded as the editor uploads one. */
 async function uploaded(page: Page, filename: string, hue: number): Promise<{ id: string; url: string }> {
   const data = (await photo(page, filename, hue)).toString('base64');
-  return post(page.context(), '/website/images', { filename, content_type: 'image/jpeg', data_base64: data });
+  const image = await post<{ id: string; url: string }>(page.context(), '/website/images', {
+    filename,
+    content_type: 'image/jpeg',
+    data_base64: data,
+  });
+  return { id: image.id, url: image.url };
 }
 
 test('BASE-F97 — in Spanish the card says what the write does not send, as each screen says it', async ({ browser }) => {
