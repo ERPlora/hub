@@ -153,6 +153,32 @@ describe('NumberConnection: Meta’s window (WHATSAPP_INBOX-F01)', () => {
     expect(disabled(s.find('whatsapp-inbox-number-connect').element)).toBe(false);
   });
 
+  const UNCONFIRMED = 'erplora.com did not confirm the connection. In a moment “Your number” will say whether it is connected; if it is not, connect it again.';
+  const unconfirmed: Answers = { [PREPARE]: [200, READY], [CONNECT]: [503, { error: { code: 'whatsapp_inbox.connect_unknown', message: UNCONFIRMED } }] };
+
+  it('a connection erplora.com did not confirm stops being said once «Your number» shows it connected', async () => {
+    const s = await setup(CHANNEL, unconfirmed);
+    await click(s.find('whatsapp-inbox-number-connect').element);
+    back({ state: new URL(opened[0]).searchParams.get('state'), code: 'AQD' });
+    await settle();
+    expect(s.find('whatsapp-inbox-number-failed').text()).toBe(UNCONFIRMED);
+
+    await s.wrapper.setProps({ channel: CONNECTED });
+    await flush();
+    expect(s.find('whatsapp-inbox-number-failed').exists()).toBe(false);
+    expect(s.text()).toContain('Connected');
+  });
+
+  it('a number already shown connected is not contradicted by a late «not confirmed»', async () => {
+    const s = await setup(CHANNEL, unconfirmed);
+    await click(s.find('whatsapp-inbox-number-connect').element);
+    await s.wrapper.setProps({ channel: CONNECTED });
+    back({ state: new URL(opened[0]).searchParams.get('state'), code: 'AQD' });
+    await settle();
+    expect(s.sent().at(-1)?.path).toBe(CONNECT);
+    expect(s.find('whatsapp-inbox-number-failed').exists()).toBe(false);
+  });
+
   it('a window closed, refused by Meta or blocked by the browser says so', async () => {
     const closed = await setup(CHANNEL);
     vi.useFakeTimers({ toFake: ['setInterval', 'Date'] });
