@@ -82,8 +82,9 @@ Configuración inicial, paso a paso:
 ### Menús
 Aquí están tus menús, con su foto, su precio cerrado, si se toman en el local o se venden para llevar y si están a la
 venta. Con **+** creas uno; en su fila, «Editar datos» lo cambia y «Retirar» lo quita de la venta con sus platos. Toca
-un menú para abrir su constructor: ahí añades sus platos, en cada plato las elecciones con su suplemento, y marcas lo
-que hoy está agotado. Arriba del constructor, un aviso dice si el menú ya sale en el TPV o qué le falta.
+un menú para abrir su constructor: ahí añades sus platos, cada uno un paso de ese menú (Primero, Segundo, Postre,
+Bebida) que el TPV pregunta en su orden; en cada plato, las elecciones con su suplemento, y marcas lo que hoy está
+agotado. Arriba del constructor, un aviso dice si el menú ya sale en el TPV o qué le falta.
 
 #### Detalle
 Menú **Menús**. Tabla de menús con el buscador «Buscar un menú…» (busca por nombre y por nombre de
@@ -110,8 +111,7 @@ se factura como entrega de bienes: su precio se repartirá entre los componentes
 por cada uno.». Debajo, si el menú todavía no sale en el TPV, otro aviso, «Todavía no sale en el TPV»,
 dice por qué, un motivo por línea.
 
-Después, la sección «Platos» («Un plato es un paso de ESTE menú: Primero, Segundo, Postre, Bebida. Su
-orden es el orden en que se pregunta.») y una tarjeta por plato, en orden: nombre, su regla
+Después, la sección «Platos» con una tarjeta por plato, en orden: nombre, su regla
 («Obligatorio · elige 1 · hasta 1 · sin repetir») y, con permiso de gestión, el asa de arrastre,
 «Subir», «Bajar», «Editar datos» y «Retirar». Dentro, «Elecciones»: una fila por producto con su
 suplemento con su signo («+2,00 €» en España, «+2,00 zł» en Polonia), una marca «Agotado» si no está disponible hoy, «Agotado en Inventario» si su producto está agotado

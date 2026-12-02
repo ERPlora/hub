@@ -88,17 +88,17 @@ Initial setup, step by step:
 Four tabs at the bottom, the same as the menu: **Printers**, **Devices**, **Queue** and **Settings**.
 
 ### Printers
-<!-- from WORKBOOK.md sha256:43f8c11f80bc -->
+<!-- from WORKBOOK.md sha256:59e8f54219a4 -->
 Here you see at a glance whether the paper comes out. At the top, one card per role (Receipt, Kitchen, Bar, Label)
 says whether it has a printer and a device, how much is waiting in the queue and which printer it comes out of. Below
 are your printers, with their connection, their paper and their state. With "Add printer" you add one by its address,
 or with "Search printers" you find it on the network; on each row, "Test" prints a test page and "Test the drawer"
-opens the drawer connected to it.
+opens the drawer connected to it. The paper is taken out by the ERPlora app on the device next to the printer: a
+browser cannot reach printers.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:76d46d892718 -->
-Menu **Printing → Printers**. Title "Printing" and the sentence "Add the business's printers, say what each one
-prints and check that paper comes out.". Two areas, in this order:
+<!-- from WORKBOOK.md sha256:c3e07f074414 -->
+Menu **Printing → Printers**. Title "Printing". Two areas, in this order:
 
 - **Print queue**: one card for each role that has a printer or jobs
   waiting (a new business sees none), with its name ("Receipt", "Kitchen", "Bar",
@@ -125,9 +125,7 @@ prints and check that paper comes out.". Two areas, in this order:
   "Inactive". Per row:
   "Edit", "Test", "Test the drawer" (not on the system printer, which has no drawer) and
   "Deactivate"/"Activate"; "Test" and "Test the drawer", only on an active one. At the top, "Search printers" (PRINTING-F02) and "Add
-  printer". Empty: "No printers yet. Add the one at your till by its address.". A note reminds that the paper is
-  taken out by the ERPlora app on the device next to the printer; in a browser it adds "a browser cannot reach
-  printers", and inside the app it does not talk about browsers.
+  printer". Empty: "No printers yet. Add the one at your till by its address.".
 
 The **New printer / Edit printer** window has "Name", "Connection" ("Network", "USB", "Bluetooth",
 "System printer (A4)"), "IP address or name" and "Port" (network; 9100 from the factory), "Bluetooth
@@ -154,10 +152,9 @@ the devices on this list print, with anybody's session. From that device, "Print
 the printers it reaches; the list says when each one was last seen, and on each row you can change it or retire it.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:a932cb69e92f -->
-Menu **Printing → Devices**. Title "Devices that print" and the sentence "Only the devices set up here
-print the queue, with anybody’s session: set up the one next to the printers from that
-device.". Underneath, a note about the device it is being looked at on: "This device prints for: Till,
+<!-- from WORKBOOK.md sha256:fba81eac21b9 -->
+Menu **Printing → Devices**. Title "Devices that print". Underneath, a note about the device it is being looked at
+on: "This device prints for: Till,
 Kitchen." (in green); if it is not set up, to whoever manages the printers "This device does not print yet:
 «Print from this device» sets it up with the printers it reaches." and to everybody else "This device does not
 print here: someone who manages the printers sets it up from it.". In a browser, to everybody and in amber: "A

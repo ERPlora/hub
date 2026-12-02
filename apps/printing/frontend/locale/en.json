@@ -71,9 +71,6 @@
     },
     "printers": {
       "heading": "Printers",
-      "intro": "Add the business's printers, say what each one prints and check that paper comes out.",
-      "appNote": "Paper comes out through the ERPlora app on the device next to the printer: a browser cannot reach printers.",
-      "appNoteInApp": "Paper comes out through the ERPlora app on the device next to the printer.",
       "add": "Add printer",
       "empty": "No printers yet. Add the one at your till by its address.",
       "loading": "Loading…",
@@ -114,7 +111,6 @@
     },
     "devices": {
       "heading": "Devices that print",
-      "intro": "Only the devices set up here print the queue, with anybody’s session: set up the one next to the printers from that device.",
       "add": "Print from this device",
       "empty": "No device prints yet. Set up the one next to the printers from that device.",
       "loading": "Loading…",

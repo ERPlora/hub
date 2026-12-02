@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Sales & POS → Quick notes (SALE-F36; WORKBOOK «Pantallas · Notas rápidas»): the old intro, then the live
+// Sales & POS → Quick notes (SALE-F36; WORKBOOK «Pantallas · Notas rápidas»): the live
 // `sale.quick_note.list` in a server-side DataTable — Note and Position —, «Search a note…», 50 a page
 // sorted by position. Whoever may change the till settings gets «+», «Edit» (also a tap on the row) and
 // «Delete» (confirmed with the old «Delete quick note»); anyone else sees the list read-only. New, changed
@@ -97,12 +97,6 @@ const cardTitle = (row: QuickNoteOut): string => row.text;
     :tabs="tabs"
     :tabs-label="$t('sale.tabs.label')"
   >
-    <p
-      class="sale-backoffice-intro"
-      data-testid="sale-quick-notes-intro"
-    >
-      {{ $t('sale.quickNotes.intro') }}
-    </p>
     <ListNotices
       testid="sale-quick-notes"
       :status="status"
@@ -163,10 +157,3 @@ const cardTitle = (row: QuickNoteOut): string => row.text;
     />
   </AppPage>
 </template>
-
-<style scoped>
-.sale-backoffice-intro {
-  margin: 0 0 12px;
-  color: var(--ion-color-medium-shade, #5f5f5f);
-}
-</style>

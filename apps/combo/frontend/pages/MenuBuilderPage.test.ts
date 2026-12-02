@@ -15,6 +15,7 @@ import CourseCard from '../components/CourseCard.vue';
 import CourseForm from '../components/CourseForm.vue';
 import type { ComboDetailOut, GroupOut } from '../operations';
 import MenuBuilderPage from './MenuBuilderPage.vue';
+import { paragraphsBeside } from '../../../../frontend/testing/screen-intro';
 
 const OP = 'combo.combo.get';
 
@@ -126,6 +127,12 @@ describe('MenuBuilderPage', () => {
     ]);
     await s.show({ ...MENU, groups: [] });
     expect(s.inDoc('combo-builder-empty')?.textContent).toContain('No courses yet.');
+  });
+
+  it('«Courses» opens on the courses themselves: its «?» help explains what a course is', async () => {
+    const s = await setup();
+    await s.show(MENU);
+    expect(paragraphsBeside(s.wrapper.get('[data-testid="combo-builder-courses"]').element)).toEqual([]);
   });
 
   it('the arrows and the handle save the whole order of the courses', async () => {

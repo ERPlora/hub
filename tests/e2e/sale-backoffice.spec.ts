@@ -38,7 +38,8 @@ const threeShots = (page: Page, name: string, ready: (page: Page) => Promise<voi
 test('SALE-F36: the owner prepares a quick note, changes it and deletes it', async ({ page }) => {
   await login(page, A, '/sale/quick-notes');
   await listReady(page, 'sale-quick-notes');
-  await expect(shown(page).locator('[data-testid=sale-quick-notes-intro]')).toBeVisible();
+  // It opens on the list: what explains the screen is in its «?» help, never a paragraph on the page.
+  await expect(shown(page).locator('.page-fill > p')).toHaveCount(0);
 
   await shown(page).locator('[data-testid=sale-quick-notes-add]').click();
   const form = page.locator('ion-modal[data-testid=sale-quick-note-form]');

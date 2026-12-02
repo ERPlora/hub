@@ -14,6 +14,7 @@ import type { RouteOut } from '../operations/routing';
 import type { StationOut } from '../operations/stations';
 import StationsPage from './StationsPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { paragraphsBeside } from '../../../../frontend/testing/screen-intro';
 import { rowButtonNames } from '../../../../base/frontend/__tests__/mount-base';
 
 /** A prop of a mounted component, whatever its type (a generic component's props read as `never`). */
@@ -67,6 +68,12 @@ describe('StationsPage', () => {
     for (const words of ['Grill', 'Screen and paper', 'Kitchen', 'Bar printer', 'Paper only', 'Yes', 'No', 'Burger']) expect(text, words).toContain(words);
     expect(prop(s.stations(), 'searchPlaceholder')).toBe('Search station…');
     expect(s.find('kitchen-routing-title').text()).toBe('Product/category routing → station');
+  });
+
+  it('the routing’s heading sits straight on its list: its «?» help explains where the unrouted goes', async () => {
+    const s = await setup();
+    await s.show([GRILL], [BURGER]);
+    expect(paragraphsBeside(s.find('kitchen-routing-title').element)).toEqual([]);
   });
 
   it('adds, edits and routes from the stations', async () => {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Sales & POS → Sections (SALE-F35; WORKBOOK «Pantallas · Secciones»): the old intro, then the live
+// Sales & POS → Sections (SALE-F35; WORKBOOK «Pantallas · Secciones»): the live
 // `sale.department.list` in a server-side DataTable — Name, «VAT charged» and Position —, «Search a
 // section…», 50 a page sorted by position. «VAT charged» reads «Name · rate» with the rate the server
 // says the category charges today (`tax_rate_pct`). Whoever may change the till settings gets «+», «Edit»
@@ -108,12 +108,6 @@ const cardTitle = (row: DepartmentOut): string => row.name;
     :tabs="tabs"
     :tabs-label="$t('sale.tabs.label')"
   >
-    <p
-      class="sale-backoffice-intro"
-      data-testid="sale-departments-intro"
-    >
-      {{ $t('sale.departments.intro', { tax: taxName }) }}
-    </p>
     <ListNotices
       testid="sale-departments"
       :status="status"
@@ -174,10 +168,3 @@ const cardTitle = (row: DepartmentOut): string => row.name;
     />
   </AppPage>
 </template>
-
-<style scoped>
-.sale-backoffice-intro {
-  margin: 0 0 12px;
-  color: var(--ion-color-medium-shade, #5f5f5f);
-}
-</style>

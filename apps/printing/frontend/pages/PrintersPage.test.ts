@@ -1,9 +1,9 @@
-// Printing → Printers (PRINTING-F01, F03–F05, F19; WORKBOOK «Pantallas · Impresoras»): the intro, the print
-// queue's summary, and the business's printers, live, by name — Name, Role, Connection, Address, Paper,
+// Printing → Printers (PRINTING-F01, F03–F05, F19; WORKBOOK «Pantallas · Impresoras»): the print
+// queue's summary and the business's printers, live, by name — Name, Role, Connection, Address, Paper,
 // Status (with the last error) and Active —, with «Add printer», «Edit», «Test» and «Deactivate»/«Activate»
 // by permission. «Test» queues the test page and says so; a refusal is said in the server's words.
 import { DataTable, type DataTableAction, type DataTableColumn } from '@erplora/ui/components';
-import { AppPage, applySurface, toastError, toastSuccess } from '@erplora/ui/shell';
+import { AppPage, toastError, toastSuccess } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -25,6 +25,7 @@ import type { PrinterOut } from '../operations/printers';
 import PrintersPage from './PrintersPage.vue';
 import en from '../locale/en.json';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
+import { paragraphsBeside } from '../../../../frontend/testing/screen-intro';
 import { accessibleName } from '../../../../base/frontend/__tests__/mount-base';
 
 const LIST = 'printing.printer.list';
@@ -46,16 +47,20 @@ async function setup(options: MountOptions = {}) {
 }
 
 describe('PrintersPage', () => {
-  it('is Printing’s page: its tabs, the intro, the queue’s summary and the printers', async () => {
+  it('is Printing’s page: its tabs, the queue’s summary and the printers', async () => {
     const s = await setup();
     const page = s.wrapper.findComponent(AppPage);
     expect(page.props('title')).toBe('Printing');
     expect((page.props('tabs') as Array<{ id: string }>).map((tab) => tab.id)).toEqual(['printers', 'devices', 'jobs', 'settings']);
-    expect(s.find('printing-printers-intro').text()).toBe("Add the business's printers, say what each one prints and check that paper comes out.");
     expect(s.wrapper.findComponent(QueueSummary).exists()).toBe(true);
     expect(s.find('printing-printers-heading').text()).toBe('Printers');
-    expect(s.find('printing-printers-app-note').exists()).toBe(true);
     expect(s.params(LIST)).toEqual([{ limit: 100 }]);
+  });
+
+  it('opens on the queue’s summary, and the printers’ heading on the list: its «?» help explains the rest', async () => {
+    const s = await setup();
+    expect(paragraphsBeside(s.wrapper.findComponent(QueueSummary).element)).toEqual([]);
+    expect(s.find('printing-printers-heading').element.parentElement?.nextElementSibling).toBe(s.table().element);
   });
 
   it('paints each printer’s role, connection, address, paper, status and last error', async () => {
@@ -241,23 +246,6 @@ describe('PrintersPage: the list fills the page', () => {
   it('AppPage `fill` and its DataTable `fill`, only stacks between them: from the topbar to the tabbar', async () => {
     const s = await setup();
     expect(listFillProblems(s.wrapper)).toEqual([]);
-  });
-});
-
-describe('the note says what is true where it is read', () => {
-  afterEach(() => applySurface('web'));
-
-  it('a browser is told it cannot reach printers; inside the app nobody is told about a browser', async () => {
-    const web = await setup();
-    expect(web.find('printing-printers-app-note').text()).toBe(en.printing.printers.appNote);
-    for (const surface of ['desktop', 'mobile'] as const) {
-      applySurface(surface);
-      const app = await setup();
-      expect(app.find('printing-printers-app-note').text()).toBe(en.printing.printers.appNoteInApp);
-    }
-    // The account the app opens in the system browser is a browser: it cannot reach printers either.
-    applySurface('account');
-    expect((await setup()).find('printing-printers-app-note').text()).toBe(en.printing.printers.appNote);
   });
 });
 

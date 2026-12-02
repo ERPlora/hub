@@ -79,10 +79,9 @@ async function printsOn(context: BrowserContext, usage: string): Promise<string 
 test('PRINTING-F03, F05, F01: the owner adds a network printer and sends it a test page', async ({ page, context }) => {
   await login(page, A, '/printing/printers');
   await printersReady(page);
-  await expect(shown(page).locator('[data-testid=printing-printers-intro]')).toBeVisible();
   await expect(shown(page).locator('[data-testid=printing-summary-heading]')).toBeVisible();
-  // In a browser the note speaks of the browser: it cannot reach a printer by itself.
-  await expect(shown(page).locator('[data-testid=printing-printers-app-note]')).toContainText(/browser|navegador/);
+  // It opens on the queue's summary: what explains the screen is in its «?» help, never a paragraph on the page.
+  await expect(shown(page).locator('.page-fill > p')).toHaveCount(0);
   await shown(page).locator('[data-testid=printing-printers-add]').click();
   const modal = dialog(page, 'printing-printer');
   await expect(modal).toBeVisible();
@@ -202,8 +201,6 @@ test('PRINTING-F02: inside the app «Search printers» lists what the device fou
   );
   await login(page, A, '/printing/printers');
   await printersReady(page);
-  // Inside the app nobody is told about a browser.
-  await expect(shown(page).locator('[data-testid=printing-printers-app-note]')).not.toContainText(/browser|navegador/);
   await shown(page).locator('[data-testid=printing-printers-discover]').click();
   const modal = dialog(page, 'printing-discover');
   await expect(modal.locator('[data-testid=printing-discover-row]')).toHaveCount(1);

@@ -77,11 +77,12 @@ Initial setup, step by step:
 <!-- from WORKBOOK.md sha256:7c7582f8acc8 -->
 
 ### Menus
-<!-- from WORKBOOK.md sha256:35f7243cd415 -->
+<!-- from WORKBOOK.md sha256:daad4c83caa1 -->
 Here are your menus, with their photo, their closed price, whether they are eaten in or sold to take away and whether
 they are on sale. With **+** you create one; on its row, "Edit details" changes it and "Withdraw" takes it off sale
-with its courses. Tap a menu to open its builder: there you add its courses, in each course the choices with their
-supplement, and you mark what is sold out today. At the top of the builder, a notice says whether the menu is already
+with its courses. Tap a menu to open its builder: there you add its courses, each one a step of that menu (Starter,
+Main, Dessert, Drink) that the till asks for in its order; in each course, the choices with their supplement, and you
+mark what is sold out today. At the top of the builder, a notice says whether the menu is already
 on the till or what it lacks.
 
 #### Detail
@@ -102,15 +103,14 @@ highlighted), "VAT category" (only if it is "eaten in"), "Order on the menu list
 checkbox (ticked to begin with), with "Save" and "Cancel".
 
 #### Menu builder
-<!-- from WORKBOOK.md sha256:1d4779b701fb -->
+<!-- from WORKBOOK.md sha256:b1b140a703af -->
 It opens when a menu is tapped (`/combo/menus/<id>`). The back arrow of the top bar goes back to Menus.
 At the top of the page, the name and the price of the menu (in the business's currency), and a notice with what that menu will do on the ticket: "This menu is billed as a
 single service: one line at its VAT category, whatever the components are taxed at." or "This menu is
 billed as goods: its price will be split across the components you add, one line each.". Below, if
 the menu is not on the till yet, another notice, "Not on the till yet", says why, one reason per line.
 
-Then, the "Courses" section ("A course is a step of THIS menu — Starter, Main, Dessert, Drink. Its
-order is the order it is asked for.") and a card per course, in order: name, its rule ("Compulsory ·
+Then, the "Courses" section with a card per course, in order: name, its rule ("Compulsory ·
 pick 1 · up to 1 · no repeats") and, with the right to manage, the drag handle, "Move up", "Move
 down", "Edit details" and "Withdraw". Inside, "Choices": a row per product with its supplement with its
 sign ("+€2.00" in Spain, "+zł 2.00" in Poland), a "Sold out" mark if it is not available today, "Sold out in Inventory" if its product is sold out

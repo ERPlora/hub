@@ -244,25 +244,27 @@ Window "Void sale <number>", opened by "Void": the explanation, the "Reason (req
 opens "An approval is needed" on top, where a manager approves it with their PIN.
 
 ### Quick notes
-<!-- from WORKBOOK.md sha256:167dc93b52ca -->
+<!-- from WORKBOOK.md sha256:d5122cd972f7 -->
 Here you set up the notes that come up most often on the lines of a check, such as "no salt". Then, when
-you put a note on a line in **Sell**, they show as buttons and you just tap them instead of typing them.
+you put a note on a line in **Sell**, they show as buttons and you just tap them instead of typing them; typing a
+note by hand still works.
 
 #### Details
-<!-- from WORKBOOK.md sha256:7706c765ef37 -->
-Explanation, table (Note, Position) with search, **+** to add and, per row, "Edit" and "Delete". Empty:
+<!-- from WORKBOOK.md sha256:adfab3781de2 -->
+Table (Note, Position) with search, **+** to add and, per row, "Edit" and "Delete". Empty:
 "No quick notes yet…"; loading: "Loading quick notes…". Whoever lacks the settings permission does not
 open it: by its address, "No access" (BASE-F118).
 
 ### Sections
-<!-- from WORKBOOK.md sha256:a6504a3624b5 -->
+<!-- from WORKBOOK.md sha256:dd9f87384f62 -->
 Sections are the till's departments for charging something that is not in the catalogue, at an open
 price, such as fruit and vegetables. Here you create them, each with the VAT it charges and in the order
-they show. When you tap **Open price** in **Sell**, you pick the section and type the amount.
+they show. When you tap **Open price** in **Sell**, you pick the section and type the amount. With no section at
+all, **Open price** offers the plain tax categories.
 
 #### Details
-<!-- from WORKBOOK.md sha256:e477660c85ac -->
-Explanation, table (Name, VAT charged, Position), **+** and, per row, "Edit" and "Delete". Empty: "No
+<!-- from WORKBOOK.md sha256:52e121d00674 -->
+Table (Name, VAT charged, Position), **+** and, per row, "Edit" and "Delete". Empty: "No
 sections yet…"; loading: "Loading sections…". Whoever lacks the settings permission does not open
 it: by its address, "No access" (BASE-F118).
 

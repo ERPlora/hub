@@ -129,20 +129,12 @@ function onAction({ actionId, row }: { actionId: string; row: DeviceOut }): void
     :tabs-label="$t('printing.tabs.label')"
   >
     <div class="printing-devices page-fill">
-      <div class="printing-devices__head">
-        <h2
-          class="printing-devices__heading"
-          data-testid="printing-devices-heading"
-        >
-          {{ $t('printing.devices.heading') }}
-        </h2>
-        <p
-          class="printing-devices__intro"
-          data-testid="printing-devices-intro"
-        >
-          {{ $t('printing.devices.intro') }}
-        </p>
-      </div>
+      <h2
+        class="printing-devices__heading"
+        data-testid="printing-devices-heading"
+      >
+        {{ $t('printing.devices.heading') }}
+      </h2>
       <InlineFeedback
         v-if="blocked"
         tone="warning"
@@ -246,19 +238,11 @@ function onAction({ actionId, row }: { actionId: string; row: DeviceOut }): void
 .printing-devices {
   gap: 12px;
 }
-.printing-devices__head {
-  display: grid;
-  gap: 4px;
-  padding-inline: 0.25rem;
-}
 .printing-devices__heading {
   margin: 0;
+  padding-inline: 0.25rem;
   font-size: 1.05rem;
   font-weight: 600;
-}
-.printing-devices__intro {
-  margin: 0;
-  color: var(--ion-color-medium-shade, var(--ion-color-medium));
 }
 /* The name wraps inside its column (a long one is never cut), the «This device» pill under it. */
 .printing-devices__name {

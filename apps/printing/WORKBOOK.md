@@ -97,10 +97,10 @@ Aquí ves de un vistazo si el papel sale. Arriba, una tarjeta por función (Reci
 tiene impresora y dispositivo, cuánto espera en cola y por qué impresora sale. Debajo están tus impresoras, con su
 conexión, su papel y su estado. Con «Añadir impresora» das de alta una por su dirección, o con «Buscar impresoras» la
 encuentras en la red; en cada fila, «Probar» saca una hoja de prueba y «Probar el cajón» abre el cajón conectado a ella.
+El papel lo saca la app de ERPlora del dispositivo que está junto a la impresora: un navegador no llega a las impresoras.
 
 #### Detalle
-Menú **Impresión → Impresoras**. Título «Impresión» y la frase «Da de alta las impresoras del negocio,
-di qué sale por cada una y comprueba que el papel sale.». Dos zonas, en este orden:
+Menú **Impresión → Impresoras**. Título «Impresión». Dos zonas, en este orden:
 
 - **Cola de impresión**: una tarjeta por cada función que tenga alguna impresora o trabajos
   esperando (un negocio nuevo no ve ninguna), con su nombre («Recibo», «Cocina», «Barra»,
@@ -128,9 +128,7 @@ di qué sale por cada una y comprueba que el papel sale.». Dos zonas, en este o
   «Editar», «Probar», «Probar el cajón» (no en la impresora del sistema, que no tiene cajón) y
   «Desactivar»/«Activar»; «Probar» y «Probar el cajón», solo en una activa. Arriba, «Buscar impresoras» (PRINTING-F02) y «Añadir
   impresora». Vacía: «Todavía no hay
-  impresoras. Añade la de tu caja con su dirección.». Una nota recuerda que el papel lo saca la app de
-  ERPlora del dispositivo que está junto a la impresora; en un navegador añade «un navegador no llega a
-  las impresoras», y dentro de la app no habla de navegadores.
+  impresoras. Añade la de tu caja con su dirección.».
 
 La ventana **Nueva impresora / Editar impresora** tiene «Nombre», «Conexión» («Red», «USB», «Bluetooth»,
 «Impresora del sistema (A4)»), «Dirección IP o nombre» y «Puerto» (red; 9100 de fábrica), «MAC de
@@ -157,9 +155,8 @@ desde este dispositivo» lo da de alta con las impresoras a las que llega; la li
 última vez, y en cada fila puedes cambiarlo o retirarlo.
 
 #### Detalle
-Menú **Impresión → Dispositivos**. Título «Dispositivos que imprimen» y la frase «Solo los dispositivos dados de
-alta aquí imprimen la cola, con la sesión de cualquiera: da de alta el que está junto a las impresoras desde ese
-dispositivo.». Debajo, una nota sobre el dispositivo en el que se mira: «Este dispositivo imprime para: Caja,
+Menú **Impresión → Dispositivos**. Título «Dispositivos que imprimen». Debajo, una nota sobre el dispositivo en el
+que se mira: «Este dispositivo imprime para: Caja,
 Cocina.» (en verde); si no está dado de alta, a quien gestiona las impresoras «Este dispositivo todavía no imprime:
 «Imprimir desde este dispositivo» lo da de alta con las impresoras a las que llega.» y al resto «Este dispositivo no
 imprime aquí: quien gestiona las impresoras lo da de alta desde él.». En un navegador, a todos y en ámbar: «Un

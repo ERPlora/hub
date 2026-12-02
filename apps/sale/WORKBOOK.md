@@ -239,20 +239,22 @@ anular, «Anular» abre encima «Hace falta una aprobación», donde un responsa
 
 ### Notas rápidas
 Aquí se preparan las notas que más se repiten en las líneas de una cuenta, como «sin sal». Luego, al
-poner una nota a una línea en **Vender**, salen como botones y basta con tocarlas en vez de escribirlas.
+poner una nota a una línea en **Vender**, salen como botones y basta con tocarlas en vez de escribirlas; escribir
+una nota a mano sigue funcionando.
 
 #### Detalle
-Explicación, tabla (Nota, Posición) con buscador, **+** para añadir y, por fila, «Editar» y
+Tabla (Nota, Posición) con buscador, **+** para añadir y, por fila, «Editar» y
 «Eliminar». Vacía: «Todavía no hay notas rápidas…»; cargando: «Cargando notas rápidas…». Quien no
 tiene el permiso de ajustes no la abre: por su dirección, «Sin acceso» (BASE-F118).
 
 ### Secciones
 Las secciones son los departamentos de la caja para cobrar algo que no está en el catálogo, a precio
 libre, como las frutas y verduras. Aquí se crean, cada una con el IVA que cobra y en el orden en que
-salen. Al tocar **Precio libre** en **Vender**, eliges la sección y escribes el importe.
+salen. Al tocar **Precio libre** en **Vender**, eliges la sección y escribes el importe. Si no hay ninguna sección,
+**Precio libre** ofrece las categorías fiscales tal cual.
 
 #### Detalle
-Explicación, tabla (Nombre, IVA que cobra, Posición), **+** y, por fila, «Editar» y «Eliminar». Vacía:
+Tabla (Nombre, IVA que cobra, Posición), **+** y, por fila, «Editar» y «Eliminar». Vacía:
 «Todavía no hay secciones…»; cargando: «Cargando secciones…». Quien no tiene el permiso de
 ajustes no la abre: por su dirección, «Sin acceso» (BASE-F118).
 

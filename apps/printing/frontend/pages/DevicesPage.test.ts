@@ -15,6 +15,7 @@ import DeviceModal from '../components/DeviceModal.vue';
 import type { DeviceOut } from '../operations/devices';
 import type { PrinterOut } from '../operations/printers';
 import DevicesPage from './DevicesPage.vue';
+import { paragraphsBeside } from '../../../../frontend/testing/screen-intro';
 
 const mocks = vi.hoisted(() => ({ confirm: vi.fn() }));
 vi.mock('@erplora/ui/components', async (importOriginal) => ({
@@ -74,15 +75,13 @@ async function setup(options: MountOptions = {}) {
 }
 
 describe('DevicesPage', () => {
-  it('is Printing’s page: its tabs, the intro and the devices that print', async () => {
+  it('is Printing’s page: its tabs and the devices that print, with no paragraph under the heading', async () => {
     const s = await setup();
     const app = s.wrapper.findComponent(AppPage);
     expect(app.props('title')).toBe('Printing');
     expect((app.props('tabs') as Array<{ id: string }>).map((tab) => tab.id)).toEqual(['printers', 'devices', 'jobs', 'settings']);
     expect(s.find('printing-devices-heading').text()).toBe('Devices that print');
-    expect(s.find('printing-devices-intro').text()).toBe(
-      'Only the devices set up here print the queue, with anybody’s session: set up the one next to the printers from that device.',
-    );
+    expect(paragraphsBeside(s.find('printing-devices-heading').element)).toEqual([]);
     expect(s.params(LIST)).toEqual([{ limit: 100 }]);
   });
 

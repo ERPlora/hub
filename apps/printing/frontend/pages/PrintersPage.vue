@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Printing → Printers (WORKBOOK «Pantallas · Impresoras»; the old «Printers» screen): the intro, the print
+// Printing → Printers (WORKBOOK «Pantallas · Impresoras»; the old «Printers» screen): the print
 // queue's summary by role (PRINTING-F01) and the business's printers, live, by name (PRINTING-F03, F04,
 // F19) — Name, Role, Connection, Address, Paper, Status (with the last error) and Active —, list or cards.
 // Whoever manages the settings adds one («Add printer»), edits it and deactivates or activates it (a printer
@@ -8,7 +8,7 @@
 // through the stream by itself.
 import { DataTable, type DataTableAction, type DataTableColumn, EmptyState, InlineFeedback, StatusPill } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
-import { AppPage, HubIcon, toastError, toastSuccess, useSession, useSurface } from '@erplora/ui/shell';
+import { AppPage, HubIcon, toastError, toastSuccess, useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed, shallowRef } from 'vue';
 
@@ -30,12 +30,6 @@ const session = useSession();
 const canManage = computed(() => session.can('printing.manage_settings'));
 const canPrint = computed(() => session.can('printing.print'));
 const t = useT();
-// Inside the installed app nobody is told about a browser; the account the app opens in the
-// system browser is a browser.
-const { surface } = useSurface();
-const appNote = computed(() =>
-  surface.value === 'desktop' || surface.value === 'mobile' ? t('printing.printers.appNoteInApp') : t('printing.printers.appNote'),
-);
 /** «Waiting» comes from the clock: it turns by itself, without another result. */
 const now = useNow();
 
@@ -159,13 +153,6 @@ function onAction({ actionId, row }: { actionId: string; row: PrinterOut }): voi
     :tabs-label="$t('printing.tabs.label')"
   >
     <div class="printing-printers page-fill">
-      <p
-        class="printing-printers__intro"
-        data-testid="printing-printers-intro"
-      >
-        {{ $t('printing.printers.intro') }}
-      </p>
-
       <QueueSummary />
 
       <section class="printing-printers__list page-fill">
@@ -191,13 +178,6 @@ function onAction({ actionId, row }: { actionId: string; row: PrinterOut }): voi
             />
           </ion-button>
         </div>
-        <InlineFeedback
-          tone="info"
-          icon="information-circle-outline"
-          data-testid="printing-printers-app-note"
-        >
-          {{ appNote }}
-        </InlineFeedback>
         <InlineFeedback
           v-if="blocked"
           tone="warning"
@@ -274,11 +254,6 @@ function onAction({ actionId, row }: { actionId: string; row: PrinterOut }): voi
 /* Both boxes are `.page-fill` stacks (polish.css): the list fills the page between the topbar and the tabbar. */
 .printing-printers {
   gap: 1.5rem;
-}
-.printing-printers__intro {
-  margin: 0;
-  padding-inline: 0.25rem;
-  color: var(--ion-color-medium-shade, var(--ion-color-medium));
 }
 .printing-printers__list {
   gap: 8px;

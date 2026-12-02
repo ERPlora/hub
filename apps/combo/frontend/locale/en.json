@@ -79,7 +79,6 @@
     },
     "courses": {
       "title": "Courses",
-      "help": "A course is a step of THIS menu — Starter, Main, Dessert, Drink. Its order is the order it is asked for.",
       "empty": "No courses yet. Add the first one — a menu with no course has nothing to pick.",
       "loading": "Loading courses…",
       "loadError": "The courses of this menu could not be loaded.",
