@@ -1,4 +1,4 @@
-// flow: assistant-card (BASE-F97 SALE-F17 INVENTORY-F26 BASE-F75 WEBSITE-F03)
+// flow: assistant-card (BASE-F97 SALE-F01 INVENTORY-F02 INVENTORY-F26 BASE-F75 WEBSITE-F01)
 // The card says what the write does not send in so many words, as each screen says it: a cash charge, what was handed
 // over and the change, as the charge sheet; a new price alone of a product sold by the kilo, per kg, as the till; a move
 // to the top folder, where it goes, as the «Move to…» dialog of Files; and a save of the website, only the sections
