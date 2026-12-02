@@ -1,0 +1,132 @@
+"""Quotes (INVOICE-F31): the list and one quote, and how a quote reads as an output. Expired is read, never kept: a
+pending quote whose validity has passed."""
+
+from babel.numbers import get_currency_precision
+from django.db.models import F, Q
+from django.utils.translation import gettext_lazy as _
+from live.context import OperationContext
+from live.errors import NotFound
+from live.operations import operation
+
+from apps.invoice.models_quote import Quote
+from apps.invoice.queries.rows import _page
+from apps.invoice.schemas.quotes import QuoteListIn, QuoteOut, QuotePage, QuoteRefIn
+from apps.tax.queries.jurisdiction import business_today
+from base.text_search import contains_text
+
+QUOTE_NOT_FOUND = _("Quote not found.")
+EXPIRED = "expired"
+
+
+def is_expired(quote: Quote) -> bool:
+    return quote.status == Quote.Status.PENDING and quote.valid_until < business_today()
+
+
+def expired() -> Q:
+    return Q(status=Quote.Status.PENDING, valid_until__lt=business_today())
+
+
+def quote_row(quote: Quote) -> dict:
+    return {
+        "id": quote.id,
+        "number": quote.number,
+        "status": quote.status,
+        "expired": is_expired(quote),
+        "date": quote.date,
+        "valid_until": quote.valid_until,
+        "customer_id": quote.customer_id,
+        "customer_name": quote.customer_name,
+        "base_amount": quote.base_amount,
+        "tax_amount": quote.tax_amount,
+        "total_amount": quote.total_amount,
+        "currency": quote.currency,
+        "currency_decimals": get_currency_precision(quote.currency),
+    }
+
+
+def quote_detail(quote: Quote) -> dict:
+    lines = quote.lines.order_by("position", "id").values(
+        "position", "description", "quantity", "unit_price", "tax_rate", "base_amount", "tax_amount", "total_amount"
+    )
+    return {
+        **quote_row(quote),
+        "notes": quote.notes,
+        "lines": list(lines),
+        "decided_at": quote.decided_at,
+        "decided_by": quote.decided_by,
+        "created_at": quote.created_at,
+        "created_by": quote.created_by,
+    }
+
+
+def find_quote(quote_id, number: str | None, *, lock: bool = False) -> Quote:
+    quotes = Quote.objects.select_for_update() if lock else Quote.objects.all()
+    found = quotes.filter(pk=quote_id) if quote_id is not None else quotes.filter(number__iexact=number)
+    quote = found.first()
+    if quote is None:
+        raise NotFound(str(QUOTE_NOT_FOUND), code="invoice.quote_not_found")
+    return quote
+
+
+@operation(
+    "invoice.quote.list",
+    kind="query",
+    permission="invoice.view_quote",
+    input=QuoteListIn,
+    output=QuotePage,
+    ai={
+        "asks": {
+            "en": (
+                "which quotes has the customer not answered yet?",
+                "show me Reformas Lema's quotes",
+                "which quotes have expired?",
+            ),
+            "es": (
+                "¿qué presupuestos tenemos pendientes?",
+                "enséñame los presupuestos de Reformas Lema",
+                "¿qué presupuestos han caducado?",
+                "¿qué presupuestos no nos han contestado todavía?",
+            ),
+        },
+        "description": "List the quotes, newest first: number, customer, date, validity, total and status (pending, "
+        "accepted, rejected or invoiced; expired is a pending one past its validity, which the pending filter brings "
+        "too). Search by number or customer's name; filter by status, customer card and dates.",
+    },
+)
+def list_quotes(ctx: OperationContext, params: QuoteListIn) -> dict:
+    quotes = Quote.objects.all()
+    if params.search:
+        quotes = quotes.filter(contains_text(params.search.strip(), "number", "customer_name"))
+    if params.status == EXPIRED:
+        quotes = quotes.filter(expired())
+    elif params.status:
+        quotes = quotes.filter(status=params.status)
+    exact = {"customer_id": params.customer_id, "date__gte": params.date_from, "date__lte": params.date_to}
+    quotes = quotes.filter(**{field: value for field, value in exact.items() if value is not None})
+    column = F(params.sort).desc() if params.dir == "desc" else F(params.sort).asc()
+    return _page(quotes.order_by(column, "-date", "-sequence", "-id"), params, quote_row)
+
+
+@operation(
+    "invoice.quote.get",
+    kind="query",
+    permission="invoice.view_quote",
+    input=QuoteRefIn,
+    output=QuoteOut,
+    ai={
+        "asks": {
+            "en": (
+                "show me quote PRE-2026-000001",
+                "what does quote PRE-2026-000002 include?",
+            ),
+            "es": (
+                "enséñame el presupuesto PRE-2026-000001",
+                "¿qué lleva el presupuesto PRE-2026-000002?",
+            ),
+        },
+        "description": "Get one quote by its number (or its id): customer, date, validity, its lines with their "
+        "amounts, base, tax, total, notes, status (and whether it expired) and who made it.",
+    },
+)
+def get_quote(ctx: OperationContext, params: QuoteRefIn) -> dict:
+    return quote_detail(find_quote(params.quote_id, params.number))

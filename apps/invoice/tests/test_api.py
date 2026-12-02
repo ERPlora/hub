@@ -60,6 +60,14 @@ ROUTES = {
     ("GET", "/invoice/issuer", "invoice.issuer.get"),
     ("POST", "/invoice/issuer", "invoice.issuer.update"),
     ("POST", "/invoice/payment_details", "invoice.payment_details.update"),
+    ("GET", "/invoice/quotes", "invoice.quote.list"),
+    ("GET", "/invoice/quotes/detail", "invoice.quote.get"),
+    ("POST", "/invoice/quotes", "invoice.quote.create"),
+    ("POST", "/invoice/quotes/update", "invoice.quote.update"),
+    ("POST", "/invoice/quotes/accept", "invoice.quote.accept"),
+    ("POST", "/invoice/quotes/reject", "invoice.quote.reject"),
+    ("GET", "/invoice/quote_numbering", "invoice.quote_numbering.get"),
+    ("POST", "/invoice/quote_numbering", "invoice.quote_numbering.update"),
 }
 LINE = {"description": "Course", "quantity": "1", "unit_price": 10000, "tax_rate": "21"}
 RECIPIENT = {
@@ -223,6 +231,25 @@ def test_a_refused_iban_says_so_under_its_field_in_the_requests_language(admin_c
     assert response.json()["error"]["fields"] == {"payment_iban": "Ese IBAN no es válido."}
     saved = post(admin_client, "/invoice/payment_details", {**wrong, "payment_iban": "ES91 2100 0418 4502 0005 1332"})
     assert (saved.status_code, saved.json()["payment_iban"]) == (200, "ES91 2100 0418 4502 0005 1332")
+
+
+@HUB_DB
+def test_a_quote_is_made_read_and_answered_by_the_api_and_a_late_change_is_refused_in_spanish(employee_client):
+    made = post(employee_client, "/invoice/quotes", {"customer_name": "Reformas Lema", "lines": [LINE]})
+    assert made.status_code == 201
+    number = made.json()["number"]
+    assert (made.json()["status"], made.json()["total_amount"]) == ("pending", 12100)
+    assert get(employee_client, "/invoice/quotes/detail", number=number).json()["id"] == made.json()["id"]
+    assert get(employee_client, "/invoice/quotes").json()["total"] == 1
+    assert post(employee_client, "/invoice/quotes/accept", {"number": number}).json()["status"] == "accepted"
+    late = post(employee_client, "/invoice/quotes/update", {"number": number, "notes": "x"}, HTTP_ACCEPT_LANGUAGE="es")
+    assert late.status_code == 409
+    assert late.json()["error"] == {
+        "code": "invoice.quote_not_pending",
+        "message": "Este presupuesto ya no se puede cambiar: solo se cambia mientras está pendiente.",
+    }
+    numbering = post(employee_client, "/invoice/quote_numbering", {"prefix": "OF"})
+    assert numbering.status_code == 403
 
 
 @HUB_DB

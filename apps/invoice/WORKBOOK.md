@@ -285,6 +285,11 @@ territorio no cuentan como cambio, ni una rectificativa ya emitida: atrás cierr
 | INVOICE-F25 | Descargar en PDF una factura | hecho |
 | INVOICE-F26 | Enviar una factura por correo | hecho |
 | INVOICE-F27 | Poner los datos de cobro del negocio | hecho |
+| INVOICE-F28 | Hacer un presupuesto | parcial — por la API y el asistente; faltan las pantallas |
+| INVOICE-F29 | Cambiar un presupuesto | parcial — por la API y el asistente; faltan las pantallas |
+| INVOICE-F30 | Marcar un presupuesto como aceptado o rechazado | parcial — por la API y el asistente; faltan las pantallas |
+| INVOICE-F31 | Buscar y ver los presupuestos | parcial — por la API y el asistente; faltan las pantallas |
+| INVOICE-F32 | Cambiar la numeración de los presupuestos | parcial — por la API y el asistente; faltan las pantallas |
 
 ### INVOICE-F01 El tique (factura simplificada) que nace al cobrar
 Estado: hecho — Ventas lo pide dentro del mismo cobro
@@ -1036,6 +1041,100 @@ ese campo. Quien no puede configurar el emisor no ve la pestaña, y por la API o
 permiso.
 Implicados: INVOICE-F03, INVOICE-F18, INVOICE-F21, INVOICE-F25, INVOICE-F26
 
+### INVOICE-F28 Hacer un presupuesto
+Estado: parcial — se hace por la API y el asistente; la pantalla de Presupuestos, el PDF, el correo y «Convertir en factura» llegan después
+Actor: empleado, responsable, administrador, asistente
+Pantalla: asistente, API
+Pasos:
+1. Pídeselo al asistente («hazle un presupuesto a Reformas Lema por 20 horas de trabajo a 40 €») o por la API.
+2. El cliente: basta su nombre, o una ficha de Clientes (por su nombre, su teléfono o su correo), que pone el suyo. Su
+   NIF y su dirección no se piden: se piden al facturar.
+3. Cada línea es texto libre: descripción, cantidad (hasta tres decimales), precio sin impuesto y el tipo (%) del
+   impuesto del territorio fiscal del negocio, como en la factura a mano.
+4. Sin fecha, el presupuesto es de hoy; sin validez, vale 30 días desde su fecha. Las notas son opcionales.
+5. El asistente enseña la tarjeta con el cliente y las líneas; al confirmar, el presupuesto queda «Pendiente» con su
+   número, PRE-2026-000001 de entrada.
+Entra: lo que dice la persona.
+Sale: el presupuesto «Pendiente», numerado en la numeración de presupuestos del año de su fecha (INVOICE-F32), con el
+impuesto calculado encima del precio y cerrado una vez por tipo, como la factura a mano: su base, su impuesto y su
+total; avisa `invoice.quote.created`. No es una factura: no gasta número de ninguna serie de facturas, no lleva QR y no
+entra en VeriFactu.
+Si falla: sin nombre ni ficha, «Escribe el nombre del cliente o elige su ficha.» bajo «Cliente»; sin ninguna línea, o una
+línea sin descripción, con cantidad 0 o sin tipo, se dice bajo su campo; una validez anterior a la fecha, «La validez no
+puede ser anterior a la fecha del presupuesto.»; una ficha que no se encuentra, o un nombre que encaja con varias, lo
+dice Clientes con su aviso. No se guarda nada ni se gasta número.
+Implicados: INVOICE-F29, INVOICE-F30, INVOICE-F31, INVOICE-F32, CUSTOMER-F17
+
+### INVOICE-F29 Cambiar un presupuesto
+Estado: parcial — se hace por la API y el asistente; la pantalla llega después
+Actor: empleado, responsable, administrador, asistente
+Pantalla: asistente, API
+Pasos:
+1. Pídeselo al asistente («cambia la validez del presupuesto PRE-2026-000001 al 31 de diciembre») o por la API, con el
+   presupuesto por su número.
+2. Cambia solo lo que se dice: el cliente, la fecha, la validez, las notas o las líneas (las líneas van todas a la
+   vez: las que se envían sustituyen a las que tenía).
+Entra: el presupuesto y lo que cambia.
+Sale: el presupuesto con sus cambios y sus importes recalculados; su número no cambia, aunque la fecha pase a otro año.
+Avisa `invoice.quote.updated` con los campos cambiados; si no cambia nada, no avisa.
+Si falla: solo se cambia uno «Pendiente» (también si ya caducó: así se le alarga la validez). Uno aceptado, rechazado o
+facturado: «Este presupuesto ya no se puede cambiar: solo se cambia mientras está pendiente.». Una validez anterior a la
+fecha y lo demás, como al hacerlo (INVOICE-F28). Uno que no existe, «Presupuesto no encontrado.». No se cambia nada.
+Implicados: INVOICE-F28, INVOICE-F30
+
+### INVOICE-F30 Marcar un presupuesto como aceptado o rechazado
+Estado: parcial — se hace por la API y el asistente; la pantalla llega después
+Actor: empleado, responsable, administrador, asistente
+Pantalla: asistente, API
+Pasos:
+1. Cuando el cliente contesta, pídeselo al asistente («Reformas Lema ha aceptado el presupuesto PRE-2026-000001», «el
+   presupuesto PRE-2026-000002 lo han rechazado») o por la API.
+2. El asistente enseña la tarjeta con el presupuesto por su número; al confirmar, pasa a «Aceptado» o a «Rechazado».
+Entra: el presupuesto.
+Sale: el estado y cuándo y quién lo marcó; avisa `invoice.quote.accepted` o `invoice.quote.rejected`. Un presupuesto
+aceptado o rechazado ya no se cambia. El estado «Facturado» lo pone convertirlo en factura, que llega después.
+Si falla: solo se marca uno «Pendiente», también caducado (el cliente puede contestar tarde). Uno que ya no lo está:
+«Este presupuesto ya no está pendiente: solo se acepta o se rechaza uno pendiente. No se ha cambiado nada.».
+Implicados: INVOICE-F28, INVOICE-F29, INVOICE-F31
+
+### INVOICE-F31 Buscar y ver los presupuestos
+Estado: parcial — se hace por la API y el asistente; la pantalla llega después
+Actor: empleado, responsable, administrador, asistente
+Pantalla: asistente, API
+Pasos:
+1. Pide al asistente los presupuestos («¿qué presupuestos tenemos pendientes?», «enséñame el presupuesto
+   PRE-2026-000001») o pídelos por la API.
+2. La lista va de la fecha más reciente a la más antigua, busca por número o cliente, filtra por estado, ficha de cliente
+   y fechas, se ordena por cualquier columna y va por páginas (hasta 100).
+3. El presupuesto dice su número, su cliente, su fecha y su validez, sus líneas con sus importes, su base, su impuesto y
+   su total, sus notas, su estado y quién lo hizo.
+Entra: la búsqueda y los filtros, o el presupuesto por su id o su número.
+Sale: los presupuestos con su estado: «Pendiente», «Aceptado», «Rechazado» o «Facturado»; uno pendiente cuya validez ya
+pasó (desde el día siguiente) sale además como caducado (`expired`), sin que se guarde nada. El filtro «pendiente» los
+trae todos, caducados o no, y «caducado», solo los caducados.
+Si falla: uno que no existe, «Presupuesto no encontrado.».
+Implicados: INVOICE-F28, INVOICE-F30
+
+### INVOICE-F32 Cambiar la numeración de los presupuestos
+Estado: parcial — se hace por la API y el asistente; la pantalla llega después
+Actor: responsable, administrador, asistente
+Pantalla: asistente, API
+Pasos:
+1. Pregunta al asistente con qué número saldrá el próximo presupuesto o pídele que cambie el prefijo («que los
+   presupuestos empiecen por OF»), o hazlo por la API.
+2. El prefijo es PRE de entrada y el formato, el de las series de facturas (`{prefix}-{year}-{seq:06d}`, con
+   PRE-2026-000001 de primer número). El formato se escribe como el de una serie: con el año (`{year}`) y la secuencia
+   (`{seq}` o `{seq:01d}`…`{seq:09d}`).
+Entra: el prefijo, el formato o los dos.
+Sale: la numeración del año, que usan los presupuestos que se hagan desde ahora; los ya hechos conservan su número. Cada
+año empieza en 1 con el prefijo y el formato del último. Es aparte de las series de facturas: no cambia ninguna.
+Avisa `invoice.quote_numbering.updated`.
+Si falla: un formato sin año o sin secuencia o un prefijo con acentos se rechazan con el mensaje de las series (INVOICE-F12);
+unos números que no caben en 60 caracteres, «Los números no cabrían en 60 caracteres: acorta el prefijo o el formato.».
+Si un número ya lo tiene otro presupuesto, no se hace el presupuesto: «El número PRE-2026-000001 ya existe: cambia el
+formato de la numeración de los presupuestos.».
+Implicados: INVOICE-F28, INVOICE-F12
+
 ## Servicios: lo que entra y lo que sale
 
 Todo se puede pedir por las pantallas, el asistente (por voz o por texto, con la sesión de la propia
@@ -1073,6 +1172,9 @@ entera.
 | Los huecos de la numeración | ver | F15 | `invoice.numbering.gaps` |
 | El libro de números entregados | ver | F15 | `invoice.numbering.allocations` |
 | El emisor y los datos de cobro | ver | F21, F27 | `invoice.issuer.get` |
+| Los presupuestos, con búsqueda, filtros (también los caducados), orden y páginas (hasta 100) | ver los presupuestos | F31 | `invoice.quote.list` |
+| Un presupuesto con sus líneas y sus importes, por su id o su número | ver los presupuestos | F31 | `invoice.quote.get` |
+| La numeración de los presupuestos del año: prefijo, formato y el número que llevará el próximo, sin gastarlo | ver los presupuestos | F32 | `invoice.quote_numbering.get` |
 | Cómo va una factura de ERPlora (por el `id` del SaaS) | solo el sistema | F23 | `invoice.invoice.platform_status` |
 | El A4 de una factura de ERPlora, en su idioma | solo el sistema | F23 | `invoice.invoice.platform_document` |
 | Si el hub de plataforma puede emitir ahora (en producción, solo con el envío real a la AEAT abierto) | solo el sistema | F23 | `invoice.invoice.platform_health` |
@@ -1095,6 +1197,11 @@ Todas menos el Excel y el PDF se pueden seguir en vivo.
 | Cambia una serie | llevar las series | F13 | `invoice.series.update` |
 | Guarda el emisor | configurar el emisor | F21 | `invoice.issuer.update` |
 | Guarda los datos de cobro (solo lo que se envía) | configurar el emisor | F27 | `invoice.payment_details.update` |
+| Hace un presupuesto, numerado en la numeración de presupuestos | hacer presupuestos | F28 | `invoice.quote.create` |
+| Cambia un presupuesto pendiente (solo lo que se envía) | hacer presupuestos | F29 | `invoice.quote.update` |
+| Marca un presupuesto pendiente como aceptado | hacer presupuestos | F30 | `invoice.quote.accept` |
+| Marca un presupuesto pendiente como rechazado | hacer presupuestos | F30 | `invoice.quote.reject` |
+| Cambia el prefijo y el formato de la numeración de los presupuestos | llevar las series | F32 | `invoice.quote_numbering.update` |
 | Manda la página A4 de una factura a la cola de Impresión (sin una impresora que la reciba, falla y dice por qué) | ver | F18 | `invoice.invoice.print` |
 | Envía una factura por correo con su PDF (una sola vez por clave de petición) | emitir | F26 | `invoice.email.send` |
 | Toma un correo para enviarlo, guarda cómo acabó y, cada cinco minutos, retoma los que nadie tomó y da por no confirmados los que se quedaron a medias | solo el sistema | F26 | `invoice.email.claim`, `invoice.email.record`, `invoice.email.resume` |
@@ -1111,6 +1218,10 @@ Todas menos el Excel y el PDF se pueden seguir en vivo.
 | Serie nueva | Crear una serie | `id`, `code`, `year` | `invoice.series.created` |
 | Serie cambiada | Cambiar una serie | `id`, `code`, `year`, `fields` | `invoice.series.updated` |
 | Emisor cambiado | Guardar o recibir el emisor, o guardar los datos de cobro | `source` | `invoice.issuer.updated` |
+| Presupuesto hecho | Hacer un presupuesto | `quote_id`, `number`, `total` | `invoice.quote.created` |
+| Presupuesto cambiado | Cambiar un presupuesto | `quote_id`, `number`, `fields` | `invoice.quote.updated` |
+| Presupuesto aceptado o rechazado | Marcarlo | `quote_id`, `number` | `invoice.quote.accepted`, `invoice.quote.rejected` |
+| Numeración de presupuestos cambiada | Cambiar su prefijo o su formato | `year`, `fields` | `invoice.quote_numbering.updated` |
 | Correo pedido, enviado o no enviado | Pedir que se envíe una factura, que el servidor de correo lo acepte o que no salga | `id` (del correo), `invoice_id`, `number`; nunca la dirección | `invoice.email.requested`, `invoice.email.sent`, `invoice.email.failed` |
 
 Contrato del origen con Ventas: `source.type` es el `source_type` del documento (`sale`, `manual`,
@@ -1125,7 +1236,8 @@ cuando le llega después, ya no cambia nada.
 Qué refresca cada aviso: la lista, la ficha, la factura de una venta y el documento, con «emitido»,
 «rectificada» y «pagada»; las series, el siguiente número, el estado de la numeración, los huecos y el
 libro, con «emitido» y los de series; los correos de una factura, con los tres avisos del correo y con los cambios de la ficha del
-cliente; el emisor, con «emisor cambiado».
+cliente; el emisor, con «emisor cambiado»; la lista y la ficha de los presupuestos, con sus cuatro avisos; y la
+numeración de los presupuestos, con «presupuesto hecho» y «numeración de presupuestos cambiada».
 
 ### A qué reacciona
 
@@ -1187,7 +1299,9 @@ lo reintenta a los 2, 4, 8… segundos hasta 8 veces; pasado eso, sale con «Emi
 | Descargar en Excel las facturas emitidas | sí | sí | sí | no | `invoice.view_all_invoices` |
 | Emitir a mano, facturar una venta, sustituir un tique, marcar pagada, enviar una factura por correo | sí | sí | sí | sí | `invoice.add_invoice` |
 | Rectificar (a mano, por devolución y por anulación) | sí | sí | sí | no | `invoice.rectify_invoice` |
-| Crear y cambiar series | sí | sí | sí | no | `invoice.manage_series` |
+| Crear y cambiar series y la numeración de los presupuestos | sí | sí | sí | no | `invoice.manage_series` |
+| Ver los presupuestos | sí | sí | sí | sí | `invoice.view_quote` |
+| Hacer, cambiar, aceptar y rechazar presupuestos | sí | sí | sí | sí | `invoice.add_quote` |
 | Configurar el emisor y los datos de cobro | sí | sí | no | no | `invoice.manage_issuer` |
 | Pedir la factura completa de un tique con su código (la página pública, sin sesión) | sí | sí | no | no | `invoice.public` |
 
@@ -1198,7 +1312,7 @@ sola (riesgo alto, como sustituir un tique en el mostrador).
 
 La gestoría (`hub_accountant`) solo tiene «Ver facturas, series, numeración y emisor; imprimir y descargar en PDF una factura» y «Ver las facturas de
 todos»: abre, imprime y descarga en PDF (INVOICE-F25) y en Excel (INVOICE-F24) las facturas emitidas de todos, sin emitir, rectificar ni
-configurar nada.
+configurar nada. Los presupuestos no son de la gestoría: no los ve.
 
 ## Para quien lo mantiene
 
@@ -1860,6 +1974,35 @@ se publican en esa pestaña. Lo que esas partes dejaron de decir, y quien mantie
     | Toast | la factura enviada al cliente incluye cómo pagarla (importe completo o anticipo) | https://support.toasttab.com/en/article/How-to-Send-an-Invoice |
     | AEAT (FACe) | el IBAN de una factura, en mayúsculas y sin espacios ni otros signos | https://www.pap.hacienda.gob.es/sitios/sorolla2/es-ES/soporte/Documents/GUÍA-FACTURAS-ELECTRÓNICAS-CON-ERRORES%20-%20v3.pdf |
 
+30. **Los presupuestos** (INVOICE-F28 a INVOICE-F32):
+    - **Dentro de Facturación, con numeración propia**: Holded, Quipu, Sage, Square y Stripe hacen el presupuesto en la
+      misma facturación, con su propio número, y lo convierten en factura con un botón. El paso intermedio por un pedido
+      (Odoo, Business Central, WooCommerce) es un documento que un negocio pequeño de servicios no usa.
+    - **No es un documento fiscal**: su numeración es aparte de las series de factura (PRE y el formato de las series de
+      entrada, configurable como el de una serie) y no entra en VeriFactu; la factura que sale de él toma su número de su
+      serie, como en Holded, Quipu y Business Central.
+    - **Cuatro estados que pone una persona** (pendiente, aceptado, rechazado y facturado) y el caducado, que se deduce
+      de la validez y no se guarda (Holded, Toast y Stripe). Se cambia solo mientras está pendiente, como el borrador de
+      Stripe; aceptar o rechazar uno caducado se deja, porque el cliente puede contestar tarde.
+    - **Vale 30 días si no se dice otra cosa**: la validez por defecto de Odoo y la caducidad por defecto de Stripe.
+    - **Cliente con el nombre y líneas de texto libre**: los datos fiscales se piden al facturar; las líneas son las de la
+      factura a mano (descripción, cantidad, precio sin impuesto y tipo), con el impuesto cerrado una vez por tipo, para
+      que el total del presupuesto sea el de su factura.
+
+    | Producto | Cómo lo resuelve | Fuente |
+    |---|---|---|
+    | Odoo | presupuesto que se envía por correo; al confirmarlo pasa a pedido y de ahí «Crear factura»; validez por defecto de 30 días | https://www.odoo.com/documentation/18.0/applications/sales/sales/sales_quotations/create_quotations.html |
+    | Business Central | oferta de venta con su serie numérica propia; «Convertir en factura» crea la factura y guarda el número de la oferta | https://learn.microsoft.com/en-US/dynamics365/business-central/sales-how-make-offers |
+    | Square | presupuesto enviado al cliente; aceptado, «Convertir en factura»; no cuenta como venta en los informes | https://squareup.com/help/us/en/article/7215-create-and-send-invoice-estimates |
+    | Shopify | pedido en borrador con precios pactados que se envía al cliente como factura para pagar | https://help.shopify.com/en/manual/b2b/draft-orders |
+    | Lightspeed | presupuesto hecho en la pantalla de venta, que después se convierte en venta | https://x-series-support.lightspeedhq.com/hc/articles/25534075147547 |
+    | Toast | presupuestos de catering con estados: sin enviar, enviado y aprobado; aprobado, se envía la factura | https://support.toasttab.com/en/article/Getting-Started-Catering-and-Events |
+    | WooCommerce | solo con extensión: el presupuesto aceptado se convierte en pedido con un clic | https://woocommerce.com/document/requestquote/ |
+    | Holded | presupuesto con estados (borrador, enviado, aceptado, rechazado) y «Convertir › Factura»; la factura recibe su propio número | https://www.holded.com/es/programa-facturacion/presupuestos |
+    | Quipu | del presupuesto a factura en un clic, con la numeración propia de la factura | https://getquipu.com/es/generador-de-presupuestos |
+    | Sage | cualquier presupuesto se convierte en factura con un clic | https://www.sage.com/es-es/software-contabilidad/presupuestos/ |
+    | Stripe | presupuesto con estados (borrador, abierto, aceptado) y «Convertir en factura»; caduca a los 30 días si no se dice otra cosa | https://docs.stripe.com/quotes/overview |
+
 ### Lo que NO hace, a propósito
 
 - No envía nada a la AEAT ni calcula la huella ni el QR: eso es VeriFactu.
@@ -1868,7 +2011,9 @@ se publican en esa pestaña. Lo que esas partes dejaron de decir, y quien mantie
   de pago para elegir, no cobra la factura en línea y no imprime el código QR de transferencia.
 - No envía facturas por WhatsApp, ni por correo sola: cada correo lo pide una persona (INVOICE-F26). No envía varias a la
   vez, no deja escribir el texto del correo y no sabe si el cliente lo abrió.
-- No hace presupuestos, proformas, borradores ni albaranes.
+- No hace proformas, borradores ni albaranes. Los presupuestos (INVOICE-F28 a INVOICE-F32) no son documentos fiscales:
+  no gastan número de las series de facturas, no llevan QR ni entran en VeriFactu.
+- Un presupuesto no se acepta en línea desde un enlace, no se firma, no lleva anticipos ni se factura por partes.
 - No lleva cobros parciales, plazos ni recordatorios de impago.
 - No recuerda la retención de un cliente ni la pone sola: se elige en cada factura. Tampoco lleva las retenciones de las
   compras ni hace los modelos 111, 115, 180 y 190.

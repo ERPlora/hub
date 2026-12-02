@@ -36,6 +36,11 @@ def test_the_events_of_the_workbook():
         "EMAIL_REQUESTED": "invoice.email.requested",
         "EMAIL_SENT": "invoice.email.sent",
         "EMAIL_FAILED": "invoice.email.failed",
+        "QUOTE_CREATED": "invoice.quote.created",
+        "QUOTE_UPDATED": "invoice.quote.updated",
+        "QUOTE_ACCEPTED": "invoice.quote.accepted",
+        "QUOTE_REJECTED": "invoice.quote.rejected",
+        "QUOTE_NUMBERING_UPDATED": "invoice.quote_numbering.updated",
     }
 
 

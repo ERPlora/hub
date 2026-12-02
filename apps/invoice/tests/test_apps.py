@@ -31,6 +31,8 @@ PERMISSIONS = [
     "invoice.manage_series",
     "invoice.manage_issuer",
     "invoice.public",
+    "invoice.view_quote",
+    "invoice.add_quote",
 ]
 
 
@@ -97,13 +99,18 @@ def test_roles():
         "invoice.add_invoice",
         "invoice.rectify_invoice",
         "invoice.manage_series",
+        "invoice.view_quote",
+        "invoice.add_quote",
     }
-    # The employee looks at and prints their own invoices, issues by hand and marks paid.
+    # The employee looks at and prints their own invoices, issues by hand and marks paid, and makes and answers quotes.
     assert permissions_for_role([config], "hub_employee") == {
         "invoice.view_invoice",
         "invoice.add_invoice",
+        "invoice.view_quote",
+        "invoice.add_quote",
     }
-    # The accountancy firm reads, prints and downloads everyone's invoices; it issues and rectifies none.
+    # The accountancy firm reads, prints and downloads everyone's invoices; it issues and rectifies none, and quotes
+    # are not its business.
     assert permissions_for_role([config], "hub_accountant") == {"invoice.view_invoice", "invoice.view_all_invoices"}
 
 
@@ -167,6 +174,14 @@ def test_every_operation_is_described_for_the_assistant():
         "invoice.invoice.platform_health",
         "invoice.public.ticket",
         "invoice.public.substitute",
+        "invoice.quote.list",
+        "invoice.quote.get",
+        "invoice.quote.create",
+        "invoice.quote.update",
+        "invoice.quote.accept",
+        "invoice.quote.reject",
+        "invoice.quote_numbering.get",
+        "invoice.quote_numbering.update",
     }
     high = {
         "invoice.invoice.create",

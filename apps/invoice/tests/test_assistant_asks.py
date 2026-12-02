@@ -61,12 +61,22 @@ TOOLS = {
     "invoice.payment_details.update",
     "invoice.series.create",
     "invoice.series.update",
+    "invoice.quote.list",
+    "invoice.quote.get",
+    "invoice.quote.create",
+    "invoice.quote.update",
+    "invoice.quote.accept",
+    "invoice.quote.reject",
+    "invoice.quote_numbering.get",
+    "invoice.quote_numbering.update",
 }
 #: What rectifies an invoice, decides how the documents are numbered and who issues them, or downloads everyone's
 #: (``invoice.rectify_invoice``, ``invoice.manage_series``, ``invoice.manage_issuer``, ``invoice.view_all_invoices``;
 #: WORKBOOK «Quién puede qué»), none of them a write a manager approves: an employee's assistant is never offered them,
 #: as the screens give an employee no «Rectificar», no series, no issuer nor payment details and no «Descargar en Excel».
+#: The quotes' numbering is kept by who keeps the series, too.
 NOT_THE_EMPLOYEES = {
+    "invoice.quote_numbering.update",
     "invoice.invoice.export",
     "invoice.invoice.rectification_preview",
     "invoice.invoice.rectify",
@@ -217,10 +227,30 @@ OWN_WORDS = [
     ("en", "invoice.series.create", "we open at the airport next month: it needs a separate numbering"),
     ("es", "invoice.series.update", "renombra la de Obras como Reformas"),
     ("en", "invoice.series.update", "please rename the Obras one: Reformas suits it better"),
+    ("es", "invoice.quote.list", "¿a qué presupuestos nos falta respuesta?"),
+    ("en", "invoice.quote.list", "anything Reformas Lema hasn't answered yet?"),
+    ("es", "invoice.quote.get", "dime qué pusimos en el presupuesto PRE-2026-000007"),
+    ("en", "invoice.quote.get", "what's included in PRE-2025-000317?"),
+    ("es", "invoice.quote.create", "prepárale a Talleres Mercedes un presupuesto de pintar la nave, 3 días a 300 €"),
+    (
+        "en",
+        "invoice.quote.create",
+        "Talleres Mercedes wants a price for painting the warehouse, 3 days at 300 €: prepare an estimate",
+    ),
+    ("es", "invoice.quote.update", "en el presupuesto PRE-2026-000007 alarga la fecha de validez un mes"),
+    ("en", "invoice.quote.update", "push the validity of PRE-2025-000317 to the end of January"),
+    ("es", "invoice.quote.accept", "Talleres Mercedes nos ha dicho que sí al presupuesto PRE-2026-000007"),
+    ("en", "invoice.quote.accept", "Talleres Mercedes agreed to the estimate"),
+    ("es", "invoice.quote.reject", "Talleres Mercedes no quiere el presupuesto PRE-2026-000007, márcalo así"),
+    ("en", "invoice.quote.reject", "Talleres Mercedes turned PRE-2025-000317 down"),
+    ("es", "invoice.quote_numbering.get", "¿con qué número saldrá el siguiente presupuesto que hagamos?"),
+    ("en", "invoice.quote_numbering.get", "what will our next estimate be called?"),
+    ("es", "invoice.quote_numbering.update", "quiero que la numeración de los presupuestos lleve OFE delante"),
+    ("en", "invoice.quote_numbering.update", "I want OFE at the beginning of every estimate"),
 ]
 
 
-def test_invoice_offers_its_twenty_nine_tools():
+def test_invoice_offers_its_thirty_eight_tools():
     """Invoicing's assistant tools (``AI``, never ``INTERNAL``): a silent drop of a tool fails."""
     tools = {name for name, op in registry.items() if op.app_label == "invoice" and assistant.tools.is_tool(op)}
     assert all(isinstance(registry[name].ai_spec(), AI) for name in tools)

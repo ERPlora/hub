@@ -19,6 +19,7 @@ from apps.invoice.schemas.fields import (
     A_SERIES,
     DIRECTION,
     MAX_AMOUNT,
+    DocumentAmountsOut,
     SEARCH,
     Direction,
     InvoiceRefIn,
@@ -299,7 +300,7 @@ class InvoiceLinkOut(Schema):
     total_amount: int = Field(json_schema_extra={"money": True})
 
 
-class InvoiceRowOut(Schema):
+class InvoiceRowOut(DocumentAmountsOut):
     id: UUID
     number: str
     invoice_type: str
@@ -310,11 +311,6 @@ class InvoiceRowOut(Schema):
     issued_at: dt.datetime
     customer_name: str
     customer_tax_id: str
-    base_amount: int = Field(json_schema_extra={"money": True})
-    tax_amount: int = Field(json_schema_extra={"money": True})
-    total_amount: int = Field(json_schema_extra={"money": True})
-    currency: str
-    currency_decimals: int = Field(description="The decimals of its currency (2 in EUR, 0 in JPY): its amounts' minor unit.")
     status: str
     source_type: str
     rectifies_id: UUID | None
