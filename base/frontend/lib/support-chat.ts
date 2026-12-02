@@ -3,7 +3,7 @@
 import { attachmentKind, type SupportChatAttachment, type SupportChatDraft } from '@erplora/ui/components';
 import { ApiError, fetchFile, type OutputOf, useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { onIonViewDidLeave, onIonViewWillEnter } from '@ionic/vue';
-import { onBeforeUnmount, onMounted, shallowRef, watch } from 'vue';
+import { onBeforeUnmount, onMounted, type Ref, shallowRef, watch } from 'vue';
 
 import type { SupportMessage } from '../operations/support';
 
@@ -40,20 +40,16 @@ function cameFrom(): string | null {
   return typeof back === 'string' ? back.slice(0, PAGE_MAX) : null;
 }
 
-export function useSupportChat() {
-  const { api } = useLiveClient();
-  const sending = useCommand('base.support.send');
-  const unread = useLive('base.support.unread', {});
+type Api = ReturnType<typeof useLiveClient>['api'];
 
+/** The messages on screen: the newest, asked for again when something changes, and the earlier ones read back. */
+function useThread(api: Api) {
   const thread = shallowRef<Thread>({ messages: [], hasMore: false });
   const loading = shallowRef(false);
   const failed = shallowRef(false);
   /** Why this session has no conversation, in the Hub's words; '' while it may have one. */
   const refusal = shallowRef('');
-
   let lastAsked = 0;
-  /** What «Retry» does again: the last that was asked for. */
-  let again = refresh;
 
   /** Asks for a page and hands it to `take`, unless another was asked for meanwhile. */
   async function ask(before: string | null, take: (page: MessagesPage) => void): Promise<void> {
@@ -72,26 +68,25 @@ export function useSupportChat() {
     }
   }
 
-  async function refresh(): Promise<void> {
-    again = refresh;
-    await ask(null, (page) => (thread.value = withNewest(thread.value, page)));
-    await markRead();
-  }
-
-  async function loadEarlier(): Promise<void> {
-    again = loadEarlier;
-    await ask(thread.value.messages[0]?.id ?? null, (page) => {
+  const loadNewest = () => ask(null, (page) => (thread.value = withNewest(thread.value, page)));
+  const loadEarlier = () =>
+    ask(thread.value.messages[0]?.id ?? null, (page) => {
       thread.value = { messages: [...page.messages, ...thread.value.messages], hasMore: page.has_more };
     });
-  }
 
-  let away = false;
+  return { thread, loading, failed, refusal, loadNewest, loadEarlier };
+}
+
+/** Marks read what support answered, on erplora.com and in the bell, while somebody can see it. `unread` is what the
+ *  business was told of and nobody has read. */
+function useReadMark(api: Api, thread: Readonly<Ref<Thread>>, unread: () => number) {
+  const inView = shallowRef(true);
   let readUpTo: string | undefined;
 
   async function markRead(): Promise<void> {
-    if (away || document.visibilityState === 'hidden') return;
+    if (!inView.value || document.visibilityState === 'hidden') return;
     const answer = thread.value.messages.findLast(({ author }) => author === 'agent')?.id;
-    if (!answer || (answer === readUpTo && !unread.data.value?.count)) return;
+    if (!answer || (answer === readUpTo && !unread())) return;
     try {
       await api.call('base.support.read', {});
       readUpTo = answer;
@@ -100,25 +95,46 @@ export function useSupportChat() {
     }
   }
 
-  watch(unread.data, (told) => {
-    if (!told?.count) return;
-    const here = thread.value.messages.some(({ id }) => id === told.last_message_id);
+  const onVisible = () => void markRead();
+  onMounted(() => document.addEventListener('visibilitychange', onVisible));
+  onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisible));
+  return { inView, markRead };
+}
+
+export function useSupportChat() {
+  const { api } = useLiveClient();
+  const sending = useCommand('base.support.send');
+  const told = useLive('base.support.unread', {});
+  const { thread, loading, failed, refusal, loadNewest, loadEarlier: askEarlier } = useThread(api);
+  const { inView, markRead } = useReadMark(api, thread, () => told.data.value?.count ?? 0);
+
+  /** What «Retry» does again: the last that was asked for. */
+  let again = refresh;
+
+  async function refresh(): Promise<void> {
+    again = refresh;
+    await loadNewest();
+    await markRead();
+  }
+
+  async function loadEarlier(): Promise<void> {
+    again = loadEarlier;
+    await askEarlier();
+  }
+
+  watch(told.data, (now) => {
+    if (!now?.count) return;
+    const here = thread.value.messages.some(({ id }) => id === now.last_message_id);
     void (here ? markRead() : refresh());
   });
-
-  const onVisible = () => void markRead();
-  onMounted(() => {
-    void refresh();
-    document.addEventListener('visibilitychange', onVisible);
-  });
-  onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisible));
+  onMounted(refresh);
   // The screen stays mounted under the one opened over it.
   onIonViewDidLeave(() => {
-    away = true;
+    inView.value = false;
   });
   onIonViewWillEnter(() => {
-    if (!away) return;
-    away = false;
+    if (inView.value) return;
+    inView.value = true;
     void refresh();
   });
 

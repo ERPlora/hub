@@ -80,6 +80,25 @@ def _may_manage(request: HttpRequest) -> bool:
     return get_builder().from_request(request).has(OPEN_MANAGEMENT)
 
 
+def _on_erplora(request: HttpRequest, hub, *, account: bool) -> dict[str, str]:
+    """erplora.com's pages of the person and of this business, and the address of its support: only for a session opened
+    with the account. On a shared till, the browser's erplora.com session is whoever made it a device of the hub, never
+    the person who entered with a PIN."""
+    if not account:
+        return dict.fromkeys(("plan_url", "account_url", "support_email", "members_url", "manage_url"), "")
+    business = saas_url(f"{SAAS_PANEL_PATH}/businesses/{hub.id}")
+    return {
+        "plan_url": saas_store.plans_url(hub.slug, hub.id),
+        "account_url": saas_url(f"{SAAS_PANEL_PATH}/account"),
+        # Where the Support screen says to write when erplora.com does not answer.
+        "support_email": settings.SUPPORT_EMAIL,
+        # «Members» of the business, where people are invited.
+        "members_url": f"{business}/members",
+        # The menu's «Manage on erplora.com», for who runs it.
+        "manage_url": business if _may_manage(request) else "",
+    }
+
+
 def shell(request: HttpRequest, *, blocks: dict | None = None) -> HttpResponse:
     """The SPA's HTML (``render_spa``: never cached, with the CSRF cookie the SDK sends back), with ``blocks`` embedded
     beside the session's (the public door's page puts the business's money there)."""
@@ -91,19 +110,9 @@ def shell(request: HttpRequest, *, blocks: dict | None = None) -> HttpResponse:
         # A session opened before the login kept its credential in it: the shell copies what SessionOwner says, so the
         # user menu's «Support» (only for the account) and its operations (BASE-F135) say the same.
         request.session.setdefault(CREDENTIAL_SESSION_KEY, way_in["credential"])
-        # erplora.com's pages only for a session opened with the account: on a shared till, the browser's erplora.com
-        # session is whoever made it a device of the hub, never the person who entered with a PIN.
-        account = way_in["credential"] == SessionOwner.Credential.ACCOUNT
         extra_json[HUB_HOME_ID] = {
             "name": hub.name,
-            "plan_url": saas_store.plans_url(hub.slug, hub.id) if account else "",
-            "account_url": saas_url(f"{SAAS_PANEL_PATH}/account") if account else "",
-            # Where the Support screen says to write when erplora.com does not answer.
-            "support_email": settings.SUPPORT_EMAIL if account else "",
-            # «Members» of the business on erplora.com, where people are invited.
-            "members_url": saas_url(f"{SAAS_PANEL_PATH}/businesses/{hub.id}/members") if account else "",
-            # The bar's «erplora.com»: this business on the panel, for who runs it.
-            "manage_url": saas_url(f"{SAAS_PANEL_PATH}/businesses/{hub.id}") if account and _may_manage(request) else "",
+            **_on_erplora(request, hub, account=way_in["credential"] == SessionOwner.Credential.ACCOUNT),
             "access": way_in,
             "preferences": queries.profile.appearance_of(request.user),
             # Without the server's voice, the assistant's panel reads with the device's voice.

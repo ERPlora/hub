@@ -53,7 +53,7 @@ for (const size of SIZES) {
       const pending = await bellTotal(context);
       await page.goto(`${A}/employees`);
       await expect(shown(page).locator('ion-title').first()).toContainText('Empleados');
-      const screenshot = await page.screenshot();
+      const screenshot = await capture(page, `BASE-F135-attached-${size.width}x${size.height}`);
       await openSupport(page);
       await expect(testid(page, 'support-chat-empty')).toContainText('¿En qué podemos ayudarte?');
       await snap(page, 'empty', size);

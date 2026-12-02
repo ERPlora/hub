@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { browserDownloads, insideTheAppSaving, outOfTheAppAfterEach } from '../__tests__/app-download';
 import { embedHubHome, forgetHubHome } from '../__tests__/hub-home';
-import { type ApiCall, flush, mountBase, tap } from '../__tests__/mount-base';
+import { flush, mountBase, tap } from '../__tests__/mount-base';
 import SupportPage from './SupportPage.vue';
 
 const ionic = vi.hoisted(() => ({ enter: [] as (() => void)[], leave: [] as (() => void)[] }));
@@ -46,7 +46,7 @@ async function open(
     'POST /api/support/messages/send': () => (answers.send ?? (() => Response.json(said('m9', 'customer', 'Sent'))))(),
     'POST /api/support/messages/read': () => (answers.read ?? (() => Response.json(NOTHING_READ)))(),
   };
-  const door = ({ url, init }: ApiCall) => `${init.method ?? 'GET'} ${url.split('?')[0]}`;
+  const door = ({ url, init }: { url: string; init: RequestInit }) => `${init.method ?? 'GET'} ${url.split('?')[0]}`;
   const m = await mountBase(SupportPage, {
     path: '/support',
     routes: ['/support'],
