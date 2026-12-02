@@ -233,7 +233,7 @@ def card(
     takes it, and as its screen says it (``card_marks``)."""
     taken = card_marks.as_taken(op, arguments)
     shown = _card_details(op, taken, language, ctx, found)
-    shown["fields"] = card_marks.marked(op, shown["fields"], taken, language)
+    shown["fields"] = card_marks.marked(op, shown["fields"], card_marks.with_units(op, taken, ctx), language)
     if ctx is None:
         return shown
     summary = op.ai.get("summary") if isinstance(op.ai, dict) else None
