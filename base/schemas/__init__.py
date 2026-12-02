@@ -26,6 +26,7 @@ from . import (
     sessions as sessions,
     support as support,
     support_access as support_access,
+    support_chat as support_chat,
     system as system,
     usage as usage,
 )

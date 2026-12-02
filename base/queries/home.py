@@ -24,6 +24,7 @@ from base.schemas.home import (
 from base.schemas.bell import BellCountersIn, BellCountersOut
 
 from .roles import roles_to_review
+from .support_chat import support_counters, support_notices
 from .usage import _plan_motives
 
 
@@ -158,13 +159,13 @@ def system_cards(ctx: OperationContext, data: SystemCardsIn) -> dict:
     ai=INTERNAL,
 )
 def bell_counters(ctx: OperationContext, data: BellCountersIn) -> dict:
-    """The bell: the counters above zero of the apps on, for who manages roles those to review (BASE-F131), and for who
-    runs the hub the events the relay gave up on, the reasons to upgrade its plan (BASE-F40) and its plan's unpaid
-    invoice (BASE-F117)."""
+    """The bell: the counters above zero of the apps on, what support answered the person (BASE-F135), for who manages
+    roles those to review (BASE-F131), and for who runs the hub the events the relay gave up on, the reasons to upgrade
+    its plan (BASE-F40) and its plan's unpaid invoice (BASE-F117)."""
     with translation.override(ctx.language):
         hub = Hub.objects.filter(slug=ctx.scope.key).first()
         modules = home.shown_modules.home_modules(active_apps(ctx.scope), demo_hub=bool(hub and hub.is_demo))
-        counters = home.bell_counters.bell_counters(ctx, modules)
+        counters = support_counters(ctx) + home.bell_counters.bell_counters(ctx, modules)
         refresh = home.bell_counters.bell_refresh_every(ctx, modules)
         if ctx.has(MANAGE_ROLES) and (count := roles_to_review(ctx.scope)):
             counters.insert(0, bell.notice("base.roles_to_review", bell.ROLES_TO_REVIEW, {"count": count}))
@@ -195,8 +196,14 @@ def bell_counters(ctx: OperationContext, data: BellCountersIn) -> dict:
     ai=INTERNAL,
 )
 def notice_list(ctx: OperationContext, data: NoticeListIn) -> dict:
-    """The device's notices: the rows the modules on tell, with their texts filled in."""
+    """The device's notices: the rows the modules on tell, with their texts filled in, and what support answered the
+    person (BASE-F135)."""
     with translation.override(ctx.language):
         hub = Hub.objects.filter(slug=ctx.scope.key).first()
         modules = home.shown_modules.home_modules(active_apps(ctx.scope), demo_hub=bool(hub and hub.is_demo))
-        return {"notices": home.device_notices.device_notices(ctx, modules), "sources": home.device_notices.notice_sources(ctx, modules)}
+        answers, hears = support_notices(ctx)
+        notices = home.device_notices.device_notices(ctx, modules) + answers
+        return {
+            "notices": sorted(notices, key=home.device_notices.instant, reverse=True),
+            "sources": home.device_notices.notice_sources(ctx, modules) + hears,
+        }

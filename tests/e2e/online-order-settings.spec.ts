@@ -9,7 +9,15 @@
 import { expect, test } from '@playwright/test';
 
 import { A, api, psql, shown } from './helpers';
-import { endPhoneRun, newTableCode, type PhoneRun, runTable, sendFromTable, startPhoneRun } from './online-order-helpers';
+import {
+  addDishAndOpenTheOrder,
+  endPhoneRun,
+  newTableCode,
+  type PhoneRun,
+  runTable,
+  sendFromTable,
+  startPhoneRun,
+} from './online-order-helpers';
 import { relayPass } from './outbox-relay';
 import { stamp } from './sale-helpers';
 import { capturedAtEachSize } from './screen';
@@ -76,10 +84,7 @@ test('ONLINE_ORDER-F07: outside the opening hours the table’s page shows the m
   await phone.goto(`${A}/p/a/order/${code}`);
   await expect(shown(phone).locator('[data-testid=oo-menu-closed]')).toContainText('Orders are not being taken right now');
   await capturedAtEachSize(phone, 'ONLINE-ORDER-CLOSED', 'oo-menu-closed');
-  await shown(phone).locator(`[data-testid=oo-menu-dish-${run.productId}]`).click();
-  // The dish's card and the order are sheets over the page.
-  await phone.locator('[data-testid=oo-menu-sheet-submit]').last().click();
-  await phone.locator('[data-testid=oo-order-view]').click();
+  await addDishAndOpenTheOrder(phone, run.productId);
   await expect(phone.locator('[data-testid=oo-order-closed]').last()).toBeVisible();
   await expect(phone.locator('[data-testid=oo-order-sheet-submit]').last()).toHaveJSProperty('disabled', true);
   expect(psql(`select count(*) from online_order_order where table_id = '${run.tables[1]}'`)).toBe('0');

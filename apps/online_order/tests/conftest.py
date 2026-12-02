@@ -60,6 +60,17 @@ def employee(scope: Scope = A) -> OperationContext:
     return ctx_for("hub_employee", scope)
 
 
+def week(open_all_day: bool = True, *, hours: tuple[str, str] = ("00:00", "00:00")) -> None:
+    """Every day of the business's usual week open from ``hours[0]`` to ``hours[1]`` (all day by default), or closed."""
+    intervals = [{"open_time": hours[0], "close_time": hours[1]}] if open_all_day else []
+    for weekday in range(7):
+        run(
+            "schedule.week.set_day",
+            {"weekday": weekday, "is_closed": not open_all_day, "intervals": intervals},
+            ctx_for("hub_owner"),
+        )
+
+
 def send(code: str, *lines: dict):
     """The order the phone of the table whose QR carries ``code`` sends."""
     return run("online_order.public.send", {"code": code, "lines": list(lines)}, visitor())

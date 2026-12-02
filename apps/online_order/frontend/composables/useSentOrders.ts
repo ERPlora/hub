@@ -1,6 +1,7 @@
 // The orders a customer's phone sent from its table's page (ONLINE_ORDER-F06), read through base's public door. The
 // page has no session to open a live stream with, so it reads them again every few seconds while one is pending and
-// when the tab comes back. Their ids live in the tab's session storage by the table's code: reloading keeps them.
+// when the tab comes back. Their ids live in the tab's session storage by the table's code (without one, those ordered
+// ahead for pickup): reloading keeps them.
 import { type ApiClient, ApiError } from '@erplora/ui/sdk';
 import { computed, onScopeDispose, type Ref, ref, watch } from 'vue';
 
@@ -36,8 +37,9 @@ function rereadWhile(waiting: Readonly<Ref<boolean>>, read: () => void): void {
   });
 }
 
-export function useSentOrders(api: ApiClient, code: string, storage: Storage = globalThis.sessionStorage) {
-  const key = `online_order.sent.${code}`;
+export function useSentOrders(api: ApiClient, code: string | undefined, storage: Storage = globalThis.sessionStorage) {
+  const key = `online_order.sent.${code ?? 'pickup'}`;
+  const where = code ? { code } : {};
   let ids = stored(storage, key);
   const orders = ref<PublicOrderOut[]>([]);
   const notActive = ref(false);
@@ -60,7 +62,7 @@ export function useSentOrders(api: ApiClient, code: string, storage: Storage = g
     if (!ids.length || notActive.value) return;
     reading = true;
     try {
-      orders.value = (await api.call('online_order.public.orders', { code, ids })).orders;
+      orders.value = (await api.call('online_order.public.orders', { ...where, ids })).orders;
       reconnecting.value = false;
     } catch (error) {
       if (error instanceof ApiError && error.code === 'online_order.qr_not_active') forget();

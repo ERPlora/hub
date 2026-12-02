@@ -242,7 +242,7 @@ def test_a_hubs_operation_never_runs_inside_another_hub(hub_a, hub_b):
 
 @HUB_DB
 def test_internal_calls_for_a_business_enter_it(monkeypatch, hub_b):
-    from base import internal, internal_whatsapp
+    from base import internal, internal_business, internal_whatsapp
     from base.services import photo
 
     seen = []
@@ -251,7 +251,7 @@ def test_internal_calls_for_a_business_enter_it(monkeypatch, hub_b):
         seen.append((context.current_hub().slug, context.current_alias()))
         return None, internal.refuse(418, "probe", "seen")
 
-    monkeypatch.setattr(internal_whatsapp, "_operation_call", call)
+    monkeypatch.setattr(internal_business, "_operation_call", call)
     monkeypatch.setattr(internal_whatsapp.apps_on, "active_apps", lambda scope: frozenset({photo.WHATSAPP_APP}))
     request = type("Request", (), {"body": json.dumps({"hub": hub_b.slug}).encode()})()
 
@@ -262,9 +262,9 @@ def test_internal_calls_for_a_business_enter_it(monkeypatch, hub_b):
 
 @pytest.mark.django_db
 def test_internal_calls_for_a_business_without_its_own_database_answer_503_and_enter_nothing(monkeypatch):
-    from base import internal_whatsapp
+    from base import internal_business, internal_whatsapp
 
-    monkeypatch.setattr(internal_whatsapp, "_operation_call", lambda *args: pytest.fail("it ran"))
+    monkeypatch.setattr(internal_business, "_operation_call", lambda *args: pytest.fail("it ran"))
     request = type("Request", (), {"body": json.dumps({"hub": "b"}).encode()})()
 
     answer = internal_whatsapp._whatsapp_call(request, "whatsapp_inbox.message.receive")

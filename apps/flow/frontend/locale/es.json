@@ -2305,6 +2305,8 @@
       "phone_is_international": "Teléfono internacional",
       "phone_number": "Número de teléfono",
       "picks": "Elecciones",
+      "pickup": "Datos de recogida",
+      "pickup_at": "Hora de recogida",
       "placed_at": "Fecha del pedido",
       "placed_from": "Pedidos desde",
       "placed_to": "Pedidos hasta",

@@ -48,3 +48,22 @@ def test_the_settings_are_one_row_at_most_and_come_off_from_the_factory():
     assert (settings.id.version, settings.auto_accept, settings.only_when_open) == (7, False, False)
     with pytest.raises(IntegrityError), transaction.atomic():
         Settings.objects.create()
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"channel": "dine_in"},
+        {"channel": "takeaway", "table_id": uuid.uuid7(), "customer_id": uuid.uuid7(), "pickup_at": "2026-12-02T13:30Z"},
+        {"channel": "takeaway", "pickup_at": "2026-12-02T13:30Z"},
+        {"channel": "takeaway", "customer_id": uuid.uuid7()},
+    ],
+)
+def test_a_table_s_order_has_its_table_and_a_pickup_order_its_customer_and_time_and_no_table(fields):
+    with pytest.raises(IntegrityError), transaction.atomic():
+        Order.objects.create(total=0, **fields)
+
+
+def test_a_pickup_order_has_no_table():
+    order = Order.objects.create(channel="takeaway", customer_id=uuid.uuid7(), pickup_at="2026-12-02T13:30Z", total=0)
+    assert (order.table_id, order.status) == (None, Order.Status.PENDING)

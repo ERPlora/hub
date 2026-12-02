@@ -24,6 +24,7 @@ from base.internal_platform import (
     platform_invoice_pdf,
     platform_invoices_health,
 )
+from base.internal_support import support_message
 from base.internal_whatsapp import whatsapp_channel, whatsapp_inbound, whatsapp_status
 from base.media import media
 from base.public_door import call, open_page
@@ -87,6 +88,7 @@ urlpatterns = [
     path("internal/whatsapp/inbound", whatsapp_inbound, name="internal-whatsapp-inbound"),
     path("internal/whatsapp/status", whatsapp_status, name="internal-whatsapp-status"),
     path("internal/whatsapp/channel", whatsapp_channel, name="internal-whatsapp-channel"),
+    path("internal/support/message", support_message, name="internal-support-message"),
     # A page with a key of its route's own (a customer's personal link): before the files, so that a business called
     # «media» or «catalog» opens it too; their files' names never fit one slug segment.
     path("p/<str:slug>/<str:name>/<slug:key>", open_page, name="public-page-key"),

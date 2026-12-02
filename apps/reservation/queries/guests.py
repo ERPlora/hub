@@ -1,37 +1,18 @@
 """Whom a booking is for (RESERVATION-F06): the live card with the phone typed, found by Customers' search by phone,
 and the check of a booking's card before the assistant shows it."""
 
-import unicodedata
-from dataclasses import replace
-
 from live.context import OperationContext
 from live.errors import InvalidPayload
 from live.operations import INTERNAL, operation
 
-from apps.customer.queries.cards import customers_by_phone
+from apps.customer.phone_cards import card_with_phone
 from apps.customer.queries.reads import find_customer
-from apps.customer.schemas.cards import ByPhoneIn, PhoneMatch
+from apps.customer.schemas.cards import PhoneMatch
 from apps.reservation.schemas.fields import SAY_FOR_WHOM
 from apps.reservation.schemas.reservations import GUEST_BOOKS, BookingGuestOut, ReservationIn
 from base.sensitive import VIEW_CUSTOMER_CONTACT
 
 NO_GUEST = "reservation.no_guest"
-#: Booking needs no right in Customers (FLOW-F12): the card with the guest's phone is looked up for the booking.
-SEEKING = frozenset({"customer.view", VIEW_CUSTOMER_CONTACT})
-
-
-def _folded(text: str) -> str:
-    plain = unicodedata.normalize("NFKD", text.casefold())
-    return "".join(char for char in plain if not unicodedata.combining(char)).strip()
-
-
-def card_with_phone(ctx: OperationContext, phone: str, name: str) -> PhoneMatch | None:
-    """The live card with ``phone`` (among several, the one with ``name``, case and accents ignored; else the first
-    by name), or ``None``."""
-    seeker = replace(ctx, permissions=ctx.permissions | SEEKING)
-    matches = customers_by_phone(seeker, ByPhoneIn(phone=phone)).rows
-    wanted = _folded(name)
-    return next((row for row in matches if _folded(row.name) == wanted), matches[0] if matches else None)
 
 
 def phone_names(data) -> bool:

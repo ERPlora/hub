@@ -106,7 +106,7 @@ def test_the_phone_reads_them_through_the_door_without_anything_of_the_staff(cli
     read = door(client, ORDERS, {"code": table_code, "ids": [str(sent.id)]})
     assert read.status_code == 200
     (order,) = read.json()["orders"]
-    assert set(order) == {"id", "status", "lines", "total", "created_at"}
+    assert set(order) == {"id", "status", "lines", "total", "created_at", "pickup_at"}
     assert set(order["lines"][0]) == {"name", "quantity", "picks", "notes"}
     assert (order["id"], order["status"]) == (str(sent.id), "rejected")
     # Who decided it (the employee's id) and the table's own id stay with the staff.

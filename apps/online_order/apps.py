@@ -35,8 +35,9 @@ class OnlineOrderConfig(LiveAppConfig):
     # Out of the store until the customer can order: a printed QR must not open a page that does not exist yet.
     listed = False
     # The tables and the menu, read by Tables' and Inventory's operations, the table's check of Sales that an order
-    # goes into, and the opening hours of Schedules. Modifiers and Menus and combos add to the menu when they are on.
-    requires = ["table", "inventory", "sale", "schedule"]
+    # goes into, the opening hours of Schedules, and the card in Customers of who orders ahead for pickup. Modifiers
+    # and Menus and combos add to the menu when they are on.
+    requires = ["table", "customer", "inventory", "sale", "schedule"]
     default_auto_field = "django.db.models.BigAutoField"
     permissions = {
         "online_order.view_qr_code": _("See the tables' QR codes"),
@@ -85,9 +86,8 @@ class OnlineOrderConfig(LiveAppConfig):
             severity="warning",
             title=ngettext_lazy("%(count)d order to accept", "%(count)d orders to accept", "count"),
             body=ngettext_lazy(
-                "A table without an open check is waiting: accept its order to send it to the kitchen, or reject it.",
-                "Tables without an open check are waiting: accept their orders to send them to the kitchen, or reject "
-                "them.",
+                "An order from a table without an open check, or for pickup, is waiting: accept it or reject it.",
+                "Orders from tables without an open check, or for pickup, are waiting: accept them or reject them.",
                 "count",
             ),
             action_label=_("See the orders"),
