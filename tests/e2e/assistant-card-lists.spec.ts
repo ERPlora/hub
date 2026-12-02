@@ -55,7 +55,8 @@ const RULES = [
 
 const SAID = {
   es: {
-    tiers: /Tramos: 10\+: 5\s%, 20,5\+: 7,5\s%/,
+    // «20,5» carries a comma: the card tells its items apart by a semicolon.
+    tiers: /Tramos: 10\+: 5\s%; 20,5\+: 7,5\s%/,
     rules: /Restauración — comida · España \(ES-CN\) · 0\s% · IGIC \(Canarias\) · Exenta · Causa de exención: E1 · Régimen: 02/,
     gift: 'Invitación: Cumpleaños',
   },
