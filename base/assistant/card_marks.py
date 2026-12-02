@@ -126,9 +126,9 @@ def marked(op: Operation, fields: list[dict], data: dict, language: str) -> list
 
 def _said_beside_their_id(props: dict, required: set[str], data: dict) -> set[str]:
     """The data that say in words the record another datum of the write takes by its id — the one their ``name_of``
-    mark names, else ``<datum>_id`` —, when that id came: the write takes the record by it and leaves the words aside
-    (``find_customer(ctx, customer_id, customer)``), so the card names it once. Not words the write needs (required),
-    nor those it takes over the id, whose own mark leaves it unread beside them (``unless``)."""
+    mark names, else ``<datum>_id`` —, when that id came: the write takes the record by it and leaves the words aside,
+    so the card names it once. Not words the write needs (required), nor those it takes over the id, whose own mark
+    leaves it unread beside them (``unless``)."""
     left = set()
     for name, prop in props.items():
         of = prop.get(shared.NAME_OF) or f"{name}_id"
