@@ -7,7 +7,8 @@
 // - nothing between the bar and the screen's content (BASE-F01): «You cannot issue invoices yet» is a notice of the
 //   bell, which stays on the bar at every size;
 // - the user menu's «My account»: erplora.com's page, in a new tab; its «Support» is a
-//   screen of the hub (BASE-F135, tests/e2e/base-support.spec.ts);
+//   screen of the hub (BASE-F135, tests/e2e/base-support.spec.ts) and its «Report a problem» the hub's own
+//   dialog (BASE-F108, tests/e2e/base-report-problem.spec.ts);
 // The blocking step's test does not depend on any app's setup: it serves the page a `base.setup.status` with one
 // pending ⛔ step and a bell with no counters; the live stream is answered by the test, every other query stays loading.
 // flow: BASE-F01 BASE-F11
@@ -173,7 +174,7 @@ test('BASE-F01 — a ⛔ step pending paints nothing between the bar and the con
   }
 });
 
-test('the user menu opens «My account» on erplora.com, in a new tab; «Support» stays in the hub', async ({ page }) => {
+test('the user menu opens «My account» on erplora.com, in a new tab; «Support» and «Report a problem» stay in the hub', async ({ page }) => {
   await login(page, A, '/');
   const entries = [{ id: 'account', label: 'My account', address: `${STACK.saas}/dashboard/account` }];
   for (const vp of VIEWPORTS) {
@@ -188,10 +189,12 @@ test('the user menu opens «My account» on erplora.com, in a new tab; «Support
       await expect(link).toHaveAttribute('target', '_blank');
       await expect(link).toHaveAttribute('rel', 'noopener');
     }
-    // BASE-F135: «Support» is a screen of the hub, no link to erplora.com.
-    const support = page.locator('ion-popover [data-testid="user-menu-support"]');
-    await expect(support, `support at ${vp.label}`).toContainText('Support');
-    await expect(support.locator('a.item-native')).toHaveCount(0);
+    // BASE-F135 and BASE-F108: a screen and a dialog of the hub, no links to erplora.com.
+    for (const { id, label } of [{ id: 'support', label: 'Support' }, { id: 'report', label: 'Report a problem' }]) {
+      const row = page.locator(`ion-popover [data-testid="user-menu-${id}"]`);
+      await expect(row, `${id} at ${vp.label}`).toContainText(label);
+      await expect(row.locator('a.item-native')).toHaveCount(0);
+    }
     await untilStill(page);
     await page.screenshot({ path: shot(`APP-BASE-1-user-menu-${vp.label}`) });
     if (vp.width === 1440) {

@@ -1,8 +1,8 @@
 """The support chat between a person of the business and ERPlora's support: the hub's side of erplora.com's doors.
 
 erplora.com keeps the conversation, one per account, and its files; the hub asks it for them when the person does and
-keeps no copy. ``ask`` posts JSON to one of its ``/internal/support`` doors, signed v1 + v2 like every internal call, with
-the account of the session and the business. What each refusal says to the person is here too: erplora.com out of reach,
+keeps no copy. ``ask`` posts JSON to one of its ``/internal/support`` doors, the one of «Report a problem» too
+(``base.services.support_report``), signed v1 + v2 like every internal call, with the account of the session and the business. What each refusal says to the person is here too: erplora.com out of reach,
 or refusing, is always said with the address to write to. Nothing a person or support writes is ever logged.
 """
 

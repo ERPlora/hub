@@ -257,6 +257,8 @@ SYSTEM = pgettext_lazy("base", "System")
 FILES = pgettext_lazy("base", "Files")
 APPS = pgettext_lazy("base", "Apps")
 SUPPORT = pgettext_lazy("base", "Support")
+#: The user menu's «Report a problem» (BASE-F108), a dialog of its own.
+REPORT_A_PROBLEM = pgettext_lazy("base", "Report a problem")
 #: ERPlora's documentation (``base.docs.search``), as the panel of erplora.com names its receipt: no screen of the Hub.
 HELP = pgettext_lazy("base", "Help")
 
@@ -271,10 +273,12 @@ SCREEN_NAMES = {
     "files": FILES,
     "apps": APPS,
     "support": SUPPORT,
+    "report": REPORT_A_PROBLEM,
     "help": HELP,
 }
 
-#: Where a person does each thing of the platform on their own, by the entity of its operation: a card or a receipt
+#: Where a person does each thing of the platform on their own, by the entity of its operation, or by its entity and its
+#: action when that one is done elsewhere: a card or a receipt
 #: names an action of base by that screen, never by the platform's internal name, «Base» (as Shopify's Sidekick and
 #: Business Central's Copilot name the page of an action, and WooCommerce's assistant its area). Every tool of base and
 #: what is never done from the chat has its entity here (``test_every_action_of_base_names_its_screen``).
@@ -307,6 +311,7 @@ BASE_SCREENS = {
     "role": "employees",
     "setup": "home",
     "support": "support",
+    "support.report": "report",
     "support_access": "settings",
     "system": "system",
 }
@@ -315,7 +320,10 @@ BASE_SCREENS = {
 def screen(op: Operation) -> str:
     """The key of the platform's screen where ``op`` happens (``BASE_SCREENS``; another, the Home), or ``""`` for an
     app's: its receipt names it in the language the person reads it in, never in the one of its turn."""
-    return BASE_SCREENS.get(op.name.split(".")[1], "home") if op.app_label == "base" else ""
+    if op.app_label != "base":
+        return ""
+    action = op.name.removeprefix("base.")
+    return BASE_SCREENS.get(action) or BASE_SCREENS.get(action.split(".")[0], "home")
 
 
 def app_name(op: Operation) -> str:

@@ -3331,6 +3331,10 @@
     "method": "get",
     "path": "/api/support/attachments"
   },
+  "base.support.report": {
+    "method": "post",
+    "path": "/api/support/report"
+  },
   "base.saas_pass.create": {
     "method": "post",
     "path": "/api/saas-pass"
