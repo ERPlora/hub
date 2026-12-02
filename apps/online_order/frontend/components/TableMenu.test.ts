@@ -1,15 +1,16 @@
-// TableMenu (ONLINE_ORDER-F03, F04): what a customer sees on their phone after scanning their table's QR. The business's
-// menu by category, each dish with its photo, description, allergens and price, and the set menus; the table and its
-// zone above it. Opening a dish shows its options, read then; opening a set menu, its courses. A QR that is no longer
-// active says so and nothing of the business; a menu that could not be loaded, why, with «Retry».
+// TableMenu (ONLINE_ORDER-F03, F04, F06): what a customer sees on their phone after scanning their table's QR. The
+// business's menu by category, each dish with its photo, description, allergens and price, and the set menus; the table
+// and its zone above it. Opening a dish shows its options, read then; opening a set menu, its courses. An order sent
+// shows above the menu with its status. A QR that is no longer active says so and nothing of the business; a menu that
+// could not be loaded, why, with «Retry».
 import { ApiError, type ApiClient } from '@erplora/ui/sdk';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { click, ionValue, mountInShell, settle } from '../__tests__/mount-online-order';
-import { MONEY, SAUCES, VISITOR } from '../__tests__/table-page';
+import { MONEY, SAUCES, VISITOR, words } from '../__tests__/table-page';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
-import type { PublicMenuOut, PublicOptionsOut, PublicSentOut } from '../operations';
+import type { PublicMenuOut, PublicOptionsOut, PublicOrdersOut, PublicSentOut } from '../operations';
 import TableMenu from './TableMenu.vue';
 
 const CODE = 'c'.repeat(22);
@@ -54,14 +55,36 @@ const MENU: PublicMenuOut = {
 };
 const OPTIONS: PublicOptionsOut = { product_id: 'p1', groups: [SAUCES] };
 
-type Answer = PublicMenuOut | PublicOptionsOut | PublicSentOut | ApiError | Error | 'hang' | Promise<PublicOptionsOut>;
+type Answer =
+  | PublicMenuOut
+  | PublicOptionsOut
+  | PublicSentOut
+  | PublicOrdersOut
+  | ApiError
+  | Error
+  | 'hang'
+  | Promise<PublicOptionsOut>;
 const SENT: PublicSentOut = { id: 'order-1', status: 'pending', total: 1600 };
+const SENT_ORDERS: PublicOrdersOut = {
+  orders: [
+    {
+      id: 'order-1',
+      status: 'pending',
+      lines: [{ name: 'Croquettes', quantity: 2, picks: ['Aioli'], notes: 'No salt' }],
+      total: 1600,
+      created_at: '2026-12-02T13:05:00Z',
+    },
+  ],
+};
+
+beforeEach(() => sessionStorage.clear());
 
 async function setup(menu: Answer = MENU, options: Answer = OPTIONS, locale: 'en' | 'es' = 'en') {
   const answers: Record<string, Answer[]> = {
     'online_order.public.menu': [menu],
     'online_order.public.options': [options],
     'online_order.public.send': [SENT],
+    'online_order.public.orders': [SENT_ORDERS],
   };
   const call = vi.fn(async (op: string) => {
     const queue = answers[op];
@@ -78,13 +101,6 @@ async function setup(menu: Answer = MENU, options: Answer = OPTIONS, locale: 'en
   );
   await settle();
   return { ...mounted, call, answers };
-}
-
-/** What a person reads in `el`: its texts one space apart. From its markup, because the test DOM leaves the text of
- *  an `ion-item`'s label out of the item's own `textContent`. */
-function words(el: Element): string {
-  const text = el.innerHTML.replace(/<!--.*?-->/g, '').replace(/<[^>]+>/g, ' ');
-  return text.replace(/&nbsp;|\u00a0/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 }
 
 const NOT_ACTIVE = new ApiError(404, 'online_order.qr_not_active', 'This QR is no longer active; ask the staff for help.');
@@ -348,8 +364,23 @@ describe('TableMenu: the order', () => {
         { combo_id: 'm1', choices: [{ option_id: 'c1', quantity: 1 }], quantity: 1, notes: '' },
       ],
     });
-    expect(words(s.inDoc('oo-order-sent')!)).toContain('Order sent: the restaurant will confirm it shortly.');
+    expect(s.call).toHaveBeenCalledWith('online_order.public.orders', { code: CODE, ids: ['order-1'] });
+    const sent = s.inDoc('oo-sent-order-order-1')!;
+    expect(sent.getAttribute('data-status')).toBe('pending');
+    expect(words(sent)).toContain('The restaurant will confirm it shortly.');
     expect(s.inDoc('oo-order-view')).toBeNull();
+  });
+
+  it('stops showing the menu and the orders once the QR is no longer active', async () => {
+    const s = await setup();
+    s.answers['online_order.public.orders'] = [NOT_ACTIVE];
+    await addDish(s, 'p2');
+    await click(s.inDoc('oo-order-view'));
+    await click(s.inDoc('oo-order-sheet-submit'));
+    await settle();
+    expect(words(s.inDoc('oo-menu-not-active')!)).toContain('This QR is no longer active');
+    expect(s.inDoc('oo-sent-orders')).toBeNull();
+    expect(s.inDoc('oo-menu-business')).toBeNull();
   });
 
   it('says why the order was refused and keeps it to send again', async () => {
@@ -357,10 +388,10 @@ describe('TableMenu: the order', () => {
     const refusal = 'This is no longer on the menu: take it out of your order and send it again.';
     await sendFailing(s, new ApiError(409, 'online_order.not_on_menu', refusal), SENT);
     expect(words(s.inDoc('oo-order-sheet')!)).toContain(refusal);
-    expect(s.inDoc('oo-order-sent')).toBeNull();
+    expect(s.inDoc('oo-sent-orders')).toBeNull();
     await click(s.inDoc('oo-order-sheet-submit'));
     await settle();
-    expect(s.inDoc('oo-order-sent')).not.toBeNull();
+    expect(s.inDoc('oo-sent-orders')).not.toBeNull();
   });
 
   it('says there is no connection when the order does not get through', async () => {
@@ -385,6 +416,6 @@ describe('TableMenu: the order', () => {
     await click(s.inDoc('oo-order-view'));
     await click(s.inDoc('oo-order-sheet-submit'));
     await settle();
-    expect(words(s.inDoc('oo-order-sent')!)).toContain('Pedido enviado: el local lo confirmará enseguida.');
+    expect(words(s.inDoc('oo-sent-order-order-1')!)).toContain('El local lo confirmará enseguida.');
   });
 });

@@ -257,11 +257,12 @@ def test_the_door_runs_only_the_menu_s_own_reads(client, make_user, table_code, 
 
 
 def test_the_page_reads_its_table_and_the_menu_and_nothing_else(monkeypatch, table_code, dishes):
-    # The door runs only this app's two reads and the order (test_public_send.py); the reads read the other apps with
-    # the menu's permissions, and only these.
+    # The door runs only this app's two reads of the menu, the order (test_public_send.py) and the orders sent
+    # (test_public_orders.py); the reads read the other apps with the menu's permissions, and only these.
     assert sorted(op.name for op in registry.values() if op.permission == PUBLIC) == [
         "online_order.public.menu",
         "online_order.public.options",
+        "online_order.public.orders",
         "online_order.public.send",
     ]
     assert queries.MENU_READS == {

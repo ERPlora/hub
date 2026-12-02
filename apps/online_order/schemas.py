@@ -227,6 +227,32 @@ class WaitingCountOut(Schema):
     count: int = Field(description="How many orders are waiting for the staff.")
 
 
+#: The most orders a phone asks about at once: those it sent from its table's page.
+MAX_SENT = 50
+
+
+class PublicOrdersIn(PublicCodeIn):
+    ids: list[UUID] = Field(
+        min_length=1, max_length=MAX_SENT, description="The orders this phone sent from the table, as the send answered."
+    )
+
+
+class PublicOrderOut(Schema):
+    id: UUID = Field(description="The order.")
+    status: Literal["pending", "accepted", "rejected"] = Field(
+        description="pending: the staff has yet to decide it; accepted: it is in the table's check; rejected."
+    )
+    lines: list[WaitingLineOut] = Field(description="What it orders, in the order sent.")
+    total: int = Field(description="What it comes to at the menu's prices.", json_schema_extra=MONEY)
+    created_at: datetime = Field(description="When it was sent.")
+
+
+class PublicOrdersOut(Schema):
+    orders: list[PublicOrderOut] = Field(
+        description="Those of the ids that are the code's table's, newest first; any other is left out."
+    )
+
+
 class OrderDecidedOut(Schema):
     id: UUID = Field(description="The order.")
     status: Literal["accepted", "rejected"] = Field(

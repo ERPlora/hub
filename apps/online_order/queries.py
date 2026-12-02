@@ -9,7 +9,7 @@ The orders waiting for the staff are this app's own; their tables are read from 
 The page's reads (``online_order.public``, the one permission base's public door holds) name the table by its code and
 read the other apps with ``menu_reader(ctx)``: the same context able to read the table and the menu, and nothing that
 changes anything. A code that is no table's (regenerated, of a deleted table) is refused alike, saying nothing of the
-business.
+business. The orders a phone sent are read by their ids, and only those of the code's table.
 """
 
 from dataclasses import replace
@@ -30,6 +30,8 @@ from apps.online_order.schemas import (
     PublicMenuOut,
     PublicOptionsIn,
     PublicOptionsOut,
+    PublicOrdersIn,
+    PublicOrdersOut,
     TableCodeListIn,
     TableCodePage,
     WaitingCountIn,
@@ -229,6 +231,31 @@ def _waiting_line(line) -> dict:
     else:
         picks = [pick["name"] for pick in line.picks]
     return {"name": line.name, "quantity": line.quantity, "picks": picks, "notes": line.notes}
+
+
+@operation(
+    "online_order.public.orders",
+    kind="query",
+    permission=PUBLIC,
+    input=PublicOrdersIn,
+    output=PublicOrdersOut,
+    ai=INTERNAL,
+)
+def public_orders(ctx: OperationContext, data: PublicOrdersIn) -> dict:
+    table = table_of(menu_reader(ctx), data.code)
+    sent = Order.objects.filter(table_id=table.id, pk__in=data.ids).prefetch_related("lines")
+    return {
+        "orders": [
+            {
+                "id": order.id,
+                "status": order.status,
+                "lines": [_waiting_line(line) for line in order.lines.all()],
+                "total": order.total,
+                "created_at": order.created_at,
+            }
+            for order in sent.order_by("-created_at", "-id")
+        ]
+    }
 
 
 def _tables(ctx: OperationContext, table_ids: set) -> dict:
