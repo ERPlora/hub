@@ -2,8 +2,9 @@
 (FLOW-F27, F37, F38).
 
 «Ask the assistant» and «Call another system» park their run with its wait already over (``resume_at`` = now): nobody
-holds it yet. Two ways reach it: the outbox relay (``flow.run.parked`` → ``flow.run.call``) and the minute's sweep
-(``flow.run.resume_due``), which is also what sends again a step whose process died. Here they go as production does:
+holds it yet. Two ways reach it: the outbox relay (``flow.run.parked`` → ``flow.run.call``) and the sweep
+(``flow.run.resume_due``, in the first minute after the worker learns that a run waits), which is also what sends again
+a step whose process died. Here they go as production does:
 ``base.hub_visits``, each business in its own database and on its own scope, never the worker's fixed one
 (``WORKER_SCOPE_SLUG``), so what the customer gets never depends on the minute a tick lands on. Neither way gives two
 turns or two calls: the claim of the step holds it for one.
@@ -60,17 +61,21 @@ def every_hub_in_one_pass(monkeypatch):
 
 @pytest.fixture
 def tick(hub_a, hub_b, worker_visits):
-    """``tick()``: one real pass of the worker over the hubs, past the minute of the last one, so ``flow.resume_due`` is
-    due in it. The first pass, here, writes each hub's schedule (each task due at its next time), as a process that
-    just started."""
+    """``tick()``: two real passes of the worker over the hubs. The first, a minute after the last one, looks into each
+    hub (the visit that the notice of what the test committed brings, whether or not that notice has arrived yet):
+    it relays the outbox and works out when ``flow.resume_due`` has work, which is never sooner than the next minute.
+    The second, past that minute, runs it if a run waits. The first pass, here, writes each hub's schedule (each task
+    due at its next time), as a process that just started."""
     start = timezone.now()
     with use_control():
         worker_visits.serve(start)
     minutes = itertools.count(2, 2)
 
     def one() -> None:
+        minute = next(minutes)
         with use_control():
-            worker_visits.serve(start + dt.timedelta(minutes=next(minutes)))
+            worker_visits.serve(start + dt.timedelta(minutes=minute - 1))
+            worker_visits.serve(start + dt.timedelta(minutes=minute))
 
     return one
 
@@ -128,8 +133,8 @@ def on_a_call(hub, origin: str):
 
 
 def relay_already_passed(hub) -> None:
-    """The relay took its ``flow.run.parked`` and its job was lost (its queue full, the worker stopped): only the minute's
-    sweep can reach the run, as when the sweep gets there first."""
+    """The relay took its ``flow.run.parked`` and its job was lost (its queue full, the worker stopped): only the sweep of
+    the minute after can reach the run, as when the sweep gets there first."""
     with use_hub(hub):
         OutboxEvent.objects.filter(name="flow.run.parked").update(delivered_at=timezone.now())
 

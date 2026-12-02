@@ -138,8 +138,9 @@ def answer_question(ctx: OperationContext, data: AnswerIn) -> dict:
     input=DueIn,
     output=DueOut,
     ai={
-        "description": "System only, every minute: closes the questions nobody answered in time and does what "
-        "each step says for silence (what a no does, stop, or carry on).",
+        "description": "System only, a scheduled task, run in the minute a question's deadline passes "
+        "(flow.question.next_expiry): closes the questions nobody answered in time and does what each step says for "
+        "silence (what a no does, stop, or carry on).",
         "risk": "normal",
     },
 )

@@ -4710,6 +4710,21 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   (`<label>:` o `<label>_<nombre>:`; hoy Automatizaciones, para que su guarda de bucles siga una cadena a través de
   otra app). Una declaración que no es de la propia app (vacía, `system`, la de otra) la rechaza `base.E017` al
   arrancar y no se usa. Tests: `base/tests/test_relay_carried.py`.
+- **Tareas programadas por demanda** (`base/scheduler.py`, `base.hub_visits`): una app declara cada tarea en
+  `scheduled_tasks` de su `LiveAppConfig` (`name`, `operation`, `cron` en UTC y `catch_up`) y, si solo tiene trabajo a
+  veces, `"pending": "<app>.<entidad>.<acción>"`: una consulta `@operation` de la propia app, sin entrada, que devuelve
+  `{"at": datetime | None}` leyendo sus propias filas, la primera hora a la que la tarea tiene algo que hacer (`None`,
+  nada). Mientras `at` es `None` la tarea no tiene `next_run` y el worker no entra en el negocio por ella; si no, corre
+  en la primera hora de su cron que sea igual o posterior a `at` y aún por llegar. El cron es el ritmo máximo: un
+  trabajo vencido, una ejecución que falla o una consulta que falla (queda en el log) esperan a la siguiente hora del
+  cron, nunca en bucle. La hora se rehace al terminar cada ejecución, en su misma transacción, y al final de cada
+  visita (`scheduler.refresh`, con `SKIP LOCKED`, en la misma transacción que lee lo próximo,
+  `queries.due_work.next_due`). La app no avisa a nadie más: la operación que deja trabajo graba su evento, su aviso
+  tras el COMMIT trae la visita y el refresco lo ve. `base.E022` rechaza al arrancar un `pending` que no es una
+  consulta de la misma app, sin entrada y con `at`. Una tarea sin `pending` sigue su cron. Hoy son por demanda las
+  tres de cada minuto de Automatizaciones. La versión anterior no corre una fila sin `next_run`: si se vuelve a ella,
+  bajar `base` a la migración 0040 da la hora actual a todas. Tests: `base/tests/test_scheduler_pending.py` y
+  `base/tests/test_hub_visits_on_demand.py`.
 - Lo que una reacción o una tarea programada deja para después del COMMIT y espera a la red va por
   `base.outbound.after_commit(fn, *args)`: `THREADS` (4) hilos del
   worker en el contexto de BD de la operación que lo pidió (`base.tenancy.context.use_again`), `QUEUED` (1000) en

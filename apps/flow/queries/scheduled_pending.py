@@ -1,0 +1,64 @@
+"""When the scheduled tasks of Automations have something to do: the ``pending`` each declares in ``apps.py``.
+
+Each says the first time its task finds work, read from the rows that task takes, or none when nothing waits: the
+scheduler (``base.scheduler``) then keeps the task without a next run and the worker leaves the business alone for it.
+"""
+
+from django.db.models import Min, QuerySet
+from live.context import OperationContext
+from live.operations import operation
+
+from apps.flow.models import FlowRun
+from apps.flow.schemas.fields import DueIn, PendingOut
+
+from .flows import scheduled_flows
+from .reads import SYSTEM
+
+
+def _first(rows: QuerySet, field: str) -> dict:
+    return {"at": rows.aggregate(at=Min(field))["at"]}
+
+
+@operation(
+    "flow.schedule.next_fire",
+    kind="query",
+    permission=SYSTEM,
+    input=DueIn,
+    output=PendingOut,
+    ai={
+        "description": "System only, for the scheduler: when the first automation on a schedule or a date starts "
+        "(flow.schedule.fire_due); none when no automation waits for its time."
+    },
+)
+def next_fire(ctx: OperationContext, data: DueIn) -> dict:
+    return _first(scheduled_flows(), "next_fire_at")
+
+
+@operation(
+    "flow.run.next_resume",
+    kind="query",
+    permission=SYSTEM,
+    input=DueIn,
+    output=PendingOut,
+    ai={
+        "description": "System only, for the scheduler: when the first run goes on after its wait, or a call's lease "
+        "runs out (flow.run.resume_due); none when no run waits."
+    },
+)
+def next_resume(ctx: OperationContext, data: DueIn) -> dict:
+    return _first(FlowRun.objects.filter(status__in=[FlowRun.Status.WAITING, FlowRun.Status.CALLING]), "resume_at")
+
+
+@operation(
+    "flow.question.next_expiry",
+    kind="query",
+    permission=SYSTEM,
+    input=DueIn,
+    output=PendingOut,
+    ai={
+        "description": "System only, for the scheduler: when the first question nobody answered runs out "
+        "(flow.question.expire_due); none when no run waits for an answer."
+    },
+)
+def next_expiry(ctx: OperationContext, data: DueIn) -> dict:
+    return _first(FlowRun.objects.filter(status=FlowRun.Status.ASKING), "resume_at")

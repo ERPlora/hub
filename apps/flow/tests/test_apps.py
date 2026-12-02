@@ -33,6 +33,9 @@ QUERIES = {
     "flow.recipe.list",
     "flow.recipe.get",
     "flow.flow.check",
+    "flow.schedule.next_fire",
+    "flow.run.next_resume",
+    "flow.question.next_expiry",
 }
 COMMANDS = {
     "flow.flow.create",
@@ -81,7 +84,7 @@ HIGH_RISK = {
     "flow.recipe.restore",
 }
 # Run only by the platform: the reactions (to every event, to a run parked on a call and to an erased
-# card) and the scheduled tasks.
+# card), the scheduled tasks and the reads that tell the scheduler when they have work.
 SYSTEM = {
     "flow.run.react",
     "flow.customer.erase",
@@ -95,6 +98,9 @@ SYSTEM = {
     "flow.run.assistant_round",
     "flow.run.record_assistant",
     "flow.question.expire_due",
+    "flow.schedule.next_fire",
+    "flow.run.next_resume",
+    "flow.question.next_expiry",
 }
 # Only the assistant's card reads them, a grant's for its permissions, a create's or a change's to check its calls
 # first and a ready-made automation's to name it and say what it does and may do: no route, API key or assistant tool.
@@ -170,19 +176,22 @@ def test_navigation_is_the_one_entry_of_the_old_module():
     ]
 
 
-def test_the_scheduled_tasks_run_as_the_platform_two_every_minute_and_the_prune_every_hour():
+def test_the_scheduled_tasks_run_as_the_platform_three_on_demand_and_the_prune_every_hour():
+    # FLOW-F22, F23 and F30: in the minute their read says something is due, never while nothing is.
     assert flow_app().scheduled_tasks == [
         {
             "name": "fire_due",
             "operation": "flow.schedule.fire_due",
             "cron": "* * * * *",
             "catch_up": "collapse",
+            "pending": "flow.schedule.next_fire",
         },
         {
             "name": "resume_due",
             "operation": "flow.run.resume_due",
             "cron": "* * * * *",
             "catch_up": "collapse",
+            "pending": "flow.run.next_resume",
         },
         {
             "name": "prune",
@@ -196,6 +205,7 @@ def test_the_scheduled_tasks_run_as_the_platform_two_every_minute_and_the_prune_
             "operation": "flow.question.expire_due",
             "cron": "* * * * *",
             "catch_up": "collapse",
+            "pending": "flow.question.next_expiry",
         },
     ]
 

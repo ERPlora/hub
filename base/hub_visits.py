@@ -9,7 +9,8 @@ restored: ``base.services.provisioning.hubs_to_serve``), and keeps between two. 
 - its channel was notified: an operation of the business committed (``live.outbox.notify`` after its COMMIT), heard on
   the worker's own LISTEN (``base.hub_listener``, shared with control's steps: ``base.control_pace.Ear``);
 - the next run of a task of one of its apps that are on, or the next try of a delivery, came
-  (``base.queries.due_work``, read when its last visit ended);
+  (``base.queries.due_work``, read when its last visit ended); a task that runs on demand has none while its app has
+  nothing for it to do, so it wakes nobody;
 - ``LOOK_SECONDS`` passed since its last visit: the look that finds what a lost notice, or a LISTEN down, did not say;
 - or this process never visited it.
 
@@ -17,7 +18,9 @@ A visit writes the business's schedule the first time in the process (``schedule
 (``relay.take``), runs its deliveries due when it took some or one is due (``relay.deliver_due``) and its tasks due,
 those of its apps that are on, on its own scope and as the system (``scheduler.run_due``: a task of an app off is not
 even claimed), and, at the sweep's pace (``SWEEP_ACTIVE`` for a business visited in the last ``ACTIVE_WINDOW``, else
-``SWEEP_ALL``), rings again a ready business with apps still to set up whose ring was lost. Every claim is
+``SWEEP_ALL``), rings again a ready business with apps still to set up whose ring was lost. Last, before it reads what
+comes next, it works out again when each task on demand of its apps that are on has work (``scheduler.refresh``): what
+the business did since, whose notice brought the visit, may have left some. Every claim is
 ``SKIP LOCKED`` and marked in its own transaction, so two workers at once (a deploy) never deliver nor run the same
 thing twice. A visit that fails is logged and tried again at the next pass; its connections are released either way.
 """
@@ -29,6 +32,7 @@ from dataclasses import dataclass
 
 from django.db import close_old_connections
 from live.context import Scope
+from live.operations import atomic
 
 from base import apps_on, queries, relay, scheduler, services
 from base.hub_listener import Listener
@@ -145,7 +149,9 @@ class HubVisits:
         if known is None or _came(known.task_at, now):
             scheduler.run_due(now, scope=scope, active=apps)
         self._sweep(hub, now, active)
-        due = queries.due_work.next_due(apps)
+        with atomic():  # one transaction: the tasks on demand moved, then what comes next read from them
+            scheduler.refresh(now, scope=scope, active=apps)
+            due = queries.due_work.next_due(apps)
         return _Known(visited_at=now, task_at=due.task_at, delivery_at=due.delivery_at)
 
     def _sweep(self, hub: Hub, now: dt.datetime, active: bool) -> None:
