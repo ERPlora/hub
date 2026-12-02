@@ -62,7 +62,7 @@ export function supportAnswers(email: string, text: string, file = ''): void {
   const code = `from support.attachments import IncomingFile
 from support.gateway.deliveries import deliver_pass
 from support.services.messages import add_agent_message
-files = [IncomingFile(said['file'], 'text/plain', b'Step by step')] if said['file'] else []
+files = [IncomingFile(said['file'], 'text/plain', b'Step by step. ' * 200)] if said['file'] else []
 add_agent_message(Conversation.objects.get(user=user), author_name='Sam', text=said['text'], files=files, received_id=f'<{uuid.uuid4()}@e2e.test>')
 print(json.dumps(deliver_pass()))`;
   const told = JSON.parse(inSaas(code, { email, text, file })) as { told?: number };

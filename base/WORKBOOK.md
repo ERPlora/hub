@@ -5454,8 +5454,8 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   vista y, al enviar, manda como `page` la pantalla anterior del historial del navegador. La dirección de soporte llega en
   `hub-home` (`support_email`, `base/spa.py`), solo en una sesión abierta con la cuenta, la misma que da la entrada del
   menú (`userMenu` en `frontend/main.ts`). En la app instalada, una foto o un fichero se baja y se guarda con
-  `save_download` (`base/frontend/lib/download.ts`). e2e: `tests/e2e/base-support.spec.ts`, contra el SaaS de la pila, y
-  `tests/e2e/base-support-answered.spec.ts`.
+  `save_download` (`base/frontend/lib/download.ts`). e2e: `tests/e2e/base-support.spec.ts`, entera contra el SaaS de
+  la pila, que guarda la respuesta del agente y avisa al Hub (`tests/e2e/support-agent.ts`).
 - Lo que soporte contesta (BASE-F135) llega por `POST /internal/support/message` (`base/internal_support.py`), que ejecuta
   `base.support.receive` como el sistema en el negocio que nombra el cuerpo, por el mismo camino que las puertas de
   WhatsApp (`base/internal_business.py`). El negocio guarda una fila por persona (`SupportUnread`,
