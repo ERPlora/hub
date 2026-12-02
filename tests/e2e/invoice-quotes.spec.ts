@@ -1,10 +1,12 @@
 // Quotes in Chrome (apps/invoice/WORKBOOK.md): INVOICE-F32, the owner changes the prefix of the quotes in Invoicing →
-// Quotes; INVOICE-F28, they make a quote for a company with two lines and another for a person by name only, and both
-// show in the list with their number and «Pending»; INVOICE-F31, the company's is found and opened with its lines and
-// totals; INVOICE-F29, its notes change; INVOICE-F30, the company accepts it and the person rejects theirs, and neither
+// Quotes; INVOICE-F28, they make a quote for a company with its card of Customers and two lines and another for a person
+// by name only, and both show in the list with their number and «Pending»; INVOICE-F31, the company's is found and opened
+// with its lines and totals; INVOICE-F29, it opens with its card, the card is taken away and its notes change, and the
+// quote keeps the name and is no longer linked to the card; INVOICE-F30, the company accepts it and the person rejects theirs, and neither
 // can be changed after. The quote numbering goes back as it was and what the run makes is deleted.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
+import { cleanUp as cleanCards, createCard, pickCustomer } from './customer-helpers';
 import { A, api, horizontalOverflow, login, psql, saveSessionForTheSweep, shown } from './helpers';
 import { flowShots, openDialog } from './invoice-helpers';
 import { stamp } from './sale-helpers';
@@ -21,17 +23,21 @@ interface Numbering {
 }
 
 let before: Numbering | undefined;
+/** The company's card in Customers, made for the run. */
+let card: { id: string; name: string } | undefined;
 
 test.beforeAll(async ({ browser }) => {
   const context = await browser.newContext({ baseURL: A });
   await login(await context.newPage(), A, '/invoice/quotes');
   before = (await api<Numbering>(context, A, 'GET', '/invoice/quote_numbering')).data;
+  card = await createCard(context, { name: COMPANY });
   await context.close();
 });
 
 test.afterAll(async ({ browser }) => {
   const made = `select id from invoice_quote where customer_name in ('${COMPANY}', '${PERSON}')`;
   psql(`delete from invoice_quoteline where quote_id in (${made}); delete from invoice_quote where id in (${made})`);
+  cleanCards();
   if (!before) return;
   const context = await browser.newContext({ baseURL: A });
   await login(await context.newPage(), A, '/invoice/quotes');
@@ -40,11 +46,13 @@ test.afterAll(async ({ browser }) => {
   await context.close();
 });
 
-/** «New quote», filled with `customer` and its `lines` (description and price, 1 unit at 21 % unless said). */
-async function makeQuote(page: Page, customer: string, lines: { description: string; price: string; quantity?: string }[]): Promise<void> {
+/** «New quote», filled with `customer` (its card, when it has one) and its `lines` (description and price, 1 unit at
+ *  21 % unless said). */
+async function makeQuote(page: Page, customer: string, lines: { description: string; price: string; quantity?: string }[], withCard?: { id: string; name: string }): Promise<void> {
   await shown(page).locator('[data-testid=quote-list-add]').click();
   const dialog = openDialog(page, 'quote-form');
   await expect(dialog).toBeVisible();
+  if (withCard) await pickCustomer(page, dialog, withCard);
   await dialog.locator('[data-testid=quote-form-customer] input').fill(customer);
   for (const [index, line] of lines.entries()) {
     if (index > 0) await dialog.locator('[data-testid=invoice-lines-add]').click();
@@ -99,7 +107,7 @@ test('INVOICE-F32, F28, F31, F29 and F30: quotes are numbered, made, found, chan
   await makeQuote(page, COMPANY, [
     { description: 'e2e Hours of painting and preparing the walls of the second floor', price: '40', quantity: '20' },
     { description: 'e2e Material', price: '150' },
-  ]);
+  ], card);
   await makeQuote(page, PERSON, [{ description: 'e2e Visit', price: '60' }]);
 
   const row = await listed(page, COMPANY);
@@ -128,14 +136,23 @@ test('INVOICE-F32, F28, F31, F29 and F30: quotes are numbered, made, found, chan
     await expect(shown(p).locator('[data-testid=quote-detail-accept]')).toBeVisible();
   });
 
-  // INVOICE-F29: a note, saved; the page follows it.
+  // INVOICE-F29: it opens with its card; the card taken away and a note, saved; the page follows it.
+  const id = page.url().split('/').at(-1) ?? '';
+  const linked = async () => (await api<{ customer_id: string | null; customer_name: string }>(page.context(), A, 'GET', `/invoice/quotes/detail?quote_id=${id}`)).data;
+  expect((await linked()).customer_id).toBe(card?.id);
   await detail.locator('[data-testid=quote-detail-edit]').click();
   const edit = openDialog(page, 'quote-form');
   await expect(edit.locator('[data-testid=quote-form-customer] input')).toHaveValue(COMPANY);
+  await expect(edit.locator('[data-testid=customer-search-trigger]')).toContainText(COMPANY);
+  await edit.locator('[data-testid=customer-search-trigger]').click();
+  const search = page.locator('ion-modal[data-testid=customer-search-modal]');
+  await search.locator('[data-testid=customer-search-remove]').click();
+  await expect(search).toBeHidden();
   await edit.locator('[data-testid=quote-form-notes] input').fill('e2e Materials not included');
   await edit.locator('[data-testid=quote-form-submit]').click();
   await expect(edit).toBeHidden();
   await expect(detail.locator('[data-testid=quote-detail-notes]')).toHaveText('e2e Materials not included');
+  expect(await linked()).toMatchObject({ customer_id: null, customer_name: COMPANY });
 
   // INVOICE-F30: accepted, it says who and when and no longer changes.
   await answer(page, number, 'accepted');

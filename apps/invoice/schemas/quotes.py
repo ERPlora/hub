@@ -106,6 +106,11 @@ class QuoteCreateIn(QuoteCustomerIn):
 class QuoteUpdateIn(QuoteRefIn, QuoteCustomerIn):
     """What changes of a pending quote: only what is sent."""
 
+    customer_id: UUID | Literal[""] | None = Field(
+        None,
+        description=CUSTOMER_ID + " An empty text unlinks the card it has and keeps its name; leave it out to keep it.",
+        json_schema_extra=A_CUSTOMER,
+    )
     customer_name: _text(NAME_MAX_LENGTH, min_length=1) | None = Field(
         None, description="Customer's name or company name.", json_schema_extra=IN_OWN_WORDS
     )

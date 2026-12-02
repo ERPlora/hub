@@ -241,8 +241,8 @@ desde su fecha.»; no antes que la fecha), «Notas» y las líneas de la factura
 impuesto) y el tipo con el nombre del impuesto del territorio fiscal del negocio, «+ Línea» y la cruz. «Crear
 presupuesto» está en gris hasta que el negocio ha dicho su moneda, hay nombre de cliente y cada línea tiene descripción,
 cantidad, precio y tipo. Al crear se cierra y un aviso dice «Presupuesto {número} creado». Desde la ficha, «Editar
-presupuesto» abre la misma ventana como «Editar presupuesto {número}», con lo que dice el presupuesto y «Guardar», que
-dice «Presupuesto {número} guardado». Un rechazo sale encima de los botones, y bajo su campo cuando es de un campo.
+presupuesto» abre la misma ventana como «Editar presupuesto {número}», con lo que dice el presupuesto (también su ficha, en el
+buscador) y «Guardar», que dice «Presupuesto {número} guardado». Un rechazo sale encima de los botones, y bajo su campo cuando es de un campo.
 
 #### Numeración de presupuestos
 Ventana con el «Prefijo» y el «Formato del número» de los presupuestos de este año, con la ayuda del formato de las
@@ -1122,9 +1122,11 @@ Pantalla: Ficha de presupuesto, asistente, API
 Pasos:
 1. En la ficha de un presupuesto pendiente, «Editar presupuesto», o pídeselo al asistente («cambia la validez del
    presupuesto PRE-2026-000001 al 31 de diciembre») o por la API, con el presupuesto por su número.
-2. La ventana abre con lo que dice el presupuesto y «Guardar» lo envía entero. Al asistente o por la API cambia solo lo
-   que se dice: el cliente, la fecha, la validez, las notas o las líneas (las líneas van todas a la vez: las que se
-   envían sustituyen a las que tenía).
+2. La ventana abre con lo que dice el presupuesto, también la ficha de Clientes a la que está enlazado, y «Guardar» lo
+   envía entero: si se quita la ficha, el presupuesto conserva el nombre y deja de estar enlazado a ella. Al asistente o
+   por la API cambia solo lo que se dice: el cliente, la fecha, la validez, las notas o las líneas (las líneas van todas
+   a la vez: las que se envían sustituyen a las que tenía); la ficha sigue igual si no se dice otra, y por la API una
+   ficha vacía lo desenlaza.
 Entra: el presupuesto y lo que cambia.
 Sale: el presupuesto con sus cambios y sus importes recalculados; su número no cambia, aunque la fecha pase a otro año.
 Avisa `invoice.quote.updated` con los campos cambiados; si no cambia nada, no avisa.
@@ -1251,7 +1253,7 @@ Todas menos el Excel y el PDF se pueden seguir en vivo.
 | Guarda el emisor | configurar el emisor | F21 | `invoice.issuer.update` |
 | Guarda los datos de cobro (solo lo que se envía) | configurar el emisor | F27 | `invoice.payment_details.update` |
 | Hace un presupuesto, numerado en la numeración de presupuestos | hacer presupuestos | F28 | `invoice.quote.create` |
-| Cambia un presupuesto pendiente (solo lo que se envía) | hacer presupuestos | F29 | `invoice.quote.update` |
+| Cambia un presupuesto pendiente (solo lo que se envía; una ficha vacía lo desenlaza) | hacer presupuestos | F29 | `invoice.quote.update` |
 | Marca un presupuesto pendiente como aceptado | hacer presupuestos | F30 | `invoice.quote.accept` |
 | Marca un presupuesto pendiente como rechazado | hacer presupuestos | F30 | `invoice.quote.reject` |
 | Cambia el prefijo y el formato de la numeración de los presupuestos | llevar las series | F32 | `invoice.quote_numbering.update` |

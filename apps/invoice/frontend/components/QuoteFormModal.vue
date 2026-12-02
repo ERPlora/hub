@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // «New quote» and «Edit quote <number>» (INVOICE-F28, F29): the customer (a card of Customers fills the name; the name
-// is what the quote keeps, so it always travels, with the card's id when one is chosen), the date (today unless
+// is what the quote keeps, so it always travels, with the card's id when one is chosen; editing opens with the card the
+// quote is linked to, and taking it away unlinks it), the date (today unless
 // chosen), the validity (left empty, 30 days after its date: the server's), «Notes» and the lines of the manual
 // invoice. It runs `invoice.quote.create` or `invoice.quote.update` (the server computes the tax and numbers it),
 // says so and closes; a refusal stays in the window, under its field when it is one, with what was written.
@@ -69,7 +70,7 @@ watch(
     if (!now) return;
     const start = opened();
     openedAt.value = new Date();
-    card.value = null;
+    card.value = linkedCard(props.quote);
     [customerId.value, customerName.value] = start.customer as [string | null, string];
     date.value = start.date;
     validUntil.value = start.validUntil;
@@ -80,6 +81,12 @@ watch(
   },
   { immediate: true },
 );
+
+/** The card a quote is linked to, as the search shows it: by the name the quote keeps. */
+function linkedCard(quote: QuoteOut | null): CustomerSnapshot | null {
+  if (!quote?.customer_id) return null;
+  return { customer_id: quote.customer_id, customer_name: quote.customer_name, customer_tax_id: '', customer_address: '', customer_country: '' };
+}
 
 function pick(picked: CustomerSnapshot | null): void {
   card.value = picked;
@@ -99,7 +106,8 @@ async function save(): Promise<void> {
   const sent = draft.payload();
   if (!sent) return;
   const body = {
-    ...(customerId.value ? { customer_id: customerId.value } : {}),
+    // A change sends the card it shows, an empty one too: that unlinks it.
+    ...(customerId.value || props.quote ? { customer_id: customerId.value ?? '' } : {}),
     customer_name: customerName.value.trim(),
     ...(date.value ? { date: date.value } : {}),
     ...(validUntil.value ? { valid_until: validUntil.value } : {}),

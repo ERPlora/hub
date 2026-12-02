@@ -241,15 +241,15 @@ right above those buttons. The page updates by itself.
 Error on opening: "Quote not found" or "The quote could not be loaded", with "← Back".
 
 #### New quote
-<!-- from WORKBOOK.md sha256:ace5139ca902 -->
+<!-- from WORKBOOK.md sha256:5141862f2ad4 -->
 A window with the customer search of Customers (choosing a card puts its name; removing it keeps the name written and no
 longer links the card), "Customer", "Date" (today to begin with), "Valid until" (empty to begin with: "Left empty, it is
 valid for 30 days from its date."; never before the date), "Notes" and the lines of the manual invoice: "Description",
 "Qty", "Price" (without tax) and the rate named by the tax of the business's tax territory, "+ Line" and the cross. "Make
 quote" is grey until the business has told its currency, there is a customer name and every line has a description,
 quantity, price and rate. On making it the window closes and a notice says "Quote {number} created". From the quote's
-page, "Edit quote" opens the same window as "Edit quote {number}", with what the quote says and "Save", which says
-"Quote {number} saved". A refusal shows above the buttons, and under its field when it is about a field.
+page, "Edit quote" opens the same window as "Edit quote {number}", with what the quote says (its card too, in the
+search) and "Save", which says "Quote {number} saved". A refusal shows above the buttons, and under its field when it is about a field.
 
 #### Quote numbering
 <!-- from WORKBOOK.md sha256:ff8ab1acb005 -->
@@ -1168,16 +1168,18 @@ said by Customers with its own message. Nothing is saved and no number is spent.
 Involved: INVOICE-F29, INVOICE-F30, INVOICE-F31, INVOICE-F32, CUSTOMER-F17
 
 ### INVOICE-F29 Change a quote
-<!-- from WORKBOOK.md sha256:39e786526ee8 -->
+<!-- from WORKBOOK.md sha256:d1e95e43130b -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote page, assistant, API
 Steps:
 1. On the page of a pending quote, "Edit quote", or ask the assistant ("change the validity of quote PRE-2026-000001 to
    31 December") or use the API, with the quote by its number.
-2. The window opens with what the quote says and "Save" sends it whole. To the assistant or through the API only what is
-   said changes: the customer, the date, the validity, the notes or the lines (the lines go all at once: the ones sent
-   replace the ones it had).
+2. The window opens with what the quote says, also the Customers card it is linked to, and "Save" sends it whole: if the
+   card is taken away, the quote keeps the name and is no longer linked to it. To the assistant or through the API only
+   what is said changes: the customer, the date, the validity, the notes or the lines (the lines go all at once: the
+   ones sent replace the ones it had); the card stays unless another one is said, and through the API an empty card
+   unlinks it.
 In: the quote and what changes.
 Out: the quote with its changes and its amounts added up again; its number does not change, even if the date moves to
 another year. Announces `invoice.quote.updated` with the fields changed; if nothing changes, it announces nothing.
@@ -1293,7 +1295,7 @@ whole series'.
 All of them but the Excel and the PDF can be followed live.
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:ef01be7eb11e -->
+<!-- from WORKBOOK.md sha256:36e587dac1eb -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
@@ -1310,7 +1312,7 @@ All of them but the Excel and the PDF can be followed live.
 | Saves the issuer | set up the issuer | F21 | `invoice.issuer.update` |
 | Saves the payment details (only what is sent) | set up the issuer | F27 | `invoice.payment_details.update` |
 | Makes a quote, numbered in the quote numbering | make quotes | F28 | `invoice.quote.create` |
-| Changes a pending quote (only what is sent) | make quotes | F29 | `invoice.quote.update` |
+| Changes a pending quote (only what is sent; an empty card unlinks it) | make quotes | F29 | `invoice.quote.update` |
 | Marks a pending quote as accepted | make quotes | F30 | `invoice.quote.accept` |
 | Marks a pending quote as rejected | make quotes | F30 | `invoice.quote.reject` |
 | Changes the prefix and the format of the quote numbering | keep the series | F32 | `invoice.quote_numbering.update` |

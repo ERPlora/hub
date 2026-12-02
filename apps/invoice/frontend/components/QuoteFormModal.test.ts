@@ -133,6 +133,21 @@ describe('QuoteFormModal: changing a quote', () => {
     expect(s.submit().disabled).toBe(false);
   });
 
+  it('opens with the customer card the quote is linked to in the search', async () => {
+    const s = await setup(QUOTE);
+    expect(s.wrapper.findComponent(CustomerSearchStub).props('modelValue')).toMatchObject({ customer_id: 'c1', customer_name: 'Reformas Lema SL' });
+  });
+
+  it('the card taken away unlinks the quote and keeps the name; a quote without a card says so too', async () => {
+    const s = await setup(QUOTE);
+    await s.pick(null);
+    const sent = await s.save(QUOTE, 200);
+    expect(sent?.body).toMatchObject({ quote_id: 'q1', customer_id: '', customer_name: 'Reformas Lema SL' });
+    const unlinked = await setup({ ...QUOTE, customer_id: null });
+    expect(unlinked.wrapper.findComponent(CustomerSearchStub).props('modelValue')).toBeNull();
+    expect((await unlinked.save(QUOTE, 200))?.body).toMatchObject({ customer_id: '' });
+  });
+
   it('saves the quote by its id with all it says, and says so', async () => {
     const s = await setup(QUOTE);
     const sent = await s.save({ ...QUOTE, notes: '' }, 200);
