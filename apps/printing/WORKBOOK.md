@@ -197,12 +197,13 @@ sin respuesta pasado su plazo; «Cancelar» abre una ventana con «Motivo (opcio
 
 ### Ajustes
 Aquí decides cómo imprime el negocio: si el tique sale solo al cobrar, si se abre el cajón con él, cuántas copias
-salen y, si tienes varias impresoras con la misma función, por cuál sale cada cosa. El encabezado y el pie del tique
+salen, si el tique, la cuenta y la factura llevan el logo del negocio y, si tienes varias impresoras con la misma función, por cuál sale cada cosa. El encabezado y el pie del tique
 se escriben en los ajustes de Ventas: la nota de esta pantalla te lleva allí.
 
 #### Detalle
 Menú **Impresión → Ajustes**. Una tarjeta «Ajustes del tique» con «Imprimir tique al cobrar», «Abrir cajón al
-cobrar» y «Copias del tique» (1, 2 o 3); otra «Impresora de cada función» con un desplegable por
+cobrar», «Imprimir el logo» («En el tique, la cuenta de la mesa y la factura; nunca en las comandas. El logo se sube
+en Ajustes › Negocio.») y «Copias del tique» (1, 2 o 3); otra «Impresora de cada función» con un desplegable por
 función («Recibo», «Cocina», «Barra», «Etiqueta»): «La primera activa con esa función» o una de sus
 impresoras activas. La nota «El encabezado y el pie del tique forman parte de los ajustes de Ventas,
 que es de donde sale el tique.» con el enlace «Abrir los ajustes del tique» (si Ventas está encendida). «Guardar ajustes» guarda lo que
@@ -255,6 +256,7 @@ cierra sin preguntar (BASE-F05).
 | PRINTING-F20 | Cuánto tiempo guarda el hub los trabajos de impresión | común | hecho |
 | PRINTING-F21 | Ver en Sistema quién imprime y dónde bajar la app de ERPlora | común | hecho |
 | PRINTING-F22 | Sacar el tique y abrir el cajón en la caja que cobra | común | hecho |
+| PRINTING-F23 | El logo del negocio sale en el tique, la cuenta y la factura | común | hecho |
 
 ### PRINTING-F01 Ver cómo va la impresión
 Estado: hecho
@@ -415,21 +417,22 @@ Actor: administrador, responsable
 Pantalla: Ajustes
 Pasos:
 1. Abre **Impresión → Ajustes**.
-2. Enciende o apaga «Imprimir tique al cobrar» y «Abrir cajón al cobrar», elige las «Copias del
-   tique» y, si quieres, la impresora de cada función.
+2. Enciende o apaga «Imprimir tique al cobrar», «Abrir cajón al cobrar» e «Imprimir el logo», elige las «Copias
+   del tique» y, si quieres, la impresora de cada función.
 3. Pulsa «Guardar ajustes» (apagado hasta que cambias algo). Se guarda lo que cambiaste; lo demás
    queda como estaba, y sale «Ajustes guardados.» encima del botón.
    Lo que se cambia mientras se está guardando no se pierde: se queda en pantalla, por guardar.
 Entra: las decisiones del negocio.
 Sale: los ajustes de impresión, una sola fila (avisa: `printing.settings.updated`). Sin guardar
-nunca valen los de fábrica: tique al cobrar encendido, cajón apagado, una copia, sin impresora elegida.
+nunca valen los de fábrica: tique al cobrar encendido, cajón apagado, logo encendido, una copia, sin impresora
+elegida.
 Si falla: «No se pudieron guardar los ajustes.» con el motivo; si nombra la impresora de una función
 (desactivada, borrada o pasada a otra función mientras se elegía), el motivo sale solo debajo de esa
 función, una vez: el aviso de encima de «Guardar ajustes» no lo repite. Como en las ventanas de formulario, el aviso se quita en cuanto se cambia algo y el motivo de
 una función en cuanto se elige otra impresora para ella; los dos vuelven si el siguiente intento también
 se rechaza. Un rechazo sin campo se queda hasta el siguiente intento. Si la lectura falla, la
 pantalla no enseña valores y ofrece «Reintentar». Sin permiso, «Sin acceso».
-Implicados: PRINTING-F07, PRINTING-F13, PRINTING-F22
+Implicados: PRINTING-F07, PRINTING-F13, PRINTING-F22, PRINTING-F23, BASE-F134
 
 ### PRINTING-F07 Imprimir el tique al cobrar
 Estado: hecho
@@ -807,6 +810,23 @@ del dispositivo.
 Implicados: PRINTING-F04, PRINTING-F06, PRINTING-F07, PRINTING-F08, PRINTING-F09, PRINTING-F13, PRINTING-F17,
 PRINTING-F18
 
+### PRINTING-F23 El logo del negocio sale en el tique, la cuenta y la factura
+Estado: hecho
+Actor: ninguno: lo hace Impresión al encolar el papel
+Pantalla: ninguna (se ve en el papel)
+Pasos:
+1. El negocio sube su logo en **Ajustes › Negocio** y deja encendido «Imprimir el logo» en **Impresión → Ajustes**.
+2. Cada tique, cuenta de la mesa o factura que se pide a la impresora de tiques lleva el logo, en blanco y negro, y
+   la impresora lo saca centrado: en el tique y en la factura, debajo del QR fiscal, que va primero; en la cuenta
+   de la mesa, arriba del todo. Las comandas de cocina y barra, las etiquetas, el cierre de caja y la página A4 nunca
+   lo llevan.
+3. Sin logo, o con «Imprimir el logo» apagado, el papel sale como siempre, sin logo.
+Entra: el logo del negocio, ya convertido a puntos de impresora al subirlo, y el ajuste.
+Sale: el trabajo en la cola con el logo dentro de su documento.
+Si falla: una app del dispositivo que aún no lee el logo imprime el papel como hasta ahora, sin él; en el modo de
+texto de una impresora, el papel sale sin logo.
+Implicados: BASE-F134, PRINTING-F06, PRINTING-F07, PRINTING-F08, PRINTING-F09
+
 ## Servicios: lo que entra y lo que sale
 
 Las demás apps y el asistente usan Impresión por estas operaciones, por su nombre; nunca sus tablas.
@@ -874,7 +894,8 @@ transacción (la de la venta, la del cierre), y no esperan a un aviso.
 
 ### Lo que necesita de otras apps
 
-Nada (`requires = []`). No lee modelos de nadie: quien imprime manda el documento ya compuesto.
+Nada (`requires = []`). No lee modelos de nadie: quien imprime manda el documento ya compuesto. De la plataforma
+lee el logo del negocio para el papel (`base.queries.business_logo.print_logo`, PRINTING-F23).
 
 ### Quién la usa
 
@@ -930,6 +951,14 @@ traiga: el símbolo con que CLDR la escribe en el idioma de quien lo pide (`base
 junto a cada importe según el idioma del papel («26,50 €» en español, «€26.50» en inglés). Una app del
 dispositivo que aún no lo lee imprime los importes sin símbolo (hub#2920).
 Un valor que no es JSON (un `Decimal`, una fecha) es 422, nunca un error del servidor.
+
+El `logo` lo pone siempre Impresión, nunca quien pide (`documents.LOGO_DOCUMENTS`, PRINTING-F23): en `receipt`,
+`prebill` e `invoice` de la impresora de tiques, con el negocio con logo y «Imprimir el logo» encendido, la clave de
+arriba `logo: {"width", "height", "data"}`: `width` en puntos, múltiplo de 8 y como mucho 384; `height`, como mucho
+200; `data`, en base64, las filas de arriba abajo, cada una de `width / 8` bytes empaquetados de izquierda a derecha,
+el bit más alto primero, 1 = negro. Sin la clave, el papel no lleva logo; un `logo` que traiga quien pide se descarta.
+Los puntos los hace la plataforma una sola vez al subir el logo (BASE-F134), así que encolar no convierte imágenes.
+El tope de 512 KB vale para el documento ya con el logo.
 
 Campos del documento que lee la impresora (los demás se ignoran):
 

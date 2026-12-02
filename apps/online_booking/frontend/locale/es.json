@@ -76,12 +76,13 @@
         "services": "Servicios reservables online",
         "servicesHelp": "Cada interruptor se guarda al momento, en Servicios."
       },
+      "logoNote": "El logo de la página es el de tu negocio.",
+      "logoLink": "Cambiar el logo",
       "fields": {
         "is_enabled": "Página pública activada",
         "page_title": "Título de la página",
         "welcome_message": "Mensaje de bienvenida",
         "primary_color": "Color primario",
-        "logo": "Logo",
         "require_email": "Email obligatorio",
         "max_upcoming_per_customer": "Reservas próximas por móvil",
         "allow_staff_selection": "Permitir elegir profesional",

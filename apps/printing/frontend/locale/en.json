@@ -279,7 +279,11 @@
       "fields": {
         "print_receipt_on_sale": "Print receipt on checkout",
         "open_drawer_on_sale": "Open drawer on checkout",
+        "print_logo": "Print the logo",
         "receipt_copies": "Receipt copies"
+      },
+      "hints": {
+        "print_logo": "On the receipt, the table bill and the invoice; never on the kitchen orders. The logo is uploaded in Settings › Business."
       },
       "automatic": "The first active one of this role",
       "receiptPerDevice": "From a device with its own receipt printer, the receipt comes out of its own.",

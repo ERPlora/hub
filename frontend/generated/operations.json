@@ -51,6 +51,14 @@
     "method": "get",
     "path": "/api/business"
   },
+  "base.business.logo_set": {
+    "method": "post",
+    "path": "/api/business/logo"
+  },
+  "base.business.logo_remove": {
+    "method": "post",
+    "path": "/api/business/logo/remove"
+  },
   "base.location.list": {
     "method": "get",
     "path": "/api/locations"
@@ -1442,10 +1450,6 @@
   "online_booking.settings.update": {
     "method": "post",
     "path": "/api/online_booking/settings"
-  },
-  "online_booking.settings.upload_logo": {
-    "method": "post",
-    "path": "/api/online_booking/settings/logo"
   },
   "online_booking.public.page": {
     "method": "get",

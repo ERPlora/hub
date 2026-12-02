@@ -30,6 +30,8 @@ export function business(fields: Partial<Business> = {}): Business {
     currency_decimals: 2,
     demo: false,
     settings_url: 'https://erplora.com/businesses/1/settings',
+    logo_url: '',
+    logo_print_url: '',
     ...fields,
   };
 }

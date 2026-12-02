@@ -195,15 +195,17 @@ without an answer once its time is up; "Cancel" opens a window with "Reason (opt
 "Back". Empty: "No print jobs.". Error when loading: the message with "Retry".
 
 ### Settings
-<!-- from WORKBOOK.md sha256:6cf77cae5f7f -->
+<!-- from WORKBOOK.md sha256:f9c49cd32ab6 -->
 Here you decide how the business prints: whether the receipt comes out on its own on checkout, whether the drawer
-opens with it, how many copies come out and, if you have several printers with the same role, which one prints each
+opens with it, how many copies come out, whether the receipt, the bill and the invoice carry the business's logo and,
+if you have several printers with the same role, which one prints each
 thing. The receipt's header and footer are written in the Sales settings: this screen's note takes you there.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:24bb637290c6 -->
+<!-- from WORKBOOK.md sha256:0f2fed8ed612 -->
 Menu **Printing → Settings**. A card "Ticket settings" with "Print receipt on checkout", "Open drawer on
-checkout" and "Receipt copies" (1, 2 or 3); another "Printer of each role" with a dropdown per
+checkout", "Print the logo" ("On the receipt, the table bill and the invoice; never on the kitchen orders. The logo is
+uploaded in Settings › Business.") and "Receipt copies" (1, 2 or 3); another "Printer of each role" with a dropdown per
 role ("Receipt", "Kitchen", "Bar", "Label"): "The first active one of this role" or one of its
 active printers. The note "The receipt header and footer are part of your till settings,
 where the ticket is printed from." with the link "Open the receipt settings" (if Sales is switched on). "Save settings" saves what
@@ -232,7 +234,7 @@ changes?" when something typed or chosen has not been saved: "Keep editing" keep
 the window without saving. With the window as it opened, Back closes it without asking (BASE-F05).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:94b98614d91b -->
+<!-- from WORKBOOK.md sha256:89c654943378 -->
 
 | ID | Flow | Vertical | Status |
 |---|---|---|---|
@@ -258,6 +260,7 @@ the window without saving. With the window as it opened, Back closes it without 
 | PRINTING-F20 | How long the hub keeps the print jobs | common | done |
 | PRINTING-F21 | See in System who prints and where to get the ERPlora app | common | done |
 | PRINTING-F22 | Print the receipt and open the drawer at the till that charges | common | done |
+| PRINTING-F23 | The business's logo comes out on the receipt, the bill and the invoice | common | done |
 
 ### PRINTING-F01 See how printing is going
 <!-- from WORKBOOK.md sha256:131b1a0761b8 -->
@@ -416,20 +419,20 @@ off: "The printer does not answer. Check that it is on and connected.") and, aft
 Involved: PRINTING-F03, PRINTING-F18
 
 ### PRINTING-F06 Choose how the business prints
-<!-- from WORKBOOK.md sha256:9b04cd94978a -->
+<!-- from WORKBOOK.md sha256:7e03a5e857bc -->
 Status: done
 Actor: administrator, manager
 Screen: Settings
 Steps:
 1. Open **Printing → Settings**.
-2. Switch "Print receipt on checkout" and "Open drawer on checkout" on or off, choose the "Receipt
-   copies" and, if you want, the printer of each role.
+2. Switch "Print receipt on checkout", "Open drawer on checkout" and "Print the logo" on or off, choose the
+   "Receipt copies" and, if you want, the printer of each role.
 3. Press "Save settings" (off until you change something). What you changed is saved; the rest stays
    as it was, and "Settings saved." shows above the button.
    What is changed while it is saving is not lost: it stays on screen, still to save.
 In: the business's decisions.
 Out: the print settings, a single row (announces: `printing.settings.updated`). Without saving,
-the factory ones always hold: receipt on checkout on, drawer off, one copy, no printer chosen.
+the factory ones always hold: receipt on checkout on, drawer off, logo on, one copy, no printer chosen.
 If it fails: "Could not save the settings." with the reason; if it names a role's printer (deactivated,
 deleted or moved to another role while it was being chosen), the reason shows only below that role, once:
 the notice above "Save settings" does not repeat it. As
@@ -437,7 +440,7 @@ in the form windows, the notice goes as soon as something is changed and a role'
 another printer is chosen for it; both come back if the next try is refused too. A refusal that names no
 field stays until the next try. If the read fails, the screen does not
 show values and offers "Retry". Without permission, "No access".
-Involved: PRINTING-F07, PRINTING-F13, PRINTING-F22
+Involved: PRINTING-F07, PRINTING-F13, PRINTING-F22, PRINTING-F23, BASE-F134
 
 ### PRINTING-F07 Print the receipt when charging
 <!-- from WORKBOOK.md sha256:87f49f80ecc4 -->
@@ -828,6 +831,24 @@ device's dialog.
 Involved: PRINTING-F04, PRINTING-F06, PRINTING-F07, PRINTING-F08, PRINTING-F09, PRINTING-F13, PRINTING-F17,
 PRINTING-F18
 
+### PRINTING-F23 The business's logo comes out on the receipt, the bill and the invoice
+<!-- from WORKBOOK.md sha256:5bf50d5d5c1b -->
+Status: done
+Actor: none: Printing does it when it queues the paper
+Screen: none (seen on the paper)
+Steps:
+1. The business uploads its logo in **Settings › Business** and leaves "Print the logo" on in **Printing →
+   Settings**.
+2. Every receipt, table bill or invoice asked of the receipt printer carries the logo, in black and white, and the
+   printer prints it centred: on the receipt and on the invoice, under the fiscal QR, which goes first; on the table
+   bill, at the very top. Kitchen and bar orders, labels, the cash close and the A4 page never carry it.
+3. Without a logo, or with "Print the logo" off, the paper comes out as always, without a logo.
+In: the business's logo, already turned into printer dots when it was uploaded, and the setting.
+Out: the job in the queue with the logo inside its document.
+If it fails: a device app that does not read the logo yet prints the paper as until now, without it; in a printer's
+text mode, the paper comes out without a logo.
+Involved: BASE-F134, PRINTING-F06, PRINTING-F07, PRINTING-F08, PRINTING-F09
+
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:79fbdbb33ea2 -->
 
@@ -899,9 +920,10 @@ Nothing. The apps that print call `printing.job.create` by its name, inside thei
 transaction (the sale's, the closing's), and do not wait for a notice.
 
 ### What it needs from other apps
-<!-- from WORKBOOK.md sha256:ac587771636d -->
+<!-- from WORKBOOK.md sha256:7d60e7035aff -->
 
-Nothing (`requires = []`). It reads nobody's models: whoever prints sends the document already composed.
+Nothing (`requires = []`). It reads nobody's models: whoever prints sends the document already composed. From the platform
+it reads the business's logo for the paper (`base.queries.business_logo.print_logo`, PRINTING-F23).
 
 ### Who uses it
 <!-- from WORKBOOK.md sha256:2b1e48397819 -->

@@ -320,6 +320,9 @@ msgstr "abrir el cajón"
 msgid "open the drawer at checkout"
 msgstr "abrir el cajón al cobrar"
 
+msgid "print the logo"
+msgstr "imprimir el logo"
+
 msgid "paper"
 msgstr "papel"
 

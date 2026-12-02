@@ -88,20 +88,19 @@ confirmation with an optional reason; **Delete** asks for confirmation. Empty: "
 in the diary.
 
 ### Settings
-<!-- from WORKBOOK.md sha256:dd49a81a9236 -->
-Here you set up the booking page your customers open: whether it is on, its title, its welcome message, its colour,
-its logo and which details it asks for, and the booking rules it shares with Appointments (notice, slot interval,
+<!-- from WORKBOOK.md sha256:f2cab173b8e3 -->
+Here you set up the booking page your customers open: whether it is on, its title, its welcome message, its colour
+and which details it asks for, and the booking rules it shares with Appointments (notice, slot interval,
 whether bookings confirm themselves and whether the customer can cancel). Below, you choose which services are booked
 online. Your customers open it at your business's address ending in /book, for example
 aurora.erplora.com/p/aurora/book.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:ea441313c2cc -->
+<!-- from WORKBOOK.md sha256:42dea22a265b -->
 Title "Booking page settings". Three blocks and a **Save** button:
 
 - **Public page**: "Public page on", "Page title", "Welcome message", "Primary colour"
-  (`#RRGGBB`), "Logo" (a JPG, PNG or WebP image uploaded with **Choose image**, replaced with **Replace image**
-  and removed with **Remove**), "Email required", "Upcoming bookings per mobile" (1 to 50), "Let the customer choose
+  (`#RRGGBB`), "Email required", "Upcoming bookings per mobile" (1 to 50), "Let the customer choose
   the professional", "Allow notes", "Confirmation message" and "Cancellation policy" (the text the customer
   reads).
 - **Booking rules** (they are the rules of Appointments, shared with WhatsApp): "Minimum booking notice
@@ -115,10 +114,10 @@ Title "Booking page settings". Three blocks and a **Save** button:
 On saving: "Settings saved."; a refusal shows under its field ("Could not save").
 
 #### Booking page (the customer, no session)
-<!-- from WORKBOOK.md sha256:19d02cc45a94 -->
+<!-- from WORKBOOK.md sha256:277c721e59aa -->
 Page `/p/<business>/book` at the business's address: anyone opens it, without signing in or seeing anything of the
-team's (no menu of theirs). At the top, the business's name, its logo (the one uploaded in Settings, served from the
-business's own address; without a logo, only the name) and its colour. Also "Book online" and "Choose your
+team's (no menu of theirs). At the top, the business's name, its logo (the business's, uploaded in Settings › Business, served
+from the business's own address; without a logo, only the name) and its colour. Also "Book online" and "Choose your
 services, a day and a free time, then leave your name and mobile."; below, the title and welcome message of the
 Settings and the flow: services with their price (with how it is priced, as on the till: "From €65.00") and length,
 professional or "No preference", day, free times, name, mobile, email, note and **Book**. Beside **Book**, the notice of who uses her details and the link to the privacy
@@ -171,12 +170,12 @@ Dates and times show on the business's clock and in the format of the language o
 | ONLINE_BOOKING-F12 | Erase a customer's data (GDPR) | done |
 
 ### ONLINE_BOOKING-F01 The customer books from the booking page
-<!-- from WORKBOOK.md sha256:7ebcb4fd7b84 -->
+<!-- from WORKBOOK.md sha256:aaf29da21c89 -->
 Status: done
 Actor: customer (no session); owner or administrator, with the preview or with the assistant
 Screen: Booking page (`/p/<business>/book`; in development, the preview too)
 Steps:
-1. She opens the business's page: its name, its logo (the one from Settings, from the business's own address; without
+1. She opens the business's page: its name, its logo (the business's, from the business's own address; without
    a logo, only the name), title, welcome message and colour.
 2. She picks one or several services (up to 5) among those **booked online**, with their price (in the
    business's currency, its country's: "20,00 zł" in Poland; grouped from four digits: "1.234,56 €"), with how
@@ -288,7 +287,7 @@ If it fails: an appointment in progress, completed or charged is not deleted ("T
 Involved: APPOINTMENT-F11
 
 ### ONLINE_BOOKING-F07 Set up the booking page
-<!-- from WORKBOOK.md sha256:be31aaaf61a8 -->
+<!-- from WORKBOOK.md sha256:3651d1120c7b -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: Settings
@@ -296,23 +295,19 @@ Steps:
 1. Change the fields of **Public page** and of **Booking rules** and press **Save**: "Settings
    saved.". Only what changes is saved, all together or nothing.
    What is changed while it is saving is not lost: it stays on screen, still to save.
-2. In **Logo**, choose a JPG, PNG or WebP image (up to 5 MB and 8000 pixels a side): it is uploaded at once and
-   shows in the thumbnail; the page shows it when **Save** is pressed. **Remove** and **Save** leave the page without
-   a logo. The page loads it from the business's own address, never from another.
+2. The page's logo is the business's: the note "The page’s logo is your business’s." takes you with "Change the
+   logo" to **Settings › Business**, where it is uploaded.
 3. In **Services booked online**, touch a service's switch: it is saved at once in
    Services.
 In: the saved settings (or the out-of-the-box ones: page off, email not required, 3 upcoming bookings per
 mobile, choosing a professional and notes allowed) and the rules of Appointments.
 Out: `online_booking.settings.updated` (if something of the page changes) and `appointment.settings.updated` (if
 a rule changes); a service's switch, `service.service.updated`.
-If it fails: a colour that is not a code such as #1A73E8, a logo that was not uploaded to this business ("That logo was not
-uploaded to this business: upload it again."), a number out of range or a text too long, under its field; nothing is
-saved. On uploading the logo, a file that is not a JPG, PNG or WebP image, weighs more than 5 MB or measures more
-than 8000 pixels a side is refused under **Logo** ("This file is not a PNG image.", "The image may weigh 5 MB at
-most."), and one that does not fit in the plan's space, with the notice of Files. As in the form windows, the notice goes as soon as something is
+If it fails: a colour that is not a code such as #1A73E8, a number out of range or a text too long, under its field;
+nothing is saved. As in the form windows, the notice goes as soon as something is
 changed and a field's reason as soon as that field is corrected; both come back if the next try is refused
 too. A refusal that names no field stays until the next try.
-Involved: APPOINTMENT-F19, SERVICE-F02
+Involved: APPOINTMENT-F19, SERVICE-F02, BASE-F134
 
 ### ONLINE_BOOKING-F08 See and search the bookings
 <!-- from WORKBOOK.md sha256:391a267e4eff -->
@@ -417,7 +412,7 @@ asked for as "Olga's internet booking" or "what I have in the inbox".
 | Page, services, free times and booking by link (public) | `online_booking.public` | F01, F10 | `online_booking.public.page`, `.services`, `.slots`, `.booking` |
 
 ### What it offers: actions
-<!-- from WORKBOOK.md sha256:dfb0da0f5446 -->
+<!-- from WORKBOOK.md sha256:4dea720d5440 -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
@@ -427,7 +422,6 @@ asked for as "Olga's internet booking" or "what I have in the inbox".
 | Cancels, with a reason | change bookings (+ change appointments) | F05 | `online_booking.booking.cancel` |
 | Deletes | delete bookings (+ delete appointments) | F06 | `online_booking.booking.delete` |
 | Saves the settings (and the rules of Appointments) | settings (+ Appointments settings for the rules) | F07 | `online_booking.settings.update` |
-| Uploads the page's logo (JPG, PNG or WebP, up to 5 MB); it shows once the settings are saved | settings | F07 | `online_booking.settings.upload_logo` |
 | Books and cancels from the page (public) | `online_booking.public` | F01, F11 | `online_booking.public.book`, `.cancel` |
 
 No-show, cancel and delete are **high risk** for the assistant: its card asks for confirmation before doing

@@ -1,6 +1,6 @@
 """What only the public booking page needs: whose page it is (the business's name, its logo and the privacy policy its
 form links to) and the trap field of its form, which a person never sees and a robot fills in. The customer's personal
-link names the same business, with the same logo."""
+link names the same business, with the same logo: the business's own (Settings › Business, ``base.business_logo``)."""
 
 from typing import Annotated
 
@@ -11,8 +11,8 @@ from ninja import Field, Schema
 from pydantic import model_validator
 from pydantic.json_schema import SkipJsonSchema
 
-from apps.online_booking.logo import logo_url
 from base.operations import business_name
+from base.queries.business_logo import logo_url
 
 #: ERPlora's privacy policy on erplora.com. The business decides on its customers' details and ERPlora processes
 #: them on its behalf, as that policy says; a business has no policy of its own to link here.
@@ -30,11 +30,11 @@ class LinkOwnerOut(Schema):
     logo_url: LogoUrl
 
     @classmethod
-    def owner(cls, ctx: OperationContext, logo: str) -> dict:
+    def owner(cls, ctx: OperationContext) -> dict:
         """Whose page or link it is, for ``ctx``'s business: read as the platform, as nobody signed in reads it."""
         return {
             "business_name": business_name(ctx.scope),
-            "logo_url": logo_url(ctx.scope, logo),
+            "logo_url": logo_url(ctx.scope),
         }
 
 
@@ -44,9 +44,9 @@ class PageOwnerOut(Schema):
     logo_url: LogoUrl
 
     @classmethod
-    def owner(cls, ctx: OperationContext, logo: str) -> dict:
+    def owner(cls, ctx: OperationContext) -> dict:
         privacy = f"{settings.SAAS_URL.rstrip('/')}{PRIVACY_POLICY_PATH}"
-        return LinkOwnerOut.owner(ctx, logo) | {"privacy_policy_url": privacy}
+        return LinkOwnerOut.owner(ctx) | {"privacy_policy_url": privacy}
 
 
 class TrapIn(Schema):

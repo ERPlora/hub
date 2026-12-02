@@ -670,7 +670,13 @@
       "change": "Cambiar en erplora.com",
       "fiscal": "Datos fiscales",
       "fiscalHint": "Razón social, NIF y domicilio: los que usan las facturas",
-      "fiscalInstall": "Instala la app Facturación para escribir los datos fiscales"
+      "fiscalInstall": "Instala la app Facturación para escribir los datos fiscales",
+      "logo": "Logo",
+      "logoPrint": "Así sale en el papel",
+      "logoPrintAlt": "El logo en blanco y negro, como lo imprime la impresora de tiques",
+      "logoUse": "Sale en la página de reservas y se imprime en el tique, la cuenta y la factura.",
+      "logoOthers": "Solo el propietario o un administrador cambian el logo.",
+      "logoRemoveError": "No se pudo quitar el logo."
     },
     "settingsTickets": {
       "printers": "Impresoras y tique",

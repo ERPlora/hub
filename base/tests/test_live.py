@@ -67,8 +67,9 @@ def test_the_three_queries_and_their_events():
         "base.import.list": sorted({*DATA, *APP_EVENTS}),
         # The copies of the business's data and its last reset: each step the worker tells, and the reset done.
         "base.hub.dumps": sorted([HUB_RESET_PROGRESSED, HUB_DATA_RESET]),
-        # Business settings: the SaaS registers the business again when it changes on erplora.com.
-        "base.business.get": [HUB_REGISTERED],
+        # Business settings: the SaaS registers the business again when it changes on erplora.com, and its logo changes
+        # here.
+        "base.business.get": [HUB_REGISTERED, "base.business.logo_changed"],
         # System: the failed events, and the photo or the business (they turn the app they were for on or off).
         "base.failed_event.list": sorted({HUB_STATE_APPLIED, *FAILED_EVENTS, *APP_EVENTS}),
         # The status re-runs on the photo and on every reconnection (a deploy's new release shows by itself); the log

@@ -188,7 +188,8 @@ La segunda pestaña de las de abajo de «Ajustes» («General», «Negocio», «
 tarjeta «Tu negocio» enseña, sin campos que rellenar, «Nombre del negocio», «País», «Zona
 horaria» (con la hora que es allí), «Moneda» e «Idioma del negocio», cada uno con una línea que dice para qué
 sirve. Debajo, dónde se cambian y, para el propietario y el administrador, «Cambiar en erplora.com» (en la app instalada, en el navegador del dispositivo; en la de Google Play no está). Más abajo,
-«Datos fiscales», que abre el emisor de Facturación.
+la tarjeta «Logo», con el logo del negocio y cómo sale en el papel, y «Datos fiscales», que abre el emisor de
+Facturación.
 
 ### Ajustes · Impresión
 La pestaña «Impresión»: una sola fila, «Impresoras y tique», que abre la app Impresión.
@@ -494,6 +495,7 @@ En la pantalla Archivos:
 | BASE-F131 | Ver en la campana los roles por revisar | hecho |
 | BASE-F132 | Abrir el Hub en el móvil con el código del menú lateral | hecho |
 | BASE-F133 | Volver a activar los avisos de este dispositivo (app de Android) | hecho |
+| BASE-F134 | Poner el logo del negocio | hecho |
 
 ### BASE-F01 Ver lo que le falta por configurar al negocio
 Estado: hecho
@@ -1738,6 +1740,30 @@ Entra: el país del negocio.
 Sale: nada guardado.
 Si falla: como en «Ver el país del negocio».
 Implicados: BASE-F49
+
+### BASE-F134 Poner el logo del negocio
+Estado: hecho
+Actor: propietario, administrador
+Pantalla: Ajustes · Negocio
+Pasos:
+  1. En «Negocio», la tarjeta «Logo» enseña el logo del negocio y, a su lado, «Así sale en el papel»: el mismo logo en
+     blanco y negro, del tamaño con que lo imprime la impresora de tiques. Sin logo, «Todavía no hay imagen».
+  2. Pulsa **Elegir imagen** y elige una imagen JPG, PNG o WebP (hasta 5 MB y 8000 píxeles por lado): se guarda al
+     momento, sin otro botón, y salen las dos imágenes. **Cambiar imagen** pone otra en su lugar y **Quitar** deja el
+     negocio sin logo.
+  3. El logo es uno por negocio y lo usa quien lo necesita: la página de reservas lo enseña arriba y la impresora de
+     tiques lo imprime en blanco y negro, centrado, en el tique y en la factura (debajo del QR fiscal, que va primero) y
+     arriba del todo en la cuenta de la mesa, si «Imprimir el logo» de Impresión está encendido.
+Entra: la imagen que elige el negocio.
+Sale: el logo del negocio y su versión para el papel (blanco y negro, como mucho 384 puntos de ancho y 200 de alto,
+con tramado), guardados juntos; `base.business.get` da sus dos direcciones (`logo_url`, `logo_print_url`), servidas
+desde la dirección del propio negocio. Evento `base.business.logo_changed`.
+Si falla: un archivo que no es una imagen JPG, PNG o WebP, que pesa más de 5 MB o que mide más de 8000 píxeles por lado
+se rechaza debajo de la imagen («Este archivo no es una imagen PNG.», «La imagen puede pesar 5 MB como mucho.») y el
+logo se queda como estaba; uno que no cabe en el espacio del plan, con el aviso de Archivos. Si no se puede quitar,
+debajo sale «No se pudo quitar el logo.». Quien no administra el negocio lo ve sin poder cambiarlo: «Solo el
+propietario o un administrador cambian el logo.».
+Implicados: ONLINE_BOOKING-F01, ONLINE_BOOKING-F07, PRINTING-F06, PRINTING-F23
 
 ### BASE-F51 Cambiar el idioma del negocio en erplora.com
 Estado: hecho
@@ -4700,6 +4726,17 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `#data`; `#tax` abre Negocio; `lib/settings-tabs.ts`) y `components/settings/{BusinessPanel,TicketsPanel,SettingsRow}.vue`.
   Tests: `base/tests/test_business.py`, `test_queries_business.py`, `test_business_live.py`; e2e
   `tests/e2e/base-settings-business.spec.ts`, con el Hub y el SaaS reales.
+- **El logo del negocio (BASE-F134).** Es del negocio, no del registro: una sola fila en su base (`BusinessLogo`,
+  `base/models/business_logo.py`). `base.business.logo_set` (`POST /api/business/logo`, `base.administer_hub`, sin
+  asistente: lleva el fichero) lo guarda como toda imagen que el negocio enseña a cualquiera (`base.public_images`) en
+  la carpeta pública de base `logo/` (`base.media.LOGO_FOLDER`), y al subirlo hace una sola vez su versión para el papel
+  (`base/logo_raster.py`, con Pillow: sobre blanco, en grises, reducida sin agrandar a 384 × 200 puntos, el ancho a
+  múltiplo de 8 y tramado de Floyd–Steinberg): las filas empaquetadas van en la fila, para que imprimir no abra
+  Pillow, y un PNG de un bit al lado del original (`<nombre>.print.png`) para la vista previa.
+  `base.business.logo_remove` (`POST /api/business/logo/remove`) lo quita y deja los ficheros, que se nombran por su
+  contenido. Las dos avisan con `base.business.logo_changed`, y `base.business.get` sigue viva con él.
+  `base.queries.business_logo` da a las apps lo que necesitan: `logo_url(scope)` (Reserva online) y `print_logo()`
+  (Impresión: `{width, height, data}` en base64, o `None`).
 - **La hora del negocio** (hub#687): la zona la lee un solo sitio, `base.business.business_zone()`: la del hub en el que se
   trabaja (`control.Hub.timezone`, la manda el SaaS), la del despliegue en la plataforma o si no tiene una que Python
   conozca (`zone_of`); sin contexto, `HubContextMissing`, como un modelo de hub. La usan la tarjeta del asistente, los
@@ -5561,7 +5598,8 @@ usa ningún flujo del Hub dicen quién las llama.
 | `base.failed_event.retry_all` | F45 |
 | `base.failed_event.discard` | F46 |
 | `base.failed_event.detail` | F44, F46, F97 |
-| `base.business.get` | F49, F50, F51 |
+| `base.business.get` | F49, F50, F51, F134 |
+| `base.business.logo_set`, `base.business.logo_remove` | F134 |
 | `base.access.door` | F52, F55, F56, F57, F58, F59 |
 | `base.hub_user.sync` | ninguno: erplora.com, al mandar las personas del negocio |
 | `base.pin.set` | F54, F65 |

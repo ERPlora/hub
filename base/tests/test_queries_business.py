@@ -67,6 +67,9 @@ def test_the_business_as_the_saas_registered_it_named_in_the_person_s_language(h
         "currency_decimals": 2,
         "demo": False,
         "settings_url": f"https://erplora.com/dashboard/businesses/{a.id}/settings",
+        # Without a logo uploaded in Settings › Business (test_business_logo.py).
+        "logo_url": "",
+        "logo_print_url": "",
     }
     in_english = business(language="en")
     assert (in_english["country_name"], in_english["language_name"]) == ("Spain", "Spanish")
@@ -130,6 +133,8 @@ def test_erplora_s_own_hub_answers_erplora_s_business_from_its_issuer(settings, 
         "currency_decimals": 2,
         "demo": False,
         "settings_url": "",
+        "logo_url": "",
+        "logo_print_url": "",
     }
 
 

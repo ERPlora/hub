@@ -1,16 +1,16 @@
 <script setup lang="ts">
-// The booking page and diary settings, with the logo uploaded here and applied by «Save». The services'
-// online-booking switches save independently.
-import { EmptyState, ImageUpload, type ImageUploadValue, InlineFeedback, SettingsFormFooter, SettingsNumberField, useSettingsForm } from '@erplora/ui/components';
+// The booking page and diary settings; the page's logo is the business's, uploaded in Settings › Business. The
+// services' online-booking switches save independently.
+import { EmptyState, InlineFeedback, SettingsFormFooter, SettingsNumberField, useSettingsForm } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
 import { IonInput, IonSpinner, IonTextarea, IonToggle } from '@ionic/vue';
-import { computed, ref, shallowRef } from 'vue';
+import { computed, ref } from 'vue';
+import { RouterLink } from 'vue-router';
 
-import { readAsBase64 } from '../../../../base/frontend/lib/upload';
 import PageNotices from '../components/PageNotices.vue';
 import { useT } from '../composables/useT';
-import type { LogoUploadIn, SettingsOut } from '../operations';
+import type { SettingsOut } from '../operations';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('online_booking');
@@ -23,7 +23,9 @@ const RULE_NUMBERS = ['min_booking_notice', 'max_advance_booking', 'slot_interva
 const RULE_SWITCHES = ['auto_confirm_online', 'allow_customer_cancellation'] as const;
 const NUMBERS = [...PAGE_NUMBERS, ...RULE_NUMBERS] as const;
 const SWITCHES = [...PAGE_SWITCHES, ...RULE_SWITCHES] as const;
-const STRINGS = [...TEXTS, 'logo', ...LONG_TEXTS] as const;
+const STRINGS = [...TEXTS, ...LONG_TEXTS] as const;
+/** Where the business's logo is uploaded: Settings › Business. */
+const BUSINESS_LOGO = '/settings#business';
 /** The most services the section lists at once (the server's cap on a page). */
 const SERVICE_WINDOW = 100;
 
@@ -40,7 +42,6 @@ const settingsForm = useSettingsForm(
   { toForm, numbers: NUMBERS },
 );
 const { form, fieldErrors, set } = settingsForm;
-const uploadLogoCommand = useCommand('online_booking.settings.upload_logo');
 
 function toForm(settings: SettingsOut): Form {
   return {
@@ -48,27 +49,6 @@ function toForm(settings: SettingsOut): Form {
     ...(Object.fromEntries(NUMBERS.map((field) => [field, String(settings[field])])) as Record<(typeof NUMBERS)[number], string>),
     ...(Object.fromEntries(SWITCHES.map((field) => [field, settings[field]])) as Record<(typeof SWITCHES)[number], boolean>),
   };
-}
-
-const uploadedLogo = shallowRef<ImageUploadValue | null>(null);
-const logoValue = computed<ImageUploadValue | null>(() => {
-  const id = form.value?.logo;
-  if (!id) return null;
-  if (uploadedLogo.value?.id === id) return uploadedLogo.value;
-  return { id, url: data.value?.logo_url ?? '' };
-});
-
-async function uploadLogo(file: File): Promise<ImageUploadValue> {
-  return uploadLogoCommand.run({
-    filename: file.name,
-    content_type: file.type as LogoUploadIn['content_type'],
-    data_base64: await readAsBase64(file),
-  });
-}
-
-function onLogo(value: ImageUploadValue | null): void {
-  uploadedLogo.value = value;
-  set('logo', value?.id ?? '');
 }
 
 const text = (value: unknown): string => (value === null || value === undefined ? '' : String(value));
@@ -166,22 +146,18 @@ async function toggleService(event: Event, id: string, online: boolean): Promise
           :class="invalid(fieldErrors[field])"
           @ion-input="set(field, text($event.detail.value))"
         />
-        <ImageUpload
-          :model-value="logoValue"
-          :label="t('online_booking.settings.fields.logo')"
-          :upload="uploadLogo"
-          :disabled="settingsForm.pending.value"
-          testid="ob-settings-logo"
-          @update:model-value="onLogo"
-        />
-        <InlineFeedback
-          v-if="fieldErrors.logo"
-          tone="danger"
-          data-testid="ob-settings-logo-save-error"
-          :heading="$t('online_booking.settings.saveError')"
+        <p
+          class="ob-settings__note"
+          data-testid="ob-settings-logo-note"
         >
-          {{ fieldErrors.logo }}
-        </InlineFeedback>
+          {{ t('online_booking.settings.logoNote') }}
+          <RouterLink
+            :to="BUSINESS_LOGO"
+            data-testid="ob-settings-logo-link"
+          >
+            {{ t('online_booking.settings.logoLink') }}
+          </RouterLink>
+        </p>
         <ion-textarea
           v-for="field in LONG_TEXTS"
           :key="field"

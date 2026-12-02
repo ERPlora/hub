@@ -71,7 +71,7 @@ describe('PersonalBooking', () => {
   });
 
   it('shows the business logo with its accessible alternative text', async () => {
-    const logoUrl = '/p/media/online_booking/logo/salon.png';
+    const logoUrl = '/p/media/hub/logo/salon.png';
     const s = await setup({ ...SEEN, logo_url: logoUrl });
     const logo = s.inDoc('ob-preview-business-logo');
     expect(s.inDoc('ob-preview-business-name')?.textContent).toBe('Salón Lucía');
@@ -83,7 +83,7 @@ describe('PersonalBooking', () => {
     ['en', 'the business logo'],
     ['es', 'Logo de este negocio'],
   ] as const)('names the logo in %s when a demo has no business name', async (locale, alt) => {
-    const s = await setup({ ...SEEN, business_name: '', logo_url: '/p/media/online_booking/logo/salon.png' }, locale);
+    const s = await setup({ ...SEEN, business_name: '', logo_url: '/p/media/hub/logo/salon.png' }, locale);
     expect(s.inDoc('ob-preview-business-logo')?.getAttribute('alt')).toBe(alt);
   });
 

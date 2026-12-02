@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // The ticket settings (PRINTING-F06; the old «Ticket settings» zone): «Print receipt on checkout», «Open
-// drawer on checkout» and «Receipt copies» (1 to 3); then «Printer of each role»: per role, «The first
+// drawer on checkout», «Print the logo» (PRINTING-F23) and «Receipt copies» (1 to 3); then «Printer of each role»: per role, «The first
 // active one of this role» or one of its active printers. The note that the receipt's header and footer
 // are the till's, with «Open the receipt settings» while Sales is on. The values are the business's, live
 // (the factory ones until saved). The form is every settings page's (`useSettingsForm` and
@@ -27,12 +27,14 @@ defineProps<{
   editable: boolean;
 }>();
 
-type SwitchKey = 'print_receipt_on_sale' | 'open_drawer_on_sale';
+type SwitchKey = 'print_receipt_on_sale' | 'open_drawer_on_sale' | 'print_logo';
 type PrinterKey = `${Usage}_printer`;
 /** What the card holds: a role's printer is its id, or `''` for automatic. */
 type Fields = Record<SwitchKey, boolean> & { receipt_copies: number } & Record<PrinterKey, string>;
 
-const SWITCHES: readonly SwitchKey[] = ['print_receipt_on_sale', 'open_drawer_on_sale'];
+const SWITCHES: readonly SwitchKey[] = ['print_receipt_on_sale', 'open_drawer_on_sale', 'print_logo'];
+/** The switches that say a line more under their name. */
+const HINTED: ReadonlySet<SwitchKey> = new Set(['print_logo']);
 const COPIES = [1, 2, 3] as const;
 const USAGES: readonly Usage[] = ['receipt', 'kitchen', 'bar', 'label'];
 const printerKey = (usage: Usage): PrinterKey => `${usage}_printer`;
@@ -61,6 +63,7 @@ function toForm(now: SettingsOut): Fields {
   return {
     print_receipt_on_sale: now.print_receipt_on_sale,
     open_drawer_on_sale: now.open_drawer_on_sale,
+    print_logo: now.print_logo,
     receipt_copies: now.receipt_copies,
     ...(Object.fromEntries(USAGES.map((usage) => [printerKey(usage), now[`${usage}_printer_id`] ?? ''])) as Record<PrinterKey, string>),
   };
@@ -129,6 +132,12 @@ const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'i
                 <h2 :data-testid="`printing-settings-label-${key}`">
                   {{ $t(`printing.settings.fields.${key}`) }}
                 </h2>
+                <p
+                  v-if="HINTED.has(key)"
+                  :data-testid="`printing-settings-hint-${key}`"
+                >
+                  {{ $t(`printing.settings.hints.${key}`) }}
+                </p>
               </ion-label>
               <ion-toggle
                 slot="end"
