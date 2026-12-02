@@ -134,6 +134,29 @@ def test_an_open_price_line_with_a_name_says_its_name():
     assert said("sale.order.open", {"label": "Bar 2", "open_lines": lines}, "open_lines") == ["Watermelon · €3.50"]
 
 
+def test_an_open_price_line_of_a_section_said_in_words_says_those_words():
+    run("sale.department.create", {"name": "Fruit", "tax_category_key": "product.generic"})
+    lines = [{"department": "Fruit", "unit_price": 350}]
+    assert said("sale.order.open", {"label": "Bar 2", "open_lines": lines}, "open_lines") == ["Fruit · €3.50"]
+
+
+def test_an_open_price_line_without_a_section_says_its_tax_category_by_its_name():
+    lines = [{"tax_category_key": "product.generic", "unit_price": 350}]
+    assert said("sale.order.open", {"label": "Bar 2", "open_lines": lines}, "open_lines") == [
+        "Product — generic · €3.50"
+    ]
+
+
+def test_a_service_said_in_words_says_those_words_and_the_price_typed_for_it():
+    lines = [{"service": "Haircut", "unit_price": 1800}]
+    assert said("sale.order.open", {"label": "Bar 2", "service_lines": lines}, "service_lines") == ["Haircut · €18.00"]
+
+
+def test_a_menu_said_in_words_with_no_dish_picked_says_those_words_alone():
+    lines = [{"combo": "Menu of the day"}]
+    assert said("sale.order.open", {"label": "Bar 2", "combo_lines": lines}, "combo_lines") == ["Menu of the day"]
+
+
 def test_a_service_line_says_the_price_it_was_booked_at():
     haircut = setup("service.service.create", {"name": "Haircut", "price": 2500, "tax_category_key": "service.generic"})
     lines = [{"service_id": str(haircut.id), "booked_price": 2000}]

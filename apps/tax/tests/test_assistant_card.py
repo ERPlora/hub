@@ -60,3 +60,8 @@ def test_each_rule_is_said_as_the_rules_list_names_it_with_what_changes_its_mean
 def test_a_category_the_business_does_not_have_is_said_as_it_was_sent():
     said = rules_field([{**FOOD, "tax_category_key": "craft beers"}], "en")
     assert said["value"] == ["craft beers · Spain · 10%"]
+
+
+def test_a_rule_that_ends_says_its_last_day():
+    said = rules_field([{**FOOD, "valid_from": "2026-01-01", "valid_to": "2026-12-31"}], "en")
+    assert said["value"] == ["Restaurant — food · Spain · 10% · Valid from: Jan 1, 2026 · Valid to: Dec 31, 2026"]
