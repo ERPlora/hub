@@ -15,7 +15,7 @@ from live.operations import operation
 
 from apps.staff.models import Member
 from apps.tip.models import Payout, Pool, PoolShare, Rule, Tip
-from apps.tip.queries.pools import day_of
+from apps.tip.queries.days import day_of
 from apps.tip.schemas.pools import PendingIn, PendingOut
 from base.business import business_zone
 
@@ -32,6 +32,16 @@ def paid_as_their_own_through() -> dt.date | None:
     """The business day of the last payout made without split rules: up to it, each tip was whoever served's."""
     last = Payout.objects.filter(without_rules=True).aggregate(last=Max("created_at"))["last"]
     return None if last is None else day_of(last)
+
+
+def day_paid(day: dt.date, pool: Pool | None) -> bool:
+    """Tips of ``day`` are paid out: approved, to someone of it since then; not approved, up to the last payout made
+    without split rules."""
+    if pool is not None:
+        people = pool.shares.values("member_id")
+        return Payout.objects.filter(member_id__in=people, created_at__gt=pool.created_at).exists()
+    through = paid_as_their_own_through()
+    return through is not None and day <= through
 
 
 def _own_tips_not_approved(member_id: UUID | None) -> dict[UUID, int]:

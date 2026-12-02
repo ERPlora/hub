@@ -5,12 +5,14 @@
 // screen as CSV. Every state of the screen: loading, empty, error, reconnecting, Time clock off by shift, the app off and
 // a session without the permission.
 import { DataTable, EmptyState, StatCard } from '@erplora/ui/components';
+import { offeredRowActions, pressRowAction } from '@erplora/ui/testing/data-table';
 import { AppPage } from '@erplora/ui/shell';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import { BYE, errorFrame, flush, itPaintsTheTabsItsSessionOpens, words } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { EMPLOYEE, MANAGER, MANAGER_TABS, mountTip, onTheTwentyFifth } from '../__tests__/mount-tip';
+import PayoutModal from '../components/PayoutModal.vue';
 import TipFigures from '../components/TipFigures.vue';
 import type { ReportOut, ReportRowOut } from '../operations';
 import type { PendingOut } from '../operations/pools';
@@ -217,9 +219,24 @@ describe('ReportPage: To pay', () => {
     await s.result(DUE_OP, DUE);
     expect([s.due().label, s.due().value, s.due().loading]).toEqual(['Pending payout', '€2.60', false]);
     expect(s.prop<Array<{ label: string }>>('columns').map((column) => column.label)).toEqual(['Person', 'Paid', 'Pending']);
-    expect(s.cells(0)).toEqual(['Ana Gil', '€1.00', '€2.60']);
-    expect(s.cells(1)).toEqual(['Bea Gil', '€10.00', '-€3.00']);
+    // The last cell holds the row's actions: «Pay», an icon with no words.
+    expect(s.cells(0)).toEqual(['Ana Gil', '€1.00', '€2.60', '']);
+    expect(s.cells(1)).toEqual(['Bea Gil', '€10.00', '-€3.00', '']);
     expect(s.prop('loading')).toBe(false);
+  });
+
+  it('offers «Pay» only to who is owed something, which opens the payout window of that person', async () => {
+    const s = await setup();
+    await s.show(BY_PERSON);
+    expect(s.prop('actions')).toEqual([]);
+    await s.choose('tip-report-by', 'due');
+    await s.result(DUE_OP, DUE);
+    expect([offeredRowActions(s.wrapper, 'm-ana'), offeredRowActions(s.wrapper, 'm-bea')]).toEqual([['pay'], []]);
+    const modal = () => s.wrapper.findComponent(PayoutModal);
+    expect(modal().props('open')).toBe(false);
+    await pressRowAction(s.wrapper, 'm-ana', 'pay');
+    await flush();
+    expect(modal().props()).toMatchObject({ open: true, person: { member_id: 'm-ana', member_name: 'Ana Gil', pending: 260 } });
   });
 
   it('with nobody to pay says «No tips to pay.»', async () => {
@@ -260,7 +277,8 @@ describe('ReportPage: To pay', () => {
     await s.result(DUE_OP, DUE);
     expect(s.due().label).toBe('Pendiente de pagar');
     expect(s.prop<Array<{ label: string }>>('columns').map((column) => column.label)).toEqual(['Persona', 'Pagado', 'Pendiente']);
-    expect(s.cells(0)).toEqual(['Ana Gil', '1,00 €', '2,60 €']);
+    expect(s.cells(0)).toEqual(['Ana Gil', '1,00 €', '2,60 €', '']);
+    expect(s.prop<Array<{ label: string }>>('actions').map((action) => action.label)).toEqual(['Pagar']);
   });
 });
 

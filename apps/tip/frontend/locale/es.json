@@ -293,7 +293,38 @@
         "noTips": "Ese día no tiene propinas.",
         "noTipsMessage": "Elige otro día.",
         "nobody": "Nadie del equipo tiene propinas ese día."
+      },
+      "day": {
+        "open": "Sin aprobar: lo de cada persona aún cambia con las propinas y las reglas.",
+        "settled": "Aprobado el {when} por {who}.",
+        "paid": "Ese día ya tiene propinas pagadas.",
+        "openShifts": "Hay jornadas de ese día sin cerrar o por revisar: corrígelas en Control horario antes de aprobar.",
+        "approve": "Aprobar",
+        "reopen": "Reabrir",
+        "approveTitle": "¿Aprobar el reparto de este día?",
+        "approveMessage": "Lo de cada persona queda fijado y pasa a lo pendiente de pagar. Mientras esté aprobado, las propinas de ese día no cambian.",
+        "approveCancel": "Cancelar",
+        "approved": "Reparto aprobado.",
+        "reopened": "Reparto reabierto.",
+        "approveFailed": "No se pudo aprobar el reparto.",
+        "reopenFailed": "No se pudo reabrir el reparto."
       }
+    },
+    "payout": {
+      "pay": "Pagar",
+      "title": "Pagar a {name}",
+      "way": "Cómo se paga",
+      "ways": {
+        "cash": "En efectivo, de la caja",
+        "other": "Por otra vía"
+      },
+      "otherHint": "Transferencia, nómina…",
+      "amount": "Importe",
+      "pending": "Pendiente: {amount}",
+      "amountInvalid": "Escribe el pago como un importe mayor que cero.",
+      "cancel": "Cancelar",
+      "done": "Propinas pagadas.",
+      "failed": "No se pudieron pagar las propinas."
     }
   }
 }

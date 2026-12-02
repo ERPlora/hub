@@ -211,7 +211,8 @@ def _line(member: Member, person: Person, share) -> dict:
     },
 )
 def preview(ctx: OperationContext, params: PreviewIn) -> dict:
-    return day_split(ctx, params.day or business_today())[0]
+    split, unclosed = day_split(ctx, params.day or business_today())
+    return {**split, "open_shifts": unclosed}
 
 
 def day_split(ctx: OperationContext, day: dt.date) -> tuple[dict, bool]:

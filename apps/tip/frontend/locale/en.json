@@ -293,7 +293,38 @@
         "noTips": "That day has no tips.",
         "noTipsMessage": "Choose another day.",
         "nobody": "No one in the team has tips that day."
+      },
+      "day": {
+        "open": "Not approved: each person's share still follows the tips and the rules.",
+        "settled": "Approved on {when} by {who}.",
+        "paid": "That day already has tips paid out.",
+        "openShifts": "Some working days of that day are not closed or are pending review: correct them in Time clock before approving.",
+        "approve": "Approve",
+        "reopen": "Reopen",
+        "approveTitle": "Approve this day's distribution?",
+        "approveMessage": "Each person's share is fixed and becomes pending to pay. While it is approved, that day's tips do not change.",
+        "approveCancel": "Cancel",
+        "approved": "Distribution approved.",
+        "reopened": "Distribution reopened.",
+        "approveFailed": "The distribution could not be approved.",
+        "reopenFailed": "The distribution could not be reopened."
       }
+    },
+    "payout": {
+      "pay": "Pay",
+      "title": "Pay {name}",
+      "way": "How it is paid",
+      "ways": {
+        "cash": "In cash, from the drawer",
+        "other": "Another way"
+      },
+      "otherHint": "A bank transfer, the payroll…",
+      "amount": "Amount",
+      "pending": "Pending: {amount}",
+      "amountInvalid": "Write the payout as an amount above zero.",
+      "cancel": "Cancel",
+      "done": "Tips paid out.",
+      "failed": "The tips could not be paid."
     }
   }
 }

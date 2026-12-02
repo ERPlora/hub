@@ -26,7 +26,7 @@ Para qué: comprobar que no queda nada abierto, cuadrar la caja con su descuadre
 10. CASH_REGISTER-F18 — las propinas del día, aparte, en la sesión y en la ventana del cierre.
 11. TIP-F13 — el responsable ve las propinas del día por persona y por turno, y en «Por pagar» lo pagado y lo pendiente de cada uno, y las exporta en CSV.
 12. TIP-F08, TIP-F09 — el responsable crea el «Bote de sala» (camarero 1 punto, cocina 0,5, por horas fichadas) con un reparto del 2 % de las ventas del camarero a cocina; cambia sus puntos y borra una regla de prueba.
-13. TIP-F10 — la vista previa del reparto de hoy: lo que aporta, recibe y le queda a cada uno; ayer, sin propinas, lo dice.
+13. TIP-F10, TIP-F11 — la vista previa del reparto de hoy: lo que aporta, recibe y le queda a cada uno; con jornadas aún abiertas no ofrece «Aprobar» y dice por qué; ayer, sin propinas, lo dice.
 14. CASH_REGISTER-F09 — se cierra con 5,00 € de menos.
 15. CASH_REGISTER-F11 — el responsable revisa el descuadre.
 16. CASH_REGISTER-F11 — el empleado solo tiene en Caja los turnos que abrió o cerró él y el abierto; el de un compañero no se abre ni por su número.
@@ -42,4 +42,6 @@ Para qué: comprobar que no queda nada abierto, cuadrar la caja con su descuadre
 26. VERIFACTU-F31 — que todo ha llegado a la AEAT.
 27. BASE-F09 — la actividad del día.
 28. ATTENDANCE-F01 — el responsable ficha la salida.
-29. BASE-F61 — cierra la sesión.
+29. TIP-F11 — con todas las jornadas cerradas, el responsable aprueba el reparto de hoy y la tabla pasa a lo fijado; lo reabre y lo vuelve a aprobar.
+30. TIP-F12 — en el Informe, «Por pagar», paga al cocinero lo suyo por otra vía: con la caja ya cerrada, en efectivo lo diría.
+31. BASE-F61 — cierra la sesión.
