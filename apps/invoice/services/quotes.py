@@ -159,6 +159,7 @@ def _changes(ctx: OperationContext, quote: Quote, data: QuoteUpdateIn) -> list[s
 @operation(
     "invoice.quote.update",
     kind="command",
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
     permission="invoice.add_quote",
     input=QuoteUpdateIn,
     output=QuoteOut,
@@ -209,6 +210,7 @@ def _answer(ctx: OperationContext, data: QuoteDecisionIn, status: str, event: st
 @operation(
     "invoice.quote.accept",
     kind="command",
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
     permission="invoice.add_quote",
     input=QuoteDecisionIn,
     output=QuoteOut,
@@ -236,6 +238,7 @@ def accept_quote(ctx: OperationContext, data: QuoteDecisionIn) -> dict:
 @operation(
     "invoice.quote.reject",
     kind="command",
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
     permission="invoice.add_quote",
     input=QuoteDecisionIn,
     output=QuoteOut,

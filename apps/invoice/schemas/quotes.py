@@ -33,6 +33,7 @@ WHICH_QUOTE = _("Say which quote: its id or its number.")
 A_QUOTE = names("invoice.quote.get", by="quote_id", name=("number",))
 #: The days a quote and its counter may be dated in (a counter numbers one year, 2000 to 2999).
 FIRST_DAY, LAST_DAY = dt.date(2000, 1, 1), dt.date(2999, 12, 31)
+Status = Literal[*Quote.Status.values]
 StatusFilter = Literal[*Quote.Status.values, "expired"]
 
 
@@ -148,7 +149,7 @@ class QuoteLineOut(Schema):
     position: int
     description: str
     quantity: Decimal
-    unit_price: Decimal = Field(description="Unit price WITHOUT tax, in cents.", json_schema_extra={"money": True})
+    unit_price: Decimal = Field(description="Unit price WITHOUT tax, in cents with two decimals.")
     tax_rate: Decimal
     base_amount: int = Field(json_schema_extra={"money": True})
     tax_amount: int = Field(json_schema_extra={"money": True})
@@ -158,7 +159,7 @@ class QuoteLineOut(Schema):
 class QuoteRowOut(DocumentAmountsOut):
     id: UUID
     number: str
-    status: str = Field(description="pending, accepted, rejected or invoiced.")
+    status: Status = Field(description="pending, accepted, rejected or invoiced.")
     expired: bool = Field(description="Pending and its validity has passed.")
     date: dt.date
     valid_until: dt.date
