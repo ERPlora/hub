@@ -1,0 +1,87 @@
+// SentOrders (ONLINE_ORDER-F06): the orders a customer's phone sent from the table's page, above the menu. Each one
+// with what it asks for, its total and when it was sent, and its status in a pill with what it means for the customer:
+// pending, accepted or rejected. While a read does not get through, it says it is reconnecting and keeps what it shows.
+import { describe, expect, it } from 'vitest';
+
+import { mountInShell, settle } from '../__tests__/mount-online-order';
+import { MONEY, VISITOR, words } from '../__tests__/table-page';
+import en from '../locale/en.json';
+import es from '../locale/es.json';
+import type { PublicOrderOut } from '../operations';
+import SentOrders from './SentOrders.vue';
+
+const ORDERS: PublicOrderOut[] = [
+  {
+    id: 'o3',
+    status: 'rejected',
+    lines: [{ name: 'Cola', quantity: 3, picks: [], notes: '' }],
+    total: 750,
+    created_at: '2026-12-02T13:20:00Z',
+  },
+  {
+    id: 'o2',
+    status: 'accepted',
+    lines: [{ name: 'Menu of the day', quantity: 1, picks: ['Lentils', 'Hake'], notes: '' }],
+    total: 1550,
+    created_at: '2026-12-02T13:10:00Z',
+  },
+  {
+    id: 'o1',
+    status: 'pending',
+    lines: [{ name: 'Croquettes', quantity: 2, picks: ['Aioli'], notes: 'No salt' }],
+    total: 1600,
+    created_at: '2026-12-02T13:05:00Z',
+  },
+];
+
+async function setup(reconnecting = false, locale: 'en' | 'es' = 'en') {
+  const mounted = await mountInShell(
+    SentOrders,
+    { props: { orders: ORDERS, money: MONEY, reconnecting }, locale, session: VISITOR },
+    { path: '/p/casa-pepe/order/code', session: VISITOR, messages: { en, es } },
+  );
+  await settle();
+  return mounted;
+}
+
+describe('SentOrders', () => {
+  it('lists the orders as given, newest first, each with what it asks for, its total and its status', async () => {
+    const s = await setup();
+    const list = s.inDoc('oo-sent-orders')!;
+    expect(list.querySelector('ion-list-header')!.textContent).toContain('Your orders');
+    const rows = [...list.querySelectorAll('[data-testid^="oo-sent-order-"]')];
+    expect(rows.map((row) => row.getAttribute('data-status'))).toEqual(['rejected', 'accepted', 'pending']);
+    const pending = words(s.inDoc('oo-sent-order-o1')!);
+    expect(pending).toContain('2× Croquettes (Aioli) «No salt»');
+    expect(pending).toContain('€16.00');
+    expect(pending).toContain('Pending');
+    expect(pending).toContain('The restaurant will confirm it shortly.');
+  });
+
+  it('says what an accepted and a rejected order mean for the customer', async () => {
+    const s = await setup();
+    const accepted = words(s.inDoc('oo-sent-order-o2')!);
+    expect(accepted).toContain('Accepted');
+    expect(accepted).toContain('It is on the table’s check and on its way to the kitchen.');
+    const rejected = words(s.inDoc('oo-sent-order-o3')!);
+    expect(rejected).toContain('Rejected');
+    expect(rejected).toContain('The restaurant did not accept it. Ask the staff for help.');
+  });
+
+  it('says it is reconnecting only while a read does not get through, keeping the orders', async () => {
+    expect((await setup()).inDoc('oo-sent-reconnecting')).toBeNull();
+    const s = await setup(true);
+    expect(words(s.inDoc('oo-sent-reconnecting')!)).toBe('Reconnecting…');
+    expect(s.inDoc('oo-sent-order-o1')).not.toBeNull();
+  });
+
+  it('speaks Spanish to a phone in Spanish', async () => {
+    const s = await setup(false, 'es');
+    expect(s.inDoc('oo-sent-orders')!.querySelector('ion-list-header')!.textContent).toContain('Tus pedidos');
+    const pending = words(s.inDoc('oo-sent-order-o1')!);
+    expect(pending).toContain('Pendiente');
+    expect(pending).toContain('16,00 €');
+    expect(pending).toContain('El local lo confirmará enseguida.');
+    expect(words(s.inDoc('oo-sent-order-o3')!)).toContain('El local no lo ha aceptado. Pide ayuda al personal.');
+  });
+});

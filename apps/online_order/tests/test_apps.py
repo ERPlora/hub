@@ -62,6 +62,7 @@ def test_the_operations_of_the_app():
         "online_order.public.menu": ("query", "online_order.public"),
         "online_order.public.options": ("query", "online_order.public"),
         "online_order.public.send": ("command", "online_order.public"),
+        "online_order.public.orders": ("query", "online_order.public"),
         "online_order.order.list": ("query", "online_order.view_order"),
         "online_order.order.get": ("query", "online_order.view_order"),
         "online_order.order.count_pending": ("query", "online_order.view_order"),
@@ -71,8 +72,8 @@ def test_the_operations_of_the_app():
     # Both are assistant tools; regenerating cannot be undone, so its card asks to type the confirmation.
     assert operations["online_order.qr_code.list"].ai_spec().risk == "normal"
     assert operations["online_order.qr_code.regenerate"].ai_spec().risk == "high"
-    # The table's page reads and its order are the customer's, not the team's assistant's tools.
-    assert not any(operations[f"online_order.public.{name}"].ai for name in ("menu", "options", "send"))
+    # The table's page reads, its order and the orders it sent are the customer's, not the team's assistant's tools.
+    assert not any(operations[f"online_order.public.{name}"].ai for name in ("menu", "options", "send", "orders"))
     # The staff reads and decides on the orders with the assistant too; the count is the bell's, and the read of one
     # order names it on the assistant's card.
     assert [operations[f"online_order.order.{name}"].ai_spec().risk for name in ("list", "accept", "reject")] == [
