@@ -4628,15 +4628,19 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   enciende sola, con sus filas escritas al nacer (Impuestos, hub#997); un hub sin filas lo tiene todo apagado; los hubs
   anteriores a la migración `base/0017` conservan todo encendido con sus raíces elegidas, y los locales `a`/`b` salen así de `seed_local_hubs`; un
   ámbito que no es de ningún negocio lo tiene todo encendido siempre, `activation.is_platform`; `base/activation.py`).
-  El hub de ERPlora (`base.platform_hub`) elige sus apps como cualquier negocio, pero empieza con todo encendido: nace
-  sin filas (`turn_on_born_apps` no le escribe ninguna), sin filas lo tiene todo encendido y su primer cambio parte de
-  ahí (`services.apps._locked_states`). De las filas que escribió mientras nadie las leía, la migración `base/0039`
-  borra las que parten de todo apagado (VeriFactu apagada: su primer cambio escribía eso y no cambiaba nada) y deja las
-  que tienen VeriFactu encendida, que guardan lo que su propietario apagó.
+  El hub de ERPlora (`base.platform_hub`) elige sus apps como cualquier negocio, pero empieza con todas las de la tienda
+  encendidas: nace sin filas (`turn_on_born_apps` no le escribe ninguna), sin filas las tiene encendidas y su primer
+  cambio parte de ahí (`services.apps._locked_states`). Una app fuera de la tienda (`listed = False`: la de referencia y
+  Pedidos online) está apagada allí, como en cualquier negocio: no sale en Apps, así que nadie podría apagarla, y
+  Pedidos online tendría encendidas Mesas, Horarios e Inventario. De las filas que escribió mientras nadie las leía, la
+  migración `base/0039` borra las que parten de todo apagado (VeriFactu apagada: su primer cambio escribía eso y no
+  cambiaba nada) y deja las que tienen VeriFactu encendida, que guardan lo que su propietario apagó; la `base/0040`
+  apaga en sus filas las apps fuera de la tienda que su primer cambio escribió encendidas (lo que llegó con ellas se
+  queda como está y lo apaga su propietario en Apps).
   Lo que necesita para emitir las facturas de ERPlora (`platform_hub.ISSUING_APPS`: Facturación y VeriFactu, con lo
   que requieren: Ventas, Clientes e Impuestos) está siempre encendido, digan lo que digan sus filas
   (`activation.platform_states`), y no se puede desactivar: VeriFactu, encendida en España, se niega (BASE-F25). Tests:
-  `test_app_activation_platform.py`, `test_platform_rows_migration.py` y
+  `test_app_activation_platform.py`, `test_platform_rows_migration.py`, `test_platform_unlisted_rows_migration.py` y
   `apps/invoice/tests/test_platform_apps_chosen.py`.
   `base.blueprint.import` enciende antes de cargar las apps que lista el manifiesto, cada una elegida, por
   `base.app.enable` y primero lo que necesita cada una (tope, derechos y evento), salvo las que la plataforma enciende

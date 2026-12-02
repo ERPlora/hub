@@ -112,16 +112,21 @@ describe('the switch of an app', () => {
     expect(switchState(m, 'customer').checked).toBe(true);
   });
 
-  it('a 409 from the server says the same, with the apps it names', async () => {
+  it('a 409 from the server says its words, which name every app, also one the screen does not list', async () => {
     confirmSpy.mockResolvedValue(true);
     const m = await open('/apps', {
       locale: 'es',
-      onApi: refusal(409, { code: 'base.app_required', message: 'server words', required_by: ['sale'] }),
+      onApi: refusal(409, {
+        code: 'base.app_required',
+        message: 'Desactiva antes Pedidos online.',
+        required_by: ['online_order'],
+      }),
     });
     await m.result(m.call, 'base.app.list', APPS);
     await flip(m, 'task', false);
     expect(refused(m).text()).toContain('No se ha cambiado nada');
-    expect(refused(m).text()).toContain('Desactiva antes Sales.');
+    expect(refused(m).text()).toContain('Desactiva antes Pedidos online.');
+    expect(refused(m).text()).not.toContain('online_order');
     expect(toastError).not.toHaveBeenCalled();
     expect(switchState(m, 'task').checked).toBe(true);
   });
