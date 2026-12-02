@@ -9,7 +9,7 @@ import { expect, test } from '@playwright/test';
 import { cardSpec, fieldsOf, VIEWPORTS } from './assistant-card-helpers';
 import { cancel, card, openPanelAtTheDesk, ownerIn } from './assistant-panel';
 import { A, api, capture, untilStill } from './helpers';
-import { type Site } from './website-helpers';
+import { type Site, siteAsFound } from './website-helpers';
 
 cardSpec(['website'], () => undefined);
 
@@ -67,12 +67,7 @@ for (const language of ['es', 'en'] as const) {
     const after = await api<Site>(context, A, 'GET', '/website/site');
     expect(after.status).toBe(200);
     expect([after.data.template, after.data.theme, after.data.content]).toEqual([before.template, before.theme, before.content]);
-    const restored = await api<Site>(context, A, 'POST', '/website/site', {
-      template: found.data.template,
-      theme: found.data.theme,
-      content: found.data.content,
-    });
-    expect(restored.status, JSON.stringify(restored.data)).toBe(200);
+    await siteAsFound(context, found.data);
     await context.close();
   });
 }

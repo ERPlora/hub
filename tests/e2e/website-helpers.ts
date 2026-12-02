@@ -138,10 +138,15 @@ export async function publishedWithAService(context: BrowserContext, name: strin
   return found;
 }
 
-/** The site put back as it was (`found`) and offline: the other specs on hub `a` expect `/` to jump to the login. */
-export async function siteBackOffline(context: BrowserContext, found: Site): Promise<void> {
+/** The draft saved again as a spec found it (`found`). */
+export async function siteAsFound(context: BrowserContext, found: Site): Promise<void> {
   const restored = await api(context, A, 'POST', '/website/site', { template: found.template, theme: found.theme, content: found.content });
   expect(restored.status, JSON.stringify(restored.data)).toBe(200);
+}
+
+/** The site put back as it was (`found`) and offline: the other specs on hub `a` expect `/` to jump to the login. */
+export async function siteBackOffline(context: BrowserContext, found: Site): Promise<void> {
+  await siteAsFound(context, found);
   const offline = await api(context, A, 'POST', '/website/site/unpublish');
   expect(offline.status, JSON.stringify(offline.data)).toBe(200);
 }
