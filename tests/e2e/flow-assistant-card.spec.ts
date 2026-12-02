@@ -9,7 +9,7 @@
 
 import { expect, test } from '@playwright/test';
 
-import { cardSpec } from './assistant-card-helpers';
+import { cardSpec, literally, seenUnder } from './assistant-card-helpers';
 import { askForACard, cancelAtComputerSize, card, openPanelAtTheDesk, ownerIn } from './assistant-panel';
 import { A, api, capture, psql, THREE_SIZES as VIEWPORTS, untilStill } from './helpers';
 
@@ -63,14 +63,8 @@ test('flow-assistant-card — changing the steps says each one in words, never h
   ];
   await openPanelAtTheDesk(page);
   await askForACard(page, `E2E-ASK flow__flow__update ${JSON.stringify({ id: created.data.id, steps })}`);
-  for (const vp of VIEWPORTS) {
-    await page.setViewportSize({ width: vp.width, height: vp.height });
-    await expect(card(page)).toContainText(`Cambiar en Automatizaciones: ${name} · Pasos: Diferencia distinto de 0, Crear una tarea`);
-    for (const code of ['task.task.create', 'command', 'condition', 'elementos']) await expect(card(page)).not.toContainText(code);
-    await untilStill(page);
-    await capture(page, `${KEY}-steps-${vp.label}`);
-  }
-  await cancelAtComputerSize(page);
+  for (const code of ['task.task.create', 'command', 'condition', 'elementos']) await expect(card(page)).not.toContainText(code);
+  await seenUnder(KEY)(page, literally(`Cambiar en Automatizaciones: ${name} · Pasos: Diferencia distinto de 0, Crear una tarea`), 'steps');
   expect(psql(`select steps::text from flow_flow where id = '${created.data.id}'`).trim()).toBe('[]');
   await context.close();
 });
