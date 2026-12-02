@@ -101,6 +101,43 @@ def test_a_split_says_each_tender_and_the_one_without_an_amount_pays_the_rest(ch
     ]
 
 
+@pytest.mark.parametrize(("language", "labels"), [("es", ("Entregado", "Cambio")), ("en", ("Tendered", "Change"))])
+def test_cash_handed_over_says_what_was_handed_over_and_the_change(check, language, labels):
+    """«Me da un billete de 50 y otro de 20»: the card said «Pagos: Efectivo · 60,80 €», without what was handed over
+    nor the change, which the charge sheet shows under its tenders and the answer only said afterwards."""
+    shown = card_fields({"order_id": str(check.id), "payments": [{"method": "cash", "tendered": 2000}]}, language)
+    assert list(shown) == ["order_id", "total", "payments", "tendered_total", "change_total"]
+    assert (shown["tendered_total"]["label"], shown["change_total"]["label"]) == labels
+    assert (shown["tendered_total"]["kind"], shown["tendered_total"]["value"]) == ("money", 2000)
+    assert (shown["change_total"]["kind"], shown["change_total"]["value"]) == ("money", 1600)
+
+
+def test_the_change_comes_out_of_the_cash_part_of_a_split(check):
+    shown = card_fields(
+        {"order_id": str(check.id), "payments": [{"method": "card", "amount": 100}, {"method": "cash", "tendered": 500}]}
+    )
+    assert (shown["tendered_total"]["value"], shown["change_total"]["value"]) == (500, 200)
+
+
+def test_cash_handed_over_exactly_says_no_change(check):
+    shown = card_fields({"order_id": str(check.id), "payments": [{"method": "cash", "tendered": 400}]})
+    assert (shown["tendered_total"]["value"], shown["change_total"]["value"]) == (400, 0)
+
+
+def test_cash_that_does_not_cover_it_says_what_was_handed_over_and_no_change(check):
+    """Short of the total, the charge refuses it («Lo entregado no cubre el total»): the card says what was handed
+    over, so the person sees it, and no change is made up."""
+    shown = card_fields({"order_id": str(check.id), "payments": [{"method": "cash", "tendered": 300}]})
+    assert shown["tendered_total"]["value"] == 300
+    assert "change_total" not in shown
+
+
+def test_what_was_handed_over_with_a_card_says_nothing(check):
+    """Only cash gives change: any other method charges exactly its amount, as the charge does."""
+    shown = card_fields({"order_id": str(check.id), "payments": [{"method": "card", "tendered": 2000}]})
+    assert ("tendered_total" in shown, "change_total" in shown) == (False, False)
+
+
 def test_a_tender_by_its_id_is_said_by_its_name(espresso):
     card = next(row for row in run("sale.payment_method.list", {}).rows if row.type == "card")
     shown = card_fields({"lines": [{"product_id": str(espresso.id)}], "payments": [{"method_id": str(card.id)}]})
