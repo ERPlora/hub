@@ -25,6 +25,8 @@ from . import (
     paper as paper,
     emails as emails,
     customer_reactions as customer_reactions,
+    quotes as quotes,
+    quote_numbering as quote_numbering,
     writes as writes,
     numbering as numbering,
     issuing as issuing,

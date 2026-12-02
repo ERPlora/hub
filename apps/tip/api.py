@@ -5,7 +5,8 @@ from live.ninja import bind, run_operation
 from ninja import Query, Router
 
 from apps.tip import queries
-from apps.tip.queries import policy
+from apps.tip.queries import payouts as payout_reads
+from apps.tip.queries import policy, pools as pool_reads
 from apps.tip.schemas import (
     ReportIn,
     SettingsPatchIn,
@@ -17,7 +18,8 @@ from apps.tip.schemas import (
     TipVoidIn,
 )
 from apps.tip.schemas.split import DeclarationIn, PreviewIn, RuleIn, RulePatchIn, RuleRefIn
-from apps.tip.services import declarations, rules, settings, tips
+from apps.tip.schemas.pools import PayoutIn, PendingIn, PoolDayIn
+from apps.tip.services import declarations, payouts, pools, rules, settings, tips
 
 router = Router(tags=["tip"])
 
@@ -105,3 +107,28 @@ async def rule_update(request, data: RulePatchIn):
 @bind(router, "tip.rule.delete", "/tip/rules/delete")
 async def rule_delete(request, data: RuleRefIn):
     return await run_operation(request, rules.delete_rule, data)
+
+
+@bind(router, "tip.pool.get", "/tip/pool")
+async def pool_get(request, params: Query[PoolDayIn]):
+    return await run_operation(request, pool_reads.get_pool, params)
+
+
+@bind(router, "tip.pool.settle", "/tip/pool/settle")
+async def pool_settle(request, data: PoolDayIn):
+    return await run_operation(request, pools.settle, data)
+
+
+@bind(router, "tip.pool.reopen", "/tip/pool/reopen")
+async def pool_reopen(request, data: PoolDayIn):
+    return await run_operation(request, pools.reopen, data)
+
+
+@bind(router, "tip.payout.due", "/tip/payouts/due")
+async def payout_due(request, params: Query[PendingIn]):
+    return await run_operation(request, payout_reads.get_pending, params)
+
+
+@bind(router, "tip.payout.add", "/tip/payouts", status=201)
+async def payout_add(request, data: PayoutIn):
+    return await run_operation(request, payouts.add_payout, data)

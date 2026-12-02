@@ -4,8 +4,8 @@
 // a customer says it, in Spanish and in English and at the three sizes. Nothing is saved.
 import { expect, test } from '@playwright/test';
 
-import { choose } from './flow-helpers';
-import { A, api, capture, horizontalOverflow, login, psql, saveSessionForTheSweep, shown } from './helpers';
+import { newAutomationIn, whichDataOfATaskWhen } from './flow-helpers';
+import { A, api, capture, horizontalOverflow, login, psql, saveSessionForTheSweep } from './helpers';
 import { createProduct } from './inventory-helpers';
 import { WINDOW_SIZES } from './screen';
 
@@ -31,19 +31,9 @@ test('FLOW-F11: the example of an amount the last charge brought is said in its 
     expect(psql(`select payload->>'total' from live_outboxevent where name = 'sale.sale.completed' and payload->>'sale_id' = '${sold.data.id}'`)).toBe('150');
 
     for (const language of LANGUAGES) {
-      await context.addCookies([{ name: 'django_language', value: language.code, domain: new URL(A).hostname, path: '/' }]);
       await page.setViewportSize(WINDOW_SIZES[2]);
-      await page.goto(`${A}/flow/automations/new`);
-      await expect(page.locator('html')).toHaveAttribute('lang', new RegExp(`^${language.code}`));
-      const editor = shown(page);
-      await editor.locator('[data-testid=flow-trigger-open]').click();
-      await choose(page, 'flow-trigger-kind', language.happens);
-      await editor.locator('[data-testid=flow-trigger-event] input').click();
-      await page.locator('[data-testid="flow-trigger-event-option-sale.sale.completed"]').click();
-      await editor.locator('[data-testid=flow-editor-add-command]').click();
-      await editor.locator('[data-testid=flow-step-action-s1] input').click();
-      await page.locator('[data-testid="flow-step-action-s1-option-task.task.create"]').click();
-      await editor.locator('[data-testid=flow-step-param-s1-title-insert]').click();
+      await newAutomationIn(page, language.code);
+      await whichDataOfATaskWhen(page, language.happens, 'sale.sale.completed');
 
       const total = page.locator('[data-testid="flow-picker-input.total"] ion-note');
       await expect(total).toHaveText(language.example);

@@ -4,8 +4,8 @@ Alcance MVP: etapa TPV (restaurante y peluquería)
 Estado de la app: parcial — la hoja Cobro propone la propina, también en cada cobro al repartir y con «Quédese el cambio»
 en efectivo, y la anota con su venta; en la pantalla Propinas se anota, se ajusta, se anula y se echa al bote, y sale aparte
 en la caja; Ajustes guarda las sugerencias de cada forma de pago; el Informe da las propinas por persona y por turno y cada
-empleado ve las suyas en «Mis propinas»; la declaración del turno, las reglas del reparto y su vista previa van por la API y
-el asistente; faltan las pantallas del reparto, su aprobación y el pago (hub#1501)
+empleado ve las suyas en «Mis propinas»; la declaración del turno, las reglas del reparto, su vista previa, la aprobación
+del día y el pago van por la API y el asistente; faltan las pantallas del reparto y del pago (hub#1501)
 
 > Manual de usuario y especificación de la app `tip`. Se escribe **antes** que el código: no se programa
 > nada que no esté aquí, y cada flujo pasa a `Estado: hecho` cuando sus tests están en verde (servidor y
@@ -118,8 +118,9 @@ cargando: «Cargando propinas…».
 
 ### Reparto
 Las reglas del reparto (TIP-F08, TIP-F09), una tarjeta por regla, y «Vista previa» (TIP-F10); debajo, los
-días y servicios por aprobar con «Aprobar» (TIP-F11) y los aprobados con «Pagar» (TIP-F12). Sin reglas:
-«Sin reparto: cada propina es de quien atendió.».
+días por aprobar con «Aprobar» (TIP-F11) y lo pendiente de cada persona con «Pagar» (TIP-F12). Sin reglas:
+«Sin reparto: cada propina es de quien atendió.». Un día sin propinas no es un error: en el sitio de la vista previa sale
+«Ese día no tiene propinas.» como estado vacío (la consulta lo contesta con el código `tip.day_without_tips`).
 
 ### Informe
 El periodo («Hoy», «7 días», «30 días») y la vista, «Por persona» o «Por turno» (TIP-F13). Arriba, las cifras del
@@ -163,8 +164,8 @@ importe), cuál sale marcada, «Permitir otra cantidad» y «Guardar».
 | TIP-F08 | Definir el reparto | restaurante | parcial — falta la pantalla Reparto |
 | TIP-F09 | Repartir a otro puesto (tip-out) | restaurante | parcial — falta la pantalla Reparto |
 | TIP-F10 | Ver la vista previa del reparto | restaurante | parcial — falta la pantalla Reparto |
-| TIP-F11 | Aprobar el reparto de un día o servicio | restaurante | no hecho |
-| TIP-F12 | Pagar las propinas | común | no hecho |
+| TIP-F11 | Aprobar el reparto de un día | restaurante | parcial — falta la pantalla Reparto |
+| TIP-F12 | Pagar las propinas | común | parcial — faltan «Pagar» y lo pendiente en las pantallas |
 | TIP-F13 | Ver el informe por persona y por turno | común | hecho |
 | TIP-F14 | Ver mis propinas | común | hecho |
 
@@ -366,41 +367,51 @@ Si falla: un día sin propinas ni nada declarado, «Ese día no tiene propinas.�
 «Control horario no está activo: el reparto sale de las jornadas fichadas.».
 Implicados: TIP-F08, TIP-F09, ATTENDANCE-F01
 
-### TIP-F11 Aprobar el reparto de un día o servicio
-Estado: no hecho — llega con el reparto (hub#1501)
+### TIP-F11 Aprobar el reparto de un día
+Estado: parcial — se aprueba y se reabre por la API y el asistente; falta la pantalla Reparto (hub#1501)
 Vertical: restaurante
 Actor: responsable, administrador, asistente
 Pantalla: Reparto
 Pasos:
-1. En **Reparto**, en el día o servicio por aprobar, revisa lo de cada persona y pulsa «Aprobar».
+1. En **Reparto**, en el día por aprobar, revisa la vista previa (TIP-F10) y pulsa «Aprobar».
 2. Para corregir algo de un día aprobado, pulsa «Reabrir», corrige y vuelve a aprobar.
-Entra: las propinas, declaraciones, ventas y fichajes del día y las reglas vigentes ese día.
-Sale: lo de cada persona, fijado (avisa: `tip.pool.settled`, `tip.pool.reopened`), que entra como aportado y recibido
-en el Informe (TIP-F13) y como recibido en Mis propinas (TIP-F14). Sin reglas, cada propina ya es de quien atendió y no
-hay nada que aprobar. Mientras el día está aprobado, sus propinas no se anotan, ni se ajustan ni
-se anulan: «Ese día ya está repartido: reábrelo para añadir propinas.» y «Ese día ya está repartido: reábrelo para
-cambiar sus propinas.».
-Si falla: con un fichaje de ese día abierto o por revisar, «Hay jornadas de ese día sin cerrar o por revisar:
-corrígelas en Control horario antes de aprobar.» (ATTENDANCE-F05, ATTENDANCE-F08); un día con propinas ya
-pagadas no se reabre: «Ese día ya tiene propinas pagadas.».
-Implicados: ATTENDANCE-F05, ATTENDANCE-F08
+Entra: las propinas, lo declarado, las ventas y las jornadas fichadas del día de todo el equipo, aunque quien aprueba no
+pueda ver todas las ventas o jornadas, y las reglas de ahora. El día va de las 00:00 a las 24:00 en la hora del negocio.
+Sale: lo de cada persona, fijado (avisa: `tip.pool.settled`, `tip.pool.reopened`): sus propinas, lo declarado, lo que
+aporta, lo que recibe y lo que le queda; cambiar después las reglas no lo toca, y entra en lo pendiente de pagar (TIP-F12).
+Mientras el día está aprobado, sus propinas no se anotan, ni se ajustan ni se anulan, ni se declara en sus jornadas: «Ese
+día ya está repartido: reábrelo para añadir propinas.» y «Ese día ya está repartido: reábrelo para cambiar sus
+propinas.». Anular o devolver entera una venta de ese día sigue anulando su propina, porque el cliente recupera lo que
+pagó; lo fijado no cambia hasta que se reabre.
+Si falla: sin reglas, «Sin reparto: cada propina es de quien atendió.» (no hay nada que aprobar: TIP-F12 paga a cada uno
+sus propinas); un día sin propinas, «Ese día no tiene propinas.»; un día ya aprobado, «Ese día ya está repartido.»; con
+una jornada de ese día abierta o por revisar, «Hay jornadas de ese día sin cerrar o por revisar: corrígelas en Control
+horario antes de aprobar.» (ATTENDANCE-F05, ATTENDANCE-F08); con Control horario apagado, el aviso de TIP-F10; aprobar un
+día hasta el que ya se pagaron propinas sin reglas de reparto (eran de quien atendió), «Ese día ya tiene propinas
+pagadas.»; reabrir un día sin aprobar, «Ese día no está repartido.»; reabrir un día en el que ya se pagó a alguien de su
+reparto, «Ese día ya tiene propinas pagadas.».
+Implicados: TIP-F10, TIP-F12, ATTENDANCE-F05, ATTENDANCE-F08
 
 ### TIP-F12 Pagar las propinas
-Estado: no hecho — llega con el reparto (hub#1501)
+Estado: parcial — se paga y se consulta lo pendiente por la API y el asistente; faltan «Pagar» en Reparto y lo pagado y
+lo pendiente en el Informe y en Mis propinas (hub#1501)
 Vertical: común
 Actor: responsable, administrador, asistente
 Pantalla: Reparto, Informe
 Pasos:
 1. En lo pendiente de una persona, pulsa «Pagar».
-2. Elige «En efectivo, de la caja» o «Por otra vía» (transferencia, nómina) y confirma.
-Entra: lo pendiente de esa persona (aprobado o, sin reparto, sus propias propinas).
+2. Elige «En efectivo, de la caja» o «Por otra vía» (transferencia, nómina) y el importe (de fábrica, todo lo pendiente),
+   y confirma.
+Entra: lo pendiente de esa persona: lo que le queda de cada día aprobado menos lo que declaró ese día (ese efectivo ya lo
+tiene en mano) y sus propinas de los días sin aprobar en los que eran suyas (sin reglas de reparto, o hasta el último pago
+hecho sin reglas); menos lo ya pagado.
 Sale: el pago (avisa: `tip.payout.paid`). En efectivo, sale del cajón como «Pago de Propinas» y baja el esperado
 (CASH_REGISTER-F18), para que la caja no salga descuadrada. Lo pagado y lo pendiente de cada persona salen en el
 Informe (TIP-F13) y en Mis propinas (TIP-F14).
 Si falla: en efectivo con la caja cerrada, «La caja está cerrada: abre una sesión de caja para pagar en
 efectivo.»; un pago que dejaría la caja en negativo sin permitirlo, el aviso de Caja (CASH_REGISTER-F05); pagar
-más de lo pendiente, «No se puede pagar más de lo pendiente.».
-Implicados: CASH_REGISTER-F05, CASH_REGISTER-F18
+más de lo pendiente, o sin nada pendiente, «No se puede pagar más de lo pendiente.».
+Implicados: TIP-F11, CASH_REGISTER-F05, CASH_REGISTER-F18
 
 ### TIP-F13 Ver el informe por persona y por turno
 Estado: hecho
@@ -457,6 +468,8 @@ permisos. Una propina se nombra por su venta («la propina de la 20261114-0007»
 | Las reglas del reparto | gestionar | F08, F09 | `tip.policy.get` |
 | Una regla del reparto, por su id o su nombre | gestionar | F08, F09 | `tip.rule.get` |
 | La vista previa del reparto de un día | gestionar | F10 | `tip.policy.preview` |
+| Un día del reparto: si está aprobado y lo fijado de cada persona | gestionar | F11 | `tip.pool.get` |
+| Lo pendiente de pagar de cada persona, o de una: lo aprobado, lo pagado y lo que queda | gestionar | F12 | `tip.payout.due` |
 | El informe de un periodo, por persona o por turno | gestionar | F13 | `tip.report.get` |
 | Las propias de quien pregunta, de hoy y de la semana | ver propinas | F14 | `tip.report.mine` |
 
@@ -485,7 +498,7 @@ confirmar.
 | Propina ajustada o anulada | Ajustarla o anularla | Lo de antes, lo nuevo y el motivo | `tip.tip.adjusted`, `tip.tip.voided` |
 | Propinas declaradas | Declarar | La persona, la jornada, el día y el importe | `tip.declaration.added` |
 | Regla creada, cambiada o borrada | Cambiar el reparto | La regla | `tip.rule.created`, `tip.rule.updated`, `tip.rule.deleted` |
-| Reparto aprobado o reabierto | Aprobar o reabrir | El día o servicio y lo de cada persona | `tip.pool.settled`, `tip.pool.reopened` |
+| Reparto aprobado o reabierto | Aprobar o reabrir | El día, lo de cada persona y lo repartido | `tip.pool.settled`, `tip.pool.reopened` |
 | Propinas pagadas | Pagar | La persona, el importe y la vía | `tip.payout.paid` |
 
 ### A qué reacciona
@@ -547,8 +560,20 @@ pago del papel (SALE-F39), fuera del bloque fiscal.
 - **Una propina se anota una sola vez por cobro**: la clave del intento del cobro de Ventas (SALE-F06) la hace
   idempotente; el reintento no la duplica.
 - **Control horario no es requisito.** Propinas lee las jornadas por el nombre de su operación
-  (`attendance.record.list`), con los permisos de quien pregunta: una peluquería que no reparte no tiene que encenderlo,
-  y la declaración y el reparto dicen cuándo falta. Encenderlo con Propinas lo contaría en el límite de apps del plan.
+  (`attendance.record.list`): una peluquería que no reparte no tiene que encenderlo, y la declaración y el reparto dicen
+  cuándo falta. Encenderlo con Propinas lo contaría en el límite de apps del plan.
+- **El reparto se calcula con todo el equipo.** La vista previa y la aprobación leen las jornadas y las ventas como la
+  plataforma, no como quien pregunta, igual que las comisiones de Personal: lo que se fija es dinero y no puede depender
+  de quién pulsa «Aprobar». Solo lo ve quien gestiona las propinas. El informe por turno sigue leyendo las jornadas con
+  los permisos de quien pregunta.
+- **Lo pendiente de pagar** de una persona es lo que le queda de cada día aprobado menos lo que declaró ese día (ese
+  efectivo ya lo tiene), más sus propinas de los días sin aprobar en los que eran suyas, menos lo ya pagado. Sus propinas
+  de un día sin aprobar son suyas mientras el negocio no tiene reglas de reparto, y siempre en los días hasta el último
+  pago hecho sin reglas: lo pagado como propinas de quien atendió no se reparte después, así que crear la primera regla
+  no deja a nadie a deber, y esos días ya no se aprueban. Sale negativo si declaró más de lo que le toca: entonces no hay
+  nada que pagarle, y el total pendiente no lo resta. Reabrir un día borra lo fijado; no se reabre si a alguien de su
+  reparto ya se le pagó después de aprobarlo. Reabrir y pagar bloquean a las mismas personas, así que un pago en curso
+  frena la reapertura de su día.
 - **El reparto se calcula, no se guarda**, hasta que se aprueba (TIP-F11): la vista previa aplica las reglas de ahora a
   las propinas, lo declarado, las ventas y las jornadas del día. Primero cada persona da su reparto a otro puesto (nunca
   más de sus propinas del día) y después cada bote se reparte por puntos, por horas o a partes iguales. Los céntimos

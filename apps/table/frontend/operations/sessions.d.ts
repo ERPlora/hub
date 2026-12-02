@@ -64,6 +64,7 @@ export interface SessionOpenIn {
   customer_id?: string | null;
   customer?: string | null;
   reservation_id?: string | null;
+  source?: 'pos' | 'online';
 }
 
 export interface SessionCloseIn extends SessionRefIn {

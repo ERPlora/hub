@@ -7,7 +7,7 @@
 // hub#2629). Nothing is saved.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { choose, expectInWords } from './flow-helpers';
+import { choose, expectInWords, newAutomationIn } from './flow-helpers';
 import { A, capture, horizontalOverflow, login, shown } from './helpers';
 
 const SIZES = [
@@ -39,10 +39,7 @@ for (const language of LANGUAGES) {
       const page = await context.newPage();
       try {
         await login(page, A, '/');
-        await context.addCookies([{ name: 'django_language', value: language.code, domain: new URL(A).hostname, path: '/' }]);
-        await page.goto(`${A}/flow/automations/new`);
-        await expect(page.locator('html')).toHaveAttribute('lang', new RegExp(`^${language.code}`));
-        const editor = shown(page);
+        const editor = await newAutomationIn(page, language.code);
         await expect(editor.locator('[data-testid=flow-editor-nosteps]')).toBeVisible();
 
         await editor.locator('[data-testid=flow-trigger-open]').click();

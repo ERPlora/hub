@@ -1101,8 +1101,8 @@ msgstr "Emitir facturas y enviarlas por correo, facturar una venta, sustituir un
 msgid "Issue corrective invoices"
 msgstr "Rectificar facturas"
 
-msgid "Create and change invoice series"
-msgstr "Crear y cambiar series de factura"
+msgid "Create and change invoice series and the quote numbering"
+msgstr "Crear y cambiar series de factura y la numeración de los presupuestos"
 
 msgid "Set up the issuer"
 msgstr "Configurar el emisor"
@@ -1335,3 +1335,86 @@ msgstr "Forma de pago"
 #: schemas/payment_details.py
 msgid "That IBAN is not valid."
 msgstr "Ese IBAN no es válido."
+
+msgid "View quotes"
+msgstr "Ver los presupuestos"
+
+msgid "Make, change, accept and reject quotes"
+msgstr "Hacer, cambiar, aceptar y rechazar presupuestos"
+
+msgid "quote numbering"
+msgstr "numeración de presupuestos"
+
+msgctxt "quote status"
+msgid "Pending"
+msgstr "Pendiente"
+
+msgctxt "quote status"
+msgid "Accepted"
+msgstr "Aceptado"
+
+msgctxt "quote status"
+msgid "Rejected"
+msgstr "Rechazado"
+
+msgctxt "quote status"
+msgid "Invoiced"
+msgstr "Facturado"
+
+msgctxt "quote"
+msgid "date"
+msgstr "fecha"
+
+msgctxt "quote"
+msgid "valid until"
+msgstr "válido hasta"
+
+msgctxt "quote"
+msgid "status"
+msgstr "estado"
+
+msgctxt "quote"
+msgid "answered at"
+msgstr "contestado el"
+
+msgctxt "quote"
+msgid "answered by"
+msgstr "contestado por"
+
+msgid "quote"
+msgstr "presupuesto"
+
+msgid "quotes"
+msgstr "presupuestos"
+
+msgid "quote line"
+msgstr "línea de presupuesto"
+
+msgid "quote lines"
+msgstr "líneas de presupuesto"
+
+msgid "Enter the customer's name or choose their card."
+msgstr "Escribe el nombre del cliente o elige su ficha."
+
+msgid "Say which quote: its id or its number."
+msgstr "Di qué presupuesto: su id o su número."
+
+msgid "Quote not found."
+msgstr "Presupuesto no encontrado."
+
+msgid "The validity cannot be before the quote's date."
+msgstr "La validez no puede ser anterior a la fecha del presupuesto."
+
+msgid "This quote can no longer be changed: a quote is changed only while it is pending."
+msgstr "Este presupuesto ya no se puede cambiar: solo se cambia mientras está pendiente."
+
+msgid ""
+"This quote is no longer pending: only a pending quote is accepted or rejected. Nothing was changed."
+msgstr ""
+"Este presupuesto ya no está pendiente: solo se acepta o se rechaza uno pendiente. No se ha cambiado nada."
+
+msgid "The number %(number)s already exists: change the format of the quote numbering."
+msgstr "El número %(number)s ya existe: cambia el formato de la numeración de los presupuestos."
+
+msgid "The numbers would not fit in 60 characters: shorten the prefix or the format."
+msgstr "Los números no cabrían en 60 caracteres: acorta el prefijo o el formato."

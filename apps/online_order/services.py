@@ -189,13 +189,13 @@ def public_send(ctx: OperationContext, data: PublicSendIn) -> dict:
 
 
 def into_check(ctx: OperationContext, order: Order, lines: list[OrderLine], check_id=None):
-    """Puts ``lines`` of ``order`` into the table's check (opening it in Tables when none is given) at Sales' prices,
-    and sends the check's round to the kitchen; the check's id."""
+    """Puts ``lines`` of ``order`` into the table's check (opening it in Tables, as an online order's, when none is
+    given) at Sales' prices, and sends the check's round to the kitchen to eat in; the check's id."""
     if check_id is None:
-        check_id = call(ctx, "table.session.open", {"table_id": str(order.table_id)}).order_id
+        check_id = call(ctx, "table.session.open", {"table_id": str(order.table_id), "source": "online"}).order_id
     for line in lines:
         call(ctx, *_sale_line(check_id, line))
-    call(ctx, "sale.order.fire", {"order_id": str(check_id)})
+    call(ctx, "sale.order.fire", {"order_id": str(check_id), "channel": "dine_in"})
     return check_id
 
 

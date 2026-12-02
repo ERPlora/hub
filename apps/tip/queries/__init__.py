@@ -36,7 +36,7 @@ from base.operations import answer_if_on, call
 from base.only_theirs import only_theirs
 from base.text_search import contains_text
 
-from . import days as days, policy as policy, split as split
+from . import days as days, payouts as payouts, policy as policy, pools as pools, split as split
 
 
 TIP_NOT_FOUND = _("That tip no longer exists.")

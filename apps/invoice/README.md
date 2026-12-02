@@ -38,6 +38,10 @@ Sirve igual al restaurante y a la peluquería.
   abierto. Cada línea trae su descuento (`discount_cents`, sin IVA; `net_cents` ya descontado): la factura
   guarda el precio del plan y el descuento aparte, y un mes gratis de un código promocional es una factura de
   0 € que se emite y se registra como cualquier otra.
+- **Presupuestos** (F28–F32, por ahora por la API y el asistente): un documento que no es fiscal, con su numeración
+  propia por año (`PRE-<año>-<n>` de entrada, prefijo y formato configurables, `UPDATE … RETURNING`) aparte de las
+  series de factura; pendiente, aceptado, rechazado o facturado, y caducado cuando pasa su validez sin respuesta. No
+  entra en VeriFactu.
 
 ## Ficha
 
@@ -50,9 +54,9 @@ Sirve igual al restaurante y a la peluquería.
 | Quién la lee | VeriFactu (el aviso `invoice.invoice.issued` y la factura; `invoice.invoice.create` para su factura de prueba), Ventas (emite dentro de su cobro, anulación y devolución), Ventas e Impresión (`invoice.issuer.get`), la plataforma (los dos pasos del Inicio) |
 | Pantallas | `/invoice/invoices` (y la ficha `/invoice/invoices/<id>`), `/invoice/series` y `/invoice/issuer` |
 | Inicio | los pasos «Los datos de tu negocio» (`invoice.issuer.get`, `required=True`) y «Tu numeración de facturas» (`invoice.numbering.status`, recomendado) |
-| Operaciones | 21 consultas (`queries/`) y 20 acciones (`services/`), todas con `ai=`; 30 con ruta en `/api/invoice/…` (`invoice.issuer.sync`, las cuatro del hub de plataforma y las cuatro de la entrega de los correos no tienen ruta: solo el sistema; las dos de la página pública del tique, `invoice.public.ticket` e `invoice.public.substitute`, tampoco: se llaman por la puerta pública de `base`, sin sesión) |
-| Eventos | 6, `invoice.invoice.{issued,rectified,paid}`, `invoice.series.{created,updated}` e `invoice.issuer.updated` (`events.py`); reacciona a `sale.sale.completed`, `sale.sale.refunded` y `sale.sale.voided` |
-| Migraciones | `0001_initial` … `0009_withholding` |
+| Operaciones | 24 consultas (`queries/`) y 25 acciones (`services/`), todas con `ai=`; 38 con ruta en `/api/invoice/…` (`invoice.issuer.sync`, las cuatro del hub de plataforma y las cuatro de la entrega de los correos no tienen ruta: solo el sistema; las dos de la página pública del tique, `invoice.public.ticket` e `invoice.public.substitute`, tampoco: se llaman por la puerta pública de `base`, sin sesión) |
+| Eventos | 14, `invoice.invoice.{issued,rectified,paid}`, `invoice.series.{created,updated}`, `invoice.issuer.updated`, `invoice.email.{requested,sent,failed}`, `invoice.quote.{created,updated,accepted,rejected}` e `invoice.quote_numbering.updated` (`events.py`); reacciona a `sale.sale.completed`, `sale.sale.refunded` y `sale.sale.voided` |
+| Migraciones | `0001_initial` … `0012_quotes` |
 | Admin | Django admin en `hubs.erplora.com`: series y emisor editables; facturas y líneas en solo lectura, sin alta ni borrado (solo las notas) |
 
 Las decisiones de diseño (el número se gasta al cobrar, el libro de números es la propia factura, la factura de

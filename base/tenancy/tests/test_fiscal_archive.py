@@ -594,10 +594,11 @@ def test_a_worker_that_stops_during_the_archive_marks_nothing(business, dumps_bu
 #: these apps has to say which side it is on, or the archive would miss it without anyone noticing. Settings, numbering
 #: counters and the AEAT's queue are no document; the business's own certificate is a secret and never leaves its
 #: database; ``AeatRecord`` is only the last photo of what the AEAT holds; an open order (``sale.Order``) is no sale
-#: yet; a log of emails is none; and a customer's card, consents and health notes are the customer's, not the purchase's.
+#: yet; a log of emails is none; a quote is no fiscal document; and a customer's card, consents and health notes are the
+#: customer's, not the purchase's.
 NOT_ARCHIVED = {
     "sale": {"Department", "Order", "OrderLine", "PaymentMethod", "QuickNote", "SaleCounter", "Settings", "VoucherSession"},
-    "invoice": {"InvoiceEmail"},
+    "invoice": {"InvoiceEmail", "Quote", "QuoteLine", "QuoteSeries"},
     "verifactu": {"AeatRecord", "Config", "OwnCertificate", "SendControl"},
     "payment": {"PaymentCounter"},
     "cash_register": {"SessionCounter", "Settings"},

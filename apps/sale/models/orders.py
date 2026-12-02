@@ -25,6 +25,7 @@ class Order(UUIDModel):
     class Source(models.TextChoices):
         POS = "pos", _("Till")
         COUNTER = "counter", _("Counter sale")
+        ONLINE = "online", _("Online order")
 
     status = models.CharField(_("status"), max_length=10, choices=Status.choices, default=Status.OPEN)
     source = models.CharField(_("source"), max_length=10, choices=Source.choices, default=Source.POS)

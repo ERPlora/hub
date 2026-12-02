@@ -1,5 +1,6 @@
 // The heading of the check (WORKBOOK «Vender»): the editable title («New check») and the chips of the
-// table (SALE-F19), the customer, «Served by …» and «Customer required» (SALE-F05, F16).
+// table (SALE-F19), «Online order» (ONLINE_ORDER-F08), the customer, «Served by …» and «Customer required»
+// (SALE-F05, F16).
 import { describe, expect, it } from 'vitest';
 
 import { click, mountSale } from '../../__tests__/mount-sale';
@@ -83,6 +84,15 @@ describe('CartHeading: the chips', () => {
     expect(m.find('pos-table-chip').exists()).toBe(false);
   });
 
+  it('a check an online order opened says so after its table; one from the till does not', async () => {
+    const m = await setup({ tableNumber: '7', online: true, customerName: 'Lucía' }, 'es');
+    expect(m.find('pos-online-chip').text()).toBe('Pedido online');
+    const chips = m.wrapper.findAll('.pos-chip').map((c) => c.attributes('data-testid'));
+    expect(chips.slice(0, 3)).toEqual(['pos-table-chip', 'pos-online-chip', 'pos-customer-chip']);
+    expect((await setup({ online: true })).find('pos-online-chip').text()).toBe('Online order');
+    expect((await setup({ tableNumber: '4' })).find('pos-online-chip').exists()).toBe(false);
+  });
+
   it('a business that requires a customer shows «Customer required», which asks for one', async () => {
     const m = await setup({ needsCustomer: true }, 'es');
     const chip = m.find('pos-needs-customer');
@@ -100,6 +110,7 @@ describe('CartHeading: the chips', () => {
     ['pos-customer-chip', { customerName: 'Lucía' }, 'Lucía'],
     ['pos-staff-chip', {}, 'Atiende yo'],
     ['pos-needs-customer', { needsCustomer: true }, 'Falta el cliente'],
+    ['pos-online-chip', { online: true }, 'Pedido online'],
   ])('%s leads with its icon and keeps its text in an element after it', async (testid, props, text) => {
     const chip = (await setup(props, 'es')).find(testid).element;
     expect(chip.firstElementChild?.tagName).toBe('ION-ICON');

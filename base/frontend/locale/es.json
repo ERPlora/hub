@@ -1524,6 +1524,7 @@
           "remove_line": "Quitar",
           "remove_voucher": "Quitar",
           "rename": "Cambiar el nombre",
+          "reopen": "Reabrir",
           "reorder": "Reordenar",
           "repair": "Reparar",
           "report": "Informar de un problema",
@@ -1622,6 +1623,11 @@
           "schedule": {
             "week": {
               "confirm": "Confirmar el horario de la semana"
+            }
+          },
+          "tip": {
+            "pool": {
+              "settle": "Aprobar"
             }
           },
           "verifactu": {

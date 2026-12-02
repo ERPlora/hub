@@ -17,6 +17,7 @@ INVOICE = [
     "invoice.invoice.paid",
 ]
 SERIES = ["invoice.series.created", "invoice.series.updated", "invoice.invoice.issued"]
+QUOTES = ["invoice.quote.created", "invoice.quote.updated", "invoice.quote.accepted", "invoice.quote.rejected"]
 # The rectification's preview: what is left of the invoice and the next number of the rectifying series (INVOICE-F08).
 PREVIEW = [
     "invoice.invoice.issued",
@@ -72,6 +73,9 @@ def test_each_query_and_its_events():
         "invoice.numbering.gaps": ["invoice.invoice.issued"],
         "invoice.numbering.allocations": ["invoice.invoice.issued"],
         "invoice.issuer.get": ["invoice.issuer.updated"],
+        "invoice.quote.list": QUOTES,
+        "invoice.quote.get": QUOTES,
+        "invoice.quote_numbering.get": ["invoice.quote.created", "invoice.quote_numbering.updated"],
     }
 
 
@@ -102,7 +106,20 @@ def test_issuing_re_runs_the_lists_the_series_and_the_book_but_not_the_issuer():
         "invoice.issuer.get",
         "invoice.invoice.line_defaults",
         "invoice.email.list",
+        "invoice.quote.list",
+        "invoice.quote.get",
+        "invoice.quote_numbering.get",
     }
+
+
+def test_a_quote_re_runs_the_quotes_and_a_new_one_their_next_number():
+    def affected(event: str) -> set[str]:
+        return {name for name in live_registry.affected([event]) if name.startswith("invoice.")}
+
+    assert affected(events.QUOTE_CREATED) == {"invoice.quote.list", "invoice.quote.get", "invoice.quote_numbering.get"}
+    for event in (events.QUOTE_UPDATED, events.QUOTE_ACCEPTED, events.QUOTE_REJECTED):
+        assert affected(event) == {"invoice.quote.list", "invoice.quote.get"}, event
+    assert affected(events.QUOTE_NUMBERING_UPDATED) == {"invoice.quote_numbering.get"}
 
 
 def test_paying_re_runs_only_what_shows_a_document():

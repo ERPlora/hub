@@ -78,6 +78,14 @@ describe('PosCart', () => {
     expect(bare.wrapper.findComponent(CartHeading).props('tableNumber')).toBeNull();
   });
 
+  it('the heading says when an online order opened the check (ONLINE_ORDER-F08)', async () => {
+    const online = await setup({ order: order({ source: 'online' }) });
+    expect(online.wrapper.findComponent(CartHeading).props('online')).toBe(true);
+    for (const over of [{}, { order: null }]) {
+      expect((await setup(over)).wrapper.findComponent(CartHeading).props('online')).toBe(false);
+    }
+  });
+
   it('without a check: no lines, nothing to charge, the total is zero', async () => {
     const m = await setup({ order: null, label: '', total: undefined, marks: [] });
     expect(m.wrapper.findComponent(CartLines).props('lines')).toEqual([]);

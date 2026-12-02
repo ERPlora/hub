@@ -15,6 +15,7 @@ from apps.tip.models import Declaration
 from apps.tip.queries import CURRENT_MEMBER, MEMBER_NOT_LINKED
 from apps.tip.queries.days import business_today
 from apps.tip.queries.policy import SHIFTS, attendance_off
+from apps.tip.queries.pools import TO_ADD, refuse_on_settled
 from apps.tip.schemas.split import DeclarationIn, DeclarationOut
 from base.operations import call
 
@@ -70,6 +71,7 @@ def add_declaration(ctx: OperationContext, data: DeclarationIn) -> dict:
     if member is None:
         raise Conflict(str(MEMBER_NOT_LINKED), code="tip.member_not_linked")
     shift = _todays_shift(ctx)
+    refuse_on_settled(shift.work_date, TO_ADD)
     by = actor(ctx)
     first = {"member_id": member.id, "day": shift.work_date, "amount": data.amount, "created_by": by, "updated_by": by}
     declaration, created = Declaration.objects.select_for_update().get_or_create(shift_id=shift.id, defaults=first)

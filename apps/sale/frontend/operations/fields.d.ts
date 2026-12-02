@@ -9,6 +9,7 @@ export type DocumentType = 'ticket' | 'invoice';
 export type MethodType = 'cash' | 'card' | 'transfer' | 'other';
 export type SaleStatus = 'completed' | 'voided' | 'refunded';
 export type OrderStatus = 'open' | 'completed' | 'voided';
+export type OrderSource = 'pos' | 'counter' | 'online';
 export type IdType = '' | '02' | '03' | '04' | '05' | '06' | '07';
 
 export interface PageIn {
