@@ -159,3 +159,16 @@ def test_the_phone_reads_its_pickup_orders_and_no_table_s(open_all_day, dishes, 
     ]
     by_table = run("online_order.public.orders", {"code": table_code, "ids": [str(sent.id)]}, visitor()).orders
     assert by_table == []
+
+
+def test_ordering_only_within_hours_is_the_tables_the_pickup_time_rules_pickup(noon, dishes, table_code):
+    for weekday in range(7):
+        run(
+            "schedule.week.set_day",
+            {"weekday": weekday, "is_closed": False, "intervals": [{"open_time": "13:00", "close_time": "23:00"}]},
+            ctx_for("hub_owner"),
+        )
+    run("online_order.settings.update", {"only_when_open": True})
+    assert run("online_order.public.menu", {"code": table_code}, visitor()).ordering_open is False
+    assert run("online_order.public.menu", {}, visitor()).ordering_open is True
+    assert pickup(dish(dishes["cola"]), time="13:30").status == "pending"
