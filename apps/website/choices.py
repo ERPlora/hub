@@ -2,10 +2,11 @@
 and the background of the theme, what the catalog shows and the days of the opening hours (``schemas``). The app
 declares them (``WebsiteConfig.choices``) so the assistant's card says each value by the word the editor shows, never
 by its code; the public page says the days with the same ones (``render``). ``SECTION_LABELS`` names each section in
-the save card's summary. Each with the website's own context: a word another app translates its way never reaches them
+the save card's summary, and ``FIELD_LABELS`` each datum of a section that changes there. Each with the website's own context: a word another app translates its way never reaches them
 (hub#661).
 """
 
+from django.utils.text import format_lazy
 from django.utils.translation import pgettext_lazy
 
 PALETTE_LABELS = (
@@ -46,6 +47,45 @@ SECTION_LABELS = {
     "contact": pgettext_lazy("assistant card", "Contact"),
     "location": pgettext_lazy("assistant card", "Location"),
     "footer": pgettext_lazy("assistant card", "Footer"),
+}
+
+HEADING = pgettext_lazy("website", "Heading")
+ADDRESS_LINE = pgettext_lazy("website", "Address line {n}")
+#: Each datum of each section by the label the editor shows beside it, in its order; one inside another by its path
+#: («socials.instagram») and each line of the address apart («address_lines.0»), as the editor asks them.
+FIELD_LABELS = {
+    "topbar": {"name": pgettext_lazy("website", "Business name"), "logo": pgettext_lazy("website", "Logo")},
+    "hero": {
+        "title": pgettext_lazy("website", "Title"),
+        "tagline": pgettext_lazy("website", "Tagline"),
+        "cover": pgettext_lazy("website", "Cover photo"),
+    },
+    "about": {"title": HEADING, "text": pgettext_lazy("website", "Text"), "image": pgettext_lazy("website", "Photo")},
+    "catalog": {
+        "title": HEADING,
+        "source": pgettext_lazy("website", "What to show"),
+        "category_ids": pgettext_lazy("website", "Categories"),
+        "show_prices": pgettext_lazy("website", "Show prices"),
+    },
+    "gallery": {"title": HEADING, "images": pgettext_lazy("website", "Gallery photos")},
+    "reviews": {"title": HEADING, "place_ref": pgettext_lazy("website", "Google Maps link or Place ID")},
+    "contact": {
+        "title": HEADING,
+        "phone": pgettext_lazy("website", "Phone"),
+        "whatsapp": pgettext_lazy("website", "WhatsApp"),
+        "email": pgettext_lazy("website", "Email"),
+        "socials.instagram": pgettext_lazy("website", "Instagram"),
+        "socials.facebook": pgettext_lazy("website", "Facebook"),
+        "socials.tiktok": pgettext_lazy("website", "TikTok"),
+        "socials.x": pgettext_lazy("website", "X"),
+        "hours": pgettext_lazy("website", "Opening hours"),
+    },
+    "location": {
+        "title": HEADING,
+        **{f"address_lines.{line}": format_lazy(ADDRESS_LINE, n=line + 1) for line in range(4)},
+        "map_url": pgettext_lazy("website", "Map link"),
+    },
+    "footer": {"text": pgettext_lazy("website", "Footer text")},
 }
 
 #: Each closed list by the name of its datum in the schemas, as ``LiveAppConfig.choices`` takes them.
