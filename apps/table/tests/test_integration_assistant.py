@@ -202,7 +202,7 @@ def test_every_record_a_write_of_table_names_by_its_id_is_named_on_its_card(room
     writes = [
         ("table.zone.update", {"id": room["terrace"]}, {"id": "Terraza"}),
         ("table.zone.delete", {"id": room["room"]}, {"id": "Comedor"}),
-        ("table.table.create", {"zone_id": room["terrace"]}, {"zone_id": "Terraza"}),
+        ("table.table.create", {"zone_id": room["terrace"], "number": "15"}, {"zone_id": "Terraza", "number": "15"}),
         ("table.table.bulk_create", {"zone_id": room["room"]}, {"zone_id": "Comedor"}),
         (
             "table.table.update",
