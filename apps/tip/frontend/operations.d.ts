@@ -173,6 +173,9 @@ export interface MineOut {
   week_from: string;
   day: TipFiguresOut;
   week: TipFiguresOut;
+  paid: number;
+  /** Negative when they declared more than was left to them. */
+  pending: number;
 }
 
 declare module '@erplora/ui/sdk' {

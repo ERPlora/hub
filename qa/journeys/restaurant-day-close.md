@@ -24,7 +24,7 @@ Para qué: comprobar que no queda nada abierto, cuadrar la caja con su descuadre
 8. CASH_REGISTER-F06 — el cajón, por billetes y monedas.
 9. CASH_REGISTER-F07 — el empleado cuenta a ciegas.
 10. CASH_REGISTER-F18 — las propinas del día, aparte, en la sesión y en la ventana del cierre.
-11. TIP-F13 — el responsable ve las propinas del día por persona y por turno, y las exporta en CSV.
+11. TIP-F13 — el responsable ve las propinas del día por persona y por turno, y en «Por pagar» lo pagado y lo pendiente de cada uno, y las exporta en CSV.
 12. TIP-F08, TIP-F09 — el responsable crea el «Bote de sala» (camarero 1 punto, cocina 0,5, por horas fichadas) con un reparto del 2 % de las ventas del camarero a cocina; cambia sus puntos y borra una regla de prueba.
 13. TIP-F10 — la vista previa del reparto de hoy: lo que aporta, recibe y le queda a cada uno; ayer, sin propinas, lo dice.
 14. CASH_REGISTER-F09 — se cierra con 5,00 € de menos.
@@ -34,11 +34,12 @@ Para qué: comprobar que no queda nada abierto, cuadrar la caja con su descuadre
 18. SALE-F02, CASH_REGISTER-F17 — se cobra con tarjeta y sale como cobro fuera de turno.
 19. CASH_REGISTER-F16, PRINTING-F17 — el informe Z, en papel.
 20. CASH_REGISTER-F12 — la caja, en Inicio.
-21. TIP-F14 — el empleado ve sus propinas de hoy y de la semana, sin nada de gestión.
-22. SALE-F28, SALE-F29 — el empleado solo ve en Ventas los cobros que hizo él, con las cifras de esos cobros, y reimprime uno.
-23. SALE-F28 — el responsable ve las ventas de todos y las cifras del día, también en Inicio, con las del empleado.
-24. INVENTORY-F17 — lo que se ha quedado bajo de stock.
-25. VERIFACTU-F31 — que todo ha llegado a la AEAT.
-26. BASE-F09 — la actividad del día.
-27. ATTENDANCE-F01 — el responsable ficha la salida.
-28. BASE-F61 — cierra la sesión.
+21. TIP-F07 — antes de fichar la salida, el empleado declara en Mis propinas 8,00 € que le dieron en mano.
+22. TIP-F14 — el empleado ve sus propinas de hoy y de la semana, y lo pagado y lo pendiente, sin nada de gestión.
+23. SALE-F28, SALE-F29 — el empleado solo ve en Ventas los cobros que hizo él, con las cifras de esos cobros, y reimprime uno.
+24. SALE-F28 — el responsable ve las ventas de todos y las cifras del día, también en Inicio, con las del empleado.
+25. INVENTORY-F17 — lo que se ha quedado bajo de stock.
+26. VERIFACTU-F31 — que todo ha llegado a la AEAT.
+27. BASE-F09 — la actividad del día.
+28. ATTENDANCE-F01 — el responsable ficha la salida.
+29. BASE-F61 — cierra la sesión.

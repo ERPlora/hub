@@ -29,6 +29,7 @@ describe('usePeriod', () => {
     const s = await setup();
     expect(period.period.value).toBe('today');
     expect(period.bounds.value).toEqual({ date_from: '2026-11-24', date_to: '2026-11-24' });
+    expect(period.today.value).toBe('2026-11-24');
     expect(s.sent().filter((call) => call.path === '/api/sale/business_day')).toHaveLength(1);
   });
 

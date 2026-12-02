@@ -1,9 +1,9 @@
 <script setup lang="ts">
-// Tips → Report (TIP-F13; WORKBOOK «Pantallas · Informe»): the team's tips of the period — «Today» to begin with, «7
-// days» or «30 days» — live (`tip.report.get`), by person or by working day clocked in Time clock: the period's figures
-// above, and a line per person or per working day with how many and how much by card, in cash and other ways. «Export»
-// saves the lines on screen as CSV.
-import { DataTable, type DataTableColumn, EmptyState } from '@erplora/ui/components';
+// Tips → Report (TIP-F13): the team's tips of the period — «Today» to begin with, «7 days» or «30 days» — live
+// (`tip.report.get`), by person or by working day clocked in Time clock: the period's figures above, and a line per
+// person or per working day with how many and how much by card, in cash and other ways. «To pay» is what is owed to the
+// team as of today (`tip.payout.due`), with no period. «Export» saves the lines on screen as CSV.
+import { DataTable, type DataTableColumn, EmptyState, StatCard } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
 import { AppPage, HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonSelect, IonSelectOption } from '@ionic/vue';
@@ -19,13 +19,14 @@ import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import PeriodSelect from '../components/PeriodSelect.vue';
 import TipFigures from '../components/TipFigures.vue';
 import { usePeriod } from '../composables/usePeriod';
-import { lineName, reportCsv, reportFilename, shiftText } from '../lib/report';
+import { dueCsv, dueFilename, lineName, REPORT_VIEWS, type ReportView, reportCsv, reportFilename, shiftText } from '../lib/report';
 import type { ReportBy, ReportIn, ReportRowOut } from '../operations';
+import type { PendingRowOut } from '../operations/pools';
 
 type Line = ReportRowOut & { key: string };
+type DueLine = PendingRowOut & { key: string };
+type Row = Line | DueLine;
 type Amount = 'card' | 'cash' | 'other' | 'total';
-
-const VIEWS: readonly ReportBy[] = ['person', 'shift'];
 
 const tabs = useAppTabs('tip');
 const t = useT();
@@ -33,16 +34,23 @@ const locale = useLocale();
 const money = useBusinessMoney();
 const zone = useBusinessZone();
 
-const { period, bounds, pick } = usePeriod();
+const { period, bounds, today, pick } = usePeriod();
+const view = shallowRef<ReportView>('person');
+/** The report's own view: «To pay» keeps the last one, which it comes back to. */
 const by = shallowRef<ReportBy>('person');
 function pickView(value: unknown): void {
-  if (VIEWS.includes(value as ReportBy)) by.value = value as ReportBy;
+  if (!REPORT_VIEWS.includes(value as ReportView)) return;
+  view.value = value as ReportView;
+  if (value !== 'due') by.value = value as ReportBy;
 }
+const owing = computed(() => view.value === 'due');
 
 const params = computed<ReportIn>(() => ({ by: by.value, ...bounds.value }));
 const { data, status, error, refresh } = useLive('tip.report.get', params);
+const due = useLive('tip.payout.due', {});
 const blocked = computed(() => blockingError(error.value));
-const tableError = computed(() => (status.value === 'error' ? error.value?.message : undefined));
+const onScreen = computed(() => (owing.value ? due : { data, status, error, refresh }));
+const tableError = computed(() => (onScreen.value.status.value === 'error' ? onScreen.value.error.value?.message : undefined));
 
 /** The view of the report on screen, which may lag behind the one just picked until the server answers. */
 const shown = computed<ReportBy>(() => data.value?.by ?? by.value);
@@ -56,6 +64,15 @@ const amount = (key: Amount): DataTableColumn<Line> => ({
   format: (_, row) => formatMoney(row[key], locale.value, money.value),
 });
 
+const inMoney = (cents: number): string => formatMoney(cents, locale.value, money.value);
+const duePending = computed(() => (due.data.value ? inMoney(due.data.value.pending) : null));
+const dueLines = computed<DueLine[]>(() => (due.data.value?.rows ?? []).map((row) => ({ ...row, key: row.member_id })));
+const dueColumns = computed<DataTableColumn<DueLine>[]>(() => [
+  { key: 'member_name', label: t('tip.report.columns.person'), priority: 'high' },
+  { key: 'paid', label: t('tip.report.due.columns.paid'), align: 'right', format: (_, row) => inMoney(row.paid) },
+  { key: 'pending', label: t('tip.report.due.columns.pending'), align: 'right', priority: 'high', format: (_, row) => inMoney(row.pending) },
+]);
+
 const columns = computed<DataTableColumn<Line>[]>(() => [
   { key: 'member_name', label: t('tip.report.columns.person'), priority: 'high', format: (_, row) => lineName(row, shown.value, t) },
   ...(shown.value === 'shift'
@@ -68,16 +85,29 @@ const columns = computed<DataTableColumn<Line>[]>(() => [
   { ...amount('total'), priority: 'high' },
 ]);
 
+// One table shows either view: each view's columns read only the rows of their own view.
+const rows = computed<Row[]>(() => (owing.value ? dueLines.value : lines.value));
+const tableColumns = computed(() => (owing.value ? dueColumns.value : columns.value) as DataTableColumn<Row>[]);
+const cardTitle = (row: Row): string => ('owed' in row ? row.member_name : lineName(row, shown.value, t));
+
 const exporting = shallowRef(false);
-const canExport = computed(() => Boolean(data.value && money.value) && !exporting.value);
+const canExport = computed(() => Boolean(onScreen.value.data.value && money.value) && !exporting.value);
+
+/** The file of the view on screen, or none while it has not loaded. */
+function fileOnScreen(): [string, string] | null {
+  const inMoney = money.value;
+  if (!inMoney) return null;
+  const say = { t, locale: locale.value, zone: zone.value, money: inMoney };
+  if (owing.value) return due.data.value ? [dueFilename(today.value), dueCsv(due.data.value.rows, say)] : null;
+  return data.value ? [reportFilename(data.value), reportCsv(data.value, say)] : null;
+}
 
 async function exportCsv(): Promise<void> {
-  const report = data.value;
-  const inMoney = money.value;
-  if (!report || !inMoney || exporting.value) return;
+  const file = fileOnScreen();
+  if (!file || exporting.value) return;
   exporting.value = true;
   try {
-    await saveCsv(reportFilename(report), reportCsv(report, { t, locale: locale.value, zone: zone.value, money: inMoney }), t);
+    await saveCsv(file[0], file[1], t);
   } finally {
     exporting.value = false;
   }
@@ -97,7 +127,21 @@ async function exportCsv(): Promise<void> {
       :error="error"
     />
     <template v-if="!blocked">
+      <div
+        v-if="owing"
+        class="ep-stat-grid ion-margin-bottom"
+      >
+        <StatCard
+          :label="$t('tip.report.due.pending')"
+          :value="duePending"
+          icon="ion:time-outline"
+          :tone="6"
+          :loading="!due.data.value"
+          testid="tip-report-due-pending"
+        />
+      </div>
       <TipFigures
+        v-else
         class="ion-margin-bottom"
         testid="tip-report-figures"
         :figures="data?.totals"
@@ -105,22 +149,23 @@ async function exportCsv(): Promise<void> {
       <DataTable
         testid="tip-report"
         fill
-        :rows="lines"
+        :rows="rows"
         row-key="key"
         :page-size="100"
         :page-size-chooser="false"
         :views="['table', 'cards']"
-        :card-title="(row: Line) => lineName(row, shown, t)"
+        :card-title="cardTitle"
         :card-icon="() => 'wallet-outline'"
         :entity-label="{ one: $t('tip.report.entity.one'), many: $t('tip.report.entity.many') }"
-        :loading="status === 'loading'"
+        :loading="onScreen.status.value === 'loading'"
         :error="tableError"
         :labels="{ loading: $t('tip.report.loading'), loadError: $t('tip.report.loadError'), retry: $t('sale.live.retry') }"
-        :columns="columns"
-        @retry="refresh()"
+        :columns="tableColumns"
+        @retry="onScreen.refresh()"
       >
         <template #toolbar>
           <PeriodSelect
+            v-if="!owing"
             testid="tip-report-period"
             :value="period"
             @pick="pick"
@@ -128,16 +173,16 @@ async function exportCsv(): Promise<void> {
           <ion-select
             data-testid="tip-report-by"
             interface="popover"
-            :value="by"
+            :value="view"
             :aria-label="$t('tip.report.by.label')"
             @ion-change="pickView($event.detail.value)"
           >
             <ion-select-option
-              v-for="view in VIEWS"
-              :key="view"
-              :value="view"
+              v-for="option in REPORT_VIEWS"
+              :key="option"
+              :value="option"
             >
-              {{ $t(`tip.report.by.${view}`) }}
+              {{ $t(`tip.report.by.${option}`) }}
             </ion-select-option>
           </ion-select>
           <ion-button
@@ -157,7 +202,14 @@ async function exportCsv(): Promise<void> {
         </template>
         <template #empty>
           <EmptyState
-            v-if="noShifts"
+            v-if="owing"
+            data-testid="tip-report-due-empty"
+            icon="checkmark-done-outline"
+            :heading="$t('tip.report.due.empty')"
+            :message="$t('tip.report.due.emptyMessage')"
+          />
+          <EmptyState
+            v-else-if="noShifts"
             data-testid="tip-report-no-shifts"
             icon="time-outline"
             :heading="$t('tip.report.noShifts.heading')"

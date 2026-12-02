@@ -4,7 +4,6 @@
 // reason, or for something to change, in its own words. In the open drawer the difference enters or leaves by itself.
 import { Combo, type ComboOption, FormModal, MoneyInput, moneyFieldText } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
-import { toastSuccess } from '@erplora/ui/shell';
 import { IonTextarea } from '@ionic/vue';
 import { computed, shallowRef, watch } from 'vue';
 
@@ -12,6 +11,7 @@ import { useLocale, useT } from '../../../sale/frontend/composables/useT';
 import { refusal } from '../../../sale/frontend/lib/refusal';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
+import { useAmountSave } from '../composables/useAmountSave';
 import { teamSearch } from '../lib/team';
 import { adjustInput } from '../lib/tipInput';
 import type { TipOut } from '../operations';
@@ -29,8 +29,7 @@ const command = useCommand('tip.tip.update');
 const amount = shallowRef('');
 const member = shallowRef<ComboOption | null>(null);
 const reason = shallowRef('');
-/** The key of what the screen could not read in the amount. */
-const amountError = shallowRef('');
+const { amountError, save: submit } = useAmountSave(command, open);
 
 watch(
   open,
@@ -54,19 +53,8 @@ const error = computed(() => refusal(command.error.value, t('tip.adjust.failed')
 async function save(): Promise<void> {
   const tip = props.tip;
   if (!tip) return;
-  const built = adjustInput(tip, { amount: amount.value, memberId: member.value?.id ?? null, reason: reason.value }, money.value);
-  if ('errors' in built) {
-    amountError.value = built.errors.amount;
-    return;
-  }
-  amountError.value = '';
-  try {
-    await command.run(built.input);
-  } catch {
-    return; // The window shows `command.error`.
-  }
-  toastSuccess(t('tip.adjust.done'));
-  open.value = false;
+  const form = { amount: amount.value, memberId: member.value?.id ?? null, reason: reason.value };
+  await submit(adjustInput(tip, form, money.value), t('tip.adjust.done'));
 }
 
 const canDismiss = useUnsavedFormOnOpen('tip-adjust', () => reason.value, open);

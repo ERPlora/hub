@@ -4,9 +4,9 @@
 // «Nothing is printing “…”» leads, it says why), «Device off» (jobs that waited a minute while the device set up for
 // them gave no news for 90 s: the bell's too), «Session closed» (the same, because someone entered on another device
 // and the plan's cap of devices closed that device's session: switching it on would not help), «With errors» —, «Waiting: N · the oldest has waited 3 min» or «Nothing
-// waiting», the failed ones and the printer it prints on now from this device (named, never counted; the server picks
+// waiting», the failed ones, the unknown ones (nobody knows whether they came out) and the printer it prints on now from this device (named, never counted; the server picks
 // it). A role with jobs waiting for over a minute and no active printer raises the orange alert with its cause.
-// Nothing waiting, sent unconfirmed or failed: «All clear». Live: every job that changes re-runs it; the ages and the
+// Nothing waiting, sent unconfirmed, failed or unknown: «All clear». Live: every job that changes re-runs it; the ages and the
 // alert move on by themselves every 30 s (`useNow`). «Device off» moves with the clock on the server (a job reaching
 // its minute, a device quiet for 90 s) with no event: while something waits and the page is in sight, the summary is
 // read once again every 30 s, the bell’s pace (base/frontend/lib/bell-counters.ts), without reopening the stream; a reading older than a live
@@ -56,16 +56,17 @@ async function readAgain(): Promise<void> {
 const clock = setInterval(() => void readAgain(), NOW_TICK_MS);
 onScopeDispose(() => clearInterval(clock));
 
-const cards = computed(() => (data.value?.usages ?? []).filter((u) => u.printers > 0 || u.pending > 0 || u.failed > 0));
+const cards = computed(() => (data.value?.usages ?? []).filter((u) => u.printers > 0 || u.pending > 0 || u.failed > 0 || u.unknown > 0));
 const alerts = computed(() =>
   (data.value?.usages ?? []).filter(
     (u) => u.printers === 0 && u.pending > 0 && !!u.oldest_pending_at && now.value.getTime() - new Date(u.oldest_pending_at).getTime() >= ALERT_AFTER_MS,
   ),
 );
-// Nothing waiting, nothing a device has without confirming, nothing failed.
-const allClear = computed(
-  () => !!data.value && data.value.pending === 0 && data.value.sent === 0 && data.value.failed === 0 && status.value !== 'error',
-);
+// Nothing waiting, nothing a device has without confirming, nothing failed, nothing a person has to check.
+const allClear = computed(() => {
+  const d = data.value;
+  return !!d && d.pending === 0 && d.sent === 0 && d.failed === 0 && d.unknown === 0 && status.value !== 'error';
+});
 const failed = computed(() => status.value === 'error');
 
 /** Its jobs wait for nobody because the plan's cap of devices closed the session of the device that prints them. */
@@ -163,6 +164,12 @@ function alertText(u: UsageSummary): string {
         <p>{{ waiting(u) }}</p>
         <p v-if="u.failed > 0">
           {{ $t('printing.summary.failed', { n: u.failed }) }}
+        </p>
+        <p
+          v-if="u.unknown > 0"
+          :data-testid="`printing-summary-unknown-${u.usage}`"
+        >
+          {{ $t('printing.summary.unknown', { n: u.unknown }) }}
         </p>
         <p
           v-if="u.printers > 0 && u.unattended > 0"

@@ -12,6 +12,8 @@ export interface TipPeriod {
   period: Readonly<Ref<Period>>;
   /** The business days it covers, both included. */
   bounds: ComputedRef<DayBounds>;
+  /** The hub's business day, an ISO day: what the period counts back from. */
+  today: Readonly<Ref<string>>;
   /** Moves to `value` when it is one of `PERIODS`. */
   pick: (value: unknown) => void;
 }
@@ -26,5 +28,5 @@ export function usePeriod(): TipPeriod {
     period.value = value as Period;
     void day.read();
   }
-  return { period, bounds, pick };
+  return { period, bounds, today: day.today, pick };
 }

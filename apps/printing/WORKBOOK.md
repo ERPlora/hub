@@ -96,7 +96,7 @@ Cuatro pestañas abajo, las mismas que el menú: **Impresoras**, **Dispositivos*
 Aquí ves de un vistazo si el papel sale. Arriba, una tarjeta por función (Recibo, Cocina, Barra, Etiqueta) dice si
 tiene impresora y dispositivo, cuánto espera en cola y por qué impresora sale. Debajo están tus impresoras, con su
 conexión, su papel y su estado. Con «Añadir impresora» das de alta una por su dirección, o con «Buscar impresoras» la
-encuentras en la red; en cada fila, «Probar» saca una hoja de prueba.
+encuentras en la red; en cada fila, «Probar» saca una hoja de prueba y «Probar el cajón» abre el cajón conectado a ella.
 
 #### Detalle
 Menú **Impresión → Impresoras**. Título «Impresión» y la frase «Da de alta las impresoras del negocio,
@@ -106,7 +106,8 @@ di qué sale por cada una y comprueba que el papel sale.». Dos zonas, en este o
   esperando (un negocio nuevo no ve ninguna), con su nombre («Recibo», «Cocina», «Barra»,
   «Etiqueta»), su estado («Listo», «En cola, sin impresora», «Sin dispositivo», «Dispositivo apagado», «Sesión
   cerrada», «Con errores»), «En cola: N · el más
-  antiguo lleva 3 min» o «Nada en cola», los fallidos («Fallidos: N») y por qué impresora sale ahora:
+  antiguo lleva 3 min» o «Nada en cola», los fallidos («Fallidos: N»), los que nadie sabe si salieron
+  («Desconocidos: N»; la tarjeta sale aunque solo tenga esos) y por qué impresora sale ahora:
   «Imprime en: Caja.» (la elegida en los ajustes o, si no, la primera activa con esa función). Si
   tiene trabajos en cola que ningún dispositivo dado de alta puede sacar, sale «Sin dispositivo» con
   «Ningún dispositivo dado de alta lo imprime: dalo de alta en Dispositivos.». Si el dispositivo está dado de alta
@@ -118,13 +119,14 @@ di qué sale por cada una y comprueba que el papel sale.». Dos zonas, en este o
   función con trabajos esperando más de un minuto y sin ninguna impresora activa saca el aviso naranja
   «3 trabajos de impresión de Cocina llevan 3 min esperando. Ninguna impresora activa tiene esta
   función: añade una abajo o dale esta función a una de ellas.» («1 trabajo … lleva …» si es uno). Con
-  todo vacío: «Todo al día: no hay nada en cola.». Error de lectura: «No se pudo leer la cola de
-  impresión.» con «Reintentar».
+  todo vacío (también sin ninguno desconocido): «Todo al día: no hay nada en cola.». Error de lectura: «No se pudo
+  leer la cola de impresión.» con «Reintentar».
 - **Impresoras**: la tabla (o tarjetas en el móvil) con Nombre, Función, Conexión, Dirección, Papel,
   Estado y Activa. El estado es «Lista», «Esperando» (tiene trabajos que no salen desde hace más de un
   minuto), «Con errores» (el último intento falló: debajo, «Último error: …», dicho como en PRINTING-F19) o
   «Inactiva». Por fila:
-  «Editar», «Probar» y «Desactivar»/«Activar». Arriba, «Buscar impresoras» (PRINTING-F02) y «Añadir
+  «Editar», «Probar», «Probar el cajón» (no en la impresora del sistema, que no tiene cajón) y
+  «Desactivar»/«Activar»; «Probar» y «Probar el cajón», solo en una activa. Arriba, «Buscar impresoras» (PRINTING-F02) y «Añadir
   impresora». Vacía: «Todavía no hay
   impresoras. Añade la de tu caja con su dirección.». Una nota recuerda que el papel lo saca la app de
   ERPlora del dispositivo que está junto a la impresora; en un navegador añade «un navegador no llega a
@@ -133,15 +135,20 @@ di qué sale por cada una y comprueba que el papel sale.». Dos zonas, en este o
 La ventana **Nueva impresora / Editar impresora** tiene «Nombre», «Conexión» («Red», «USB», «Bluetooth»,
 «Impresora del sistema (A4)»), «Dirección IP o nombre» y «Puerto» (red; 9100 de fábrica), «MAC de
 Bluetooth» (Bluetooth), «Nombre de la cola USB» (USB), «Ancho de papel» (80 mm o 58 mm; no en la del
-sistema; debajo, «Se guarda con la impresora: la app de ERPlora imprime por ahora 32 caracteres por línea,
-sea cual sea el papel.»), «Función» y «Activa», con «Guardar» y «Cancelar».
+sistema; debajo, «Se guarda con la impresora: la app de ERPlora ajusta cada línea al papel (58 mm: 32 caracteres,
+80 mm: 48).»), «Corte automático» (no en la del sistema), «Función» y «Activa», con «Guardar» y «Cancelar». Al
+final, plegada, la sección «Avanzado» (no en la del sistema) con «Solo si el papel sale mal como imagen: imprime la
+prueba por letras y elige la línea que muestra bien el €.», el botón «Imprimir la prueba por letras» (al editar una
+impresora ya guardada; en una nueva, «Guarda la impresora para imprimir la prueba por letras.») y los campos del
+perfil de impresión: «Modo de impresión», «Orden gráfica», «Juego de caracteres» y «Tabla de caracteres» (vacía:
+ninguna). Un rechazo de uno de esos campos despliega la sección.
 
 La ventana **Buscar impresoras** lista lo que encuentra la app del dispositivo (nombre, conexión y
 dirección), cada una con «Añadir» o «Ya añadida», con «Buscar otra vez», «Añadir por su dirección» y
 «Cerrar»; mientras busca, «Buscando impresoras…».
 
 Quien no puede cambiar impresoras no ve «Buscar impresoras», «Añadir impresora», «Editar» ni
-«Desactivar»; quien no puede imprimir no ve «Probar».
+«Desactivar»; quien no puede imprimir no ve «Probar», «Probar el cajón» ni «Imprimir la prueba por letras».
 
 ### Dispositivos
 Aquí das de alta los dispositivos que sacan el papel: el que está junto a las impresoras, con la app de ERPlora
@@ -193,7 +200,9 @@ Función, Impresora, Estado («Pendiente», «Enviado», «Impreso», «Fallido�
 «Cancelado»), Intentos, Pedido el
 y Detalle («Último error: …», «El dispositivo no contestó», «Cancelado por Ana · Motivo: …», «Reenviado
 por Ana»); en tarjetas, cada dato lleva su nombre delante («Función Recibo», «Intentos 1»). Filtros por estado,
-función e impresora, y buscador por número de documento. Quien puede
+función e impresora (el de estado ofrece también «Desconocido: revisa el papel»), y buscador por número de
+documento. Si la lista tiene algún trabajo «Desconocido», un aviso encima dice «No se sabe si salió: mira la
+impresora y reinténtalo o cancélalo.». Quien puede
 gestionar la cola ve en cada fila «Reintentar» y «Cancelar» en un trabajo en cola, fallido, desconocido, o enviado y
 sin respuesta pasado su plazo; «Cancelar» abre una ventana con «Motivo (opcional)», «Sí, cancelar» y
 «Volver». Vacía: «No hay trabajos de impresión.». Error al cargar: el mensaje con «Reintentar».
@@ -258,7 +267,7 @@ cierra sin preguntar (BASE-F05).
 | PRINTING-F20 | Cuánto tiempo guarda el hub los trabajos de impresión | común | hecho |
 | PRINTING-F21 | Ver en Sistema quién imprime y dónde bajar la app de ERPlora | común | hecho |
 | PRINTING-F22 | Sacar el tique y abrir el cajón en la caja que cobra | común | hecho |
-| PRINTING-F23 | Probar el cajón de una impresora | común | parcial — falta el botón «Probar el cajón» en la fila de la impresora |
+| PRINTING-F23 | Probar el cajón de una impresora | común | hecho |
 
 ### PRINTING-F01 Ver cómo va la impresión
 Estado: hecho
@@ -300,7 +309,7 @@ Entra: la cola, las impresoras y los dispositivos del negocio.
 Sale: nada guardado. Lo que depende del reloj (cuánto lleva esperando, el aviso naranja, «Esperando»,
 «Dispositivo apagado» o «Sesión cerrada» en la tarjeta de la función y un enviado que no contestó a tiempo) se recalcula solo cada
 30 s, sin esperar a otro cambio ni recargar; «Todo al
-día» exige que no haya nada en cola, enviado sin confirmar ni fallido. Las pantallas se refrescan solas al encolarse, enviarse, imprimirse, fallar,
+día» exige que no haya nada en cola, enviado sin confirmar, fallido ni desconocido. Las pantallas se refrescan solas al encolarse, enviarse, imprimirse, fallar,
 reintentarse o cancelarse un trabajo. El paso del Inicio y las filas de la campana cambian solos, sin
 recargar, al encolarse, fallar o cancelarse un trabajo, al darse de alta, cambiarse o retirarse un
 dispositivo y al cambiar una impresora; las de «Revisa el papel», al quedar un trabajo «Desconocido» y al
@@ -363,7 +372,8 @@ Pasos:
    Toda impresora, también las que ya estaban dadas de alta, imprime de fábrica el papel como una imagen (gráfico
    con Raster, CP858, la tabla 19 y corte): salen todas las letras y no hay que elegir modo ni juego de caracteres.
    El modo texto, con su juego de caracteres y su tabla, queda como opción avanzada para una impresora que no
-   imprime bien las imágenes. Si se elige otro juego de caracteres sin decir la tabla, se pone la genérica de ese
+   imprime bien las imágenes: en la ventana de la impresora, el «Corte automático» está a la vista y lo demás va
+   plegado en «Avanzado». Si se elige otro juego de caracteres sin decir la tabla, se pone la genérica de ese
    juego: CP437 → 0, CP850 → 2, CP852 → 18, CP858 → 19, CP1252 → 16 y UTF-8 → ninguna. La tabla se puede cambiar,
    porque cada firmware numera las suyas a su manera. El perfil se cambia como el resto de la impresora, también
    pidiéndoselo al asistente («pon la impresora de cocina en modo texto»); al cambiarlo, lo que no se dice se queda
@@ -419,8 +429,9 @@ Pasos:
    bien hace falta el modo texto, y su juego de caracteres se elige mirando el papel, sin saber de tablas: la prueba
    por letras saca, en vez de la hoja de prueba, una línea por cada juego posible (de la A a la E) con el «€» y las
    tildes. «¿Qué línea muestra bien el €?»: la que se elige deja la impresora en texto con el juego y la tabla de esa
-   línea; «Ninguna» la deja en imagen. Hoy la piden el asistente y la API; la sección «Avanzado» de la ventana de la
-   impresora, que la ofrecerá, todavía no está.
+   línea («La impresora imprime en texto con la línea B.»); «Ninguna» la deja en imagen. Se pide con «Editar» en la fila
+   de la impresora, «Avanzado» e «Imprimir la prueba por letras» («Prueba por letras enviada a la cola de Caja: mira el
+   papel.»), o pidiéndosela al asistente.
 Entra: la impresora y, para la prueba por letras, que se pide así.
 Sale: un trabajo «Hoja de prueba» para esa impresora (avisa: `printing.job.queued`).
 Si falla: una impresora inactiva no se prueba: «Esa impresora está inactiva: actívala para probarla.».
@@ -429,7 +440,8 @@ no contesta. Comprueba que está encendida y conectada.») y, tras 5 intentos, q
 Si la impresora se corta a mitad de la hoja, queda «Desconocido» y no se vuelve a mandar sola: se decide en
 **Impresión → Cola**.
 La impresora del sistema no tiene prueba por letras: «La impresora del sistema imprime páginas A4 desde el ordenador:
-no tiene juego de caracteres que elegir.».
+no tiene juego de caracteres que elegir.». Si la prueba por letras no se encola, la ventana lo dice junto al botón:
+«No se pudo imprimir la prueba por letras.» con el motivo.
 Implicados: PRINTING-F03, PRINTING-F18, PRINTING-F23
 
 ### PRINTING-F06 Elegir cómo imprime el negocio
@@ -591,8 +603,9 @@ Estado: hecho
 Actor: propietario, administrador
 Pantalla: Cola
 Pasos:
-1. En **Impresión → Cola**, busca el trabajo «Fallido», el «Desconocido: revisa el papel», el «Enviado» que no
-   contestó («El dispositivo no contestó») o el que sigue «Pendiente».
+1. En **Impresión → Cola**, busca el trabajo «Fallido», el «Desconocido: revisa el papel» (el filtro de estado los
+   separa, y mientras hay uno en la lista un aviso encima dice qué hacer con él), el «Enviado» que no contestó («El
+   dispositivo no contestó») o el que sigue «Pendiente».
 2. Un trabajo «Desconocido» es uno que nadie sabe si salió: la impresora se cortó con parte del papel ya enviado, o el
    dispositivo que lo tenía no contestó en su plazo. No se vuelve a mandar solo, para que no salga dos veces: mira la
    impresora y decide. Si salió entero, «Cancelar»; si no salió, o salió cortado, «Reintentar». Si el dispositivo
@@ -840,8 +853,7 @@ Implicados: PRINTING-F04, PRINTING-F06, PRINTING-F07, PRINTING-F08, PRINTING-F09
 PRINTING-F18
 
 ### PRINTING-F23 Probar el cajón de una impresora
-Estado: parcial — la prueba ya la piden el asistente y la API; falta el botón «Probar el cajón» en la fila de la
-impresora (`UI-REQUESTS.md`)
+Estado: hecho
 Actor: administrador, responsable, empleado
 Pantalla: Impresoras, Asistente
 Pasos:
@@ -851,14 +863,14 @@ Pasos:
 3. El dispositivo que imprime para esa impresora, con la app de ERPlora abierta, abre el cajón sin imprimir nada. En
    la cola, el trabajo queda «Impreso».
 4. Es una prueba del equipo, no un movimiento de caja: no lleva importe, no pide la caja abierta y no deja nada en la
-   sesión de Caja. Solo sale cuando alguien la pide: ni la hoja de prueba (PRINTING-F05) ni nada automático abren el
-   cajón así. Abrir el cajón sin venta sigue fuera, en Caja y en el TPV.
+   sesión de Caja. Solo sale cuando alguien la pide: ni la hoja de prueba ni nada automático abren el cajón
+   así. Abrir el cajón sin venta sigue fuera, en Caja y en el TPV.
 Entra: la impresora.
 Sale: un trabajo «Abrir el cajón» para esa impresora (avisa: `printing.job.queued`).
 Si falla: una impresora inactiva no se prueba: «Esa impresora está inactiva: actívala para probarla.»; la impresora
 del sistema no tiene cajón: «La impresora del sistema no tiene cajón: el cajón va conectado a una impresora de
 tiques.». Si el cajón no se abre, el dispositivo lo dice («El cajón no se ha abierto: comprueba que «Caja» está
-encendida y conectada.») y el trabajo vuelve a la cola con su error, como en PRINTING-F13.
+encendida y conectada.») y el trabajo vuelve a la cola con su error, como cuando se abre al cobrar.
 Implicados: PRINTING-F05, PRINTING-F13, PRINTING-F16, PRINTING-F18
 
 ## Servicios: lo que entra y lo que sale
@@ -1247,18 +1259,6 @@ Tests: `tests/test_queries_health.py` y `tests/test_integration_home_health.py`.
   app del dispositivo barre también la red de cada dirección privada suya (su wifi o su cable), no solo la de su
   ruta hacia internet (`discovery.rs` de `ERPlora/app`, app#19); falta probarlo en la tablet con una impresora de
   verdad en una red así. Lo del Hub está («Buscar impresoras», sus avisos y el alta por la dirección, PRINTING-F03).
-- **Lo que falta en las pantallas del estado «Desconocido» y de la prueba del cajón** (PRINTING-F01, F14, F23;
-  `UI-REQUESTS.md`, «Desconocido y prueba del cajón»): la cola ya pinta «Desconocido: revisa el papel» con
-  «Reintentar» y «Cancelar», y la campana avisa, pero el filtro de estado de **Impresión → Cola** aún no ofrece
-  «Desconocido», la tarjeta de cada función de **Impresión → Impresoras** aún no cuenta los desconocidos (y dice
-  «Todo al día» con uno), y la fila de la impresora aún no tiene «Probar el cajón».
-- **La prueba por letras en la ventana de la impresora** (PRINTING-F05; `UI-REQUESTS.md`, «Ventana de la impresora»):
-  la prueba y su lista de candidatos ya están (`printing.printer.test` con `encoding_probe`), pero la ventana aún no
-  tiene la sección «Avanzado» que la ofrece.
-- **El perfil de impresión en la ventana de la impresora** (PRINTING-F03): el perfil se guarda, viaja con cada
-  trabajo y se cambia por la API o con el asistente, pero «Nueva impresora» y «Editar impresora» aún no lo enseñan,
-  y su nota bajo «Ancho de papel» sigue diciendo que la app imprime 32 caracteres por línea, que solo es cierto en
-  una versión de la app anterior al perfil (`UI-REQUESTS.md`, «Ventana de la impresora»).
 - **El icono de Impresión**: `ion:print-outline` no está registrado en `@erplora/ui`; lo sustituye
   `lucide:receipt` (`UI-REQUESTS.md`, «Iconos»).
 

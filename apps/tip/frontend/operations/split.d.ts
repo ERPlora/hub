@@ -1,5 +1,20 @@
-// Types of apps/tip/schemas/split.py for the SDK: the rules of the split and the preview of a day. Money in cents;
-// points and percentages travel as decimal text («0.50»).
+// Types of apps/tip/schemas/split.py for the SDK: the cash tips declared at a working day, the rules of the split and
+// the preview of a day. Money in cents; points and percentages travel as decimal text («0.50»).
+
+export interface DeclarationIn {
+  amount: number;
+}
+
+export interface DeclarationOut {
+  id: string;
+  member_id: string;
+  member_name: string;
+  shift_id: string;
+  day: string;
+  amount: number;
+  created_at: string;
+  updated_at: string;
+}
 
 export type SplitBy = 'hours' | 'equal';
 export type TipOutBase = 'sales' | 'tips';
@@ -99,6 +114,7 @@ export interface PreviewOut {
 
 declare module '@erplora/ui/sdk' {
   interface Operations {
+    'tip.declaration.add': { input: DeclarationIn; output: DeclarationOut };
     'tip.policy.get': { input: Record<string, never>; output: PolicyOut };
     'tip.policy.preview': { input: PreviewIn; output: PreviewOut };
     'tip.rule.create': { input: RuleIn; output: RuleOut };

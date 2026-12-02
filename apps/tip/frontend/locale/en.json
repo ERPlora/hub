@@ -143,7 +143,8 @@
       "by": {
         "label": "View",
         "person": "By person",
-        "shift": "By shift"
+        "shift": "By shift",
+        "due": "To pay"
       },
       "columns": {
         "person": "Person",
@@ -168,7 +169,26 @@
         "one": "line",
         "many": "lines"
       },
-      "export": "Export"
+      "export": "Export",
+      "due": {
+        "pending": "Pending payout",
+        "columns": {
+          "paid": "Paid",
+          "pending": "Pending"
+        },
+        "empty": "No tips to pay.",
+        "emptyMessage": "What the team is owed in tips adds up here: each one's own tips while there is no split, and what each approved day left them."
+      }
+    },
+    "declare": {
+      "title": "Declare shift tips",
+      "amount": "Cash tips received in hand",
+      "hint": "Only those that did not go through the till. Declaring again replaces what you declared in this working day.",
+      "save": "Declare",
+      "cancel": "Cancel",
+      "failed": "The shift tips could not be declared.",
+      "done": "Shift tips declared.",
+      "amountInvalid": "Write what you received in hand as an amount of zero or more."
     },
     "mine": {
       "today": "Today",
@@ -177,7 +197,10 @@
       "loadError": "Your tips could not be loaded.",
       "retry": "Retry",
       "empty": "You have no tips this week yet.",
-      "emptyMessage": "The tips of the checks you serve show up here as soon as they are charged."
+      "emptyMessage": "The tips of the checks you serve show up here as soon as they are charged.",
+      "payouts": "Payouts",
+      "paid": "Paid",
+      "pending": "Pending"
     },
     "split": {
       "views": {
