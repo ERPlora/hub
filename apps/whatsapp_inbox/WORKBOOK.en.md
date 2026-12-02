@@ -419,7 +419,7 @@ If it fails: the reason with **Retry**.
 Involved: the bell in the top bar, the installed app's notifications, BASE-F119
 
 ### WHATSAPP_INBOX-F10 Erase the data of a number with no card
-<!-- from WORKBOOK.md sha256:abe82f87bcd5 -->
+<!-- from WORKBOOK.md sha256:f66332db2d6a -->
 Status: done
 Actor: owner, administrator
 Screen: Inbox
@@ -435,8 +435,8 @@ the app carries the number, the name or what was said, so the internal history k
 saving, the Hub asks erplora.com to forget that number and its messages (attachments included, which live there);
 until it confirms, the number is kept apart only to ask for it.
 If it fails: "Could not erase the data of this number" (or the reason). If erplora.com does not confirm, it is asked
-again, always for the business that erased it: on pressing it again (from whichever business) and every 5 minutes;
-pressing it twice erases nothing more.
+again, always for the business that erased it: on pressing it again (from whichever business) and by itself, every 5 minutes while it does not
+confirm it; pressing it twice erases nothing more.
 Involved: erplora.com
 
 ### WHATSAPP_INBOX-F11 Erase a customer's data from their card
@@ -874,7 +874,7 @@ If it fails: it never overwrites a Hub template still on its way to Meta nor bri
 Involved: erplora.com, WhatsApp Manager
 
 ### WHATSAPP_INBOX-F29 Create a template and send it for review
-<!-- from WORKBOOK.md sha256:ace7dec5f369 -->
+<!-- from WORKBOOK.md sha256:60eed9269d30 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings, Template (sheet)
@@ -910,7 +910,7 @@ accepted: The header's file is no longer in the business's files: choose it agai
 accept it or asks to wait, the list says "Not accepted: …" with Meta's reason ("Meta did not answer. Try again in a
 few minutes." when Meta does not answer: it never blames ERPlora) and it is corrected with **Edit** or repeated with
 **Send to Meta again**. If erplora.com does not answer, the list says so and **Send to Meta again** hands it over
-again with the same key (also by itself, every 5 minutes): it is never registered twice. With the month spent it can
+again with the same key (also by itself, a few minutes later, while erplora.com does not answer): it is never registered twice. With the month spent it can
 be created all the same.
 Involved: erplora.com, Meta
 

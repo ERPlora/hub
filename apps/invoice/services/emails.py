@@ -3,7 +3,6 @@ printed and the mail server is asked after the COMMIT, in a thread of the proces
 ended is kept in another short one. A mail server takes no key of ours, so one it may have taken is never sent again on
 its own."""
 
-import datetime as dt
 from uuid import UUID
 
 from django.utils import translation
@@ -16,8 +15,11 @@ from live.outbox import record_event
 from apps.invoice import events
 from apps.invoice.models import InvoiceEmail
 from apps.invoice.queries.emails import (
+    DELIVER,
     NO_REPLY,
+    QUEUED_AT_MOST,
     REASONS,
+    SENDING_AT_MOST,
     UNAVAILABLE,
     email_row,
     message_of,
@@ -42,12 +44,6 @@ from apps.invoice.services.writes import _now, actor
 from base import business_mail, outbound, throttle
 from base.operations import is_demo_hub
 
-#: Only the system context (``*``) holds it: no role declares it.
-DELIVER = "invoice.deliver_email"
-#: How long one may wait for its delivery before the worker hands it over again.
-QUEUED_AT_MOST = dt.timedelta(minutes=2)
-#: How long one may be on its way before it is told as not confirmed; past what printing and the mail server take.
-SENDING_AT_MOST = dt.timedelta(minutes=10)
 #: How many one pass of the worker takes per business.
 RESUME_BATCH = 50
 #: Every business shares the platform's mailbox and its hourly quota: one may not use it up for the rest.

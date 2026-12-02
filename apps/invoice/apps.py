@@ -83,13 +83,15 @@ class InvoiceConfig(LiveAppConfig):
         "hub_employee": ["invoice.view_invoice", "invoice.add_invoice", "invoice.view_quote", "invoice.add_quote"],
         "hub_accountant": ["invoice.view_invoice", "invoice.view_all_invoices"],
     }
-    # The worker hands over again the emails nobody took, and tells the ones that stopped half-way (cron in UTC).
+    # The worker hands over again the emails nobody took, and tells the ones that stopped half-way (cron in UTC), only
+    # when one is left stuck (its ``pending``).
     scheduled_tasks = [
         {
             "name": "resume_emails",
             "operation": "invoice.email.resume",
             "cron": "*/5 * * * *",
             "catch_up": "collapse",
+            "pending": "invoice.email.next_resume",
         }
     ]
     # Positional (id, label, icon, path): scripts/app-icons.mjs reads every line starting with

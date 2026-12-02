@@ -146,6 +146,7 @@ def test_every_operation_is_described_for_the_assistant():
         "invoice.email.claim",
         "invoice.email.record",
         "invoice.email.resume",
+        "invoice.email.next_resume",
         "invoice.email.forget_customer",
         "invoice.invoice.line_defaults",
         "invoice.invoice.create",

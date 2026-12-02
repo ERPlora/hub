@@ -10,11 +10,11 @@ from apps.customer.models import Customer
 from apps.customer.services.writes import lock_customers
 from apps.whatsapp_inbox import events
 from apps.whatsapp_inbox.models.conversations import Conversation
-from apps.whatsapp_inbox.queries.reads import live_conversations
+from apps.whatsapp_inbox.queries.reads import RECEIVE, live_conversations
 from apps.whatsapp_inbox.schemas.customer_reactions import CustomerEventIn, MergedEventIn, ReactionOut
 
 from .erasing import _erase
-from .writes import RECEIVE, _link_by_phone, _locked_cards_of, _only_card_of, _save
+from .writes import _link_by_phone, _locked_cards_of, _only_card_of, _save
 
 
 @operation(

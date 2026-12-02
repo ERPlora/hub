@@ -193,15 +193,16 @@ class CashRegisterConfig(LiveAppConfig):
             options={"valueFormat": "currency"},
         ),
     ]
-    # The daily auto-close (CASH_REGISTER-F10): the worker runs it on every hub as the system
-    # (cron in UTC; the operation reads the business's own cut-off hour). Opening a session applies it
-    # too, so a forgotten shift never blocks the next one meanwhile.
+    # The daily auto-close (CASH_REGISTER-F10): the worker runs it as the system at the cut-off of the open session
+    # (its ``pending``, read in the business's own hour), and never while nothing can close. Opening a session
+    # applies it too, so a forgotten shift never blocks the next one meanwhile.
     scheduled_tasks = [
         {
             "name": "auto_close_sessions",
             "operation": "cash_register.session.auto_close",
             "cron": "*/5 * * * *",
             "catch_up": "collapse",
+            "pending": "cash_register.session.next_auto_close",
         }
     ]
 

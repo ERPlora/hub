@@ -13,6 +13,7 @@ from live.outbox import record_event
 from apps.whatsapp_inbox import clock, events, samples
 from apps.whatsapp_inbox.models.templates import Template, TemplateSample, hub_writes
 from apps.whatsapp_inbox.queries.channel import channel, send_blocked
+from apps.whatsapp_inbox.queries.scheduled_pending import TEMPLATE_ON_ITS_WAY
 from apps.whatsapp_inbox.queries.templates import TEMPLATE_GONE, live_templates, template_out, templates_of
 from apps.whatsapp_inbox.schemas.templates import (
     TemplateCreateIn,
@@ -23,7 +24,7 @@ from apps.whatsapp_inbox.schemas.templates import (
 )
 
 from .sending import _blocked_error
-from .template_handover import _TEMPLATE_ON_ITS_WAY, _apply, remove_template, submit_template
+from .template_handover import _apply, remove_template, submit_template
 from .writes import _after_commit
 
 TEMPLATE_EXISTS = _("There is already a template “%(name)s” in that language.")
@@ -228,7 +229,7 @@ def retry_template(ctx: OperationContext, data: TemplateRefIn) -> dict:
     if row.submit_state == Template.SubmitState.FAILED:
         # Refused: the same key would get the same answer; a transient refusal goes again as a new save.
         _queue(ctx, row, uuid7(), events.TEMPLATE_UPDATED)
-    elif row.submit_state in _TEMPLATE_ON_ITS_WAY:
+    elif row.submit_state in TEMPLATE_ON_ITS_WAY:
         _queue(ctx, row, row.submit_key, events.TEMPLATE_UPDATED)
     else:
         raise Conflict(str(TEMPLATE_NOT_RETRYABLE), code="whatsapp_inbox.not_retryable")

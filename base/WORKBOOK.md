@@ -4751,8 +4751,10 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `queries.due_work.next_due`). La app no avisa a nadie más: la operación que deja trabajo graba su evento, su aviso
   tras el COMMIT trae la visita y el refresco lo ve. `base.E022` rechaza al arrancar un `pending` que no es una
   consulta de la misma app, sin entrada y con `at`. Una tarea sin `pending` sigue su cron. Hoy son por demanda las
-  tres de cada minuto de Automatizaciones. La versión anterior no corre una fila sin `next_run`: si se vuelve a ella,
-  bajar `base` a la migración 0040 da la hora actual a todas. Tests: `base/tests/test_scheduler_pending.py` y
+  tres de cada minuto de Automatizaciones y las de cada 5 minutos de Caja (el cierre automático), del correo de las
+  facturas y de la bandeja de WhatsApp; la respuesta de su `pending` es `base.schemas.scheduler.PendingOut`. La
+  versión anterior no corre una fila sin `next_run`: si se vuelve a ella, bajar `base` a la migración 0040 da la hora
+  actual a todas. Tests: `base/tests/test_scheduler_pending.py` y
   `base/tests/test_hub_visits_on_demand.py`.
 - Lo que una reacción o una tarea programada deja para después del COMMIT y espera a la red va por
   `base.outbound.after_commit(fn, *args)`: `THREADS` (4) hilos del

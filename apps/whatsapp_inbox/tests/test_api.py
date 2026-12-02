@@ -109,6 +109,7 @@ SYSTEM_ONLY = {
     "whatsapp_inbox.conversation.claim_erasure",
     "whatsapp_inbox.conversation.record_erasure",
     "whatsapp_inbox.delivery.resume",
+    "whatsapp_inbox.delivery.next_resume",
     "whatsapp_inbox.template.claim_submit",
     "whatsapp_inbox.template.record_submit",
     "whatsapp_inbox.template.claim_delete",

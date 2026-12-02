@@ -9,7 +9,8 @@ from live.context import OperationContext
 from live.operations import operation
 
 from apps.flow.models import FlowRun
-from apps.flow.schemas.fields import DueIn, PendingOut
+from apps.flow.schemas.fields import DueIn
+from base.schemas.scheduler import PendingOut
 
 from .flows import scheduled_flows
 from .reads import SYSTEM
