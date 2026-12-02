@@ -279,13 +279,18 @@ test('who waits, the month spent and a number to reconnect are said, and go by t
   await panel(page).locator('[data-testid=whatsapp-inbox-detail-close]').click();
 
   // F09: «Waiting for a reply» keeps whom the bell counts: also the conversation read but not answered yet.
+  // The answered one goes first: until the filtered page arrives, the rows before it are still on screen.
   await filterInbox(page, 'awaiting_reply', 'Yes');
+  await expect(rowOf(page, answered)).toHaveCount(0);
   await expect(rowOf(page, waiting)).toBeVisible();
   await expect(rowOf(page, opened)).toBeVisible();
-  await expect(rowOf(page, answered)).toHaveCount(0);
   await flowShots(page, 'WHATSAPP_INBOX-F09', async (p) => {
     await expect(rowOf(p, opened)).toBeVisible();
   });
+  // «With unread» is another question: the conversation read but not answered yet is not there.
+  await filterInbox(page, 'unread', 'With unread');
+  await expect(rowOf(page, opened)).toHaveCount(0);
+  await expect(rowOf(page, waiting)).toBeVisible();
 
   // F13: the month spent is said above the list and in Settings; what customers write still arrives.
   pushChannel({ status: 'connected', monthly_limit: 150, monthly_usage: 150 });
