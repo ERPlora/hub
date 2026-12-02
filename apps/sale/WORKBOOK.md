@@ -841,7 +841,8 @@ Pasos:
    título («Mesa 4»); sin cuenta aún, Mesas abre una con ese título y el TPV la pone en pantalla. Una
    cuenta a la que se quitó la mesa se vuelve a sentar igual. Las Ocupadas y Bloqueadas no se pueden
    tocar (su título dice por qué).
-3. La cabecera de la cuenta enseña su mesa («Mesa 4») y el botón se pinta en color.
+3. La cabecera de la cuenta enseña su mesa («Mesa 4») y el botón se pinta en color. La cuenta que abrió el
+   pedido que un cliente mandó desde su móvil lleva además «Pedido online».
 4. «Quitar de la mesa», en la misma ventana, suelta la mesa sin cobrar: la mesa queda libre y la cuenta
    sigue abierta en **Cuentas abiertas**.
 Entra: las mesas, su estado y la mesa de la cuenta, de Mesas (`table.table.list`,
@@ -851,7 +852,7 @@ Sale: nada propio; Mesas sienta (`table.session.open` con la cuenta, `.restore`)
 Si falla: el rechazo de Mesas dentro de la ventana, con sus palabras («Otro dispositivo acaba de ocupar
 esa mesa…», «Esa cuenta ya está en la mesa N.»…). Sin Mesas activa, o sin permiso de ver sus mesas y
 sentar, no hay botón ni se pregunta nada a Mesas.
-Implicados: TABLE-F10, TABLE-F12, TABLE-F13, TABLE-F24, TABLE-F33
+Implicados: TABLE-F10, TABLE-F12, TABLE-F13, TABLE-F24, TABLE-F33, ONLINE_ORDER-F08
 
 ### SALE-F20 Enviar la comanda a cocina y anular una línea enviada
 Estado: hecho
@@ -1629,7 +1630,7 @@ atribuyeron. Una que no ve no existe para ella (404 `sale.sale_not_found`).
 | Lo que cobraría una cuenta, o unas líneas, sin cobrar nada (total, base, IVA, descuentos, desglose y líneas) | ver ventas | F01, F21, F22 | `sale.checkout.preview` |
 | Los pasos que añaden al cobro las apps encendidas, los que ve quien cobra y en su orden: de qué app es cada uno y qué parte suya lo pinta; sin ninguno, el cobro no acepta nada añadido | cobrar | F39 | `sale.checkout.steps` |
 | Las cuentas abiertas (o de otro estado), con búsqueda por título y páginas | ver ventas | F17 | `sale.order.list` |
-| Una cuenta con sus líneas sin cobrar | ver ventas | F17, F19, F40 | `sale.order.get` |
+| Una cuenta con sus líneas sin cobrar y su origen (el TPV, una venta de mostrador o un pedido online) | ver ventas | F17, F19, F40 | `sale.order.get` |
 | Los medios de pago activos, con los que permite hoy el negocio | ver medios de pago | F02, F03 | `sale.payment_method.list` |
 | Los ajustes del TPV (para editarlos) | ajustes | F34 | `sale.settings.get` |
 | Los ajustes que el TPV necesita para vender | ver ventas | F01–F05 | `sale.pos_settings.get` |
@@ -1655,7 +1656,7 @@ secciones, las notas rápidas y lo devolvible se pueden seguir en vivo.
 | Emite ahora los documentos fiscales de una venta que esperan («Emitir ahora»): su tique o factura y las rectificativas de su anulación y de sus devoluciones | cobrar (y el permiso de Facturación de cada documento) | F29 | `sale.sale.issue_documents` |
 | Vuelve a imprimir el tique o la factura de una venta, con «DUPLICADO», por la impresora de tiques; si ninguna lo recibe (o su documento fiscal está pendiente, o no se puede leer su QR), falla y dice por qué, y la pantalla lo imprime en el dispositivo | ver ventas | F29 | `sale.sale.print` |
 | Devuelve dinero de una venta por cobro, y las líneas que vuelven (las pagadas con bono devuelven su sesión); con su rectificativa en la misma devolución | devolver | F31, F32 | `sale.sale.refund` |
-| Abre una cuenta, con o sin líneas (artículos, servicios —a su precio reservado o al de la profesional— o precio libre); la de una cita que ya tiene una abierta devuelve esa (`already`) | montar la cuenta | F01, F17, F26, F38 | `sale.order.open` |
+| Abre una cuenta, con o sin líneas (artículos, servicios —a su precio reservado o al de la profesional— o precio libre) y con su origen (el TPV, o un pedido online que la abre); la de una cita que ya tiene una abierta devuelve esa (`already`) | montar la cuenta | F01, F17, F19, F26, F38 | `sale.order.open` |
 | Añade un artículo del catálogo a una cuenta | montar la cuenta | F01, F10, F11, F40 | `sale.order.add_line` |
 | Añade un servicio de Servicios a una cuenta | montar la cuenta | F38 | `sale.order.add_service_line` |
 | Añade un menú de Menús y combos a una cuenta, con lo elegido en cada plato; Menús comprueba la elección y pone el precio | montar la cuenta | F12, F40, F42 | `sale.order.add_combo_line` |
@@ -1767,6 +1768,7 @@ secciones, las notas rápidas y lo devolvible se pueden seguir en vivo.
 | Caja | No reacciona a avisos: lee las ventas, anulaciones y devoluciones de cada turno (la requiere); Ventas le pregunta si la caja está abierta | `Sale`, `Refund`, `sale.order.list` |
 | Citas | Marca cobrada la cita de una venta y lo deshace al anularla; abre la cuenta de una cita (`sale.order.open`) y la lleva al TPV por su dirección | `sale.sale.created_from_appointment`, `sale.sale.voided` |
 | Mesas | Abre, retitula, divide y junta las cuentas de sus mesas y anula la vacía de una mesa que se cierra, por las operaciones de Ventas con la sesión de quien está en la sala; lee el estado de cada cuenta | `sale.order.open`, `.set_label`, `.split`, `.merge`, `.void` |
+| Pedidos online | Pone en la cuenta de una mesa lo que el cliente pide desde su móvil y lo manda a cocina para comer en el local; la cuenta que abre su pedido, por Mesas, lleva el origen «Pedido online» (ONLINE_ORDER-F05, ONLINE_ORDER-F08) | `sale.order.add_line`, `.add_combo_line`, `.fire` |
 | Cocina | Abre la comanda de cada ronda enviada y la pone al día cuando la cuenta se cobra entera, se anula o se anula una de sus líneas (KITCHEN-F05, KITCHEN-F27 a KITCHEN-F29) | `sale.order.fired`, `sale.order.completed`, `sale.order.voided`, `sale.order.line_voided` |
 
 ### Quién puede qué
@@ -1970,6 +1972,10 @@ es una línea.
   403 sin `sale.sell_open_price`) manda sobre el precio propio de la profesional (asignación activa con
   `custom_price`, `service.assignment.list`), que manda sobre el del servicio; solo en servicios de
   precio fijo, porque los demás se teclean. La duración propia no entra en la venta.
+- **El origen de la cuenta** (`Order.source`) dice cómo se abrió y no cambia después: `pos` (el TPV, Mesas o
+  Citas), `counter` (el cobro directo de mostrador, que la abre y la cierra en el mismo paso) u `online` (un pedido
+  del cliente desde su móvil, que Pedidos online abre por `table.session.open`). `sale.order.open` acepta `pos` u
+  `online`; `counter` solo lo pone el cobro de mostrador.
 - **Una cuenta abierta por cita**: restricción única parcial `sale_order_one_open_per_appointment`
   (`appointment_id` con `status = open` y `source = pos`); `sale.order.open` devuelve la abierta
   (`already`), también con dos a la vez (la segunda espera al índice y la lee); `set_appointment` sobre

@@ -194,6 +194,9 @@ class SessionOpenIn(In):
         "already showing the table Reserved.",
         json_schema_extra=A_RESERVATION,
     )
+    source: Literal["pos", "online"] = Field(
+        "pos", description="Where a new check comes from: pos, the till; online, a customer's order from their phone."
+    )
 
     @model_validator(mode="after")
     def _said(self):

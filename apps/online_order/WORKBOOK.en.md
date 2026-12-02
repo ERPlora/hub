@@ -126,7 +126,7 @@ it arrives.
 "Reconnecting…" while the live connection recovers (what is painted stays).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:92b711541c5c -->
+<!-- from WORKBOOK.md sha256:72e7b51b6add -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -137,7 +137,7 @@ it arrives.
 | ONLINE_ORDER-F05 | Accept or reject a table's first order | done |
 | ONLINE_ORDER-F06 | The customer sees whether their order was accepted | not done |
 | ONLINE_ORDER-F07 | Set up ordering from the table | not done |
-| ONLINE_ORDER-F08 | The check says the order is online | not done |
+| ONLINE_ORDER-F08 | The check says the order is online | done |
 
 ### ONLINE_ORDER-F01 Generate or regenerate a table's QR
 <!-- from WORKBOOK.md sha256:8ca4c9e30385 -->
@@ -276,17 +276,21 @@ If it fails: without the business's opening hours, the settings warn that no ord
 Involved: SCHEDULE-F02
 
 ### ONLINE_ORDER-F08 The check says the order is online
-<!-- from WORKBOOK.md sha256:c90248f64d65 -->
-Status: not done — the origin and the channel on the Sales check are missing
+<!-- from WORKBOOK.md sha256:65202fb1143b -->
+Status: done
 Actor: waiter or kitchen
-Screen: none of its own (it shows on the Sales check and on the Kitchen ticket)
+Screen: none of its own (it shows on the POS check and on the Kitchen ticket)
 Steps:
-1. A check opened by an order from the table carries the origin «Online order».
-2. Its ticket comes out in the kitchen as an order to eat on the premises.
+1. The check an order from the table opens, when it is accepted (ONLINE_ORDER-F05), carries the origin «Online order»:
+   the POS shows it in the check's heading, next to its table (SALE-F19).
+2. A check already open at the POS keeps its origin: the order goes into it all the same. The origin says how the
+   check was opened, not where each round came from.
+3. Its ticket comes out in the kitchen as an order to eat on the premises («Dine in»), also the one of an order that
+   goes into a check already open.
 In: the customer's order.
-Out: the Sales check with its origin and its channel.
+Out: the Sales check with its origin and the ticket with its type.
 If it fails: does not apply; the order itself sets it.
-Involved: SALE-F19, KITCHEN-F05
+Involved: ONLINE_ORDER-F05, SALE-F19, KITCHEN-F05
 
 ## Services: what comes in and what goes out
 <!-- from WORKBOOK.md sha256:573fa44af031 -->

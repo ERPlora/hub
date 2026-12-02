@@ -72,6 +72,7 @@
       "customerRequiredShort": "Falta el cliente",
       "customerRequiredCharge": "Este negocio exige un cliente en cada venta. Elige uno para seguir con el cobro.",
       "noCheckContext": "Cuenta sin mesa ni cliente",
+      "onlineOrder": "Pedido online",
       "cartLabel": "Cuenta",
       "cartEmptyTouch": "Toca un producto para añadirlo.",
       "checkGone": "Esa cuenta se ha cerrado en otro dispositivo: la pantalla empieza una nueva.",

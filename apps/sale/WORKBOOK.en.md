@@ -866,7 +866,7 @@ it tells them so.
 Involved: TABLE-F20, TABLE-F21, BASE-F84, BASE-F100
 
 ### SALE-F19 Open a table's check and leave it on the table
-<!-- from WORKBOOK.md sha256:a6d82c6f1f1a -->
+<!-- from WORKBOOK.md sha256:6c55f84a4c61 -->
 Status: done (without asking for the number of guests in the POS: see "What stays out")
 Vertical: restaurant
 Actor: employee, manager
@@ -883,7 +883,8 @@ Steps:
    ("Table 4"); with no check yet, Tables opens one with that title and the POS puts it on screen. A
    check whose table was taken off sits again the same way. The Occupied and Blocked ones cannot be
    tapped (their title says why).
-3. The check's header shows its table ("Table 4") and the button is painted in colour.
+3. The check's header shows its table ("Table 4") and the button is painted in colour. The check that the order a
+   customer sent from their phone opened also carries "Online order".
 4. "Remove from table", in the same window, releases the table without charging: the table is left free
    and the check stays open in **Open checks**.
 In: the tables, their state and the check's table, from Tables (`table.table.list`,
@@ -893,7 +894,7 @@ Out: nothing of its own; Tables seats (`table.session.open` with the check, `.re
 If it fails: Tables' refusal inside the window, in its words ("Another device has just taken that
 table…", "That check is already at table N."…). Without Tables active, or without the permission to see
 its tables and seat, there is no button and Tables is not asked anything.
-Involved: TABLE-F10, TABLE-F12, TABLE-F13, TABLE-F24, TABLE-F33
+Involved: TABLE-F10, TABLE-F12, TABLE-F13, TABLE-F24, TABLE-F33, ONLINE_ORDER-F08
 
 ### SALE-F20 Send the order to the kitchen and void a sent line
 <!-- from WORKBOOK.md sha256:56f377deadb6 -->
@@ -1687,7 +1688,7 @@ and refunding) only reaches the sales the person sees: without "See all sales", 
 the ones attributed to them. One they do not see does not exist for them (404 `sale.sale_not_found`).
 
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:a82dbcf5d08c -->
+<!-- from WORKBOOK.md sha256:46f284785966 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -1702,7 +1703,7 @@ the ones attributed to them. One they do not see does not exist for them (404 `s
 | What a check, or some lines, would charge, without charging anything (total, base, VAT, discounts, breakdown and lines) | see sales | F01, F21, F22 | `sale.checkout.preview` |
 | The steps the apps turned on add to the charge, those whoever charges sees and in their order: which app each one is of and which part of it paints it; with none, the charge takes nothing added | charge | F39 | `sale.checkout.steps` |
 | The open checks (or of another state), with search by title and pages | see sales | F17 | `sale.order.list` |
-| A check with its uncharged lines | see sales | F17, F19, F40 | `sale.order.get` |
+| A check with its uncharged lines and its origin (the POS, a counter sale or an online order) | see sales | F17, F19, F40 | `sale.order.get` |
 | The active payment methods, with the ones the business allows today | see payment methods | F02, F03 | `sale.payment_method.list` |
 | The POS settings (to edit them) | settings | F34 | `sale.settings.get` |
 | The settings the POS needs to sell | see sales | F01–F05 | `sale.pos_settings.get` |
@@ -1719,7 +1720,7 @@ The sales, the figures, the checks, the charge preview, the payment methods, the
 the quick notes and what is refundable can be followed live.
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:521328cbfe57 -->
+<!-- from WORKBOOK.md sha256:a1da4e649222 -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
@@ -1729,7 +1730,7 @@ the quick notes and what is refundable can be followed live.
 | Issues now a sale's fiscal documents that are waiting ("Issue now"): its ticket or invoice and the corrective invoices of its void and its refunds | charge (and Invoicing's permission for each document) | F29 | `sale.sale.issue_documents` |
 | Prints a sale's ticket or invoice again, marked "DUPLICATE", on the receipt printer; if none takes it (or its fiscal document is pending, or its QR cannot be read), it fails and says why, and the screen prints it on the device | see sales | F29 | `sale.sale.print` |
 | Refunds money from a sale per payment, and the lines that go back (the ones paid with a voucher give back their session); with its corrective invoice in the same refund | refund | F31, F32 | `sale.sale.refund` |
-| Opens a check, with or without lines (articles, services —at their booked price or at the professional's— or open price); that of an appointment that already has an open one returns that one (`already`) | build the check | F01, F17, F26, F38 | `sale.order.open` |
+| Opens a check, with or without lines (articles, services —at their booked price or at the professional's— or open price) and with its origin (the POS, or an online order that opens it); that of an appointment that already has an open one returns that one (`already`) | build the check | F01, F17, F19, F26, F38 | `sale.order.open` |
 | Adds a catalog article to a check | build the check | F01, F10, F11, F40 | `sale.order.add_line` |
 | Adds a service from Services to a check | build the check | F38 | `sale.order.add_service_line` |
 | Adds a menu from Menus and combos to a check, with what was picked in each course; Menus checks the choice and sets the price | build the check | F12, F40, F42 | `sale.order.add_combo_line` |
@@ -1834,7 +1835,7 @@ the quick notes and what is refundable can be followed live.
 | VeriFactu | Whether tickets and invoices can be issued now, and if not, why | F07 | `verifactu.config.get` |
 
 ### Who uses it
-<!-- from WORKBOOK.md sha256:4722b9a4a381 -->
+<!-- from WORKBOOK.md sha256:cf449aef76c6 -->
 
 | App | What for | Service |
 |---|---|---|
@@ -1845,6 +1846,7 @@ the quick notes and what is refundable can be followed live.
 | Cash register | Does not react to notices: it reads the sales, voids and refunds of each shift (it requires it); Sales asks it whether the cash register is open | `Sale`, `Refund`, `sale.order.list` |
 | Appointments | Marks a sale's appointment as charged and undoes it when it is voided; opens an appointment's check (`sale.order.open`) and takes it to the POS through its address | `sale.sale.created_from_appointment`, `sale.sale.voided` |
 | Tables | Opens, retitles, splits and merges its tables' checks and voids the empty one of a table being closed, through Sales' operations with the session of whoever is on the floor; reads each check's state | `sale.order.open`, `.set_label`, `.split`, `.merge`, `.void` |
+| Online orders | Puts on a table's check what the customer orders from their phone and sends it to the kitchen to eat in; the check its order opens, through Tables, carries the origin "Online order" (ONLINE_ORDER-F05, ONLINE_ORDER-F08) | `sale.order.add_line`, `.add_combo_line`, `.fire` |
 | Kitchen | Opens the kitchen order of each round sent and brings it up to date when the check is charged in full, voided or one of its lines is voided (KITCHEN-F05, KITCHEN-F27 to KITCHEN-F29) | `sale.order.fired`, `sale.order.completed`, `sale.order.voided`, `sale.order.line_voided` |
 
 ### Who can do what

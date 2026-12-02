@@ -72,6 +72,7 @@
       "customerRequiredShort": "Customer required",
       "customerRequiredCharge": "This business requires a customer on every sale. Choose one to carry on with the charge.",
       "noCheckContext": "Check without table or customer",
+      "onlineOrder": "Online order",
       "cartLabel": "Check",
       "cartEmptyTouch": "Tap a product to add it.",
       "checkGone": "That check was closed on another device: the screen starts a new one.",

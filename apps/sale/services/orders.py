@@ -178,6 +178,7 @@ def open_order(ctx: OperationContext, data: OrderOpenIn) -> dict:
     try:
         with atomic():
             order = Order.objects.create(
+                source=data.source,
                 label=data.label,
                 notes=data.notes,
                 appointment_id=data.appointment_id,

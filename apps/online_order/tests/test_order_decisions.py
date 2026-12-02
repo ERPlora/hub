@@ -123,6 +123,18 @@ def test_a_table_with_an_open_check_takes_the_order_straight_in_with_what_the_wa
     ]
 
 
+def test_the_check_an_accepted_order_opens_says_it_is_an_online_order(table_code, dishes):
+    accept(send(table_code, dish(dishes["cola"])).id)
+    check = open_check(table_of(table_code))
+    assert run("sale.order.get", {"order_id": str(check.id)}, employee()).source == "online"
+
+
+def test_a_check_already_open_at_the_till_keeps_its_origin_when_an_order_goes_in(table_code, dishes):
+    check_id = seat(table_of(table_code)).order_id
+    send(table_code, dish(dishes["cola"]))
+    assert Check.objects.get(pk=check_id).source == "pos"
+
+
 def test_putting_it_straight_in_writes_sales_lines_with_no_more_than_it_needs(monkeypatch, table_code, dishes):
     check_id = seat(table_of(table_code)).order_id
     held = {}

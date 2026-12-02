@@ -117,6 +117,7 @@ export const order = (over: Partial<OrderOut> = {}): OrderOut => {
   return {
     id: 'o1',
     status: 'open',
+    source: 'pos',
     label: '',
     notes: '',
     appointment_id: null,

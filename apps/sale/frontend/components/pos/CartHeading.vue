@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // The heading of the check. The title: a borderless input («New check») that sends a changed title up
 // when it is left, and a pencil that focuses it. The context chips: the table (SALE-F19; Tables tells
-// it), the customer, «Served by …» (who the next lines are sealed with; «me» = whoever is signed in; a
+// it), «Online order» when a customer's order from their phone opened it, the customer, «Served by …»
+// (who the next lines are sealed with; «me» = whoever is signed in; a
 // tap opens the picker), «Customer required» when the business demands one and there is none (a tap
 // asks for it), and «Check without table or customer» when there is nothing to show.
 import { HubIcon } from '@erplora/ui/shell';
@@ -19,6 +20,8 @@ const props = defineProps<{
   needsCustomer: boolean;
   /** The number of the check's table (SALE-F19); `null` at none or without Tables. */
   tableNumber?: string | null;
+  /** A customer's order from their phone opened the check (ONLINE_ORDER-F08). */
+  online?: boolean;
 }>();
 const emit = defineEmits<{ rename: [label: string]; staff: []; askCustomer: [] }>();
 
@@ -78,6 +81,14 @@ function edit(): void {
       >
         <HubIcon name="ion:grid-outline" />
         <span>{{ $t('sale.pos.table.chip', { number: tableNumber }) }}</span>
+      </ion-chip>
+      <ion-chip
+        v-if="online"
+        class="pos-chip"
+        data-testid="pos-online-chip"
+      >
+        <HubIcon name="ion:phone-portrait-outline" />
+        <span>{{ $t('sale.pos.onlineOrder') }}</span>
       </ion-chip>
       <ion-chip
         v-if="customerName"

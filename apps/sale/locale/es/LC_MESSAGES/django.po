@@ -198,6 +198,9 @@ msgstr "TPV"
 msgid "Counter sale"
 msgstr "Venta de mostrador"
 
+msgid "Online order"
+msgstr "Pedido online"
+
 msgid "status"
 msgstr "estado"
 
