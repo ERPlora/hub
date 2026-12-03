@@ -8,7 +8,7 @@ import { computed, onScopeDispose, type Ref, ref, watch } from 'vue';
 import type { PublicOrderOut, PublicSentOut } from '../operations';
 
 export const REREAD_MS = 10_000;
-/** The most ids one read takes (`MAX_SENT` of schemas/): the newest the phone sent. */
+/** The most ids one read takes (`MAX_SENT` of schemas.py): the newest the phone sent. */
 export const MAX_SENT = 50;
 
 function stored(storage: Storage, key: string): string[] {
