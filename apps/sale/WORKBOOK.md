@@ -78,18 +78,17 @@ ERPlora no inventa flujos: adopta los que el mercado ya probó.
 
 ## Antes de empezar
 
-- **Impuestos** y **Clientes** se activan con Ventas y no se pueden apagar mientras Ventas esté
-  encendida: sin las reglas de IVA no se cierra ninguna venta, y la venta guarda la ficha de su
-  cliente.
+- **Impuestos**, **Clientes** y **Facturación** se activan con Ventas y no se pueden apagar mientras Ventas
+  esté encendida: sin las reglas de IVA no se cierra ninguna venta, la venta guarda la ficha de su cliente y
+  cada cobro sale con su tique (factura simplificada) o su factura, numerados en su serie en el mismo cobro, y
+  cada anulación o devolución con su rectificativa. Configura antes el **emisor** en Facturación: sin él se
+  cobra igual y el documento queda pendiente, a la vista, hasta «Emitir ahora» (SALE-F29). Facturación no
+  necesita Ventas: un negocio que solo factura a mano puede desactivar Ventas y seguir facturando.
 - **Inventario** es opcional. Con él, el TPV vende su catálogo y la venta baja el stock; sin él, el
   TPV vende a precio libre por sección y lo dice en la rejilla.
 - **Servicios** es opcional (peluquería). Con él, el TPV vende sus servicios (SALE-F38), al precio
   propio de la profesional si lo tiene, y una línea de servicio se puede pagar con un bono de la
   clienta (SALE-F27).
-- **Facturación** es opcional. Con ella, cada cobro sale con su tique (factura simplificada) o su
-  factura numerados en su serie en el mismo cobro, y cada anulación o devolución con su rectificativa;
-  sin ella, la venta es un tique sin documento fiscal. Configura antes el **emisor** en Facturación: sin
-  él se cobra igual y el documento queda pendiente, a la vista, hasta «Emitir ahora» (SALE-F29).
 - **Caja** es opcional. Con «Activar caja» encendido, no se cobra en efectivo sin una sesión de caja
   abierta (SALE-F08); con tarjeta y otros medios, sí.
 - Los artículos tienen que tener categoría de IVA: si no, salen marcados «Falta el IVA» y no se
@@ -1738,7 +1737,7 @@ secciones, las notas rápidas y lo devolvible se pueden seguir en vivo.
   devuelve llamando a sus operaciones por nombre (`service.session.hold`, `.release`, `.settle`,
   `.return`), con la sesión de quien vende y en la misma transacción; el precio propio de una
   profesional (`service.assignment.list`).
-- **Facturación** (opcional): el tique (F2) o la factura (F1) de cada cobro, la rectificativa de cada
+- **Facturación** (requisito): el tique (F2) o la factura (F1) de cada cobro, la rectificativa de cada
   anulación (R5) y de cada devolución (R1/R5), emitidos por sus operaciones por nombre
   (`invoice.invoice.create_from_sale`, `.rectify_from_void`, `.rectify_from_refund`) con la sesión de
   quien cobra y en la misma transacción.
@@ -1768,7 +1767,7 @@ secciones, las notas rápidas y lo devolvible se pueden seguir en vivo.
 | Inventario | Baja el stock al cobrarse una venta, lo repone al anularse y repone lo que vuelve en una devolución | `sale.sale.completed`, `sale.sale.voided`, `sale.sale.refunded` |
 | Clientes | Suma la compra a la ficha, la resta al anularse y resta lo devuelto | `sale.sale.completed`, `sale.sale.voided`, `sale.sale.refunded` |
 | Servicios | No reacciona a avisos: Ventas llama a sus operaciones de sesiones al montar, cobrar, anular y devolver; Servicios le dice qué línea pagó un bono y quién hizo una sesión gastada fuera del cobro, por sus operaciones internas | `service.session.*`, `sale.sale.voucher_sold`, `.voucher_unsold`, `sale.voucher_session.record` |
-| Facturación | Ventas le pide el documento en el mismo cobro, anulación o devolución; sus reacciones a los avisos lo emiten si entonces no pudo (INVOICE-F06); para emitir el de una venta o la rectificativa de su anulación se la pide con sus líneas, y para la de una devolución le pide la devolución con lo que vuelve (la requiere); su página pública le pide la venta del código de un tique (INVOICE-F04); para dar la factura de una venta le pide la venta tal como la ve quien pregunta (INVOICE-F20), y una devolución por su id para nombrarla (INVOICE-F09, INVOICE-F10) | `sale.sale.completed`, `sale.sale.voided`, `sale.sale.refunded`, `sale.receipt_code.resolve`, `sale.sale.invoice_source`, `sale.refund.invoice_source`, `sale.sale.get`, `sale.refund.get` |
+| Facturación | Ventas le pide el documento en el mismo cobro, anulación o devolución; sus reacciones a los avisos lo emiten si entonces no pudo (INVOICE-F06); para emitir el de una venta o la rectificativa de su anulación se la pide con sus líneas, y para la de una devolución le pide la devolución con lo que vuelve (Ventas requiere Facturación); su página pública le pide la venta del código de un tique (INVOICE-F04); para dar la factura de una venta le pide la venta tal como la ve quien pregunta (INVOICE-F20), y una devolución por su id para nombrarla (INVOICE-F09, INVOICE-F10) | `sale.sale.completed`, `sale.sale.voided`, `sale.sale.refunded`, `sale.receipt_code.resolve`, `sale.sale.invoice_source`, `sale.refund.invoice_source`, `sale.sale.get`, `sale.refund.get` |
 | Caja | No reacciona a avisos: lee las ventas, anulaciones y devoluciones de cada turno (la requiere); Ventas le pregunta si la caja está abierta | `Sale`, `Refund`, `sale.order.list` |
 | Citas | Marca cobrada la cita de una venta y lo deshace al anularla; abre la cuenta de una cita (`sale.order.open`) y la lleva al TPV por su dirección | `sale.sale.created_from_appointment`, `sale.sale.voided` |
 | Mesas | Abre, retitula, divide y junta las cuentas de sus mesas y anula la vacía de una mesa que se cierra, por las operaciones de Ventas con la sesión de quien está en la sala; lee el estado de cada cuenta | `sale.order.open`, `.set_label`, `.split`, `.merge`, `.void` |
@@ -1830,8 +1829,10 @@ es una línea.
   rápidas, la columna elegida y sus desempates van todos en la dirección de la lista, así que la descendente es la
   ascendente leída al revés, empates incluidos. Las secciones desempatan por nombre e `id`; las notas, por texto e
   `id`; las ventas, por `id`.
-- **`requires = ["tax", "customer"]`**. `Sale.customer` y `Department.tax_category` son claves
-  ajenas. **Inventario no es requisito** (PLAN §20.5): la línea guarda una copia del producto (id como
+- **`requires = ["tax", "customer", "invoice"]`**. `Sale.customer` y `Department.tax_category` son claves
+  ajenas. Facturación es requisito sin clave ajena (la venta guarda `invoice_id` como UUID opaco y le pide sus
+  documentos por nombre): se requiere para que todo cobro, anulación y devolución salga con su documento fiscal.
+  `FiscalRecordFollower.vue` lo importa de `apps/invoice/frontend/components/`. **Inventario no es requisito** (PLAN §20.5): la línea guarda una copia del producto (id como
   UUID sin clave ajena, nombre, SKU, unidad, precio, coste y categoría fiscal) y el producto se lee con
   las operaciones de Inventario (`inventory.product.get`, `inventory.unit.list`) al añadir la línea,
   con la sesión de quien vende, por la misma puerta `call_app`. El coste se lee con `base.sensitive.recording_costs`,
@@ -2202,8 +2203,8 @@ título, sus pasos y «Si falla»: ahí no van nombres de código, incidencias, 
   de coste.
 - **Ids sin clave ajena hacia apps fuera de `requires`** (precedente PLAN §20.5, `product_id`): la venta
   guarda `invoice_id` de Facturación y la línea `service_id`, `voucher_session_id`, `staff_id` y la
-  cuenta `appointment_id`, como UUID opacos; Ventas sigue sin requerir Facturación, Caja, Citas ni
-  Servicios (Facturación y Caja requieren Ventas: sería un ciclo). **Llamadas por nombre** a
+  cuenta `appointment_id`, como UUID opacos; Ventas requiere Facturación pero no Caja, Citas ni
+  Servicios (Caja requiere Ventas: sería un ciclo). **Llamadas por nombre** a
   Facturación (`invoice.invoice.create_from_sale`, `.rectify_from_void`, `.rectify_from_refund`), Caja
   (`cash_register.session.current`), Servicios (`service.service.*`, `service.session.*`,
   `service.assignment.list`) y Citas (`appointment.appointment.get`, validación del precio reservado),

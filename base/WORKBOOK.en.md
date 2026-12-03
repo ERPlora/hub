@@ -1029,13 +1029,14 @@ businesses in Spain."). Any other failure shows in a notice with the app's name 
 Involved: APPS-F07, VERIFACTU-F01, BASE-F19, BASE-F20
 
 ### BASE-F19 Know what else comes with an app
-<!-- from WORKBOOK.md sha256:78edf5456e80 -->
+<!-- from WORKBOOK.md sha256:0d66e110a769 -->
 Status: done
 Actor: administrator
 Screen: Apps
 Steps:
   1. In "Add apps", the "Comes with" column names the apps each one needs (for instance, "Sales & POS" comes
-     with "Customers" and "Taxes"): whoever has one also has the ones it brings.
+     with "Customers", "Invoicing" and "Taxes", and "Invoicing" with "Customers" and "Taxes", without the POS):
+     whoever has one also has the ones it brings.
   2. A paid app the business has because another one it subscribed to needs it says "Included with" and the
      name of that other one under "Price".
   3. On pressing "Turn on" for an app that needs others that are off, it asks first and names them: "Turn on
@@ -1114,7 +1115,7 @@ finishes by itself as soon as the freeze is lifted.
 Involved: BASE-F31, BASE-F32, BASE-F18, BASE-F21
 
 ### BASE-F23 Turn an app off
-<!-- from WORKBOOK.md sha256:a55016847ef4 -->
+<!-- from WORKBOOK.md sha256:ebd5ec46a15e -->
 Status: done
 Actor: administrator
 Screen: Apps
@@ -1123,7 +1124,9 @@ Steps:
   2. It always asks, with the app's name: "Turn off Reservations?" — "It leaves the menu for everyone in this
      business. Nothing is deleted: turned on again, it has its data.". If others that came only for it go with
      it, it names them: "Tables turns off with it: only Reservations needed it.". An app the business's country
-     requires never goes with it: on turning Sales off, Taxes stays on and is not named.
+     requires never goes with it: on turning Sales off, Taxes stays on and is not named. Nor does one the
+     business chose or that another app in use needs: a business that invoices by hand with VeriFactu turns Sales
+     off and keeps invoicing, because Invoicing stays with VeriFactu.
   3. They confirm with "Turn off": "Reservations is off. Also turned off: Tables.". Both leave "My apps" and, without
      reloading, the menu of every device of the business; their screens say the app is not available and the counter at
      the top takes away the ones turned off and, of the plan's, the one the business chose.
