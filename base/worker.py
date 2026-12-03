@@ -16,9 +16,9 @@ a COMMIT, whose next task of an app on or next try of a delivery came, or whose 
 if someone used it in the last hour and an hour if not; which is due is a list every worker shares,
 ``base.visit_index``, so several workers share the hubs out): its outbox relayed
 (``base.relay``: each new event to the reactions of the apps that listen to it, exactly once, in the scope of the hub
-that recorded it) and the tasks of its apps that are due run (``scheduler.run_due``: the VeriFactu queue every minute,
-and every other ``scheduled_tasks`` an app declares, each claimed with ``SKIP LOCKED``; one that runs on demand, such as
-Automations', only when its app has work for it, worked out again at the end of each visit by ``scheduler.refresh``); a
+that recorded it) and the tasks of its apps that are due run (``scheduler.run_due``: every ``scheduled_tasks`` an app
+declares, each claimed with ``SKIP LOCKED``; one that runs on demand, as VeriFactu's queue and Automations' do, only
+when its app has work for it, worked out again at the end of each visit by ``scheduler.refresh``); a
 hub at rest is not entered between two of them. Control's own steps run in a pass of their own, only on the ticks ``base.control_pace`` says (a
 notice on the platform's channel, a time control keeps, a pass that worked or failed, or its look every minute), and
 nothing is sent to control's database between two: its own outbox (the registry's and the demos' events, which no app

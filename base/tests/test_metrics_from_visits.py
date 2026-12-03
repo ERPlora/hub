@@ -8,6 +8,7 @@ visits, ``base.visit_index``) and another takes over when it stops. Real databas
 records its calls; no task runs in the visits (VeriFactu's queue would reach for the AEAT).
 """
 
+import datetime as dt
 import logging
 from types import SimpleNamespace
 
@@ -28,6 +29,7 @@ from base.tests.test_visit_readings import waiting
 from base.tests.valkey_double import FakeValkey
 
 hub_db = pytest.mark.django_db(transaction=True, databases=hubs.HUB_DATABASES)
+MOMENT = dt.timedelta(microseconds=1)
 
 
 @pytest.fixture(autouse=True)
@@ -102,6 +104,35 @@ def test_a_record_that_appears_in_a_business_at_rest_reaches_the_metric_with_the
 
     assert age == 180.0
     assert untouched(made, counted)
+
+
+@hub_db
+def test_a_record_still_to_send_brings_the_queue_at_its_minute_and_the_visit_that_sends_it_clears_the_metric(
+    hub_a, hub_b, worker_visits, monkeypatch
+):
+    """VeriFactu's queue runs on demand: a record still to send keeps its task coming at the first minute of its time,
+    and the visit that sends it reads the queue empty, so the metric never keeps a record already in the AEAT."""
+    start = timezone.now()
+    with use_hub(fresh(hub_a)):
+        waits = record(Record.Status.PENDING, start)
+    at_rest(start, hub_b)
+    worker_visits.serve(start)
+    assert fiscal_since(hub_a) == start
+    minute = scheduler.next_after("* * * * *", waits.next_attempt_at - MOMENT)
+
+    def the_aeat_accepts_it(name, scope=None):
+        if name == "verifactu.contingency.process":
+            Record.objects.filter(pk=waits.pk).update(status=Record.Status.ACCEPTED)
+
+    monkeypatch.setattr(scheduler, "_execute", the_aeat_accepts_it)
+    worker_visits.serve(minute - TICK)
+    assert fiscal_since(hub_a) == start
+
+    worker_visits.serve(minute)
+
+    assert fiscal_since(hub_a) is None
+    with use_hub(fresh(hub_a)):
+        assert Record.objects.get(pk=waits.pk).status == Record.Status.ACCEPTED
 
 
 @hub_db

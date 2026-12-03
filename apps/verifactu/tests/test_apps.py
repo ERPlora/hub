@@ -115,14 +115,15 @@ def test_navigation_is_the_six_tabs_of_the_old_module_with_registered_icons():
     ]
 
 
-def test_the_worker_sends_the_queue_every_minute():
-    # Declared in the AppConfig for the phase-2 worker, which runs it as the system; collapsed on catch-up.
+def test_the_worker_sends_the_queue_at_most_every_minute_while_it_has_something_to_send():
+    # Declared in the AppConfig for the worker, which runs it as the system; collapsed on catch-up; on demand.
     assert verifactu().scheduled_tasks == [
         {
             "name": "process_queue",
             "operation": "verifactu.contingency.process",
             "cron": "* * * * *",
             "catch_up": "collapse",
+            "pending": "verifactu.contingency.next_pass",
         },
     ]
 
@@ -150,6 +151,7 @@ OPERATIONS = {
     "verifactu.record.reconcile",
     "verifactu.contingency.process",
     "verifactu.contingency.retry",
+    "verifactu.contingency.next_pass",
     "verifactu.chain.validate",
     "verifactu.aeat.query",
     "verifactu.chain.recover_from_aeat",

@@ -10,9 +10,9 @@ reading that fails (the visit goes on), forgets it, so the metrics count that bu
 again.
 
 A reading is only a copy of what the business's database said at its last visit. It stays true until something changes
-there, and what changes there brings a visit: an operation's notice, or a task with a time (VeriFactu's queue runs every
-minute in every business that has it on). A cache that does not answer is logged and never stops a visit nor the
-metrics: what it could not give is unread.
+there, and what changes there brings a visit: an operation's notice, or a task with a time (VeriFactu's queue runs in a
+visit at the first minute a record still to send is due). A cache that does not answer is logged and never stops a visit
+nor the metrics: what it could not give is unread.
 """
 
 import datetime as dt

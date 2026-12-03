@@ -29,6 +29,8 @@ from live.context import OperationContext, Scope
 from live.models import OutboxEvent
 from live.operations import get as get_operation
 
+from apps.verifactu.models import Record
+from apps.verifactu.tests.test_fiscal_backlog import record as fiscal_record
 from base import apps_on, catalog, hub_visits, relay, scheduler, worker
 from base.catalog.register_apps import RegisterResult
 from base.models.activation import AppActivation
@@ -81,6 +83,14 @@ def turn_off(hub: Hub, labels) -> None:
 
 def with_tasks() -> set[str]:
     return {task.app_label for task in scheduler.tasks()}
+
+
+def something_to_send(hub: Hub, since: dt.datetime) -> None:
+    """A VeriFactu record of ``hub`` still to send since ``since``: the queue's task, which runs on demand, has work from
+    the first minute after it."""
+    with use_hub(fresh(hub)):
+        waiting = fiscal_record(Record.Status.PENDING, since)
+        Record.objects.filter(pk=waiting.pk).update(next_attempt_at=since)
 
 
 def no_task_due_until_tomorrow(hub: Hub, now: dt.datetime) -> None:
@@ -154,16 +164,14 @@ def look_every_tick(hub: Hub, now: dt.datetime) -> None:
         scheduler.run_due(now, scope=scope, active=apps_on.active_apps(scope))
 
 
-def test_a_minute_at_rest_costs_a_business_one_visit_of_four_transactions_looking_for_work(
+def test_a_minute_at_rest_costs_a_business_no_visit_where_looking_on_every_tick_spent_over_36_transactions(
     hub_a, hub_b, worker_visits, monkeypatch
 ):
     """Two businesses at rest with every app on, the same minute: ``hub_b`` looked into on every tick of 5 s as before,
-    ``hub_a`` visited by the worker. VeriFactu's queue runs in both; the tasks that run on demand and whose cron comes in
-    that minute (Automations', every minute) only in ``hub_b``, where the minute of their cron came before anybody asked
-    them, never in ``hub_a``, where they have nothing to do. Besides the transaction of each task, the worker enters
-    ``hub_a`` once, at the minute of its tasks, and spends four transactions there looking for work (its new events, its
-    deliveries due, its tasks due, and its tasks on demand moved with what comes next read in one), where looking on
-    every tick spent over 36."""
+    ``hub_a`` visited by the worker. Every task runs on demand: those whose cron comes in that minute (VeriFactu's queue
+    and Automations', every minute) run only in ``hub_b``, where the minute of their cron came before anybody asked
+    them, never in ``hub_a``, where they have nothing to do. So the worker does not enter ``hub_a`` in that minute at
+    all, where looking on every tick spent over 36 transactions."""
     monkeypatch.setattr(scheduler, "_execute", lambda name, scope=None: None)
     with use_hub(fresh(hub_b)):
         scheduler.sync(BEFORE_A_MINUTE)
@@ -184,10 +192,11 @@ def test_a_minute_at_rest_costs_a_business_one_visit_of_four_transactions_lookin
         if task.pending is not None and scheduler.next_after(task.cron, BEFORE_A_MINUTE) <= ticks[-1]
     )
     assert counted[("tasks", hubs.HUB_A_ALIAS)] + on_demand == counted[("tasks", hubs.HUB_B_ALIAS)] >= 4
-    assert before >= 36 and after <= 4, (before, after)
+    assert counted[("tasks", hubs.HUB_A_ALIAS)] == 0
+    assert before >= 36 and after == 0, (before, after)
     with use_hub(fresh(hub_a)):
         queue = TaskSchedule.objects.get(app_label="verifactu", name="process_queue")
-    assert queue.last_run is not None and queue.last_run > BEFORE_A_MINUTE
+    assert (queue.last_run, queue.next_run) == (None, None)
 
 
 def test_an_event_committed_in_a_business_is_relayed_at_the_next_pass_without_waiting_for_its_check(
@@ -233,9 +242,10 @@ def test_an_event_whose_notice_was_lost_is_relayed_by_its_check_and_only_once(hu
 def test_a_task_due_wakes_its_business_before_its_check(hub_a, worker_visits, monkeypatch):
     ran = []
     monkeypatch.setattr(scheduler, "_execute", lambda name, scope=None: ran.append(name))
+    something_to_send(hub_a, BEFORE_A_MINUTE)
     worker_visits.serve(BEFORE_A_MINUTE)
 
-    worker_visits.serve(BEFORE_A_MINUTE + 5 * TICK)  # 25 s: the tasks of every minute came 5 s ago
+    worker_visits.serve(BEFORE_A_MINUTE + 5 * TICK)  # 25 s: the minute of VeriFactu's queue came 5 s ago
 
     assert "verifactu.contingency.process" in ran
 
@@ -302,6 +312,7 @@ def test_a_task_of_an_app_that_is_off_is_left_as_it_is_while_the_others_run(hub_
     ran = []
     monkeypatch.setattr(scheduler, "_execute", lambda name, scope=None: ran.append(name))
     turn_off(hub_a, with_tasks() - {"verifactu"})
+    something_to_send(hub_a, BEFORE_A_MINUTE)
     worker_visits.serve(BEFORE_A_MINUTE)
     with use_hub(fresh(hub_a)):
         waiting = dict(TaskSchedule.objects.filter(app_label="flow").values_list("name", "next_run"))
@@ -353,6 +364,7 @@ def test_a_hubs_tasks_are_scheduled_in_its_database_and_run_on_its_own_scope(hub
         scheduler, "_execute", lambda name, scope=None: ran.append((name, scope.key, current().alias))
     )
     now = timezone.now()
+    something_to_send(hub_a, now)
 
     worker_visits.serve(now)
     with use_hub(fresh(hub_a)):
@@ -526,6 +538,7 @@ def test_a_business_that_left_still_sends_what_it_owes_the_aeat(hub_a, worker_vi
     Hub.objects.filter(pk=hub_a.pk).update(status=status)
     pending = record(hub_a, hub_a.slug)
     now = timezone.now()
+    something_to_send(hub_a, now)
 
     worker_visits.serve(now)
     worker_visits.serve(now + dt.timedelta(minutes=2))
