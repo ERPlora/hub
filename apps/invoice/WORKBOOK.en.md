@@ -821,15 +821,15 @@ is part of the VeriFactu chain. Create a new series if you need others." says so
 Involved: none
 
 ### INVOICE-F14 Know whether the year's numbering is ready
-<!-- from WORKBOOK.md sha256:d205ec105467 -->
+<!-- from WORKBOOK.md sha256:28fd85817c36 -->
 Status: done
 Actor: owner, manager, administrator, assistant
 Screen: Home, Series
 Steps:
 1. On Home, while the business has no series, "Finish setting up your business" shows the step "Your
-   invoice numbering" with the pill "Recommended": "Before your first sale, check the prefix your invoice
-   numbers will carry. If you are coming from another system, continue its numbering instead of starting
-   again at 1.". Only whoever keeps the series sees it.
+   invoice numbering" with the pill "Recommended": "Before you issue your first ticket or invoice, check the
+   prefix your invoice numbers will carry. If you are coming from another system, continue its numbering
+   instead of starting again at 1.". Only whoever keeps the series sees it.
 2. "Set up" opens **Invoicing → Series**. If you want another prefix, another format or to continue the
    numbering of another system, create the year's series there; if not, there is nothing to
    do: the series are created by themselves with the first document.
@@ -1618,7 +1618,7 @@ whole series'.
 All of them but the Excel and the PDFs can be followed live.
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:239a76f9b5d0 -->
+<!-- from WORKBOOK.md sha256:0840b11aeaa5 -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
@@ -1644,7 +1644,7 @@ All of them but the Excel and the PDFs can be followed live.
 | Changes the prefix and the format of the quote numbering | keep the series | F32 | `invoice.quote_numbering.update` |
 | Sends the A4 page of an invoice to the Printing queue (with no printer to take it, it fails and says why) | view | F18 | `invoice.invoice.print` |
 | Emails an invoice with its PDF (once per request key) | issue | F26 | `invoice.email.send` |
-| Takes an email, of an invoice or of a quote, to send it, keeps how it ended and, every five minutes, hands over again the ones nobody took and tells as not confirmed the ones that stopped half-way | system only | F26, F34 | `invoice.email.claim`, `invoice.email.record`, `invoice.email.resume` |
+| Takes an email, of an invoice or of a quote, to send it, keeps how it ended and, only when one is left stuck, hands over again the ones nobody took and tells as not confirmed the ones that stopped half-way | system only | F26, F34 | `invoice.email.claim`, `invoice.email.record`, `invoice.email.resume` |
 | Saves the issuer as the system; nothing calls it today | only the system | — | `invoice.issuer.sync` |
 | Issues an ERPlora invoice with its VeriFactu record | only the system | F23 | `invoice.invoice.issue_platform` |
 

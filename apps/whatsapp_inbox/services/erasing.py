@@ -10,12 +10,13 @@ from live.outbox import record_event
 from apps.whatsapp_inbox import clock, events, gateway
 from apps.whatsapp_inbox.models.conversations import Conversation
 from apps.whatsapp_inbox.queries.conversations import find_conversation
+from apps.whatsapp_inbox.queries.reads import RECEIVE
 from apps.whatsapp_inbox.schemas.deliveries import RecordOut
 from apps.whatsapp_inbox.schemas.erasing import ClaimErasureOut, ErasedOut, RecordErasureIn
 from apps.whatsapp_inbox.schemas.fields import ConversationRefIn
 from base import outbound
 
-from .writes import RECEIVE, _after_commit, _save
+from .writes import _after_commit, _save
 
 
 def _erase(ctx: OperationContext, conversation: Conversation) -> None:

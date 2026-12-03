@@ -1,6 +1,7 @@
 // The quote's sheet as a page (INVOICE-F36, F37, F30, F33 to F35): a new quote written from scratch and saved, a saved
 // one opened as it is with its status and what can be done with it, an answered one that reads as the paper prints it,
 // and what the page says while it loads, when the quote is not found and when it cannot be saved.
+import { AppPage } from '@erplora/ui/shell';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
@@ -130,6 +131,18 @@ describe('QuoteSheetPage: a saved quote', () => {
     s.call.push(errorFrame(s.subId('invoice.quote.get'), 'invoice.quote_not_found'));
     await flush();
     expect(s.text('quote-sheet-load-error')).toContain('Quote not found');
+  });
+
+  it('Back asks before leaving what was written unsaved, and leaves at once with nothing to lose', async () => {
+    const s = await setup('q1');
+    await s.result('invoice.quote.get', DRAFT);
+    const beforeBack = s.wrapper.findComponent(AppPage).props('beforeBack') as () => Promise<boolean>;
+    expect(await beforeBack()).toBe(true);
+    expect(mocks.confirm).not.toHaveBeenCalled();
+    await s.find('sheet-contact').setValue('Coral Verde');
+    mocks.confirm.mockResolvedValue(false);
+    expect(await beforeBack()).toBe(false);
+    expect(mocks.confirm).toHaveBeenCalledWith(expect.objectContaining({ title: 'Discard the changes?' }));
   });
 
   it('keeps what was written when it cannot be saved, with Retry', async () => {

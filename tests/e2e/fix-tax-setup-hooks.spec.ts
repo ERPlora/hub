@@ -64,7 +64,7 @@ test(`TAX-F17: «Tus impuestos» pending with no rate in force, it leads to Rule
     await unfolded(page);
     await expect(step(page).locator('.setup-row-title')).toHaveText('Tus impuestos');
     await expect(step(page).locator('.setup-row-desc')).toHaveText(
-      'Configura los tipos de IVA del país en el que vendes para que el TPV pueda calcular el precio de una venta.',
+      'Configura los tipos de IVA del país en el que vendes para que cada venta y cada factura lleve el impuesto correcto.',
     );
     await expect(pill(page)).toHaveText('Importante');
 

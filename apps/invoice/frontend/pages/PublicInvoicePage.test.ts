@@ -12,7 +12,7 @@ import { iconOnly, iconOnlyNamed } from '../../../../base/frontend/__tests__/ico
 import PublicInvoicePage from './PublicInvoicePage.vue';
 
 const mocks = vi.hoisted(() => ({ print: vi.fn() }));
-vi.mock('../../../sale/frontend/lib/print', () => ({ printPaper: mocks.print }));
+vi.mock('../../../../base/frontend/lib/print', () => ({ printPaper: mocks.print }));
 
 const VISITOR: SessionMe = { user: null, permissions: [], menu: [], apps: [], language: 'en' };
 const CODE = '20261119-0001-K7Q2M9XD3FPA';

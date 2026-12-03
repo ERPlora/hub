@@ -76,7 +76,7 @@ const failureText = computed(() => {
   return `${said}${t('invoice.sheet.keptOnSheet')}`;
 });
 
-useLeaveGuard(
+const { mayLeave } = useLeaveGuard(
   () => editable.value && draft.dirty.value,
   () => ({
     title: t('invoice.sheet.unsaved.title'),
@@ -102,6 +102,7 @@ function onConverted(converted: QuoteOut): void {
   <AppPage
     :title="title"
     back-href="/invoice/quotes"
+    :before-back="mayLeave"
     class="quote-sheet-page"
   >
     <template #actions>

@@ -792,9 +792,9 @@ Actor: propietario, responsable, administrador, asistente
 Pantalla: Inicio, Series
 Pasos:
 1. En el Inicio, mientras el negocio no tiene ninguna serie, «Termina de configurar tu negocio» muestra el
-   paso «Tu numeración de facturas» con la píldora «Recomendado»: «Antes de tu primera venta, revisa el
-   prefijo con el que saldrán tus números de factura. Si vienes de otro sistema, continúa su numeración en
-   vez de empezar otra vez por el 1.». Solo lo ve quien lleva las series.
+   paso «Tu numeración de facturas» con la píldora «Recomendado»: «Antes de emitir tu primer tique o tu
+   primera factura, revisa el prefijo con el que saldrán tus números de factura. Si vienes de otro sistema,
+   continúa su numeración en vez de empezar otra vez por el 1.». Solo lo ve quien lleva las series.
 2. «Configurar» abre **Facturación → Series**. Si quieres otro prefijo, otro formato o seguir la numeración de
    otro sistema, crea allí las series del año; si no, no hace falta hacer nada: las series se
    crean solas con el primer documento.
@@ -1575,7 +1575,7 @@ Todas menos el Excel y los PDF se pueden seguir en vivo.
 | Cambia el prefijo y el formato de la numeración de los presupuestos | llevar las series | F32 | `invoice.quote_numbering.update` |
 | Manda la página A4 de una factura a la cola de Impresión (sin una impresora que la reciba, falla y dice por qué) | ver | F18 | `invoice.invoice.print` |
 | Envía una factura por correo con su PDF (una sola vez por clave de petición) | emitir | F26 | `invoice.email.send` |
-| Toma un correo, de una factura o de un presupuesto, para enviarlo, guarda cómo acabó y, cada cinco minutos, retoma los que nadie tomó y da por no confirmados los que se quedaron a medias | solo el sistema | F26, F34 | `invoice.email.claim`, `invoice.email.record`, `invoice.email.resume` |
+| Toma un correo, de una factura o de un presupuesto, para enviarlo, guarda cómo acabó y, solo cuando alguno se queda parado, retoma los que nadie tomó y da por no confirmados los que se quedaron a medias | solo el sistema | F26, F34 | `invoice.email.claim`, `invoice.email.record`, `invoice.email.resume` |
 | Guarda el emisor como el sistema; hoy no la llama nadie | solo el sistema | — | `invoice.issuer.sync` |
 | Emite una factura de ERPlora con su registro de VeriFactu | solo el sistema | F23 | `invoice.invoice.issue_platform` |
 
@@ -1746,9 +1746,13 @@ permisos, hacer presupuestos y emitir (`invoice.add_quote` e `invoice.add_invoic
   petición, única); la factura no se toca. `invoice.email.send` lo guarda en una transacción corta y, tras el COMMIT,
   `base.outbound` lo entrega en un hilo: `invoice.email.claim` lo toma con `SKIP LOCKED`, el PDF se imprime sin
   transacción (`queries/emails.py::message_of`, con `printed`), el servidor de correo se espera sin conexión a la BD y
-  `invoice.email.record` guarda cómo acabó, también ante un fallo que nadie previó. `invoice.email.resume` (cada 5 minutos)
-  entrega los que llevan más de 2 minutos sin que nadie los tome y da por `invoice.email_unconfirmed` los que llevan más de
-  10 enviándose. Un documento de una venta va como «Copia», igual que al descargarlo. El remitente, el «Responder a» y
+  `invoice.email.record` guarda cómo acabó, también ante un fallo que nadie previó. `invoice.email.resume` (tarea
+  programada por demanda, `*/5 * * * *`) entrega los que llevan más de 2 minutos sin que nadie los tome
+  (`QUEUED_AT_MOST`) y da por `invoice.email_unconfirmed` los que llevan más de 10 enviándose (`SENDING_AT_MOST`). Su
+  `pending`, `invoice.email.next_resume` (`queries/scheduled_pending.py`), dice cuándo el primero de esos plazos se
+  cumple, contado desde `status_at`, o nada sin correos en cola ni a medias: entonces el worker no entra en el negocio
+  por ella. Pedir un correo graba su evento, y su aviso trae la visita que rehace la hora; tomarlo para enviarlo no
+  graba ninguno, pero lo sigue siempre el que dice cómo acabó. Un documento de una venta va como «Copia», igual que al descargarlo. El remitente, el «Responder a» y
   los fallos del servidor de correo son de `base/business_mail.py`: hoy el SMTP de OVH, o SES si el despliegue lo vuelve a
   elegir (`config/settings/mail.py`). `Message-ID` sale del id del envío. El registro no está en el archivo fiscal.
 - **El PDF, el correo y la factura de un presupuesto** (INVOICE-F33 a INVOICE-F35): el A4 del presupuesto es la misma

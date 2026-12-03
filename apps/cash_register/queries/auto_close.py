@@ -18,6 +18,12 @@ def last_cut_off(now: dt.datetime, at: dt.time) -> dt.datetime:
     return cut
 
 
+def next_cut_off(after: dt.datetime, at: dt.time) -> dt.datetime:
+    """The first moment at ``at`` (business time) after ``after``: the day after the last cut-off not after it."""
+    last = last_cut_off(after, at)
+    return dt.datetime.combine(last.date() + dt.timedelta(days=1), at, tzinfo=last.tzinfo)
+
+
 def auto_close_due_at(
     session: Session, settings: Settings, now: dt.datetime
 ) -> dt.datetime | None:

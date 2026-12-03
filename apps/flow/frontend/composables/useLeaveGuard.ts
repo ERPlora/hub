@@ -1,5 +1,5 @@
-// `useLeaveGuard(dirty)`: leaving the editor with unsaved changes asks first (WORKBOOK FLOW-F14), by the
-// back arrow or any other way out of the route. `mayLeave` is the question.
+// `useLeaveGuard(dirty)`: leaving the editor with unsaved changes asks first (WORKBOOK FLOW-F14), by the bar's Back
+// (the page passes `mayLeave` as its `before-back`) or any other way out of the route.
 import type { Ref } from 'vue';
 
 import { useLeaveGuard as usePageLeaveGuard } from '../../../../base/frontend/lib/leave-guard';

@@ -240,7 +240,6 @@
       }
     },
     "editor": {
-      "back": "Volver",
       "name": "Nombre de la automatización",
       "test": "Probar",
       "run": "Ejecutar ahora",

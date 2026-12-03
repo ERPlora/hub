@@ -9,6 +9,7 @@ import { mountInvoice } from '../__tests__/mount-invoice';
 import { plain } from '../lib/format';
 import type { InvoiceOut } from '../operations/invoices';
 import InvoicePaper from './InvoicePaper.vue';
+import source from './InvoicePaper.vue?raw';
 
 const INVOICE = {
   id: 'i1',
@@ -203,5 +204,10 @@ describe('InvoicePaper', () => {
     expect([s.text('invoice-paper-title'), s.text('invoice-paper-copy'), s.text('invoice-paper-date')]).toEqual(['Factura', 'Copia', '14/10/2026']);
     expect(s.text('invoice-paper-bill-to')).toContain('Facturar a');
     expect(s.text('invoice-paper-total')).toBe('24,20 €');
+  });
+
+  // The browser measures it in tests/e2e/invoice-sale.spec.ts and invoice-public-page.spec.ts.
+  it('printed in a browser, the invoice fills the sheet: it brings the stylesheet that takes the page margin away', () => {
+    expect(source).toMatch(/import '(\.\.\/)+base\/frontend\/lib\/print-no-page-margin\.css';/);
   });
 });

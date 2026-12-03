@@ -131,8 +131,8 @@ def test_a_hub_without_series_has_your_invoice_numbering_pending_and_recommended
     }
     assert (item["title"], item["description"]) == (
         "Your invoice numbering",
-        "Before your first sale, check the prefix your invoice numbers will carry. If you are coming from another "
-        "system, continue its numbering instead of starting again at 1.",
+        "Before you issue your first ticket or invoice, check the prefix your invoice numbers will carry. If you are "
+        "coming from another system, continue its numbering instead of starting again at 1.",
     )
 
 
@@ -182,8 +182,8 @@ def test_a_spanish_request_reads_both_steps_in_spanish(client, make_user):
         IDENTITY: ("Los datos de tu negocio", "Razón social, NIF y domicilio: sin ellos no puedes emitir una factura."),
         NUMBERING: (
             "Tu numeración de facturas",
-            "Antes de tu primera venta, revisa el prefijo con el que saldrán tus números de factura. Si vienes de "
-            "otro sistema, continúa su numeración en vez de empezar otra vez por el 1.",
+            "Antes de emitir tu primer tique o tu primera factura, revisa el prefijo con el que saldrán tus números "
+            "de factura. Si vienes de otro sistema, continúa su numeración en vez de empezar otra vez por el 1.",
         ),
     }
 

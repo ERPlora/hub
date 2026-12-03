@@ -51,6 +51,16 @@ describe('useLeaveGuard', () => {
     expect(s.router.currentRoute.value.path).toBe('/list');
   });
 
+  it('once the bar’s Back asked and the person chose to leave, the navigation it starts does not ask again', async () => {
+    const s = await setup(true);
+    mocks.confirm.mockResolvedValue(true);
+    expect(await s.mayLeave()).toBe(true);
+    mocks.confirm.mockClear();
+    await s.router.push('/list');
+    expect(s.router.currentRoute.value.path).toBe('/list');
+    expect(mocks.confirm).not.toHaveBeenCalled();
+  });
+
   it('gives the same question to whoever asks it before leaving by other means', async () => {
     const s = await setup(true);
     mocks.confirm.mockResolvedValue(true);

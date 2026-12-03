@@ -17,6 +17,7 @@ from live.outbox import record_event
 from apps.whatsapp_inbox import clock, events, gateway
 from apps.whatsapp_inbox.models.channel import Channel
 from apps.whatsapp_inbox.models.templates import Template
+from apps.whatsapp_inbox.queries.reads import RECEIVE
 from apps.whatsapp_inbox.queries.reasons import META_RATE_LIMITED
 from apps.whatsapp_inbox.queries.templates import live_templates, templates_of
 from apps.whatsapp_inbox.schemas.channel import (
@@ -29,8 +30,6 @@ from apps.whatsapp_inbox.schemas.channel import (
     ChannelSyncIn,
     ChannelSyncOut,
 )
-
-from .writes import RECEIVE
 
 logger = logging.getLogger(__name__)
 

@@ -23,10 +23,11 @@
 //      and the screen must not move under it);
 //   3. the mounted app, through the `erplora:back` contract below;
 //   and with nothing open:
-//   4. on a detail view, the screen's own Back (the topbar's: history inside the app, else its `backHref`);
-//   5. on the root of an app, Home, with history behind or not: a screen of an app has no Back,
-//      and Home is where the menu's «Home» and the «My apps» sheet's lead;
-//   6. on Home, out of the app (`leave_app`), what the system Back does on a start screen.
+//   4. on Home, out of the app (`leave_app`), what the system Back does on a start screen, also while the screen it
+//      came from is still leaving;
+//   5. while one screen still gives way to another (both on view), nothing: the press holds, as on a sliding drawer;
+//   6. the screen's own Back, the topbar's, on every screen but Home (from the root of an app it goes Home);
+//   7. on a screen without that Back (one with its own frame), Home.
 //
 // APP CONTRACT — `erplora:back`. An app may draw a sheet of its own (not an Ionic overlay) that the shell cannot see
 // nor close. On every Back the shell dispatches a cancelable `erplora:back` on `window`. An app with something open
@@ -42,8 +43,11 @@ export type BackOutcome = 'closed' | 'held' | 'none';
 /** Ionic's own overlay list (`getOverlays` in @ionic/core) minus the toast, which never blocks. */
 const IONIC_OVERLAYS = 'ion-alert,ion-action-sheet,ion-loading,ion-modal,ion-picker-legacy,ion-popover';
 
-/** The topbar's Back of the screen on view: AppTopbar paints it only on a detail view (`backHref`). */
-const SCREEN_BACK = 'ion-router-outlet > .ion-page:not(.ion-page-hidden) ion-header.app-topbar [data-testid="topbar-back"]';
+/** The screens on view: one, or two while one gives way to the other. */
+const SCREENS_ON_VIEW = 'ion-router-outlet > .ion-page:not(.ion-page-hidden)';
+
+/** The topbar's Back of the screen on view: AppTopbar paints it on every screen but Home. */
+const SCREEN_BACK = `${SCREENS_ON_VIEW} ion-header.app-topbar [data-testid="topbar-back"]`;
 
 /** The plugin event Tauri's `onBackButtonPress` listens to (`@tauri-apps/api/app`), through the bridge. */
 const BACK_BUTTON = ['app', 'back-button'] as const;
@@ -149,10 +153,13 @@ export async function closeTopmostLayer(doc: Document = document, win: Window = 
   return ask.defaultPrevented ? 'closed' : 'none';
 }
 
-/** The Back of the screen on view, on a detail view; `null` on the root of an app and on Home. */
+/** The Back of the screen on view; `null` on Home and on a screen with its own frame. */
 export function screenBack(doc: Document = document): HTMLElement | null {
   return doc.querySelector<HTMLElement>(SCREEN_BACK);
 }
+
+/** One screen still giving way to another. */
+const screenChanging = (doc: Document = document): boolean => doc.querySelectorAll(SCREENS_ON_VIEW).length > 1;
 
 export interface SystemBackOptions {
   /** Is the screen on view Home? */
@@ -192,12 +199,16 @@ export async function installSystemBackButton(opts: SystemBackOptions): Promise<
   try {
     listener = await bridge.addPluginListener(...BACK_BUTTON, async () => {
       if ((await closeTop()) !== 'none') return;
+      if (opts.atHome()) {
+        // An app build older than `leave_app` refuses it: give the button back to Tauri, whose own Back leaves from the
+        // root, instead of a button that no longer does anything.
+        await bridge.invoke(LEAVE_APP).catch(release);
+        return;
+      }
+      if (screenChanging()) return;
       const back = findBack();
       if (back) return back.click();
-      if (!opts.atHome()) return void opts.goHome();
-      // An app build older than `leave_app` refuses it: give the button back to Tauri, whose own Back leaves from the
-      // root, instead of a button that no longer does anything.
-      await bridge.invoke(LEAVE_APP).catch(release);
+      opts.goHome();
     });
   } catch (error) {
     // The button stays Tauri's (its own Back), as before the shell took it.

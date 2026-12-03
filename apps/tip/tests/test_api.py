@@ -4,8 +4,11 @@ Requests go to business A's host with Django's sync test client, which sees the 
 database.
 """
 
+import datetime as dt
+
 import pytest
 from django.test import Client
+from django.utils import timezone
 from live.ninja import ensure_api_parity
 from live.operations import registry
 
@@ -158,10 +161,20 @@ def test_an_employee_without_a_working_day_is_told_so_over_http(employee_client)
 
 
 @HUB_DB
-def test_a_day_is_approved_and_its_tips_paid_over_http_by_whoever_manages(coffee, employee_client, admin_client):
+@pytest.mark.parametrize(
+    ("instant", "today"),
+    [("2026-12-02T11:00", "2026-12-02"), ("2026-12-02T23:30", "2026-12-03")],
+    ids=["noon", "past-midnight-local"],
+)
+def test_a_day_is_approved_and_its_tips_paid_over_http_by_whoever_manages(
+    instant, today, monkeypatch, coffee, employee_client, admin_client
+):
+    """At 23:30 UTC the business, on Madrid's clock, is already in the next day: the day approved is the business's,
+    never the UTC date of the tip's ``created_at``."""
+    frozen = dt.datetime.fromisoformat(instant).replace(tzinfo=dt.UTC)
+    monkeypatch.setattr(timezone, "now", lambda: frozen)
     added = post(admin_client, "/tip/tips", {"sale": charge(payments=CARD).number, "method": "card", "amount": 150})
     assert added.status_code == 201, added.content
-    today = added.json()["created_at"][:10]
     refused = post(admin_client, "/tip/pool/settle", {"day": today})
     assert (refused.status_code, refused.json()["error"]["code"]) == (409, "tip.no_rules")
     assert get(admin_client, "/tip/pool", day=today).json()["settled"] is False
