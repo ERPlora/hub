@@ -49,10 +49,10 @@ def test_invoice_is_an_installed_live_app():
     assert "apps.invoice" in settings.INSTALLED_APPS
 
 
-def test_it_requires_tax_sale_and_customer():
-    # An invoice is born from a real sale (its lines, amounts and frozen rules), its fiscal keys are
-    # tax's rules and its recipient is copied from a customer's card: foreign keys to the three.
-    assert invoice().requires == ["tax", "sale", "customer"]
+def test_it_requires_tax_and_customer_but_not_sale():
+    # Its fiscal keys are tax's rules and its recipient is copied from a customer's card. What it needs of a sale it
+    # asks Sales by name, so a business that only invoices by hand carries no POS: Sales requires Invoicing instead.
+    assert invoice().requires == ["tax", "customer"]
 
 
 def test_invoice_is_a_free_module_of_the_sales_group():

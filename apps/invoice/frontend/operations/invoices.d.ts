@@ -168,6 +168,8 @@ export interface BySourceIn {
 export interface BySourceOut {
   found: boolean;
   invoice: InvoiceOut | null;
+  /** The sale's number of the day, as its ticket prints it. */
+  sale_number: string;
 }
 
 /** A section or a note carries only its description; an item, its quantity, price and rate too. */

@@ -4,7 +4,9 @@ Lo que las páginas de Facturación necesitan de `@erplora/ui` y todavía no est
 más parecido que ya existe (dicho en cada punto); se cambia en cuanto llegue. Al cerrar la app
 (2026-10-31, `CLOSE-INVOICE`) seguían abiertas cinco: ninguna rompe un flujo y cada una está en `## 6` del
 registro de la migración (`invoice:ui-…`). Imprimir un papel por el navegador ya no depende de Ventas: la ficha
-y la página pública usan `printPaper` de `base/frontend/lib/print.ts`.
+y la página pública usan `printPaper` de `base/frontend/lib/print.ts`. Seguir el registro VeriFactu de un documento
+tampoco: `FiscalRecordFollower.vue` es de Facturación (`frontend/components/`) y Ventas, que la requiere, lo importa
+de aquí.
 
 ## Iconos
 
@@ -34,11 +36,3 @@ Al registrarlos, cambiar a la vez `apps.py` (`icon`, `navigation` y `setup`), su
 - **Qué**: `useLiveWindows` y `useServerTable` (ventanas de hasta 100 filas, cada una su suscripción;
   búsqueda, orden, páginas y filtros propios), hoy copiados en cada app.
 - **Hoy**: `frontend/composables/useLiveWindows.ts` y `useServerTable.ts`, copias de los de Ventas.
-
-## Seguir el registro VeriFactu de un documento
-
-- **Qué**: un componente sin pantalla que sigue en vivo el registro VeriFactu de un documento
-  (`verifactu.record.by_invoice`) y entrega su estado y su QR, para la ficha de la factura y el documento
-  de venta (INVOICE-F17, F18; VERIFACTU-F19).
-- **Hoy**: la ficha importa `apps/sale/frontend/components/document/FiscalRecordFollower.vue` (Ventas es
-  requisito de Facturación). Se cambia la importación cuando llegue.

@@ -64,9 +64,12 @@ Here the official specification prevails over the market:
   pre-bill carry no series number.
 
 ## Before you start
-<!-- from WORKBOOK.md sha256:84ef7942fb52 -->
+<!-- from WORKBOOK.md sha256:b0933a4561f4 -->
 
-- Turning Invoicing on also turns on **Sales**, **Taxes** and **Customers** (it requires them).
+- Turning Invoicing on also turns on **Taxes** and **Customers** (it requires them). **Sales & POS** does not: a
+  business that only makes quotes and invoices by hand does not carry the POS or the cash drawer. The other way
+  round, turning **Sales** on (or Tables, Cash register, Kitchen, Tips or Online orders, which require it) also turns
+  on Invoicing, so that every charge comes out with its ticket or its invoice.
   **VeriFactu** does not turn on by itself, but in Spain it is needed for every invoice to reach the AEAT.
 - **The issuer** (legal name, tax ID and address of the business) is mandatory: **without it no document
   is issued** (Invoicing → Issuer, INVOICE-F21); until then, Home asks for it in "Finish setting up your
@@ -241,14 +244,14 @@ Empty: "No quotes yet." with "Make the first one with +.". Loading: "Loading…"
 with "Retry".
 
 #### Quote sheet
-<!-- from WORKBOOK.md sha256:88db0a5efa66 -->
+<!-- from WORKBOOK.md sha256:d7a608c74d3d -->
 A full page that is the document itself: what you see is what comes out in the PDF. **+** in **Quotes** opens it for a
 new one (`/invoice/quotes/new`) and a row for a saved one (`/invoice/quotes/<id>`). In the bar, Back, the title ("New
 quote" or "Quote {number}") and the icon-only buttons, which say their name on hover: "Download PDF" and, for whoever
 makes quotes, "Send by email" (both, once the quote is saved), "Mark as sent" (only on a draft), "Mark as accepted" and
 "Mark as rejected" (on a draft or a pending one) and "Save", with its text, while it can be changed. Accepted, for whoever
-also issues invoices, "Convert into invoice", with its text. On the phone those actions go to the bar's "⋮" and the total
-and "Save" (or "Convert into invoice") stay at the bottom. The actions that act on the quote (the PDF, the email, sent,
+also issues invoices, "Convert into invoice", with its text, which opens the sheet of its invoice. On the phone those
+actions go to the bar's "⋮" and the total and "Save" (or "Convert into invoice") stay at the bottom. The actions that act on the quote (the PDF, the email, sent,
 accepted and rejected) save what was written first; if it cannot be saved, they go no further and the sheet says why.
 
 Above the sheet, the label of its status and its notices: what is missing ("Some parts of the quote are not complete
@@ -292,16 +295,18 @@ overwrites what was typed.
 Loading: the shape of the sheet with grey lines. Error on opening: "Quote not found" or "The quote could not be loaded".
 
 #### Convert into invoice
-<!-- from WORKBOOK.md sha256:ddab46074ab1 -->
-A window that "Convert into invoice" opens on the sheet of an accepted quote. Title "Convert {number} into an invoice"
-and the note "The invoice carries the quote's lines, amounts and notes.". Below, what a manual invoice says besides its
-rows: the "Series", the "Date", the "Due date", the "Payment method" and the "IBAN", the customer
-search with the quote's Customers card already chosen and its details ("Customer", "Customer tax ID", "Address",
-"Country"), which can be changed (taking the card away keeps the details written and the invoice is linked to no card),
-and the "IRPF withholding". If the quote has free blocks, "Blocks that go to the invoice", each ticked to begin with.
-"Issue invoice" (with a wheel that spins while it goes) is grey, on an invoice series, until the customer has a name, a
-tax ID and an address. On issuing, the window closes, a notice says "Invoice {number} issued" and its page opens. A
-refusal shows above the buttons, by field when it is about a field.
+<!-- from WORKBOOK.md sha256:11fdbea18b08 -->
+"Convert into invoice", on the sheet of an accepted quote, opens the sheet of its invoice (`/invoice/quotes/<id>/invoice`):
+the same as the manual invoice's (**Invoices** › "Invoice sheet"), titled "Convert {number} into an invoice", with what the
+quote says. The customer is the quote's, with the tax ID and the address of their Customers card for whoever sees the
+cards, and can be changed or taken away (without a card, the invoice goes to the customer written and is linked to no
+card). The items with their sections and notes, the footnote and "Attention of" are the quote's and are only read. The
+quote's free blocks are changed, moved, removed or added as on the sheet; the series, the dates, the payment method, the
+IBAN and the withholding, as on a manual invoice. "Issue invoice" issues it, a notice says "Invoice {number} issued", its
+page opens and the quote is left "Invoiced". What is missing and the refusals are said as on the manual invoice, and
+what was written stays. Back returns to the quote. Loading: the shape of the sheet with grey lines. Error on opening:
+"Quote not found" or "The quote could not be loaded". If the customer's card cannot be read, a notice says "The
+customer's card could not be read: type their details.".
 
 #### Quote numbering
 <!-- from WORKBOOK.md sha256:ff8ab1acb005 -->
@@ -345,11 +350,11 @@ Below, "Payment details", with the "Payment method" (a short text, such as "Bank
 own "Save", off while nothing has changed; on saving, "Payment details saved." (INVOICE-F27).
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:ef4f8b1f057e -->
+<!-- from WORKBOOK.md sha256:45549ec5a5bc -->
 
 | State | What the person sees |
 |---|---|
-| Loading | "Loading…" (or "Loading series…") while the first result arrives; the quote sheet, its shape with grey lines. |
+| Loading | "Loading…" (or "Loading series…") while the first result arrives; the quote sheet and the sheet of a quote's invoice, their shape with grey lines. |
 | Empty | "No invoices yet." / "No quotes yet." / "No series yet…" (or "No results" with a search or filter), with **+** if they can create. |
 | Error | The table's notice with "Retry"; a refusal in a window shows inside it, next to its field if it is about a field, and that of the sheet of a quote or an invoice, above it and under its row, its block or its field. |
 | Reconnecting | What is painted stays; a banner warns "Reconnecting…". |
@@ -357,10 +362,10 @@ own "Save", off while nothing has changed; on saving, "Payment details saved." (
 | No permission | What they cannot do does not appear; if they arrive through another door, "You do not have permission". |
 
 ## Unsaved changes on Android
-<!-- from WORKBOOK.md sha256:c66edd3f376b -->
+<!-- from WORKBOOK.md sha256:0f30db28c6b4 -->
 
-In "Rectify", "New numbering series", "Edit series", "Full invoice of ticket", "Quote numbering" and "Convert into
-invoice", the phone's Back button asks "Discard changes?" when something typed or chosen has not been saved: "Keep editing" keeps it and
+In "Rectify", "New numbering series", "Edit series", "Full invoice of ticket" and "Quote numbering", the phone's Back
+button asks "Discard changes?" when something typed or chosen has not been saved: "Keep editing" keeps it and
 "Discard changes" closes the window without saving. With the window as it opened, Back closes it without asking;
 the series the window picks by itself on opening and the rate that comes from the territory are no change, nor is a
 rectifying invoice already issued: Back closes its result (BASE-F05).
@@ -370,7 +375,9 @@ The quote sheet asks the same when leaving with unsaved changes, through Back, t
 sheet, and "Discard changes", which leaves without saving. With no changes, or with the quote already answered, it leaves
 without asking; the rate that comes from the territory is no change. The sheet of a new invoice asks the same, with
 "What you wrote in this invoice has not been issued."; as it opened, with the series it picks by itself and the rate that
-comes from the territory, it leaves without asking, and once issued, too.
+comes from the territory, it leaves without asking, and once issued, too. The sheet of a quote's invoice, the same: as it
+opened, with the quote's content and the details of the customer's card, it leaves without asking and returns to the
+quote.
 
 ## Flows
 <!-- from WORKBOOK.md sha256:0d2dde76504b -->
@@ -554,7 +561,7 @@ lights up. Leaving the sheet with something written asks "Discard the changes?" 
 Involved: TAX-F18, CUSTOMER-F17, TAX-F11, INVOICE-F16, INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, INVOICE-F38
 
 ### INVOICE-F04 The customer asks for the full invoice of their ticket
-<!-- from WORKBOOK.md sha256:91d0d524459a -->
+<!-- from WORKBOOK.md sha256:247f2a456f13 -->
 Status: done
 Actor: customer, without an account
 Screen: Ask for the ticket's invoice (the business's public page, `/p/<business>/invoice/<code>`)
@@ -576,8 +583,9 @@ If it fails: a code that does not exist, is mistyped or belongs to another busin
 Check it or ask for the invoice at the business.", with nobody's data; an expired one, "This code has expired:
 ask for the invoice at the business."; a ticket that does not have its fiscal document yet, "Your ticket is still
 being registered. Try again in a few minutes."; ten codes that open nothing within an hour from the same
-connection, "Too many requests. Try again in a moment." until the hour is over (a right code does not count). The
-customer's details are checked as at the counter, with each refusal under its field (a Spanish tax ID that is not
+connection, "Too many requests. Try again in a moment." until the hour is over (a right code does not count). With Sales
+turned off in the business no code opens a ticket: the page says the same as for a code that does not exist, and it
+counts the same. The customer's details are checked as at the counter, with each refusal under its field (a Spanish tax ID that is not
 valid, "That tax ID is not valid."), and a voided or refunded ticket is refused the same way.
 If the ticket already has its full invoice, the page shows that same one, without issuing another or spending a
 number, even if other details are typed.
@@ -1400,39 +1408,44 @@ Involved: INVOICE-F26, INVOICE-F33, INVOICE-F31, CUSTOMER-F16, INVOICE-F36, INVO
 EMAIL_INBOX-F20
 
 ### INVOICE-F35 Convert an accepted quote into an invoice
-<!-- from WORKBOOK.md sha256:aa0a8febff84 -->
+<!-- from WORKBOOK.md sha256:ada4f77bafa8 -->
 Status: done
 Actor: employee, manager, administrator, assistant
-Screen: Quote sheet, assistant, API
+Screen: Quote sheet, Invoice sheet, assistant, API
 Steps:
 1. Once the customer has accepted the quote, press "Convert into invoice" on its sheet, or ask the assistant ("turn quote
    PRE-2026-000001 into an invoice") or use the API.
-2. The window is that of the manual invoice without the notes and the lines, which are the quote's: choose the series (to
-   begin with, the year's default or "FACT"), the date (today to begin with), the due date, the payment method and the
-   IBAN (to begin with, the business's payment details) and the IRPF withholding. If the quote has free blocks, the
-   window lists them, all ticked to begin with: untick the one that should not go to the invoice.
-3. The customer comes from the quote, with the tax ID and the address of their Customers card; if it lacks them, type
+2. The sheet of the invoice opens with what the quote says: the customer, "Attention of", the items with their sections
+   and notes, the free blocks and the footnote. The items, the footnote and "Attention of" are the quote's and are not
+   changed: what was accepted is what is invoiced.
+3. Choose the series (to begin with, the year's default or "FACT"), the date (today to begin with), the due date, the
+   payment method and the IBAN (to begin with, the business's payment details) and the IRPF withholding. Remove with
+   "⋮ › Remove" the free block that should not go to the invoice; they are also changed, moved or added as on the sheet.
+4. The customer comes from the quote, with the tax ID and the address of their Customers card; if it lacks them, type
    them: a full invoice needs them. Another card can be chosen, or the card taken away: without a card, the invoice goes
    to the customer written and is linked to no card.
-4. Press "Issue invoice". The invoice comes out with its number of its series, its page opens and says which quote it
-   comes from, and the quote becomes "Invoiced" with the number of its invoice, which opens it. The assistant shows the
-   card with the quote first and waits for you to confirm.
+5. Press "Issue invoice". The invoice comes out with its number of its series, its page opens and says which quote it
+   comes from, and the quote becomes "Invoiced" with the number of its invoice, which opens it. Until then nothing is
+   kept, and leaving the sheet with changes asks first. The assistant shows the card with the quote first and waits for
+   you to confirm.
 In: the accepted quote and what the invoice needs that the quote does not carry. Without a customer card, its quote's;
-with an empty `customer_id` (what the window sends when the card is taken away), none.
+with an empty `customer_id` (what the sheet sends when the card is taken away), none. Without blocks, the quote's; the
+sheet always sends its own.
 Out: the invoice, issued as in INVOICE-F03 (it announces `invoice.invoice.issued` and VeriFactu registers it), with the
-quote's rows (its items, sections and notes, in their order), its "Attention of", its footnote and the free blocks
-chosen, and the quote's base, tax and total; and the quote "Invoiced", linked with it both ways: the quote says the
+quote's rows (its items, sections and notes, in their order), its "Attention of", its footnote and the sheet's free
+blocks, and the quote's base, tax and total; and the quote "Invoiced", linked with it both ways: the quote says the
 number of its invoice and the invoice, that of the quote it comes from. Announces `invoice.quote.invoiced`. A quote is
 invoiced only once; what happens to the invoice afterwards (collecting it, rectifying it) does not change it.
 If it fails: only an "Accepted" one is converted: a draft, pending, rejected or already invoiced one, "Only an accepted
 quote is turned into an invoice. Nothing was issued.". The rest, as when issuing a manual invoice: on an invoice series,
-"Issue invoice" stays grey without the customer's name, tax ID or address; an inactive series, a date after today or
-missing business details are said in the window, by field when they are about a field. Whoever cannot issue invoices
-does not see the button. Nothing is issued, no number is spent and the quote stays "Accepted".
+without the customer's name, tax ID or address, "Some parts of the invoice are not complete yet." and each gap under its
+field; an inactive series, a date after today or missing business details are said on the sheet, under their field when
+they are about a field, and what was written stays. Whoever cannot issue invoices does not see the button. Nothing is
+issued, no number is spent and the quote stays "Accepted".
 Involved: INVOICE-F03, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38
 
 ### INVOICE-F36 Write a quote on its sheet
-<!-- from WORKBOOK.md sha256:20fe3bded96f -->
+<!-- from WORKBOOK.md sha256:feb0c2abcfaf -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, Quote sheet, assistant, API
@@ -1460,8 +1473,9 @@ Steps:
    through the assistant ("add a maintenance section with 10 hours at €45") or the API, with the rows and the blocks in
    their order.
 7. Accepted, rejected or invoiced, instead of the sheet comes its A4, the server's, the same as its PDF, and it can no
-   longer be changed; an accepted one has "Convert into invoice". The conversion window lists which free blocks go to the invoice, all ticked at first, and you untick the one
-   that should not go; the customer, "Attention of", the items with their sections and notes and the footnote go too.
+   longer be changed; an accepted one has "Convert into invoice", which opens the sheet of its invoice with all the
+   quote says: the customer, "Attention of", the items with their sections and notes, the free blocks and the footnote.
+   There the block that should not go to the invoice is removed.
 8. On a phone, the sheet takes the full width, each item reads in two lines, the bar's actions go to its "⋮", the total
    and "Save" stay at the bottom and menus come up from the bottom.
 In: the customer or their card, "Attention of", the rows in their order (through the API, each one says whether it is an
@@ -1748,9 +1762,10 @@ notice delivery hands it these notices afterwards and, if that one stayed "pendi
 8… seconds up to 8 times; after that, it comes out with "Issue now" (INVOICE-F06).
 
 ### What it needs from other apps
-<!-- from WORKBOOK.md sha256:d5d6bfe99e65 -->
+<!-- from WORKBOOK.md sha256:e5be51f63c28 -->
 
-- **Sales** (requirement): `sale.sale.invoice_source`, by name and with the platform's permission, to issue
+- **Sales** (by name, not a requirement: it is Sales that requires Invoicing, and a business can invoice without the
+  POS): `sale.sale.invoice_source`, by name and with the platform's permission, to issue
   the document of a sale or the rectifying invoice of its void: the sale as it was charged, with its lines and
   what each was worth before any discount and, if it is voided, when and why, locked until the issue ends
   (INVOICE-F01, INVOICE-F02, INVOICE-F06, INVOICE-F07); `sale.refund.invoice_source`, likewise, to issue the
@@ -1760,7 +1775,9 @@ notice delivery hands it these notices afterwards and, if that one stayed "pendi
   see invoices is enough (INVOICE-F20); `sale.refund.get`, by name and with the platform's permission, to name
   a refund by its id (INVOICE-F09, INVOICE-F10); `sale.receipt_code.resolve`, likewise, to know which sale a
   ticket's code opens and whether it has expired (INVOICE-F04); and `sale.sale.record_invoice`, likewise, to
-  give the sale, its void or its refund the document it was waiting for (INVOICE-F06).
+  give the sale, its void or its refund the document it was waiting for (INVOICE-F06). With Sales turned off there
+  are no sales to issue from; the public page says the code opens no ticket (INVOICE-F04) and what is asked about a
+  sale or a refund answers that Sales is not active.
 - **Taxes** (requirement): the rule frozen in each line of the sale (tax, regime, qualification, rate and
   surcharge) and, in the manual entry by category, the rule in force on the day of the invoice (`resolve_tax`, in the
   business's tax territory); the tax of a territory (`tax_kind_of`, `business_tax_kind`) for what has no
@@ -1785,13 +1802,13 @@ notice delivery hands it these notices afterwards and, if that one stayed "pendi
   (F26).
 
 ### Who uses it
-<!-- from WORKBOOK.md sha256:3d14a69ce8e5 -->
+<!-- from WORKBOOK.md sha256:de1305bbeb00 -->
 
 | App | What for | Service |
 |---|---|---|
 | VeriFactu | Record every issued document and chain its fingerprint | `invoice.invoice.issued` + the invoice (requires `invoice`) |
 | VeriFactu | Its "Create test invoice" | `invoice.invoice.create` |
-| Sales | Issue the document of its charge, its void and its refund, within them | `invoice.invoice.create_from_sale`, `invoice.invoice.rectify_from_void`, `invoice.invoice.rectify_from_refund` |
+| Sales | Issue the document of its charge, its void and its refund, within them (requires `invoice`) | `invoice.invoice.create_from_sale`, `invoice.invoice.rectify_from_void`, `invoice.invoice.rectify_from_refund` |
 | Sales and Printing | The issuer of their papers | `invoice.issuer.get` |
 | Platform (Home) | The steps "Your business details" (F21) and "Your invoice numbering" (F14) of "Finish setting up your business" | `invoice.issuer.get`, `invoice.numbering.status` |
 

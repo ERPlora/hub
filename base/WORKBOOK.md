@@ -978,7 +978,8 @@ Actor: administrador
 Pantalla: Apps
 Pasos:
   1. En «Añadir apps», la columna «Viene con» nombra las apps que necesita cada una (por ejemplo, «Ventas / TPV»
-     viene con «Clientes» e «Impuestos»): quien tiene una tiene también las que trae.
+     viene con «Clientes», «Facturación» e «Impuestos», y «Facturación» con «Clientes» e «Impuestos», sin el TPV):
+     quien tiene una tiene también las que trae.
   2. Una app de pago que el negocio tiene porque la necesita otra que ha contratado dice en «Precio» «Incluida
      con» y el nombre de esa otra.
   3. Al pulsar «Activar» en una app que necesita otras que están desactivadas, antes pregunta y las nombra:
@@ -1062,7 +1063,9 @@ Pasos:
   2. Le pregunta siempre, con el nombre de la app: «¿Desactivar Reservas?» — «Sale del menú de todos en este
      negocio. No se borra nada: al volver a activarla, tiene sus datos.». Si con ella se van otras que llegaron solo
      por ella, las nombra: «Mesas se desactiva con ella: solo la necesitaba Reservas.». Nunca se va con ella una app
-     que el país del negocio exige: al desactivar Ventas, Impuestos se queda activa y no se nombra.
+     que el país del negocio exige: al desactivar Ventas, Impuestos se queda activa y no se nombra. Tampoco una
+     que el negocio eligió o que otra app en marcha necesita: un negocio que factura a mano con VeriFactu desactiva
+     Ventas y sigue facturando, porque Facturación se queda con VeriFactu.
   3. Confirma con «Desactivar»: «Reservas está desactivada. También se ha desactivado: Mesas.». Las dos salen de
      «Mis apps» y, sin recargar, del menú de todos los dispositivos del negocio; sus pantallas dicen que la app no
      está disponible y el contador de arriba resta las que se desactivan y, de las del plan, la que
@@ -4677,7 +4680,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   apaga en sus filas las apps fuera de la tienda que su primer cambio escribió encendidas (lo que llegó con ellas se
   queda como está y lo apaga su propietario en Apps).
   Lo que necesita para emitir las facturas de ERPlora (`platform_hub.ISSUING_APPS`: Facturación y VeriFactu, con lo
-  que requieren: Ventas, Clientes e Impuestos) está siempre encendido, digan lo que digan sus filas
+  que requieren: Clientes e Impuestos; Ventas no, y se puede desactivar) está siempre encendido, digan lo que digan sus filas
   (`activation.platform_states`), y no se puede desactivar: VeriFactu, encendida en España, se niega (BASE-F25). Tests:
   `test_app_activation_platform.py`, `test_platform_rows_migration.py`, `test_platform_unlisted_rows_migration.py` y
   `apps/invoice/tests/test_platform_apps_chosen.py`.
