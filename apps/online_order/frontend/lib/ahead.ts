@@ -22,7 +22,7 @@ export function aheadWays(menu: PublicMenuOut, turnedOff: readonly Way[]): Way[]
 /** The zone that delivers to `postalCode`, compared as the zones keep their codes: without spaces and in capitals. */
 export function zoneFor(zones: readonly MenuZoneOut[], postalCode: string): MenuZoneOut | undefined {
   const kept = postalCode.replace(/\s+/g, '').toUpperCase();
-  return kept ? zones.find((zone) => zone.postal_codes.includes(kept)) : undefined;
+  return zones.find((zone) => zone.postal_codes.includes(kept));
 }
 
 export function aheadBlock(details: AheadDetails): { pickup: PickupIn } | { delivery: DeliveryIn } {

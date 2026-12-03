@@ -84,7 +84,7 @@ test('ONLINE_ORDER-F14: a customer orders for delivery with their zone’s charg
   await expect(sheet.locator('[data-testid=oo-order-minimum]')).toContainText(
     'The minimum delivery order in your area is €15.00: add something else.',
   );
-  await expect(send(phone)).toBeDisabled();
+  await expect(send(phone)).toHaveJSProperty('disabled', true);
   for (const size of THREE_SIZES) {
     const label = `${size.width}x${size.height}`;
     await phone.setViewportSize(size);
