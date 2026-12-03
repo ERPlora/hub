@@ -1160,7 +1160,7 @@ employee, is not downloaded, through the API or with the assistant either: "Invo
 Involved: INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, VERIFACTU-F19, BASE-F112, INVOICE-F38, INVOICE-F39
 
 ### INVOICE-F26 Send an invoice by email
-<!-- from WORKBOOK.md sha256:3771d1db6c04 -->
+<!-- from WORKBOOK.md sha256:e553a520d47c -->
 Status: done
 Actor: employee (their invoices), manager, administrator and owner (everyone's), assistant
 Screen: Invoice detail
@@ -1191,7 +1191,8 @@ here. If the owner's account has no email, it is not sent and it says so; a demo
 most 50 emails an hour, because every business shares ERPlora's sending mailbox; the next one is not sent and says "This
 business has sent all the emails it can send in an hour. Try again later.". Someone else's, for an employee, is not
 sent: "Invoice not found.". The accountancy firm sees the emails and sends none.
-Involved: INVOICE-F17, INVOICE-F25, INVOICE-F27, CUSTOMER-F16, VERIFACTU-F19, INVOICE-F38, INVOICE-F39
+Involved: INVOICE-F17, INVOICE-F25, INVOICE-F27, CUSTOMER-F16, VERIFACTU-F19, INVOICE-F38, INVOICE-F39,
+EMAIL_INBOX-F20
 
 ### INVOICE-F27 Set the business's payment details
 <!-- from WORKBOOK.md sha256:b7c50145123c -->
@@ -1364,7 +1365,7 @@ is downloaded and the sheet says why. One that does not exist, "Quote not found.
 Involved: INVOICE-F25, INVOICE-F21, INVOICE-F31, INVOICE-F34, INVOICE-F36, INVOICE-F39
 
 ### INVOICE-F34 Send a quote by email
-<!-- from WORKBOOK.md sha256:f918c141feb3 -->
+<!-- from WORKBOOK.md sha256:cbb8a67a676e -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, assistant, API
@@ -1395,7 +1396,8 @@ leave, the sheet does not say it was sent: it says "Not sent to …" and, on top
 the reason, as with an invoice. It is sent again with the same button. An owner's account without an email and a demo do
 not send, and the business's 50 emails an hour count those of invoices and those of quotes together. One that does not
 exist, "Quote not found.".
-Involved: INVOICE-F26, INVOICE-F33, INVOICE-F31, CUSTOMER-F16, INVOICE-F36, INVOICE-F37, INVOICE-F39
+Involved: INVOICE-F26, INVOICE-F33, INVOICE-F31, CUSTOMER-F16, INVOICE-F36, INVOICE-F37, INVOICE-F39,
+EMAIL_INBOX-F20
 
 ### INVOICE-F35 Convert an accepted quote into an invoice
 <!-- from WORKBOOK.md sha256:aa0a8febff84 -->

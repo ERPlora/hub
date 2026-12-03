@@ -1143,7 +1143,8 @@ cuenta del propietario no tiene correo, no se envía y lo dice; una demo no env�
 correos por hora, porque todos comparten el buzón de envío de ERPlora; el siguiente no se envía y dice «Este negocio ya
 ha enviado todos los correos que puede enviar en una hora. Vuelve a intentarlo más tarde.». La de otro, para un
 empleado, no se envía: «Factura no encontrada.». La gestoría ve los envíos y no envía.
-Implicados: INVOICE-F17, INVOICE-F25, INVOICE-F27, CUSTOMER-F16, VERIFACTU-F19, INVOICE-F38, INVOICE-F39
+Implicados: INVOICE-F17, INVOICE-F25, INVOICE-F27, CUSTOMER-F16, VERIFACTU-F19, INVOICE-F38, INVOICE-F39,
+EMAIL_INBOX-F20
 
 ### INVOICE-F27 Poner los datos de cobro del negocio
 Estado: hecho
@@ -1336,7 +1337,8 @@ que se ha enviado: dice «No enviado a …» y, arriba, «El presupuesto no se h
 una factura. Se envía otra vez con el mismo botón. Una cuenta del propietario sin correo y una demo no envían, y los 50
 correos por hora del negocio cuentan juntos los de facturas y los de presupuestos. Uno que no existe, «Presupuesto no
 encontrado.».
-Implicados: INVOICE-F26, INVOICE-F33, INVOICE-F31, CUSTOMER-F16, INVOICE-F36, INVOICE-F37, INVOICE-F39
+Implicados: INVOICE-F26, INVOICE-F33, INVOICE-F31, CUSTOMER-F16, INVOICE-F36, INVOICE-F37, INVOICE-F39,
+EMAIL_INBOX-F20
 
 ### INVOICE-F35 Convertir un presupuesto aceptado en factura
 Estado: hecho
