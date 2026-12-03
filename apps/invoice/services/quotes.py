@@ -123,11 +123,11 @@ def _same_lines(quote: Quote, rows: list[QuoteLineIn]) -> bool:
                 "prepara un presupuesto para Bodas Mar: catering para 80 personas a 35 € cada una",
             ),
         },
-        "description": "Make a quote (an estimate, not an invoice): the customer's name or their card, and the rows "
-        "of its table in their order: items (description, quantity, unit price WITHOUT tax in cents and the tax %), "
+        "description": "Make a quote (an estimate, not an invoice): the customer's name or their card, and its rows "
+        "in their order: items (description, quantity, unit price WITHOUT tax in cents and the tax %), "
         "sections (a title that groups the items under it and closes with their subtotal) and notes (a line of text). "
-        "Optionally its «attention of» (customer_contact), its free blocks (titled texts and annexes, with the mark "
-        "of where the table goes), notes printed under the totals, a date (today unless said) and valid_until (30 "
+        "Optionally its contact person (customer_contact), its free blocks (titled texts and annexes, with the mark "
+        "of the place of the lines), notes printed under the totals, a date (today unless said) and valid_until (30 "
         "days after its date unless said). It takes its own number (PRE-2026-000001), "
         "never one of an invoice series, and is born a draft: it becomes pending once sent to the customer. The "
         "server computes the tax, closed once per rate.",
@@ -202,7 +202,7 @@ def _changes(ctx: OperationContext, quote: Quote, data: QuoteUpdateIn) -> list[s
             "en": (
                 "change the validity of quote PRE-2026-000001 to 31 December",
                 "add a note to quote PRE-2026-000002: materials not included",
-                "add an upkeep section with 10 hours at 45 € to quote PRE-2026-000001",
+                "put an upkeep section of 10 hours at 45 € in quote PRE-2026-000001",
                 "address quote PRE-2026-000002 to the attention of the technical director",
             ),
             "es": (
@@ -212,10 +212,10 @@ def _changes(ctx: OperationContext, quote: Quote, data: QuoteUpdateIn) -> list[s
                 "pon el presupuesto PRE-2026-000002 a la atención de la directora técnica",
             ),
         },
-        "description": "Change a draft or pending quote (by its number): only what is sent changes, the customer, its «attention "
-        "of» (customer_contact), the date, valid_until, the notes, its free blocks (all at once) or all the rows of its "
-        "table at once, items, sections and notes in their order (the rows sent replace the old ones: to add a section "
-        "or an item, read the quote and send its rows with the new one in its place); an empty customer_id unlinks its "
+        "description": "Change a draft or pending quote (by its number): only what is sent changes, the customer, its contact "
+        "person (customer_contact), the date, valid_until, the notes, its free blocks (all at once) or all its rows at once, "
+        "items, sections and notes in their order (the rows given replace the old ones: to put in a section or an item, read the "
+        "quote and give all its rows with the new one in its place); an empty customer_id unlinks its "
         "customer card. Its number never changes. An accepted, rejected or invoiced quote is refused.",
         "risk": "normal",
         "summary": assistant_cards.lines,

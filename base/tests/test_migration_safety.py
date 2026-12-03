@@ -48,6 +48,9 @@ ACCEPTED = {
     ("flow", "0005_flow_recipe", "AddField", "flow.recipe_digest"),
     ("invoice", "0002_net_prices_and_short_numbers", "AddField", "invoiceline.discount_amount"),
     ("invoice", "0004_platform_ref", "AddField", "invoice.language"),
+    # The code of before writes only items (the column's db_default): the constraint refuses none of its rows.
+    ("invoice", "0014_document_rows_and_blocks", "AddConstraint", "invoiceline.invoice_line_figures_only_on_items"),
+    ("invoice", "0014_document_rows_and_blocks", "AddConstraint", "quoteline.invoice_quote_line_figures_only_on_items"),
     ("payment", "0002_payment_trail", "AddField", "payment.approved_by"),
     ("payment", "0002_payment_trail", "AddField", "payment.cancelled_by"),
     ("sale", "0004_voucher_lines", "AddField", "orderline.voucher_name"),
