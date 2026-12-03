@@ -13,7 +13,7 @@ from apps.customer.schemas.fields import Email
 from apps.invoice.models import InvoiceEmail
 from apps.invoice.schemas.fields import InvoiceRefIn, _blank_to_none
 from apps.invoice.schemas.quotes import QuoteRefIn
-from apps.sale.schemas.fields import AttemptKey
+from base.attempt_key import AttemptKey
 from base.sensitive import CUSTOMER_CONTACT
 
 EmailStatus = Literal[*InvoiceEmail.Status.values]

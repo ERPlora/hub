@@ -27,7 +27,6 @@ from apps.sale.schemas.fields import (
     SAY_WHAT_IS_ADDED,
     SAY_WHICH_METHOD,
     SERVICE_LINES,
-    AttemptKey,
     Cents,
     CheckLineId,
     Closed,
@@ -39,6 +38,7 @@ from apps.sale.schemas.fields import (
 )
 from apps.sale.schemas.lines import ComboLineIn, OpenLineIn, ProductLineIn, ServiceLineIn
 from apps.tax.schemas.references import ITS_TAX_CATEGORY
+from base.attempt_key import AttemptKey
 from base.schemas.assistant import IN_OWN_WORDS
 from base.sensitive import COSTS
 

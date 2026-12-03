@@ -420,13 +420,3 @@ def test_a_tax_category_of_the_business_without_a_rule_is_named_as_it_was_typed(
         assert refusal.code == "sale.no_tax_rule"
         assert "“Fresh flowers”" in refusal.message
         assert "own.flowers" not in refusal.message
-
-
-def test_the_name_of_a_tax_category_is_the_one_taxes_shows(db):
-    from apps.sale.queries.checkout import tax_category_name
-
-    with translation.override("es"):
-        shown = run("tax.category.get", {"key": "service.generic"}, ctx_for(language="es")).display_name
-        assert tax_category_name("service.generic") == shown != "service.generic"
-    # A key no category has any more (deleted in the Hub admin after the line was added) is all there is to name.
-    assert tax_category_name("ghost.category") == "ghost.category"

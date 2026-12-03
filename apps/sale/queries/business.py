@@ -6,19 +6,16 @@ from live.operations import AI, operation
 
 from apps.sale.schemas.fields import EmptyIn
 from apps.sale.schemas.figures import BusinessDayOut
-from apps.tax.queries.jurisdiction import business_jurisdiction, business_tax_kind, business_today
+from apps.tax.queries.jurisdiction import LIMITS_CURRENCY, business_tax_kind, business_today
 from apps.tax.schemas.jurisdiction import TAX_KIND_NAMES
 from base.approvals import approval_of, digest
 from base import operations as platform
 from base import business
 from base.models.approvals import Approval
 
-#: The currency Spanish law writes its limits in (Ley 7/2012, RD 1619/2012): the law's, not the business's.
-LIMITS_CURRENCY = "EUR"
-#: In a business of Spain, no cash at all from this total on (Ley 7/2012, art. 7), mixed included.
+#: In a business of Spain, no cash at all from this total on (Ley 7/2012, art. 7), mixed included; in the currency
+#: the law writes its limits in (Taxes' ``LIMITS_CURRENCY``).
 CASH_LIMIT = {"ES": 100_000}
-#: In a business of Spain, a ticket (simplified invoice) up to this total, VAT included (RD 1619/2012).
-TICKET_LIMIT = {"ES": 300_000}
 
 
 TAX_CATEGORY_MISSING = _(
@@ -31,12 +28,6 @@ def business_currency(ctx: OperationContext) -> str:
     charges asks (``base.operations.business_currency``, BASE-F50), on ERPlora's own hub too, never a copy of its own.
     Sales' public answer: Cash register counts in it (``requires = ["sale"]``)."""
     return platform.business_currency(ctx.scope)
-
-
-def business_country() -> str:
-    """The business's country, from Taxes' one jurisdiction of the business (TAX-F11)."""
-    country, _region = business_jurisdiction()
-    return country
 
 
 def actor(ctx: OperationContext) -> str:

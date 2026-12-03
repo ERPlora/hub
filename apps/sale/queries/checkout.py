@@ -13,7 +13,7 @@ from live.operations import AI, operation
 from apps.sale import pricing
 from apps.sale.models.orders import Order, OrderLine
 from apps.sale.models.sales import Sale
-from apps.sale.queries.business import CASH_LIMIT, LIMITS_CURRENCY, TICKET_LIMIT, business_country
+from apps.sale.queries.business import CASH_LIMIT
 from apps.sale.queries.departments import hold_departments
 from apps.sale.queries.line_parts import charge_parts, combo_name, dish_name, dishes_of, folded_names, is_child, ratio_of
 from apps.sale.queries.order_lines import (
@@ -27,7 +27,8 @@ from apps.sale.queries.orders import ORDER_CHANGED, find_order, pending_lines
 from apps.sale.queries.service_lines import Booking, freeze_service_line
 from apps.sale.queries.settings import current_settings
 from apps.sale.schemas.checkout import PreviewIn, PreviewOut
-from apps.tax.models import TaxCategory
+from apps.tax.queries.categories import tax_category_name
+from apps.tax.queries.jurisdiction import LIMITS_CURRENCY, TICKET_LIMIT, business_country
 
 
 def lines_to_charge(order: Order, line_ids: list[UUID]) -> tuple[list[OrderLine], bool]:
@@ -74,14 +75,6 @@ def valuate(
         ticket_amount=discount_amount,
         category_name=tax_category_name,
     )
-
-
-def tax_category_name(key: str) -> str:
-    """The name Taxes shows for the tax category ``key``, in the active language (a factory category's
-    translated, one of the business's as typed); the key itself once no category has it (deleted in the Hub
-    admin after the line was added). Read only when a line is refused for want of a rule."""
-    category = TaxCategory.objects.filter(key=key).first()
-    return category.display_name if category else key
 
 
 def breakdown_rows(breakdown: list[dict]) -> list[dict]:

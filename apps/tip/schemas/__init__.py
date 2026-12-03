@@ -9,7 +9,8 @@ from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 from pydantic import ConfigDict, StringConstraints, field_validator, model_validator
 
-from apps.sale.schemas.fields import A_METHOD, A_SALE, AttemptKey, Cents, Closed, MethodType, Page, PageIn, PositiveCents
+from apps.sale.schemas.fields import A_METHOD, A_SALE, Cents, Closed, MethodType, Page, PageIn, PositiveCents
+from base.attempt_key import AttemptKey
 from base.schemas.assistant import names
 
 #: How many suggestions each payment method offers at the charge.

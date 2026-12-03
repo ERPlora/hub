@@ -24,13 +24,13 @@ from apps.invoice.services.payment_details import payment_of
 from apps.invoice.services.recipient import _chosen_card, _recipient
 from apps.invoice.services.writes import _detail, _today
 from apps.invoice.withholding import columns
-from apps.sale.queries.business import TICKET_LIMIT, business_country, money_text
-from apps.sale.queries.checkout import tax_category_name
 from apps.tax.queries.calculation import round_half_up
-from apps.tax.queries.jurisdiction import business_tax_kind
+from apps.tax.queries.categories import tax_category_name
+from apps.tax.queries.jurisdiction import LIMITS_CURRENCY, TICKET_LIMIT, business_country, business_tax_kind
 from apps.tax.queries.naming import resolve_category_text
 from apps.tax.queries.resolution import resolve_tax
 from base import operations as base_operations
+from base.business import money_text
 
 SERIES_INACTIVE = _("This series is not active: activate it or choose another one.")
 
@@ -272,11 +272,11 @@ def _operation_text(parts) -> str:
 
 
 def _within_ticket_limit(series: InvoiceSeries, total: int) -> None:
-    """A ticket (F2) up to the till's own limit (RD 1619/2012 art. 4; Sales' ``TICKET_LIMIT``)."""
+    """A ticket (F2) up to the till's own limit (RD 1619/2012 art. 4)."""
     limit = TICKET_LIMIT.get(business_country())
     if series.invoice_type == "F2" and limit is not None and total > limit:
         raise Conflict(
-            str(TICKET_OVER_LIMIT) % {"limit": money_text(limit)},
+            str(TICKET_OVER_LIMIT) % {"limit": money_text(limit, LIMITS_CURRENCY)},
             code="invoice.ticket_over_limit",
         )
 

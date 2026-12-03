@@ -13,7 +13,6 @@ from apps.sale.schemas.checkout import BreakdownOut, FiscalStatus
 from apps.sale.schemas.fields import (
     A_SALE,
     SAY_WHICH_SALE,
-    AttemptKey,
     Cents,
     Closed,
     DocumentType,
@@ -26,6 +25,7 @@ from apps.sale.schemas.fields import (
     _text,
 )
 from apps.tax.schemas.references import ITS_TAX_CATEGORY
+from base.attempt_key import AttemptKey
 from base.sensitive import COSTS
 
 

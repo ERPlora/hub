@@ -5079,7 +5079,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `test_a_secret_reaches_the_browser_hidden_on_its_card_and_its_write_as_typed`); una clave de intento
   (idempotencia: la que el llamador crea una vez y repite en cada reintento), la que su esquema marca
   `json_schema_extra={"attempt_key": True}` (`ATTEMPT_KEY`, siempre sobre un texto; en un tipo anotado, como
-  `AttemptKey` de Ventas, vale en cada uso), no sale ni en la tarjeta ni en la vista previa, a cualquier profundidad y
+  `AttemptKey` de `base.attempt_key`, vale en cada uso), no sale ni en la tarjeta ni en la vista previa, a cualquier profundidad y
   aunque vaya vacía (`_said` la deja fuera como `_LEFT_OUT`), y la escritura la recibe entera; lo comprueban
   `test_an_attempt_key_its_schema_marks_never_reaches_the_card_at_any_depth`,
   `test_the_yes_runs_the_write_with_its_attempt_keys_as_sent` y el trinquete
