@@ -41,8 +41,11 @@ function tick(index: number, on: boolean): void {
   ticked.value = everyBlock().filter((at) => (at === index ? on : ticked.value.includes(at)));
 }
 
-/** None while every block is ticked: then all of them go. */
-const chosenBlocks = () => (ticked.value.length < choices.value.length ? { blocks: [...ticked.value] } : {});
+/** None while every block is ticked: then all of them go. Else the blocks still ticked, the mark of the lines kept. */
+const chosenBlocks = () =>
+  ticked.value.length < choices.value.length && props.quote
+    ? { blocks: props.quote.blocks.filter((block, index) => block.kind === 'lines' || ticked.value.includes(index)) }
+    : {};
 
 /** The quote's customer by its name, linked to its card while that is read. */
 function quoteCustomer(quote: QuoteOut): Recipient {

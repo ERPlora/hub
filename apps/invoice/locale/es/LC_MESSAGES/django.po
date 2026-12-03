@@ -1497,10 +1497,20 @@ msgstr "Escribe el texto del bloque."
 msgid "An item needs its quantity, its price and its tax."
 msgstr "Una partida necesita su cantidad, su precio y su impuesto."
 
-#: services/quote_conversion.py
-#, python-format
-msgid "The quote has no free block %(index)s."
-msgstr "El presupuesto no tiene el bloque libre %(index)s."
+#: line_kinds.py
+msgctxt "document block"
+msgid "Text"
+msgstr "Texto"
+
+#: line_kinds.py
+msgctxt "document block"
+msgid "Annex"
+msgstr "Anexo"
+
+#: line_kinds.py
+msgctxt "document block"
+msgid "Table of lines"
+msgstr "Tabla de líneas"
 
 #: templates/invoice/invoice.html
 msgid "Attention of"

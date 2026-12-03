@@ -22,6 +22,12 @@ class LineKind(models.TextChoices):
 
 LINES_MARK = "lines"
 ANNEX = "annex"
+#: How a person reads the kind of a free block (the assistant's card says it so).
+BLOCK_KINDS = (
+    ("text", pgettext_lazy("document block", "Text")),
+    (ANNEX, pgettext_lazy("document block", "Annex")),
+    (LINES_MARK, pgettext_lazy("document block", "Table of lines")),
+)
 #: What a section or a note of a quote keeps at zero; an invoice's line has a discount and a surcharge too.
 QUOTE_FIGURES = ("quantity", "unit_price", "tax_rate", "base_amount", "tax_amount", "total_amount")
 INVOICE_FIGURES = (*QUOTE_FIGURES, "discount_amount", "surcharge_rate")
