@@ -1329,6 +1329,21 @@ msgctxt "invoice"
 msgid "payment method"
 msgstr "forma de pago"
 
+#: models.py
+msgctxt "invoice"
+msgid "origin"
+msgstr "origen"
+
+#: models.py
+msgctxt "invoice"
+msgid "sold by"
+msgstr "vendido por"
+
+#: models.py
+msgctxt "invoice"
+msgid "served by"
+msgstr "atendido por"
+
 #: models.py templates/invoice/invoice.html templates/invoice/email.txt
 msgid "IBAN"
 msgstr "IBAN"

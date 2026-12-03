@@ -44,6 +44,8 @@ class InvoiceSourceOut(Schema):
     number: str = Field(description="Its number, e.g. 20261014-0007.")
     business_day: date = Field(description="The business day it was charged on.")
     charged_at: datetime = Field(description="When it was charged.")
+    charged_by: str = Field(description="Who charged it, as the till keeps them.")
+    staff_id: UUID | None = Field(description="The staff record it was attributed to; empty for no one.")
     currency: str = Field(description="Its currency.")
     tax_included: bool = Field(description="Whether its prices include VAT.")
     total: int = Field(description="Total charged, in cents.", json_schema_extra=MONEY)
