@@ -7,7 +7,8 @@ workers share the businesses out: a worker takes a business due from the list, a
 and puts it back with its next time:
 
 - the next run of a task of one of its apps that are on, or the next try of a delivery (``base.queries.due_work``, read
-  when the visit ends); a task that runs on demand has none while its app has nothing for it to do, so it wakes nobody;
+  when the visit ends); a task that runs on demand has none while its app has nothing for it to do, so it wakes nobody,
+  and one that keeps to the business's use (``scheduler.paced_by_use``) wakes it only while it is in use;
 - or its check: ``CHECK_IN_USE`` after the visit while the business is in use (someone had activity there in the last
   ``IN_USE_WINDOW``: ``services.activation.hubs_seen_since``), ``CHECK_IDLE`` if not. It finds what a lost notice did
   not say, which only shows while someone works there.
@@ -70,9 +71,11 @@ NEXT_PASS = dt.timedelta(milliseconds=1)
 
 def _next_visit(due: DueWork, now: dt.datetime, *, in_use: bool) -> dt.datetime:
     """When a business visited at ``now`` is due again: its next task or delivery, or its check if that comes first;
-    at the next pass when one of them is already due (more than a visit runs)."""
+    at the next pass when one of them is already due (more than a visit runs). A task that keeps to the business's use
+    counts only while it is in use: otherwise it runs at the check."""
     check = now + (CHECK_IN_USE if in_use else CHECK_IDLE)
-    first = min(at for at in (due.task_at, due.delivery_at, check) if at is not None)
+    paced = due.paced_at if in_use else None
+    first = min(at for at in (due.task_at, due.delivery_at, paced, check) if at is not None)
     return max(first, now + NEXT_PASS)
 
 
@@ -165,7 +168,7 @@ class HubVisits:
         self._sweep(hub, now)
         with atomic():  # one transaction: the tasks on demand moved, then what comes next and the metrics' reading
             scheduler.refresh(now, scope=scope, active=apps)
-            due = queries.due_work.next_due(apps)
+            due = queries.due_work.next_due(apps, paced=scheduler.paced_by_use())
             reading = visit_readings.read(hub.slug, apps)
         visit_readings.keep(str(hub.pk), reading)
         if taken >= relay.TAKE_PER_TICK:
