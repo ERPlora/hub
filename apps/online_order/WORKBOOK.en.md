@@ -104,12 +104,13 @@ oldest to the newest. From here you accept each one, and it goes into its table'
 of its own) and on to the kitchen, or you reject it.
 
 #### Details
-<!-- from WORKBOOK.md sha256:4941e7b08f0d -->
+<!-- from WORKBOOK.md sha256:cf153156983a -->
 Menu **Online orders → Orders**, or the notice "2 orders to accept" of the notification centre, which leads
 here while any is left. List: Where ("Table 4 · Terrace"; "Deleted table" if it no longer exists; "Pickup · Dec 2, 2026, 1:30 PM" for
 a pickup order and "Delivery · Dec 2, 2026, 9:30 PM" for a delivery one), Customer (the name and phone of who ordered
 ahead, or "Deleted customer" if their card no longer exists, and for delivery also their address and postal code:
-"Ana García · +34600111222 · Calle Mayor 3, 2.º B · 28001"; nothing for a table's), Order (each line with
+"Ana García · +34600111222 · Calle Mayor 3, 2.º B · 28001", only "Deleted customer" if their data was erased
+(ONLINE_ORDER-F17); nothing for a table's), Order (each line with
 its quantity, what goes with it and its note: "2× Croquettes (Aioli) · 1× Menu of the day (Lentils, Hake)"; for
 delivery it ends in the delivery charge, "Delivery €2.50", or "Free delivery" if its zone charges nothing), Total and
 Sent (the time), in table or cards view. Per row, **Accept** (the tick icon) and **Reject** (the cross one), which asks
@@ -219,7 +220,7 @@ under the business's name, with no menu or order; the orders that phone already 
 "Reconnecting…" while the live connection recovers (what is painted stays).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:90d24d7491af -->
+<!-- from WORKBOOK.md sha256:93ebf398e0a9 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -239,7 +240,7 @@ under the business's name, with no menu or order; the orders that phone already 
 | ONLINE_ORDER-F14 | The customer orders for delivery | done |
 | ONLINE_ORDER-F15 | Accept or reject a delivery order | done |
 | ONLINE_ORDER-F16 | The customer sees whether their delivery order was accepted | done |
-| ONLINE_ORDER-F17 | Erase a customer's personal data (GDPR) | not done |
+| ONLINE_ORDER-F17 | Erase a customer's personal data (GDPR) | done |
 
 ### ONLINE_ORDER-F01 Generate or regenerate a table's QR
 <!-- from WORKBOOK.md sha256:8ca4c9e30385 -->
@@ -617,8 +618,8 @@ If it fails: without a connection, "Reconnecting…" and what is painted stays u
 Involved: ONLINE_ORDER-F11, ONLINE_ORDER-F14, ONLINE_ORDER-F15, ONLINE_ORDER-F17
 
 ### ONLINE_ORDER-F17 Erase a customer's personal data (GDPR)
-<!-- from WORKBOOK.md sha256:3940a9eb551a -->
-Status: not done — erasing the address of delivery orders is missing
+<!-- from WORKBOOK.md sha256:042f9e4d7ade -->
+Status: done
 Actor: system
 Screen: Orders
 Steps:
@@ -679,7 +680,7 @@ Regenerating is **high risk** for the assistant: the printed QR stops working an
 asks for confirmation before doing it.
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:a74855cdd8b5 -->
+<!-- from WORKBOOK.md sha256:60b2af8fd258 -->
 
 | Notice | When | What it carries |
 |---|---|---|
@@ -689,19 +690,20 @@ asks for confirmation before doing it.
 | `online_order.order.rejected` | An order is rejected | The order (`order_id`), the table (`table_id`; empty for a pickup order) and its total (`total`) |
 | `online_order.settings.updated` | The settings are saved | The settings that changed (`fields`) |
 | `online_order.customer.reassigned` | The orders of a card merged into another move to the one that stays | The card that stays (`id`) and the merged one (`absorbed_id`) |
+| `online_order.customer.erased` | A card's delivery orders are left without an address because its data was erased | The card (`id`) |
 | `online_order.delivery_zone.created` | A delivery zone is created | The zone (`id`) |
 | `online_order.delivery_zone.updated` | A delivery zone is changed | The zone (`id`) |
 | `online_order.delivery_zone.deleted` | A delivery zone is deleted | The zone (`id`) |
 
 ### What it reacts to
-<!-- from WORKBOOK.md sha256:4252f5413b81 -->
+<!-- from WORKBOOK.md sha256:59ccc0fadd9b -->
 
-| Notice | From | What it does | Service |
-|---|---|---|---|
-| Cards merged (`customer.customer.merged`) | Customers | Moves the merged card's orders to the one that stays (F10) | `online_order.customer.reassign` |
+| Notice | From | What it does | Flows | Service |
+|---|---|---|---|---|
+| Cards merged (`customer.customer.merged`) | Customers | Moves the merged card's orders to the one that stays | F10, F15 | `online_order.customer.reassign` |
+| Data erased (`customer.customer.erased`) | Customers | Empties the address and the postal code of the card's delivery orders | F17 | `online_order.customer.erase` |
 
-Deleting a card or erasing its data asks nothing here: the order does not copy the name nor the phone, it reads them from
-the card.
+Deleting a card asks nothing here: the order does not copy the name nor the phone, it reads them from the card.
 
 ### Who can do what
 <!-- from WORKBOOK.md sha256:526fb0082640 -->

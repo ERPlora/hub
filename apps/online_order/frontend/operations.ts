@@ -1,5 +1,5 @@
-// Types of Online orders' operations for the SDK (`useLive`, `useCommand`), from apps/online_order/schemas.py. Written by
-// hand: nothing generates them from `/api/openapi.json`. Keep them in step with schemas.py and with
+// Types of Online orders' operations for the SDK (`useLive`, `useCommand`), from apps/online_order/schemas/. Written by
+// hand: nothing generates them from `/api/openapi.json`. Keep them in step with schemas/ and with
 // `frontend/generated/operations.json`. A table is said as Tables says it (`TableRefIn`).
 import type { TableRefIn } from '../../table/frontend/operations/tables';
 
