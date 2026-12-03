@@ -19,7 +19,7 @@ from apps.email_inbox import composing, events
 from apps.email_inbox.models import Account, Conversation, Message, OutgoingFile
 from apps.email_inbox.queries import access
 from apps.email_inbox.schemas.deliveries import DeliveryRefIn
-from apps.email_inbox.schemas.senders import SendersIn
+from apps.email_inbox.schemas.accounts import EmailAccountSendersIn
 from apps.email_inbox.schemas.sending import AttachmentIn, RetryIn, SendIn, SentOut
 from base import business_mail, outbound
 from base.business import business_zone
@@ -234,6 +234,7 @@ def _already(ctx: OperationContext, key: UUID) -> Message | None:
         "send_key per email (the same one if you retry it).",
         # What leaves cannot be called back: the person reads the whole email on the card and sends it.
         "risk": "high",
+        "items": {"attachments": lambda ctx, files: [file.name for file in files]},
     },
 )
 def send_message(ctx: OperationContext, data: SendIn) -> dict:
@@ -261,8 +262,8 @@ def send_message(ctx: OperationContext, data: SendIn) -> dict:
             "en": ("send again the email that did not go out", "retry the failed email to Ana"),
             "es": ("vuelve a enviar el correo que no salió", "reintenta el correo a Ana que no se envió"),
         },
-        "description": "Sends again an email of the business's email accounts that its server did not take (it says "
-        "«Not sent»), with the same key: it never leaves twice.",
+        "description": "Sends again an email of the business's email accounts that its server did not take, with the "
+        "same key: it never leaves twice.",
         "risk": "high",
     },
 )
@@ -291,7 +292,7 @@ def retry_message(ctx: OperationContext, data: RetryIn) -> dict:
 def _senders(ctx: OperationContext) -> list:
     if not ctx.has("email_inbox.reply"):
         return []
-    return get("email_inbox.account.senders")(ctx, SendersIn()).rows
+    return get("email_inbox.account.senders")(ctx, EmailAccountSendersIn()).rows
 
 
 def senders_of(ctx: OperationContext) -> list[tuple[str, str]]:

@@ -26,6 +26,8 @@ from functools import partial
 
 from imapclient.imap_utf7 import decode as utf7_decode
 
+from base.tests.quiet_server import QuietServer
+
 HOST = "127.0.0.1"
 _MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 _DATE = re.compile(rb"\s?(\d{1,2})-([A-Za-z]{3})-(\d{4})")
@@ -591,10 +593,8 @@ class _ImapSession:
         return b"* %d FETCH (" % sequence + b" ".join(_fetch_item(message, name) for name in names) + b")"
 
 
-class _ImapListener(socketserver.ThreadingTCPServer):
-    daemon_threads = True
-    allow_reuse_address = True
-    block_on_close = False
+class _ImapListener(QuietServer):
+    """The quiet server of the tests' doubles: a client that hangs up says nothing (its threads are daemon)."""
 
     def __init__(self, fake: "FakeImap", port: int):
         self.fake = fake

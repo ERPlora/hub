@@ -4,6 +4,7 @@ conversation gets the customer's reply, and Invoicing tells how it ended as with
 servers and the real Invoicing."""
 
 import pytest
+from django.apps import apps as django_apps
 
 from apps.email_inbox import credentials
 from apps.email_inbox.models import Conversation, Message
@@ -11,6 +12,7 @@ from apps.email_inbox.tests.fake_mail import fake_mail, fake_mail_certificate
 from apps.invoice.models import InvoiceEmail
 from apps.invoice.tests.conftest import ISSUER
 from apps.invoice.tests.manual import manual
+from base import business_mail
 from base.models import Membership
 from base.tenancy.context import current_alias
 
@@ -101,3 +103,16 @@ def test_a_password_the_server_no_longer_accepts(citas, emailed, fake_mail):
     assert (email.status, email.error_code) == ("failed", "invoice.email_password_rejected")
     citas.refresh_from_db()
     assert citas.status == "password_rejected"
+
+
+def test_the_business_mail_offers_the_accounts_with_why_one_does_not_send(make_user):
+    reader = make_user("eva")
+    make_account("citas@salon.example", people=(reader.person,))
+    make_account("info@salon.example", people=(reader.person,), status="password_rejected")
+    inbox = django_apps.get_app_config("email_inbox")
+
+    assert inbox.mail_senders(as_person(reader)) == [
+        ("citas@salon.example", ""),
+        ("info@salon.example", business_mail.PASSWORD_REJECTED),
+    ]
+    assert inbox.mail_senders(as_person(reader, role="hub_accountant")) == []

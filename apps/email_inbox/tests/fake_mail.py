@@ -35,6 +35,7 @@ from dataclasses import dataclass
 from email import message_from_bytes, policy
 from email.message import EmailMessage
 from pathlib import Path
+from typing import NamedTuple
 
 import certifi
 import pytest
@@ -150,6 +151,10 @@ class Received:
 # SMTP
 
 
+class _Login(NamedTuple):
+    login: bytes
+
+
 class _SmtpHandler:
     """What the SMTP listeners share: the users' logins, what they took and what they refuse."""
 
@@ -185,7 +190,8 @@ class _SmtpHandler:
         if not isinstance(auth_data, LoginPassword):
             return AuthResult(success=False, handled=False)
         mailbox = self.store.login(auth_data.login.decode(), auth_data.password.decode())
-        return AuthResult(success=mailbox is not None, handled=False, auth_data=auth_data)
+        # Only the login is kept for the session: aiosmtpd logs what it keeps.
+        return AuthResult(success=mailbox is not None, handled=False, auth_data=_Login(auth_data.login))
 
 
 def _free_port() -> int:

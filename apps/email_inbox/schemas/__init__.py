@@ -2,3 +2,5 @@
 
 Every field has a description: these schemas are also the JSON Schema of the assistant's tools.
 """
+
+from . import accounts as accounts

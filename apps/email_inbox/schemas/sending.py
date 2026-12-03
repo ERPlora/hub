@@ -3,7 +3,7 @@ again one that did not leave, and the files an email carries."""
 
 import base64
 import binascii
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from django.utils.translation import gettext_lazy as _
@@ -13,6 +13,8 @@ from pydantic import AfterValidator, StringConstraints, model_validator
 from pydantic_core import InitErrorDetails, PydanticCustomError, ValidationError
 
 from apps.customer.schemas.fields import Email
+from apps.email_inbox.models import Message
+from base.schemas.assistant import IN_OWN_WORDS
 
 #: The most the files of one email may weigh together: what the large mail services take (Gmail, Outlook and Yahoo,
 #: 25 MB). An account's server that takes less says so when it refuses the email.
@@ -78,8 +80,11 @@ class SendIn(Schema):
         title=gettext_noop("To"),
         description="Who it goes to. A reply without it goes to the address the email it answers asks for (its "
         "Reply-To, else whoever sent it).",
+        json_schema_extra=IN_OWN_WORDS,
     )
-    cc: list[Email] = Field(default_factory=list, title=gettext_noop("Cc"), description="Copied, if anyone.")
+    cc: list[Email] = Field(
+        default_factory=list, title=gettext_noop("Cc"), description="Copied, if anyone.", json_schema_extra=IN_OWN_WORDS
+    )
     subject: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] = Field(
         "",
         title=gettext_noop("Subject"),
@@ -119,6 +124,8 @@ class SentOut(Schema):
     id: UUID = Field(description="The email.")
     conversation_id: UUID = Field(description="Its conversation.")
     account_id: UUID = Field(description="The account it leaves from.")
-    status: str = Field(description="queued and sending: on its way; sent: its server took it; failed: it refused it.")
+    status: Literal[*Message.Status.values] = Field(
+        description="queued and sending: on its way; sent: its server took it; failed: it refused it."
+    )
     error_code: str = Field("", description="Why it did not leave, when it failed.")
     error_message: str = Field("", description="What the server said, when it refused it.")

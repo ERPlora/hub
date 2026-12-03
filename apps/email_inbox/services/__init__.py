@@ -5,6 +5,7 @@ fetching an attachment and sending talk to the server with no transaction and no
 record of what the server answered, in short transactions of their own.
 """
 
+from . import accounts as accounts
 from . import chat_messages as chat_messages
 from . import deliveries as deliveries
 from . import sending as sending
