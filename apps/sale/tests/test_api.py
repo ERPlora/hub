@@ -131,10 +131,11 @@ def test_the_api_keeps_parity():
     assert ensure_api_parity(api) == []
 
 
-def test_the_reactions_have_no_route():
-    # Only the platform runs them: when Customers merges two cards, when Invoicing issues a document.
+def test_what_only_the_system_runs_has_no_route():
+    # Only the platform runs them: when Customers merges two cards, when Invoicing issues a document, when
+    # Invoicing's public page opens the ticket of a code.
     bound = {operation for _m, _p, operation in ROUTES}
-    assert {"sale.customer.reassign", "sale.sale.record_invoice"}.isdisjoint(bound)
+    assert {"sale.customer.reassign", "sale.sale.record_invoice", "sale.receipt_code.resolve"}.isdisjoint(bound)
 
 
 @HUB_DB

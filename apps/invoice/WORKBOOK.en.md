@@ -1649,11 +1649,12 @@ notice delivery hands it these notices afterwards and, if that one stayed "pendi
 8… seconds up to 8 times; after that, it comes out with "Issue now" (INVOICE-F06).
 
 ### What it needs from other apps
-<!-- from WORKBOOK.md sha256:138fda6dac4f -->
+<!-- from WORKBOOK.md sha256:d1f28f420e7b -->
 
-- **Sales** (requirement): the sale, its lines, its refunds and its void, read from its rows; and
-  `sale.sale.record_invoice`, by name and with the platform's permission, to give the sale, its void or
-  its refund the document it was waiting for (INVOICE-F06).
+- **Sales** (requirement): the sale, its lines, its refunds and its void, read from its rows;
+  `sale.receipt_code.resolve`, by name and with the platform's permission, to know which sale a ticket's
+  code opens and whether it has expired (INVOICE-F04); and `sale.sale.record_invoice`, likewise, to give the
+  sale, its void or its refund the document it was waiting for (INVOICE-F06).
 - **Taxes** (requirement): the rule frozen in each line of the sale (tax, regime, qualification, rate and
   surcharge) and, in the manual entry by category, the rule in force on the day of the invoice (`resolve_tax`, in the
   business's tax territory); the tax of a territory (`tax_kind_of`, `business_tax_kind`) for what has no

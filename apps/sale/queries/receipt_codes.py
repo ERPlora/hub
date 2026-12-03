@@ -4,18 +4,21 @@
 sale's id with the server's secret key. It is never stored: every sale charged as a ticket has it, the same on every
 reprint, and nobody can make one without the key. Another business's sale has another id, so its code opens nothing
 here even when the numbers match. Codes signed before the key changed still open while the old key stays in
-``SECRET_KEY_FALLBACKS``.
+``SECRET_KEY_FALLBACKS``. Invoicing's public page asks for the sale of a code by name (``sale.receipt_code.resolve``).
 """
 
 import datetime as dt
 import hmac
 
 from django.conf import settings
+from django.utils import timezone
 from django.utils.crypto import salted_hmac
 from live.context import OperationContext
+from live.operations import INTERNAL, operation
 
 from apps.sale.models.sales import FiscalStatus, Sale
 from apps.sale.models.settings import Settings as SaleSettings
+from apps.sale.schemas.sales import ReceiptCodeIn, ReceiptCodeOut
 
 #: Four years from the charge: the limitation period (art. 66 LGT), the one art. 15.3 RD 1619/2012 gives a rectifying
 #: invoice; no rule sets another for the full invoice a customer may demand (art. 7.2 and 7.3).
@@ -76,3 +79,17 @@ def sale_of_code(code: str) -> Sale | None:
 def expired(sale: Sale, now: dt.datetime) -> bool:
     """Whether the code of ``sale`` no longer opens it at ``now``."""
     return now > sale.created_at + CODE_LIFETIME
+
+
+@operation(
+    "sale.receipt_code.resolve",
+    kind="query",
+    # Declared by no role: only the system context (``*``) holds it, as Invoicing's public page runs it.
+    permission="sale.resolve_receipt_code",
+    input=ReceiptCodeIn,
+    output=ReceiptCodeOut,
+    ai=INTERNAL,
+)
+def resolve(ctx: OperationContext, data: ReceiptCodeIn) -> dict:
+    sale = sale_of_code(data.code)
+    return {"sale_id": sale.id if sale else None, "expired": sale is not None and expired(sale, timezone.now())}

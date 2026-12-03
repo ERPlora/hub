@@ -210,6 +210,15 @@ class SaleOut(Schema):
     )
 
 
+class ReceiptCodeIn(Schema):
+    code: str = Field(max_length=64, description="The code printed on the ticket, as the customer typed it.")
+
+
+class ReceiptCodeOut(Schema):
+    sale_id: UUID | None = Field(description="The sale whose ticket carries the code; none when it opens nothing.")
+    expired: bool = Field(description="Whether the code no longer opens its sale (four years from the charge).")
+
+
 class SaleRefIn(Closed):
     sale_id: UUID | None = Field(None, description="The sale's id.", json_schema_extra=A_SALE)
     sale: _text(24, 1) | None = Field(
