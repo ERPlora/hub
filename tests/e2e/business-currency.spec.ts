@@ -11,7 +11,7 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 import { A, api, login, psql, registerBusinessIn, registrationOf, type Registration, shot, shown, untilStill } from './helpers';
 import { rowAction } from './service-helpers';
 import { createProduct, dialog, productsReady } from './inventory-helpers';
-import { ensureIssuer, issuedIds, issuerBackAndInvoicesGone, issuerNow, type IssuerOut, issueSheet, snapshotSeries } from './invoice-helpers';
+import { a4, ensureIssuer, issuedIds, issuerBackAndInvoicesGone, issuerNow, type IssuerOut, issueSheet, snapshotSeries } from './invoice-helpers';
 
 const KEY = 'FIX-HUB-APPS-CHARGE-IN-EUR-WHATEVER-THE-COUNTRY';
 const SIZES = [
@@ -132,14 +132,14 @@ test(`a business in Poland counts, invoices and prices in złoty in 390, 834 and
     await close.locator('[data-testid=cash-register-close-cancel]').click();
     await expect(close).toBeHidden();
 
-    // Invoicing: the list's total and the detail's totals in złoty.
+    // Invoicing: the list's total, and the A4's totals in złoty as the server writes them (its PDF's, «PLN»).
     await page.goto(`${A}/invoice/invoices`);
     const listed = shown(page).locator('[data-testid=invoice-list-row]', { hasText: invoice.number }).first();
     await expect(listed).toContainText(/zł\s?121[.,]00|121[.,]00\s?zł/);
     await page.goto(`${A}/invoice/invoices/${invoice.id}`);
-    const total = shown(page).locator('[data-testid=invoice-detail-total]');
-    await expect(total).toContainText(/zł\s?121[.,]00|121[.,]00\s?zł/);
-    await expect(shown(page).locator('[data-testid=invoice-detail-base]')).toContainText('zł');
+    const totals = a4(page).locator('.summary');
+    await expect(totals.locator('.grand')).toContainText(/PLN\s?121[.,]00|121[.,]00\s?PLN/);
+    await expect(totals).toContainText(/Tax base\s*PLN/);
     await untilStill(page);
     await page.screenshot({ path: shot(`${KEY}-invoice-${size.name}`), fullPage: true });
 
@@ -207,11 +207,11 @@ test(`back in Spain the same screens are in euros, and the invoice issued in Pol
   const euros = await issueInvoice(context);
   expect(euros.currency).toBe('EUR');
   await page.goto(`${A}/invoice/invoices/${euros.id}`);
-  await expect(shown(page).locator('[data-testid=invoice-detail-total]')).toContainText(/€\s?121[.,]00|121[.,]00\s?€/);
+  await expect(a4(page).locator('.summary .grand')).toContainText(/€\s?121[.,]00|121[.,]00\s?€/);
   // What was issued in Poland is not rewritten: it keeps the złoty it was issued in.
   const polish = [...issuedIds].find((id) => id !== euros.id);
   await page.goto(`${A}/invoice/invoices/${polish}`);
-  await expect(shown(page).locator('[data-testid=invoice-detail-total]')).toContainText('zł');
+  await expect(a4(page).locator('.summary .grand')).toContainText('PLN');
 
   await page.goto(`${A}/inventory/products`);
   await productsReady(page);

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 
 import SendEmailModal from '../components/SendEmailModal.vue';
-import { INVOICE, setup } from '../__tests__/invoice-detail';
+import { INVOICE, setup } from '../__tests__/invoice-document';
 import { ACCOUNTANT, EMPLOYEE, MANAGER, redNotices } from '../__tests__/mount-invoice';
 import { plain } from '../lib/format';
 import type { InvoiceEmailOut } from '../operations/emails';
@@ -23,12 +23,12 @@ async function opened(emails: InvoiceEmailOut[] = [], options: Parameters<typeof
   const s = await setup(options);
   await s.show(INVOICE);
   await s.result(LIST, { customer_email, emails });
-  const said = () => s.wrapper.findAll('[data-testid="invoice-detail-emailed"]').map((line) => plain(line.text()));
+  const said = () => s.wrapper.findAll('[data-testid="invoice-document-emailed"]').map((line) => plain(line.text()));
   const window = () => s.wrapper.findComponent(SendEmailModal);
   return { ...s, said, window };
 }
 
-describe('InvoiceDetailPage: «Send by email»', () => {
+describe('InvoiceDocumentPage: «Send by email»', () => {
   it('asks for the emails of this invoice', async () => {
     const s = await opened();
     expect(s.client.stream.subscriptions(LIST).map((call) => call.params)).toEqual([{ invoice_id: 'i1' }]);
@@ -36,12 +36,12 @@ describe('InvoiceDetailPage: «Send by email»', () => {
 
   it.each([['the manager', MANAGER], ['an employee', EMPLOYEE]])('is offered to %s', async (_who, session) => {
     const s = await opened([], { session });
-    expect(accessibleName(s.find('invoice-detail-email').element)).toBe('Send by email');
+    expect(accessibleName(s.find('invoice-document-email').element)).toBe('Send by email');
   });
 
   it('is not offered to whoever only reads, who sees what was sent', async () => {
     const s = await opened([SENT], { session: ACCOUNTANT });
-    expect(s.find('invoice-detail-email').exists()).toBe(false);
+    expect(s.find('invoice-document-email').exists()).toBe(false);
     expect(s.window().exists()).toBe(false);
     expect(s.said()).toHaveLength(1);
   });
@@ -49,7 +49,7 @@ describe('InvoiceDetailPage: «Send by email»', () => {
   it('opens the window of this invoice with the customer’s email', async () => {
     const s = await opened();
     expect(s.window().props()).toMatchObject({ open: false, proposed: 'ana@example.com', document: { id: 'i1', number: 'FACT-2026-000001' } });
-    await s.find('invoice-detail-email').trigger('click');
+    await s.find('invoice-document-email').trigger('click');
     expect(s.window().props('open')).toBe(true);
   });
 
@@ -61,14 +61,14 @@ describe('InvoiceDetailPage: «Send by email»', () => {
   it('can be pressed before the emails came', async () => {
     const s = await setup();
     await s.show(INVOICE);
-    await s.find('invoice-detail-email').trigger('click');
+    await s.find('invoice-document-email').trigger('click');
     expect(s.wrapper.findComponent(SendEmailModal).props()).toMatchObject({ open: true, proposed: '' });
   });
 
   it('one never sent says nothing of emails', async () => {
     const s = await opened();
     expect(s.said()).toEqual([]);
-    expect(s.find('invoice-detail-email-failed').exists()).toBe(false);
+    expect(s.find('invoice-document-email-failed').exists()).toBe(false);
   });
 
   it('says to whom and when each email was sent', async () => {
@@ -86,7 +86,7 @@ describe('InvoiceDetailPage: «Send by email»', () => {
 
   it('says why the last one did not leave, until another does', async () => {
     const s = await opened([FAILED, SENT]);
-    const notice = s.find('invoice-detail-email-failed');
+    const notice = s.find('invoice-document-email-failed');
     expect(notice.text()).toContain('The invoice was not sent by email');
     // A long address would not fit in the notice of a phone: the row below says it.
     expect(notice.text()).not.toContain('ana@example.com');
@@ -94,19 +94,19 @@ describe('InvoiceDetailPage: «Send by email»', () => {
     expect(notice.text()).toContain('That address does not accept the email.');
     expect(redNotices(s)).toBe(1);
     await s.result(LIST, { customer_email: '', emails: [SENT, FAILED] }, {}, 2);
-    expect(s.find('invoice-detail-email-failed').exists()).toBe(false);
+    expect(s.find('invoice-document-email-failed').exists()).toBe(false);
   });
 
   it('leaves the other buttons where they were', async () => {
     const s = await opened();
-    for (const other of ['print', 'pdf', 'back']) expect(s.find(`invoice-detail-${other}`).exists()).toBe(true);
+    for (const other of ['print', 'pdf']) expect(s.find(`invoice-document-${other}`).exists()).toBe(true);
   });
 
   it('speaks Spanish', async () => {
     const s = await opened([FAILED, SENT], { locale: 'es' });
-    expect(accessibleName(s.find('invoice-detail-email').element)).toBe('Enviar por correo');
+    expect(accessibleName(s.find('invoice-document-email').element)).toBe('Enviar por correo');
     expect(s.said()[0]).toBe('No enviada a ana@example.com');
     expect(s.said()[1]).toMatch(/^Enviada a ana@example\.com el /);
-    expect(s.find('invoice-detail-email-failed').text()).toContain('La factura no se ha enviado por correo');
+    expect(s.find('invoice-document-email-failed').text()).toContain('La factura no se ha enviado por correo');
   });
 });

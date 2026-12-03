@@ -18,14 +18,13 @@ from pydantic import ValidationError
 from apps.customer.models import Customer
 from apps.invoice import events
 from apps.invoice.models import Invoice, InvoiceEmail
-from apps.invoice.queries import pdf as pdf_query
 from apps.invoice.queries.emails import REASONS, reason_of
 from apps.invoice.queries.pdf import file_name
 from apps.invoice.services import emails as service
 from apps.invoice.tests.conftest import A, B, HUB_DB, ctx_for, fields, run
 from apps.invoice.tests.emailed import ANA, OWNER, SEND, asked, emails, kept, key, mail_server_fails, owned, owner, send
 from apps.invoice.tests.manual import NOON, RECIPIENT, manual, stored, withheld
-from apps.invoice.tests.printed import qr_urls, text, words
+from apps.invoice.tests.printed import qr_urls, text, unreadable_records, words
 from apps.verifactu.models import Record
 from base import outbound, pdf
 from base.models import Hub
@@ -392,11 +391,9 @@ def test_without_its_pdf_nothing_leaves(monkeypatch, send):
 
 
 def test_an_invoice_whose_record_cannot_be_read_never_leaves_without_its_qr(monkeypatch, send):
-    def unreadable(ctx, invoice):
-        raise Conflict("unreadable", code="invoice.record_unreadable")
-
-    monkeypatch.setattr(pdf_query, "qr_of", unreadable)
-    out = send(manual(), to=ANA)
+    invoice = manual()
+    unreadable_records(monkeypatch)
+    out = send(invoice, to=ANA)
     assert (kept(out).status, kept(out).error_code, mail.outbox) == ("failed", "invoice.record_unreadable", [])
 
 

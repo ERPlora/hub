@@ -8,7 +8,7 @@ import { expect, type Page, test } from '@playwright/test';
 import { madridToday, shifted } from './assistant-setup';
 import { dayAsShown, pickDay } from './date-time-fields';
 import { A, api, login, shown } from './helpers';
-import { cleanInvoices, flowShots, issueSheet, readyToInvoice } from './invoice-helpers';
+import { a4, cleanInvoices, flowShots, issueSheet, readyToInvoice } from './invoice-helpers';
 import { stamp } from './sale-helpers';
 import { choose } from './task-helpers';
 
@@ -39,7 +39,10 @@ async function newInvoice(page: Page, customer: string) {
   return sheet;
 }
 
-const shownDay = (day: string): string => new Intl.DateTimeFormat('en', { timeZone: 'UTC' }).format(Date.parse(day));
+/** A day as the A4 prints it in English (Django's short date, `m/d/Y`). */
+const printedDay = (day: string): string => `${day.slice(5, 7)}/${day.slice(8, 10)}/${day.slice(0, 4)}`;
+/** What the A4's head says beside `label` («Date», «Due date», «Operation date»). */
+const fact = (page: Page, label: string) => a4(page).locator('table.doc-grid tr', { hasText: new RegExp(`^${label}\\d`) }).locator('.v');
 
 test('INVOICE-F03, F16, F17 and F19: an invoice of yesterday that fell due is overdue until it is paid', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -57,15 +60,15 @@ test('INVOICE-F03, F16, F17 and F19: an invoice of yesterday that fell due is ov
     await expect(shown(p).locator('[data-testid=invoice-sheet-due-date]')).toBeVisible();
   });
 
-  // Issued, its page opens: its two days, no other day of the operation, and «Overdue».
+  // Issued, its page opens: its A4 with its two days and no other day of the operation, and «Overdue».
   await issueSheet(page);
   const detail = shown(page);
-  await expect(detail.locator('[data-testid=invoice-detail-issue-date]')).toHaveText(shownDay(YESTERDAY));
-  await expect(detail.locator('[data-testid=invoice-detail-due-date]')).toHaveText(shownDay(YESTERDAY));
-  await expect(detail.locator('[data-testid=invoice-detail-operation-date]')).toHaveCount(0);
-  await expect(detail.locator('[data-testid=invoice-detail-status]')).toHaveText('Overdue');
+  await expect(fact(page, 'Date')).toHaveText(printedDay(YESTERDAY));
+  await expect(fact(page, 'Due date')).toHaveText(printedDay(YESTERDAY));
+  await expect(fact(page, 'Operation date')).toHaveCount(0);
+  await expect(detail.locator('[data-testid=invoice-document-status]')).toHaveText('Overdue');
   await flowShots(page, 'INVOICE-F17-overdue', async (p) => {
-    await expect(shown(p).locator('[data-testid=invoice-detail-due-date]')).toBeVisible();
+    await expect(fact(p, 'Due date')).toBeVisible();
   });
   const invoicePage = page.url();
 
@@ -85,12 +88,12 @@ test('INVOICE-F03, F16, F17 and F19: an invoice of yesterday that fell due is ov
   });
 
   await page.goto(invoicePage);
-  await detail.locator('[data-testid=invoice-detail-mark-paid]').click();
+  await detail.locator('[data-testid=invoice-document-mark-paid]').click();
   const confirm = page.locator('ion-modal').filter({ hasText: 'as paid?' }).last();
   await confirm.locator('.ep-form-modal__submit').click();
   await expect(confirm).toBeHidden();
-  await expect(shown(page).locator('[data-testid=invoice-detail-status]')).toHaveText('Paid');
-  await expect(shown(page).locator('[data-testid=invoice-detail-due-date]')).toBeVisible();
+  await expect(shown(page).locator('[data-testid=invoice-document-status]')).toHaveText('Paid');
+  await expect(fact(page, 'Due date')).toHaveText(printedDay(YESTERDAY));
   await page.goto(`${A}/invoice/invoices`);
   await expect(shown(page).locator('[data-testid=invoice-list-row]', { hasText: customer }).locator('[data-testid=invoice-list-status]')).toHaveText('Paid');
 
@@ -107,5 +110,5 @@ test('INVOICE-F03, F16, F17 and F19: an invoice of yesterday that fell due is ov
   await pickDay(page, again, YESTERDAY);
   await expect(again.locator('.error-text')).toBeHidden();
   await issueSheet(page);
-  await expect(shown(page).locator('[data-testid=invoice-detail-status]')).toHaveText('Issued');
+  await expect(shown(page).locator('[data-testid=invoice-document-status]')).toHaveText('Issued');
 });

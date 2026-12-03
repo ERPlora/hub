@@ -317,7 +317,7 @@ describe('OPERATION_ROUTES', () => {
     expect(Object.keys(OPERATION_ROUTES).filter((op) => op.startsWith('cash_register.'))).toHaveLength(19);
   });
 
-  it('binds the forty-three routed invoice operations to apps/invoice/api.py (issuer.sync is the system\'s)', () => {
+  it('binds the forty-five routed invoice operations to apps/invoice/api.py (issuer.sync is the system\'s)', () => {
     expect(OPERATION_ROUTES).toMatchObject({
       'invoice.invoice.list': { method: 'get', path: '/api/invoice/invoices' },
       'invoice.invoice.export': { method: 'get', path: '/api/invoice/invoices/export' },
@@ -325,6 +325,7 @@ describe('OPERATION_ROUTES', () => {
       'invoice.invoice.by_source': { method: 'get', path: '/api/invoice/invoices/by_source' },
       'invoice.invoice.document': { method: 'get', path: '/api/invoice/invoices/document' },
       'invoice.invoice.pdf': { method: 'get', path: '/api/invoice/invoices/pdf' },
+      'invoice.invoice.page': { method: 'get', path: '/api/invoice/invoices/page' },
       'invoice.email.list': { method: 'get', path: '/api/invoice/emails' },
       'invoice.email.send': { method: 'post', path: '/api/invoice/emails/send' },
       'invoice.invoice.print': { method: 'post', path: '/api/invoice/invoices/print' },
@@ -358,12 +359,13 @@ describe('OPERATION_ROUTES', () => {
       'invoice.quote.mark_sent': { method: 'post', path: '/api/invoice/quotes/mark_sent' },
       'invoice.quote.convert': { method: 'post', path: '/api/invoice/quotes/convert' },
       'invoice.quote.pdf': { method: 'get', path: '/api/invoice/quotes/pdf' },
+      'invoice.quote.page': { method: 'get', path: '/api/invoice/quotes/page' },
       'invoice.quote_email.list': { method: 'get', path: '/api/invoice/quote_emails' },
       'invoice.quote_email.send': { method: 'post', path: '/api/invoice/quote_emails/send' },
       'invoice.quote_numbering.get': { method: 'get', path: '/api/invoice/quote_numbering' },
       'invoice.quote_numbering.update': { method: 'post', path: '/api/invoice/quote_numbering' },
     });
-    expect(Object.keys(OPERATION_ROUTES).filter((op) => op.startsWith('invoice.'))).toHaveLength(43);
+    expect(Object.keys(OPERATION_ROUTES).filter((op) => op.startsWith('invoice.'))).toHaveLength(45);
   });
 
   it('names every operation <app>.<entity>.<action> and keeps every route under /api/', () => {

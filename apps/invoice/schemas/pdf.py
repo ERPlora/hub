@@ -1,4 +1,4 @@
-"""Schemas of the PDF of an invoice (INVOICE-F25) and of a quote (INVOICE-F33)."""
+"""Schemas of the PDF of an invoice (INVOICE-F25) and of a quote (INVOICE-F33), and of the page they are printed from."""
 
 from ninja import Field, Schema
 
@@ -17,3 +17,9 @@ class InvoicePdfOut(DocumentPdfOut):
 
 class QuotePdfOut(DocumentPdfOut):
     """The PDF of a quote."""
+
+
+class DocumentPageOut(Schema):
+    """The A4 of an invoice or a quote as its screen shows it: the page its PDF is printed from."""
+
+    html: str = Field(description="The A4, a whole HTML page.")
