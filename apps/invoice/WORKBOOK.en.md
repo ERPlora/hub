@@ -1414,7 +1414,7 @@ Involved: INVOICE-F26, INVOICE-F33, INVOICE-F31, CUSTOMER-F16, INVOICE-F36, INVO
 EMAIL_INBOX-F20
 
 ### INVOICE-F35 Convert an accepted quote into an invoice
-<!-- from WORKBOOK.md sha256:978e14346c22 -->
+<!-- from WORKBOOK.md sha256:9770b7cb07ec -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, Invoice sheet, assistant, API
@@ -1451,16 +1451,16 @@ that item of the quote; the quote is left "Partially invoiced" if some item stil
 Announces `invoice.quote.invoiced` for each invoice. What happens to the invoice afterwards (collecting it, rectifying
 it) does not change what is already invoiced of the quote.
 If it fails: only an "Accepted" or "Partially invoiced" one is converted: a draft, pending, rejected or already invoiced
-one, "Only an accepted or partially invoiced quote is turned into an invoice. Nothing was issued.". A row with a
-`quote_line_id` that is not an item of that quote, "That row is not an item of this quote.". The rest, as when issuing a
-manual invoice: on an invoice series, without the customer's name, tax ID or address, "Some parts of the invoice are not
-complete yet." and each gap under its field; an inactive series, a date after today or missing business details are said
-on the sheet, under their field when they are about a field, and what was written stays. Whoever cannot issue invoices
-does not see the button. Nothing is issued, no number is spent and the quote stays as it was.
+one, "Only an accepted or partially invoiced quote is turned into an invoice. Nothing was issued.". A row that says it
+comes from something that is not an item of that quote, "That row is not an item of this quote.". The rest, as when
+issuing a manual invoice: on an invoice series, without the customer's name, tax ID or address, "Some parts of the
+invoice are not complete yet." and each gap under its field; an inactive series, a date after today or missing business
+details are said on the sheet, under their field when they are about a field, and what was written stays. Whoever cannot
+issue invoices does not see the button. Nothing is issued, no number is spent and the quote stays as it was.
 Involved: INVOICE-F03, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38
 
 ### INVOICE-F36 Write a quote on its sheet
-<!-- from WORKBOOK.md sha256:3b239fe38e11 -->
+<!-- from WORKBOOK.md sha256:0259d6c75d69 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, Quote sheet, assistant, API
@@ -1489,8 +1489,7 @@ Steps:
    their order.
 7. Accepted, rejected or invoiced (partially or whole), instead of the sheet comes its A4, the server's, the same as its
    PDF, and it can no longer be changed; an accepted or partially invoiced one has "Convert into invoice", which opens
-   the sheet of its invoice with what is left to invoice of the quote (INVOICE-F35), where everything changes before it
-   is issued.
+   the sheet of its invoice with what is left to invoice of the quote, where everything changes before it is issued.
 8. On a phone, the sheet takes the full width, each item reads in two lines, the bar's actions go to its "⋮", the total
    and "Save" stay at the bottom and menus come up from the bottom.
 In: the customer or their card, "Attention of", the rows in their order (through the API, each one says whether it is an

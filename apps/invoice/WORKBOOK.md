@@ -1393,8 +1393,8 @@ facturado de esa partida del presupuesto; el presupuesto queda «Facturado en pa
 «Facturado» si no. Avisa `invoice.quote.invoiced` en cada factura. Lo que pase después con la factura (cobrarla,
 rectificarla) no cambia lo ya facturado del presupuesto.
 Si falla: solo se convierte uno «Aceptado» o «Facturado en parte»: uno en borrador, pendiente, rechazado o ya facturado,
-«Solo se convierte en factura un presupuesto aceptado o facturado en parte. No se ha emitido nada.». Una fila con un
-`quote_line_id` que no es de una partida de ese presupuesto, «Esa fila no es una partida de este presupuesto.». Lo demás,
+«Solo se convierte en factura un presupuesto aceptado o facturado en parte. No se ha emitido nada.». Una fila que dice
+salir de algo que no es una partida de ese presupuesto, «Esa fila no es una partida de este presupuesto.». Lo demás,
 como al emitir una factura a mano: en una serie de facturas, sin el nombre, el NIF o la dirección del cliente, «Hay partes
 de la factura sin completar.» y cada falta bajo su campo; una serie inactiva, una fecha posterior a hoy o la falta de los
 datos del negocio se dicen en la hoja, bajo su campo cuando son de un campo, y lo escrito se queda. Quien no puede emitir
@@ -1430,7 +1430,7 @@ Pasos:
    filas y los bloques en su orden.
 7. Aceptado, rechazado o facturado (en parte o entero), en lugar de la hoja sale su A4, el del servidor, el mismo de su
    PDF, y ya no se cambia; uno aceptado o facturado en parte lleva «Convertir en factura», que abre la hoja de su factura
-   con lo del presupuesto que queda por facturar (INVOICE-F35), donde todo se cambia antes de emitirla.
+   con lo del presupuesto que queda por facturar, donde todo se cambia antes de emitirla.
 8. En el teléfono, la hoja ocupa el ancho, cada partida se lee en dos líneas, las acciones de la barra van a su «⋮», el
    total y «Guardar» quedan abajo y los menús salen desde abajo.
 Entra: el cliente o su ficha, «A la atención de», las filas en su orden (por la API, cada una dice si es una partida, una
