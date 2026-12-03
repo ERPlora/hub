@@ -24,10 +24,10 @@ KIND = (
     "item (the default), section (a title that groups the items under it, with their subtotal) or note (a line of "
     "text). A section or a note carries only its description."
 )
-CONTACT = "«Attention of»: the customer's contact person, printed under its name."
+CONTACT = "The customer's contact person it is addressed to, printed under the customer's name."
 BLOCKS = (
     "Free blocks in their order: text, or annex (a text on a new page), each a title and plain text. One block of kind "
-    "lines marks where the table and the totals go; without it, the blocks go after the totals."
+    "lines marks the place of the lines and the totals; without it, the blocks are printed after the totals."
 )
 
 
@@ -48,7 +48,7 @@ class BlockIn(Schema):
 
 
 class BlockOut(Schema):
-    kind: Literal["text", "annex", "lines"]
+    kind: Literal["text", "annex", "lines"] = Field(json_schema_extra={"choices_of": "block_kind"})
     title: str = ""
     body: str = ""
 

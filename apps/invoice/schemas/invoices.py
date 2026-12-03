@@ -304,7 +304,9 @@ class InvoiceLineOut(Schema):
     tax_amount: int = Field(json_schema_extra={"money": True})
     total_amount: int = Field(json_schema_extra={"money": True})
     product_id: UUID | None
-    subtotal: int | None = Field(description="A section's: its items' bases.", json_schema_extra={"money": True})
+    subtotal: int | None = Field(
+        description="A section's subtotal in cents: its items' bases.", json_schema_extra={"money": True}
+    )
 
 
 class InvoiceLinkOut(Schema):
