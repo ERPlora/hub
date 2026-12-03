@@ -319,6 +319,22 @@ def test_a_sections_subtotal_never_starts_a_page_alone(issuer):
     assert "Subtotal" in pages[-1]
 
 
+def test_the_notes_closing_a_section_never_start_a_page_with_its_subtotal_away_from_its_items(issuer):
+    def pages_of(count: int) -> list[str]:
+        items = [{**HUNDRED, "description": f"Service {n}"} for n in range(1, count + 1)]
+        note = {"kind": "note", "description": "Materials not included"}
+        out = downloaded(manual(lines=[{"kind": "section", "description": "Workshop"}, *items, note]))
+        return [page.get_textpage().get_text_bounded() for page in opened(out)]
+
+    # As many items as fill the first page: its closing note and its subtotal would start the next one alone.
+    fill = pages_of(60)[0].count("Service ")
+
+    pages = pages_of(fill)
+
+    assert [said.partition("AMOUNT")[2].split()[:2] for said in pages[1:]] == [["Service", str(fill)]] * (len(pages) - 1)
+    assert len(pages) > 1 and "Materials not included" in pages[-1]
+
+
 @pytest.mark.parametrize("language_", ["en", "es"])
 def test_nothing_goes_past_its_margins_whatever_the_number_and_the_dates(issuer, at, language_):
     at(NOON)

@@ -63,7 +63,7 @@
     .sheet { width: auto; max-width: none; padding: 0; }
     table.lines thead { display: table-header-group; }
     table.lines tbody tr { break-inside: avoid; page-break-inside: avoid; }
-    table.lines tr.subtotal { break-before: avoid; page-break-before: avoid; }
+    table.lines tr.subtotal, table.lines tr.keep { break-before: avoid; page-break-before: avoid; }
     .summary, .legal, .bill-to { break-inside: avoid; page-break-inside: avoid; }
     .summary { break-before: avoid; page-break-before: avoid; }
   }
@@ -125,7 +125,7 @@
       {% if line.kind == "section" %}
       <tr class="section"><td colspan="{{ columns }}">{{ line.description }}</td></tr>
       {% elif line.kind == "note" %}
-      <tr class="note"><td colspan="{{ columns }}">{{ line.description }}</td></tr>
+      <tr class="note{% if line.keep %} keep{% endif %}"><td colspan="{{ columns }}">{{ line.description }}</td></tr>
       {% elif line.kind == "subtotal" %}
       <tr class="subtotal"><td colspan="{{ columns|add:-1 }}" class="num">{% translate "Subtotal" %}</td><td class="num">{{ line.amount }}</td></tr>
       {% else %}
