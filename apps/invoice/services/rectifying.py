@@ -224,7 +224,7 @@ def _returned_by_key(refund) -> dict[fiscal.FiscalKey, tuple[int, str]] | None:
 )
 def rectify_from_refund(ctx: OperationContext, data: FromRefundIn) -> dict:
     refund = _refund_source(ctx, data.refund_id)
-    existing = Invoice.objects.filter(source_refund=refund.id).first()
+    existing = Invoice.objects.filter(source_refund_id=refund.id).first()
     if existing is not None:
         _tell_sales(ctx, existing, refund.invoice_status)
         return _result(ctx, existing, issued=False, already=True)
@@ -281,7 +281,7 @@ def rectify_from_void(ctx: OperationContext, data: FromVoidIn) -> dict:
             code="invoice.sale_not_voided",
         )
     existing = Invoice.objects.filter(
-        source_sale=sale.id, source_type=Invoice.Source.VOID
+        source_sale_id=sale.id, source_type=Invoice.Source.VOID
     ).first()
     if existing is not None:
         _tell_sales(ctx, existing, sale.void_invoice_status)

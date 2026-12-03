@@ -103,7 +103,7 @@ def substitute(ctx: OperationContext, data: SubstituteIn) -> dict:
         operation_date=ticket.operation_date,
         due_date=ticket.due_date,
         source_type=Invoice.Source.SUBSTITUTION,
-        source_sale=ticket.source_sale,
+        source_sale_id=ticket.source_sale_id,
         substitutes=ticket,
         status=ticket.status,
         paid_at=ticket.paid_at,

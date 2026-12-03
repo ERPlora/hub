@@ -8,7 +8,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('invoice', '0017_sale_origin_catch_up'),
+        ('invoice', '0018_source_ids'),
     ]
 
     operations = [
