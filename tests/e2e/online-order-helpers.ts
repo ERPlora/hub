@@ -225,6 +225,23 @@ export async function deliveryOrders(owner: BrowserContext, on: boolean): Promis
   expect(saved.status, JSON.stringify(saved.data)).toBe(200);
 }
 
+/** Delivery turned on in `a` with the run's own `zone`; the zone's id, for `stopDelivering`. */
+export async function deliverTo(
+  owner: BrowserContext,
+  zone: { name: string; postal_codes: string[]; min_order: number; delivery_fee: number },
+): Promise<string> {
+  await deliveryOrders(owner, true);
+  const made = await api<{ id: string }>(owner, A, 'POST', '/online_order/delivery_zones', zone);
+  expect(made.status, JSON.stringify(made.data)).toBe(201);
+  return made.data.id;
+}
+
+/** The run's zone deleted, if it was made, and delivery turned off in `a` again. */
+export async function stopDelivering(owner: BrowserContext, zoneId: string): Promise<void> {
+  if (zoneId) await api(owner, A, 'POST', '/online_order/delivery_zones/delete', { id: zoneId });
+  await deliveryOrders(owner, false);
+}
+
 /** What a customer's phone sends for delivery from the order-ahead page of `a` (while pickup is on, the page shows the
  *  menu): `line` to `delivery` (name, phone, address, postal code and time). */
 export async function sendDelivery(phone: Page, line: Line, delivery: Record<string, string>) {
