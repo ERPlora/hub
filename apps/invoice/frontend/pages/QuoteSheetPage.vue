@@ -88,7 +88,6 @@ function onConverted(converted: QuoteOut): void {
     :title="title"
     back-href="/invoice/quotes"
     :before-back="mayLeave"
-    class="sheet-page"
   >
     <template #actions>
       <TopbarButton
