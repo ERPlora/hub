@@ -44,6 +44,7 @@ from base.schemas.home import (
 from base.schemas.bell import BellCountersIn, BellCountersOut
 from base.tenancy.context import use_hub
 from base.tenancy.tests.business import HUB_DB, HUB_DB_COMMITTED, A, B, in_business_a
+from base.tests.till_words import till_words
 
 __all__ = ["in_business_a"]
 pytestmark = HUB_DB
@@ -196,6 +197,15 @@ def test_the_platforms_steps_are_translated(modules):
 
     assert (apps["title"], team["title"]) == ("Tus apps", "Tu equipo")
     assert apps["description"].startswith("Activa al menos una app")
+
+
+@pytest.mark.parametrize("language", ["en", "es"])
+def test_the_platforms_steps_speak_to_a_business_that_does_not_sell_at_a_counter(modules, language):
+    # A consultancy that only invoices reads them as well as a restaurant.
+    modules(module("invoice"))
+
+    for step in setup_status(ctx(ADMIN, language=language))["items"]:
+        assert till_words(step["description"], language) == [], step["key"]
 
 
 @pytest.mark.parametrize("language", ["en", "es"])

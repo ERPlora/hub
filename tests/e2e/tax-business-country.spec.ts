@@ -23,9 +23,9 @@ const SIZES = [
 ] as const;
 const RUN = stamp();
 const NOTICE_EN =
-  'Portugal does not come with its tax rates ready: create in Rules the rate of each category you sell so the till can price a sale.';
+  'Portugal does not come with its tax rates ready: create in Rules the rate of each category you sell so every sale and invoice carries the right tax.';
 const NOTICE_ES =
-  'Portugal no trae sus tipos de impuesto de fábrica: crea en Reglas el tipo de cada categoría que vendes para que el TPV pueda calcular el precio de una venta.';
+  'Portugal no trae sus tipos de impuesto de fábrica: crea en Reglas el tipo de cada categoría que vendes para que cada venta y cada factura lleve el impuesto correcto.';
 
 /** `a`'s registration as the run found it (put back after). */
 let original: Registration;
