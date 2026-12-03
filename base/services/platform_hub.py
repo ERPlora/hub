@@ -1,6 +1,9 @@
 """ERPlora's own hub in the registry: its row, its name, and what nobody does to it (``manage.py create_platform_hub``)."""
 
+from uuid import UUID
+
 from django.conf import settings
+from django.utils import timezone
 from django.utils.translation import gettext
 from live.context import OperationContext
 from live.errors import Conflict, NotFound
@@ -17,6 +20,13 @@ from base.services.address_change import address_changed
 def platform_rows() -> list[Hub]:
     """The registry's rows that are ERPlora's own hub, their cluster with them, whatever their name: one, or none."""
     return list(Hub.objects.select_related("cluster").filter(is_platform=True).order_by("created_at"))
+
+
+def platform_hub_language(hub_id: UUID) -> bool:
+    """ERPlora's own hub ``hub_id`` given ``PLATFORM_HUB_LANGUAGE`` as its business's language; whether it changed."""
+    language = settings.PLATFORM_HUB_LANGUAGE
+    changed = Hub.objects.filter(pk=hub_id, is_platform=True).exclude(language=language)
+    return bool(changed.update(language=language, updated_at=timezone.now()))
 
 
 # Not an assistant tool: manage.py create_platform_hub's step, no person.
