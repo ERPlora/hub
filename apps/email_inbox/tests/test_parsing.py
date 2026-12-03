@@ -283,3 +283,15 @@ def test_long_headers_fit_what_the_inbox_keeps():
 
     assert len(parsed.subject) == 500
     assert len(parsed.message_id) <= 500
+
+
+def test_no_nul_character_reaches_what_is_kept():
+    raw = (
+        b"From: An\x00a <ana@cliente.example>\r\nTo: citas@salon.example\r\nSubject: Hi\x00there\r\n"
+        b"Message-ID: <nul@cliente.example>\r\n\r\nSome\x00text\r\n"
+    )
+
+    parsed = parsing.parse(raw, received_at=RECEIVED)
+
+    assert "\x00" not in parsed.subject + parsed.text + parsed.from_name
+    assert parsed.text == "Sometext"

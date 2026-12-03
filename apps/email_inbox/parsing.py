@@ -12,7 +12,7 @@ import mimetypes
 import re
 import uuid
 from collections.abc import Iterator
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields, replace
 from email import errors as email_errors
 from email import message_from_bytes, policy
 from email.message import EmailMessage
@@ -83,13 +83,29 @@ class Parsed:
     incomplete: bool = False
 
 
+#: The fields of ``Parsed`` that hold text.
+_TEXTS = tuple(item.name for item in fields(Parsed) if item.name not in {"sent_at", "incomplete"})
+
+
 def parse(raw: bytes, *, received_at: dt.datetime) -> Parsed:
     """What the inbox keeps of ``raw``; ``received_at`` (when the mailbox got it) stands for a date it cannot read."""
     try:
         message = message_from_bytes(raw, policy=policy.default)
-        return _parsed(message, raw, received_at)
+        parsed = _parsed(message, raw, received_at)
+        return replace(parsed, **{name: _without_nul(getattr(parsed, name)) for name in _TEXTS})
     except Exception:  # an email nobody can read is still kept, by its stable id, with nothing else
         return Parsed(message_id=_stable_id(raw), sent_at=received_at, incomplete=True)
+
+
+def _without_nul(value):
+    """``value`` without NUL characters, which a database text never holds."""
+    if isinstance(value, str):
+        return value.replace("\x00", "")
+    if isinstance(value, list):
+        return [_without_nul(item) for item in value]
+    if isinstance(value, dict):
+        return {key: _without_nul(item) for key, item in value.items()}
+    return value
 
 
 def attachment_content(raw: bytes, part: str) -> tuple[str, str, bytes] | None:
@@ -164,7 +180,7 @@ class _Reading:
                 {
                     "id": str(uuid.uuid7()),
                     "name": _file_name(leaf, number),
-                    "content_type": leaf.get_content_type(),
+                    "content_type": leaf.get_content_type()[:255],
                     "size": len(content),
                     "content_id": _first_id(leaf, "Content-ID"),
                     "part": number,
