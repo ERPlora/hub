@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// PickupShare (ONLINE_ORDER-F12, F13): the ordering address, for pickup and delivery, one for the business and never
+// PickupShare (ONLINE_ORDER-F12, F13): the order-ahead address, for pickup and delivery, one for the business and never
 // changing, to share as it is: copied beside it, its QR drawn on the device (as the tables' are) and, under it, printed
 // on a card of the tables' sheet or downloaded as a PNG. Both wait while the QR is drawn; one that cannot be drawn is
 // said instead of a blank square.

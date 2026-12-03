@@ -47,7 +47,7 @@ describe('DeliveryZoneFormModal: Add zone', () => {
       'Name',
       'Postal codes',
       'Minimum order',
-      'Delivery',
+      'Delivery charge',
     ]);
     expect(s.field('postal_codes').helperText).toBe('Separated by commas: 28001, 28002, 28012');
     expect(s.field('min_order').helperText).toContain('without the delivery');

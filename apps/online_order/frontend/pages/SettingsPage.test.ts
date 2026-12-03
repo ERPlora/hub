@@ -2,7 +2,7 @@
 // hours», «Orders ahead for pickup» and «Orders ahead for delivery», live (the factory ones, all off, until the business
 // saves). «Save» sends only what was touched; with the hours, pickup or delivery on and the week of Schedules not
 // confirmed, a notice says what only happens in the factory week, with a way to Schedules for whoever may change the
-// hours. Below, the delivery zones and the ordering address to share.
+// hours. Below, the delivery zones and the order-ahead address to share.
 import type { SessionMe } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
@@ -57,7 +57,7 @@ describe('SettingsPage', () => {
     expect(hints[0]).toContain('without anyone accepting it');
     expect(hints[1]).toContain('does not let orders be sent');
     expect(hints[2]).toContain('not taking pickup orders right now');
-    expect(hints[2]).toContain('ordering address');
+    expect(hints[2]).toContain('order-ahead address');
     expect(hints[3]).toContain('delivery zones');
     expect(s.field('save')?.disabled).toBe(true);
     expect(s.field('hours')).toBeNull();
@@ -110,10 +110,10 @@ describe('SettingsPage', () => {
     expect(s.field('hours')?.textContent).toContain('the tables will only be able to order and the customers to pick up then');
   });
 
-  it('shows the ordering address to share, on or off', async () => {
+  it('shows the order-ahead address to share, on or off', async () => {
     const s = await setup();
     await s.show(FACTORY);
-    expect(s.inDoc('online-order-pickup-title')?.textContent?.trim()).toBe('Ordering address');
+    expect(s.inDoc('online-order-pickup-title')?.textContent?.trim()).toBe('Order-ahead address');
     expect(s.inDoc('online-order-pickup-url')?.textContent).toBe(PICKUP_URL);
   });
 

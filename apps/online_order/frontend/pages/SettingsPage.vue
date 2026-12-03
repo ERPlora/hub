@@ -3,7 +3,7 @@
 // opening hours of Schedules and whether the business takes orders ahead for pickup and for delivery, live (the factory
 // ones until the business saves). «Save» sends only what was touched, so it never undoes someone else's change. With
 // the week of Schedules not confirmed, the page says what only happens in its factory week. Below, the delivery zones
-// and the ordering address to share.
+// and the order-ahead address to share.
 import { InlineFeedback, SettingsFormFooter, useSettingsForm } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';

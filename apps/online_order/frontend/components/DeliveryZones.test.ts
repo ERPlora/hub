@@ -43,7 +43,7 @@ describe('DeliveryZones: the list', () => {
       'Name',
       'Postal codes',
       'Minimum order',
-      'Delivery',
+      'Delivery charge',
     ]);
     const centre = s.cells(0);
     expect(centre.slice(0, 2)).toEqual(['Centre', '28001, 28002']);
@@ -62,7 +62,7 @@ describe('DeliveryZones: the list', () => {
     const s = await setup({ props: { deliveryOn: true } });
     await s.show([]);
     expect(s.wrapper.findComponent(EmptyState).exists()).toBe(false);
-    expect(s.inDoc('online-order-zones-none')?.textContent).toContain('Without delivery zones, nobody can order delivery.');
+    expect(s.inDoc('online-order-zones-none')?.textContent).toContain('Without delivery zones, nobody can order for delivery.');
     await click(s.inDoc('online-order-zones-none-add'));
     expect(form(s)).toEqual({ open: true, zone: null });
   });
