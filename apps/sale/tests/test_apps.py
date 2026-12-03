@@ -153,6 +153,7 @@ def test_every_operation_is_described_for_the_assistant():
         "sale.order_line.check",
         "sale.receipt_code.resolve",
         "sale.record.get",
+        "sale.sale.invoice_source",
         "sale.sale.record_invoice",
         "sale.sale.voucher_sold",
         "sale.sale.voucher_unsold",
