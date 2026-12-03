@@ -1,8 +1,8 @@
-# Spanish translation of the email inbox app of the Hub (English is the source).
+# Spanish translation of the email inbox app of hub-next (English is the source).
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: hub email_inbox\n"
+"Project-Id-Version: hub-next email_inbox\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-03 00:00+0100\n"
 "PO-Revision-Date: 2026-12-03 00:00+0100\n"
@@ -13,6 +13,9 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;\n"
+
+msgid "Email accounts cannot be connected right now."
+msgstr "No se pueden conectar cuentas de correo en este momento."
 
 #. The line above the email a reply quotes, as mail programs write it.
 msgid "On %(date)s, %(sender)s wrote:"
