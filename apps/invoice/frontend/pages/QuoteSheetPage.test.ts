@@ -1,6 +1,7 @@
 // The quote's sheet as a page (INVOICE-F36, F37, F30, F33 to F35): a new quote written from scratch and saved, a saved
-// one opened as it is with its status and what can be done with it, an answered one that reads as the paper prints it,
-// and what the page says while it loads, when the quote is not found and when it cannot be saved.
+// one opened as it is with its status and what can be done with it, one no longer written (answered or invoiced, or for
+// whoever only looks) shown as the A4 the server prints, and what the page says while it loads, when the quote is not
+// found and when it cannot be saved.
 import { AppPage } from '@erplora/ui/shell';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -8,6 +9,7 @@ import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
 import { accessibleName } from '../../../../base/frontend/__tests__/mount-base';
 import { business, click, errorFrame, flush, type MountOptions, mountInvoice, OWNER } from '../__tests__/mount-invoice';
 import { QUOTE } from '../__tests__/quote';
+import DocumentFrame from '../components/DocumentFrame.vue';
 import QuoteConvertModal from '../components/QuoteConvertModal.vue';
 import SendEmailModal from '../components/SendEmailModal.vue';
 import { plain } from '../lib/format';
@@ -106,10 +108,11 @@ describe('QuoteSheetPage: a saved quote', () => {
     expect(s.find('quote-sheet-accept').exists()).toBe(true);
   });
 
-  it('an accepted quote reads as the paper prints it, says when it was accepted and converts into an invoice', async () => {
+  it('an accepted quote is the A4 the server prints of it, says when it was accepted and converts into an invoice', async () => {
     const s = await setup('q1');
     await s.result('invoice.quote.get', ACCEPTED);
-    expect(s.find('sheet-customer-name').exists()).toBe(false);
+    expect(s.find('quote-sheet-paper').exists()).toBe(false);
+    expect(s.wrapper.findComponent(DocumentFrame).props()).toMatchObject({ src: '/api/invoice/quotes/page?quote_id=q1', title: 'Quote PRE-2026-000001' });
     expect(s.find('quote-sheet-save').exists()).toBe(false);
     expect(s.text('quote-sheet-answered')).toContain('Accepted on');
     expect(s.find('quote-sheet-accept').exists()).toBe(false);
@@ -117,10 +120,11 @@ describe('QuoteSheetPage: a saved quote', () => {
     expect(s.wrapper.findComponent(QuoteConvertModal).props()).toMatchObject({ open: true, quote: ACCEPTED });
   });
 
-  it('whoever only looks reads it and downloads its PDF', async () => {
+  it('whoever only looks sees its A4 and downloads its PDF', async () => {
     const s = await setup('q1', { session: LOOKER });
     await s.result('invoice.quote.get', DRAFT);
-    expect(s.find('sheet-customer-name').exists()).toBe(false);
+    expect(s.find('quote-sheet-paper').exists()).toBe(false);
+    expect(s.wrapper.findComponent(DocumentFrame).props('src')).toBe('/api/invoice/quotes/page?quote_id=q1');
     expect(s.find('quote-sheet-pdf').exists()).toBe(true);
     expect(s.find('quote-sheet-email').exists()).toBe(false);
     expect(s.find('quote-sheet-mark-sent').exists()).toBe(false);

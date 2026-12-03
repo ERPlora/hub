@@ -8,7 +8,7 @@
 import { type BrowserContext, expect, type Locator, test } from '@playwright/test';
 
 import { A, api, login, psql, shot, shown } from './helpers';
-import { cleanInvoices, ensureIssuer, invoiceOf, issueSheet, openManualInvoice, snapshotSeries } from './invoice-helpers';
+import { a4, cleanInvoices, ensureIssuer, invoiceOf, issueSheet, openManualInvoice, snapshotSeries } from './invoice-helpers';
 import { stamp } from './sale-helpers';
 import { createRule, FLOW_VIEWPORTS, horizontalOverflow } from './tax-helpers';
 
@@ -91,11 +91,10 @@ test('INVOICE-F03 in the Canary Islands: the rate is «IGIC %», starts at 7 and
   const breakdown = (invoice as unknown as { tax_breakdown: Breakdown[] }).tax_breakdown;
   expect([invoice.total_amount, breakdown.map((entry) => [entry.tax, entry.rate])]).toEqual([10700, [['igic', '7.00']]]);
 
-  // Its card names the rate column by the tax it declares, and the breakdown says IGIC 7 %.
-  const detail = shown(page);
-  await expect(detail.locator('[data-testid=invoice-detail-lines] th').nth(4)).toHaveText('IGIC %');
-  await expect(detail.locator('[data-testid=invoice-detail-tax-label]').first()).toContainText('IGIC 7');
-  await expect(detail.locator('[data-testid=invoice-detail-total]')).toContainText(/107[.,]00/);
+  // Its A4's breakdown says IGIC 7 %, and its total 107.00.
+  const totals = a4(page).locator('.summary');
+  await expect(totals).toContainText('IGIC 7%');
+  await expect(totals.locator('.grand')).toContainText(/107[.,]00/);
 });
 
 test('INVOICE-F03 on the peninsula: the rate is still «VAT %» and starts at 21', async ({ page, context }) => {

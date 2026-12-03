@@ -500,7 +500,7 @@ the queue (PRINTING-F14).
 Involved: SALE-F08, PRINTING-F13, PRINTING-F18, PRINTING-F22
 
 ### PRINTING-F08 Reprint a receipt or an invoice
-<!-- from WORKBOOK.md sha256:28ae74ba59cc -->
+<!-- from WORKBOOK.md sha256:116529cbfa26 -->
 Status: done
 Actor: administrator, manager, employee
 Screen: Sales, Invoices (from those apps)
@@ -512,7 +512,7 @@ Steps:
    system printer. The screen says which printer it went to.
 3. With Printing not switched on, without a printer that accepts it (a receipt one for the receipt; a system one for the
    A4 page) or with the fiscal document still pending, nothing is queued: it comes out through the device's
-   dialog.
+   dialog; in Invoices, with the A4 of the invoice's card, the same as its PDF.
 In: the document marked as a copy.
 Out: a job in the Receipt queue; an A4 invoice goes to the system printer. Each press, one
 paper.

@@ -15,6 +15,7 @@ from . import (
     invoices as invoices,
     export as export,
     pdf as pdf,
+    pages as pages,
     emails as emails,
     scheduled_pending as scheduled_pending,
     refunds as refunds,

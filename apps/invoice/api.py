@@ -2,9 +2,12 @@
 
 No path parameters (as ``apps.demo``): an invoice's id or number travels in the input, because a route
 takes one parameter, the operation's input (none when the input has no fields). ``invoice.issuer.sync`` has no route: only the system calls it
-(the SaaS's photo of the hub, through the platform).
+(the SaaS's photo of the hub, through the platform). The page of an invoice and of a quote answer their A4 as HTML, for
+the frame of their screen: only the hub frames it, it runs nothing and it is never cached.
 """
 
+from django.http import HttpResponse
+from django.utils.csp import CSP
 from live.ninja import bind, run_operation
 from ninja import Query, Router
 from ninja.decorators import decorate_view
@@ -75,6 +78,38 @@ async def invoice_document(request, params: Query[DocumentIn]):
 @bind(router, "invoice.invoice.pdf", "/invoice/invoices/pdf")
 async def invoice_pdf(request, params: Query[DocumentIn]):
     return await run_operation(request, queries.pdf.invoice_pdf, params)
+
+
+#: The A4 carries its styles in itself and its QR (and any image) as ``data:``; nothing else loads and nothing runs.
+PAGE_POLICY = {
+    "default-src": [CSP.NONE],
+    "style-src": [CSP.UNSAFE_INLINE],
+    "img-src": ["data:"],
+    "base-uri": [CSP.NONE],
+    "form-action": [CSP.NONE],
+    "frame-ancestors": [CSP.SELF],
+}
+PAGE_RESPONSE = {
+    "responses": {
+        200: {
+            "description": "The A4 as a whole HTML page (text/html), for the frame of its screen.",
+            "content": {"text/html": {"schema": {"type": "string"}}},
+        }
+    }
+}
+
+
+def framed_page(page) -> HttpResponse:
+    response = HttpResponse(page.html, content_type="text/html; charset=utf-8")
+    response["Cache-Control"] = "no-store"
+    response["X-Frame-Options"] = "SAMEORIGIN"
+    response._csp_config = PAGE_POLICY
+    return response
+
+
+@bind(router, "invoice.invoice.page", "/invoice/invoices/page", openapi_extra=PAGE_RESPONSE)
+async def invoice_page(request, params: Query[DocumentIn]):
+    return framed_page(await run_operation(request, queries.pages.page_of_invoice, params))
 
 
 @bind(router, "invoice.invoice.print", "/invoice/invoices/print")
@@ -262,6 +297,11 @@ async def quote_mark_sent(request, data: QuoteDecisionIn):
 @bind(router, "invoice.quote.pdf", "/invoice/quotes/pdf")
 async def quote_pdf(request, params: Query[QuoteRefIn]):
     return await run_operation(request, queries.quote_documents.quote_pdf, params)
+
+
+@bind(router, "invoice.quote.page", "/invoice/quotes/page", openapi_extra=PAGE_RESPONSE)
+async def quote_page(request, params: Query[QuoteRefIn]):
+    return framed_page(await run_operation(request, queries.pages.page_of_quote, params))
 
 
 @bind(router, "invoice.quote.convert", "/invoice/quotes/convert")

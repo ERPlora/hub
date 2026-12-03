@@ -625,6 +625,7 @@ def test_a_write_of_invoice_names_each_record_as_the_invoices_screens_do(languag
                 "series_id": "Serie",
                 "invoice_id": "Factura",
                 "quote_id": "Presupuesto",
+                "sale_id": "Venta",
                 "template_id": "Modelo",
             },
         ),
@@ -635,6 +636,7 @@ def test_a_write_of_invoice_names_each_record_as_the_invoices_screens_do(languag
                 "series_id": "Series",
                 "invoice_id": "Invoice",
                 "quote_id": "Quote",
+                "sale_id": "Sale",
                 "template_id": "Document template",
             },
         ),
@@ -644,7 +646,7 @@ def test_each_record_is_titled_as_the_invoice_titles_it(language, titles, hub_a)
     """«Factura: FACT-2026-000001», «Venta: 20261031-0001», «Devolución de venta: …»: each record by the name its screens
     give it, never by its field («Invoice Id», «Refund Id»)."""
     screens = SCREENS if language == "es" else SCREENS_EN
-    titles = {**titles, "sale_id": screens["detail"]["fields"]["sale"], "refund_id": screens["sources"]["refund"]}
+    titles = {**titles, "refund_id": screens["sources"]["refund"]}
     with use_hub(hub_a):
         shown = cards(a_business(Scope("host", hub_a.slug)), in_hub(hub_a, language=language), language)
     assert {

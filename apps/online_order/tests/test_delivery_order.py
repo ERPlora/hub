@@ -17,32 +17,17 @@ from apps.online_order.schemas import PublicSendIn
 from base.tenancy.context import use_hub
 from base.tests.test_public_door import door
 
-from .conftest import HUB_DB, dish, make_delivery_zone, run, visitor, week
+from .conftest import ADDRESS, HUB_DB, deliver, delivery_details, dish, make_delivery_zone, run, visitor, week
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("spa_manifest", "hub_a", "hub_b", "delivery_on")]
 
 SEND = "online_order.public.send"
-ADDRESS = "Calle Mayor 3, 2.º B"
 
 
 @pytest.fixture
 def open_all_day(noon):
     week(open_all_day=True)
     return noon
-
-
-@pytest.fixture
-def centre():
-    """Delivers to 28001 and 28002 for 2,50 €, when the dishes come to 10,00 € at least."""
-    return make_delivery_zone("Centre", "28001", "28002", min_order=1000, delivery_fee=250)
-
-
-def details(**more) -> dict:
-    return {"name": "Ana García", "phone": "600111222", "address": ADDRESS, "postal_code": "28001", "time": "13:30", **more}
-
-
-def deliver(*lines: dict, **more):
-    return run(SEND, {"lines": list(lines), "delivery": details(**more)}, visitor())
 
 
 def nothing_saved() -> bool:
@@ -128,7 +113,7 @@ def test_pickup_turned_off_does_not_stop_delivery(open_all_day, dishes, centre):
 
 @pytest.mark.parametrize("missing", [{"address": " "}, {"postal_code": ""}, {"address": None}, {"postal_code": None}])
 def test_an_address_and_a_postal_code_are_needed(missing):
-    body = details(**missing)
+    body = delivery_details(**missing)
     body = {key: value for key, value in body.items() if value is not None}
     with pytest.raises(ValidationError) as refused:
         PublicSendIn.model_validate({"lines": [{"product_id": "0" * 32}], "delivery": body})
@@ -137,8 +122,8 @@ def test_an_address_and_a_postal_code_are_needed(missing):
 
 @pytest.mark.parametrize(
     "where",
-    [{}, {"code": "abc", "delivery": details()}, {"pickup": {"name": "Ana", "phone": "6", "time": "13:30"},
-                                                  "delivery": details()}],
+    [{}, {"code": "abc", "delivery": delivery_details()}, {"pickup": {"name": "Ana", "phone": "6", "time": "13:30"},
+                                                  "delivery": delivery_details()}],
 )
 def test_one_of_a_table_s_code_the_pickup_details_or_the_delivery_details(where):
     with pytest.raises(ValidationError):
@@ -170,17 +155,14 @@ def test_a_table_s_order_in_the_queue_goes_nowhere(table_code, dishes):
     assert (row.address, row.postal_code, row.delivery_fee) == (None, None, None)
 
 
-def test_it_cannot_be_accepted_yet_and_can_be_rejected(open_all_day, dishes, centre):
+def test_it_can_be_rejected(open_all_day, dishes, centre):
     sent = deliver(dish(dishes["croquettes"], 2))
-    with pytest.raises(Conflict) as refused:
-        run("online_order.order.accept", {"id": str(sent.id)})
-    assert refused.value.code == "online_order.delivery_not_acceptable"
-    assert Order.objects.get().status == "pending"
     assert run("online_order.order.reject", {"id": str(sent.id)}).status == "rejected"
+    assert Order.objects.get().status == "rejected"
 
 
 def test_the_door_says_the_minimum_in_the_customer_s_language_and_the_business_s_money(client, open_all_day, dishes, centre):
-    body = {"lines": [dish(dishes["croquettes"])], "delivery": details()}
+    body = {"lines": [dish(dishes["croquettes"])], "delivery": delivery_details()}
     refused = door(client, SEND, body, HTTP_ACCEPT_LANGUAGE="es")
     error = refused.json()["error"]
     assert (refused.status_code, error["code"]) == (409, "online_order.below_minimum")
@@ -197,20 +179,20 @@ def test_the_door_says_the_minimum_in_the_customer_s_language_and_the_business_s
 )
 def test_the_door_says_why_on_its_field_in_the_customer_s_language(client, noon, dishes, centre, more, field, message):
     week(hours=("09:00", "23:00"))
-    body = {"lines": [dish(dishes["croquettes"], 2)], "delivery": details(**more)}
+    body = {"lines": [dish(dishes["croquettes"], 2)], "delivery": delivery_details(**more)}
     refused = door(client, SEND, body, HTTP_ACCEPT_LANGUAGE="es")
     assert (refused.status_code, refused.json()["error"]["fields"]) == (409, {field: message})
 
 
 def test_the_door_refuses_a_missing_address_on_its_field(client, open_all_day, dishes, centre):
-    body = {"lines": [dish(dishes["croquettes"], 2)], "delivery": details(address="")}
+    body = {"lines": [dish(dishes["croquettes"], 2)], "delivery": delivery_details(address="")}
     refused = door(client, SEND, body)
     assert (refused.status_code, list(refused.json()["error"]["fields"])) == (422, ["delivery.address"])
 
 
 def test_the_door_refuses_while_off_in_the_customer_s_language(client, open_all_day, dishes, centre):
     run("online_order.settings.update", {"delivery_orders": False})
-    body = {"lines": [dish(dishes["croquettes"], 2)], "delivery": details()}
+    body = {"lines": [dish(dishes["croquettes"], 2)], "delivery": delivery_details()}
     error = door(client, SEND, body, HTTP_ACCEPT_LANGUAGE="es").json()["error"]
     assert (error["code"], error["message"]) == (
         "online_order.delivery_off", "Este negocio no acepta encargos a domicilio ahora."

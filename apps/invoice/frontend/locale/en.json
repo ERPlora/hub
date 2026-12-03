@@ -14,7 +14,6 @@
     "no": "No",
     "cancel": "Cancel",
     "close": "Close",
-    "back": "Back",
     "types": {
       "F1": "Invoice",
       "F2": "Ticket",
@@ -108,7 +107,6 @@
     },
     "detail": {
       "title": "Invoice {number}",
-      "loading": "Loading…",
       "notFound": "Invoice not found",
       "loadError": "The invoice could not be loaded",
       "print": "Print / PDF",
@@ -122,24 +120,16 @@
       "emailButton": "Send by email",
       "missingTaxId": "This invoice has no customer tax ID: the ticket printer cannot print it as a full invoice.",
       "fields": {
-        "type": "Type",
-        "series": "Series",
         "issueDate": "Issue date",
-        "operationDate": "Operation date",
-        "dueDate": "Due date",
         "customer": "Customer",
         "customerTaxId": "Customer tax ID",
-        "address": "Address",
         "issuer": "Issuer",
-        "source": "Source",
-        "sale": "Sale",
         "rectifies": "Rectifies",
         "substitutes": "Replaces",
         "substitutedBy": "Replaced by",
         "rectifications": "Rectifying invoices",
         "paidAt": "Paid on",
         "emailed": "Email",
-        "notes": "Notes",
         "quote": "Quote"
       },
       "lines": {
@@ -167,6 +157,10 @@
         "substitute": "Full invoice"
       }
     },
+    "page": {
+      "loadError": "The document could not be loaded",
+      "recordUnreadable": "Its VeriFactu record could not be read, and an invoice is never shown or printed without its QR."
+    },
     "email": {
       "title": "Send by email",
       "to": "Customer’s email",
@@ -186,7 +180,6 @@
       "heading": "VeriFactu receipt",
       "csv": "CSV: {csv}",
       "check": "Check at the tax agency ↗",
-      "qrAlt": "VeriFactu QR of the invoice",
       "testing": "Testing (AEAT test)",
       "status": {
         "pending": "Pending",

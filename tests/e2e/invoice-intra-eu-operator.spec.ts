@@ -4,7 +4,7 @@
 import { expect, test } from '@playwright/test';
 
 import { A, login, psql, saveSessionForTheSweep, shown } from './helpers';
-import { cleanInvoices, ensureIssuer, flowShots, issueManualInvoice, issuerNow, type IssuerOut, restoreIssuer, snapshotSeries } from './invoice-helpers';
+import { a4, cleanInvoices, ensureIssuer, flowShots, issueManualInvoice, issuerNow, type IssuerOut, restoreIssuer, snapshotSeries } from './invoice-helpers';
 import { toastSaying } from './toast-helpers';
 
 let original: IssuerOut;
@@ -44,12 +44,11 @@ test('INVOICE-F21, F18: the owner marks the ROI on the issuer and the invoice pr
   try {
     const created = await issueManualInvoice(context);
     await page.goto(`${A}/invoice/invoices/${created.id}`);
-    // The detail names the issuer as the document does; the A4 it prints (hidden until printing) says «Tax ID: ES…».
-    await expect(shown(page).locator('[data-testid=invoice-detail-issuer]')).toContainText(`(ES${saved.tax_id})`);
-    await expect(shown(page).locator('[data-testid=invoice-paper-issuer]')).toContainText(`Tax ID: ES${saved.tax_id}`);
+    // Its A4, the one it prints, says «Tax ID: ES…»; VeriFactu's record keeps the plain tax ID.
+    await expect(a4(page).locator('.issuer-meta')).toContainText(`Tax ID: ES${saved.tax_id}`);
     expect(psql(`select issuer_nif from verifactu_record where invoice_id = '${created.id}'`)).toBe(saved.tax_id);
     await flowShots(page, 'INVOICE-F17-roi', async (p) => {
-      await expect(shown(p).locator('[data-testid=invoice-detail-issuer]')).toBeVisible();
+      await expect(a4(p).locator('.issuer-meta')).toBeVisible();
     });
   } finally {
     await restoreIssuer(context, original);

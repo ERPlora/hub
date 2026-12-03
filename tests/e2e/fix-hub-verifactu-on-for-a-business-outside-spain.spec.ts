@@ -15,7 +15,7 @@ import { createHmac } from 'node:crypto';
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { A, api, login, psql, shot, shown, untilStill } from './helpers';
-import { ensureIssuer, issuedIds, issuerBackAndInvoicesGone, issuerNow, type IssuerOut, snapshotSeries } from './invoice-helpers';
+import { a4, ensureIssuer, issuedIds, issuerBackAndInvoicesGone, issuerNow, type IssuerOut, snapshotSeries } from './invoice-helpers';
 import { STACK } from './stack';
 
 const KEY = 'FIX-HUB-VERIFACTU-ON-FOR-A-BUSINESS-OUTSIDE-SPAIN';
@@ -91,10 +91,10 @@ function recordOf(invoiceId: string): string {
   return psql(`select id from verifactu_record where invoice_id = '${invoiceId}'`);
 }
 
-/** The open invoice's detail, once its totals are painted (Ionic keeps each page of the stack mounted). */
+/** The open invoice's page, once its A4 is painted with its totals (Ionic keeps each page of the stack mounted). */
 async function invoiceDetail(page: Page, id: string): Promise<Locator> {
   await page.goto(`${A}/invoice/invoices/${id}`);
-  await expect(shown(page).locator('[data-testid=invoice-detail-total]')).toBeVisible();
+  await expect(a4(page).locator('.summary .grand')).toBeVisible();
   return shown(page);
 }
 
@@ -135,9 +135,11 @@ test(`VERIFACTU-F01: a business in Poland issues its invoices without a VeriFact
   for (const size of SIZES) {
     await page.setViewportSize({ width: size.width, height: size.height });
 
-    // The invoice issued in Poland: no «VeriFactu receipt»; nor the one sealed before, which is never sent.
+    // The invoice issued in Poland: no «VeriFactu receipt» and no QR on its A4; nor the one sealed before, which is
+    // never sent.
     const detail = await invoiceDetail(page, invoice.id);
-    await expect(detail.locator('[data-testid=invoice-detail-total]')).toContainText('zł');
+    await expect(a4(page).locator('.summary .grand')).toContainText('PLN');
+    await expect(a4(page).locator('.verifactu-qr')).toHaveCount(0);
     await expect(detail.locator('[data-testid=invoice-verifactu]')).toHaveCount(0);
     await untilStill(page);
     await page.screenshot({ path: shot(`${KEY}-${size.name}`), fullPage: true });

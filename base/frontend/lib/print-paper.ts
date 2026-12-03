@@ -134,10 +134,18 @@ function reasonOf(answer: string): PrintRefusalReason {
  * Rejects with `PrintRefused` when the app refused, with the reason the person is told.
  */
 export async function printInTheApp(paper: HTMLElement, options: PaperDocumentOptions, win: object = window): Promise<boolean> {
+  return printDocumentInTheApp(() => paperDocument(paper, options), win);
+}
+
+/**
+ * Inside the installed app, opens the system's print screen with the whole HTML page `html()` (written only there) and
+ * resolves `true`; `false` in a browser or where the app has no print screen. Rejects with `PrintRefused` as above.
+ */
+export async function printDocumentInTheApp(html: () => string, win: object = window): Promise<boolean> {
   const bridge = nativeBridge(win);
   if (!bridge) return false;
   try {
-    await bridge.invoke(PRINT_DOCUMENT_COMMAND, { html: paperDocument(paper, options) });
+    await bridge.invoke(PRINT_DOCUMENT_COMMAND, { html: html() });
     return true;
   } catch (error) {
     const answer = error instanceof Error ? error.message : String(error);

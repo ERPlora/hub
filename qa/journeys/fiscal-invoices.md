@@ -19,10 +19,10 @@ Para qué: las facturas que pide un cliente o se hacen a mano, sus rectificacion
 5. SALE-F05 — en un negocio que exige cliente, un cobro sin él.
 6. INVOICE-F05 — un tique de ayer pasa a factura completa en el mostrador.
 7. INVOICE-F04 — otro cliente la pide él mismo desde su tique.
-8. INVOICE-F03 — en su hoja, en la serie del primer paso, una factura a mano a una empresa por un evento privado, a la atención de su responsable, de ayer, con vencimiento a 30 días, retención del 15 % y los datos de cobro que trae puestos: la hoja dice lo que se cobra mientras se escribe y, al emitirla, se abre su ficha; y otra de ayer que vencía ayer mismo, sin IBAN, que al salir de la hoja a medias pregunta antes de descartarla.
+8. INVOICE-F03, INVOICE-F38 — en su hoja, en la serie del primer paso, una factura a mano a una empresa por un evento privado, a la atención de su responsable, de ayer, con vencimiento a 30 días, retención del 15 %, los datos de cobro que trae puestos y unas veinte partidas en tres secciones: la hoja dice lo que se cobra mientras se escribe y, al emitirla, se abre su ficha, que es su A4 con el QR arriba, en papel blanco también con el tema oscuro; y otra de ayer que vencía ayer mismo, sin IBAN, que al salir de la hoja a medias pregunta antes de descartarla.
 9. INVOICE-F16, INVOICE-F17 — las dos, buscadas y abiertas; entre las vencidas sale solo la segunda.
-10. INVOICE-F18 — la primera, impresa: lo retenido y lo que se cobra, además de su total, y cómo pagarla.
-11. INVOICE-F25 — la primera, descargada en PDF: dice lo mismo que el papel y su QR, leído con el móvil, abre el registro de esa factura.
+10. INVOICE-F18 — la primera, impresa: el A4 de su ficha con sus márgenes, ninguna fila partida ni ningún subtotal solo al principio de una página, lo retenido y lo que se cobra, además de su total, y cómo pagarla.
+11. INVOICE-F25 — la primera, descargada en PDF: es el mismo A4 que enseña su ficha, y su QR, leído con el móvil, abre el registro de esa factura.
 12. INVOICE-F26 — la primera, enviada por correo a la dirección de la empresa: la ficha dice a quién y cuándo, llega con el mismo PDF y la respuesta vuelve al propietario; y otra vez, a otra dirección.
 13. INVOICE-F16, INVOICE-F17, INVOICE-F18 — una empleada solo ve, abre e imprime sus facturas: la de su compañero no le sale en la lista ni se abre por su número.
 14. INVOICE-F19 — la vencida, pagada por transferencia: ya no sale entre las vencidas.
@@ -45,6 +45,6 @@ Para qué: las facturas que pide un cliente o se hacen a mano, sus rectificacion
 31. INVOICE-F34, INVOICE-F37 — el primero, enviado por correo a la dirección de la empresa: pasa a pendiente, la hoja dice a quién y cuándo, llega con el mismo PDF y la respuesta vuelve al propietario.
 32. INVOICE-F37 — el segundo se lo dieron en mano al particular: marcado como enviado.
 33. INVOICE-F31 — los dos, buscados por su cliente y abiertos; entre los borradores ya no sale ninguno.
-34. INVOICE-F30 — la empresa acepta el primero y el particular rechaza el segundo: ya no se pueden cambiar.
-35. INVOICE-F33 — el presupuesto aceptado, descargado en PDF: dice lo mismo que su hoja, en el mismo orden, sin QR y sin «Factura» en ningún sitio.
+34. INVOICE-F30 — la empresa acepta el primero y el particular rechaza el segundo: ya no se pueden cambiar y su página es su A4.
+35. INVOICE-F33 — el presupuesto aceptado, descargado en PDF: es el mismo A4 que enseña su página, en el mismo orden, sin QR y sin «Factura» en ningún sitio.
 36. INVOICE-F35 — convertido en factura en la serie del primer paso, con el NIF y la dirección de la empresa y sin el bloque de la forma de pago: se abre la factura, que dice de qué presupuesto sale, y el presupuesto queda «Facturado» con el número de su factura.

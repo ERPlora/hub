@@ -102,11 +102,15 @@ def render_quote(ctx: OperationContext, quote: Quote) -> str:
     return render_to_string("invoice/invoice.html", context)
 
 
+def quote_page(ctx: OperationContext, quote: Quote) -> str:
+    """The A4 of ``quote`` in the language of ``ctx``: the page its PDF is printed from and its screen shows."""
+    with translation.override(ctx.language):
+        return render_quote(ctx, quote)
+
+
 def printed_quote(ctx: OperationContext, quote: Quote) -> bytes:
     """The PDF of ``quote``'s A4 in the language of ``ctx``."""
-    with translation.override(ctx.language):
-        page = render_quote(ctx, quote)
-    return pdf_of(ctx, page)
+    return pdf_of(ctx, quote_page(ctx, quote))
 
 
 @operation(

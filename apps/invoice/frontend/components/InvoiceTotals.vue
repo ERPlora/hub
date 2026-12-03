@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// The breakdown and the totals of an open invoice (INVOICE-F17; the old detail's «Base / Impuestos /
+// The breakdown and the totals of an invoice on its public page (INVOICE-F04; the old detail's «Base / Impuestos /
 // Total»): one row per tax of the breakdown with its base and its amount («VAT 21%», «Equivalence surcharge
 // 5.2%», «Exempt (E1)», «Not subject», «Reverse charge»), then «Base», «Taxes» and «Total»; after it, when something is
 // withheld, «IRPF withholding 15%» and «Amount due». The figures are the server's; this only writes them in the page's

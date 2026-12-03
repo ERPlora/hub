@@ -2,6 +2,7 @@
 the VeriFactu QR it carries. The page only paints what it is given, so a quote prints on it too
 (``queries/quote_documents.py``)."""
 
+from dataclasses import replace
 from decimal import Decimal
 from functools import partial
 
@@ -26,6 +27,8 @@ from base.business import money_text
 
 #: VeriFactu's record of an invoice, asked by name: Invoicing never imports it.
 VERIFACTU_BY_INVOICE = "verifactu.record.by_invoice"
+#: Whoever may see an invoice gets its QR with it, as its paper carries it.
+QR_PERMISSION = "verifactu.view_record"
 RECORD_UNREADABLE = _("Its VeriFactu record could not be read, and an invoice never prints without its QR.")
 
 # Texts of the printed document (and its titles), in the reader's language.
@@ -222,3 +225,11 @@ def render_document(invoice: Invoice, *, duplicate: bool = False, qr: dict | Non
         "qr": qr,
     }
     return render_to_string("invoice/invoice.html", context)
+
+
+def invoice_page(ctx: OperationContext, invoice: Invoice, *, duplicate: bool = False) -> str:
+    """``invoice``'s A4 with its VeriFactu QR, in its own language or else in the language of ``ctx``: the page its PDF
+    is printed from and its screen shows."""
+    qr = qr_of(replace(ctx, permissions=ctx.permissions | {QR_PERMISSION}), invoice)
+    with translation.override(invoice.language or ctx.language):
+        return render_document(invoice, duplicate=duplicate, qr=qr)
