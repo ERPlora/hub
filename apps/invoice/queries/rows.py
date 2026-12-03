@@ -171,7 +171,7 @@ def invoice_detail(invoice: Invoice) -> dict:
         "tax_breakdown": invoice.tax_breakdown,
         "rectification_kind": invoice.rectification_kind,
         "sale_id": invoice.source_sale_id,
-        "sale_number": invoice.origin if invoice.source_sale_id else "",
+        "sale_number": invoice.origin,
         "refund_id": invoice.source_refund_id,
         "quote": Quote.objects.filter(invoice=invoice).values("id", "number").first(),
         "rectifies": _link(invoice.rectifies),
