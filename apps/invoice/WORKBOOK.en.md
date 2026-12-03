@@ -332,7 +332,7 @@ the series the window picks by itself on opening and the rate that comes from th
 rectifying invoice already issued: Back closes its result (BASE-F05).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:adcf2fd7ee88 -->
+<!-- from WORKBOOK.md sha256:a3a130796f4a -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -370,6 +370,12 @@ rectifying invoice already issued: Back closes its result (BASE-F05).
 | INVOICE-F33 | Download a quote in PDF | done |
 | INVOICE-F34 | Send a quote by email | done |
 | INVOICE-F35 | Convert an accepted quote into an invoice | done |
+| INVOICE-F36 | Write a quote on its sheet | not done — section and note rows, free blocks, "For the attention of" and the sheet that replaces the window and the quote page are missing |
+| INVOICE-F37 | Move a quote from draft to pending | not done — the "Draft" status and "Mark as sent" are missing |
+| INVOICE-F38 | Issue a manual invoice on its sheet | not done — section and note rows, free blocks on the invoice and the sheet that replaces the window are missing |
+| INVOICE-F39 | Save and choose the template of quotes and invoices | not done — the business template, its window, its picker and its logo and colour on the sheet and on the A4 are missing |
+| INVOICE-F40 | Ask the assistant for items and blocks for the open sheet | not done — the tools the sheet offers to the assistant and what it proposes highlighted on it are missing |
+| INVOICE-F41 | Bring a quote in PDF, Word or Excel onto the sheet with the assistant | not done — proposing the whole document on the sheet is missing |
 
 ### INVOICE-F01 The ticket (simplified invoice) born when charging
 <!-- from WORKBOOK.md sha256:420fc999d774 -->
@@ -431,7 +437,7 @@ without the tax ID (it stays in the application's log), so that it never stays "
 Involved: SALE-F04, CUSTOMER-F17
 
 ### INVOICE-F03 Issue an invoice by hand
-<!-- from WORKBOOK.md sha256:c71ceeaa0a0b -->
+<!-- from WORKBOOK.md sha256:3ccfbb502950 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Invoices, New manual invoice
@@ -500,7 +506,7 @@ too. If the tax territory cannot be read, the rate is called "Tax %", comes empt
 read the business’s tax territory: type the rate of each line."; the invoice is issued anyway, with the
 territory's tax. If the currency cannot be read, the window says so ("The business's currency could not be read", with the
 reason) and offers "Retry", which asks for it again; as soon as it arrives, "Issue invoice" lights up.
-Involved: TAX-F18, CUSTOMER-F17, TAX-F11, INVOICE-F16, INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27
+Involved: TAX-F18, CUSTOMER-F17, TAX-F11, INVOICE-F16, INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, INVOICE-F38
 
 ### INVOICE-F04 The customer asks for the full invoice of their ticket
 <!-- from WORKBOOK.md sha256:91d0d524459a -->
@@ -614,7 +620,7 @@ cannot, the void goes ahead and both stay "pending", in sight, until "Issue now"
 Involved: SALE-F30
 
 ### INVOICE-F08 Rectify an invoice by hand
-<!-- from WORKBOOK.md sha256:bf91ff98284c -->
+<!-- from WORKBOOK.md sha256:21b90c51e78c -->
 Status: done
 Actor: manager, administrator, assistant
 Screen: Rectify
@@ -662,7 +668,7 @@ same notices and the confirmation does not come; if another rectifying invoice i
 preview and your confirmation, yours is not issued: the confirmation comes again with the next number,
 and it is issued with it once you confirm; if another device rectifies that invoice before
 you confirm, no other is issued: "The invoice is already cancelled." comes.
-Involved: SALE-F31
+Involved: SALE-F31, INVOICE-F38
 
 ### INVOICE-F09 The rectifying invoice when refunding a whole sale
 <!-- from WORKBOOK.md sha256:8865f5c99f3e -->
@@ -856,7 +862,7 @@ before the start date."; neither of the two filters.
 Involved: INVOICE-F03, INVOICE-F24
 
 ### INVOICE-F17 View an invoice
-<!-- from WORKBOOK.md sha256:dbecc5c6d846 -->
+<!-- from WORKBOOK.md sha256:3cf888c2d871 -->
 Status: done
 Actor: employee (their invoices), manager and administrator (everyone's)
 Screen: Invoice detail
@@ -878,10 +884,10 @@ without permission to see it, the detail shows without the receipt card. In the 
 AEAT's page, "Could not open that page. Try again.". An invoice the person does not see (someone else's, for an
 employee) does not open, not even by its number: "Invoice not found", as one that does not exist. What rectifies
 or replaces one of theirs is theirs, so its links open.
-Involved: INVOICE-F03, VERIFACTU-F19
+Involved: INVOICE-F03, VERIFACTU-F19, INVOICE-F38
 
 ### INVOICE-F18 Print or save an invoice as PDF
-<!-- from WORKBOOK.md sha256:9228bef81141 -->
+<!-- from WORKBOOK.md sha256:aa86f49090ce -->
 Status: done
 Actor: employee (their invoices), manager and administrator (everyone's)
 Screen: Invoice detail
@@ -913,7 +919,7 @@ open it to print it or save it as PDF." or, if its record cannot be read, "Its V
 and an invoice never prints without its QR.". If the printer takes it but no device that is on prints its queue, the
 assistant says it waits in that printer's queue and will come out when a device set up to print it does, never that it
 has printed it.
-Involved: PRINTING-F08, VERIFACTU-F19, BASE-F97, BASE-F109 (the fiscal archive of a deleted business keeps this A4 as a PDF), INVOICE-F03, INVOICE-F21, INVOICE-F25, INVOICE-F27
+Involved: PRINTING-F08, VERIFACTU-F19, BASE-F97, BASE-F109 (the fiscal archive of a deleted business keeps this A4 as a PDF), INVOICE-F03, INVOICE-F21, INVOICE-F25, INVOICE-F27, INVOICE-F38, INVOICE-F39
 
 ### INVOICE-F19 Mark an invoice as paid
 <!-- from WORKBOOK.md sha256:3bb70b44599f -->
@@ -1067,7 +1073,7 @@ tapped again.
 Involved: INVOICE-F16, BASE-F112
 
 ### INVOICE-F25 Download an invoice in PDF
-<!-- from WORKBOOK.md sha256:05cc03e8f4a0 -->
+<!-- from WORKBOOK.md sha256:291094d36177 -->
 Status: done
 Actor: employee (their invoices), manager, administrator, owner and accountancy firm (everyone's), assistant
 Screen: Invoice detail
@@ -1093,10 +1099,10 @@ If it fails: a notice says "The PDF could not be downloaded" and why, and it can
 of an invoice that has one cannot be read, "Its VeriFactu record could not be read, and an invoice never prints without
 its QR."; if the server cannot make it, "The PDF cannot be made right now. Try again later.". Someone else's, for an
 employee, is not downloaded, through the API or with the assistant either: "Invoice not found.".
-Involved: INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, VERIFACTU-F19, BASE-F112
+Involved: INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, VERIFACTU-F19, BASE-F112, INVOICE-F38, INVOICE-F39
 
 ### INVOICE-F26 Send an invoice by email
-<!-- from WORKBOOK.md sha256:d06791a2d409 -->
+<!-- from WORKBOOK.md sha256:3771d1db6c04 -->
 Status: done
 Actor: employee (their invoices), manager, administrator and owner (everyone's), assistant
 Screen: Invoice detail
@@ -1127,7 +1133,7 @@ here. If the owner's account has no email, it is not sent and it says so; a demo
 most 50 emails an hour, because every business shares ERPlora's sending mailbox; the next one is not sent and says "This
 business has sent all the emails it can send in an hour. Try again later.". Someone else's, for an employee, is not
 sent: "Invoice not found.". The accountancy firm sees the emails and sends none.
-Involved: INVOICE-F17, INVOICE-F25, INVOICE-F27, CUSTOMER-F16, VERIFACTU-F19
+Involved: INVOICE-F17, INVOICE-F25, INVOICE-F27, CUSTOMER-F16, VERIFACTU-F19, INVOICE-F38, INVOICE-F39
 
 ### INVOICE-F27 Set the business's payment details
 <!-- from WORKBOOK.md sha256:9d18ac0dba8c -->
@@ -1157,7 +1163,7 @@ assistant is told they lack the permission.
 Involved: INVOICE-F03, INVOICE-F18, INVOICE-F21, INVOICE-F25, INVOICE-F26
 
 ### INVOICE-F28 Make a quote
-<!-- from WORKBOOK.md sha256:8caea5837d74 -->
+<!-- from WORKBOOK.md sha256:734e9e6068d3 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, assistant, API
@@ -1183,10 +1189,10 @@ customer's name or choose their card." under "Customer"; without any line, or a 
 quantity 0 or without a rate, it is said under its field; a validity before
 the date, "The validity cannot be before the quote's date."; a card that is not found, or a name that fits several, is
 said by Customers with its own message. Nothing is saved and no number is spent.
-Involved: INVOICE-F29, INVOICE-F30, INVOICE-F31, INVOICE-F32, INVOICE-F33, INVOICE-F34, INVOICE-F35, CUSTOMER-F17
+Involved: INVOICE-F29, INVOICE-F30, INVOICE-F31, INVOICE-F32, INVOICE-F33, INVOICE-F34, INVOICE-F35, CUSTOMER-F17, INVOICE-F36, INVOICE-F37, INVOICE-F40, INVOICE-F41
 
 ### INVOICE-F29 Change a quote
-<!-- from WORKBOOK.md sha256:d1e95e43130b -->
+<!-- from WORKBOOK.md sha256:8444a80555f4 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote page, assistant, API
@@ -1205,10 +1211,10 @@ If it fails: only a "Pending" one is changed (also once it has expired: that is 
 accepted, rejected or invoiced one: "This quote can no longer be changed: a quote is changed only while it is pending.". A
 validity before the date and the rest, as when making it. One that does not exist, "Quote not found.".
 Nothing changes.
-Involved: INVOICE-F28, INVOICE-F30
+Involved: INVOICE-F28, INVOICE-F30, INVOICE-F36, INVOICE-F40
 
 ### INVOICE-F30 Mark a quote as accepted or rejected
-<!-- from WORKBOOK.md sha256:67cc7204ef5d -->
+<!-- from WORKBOOK.md sha256:7a722632d511 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote page, assistant, API
@@ -1223,10 +1229,10 @@ accepted or rejected quote is no longer changed. The "Invoiced" status is set by
 (INVOICE-F35).
 If it fails: only a "Pending" one is marked, also once it has expired (the customer may answer late). One that is no
 longer pending: "This quote is no longer pending: only a pending quote is accepted or rejected. Nothing was changed.".
-Involved: INVOICE-F28, INVOICE-F29, INVOICE-F31, INVOICE-F35
+Involved: INVOICE-F28, INVOICE-F29, INVOICE-F31, INVOICE-F35, INVOICE-F37
 
 ### INVOICE-F31 Find and view the quotes
-<!-- from WORKBOOK.md sha256:facf9be241da -->
+<!-- from WORKBOOK.md sha256:485affbe4e2b -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, Quote page, assistant, API
@@ -1242,7 +1248,7 @@ Out: the quotes with their status: "Pending", "Accepted", "Rejected" or "Invoice
 passed (from the next day) also reads as expired (`expired`), without anything being saved. The "pending" filter brings
 them all, expired or not, and "expired", only the expired ones.
 If it fails: one that does not exist, "Quote not found.".
-Involved: INVOICE-F28, INVOICE-F30, INVOICE-F33, INVOICE-F35
+Involved: INVOICE-F28, INVOICE-F30, INVOICE-F33, INVOICE-F35, INVOICE-F36, INVOICE-F37
 
 ### INVOICE-F32 Change the numbering of the quotes
 <!-- from WORKBOOK.md sha256:c6623ab8b02e -->
@@ -1265,7 +1271,7 @@ already exists: change the format of the quote numbering.".
 Involved: INVOICE-F28, INVOICE-F12
 
 ### INVOICE-F33 Download a quote in PDF
-<!-- from WORKBOOK.md sha256:a882c8386888 -->
+<!-- from WORKBOOK.md sha256:a84218fceaba -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote page, assistant, API
@@ -1286,10 +1292,10 @@ Out: the file; the quote does not change and the file is not kept in the Hub. Wh
 is called "Preparing…".
 If it fails: a notice says "The PDF could not be downloaded" and why, and it can be pressed again. If the server cannot
 make it, "The PDF cannot be made right now. Try again later.". One that does not exist, "Quote not found.".
-Involved: INVOICE-F25, INVOICE-F21, INVOICE-F31, INVOICE-F34
+Involved: INVOICE-F25, INVOICE-F21, INVOICE-F31, INVOICE-F34, INVOICE-F36, INVOICE-F39
 
 ### INVOICE-F34 Send a quote by email
-<!-- from WORKBOOK.md sha256:75dae81bb701 -->
+<!-- from WORKBOOK.md sha256:b9b98eef0b58 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote page, assistant, API
@@ -1317,10 +1323,10 @@ the email cannot leave, the page does not say it was sent: it says "Not sent to 
 email" with the reason, as with an invoice. It is sent again with the same button. An owner's account without an email and
 a demo do not send, and the business's 50 emails an hour count those of invoices and those of quotes together. One that
 does not exist, "Quote not found.".
-Involved: INVOICE-F26, INVOICE-F33, INVOICE-F31, CUSTOMER-F16
+Involved: INVOICE-F26, INVOICE-F33, INVOICE-F31, CUSTOMER-F16, INVOICE-F36, INVOICE-F37, INVOICE-F39
 
 ### INVOICE-F35 Convert an accepted quote into an invoice
-<!-- from WORKBOOK.md sha256:0f3adb4a72d0 -->
+<!-- from WORKBOOK.md sha256:0dd48b15d6d1 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote page, assistant, API
@@ -1347,7 +1353,170 @@ turned into an invoice. Nothing was issued.". The rest, as when issuing a manual
 invoice" stays grey without the customer's name, tax ID or address; an inactive series, a date after today or missing
 business details are said in the window, by field when they are about a field. Whoever cannot issue invoices does not see
 the button. Nothing is issued, no number is spent and the quote stays "Accepted".
-Involved: INVOICE-F03, INVOICE-F30, INVOICE-F31, INVOICE-F11
+Involved: INVOICE-F03, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38
+
+### INVOICE-F36 Write a quote on its sheet
+<!-- from WORKBOOK.md sha256:f3d143b0d1f4 -->
+Status: not done — section and note rows, free blocks, "For the attention of" and the sheet that replaces the window and the quote page are missing
+Actor: employee, manager, administrator, assistant
+Screen: Quotes, assistant, API
+Steps:
+1. In **Quotes**, **+** opens the sheet of a new quote: a full page that is the document itself, and what you see is what
+   comes out in the PDF. Pressing a quote in the list opens its sheet.
+2. At the top, what the app fills in and cannot be removed: the issuer, with the business's tax details, and the customer.
+   The customer is looked up in Customers, and their card fills in the name, the tax ID and the address; "For the
+   attention of" is this quote's contact person ("Technical director") and does not change the card.
+3. In the table, "+ Item" adds an item (description, quantity, price before tax and rate); "+ Section", a title that groups
+   the items below it up to the next section ("Store migration"); and "+ Note", a line of text with no amount between the
+   items. Each section ends with its "Subtotal", the sum of the bases of its items. The base, the tax and the total are
+   worked out by the app; sections and notes add nothing.
+4. The **+** between two blocks adds a free block: "Text with title" (the purpose, what is not included, what is needed
+   from the customer, the scope and the terms), "Payment method" (a text with title that brings the business's payment
+   details, INVOICE-F27), "Footer note" (only one, below the totals) or "Annex" (a text with title that starts on a new
+   page in the PDF). Texts are plain: line breaks are kept, and a list is written with a dash at the start of each line.
+5. Each free block and each row moves by dragging its handle, with "⋮ › Move up" or "⋮ › Move down", or with the
+   keyboard: Space on the handle lifts it, the arrows move it, Space drops it and Escape leaves it where it was. A block
+   goes before the table or after the totals, and the footer note, always below the totals. "⋮ › Duplicate" copies it and
+   "⋮ › Remove" removes it, with a notice that lets you undo it.
+6. Press "Save". A new quote stays "Draft", with its number (INVOICE-F37), and can still be changed while it is a draft or
+   pending; also through the assistant ("add a maintenance section with 10 hours at €45") or the API, with the rows and
+   the blocks in their order.
+7. Accepted, rejected or invoiced, the sheet looks the same but can no longer be changed; an accepted one has "Convert into
+   invoice". The conversion window (INVOICE-F35) lists which free blocks go to the invoice, all ticked at first, and you
+   untick the one that should not go; the customer, "For the attention of", the items with their sections and notes and
+   the footer note go too.
+8. On a tablet, what does not fit in the bar goes to the "⋮" and the chosen table raises its rows to 44 px for the
+   finger; on a phone, the sheet takes the full width, each item reads in two lines, the total and "Save" stay at the
+   bottom and menus come up from the bottom.
+In: the customer or their card, "For the attention of", the rows in their order (through the API, each one says whether it
+is an item, a section or a note; a section or a note carries only its text) and the free blocks in their order, each with
+its title and its text.
+Out: the quote with its rows and its blocks in the order of the sheet, the same in its PDF (INVOICE-F33) and in its email
+(INVOICE-F34); announces `invoice.quote.created` or `invoice.quote.updated`. A section or a note has no quantity, price,
+rate or amount.
+If it fails: a section without a title says "Write the section's title.", an empty note "Write the note's text." and a
+block without text "Write the block's text.", each below its row or its block; without any item, "Add at least one
+item."; the rest, as when making a quote (INVOICE-F28). If it cannot be saved, a notice on the sheet says why, with
+"Retry", and what was written stays. Leaving with unsaved changes asks "Discard changes?". An accepted, rejected or
+invoiced one is not changed: "This quote can no longer be changed: a quote is changed only while it is a draft or
+pending.".
+Involved: INVOICE-F28, INVOICE-F29, INVOICE-F31, INVOICE-F33, INVOICE-F34, INVOICE-F35, INVOICE-F37, INVOICE-F39, INVOICE-F40, CUSTOMER-F17
+
+### INVOICE-F37 Move a quote from draft to pending
+<!-- from WORKBOOK.md sha256:70eaf6ee8e4b -->
+Status: not done — the "Draft" status and "Mark as sent" are missing
+Actor: employee, manager, administrator, assistant
+Screen: Quotes, assistant, API
+Steps:
+1. A new quote is born "Draft", already with its number: it can be left half done and finished another day.
+2. When it is ready, send it by email (INVOICE-F34), which moves it to "Pending". If you gave it to the customer some
+   other way, press "Mark as sent" on its sheet, or tell the assistant ("I've already given quote PRE-2026-000003 to
+   Reformas Lema") or use the API.
+3. In **Quotes**, the list says "Draft" on the ones not sent yet, and the "Status" filter has "Draft".
+In: the draft quote.
+Out: the quote "Pending", with its usual number; announces `invoice.quote.sent`. A draft is changed like a pending one
+(INVOICE-F36) and is accepted or rejected the same way (INVOICE-F30), because the customer can answer a quote handed over
+in person. Only a pending one whose validity has passed says "Expired".
+If it fails: one that is no longer a draft does not change: "This quote is no longer a draft.". One that does not exist,
+"Quote not found.".
+Involved: INVOICE-F28, INVOICE-F30, INVOICE-F31, INVOICE-F34, INVOICE-F36
+
+### INVOICE-F38 Issue a manual invoice on its sheet
+<!-- from WORKBOOK.md sha256:b875140d4ac3 -->
+Status: not done — section and note rows, free blocks on the invoice and the sheet that replaces the window are missing
+Actor: employee, manager, administrator, assistant
+Screen: Invoices, assistant, API
+Steps:
+1. In **Invoices**, **+** opens the sheet of a new invoice: the same as the quote's (INVOICE-F36), with what is proper to an
+   invoice, as in INVOICE-F03: the series, the issue date and the operation date, the due date, the payment method and the
+   IBAN (at first, the business's payment details) and the IRPF withholding.
+2. The customer is looked up in Customers, and their card fills in the name, the tax ID and the address that a full
+   invoice needs; "For the attention of" is optional.
+3. Items, sections with their subtotal, notes and free blocks (text with title, footer note and annex) are added, moved and
+   removed as in the quote. The payment method is not a block of the "+": it is the invoice's own.
+4. Press "Issue invoice". Until then nothing is saved, and leaving with changes asks "Discard changes?".
+5. Once issued, its page is the same sheet, read only, with its series number, the VeriFactu QR and the receipt
+   (INVOICE-F17), and it is printed, downloaded in PDF and sent as always (INVOICE-F18, INVOICE-F25, INVOICE-F26).
+   Correcting it is a rectifying invoice (INVOICE-F08).
+6. Through the assistant or the API, the manual invoice takes the same rows and the same blocks, in their order.
+In: what the manual invoice takes (INVOICE-F03), with the rows in their order (each one an item, a section or a note), the
+free blocks and "For the attention of".
+Out: the invoice issued as in INVOICE-F03, with its rows and its blocks in the order of the sheet, on its page, its paper,
+its PDF and its public page. A section or a note has no quantity, price, rate or amount: it does not count in the base,
+the tax or the total, nor in the breakdown or in the per-rate tax rounding. The description of the operation sent to
+VeriFactu is made only from the items, and the record, its hash and its QR are the same with sections and notes as
+without them. The rectifying invoice of an invoice with sections carries only its items.
+If it fails: as when issuing a manual invoice (INVOICE-F03); an empty section or note and an invoice without items, as in
+the quote (INVOICE-F36). Nothing is issued, no number is spent and what was written stays on the sheet.
+Involved: INVOICE-F03, INVOICE-F08, INVOICE-F17, INVOICE-F18, INVOICE-F25, INVOICE-F26, INVOICE-F35, INVOICE-F36, INVOICE-F39, INVOICE-F40
+
+### INVOICE-F39 Save and choose the template of quotes and invoices
+<!-- from WORKBOOK.md sha256:f5d5c557cd36 -->
+Status: not done — the business template, its window, its picker and its logo and colour on the sheet and on the A4 are missing
+Actor: employee, manager, owner, administrator
+Screen: Quotes, Invoices, API
+Steps:
+1. On the sheet of a quote or an invoice, "⋮ › Save as template" opens the template window: its "Name", its "Logo" (at
+   first, the business's, the one in Settings), its "Colour" and "Use for new documents".
+2. "Save" stores in the template the sheet's free blocks with their texts, the footer note, the logo and the colour; the
+   customer and the items are not stored. It is saved over the template the sheet uses or as a new one.
+3. Every new quote and every new invoice is born from the template used for new documents, with its blocks already
+   written, its logo and its colour. Without any saved template, they are born as until now ("Standard"): without
+   blocks, with the business's logo and the usual colour.
+4. On a desktop, the sheet's template is chosen in the bar; on a tablet and a phone, in the "⋮". Changing the template of
+   a document already started changes only the logo and the colour: the blocks written stay.
+5. In its window, "Remove template" deletes it; its documents move to the one used for new documents.
+In: the name, the logo, the colour, the blocks and the footer note, and whether it is the one for new documents.
+Out: the template, one of the business's; only one is used for new documents. Announces `invoice.template.saved` or
+`invoice.template.deleted`. Each quote and each invoice remembers its template: its A4 comes out with the logo and the
+colour the template has when it is printed, downloaded or sent, also one already issued, which changes how it looks but
+not what it says. The ticket from the receipt printer does not change.
+If it fails: without a name, "Write the template's name."; another template with the same name, "There is already a
+template with that name."; a colour that is not one, "That colour is not valid."; a logo that is not an image, the same
+notice as the logo in Settings. An employee chooses the template of their document, but only the manager, the owner and
+the administrator see "Save as template"; through the API, the others are told they have no permission.
+Involved: INVOICE-F18, INVOICE-F25, INVOICE-F26, INVOICE-F33, INVOICE-F34, INVOICE-F36, INVOICE-F38
+
+### INVOICE-F40 Ask the assistant for items and blocks for the open sheet
+<!-- from WORKBOOK.md sha256:f37c9dac414a -->
+Status: not done — the tools the sheet offers to the assistant and what it proposes highlighted on it are missing
+Actor: employee, manager, administrator, assistant
+Screen: Quotes, Invoices, assistant
+Steps:
+1. With the sheet of a quote or a manual invoice open, open the assistant: its panel docks at the side and the sheet
+   switches to its narrow view; on a phone, the assistant takes the whole screen.
+2. Ask it for what you want to add: "add a line of 4 h of training at €45", "add a maintenance section with 10 hours at
+   €45", "add a payment terms block", "put a note: hourly rate, €45".
+3. What it proposes appears on the sheet highlighted, in its place, with "Accept" and "Undo", and the assistant says what
+   it added and where. What is proposed does not count in the total until it is accepted.
+4. "Accept" leaves it on the sheet like the rest; "Undo" removes it. Nothing is saved until "Save" (or "Issue invoice").
+In: what the person asks, with the sheet open.
+Out: the rows and the blocks proposed on the sheet, with their amounts worked out by the app. The assistant saves nothing
+and asks for no confirmation in its panel: what is proposed is accepted on the sheet.
+If it fails: without the sheet open, the assistant makes or changes a saved quote as always, with its card (INVOICE-F28,
+INVOICE-F29). On an accepted, rejected or invoiced quote, or on an issued invoice, the sheet takes no proposals and the
+assistant says so. If it does not understand a price or a rate, it asks before proposing.
+Involved: INVOICE-F28, INVOICE-F29, INVOICE-F36, INVOICE-F38, INVOICE-F41
+
+### INVOICE-F41 Bring a quote in PDF, Word or Excel onto the sheet with the assistant
+<!-- from WORKBOOK.md sha256:01612ac68f69 -->
+Status: not done — proposing the whole document on the sheet is missing
+Actor: employee, manager, administrator, assistant
+Screen: Quotes, assistant
+Steps:
+1. Open the sheet of a new quote and, in the assistant, attach the quote you already have in PDF, Word or Excel: "fill in
+   the sheet with this quote".
+2. The assistant reads it and proposes it on the sheet, highlighted as in INVOICE-F40: the customer (if a single card in
+   Customers matches, it picks it; if not, it leaves the name written), "For the attention of", the items by section, the
+   notes, the blocks with a title, the footer note and the annex.
+3. The amounts, the subtotals and the total are worked out by the app from the document's quantities, prices and rates.
+   Adjust it by talking ("remove the note at the end", "raise the hourly rate to €45") or by hand.
+4. "Accept" leaves it on the sheet, and "Save" stores it as a draft quote (INVOICE-F37).
+In: the file, in PDF, Word or Excel, and what the person asks.
+Out: the sheet filled in with what is proposed, which is not saved until "Save".
+If it fails: a file that cannot be opened (protected or damaged), the assistant says so and proposes nothing. What it does
+not understand (a line without a price, a rate that is not of the business's tax territory) it asks before proposing it.
+Involved: INVOICE-F28, INVOICE-F36, INVOICE-F37, INVOICE-F40
 
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:8fb8b9e9c251 -->
