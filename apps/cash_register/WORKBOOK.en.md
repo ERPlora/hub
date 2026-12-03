@@ -472,18 +472,19 @@ its float.
 Involved: CASH_REGISTER-F06, F07, F08
 
 ### CASH_REGISTER-F10 Close by itself the drawer forgotten at the end of the day
-<!-- from WORKBOOK.md sha256:dcc14899f499 -->
-Status: done — the close is applied when opening the next session, and the Hub makes the pass every 5
-minutes on its own
+<!-- from WORKBOOK.md sha256:a22dc232f2be -->
+Status: done — the close is applied when opening the next session, and at the cut-off time the Hub does it
+on its own
 Vertical: common
 Actor: system
 Screen: none
 Steps:
 1. The administrator turns on "Daily auto-close" and chooses the time (04:00 by default).
-2. Every 5 minutes the Hub checks whether the last cut-off in business time has passed and closes the
-   session still open from before that cut-off; one opened after the cut-off is not touched. A Hub that
-   was stopped during the cut-off closes it as soon as it is back, and so does whoever opens the cash
-   register in the morning: the old one closes by itself before the new one opens.
+2. With a session open and the setting on, the Hub knows when the first cut-off since it was opened comes
+   (in business time) and at that time closes the session still open from before that cut-off; one opened
+   after the cut-off is not touched. With no session open or the setting off, the Hub does not enter the
+   business for this. A Hub that was stopped during the cut-off closes it as soon as it is back, and so does
+   whoever opens the cash register in the morning: the old one closes by itself before the new one opens.
 3. In Cash register the session appears "Closed", with "Closed by itself" in the detail, its expected cash
    at the cut-off and Counted and Difference empty.
 In: the setting, the time and the business's time zone.

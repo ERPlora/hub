@@ -100,9 +100,10 @@ def find_quote(quote_id, number: str | None, *, lock: bool = False) -> Quote:
                 "¿qué presupuestos no nos han contestado todavía?",
             ),
         },
-        "description": "List the quotes, newest first: number, customer, date, validity, total and status (pending, "
-        "accepted, rejected or invoiced; expired is a pending one past its validity, which the pending filter brings "
-        "too). Search by number or customer's name; filter by status, customer card and dates.",
+        "description": "List the quotes, newest first: number, customer, date, validity, total and status (draft, "
+        "not sent yet; pending, sent and waiting for the customer's answer; accepted, rejected or invoiced; expired is "
+        "a pending one past its validity, which the pending filter brings too). Search by number or customer's name; "
+        "filter by status, customer card and dates.",
     },
 )
 def list_quotes(ctx: OperationContext, params: QuoteListIn) -> dict:

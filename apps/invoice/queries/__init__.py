@@ -16,6 +16,7 @@ from . import (
     export as export,
     pdf as pdf,
     emails as emails,
+    scheduled_pending as scheduled_pending,
     refunds as refunds,
     series as series,
     rectifying as rectifying,

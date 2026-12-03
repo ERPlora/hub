@@ -367,7 +367,9 @@ test('TAX-F17: with no rule in force, «Your taxes» tells whoever manages and �
     await listReady(page, 'categories');
     const notice = () => shown(page).locator('[data-testid=tax-setup]');
     await expect(notice()).toContainText('Your taxes');
-    await expect(notice()).toContainText('Set up the VAT rates of the country you sell in so the till can price a sale.');
+    await expect(notice()).toContainText(
+      'Set up the VAT rates of the country you sell in so every sale and invoice carries the right tax.',
+    );
     await threeShots(page, 'TAX-F17', notice);
     await shown(page).locator('[data-testid=tax-setup-action]').click();
     await page.waitForURL(/\/tax\/rules$/);

@@ -2,7 +2,6 @@
 of the refusals, the descriptions the assistant reads, the marks of the ids a write names and the inputs and
 outputs of the scheduled passes."""
 
-import datetime as dt
 from typing import Annotated, Any, Generic, Literal, TypeVar
 from uuid import UUID
 
@@ -158,12 +157,6 @@ class DueIn(In):
 
 class DueOut(Schema):
     count: int
-
-
-class PendingOut(Schema):
-    at: dt.datetime | None = Field(
-        description="The first time a scheduled task of Automations has something to do; none when nothing waits."
-    )
 
 
 class DeletedOut(Schema):

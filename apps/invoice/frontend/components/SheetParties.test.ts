@@ -1,0 +1,58 @@
+import { describe, expect, it } from 'vitest';
+import { defineComponent, h, ref } from 'vue';
+
+import { mountInvoice } from '../__tests__/mount-invoice';
+import SheetParties from './SheetParties.vue';
+
+const ISSUER = { legal_name: 'ERPlora Cloud SL', tax_id: 'B27593136', address_line: 'Avenida de Lisboa 17, 28822 Coslada' };
+const CARD = { customer_id: 'c9', customer_name: 'Foster Food SL', customer_tax_id: 'B12345678', customer_address: 'C/ Cerrajeros 19, 28830 San Fernando', customer_country: 'ES' };
+
+async function setup(extra: Record<string, unknown> = {}) {
+  const name = ref('Foster Food SL');
+  const contact = ref('');
+  const Host = defineComponent(() => () =>
+    h(SheetParties, {
+      issuer: ISSUER,
+      card: CARD,
+      customerName: name.value,
+      'onUpdate:customerName': (now: string) => (name.value = now),
+      contact: contact.value,
+      'onUpdate:contact': (now: string) => (contact.value = now),
+      ...extra,
+    }),
+  );
+  const m = await mountInvoice(Host, { stubs: { CustomerSearch: { template: '<div data-testid="customer-search-stub" />' } } });
+  return { ...m, name, contact };
+}
+
+describe('SheetParties', () => {
+  it('puts the issuer with its tax details and the customer with its card’s', async () => {
+    const s = await setup();
+    expect(s.find('sheet-issuer').text()).toContain('ERPlora Cloud SL');
+    expect(s.find('sheet-issuer').text()).toContain('B27593136');
+    expect(s.find('sheet-customer-details').text()).toContain('B12345678');
+    expect(s.find('sheet-customer-details').text()).toContain('C/ Cerrajeros 19');
+    expect(s.find('customer-search-stub').exists()).toBe(true);
+  });
+
+  it('writes the customer’s name and «Attention of», which belongs to this quote alone', async () => {
+    const s = await setup();
+    await s.find('sheet-customer-name').setValue('Foster Food');
+    await s.find('sheet-contact').setValue('Coral Verde');
+    expect([s.name.value, s.contact.value]).toEqual(['Foster Food', 'Coral Verde']);
+    expect(s.find('sheet-contact').attributes('aria-label')).toBe('Attention of');
+  });
+
+  it('says under the customer what it lacks', async () => {
+    const s = await setup({ customerError: 'Enter the customer’s name or choose their card.' });
+    expect(s.find('sheet-customer-error').text()).toBe('Enter the customer’s name or choose their card.');
+  });
+
+  it('reads as the paper prints it once the quote can no longer change', async () => {
+    const s = await setup({ readonly: true, contact: 'Coral Verde' });
+    expect(s.find('sheet-customer-name').exists()).toBe(false);
+    expect(s.find('customer-search-stub').exists()).toBe(false);
+    expect(s.find('sheet-customer').text()).toContain('Foster Food SL');
+    expect(s.find('sheet-customer').text()).toContain('Attention of: Coral Verde');
+  });
+});

@@ -76,6 +76,6 @@ def test_what_already_ended_is_never_touched(resume, status):
     assert (mail.outbox, kept(out).status) == ([], status)
 
 
-def test_the_worker_looks_for_them_every_five_minutes():
+def test_the_worker_looks_for_them_only_when_one_is_left_stuck_and_at_most_every_five_minutes():
     [task] = [task for task in InvoiceConfig.scheduled_tasks if task["operation"] == "invoice.email.resume"]
-    assert (task["cron"], task["catch_up"]) == ("*/5 * * * *", "collapse")
+    assert (task["cron"], task["catch_up"], task["pending"]) == ("*/5 * * * *", "collapse", "invoice.email.next_resume")

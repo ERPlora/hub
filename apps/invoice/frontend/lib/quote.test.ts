@@ -33,8 +33,9 @@ describe('quoteStatus', () => {
 });
 
 describe('quoteTone', () => {
-  it('paints pending in progress, expired to look at, accepted and invoiced done and rejected blocked', () => {
-    expect(['pending', 'expired', 'accepted', 'rejected', 'invoiced'].map((s) => quoteTone(s as never))).toEqual([
+  it('paints a draft unsent, pending in progress, expired to look at, accepted and invoiced done and rejected blocked', () => {
+    expect(['draft', 'pending', 'expired', 'accepted', 'rejected', 'invoiced'].map((s) => quoteTone(s as never))).toEqual([
+      'neutral',
       'info',
       'warning',
       'success',
@@ -46,7 +47,7 @@ describe('quoteTone', () => {
 
 describe('QUOTE_STATUS_FILTERS', () => {
   it('are the statuses the server filters by, the expired ones among them', () => {
-    expect(QUOTE_STATUS_FILTERS).toEqual(['pending', 'expired', 'accepted', 'rejected', 'invoiced']);
+    expect(QUOTE_STATUS_FILTERS).toEqual(['draft', 'pending', 'expired', 'accepted', 'rejected', 'invoiced']);
   });
 });
 

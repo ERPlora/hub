@@ -11,7 +11,7 @@
 // component says when it is dirty.
 import { InlineFeedback, StatusPill, useConfirm } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
-import { HubIcon, toastSuccess } from '@erplora/ui/shell';
+import { toastSuccess } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonLabel, IonReorderGroup, IonSegment, IonSegmentButton, IonToggle } from '@ionic/vue';
 import { computed, effectScope, type EffectScope, onScopeDispose, ref, shallowRef, watch } from 'vue';
 
@@ -62,7 +62,7 @@ const props = defineProps<{
   /** Opened right after it was created: it starts saying «Saved.». */
   savedNow?: boolean;
 }>();
-const emit = defineEmits<{ saved: [flow: FlowOut]; back: []; dirty: [dirty: boolean] }>();
+const emit = defineEmits<{ saved: [flow: FlowOut]; dirty: [dirty: boolean] }>();
 
 const client = useLiveClient();
 const phrasing = usePhrasing();
@@ -290,16 +290,6 @@ const saving = computed(() => create.pending.value || update.pending.value || sw
 <template>
   <div class="flow-editor">
     <div class="flow-editor__head">
-      <button
-        type="button"
-        class="flow-editor__icon"
-        :aria-label="$t('flow.editor.back')"
-        :title="$t('flow.editor.back')"
-        data-testid="flow-editor-back"
-        @click="emit('back')"
-      >
-        <HubIcon name="ion:arrow-back-outline" />
-      </button>
       <IonInput
         class="flow-editor__name"
         data-testid="flow-editor-name"
@@ -554,18 +544,6 @@ const saving = computed(() => create.pending.value || update.pending.value || sw
 .flow-editor__name :deep(input),
 .flow-editor__name :deep(input::placeholder) {
   text-overflow: ellipsis;
-}
-.flow-editor__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 2.6rem;
-  min-height: 2.6rem;
-  border: 0;
-  border-radius: 10px;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
 }
 .flow-editor__tabs {
   max-width: 44rem;

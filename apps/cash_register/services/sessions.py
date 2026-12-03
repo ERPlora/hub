@@ -286,7 +286,7 @@ def close_session(ctx: OperationContext, data: SessionCloseIn) -> dict:
                 "cierra los turnos de caja que siguen abiertos tras la hora de corte",
             ),
         },
-        "description": "The daily auto-close (the system runs it every 5 minutes): when it is on, close at the cut-off hour, "
+        "description": "The daily auto-close (the system runs it at the cut-off): when it is on, close at the cut-off hour, "
         "without a count, every session still open from before the last cut-off. Nothing is due: nothing happens.",
         "risk": "high",
     },

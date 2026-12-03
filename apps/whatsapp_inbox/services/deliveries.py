@@ -1,7 +1,6 @@
 """Handing a message to erplora.com outside any transaction: the claim, the HTTP call and its answer,
 and the worker's pass that hands over again what a crash or a stopping worker left half-way."""
 
-import datetime as dt
 from uuid import UUID
 
 from live.context import OperationContext, Scope, system_context
@@ -11,26 +10,24 @@ from live.outbox import record_event
 from apps.whatsapp_inbox import clock, events, gateway
 from apps.whatsapp_inbox.models.conversations import Conversation, Message
 from apps.whatsapp_inbox.models.templates import Template, TemplateSample
+from apps.whatsapp_inbox.queries.reads import RECEIVE
 from apps.whatsapp_inbox.queries.reasons import (
     HEADER_SAMPLE_MISSING_CODE,
     SAAS_UNREACHABLE_CODE,
     SEND_REFUSED_CODE,
     SEND_UNKNOWN_CODE,
 )
+from apps.whatsapp_inbox.queries.scheduled_pending import ON_ITS_WAY, STUCK_AFTER, TEMPLATE_ON_ITS_WAY
 from apps.whatsapp_inbox.schemas.deliveries import ClaimDeliveryOut, RecordDeliveryIn, RecordOut, ResumeIn, ResumeOut
 from apps.whatsapp_inbox.schemas.messages import MessageRefIn
 from base import outbound
 
 from .erasing import forget
-from .template_handover import _TEMPLATE_ON_ITS_WAY, _with_its_file, remove_template, submit_template
-from .writes import RECEIVE, _after_commit
+from .template_handover import _with_its_file, remove_template, submit_template
+from .writes import _after_commit
 
-#: How long a delivery may be on its way before the worker hands it over again (gateway: 5 + 15 s).
-STUCK_AFTER = dt.timedelta(minutes=2)
 #: How many deliveries one pass of the worker takes per hub.
 RESUME_BATCH = 50
-
-_ON_ITS_WAY = (Message.Status.QUEUED, Message.Status.SENDING)
 
 #: erplora.com's 409 codes the Hub knows by name → its code, said in its own words when read (queries); any other
 #: is «erplora.com did not send it», with Meta's reason as it came.
@@ -94,7 +91,7 @@ def claim_delivery(ctx: OperationContext, data: MessageRefIn) -> dict:
     message = (
         Message.objects.select_for_update(of=("self",), skip_locked=True)
         .select_related("conversation")
-        .filter(pk=data.id, origin=Message.Origin.HUB, status__in=_ON_ITS_WAY)
+        .filter(pk=data.id, origin=Message.Origin.HUB, status__in=ON_ITS_WAY)
         .first()
     )
     if message is None:
@@ -149,7 +146,7 @@ def record_delivery(ctx: OperationContext, data: RecordDeliveryIn) -> dict:
     message = Message.objects.select_for_update().filter(pk=data.id).first()
     if message is None:
         return {"status": None}
-    on_its_way = message.status in _ON_ITS_WAY
+    on_its_way = message.status in ON_ITS_WAY
     if data.kind == gateway.SENT:
         if not message.wa_message_id:
             message.wa_message_id = data.wa_message_id
@@ -208,7 +205,7 @@ def resume_deliveries(ctx: OperationContext, data: ResumeIn) -> dict:
     cutoff = clock.now() - STUCK_AFTER
     messages = list(
         Message.objects.select_for_update(skip_locked=True)
-        .filter(origin=Message.Origin.HUB, status__in=_ON_ITS_WAY, status_at__lt=cutoff)
+        .filter(origin=Message.Origin.HUB, status__in=ON_ITS_WAY, status_at__lt=cutoff)
         .order_by("status_at", "id")
         .values_list("id", flat=True)[:RESUME_BATCH]
     )
@@ -220,7 +217,7 @@ def resume_deliveries(ctx: OperationContext, data: ResumeIn) -> dict:
     )
     templates = list(
         Template.objects.select_for_update(skip_locked=True)
-        .filter(submit_state__in=_TEMPLATE_ON_ITS_WAY, submit_at__lt=cutoff, deleted_at__isnull=True)
+        .filter(submit_state__in=TEMPLATE_ON_ITS_WAY, submit_at__lt=cutoff, deleted_at__isnull=True)
         .order_by("submit_at", "id")
         .values_list("id", flat=True)[:RESUME_BATCH]
     )

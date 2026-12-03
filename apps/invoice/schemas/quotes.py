@@ -135,7 +135,7 @@ class QuoteCreateIn(QuoteCustomerIn):
 
 
 class QuoteUpdateIn(QuoteRefIn, QuoteCustomerIn):
-    """What changes of a pending quote: only what is sent."""
+    """What changes of a draft or pending quote: only what is sent."""
 
     customer_id: UUID | Literal[""] | None = Field(
         None,
@@ -166,7 +166,7 @@ class QuoteUpdateIn(QuoteRefIn, QuoteCustomerIn):
 
 
 class QuoteDecisionIn(QuoteRefIn):
-    """A pending quote the customer answered."""
+    """A draft or pending quote the customer answered, or a draft sent to them."""
 
 
 class QuoteConvertIn(QuoteRefIn, ManualTermsIn):
@@ -193,8 +193,8 @@ class QuoteListIn(PageIn):
     search: str | None = Field(None, max_length=120, description=SEARCH + " Number or customer's name.")
     status: StatusFilter | None = Field(
         None,
-        description="Only those in this status: pending (expired or not), accepted, rejected or invoiced; or expired: "
-        "pending once their validity has passed.",
+        description="Only those in this status: draft (not sent yet), pending (expired or not), accepted, rejected or "
+        "invoiced; or expired: pending once their validity has passed.",
     )
     customer_id: UUID | None = Field(None, description="Only those of this customer card.")
     date_from: dt.date | None = Field(None, description="Dated this day or later (YYYY-MM-DD).")
@@ -223,7 +223,7 @@ class QuoteLineOut(Schema):
 class QuoteRowOut(DocumentAmountsOut):
     id: UUID
     number: str
-    status: Status = Field(description="pending, accepted, rejected or invoiced.")
+    status: Status = Field(description="draft, pending, accepted, rejected or invoiced.")
     expired: bool = Field(description="Pending and its validity has passed.")
     date: dt.date
     valid_until: dt.date

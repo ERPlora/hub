@@ -3,7 +3,6 @@ printed and the mail server is asked after the COMMIT, in a thread of the proces
 ended is kept in another short one. A mail server takes no key of ours, so one it may have taken is never sent again on
 its own."""
 
-import datetime as dt
 from uuid import UUID
 
 from django.utils import translation
@@ -16,8 +15,11 @@ from live.outbox import record_event
 from apps.invoice import events
 from apps.invoice.models import InvoiceEmail
 from apps.invoice.queries.emails import (
+    DELIVER,
     NO_REPLY,
+    QUEUED_AT_MOST,
     REASONS,
+    SENDING_AT_MOST,
     UNAVAILABLE,
     email_row,
     message_of,
@@ -38,16 +40,11 @@ from apps.invoice.schemas.emails import (
     SendEmailIn,
     SendQuoteEmailIn,
 )
+from apps.invoice.services.quotes import mark_draft_sent
 from apps.invoice.services.writes import _now, actor
 from base import business_mail, outbound, throttle
 from base.operations import is_demo_hub
 
-#: Only the system context (``*``) holds it: no role declares it.
-DELIVER = "invoice.deliver_email"
-#: How long one may wait for its delivery before the worker hands it over again.
-QUEUED_AT_MOST = dt.timedelta(minutes=2)
-#: How long one may be on its way before it is told as not confirmed; past what printing and the mail server take.
-SENDING_AT_MOST = dt.timedelta(minutes=10)
 #: How many one pass of the worker takes per business.
 RESUME_BATCH = 50
 #: Every business shares the platform's mailbox and its hourly quota: one may not use it up for the rest.
@@ -177,14 +174,18 @@ def send_email(ctx: OperationContext, data: SendEmailIn) -> dict:
         },
         "description": "Emails one quote, with its PDF, to its customer: to the email given, or else to the one on "
         "their card; their replies go to the owner of the business. It leaves in a moment, really and "
-        "once per call: invoice.quote_email.list says whether it left. The quote does not change.",
+        "once per call: invoice.quote_email.list says whether it left. A draft quote becomes pending, as sent; any "
+        "other quote does not change.",
         # What leaves cannot be called back, and no automation sends it alone.
         "risk": "high",
         "preview": {"operation": "invoice.quote_email.list", "fields": ["customer_email"]},
     },
 )
 def send_quote_email(ctx: OperationContext, data: SendQuoteEmailIn) -> dict:
-    return _queue(ctx, data, quote=find_quote(data.quote_id, data.number))
+    quote = find_quote(data.quote_id, data.number, lock=True)
+    asked = _queue(ctx, data, quote=quote)
+    mark_draft_sent(ctx, quote)
+    return asked
 
 
 # ── The delivery, outside any transaction ───────────────────────────────────────────────────────

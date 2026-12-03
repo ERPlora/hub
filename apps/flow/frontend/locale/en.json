@@ -240,7 +240,6 @@
       }
     },
     "editor": {
-      "back": "Back",
       "name": "Name of the automation",
       "test": "Try it",
       "run": "Run now",
@@ -670,6 +669,7 @@
       "invoice__series__updated": "an invoice series changes",
       "invoice__quote__created": "a quote is made",
       "invoice__quote__updated": "a quote changes",
+      "invoice__quote__sent": "a quote is marked as sent",
       "invoice__quote__accepted": "a quote is accepted",
       "invoice__quote__rejected": "a quote is rejected",
       "invoice__quote__invoiced": "a quote is turned into an invoice",
@@ -1107,6 +1107,7 @@
       "invoice__quote__update": "Change a quote",
       "invoice__quote__accept": "Mark a quote as accepted",
       "invoice__quote__reject": "Mark a quote as rejected",
+      "invoice__quote__mark_sent": "Mark a quote as sent",
       "invoice__quote_numbering__get": "Read the quote numbering",
       "invoice__quote_numbering__update": "Change the quote numbering",
       "kitchen__item__bump": "Mark a dish as done in the kitchen",
@@ -3445,6 +3446,7 @@
       },
       "invoice__quote": {
         "accepted": "Accepted",
+        "draft": "Draft",
         "expired": "Expired",
         "invoiced": "Invoiced",
         "pending": "Pending",

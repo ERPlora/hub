@@ -72,8 +72,8 @@ def setup_status(ctx: OperationContext, data: SetupStatusIn) -> dict:
 
 
 def _platform_steps(ctx: OperationContext, on: frozenset[str], country: str, demo_hub: bool) -> list[dict]:
-    """«Your apps» (some business app on, but those its country's businesses are born with: with them alone the till has
-    nothing to sell, hub#997), «Turn on <app>» for each app mandatory in the business's ``country`` that is off (hub#997)
+    """«Your apps» (some business app on, but those its country's businesses are born with: with them alone there is
+    nothing to sell or invoice, hub#997), «Turn on <app>» for each app mandatory in the business's ``country`` that is off (hub#997)
     and «Your team» (more than one active person), for who runs the hub: who turns apps on and off."""
     if not ctx.has(ADMINISTER_HUB):
         return []
@@ -93,7 +93,7 @@ def _platform_steps(ctx: OperationContext, on: frozenset[str], country: str, dem
             level=home.setup_steps.level_of("base.apps", True),
             actionable=True,
             title=gettext_lazy("Your apps"),
-            description=gettext_lazy("Turn on at least one business app so your till has something to sell."),
+            description=gettext_lazy("Turn on at least one business app to start selling or invoicing."),
             icon="ion:grid-outline",
             route="/apps",
             order=10,
@@ -107,7 +107,7 @@ def _platform_steps(ctx: OperationContext, on: frozenset[str], country: str, dem
             level=home.setup_steps.level_of("base.team", False),
             actionable=True,
             title=gettext_lazy("Your team"),
-            description=gettext_lazy("Add the people who will use the till, each with their own way in."),
+            description=gettext_lazy("Add the people who work with you, each with their own way in."),
             icon="ion:people-outline",
             route="/employees",
             order=80,

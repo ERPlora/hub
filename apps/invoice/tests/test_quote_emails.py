@@ -1,5 +1,5 @@
 """Emailing a quote (INVOICE-F34): the same delivery as an invoice's, after the COMMIT and told as it ended, with the
-quote's PDF and its own words. Nothing of the quote changes."""
+quote's PDF and its own words. A draft becomes pending once its email is asked for; any other quote stays as it was."""
 
 import base64
 import dataclasses
@@ -163,18 +163,32 @@ def test_an_erased_customer_leaves_no_address_on_the_emails_of_their_quotes(cust
     assert (kept(out).to_address, kept(out).status) == ("", "sent")
 
 
-def test_the_quote_stays_as_it_was(send):
+def test_emailing_a_draft_makes_it_pending_and_tells_it_sent_once(send):
+    quote, attempt = make_quote(), key()
+    clerk = ctx_for(actor="clerk")
+    send(quote, clerk, to=ANA, attempt_key=attempt)
+    send(quote, clerk, to=ANA, attempt_key=attempt)
+    assert (stored(quote).status, stored(quote).updated_by, Invoice.objects.count()) == ("pending", "clerk", 0)
+    assert events_of(events.QUOTE_SENT) == [{"quote_id": str(quote.id), "number": quote.number}]
+
+
+@pytest.mark.parametrize("before", ["invoice.quote.mark_sent", "invoice.quote.accept", "invoice.quote.reject"])
+def test_a_quote_that_is_no_longer_a_draft_stays_as_it_was(send, before):
     quote = make_quote()
-    before = stored(quote).updated_at
+    run(before, {"number": quote.number})
+    kept_as, told = stored(quote), events_of(events.QUOTE_SENT)
     send(quote, to=ANA)
-    assert (stored(quote).updated_at, stored(quote).status, Invoice.objects.count()) == (before, "pending", 0)
+    assert (stored(quote).updated_at, stored(quote).status) == (kept_as.updated_at, kept_as.status)
+    assert (len(mail.outbox), events_of(events.QUOTE_SENT)) == (1, told)
 
 
 def test_a_demo_sends_nothing():
     Hub.objects.filter(slug=A.key).update(is_demo=True)
+    quote = make_quote()
     with pytest.raises(Conflict) as refused:
-        asked(make_quote(), to=ANA)
+        asked(quote, to=ANA)
     assert (refused.value.code, InvoiceEmail.objects.count()) == ("invoice.email_demo", 0)
+    assert (stored(quote).status, events_of(events.QUOTE_SENT)) == ("draft", [])
 
 
 def test_whoever_makes_quotes_sends_them_and_whoever_sees_them_reads_their_emails():

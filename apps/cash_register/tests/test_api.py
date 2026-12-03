@@ -67,12 +67,17 @@ def test_the_spas_route_map_names_every_cash_register_route():
     assert spa_routes("cash_register.") == ROUTES
 
 
-def test_every_operation_has_a_route_and_is_open_to_api_keys():
+#: The read only the scheduler asks, when the daily auto-close has something to do: no route and no API key.
+SYSTEM_ONLY = {"cash_register.session.next_auto_close"}
+
+
+def test_every_operation_but_the_scheduler_s_read_has_a_route_and_is_open_to_api_keys():
     from live.operations import registry
 
     ops = {name for name in registry if name.startswith("cash_register.")}
-    assert ops == {operation for _m, _p, operation in ROUTES}
-    assert all(registry[name].expose_api for name in ops)
+    assert ops - SYSTEM_ONLY == {operation for _m, _p, operation in ROUTES}
+    assert all(registry[name].expose_api for name in ops - SYSTEM_ONLY)
+    assert not any(registry[name].expose_api for name in SYSTEM_ONLY)
 
 
 @HUB_DB

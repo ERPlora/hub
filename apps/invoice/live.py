@@ -3,7 +3,7 @@
 A document changes when one is issued, rectified (its status, what is left) or paid; a series and its next
 number change when one is created, updated or numbers a document; the book and the gaps, when a document is
 issued; a rectification's preview, when a document is issued or rectified or a series changes; its emails, when
-one is asked for or ends and when the customer's card changes; the issuer, when it is saved or received; a quote, when it is made, changed, answered or invoiced, and its emails as an invoice's; the quotes' next number, when
+one is asked for or ends and when the customer's card changes; the issuer, when it is saved or received; a quote, when it is made, changed, sent, answered or invoiced, and its emails as an invoice's; the quotes' next number, when
 one is made or their numbering changes; what a typed line starts with, when the business's territory or
 a rule of Taxes changes.
 """

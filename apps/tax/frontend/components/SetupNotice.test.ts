@@ -14,9 +14,9 @@ const CONFIGURED = { country_code: 'ES', matching_rules: 11, configured: true, f
 /** A business of Portugal: Spain's factory rules never count for it, and Taxes brings none of its own. */
 const NONE_OF_ITS_OWN = { country_code: 'PT', matching_rules: 0, configured: false, factory_rules: false };
 const OWN_RULES_EN =
-  'Portugal does not come with its tax rates ready: create in Rules the rate of each category you sell so the till can price a sale.';
+  'Portugal does not come with its tax rates ready: create in Rules the rate of each category you sell so every sale and invoice carries the right tax.';
 const OWN_RULES_ES =
-  'Portugal no trae sus tipos de impuesto de fábrica: crea en Reglas el tipo de cada categoría que vendes para que el TPV pueda calcular el precio de una venta.';
+  'Portugal no trae sus tipos de impuesto de fábrica: crea en Reglas el tipo de cada categoría que vendes para que cada venta y cada factura lleve el impuesto correcto.';
 
 async function setup(options: { path?: string; locale?: 'en' | 'es' } = {}) {
   return mountTax(SetupNotice, { path: options.path ?? '/tax/categories', locale: options.locale });
@@ -36,7 +36,9 @@ describe('SetupNotice (TAX-F17)', () => {
     const notice = m.find('tax-setup');
     expect(notice.exists()).toBe(true);
     expect(notice.text()).toContain('Your taxes');
-    expect(notice.text()).toContain('Set up the VAT rates of the country you sell in so the till can price a sale.');
+    expect(notice.text()).toContain(
+      'Set up the VAT rates of the country you sell in so every sale and invoice carries the right tax.',
+    );
     await click(m.find('tax-setup-action').element);
     await settle();
     expect(m.router.currentRoute.value.path).toBe('/tax/rules');
@@ -84,7 +86,7 @@ describe('SetupNotice (TAX-F17)', () => {
     await m.result(OP, MISSING);
     expect(m.find('tax-setup').text()).toContain('Tus impuestos');
     expect(m.find('tax-setup').text()).toContain(
-      'Configura los tipos de IVA del país en el que vendes para que el TPV pueda calcular el precio de una venta.',
+      'Configura los tipos de IVA del país en el que vendes para que cada venta y cada factura lleve el impuesto correcto.',
     );
     expect(m.find('tax-setup-action').text()).toBe('Configurar');
   });
