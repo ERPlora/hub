@@ -26,10 +26,12 @@ its own scope and as the system (``scheduler.run_due``: a task of an app off is 
 pace (``SWEEP_ACTIVE`` for a business used in the last ``ACTIVE_WINDOW``, else ``SWEEP_ALL``), rings again a ready
 business with apps still to set up whose ring was lost. Last, before it reads what comes next, it works out again when
 each task on demand of its apps that are on has work (``scheduler.refresh``): what the business did since, whose notice
-brought the visit, may have left some. Every claim is ``SKIP LOCKED`` and marked in its own transaction, so two workers
-in one business at once (a business taken again by a worker that missed it from the list) never deliver nor run the
-same thing twice. A visit that fails, or that left events for later, is logged and comes back at the next pass; its
-connections are released either way.
+brought the visit, may have left some. In that same transaction it reads what the worker's metrics need of the business
+(``base.visit_readings``: its fiscal records still to send, its apps stuck turning on) and keeps it in the cache, so the
+metrics never enter its database. Every claim is ``SKIP LOCKED`` and marked in its own transaction, so two workers in
+one business at once (a business taken again by a worker that missed it from the list) never deliver nor run the same
+thing twice. A visit that fails, or that left events for later, is logged and comes back at the next pass, and a failed
+one forgets the business's reading; its connections are released either way.
 """
 
 import datetime as dt
@@ -40,7 +42,7 @@ from django.db import close_old_connections
 from live.context import Scope
 from live.operations import atomic
 
-from base import apps_on, queries, relay, scheduler, services, visit_index
+from base import apps_on, queries, relay, scheduler, services, visit_index, visit_readings
 from base.hub_listener import Listener
 from base.queries.due_work import DueWork
 from base.tenancy.connections import close_hub_aliases
@@ -97,6 +99,10 @@ class HubVisits:
             if time.monotonic() - started > HUB_PASS_SECONDS:
                 break
 
+    def publishes_metrics(self) -> bool:
+        """Whether this worker is the one of the platform that publishes the metrics (``VisitIndex.publishes``)."""
+        return self._index.publishes()
+
     def close(self) -> None:
         self._index.close()
         self._ear.close()
@@ -131,6 +137,7 @@ class HubVisits:
                 return self._work(hub, now, active)
         except Exception:
             logger.exception("worker: the hub %s failed; the next tick tries it again.", hub.slug)
+            visit_readings.forget(str(hub.pk))
             return now + NEXT_PASS
         finally:
             close_hub_aliases(hub)
@@ -146,9 +153,11 @@ class HubVisits:
         relay.deliver_due(now)
         scheduler.run_due(now, scope=scope, active=apps)
         self._sweep(hub, now, active)
-        with atomic():  # one transaction: the tasks on demand moved, then what comes next read from them
+        with atomic():  # one transaction: the tasks on demand moved, then what comes next and the metrics' reading
             scheduler.refresh(now, scope=scope, active=apps)
             due = queries.due_work.next_due(apps)
+            reading = visit_readings.read(hub.slug, apps)
+        visit_readings.keep(str(hub.pk), reading)
         if taken >= relay.TAKE_PER_TICK:
             return now + NEXT_PASS  # more may be waiting: the next pass takes them
         return _next_visit(due, now, active=active)
