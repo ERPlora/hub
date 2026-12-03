@@ -645,10 +645,10 @@ tarjeta pide la confirmación antes de hacerlo.
 
 ### A qué reacciona
 
-| Aviso | De | Qué hace | Servicio |
-|---|---|---|---|
-| Fichas unidas (`customer.customer.merged`) | Clientes | Pasa los pedidos de la ficha unida a la que queda (F10) | `online_order.customer.reassign` |
-| Datos borrados (`customer.customer.erased`) | Clientes | Vacía la dirección y el código postal de los encargos a domicilio de la ficha (F17) | `online_order.customer.erase` |
+| Aviso | De | Qué hace | Flujos | Servicio |
+|---|---|---|---|---|
+| Fichas unidas (`customer.customer.merged`) | Clientes | Pasa los pedidos de la ficha unida a la que queda | F10, F15 | `online_order.customer.reassign` |
+| Datos borrados (`customer.customer.erased`) | Clientes | Vacía la dirección y el código postal de los encargos a domicilio de la ficha | F17 | `online_order.customer.erase` |
 
 Borrar una ficha no pide nada aquí: el pedido no copia el nombre ni el teléfono, los lee de la ficha.
 

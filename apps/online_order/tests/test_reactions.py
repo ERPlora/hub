@@ -150,6 +150,13 @@ def test_the_relay_hands_an_erasure_in_customers_to_this_app():
     assert "online_order" in relay.listeners(erased)
 
 
+def test_the_rest_of_the_event_is_ignored(delivering, dishes):
+    deliver(dish(dishes["croquettes"], 2))
+    payload = {"id": str(Order.objects.get().customer_id)}
+    assert react({**payload, "more": "data"}).changed == 1
+    assert events(OWN) == [payload]
+
+
 def test_the_reaction_is_the_system_s_alone():
     payload = {"id": str(UUID(int=7))}
     with pytest.raises(PermissionDenied):

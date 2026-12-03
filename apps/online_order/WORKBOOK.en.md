@@ -689,12 +689,12 @@ asks for confirmation before doing it.
 | `online_order.delivery_zone.deleted` | A delivery zone is deleted | The zone (`id`) |
 
 ### What it reacts to
-<!-- from WORKBOOK.md sha256:1fcf3041a692 -->
+<!-- from WORKBOOK.md sha256:59ccc0fadd9b -->
 
-| Notice | From | What it does | Service |
-|---|---|---|---|
-| Cards merged (`customer.customer.merged`) | Customers | Moves the merged card's orders to the one that stays (F10) | `online_order.customer.reassign` |
-| Data erased (`customer.customer.erased`) | Customers | Empties the address and the postal code of the card's delivery orders (F17) | `online_order.customer.erase` |
+| Notice | From | What it does | Flows | Service |
+|---|---|---|---|---|
+| Cards merged (`customer.customer.merged`) | Customers | Moves the merged card's orders to the one that stays | F10, F15 | `online_order.customer.reassign` |
+| Data erased (`customer.customer.erased`) | Customers | Empties the address and the postal code of the card's delivery orders | F17 | `online_order.customer.erase` |
 
 Deleting a card asks nothing here: the order does not copy the name nor the phone, it reads them from the card.
 
