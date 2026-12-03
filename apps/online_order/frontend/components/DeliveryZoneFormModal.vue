@@ -95,7 +95,7 @@ function amounts(): Amounts | null {
 function changes(zone: DeliveryZoneOut, now: DeliveryZoneIn & Amounts): DeliveryZonePatchIn {
   const out: DeliveryZonePatchIn = { id: zone.id };
   if (now.name !== zone.name) out.name = now.name;
-  if (now.postal_codes.join() !== [...zone.postal_codes].sort().join()) out.postal_codes = now.postal_codes;
+  if (now.postal_codes.join() !== zone.postal_codes.join()) out.postal_codes = now.postal_codes;
   for (const key of AMOUNTS) if (now[key] !== zone[key]) out[key] = now[key];
   return out;
 }

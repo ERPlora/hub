@@ -168,8 +168,9 @@ describe('SettingsPage', () => {
     expect(s.field('to-schedule')).toBeNull();
   });
 
-  it('whoever may not change the settings is told so', async () => {
+  it('whoever may not change the settings is told so, and sees no delivery zones', async () => {
     const s = await setup({ session: OWNER });
+    await s.show(FACTORY);
     expect(s.field('forbidden')).not.toBeNull();
     expect(s.field('save')).toBeNull();
     expect(s.wrapper.findComponent(DeliveryZones).exists()).toBe(false);
