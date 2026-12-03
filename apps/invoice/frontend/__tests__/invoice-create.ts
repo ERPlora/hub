@@ -9,7 +9,7 @@ import type { MountedInvoice } from './mount-invoice';
 /** The series select, as a stub the test drives (its own test follows the live list). */
 export const SeriesSelectStub = defineComponent({
   name: 'SeriesSelect',
-  props: { modelValue: { type: String, default: '' }, invoiceType: { type: String, default: undefined } },
+  props: { modelValue: { type: String, default: '' }, invoiceType: { type: String, default: undefined }, errorText: { type: String, default: '' } },
   emits: ['update:modelValue', 'update:invoiceType'],
   setup: () => () => h('div', { 'data-testid': 'series-select-stub' }),
 });

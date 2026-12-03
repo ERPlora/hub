@@ -262,16 +262,6 @@
       "customer": "Cliente",
       "taxId": "NIF cliente",
       "address": "Dirección",
-      "notes": "Notas",
-      "line": {
-        "description": "Descripción",
-        "qty": "Cant.",
-        "price": "Precio",
-        "section": "Sección",
-        "note": "Nota"
-      },
-      "addLine": "+ Línea",
-      "removeLine": "Quitar línea",
       "submit": "Emitir factura",
       "done": "Factura {number} emitida",
       "failed": "No se pudo crear la factura",
@@ -455,10 +445,7 @@
       "convert": {
         "button": "Convertir en factura",
         "title": "Convertir {number} en factura",
-        "note": "La factura lleva las líneas, los importes y las notas del presupuesto.",
-        "failed": "No se pudo emitir la factura",
-        "cardFailed": "No se ha podido leer la ficha del cliente: escribe sus datos.",
-        "blocks": "Bloques que pasan a la factura"
+        "cardFailed": "No se ha podido leer la ficha del cliente: escribe sus datos."
       }
     },
     "document": {
