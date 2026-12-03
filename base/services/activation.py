@@ -7,7 +7,7 @@ import logging
 from functools import partial
 from uuid import UUID
 
-from django.db.models import Q
+from django.db.models import Max, Q
 from django.utils import timezone
 from live.context import OperationContext
 from live.operations import INTERNAL, operation
@@ -86,10 +86,13 @@ def activations_rung_at(hub_id: UUID, at: dt.datetime | None) -> None:
             due.delete()
 
 
-def hubs_visited_since(day: dt.date) -> frozenset[str]:
+def hubs_seen_since(day: dt.date) -> dict[str, dt.datetime | None]:
     """The hubs (by slug) someone had activity in since ``day`` (a login, or anything done in a session that stayed open:
-    ``base.meter``): the active ones, which the sweep looks into more often."""
-    return frozenset(HubVisit.objects.filter(day__gte=day).values_list("host", flat=True).distinct())
+    ``base.meter``), each with the last moment anyone had it (``None``: only rows from before it was noted). The worker
+    reads both from it: the active ones, which its sweep looks into more often, and the ones in use now, which it looks
+    into every minute."""
+    rows = HubVisit.objects.filter(day__gte=day).values("host").annotate(last=Max("last_seen_at"))
+    return {row["host"]: row["last"] for row in rows}
 
 
 def _activation_retry_delay(attempts: int) -> dt.timedelta:
