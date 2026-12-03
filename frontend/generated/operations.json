@@ -2375,6 +2375,94 @@
     "method": "get",
     "path": "/api/whatsapp_inbox/agents"
   },
+  "email_inbox.account.list": {
+    "method": "get",
+    "path": "/api/email_inbox/accounts"
+  },
+  "email_inbox.account.discover": {
+    "method": "post",
+    "path": "/api/email_inbox/accounts/discover"
+  },
+  "email_inbox.account.connect": {
+    "method": "post",
+    "path": "/api/email_inbox/accounts/connect"
+  },
+  "email_inbox.account.update": {
+    "method": "post",
+    "path": "/api/email_inbox/accounts/update"
+  },
+  "email_inbox.account.set_access": {
+    "method": "post",
+    "path": "/api/email_inbox/accounts/access"
+  },
+  "email_inbox.account.disconnect": {
+    "method": "post",
+    "path": "/api/email_inbox/accounts/disconnect"
+  },
+  "email_inbox.account.refresh": {
+    "method": "post",
+    "path": "/api/email_inbox/accounts/refresh"
+  },
+  "email_inbox.agent.list": {
+    "method": "get",
+    "path": "/api/email_inbox/agents"
+  },
+  "email_inbox.conversation.list": {
+    "method": "get",
+    "path": "/api/email_inbox/conversations"
+  },
+  "email_inbox.conversation.detail": {
+    "method": "get",
+    "path": "/api/email_inbox/conversations/detail"
+  },
+  "email_inbox.conversation.mark_read": {
+    "method": "post",
+    "path": "/api/email_inbox/conversations/read"
+  },
+  "email_inbox.conversation.assign": {
+    "method": "post",
+    "path": "/api/email_inbox/conversations/assign"
+  },
+  "email_inbox.conversation.set_status": {
+    "method": "post",
+    "path": "/api/email_inbox/conversations/status"
+  },
+  "email_inbox.conversation.move": {
+    "method": "post",
+    "path": "/api/email_inbox/conversations/move"
+  },
+  "email_inbox.conversation.link_customer": {
+    "method": "post",
+    "path": "/api/email_inbox/conversations/customer"
+  },
+  "email_inbox.message.list": {
+    "method": "get",
+    "path": "/api/email_inbox/messages"
+  },
+  "email_inbox.message.send": {
+    "method": "post",
+    "path": "/api/email_inbox/messages/send"
+  },
+  "email_inbox.message.retry": {
+    "method": "post",
+    "path": "/api/email_inbox/messages/retry"
+  },
+  "email_inbox.attachment.fetch": {
+    "method": "post",
+    "path": "/api/email_inbox/attachments/fetch"
+  },
+  "email_inbox.note.list": {
+    "method": "get",
+    "path": "/api/email_inbox/notes"
+  },
+  "email_inbox.note.add": {
+    "method": "post",
+    "path": "/api/email_inbox/notes"
+  },
+  "email_inbox.note.delete": {
+    "method": "post",
+    "path": "/api/email_inbox/notes/delete"
+  },
   "flow.flow.list": {
     "method": "get",
     "path": "/api/flow/flows"

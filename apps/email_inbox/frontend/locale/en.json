@@ -1,0 +1,159 @@
+{
+  "email_inbox": {
+    "title": "Email inbox",
+    "settingsTitle": "Email accounts",
+    "tabs": { "label": "Email inbox sections" },
+    "yesterday": "Yesterday",
+    "cancel": "Cancel",
+    "save": "Save",
+    "retry": "Retry",
+    "close": "Close",
+    "noPermission": "You do not have permission",
+    "live": {
+      "reconnecting": "Reconnecting…",
+      "appInactive": "This app is not active in this business"
+    },
+    "status": { "open": "Open", "pending": "Pending", "closed": "Closed" },
+    "views": { "label": "View", "important": "Important", "other": "Other" },
+    "accounts": {
+      "heading": "Accounts",
+      "label": "Account",
+      "all": "All",
+      "allAccounts": "All accounts",
+      "chat": "Business chat",
+      "checkPassword": "Check the password",
+      "loading": "Loading…",
+      "unread": "{count} unread",
+      "connect": "Connect an account"
+    },
+    "inbox": {
+      "search": "Search contact, subject or text…",
+      "order": { "label": "Order", "newest": "Newest first", "oldest": "Oldest first" },
+      "compose": "Write an email",
+      "open": "Open",
+      "columns": {
+        "contact": "Contact",
+        "subject": "Subject",
+        "account": "Account",
+        "assigned": "Assigned to",
+        "status": "Status",
+        "lastMessage": "Last email"
+      },
+      "unassigned": "Unassigned",
+      "unread": "Unread",
+      "attachments": "With attachments",
+      "chatMark": "Chat",
+      "empty": "No conversations.",
+      "noResults": "No results",
+      "loadError": "The conversations could not be loaded",
+      "entity": { "one": "conversation", "many": "conversations" },
+      "noAccounts": "There is no email account yet.",
+      "askToConnect": "Ask whoever manages the business to connect an account and give you access.",
+      "noAccess": "You have no access to any email account.",
+      "goToSettings": "Go to Settings",
+      "passwordRejected": "The account {address} no longer takes its password: until it is corrected, its email does not arrive and nothing is sent from it.",
+      "unreachable": "The account {address} could not be read: its server does not answer. It is tried again by itself."
+    },
+    "conversation": {
+      "loading": "Loading…",
+      "loadError": "The conversation could not be loaded",
+      "noAccess": "You have no access to this email account.",
+      "customer": "Customer",
+      "noCustomer": "No card",
+      "linkCard": "Link to a card",
+      "createCard": "Create card",
+      "viewCard": "View card",
+      "unlink": "Unlink",
+      "assignedTo": "Assigned to",
+      "statusLabel": "Status",
+      "moveToOther": "Move to Other",
+      "moveToImportant": "Move to Important",
+      "moveOnce": "Only this conversation",
+      "moveAlways": "Always this sender's",
+      "earlier": "View earlier",
+      "actionError": "The change could not be made"
+    },
+    "thread": {
+      "label": "Emails of the conversation",
+      "to": "To: {addresses}",
+      "cc": "Cc: {addresses}",
+      "quoted": "View quoted text",
+      "sending": "Sending…",
+      "sent": "Sent",
+      "failed": "Not sent",
+      "retry": "Retry",
+      "fromOtherProgram": "From another program",
+      "byChat": "Through the chat",
+      "sentBy": "Sent by {name}",
+      "incomplete": "This email could not be read whole: this is what could be read.",
+      "attachmentError": "The attachment could not be opened",
+      "openAttachment": "Open {name}"
+    },
+    "composer": {
+      "label": "Write in the conversation",
+      "reply": "Reply",
+      "note": "Internal note",
+      "from": "From: {name} · {address}",
+      "to": "To: {address}",
+      "cc": "Cc",
+      "ccHint": "Separate the addresses with commas.",
+      "text": "Reply",
+      "attach": "Attach",
+      "send": "Send",
+      "removeFile": "Remove {name}",
+      "sendError": "The email could not be sent"
+    },
+    "compose": {
+      "title": "New email",
+      "from": "From",
+      "to": "To",
+      "cc": "Cc",
+      "subject": "Subject",
+      "text": "Text"
+    },
+    "connect": {
+      "title": "Connect an account",
+      "address": "Email address",
+      "password": "Password",
+      "showPassword": "Show the password",
+      "hidePassword": "Hide the password",
+      "submit": "Connect",
+      "gmail": "Gmail does not take your usual password: create an app password (two-step verification is needed) and write it here.",
+      "gmailLink": "How to create an app password",
+      "microsoft": "Microsoft 365 and Outlook.com accounts cannot be connected yet.",
+      "manual": "Write the server by hand",
+      "notFound": "The server of this domain was not found: write it with its port.",
+      "imapHost": "Incoming server (IMAP)",
+      "smtpHost": "Outgoing server (SMTP)",
+      "port": "Port",
+      "security": "Security",
+      "username": "User"
+    },
+    "access": {
+      "title": "Who sees it",
+      "people": "People with access",
+      "always": "Connected it · always sees it",
+      "loadError": "The team could not be loaded"
+    },
+    "fix": {
+      "title": "Correct {address}",
+      "password": "Password"
+    },
+    "settings": {
+      "columns": { "account": "Account", "status": "Status", "people": "Who sees it", "lastRead": "Last reading" },
+      "status": {
+        "connected": "Connected",
+        "importing": "Reading the last 30 days…",
+        "password_rejected": "Check the password",
+        "unreachable": "The server does not answer"
+      },
+      "actions": { "access": "Who sees it", "fix": "Correct", "disconnect": "Disconnect" },
+      "entity": { "one": "account", "many": "accounts" },
+      "loadError": "The accounts could not be loaded",
+      "disconnectTitle": "Disconnect the account {address}?",
+      "disconnectMessage": "Its conversations and its notes are deleted from the Hub. The emails stay in the mailbox.",
+      "disconnected": "Account disconnected.",
+      "disconnectError": "The account could not be disconnected"
+    }
+  }
+}
