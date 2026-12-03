@@ -81,6 +81,15 @@ def waited_for() -> bool:
         return cursor.fetchone()[0]
 
 
+def waits_for_this_session(thread: threading.Thread) -> bool:
+    """Starts ``thread`` and gives it time to reach what this session holds: whether it waits for it."""
+    thread.start()
+    deadline = time.monotonic() + WAIT_LIMIT
+    while thread.is_alive() and not waited_for() and time.monotonic() < deadline:
+        time.sleep(0.02)
+    return waited_for()
+
+
 @pytest.fixture
 def hub_staff(db) -> Client:
     """The platform staff, signed in to the Hub admin with business A chosen."""
@@ -117,10 +126,7 @@ def meanwhile(when: Callable[[str], bool], call, *, first: bool = False):
     thread = in_a_thread(call, outcome)
 
     def let_it_run():
-        thread.start()
-        deadline = time.monotonic() + WAIT_LIMIT
-        while thread.is_alive() and not waited_for() and time.monotonic() < deadline:
-            time.sleep(0.02)
+        waits_for_this_session(thread)
 
     def wrapper(execute, sql, params, many, executing):
         starts = thread.ident is None and when(sql)

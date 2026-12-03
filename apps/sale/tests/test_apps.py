@@ -154,6 +154,7 @@ def test_every_operation_is_described_for_the_assistant():
         "sale.receipt_code.resolve",
         "sale.record.get",
         "sale.refund.get",
+        "sale.refund.invoice_source",
         "sale.sale.invoice_source",
         "sale.sale.record_invoice",
         "sale.sale.voucher_sold",
