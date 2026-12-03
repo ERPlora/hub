@@ -15,9 +15,9 @@ pytestmark = [HUB_DB, pytest.mark.usefixtures("hub_a")]
 
 
 def test_a_zone_keeps_its_postal_codes_its_minimum_and_its_fee():
-    centre = zone("Centre", "28001", "28002", minimum_order=1500, delivery_fee=250)
+    centre = zone("Centre", "28001", "28002", min_order=1500, delivery_fee=250)
     centre.refresh_from_db()
-    assert (centre.name, centre.minimum_order, centre.delivery_fee) == ("Centre", 1500, 250)
+    assert (centre.name, centre.min_order, centre.delivery_fee) == ("Centre", 1500, 250)
     assert sorted(centre.postal_codes.values_list("postal_code", flat=True)) == ["28001", "28002"]
     assert centre.id.version == 7
     assert DeliveryPostalCode.objects.get(postal_code="28001").id.version == 7

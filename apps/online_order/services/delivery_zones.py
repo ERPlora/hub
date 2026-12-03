@@ -77,7 +77,7 @@ def _row(zone: DeliveryZone) -> dict:
 )
 def create_delivery_zone(ctx: OperationContext, data: DeliveryZoneIn) -> dict:
     zone = DeliveryZone.objects.create(
-        name=data.name, minimum_order=data.minimum_order, delivery_fee=data.delivery_fee
+        name=data.name, min_order=data.min_order, delivery_fee=data.delivery_fee
     )
     _set_postal_codes(zone, data.postal_codes)
     record_event(ctx, events.DELIVERY_ZONE_CREATED, {"id": str(zone.id)})
@@ -105,7 +105,7 @@ def create_delivery_zone(ctx: OperationContext, data: DeliveryZoneIn) -> dict:
 )
 def update_delivery_zone(ctx: OperationContext, data: DeliveryZonePatchIn) -> dict:
     zone = _zone(data.id)
-    for field in ("name", "minimum_order", "delivery_fee"):
+    for field in ("name", "min_order", "delivery_fee"):
         value = getattr(data, field)
         if value is not None:
             setattr(zone, field, value)

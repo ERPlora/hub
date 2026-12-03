@@ -22,7 +22,7 @@ def zone_row(zone: DeliveryZone) -> dict:
         "id": zone.id,
         "name": zone.name,
         "postal_codes": [code.postal_code for code in zone.postal_codes.all()],
-        "minimum_order": zone.minimum_order,
+        "min_order": zone.min_order,
         "delivery_fee": zone.delivery_fee,
     }
 

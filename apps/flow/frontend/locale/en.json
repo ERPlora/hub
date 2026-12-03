@@ -2023,7 +2023,7 @@
       "pickup_off": "Pickup orders off",
       "delivery_orders": "Orders ahead for delivery",
       "delivery_fee": "Delivery charge",
-      "minimum_order": "Minimum order",
+      "min_order": "Minimum order",
       "postal_codes": "Postal codes",
       "hours_restricted": "Hours restricted",
       "html": "HTML",

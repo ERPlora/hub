@@ -139,8 +139,8 @@ def test_the_owner_turns_on_delivery_and_creates_changes_and_deletes_a_zone_and_
     empty = post(client, "/online_order/delivery_zones", {"name": "North", "postal_codes": []})
     assert empty.status_code == 422
     zone_id = made.json()["id"]
-    changed = post(client, "/online_order/delivery_zones/update", {"id": zone_id, "minimum_order": 1500})
-    assert (changed.status_code, changed.json()["minimum_order"]) == (200, 1500)
+    changed = post(client, "/online_order/delivery_zones/update", {"id": zone_id, "min_order": 1500})
+    assert (changed.status_code, changed.json()["min_order"]) == (200, 1500)
     listed = get(client, "/online_order/delivery_zones")
     assert (listed.status_code, [row["name"] for row in listed.json()["rows"]]) == (200, ["Centre"])
     client.force_login(make_user("boss", host=A.key, role="hub_manager"))

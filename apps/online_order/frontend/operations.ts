@@ -229,7 +229,7 @@ export interface DeliveryZoneOut {
   id: string;
   name: string;
   postal_codes: string[];
-  minimum_order: number;
+  min_order: number;
   delivery_fee: number;
 }
 
@@ -242,8 +242,8 @@ export interface DeliveryZonePage {
   offset: number;
 }
 
-export type DeliveryZoneIn = Omit<DeliveryZoneOut, 'id' | 'minimum_order' | 'delivery_fee'> &
-  Partial<Pick<DeliveryZoneOut, 'minimum_order' | 'delivery_fee'>>;
+export type DeliveryZoneIn = Omit<DeliveryZoneOut, 'id' | 'min_order' | 'delivery_fee'> &
+  Partial<Pick<DeliveryZoneOut, 'min_order' | 'delivery_fee'>>;
 export type DeliveryZonePatchIn = { id: string } & Partial<Omit<DeliveryZoneOut, 'id'>>;
 
 declare module '@erplora/ui/sdk' {

@@ -751,7 +751,7 @@ más.
   las mesas (`useQrImages`), y se imprime en la misma tarjeta de la hoja de las mesas (`QrSheet` con `printPaper`); la
   dirección se copia con `CopyField` de `@erplora/ui`, como la de Página web.
 - **Las zonas de reparto** (ONLINE_ORDER-F13) son un modelo propio (`models_delivery.py`): `DeliveryZone` (UUIDv7: el
-  nombre, el pedido mínimo `minimum_order` y el envío `delivery_fee`, en céntimos) y `DeliveryPostalCode`, una fila por
+  nombre, el pedido mínimo `min_order` y el envío `delivery_fee`, en céntimos) y `DeliveryPostalCode`, una fila por
   código postal de la zona, guardado sin espacios y en mayúsculas (`PostalCode` de `schemas.py`, hasta 10 caracteres) y
   único: un código postal está en una sola zona también con dos guardados a la vez, porque lo comprueba la restricción
   única de Postgres, y el 409 `online_order.postal_code_taken` nombra la zona que lo tiene. Las gestionan

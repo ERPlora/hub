@@ -44,7 +44,7 @@ def test_a_zone_is_created_with_its_postal_codes_without_spaces_in_capitals_and_
         {
             "name": " Centre ",
             "postal_codes": ["28012", " 28001", "sw1a 1aa", "28001 "],
-            "minimum_order": 1500,
+            "min_order": 1500,
             "delivery_fee": 250,
         }
     )
@@ -52,7 +52,7 @@ def test_a_zone_is_created_with_its_postal_codes_without_spaces_in_capitals_and_
         "id": made.id,
         "name": "Centre",
         "postal_codes": ["28001", "28012", "SW1A1AA"],
-        "minimum_order": 1500,
+        "min_order": 1500,
         "delivery_fee": 250,
     }
     assert codes() == {"28001": "Centre", "28012": "Centre", "SW1A1AA": "Centre"}
@@ -61,7 +61,7 @@ def test_a_zone_is_created_with_its_postal_codes_without_spaces_in_capitals_and_
 
 def test_without_a_minimum_or_a_fee_both_are_zero():
     made = create({"name": "Centre", "postal_codes": ["28001"]})
-    assert (made.minimum_order, made.delivery_fee) == (0, 0)
+    assert (made.min_order, made.delivery_fee) == (0, 0)
 
 
 @pytest.mark.parametrize(
@@ -72,7 +72,7 @@ def test_without_a_minimum_or_a_fee_both_are_zero():
         ({"name": "Centre", "postal_codes": [" ", ""]}, "postal_codes"),
         ({"name": "Centre", "postal_codes": ["28001-12345"]}, "postal_codes"),
         ({"name": "Centre", "postal_codes": ["28001"], "delivery_fee": -1}, "delivery_fee"),
-        ({"name": "Centre", "postal_codes": ["28001"], "minimum_order": -1}, "minimum_order"),
+        ({"name": "Centre", "postal_codes": ["28001"], "min_order": -1}, "min_order"),
     ],
 )
 def test_a_zone_without_a_name_or_a_postal_code_is_refused_by_its_field(data, field):
@@ -95,19 +95,19 @@ def test_a_postal_code_of_another_zone_is_refused_naming_both_and_nothing_is_sav
 
 def test_a_change_changes_only_what_it_sends_and_a_zone_keeps_its_own_postal_codes():
     centre = create(
-        {"name": "Centre", "postal_codes": ["28001", "28002"], "minimum_order": 1500, "delivery_fee": 250}
+        {"name": "Centre", "postal_codes": ["28001", "28002"], "min_order": 1500, "delivery_fee": 250}
     )
     changed = update({"id": str(centre.id), "postal_codes": ["28002", "28012"], "delivery_fee": 300})
     assert changed.model_dump() == {
         "id": centre.id,
         "name": "Centre",
         "postal_codes": ["28002", "28012"],
-        "minimum_order": 1500,
+        "min_order": 1500,
         "delivery_fee": 300,
     }
-    renamed = update({"id": str(centre.id), "name": "Old town", "minimum_order": 0})
+    renamed = update({"id": str(centre.id), "name": "Old town", "min_order": 0})
     kept = ("Old town", ["28002", "28012"], 0, 300)
-    assert (renamed.name, renamed.postal_codes, renamed.minimum_order, renamed.delivery_fee) == kept
+    assert (renamed.name, renamed.postal_codes, renamed.min_order, renamed.delivery_fee) == kept
     assert codes() == {"28002": "Old town", "28012": "Old town"}
     assert [name for name, _ in events()] == ["online_order.delivery_zone.created"] + [
         "online_order.delivery_zone.updated"

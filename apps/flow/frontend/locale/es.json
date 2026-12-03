@@ -2023,7 +2023,7 @@
       "pickup_off": "Encargos para recoger apagados",
       "delivery_orders": "Encargos a domicilio",
       "delivery_fee": "Envío",
-      "minimum_order": "Pedido mínimo",
+      "min_order": "Pedido mínimo",
       "postal_codes": "Códigos postales",
       "hours_restricted": "Horario limitado",
       "html": "HTML",

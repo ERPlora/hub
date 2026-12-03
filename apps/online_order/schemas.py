@@ -404,7 +404,7 @@ class DeliveryZoneIn(Schema):
 
     name: ZoneName = Field(description="The zone's name, e.g. Centre.")
     postal_codes: PostalCodes = Field(description=POSTAL_CODES)
-    minimum_order: Amount = Field(0, description=MINIMUM)
+    min_order: Amount = Field(0, description=MINIMUM)
     delivery_fee: Amount = Field(0, description=FEE)
 
 
@@ -424,7 +424,7 @@ class DeliveryZonePatchIn(DeliveryZoneRefIn):
         description="Every postal code of the zone, which replace the ones it has: to add one, send it with the ones "
         "it already has.",
     )
-    minimum_order: Amount | None = Field(None, description=MINIMUM)
+    min_order: Amount | None = Field(None, description=MINIMUM)
     delivery_fee: Amount | None = Field(None, description=FEE)
 
 
@@ -432,7 +432,7 @@ class DeliveryZoneOut(Schema):
     id: UUID = Field(description="The delivery zone.")
     name: str = Field(description="Its name.")
     postal_codes: list[str] = Field(description="Its postal codes, in order.")
-    minimum_order: int = Field(description=MINIMUM, json_schema_extra=MONEY)
+    min_order: int = Field(description=MINIMUM, json_schema_extra=MONEY)
     delivery_fee: int = Field(description=FEE, json_schema_extra=MONEY)
 
 

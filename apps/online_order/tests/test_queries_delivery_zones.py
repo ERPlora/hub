@@ -27,18 +27,18 @@ def test_without_zones_the_list_is_empty():
 
 
 def test_each_zone_by_name_with_its_postal_codes_in_order_its_minimum_and_its_fee():
-    north = make_delivery_zone("North", "28035", "28029", minimum_order=2000, delivery_fee=0)
-    centre = make_delivery_zone("Centre", "28012", "28001", minimum_order=1500, delivery_fee=250)
+    north = make_delivery_zone("North", "28035", "28029", min_order=2000, delivery_fee=0)
+    centre = make_delivery_zone("Centre", "28012", "28001", min_order=1500, delivery_fee=250)
     rows = [row.model_dump() for row in zones().rows]
     assert rows == [
         {
             "id": centre.id,
             "name": "Centre",
             "postal_codes": ["28001", "28012"],
-            "minimum_order": 1500,
+            "min_order": 1500,
             "delivery_fee": 250,
         },
-        {"id": north.id, "name": "North", "postal_codes": ["28029", "28035"], "minimum_order": 2000, "delivery_fee": 0},
+        {"id": north.id, "name": "North", "postal_codes": ["28029", "28035"], "min_order": 2000, "delivery_fee": 0},
     ]
 
 
