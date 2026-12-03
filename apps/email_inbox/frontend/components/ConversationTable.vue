@@ -5,6 +5,8 @@
 import {
   type DataTableAction,
   type DataTableColumn,
+  type DataTableFilterField,
+  type DataTableFilters,
   type DataTablePrimaryAction,
   DataTable,
   EmptyState,
@@ -32,6 +34,8 @@ const props = defineProps<{
   filtered: boolean;
   search: string;
   order: ListOrder;
+  filters: DataTableFilters;
+  filterFields: DataTableFilterField[];
   /** The business's time zone. */
   zone: string | undefined;
 }>();
@@ -44,6 +48,7 @@ const emit = defineEmits<{
   retry: [];
   'update:search': [value: string];
   'update:order': [value: ListOrder];
+  filtersChange: [filters: DataTableFilters];
 }>();
 
 const STATUS_TONES = { open: 'success', pending: 'warning', closed: 'neutral' } as const;
@@ -91,8 +96,11 @@ function chooseOrder(value: unknown): void {
     fill
     server-side
     searchable
+    filterable
     row-clickable
     :search="search"
+    :filters="filters"
+    :filter-fields="filterFields"
     :rows="[...rows]"
     :total="total"
     :page="page"
@@ -109,6 +117,7 @@ function chooseOrder(value: unknown): void {
     :columns="columns"
     :primary-action="primaryAction"
     @update:search="(value: string) => emit('update:search', value)"
+    @filters-change="(applied: DataTableFilters) => emit('filtersChange', applied)"
     @page-change="(page: number) => emit('pageChange', page)"
     @page-size-change="(size: number) => emit('pageSizeChange', size)"
     @load-more="emit('loadMore')"

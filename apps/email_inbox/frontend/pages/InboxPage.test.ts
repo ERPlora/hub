@@ -20,6 +20,7 @@ import ComposeModal from '../components/ComposeModal.vue';
 import ConnectAccountModal from '../components/ConnectAccountModal.vue';
 import ConversationTable from '../components/ConversationTable.vue';
 import ConversationWindow from '../components/ConversationWindow.vue';
+import FilterChips from '../components/FilterChips.vue';
 import InboxEmpty from '../components/InboxEmpty.vue';
 import ViewSwitch from '../components/ViewSwitch.vue';
 import InboxPage from './InboxPage.vue';
@@ -64,6 +65,24 @@ describe('InboxPage', () => {
     await m.reopen();
     expect(m.params(LIST)).toEqual([{ account_id: 'a1', view: 'other', order: 'newest', limit: 50, offset: 0 }]);
     expect(m.wrapper.findComponent(ConversationTable).props('showAccount')).toBe(false);
+  });
+
+  it('narrows the list by the filters applied, each in its chip, and takes them off', async () => {
+    const m = await setup();
+    await m.result(ACCOUNTS, { rows: [account()] });
+    m.wrapper.findComponent(ConversationTable).vm.$emit('filtersChange', { status: 'open', unread: 'true' });
+    await m.reopen();
+    expect(m.params(LIST)).toEqual([{ view: 'important', order: 'newest', status: 'open', unread: true, limit: 50, offset: 0 }]);
+    expect(m.wrapper.findComponent(FilterChips).props('chips')).toEqual([
+      { key: 'status', label: 'Status: Open' },
+      { key: 'unread', label: 'Unread' },
+    ]);
+    m.wrapper.findComponent(FilterChips).vm.$emit('remove', 'status');
+    await m.reopen();
+    expect(m.params(LIST)).toEqual([{ view: 'important', order: 'newest', unread: true, limit: 50, offset: 0 }]);
+    m.wrapper.findComponent(FilterChips).vm.$emit('clear');
+    await flush();
+    expect(m.wrapper.findComponent(ConversationTable).props('filters')).toEqual({});
   });
 
   it('opens a conversation in its window, kept in the address, and closes it', async () => {

@@ -2,7 +2,9 @@
   "email_inbox": {
     "title": "Email inbox",
     "settingsTitle": "Email accounts",
-    "tabs": { "label": "Email inbox sections" },
+    "tabs": {
+      "label": "Email inbox sections"
+    },
     "yesterday": "Yesterday",
     "cancel": "Cancel",
     "save": "Save",
@@ -13,8 +15,16 @@
       "reconnecting": "Reconnecting…",
       "appInactive": "This app is not active in this business"
     },
-    "status": { "open": "Open", "pending": "Pending", "closed": "Closed" },
-    "views": { "label": "View", "important": "Important", "other": "Other" },
+    "status": {
+      "open": "Open",
+      "pending": "Pending",
+      "closed": "Closed"
+    },
+    "views": {
+      "label": "View",
+      "important": "Important",
+      "other": "Other"
+    },
     "accounts": {
       "heading": "Accounts",
       "label": "Account",
@@ -28,7 +38,11 @@
     },
     "inbox": {
       "search": "Search contact, subject or text…",
-      "order": { "label": "Order", "newest": "Newest first", "oldest": "Oldest first" },
+      "order": {
+        "label": "Order",
+        "newest": "Newest first",
+        "oldest": "Oldest first"
+      },
       "compose": "Write an email",
       "open": "Open",
       "columns": {
@@ -46,13 +60,29 @@
       "empty": "No conversations.",
       "noResults": "No results",
       "loadError": "The conversations could not be loaded",
-      "entity": { "one": "conversation", "many": "conversations" },
+      "entity": {
+        "one": "conversation",
+        "many": "conversations"
+      },
       "noAccounts": "There is no email account yet.",
       "askToConnect": "Ask whoever manages the business to connect an account and give you access.",
       "noAccess": "You have no access to any email account.",
       "goToSettings": "Go to Settings",
       "passwordRejected": "The account {address} no longer takes its password: until it is corrected, its email does not arrive and nothing is sent from it.",
-      "unreachable": "The account {address} could not be read: its server does not answer. It is tried again by itself."
+      "unreachable": "The account {address} could not be read: its server does not answer. It is tried again by itself.",
+      "filters": {
+        "status": "Status",
+        "assigned": "Assigned to",
+        "me": "Me",
+        "none": "Unassigned",
+        "unread": "Unread",
+        "customer": "Customer",
+        "awaitingReply": "Waiting for a reply",
+        "receivedSince": "Received since",
+        "no": "No",
+        "clear": "Clear filters",
+        "remove": "Remove the filter {filter}"
+      }
     },
     "conversation": {
       "loading": "Loading…",
@@ -140,15 +170,27 @@
       "password": "Password"
     },
     "settings": {
-      "columns": { "account": "Account", "status": "Status", "people": "Who sees it", "lastRead": "Last reading" },
+      "columns": {
+        "account": "Account",
+        "status": "Status",
+        "people": "Who sees it",
+        "lastRead": "Last reading"
+      },
       "status": {
         "connected": "Connected",
         "importing": "Reading the last 30 days…",
         "password_rejected": "Check the password",
         "unreachable": "The server does not answer"
       },
-      "actions": { "access": "Who sees it", "fix": "Correct", "disconnect": "Disconnect" },
-      "entity": { "one": "account", "many": "accounts" },
+      "actions": {
+        "access": "Who sees it",
+        "fix": "Correct",
+        "disconnect": "Disconnect"
+      },
+      "entity": {
+        "one": "account",
+        "many": "accounts"
+      },
       "loadError": "The accounts could not be loaded",
       "disconnectTitle": "Disconnect the account {address}?",
       "disconnectMessage": "Its conversations and its notes are deleted from the Hub. The emails stay in the mailbox.",

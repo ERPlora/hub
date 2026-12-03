@@ -4,7 +4,7 @@
 // address (`?conversation=`) so a link opens it; «Write an email»; with no account, why and what to do.
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
@@ -14,11 +14,13 @@ import ComposeModal from '../components/ComposeModal.vue';
 import ConnectAccountModal from '../components/ConnectAccountModal.vue';
 import ConversationTable from '../components/ConversationTable.vue';
 import ConversationWindow from '../components/ConversationWindow.vue';
+import FilterChips from '../components/FilterChips.vue';
 import InboxEmpty from '../components/InboxEmpty.vue';
 import InboxLayout from '../components/InboxLayout.vue';
 import InboxNotices, { blockingError } from '../components/InboxNotices.vue';
 import ViewSwitch from '../components/ViewSwitch.vue';
 import { useConnectedCount } from '../composables/useConnectedCount';
+import { useInboxFilters } from '../composables/useInboxFilters';
 import { useInboxList } from '../composables/useInboxList';
 import { useT } from '../composables/useT';
 import type { ConversationOut } from '../operations/conversations';
@@ -32,7 +34,10 @@ const router = useRouter();
 
 const { data: accountList, status: accountsStatus, error: accountsError } = useLive('email_inbox.account.list', {});
 const accounts = computed(() => accountList.value?.rows);
-const { accountId, view, search, order, windows, filtered, unread, data, status, error, refresh: retry } = useInboxList();
+const { accountId, view, search, order, filters, windows, filtered, unread, data, status, error, refresh: retry } = useInboxList();
+const filtering = useInboxFilters(() => accountId.value, () => accounts.value ?? []);
+watch(filtering.query, (now) => (filters.value = now), { immediate: true });
+const { chips, fields: filterFields } = filtering;
 
 const blocked = computed(() => blockingError(error.value ?? accountsError.value));
 const noAccounts = computed(() => accounts.value?.length === 0);
@@ -90,6 +95,11 @@ function close(): void {
         :important="unread.important"
         :other="unread.other"
       />
+      <FilterChips
+        :chips="chips"
+        @remove="filtering.remove"
+        @clear="filtering.clear"
+      />
       <ConversationTable
         v-model:search="search"
         v-model:order="order"
@@ -102,8 +112,11 @@ function close(): void {
         :show-account="accountId === ''"
         :filtered="filtered"
         :zone="zone"
+        :filters="filtering.filters.value"
+        :filter-fields="filterFields"
         @open="(row: ConversationOut) => openConversation(row.id)"
         @compose="composing = true"
+        @filters-change="(applied) => (filtering.filters.value = applied)"
         @page-change="windows.goToPage"
         @page-size-change="windows.setPageSize"
         @load-more="windows.loadMore"

@@ -2,7 +2,9 @@
   "email_inbox": {
     "title": "Bandeja de correo",
     "settingsTitle": "Cuentas de correo",
-    "tabs": { "label": "Secciones de la bandeja de correo" },
+    "tabs": {
+      "label": "Secciones de la bandeja de correo"
+    },
     "yesterday": "Ayer",
     "cancel": "Cancelar",
     "save": "Guardar",
@@ -13,8 +15,16 @@
       "reconnecting": "Reconectando…",
       "appInactive": "Esta app no está activa en este negocio"
     },
-    "status": { "open": "Abierta", "pending": "Pendiente", "closed": "Cerrada" },
-    "views": { "label": "Vista", "important": "Importantes", "other": "Otros" },
+    "status": {
+      "open": "Abierta",
+      "pending": "Pendiente",
+      "closed": "Cerrada"
+    },
+    "views": {
+      "label": "Vista",
+      "important": "Importantes",
+      "other": "Otros"
+    },
     "accounts": {
       "heading": "Cuentas",
       "label": "Cuenta",
@@ -28,7 +38,11 @@
     },
     "inbox": {
       "search": "Buscar contacto, asunto o texto…",
-      "order": { "label": "Orden", "newest": "Más recientes primero", "oldest": "Más antiguas primero" },
+      "order": {
+        "label": "Orden",
+        "newest": "Más recientes primero",
+        "oldest": "Más antiguas primero"
+      },
       "compose": "Escribir un correo",
       "open": "Abrir",
       "columns": {
@@ -46,13 +60,29 @@
       "empty": "Sin conversaciones.",
       "noResults": "Sin resultados",
       "loadError": "No se pudieron cargar las conversaciones",
-      "entity": { "one": "conversación", "many": "conversaciones" },
+      "entity": {
+        "one": "conversación",
+        "many": "conversaciones"
+      },
       "noAccounts": "Todavía no hay ninguna cuenta de correo.",
       "askToConnect": "Pide a quien gestiona el negocio que conecte una cuenta y te dé acceso.",
       "noAccess": "No tienes acceso a ninguna cuenta de correo.",
       "goToSettings": "Ir a Ajustes",
       "passwordRejected": "La cuenta {address} ha dejado de aceptar la contraseña: hasta que se corrija no llega su correo ni sale nada desde ella.",
-      "unreachable": "No se ha podido leer la cuenta {address}: su servidor no contesta. Se vuelve a intentar solo."
+      "unreachable": "No se ha podido leer la cuenta {address}: su servidor no contesta. Se vuelve a intentar solo.",
+      "filters": {
+        "status": "Estado",
+        "assigned": "Asignada a",
+        "me": "A mí",
+        "none": "Sin asignar",
+        "unread": "Sin leer",
+        "customer": "Cliente",
+        "awaitingReply": "Esperan respuesta",
+        "receivedSince": "Recibidas desde",
+        "no": "No",
+        "clear": "Quitar filtros",
+        "remove": "Quitar el filtro {filter}"
+      }
     },
     "conversation": {
       "loading": "Cargando…",
@@ -140,15 +170,27 @@
       "password": "Contraseña"
     },
     "settings": {
-      "columns": { "account": "Cuenta", "status": "Estado", "people": "Quién la ve", "lastRead": "Última lectura" },
+      "columns": {
+        "account": "Cuenta",
+        "status": "Estado",
+        "people": "Quién la ve",
+        "lastRead": "Última lectura"
+      },
       "status": {
         "connected": "Conectada",
         "importing": "Leyendo los últimos 30 días…",
         "password_rejected": "Revisa la contraseña",
         "unreachable": "El servidor no contesta"
       },
-      "actions": { "access": "Quién la ve", "fix": "Corregir", "disconnect": "Desconectar" },
-      "entity": { "one": "cuenta", "many": "cuentas" },
+      "actions": {
+        "access": "Quién la ve",
+        "fix": "Corregir",
+        "disconnect": "Desconectar"
+      },
+      "entity": {
+        "one": "cuenta",
+        "many": "cuentas"
+      },
       "loadError": "No se pudieron cargar las cuentas",
       "disconnectTitle": "¿Desconectar la cuenta {address}?",
       "disconnectMessage": "Se borran del Hub sus conversaciones y sus notas. Los correos siguen en el buzón.",

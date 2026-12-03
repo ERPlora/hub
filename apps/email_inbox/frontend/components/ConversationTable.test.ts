@@ -27,7 +27,7 @@ const ROWS = [
 async function mountTable(props: Record<string, unknown> = {}, session?: typeof EMPLOYEE) {
   const m = await mountInbox(ConversationTable, {
     session,
-    props: { rows: ROWS, total: 2, loading: false, page: 0, pageSize: 50, showAccount: true, filtered: false, search: '', order: 'newest', zone: 'Europe/Madrid', ...props },
+    props: { rows: ROWS, total: 2, loading: false, page: 0, pageSize: 50, showAccount: true, filtered: false, search: '', order: 'newest', zone: 'Europe/Madrid', filters: {}, filterFields: [], ...props },
   });
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const row = (index: number) => m.wrapper.findAll('[data-testid="email-inbox-contact"]')[index];
@@ -107,6 +107,14 @@ describe('ConversationTable', () => {
     expect(wrapper.emitted('loadMore')).toHaveLength(1);
     expect(wrapper.emitted('retry')).toHaveLength(1);
     expect(wrapper.emitted('update:search')).toEqual([['boda']]);
+  });
+
+  it('paints the filters it is given and hands up the ones applied', async () => {
+    const fields = [{ key: 'unread', type: 'boolean', label: 'Unread' }];
+    const { table, wrapper } = await mountTable({ filters: { unread: 'true' }, filterFields: fields });
+    expect(table().props()).toMatchObject({ filterable: true, filters: { unread: 'true' }, filterFields: fields });
+    table().vm.$emit('filtersChange', { status: 'open' });
+    expect(wrapper.emitted('filtersChange')).toEqual([[{ status: 'open' }]]);
   });
 
   it('says there are no conversations, or no results when the list is narrowed', async () => {
