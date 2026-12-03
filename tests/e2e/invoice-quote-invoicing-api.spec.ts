@@ -4,8 +4,8 @@
 // quotes first, as they point at their invoices.
 import { expect, test } from '@playwright/test';
 
-import { A, api, psql } from './helpers';
-import { cleanInvoices, issuedIds, readyToInvoice } from './invoice-helpers';
+import { A, api } from './helpers';
+import { cleanInvoices, deleteQuotes, issuedIds, readyToInvoice } from './invoice-helpers';
 import { stamp } from './sale-helpers';
 
 const RUN = stamp();
@@ -21,18 +21,11 @@ interface Link {
 interface Quote extends Link {
   status: string;
   total_amount: number;
-  invoice: Link | null;
+  invoices: Link[];
 }
 
 test.afterAll(() => {
-  const made = `select id from invoice_quote where customer_name like 'e2e Presupuesto factura %'`;
-  psql(
-    [
-      `delete from invoice_invoiceemail where quote_id in (${made})`,
-      `delete from invoice_quoteline where quote_id in (${made})`,
-      `delete from invoice_quote where id in (${made})`,
-    ].join('; '),
-  );
+  deleteQuotes(`select id from invoice_quote where customer_name like 'e2e Presupuesto factura %'`);
   cleanInvoices();
 });
 
@@ -58,7 +51,7 @@ test('INVOICE-F33 and INVOICE-F35: a quote downloads as a PDF and, accepted, bec
     expect((await api(context, A, 'POST', '/invoice/quotes/accept', { number })).status).toBe(200);
     const converted = await api<Quote>(context, A, 'POST', '/invoice/quotes/convert', { number, ...TAX_DATA });
     expect([converted.status, converted.data.status], JSON.stringify(converted.data)).toEqual([200, 'invoiced']);
-    const link = converted.data.invoice as Link;
+    const [link] = converted.data.invoices;
     issuedIds.add(link.id);
 
     const invoice = await api<{ quote: Link; total_amount: number; customer_name: string; lines: unknown[] }>(
@@ -70,7 +63,7 @@ test('INVOICE-F33 and INVOICE-F35: a quote downloads as a PDF and, accepted, bec
     expect([invoice.data.quote.number, invoice.data.total_amount, invoice.data.customer_name]).toEqual([number, 96800, CUSTOMER]);
     expect(invoice.data.lines).toHaveLength(1);
     const read = await api<Quote>(context, A, 'GET', `/invoice/quotes/detail?number=${number}`);
-    expect([read.data.status, read.data.invoice?.number]).toEqual(['invoiced', link.number]);
+    expect([read.data.status, read.data.invoices.map((made) => made.number)]).toEqual(['invoiced', [link.number]]);
 
     const again = await api<{ error: { code: string } }>(context, A, 'POST', '/invoice/quotes/convert', { number, ...TAX_DATA });
     expect([again.status, again.data.error.code], 'a quote is invoiced once').toEqual([409, 'invoice.quote_not_accepted']);

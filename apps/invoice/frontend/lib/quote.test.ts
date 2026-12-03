@@ -10,6 +10,7 @@ const EUR = { currency: 'EUR', decimals: 2 };
 const YEN = { currency: 'JPY', decimals: 0 };
 
 const line = (over: Partial<QuoteLineOut> = {}): QuoteLineOut => ({
+  id: 'ql1',
   position: 1,
   kind: 'item',
   description: 'Hours of work',
@@ -20,6 +21,7 @@ const line = (over: Partial<QuoteLineOut> = {}): QuoteLineOut => ({
   tax_amount: 16800,
   total_amount: 96800,
   subtotal: null,
+  invoiced_quantity: '0.000',
   ...over,
 });
 
@@ -33,13 +35,14 @@ describe('quoteStatus', () => {
 });
 
 describe('quoteTone', () => {
-  it('paints a draft unsent, pending in progress, expired to look at, accepted and invoiced done and rejected blocked', () => {
-    expect(['draft', 'pending', 'expired', 'accepted', 'rejected', 'invoiced'].map((s) => quoteTone(s as never))).toEqual([
+  it('paints a draft unsent, pending and partly invoiced in progress, expired to look at, accepted and invoiced done and rejected blocked', () => {
+    expect(['draft', 'pending', 'expired', 'accepted', 'rejected', 'partially_invoiced', 'invoiced'].map((s) => quoteTone(s as never))).toEqual([
       'neutral',
       'info',
       'warning',
       'success',
       'danger',
+      'info',
       'neutral',
     ]);
   });
@@ -47,7 +50,7 @@ describe('quoteTone', () => {
 
 describe('QUOTE_STATUS_FILTERS', () => {
   it('are the statuses the server filters by, the expired ones among them', () => {
-    expect(QUOTE_STATUS_FILTERS).toEqual(['draft', 'pending', 'expired', 'accepted', 'rejected', 'invoiced']);
+    expect(QUOTE_STATUS_FILTERS).toEqual(['draft', 'pending', 'expired', 'accepted', 'rejected', 'partially_invoiced', 'invoiced']);
   });
 });
 

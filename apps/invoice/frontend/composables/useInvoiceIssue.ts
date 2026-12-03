@@ -11,6 +11,7 @@ import { useRouter } from 'vue-router';
 
 import { refusal } from '../lib/refusal';
 import { placed, type SheetFailure } from '../lib/sheetProblems';
+import type { InvoiceCreateIn } from '../operations/invoices';
 import type { InvoiceDraft } from './useInvoiceDraft';
 import { useT } from './useT';
 
@@ -78,8 +79,8 @@ function useStop(draft: InvoiceDraft) {
   };
 }
 
-/** Issues the sheet's invoice another way than by hand, and says which invoice it made. */
-export type IssueBy = () => Promise<{ id: string; number: string }>;
+/** Issues the sheet's invoice (`body`) another way than by hand, and says which invoice it made. */
+export type IssueBy = (body: InvoiceCreateIn) => Promise<{ id: string; number: string }>;
 
 export function useInvoiceIssue(draft: InvoiceDraft, by?: IssueBy) {
   const t = useT();
@@ -94,7 +95,7 @@ export function useInvoiceIssue(draft: InvoiceDraft, by?: IssueBy) {
     if (!body) return stop(draft.lines.refused.value ?? t('invoice.create.failed'), {});
     busy.value = true;
     try {
-      const invoice = await (by ? by() : command.run(body));
+      const invoice = await (by ? by(body) : command.run(body));
       issued.value = true;
       clear();
       toastSuccess(t('invoice.create.done', { number: invoice.number }));

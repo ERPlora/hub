@@ -1,14 +1,14 @@
-// The accepted quote a manual invoice's sheet is written from (INVOICE-F35). Read once, it fills the sheet: its customer
-// (with the tax details of their card, for whoever reads the cards), «Attention of», its rows, blocks and footnote; what
-// the server says of it later never overwrites the sheet. Issuing it converts the quote: the invoice carries the quote's
-// rows, footnote and «Attention of», and the sheet's terms, customer and blocks.
+// The accepted or partially invoiced quote a manual invoice's sheet is written from (INVOICE-F35). Read once, it fills the
+// sheet: its customer (with the tax details of their card, for whoever reads the cards), «Attention of», what is left to
+// invoice of its rows, its blocks and its footnote; what the server says of it later never overwrites the sheet. Issuing
+// it converts the quote with the whole sheet as it was written.
 import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { toastError, useSession } from '@erplora/ui/shell';
 import { computed, shallowRef, watch } from 'vue';
 
 import { snapshotOf } from '../../../customer/frontend/components/CustomerSearch.vue';
 import { recipientFrom } from '../lib/recipient';
-import { blocksPayload } from '../lib/sheetBlocks';
+import type { InvoiceCreateIn } from '../operations/invoices';
 import type { QuoteOut } from '../operations/quotes';
 import type { InvoiceDraft } from './useInvoiceDraft';
 import { useLocale, useT } from './useT';
@@ -51,13 +51,12 @@ export function useQuoteInvoice(id: string, draft: InvoiceDraft) {
     return notFound ? t('invoice.quotes.detail.notFound') : t('invoice.quotes.detail.loadError');
   });
 
-  /** Converts the quote; the card always travels: empty, the invoice goes to no card. */
-  async function convert(): Promise<{ id: string; number: string }> {
-    const { terms } = draft;
-    const body = { quote_id: id, ...terms.payload(), customer_id: terms.recipient.value.customerId ?? '', blocks: blocksPayload(draft.blocks.value) };
-    const converted = await command.run(body);
-    if (!converted.invoice) throw new Error('The converted quote names no invoice.');
-    return converted.invoice;
+  /** Converts the quote with `body`, the sheet's; the card always travels: empty, the invoice goes to no card. */
+  async function convert(body: InvoiceCreateIn): Promise<{ id: string; number: string }> {
+    const converted = await command.run({ quote_id: id, ...body, customer_id: draft.terms.recipient.value.customerId ?? '' });
+    const made = converted.invoices.at(-1);
+    if (!made) throw new Error('The converted quote names no invoice.');
+    return made;
   }
 
   return { quote, loadError, convert };

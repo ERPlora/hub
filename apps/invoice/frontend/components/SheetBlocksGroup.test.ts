@@ -4,7 +4,6 @@ import { defineComponent, h, ref } from 'vue';
 import { flush, mountInvoice } from '../__tests__/mount-invoice';
 import { useSheetBlocks } from '../composables/useSheetBlocks';
 import type { SheetBlock } from '../lib/sheetBlocks';
-import BlockInserter from './BlockInserter.vue';
 import SheetBlocksGroup from './SheetBlocksGroup.vue';
 
 vi.mock('@erplora/ui/shell', async (importOriginal) => ({ ...(await importOriginal<object>()), toast: vi.fn(() => 'toast-1') }));
@@ -65,18 +64,6 @@ describe('SheetBlocksGroup', () => {
     expect(s.find('sheet-footnote-error').text()).toBe('Ensure this value has at most 2000 characters.');
     expect(s.find('sheet-footnote').attributes('aria-invalid')).toBe('true');
     expect((await setup('after')).find('sheet-footnote-error').exists()).toBe(false);
-  });
-
-  it('with its footnote fixed, the blocks are written and the footnote only read; «+» offers none', async () => {
-    const s = await setup('after', { fixedFootnote: true });
-    expect(s.find('sheet-block-2-title').exists()).toBe(true);
-    expect(s.find('sheet-insert-after-2').exists()).toBe(true);
-    expect(s.find('sheet-footnote').exists()).toBe(false);
-    expect(s.find('sheet-footnote-text').text()).toBe('Thanks');
-    expect(s.find('sheet-block-footnote-more').exists()).toBe(false);
-    s.noteShown.value = false;
-    await flush();
-    expect(s.wrapper.findAllComponents(BlockInserter).map((inserter) => inserter.props('footnote'))).not.toContain(true);
   });
 
   it('paints nothing to move nor to insert once the quote can no longer change', async () => {

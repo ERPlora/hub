@@ -2,7 +2,7 @@
 // (its series, its dates, its payment details, its recipient and its IRPF withholding), «Issue invoice» that issues it
 // and opens it, what an invoice needs before anything is sent, a ticket series without withholding, the refusals said
 // where they belong and Back asking before what was written is lost. Opened from an accepted quote (INVOICE-F35), it starts
-// with what the quote says, whose rows, footnote and «Attention of» are only read, and «Issue invoice» converts the quote.
+// with what the quote says, all of it written there, and «Issue invoice» converts the quote with the sheet as it is.
 import { toastSuccess } from '@erplora/ui/shell';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -14,7 +14,10 @@ import BlockInserter from '../components/BlockInserter.vue';
 import InvoiceDateFields from '../components/InvoiceDateFields.vue';
 import PaymentDetailsFields from '../components/PaymentDetailsFields.vue';
 import RecipientFields from '../components/RecipientFields.vue';
+import type { DraftLine } from '../components/lines';
+import SheetBody from '../components/SheetBody.vue';
 import SheetLinesEditor from '../components/SheetLinesEditor.vue';
+import SheetParties from '../components/SheetParties.vue';
 import type { QuoteOut } from '../operations/quotes';
 import WithholdingSelect from '../components/WithholdingSelect.vue';
 
@@ -265,7 +268,7 @@ describe('InvoiceSheetPage: in Spanish', () => {
   });
 });
 
-const INVOICED: QuoteOut = { ...ACCEPTED, status: 'invoiced', invoice: { id: 'i9', number: 'FACT-2026-000009' } };
+const INVOICED: QuoteOut = { ...ACCEPTED, status: 'invoiced', invoices: [{ id: 'i9', number: 'FACT-2026-000009' }] };
 
 describe('InvoiceSheetPage: the invoice of an accepted quote', () => {
   it('loads with the shape of the sheet, and «Issue invoice» waits', async () => {
@@ -284,14 +287,28 @@ describe('InvoiceSheetPage: the invoice of an accepted quote', () => {
     expect(s.text('invoice-sheet-issue')).toBe('Issue invoice');
   });
 
-  it('its rows, its footnote and «Attention of» are the quote’s and only read; its blocks are written', async () => {
+  it('everything on it is written before it is issued: its rows, its footnote, «Attention of» and its blocks', async () => {
     const s = await setupQuoteSheet();
     const rows = s.wrapper.findComponent(SheetLinesEditor);
-    expect([rows.props('readonly'), rows.props('lines').map((line: { description: string }) => line.description)]).toEqual([true, ['Hours of work']]);
-    expect(s.text('sheet-footnote-text')).toBe('Materials not included');
-    expect(s.find('sheet-contact').exists()).toBe(false);
-    expect(s.text('sheet-customer')).toContain('Attention of: Luis Lema');
+    expect([rows.props('readonly'), rows.props('lines').map((line: { description: string }) => line.description)]).toEqual([false, ['Hours of work']]);
+    expect((s.find('sheet-footnote').element as HTMLTextAreaElement).value).toBe('Materials not included');
+    expect((s.find('sheet-contact').element as HTMLInputElement).value).toBe('Luis Lema');
     expect(s.find('sheet-block-2-title').exists()).toBe(true);
+  });
+
+  it('issues what the sheet says: a row retold and lowered, and no footnote nor «Attention of»', async () => {
+    const s = await setupQuoteSheet();
+    const [hours] = s.wrapper.findComponent(SheetLinesEditor).props('lines') as DraftLine[];
+    s.wrapper.findComponent(SheetLinesEditor).vm.$emit('update:lines', [{ ...hours, description: 'Hours, phase 1', quantity: '8' }]);
+    s.wrapper.findComponent(SheetParties).vm.$emit('update:contact', '');
+    s.wrapper.findComponent(SheetBody).vm.$emit('update:notes', '');
+    await flush();
+    const body = (await s.issue([200, INVOICED])) as Record<string, unknown>;
+    expect([body.lines, body.notes, body.customer_contact]).toEqual([
+      [{ description: 'Hours, phase 1', quantity: '8', unit_price: 4000, tax_rate: '21', quote_line_id: 'ql1' }],
+      '',
+      '',
+    ]);
   });
 
   it('issues it by converting the quote with what the sheet says, says so and opens the invoice', async () => {
@@ -305,7 +322,10 @@ describe('InvoiceSheetPage: the invoice of an accepted quote', () => {
       customer_address: 'Calle Mar 2, 15001 A Coruña, Spain',
       customer_country: '',
       customer_id_type: '',
+      customer_contact: 'Luis Lema',
+      notes: 'Materials not included',
       blocks: [{ kind: 'lines' }, { kind: 'text', title: 'Scope', body: 'Two days' }],
+      lines: [{ description: 'Hours of work', quantity: '20', unit_price: 4000, tax_rate: '21', quote_line_id: 'ql1' }],
     });
     expect(s.sent().some((sent) => sent.path === '/api/invoice/invoices')).toBe(false);
     expect(toastSuccess).toHaveBeenCalledWith('Invoice FACT-2026-000009 issued');
@@ -314,7 +334,7 @@ describe('InvoiceSheetPage: the invoice of an accepted quote', () => {
 
   it('a refusal stays on the sheet with what was written', async () => {
     const s = await setupQuoteSheet();
-    const refusal = 'Only an accepted quote is turned into an invoice. Nothing was issued.';
+    const refusal = 'Only an accepted or partially invoiced quote is turned into an invoice. Nothing was issued.';
     await s.issue([409, { error: { code: 'invoice.quote_not_accepted', message: refusal } }]);
     expect(s.text('invoice-sheet-failure')).toContain(refusal);
     expect(s.router.currentRoute.value.fullPath).toBe('/invoice/quotes/q1/invoice');

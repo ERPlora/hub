@@ -1,12 +1,12 @@
 // What a manual invoice's sheet holds while it is written (INVOICE-F03, F38): its terms (`useInvoiceTerms`: the series,
 // the dates, the payment details, the recipient and the withholding), «Attention of», the rows of its table, its free
-// blocks around the mark of the table and its footnote; blank, or what an accepted quote says (INVOICE-F35). Nothing is
-// kept before it is issued: it tells whether anything differs from what it opened with, what it cannot be issued without
-// (each where it is said) and the command's body.
+// blocks around the mark of the table and its footnote; blank, or what is left to invoice of a quote (INVOICE-F35).
+// Nothing is kept before it is issued: it tells whether anything differs from what it opened with, what it cannot be
+// issued without (each where it is said) and the command's body.
 import { computed, shallowRef } from 'vue';
 
 import { moneyOf } from '../lib/format';
-import { draftLinesOf } from '../lib/quote';
+import { invoiceLinesOf } from '../lib/quoteInvoice';
 import { recipientFrom, recipientProblems } from '../lib/recipient';
 import { blocksPayload, type SheetBlock, sheetBlocksOf } from '../lib/sheetBlocks';
 import { rowsProblems } from '../lib/sheetProblems';
@@ -28,13 +28,14 @@ export function useInvoiceDraft() {
   const changes = useChanges(() => JSON.stringify([contact.value, noteShown.value && notes.value, blocks.value]), lines.lines, lines.defaultRate);
   const dirty = computed(() => changes.dirty.value || JSON.stringify(terms.written()) !== JSON.stringify(terms.opened()));
 
-  /** Starts again with what `quote` says: its customer by name (and card), «Attention of», rows, blocks and footnote. */
+  /** Starts again with what `quote` says: its customer by name (and card), «Attention of», what is left to invoice of its
+   *  rows, its blocks and its footnote. */
   function load(quote: QuoteOut): void {
     terms.reset({ ...recipientFrom(null), customerId: quote.customer_id, name: quote.customer_name });
     contact.value = quote.customer_contact;
     notes.value = quote.notes;
     noteShown.value = quote.notes !== '';
-    lines.reset(draftLinesOf(quote.lines, locale.value, moneyOf(quote)));
+    lines.reset(invoiceLinesOf(quote.lines, locale.value, moneyOf(quote)));
     blocks.value = sheetBlocksOf(quote.blocks);
     changes.take();
   }

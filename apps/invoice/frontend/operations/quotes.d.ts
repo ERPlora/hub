@@ -3,7 +3,7 @@ import type { Page } from '../../../../frontend/sdk-types';
 import type { DocumentBlockIn, DocumentBlockOut, DocumentLinkOut, LineKind, PageIn, SortDir } from './fields';
 import type { ManualLineIn, ManualTermsIn } from './invoices';
 
-export type QuoteStatus = 'draft' | 'pending' | 'accepted' | 'rejected' | 'invoiced';
+export type QuoteStatus = 'draft' | 'pending' | 'accepted' | 'rejected' | 'partially_invoiced' | 'invoiced';
 /** What a quote shows: its status, or `expired` when it is pending past its validity. */
 export type ShownQuoteStatus = QuoteStatus | 'expired';
 
@@ -42,6 +42,7 @@ export interface QuoteListIn extends PageIn {
 }
 
 export interface QuoteLineOut {
+  id: string;
   position: number;
   kind: LineKind;
   description: string;
@@ -54,6 +55,8 @@ export interface QuoteLineOut {
   total_amount: number;
   /** A section's: the sum of its items' bases, in cents; `null` on an item or a note. */
   subtotal: number | null;
+  /** How much of an item its invoices took («8.000»); «0.000» on a section or a note. */
+  invoiced_quantity: string;
 }
 
 export interface QuoteRowOut {
@@ -82,16 +85,25 @@ export interface QuoteOut extends QuoteRowOut {
   decided_by: string;
   created_at: string;
   created_by: string;
-  /** The invoice it became once invoiced. */
-  invoice: DocumentLinkOut | null;
+  /** The invoices issued from it, the oldest first. */
+  invoices: DocumentLinkOut[];
 }
 
-/** An accepted quote and what its invoice needs that the quote does not say. */
+/** A row of the invoice of a quote: an item that invoices one of the quote's names it. */
+export interface ConvertLineIn extends ManualLineIn {
+  quote_line_id?: string;
+}
+
+/** An accepted or partially invoiced quote and what its invoice says; what is left out is the quote's. */
 export interface QuoteConvertIn extends QuoteRefIn, ManualTermsIn {
   /** Empty: the invoice goes to no card; left out, to the quote's. */
   customer_id?: string;
   /** The blocks the invoice carries, as the quote's `blocks` says them; left out, all of the quote's. */
   blocks?: DocumentBlockIn[];
+  customer_contact?: string;
+  notes?: string;
+  /** Left out, what is left to invoice of the quote. */
+  lines?: ConvertLineIn[];
 }
 
 export interface QuoteNumberingIn {

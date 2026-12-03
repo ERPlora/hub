@@ -409,6 +409,7 @@
         "expired": "Expired",
         "accepted": "Accepted",
         "rejected": "Rejected",
+        "partially_invoiced": "Partially invoiced",
         "invoiced": "Invoiced"
       },
       "detail": {
@@ -541,6 +542,7 @@
       "answered": {
         "accepted": "Accepted on {date}",
         "rejected": "Rejected on {date}",
+        "partiallyInvoiced": "Partially invoiced in {number}",
         "invoiced": "Invoiced in {number}",
         "locked": "An answered quote can no longer be changed."
       },

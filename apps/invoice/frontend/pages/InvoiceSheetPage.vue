@@ -3,8 +3,9 @@
 // head its series, its dates and how it is paid; its recipient whole (an invoice needs the customer's name, tax ID and
 // address; a ticket does not); and, under its totals, the IRPF withholding, except on a ticket. Nothing is kept before
 // «Issue invoice», which issues it and opens it; leaving with something written asks first. On a phone the total and
-// «Issue invoice» stay below. Opened from an accepted quote (`quoteId`, INVOICE-F35), it starts with what the quote says,
-// whose rows, footnote and «Attention of» are only read, and issuing it converts the quote; Back returns to the quote.
+// «Issue invoice» stay below. Opened from an accepted or partially invoiced quote (`quoteId`, INVOICE-F35), it starts with
+// what is left to invoice of the quote, all of it written as on a blank one, and issuing it converts the quote; Back
+// returns to the quote.
 import { InlineFeedback } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
@@ -113,7 +114,6 @@ const { mayLeave } = useSheetLeave(() => !issue.issued.value && draft.dirty.valu
           :issuer="issuer ?? null"
           :business-name="brand"
           :card="null"
-          :readonly="!!source"
           :contact-error="problems.customer_contact"
         >
           <template #customer>
@@ -134,7 +134,6 @@ const { mayLeave } = useSheetLeave(() => !issue.issued.value && draft.dirty.valu
           :rate-label="rateLabel"
           :default-rate="lines.defaultRate.value"
           :errors="problems"
-          :fixed-rows="!!source"
           :withheld="withheld"
         >
           <template #totals>

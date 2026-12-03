@@ -6,6 +6,7 @@ import { expect, test } from '@playwright/test';
 
 import { newAutomationIn, whichDataOfATaskWhen } from './flow-helpers';
 import { A, api, capture, horizontalOverflow, login, psql, saveSessionForTheSweep } from './helpers';
+import { deleteQuotes } from './invoice-helpers';
 import { stamp } from './sale-helpers';
 
 const RUN = stamp();
@@ -32,8 +33,7 @@ const LANGUAGES = [
 ];
 
 test.afterAll(() => {
-  const made = `select id from invoice_quote where customer_name like 'e2e Presupuesto %'`;
-  psql(`delete from invoice_quoteline where quote_id in (${made}); delete from invoice_quote where id in (${made})`);
+  deleteQuotes(`select id from invoice_quote where customer_name like 'e2e Presupuesto %'`);
 });
 
 test('INVOICE-F28–F31: a quote is made with its own number, changed while a draft, accepted and found', async ({ page }) => {

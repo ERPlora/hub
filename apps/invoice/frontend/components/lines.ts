@@ -5,7 +5,7 @@
 // is its description alone and travels so, in its place.
 import { centsFromAmount, type Money } from '../lib/format';
 import type { LineKind } from '../operations/fields';
-import type { ManualLineIn } from '../operations/invoices';
+import type { ConvertLineIn } from '../operations/quotes';
 
 /** A line on screen; `uid` names its hooks (`invoice-line-<uid>-…`) and survives removing another line. */
 export interface DraftLine {
@@ -15,6 +15,8 @@ export interface DraftLine {
   quantity: string;
   price: string;
   taxRate: string;
+  /** On the invoice of a quote, the id of the quote's item this one invoices. */
+  source?: string;
 }
 
 const QUANTITY = /^\d+(?:[.,]\d{1,3})?$/;
@@ -45,12 +47,13 @@ export function unreadablePrice(lines: readonly DraftLine[], money?: Money): num
 
 /** A line as the command takes it, its price in minor units of the business's `money` (call it once
  *  `unreadablePrice` found none). */
-export function linePayload(line: DraftLine, money?: Money): ManualLineIn {
+export function linePayload(line: DraftLine, money?: Money): ConvertLineIn {
   if (line.kind !== 'item') return { kind: line.kind, description: line.description.trim() };
-  return {
+  const item = {
     description: line.description.trim(),
     quantity: line.quantity.trim().replace(',', '.'),
     unit_price: centsFromAmount(line.price, money) ?? 0,
     tax_rate: line.taxRate.trim().replace(',', '.'),
   };
+  return line.source ? { ...item, quote_line_id: line.source } : item;
 }

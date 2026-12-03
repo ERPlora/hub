@@ -1,9 +1,9 @@
 <script setup lang="ts">
 // A quote written on its sheet (INVOICE-F36), a whole page that is the document itself: what is seen is what its PDF
 // prints. The bar holds Back, its title and what can be done with it (download its PDF, email it, mark it as sent,
-// accepted or rejected, «Save»); an accepted one opens the sheet of its invoice (INVOICE-F35). While a draft or pending, whoever makes
-// quotes writes it; answered or invoiced, or for whoever only looks, the page is the A4 the server prints of it. On a
-// phone the total and «Save» stay below.
+// accepted or rejected, «Save»); an accepted or partially invoiced one opens the sheet of its next invoice (INVOICE-F35).
+// While a draft or pending, whoever makes quotes writes it; answered or invoiced, or for whoever only looks, the page is
+// the A4 the server prints of it, with a button for each of its invoices. On a phone the total and «Save» stay below.
 import { InlineFeedback, StatusPill } from '@erplora/ui/components';
 import { AppPage, TopbarButton, useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
@@ -47,7 +47,7 @@ const readonly = computed(() => !editable.value);
 const status = computed(() => (quote.value ? quoteStatus(quote.value) : null));
 const title = computed(() => (quote.value ? t('invoice.quotes.detail.title', { number: quote.value.number }) : t('invoice.quotes.form.newTitle')));
 const open = computed(() => canAdd.value && (quote.value?.status === 'draft' || quote.value?.status === 'pending'));
-const convertible = computed(() => canInvoice.value && quote.value?.status === 'accepted');
+const convertible = computed(() => canInvoice.value && (quote.value?.status === 'accepted' || quote.value?.status === 'partially_invoiced'));
 const totals = computed(() =>
   readonly.value && quote.value
     ? { base: quote.value.base_amount, tax: quote.value.tax_amount, total: quote.value.total_amount, rates: figures.value.rates }
@@ -65,7 +65,11 @@ const loadError = computed(() => {
 const answered = computed(() => {
   const doc = quote.value;
   if (!doc || doc.status === 'draft' || doc.status === 'pending') return null;
-  if (doc.status === 'invoiced') return { tone: 'neutral' as const, heading: t('invoice.sheet.answered.invoiced', { number: doc.invoice?.number ?? '' }) };
+  if (doc.invoices.length) {
+    const numbers = new Intl.ListFormat(locale.value, { type: 'conjunction' }).format(doc.invoices.map((invoice) => invoice.number));
+    const key = doc.status === 'invoiced' ? 'invoiced' : 'partiallyInvoiced';
+    return { tone: 'neutral' as const, heading: t(`invoice.sheet.answered.${key}`, { number: numbers }) };
+  }
   const date = doc.decided_at ? formatDate(doc.decided_at.slice(0, 10), locale.value) : '';
   return { tone: doc.status === 'accepted' ? ('success' as const) : ('neutral' as const), heading: t(`invoice.sheet.answered.${doc.status}`, { date }) };
 });
@@ -175,15 +179,17 @@ function invoiceIt(): void {
         >
           {{ $t('invoice.sheet.answered.locked') }}
           <template
-            v-if="quote?.invoice"
+            v-if="quote?.invoices.length"
             #actions
           >
             <ion-button
+              v-for="invoice in quote.invoices"
+              :key="invoice.id"
               fill="outline"
-              :router-link="`/invoice/invoices/${quote.invoice.id}`"
+              :router-link="`/invoice/invoices/${invoice.id}`"
               data-testid="quote-sheet-invoice-link"
             >
-              {{ quote.invoice.number }}
+              {{ invoice.number }}
             </ion-button>
           </template>
         </InlineFeedback>

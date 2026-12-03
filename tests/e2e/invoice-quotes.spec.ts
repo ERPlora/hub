@@ -9,8 +9,8 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { cleanUp as cleanCards, createCard, pickCustomer } from './customer-helpers';
-import { A, api, capture, horizontalOverflow, login, psql, shown } from './helpers';
-import { a4, cleanInvoices, convertQuote, readyToInvoice } from './invoice-helpers';
+import { A, api, capture, horizontalOverflow, login, shown } from './helpers';
+import { a4, cleanInvoices, convertQuote, deleteQuotes, readyToInvoice } from './invoice-helpers';
 import { stamp } from './sale-helpers';
 import { compactBar, pressBarAction } from './topbar';
 
@@ -41,10 +41,7 @@ test.beforeAll(async ({ browser }) => {
 });
 
 test.afterAll(async ({ browser }) => {
-  const made = `select id from invoice_quote where customer_name like 'e2e Hoja ${RUN}%'`;
-  psql(
-    [`delete from invoice_invoiceemail where quote_id in (${made})`, `delete from invoice_quoteline where quote_id in (${made})`, `delete from invoice_quote where id in (${made})`].join('; '),
-  );
+  deleteQuotes(`select id from invoice_quote where customer_name like 'e2e Hoja ${RUN}%'`);
   cleanInvoices();
   cleanCards();
   if (!before) return;
