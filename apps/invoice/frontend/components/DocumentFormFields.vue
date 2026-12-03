@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// The body of a document form, the same in «New manual invoice» (INVOICE-F03), «Convert into invoice» (INVOICE-F35) and
-// the quote form (INVOICE-F28, F29): the notice of the business's money, what the form puts first (`head`), its two days
+// The body of a document form, the same in «New manual invoice» (INVOICE-F03) and «Convert into invoice» (INVOICE-F35):
+// the notice of the business's money, what the form puts first (`head`), its two days
 // side by side (`dates`), what it puts next (the default slot), «Notes», the lines and what it puts last (`after`). The
 // notes and the lines are the form's, when it has them; what the server refused is said under its field.
 import { IonInput } from '@ionic/vue';

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// The open document's sheet, the same for an invoice (INVOICE-F17) and a quote (INVOICE-F31): its title with its
+// The open invoice's sheet (INVOICE-F17): its title with its
 // status and the header's buttons (`actions`), the notices under it (`notices`), then a card with what the page puts
 // in it (its facts, its lines, its totals) and the buttons at its foot (`footer`). The header wraps: on a phone the
 // buttons drop below instead of breaking the number or the status.

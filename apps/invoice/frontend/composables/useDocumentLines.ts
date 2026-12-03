@@ -1,5 +1,5 @@
-// The lines of a document form, the same in «New manual invoice» (INVOICE-F03) and in the quote form (INVOICE-F28,
-// F29). The rate of a line is named by the tax of the business's territory, as Taxes publishes it, and a new line
+// The lines of a document, the same in «New manual invoice» (INVOICE-F03) and on the quote's sheet (INVOICE-F36). The
+// rate of a line is named by the tax of the business's territory, as Taxes publishes it, and a new line
 // starts at its general rate (`invoice.invoice.line_defaults`), both followed live (TAX-F11); a line still at the
 // rate it started with follows the territory's answer, a rate the person typed stays. No price is read before the
 // business answers its money: until then «12,50 zł» is not an amount and «1234» would be read with two decimals,
