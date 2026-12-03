@@ -13,7 +13,7 @@ from live.context import OperationContext
 from live.operations import operation
 
 from apps.reservation.schemas.fields import NoIn
-from apps.reservation.schemas.reservations import PendingOut
+from base.schemas.scheduler import PendingOut
 
 from .business import current_settings, starts_at
 from .reads import SYSTEM

@@ -1,5 +1,5 @@
-"""Schemas of the reservations: the book's list, naming one, taking, changing and cancelling it, what the book
-answers, and when the release of the unconfirmed ones has work."""
+"""Schemas of the reservations: the book's list, naming one, taking, changing and cancelling it, and what the book
+answers."""
 
 import datetime as dt
 from typing import Literal
@@ -314,11 +314,4 @@ class BookingGuestOut(Schema):
 class ReleasedOut(Schema):
     released: int = Field(
         description="How many unconfirmed reservations were released."
-    )
-
-
-class PendingOut(Schema):
-    at: dt.datetime | None = Field(
-        description="The first time a pending reservation is past its time by more than the book's window; none when "
-        "no reservation is pending."
     )

@@ -8,7 +8,8 @@ from django.db.models import Min
 from live.context import OperationContext
 from live.operations import operation
 
-from apps.cart_checkout.schemas.carts import CleanupIn, PendingOut
+from apps.cart_checkout.schemas.carts import CleanupIn
+from base.schemas.scheduler import PendingOut
 
 from .reads import SYSTEM, expiring_carts
 

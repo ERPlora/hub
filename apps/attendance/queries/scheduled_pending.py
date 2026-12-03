@@ -12,7 +12,8 @@ from live.context import OperationContext
 from live.operations import operation
 
 from apps.attendance.models import Record
-from apps.attendance.schemas import EmptyIn, PendingOut
+from apps.attendance.schemas import EmptyIn
+from base.schemas.scheduler import PendingOut
 
 from .reads import SYSTEM, review_hours
 
