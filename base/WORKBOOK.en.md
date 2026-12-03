@@ -2150,7 +2150,7 @@ connection: "Could not change this device. Check the connection and try again.".
 Involved: BASE-F55
 
 ### BASE-F63 Open a hub that is not set up yet
-<!-- from WORKBOOK.md sha256:514223787757 -->
+<!-- from WORKBOOK.md sha256:d4b1cf4f399b -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Your business is being prepared
@@ -2161,8 +2161,9 @@ Steps:
   3. When it is ready, the page refreshes and they come in as always, with Taxes already on (BASE-F14).
 In: the business's state erplora.com passes on.
 Out: nothing saved.
-If it fails: an address that belongs to no business does not exist; a business that was closed says "This hub
-is no longer available.". While ERPlora's staff keeps the platform frozen for a database upgrade (a few minutes,
+If it fails: an address that belongs to no business says "This business does not exist", in the browser's language,
+with "Go to ERPlora"; a business that was closed says "This business is no longer available", with the same way out.
+While ERPlora's staff keeps the platform frozen for a database upgrade (a few minutes,
 hub#930), the business waits to be prepared: the page stays on "Your business is being prepared" and comes in by
 itself as soon as the freeze is lifted and it is done.
 Involved: none

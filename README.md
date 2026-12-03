@@ -127,7 +127,8 @@ sus BD, los dos `runserver` y, pase lo que pase, la limpieza.
 ## Registro de hubs y `/internal`
 
 El Hub sirve solo los hubs de su registro (`control.Hub`, antes `base.Hub`; plan `knowledge/raw/plans/2026-10-17-demo-hubs-fase-1.md`,
-ERPlora/knowledge): `HubHostRequiredMiddleware` busca la fila del slug del `Host` y responde **404** si no hay fila,
+ERPlora/knowledge): `HubHostRequiredMiddleware` busca la fila del slug del `Host` y responde **404** si no hay fila (a un navegador, con
+la página «Este negocio no existe» y la vuelta a ERPlora),
 **410** si el hub terminó (cancelado, purgado o una demo pasada su `expires_at`; página con la vuelta a ERPlora) y
 **503** con `Retry-After` si aún se prepara. La API, y toda llamada que no pide una página, recibe el sobre
 (`base.hub_gone`, `base.hub_preparing`). En local, `seed_local_hubs` (solo con `DEBUG`, idempotente) deja `a` y `b`;

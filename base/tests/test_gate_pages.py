@@ -26,6 +26,7 @@ PAGES = {
     "maintenance": ("base/hub_maintenance.html", {}),
     "gone": ("base/hub_gone.html", {"is_demo": False, "back_url": f"{SAAS}/launch"}),
     "gone-demo": ("base/hub_gone.html", {"is_demo": True, "back_url": f"{SAAS}/demo/ended"}),
+    "not-found": ("base/hub_not_found.html", {"back_url": f"{SAAS}/launch"}),
     "suspended": ("base/hub_suspended.html", {"back_url": f"{SAAS}/launch"}),
     "login-retry": ("base/login_retry.html", {"retry_url": "/auth/login?next=%2F"}),
     "too-many-attempts": ("base/too_many_attempts.html", {"minutes": 15}),

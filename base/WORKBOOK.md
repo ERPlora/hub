@@ -2067,8 +2067,8 @@ Pasos:
   3. Cuando está listo, la página se actualiza y entra como siempre, con Impuestos ya activa (BASE-F14).
 Entra: el estado del negocio que le pasa erplora.com.
 Sale: nada guardado.
-Si falla: una dirección que no es de ningún negocio no existe; un negocio dado de baja dice «Este hub ya no está
-disponible.». Mientras el personal de ERPlora tiene congelada la plataforma por una subida de la base de datos
+Si falla: una dirección que no es de ningún negocio dice «Este negocio no existe», en el idioma del navegador, con
+«Ir a ERPlora»; un negocio dado de baja dice «Este negocio ya no está disponible», con el mismo camino. Mientras el personal de ERPlora tiene congelada la plataforma por una subida de la base de datos
 (unos minutos, hub#930), el negocio espera a prepararse: la página sigue en «Estamos preparando tu negocio» y entra
 sola en cuanto se descongela y termina.
 Implicados: ninguno
