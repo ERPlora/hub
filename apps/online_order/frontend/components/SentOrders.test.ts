@@ -90,7 +90,7 @@ describe('SentOrders', () => {
   it.each([
     { locale: 'en', status: 'pending', at: 'Delivery · 9:30 PM', total: '€17.50', said: 'The restaurant will confirm it shortly.' },
     { locale: 'es', status: 'pending', at: 'A domicilio · 21:30', total: '17,50 €', said: 'El local lo confirmará enseguida.' },
-    { locale: 'en', status: 'accepted', at: 'Delivery · 9:30 PM', total: '€17.50', said: 'It is on its way to the kitchen. You pay when it is delivered.' },
+    { locale: 'en', status: 'accepted', at: 'Delivery · 9:30 PM', total: '€17.50', said: 'It is on its way to the kitchen. You pay when you receive it.' },
     { locale: 'es', status: 'accepted', at: 'A domicilio · 21:30', total: '17,50 €', said: 'Ya va a cocina. Se paga al recibirlo.' },
     { locale: 'en', status: 'rejected', at: 'Delivery · 9:30 PM', total: '€17.50', said: 'Ask the staff for help.' },
     { locale: 'es', status: 'rejected', at: 'A domicilio · 21:30', total: '17,50 €', said: 'Pide ayuda al personal.' },

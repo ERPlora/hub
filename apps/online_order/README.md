@@ -9,8 +9,9 @@ cocina; el cobro sigue en el TPV.
   la cuenta dice que el pedido es online y los ajustes deciden si los pedidos entran solos y si solo se pide dentro del
   horario (`ONLINE_ORDER-F01` a `F08`, hechos); el cliente encarga para recoger y el local acepta el encargo hacia una
   cuenta para llevar o lo rechaza (`F09` a `F11`, hechos), y el negocio enciende los encargos para recoger y comparte su
-  dirección (`F12`, hecho); de encargar a domicilio, el interruptor y las zonas de reparto ya se cambian por la API y
-  con el asistente (`F13`, sin pantalla todavía) y falta el encargo del cliente (`F14` a `F17`).
+  dirección (`F12`, hecho); y a domicilio, el negocio enciende los encargos y crea sus zonas de reparto, el cliente
+  encarga, el local lo acepta con su envío o lo rechaza y el cliente ve cómo queda (`F13` a `F16`, hechos). Falta borrar
+  la dirección con los datos del cliente (`F17`).
 - **Especificación**: [`WORKBOOK.md`](WORKBOOK.md) (en inglés, [`WORKBOOK.en.md`](WORKBOOK.en.md), hasta
   «Para quien lo mantiene»). Lo que se cambie de la app se cambia antes allí.
 
