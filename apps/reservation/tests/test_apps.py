@@ -73,6 +73,7 @@ OPERATIONS = {
     "reservation.customer.reassign",
     "reservation.customer.erase",
     "reservation.reservation.check",
+    "reservation.reservation.next_release",
 }
 #: What only the assistant's card reads before it is shown: no tool, no route (``ai=INTERNAL``).
 INTERNAL_READS = {"reservation.reservation.check"}
@@ -253,23 +254,26 @@ def test_every_input_field_says_what_it_is():
             assert info.description, f"{name}: {field}"
 
 
-def test_the_unconfirmed_reservations_are_released_every_quarter_of_an_hour():
-    # RESERVATION-F13: the worker runs it on every hub as the system (cron in UTC).
+def test_the_unconfirmed_reservations_are_released_at_a_quarter_of_an_hour_only_once_a_window_ends():
+    # RESERVATION-F13: the worker runs it on every hub as the system (cron in UTC), on demand.
     assert reservation().scheduled_tasks == [
         {
             "name": "release_unconfirmed_reservations",
             "operation": "reservation.reservation.release_unconfirmed",
             "cron": "*/15 * * * *",
             "catch_up": "collapse",
+            "pending": "reservation.reservation.next_release",
         }
     ]
 
 
-def test_the_reactions_are_the_platforms_only():
+def test_the_reactions_and_what_tells_the_scheduler_when_it_has_work_are_the_platforms_only():
     from live.operations import get
 
-    for name in ("reservation.customer.reassign", "reservation.customer.erase"):
+    for name in ("reservation.customer.reassign", "reservation.customer.erase", "reservation.reservation.next_release"):
         assert get(name).permission == "reservation.system", name
+        assert get(name).permission not in reservation().permissions, name
+    assert get("reservation.reservation.next_release").expose_api is False
 
 
 def test_its_help_window_plays_the_app_s_tour_in_spanish_and_in_english():

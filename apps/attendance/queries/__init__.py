@@ -8,8 +8,8 @@ from there. A day waiting for review has no worked time: «until now» would cou
 """
 
 # Importing a module registers its operations: the modules with operations come first, in the order the registry
-# lists them (who a clock-in is for, the days, the CSV, the corrections, who is in, the people, the settings), and the
-# helpers follow.
+# lists them (who a clock-in is for, the days, the CSV, the corrections, who is in, the people, the settings, when the
+# review of forgotten days has work), and the helpers follow.
 from . import (
     people as people,
     records as records,
@@ -18,6 +18,7 @@ from . import (
     presence as presence,
     person_filter as person_filter,
     settings as settings,
+    scheduled_pending as scheduled_pending,
     days as days,
     reads as reads,
 )

@@ -271,16 +271,16 @@ red notice and the fields' reasons of the last refusal, which do not come back u
 Involved: ATTENDANCE-F03, ATTENDANCE-F05
 
 ### ATTENDANCE-F05 Flag for review a working day nobody closed
-<!-- from WORKBOOK.md sha256:7ef280535ce1 -->
+<!-- from WORKBOOK.md sha256:20ef132a5ebb -->
 Status: done (server, worker task and screen)
 Actor: system
 Screen: none (the "Needs review" badge shows in Clock in and in Records)
 Steps:
 1. A working day open longer than the hours set in Settings (12 by default) is a forgotten working day:
    the person forgot to clock out. From that moment "Needs review" shows everywhere (Clock in, Records,
-   the CSV), without time worked, and it does not count as "Clocked in now". The scheduled task (every 15
-   minutes, in the worker) flags it in the database; the Hub also flags it when that person clocks in
-   again.
+   the CSV), without time worked, and it does not count as "Clocked in now". The worker's scheduled task
+   flags it in the database in the first quarter of an hour from that moment (while no working day is open,
+   it does not run); the Hub also flags it when that person clocks in again.
 2. No clock-out time is invented: neither "Clock out" nor the breaks close it (it answers "This working
    day has been open more than 12 hours and is waiting for review: a manager corrects it. Clock in to
    start a new day."); a manager sets it with a correction (ATTENDANCE-F08).

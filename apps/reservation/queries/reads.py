@@ -1,4 +1,5 @@
-"""What the book's reads share: a blocked date's row, a page of a list, and finding a guest as a person says her."""
+"""What the book's reads share, and its writes too: a blocked date's row, a page of a list, finding a guest as a person
+says her, and what only the platform runs."""
 
 import datetime as dt
 import re
@@ -12,6 +13,9 @@ from base.text_search import contains_text
 
 MAX_CANDIDATES = 5
 DIGITS = re.compile(r"\D")
+#: What only the platform runs (its reactions and what tells the scheduler when it has work): the system has «*»; no
+#: role is given this one.
+SYSTEM = "reservation.system"
 
 
 def blocked_out(block: BlockedDate) -> dict:

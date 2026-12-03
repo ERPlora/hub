@@ -12,11 +12,12 @@ inside its own transaction.
 """
 
 # Importing a module registers its operations: the modules with operations come first, in the order the registry
-# lists them (the carts, their lines, the orders), and the helpers follow.
+# lists them (the carts, their lines, the orders, when the expiry of overdue carts has work), and the helpers follow.
 from . import (
     carts as carts,
     items as items,
     orders as orders,
+    scheduled_pending as scheduled_pending,
     reads as reads,
     rows as rows,
 )

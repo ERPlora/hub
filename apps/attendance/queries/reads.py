@@ -13,6 +13,8 @@ from base.business import business_zone
 from .people import actor_user
 
 VIEW_ALL = "attendance.view_all"
+#: Run only by the platform (the scheduler): no role holds it.
+SYSTEM = "attendance.system"
 #: Who reads someone else's working day: whoever sees the team, and whoever may correct it.
 READS_ANY_DAY = (VIEW_ALL, "attendance.correct")
 #: Who reads someone else by id: whoever reads any day, and whoever clocks others in and out.

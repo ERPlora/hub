@@ -20,7 +20,8 @@ que queda en su historial y saca el mes en CSV. Ninguna jornada se borra y se co
   compartido, un navegador desconocido, la API sin navegador y fichar a otra persona (F12) nunca la piden. La
   salida nunca se bloquea. Las coordenadas exactas solo se guardan si se pidieron.
 - **Revisión** (F05): una jornada abierta más horas de las de Ajustes sale «Por revisar», sin tiempo trabajado;
-  la marca la tarea `review_stale` del worker (cada 15 minutos) y también la siguiente entrada de esa persona.
+  la marca la tarea `review_stale` del worker (en el primer cuarto de hora desde que se olvida, y solo si hay alguna
+  jornada abierta) y también la siguiente entrada de esa persona.
 - **Registros** (F06, F07, F09–F11): las mías o las de todo el equipo, con filtros, «Historial» de correcciones,
   «Fichados ahora» encima de la tabla y en el panel del Inicio, y el CSV del filtro entero.
 - **Correcciones** (F08, F13): con motivo obligatorio, sin solapes y con rastro que no se borra; la baja de una
@@ -37,7 +38,7 @@ que queda en su historial y saca el mes en CSV. Ninguna jornada se borra y se co
 | Usa de otras apps | Personal (fichas y nombres, también las dadas de baja); de la plataforma, la persona de la sesión (`base.HubUser`) y el modo del dispositivo (`base.queries.devices.device_of`, BASE-F62); la pantalla Fichar sigue `base.device.current` |
 | La usan | ninguna app la requiere hoy; el Inicio pinta su panel «Fichados ahora» |
 | Pantallas | `/attendance/clock`, `/attendance/records` y `/attendance/settings` |
-| Operaciones | 11 consultas (`queries/`) y 8 acciones (`services/`), todas con `ai=`; 16 rutas en `/api/attendance/…`; 16 operaciones abiertas a las API keys (sin ruta: `attendance.person.check`, que comprueba a quién va un fichaje o una pausa antes de la tarjeta del asistente) |
+| Operaciones | 12 consultas (`queries/`) y 8 acciones (`services/`), todas con `ai=`; 16 rutas en `/api/attendance/…`; 16 operaciones abiertas a las API keys (sin ruta: `attendance.person.check`, que comprueba a quién va un fichaje o una pausa antes de la tarjeta del asistente, y `attendance.record.next_review`, solo del sistema, que dice cuándo tiene trabajo la revisión de jornadas olvidadas) |
 | Eventos | 7, `attendance.<entidad>.<hecho>` (`events.py`); reacciona a `staff.member.terminated` |
 | Tareas programadas | `attendance.record.review_stale`, `*/15 * * * *` |
 | Migraciones | `0001_initial`, `0002_correction_author` y `0003_hub_users` (expand de la BD por negocio) |

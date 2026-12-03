@@ -1,6 +1,6 @@
-"""ATTENDANCE-F05 as the worker runs it: ``attendance.review_stale`` through ``base.scheduler`` every quarter
-of an hour, as the system in the scope of the hub the worker is running. A forgotten day
-is flagged with its event before anybody clocks in again; the next pass, with nothing new, flags nothing.
+"""ATTENDANCE-F05 as the worker runs it: ``attendance.review_stale`` through ``base.scheduler`` at a quarter of an
+hour, as the system in the scope of the hub the worker is running. A forgotten day is flagged with its event before
+anybody clocks in again; with no day left open the task has no next run, so the next quarter runs nothing.
 """
 
 import datetime as dt
@@ -11,6 +11,7 @@ from live.models import OutboxEvent
 from apps.attendance import events
 from apps.attendance.models import Record
 from base import scheduler
+from base.models.scheduler import TaskSchedule
 
 from .conftest import HUB_DB, A, utc
 
@@ -34,7 +35,7 @@ def flagged() -> list[dict]:
     return list(OutboxEvent.objects.filter(name=events.RECORD_FLAGGED).values_list("payload", flat=True))
 
 
-def test_the_worker_flags_a_forgotten_day_every_quarter_of_an_hour(worker, person, clock):
+def test_the_worker_flags_a_forgotten_day_at_its_quarter_of_an_hour(worker, person, clock):
     ana, _ = person()
     old = Record.objects.create(member=ana, clock_in_at=utc("2026-10-06T07:00"), work_date=dt.date(2026, 10, 6))
     due = utc("2026-10-06T20:15")
@@ -52,8 +53,9 @@ def test_the_worker_flags_a_forgotten_day_every_quarter_of_an_hour(worker, perso
     assert old.clock_out_at is None
     assert flagged() == [{"id": str(old.id), "member_id": str(ana.id)}]
 
-    # The next quarter runs again and, with nothing new, says nothing.
+    # With no day left open the task has no next run: the next quarter runs nothing.
+    assert TaskSchedule.objects.get(app_label="attendance", name="review_stale").next_run is None
     later = due + dt.timedelta(minutes=15)
     clock(later)
-    assert scheduler.run_due(later) == [TASK]
+    assert scheduler.run_due(later) == []
     assert len(flagged()) == 1

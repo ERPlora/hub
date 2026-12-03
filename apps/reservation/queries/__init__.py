@@ -1,5 +1,6 @@
 """Read operations of the reservation app (``READ ONLY``): the reservations, one reservation, a day's
-figures and slots, the free tables, the slots, the blocked dates, the waitlist, the rules and whom a booking is for. A read by id
+figures and slots, the free tables, the slots, the blocked dates, the waitlist, the rules, whom a booking is for and
+when the release of the unconfirmed ones has work. A read by id
 (a reservation, a waitlist entry, a slot, a blocked date) also answers its ``label``: the words the book's
 screens name it by, which the assistant's card says instead of the id (schemas/fields.py, ``names``).
 
@@ -16,6 +17,7 @@ from . import (
     waitlist as waitlist,
     settings as settings,
     guests as guests,
+    scheduled_pending as scheduled_pending,
     business as business,
     gate as gate,
     naming as naming,

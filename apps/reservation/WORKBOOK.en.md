@@ -498,14 +498,14 @@ is seated.".
 Involved: RESERVATION-F11
 
 ### RESERVATION-F13 Release the pending reservations nobody confirmed
-<!-- from WORKBOOK.md sha256:13554dc170b0 -->
+<!-- from WORKBOOK.md sha256:59b7892421b9 -->
 Status: done
 Actor: system
 Screen: Reservations (the day's list, open: it sees it without reloading)
 Steps:
-1. Every quarter of an hour, in each business, the reservations still Pending once the minutes of the
-   settings (15) have passed since their time are cancelled with the reason "Released: never confirmed" and
-   free their place.
+1. The reservations still Pending once the minutes of the settings (15) have passed since their time are
+   cancelled, in the first quarter of an hour from then, with the reason "Released: never confirmed" and free
+   their place. While a business has no pending reservation, the task does not run there.
 2. The confirmed ones, the seated ones and those of days still to come are not touched. A pending one of an
    earlier day is released all the same: the one at 23:55 is released at 00:15, although its day is already
    yesterday.
