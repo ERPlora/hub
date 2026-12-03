@@ -50,15 +50,15 @@ export const QUESTION = /Discard changes\?|¿Descartar los cambios\?/;
 /** No question on screen. */
 export const noQuestion = (page: Page) => expect(page.locator('ion-modal.ep-confirm-dialog:visible')).toHaveCount(0);
 
-/** `leave` takes a way out of a window with something typed, and «Discard changes?» comes up: the question, once Ionic
- *  has presented it. Until then its card is still sliding in, and a press on a button that moves before it is released
- *  presses nothing (hub#2712). `way` names the way out in what fails. */
-export async function askedQuestion(page: Page, leave: () => Promise<unknown>, way?: string): Promise<Locator> {
+/** `leave` takes a way out of a window with something typed, and «Discard changes?» comes up (a page's sheet asks with
+ *  its own `title`): the question, once Ionic has presented it. Until then its card is still sliding in, and a press on a
+ *  button that moves before it is released presses nothing (hub#2712). `way` names the way out in what fails. */
+export async function askedQuestion(page: Page, leave: () => Promise<unknown>, way?: string, title: RegExp = QUESTION): Promise<Locator> {
   const presented = whenPresented(page, 'ion-modal.ep-confirm-dialog');
   await leave();
   const asked = question(page);
   await expect(asked, way).toBeVisible();
-  await expect(asked, way).toContainText(QUESTION);
+  await expect(asked, way).toContainText(title);
   await presented;
   return asked;
 }
@@ -66,8 +66,8 @@ export async function askedQuestion(page: Page, leave: () => Promise<unknown>, w
 /** Leaves the window by `leave` and answers «Discard changes?» as the person who meant to leave does: «Discard
  *  changes» takes the question away. Every spec that leaves a window with something typed («Cancel», the «×», Escape,
  *  a tap outside, Back) answers through here (hub#1255); whether the window then closes is the caller's to check. */
-export async function discardChanges(page: Page, leave: () => Promise<unknown>): Promise<void> {
-  const asked = await askedQuestion(page, leave);
+export async function discardChanges(page: Page, leave: () => Promise<unknown>, title: RegExp = QUESTION): Promise<void> {
+  const asked = await askedQuestion(page, leave, undefined, title);
   await asked.locator('.ep-form-modal__submit').click();
   await expect(asked).toBeHidden();
 }

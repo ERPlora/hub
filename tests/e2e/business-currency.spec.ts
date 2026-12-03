@@ -11,7 +11,7 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 import { A, api, login, psql, registerBusinessIn, registrationOf, type Registration, shot, shown, untilStill } from './helpers';
 import { rowAction } from './service-helpers';
 import { createProduct, dialog, productsReady } from './inventory-helpers';
-import { ensureIssuer, issuedIds, issuerBackAndInvoicesGone, issuerNow, type IssuerOut, snapshotSeries } from './invoice-helpers';
+import { ensureIssuer, issuedIds, issuerBackAndInvoicesGone, issuerNow, type IssuerOut, issueSheet, snapshotSeries } from './invoice-helpers';
 
 const KEY = 'FIX-HUB-APPS-CHARGE-IN-EUR-WHATEVER-THE-COUNTRY';
 const SIZES = [
@@ -168,18 +168,19 @@ test(`in Poland the price of a manual invoice is typed with its «zł» and the 
   await login(page, A, '/invoice/invoices');
   const customer = `e2e Kowalski ${RUN}`;
   await shown(page).locator('[data-testid=invoice-list-add]').click();
-  const create = dialog(page, 'invoice-create');
-  await expect(create).toBeVisible();
-  await create.locator('[data-testid=invoice-recipient-name] input').fill(customer);
-  await create.locator('[data-testid=invoice-recipient-tax-id] input').fill('B12345674');
-  await create.locator('[data-testid=invoice-recipient-address] input').fill('Calle Luna 3, 28004 Madrid');
-  await create.locator('[data-testid=invoice-line-1-description] input').fill(`e2e Course ${RUN}`);
-  await create.locator('[data-testid=invoice-line-1-quantity] input').fill('2');
+  await page.waitForURL(/\/invoice\/invoices\/new$/);
+  const sheet = shown(page);
+  await sheet.locator('[data-testid=invoice-recipient-name] input').fill(customer);
+  await sheet.locator('[data-testid=invoice-recipient-tax-id] input').fill('B12345674');
+  await sheet.locator('[data-testid=invoice-recipient-address] input').fill('Calle Luna 3, 28004 Madrid');
+  await sheet.locator('[data-testid=sheet-row-1-description]').fill(`e2e Course ${RUN}`);
+  await sheet.locator('[data-testid=sheet-row-1-qty]').fill('2');
   // What a till in Poland writes: the figure with its «zł», read in the business's money (never «not an amount»).
-  await create.locator('[data-testid=invoice-line-1-price] input').fill('12,50 zł');
-  await create.locator('[data-testid=invoice-line-1-tax-rate] input').fill('21');
-  await create.locator('[data-testid=invoice-create-submit]').click();
-  await expect(create).toBeHidden();
+  await sheet.locator('[data-testid=sheet-row-1-price]').fill('12,50 zł');
+  await sheet.locator('[data-testid=sheet-row-1-rate]').fill('21');
+  await expect(sheet.locator('[data-testid=sheet-totals-total]')).toContainText(/zł\s?30[.,]25|30[.,]25\s?zł/);
+  await issueSheet(page);
+  await page.goto(`${A}/invoice/invoices`);
   const found = await api<{ rows: { id: string; currency: string; total_amount: number }[] }>(
     page.context(),
     A,
@@ -187,7 +188,6 @@ test(`in Poland the price of a manual invoice is typed with its «zł» and the 
     `/invoice/invoices?search=${encodeURIComponent(customer)}&limit=10`,
   );
   expect(found.data.rows, `one invoice for ${customer}`).toHaveLength(1);
-  issuedIds.add(found.data.rows[0].id);
   // 2 × 12.50 zł + 21 % = 30.25 zł.
   expect([found.data.rows[0].currency, found.data.rows[0].total_amount]).toEqual(['PLN', 3025]);
   const listed = shown(page).locator('[data-testid=invoice-list-row]', { hasText: customer }).first();

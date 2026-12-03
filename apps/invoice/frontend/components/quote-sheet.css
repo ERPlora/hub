@@ -321,6 +321,32 @@ ion-router-outlet#main > .ion-page.sheet-page > ion-content {
   }
 }
 
+/* InvoiceSheetTerms: an invoice's series, dates and payment details under its number, two to a row. */
+.sheet-terms {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: min(380px, 100%);
+  margin: 12px 0 0 auto;
+  text-align: left;
+}
+.sheet-terms__wide,
+.sheet-terms > [name='payment_iban'] {
+  grid-column: 1 / -1;
+}
+@container sheet (max-width: 560px) {
+  .sheet-terms {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
+/* An invoice's IRPF withholding, chosen right under its totals. */
+.sheet-withholding {
+  justify-self: end;
+  width: min(280px, 100%);
+}
+
 /* SheetParties */
 .sheet-parties {
   display: flex;
