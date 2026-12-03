@@ -95,6 +95,7 @@ test('INVOICE-F35: a quote invoiced a phase at a time is partially invoiced, and
   await page.locator('[data-testid=sheet-block-footnote-menu-remove]').last().click();
   await expect(sheet.locator('[data-testid=sheet-footnote]')).toHaveCount(0);
   await sheet.locator('[data-testid=sheet-contact]').fill('');
+  await expect(sheet.locator('[data-testid=sheet-contact]')).toHaveValue('');
   await expect(sheet.locator('[data-testid=sheet-totals-total]')).toContainText(/387[.,]20/);
   await flowShots(page, 'INVOICE-F35-parts-2-edited', paper);
   const first = await issueSheet(page);
