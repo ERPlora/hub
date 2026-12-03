@@ -181,6 +181,10 @@ ion-router-outlet#main > .ion-page.quote-sheet-page > ion-content {
 .sheet-row__error {
   grid-column: 1 / -1;
 }
+/* «4 × 45» is how an item reads on a narrow paper; on a wide one the columns say it. */
+.sheet-row__times {
+  display: none;
+}
 .sheet-subtotal {
   display: flex;
   justify-content: flex-end;
@@ -225,6 +229,13 @@ ion-router-outlet#main > .ion-page.quote-sheet-page > ion-content {
   }
   .sheet-row--item .sheet-row__qty {
     grid-area: qty;
+  }
+  .sheet-row--item .sheet-row__times {
+    display: block;
+    grid-area: times;
+    padding-top: 8px;
+    color: var(--sheet-ink-2);
+    text-align: center;
   }
   .sheet-row--item .sheet-row__price {
     grid-area: price;

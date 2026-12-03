@@ -94,6 +94,10 @@ function set(field: 'description' | 'quantity' | 'price' | 'taxRate', event: Eve
           :data-testid="`${hook}-qty`"
           @input="set('quantity', $event)"
         >
+        <span
+          class="sheet-row__times"
+          aria-hidden="true"
+        >×</span>
         <input
           class="sheet-cell sheet-row__price"
           inputmode="decimal"
