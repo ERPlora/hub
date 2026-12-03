@@ -206,7 +206,9 @@ def test_no_page_tool_takes_the_name_of_one_of_the_hubs():
 
 
 @pytest.mark.parametrize(
-    "datum, value", [("description", ""), ("description", "x" * 4001), ("parameters", []), ("parameters", None)]
+    "datum, value",
+    [("description", ""), ("description", "x" * 4001), ("parameters", []), ("parameters", None)],
+    ids=["no description", "too long a description", "a list of parameters", "no parameters"],
 )
 def test_a_page_tool_comes_whole(datum, value):
     with pytest.raises(ValidationError) as refused:
