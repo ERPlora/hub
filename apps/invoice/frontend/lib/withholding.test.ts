@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { plain } from './format';
-import { WITHHOLDING_RATES, withholdingOf } from './withholding';
+import { WITHHOLDING_RATES, withheldOf, withholdingOf } from './withholding';
 
 const t = (key: string, named?: Record<string, unknown>) => `${key}:${plain(String(named?.rate))}`;
 
@@ -29,5 +29,18 @@ describe('withholdingOf', () => {
 describe('WITHHOLDING_RATES', () => {
   it('are the server’s (apps/invoice/withholding.py), the general one first', () => {
     expect(WITHHOLDING_RATES).toEqual([15, 7, 1, 19]);
+  });
+});
+
+describe('withheldOf', () => {
+  it('withholds the rate of the base, rounded half up to the cent, as the server does', () => {
+    expect(withheldOf(10000, 15)).toBe(1500);
+    expect(withheldOf(3333, 15)).toBe(500);
+    expect(withheldOf(3330, 15)).toBe(500);
+    expect(withheldOf(3329, 15)).toBe(499);
+  });
+
+  it('withholds nothing without a rate', () => {
+    expect(withheldOf(10000, null)).toBe(0);
   });
 });

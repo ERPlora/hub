@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // The totals under the sheet's table, as the paper prints them: the tax base, the tax of each rate on its base and the
-// total. The figures are the sheet's own while it is written.
+// total and, on an invoice that withholds, what is withheld and what is paid. The figures are the sheet's own while it
+// is written.
 import { computed } from 'vue';
 
 import { useLocale, useT } from '../composables/useT';
@@ -9,11 +10,19 @@ import { taxRows } from '../lib/invoice';
 import type { RateFigures } from '../lib/sheetFigures';
 import './quote-sheet.css';
 
+/** What an invoice withholds, with its rate in its label, and what is paid once it is taken from the total. */
+export interface Withheld {
+  label: string;
+  amount: number;
+  payable: number;
+}
+
 const props = defineProps<{
   totals: { base: number; tax: number; total: number; rates: readonly RateFigures[] };
   money?: Money;
   /** The tax its rates are declared with (`vat`, `igic`, `ipsi`). */
   tax?: string;
+  withheld?: Withheld | null;
 }>();
 
 const t = useT();
@@ -69,6 +78,23 @@ const rows = computed(() =>
           {{ amount(totals.total) }}
         </td>
       </tr>
+      <template v-if="withheld">
+        <tr data-testid="sheet-totals-withholding">
+          <td>{{ withheld.label }}</td>
+          <td class="sheet-totals__n">
+            {{ amount(withheld.amount) }}
+          </td>
+        </tr>
+        <tr
+          class="sheet-totals__total"
+          data-testid="sheet-totals-payable"
+        >
+          <td>{{ $t('invoice.withholding.payable') }}</td>
+          <td class="sheet-totals__n">
+            {{ amount(withheld.payable) }}
+          </td>
+        </tr>
+      </template>
     </tbody>
   </table>
 </template>

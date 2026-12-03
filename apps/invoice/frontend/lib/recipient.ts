@@ -49,6 +49,16 @@ export function recipientComplete(recipient: Recipient): boolean {
   return [recipient.name, recipient.taxId, recipient.address].every((part) => part.trim() !== '');
 }
 
+/** What a full invoice still needs of its recipient, under each field by the command's name. */
+export function recipientProblems(recipient: Recipient, t: (key: string) => string): Record<string, string> {
+  const needed: ['name' | 'taxId' | 'address', string, string][] = [
+    ['name', 'customer_name', 'invoice.sheet.problems.customer'],
+    ['taxId', 'customer_tax_id', 'invoice.sheet.problems.taxId'],
+    ['address', 'customer_address', 'invoice.sheet.problems.address'],
+  ];
+  return Object.fromEntries(needed.filter(([part]) => recipient[part].trim() === '').map(([, field, key]) => [field, t(key)]));
+}
+
 /** The recipient as the commands take it: trimmed, the business's own country as an empty code. */
 export function recipientPayload(recipient: Recipient): RecipientIn {
   const home = recipient.country === HOME_COUNTRY;

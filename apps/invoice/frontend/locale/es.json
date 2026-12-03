@@ -544,7 +544,10 @@
         "block": "Escribe el texto del bloque.",
         "item": "Escribe su descripción, su cantidad, su precio y su tipo.",
         "noItem": "Añade al menos una partida.",
-        "fix": "Hay partes del presupuesto sin completar."
+        "fix": "Hay partes del presupuesto sin completar.",
+        "fixInvoice": "Hay partes de la factura sin completar.",
+        "taxId": "Una factura necesita el NIF del cliente.",
+        "address": "Una factura necesita la dirección del cliente."
       },
       "actions": {
         "save": "Guardar",
@@ -565,7 +568,8 @@
         "title": "¿Descartar los cambios?",
         "message": "Lo que has escrito en este presupuesto no se ha guardado.",
         "keep": "Seguir editando",
-        "discard": "Descartar cambios"
+        "discard": "Descartar cambios",
+        "invoiceMessage": "Lo que has escrito en esta factura no se ha emitido."
       },
       "validDefault": "30 días desde su fecha"
     }

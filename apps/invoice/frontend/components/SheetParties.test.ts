@@ -7,7 +7,7 @@ import SheetParties from './SheetParties.vue';
 const ISSUER = { legal_name: 'ERPlora Cloud SL', tax_id: 'B27593136', address_line: 'Avenida de Lisboa 17, 28822 Coslada' };
 const CARD = { customer_id: 'c9', customer_name: 'Foster Food SL', customer_tax_id: 'B12345678', customer_address: 'C/ Cerrajeros 19, 28830 San Fernando', customer_country: 'ES' };
 
-async function setup(extra: Record<string, unknown> = {}) {
+async function setup(extra: Record<string, unknown> = {}, slots: Record<string, () => unknown> = {}) {
   const name = ref('Foster Food SL');
   const contact = ref('');
   const Host = defineComponent(() => () =>
@@ -19,7 +19,7 @@ async function setup(extra: Record<string, unknown> = {}) {
       contact: contact.value,
       'onUpdate:contact': (now: string) => (contact.value = now),
       ...extra,
-    }),
+    }, slots),
   );
   const m = await mountInvoice(Host, { stubs: { CustomerSearch: { template: '<div data-testid="customer-search-stub" />' } } });
   return { ...m, name, contact };
@@ -54,5 +54,14 @@ describe('SheetParties', () => {
     expect(s.find('customer-search-stub').exists()).toBe(false);
     expect(s.find('sheet-customer').text()).toContain('Foster Food SL');
     expect(s.find('sheet-customer').text()).toContain('Attention of: Coral Verde');
+  });
+
+  it('a sheet that hands its own customer fields shows them in place of the name and the card, keeping «Attention of»', async () => {
+    const s = await setup({ card: null, customerName: undefined }, { customer: () => h('div', { 'data-testid': 'own-customer' }) });
+    expect(s.find('own-customer').exists()).toBe(true);
+    expect(s.find('sheet-customer-name').exists()).toBe(false);
+    expect(s.find('customer-search-stub').exists()).toBe(false);
+    expect(s.find('sheet-contact').exists()).toBe(true);
+    expect(s.find('sheet-issuer').text()).toContain('ERPlora Cloud SL');
   });
 });

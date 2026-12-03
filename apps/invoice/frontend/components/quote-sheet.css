@@ -1,31 +1,31 @@
-/* The quote's sheet: a desk with the A4 paper on it, in the colours of the theme on screen, dark with the dark one;
-   the PDF the server prints keeps its white paper. Its parts size themselves by the paper's width (container `sheet`),
-   not the screen's: on a tablet with the side menu the paper is narrower than the screen. */
+/* The sheet of a quote or a manual invoice: a desk with the A4 paper on it, in the colours of the theme on screen, dark
+   with the dark one; the PDF the server prints keeps its white paper. Its parts size themselves by the paper's width
+   (container `sheet`), not the screen's: on a tablet with the side menu the paper is narrower than the screen. */
 
 /* The desk under the paper, in the shell's rounded content card. */
-ion-router-outlet#main > .ion-page.quote-sheet-page > ion-content {
+ion-router-outlet#main > .ion-page.sheet-page > ion-content {
   --background: var(--ion-background-color);
 }
-.quote-sheet {
+.sheet-desk {
   display: grid;
   gap: 14px;
   justify-items: center;
   padding: 4px 0 48px;
 }
-.quote-sheet__notices {
+.sheet-desk__notices {
   display: grid;
   gap: 10px;
   justify-items: start;
   width: min(794px, 100%);
 }
-.quote-sheet__notices > :not(:first-child) {
+.sheet-desk__notices > :not(:first-child) {
   justify-self: stretch;
 }
-.quote-sheet__primary {
+.sheet-desk__primary {
   margin-left: 6px;
 }
 
-.quote-paper {
+.sheet-paper {
   --sheet-ink: var(--ion-text-color);
   --sheet-ink-2: var(--ep-text-muted);
   --sheet-rule: var(--ion-border-color);
@@ -44,23 +44,23 @@ ion-router-outlet#main > .ion-page.quote-sheet-page > ion-content {
   line-height: 1.45;
   box-shadow: var(--ep-shadow-md);
 }
-.quote-paper--loading {
+.sheet-paper--loading {
   gap: 14px;
   min-height: 70vh;
 }
 @media (max-width: 767px) {
   /* On a phone the paper takes the whole width, out to the edges of the content card. */
-  .quote-sheet {
+  .sheet-desk {
     margin: -16px -16px 0;
     padding: 12px 0 24px;
   }
-  .quote-paper {
+  .sheet-paper {
     --sheet-pad: 16px;
     padding: 24px var(--sheet-pad);
     border-radius: 0;
     box-shadow: none;
   }
-  .quote-sheet__notices {
+  .sheet-desk__notices {
     padding: 0 12px;
   }
 }
@@ -248,8 +248,8 @@ ion-router-outlet#main > .ion-page.quote-sheet-page > ion-content {
   }
 }
 
-/* The phone's foot: the total and «Save» always at hand. */
-.quote-sheet-foot {
+/* The phone's foot: the total and the sheet's one button always at hand. */
+.sheet-foot {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -257,15 +257,15 @@ ion-router-outlet#main > .ion-page.quote-sheet-page > ion-content {
   border-top: 1px solid var(--ion-border-color);
   background: var(--ion-card-background);
 }
-.quote-sheet-foot__total {
+.sheet-foot__total {
   display: grid;
   flex: 1;
 }
-.quote-sheet-foot__total span {
+.sheet-foot__total span {
   color: var(--ep-text-muted);
   font-size: 12px;
 }
-.quote-sheet-foot__total strong {
+.sheet-foot__total strong {
   font-size: 18px;
 }
 
