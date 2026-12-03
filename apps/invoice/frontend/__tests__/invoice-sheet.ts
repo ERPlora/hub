@@ -1,8 +1,11 @@
 // The sheet of a new manual invoice mounted for its tests (INVOICE-F03, F38): its series select and its customer search
 // are stubs the test drives, and the business has answered (in Spain, in euros, unless `company` says another; `null`
-// = not answered yet) with the territory's general rate of 21 %.
+// = not answered yet) with the territory's general rate of 21 %. Also the sheet of an accepted quote's invoice
+// (INVOICE-F35), opened from the quote `q1`, whose customer's card the API answers.
 import type { SessionMe } from '@erplora/ui/shell';
 import { AppPage } from '@erplora/ui/shell';
+
+import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
 
 import type { Business } from '../../../../base/frontend/operations/business';
 import RecipientFields from '../components/RecipientFields.vue';
@@ -11,9 +14,11 @@ import WithholdingSelect from '../components/WithholdingSelect.vue';
 import type { DraftLine } from '../components/lines';
 import { plain } from '../lib/format';
 import type { Recipient } from '../lib/recipient';
+import type { QuoteOut } from '../operations/quotes';
 import InvoiceSheetPage from '../pages/InvoiceSheetPage.vue';
 import { CustomerSearchStub, DEFAULTS, ISSUE, RECIPIENT, SeriesSelectStub, seriesPicker } from './invoice-create';
-import { business, click, flush, mountInvoice } from './mount-invoice';
+import { business, click, flush, mountInvoice, OWNER } from './mount-invoice';
+import { QUOTE } from './quote';
 
 export interface SheetOptions {
   locale?: 'en' | 'es';
@@ -64,4 +69,44 @@ export async function readySheet(options: SheetOptions = {}) {
   await s.recipient();
   await s.line('Course', '100');
   return s;
+}
+
+/** The accepted quote `q1`, with «Attention of», a footnote and a free block under its table. */
+export const ACCEPTED: QuoteOut = {
+  ...QUOTE,
+  status: 'accepted',
+  customer_contact: 'Luis Lema',
+  blocks: [{ kind: 'lines' }, { kind: 'text', title: 'Scope', body: 'Two days' }],
+};
+export const QUOTE_CARD = { id: 'c1', name: 'Luis Lema', company_name: 'Reformas Lema SL', tax_id: 'B76543214', address: 'Calle Mar 2', postal_code: '15001', city: 'A Coruña', country: 'ES' };
+export const CONVERT = '/api/invoice/quotes/convert';
+const QUOTE_MAKER = withMenu('invoice', { ...OWNER, permissions: [...OWNER.permissions, 'invoice.view_quote', 'invoice.add_quote'] });
+
+/** The sheet of the invoice of `q1`; with `quote: false` the quote has not answered yet, else it has and FACT is picked. */
+export async function setupQuoteSheet(options: { locale?: 'en' | 'es'; quote?: boolean } = {}) {
+  const m = await mountInvoice(InvoiceSheetPage, {
+    path: '/invoice/quotes/q1/invoice',
+    props: { quoteId: 'q1' },
+    session: QUOTE_MAKER,
+    locale: options.locale,
+    stubs: { SeriesSelect: SeriesSelectStub, CustomerSearch: CustomerSearchStub },
+    answers: { '/api/customer/customers/detail': [200, QUOTE_CARD] },
+  });
+  const call = await m.live();
+  await m.result('base.business.get', business());
+  await m.result(DEFAULTS, { tax_rate: '21.00' });
+  if (options.quote !== false) {
+    await m.result('invoice.quote.get', ACCEPTED);
+    await flush();
+    await seriesPicker(m)('FACT', 'F1');
+  }
+  const text = (testid: string) => plain(m.find(testid).text());
+  const page = () => m.wrapper.findComponent(AppPage);
+  async function issue(answer: [number, unknown]): Promise<unknown> {
+    m.answerBy({ [CONVERT]: answer });
+    await click(m.find('invoice-sheet-issue').element);
+    await flush();
+    return m.sent().find((sent) => sent.path === CONVERT)?.body;
+  }
+  return { ...m, call, text, page, issue };
 }
