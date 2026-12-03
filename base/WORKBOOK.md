@@ -4778,6 +4778,21 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   rehace allí la lista con todos vencidos (`base.worker.visit_index_back`). Una visita doble ocasional no hace daño:
   cada toma dentro del negocio es `SKIP LOCKED`. Tests: `base/tests/test_visit_index.py`,
   `base/tests/test_hub_visits_rest.py` y `base/tests/test_hub_visits.py`.
+- **Las métricas del worker en CloudWatch no entran en ningún negocio** (`base/metrics.py`,
+  `base/visit_readings.py`): al final de cada visita, en la misma transacción que lee lo próximo, el worker lee en el
+  negocio desde cuándo espera su registro fiscal más antiguo sin enviar y qué apps fallaron al encenderse o siguen
+  creando sus tablas, y lo guarda en la caché (Valkey en AWS) con una clave por negocio,
+  `…base.visits:{due}:reading:<id>`, en la misma ranura que la lista de visitas y con caducidad de 2 horas (un negocio
+  sin uso se visita cada hora). El pase de métricas, una vez por minuto, lee en control la lista de negocios servidos y
+  sus lecturas de una vez (`get_many`), y publica `OldestPendingAgeSeconds` y `AppsActivationStuck` con las edades
+  contadas en el momento de publicar; nunca abre conexión con la base de un negocio. Un negocio con algo fiscal
+  pendiente se visita cada minuto (la cola de VeriFactu); uno sin nada pendiente sigue diciendo «nada pendiente» hasta
+  que algo cambia allí, y lo que cambia trae su visita. Un negocio sin lectura (aún no visitado, su última visita falló,
+  la lectura caducó o Valkey no contesta) conserva la última que tuvo el pase y, si no la había, cuenta como pendiente
+  desde ese primer pase sin leerla: nunca se publica un cero inventado. Con varios workers solo publica uno, con un
+  arriendo de 60 s en `…{due}:metrics` que renueva en cada vuelta y suelta al parar; sin Valkey, o mientras no
+  contesta, publica cada uno. Tests: `base/tests/test_metrics.py`, `base/tests/test_metrics_from_visits.py`,
+  `base/tests/test_visit_readings.py` y `base/tests/test_worker_metrics.py`.
 - **Tareas programadas por demanda** (`base/scheduler.py`, `base.hub_visits`): una app declara cada tarea en
   `scheduled_tasks` de su `LiveAppConfig` (`name`, `operation`, `cron` en UTC y `catch_up`) y, si solo tiene trabajo a
   veces, `"pending": "<app>.<entidad>.<acción>"`: una consulta `@operation` de la propia app, sin entrada, que devuelve

@@ -65,10 +65,11 @@ wakes one). The relay, every hub's tasks (VeriFactu's queue among them), the nig
 started before the freeze ends (its lease held: ``control.freeze.get`` counts them). A switch that cannot be read counts
 as frozen for that pass. The change is said once each way.
 
-Its CloudWatch metrics (``base.metrics``), only where ``METRICS_ENABLED`` is on, are one more slow pass in a thread of
-its own (``Background("metrics")``), started on the first tick and then once a minute of its clock, also with
-``databases_only``: the registry's (a sign-up still being prepared, the hubs that failed, a demo left to drop) and the
-fiscal backlog. On the way out it shares the others' grace, ending before its next hub."""
+Its CloudWatch metrics (``base.metrics``), only where ``METRICS_ENABLED`` is on and only in the one worker that holds the
+lease to publish them (``base.visit_index``), are one more slow pass in a thread of its own (``Background("metrics")``),
+started on the first tick and then once a minute of its clock: the registry's (a sign-up still being prepared, the hubs
+that failed, a demo left to drop), the fiscal backlog and the apps stuck turning on, these two from what each visit read
+in its business (``base.visit_readings``), never from its database. On the way out it shares the others' grace."""
 
 import datetime as dt
 import logging
@@ -168,10 +169,10 @@ class Ticks:
 
     def __init__(self, stop: threading.Event, *, databases_only: bool) -> None:
         self._stop, self._databases_only = stop, databases_only
-        self._emitter = metrics.emitter(stop)
         self._slow = {name: Background(name) for name in ("data", "usage", "move", "metrics")}
         ear = control_pace.Ear()
         self._visits, self._pace = hub_visits.HubVisits(ear), control_pace.ControlPace(ear)
+        self._emitter = metrics.emitter(self._visits.publishes_metrics)
         self._frozen, self._next_reap = False, None
 
     def tick(self, now: dt.datetime) -> None:

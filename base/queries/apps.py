@@ -309,16 +309,15 @@ def activation_next_at(host: str) -> dt.datetime | None:
     return waiting.aggregate(next=Min("next_attempt_at"))["next"]
 
 
-def activations_stuck(host: str, now: dt.datetime) -> int:
-    """How many apps of ``host``'s business are stuck turning on: ``creating`` since it was asked
-    for more than ``activation.STUCK_AFTER`` before ``now`` (``changed_at``: a schema held or a newer code's request
-    puts it off without moving it), or ``failed``, at once: an error the business already sees, and each retry moves its
-    ``changed_at``. Only the apps this code knows."""
-    return (
-        AppActivation.objects.filter(host=host, app__in=list(activation.module_graph()))
-        .filter(Q(state=activation.CREATING, changed_at__lt=now - activation.STUCK_AFTER) | Q(state=activation.FAILED))
-        .count()
-    )
+def activations_turning_on(host: str) -> tuple[int, tuple[dt.datetime, ...]]:
+    """How many apps of ``host``'s business failed turning on, and since when each one still ``creating`` was asked for
+    (``changed_at``: a schema held or a newer code's request puts it off without moving it). Only the apps this code
+    knows."""
+    rows = AppActivation.objects.filter(
+        host=host, app__in=list(activation.module_graph()), state__in=[activation.CREATING, activation.FAILED]
+    ).values_list("state", "changed_at")
+    failed = sum(1 for state, _since in rows if state == activation.FAILED)
+    return failed, tuple(since for state, since in rows if state == activation.CREATING)
 
 
 def _first_screen(ctx: OperationContext, config: Any) -> str | None:

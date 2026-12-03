@@ -14,8 +14,9 @@ business is due, and tries Valkey again at its next pass on control; when it ans
 (``base.worker.visit_index_back``). The worker never stops for Valkey.
 
 One worker at a time listens for the businesses' notices (:meth:`VisitIndex.ear`, a lease in Valkey): every worker would
-hear each notice and each would visit the business again. Without Valkey, or while it does not answer, each worker
-listens itself.
+hear each notice and each would visit the business again. One worker at a time publishes the metrics
+(:meth:`VisitIndex.publishes`, another lease): every worker would send the same figures. Without Valkey, or while it does
+not answer, each worker listens and publishes itself.
 """
 
 import datetime as dt
@@ -32,13 +33,15 @@ from redis.exceptions import RedisError
 
 logger = logging.getLogger(__name__)
 
-#: The sorted set of the businesses and the lease of the one worker that listens for them, under the cache's prefix.
+#: The sorted set of the businesses, the lease of the one worker that listens for them and that of the one that publishes
+#: the metrics, under the cache's prefix.
 KEY = "base.visits:{due}"
 EAR_KEY = "base.visits:{due}:ear"
+METRICS_KEY = "base.visits:{due}:metrics"
 #: How long the list outlives the worker's last write: it is renewed on each.
 TTL_SECONDS = 24 * 3600
-#: How long the worker that listens keeps the lease without renewing it (it renews it on every tick).
-EAR_LEASE_SECONDS = 60
+#: How long a worker keeps a lease without renewing it (it renews it on every tick).
+LEASE_SECONDS = 60
 VALKEY_BACKEND = "django.core.cache.backends.redis.RedisCache"
 EPOCH = dt.datetime(1970, 1, 1, tzinfo=dt.UTC)
 MILLISECOND = dt.timedelta(milliseconds=1)
@@ -72,18 +75,20 @@ class LocalStore:
         del self._times[hub]
         return hub
 
-    def hold_ear(self, owner: str) -> bool:
+    def hold(self, lease: str, owner: str) -> bool:
         return True
 
-    def drop_ear(self, owner: str) -> None:
+    def drop(self, lease: str, owner: str) -> None:
         return None
 
 
 class ValkeyStore:
-    """The list in Valkey, shared by every worker: one sorted set of business ids scored by their time in ms."""
+    """The list in Valkey, shared by every worker: one sorted set of business ids scored by their time in ms, and the
+    leases (``ear``, ``metrics``) of the one worker that listens and the one that publishes."""
 
-    def __init__(self, client: redis.Redis, *, key: str, ear_key: str) -> None:
-        self.client, self.key, self.ear_key = client, key, ear_key
+    def __init__(self, client: redis.Redis, *, key: str, ear_key: str, metrics_key: str) -> None:
+        self.client, self.key = client, key
+        self.leases = {"ear": ear_key, "metrics": metrics_key}
 
     def keep(self, served: Collection[str], at: int, *, every: bool = False) -> None:
         """Add the businesses ``served`` it lacks at ``at`` (``every``: and bring each one listed forward to it), drop
@@ -110,19 +115,20 @@ class ValkeyStore:
                 return first[0]
         return None
 
-    def hold_ear(self, owner: str) -> bool:
-        lease_ms = EAR_LEASE_SECONDS * 1000
-        holder = self.client.get(self.ear_key)
+    def hold(self, lease: str, owner: str) -> bool:
+        key, lease_ms = self.leases[lease], LEASE_SECONDS * 1000
+        holder = self.client.get(key)
         if holder is None:
-            return bool(self.client.set(self.ear_key, owner, nx=True, px=lease_ms))
+            return bool(self.client.set(key, owner, nx=True, px=lease_ms))
         if holder != owner:
             return False
-        self.client.pexpire(self.ear_key, lease_ms)
+        self.client.pexpire(key, lease_ms)
         return True
 
-    def drop_ear(self, owner: str) -> None:
-        if self.client.get(self.ear_key) == owner:
-            self.client.unlink(self.ear_key)
+    def drop(self, lease: str, owner: str) -> None:
+        key = self.leases[lease]
+        if self.client.get(key) == owner:
+            self.client.unlink(key)
 
 
 class VisitIndex:
@@ -133,7 +139,7 @@ class VisitIndex:
         self._store: LocalStore | ValkeyStore = LocalStore() if remote is None else remote
         self._served: frozenset[str] = frozenset()
         self._owner = f"{socket.gethostname()}:{os.getpid()}:{secrets.token_hex(4)}"
-        self._listening = False
+        self._listening = self._publishing = False
 
     def keep(self, served: Collection[str], now: dt.datetime) -> None:
         """The businesses served now: those it lacks due at ``now``, the others dropped; and Valkey tried again."""
@@ -160,17 +166,23 @@ class VisitIndex:
         """Whether this worker listens for the businesses' notices, and whether it just started to (what was notified
         before is unknown to it: every business is to be visited)."""
         was = self._listening
-        self._listening = self._call(lambda store: store.hold_ear(self._owner))
+        self._listening = self._call(lambda store: store.hold("ear", self._owner))
         return self._listening, self._listening and not was
 
+    def publishes(self) -> bool:
+        """Whether this worker publishes the metrics: it holds the lease to, or takes it when free."""
+        self._publishing = self._call(lambda store: store.hold("metrics", self._owner))
+        return self._publishing
+
     def close(self) -> None:
-        """Let another worker listen at once."""
-        if not self._listening:
-            return
-        try:
-            self._store.drop_ear(self._owner)
-        except RedisError as error:
-            logger.error("base.worker.visit_index_lost: %s; its lease to listen runs out on its own.", error)
+        """Let another worker listen and publish at once."""
+        for lease, held in (("ear", self._listening), ("metrics", self._publishing)):
+            if not held:
+                continue
+            try:
+                self._store.drop(lease, self._owner)
+            except RedisError as error:
+                logger.error("base.worker.visit_index_lost: %s; its lease (%s) runs out on its own.", error, lease)
 
     def _call[T](self, step: Callable[[LocalStore | ValkeyStore], T]) -> T:
         try:
@@ -186,7 +198,7 @@ class VisitIndex:
 
     def _back(self, at: int) -> bool:
         """Whether Valkey, tried again after a failure, answered: then the list there is made again, every business due
-        at ``at``, and this worker listens again only if it gets the lease."""
+        at ``at``, and this worker listens and publishes again only if it gets each lease."""
         if self.remote is None or self._store is self.remote:
             return False
         try:
@@ -194,7 +206,7 @@ class VisitIndex:
         except RedisError as error:
             logger.error("base.worker.visit_index_lost: %s; still in the worker's memory.", error)
             return False
-        self._store, self._listening = self.remote, False
+        self._store, self._listening, self._publishing = self.remote, False, False
         logger.warning("base.worker.visit_index_back: Valkey answers again; every business is due there.")
         return True
 
@@ -206,4 +218,11 @@ def from_settings() -> VisitIndex:
         return VisitIndex()
     client = redis.Redis.from_url(cache["LOCATION"], decode_responses=True, **cache.get("OPTIONS", {}))
     default = caches["default"]
-    return VisitIndex(ValkeyStore(client, key=default.make_key(KEY), ear_key=default.make_key(EAR_KEY)))
+    return VisitIndex(
+        ValkeyStore(
+            client,
+            key=default.make_key(KEY),
+            ear_key=default.make_key(EAR_KEY),
+            metrics_key=default.make_key(METRICS_KEY),
+        )
+    )

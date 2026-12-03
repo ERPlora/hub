@@ -1,57 +1,51 @@
-"""The worker's CloudWatch metrics (hub#488).
+"""The worker's CloudWatch metrics.
 
-Once a minute, in a thread of its own (the worker's tick never waits for it), the worker measures and publishes:
+Once a minute, in a thread of its own (the worker's tick never waits for it), one worker of the platform measures and
+publishes:
 
 - ``ERPlora/Hubs``: ``HubsRequestedAgeSeconds`` (since when the oldest hub still being prepared waits),
   ``HubsFailed`` (how many failed) and ``DemosDropPending`` (since when the oldest demo that ended waits to be
-  dropped), read from control's registry in one query (``control.queries.registry_health``);
-- ``ERPlora/Fiscal``: ``OldestPendingAgeSeconds``, since when the oldest production record waits to reach the tax
-  authority, asked to every app that keeps such a queue (``fiscal_pending_since`` on its ``LiveAppConfig``: VeriFactu)
-  in each hub with its own database where the app is on, a time budget per pass and the hubs in turn, each one's last
-  reading kept. There is no shared database: a business still without its own is never read.
+  dropped), read from control's registry in one query (``control.queries.registry_health``), and
+  ``AppsActivationStuck``, the apps of every ready business stuck turning on;
+- ``ERPlora/Fiscal``: ``OldestPendingAgeSeconds``, since when the oldest production record of every business served
+  waits to reach the tax authority.
+
+The businesses' figures are those their last visit read (``base.visit_readings``), all read from the cache at once: the
+pass never enters a business's database (``test_metrics_from_visits.py``). The ages are counted when the pass publishes;
+a business without a reading keeps its last one, and without one it is never «nothing waits». There is no shared
+database: a business still without its own is never read.
 
 Every value carries the ``Environment`` dimension (prod, pre). A measure that fails is logged and missing from that
 pass (its alarm treats missing data as breaching); CloudWatch refusing a namespace is logged and never stops the
 worker. ``METRICS_ENABLED`` off (pre, local, the tests): nothing runs, said once. The DB tests use the real registry and
-the session's two hub databases; CloudWatch is botocore's ``Stubber`` on a real client, or a fake that records calls.
+the session's two hubs; the readings are put in the suite's cache as a visit leaves them; CloudWatch is botocore's
+``Stubber`` on a real client, or a fake that records calls.
 """
 
 import datetime as dt
 import logging
-import threading
 
 import boto3
 import pytest
 from botocore.exceptions import ClientError, EndpointConnectionError
 from botocore.stub import Stubber
-from django.db import connections
 from django.utils import timezone
 
-from apps.verifactu.models import Environment, Record
-from apps.verifactu.tests.test_fiscal_backlog import record
-from base import activation, metrics, queries
+from base import metrics, visit_readings
 from base.metrics import FISCAL_NAMESPACE, HUBS_NAMESPACE, Emitter, FiscalBacklog, Metric, StuckActivations
-from base.models.activation import AppActivation
-from base.tenancy.context import use_control, use_hub
+from base.tenancy.context import use_control
 from base.tenancy.tests import hubs
+from base.tests.test_visit_readings import Down
+from base.visit_readings import Reading
 from control.models.hubs import Hub
 
 NOW = dt.datetime(2026, 11, 1, 10, 0, tzinfo=dt.UTC)
+MINUTE = dt.timedelta(minutes=1)
 DIMENSIONS = [{"Name": "Environment", "Value": "prod"}]
-
-
-def never() -> threading.Event:
-    return threading.Event()
 
 
 def by_name(found: list[Metric]) -> dict[str, Metric]:
     return {metric.name: metric for metric in found}
-
-
-def logged_once_with_its_trace(caplog, said: str) -> None:
-    """``said`` was logged once, as an error with its trace."""
-    (logged,) = [record for record in caplog.records if record.getMessage() == said]
-    assert (logged.levelname, logged.exc_info is not None) == ("ERROR", True)
 
 
 # ── The registry's measures ─────────────────────────────────────────────────────────────────────────────────────────
@@ -59,7 +53,7 @@ def logged_once_with_its_trace(caplog, said: str) -> None:
 
 @pytest.mark.django_db
 def test_with_every_hub_ready_the_registry_measures_zero():
-    assert metrics.registry_metrics(timezone.now(), never()) == [
+    assert metrics.registry_metrics(timezone.now()) == [
         Metric(HUBS_NAMESPACE, "HubsRequestedAgeSeconds", 0.0, "Seconds"),
         Metric(HUBS_NAMESPACE, "HubsFailed", 0.0, "Count"),
         Metric(HUBS_NAMESPACE, "DemosDropPending", 0.0, "Seconds"),
@@ -79,7 +73,7 @@ def test_the_registry_measures_the_stuck_sign_up_the_failed_hubs_and_the_demo_le
             slug="demo-x", status=Hub.Status.EXPIRED, is_demo=True, expires_at=now - dt.timedelta(minutes=40)
         )
 
-    found = by_name(metrics.registry_metrics(now, never()))
+    found = by_name(metrics.registry_metrics(now))
 
     assert found["HubsRequestedAgeSeconds"].value == pytest.approx(660.0, abs=1)
     assert found["HubsFailed"].value == 1.0
@@ -98,8 +92,9 @@ def test_an_age_is_never_negative_nor_measured_when_nothing_waits():
 hub_db = pytest.mark.django_db(transaction=True, databases=hubs.HUB_DATABASES)
 
 
-def pending(created: dt.datetime, **more) -> Record:
-    return record(Record.Status.PENDING, created, **more)
+def visited(hub, *, fiscal_since=None, failed_apps=0, creating_since=()) -> None:
+    """What a visit to ``hub`` read there and left for the metrics."""
+    visit_readings.keep(str(hub.pk), Reading(fiscal_since, failed_apps, tuple(creating_since)))
 
 
 def oldest_age(found: list[Metric]) -> float:
@@ -110,195 +105,133 @@ def oldest_age(found: list[Metric]) -> float:
 
 @hub_db
 def test_with_no_record_to_send_anywhere_the_backlog_is_zero(hub_a, hub_b):
-    assert oldest_age(FiscalBacklog()(timezone.now(), never())) == 0.0
+    visited(hub_a)
+    visited(hub_b)
+
+    assert oldest_age(FiscalBacklog()(timezone.now())) == 0.0
 
 
 @hub_db
 def test_a_business_still_without_its_own_database_is_never_read(hub_a, hub_b, caplog):
     """There is no shared database to read: a business still without its own answers 503 and keeps no records
-    anywhere the worker reads; were it read, its failure would wait since then and page (``_failed``)."""
+    anywhere the worker reads; were it looked up, it would never have a reading and would page."""
     now = timezone.now()
     with use_control():
         Hub.objects.create(slug="not-cut-yet", status=Hub.Status.READY)
+    visited(hub_a)
+    visited(hub_b)
     backlog = FiscalBacklog()
 
-    backlog(now, never())
-    later = backlog(now + dt.timedelta(minutes=20), never())
+    backlog(now)
+    later = backlog(now + 20 * MINUTE)
 
     assert oldest_age(later) == 0.0
     assert "not-cut-yet" not in caplog.text
 
 
 @hub_db
-def test_the_oldest_record_of_every_hub_with_its_own_database_is_measured(hub_a, hub_b):
+def test_the_oldest_record_of_every_business_is_measured(hub_a, hub_b):
     now = timezone.now()
-    with use_hub(hub_a):
-        pending(now - dt.timedelta(minutes=6))
-    with use_hub(hub_b):
-        pending(now - dt.timedelta(minutes=25))
+    visited(hub_a, fiscal_since=now - 6 * MINUTE)
+    visited(hub_b, fiscal_since=now - 25 * MINUTE)
 
-    assert oldest_age(FiscalBacklog()(now, never())) == pytest.approx(1500.0, abs=1)
+    assert oldest_age(FiscalBacklog()(now)) == pytest.approx(1500.0, abs=1)
 
 
 @hub_db
-def test_a_record_of_the_aeats_test_environment_never_pages(hub_a, hub_b):
+def test_the_age_is_counted_when_published_never_when_the_visit_read_it(hub_a, hub_b):
+    """A business with a record waiting is visited every minute; one read an hour ago still says since when."""
     now = timezone.now()
-    with use_hub(hub_a):
-        pending(now - dt.timedelta(hours=3), environment=Environment.TESTING)
+    visited(hub_a, fiscal_since=now - 6 * MINUTE)
+    visited(hub_b)
 
-    assert oldest_age(FiscalBacklog()(now, never())) == 0.0
+    assert oldest_age(FiscalBacklog()(now + 10 * MINUTE)) == pytest.approx(960.0, abs=1)
 
 
 @hub_db
-def test_a_hub_where_the_app_is_off_is_never_asked(hub_a, hub_b, monkeypatch):
+def test_a_hub_still_being_prepared_is_never_counted(hub_a, hub_b):
     now = timezone.now()
-    with use_hub(hub_a):
-        pending(now - dt.timedelta(minutes=30))
-    real = metrics.active_apps
-    monkeypatch.setattr(
-        metrics, "active_apps", lambda scope: real(scope) - {"verifactu"} if scope.key == hub_a.slug else real(scope)
-    )
-
-    assert oldest_age(FiscalBacklog()(now, never())) == 0.0
-
-
-@hub_db
-def test_a_hub_still_being_prepared_is_never_entered(hub_a, hub_b):
-    now = timezone.now()
-    with use_hub(hub_a):
-        pending(now - dt.timedelta(minutes=30))
+    visited(hub_a, fiscal_since=now - 30 * MINUTE)
+    visited(hub_b)
     Hub.objects.filter(pk=hub_a.pk).update(status=Hub.Status.MIGRATING)
 
-    assert oldest_age(FiscalBacklog()(now, never())) == 0.0
-
-
-@hub_db
-def test_within_its_budget_the_hubs_are_read_in_turn_and_each_ones_last_reading_kept(hub_a, hub_b):
-    """A budget of nothing reads one hub per pass: the first pass a, the next b; a's reading counts in both."""
-    now = timezone.now()
-    with use_hub(hub_a):
-        pending(now - dt.timedelta(minutes=20))
-    with use_hub(hub_b):
-        pending(now - dt.timedelta(minutes=50))
-    backlog = FiscalBacklog(budget=0.0)
-
-    assert oldest_age(backlog(now, never())) == pytest.approx(1200.0, abs=1)
-    assert oldest_age(backlog(now, never())) == pytest.approx(3000.0, abs=1)
-    with use_hub(hub_b):
-        Record.objects.update(status=Record.Status.ACCEPTED)
-    # The third pass reads a again: b's last reading (50 min) still counts until b is read again.
-    assert oldest_age(backlog(now, never())) == pytest.approx(3000.0, abs=1)
-    assert oldest_age(backlog(now, never())) == pytest.approx(1200.0, abs=1)
+    assert oldest_age(FiscalBacklog()(now)) == 0.0
 
 
 @hub_db
 def test_a_hub_no_longer_served_is_forgotten(hub_a, hub_b):
     now = timezone.now()
-    with use_hub(hub_b):
-        pending(now - dt.timedelta(minutes=50))
+    visited(hub_a)
+    visited(hub_b, fiscal_since=now - 50 * MINUTE)
     backlog = FiscalBacklog()
-    assert oldest_age(backlog(now, never())) == pytest.approx(3000.0, abs=1)
+    assert oldest_age(backlog(now)) == pytest.approx(3000.0, abs=1)
 
     Hub.objects.filter(pk=hub_b.pk).update(status=Hub.Status.PURGED)
 
-    assert oldest_age(backlog(now, never())) == 0.0
+    assert oldest_age(backlog(now)) == 0.0
 
 
 @hub_db
-def test_a_hub_that_cannot_be_read_keeps_its_last_reading_and_is_logged(hub_a, hub_b, monkeypatch, caplog):
+def test_a_business_without_a_reading_keeps_its_last_one_and_is_named(hub_a, hub_b, caplog):
     now = timezone.now()
-    with use_hub(hub_a):
-        pending(now - dt.timedelta(minutes=20))
+    visited(hub_a, fiscal_since=now - 20 * MINUTE)
+    visited(hub_b)
     backlog = FiscalBacklog()
-    assert oldest_age(backlog(now, never())) == pytest.approx(1200.0, abs=1)
-    real = metrics.active_apps
+    assert oldest_age(backlog(now)) == pytest.approx(1200.0, abs=1)
+    visit_readings.forget(str(hub_a.pk))  # its last visit failed, or its reading ran out
 
-    def broken(scope):
-        if scope.key == hub_a.slug:
-            raise RuntimeError("database gone")
-        return real(scope)
+    with caplog.at_level(logging.WARNING, logger="base.metrics"):
+        assert oldest_age(backlog(now + MINUTE)) == pytest.approx(1260.0, abs=1)
 
-    monkeypatch.setattr(metrics, "active_apps", broken)
-    with caplog.at_level(logging.ERROR, logger="base.metrics"):
-        assert oldest_age(backlog(now, never())) == pytest.approx(1200.0, abs=1)
-
-    logged_once_with_its_trace(
-        caplog, f"worker: the fiscal backlog of the hub {hub_a.slug} could not be read; its last reading stays."
-    )
+    said = f"worker: no reading of the hubs {hub_a.slug} from their visits; their fiscal backlog counts as unread."
+    assert [(entry.levelname, entry.getMessage()) for entry in caplog.records] == [("WARNING", said)]
 
 
 @hub_db
-def test_a_busy_free_hub_never_read_waits_since_its_first_failure_and_pages_once_that_ages(
-    hub_a, hub_b, monkeypatch, caplog
-):
-    """hub#598: a Free hub (one place of its database in this process) whose place is taken, with a
-    production record waiting for 20 minutes, read by a backlog just made (a worker restarted): nothing read yet is no
-    «nothing to send». It waits since the first failure, so the alarm pages once that is older than 5 minutes; read at
-    last, the real reading replaces it. Busy is the plan's limit doing its work: said as a warning, without a trace."""
-    from base.tenancy import limits
-
+def test_a_business_never_read_waits_since_its_first_miss_and_pages_once_that_ages(hub_a, hub_b):
+    """A worker just started on an empty cache: nothing read yet is no «nothing to send». It waits since the first pass
+    that missed it, so the alarm pages once that is older than 5 minutes; read at last, the real reading replaces it."""
     now = timezone.now()
-    with use_hub(hub_a):
-        pending(now - dt.timedelta(minutes=20))
-        place = limits.take(hubs.HUB_A_ALIAS)
-    monkeypatch.setattr(limits, "SLOT_WAIT_SECONDS", 0.05)
+    visited(hub_b)
     backlog = FiscalBacklog()
-    try:
-        with caplog.at_level(logging.WARNING, logger="base.metrics"):
-            first = oldest_age(backlog(now, never()))
-            later = oldest_age(backlog(now + dt.timedelta(minutes=6), never()))
-    finally:
-        place.release()
-    read = oldest_age(backlog(now + dt.timedelta(minutes=7), never()))
 
-    assert first == 0.0
-    assert later == pytest.approx(360.0, abs=1)
+    first = oldest_age(backlog(now))
+    later = oldest_age(backlog(now + 6 * MINUTE))
+    visited(hub_a, fiscal_since=now - 20 * MINUTE)
+    read = oldest_age(backlog(now + 7 * MINUTE))
+
+    assert (first, later) == (0.0, pytest.approx(360.0, abs=1))
     assert read == pytest.approx(1620.0, abs=2)
-    said = f"worker: the hub {hub_a.slug} is busy; its fiscal backlog is read on the next pass."
-    busy = [record for record in caplog.records if record.getMessage() == said]
-    assert [(record.levelname, record.exc_info) for record in busy] == [("WARNING", None), ("WARNING", None)]
 
 
 @hub_db
-def test_a_hub_last_read_with_nothing_to_send_that_cannot_be_read_waits_since_its_first_failure(
-    hub_a, hub_b, monkeypatch
-):
+def test_a_business_last_read_with_nothing_to_send_that_goes_unread_waits_since_its_first_miss(hub_a, hub_b):
     now = timezone.now()
+    visited(hub_a)
+    visited(hub_b)
     backlog = FiscalBacklog()
-    assert oldest_age(backlog(now, never())) == 0.0
-    real = metrics.active_apps
+    assert oldest_age(backlog(now)) == 0.0
+    visit_readings.forget(str(hub_a.pk))
 
-    def broken(scope):
-        if scope.key == hub_a.slug:
-            raise RuntimeError("database gone")
-        return real(scope)
-
-    monkeypatch.setattr(metrics, "active_apps", broken)
-
-    assert oldest_age(backlog(now + dt.timedelta(minutes=1), never())) == 0.0
-    # Still failing 7 minutes later: it waits since the first failure, never since the last one.
-    assert oldest_age(backlog(now + dt.timedelta(minutes=8), never())) == pytest.approx(420.0, abs=1)
+    assert oldest_age(backlog(now + MINUTE)) == 0.0
+    # Still unread 7 minutes later: it waits since the first miss, never since the last one.
+    assert oldest_age(backlog(now + 8 * MINUTE)) == pytest.approx(420.0, abs=1)
 
 
 @hub_db
-def test_each_hubs_connection_is_closed_once_read(hub_a, hub_b):
-    FiscalBacklog()(timezone.now(), never())
+def test_a_cache_that_does_not_answer_leaves_every_business_unread(hub_a, hub_b, monkeypatch, caplog):
+    now = timezone.now()
+    visited(hub_a)
+    visited(hub_b)
+    backlog = FiscalBacklog()
+    assert oldest_age(backlog(now)) == 0.0
+    monkeypatch.setattr(visit_readings, "cache", Down())
 
-    open_aliases = {connection.alias for connection in connections.all(initialized_only=True) if connection.connection}
-    assert not open_aliases & {hubs.HUB_A_ALIAS, hubs.HUB_B_ALIAS}
+    with caplog.at_level(logging.ERROR, logger="base.visit_readings"):
+        assert oldest_age(backlog(now + MINUTE)) == 0.0
+        assert oldest_age(backlog(now + 8 * MINUTE)) == pytest.approx(420.0, abs=1)
 
-
-@hub_db
-def test_a_stop_ends_the_pass_before_the_next_hub(hub_a, hub_b, monkeypatch):
-    stop = threading.Event()
-    stop.set()
-    entered: list[str] = []
-    real = metrics.active_apps
-    monkeypatch.setattr(metrics, "active_apps", lambda scope: entered.append(scope.key) or real(scope))
-
-    FiscalBacklog()(timezone.now(), stop)
-
-    assert entered == []
+    assert [entry.levelname for entry in caplog.records if entry.name == "base.visit_readings"] == ["ERROR"] * 2
 
 
 @hub_db
@@ -312,41 +245,10 @@ def test_a_registry_that_cannot_be_read_leaves_the_measure_out(hub_a, hub_b, mon
     monkeypatch.setattr(provisioning, "hubs_to_serve", broken)
 
     with pytest.raises(RuntimeError):
-        FiscalBacklog()(timezone.now(), never())
+        FiscalBacklog()(timezone.now())
 
 
-def test_every_app_that_keeps_a_fiscal_queue_is_asked_and_the_oldest_answer_wins(monkeypatch):
-    class Queue:
-        def __init__(self, label, since):
-            self.label, self.since = label, since
-
-        def fiscal_pending_since(self):
-            return self.since
-
-    class NoQueue:
-        label = "sale"
-
-    configs = [
-        Queue("verifactu", NOW - dt.timedelta(minutes=3)),
-        NoQueue(),
-        Queue("ticketbai", NOW - dt.timedelta(minutes=9)),
-        Queue("other", None),
-    ]
-    monkeypatch.setattr(metrics, "all_live_app_configs", lambda: configs)
-
-    assert metrics.fiscal_pending_since() == NOW - dt.timedelta(minutes=9)
-    assert metrics.fiscal_pending_since({"verifactu", "sale"}) == NOW - dt.timedelta(minutes=3)
-    assert metrics.fiscal_pending_since({"sale"}) is None
-
-
-# ── The apps stuck turning on (hub#610) ─────────────────────────────────────────────────────────────────────────────
-
-
-def waiting(hub: Hub, app: str, state: str, since: dt.datetime) -> None:
-    """``app`` of ``hub``'s business, in its own database, ``state`` since ``since`` (``changed_at``: when it was asked
-    for while ``creating``; its last failure while ``failed``)."""
-    with use_hub(hub):
-        AppActivation.objects.filter(host=hub.slug, app=app).update(state=state, changed_at=since)
+# ── The apps stuck turning on ───────────────────────────────────────────────────────────────────────────────────────
 
 
 def stuck_count(found: list[Metric]) -> float:
@@ -356,80 +258,53 @@ def stuck_count(found: list[Metric]) -> float:
 
 
 @hub_db
-def test_with_every_app_on_or_off_the_count_is_zero(hub_a, hub_b):
-    now = timezone.now()
-    waiting(hub_a, "website", activation.OFF, now - dt.timedelta(hours=2))
+def test_with_no_app_turning_on_the_count_is_zero(hub_a, hub_b):
+    visited(hub_a)
+    visited(hub_b)
 
-    assert stuck_count(StuckActivations()(now, never())) == 0.0
+    assert stuck_count(StuckActivations()(timezone.now())) == 0.0
 
 
 @hub_db
-def test_an_app_making_its_tables_for_over_10_minutes_or_failed_counts_in_every_business(hub_a, hub_b):
-    """Asked 11 minutes ago and still ``creating``: stuck. Asked 9 minutes ago: still within its time. ``failed``: an
-    error the business already sees, counted at once (each retry moves its ``changed_at``). ``on``: never. Each
-    business is read in its own database and the counts add up."""
+def test_the_apps_stuck_in_every_business_add_up_when_the_pass_publishes(hub_a, hub_b):
+    """``failed``: an error the business already sees, counted at once. ``creating`` for over 10 minutes when the pass
+    publishes: also one that was within its time when its business was visited."""
     now = timezone.now()
-    waiting(hub_a, "website", activation.CREATING, now - dt.timedelta(minutes=11))
-    waiting(hub_a, "printing", activation.CREATING, now - dt.timedelta(minutes=9))
-    waiting(hub_a, "flow", activation.FAILED, now - dt.timedelta(minutes=1))
-    waiting(hub_a, "payment", activation.ON, now - dt.timedelta(hours=1))
-    waiting(hub_b, "website", activation.CREATING, now - dt.timedelta(minutes=30))
+    visited(hub_a, failed_apps=1, creating_since=[now - 9 * MINUTE])
+    visited(hub_b, creating_since=[now - 30 * MINUTE])
+    counted = StuckActivations()
 
-    assert stuck_count(StuckActivations()(now, never())) == 3.0
+    assert stuck_count(counted(now)) == 2.0
+    assert stuck_count(counted(now + 2 * MINUTE)) == 3.0
 
 
 @hub_db
 def test_a_business_that_left_is_never_counted(hub_a, hub_b):
     """A business that left keeps its database while its records still go to the tax authority (``hubs_to_serve``),
     but nobody waits there for an app."""
-    now = timezone.now()
-    waiting(hub_b, "website", activation.FAILED, now - dt.timedelta(hours=3))
+    visited(hub_a)
+    visited(hub_b, failed_apps=1)
     Hub.objects.filter(pk=hub_b.pk).update(status=Hub.Status.CANCELLED)
 
-    assert stuck_count(StuckActivations()(now, never())) == 0.0
+    assert stuck_count(StuckActivations()(timezone.now())) == 0.0
 
 
 @hub_db
-def test_an_app_no_longer_in_the_code_never_counts(hub_a, hub_b):
+def test_a_business_without_a_reading_keeps_its_last_count(hub_a, hub_b):
     now = timezone.now()
-    with use_hub(hub_a):
-        AppActivation.objects.create(host=hub_a.slug, app="gone_app", state=activation.FAILED, chosen=True)
-
-    assert stuck_count(StuckActivations()(now, never())) == 0.0
-
-
-@hub_db
-def test_a_business_that_cannot_be_read_keeps_its_last_count_and_is_logged(hub_a, hub_b, monkeypatch, caplog):
-    now = timezone.now()
-    waiting(hub_a, "website", activation.FAILED, now)
+    visited(hub_a, failed_apps=1)
+    visited(hub_b)
     counted = StuckActivations()
-    assert stuck_count(counted(now, never())) == 1.0
-    real = queries.apps.activations_stuck
+    assert stuck_count(counted(now)) == 1.0
+    visit_readings.forget(str(hub_a.pk))
 
-    def broken(host, at):
-        if host == hub_a.slug:
-            raise RuntimeError("database gone")
-        return real(host, at)
-
-    monkeypatch.setattr(queries.apps, "activations_stuck", broken)
-    with caplog.at_level(logging.ERROR, logger="base.metrics"):
-        assert stuck_count(counted(now, never())) == 1.0
-
-    logged_once_with_its_trace(
-        caplog, f"worker: the count of stuck apps of the hub {hub_a.slug} could not be read; its last reading stays."
-    )
+    assert stuck_count(counted(now)) == 1.0
 
 
 @hub_db
-def test_a_business_never_read_that_cannot_be_read_counts_nothing(hub_a, hub_b, monkeypatch):
-    """Unlike the fiscal backlog, a business that cannot be read is no stuck app: that alarm already pages for it."""
-
-    def broken(host, at):
-        raise RuntimeError("database gone")
-
-    monkeypatch.setattr(queries.apps, "activations_stuck", broken)
-
-    assert stuck_count(StuckActivations()(timezone.now(), never())) == 0.0
+def test_a_business_never_read_counts_nothing(hub_a, hub_b):
+    """Unlike the fiscal backlog, a business without a reading is no stuck app: that alarm already pages for it."""
+    assert stuck_count(StuckActivations()(timezone.now())) == 0.0
 
 
 # ── Publishing ──────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -453,14 +328,14 @@ def denied(operation: str = "PutMetricData") -> ClientError:
     return ClientError({"Error": {"Code": "AccessDenied", "Message": "not authorized"}}, operation)
 
 
-def hubs_measure(now, stop):
+def hubs_measure(now):
     return [
         Metric(HUBS_NAMESPACE, "HubsFailed", 2.0, "Count"),
         Metric(HUBS_NAMESPACE, "HubsRequestedAgeSeconds", 61.5, "Seconds"),
     ]
 
 
-def fiscal_measure(now, stop):
+def fiscal_measure(now):
     return [Metric(FISCAL_NAMESPACE, "OldestPendingAgeSeconds", 30.0, "Seconds")]
 
 
@@ -508,7 +383,7 @@ def test_each_namespace_goes_in_one_call_with_the_environment_dimension(released
             },
         )
 
-        published = Emitter(never(), collectors=[hubs_measure, fiscal_measure], client=client).publish(NOW)
+        published = Emitter(collectors=[hubs_measure, fiscal_measure], client=client).publish(NOW)
 
         stub.assert_no_pending_responses()
     assert published == 3
@@ -518,18 +393,18 @@ def test_the_environment_dimension_is_the_deployments(settings, released):
     settings.ERPLORA_ENVIRONMENT = "pre"
     client = FakeCloudWatch()
 
-    Emitter(never(), collectors=[fiscal_measure], client=client).publish(NOW)
+    Emitter(collectors=[fiscal_measure], client=client).publish(NOW)
 
     assert client.calls[0]["MetricData"][0]["Dimensions"] == [{"Name": "Environment", "Value": "pre"}]
 
 
 def test_a_measure_that_fails_is_logged_and_the_others_are_published(caplog, released):
-    def broken(now, stop):
+    def broken(now):
         raise RuntimeError("control is down")
 
     client = FakeCloudWatch()
     with caplog.at_level(logging.ERROR, logger="base.metrics"):
-        published = Emitter(never(), collectors=[broken, fiscal_measure], client=client).publish(NOW)
+        published = Emitter(collectors=[broken, fiscal_measure], client=client).publish(NOW)
 
     assert published == 1
     assert [call["Namespace"] for call in client.calls] == ["ERPlora/Fiscal"]
@@ -544,7 +419,7 @@ def test_cloudwatch_refusing_a_namespace_is_logged_and_the_next_one_is_still_sen
     client.failures = [failure]
 
     with caplog.at_level(logging.ERROR, logger="base.metrics"):
-        published = Emitter(never(), collectors=[hubs_measure, fiscal_measure], client=client).publish(NOW)
+        published = Emitter(collectors=[hubs_measure, fiscal_measure], client=client).publish(NOW)
 
     assert [call["Namespace"] for call in client.calls] == ["ERPlora/Hubs", "ERPlora/Fiscal"]
     assert published == 1
@@ -553,7 +428,7 @@ def test_cloudwatch_refusing_a_namespace_is_logged_and_the_next_one_is_still_sen
 
 
 def test_the_threads_connections_are_released_after_each_measure(released):
-    Emitter(never(), collectors=[hubs_measure, fiscal_measure], client=FakeCloudWatch()).publish(NOW)
+    Emitter(collectors=[hubs_measure, fiscal_measure], client=FakeCloudWatch()).publish(NOW)
 
     assert released == ["closed", "closed"]
 
@@ -597,7 +472,7 @@ class FakeRunner:
 
 def test_on_a_pass_starts_at_once_then_once_a_minute_of_the_workers_clock(released):
     client = FakeCloudWatch()
-    emitter = Emitter(never(), collectors=[fiscal_measure], client=client)
+    emitter = Emitter(collectors=[fiscal_measure], client=client)
     runner = FakeRunner()
 
     started = [emitter.start_due(NOW + dt.timedelta(seconds=second), runner) for second in (0, 5, 55, 60, 65, 125)]
@@ -613,7 +488,7 @@ def test_on_a_pass_starts_at_once_then_once_a_minute_of_the_workers_clock(releas
 
 
 def test_a_pass_still_running_is_not_started_again_and_the_next_tick_tries(released):
-    emitter = Emitter(never(), collectors=[fiscal_measure], client=FakeCloudWatch())
+    emitter = Emitter(collectors=[fiscal_measure], client=FakeCloudWatch())
     runner = FakeRunner()
     assert emitter.start_due(NOW, runner) is True
 
@@ -625,13 +500,31 @@ def test_a_pass_still_running_is_not_started_again_and_the_next_tick_tries(relea
     assert len(runner.pieces) == 2
 
 
+def test_only_the_worker_that_holds_the_lease_starts_a_pass_and_it_renews_it_on_every_tick(released):
+    asked: list[bool] = []
+    holds = [True, True, True, False, False, True]
+
+    def leads() -> bool:
+        asked.append(holds[len(asked)])
+        return asked[-1]
+
+    emitter = Emitter(collectors=[fiscal_measure], client=FakeCloudWatch(), leads=leads)
+    runner = FakeRunner()
+
+    started = [emitter.start_due(NOW + dt.timedelta(seconds=second), runner) for second in (0, 5, 55, 60, 65, 70)]
+
+    # Asked on every tick, also those of no pass: holding the lease is renewing it. Lost at 60 s, held again at 70.
+    assert len(asked) == 6
+    assert started == [True, False, False, False, False, True]
+
+
 def test_off_no_pass_ever_starts_and_it_is_said_once(settings, caplog, monkeypatch):
     settings.METRICS_ENABLED = False
     monkeypatch.setattr(metrics, "default_collectors", lambda: pytest.fail("no measure is even built while off"))
     runner = FakeRunner()
 
     with caplog.at_level(logging.INFO, logger="base.metrics"):
-        emitter = metrics.emitter(never())
+        emitter = metrics.emitter(lambda: pytest.fail("no lease is even asked for while off"))
         started = [emitter.start_due(NOW + dt.timedelta(minutes=minute), runner) for minute in range(3)]
 
     assert started == [False, False, False]
@@ -639,10 +532,12 @@ def test_off_no_pass_ever_starts_and_it_is_said_once(settings, caplog, monkeypat
     assert caplog.messages == ["worker: CloudWatch metrics are off (METRICS_ENABLED): nothing is published."]
 
 
-def test_on_the_worker_gets_the_default_measures_on_its_stop_request(monkeypatch):
-    stop = threading.Event()
+def test_on_the_worker_gets_the_default_measures_and_its_lease(monkeypatch):
+    def leads() -> bool:
+        return True
+
     monkeypatch.setattr(metrics, "default_collectors", lambda: ["registry", "fiscal"])
 
-    emitter = metrics.emitter(stop)
+    emitter = metrics.emitter(leads)
 
-    assert (emitter.enabled, emitter.collectors, emitter.stop) == (True, ["registry", "fiscal"], stop)
+    assert (emitter.enabled, emitter.collectors, emitter.leads) == (True, ["registry", "fiscal"], leads)

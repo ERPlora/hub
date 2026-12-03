@@ -478,13 +478,15 @@ def test_a_ring_with_other_work_of_the_hub_is_left_to_it(business):
 # ── A ring lost is found by the sweep of the hubs served: every 10 min the active ones, daily all ──────────────────
 
 
-def activation_reads(sent: dict[str, list[str]], hub: Hub) -> int:
+def sweep_reads(sent: dict[str, list[str]], hub: Hub) -> int:
+    """The sweep's reads of ``hub``'s apps to set up: when their next try is (every visit also reads, for the metrics,
+    which apps are turning on, but never that)."""
     return sum(
         1
         for alias, statements in sent.items()
         if hub.id.hex in alias
         for statement in statements
-        if '"base_appactivation"' in statement
+        if '"base_appactivation"."next_attempt_at"' in statement
     )
 
 
@@ -523,11 +525,11 @@ def test_the_sweep_looks_into_a_hub_only_at_its_pace(business, worker_visits, ac
         with hubs.watched() as sent:
             worker_visits.serve(now + dt.timedelta(minutes=1))
             worker_visits.serve(now + again - dt.timedelta(seconds=1))
-        assert activation_reads(sent, a) == 0
+        assert sweep_reads(sent, a) == 0
 
         with hubs.watched() as sent:
             another_worker.serve(now + again)
-        assert activation_reads(sent, a) > 0
+        assert sweep_reads(sent, a) > 0
     finally:
         another_worker.close()
 
