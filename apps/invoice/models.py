@@ -327,22 +327,9 @@ class Invoice(UUIDModel):
     origin = models.CharField(pgettext_lazy("invoice", "origin"), max_length=NUMBER_MAX_LENGTH, blank=True, default="", db_default="")
     sold_by = models.CharField(pgettext_lazy("invoice", "sold by"), max_length=ACTOR_MAX_LENGTH, blank=True, default="", db_default="")
     staff_id = models.UUIDField(pgettext_lazy("invoice", "served by"), null=True, blank=True)
-    source_sale = models.ForeignKey(
-        "sale.Sale",
-        on_delete=models.PROTECT,
-        null=True,
-        blank=True,
-        related_name="+",
-        verbose_name=_("sale"),
-    )
-    source_refund = models.ForeignKey(
-        "sale.Refund",
-        on_delete=models.PROTECT,
-        null=True,
-        blank=True,
-        related_name="+",
-        verbose_name=_("refund"),
-    )
+    # By id, not a foreign key: a document does not depend on Sales' tables.
+    source_sale_id = models.UUIDField(_("sale"), null=True, blank=True, db_index=True)
+    source_refund_id = models.UUIDField(_("refund"), null=True, blank=True, db_index=True)
     rectifies = models.ForeignKey(
         "self",
         on_delete=models.PROTECT,
@@ -398,18 +385,18 @@ class Invoice(UUIDModel):
                 fields=["series", "sequence"], name="invoice_sequence_in_series"
             ),
             models.UniqueConstraint(
-                fields=["source_sale"],
+                fields=["source_sale_id"],
                 condition=Q(source_type="sale"),
                 name="invoice_one_per_sale",
             ),
             models.UniqueConstraint(
-                fields=["source_sale"],
+                fields=["source_sale_id"],
                 condition=Q(source_type="void"),
                 name="invoice_one_per_void",
             ),
             models.UniqueConstraint(
-                fields=["source_refund"],
-                condition=Q(source_refund__isnull=False),
+                fields=["source_refund_id"],
+                condition=Q(source_refund_id__isnull=False),
                 name="invoice_one_per_refund",
             ),
             models.UniqueConstraint(

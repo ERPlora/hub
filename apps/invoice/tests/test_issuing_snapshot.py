@@ -232,8 +232,8 @@ def picked(instance, names):
 
 def source_of(invoice, sales):
     for sale_id, label in sales.items():
-        if Invoice.objects.filter(pk=invoice.pk, source_sale=sale_id).exists():
-            refunded = Invoice.objects.filter(pk=invoice.pk, source_refund__isnull=False).exists()
+        if Invoice.objects.filter(pk=invoice.pk, source_sale_id=sale_id).exists():
+            refunded = Invoice.objects.filter(pk=invoice.pk, source_refund_id__isnull=False).exists()
             return f"refund of {label}" if refunded else label
     return None
 

@@ -60,7 +60,7 @@ def ticket_of_code(ctx: OperationContext, code: str) -> Invoice:
     if found.expired:
         raise OperationError(str(CODE_EXPIRED), code="invoice.code_expired", status=410)
     ticket = Invoice.objects.filter(
-        source_sale=found.sale_id, source_type=Invoice.Source.SALE, invoice_type="F2"
+        source_sale_id=found.sale_id, source_type=Invoice.Source.SALE, invoice_type="F2"
     ).first()
     if ticket is None:
         raise Conflict(str(TICKET_PENDING), code="invoice.ticket_pending")
