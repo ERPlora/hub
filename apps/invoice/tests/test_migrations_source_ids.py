@@ -61,6 +61,13 @@ TO_SALES = {
     "source_sale_id": "FOREIGN KEY (source_sale_id) REFERENCES sale_sale(id) DEFERRABLE INITIALLY DEFERRED",
     "source_refund_id": "FOREIGN KEY (source_refund_id) REFERENCES sale_refund(id) DEFERRABLE INITIALLY DEFERRED",
 }
+KEPT_LINKS = """
+SELECT c.conname, c.confrelid::regclass::text
+FROM pg_constraint c
+WHERE c.conrelid = 'invoice_invoice'::regclass AND c.contype = 'f'
+  AND c.confrelid::regclass::text NOT IN ('sale_sale', 'sale_refund')
+ORDER BY 1
+"""
 ONE_PER_SOURCE = {"sale": "invoice_one_per_sale", "void": "invoice_one_per_void", "refund": "invoice_one_per_refund"}
 
 
@@ -102,6 +109,11 @@ def links() -> dict[str, str]:
     return dict(fetched(LINKS))
 
 
+def kept_links() -> list[tuple]:
+    """The document's foreign keys that are not to Sales' tables: its customer, its series and its other documents."""
+    return fetched(KEPT_LINKS)
+
+
 def another_of_the_same(source_type: str) -> None:
     """A copy of the first document of ``source_type``, with a number and a place in its series of its own."""
     copy = Invoice.objects.filter(source_type=source_type).earliest("issued_at")
@@ -130,8 +142,9 @@ def test_0018_only_drops_the_foreign_keys_to_sales_a_business_holds_and_its_reve
 ):
     issue_every_kind(at, product)
     assert sorted(Invoice.objects.values_list("invoice_type", flat=True)) == ["F1", "F2", "F2", "F3", "R1", "R5"]
-    issued, indexed = rows(), indexes()
+    issued, indexed, kept = rows(), indexes(), kept_links()
     assert links() == {}
+    assert {table for _name, table in kept} == {"customer_customer", "invoice_invoice", "invoice_invoiceseries"}
 
     migrated(BEFORE)
     assert links() == {}
@@ -142,6 +155,7 @@ def test_0018_only_drops_the_foreign_keys_to_sales_a_business_holds_and_its_reve
 
     migrated(AFTER)
     assert links() == {}
+    assert kept_links() == kept
     assert (rows(), indexes()) == (issued, indexed)
     assert_one_document_per_source()
 
