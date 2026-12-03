@@ -479,8 +479,10 @@ QR could not be printed." with its reason.
 Involved: ONLINE_ORDER-F07, ONLINE_ORDER-F09, ONLINE_ORDER-F13, SCHEDULE-F03
 
 ### ONLINE_ORDER-F13 Turn on delivery orders and their delivery zones
-<!-- from WORKBOOK.md sha256:281ede6ad6fd -->
-Status: not done — the switch, the delivery zones and the Order-ahead page are missing
+<!-- from WORKBOOK.md sha256:8e7229949441 -->
+Status: not done — missing in **Settings** are the switch and the delivery zones, with their notice when there is no
+zone, and the renaming to **Order-ahead address** and **Order-ahead page**; the switch and the zones can already be
+changed through the API and with the assistant
 Actor: owner or administrator; the assistant, with the session of who speaks
 Screen: Settings
 Steps:
@@ -498,7 +500,7 @@ Steps:
    sent with.
 In: the app's settings, its delivery zones and the business's hours (Schedules), which says whether its week is
 confirmed.
-Out: the delivery zones and the saved settings, with who and when, and their notices.
+Out: the delivery zones, each change with its notice, and the saved settings, with who and when, and their notice.
 If it fails: nothing is saved and the notice says why. A zone without a name or without postal codes (the field says
 so); a postal code that already belongs to another zone ("Postal code 28001 is already in the Centre zone."); whoever
 cannot change the settings does not see the tab ("You do not have permission" through the API). With **Delivery
@@ -606,7 +608,7 @@ whoever speaks), with the same rules and permissions. A table is named by its id
 and, if it repeats, its zone.
 
 ### What it offers: queries
-<!-- from WORKBOOK.md sha256:d434b2a3bc85 -->
+<!-- from WORKBOOK.md sha256:286512e061d7 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -617,7 +619,8 @@ and, if it repeats, its zone.
 | The orders waiting, from the oldest to the newest, each with its table (or, for pickup, the customer's name and phone and the pickup time), its lines, its total and when it arrived, in pages (up to 100) | see the tables' orders | F05, F10 | `online_order.order.list` |
 | How many orders are waiting (the notice of the notification centre) | see the tables' orders | F05 | `online_order.order.count_pending` |
 | One order by its id, whatever its state, with its table as the floor plan names it ("Deleted table" if it no longer exists) | see the tables' orders | F05 | `online_order.order.get` |
-| The settings: whether orders go in on their own, whether ordering is only within opening hours, whether orders ahead for pickup are taken, the pickup address and whether the Schedules week is confirmed | change the settings | F07, F12 | `online_order.settings.get` |
+| The settings: whether orders go in on their own, whether ordering is only within opening hours, whether orders ahead for pickup are taken, the pickup address, whether delivery orders are taken and whether the Schedules week is confirmed | change the settings | F07, F12, F13 | `online_order.settings.get` |
+| The delivery zones, by name, each with its postal codes, its minimum order and its delivery charge, in pages (up to 100) | change the settings | F13 | `online_order.delivery_zone.list` |
 
 The two of the menu, the one of the orders sent and the sending of the order belong to the table's page: its phone calls them through the Hub's
 public door, with the code in the call's body, and they are not tools of the assistant. Neither are the count of
@@ -625,7 +628,7 @@ orders, which is the notification centre's, nor the read of one order, with whic
 it accepts or rejects; the orders waiting are given by the list.
 
 ### What it offers: actions
-<!-- from WORKBOOK.md sha256:c03e42ccb825 -->
+<!-- from WORKBOOK.md sha256:00a235183b63 -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
@@ -633,13 +636,16 @@ it accepts or rejects; the orders waiting are given by the list.
 | Saves the order of the table of a code: each dish with its modifiers and each set menu with its dishes, at the menu's price; if the table has an open check it goes into it and on to the kitchen, if the business accepts orders automatically it also opens the check, and if not, it waits; outside the opening hours, if the business only lets orders in within them, it saves nothing. Without a code, it saves a pickup order with the name, the phone and the pickup time, which always waits; with orders ahead for pickup off, it saves nothing (409 `online_order.pickup_off`) | anyone with the table's QR or the pickup address, without a session | F04, F05, F07, F09, F12 | `online_order.public.send` |
 | Accepts an order that waits: opens its table's check if it has none, puts its lines in it and sends them to the kitchen; a pickup order, into a new takeaway check with its customer and its pickup time | accept or reject the tables' orders (+ open a table's check and write in it; for a pickup order, write in a check and put the customer on it) | F05, F10 | `online_order.order.accept` |
 | Rejects an order or a pickup order that waits, without touching any table's check | accept or reject the tables' orders | F05, F10 | `online_order.order.reject` |
-| Changes the settings: accept orders automatically, order only within opening hours and take orders ahead for pickup; only what is sent changes | change the settings | F07, F12 | `online_order.settings.update` |
+| Changes the settings: accept orders automatically, order only within opening hours, take orders ahead for pickup and take delivery orders; only what is sent changes | change the settings | F07, F12, F13 | `online_order.settings.update` |
+| Creates a delivery zone with its name, its postal codes (without spaces and in capitals; if another zone already has one, the 409 `online_order.postal_code_taken`, which names it), its minimum order and its delivery charge | change the settings | F13 | `online_order.delivery_zone.create` |
+| Changes a delivery zone: its name, its postal codes (all of them, which replace the ones it had), its minimum order or its delivery charge; only what is sent changes | change the settings | F13 | `online_order.delivery_zone.update` |
+| Deletes a delivery zone: its postal codes are free for another one | change the settings | F13 | `online_order.delivery_zone.delete` |
 
 Regenerating is **high risk** for the assistant: the printed QR stops working and it cannot be undone, so its card
 asks for confirmation before doing it.
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:d911a7c81e36 -->
+<!-- from WORKBOOK.md sha256:72a2d2393c68 -->
 
 | Notice | When | What it carries |
 |---|---|---|
@@ -649,6 +655,9 @@ asks for confirmation before doing it.
 | `online_order.order.rejected` | An order is rejected | The order (`order_id`), the table (`table_id`; empty for a pickup order) and its total (`total`) |
 | `online_order.settings.updated` | The settings are saved | The settings that changed (`fields`) |
 | `online_order.customer.reassigned` | The orders of a card merged into another move to the one that stays | The card that stays (`id`) and the merged one (`absorbed_id`) |
+| `online_order.delivery_zone.created` | A delivery zone is created | The zone (`id`) |
+| `online_order.delivery_zone.updated` | A delivery zone is changed | The zone (`id`) |
+| `online_order.delivery_zone.deleted` | A delivery zone is deleted | The zone (`id`) |
 
 ### What it reacts to
 <!-- from WORKBOOK.md sha256:4252f5413b81 -->

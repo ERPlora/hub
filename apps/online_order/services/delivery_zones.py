@@ -19,7 +19,7 @@ from apps.online_order.schemas import (
     DeliveryZoneRefIn,
 )
 
-POSTAL_CODE_TAKEN = _("The postal code %(postal_code)s is already in the zone %(zone)s.")
+POSTAL_CODE_TAKEN = _("Postal code %(postal_code)s is already in the %(zone)s zone.")
 ZONE_NOT_FOUND = _("This delivery zone does not exist.")
 
 

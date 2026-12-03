@@ -267,7 +267,7 @@ msgid "minimum order"
 msgstr "pedido mínimo"
 
 #: models_delivery.py:16
-msgid "delivery fee"
+msgid "delivery charge"
 msgstr "envío"
 
 #: models_delivery.py:19 models_delivery.py:31
@@ -351,7 +351,7 @@ msgstr "Esto ya no está en la carta: quítalo de tu pedido y vuelve a enviarlo.
 
 #: services/delivery_zones.py:22
 #, python-format
-msgid "The postal code %(postal_code)s is already in the zone %(zone)s."
+msgid "Postal code %(postal_code)s is already in the %(zone)s zone."
 msgstr "El código postal %(postal_code)s ya está en la zona %(zone)s."
 
 #: services/delivery_zones.py:23

@@ -384,7 +384,7 @@ PostalCodes = Annotated[
 ZoneName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
 Amount = Annotated[int, Field(ge=0, le=MAX_AMOUNT, json_schema_extra=MONEY)]
 POSTAL_CODES = "The postal codes it delivers to, as the customer writes them; each one in one zone at most."
-MINIMUM = "What the dishes must add up to, without the delivery fee; 0, no minimum."
+MINIMUM = "What the dishes must add up to, without the delivery charge; 0, no minimum."
 FEE = "What delivering costs; 0, free."
 
 

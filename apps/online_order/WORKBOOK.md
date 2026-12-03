@@ -1,7 +1,7 @@
 # Workbook — Pedidos online (app)
 Prefijo: ONLINE_ORDER
 Alcance MVP: restaurante (no viene en ninguna plantilla; entra en la tienda cuando el cliente pueda pedir)
-Estado de la app: en construcción — hoy, el pedido desde la mesa entero: el código de cada mesa, su regeneración, la hoja de QR, la carta que abre el QR de cada mesa, el pedido que el cliente envía desde ella, aceptarlo o rechazarlo en el local, que el cliente vea en su página si se ha aceptado, el origen «Pedido online» de la cuenta que abre y los ajustes (aceptar los pedidos automáticamente y pedir solo dentro del horario); y encargar para recoger: el negocio enciende los encargos y comparte su dirección con su QR, el cliente envía su encargo desde ella, el local lo acepta hacia una cuenta de Ventas para llevar o lo rechaza, y el cliente ve en su página cómo queda. Falta encargar a domicilio, con sus flujos ya escritos (ONLINE_ORDER-F13 a ONLINE_ORDER-F17)
+Estado de la app: en construcción — hoy, el pedido desde la mesa entero: el código de cada mesa, su regeneración, la hoja de QR, la carta que abre el QR de cada mesa, el pedido que el cliente envía desde ella, aceptarlo o rechazarlo en el local, que el cliente vea en su página si se ha aceptado, el origen «Pedido online» de la cuenta que abre y los ajustes (aceptar los pedidos automáticamente y pedir solo dentro del horario); y encargar para recoger: el negocio enciende los encargos y comparte su dirección con su QR, el cliente envía su encargo desde ella, el local lo acepta hacia una cuenta de Ventas para llevar o lo rechaza, y el cliente ve en su página cómo queda. De encargar a domicilio, con sus flujos ya escritos (ONLINE_ORDER-F13 a ONLINE_ORDER-F17), el negocio ya enciende los encargos y crea, cambia y borra sus zonas de reparto por la API y con el asistente; faltan su pantalla en Ajustes y el encargo del cliente
 
 > Manual de usuario y especificación de la app `online_order`. Se escribe **antes** que el código: no se
 > programa nada que no esté aquí, y cada flujo pasa a `hecho` cuando sus tests están en verde (servidor y
@@ -444,7 +444,9 @@ el QR.» con su motivo.
 Implicados: ONLINE_ORDER-F07, ONLINE_ORDER-F09, ONLINE_ORDER-F13, SCHEDULE-F03
 
 ### ONLINE_ORDER-F13 Encender los encargos a domicilio y sus zonas de reparto
-Estado: no hecho — faltan el interruptor, las zonas de reparto y la Página para encargar
+Estado: no hecho — faltan en **Ajustes** el interruptor y las zonas de reparto, con su aviso sin zonas, y el cambio de
+nombre a **Dirección para encargar** y **Página para encargar**; el interruptor y las zonas ya se cambian por la API y con
+el asistente
 Actor: propietario o administrador; el asistente, con la sesión de quien habla
 Pantalla: Ajustes
 Pasos:
@@ -462,7 +464,7 @@ Pasos:
    enviaron.
 Entra: los ajustes de la app, sus zonas de reparto y el horario del negocio (Horarios), que dice si su semana está
 confirmada.
-Sale: las zonas de reparto y los ajustes guardados, con quién y cuándo, y sus avisos.
+Sale: las zonas de reparto, cada cambio con su aviso, y los ajustes guardados, con quién y cuándo, y su aviso.
 Si falla: no se guarda nada y el aviso dice el motivo. Una zona sin nombre o sin códigos postales (lo dice el campo); un
 código postal que ya es de otra zona («El código postal 28001 ya está en la zona Centro.»); quien no puede cambiar los
 ajustes no ve la pestaña («No tienes permiso» por la API). Con **Encargos a domicilio** encendido y sin ninguna zona, un
@@ -576,7 +578,8 @@ zona.
 | Los pedidos que esperan, del más antiguo al más nuevo, cada uno con su mesa (o, si es para recoger, el nombre y el teléfono del cliente y la hora de recogida), sus líneas, su total y cuándo llegó, en páginas (hasta 100) | ver los pedidos de las mesas | F05, F10 | `online_order.order.list` |
 | Cuántos pedidos esperan (el aviso del centro de avisos) | ver los pedidos de las mesas | F05 | `online_order.order.count_pending` |
 | Un pedido por su id, esté como esté, con su mesa como la nombra el plano de sala («Mesa borrada» si ya no existe) | ver los pedidos de las mesas | F05 | `online_order.order.get` |
-| Los ajustes: si los pedidos entran solos, si solo se pide dentro del horario, si se aceptan encargos para recoger, la dirección para recoger y si la semana de Horarios está confirmada | cambiar los ajustes | F07, F12 | `online_order.settings.get` |
+| Los ajustes: si los pedidos entran solos, si solo se pide dentro del horario, si se aceptan encargos para recoger, la dirección para recoger, si se aceptan encargos a domicilio y si la semana de Horarios está confirmada | cambiar los ajustes | F07, F12, F13 | `online_order.settings.get` |
+| Las zonas de reparto, por su nombre, cada una con sus códigos postales, su pedido mínimo y su envío, en páginas (hasta 100) | cambiar los ajustes | F13 | `online_order.delivery_zone.list` |
 
 Las dos de la carta, la de los pedidos enviados y el envío del pedido son de la página de la mesa: las llama su móvil por la puerta pública del Hub,
 con el código en el cuerpo de la llamada, y no son herramientas del asistente. Tampoco lo son la cuenta de pedidos, que
@@ -591,7 +594,10 @@ rechaza; los pedidos que esperan los da la lista.
 | Guarda el pedido de la mesa de un código: cada plato con sus suplementos y cada menú con sus platos, al precio de la carta; si la mesa tiene la cuenta abierta entra en ella y va a cocina, si el negocio acepta los pedidos automáticamente también abre la cuenta, y si no, espera; fuera del horario, si el negocio solo deja pedir dentro de él, no guarda nada. Sin código, guarda un encargo para recoger con el nombre, el teléfono y la hora de recogida, que siempre espera; con los encargos para recoger apagados, no guarda nada (409 `online_order.pickup_off`) | cualquiera con el QR de la mesa o la dirección para recoger, sin sesión | F04, F05, F07, F09, F12 | `online_order.public.send` |
 | Acepta un pedido que espera: abre la cuenta de su mesa si no la tiene, le pone sus líneas y las manda a cocina; un encargo para recoger, en una cuenta para llevar nueva con su cliente y su hora de recogida | aceptar o rechazar los pedidos de las mesas (+ abrir la cuenta de una mesa y apuntar en ella; en un encargo, apuntar en una cuenta y poner el cliente en ella) | F05, F10 | `online_order.order.accept` |
 | Rechaza un pedido o un encargo que espera, sin tocar la cuenta de ninguna mesa | aceptar o rechazar los pedidos de las mesas | F05, F10 | `online_order.order.reject` |
-| Cambia los ajustes: aceptar los pedidos automáticamente, pedir solo dentro del horario y aceptar encargos para recoger; solo cambia lo que se manda | cambiar los ajustes | F07, F12 | `online_order.settings.update` |
+| Cambia los ajustes: aceptar los pedidos automáticamente, pedir solo dentro del horario, aceptar encargos para recoger y aceptar encargos a domicilio; solo cambia lo que se manda | cambiar los ajustes | F07, F12, F13 | `online_order.settings.update` |
+| Crea una zona de reparto con su nombre, sus códigos postales (sin espacios y en mayúsculas; si otra zona ya tiene uno, el 409 `online_order.postal_code_taken`, que la nombra), su pedido mínimo y su envío | cambiar los ajustes | F13 | `online_order.delivery_zone.create` |
+| Cambia una zona de reparto: su nombre, sus códigos postales (todos, que sustituyen a los que tenía), su pedido mínimo o su envío; solo cambia lo que se manda | cambiar los ajustes | F13 | `online_order.delivery_zone.update` |
+| Elimina una zona de reparto: sus códigos postales quedan libres para otra | cambiar los ajustes | F13 | `online_order.delivery_zone.delete` |
 
 Regenerar es de **riesgo alto** para el asistente: el QR impreso deja de valer y no se puede volver atrás, así que su
 tarjeta pide la confirmación antes de hacerlo.
@@ -606,6 +612,9 @@ tarjeta pide la confirmación antes de hacerlo.
 | `online_order.order.rejected` | Se rechaza un pedido | El pedido (`order_id`), la mesa (`table_id`; vacía en un encargo) y su total (`total`) |
 | `online_order.settings.updated` | Se guardan los ajustes | Los ajustes que cambiaron (`fields`) |
 | `online_order.customer.reassigned` | Los pedidos de una ficha unida a otra pasan a la que queda | La ficha que queda (`id`) y la unida (`absorbed_id`) |
+| `online_order.delivery_zone.created` | Se crea una zona de reparto | La zona (`id`) |
+| `online_order.delivery_zone.updated` | Se cambia una zona de reparto | La zona (`id`) |
+| `online_order.delivery_zone.deleted` | Se elimina una zona de reparto | La zona (`id`) |
 
 ### A qué reacciona
 
@@ -691,7 +700,7 @@ más.
   sobre el mismo pedido, uno lo decide y el otro recibe el 409 `online_order.order_decided`; y dos pedidos de una mesa
   sin cuenta aceptados a la vez, o uno aceptado mientras llega otro, abren una sola cuenta.
 - Los ajustes son una fila (`Settings`, UUIDv7, a lo sumo una, como los de Mesas): sin guardar, valen los de fábrica,
-  los tres apagados (`auto_accept`, `only_when_open` y `pickup_orders`). `online_order.settings.update` solo cambia lo que se manda, bloquea la fila y deja su aviso
+  los cuatro apagados (`auto_accept`, `only_when_open`, `pickup_orders` y `delivery_orders`). `online_order.settings.update` solo cambia lo que se manda, bloquea la fila y deja su aviso
   `online_order.settings.updated` con los campos que cambiaron. `online_order.settings.get` añade si la semana de
   Horarios está confirmada (`schedule.week.get`), y se vuelve a leer en vivo con sus avisos y con los de la semana y los
   ajustes de Horarios.
@@ -739,14 +748,21 @@ más.
   del negocio, la de `base.qr.public_url`), que no lleva código y no cambia. Su QR se dibuja en el navegador, como los de
   las mesas (`useQrImages`), y se imprime en la misma tarjeta de la hoja de las mesas (`QrSheet` con `printPaper`); la
   dirección se copia con `CopyField` de `@erplora/ui`, como la de Página web.
-- **Encargar a domicilio** (ONLINE_ORDER-F13 a ONLINE_ORDER-F17, sin hacer) reutiliza el camino de recoger. El pedido
+- **Las zonas de reparto** (ONLINE_ORDER-F13) son un modelo propio (`models_delivery.py`): `DeliveryZone` (UUIDv7: el
+  nombre, el pedido mínimo `minimum_order` y el envío `delivery_fee`, en céntimos) y `DeliveryPostalCode`, una fila por
+  código postal de la zona, guardado sin espacios y en mayúsculas (`PostalCode` de `schemas.py`, hasta 10 caracteres) y
+  único: un código postal está en una sola zona también con dos guardados a la vez, porque lo comprueba la restricción
+  única de Postgres, y el 409 `online_order.postal_code_taken` nombra la zona que lo tiene. Las gestionan
+  `online_order.delivery_zone.list` (`queries/delivery_zones.py`), `.create`, `.update` y `.delete`
+  (`services/delivery_zones.py`) con `online_order.manage_settings`, con sus avisos (`online_order.delivery_zone.created`,
+  `.updated` y `.deleted`, con el id de la zona), y la lista se vuelve a leer en vivo con ellos. Cambiar los códigos
+  postales de una zona los sustituye todos. `Settings` gana `delivery_orders`, apagado de fábrica.
+- **Encargar a domicilio** (ONLINE_ORDER-F14 a ONLINE_ORDER-F17, sin hacer) reutiliza el camino de recoger. El pedido
   gana el canal `delivery` (el tipo de pedido de Cocina), la dirección (`address`) y el código postal (`postal_code`),
   copiados al pedido porque cada encargo puede ir a un sitio distinto, y el envío que vio el cliente (`delivery_fee`,
   en céntimos, fijado al enviar); la hora de entrega es `pickup_at`, y la restricción del canal exige en `delivery` la
-  ficha, la hora, la dirección y el código postal. Las zonas son un modelo propio (`DeliveryZone`, UUIDv7: nombre,
-  códigos postales normalizados, mínimo y envío en céntimos), con cada código postal en una sola zona, que gestionan
-  `online_order.delivery_zone.list`, `.create`, `.update` y `.delete` con `online_order.manage_settings`; `Settings`
-  gana `delivery_orders`, apagado de fábrica. `online_order.public.menu` dice qué ofrece la dirección para encargar
+  ficha, la hora, la dirección y el código postal, que se busca en las zonas escrito como ellas lo guardan (`PostalCode`).
+  `online_order.public.menu` dice qué ofrece la dirección para encargar
   (recoger, domicilio o los dos), y `online_order.public.send` sin código y con `channel = delivery` comprueba, además de
   lo de recoger, el interruptor (409 `online_order.delivery_off`), la zona del código postal (409
   `online_order.no_delivery_zone`) y el mínimo sobre las líneas a precio de la carta (409
@@ -788,7 +804,9 @@ más.
 
 ## Lo que queda fuera
 
-- **Encargar a domicilio** está escrito (ONLINE_ORDER-F13 a ONLINE_ORDER-F17) y aún sin hacer.
+- De **encargar a domicilio**, escrito en ONLINE_ORDER-F13 a ONLINE_ORDER-F17, faltan la pantalla de Ajustes con el
+  interruptor y las zonas de reparto y el encargo del cliente: hoy el interruptor y las zonas se cambian por la API y con
+  el asistente.
 - A domicilio, para cuando un negocio lo pida: zonas por distancia o dibujadas en un mapa (piden un servicio de mapas
   que convierta cada dirección en coordenadas), el envío gratis a partir de un importe (hoy, una zona con envío 0),
   «lo antes posible» con la hora que pone el local al aceptar, el estado «En camino» y seguir al repartidor, avisar al

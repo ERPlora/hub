@@ -13,7 +13,7 @@ class DeliveryZone(UUIDModel):
     name = models.CharField(_("name"), max_length=100)
     # In the currency's minor unit: 0 is no minimum, and free delivery.
     minimum_order = models.PositiveIntegerField(_("minimum order"), default=0)
-    delivery_fee = models.PositiveIntegerField(_("delivery fee"), default=0)
+    delivery_fee = models.PositiveIntegerField(_("delivery charge"), default=0)
 
     class Meta:
         verbose_name = _("delivery zone")

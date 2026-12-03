@@ -87,7 +87,7 @@ def test_a_postal_code_of_another_zone_is_refused_naming_both_and_nothing_is_sav
     with pytest.raises(Conflict) as refused:
         create({"name": "North", "postal_codes": ["28029", "28001"]})
     assert refused.value.code == "online_order.postal_code_taken"
-    assert str(refused.value) == "The postal code 28001 is already in the zone Centre."
+    assert str(refused.value) == "Postal code 28001 is already in the Centre zone."
     assert refused.value.fields == {"postal_codes": str(refused.value)}
     assert (list(DeliveryZone.objects.values_list("name", flat=True)), codes()) == (["Centre"], {"28001": "Centre"})
     assert events() == []
@@ -120,7 +120,7 @@ def test_a_change_cannot_take_another_zone_s_postal_code():
     north = make_delivery_zone("North", "28029")
     with pytest.raises(Conflict) as refused:
         update({"id": str(north.id), "postal_codes": ["28029", "28001"]})
-    assert str(refused.value) == "The postal code 28001 is already in the zone Centre."
+    assert str(refused.value) == "Postal code 28001 is already in the Centre zone."
     assert codes() == {"28001": "Centre", "28029": "North"}
 
 

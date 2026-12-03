@@ -18,7 +18,7 @@ class Migration(migrations.Migration):
                 ('id', models.UUIDField(default=uuid.uuid7, editable=False, primary_key=True, serialize=False)),
                 ('name', models.CharField(max_length=100, verbose_name='name')),
                 ('minimum_order', models.PositiveIntegerField(default=0, verbose_name='minimum order')),
-                ('delivery_fee', models.PositiveIntegerField(default=0, verbose_name='delivery fee')),
+                ('delivery_fee', models.PositiveIntegerField(default=0, verbose_name='delivery charge')),
             ],
             options={
                 'verbose_name': 'delivery zone',
