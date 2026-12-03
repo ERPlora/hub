@@ -43,7 +43,6 @@ const { mayLeave } = useSheetLeave(() => !issue.issued.value && draft.dirty.valu
     :title="$t('invoice.create.title')"
     back-href="/invoice/invoices"
     :before-back="mayLeave"
-    class="sheet-page"
   >
     <template #actions>
       <ion-button
