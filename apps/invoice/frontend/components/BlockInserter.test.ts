@@ -1,23 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { defineComponent, h, watch } from 'vue';
+import { defineComponent, h } from 'vue';
 
 import { click, flush, mountInvoice } from '../__tests__/mount-invoice';
+import { overlayStub } from '../__tests__/sheet';
 import BlockInserter from './BlockInserter.vue';
 
-const Overlay = defineComponent({
-  name: 'IonPopover',
-  props: { isOpen: Boolean, event: { type: null, default: undefined } },
-  emits: ['didDismiss'],
-  setup(props, { emit }) {
-    watch(() => props.isOpen, (now) => !now && emit('didDismiss'));
-  },
-  template: '<div v-if="isOpen"><slot /></div>',
-});
 
 async function setup(footnote: boolean) {
   const inserted: string[] = [];
   const Host = defineComponent(() => () => h(BlockInserter, { testid: 'insert-2', footnote, onInsert: (kind: string) => inserted.push(kind) }));
-  const m = await mountInvoice(Host, { stubs: { IonPopover: Overlay } });
+  const m = await mountInvoice(Host, { stubs: { IonPopover: overlayStub('IonPopover') } });
   return { ...m, inserted };
 }
 

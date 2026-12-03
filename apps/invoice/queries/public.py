@@ -1,14 +1,13 @@
 """The ticket's public page (INVOICE-F04): what the ticket's code opens, read by whoever holds the code, without a
 session (``invoice.public``, the page ``/p/<slug>/invoice/<code>`` of base's public door).
 
-The code is Sales' (``apps.sale.queries.receipt_codes``). Every code that opens nothing counts against the caller's
-connection, and past ten within an hour the connection waits for the hour's end whatever it sends. What the page shows
-of the full invoice is Invoicing's own ``invoice.invoice.get`` and VeriFactu's QR, asked by name with only what the
-page needs."""
+The code is Sales': asked by name (``sale.receipt_code.resolve``), it says which of its sales a code opens and whether
+the code expired. Every code that opens nothing counts against the caller's connection, and past ten within an hour the
+connection waits for the hour's end whatever it sends. What the page shows of the full invoice is Invoicing's own
+``invoice.invoice.get`` and VeriFactu's QR, asked by name with only what the page needs."""
 
 from dataclasses import replace
 
-from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import AppInactive, Conflict, NotFound, OperationError
@@ -16,7 +15,6 @@ from live.operations import INTERNAL, UnknownOperation, get, operation
 
 from apps.invoice.models import Invoice
 from apps.invoice.schemas.public import PublicCodeIn, PublicTicketOut
-from apps.sale.queries.receipt_codes import expired, sale_of_code
 from base.throttle import AttemptLimit, RateLimited, client_key
 
 PUBLIC = "invoice.public"
@@ -26,6 +24,7 @@ PUBLIC_ACTOR = "ticket code"
 DELEGATED = frozenset({"invoice.add_invoice", "invoice.view_invoice", "verifactu.add_record", "verifactu.view_record"})
 CODE_ATTEMPTS = AttemptLimit("invoice-code", attempts=10, window=3600)
 FISCAL_RECORD = "verifactu.record.by_invoice"
+RESOLVE_CODE = "sale.receipt_code.resolve"
 
 CODE_NOT_FOUND = _("This code opens no ticket. Check it or ask for the invoice at the business.")
 CODE_EXPIRED = _("This code has expired: ask for the invoice at the business.")
@@ -41,20 +40,27 @@ def _caller(ctx: OperationContext) -> tuple[str, str]:
     return ctx.scope.key, who
 
 
+def _resolved(ctx: OperationContext, code: str):
+    """Sales' answer for ``code``: the sale it opens, if any, and whether it expired; run as the platform."""
+    resolve = get(RESOLVE_CODE)
+    as_platform = replace(ctx, permissions=ctx.permissions | {resolve.permission})
+    return resolve(as_platform, resolve.input.model_validate({"code": code}))
+
+
 def ticket_of_code(ctx: OperationContext, code: str) -> Invoice:
     """The ticket (F2) of the sale whose code is ``code``: 429 while the caller waits, 404 for a code that opens
     nothing (counted), 410 once it expired, 409 while the sale's ticket is still to be issued."""
     caller = _caller(ctx)
     if CODE_ATTEMPTS.wait(*caller):
         raise RateLimited()
-    sale = sale_of_code(code)
-    if sale is None:
+    found = _resolved(ctx, code)
+    if found.sale_id is None:
         CODE_ATTEMPTS.failed(*caller)
         raise NotFound(str(CODE_NOT_FOUND), code="invoice.code_not_found")
-    if expired(sale, timezone.now()):
+    if found.expired:
         raise OperationError(str(CODE_EXPIRED), code="invoice.code_expired", status=410)
     ticket = Invoice.objects.filter(
-        source_sale=sale, source_type=Invoice.Source.SALE, invoice_type="F2"
+        source_sale=found.sale_id, source_type=Invoice.Source.SALE, invoice_type="F2"
     ).first()
     if ticket is None:
         raise Conflict(str(TICKET_PENDING), code="invoice.ticket_pending")

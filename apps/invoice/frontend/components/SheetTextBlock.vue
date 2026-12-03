@@ -5,6 +5,7 @@
 import { nextTick, onMounted, shallowRef, watch } from 'vue';
 
 import type { FreeSheetBlock } from '../lib/sheetBlocks';
+import './sheet-pieces.css';
 
 const props = withDefaults(
   defineProps<{
@@ -100,78 +101,3 @@ watch(
     </template>
   </section>
 </template>
-
-<style scoped>
-.sheet-text {
-  display: grid;
-  gap: 4px;
-}
-.sheet-text__break {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 calc(-1 * var(--sheet-pad, 0px)) 18px;
-  color: var(--sheet-ink-2);
-  font-size: 11px;
-}
-.sheet-text__break::before,
-.sheet-text__break::after {
-  content: '';
-  flex: 1;
-  border-top: 1px dashed #b9c2cc;
-}
-.sheet-text__title {
-  margin: 0;
-  color: var(--sheet-accent);
-  font-size: 14px;
-  font-weight: 700;
-}
-.sheet-text--annex .sheet-text__title {
-  color: var(--sheet-ink);
-  font-size: 20px;
-  font-weight: 600;
-}
-.sheet-text__body {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.5;
-}
-.sheet-text__body--read {
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-}
-.sheet-text__field {
-  width: 100%;
-  min-height: 32px;
-  padding: 4px 6px;
-  margin: 0 -6px;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  background: transparent;
-  color: inherit;
-  font-family: inherit;
-  resize: none;
-  overflow: hidden;
-}
-.sheet-text__title.sheet-text__field {
-  color: var(--sheet-accent);
-}
-.sheet-text--annex .sheet-text__title.sheet-text__field {
-  color: var(--sheet-ink);
-}
-.sheet-text__field:hover {
-  border-color: #c9d2dc;
-}
-.sheet-text__field:focus {
-  border-color: #0e78ad;
-  outline: none;
-}
-.sheet-text__field[aria-invalid='true'] {
-  border-color: var(--ep-danger-text, #b42f3f);
-}
-.sheet-text__field::placeholder {
-  color: #6b7480;
-  font-style: italic;
-  font-weight: 400;
-}
-</style>

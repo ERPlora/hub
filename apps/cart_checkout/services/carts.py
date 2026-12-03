@@ -14,7 +14,7 @@ from live.outbox import record_event
 
 from apps.cart_checkout import events
 from apps.cart_checkout.models import ACTOR_MAX_LENGTH, Cart, CartItem
-from apps.cart_checkout.queries.reads import business_currency, find_cart, state_of
+from apps.cart_checkout.queries.reads import business_currency, expiring_carts, find_cart, state_of
 from apps.cart_checkout.queries.rows import cart_row
 from apps.cart_checkout.schemas.carts import AbandonIn, CartIn, CartOut, CartRefIn, CleanupIn, CleanupOut
 from base.queries.people import actor_name
@@ -241,18 +241,18 @@ def clear_cart(ctx: OperationContext, data: CartRefIn) -> dict:
             ),
         },
         "description": "Mark as expired every active shopping cart whose expiry has passed, and say how many. A "
-        "scheduled task runs it every quarter of an hour.",
+        "scheduled task runs it at the first quarter of an hour after a cart's expiry "
+        "(cart_checkout.cart.next_expiry).",
         "risk": "normal",
     },
 )
 def cleanup_expired(ctx: OperationContext, data: CleanupIn) -> dict:
     now = timezone.now()
-    expired = Cart.objects.filter(
-        deleted_at__isnull=True,
-        status=Cart.Status.ACTIVE,
-        expires_at__isnull=False,
-        expires_at__lte=now,
-    ).update(status=Cart.Status.EXPIRED, updated_by=_actor(ctx), updated_at=now)
+    expired = (
+        expiring_carts()
+        .filter(expires_at__lte=now)
+        .update(status=Cart.Status.EXPIRED, updated_by=_actor(ctx), updated_at=now)
+    )
     if expired:
         record_event(ctx, events.CART_EXPIRED, {"count": expired})
     return {"expired": expired}

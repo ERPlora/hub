@@ -7,6 +7,7 @@ import { useLocale, useT } from '../composables/useT';
 import { formatMoney, type Money } from '../lib/format';
 import { taxRows } from '../lib/invoice';
 import type { RateFigures } from '../lib/sheetFigures';
+import './quote-sheet.css';
 
 const props = defineProps<{
   totals: { base: number; tax: number; total: number; rates: readonly RateFigures[] };
@@ -71,33 +72,3 @@ const rows = computed(() =>
     </tbody>
   </table>
 </template>
-
-<style scoped>
-.sheet-totals {
-  width: min(52%, 320px);
-  margin: 8px 0 0 auto;
-  border-collapse: collapse;
-  font-size: 13px;
-}
-.sheet-totals td {
-  padding: 3px 8px;
-}
-.sheet-totals__n {
-  text-align: right;
-  white-space: nowrap;
-}
-.sheet-totals__muted {
-  color: var(--sheet-ink-2);
-}
-.sheet-totals__total td {
-  padding-top: 7px;
-  border-top: 2px solid var(--sheet-accent);
-  font-size: 16px;
-  font-weight: 750;
-}
-@container sheet (max-width: 560px) {
-  .sheet-totals {
-    width: 100%;
-  }
-}
-</style>

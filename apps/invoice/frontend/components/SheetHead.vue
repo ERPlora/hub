@@ -6,6 +6,7 @@ import { DateField } from '@erplora/ui/components';
 
 import { useLocale } from '../composables/useT';
 import { formatDate } from '../lib/format';
+import './quote-sheet.css';
 
 withDefaults(
   defineProps<{
@@ -87,56 +88,3 @@ const locale = useLocale();
     </div>
   </header>
 </template>
-
-<style scoped>
-.sheet-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 20px;
-  padding-bottom: 10px;
-  border-bottom: 2px solid var(--sheet-accent);
-}
-.sheet-head__brand {
-  margin: 0;
-  color: var(--sheet-accent);
-  font-size: 25px;
-  font-weight: 750;
-  line-height: 1.15;
-}
-.sheet-head__doc {
-  text-align: right;
-}
-.sheet-head__title {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 600;
-}
-.sheet-head__meta {
-  display: grid;
-  grid-template-columns: auto auto;
-  align-items: center;
-  justify-content: end;
-  gap: 1px 10px;
-  margin: 4px 0 0;
-}
-.sheet-head__meta dt {
-  color: var(--sheet-ink-2);
-}
-.sheet-head__meta dd {
-  margin: 0;
-  min-width: 0;
-}
-@container sheet (max-width: 560px) {
-  .sheet-head {
-    flex-direction: column;
-  }
-  .sheet-head__doc {
-    align-self: stretch;
-    text-align: left;
-  }
-  .sheet-head__meta {
-    justify-content: start;
-  }
-}
-</style>

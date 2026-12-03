@@ -5,6 +5,7 @@
 import { shallowRef } from 'vue';
 
 import CustomerSearch, { type CustomerSnapshot } from '../../../customer/frontend/components/CustomerSearch.vue';
+import './quote-sheet.css';
 
 withDefaults(
   defineProps<{
@@ -98,39 +99,3 @@ const choosing = shallowRef(false);
     </div>
   </div>
 </template>
-
-<style scoped>
-.sheet-parties {
-  display: flex;
-  gap: 28px;
-}
-.sheet-party {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-.sheet-party strong {
-  font-size: 14px;
-}
-.sheet-party__pick {
-  display: grid;
-  gap: 6px;
-  justify-items: start;
-}
-.sheet-party__name {
-  width: 100%;
-  font-weight: 650;
-}
-.sheet-party__details {
-  display: flex;
-  flex-direction: column;
-}
-@container sheet (max-width: 560px) {
-  .sheet-parties {
-    flex-direction: column;
-    gap: 16px;
-  }
-}
-</style>

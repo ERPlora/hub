@@ -83,14 +83,16 @@ class ReservationConfig(LiveAppConfig):
             "reservation.view_settings",
         ],
     }
-    # RESERVATION-F13: the pending reservations nobody confirmed are released a few minutes after their
-    # time, every quarter of an hour, by the worker on every hub as the system (cron in UTC).
+    # RESERVATION-F13: the pending reservations nobody confirmed are released a few minutes after their time, by the
+    # worker on every hub as the system, at the first quarter of an hour (cron in UTC) after a window ends, as its
+    # pending says, and never while no reservation is pending.
     scheduled_tasks = [
         {
             "name": "release_unconfirmed_reservations",
             "operation": "reservation.reservation.release_unconfirmed",
             "cron": "*/15 * * * *",
             "catch_up": "collapse",
+            "pending": "reservation.reservation.next_release",
         }
     ]
     # Positional (id, label, icon, path): scripts/app-icons.mjs reads every line starting with `icon =`

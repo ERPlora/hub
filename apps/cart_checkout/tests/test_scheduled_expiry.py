@@ -1,8 +1,8 @@
 """CART_CHECKOUT-F07 as the worker runs it: ``cart_checkout.cart.cleanup_expired`` through ``base.scheduler``
-every quarter of an hour, as the system in the scope of the hub the worker is running.
+at a quarter of an hour, as the system in the scope of the hub the worker is running.
 An active cart past its expiry is stored as expired with one event that says how many; a cart without an
-expiry, one not yet due, one that is not active or one deleted stays as it was; the next quarter, with
-nothing new, expires nothing and says nothing.
+expiry, one not yet due, one that is not active or one deleted stays as it was; the task's next run is then the
+first quarter after the next expiry, so the quarters before it run nothing.
 """
 
 import datetime as dt
@@ -13,6 +13,7 @@ from live.models import OutboxEvent
 from apps.cart_checkout import events
 from apps.cart_checkout.models import Cart
 from base import scheduler
+from base.models.scheduler import TaskSchedule
 
 from .conftest import HUB_DB, NOW, A, make_cart
 
@@ -43,7 +44,7 @@ def status(cart) -> str:
     return Cart.objects.get(pk=cart.pk).status
 
 
-def test_the_worker_expires_the_overdue_carts_every_quarter_of_an_hour(worker):
+def test_the_worker_expires_the_overdue_carts_at_their_quarter_of_an_hour(worker):
     overdue = make_cart("sess_overdue", expires_at=NOW + dt.timedelta(minutes=5))
     also_overdue = make_cart("sess_also", expires_at=NOW - dt.timedelta(days=1))
     not_yet = make_cart("sess_not_yet", expires_at=NOW + dt.timedelta(hours=2))
@@ -63,8 +64,10 @@ def test_the_worker_expires_the_overdue_carts_every_quarter_of_an_hour(worker):
     assert status(abandoned) == Cart.Status.ABANDONED
     assert expired_events() == [{"count": 2}]
 
-    # The next quarter runs again and, with nothing new, says nothing.
+    # Its next run is the quarter of the next expiry, ``not_yet``'s: the quarters before it run nothing.
+    schedule = TaskSchedule.objects.get(app_label="cart_checkout", name="expire_overdue_carts")
+    assert schedule.next_run == NOW + dt.timedelta(hours=2)
     later = DUE + dt.timedelta(minutes=15)
     worker.at(later)
-    assert scheduler.run_due(later) == [TASK]
+    assert scheduler.run_due(later) == []
     assert len(expired_events()) == 1

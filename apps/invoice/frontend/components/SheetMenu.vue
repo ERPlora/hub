@@ -17,6 +17,7 @@ import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonItem, IonLabel, IonList, IonModal, IonPopover } from '@ionic/vue';
 
 import { usePhone } from '../../../../base/frontend/lib/phone';
+import './sheet-pieces.css';
 
 defineProps<{
   title: string;
@@ -100,28 +101,3 @@ function dismissed(): void {
     </ion-button>
   </component>
 </template>
-
-<style scoped>
-.sheet-menu--sheet {
-  --height: auto;
-}
-.sheet-menu__title {
-  margin: 0;
-  padding: 16px 20px 4px;
-  color: var(--ep-text-muted);
-  font-size: 13px;
-  font-weight: 650;
-}
-.sheet-menu__list {
-  padding: 4px 0;
-}
-.sheet-menu__item {
-  --min-height: 44px;
-}
-.sheet-menu__item--danger {
-  --color: var(--ep-danger-text, var(--ion-color-danger));
-}
-.sheet-menu__cancel {
-  margin: 8px 16px 16px;
-}
-</style>

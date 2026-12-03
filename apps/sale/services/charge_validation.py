@@ -18,7 +18,7 @@ from apps.sale import pricing
 from apps.sale.models.orders import OrderLine
 from apps.sale.models.payment_methods import PaymentMethod
 from apps.sale.models.settings import Settings
-from apps.sale.queries.business import CASH_LIMIT, LIMITS_CURRENCY, business_country, money_text
+from apps.sale.queries.business import CASH_LIMIT, money_text
 from apps.sale.queries.checkout_steps import declared_steps, steps_at_the_charge
 from apps.sale.queries.line_parts import ratio_of
 from apps.sale.queries.other_apps import call_app
@@ -26,6 +26,7 @@ from apps.sale.queries.payment_methods import METHOD_NOT_AVAILABLE, allowed_type
 from apps.sale.schemas.checkout import CompleteIn, PaymentIn
 from apps.sale.schemas.fields import COUNTRY_CODE
 from apps.sale.services.discounts import DISCOUNTS_NOT_ALLOWED, DISCOUNT_OVER_LIMIT, _cap
+from apps.tax.queries.jurisdiction import LIMITS_CURRENCY, business_country
 
 logger = logging.getLogger(__name__)
 

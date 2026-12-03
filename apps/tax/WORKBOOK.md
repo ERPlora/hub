@@ -686,9 +686,12 @@ el empleado: lee los impuestos en cada venta y en cada factura, y no cambia nada
   país solo, con la región que se diga. Una región de otro país que el que toca es 422 en `region_code`,
   nunca el tipo nacional en silencio. `tax.settings.update` solo admite los territorios con impuestos
   propios del país (`TAX_REGIONS`: ES-CN, ES-CE, ES-ML), 422 `tax.region_not_available`; su evento va en
-  `RULE_EVENTS`, así que la caja y las listas vivas se recalculan. Ventas (`business_country`, el tipo de
-  las secciones y `tax_closer`) y Facturación (`resolve_tax` de una línea con categoría) no pasan región
-  suelta: leen esta fuente.
+  `RULE_EVENTS`, así que la caja y las listas vivas se recalculan. Ventas (el tipo de las secciones y
+  `tax_closer`) y Facturación (`resolve_tax` de una línea con categoría) no pasan región suelta: leen esta
+  fuente, y su país, con `business_country()`. Con él leen las dos el límite del tique de cada país
+  (`TICKET_LIMIT`, en la moneda en que la ley escribe sus límites, `LIMITS_CURRENCY`), que aplican Ventas al
+  cobrar y Facturación en la factura a mano, y por eso vive aquí; `queries.categories.tax_category_name` da el
+  nombre con que las dos dicen la categoría de una línea que se rechaza por no tener regla.
 - **El impuesto de un territorio** (`REGION_TAX_KINDS`; `queries.jurisdiction.tax_kind_of(país, región)` y
   `business_tax_kind()`): `igic` en ES-CN, `ipsi` en ES-CE y ES-ML, `vat` en el resto (una región de otro
   país, también). Lo llevan lo que no tiene regla de la que sacarlo: la línea de factura con tipo tecleado

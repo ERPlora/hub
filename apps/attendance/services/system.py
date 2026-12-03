@@ -35,7 +35,8 @@ from .days import TICK, _end_break, _flag_stale, _open_day
             ),
         },
         "description": "Flags for review every working day still open after the hours of the settings "
-        "(a forgotten clock-out). It never invents a clock-out. The scheduled task runs it every 15 minutes.",
+        "(a forgotten clock-out). It never invents a clock-out. The scheduled task runs it at the first quarter of "
+        "an hour after a day is forgotten (attendance.record.next_review).",
         "risk": "normal",
     },
 )

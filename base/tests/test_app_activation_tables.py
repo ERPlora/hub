@@ -13,7 +13,6 @@ from django.db import IntegrityError
 from django.utils import timezone
 from live.context import OperationContext, Scope
 from live.errors import Conflict
-from live.models import OutboxEvent
 from live.operations import atomic, get
 
 from base import activation, events
@@ -22,6 +21,7 @@ from base.models.activation import AppActivation
 from base.tenancy.context import HubContextMissing, HubWithoutDatabase, use_hub
 from base.tenancy.tests import hubs
 from base.tenancy.tests.business import HOST, HUB_DB, A
+from base.tests.activation_rows import given, outbox, rows_of
 from control.models.hubs import Hub, HubDue
 
 # ── The row: its states and what a failure leaves on it ─────────────────────────────────────────────────────────
@@ -69,29 +69,6 @@ def run(hub, name: str, app: str) -> dict:
     op = get(name)
     with use_hub(Hub.objects.get(pk=hub.pk)):
         return op(as_admin(hub), op.input.model_validate({"app": app})).model_dump(mode="json")
-
-
-def rows_of(hub) -> dict[str, tuple[str, bool]]:
-    with use_hub(Hub.objects.get(pk=hub.pk)):
-        return {row.app: (row.state, row.chosen) for row in AppActivation.objects.filter(host=hub.slug)}
-
-
-def given(hub, *, created=(), **states: str) -> None:
-    """``hub``'s rows: every app off but those given (``on``, ``creating*``…; ``*`` chosen), and its database's apps
-    as control knows them (``schema_apps``)."""
-    Hub.objects.filter(pk=hub.pk).update(schema_apps={label: "0001_initial" for label in created})
-    with use_hub(Hub.objects.get(pk=hub.pk)):
-        AppActivation.objects.filter(host=hub.slug).delete()
-        AppActivation.objects.bulk_create(
-            AppActivation(host=hub.slug, app=label, state=states.get(label, OFF).rstrip("*"),
-                          chosen=states.get(label, "").endswith("*"))
-            for label in activation.module_graph()
-        )
-
-
-def outbox(hub) -> list[tuple[str, dict]]:
-    with use_hub(Hub.objects.get(pk=hub.pk)):
-        return [(event.name, event.payload) for event in OutboxEvent.objects.order_by("id")]
 
 
 @own

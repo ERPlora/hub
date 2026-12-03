@@ -104,9 +104,12 @@ def test_a_release_by_the_worker_is_heard_by_its_business_and_by_no_other(hub_a,
     assert released_notices(on_b) == 0
     assert released_notices(on_worker) == 0
 
-    # The other way round: B's booking, now past, is released at the next quarter; B hears it, A does not.
+    # The other way round: B's booking, now past, is released at the next quarter; B hears it, A does not. The visit
+    # its notice brings (here, the look a minute later) works out that the release now has work, at that quarter.
     with use_hub(Hub.objects.get(pk=hub_b.pk)):
         stale_in_b = make_reservation(date=YESTERDAY, time="20:00")
+    pass_at(worker_visits, monkeypatch, DUE + dt.timedelta(minutes=1))
+    assert state_in(hub_b, stale_in_b) == ("pending", "")
     pass_at(worker_visits, monkeypatch, NEXT_QUARTER)
     assert state_in(hub_b, stale_in_b) == ("cancelled", "unconfirmed")
     assert state_in(hub_b, tonight_in_b) == ("pending", "")

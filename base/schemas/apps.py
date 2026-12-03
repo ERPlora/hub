@@ -137,3 +137,21 @@ class AppActivationSettleOut(Schema):
     failed: list[str]
     waiting: list[str]
 
+
+
+class CloseRequiresIn(Schema):
+    """``manage.py close_requires`` in one business: whether it only says what it would turn on."""
+
+    dry_run: bool
+
+
+class BroughtAppOut(Schema):
+    app: str
+    #: ``off`` in a dry run; else ``on``, or ``creating`` while the worker makes its tables.
+    state: Literal["off", "on", "creating"]
+    #: The apps on that need it, directly or through another one.
+    needed_by: list[str]
+
+
+class CloseRequiresOut(Schema):
+    apps: list[BroughtAppOut]

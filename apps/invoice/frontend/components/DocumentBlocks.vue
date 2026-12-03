@@ -3,6 +3,7 @@
 // title (when it has one) and its text, plain and with its line breaks; an annex carries its mark and, on paper, starts
 // a new page. Sizes follow the text around it, so the paper's smaller print shrinks them too.
 import type { FreeBlock } from '../lib/sheet';
+import './document-paper.css';
 
 defineProps<{
   blocks: readonly FreeBlock[];
@@ -46,38 +47,3 @@ defineProps<{
     </section>
   </div>
 </template>
-
-<style scoped>
-.document-blocks {
-  display: grid;
-  gap: 1em;
-  margin: 1em 0;
-}
-.document-blocks__block {
-  display: grid;
-  gap: 0.25em;
-}
-.document-blocks__mark {
-  margin: 0;
-  font-size: 0.75em;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--ion-color-medium, #6b6b6b);
-}
-.document-blocks__title {
-  margin: 0;
-  font-size: 1em;
-  font-weight: 700;
-}
-.document-blocks__body {
-  margin: 0;
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-}
-@media print {
-  .document-blocks__block--annex {
-    break-before: page;
-  }
-}
-</style>

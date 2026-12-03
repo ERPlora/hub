@@ -46,6 +46,16 @@ export async function expectBarAction(page: Page, id: string): Promise<void> {
   await expect(topbarMoreMenu(page)).toBeHidden();
 }
 
+/** Presses the view's action `id`: its button on the bar, or its row of «⋮» on a phone, once the menu has gone. */
+export async function pressBarAction(page: Page, id: string): Promise<void> {
+  if (!compactBar(page)) {
+    await shown(page).locator(`[data-testid=${id}]`).click();
+    return;
+  }
+  await pickFromMore(page, id);
+  await expect(topbarMoreMenu(page)).toHaveCount(0);
+}
+
 /** Presses the assistant's sparkles (its row of «⋮» on a phone): they open the panel, or close it when open. */
 export async function pressAssistant(page: Page): Promise<void> {
   if (compactBar(page)) await pickFromMore(page, 'assistant-button');

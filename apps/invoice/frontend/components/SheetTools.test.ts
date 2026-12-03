@@ -1,18 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { defineComponent, h, ref, watch } from 'vue';
+import { defineComponent, h, ref } from 'vue';
 
 import { click, flush, mountInvoice } from '../__tests__/mount-invoice';
+import { overlayStub } from '../__tests__/sheet';
 import SheetTools from './SheetTools.vue';
 
-const Overlay = defineComponent({
-  name: 'IonPopover',
-  props: { isOpen: Boolean, event: { type: null, default: undefined } },
-  emits: ['didDismiss'],
-  setup(props, { emit }) {
-    watch(() => props.isOpen, (now) => !now && emit('didDismiss'));
-  },
-  template: '<div v-if="isOpen"><slot /></div>',
-});
 
 async function setup(props: Record<string, unknown> = {}) {
   const acts: string[] = [];
@@ -20,7 +12,7 @@ async function setup(props: Record<string, unknown> = {}) {
   const Host = defineComponent(() => () =>
     h(SheetTools, { name: 'Not included', testid: 'block-3', onAct: (id: string) => acts.push(id), onKeydown: (event: KeyboardEvent) => keys.push(event.key), ...props }),
   );
-  const m = await mountInvoice(Host, { stubs: { IonPopover: Overlay } });
+  const m = await mountInvoice(Host, { stubs: { IonPopover: overlayStub('IonPopover') } });
   return { ...m, acts, keys };
 }
 
@@ -65,7 +57,7 @@ describe('SheetTools', () => {
   it('takes the focus back on its handle once a lifted one has moved', async () => {
     const place = ref(2);
     const Host = defineComponent(() => () => h(SheetTools, { name: 'Note', testid: 'row-4', lifted: true, place: place.value }));
-    const m = await mountInvoice(Host, { stubs: { IonPopover: Overlay }, attachTo: document.body } as never);
+    const m = await mountInvoice(Host, { stubs: { IonPopover: overlayStub('IonPopover') }, attachTo: document.body } as never);
     (document.activeElement as HTMLElement | null)?.blur();
     place.value = 1;
     await flush();

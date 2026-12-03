@@ -6,6 +6,7 @@ import { computed, shallowRef } from 'vue';
 
 import { useT } from '../composables/useT';
 import SheetMenu, { type SheetMenuOption } from './SheetMenu.vue';
+import './sheet-pieces.css';
 
 export type InsertKind = 'text' | 'payment' | 'footnote' | 'annex';
 
@@ -63,57 +64,3 @@ function present(event: Event): void {
     />
   </div>
 </template>
-
-<style scoped>
-.block-inserter {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 34px;
-}
-.block-inserter::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  right: 0;
-  left: 0;
-  border-top: 1px dashed transparent;
-}
-.block-inserter:hover::before,
-.block-inserter:focus-within::before,
-.block-inserter--open::before {
-  border-top-color: color-mix(in srgb, #0e78ad 60%, transparent);
-}
-.block-inserter__plus {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: 1px solid #c5ccd5;
-  border-radius: 50%;
-  background: #fff;
-  color: #5d6672;
-  font-size: 18px;
-  cursor: pointer;
-  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.08);
-}
-/* The touch target reaches 44 px around the 28 px circle. */
-.block-inserter__plus::after {
-  content: '';
-  position: absolute;
-  inset: -8px;
-}
-.block-inserter:hover .block-inserter__plus,
-.block-inserter__plus:focus-visible {
-  border-color: #0e78ad;
-  color: #0e78ad;
-}
-.block-inserter--open .block-inserter__plus {
-  border-color: #0e78ad;
-  background: #0e78ad;
-  color: #fff;
-}
-</style>

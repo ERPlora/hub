@@ -13,7 +13,6 @@ from apps.sale.schemas.checkout import BreakdownOut, FiscalStatus
 from apps.sale.schemas.fields import (
     A_SALE,
     SAY_WHICH_SALE,
-    AttemptKey,
     Cents,
     Closed,
     DocumentType,
@@ -26,6 +25,7 @@ from apps.sale.schemas.fields import (
     _text,
 )
 from apps.tax.schemas.references import ITS_TAX_CATEGORY
+from base.attempt_key import AttemptKey
 from base.sensitive import COSTS
 
 
@@ -208,6 +208,15 @@ class SaleOut(Schema):
         description="The charge only: whether its receipt (or the drawer's order) went to the printing queue, to "
         "which printer; not queued, the device prints the screen's paper.",
     )
+
+
+class ReceiptCodeIn(Schema):
+    code: str = Field(max_length=64, description="The code printed on the ticket, as the customer typed it.")
+
+
+class ReceiptCodeOut(Schema):
+    sale_id: UUID | None = Field(description="The sale whose ticket carries the code; none when it opens nothing.")
+    expired: bool = Field(description="Whether the code no longer opens its sale (four years from the charge).")
 
 
 class SaleRefIn(Closed):

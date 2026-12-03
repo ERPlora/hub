@@ -8,6 +8,7 @@ import { computed, nextTick, shallowRef, watch } from 'vue';
 
 import { useT } from '../composables/useT';
 import SheetMenu, { type SheetMenuOption } from './SheetMenu.vue';
+import './sheet-pieces.css';
 
 const props = withDefaults(
   defineProps<{
@@ -105,45 +106,3 @@ function present(event: Event): void {
     />
   </div>
 </template>
-
-<style scoped>
-/* Laid over what it moves: the handle at its start, «⋮» at its end; the page places them (in the paper's margin for a
-   block, in the row's own columns for a row) through --sheet-tools-inset. */
-.sheet-tools {
-  position: absolute;
-  inset: var(--sheet-tools-inset, 0 0 auto 0);
-  z-index: 2;
-  display: flex;
-  justify-content: space-between;
-  pointer-events: none;
-}
-.sheet-tools > * {
-  pointer-events: auto;
-}
-.sheet-tools__handle {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-  color: #4a5361;
-  font-size: 20px;
-  cursor: grab;
-}
-.sheet-tools__handle:focus-visible {
-  outline: 2px solid var(--ep-primary-text);
-  outline-offset: 2px;
-}
-.sheet-tools__handle[aria-pressed='true'] {
-  background: #e3f2fa;
-  color: #0b5f8a;
-}
-.sheet-tools__more {
-  --padding-start: 0;
-  --padding-end: 0;
-  width: 44px;
-  height: 44px;
-  margin: 0;
-  color: #4a5361;
-}
-</style>

@@ -7,7 +7,7 @@ were notified since it last asked: a ``select`` on its socket. Between two notic
 
 A connection made, or made again after one was lost, counts as every channel heard (what was notified meanwhile is
 unknown). One it cannot make is logged at ERROR (``base.worker.listen_failed``) and tried again after a pause that
-doubles (``BACKOFF``: 1 s first, 60 s at most); meanwhile nothing is heard, and the worker's look every minute finds
+doubles (``BACKOFF``: 1 s first, 60 s at most); meanwhile nothing is heard, and each business's check finds
 what the notices would have said. Its connection string is control's (``live.broker.control_conninfo``, as the web's
 LISTEN), with its own ``application_name``.
 """

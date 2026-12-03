@@ -1630,8 +1630,11 @@ lo reintenta a los 2, 4, 8… segundos hasta 8 veces; pasado eso, sale con «Emi
 
 ### Lo que necesita de otras apps
 
-- **Ventas** (requisito): la venta, sus líneas, sus devoluciones y su anulación, leídas de sus filas; y
-  `sale.sale.record_invoice`, por nombre y con el permiso de la plataforma, para dar a la venta, a su
+- **Ventas** (requisito): `sale.sale.invoice_source`, por nombre y con el permiso de la plataforma, para emitir
+  el documento de una venta: la venta tal como se cobró, con sus líneas y lo que valía cada una antes de
+  descuentos, bloqueada hasta que acaba la emisión (INVOICE-F01, INVOICE-F02, INVOICE-F06); sus devoluciones
+  y su anulación, leídas de sus filas; `sale.receipt_code.resolve`, igual, para saber qué venta abre el código
+  de un tique y si ha caducado (INVOICE-F04); y `sale.sale.record_invoice`, igual, para dar a la venta, a su
   anulación o a su devolución el documento que esperaba (INVOICE-F06).
 - **Impuestos** (requisito): la regla congelada en cada línea de la venta (impuesto, régimen,
   calificación, tipo y recargo) y, en el alta manual por categoría, la regla vigente el día de la factura
@@ -1981,9 +1984,9 @@ permisos, hacer presupuestos y emitir (`invoice.add_quote` e `invoice.add_invoic
   unidad **sin IVA y antes de descuentos**, en céntimos con dos decimales (0,8264 €), y
   `discount_amount` el descuento sin IVA, con el signo de la línea; `quantity × unit_price −
   discount_amount` es la base, que es la cifra que cuenta. En las de una venta se calculan desde lo que
-  la línea valía a su precio (`apps.sale.pricing`), sin IVA en la misma proporción en que se cobró; sin
-  descuento, el precio es la base entre la cantidad. Una rectificativa por diferencias lleva una línea
-  por clave con su base como precio.
+  la línea valía a su precio, que da Ventas (`sale.sale.invoice_source`), sin IVA en la misma proporción en
+  que se cobró; sin descuento, el precio es la base entre la cantidad. Una rectificativa por diferencias
+  lleva una línea por clave con su base como precio.
 - **Devoluciones con artículos**: el importe se reparte solo entre las claves de las líneas que vuelven
   (`sale_line` → su clave congelada, pesada por lo que se cobró de esa parte), sin pasar de lo que queda
   de cada clave; lo que sobre va a las demás. Sin artículos, a prorrata de lo que queda.

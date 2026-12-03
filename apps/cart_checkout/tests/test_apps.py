@@ -4,6 +4,7 @@ its scheduled task, what the assistant sees of each operation and its help windo
 import pytest
 from django.apps import apps
 from live.meta import Category, LiveAppConfig, Nav, module_configs, permissions_for_role
+from live.operations import INTERNAL
 
 from base.queries import app_help
 from base.tenancy.tests.business import HUB_DB
@@ -38,6 +39,9 @@ QUERIES = {
     "cart_checkout.order.list",
     "cart_checkout.order.get",
 }
+#: The read that tells the scheduler when the expiry of overdue carts has work: only the platform runs it, no tool and
+#: no route.
+SYSTEM = {"cart_checkout.cart.next_expiry"}
 #: Marking paid, failing, deleting and erasing a customer's data: the assistant asks for a reinforced
 #: confirmation first.
 HIGH_RISK = {
@@ -144,24 +148,34 @@ def test_navigation_is_carts_and_orders_with_registered_icons():
     ]
 
 
-def test_the_overdue_carts_expire_every_quarter_of_an_hour():
-    # CART_CHECKOUT-F07: the phase-2 worker runs it on every hub as the system (cron in UTC).
+def test_the_overdue_carts_expire_at_a_quarter_of_an_hour_only_once_one_expires():
+    # CART_CHECKOUT-F07: the worker runs it on every hub as the system (cron in UTC), on demand.
     assert cart_checkout().scheduled_tasks == [
         {
             "name": "expire_overdue_carts",
             "operation": "cart_checkout.cart.cleanup_expired",
             "cron": "*/15 * * * *",
             "catch_up": "collapse",
+            "pending": "cart_checkout.cart.next_expiry",
         }
     ]
     assert cart_checkout().scheduled_tasks[0]["operation"] in operations()
+
+
+def test_what_tells_the_scheduler_when_it_has_work_is_the_platform_s_only():
+    for name in SYSTEM:
+        op = operations()[name]
+        assert op.kind == "query", name
+        assert op.permission == "cart_checkout.system", name
+        assert op.permission not in cart_checkout().permissions, name
+        assert op.ai_spec() is INTERNAL and op.expose_api is False, name
 
 
 def test_every_operation_is_a_tool_of_the_assistant():
     # The assistant uses the app by voice and text with the user's own session: every operation
     # says what it does, its risk and what a person types to ask for it (``asks``, hub#1100:
     # cart_checkout is listed in LIVE_ASSISTANT_ASKS_REQUIRED).
-    ops = operations()
+    ops = {name: op for name, op in operations().items() if name not in SYSTEM}
     assert set(ops) == COMMANDS | QUERIES
     for name, op in ops.items():
         assert op.kind == ("command" if name in COMMANDS else "query"), name

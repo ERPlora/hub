@@ -50,7 +50,7 @@ Sirve igual al restaurante y a la peluquería.
 | `LiveAppConfig` | `kind = "app"`, icono `ion:receipt-outline` (el del módulo actual, `document-text-outline`, está pedido en `UI-REQUESTS.md`), categoría `sales`, gratuita (`premium = False`) |
 | Verticales | `hair_salon` y `restaurant` |
 | `requires` | `["tax", "sale", "customer"]` |
-| Usa de otras apps | la venta, sus líneas, devoluciones y anulación (filas de Ventas) y `sale.sale.record_invoice`; la regla fiscal congelada y `resolve_tax`/`tax_kind_of` de Impuestos; la ficha del cliente de Clientes; la moneda del negocio (`base.business.get`); por nombre y sin requisito, `printing.job.create` y `verifactu.record.by_invoice` |
+| Usa de otras apps | la venta que factura, con sus líneas (`sale.sale.invoice_source`), sus devoluciones y anulación (filas de Ventas), `sale.sale.record_invoice` y `sale.receipt_code.resolve`; la regla fiscal congelada y `resolve_tax`/`tax_kind_of` de Impuestos; la ficha del cliente de Clientes; la moneda del negocio (`base.business.get`); por nombre y sin requisito, `printing.job.create` y `verifactu.record.by_invoice` |
 | Quién la lee | VeriFactu (el aviso `invoice.invoice.issued` y la factura; `invoice.invoice.create` para su factura de prueba), Ventas (emite dentro de su cobro, anulación y devolución), Ventas e Impresión (`invoice.issuer.get`), la plataforma (los dos pasos del Inicio) |
 | Pantallas | `/invoice/invoices` (y la ficha `/invoice/invoices/<id>`), `/invoice/quotes` (y la ficha `/invoice/quotes/<id>`), `/invoice/series` y `/invoice/issuer` |
 | Inicio | los pasos «Los datos de tu negocio» (`invoice.issuer.get`, `required=True`) y «Tu numeración de facturas» (`invoice.numbering.status`, recomendado) |

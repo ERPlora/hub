@@ -25,7 +25,7 @@ from control.models.hubs import Hub
 
 pytestmark = [pytest.mark.django_db(transaction=True, databases=hubs.HUB_DATABASES)]
 
-#: A moment 20 s before a minute: a task of every minute would be due 20 s after it, long before the look.
+#: A moment 20 s before a minute: a task of every minute would be due 20 s after it, long before its check.
 BEFORE_A_MINUTE = dt.datetime(2026, 11, 19, 10, 0, 40, tzinfo=dt.UTC)
 TICK = dt.timedelta(seconds=5)
 EVERY_MINUTE = "* * * * *"
@@ -61,7 +61,7 @@ def test_a_business_with_nothing_for_its_automations_is_not_entered_when_their_m
     worker_visits.serve(BEFORE_A_MINUTE)
 
     with hubs.watched() as sent:
-        for step in range(1, 12):  # the minute comes 20 s in, before the look
+        for step in range(1, 12):  # the minute comes 20 s in, before its check
             worker_visits.serve(BEFORE_A_MINUTE + TICK * step)
 
     assert hubs.HUB_A_ALIAS not in sent

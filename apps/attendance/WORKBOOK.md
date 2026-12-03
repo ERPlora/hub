@@ -268,9 +268,9 @@ Pantalla: ninguna (la insignia «Por revisar» sale en Fichar y en Registros)
 Pasos:
 1. Una jornada abierta más horas de las fijadas en Ajustes (12 por defecto) es una jornada olvidada: la
    persona olvidó fichar la salida. Desde ese momento se ve «Por revisar» en todas partes (Fichar,
-   Registros, el CSV), sin tiempo trabajado, y no cuenta como «Fichados ahora». La tarea programada
-   (cada 15 minutos, en el worker) la marca en la base de datos; el Hub la marca también cuando esa
-   persona vuelve a fichar la entrada.
+   Registros, el CSV), sin tiempo trabajado, y no cuenta como «Fichados ahora». La tarea programada del
+   worker la marca en la base de datos en el primer cuarto de hora desde ese momento (mientras no hay ninguna
+   jornada abierta, no corre); el Hub la marca también cuando esa persona vuelve a fichar la entrada.
 2. No se inventa ninguna hora de salida: ni «Fichar salida» ni las pausas la cierran (responde «Esta
    jornada lleva abierta más de 12 horas y está por revisar: la corrige un responsable. Ficha la entrada
    para empezar una jornada nueva.»); la pone un responsable con una corrección (ATTENDANCE-F08).
@@ -556,9 +556,14 @@ Los avisos nunca llevan la posición ni el motivo de una corrección (datos pers
   correr sola a partir de ahí, sin preguntar cada segundo. Una jornada «Por revisar» sin salida no tiene
   tiempo trabajado (vacío): contar «hasta ahora» sumaría días que nadie trabajó.
 - La revisión de jornadas olvidadas es la tarea programada `review_stale` (`*/15 * * * *`, `collapse`,
-  en UTC): la corre el worker como sistema, en cada negocio y con su ámbito (`base.hub_visits`;
-  `tests/test_scheduled_review.py` la pasa por `base.scheduler`) y la aplica también `clock_in` a la
-  persona que ficha, para no depender del worker.
+  en UTC), por demanda: su `pending`, `attendance.record.next_review` (`queries/scheduled_pending.py`, solo del
+  sistema), dice la primera hora a la que una jornada abierta pasa a olvidada (el menor `clock_in_at` de las `open`
+  más las horas de Ajustes), o ninguna si no hay jornadas abiertas, y entonces el worker no entra en el negocio por
+  ella; si la hay, corre en el primer cuarto de hora desde esa hora (`base.scheduler`). La hora se rehace al terminar
+  cada ejecución y al final de cada visita: fichar la entrada, corregir una jornada y guardar los ajustes graban su
+  evento, y su aviso trae la visita. La corre el worker como sistema, en cada negocio y con su ámbito
+  (`base.hub_visits`; `tests/test_scheduled_review.py` y `tests/test_scheduled_pending.py` la pasan por
+  `base.scheduler`) y la aplica también `clock_in` a la persona que ficha, para no depender del worker.
 - La reacción a `staff.member.terminated` (ATTENDANCE-F13) se la entrega el relay del outbox del worker
   (`base.relay`), una sola vez por aviso, como las de `task` o `service`:
   `tests/test_relay.py` la pasa por un tick del bucle real (`base.worker.run`), con la pausa en curso,

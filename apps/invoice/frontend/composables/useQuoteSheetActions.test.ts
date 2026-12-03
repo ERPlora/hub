@@ -12,12 +12,10 @@ const mocks = vi.hoisted(() => ({ confirm: vi.fn(), replace: vi.fn() }));
 vi.mock('@erplora/ui/components', async (importOriginal) =>
   (await import('../../../../base/frontend/__tests__/confirm')).componentsConfirmingWith(importOriginal, mocks.confirm),
 );
-vi.mock('@erplora/ui/shell', async (importOriginal) => ({ ...(await importOriginal<object>()), toastSuccess: vi.fn() }));
 vi.mock('vue-router', async (importOriginal) => ({ ...(await importOriginal<object>()), useRouter: () => ({ replace: mocks.replace }) }));
 beforeEach(() => {
   mocks.confirm.mockReset();
   mocks.replace.mockReset();
-  vi.mocked(toastSuccess).mockClear();
 });
 afterEach(() => vi.restoreAllMocks());
 
