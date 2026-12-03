@@ -4705,6 +4705,16 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   fallo al cambiar) es un `InlineFeedback` `apps-refused` que se queda hasta cerrarlo o hasta el siguiente cambio,
   nunca un toast (gh:hub#2594). F18, F19 y F23–F25 los prueba la e2e
   `tests/e2e/base-app-activation.spec.ts`, en español y en los 3 tamaños.
+- Tras un despliegue que cambia lo que requiere una app, un negocio que ya la tenía encendida puede quedarse sin lo que
+  ahora necesita. `manage.py close_requires` lo cierra en cada negocio: entra en su base de datos (`use_hub`) y, como la
+  plataforma, corre `base.app.close_requires`, que enciende lo que una app encendida (o preparándose) requiere y está
+  apagado, como traído (no elegida: no cuenta para el límite de apps del plan), con el mismo camino que `base.app.enable`
+  (filas bloqueadas, `creating` y el worker avisado si su base no tiene las tablas, `base.app.enabled` de cada una). Se
+  niega como al activar: una de pago sin derecho, o una que no se enciende en ese negocio (`can_enable`, VeriFactu fuera
+  de España), deja el negocio como estaba. `--dry-run` solo dice, negocio por negocio, qué se encendería. Es repetible:
+  una segunda pasada no encuentra nada. Un negocio cerrado, aún preparándose, copiándose o sin base propia se salta y se
+  dice; uno que falla o se niega se dice, los demás siguen y la orden acaba en error nombrándolos. Corre como tarea
+  suelta de la familia `worker`, en `pre` y en producción. Test: `base/tests/test_close_requires.py`.
 
 - **Sistema (BASE-F39…F47).** Pestañas por hash en `base/frontend/lib/system.ts` (`#resources`, `#plan`,
   `#updates`, `#events`, `#logs`; `#backups` → `/settings#data`, la pestaña «Datos y copias» de Ajustes). La pantalla
@@ -4745,6 +4755,29 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   (`<label>:` o `<label>_<nombre>:`; hoy Automatizaciones, para que su guarda de bucles siga una cadena a través de
   otra app). Una declaración que no es de la propia app (vacía, `system`, la de otra) la rechaza `base.E017` al
   arrancar y no se usa. Tests: `base/tests/test_relay_carried.py`.
+- **Cuándo entra el worker en cada negocio** (`base/hub_visits.py`, `base/visit_index.py`): en cada vuelta (5 s) el
+  worker toma de una lista ordenada «negocio → hora de su próxima visita» los negocios cuya hora llegó, uno a uno y
+  durante `HUB_PASS_SECONDS` (3 s) como mucho; la vuelta siguiente sigue con los que quedan, primero el que más esperó.
+  Al salir de cada uno apunta su próxima hora: la primera entre su próxima tarea, su próxima entrega pendiente y su
+  comprobación, un minuto después si alguien lo usó en los últimos 7 días (`ACTIVE_WINDOW`, las filas `HubVisit`) y
+  una hora después si no; un negocio en reposo pasa de unas 1.440 visitas al día a unas 24. El aviso de un negocio tras
+  su COMMIT lo adelanta a ahora, también si llega durante la visita, y una escucha rehecha los adelanta todos; un
+  negocio que vuelve a usarse tras una semana sin uso se adelanta en la pasada siguiente por control, por si su primer
+  aviso se perdió. Un
+  negocio que pasa a servirse entra con la hora de ahora y uno que deja de servirse sale de la lista en la pasada
+  siguiente del worker por control (como mucho, un minuto). En AWS la lista es un único conjunto ordenado de Valkey
+  (`<prefijo de la caché>:1:base.visits:{due}`, que caduca a un día y se renueva en cada escritura) que comparten todos
+  los workers, así que se pueden añadir workers sin cambiar código: solo visita un negocio quien lo saca de la lista
+  (`ZREM`), y al devolverlo (`ZADD LT`) no retrasa un aviso llegado entretanto. Los avisos de los negocios los escucha
+  un solo worker, con un arriendo de 60 s en `…{due}:ear` que renueva en cada vuelta y suelta al parar: si los
+  escucharan todos, cada aviso traería una visita por worker. Sin Valkey (desarrollo, la suite) la lista vive en la
+  memoria del proceso y el worker escucha él mismo. La lista es solo un índice; la verdad sigue en cada negocio. Si un
+  worker muere con un negocio tomado, la pasada siguiente de cualquiera lo devuelve con la hora de ahora. Si Valkey no
+  contesta, el worker lo registra (`base.worker.visit_index_lost`, ERROR), sigue con una lista en su memoria con todos
+  los negocios vencidos, los escucha todos y vuelve a probar Valkey en cada pasada por control; cuando contesta,
+  rehace allí la lista con todos vencidos (`base.worker.visit_index_back`). Una visita doble ocasional no hace daño:
+  cada toma dentro del negocio es `SKIP LOCKED`. Tests: `base/tests/test_visit_index.py`,
+  `base/tests/test_hub_visits_rest.py` y `base/tests/test_hub_visits.py`.
 - **Tareas programadas por demanda** (`base/scheduler.py`, `base.hub_visits`): una app declara cada tarea en
   `scheduled_tasks` de su `LiveAppConfig` (`name`, `operation`, `cron` en UTC y `catch_up`) y, si solo tiene trabajo a
   veces, `"pending": "<app>.<entidad>.<acción>"`: una consulta `@operation` de la propia app, sin entrada, que devuelve
@@ -5079,7 +5112,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `test_a_secret_reaches_the_browser_hidden_on_its_card_and_its_write_as_typed`); una clave de intento
   (idempotencia: la que el llamador crea una vez y repite en cada reintento), la que su esquema marca
   `json_schema_extra={"attempt_key": True}` (`ATTEMPT_KEY`, siempre sobre un texto; en un tipo anotado, como
-  `AttemptKey` de Ventas, vale en cada uso), no sale ni en la tarjeta ni en la vista previa, a cualquier profundidad y
+  `AttemptKey` de `base.attempt_key`, vale en cada uso), no sale ni en la tarjeta ni en la vista previa, a cualquier profundidad y
   aunque vaya vacía (`_said` la deja fuera como `_LEFT_OUT`), y la escritura la recibe entera; lo comprueban
   `test_an_attempt_key_its_schema_marks_never_reaches_the_card_at_any_depth`,
   `test_the_yes_runs_the_write_with_its_attempt_keys_as_sent` y el trinquete
@@ -5703,6 +5736,7 @@ usa ningún flujo del Hub dicen quién las llama.
 | `base.app.enable` | F18, F19, F24, F31, VERIFACTU-F01 |
 | `base.app.retry` | F21 |
 | `base.app.activation_settle` | ninguno: el worker, al terminar de preparar los datos de una app |
+| `base.app.close_requires` | ninguno: `manage.py close_requires`, tras un despliegue que cambia lo que requiere una app |
 | `base.app.disable` | F23, F25, VERIFACTU-F32 |
 | `base.blueprint.list` | F29, F38, INVENTORY-F12, INVENTORY-F33 |
 | `base.blueprint.inspect` | F30, F31, INVENTORY-F12, INVENTORY-F33 |

@@ -187,7 +187,8 @@ def told(monkeypatch):
 @pytest.fixture
 def worker_visits():
     """The worker's visits to the hubs with their own database (``base.hub_visits``) as a process that has just
-    started: no hub's schedule written yet and nothing known of any; its LISTEN closed after the test."""
+    started: no hub's schedule written yet, its list of visits in its memory (the suite has no Valkey) and every
+    business due; its LISTEN closed after the test."""
     from base.hub_visits import HubVisits
 
     visits = HubVisits()

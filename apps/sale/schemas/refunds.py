@@ -15,7 +15,6 @@ from apps.sale.schemas.fields import (
     A_TENDER,
     MAX_LINES,
     MAX_PAYMENTS,
-    AttemptKey,
     Closed,
     MethodType,
     PositiveCents,
@@ -25,6 +24,7 @@ from apps.sale.schemas.fields import (
     _text,
 )
 from apps.sale.schemas.sales import SaleRefIn
+from base.attempt_key import AttemptKey
 
 
 class AllocationIn(Closed):

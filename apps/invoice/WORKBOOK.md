@@ -1630,9 +1630,10 @@ lo reintenta a los 2, 4, 8… segundos hasta 8 veces; pasado eso, sale con «Emi
 
 ### Lo que necesita de otras apps
 
-- **Ventas** (requisito): la venta, sus líneas, sus devoluciones y su anulación, leídas de sus filas; y
-  `sale.sale.record_invoice`, por nombre y con el permiso de la plataforma, para dar a la venta, a su
-  anulación o a su devolución el documento que esperaba (INVOICE-F06).
+- **Ventas** (requisito): la venta, sus líneas, sus devoluciones y su anulación, leídas de sus filas;
+  `sale.receipt_code.resolve`, por nombre y con el permiso de la plataforma, para saber qué venta abre el
+  código de un tique y si ha caducado (INVOICE-F04); y `sale.sale.record_invoice`, igual, para dar a la venta,
+  a su anulación o a su devolución el documento que esperaba (INVOICE-F06).
 - **Impuestos** (requisito): la regla congelada en cada línea de la venta (impuesto, régimen,
   calificación, tipo y recargo) y, en el alta manual por categoría, la regla vigente el día de la factura
   (`resolve_tax`, en el territorio fiscal del negocio); el impuesto de un territorio (`tax_kind_of`,

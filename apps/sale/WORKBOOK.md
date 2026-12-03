@@ -1642,6 +1642,7 @@ atribuyeron. Una que no ve no existe para ella (404 `sale.sale_not_found`).
 | La devolución grabada con una clave | ver ventas | F31 | `sale.refund.by_idempotency_key` |
 | El producto de una línea nueva tal como lo encuentra la acción que la añade, para comprobarlo antes de la tarjeta del asistente; unas palabras que no son ningún producto, o que valen para varios, no sacan tarjeta | montar la cuenta | F20 | `sale.order_line.check` |
 | El nombre de un registro que una escritura de Ventas toca, por su id, y el de una devolución, por su venta («Devolución de la venta 20261014-0007»), con el que Servicios nombra la que devuelve sesiones (SERVICE-F26): solo para la tarjeta del asistente; lo que no existe o quien pregunta no puede leer no se nombra | ver ventas | F20, F32, F35 | `sale.record.get` |
+| La venta cuyo tique lleva un código, tecleado como lo escribe el cliente, y si el código ha caducado: con ella abre la página pública de Facturación la factura completa (INVOICE-F04); un código que no abre nada no da ninguna | solo el sistema | F29 | `sale.receipt_code.resolve` |
 
 Las ventas, las cifras, las cuentas, la previsión del cobro, los medios de pago, los ajustes, las
 secciones, las notas rápidas y lo devolvible se pueden seguir en vivo.
@@ -1764,7 +1765,7 @@ secciones, las notas rápidas y lo devolvible se pueden seguir en vivo.
 | Inventario | Baja el stock al cobrarse una venta, lo repone al anularse y repone lo que vuelve en una devolución | `sale.sale.completed`, `sale.sale.voided`, `sale.sale.refunded` |
 | Clientes | Suma la compra a la ficha, la resta al anularse y resta lo devuelto | `sale.sale.completed`, `sale.sale.voided`, `sale.sale.refunded` |
 | Servicios | No reacciona a avisos: Ventas llama a sus operaciones de sesiones al montar, cobrar, anular y devolver; Servicios le dice qué línea pagó un bono y quién hizo una sesión gastada fuera del cobro, por sus operaciones internas | `service.session.*`, `sale.sale.voucher_sold`, `.voucher_unsold`, `sale.voucher_session.record` |
-| Facturación | Ventas le pide el documento en el mismo cobro, anulación o devolución; sus reacciones a los avisos lo emiten si entonces no pudo (INVOICE-F06) y lee la venta, sus líneas y sus devoluciones (la requiere) | `sale.sale.completed`, `sale.sale.voided`, `sale.sale.refunded` |
+| Facturación | Ventas le pide el documento en el mismo cobro, anulación o devolución; sus reacciones a los avisos lo emiten si entonces no pudo (INVOICE-F06) y lee la venta, sus líneas y sus devoluciones (la requiere); su página pública le pide la venta del código de un tique (INVOICE-F04) | `sale.sale.completed`, `sale.sale.voided`, `sale.sale.refunded`, `sale.receipt_code.resolve` |
 | Caja | No reacciona a avisos: lee las ventas, anulaciones y devoluciones de cada turno (la requiere); Ventas le pregunta si la caja está abierta | `Sale`, `Refund`, `sale.order.list` |
 | Citas | Marca cobrada la cita de una venta y lo deshace al anularla; abre la cuenta de una cita (`sale.order.open`) y la lleva al TPV por su dirección | `sale.sale.created_from_appointment`, `sale.sale.voided` |
 | Mesas | Abre, retitula, divide y junta las cuentas de sus mesas y anula la vacía de una mesa que se cierra, por las operaciones de Ventas con la sesión de quien está en la sala; lee el estado de cada cuenta | `sale.order.open`, `.set_label`, `.split`, `.merge`, `.void` |
@@ -1985,8 +1986,9 @@ es una línea.
 - **Límites legales en España** (país del negocio, el de Impuestos: hoy `ES` para todos): nada en efectivo
   desde 1.000 € (100.000 céntimos), también repartido y también en una cuenta cobrada por partes (la
   operación es la cuenta entera: lo ya cobrado más lo que le queda, `operation_total` de la previsión); tique hasta 3.000 € con IVA (300.000), por
-  encima solo factura. Son de la ley española y van en euros (`queries.business.LIMITS_CURRENCY`, también en sus
-  avisos): `CASH_LIMIT` y `TICKET_LIMIT` solo tienen `ES`, y un negocio de otro país no lleva ninguno. La vista previa
+  encima solo factura. Son de la ley española y van en euros (`LIMITS_CURRENCY` de Impuestos, también en sus
+  avisos): `CASH_LIMIT` (de Ventas) y `TICKET_LIMIT` (de Impuestos, que lo comparte con Facturación) solo tienen
+  `ES`, y un negocio de otro país no lleva ninguno. La vista previa
   (`PreviewOut`) lo dice a su lado, `limits_currency`, y marca los dos como dinero en esa moneda
   (`IN_LIMITS_CURRENCY`: `money` y `currency_in`), para que quien los lea (Automatizaciones, FLOW-F11) no los tome por
   la moneda del negocio (hub#926).
@@ -2246,8 +2248,9 @@ título, sus pasos y «Si falla»: ahí no van nombres de código, incidencias, 
   tiene el suyo, `<número de la venta>-<firma>`, que calcula `apps.sale.queries.receipt_codes` (`receipt_code` y
   `sale_of_code`): la firma, doce caracteres en base32 de Crockford, es el HMAC-SHA256 del id de la venta con la
   clave secreta del servidor (y sus `SECRET_KEY_FALLBACKS` al leerlo). No se guarda: cada reimpresión da el mismo,
-  también para las ventas de antes, y el cobro no escribe nada más. Vale cuatro años desde el cobro. Lo lee
-  Facturación, que requiere Ventas, en su página pública (`invoice.public.*`). El papel del tique (SALE-F29) lo
+  también para las ventas de antes, y el cobro no escribe nada más. Vale cuatro años desde el cobro. Facturación
+  lo resuelve en su página pública (`invoice.public.*`) pidiéndole a Ventas, por nombre, la consulta interna
+  `sale.receipt_code.resolve` (solo el sistema, sin ruta): la venta del código, o ninguna, y si ha caducado. El papel del tique (SALE-F29) lo
   imprime solo si Facturación emitió su documento o lo va a emitir (`paper_code`, `receipt_code` de `SaleOut`): sin
   Facturación no hay página que abrir. La pantalla dibuja el QR de `<origen>/p/<primera etiqueta del host>/invoice/<código>`
   con `qrcode` (`composables/useReceiptClaim.ts`) y el papel espera a tenerlo antes de imprimirse; la impresora de

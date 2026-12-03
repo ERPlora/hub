@@ -100,16 +100,6 @@ Quantity = Annotated[Decimal, Field(gt=0, max_digits=15, decimal_places=3)]
 #: which step it is; no step is finer than three decimals, so what is kept still fits ``Quantity``.
 TypedQuantity = Annotated[Decimal, Field(gt=0, lt=Decimal(10) ** 12)]
 Percent = Annotated[Decimal, Field(ge=0, le=100, max_digits=5, decimal_places=2)]
-AttemptKey = Annotated[
-    str,
-    StringConstraints(
-        strip_whitespace=True,
-        min_length=8,
-        max_length=128,
-        pattern=r"^[A-Za-z0-9_.:-]+$",
-    ),
-    Field(json_schema_extra={"attempt_key": True}),
-]
 DocumentType = Literal["ticket", "invoice"]
 MethodType = Literal["cash", "card", "transfer", "other"]
 SaleStatus = Literal["completed", "voided", "refunded"]

@@ -17,14 +17,7 @@ from apps.sale.models.orders import Order, OrderLine
 from apps.sale.models.payments import SalePayment
 from apps.sale.models.sales import Sale, SaleLine
 from apps.sale.models.settings import Settings
-from apps.sale.queries.business import (
-    LIMITS_CURRENCY,
-    TICKET_LIMIT,
-    actor,
-    business_country,
-    business_currency,
-    money_text,
-)
+from apps.sale.queries.business import actor, business_currency, money_text
 from apps.sale.queries.checkout import breakdown_rows, lines_to_charge, loose_lines, operation_total, valuate
 from apps.sale.queries.line_parts import charge_parts
 from apps.sale.queries.order_lines import refresh_combos
@@ -49,6 +42,7 @@ from apps.sale.services.documents import RECIPIENT_KEYS, _fiscal_document, _issu
 from apps.sale.services.orders import _recount, _save_lines
 from apps.sale.services.printouts import _print_sale
 from apps.sale.services.sale_lines import _completed_payload, _sale_lines, _sale_payments
+from apps.tax.queries.jurisdiction import LIMITS_CURRENCY, TICKET_LIMIT, business_country
 from base.business import business_zone
 
 CUSTOMER_REQUIRED = _("This business requires a customer on every sale.")

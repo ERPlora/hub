@@ -3,8 +3,8 @@
 A business's events (``live.OutboxEvent``) and its schedule (``base.TaskSchedule``) live in its own database. The worker
 enters it (``use_hub``) only when there is something to do there: when its channel says that one of its operations
 committed (the notice ``live.outbox.notify`` sends after the COMMIT, heard on a LISTEN of its own), when the next task
-of one of its apps that are on, or the next try of a delivery, comes, or in the look every minute that finds what a
-lost notice did not say. In it, the worker relays the outbox, writes its apps' schedule once per process and runs the
+of one of its apps that are on, or the next try of a delivery, comes, or at its check (once a minute if someone used it
+in the last week, once an hour if not) that finds what a lost notice did not say. In it, the worker relays the outbox, writes its apps' schedule once per process and runs the
 tasks due on that business's own scope, as the system, within a time budget per pass and one business's connection at a
 time. A business still being prepared is never entered.
 
@@ -44,10 +44,11 @@ pytestmark = [
 ]
 
 EVENT = "demo.item.created"
-#: A moment 20 s before a minute: the tasks of every minute are due 20 s after it, long before the look.
+#: A moment 20 s before a minute: the tasks of every minute are due 20 s after it, long before the check.
 BEFORE_A_MINUTE = dt.datetime(2026, 11, 19, 10, 0, 40, tzinfo=dt.UTC)
 TICK = dt.timedelta(seconds=5)
-LOOK = dt.timedelta(seconds=hub_visits.LOOK_SECONDS)
+#: The check of a business nobody used this week: what finds an event whose notice was lost.
+CHECK = hub_visits.CHECK_IDLE
 
 
 def fresh(hub: Hub) -> Hub:
@@ -83,7 +84,7 @@ def with_tasks() -> set[str]:
 
 
 def no_task_due_until_tomorrow(hub: Hub, now: dt.datetime) -> None:
-    """Its schedule written, every task of it a day away: nothing but a notice, a delivery's next try or the look
+    """Its schedule written, every task of it a day away: nothing but a notice, a delivery's next try or its check
     wakes it (Automations stays on: it hears every event)."""
     with use_hub(fresh(hub)):
         scheduler.sync(now)
@@ -153,13 +154,16 @@ def look_every_tick(hub: Hub, now: dt.datetime) -> None:
         scheduler.run_due(now, scope=scope, active=apps_on.active_apps(scope))
 
 
-def test_a_minute_at_rest_costs_a_business_a_tenth_of_the_transactions_spent_looking_for_work(
+def test_a_minute_at_rest_costs_a_business_one_visit_of_four_transactions_looking_for_work(
     hub_a, hub_b, worker_visits, monkeypatch
 ):
     """Two businesses at rest with every app on, the same minute: ``hub_b`` looked into on every tick of 5 s as before,
     ``hub_a`` visited by the worker. VeriFactu's queue runs in both; the tasks that run on demand and whose cron comes in
     that minute (Automations', every minute) only in ``hub_b``, where the minute of their cron came before anybody asked
-    them, never in ``hub_a``, where they have nothing to do. Besides the transaction of each task, the worker spends at least ten times fewer looking for work."""
+    them, never in ``hub_a``, where they have nothing to do. Besides the transaction of each task, the worker enters
+    ``hub_a`` once, at the minute of its tasks, and spends four transactions there looking for work (its new events, its
+    deliveries due, its tasks due, and its tasks on demand moved with what comes next read in one), where looking on
+    every tick spent over 36."""
     monkeypatch.setattr(scheduler, "_execute", lambda name, scope=None: None)
     with use_hub(fresh(hub_b)):
         scheduler.sync(BEFORE_A_MINUTE)
@@ -180,13 +184,13 @@ def test_a_minute_at_rest_costs_a_business_a_tenth_of_the_transactions_spent_loo
         if task.pending is not None and scheduler.next_after(task.cron, BEFORE_A_MINUTE) <= ticks[-1]
     )
     assert counted[("tasks", hubs.HUB_A_ALIAS)] + on_demand == counted[("tasks", hubs.HUB_B_ALIAS)] >= 4
-    assert before >= 36 and after * 10 <= before, (before, after)
+    assert before >= 36 and after <= 4, (before, after)
     with use_hub(fresh(hub_a)):
         queue = TaskSchedule.objects.get(app_label="verifactu", name="process_queue")
     assert queue.last_run is not None and queue.last_run > BEFORE_A_MINUTE
 
 
-def test_an_event_committed_in_a_business_is_relayed_at_the_next_pass_without_waiting_for_the_look(
+def test_an_event_committed_in_a_business_is_relayed_at_the_next_pass_without_waiting_for_its_check(
     hub_a, hub_b, worker_visits
 ):
     start = BEFORE_A_MINUTE  # no task of either is due in the next 20 s
@@ -202,7 +206,7 @@ def test_an_event_committed_in_a_business_is_relayed_at_the_next_pass_without_wa
     assert hubs.HUB_B_ALIAS not in sent  # its business committed nothing: it is not entered
 
 
-def test_an_event_whose_notice_was_lost_is_relayed_by_the_look_and_only_once(hub_a, worker_visits):
+def test_an_event_whose_notice_was_lost_is_relayed_by_its_check_and_only_once(hub_a, worker_visits):
     start = BEFORE_A_MINUTE
     no_task_due_until_tomorrow(hub_a, start)
     worker_visits.serve(start)
@@ -211,12 +215,12 @@ def test_an_event_whose_notice_was_lost_is_relayed_by_the_look_and_only_once(hub
     worker_visits.serve(start + TICK)
     assert deliveries(hub_a) == []  # nothing told the worker yet
 
-    worker_visits.serve(start + LOOK)
+    worker_visits.serve(start + CHECK)
     once = deliveries(hub_a)
     another_worker = hub_visits.HubVisits()  # a deploy: the old worker and the new one at once
     try:
-        another_worker.serve(start + LOOK)
-        worker_visits.serve(start + 2 * LOOK)
+        another_worker.serve(start + CHECK)
+        worker_visits.serve(start + 2 * CHECK)
     finally:
         another_worker.close()
 
@@ -226,7 +230,7 @@ def test_an_event_whose_notice_was_lost_is_relayed_by_the_look_and_only_once(hub
         assert OutboxEvent.objects.get(pk=lost.pk).delivered_at is not None
 
 
-def test_a_task_due_wakes_its_business_before_the_look(hub_a, worker_visits, monkeypatch):
+def test_a_task_due_wakes_its_business_before_its_check(hub_a, worker_visits, monkeypatch):
     ran = []
     monkeypatch.setattr(scheduler, "_execute", lambda name, scope=None: ran.append(name))
     worker_visits.serve(BEFORE_A_MINUTE)
@@ -251,10 +255,10 @@ def test_a_delivery_tried_again_wakes_its_business_at_its_next_try(hub_a, worker
     no_task_due_until_tomorrow(hub_a, start)
     worker_visits.serve(start)
     record(hub_a, hub_a.slug)
-    worker_visits.serve(start + LOOK)  # taken; flow's reaction fails and tries again in 2 s
+    worker_visits.serve(start + CHECK)  # taken; flow's reaction fails and tries again in 2 s
     assert ("flow", EventDelivery.Status.PENDING, 1) in deliveries(hub_a)
 
-    worker_visits.serve(start + LOOK + TICK)
+    worker_visits.serve(start + CHECK + TICK)
 
     assert ("flow", EventDelivery.Status.DELIVERED, 2) in deliveries(hub_a)
 
@@ -278,7 +282,7 @@ def test_a_business_no_longer_served_is_left_from_the_next_look(hub_a, hub_b, wo
     record(hub_b, hub_b.slug)
 
     with hubs.watched() as sent:
-        worker_visits.serve(BEFORE_A_MINUTE + LOOK, look=True)
+        worker_visits.serve(BEFORE_A_MINUTE + CHECK, look=True)
 
     assert hubs.HUB_B_ALIAS not in sent
 
@@ -288,7 +292,7 @@ def test_a_task_of_an_app_that_is_off_does_not_wake_its_business(hub_a, worker_v
     worker_visits.serve(BEFORE_A_MINUTE)
 
     with transactions() as counted:
-        for step in range(1, 12):  # their time comes 20 s in, before the look
+        for step in range(1, 12):  # their time comes 20 s in, before the check
             worker_visits.serve(BEFORE_A_MINUTE + TICK * step)
 
     assert counted[hubs.HUB_A_ALIAS] == 0
@@ -424,7 +428,7 @@ def test_a_visit_after_a_notice_that_fails_is_tried_again_at_the_next_pass(hub_a
     create_an_item(hub_a)
     assert serve_until(worker_visits, start + TICK, lambda: not failures)  # its notice heard, the visit failed
 
-    worker_visits.serve(start + 2 * TICK)  # long before the look
+    worker_visits.serve(start + 2 * TICK)  # long before its check
 
     with use_hub(fresh(hub_a)):
         assert not OutboxEvent.objects.filter(delivered_at__isnull=True).exists()
@@ -438,11 +442,11 @@ def test_the_events_one_visit_had_no_room_for_are_taken_at_the_next_pass(hub_a, 
     for _ in range(3):
         record(hub_a, hub_a.slug)
 
-    worker_visits.serve(start + LOOK)
+    worker_visits.serve(start + CHECK)
     with use_hub(fresh(hub_a)):
         assert OutboxEvent.objects.filter(delivered_at__isnull=True).count() == 1
 
-    worker_visits.serve(start + LOOK + TICK)  # no notice and long before the next look
+    worker_visits.serve(start + CHECK + TICK)  # no notice and long before its next check
 
     with use_hub(fresh(hub_a)):
         assert not OutboxEvent.objects.filter(delivered_at__isnull=True).exists()
@@ -463,7 +467,7 @@ def test_once_its_listen_is_made_again_every_business_is_visited_at_that_pass(hu
     visits.serve(start)
     lost = record(hub_a, hub_a.slug)
 
-    visits.serve(start + TICK)  # long before the look
+    visits.serve(start + TICK)  # long before its check
 
     with use_hub(fresh(hub_a)):
         assert OutboxEvent.objects.get(pk=lost.pk).delivered_at is not None
@@ -476,19 +480,25 @@ def test_the_pass_leaves_no_hubs_connection_open(hub_a, hub_b, worker_visits):
     assert not {hubs.HUB_A_ALIAS, hubs.HUB_B_ALIAS} & open_aliases
 
 
-def test_the_pass_stops_at_its_budget_and_the_next_one_goes_on_with_the_next_hub(
+def test_the_pass_stops_at_its_budget_and_the_next_one_goes_on_with_the_business_that_waited_longest(
     hub_a, hub_b, worker_visits, monkeypatch
 ):
     served = []
-    monkeypatch.setattr(worker_visits, "_visit", lambda hub, now, **sweep: served.append(hub.slug))
+
+    def visit(hub, now, **sweep):
+        served.append(hub.slug)
+        return now + hub_visits.NEXT_PASS  # due again at the next pass
+
+    monkeypatch.setattr(worker_visits, "_visit", visit)
     monkeypatch.setattr(hub_visits, "HUB_PASS_SECONDS", -1.0)  # out of time after the first one
+    start = timezone.now()
 
-    worker_visits.serve(timezone.now())
-    worker_visits.serve(timezone.now())
-    worker_visits.serve(timezone.now())
+    for step in range(3):
+        worker_visits.serve(start + TICK * step)
 
-    # By id, a then b, then a again: every hub gets its turn, however many there are.
-    assert served == [hub_a.slug, hub_b.slug, hub_a.slug]
+    # One, the other, then the first again: every business due gets its turn, however many there are.
+    assert served[0] != served[1] and served[2] == served[0]
+    assert set(served) == {hub_a.slug, hub_b.slug}
 
 
 def test_a_hub_that_fails_midway_leaves_no_connection_open_either(hub_a, worker_visits, monkeypatch):
@@ -527,7 +537,12 @@ def test_a_business_that_left_still_sends_what_it_owes_the_aeat(hub_a, worker_vi
 
 def served_by(visits, monkeypatch) -> list[str]:
     served: list[str] = []
-    monkeypatch.setattr(visits, "_visit", lambda hub, now, **sweep: served.append(hub.slug))
+
+    def visit(hub, now, **sweep):
+        served.append(hub.slug)
+        return now + hub_visits.CHECK_IDLE
+
+    monkeypatch.setattr(visits, "_visit", visit)
     visits.serve(timezone.now())
     return served
 
