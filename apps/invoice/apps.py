@@ -39,7 +39,7 @@ class InvoiceConfig(LiveAppConfig):
         "carries the business as issuer, is never edited and is printed or saved as PDF. Invoices are "
         "emailed and marked as paid, and the numbering series are managed here too, ready for VeriFactu."
     )
-    verticals = ["hair_salon", "restaurant"]
+    verticals = ["hair_salon", "invoicing", "restaurant"]
     # Its fiscal keys are tax's rules and its recipient is copied from a customer's card. What it needs of a sale
     # it asks Sales by name: Sales requires Invoicing, so a business that only invoices by hand carries no POS.
     requires = ["tax", "customer"]

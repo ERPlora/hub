@@ -1,0 +1,22 @@
+{
+  "name": "Invoicing",
+  "description": "Sample customer groups —companies, self-employed, individuals and the public sector— and a few tags to tell them apart, ready for quotes and invoices. Swap the groups and tags for yours.",
+  "language": "en",
+  "country": "ES",
+  "vertical": "invoicing",
+  "version": "1",
+  "data": {
+    "customer.group": [
+      {"name": "Companies", "description": "Firms that ask for an invoice with their tax ID.", "color": "primary", "sort_order": 1},
+      {"name": "Self-employed", "description": "Professionals who invoice in their own name.", "color": "secondary", "sort_order": 2},
+      {"name": "Individuals", "description": "People who hire you for their home or for themselves.", "color": "tertiary", "sort_order": 3},
+      {"name": "Public sector", "description": "Town halls, public bodies and state-owned companies.", "color": "medium", "sort_order": 4}
+    ],
+    "customer.tag": [
+      {"name": "Regular", "color": "success"},
+      {"name": "New", "color": "tertiary"},
+      {"name": "Under contract", "color": "primary"},
+      {"name": "Priority", "color": "warning"}
+    ]
+  }
+}

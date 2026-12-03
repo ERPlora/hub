@@ -88,3 +88,14 @@ def test_the_plans_limit_never_keeps_a_business_of_spain_from_verifactu(born):
 
     assert {"website", "verifactu"} <= modules_on()
     assert "task" not in modules_on()
+
+
+def test_the_invoicing_template_turns_on_customers_taxes_and_invoicing_and_the_home_still_asks_for_verifactu(born, load):
+    """A business that only invoices carries no till: neither Sales nor Cash comes with its template, and VeriFactu,
+    which binds it to the AEAT, is left for its owner to turn on from the Home (VERIFACTU-F01)."""
+    loaded = load(born, template="invoicing.es")
+
+    assert loaded.status == "complete"
+    assert modules_on() == {"customer", "invoice", "tax"}
+    items = get("base.setup.status")(born, get("base.setup.status").input()).model_dump(mode="json")["items"]
+    assert "base.mandatory.verifactu" in {item["key"] for item in items}

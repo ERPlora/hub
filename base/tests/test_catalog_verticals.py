@@ -46,3 +46,8 @@ def test_the_real_verticals_derive_from_the_modules():
     assert known_verticals() == sorted(
         {v for entry in build_registry() for v in entry.verticals}
     )
+
+
+def test_a_business_that_only_invoices_gets_customers_taxes_and_invoicing_without_the_till():
+    assert "invoicing" in known_verticals()
+    assert template_apps("invoicing") == ["customer", "invoice", "tax"]

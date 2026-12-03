@@ -40,12 +40,12 @@ def test_tax_is_a_free_module_of_the_sales_group():
     assert config.icon == "ion:calculator-outline"
 
 
-def test_tax_is_in_the_store_and_in_both_verticals():
-    # Every hair salon and every restaurant turns it on at sign-up: no sale is priced without it.
+def test_tax_is_in_the_store_and_in_every_vertical():
+    # Every hair salon, restaurant and business that only invoices turns it on: nothing is priced or invoiced without it.
     config = tax()
     assert 0 < len(str(config.summary)) <= 120
     assert str(config.description)
-    assert config.verticals == ["hair_salon", "restaurant"]
+    assert config.verticals == ["hair_salon", "invoicing", "restaurant"]
     assert config.listed is True
 
 
