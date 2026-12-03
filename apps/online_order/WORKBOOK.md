@@ -689,7 +689,7 @@ más.
   la dirección. La puerta solo corre las cuatro operaciones cuyo permiso es `online_order.public`.
 - Las dos lecturas de la carta leen las otras apps con `menu_reader(ctx)` (`queries/`): el contexto del visitante más
   `MENU_READS`, los permisos de ver mesas, productos, categorías, suplementos y menús, y ninguno que escriba. Su salida
-  es propia (`schemas.py`): nunca el coste, el SKU, la categoría de impuesto, las existencias ni el nombre de cocina que
+  es propia (`schemas/`): nunca el coste, el SKU, la categoría de impuesto, las existencias ni el nombre de cocina que
   dan las lecturas del TPV. Un código que no es de ninguna mesa, el viejo de una regenerada o el de una mesa borrada
   dan el mismo 404 `online_order.qr_not_active`, sin nada del negocio.
 - La carta se agrupa por categoría con la misma pieza que la carta de Página web, `base/catalog_groups.py` (cada fila de
@@ -776,7 +776,7 @@ más.
   dirección se copia con `CopyField` de `@erplora/ui`, como la de Página web.
 - **Las zonas de reparto** (ONLINE_ORDER-F13) son un modelo propio (`models_delivery.py`): `DeliveryZone` (UUIDv7: el
   nombre, el pedido mínimo `min_order` y el envío `delivery_fee`, en céntimos) y `DeliveryPostalCode`, una fila por
-  código postal de la zona, guardado sin espacios y en mayúsculas (`PostalCode` de `schemas.py`, hasta 10 caracteres) y
+  código postal de la zona, guardado sin espacios y en mayúsculas (`PostalCode` de `schemas/`, hasta 10 caracteres) y
   único: un código postal está en una sola zona también con dos guardados a la vez, porque lo comprueba la restricción
   única de Postgres, y el 409 `online_order.postal_code_taken` nombra la zona que lo tiene. Las gestionan
   `online_order.delivery_zone.list` y `.get`, la que nombra la zona en la tarjeta del asistente
