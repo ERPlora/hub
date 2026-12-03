@@ -5,8 +5,9 @@ an invoice series and VeriFactu never sees it.
   of the quote (never a sequence). Its prefix and format are the business's choice and may change at any time; a new
   year's counter is born with the latest ones.
 - ``Quote`` keeps the customer's name (and the card it was taken from, if any), its free lines and its money squared;
-  it is changed only while pending. Expired is not a status: a pending quote past its validity reads as expired. Once
-  invoiced it keeps the invoice it became: the link lives here because an issued invoice never changes.
+  it is born a draft, becomes pending once sent and is changed only while a draft or pending. Expired is not a status:
+  a pending quote past its validity reads as expired. Once invoiced it keeps the invoice it became: the link lives here
+  because an issued invoice never changes.
 - ``QuoteLine`` is one concept, its money squared (base + tax = total).
 """
 
@@ -52,6 +53,7 @@ class QuoteSeries(UUIDModel):
 
 class Quote(UUIDModel):
     class Status(models.TextChoices):
+        DRAFT = "draft", pgettext_lazy("quote status", "Draft")
         PENDING = "pending", pgettext_lazy("quote status", "Pending")
         ACCEPTED = "accepted", pgettext_lazy("quote status", "Accepted")
         REJECTED = "rejected", pgettext_lazy("quote status", "Rejected")
@@ -80,7 +82,7 @@ class Quote(UUIDModel):
     total_amount = models.BigIntegerField(_("total"))
     currency = models.CharField(_("currency"), max_length=3)
     status = models.CharField(
-        pgettext_lazy("quote", "status"), max_length=10, choices=Status.choices, default=Status.PENDING
+        pgettext_lazy("quote", "status"), max_length=10, choices=Status.choices, default=Status.DRAFT
     )
     invoice = models.OneToOneField(
         "invoice.Invoice",

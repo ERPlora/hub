@@ -1350,6 +1350,10 @@ msgid "quote numbering"
 msgstr "numeración de presupuestos"
 
 msgctxt "quote status"
+msgid "Draft"
+msgstr "Borrador"
+
+msgctxt "quote status"
 msgid "Pending"
 msgstr "Pendiente"
 
@@ -1409,13 +1413,19 @@ msgstr "Presupuesto no encontrado."
 msgid "The validity cannot be before the quote's date."
 msgstr "La validez no puede ser anterior a la fecha del presupuesto."
 
-msgid "This quote can no longer be changed: a quote is changed only while it is pending."
-msgstr "Este presupuesto ya no se puede cambiar: solo se cambia mientras está pendiente."
+msgid "This quote can no longer be changed: a quote is changed only while it is a draft or pending."
+msgstr ""
+"Este presupuesto ya no se puede cambiar: solo se cambia mientras está en borrador o pendiente."
 
 msgid ""
-"This quote is no longer pending: only a pending quote is accepted or rejected. Nothing was changed."
+"This quote can no longer be answered: only a draft or pending quote is accepted or rejected. Nothing was "
+"changed."
 msgstr ""
-"Este presupuesto ya no está pendiente: solo se acepta o se rechaza uno pendiente. No se ha cambiado nada."
+"Este presupuesto ya no se puede contestar: solo se acepta o se rechaza uno en borrador o pendiente. No se ha "
+"cambiado nada."
+
+msgid "This quote is no longer a draft."
+msgstr "Este presupuesto ya no es un borrador."
 
 msgid "The number %(number)s already exists: change the format of the quote numbering."
 msgstr "El número %(number)s ya existe: cambia el formato de la numeración de los presupuestos."

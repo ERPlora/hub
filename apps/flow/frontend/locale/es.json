@@ -670,6 +670,7 @@
       "invoice__series__updated": "cambia una serie de facturas",
       "invoice__quote__created": "se hace un presupuesto",
       "invoice__quote__updated": "cambia un presupuesto",
+      "invoice__quote__sent": "un presupuesto se marca como enviado",
       "invoice__quote__accepted": "se acepta un presupuesto",
       "invoice__quote__rejected": "se rechaza un presupuesto",
       "invoice__quote__invoiced": "un presupuesto pasa a factura",
@@ -1107,6 +1108,7 @@
       "invoice__quote__update": "Cambiar un presupuesto",
       "invoice__quote__accept": "Marcar un presupuesto como aceptado",
       "invoice__quote__reject": "Marcar un presupuesto como rechazado",
+      "invoice__quote__mark_sent": "Marcar un presupuesto como enviado",
       "invoice__quote_numbering__get": "Leer la numeración de los presupuestos",
       "invoice__quote_numbering__update": "Cambiar la numeración de los presupuestos",
       "kitchen__item__bump": "Marcar un plato como hecho en cocina",
@@ -3444,6 +3446,7 @@
       },
       "invoice__quote": {
         "accepted": "Aceptado",
+        "draft": "Borrador",
         "expired": "Caducado",
         "invoiced": "Facturado",
         "pending": "Pendiente",

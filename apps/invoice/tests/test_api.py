@@ -66,6 +66,7 @@ ROUTES = {
     ("POST", "/invoice/quotes/update", "invoice.quote.update"),
     ("POST", "/invoice/quotes/accept", "invoice.quote.accept"),
     ("POST", "/invoice/quotes/reject", "invoice.quote.reject"),
+    ("POST", "/invoice/quotes/mark_sent", "invoice.quote.mark_sent"),
     ("POST", "/invoice/quotes/convert", "invoice.quote.convert"),
     ("GET", "/invoice/quotes/pdf", "invoice.quote.pdf"),
     ("GET", "/invoice/quote_emails", "invoice.quote_email.list"),
@@ -242,15 +243,22 @@ def test_a_quote_is_made_read_and_answered_by_the_api_and_a_late_change_is_refus
     made = post(employee_client, "/invoice/quotes", {"customer_name": "Reformas Lema", "lines": [LINE]})
     assert made.status_code == 201
     number = made.json()["number"]
-    assert (made.json()["status"], made.json()["total_amount"]) == ("pending", 12100)
+    assert (made.json()["status"], made.json()["total_amount"]) == ("draft", 12100)
     assert get(employee_client, "/invoice/quotes/detail", number=number).json()["id"] == made.json()["id"]
     assert get(employee_client, "/invoice/quotes").json()["total"] == 1
+    sent = post(employee_client, "/invoice/quotes/mark_sent", {"number": number})
+    assert (sent.status_code, sent.json()["status"]) == (200, "pending")
+    again = post(employee_client, "/invoice/quotes/mark_sent", {"number": number}, HTTP_ACCEPT_LANGUAGE="es")
+    assert (again.status_code, again.json()["error"]) == (
+        409,
+        {"code": "invoice.quote_not_draft", "message": "Este presupuesto ya no es un borrador."},
+    )
     assert post(employee_client, "/invoice/quotes/accept", {"number": number}).json()["status"] == "accepted"
     late = post(employee_client, "/invoice/quotes/update", {"number": number, "notes": "x"}, HTTP_ACCEPT_LANGUAGE="es")
     assert late.status_code == 409
     assert late.json()["error"] == {
         "code": "invoice.quote_not_pending",
-        "message": "Este presupuesto ya no se puede cambiar: solo se cambia mientras está pendiente.",
+        "message": "Este presupuesto ya no se puede cambiar: solo se cambia mientras está en borrador o pendiente.",
     }
     numbering = post(employee_client, "/invoice/quote_numbering", {"prefix": "OF"})
     assert numbering.status_code == 403

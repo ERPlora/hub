@@ -181,6 +181,7 @@ def test_every_operation_is_described_for_the_assistant():
         "invoice.quote.update",
         "invoice.quote.accept",
         "invoice.quote.reject",
+        "invoice.quote.mark_sent",
         "invoice.quote.convert",
         "invoice.quote.pdf",
         "invoice.quote_email.send",

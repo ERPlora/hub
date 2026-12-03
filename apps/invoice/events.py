@@ -26,6 +26,7 @@ EMAIL_SENT = "invoice.email.sent"
 EMAIL_FAILED = "invoice.email.failed"
 QUOTE_CREATED = "invoice.quote.created"
 QUOTE_UPDATED = "invoice.quote.updated"
+QUOTE_SENT = "invoice.quote.sent"
 QUOTE_ACCEPTED = "invoice.quote.accepted"
 QUOTE_REJECTED = "invoice.quote.rejected"
 QUOTE_INVOICED = "invoice.quote.invoiced"
@@ -46,6 +47,7 @@ ALL = [
     EMAIL_FAILED,
     QUOTE_CREATED,
     QUOTE_UPDATED,
+    QUOTE_SENT,
     QUOTE_ACCEPTED,
     QUOTE_REJECTED,
     QUOTE_INVOICED,
@@ -65,7 +67,7 @@ EMAIL_EVENTS = [EMAIL_REQUESTED, EMAIL_SENT, EMAIL_FAILED]
 #: Every event that changes the emails of a quote.
 QUOTE_EMAIL_EVENTS = [QUOTE_EMAIL_REQUESTED, QUOTE_EMAIL_SENT, QUOTE_EMAIL_FAILED]
 #: Every event that changes what a quote says.
-QUOTE_EVENTS = [QUOTE_CREATED, QUOTE_UPDATED, QUOTE_ACCEPTED, QUOTE_REJECTED, QUOTE_INVOICED]
+QUOTE_EVENTS = [QUOTE_CREATED, QUOTE_UPDATED, QUOTE_ACCEPTED, QUOTE_REJECTED, QUOTE_INVOICED, QUOTE_SENT]
 #: Every event that changes a series or its counter.
 SERIES_EVENTS = [SERIES_CREATED, SERIES_UPDATED, INVOICE_ISSUED]
 

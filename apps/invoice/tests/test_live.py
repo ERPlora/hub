@@ -23,6 +23,7 @@ QUOTES = [
     "invoice.quote.accepted",
     "invoice.quote.rejected",
     "invoice.quote.invoiced",
+    "invoice.quote.sent",
 ]
 # The rectification's preview: what is left of the invoice and the next number of the rectifying series (INVOICE-F08).
 PREVIEW = [
@@ -132,7 +133,7 @@ def test_a_quote_re_runs_the_quotes_and_a_new_one_their_next_number():
         return {name for name in live_registry.affected([event]) if name.startswith("invoice.")}
 
     assert affected(events.QUOTE_CREATED) == {"invoice.quote.list", "invoice.quote.get", "invoice.quote_numbering.get"}
-    for event in (events.QUOTE_UPDATED, events.QUOTE_ACCEPTED, events.QUOTE_REJECTED):
+    for event in (events.QUOTE_UPDATED, events.QUOTE_ACCEPTED, events.QUOTE_REJECTED, events.QUOTE_SENT):
         assert affected(event) == {"invoice.quote.list", "invoice.quote.get"}, event
     assert affected(events.QUOTE_NUMBERING_UPDATED) == {"invoice.quote_numbering.get"}
 
