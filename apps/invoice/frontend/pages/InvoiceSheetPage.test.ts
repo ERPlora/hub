@@ -5,7 +5,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { expectWindowSaysMoneyUnreadable } from '../../../../base/frontend/__tests__/save-waits-for-money';
-import { CREATED, DEFAULTS, ISSUE, RECIPIENT } from '../__tests__/invoice-create';
+import { CREATED, DEFAULTS, ISSUE, RECIPIENT, SeriesSelectStub } from '../__tests__/invoice-create';
 import { readySheet, setupSheet } from '../__tests__/invoice-sheet';
 import { errorFrame, flush, JAPANESE, POLISH } from '../__tests__/mount-invoice';
 import BlockInserter from '../components/BlockInserter.vue';
@@ -188,6 +188,18 @@ describe('InvoiceSheetPage: what the server refuses', () => {
 
     await s.issue();
     expect(s.fieldErrors()).toEqual({ customer_tax_id: 'That tax ID is not valid.' });
+  });
+
+  it('a refused series, «Attention of» or footnote says it under itself', async () => {
+    const s = await readySheet();
+    s.wrapper.findAllComponents(BlockInserter).at(-1)?.vm.$emit('insert', 'footnote');
+    await flush();
+    await s.find('sheet-contact').setValue('Ana Pérez');
+    const fields = { series_code: 'The series is not active.', customer_contact: 'Too long.', notes: 'Far too long.' };
+    s.answerBy({ [ISSUE]: [422, { error: { code: 'invalid_payload', message: 'Check the highlighted details.', fields } }] });
+    await s.issue();
+    expect(s.wrapper.findComponent(SeriesSelectStub).props('errorText')).toBe('The series is not active.');
+    expect([s.text('sheet-contact-error'), s.text('sheet-footnote-error')]).toEqual(['Too long.', 'Far too long.']);
   });
 
   it('a refused row says it under that row', async () => {
