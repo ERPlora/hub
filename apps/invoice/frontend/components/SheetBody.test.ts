@@ -56,6 +56,13 @@ describe('SheetBody', () => {
     expect(s.lines.value).toEqual([]);
   });
 
+  it('with its rows fixed (an accepted quote’s, on its invoice), the rows and the footnote are read and the blocks written', async () => {
+    const s = await setup({ fixedRows: true });
+    expect(s.wrapper.findComponent(SheetLinesEditor).props('readonly')).toBe(true);
+    expect(s.find('sheet-block-1-title').exists()).toBe(true);
+    expect(s.find('sheet-footnote-text').text()).toBe('Thanks');
+  });
+
   it('says what an invoice withholds under its total', async () => {
     const s = await setup({ withheld: { label: 'IRPF withholding 15%', amount: -1500, payable: 10600 } });
     expect(s.find('sheet-totals-payable').exists()).toBe(true);
