@@ -172,7 +172,7 @@ def test_a_partial_refund_registers_its_rectification_by_differences(shelf):
             "allocations": [{"payment_id": str(payment.id), "amount": 1000}],
         },
     )
-    rect = Invoice.objects.get(source_refund__sale_id=sale.id)
+    rect = Invoice.objects.get(source_sale_id=sale.id, source_type="refund")
     record = record_of(rect.id)
     assert (record.invoice_type, record.total_amount, record.description) == (
         "R5",

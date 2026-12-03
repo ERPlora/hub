@@ -156,7 +156,7 @@ def _net_price(
 def create_from_sale(ctx: OperationContext, data: FromSaleIn) -> dict:
     sale = _sale_source(ctx, data)
     existing = Invoice.objects.filter(
-        source_sale=sale.id, source_type=Invoice.Source.SALE
+        source_sale_id=sale.id, source_type=Invoice.Source.SALE
     ).first()
     if existing is not None:
         _tell_sales(ctx, existing, sale.invoice_status)
