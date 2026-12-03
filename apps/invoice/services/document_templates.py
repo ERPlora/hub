@@ -51,7 +51,7 @@ def _refuse_taken_name(template: DocumentTemplate, name: str) -> None:
             "es": (
                 "guarda un modelo que se llame Reformas en granate",
                 "haz que los presupuestos nuevos salgan del modelo Reformas",
-                "cambia el nombre del modelo Reformas a Obras",
+                "el modelo Reformas que se llame ahora Obras",
             ),
         },
         "description": "Save a template of quotes and invoices: a new one (no template_id, with its name) or what "
