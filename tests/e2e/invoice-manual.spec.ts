@@ -16,6 +16,7 @@ import { A, api, capture, EMPLOYEE, horizontalOverflow, login, psql, shown } fro
 import { cleanUp as cleanCustomers } from './customer-helpers';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import {
+  a4,
   cleanInvoices,
   deliver,
   ensureIssuer,
@@ -206,26 +207,25 @@ test('INVOICE-F03, F38, F16, F19 and F08: a manual invoice is written on its she
     await expect(shown(p).locator('[data-testid=invoice-list-row]', { hasText: invoice.number }).first()).toBeVisible();
   });
 
-  // Its card: 100.00 + 21 % VAT 21.00 = 121.00; «Mark as paid», asked first.
+  // Its A4: 100.00 + 21 % VAT 21.00 = 121.00; «Mark as paid», asked first.
   await row.click();
   await page.waitForURL(new RegExp(`/invoice/invoices/${invoice.id}$`));
   const detail = shown(page);
-  await expect(detail.locator('[data-testid=invoice-detail-base]')).toContainText(/100[.,]00/);
-  await expect(detail.locator('[data-testid=invoice-detail-tax-amount]').first()).toContainText(/21[.,]00/);
-  await expect(detail.locator('[data-testid=invoice-detail-total]')).toContainText(/121[.,]00/);
-  await detail.locator('[data-testid=invoice-detail-mark-paid]').click();
+  const summary = a4(page).locator('.summary');
+  for (const figure of [/Tax base\s*€100[.,]00/, /VAT 21%.*€21[.,]00/, /TOTAL\s*€121[.,]00/]) await expect(summary).toContainText(figure);
+  await detail.locator('[data-testid=invoice-document-mark-paid]').click();
   const confirm = page.locator('ion-modal').filter({ hasText: `Mark ${invoice.number} as paid?` }).last();
   await flowShots(page, 'INVOICE-F19', async () => {
     await expect(confirm).toBeVisible();
   });
   await confirm.locator('.ep-form-modal__submit').click();
   await expect(confirm).toBeHidden();
-  await expect(detail.locator('[data-testid=invoice-detail-status]')).toHaveText('Paid');
-  await expect(detail.locator('[data-testid=invoice-detail-paid-at]')).toBeVisible();
-  await expect(detail.locator('[data-testid=invoice-detail-mark-paid]')).toHaveCount(0);
+  await expect(detail.locator('[data-testid=invoice-document-status]')).toHaveText('Paid');
+  await expect(detail.locator('[data-testid=invoice-document-paid-at]')).toBeVisible();
+  await expect(detail.locator('[data-testid=invoice-document-mark-paid]')).toHaveCount(0);
 
   // «Rectify»: R1 by default, its reason; the result in the same window, the original cancelled.
-  await detail.locator('[data-testid=invoice-detail-rectify]').click();
+  await detail.locator('[data-testid=invoice-document-rectify]').click();
   const rectify = openDialog(page, 'invoice-rectify');
   await expect(rectify).toBeVisible();
   await expect(rectify.locator('[data-testid=invoice-rectify-note]')).toBeVisible();
@@ -237,16 +237,16 @@ test('INVOICE-F03, F38, F16, F19 and F08: a manual invoice is written on its she
   });
   await rectify.locator('[data-testid=invoice-rectify-close-result]').click();
   await expect(rectify).toBeHidden();
-  await expect(detail.locator('[data-testid=invoice-detail-status]')).toHaveText('Cancelled');
+  await expect(detail.locator('[data-testid=invoice-document-status]')).toHaveText('Cancelled');
 
   const after = await invoiceOf(context, invoice.id);
   const rectifying = after.rectifications[0];
   issuedIds.add(rectifying.id);
   const rectified = await invoiceOf(context, rectifying.id);
   expect([after.status, rectified.invoice_type, rectified.total_amount, rectified.rectifies?.number]).toEqual(['cancelled', 'R1', -12100, invoice.number]);
-  await expect(detail.locator('[data-testid=invoice-detail-rectifications-link]')).toHaveText(rectifying.number);
+  await expect(detail.locator('[data-testid=invoice-document-rectifications-link]')).toHaveText(rectifying.number);
   await flowShots(page, 'INVOICE-F08-cancelled', async (p) => {
-    await expect(shown(p).locator('[data-testid=invoice-detail-status]')).toHaveText('Cancelled');
+    await expect(shown(p).locator('[data-testid=invoice-document-status]')).toHaveText('Cancelled');
   });
 });
 
@@ -309,8 +309,9 @@ test('INVOICE-F05: the customer asks for the full invoice of their ticket, an F3
 
   await page.goto(`${A}/invoice/invoices/${ticket.id}`);
   const detail = shown(page);
-  await expect(detail.locator('[data-testid=invoice-detail-type]')).toHaveText('Ticket (F2)');
-  await detail.locator('[data-testid=invoice-detail-substitute]').click();
+  // A ticket of a sale: its A4 is a copy (the original was the till's paper).
+  await expect(a4(page).locator('.doc')).toContainText(/Simplified invoice\s*Copy\s*F2/);
+  await detail.locator('[data-testid=invoice-document-substitute]').click();
   const dialog = openDialog(page, 'invoice-substitute');
   await expect(dialog.locator('[data-testid=invoice-substitute-intro]')).toBeVisible();
   await dialog.locator('[data-testid=invoice-recipient-name] input').fill(`e2e Talleres F3 ${RUN}`);
@@ -342,12 +343,12 @@ test('INVOICE-F05: the customer asks for the full invoice of their ticket, an F3
   issuedIds.add(full.id);
   await page.waitForURL(new RegExp(`/invoice/invoices/${full.id}$`));
   const f3 = shown(page);
-  await expect(f3.locator('[data-testid=invoice-detail-type]')).toHaveText('Invoice replacing a ticket (F3)');
-  await expect(f3.locator('[data-testid=invoice-detail-customer]')).toHaveText(`e2e Talleres F3 ${RUN}`);
-  await expect(f3.locator('[data-testid=invoice-detail-total]')).toContainText(/6[.,]05/);
-  await expect(f3.locator('[data-testid=invoice-detail-substitutes-link]')).toHaveText(ticket.number);
+  await expect(a4(page).locator('.doc')).toContainText(/Invoice\s*F3/);
+  await expect(a4(page).locator('.bill-to .name')).toHaveText(`e2e Talleres F3 ${RUN}`);
+  await expect(a4(page).locator('.summary .grand')).toContainText(/6[.,]05/);
+  await expect(f3.locator('[data-testid=invoice-document-substitutes-link]')).toHaveText(ticket.number);
   await flowShots(page, 'INVOICE-F05-f3', async (p) => {
-    await expect(shown(p).locator('[data-testid=invoice-detail-substitutes-link]')).toBeVisible();
+    await expect(shown(p).locator('[data-testid=invoice-document-substitutes-link]')).toBeVisible();
   });
 });
 
@@ -365,12 +366,12 @@ test('INVOICE-F03 and F19 as an employee: issues and marks paid, never rectifies
 
   await page.goto(`${A}/invoice/invoices/${created.data.id}`);
   const detail = shown(page);
-  await expect(detail.locator('[data-testid=invoice-detail-title]')).toHaveText(`Invoice ${created.data.number}`);
-  await expect(detail.locator('[data-testid=invoice-detail-mark-paid]')).toBeVisible();
-  await expect(detail.locator('[data-testid=invoice-detail-rectify]')).toHaveCount(0);
+  await expect(a4(page)).toContainText(created.data.number);
+  await expect(detail.locator('[data-testid=invoice-document-mark-paid]')).toBeVisible();
+  await expect(detail.locator('[data-testid=invoice-document-rectify]')).toHaveCount(0);
   const refused = await api<{ error: { code: string } }>(context, A, 'POST', '/invoice/invoices/rectify', { invoice_id: created.data.id, reason: 'e2e no' });
   expect([refused.status, refused.data.error.code]).toEqual([403, 'permission_denied']);
   await flowShots(page, 'INVOICE-F19-employee', async (p) => {
-    await expect(shown(p).locator('[data-testid=invoice-detail-mark-paid]')).toBeVisible();
+    await expect(a4(p)).toContainText(created.data.number);
   });
 });

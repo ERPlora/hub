@@ -1,6 +1,7 @@
 // What the specs of Online orders do alike: the owner of `a` with the app on and a zone of the run's own, the code a
 // table's QR carries, the order a customer's phone sends from the table's page, the run's tables, a day open for pickup
-// and the pickup order a phone sends, and the orders and codes of a table and what the run made forgotten after it.
+// and the pickup or delivery order a phone sends, and the orders and codes of a table and what the run made forgotten
+// after it.
 import { type Browser, type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
 
 import { cardDeletes } from './customer-helpers';
@@ -29,25 +30,32 @@ export async function newTableCode(owner: BrowserContext, tableId: string): Prom
   return made.data.code;
 }
 
-/** What a customer's phone sends from the table's page the QR `code` opens, through the business's public door: the
- *  request «Send order» makes, with the page's CSRF token. */
-export async function sendFromTable(phone: Page, code: string, line: { product_id: string; quantity: number }) {
-  await phone.goto(`${A}/p/a/order/${code}`);
+interface Line {
+  product_id: string;
+  quantity: number;
+}
+
+/** What `phone`, on a page of `a` that shows the dish of `line`, sends through the business's public door: the request
+ *  «Send order» makes, with the page's CSRF token. */
+async function publicSend(phone: Page, line: Line, body: Record<string, unknown>) {
   await expect(shown(phone).locator(`[data-testid=oo-menu-dish-${line.product_id}]`)).toBeVisible();
-  const sent = await phone.evaluate(
-    async ({ code, line }) => {
-      const token = document.cookie.split('; ').find((one) => one.startsWith('csrftoken='))?.slice('csrftoken='.length);
-      const answer = await fetch('/p/a/api/online_order.public.send', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': token ?? '' },
-        body: JSON.stringify({ code, lines: [line] }),
-      });
-      return { status: answer.status, body: await answer.json() };
-    },
-    { code, line },
-  );
+  const sent = await phone.evaluate(async (body) => {
+    const token = document.cookie.split('; ').find((one) => one.startsWith('csrftoken='))?.slice('csrftoken='.length);
+    const answer = await fetch('/p/a/api/online_order.public.send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': token ?? '' },
+      body: JSON.stringify(body),
+    });
+    return { status: answer.status, body: await answer.json() };
+  }, { ...body, lines: [line] });
   expect(sent.status, JSON.stringify(sent.body)).toBe(200);
-  return sent.body as { id: string; status: string };
+  return sent.body as { id: string; status: string; total: number };
+}
+
+/** What a customer's phone sends from the table's page the QR `code` opens. */
+export async function sendFromTable(phone: Page, code: string, line: Line) {
+  await phone.goto(`${A}/p/a/order/${code}`);
+  return publicSend(phone, line, { code });
 }
 
 /** On the menu page `phone` shows, the dish `productId` added to the order as it comes and the order opened: the
@@ -209,4 +217,17 @@ export const printedQr = (page: Page) => page.evaluate(() => (window as unknown 
 export async function pickupOrders(owner: BrowserContext, on: boolean): Promise<void> {
   const saved = await api(owner, A, 'POST', '/online_order/settings', { pickup_orders: on });
   expect(saved.status, JSON.stringify(saved.data)).toBe(200);
+}
+
+/** Orders ahead for delivery turned on or off in `a`, saved in the settings as the owner does (ONLINE_ORDER-F13). */
+export async function deliveryOrders(owner: BrowserContext, on: boolean): Promise<void> {
+  const saved = await api(owner, A, 'POST', '/online_order/settings', { delivery_orders: on });
+  expect(saved.status, JSON.stringify(saved.data)).toBe(200);
+}
+
+/** What a customer's phone sends for delivery from the order-ahead page of `a` (while pickup is on, the page shows the
+ *  menu): `line` to `delivery` (name, phone, address, postal code and time). */
+export async function sendDelivery(phone: Page, line: Line, delivery: Record<string, string>) {
+  await phone.goto(`${A}/p/a/order`);
+  return publicSend(phone, line, { delivery });
 }

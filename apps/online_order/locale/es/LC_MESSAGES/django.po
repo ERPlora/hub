@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: hub-next online_order\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 09:28+0100\n"
+"POT-Creation-Date: 2026-12-03 14:08+0100\n"
 "PO-Revision-Date: 2026-11-25 08:56+0100\n"
 "Last-Translator: ERPlora\n"
 "Language-Team: Spanish\n"
@@ -110,24 +110,25 @@ msgstr[2] ""
 msgid "See the orders"
 msgstr "Ver los pedidos"
 
-#: delivery_order.py:17
+#: delivery_order.py:23
 msgid "We do not deliver to that postal code."
 msgstr "No llevamos pedidos a ese código postal."
 
-#: delivery_order.py:18
+#: delivery_order.py:24
 #, python-format
 msgid ""
 "The minimum delivery order in your area is %(amount)s: add something else."
 msgstr ""
 "El pedido mínimo a domicilio en tu zona es de %(amount)s: añade algo más."
 
-#: delivery_order.py:19
-msgid ""
-"A delivery order cannot be accepted here yet: reject it, or call the "
-"customer."
-msgstr ""
-"Un encargo a domicilio aún no se puede aceptar aquí: recházalo o llama al "
-"cliente."
+#: delivery_order.py:25
+msgid "This order no longer has a delivery address: reject it."
+msgstr "Este encargo ya no tiene dirección de entrega: recházalo."
+
+#: delivery_order.py:27
+msgctxt "check line"
+msgid "Delivery"
+msgstr "Envío"
 
 #: models.py:15 models.py:50
 msgid "table"
@@ -317,24 +318,29 @@ msgstr "código postal de reparto"
 msgid "delivery postal codes"
 msgstr "códigos postales de reparto"
 
-#: pickup.py:29
+#: pickup.py:30
 msgid "That time has already passed: pick a later one."
 msgstr "Esa hora ya ha pasado: elige una más tarde."
 
-#: pickup.py:34
+#: pickup.py:35
 msgid ""
 "There is no pickup at that time: pick a time within today's opening hours."
 msgstr "A esa hora no se recoge: elige una hora dentro del horario de hoy."
 
-#: pickup.py:35
+#: pickup.py:36
 msgid ""
 "There is no delivery at that time: pick a time within today's opening hours."
 msgstr "A esa hora no se entrega: elige una hora dentro del horario de hoy."
 
-#: pickup.py:38
+#: pickup.py:40
 #, python-format
 msgid "Pickup · %(time)s"
 msgstr "Para recoger · %(time)s"
+
+#: pickup.py:41
+#, python-format
+msgid "Delivery · %(time)s"
+msgstr "A domicilio · %(time)s"
 
 #: queries/__init__.py:61
 msgid "This QR is no longer active; ask the staff for help."

@@ -502,7 +502,7 @@ Pasos:
    impresora del sistema. La pantalla dice a qué impresora fue.
 3. Sin Impresión encendida, sin una impresora que lo acepte (de tiques para el tique; del sistema para la
    página A4) o con el documento fiscal aún pendiente, no se encola nada: sale por el diálogo del
-   dispositivo.
+   dispositivo; en Facturas, con el A4 de la ficha, el mismo de su PDF.
 Entra: el documento marcado como copia.
 Sale: un trabajo en la cola de Recibo; una factura A4 va a la impresora del sistema. Cada pulsación, un
 papel.

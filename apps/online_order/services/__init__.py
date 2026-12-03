@@ -25,9 +25,9 @@ from live.outbox import record_event
 
 from apps.customer.services.writes import lock_customers
 from apps.online_order import events
-from apps.online_order.delivery_order import delivery_terms, not_acceptable
+from apps.online_order.delivery_order import delivery_terms
 from apps.online_order.models import Order, OrderLine, Settings, TableCode
-from apps.online_order.pickup import customer_card, pickup_check, pickup_moment
+from apps.online_order.pickup import ahead_check, customer_card, pickup_moment
 from apps.online_order.sale_check import into_sale_check
 from apps.online_order.queries import COMBO_PAGE, ORDER_NOT_FOUND, PUBLIC, code_row, ordering_open, settings_row, table_of
 from apps.online_order.queries.ordering_ahead import current_settings, refuse_while_delivery_off, refuse_while_pickup_off
@@ -307,8 +307,9 @@ def _waiting(order_id) -> Order:
     expose_api=True,
     ai={
         "description": "Lets through an online order that waits for the staff, one a table's customer sent from their "
-        "phone or one ordered ahead for pickup (find it with online_order.order.list): a table's goes on the table, a "
-        "pickup one opens its own takeaway check in the customer's name, and its dishes go to the kitchen.",
+        "phone or one ordered ahead for pickup or delivery (find it with online_order.order.list): a table's goes on "
+        "the table, one ordered ahead opens its own check in the customer's name, with the delivery charge if it is "
+        "delivered, and its dishes go to the kitchen.",
         "risk": "normal",
         "asks": {
             "en": ("let table 4's online order through", "the online order from the terrace can go through"),
@@ -318,12 +319,10 @@ def _waiting(order_id) -> Order:
 )
 def accept_order(ctx: OperationContext, data: OrderRefIn) -> dict:
     order = _waiting(data.id)
-    # With the person's own permissions: whoever accepts is who seats the table, or opens the takeaway check, and
+    # With the person's own permissions: whoever accepts is who seats the table, or opens the order ahead's check, and
     # writes in it.
-    if order.channel == Order.Channel.DELIVERY:
-        raise not_acceptable()
-    if order.channel == Order.Channel.TAKEAWAY:
-        check_id = pickup_check(ctx, order, list(order.lines.all()))
+    if order.channel != Order.Channel.DINE_IN:
+        check_id = ahead_check(ctx, order, list(order.lines.all()))
     else:
         table = call(ctx, "table.table.get", {"id": str(order.table_id)})
         open_checks = [check.order_id for check in table.checks if check.order_id]

@@ -12,7 +12,8 @@ import { expect, type Locator, test } from '@playwright/test';
 
 import { A, capture, horizontalOverflow, shown, signedInSpanish, untilStill } from './helpers';
 import { openTask } from './help-video-helpers';
-import { cleanInvoices, issueManualInvoice, readyToInvoice } from './invoice-helpers';
+import { a4, cleanInvoices, issueManualInvoice, readyToInvoice } from './invoice-helpers';
+import { pressBarAction } from './topbar';
 
 const KEY = 'FIX-UI-TITLES-READ-WHOLE';
 let invoice = { id: '', number: '' };
@@ -70,8 +71,8 @@ for (const size of [
   test(`at ${size.width} px «Marcar pagada» asks its whole question, clear of the close button`, async ({ browser }) => {
     const { context, page } = await signedInSpanish(browser, size, `/invoice/invoices/${invoice.id}`);
     try {
-      await expect(shown(page).locator('[data-testid=invoice-detail-title]')).toContainText(invoice.number);
-      await shown(page).locator('[data-testid=invoice-detail-mark-paid]').click();
+      await expect(a4(page)).toContainText(invoice.number);
+      await pressBarAction(page, 'invoice-document-mark-paid');
       const dialog = page.locator('ion-modal.ep-form-modal:not(.overlay-hidden)').last();
       const question = `¿Marcar ${invoice.number} como pagada?`;
       await expect(dialog.locator('.ep-form-modal__title')).toHaveText(question);

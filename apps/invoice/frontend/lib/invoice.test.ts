@@ -8,6 +8,7 @@ import type { BreakdownOut, InvoiceOut } from '../operations/invoices';
 import {
   documentNote,
   isSimplified,
+  linkedFacts,
   missingTaxId,
   rateHeader,
   shownStatus,
@@ -123,5 +124,40 @@ describe('documentNote', () => {
 
   it('any other document says its own notes', () => {
     expect(documentNote(doc({ notes: 'Thanks' }), t)).toBe('Thanks');
+  });
+});
+
+describe('linkedFacts', () => {
+  const LINK = { invoice_type: 'F1', status: 'issued', issue_date: '2026-10-14', total_amount: 1210 } as const;
+  const doc = (over: Partial<InvoiceOut>) =>
+    ({ quote: null, rectifies: null, substitutes: null, substituted_by: null, rectifications: [], paid_at: null, ...over }) as InvoiceOut;
+
+  it('names nothing of an invoice linked with nothing and not paid', () => {
+    expect(linkedFacts(doc({}), t, 'en')).toEqual([]);
+  });
+
+  it('names each linked document as a link to its own page, in this order, and when it was paid', () => {
+    const facts = linkedFacts(
+      doc({
+        quote: { id: 'q1', number: 'PRE-1' },
+        rectifies: { ...LINK, id: 'o1', number: 'F-1' },
+        substitutes: { ...LINK, id: 't1', number: 'T-1' },
+        substituted_by: { ...LINK, id: 'f3', number: 'F-3' },
+        rectifications: [{ ...LINK, id: 'r1', number: 'R-1' }, { ...LINK, id: 'r2', number: 'R-2' }],
+        paid_at: '2026-10-14T10:00:00Z',
+      }),
+      t,
+      'en',
+    );
+
+    expect(facts.map(({ key, label, links }) => [key, label, links?.map((link) => `${link.number} ${link.to}`)])).toEqual([
+      ['quote', 'invoice.detail.fields.quote', ['PRE-1 /invoice/quotes/q1']],
+      ['rectifies', 'invoice.detail.fields.rectifies', ['F-1 /invoice/invoices/o1']],
+      ['substitutes', 'invoice.detail.fields.substitutes', ['T-1 /invoice/invoices/t1']],
+      ['substituted-by', 'invoice.detail.fields.substitutedBy', ['F-3 /invoice/invoices/f3']],
+      ['rectifications', 'invoice.detail.fields.rectifications', ['R-1 /invoice/invoices/r1', 'R-2 /invoice/invoices/r2']],
+      ['paid-at', 'invoice.detail.fields.paidAt', undefined],
+    ]);
+    expect(plain(String(facts[5].value))).toMatch(/^Oct 14, 2026/);
   });
 });

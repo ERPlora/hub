@@ -1,13 +1,12 @@
-"""Accepting a pickup order (ONLINE_ORDER-F10, F11): a new takeaway check of Sales, titled with the customer's name and
-the pickup time in the business's language, from an online order, with the customer's card on it; its lines at Sales'
-prices go to the kitchen as a takeaway round. A deleted card leaves the check without a customer; a card merged into
-another hands its orders to the card that stays. What Sales refuses leaves the order waiting and nothing written.
+"""Accepting a pickup order (ONLINE_ORDER-F10, F11): its lines go into its takeaway check at Sales' prices, and the
+check is titled in the business's language. A deleted card leaves the check without a customer; a card merged into
+another hands its orders to the card that stays. What it shares with a delivery order is in ``test_ahead_accept.py``.
 """
 
 
 import pytest
 from live.context import system_context
-from live.errors import Conflict, PermissionDenied
+from live.errors import PermissionDenied
 from live.models import OutboxEvent
 
 from apps.customer.models import Customer, OrderLink
@@ -16,9 +15,8 @@ from apps.online_order.models import Order
 from apps.sale.models.orders import Order as Check
 from base import relay
 from base.models import Hub
-from base.tenancy.context import use_hub
 
-from .conftest import HUB_DB, A, B, ctx_for, dish, employee, run, visitor, week
+from .conftest import HUB_DB, A, ctx_for, dish, employee, events, linked_customer, run, visitor, week
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("spa_manifest", "hub_a", "hub_b")]
 
@@ -40,31 +38,14 @@ def accept(order_id, ctx=None):
     return run("online_order.order.accept", {"id": str(order_id)}, ctx or employee())
 
 
-def events(name: str) -> list[dict]:
-    return list(OutboxEvent.objects.filter(name=name).order_by("id").values_list("payload", flat=True))
-
-
-def linked_customer(check: Check):
-    return run("customer.order.customer", {"order_id": str(check.id)}, employee()).customer_id
-
-
-def test_accepting_opens_a_takeaway_check_with_the_customer_and_sends_it_to_the_kitchen(open_for_pickup, dishes):
-    sent = order_ahead(dish(dishes["croquettes"], 2, notes="No salt"), dish(dishes["cola"]))
-    OutboxEvent.objects.all().delete()
-    accepted = accept(sent.id)
-    order, check = Order.objects.get(), Check.objects.get()
-    assert (accepted.status, order.status, order.decided_by) == ("accepted", "accepted", "tester")
-    assert (check.status, check.source, check.label) == ("open", "online", "Ana García · 13:30")
+def test_its_lines_go_into_the_takeaway_check_at_sales_prices(open_for_pickup, dishes):
+    accept(order_ahead(dish(dishes["croquettes"], 2, notes="No salt"), dish(dishes["cola"])).id)
+    check = Check.objects.get()
     assert [(line.name, int(line.quantity), line.notes, line.unit_price) for line in check.lines.order_by("position")] == [
         ("Croquettes", 2, "No salt", 750),
         ("Cola", 1, "", 250),
     ]
-    assert linked_customer(check) == order.customer_id == Customer.objects.get().id
-    [fired] = events("sale.order.fired")
-    assert (fired["order_id"], fired["channel"], fired["label"]) == (str(check.id), "takeaway", "Ana García · 13:30")
-    assert events("online_order.order.accepted") == [
-        {"order_id": str(order.id), "table_id": None, "sale_order_id": str(check.id), "total": 1750}
-    ]
+    assert linked_customer(check) == Customer.objects.get().id
 
 
 def test_the_customer_s_page_shows_it_accepted(open_for_pickup, dishes):
@@ -119,38 +100,3 @@ def test_the_merge_reaction_is_the_system_s_alone(open_for_pickup, dishes):
     with pytest.raises(PermissionDenied):
         run(reaction, payload, ctx_for("hub_owner", permissions=set(ctx_for("hub_owner").permissions)))
     assert run(reaction, payload, system_context(A)).changed == 0
-
-
-def test_a_dish_no_longer_sold_leaves_it_waiting_and_writes_nothing(open_for_pickup, dishes):
-    sent = order_ahead(dish(dishes["croquettes"]), dish(dishes["cola"]))
-    dishes["cola"].is_sold_out = True
-    dishes["cola"].save(update_fields=["is_sold_out"])
-    with pytest.raises(Conflict) as refused:
-        accept(sent.id)
-    assert refused.value.code == "sale.product_sold_out"
-    assert (Order.objects.get().status, Check.objects.count(), OrderLink.objects.count()) == ("pending", 0, 0)
-
-
-def test_whoever_may_not_write_in_a_check_accepts_nothing(open_for_pickup, dishes):
-    sent = order_ahead(dish(dishes["cola"]))
-    no_sales = ctx_for(None, permissions=set(employee().permissions) - {"sale.add_sale"})
-    with pytest.raises(PermissionDenied):
-        accept(sent.id, no_sales)
-    assert (Order.objects.get().status, Check.objects.count()) == ("pending", 0)
-
-
-def test_accepting_in_one_business_leaves_the_other_alone(open_for_pickup, dishes, hub_b):
-    from apps.combo.tests.conftest import make_product
-
-    with use_hub(hub_b):
-        for weekday in range(7):
-            hours = {"weekday": weekday, "is_closed": False, "intervals": [{"open_time": "00:00", "close_time": "00:00"}]}
-            run("schedule.week.set_day", hours, ctx_for("hub_owner", B))
-        run("online_order.settings.update", {"pickup_orders": True}, ctx_for("hub_owner", B))
-        water = make_product("Water", price=150, sku="WAT")
-        theirs = order_ahead(dish(water), scope=B)
-    ours = order_ahead(dish(dishes["cola"]))
-    accept(ours.id)
-    with use_hub(hub_b):
-        assert (Order.objects.get(pk=theirs.id).status, Check.objects.count()) == ("pending", 0)
-    assert Check.objects.count() == 1

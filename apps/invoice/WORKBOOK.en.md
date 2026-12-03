@@ -133,29 +133,30 @@ Empty: "No invoices yet.". Loading: "Loading…". Error: the message with "Retry
 action shows as a notice above the table.
 
 #### Invoice detail
-<!-- from WORKBOOK.md sha256:71417ee1613e -->
-Opens from a row of **Invoices** (`/invoice/invoices/<id>`). On top, "Invoice {number}" with the status
-tag and the icon-only buttons "Print / PDF", "Download PDF" and "Send by email" (this one, for whoever issues invoices;
-each says its name when hovered) and "← Back". If the last email did not leave, the notice "The invoice was not sent by email" and why. If it is a full invoice, or a rectifying invoice of a full
-invoice, without the customer's tax ID, the notice "This invoice has no customer tax ID: the ticket
-printer cannot print it as a full invoice.". Below, "Type", "Series", "Issue date", "Operation date" (if
-it is another), "Due date", "Payment method" and "IBAN" (the ones it has), "Customer", "Customer tax ID", "Address", "Issuer", "Source" ("POS sale", "Manual",
-"Replaces a simplified invoice", "Rectification", "Sale refund", "Sale void"), "Sale" (its number), "Quote" (the
-number of the quote it comes from, which opens it), "Rectifies" (the number of the original, which opens it), "Replaces" / "Replaced by" (links), "Rectifying
-invoices" (those that correct it), "Paid on" and "Notes"; below, "Email": to whom and when it was sent each time ("Sent to … on
-…", "Sending to …" or "Not sent to …"). The lines: "#", "Description", "Qty", "Price",
-the rate with the name of the tax the invoice declares ("VAT %", "IGIC %" or "IPSI %"; "Tax %" if it mixes
-taxes), "Base", "Tax", "Total" (on the phone, each line as a block); without lines, "No detail lines.".
-The breakdown per rate ("VAT 21%", "Equivalence surcharge 5.2%", "Exempt (E1)", "Not subject",
-"Reverse charge") with its base and its quota, and the totals "Base", "Taxes" and "Total"; if the invoice carries a
-withholding, after them, "IRPF withholding 15%" (negative) and "Amount due". The buttons
-"Mark as paid", "Rectify" and "Full invoice" (only on a ticket that has not been replaced) with the same
-rule as on the row. A refusal shows right above those buttons. With **VeriFactu** on and permission to
-see its records, below, the card "VeriFactu receipt": the status of the record at the AEAT ("Pending",
-"Sent, no answer", "Accepted", "Accepted with errors" or "Rejected"; "Testing (AEAT test)" if it is from
-the test environment), the "CSV" once the AEAT has answered, the QR and "Check at the tax agency ↗".
-Without VeriFactu, without a record yet or without permission, the card does not show.
-Error when opening: "Invoice not found" or the message of the failure, with "← Back".
+<!-- from WORKBOOK.md sha256:d4e27ca3f331 -->
+Opens from a row of **Invoices** (`/invoice/invoices/<id>`) and is the invoice itself: its A4, the one the server
+makes, the same as its PDF, as the customer receives it. It is centred, on white paper with the light theme and with
+the dark one, with the VeriFactu QR on top ("QR tributario:" and "VERI*FACTU") if the invoice has its record; on a
+screen narrower than the sheet, the whole A4 shrinks to the width, never cut. On the bar, Back, "Invoice {number}" and
+the icon-only buttons, which say their name when hovered: "Print / PDF", "Download PDF" and, for whoever issues
+invoices, "Send by email" and "Mark as paid" (this one, only on those that are "Issued" or "Overdue" and are not
+rectifying); for whoever rectifies, "Rectify" (only on those that are not rectifying, cancelled nor replaced); and
+"Full invoice", with its text, on a ticket that has not been replaced. On the phone those actions go to the bar's "⋮".
+
+Above the A4, its status tag and what the A4 does not say: if it is a full invoice, or a rectifying invoice of a full
+invoice, without the customer's tax ID, the notice "This invoice has no customer tax ID: the ticket printer cannot
+print it as a full invoice."; if the last email did not leave, "The invoice was not sent by email" and why; the
+refusal of "Mark as paid"; with **VeriFactu** on and permission to see its records, the "VeriFactu receipt" in one
+line: the status of the record at the AEAT ("Pending", "Sent, no answer", "Accepted", "Accepted with errors" or
+"Rejected"; "Testing (AEAT test)" if it is from the test environment), the "CSV" once the AEAT has answered and "Check
+at the tax agency ↗"; and the documents it is linked with, each opening its own: "Quote" (the one it comes from),
+"Rectifies", "Replaces" / "Replaced by" and "Rectifying invoices", with "Paid on" and "Email": to whom and when it was
+sent each time ("Sent to … on …", "Sending to …" or "Not sent to …").
+Loading: the shape of the sheet with grey lines. With VeriFactu, the A4 waits for its record to come out with its QR
+and, if the record arrives later, loads again by itself. If the record cannot be read, instead of the A4, "Its
+VeriFactu record could not be read, and an invoice is never shown or printed without its QR.", and nothing is printed.
+Error when opening: "Invoice not found" or "The invoice could not be loaded"; if the A4 does not arrive, "The document
+could not be loaded", the server's reason if it gives one, and "Retry".
 
 #### Send by email
 <!-- from WORKBOOK.md sha256:8a5683887af0 -->
@@ -243,7 +244,7 @@ Empty: "No quotes yet." with "Make the first one with +.". Loading: "Loading…"
 with "Retry".
 
 #### Quote sheet
-<!-- from WORKBOOK.md sha256:61bc5226923d -->
+<!-- from WORKBOOK.md sha256:88db0a5efa66 -->
 A full page that is the document itself: what you see is what comes out in the PDF. **+** in **Quotes** opens it for a
 new one (`/invoice/quotes/new`) and a row for a saved one (`/invoice/quotes/<id>`). In the bar, Back, the title ("New
 quote" or "Quote {number}") and the icon-only buttons, which say their name on hover: "Download PDF" and, for whoever
@@ -287,8 +288,9 @@ says "Quote {number} marked as sent". "Mark as accepted" and "Mark as rejected" 
 "Quote {number} marked as accepted" (or "as rejected"). "Download PDF" saves the quote's A4 named after its number
 (INVOICE-F33); "Send by email" opens the invoice's window (**Invoices** › "Send by email") with the note "Quote … goes
 attached as a PDF. Replies reach the business owner's email." and, on sending, the notice "Sending the quote to …"
-(INVOICE-F34). Accepted, rejected or invoiced, and for whoever does not make quotes, the sheet reads as the paper prints it
-and cannot be changed. While there are no unsaved changes, the sheet updates by itself; what comes from the server never
+(INVOICE-F34). Accepted, rejected or invoiced, and for whoever does not make quotes, instead of the sheet comes its A4, the
+one the server makes, the same as its PDF, centred and on white paper (on a narrow screen, shrunk to the width), and it
+cannot be changed. While there are no unsaved changes, the sheet updates by itself; what comes from the server never
 overwrites what was typed.
 Loading: the shape of the sheet with grey lines. Error on opening: "Quote not found" or "The quote could not be loaded".
 
@@ -374,7 +376,7 @@ without asking; the rate that comes from the territory is no change. The sheet o
 comes from the territory, it leaves without asking, and once issued, too.
 
 ## Flows
-<!-- from WORKBOOK.md sha256:fb6b8d9e7a3c -->
+<!-- from WORKBOOK.md sha256:3ce97a98a443 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -414,7 +416,7 @@ comes from the territory, it leaves without asking, and once issued, too.
 | INVOICE-F35 | Convert an accepted quote into an invoice | done |
 | INVOICE-F36 | Write a quote on its sheet | done |
 | INVOICE-F37 | Move a quote from draft to pending | done |
-| INVOICE-F38 | Issue a manual invoice on its sheet | partial — the issued invoice is not yet shown on the same sheet, read only |
+| INVOICE-F38 | Issue a manual invoice on its sheet | done |
 | INVOICE-F39 | Save and choose the template of quotes and invoices | not done — the business template, its window, its picker and its logo and colour on the sheet and on the A4 are missing |
 | INVOICE-F40 | Ask the assistant for items and blocks for the open sheet | not done — the tools the sheet offers to the assistant and what it proposes highlighted on it are missing |
 | INVOICE-F41 | Bring a quote in PDF, Word or Excel onto the sheet with the assistant | not done — proposing the whole document on the sheet is missing |
@@ -453,7 +455,7 @@ simplified invoice (€3,000) is watched by Sales when charging.
 Involved: SALE-F01, SALE-F04, TAX-F18, TAX-F19
 
 ### INVOICE-F02 The full invoice when charging a customer with a tax ID
-<!-- from WORKBOOK.md sha256:aaab0a0fefac -->
+<!-- from WORKBOOK.md sha256:0b92774e674c -->
 Status: done — Sales asks for it within the same charge
 Actor: system
 Screen: none
@@ -464,8 +466,8 @@ Steps:
    "FACT" series, with the customer's name, tax ID, address, country and document type copied from the
    charge (or, if the charge does not bring them, from the customer's card), and each line with its price
    without VAT and its discount apart (RD 1619/2012, art. 6.1.f).
-3. It appears in **Invoices** as "Invoice", "Paid", "POS sale", and the detail shows "Customer tax ID"
-   and "Address".
+3. It appears in **Invoices** as "Invoice", "Paid", "POS sale", and its A4, on the detail, carries the customer's tax
+   ID and address.
 In: the sale charged as an invoice (`sale.sale.completed` with invoice document type) and the customer's
 tax details that travel in the notice.
 Out: the F1 (announces `invoice.invoice.issued`). It is a copy: editing the customer's card afterwards
@@ -479,7 +481,7 @@ without the tax ID (it stays in the application's log), so that it never stays "
 Involved: SALE-F04, CUSTOMER-F17
 
 ### INVOICE-F03 Issue an invoice by hand
-<!-- from WORKBOOK.md sha256:0864f4d613eb -->
+<!-- from WORKBOOK.md sha256:324a38726438 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Invoices, Invoice sheet
@@ -505,13 +507,12 @@ Steps:
    19%. It is worked out over the taxable base of the whole invoice and only takes from what you collect: the VAT and the
    total do not change, and the sheet adds what is withheld and the "Amount due".
 7. Tap "Issue invoice"; it is grey until the business has told its currency (each price is read in it). The page of the
-   issued invoice opens, with its number, "Issued" and "Source" "Manual", and the list shows it.
-8. The due date, the payment method and the IBAN show on the detail and on the paper, and go in its PDF and its email.
-   From the day after the due date, if it has not been paid, the list and the detail say "Overdue" and, once marked as
-   paid, "Paid".
-9. The withholding shows on the detail and on the paper, after the total: on an invoice of €100 plus 21% VAT with 15%
-   withheld, "Total" €121.00, "IRPF withholding 15%" -€15.00 and "Amount due" €106.00. The list shows the invoice's
-   total.
+   issued invoice opens, its A4 with its number and the tag "Issued", and the list shows it.
+8. The due date, the payment method and the IBAN show on its A4, the one of the detail, the one that is printed and the
+   one of its PDF, and go in its email. From the day after the due date, if it has not been paid, the list and the
+   detail say "Overdue" and, once marked as paid, "Paid".
+9. The withholding shows on its A4, after the total: on an invoice of €100 plus 21% VAT with 15% withheld, "TOTAL"
+   €121.00, "IRPF withholding 15%" -€15.00 and "Amount due" €106.00. The list shows the invoice's total.
 In: what the person types; the configured issuer. The date, the due date and the withholding can also be told to the
 assistant ("make an invoice for Carpintería Lema dated yesterday, due in 30 days", "make an invoice for Carpintería Lema
 with 15% withholding") and through the API; without a date, the invoice is of today, and without a withholding, its total
@@ -910,32 +911,36 @@ before the start date."; neither of the two filters.
 Involved: INVOICE-F03, INVOICE-F24
 
 ### INVOICE-F17 View an invoice
-<!-- from WORKBOOK.md sha256:8083981adfa0 -->
+<!-- from WORKBOOK.md sha256:98e3f2ea0f92 -->
 Status: done
 Actor: employee (their invoices), manager and administrator (everyone's)
 Screen: Invoice detail
 Steps:
 1. In **Invoices**, open the invoice. The one you just issued by hand on its sheet opens by itself once issued.
-2. Read the header (with the "Due date", if it has one), the lines (with their "Price" without VAT and before discounts and, if any has one, the
-   "Disc." column with the discount without VAT), the breakdown and the totals (and, if it carries a withholding, what is
-   withheld and what is collected).
-3. With **VeriFactu**, read below the "VeriFactu receipt": the status of the record at the AEAT, its
-   "CSV" once the AEAT has answered and the QR, which can be scanned or opened with "Check at the tax
-   agency ↗" (in the installed app, in the device's browser).
-4. "Rectifies", "Replaces", "Replaced by" and the rectifying invoices open the linked document.
-5. "← Back" goes back to the list.
-In: the invoice and its lines and, with VeriFactu, its record.
+2. Read its A4, the same one the customer receives and its PDF carries: the issuer, the date and, the ones it has, the
+   due date, the payment method and the IBAN, whom it is billed to and for whose attention, the rows in the order of
+   its sheet (with their price without VAT and before discounts and, if any has one, the discount without VAT), the
+   breakdown and the totals (and, if it carries a withholding, what is withheld and what is collected), and with
+   VeriFactu, on top, the QR of its record.
+3. With **VeriFactu**, read above it the "VeriFactu receipt": the status of the record at the AEAT, its "CSV" once the
+   AEAT has answered and "Check at the tax agency ↗", which opens the AEAT's page of that record (in the installed app,
+   in the device's browser).
+4. "Quote", "Rectifies", "Replaces", "Replaced by" and the rectifying invoices open the linked document.
+5. Back goes back to the list.
+In: the invoice and its A4 and, with VeriFactu, its record.
 Out: nothing; it only reads. The detail updates by itself if meanwhile it is paid, rectified or the AEAT
-answers.
-If it fails: "Invoice not found" or the reason of the failure. Without VeriFactu, without a record yet or
-without permission to see it, the detail shows without the receipt card. In the installed app, if it cannot open the
-AEAT's page, "Could not open that page. Try again.". An invoice the person does not see (someone else's, for an
+answers, and the A4 loads again by itself if its record arrives after it was opened.
+If it fails: "Invoice not found" or the reason of the failure; if the A4 does not arrive, "The document could not be
+loaded", with "Retry". Without VeriFactu, without a record yet or without permission to see it, the detail shows
+without the receipt. If the record of an invoice that has one cannot be read, its A4 is not shown: "Its VeriFactu
+record could not be read, and an invoice is never shown or printed without its QR.". In the installed app, if it cannot
+open the AEAT's page, "Could not open that page. Try again.". An invoice the person does not see (someone else's, for an
 employee) does not open, not even by its number: "Invoice not found", as one that does not exist. What rectifies
 or replaces one of theirs is theirs, so its links open.
-Involved: INVOICE-F03, VERIFACTU-F19, INVOICE-F38
+Involved: INVOICE-F03, INVOICE-F18, INVOICE-F25, VERIFACTU-F19, INVOICE-F38
 
 ### INVOICE-F18 Print or save an invoice as PDF
-<!-- from WORKBOOK.md sha256:b079cf7743f0 -->
+<!-- from WORKBOOK.md sha256:76690e69e8c8 -->
 Status: done
 Actor: employee (their invoices), manager and administrator (everyone's)
 Screen: Invoice detail
@@ -944,22 +949,26 @@ Steps:
 2. With **Printing** and an active system printer with the Receipt function, the A4 invoice goes to that
    printer, with the VeriFactu QR if it has its record, and, for example, "Sent to Office." reads.
 3. If not (without Printing turned on, without a system printer, or if its VeriFactu record could not be
-   read for that printer), the device's print dialog opens (the browser's or, in the installed app, its
-   print screen: the system's dialog, with the printer or "Save as PDF", and the job named, for example,
-   "Invoice FACT-2026-000003") with the A4 invoice (with VeriFactu, on top
-   the record's QR with "QR tributario:" and "VERI*FACTU", fixed in Spanish by the AEAT; issuer, with its EU VAT
-   number if it is registered in the ROI, date and, the ones it has, "Due date", "Payment method" and "IBAN", "Bill
-   to" with "Attention of", the rows in the order of its sheet (the items, the sections with their subtotal and the
-   notes), the free blocks before the table or after the totals, breakdown per rate, totals, if it carries a withholding what is withheld and what is collected, and the
-   note of what it rectifies), from where it can be saved as PDF. While the record arrives, "Print / PDF" waits: the paper never goes out without its QR.
-4. Always in the language of whoever prints. A document of a sale comes out as "Copy" (the original was
-   the paper of the charge); one issued from Invoicing, as the original.
+   read for that printer), the device prints the A4 of the detail, the one the server makes, the same as its PDF: the
+   device's print dialog opens (the browser's or, in the installed app, its print screen: the system's dialog, with the
+   printer or "Save as PDF", and the job named, for example, "Invoice FACT-2026-000003") with that A4 alone, with its
+   margins, without anything of the screen around it: with VeriFactu, on top the record's QR with "QR tributario:" and
+   "VERI*FACTU", fixed in Spanish by the AEAT; the issuer, with its EU VAT number if it is registered in the ROI, the date
+   and, the ones it has, the due date, the payment method and the IBAN, whom it is billed to and for whose attention,
+   the rows in the order of its sheet (the items, the sections with their subtotal and the notes), the free blocks
+   before the table or after the totals, the breakdown per rate, the totals, if it carries a withholding what is
+   withheld and what is collected, and the note of what it rectifies. A row is never split across two pages and a
+   section's subtotal never starts a page alone. "Print / PDF" waits until the A4 has arrived: with VeriFactu, the A4
+   waits for its record and never goes out without its QR.
+4. In the language of whoever prints; on the device, as its A4 and its PDF, the one ERPlora's account issued comes out
+   in its payer's. A document of a sale comes out as "Copy" (the original was the paper of the charge); one issued from
+   Invoicing, as the original.
 5. On the system printer, in the device's dialog and in the PDF, the VeriFactu QR measures 30 to 40 mm a side
    without counting its white margin, as the AEAT asks (Orden HAC/1177/2024, art. 21.1).
 In: the invoice and its lines.
 Out: the paper; the invoice does not change. Each tap, one paper.
-If it fails: "Could not print the invoice", also if the VeriFactu record of an invoice that has one cannot
-be read (it is not printed without its QR). If the installed app does not open its print screen, the notice
+If it fails: "Could not print the invoice". If the VeriFactu record of an invoice that has one cannot be read, the
+detail has no A4 to print and says so (it is not printed without its QR). If the installed app does not open its print screen, the notice
 says why after a colon ("…: this version of the ERPlora app cannot print; update it", "…: the device's print
 service did not open"…). Someone else's, for an employee, is neither printed nor downloaded: the API and the
 assistant say "Invoice not found.". Asked of the assistant, it is only done if a system printer takes it; if not,
@@ -1043,7 +1052,7 @@ try.
 Involved: INVOICE-F18, SALE-F21, SALE-F29, BASE-F97
 
 ### INVOICE-F23 Issue ERPlora's invoices (platform hub)
-<!-- from WORKBOOK.md sha256:e7d864ea737a -->
+<!-- from WORKBOOK.md sha256:a7ad15153f83 -->
 Status: done
 Actor: system (the ERPlora account)
 Screen: none (the account issues it; it shows in Invoices)
@@ -1071,10 +1080,10 @@ Steps:
    own series ("TICKET", "FACT", "RECT" or the ones it creates), in the same VeriFactu chain. An invoice of the account
    is corrected in the account, with its credit note: "Rectify" (INVOICE-F08) and "Full invoice" (INVOICE-F05) are not
    offered here.
-7. In **Invoices** and on its page (INVOICE-F16, INVOICE-F17) an invoice of the account shows as what it is: "Source"
-   "erplora.com" and "Paid", because the account only sends it once the customer has paid; credited in full,
-   "Cancelled". Its credit note also says "erplora.com" and, like every rectifying invoice, "Issued". None of them offers
-   "Mark as paid" (INVOICE-F19). The list filters and sorts by that same status, and the "Source" filter does not take
+7. In **Invoices** (INVOICE-F16) an invoice of the account shows as what it is: "Source" "erplora.com" and "Paid",
+   because the account only sends it once the customer has paid; credited in full, "Cancelled". Its credit note also
+   says "erplora.com" and, like every rectifying invoice, "Issued". Its detail (INVOICE-F17) says the same status. None
+   of them offers "Mark as paid" (INVOICE-F19). The list filters and sorts by that same status, and the "Source" filter does not take
    them for handmade ones: they are found by their series.
 8. Who enters that business and how is HUBS-F39 (erplora.com); that it has no plan and buys nothing, BASE-F11 and
    BASE-F40.
@@ -1124,7 +1133,7 @@ tapped again.
 Involved: INVOICE-F16, BASE-F112
 
 ### INVOICE-F25 Download an invoice in PDF
-<!-- from WORKBOOK.md sha256:24acd1d50978 -->
+<!-- from WORKBOOK.md sha256:56e7cdbb8e6f -->
 Status: done
 Actor: employee (their invoices), manager, administrator, owner and accountancy firm (everyone's), assistant
 Screen: Invoice detail
@@ -1133,15 +1142,16 @@ Steps:
 2. A file called as the invoice is downloaded, for example "FACT-2026-000003.pdf"; if the number has a slash or another
    sign a file does not take, a dash goes in its place. In the installed app it stays in Downloads and a notice says
    where.
-3. It is the A4 that "Print / PDF" prints and it says the same: issuer, date and, the ones it has, "Due date", "Payment
-   method" and "IBAN", "Bill to" with "Attention of",
-   the rows in the order of its sheet (the items with their discounts, the sections with their subtotal and the notes),
-   the free blocks before the table or after the totals, the breakdown per rate with its surcharge, the totals, the withholding and "Amount
-   due" if it carries one, what it rectifies and the notes. With VeriFactu, on top goes the record's QR, with "QR
-   tributario:" and "VERI*FACTU", which can be scanned. The text can be selected and searched. A long invoice goes on
-   in more pages, with the header of the lines on each one and the totals at the end.
-4. It comes out in the language of whoever downloads it, as its paper; the one the ERPlora account issued, in its
-   payer's. A document of a sale comes out as "Copy", as when it is printed from the detail.
+3. It is the A4 the detail shows and "Print / PDF" prints, and it says the same: issuer, date and, the ones it has, "Due
+   date", "Payment method" and "IBAN", "Bill to" with "Attention of", the rows in the order of its sheet (the items with
+   their discounts, the sections with their subtotal and the notes), the free blocks before the table or after the
+   totals, the breakdown per rate with its surcharge, the totals, the withholding and "Amount due" if it carries one,
+   what it rectifies and the notes. With VeriFactu, on top goes the record's QR, with "QR tributario:" and "VERI*FACTU",
+   which can be scanned. The text can be selected and searched. A long invoice goes on in more pages, with the header of
+   the lines on each one and the totals at the end; a row is never split across two pages and a section's subtotal goes
+   with its last item, never alone at the top of a page.
+4. It comes out in the language of whoever downloads it, as its A4 on the detail; the one the ERPlora account issued, in
+   its payer's. A document of a sale comes out as "Copy", as on the detail and when it is printed.
 5. The same can be asked of the assistant ("download FACT-2026-000003 as a PDF"): the file stays under its answer, with
    "Download" and its name.
 In: the invoice, its lines and, with VeriFactu, the QR of its record.
@@ -1246,7 +1256,7 @@ its own message. Nothing is saved and no number is spent.
 Involved: INVOICE-F29, INVOICE-F30, INVOICE-F31, INVOICE-F32, INVOICE-F33, INVOICE-F34, INVOICE-F35, CUSTOMER-F17, INVOICE-F36, INVOICE-F37, INVOICE-F40, INVOICE-F41
 
 ### INVOICE-F29 Change a quote
-<!-- from WORKBOOK.md sha256:695b212c541f -->
+<!-- from WORKBOOK.md sha256:6f7a9e8a03cd -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, assistant, API
@@ -1263,7 +1273,7 @@ Out: the quote with its changes and its amounts added up again, in the same stat
 the date moves to another year. Announces `invoice.quote.updated` with the fields changed; if nothing changes, it
 announces nothing.
 If it fails: only a draft or pending one is changed (also once it has expired: that is how its validity is extended). An
-accepted, rejected or invoiced one reads on its sheet without it being possible to change it, and to the assistant or
+accepted, rejected or invoiced one shows as its A4, without it being possible to change it, and to the assistant or
 through the API, "This quote can no longer be changed: a quote is changed only while it is a draft or pending.". What is
 missing or not valid, as when making it. One that does not exist, "Quote not found.". Nothing changes.
 Involved: INVOICE-F28, INVOICE-F30, INVOICE-F36, INVOICE-F40
@@ -1424,7 +1434,7 @@ does not see the button. Nothing is issued, no number is spent and the quote sta
 Involved: INVOICE-F03, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38
 
 ### INVOICE-F36 Write a quote on its sheet
-<!-- from WORKBOOK.md sha256:fc648c9b905c -->
+<!-- from WORKBOOK.md sha256:20fe3bded96f -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, Quote sheet, assistant, API
@@ -1451,8 +1461,8 @@ Steps:
 6. Press "Save". A new quote stays "Draft", with its number, and can still be changed while it is a draft or pending; also
    through the assistant ("add a maintenance section with 10 hours at €45") or the API, with the rows and the blocks in
    their order.
-7. Accepted, rejected or invoiced, the sheet looks the same but can no longer be changed; an accepted one has "Convert into
-   invoice". The conversion window lists which free blocks go to the invoice, all ticked at first, and you untick the one
+7. Accepted, rejected or invoiced, instead of the sheet comes its A4, the server's, the same as its PDF, and it can no
+   longer be changed; an accepted one has "Convert into invoice". The conversion window lists which free blocks go to the invoice, all ticked at first, and you untick the one
    that should not go; the customer, "Attention of", the items with their sections and notes and the footnote go too.
 8. On a phone, the sheet takes the full width, each item reads in two lines, the bar's actions go to its "⋮", the total
    and "Save" stay at the bottom and menus come up from the bottom.
@@ -1493,13 +1503,13 @@ sheet cannot be saved, it is not marked and the sheet says why. One that does no
 Involved: INVOICE-F28, INVOICE-F30, INVOICE-F31, INVOICE-F34, INVOICE-F36
 
 ### INVOICE-F38 Issue a manual invoice on its sheet
-<!-- from WORKBOOK.md sha256:72038b856dab -->
-Status: partial — the issued invoice is not yet shown on the same sheet, read only: its page and its public page are still the usual ones, with its rows, its blocks and "For the attention of"
+<!-- from WORKBOOK.md sha256:f3a1d5a0827a -->
+Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Invoices, Invoice sheet, assistant, API
 Steps:
-1. In **Invoices**, **+** opens the sheet of a new invoice: the same as the quote's (INVOICE-F36), with what is proper to an
-   invoice, as in INVOICE-F03: the series, the date (the issue date, which is also the operation date), the due date,
+1. In **Invoices**, **+** opens the sheet of a new invoice: the same as the quote's, with what is proper to an invoice, as
+   in the manual invoice: the series, the date (the issue date, which is also the operation date), the due date,
    the payment method and the IBAN (at first, the business's payment details) and, under the totals, the IRPF
    withholding.
 2. The customer is looked up in Customers, and their card fills in the name, the tax ID and the address that a full
@@ -1508,9 +1518,9 @@ Steps:
    removed as in the quote. The payment method is not a block of the "+": it is the invoice's own.
 4. Press "Issue invoice": it is issued and its page opens. Until then nothing is saved, and leaving with changes asks
    "Discard the changes?".
-5. Once issued, its page is the same sheet, read only, with its series number, the VeriFactu QR and the receipt
-   (INVOICE-F17), and it is printed, downloaded in PDF and sent as always (INVOICE-F18, INVOICE-F25, INVOICE-F26).
-   Correcting it is a rectifying invoice (INVOICE-F08).
+5. Once issued, its page is its A4, the one the server makes, with its rows and its blocks in the order of the sheet,
+   its series number, the VeriFactu QR and, above it, the receipt, and it is printed, downloaded in PDF and sent as
+   always. Correcting it is a rectifying invoice.
 6. Through the assistant or the API, the manual invoice takes the same rows and the same blocks, in their order.
 In: what the manual invoice takes (INVOICE-F03), with the rows in their order (each one an item, a section or a note), the
 free blocks and "For the attention of".
@@ -1519,8 +1529,8 @@ its PDF and its public page. A section or a note has no quantity, price, rate or
 the tax or the total, nor in the breakdown or in the per-rate tax rounding. The description of the operation sent to
 VeriFactu is made only from the items, and the record, its hash and its QR are the same with sections and notes as
 without them. The rectifying invoice of an invoice with sections carries only its items.
-If it fails: as when issuing a manual invoice (INVOICE-F03); an empty section or note and an invoice without items, as in
-the quote (INVOICE-F36). Nothing is issued, no number is spent and what was written stays on the sheet.
+If it fails: as when issuing a manual invoice; an empty section or note and an invoice without items, as in the quote.
+Nothing is issued, no number is spent and what was written stays on the sheet.
 Involved: INVOICE-F03, INVOICE-F08, INVOICE-F17, INVOICE-F18, INVOICE-F25, INVOICE-F26, INVOICE-F35, INVOICE-F36, INVOICE-F39, INVOICE-F40
 
 ### INVOICE-F39 Save and choose the template of quotes and invoices
@@ -1608,7 +1618,7 @@ not a person, reach all the ones their permission opens. The numbering (its gaps
 whole series'.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:7a785da87715 -->
+<!-- from WORKBOOK.md sha256:92b65856be35 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -1618,6 +1628,7 @@ whole series'.
 | The ticket its code opens (number, date and total) and, if it has one, its full invoice with its VeriFactu QR | the public page | F04 | `invoice.public.ticket` |
 | The current invoice of a sale | view | F20 | `invoice.invoice.by_source` |
 | The printable document (A4 HTML) of an invoice | view | F18 | `invoice.invoice.document` |
+| The A4 of an invoice as its detail shows it (the page its PDF is printed from, with the VeriFactu QR), served as a page for the screen's frame | view | F17 | `invoice.invoice.page` |
 | The PDF of an invoice, with the VeriFactu QR, in a file | view | F25 | `invoice.invoice.pdf` |
 | The emails an invoice was sent in (to whom, when and how each one ended) and the email on the customer's card | view | F26 | `invoice.email.list` |
 | The rectifying invoice that rectifying an invoice would issue, without issuing it or using a number (what the assistant shows before its confirmation and inside it) | rectify | F08 | `invoice.invoice.rectification_preview` |
@@ -1634,19 +1645,20 @@ whole series'.
 | A quote with its rows, its blocks and its amounts, by its id or its number | view the quotes | F31, F36 | `invoice.quote.get` |
 | The numbering of the year's quotes: prefix, format and the number the next one will carry, without spending it | view the quotes | F32 | `invoice.quote_numbering.get` |
 | The PDF of a quote, in a file | view the quotes | F33 | `invoice.quote.pdf` |
+| The A4 of a quote that is no longer written as its page shows it (its PDF's), served as a page for the screen's frame | view the quotes | F31 | `invoice.quote.page` |
 | The emails a quote was sent in (to whom, when and how each one ended) and the email on its customer's card | view the quotes | F34 | `invoice.quote_email.list` |
 | How an ERPlora invoice is going (by the SaaS's `id`) | only the system | F23 | `invoice.invoice.platform_status` |
 | The A4 of an ERPlora invoice, in its language | only the system | F23 | `invoice.invoice.platform_document` |
 | Whether the platform hub can issue now (in production, only with real filing with the AEAT open) | only the system | F23 | `invoice.invoice.platform_health` |
 
-All of them but the Excel and the PDFs can be followed live.
+All of them but the Excel, the PDFs and the screen's A4s can be followed live.
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:0840b11aeaa5 -->
+<!-- from WORKBOOK.md sha256:7a17b4e14f77 -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
-| Issues an invoice by hand, with its date and, if wanted, its due date, its payment details and its IRPF withholding | issue | F03 | `invoice.invoice.create` |
+| Issues an invoice by hand, with its date and, if wanted, its due date, its payment details and its IRPF withholding | issue | F03, F38 | `invoice.invoice.create` |
 | Issues the invoice of a charged sale (also the reaction to its charge) | issue | F01, F02, F06 | `invoice.invoice.create_from_sale` |
 | Replaces a ticket by a full invoice | issue | F04, F05 | `invoice.invoice.substitute` |
 | Issues, with the ticket's code and the customer's details, the full invoice that replaces it, and answers it with its VeriFactu QR | the public page | F04 | `invoice.public.substitute` |

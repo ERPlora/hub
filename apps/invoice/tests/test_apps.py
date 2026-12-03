@@ -141,6 +141,7 @@ def test_every_operation_is_described_for_the_assistant():
         "invoice.invoice.by_source",
         "invoice.invoice.document",
         "invoice.invoice.pdf",
+        "invoice.invoice.page",
         "invoice.invoice.print",
         "invoice.email.send",
         "invoice.email.list",
@@ -186,6 +187,7 @@ def test_every_operation_is_described_for_the_assistant():
         "invoice.quote.mark_sent",
         "invoice.quote.convert",
         "invoice.quote.pdf",
+        "invoice.quote.page",
         "invoice.quote_email.send",
         "invoice.quote_email.list",
         "invoice.quote_numbering.get",
@@ -207,8 +209,9 @@ def test_every_operation_is_described_for_the_assistant():
         "invoice.quote_email.send",
         "invoice.quote.convert",
     }
-    # The ticket's public page's read is the page's own, never an assistant tool.
-    assert ops.pop("invoice.public.ticket").ai is INTERNAL
+    # The ticket's public page's read and the A4 the screens frame are the screens' own, never assistant tools.
+    for internal in ("invoice.public.ticket", "invoice.invoice.page", "invoice.quote.page"):
+        assert ops.pop(internal).ai is INTERNAL, internal
     for name, op in ops.items():
         assert isinstance(op.ai, dict) and str(op.ai.get("description", "")).strip(), (
             name

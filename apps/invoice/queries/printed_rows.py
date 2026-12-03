@@ -1,6 +1,6 @@
 """What the A4 of a quote and of an invoice prints of its table and its free blocks: each section with its title and,
-closing its items, its subtotal; each note across the table; the blocks above the table, under the totals and, from
-the first annex on, after the footnote on pages of their own."""
+closing its items, its subtotal, which stays on the page of its last item; each note across the table; the blocks above
+the table, under the totals and, from the first annex on, after the footnote on pages of their own."""
 
 from collections.abc import Callable, Iterable
 
@@ -22,7 +22,18 @@ def printed_rows(lines: Iterable, item: Callable[[object], dict], money: Callabl
             closing = subtotal
         printed = item(line) if line.kind == LineKind.ITEM else {"description": line.description}
         rows.append({"kind": line.kind, **printed})
-    return rows + _closed(closing, money)
+    return _kept_together(rows + _closed(closing, money))
+
+
+def _kept_together(rows: list[dict]) -> list[dict]:
+    """The notes that close a section are marked to stay with the row before them: a page never starts with a
+    section's subtotal away from its items."""
+    for index, row in enumerate(rows):
+        before = index - 1
+        while row["kind"] == SUBTOTAL and before >= 0 and rows[before]["kind"] == LineKind.NOTE:
+            rows[before]["keep"] = True
+            before -= 1
+    return rows
 
 
 def _closed(subtotal: int | None, money: Callable[[int], str]) -> list[dict]:

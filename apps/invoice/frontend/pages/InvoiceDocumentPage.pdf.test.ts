@@ -3,7 +3,7 @@ import { toastError } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { INVOICE, setup } from '../__tests__/invoice-detail';
+import { INVOICE, setup } from '../__tests__/invoice-document';
 import { ACCOUNTANT, EMPLOYEE, flush } from '../__tests__/mount-invoice';
 import { browserDownloads, insideTheAppSaving, outOfTheApp } from '../../../../base/frontend/__tests__/app-download';
 import { accessibleName } from '../../../../base/frontend/__tests__/mount-base';
@@ -24,8 +24,8 @@ async function opened(invoice: object = {}, options: Parameters<typeof setup>[0]
     asked.push(new URL(url, 'http://localhost'));
     return answer();
   });
-  const button = () => s.find('invoice-detail-pdf');
-  const disabled = () => s.wrapper.findAllComponents(IonButton).find((b) => b.attributes('data-testid') === 'invoice-detail-pdf')?.props('disabled');
+  const button = () => s.find('invoice-document-pdf');
+  const disabled = () => s.wrapper.findAllComponents(IonButton).find((b) => b.attributes('data-testid') === 'invoice-document-pdf')?.props('disabled');
   const press = async () => {
     await button().trigger('click');
     await flush();
@@ -34,7 +34,7 @@ async function opened(invoice: object = {}, options: Parameters<typeof setup>[0]
   return { ...s, asked, button, disabled, press };
 }
 
-describe('InvoiceDetailPage: «Download PDF»', () => {
+describe('InvoiceDocumentPage: «Download PDF»', () => {
   it('asks the server for the invoice’s PDF and saves it under its name', async () => {
     const s = await opened();
     const saved = browserDownloads();
@@ -100,7 +100,7 @@ describe('InvoiceDetailPage: «Download PDF»', () => {
   it('is as tall as «Print / PDF» beside it, whose size is Ionic’s own', async () => {
     const s = await opened();
     const sizeOf = (testid: string) => s.wrapper.findAllComponents(IonButton).find((b) => b.attributes('data-testid') === testid)?.props('size');
-    expect(sizeOf('invoice-detail-pdf')).toBe(sizeOf('invoice-detail-print'));
+    expect(sizeOf('invoice-document-pdf')).toBe(sizeOf('invoice-document-print'));
   });
 
   it('speaks Spanish', async () => {

@@ -105,6 +105,38 @@ def dish(product, quantity: int = 1, **more) -> dict:
     return {"product_id": str(product.id), "quantity": quantity, **more}
 
 
+#: Where the delivery orders of the tests go.
+ADDRESS = "Calle Mayor 3, 2.º B"
+
+
+def delivery_details(**more) -> dict:
+    """Ana García's delivery to ``ADDRESS``, 28001, today at 13:30, with ``more`` changed."""
+    return {"name": "Ana García", "phone": "600111222", "address": ADDRESS, "postal_code": "28001", "time": "13:30", **more}
+
+
+def deliver(*lines: dict, **more):
+    """The delivery order the order-ahead page sends with ``lines``, to ``delivery_details(**more)``."""
+    return run("online_order.public.send", {"lines": list(lines), "delivery": delivery_details(**more)}, visitor())
+
+
+@pytest.fixture
+def centre():
+    """Delivers to 28001 and 28002 for 2,50 €, when the dishes come to 10,00 € at least."""
+    return make_delivery_zone("Centre", "28001", "28002", min_order=1000, delivery_fee=250)
+
+
+def events(name: str) -> list[dict]:
+    """The payloads of the events ``name`` in the outbox, oldest first."""
+    from live.models import OutboxEvent
+
+    return list(OutboxEvent.objects.filter(name=name).order_by("id").values_list("payload", flat=True))
+
+
+def linked_customer(check):
+    """The customer Customers has on the check ``check`` of Sales, or ``None``."""
+    return run("customer.order.customer", {"order_id": str(check.id)}, employee()).customer_id
+
+
 def make_delivery_zone(name: str, *codes: str, min_order: int = 0, delivery_fee: int = 0):
     """A delivery zone with ``codes`` as its postal codes, made straight on the models."""
     from apps.online_order.models import DeliveryPostalCode, DeliveryZone
