@@ -10,6 +10,7 @@ from live.operations import INTERNAL, registry
 
 from apps.invoice.tests.conftest import A, HUB_DB, ctx_for, run
 from apps.invoice.tests.manual import manual
+from apps.invoice.tests.printed import unreadable_records
 from apps.invoice.tests.quoted import make_quote
 from base import pdf
 
@@ -70,11 +71,7 @@ def test_a_copy_is_the_copy_its_pdf_prints(issuer, monkeypatch):
 def test_a_record_that_cannot_be_read_shows_no_page(issuer, monkeypatch):
     """Never an invoice without its QR."""
     invoice = manual()
-
-    def unreadable(ctx, data):
-        raise NotFound("Not now.", code="verifactu.not_now")
-
-    monkeypatch.setitem(registry, BY_INVOICE, dataclasses.replace(registry[BY_INVOICE], fn=unreadable))
+    unreadable_records(monkeypatch)
 
     with pytest.raises(Conflict) as refused:
         invoice_page(invoice)

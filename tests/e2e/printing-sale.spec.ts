@@ -11,7 +11,7 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { A, api, login, psql, shown } from './helpers';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
-import { a4, cleanInvoices, ensureIssuer, issuedIds, openInvoice, snapshotSeries } from './invoice-helpers';
+import { a4, cleanInvoices, ensureIssuer, issueByHand, openInvoice, snapshotSeries } from './invoice-helpers';
 import { flowShots } from './printing-helpers';
 import { chargeByApi, cleanSales, drawerOff, newestSaleOf, restoreDrawer, stamp } from './sale-helpers';
 import { rowAction } from './service-helpers';
@@ -191,15 +191,13 @@ test('PRINTING-F09: «Print bill» of an open check queues the bill, each press 
 test('INVOICE-F18 → PRINTING-F08: «Print / PDF» of an invoice queues its A4 page for the system printer', async ({ page, context }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await login(page, A, '/invoice/invoices');
-  const created = await api<{ id: string; number: string }>(context, A, 'POST', '/invoice/invoices', {
+  const created = await issueByHand(context, {
     customer_name: `e2e Talleres ${RUN}`,
     customer_tax_id: 'B12345674',
     customer_address: 'Calle Luna 3, Madrid',
     lines: [{ description: 'e2e Course', quantity: '1', unit_price: 10000, tax_rate: '21' }],
   });
-  expect(created.status, JSON.stringify(created.data)).toBe(201);
-  issuedIds.add(created.data.id);
-  await openInvoice(page, created.data);
+  await openInvoice(page, created);
   const detail = shown(page);
   await detail.locator('[data-testid=invoice-document-print]').click();
   await expect(toastSaying(page, `Sent to ${OFFICE}.`)).toBeVisible();
@@ -207,13 +205,13 @@ test('INVOICE-F18 → PRINTING-F08: «Print / PDF» of an invoice queues its A4 
   expect([page_.document_type, page_.format, page_.reference, page_.source_app, page_.printer_name]).toEqual([
     'invoice',
     'a4',
-    created.data.number,
+    created.number,
     'invoice',
     OFFICE,
   ]);
   // The receipt printer never takes an A4 page.
   expect((await jobsOf(context, till)).some((job) => job.format === 'a4')).toBe(false);
   await flowShots(page, 'PRINTING-F08-invoice', async (p) => {
-    await expect(a4(p)).toContainText(created.data.number);
+    await expect(a4(p)).toContainText(created.number);
   });
 });

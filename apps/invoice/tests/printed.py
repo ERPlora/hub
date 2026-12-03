@@ -3,12 +3,15 @@ title, its pages and its fonts, read by a PDF library and a QR reader that know 
 
 import base64
 import ctypes
+import dataclasses
 from collections import Counter
 from html.parser import HTMLParser
 
 import pypdfium2
 import pypdfium2.raw as pdfium
 import zxingcpp
+from live.errors import NotFound
+from live.operations import registry
 
 #: A4 in points, as a page of the file measures it.
 A4 = (595, 842)
@@ -93,3 +96,13 @@ def fonts_not_embedded(out) -> int:
             font = pdfium.FPDFTextObj_GetFont(shown.raw)
             missing += pdfium.FPDFFont_GetIsEmbedded(font) != 1
     return missing
+
+
+def unreadable_records(monkeypatch) -> None:
+    """From now on VeriFactu cannot read the record of any invoice: never an invoice without its QR."""
+
+    def unreadable(ctx, data):
+        raise NotFound("Not now.", code="verifactu.not_now")
+
+    by_invoice = "verifactu.record.by_invoice"
+    monkeypatch.setitem(registry, by_invoice, dataclasses.replace(registry[by_invoice], fn=unreadable))

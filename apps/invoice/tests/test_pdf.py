@@ -29,6 +29,7 @@ from apps.invoice.tests.printed import (
     sizes,
     text,
     title,
+    unreadable_records,
     words,
     words_of_page,
 )
@@ -409,11 +410,7 @@ def test_without_verifactu_in_the_server_it_has_no_qr(issuer, monkeypatch):
 def test_a_record_that_cannot_be_read_makes_no_pdf(issuer, monkeypatch):
     """Never an invoice without its QR."""
     invoice = manual()
-
-    def unreadable(ctx, data):
-        raise NotFound("Not now.", code="verifactu.not_now")
-
-    monkeypatch.setitem(registry, BY_INVOICE, dataclasses.replace(registry[BY_INVOICE], fn=unreadable))
+    unreadable_records(monkeypatch)
 
     with pytest.raises(Conflict) as refused:
         downloaded(invoice)

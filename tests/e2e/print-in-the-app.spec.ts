@@ -8,7 +8,7 @@
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { A, api, capture, login, shown } from './helpers';
-import { issuedIds, openInvoice } from './invoice-helpers';
+import { issueByHand, openInvoice } from './invoice-helpers';
 import { freshSession } from './cash-session-helpers';
 import { type Product } from './inventory-helpers';
 import { endPrintRun, type PrintRun, startPrintRun } from './print-run-helpers';
@@ -174,20 +174,18 @@ test('SALE-F21: an app from before the print screen says, in Spanish too, to upd
 test('INVOICE-F18: «Print / PDF» of an invoice opens the app\'s print screen with its A4 page', async ({ page, context }) => {
   await appBridge(context);
   await login(page, A, '/invoice/invoices');
-  const created = await api<{ id: string; number: string }>(context, A, 'POST', '/invoice/invoices', {
+  const created = await issueByHand(context, {
     customer_name: `e2e App Talleres ${RUN}`,
     customer_tax_id: 'B12345674',
     customer_address: 'Calle Luna 3, Madrid',
     lines: [{ description: 'e2e App course', quantity: '1', unit_price: 10000, tax_rate: '21' }],
   });
-  expect(created.status, JSON.stringify(created.data)).toBe(201);
-  issuedIds.add(created.data.id);
-  await openInvoice(page, created.data);
+  await openInvoice(page, created);
   await expect(shown(page).locator('[data-testid=invoice-document-print]')).toBeEnabled();
   await shown(page).locator('[data-testid=invoice-document-print]').click();
   const html = await theDocument(page);
-  expectStandalone(html, `Invoice ${created.data.number}`);
-  expect(html).toContain(created.data.number);
+  expectStandalone(html, `Invoice ${created.number}`);
+  expect(html).toContain(created.number);
   expect(html).toContain(`e2e App Talleres ${RUN}`);
   await paintAsTheApp(page, html, 'INVOICE-F18');
 });
