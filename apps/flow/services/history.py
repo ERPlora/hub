@@ -5,7 +5,7 @@ import datetime as dt
 import logging
 
 from django.db.models import Q, TextField
-from django.db.models.functions import Cast, Coalesce
+from django.db.models.functions import Cast
 from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
@@ -14,7 +14,13 @@ from live.operations import operation
 from apps.flow.models import Flow, FlowRun, Question
 from apps.flow.queries.reads import SYSTEM
 from apps.flow.queries.reasons import say
-from apps.flow.queries.runs import RESUME_DAYS, resume_problem
+from apps.flow.queries.runs import (
+    HISTORY_DAYS,
+    RESUME_DAYS,
+    failures_keeping_reads,
+    finished_runs,
+    resume_problem,
+)
 from apps.flow.schemas.fields import DueIn, DueOut
 from apps.flow.schemas.history import ChangedOut, CustomerErasedIn
 
@@ -22,17 +28,8 @@ from .engine import _finish, _own, _remember_read
 
 logger = logging.getLogger(__name__)
 
-#: How long the history keeps a finished run (the old Hub's 90 days, fixed, for every hub).
-HISTORY_DAYS = 90
 #: At most this many runs go per pass: bounded, never one mass delete at the busiest hour.
 PRUNE_BATCH = 500
-#: The runs that can no longer go on: what the history may forget (waiting and running ones never).
-FINISHED = (
-    FlowRun.Status.SUCCEEDED,
-    FlowRun.Status.STOPPED,
-    FlowRun.Status.FAILED,
-    FlowRun.Status.CANCELLED,
-)
 
 #: The runs that may still go on with what they keep (FLOW-F23, F27, F28); one stopped by an error goes on only if
 #: it is resumed (FLOW-F24, ``resume_problem``).
@@ -152,25 +149,22 @@ def erase_customer(ctx: OperationContext, data: CustomerErasedIn) -> dict:
     input=DueIn,
     output=DueOut,
     ai={
-        "description": "System only, a scheduled task, every hour: deletes the finished runs older than 90 days "
-        "(the history keeps 90 days); a run that is waiting or running is never touched.",
+        "description": "System only, a scheduled task, at most once an hour and only when the history has something "
+        "to forget (flow.run.next_prune): deletes the finished runs older than 90 days (the history keeps 90 days); "
+        "a run that is waiting or running is never touched.",
         "risk": "normal",
     },
 )
 def prune_runs(ctx: OperationContext, data: DueIn) -> dict:
     cutoff = timezone.now() - dt.timedelta(days=HISTORY_DAYS)
     doomed = list(
-        FlowRun.objects.filter(status__in=FINISHED)
-        .annotate(ended=Coalesce("finished_at", "started_at"))
+        finished_runs()
         .filter(ended__lt=cutoff)
         .order_by("ended", "id")
         .values_list("pk", flat=True)[:PRUNE_BATCH]
     )
     # A failure older than RESUME_DAYS can no longer be resumed: what its steps read goes (FLOW-F24), its ids stay.
-    expired = FlowRun.objects.filter(
-        status=FlowRun.Status.FAILED,
-        finished_at__lt=timezone.now() - dt.timedelta(days=RESUME_DAYS),
-    ).exclude(outputs={})
+    expired = failures_keeping_reads().filter(finished_at__lt=timezone.now() - dt.timedelta(days=RESUME_DAYS))
     for failed in expired.select_for_update(skip_locked=True).order_by("id")[:PRUNE_BATCH]:
         _remember_read(failed)
         failed.outputs = {}

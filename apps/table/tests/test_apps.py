@@ -166,14 +166,14 @@ def test_every_operation_is_a_tool_of_the_assistant():
     # The assistant uses the app by voice and text with the user's own session: the operation's
     # permission is its only door. A command says its risk; a read has none. A tool says what a
     # person types to ask for it (table is in LIVE_ASSISTANT_ASKS_REQUIRED, hub#1081); the
-    # platform's own writes (permission ``table.system``) are no tool and say none.
+    # platform's own writes and the read the scheduler asks (permission ``table.system``) are no tool and say none.
     from live.operations import registry
 
     from base.assistant.tools import is_tool
 
     operations = [op for name, op in registry.items() if name.startswith("table.")]
-    assert len(operations) == 38
-    assert sum(is_tool(op) for op in operations) == 33  # positive control: the platform's 5 are left out
+    assert len(operations) == 39
+    assert sum(is_tool(op) for op in operations) == 33  # positive control: the platform's 6 are left out
     for op in operations:
         assert isinstance(op.ai, dict) and op.ai.get("description"), op.name
         expected = {"description", "risk"} if op.kind == "command" else {"description"}
@@ -214,14 +214,16 @@ def test_every_input_field_says_what_it_is():
             assert info.description, f"{name}: {field}"
 
 
-def test_the_expired_holds_are_swept_every_hour_as_the_system():
-    # TABLE-F29: the worker runs it on every hub; reading the plan already ignores them.
+def test_the_expired_holds_are_swept_as_the_system_at_most_every_hour_and_only_once_one_is_due():
+    # TABLE-F29: the worker runs it on every hub, at the first hour its read says a hold's window ended; reading the
+    # plan already ignores them.
     assert table().scheduled_tasks == [
         {
             "name": "expire_table_holds",
             "operation": "table.hold.expire",
             "cron": "0 * * * *",
             "catch_up": "collapse",
+            "pending": "table.hold.next_expiry",
         }
     ]
     from live.operations import get

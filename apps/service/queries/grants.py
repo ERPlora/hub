@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from uuid import UUID
 
 from babel.dates import format_date
-from django.db.models import Count, IntegerField, OuterRef, Q, Subquery, Sum, Value
+from django.db.models import Count, IntegerField, OuterRef, Q, QuerySet, Subquery, Sum, Value
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -60,6 +60,12 @@ def live_sessions(now: dt.datetime) -> Q:
     return Q(status=Redemption.Status.CONSUMED) | Q(
         status=Redemption.Status.HELD, hold_until__gt=now
     )
+
+
+def held_sessions() -> QuerySet:
+    """The sessions held at the till and not yet charged nor released: what the expiry marks once their
+    ``hold_until`` passes (SERVICE-F25)."""
+    return Redemption.objects.filter(status=Redemption.Status.HELD)
 
 
 def grants(now: dt.datetime | None = None):

@@ -899,14 +899,15 @@ If it fails: the same notices as when seating a party at a free or reserved tabl
 Involved: RESERVATION-F11, TABLE-F10, TABLE-F25
 
 ### TABLE-F29 Expire the holds that are due
-<!-- from WORKBOOK.md sha256:8219c2551176 -->
+<!-- from WORKBOOK.md sha256:8547eb88bcec -->
 Status: done
 Actor: system
 Screen: none
 Steps:
 1. A hold whose window has already passed stops painting the table at that same moment (it is compared
    with the real time, with its zone).
-2. Every hour, Tables marks them as expired and erases their name.
+2. In the first hour after its window ends, Tables marks them as expired and erases their name. While no table
+   is held, the task does not run.
 In: the time.
 Out: the expired holds, without a name (announces: `table.table.hold_released` once per expired hold,
 with its table; nothing if none expired).

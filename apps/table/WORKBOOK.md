@@ -857,7 +857,8 @@ Pantalla: ninguna
 Pasos:
 1. Una retención cuya ventana ya pasó deja de pintar la mesa en el mismo momento (se compara con la
    hora real, con su zona).
-2. Cada hora, Mesas las marca como caducadas y les borra el nombre.
+2. En la primera hora desde que acaba su ventana, Mesas las marca como caducadas y les borra el nombre. Mientras
+   ninguna mesa está retenida, la tarea no corre.
 Entra: la hora.
 Sale: las retenciones caducadas, sin nombre (avisa: `table.table.hold_released` una vez por cada
 retención caducada, con su mesa; nada si no caducó ninguna).
@@ -1221,8 +1222,14 @@ Ventas (`sale.add_sale`), que tienen todos los papeles menos la gestoría.
 - **Administrador de Django con CRUD completo** (PLAN §17): zonas, mesas, cuentas de mesa,
   recorrido, retenciones y ajustes; ids y fechas en solo lectura. Lo que guarda no pasa por las
   operaciones ni deja aviso.
-- **Tarea programada**: `expire_table_holds` (`table.hold.expire`, cada hora, en UTC, `collapse`): la
-  corre el worker (`base/scheduler.py`), en cada negocio y con su ámbito (`base.hub_visits`).
+- **Tarea programada**: `expire_table_holds` (`table.hold.expire`, `0 * * * *`, en UTC, `collapse`), por demanda:
+  su `pending`, `table.hold.next_expiry` (`queries/scheduled_pending.py`, solo del sistema y sin ruta), dice el menor
+  `held_until` de las retenciones vigentes (`held` de `queries/holds.py`, el mismo filtro que usa la caducidad), o
+  ninguno, y entonces el worker no entra en el negocio por ella; si lo hay, corre en la primera hora en punto desde
+  ese momento. La hora se rehace al terminar cada ejecución y al final de cada visita: retener una mesa a mano o por
+  una reserva, o mover la reserva, graba su evento y su aviso trae la visita (`tests/test_scheduled_pending.py`). El
+  permiso solo del sistema, `table.system`, vive en `queries/holds.py` para que lo lean las dos puertas. La corre el
+  worker (`base/scheduler.py`), en cada negocio y con su ámbito (`base.hub_visits`).
 
 ### Lo que NO hace, a propósito
 

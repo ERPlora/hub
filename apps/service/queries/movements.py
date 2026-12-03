@@ -74,7 +74,7 @@ def _movement(ctx: OperationContext, grant: Grant) -> dict:
 
 
 def _lapsed(now: dt.datetime) -> Q:
-    """A hold past its deadline that the hourly task has not marked yet: it reads as expired."""
+    """A hold past its deadline that the scheduled expiry has not marked yet: it reads as expired."""
     return Q(status=Redemption.Status.HELD, hold_until__lte=now)
 
 

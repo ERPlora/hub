@@ -23,6 +23,7 @@ from . import (
     floor_plan as floor_plan,
     settings as settings,
     holds as holds,
+    scheduled_pending as scheduled_pending,
     floor as floor,
     lookups as lookups,
     paging as paging,

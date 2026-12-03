@@ -84,13 +84,14 @@ def test_every_operation_has_a_route_and_is_open_to_api_keys():
     from live.operations import registry
 
     ops = {name for name in registry if name.startswith("printing.")}
-    # The platform's own have no door: no route, no API key, no assistant — the scheduled prune (PRINTING-F20),
-    # the read of /ws/print's hello (printing.device.get: the device's id never travels in a URL) and the device's
+    # The platform's own have no door: no route, no API key, no assistant — the scheduled prune (PRINTING-F20) and the
+    # read of when it has work (printing.job.next_prune), the read of /ws/print's hello (printing.device.get: the device's id never travels in a URL) and the device's
     # presence /ws/print tells at its hello and beats (printing.device.seen, print_presence), and what the hub's devices
     # print, which base says before an entry on another device signs them out (printing.device.duties, device_duties),
     # and the count of the bell's «Check the paper of “…”» (printing.job.count_unknown; printing.job.summary says it).
     platform = {
         "printing.job.prune",
+        "printing.job.next_prune",
         "printing.device.get",
         "printing.device.seen",
         "printing.device.duties",

@@ -11,6 +11,7 @@ from live.outbox import record_event
 
 from apps.table import events
 from apps.table.models import SessionMove, TableSession
+from apps.table.queries.holds import SYSTEM
 from apps.table.queries.lookups import find_session
 from apps.table.queries.sessions import order_is_open, session_out
 from apps.table.schemas.fields import DeletedOut
@@ -28,7 +29,6 @@ from apps.table.services.writes import (
     BILL_MISMATCH,
     LIVE,
     S,
-    SYSTEM,
     _bring_order,
     _event,
     _open_session,

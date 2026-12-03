@@ -1464,8 +1464,8 @@ Los avisos llevan ids, nunca nombres ni contenidos.
   se reanuda (FLOW-F25).
 - **Una consulta trae como mucho 100 filas**, el tope de toda lista del Hub.
 - **Catálogo sin inventar nombres**: los avisos son los `events.ALL` de las apps activas (todas declaran
-  el suyo), menos los de su `events.SYSTEM_ONLY`, que solo anota la plataforma y no arrancan nada (la limpieza de
-  cada hora de Impresión y lo que trae de vuelta una recuperación, que nunca arranca una automatización); cada
+  el suyo), menos los de su `events.SYSTEM_ONLY`, que solo anota la plataforma y no arrancan nada (la limpieza
+  programada de Impresión y lo que trae de vuelta una recuperación, que nunca arranca una automatización); cada
   aviso ofrecido tiene su frase `flow.events.*` en `en` y en `es` (`test_event_words.py`); las acciones y consultas, las operaciones registradas de las apps activas cuyo permiso
   declara su app (las de «solo la plataforma» quedan fuera) **y que no necesitan a una persona delante**:
   toda operación con `ai.risk == "high"` (anular, devolver, borrar, enviar a Hacienda, `go_live`…) o que
@@ -1658,7 +1658,7 @@ Los avisos llevan ids, nunca nombres ni contenidos.
   segunda mano. Lo prueban `tests/test_recovery.py` y `base/tests/test_relay_carried.py`.
 - **Lo que leyeron los pasos** (`outputs`: la ficha de un cliente…) solo se guarda mientras la ejecución
   puede seguir: esperando, o parada por un error durante `RESUME_DAYS` (7) para reanudarla (FLOW-F24);
-  al terminar bien, por una condición o cancelada se vacía, y la poda de cada hora vacía la de un fallo de
+  al terminar bien, por una condición o cancelada se vacía, y la poda programada vacía la de un fallo de
   más de 7 días, así que un historial terminado no guarda copias de datos de otras apps. Lo que trajo el
   aviso (`input`) sí se queda con la ejecución. Antes de olvidarlo (al terminar, al acabar cada turno del
   asistente, cuya conversación guarda lo que leyeron sus herramientas, y en la poda) se guardan en `read_ids` los
@@ -1704,9 +1704,11 @@ Los avisos llevan ids, nunca nombres ni contenidos.
   posterior lee `steps.<id>.approved`, `.expired`, `.note` y `.answered_by`. Borrar la automatización cancela
   sus ejecuciones `asking` y sus preguntas. Este paso no pide permiso: no hace nada fuera de la app.
 - **Retención** (hub#699: 90 días fijos, sin ajuste por hub): la tarea programada
-  `flow.run.prune` (cada hora, en el minuto 17) borra como mucho `PRUNE_BATCH` (500) ejecuciones
-  terminadas (`succeeded`, `stopped`, `failed`, `cancelled`) cuya hora de fin —o de inicio, si no la
-  tienen— pasa de `HISTORY_DAYS` (90), las más viejas primero, y deja en el log cuántas borró. Una
+  `flow.run.prune` (`17 * * * *`, como mucho una vez por hora y solo cuando hay algo que olvidar) borra como
+  mucho `PRUNE_BATCH` (500) ejecuciones terminadas (`succeeded`, `stopped`, `failed`, `cancelled`) cuya hora de
+  fin —o de inicio, si no la tienen— pasa de `HISTORY_DAYS` (90), las más viejas primero, y deja en el log cuántas
+  borró; en la misma pasada vacía lo que leyeron los pasos de las paradas por un error de más de `RESUME_DAYS` (7).
+  Las dos listas, `finished_runs` y `failures_keeping_reads`, y los dos plazos viven en `queries/runs.py`. Una
   ejecución que espera o está en marcha no caduca. No deja aviso: borrar historial no es un hecho del
   negocio, y la red de seguridad de 300 s de las consultas vivas pone la lista al día.
 - **Horarios**: `python-dateutil` (`rrule`, ya dependencia del Hub), en la zona del negocio; `fire_due`
@@ -1718,18 +1720,20 @@ Los avisos llevan ids, nunca nombres ni contenidos.
   real (`tests/test_relay.py`: una pasada del worker entrega el aviso de Clientes, la segunda no repite nada, y
   un aviso del negocio B arranca su ejecución en B y solo B lo oye).
 - **Dónde corre** (hub#602): el worker (`run_worker`) entra en cada negocio que sirve,
-  en su BD y en su propio ámbito (`base.hub_visits`: `use_hub` y `Scope("host", slug)`), y allí corre las tres
-  tareas programadas por demanda (`fire_due`, `resume_due` y `expire_questions`) como el sistema: solo ve las
-  automatizaciones de ese negocio (FLOW-F22, F23 y F30). Cada una declara en `apps.py` su `pending`, una lectura de
+  en su BD y en su propio ámbito (`base.hub_visits`: `use_hub` y `Scope("host", slug)`), y allí corre las cuatro
+  tareas programadas por demanda (`fire_due`, `resume_due`, `expire_questions` y `prune`) como el sistema: solo ve las
+  automatizaciones de ese negocio (FLOW-F16, F22, F23 y F30). Cada una declara en `apps.py` su `pending`, una lectura de
   `queries/scheduled_pending.py` que dice la primera hora a la que tiene trabajo, sacada de las mismas filas que toma
   la tarea: `flow.schedule.next_fire` (el menor `next_fire_at` de las automatizaciones encendidas, sin borrar, con
   horario o fecha; el mismo filtro, `scheduled_flows`, que usa `fire_due`), `flow.run.next_resume` (el menor
   `resume_at` de las ejecuciones `waiting` y `calling`: el fin de una espera o del plazo de una llamada) y
-  `flow.question.next_expiry` (el menor `resume_at` de las `asking`, que es el plazo de su pregunta). Sin nada, ninguna
-  tiene próxima hora y el worker no entra por ellas; con algo, corren en el primer minuto de su cron desde esa hora
-  (`base.scheduler`). La hora se rehace al terminar cada ejecución y al final de cada visita: lo que deja trabajo
-  (guardar o encender una automatización con horario, aparcar una ejecución, hacer una pregunta) graba su evento, y
-  su aviso trae la visita. `prune` sigue en su hora fija. `WORKER_SCOPE_SLUG` solo queda para `base.scheduler.run_due` sin ámbito, el de los tests que
+  `flow.question.next_expiry` (el menor `resume_at` de las `asking`, que es el plazo de su pregunta) y
+  `flow.run.next_prune` (la primera entre la ejecución terminada más vieja más `HISTORY_DAYS` y la parada por un error
+  más vieja que aún guarda lo que leyeron sus pasos más `RESUME_DAYS`). Sin nada, ninguna tiene próxima hora y el
+  worker no entra por ellas; con algo, corren en el primer minuto de su cron desde esa hora (`prune`, en el primer
+  minuto 17) (`base.scheduler`). La hora se rehace al terminar cada ejecución y al final de cada visita: lo que deja
+  trabajo (guardar o encender una automatización con horario, aparcar una ejecución, hacer una pregunta, terminar una
+  ejecución) graba su evento, y su aviso trae la visita. `WORKER_SCOPE_SLUG` solo queda para `base.scheduler.run_due` sin ámbito, el de los tests que
   llaman a una tarea directamente; una operación con el ámbito de otro negocio dentro de `use_hub` se rechaza (`HubContextMismatch`). El worker
   reparte además el outbox de cada negocio en cada tick (5 s, `base/relay.py`):
   entrega a `flow` los avisos de las demás apps y sus propios `flow.run.parked`

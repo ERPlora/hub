@@ -123,14 +123,16 @@ class ServiceConfig(LiveAppConfig):
     ]
     # Positional (id, label, icon, path): scripts/app-icons.mjs reads every line starting with
     # `icon =` as the module's own icon. Each entry is also a tab of the app's pages.
-    # SERVICE-F25: the holds of the till nobody charged in a day are marked expired, every hour, by the
-    # worker as the system (cron in UTC). Reading a balance already skips them.
+    # SERVICE-F25: the holds of the till nobody charged in a day are marked expired by the worker as the system (cron
+    # in UTC), at most once an hour and only from the hour its ``pending`` says a hold's day ended. Reading a balance
+    # already skips them.
     scheduled_tasks = [
         {
             "name": "expire_session_holds",
             "operation": "service.session.expire",
             "cron": "0 * * * *",
             "catch_up": "collapse",
+            "pending": "service.session.next_expiry",
         }
     ]
     navigation = [

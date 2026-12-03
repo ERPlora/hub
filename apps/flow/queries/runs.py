@@ -1,10 +1,11 @@
-"""The runs of an automation (``flow.run.list`` and ``flow.run.get``) and whether one can be resumed from the
-step that failed (FLOW-F24)."""
+"""The runs of an automation (``flow.run.list`` and ``flow.run.get``), whether one can be resumed from the
+step that failed (FLOW-F24) and which of them the history's prune forgets (FLOW-F16)."""
 
 import datetime as dt
 from typing import Any
 
-from django.db.models import Count, Q
+from django.db.models import Count, Q, QuerySet
+from django.db.models.functions import Coalesce
 from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext_lazy
@@ -23,8 +24,17 @@ from .values import _moment_words
 RUN_NOT_FOUND = _("That run does not exist in this business.")
 
 #: How long a run that stopped by an error keeps what its steps left, to be resumed (FLOW-F24); after
-#: that, the hourly prune forgets it (what a step read is never kept longer than a wait could).
+#: that, the history's prune forgets it (what a step read is never kept longer than a wait could).
 RESUME_DAYS = 7
+#: How long the history keeps a finished run (the old Hub's 90 days, fixed, for every hub).
+HISTORY_DAYS = 90
+#: The runs that can no longer go on: what the history may forget (waiting and running ones never).
+FINISHED = (
+    FlowRun.Status.SUCCEEDED,
+    FlowRun.Status.STOPPED,
+    FlowRun.Status.FAILED,
+    FlowRun.Status.CANCELLED,
+)
 #: Failures that happened before any step ran, or that the same steps would hit again for sure.
 NOT_RESUMABLE = frozenset(
     {
@@ -80,6 +90,17 @@ def resume_problem(run: FlowRun, now) -> tuple[str, str] | None:
     if lost or ended < now - dt.timedelta(days=RESUME_DAYS):
         return "flow.resume_expired", RESUME_EXPIRED % {"days": RESUME_DAYS}
     return None
+
+
+def finished_runs() -> QuerySet:
+    """The finished runs, each with ``ended``: what the prune deletes ``HISTORY_DAYS`` after it."""
+    return FlowRun.objects.filter(status__in=FINISHED).annotate(ended=Coalesce("finished_at", "started_at"))
+
+
+def failures_keeping_reads() -> QuerySet:
+    """The runs stopped by an error that still keep what their steps read: what the prune empties ``RESUME_DAYS``
+    after they ended."""
+    return FlowRun.objects.filter(status=FlowRun.Status.FAILED).exclude(outputs={})
 
 
 def run_row(run: FlowRun) -> dict[str, Any]:

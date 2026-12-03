@@ -244,7 +244,7 @@ cierra la ventana sin guardarlo. Con la ventana como se abrió, atrás la cierra
 | SERVICE-F22 | Pagar una línea con un bono | hecho (con Ventas, SALE-F27) |
 | SERVICE-F23 | Soltar la sesión si la línea o la cuenta desaparecen | hecho |
 | SERVICE-F24 | Dar por gastadas las sesiones al cobrar | hecho (conceder los bonos vendidos en el tique, no: ver «Lo que queda fuera») |
-| SERVICE-F25 | La sesión retenida que nadie cobra vuelve sola | hecho (al leer y con la tarea de cada hora) |
+| SERVICE-F25 | La sesión retenida que nadie cobra vuelve sola | hecho (al leer y con la tarea programada) |
 | SERVICE-F26 | Devolver la sesión al devolver la venta | hecho (con Ventas, SALE-F32) |
 | SERVICE-F27 | Devolver la sesión al anular la venta | hecho (anular los bonos vendidos en ella, no: ver «Lo que queda fuera») |
 | SERVICE-F28 | Unir dos fichas: los bonos pasan a la que queda | hecho |
@@ -780,14 +780,15 @@ negocio, tampoco se cobra.
 Implicados: SALE-F01, SALE-F22, SALE-F27, SALE-F28
 
 ### SERVICE-F25 La sesión retenida que nadie cobra vuelve sola
-Estado: hecho (al leer y con la tarea de cada hora)
+Estado: hecho (al leer y con la tarea programada)
 Actor: sistema
 Pantalla: ninguna
 Pasos:
 1. Una sesión reservada en un cobro tiene un día de plazo para cobrarse (por ejemplo, una cuenta
    aparcada y olvidada).
-2. Pasado el plazo deja de contar en el saldo del bono al momento; la tarea de cada hora la marca como
-   **Caducada** en **Movimientos**.
+2. Pasado el plazo deja de contar en el saldo del bono al momento; la tarea programada la marca como
+   **Caducada** en **Movimientos** en la primera hora desde que vence. Mientras no hay ninguna sesión reservada, la
+   tarea no corre.
 3. Si se vuelve a esa cuenta, la línea sigue marcada, pero cobrarla se rechaza (SERVICE-F24): se
    deshace el bono y se vuelve a aplicar.
 Entra: las sesiones reservadas sin cobrar y su plazo.
@@ -1111,7 +1112,7 @@ sesión, se pueden seguir en vivo.
 | Reserva una sesión de un bono para una línea de la cuenta (la llama Ventas) | gastar sesiones | F22 | `service.session.hold` |
 | Suelta una sesión reservada (la llama Ventas) | gastar sesiones | F23 | `service.session.release` |
 | Da por gastadas las sesiones reservadas de una venta cobrada (la llama Ventas) | gastar sesiones | F24 | `service.session.settle` |
-| Marca como caducadas las reservas vencidas (tarea de cada hora) | sistema | F25 | `service.session.expire` |
+| Marca como caducadas las reservas vencidas (tarea programada) | sistema | F25 | `service.session.expire` |
 | Devuelve al bono sesiones gastadas en una venta anulada o devuelta (la llama Ventas) | devolver sesiones | F26, F27 | `service.session.return` |
 
 ### Lo que avisa
@@ -1131,7 +1132,7 @@ sesión, se pueden seguir en vivo.
 | Bono anulado | Anular | La compra, el bono y la clienta, sin el motivo | `service.grant.voided` |
 | Bono ajustado | Ajustar | La compra y las cantidades, sin el motivo | `service.grant.adjusted` |
 | Sesión gastada | Gastar | La compra, la sesión y el servicio | `service.grant.redeemed` |
-| Sesión reservada / soltada / caducada | Reservar en el cobro, soltarla, la tarea de cada hora | La sesión y la compra | `service.session.reserved`, `.released`, `.expired` |
+| Sesión reservada / soltada / caducada | Reservar en el cobro, soltarla, la tarea programada | La sesión y la compra | `service.session.reserved`, `.released`, `.expired` |
 | Sesión entregada al cobrar | Cobrar la venta | La sesión, la compra y la venta | `service.session.settled` |
 | Sesión devuelta | Anular o devolver la venta | La sesión, la compra y el documento, sin el motivo | `service.session.returned` |
 | Bonos reasignados | Unir dos fichas | La ficha que queda y la absorbida | `service.grant.reassigned` |
@@ -1348,8 +1349,13 @@ Los papeles llegan del SaaS con prefijo (`hub_owner`, `hub_admin`, `hub_manager`
   propia fila; asignar bloquea la asignación que ya existía antes de retener el servicio, el orden en que el
   borrado del admin de un servicio borra sus asignaciones y después el servicio. Hay tests con hilos de cada
   carrera.
-- **Tareas programadas**: `scheduled_tasks` del `AppConfig` declara `service.session.expire` cada
-  hora (`0 * * * *`, UTC, `collapse`): la corre el worker (`base/scheduler.py`), en cada negocio y con su
+- **Tareas programadas**: `scheduled_tasks` del `AppConfig` declara `service.session.expire`
+  (`0 * * * *`, UTC, `collapse`) por demanda: su `pending`, `service.session.next_expiry`
+  (`queries/scheduled_pending.py`, solo del sistema y sin ruta), dice el menor `hold_until` de las sesiones
+  reservadas (`held_sessions` de `queries/grants.py`, el mismo filtro que usa la caducidad), o ninguno, y entonces el
+  worker no entra en el negocio por ella; si lo hay, corre en la primera hora en punto desde ese plazo. La hora se
+  rehace al terminar cada ejecución y al final de cada visita: reservar una sesión graba su evento y su aviso trae la
+  visita (`tests/test_scheduled_pending.py`). La corre el worker (`base/scheduler.py`), en cada negocio y con su
   ámbito (`base.hub_visits`). Además, el saldo no cuenta una reserva vencida y reservar de nuevo la
   misma línea marca antes la vencida.
 - **Bonos sin cliente** se calculan desde la ficha de Clientes (eliminada o anonimizada, y no unida a
