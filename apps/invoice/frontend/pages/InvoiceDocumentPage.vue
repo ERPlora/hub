@@ -15,7 +15,7 @@ import { IonButton } from '@ionic/vue';
 import { computed, shallowRef, useTemplateRef } from 'vue';
 import { useRouter } from 'vue-router';
 
-import FiscalRecordFollower, { type FiscalRecordState } from '../../../sale/frontend/components/document/FiscalRecordFollower.vue';
+import FiscalRecordFollower, { type FiscalRecordState } from '../components/FiscalRecordFollower.vue';
 import DocumentFacts from '../components/DocumentFacts.vue';
 import DocumentFrame from '../components/DocumentFrame.vue';
 import PageNotices from '../components/PageNotices.vue';
