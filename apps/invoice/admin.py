@@ -88,6 +88,7 @@ class InvoiceLineInline(admin.TabularInline):
     can_delete = False
     fields = (
         "position",
+        "kind",
         "description",
         "quantity",
         "unit_price",

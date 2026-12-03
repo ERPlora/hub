@@ -5,6 +5,7 @@ on each one (WORKBOOK.md)."""
 from django.utils.translation import gettext_lazy as _
 from live.meta import Category, Help, LiveAppConfig, Nav, SetupCheck, SetupStep
 
+from apps.invoice.document_layout import BLOCK_KINDS
 from apps.invoice.events import ISSUER_UPDATED, SERIES_EVENTS
 
 
@@ -22,6 +23,8 @@ class InvoiceConfig(LiveAppConfig):
         "QuoteLine": "history",
     }
     kind = "app"
+    # The kinds of a quote's or an invoice's free blocks, which no model field holds (they live in its blocks).
+    choices = {"block_kind": BLOCK_KINDS}
     verbose_name = _("Invoicing")
     icon = "ion:receipt-outline"
     category = Category.SALES

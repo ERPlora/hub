@@ -25,8 +25,8 @@ class RowKind(models.Model):
 
 
 def only_items_carry_money(name: str, *figures: str) -> models.CheckConstraint:
-    """The rule of the rows of ``name``: a row is an item, or a section or a note with ``figures`` and every figure
-    rows have at zero."""
+    """The rule of the rows of the table ``name``: a row is an item, or else a section or a note with every figure at
+    zero, also ``figures``, the ones that table has besides every row's."""
     zero = {**TEXT_ONLY, **dict.fromkeys(figures, 0)}
     return models.CheckConstraint(
         condition=Q(kind=ITEM) | Q(kind__in=(SECTION, NOTE), **zero), name=f"{name}_only_items_carry_money"

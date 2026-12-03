@@ -18,8 +18,8 @@ from apps.invoice.schemas.document_layout import (
     Blocks,
     AttentionText,
     DocumentLayoutOut,
-    RowKindCode,
     RowKindIn,
+    RowOut,
     with_an_item,
 )
 from apps.invoice.schemas.fields import (
@@ -197,9 +197,8 @@ class QuoteListIn(PageIn):
     dir: Direction = Field("desc", description=DIRECTION)
 
 
-class QuoteLineOut(Schema):
+class QuoteLineOut(RowOut):
     position: int
-    kind: RowKindCode
     description: str
     quantity: Decimal
     unit_price: Decimal = Field(description="Unit price WITHOUT tax, in cents with two decimals.")
@@ -207,9 +206,6 @@ class QuoteLineOut(Schema):
     base_amount: int = Field(json_schema_extra={"money": True})
     tax_amount: int = Field(json_schema_extra={"money": True})
     total_amount: int = Field(json_schema_extra={"money": True})
-    subtotal: int | None = Field(
-        description="A section's: the sum of the bases of its items; none for any other row.", json_schema_extra={"money": True}
-    )
 
 
 class QuoteRowOut(DocumentAmountsOut):

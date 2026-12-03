@@ -21,8 +21,8 @@ from apps.invoice.schemas.document_layout import (
     Blocks,
     AttentionText,
     DocumentLayoutOut,
-    RowKindCode,
     RowKindIn,
+    RowOut,
     with_an_item,
 )
 from apps.invoice.schemas.payment_details import InvoicePaymentIn, PaymentDetailsOut
@@ -296,10 +296,9 @@ class BreakdownOut(Schema):
     surcharge_quota: int = Field(description="Quota of the surcharge, cents.", json_schema_extra={"money": True})
 
 
-class InvoiceLineOut(Schema):
+class InvoiceLineOut(RowOut):
     id: UUID
     position: int
-    kind: RowKindCode
     description: str
     quantity: Decimal
     unit_price: Decimal = Field(
@@ -314,9 +313,6 @@ class InvoiceLineOut(Schema):
     base_amount: int = Field(json_schema_extra={"money": True})
     tax_amount: int = Field(json_schema_extra={"money": True})
     total_amount: int = Field(json_schema_extra={"money": True})
-    subtotal: int | None = Field(
-        description="A section's: the sum of the bases of its items; none for any other row.", json_schema_extra={"money": True}
-    )
     product_id: UUID | None
 
 

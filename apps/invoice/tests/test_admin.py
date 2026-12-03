@@ -113,6 +113,7 @@ def test_an_issued_invoice_is_read_with_its_fiscal_fields_read_only_and_never_de
     assert not lines.has_add_permission(request, None)
     assert not lines.has_delete_permission(request)
     assert set(lines.get_readonly_fields(request)) >= {
+        "kind",
         "description",
         "quantity",
         "unit_price",

@@ -117,6 +117,15 @@ def _placed(blocks: list[BlockIn]) -> list[BlockIn]:
 Blocks = Annotated[list[BlockIn], Field(max_length=BLOCKS_MAX), AfterValidator(_placed)]
 
 
+class RowOut(Schema):
+    """What every row of a document's table reads besides its own figures."""
+
+    kind: RowKindCode
+    subtotal: int | None = Field(
+        description="A section's: the sum of the bases of its items; none for any other row.", json_schema_extra={"money": True}
+    )
+
+
 class BlockOut(Schema):
     position: int = Field(description="Its place among the blocks: 1, 2…")
     kind: BlockKindCode = Field(json_schema_extra={"choices_of": "block_kind"})
