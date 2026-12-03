@@ -1631,14 +1631,17 @@ lo reintenta a los 2, 4, 8… segundos hasta 8 veces; pasado eso, sale con «Emi
 ### Lo que necesita de otras apps
 
 - **Ventas** (requisito): `sale.sale.invoice_source`, por nombre y con el permiso de la plataforma, para emitir
-  el documento de una venta: la venta tal como se cobró, con sus líneas y lo que valía cada una antes de
-  descuentos, bloqueada hasta que acaba la emisión (INVOICE-F01, INVOICE-F02, INVOICE-F06); sus devoluciones
-  y su anulación, leídas de sus filas; `sale.sale.get`, por nombre, para encontrar la venta de la que se pide la
-  factura tal como la ve quien pregunta (las suyas, sin «Ver las ventas de todos»): basta con poder ver facturas
-  (INVOICE-F20); `sale.refund.get`, por nombre y con el permiso de la plataforma, para nombrar una devolución por
-  su id (INVOICE-F09, INVOICE-F10); `sale.receipt_code.resolve`, igual, para saber qué venta abre el código
-  de un tique y si ha caducado (INVOICE-F04); y `sale.sale.record_invoice`, igual, para dar a la venta, a su
-  anulación o a su devolución el documento que esperaba (INVOICE-F06).
+  el documento de una venta o la rectificativa de su anulación: la venta tal como se cobró, con sus líneas y lo
+  que valía cada una antes de descuentos y, si está anulada, cuándo y por qué, bloqueada hasta que acaba la
+  emisión (INVOICE-F01, INVOICE-F02, INVOICE-F06, INVOICE-F07); `sale.refund.invoice_source`, igual, para
+  emitir la rectificativa de una devolución: la devolución con lo que vuelve y lo que la venta llevaba devuelto
+  hasta ella, con la venta bloqueada igual (INVOICE-F09, INVOICE-F10); `sale.sale.get`, por nombre, para
+  encontrar la venta de la que se pide la factura tal como la ve quien pregunta (las suyas, sin «Ver las ventas
+  de todos»): basta con poder ver facturas (INVOICE-F20); `sale.refund.get`, por nombre y con el permiso de la
+  plataforma, para nombrar una devolución por su id (INVOICE-F09, INVOICE-F10); `sale.receipt_code.resolve`,
+  igual, para saber qué venta abre el código de un tique y si ha caducado (INVOICE-F04); y
+  `sale.sale.record_invoice`, igual, para dar a la venta, a su anulación o a su devolución el documento que
+  esperaba (INVOICE-F06).
 - **Impuestos** (requisito): la regla congelada en cada línea de la venta (impuesto, régimen,
   calificación, tipo y recargo) y, en el alta manual por categoría, la regla vigente el día de la factura
   (`resolve_tax`, en el territorio fiscal del negocio); el impuesto de un territorio (`tax_kind_of`,

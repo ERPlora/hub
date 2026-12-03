@@ -1700,17 +1700,19 @@ notice delivery hands it these notices afterwards and, if that one stayed "pendi
 8… seconds up to 8 times; after that, it comes out with "Issue now" (INVOICE-F06).
 
 ### What it needs from other apps
-<!-- from WORKBOOK.md sha256:ecd8f9788033 -->
+<!-- from WORKBOOK.md sha256:ad9396fbafc5 -->
 
 - **Sales** (requirement): `sale.sale.invoice_source`, by name and with the platform's permission, to issue
-  the document of a sale: the sale as it was charged, with its lines and what each was worth before any
-  discount, locked until the issue ends (INVOICE-F01, INVOICE-F02, INVOICE-F06); its refunds and its void,
-  read from its rows; `sale.sale.get`, by name, to find the sale whose invoice is asked for as whoever asks
-  sees it (their own, without "See everyone's sales"): being able to see invoices is enough (INVOICE-F20);
-  `sale.refund.get`, by name and with the platform's permission, to name a refund by its id (INVOICE-F09,
-  INVOICE-F10); `sale.receipt_code.resolve`, likewise, to know which sale a ticket's code opens and
-  whether it has expired (INVOICE-F04); and `sale.sale.record_invoice`, likewise, to give the sale, its void
-  or its refund the document it was waiting for (INVOICE-F06).
+  the document of a sale or the rectifying invoice of its void: the sale as it was charged, with its lines and
+  what each was worth before any discount and, if it is voided, when and why, locked until the issue ends
+  (INVOICE-F01, INVOICE-F02, INVOICE-F06, INVOICE-F07); `sale.refund.invoice_source`, likewise, to issue the
+  rectifying invoice of a refund: the refund with what goes back and what the sale had given back up to it,
+  with the sale locked the same way (INVOICE-F09, INVOICE-F10); `sale.sale.get`, by name, to find the sale
+  whose invoice is asked for as whoever asks sees it (their own, without "See everyone's sales"): being able to
+  see invoices is enough (INVOICE-F20); `sale.refund.get`, by name and with the platform's permission, to name
+  a refund by its id (INVOICE-F09, INVOICE-F10); `sale.receipt_code.resolve`, likewise, to know which sale a
+  ticket's code opens and whether it has expired (INVOICE-F04); and `sale.sale.record_invoice`, likewise, to
+  give the sale, its void or its refund the document it was waiting for (INVOICE-F06).
 - **Taxes** (requirement): the rule frozen in each line of the sale (tax, regime, qualification, rate and
   surcharge) and, in the manual entry by category, the rule in force on the day of the invoice (`resolve_tax`, in the
   business's tax territory); the tax of a territory (`tax_kind_of`, `business_tax_kind`) for what has no

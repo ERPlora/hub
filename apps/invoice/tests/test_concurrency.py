@@ -7,6 +7,8 @@ the same invoice at once are one rectification, and the other is refused without
 """
 
 import datetime as dt
+from contextlib import contextmanager
+from functools import partial
 
 import pytest
 from django.db import connections
@@ -19,8 +21,16 @@ from apps.invoice.models import Invoice, InvoiceSeries, Issuer
 from apps.invoice.tests.conftest import HUB_DB_COMMITTED, ISSUER, deliver, run
 from apps.invoice.tests.manual import manual
 from apps.sale.models.sales import Sale
+from base.tenancy import context
 from base.tenancy.tests import hubs
-from base.tenancy.tests.concurrency import HOW, admin_delete, at_once, meanwhile
+from base.tenancy.tests.concurrency import (
+    HOW,
+    admin_delete,
+    at_once,
+    in_a_thread,
+    meanwhile,
+    waits_for_this_session,
+)
 
 #: Several sessions of business A at once, each committing: its plan has room for them all.
 pytestmark = [HUB_DB_COMMITTED, pytest.mark.usefixtures("plan_with_room")]
@@ -126,6 +136,88 @@ def test_the_same_refund_delivered_twice_at_once_is_one_rectification(product, c
     assert sorted(outcome(result) for result in results) == ["already", "ok"]
     assert Invoice.objects.filter(invoice_type__startswith="R").count() == 1
     assert InvoiceSeries.objects.get(code="RECT", year=today.year).current_number == 1
+
+
+# ── A rectifying invoice of a refund or a void holds its sale ────────────────────────────────────
+#
+# Sales locks the sale before it refunds or voids it, and so does the rectifying invoice it asks for. Issued later
+# (the relay, «Issue now», the assistant), the rectification locks the sale before anything else, through Sales, and
+# keeps it until it is issued: a refund or a void of the same sale that comes meanwhile waits for it.
+
+
+def a_refund_of(sale, amount: int) -> dict:
+    payment = Sale.objects.get(pk=sale.id).payments.get()
+    return {"sale_id": str(sale.id), "reason": "Broken", "allocations": [{"payment_id": str(payment.id), "amount": amount}]}
+
+
+def waiting_rectification(charge, write: str):
+    """A sale refunded or voided while Invoicing could not issue (no issuer yet), its ticket issued afterwards: the
+    rectification that still waits (INVOICE-F06), and the other write of the same sale that comes while it is issued."""
+    Issuer.objects.all().delete()
+    sale = charge(f"held-{write}")
+    void = {"sale_id": str(sale.id), "reason": "Wrong table"}
+    if write == "refund":
+        refund = run("sale.sale.refund", a_refund_of(sale, 500))
+        rectification = ("invoice.invoice.rectify_from_refund", {"refund_id": str(refund.refund_id)})
+        other = partial(run, "sale.sale.void", void)
+    else:
+        run("sale.sale.void", void)
+        rectification = ("invoice.invoice.rectify_from_void", {"sale_id": str(sale.id)})
+        other = partial(run, "sale.sale.refund", a_refund_of(sale, 500))
+    run("invoice.issuer.update", ISSUER)
+    deliver("sale.sale.completed")
+    return rectification, other
+
+
+def rows_waited_for() -> list[str]:
+    """The tables whose row another session waits for behind this one."""
+    with connections[context.current_alias()].cursor() as cursor:
+        cursor.execute("SELECT pg_stat_clear_snapshot()")
+        cursor.execute(
+            "SELECT DISTINCT c.relname FROM pg_locks l JOIN pg_class c ON c.oid = l.relation WHERE l.locktype = 'tuple' "
+            "AND l.pid IN (SELECT pid FROM pg_stat_activity WHERE pg_backend_pid() = ANY (pg_blocking_pids(pid)))"
+        )
+        return sorted(row[0] for row in cursor.fetchall())
+
+
+@contextmanager
+def once_the_document_is_written(call):
+    """Runs ``call`` in another session right after this one writes its document (its INSERT into invoice_invoice)
+    and lets this one go on once ``call`` waits for it. Yields what this one ran until then, the tables whose row
+    ``call`` waited for and its outcome."""
+    seen: dict = {"statements": [], "waits_on": None, "outcome": [None]}
+    thread = in_a_thread(call, seen["outcome"])
+
+    def wrapper(execute, sql, params, many, executing):
+        result = execute(sql, params, many, executing)
+        if thread.ident is None:
+            seen["statements"].append(sql)
+            if writes("invoice_invoice")(sql):
+                waits_for_this_session(thread)
+                seen["waits_on"] = rows_waited_for()
+        return result
+
+    try:
+        with connections[context.current_alias()].execute_wrapper(wrapper):
+            yield seen
+    finally:
+        if thread.ident is not None:
+            thread.join(30)
+
+
+@pytest.mark.parametrize(
+    ("write", "refused"),
+    [("refund", "sale.sale_already_refunded"), ("void", "sale.refund_requires_completed")],
+)
+def test_a_rectifying_invoice_locks_its_sale_first_and_holds_it_until_it_is_issued(product, charge, write, refused):
+    product()
+    (name, data), other = waiting_rectification(charge, write)
+    with once_the_document_is_written(other) as seen:
+        assert run(name, data).issued
+    first_lock = next(sql for sql in seen["statements"] if "FOR UPDATE" in sql)
+    assert 'FROM "sale_sale"' in first_lock
+    assert seen["waits_on"] == ["sale_sale"]
+    assert outcome(seen["outcome"][0]) == refused
 
 
 # ── The Hub admin's «Delete» of the customer's card while a document names it ────────────────────

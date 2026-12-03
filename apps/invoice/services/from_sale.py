@@ -55,14 +55,15 @@ def _sale_operation(number: str) -> str:
         return str(SALE_OPERATION) % {"number": number}
 
 
-def _as_platform(ctx: OperationContext, op) -> OperationContext:
-    return replace(ctx, permissions=ctx.permissions | {op.permission})
+def _ask_sales(ctx: OperationContext, name: str, data: dict):
+    """Sales' operation ``name`` with ``data``, run as the platform: its permission is declared by no role."""
+    op = get_operation(name)
+    return op(replace(ctx, permissions=ctx.permissions | {op.permission}), op.input.model_validate(data))
 
 
 def _sale_source(ctx: OperationContext, data: FromSaleIn):
     """The sale ``data`` names as Sales gives it to issue its document, held until this issue ends."""
-    source = get_operation(SALE_INVOICE_SOURCE)
-    return source(_as_platform(ctx, source), source.input.model_validate({"sale_id": data.sale_id, "sale": data.sale}))
+    return _ask_sales(ctx, SALE_INVOICE_SOURCE, {"sale_id": data.sale_id, "sale": data.sale})
 
 
 def _sale_card(ctx: OperationContext, customer_id):
@@ -240,8 +241,7 @@ def _tell_sales(ctx: OperationContext, invoice: Invoice, written: str) -> None:
     notice afterwards. The write's event for Invoicing, if the relay gave it up, is resent: it finds it done."""
     if not written:
         return
-    record = get_operation(SALE_RECORD_INVOICE)
-    record(_as_platform(ctx, record), record.input.model_validate(_issued_notice(invoice)))
+    _ask_sales(ctx, SALE_RECORD_INVOICE, _issued_notice(invoice))
     event, match = _write_event(invoice)
     resend_done(ctx, app_label=Invoice._meta.app_label, event=event, match=match)
 
