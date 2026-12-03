@@ -137,6 +137,7 @@ function picked(line: BasketLine): string {
       </ion-list>
       <InlineFeedback
         v-if="zone && belowMinimum"
+        class="ion-margin-bottom"
         tone="warning"
         data-testid="oo-order-minimum"
       >
