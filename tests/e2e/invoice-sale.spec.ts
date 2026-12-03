@@ -16,7 +16,7 @@ import { A, api, login, shot, shown } from './helpers';
 import { cleanUp as cleanCustomers } from './customer-helpers';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { cleanInvoices, deliver, ensureIssuer, flowShots, invoiceOf, snapshotSeries } from './invoice-helpers';
-import { printedPageMargin } from './print-page-margin';
+import { printedPageMargin } from './browser-print';
 import { chargeByApi, cleanSales, newestSaleOf, stamp } from './sale-helpers';
 
 const RUN = stamp();

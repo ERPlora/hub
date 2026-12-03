@@ -7,7 +7,7 @@ import { type Browser, expect, type Page, test } from '@playwright/test';
 import { A, HUB_DIR, psql } from './helpers';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { cleanInvoices, deliver, ensureIssuer, FLOW_VIEWPORTS, flowShots, snapshotSeries } from './invoice-helpers';
-import { printedPageMargin } from './print-page-margin';
+import { browserPrints, printedPageMargin, stubBrowserPrint } from './browser-print';
 import { chargeByApi, cleanSales, type SaleOut, stamp } from './sale-helpers';
 import { noHorizontalScroll, ownerPage } from './service-helpers';
 
@@ -101,15 +101,9 @@ test('a customer asks for the full invoice and reopens the same one', async ({ b
     expect(psql(`select count(*) from invoice_invoice where source_sale_id = '${sale.id}'`)).toBe('2');
     await flowShots(page, 'F04-public-issued', fitting('invoice-public-invoice'));
     // «Imprimir / PDF» in a browser: the A4 alone, on the whole sheet (the print dialog itself stubbed).
-    await page.evaluate(() => {
-      const w = window as unknown as { __printed?: number; print: () => void };
-      w.__printed = 0;
-      w.print = () => {
-        w.__printed! += 1;
-      };
-    });
+    await stubBrowserPrint(page);
     await page.locator('[data-testid=invoice-public-print]').click();
-    await expect.poll(() => page.evaluate(() => (window as unknown as { __printed: number }).__printed)).toBe(1);
+    await expect.poll(() => browserPrints(page)).toBe(1);
     const printed = page.locator('body.ep-printing > .ep-print-root [data-testid=invoice-paper]');
     await expect(printed).toContainText('Ana López');
     expect(await printedPageMargin(page)).toBe('0px');

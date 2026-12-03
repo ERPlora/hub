@@ -18,10 +18,9 @@ import { PrintRefused } from '../../../../base/frontend/lib/print-paper';
 import { accessibleName } from '../../../../base/frontend/__tests__/mount-base';
 
 const mocks = vi.hoisted(() => ({ confirm: vi.fn(), print: vi.fn() }));
-vi.mock('@erplora/ui/components', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@erplora/ui/components')>()),
-  useConfirm: () => ({ confirm: mocks.confirm }),
-}));
+vi.mock('@erplora/ui/components', async (importOriginal) =>
+  (await import('../../../../base/frontend/__tests__/confirm')).componentsConfirmingWith(importOriginal, mocks.confirm),
+);
 vi.mock('../../../../base/frontend/lib/print', () => ({ printPaper: mocks.print }));
 beforeEach(() => {
   mocks.confirm.mockReset();
