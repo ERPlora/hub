@@ -4,13 +4,13 @@ postal code refuses it, also when another zone took it a moment ago, and the ref
 from django.db import IntegrityError
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
-from live.errors import Conflict, NotFound
+from live.errors import Conflict
 from live.operations import atomic, operation
 from live.outbox import record_event
 
 from apps.online_order import events
 from apps.online_order.models import DeliveryPostalCode, DeliveryZone
-from apps.online_order.queries.delivery_zones import zone_row
+from apps.online_order.queries.delivery_zones import zone_not_found, zone_row
 from apps.online_order.schemas import (
     DeliveryZoneDeletedOut,
     DeliveryZoneIn,
@@ -20,13 +20,12 @@ from apps.online_order.schemas import (
 )
 
 POSTAL_CODE_TAKEN = _("Postal code %(postal_code)s is already in the %(zone)s zone.")
-ZONE_NOT_FOUND = _("This delivery zone does not exist.")
 
 
 def _zone(zone_id) -> DeliveryZone:
     zone = DeliveryZone.objects.select_for_update().filter(pk=zone_id).first()
     if zone is None:
-        raise NotFound(str(ZONE_NOT_FOUND), code="online_order.delivery_zone_not_found")
+        raise zone_not_found()
     return zone
 
 

@@ -608,7 +608,7 @@ whoever speaks), with the same rules and permissions. A table is named by its id
 and, if it repeats, its zone.
 
 ### What it offers: queries
-<!-- from WORKBOOK.md sha256:286512e061d7 -->
+<!-- from WORKBOOK.md sha256:ce8f1bf0d46c -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -621,11 +621,13 @@ and, if it repeats, its zone.
 | One order by its id, whatever its state, with its table as the floor plan names it ("Deleted table" if it no longer exists) | see the tables' orders | F05 | `online_order.order.get` |
 | The settings: whether orders go in on their own, whether ordering is only within opening hours, whether orders ahead for pickup are taken, the pickup address, whether delivery orders are taken and whether the Schedules week is confirmed | change the settings | F07, F12, F13 | `online_order.settings.get` |
 | The delivery zones, by name, each with its postal codes, its minimum order and its delivery charge, in pages (up to 100) | change the settings | F13 | `online_order.delivery_zone.list` |
+| One delivery zone by its id, with the same as the list | change the settings | F13 | `online_order.delivery_zone.get` |
 
 The two of the menu, the one of the orders sent and the sending of the order belong to the table's page: its phone calls them through the Hub's
 public door, with the code in the call's body, and they are not tools of the assistant. Neither are the count of
 orders, which is the notification centre's, nor the read of one order, with which the assistant's card names the order
-it accepts or rejects; the orders waiting are given by the list.
+it accepts or rejects; the orders waiting are given by the list. The same with the delivery zones: the read of one zone
+only names it on the card of what changes or deletes it, and the zones are given by the list.
 
 ### What it offers: actions
 <!-- from WORKBOOK.md sha256:00a235183b63 -->

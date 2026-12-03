@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: hub-next online_order\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 03:30+0100\n"
+"POT-Creation-Date: 2026-12-03 04:28+0100\n"
 "PO-Revision-Date: 2026-11-25 08:56+0100\n"
 "Last-Translator: ERPlora\n"
 "Language-Team: Spanish\n"
@@ -328,6 +328,10 @@ msgstr "Cliente borrado"
 msgid "This business is not taking pickup orders right now."
 msgstr "Este negocio no acepta encargos para recoger ahora."
 
+#: queries/delivery_zones.py:13
+msgid "This delivery zone does not exist."
+msgstr "Esta zona de reparto no existe."
+
 #: services/__init__.py:114
 msgid ""
 "Too many orders in a row. Try again in a few minutes or ask the staff for "
@@ -353,7 +357,3 @@ msgstr "Esto ya no está en la carta: quítalo de tu pedido y vuelve a enviarlo.
 #, python-format
 msgid "Postal code %(postal_code)s is already in the %(zone)s zone."
 msgstr "El código postal %(postal_code)s ya está en la zona %(zone)s."
-
-#: services/delivery_zones.py:23
-msgid "This delivery zone does not exist."
-msgstr "Esta zona de reparto no existe."

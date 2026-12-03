@@ -375,7 +375,11 @@ def _without_spaces(value):
 
 
 PostalCode = Annotated[
-    str, BeforeValidator(_without_spaces), StringConstraints(min_length=1, max_length=POSTAL_CODE_LENGTH)
+    str,
+    BeforeValidator(_without_spaces),
+    StringConstraints(min_length=1, max_length=POSTAL_CODE_LENGTH),
+    # The business's own words: the assistant's card says each one as written.
+    Field(json_schema_extra={"own_words": True}),
 ]
 #: A zone's postal codes, once each and in order.
 PostalCodes = Annotated[
@@ -407,7 +411,10 @@ class DeliveryZoneIn(Schema):
 class DeliveryZoneRefIn(Schema):
     model_config = ConfigDict(extra="forbid")
 
-    id: UUID = Field(description="The delivery zone, by its id (find it with online_order.delivery_zone.list).")
+    id: UUID = Field(
+        description="The delivery zone, by its id (find it with online_order.delivery_zone.list).",
+        json_schema_extra=names("online_order.delivery_zone.get"),
+    )
 
 
 class DeliveryZonePatchIn(DeliveryZoneRefIn):

@@ -74,6 +74,7 @@ def test_the_operations_of_the_app():
         "online_order.settings.get": ("query", "online_order.manage_settings"),
         "online_order.settings.update": ("command", "online_order.manage_settings"),
         "online_order.delivery_zone.list": ("query", "online_order.manage_settings"),
+        "online_order.delivery_zone.get": ("query", "online_order.manage_settings"),
         "online_order.delivery_zone.create": ("command", "online_order.manage_settings"),
         "online_order.delivery_zone.update": ("command", "online_order.manage_settings"),
         "online_order.delivery_zone.delete": ("command", "online_order.manage_settings"),
@@ -98,6 +99,8 @@ def test_the_operations_of_the_app():
     assert [
         operations[f"online_order.delivery_zone.{name}"].ai_spec().risk for name in ("list", "create", "update", "delete")
     ] == ["normal"] * 4
+    # Reading one zone by its id names it on the assistant's card; the list is what answers a person.
+    assert not operations["online_order.delivery_zone.get"].ai
 
 
 def test_its_table_page_is_served_by_base_s_public_door():

@@ -580,11 +580,13 @@ zona.
 | Un pedido por su id, esté como esté, con su mesa como la nombra el plano de sala («Mesa borrada» si ya no existe) | ver los pedidos de las mesas | F05 | `online_order.order.get` |
 | Los ajustes: si los pedidos entran solos, si solo se pide dentro del horario, si se aceptan encargos para recoger, la dirección para recoger, si se aceptan encargos a domicilio y si la semana de Horarios está confirmada | cambiar los ajustes | F07, F12, F13 | `online_order.settings.get` |
 | Las zonas de reparto, por su nombre, cada una con sus códigos postales, su pedido mínimo y su envío, en páginas (hasta 100) | cambiar los ajustes | F13 | `online_order.delivery_zone.list` |
+| Una zona de reparto por su id, con lo mismo que la lista | cambiar los ajustes | F13 | `online_order.delivery_zone.get` |
 
 Las dos de la carta, la de los pedidos enviados y el envío del pedido son de la página de la mesa: las llama su móvil por la puerta pública del Hub,
 con el código en el cuerpo de la llamada, y no son herramientas del asistente. Tampoco lo son la cuenta de pedidos, que
 es la del centro de avisos, ni la lectura de un pedido, con la que la tarjeta del asistente nombra el pedido que acepta o
-rechaza; los pedidos que esperan los da la lista.
+rechaza; los pedidos que esperan los da la lista. Igual con las zonas de reparto: la lectura de una zona solo la nombra
+en la tarjeta de lo que la cambia o la elimina, y las zonas las da la lista.
 
 ### Lo que ofrece: acciones
 
@@ -753,7 +755,8 @@ más.
   código postal de la zona, guardado sin espacios y en mayúsculas (`PostalCode` de `schemas.py`, hasta 10 caracteres) y
   único: un código postal está en una sola zona también con dos guardados a la vez, porque lo comprueba la restricción
   única de Postgres, y el 409 `online_order.postal_code_taken` nombra la zona que lo tiene. Las gestionan
-  `online_order.delivery_zone.list` (`queries/delivery_zones.py`), `.create`, `.update` y `.delete`
+  `online_order.delivery_zone.list` y `.get`, la que nombra la zona en la tarjeta del asistente
+  (`queries/delivery_zones.py`), `.create`, `.update` y `.delete`
   (`services/delivery_zones.py`) con `online_order.manage_settings`, con sus avisos (`online_order.delivery_zone.created`,
   `.updated` y `.deleted`, con el id de la zona), y la lista se vuelve a leer en vivo con ellos. Cambiar los códigos
   postales de una zona los sustituye todos. `Settings` gana `delivery_orders`, apagado de fábrica.

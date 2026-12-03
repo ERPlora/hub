@@ -2,11 +2,19 @@
 fee."""
 
 from django.db.models.functions import Lower
+from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
-from live.operations import operation
+from live.errors import NotFound
+from live.operations import INTERNAL, operation
 
 from apps.online_order.models import DeliveryZone
-from apps.online_order.schemas import DeliveryZoneListIn, DeliveryZonePage
+from apps.online_order.schemas import DeliveryZoneListIn, DeliveryZoneOut, DeliveryZonePage, DeliveryZoneRefIn
+
+ZONE_NOT_FOUND = _("This delivery zone does not exist.")
+
+
+def zone_not_found() -> NotFound:
+    return NotFound(str(ZONE_NOT_FOUND), code="online_order.delivery_zone_not_found")
 
 
 def zone_row(zone: DeliveryZone) -> dict:
@@ -44,3 +52,19 @@ def list_delivery_zones(ctx: OperationContext, params: DeliveryZoneListIn) -> di
         "limit": params.limit,
         "offset": params.offset,
     }
+
+
+@operation(
+    "online_order.delivery_zone.get",
+    kind="query",
+    permission="online_order.manage_settings",
+    input=DeliveryZoneRefIn,
+    output=DeliveryZoneOut,
+    # What names a zone on the assistant's card; the list is what answers a person.
+    ai=INTERNAL,
+)
+def get_delivery_zone(ctx: OperationContext, data: DeliveryZoneRefIn) -> dict:
+    zone = DeliveryZone.objects.prefetch_related("postal_codes").filter(pk=data.id).first()
+    if zone is None:
+        raise zone_not_found()
+    return zone_row(zone)

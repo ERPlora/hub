@@ -1168,6 +1168,7 @@
       "online_booking__settings__upload_logo": "Subir el logo de la página de reservas",
       "online_order__delivery_zone__create": "Crear una zona de reparto",
       "online_order__delivery_zone__delete": "Eliminar una zona de reparto",
+      "online_order__delivery_zone__get": "Leer una zona de reparto",
       "online_order__delivery_zone__list": "Buscar las zonas de reparto",
       "online_order__delivery_zone__update": "Cambiar una zona de reparto",
       "online_order__order__accept": "Aceptar un pedido online",

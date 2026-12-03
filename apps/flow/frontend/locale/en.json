@@ -1168,6 +1168,7 @@
       "online_booking__settings__upload_logo": "Upload the booking page's logo",
       "online_order__delivery_zone__create": "Create a delivery zone",
       "online_order__delivery_zone__delete": "Delete a delivery zone",
+      "online_order__delivery_zone__get": "Read a delivery zone",
       "online_order__delivery_zone__list": "Look for the delivery zones",
       "online_order__delivery_zone__update": "Change a delivery zone",
       "online_order__order__accept": "Accept an online order",
