@@ -4,8 +4,8 @@ a restaurant) must not use."""
 import re
 
 _TILL_WORDS = {
-    "en": re.compile(r"\b(till|cash register|first sale)\b", re.IGNORECASE),
-    "es": re.compile(r"\b(TPV|caja|primera venta)\b", re.IGNORECASE),
+    "en": re.compile(r"\b(tills?|cash registers?|POS|points? of sale|counters?|first sale)\b", re.IGNORECASE),
+    "es": re.compile(r"\b(TPVs?|cajas?|puntos? de venta|mostrador(?:es)?|primera venta)\b", re.IGNORECASE),
 }
 
 
