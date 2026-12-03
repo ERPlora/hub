@@ -80,15 +80,26 @@ export interface MenuComboOut {
   courses: MenuCourseOut[];
 }
 
+/** Where ordering ahead delivers: a zone's postal codes, minimum (of the dishes) and charge, without its name. */
+export interface MenuZoneOut {
+  postal_codes: string[];
+  min_order: number;
+  delivery_fee: number;
+}
+
 export interface PublicMenuOut {
   business_name: string;
-  /** None on the page to order ahead for pickup. */
+  /** None on the page to order ahead. */
   table_number: string | null;
   zone_name: string | null;
   /** False outside the opening hours when the business takes orders only within them. */
   ordering_open: boolean;
-  /** The pickup page while the business has orders ahead for pickup off: only its name comes. */
+  /** Pickup turned off; with delivery off too, only the business's name comes. */
   pickup_off: boolean;
+  /** Delivery turned off or without zones. */
+  delivery_off: boolean;
+  /** Empty while delivery is off, and on a table's page. */
+  delivery_zones: MenuZoneOut[];
   groups: MenuGroupOut[];
   combos: MenuComboOut[];
 }
@@ -125,10 +136,17 @@ export interface PickupIn {
   time: string;
 }
 
-/** A table's code, or the pickup details without a code. */
+/** Who orders delivery, where it goes (its postal code chooses the zone), and when it is delivered today. */
+export interface DeliveryIn extends PickupIn {
+  address: string;
+  postal_code: string;
+}
+
+/** A table's code, or without one the pickup or the delivery details. */
 export interface PublicSendIn extends PublicCodeIn {
   lines: SendLineIn[];
   pickup?: PickupIn;
+  delivery?: DeliveryIn;
 }
 
 export interface PublicSentOut {
@@ -179,16 +197,20 @@ export interface WaitingLineOut {
 /** An order a table sent that waits for the staff; its table is none once deleted. */
 export interface WaitingOrderOut {
   id: string;
-  /** `takeaway`: ordered ahead for pickup, with no table. */
-  channel: 'dine_in' | 'takeaway';
+  /** `takeaway` and `delivery`: ordered ahead, with no table. */
+  channel: 'dine_in' | 'takeaway' | 'delivery';
   table_id: string | null;
   table: string | null;
   number: string | null;
   zone_name: string | null;
-  /** Who ordered it for pickup, from their card in Customers; none for a table's. */
+  /** Who ordered it ahead, from their card in Customers; none for a table's. */
   customer_name: string | null;
   customer_phone: string | null;
   pickup_at: string | null;
+  /** Where a delivery goes and its charge, in the total; none unless for delivery. */
+  address: string | null;
+  postal_code: string | null;
+  delivery_fee: number | null;
   lines: WaitingLineOut[];
   total: number;
   created_at: string;

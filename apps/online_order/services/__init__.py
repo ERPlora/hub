@@ -7,8 +7,9 @@ the order goes straight into it, with no more than writing in that check (``CHEC
 orders automatically it also opens the check, with no more than seating the table (``SEAT_WRITES``); otherwise it
 waits until somebody of the staff accepts it (the table's check opens with their own permissions) or rejects it.
 Outside the opening hours, when the business takes orders only within them, nothing is saved. Without a table's code
-the order is ordered ahead for pickup (``apps.online_order.pickup``): it is saved with the customer's card and the
-pickup time, and always waits.
+the order is ordered ahead for pickup or delivery (``apps.online_order.pickup``): it is saved with the customer's card
+and the time, and always waits; for delivery, also where it goes and its zone's charge
+(``apps.online_order.delivery_order``).
 """
 
 import secrets
@@ -24,20 +25,12 @@ from live.outbox import record_event
 
 from apps.customer.services.writes import lock_customers
 from apps.online_order import events
+from apps.online_order.delivery_order import delivery_terms, not_acceptable
 from apps.online_order.models import Order, OrderLine, Settings, TableCode
 from apps.online_order.pickup import customer_card, pickup_check, pickup_moment
 from apps.online_order.sale_check import into_sale_check
-from apps.online_order.queries import (
-    COMBO_PAGE,
-    ORDER_NOT_FOUND,
-    PUBLIC,
-    code_row,
-    current_settings,
-    ordering_open,
-    refuse_while_pickup_off,
-    settings_row,
-    table_of,
-)
+from apps.online_order.queries import COMBO_PAGE, ORDER_NOT_FOUND, PUBLIC, code_row, ordering_open, settings_row, table_of
+from apps.online_order.queries.ordering_ahead import current_settings, refuse_while_delivery_off, refuse_while_pickup_off
 from apps.online_order.schemas import (
     MergedIn,
     OrderDecidedOut,
@@ -211,7 +204,7 @@ def _priced(caller: OperationContext, lines: list[SendLineIn], channel: str) -> 
 def public_send(ctx: OperationContext, data: PublicSendIn) -> dict:
     caller = order_caller(ctx)
     if data.code is None:
-        return _send_pickup(caller, data)
+        return _send_ahead(caller, data)
     # The code's row stays locked until the COMMIT: a regeneration of the table's code waits for this order, and one
     # that came first leaves the old code opening nothing.
     table = table_of(caller, data.code, codes=TableCode.objects.select_for_update())
@@ -230,22 +223,29 @@ def public_send(ctx: OperationContext, data: PublicSendIn) -> dict:
     return {"id": order.id, "status": order.status, "total": order.total}
 
 
-def _send_pickup(caller: OperationContext, data: PublicSendIn) -> dict:
-    """An order ahead for pickup: today's time within the hours, the customer's card, and it waits for the staff."""
-    refuse_while_pickup_off()
-    pickup_at = pickup_moment(caller, data.pickup.time)
+def _send_ahead(caller: OperationContext, data: PublicSendIn) -> dict:
+    """An order ahead for pickup or delivery: today's time within the hours, the customer's card, and it waits for the
+    staff. For delivery, also its zone's minimum and charge."""
+    details = data.delivery or data.pickup
+    if data.delivery:
+        block, channel = "delivery", Order.Channel.DELIVERY
+        refuse_while_delivery_off()
+    else:
+        block, channel = "pickup", Order.Channel.TAKEAWAY
+        refuse_while_pickup_off()
+    pickup_at = pickup_moment(caller, details.time, block)
     _count(caller, f"pickup:{client_key(caller.request) if caller.request else ''}")
-    lines = _priced(caller, data.lines, Order.Channel.TAKEAWAY)
-    customer_id = customer_card(caller, data.pickup.name, data.pickup.phone)
-    order = _saved(
-        caller, lines, channel=Order.Channel.TAKEAWAY, customer_id=customer_id, pickup_at=pickup_at
-    )
+    lines = _priced(caller, data.lines, channel)
+    where = delivery_terms(caller, data.delivery, lines) if data.delivery else {}
+    customer_id = customer_card(caller, details.name, details.phone, block)
+    order = _saved(caller, lines, channel=channel, customer_id=customer_id, pickup_at=pickup_at, **where)
     return {"id": order.id, "status": order.status, "total": order.total}
 
 
 def _saved(caller: OperationContext, lines: list[OrderLine], **fields) -> Order:
-    """The order with ``lines`` and ``fields``, pending, and its event."""
-    order = Order.objects.create(total=sum(line.unit_price * line.quantity for line in lines), **fields)
+    """The order with ``lines`` and ``fields``, pending, and its event; its total adds a delivery charge."""
+    dishes = sum(line.unit_price * line.quantity for line in lines)
+    order = Order.objects.create(total=dishes + fields.get("delivery_fee", 0), **fields)
     for line in lines:
         line.order = order
     OrderLine.objects.bulk_create(lines)
@@ -320,6 +320,8 @@ def accept_order(ctx: OperationContext, data: OrderRefIn) -> dict:
     order = _waiting(data.id)
     # With the person's own permissions: whoever accepts is who seats the table, or opens the takeaway check, and
     # writes in it.
+    if order.channel == Order.Channel.DELIVERY:
+        raise not_acceptable()
     if order.channel == Order.Channel.TAKEAWAY:
         check_id = pickup_check(ctx, order, list(order.lines.all()))
     else:

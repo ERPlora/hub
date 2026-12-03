@@ -10,8 +10,8 @@ The page's reads (``online_order.public``, the one permission base's public door
 read the other apps with ``menu_reader(ctx)``: the same context able to read the table and the menu, and nothing that
 changes anything. A code that is no table's (regenerated, of a deleted table) is refused alike, saying nothing of the
 business. The orders a phone sent are read by their ids, and only those of the code's table. Without a code, the same
-reads are those of the page to order ahead for pickup: the menu with no table, and only the orders for pickup. While
-the business has orders ahead for pickup turned off, that page reads only the business's name.
+reads are those of the page to order ahead, for pickup or delivery (``ordering_ahead``): the menu with no table, and
+only the orders for pickup. While the business offers neither, that page reads only the business's name.
 
 Whether the business is open is Schedules' own answer, read with ``schedule.view`` added: nobody of the staff, nor the
 visitor, needs a right in Schedules to know whether a table may order.
@@ -23,7 +23,7 @@ from typing import Any
 from django.db.models import QuerySet
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
-from live.errors import Conflict, NotFound
+from live.errors import NotFound
 from live.operations import INTERNAL, operation
 
 from apps.online_order.models import Order, Settings, TableCode
@@ -51,6 +51,7 @@ from base.catalog_groups import every_row, product_groups
 from base.operations import business_name, call
 from base.qr import public_url
 from . import delivery_zones as delivery_zones
+from .ordering_ahead import ahead_offer, current_settings, delivered_to, refuse_while_both_off
 
 PUBLIC = "online_order.public"
 #: What the page's reads add to the visitor's: its table and the menu, each a read.
@@ -63,7 +64,6 @@ NOT_ON_MENU = _("This dish is not on the menu.")
 ORDER_NOT_FOUND = _("This order does not exist.")
 DELETED_TABLE = _("Deleted table")
 DELETED_CUSTOMER = _("Deleted customer")
-PICKUP_OFF = _("This business is not taking pickup orders right now.")
 #: The most menus a page of ``combo.combo.for_sale`` gives.
 COMBO_PAGE = 50
 #: What reading the business's hours adds: Schedules' read.
@@ -146,17 +146,6 @@ def table_of(reader: OperationContext, code: str, *, codes: QuerySet[TableCode] 
     except NotFound as gone:
         # A deleted table's code opens nothing, as an unknown code.
         raise NotFound(str(QR_NOT_ACTIVE), code=QR_NOT_ACTIVE_CODE) from gone
-
-
-def current_settings() -> Settings:
-    """The settings; the factory ones (unsaved) if they were never saved."""
-    return Settings.objects.first() or Settings()
-
-
-def refuse_while_pickup_off() -> None:
-    """Ordering ahead for pickup is refused while the business has it turned off."""
-    if not current_settings().pickup_orders:
-        raise Conflict(str(PICKUP_OFF), code="online_order.pickup_off")
 
 
 def _hours_reader(ctx: OperationContext) -> OperationContext:
@@ -256,8 +245,9 @@ def _combos(reader: OperationContext) -> list[dict]:
     ai=INTERNAL,
 )
 def public_menu(ctx: OperationContext, data: PublicCodeIn) -> dict:
-    if not data.code and not current_settings().pickup_orders:
-        return _closed_for_pickup(ctx)
+    offer = ahead_offer() if not data.code else {"pickup_off": False, "delivery_off": False, "delivery_zones": []}
+    if offer["pickup_off"] and offer["delivery_off"]:
+        return _closed_ahead(ctx, offer)
     reader = menu_reader(ctx)
     table = table_of(reader, data.code) if data.code else None
     shown = every_row(reader, "inventory.product.list_for_sale", show_on_website=True)
@@ -265,18 +255,18 @@ def public_menu(ctx: OperationContext, data: PublicCodeIn) -> dict:
         "business_name": business_name(ctx.scope),
         "table_number": table.number if table else None,
         "zone_name": table.zone_name if table else None,
-        # For pickup, the pickup time is what has to be within the hours.
+        # Ordered ahead, its time is what has to be within the hours.
         "ordering_open": ordering_open(ctx) if table else True,
-        "pickup_off": False,
+        **offer,
         "groups": [{"name": name, "items": items} for _id, name, items in product_groups(reader, shown, _dish)],
         "combos": _combos(reader),
     }
 
 
-def _closed_for_pickup(ctx: OperationContext) -> dict:
-    """The page to order ahead for pickup while the business has it turned off: its name and nothing else."""
+def _closed_ahead(ctx: OperationContext, offer: dict) -> dict:
+    """The page to order ahead while the business offers neither pickup nor delivery: its name and nothing else."""
     empty = {"table_number": None, "zone_name": None, "ordering_open": False, "groups": [], "combos": []}
-    return {"business_name": business_name(ctx.scope), "pickup_off": True, **empty}
+    return {"business_name": business_name(ctx.scope), **offer, **empty}
 
 
 @operation(
@@ -292,7 +282,7 @@ def public_options(ctx: OperationContext, data: PublicOptionsIn) -> dict:
     if data.code:
         table_of(reader, data.code)
     else:
-        refuse_while_pickup_off()
+        refuse_while_both_off()
     shown = every_row(reader, "inventory.product.list_for_sale", show_on_website=True)
     if not any(row.id == data.product_id for row in shown):
         raise NotFound(str(NOT_ON_MENU), code="online_order.not_on_menu")
@@ -389,6 +379,7 @@ def _waiting_row(order: Order, table, card=None) -> dict:
         "customer_name": card.name if card else None,
         "customer_phone": (card.phone or None) if card else None,
         "pickup_at": order.pickup_at,
+        **delivered_to(order),
         "lines": [_waiting_line(line) for line in order.lines.all()],
         "total": order.total,
         "created_at": order.created_at,
@@ -470,7 +461,7 @@ def get_order(ctx: OperationContext, data: OrderRefIn) -> dict:
 
 
 def _label(order: Order, table, card) -> str:
-    """The order as the staff names it: its table, or who ordered it for pickup."""
-    if order.channel == Order.Channel.TAKEAWAY:
+    """The order as the staff names it: its table, or who ordered it ahead."""
+    if order.channel != Order.Channel.DINE_IN:
         return card.name if card else str(DELETED_CUSTOMER)
     return table.label if table else str(DELETED_TABLE)

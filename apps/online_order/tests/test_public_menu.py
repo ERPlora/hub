@@ -195,7 +195,8 @@ def test_the_phone_reads_the_menu_through_the_door_and_nothing_internal(client, 
     body = read.json()
     assert (body["table_number"], body["zone_name"]) == ("4", "Terrace")
     assert keys_of(body) == {
-        "business_name", "table_number", "zone_name", "ordering_open", "pickup_off", "groups", "combos", "courses",
+        "business_name", "table_number", "zone_name", "ordering_open", "pickup_off", "delivery_off", "delivery_zones",
+        "groups", "combos", "courses",
         "choices", "min_choices", "max_choices", "allow_repeat", "items", "price_delta", *ITEM_FIELDS,
     }  # fmt: skip
     for internal in ("cost", "sku", "tax", "stock", "kitchen", "staff", "Staff meal", "Gone"):

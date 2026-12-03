@@ -53,6 +53,9 @@ export function waitingRow(overrides: Partial<WaitingOrderOut> = {}): WaitingOrd
     customer_name: null,
     customer_phone: null,
     pickup_at: null,
+    address: null,
+    postal_code: null,
+    delivery_fee: null,
     lines: [
       { name: 'Croquettes', quantity: 2, picks: ['Aioli'], notes: 'No salt' },
       { name: 'Menu of the day', quantity: 1, picks: ['Lentils', '2× Hake'], notes: '' },
