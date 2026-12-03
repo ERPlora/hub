@@ -10,7 +10,7 @@ from live.operations import get, operation
 from live.outbox import record_event
 
 from apps.invoice import events
-from apps.invoice.line_kinds import LINES_MARK, LineKind
+from apps.invoice.line_kinds import LineKind
 from apps.invoice.models_quote import Quote, QuoteLine
 from apps.invoice.queries.quotes import find_quote, quote_detail
 from apps.invoice.schemas.invoices import InvoiceCreateIn, ManualTermsIn
@@ -19,7 +19,6 @@ from apps.invoice.services.writes import actor
 
 ISSUE_BY_HAND = "invoice.invoice.create"
 NOT_ACCEPTED = _("Only an accepted quote is turned into an invoice. Nothing was issued.")
-BLOCK_NOT_FOUND = _("The quote has no free block %(index)s.")
 
 
 def _manual_invoice(quote: Quote, data: QuoteConvertIn) -> InvoiceCreateIn:
@@ -32,7 +31,7 @@ def _manual_invoice(quote: Quote, data: QuoteConvertIn) -> InvoiceCreateIn:
         terms["customer_id"] = quote.customer_id if quotes_card else None
         terms["customer_name"] = data.customer_name or quote.customer_name
     lines = [_invoice_row(line) for line in quote.lines.order_by("position", "id")]
-    copied = {"notes": quote.notes, "customer_contact": quote.customer_contact, "blocks": _chosen(quote, data.blocks)}
+    copied = {"notes": quote.notes, "customer_contact": quote.customer_contact, "blocks": _chosen(quote, data)}
     return InvoiceCreateIn.model_validate({**terms, **copied, "lines": lines})
 
 
@@ -47,17 +46,9 @@ def _invoice_row(line: QuoteLine) -> dict:
     }
 
 
-def _chosen(quote: Quote, indexes: list[int] | None) -> list[dict]:
-    """The quote's blocks that go to the invoice: all of them, or the mark of the lines and the free blocks at
-    ``indexes``."""
-    if indexes is None:
-        return quote.blocks
-    free = {index for index, block in enumerate(quote.blocks) if block["kind"] != LINES_MARK}
-    missing = sorted(set(indexes) - free)
-    if missing:
-        message = str(BLOCK_NOT_FOUND) % {"index": missing[0]}
-        raise Conflict(message, code="invoice.quote_block_not_found", fields={"blocks": message})
-    return [block for index, block in enumerate(quote.blocks) if index in indexes or block["kind"] == LINES_MARK]
+def _chosen(quote: Quote, data: QuoteConvertIn) -> list[dict]:
+    """The blocks the invoice carries: the ones ``data`` sends, else all of the quote's."""
+    return quote.blocks if data.blocks is None else [block.model_dump() for block in data.blocks]
 
 
 @operation(

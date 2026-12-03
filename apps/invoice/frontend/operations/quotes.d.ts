@@ -90,8 +90,8 @@ export interface QuoteOut extends QuoteRowOut {
 export interface QuoteConvertIn extends QuoteRefIn, ManualTermsIn {
   /** Empty: the invoice goes to no card; left out, to the quote's. */
   customer_id?: string;
-  /** The indexes in the quote's `blocks` of the free blocks the invoice takes; left out, all of them. */
-  blocks?: number[];
+  /** The blocks the invoice carries, as the quote's `blocks` says them; left out, all of the quote's. */
+  blocks?: DocumentBlockIn[];
 }
 
 export interface QuoteNumberingIn {

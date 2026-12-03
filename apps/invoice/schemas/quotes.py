@@ -179,10 +179,11 @@ class QuoteConvertIn(QuoteRefIn, ManualTermsIn):
         "if none); leave it out to issue it to the quote's card.",
         json_schema_extra=A_CUSTOMER,
     )
-    blocks: list[int] | None = Field(
+    blocks: Blocks | None = Field(
         None,
         max_length=MAX_BLOCKS,
-        description="Indexes (from 0) in the quote's blocks of the free blocks that go; leave it out for all of them.",
+        description="The free blocks the invoice carries, as the quote's blocks says them; leave it out for all of the "
+        "quote's.",
     )
 
 
