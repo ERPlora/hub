@@ -16,7 +16,8 @@ A port of the old Hub's ``crates/runtime/src/scheduler.rs``. Every ``LiveAppConf
   runs at the first time of its cron at or after ``at`` that is still to come. The cron stays the fastest it runs:
   work overdue, a run that fails or a ``pending`` that fails waits for its next time, never a loop;
 - ``paced_by_use``, when ``True``, keeps the task to the business's use: its next run wakes the business only while
-  someone uses it (``base.hub_visits.IN_USE_WINDOW``); while nobody does, it runs at the worker's check of every hour.
+  it is active (someone used it in the last ``base.hub_visits.ACTIVE_WINDOW``); otherwise it runs at the worker's
+  check of every hour.
 
 ``sync`` writes the declarations to ``TaskSchedule`` when the worker starts, keeping the clock of the
 tasks it already knew (``seed_module_tasks``); ``run_due`` runs what is due when the worker visits the business
@@ -76,7 +77,7 @@ class ScheduledTask:
     catch_up: str
     #: The query that says from when the task has work (``{"at": …}``); ``None``: it runs on its cron alone.
     pending: str | None = None
-    #: Its time wakes the business only while someone uses it; while nobody does, it waits for the hourly check.
+    #: Its time wakes the business only while it is active (used this week); otherwise it waits for the hourly check.
     paced_by_use: bool = False
 
     @property

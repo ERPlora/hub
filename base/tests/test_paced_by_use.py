@@ -1,5 +1,6 @@
-"""A scheduled task that keeps to the business's use (``paced_by_use``): while someone uses the business it runs at its
-own time, and while nobody does it waits for the worker's check of every hour instead of waking the business.
+"""A scheduled task that keeps to the business's use (``paced_by_use``): while the business is active (someone used it in
+the last ``ACTIVE_WINDOW``, a week) it runs at its own time, and while it is not it waits for the worker's check of every
+hour instead of waking the business.
 
 The declaration (``base.scheduler``), what the open business has next (``base.queries.due_work``) and when the worker
 comes back to it (``base.hub_visits``).
@@ -76,21 +77,27 @@ def test_without_paced_tasks_every_task_wakes_the_business(hub_a):
         assert due_work.next_due(frozenset({"verifactu"})) == due_work.DueWork(task_at=now, delivery_at=None)
 
 
-def test_a_paced_task_due_soon_waits_for_the_hourly_check_of_a_business_nobody_uses():
+def test_a_paced_task_due_soon_waits_for_the_hourly_check_of_a_business_nobody_used_this_week():
     due = due_work.DueWork(task_at=None, delivery_at=None, paced_at=NOW + dt.timedelta(minutes=5))
 
-    assert hub_visits._next_visit(due, NOW, in_use=False) == NOW + hub_visits.CHECK_IDLE
+    assert hub_visits._next_visit(due, NOW, in_use=False, active=False) == NOW + hub_visits.CHECK_IDLE
+
+
+def test_a_paced_task_brings_the_worker_at_its_time_to_a_business_used_this_week_though_not_now():
+    due = due_work.DueWork(task_at=None, delivery_at=None, paced_at=NOW + dt.timedelta(minutes=5))
+
+    assert hub_visits._next_visit(due, NOW, in_use=False, active=True) == NOW + dt.timedelta(minutes=5)
 
 
 def test_a_paced_task_brings_the_worker_at_its_time_while_the_business_is_in_use():
     due = due_work.DueWork(task_at=None, delivery_at=None, paced_at=NOW + dt.timedelta(seconds=20))
 
-    assert hub_visits._next_visit(due, NOW, in_use=True) == NOW + dt.timedelta(seconds=20)
+    assert hub_visits._next_visit(due, NOW, in_use=True, active=True) == NOW + dt.timedelta(seconds=20)
 
 
-def test_the_other_tasks_still_wake_a_business_nobody_uses():
+def test_the_other_tasks_still_wake_a_business_nobody_used_this_week():
     due = due_work.DueWork(
         task_at=NOW + dt.timedelta(minutes=3), delivery_at=None, paced_at=NOW + dt.timedelta(minutes=1)
     )
 
-    assert hub_visits._next_visit(due, NOW, in_use=False) == NOW + dt.timedelta(minutes=3)
+    assert hub_visits._next_visit(due, NOW, in_use=False, active=False) == NOW + dt.timedelta(minutes=3)

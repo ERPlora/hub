@@ -1,7 +1,8 @@
 """Opening a file of an email (``email_inbox.attachment.fetch``; EMAIL_INBOX-F10): brought from the mailbox when it is
 opened, never kept in the Hub; one of an email the mailbox does not have yet (sent from the Hub or left by the chat) is
 served from the Hub's copy. An email no longer in the mailbox, or a server that does not answer, says so; a conversation
-out of reach is as if it did not exist. Against the fake servers of ``fake_mail``."""
+out of reach is as if it did not exist. Nothing of the Hub's database stays open while the mailbox answers: the rows are
+read apart (``base.outbound.apart``), so the tests commit what they write. Against the fake servers of ``fake_mail``."""
 
 import base64
 import datetime as dt
@@ -10,21 +11,24 @@ import uuid
 from email.message import EmailMessage
 
 import pytest
+from django.db import transaction
 from django.utils import timezone, translation
 from live.errors import NotFound, OperationError, PermissionDenied
+from live.operations import get
 
-from apps.email_inbox import credentials
+from apps.email_inbox import credentials, folders
 from apps.email_inbox.models import Account, Message, OutgoingFile
 from apps.email_inbox.services.reading import read
 from apps.email_inbox.tests.fake_mail import fake_mail, fake_mail_certificate
+from base.tenancy.context import current_alias
 from base.tenancy.tests.business import A
 
-from .conftest import HUB_DB, as_person, ctx_for, make_account, make_conversation, make_message, run
+from .conftest import HUB_DB_COMMITTED, as_person, ctx_for, make_account, make_conversation, make_message, run
 
 #: The fixtures this module takes from the fake servers.
 __all__ = ["fake_mail", "fake_mail_certificate"]
 
-pytestmark = HUB_DB
+pytestmark = HUB_DB_COMMITTED
 
 ADDRESS = "citas@salon.example"
 PASSWORD = "app-password"
@@ -174,3 +178,32 @@ def test_whoever_cannot_read_the_inbox_cannot_open_a_file(photo):
 
     with pytest.raises(PermissionDenied):
         fetch(message, file, ctx_for("hub_none"))
+
+
+def test_nothing_of_the_hubs_database_is_held_while_the_mailbox_answers(photo, monkeypatch):
+    message, file = photo
+    held = []
+    real = folders.fetch_whole
+
+    def answers(client, uid):
+        held.append(transaction.get_connection(current_alias()).in_atomic_block)
+        return real(client, uid)
+
+    monkeypatch.setattr(folders, "fetch_whole", answers)
+
+    assert base64.b64decode(fetch(message, file).content_base64) == PHOTO
+    assert held == [False]
+    assert get("email_inbox.attachment.fetch").database is False
+
+
+def test_where_a_file_is_says_where_the_mailbox_has_it_and_never_the_password(photo):
+    message, file = photo
+    payload = {"conversation_id": str(message.conversation_id), "attachment_id": file["id"]}
+
+    where = run("email_inbox.attachment.locate", payload)
+
+    assert (where.name, where.folder, where.uid, where.part, where.content_base64) == (
+        "foto.png", "INBOX", message.uid, file["part"], None
+    )
+    assert where.account_id == message.account_id
+    assert not {"password", "password_token"} & set(where.model_dump())

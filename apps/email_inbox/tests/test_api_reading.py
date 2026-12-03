@@ -12,9 +12,7 @@ from apps.email_inbox.models import Account, OutgoingFile
 from apps.flow.tests.test_api import post
 from base.tenancy.tests.business import A
 
-from .conftest import HUB_DB, make_account, make_conversation, make_message
-
-pytestmark = HUB_DB
+from .conftest import HUB_DB, HUB_DB_COMMITTED, make_account, make_conversation, make_message
 
 
 @pytest.fixture
@@ -28,6 +26,7 @@ def luis_client(client, luis):
     return client
 
 
+@HUB_DB
 def test_opening_the_inbox_over_http_reads_ones_accounts_now(luis, luis_client):
     account = make_account(people=(luis.person,), sync_due_at=timezone.now() + dt.timedelta(minutes=4))
 
@@ -37,6 +36,7 @@ def test_opening_the_inbox_over_http_reads_ones_accounts_now(luis, luis_client):
     assert Account.objects.get(pk=account.pk).sync_due_at <= timezone.now()
 
 
+@HUB_DB_COMMITTED  # the file is read apart, in a thread of its own (base.outbound.apart)
 def test_a_file_is_opened_over_http_and_one_out_of_reach_is_a_404(luis, luis_client):
     mine = make_account(people=(luis.person,))
     file_id = uuid.uuid7()

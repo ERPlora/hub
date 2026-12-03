@@ -15,7 +15,10 @@ __all__ = ["fake_mail", "fake_mail_certificate"]
 
 ADDRESS = "citas@salon.example"
 PASSWORD = "app-password"
-NOW = dt.datetime.now(dt.UTC).replace(microsecond=0)
+
+
+def ago(**delta) -> dt.datetime:
+    return dt.datetime.now(dt.UTC).replace(microsecond=0) - dt.timedelta(**delta)
 
 
 def raw(number: int) -> bytes:
@@ -71,11 +74,11 @@ def test_the_uids_after_the_last_one_read(mailbox, client):
 
 
 def test_the_uids_of_the_last_days(mailbox, client):
-    mailbox.add("INBOX", raw(1), internal_date=NOW - dt.timedelta(days=40))
-    mailbox.add("INBOX", raw(2), internal_date=NOW - dt.timedelta(days=3))
+    mailbox.add("INBOX", raw(1), internal_date=ago(days=40))
+    mailbox.add("INBOX", raw(2), internal_date=ago(days=3))
     folders.open_folder(client, "INBOX")
 
-    assert folders.uids_since(client, (NOW - dt.timedelta(days=30)).date()) == [2]
+    assert folders.uids_since(client, ago(days=30).date()) == [2]
 
 
 def test_which_of_the_uids_kept_are_still_there(mailbox, client):
@@ -89,7 +92,7 @@ def test_which_of_the_uids_kept_are_still_there(mailbox, client):
 
 
 def test_the_emails_come_in_batches_with_their_date_and_none_is_marked_read(fake_mail, mailbox, client):
-    when = NOW - dt.timedelta(hours=2)
+    when = ago(hours=2)
     for number in (1, 2, 3):
         mailbox.add("INBOX", raw(number), internal_date=when)
     folders.open_folder(client, "INBOX")

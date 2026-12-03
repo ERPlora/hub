@@ -14,3 +14,16 @@ class AttachmentOut(Schema):
     filename: str = Field(description="The file's name.")
     content_type: str = Field(description="Its type.")
     content_base64: str = Field(description="Its content, in base64.")
+
+
+class LocatedOut(Schema):
+    name: str = Field(description="The file's name.")
+    content_type: str = Field(description="Its type.")
+    content_base64: str | None = Field(
+        None, description="Its content in base64, while the mailbox does not have its email yet; else none."
+    )
+    account_id: UUID | None = Field(None, description="The account whose mailbox has the email.")
+    folder: str = Field("", description="The folder's name on the server.")
+    uidvalidity: int | None = Field(None, description="The folder's UIDVALIDITY the email was read with.")
+    uid: int | None = Field(None, description="The email's UID in the folder.")
+    part: str = Field("", description="Where the file is in the email (IMAP part number).")

@@ -21,7 +21,7 @@ from base.schemas.scheduler import PendingOut
 RECEIVE = "email_inbox.receive"
 #: How long a server may go without answering before the inbox says so.
 UNREACHABLE_WARNING_AFTER = dt.timedelta(hours=1)
-#: How often an account is read while the business is in use.
+#: How often an account is read in a business used this week.
 READ_EVERY = dt.timedelta(minutes=5)
 #: How long a reading holds its account: each batch it keeps holds it again, so only a reading that died lets it go.
 READING_HOLD = dt.timedelta(minutes=10)
