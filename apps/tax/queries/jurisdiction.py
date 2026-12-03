@@ -1,6 +1,6 @@
 """The business's jurisdiction (TAX-F11): its today, its country and the region it keeps, and the tax family of each
 territory: what every calculation reads when it names no country, and what a line without a category or a rule is
-declared with."""
+declared with. Also the most a ticket may total in each country, which Sales and Invoicing both enforce."""
 
 import datetime as dt
 
@@ -13,6 +13,10 @@ from base import operations as platform
 from base.business import business_zone, country_or_market
 
 DEFAULT_TAX_KIND = TaxRule.TaxType.VAT
+#: The currency Spanish law writes its limits in (Ley 7/2012, RD 1619/2012): the law's, not the business's.
+LIMITS_CURRENCY = "EUR"
+#: In a business of Spain, a ticket (simplified invoice) up to this total, VAT included (RD 1619/2012).
+TICKET_LIMIT = {"ES": 300_000}
 
 
 def business_today() -> dt.date:
@@ -30,6 +34,12 @@ def business_jurisdiction() -> tuple[str, str | None]:
     settings = TaxSettings.objects.first()
     region = (settings.region_code or None) if settings else None
     return country, region if region in TAX_REGIONS.get(country, ()) else None
+
+
+def business_country() -> str:
+    """The country of the business's jurisdiction."""
+    country, _region = business_jurisdiction()
+    return country
 
 
 def _jurisdiction(country_code: str | None, region_code: str | None) -> tuple[str, str | None]:

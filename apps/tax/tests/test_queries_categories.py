@@ -7,10 +7,11 @@ from datetime import timedelta
 from decimal import Decimal
 
 import pytest
-from django.utils import timezone
+from django.utils import timezone, translation
 from live.errors import NotFound
 
 from apps.tax.models import TaxCategory
+from apps.tax.queries.categories import tax_category_name
 from apps.tax.schemas.categories import CategoryGetIn
 from base.models import Hub
 from base.tenancy.context import use_hub
@@ -160,6 +161,15 @@ def test_get_a_missing_category(no_seed):
     with pytest.raises(NotFound) as excinfo:
         run("tax.category.get", CategoryGetIn(key="product.books"))
     assert str(excinfo.value.message) == "This tax category does not exist."
+
+
+def test_the_name_of_a_tax_category_is_the_one_taxes_shows():
+    """As Sales and Invoicing name a category when its line is refused for want of a rule."""
+    shown = run("tax.category.get", CategoryGetIn(key="service.generic"), language="es").display_name
+    with translation.override("es"):
+        assert tax_category_name("service.generic") == shown != "service.generic"
+    # A key no category has any more (deleted in the Hub admin after the line was added) is all there is to name.
+    assert tax_category_name("ghost.category") == "ghost.category"
 
 
 def label(key: str, language: str = "es") -> str:

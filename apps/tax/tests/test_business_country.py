@@ -27,6 +27,8 @@ from base.schemas.home import SetupStatusIn
 from base.tenancy.context import use_hub
 from base.tenancy.tests import hubs
 
+from .conftest import keep_region
+
 pytestmark = pytest.mark.django_db(databases=hubs.HUB_DATABASES)
 
 GENERIC = "product.generic"
@@ -108,6 +110,17 @@ def test_spain_and_a_business_without_a_country_are_charged_spanish_vat(portugal
     with use_hub(portugal), pytest.raises(Conflict) as refused:
         queries.calculation.calculate_tax(amount=HUNDRED, category_key=GENERIC)
     assert refused.value.code == "tax.no_rate"
+
+
+def test_the_business_country_is_the_one_of_its_jurisdiction_whatever_its_region(portugal, spain):
+    """What Sales and Invoicing read for the law's limits by country (the ticket's, the cash's) and the withholding."""
+    with use_hub(spain):
+        keep_region("ES-CN")
+    countries = []
+    for hub in (portugal, spain):
+        with use_hub(hub):
+            countries.append(queries.jurisdiction.business_country())
+    assert countries == ["PT", "ES"]
 
 
 # ── A country without rules is refused, never charged Spain's (TAX-F18, TAX-F19) ──────────────────────────────────

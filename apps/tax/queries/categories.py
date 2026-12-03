@@ -154,6 +154,14 @@ def get_category(ctx: OperationContext, params: CategoryGetIn) -> dict:
 
 
 
+def tax_category_name(key: str) -> str:
+    """The name Taxes shows for the tax category ``key``, in the active language (a factory category's
+    translated, one of the business's as typed); the key itself once no category has it (deleted in the Hub
+    admin after the line was added). Read only when a line is refused for want of a rule."""
+    category = TaxCategory.objects.filter(key=key).first()
+    return category.display_name if category else key
+
+
 def held_categories(keys: Iterable[str]) -> dict[str, TaxCategory]:
     """The active tax categories of ``keys`` (key → category), each held until the caller's transaction ends
     with a key-share lock taken in the same read, in key order, for a write of another app that names them (a
