@@ -10,7 +10,7 @@ from ninja import Query, Router
 from ninja.decorators import decorate_view
 
 from apps.invoice import queries, services
-from apps.invoice.schemas.document_templates import TemplateLogoIn, TemplateRefIn, TemplateSaveIn
+from apps.invoice.schemas.document_templates import TemplateCreateIn, TemplateLogoIn, TemplateRefIn, TemplateUpdateIn
 from apps.invoice.schemas.emails import EmailListIn, QuoteEmailListIn, SendEmailIn, SendQuoteEmailIn
 from apps.invoice.schemas.export import InvoiceExportIn
 from apps.invoice.schemas.invoices import (
@@ -302,9 +302,14 @@ async def template_get(request, params: Query[TemplateRefIn]):
     return await run_operation(request, queries.document_templates.get_template, params)
 
 
-@bind(router, "invoice.template.save", "/invoice/templates")
-async def template_save(request, data: TemplateSaveIn):
-    return await run_operation(request, services.document_templates.save_template, data)
+@bind(router, "invoice.template.create", "/invoice/templates", status=201)
+async def template_create(request, data: TemplateCreateIn):
+    return await run_operation(request, services.document_templates.create_template, data)
+
+
+@bind(router, "invoice.template.update", "/invoice/templates/update")
+async def template_update(request, data: TemplateUpdateIn):
+    return await run_operation(request, services.document_templates.update_template, data)
 
 
 @bind(router, "invoice.template.delete", "/invoice/templates/delete")

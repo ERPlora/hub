@@ -365,12 +365,13 @@ describe('OPERATION_ROUTES', () => {
       // The templates of quotes and invoices (INVOICE-F39).
       'invoice.template.list': { method: 'get', path: '/api/invoice/templates' },
       'invoice.template.get': { method: 'get', path: '/api/invoice/templates/detail' },
-      'invoice.template.save': { method: 'post', path: '/api/invoice/templates' },
+      'invoice.template.create': { method: 'post', path: '/api/invoice/templates' },
+      'invoice.template.update': { method: 'post', path: '/api/invoice/templates/update' },
       'invoice.template.delete': { method: 'post', path: '/api/invoice/templates/delete' },
       'invoice.template.logo_set': { method: 'post', path: '/api/invoice/templates/logo' },
       'invoice.template.logo_remove': { method: 'post', path: '/api/invoice/templates/logo/remove' },
     });
-    expect(Object.keys(OPERATION_ROUTES).filter((op) => op.startsWith('invoice.'))).toHaveLength(49);
+    expect(Object.keys(OPERATION_ROUTES).filter((op) => op.startsWith('invoice.'))).toHaveLength(50);
   });
 
   it('names every operation <app>.<entity>.<action> and keeps every route under /api/', () => {

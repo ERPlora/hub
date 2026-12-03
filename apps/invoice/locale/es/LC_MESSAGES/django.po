@@ -1562,10 +1562,6 @@ msgid "document templates"
 msgstr "modelos de documento"
 
 #: schemas/document_templates.py
-msgid "Write the template's name."
-msgstr "Escribe el nombre del modelo."
-
-#: schemas/document_templates.py
 msgid "That colour is not valid."
 msgstr "Ese color no es válido."
 

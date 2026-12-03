@@ -28,8 +28,8 @@ def test_both_keep_the_same_four_fields():
 def test_each_remembers_who_made_it_and_who_changed_it_last():
     quote = make_quote(ctx_for(actor="ana"))
     change(quote, ctx_for(actor="luis"), notes="Thanks.")
-    template = run("invoice.template.save", {"name": "Reformas"}, ctx_for(actor="ana"))
-    run("invoice.template.save", {"template_id": str(template.id), "color": "#aa3300"}, ctx_for(actor="luis"))
+    template = run("invoice.template.create", {"name": "Reformas"}, ctx_for(actor="ana"))
+    run("invoice.template.update", {"template_id": str(template.id), "color": "#aa3300"}, ctx_for(actor="luis"))
 
     for model, pk in ((Quote, quote.id), (DocumentTemplate, template.id)):
         row = model.objects.get(pk=pk)

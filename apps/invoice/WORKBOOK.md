@@ -1482,10 +1482,11 @@ Sale: el modelo, uno de los del negocio; solo uno se usa en los documentos nuevo
 `invoice.template.deleted`. Cada presupuesto y cada factura recuerdan su modelo: su A4 sale con el logo y el color que el
 modelo tiene cuando se imprime, se descarga o se envía, también uno ya emitido, que cambia de aspecto pero no lo que
 dice. El tique de la impresora de tiques no cambia.
-Si falla: sin nombre, «Escribe el nombre del modelo.»; otro modelo con el mismo nombre, «Ya hay un modelo con ese
-nombre.»; un color que no lo es, «Ese color no es válido.»; un logo que no es una imagen, el mismo aviso que el logo de
-Ajustes. Un empleado elige el modelo de su documento, pero «Guardar como modelo» solo lo ven el responsable, el propietario
-y el administrador; por la API, a los demás les dice que no tienen permiso.
+Si falla: sin nombre, «Este campo es obligatorio.» en el «Nombre»; otro modelo con el mismo nombre, aunque cambien las
+mayúsculas, «Ya hay un modelo con ese nombre.» (cambiar solo las mayúsculas del suyo se guarda); un color que no lo es,
+«Ese color no es válido.»; un logo que no es una imagen, el mismo aviso que el logo de Ajustes. Un empleado elige el
+modelo de su documento, pero «Guardar como modelo» solo lo ven el responsable, el propietario y el administrador; por la
+API, a los demás les dice que no tienen permiso.
 Implicados: INVOICE-F18, INVOICE-F25, INVOICE-F26, INVOICE-F33, INVOICE-F34, INVOICE-F36, INVOICE-F38
 
 ### INVOICE-F40 Pedir al asistente partidas y bloques para la hoja abierta
@@ -1601,7 +1602,8 @@ Todas menos el Excel y los PDF se pueden seguir en vivo.
 | Envía un presupuesto por correo con su PDF (una sola vez por clave de petición); uno en borrador pasa a pendiente | hacer presupuestos | F34, F37 | `invoice.quote_email.send` |
 | Emite a mano la factura de un presupuesto aceptado, con sus líneas, y lo deja facturado | hacer presupuestos y emitir | F35 | `invoice.quote.convert` |
 | Cambia el prefijo y el formato de la numeración de los presupuestos | llevar las series | F32 | `invoice.quote_numbering.update` |
-| Guarda un modelo nuevo o cambia uno (solo lo que se envía), también si es el de los documentos nuevos (solo uno lo es) | llevar las series | F39 | `invoice.template.save` |
+| Crea un modelo con su nombre y, si se dice, su color, sus bloques, su nota al pie y si es el de los documentos nuevos (solo uno lo es) | llevar las series | F39 | `invoice.template.create` |
+| Cambia un modelo (solo lo que se envía), también si es el de los documentos nuevos (solo uno lo es) | llevar las series | F39 | `invoice.template.update` |
 | Borra un modelo | llevar las series | F39 | `invoice.template.delete` |
 | Sube el logo propio de un modelo, o lo quita y le devuelve el del negocio | llevar las series | F39 | `invoice.template.logo_set`, `invoice.template.logo_remove` |
 | Manda la página A4 de una factura a la cola de Impresión (sin una impresora que la reciba, falla y dice por qué) | ver | F18 | `invoice.invoice.print` |

@@ -1,4 +1,5 @@
-"""Schemas of the business's document templates: the list, one template, saving and deleting one, and its own logo."""
+"""Schemas of the business's document templates: the list, one template, making, changing and deleting one, and its own
+logo."""
 
 import re
 from typing import Annotated
@@ -7,15 +8,14 @@ from uuid import UUID
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import gettext_noop
 from ninja import Field, Schema
-from pydantic import AfterValidator, BeforeValidator, StringConstraints, model_validator
+from pydantic import AfterValidator, BeforeValidator, StringConstraints
 
 from apps.invoice.models_template import NAME_MAX_LENGTH
 from apps.invoice.schemas.blocks import BLOCKS, MAX_BLOCKS, Blocks, BlockOut
-from apps.invoice.schemas.fields import _refused, _text
-from base.schemas.assistant import IN_OWN_WORDS, names
+from apps.invoice.schemas.fields import _text
+from base.schemas.assistant import IN_OWN_WORDS, colour, names
 from base.schemas.public_images import ImageUploadIn
 
-NAME_REQUIRED = _("Write the template's name.")
 COLOR_INVALID = _("That colour is not valid.")
 NOTES_MAX_LENGTH = 2000
 
@@ -24,6 +24,7 @@ TEMPLATE_ID = "Id of the template (from invoice.template.list)."
 #: How the card titles the template a write acts on.
 A_TEMPLATE_TITLE = gettext_noop("Document template")
 COLOR = "Its colour as #rrggbb, such as #0091ce."
+NAME = "Its name, one of its own."
 NOTES = "The footer note new documents start with; empty for none."
 LOGO_URL = "The logo its documents show: its own, else the business's; empty when there is neither."
 
@@ -38,7 +39,8 @@ def _color(value: str) -> str:
     return value
 
 
-Color = Annotated[str, BeforeValidator(_lowercase), AfterValidator(_color)]
+Color = Annotated[str, BeforeValidator(_lowercase), AfterValidator(_color), Field(json_schema_extra=colour())]
+Name = _text(NAME_MAX_LENGTH, min_length=1)
 
 
 class TemplateListIn(Schema):
@@ -49,18 +51,9 @@ class TemplateRefIn(Schema):
     template_id: UUID = Field(title=A_TEMPLATE_TITLE, description=TEMPLATE_ID, json_schema_extra=A_TEMPLATE)
 
 
-class TemplateSaveIn(Schema):
-    """A new template, or what changes of one: only what is sent."""
+class _TemplateFields(Schema):
+    """What a template keeps besides its name; what is left out a new one takes by default and a change keeps."""
 
-    template_id: UUID | None = Field(
-        None,
-        title=A_TEMPLATE_TITLE,
-        description=TEMPLATE_ID + " Leave it out to make a new template.",
-        json_schema_extra=A_TEMPLATE,
-    )
-    name: _text(NAME_MAX_LENGTH) | None = Field(
-        None, description="Its name, one of its own (required for a new one).", json_schema_extra=IN_OWN_WORDS
-    )
     color: Color | None = Field(
         None,
         title=gettext_noop("Template colour"),
@@ -74,11 +67,18 @@ class TemplateSaveIn(Schema):
     )
     notes: _text(NOTES_MAX_LENGTH) | None = Field(None, description=NOTES, json_schema_extra=IN_OWN_WORDS)
 
-    @model_validator(mode="after")
-    def _named(self):
-        if self.name == "" or (self.template_id is None and self.name is None):
-            raise _refused(type(self).__name__, "name", str(NAME_REQUIRED), self.name)
-        return self
+
+class TemplateCreateIn(_TemplateFields):
+    """A new template."""
+
+    name: Name = Field(description=NAME, json_schema_extra=IN_OWN_WORDS)
+
+
+class TemplateUpdateIn(_TemplateFields):
+    """What changes of a template: only what is sent."""
+
+    template_id: UUID = Field(title=A_TEMPLATE_TITLE, description=TEMPLATE_ID, json_schema_extra=A_TEMPLATE)
+    name: Name | None = Field(None, description="Its new name, one of its own.", json_schema_extra=IN_OWN_WORDS)
 
 
 class TemplateLogoIn(ImageUploadIn):

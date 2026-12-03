@@ -496,7 +496,7 @@ NAMED = {
     "invoice.quote.mark_sent": ("quote_id",),
     "invoice.quote.convert": ("customer_id", "quote_id", "series_id"),
     "invoice.quote_email.send": ("quote_id",),
-    "invoice.template.save": ("template_id",),
+    "invoice.template.update": ("template_id",),
     "invoice.template.delete": ("template_id",),
 }
 #: What each write sends besides its records, as the model would.
@@ -551,7 +551,7 @@ def a_business(scope: Scope) -> dict:
     invoice = run("invoice.invoice.create", {"customer_id": str(customer.id), "lines": [line]}, admin)
     series = InvoiceSeries.objects.get(code="FACT", year=timezone.localdate().year)
     quote = run("invoice.quote.create", {"customer_id": str(customer.id), "lines": [line]}, admin)
-    template = run("invoice.template.save", {"name": "Reformas"}, admin)
+    template = run("invoice.template.create", {"name": "Reformas"}, admin)
     ids = {"customer_id": customer.id, "series_id": series.id, "sale_id": sale.id, "refund_id": refund.refund_id}
     return {
         "ids": {**ids, "invoice_id": invoice.id, "quote_id": quote.id, "template_id": template.id},

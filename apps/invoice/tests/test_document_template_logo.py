@@ -41,7 +41,7 @@ def served(name: str, folder: str = FOLDER) -> str:
 
 
 def template(name: str = "Reformas"):
-    return run("invoice.template.save", {"name": name})
+    return run("invoice.template.create", {"name": name})
 
 
 def set_logo(saved, raw: bytes, ctx=None):

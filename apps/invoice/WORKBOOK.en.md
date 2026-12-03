@@ -1520,7 +1520,7 @@ the quote (INVOICE-F36). Nothing is issued, no number is spent and what was writ
 Involved: INVOICE-F03, INVOICE-F08, INVOICE-F17, INVOICE-F18, INVOICE-F25, INVOICE-F26, INVOICE-F35, INVOICE-F36, INVOICE-F39, INVOICE-F40
 
 ### INVOICE-F39 Save and choose the template of quotes and invoices
-<!-- from WORKBOOK.md sha256:74bb9321e0a6 -->
+<!-- from WORKBOOK.md sha256:13b95186f7c9 -->
 Status: partial — templates are already saved, changed, chosen for new documents and deleted through the API and the
 assistant; their window, their picker, a new document born from its template and its logo and colour on the sheet and
 on the A4 are missing
@@ -1546,9 +1546,9 @@ Out: the template, one of the business's; only one is used for new documents. An
 `invoice.template.deleted`. Each quote and each invoice remembers its template: its A4 comes out with the logo and the
 colour the template has when it is printed, downloaded or sent, also one already issued, which changes how it looks but
 not what it says. The ticket from the receipt printer does not change.
-If it fails: without a name, "Write the template's name."; another template with the same name, "There is already a
-template with that name."; a colour that is not one, "That colour is not valid."; a logo that is not an image, the same
-notice as the logo in Settings. An employee chooses the template of their document, but only the manager, the owner and
+If it fails: without a name, "This field is required." on the "Name"; another template with the same name, even in other
+capitals, "There is already a template with that name." (changing only the capitals of its own is saved); a colour that
+is not one, "That colour is not valid."; a logo that is not an image, the same notice as the logo in Settings. An employee chooses the template of their document, but only the manager, the owner and
 the administrator see "Save as template"; through the API, the others are told they have no permission.
 Involved: INVOICE-F18, INVOICE-F25, INVOICE-F26, INVOICE-F33, INVOICE-F34, INVOICE-F36, INVOICE-F38
 
@@ -1646,7 +1646,7 @@ whole series'.
 All of them but the Excel and the PDFs can be followed live.
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:b84d6b0ffeed -->
+<!-- from WORKBOOK.md sha256:f1fc2072bac5 -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
@@ -1670,7 +1670,8 @@ All of them but the Excel and the PDFs can be followed live.
 | Emails a quote with its PDF (only once per request key); a draft becomes pending | make quotes | F34, F37 | `invoice.quote_email.send` |
 | Issues by hand the invoice of an accepted quote, with its lines, and leaves it invoiced | make quotes and issue | F35 | `invoice.quote.convert` |
 | Changes the prefix and the format of the quote numbering | keep the series | F32 | `invoice.quote_numbering.update` |
-| Saves a new template or changes one (only what is sent), also whether it is the one for new documents (only one is) | keep the series | F39 | `invoice.template.save` |
+| Creates a template with its name and, if said, its colour, its blocks, its footer note and whether it is the one for new documents (only one is) | keep the series | F39 | `invoice.template.create` |
+| Changes a template (only what is sent), also whether it is the one for new documents (only one is) | keep the series | F39 | `invoice.template.update` |
 | Deletes a template | keep the series | F39 | `invoice.template.delete` |
 | Uploads a template's own logo, or removes it and gives it back the business's | keep the series | F39 | `invoice.template.logo_set`, `invoice.template.logo_remove` |
 | Sends the A4 page of an invoice to the Printing queue (with no printer to take it, it fails and says why) | view | F18 | `invoice.invoice.print` |
