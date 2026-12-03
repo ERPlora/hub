@@ -1015,9 +1015,9 @@ Involved: BASE-F114, CUSTOMER-F01, CUSTOMER-F04, CUSTOMER-F06, CUSTOMER-F07, CUS
 CUSTOMER-F29
 
 ## What the verticals share
-<!-- from WORKBOOK.md sha256:5a26183a0ee5 -->
+<!-- from WORKBOOK.md sha256:a5be6b3c5297 -->
 
-Touching a piece of this table affects the hair salon **and** the restaurant.
+Touching a piece of this table affects the hair salon, the restaurant **and** the business that only invoices.
 
 | Shared piece | Flows that use it |
 |---|---|
