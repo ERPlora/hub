@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
 import { click, errorFrame, flush, type MountOptions, mountInvoice, OWNER } from '../__tests__/mount-invoice';
 import { QUOTE } from '../__tests__/quote';
+import DocumentBlocks from '../components/DocumentBlocks.vue';
 import InvoiceLinesTable from '../components/InvoiceLinesTable.vue';
 import InvoiceTotals from '../components/InvoiceTotals.vue';
 import QuoteFormModal from '../components/QuoteFormModal.vue';
@@ -60,6 +61,31 @@ describe('QuoteDetailPage', () => {
     await s.result('tax.settings.get', { country_code: 'ES', region_code: 'ES-CN', regions: ['ES-CN'], tax_kind: 'igic', updated_at: null });
     expect(s.wrapper.findComponent(InvoiceLinesTable).props('taxes')).toEqual(['igic']);
     expect(s.wrapper.findComponent(InvoiceTotals).props('invoice')).toMatchObject({ total_amount: 96800 });
+  });
+
+  it('says whom it is addressed to under its customer, and its blocks above the lines and under the totals', async () => {
+    const s = await setup();
+    const object = { kind: 'text' as const, title: 'Object', body: 'Kitchen' };
+    const plans = { kind: 'annex' as const, title: 'Plans', body: 'Floor 1' };
+    await s.show({ ...QUOTE, customer_contact: 'Marta Ruiz', blocks: [object, { kind: 'lines' }, plans] });
+    const contact = s.find('quote-detail-customer-contact');
+    expect([contact.text(), contact.element.previousElementSibling?.textContent]).toEqual(['Marta Ruiz', 'Attention of']);
+    expect(s.find('quote-detail-customer').element.parentElement?.nextElementSibling).toBe(contact.element.parentElement);
+    const blocks = s.wrapper.findAllComponents(DocumentBlocks);
+    expect(blocks.map((shown) => [shown.props('testid'), shown.props('blocks')])).toEqual([
+      ['quote-detail-blocks-before', [object]],
+      ['quote-detail-blocks-after', [plans]],
+    ]);
+    const follows = (first: Element, then: Element) => !!(first.compareDocumentPosition(then) & Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(follows(blocks[0].element, s.wrapper.findComponent(InvoiceLinesTable).element)).toBe(true);
+    expect(follows(s.wrapper.findComponent(InvoiceTotals).element, blocks[1].element)).toBe(true);
+  });
+
+  it('addressed to no one and without blocks, says neither', async () => {
+    const s = await setup();
+    await s.show(QUOTE);
+    expect(s.find('quote-detail-customer-contact').exists()).toBe(false);
+    expect(s.wrapper.findAll('[data-testid="document-block"]')).toHaveLength(0);
   });
 
   it('while pending, offers to change it, accept it and reject it; the edit button says its name only to the reader', async () => {

@@ -2,9 +2,9 @@
 // The open invoice (INVOICE-F17, F18, F19, F05, F08; the old detail of `erp-invoice-list`, now its own page
 // with Back to the list): «Invoice <number>» with its status, «Print / PDF» and «Back»; the warning of a full
 // invoice without the customer's tax ID; Type, Series, Issue date (and Operation date when it differs),
-// Customer, Customer tax ID, Address, Issuer, Source, Sale, Quote, Rectifies / Replaces / Replaced by / Rectifying
+// Customer, Attention of, Customer tax ID, Address, Issuer, Source, Sale, Quote, Rectifies / Replaces / Replaced by / Rectifying
 // invoices (each opens), Paid on and Notes (a rectifying invoice's note says what it rectifies and why, in
-// the reader's language); the lines, the breakdown and the totals; «Mark as paid», «Rectify» and «Full
+// the reader's language); the lines, the breakdown and the totals, between its free blocks; «Mark as paid», «Rectify» and «Full
 // invoice» where they apply and for whoever may, a refusal said right above them. «Download PDF» saves the
 // server's PDF of its A4. «Send by email» mails it, and the page says to whom and when each email went, and why the
 // last one did not (`invoice.email.list`, live). «Print / PDF» asks the
@@ -27,6 +27,7 @@ import FiscalRecordFollower, { type FiscalRecordState } from '../../../sale/fron
 import ExportButton from '../../../../base/frontend/components/ExportButton.vue';
 import { printRefusal, withReason } from '../../../../base/frontend/lib/print-paper';
 import { printPaper } from '../../../sale/frontend/lib/print';
+import DocumentBlocks from '../components/DocumentBlocks.vue';
 import DocumentFacts, { type DocumentFact } from '../components/DocumentFacts.vue';
 import DocumentSheet from '../components/DocumentSheet.vue';
 import InvoiceLinesTable from '../components/InvoiceLinesTable.vue';
@@ -43,6 +44,7 @@ import { useLocale, useT } from '../composables/useT';
 import { downloadable } from '../lib/files';
 import { formatDate, moneyOf } from '../lib/format';
 import { documentNote, missingTaxId, shownStatus, statusTone } from '../lib/invoice';
+import { contactFacts, splitBlocks } from '../lib/sheet';
 import type { InvoiceLinkOut, InvoiceOut } from '../operations/invoices';
 
 const props = defineProps<{ id: string }>();
@@ -78,7 +80,7 @@ const fields = computed(() => {
   const doc = invoice.value;
   if (!doc) return [];
   const issuer = doc.issuer_vat_number ? `${doc.issuer_name} (${doc.issuer_vat_number})` : doc.issuer_name;
-  const rows: { key: string; label: string; value: string }[] = [
+  const rows: DocumentFact[] = [
     { key: 'type', label: t('invoice.detail.fields.type'), value: t(`invoice.typeNames.${doc.invoice_type}`) },
     { key: 'series', label: t('invoice.detail.fields.series'), value: doc.series_code },
     { key: 'issue-date', label: t('invoice.detail.fields.issueDate'), value: formatDate(doc.issue_date, locale.value) },
@@ -90,6 +92,7 @@ const fields = computed(() => {
   rows.push(...paymentRows(doc));
   rows.push(
     { key: 'customer', label: t('invoice.detail.fields.customer'), value: doc.customer_name || '—' },
+    ...contactFacts(doc.customer_contact, t),
     { key: 'customer-tax-id', label: t('invoice.detail.fields.customerTaxId'), value: doc.customer_tax_id || '—' },
     { key: 'address', label: t('invoice.detail.fields.address'), value: doc.customer_address || '—' },
     { key: 'issuer', label: t('invoice.detail.fields.issuer'), value: issuer || '—' },
@@ -98,6 +101,8 @@ const fields = computed(() => {
   if (doc.sale_number) rows.push({ key: 'sale', label: t('invoice.detail.fields.sale'), value: doc.sale_number });
   return rows;
 });
+
+const blocks = computed(() => splitBlocks(invoice.value?.blocks ?? []));
 
 const toInvoices = (items: readonly InvoiceLinkOut[]) => items.map((item) => ({ ...item, to: `/invoice/invoices/${item.id}` }));
 
@@ -313,12 +318,20 @@ function onSubstituted(full: InvoiceOut): void {
           testid="invoice-detail"
           :fields="[emailed]"
         />
+        <DocumentBlocks
+          testid="invoice-detail-blocks-before"
+          :blocks="blocks.before"
+        />
         <InvoiceLinesTable
           :lines="invoice.lines"
           :taxes="invoice.tax_breakdown.map((entry) => entry.tax)"
           :money="moneyOf(invoice)"
         />
         <InvoiceTotals :invoice="invoice" />
+        <DocumentBlocks
+          testid="invoice-detail-blocks-after"
+          :blocks="blocks.after"
+        />
         <InlineFeedback
           v-if="paid.refused.value"
           tone="danger"

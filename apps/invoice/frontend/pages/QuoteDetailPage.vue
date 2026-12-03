@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // The open quote (INVOICE-F31, F29, F30, F33 to F35), its own page with Back to the list: «Quote <number>» with its status
-// (a pending quote past its validity says «Expired»), its customer, date, validity, when it was answered, its invoice
-// once invoiced, its notes, its emails, its lines and its totals, the server's figures, followed live. While it is
+// (a pending quote past its validity says «Expired»), its customer and whom it is addressed to, date, validity, when it
+// was answered, its invoice once invoiced, its notes, its emails, its lines and its totals between its free blocks, the
+// server's figures, followed live. While it is
 // pending (expired too: a late answer still counts), whoever makes quotes changes it («Edit quote») and marks it
 // accepted or rejected; each answer is asked first, because an answered quote no longer changes, and a refusal is said
 // right above the buttons. Whoever sees it downloads its PDF; whoever makes quotes emails it and, once it is accepted and
@@ -15,6 +16,7 @@ import { useRouter } from 'vue-router';
 
 import { useTaxKind } from '../../../tax/frontend/composables/useTaxName';
 import ExportButton from '../../../../base/frontend/components/ExportButton.vue';
+import DocumentBlocks from '../components/DocumentBlocks.vue';
 import DocumentFacts from '../components/DocumentFacts.vue';
 import DocumentSheet from '../components/DocumentSheet.vue';
 import InvoiceLinesTable from '../components/InvoiceLinesTable.vue';
@@ -29,6 +31,7 @@ import { downloadable } from '../lib/files';
 import { formatDate, moneyOf } from '../lib/format';
 import { quoteStatus, quoteTone } from '../lib/quote';
 import { refusal } from '../lib/refusal';
+import { contactFacts, splitBlocks } from '../lib/sheet';
 import type { QuoteOut } from '../operations/quotes';
 
 const props = defineProps<{ id: string }>();
@@ -68,6 +71,7 @@ const fields = computed(() => {
   if (!doc) return [];
   return [
     { key: 'customer', label: t('invoice.quotes.form.customer'), value: doc.customer_name },
+    ...contactFacts(doc.customer_contact, t),
     { key: 'date', label: t('invoice.quotes.form.date'), value: formatDate(doc.date, locale.value) },
     { key: 'valid-until', label: t('invoice.quotes.form.validUntil'), value: formatDate(doc.valid_until, locale.value) },
     ...decidedRow(doc),
@@ -75,6 +79,8 @@ const fields = computed(() => {
     ...(doc.notes ? [{ key: 'notes', label: t('invoice.create.notes'), value: doc.notes }] : []),
   ];
 });
+
+const blocks = computed(() => splitBlocks(quote.value?.blocks ?? []));
 
 const { proposed, fact: emailed, unsent } = useDocumentEmails('quote', () => props.id);
 const emailing = shallowRef(false);
@@ -220,12 +226,20 @@ async function answerWith(answer: 'accepted' | 'rejected'): Promise<void> {
         testid="quote-detail"
         :fields="[emailed]"
       />
+      <DocumentBlocks
+        testid="quote-detail-blocks-before"
+        :blocks="blocks.before"
+      />
       <InvoiceLinesTable
         :lines="quote.lines"
         :taxes="tax ? [tax] : []"
         :money="moneyOf(quote)"
       />
       <InvoiceTotals :invoice="quote" />
+      <DocumentBlocks
+        testid="quote-detail-blocks-after"
+        :blocks="blocks.after"
+      />
       <InlineFeedback
         v-if="refused"
         tone="danger"

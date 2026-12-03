@@ -1,20 +1,24 @@
 <script setup lang="ts">
-// The lines of an open invoice (INVOICE-F17; the old detail's table): «#», «Description», «Qty», «Price»
-// (WITHOUT the tax, RD 1619/2012 art. 6.1.f), «Disc.» when a line has one, the rate (and the equivalence
-// surcharge next to it) named by the tax the invoice declares («VAT %», «IGIC %», «IPSI %»; «Tax %» when it
-// mixes them), «Base», «Tax», «Total»; every figure the server's,
-// written in the page's language (a rectifying line with its sign, in the quantity and the amounts). When
-// its box is narrower than the eight columns (a phone, a split pane), each line becomes a block whose cells
-// name their column. Without lines, «No detail lines.».
+// The lines of an open invoice or quote (INVOICE-F17, F31; the old detail's table): «#» (the items' count), «Description»,
+// «Qty», «Price» (WITHOUT the tax, RD 1619/2012 art. 6.1.f), «Disc.» when a line has one, the rate (and the equivalence
+// surcharge next to it) named by the tax the invoice declares («VAT %», «IGIC %», «IPSI %»; «Tax %» when it mixes them),
+// «Base», «Tax», «Total»; every figure the server's, written in the page's language (a rectifying line with its sign). A
+// section is a title across the table whose group closes with its «Subtotal» under «Base»; a note, a text across it.
+// When its box is narrower than the eight columns (a phone, a split pane), each line becomes a block whose cells name
+// their column. Without lines, «No detail lines.».
 import { computed } from 'vue';
 
 import { useLocale, useT } from '../composables/useT';
 import { formatMoney, formatPercent, formatQuantity, formatUnitPrice, type Money } from '../lib/format';
 import { rateHeader } from '../lib/invoice';
+import { lineRows } from '../lib/rows';
 import type { InvoiceLineOut } from '../operations/invoices';
 
 /** A line of an invoice, or of a quote: a quote's lines carry neither a discount nor a surcharge. */
-type DocumentLine = Pick<InvoiceLineOut, 'position' | 'description' | 'quantity' | 'unit_price' | 'tax_rate' | 'base_amount' | 'tax_amount' | 'total_amount'> &
+type DocumentLine = Pick<
+  InvoiceLineOut,
+  'position' | 'kind' | 'description' | 'quantity' | 'unit_price' | 'tax_rate' | 'base_amount' | 'tax_amount' | 'total_amount' | 'subtotal'
+> &
   Partial<Pick<InvoiceLineOut, 'discount_amount' | 'surcharge_rate'>>;
 
 const props = defineProps<{
@@ -43,24 +47,30 @@ const headers = computed(() => [
   t('invoice.detail.lines.total'),
 ]);
 
+/** A subtotal's label spans the columns before «Base», so its amount stands under the bases it adds. */
+const baseColumn = computed(() => headers.value.length - 3);
+
+function cellsOf(line: DocumentLine, number: number): string[] {
+  const surcharge = Number(line.surcharge_rate) > 0 ? ` + ${formatPercent(line.surcharge_rate, locale.value)}` : '';
+  const discount = line.discount_amount ? formatMoney(line.discount_amount, locale.value, props.money) : '';
+  return [
+    String(number),
+    line.description,
+    formatQuantity(line.quantity, locale.value),
+    formatUnitPrice(line.unit_price, locale.value, props.money),
+    ...(discounted.value ? [discount] : []),
+    `${formatPercent(line.tax_rate, locale.value)}${surcharge}`,
+    formatMoney(line.base_amount, locale.value, props.money),
+    formatMoney(line.tax_amount, locale.value, props.money),
+    formatMoney(line.total_amount, locale.value, props.money),
+  ];
+}
+
 const rows = computed(() =>
-  props.lines.map((line) => {
-    const surcharge = Number(line.surcharge_rate) > 0 ? ` + ${formatPercent(line.surcharge_rate, locale.value)}` : '';
-    const discount = line.discount_amount ? formatMoney(line.discount_amount, locale.value, props.money) : '';
-    return {
-      id: line.position,
-      cells: [
-        String(line.position),
-        line.description,
-        formatQuantity(line.quantity, locale.value),
-        formatUnitPrice(line.unit_price, locale.value, props.money),
-        ...(discounted.value ? [discount] : []),
-        `${formatPercent(line.tax_rate, locale.value)}${surcharge}`,
-        formatMoney(line.base_amount, locale.value, props.money),
-        formatMoney(line.tax_amount, locale.value, props.money),
-        formatMoney(line.total_amount, locale.value, props.money),
-      ],
-    };
+  lineRows(props.lines).map((row) => {
+    if (row.kind === 'item') return { kind: row.kind, key: row.key, cells: cellsOf(row.line, row.number) };
+    if (row.kind === 'subtotal') return { kind: row.kind, key: row.key, amount: formatMoney(row.amount, locale.value, props.money) };
+    return row;
   }),
 );
 </script>
@@ -83,20 +93,58 @@ const rows = computed(() =>
         </tr>
       </thead>
       <tbody>
-        <tr
+        <template
           v-for="row in rows"
-          :key="row.id"
-          data-testid="invoice-line-row"
+          :key="row.key"
         >
-          <td
-            v-for="(cell, index) in row.cells"
-            :key="index"
-            :class="{ 'invoice-lines__index': index === 0, 'invoice-lines__description': index === 1 }"
-            :data-label="headers[index]"
+          <tr
+            v-if="row.kind === 'item'"
+            data-testid="invoice-line-row"
           >
-            {{ cell }}
-          </td>
-        </tr>
+            <td
+              v-for="(cell, index) in row.cells"
+              :key="index"
+              :class="{ 'invoice-lines__index': index === 0, 'invoice-lines__description': index === 1 }"
+              :data-label="headers[index]"
+            >
+              {{ cell }}
+            </td>
+          </tr>
+          <tr
+            v-else-if="row.kind === 'subtotal'"
+            class="invoice-lines__subtotal"
+            data-testid="invoice-line-subtotal"
+          >
+            <td
+              :colspan="baseColumn"
+              class="invoice-lines__subtotal-label"
+            >
+              {{ $t('invoice.detail.lines.subtotal') }}
+            </td>
+            <td
+              class="invoice-lines__subtotal-amount"
+              :data-label="$t('invoice.detail.lines.subtotal')"
+            >
+              {{ row.amount }}
+            </td>
+            <td
+              colspan="2"
+              class="invoice-lines__subtotal-rest"
+            />
+          </tr>
+          <tr
+            v-else
+            :class="`invoice-lines__${row.kind}`"
+            :data-testid="`invoice-line-${row.kind}`"
+          >
+            <td
+              :colspan="headers.length"
+              class="invoice-lines__text"
+            >
+              {{ row.text }}
+            </td>
+          </tr>
+        </template>
       </tbody>
     </table>
     <p
@@ -136,6 +184,24 @@ const rows = computed(() =>
   white-space: normal;
   overflow-wrap: anywhere;
   min-width: 0;
+}
+.invoice-lines__table td.invoice-lines__text {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.invoice-lines__section td {
+  font-weight: 600;
+  padding-top: 0.75rem;
+}
+.invoice-lines__note td {
+  font-style: italic;
+}
+.invoice-lines__subtotal td {
+  font-weight: 600;
+}
+.invoice-lines__table td.invoice-lines__subtotal-label,
+.invoice-lines__table td.invoice-lines__subtotal-amount {
+  text-align: right;
 }
 .invoice-lines__none {
   color: var(--ion-color-medium, #8a8577);
@@ -178,8 +244,16 @@ const rows = computed(() =>
     font-weight: 600;
   }
   .invoice-lines__table td.invoice-lines__index::before,
-  .invoice-lines__table td.invoice-lines__description::before {
+  .invoice-lines__table td.invoice-lines__description::before,
+  .invoice-lines__table td.invoice-lines__text::before {
     content: none;
+  }
+  .invoice-lines__table td.invoice-lines__text {
+    display: block;
+  }
+  .invoice-lines__table td.invoice-lines__subtotal-label,
+  .invoice-lines__table td.invoice-lines__subtotal-rest {
+    display: none;
   }
 }
 </style>

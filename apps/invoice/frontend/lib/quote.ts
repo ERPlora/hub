@@ -30,16 +30,19 @@ function typed(value: number, locale: string, decimals: number): string {
   return new Intl.NumberFormat(locale, { maximumFractionDigits: decimals, useGrouping: false }).format(value);
 }
 
-/** The quote's lines as the form keeps them, to change them: its quantity, its price in the business's money and
- *  its rate, written as typed. */
+/** The quote's lines as the form keeps them, to change them: an item's quantity, its price in the business's money and
+ *  its rate, written as typed; a section or a note, its description alone. */
 export function draftLinesOf(lines: readonly QuoteLineOut[], locale: string, money: Money): DraftLine[] {
-  return lines.map((line, index) => ({
-    uid: index + 1,
-    description: line.description,
-    quantity: typed(Number(line.quantity), locale, 3),
-    price: typed(Number(line.unit_price) / 10 ** money.decimals, locale, money.decimals),
-    taxRate: typedRate(line.tax_rate, locale),
-  }));
+  return lines.map((line, index) => {
+    const kept = { uid: index + 1, kind: line.kind, description: line.description };
+    if (line.kind !== 'item') return { ...kept, quantity: '', price: '', taxRate: '' };
+    return {
+      ...kept,
+      quantity: typed(Number(line.quantity), locale, 3),
+      price: typed(Number(line.unit_price) / 10 ** money.decimals, locale, money.decimals),
+      taxRate: typedRate(line.tax_rate, locale),
+    };
+  });
 }
 
 /** «To» is a day before «From»: neither is sent. */

@@ -151,7 +151,8 @@
         "tax": "Impuesto",
         "total": "Total",
         "none": "Sin líneas de detalle.",
-        "discount": "Dto."
+        "discount": "Dto.",
+        "subtotal": "Subtotal"
       },
       "totals": {
         "base": "Base",
@@ -272,7 +273,9 @@
       "line": {
         "description": "Descripción",
         "qty": "Cant.",
-        "price": "Precio"
+        "price": "Precio",
+        "section": "Sección",
+        "note": "Nota"
       },
       "addLine": "+ Línea",
       "removeLine": "Quitar línea",
@@ -468,8 +471,13 @@
         "title": "Convertir {number} en factura",
         "note": "La factura lleva las líneas, los importes y las notas del presupuesto.",
         "failed": "No se pudo emitir la factura",
-        "cardFailed": "No se ha podido leer la ficha del cliente: escribe sus datos."
+        "cardFailed": "No se ha podido leer la ficha del cliente: escribe sus datos.",
+        "blocks": "Bloques que pasan a la factura"
       }
+    },
+    "document": {
+      "attention": "A la atención de",
+      "annex": "Anexo"
     }
   }
 }

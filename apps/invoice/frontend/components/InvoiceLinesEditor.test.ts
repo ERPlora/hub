@@ -61,6 +61,37 @@ describe('InvoiceLinesEditor', () => {
     expect(s.find('invoice-line-2-quantity').classes()).toContain('ion-invalid');
   });
 
+  describe('a section or a note', () => {
+    const section: DraftLine = { uid: 1, kind: 'section', description: 'Kitchen', quantity: '', price: '', taxRate: '' };
+    const note: DraftLine = { uid: 3, kind: 'note', description: 'Tiles apart', quantity: '', price: '', taxRate: '' };
+    const lines = [section, { ...blankLine(2), description: 'Course' }, note];
+
+    it('shows its description alone, named by its kind, where it stands', async () => {
+      const s = await setup(lines);
+      expect([prop(s.field(1, 'description'), 'label'), prop(s.field(1, 'description'), 'value')]).toEqual(['Section', 'Kitchen']);
+      expect([prop(s.field(3, 'description'), 'label'), prop(s.field(3, 'description'), 'value')]).toEqual(['Note', 'Tiles apart']);
+      expect(['quantity', 'price', 'tax-rate'].map((key) => s.find(`invoice-line-1-${key}`).exists())).toEqual([false, false, false]);
+      expect(prop(s.field(2, 'description'), 'label')).toBe('Description');
+      expect(s.wrapper.findAll('.invoice-lines-editor__row').map((row) => row.attributes('data-testid'))).toEqual(['invoice-line-1', 'invoice-line-2', 'invoice-line-3']);
+    });
+
+    it('its description changes in its place, keeping its kind', async () => {
+      const s = await setup(lines);
+      await ionValue(s.field(1, 'description'), 'Kitchen and pantry', 'ionInput');
+      expect(s.emitted().at(-1)?.[0]).toEqual({ ...section, description: 'Kitchen and pantry' });
+    });
+
+    it('a refusal of its description is said under it', async () => {
+      const s = await setup(lines, { fieldErrors: { 'lines.2.description': 'Write the note.' } });
+      expect(prop(s.field(3, 'description'), 'errorText')).toBe('Write the note.');
+    });
+
+    it('speaks Spanish', async () => {
+      const s = await setup(lines, {}, 'es');
+      expect([prop(s.field(1, 'description'), 'label'), prop(s.field(3, 'description'), 'label')]).toEqual(['Sección', 'Nota']);
+    });
+  });
+
   it('speaks Spanish', async () => {
     const s = await setup([blankLine(1)], { tax: 'vat' }, 'es');
     expect(['description', 'quantity', 'price', 'tax-rate'].map((key) => prop(s.field(1, key), 'label'))).toEqual(['Descripción', 'Cant.', 'Precio', 'IVA %']);
