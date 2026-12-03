@@ -8,6 +8,7 @@ import { expect, type Page, test } from '@playwright/test';
 import { cleanUp as cleanCards, createCard } from './customer-helpers';
 import { A, api, login, psql, shown } from './helpers';
 import { a4, cleanInvoices, convertQuote, flowShots, openDialog, readyToInvoice } from './invoice-helpers';
+import { topbar } from './topbar';
 import { stamp } from './sale-helpers';
 
 const RUN = stamp();
@@ -53,7 +54,9 @@ test.afterAll(() => {
 
 async function openQuote(page: Page, which: { id: string; number: string }): Promise<void> {
   await page.goto(`${A}/invoice/quotes/${which.id}`);
-  await expect(shown(page).locator('[data-testid=sheet-number]')).toHaveText(which.number);
+  // Its sheet while it is written, its A4 once answered: the bar names it either way.
+  await expect(topbar(page).locator('ion-title')).toContainText(which.number);
+  await expect(shown(page).locator('[data-testid=quote-sheet-status]')).toBeVisible();
 }
 
 test('INVOICE-F34 and F37: a draft goes by email to the card’s address and becomes pending', async ({ page }) => {
