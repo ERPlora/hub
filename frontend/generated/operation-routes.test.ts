@@ -317,7 +317,7 @@ describe('OPERATION_ROUTES', () => {
     expect(Object.keys(OPERATION_ROUTES).filter((op) => op.startsWith('cash_register.'))).toHaveLength(19);
   });
 
-  it('binds the forty-five routed invoice operations to apps/invoice/api.py (issuer.sync is the system\'s)', () => {
+  it('binds the fifty-two routed invoice operations to apps/invoice/api.py (issuer.sync is the system\'s)', () => {
     expect(OPERATION_ROUTES).toMatchObject({
       'invoice.invoice.list': { method: 'get', path: '/api/invoice/invoices' },
       'invoice.invoice.export': { method: 'get', path: '/api/invoice/invoices/export' },
@@ -364,8 +364,16 @@ describe('OPERATION_ROUTES', () => {
       'invoice.quote_email.send': { method: 'post', path: '/api/invoice/quote_emails/send' },
       'invoice.quote_numbering.get': { method: 'get', path: '/api/invoice/quote_numbering' },
       'invoice.quote_numbering.update': { method: 'post', path: '/api/invoice/quote_numbering' },
+      // The templates of quotes and invoices (INVOICE-F39).
+      'invoice.template.list': { method: 'get', path: '/api/invoice/templates' },
+      'invoice.template.get': { method: 'get', path: '/api/invoice/templates/detail' },
+      'invoice.template.create': { method: 'post', path: '/api/invoice/templates' },
+      'invoice.template.update': { method: 'post', path: '/api/invoice/templates/update' },
+      'invoice.template.delete': { method: 'post', path: '/api/invoice/templates/delete' },
+      'invoice.template.logo_set': { method: 'post', path: '/api/invoice/templates/logo' },
+      'invoice.template.logo_remove': { method: 'post', path: '/api/invoice/templates/logo/remove' },
     });
-    expect(Object.keys(OPERATION_ROUTES).filter((op) => op.startsWith('invoice.'))).toHaveLength(45);
+    expect(Object.keys(OPERATION_ROUTES).filter((op) => op.startsWith('invoice.'))).toHaveLength(52);
   });
 
   it('names every operation <app>.<entity>.<action> and keeps every route under /api/', () => {

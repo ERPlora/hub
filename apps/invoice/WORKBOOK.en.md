@@ -373,7 +373,7 @@ without asking; the rate that comes from the territory is no change. The sheet o
 comes from the territory, it leaves without asking, and once issued, too.
 
 ## Flows
-<!-- from WORKBOOK.md sha256:3ce97a98a443 -->
+<!-- from WORKBOOK.md sha256:0d2dde76504b -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -414,7 +414,7 @@ comes from the territory, it leaves without asking, and once issued, too.
 | INVOICE-F36 | Write a quote on its sheet | done |
 | INVOICE-F37 | Move a quote from draft to pending | done |
 | INVOICE-F38 | Issue a manual invoice on its sheet | done |
-| INVOICE-F39 | Save and choose the template of quotes and invoices | not done — the business template, its window, its picker and its logo and colour on the sheet and on the A4 are missing |
+| INVOICE-F39 | Save and choose the template of quotes and invoices | partial — templates are already saved, changed, chosen for new documents and deleted through the API and the assistant; their window, their picker, a new document born from its template and its logo and colour on the sheet and on the A4 are missing |
 | INVOICE-F40 | Ask the assistant for items and blocks for the open sheet | not done — the tools the sheet offers to the assistant and what it proposes highlighted on it are missing |
 | INVOICE-F41 | Bring a quote in PDF, Word or Excel onto the sheet with the assistant | not done — proposing the whole document on the sheet is missing |
 
@@ -1530,10 +1530,12 @@ Nothing is issued, no number is spent and what was written stays on the sheet.
 Involved: INVOICE-F03, INVOICE-F08, INVOICE-F17, INVOICE-F18, INVOICE-F25, INVOICE-F26, INVOICE-F35, INVOICE-F36, INVOICE-F39, INVOICE-F40
 
 ### INVOICE-F39 Save and choose the template of quotes and invoices
-<!-- from WORKBOOK.md sha256:f5d5c557cd36 -->
-Status: not done — the business template, its window, its picker and its logo and colour on the sheet and on the A4 are missing
+<!-- from WORKBOOK.md sha256:13b95186f7c9 -->
+Status: partial — templates are already saved, changed, chosen for new documents and deleted through the API and the
+assistant; their window, their picker, a new document born from its template and its logo and colour on the sheet and
+on the A4 are missing
 Actor: employee, manager, owner, administrator
-Screen: Quotes, Invoices, API
+Screen: Quotes, Invoices, API, assistant
 Steps:
 1. On the sheet of a quote or an invoice, "⋮ › Save as template" opens the template window: its "Name", its "Logo" (at
    first, the business's, the one in Settings), its "Colour" and "Use for new documents".
@@ -1545,14 +1547,18 @@ Steps:
 4. On a desktop, the sheet's template is chosen in the bar; on a tablet and a phone, in the "⋮". Changing the template of
    a document already started changes only the logo and the colour: the blocks written stay.
 5. In its window, "Remove template" deletes it; its documents move to the one used for new documents.
+6. Through the API and by asking the assistant ("make new quotes start from the Renovations template", "delete the
+   Works template") the templates are seen, saved, chosen for new documents and deleted; a change changes only what is
+   said. A template's own logo is uploaded with the image file, as the business's is, and is not asked of the
+   assistant; removing it gives it back the business's.
 In: the name, the logo, the colour, the blocks and the footer note, and whether it is the one for new documents.
 Out: the template, one of the business's; only one is used for new documents. Announces `invoice.template.saved` or
 `invoice.template.deleted`. Each quote and each invoice remembers its template: its A4 comes out with the logo and the
 colour the template has when it is printed, downloaded or sent, also one already issued, which changes how it looks but
 not what it says. The ticket from the receipt printer does not change.
-If it fails: without a name, "Write the template's name."; another template with the same name, "There is already a
-template with that name."; a colour that is not one, "That colour is not valid."; a logo that is not an image, the same
-notice as the logo in Settings. An employee chooses the template of their document, but only the manager, the owner and
+If it fails: without a name, "This field is required." on the "Name"; another template with the same name, even in other
+capitals, "There is already a template with that name." (changing only the capitals of its own is saved); a colour that
+is not one, "That colour is not valid."; a logo that is not an image, the same notice as the logo in Settings. An employee chooses the template of their document, but only the manager, the owner and
 the administrator see "Save as template"; through the API, the others are told they have no permission.
 Involved: INVOICE-F18, INVOICE-F25, INVOICE-F26, INVOICE-F33, INVOICE-F34, INVOICE-F36, INVOICE-F38
 
@@ -1614,7 +1620,7 @@ not a person, reach all the ones their permission opens. The numbering (its gaps
 whole series'.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:92b65856be35 -->
+<!-- from WORKBOOK.md sha256:a6c44a8d3042 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -1643,6 +1649,8 @@ whole series'.
 | The PDF of a quote, in a file | view the quotes | F33 | `invoice.quote.pdf` |
 | The A4 of a quote that is no longer written as its page shows it (its PDF's), served as a page for the screen's frame | view the quotes | F31 | `invoice.quote.page` |
 | The emails a quote was sent in (to whom, when and how each one ended) and the email on its customer's card | view the quotes | F34 | `invoice.quote_email.list` |
+| The templates of quotes and invoices, by name: which one is for new documents, its colour and the logo it shows (its own or, without one, the business's) | make quotes | F39 | `invoice.template.list` |
+| A template, by its id, with the blocks and the footer note documents are born with | make quotes | F39 | `invoice.template.get` |
 | How an ERPlora invoice is going (by the SaaS's `id`) | only the system | F23 | `invoice.invoice.platform_status` |
 | The A4 of an ERPlora invoice, in its language | only the system | F23 | `invoice.invoice.platform_document` |
 | Whether the platform hub can issue now (in production, only with real filing with the AEAT open) | only the system | F23 | `invoice.invoice.platform_health` |
@@ -1650,7 +1658,7 @@ whole series'.
 All of them but the Excel, the PDFs and the screen's A4s can be followed live.
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:7a17b4e14f77 -->
+<!-- from WORKBOOK.md sha256:2405253c87ad -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
@@ -1674,6 +1682,10 @@ All of them but the Excel, the PDFs and the screen's A4s can be followed live.
 | Emails a quote with its PDF (only once per request key); a draft becomes pending | make quotes | F34, F37 | `invoice.quote_email.send` |
 | Issues by hand the invoice of an accepted quote, with its lines, and leaves it invoiced | make quotes and issue | F35 | `invoice.quote.convert` |
 | Changes the prefix and the format of the quote numbering | keep the series | F32 | `invoice.quote_numbering.update` |
+| Creates a template with its name and, if said, its colour, its blocks, its footer note and whether it is the one for new documents (only one is) | keep the series | F39 | `invoice.template.create` |
+| Changes a template (only what is sent), also whether it is the one for new documents (only one is) | keep the series | F39 | `invoice.template.update` |
+| Deletes a template | keep the series | F39 | `invoice.template.delete` |
+| Uploads a template's own logo, or removes it and gives it back the business's | keep the series | F39 | `invoice.template.logo_set`, `invoice.template.logo_remove` |
 | Sends the A4 page of an invoice to the Printing queue (with no printer to take it, it fails and says why) | view | F18 | `invoice.invoice.print` |
 | Emails an invoice with its PDF (once per request key) | issue | F26 | `invoice.email.send` |
 | Takes an email, of an invoice or of a quote, to send it, keeps how it ended and, only when one is left stuck, hands over again the ones nobody took and tells as not confirmed the ones that stopped half-way | system only | F26, F34 | `invoice.email.claim`, `invoice.email.record`, `invoice.email.resume` |
@@ -1681,7 +1693,7 @@ All of them but the Excel, the PDFs and the screen's A4s can be followed live.
 | Issues an ERPlora invoice with its VeriFactu record | only the system | F23 | `invoice.invoice.issue_platform` |
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:32541cac4d4b -->
+<!-- from WORKBOOK.md sha256:c713da56a765 -->
 
 | Notice | When | What it carries | Service |
 |---|---|---|---|
@@ -1697,6 +1709,7 @@ All of them but the Excel, the PDFs and the screen's A4s can be followed live.
 | Quote accepted or rejected | Marking it | `quote_id`, `number` | `invoice.quote.accepted`, `invoice.quote.rejected` |
 | Quote invoiced | Converting it into an invoice | `quote_id`, `number`, `invoice_id`, `invoice_number` | `invoice.quote.invoiced` |
 | Quote numbering changed | Changing its prefix or its format | `year`, `fields` | `invoice.quote_numbering.updated` |
+| Template saved or deleted | Saving a new template, changing it, uploading or removing its logo, or deleting it | `template_id`, `name` | `invoice.template.saved`, `invoice.template.deleted` |
 | Email asked for, sent or not sent | Asking to email an invoice, the mail server taking it or it not leaving | `id` (of the email), `invoice_id`, `number`; never the address | `invoice.email.requested`, `invoice.email.sent`, `invoice.email.failed` |
 | Email of a quote asked for, sent or not sent | The same, with a quote | `id` (of the email), `quote_id`, `number`; never the address | `invoice.quote_email.requested`, `invoice.quote_email.sent`, `invoice.quote_email.failed` |
 
@@ -1713,8 +1726,9 @@ What each notice refreshes: the list, the detail, the invoice of a sale and the 
 "rectified" and "paid"; the series, the next number, the status of the numbering, the gaps and the book,
 with "issued" and those of the series; the emails of an invoice, with the three notices of the email and with the changes
 of the customer's card; the issuer, with "issuer changed"; the list and the sheet of the quotes, with their six
-notices; the emails of a quote, with the three notices of its email and with the changes of the customer's card; and the
-quote numbering, with "quote made" and "quote numbering changed".
+notices; the emails of a quote, with the three notices of its email and with the changes of the customer's card; the
+quote numbering, with "quote made" and "quote numbering changed"; and the templates, with "template saved", "template
+deleted" and the change of the business's logo, the one a template without its own shows.
 
 ### What it reacts to
 <!-- from WORKBOOK.md sha256:c8d40aea4301 -->
@@ -1732,7 +1746,7 @@ notice delivery hands it these notices afterwards and, if that one stayed "pendi
 8… seconds up to 8 times; after that, it comes out with "Issue now" (INVOICE-F06).
 
 ### What it needs from other apps
-<!-- from WORKBOOK.md sha256:ad9396fbafc5 -->
+<!-- from WORKBOOK.md sha256:d5d6bfe99e65 -->
 
 - **Sales** (requirement): `sale.sale.invoice_source`, by name and with the platform's permission, to issue
   the document of a sale or the rectifying invoice of its void: the sale as it was charged, with its lines and
@@ -1760,7 +1774,7 @@ notice delivery hands it these notices afterwards and, if that one stayed "pendi
   fills in the tax details in the manual entry, in the replacement and in the F1 of a sale that does not
   bring them; and their email, the one proposed when an invoice is emailed (F26).
 - **Platform**: the business's currency (`base.business.get`, that of its country), which the invoice you
-  make by hand keeps.
+  make by hand keeps; and its logo, the one a template without its own shows (INVOICE-F39).
 - **Printing** (by name, without requirement): `printing.job.create` with the A4 page of an invoice for
   the system printer (F18), in a savepoint of its own; without Printing turned on, without a system
   printer or if it refuses it, nothing is queued and the device prints it.
@@ -1780,7 +1794,7 @@ notice delivery hands it these notices afterwards and, if that one stayed "pendi
 | Platform (Home) | The steps "Your business details" (F21) and "Your invoice numbering" (F14) of "Finish setting up your business" | `invoice.issuer.get`, `invoice.numbering.status` |
 
 ### Who can do what
-<!-- from WORKBOOK.md sha256:a2a173d85147 -->
+<!-- from WORKBOOK.md sha256:648e3f82503f -->
 
 | Permission | Owner | Administrator | Manager | Employee | Service |
 |---|---|---|---|---|---|
@@ -1789,9 +1803,9 @@ notice delivery hands it these notices afterwards and, if that one stayed "pendi
 | Download the issued invoices in Excel | yes | yes | yes | no | `invoice.view_all_invoices` |
 | Issue by hand, invoice a sale, replace a ticket, mark as paid, email an invoice | yes | yes | yes | yes | `invoice.add_invoice` |
 | Rectify (by hand, by refund and by void) | yes | yes | yes | no | `invoice.rectify_invoice` |
-| Create and change series and the quote numbering | yes | yes | yes | no | `invoice.manage_series` |
+| Create and change series, the quote numbering and the templates of quotes and invoices | yes | yes | yes | no | `invoice.manage_series` |
 | View the quotes, download them in PDF and see their emails | yes | yes | yes | yes | `invoice.view_quote` |
-| Make, change, mark as sent, accept, reject and email quotes | yes | yes | yes | yes | `invoice.add_quote` |
+| Make, change, mark as sent, accept, reject and email quotes, and see the templates | yes | yes | yes | yes | `invoice.add_quote` |
 | Set up the issuer and the payment details | yes | yes | no | no | `invoice.manage_issuer` |
 | Ask for the full invoice of a ticket with its code (the public page, without a session) | yes | yes | no | no | `invoice.public` |
 
