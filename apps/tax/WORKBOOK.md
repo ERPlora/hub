@@ -485,13 +485,13 @@ Actor: propietario, administrador, responsable
 Pantalla: Inicio, Categorías, Reglas, Alias
 Pasos:
 1. En el **Inicio**, mientras ninguna regla raíz activa del país del negocio esté vigente hoy, «Termina de
-   configurar tu negocio» trae «Tus impuestos» («Configura los tipos de IVA del país en el que vendes para que el TPV pueda calcular
-   el precio de una venta.»), «Importante», a quien puede gestionar impuestos. «Configurar» lleva a la
+   configurar tu negocio» trae «Tus impuestos» («Configura los tipos de IVA del país en el que vendes para que cada venta y cada
+   factura lleve el impuesto correcto.»), «Importante», a quien puede gestionar impuestos. «Configurar» lleva a la
    pestaña **Reglas** de Impuestos.
 2. Abre **Impuestos**: mientras tanto, arriba de Categorías, Reglas y Alias sale el mismo aviso «Tus
    impuestos», solo para quien puede gestionar impuestos. En un país del que Impuestos no trae reglas de
    fábrica (todos menos España) dice, en su lugar, «Portugal no trae sus tipos de impuesto de fábrica: crea en
-   Reglas el tipo de cada categoría que vendes para que el TPV pueda calcular el precio de una venta.», con el
+   Reglas el tipo de cada categoría que vendes para que cada venta y cada factura lleve el impuesto correcto.», con el
    nombre de su país.
 3. Pulsa «Configurar»: lleva a la pestaña Reglas, donde se crea la que falta con **+**. En
    Reglas el aviso no lleva botón.

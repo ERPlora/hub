@@ -15,6 +15,7 @@ from base import activation, home
 from base.tests.shell_icons import shell_icon_registry
 from base.tenancy.tests.business import HUB_DB
 from base.tests import help_videos
+from base.tests.till_words import till_words
 
 
 def tax():
@@ -158,11 +159,25 @@ def test_the_step_says_the_words_of_the_notice_in_the_language_of_whoever_reads_
         english = (str(step.title), str(step.description))
     with translation.override("es"):
         spanish = (str(step.title), str(step.description))
-    assert english == ("Your taxes", "Set up the VAT rates of the country you sell in so the till can price a sale.")
+    assert english == (
+        "Your taxes",
+        "Set up the VAT rates of the country you sell in so every sale and invoice carries the right tax.",
+    )
     assert spanish == (
         "Tus impuestos",
-        "Configura los tipos de IVA del país en el que vendes para que el TPV pueda calcular el precio de una venta.",
+        "Configura los tipos de IVA del país en el que vendes para que cada venta y cada factura lleve el impuesto "
+        "correcto.",
     )
+
+
+@pytest.mark.parametrize("language", ["en", "es"])
+def test_the_store_and_the_home_speak_to_a_business_that_does_not_sell_at_a_counter(language):
+    # A consultancy that only invoices turns Taxes on as well as a restaurant.
+    config = tax()
+    (step,) = config.setup
+    with translation.override(language):
+        for text in (config.summary, config.description, step.title, step.description):
+            assert till_words(text, language) == [], str(text)
 
 
 def test_the_step_is_refreshed_on_what_changes_the_rules_in_force_today():

@@ -1,6 +1,7 @@
 """The emails of an invoice (INVOICE-F26) and of a quote (INVOICE-F34): their log, the address proposed and what one of
 them says. Both say it with the same words (``templates/invoice/email.txt``)."""
 
+import datetime as dt
 from dataclasses import dataclass, replace
 
 from django.template.loader import render_to_string
@@ -25,6 +26,13 @@ from base.queries.catalog_images import business_language
 SUBJECT = _("%(document)s %(number)s from %(business)s")
 #: The paper the till handed over was the original.
 COPIES = (Invoice.Source.SALE, Invoice.Source.REFUND, Invoice.Source.VOID)
+
+#: Only the system context (``*``) holds it: no role declares it.
+DELIVER = "invoice.deliver_email"
+#: How long one may wait for its delivery before the worker hands it over again.
+QUEUED_AT_MOST = dt.timedelta(minutes=2)
+#: How long one may be on its way before it is told as not confirmed; past what printing and the mail server take.
+SENDING_AT_MOST = dt.timedelta(minutes=10)
 
 UNAVAILABLE = "invoice.email_unavailable"
 NO_REPLY = "invoice.email_no_reply"

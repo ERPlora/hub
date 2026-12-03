@@ -10,6 +10,7 @@ import { rowAction } from './service-helpers';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { ensureIssuer, snapshotSeries } from './invoice-helpers';
 import { chargeByApi, cleanSales, drawerOff, restoreDrawer, shots, stamp } from './sale-helpers';
+import { browserPrints, printedPageMargin, stubBrowserPrint } from './browser-print';
 import { numberRow } from './sale-receipt';
 
 const RUN = stamp();
@@ -132,20 +133,15 @@ test('SALE-F29 (hub#695): the ticket number never splits — whole on one line, 
     expect(squeezed, `${language}: on a 45 mm paper «${sale.invoice_number}» still on one line`).toBe(1);
 
     // On paper: the copy `printPaper` hands the browser, laid out for print (the print dialog itself stubbed).
-    await page.evaluate(() => {
-      const w = window as unknown as { __printed?: number; print: () => void };
-      w.__printed = 0;
-      w.print = () => {
-        w.__printed! += 1;
-      };
-    });
+    await stubBrowserPrint(page);
     await page.locator('[data-testid=sale-document-print]').click();
-    await expect.poll(() => page.evaluate(() => (window as unknown as { __printed: number }).__printed), {
+    await expect.poll(() => browserPrints(page), {
       message: 'the browser printed the paper (no receipt printer queued it)',
     }).toBe(1);
     await page.emulateMedia({ media: 'print' });
-    const printed = page.locator('body > .sale-print-root [data-testid=sale-receipt]');
+    const printed = page.locator('body.ep-printing > .ep-print-root [data-testid=sale-receipt]');
     await expect(printed).toBeVisible();
+    expect(await printedPageMargin(page), `${language} on paper: the whole sheet, no margin of the browser's`).toBe('0px');
     const row = await numberRow(printed);
     expect(row.numberLines, `${language} on paper: «${sale.invoice_number}» on one line`).toBe(1);
     expect(row.dateLines, `${language} on paper: the date and time on one line`).toBe(1);

@@ -158,11 +158,12 @@ def test_a_minute_at_rest_costs_a_business_one_visit_of_four_transactions_lookin
     hub_a, hub_b, worker_visits, monkeypatch
 ):
     """Two businesses at rest with every app on, the same minute: ``hub_b`` looked into on every tick of 5 s as before,
-    ``hub_a`` visited by the worker. VeriFactu's queue runs in both; the tasks that run on demand (Automations') only in
-    ``hub_b``, where the minute of their cron came before anybody asked them, never in ``hub_a``, where they have
-    nothing to do. Besides the transaction of each task, the worker enters ``hub_a`` once, at the minute of its tasks,
-    and spends four transactions there looking for work (its new events, its deliveries due, its tasks due, and its
-    tasks on demand moved with what comes next read in one), where looking on every tick spent over 36."""
+    ``hub_a`` visited by the worker. VeriFactu's queue runs in both; the tasks that run on demand and whose cron comes in
+    that minute (Automations', every minute) only in ``hub_b``, where the minute of their cron came before anybody asked
+    them, never in ``hub_a``, where they have nothing to do. Besides the transaction of each task, the worker enters
+    ``hub_a`` once, at the minute of its tasks, and spends four transactions there looking for work (its new events, its
+    deliveries due, its tasks due, and its tasks on demand moved with what comes next read in one), where looking on
+    every tick spent over 36."""
     monkeypatch.setattr(scheduler, "_execute", lambda name, scope=None: None)
     with use_hub(fresh(hub_b)):
         scheduler.sync(BEFORE_A_MINUTE)
@@ -177,7 +178,11 @@ def test_a_minute_at_rest_costs_a_business_one_visit_of_four_transactions_lookin
 
     before = counted[hubs.HUB_B_ALIAS] - counted[("tasks", hubs.HUB_B_ALIAS)]
     after = counted[hubs.HUB_A_ALIAS] - counted[("tasks", hubs.HUB_A_ALIAS)]
-    on_demand = sum(1 for task in scheduler.tasks() if task.pending is not None)
+    on_demand = sum(
+        1
+        for task in scheduler.tasks()
+        if task.pending is not None and scheduler.next_after(task.cron, BEFORE_A_MINUTE) <= ticks[-1]
+    )
     assert counted[("tasks", hubs.HUB_A_ALIAS)] + on_demand == counted[("tasks", hubs.HUB_B_ALIAS)] >= 4
     assert before >= 36 and after <= 4, (before, after)
     with use_hub(fresh(hub_a)):

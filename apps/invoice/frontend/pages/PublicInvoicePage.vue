@@ -12,7 +12,7 @@ import { useRoute } from 'vue-router';
 
 import { openPublicDoor } from '../../../../base/frontend/lib/public-door';
 import { printRefusal, withReason } from '../../../../base/frontend/lib/print-paper';
-import { printPaper } from '../../../sale/frontend/lib/print';
+import { printPaper } from '../../../../base/frontend/lib/print';
 import InvoiceLinesTable from '../components/InvoiceLinesTable.vue';
 import InvoicePaper from '../components/InvoicePaper.vue';
 import InvoiceTotals from '../components/InvoiceTotals.vue';

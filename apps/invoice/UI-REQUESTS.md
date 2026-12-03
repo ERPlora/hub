@@ -2,8 +2,9 @@
 
 Lo que las páginas de Facturación necesitan de `@erplora/ui` y todavía no está. Mientras tanto usan lo
 más parecido que ya existe (dicho en cada punto); se cambia en cuanto llegue. Al cerrar la app
-(2026-10-31, `CLOSE-INVOICE`) siguen abiertas las cinco: ninguna rompe un flujo y cada una está en `## 6` del
-registro de la migración (`invoice:ui-…`).
+(2026-10-31, `CLOSE-INVOICE`) seguían abiertas cinco: ninguna rompe un flujo y cada una está en `## 6` del
+registro de la migración (`invoice:ui-…`). Imprimir un papel por el navegador ya no depende de Ventas: la ficha
+y la página pública usan `printPaper` de `base/frontend/lib/print.ts`.
 
 ## Iconos
 
@@ -33,12 +34,6 @@ Al registrarlos, cambiar a la vez `apps.py` (`icon`, `navigation` y `setup`), su
 - **Qué**: `useLiveWindows` y `useServerTable` (ventanas de hasta 100 filas, cada una su suscripción;
   búsqueda, orden, páginas y filtros propios), hoy copiados en cada app.
 - **Hoy**: `frontend/composables/useLiveWindows.ts` y `useServerTable.ts`, copias de los de Ventas.
-
-## Imprimir un papel por el navegador
-
-- **Qué**: `printPaper(element)` (copia del papel en un contenedor del `body`, `window.print()`, se quita en
-  `afterprint`) en `@erplora/ui`, para no depender de Ventas.
-- **Hoy**: la ficha importa `apps/sale/frontend/lib/print.ts` (Ventas es requisito de Facturación).
 
 ## Seguir el registro VeriFactu de un documento
 

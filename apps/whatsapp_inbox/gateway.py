@@ -23,7 +23,7 @@ its messages (WHATSAPP_INBOX-F10, F11); only ``200 {"erased": true}`` confirms i
 ``submit_template`` → ``POST {SAAS_INTERNAL_URL}/internal/whatsapp/templates`` (door 8, WHATSAPP_INBOX-F29,
 F30) with an ``Idempotency-Key``: erplora.com registers (or edits) the template at Meta once per key (a header with a
 file carries it in ``header_sample``, which erplora.com uploads to Meta first: waited for 90 s, still within
-``services.deliveries.STUCK_AFTER``) and
+``queries.scheduled_pending.STUCK_AFTER``) and
 answers ``200 {"meta_id", "status"}`` (``accepted``: Meta took it for review); a 409 carries its code and
 Meta's reason (``refused``); the rest reads as for ``send``. ``delete_template`` → ``POST …/templates/delete``
 (door 9, F31): ``200 {"deleted": true}`` or its 404 ``whatsapp.template_not_found`` (Meta no longer has

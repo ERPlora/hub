@@ -455,17 +455,18 @@ real como fondo.
 Implicados: CASH_REGISTER-F06, F07, F08
 
 ### CASH_REGISTER-F10 Cerrar sola la caja olvidada al final del día
-Estado: hecho — el cierre se aplica al abrir la siguiente sesión, y el pase cada 5 minutos lo hace el Hub
+Estado: hecho — el cierre se aplica al abrir la siguiente sesión, y a la hora del corte lo hace el Hub
 por su cuenta
 Vertical: común
 Actor: sistema
 Pantalla: ninguna
 Pasos:
 1. El administrador enciende «Cierre automático diario» y elige la hora (04:00 de fábrica).
-2. Cada 5 minutos el Hub mira si ya pasó el último corte en la hora del negocio y cierra la sesión que
-   siga abierta desde antes de ese corte; la abierta después del corte no se toca. Un Hub parado
-   durante el corte la cierra en cuanto vuelve, y quien abre la caja por la mañana también: la vieja
-   se cierra sola antes de abrir la nueva.
+2. Con una sesión abierta y el ajuste encendido, el Hub sabe cuándo llega el primer corte desde que se
+   abrió (en la hora del negocio) y a esa hora cierra la sesión que siga abierta desde antes de ese
+   corte; la abierta después del corte no se toca. Sin sesión abierta o con el ajuste apagado, el Hub
+   no entra en el negocio para esto. Un Hub parado durante el corte la cierra en cuanto vuelve, y quien
+   abre la caja por la mañana también: la vieja se cierra sola antes de abrir la nueva.
 3. En Caja la sesión aparece «Cerrada», con «Cerrada sola» en el detalle, su esperado al corte y
    Contado y Diferencia vacíos.
 Entra: el ajuste, la hora y la zona horaria del negocio.
@@ -852,9 +853,13 @@ Los papeles llegan del SaaS con prefijo (`hub_owner`, `hub_admin`, `hub_manager`
 - **Cierre automático**: `cash_register.session.auto_close` cierra, si el ajuste está encendido, cada
   sesión abierta antes del último corte (hora del ajuste en la zona del negocio), con `closed_at` = el
   corte, sin recuento, `auto_closed` y sin persona; copia solo las líneas de antes del corte. Lo
-  declara `apps.py` como tarea programada (`*/5 * * * *`, `collapse`), que corre el worker
-  (`base/scheduler.py`, 2026-10-15), y
-  `session.open` lo aplica antes de abrir.
+  declara `apps.py` como tarea programada por demanda (`*/5 * * * *`, `collapse`), que corre el worker
+  (`base/scheduler.py`): su `pending`, `cash_register.session.next_auto_close`
+  (`queries/scheduled_pending.py`), dice el primer corte posterior a la apertura de la sesión abierta más antigua
+  (`queries/auto_close.py::next_cut_off`), o nada sin sesión abierta o con el ajuste apagado; entonces la tarea no
+  tiene próxima hora y el worker no entra en el negocio por ella. Lo que cambia esa hora graba su evento, cuyo aviso
+  trae la visita que la rehace: abrir (`cash_register.session.opened`), cerrar (`cash_register.session.closed`) y
+  los ajustes (`cash_register.settings.updated`). `session.open` lo aplica antes de abrir.
 - **Importes escritos** (hub#1160): las cuatro ventanas que reciben un importe (abrir, movimiento, arqueo sin
   desglose y cierre) usan el `MoneyInput` de `@erplora/ui/components` y leen con su `parseMoney`, en la moneda del
   negocio (el arqueo, en la de `cash_register.currency.get`), como cada precio del Hub. Los filtros de importe de la

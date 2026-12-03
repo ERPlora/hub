@@ -1,5 +1,5 @@
-// The hub's shell. Moving between apps: the ⠿ «My apps» sheet and Home (the first entry of the side menu, pinned from
-// 992 px and a drawer below); no Back on the screens of a module; the sections of
+// The hub's shell. Moving between apps: the ⠿ «My apps» sheet, Home (the first entry of the side menu, pinned from
+// 992 px and a drawer below) and Back, on every screen but Home; the sections of
 // an app stay in its bottom tabbar. The menu, the rail and the drawer themselves: shell-split-pane.spec.ts.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -42,7 +42,7 @@ async function goHomeFromMenu(page: Page): Promise<void> {
 const otherApps = (sheet: Locator): Locator =>
   sheet.locator('[data-testid=apps-launcher-app]:not([disabled])').filter({ hasNotText: /^\s*Demo\s*$/ });
 
-test('390 / 834 / 1440: the way to the menu, the ⠿ apps and no Back in the topbar, clear of the title', async ({ page }) => {
+test('390 / 834 / 1440: Back, the way to the menu and the ⠿ apps in the topbar, clear of the title', async ({ page }) => {
   await login(page, A);
   const results: Record<string, unknown> = {};
   for (const vp of VIEWPORTS) {
@@ -52,20 +52,24 @@ test('390 / 834 / 1440: the way to the menu, the ⠿ apps and no Back in the top
     const bar = topbar(page);
     // The way to the menu is there on the first paint: the drawer's below lg, the rail's from lg.
     const menuDoor = vp.width >= 992 ? bar.rail : bar.drawer;
-    for (const piece of [menuDoor, bar.apps]) await expect(piece).toBeVisible();
+    for (const piece of [bar.back, menuDoor, bar.apps]) await expect(piece).toBeVisible();
     await expect(vp.width >= 992 ? bar.drawer : bar.rail).toBeHidden();
-    await expect(bar.back).toHaveCount(0);
     await customersReady(page);
     await page.waitForTimeout(400);
 
     // On a phone (ios) the icons covered the title.
     const title = (await bar.title.boundingBox())!;
-    const boxes = { menu: (await menuDoor.boundingBox())!, apps: (await bar.apps.boundingBox())! };
+    const boxes = {
+      back: (await bar.back.boundingBox())!,
+      menu: (await menuDoor.boundingBox())!,
+      apps: (await bar.apps.boundingBox())!,
+    };
     results[vp.label] = { title, ...boxes };
     for (const [name, box] of Object.entries(boxes)) {
       expect(overlaps(title, box), `${vp.label}: the title runs over ${name}`).toBe(false);
       expect(box.x + box.width, `${vp.label}: ${name} inside the screen`).toBeLessThanOrEqual(vp.width);
     }
+    expect(boxes.back.x, `${vp.label}: Back at the left end, the menu door beside it`).toBeLessThan(boxes.menu.x);
     expect(boxes.menu.x, `${vp.label}: the menu door on the left`).toBeLessThan(title.x);
     expect(boxes.apps.x, `${vp.label}: apps on the right`).toBeGreaterThan(title.x);
     // The sections of the app are its bottom tabbar.
@@ -109,7 +113,7 @@ test('the «My apps» sheet opens another app, and closes', async ({ page }) => 
   await expect(sheet).toHaveCount(0);
   await expect(page).not.toHaveURL(/\/demo\//);
   await expect(topbar(page).apps).toBeVisible();
-  await expect(topbar(page).back).toHaveCount(0);
+  await expect(topbar(page).back).toBeVisible();
   record('FIX-SHELL-NAV-open-app', { opened: name, url: page.url() });
 });
 
@@ -162,10 +166,10 @@ test('an app whose page does not load says so, with a Retry; never silent', asyn
   await expect(toast).toBeHidden();
 });
 
-// flow: BASE-F05 (open an app from «My apps»): a screen of an app has no Back, so the way out
-// of an app is the ⠿ «My apps» sheet, and its first entry is «Home». Every app with screens (`apps/*/frontend/routes.ts`,
+// flow: BASE-F05 (open an app from «My apps»): the way out of an app is its Back, which from its root goes Home, or the
+// ⠿ «My apps» sheet, whose first entry is «Home». Every app with screens (`apps/*/frontend/routes.ts`,
 // read here, not a list kept by hand) is opened from the sheet, the way a person does, at the three widths: its root is
-// one of its routes, it has the ⠿ apps and no Back, and every time the sheet opens «Home» comes first.
+// one of its routes, it has Back and the ⠿ apps, and every time the sheet opens «Home» comes first.
 
 /** Each app with screens: its folder and the paths its `frontend/routes.ts` declares. */
 function appsWithScreens(): Map<string, string[]> {
@@ -200,7 +204,7 @@ test('the apps with screens are read from their routes, and there are some', () 
 });
 
 for (const vp of VIEWPORTS) {
-  test(`${vp.label}: BASE-F05 every app opened from «My apps» has the ⠿ apps and no Back on its root, and the sheet starts with «Home»`, async ({ page }) => {
+  test(`${vp.label}: BASE-F05 every app opened from «My apps» has Back and the ⠿ apps on its root, and the sheet starts with «Home»`, async ({ page }) => {
     test.setTimeout(360_000);
     await page.setViewportSize({ width: vp.width, height: vp.height });
     await login(page, A, '/');
@@ -225,7 +229,7 @@ for (const vp of VIEWPORTS) {
       expect(paths, `${id}: it lands on ${landed}, one of its routes`).toContain(landed);
       const bar = topbar(page);
       await expect(bar.apps, `${vp.label} ${id} ${landed}: the ⠿ apps`).toBeVisible();
-      await expect(bar.back, `${vp.label} ${id} ${landed}: no Back on the root of an app`).toHaveCount(0);
+      await expect(bar.back, `${vp.label} ${id} ${landed}: Back on the root of an app`).toBeVisible();
       roots[id] = landed;
     }
 

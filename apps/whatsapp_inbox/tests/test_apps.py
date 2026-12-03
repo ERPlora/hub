@@ -134,6 +134,7 @@ NOT_FOR_API_KEYS = {
     "whatsapp_inbox.conversation.claim_erasure",
     "whatsapp_inbox.conversation.record_erasure",
     "whatsapp_inbox.delivery.resume",
+    "whatsapp_inbox.delivery.next_resume",
     "whatsapp_inbox.template.claim_submit",
     "whatsapp_inbox.template.record_submit",
     "whatsapp_inbox.template.claim_delete",
@@ -156,8 +157,9 @@ def test_every_operation_is_described_for_the_assistant_and_says_its_risk():
     # and the device's notices; WHATSAPP_INBOX-F29 template_sample.upload, the file of a header; WHATSAPP_INBOX-F20 and
     # F21 message.get and conversation.flag, what the automatic answers read and mark; template_sample.detail, the read
     # the assistant's card names a header's file by; note.get and template.get, what it names a note and a template by
-    # (hub#571); channel.health, the number's state in the Home's health row.
-    assert len(ops) == 51
+    # (hub#571); channel.health, the number's state in the Home's health row; delivery.next_resume, when the worker's
+    # resume has something to do.
+    assert len(ops) == 52
     for name, op in ops.items():
         if name in CARD_ONLY | HOME_ONLY:
             assert op.ai is INTERNAL and op.expose_api is False, name
@@ -171,14 +173,15 @@ def test_every_operation_is_described_for_the_assistant_and_says_its_risk():
 
 
 def test_the_worker_resumes_what_was_left_for_erplora():
-    # The worker reaches every hub (hub_due) and claims, with SKIP LOCKED, the messages and erasures whose delivery
-    # after the COMMIT never ended (WORKBOOK «Contrato con el SaaS»).
+    # The worker claims, with SKIP LOCKED, the messages and erasures whose delivery after the COMMIT never ended
+    # (WORKBOOK «Contrato con el SaaS»), only when one is left on its way and at most every 5 minutes.
     assert inbox().scheduled_tasks == [
         {
             "name": "resume_deliveries",
             "operation": "whatsapp_inbox.delivery.resume",
             "cron": "*/5 * * * *",
             "catch_up": "collapse",
+            "pending": "whatsapp_inbox.delivery.next_resume",
         }
     ]
 
