@@ -1107,8 +1107,12 @@ msgstr "Emitir facturas y enviarlas por correo, facturar una venta, sustituir un
 msgid "Issue corrective invoices"
 msgstr "Rectificar facturas"
 
-msgid "Create and change invoice series and the quote numbering"
-msgstr "Crear y cambiar series de factura y la numeración de los presupuestos"
+msgid ""
+"Create and change invoice series, the quote numbering and the templates of "
+"quotes and invoices"
+msgstr ""
+"Crear y cambiar series de factura, la numeración de los presupuestos y los "
+"modelos de los presupuestos y las facturas"
 
 msgid "Set up the issuer"
 msgstr "Configurar el emisor"
@@ -1536,3 +1540,47 @@ msgstr "A la atención de"
 #: templates/invoice/invoice.html
 msgid "Subtotal"
 msgstr "Subtotal"
+
+#: models_template.py
+msgid "used for new documents"
+msgstr "se usa en los documentos nuevos"
+
+#: models_template.py
+msgid "logo"
+msgstr "logo"
+
+#: models_template.py
+msgid "colour"
+msgstr "color"
+
+#: models_template.py
+msgid "document template"
+msgstr "modelo de documento"
+
+#: models_template.py
+msgid "document templates"
+msgstr "modelos de documento"
+
+#: schemas/document_templates.py
+msgid "Write the template's name."
+msgstr "Escribe el nombre del modelo."
+
+#: schemas/document_templates.py
+msgid "That colour is not valid."
+msgstr "Ese color no es válido."
+
+#: schemas/document_templates.py
+msgid "Template colour"
+msgstr "Color del modelo"
+
+#: schemas/document_templates.py
+msgid "Document template"
+msgstr "Modelo"
+
+#: queries/document_templates.py
+msgid "This template does not exist."
+msgstr "Ese modelo no existe."
+
+#: services/document_templates.py
+msgid "There is already a template with that name."
+msgstr "Ya hay un modelo con ese nombre."

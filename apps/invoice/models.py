@@ -1,4 +1,4 @@
-"""Models of the invoice app.
+"""Models of the invoice app; the templates new quotes and invoices start from are in ``models_template.py``.
 
 - ``InvoiceSeries`` numbers the documents of one code (``TICKET``, ``FACT``, ``RECT``…) in one year: its
   counter is raised with ``UPDATE … RETURNING`` in the transaction of the document (never a sequence),
@@ -12,8 +12,7 @@
 - ``InvoiceEmail`` (``models_email.py``) is one email of a document, kept beside it.
 - ``QuoteSeries``, ``Quote`` and ``QuoteLine`` (``models_quote.py``): the quotes, which are not fiscal documents.
 
-Money is in whole cents with a sign (a rectifying document is negative); quantities have three
-decimals, as the sale's.
+Money is in whole cents with a sign (a rectifying document is negative); quantities have three decimals, as the sale's.
 """
 
 from django.core.serializers.json import DjangoJSONEncoder
@@ -30,6 +29,7 @@ from apps.invoice.models_email import InvoiceEmail as InvoiceEmail
 from apps.invoice.models_quote import Quote as Quote
 from apps.invoice.models_quote import QuoteLine as QuoteLine
 from apps.invoice.models_quote import QuoteSeries as QuoteSeries
+from apps.invoice.models_template import DocumentTemplate as DocumentTemplate
 from apps.invoice.payment_details import IBAN_MAX, METHOD_MAX
 
 QUANTITY = {"max_digits": 15, "decimal_places": 3}

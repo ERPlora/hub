@@ -27,6 +27,7 @@ from . import (
     fiscal_archive as fiscal_archive,
     quotes as quotes,
     quote_documents as quote_documents,
+    document_templates as document_templates,
     quote_numbering as quote_numbering,
     overdue as overdue,
     ownership as ownership,

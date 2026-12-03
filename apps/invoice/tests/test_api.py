@@ -73,6 +73,12 @@ ROUTES = {
     ("POST", "/invoice/quote_emails/send", "invoice.quote_email.send"),
     ("GET", "/invoice/quote_numbering", "invoice.quote_numbering.get"),
     ("POST", "/invoice/quote_numbering", "invoice.quote_numbering.update"),
+    ("GET", "/invoice/templates", "invoice.template.list"),
+    ("GET", "/invoice/templates/detail", "invoice.template.get"),
+    ("POST", "/invoice/templates", "invoice.template.save"),
+    ("POST", "/invoice/templates/delete", "invoice.template.delete"),
+    ("POST", "/invoice/templates/logo", "invoice.template.logo_set"),
+    ("POST", "/invoice/templates/logo/remove", "invoice.template.logo_remove"),
 }
 LINE = {"description": "Course", "quantity": "1", "unit_price": 10000, "tax_rate": "21"}
 RECIPIENT = {
@@ -396,3 +402,27 @@ def test_the_series_search_finds_a_series_created_by_itself_by_the_name_it_shows
     assert response.status_code == 200
     body = response.json()
     assert (body["total"], [(row["code"], row["display_name"]) for row in body["rows"]]) == (1, [("FACT", "Facturas")])
+
+
+@HUB_DB
+def test_the_templates_are_kept_by_the_api_and_what_is_refused_says_so_in_spanish(admin_client):
+    saved = post(admin_client, "/invoice/templates", {"name": "Reformas", "color": "#AA3300", "is_default": True})
+    assert (saved.status_code, saved.json()["color"], saved.json()["is_default"]) == (200, "#aa3300", True)
+    template_id = saved.json()["id"]
+    assert [row["name"] for row in get(admin_client, "/invoice/templates").json()["templates"]] == ["Reformas"]
+    assert get(admin_client, "/invoice/templates/detail", template_id=template_id).json()["name"] == "Reformas"
+    for data, status, fields in (
+        ({"name": "reformas"}, 409, {"name": "Ya hay un modelo con ese nombre."}),
+        ({"name": "Obras", "color": "rojo"}, 422, {"color": "Ese color no es válido."}),
+        ({"color": "#aa3300"}, 422, {"name": "Escribe el nombre del modelo."}),
+    ):
+        refused = post(admin_client, "/invoice/templates", data, HTTP_ACCEPT_LANGUAGE="es")
+        assert (refused.status_code, refused.json()["error"]["fields"]) == (status, fields)
+    gone = post(admin_client, "/invoice/templates/delete", {"template_id": template_id})
+    assert (gone.status_code, get(admin_client, "/invoice/templates").json()["templates"]) == (200, [])
+
+
+@HUB_DB
+def test_an_employee_reads_the_templates_but_may_not_save_one(employee_client):
+    assert get(employee_client, "/invoice/templates").status_code == 200
+    assert post(employee_client, "/invoice/templates", {"name": "Obras"}).status_code == 403

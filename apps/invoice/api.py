@@ -7,8 +7,10 @@ takes one parameter, the operation's input (none when the input has no fields). 
 
 from live.ninja import bind, run_operation
 from ninja import Query, Router
+from ninja.decorators import decorate_view
 
 from apps.invoice import queries, services
+from apps.invoice.schemas.document_templates import TemplateLogoIn, TemplateRefIn, TemplateSaveIn
 from apps.invoice.schemas.emails import EmailListIn, QuoteEmailListIn, SendEmailIn, SendQuoteEmailIn
 from apps.invoice.schemas.export import InvoiceExportIn
 from apps.invoice.schemas.invoices import (
@@ -36,6 +38,8 @@ from apps.invoice.schemas.quotes import (
 from apps.invoice.schemas.rectifying import FromRefundIn, FromVoidIn, RectificationPreviewIn, RectifyIn
 from apps.invoice.schemas.refunds import RefundGetIn
 from apps.invoice.schemas.series import SeriesCreateIn, SeriesListIn, SeriesPeekIn, SeriesUpdateIn
+from base.public_images import MAX_UPLOAD_BODY
+from base.request_body import accept_body_up_to
 
 router = Router(tags=["invoice"])
 
@@ -283,3 +287,38 @@ async def quote_numbering_get(request):
 @bind(router, "invoice.quote_numbering.update", "/invoice/quote_numbering")
 async def quote_numbering_update(request, data: QuoteNumberingIn):
     return await run_operation(request, services.quote_numbering.update_quote_numbering, data)
+
+
+# The templates of quotes and invoices
+
+
+@bind(router, "invoice.template.list", "/invoice/templates")
+async def template_list(request):
+    return await run_operation(request, queries.document_templates.list_templates)
+
+
+@bind(router, "invoice.template.get", "/invoice/templates/detail")
+async def template_get(request, params: Query[TemplateRefIn]):
+    return await run_operation(request, queries.document_templates.get_template, params)
+
+
+@bind(router, "invoice.template.save", "/invoice/templates")
+async def template_save(request, data: TemplateSaveIn):
+    return await run_operation(request, services.document_templates.save_template, data)
+
+
+@bind(router, "invoice.template.delete", "/invoice/templates/delete")
+async def template_delete(request, data: TemplateRefIn):
+    return await run_operation(request, services.document_templates.delete_template, data)
+
+
+# The logo's file comes in base64, more than Django's ceiling for any other view.
+@bind(router, "invoice.template.logo_set", "/invoice/templates/logo")
+@decorate_view(accept_body_up_to(MAX_UPLOAD_BODY))
+async def template_logo_set(request, data: TemplateLogoIn):
+    return await run_operation(request, services.document_template_logo.logo_set, data)
+
+
+@bind(router, "invoice.template.logo_remove", "/invoice/templates/logo/remove")
+async def template_logo_remove(request, data: TemplateRefIn):
+    return await run_operation(request, services.document_template_logo.logo_remove, data)
