@@ -14,10 +14,11 @@ and puts it back with its next time:
 A notice brings a business forward to now, also while it is being visited: an operation of the business committed
 (``live.outbox.notify`` after its COMMIT), heard on the LISTEN of the one worker that listens for the businesses
 (``base.hub_listener``, shared with control's steps: ``base.control_pace.Ear``; who listens, ``VisitIndex.ear``). A
-LISTEN made again, or a worker that starts to listen, brings every business forward. Which businesses are served the
-worker reads on control at its passes there (``look``, ``base.control_pace``; ready ones and those that left but keep
-their database, whose records still to send must reach the AEAT; never one being made, dropped, moved or restored:
-``base.services.provisioning.hubs_to_serve``); a business newly served is due at once.
+LISTEN made again, or a worker that starts to listen, brings every business forward; a pass on control that finds a
+business used again after a week without use brings it forward too (its first notice may have been lost). Which
+businesses are served the worker reads on control at its passes there (``look``, ``base.control_pace``; ready ones and
+those that left but keep their database, whose records still to send must reach the AEAT; never one being made, dropped,
+moved or restored: ``base.services.provisioning.hubs_to_serve``); a business newly served is due at once.
 
 A visit writes the business's schedule the first time in the process (``scheduler.sync``), takes its new events
 (``relay.take``), runs its deliveries due (``relay.deliver_due``) and its tasks due, those of its apps that are on, on
@@ -109,8 +110,11 @@ class HubVisits:
             logger.exception("worker: the hubs to serve could not be read; the next tick tries again.")
             close_old_connections()
             return False
+        first, in_use = self._hubs is None, active - self._active
         self._hubs, self._active = {str(hub.pk): hub for hub in hubs}, active
         self._index.keep(self._hubs.keys(), now)
+        if not first:  # one someone started to use again may be waiting for its hour, its first notice lost
+            self._index.wake([key for key, hub in self._hubs.items() if hub.slug in in_use], now)
         return True
 
     def _hear(self, now: dt.datetime) -> None:

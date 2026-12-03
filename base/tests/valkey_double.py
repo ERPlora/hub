@@ -8,9 +8,18 @@ call that would fail on Valkey fails here too. ``down = True`` makes every call 
 
 import time
 from collections.abc import Callable
+from typing import ClassVar
 
 from redis.exceptions import ConnectionError as RedisConnectionError
 from redis.exceptions import DataError, ResponseError
+
+
+def _zadd_refused(name: str, mapping: dict, nx: bool = False, lt: bool = False) -> None:
+    """What redis-py refuses of a ``ZADD`` before sending it."""
+    if not mapping:
+        raise DataError("ZADD requires at least one element/score pair")
+    if nx and lt:
+        raise DataError("Only one of 'nx', 'lt', or 'gr' may be defined.")
 
 
 class FakeValkey:
@@ -22,11 +31,8 @@ class FakeValkey:
         self.deadlines: dict[str, float] = {}
 
     def zadd(self, name: str, mapping: dict, nx: bool = False, lt: bool = False) -> int:
+        _zadd_refused(name, mapping, nx=nx, lt=lt)
         self._answering(name)
-        if not mapping:
-            raise DataError("ZADD requires at least one element/score pair")
-        if nx and lt:
-            raise DataError("Only one of 'nx', 'lt', or 'gr' may be defined.")
         members = self.sets.setdefault(name, {})
         added = 0
         for member, score in mapping.items():
@@ -125,7 +131,11 @@ class FakeValkey:
 
 
 class FakePipeline:
-    """Commands queued, sent together by ``execute``, as redis-py's pipeline (no transaction) does."""
+    """Commands queued, sent together by ``execute``, as redis-py's pipeline without a transaction does: what the client
+    refuses fails when it is queued; a Valkey that does not answer runs none; otherwise every command runs, and the
+    first the server refused is raised after."""
+
+    CLIENT_CHECKS: ClassVar[dict[str, Callable[..., None]]] = {"zadd": _zadd_refused}
 
     def __init__(self, server: FakeValkey) -> None:
         self._server = server
@@ -133,6 +143,9 @@ class FakePipeline:
 
     def __getattr__(self, command: str):
         def queue(*args, **kwargs) -> "FakePipeline":
+            check = self.CLIENT_CHECKS.get(command)
+            if check is not None:
+                check(*args, **kwargs)
             self._queued.append((command, args, kwargs))
             return self
 
@@ -140,4 +153,15 @@ class FakePipeline:
 
     def execute(self) -> list:
         queued, self._queued = self._queued, []
-        return [getattr(self._server, command)(*args, **kwargs) for command, args, kwargs in queued]
+        if self._server.down:
+            raise RedisConnectionError("Error 111 connecting to valkey:6379. Connection refused.")
+        answers = []
+        for command, args, kwargs in queued:
+            try:
+                answers.append(getattr(self._server, command)(*args, **kwargs))
+            except ResponseError as error:
+                answers.append(error)
+        refused = next((answer for answer in answers if isinstance(answer, ResponseError)), None)
+        if refused is not None:
+            raise refused
+        return answers

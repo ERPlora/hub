@@ -4745,7 +4745,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   Al salir de cada uno apunta su próxima hora: la primera entre su próxima tarea, su próxima entrega pendiente y su
   comprobación, un minuto después si alguien lo usó en los últimos 7 días (`ACTIVE_WINDOW`, las filas `HubVisit`) y
   una hora después si no; un negocio en reposo pasa de unas 1.440 visitas al día a unas 24. El aviso de un negocio tras
-  su COMMIT lo adelanta a ahora, también si llega durante la visita, y una escucha rehecha los adelanta todos. Un
+  su COMMIT lo adelanta a ahora, también si llega durante la visita, y una escucha rehecha los adelanta todos; un
+  negocio que vuelve a usarse tras una semana sin uso se adelanta en la pasada siguiente por control, por si su primer
+  aviso se perdió. Un
   negocio que pasa a servirse entra con la hora de ahora y uno que deja de servirse sale de la lista en la pasada
   siguiente del worker por control (como mucho, un minuto). En AWS la lista es un único conjunto ordenado de Valkey
   (`<prefijo de la caché>:1:base.visits:{due}`, que caduca a un día y se renueva en cada escritura) que comparten todos

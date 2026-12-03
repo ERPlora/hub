@@ -30,6 +30,7 @@ from base.tests.test_hub_visits_on_demand import (
 )
 from base.tests.valkey_double import FakeValkey
 from base.visit_index import ValkeyStore, VisitIndex
+from control.models.hubs import Hub
 from control.models.usage import HubVisit
 
 pytestmark = [pytest.mark.django_db(transaction=True, databases=hubs.HUB_DATABASES)]
@@ -79,12 +80,20 @@ def at_rest(*businesses) -> None:
         no_task_due_until_tomorrow(hub, START)
 
 
-def shared_valkey_workers(count: int) -> list[HubVisits]:
-    valkey = FakeValkey()
-    return [
-        HubVisits(index=VisitIndex(ValkeyStore(valkey, key="hub:1:base.visits:{due}", ear_key="hub:1:base.visits:{due}:ear")))
-        for _ in range(count)
-    ]
+KEY = "hub:1:base.visits:{due}"
+
+
+def on_valkey(valkey: FakeValkey) -> VisitIndex:
+    return VisitIndex(ValkeyStore(valkey, key=KEY, ear_key=f"{KEY}:ear"))
+
+
+def shared_valkey_workers(count: int, valkey: FakeValkey | None = None) -> list[HubVisits]:
+    valkey = FakeValkey() if valkey is None else valkey
+    return [HubVisits(index=on_valkey(valkey)) for _ in range(count)]
+
+
+def hub_aliases(made: list[str]) -> set[str]:
+    return {alias for alias in made if alias.startswith("hub_")}
 
 
 def test_a_business_nobody_uses_with_nothing_to_do_is_entered_once_an_hour(hub_a, hub_b, worker_visits):
@@ -196,3 +205,99 @@ def test_a_task_on_demand_with_a_time_to_come_brings_the_visit_at_that_time_and_
     found = [now for _worker, alias, now in entries([worker_visits], ticks) if alias == hubs.HUB_A_ALIAS]
 
     assert found[0] == min(now for now in ticks if now >= minute)
+
+
+def test_a_business_someone_starts_to_use_again_is_looked_into_at_the_next_look_not_at_its_hour(
+    hub_a, hub_b, worker_visits
+):
+    at_rest(hub_a, hub_b)
+    worker_visits.serve(START)  # nobody used either this week: both put back for an hour
+    HubVisit.objects.create(host=hub_a.slug, day=START.date(), saas_user_id="42")  # its first notice lost
+
+    found = entries([worker_visits], ticks_after(START, 2 * MINUTE))
+
+    assert [now for _worker, alias, now in found if alias == hubs.HUB_A_ALIAS] == [START + MINUTE, START + 2 * MINUTE]
+    assert [now for _worker, alias, now in found if alias == hubs.HUB_B_ALIAS] == []
+
+
+def test_a_worker_that_starts_leaves_the_businesses_in_use_where_the_list_has_them(hub_a, hub_b):
+    HubVisit.objects.create(host=hub_a.slug, day=START.date(), saas_user_id="42")
+    at_rest(hub_a, hub_b)
+    valkey = FakeValkey()
+    first, second = shared_valkey_workers(2, valkey)
+    try:
+        first.serve(START)  # both visited: hub_a back in a minute, hub_b in an hour
+        found = entries([second], [START + TICK])  # its first read finds hub_a in use: nothing new about it
+    finally:
+        first.close()
+        second.close()
+
+    assert found == []
+
+
+def test_valkey_lost_between_taking_a_business_and_putting_it_back_loses_no_business(
+    hub_a, hub_b, monkeypatch, caplog
+):
+    at_rest(hub_a, hub_b)
+    valkey = FakeValkey()
+    [visits] = shared_valkey_workers(1, valkey)
+    real = HubVisits._visit
+
+    def valkey_goes_during_the_visit(self, hub, now, **kwargs):
+        valkey.down = True
+        return real(self, hub, now, **kwargs)
+
+    monkeypatch.setattr(HubVisits, "_visit", valkey_goes_during_the_visit)
+    try:
+        with connections_made() as made:
+            visits.serve(START)
+        first = hub_aliases(made)
+        monkeypatch.setattr(HubVisits, "_visit", real)
+        with connections_made() as made:
+            for now in ticks_after(START, 11 * TICK):
+                visits.serve(now, look=False)  # it goes on with its list in memory
+        meanwhile = hub_aliases(made)
+        valkey.down = False
+        with connections_made() as made:
+            visits.serve(START + MINUTE)  # its look: Valkey answers again and the list is made there
+        back = hub_aliases(made)
+    finally:
+        visits.close()
+
+    assert first == back == {hubs.HUB_A_ALIAS, hubs.HUB_B_ALIAS}
+    assert meanwhile == set()
+    assert sorted(valkey.zrange(KEY, 0, -1)) == sorted([str(hub_a.pk), str(hub_b.pk)])
+    assert "base.worker.visit_index_lost" in caplog.text
+
+
+def test_a_business_the_list_gives_before_this_worker_serves_it_comes_back_at_its_next_look(hub_a, hub_b):
+    at_rest(hub_a, hub_b)
+    Hub.objects.filter(pk=hub_b.pk).update(status=Hub.Status.REQUESTED)
+    valkey = FakeValkey()
+    [visits] = shared_valkey_workers(1, valkey)
+    try:
+        visits.serve(START)  # it serves hub_a only
+        Hub.objects.filter(pk=hub_b.pk).update(status=Hub.Status.READY)
+        on_valkey(valkey).keep([str(hub_a.pk), str(hub_b.pk)], START + TICK)  # another worker's look, which serves both
+        before = entries([visits], [START + 2 * TICK])  # its own list is the old one: hub_b is not its to visit yet
+        dropped = str(hub_b.pk) not in valkey.zrange(KEY, 0, -1)
+        after = entries([visits], ticks_after(START + 2 * TICK, MINUTE))
+    finally:
+        visits.close()
+
+    assert before == [] and dropped
+    assert [(alias, now) for _worker, alias, now in after] == [(hubs.HUB_B_ALIAS, START + 2 * TICK + MINUTE)]
+
+
+def test_when_another_worker_starts_to_listen_every_business_is_visited_at_once(hub_a, hub_b):
+    at_rest(hub_a, hub_b)
+    first, second = shared_valkey_workers(2)
+    try:
+        entries([first, second], [START])  # the first listens; both businesses put back for an hour
+        first.close()  # it stops, and lets go of its lease to listen
+        found = entries([second], [START + TICK])
+    finally:
+        first.close()
+        second.close()
+
+    assert sorted(alias for _worker, alias, _now in found) == sorted([hubs.HUB_A_ALIAS, hubs.HUB_B_ALIAS])
