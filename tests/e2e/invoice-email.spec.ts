@@ -5,6 +5,7 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 import { A, api, login, settled, shown, signedInSpanish } from './helpers';
 import { cutLabels } from './field-labels';
 import { cleanInvoices, flowShots, issueByHand, openDialog, openInvoice, readyToInvoice } from './invoice-helpers';
+import { pressBarAction } from './topbar';
 import { stamp } from './sale-helpers';
 
 const CUSTOMER = `e2e Correo ${stamp()}`;
@@ -30,14 +31,14 @@ test.afterAll(() => cleanInvoices());
 const open = (page: Page): Promise<void> => openInvoice(page, invoice);
 
 async function windowOf(page: Page): Promise<Locator> {
-  await shown(page).locator('[data-testid=invoice-detail-email]').click();
+  await pressBarAction(page, 'invoice-document-email');
   const dialog = openDialog(page, 'invoice-email');
   await expect(dialog).toBeVisible();
   return dialog;
 }
 
 const address = (dialog: Locator): Locator => dialog.locator('[data-testid=invoice-email-to] input');
-const told = (page: Page): Locator => shown(page).locator('[data-testid=invoice-detail-emailed]');
+const told = (page: Page): Locator => shown(page).locator('[data-testid=invoice-document-emailed]');
 
 test('it goes to the customer’s email, and the page says to whom and when by itself', async ({ page }) => {
   await login(page, A, '/invoice/invoices');
@@ -49,7 +50,7 @@ test('it goes to the customer’s email, and the page says to whom and when by i
 
   await expect(dialog).toBeHidden();
   await expect(told(page)).toHaveText([new RegExp(`^\\s*Sent to ${ADDRESS} on .*\\d{4}`)]);
-  await expect(shown(page).locator('[data-testid=invoice-detail-email-failed]')).toHaveCount(0);
+  await expect(shown(page).locator('[data-testid=invoice-document-email-failed]')).toHaveCount(0);
   await flowShots(page, 'F26', async (shot) => {
     await expect(told(shot).first()).toBeVisible();
   });
@@ -58,7 +59,7 @@ test('it goes to the customer’s email, and the page says to whom and when by i
 test('it can be sent again to another address, with the keyboard alone', async ({ page }) => {
   await login(page, A, '/invoice/invoices');
   await open(page);
-  await shown(page).locator('[data-testid=invoice-detail-email] button').focus();
+  await shown(page).locator('[data-testid=invoice-document-email] button').focus();
   await page.keyboard.press('Enter');
   const dialog = openDialog(page, 'invoice-email');
   await expect(dialog).toBeVisible();

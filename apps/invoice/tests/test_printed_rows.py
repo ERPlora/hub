@@ -17,12 +17,20 @@ def test_each_section_closes_where_the_next_one_starts_and_the_last_one_at_the_e
         {"kind": "item", "amount": "100"},
         {"kind": "section", "description": "A"},
         {"kind": "item", "amount": "200"},
-        {"kind": "note", "description": "Mind it"},
+        {"kind": "note", "description": "Mind it", "keep": True},
         {"kind": "subtotal", "amount": "200 c"},
         {"kind": "section", "description": "B"},
         {"kind": "item", "amount": "300"},
         {"kind": "subtotal", "amount": "300 c"},
     ]
+
+
+def test_the_notes_that_close_a_section_keep_with_its_items_and_no_other_note_does():
+    lines = [row("section", "A"), row("note", "First"), row("item", "One", 200), row("note", "Mind it"), row("note", "And this")]
+    lines += [row("section", "B"), row("note", "Open"), row("item", "Two", 300)]
+    printed = printed_rows(lines, lambda line: {"description": line.description}, str)
+    kept = [(one["description"], one.get("keep", False)) for one in printed if one["kind"] == "note"]
+    assert kept == [("First", False), ("Mind it", True), ("And this", True), ("Open", False)]
 
 
 def test_a_table_without_sections_has_no_subtotal_row():

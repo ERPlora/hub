@@ -8,7 +8,7 @@ import { expect, type Page, test } from '@playwright/test';
 import readXlsxFile from 'read-excel-file/node';
 
 import { A, api, shown } from './helpers';
-import { cleanInvoices, fillCompanyInvoice, flowShots, invoiceOf, issuedIds, issueSheet, openManualInvoice, readyToInvoice } from './invoice-helpers';
+import { a4, cleanInvoices, fillCompanyInvoice, flowShots, invoiceOf, issuedIds, issueSheet, openManualInvoice, readyToInvoice } from './invoice-helpers';
 import { stamp } from './sale-helpers';
 import { choose } from './task-helpers';
 
@@ -19,10 +19,12 @@ test.beforeAll(async ({ browser }) => (await readyToInvoice(browser)).close());
 
 test.afterAll(() => cleanInvoices());
 
-/** What the open invoice says after its breakdown. */
+/** What the open invoice's A4 says from its total on: each label and its amount. */
 async function totals(page: Page): Promise<string[]> {
-  const texts = ['total', 'withholding', 'payable'].map((part) => shown(page).locator(`[data-testid=invoice-detail-${part}]`).textContent());
-  return (await Promise.all(texts)).map((text) => (text ?? '').replace(/\s/g, ' ').trim());
+  await expect(a4(page).locator('.summary .grand').last()).toBeVisible();
+  const cells = await a4(page).locator('.summary td').allTextContents();
+  const said = cells.map((text) => text.replace(/\s/g, ' ').trim());
+  return said.slice(said.indexOf('TOTAL'));
 }
 
 test('INVOICE-F03, F17, F18, F08 and F24: an invoice with 15 % withheld says what is left to collect', async ({ page }) => {
@@ -41,21 +43,10 @@ test('INVOICE-F03, F17, F18, F08 and F24: an invoice with 15 % withheld says wha
   });
   const id = await issueSheet(page);
 
-  await expect(shown(page).locator('[data-testid=invoice-detail-payable]')).toBeVisible();
-  expect(await totals(page)).toEqual(['Total: €121.00', 'IRPF withholding 15%: -€15.00', 'Amount due: €106.00']);
+  expect(await totals(page)).toEqual(['TOTAL', '€121.00', 'IRPF withholding 15%', '-€15.00', 'Amount due', '€106.00']);
   await flowShots(page, 'INVOICE-F17-withholding', async (p) => {
-    await shown(p).locator('[data-testid=invoice-detail-payable]').scrollIntoViewIfNeeded();
-    await expect(shown(p).locator('[data-testid=invoice-detail-payable]')).toBeVisible();
+    await expect(a4(p).locator('.summary .grand').last()).toContainText('€106.00');
   });
-  const cells = await page.locator('[data-testid=invoice-paper-taxes]').last().locator('td').allTextContents();
-  expect(cells.slice(-6).map((text) => text.replace(/\s/g, ' ').trim())).toEqual([
-    'TOTAL',
-    '€121.00',
-    'IRPF withholding 15%',
-    '-€15.00',
-    'Amount due',
-    '€106.00',
-  ]);
 
   // The server's A4 says the same, and the invoice itself is the one of 121.00 €.
   const { number } = await invoiceOf(page.context(), id);
@@ -81,6 +72,5 @@ test('INVOICE-F03, F17, F18, F08 and F24: an invoice with 15 % withheld says wha
   expect(rectified.status, JSON.stringify(rectified.data)).toBeLessThan(300);
   issuedIds.add(rectified.data.invoice.id);
   await page.goto(`${A}/invoice/invoices/${rectified.data.invoice.id}`);
-  await expect(shown(page).locator('[data-testid=invoice-detail-payable]')).toBeVisible();
-  expect(await totals(page)).toEqual(['Total: -€121.00', 'IRPF withholding 15%: €15.00', 'Amount due: -€106.00']);
+  expect(await totals(page)).toEqual(['TOTAL', '-€121.00', 'IRPF withholding 15%', '€15.00', 'Amount due', '-€106.00']);
 });

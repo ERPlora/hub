@@ -191,10 +191,43 @@ export async function issueByHand(context: BrowserContext, data: Record<string, 
   return issued.data;
 }
 
-/** Opens the page of an issued invoice and waits until it shows. */
+/** The A4 of the issued invoice on screen (or of the quote, `quote-sheet-document`), the page the server sent into its
+ *  frame: what its PDF prints. */
+export function a4(page: Page, frame = 'invoice-document'): Locator {
+  return shown(page).frameLocator(`[data-testid=${frame}-frame]`).locator('.sheet');
+}
+
+/** From now on, counts the device's prints of the open invoice's A4 (`a4`) and of the screen around it (`screen`)
+ *  instead of opening a dialog; call it once the A4 is in (its frame is framed again when its VeriFactu record
+ *  arrives). */
+export async function countPrints(page: Page): Promise<() => Promise<{ a4: number; screen: number }>> {
+  await shown(page)
+    .locator('[data-testid=invoice-document-frame]')
+    .evaluate((frame: HTMLIFrameElement) => {
+      const counts = { a4: 0, screen: 0 };
+      (window as unknown as { prints: typeof counts }).prints = counts;
+      if (frame.contentWindow) frame.contentWindow.print = () => (counts.a4 += 1);
+      window.print = () => (counts.screen += 1);
+    });
+  return () => page.evaluate(() => ({ ...(window as unknown as { prints: { a4: number; screen: number } }).prints }));
+}
+
+/** The margin of the sheet the device prints the open invoice's A4 on: the A4's own `@page` rule. */
+export async function a4PageMargin(page: Page): Promise<string | null> {
+  return shown(page)
+    .locator('[data-testid=invoice-document-frame]')
+    .evaluate((frame: HTMLIFrameElement) => {
+      const rules = [...(frame.contentDocument?.styleSheets ?? [])].flatMap((sheet) => [...sheet.cssRules]);
+      // A rule of the frame's own window: `instanceof` this window's `CSSPageRule` would never hold.
+      const pages = rules.filter((rule): rule is CSSPageRule => rule.constructor.name === 'CSSPageRule' && (rule as CSSPageRule).selectorText === '');
+      return pages.at(-1)?.style.margin ?? null;
+    });
+}
+
+/** Opens the page of an issued invoice and waits until its A4 shows it. */
 export async function openInvoice(page: Page, invoice: { id: string; number: string }): Promise<void> {
   await page.goto(`${A}/invoice/invoices/${invoice.id}`);
-  await expect(shown(page).locator('[data-testid=invoice-detail-title]')).toContainText(invoice.number);
+  await expect(a4(page)).toContainText(invoice.number);
 }
 
 interface IssueOut {

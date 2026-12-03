@@ -14,6 +14,7 @@ import { type Browser, type BrowserContext, expect, type Page, test } from '@pla
 
 import { A, api, capture, login, painted, psql, shown } from './helpers';
 import { cleanInvoices, issuedIds, openDialog, readyToInvoice } from './invoice-helpers';
+import { pressBarAction } from './topbar';
 
 const RUN = Date.now().toString(36);
 const LANGUAGES = ['es', 'en'] as const;
@@ -112,7 +113,7 @@ test.describe('«Rectify»', () => {
     for (const viewport of VIEWPORTS) {
       test(`INVOICE-F08: it fits the window at ${viewport.label} in ${language}, as it opens`, async ({ browser }) => {
         const { context, page } = await ownerAt(browser, viewport, language, `/invoice/invoices/${invoiceId}`);
-        await shown(page).locator('[data-testid=invoice-detail-rectify]').click();
+        await pressBarAction(page, 'invoice-document-rectify');
         await expect(openDialog(page, FORM)).toBeVisible();
         await expect(page.locator('[data-testid=invoice-rectify-note]')).toBeVisible();
         await expect.poll(() => cutOff(page, FORM, 'invoice-rectify-type')).toEqual([]);

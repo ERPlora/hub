@@ -1287,6 +1287,10 @@
     "method": "get",
     "path": "/api/invoice/invoices/pdf"
   },
+  "invoice.invoice.page": {
+    "method": "get",
+    "path": "/api/invoice/invoices/page"
+  },
   "invoice.email.list": {
     "method": "get",
     "path": "/api/invoice/emails"
@@ -1418,6 +1422,10 @@
   "invoice.quote.pdf": {
     "method": "get",
     "path": "/api/invoice/quotes/pdf"
+  },
+  "invoice.quote.page": {
+    "method": "get",
+    "path": "/api/invoice/quotes/page"
   },
   "invoice.quote_email.list": {
     "method": "get",
