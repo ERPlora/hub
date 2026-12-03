@@ -4705,6 +4705,16 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   fallo al cambiar) es un `InlineFeedback` `apps-refused` que se queda hasta cerrarlo o hasta el siguiente cambio,
   nunca un toast (gh:hub#2594). F18, F19 y F23–F25 los prueba la e2e
   `tests/e2e/base-app-activation.spec.ts`, en español y en los 3 tamaños.
+- Tras un despliegue que cambia lo que requiere una app, un negocio que ya la tenía encendida puede quedarse sin lo que
+  ahora necesita. `manage.py close_requires` lo cierra en cada negocio: entra en su base de datos (`use_hub`) y, como la
+  plataforma, corre `base.app.close_requires`, que enciende lo que una app encendida (o preparándose) requiere y está
+  apagado, como traído (no elegida: no cuenta para el límite de apps del plan), con el mismo camino que `base.app.enable`
+  (filas bloqueadas, `creating` y el worker avisado si su base no tiene las tablas, `base.app.enabled` de cada una). Se
+  niega como al activar: una de pago sin derecho, o una que no se enciende en ese negocio (`can_enable`, VeriFactu fuera
+  de España), deja el negocio como estaba. `--dry-run` solo dice, negocio por negocio, qué se encendería. Es repetible:
+  una segunda pasada no encuentra nada. Un negocio cerrado, aún preparándose, copiándose o sin base propia se salta y se
+  dice; uno que falla o se niega se dice, los demás siguen y la orden acaba en error nombrándolos. Corre como tarea
+  suelta de la familia `worker`, en `pre` y en producción. Test: `base/tests/test_close_requires.py`.
 
 - **Sistema (BASE-F39…F47).** Pestañas por hash en `base/frontend/lib/system.ts` (`#resources`, `#plan`,
   `#updates`, `#events`, `#logs`; `#backups` → `/settings#data`, la pestaña «Datos y copias» de Ajustes). La pantalla
@@ -5703,6 +5713,7 @@ usa ningún flujo del Hub dicen quién las llama.
 | `base.app.enable` | F18, F19, F24, F31, VERIFACTU-F01 |
 | `base.app.retry` | F21 |
 | `base.app.activation_settle` | ninguno: el worker, al terminar de preparar los datos de una app |
+| `base.app.close_requires` | ninguno: `manage.py close_requires`, tras un despliegue que cambia lo que requiere una app |
 | `base.app.disable` | F23, F25, VERIFACTU-F32 |
 | `base.blueprint.list` | F29, F38, INVENTORY-F12, INVENTORY-F33 |
 | `base.blueprint.inspect` | F30, F31, INVENTORY-F12, INVENTORY-F33 |
