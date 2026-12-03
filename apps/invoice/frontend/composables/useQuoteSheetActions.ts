@@ -43,9 +43,10 @@ function useSheetSave(draft: QuoteDraft, quote: Readonly<Ref<QuoteOut | null | u
   const failure = shallowRef<SheetFailure | null>(null);
   const busy = shallowRef(false);
 
-  function refused(error: unknown, fallback: string): void {
+  /** What the server said, on the sheet; `retry` offers to save again, which only helps a refused save. */
+  function refused(error: unknown, fallback: string, retry = true): void {
     const said = refusal(error, fallback);
-    failure.value = { message: said?.message ?? fallback, retry: true };
+    failure.value = { message: said?.message ?? fallback, retry };
     problems.value = placed(said?.fields ?? {}, draft);
   }
 
@@ -93,11 +94,13 @@ function useSheetPdf(quote: Readonly<Ref<QuoteOut | null | undefined>>, sheet: {
   const t = useT();
   const client = useLiveClient();
   const { busy, saved } = sheet;
+  /** The PDF is being made: its button says «Preparing…». */
+  const preparing = shallowRef(false);
 
   async function pdf(): Promise<void> {
     const doc = quote.value;
     if (!doc || busy.value || !(await saved())) return;
-    busy.value = true;
+    busy.value = preparing.value = true;
     try {
       const file = downloadable(await client.api.call('invoice.quote.pdf', { quote_id: doc.id }));
       await saveFile(file.filename, file.blob, t);
@@ -105,11 +108,11 @@ function useSheetPdf(quote: Readonly<Ref<QuoteOut | null | undefined>>, sheet: {
       const reason = error instanceof ApiError || error instanceof Error ? error.message : String(error);
       toastError(t('invoice.detail.pdf.failed', { reason }));
     } finally {
-      busy.value = false;
+      busy.value = preparing.value = false;
     }
   }
 
-  return pdf;
+  return { pdf, preparing };
 }
 
 export function useQuoteSheetActions(draft: QuoteDraft, quote: Readonly<Ref<QuoteOut | null | undefined>>) {
@@ -120,7 +123,7 @@ export function useQuoteSheetActions(draft: QuoteDraft, quote: Readonly<Ref<Quot
   const reject = useCommand('invoice.quote.reject');
   const sheet = useSheetSave(draft, quote);
   const { busy, saved, refused } = sheet;
-  const pdf = useSheetPdf(quote, sheet);
+  const { pdf, preparing } = useSheetPdf(quote, sheet);
 
   async function markSent(): Promise<void> {
     const doc = quote.value;
@@ -129,7 +132,7 @@ export function useQuoteSheetActions(draft: QuoteDraft, quote: Readonly<Ref<Quot
       await markSentCommand.run({ quote_id: doc.id });
       toastSuccess(t('invoice.sheet.sent', { number: doc.number }));
     } catch (error) {
-      refused(error, t('invoice.quotes.answer.failed'));
+      refused(error, t('invoice.quotes.answer.failed'), false);
     }
   }
 
@@ -150,9 +153,9 @@ export function useQuoteSheetActions(draft: QuoteDraft, quote: Readonly<Ref<Quot
       await (kind === 'accepted' ? accept : reject).run({ quote_id: doc.id });
       toastSuccess(t(`invoice.quotes.answer.${kind}.done`, { number: doc.number }));
     } catch (error) {
-      refused(error, t('invoice.quotes.answer.failed'));
+      refused(error, t('invoice.quotes.answer.failed'), false);
     }
   }
 
-  return { problems: sheet.problems, failure: sheet.failure, busy, save: sheet.save, saved, markSent, answer, pdf };
+  return { problems: sheet.problems, failure: sheet.failure, busy, preparing, save: sheet.save, saved, markSent, answer, pdf };
 }

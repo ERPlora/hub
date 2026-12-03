@@ -36,7 +36,7 @@ test.afterAll(() => {
   psql(`delete from invoice_quoteline where quote_id in (${made}); delete from invoice_quote where id in (${made})`);
 });
 
-test('INVOICE-F28–F31: a quote is made with its own number, changed while pending, accepted and found', async ({ page }) => {
+test('INVOICE-F28–F31: a quote is made with its own number, changed while a draft, accepted and found', async ({ page }) => {
   await login(page, A, '/invoice/invoices');
   const context = page.context();
   const invoicesBefore = psql('select count(*) from invoice_invoice').trim();

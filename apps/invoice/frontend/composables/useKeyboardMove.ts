@@ -16,6 +16,14 @@ export interface KeyboardMoveOptions<K> {
 const LIFT_KEYS = new Set([' ', 'Enter']);
 const STEPS: Record<string, number> = { ArrowUp: -1, ArrowDown: 1 };
 
+/** What a key on the handle does, `holding` its item or not; `null`: nothing, the key goes on as usual. */
+function keyAction(key: string, holding: boolean): 'lift' | 'drop' | 'step' | 'cancel' | null {
+  if (LIFT_KEYS.has(key)) return holding ? 'drop' : 'lift';
+  if (!holding) return null;
+  if (key in STEPS) return 'step';
+  return key === 'Escape' ? 'cancel' : null;
+}
+
 export function useKeyboardMove<K>(options: KeyboardMoveOptions<K>) {
   const lifted = shallowRef<K | null>(null);
   const announcement = shallowRef('');
@@ -60,17 +68,12 @@ export function useKeyboardMove<K>(options: KeyboardMoveOptions<K>) {
 
   /** The handle's keys: what it does not use goes on as usual. */
   function onKeydown(item: K, event: KeyboardEvent): void {
-    const holding = lifted.value === item;
-    if (LIFT_KEYS.has(event.key)) {
-      if (holding) drop();
-      else lift(item);
-    } else if (holding && event.key in STEPS) {
-      step(item, STEPS[event.key]);
-    } else if (holding && event.key === 'Escape') {
-      cancel(item);
-    } else {
-      return;
-    }
+    const action = keyAction(event.key, lifted.value === item);
+    if (!action) return;
+    if (action === 'lift') lift(item);
+    else if (action === 'drop') drop();
+    else if (action === 'step') step(item, STEPS[event.key]);
+    else cancel(item);
     event.preventDefault();
   }
 

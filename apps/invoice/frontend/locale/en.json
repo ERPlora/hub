@@ -388,16 +388,10 @@
     "quotes": {
       "form": {
         "newTitle": "New quote",
-        "editTitle": "Edit quote {number}",
-        "create": "Make quote",
-        "save": "Save",
-        "customer": "Customer",
         "date": "Date",
         "validUntil": "Valid until",
-        "validUntilHint": "Left empty, it is valid for 30 days from its date.",
         "created": "Quote {number} created",
-        "saved": "Quote {number} saved",
-        "failed": "Could not save the quote"
+        "saved": "Quote {number} saved"
       },
       "numbering": {
         "title": "Quote numbering",
@@ -437,9 +431,7 @@
       "detail": {
         "title": "Quote {number}",
         "notFound": "Quote not found",
-        "loadError": "The quote could not be loaded",
-        "edit": "Edit quote",
-        "invoice": "Invoice"
+        "loadError": "The quote could not be loaded"
       },
       "answer": {
         "message": "An answered quote can no longer be changed.",
@@ -485,7 +477,6 @@
       "issuer": "Issuer",
       "customer": "Customer",
       "contact": "Attention of",
-      "chooseCustomer": "Choose from Customers",
       "columns": {
         "item": "Item",
         "qty": "Qty",
@@ -531,7 +522,6 @@
         "item": "Item {number}",
         "section": "Section {name}",
         "note": "Note",
-        "block": "Block {name}",
         "untitled": "untitled block",
         "footnote": "Footnote"
       },
@@ -560,8 +550,7 @@
         "save": "Save",
         "markSent": "Mark as sent",
         "accept": "Mark as accepted",
-        "reject": "Mark as rejected",
-        "more": "More actions"
+        "reject": "Mark as rejected"
       },
       "sent": "Quote {number} marked as sent",
       "saveFailed": "The quote could not be saved",

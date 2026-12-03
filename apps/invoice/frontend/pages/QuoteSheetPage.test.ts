@@ -90,6 +90,14 @@ describe('QuoteSheetPage: a saved quote', () => {
     expect(s.wrapper.findComponent(SendEmailModal).props('open')).toBe(true);
   });
 
+  it('says to whom and when each email went', async () => {
+    const s = await setup('q1');
+    await s.result('invoice.quote.get', { ...DRAFT, status: 'pending' });
+    const sent = { id: 'e1', to: 'lema@example.com', status: 'sent', requested_at: '2026-11-24T11:00:00Z', sent_at: '2026-11-24T11:00:05Z', reason: '' };
+    await s.result('invoice.quote_email.list', { customer_email: 'lema@example.com', emails: [sent] });
+    expect(s.text('quote-sheet-emailed')).toMatch(/^Sent to lema@example\.com on .*2026/);
+  });
+
   it('a pending quote is no longer marked as sent', async () => {
     const s = await setup('q1');
     await s.result('invoice.quote.get', { ...DRAFT, status: 'pending' });

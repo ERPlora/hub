@@ -388,16 +388,10 @@
     "quotes": {
       "form": {
         "newTitle": "Nuevo presupuesto",
-        "editTitle": "Editar presupuesto {number}",
-        "create": "Crear presupuesto",
-        "save": "Guardar",
-        "customer": "Cliente",
         "date": "Fecha",
         "validUntil": "Válido hasta",
-        "validUntilHint": "Si lo dejas vacío, vale 30 días desde su fecha.",
         "created": "Presupuesto {number} creado",
-        "saved": "Presupuesto {number} guardado",
-        "failed": "No se pudo guardar el presupuesto"
+        "saved": "Presupuesto {number} guardado"
       },
       "numbering": {
         "title": "Numeración de presupuestos",
@@ -437,9 +431,7 @@
       "detail": {
         "title": "Presupuesto {number}",
         "notFound": "Presupuesto no encontrado",
-        "loadError": "No se pudo cargar el presupuesto",
-        "edit": "Editar presupuesto",
-        "invoice": "Factura"
+        "loadError": "No se pudo cargar el presupuesto"
       },
       "answer": {
         "message": "Un presupuesto contestado ya no se puede cambiar.",
@@ -485,7 +477,6 @@
       "issuer": "Emisor",
       "customer": "Cliente",
       "contact": "A la atención de",
-      "chooseCustomer": "Elegir de Clientes",
       "columns": {
         "item": "Partida",
         "qty": "Cant.",
@@ -531,7 +522,6 @@
         "item": "Partida {number}",
         "section": "Sección {name}",
         "note": "Nota",
-        "block": "Bloque {name}",
         "untitled": "sin título",
         "footnote": "Nota al pie"
       },
@@ -560,8 +550,7 @@
         "save": "Guardar",
         "markSent": "Marcar como enviado",
         "accept": "Marcar como aceptado",
-        "reject": "Marcar como rechazado",
-        "more": "Más acciones"
+        "reject": "Marcar como rechazado"
       },
       "sent": "Presupuesto {number} marcado como enviado",
       "saveFailed": "No se pudo guardar el presupuesto",

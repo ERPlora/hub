@@ -11,6 +11,7 @@ import { useRouter } from 'vue-router';
 
 import { useLeaveGuard } from '../../../../base/frontend/lib/leave-guard';
 import { usePhone } from '../../../../base/frontend/lib/phone';
+import DocumentFacts from '../components/DocumentFacts.vue';
 import QuoteConvertModal from '../components/QuoteConvertModal.vue';
 import SendEmailModal from '../components/SendEmailModal.vue';
 import SheetBlocksGroup from '../components/SheetBlocksGroup.vue';
@@ -107,7 +108,7 @@ function onConverted(converted: QuoteOut): void {
       <TopbarButton
         v-if="quote"
         icon="ion:download-outline"
-        :label="$t('invoice.detail.pdf.button')"
+        :label="actions.preparing.value ? $t('invoice.detail.pdf.pending') : $t('invoice.detail.pdf.button')"
         data-testid="quote-sheet-pdf"
         @press="actions.pdf()"
       />
@@ -215,6 +216,11 @@ function onConverted(converted: QuoteOut): void {
             </ion-button>
           </template>
         </InlineFeedback>
+        <DocumentFacts
+          v-if="emails?.fact.value"
+          testid="quote-sheet"
+          :fields="[emails.fact.value]"
+        />
         <InlineFeedback
           v-if="emails?.unsent.value"
           tone="danger"

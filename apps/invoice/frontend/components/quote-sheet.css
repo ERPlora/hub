@@ -106,6 +106,12 @@ ion-router-outlet#main > .ion-page.quote-sheet-page > ion-content {
 .sheet-cell[aria-invalid='true'] {
   border-color: #b42f3f;
 }
+/* A finger needs room: on a touch screen every field of the sheet is at least 44 px tall. */
+@media (hover: none) {
+  .sheet-cell {
+    min-height: 44px;
+  }
+}
 .sheet-cell::placeholder {
   color: #6b7480;
   font-style: italic;

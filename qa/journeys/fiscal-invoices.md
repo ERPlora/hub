@@ -39,10 +39,12 @@ Para qué: las facturas que pide un cliente o se hacen a mano, sus rectificacion
 25. VERIFACTU-F27 — lo que tiene la AEAT.
 26. VERIFACTU-F31 — los envíos, vigilados desde las pantallas.
 27. INVOICE-F32 — los presupuestos pasan a empezar por OF.
-28. INVOICE-F28 — un presupuesto a la empresa de la factura a mano por las horas de un trabajo y su material, y otro a un particular escrito solo con su nombre.
-29. INVOICE-F29 — al primero se le alarga la validez y se le añade una nota.
-30. INVOICE-F31 — los dos, buscados por su cliente y abiertos.
-31. INVOICE-F30 — la empresa acepta el primero y el particular rechaza el segundo: ya no se pueden cambiar.
-32. INVOICE-F33 — el presupuesto aceptado, descargado en PDF: dice «Presupuesto» y su validez, sin QR y sin «Factura» en ningún sitio.
-33. INVOICE-F34 — enviado por correo a la dirección de la empresa: la ficha dice a quién y cuándo, llega con el mismo PDF y la respuesta vuelve al propietario.
-34. INVOICE-F35 — convertido en factura en la serie del primer paso, con el NIF y la dirección de la empresa: se abre la factura, que dice de qué presupuesto sale, y el presupuesto queda «Facturado» con el número de su factura.
+28. INVOICE-F28, INVOICE-F36 — en su hoja, un presupuesto a la empresa de la factura a mano, a la atención de su responsable, con una sección por las horas de un trabajo y otra por su material, una nota entre las partidas y un bloque con la forma de pago, llevado con el teclado encima de la tabla: queda en borrador.
+29. INVOICE-F28 — otro a un particular, escrito solo con su nombre.
+30. INVOICE-F29 — al primero se le alarga la validez y se le añade una nota al pie.
+31. INVOICE-F34, INVOICE-F37 — el primero, enviado por correo a la dirección de la empresa: pasa a pendiente, la hoja dice a quién y cuándo, llega con el mismo PDF y la respuesta vuelve al propietario.
+32. INVOICE-F37 — el segundo se lo dieron en mano al particular: marcado como enviado.
+33. INVOICE-F31 — los dos, buscados por su cliente y abiertos; entre los borradores ya no sale ninguno.
+34. INVOICE-F30 — la empresa acepta el primero y el particular rechaza el segundo: ya no se pueden cambiar.
+35. INVOICE-F33 — el presupuesto aceptado, descargado en PDF: dice lo mismo que su hoja, en el mismo orden, sin QR y sin «Factura» en ningún sitio.
+36. INVOICE-F35 — convertido en factura en la serie del primer paso, con el NIF y la dirección de la empresa y sin el bloque de la forma de pago: se abre la factura, que dice de qué presupuesto sale, y el presupuesto queda «Facturado» con el número de su factura.

@@ -106,6 +106,13 @@ describe('useQuoteSheetActions: the quote’s status', () => {
     expect(s.sent().map((call) => call.path)).toEqual(['/api/invoice/quotes/update', '/api/invoice/quotes/accept']);
   });
 
+  it('says why the server refused to mark it, without offering to save again', async () => {
+    const s = await setup({ ...DRAFT, status: 'pending' });
+    s.answerBy({ '/api/invoice/quotes/mark_sent': [409, { error: { code: 'invoice.quote_not_draft', message: 'This quote is no longer a draft.' } }] });
+    await s.actions.markSent();
+    expect(s.actions.failure.value).toEqual({ message: 'This quote is no longer a draft.', retry: false });
+  });
+
   it('marks nothing when the answer is no', async () => {
     const s = await setup(DRAFT);
     mocks.confirm.mockResolvedValue(false);
