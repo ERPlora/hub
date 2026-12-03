@@ -12,7 +12,7 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 import { A, api, capture, psql, saveSessionForTheSweep, shown, untilStill } from './helpers';
 import {
   addDishAndOpenTheOrder,
-  deliveryOrders,
+  deliverTo,
   endPhoneRun,
   forgetThePickups,
   openTodayForPickup,
@@ -21,6 +21,7 @@ import {
   sendPickup,
   sentAs,
   startPhoneRun,
+  stopDelivering,
 } from './online-order-helpers';
 import { relayPass } from './outbox-relay';
 import { checkAtEachSize, stamp, tillReady } from './sale-helpers';
@@ -96,11 +97,8 @@ async function tillShows(page: Page, checkId: string, name: string, shot: string
 test.beforeAll(async ({ browser }) => {
   started = await startPhoneRun(browser, `e2e Llevar ${RUN}`, { name: `e2e Bravas ${RUN}`, sku: `E2E-AHEAD-${RUN}`, price: 750 });
   ({ openToday, later } = await openTodayForPickup(started.owner, `e2e Abierto ${RUN}`));
-  await deliveryOrders(started.owner, true);
   const zone = { name: `e2e Centro ${RUN}`, postal_codes: [POSTAL_CODE], min_order: 0, delivery_fee: 250 };
-  const made = await api<{ id: string }>(started.owner, A, 'POST', '/online_order/delivery_zones', zone);
-  expect(made.status, JSON.stringify(made.data)).toBe(201);
-  deliveryZone = made.data.id;
+  deliveryZone = await deliverTo(started.owner, zone);
 });
 
 test.afterAll(async () => {
@@ -111,8 +109,7 @@ test.afterAll(async () => {
     relayPass();
     await forgetThePickups(started.owner, PICKUP_NAME, openToday);
     await forgetThePickups(started.owner, DELIVERY_NAME, '');
-    if (deliveryZone) await api(started.owner, A, 'POST', '/online_order/delivery_zones/delete', { id: deliveryZone });
-    await deliveryOrders(started.owner, false);
+    await stopDelivering(started.owner, deliveryZone);
   } finally {
     await endPhoneRun(started);
   }
