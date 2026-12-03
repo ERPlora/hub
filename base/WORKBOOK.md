@@ -362,8 +362,8 @@ En el panel del asistente:
 |---|---|
 | Cargando | Tres puntos que se mueven en la burbuja del asistente hasta que llega el primer texto («El asistente está escribiendo» para el lector de pantalla), y «Transcribiendo…» mientras se pasa a texto lo dictado. |
 | Vacío | Los destellos, «Pregúntame por tus ventas, tu inventario o cualquier cosa de tu negocio.» (abierto desde la puesta en marcha, «Revisa la configuración de tu negocio. Elige una opción o escribe tu duda.») y los atajos. Una respuesta que acaba sin decir nada: «(sin respuesta)». |
-| Error | En la burbuja, con su salida: «No se pudo contactar con el asistente. Comprueba la conexión y vuelve a intentarlo.», «El asistente no está disponible ahora mismo. Vuelve a intentarlo en unos minutos.» o «La respuesta se cortó.», con «Reintentar»; «Esta conversación es demasiado larga: empieza una nueva.» con «Nueva conversación»; «Tu sesión ha terminado. Vuelve a entrar para seguir hablando.» con «Volver a entrar». Sin Internet, en el pie, «Sin conexión: puedes escribir y enviar cuando vuelva.». |
-| Sin permiso | Lo que la persona no puede hacer con sus botones, el asistente tampoco: no se le ofrece y, si lo intenta, el recibo dice «No se hizo, sin permiso: …». Con los mensajes del mes agotados, quien no es el propietario ve «Pídele al propietario del negocio que mejore el plan.» en lugar de «Mejorar plan». |
+| Error | En la burbuja, con su salida: «No se pudo contactar con el asistente. Comprueba la conexión y vuelve a intentarlo.», «El asistente no está disponible ahora mismo. Vuelve a intentarlo en unos minutos.» o «La respuesta se cortó.», con «Reintentar»; «El asistente no está disponible para este negocio: contacta con el soporte de ERPlora.», sin «Reintentar»; «Esta conversación es demasiado larga: empieza una nueva.» con «Nueva conversación»; «Tu sesión ha terminado. Vuelve a entrar para seguir hablando.» con «Volver a entrar». Sin Internet, en el pie, «Sin conexión: puedes escribir y enviar cuando vuelva.». |
+| Sin permiso | Lo que la persona no puede hacer con sus botones, el asistente tampoco: no se le ofrece y, si lo intenta, el recibo dice «No se hizo, sin permiso: …». Con los mensajes del mes agotados, quien no es el propietario ve «Pídele al propietario del negocio que mejore el plan.» en lugar de «Mejorar plan»; en el negocio de ERPlora, que no tiene plan, nadie ve ninguna de las dos: «Este es el negocio de ERPlora: no tiene plan.». |
 
 En la pantalla Ajustes · Datos y copias:
 
@@ -3393,7 +3393,8 @@ Pasos:
   5. El propietario ve, en el navegador, «Mejorar plan», que abre en otra pestaña la página del plan en
      erplora.com, ya dentro con su cuenta (BASE-F11); en la app instalada desde la tienda no sale. Quien no es el
      propietario ve «Pídele al propietario del negocio que mejore el plan.». No hay paquetes de mensajes: se amplía
-     mejorando de plan.
+     mejorando de plan. En el negocio de ERPlora, que no tiene plan, nadie ve «Mejorar plan» ni a quién pedírselo:
+     la respuesta dice «Este es el negocio de ERPlora: no tiene plan.».
   6. Con un plan sin asistente, el pie dice «Tu plan no incluye el asistente.», con «Mejorar plan» para el
      propietario; el panel se abre igual.
   7. Al preguntarle al asistente cuántos mensajes le quedan o cuántos lleva este mes («¿cuántos mensajes me quedan
@@ -3441,6 +3442,9 @@ Pasos:
      minutos.» con «Reintentar». Si la respuesta se corta a mitad, lo escrito se queda, con «La respuesta se cortó.»
      y «Reintentar».
   4. Con demasiadas preguntas seguidas, «Demasiadas preguntas seguidas: espera 60 segundos y vuelve a intentarlo.».
+     Si erplora.com no atiende al asistente de este negocio (no lo conoce o el negocio no funciona ahora), «El
+     asistente no está disponible para este negocio: contacta con el soporte de ERPlora.», sin «Reintentar»: volver a
+     preguntar no lo cambia.
   5. Si la sesión termina a mitad de la charla, «Tu sesión ha terminado. Vuelve a entrar para seguir hablando.» con
      «Volver a entrar».
   6. Quedarse sin mensajes o tener un plan sin asistente no es una avería: BASE-F104.
