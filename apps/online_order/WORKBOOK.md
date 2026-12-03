@@ -668,14 +668,14 @@ más.
   cuando entró solo en una cuenta abierta) y cuándo (`decided_at`); y `OrderLine`, cada línea: un plato
   (`product_id`) o un menú (`combo_id`), nunca los dos, con su nombre, cuántos, su precio por unidad, su nota y lo que
   lleva (`picks`: cada suplemento, o cada plato del menú con su curso, por su id y con lo que suma).
-- `online_order.public.send` lee las otras apps con `order_caller(ctx)` (`services.py`): el contexto del visitante más
+- `online_order.public.send` lee las otras apps con `order_caller(ctx)` (`services/`): el contexto del visitante más
   `ORDER_READS`, los permisos de ver mesas, productos, suplementos y menús, y ninguno que escriba. El cliente solo manda
   ids: el precio de cada plato es el de `inventory.product.list_for_sale` (con «Mostrar en la carta»), Suplementos valora
   y comprueba los suplementos con `modifier.selection.resolve` y Menús los cursos y sus suplementos con
   `combo.combo.resolve`. Lo que no está en la carta da el 409 `online_order.not_on_menu` con la línea (`lines.<n>`).
 - El envío bloquea la fila del código de la mesa hasta el COMMIT: una regeneración a la vez espera al pedido, y con
   una que llegó antes el código viejo ya no abre nada, así que nunca se guarda un pedido de un QR que ya no vale.
-- Un pedido entra en la cuenta de su mesa por un solo camino (`into_check` de `services.py`, que apunta las líneas y
+- Un pedido entra en la cuenta de su mesa por un solo camino (`into_check` de `services/`, que apunta las líneas y
   manda la ronda con `into_sale_check`), al enviarlo si
   `table.table.get` da una cuenta abierta (la más antigua, si se ha dividido) o al aceptarlo: si no hay cuenta, la
   abre `table.session.open` con `source = online`, que Mesas pasa a `sale.order.open` y la cuenta guarda como su origen
