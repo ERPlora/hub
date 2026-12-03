@@ -47,6 +47,7 @@ def quote_row(quote: Quote) -> dict:
 
 def quote_detail(quote: Quote) -> dict:
     lines = quote.lines.order_by("position", "id").values(
+        "id",
         "position",
         "kind",
         "description",
@@ -56,6 +57,7 @@ def quote_detail(quote: Quote) -> dict:
         "base_amount",
         "tax_amount",
         "total_amount",
+        "invoiced_quantity",
     )
     return {
         **quote_row(quote),
@@ -67,7 +69,7 @@ def quote_detail(quote: Quote) -> dict:
         "decided_by": quote.decided_by,
         "created_at": quote.created_at,
         "created_by": quote.created_by,
-        "invoice": {"id": quote.invoice_id, "number": quote.invoice.number} if quote.invoice_id else None,
+        "invoices": list(quote.invoices.order_by("id").values("id", "number")),
     }
 
 
@@ -101,7 +103,8 @@ def find_quote(quote_id, number: str | None, *, lock: bool = False) -> Quote:
             ),
         },
         "description": "List the quotes, newest first: number, customer, date, validity, total and status (draft, "
-        "not sent yet; pending, sent and waiting for the customer's answer; accepted, rejected or invoiced; expired is "
+        "not sent yet; pending, sent and waiting for the customer's answer; accepted, rejected, partially_invoiced (some of "
+        "it invoiced, some left) or invoiced; expired is "
         "a pending one past its validity, which the pending filter brings too). Search by number or customer's name; "
         "filter by status, customer card and dates.",
     },

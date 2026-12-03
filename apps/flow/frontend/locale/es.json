@@ -3477,6 +3477,7 @@
         "draft": "Borrador",
         "expired": "Caducado",
         "invoiced": "Facturado",
+        "partially_invoiced": "Facturado en parte",
         "pending": "Pendiente",
         "rejected": "Rechazado"
       },

@@ -3477,6 +3477,7 @@
         "draft": "Draft",
         "expired": "Expired",
         "invoiced": "Invoiced",
+        "partially_invoiced": "Partially invoiced",
         "pending": "Pending",
         "rejected": "Rejected"
       },

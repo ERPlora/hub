@@ -122,7 +122,7 @@ def test_a_manual_invoice_without_items_is_refused():
 def test_an_accepted_quote_carries_its_rows_contact_notes_and_every_block_to_its_invoice():
     quote = make_quote(lines=TABLE, blocks=BLOCKS, customer_contact="Ana", notes="Thank you.")
     decide("accept", quote)
-    invoice = run("invoice.invoice.get", {"invoice_id": str(convert(quote).invoice.id)})
+    invoice = run("invoice.invoice.get", {"invoice_id": str(convert(quote).invoices[0].id)})
     assert kinds(invoice) == kinds(quote)
     assert (blocks(invoice), invoice.customer_contact, invoice.notes) == (BLOCKS, "Ana", "Thank you.")
 
@@ -130,14 +130,14 @@ def test_an_accepted_quote_carries_its_rows_contact_notes_and_every_block_to_its
 def test_converting_carries_only_the_blocks_sent():
     quote = make_quote(lines=TABLE, blocks=BLOCKS)
     decide("accept", quote)
-    invoice = run("invoice.invoice.get", {"invoice_id": str(convert(quote, blocks=[MARK, EXCLUDED]).invoice.id)})
+    invoice = run("invoice.invoice.get", {"invoice_id": str(convert(quote, blocks=[MARK, EXCLUDED]).invoices[0].id)})
     assert blocks(invoice) == [MARK, EXCLUDED]
 
 
 def test_converting_without_any_block_leaves_only_the_table():
     quote = make_quote(blocks=BLOCKS)
     decide("accept", quote)
-    invoice = run("invoice.invoice.get", {"invoice_id": str(convert(quote, blocks=[]).invoice.id)})
+    invoice = run("invoice.invoice.get", {"invoice_id": str(convert(quote, blocks=[]).invoices[0].id)})
     assert blocks(invoice) == []
 
 
