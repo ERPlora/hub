@@ -323,7 +323,7 @@ Avisos de la pantalla: el resultado de cada acción en una franja arriba (verde 
 | VERIFACTU-F17 | Ver el detalle de un registro y por qué espera | hecho |
 | VERIFACTU-F18 | Cotejar el QR en la sede de la AEAT | parcial — falta cotejar un registro en la app instalada, que abre la sede de la AEAT desde la versión 1.1.34 |
 | VERIFACTU-F19 | Dar el QR y el estado fiscal al tique y a la factura | hecho (Ventas e Impresión lo piden por nombre) |
-| VERIFACTU-F20 | Enviar después lo que no pudo salir (contingencia automática) | hecho — la corre el worker cada minuto, en cada negocio |
+| VERIFACTU-F20 | Enviar después lo que no pudo salir (contingencia automática) | hecho — la corre el worker en cada negocio, como mucho cada minuto y solo mientras hay algo que enviar |
 | VERIFACTU-F21 | Procesar la cola a mano | hecho |
 | VERIFACTU-F22 | Reintentar una entrada de la cola | hecho |
 | VERIFACTU-F24 | Actuar ante un registro rechazado por la AEAT | hecho |
@@ -683,7 +683,7 @@ Estado: hecho — lo envía el worker por la pasarela del SaaS; sin `VERIFACTU_G
 Actor: sistema
 Pantalla: ninguna
 Pasos:
-1. La pasada de envío (cada minuto, VERIFACTU-F20, o «Procesar cola») toma cada cadena cuya espera de la AEAT
+1. La pasada de envío (la automática, VERIFACTU-F20, o «Procesar cola») toma cada cadena cuya espera de la AEAT
    (`TiempoEsperaEnvio`) ya pasó y cuyo primer registro pendiente ya toca, y junta sus registros pendientes en
    orden de cadena, hasta 1.000 en un envío.
 2. Construye el sobre (el obligado, quien presenta si es ERPlora y, si alguno ya intentó salir antes,
@@ -782,15 +782,18 @@ QR ni recibo de VeriFactu.
 Implicados: INVOICE-F17, INVOICE-F18
 
 ### VERIFACTU-F20 Enviar después lo que no pudo salir (contingencia automática)
-Estado: hecho — la corre el worker cada minuto, en cada negocio
+Estado: hecho — la corre el worker en cada negocio, como mucho cada minuto y solo mientras hay algo que enviar
 Actor: sistema
 Pantalla: Contingencia
 Pasos:
 1. Mientras se vende nada se para por esto: si la pasarela, la AEAT o la red están caídas, el cobro sigue y el
    registro espera.
-2. Cada minuto el sistema hace la pasada de envío en todas las cadenas a las que les toca, cada una en su
-   entorno, en orden y respetando la espera que pidió la AEAT; si se perdieron pasadas (servidor parado), al volver
-   se hace una sola.
+2. El sistema hace la pasada de envío en todas las cadenas a las que les toca, cada una en su entorno, en orden y
+   respetando la espera que pidió la AEAT; si se perdieron pasadas (servidor parado), al volver se hace una sola. Un
+   registro recién sellado sale en el minuto siguiente, y uno que espera su reintento o la espera de la AEAT, en el
+   primer minuto en que le toca. Lo que no puede salir aunque le toque (la vía sin terminar, la pasarela sin
+   configurar, un negocio de fuera de España) se vuelve a probar cada minuto; lo que rechazó la pasarela espera a un
+   cambio o a «Reintentar». Sin nada que enviar no hay pasada.
 3. Lo que vuelve a fallar espera más (5, 10, 20, 40 y 60 minutos), sin límite de intentos.
 4. Queda el evento de la pasada en **Eventos**, por ejemplo «Cola procesada. Enviados: 3 · aceptados: 3 · rechazados:
    0 · en espera: 0.».
@@ -1082,7 +1085,7 @@ Todas se pueden seguir en vivo.
 | Subsana un registro rechazado o aceptado con errores | corregir | F24 | `verifactu.record.correct` |
 | Sella el registro de anulación de una factura emitida por error | corregir | F30 | `verifactu.record.cancel` |
 | Envía ya un registro (y los anteriores de su cadena) | enviar | F25 | `verifactu.record.transmit` |
-| Hace la pasada de envío de la cola (también la tarea de cada minuto) | enviar | F20, F21 | `verifactu.contingency.process` |
+| Hace la pasada de envío de la cola (también la tarea programada) | enviar | F20, F21 | `verifactu.contingency.process` |
 | Pone un registro a salir en la siguiente pasada | enviar | F22 | `verifactu.contingency.retry` |
 | Pregunta a la AEAT si ya tiene un registro de la cola; si lo tiene, sale de la cola como registrado | enviar | F35 | `verifactu.record.reconcile` |
 | Verifica la cadena de huellas | ver | F26 | `verifactu.chain.validate` |
@@ -1457,7 +1460,17 @@ negocio, y una automatización sin nadie detrás, no ven esa línea. La marca de
 - Un registro enviado **nunca** se modifica en sus datos fiscales ni en su XML: cambian el estado, la respuesta
   y los intentos. Se corrige con uno nuevo (subsanación o anulación); una corrección de la factura es una
   rectificativa de Facturación.
-- La tarea programada `process_queue` (`verifactu.contingency.process`, cada minuto, en UTC, `collapse`) la
+- La tarea programada `process_queue` (`verifactu.contingency.process`, como mucho cada minuto, en UTC, `collapse`)
+  corre por demanda: su `pending`, `verifactu.contingency.next_pass` (`queries/scheduled_pending.py`), dice desde
+  cuándo la pasada tiene algo que hacer, leído de los mismos registros y filas de control que toma. Por cadena (NIF y
+  entorno) manda su primer registro aún sin llegar a la AEAT: si lo rechazó la pasarela (`wait_reason = "refused"`),
+  solo cuenta un registro sellado detrás que aún no dice ese rechazo (la pasada se lo dice ya); si no, el próximo
+  intento de ese primer registro; en los dos casos, no antes de la espera de la AEAT de la cadena
+  (`SendControl.next_send_at`). Sin ninguno, la tarea se queda sin hora y el worker no entra en el negocio por ella.
+  Lo que impide salir aunque toque (fuera de España, sin pasarela, la vía, un sobre que el esquema rechaza) no se lee
+  ahí: la pasada lo apunta en los registros sin mover su hora, así que la tarea sigue volviendo cada minuto mientras
+  dura. Sellar, anular, subsanar, reintentar, subir o quitar el certificado y lo que manda la cuenta graban su evento,
+  y su aviso trae la visita que vuelve a calcular la hora. La
   corre el worker (`base/scheduler.py`, desde `base/worker.py`, cada tick de 5 s) como el sistema, en cada negocio
   que sirve, en su BD y con su ámbito (`base.hub_visits`: `use_hub` y `Scope("host", slug)`): su reloj es una
   fila de `base.TaskSchedule` en esa BD, que el worker escribe la primera vez que lo sirve desde que arrancó; cada
@@ -1493,7 +1506,8 @@ necesitan para el soporte». Por eso:
     rechazados, N siguen esperando.» (cada recuento con el suyo: con uno, «1 aceptado», «1 rechazado», «1 sigue
     esperando»; hub#1304).
   - **«Reprogramar: enviar en la próxima pasada»** → `verifactu.contingency.retry` (VERIFACTU-F22): el registro y
-    los anteriores de su cadena salen en la pasada siguiente (la tarea de cada minuto), sin perder sus intentos.
+    los anteriores de su cadena salen en la pasada siguiente (la tarea programada, en el minuto siguiente), sin
+    perder sus intentos.
     «Reprogramado: N registros salen en la próxima pasada.» (con uno, «1 registro sale»; cada aviso con un número
     lo dice en singular o en plural, nunca con «(s)», hub#1275).
   - **«Consultar a la AEAT (sale de la cola si ya lo tiene)»** → `verifactu.record.reconcile` (VERIFACTU-F35): si

@@ -179,14 +179,16 @@ class VerifactuConfig(LiveAppConfig):
             component="RecentEventsPanel",
         ),
     ]
-    # The queue's send (VERIFACTU-F20): the phase-2 worker runs it on every hub as the system, every minute
-    # (cron in UTC); each chain waits the TiempoEsperaEnvio the AEAT answered.
+    # The queue's send (VERIFACTU-F20): the worker runs it in each business as the system, at most every minute (cron in
+    # UTC) and only while ``pending`` says a chain has something to send; each chain waits the TiempoEsperaEnvio the AEAT
+    # answered.
     scheduled_tasks = [
         {
             "name": "process_queue",
             "operation": "verifactu.contingency.process",
             "cron": "* * * * *",
             "catch_up": "collapse",
+            "pending": "verifactu.contingency.next_pass",
         },
     ]
 
@@ -205,7 +207,7 @@ class VerifactuConfig(LiveAppConfig):
         return queries.app_hooks.disable_refusal(ctx)
 
     def fiscal_pending_since(self):
-        """The platform's metrics (``base.metrics``) ask, in each database they read, since when the oldest
+        """The worker's visit to each business (``base.visit_readings``) asks, in its database, since when the oldest
         production record not in the AEAT yet waits (``queries.app_hooks.oldest_unsent_at``), or ``None``: its age
         pages the team after 5 minutes (``ERPlora/Fiscal`` ``OldestPendingAgeSeconds``)."""
         from apps.verifactu import queries  # the models are not loaded yet when this module is

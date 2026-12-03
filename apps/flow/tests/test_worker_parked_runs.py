@@ -33,6 +33,7 @@ from base import hub_visits, outbound
 from base.tenancy.context import use_control, use_hub
 from base.tenancy.tests import hubs
 from base.tests.fake_gateway import gateway  # noqa: F401 - the fixture
+from base.tests.test_hub_visits_rest import seen
 
 from .conftest import TASK_STEP, ctx_for, make_flow, run
 from .local_https import Handler
@@ -61,13 +62,16 @@ def every_hub_in_one_pass(monkeypatch):
 
 @pytest.fixture
 def tick(hub_a, hub_b, worker_visits):
-    """``tick()``: two real passes of the worker over the hubs. The first, a minute after the last one, looks into each
-    hub (the visit that the notice of what the test committed brings, whether or not that notice has arrived yet):
-    it relays the outbox and works out when ``flow.resume_due`` has work, which is never sooner than the next minute.
-    The second, past that minute, runs it if a run waits. The first pass, here, writes each hub's schedule (each task
-    due at its next time), as a process that just started."""
+    """``tick()``: two real passes of the worker over the hubs, both in use (someone working there), so the worker looks
+    into each every minute. The first, a minute after the last one, looks into each hub (the visit that the notice of
+    what the test committed brings, whether or not that notice has arrived yet; or, for what the test wrote without
+    one, the check of a business in use): it relays the outbox and works out when ``flow.resume_due`` has work, which
+    is never sooner than the next minute. The second, past that minute, runs it if a run waits. The first pass, here,
+    writes each hub's schedule (each task due at its next time), as a process that just started."""
     start = timezone.now()
     with use_control():
+        for hub in (hub_a, hub_b):
+            seen(hub, start)
         worker_visits.serve(start)
     minutes = itertools.count(2, 2)
 

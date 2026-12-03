@@ -102,7 +102,7 @@ def ticks(monkeypatch):
 # ── What the apps declare ──────────────────────────────────────────────────────────────────────
 
 
-def test_the_apps_declare_the_verifactu_queue_every_minute():
+def test_the_apps_declare_the_verifactu_queue_at_most_every_minute_on_demand():
     declared = {t.key: t for t in scheduler.tasks()}
 
     assert declared["verifactu.process_queue"] == ScheduledTask(
@@ -111,6 +111,7 @@ def test_the_apps_declare_the_verifactu_queue_every_minute():
         operation="verifactu.contingency.process",
         cron="* * * * *",
         catch_up="collapse",
+        pending="verifactu.contingency.next_pass",
     )
 
 
