@@ -116,6 +116,12 @@ describe('BasketSheet: ordered ahead for delivery', () => {
     expect(submit(s)).toBe(true);
   });
 
+  it('says the zone’s minimum right above «Send order», below the fields the customer is filling in', async () => {
+    const s = await delivery(TO('28001'), [{ ...CENTRE, min_order: 2000 }]);
+    const after = s.inDoc('oo-pickup-time')!.compareDocumentPosition(s.inDoc('oo-order-minimum')!);
+    expect(after & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('sends once the dishes reach the minimum, without its charge', async () => {
     const s = await delivery(TO('28001'), [{ ...CENTRE, min_order: 1600 }]);
     expect(s.inDoc('oo-order-minimum')).toBeNull();

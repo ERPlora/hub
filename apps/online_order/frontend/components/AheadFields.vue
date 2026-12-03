@@ -25,6 +25,7 @@ const invalid = (field: string) => ({ 'ion-invalid': !!errorOf(field), 'ion-touc
 <template>
   <ChoiceGroup
     v-if="ways.length > 1"
+    class="ion-margin-top"
     :label="t('online_order.ahead.way')"
   >
     <ChoiceButton

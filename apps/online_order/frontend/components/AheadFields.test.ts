@@ -116,9 +116,13 @@ describe('AheadFields for delivery', () => {
       ways: ['delivery'],
       fieldErrors: { 'delivery.postal_code': 'We do not deliver to that postal code.', 'delivery.address': 'Required.' },
     });
-    expect([prop('pickup-name', 'name'), prop('delivery-postal-code', 'name')]).toEqual([
+    const fields = ['pickup-name', 'pickup-phone', 'delivery-address', 'delivery-postal-code', 'pickup-time'];
+    expect(fields.map((id) => prop(id, 'name'))).toEqual([
       'delivery.name',
+      'delivery.phone',
+      'delivery.address',
       'delivery.postal_code',
+      'delivery.time',
     ]);
     expect(prop('delivery-postal-code', 'errorText')).toBe('We do not deliver to that postal code.');
     expect(prop('delivery-address', 'errorText')).toBe('Required.');

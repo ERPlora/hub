@@ -844,9 +844,8 @@ más.
 
 ## Lo que queda fuera
 
-- De **encargar a domicilio**, escrito en ONLINE_ORDER-F13 a ONLINE_ORDER-F17, faltan la Página para encargar con
-  **A domicilio**, que el cliente lo vea en **Tus pedidos** y borrar su dirección con los datos del cliente: hoy el
-  encargo llega por la API pública.
+- De **encargar a domicilio**, escrito en ONLINE_ORDER-F13 a ONLINE_ORDER-F17, faltan que el cliente lo vea en **Tus
+  pedidos** y borrar su dirección con los datos del cliente.
 - A domicilio, para cuando un negocio lo pida: zonas por distancia o dibujadas en un mapa (piden un servicio de mapas
   que convierta cada dirección en coordenadas), el envío gratis a partir de un importe (hoy, una zona con envío 0),
   «lo antes posible» con la hora que pone el local al aceptar, el estado «En camino» y seguir al repartidor, avisar al

@@ -125,6 +125,7 @@ describe('TableMenu for delivery', () => {
     await openTheOrder(s);
     await fillAndSend(s);
     expect(s.inDoc('oo-menu-pickup-off')!.textContent).toContain('This business is not taking delivery orders right now');
+    expect(words(s.inDoc('oo-menu-table')!)).toBe('Delivery');
     expect(s.inDoc('oo-menu-group')).toBeNull();
   });
 

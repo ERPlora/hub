@@ -10,15 +10,17 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { pickTime } from './date-time-fields';
-import { A, api, psql, saveSessionForTheSweep, shown } from './helpers';
+import { A, psql, saveSessionForTheSweep, shown } from './helpers';
 import {
   addDishAndOpenTheOrder,
+  deliverTo,
   deliveryOrders,
   endPhoneRun,
   forgetThePickups,
   openTodayForPickup,
   type PhoneRun,
   startPhoneRun,
+  stopDelivering,
 } from './online-order-helpers';
 import { stamp } from './sale-helpers';
 import { capturedAtEachSize, capturedFitting, THREE_SIZES } from './screen';
@@ -51,18 +53,14 @@ const send = (phone: Page) => phone.locator('[data-testid=oo-order-sheet-submit]
 test.beforeAll(async ({ browser }) => {
   started = await startPhoneRun(browser, `e2e Domicilio ${RUN}`, { name: `e2e Bravas ${RUN}`, sku: `E2E-DELIVERY-${RUN}`, price: 550 });
   ({ openToday, later } = await openTodayForPickup(started.owner, `e2e Abierto ${RUN}`));
-  await deliveryOrders(started.owner, true);
   const zone = { name: `e2e Centro ${RUN}`, postal_codes: [POSTAL_CODE], min_order: 1500, delivery_fee: 250 };
-  const made = await api<{ id: string }>(started.owner, A, 'POST', '/online_order/delivery_zones', zone);
-  expect(made.status, JSON.stringify(made.data)).toBe(201);
-  deliveryZone = made.data.id;
+  deliveryZone = await deliverTo(started.owner, zone);
 });
 
 test.afterAll(async () => {
   try {
     await forgetThePickups(started.owner, NAME, openToday);
-    if (deliveryZone) await api(started.owner, A, 'POST', '/online_order/delivery_zones/delete', { id: deliveryZone });
-    await deliveryOrders(started.owner, false);
+    await stopDelivering(started.owner, deliveryZone);
   } finally {
     await endPhoneRun(started);
   }

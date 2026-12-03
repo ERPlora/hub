@@ -135,14 +135,6 @@ function picked(line: BasketLine): string {
           </ion-note>
         </ion-item>
       </ion-list>
-      <InlineFeedback
-        v-if="zone && belowMinimum"
-        class="ion-margin-bottom"
-        tone="warning"
-        data-testid="oo-order-minimum"
-      >
-        {{ t('online_order.delivery.minimum', { amount: money(zone.min_order) }) }}
-      </InlineFeedback>
       <AheadFields
         v-if="ahead && lines.length"
         :model-value="ahead"
@@ -150,6 +142,15 @@ function picked(line: BasketLine): string {
         :field-errors="fieldErrors"
         @update:model-value="$emit('update:ahead', $event)"
       />
+      <!-- Right above «Send order», which it holds back: on a phone the customer is down here typing the postal code. -->
+      <InlineFeedback
+        v-if="zone && belowMinimum"
+        class="ion-margin-top"
+        tone="warning"
+        data-testid="oo-order-minimum"
+      >
+        {{ t('online_order.delivery.minimum', { amount: money(zone.min_order) }) }}
+      </InlineFeedback>
     </template>
   </FormModal>
 </template>

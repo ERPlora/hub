@@ -42,16 +42,18 @@ const closedNow = ref(false);
 const closed = computed(() => menu.value?.ordering_open === false || closedNow.value);
 /** The ways to order ahead the business turned off while the customer was ordering. */
 const turnedOff = ref<Way[]>([]);
+/** The ways the page offered when it loaded. */
+const offered = computed<Way[]>(() => (props.code || !menu.value ? [] : aheadWays(menu.value, [])));
 const ways = computed<Way[]>(() => (props.code || !menu.value ? [] : aheadWays(menu.value, turnedOff.value)));
 const nothingOffered = computed(() => !props.code && !!menu.value && !ways.value.length);
+const onlyDelivered = computed(() => offered.value.length === 1 && offered.value[0] === 'delivery');
 /** A page that only delivered says delivery is off; any other, that pickup is. */
-const offHeading = computed(() => {
-  const offered = menu.value ? aheadWays(menu.value, []) : [];
-  return offered.length === 1 && offered[0] === 'delivery' ? 'online_order.menu.deliveryOff' : 'online_order.menu.pickupOff';
-});
+const offHeading = computed(() => (onlyDelivered.value ? 'online_order.menu.deliveryOff' : 'online_order.menu.pickupOff'));
+/** With every way turned off while ordering, the page still names the ones it offered. */
 const aheadTitle = computed(() => {
-  if (ways.value.length > 1) return 'online_order.ahead.both';
-  return ways.value[0] === 'delivery' ? 'online_order.delivery.title' : 'online_order.pickup.title';
+  const named = ways.value.length ? ways.value : offered.value;
+  if (named.length > 1) return 'online_order.ahead.both';
+  return named[0] === 'delivery' ? 'online_order.delivery.title' : 'online_order.pickup.title';
 });
 
 async function load(): Promise<void> {
