@@ -236,7 +236,7 @@ def unread_figures(ctx: OperationContext) -> list[dict]:
             ),
             "es": (
                 "¿qué correos de esta semana siguen sin contestar?",
-                "enséñame los correos sin leer de citas@",
+                "enséñame las conversaciones de correo sin leer",
                 "busca el hilo de correo del presupuesto de la cocina",
             ),
         },

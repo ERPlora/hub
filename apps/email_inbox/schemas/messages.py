@@ -17,12 +17,12 @@ class MessageListIn(ConversationPageIn):
     pass
 
 
-class AddressOut(Schema):
+class MessageAddressOut(Schema):
     address: str = Field(description="The address.")
     name: str = Field(description="The name beside it, if the email brings one.")
 
 
-class AttachmentOut(Schema):
+class MessageFileOut(Schema):
     id: str = Field(description="The file's id in the Hub, to open it.")
     name: str = Field(description="The file's name.")
     content_type: str = Field(description="Its type (application/pdf, image/png…).")
@@ -46,9 +46,9 @@ class MessageOut(Schema):
         "whoever does not see the customers' contact details)."
     )
     from_address: str | None = Field(description="The sender's address.", json_schema_extra=CUSTOMER_CONTACT)
-    to: list[AddressOut] | None = Field(description="Whom it was sent to.", json_schema_extra=CUSTOMER_CONTACT)
-    cc: list[AddressOut] | None = Field(description="Who had a copy.", json_schema_extra=CUSTOMER_CONTACT)
-    reply_to: list[AddressOut] | None = Field(
+    to: list[MessageAddressOut] | None = Field(description="Whom it was sent to.", json_schema_extra=CUSTOMER_CONTACT)
+    cc: list[MessageAddressOut] | None = Field(description="Who had a copy.", json_schema_extra=CUSTOMER_CONTACT)
+    reply_to: list[MessageAddressOut] | None = Field(
         description="Where its sender asks for the reply, if not to themself.", json_schema_extra=CUSTOMER_CONTACT
     )
     subject: str = Field(description="Its subject.")
@@ -56,7 +56,7 @@ class MessageOut(Schema):
     text: str = Field(description="Its text, without what it quotes.")
     quoted: str = Field(description="What it quotes of the earlier emails, folded on screen.")
     html: str = Field(description="Its formatting, sanitized: nothing active and no image from outside.")
-    attachments: list[AttachmentOut] = Field(description="Its files; each one stays in the mailbox until opened.")
+    attachments: list[MessageFileOut] = Field(description="Its files; each one stays in the mailbox until opened.")
     incomplete: bool = Field(description="It could not be read whole: what could be read.")
     sent_by_name: str = Field(description="Who sent it from the Hub; empty for anything else.")
     error_code: str = Field(description="Why it was not sent: the server's code.")
@@ -75,7 +75,7 @@ class TranscriptIn(Schema):
     limit: int = Field(50, ge=1, le=100, description="How many, at most 100.")
 
 
-class FileOut(Schema):
+class TranscriptFileOut(Schema):
     id: str = Field(description="The file's id in the Hub.")
     name: str = Field(description="The file's name.")
     content_type: str = Field(description="Its type.")
@@ -88,7 +88,7 @@ class TranscriptMessageOut(Schema):
     author_name: str = Field(description="Who wrote it: the visitor, or who answered for the business.")
     text: str = Field(description="What it says, without what it quotes.")
     created_at: datetime = Field(description="When it was sent.")
-    attachments: list[FileOut] = Field(description="Its files.")
+    attachments: list[TranscriptFileOut] = Field(description="Its files.")
 
 
 class TranscriptOut(Schema):

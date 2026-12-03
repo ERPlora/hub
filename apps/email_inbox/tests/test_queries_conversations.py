@@ -165,6 +165,8 @@ def test_the_customer_filter(inbox):
     inbox["lema"].customer_id = card.id
     inbox["lema"].save(update_fields=["customer"])
     assert listed(as_person(inbox["marta"]), customer_id=str(card.id)) == ["Lema SL"]
+    run("customer.customer.delete", {"id": str(card.id)})
+    assert listed(as_person(inbox["marta"]), customer_id=str(card.id)) == []
 
 
 def test_oldest_first_and_pages_of_at_most_a_hundred(inbox):

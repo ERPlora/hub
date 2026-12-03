@@ -150,14 +150,14 @@ class ConversationOut(Schema):
     created_at: datetime = Field(description="When the thread came into the inbox.")
 
 
-class UnreadOut(Schema):
+class UnreadFiguresOut(Schema):
     account_id: UUID = Field(description="An account one has access to.")
     important: int = Field(description="Its conversations with unread emails in «Important».")
     other: int = Field(description="Its conversations with unread emails in «Other».")
 
 
 class ConversationPage(Page[ConversationOut]):
-    unread: list[UnreadOut] = Field(
+    unread: list[UnreadFiguresOut] = Field(
         description="Each account one has access to, in the inbox's order, with its unread conversations per view, "
         "whatever the search and the filters."
     )
