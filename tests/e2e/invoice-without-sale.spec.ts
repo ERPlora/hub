@@ -6,16 +6,10 @@
 import { expect, test } from '@playwright/test';
 
 import { flipApp } from './apps-switch-helpers';
-import { GRATIS, hubAAroundTheFile, pushPhoto, search, writeApps } from './base-app-activation-helpers';
+import { GRATIS, hubAAroundTheFile, pushPhoto, search, VIEWPORTS, writeApps } from './base-app-activation-helpers';
 import { A, appRow, psql, signedInSpanish } from './helpers';
 import { ensureIssuer, issueManualInvoice } from './invoice-helpers';
 import { toastSaying } from './toast-helpers';
-
-const VIEWPORTS = {
-  390: { width: 390, height: 844 },
-  834: { width: 834, height: 1112 },
-  1440: { width: 1440, height: 900 },
-} as const;
 
 const ON = ['customer', 'tax', 'invoice', 'verifactu', 'sale'];
 const CHOSEN = ['invoice', 'verifactu'];
