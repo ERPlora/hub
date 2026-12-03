@@ -1,7 +1,7 @@
 ---
 title: Abrir y servir las comidas
 vertical: restaurant
-roles: responsable, empleado
+roles: responsable, empleado, propietario
 ---
 
 Para qué: un servicio de mediodía normal, desde que se abre la caja hasta que las mesas pagan en efectivo, con tarjeta o a medias.
@@ -54,3 +54,4 @@ Para qué: un servicio de mediodía normal, desde que se abre la caja hasta que 
 36. SALE-F02, SALE-F39, TIP-F02 — la mesa 8 paga con tarjeta y deja el 5 % para el camarero que la atiende.
 37. SALE-F03, TIP-F02 — la mesa 6 paga a medias, en efectivo y con tarjeta, cada parte con su propina.
 38. SALE-F01, TIP-F04 — en la barra, un café pagado con una moneda de 2 €: el cliente deja el cambio.
+39. CUSTOMER-F16, ONLINE_ORDER-F17 — otro cliente, Luis Gil, encarga a domicilio y, antes de que nadie lo acepte, pide que se borren sus datos: el propietario los borra en Clientes y, sin recargar, su encargo pasa en Pedidos a «Cliente borrado», sin dirección, con su hora, lo que pide y «Envío 2,50 €»; aceptarlo no abre nada y dice «Este encargo ya no tiene dirección de entrega: recházalo.», y se rechaza.
