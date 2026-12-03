@@ -1,0 +1,75 @@
+# Spanish translation of the email inbox app of hub-next (English is the source).
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: hub-next email_inbox\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 00:00+0100\n"
+"PO-Revision-Date: 2026-12-03 00:00+0100\n"
+"Last-Translator: ERPlora\n"
+"Language-Team: Spanish\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;\n"
+
+msgid "Say which conversation: its id, its contact or its subject."
+msgstr "Di qué conversación: su id, su contacto o su asunto."
+
+msgid "Choose one person, yourself (“me”) or nobody."
+msgstr "Elige a una persona, a ti («me») o a nadie."
+
+msgid "Choose a customer card, create one or unlink it."
+msgstr "Elige una ficha de cliente, crea una o desúnela."
+
+msgid "Choose “me”, “none” or a person's id."
+msgstr "Elige «me», «none» o el id de una persona."
+
+msgid "Conversation"
+msgstr "Conversación"
+
+msgid "Assigned to"
+msgstr "Asignada a"
+
+msgid "Remove assignment"
+msgstr "Quitar asignación"
+
+msgid "Only if unassigned"
+msgstr "Solo si está sin asignar"
+
+msgid "Always this sender's"
+msgstr "Siempre los de este remitente"
+
+msgid "Create card"
+msgstr "Crear ficha"
+
+msgid "Unlink"
+msgstr "Desunir"
+
+msgid "Note"
+msgstr "Nota"
+
+#, python-format
+msgid "No conversation matches “%(reference)s”."
+msgstr "Ninguna conversación coincide con «%(reference)s»."
+
+#, python-format
+msgid "Several people match “%(reference)s”: say the subject or choose it in the inbox."
+msgstr "Varias personas coinciden con «%(reference)s»: di el asunto o elígela en la bandeja."
+
+msgid "You do not see the customers' addresses, so you cannot look for one."
+msgstr "No ves las direcciones de los clientes, así que no puedes buscar por una."
+
+msgid "That email is not in this conversation."
+msgstr "Ese correo no está en esta conversación."
+
+msgid "That note no longer exists."
+msgstr "Esa nota ya no existe."
+
+#, python-format
+msgid "%(name)s has no access to this email account."
+msgstr "%(name)s no tiene acceso a esta cuenta de correo."
+
+msgid "You may only delete your own notes."
+msgstr "Solo puedes borrar tus propias notas."

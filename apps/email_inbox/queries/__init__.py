@@ -5,3 +5,6 @@ it did not exist.
 """
 
 from . import access as access
+from . import conversations as conversations
+from . import messages as messages
+from . import notes as notes

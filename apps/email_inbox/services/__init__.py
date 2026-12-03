@@ -4,3 +4,6 @@ Nothing waits for a mail server inside a transaction (WORKBOOK «Reglas que no s
 fetching an attachment and sending talk to the server with no transaction and no lock, each between a claim and the
 record of what the server answered, in short transactions of their own.
 """
+
+from . import conversations as conversations
+from . import notes as notes
