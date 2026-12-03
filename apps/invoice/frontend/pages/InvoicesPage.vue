@@ -7,7 +7,7 @@
 // said under its field and does not filter; so is what the server refused); table or
 // cards (on a phone, cards titled by the number). A row, or «View», opens its invoice. «Mark as paid» only
 // on an issued invoice and for whoever may issue; «Rectify» only where it applies and for whoever may
-// rectify; «+» opens «New manual invoice». A refused row action is said above the table. Issued, rectified
+// rectify; «+» opens the sheet of a new invoice. A refused row action is said above the table. Issued, rectified
 // and paid invoices come back through the stream by themselves: nothing here refetches. «Download in Excel», for whoever
 // sees everyone's invoices, saves what the list keeps (its search and its filters, whatever page it shows).
 import {
@@ -25,7 +25,6 @@ import { AppPage, useSession } from '@erplora/ui/shell';
 import { computed, ref, shallowRef } from 'vue';
 import { useRouter } from 'vue-router';
 
-import InvoiceCreateModal from '../components/InvoiceCreateModal.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import RectifyModal from '../components/RectifyModal.vue';
 import { useMarkPaid } from '../composables/useMarkPaid';
@@ -153,7 +152,6 @@ const actions = computed<DataTableAction<InvoiceRowOut>[]>(() => [
     : []),
 ]);
 
-const creating = shallowRef(false);
 const rectifyOpen = shallowRef(false);
 const rectifying = shallowRef<InvoiceRowOut | null>(null);
 
@@ -215,7 +213,7 @@ function onAction({ actionId, row }: { actionId: string; row: InvoiceRowOut }): 
       :columns="columns"
       @row-click="open"
       @action="onAction"
-      @add="creating = true"
+      @add="router.push('/invoice/invoices/new')"
     >
       <template #status="{ row }">
         <StatusPill
@@ -247,10 +245,6 @@ function onAction({ actionId, row }: { actionId: string; row: InvoiceRowOut }): 
         />
       </template>
     </DataTable>
-    <InvoiceCreateModal
-      v-if="canAdd"
-      v-model:open="creating"
-    />
     <RectifyModal
       v-if="canRectify"
       v-model:open="rectifyOpen"

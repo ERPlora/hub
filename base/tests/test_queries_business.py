@@ -113,8 +113,9 @@ def test_a_demo_has_no_business_on_erplora_com_to_change_it(settings, hub_b):
 
 def test_erplora_s_own_hub_answers_erplora_s_business_from_its_issuer(settings, platform):
     """ERPlora's own hub has a registry row with nothing of its own (``create_platform_hub``), yet its business is
-    ERPlora itself, the issuer of its invoices: its legal name and country, that country's currency, and the
-    deployment's zone and language. Nothing of it is changed on erplora.com, so no address to change it."""
+    ERPlora itself, the issuer of its invoices: its legal name and country, that country's currency, the deployment's
+    zone and Spanish, the language of ERPlora's business, whatever the platform's own default. Nothing of it is changed
+    on erplora.com, so no address to change it."""
     settings.LANGUAGE_CODE, settings.TIME_ZONE = "en", "Europe/Madrid"
     settings.PLATFORM_ISSUER_LEGAL_NAME, settings.PLATFORM_ISSUER_COUNTRY = "ERPLORA CLOUD SL", "ES"
     assert (platform.name, platform.country) == ("", "")
@@ -126,8 +127,8 @@ def test_erplora_s_own_hub_answers_erplora_s_business_from_its_issuer(settings, 
         "country": "ES",
         "country_name": "España",
         "timezone": "Europe/Madrid",
-        "language": "en",
-        "language_name": "Inglés",
+        "language": "es",
+        "language_name": "Español",
         "currency": "EUR",
         "currency_label": "EUR · Euro",
         "currency_decimals": 2,
@@ -150,6 +151,13 @@ def test_erplora_s_own_hub_follows_its_issuer_s_country_and_not_a_registry_row(s
         assert business(B, language="en") == first
     assert (first["name"], first["country"], first["country_name"]) == ("ERPlora Ltd", "GB", "United Kingdom")
     assert (first["currency"], first["currency_label"], first["currency_decimals"]) == ("GBP", "GBP · British Pound", 2)
+
+
+def test_erplora_s_own_hub_speaks_the_language_its_server_sets(settings, platform):
+    settings.LANGUAGE_CODE, settings.PLATFORM_HUB_LANGUAGE = "es", "en"
+    with use_hub(platform):
+        answer = business(B)
+    assert (answer["language"], answer["language_name"]) == ("en", "Inglés")
 
 
 def test_the_decimals_are_the_currency_s_own_never_a_fixed_two(hubs, settings):

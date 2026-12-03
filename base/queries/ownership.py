@@ -91,7 +91,7 @@ class Owned:
 
     def theirs(self, person: Me) -> QuerySet:
         """The rows that are ``person``'s, whatever the caller holds: what a model whose rows follow these reads them
-        by (an invoice is whoever's its sale is)."""
+        by (a rectifying invoice is whoever's its original is)."""
         return self.model.objects.filter(self.mine(person))
 
     def counted(self, ctx: OperationContext) -> QuerySet:

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-// The «+» between two blocks of the sheet: its menu offers only the free blocks (a titled text, the payment terms, the
-// footnote while the sheet has none, an annex); the rows of the table are added from the table itself.
+// The «+» between two blocks of the sheet: its menu offers only the free blocks (a titled text, the payment terms unless
+// the sheet's payment is its own, the footnote while the sheet has none, an annex); the rows of the table are added
+// from the table itself.
 import { HubIcon } from '@erplora/ui/shell';
 import { computed, shallowRef } from 'vue';
 
@@ -10,12 +11,17 @@ import './sheet-pieces.css';
 
 export type InsertKind = 'text' | 'payment' | 'footnote' | 'annex';
 
-const props = defineProps<{
-  /** Its hook, and its menu's: `<testid>-menu-<kind>`. */
-  testid: string;
-  /** The sheet has no footnote yet. */
-  footnote: boolean;
-}>();
+const props = withDefaults(
+  defineProps<{
+    /** Its hook, and its menu's: `<testid>-menu-<kind>`. */
+    testid: string;
+    /** The sheet has no footnote yet. */
+    footnote: boolean;
+    /** The payment terms are a block of this sheet (an invoice says its payment itself). */
+    payment?: boolean;
+  }>(),
+  { payment: true },
+);
 
 const emit = defineEmits<{ insert: [kind: InsertKind] }>();
 
@@ -26,7 +32,7 @@ const label = computed(() => t('invoice.sheet.blocks.add'));
 
 const options = computed<SheetMenuOption[]>(() => [
   { id: 'text', label: t('invoice.sheet.blocks.text'), icon: 'ion:document-outline' },
-  { id: 'payment', label: t('invoice.sheet.blocks.payment'), icon: 'ion:card-outline' },
+  ...(props.payment ? [{ id: 'payment', label: t('invoice.sheet.blocks.payment'), icon: 'ion:card-outline' }] : []),
   ...(props.footnote ? [{ id: 'footnote', label: t('invoice.sheet.blocks.footnote'), icon: 'ion:create-outline' }] : []),
   { id: 'annex', label: t('invoice.sheet.blocks.annex'), icon: 'ion:attach-outline' },
 ]);

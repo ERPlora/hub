@@ -4,8 +4,8 @@
 import { expect, test } from '@playwright/test';
 
 import { madridToday } from './assistant-setup';
-import { A, api, shown } from './helpers';
-import { cleanInvoices, flowShots, invoiceOf, issuedIds, openManualInvoice, readyToInvoice } from './invoice-helpers';
+import { A, api } from './helpers';
+import { cleanInvoices, flowShots, invoiceOf, issueSheet, openManualInvoice, readyToInvoice } from './invoice-helpers';
 import { stamp } from './sale-helpers';
 
 const RUN = stamp();
@@ -27,8 +27,8 @@ test.beforeAll(async ({ browser }) => {
 test.afterAll(() => cleanInvoices());
 
 test('INVOICE-F03 and F11: a series of last year is still offered once this year has opened another, and numbers this year', async ({ page }) => {
-  const dialog = await openManualInvoice(page);
-  await dialog.locator('[data-testid=invoice-create-series]').click();
+  const sheet = await openManualInvoice(page);
+  await sheet.locator('[data-testid=invoice-create-series]').click();
   const popover = page.locator('ion-popover.select-popover');
   const option = (label: string) => popover.locator('ion-radio').filter({ hasText: label });
   await expect(option(`${OPEN} — e2e this year (F2)`)).toHaveCount(1);
@@ -38,16 +38,9 @@ test('INVOICE-F03 and F11: a series of last year is still offered once this year
   });
   await option(`${LAST} — e2e last year (F2)`).click();
   await expect(popover).toHaveCount(0);
-  await dialog.locator('[data-testid=invoice-recipient-name] input').fill(CUSTOMER);
-  await dialog.locator('[data-testid=invoice-line-1-description] input').fill(`e2e Consulting ${RUN}`);
-  await dialog.locator('[data-testid=invoice-line-1-price] input').fill('50');
-  await dialog.locator('[data-testid=invoice-create-submit]').click();
-  await expect(dialog).toBeHidden();
-
-  await shown(page).locator('[data-testid=invoice-list-row]', { hasText: CUSTOMER }).click();
-  await page.waitForURL(/\/invoice\/invoices\/[0-9a-f-]+$/);
-  const id = page.url().split('/').at(-1)!;
-  issuedIds.add(id);
-  const invoice = await invoiceOf(page.context(), id);
+  await sheet.locator('[data-testid=invoice-recipient-name] input').fill(CUSTOMER);
+  await sheet.locator('[data-testid=sheet-row-1-description]').fill(`e2e Consulting ${RUN}`);
+  await sheet.locator('[data-testid=sheet-row-1-price]').fill('50');
+  const invoice = await invoiceOf(page.context(), await issueSheet(page));
   expect(invoice.number).toBe(`${LAST}-${YEAR}-000001`);
 });

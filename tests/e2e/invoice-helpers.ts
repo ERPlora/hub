@@ -45,37 +45,39 @@ export async function convertQuote(page: Page, taxId: string, fill: (window: Loc
   return id;
 }
 
-/** «New manual invoice», opened from the «+» of Invoices on a desktop-sized window (INVOICE-F03). */
+/** The sheet of a new manual invoice, opened from the «+» of Invoices on a desktop-sized window (INVOICE-F03, F38). */
 export async function openManualInvoice(page: Page): Promise<Locator> {
   await page.setViewportSize({ width: 1440, height: 900 });
   await login(page, A, '/invoice/invoices');
   await shown(page).locator('[data-testid=invoice-list-add]').click();
-  const dialog = openDialog(page, 'invoice-create');
-  await expect(dialog).toBeVisible();
-  return dialog;
+  await page.waitForURL(/\/invoice\/invoices\/new$/);
+  const sheet = shown(page);
+  await expect(sheet.locator('[data-testid=invoice-sheet-paper]')).toBeVisible();
+  return sheet;
 }
 
 /** Ids of the documents a spec issued (to clean up whatever their names say). */
 export const issuedIds = new Set<string>();
 
-/** In «New manual invoice», a company as the customer and one line of 100 at 21 %. */
-export async function fillCompanyInvoice(dialog: Locator, customer: string, concept: string): Promise<void> {
-  await dialog.locator('[data-testid=invoice-recipient-name] input').fill(customer);
-  await dialog.locator('[data-testid=invoice-recipient-tax-id] input').fill('B12345674');
-  await dialog.locator('[data-testid=invoice-recipient-address] input').fill('Calle Luna 3');
-  await dialog.locator('[data-testid=invoice-line-1-description] input').fill(concept);
-  await dialog.locator('[data-testid=invoice-line-1-price] input').fill('100');
-  await dialog.locator('[data-testid=invoice-line-1-tax-rate] input').fill('21');
+/** On the sheet of a manual invoice, a company as the customer and one item of 100 at 21 %. */
+export async function fillCompanyInvoice(sheet: Locator, customer: string, concept: string): Promise<void> {
+  await sheet.locator('[data-testid=invoice-recipient-name] input').fill(customer);
+  await sheet.locator('[data-testid=invoice-recipient-tax-id] input').fill('B12345674');
+  await sheet.locator('[data-testid=invoice-recipient-address] input').fill('Calle Luna 3');
+  await sheet.locator('[data-testid=sheet-row-1-description]').fill(concept);
+  await sheet.locator('[data-testid=sheet-row-1-price]').fill('100');
+  await sheet.locator('[data-testid=sheet-row-1-rate]').fill('21');
 }
 
-/** The invoice of `customer` the list shows, opened, and its id, kept for the cleanup. */
-export async function openListedInvoice(page: Page, customer: string): Promise<string> {
-  await shown(page).locator('[data-testid=invoice-list-row]', { hasText: customer }).click();
-  await page.waitForURL(/\/invoice\/invoices\/[0-9a-f-]+$/);
-  const id = page.url().split('/').at(-1)!;
+/** «Issue invoice» on the open sheet: the issued invoice's page opens, and its id comes back, kept for the cleanup. */
+export async function issueSheet(page: Page): Promise<string> {
+  await shown(page).locator('[data-testid=invoice-sheet-issue]').click();
+  await page.waitForURL(/\/invoice\/invoices\/[0-9a-f-]{36}$/);
+  const id = page.url().split('/').at(-1) ?? '';
   issuedIds.add(id);
   return id;
 }
+
 /** The issuer this run had to set up (it is removed after); `false` while it found one. */
 let setUpIssuer = false;
 /** Each series' counter before the spec (`id:current_number`), to give back the numbers it used. */

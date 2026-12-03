@@ -1,8 +1,9 @@
 // The free blocks of the sheet around its table (INVOICE-F36): «+» inserts a titled text, the payment terms (titled and
-// filled with the business's payment details), the footnote (always under the totals) or an annex where it stands;
-// «⋮» moves a block up or down (the table counts as one place, so a block goes above the table or under the totals),
-// duplicates it or removes it with a notice that puts it back; a drag by its handle or the keyboard moves it. What is
-// painted above the table and under the totals is split in two groups, the footnote among the second at its place.
+// filled with the business's payment details; not on an invoice, whose payment is its own), the footnote (always under
+// the totals) or an annex where it stands; «⋮» moves a block up or down (the table counts as one place, so a block goes
+// above the table or under the totals), duplicates it or removes it with a notice that puts it back; a drag by its
+// handle or the keyboard moves it. What is painted above the table and under the totals is split in two groups, the
+// footnote among the second at its place.
 import { toast } from '@erplora/ui/shell';
 import { computed, type Ref } from 'vue';
 
@@ -59,7 +60,7 @@ function dropped(list: readonly SheetBlock[], group: BlockGroup, drop: { from: n
   return group === 'before' ? [...ordered, ...list.slice(mark)] : [...list.slice(0, mark + 1), ...ordered];
 }
 
-export function useSheetBlocks(state: SheetState, options: { t: Say; payment: () => string }) {
+export function useSheetBlocks(state: SheetState, options: { t: Say; payment?: () => string }) {
   const { blocks } = state;
   const { t } = options;
   const indexOf = (uid: number) => blocks.value.findIndex((block) => block.uid === uid);
@@ -74,7 +75,7 @@ export function useSheetBlocks(state: SheetState, options: { t: Say; payment: ()
       state.noteShown.value = true;
       return;
     }
-    const block = kind === 'payment' ? { kind: 'text' as const, title: t('invoice.sheet.blocks.paymentTitle'), body: options.payment() } : { kind };
+    const block = kind === 'payment' ? { kind: 'text' as const, title: t('invoice.sheet.blocks.paymentTitle'), body: options.payment?.() ?? '' } : { kind };
     blocks.value = insertBlock(blocks.value, at, newBlock(blocks.value, block));
   }
 
@@ -112,5 +113,8 @@ export function useSheetBlocks(state: SheetState, options: { t: Say; payment: ()
     say: t,
   });
 
-  return { before, after, mark, count, nameOf, insert, act, update, removeFootnote, drop, keyboard };
+  /** «+» offers the payment terms. */
+  const offersPayment = !!options.payment;
+
+  return { before, after, mark, count, offersPayment, nameOf, insert, act, update, removeFootnote, drop, keyboard };
 }

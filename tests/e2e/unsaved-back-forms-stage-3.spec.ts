@@ -1,12 +1,12 @@
 // flow: BASE-F05 and one create form per app of hub#1032 (hub#1020's third and last stage; the walks are
 // `expectBackAsksOnDirtyForm` and, for its own ways out, `expectWaysOutAskOnDirtyForm`, hub#1156). The other windows of
-// the stage are covered by their component tests.
+// the stage are covered by their component tests; a manual invoice is no longer a window but a sheet, whose Back is
+// walked by invoice-manual.spec.ts.
 import { test } from '@playwright/test';
 
 import { expectBackAsksOnDirtyForm, expectWaysOutAskOnDirtyForm, type UnsavedFormCase } from './unsaved-back-helpers';
 
 const CASES: UnsavedFormCase[] = [
-  { app: 'invoice', flow: 'INVOICE-F03', route: '/invoice/invoices', add: 'invoice-list-add', form: 'invoice-create', field: 'invoice-create-notes' },
   { app: 'printing', flow: 'PRINTING-F03', route: '/printing/printers', add: 'printing-printers-add', form: 'printing-printer', field: 'printing-printer-name' },
   { app: 'schedule', flow: 'SCHEDULE-F04', route: '/schedule/special-days', add: 'schedule-special-days-add', form: 'schedule-special-day-form', field: 'schedule-special-day-form-name' },
   { app: 'task', flow: 'TASK-F01', route: '/task/tasks', add: 'task-tasks-add', form: 'task-form', field: 'task-form-title' },

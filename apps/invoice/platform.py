@@ -25,6 +25,7 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.invoice import fiscal
 from apps.tax.queries.calculation import round_half_up
+from base.business import money_text
 
 KINDS = ("invoice", "credit_note")
 #: A rectifying invoice by differences (``Invoice.RectificationKind.DIFFERENCES``): the credit note's negative amounts.
@@ -47,6 +48,8 @@ NAME_MAX_LENGTH = 120
 TAX_ID_MAX_LENGTH = 20
 DESCRIPTION_MAX_LENGTH = 500
 _SEQUENCE = re.compile(r"(\d+)$")
+#: Stripe writes the price inside a line's text in English whatever the payer's language: «(a €4,199.90/año)».
+_STRIPE_PRICE = re.compile(r"€(\d{1,3}(?:,\d{3})*)\.(\d{2})")
 _TWO_PLACES = Decimal("0.01")
 _HUNDRED = Decimal(100)
 
@@ -183,6 +186,14 @@ def _line(item: dict, treatment: str) -> tuple[fiscal.FiscalKey, dict]:
         "tax_amount": quota,
         "total_amount": base + quota,
     }
+
+
+def printed_line_text(description: str, language: str) -> str:
+    """A line's text as its document prints it in ``language``: Stripe's price written as every other amount of the
+    document. The line keeps Stripe's text, which is what its VeriFactu record declares."""
+    return _STRIPE_PRICE.sub(
+        lambda price: money_text(int(price[1].replace(",", "") + price[2]), "EUR", language=language), description
+    )
 
 
 def _notes(body: dict) -> str:

@@ -1,5 +1,5 @@
 // The IRPF withholding of a manual invoice in Chrome (apps/invoice/WORKBOOK.md): INVOICE-F03, 100 € + 21 % with 15 %
-// withheld; INVOICE-F17 and F18, its page and its A4 say the total, what is withheld and what is left to collect;
+// withheld, its sheet saying what is left to collect while it is written; INVOICE-F17 and F18, its page and its A4 say the total, what is withheld and what is left to collect;
 // INVOICE-F08, its rectifying invoice gives it back; INVOICE-F24, the Excel says so too; a ticket is not asked for it.
 // What it creates is deleted.
 import { readFileSync } from 'node:fs';
@@ -8,7 +8,7 @@ import { expect, type Page, test } from '@playwright/test';
 import readXlsxFile from 'read-excel-file/node';
 
 import { A, api, shown } from './helpers';
-import { cleanInvoices, fillCompanyInvoice, flowShots, invoiceOf, issuedIds, openDialog, openListedInvoice, openManualInvoice, readyToInvoice } from './invoice-helpers';
+import { cleanInvoices, fillCompanyInvoice, flowShots, invoiceOf, issuedIds, issueSheet, openManualInvoice, readyToInvoice } from './invoice-helpers';
 import { stamp } from './sale-helpers';
 import { choose } from './task-helpers';
 
@@ -26,23 +26,21 @@ async function totals(page: Page): Promise<string[]> {
 }
 
 test('INVOICE-F03, F17, F18, F08 and F24: an invoice with 15 % withheld says what is left to collect', async ({ page }) => {
-  const dialog = await openManualInvoice(page);
-  const series = dialog.locator('[data-testid=invoice-create-series]');
+  const sheet = await openManualInvoice(page);
+  const series = sheet.locator('[data-testid=invoice-create-series]');
   await choose(page, series, 'TICKET — .*');
-  await expect(dialog.locator('[data-testid=invoice-create-withholding]')).toHaveCount(0);
+  await expect(sheet.locator('[data-testid=invoice-create-withholding]')).toHaveCount(0);
   await choose(page, series, 'FACT — .*');
-  await fillCompanyInvoice(dialog, CUSTOMER, `e2e Consulting ${RUN}`);
-  await choose(page, dialog.locator('[data-testid=invoice-create-withholding]'), '15%');
+  await fillCompanyInvoice(sheet, CUSTOMER, `e2e Consulting ${RUN}`);
+  await choose(page, sheet.locator('[data-testid=invoice-create-withholding]'), '15%');
+  await expect(sheet.locator('[data-testid=sheet-totals-withholding]')).toContainText('-€15.00');
+  await expect(sheet.locator('[data-testid=sheet-totals-payable]')).toContainText('€106.00');
   await flowShots(page, 'INVOICE-F03-withholding', async (p) => {
-    await openDialog(p, 'invoice-create').locator('[data-testid=invoice-create-withholding]').scrollIntoViewIfNeeded();
-    await expect(openDialog(p, 'invoice-create').locator('[data-testid=invoice-create-withholding]')).toBeVisible();
+    await shown(p).locator('[data-testid=invoice-create-withholding]').scrollIntoViewIfNeeded();
+    await expect(shown(p).locator('[data-testid=invoice-create-withholding]')).toBeVisible();
   });
-  await dialog.locator('[data-testid=invoice-create-submit]').click();
-  await expect(dialog).toBeHidden();
+  const id = await issueSheet(page);
 
-  // The list shows the invoice's total, as ever.
-  await expect(shown(page).locator('[data-testid=invoice-list-row]', { hasText: CUSTOMER })).toContainText('€121.00');
-  const id = await openListedInvoice(page, CUSTOMER);
   await expect(shown(page).locator('[data-testid=invoice-detail-payable]')).toBeVisible();
   expect(await totals(page)).toEqual(['Total: €121.00', 'IRPF withholding 15%: -€15.00', 'Amount due: €106.00']);
   await flowShots(page, 'INVOICE-F17-withholding', async (p) => {
@@ -68,6 +66,8 @@ test('INVOICE-F03, F17, F18, F08 and F24: an invoice with 15 % withheld says wha
   await page.goto(`${A}/invoice/invoices`);
   await shown(page).locator('[data-testid=invoice-list-search] input').fill(CUSTOMER);
   await expect(shown(page).locator('[data-testid=invoice-list-row]')).toHaveCount(1);
+  // The list shows the invoice's total, as ever.
+  await expect(shown(page).locator('[data-testid=invoice-list-row]', { hasText: CUSTOMER })).toContainText('€121.00');
   const download = page.waitForEvent('download');
   await shown(page).locator('[data-testid=invoice-export]').click();
   const [{ data }] = await readXlsxFile(readFileSync((await (await download).path()) as string));

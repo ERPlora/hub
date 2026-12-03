@@ -20,7 +20,6 @@ import {
 } from '../__tests__/mount-invoice';
 import { expectAnAdministratorToSetUpTheIssuer, expectIssuerSaidNoMore, expectIssuerToSetUp } from '../__tests__/issuer-notice';
 import { itReadsAmountFiltersAsTheHub } from '../../../../base/frontend/__tests__/amount-filter';
-import InvoiceCreateModal from '../components/InvoiceCreateModal.vue';
 import RectifyModal from '../components/RectifyModal.vue';
 import { plain } from '../lib/format';
 import type { InvoiceRowOut } from '../operations/invoices';
@@ -270,13 +269,12 @@ describe('InvoicesPage: opening and acting on a row', () => {
     expect([modal.props('open'), modal.props('invoice')]).toEqual([true, PAGE.rows[0]]);
   });
 
-  it('«+» opens «New manual invoice»', async () => {
+  it('«+» opens the sheet of a new invoice', async () => {
     const s = await setup();
     await s.show(PAGE);
-    expect(s.wrapper.findComponent(InvoiceCreateModal).props('open')).toBe(false);
     await s.find('invoice-list-add').trigger('click');
     await flush();
-    expect(s.wrapper.findComponent(InvoiceCreateModal).props('open')).toBe(true);
+    expect(s.router.currentRoute.value.fullPath).toBe('/invoice/invoices/new');
   });
 });
 
@@ -301,7 +299,6 @@ describe('InvoicesPage: who may do what', () => {
     await s.show(PAGE);
     expect(s.prop('addable')).toBe(false);
     expect(s.prop<Array<{ id: string }>>('actions').map((a) => a.id)).toEqual(['view']);
-    expect(s.wrapper.findComponent(InvoiceCreateModal).exists()).toBe(false);
   });
 });
 

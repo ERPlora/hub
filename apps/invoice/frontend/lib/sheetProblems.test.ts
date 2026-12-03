@@ -1,0 +1,49 @@
+import { describe, expect, it } from 'vitest';
+
+import { say } from '../__tests__/sheet';
+import type { DraftLine } from '../components/lines';
+import { placed, rowsProblems } from './sheetProblems';
+import type { SheetBlock } from './sheetBlocks';
+
+const item = (uid: number, fields: Partial<DraftLine> = {}): DraftLine => ({ uid, kind: 'item', description: 'Course', quantity: '1', price: '10', taxRate: '21', ...fields });
+const MARK: SheetBlock = { uid: 1, kind: 'lines' };
+
+describe('rowsProblems', () => {
+  it('says nothing of a table with its items complete', () => {
+    expect(rowsProblems({ lines: [item(1)], blocks: [MARK] }, say)).toEqual({});
+  });
+
+  it('says each row still to complete under itself, by its kind', () => {
+    const lines: DraftLine[] = [
+      item(1, { price: '' }),
+      item(2, { quantity: '0' }),
+      { uid: 3, kind: 'section', description: ' ', quantity: '', price: '', taxRate: '' },
+      { uid: 4, kind: 'note', description: '', quantity: '', price: '', taxRate: '' },
+      item(5),
+    ];
+    expect(rowsProblems({ lines, blocks: [MARK] }, say)).toEqual({
+      'row-1': 'invoice.sheet.problems.item',
+      'row-2': 'invoice.sheet.problems.item',
+      'row-3': 'invoice.sheet.problems.section',
+      'row-4': 'invoice.sheet.problems.note',
+    });
+  });
+
+  it('says a free block without text under itself, and a table without any item under the table', () => {
+    const blocks: SheetBlock[] = [MARK, { uid: 2, kind: 'text', title: 'Scope', body: '' }];
+    const lines: DraftLine[] = [{ uid: 1, kind: 'note', description: 'Thanks', quantity: '', price: '', taxRate: '' }];
+    expect(rowsProblems({ lines, blocks }, say)).toEqual({ 'block-2': 'invoice.sheet.problems.block', lines: 'invoice.sheet.problems.noItem' });
+  });
+});
+
+describe('placed', () => {
+  const sheet = { lines: [{ uid: 7 }, { uid: 9 }], blocks: [{ uid: 1 }, { uid: 3 }] };
+
+  it('puts a refused row or block under it by its place in the body, and any other field under its own name', () => {
+    expect(placed({ 'lines.1.tax_rate': 'Enter a number.', 'blocks.1.body': 'Too long.', customer_tax_id: 'Not valid.' }, sheet)).toEqual({
+      'row-9': 'Enter a number.',
+      'block-3': 'Too long.',
+      customer_tax_id: 'Not valid.',
+    });
+  });
+});

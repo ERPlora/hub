@@ -1,5 +1,5 @@
 """Rectifying (INVOICE-F07–F10): a rectification by differences of what is left of a document, asked by hand or by a
-sale's refund or void.
+sale's refund or void, which Sales gives by name.
 """
 
 import datetime as dt
@@ -19,16 +19,13 @@ from apps.invoice.queries.rows import document_of_sale, find_invoice, remaining_
 from apps.invoice.queries.series import RECTIFYING
 from apps.invoice.schemas.invoices import IssueOut
 from apps.invoice.schemas.rectifying import FromRefundIn, FromVoidIn, RectifyIn
-from apps.invoice.services.from_sale import _sale_key, _tell_sales
+from apps.invoice.services.from_sale import SALE_INVOICE_SOURCE, _ask_sales, _sale_key, _tell_sales
 from apps.invoice.services.issuer import _issuer_of
-from apps.invoice.services.issuing import VERBATIM, _issue, _settle_rectified
+from apps.invoice.services.issuing import VERBATIM, _issue, _origin_of, _settle_rectified
 from apps.invoice.services.numbering import series_of_year
 from apps.invoice.services.recipient import _recipient_of
 from apps.invoice.services.writes import _now, _result, _today
 from apps.invoice.withholding import columns
-from apps.sale.models.refunds import Refund
-from apps.sale.models.sales import Sale
-from apps.sale.queries.sales import find_sale
 from apps.tax.models import TaxRule
 from apps.tax.queries.calculation import round_half_up
 from base.business import business_zone
@@ -41,6 +38,16 @@ SALE_NOT_INVOICED = _(
 SALE_NOT_VOIDED = _("The sale %(number)s is not voided.")
 
 
+#: Sales' operation that gives the refund a rectifying invoice is issued from, with what comes back, and keeps its
+#: sale locked until the issue ends. It is asked before anything else, as the refund locks the sale first; its
+#: permission is the platform's.
+SALE_REFUND_SOURCE = "sale.refund.invoice_source"
+
+
+#: How Sales says a sale is voided.
+VOIDED = "voided"
+
+
 def _rectify(  # noqa: PLR0913
     ctx: OperationContext,
     original: Invoice,
@@ -51,7 +58,7 @@ def _rectify(  # noqa: PLR0913
     source_type: str,
     operation_date: dt.date,
     line_description: str,
-    source_refund: Refund | None = None,
+    source_refund_id=None,
     returned: dict[fiscal.FiscalKey, tuple[int, str]] | None = None,
 ) -> Invoice:
     """Issues the rectification by differences of ``amount`` cents of what is left of ``original``: the
@@ -75,13 +82,14 @@ def _rectify(  # noqa: PLR0913
         issuer=_issuer_of(original),
         operation_date=operation_date,
         source_type=source_type,
-        source_sale=original.source_sale,
-        source_refund=source_refund,
+        source_sale_id=original.source_sale_id,
+        source_refund_id=source_refund_id,
         rectifies=original,
         rectification_kind=Invoice.RectificationKind.DIFFERENCES,
         **columns(sum(item["base"] for item in entries), original.withholding_rate),
         description=reason[:500],
         currency=original.currency,
+        **_origin_of(original),
     )
     _settle_rectified(ctx, original, rectification)
     return rectification
@@ -135,12 +143,12 @@ def rectify(ctx: OperationContext, data: RectifyIn) -> dict:
     return _result(ctx, rectification, issued=True)
 
 
-def _sale_document(sale: Sale) -> Invoice:
-    """The document in force of ``sale``, locked; a 409 to retry while it has none (INVOICE-F06)."""
-    document = document_of_sale(sale.id)
+def _sale_document(sale_id, number: str) -> Invoice:
+    """The document in force of the sale, locked; a 409 to retry while it has none (INVOICE-F06)."""
+    document = document_of_sale(sale_id)
     if document is None:
         raise Conflict(
-            str(SALE_NOT_INVOICED) % {"number": sale.number},
+            str(SALE_NOT_INVOICED) % {"number": number},
             code="invoice.sale_not_invoiced",
         )
     return Invoice.objects.select_for_update().get(pk=document.pk)
@@ -151,23 +159,26 @@ def _quantity_text(quantity: Decimal) -> str:
     return f"{quantity.normalize():f}"
 
 
-def _refund_concept(refund: Refund) -> str:
+def _refund_source(ctx: OperationContext, refund_id):
+    """The refund as Sales gives it to issue its rectifying invoice, its sale held until this issue ends."""
+    try:
+        return _ask_sales(ctx, SALE_REFUND_SOURCE, {"refund_id": refund_id})
+    except NotFound as missing:
+        if missing.code != "sale.refund_not_found":
+            raise
+        raise NotFound(str(REFUND_NOT_FOUND), code="invoice.refund_not_found") from None
+
+
+def _refund_concept(refund) -> str:
     """What came back: «2 × Shampoo, 1 × Wax», or the reason of a refund of money only."""
-    returned = [
-        f"{_quantity_text(item.quantity)} × {item.sale_line.name}"
-        for item in refund.lines.select_related("sale_line").order_by(
-            "sale_line__position", "id"
-        )
-    ]
+    returned = [f"{_quantity_text(item.quantity)} × {item.sale_line.name}" for item in refund.lines]
     return ", ".join(returned) or refund.reason
 
 
-def _returned_by_key(refund: Refund) -> dict[fiscal.FiscalKey, tuple[int, str]] | None:
+def _returned_by_key(refund) -> dict[fiscal.FiscalKey, tuple[int, str]] | None:
     """The articles a refund brings back, per fiscal key: what they were charged (their share of their
     line) and their text («2 × Shampoo»); ``None`` for a refund of money only."""
-    items = list(
-        refund.lines.select_related("sale_line").order_by("sale_line__position", "id")
-    )
+    items = refund.lines
     if not items:
         return None
     rules = TaxRule.objects.in_bulk(
@@ -212,22 +223,14 @@ def _returned_by_key(refund: Refund) -> dict[fiscal.FiscalKey, tuple[int, str]] 
     },
 )
 def rectify_from_refund(ctx: OperationContext, data: FromRefundIn) -> dict:
-    refund = Refund.objects.filter(pk=data.refund_id).first()
-    if refund is None:
-        raise NotFound(str(REFUND_NOT_FOUND), code="invoice.refund_not_found")
-    sale = find_sale(refund.sale_id, None, lock=True)
-    existing = Invoice.objects.filter(source_refund=refund).first()
+    refund = _refund_source(ctx, data.refund_id)
+    existing = Invoice.objects.filter(source_refund=refund.id).first()
     if existing is not None:
         _tell_sales(ctx, existing, refund.invoice_status)
         return _result(ctx, existing, issued=False, already=True)
-    original = _sale_document(sale)
+    original = _sale_document(refund.sale_id, refund.sale_number)
     left_over = remaining_of(original)
-    returned_until_now = sum(
-        item.total
-        for item in sale.refunds.all()
-        if (item.created_at, item.id.int) <= (refund.created_at, refund.id.int)
-    )
-    closes = returned_until_now >= sale.total
+    closes = refund.returned_until_now >= refund.sale_total
     amount = left_over if closes else min(refund.total, left_over)
     if amount <= 0:
         return _result(ctx, None, issued=False)
@@ -240,7 +243,7 @@ def rectify_from_refund(ctx: OperationContext, data: FromRefundIn) -> dict:
         source_type=Invoice.Source.REFUND,
         operation_date=timezone.localdate(refund.created_at, business_zone()),
         line_description=_refund_concept(refund),
-        source_refund=refund,
+        source_refund_id=refund.id,
         returned=None if closes else _returned_by_key(refund),
     )
     _tell_sales(ctx, rectification, refund.invoice_status)
@@ -271,19 +274,19 @@ def rectify_from_refund(ctx: OperationContext, data: FromRefundIn) -> dict:
     },
 )
 def rectify_from_void(ctx: OperationContext, data: FromVoidIn) -> dict:
-    sale = find_sale(data.sale_id, None, lock=True)
-    if sale.status != Sale.Status.VOIDED:
+    sale = _ask_sales(ctx, SALE_INVOICE_SOURCE, {"sale_id": data.sale_id})
+    if sale.status != VOIDED:
         raise Conflict(
             str(SALE_NOT_VOIDED) % {"number": sale.number},
             code="invoice.sale_not_voided",
         )
     existing = Invoice.objects.filter(
-        source_sale=sale, source_type=Invoice.Source.VOID
+        source_sale=sale.id, source_type=Invoice.Source.VOID
     ).first()
     if existing is not None:
         _tell_sales(ctx, existing, sale.void_invoice_status)
         return _result(ctx, existing, issued=False, already=True)
-    original = _sale_document(sale)
+    original = _sale_document(sale.id, sale.number)
     left_over = remaining_of(original)
     if left_over <= 0:
         return _result(ctx, None, issued=False)

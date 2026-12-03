@@ -6,9 +6,9 @@ import { overlayStub } from '../__tests__/sheet';
 import BlockInserter from './BlockInserter.vue';
 
 
-async function setup(footnote: boolean) {
+async function setup(footnote: boolean, payment = true) {
   const inserted: string[] = [];
-  const Host = defineComponent(() => () => h(BlockInserter, { testid: 'insert-2', footnote, onInsert: (kind: string) => inserted.push(kind) }));
+  const Host = defineComponent(() => () => h(BlockInserter, { testid: 'insert-2', footnote, payment, onInsert: (kind: string) => inserted.push(kind) }));
   const m = await mountInvoice(Host, { stubs: { IonPopover: overlayStub('IonPopover') } });
   return { ...m, inserted };
 }
@@ -37,5 +37,12 @@ describe('BlockInserter', () => {
     await click(s.find('insert-2').element);
     await flush();
     expect(s.find('insert-2-menu-footnote').exists()).toBe(false);
+  });
+
+  it('leaves out the payment terms on a sheet whose payment is its own (an invoice)', async () => {
+    const s = await setup(true, false);
+    await click(s.find('insert-2').element);
+    await flush();
+    expect(['text', 'payment', 'footnote', 'annex'].map((kind) => s.find(`insert-2-menu-${kind}`).exists())).toEqual([true, false, true, true]);
   });
 });

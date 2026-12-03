@@ -9,7 +9,15 @@ import type { Component } from 'vue';
 
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
 import { business } from '../../../../base/frontend/__tests__/business';
-import { BYE, errorFrame, flush, mountInShell, type MountOptions, page } from '../../../../base/frontend/__tests__/mount-in-shell';
+import {
+  BYE,
+  type BusinessMountOptions,
+  errorFrame,
+  flush,
+  mountInShell,
+  type MountOptions,
+  page,
+} from '../../../../base/frontend/__tests__/mount-in-shell';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
 import type { TableCodeOut, WaitingOrderOut } from '../operations';
@@ -53,6 +61,9 @@ export function waitingRow(overrides: Partial<WaitingOrderOut> = {}): WaitingOrd
     customer_name: null,
     customer_phone: null,
     pickup_at: null,
+    address: null,
+    postal_code: null,
+    delivery_fee: null,
     lines: [
       { name: 'Croquettes', quantity: 2, picks: ['Aioli'], notes: 'No salt' },
       { name: 'Menu of the day', quantity: 1, picks: ['Lentils', '2× Hake'], notes: '' },
@@ -78,7 +89,7 @@ export function codeRow(overrides: Partial<TableCodeOut> = {}): TableCodeOut {
   };
 }
 
-export async function mountOnlineOrder(component: Component, options: MountOptions = {}) {
+export async function mountOnlineOrder(component: Component, options: BusinessMountOptions = {}) {
   return mountInShell(component, options, {
     path: '/online_order/qr-codes',
     session: OWNER,

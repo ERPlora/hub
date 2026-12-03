@@ -17,6 +17,8 @@ PLATFORM_ISSUER_POSTAL_CODE = config("PLATFORM_ISSUER_POSTAL_CODE", default="288
 PLATFORM_ISSUER_CITY = config("PLATFORM_ISSUER_CITY", default="Coslada")
 PLATFORM_ISSUER_PROVINCE = config("PLATFORM_ISSUER_PROVINCE", default="Madrid")
 PLATFORM_ISSUER_COUNTRY = config("PLATFORM_ISSUER_COUNTRY", default="ES")
+# Its business's language (Settings › Business), set on its row by `manage.py create_platform_hub`.
+PLATFORM_HUB_LANGUAGE = config("PLATFORM_HUB_LANGUAGE", default="es")
 # The hub base.scheduler.run_due runs the apps' scheduled tasks on when it is given no scope; the worker
 # itself loops over the hubs whose hub_due has come.
 WORKER_SCOPE_SLUG = config("WORKER_SCOPE_SLUG", default=PLATFORM_HUB_SLUG)

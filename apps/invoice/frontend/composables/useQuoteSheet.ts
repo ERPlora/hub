@@ -3,16 +3,15 @@
 // later never overwrites what was typed. Its figures are the sheet's own, computed while typing.
 import { useLive, useLiveClient } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
-import { computed, shallowRef, watch } from 'vue';
+import { computed, watch } from 'vue';
 
 import { snapshotOf } from '../../../customer/frontend/components/CustomerSearch.vue';
 import { todayIn, useBusinessZone } from '../../../../base/frontend/lib/zone';
-import { rateHeader } from '../lib/invoice';
-import { sheetFigures } from '../lib/sheetFigures';
 import type { QuoteOut } from '../operations/quotes';
 import { useQuoteDraft } from './useQuoteDraft';
 import { useQuoteSheetActions } from './useQuoteSheetActions';
 import { useSheetBlocks } from './useSheetBlocks';
+import { useSheetPaper } from './useSheetPaper';
 import { useLocale, useT } from './useT';
 
 const WRITABLE = new Set(['draft', 'pending']);
@@ -26,10 +25,8 @@ export function useQuoteSheet(id: () => string | undefined) {
   const canAdd = computed(() => session.can('invoice.add_quote'));
   const live = id() ? useLive('invoice.quote.get', () => ({ quote_id: id() as string })) : null;
   const quote = computed<QuoteOut | null>(() => live?.data.value ?? null);
-  const issuer = session.can('invoice.view_invoice') ? useLive('invoice.issuer.get', () => ({})).data : shallowRef(undefined);
-  const business = useLive('base.business.get', () => ({})).data;
-
   const draft = useQuoteDraft();
+  const { issuer, brand, figures, rateLabel } = useSheetPaper(draft.lines);
   const actions = useQuoteSheetActions(draft, quote);
   const payment = () => {
     const details = issuer.value;
@@ -41,10 +38,7 @@ export function useQuoteSheet(id: () => string | undefined) {
 
   const ready = computed(() => !id() || !!quote.value);
   const editable = computed(() => canAdd.value && (!quote.value || WRITABLE.has(quote.value.status)));
-  const figures = computed(() => sheetFigures(draft.lines.lines.value, draft.lines.money.value));
-  const rateLabel = computed(() => rateHeader(draft.lines.tax.value ? [draft.lines.tax.value] : [], t));
   const today = computed(() => todayIn(zone.value));
-  const brand = computed(() => issuer.value?.legal_name || business.value?.name || '');
 
   /** The tax ID and the address of the card the quote is linked to, read once it opens. */
   async function readCard(doc: QuoteOut): Promise<void> {

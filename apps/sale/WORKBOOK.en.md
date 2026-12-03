@@ -1722,7 +1722,7 @@ The sales, the figures, the checks, the charge preview, the payment methods, the
 the quick notes and what is refundable can be followed live.
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:d41db01d15e0 -->
+<!-- from WORKBOOK.md sha256:e4415ab53f59 -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
@@ -1730,7 +1730,8 @@ the quick notes and what is refundable can be followed live.
 | The same charge, with a discount above the maximum | uncapped discount | F14 | `sale.sale.complete_over_limit` |
 | Voids a charged sale with a reason (and gives back its voucher sessions); with its corrective invoice in the same void (and its ticket first, if it was pending) | void | F30, F32 | `sale.sale.void` |
 | Issues now a sale's fiscal documents that are waiting ("Issue now"): its ticket or invoice and the corrective invoices of its void and its refunds | charge (and Invoicing's permission for each document) | F29 | `sale.sale.issue_documents` |
-| Gives Invoicing, when it issues the ticket or the invoice of a sale, the sale as it was charged and what each line was worth at its own price before any discount (a comp or a line paid with a voucher, nothing). It changes nothing, but keeps the sale locked until the issue ends, as its void and its refund lock it | only the system | INVOICE-F01, INVOICE-F02, INVOICE-F06 | `sale.sale.invoice_source` |
+| Gives Invoicing, when it issues the ticket or the invoice of a sale or the corrective invoice of its void, the sale as it was charged (and, if it is voided, when and why) and what each line was worth at its own price before any discount (a comp or a line paid with a voucher, nothing). It changes nothing, but keeps the sale locked until the issue ends, as its void and its refund lock it | only the system | INVOICE-F01, INVOICE-F02, INVOICE-F06, INVOICE-F07 | `sale.sale.invoice_source` |
+| Gives Invoicing, when it issues the corrective invoice of a refund, the refund with what goes back (each line of the sale as it was charged) and what the sale had given back up to it. It changes nothing, but keeps the sale locked until the issue ends, as the refund itself locks it | only the system | INVOICE-F06, INVOICE-F09, INVOICE-F10 | `sale.refund.invoice_source` |
 | Prints a sale's ticket or invoice again, marked "DUPLICATE", on the receipt printer; if none takes it (or its fiscal document is pending, or its QR cannot be read), it fails and says why, and the screen prints it on the device | see sales | F29 | `sale.sale.print` |
 | Refunds money from a sale per payment, and the lines that go back (the ones paid with a voucher give back their session); with its corrective invoice in the same refund | refund | F31, F32 | `sale.sale.refund` |
 | Opens a check, with or without lines (articles, services —at their booked price or at the professional's— or open price) and with its origin (the POS, or an online order that opens it); that of an appointment that already has an open one returns that one (`already`) | build the check | F01, F17, F19, F26, F38 | `sale.order.open` |
@@ -1838,14 +1839,14 @@ the quick notes and what is refundable can be followed live.
 | VeriFactu | Whether tickets and invoices can be issued now, and if not, why | F07 | `verifactu.config.get` |
 
 ### Who uses it
-<!-- from WORKBOOK.md sha256:99d5b71d3997 -->
+<!-- from WORKBOOK.md sha256:068766a98dcb -->
 
 | App | What for | Service |
 |---|---|---|
 | Inventory | Lowers the stock when a sale is charged, puts it back when it is voided and puts back what goes back in a refund | `sale.sale.completed`, `sale.sale.voided`, `sale.sale.refunded` |
 | Customers | Adds the purchase to the record, takes it off when it is voided and takes off what was refunded | `sale.sale.completed`, `sale.sale.voided`, `sale.sale.refunded` |
 | Services | Does not react to notices: Sales calls its session operations when building, charging, voiding and refunding; Services tells it which line paid for a voucher and who did a session spent outside the checkout, through its internal operations | `service.session.*`, `sale.sale.voucher_sold`, `.voucher_unsold`, `sale.voucher_session.record` |
-| Invoicing | Sales asks it for the document in the same charge, void or refund; its reactions to the notices issue it if it could not then (INVOICE-F06); to issue that of a sale it asks Sales for the sale with its lines, and otherwise it reads the sale, its lines and its refunds (it requires it); its public page asks it for the sale of a ticket's code (INVOICE-F04); to give the invoice of a sale it asks it for the sale as whoever asks sees it (INVOICE-F20), and for a refund by its id to name it (INVOICE-F09, INVOICE-F10) | `sale.sale.completed`, `sale.sale.voided`, `sale.sale.refunded`, `sale.receipt_code.resolve`, `sale.sale.invoice_source`, `sale.sale.get`, `sale.refund.get` |
+| Invoicing | Sales asks it for the document in the same charge, void or refund; its reactions to the notices issue it if it could not then (INVOICE-F06); to issue that of a sale or the corrective invoice of its void it asks Sales for the sale with its lines, and for that of a refund, for the refund with what goes back (it requires it); its public page asks it for the sale of a ticket's code (INVOICE-F04); to give the invoice of a sale it asks it for the sale as whoever asks sees it (INVOICE-F20), and for a refund by its id to name it (INVOICE-F09, INVOICE-F10) | `sale.sale.completed`, `sale.sale.voided`, `sale.sale.refunded`, `sale.receipt_code.resolve`, `sale.sale.invoice_source`, `sale.refund.invoice_source`, `sale.sale.get`, `sale.refund.get` |
 | Cash register | Does not react to notices: it reads the sales, voids and refunds of each shift (it requires it); Sales asks it whether the cash register is open | `Sale`, `Refund`, `sale.order.list` |
 | Appointments | Marks a sale's appointment as charged and undoes it when it is voided; opens an appointment's check (`sale.order.open`) and takes it to the POS through its address | `sale.sale.created_from_appointment`, `sale.sale.voided` |
 | Tables | Opens, retitles, splits and merges its tables' checks and voids the empty one of a table being closed, through Sales' operations with the session of whoever is on the floor; reads each check's state | `sale.order.open`, `.set_label`, `.split`, `.merge`, `.void` |

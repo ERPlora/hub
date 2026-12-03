@@ -1,16 +1,21 @@
-"""What Invoicing reads of a sale to issue its document (INVOICE-F01, F02, F06), asked by name: the sale as it was
-charged and what each line was worth at its own price before any discount."""
+"""What Invoicing reads of a sale to issue its document (INVOICE-F01, F02, F06, F07), asked by name: the sale as it
+was charged and what each line was worth at its own price before any discount; and of a refund to issue its rectifying
+invoice (INVOICE-F09): the refund, what comes back and what its sale gave back until then."""
 
 from fractions import Fraction
 
 from live.context import OperationContext
+from live.errors import NotFound
 from live.operations import INTERNAL, operation
 
 from apps.sale import pricing
 from apps.sale.models.orders import OrderLine
+from apps.sale.models.refunds import Refund
 from apps.sale.models.sales import SaleLine
+from apps.sale.queries.records import REFUND_NOT_FOUND
 from apps.sale.queries.sales import find_sale
-from apps.sale.schemas.invoice_source import InvoiceSourceOut
+from apps.sale.schemas.invoice_source import InvoiceSourceOut, RefundInvoiceSourceOut
+from apps.sale.schemas.refunds import RefundRefIn
 from apps.sale.schemas.sales import SaleRefIn
 
 
@@ -31,21 +36,27 @@ def _undiscounted(line: SaleLine, order_line: OrderLine | None) -> int:
     return pricing.line_amount(line.unit_price, ratio)
 
 
-def _line(line: SaleLine, order_line: OrderLine | None) -> dict:
+def _charged(line: SaleLine) -> dict:
     return {
         "id": line.id,
         "name": line.name,
         "quantity": line.quantity,
-        "net_amount": line.net_amount,
-        "tax_amount": line.tax_amount,
         "line_total": line.line_total,
-        "undiscounted": _undiscounted(line, order_line),
         "tax_category_key": line.tax_category_key,
         "tax_rate": line.tax_rate,
         "tax_country_code": line.tax_country_code,
         "tax_region_code": line.tax_region_code,
         "tax_rule_id": line.tax_rule_id,
         "tax_components": line.tax_components,
+    }
+
+
+def _line(line: SaleLine, order_line: OrderLine | None) -> dict:
+    return {
+        **_charged(line),
+        "net_amount": line.net_amount,
+        "tax_amount": line.tax_amount,
+        "undiscounted": _undiscounted(line, order_line),
         "product_id": line.product_id,
     }
 
@@ -71,6 +82,8 @@ def invoice_source(ctx: OperationContext, data: SaleRefIn) -> dict:
         "number": sale.number,
         "business_day": sale.business_day,
         "charged_at": sale.created_at,
+        "charged_by": sale.created_by,
+        "staff_id": sale.staff_id,
         "currency": sale.currency,
         "tax_included": sale.tax_included,
         "total": sale.total,
@@ -78,5 +91,43 @@ def invoice_source(ctx: OperationContext, data: SaleRefIn) -> dict:
         "customer_id": sale.customer_id,
         "customer_name": sale.customer_name,
         "invoice_status": sale.invoice_status,
+        "status": sale.status,
+        "voided_at": sale.voided_at,
+        "void_reason": sale.void_reason,
+        "void_invoice_status": sale.void_invoice_status,
         "lines": [_line(line, order_lines.get(line.order_line_id)) for line in lines],
+    }
+
+
+@operation(
+    "sale.refund.invoice_source",
+    # A command although it writes nothing, as ``sale.sale.invoice_source``: the refund's sale stays locked until the
+    # rectifying invoice that asked for it is issued, as the refund itself locked it.
+    kind="command",
+    permission="sale.read_invoice_source",
+    input=RefundRefIn,
+    output=RefundInvoiceSourceOut,
+    ai=INTERNAL,
+)
+def refund_invoice_source(ctx: OperationContext, data: RefundRefIn) -> dict:
+    refund = Refund.objects.filter(pk=data.refund_id).first()
+    if refund is None:
+        raise NotFound(str(REFUND_NOT_FOUND), code="sale.refund_not_found")
+    sale = find_sale(refund.sale_id, None, lock=True)
+    returned = refund.lines.select_related("sale_line").order_by("sale_line__position", "id")
+    return {
+        "id": refund.id,
+        "reason": refund.reason,
+        "created_at": refund.created_at,
+        "total": refund.total,
+        "invoice_status": refund.invoice_status,
+        "sale_id": sale.id,
+        "sale_number": sale.number,
+        "sale_total": sale.total,
+        "returned_until_now": sum(
+            item.total
+            for item in sale.refunds.all()
+            if (item.created_at, item.id.int) <= (refund.created_at, refund.id.int)
+        ),
+        "lines": [{"quantity": item.quantity, "sale_line": _charged(item.sale_line)} for item in returned],
     }

@@ -19,6 +19,7 @@ from live.operations import get as get_operation
 from apps.invoice.document_issuer import document_issuer
 from apps.invoice.models import Invoice
 from apps.invoice.payment_details import printed_iban
+from apps.invoice.platform import printed_line_text
 from apps.invoice.queries.printed_rows import printed_blocks, printed_rows
 from apps.invoice.queries.rows import _loaded
 from base.business import money_text
@@ -171,8 +172,9 @@ def qr_of(ctx: OperationContext, invoice: Invoice) -> dict | None:
 
 def _item(invoice: Invoice, language: str, line) -> dict:
     money = partial(_money, currency=invoice.currency, language=language)
+    by_erplora = invoice.platform_ref is not None
     return {
-        "description": line.description,
+        "description": printed_line_text(line.description, language) if by_erplora else line.description,
         "quantity": format_decimal(line.quantity.normalize(), locale=language),
         "unit_price": money(line.unit_price),
         "discount": money(line.discount_amount) if line.discount_amount else "",

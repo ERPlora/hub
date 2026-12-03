@@ -3,20 +3,41 @@
 //     nothing can be invoiced; its «Set up your business details» opens the issuer page, a refused tax ID is said
 //     under it until it is corrected, the owner saves it and the notice leaves the bell;
 //   - INVOICE-F16: the manual invoice found in Invoices by its customer;
-//   - INVOICE-F03, F19, F08: a manual invoice from «New invoice» (the server's VAT and number), marked as
-//     paid, then rectified (R1, its reason): the original is cancelled and links its rectifying one;
+//   - INVOICE-F03, F38, F19, F08: a manual invoice written on its sheet (what an invoice needs said under its field,
+//     the server's VAT and number), marked as paid, then rectified (R1, its reason): the original is cancelled and links
+//     its rectifying one; the sheet in the three sizes, light and dark, and leaving it with something written asks;
 //   - INVOICE-F05: the full invoice (F3) of a ticket, in the customer's name; the ticket links it;
 //   - an employee issues and marks paid, but never sees «Rectify».
 // What this file creates is deleted after it, and the hub's issuer and numbering are left as found.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { actionPanel, bellSays, bellTotal, closeActionCenter, featureNotice, noticeButton, noticeIn, openActionCenter } from './action-center';
-import { A, api, EMPLOYEE, login, psql, shown } from './helpers';
+import { A, api, capture, EMPLOYEE, horizontalOverflow, login, psql, shown } from './helpers';
 import { cleanUp as cleanCustomers } from './customer-helpers';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
-import { cleanInvoices, openDialog, deliver, ensureIssuer, flowShots, invoiceOf, type InvoiceOut, issuedIds, issuerNow, type IssuerOut, restoreIssuer, snapshotSeries } from './invoice-helpers';
+import {
+  cleanInvoices,
+  deliver,
+  ensureIssuer,
+  fillCompanyInvoice,
+  FLOW_VIEWPORTS,
+  flowShots,
+  invoiceOf,
+  type InvoiceOut,
+  issuedIds,
+  issueSheet,
+  issuerNow,
+  type IssuerOut,
+  openDialog,
+  openManualInvoice,
+  restoreIssuer,
+  snapshotSeries,
+} from './invoice-helpers';
 import { chargeByApi, cleanSales, stamp } from './sale-helpers';
+import { choose } from './task-helpers';
+import { insideTheApp, pressBack } from './system-back-helpers';
 import { toastSaying } from './toast-helpers';
+import { askedQuestion, discardChanges, noQuestion } from './unsaved-back-helpers';
 
 const RUN = stamp();
 const ISSUER = {
@@ -51,20 +72,14 @@ test.afterAll(() => {
 });
 
 const CANNOT_INVOICE = 'You cannot issue invoices yet';
+/** What a sheet asks before what was written on it is lost. */
+const SHEET_QUESTION = /Discard the changes\?/;
 const LIST_READY = '[data-testid=invoice-list-row], [data-testid=invoice-list-empty]';
 
 /** The action center opened afresh at the page's size, with «You cannot issue invoices yet» on top. */
 async function blockingNoticeOpen(page: Page): Promise<Locator> {
   if (await actionPanel(page).isVisible()) await closeActionCenter(page);
   return featureNotice(page, CANNOT_INVOICE);
-}
-
-/** The invoice the list API finds for `search` (server-side evidence; the spec records it for cleanup). */
-async function issuedFor(page: Page, search: string): Promise<InvoiceOut> {
-  const res = await api<{ rows: { id: string }[] }>(page.context(), A, 'GET', `/invoice/invoices?search=${encodeURIComponent(search)}&limit=10`);
-  expect(res.data.rows, `one invoice for ${search}`).toHaveLength(1);
-  issuedIds.add(res.data.rows[0].id);
-  return invoiceOf(page.context(), res.data.rows[0].id);
 }
 
 test('INVOICE-F21: without the issuer the action center says so once; its button opens the issuer, the owner saves it and the notice goes', async ({ page, context }) => {
@@ -128,44 +143,61 @@ test('INVOICE-F21: without the issuer the action center says so once; its button
   }
 });
 
-test('INVOICE-F03, F19 and F08: a manual invoice is issued, marked as paid and rectified @smoke', async ({ page, context }) => {
+test('INVOICE-F03, F38, F16, F19 and F08: a manual invoice is written on its sheet, issued, marked as paid and rectified @smoke', async ({ page, context }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await login(page, A, '/invoice/invoices');
   await ensureIssuer(context);
   const customer = `e2e Cliente ${RUN}`;
 
-  // «New invoice»: the recipient, one line WITHOUT VAT, its VAT %; the server computes and numbers it.
+  // «+» opens the sheet of a new invoice: the recipient, an item WITHOUT VAT at the territory's rate, a section above it;
+  // the sheet adds up as it is typed, and the server numbers and computes it when it is issued.
   await shown(page).locator('[data-testid=invoice-list-add]').click();
-  const dialog = openDialog(page, 'invoice-create');
-  await expect(dialog).toBeVisible();
-  await dialog.locator('[data-testid=invoice-recipient-name] input').fill(customer);
-  await dialog.locator('[data-testid=invoice-recipient-address] input').fill('Calle Sol 5, 28013 Madrid');
-  await dialog.locator('[data-testid=invoice-line-1-description] input').fill(`e2e Consulting ${RUN}`);
-  await dialog.locator('[data-testid=invoice-line-1-quantity] input').fill('2');
-  await dialog.locator('[data-testid=invoice-line-1-price] input').fill('50');
-  await expect(dialog.locator('[data-testid=invoice-line-1-tax-rate] input')).toHaveValue('21');
+  await page.waitForURL(/\/invoice\/invoices\/new$/);
+  const sheet = shown(page);
+  await expect(sheet.locator('[data-testid=sheet-heading]')).toHaveText('Invoice');
+  await expect(sheet.locator('[data-testid=sheet-number]')).toHaveText('—');
+  await sheet.locator('[data-testid=invoice-recipient-name] input').fill(customer);
+  await sheet.locator('[data-testid=invoice-recipient-address] input').fill('Calle Sol 5, 28013 Madrid');
+  await sheet.locator('[data-testid=sheet-row-1-description]').fill(`e2e Consulting ${RUN}`);
+  await sheet.locator('[data-testid=sheet-row-1-qty]').fill('2');
+  await sheet.locator('[data-testid=sheet-row-1-price]').fill('50');
+  await expect(sheet.locator('[data-testid=sheet-row-1-rate]')).toHaveValue('21');
+  await sheet.locator('[data-testid=sheet-add-section]').click();
+  await sheet.locator('[data-testid=sheet-row-2-description]').fill('e2e Training');
+  await sheet.locator('[data-testid=sheet-row-2-more]').click();
+  await page.locator('[data-testid=sheet-row-2-menu-up]').last().click();
+  await expect(sheet.locator('.sheet-row:not(.sheet-row--head)')).toHaveClass([/--section/, /--item/]);
+  await expect(sheet.locator('[data-testid=sheet-totals-total]')).toContainText(/121[.,]00/);
 
-  // hub#461: a wrong tax ID is marked under its field and the notice points at it; correcting it takes both away.
-  const taxId = dialog.locator('[data-testid=invoice-recipient-tax-id]');
-  const notice = dialog.locator('[data-testid=invoice-create-error]');
+  // An invoice needs the customer's tax ID: said under it before anything is sent.
+  const taxId = sheet.locator('[data-testid=invoice-recipient-tax-id]');
+  const notice = sheet.locator('[data-testid=invoice-sheet-failure]');
+  await sheet.locator('[data-testid=invoice-sheet-issue]').click();
+  await expect(notice).toContainText('Some parts of the invoice are not complete yet.');
+  await expect(taxId.locator('.error-text')).toHaveText('An invoice needs the customer’s tax ID.');
+  // hub#461: a wrong tax ID is refused under its field; correcting it takes both the message and the notice away.
   await taxId.locator('input').fill('12345678A');
-  await dialog.locator('[data-testid=invoice-create-submit]').click();
+  await expect(notice).toBeHidden();
+  await sheet.locator('[data-testid=invoice-sheet-issue]').click();
   await expect(taxId).toHaveClass(/ion-invalid/);
   await expect(notice).toBeVisible();
+  await expect(page).toHaveURL(/\/invoice\/invoices\/new$/);
   await taxId.locator('input').fill('12345678Z');
   await expect(taxId).not.toHaveClass(/ion-invalid/);
   await expect(notice).toBeHidden();
-  await dialog.locator('[data-testid=invoice-create-notes] input').fill(`e2e manual ${RUN}`);
   await flowShots(page, 'INVOICE-F03', async (p) => {
-    await expect(openDialog(p, 'invoice-create')).toBeVisible();
+    await expect(shown(p).locator('[data-testid=invoice-sheet-paper]')).toBeVisible();
   });
-  await dialog.locator('[data-testid=invoice-create-submit]').click();
-  await expect(dialog).toBeHidden();
 
-  const invoice = await issuedFor(page, customer);
-  expect([invoice.invoice_type, invoice.status, invoice.total_amount]).toEqual(['F1', 'issued', 12100]);
+  const id = await issueSheet(page);
+  const invoice = await invoiceOf(context, id);
+  expect([invoice.invoice_type, invoice.status, invoice.total_amount, invoice.customer_name]).toEqual(['F1', 'issued', 12100, customer]);
+  const rows = (invoice as unknown as { lines: { kind: string; description: string }[] }).lines;
+  expect(rows.map((row) => [row.kind, row.description])).toEqual([['section', 'e2e Training'], ['item', `e2e Consulting ${RUN}`]]);
+  await expect(toastSaying(page, `Invoice ${invoice.number} issued`)).toBeVisible();
 
   // The list paints it by itself: found by its customer, «Issued», 121.00.
+  await page.goto(`${A}/invoice/invoices`);
   await shown(page).locator('[data-testid=invoice-list-search] input').fill(customer);
   const row = shown(page).locator('[data-testid=invoice-list-row]', { hasText: invoice.number }).first();
   await expect(row).toContainText(/121[.,]00/);
@@ -216,6 +248,55 @@ test('INVOICE-F03, F19 and F08: a manual invoice is issued, marked as paid and r
   await flowShots(page, 'INVOICE-F08-cancelled', async (p) => {
     await expect(shown(p).locator('[data-testid=invoice-detail-status]')).toHaveText('Cancelled');
   });
+});
+
+test('INVOICE-F38: the sheet of a new invoice fits the three sizes and follows the theme, light and dark', async ({ page, context }) => {
+  const sheet = await openManualInvoice(page);
+  await ensureIssuer(context);
+  await fillCompanyInvoice(sheet, `e2e Hoja ${RUN}`, `e2e Consulting ${RUN}`);
+  await sheet.locator('[data-testid=sheet-contact]').fill('Ana Pérez');
+  await sheet.locator('[data-testid=sheet-insert-after-start]').click();
+  await page.locator('[data-testid=sheet-insert-after-start-menu-text]').last().click();
+  await sheet.locator('[data-testid=sheet-block-2-title]').fill('Scope');
+  await sheet.locator('[data-testid=sheet-block-2-body]').fill('Two days of training at the customer’s premises.');
+  await choose(page, sheet.locator('[data-testid=invoice-create-withholding]'), '15%');
+  await expect(sheet.locator('[data-testid=sheet-totals-payable]')).toContainText(/106[.,]00/);
+  for (const scheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme: scheme });
+    for (const size of FLOW_VIEWPORTS) {
+      await page.setViewportSize({ width: size.width, height: size.height });
+      await expect(page.locator('html')).toHaveClass(scheme === 'dark' ? /ion-palette-dark/ : /^(?!.*ion-palette-dark)/);
+      expect(await horizontalOverflow(page), `the sheet fits at ${size.label}`).toBeLessThanOrEqual(0);
+      await capture(page, `APP-INVOICE-F38-${scheme}-${size.label}`);
+      await shown(page).locator('ion-content').evaluate((content) => (content as HTMLElement & { scrollToBottom: (ms: number) => Promise<void> }).scrollToBottom(0));
+      await capture(page, `APP-INVOICE-F38-${scheme}-${size.label}-foot`);
+      await shown(page).locator('ion-content').evaluate((content) => (content as HTMLElement & { scrollToTop: (ms: number) => Promise<void> }).scrollToTop(0));
+    }
+  }
+  if (process.env.E2E_SAVE_STORAGE_STATE) await context.storageState({ path: process.env.E2E_SAVE_STORAGE_STATE });
+});
+
+test('INVOICE-F38: leaving the sheet with something written asks first, by the bar’s Back and by the device’s', async ({ page }) => {
+  await insideTheApp(page);
+  await openManualInvoice(page);
+  // As it opened, with the series it picks and the territory's rate, it leaves at once.
+  await shown(page).locator('[data-testid=topbar-back]').click();
+  await page.waitForURL(/\/invoice\/invoices$/);
+  await noQuestion(page);
+  for (const size of FLOW_VIEWPORTS) {
+    await page.setViewportSize({ width: size.width, height: size.height });
+    await shown(page).locator('[data-testid=invoice-list-add]').click();
+    await page.waitForURL(/\/invoice\/invoices\/new$/);
+    await shown(page).locator('[data-testid=sheet-contact]').fill('Ana Pérez');
+    const asked = await askedQuestion(page, () => shown(page).locator('[data-testid=topbar-back]').click(), 'the bar’s Back', SHEET_QUESTION);
+    await expect(asked).toContainText('What you wrote in this invoice has not been issued.');
+    await capture(page, `APP-INVOICE-F38-unsaved-${size.label}`);
+    await asked.locator('.ep-form-modal__cancel').click();
+    await expect(asked).toBeHidden();
+    await expect(shown(page).locator('[data-testid=sheet-contact]')).toHaveValue('Ana Pérez');
+    await discardChanges(page, () => pressBack(page), SHEET_QUESTION);
+    await page.waitForURL(/\/invoice\/invoices$/);
+  }
 });
 
 test('INVOICE-F05: the customer asks for the full invoice of their ticket, an F3 in their name', async ({ page, context }) => {

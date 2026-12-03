@@ -3,6 +3,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from live.models import UUIDModel
 
+from apps.online_order.models_delivery import POSTAL_CODE_LENGTH
 from apps.online_order.models_delivery import DeliveryPostalCode as DeliveryPostalCode
 from apps.online_order.models_delivery import DeliveryZone as DeliveryZone
 
@@ -27,8 +28,9 @@ class TableCode(UUIDModel):
 
 class Order(UUIDModel):
     """What a table's customer sends from their phone: it goes into the table's open check, or waits as pending until
-    somebody of the staff accepts or rejects it. Ordered ahead for pickup, it has no table: the customer's card and the
-    pickup time instead, and it always waits."""
+    somebody of the staff accepts or rejects it. Ordered ahead for pickup or delivery, it has no table: the customer's
+    card and the pickup or delivery time instead, and it always waits. For delivery, also where it goes and the charge
+    of its zone."""
 
     class Status(models.TextChoices):
         PENDING = "pending", _("Pending")
@@ -39,6 +41,7 @@ class Order(UUIDModel):
         # The values of the kitchen's order types.
         DINE_IN = "dine_in", _("At the table")
         TAKEAWAY = "takeaway", _("For pickup")
+        DELIVERY = "delivery", _("For delivery")
 
     channel = models.CharField(
         _("for"), max_length=10, choices=Channel.choices, default=Channel.DINE_IN, db_default=Channel.DINE_IN
@@ -47,9 +50,17 @@ class Order(UUIDModel):
     table_id = models.UUIDField(_("table"), null=True, blank=True)
     # The customer's card in Customers, by its id: their name and phone are read from it, never copied.
     customer_id = models.UUIDField(_("customer"), null=True, blank=True)
+    # When it is picked up, or delivered.
     pickup_at = models.DateTimeField(_("pickup at"), null=True, blank=True)
+    # Copied, since each delivery may go elsewhere; emptied when the customer's personal data is erased.
+    address = models.CharField(_("address"), max_length=255, blank=True, default="", db_default="")
+    postal_code = models.CharField(
+        _("postal code"), max_length=POSTAL_CODE_LENGTH, blank=True, default="", db_default=""
+    )
+    # The zone's charge the customer saw, in the currency's minor unit: changing the zone does not change it.
+    delivery_fee = models.PositiveIntegerField(_("delivery charge"), default=0, db_default=0)
     status = models.CharField(_("status"), max_length=10, choices=Status.choices, default=Status.PENDING)
-    # In the currency's minor unit, as the server priced it.
+    # In the currency's minor unit, as the server priced it, with the delivery charge.
     total = models.PositiveIntegerField(_("total"))
     created_at = models.DateTimeField(_("sent at"), default=timezone.now)
     # Who accepted or rejected it, by their id; empty when it went straight into the table's open check.
@@ -63,7 +74,12 @@ class Order(UUIDModel):
         constraints = [
             models.CheckConstraint(
                 condition=models.Q(channel="dine_in", table_id__isnull=False)
-                | models.Q(channel="takeaway", table_id__isnull=True, customer_id__isnull=False, pickup_at__isnull=False),
+                | models.Q(
+                    channel__in=["takeaway", "delivery"],
+                    table_id__isnull=True,
+                    customer_id__isnull=False,
+                    pickup_at__isnull=False,
+                ),
                 name="online_order_order_table_or_pickup",
             ),
         ]

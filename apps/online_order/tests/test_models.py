@@ -57,9 +57,12 @@ def test_the_settings_are_one_row_at_most_and_come_off_from_the_factory():
         {"channel": "takeaway", "table_id": uuid.uuid7(), "customer_id": uuid.uuid7(), "pickup_at": "2026-12-02T13:30Z"},
         {"channel": "takeaway", "pickup_at": "2026-12-02T13:30Z"},
         {"channel": "takeaway", "customer_id": uuid.uuid7()},
+        {"channel": "delivery", "table_id": uuid.uuid7(), "customer_id": uuid.uuid7(), "pickup_at": "2026-12-02T13:30Z"},
+        {"channel": "delivery", "pickup_at": "2026-12-02T13:30Z"},
+        {"channel": "delivery", "customer_id": uuid.uuid7()},
     ],
 )
-def test_a_table_s_order_has_its_table_and_a_pickup_order_its_customer_and_time_and_no_table(fields):
+def test_a_table_s_order_has_its_table_and_one_ordered_ahead_its_customer_and_time_and_no_table(fields):
     with pytest.raises(IntegrityError), transaction.atomic():
         Order.objects.create(total=0, **fields)
 
@@ -67,3 +70,19 @@ def test_a_table_s_order_has_its_table_and_a_pickup_order_its_customer_and_time_
 def test_a_pickup_order_has_no_table():
     order = Order.objects.create(channel="takeaway", customer_id=uuid.uuid7(), pickup_at="2026-12-02T13:30Z", total=0)
     assert (order.table_id, order.status) == (None, Order.Status.PENDING)
+
+
+def test_a_delivery_order_keeps_where_it_goes_and_its_charge_and_may_lose_its_address():
+    order = Order.objects.create(
+        channel="delivery", customer_id=uuid.uuid7(), pickup_at="2026-12-02T13:30Z", total=1000,
+        address="Calle Mayor 3", postal_code="28001", delivery_fee=250,
+    )
+    # Erasing the customer's personal data empties the address and keeps the rest.
+    Order.objects.filter(pk=order.pk).update(address="", postal_code="")
+    order.refresh_from_db()
+    assert (order.table_id, order.address, order.postal_code, order.delivery_fee) == (None, "", "", 250)
+
+
+def test_a_table_s_order_has_no_delivery_charge():
+    order = Order.objects.create(table_id=uuid.uuid7(), total=750)
+    assert (order.address, order.postal_code, order.delivery_fee) == ("", "", 0)

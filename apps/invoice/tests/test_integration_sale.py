@@ -10,7 +10,7 @@ import re
 from decimal import Decimal
 
 import pytest
-from live.errors import Conflict
+from live.errors import Conflict, NotFound
 from live.models import OutboxEvent
 
 from apps.invoice.models import Invoice, InvoiceSeries
@@ -371,6 +371,17 @@ def test_a_refund_with_returned_articles_says_what_came_back(issuer, shelf, char
     assert rect.lines[0].description == "2 × Shampoo"
 
 
+def test_the_refund_that_brings_back_the_rest_says_every_article_on_each_line(issuer, shelf, charge):
+    # After a refund of money only, the refund of the articles closes the sale and takes all that is left of every
+    # key: each of its lines says everything that came back.
+    sale = charge("inv-0018", [{"product": "SHA"}, {"product": "MNU"}])
+    deliver("sale.sale.completed")
+    refund(sale, 500, reason="Late")
+    lines = Sale.objects.get(pk=sale.id).lines.all()
+    rect = refund(sale, sale.total - 500, lines=[{"line_id": str(line.id), "quantity": "1"} for line in lines]).invoice
+    assert [line.description for line in rect.lines] == ["1 × Shampoo, 1 × Menu"] * 2
+
+
 def test_a_refund_of_a_full_invoice_is_an_r1(issuer, shelf, charge):
     sale = charge(
         "inv-0014", [{"product": "SHA"}], document_type="invoice", **RECIPIENT
@@ -417,6 +428,25 @@ def test_a_refund_that_comes_before_the_invoice_waits_for_it(shelf, charge):
     assert deliver("sale.sale.refunded").invoice.total_amount == -sale.total
 
 
+def test_the_refund_that_closes_the_sale_takes_what_is_left_although_an_earlier_one_still_waits(shelf, charge):
+    # Both refunds wait for the ticket; the one that closes the sale is issued first: it takes all that is left and
+    # cancels the ticket, and the earlier one then finds nothing left to rectify.
+    sale = charge("inv-0017", [{"product": "SHA"}, {"product": "MNU"}])
+    payment = Sale.objects.get(pk=sale.id).payments.get()
+    for amount in (500, sale.total - 500):
+        run(
+            "sale.sale.refund",
+            {"sale_id": str(sale.id), "reason": "x", "allocations": [{"payment_id": str(payment.id), "amount": amount}]},
+        )
+    earlier, closing = Sale.objects.get(pk=sale.id).refunds.order_by("created_at", "id")
+    run("invoice.issuer.update", ISSUER)
+    ticket = deliver("sale.sale.completed").invoice
+    rect = run("invoice.invoice.rectify_from_refund", {"refund_id": str(closing.id)}).invoice
+    assert rect.total_amount == -ticket.total_amount
+    assert run("invoice.invoice.get", {"number": ticket.number}).status == "cancelled"
+    assert not run("invoice.invoice.rectify_from_refund", {"refund_id": str(earlier.id)}).issued
+
+
 # Voids (INVOICE-F07)
 
 
@@ -456,6 +486,20 @@ def test_a_sale_that_is_not_voided_has_no_void_to_rectify(issuer, shelf, charge)
     with pytest.raises(Conflict) as refused:
         run("invoice.invoice.rectify_from_void", {"sale_id": str(sale.id)})
     assert refused.value.code == "invoice.sale_not_voided"
+
+
+@pytest.mark.parametrize(
+    ("name", "key", "gone"),
+    [
+        ("invoice.invoice.rectify_from_refund", "refund_id", "invoice.refund_not_found"),
+        ("invoice.invoice.rectify_from_void", "sale_id", "sale.sale_not_found"),
+    ],
+)
+def test_a_refund_or_a_sale_that_does_not_exist_has_nothing_to_rectify(issuer, name, key, gone):
+    with pytest.raises(NotFound) as refused:
+        run(name, {key: "01999999-0000-7000-8000-000000000000"})
+    assert refused.value.code == gone
+    assert not Invoice.objects.exists()
 
 
 # A document that waits (INVOICE-F06, F07, F09): the relay retries it on its own (test_relay.py); Sales'

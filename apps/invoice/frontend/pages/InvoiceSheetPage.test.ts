@@ -1,0 +1,250 @@
+// The sheet of a new manual invoice as a page (INVOICE-F03, F38): the quote's sheet with what an invoice says besides
+// (its series, its dates, its payment details, its recipient and its IRPF withholding), «Issue invoice» that issues it
+// and opens it, what an invoice needs before anything is sent, a ticket series without withholding, the refusals said
+// where they belong and Back asking before what was written is lost.
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { expectWindowSaysMoneyUnreadable } from '../../../../base/frontend/__tests__/save-waits-for-money';
+import { CREATED, DEFAULTS, ISSUE, RECIPIENT } from '../__tests__/invoice-create';
+import { readySheet, setupSheet } from '../__tests__/invoice-sheet';
+import { errorFrame, flush, JAPANESE, POLISH } from '../__tests__/mount-invoice';
+import BlockInserter from '../components/BlockInserter.vue';
+import InvoiceDateFields from '../components/InvoiceDateFields.vue';
+import PaymentDetailsFields from '../components/PaymentDetailsFields.vue';
+import SheetLinesEditor from '../components/SheetLinesEditor.vue';
+import WithholdingSelect from '../components/WithholdingSelect.vue';
+
+/** What «Discard the changes?» answers. */
+const asked = vi.hoisted(() => vi.fn());
+vi.mock('@erplora/ui/components', async (importOriginal) =>
+  (await import('../../../../base/frontend/__tests__/confirm')).componentsConfirmingWith(importOriginal, asked),
+);
+beforeEach(() => asked.mockReset());
+
+describe('InvoiceSheetPage: a new invoice on its sheet', () => {
+  it('opens a blank «Invoice» without a number yet, with its series, its dates and its payment details, one item and «Issue invoice»', async () => {
+    const s = await setupSheet();
+    expect(s.text('sheet-heading')).toBe('Invoice');
+    expect(s.text('sheet-number')).toBe('—');
+    expect(s.find('series-select-stub').exists()).toBe(true);
+    expect(s.wrapper.findComponent(InvoiceDateFields).exists()).toBe(true);
+    expect(s.wrapper.findComponent(PaymentDetailsFields).exists()).toBe(true);
+    expect([s.find('sheet-date').exists(), s.find('sheet-valid-until').exists()]).toEqual([false, false]);
+    expect(s.wrapper.findAll('.sheet-row--item')).toHaveLength(1);
+    expect(s.text('invoice-sheet-issue')).toBe('Issue invoice');
+  });
+
+  it('a ticket series heads it «Simplified invoice»', async () => {
+    const s = await setupSheet();
+    await s.choose('TICKET', 'F2');
+    expect(s.text('sheet-heading')).toBe('Simplified invoice');
+  });
+
+  it('adds up what is typed, and the withholding chosen comes off what is paid, not off the total', async () => {
+    const s = await readySheet();
+    expect(s.text('sheet-totals-total')).toMatch(/€121\.00$/);
+    expect(s.find('sheet-totals-withholding').exists()).toBe(false);
+    await s.withhold(15);
+    expect(s.text('sheet-totals-total')).toMatch(/€121\.00$/);
+    expect(s.text('sheet-totals-withholding')).toMatch(/^IRPF withholding 15%.*-€15\.00$/);
+    expect(s.text('sheet-totals-payable')).toMatch(/€106\.00$/);
+  });
+
+  it('the «+» between the blocks offers no payment terms: the payment is the invoice’s own', async () => {
+    const s = await setupSheet();
+    const inserters = s.wrapper.findAllComponents(BlockInserter);
+    expect(inserters.length).toBeGreaterThan(0);
+    expect(inserters.map((inserter) => inserter.props('payment'))).not.toContain(true);
+  });
+});
+
+describe('InvoiceSheetPage: «Issue invoice»', () => {
+  it('issues what was written, says so and opens the issued invoice', async () => {
+    const s = await readySheet();
+    await s.find('sheet-contact').setValue('Ana Pérez');
+    await s.withhold(15);
+    s.answerBy({ [ISSUE]: [201, CREATED] });
+    await s.issue();
+    expect(s.issuedBodies()).toEqual([
+      {
+        series_code: 'FACT',
+        customer_name: 'Talleres Pérez SL',
+        customer_tax_id: 'B12345674',
+        customer_address: 'Calle Luna 3',
+        customer_country: '',
+        customer_id_type: '',
+        withholding_rate: 15,
+        customer_contact: 'Ana Pérez',
+        notes: '',
+        blocks: [],
+        lines: [{ description: 'Course', quantity: '1', unit_price: 10000, tax_rate: '21' }],
+      },
+    ]);
+    expect(s.router.currentRoute.value.fullPath).toBe('/invoice/invoices/i9');
+    expect(await s.beforeBack()()).toBe(true);
+    expect(asked).not.toHaveBeenCalled();
+  });
+
+  it('an invoice (F1) says under each field what it needs, and sends nothing', async () => {
+    const s = await setupSheet();
+    await s.choose('FACT', 'F1');
+    await s.line('Course', '100');
+    await s.issue();
+    expect(s.issuedBodies()).toEqual([]);
+    expect(s.text('invoice-sheet-failure')).toContain('Some parts of the invoice are not complete yet.');
+    expect(s.fieldErrors()).toEqual({
+      customer_name: 'Enter the customer’s name or choose their card.',
+      customer_tax_id: 'An invoice needs the customer’s tax ID.',
+      customer_address: 'An invoice needs the customer’s address.',
+    });
+  });
+
+  it('a ticket series asks for no customer and no withholding: the rate chosen before is not sent', async () => {
+    const s = await setupSheet();
+    await s.choose('FACT', 'F1');
+    await s.withhold(15);
+    await s.choose('TICKET', 'F2');
+    expect(s.wrapper.findComponent(WithholdingSelect).exists()).toBe(false);
+    expect(s.find('sheet-totals-withholding').exists()).toBe(false);
+    await s.line('Haircut', '20');
+    s.answerBy({ [ISSUE]: [201, CREATED] });
+    await s.issue();
+    const [sent] = s.issuedBodies();
+    expect(sent).toMatchObject({ series_code: 'TICKET', customer_name: '' });
+    expect(sent).not.toHaveProperty('withholding_rate');
+  });
+
+  it('an empty sheet says each row and block still to complete, and that it has no item', async () => {
+    const s = await setupSheet();
+    await s.choose('TICKET', 'F2');
+    await s.rows([{ uid: 1, kind: 'section', description: '', quantity: '', price: '', taxRate: '' }]);
+    await s.issue();
+    expect(s.issuedBodies()).toEqual([]);
+    expect(s.text('sheet-row-1-error')).toBe('Write the title of the section.');
+    expect(s.text('sheet-lines-error')).toBe('Add at least one item.');
+  });
+
+  it('sends the dates and the payment details the person changed, and leaves the rest to the server', async () => {
+    const s = await readySheet();
+    const dates = s.wrapper.findComponent(InvoiceDateFields);
+    dates.vm.$emit('update:dueDate', '2099-01-31');
+    s.wrapper.findComponent(PaymentDetailsFields).vm.$emit('update:iban', '');
+    await flush();
+    s.answerBy({ [ISSUE]: [201, CREATED] });
+    await s.issue();
+    const [sent] = s.issuedBodies();
+    expect(sent).toMatchObject({ due_date: '2099-01-31', payment_iban: '' });
+    expect(sent).not.toHaveProperty('issue_date');
+    expect(sent).not.toHaveProperty('payment_method');
+  });
+
+  it('reads each price in the business’s money: «12,50 zł» in Poland, «1.234» yen in Japan', async () => {
+    for (const [company, typed, cents] of [
+      [POLISH, '12,50 zł', 1250],
+      [JAPANESE, '1.234', 1234],
+    ] as const) {
+      const s = await readySheet({ company });
+      await s.line('Course', typed);
+      s.answerBy({ [ISSUE]: [201, CREATED] });
+      await s.issue();
+      expect(s.issuedBodies()[0].lines).toEqual([{ description: 'Course', quantity: '1', unit_price: cents, tax_rate: '21' }]);
+      s.wrapper.unmount();
+    }
+  });
+
+  it('a business whose money cannot be read says so with «Retry»; once its money arrives «Issue invoice» lights up', async () => {
+    const s = await setupSheet({ company: null });
+    await s.choose('TICKET', 'F2');
+    await s.line('Course', '1500');
+    await expectWindowSaysMoneyUnreadable(s, 'invoice-sheet-issue', s.sent);
+  });
+
+  it('says when the territory cannot be read; the rate typed is issued', async () => {
+    const s = await setupSheet();
+    s.call.push(errorFrame(s.subId(DEFAULTS), 'invoice.boom'));
+    await flush();
+    expect(s.text('invoice-sheet-territory')).toBe('Could not read the business’s tax territory: type the rate of each line.');
+    await s.choose('TICKET', 'F2');
+    await s.line('Coffee', '1,50', { taxRate: '7' });
+    s.answerBy({ [ISSUE]: [201, CREATED] });
+    await s.issue();
+    expect(s.issuedBodies()[0].lines).toEqual([{ description: 'Coffee', quantity: '1', unit_price: 150, tax_rate: '7' }]);
+  });
+});
+
+describe('InvoiceSheetPage: what the server refuses', () => {
+  it('stays on the sheet with what was written; a refused field says it under itself until it is corrected', async () => {
+    const s = await readySheet();
+    const refused = { error: { code: 'invalid_payload', message: 'Check the highlighted details.', fields: { customer_tax_id: 'That tax ID is not valid.' } } };
+    s.answerBy({ [ISSUE]: [422, refused] });
+    await s.issue();
+    expect(s.text('invoice-sheet-failure')).toContain('Check the highlighted details.');
+    expect(s.fieldErrors()).toEqual({ customer_tax_id: 'That tax ID is not valid.' });
+    expect(s.router.currentRoute.value.fullPath).toBe('/invoice/invoices/new');
+
+    await s.recipient({ ...RECIPIENT, taxId: 'B76365789' });
+    expect(s.fieldErrors()).toEqual({});
+    expect(s.find('invoice-sheet-failure').exists()).toBe(false);
+
+    await s.issue();
+    expect(s.fieldErrors()).toEqual({ customer_tax_id: 'That tax ID is not valid.' });
+  });
+
+  it('a refused row says it under that row', async () => {
+    const s = await readySheet();
+    s.answerBy({ [ISSUE]: [422, { error: { code: 'invalid_payload', message: 'Check the highlighted details.', fields: { 'lines.0.tax_rate': 'Enter a number.' } } }] });
+    await s.issue();
+    expect(s.text('sheet-row-1-error')).toBe('Enter a number.');
+    expect(s.wrapper.findComponent(SheetLinesEditor).props('lines')[0].description).toBe('Course');
+  });
+
+  it('a server that cannot take it keeps the sheet, with Retry', async () => {
+    const s = await readySheet();
+    s.answerBy({ [ISSUE]: [503, { error: { code: 'internal_error', message: '' } }] });
+    await s.issue();
+    expect(s.text('invoice-sheet-failure')).toContain('Could not create the invoice');
+    expect(s.text('invoice-sheet-failure')).toContain('Your changes are still on the sheet.');
+    s.answerBy({ [ISSUE]: [201, CREATED] });
+    await s.find('invoice-sheet-retry').trigger('click');
+    await flush();
+    expect(s.issuedBodies()).toHaveLength(2);
+    expect(s.router.currentRoute.value.fullPath).toBe('/invoice/invoices/i9');
+  });
+});
+
+describe('InvoiceSheetPage: leaving with changes', () => {
+  it('Back leaves at once as it opened: the series it picks and the territory’s rate are no change', async () => {
+    const s = await setupSheet();
+    await s.choose('FACT', 'F1');
+    expect(await s.beforeBack()()).toBe(true);
+    expect(asked).not.toHaveBeenCalled();
+  });
+
+  it('Back asks before what was written is lost, and stays when the person keeps editing', async () => {
+    const s = await setupSheet();
+    await s.choose('FACT', 'F1');
+    await s.find('sheet-contact').setValue('Ana Pérez');
+    asked.mockResolvedValue(false);
+    expect(await s.beforeBack()()).toBe(false);
+    expect(asked).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'Discard the changes?', message: 'What you wrote in this invoice has not been issued.' }),
+    );
+  });
+
+  it('a series chosen by the person asks too', async () => {
+    const s = await setupSheet();
+    await s.choose('FACT', 'F1');
+    await s.choose('TICKET', 'F2');
+    asked.mockResolvedValue(true);
+    expect(await s.beforeBack()()).toBe(true);
+    expect(asked).toHaveBeenCalledOnce();
+  });
+});
+
+describe('InvoiceSheetPage: in Spanish', () => {
+  it('says «Factura» and «Emitir factura»', async () => {
+    const s = await setupSheet({ locale: 'es' });
+    expect(s.text('sheet-heading')).toBe('Factura');
+    expect(s.text('invoice-sheet-issue')).toBe('Emitir factura');
+  });
+});

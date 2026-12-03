@@ -1,11 +1,11 @@
 // The payment details of a manual invoice in Chrome (apps/invoice/WORKBOOK.md): INVOICE-F27, the owner saves them in
-// Invoicing → Issuer and an IBAN that does not add up is said under it; INVOICE-F03, a new invoice comes with them and
-// this one says its own; INVOICE-F17 and F18, its page, its paper and the server's A4 say them. The business's payment
+// Invoicing → Issuer and an IBAN that does not add up is said under it; INVOICE-F03, the sheet of a new invoice comes
+// with them and this one says its own; INVOICE-F17 and F18, its page, its paper and the server's A4 say them. The business's payment
 // details go back as they were and what the run issues is deleted.
 import { expect, test } from '@playwright/test';
 
 import { A, api, login, shown } from './helpers';
-import { cleanInvoices, fillCompanyInvoice, flowShots, openListedInvoice, openManualInvoice, readyToInvoice } from './invoice-helpers';
+import { cleanInvoices, fillCompanyInvoice, flowShots, issueSheet, openManualInvoice, readyToInvoice } from './invoice-helpers';
 import { stamp } from './sale-helpers';
 import { choose } from './task-helpers';
 
@@ -64,25 +64,21 @@ test('INVOICE-F27: the owner saves the payment details, and an IBAN that does no
 });
 
 test('INVOICE-F03, F17 and F18: a manual invoice comes with them, says its own and prints them', async ({ page }) => {
-  const dialog = await openManualInvoice(page);
-  // The window follows the business's while untouched.
+  const sheet = await openManualInvoice(page);
+  // The sheet follows the business's while untouched.
   const set = await api(page.context(), A, 'POST', '/invoice/payment_details', { payment_method: 'Bank transfer', payment_iban: IBAN });
   expect(set.status).toBe(200);
-  const method = dialog.locator('[data-testid=invoice-create-payment-method] input');
+  const method = sheet.locator('[data-testid=invoice-sheet-payment-method] input');
   await expect(method).toHaveValue('Bank transfer');
-  await expect(dialog.locator('[data-testid=invoice-create-payment-iban] input')).toHaveValue(IBAN);
-  await choose(page, dialog.locator('[data-testid=invoice-create-series]'), 'FACT — .*');
+  await expect(sheet.locator('[data-testid=invoice-sheet-payment-iban] input')).toHaveValue(IBAN);
+  await choose(page, sheet.locator('[data-testid=invoice-create-series]'), 'FACT — .*');
   await method.fill(OWN_METHOD);
-  await fillCompanyInvoice(dialog, CUSTOMER, `e2e Consulting ${RUN}`);
+  await fillCompanyInvoice(sheet, CUSTOMER, `e2e Consulting ${RUN}`);
   await flowShots(page, 'INVOICE-F03-payment', async (p) => {
-    const fields = p.locator('ion-modal[data-testid=invoice-create]:not(.overlay-hidden) [data-testid=invoice-create-payment-iban]');
-    await fields.scrollIntoViewIfNeeded();
-    await expect(fields).toBeVisible();
+    await expect(shown(p).locator('[data-testid=invoice-sheet-payment-iban]')).toBeVisible();
   });
-  await dialog.locator('[data-testid=invoice-create-submit]').click();
-  await expect(dialog).toBeHidden();
 
-  const id = await openListedInvoice(page, CUSTOMER);
+  const id = await issueSheet(page);
   await expect(shown(page).locator('[data-testid=invoice-detail-payment-method]')).toHaveText(OWN_METHOD);
   await expect(shown(page).locator('[data-testid=invoice-detail-payment-iban]')).toHaveText(IBAN);
   await expect(page.locator('[data-testid=invoice-paper-payment-method]').last()).toHaveText(OWN_METHOD);

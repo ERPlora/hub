@@ -16,6 +16,7 @@ from live.errors import OperationError
 
 from apps.invoice.models import Invoice, InvoiceSeries
 from apps.invoice.tests.conftest import A, HUB_DB, HUB_DB_COMMITTED, run
+from apps.invoice.tests.manual import LINE, manual, page
 from apps.invoice.tests.test_platform import BODY, CREDIT_NOTE, free_month, line
 from apps.verifactu.models import Config, Record
 from base.tenancy.tests.concurrency import at_once
@@ -355,6 +356,33 @@ def test_its_document_is_the_a4_of_invoicing_with_its_qr_once_the_aeat_accepted_
     assert "QR tributario" in accepted.html
     assert "VERI*FACTU" in accepted.html
     assert "data:image/svg+xml" in accepted.html
+
+
+STRIPES_TEXT = "1 × ERPlora Hub - Starter (a €29.99/mes)"
+
+
+def test_its_document_writes_the_price_inside_a_lines_text_in_its_language_while_the_line_and_record_keep_stripes(
+    platform_hub,
+):
+    body = copy.deepcopy(BODY)
+    body["lines"] = [line(description=STRIPES_TEXT)]
+    issue(body)
+
+    document = run("invoice.invoice.platform_document", {"id": BODY["id"]}, system())
+
+    assert "(a 29,99\xa0€/mes)" in document.html
+    assert "€29.99" not in document.html
+    invoice = Invoice.objects.get(platform_ref=BODY["id"])
+    assert [kept.description for kept in invoice.lines.all()] == [STRIPES_TEXT]
+    assert invoice.description == STRIPES_TEXT
+    assert STRIPES_TEXT in Record.objects.get(invoice=invoice).xml
+
+
+def test_an_invoice_the_business_makes_by_hand_prints_its_lines_as_they_were_written(platform_hub):
+    written = {**LINE, "description": "Consulting (a €29.99/hora)"}
+    answer = manual(system(), lines=[written])
+
+    assert "Consulting (a €29.99/hora)" in page(answer, "es")
 
 
 def test_the_document_of_an_invoice_it_never_issued_is_404(platform_hub):
