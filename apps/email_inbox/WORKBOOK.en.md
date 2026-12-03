@@ -1,0 +1,756 @@
+## What it is for and who it is for
+<!-- from WORKBOOK.md sha256:46b78ced1080 -->
+
+The Email inbox puts the business's shared email addresses (citas@, info@, pedidos@…) inside the Hub: your team reads
+and answers their email from here, without sharing the mailbox password. Each thread is a conversation that is assigned
+to someone, marked open, pending or closed and carries internal notes, with what matters kept apart from newsletters
+and notices. The email stays on its server.
+
+### In detail
+<!-- from WORKBOOK.md sha256:781fb4f460ba -->
+
+The Email inbox is a light version of an email program inside the Hub. The business connects, if it wants, one or
+several of its accounts with their address and password, and decides which people on the team see each one. Whoever
+has access to an account reads its email and answers it from the Hub; whoever does not have it neither sees its emails
+nor sends from it, not through the assistant either.
+
+- **Accounts are optional.** A business may connect none, one or several, and the Hub works the same without them. For
+  everything else, each person keeps using their usual email, outside the Hub.
+- **One conversation per email thread**, linked to the Customers record by the address, assignable to a person on the
+  team, with the status open, pending or closed (a new email from the other side reopens it) and internal notes the
+  customer never sees.
+- **What matters, apart.** Two views, "Important" and "Other", like Outlook's Focused inbox or Gmail's Primary tab:
+  newsletters, advertising, automatic replies and bounced emails go to "Other"; emails from people, also those a
+  machine sends on behalf of a person (a form or a chat that works on top of email), stay in "Important".
+- **The email stays on its server.** The Hub reads the inbox and the sent folder and never marks as read, moves or
+  deletes anything in the mailbox; what is answered from the Hub also stays in "Sent", as with any email program.
+- **Answering is a real email**: in the same thread, with the usual subject and with the name of whoever answers. A new
+  email from an account can also be written, with attachments.
+- **The assistant** drafts, searches, filters, sorts and summarises over the inbox, with the accounts and permissions of
+  whoever talks to it, and never sends on its own: it shows the whole email and the person sends it.
+
+It serves the hair salon (citas@ with the clients who ask for an appointment by email) and the restaurant (reservas@
+with groups and suppliers) alike: what changes is what is answered, not how.
+
+Who uses it:
+
+- The **owner** and the **administrator**: everything, also **Settings**, where they connect the accounts and decide
+  who sees each one.
+- The **manager**: reads, answers, writes new emails, assigns to anyone, changes the status and leaves notes, in the
+  accounts they have access to.
+- The **employee**: reads, answers, writes new emails, assigns to themselves, changes the status and leaves notes, in
+  the accounts they have access to.
+- On the other side, whoever writes only uses their email.
+
+## Reference adopted
+<!-- from WORKBOOK.md sha256:e8aae6592be3 -->
+
+| Product | How it solves it | Source |
+|---|---|---|
+| Outlook (Focused and Other) | Keeps what matters apart; an email is moved once or always those from that sender | https://support.microsoft.com/en-gb/office/move-messages-between-focused-inbox-and-other-in-outlook-21e45437-35fa-499c-928f-0a70220e5069 |
+| Gmail (tabs) | Primary against Promotions and Updates; when one is moved, it offers to do it with the sender's next ones | https://it.stonybrook.edu/help/kb/setting-emails-to-automatically-go-to-a-specific-tab |
+| Google, sender guidelines | Whoever sends in bulk must add the header to unsubscribe from the list | https://support.google.com/a/answer/81126 |
+| Zendesk | Sets aside every email marked as automatic, also one from its own form, and does not let it come back on its own | https://support.zendesk.com/hc/en-us/articles/4408828416282-Causes-for-ticket-suspension |
+| Jira Service Management | Rejected forwards marked as automatic and had to add switches | https://jira.atlassian.com/browse/JSDSERVER-973 |
+| HubSpot (conversations inbox) | Unassigned, assigned to me and open; filters by status, channel, contact, assignee and date; oldest or newest first | https://knowledge.hubspot.com/inbox/use-the-conversations-inbox |
+| Help Scout | Unassigned, mine, assigned and closed; the reply goes out with the name of whoever answers or with the mailbox's | https://docs.helpscout.com/article/1429-about-default-folder-views-in-help-scout · https://docs.helpscout.com/article/1267-inbox-settings |
+| Front | The assistant drafts and a person reviews before sending; imported history comes in archived | https://front.com/product/copilot-ai-assistant · https://help.front.com/en/articles/205312 |
+| Missive | Connected IMAP accounts, with a team inbox on top | https://missiveapp.com/docs/core-features/connected-accounts/email-accounts/imap |
+| Odoo | Reads the connected IMAP accounts every 5 minutes | https://www.odoo.com/forum/help-1/outlook-incoming-mail-not-fetched-automatically-by-mail-fetchmail-service-285598 |
+| Thunderbird | Sets the account up on its own with Mozilla's public database and the domain's own | https://wiki.mozilla.org/Thunderbird/ISPDB |
+| Google and Microsoft | Gmail signs in with an app password; Outlook.com no longer accepts a password | https://support.google.com/accounts/answer/185833 · https://support.microsoft.com/en-us/topic/c5d65390-9676-4763-b41f-d7986499a90d |
+
+**Wins:** a team inbox on top of the accounts the business already has (Missive, Front), connected with address and
+password and set up on their own as in Thunderbird; assigning, three statuses and internal notes like the WhatsApp
+inbox (HubSpot, Help Scout); "Important" and "Other" by the headers that whoever sends in bulk adds (Outlook, Gmail,
+Google's guidelines), with one gesture to bring an email back and without setting aside what a machine sends on behalf
+of a person (what Zendesk and Jira had to fix); reading every 5 minutes (Odoo); 30 days of history already closed
+(Front); answering with the name of whoever answers (Help Scout); and an assistant that drafts and lets the person send
+(Front).
+**Why not the others:** forwarding the email to another inbox means touching the business's server and leaves the
+original outside the conversation; a classifier of our own or a list of senders kept by hand gets it wrong and needs
+looking after; an open connection per account would keep the business awake even when nobody uses it; signing in with
+Google or Microsoft requires a paid security audit every year or accepts no password.
+
+## Before you start
+<!-- from WORKBOOK.md sha256:d6abb1b301b8 -->
+
+1. Turn on **Customers**: the inbox does not switch on without it (it links each conversation to its record).
+2. Have the mailbox address and password at hand. With Gmail, an **app password**: Google does not accept the normal
+   password and asks for it with 2-Step Verification turned on.
+3. Open **Email inbox → Settings → Connect an account**, type the address and the password and choose who sees the
+   account.
+4. Write to that address from another email and open the inbox: the email shows up.
+
+## Screens
+<!-- from WORKBOOK.md sha256:7c7582f8acc8 -->
+
+### Inbox
+<!-- from WORKBOOK.md sha256:1e042fbcd668 -->
+Here are the conversations of the email accounts you have access to. On the left, your accounts with their unread
+emails and "All" at the top; on the right, the conversations of the chosen account, with "Important" and "Other" above,
+the most recent activity first. Search by contact, subject or text, or filter by status, assignment, unread, customer
+or who is waiting for a reply. When you open one, its thread comes up in a window: from there you answer, assign it,
+change its status or leave an internal note. With "Write an email" you start a new one from one of your accounts.
+
+#### Detail
+<!-- from WORKBOOK.md sha256:503d11d1294e -->
+Menu **Email inbox → Inbox** (title "Email inbox"). Every role sees it, each person with the accounts they have access
+to. On desktop and tablet, two columns:
+
+- **The accounts**, on the left: "All" at the top and below it each account by its address, in the order they were
+  connected, with its number of unread conversations. An account that has stopped accepting its password carries
+  "Check the password" next to its address.
+- **The conversations**, on the right, with **Important** and **Other** above. Each row says the **contact** (the name
+  of their Customers record, the sender's name or their address), the **subject** with the start of the text, the
+  **account** (only in "All"), **Assigned to**, the **status** (Open, Pending, Closed), whether anything is **unread**
+  or has **attachments** and the time of the **last email** (the time if it is today, "Yesterday", or the date, on the
+  business's clock). Search box "Search contact, subject or text…"; **Filters**, next to the search box (on the phone,
+  in a sheet over the list), with **Status**, **Assigned to** (To me, Unassigned, a person), **Unread**, **Customer**
+  and **Waiting for a reply**, and **Apply**; the order, **Newest first** or **Oldest first**; 50 per page. Tapping the
+  row (or **Open**) opens the conversation.
+
+On the phone, a single column: the accounts move to a selector above the list, with "All" to begin with.
+
+At the top, **Write an email**, for whoever can answer in some account.
+
+Whoever does not see customers' contact details handles the inbox the same way (reads, answers, assigns and changes
+the status), but without their addresses: whoever wrote without a name is shown by their masked address, with the first
+letter and the domain ("a•••@gmail.com"), as Google accounts mask it; the search box only looks at names, the subject
+and the text.
+
+Notices above the list: "Reconnecting…" while the live connection comes back; for each account that has stopped
+accepting its password, "The account citas@… has stopped accepting its password: until it is corrected its email does
+not arrive and nothing goes out from it.", with **Go to Settings** for whoever can configure; and, for each account
+whose server has not answered for more than an hour, "The account citas@… could not be read: its server is not
+answering. It is tried again on its own.".
+
+With no account connected, instead of the list: "There is no email account yet.", with **Connect an account** for
+whoever can configure; for everyone else, "Ask whoever manages the business to connect an account and give you
+access.". With accounts connected but none the viewer has access to: "You have no access to any email account.", with
+**Go to Settings** for whoever can configure.
+
+#### Conversation (window)
+<!-- from WORKBOOK.md sha256:03cc49ccdfa8 -->
+It opens over the list, which stays underneath. It shows the contact, their address (only to whoever sees customers'
+contact details), the account and the status; the linked Customers record (with a link) or **Link to a record** /
+**Create record**; **Assigned to** with the team selector and **Assign to me**; the status buttons **Open / Pending /
+Closed**; **Move to Other** (or **Move to Important**); and the thread, from the oldest email to the most recent.
+
+Each email says who sends it, to whom, when and its subject if it changes; the quoted text of the earlier ones is folded
+(**Show quoted text**); an email with formatting shows with its formatting, without outside images; its attachments go
+below, with their name and size. Those sent from the Hub carry who sent them and their status (Sending…, Sent, or Not
+sent with its reason and **Retry**); those sent from another email program, "From another program". Internal notes go
+in yellow, with their author and time. **Show earlier** if there are more.
+
+Below, the box to write in with two tabs: **Reply** (**To**, already filled in, optional **Cc**, the text, **Attach**
+and **Send**) and **Internal note** (**Add note**).
+
+#### Write an email (window)
+<!-- from WORKBOOK.md sha256:3ac363468690 -->
+It opens with **Write an email**. Fields: **From** (the accounts whoever opens it can write in; with only one, already
+chosen), **To**, **Cc** (optional), **Subject**, the text and **Attach**. Buttons **Send** and **Cancel**.
+
+### Settings
+<!-- from WORKBOOK.md sha256:a903de312149 -->
+Only for the owner and the administrator. Here you connect the business's email accounts, decide who on the team sees
+each one, correct its password when the server stops accepting it and disconnect them.
+
+#### Detail
+<!-- from WORKBOOK.md sha256:a56ce4f56ff9 -->
+Menu **Email inbox → Settings** (title "Email accounts"), owner and administrator only. Table with **Account** (the
+address), **Status** ("Connected", "Reading the last 30 days…", "Check the password" or "The server is not answering"),
+**Who sees it** (the people with access, by name) and **Last read** (on the business's clock). Button **Connect an
+account**. Row actions: **Who sees it**, **Correct** (the password or the server) and **Disconnect**. With no accounts:
+"There is no email account yet." with **Connect an account**.
+
+#### Connect an account (window)
+<!-- from WORKBOOK.md sha256:b063d7d9f9ae -->
+Fields **Email address** and **Password**; button **Connect**. With a Gmail address, an inline notice: "Gmail does not
+accept your normal password: create an app password (2-Step Verification is needed) and type it here.", with the link
+**How to create an app password** to Google's help. With a Microsoft 365 or Outlook.com one: "Microsoft 365 and
+Outlook.com accounts cannot be connected yet.", and **Connect** cannot be pressed.
+
+If the Hub does not find the server's settings on its own, or with **Type the server by hand**, **Incoming server
+(IMAP)**, **Outgoing server (SMTP)**, their **Port** and their **Security** (SSL/TLS or STARTTLS) and **User** (the
+address, to begin with) appear. On connecting, the window moves on to **Who sees it**.
+
+#### Who sees it (window)
+<!-- from WORKBOOK.md sha256:41de3ca1751c -->
+The list of the business's team, each person by name with their checkbox. Whoever connected the account is ticked and
+cannot be unticked. Buttons **Save** and **Cancel**.
+
+## States of each screen
+<!-- from WORKBOOK.md sha256:72028a920805 -->
+
+| Screen | Loading | Empty | Error | No permission / app off |
+|---|---|---|---|---|
+| Inbox | indicator in the list; the accounts, "Loading…" | "There is no email account yet." / "You have no access to any email account." / "No conversations." / "No results" | the reason + **Retry** | "You don't have permission" / "This app is not active in this business" instead of the list |
+| Conversation (window) | "Loading…" | — | "The conversation could not be loaded" | "You have no access to this email account." |
+| Write an email (window) | **Send** busy while it saves | — | the reason under its field, or at the top the one the Hub gives | it only opens with some account that can be written in |
+| Settings | indicator | "There is no email account yet." | the reason + **Retry** | same as the inbox |
+| Connect an account (window) | **Connect** busy while it tries the server | — | the server's reason, at the top | only the owner and the administrator open it |
+
+## Unsaved changes on Android
+<!-- from WORKBOOK.md sha256:d6c409315285 -->
+
+In "Write an email", in the **Reply** tab and in "Connect an account", the phone's back button asks "Discard the
+changes?" when something is typed and not sent or saved: "Keep editing" keeps what was typed and "Discard changes"
+closes the window without saving it. With the window as it opened, back closes it without asking.
+
+## Flows
+<!-- from WORKBOOK.md sha256:0c45f604224e -->
+
+| ID | Flow | Status | Vertical |
+|---|---|---|---|
+| EMAIL_INBOX-F01 | Connect an email account | not done | common |
+| EMAIL_INBOX-F02 | Choose who sees an account | not done | common |
+| EMAIL_INBOX-F03 | Correct an account's password or server | not done | common |
+| EMAIL_INBOX-F04 | Disconnect an account | not done | common |
+| EMAIL_INBOX-F05 | Receive email in the inbox | not done | common |
+| EMAIL_INBOX-F06 | Keep what matters apart from newsletters and notices | not done | common |
+| EMAIL_INBOX-F07 | Move a conversation to "Important" or to "Other" | not done | common |
+| EMAIL_INBOX-F08 | Recognise the customer by their address | not done | common |
+| EMAIL_INBOX-F09 | Read a conversation | not done | common |
+| EMAIL_INBOX-F10 | Open an attachment | not done | common |
+| EMAIL_INBOX-F11 | Search, filter and sort the conversations | not done | common |
+| EMAIL_INBOX-F12 | Answer an email | not done | common |
+| EMAIL_INBOX-F13 | Write a new email | not done | common |
+| EMAIL_INBOX-F14 | Answer from the usual email program | not done | common |
+| EMAIL_INBOX-F15 | Assign a conversation to someone on the team | not done | common |
+| EMAIL_INBOX-F16 | Change a conversation's status | not done | common |
+| EMAIL_INBOX-F17 | Leave an internal note | not done | common |
+| EMAIL_INBOX-F18 | Link the conversation to a record or create the record | not done | common |
+| EMAIL_INBOX-F19 | Ask the assistant to draft, search or summarise | not done | common |
+| EMAIL_INBOX-F20 | Send a quote or an invoice from one of the business's accounts | not done | common |
+| EMAIL_INBOX-F21 | Erase a customer's conversations from their record | not done | common |
+| EMAIL_INBOX-F22 | Merge two records of the same customer | not done | common |
+
+### EMAIL_INBOX-F01 Connect an email account
+<!-- from WORKBOOK.md sha256:efcbd2862a84 -->
+Status: not done — the account with its encrypted password, finding the server's settings, the sign-in test and the
+Settings window are missing
+Vertical: common
+Actor: owner, administrator
+Screen: Settings
+Steps:
+1. In **Email inbox → Settings**, press **Connect an account**.
+2. Type the mailbox's address and password. With a Gmail address, the window explains that an app password is needed,
+   with the link to Google's help; with a Microsoft 365 or Outlook.com one, it says they cannot be connected yet.
+3. Press **Connect**. The Hub finds the server's settings on its own, like Thunderbird: in Mozilla's public database
+   and in the domain's own. If it does not find them, it asks for the incoming and outgoing server and port; they can
+   also be typed by hand from the start with **Type the server by hand**.
+4. The Hub tries to sign in to the mailbox and to send with that password. If the server accepts, the account is
+   "Connected" and the window moves on to **Who sees it**: whoever connects it always sees it, and ticks the other
+   people.
+5. The account starts being read: Settings says "Reading the last 30 days…" and, within a few minutes, its emails of
+   the last 30 days are in the inbox, already closed, to have the history without filling it with pending ones.
+In: the address, the password and, if needed, the incoming and outgoing server, port, security and user.
+Out: the account, with its password stored encrypted; whoever connected it, on its access list; the first reading of
+the last 30 days; notice `email_inbox.account.connected`. Nothing returns the password: not the screen, the API, a log
+or the assistant.
+If it fails: if the server refuses the sign-in or the sending, the window shows what the server says and nothing is
+connected; if it does not answer, "The server is not answering. Check the server and the port.". An address already
+connected in this business: "This account is already connected.". If this Hub cannot store passwords safely,
+connecting is refused: "Email accounts cannot be connected right now.". A demo cannot connect any account.
+Involved: EMAIL_INBOX-F02, EMAIL_INBOX-F05
+
+### EMAIL_INBOX-F02 Choose who sees an account
+<!-- from WORKBOOK.md sha256:4398cbe4ae76 -->
+Status: not done — each account's access list, which every operation checks, is missing
+Vertical: common
+Actor: owner, administrator
+Screen: Settings
+Steps:
+1. In **Settings**, press **Who sees it** on the account's row (or get there on your own when connecting it).
+2. Tick the people on the team who handle it and press **Save**. Whoever connected it is ticked and cannot be unticked.
+3. From then on, each ticked person sees the account and its conversations in the inbox, and can answer and write from
+   it as far as their role lets them; whoever is left unticked stops seeing it at once, on all their screens.
+In: the account and the people with access.
+Out: the account's access list; notice `email_inbox.account.access_changed`.
+If it fails: the reason in the window and the list does not change. Whoever has no access to an account neither sees
+its conversations nor sends from it by any path, not through the API or the assistant either: it is as if it did not
+exist.
+Involved: the business's team
+
+### EMAIL_INBOX-F03 Correct an account's password or server
+<!-- from WORKBOOK.md sha256:4060f257a126 -->
+Status: not done — the "Check the password" status and the form to correct it are missing
+Vertical: common
+Actor: owner, administrator
+Screen: Settings, Inbox
+Steps:
+1. If the server stops accepting the password (it was changed in the mailbox or the app password was deleted), the
+   account moves to "Check the password": it is not tried again until it is corrected, and the inbox warns whoever has
+   access, with **Go to Settings** for whoever can configure.
+2. In **Settings**, press **Correct** on the account's row, type the new password (or the server and the port) and
+   press **Save**.
+3. The Hub tries the server again; if it accepts, the account goes back to "Connected" and what arrived in the meantime
+   is read at once.
+In: the new password or the server's settings.
+Out: the account with its new encrypted password; notice `email_inbox.account.updated`.
+If it fails: what the server says, in the window, and the account stays as it was. While the account asks to check the
+password, answering and writing from it say why nothing goes out.
+Involved: EMAIL_INBOX-F05
+
+### EMAIL_INBOX-F04 Disconnect an account
+<!-- from WORKBOOK.md sha256:6a4e18f8d731 -->
+Status: not done — disconnecting the account and erasing its copy in the Hub are missing
+Vertical: common
+Actor: owner, administrator
+Screen: Settings
+Steps:
+1. In **Settings**, press **Disconnect** on the account's row.
+2. Read "Disconnect the account citas@…?" with the warning that its conversations and notes are erased from the Hub
+   and that the emails stay in the mailbox; press **Disconnect** (or **Cancel**).
+3. The account leaves Settings and the whole team's inbox, and "Account disconnected." appears.
+In: the account and the confirmation.
+Out: the account, its password, its access list and the copy of its conversations, notes and pending sendings, erased
+from the Hub; the mailbox is not touched. Notice `email_inbox.account.disconnected`.
+If it fails: "The account could not be disconnected" with the reason, and the account stays connected.
+Involved: no other app
+
+### EMAIL_INBOX-F05 Receive email in the inbox
+<!-- from WORKBOOK.md sha256:ef0bd047088e -->
+Status: not done — the worker's reading of the mailbox and its turning into conversations are missing
+Vertical: common
+Actor: system
+Screen: Inbox
+Steps:
+1. Someone writes to a connected address.
+2. The email shows up in the inbox at the next reading: every 5 minutes while someone uses the business's Hub and, in
+   a business nobody uses, once an hour. Opening the inbox reads at once.
+3. Its conversation goes to the top with **Unread** added and the time of the last email; if the inbox or the
+   conversation are open, they refresh on their own. A pending or closed conversation goes back to **Open**.
+4. An email that answers another goes into that thread's conversation; one without a thread starts a conversation. The
+   same email read twice shows up only once.
+5. What the server sends to spam is not read. What is deleted in the mailbox disappears from the inbox at the next
+   reading.
+In: the new emails of each connected account's inbox and sent folder.
+Out: one conversation per thread, with its emails: who, to whom, when, the subject, the text, the sanitised formatting
+and the details of its attachments (the attachment stays in the mailbox). The mailbox does not change: nothing is
+marked as read, moved or deleted. Notice `email_inbox.message.received` for each new email.
+If it fails: if the server does not answer, it is tried again at the next reading and, after an hour without being able
+to read, the inbox warns about it; if it refuses the password, the account moves to "Check the password" and is not
+tried again until it is corrected in Settings. An email that cannot be read whole is stored with what could be read and
+its conversation is not lost.
+Involved: EMAIL_INBOX-F06, EMAIL_INBOX-F08, EMAIL_INBOX-F14
+
+### EMAIL_INBOX-F06 Keep what matters apart from newsletters and notices
+<!-- from WORKBOOK.md sha256:c897eb369142 -->
+Status: not done — sorting by each email's headers is missing
+Vertical: common
+Actor: system
+Screen: Inbox
+Steps:
+1. Each email that arrives stays in **Important** or goes to **Other** by what the email itself says, without lists or
+   rules to keep up.
+2. Newsletters and advertising (those that carry the header to unsubscribe from a list, which Google requires of
+   whoever sends in bulk, or declare themselves bulk mail), automatic replies, such as out-of-office notices, and
+   bounced emails go to **Other**.
+3. Emails from people stay in **Important**, also those a machine sends on behalf of a person, such as a website's form
+   or a chat that works on top of email: they are marked as automatic so that no other machine answers them, but a
+   person wrote them.
+4. What was moved by hand rules: the emails of a sender that was asked to be always in **Important** or in **Other**
+   go there, whatever their headers say.
+5. Nothing is lost: what is in **Other** is still in the mailbox and in the inbox.
+In: each email's headers and what was asked for its sender in that account.
+Out: each conversation, in its view; a new email from a person in a conversation in **Other** moves it to
+**Important**.
+If it fails: an email whose sorting cannot be read stays in **Important**.
+Involved: EMAIL_INBOX-F07
+
+### EMAIL_INBOX-F07 Move a conversation to "Important" or to "Other"
+<!-- from WORKBOOK.md sha256:386d72b0eae4 -->
+Status: not done — moving the conversation and remembering the choice per sender are missing
+Vertical: common
+Actor: employee, manager, administrator, owner
+Screen: Inbox
+Steps:
+1. Open the conversation and press **Move to Important** (or **Move to Other**).
+2. Choose **Only this conversation** or **Always those from this sender**.
+3. The conversation changes view at once, on every screen; with **Always those from this sender**, their next emails
+   to that account go straight there.
+In: the conversation, the view and whether it applies to the sender.
+Out: the conversation in its view and, if asked, the choice stored for that sender in that account; notice
+`email_inbox.conversation.moved`.
+If it fails: the reason in the window and the conversation stays where it was.
+Involved: EMAIL_INBOX-F06
+
+### EMAIL_INBOX-F08 Recognise the customer by their address
+<!-- from WORKBOOK.md sha256:81630d8ba052 -->
+Status: not done — linking the conversation to the Customers record by the address is missing
+Vertical: common
+Actor: system
+Screen: none (it shows in the inbox and in the conversation)
+Steps:
+1. When someone whose address is on **one** Customers record writes, their conversation is linked to that record and
+   the inbox names them by the record's name.
+2. When a record is created or corrected with the address of someone who had already written, their conversations are
+   linked to it.
+3. The address is compared without telling capitals apart.
+4. If a record is deleted, its conversations are left without a record and another live record with that address
+   claims them; if the record comes back from the separate copy, they are its own again.
+In: the address of the other side of the conversation and the records with that address.
+Out: the conversation knows which record it belongs to. It only fills an empty link: the one a person set is respected.
+If it fails: if two records have the same address, it is linked to neither and the email stays stored.
+Involved: Customers, CUSTOMER-F33
+
+### EMAIL_INBOX-F09 Read a conversation
+<!-- from WORKBOOK.md sha256:27b4c63faf85 -->
+Status: not done — the inbox, the conversation window and the thread are missing
+Vertical: common
+Actor: employee, manager, administrator, owner
+Screen: Inbox
+Steps:
+1. Choose the account on the left (or "All") and the view, **Important** or **Other**.
+2. Tap the conversation: its window opens with the thread, from the oldest email to the most recent.
+3. The quoted text of the earlier emails is folded; **Show quoted text** shows it. An email with formatting shows with
+   its formatting, but without loading outside images, which could tell the sender it has been opened.
+4. On opening it, **Unread** goes back to zero for the whole team. Nothing changes in the mailbox: the email stays as
+   it was for whoever reads it from their email program.
+5. **Close** goes back to the list.
+In: the chosen account, view and conversation. Whoever does not see customers' contact details reads it without seeing
+the other side's address (BASE-F119).
+Out: **Unread** at zero in that conversation; notice `email_inbox.conversation.read`.
+If it fails: the reason inside the window; the list stays available. A conversation of an account one no longer has
+access to says "You have no access to this email account.".
+Involved: Customers (the record's name), BASE-F119
+
+### EMAIL_INBOX-F10 Open an attachment
+<!-- from WORKBOOK.md sha256:7f757962d110 -->
+Status: not done — asking the mailbox for the attachment when it is opened is missing
+Vertical: common
+Actor: employee, manager, administrator, owner
+Screen: Inbox
+Steps:
+1. Under each email come its attachments, with their name and size.
+2. Tap one: the Hub asks the mailbox for it at that moment and opens it in a new tab (in the installed app, in the
+   device's browser) or downloads it if the browser cannot show it.
+In: the chosen email and attachment.
+Out: nothing changes, neither in the Hub nor in the mailbox.
+If it fails: if the email is no longer in the mailbox, "This email is no longer in the mailbox."; if the server does
+not answer, "The attachment could not be fetched from the mailbox. Try again in a few minutes.".
+Involved: no other app
+
+### EMAIL_INBOX-F11 Search, filter and sort the conversations
+<!-- from WORKBOOK.md sha256:b53de77358fc -->
+Status: not done — the search, the filters and the order are missing
+Vertical: common
+Actor: employee, manager, administrator, owner
+Screen: Inbox
+Steps:
+1. Type a contact, part of the subject or of the text in the search box: the list keeps the conversations that say it,
+   of the chosen account and view.
+2. In **Filters**, choose **Status** (Open, Pending, Closed), **Assigned to** (To me, Unassigned or a person),
+   **Unread**, **Customer** or **Waiting for a reply** and press **Apply**.
+3. **Waiting for a reply** keeps the open conversations whose last email is from the other side: someone wrote and
+   nobody has answered them yet, whether they were opened or not.
+4. Switch the order between **Newest first** and **Oldest first**.
+In: the search, the filters and the order, over the accounts whoever searches has access to.
+Out: the filtered list and each account's number of unread conversations; nothing changes.
+If it fails: the reason with **Retry**. Whoever does not see customers' contact details searches by name, subject and
+text, never by the address.
+Involved: BASE-F119
+
+### EMAIL_INBOX-F12 Answer an email
+<!-- from WORKBOOK.md sha256:f42c89330cdf -->
+Status: not done — sending through the account's server, with its copy in "Sent" and its retry, is missing
+Vertical: common
+Actor: employee, manager, administrator, owner
+Screen: Inbox
+Steps:
+1. Open the conversation, **Reply** tab. **To** already carries the reply address of the email you are answering (the
+   one the email asks for, if it has one; if not, the sender's); in **Cc** someone else can be added.
+2. Type the text, add files with **Attach** if needed and press **Send** (or Ctrl+Enter).
+3. The email shows up in the thread, "Sending…", and as soon as the server accepts it, it becomes "Sent".
+4. It goes out from the account's address, with your name, in the same thread and with the same subject, with the
+   earlier email quoted below, as any email program leaves it. It is not marked as automatic: a chat or a form that
+   works on top of email receives it in its conversation, as if it had been answered from an email program.
+5. It also stays in the mailbox's "Sent" (Gmail keeps it on its own), and the conversation stops waiting for a reply.
+In: the conversation, the text, the attachments, the Cc and a sending key (the screen and the assistant generate it;
+the same one when retrying).
+Out: the email stored and, after it is stored, sent through the account's server; notices `email_inbox.message.sent`
+and, when done, `email_inbox.message.delivered` or `email_inbox.message.failed`.
+If it fails: if it cannot even be stored, the box keeps the text with the reason (the account asks to check the
+password, or there is no longer access to it). If the server does not answer, it is tried again on its own and,
+meanwhile, the email says "Sending…". If the server refuses it, the email says "Not sent" with what the server says
+(for example, that the attachments are too heavy) and **Retry**, which sends it again with the same key: it never goes
+out twice.
+Involved: EMAIL_INBOX-F05
+
+### EMAIL_INBOX-F13 Write a new email
+<!-- from WORKBOOK.md sha256:a269ae7d33cc -->
+Status: not done — the "Write an email" window and sending without an earlier conversation are missing
+Vertical: common
+Actor: employee, manager, administrator, owner
+Screen: Inbox
+Steps:
+1. Press **Write an email**.
+2. Choose **From** (one of the accounts you have access to), type **To**, **Cc** if needed, the **Subject** and the
+   text, and attach whatever is needed: for example, an order to a supplier's sales rep.
+3. Press **Send**: the window closes, the email starts a conversation of that account, already open, and goes out as
+   when answering.
+In: the account, the addresses, the subject, the text, the attachments and a sending key.
+Out: a new conversation with its email, sent as when answering (EMAIL_INBOX-F12); if **To** is the address of a
+Customers record, the conversation is linked to it.
+If it fails: a mistyped address shows under its field and nothing is sent; without a subject, "Type the subject.". The
+rest, as when answering.
+Involved: EMAIL_INBOX-F12, Customers
+
+### EMAIL_INBOX-F14 Answer from the usual email program
+<!-- from WORKBOOK.md sha256:e54022c604b3 -->
+Status: not done — reading each account's sent folder is missing
+Vertical: common
+Actor: anyone with the mailbox password
+Screen: Inbox
+Steps:
+1. Someone answers an email from their usual email program, outside the Hub.
+2. At the next reading, the answer shows up in the conversation's thread as an email from the business, marked "From
+   another program".
+3. The conversation stops waiting for a reply and nothing is added to **Unread**.
+In: the emails of the mailbox's sent folder.
+Out: the email, in its conversation; notice `email_inbox.message.received`. An email sent from the Hub is not repeated
+when it is read in "Sent".
+If it fails: if the sent folder cannot be read, the thread does not show it until the next reading; the mailbox still
+has it.
+Involved: EMAIL_INBOX-F05
+
+### EMAIL_INBOX-F15 Assign a conversation to someone on the team
+<!-- from WORKBOOK.md sha256:4a27240d6f6e -->
+Status: not done — assigning, with the piece shared with the WhatsApp inbox, is missing
+Vertical: common
+Actor: employee (to themselves), manager, administrator, owner
+Screen: Inbox
+Steps:
+1. Open the conversation.
+2. Press **Assign to me**, or choose someone in **Assigned to** (manager, administrator and owner only), or **Remove
+   assignment**.
+3. The list and the window show the assignment, on every open screen.
+In: to whom: to me, to a person with access to the account or to nobody. Each person shows by their name in My profile
+or, without it, their account's, or what goes before the @ of their email, never the whole email.
+Out: the conversation is assigned; notice `email_inbox.conversation.assigned`.
+If it fails: the employee never takes a conversation away from someone else ("This conversation is already with Ana.")
+nor assigns it to someone else ("You may only assign conversations to yourself."). It is only assigned to someone with
+access to the account. The manager does reassign, and their **Assign to me** does not override anyone either.
+Involved: the business's team (the people with access to the account)
+
+### EMAIL_INBOX-F16 Change a conversation's status
+<!-- from WORKBOOK.md sha256:50714bdaf0a4 -->
+Status: not done — the status, with the piece shared with the WhatsApp inbox, is missing
+Vertical: common
+Actor: employee, manager, administrator, owner
+Screen: Inbox
+Steps:
+1. In the conversation's window, press **Open**, **Pending** (waiting for the other side) or **Closed** (solved).
+2. The list shows it at once on every screen.
+3. If the other side writes again, the conversation goes back to **Open** on its own.
+In: the chosen status.
+Out: notice `email_inbox.conversation.status_changed`. Nothing changes in the mailbox.
+If it fails: the reason inside the window; the status does not change.
+Involved: no other app
+
+### EMAIL_INBOX-F17 Leave an internal note
+<!-- from WORKBOOK.md sha256:cae3fa7819e8 -->
+Status: not done — the notes, with the piece shared with the WhatsApp inbox, are missing
+Vertical: common
+Actor: employee, manager, administrator, owner
+Screen: Inbox
+Steps:
+1. In the conversation's window, **Internal note** tab: type and press **Add note**.
+2. The note shows in the thread, in yellow, with its author (by name, never their email) and its time; the other side
+   never sees it and it does not go to the mailbox.
+3. Whoever wrote it, the manager, the administrator and the owner can **Delete it**.
+In: the note's text.
+Out: notice `email_inbox.note.added` / `email_inbox.note.deleted`.
+If it fails: the reason in the window; the employee does not delete someone else's note.
+Involved: no other app
+
+### EMAIL_INBOX-F18 Link the conversation to a record or create the record
+<!-- from WORKBOOK.md sha256:a0a6788d88ad -->
+Status: not done — linking to a record or creating it from the conversation is missing
+Vertical: common
+Actor: employee, manager, administrator, owner
+Screen: Inbox
+Steps:
+1. In the window without a record, **Link to a record** searches Customers by name, phone or email; choosing one links
+   it.
+2. Or **Create record**: creates in Customers a record with the sender's name (or their address, if it has no name)
+   and their email, with the source "Email", and links it.
+3. With a record, **See record** goes to it and **Unlink** removes it.
+In: the chosen record, or nothing to create it.
+Out: notice `email_inbox.conversation.customer_linked`.
+If it fails: Customers' reasons (for example, an email that is not valid).
+Involved: Customers, BASE-F119
+
+### EMAIL_INBOX-F19 Ask the assistant to draft, search or summarise
+<!-- from WORKBOOK.md sha256:d8332b39c92c -->
+Status: not done — the assistant's tools over the inbox are missing
+Vertical: common
+Actor: employee, manager, administrator, owner
+Screen: assistant
+Steps:
+1. Ask the assistant what you would do in the inbox: "summarise the conversation with Reformas Lema", "which suppliers'
+   emails from this week are still unanswered?", "tell Ana that Thursday at 10 suits us", "write to
+   pedidos@proveedor.es asking for two boxes of shampoo".
+2. It searches, filters, sorts and summarises over the accounts you have access to, with what your role lets you see.
+3. To answer or write, it drafts the email and shows it whole in its confirmation card: from which account, to whom,
+   the subject, the text and the attachments. You send it when you confirm; if you ask for changes, it shows it again.
+4. It also assigns, changes the status, leaves notes and moves conversations, always with its card before doing
+   anything.
+In: what the person asks, with their accounts and permissions.
+Out: the same as on the screen: the same operations and the same notices.
+If it fails: what the person cannot see does not come out, and what they cannot do is told to them. The assistant never
+sends an email without the person's confirmation.
+Involved: BASE-F97
+
+### EMAIL_INBOX-F20 Send a quote or an invoice from one of the business's accounts
+<!-- from WORKBOOK.md sha256:5832457b615a -->
+Status: not done — the extension point of the business's email and "Send from" in Invoicing are missing
+Vertical: common
+Actor: employee, manager, administrator, owner
+Screen: Invoicing (the "Send by email" window of the quote and the invoice)
+Steps:
+1. When sending a quote or an invoice by email, if whoever sends has access to some connected account, the window
+   offers **Send from**: one of their accounts or, as until now, ERPlora on behalf of the business.
+2. With an account chosen, the email goes out from it, as when writing a new email, with the document attached as a
+   PDF.
+3. The email starts a conversation of that account in the inbox, and the customer's reply lands in it.
+In: the document, the customer's address and the chosen account.
+Out: the email, sent through the account's server and stored in its conversation; Invoicing records the sending as
+always.
+If it fails: with no account connected or no access to any, the window does not offer **Send from** and the email goes
+out as today. If the chosen account asks to check the password, it is said and nothing goes out; if the server refuses
+it, the sending stays as not sent with its reason, like any sending of Invoicing.
+Involved: INVOICE-F26, INVOICE-F34, EMAIL_INBOX-F13
+
+### EMAIL_INBOX-F21 Erase a customer's conversations from their record
+<!-- from WORKBOOK.md sha256:475fa9d953f1 -->
+Status: not done — the reaction to erasing a record's data is missing
+Vertical: common
+Actor: system
+Screen: none (it is erased from the record, in Customers)
+Steps:
+1. In Customers, a record's personal data are erased.
+2. All the conversations linked to that record are erased from the inbox, with their notes. The emails stay in the
+   business's mailbox, which is what keeps them.
+In: the notice `customer.customer.erased`.
+Out: the conversations erased from the Hub; notice `email_inbox.conversation.erased` for each one.
+If it fails: the notice is retried; repeating it changes nothing.
+Involved: CUSTOMER-F16
+
+### EMAIL_INBOX-F22 Merge two records of the same customer
+<!-- from WORKBOOK.md sha256:972817dc6e69 -->
+Status: not done — the reaction to merging records is missing
+Vertical: common
+Actor: system
+Screen: none (they are merged from Customers)
+Steps:
+1. In Customers, a duplicate record is merged into another.
+2. The conversations of the absorbed record move to the one that stays, without touching anything else.
+In: the notice `customer.customer.merged`.
+Out: the conversations, on the record that stays.
+If it fails: the notice is retried; repeating it changes nothing.
+Involved: CUSTOMER-F13
+
+## Services: what goes in and what comes out
+<!-- from WORKBOOK.md sha256:ec353996d2ed -->
+
+Everything can be asked for through the screens, the assistant and the API, with the same rules and the same
+permissions. Besides the permission of their role, each operation on the email checks that whoever asks is on the
+account's access list; an API key, that of whoever created it. What belongs to an account without access neither comes
+out nor is touched, and the error is the same as if it did not exist.
+
+The other side's address only comes out to whoever sees customers' contact details (BASE-F119): to anyone else it
+arrives empty, and where whoever wrote without a name is named, masked ("a•••@gmail.com"). Searching or sorting by the
+address is refused to them as an action without permission. Writing a new email to a typed address they can do: it
+starts a new conversation, which says nothing about anyone.
+
+### What it offers: queries (they read and change nothing)
+<!-- from WORKBOOK.md sha256:94069863c8a7 -->
+
+| Operation | What it returns | Flows |
+|---|---|---|
+| `email_inbox.account.list` | The accounts whoever asks has access to, with their unread conversations; in Settings, all of them, with their status, who sees them and their last reading | F01–F04, F09 |
+| `email_inbox.conversation.list` | Conversations of one account (or of all theirs), by view, with search by contact, subject or text, filters of status, assignment, unread, customer and who is waiting for a reply, and order | F09, F11 |
+| `email_inbox.conversation.detail` | One conversation (by id or by contact) with its record, its assignment, its status and its view | F09 |
+| `email_inbox.message.list` | The emails of a conversation, from the most recent to the oldest, with their attachments and their sending status | F09, F10, F12, F14 |
+| `email_inbox.note.list` | The internal notes of a conversation | F17 |
+| `email_inbox.agent.list` | The people with access to an account, to whom a conversation can be assigned | F15 |
+| `email_inbox.account.senders` | The accounts a person can send from: what the business's email reads to offer "Send from"; it is no tool of the assistant and has no route in the API | F20 |
+
+### What it offers: actions (they change data)
+<!-- from WORKBOOK.md sha256:4437059453f7 -->
+
+| Operation | What it does | Flows |
+|---|---|---|
+| `email_inbox.account.discover` | Looks up an address's server settings in Mozilla's database and in the domain's (stores nothing; it is an action because it waits for other servers outside any transaction) | F01 |
+| `email_inbox.account.connect` | Tries signing in and sending and, if the server accepts, stores the account with its encrypted password | F01 |
+| `email_inbox.account.update` | Changes the password or the server, trying them first | F03 |
+| `email_inbox.account.set_access` | Sets the list of people with access to an account | F02 |
+| `email_inbox.account.disconnect` | Disconnects the account and erases its copy in the Hub (irreversible) | F04 |
+| `email_inbox.account.refresh` | Asks to read at once the accounts of whoever opens the inbox | F05 |
+| `email_inbox.attachment.fetch` | Fetches an email's attachment from the mailbox (stores nothing; it is an action for the same reason as `account.discover`) | F10 |
+| `email_inbox.message.send` | Stores and sends an answer in a conversation or a new email from an account; asks for one key per sending | F12, F13, F20 |
+| `email_inbox.message.retry` | Sends again an email that did not go out, with the same key | F12, F13 |
+| `email_inbox.conversation.mark_read` | Sets **Unread** to zero | F09 |
+| `email_inbox.conversation.assign` | Assigns or unassigns; "Assign to me" does not override anyone | F15 |
+| `email_inbox.conversation.set_status` | Open, pending or closed | F16 |
+| `email_inbox.conversation.move` | To "Important" or to "Other", once or always for its sender | F07 |
+| `email_inbox.conversation.link_customer` | Links to a record, creates the record or unlinks | F18 |
+| `email_inbox.note.add` / `email_inbox.note.delete` | Internal notes | F17 |
+
+From the system (no public route):
+
+| Operation | Who calls it | Flows |
+|---|---|---|
+| `email_inbox.account.sync` | the worker's task that reads the accounts | F05, F06, F14 |
+| `email_inbox.message.claim_delivery`, `email_inbox.message.record_delivery` | the sendings | F12, F13, F20 |
+| `email_inbox.delivery.resume` | the worker's task that retries the sendings | F12, F13, F20 |
+| `email_inbox.conversation.claim_for_customer`, `email_inbox.conversation.release_customer` | the reactions to Customers | F08 |
+| `email_inbox.conversation.move_customer` | the reactions to Customers | F22 |
+| `email_inbox.conversation.erase_for_customer` | the reactions to Customers | F21 |
+
+### What it announces
+<!-- from WORKBOOK.md sha256:a0ed281e55bd -->
+
+`email_inbox.account.connected`, `email_inbox.account.updated`, `email_inbox.account.access_changed`,
+`email_inbox.account.disconnected`, `email_inbox.account.synced`, `email_inbox.message.received`,
+`email_inbox.message.sent`, `email_inbox.message.delivered`, `email_inbox.message.failed`,
+`email_inbox.conversation.read`, `email_inbox.conversation.assigned`, `email_inbox.conversation.status_changed`,
+`email_inbox.conversation.moved`, `email_inbox.conversation.customer_linked`, `email_inbox.conversation.erased`,
+`email_inbox.note.added`, `email_inbox.note.deleted`.
+They carry identifiers, never an address, a name, a subject or the text of an email.
+
+### What it reacts to and what it needs from other apps
+<!-- from WORKBOOK.md sha256:382678ee2f37 -->
+
+- **Customers** (required): `customer.customer.created` and `customer.customer.updated` link the conversations
+  without a record of that address (F08); `customer.customer.merged` moves them to the record that stays (F22);
+  `customer.customer.deleted` leaves them without a record and another live record of the address claims them;
+  `customer.customer.restored` links them again (F08); `customer.customer.erased` erases them (F21). It reads the
+  records by email address and creates records only with `customer.customer.create`.
+
+### Who uses it
+<!-- from WORKBOOK.md sha256:ca7f12d5de63 -->
+
+- **Invoicing**, through the platform's business email: it reads the accounts each person can send from and sends
+  through them (F20). Invoicing does not need the inbox: without it, or without accounts, it sends as always.
+- The **assistant**: every operation with a route, with human references ("answer Ana", "assign the Reformas Lema email
+  to Luis", "write from pedidos@ to the supplier"), with the accounts and permissions of whoever talks. Before changing
+  anything it asks to confirm with its card (BASE-F97), which names each record as the screens name it, never by its
+  id, and in a sending shows the whole email. For the assistant, an "email" and an "email account" are this inbox's.
+
+### Who can do what
+<!-- from WORKBOOK.md sha256:a0cc5a9e6b05 -->
+
+| Permission | Owner | Administrator | Manager | Employee |
+|---|---|---|---|---|
+| `email_inbox.view` (read, open attachments, mark as read) | yes | yes | yes | yes |
+| `email_inbox.reply` (answer, write new emails, retry, notes, status, record, move to "Important" or "Other", assign a free one to oneself) | yes | yes | yes | yes |
+| `email_inbox.assign` (assign to someone else, take it from someone else, delete others' notes) | yes | yes | yes | no |
+| `email_inbox.configure` (Settings: connect, correct and disconnect accounts and decide who sees them) | yes | yes | no | no |
+
+Besides, everything that touches an account's email requires being on its access list, also for the owner and the
+administrator, who can add themselves from Settings. The system's operations ask for `email_inbox.receive`, which no
+role has.

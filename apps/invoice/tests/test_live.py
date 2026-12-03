@@ -7,10 +7,12 @@ from live.live_registry import live_registry
 from apps.customer import events as customer_events
 from apps.invoice import events
 from apps.tax import events as tax_events
+from base import events as base_events
 
 EVENTS_SOURCE = Path(events.__file__).read_text()
 TAX_EVENTS_SOURCE = Path(tax_events.__file__).read_text()
 CUSTOMER_EVENTS_SOURCE = Path(customer_events.__file__).read_text()
+BASE_EVENTS_SOURCE = Path(base_events.__file__).read_text()
 INVOICE = [
     "invoice.invoice.issued",
     "invoice.invoice.rectified",
@@ -58,6 +60,8 @@ TAX_RULES = [
     "tax.rule.activated",
     "tax.settings.updated",
 ]
+# A template without a logo of its own shows the business's (INVOICE-F39).
+TEMPLATES = ["invoice.template.saved", "invoice.template.deleted", "base.business.logo_changed"]
 
 
 def invoice_queries():
@@ -91,12 +95,20 @@ def test_each_query_and_its_events():
         "invoice.quote.get": QUOTES,
         "invoice.quote_email.list": QUOTE_EMAILS,
         "invoice.quote_numbering.get": ["invoice.quote.created", "invoice.quote_numbering.updated"],
+        "invoice.template.list": TEMPLATES,
+        "invoice.template.get": TEMPLATES,
     }
 
 
 def test_every_event_is_a_literal_of_events_py():
-    # Invoicing's own events, or those of Taxes and Customers (requirements), each a literal of its app's events.py.
-    sources = {"invoice": EVENTS_SOURCE, "tax": TAX_EVENTS_SOURCE, "customer": CUSTOMER_EVENTS_SOURCE}
+    # Invoicing's own events, those of Taxes and Customers (requirements) and the business's logo, each a literal of its
+    # app's events.py.
+    sources = {
+        "invoice": EVENTS_SOURCE,
+        "tax": TAX_EVENTS_SOURCE,
+        "customer": CUSTOMER_EVENTS_SOURCE,
+        "base": BASE_EVENTS_SOURCE,
+    }
     for on in invoice_queries().values():
         for event in on:
             assert f'"{event}"' in sources[event.partition(".")[0]], event
@@ -125,6 +137,8 @@ def test_issuing_re_runs_the_lists_the_series_and_the_book_but_not_the_issuer():
         "invoice.quote.list",
         "invoice.quote.get",
         "invoice.quote_numbering.get",
+        "invoice.template.list",
+        "invoice.template.get",
     }
 
 

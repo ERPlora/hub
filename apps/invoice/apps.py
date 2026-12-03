@@ -21,6 +21,7 @@ class InvoiceConfig(LiveAppConfig):
         "QuoteSeries": "settings",
         "Quote": "history",
         "QuoteLine": "history",
+        "DocumentTemplate": "settings",
     }
     kind = "app"
     verbose_name = _("Invoicing")
@@ -58,7 +59,9 @@ class InvoiceConfig(LiveAppConfig):
         "invoice.view_all_invoices": _("View everyone's invoices"),
         "invoice.add_invoice": _("Issue and email invoices, invoice a sale, replace a receipt and mark invoices paid"),
         "invoice.rectify_invoice": _("Issue corrective invoices"),
-        "invoice.manage_series": _("Create and change invoice series and the quote numbering"),
+        "invoice.manage_series": _(
+            "Create and change invoice series, the quote numbering and the templates of quotes and invoices"
+        ),
         "invoice.manage_issuer": _("Set up the issuer"),
         "invoice.public": _("Request the full invoice of a receipt on the public page"),
         "invoice.view_quote": _("View quotes"),
@@ -67,6 +70,8 @@ class InvoiceConfig(LiveAppConfig):
     # The page base's public door serves without a session at /p/<slug>/invoice/<code> (INVOICE-F04): whoever opens
     # it holds ``invoice.public`` and nothing else.
     public_pages = {"invoice": "invoice.public"}
+    # The templates' own logos: the documents that show them reach the customer, as the business's logo does.
+    public_media = ["invoice/logos/"]
     # A closed list no model field holds: the kinds of a free block of a quote or an invoice.
     choices = {"block_kind": BLOCK_KINDS}
     # Keys are the customer roles as the SaaS sends them (``hub_`` prefix included). Receiving the
