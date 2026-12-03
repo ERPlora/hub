@@ -73,6 +73,9 @@ class Conversation(UUIDModel):
     # Whose the last email is (inbound or outbound): an open conversation whose last email is inbound waits for a reply.
     last_message_direction = models.CharField(_("last email's direction"), max_length=10, blank=True)
     last_inbound_at = models.DateTimeField(_("other side's last email"), null=True, blank=True)
+    # Plain text that every reply sent from the Hub in this conversation carries at its end, never kept in the reply's
+    # own text: the business's chat gives its visitor's link to go on in the chat.
+    reply_footer = models.TextField(_("reply footer"), blank=True)
     created_at = models.DateTimeField(_("created at"), auto_now_add=True)
     updated_at = models.DateTimeField(_("updated at"), auto_now=True)
 
@@ -152,7 +155,8 @@ class Message(UUIDModel):
     quoted = models.TextField(_("quoted text"), blank=True)
     # The email's formatting, sanitized: nothing active and no image from outside.
     html = models.TextField(_("formatted text"), blank=True)
-    # What the mailbox has of each file: {"part", "name", "content_type", "size", "content_id"}; never its content.
+    # Each file: {"id", "name", "content_type", "size", "content_id", "part"}; never its content. ``id`` is the
+    # Hub's own and stays; ``part`` is where it is in the mailbox's copy, once read there.
     attachments = models.JSONField(_("attachments"), default=list, blank=True)
     # The headers that decided its view, as they came.
     headers = models.JSONField(_("headers"), default=dict, blank=True)

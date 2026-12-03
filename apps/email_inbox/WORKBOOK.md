@@ -671,6 +671,7 @@ conversación nueva, que no dice nada de nadie.
 | `email_inbox.conversation.move` | A «Importantes» o a «Otros», una vez o siempre para su remitente | F07 |
 | `email_inbox.conversation.link_customer` | Une a una ficha, crea la ficha o desune | F18 |
 | `email_inbox.note.add` / `email_inbox.note.delete` | Notas internas | F17 |
+| `email_inbox.account.set_chat` | Marca la cuenta que usa el chat del negocio, que pasa a ir la primera (o la desmarca); no es herramienta del asistente ni tiene ruta en la API | F01 |
 
 Del sistema (sin ruta pública):
 
@@ -682,6 +683,8 @@ Del sistema (sin ruta pública):
 | `email_inbox.conversation.claim_for_customer`, `email_inbox.conversation.release_customer` | las reacciones a Clientes | F08 |
 | `email_inbox.conversation.move_customer` | las reacciones a Clientes | F22 |
 | `email_inbox.conversation.erase_for_customer` | las reacciones a Clientes | F21 |
+| `email_inbox.message.receive` | el chat del negocio: guarda el mensaje de su visitante como un correo recibido y lo deja en la bandeja de entrada del buzón | F05 |
+| `email_inbox.conversation.transcript` | el chat del negocio: la conversación como la ve su visitante, sin notas ni datos del buzón | F09 |
 
 ### Lo que avisa
 
@@ -824,8 +827,10 @@ Desconectar una cuenta borra su copia entera en el Hub (F04); borrar los datos d
 - **Responder a todos y la firma**: la respuesta va a la dirección de respuesta del correo, y a los demás se les añade
   en «Cc» a mano.
 - **Pendiente de enlazar: el Chat del negocio con sus clientes**, que funciona encima de esta bandeja: la cuenta que
-  use el chat irá la primera en la columna de cuentas, sus conversaciones llevarán su marca de chat y su formulario de
-  conectar será el de F01.
+  use el chat va la primera en la columna de cuentas, con «Chat del negocio» bajo su dirección; las conversaciones que
+  empieza el chat llevan su marca «Chat» y sus mensajes, «Por el chat»; cada respuesta que sale del Hub en una de ellas
+  lleva al final el enlace para seguir en el chat, que no se guarda en el texto de la respuesta; y su formulario de
+  conectar es el de F01.
 
 ## Lo que NO hace, a propósito
 

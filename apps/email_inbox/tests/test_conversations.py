@@ -24,7 +24,8 @@ def test_a_new_conversation_is_an_open_important_email_thread():
         conversation.has_attachments,
         conversation.customer,
         conversation.assigned_to,
-    ) == ("open", "important", "email", 0, False, None, None)
+        conversation.reply_footer,
+    ) == ("open", "important", "email", 0, False, None, None, "")
 
 
 def test_a_new_email_is_one_received_from_the_mailbox():
