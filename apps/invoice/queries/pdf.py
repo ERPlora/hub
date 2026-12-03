@@ -3,7 +3,6 @@ sends it. A quote's prints the same way (``queries/quote_documents.py``)."""
 
 import base64
 import re
-from dataclasses import replace
 
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
@@ -12,7 +11,7 @@ from live.errors import OperationError
 from live.operations import operation
 
 from apps.invoice.models import Invoice
-from apps.invoice.queries.documents import qr_of, render_document
+from apps.invoice.queries.documents import invoice_page
 from apps.invoice.queries.rows import find_invoice
 from apps.invoice.schemas.invoices import DocumentIn
 from apps.invoice.schemas.pdf import InvoicePdfOut
@@ -20,18 +19,13 @@ from base import pdf
 
 CONTENT_TYPE = "application/pdf"
 PDF_UNAVAILABLE = _("The PDF cannot be made right now. Try again later.")
-#: Whoever may see an invoice gets its QR with it, as its paper carries it.
-QR_PERMISSION = "verifactu.view_record"
 #: What some computer refuses in a file's name.
 _REFUSED = re.compile(r'[<>:"/\\|?*]+')
 
 
 def printed(ctx: OperationContext, invoice: Invoice, *, duplicate: bool = False) -> bytes:
     """The PDF of ``invoice``'s A4, with its VeriFactu QR, in its own language or else in the language of ``ctx``."""
-    qr = qr_of(replace(ctx, permissions=ctx.permissions | {QR_PERMISSION}), invoice)
-    with translation.override(invoice.language or ctx.language):
-        page = render_document(invoice, duplicate=duplicate, qr=qr)
-    return pdf_of(ctx, page)
+    return pdf_of(ctx, invoice_page(ctx, invoice, duplicate=duplicate))
 
 
 def pdf_of(ctx: OperationContext, page: str) -> bytes:

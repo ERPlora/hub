@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// The lines of an open invoice or quote (INVOICE-F17, F31; the old detail's table): «#» (the items' count), «Description»,
+// The lines of an invoice on its public page (INVOICE-F04; the old detail's table): «#» (the items' count), «Description»,
 // «Qty», «Price» (WITHOUT the tax, RD 1619/2012 art. 6.1.f), «Disc.» when a line has one, the rate (and the equivalence
 // surcharge next to it) named by the tax the invoice declares («VAT %», «IGIC %», «IPSI %»; «Tax %» when it mixes them),
 // «Base», «Tax», «Total»; every figure the server's, written in the page's language (a rectifying line with its sign). A

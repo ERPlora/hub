@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   paperDocument,
   PRINT_DOCUMENT_COMMAND,
+  printDocumentInTheApp,
   printInTheApp,
   PrintRefused,
   printRefusal,
@@ -168,6 +169,29 @@ describe('printInTheApp', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const invoke = vi.fn<Invoke>(async () => Promise.reject(new Error('print_document_refused')));
     const refused = await printInTheApp(page(), { title: 'T' }, inTheApp(invoke)).catch((error: unknown) => error);
+    expect((refused as PrintRefused).reason).toBe('refused');
+  });
+});
+
+describe('printDocumentInTheApp', () => {
+  const DOCUMENT = '<!doctype html><html lang="es"><head><title>Factura F-1</title><style>@page { size: A4; }</style></head><body>F-1</body></html>';
+
+  it('in a browser asks nothing and never writes the document', async () => {
+    const html = vi.fn(() => DOCUMENT);
+    await expect(printDocumentInTheApp(html, {})).resolves.toBe(false);
+    expect(html).not.toHaveBeenCalled();
+  });
+
+  it("in the app, hands the whole document as it is to the system's print screen", async () => {
+    const invoke = vi.fn<Invoke>(async () => null);
+    await expect(printDocumentInTheApp(() => DOCUMENT, inTheApp(invoke))).resolves.toBe(true);
+    expect(invoke).toHaveBeenCalledExactlyOnceWith(PRINT_DOCUMENT_COMMAND, { html: DOCUMENT });
+  });
+
+  it('a refusal of the app comes back with its reason', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const invoke = vi.fn<Invoke>(async () => Promise.reject('print_document_refused'));
+    const refused = await printDocumentInTheApp(() => DOCUMENT, inTheApp(invoke)).catch((error: unknown) => error);
     expect((refused as PrintRefused).reason).toBe('refused');
   });
 });

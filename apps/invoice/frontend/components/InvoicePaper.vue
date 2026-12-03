@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// The A4 paper of an invoice (INVOICE-F18), what «Print / PDF» prints: the old `<ok-invoice>` sheet, the
+// The A4 paper of an invoice on its public page (INVOICE-F04), what its «Print / PDF» prints: the old `<ok-invoice>` sheet, the
 // same layout as the server's `templates/invoice/invoice.html` (the Printing app's and a PDF's). The issuer
 // and the document block on top (the title by kind — invoice, simplified invoice, rectifying invoice —,
 // «Copy» on a reprint, number, date and, when it differs, the operation date; the due date and how it is paid, the ones it

@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { PRINT_ROOT_CLASS, PRINTING_CLASS, printPaper } from './print';
+import { PRINT_ROOT_CLASS, PRINTING_CLASS, printFrame, printPaper } from './print';
 import { PRINT_DOCUMENT_COMMAND, PrintRefused } from './print-paper';
 
 // Read from disk: Vitest empties a stylesheet imported in a test.
@@ -118,5 +118,51 @@ describe('printPaper', () => {
     // No rule hides the page while nothing of this module prints: another app's paper prints as before.
     expect(css).not.toMatch(/(^|[ }])body > :not/);
     expect(css).not.toContain('@page');
+  });
+});
+
+describe('printFrame', () => {
+  const PAGE = '<!doctype html><html lang="es"><head><title>Factura F-1</title></head><body><div class="sheet">F-1</div></body></html>';
+
+  /** A frame holding the server's whole page, whose window prints into `printed`. */
+  function frame() {
+    const doc = new DOMParser().parseFromString(PAGE, 'text/html');
+    const win = { focus: vi.fn(), print: vi.fn() };
+    return { element: { contentDocument: doc, contentWindow: win } as unknown as HTMLIFrameElement, win };
+  }
+
+  it("in a browser prints the frame's own page, never the screen around it", async () => {
+    const page = vi.spyOn(window, 'print').mockImplementation(() => {});
+    const { element, win } = frame();
+    await printFrame(element);
+    expect(win.print).toHaveBeenCalledOnce();
+    expect(page).not.toHaveBeenCalled();
+    expect(roots()).toHaveLength(0);
+    expect(marked()).toBe(false);
+  });
+
+  it("inside the installed app, the frame's whole page goes to the app's print screen", async () => {
+    const invoke = vi.fn<Invoke>(async () => null);
+    inTheApp(invoke);
+    const { element, win } = frame();
+    await printFrame(element);
+    expect(win.print).not.toHaveBeenCalled();
+    const [command, args] = invoke.mock.calls[0];
+    expect(command).toBe(PRINT_DOCUMENT_COMMAND);
+    expect((args as { html: string }).html).toMatch(/^<!doctype html><html lang="es"><head><title>Factura F-1<\/title>/i);
+    expect((args as { html: string }).html).toContain('<div class="sheet">F-1</div>');
+  });
+
+  it('a refusal of the app comes back with its reason, and the frame does not print', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    inTheApp(async () => Promise.reject('print_document_refused'));
+    const { element, win } = frame();
+    await expect(printFrame(element)).rejects.toBeInstanceOf(PrintRefused);
+    expect(win.print).not.toHaveBeenCalled();
+  });
+
+  it('a frame that holds no page yet prints nothing and says so', async () => {
+    const empty = { contentDocument: null, contentWindow: null } as unknown as HTMLIFrameElement;
+    await expect(printFrame(empty)).rejects.toThrow('print: the frame holds no page');
   });
 });

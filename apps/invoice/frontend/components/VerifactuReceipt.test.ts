@@ -1,7 +1,7 @@
-// The «VeriFactu receipt» of an open invoice (INVOICE-F17 with VERIFACTU-F19; the old detail's card): the state
-// of its record at the AEAT, its CSV once the AEAT answered, the QR to scan and «Check at the tax agency ↗», which
-// opens the AEAT's own page in another tab (in the installed app, the system browser). A record of the AEAT's
-// test environment says so.
+// The «VeriFactu receipt» of an issued invoice (INVOICE-F17 with VERIFACTU-F19), one line above its A4: the state of
+// its record at the AEAT, its CSV once the AEAT answered and «Check at the tax agency ↗», which opens the AEAT's own
+// page in another tab (in the installed app, the system browser). The QR to scan is the A4's own, on top of it. A
+// record of the AEAT's test environment says so.
 import { StatusPill } from '@erplora/ui/components';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -36,13 +36,13 @@ async function setup(record: Record<string, unknown> = {}, locale: 'en' | 'es' =
 }
 
 describe('VerifactuReceipt', () => {
-  it('says the state at the AEAT, the CSV, the QR and where to check it', async () => {
+  it('says the state at the AEAT, the CSV and where to check it; the QR is the A4’s', async () => {
     const s = await setup();
     expect(s.find('invoice-verifactu').text()).toContain('VeriFactu receipt');
     expect(s.pill().label).toBe('Accepted');
     expect(s.pill().tone).toBe('success');
     expect(s.find('invoice-verifactu-csv').text()).toBe('CSV: A-ZGTHW2SE4KQ8B2');
-    expect(s.find('invoice-verifactu-qr').attributes('src')).toBe(RECORD.qr_svg);
+    expect(s.wrapper.find('img').exists()).toBe(false);
     const check = s.find('invoice-verifactu-check');
     expect(check.text()).toBe('Check at the tax agency ↗');
     expect([check.attributes('href'), check.attributes('target'), check.attributes('rel')]).toEqual([

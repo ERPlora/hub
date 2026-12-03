@@ -129,29 +129,30 @@ Vacía: «Aún no hay facturas.». Cargando: «Cargando…». Error: el mensaje 
 una acción de fila sale como aviso encima de la tabla.
 
 #### Ficha de factura
-Se abre desde una fila de **Facturas** (`/invoice/invoices/<id>`). Arriba, «Factura {número}» con la
-etiqueta de estado y los botones de solo icono «Imprimir / PDF», «Descargar PDF» y «Enviar por correo» (este, para
-quien emite facturas; cada uno dice su nombre al pasar el ratón) y «← Volver». Si el último correo no salió, el aviso «La factura no se ha enviado por correo» y por qué. Si es una factura completa o una
-rectificativa de una factura completa sin NIF del cliente, el aviso «Esta factura no tiene el NIF del
-cliente: la impresora de tiques no puede sacarla como factura completa.». Debajo, «Tipo», «Serie»,
-«Fecha de emisión», «Fecha de operación» (si es otra), «Vencimiento», «Forma de pago» e «IBAN» (los que tenga), «Cliente», «NIF cliente», «Dirección», «Emisor»,
-«Origen» («Venta del TPV», «Alta manual», «Sustituye a una factura simplificada», «Rectificación»,
-«Devolución de la venta», «Anulación de la venta»), «Venta» (su número), «Presupuesto» (el número del presupuesto del que
-sale, que lo abre), «Rectifica a» (el número de la original, que la abre), «Sustituye a» / «Sustituida por» (enlaces), «Rectificativas» (las que la
-corrigen), «Pagada el» y «Notas»; debajo, «Correo»: a quién y cuándo se ha enviado cada vez («Enviada a … el …»,
-«Enviando a …» o «No enviada a …»). Las líneas: «#», «Descripción», «Cant.», «Precio», el tipo con el
-nombre del impuesto que declara la factura («IVA %», «IGIC %» o «IPSI %»; «Imp. %» si mezcla impuestos),
-«Base», «Impuesto», «Total» (en el móvil, cada línea en bloque); sin líneas, «Sin líneas de detalle.». El
-desglose por tipo («IVA 21 %», «Recargo de equivalencia 5,2 %», «Exento (E1)», «No sujeto»,
-«Inversión del sujeto pasivo») con su base y su cuota, y los totales «Base», «Impuestos» y «Total»; si la factura lleva
-retención, detrás, «Retención IRPF 15 %» (en negativo) y «Total a pagar». Los
-botones «Marcar pagada», «Rectificar» y «Factura completa» (solo en un tique que no se ha sustituido)
-con la misma regla que en la fila. Un rechazo sale justo encima de esos botones. Con **VeriFactu** activa y
-permiso para ver sus registros, debajo, la tarjeta «Justificante VeriFactu»: el estado del registro en la AEAT
-(«Pendiente», «Enviado, sin respuesta», «Aceptado», «Aceptado con errores» o «Rechazado»; «Pruebas (AEAT de
-pruebas)» si es del entorno de pruebas), el «CSV» cuando la AEAT ya contestó, el QR y «Validar en la Agencia
-Tributaria ↗». Sin VeriFactu, sin registro todavía o sin permiso, no sale la tarjeta.
-Error al abrir: «Factura no encontrada» o el mensaje del fallo, con «← Volver».
+Se abre desde una fila de **Facturas** (`/invoice/invoices/<id>`) y es la propia factura: su A4, el que genera el
+servidor, el mismo de su PDF, tal como lo recibe el cliente. Va centrado, en papel blanco con el tema claro y con el
+oscuro, con el QR de VeriFactu arriba («QR tributario:» y «VERI*FACTU») si la factura tiene su registro; en una
+pantalla más estrecha que la hoja, el A4 entero se encoge al ancho, sin cortarse. En la barra, Atrás, «Factura
+{número}» y los botones de solo icono, que dicen su nombre al pasar el ratón: «Imprimir / PDF», «Descargar PDF» y, para
+quien emite facturas, «Enviar por correo» y «Marcar pagada» (este, solo en las que están «Emitida» o «Vencida» y no
+son rectificativas); para quien rectifica, «Rectificar» (solo en las que no son rectificativas, no están canceladas
+ni sustituidas); y «Factura completa», con su texto, en un tique que no se ha sustituido. En el teléfono esas acciones
+van al «⋮» de la barra.
+
+Encima del A4, la etiqueta de su estado y lo que el A4 no dice: si es una factura completa o una rectificativa de una
+factura completa sin NIF del cliente, el aviso «Esta factura no tiene el NIF del cliente: la impresora de tiques no
+puede sacarla como factura completa.»; si el último correo no salió, «La factura no se ha enviado por correo» y por
+qué; el rechazo de «Marcar pagada»; con **VeriFactu** activa y permiso para ver sus registros, el «Justificante
+VeriFactu» en una línea: el estado del registro en la AEAT («Pendiente», «Enviado, sin respuesta», «Aceptado»,
+«Aceptado con errores» o «Rechazado»; «Pruebas (AEAT de pruebas)» si es del entorno de pruebas), el «CSV» cuando la
+AEAT ya contestó y «Validar en la Agencia Tributaria ↗»; y los documentos con los que se enlaza, cada uno abre el
+suyo: «Presupuesto» (del que sale), «Rectifica a», «Sustituye a» / «Sustituida por» y «Rectificativas», con «Pagada
+el» y «Correo»: a quién y cuándo se ha enviado cada vez («Enviada a … el …», «Enviando a …» o «No enviada a …»).
+Cargando: la forma de la hoja con líneas grises. Con VeriFactu, el A4 espera a su registro para salir con su QR y, si
+el registro llega después, se vuelve a cargar solo. Si no se puede leer el registro, en lugar del A4, «No se pudo leer
+su registro de VeriFactu, y una factura nunca se enseña ni se imprime sin su QR.», y no se imprime. Error al abrir:
+«Factura no encontrada» o «No se pudo cargar el detalle»; si el A4 no llega, «No se pudo cargar el documento», el
+motivo del servidor si lo da, y «Reintentar».
 
 #### Enviar por correo
 Ventana que abre «Enviar por correo» en la ficha. Lleva el campo «Correo del cliente», con el correo de la ficha del
@@ -276,8 +277,9 @@ aceptado» o «Marcar rechazado») y, al confirmar, dicen «Presupuesto {número
 rechazado»). «Descargar PDF» guarda el A4 del presupuesto con su número de nombre (INVOICE-F33); «Enviar por correo» abre
 la ventana de la factura (**Facturas** › «Enviar por correo») con la nota «El presupuesto … va adjunto en PDF. Las
 respuestas llegan al correo del propietario del negocio.» y, al enviar, el aviso «Enviando el presupuesto a …»
-(INVOICE-F34). Aceptado, rechazado o facturado, y para quien no hace presupuestos, la hoja se lee como la imprime el papel
-y no se cambia. Mientras no hay cambios sin guardar, la hoja se pone al día sola; lo que llega del servidor nunca pisa lo
+(INVOICE-F34). Aceptado, rechazado o facturado, y para quien no hace presupuestos, en lugar de la hoja sale su A4, el que
+genera el servidor, el mismo de su PDF, centrado y en papel blanco (en una pantalla estrecha, encogido al ancho), y no se
+cambia. Mientras no hay cambios sin guardar, la hoja se pone al día sola; lo que llega del servidor nunca pisa lo
 escrito.
 Cargando: la forma de la hoja con líneas grises. Error al abrir: «Presupuesto no encontrado» o «No se pudo cargar el
 presupuesto».
@@ -394,7 +396,7 @@ del territorio, sale sin preguntar, y una vez emitida, también.
 | INVOICE-F35 | Convertir un presupuesto aceptado en factura | hecho |
 | INVOICE-F36 | Escribir un presupuesto sobre su hoja | hecho |
 | INVOICE-F37 | Pasar un presupuesto de borrador a pendiente | hecho |
-| INVOICE-F38 | Emitir una factura a mano sobre su hoja | parcial — falta que la factura emitida se vea en la misma hoja, de solo lectura |
+| INVOICE-F38 | Emitir una factura a mano sobre su hoja | hecho |
 | INVOICE-F39 | Guardar y elegir el modelo de los presupuestos y las facturas | no hecho — faltan el modelo del negocio, su ventana, su selector y su logo y su color en la hoja y en el A4 |
 | INVOICE-F40 | Pedir al asistente partidas y bloques para la hoja abierta | no hecho — faltan las herramientas que la hoja ofrece al asistente y lo propuesto resaltado en ella |
 | INVOICE-F41 | Pasar a la hoja un presupuesto en PDF, Word o Excel con el asistente | no hecho — falta proponer en la hoja el documento entero |
@@ -443,8 +445,8 @@ Pasos:
    año, con el nombre, el NIF, la dirección, el país y el tipo de documento del cliente copiados del
    cobro (o, si el cobro no los trae, de la ficha del cliente), y cada línea con su precio sin IVA y su
    descuento aparte (RD 1619/2012, art. 6.1.f).
-3. Aparece en **Facturas** como «Factura», «Pagada», «Venta del TPV», y la ficha enseña «NIF cliente» y
-   «Dirección».
+3. Aparece en **Facturas** como «Factura», «Pagada», «Venta del TPV», y su A4, en la ficha, lleva el NIF y la
+   dirección del cliente.
 Entra: la venta cobrada como factura (`sale.sale.completed` con tipo de documento factura) y los datos
 fiscales del cliente que viajan en el aviso.
 Sale: la F1 (avisa `invoice.invoice.issued`). Es una copia: editar después la ficha del cliente no la
@@ -483,13 +485,13 @@ Pasos:
    la base imponible de la factura entera y solo resta de lo que cobras: el IVA y el total no cambian, y la hoja añade lo
    retenido y el «Total a pagar».
 7. Pulsa «Emitir factura»; está en gris hasta que el negocio ha dicho su moneda (cada precio se lee en ella). Se abre la
-   ficha de la factura emitida, con su número, «Emitida» y «Origen» «Alta manual», y la lista la enseña.
-8. El vencimiento, la forma de pago y el IBAN se ven en la ficha y en el papel, y van en su PDF y en su correo. Desde
-   el día siguiente al vencimiento, si no se ha cobrado, la lista y la ficha dicen «Vencida», y al marcarla pagada,
-   «Pagada».
-9. La retención se ve en la ficha y en el papel, después del total: en una factura de 100 € más el 21 % de IVA con
-   retención del 15 %, «Total» 121,00 €, «Retención IRPF 15 %» -15,00 € y «Total a pagar» 106,00 €. La lista enseña el
-   total de la factura.
+   ficha de la factura emitida, su A4 con su número y la etiqueta «Emitida», y la lista la enseña.
+8. El vencimiento, la forma de pago y el IBAN se ven en su A4, el de la ficha, el que se imprime y el de su PDF, y van en
+   su correo. Desde el día siguiente al vencimiento, si no se ha cobrado, la lista y la ficha dicen «Vencida», y al
+   marcarla pagada, «Pagada».
+9. La retención se ve en su A4, después del total: en una factura de 100 € más el 21 % de IVA con retención del 15 %,
+   «TOTAL» 121,00 €, «Retención IRPF 15 %» -15,00 € y «Total a pagar» 106,00 €. La lista enseña el total de la
+   factura.
 Entra: lo que escribe la persona; el emisor configurado. La fecha, el vencimiento y la retención se pueden decir
 también al asistente («hazle una factura a Carpintería Lema con fecha de ayer y vencimiento a 30 días», «hazle una
 factura a Carpintería Lema con retención del 15») y por la API; sin fecha, la factura es de hoy, y sin retención, se
@@ -873,23 +875,26 @@ Actor: empleado (sus facturas), responsable y administrador (las de todos)
 Pantalla: Ficha de factura
 Pasos:
 1. En **Facturas**, abre la factura. La que acabas de emitir a mano en su hoja se abre sola al emitirla.
-2. Lee la cabecera (con el «Vencimiento», si lo tiene), las líneas (con su «Precio» sin IVA y antes de descuentos y, si alguna lo tiene, la
-   columna «Dto.» con el descuento sin IVA), el desglose y los totales (y, si lleva retención, lo retenido y lo que se
-   cobra).
-3. Con **VeriFactu**, lee debajo el «Justificante VeriFactu»: el estado del registro en la AEAT, su «CSV»
-   cuando la AEAT ya contestó y el QR, que se puede escanear o abrir con «Validar en la Agencia Tributaria ↗» (en la
-   app instalada, en el navegador del dispositivo).
-4. «Rectifica a», «Sustituye a», «Sustituida por» y las rectificativas abren el documento enlazado.
-5. «← Volver» regresa a la lista.
-Entra: la factura y sus líneas y, con VeriFactu, su registro.
+2. Lee su A4, el mismo que recibe el cliente y que sale en su PDF: el emisor, la fecha y, los que tenga, el
+   vencimiento, la forma de pago y el IBAN, a quién se factura y a la atención de quién, las filas en el orden de su
+   hoja (con su precio sin IVA y antes de descuentos y, si alguna lo tiene, el descuento sin IVA), el desglose y los
+   totales (y, si lleva retención, lo retenido y lo que se cobra), y con VeriFactu, arriba, el QR de su registro.
+3. Con **VeriFactu**, lee encima el «Justificante VeriFactu»: el estado del registro en la AEAT, su «CSV» cuando la
+   AEAT ya contestó y «Validar en la Agencia Tributaria ↗», que abre la página de la AEAT de ese registro (en la app
+   instalada, en el navegador del dispositivo).
+4. «Presupuesto», «Rectifica a», «Sustituye a», «Sustituida por» y las rectificativas abren el documento enlazado.
+5. Atrás regresa a la lista.
+Entra: la factura y su A4 y, con VeriFactu, su registro.
 Sale: nada; solo se lee. La ficha se pone al día sola si mientras tanto se paga, se rectifica o la AEAT
-contesta.
-Si falla: «Factura no encontrada» o el motivo del fallo. Sin VeriFactu, sin registro todavía o sin permiso
-para verlo, la ficha sale sin la tarjeta del justificante. En la app instalada, si no puede abrir la página de la
-AEAT, «No se ha podido abrir esa página. Inténtalo de nuevo.». Una factura que la persona no ve (la de otro,
-para un empleado) no se abre, tampoco por su número: «Factura no encontrada», como una que no existe. Lo que
-rectifica o sustituye a una suya es suyo, así que sus enlaces se abren.
-Implicados: INVOICE-F03, VERIFACTU-F19, INVOICE-F38
+contesta, y el A4 se vuelve a cargar solo si su registro llega después de abrirla.
+Si falla: «Factura no encontrada» o el motivo del fallo; si el A4 no llega, «No se pudo cargar el documento», con
+«Reintentar». Sin VeriFactu, sin registro todavía o sin permiso para verlo, la ficha sale sin el justificante. Si no se
+puede leer el registro de una factura que lo tiene, no se enseña su A4: «No se pudo leer su registro de VeriFactu, y
+una factura nunca se enseña ni se imprime sin su QR.». En la app instalada, si no puede abrir la página de la AEAT, «No
+se ha podido abrir esa página. Inténtalo de nuevo.». Una factura que la persona no ve (la de otro, para un empleado) no
+se abre, tampoco por su número: «Factura no encontrada», como una que no existe. Lo que rectifica o sustituye a una
+suya es suyo, así que sus enlaces se abren.
+Implicados: INVOICE-F03, INVOICE-F18, INVOICE-F25, VERIFACTU-F19, INVOICE-F38
 
 ### INVOICE-F18 Imprimir o guardar en PDF una factura
 Estado: hecho
@@ -901,21 +906,25 @@ Pasos:
    impresora, con el QR de VeriFactu si tiene su registro, y se lee, por ejemplo, «Enviado a
    Oficina.».
 3. Si no (sin Impresión encendida, sin impresora del sistema, o si no se pudo leer su registro de VeriFactu
-   para esa impresora), se abre el diálogo de impresión del dispositivo (el del navegador o, en la app
-   instalada, su pantalla de impresión: el diálogo del sistema, con la impresora o «Guardar como PDF», y el
-   trabajo llamado, por ejemplo, «Factura FACT-2026-000003») con la factura en A4 (con VeriFactu, arriba el QR del registro con
-   «QR tributario:» y
-   «VERI*FACTU»; emisor, con su NIF-IVA si está inscrito en el ROI, fecha y, los que tenga, «Vencimiento», «Forma de pago» e «IBAN», «Facturar a» con «A la atención de», las filas en el orden de su hoja (las partidas, las secciones con su subtotal y las notas), los bloques libres antes de la tabla o después de los totales, desglose por tipo, totales, si lleva retención lo retenido y lo que se cobra, y la nota de lo que rectifica),
-   desde donde se puede guardar como PDF. Mientras llega el registro, «Imprimir / PDF» espera: el papel
-   nunca sale sin su QR.
-4. Siempre en el idioma de quien imprime. Un documento de una venta sale como «Copia» (el original fue
-   el papel del cobro); uno emitido desde Facturación, como original.
+   para esa impresora), el dispositivo imprime el A4 de la ficha, el que genera el servidor, el mismo de su PDF: se abre
+   el diálogo de impresión del dispositivo (el del navegador o, en la app instalada, su pantalla de impresión: el
+   diálogo del sistema, con la impresora o «Guardar como PDF», y el trabajo llamado, por ejemplo, «Factura
+   FACT-2026-000003») con ese A4 solo, con sus márgenes, sin nada de la pantalla que lo rodea: con VeriFactu, arriba el
+   QR del registro con «QR tributario:» y «VERI*FACTU»; el emisor, con su NIF-IVA si está inscrito en el ROI, la fecha
+   y, los que tenga, el vencimiento, la forma de pago y el IBAN, a quién se factura y a la atención de quién, las filas en
+   el orden de su hoja (las partidas, las secciones con su subtotal y las notas), los bloques libres antes de la tabla o
+   después de los totales, el desglose por tipo, los totales, si lleva retención lo retenido y lo que se cobra, y la nota
+   de lo que rectifica. Una fila no se parte entre dos páginas y el subtotal de una sección no empieza solo una página.
+   «Imprimir / PDF» espera a que el A4 haya llegado: con VeriFactu, el A4 espera a su registro y nunca sale sin su QR.
+4. En el idioma de quien imprime; en el dispositivo, como su A4 y su PDF, la que emitió la cuenta de ERPlora sale en el
+   de su pagador. Un documento de una venta sale como «Copia» (el original fue el papel del cobro); uno emitido desde
+   Facturación, como original.
 5. En la impresora del sistema, en el diálogo del dispositivo y en el PDF, el QR de VeriFactu mide de 30 a 40 mm de
    lado sin contar su margen blanco, como pide la AEAT (Orden HAC/1177/2024, art. 21.1).
 Entra: la factura y sus líneas.
 Sale: el papel; la factura no cambia. Cada pulsación, un papel.
-Si falla: «No se pudo imprimir la factura», también si no se puede leer el registro de VeriFactu de una
-factura que lo tiene (no se imprime sin su QR). Si la app instalada no abre su pantalla de impresión, el
+Si falla: «No se pudo imprimir la factura». Si no se puede leer el registro de VeriFactu de una factura que lo tiene, la
+ficha no tiene A4 que imprimir y lo dice (no se imprime sin su QR). Si la app instalada no abre su pantalla de impresión, el
 aviso dice por qué tras dos puntos («…: esta versión de la app de ERPlora no puede imprimir; actualízala»,
 «…: el servicio de impresión del dispositivo no se abrió»…). La de otro, para un empleado, ni se imprime ni
 se descarga: la API y el asistente dicen «Factura no encontrada.». Pedida al asistente, solo se hace si una impresora
@@ -1024,10 +1033,10 @@ Pasos:
    por la numeración (INVOICE-F14). Las ventas y las facturas hechas a mano van en las series del negocio («TICKET»,
    «FACT», «RECT» o las que cree), en la misma cadena de VeriFactu. Una factura de la cuenta se corrige en la cuenta,
    con su abono: aquí no se ofrece «Rectificar» (INVOICE-F08) ni «Factura completa» (INVOICE-F05).
-7. En **Facturas** y en su ficha (INVOICE-F16, INVOICE-F17), una factura de la cuenta sale como lo que es: «Origen»
-   «erplora.com» y «Pagada», porque la cuenta solo la manda cuando el cliente ha pagado; abonada entera, «Cancelada».
-   Su abono dice también «erplora.com» y, como toda rectificativa, «Emitida». Ninguna ofrece «Marcar pagada»
-   (INVOICE-F19). La lista filtra y ordena por ese mismo estado, y el filtro «Origen» no las da por hechas a mano: se
+7. En **Facturas** (INVOICE-F16), una factura de la cuenta sale como lo que es: «Origen» «erplora.com» y «Pagada»,
+   porque la cuenta solo la manda cuando el cliente ha pagado; abonada entera, «Cancelada». Su abono dice también
+   «erplora.com» y, como toda rectificativa, «Emitida». Su ficha (INVOICE-F17) dice el mismo estado. Ninguna ofrece
+   «Marcar pagada» (INVOICE-F19). La lista filtra y ordena por ese mismo estado, y el filtro «Origen» no las da por hechas a mano: se
    buscan por su serie.
 8. Quién entra en ese negocio y cómo es HUBS-F39 (erplora.com); que no tiene plan ni compra nada, BASE-F11 y BASE-F40.
 Entra: la factura de la cuenta: su número, su fecha, sus importes, cómo tributa, el pagador, sus líneas
@@ -1081,15 +1090,16 @@ Pasos:
 2. Se descarga un fichero que se llama como la factura, por ejemplo «FACT-2026-000003.pdf»; si el número lleva una barra
    u otro signo que un fichero no admite, en su lugar va un guion. En la app instalada queda en Descargas y un aviso
    dice dónde.
-3. Es el A4 que saca «Imprimir / PDF» y dice lo mismo: emisor, fecha y, los que tenga, «Vencimiento», «Forma de pago» e
-   «IBAN», «Facturar a» con «A la atención de», las
-   filas en el orden de su hoja (las partidas con sus descuentos, las secciones con su subtotal y las notas), los bloques
-   libres antes de la tabla o después de los totales, el desglose por tipo con su recargo, los totales, la retención y «Total a pagar» si la
-   lleva, lo que rectifica y las notas. Con VeriFactu, arriba va el QR del registro, con «QR tributario:» y
-   «VERI*FACTU», que se puede escanear. El texto se puede seleccionar y buscar. Una factura larga sigue en más páginas,
-   con la cabecera de las líneas en cada una y los totales al final.
-4. Sale en el idioma de quien la descarga, como su papel; la que emitió la cuenta de ERPlora, en el de su
-   pagador. Un documento de una venta sale como «Copia», igual que al imprimirlo desde la ficha.
+3. Es el A4 que enseña la ficha y que saca «Imprimir / PDF», y dice lo mismo: emisor, fecha y, los que tenga,
+   «Vencimiento», «Forma de pago» e «IBAN», «Facturar a» con «A la atención de», las filas en el orden de su hoja (las
+   partidas con sus descuentos, las secciones con su subtotal y las notas), los bloques libres antes de la tabla o
+   después de los totales, el desglose por tipo con su recargo, los totales, la retención y «Total a pagar» si la lleva,
+   lo que rectifica y las notas. Con VeriFactu, arriba va el QR del registro, con «QR tributario:» y «VERI*FACTU», que
+   se puede escanear. El texto se puede seleccionar y buscar. Una factura larga sigue en más páginas, con la cabecera de
+   las líneas en cada una y los totales al final; una fila nunca se parte entre dos páginas y el subtotal de una sección
+   va con su última partida, nunca solo al principio de una página.
+4. Sale en el idioma de quien la descarga, como su A4 en la ficha; la que emitió la cuenta de ERPlora, en el de su
+   pagador. Un documento de una venta sale como «Copia», igual que en la ficha y al imprimirla.
 5. Lo mismo se puede pedir al asistente («descárgame el PDF de la FACT-2026-000003»): el fichero queda bajo su
    respuesta, con «Descargar» y su nombre.
 Entra: la factura, sus líneas y, con VeriFactu, el QR de su registro.
@@ -1205,7 +1215,7 @@ Entra: el presupuesto y lo que cambia.
 Sale: el presupuesto con sus cambios y sus importes recalculados, en el mismo estado; su número no cambia, aunque la
 fecha pase a otro año. Avisa `invoice.quote.updated` con los campos cambiados; si no cambia nada, no avisa.
 Si falla: solo se cambia uno en borrador o pendiente (también si ya caducó: así se le alarga la validez). Uno aceptado,
-rechazado o facturado se lee en su hoja sin poder cambiarlo, y al asistente o por la API, «Este presupuesto ya no se
+rechazado o facturado se ve como su A4, sin poder cambiarlo, y al asistente o por la API, «Este presupuesto ya no se
 puede cambiar: solo se cambia mientras está en borrador o pendiente.». Lo que falta o no vale, como al hacerlo. Uno que
 no existe, «Presupuesto no encontrado.». No se cambia nada.
 Implicados: INVOICE-F28, INVOICE-F30, INVOICE-F36, INVOICE-F40
@@ -1386,7 +1396,8 @@ Pasos:
 6. Pulsa «Guardar». Un presupuesto nuevo queda «Borrador», con su número, y se sigue cambiando mientras está en borrador
    o pendiente; también al asistente («añade una sección de mantenimiento con 10 horas a 45 €») o por la API, con las
    filas y los bloques en su orden.
-7. Aceptado, rechazado o facturado, la hoja se ve igual pero ya no se cambia; uno aceptado lleva «Convertir en factura».
+7. Aceptado, rechazado o facturado, en lugar de la hoja sale su A4, el del servidor, el mismo de su PDF, y ya no se
+   cambia; uno aceptado lleva «Convertir en factura».
    La ventana de conversión dice qué bloques libres pasan a la factura, todos marcados de entrada, y se desmarca el que no
    deba ir; pasan también el cliente, «A la atención de», las partidas con sus secciones y sus notas y la nota al pie.
 8. En el teléfono, la hoja ocupa el ancho, cada partida se lee en dos líneas, las acciones de la barra van a su «⋮», el
@@ -1427,12 +1438,12 @@ se puede guardar, no se marca y la hoja dice por qué. Uno que no existe, «Pres
 Implicados: INVOICE-F28, INVOICE-F30, INVOICE-F31, INVOICE-F34, INVOICE-F36
 
 ### INVOICE-F38 Emitir una factura a mano sobre su hoja
-Estado: parcial — falta que la factura emitida se vea en la misma hoja, de solo lectura: su ficha y su página pública siguen siendo las de siempre, con sus filas, sus bloques y «A la atención de»
+Estado: hecho
 Actor: empleado, responsable, administrador, asistente
 Pantalla: Facturas, Hoja de la factura, asistente, API
 Pasos:
-1. En **Facturas**, **+** abre la hoja de una factura nueva: la misma del presupuesto (INVOICE-F36), con lo propio de una
-   factura, como en INVOICE-F03: la serie, la fecha (la de expedición, que es también la de la operación), el
+1. En **Facturas**, **+** abre la hoja de una factura nueva: la misma del presupuesto, con lo propio de una factura, como
+   en la factura a mano: la serie, la fecha (la de expedición, que es también la de la operación), el
    vencimiento, la forma de pago y el IBAN (de entrada, los datos de cobro del negocio) y, bajo los totales, la retención
    de IRPF.
 2. El cliente se busca en Clientes, y su ficha pone el nombre, el NIF y la dirección que una factura completa necesita;
@@ -1441,9 +1452,9 @@ Pasos:
    añaden, se mueven y se quitan como en el presupuesto. La forma de pago no es un bloque del «+»: es la de la factura.
 4. Pulsa «Emitir factura»: se emite y se abre su ficha. Hasta entonces no se guarda nada, y salir con cambios pregunta
    «¿Descartar los cambios?».
-5. Emitida, su ficha es la misma hoja, de solo lectura, con su número de serie, el QR de VeriFactu y el justificante
-   (INVOICE-F17), y se imprime, se descarga en PDF y se envía como siempre (INVOICE-F18, INVOICE-F25, INVOICE-F26).
-   Corregirla es una rectificativa (INVOICE-F08).
+5. Emitida, su ficha es su A4, el que genera el servidor, con sus filas y sus bloques en el orden de la hoja, su número
+   de serie, el QR de VeriFactu y, encima, el justificante, y se imprime, se descarga en PDF y se envía como siempre.
+   Corregirla es una rectificativa.
 6. Al asistente o por la API, la factura a mano admite las mismas filas y los mismos bloques, en su orden.
 Entra: lo de la factura a mano (INVOICE-F03), con las filas en su orden (cada una, una partida, una sección o una nota),
 los bloques libres y «A la atención de».
@@ -1452,8 +1463,8 @@ su PDF y su página pública. Una sección o una nota no tiene cantidad, precio,
 impuesto ni el total, ni en el desglose ni en el cierre del impuesto por tipo. La descripción de la operación que va a
 VeriFactu se hace solo con las partidas, y el registro, su huella y su QR son los mismos con secciones y notas que sin
 ellas. La rectificativa de una factura con secciones lleva solo sus partidas.
-Si falla: como al emitir una factura a mano (INVOICE-F03); una sección o una nota vacías y una factura sin partidas, como
-en el presupuesto (INVOICE-F36). No se emite nada, no se gasta número y lo escrito se queda en la hoja.
+Si falla: como al emitir una factura a mano; una sección o una nota vacías y una factura sin partidas, como en el
+presupuesto. No se emite nada, no se gasta número y lo escrito se queda en la hoja.
 Implicados: INVOICE-F03, INVOICE-F08, INVOICE-F17, INVOICE-F18, INVOICE-F25, INVOICE-F26, INVOICE-F35, INVOICE-F36, INVOICE-F39, INVOICE-F40
 
 ### INVOICE-F39 Guardar y elegir el modelo de los presupuestos y las facturas
@@ -1546,6 +1557,7 @@ entera.
 | El tique que abre su código (número, fecha y total) y, si ya la tiene, su factura completa con su QR de VeriFactu | la página pública | F04 | `invoice.public.ticket` |
 | La factura vigente de una venta | ver | F20 | `invoice.invoice.by_source` |
 | El documento imprimible (HTML A4) de una factura | ver | F18 | `invoice.invoice.document` |
+| El A4 de una factura tal como lo enseña su ficha (la página de la que sale su PDF, con el QR de VeriFactu), servido como página para el marco de la pantalla | ver | F17 | `invoice.invoice.page` |
 | El PDF de una factura, con el QR de VeriFactu, en un fichero | ver | F25 | `invoice.invoice.pdf` |
 | Los correos en que se ha enviado una factura (a quién, cuándo y cómo acabó cada uno) y el correo de la ficha del cliente | ver | F26 | `invoice.email.list` |
 | La rectificativa que emitiría rectificar una factura, sin emitirla ni gastar número (lo que el asistente enseña antes de su confirmación y dentro de ella) | rectificar | F08 | `invoice.invoice.rectification_preview` |
@@ -1562,18 +1574,19 @@ entera.
 | Un presupuesto con sus filas, sus bloques y sus importes, por su id o su número | ver los presupuestos | F31, F36 | `invoice.quote.get` |
 | La numeración de los presupuestos del año: prefijo, formato y el número que llevará el próximo, sin gastarlo | ver los presupuestos | F32 | `invoice.quote_numbering.get` |
 | El PDF de un presupuesto, en un fichero | ver los presupuestos | F33 | `invoice.quote.pdf` |
+| El A4 de un presupuesto que ya no se escribe tal como lo enseña su página (la de su PDF), servido como página para el marco de la pantalla | ver los presupuestos | F31 | `invoice.quote.page` |
 | Los correos en que se ha enviado un presupuesto (a quién, cuándo y cómo acabó cada uno) y el correo de la ficha de su cliente | ver los presupuestos | F34 | `invoice.quote_email.list` |
 | Cómo va una factura de ERPlora (por el `id` del SaaS) | solo el sistema | F23 | `invoice.invoice.platform_status` |
 | El A4 de una factura de ERPlora, en su idioma | solo el sistema | F23 | `invoice.invoice.platform_document` |
 | Si el hub de plataforma puede emitir ahora (en producción, solo con el envío real a la AEAT abierto) | solo el sistema | F23 | `invoice.invoice.platform_health` |
 
-Todas menos el Excel y los PDF se pueden seguir en vivo.
+Todas menos el Excel, los PDF y los A4 de la pantalla se pueden seguir en vivo.
 
 ### Lo que ofrece: acciones (cambian datos)
 
 | Qué hace | Quién puede | Flujos | Servicio |
 |---|---|---|---|
-| Emite una factura a mano, con su fecha y, si se quiere, su vencimiento, sus datos de cobro y su retención de IRPF | emitir | F03 | `invoice.invoice.create` |
+| Emite una factura a mano, con su fecha y, si se quiere, su vencimiento, sus datos de cobro y su retención de IRPF | emitir | F03, F38 | `invoice.invoice.create` |
 | Emite la factura de una venta cobrada (también la reacción a su cobro) | emitir | F01, F02, F06 | `invoice.invoice.create_from_sale` |
 | Sustituye un tique por una factura completa | emitir | F04, F05 | `invoice.invoice.substitute` |
 | Emite, con el código del tique y los datos del cliente, la factura completa que lo sustituye, y la devuelve con su QR de VeriFactu | la página pública | F04 | `invoice.public.substitute` |
@@ -1795,7 +1808,8 @@ permisos, hacer presupuestos y emitir (`invoice.add_quote` e `invoice.add_invoic
   presupuesto (`pages/QuoteSheetPage.vue`) junta sus piezas `Sheet*`, `BlockInserter` y `DocumentBlock` con los
   composables `useQuoteSheet` (lo que se lee y si se puede escribir), `useQuoteDraft` (lo escrito, sus faltas y si hay
   cambios), `useQuoteSheetActions` (guardar y lo que guarda antes de actuar), `useSheetRows`, `useSheetBlocks` y
-  `useKeyboardMove`; de la ficha de factura usa `SendEmailModal` (con `kind="quote"`) y `useDocumentEmails`. La ventana de
+  `useKeyboardMove`; de la ficha de factura usa `SendEmailModal` (con `kind="quote"`), `useDocumentEmails`,
+  `usePdfDownload` y, para el que ya no se escribe, `DocumentFrame` con su A4 (`invoice.quote.page`). La ventana de
   convertir comparte con la factura a mano `useInvoiceTerms` (la serie, las fechas, el cobro, el cliente y la retención) e
   `InvoiceDateFields`. La hoja de una factura nueva (`pages/InvoiceSheetPage.vue`, `/invoice/invoices/new`) es la misma
   hoja: comparte con la del presupuesto `SheetHead`, `SheetParties` (con el cliente entero de `RecipientFields` en su
@@ -2308,8 +2322,19 @@ se publican en esa pestaña. Lo que esas partes dejaron de decir, y quien mantie
 
 27. **El PDF de una factura** (INVOICE-F25):
     - **Un botón propio, «Descargar PDF», junto a «Imprimir / PDF»**: descargar e imprimir son dos acciones en Square,
-      Wix y QuickBooks; Holded y TeamSystem Facturas también descargan desde la factura. El diálogo de impresión sigue
-      como está.
+      Wix y QuickBooks; Holded y TeamSystem Facturas también descargan desde la factura. El diálogo de impresión imprime
+      ese mismo A4.
+    - **La ficha es ese A4** (INVOICE-F17): de una factura hubo tres versiones (la ficha, el papel que pintaba el
+      navegador y el PDF) y quien la emitía no veía lo que recibía su cliente. La ficha enseña el A4 del servidor en un
+      marco aislado (`components/DocumentFrame.vue`, `sandbox` sin scripts) cargado de su propia ruta
+      (`invoice.invoice.page`, con su CSP: nada que cargar ni ejecutar y solo el Hub lo enmarca), la misma cadena de la
+      que sale el PDF (`invoice_page` de `queries/documents.py`): no puede decir otra cosa. No se incrusta el PDF, que
+      Chrome de Android no pinta dentro de una página, ni se pinta con una librería; y una página propia pasa la CSP del
+      Hub tal como está, cuando meter el HTML en la página (`srcdoc`) exigiría abrir Trusted Types.
+    - **Imprimir en el dispositivo imprime ese A4** (`printFrame` de `base/frontend/lib/print.ts`): la ventana del marco
+      lo imprime con sus propias reglas de página (A4 y sus márgenes), sin nada de la pantalla; en la app instalada, su
+      documento entero va a `print_document`, que solo admite HTML. Imprimir los bytes del PDF exigiría el visor de PDF de
+      Chrome en un marco, que el de Android no tiene, o una orden nueva en la app.
     - **Es el A4 que ya imprime el servidor**: la plantilla del papel (`templates/invoice/invoice.html`) pasada a PDF, la
       misma del archivo fiscal de una baja y de las facturas de ERPlora. Una segunda maqueta acabaría diciendo otra cosa.
       Por eso también tiene PDF un tique (Quipu no lo hace: sin cliente no genera PDF).

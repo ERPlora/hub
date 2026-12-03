@@ -3,16 +3,15 @@
 // «Mark as sent» passes a draft to pending; «Mark as accepted» and «Mark as rejected» ask first; «Download PDF» prints it.
 // Each of these saves what was written first, so the quote they act on is the one on the sheet.
 import { useConfirm } from '@erplora/ui/components';
-import { ApiError, useCommand, useLiveClient } from '@erplora/ui/sdk';
-import { toastError, toastSuccess } from '@erplora/ui/shell';
+import { useCommand, useLiveClient } from '@erplora/ui/sdk';
+import { toastSuccess } from '@erplora/ui/shell';
 import { type Ref, shallowRef } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { saveFile } from '../../../../base/frontend/lib/download';
-import { downloadable } from '../lib/files';
 import { refusal } from '../lib/refusal';
 import { placed, type SheetFailure } from '../lib/sheetProblems';
 import type { QuoteOut } from '../operations/quotes';
+import { usePdfDownload } from './usePdfDownload';
 import type { QuoteDraft } from './useQuoteDraft';
 import { useT } from './useT';
 
@@ -74,28 +73,22 @@ function useSheetSave(draft: QuoteDraft, quote: Readonly<Ref<QuoteOut | null | u
 
 /** «Download PDF»: what was written is saved first, so the PDF prints the sheet. */
 function useSheetPdf(quote: Readonly<Ref<QuoteOut | null | undefined>>, sheet: { busy: Ref<boolean>; saved: () => Promise<boolean> }) {
-  const t = useT();
   const client = useLiveClient();
   const { busy, saved } = sheet;
-  /** The PDF is being made: its button says «Preparing…». */
-  const preparing = shallowRef(false);
+  const file = usePdfDownload();
 
   async function pdf(): Promise<void> {
     const doc = quote.value;
     if (!doc || busy.value || !(await saved())) return;
-    busy.value = preparing.value = true;
+    busy.value = true;
     try {
-      const file = downloadable(await client.api.call('invoice.quote.pdf', { quote_id: doc.id }));
-      await saveFile(file.filename, file.blob, t);
-    } catch (error) {
-      const reason = error instanceof ApiError || error instanceof Error ? error.message : String(error);
-      toastError(t('invoice.detail.pdf.failed', { reason }));
+      await file.download(() => client.api.call('invoice.quote.pdf', { quote_id: doc.id }));
     } finally {
-      busy.value = preparing.value = false;
+      busy.value = false;
     }
   }
 
-  return { pdf, preparing };
+  return { pdf, preparing: file.preparing };
 }
 
 export function useQuoteSheetActions(draft: QuoteDraft, quote: Readonly<Ref<QuoteOut | null | undefined>>) {

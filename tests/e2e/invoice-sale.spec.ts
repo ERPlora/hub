@@ -15,8 +15,7 @@ import { pickDay } from './date-time-fields';
 import { A, api, login, shot, shown } from './helpers';
 import { cleanUp as cleanCustomers } from './customer-helpers';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
-import { cleanInvoices, deliver, ensureIssuer, flowShots, invoiceOf, snapshotSeries } from './invoice-helpers';
-import { printedPageMargin } from './browser-print';
+import { a4, a4PageMargin, cleanInvoices, countPrints, deliver, ensureIssuer, flowShots, invoiceOf, snapshotSeries } from './invoice-helpers';
 import { chargeByApi, cleanSales, newestSaleOf, stamp } from './sale-helpers';
 
 const RUN = stamp();
@@ -113,47 +112,32 @@ test('INVOICE-F02 and F18: a sale charged as an invoice at the till is a full in
     await expect(shown(p).locator('[data-testid=invoice-list-row]', { hasText: invoice.number }).first()).toBeVisible();
   });
 
-  // Opened: its header, its recipient, its lines and totals.
+  // Opened: its A4, the server's, with its recipient, its lines and totals.
   await row.click();
   await page.waitForURL(new RegExp(`/invoice/invoices/${invoice.id}$`));
   const detail = shown(page);
-  await expect(detail.locator('[data-testid=invoice-detail-title]')).toHaveText(`Invoice ${invoice.number}`);
-  await expect(detail.locator('[data-testid=invoice-detail-customer-tax-id]')).toHaveText('B12345674');
-  await expect(detail.locator('[data-testid=invoice-detail-source]')).toHaveText('POS sale');
-  await expect(detail.locator('[data-testid=invoice-detail-sale]')).toHaveText(sale.number);
-  await expect(detail.locator('[data-testid=invoice-detail-total]')).toContainText(/12[.,]10/);
-  // Its VeriFactu receipt (VERIFACTU-F19): the record sealed with it, its state at the AEAT and its QR.
+  for (const said of [invoice.number, 'B12345674', `e2e Talleres ${RUN}`, 'Copy']) await expect(a4(page)).toContainText(said);
+  await expect(a4(page)).toContainText(/12[.,]10/);
+  // Its VeriFactu receipt (VERIFACTU-F19): the record sealed with it, its state at the AEAT, and its QR on the A4.
   const sealed = await api<{ record: { qr_url: string; status: string } | null }>(context, A, 'GET', `/verifactu/records/by_invoice?invoice_id=${invoice.id}`);
   expect(sealed.data.record, 'the invoice was sealed in VeriFactu').not.toBeNull();
   await expect(detail.locator('[data-testid=invoice-verifactu]')).toBeVisible();
   await expect(detail.locator('[data-testid=invoice-verifactu-check]')).toHaveAttribute('href', sealed.data.record!.qr_url);
+  await expect(a4(page)).toContainText('QR tributario:');
+  await expect(a4(page)).toContainText('VERI*FACTU');
   await flowShots(page, 'INVOICE-F17', async (p) => {
     await expect(shown(p).locator('[data-testid=invoice-verifactu]')).toBeVisible();
   });
 
-  // «Print / PDF»: with no system printer in the queue, the browser's dialog prints the A4 paper alone
-  // (captured at the moment it prints, once the queue said «not queued»).
-  await page.evaluate(() => {
-    const w = window as unknown as { __printed?: string[]; print: () => void };
-    w.__printed = [];
-    w.print = () => {
-      const paper = document.querySelector('body.ep-printing > .ep-print-root [data-testid=invoice-paper]');
-      w.__printed!.push(paper?.textContent ?? '');
-    };
-  });
-  await detail.locator('[data-testid=invoice-detail-print]').click();
-  await expect.poll(() => page.evaluate(() => (window as unknown as { __printed: string[] }).__printed.length)).toBe(1);
-  const printed = await page.evaluate(() => (window as unknown as { __printed: string[] }).__printed);
-  expect(printed[0]).toContain(invoice.number);
-  expect(printed[0]).toContain(`e2e Talleres ${RUN}`);
-  expect(printed[0]).toContain('Copy');
-  // The screen's paper carries the record's QR, in the AEAT's words: never without it.
-  expect(printed[0]).toContain('QR tributario:');
-  expect(printed[0]).toContain('VERI*FACTU');
-  // On paper it fills the sheet, with no margin of the browser's.
-  expect(await printedPageMargin(page)).toBe('0px');
+  // «Print / PDF»: with no system printer in the queue, the device prints the A4 on screen, the server's, and nothing
+  // else of the screen; on paper it keeps the A4's own margins.
+  await expect(detail.locator('[data-testid=invoice-document-print]')).toBeEnabled();
+  const prints = await countPrints(page);
+  await detail.locator('[data-testid=invoice-document-print]').click();
+  await expect.poll(prints).toEqual({ a4: 1, screen: 0 });
+  expect(await a4PageMargin(page)).toBe('14mm');
   await flowShots(page, 'INVOICE-F18', async (p) => {
-    await expect(shown(p).locator('[data-testid=invoice-detail-print]')).toBeVisible();
+    await expect(a4(p)).toContainText(invoice.number);
   });
 });
 
@@ -179,14 +163,14 @@ test('INVOICE-F01 and F09: a ticket refunded whole in Sales gets its rectifying 
   await expect(shown(page).locator('[data-testid=invoice-list-row]', { hasText: rectifying.number }).first()).toContainText(/-.?12[.,]10|−.?12[.,]10/);
   await page.goto(`${A}/invoice/invoices/${rectifying.id}`);
   const detail = shown(page);
-  await expect(detail.locator('[data-testid=invoice-detail-title]')).toHaveText(`Invoice ${rectifying.number}`);
-  await expect(detail.locator('[data-testid=invoice-detail-notes]')).toHaveText(`Rectifies invoice ${ticket.number}. Reason: e2e broken ${RUN}`);
-  await detail.locator('[data-testid=invoice-detail-rectifies-link]').click();
+  await expect(a4(page)).toContainText(rectifying.number);
+  await expect(a4(page)).toContainText(`Rectifies invoice ${ticket.number}. Reason: e2e broken ${RUN}`);
+  await detail.locator('[data-testid=invoice-document-rectifies-link]').click();
   await page.waitForURL(new RegExp(`/invoice/invoices/${ticket.id}$`));
-  await expect(shown(page).locator('[data-testid=invoice-detail-status]')).toHaveText('Cancelled');
-  await expect(shown(page).locator('[data-testid=invoice-detail-rectify]')).toHaveCount(0);
+  await expect(shown(page).locator('[data-testid=invoice-document-status]')).toHaveText('Cancelled');
+  await expect(shown(page).locator('[data-testid=invoice-document-rectify]')).toHaveCount(0);
   await flowShots(page, 'INVOICE-F09', async (p) => {
-    await expect(shown(p).locator('[data-testid=invoice-detail-status]')).toHaveText('Cancelled');
+    await expect(shown(p).locator('[data-testid=invoice-document-status]')).toHaveText('Cancelled');
   });
 });
 

@@ -38,18 +38,19 @@ Para qué: un servicio de mediodía normal, desde que se abre la caja hasta que 
 20. KITCHEN-F13 — se entregan.
 21. ONLINE_ORDER-F04 — en la mesa 7, aún sin cuenta, un cliente pide desde su móvil con el QR de la mesa dos cañas y unas croquetas.
 22. ONLINE_ORDER-F05, ONLINE_ORDER-F06, ONLINE_ORDER-F08 — en la tableta de la barra, el aviso «1 pedido por aceptar»: el empleado lo acepta, la mesa 7 se abre con él, con «Pedido online» en la cabecera de su cuenta, y la ronda sale en cocina «En sala», y en el móvil del cliente el pedido pasa solo de pendiente a aceptado; un segundo pedido de la mesa 7 entra solo en su cuenta y sale aceptado al momento.
-23. ONLINE_ORDER-F09, ONLINE_ORDER-F14 — en un móvil sin sesión, desde la dirección para encargar del negocio, que dice «Para recoger o a domicilio», un cliente encarga unas croquetas para recoger a las 14:30 con su nombre y su teléfono, y el encargo sale en Pedidos de la tableta de la barra «Para recoger» con la hora, y el nombre y el teléfono del cliente, pendiente; una hora que ya ha pasado no se envía. Otro cliente elige «A domicilio» con solo un café: con la Calle Mayor 3, 2.º B y el 28001, el pedido suma «Envío · 2,50 €» al total y avisa del pedido mínimo de 15 € con «Enviar pedido» esperando; un código postal de fuera de las zonas se rechaza debajo de su campo, y con dos raciones de croquetas para las 15:00 el encargo sale en Pedidos, pendiente.
+23. ONLINE_ORDER-F09 — en un móvil sin sesión, desde la dirección para encargar del negocio, un cliente encarga unas croquetas para recoger a las 14:30 con su nombre y su teléfono, y el encargo sale en Pedidos de la tableta de la barra «Para recoger» con la hora, y el nombre y el teléfono del cliente, pendiente; una hora que ya ha pasado no se envía.
 24. ONLINE_ORDER-F10, ONLINE_ORDER-F11 — el empleado acepta ese encargo: en Cuentas abiertas sale su cuenta para llevar, titulada con el nombre del cliente y la hora («Ana García · 14:30»), con «Pedido online» y el cliente puesto, la ronda sale en cocina «Para llevar» con ese título, y en el móvil del cliente el encargo pasa solo de pendiente a aceptado; a las 14:30 se cobra al recogerlo con el cliente ya en el cobro.
-25. TABLE-F28 — llega Lucía: su reserva se sienta en la mesa 8.
-26. SALE-F16 — la cuenta de la mesa 8, a nombre del camarero que la atiende, también al volver a ella desde el plano.
-27. TABLE-F33 — cuánto lleva cada mesa.
-28. TABLE-F11 — se vuelve a la mesa 4 a por los postres.
-29. TABLE-F34 — la mesa 4 pide la cuenta.
-30. SALE-F21, PRINTING-F09 — la precuenta de la mesa 4.
-31. COMBO-F08, COMBO-F09 — los menús y el suplemento del entrecot, en la cuenta de la mesa 4.
-32. SALE-F01, PRINTING-F07, PRINTING-F13 — la mesa 4 paga en efectivo con un billete de 50 €.
-33. TABLE-F18, CASH_REGISTER-F13 — la mesa 4 queda libre y el cobro, en la caja.
-34. BASE-F08 — en el móvil del propietario, los paneles de Inicio se ponen al día con ese cobro.
-35. SALE-F02, SALE-F39, TIP-F02 — la mesa 8 paga con tarjeta y deja el 5 % para el camarero que la atiende.
-36. SALE-F03, TIP-F02 — la mesa 6 paga a medias, en efectivo y con tarjeta, cada parte con su propina.
-37. SALE-F01, TIP-F04 — en la barra, un café pagado con una moneda de 2 €: el cliente deja el cambio.
+25. ONLINE_ORDER-F14, ONLINE_ORDER-F15 — en el móvil, la dirección para encargar dice «Para recoger o a domicilio»; Ana García elige «A domicilio» con solo un café: con la Calle Mayor 3, 2.º B y el 28001 (la zona Centro), el pedido suma «Envío · 2,50 €» al total y avisa del pedido mínimo de 15 € con «Enviar pedido» esperando, y un código postal de fuera de las zonas se rechaza debajo de su campo. Con dos raciones de croquetas para las 15:00 lo envía, y espera en Pedidos «A domicilio» con el cliente, su dirección y «Envío 2,50 €»: el empleado lo acepta y en Cuentas abiertas sale su cuenta, «Ana García · 15:00», con «Pedido online», el cliente puesto y la línea «Envío» con la dirección, el código postal y el teléfono en su nota; la ronda sale en cocina «A domicilio», la precuenta sale para el repartidor y, de vuelta, se cobra con el cliente ya en el cobro.
+26. TABLE-F28 — llega Lucía: su reserva se sienta en la mesa 8.
+27. SALE-F16 — la cuenta de la mesa 8, a nombre del camarero que la atiende, también al volver a ella desde el plano.
+28. TABLE-F33 — cuánto lleva cada mesa.
+29. TABLE-F11 — se vuelve a la mesa 4 a por los postres.
+30. TABLE-F34 — la mesa 4 pide la cuenta.
+31. SALE-F21, PRINTING-F09 — la precuenta de la mesa 4.
+32. COMBO-F08, COMBO-F09 — los menús y el suplemento del entrecot, en la cuenta de la mesa 4.
+33. SALE-F01, PRINTING-F07, PRINTING-F13 — la mesa 4 paga en efectivo con un billete de 50 €.
+34. TABLE-F18, CASH_REGISTER-F13 — la mesa 4 queda libre y el cobro, en la caja.
+35. BASE-F08 — en el móvil del propietario, los paneles de Inicio se ponen al día con ese cobro.
+36. SALE-F02, SALE-F39, TIP-F02 — la mesa 8 paga con tarjeta y deja el 5 % para el camarero que la atiende.
+37. SALE-F03, TIP-F02 — la mesa 6 paga a medias, en efectivo y con tarjeta, cada parte con su propina.
+38. SALE-F01, TIP-F04 — en la barra, un café pagado con una moneda de 2 €: el cliente deja el cambio.

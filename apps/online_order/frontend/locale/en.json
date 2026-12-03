@@ -129,7 +129,9 @@
         "confirm": "Reject",
         "titleDeletedTable": "Reject the order of a deleted table?",
         "titlePickup": "Reject {name}’s pickup order?",
-        "titlePickupDeletedCustomer": "Reject the pickup order of a deleted customer?"
+        "titlePickupDeletedCustomer": "Reject the pickup order of a deleted customer?",
+        "titleDelivery": "Reject {name}’s delivery order?",
+        "titleDeliveryDeletedCustomer": "Reject the delivery order of a deleted customer?"
       },
       "accepted": "The order of table {number} is in its check and on its way to the kitchen.",
       "rejected": "The order of table {number} was rejected.",
@@ -140,7 +142,14 @@
       "rejectedPickupDeletedCustomer": "The pickup order of a deleted customer was rejected.",
       "acceptedPickup": "{name}’s pickup order is on its way to the kitchen.",
       "acceptedPickupDeletedCustomer": "The pickup order of a deleted customer is on its way to the kitchen.",
-      "deletedCustomer": "Deleted customer"
+      "deletedCustomer": "Deleted customer",
+      "deliveryAt": "Delivery · {time}",
+      "deliveryFee": "Delivery {amount}",
+      "freeDelivery": "Free delivery",
+      "rejectedDelivery": "{name}’s delivery order was rejected.",
+      "rejectedDeliveryDeletedCustomer": "The delivery order of a deleted customer was rejected.",
+      "acceptedDelivery": "{name}’s delivery order is on its way to the kitchen.",
+      "acceptedDeliveryDeletedCustomer": "The delivery order of a deleted customer is on its way to the kitchen."
     },
     "settings": {
       "title": "Settings",

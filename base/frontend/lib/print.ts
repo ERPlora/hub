@@ -3,9 +3,10 @@
 // browser no HTML string is ever built (Trusted Types and a strict CSP): a deep copy of the paper's own nodes goes into
 // a body-level root, the body is marked as printing, the browser prints, and both leave on `afterprint`. print.css
 // hides the rest of the page only while the body is marked, so a paper of another app printed later is not blanked.
+// `printFrame(frame)` prints a whole page the server sent into a frame of the screen, with its own page rules.
 import './print.css';
 
-import { type PaperDocumentOptions, printInTheApp } from './print-paper';
+import { type PaperDocumentOptions, printDocumentInTheApp, printInTheApp } from './print-paper';
 
 /** The class of the body-level container the copy is printed from (print.css). */
 export const PRINT_ROOT_CLASS = 'ep-print-root';
@@ -40,4 +41,18 @@ function printInBrowser(paper: HTMLElement): void {
     done();
     throw error;
   }
+}
+
+/**
+ * Prints the page a frame of the same origin holds, as it is: in the browser, the frame's own window prints it (with its
+ * own page size and margins, none of the screen's rules); inside the installed app, its whole document goes to the
+ * app's print screen. Rejects as `printPaper`, and when the frame holds no page yet.
+ */
+export async function printFrame(frame: HTMLIFrameElement): Promise<void> {
+  const doc = frame.contentDocument;
+  const win = frame.contentWindow;
+  if (!doc || !win) throw new Error('print: the frame holds no page');
+  if (await printDocumentInTheApp(() => `<!doctype html>${doc.documentElement.outerHTML}`)) return;
+  win.focus();
+  win.print();
 }
