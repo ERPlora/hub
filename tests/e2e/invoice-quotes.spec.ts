@@ -157,6 +157,61 @@ for (const size of SIZES) {
   });
 }
 
+/** The paper's background and text as luminances (0 dark … 1 light) and their contrast ratio, as WCAG counts them. */
+async function paperColours(page: Page): Promise<{ background: number; text: number; ratio: number }> {
+  return shown(page)
+    .locator('[data-testid=quote-sheet-paper]')
+    .evaluate((paper) => {
+      const luminance = (css: string): number => {
+        const probe = document.createElement('span');
+        probe.style.color = css;
+        document.body.append(probe);
+        const [r, g, b] = getComputedStyle(probe).color.match(/[\d.]+/g)!.slice(0, 3).map(Number);
+        probe.remove();
+        const channel = (value: number) => (value / 255 <= 0.03928 ? value / 255 / 12.92 : ((value / 255 + 0.055) / 1.055) ** 2.4);
+        return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+      };
+      const style = getComputedStyle(paper);
+      const background = luminance(style.backgroundColor);
+      const text = luminance(style.color);
+      return { background, text, ratio: (Math.max(background, text) + 0.05) / (Math.min(background, text) + 0.05) };
+    });
+}
+
+test('INVOICE-F36: the sheet follows the theme, light and dark, in the three sizes, its text readable on its paper', async ({ page }) => {
+  await login(page, A, '/invoice/quotes');
+  const made = await api<{ id: string }>(page.context(), A, 'POST', '/invoice/quotes', {
+    customer_name: `${COMPANY} theme`,
+    customer_contact: 'Coral Verde',
+    notes: 'Thank you',
+    blocks: [{ kind: 'text', title: 'Object', body: 'Move the online shop.' }, { kind: 'lines' }, { kind: 'annex', title: 'Annex', body: '- Passwords changed' }],
+    lines: [
+      { kind: 'section', description: 'Migration' },
+      { description: 'Analysis', quantity: '4', unit_price: 4500, tax_rate: '21' },
+      { kind: 'note', description: 'Root access needed' },
+    ],
+  });
+  expect(made.status, JSON.stringify(made.data)).toBe(201);
+  await page.goto(`${A}/invoice/quotes/${made.data.id}`);
+  await expect(shown(page).locator('[data-testid=quote-sheet-status]')).toHaveText('Draft');
+  for (const scheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme: scheme });
+    for (const size of SIZES) {
+      await page.setViewportSize({ width: size.width, height: size.height });
+      await expect(page.locator('html')).toHaveClass(scheme === 'dark' ? /ion-palette-dark/ : /^(?!.*ion-palette-dark)/);
+      const colours = await paperColours(page);
+      if (scheme === 'dark') expect(colours.background, `a dark paper at ${size.label}`).toBeLessThan(0.1);
+      else expect(colours.background, `a light paper at ${size.label}`).toBeGreaterThan(0.8);
+      expect(colours.ratio, `its text readable at ${size.label} in ${scheme}`).toBeGreaterThanOrEqual(7);
+      await capture(page, `APP-INVOICE-F36-${scheme}-${size.label}`);
+      // The table, its totals and the annex, at the foot of the sheet.
+      await shown(page).locator('ion-content').evaluate((content) => (content as HTMLElement & { scrollToBottom: (ms: number) => Promise<void> }).scrollToBottom(0));
+      await capture(page, `APP-INVOICE-F36-${scheme}-${size.label}-foot`);
+      await shown(page).locator('ion-content').evaluate((content) => (content as HTMLElement & { scrollToTop: (ms: number) => Promise<void> }).scrollToTop(0));
+    }
+  }
+});
+
 test('INVOICE-F37 and F29: a draft marked as sent stays changeable; leaving with unsaved changes asks first', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await login(page, A, '/invoice/quotes');
