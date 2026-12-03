@@ -386,6 +386,7 @@ def test_a_refund_of_sales_is_read_by_its_id_with_the_label_its_card_says(issuer
         2,
     )
     assert read.label == label.format(number=sale.number)
+    assert read.invoice_number == refund.invoice_number != ""
 
 
 def test_a_refund_that_is_not_there_is_not_found(db):

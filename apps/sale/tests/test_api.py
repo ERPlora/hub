@@ -133,13 +133,15 @@ def test_the_api_keeps_parity():
 
 def test_what_only_the_system_runs_has_no_route():
     # Only the platform runs them: when Customers merges two cards, when Invoicing issues a document, when
-    # Invoicing's public page opens the ticket of a code, when Invoicing reads the sale it issues the document of.
+    # Invoicing's public page opens the ticket of a code, when Invoicing reads the sale it issues the document of,
+    # when Invoicing names a refund.
     bound = {operation for _m, _p, operation in ROUTES}
     assert {
         "sale.customer.reassign",
         "sale.sale.record_invoice",
         "sale.receipt_code.resolve",
         "sale.sale.invoice_source",
+        "sale.refund.get",
     }.isdisjoint(bound)
 
 

@@ -143,6 +143,15 @@ class RefundListOut(Schema):
     rows: list[RefundRow] = Field(description="The sale's refunds, newest first.")
 
 
+class RefundRefIn(Closed):
+    refund_id: UUID = Field(description="The refund's id.")
+
+
+class RefundDetailOut(RefundRow):
+    sale_number: str = Field(description="The number of the sale it gives back.")
+    currency: str = Field(description="ISO 4217 currency of the sale: what went back went in it.")
+
+
 class RefundByKeyIn(Closed):
     idempotency_key: AttemptKey = Field(description="The refund attempt's key.")
 
