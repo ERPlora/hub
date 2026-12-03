@@ -95,7 +95,7 @@ While Chat is on without an account, closed to customers, the owner's and the ad
 chat is closed to your customers", with **Go to Settings**.
 
 #### Chat page (the customer, without a session)
-<!-- from WORKBOOK.md sha256:2810c7d84197 -->
+<!-- from WORKBOOK.md sha256:3a575c4fcc16 -->
 Page `/p/<business>/chat` on the business's address, for anyone, without signing in or seeing anything of the team. At
 the top, the business's logo and name and "Chat". In the browser's language (English or Spanish).
 
@@ -111,7 +111,7 @@ the top, the business's logo and name and "Chat". In the browser's language (Eng
 
 On a mobile it fills the whole screen; on a computer, a centred reading column.
 
-The personal link of each answer by email opens `/p/<business>/chat/<link>`: the same page with their conversation.
+The personal link of each answer by email opens the same page with their conversation.
 
 With the chat closed, under the logo and the name: "<business>'s chat is not available", with **Go to the website** if
 the business has its website published.

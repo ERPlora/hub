@@ -111,8 +111,7 @@ Arriba, el logo y el nombre del negocio y «Chat». En el idioma del navegador (
 
 En el móvil ocupa la pantalla entera; en el ordenador, una columna de lectura centrada.
 
-El enlace personal de cada respuesta por correo abre `/p/<negocio>/chat/<enlace>`: la misma página con su
-conversación.
+El enlace personal de cada respuesta por correo abre la misma página con su conversación.
 
 Con el chat cerrado, debajo del logo y el nombre: «El chat de <negocio> no está disponible», con **Ir a la web** si el
 negocio tiene su página web publicada.
@@ -444,13 +443,15 @@ administrador.
 - **Sin credenciales propias.** El Chat guarda qué cuenta usa y nada más. Todo lo que toca el correo (guardar el
   mensaje, dejarlo en el buzón, leer la conversación y traer un archivo) lo hace la Bandeja de correo con sus
   operaciones de sistema, que el Chat llama con un contexto delegado que solo puede eso; nunca escribe en sus tablas.
-- **La puerta pública.** `public_pages = {"chat": "chat.public"}`: `GET /p/<slug>/chat` y `/p/<slug>/chat/<llave>`
-  sirven la página, y sus operaciones (`chat.public.*`, permiso `chat.public`) entran por `POST /p/<slug>/api/<op>`, con
-  la llave en el cuerpo, nunca en la dirección de la llamada. Los archivos viajan en base64 dentro del JSON, como en el
-  chat de soporte: la puerta acepta en esas llamadas un cuerpo de hasta 28 MB (20 MB de archivos en base64).
-- **La llave.** `secrets.token_urlsafe` al empezar; el navegador la guarda por negocio en su almacenamiento local, y la
-  conversación de la bandeja guarda el pie de sus respuestas con el enlace personal en el idioma del cliente. Una llave
-  que no casa contesta 404 `chat.conversation_not_found`, sin nada del negocio ni de nadie.
+- **La puerta pública.** `public_pages = {"chat": "chat.public"}`: `GET /p/<slug>/chat` sirve la página, y sus
+  operaciones (`chat.public.*`, permiso `chat.public`) entran por `POST /p/<slug>/api/<op>`, con la llave en el cuerpo.
+  Los archivos viajan en base64 dentro del JSON, como en el chat de soporte: la puerta acepta en esas llamadas un cuerpo
+  de hasta 28 MB (20 MB de archivos en base64). La entrada del primer mensaje lleva el campo trampa de Reservas online.
+- **La llave.** `secrets.token_urlsafe` al empezar; el navegador la guarda por negocio en su almacenamiento local. El
+  enlace personal la lleva en el fragmento (`/p/<slug>/chat#<llave>`), que el navegador nunca manda al servidor: no
+  queda en los registros de acceso ni del balanceador, al contrario que una ruta. La conversación de la bandeja guarda el
+  pie de sus respuestas con ese enlace en el idioma del cliente. Una llave que no casa contesta 404
+  `chat.conversation_not_found`, sin nada del negocio ni de nadie.
 - **Un mensaje, una vez.** Cada mensaje lleva una clave que pone la página (la misma al reintentar), que la bandeja usa
   para no guardarlo ni dejarlo en el buzón dos veces.
 - **Los límites**, con `base.throttle` (la caché, sin filas), por la huella del dispositivo (HMAC de su dirección de red
