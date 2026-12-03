@@ -115,12 +115,18 @@ def kept_links() -> list[tuple]:
 
 
 def another_of_the_same(source_type: str) -> None:
-    """A copy of the first document of ``source_type``, with a number and a place in its series of its own."""
-    copy = Invoice.objects.filter(source_type=source_type).earliest("issued_at")
-    copy.pk, copy._state.adding = uuid.uuid7(), True
-    copy.sequence += 1000
-    copy.number = f"X-{copy.sequence}"
-    copy.save(force_insert=True)
+    """A copy of the first document of ``source_type``, with a number and a place in its series of its own; in SQL, as
+    the table may be at an earlier step than the model."""
+    own = {"id": f"'{uuid.uuid7()}'", "sequence": "sequence + 1000", "number": "'X-' || (sequence + 1000)"}
+    with connections[hubs.HUB_A_ALIAS].cursor() as cursor:
+        described = connections[hubs.HUB_A_ALIAS].introspection.get_table_description(cursor, "invoice_invoice")
+        columns = [column.name for column in described]
+        cursor.execute(
+            f"INSERT INTO invoice_invoice ({', '.join(columns)}) "
+            f"SELECT {', '.join(own.get(column, column) for column in columns)} "
+            "FROM invoice_invoice WHERE source_type = %s ORDER BY issued_at LIMIT 1",
+            [source_type],
+        )
 
 
 def assert_one_document_per_source() -> None:
@@ -142,6 +148,8 @@ def test_0018_only_drops_the_foreign_keys_to_sales_a_business_holds_and_its_reve
 ):
     issue_every_kind(at, product)
     assert sorted(Invoice.objects.values_list("invoice_type", flat=True)) == ["F1", "F2", "F2", "F3", "R1", "R5"]
+    # Compared at 0018 itself: a later migration may add columns, indexes and links of its own.
+    migrated(AFTER)
     issued, indexed, kept = rows(), indexes(), kept_links()
     assert links() == {}
     assert {table for _name, table in kept} == {"customer_customer", "invoice_invoice", "invoice_invoiceseries"}
