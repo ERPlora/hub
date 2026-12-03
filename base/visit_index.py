@@ -122,7 +122,7 @@ class ValkeyStore:
 
     def drop_ear(self, owner: str) -> None:
         if self.client.get(self.ear_key) == owner:
-            self.client.delete(self.ear_key)
+            self.client.unlink(self.ear_key)
 
 
 class VisitIndex:

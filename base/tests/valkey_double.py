@@ -86,7 +86,7 @@ class FakeValkey:
         self._answering(name)
         return self.strings.get(name)
 
-    def delete(self, *names: str) -> int:
+    def unlink(self, *names: str) -> int:
         for name in names:
             self._answering(name)
         gone = [name for name in names if self._exists(name)]
