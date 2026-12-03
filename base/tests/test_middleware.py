@@ -158,6 +158,35 @@ def test_a_page_of_a_host_that_is_no_hub_is_not_found(client, host):
     assert client.get("/demo/items", HTTP_HOST=host, HTTP_ACCEPT="application/json").status_code == 404
 
 
+#: What a browser asks for when nobody is looking at the answer as a page: an image of one, a script's call.
+NOT_A_PAGE = ["image/avif,image/webp,image/*,*/*;q=0.8", "*/*", "application/json"]
+
+
+@pytest.mark.parametrize(("language", "words"), [("en", "This business does not exist"), ("es-ES", "Este negocio no existe")])
+@pytest.mark.parametrize("host", [*NO_HUB_HOSTS, "no-such-business.localhost:8000"])
+def test_an_address_of_no_business_says_so_in_the_visitor_s_language_with_the_way_to_erplora(client, host, language, words):
+    response = client.get("/", HTTP_HOST=host, HTTP_ACCEPT=HTML, HTTP_ACCEPT_LANGUAGE=language)
+    html = response.content.decode()
+    assert response.status_code == 404
+    assert f"<h1>{words}</h1>" in html
+    assert 'href="http://localhost:8001/launch"' in html
+    assert "default-src 'self'" in response["Content-Security-Policy"]
+    assert not response.cookies
+
+
+def test_the_page_of_an_address_of_no_business_is_the_same_whatever_the_address(client):
+    """It tells nobody why: a reserved name and one nobody took read the same, and the address is not repeated in it."""
+    pages = {browse(client, path, host).content for host in (*NO_HUB_HOSTS, "no-such-business.localhost:8000") for path in ("/", "/sale")}
+    assert len(pages) == 1
+
+
+@pytest.mark.parametrize("accept", NOT_A_PAGE)
+def test_a_call_that_does_not_ask_for_a_page_gets_the_plain_404_of_a_host_that_is_no_hub(client, accept):
+    response = client.get("/favicon.ico", HTTP_HOST="no-such-business.localhost:8000", HTTP_ACCEPT=accept)
+    assert response.status_code == 404
+    assert "launch" not in response.content.decode()
+
+
 def test_a_signed_in_person_gets_no_shell_on_a_host_that_is_no_hub(client, make_user):
     client.force_login(make_user("ana", host=A.key, role="hub_employee"))
     assert browse(client, "/demo/items", "www.localhost:8000").status_code == 404

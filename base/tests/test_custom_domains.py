@@ -249,6 +249,12 @@ class TestWhatIsClosedOnTheDomain:
         assert visit(client, "/settings").status_code == 404
         assert visit(client).status_code == 404
 
+    def test_its_visitor_is_never_told_that_the_business_does_not_exist(self, client, acme):
+        # The page of an address that is no business's: this one is, and its way out is erplora.com's account.
+        response = visit(client, "/settings")
+        assert response.status_code == 404
+        assert "/launch" not in response.content.decode()
+
     def test_the_login_never_opens_a_session_nor_leaves_its_state(self, client, acme):
         response = visit(client, "/auth/login?next=/settings")
         assert response.status_code == 404 and not response.cookies
