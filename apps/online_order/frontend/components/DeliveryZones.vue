@@ -111,7 +111,7 @@ function onAction({ actionId, row }: DataTableActionEvent<DeliveryZoneOut>): voi
       :actions="actions"
       :views="['table', 'cards']"
       :card-title="(row: DeliveryZoneOut) => row.name"
-      :card-icon="() => 'bicycle-outline'"
+      :card-icon="() => 'home-outline'"
       :entity-label="{ one: t('online_order.zones.entity.one'), many: t('online_order.zones.entity.many') }"
       addable
       :loading="list.status.value === 'loading'"
@@ -141,7 +141,7 @@ function onAction({ actionId, row }: DataTableActionEvent<DeliveryZoneOut>): voi
         <EmptyState
           v-else
           data-testid="online-order-zones-empty"
-          icon="bicycle-outline"
+          icon="home-outline"
           :heading="t('online_order.zones.empty')"
           :message="t('online_order.zones.emptyMessage')"
         />
