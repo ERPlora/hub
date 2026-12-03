@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { nextTick } from 'vue';
 
+import { say } from '../__tests__/sheet';
 import { useKeyboardMove } from './useKeyboardMove';
 
 function setup(start = ['a', 'b', 'c', 'd']) {
   let list = [...start];
-  const say = (key: string, params: Record<string, unknown>) => `${key} ${JSON.stringify(params)}`;
   const move = useKeyboardMove<string>({
     position: (item) => list.indexOf(item),
     size: () => list.length,

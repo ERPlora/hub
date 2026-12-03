@@ -8,6 +8,7 @@ import { formatMoney, formatPercent, formatQuantity, formatUnitPrice, type Money
 import { lineRows } from '../lib/rows';
 import type { InvoiceLineOut } from '../operations/invoices';
 import { useLocale } from '../composables/useT';
+import './document-paper.css';
 
 const props = defineProps<{
   lines: readonly InvoiceLineOut[];
@@ -133,53 +134,3 @@ const rows = computed(() =>
     </tbody>
   </table>
 </template>
-
-<style scoped>
-.invoice-paper__lines {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 2mm;
-}
-.invoice-paper__lines thead th {
-  font-size: 9px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #6b6b6b;
-  text-align: left;
-  padding: 2mm;
-  border-bottom: 1.5px solid #1c1b18;
-}
-.invoice-paper__lines tbody td {
-  padding: 2mm;
-  border-bottom: 1px solid #d9d6cf;
-  vertical-align: top;
-}
-.invoice-paper__lines th.invoice-paper__num,
-.invoice-paper__num {
-  text-align: right;
-  white-space: nowrap;
-}
-.invoice-paper__desc {
-  width: 42%;
-}
-.invoice-paper__section td,
-.invoice-paper__subtotal td {
-  font-weight: 700;
-}
-.invoice-paper__note td {
-  font-style: italic;
-}
-.invoice-paper__empty {
-  text-align: center;
-  color: #6b6b6b;
-  padding: 6mm;
-}
-@media print {
-  .invoice-paper__lines thead {
-    display: table-header-group;
-  }
-  .invoice-paper__lines tbody tr {
-    break-inside: avoid;
-  }
-}
-</style>

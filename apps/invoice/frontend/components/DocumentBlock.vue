@@ -2,6 +2,7 @@
 // A block of the sheet with its tools: the handle and «⋮» sit in the paper's margin, out of what prints, and show while
 // the block is pointed at, holds the focus or is lifted. Once the quote can no longer change, only the block remains.
 import SheetTools from './SheetTools.vue';
+import './sheet-pieces.css';
 
 withDefaults(
   defineProps<{
@@ -50,52 +51,3 @@ const emit = defineEmits<{
     <slot />
   </div>
 </template>
-
-<style scoped>
-.document-block {
-  position: relative;
-  border-radius: 8px;
-  --sheet-tools-inset: -6px calc(-1 * var(--sheet-pad, 64px) + 6px) auto calc(-1 * var(--sheet-pad, 64px) + 6px);
-}
-.document-block::after {
-  content: '';
-  position: absolute;
-  inset: -6px -10px;
-  border: 2px solid transparent;
-  border-radius: 10px;
-  pointer-events: none;
-}
-.document-block--edit:hover::after {
-  border-color: color-mix(in srgb, #0e78ad 30%, transparent);
-}
-.document-block--edit:focus-within::after,
-.document-block--lifted::after {
-  border-color: #0e78ad;
-}
-.document-block--lifted {
-  z-index: 5;
-  background: #fff;
-  box-shadow: 0 0 0 10px #fff, 0 14px 34px 8px rgba(17, 24, 39, 0.22);
-}
-.document-block__tools {
-  opacity: 0;
-  transition: opacity 0.12s;
-}
-.document-block:hover > .document-block__tools,
-.document-block:focus-within > .document-block__tools,
-.document-block--lifted > .document-block__tools {
-  opacity: 1;
-}
-/* On a narrow sheet there is no margin: the tools sit over the block's top right corner. */
-@container sheet (max-width: 560px) {
-  .document-block {
-    --sheet-tools-inset: -12px -6px auto auto;
-  }
-}
-/* A finger cannot point: on a touch screen the tools are always there. */
-@media (hover: none) {
-  .document-block__tools {
-    opacity: 1;
-  }
-}
-</style>

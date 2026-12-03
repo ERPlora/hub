@@ -1,4 +1,4 @@
-// `useLeaveGuard(dirty, question)`: leaving a page with unsaved changes asks `question` first, by the back arrow or any
+// `useLeaveGuard(dirty, question)`: leaving a page with unsaved changes asks `question` first, by the bar's Back or any
 // other way out of its route; with nothing unsaved it leaves at once.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, ref } from 'vue';
@@ -8,10 +8,9 @@ import { mount } from '@vue/test-utils';
 import { useLeaveGuard } from './leave-guard';
 
 const mocks = vi.hoisted(() => ({ confirm: vi.fn() }));
-vi.mock('@erplora/ui/components', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@erplora/ui/components')>()),
-  useConfirm: () => ({ confirm: mocks.confirm }),
-}));
+vi.mock('@erplora/ui/components', async (importOriginal) =>
+  (await import('../__tests__/confirm')).componentsConfirmingWith(importOriginal, mocks.confirm),
+);
 afterEach(() => mocks.confirm.mockReset());
 
 const QUESTION = { title: 'Discard the changes?', message: 'Not saved.', confirmLabel: 'Discard', cancelLabel: 'Keep editing' };

@@ -10,8 +10,9 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { cleanUp as cleanCards, createCard, pickCustomer } from './customer-helpers';
 import { A, api, capture, horizontalOverflow, login, psql, shown } from './helpers';
-import { cleanInvoices, issuedIds, openDialog, readyToInvoice } from './invoice-helpers';
+import { cleanInvoices, convertQuote, readyToInvoice } from './invoice-helpers';
 import { stamp } from './sale-helpers';
+import { compactBar, pressBarAction } from './topbar';
 
 const RUN = stamp();
 const COMPANY = `e2e Hoja ${RUN}`;
@@ -52,19 +53,6 @@ test.afterAll(async ({ browser }) => {
   expect((await api(context, A, 'POST', '/invoice/quote_numbering', { prefix: before.prefix, format: before.format })).status).toBe(200);
   await context.close();
 });
-
-const phone = (page: Page) => (page.viewportSize()?.width ?? 1280) < 768;
-
-/** An action of the sheet's bar: its button, or its row of the bar's «⋮» on a phone. */
-async function act(page: Page, testid: string): Promise<void> {
-  if (phone(page)) {
-    await shown(page).locator('[data-testid=topbar-more]').click();
-    await page.locator(`[data-testid=topbar-more-menu] [data-testid=${testid}]`).click();
-    await expect(page.locator('[data-testid=topbar-more-menu]')).toHaveCount(0);
-  } else {
-    await shown(page).locator(`[data-testid=${testid}]`).click();
-  }
-}
 
 /** Picks `option` in the «⋮» or «+» menu that `opener` opens: a popover, or a sheet from the bottom on a phone. */
 async function pick(page: Page, opener: Locator, menu: string, option: string): Promise<void> {
@@ -135,7 +123,7 @@ for (const size of SIZES) {
     await capture(page, `APP-INVOICE-F36-${size.label}`, { fullPage: true });
 
     // Saved: a draft with its number, on its own page.
-    if (phone(page)) await expect(shown(page).locator('[data-testid=quote-sheet-foot-total]')).toContainText(/435[.,]60/);
+    if (compactBar(page)) await expect(shown(page).locator('[data-testid=quote-sheet-foot-total]')).toContainText(/435[.,]60/);
     await shown(page).locator('[data-testid=quote-sheet-save]').click();
     await page.waitForURL(/\/invoice\/quotes\/[0-9a-f-]{36}$/);
     await expect(shown(page).locator('[data-testid=quote-sheet-status]')).toHaveText('Draft');
@@ -150,11 +138,11 @@ for (const size of SIZES) {
 
     // INVOICE-F33: its PDF, under its name.
     const download = page.waitForEvent('download');
-    await act(page, 'quote-sheet-pdf');
+    await pressBarAction(page, 'quote-sheet-pdf');
     expect((await download).suggestedFilename()).toBe(`${number}.pdf`);
 
     // INVOICE-F30: accepted, it reads as the paper prints it.
-    await act(page, 'quote-sheet-accept');
+    await pressBarAction(page, 'quote-sheet-accept');
     await confirmAnswer(page, `Mark ${number} as accepted?`);
     await expect(shown(page).locator('[data-testid=quote-sheet-status]')).toHaveText('Accepted');
     await expect(shown(page).locator('[data-testid=quote-sheet-answered]')).toContainText('Accepted on');
@@ -162,14 +150,9 @@ for (const size of SIZES) {
     await capture(page, `APP-INVOICE-F30-${size.label}`, { fullPage: true });
 
     // INVOICE-F35: its invoice, with its blocks.
-    await shown(page).locator('[data-testid=quote-sheet-convert]').click();
-    const convert = openDialog(page, 'quote-convert');
-    await expect(convert.locator('[data-testid=invoice-recipient-tax-id] input')).toHaveValue('B12345674');
-    await capture(page, `APP-INVOICE-F35-${size.label}`);
-    await convert.locator('[data-testid=quote-convert-submit]').click();
-    await expect(convert).toBeHidden();
-    await page.waitForURL(/\/invoice\/invoices\/[0-9a-f-]+$/);
-    issuedIds.add(page.url().split('/').at(-1) ?? '');
+    await convertQuote(page, 'B12345674', async () => {
+      await capture(page, `APP-INVOICE-F35-${size.label}`);
+    });
     await expect(shown(page).locator('[data-testid=invoice-detail-quote-link]')).toHaveText(number);
   });
 }

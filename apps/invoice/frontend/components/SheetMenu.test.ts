@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import { defineComponent, h, ref, watch } from 'vue';
+import { defineComponent, h, ref } from 'vue';
 
 import { click, flush, mountInvoice } from '../__tests__/mount-invoice';
+import { overlayStub } from '../__tests__/sheet';
 import SheetMenu, { type SheetMenuOption } from './SheetMenu.vue';
 
 const media = vi.hoisted(() => ({ phone: false }));
@@ -10,16 +11,6 @@ vi.mock('../../../../base/frontend/lib/phone', async () => {
   return { usePhone: () => vueRef(media.phone) };
 });
 
-const Overlay = (name: string) =>
-  defineComponent({
-    name,
-    props: { isOpen: Boolean, event: { type: null, default: undefined } },
-    emits: ['didDismiss'],
-    setup(props, { emit }) {
-      watch(() => props.isOpen, (now) => !now && emit('didDismiss'));
-    },
-    template: `<div v-if="isOpen" data-stub="${name}"><slot /></div>`,
-  });
 
 const OPTIONS: SheetMenuOption[] = [
   { id: 'up', label: 'Move up', icon: 'ion:chevron-up-outline' },
@@ -33,7 +24,7 @@ async function setup(phone: boolean) {
   const Host = defineComponent(() => () =>
     h(SheetMenu, { open: open.value, 'onUpdate:open': (now: boolean) => (open.value = now), title: 'Not included', options: OPTIONS, testid: 'block-2-menu', onPick: (id: string) => picked.push(id) }),
   );
-  const m = await mountInvoice(Host, { stubs: { IonPopover: Overlay('IonPopover'), IonModal: Overlay('IonModal') } });
+  const m = await mountInvoice(Host, { stubs: { IonPopover: overlayStub('IonPopover'), IonModal: overlayStub('IonModal') } });
   return { ...m, picked, open };
 }
 

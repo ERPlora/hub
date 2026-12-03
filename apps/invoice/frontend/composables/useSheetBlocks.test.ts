@@ -1,14 +1,11 @@
 import { toast } from '@erplora/ui/shell';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
 
+import { say as t } from '../__tests__/sheet';
 import type { SheetBlock } from '../lib/sheetBlocks';
 import { useSheetBlocks } from './useSheetBlocks';
 
-vi.mock('@erplora/ui/shell', async (importOriginal) => ({ ...(await importOriginal<object>()), toast: vi.fn(() => 'toast-1') }));
-beforeEach(() => vi.mocked(toast).mockClear());
-
-const t = (key: string, params: Record<string, unknown> = {}) => `${key}${Object.keys(params).length ? ` ${JSON.stringify(params)}` : ''}`;
 const text = (uid: number, title: string): SheetBlock => ({ uid, kind: 'text', title, body: `${title} body` });
 
 function setup(list: SheetBlock[] = [text(2, 'Object'), { uid: 1, kind: 'lines' }, text(3, 'Not included'), { uid: 4, kind: 'annex', title: 'Annex', body: 'Report' }], noteShown = true) {

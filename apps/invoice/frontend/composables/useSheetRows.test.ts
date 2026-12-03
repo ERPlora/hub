@@ -1,14 +1,11 @@
 import { toast } from '@erplora/ui/shell';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
 
+import { say as t } from '../__tests__/sheet';
 import type { DraftLine } from '../components/lines';
 import { useSheetRows } from './useSheetRows';
 
-vi.mock('@erplora/ui/shell', async (importOriginal) => ({ ...(await importOriginal<object>()), toast: vi.fn(() => 'toast-1') }));
-beforeEach(() => vi.mocked(toast).mockClear());
-
-const t = (key: string, params: Record<string, unknown> = {}) => `${key}${Object.keys(params).length ? ` ${JSON.stringify(params)}` : ''}`;
 const row = (uid: number, kind: DraftLine['kind'] = 'item', description = `Row ${uid}`): DraftLine => ({ uid, kind, description, quantity: kind === 'item' ? '1' : '', price: kind === 'item' ? '10' : '', taxRate: kind === 'item' ? '21' : '' });
 
 function setup(start: DraftLine[] = [row(1, 'section', 'Migration'), row(2), row(3, 'note', 'Ask for access')]) {

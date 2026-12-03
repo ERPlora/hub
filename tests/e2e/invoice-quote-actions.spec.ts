@@ -7,7 +7,7 @@ import { expect, type Page, test } from '@playwright/test';
 
 import { cleanUp as cleanCards, createCard } from './customer-helpers';
 import { A, api, login, psql, shown } from './helpers';
-import { cleanInvoices, flowShots, issuedIds, openDialog, readyToInvoice } from './invoice-helpers';
+import { cleanInvoices, convertQuote, flowShots, openDialog, readyToInvoice } from './invoice-helpers';
 import { stamp } from './sale-helpers';
 
 const RUN = stamp();
@@ -78,15 +78,10 @@ test('INVOICE-F35: the accepted quote becomes its invoice, and then says «Invoi
   await page.setViewportSize({ width: 1440, height: 900 });
   await login(page, A, '/invoice/quotes');
   await openQuote(page, quote);
-  await shown(page).locator('[data-testid=quote-sheet-convert]').click();
-  const convert = openDialog(page, 'quote-convert');
-  await expect(convert.locator('[data-testid=invoice-recipient-tax-id] input')).toHaveValue('B12345674');
-  await expect(convert.locator('[data-testid=invoice-recipient-address] input')).toHaveValue(/Calle Luna 3/);
-  await expect(convert.locator('[data-testid=customer-search-trigger]')).toContainText(CUSTOMER);
-  await convert.locator('[data-testid=quote-convert-submit]').click();
-  await expect(convert).toBeHidden();
-  await page.waitForURL(/\/invoice\/invoices\/[0-9a-f-]+$/);
-  issuedIds.add(page.url().split('/').at(-1) ?? '');
+  await convertQuote(page, 'B12345674', async (convert) => {
+    await expect(convert.locator('[data-testid=invoice-recipient-address] input')).toHaveValue(/Calle Luna 3/);
+    await expect(convert.locator('[data-testid=customer-search-trigger]')).toContainText(CUSTOMER);
+  });
   const invoice = shown(page);
   await expect(invoice.locator('[data-testid=invoice-detail-quote-link]')).toHaveText(quote.number);
   const invoiceNumber = (await invoice.locator('[data-testid=invoice-detail-title]').innerText()).replace('Invoice ', '').trim();
@@ -103,21 +98,15 @@ test('INVOICE-F35: the accepted quote becomes its invoice, and then says «Invoi
 test('INVOICE-F35: with the card taken away, the invoice goes to the customer written and to no card', async ({ page }) => {
   await login(page, A, '/invoice/quotes');
   await openQuote(page, second);
-  await shown(page).locator('[data-testid=quote-sheet-convert]').click();
-  const convert = openDialog(page, 'quote-convert');
-  await expect(convert.locator('[data-testid=invoice-recipient-tax-id] input')).toHaveValue('B12345674');
-  await convert.locator('[data-testid=customer-search-trigger]').click();
-  const search = page.locator('ion-modal[data-testid=customer-search-modal]');
-  await search.locator('[data-testid=customer-search-remove]').click();
-  await expect(search).toBeHidden();
-  await convert.locator('[data-testid=invoice-recipient-name] input').fill(OTHER);
-  await convert.locator('[data-testid=invoice-recipient-tax-id] input').fill('B76543214');
-  await convert.locator('[data-testid=invoice-recipient-address] input').fill('Calle Mar 2');
-  await convert.locator('[data-testid=quote-convert-submit]').click();
-  await expect(convert).toBeHidden();
-  await page.waitForURL(/\/invoice\/invoices\/[0-9a-f-]+$/);
-  const id = page.url().split('/').at(-1) ?? '';
-  issuedIds.add(id);
+  const id = await convertQuote(page, 'B12345674', async (convert) => {
+    await convert.locator('[data-testid=customer-search-trigger]').click();
+    const search = page.locator('ion-modal[data-testid=customer-search-modal]');
+    await search.locator('[data-testid=customer-search-remove]').click();
+    await expect(search).toBeHidden();
+    await convert.locator('[data-testid=invoice-recipient-name] input').fill(OTHER);
+    await convert.locator('[data-testid=invoice-recipient-tax-id] input').fill('B76543214');
+    await convert.locator('[data-testid=invoice-recipient-address] input').fill('Calle Mar 2');
+  });
   const invoice = await api<{ customer_id: string | null; customer_name: string; customer_tax_id: string }>(page.context(), A, 'GET', `/invoice/invoices/detail?invoice_id=${id}`);
   expect(invoice.data).toMatchObject({ customer_id: null, customer_name: OTHER, customer_tax_id: 'B76543214' });
 });

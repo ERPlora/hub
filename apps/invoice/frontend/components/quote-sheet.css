@@ -269,3 +269,119 @@ ion-router-outlet#main > .ion-page.quote-sheet-page > ion-content {
 .quote-sheet-foot__total strong {
   font-size: 18px;
 }
+
+/* SheetHead */
+.sheet-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--sheet-accent);
+}
+.sheet-head__brand {
+  margin: 0;
+  color: var(--sheet-accent);
+  font-size: 25px;
+  font-weight: 750;
+  line-height: 1.15;
+}
+.sheet-head__doc {
+  text-align: right;
+}
+.sheet-head__title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+.sheet-head__meta {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-content: end;
+  gap: 1px 10px;
+  margin: 4px 0 0;
+}
+.sheet-head__meta dt {
+  color: var(--sheet-ink-2);
+}
+.sheet-head__meta dd {
+  margin: 0;
+  min-width: 0;
+}
+@container sheet (max-width: 560px) {
+  .sheet-head {
+    flex-direction: column;
+  }
+  .sheet-head__doc {
+    align-self: stretch;
+    text-align: left;
+  }
+  .sheet-head__meta {
+    justify-content: start;
+  }
+}
+
+/* SheetParties */
+.sheet-parties {
+  display: flex;
+  gap: 28px;
+}
+.sheet-party {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.sheet-party strong {
+  font-size: 14px;
+}
+.sheet-party__pick {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+}
+.sheet-party__name {
+  width: 100%;
+  font-weight: 650;
+}
+.sheet-party__details {
+  display: flex;
+  flex-direction: column;
+}
+@container sheet (max-width: 560px) {
+  .sheet-parties {
+    flex-direction: column;
+    gap: 16px;
+  }
+}
+
+/* SheetTotals */
+.sheet-totals {
+  width: min(52%, 320px);
+  margin: 8px 0 0 auto;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.sheet-totals td {
+  padding: 3px 8px;
+}
+.sheet-totals__n {
+  text-align: right;
+  white-space: nowrap;
+}
+.sheet-totals__muted {
+  color: var(--sheet-ink-2);
+}
+.sheet-totals__total td {
+  padding-top: 7px;
+  border-top: 2px solid var(--sheet-accent);
+  font-size: 16px;
+  font-weight: 750;
+}
+@container sheet (max-width: 560px) {
+  .sheet-totals {
+    width: 100%;
+  }
+}
