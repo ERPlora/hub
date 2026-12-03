@@ -14,11 +14,12 @@ import PaymentDetailsFields from '../components/PaymentDetailsFields.vue';
 import SheetLinesEditor from '../components/SheetLinesEditor.vue';
 import WithholdingSelect from '../components/WithholdingSelect.vue';
 
-const mocks = vi.hoisted(() => ({ confirm: vi.fn() }));
+/** What «Discard the changes?» answers. */
+const asked = vi.hoisted(() => vi.fn());
 vi.mock('@erplora/ui/components', async (importOriginal) =>
-  (await import('../../../../base/frontend/__tests__/confirm')).componentsConfirmingWith(importOriginal, mocks.confirm),
+  (await import('../../../../base/frontend/__tests__/confirm')).componentsConfirmingWith(importOriginal, asked),
 );
-beforeEach(() => mocks.confirm.mockReset());
+beforeEach(() => asked.mockReset());
 
 describe('InvoiceSheetPage: a new invoice on its sheet', () => {
   it('opens a blank «Invoice» without a number yet, with its series, its dates and its payment details, one item and «Issue invoice»', async () => {
@@ -81,7 +82,7 @@ describe('InvoiceSheetPage: «Issue invoice»', () => {
     ]);
     expect(s.router.currentRoute.value.fullPath).toBe('/invoice/invoices/i9');
     expect(await s.beforeBack()()).toBe(true);
-    expect(mocks.confirm).not.toHaveBeenCalled();
+    expect(asked).not.toHaveBeenCalled();
   });
 
   it('an invoice (F1) says under each field what it needs, and sends nothing', async () => {
@@ -216,16 +217,16 @@ describe('InvoiceSheetPage: leaving with changes', () => {
     const s = await setupSheet();
     await s.choose('FACT', 'F1');
     expect(await s.beforeBack()()).toBe(true);
-    expect(mocks.confirm).not.toHaveBeenCalled();
+    expect(asked).not.toHaveBeenCalled();
   });
 
   it('Back asks before what was written is lost, and stays when the person keeps editing', async () => {
     const s = await setupSheet();
     await s.choose('FACT', 'F1');
     await s.find('sheet-contact').setValue('Ana Pérez');
-    mocks.confirm.mockResolvedValue(false);
+    asked.mockResolvedValue(false);
     expect(await s.beforeBack()()).toBe(false);
-    expect(mocks.confirm).toHaveBeenCalledWith(
+    expect(asked).toHaveBeenCalledWith(
       expect.objectContaining({ title: 'Discard the changes?', message: 'What you wrote in this invoice has not been issued.' }),
     );
   });
@@ -234,9 +235,9 @@ describe('InvoiceSheetPage: leaving with changes', () => {
     const s = await setupSheet();
     await s.choose('FACT', 'F1');
     await s.choose('TICKET', 'F2');
-    mocks.confirm.mockResolvedValue(true);
+    asked.mockResolvedValue(true);
     expect(await s.beforeBack()()).toBe(true);
-    expect(mocks.confirm).toHaveBeenCalledOnce();
+    expect(asked).toHaveBeenCalledOnce();
   });
 });
 

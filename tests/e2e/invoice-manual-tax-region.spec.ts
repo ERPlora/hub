@@ -5,10 +5,10 @@
 // seen at 390×844, 834×1112 and 1440×900. What the run makes is deleted after it, and the business goes back to the
 // whole country.
 // flow: INVOICE-F03 — the manual invoice in the Canary Islands, Ceuta or Melilla
-import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
+import { type BrowserContext, expect, type Locator, test } from '@playwright/test';
 
 import { A, api, login, psql, shot, shown } from './helpers';
-import { cleanInvoices, ensureIssuer, invoiceOf, issueSheet, snapshotSeries } from './invoice-helpers';
+import { cleanInvoices, ensureIssuer, invoiceOf, issueSheet, openManualInvoice, snapshotSeries } from './invoice-helpers';
 import { stamp } from './sale-helpers';
 import { createRule, FLOW_VIEWPORTS, horizontalOverflow } from './tax-helpers';
 
@@ -51,26 +51,15 @@ test.afterAll(() => {
   }
 });
 
-/** The sheet of a new manual invoice, opened from the list. */
-async function newInvoice(page: Page): Promise<Locator> {
-  await page.goto('/invoice/invoices');
-  await shown(page).locator('[data-testid=invoice-list-add]').click();
-  await page.waitForURL(/\/invoice\/invoices\/new$/);
-  const sheet = shown(page);
-  await expect(sheet.locator('[data-testid=invoice-sheet-paper]')).toBeVisible();
-  return sheet;
-}
-
 /** The heading of the sheet's rate column. */
 const rateHeading = (sheet: Locator): Locator => sheet.locator('.sheet-row--head .sheet-row__rate');
 
 test('INVOICE-F03 in the Canary Islands: the rate is «IGIC %», starts at 7 and the invoice declares IGIC', async ({ page, context }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
   await login(page, A, '/invoice/invoices');
   await territory(context, 'ES-CN');
   const customer = `e2e Cliente Canarias ${RUN}`;
 
-  const sheet = await newInvoice(page);
+  const sheet = await openManualInvoice(page);
   await expect(rateHeading(sheet)).toHaveText('IGIC %');
   await expect(sheet.locator('[data-testid=sheet-row-1-rate]')).toHaveValue('7');
   // «Item» starts the new one at the same rate; «⋮ › Remove» takes it away again.
@@ -110,11 +99,10 @@ test('INVOICE-F03 in the Canary Islands: the rate is «IGIC %», starts at 7 and
 });
 
 test('INVOICE-F03 on the peninsula: the rate is still «VAT %» and starts at 21', async ({ page, context }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
   await login(page, A, '/invoice/invoices');
   await territory(context, '');
 
-  const sheet = await newInvoice(page);
+  const sheet = await openManualInvoice(page);
   await expect(rateHeading(sheet)).toHaveText('VAT %');
   await expect(sheet.locator('[data-testid=sheet-row-1-rate]')).toHaveValue('21');
   await shown(page).locator('[data-testid=topbar-back]').click();

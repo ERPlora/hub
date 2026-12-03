@@ -1,15 +1,10 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+// What a sheet has that it did not open with. Back asking before losing it (`useSheetLeave`) is walked by the pages of
+// the two sheets, the quote's and the invoice's.
+import { describe, expect, it } from 'vitest';
 import { nextTick, shallowRef } from 'vue';
 
-import { mountComposable } from '../__tests__/mount-invoice';
 import { blankLine, type DraftLine } from '../components/lines';
-import { useChanges, useSheetLeave } from './useSheetChanges';
-
-const mocks = vi.hoisted(() => ({ confirm: vi.fn() }));
-vi.mock('@erplora/ui/components', async (importOriginal) =>
-  (await import('../../../../base/frontend/__tests__/confirm')).componentsConfirmingWith(importOriginal, mocks.confirm),
-);
-beforeEach(() => mocks.confirm.mockReset());
+import { useChanges } from './useSheetChanges';
 
 function setup() {
   const contact = shallowRef('');
@@ -37,33 +32,5 @@ describe('useChanges', () => {
     s.lines.value = [blankLine(1, '7')];
     await nextTick();
     expect(s.dirty.value).toBe(false);
-  });
-});
-
-describe('useSheetLeave', () => {
-  async function leave(dirty: boolean) {
-    let mayLeave!: () => Promise<boolean>;
-    await mountComposable(() => {
-      mayLeave = useSheetLeave(() => dirty, 'invoice.sheet.unsaved.invoiceMessage').mayLeave;
-    });
-    return mayLeave;
-  }
-
-  it('leaves at once with nothing to lose', async () => {
-    expect(await (await leave(false))()).toBe(true);
-    expect(mocks.confirm).not.toHaveBeenCalled();
-  });
-
-  it('asks first, saying what would be lost', async () => {
-    mocks.confirm.mockResolvedValue(true);
-    expect(await (await leave(true))()).toBe(true);
-    expect(mocks.confirm).toHaveBeenCalledWith(
-      expect.objectContaining({
-        title: 'Discard the changes?',
-        message: 'What you wrote in this invoice has not been issued.',
-        confirmLabel: 'Discard changes',
-        cancelLabel: 'Keep editing',
-      }),
-    );
   });
 });
