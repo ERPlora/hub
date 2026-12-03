@@ -1,7 +1,7 @@
 # Workbook — Pedidos online (app)
 Prefijo: ONLINE_ORDER
 Alcance MVP: restaurante (no viene en ninguna plantilla; entra en la tienda cuando el cliente pueda pedir)
-Estado de la app: en construcción — hoy, el pedido desde la mesa entero: el código de cada mesa, su regeneración, la hoja de QR, la carta que abre el QR de cada mesa, el pedido que el cliente envía desde ella, aceptarlo o rechazarlo en el local, que el cliente vea en su página si se ha aceptado, el origen «Pedido online» de la cuenta que abre y los ajustes (aceptar los pedidos automáticamente y pedir solo dentro del horario); y encargar para recoger: el negocio enciende los encargos y comparte su dirección con su QR, el cliente envía su encargo desde ella, el local lo acepta hacia una cuenta de Ventas para llevar o lo rechaza, y el cliente ve en su página cómo queda. De encargar a domicilio, con sus flujos ya escritos (ONLINE_ORDER-F13 a ONLINE_ORDER-F17), el negocio ya enciende los encargos y crea, cambia y borra sus zonas de reparto en Ajustes, por la API y con el asistente, el cliente ya encarga a domicilio desde la Página para encargar, con el envío de su zona y su pedido mínimo, y su encargo espera en Pedidos con su dirección y el envío, y el local lo acepta hacia su cuenta de Ventas, con el envío, o lo rechaza; faltan que el cliente lo vea en su página y borrar su dirección con los datos del cliente
+Estado de la app: en construcción — hoy, el pedido desde la mesa entero: el código de cada mesa, su regeneración, la hoja de QR, la carta que abre el QR de cada mesa, el pedido que el cliente envía desde ella, aceptarlo o rechazarlo en el local, que el cliente vea en su página si se ha aceptado, el origen «Pedido online» de la cuenta que abre y los ajustes (aceptar los pedidos automáticamente y pedir solo dentro del horario); y encargar para recoger: el negocio enciende los encargos y comparte su dirección con su QR, el cliente envía su encargo desde ella, el local lo acepta hacia una cuenta de Ventas para llevar o lo rechaza, y el cliente ve en su página cómo queda. De encargar a domicilio, con sus flujos ya escritos (ONLINE_ORDER-F13 a ONLINE_ORDER-F17), el negocio ya enciende los encargos y crea, cambia y borra sus zonas de reparto en Ajustes, por la API y con el asistente, el cliente ya encarga a domicilio desde la Página para encargar, con el envío de su zona y su pedido mínimo, y su encargo espera en Pedidos con su dirección y el envío, y el local lo acepta hacia su cuenta de Ventas, con el envío, o lo rechaza; si se borran los datos del cliente, el encargo se queda sin dirección. Falta que el cliente lo vea en su página
 
 > Manual de usuario y especificación de la app `online_order`. Se escribe **antes** que el código: no se
 > programa nada que no esté aquí, y cada flujo pasa a `hecho` cuando sus tests están en verde (servidor y
@@ -99,7 +99,8 @@ Menú **Pedidos online → Pedidos**, o el aviso «2 pedidos por aceptar» del c
 mientras quede alguno. Lista: Dónde («Mesa 4 · Terraza»; «Mesa borrada» si ya no existe; «Para recoger · 2 dic 2026, 13:30» en
 un encargo para recoger y «A domicilio · 2 dic 2026, 21:30» en uno a domicilio), Cliente (el nombre y el teléfono de
 quien encarga, o «Cliente borrado» si su ficha ya no existe, y en uno a domicilio también su dirección y su código
-postal: «Ana García · +34600111222 · Calle Mayor 3, 2.º B · 28001»; nada en el de una mesa), Pedido (cada línea con su
+postal: «Ana García · +34600111222 · Calle Mayor 3, 2.º B · 28001», solo «Cliente borrado» si se borraron sus datos
+(ONLINE_ORDER-F17); nada en el de una mesa), Pedido (cada línea con su
 cantidad, lo que lleva y su nota: «2× Croquetas (Alioli) · 1× Menú del día (Lentejas, Merluza)»; en uno a domicilio
 acaba en el envío, «Envío 2,50 €», o «Envío gratis» si su zona no lo cobra), Total y Llegó (la
 hora), en vista tabla o tarjetas. Por fila, **Aceptar** (el icono de la marca) y **Rechazar** (el de la equis), que pide
@@ -216,7 +217,7 @@ debajo del nombre del negocio, sin carta ni pedido; los encargos que ese móvil 
 | ONLINE_ORDER-F14 | El cliente encarga a domicilio | hecho |
 | ONLINE_ORDER-F15 | Aceptar o rechazar un encargo a domicilio | hecho |
 | ONLINE_ORDER-F16 | El cliente ve si su encargo a domicilio se ha aceptado | no hecho |
-| ONLINE_ORDER-F17 | Borrar los datos personales de un cliente (RGPD) | no hecho |
+| ONLINE_ORDER-F17 | Borrar los datos personales de un cliente (RGPD) | hecho |
 
 ### ONLINE_ORDER-F01 Generar o regenerar el QR de una mesa
 Estado: hecho
@@ -570,7 +571,7 @@ Si falla: sin conexión, «Reconectando…» y lo pintado se queda hasta que vue
 Implicados: ONLINE_ORDER-F11, ONLINE_ORDER-F14, ONLINE_ORDER-F15
 
 ### ONLINE_ORDER-F17 Borrar los datos personales de un cliente (RGPD)
-Estado: no hecho — falta borrar la dirección de los encargos a domicilio
+Estado: hecho
 Actor: sistema
 Pantalla: Pedidos
 Pasos:
@@ -637,6 +638,7 @@ tarjeta pide la confirmación antes de hacerlo.
 | `online_order.order.rejected` | Se rechaza un pedido | El pedido (`order_id`), la mesa (`table_id`; vacía en un encargo) y su total (`total`) |
 | `online_order.settings.updated` | Se guardan los ajustes | Los ajustes que cambiaron (`fields`) |
 | `online_order.customer.reassigned` | Los pedidos de una ficha unida a otra pasan a la que queda | La ficha que queda (`id`) y la unida (`absorbed_id`) |
+| `online_order.customer.erased` | Los encargos a domicilio de una ficha se quedan sin dirección porque se borraron sus datos | La ficha (`id`) |
 | `online_order.delivery_zone.created` | Se crea una zona de reparto | La zona (`id`) |
 | `online_order.delivery_zone.updated` | Se cambia una zona de reparto | La zona (`id`) |
 | `online_order.delivery_zone.deleted` | Se elimina una zona de reparto | La zona (`id`) |
@@ -646,8 +648,9 @@ tarjeta pide la confirmación antes de hacerlo.
 | Aviso | De | Qué hace | Servicio |
 |---|---|---|---|
 | Fichas unidas (`customer.customer.merged`) | Clientes | Pasa los pedidos de la ficha unida a la que queda (F10) | `online_order.customer.reassign` |
+| Datos borrados (`customer.customer.erased`) | Clientes | Vacía la dirección y el código postal de los encargos a domicilio de la ficha (F17) | `online_order.customer.erase` |
 
-Borrar una ficha o sus datos no pide nada aquí: el pedido no copia el nombre ni el teléfono, los lee de la ficha.
+Borrar una ficha no pide nada aquí: el pedido no copia el nombre ni el teléfono, los lee de la ficha.
 
 ### Quién puede qué
 
@@ -810,9 +813,10 @@ más.
   también, con `channel = delivery`. El envío entra con `sale.sell_open_price` añadido solo para esa línea, porque su
   importe lo fija la zona y no quien acepta. Sin dirección, aceptar da el 409 `online_order.no_delivery_address` antes
   de abrir nada. `online_order.public.orders` sin código dará también los encargos a domicilio
-  (ONLINE_ORDER-F16). El aviso `customer.customer.erased` vaciará la dirección y el código postal de los pedidos de esa
-  ficha con `online_order.customer.erase`, que corre como el sistema, como hace Reservas online; Clientes tendrá
-  entonces ONLINE_ORDER-F17 entre los implicados de su borrado.
+  (ONLINE_ORDER-F16). El aviso `customer.customer.erased` vacía la dirección y el código postal de los pedidos de esa
+  ficha con `online_order.customer.erase` (`services/reactions.py`), que corre como el sistema, y deja
+  `online_order.customer.erased` si cambió alguno, para que **Pedidos** se vuelva a leer. Un encargo que se está
+  aceptando se acepta con su dirección o da el 409, según quién bloquee antes su fila.
 - **Tus pedidos** guarda los ids que devuelve `online_order.public.send` en el `sessionStorage` del móvil, por código, y
   los lee con `online_order.public.orders`, con el código y los ids en el cuerpo: salen solo los de la mesa de ese
   código, sin quién los decidió. La página no se suscribe a `/api/live`, que exige sesión y lleva sus suscripciones en
@@ -844,8 +848,8 @@ más.
 
 ## Lo que queda fuera
 
-- De **encargar a domicilio**, escrito en ONLINE_ORDER-F13 a ONLINE_ORDER-F17, faltan que el cliente lo vea en **Tus
-  pedidos** y borrar su dirección con los datos del cliente.
+- De **encargar a domicilio**, escrito en ONLINE_ORDER-F13 a ONLINE_ORDER-F17, falta que el cliente lo vea en **Tus
+  pedidos**.
 - A domicilio, para cuando un negocio lo pida: zonas por distancia o dibujadas en un mapa (piden un servicio de mapas
   que convierta cada dirección en coordenadas), el envío gratis a partir de un importe (hoy, una zona con envío 0),
   «lo antes posible» con la hora que pone el local al aceptar, el estado «En camino» y seguir al repartidor, avisar al

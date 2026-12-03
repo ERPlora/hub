@@ -78,8 +78,9 @@ def test_the_operations_of_the_app():
         "online_order.delivery_zone.create": ("command", "online_order.manage_settings"),
         "online_order.delivery_zone.update": ("command", "online_order.manage_settings"),
         "online_order.delivery_zone.delete": ("command", "online_order.manage_settings"),
-        # Its reaction to Customers' merge: the system's alone.
+        # Its reactions to Customers' merge and erasure: the system's alone.
         "online_order.customer.reassign": ("command", "online_order.system"),
+        "online_order.customer.erase": ("command", "online_order.system"),
     }
     # Both are assistant tools; regenerating cannot be undone, so its card asks to type the confirmation.
     assert operations["online_order.qr_code.list"].ai_spec().risk == "normal"
@@ -92,7 +93,7 @@ def test_the_operations_of_the_app():
         "normal"
     ] * 3
     assert not any(operations[f"online_order.order.{name}"].ai for name in ("count_pending", "get"))
-    assert not operations["online_order.customer.reassign"].ai
+    assert not any(operations[f"online_order.customer.{name}"].ai for name in ("reassign", "erase"))
     # Whoever runs the business reads and changes the settings with the assistant too.
     assert [operations[f"online_order.settings.{name}"].ai_spec().risk for name in ("get", "update")] == ["normal"] * 2
     # And the delivery zones: a zone deleted is made again as it was.
