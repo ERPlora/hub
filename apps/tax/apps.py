@@ -29,7 +29,7 @@ class TaxConfig(LiveAppConfig):
         "each one its rate in your country or region and between two dates: VAT, IGIC or IPSI, exempt "
         "or not subject operations and the equivalence surcharge. It comes with the Spanish rates "
         "ready, lets you schedule a rate change ahead, never lets two rates apply on the same day, "
-        "and is what the till and the invoices use to charge and declare each line."
+        "and is what your sales and invoices use to charge and declare each line."
     )
     # Both sectors' templates carry it (base.catalog.verticals.template_apps); every business is born with it on anyway (below).
     verticals = ["hair_salon", "restaurant"]
@@ -73,7 +73,7 @@ class TaxConfig(LiveAppConfig):
             operation="tax.rule.status",
             configured_when=[SetupCheck(field="configured", truthy=True)],
             title=_("Your taxes"),
-            description=_("Set up the VAT rates of the country you sell in so the till can price a sale."),
+            description=_("Set up the VAT rates of the country you sell in so every sale and invoice carries the right tax."),
             icon="ion:receipt-outline",
             route="/tax/rules",
             permission="tax.manage",

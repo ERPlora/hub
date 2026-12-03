@@ -81,14 +81,15 @@ class WhatsappInboxConfig(LiveAppConfig):
         ],
         "hub_employee": ["whatsapp_inbox.view", "whatsapp_inbox.reply"],
     }
-    # The worker reaches every hub (hub_due) and hands erplora.com again, with SKIP LOCKED, the messages and erasures
-    # whose delivery after the COMMIT never ended (cron in UTC).
+    # The worker hands erplora.com again, with SKIP LOCKED, the messages, erasures and templates whose delivery after the
+    # COMMIT never ended (cron in UTC), only when one is left on its way (its ``pending``).
     scheduled_tasks = [
         {
             "name": "resume_deliveries",
             "operation": "whatsapp_inbox.delivery.resume",
             "cron": "*/5 * * * *",
             "catch_up": "collapse",
+            "pending": "whatsapp_inbox.delivery.next_resume",
         }
     ]
     # Positional (id, label, icon, path): scripts/app-icons.mjs reads every line starting with

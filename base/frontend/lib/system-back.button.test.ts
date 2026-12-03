@@ -272,4 +272,30 @@ describe('a press on the real document, layer by layer', () => {
     expect(goHome).not.toHaveBeenCalled();
     expect(left).toBe(true);
   });
+
+  it('Home, with the screen it came from still leaving: out of the app, never that screen\'s Back', async () => {
+    let click: ReturnType<typeof vi.spyOn> | undefined;
+    const { goHome, left } = await press(
+      () => {
+        click = vi.spyOn(screen({ back: true })!, 'click');
+        screen();
+      },
+      { home: true },
+    );
+
+    expect(click).not.toHaveBeenCalled();
+    expect(goHome).not.toHaveBeenCalled();
+    expect(left).toBe(true);
+  });
+
+  it('while one screen gives way to another (both on view), the press holds: neither Back, nor Home', async () => {
+    const clicks: ReturnType<typeof vi.spyOn>[] = [];
+    const { goHome, left } = await press(() => {
+      clicks.push(vi.spyOn(screen({ back: true })!, 'click'), vi.spyOn(screen({ back: true })!, 'click'));
+    });
+
+    for (const click of clicks) expect(click).not.toHaveBeenCalled();
+    expect(goHome).not.toHaveBeenCalled();
+    expect(left).toBe(false);
+  });
 });

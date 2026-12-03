@@ -554,7 +554,7 @@ On the Employees screens and the API documentation:
 | BASE-F135 | Talk to support in the chat | done |
 
 ### BASE-F01 See what the business still has to set up
-<!-- from WORKBOOK.md sha256:ed75c3653f5d -->
+<!-- from WORKBOOK.md sha256:49193a64fb71 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary, The "You cannot issue invoices yet" notice
@@ -566,8 +566,8 @@ Steps:
      "Recommended" ones show folded only if nothing else is left. "View all" shows every step, the done ones
      too, in the order the apps set.
   3. The platform's are "Your apps" (turn on at least one business app; Taxes, which every business is born
-     with, does not count, since with it alone the till has nothing to sell) and "Your team" (add the people who
-     will use the till); the rest come from each app that is on.
+     with, does not count, since with it alone there is nothing to sell or invoice) and "Your team" (add the
+     people who work with you); the rest come from each app that is on.
   4. Besides, for each app mandatory in the business's country that is off, an "Important" step of the
      platform: "Turn on VeriFactu" with "It is mandatory for businesses in Spain." (VeriFactu, in Spain) or
      "Turn on Taxes" with the business's country (Taxes, in every one). Only whoever runs the business sees it,
@@ -656,7 +656,7 @@ If it fails: if that step cannot be checked, it does not show.
 Involved: none
 
 ### BASE-F05 Open an app from "My apps"
-<!-- from WORKBOOK.md sha256:4c3d71a56a52 -->
+<!-- from WORKBOOK.md sha256:ef31a26b4e5a -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary, the top bar of any screen
@@ -674,8 +674,13 @@ Steps:
      "Activating…" and opens nothing.
   4. On a phone, with six apps or more, the first four show and "View all apps", which shows the rest.
      "Add apps", the last one, leads to Apps.
-  5. To leave an app, tap "My apps" in the bar: the main screen of an app has no "Back". The sheet starts
-     with "Home", which goes back to the Home, and goes on with the apps; tapping one opens it. "Home" is
+  5. To leave an app, the bar's back arrow: it is on every screen but the Home, also on the main screen of each app,
+     always at the left end of the bar and only as its icon (its name, "Back", on hover and for the screen reader); on
+     a tablet and a phone the menu's hamburger sits beside it. It goes back to the screen the person came down from;
+     reached any other way (a link, a reload, the side menu or "My apps"), it goes to the screen it hangs from: from a
+     record, to its list, and from the main screen of an app, to the Home. On a screen with unsaved changes that asks
+     about them (the Automations editor), the arrow asks before leaving. "My apps" in the bar also leads out: the
+     sheet starts with "Home", which goes back to the Home, and goes on with the apps; tapping one opens it. "Home" is
      there even while the list loads, when it is empty or when it could not be read. The sheet always fits the
      page, with its title and its "×" in view, also in Chrome on a tablet or a phone with the address bar shown and
      with the interface size at 120 %; the apps that do not fit scroll inside the sheet.
@@ -684,8 +689,8 @@ Steps:
      and not saved, asks first "Discard changes?": "Keep editing", or back again, leaves it as it was, and "Discard
      changes" closes it. Those same windows ask the same question when "Cancel", "Close", the "×" or Escape is pressed
      and on a tap outside, on the phone and on the computer, and with nothing typed they close without asking. With
-     nothing open, on a record or a new one it does the same as "Back"; on the main screen of an app it goes back to the
-     Home, also when that screen was reached through a link; and on the Home it sends the app to the background.
+     nothing open, it does the same as the bar's back arrow (on the main screen of an app it goes back to the Home, also
+     when that screen was reached through a link), and on the Home it sends the app to the background.
 In: the apps of the person's menu (the same as the bar's "My apps" button).
 Out: how many times each app is opened in this browser (only to order them).
 If it fails: while loading, grey tiles and "Loading your apps…" for the screen reader. Without apps:

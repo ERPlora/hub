@@ -10,10 +10,10 @@ from live.outbox import record_event
 from apps.customer.phones import InvalidPhone
 from apps.whatsapp_inbox import clock, events
 from apps.whatsapp_inbox.models.conversations import Conversation, Message
-from apps.whatsapp_inbox.queries.reads import e164, preview
+from apps.whatsapp_inbox.queries.reads import RECEIVE, e164, preview
 from apps.whatsapp_inbox.schemas.received import ReceiveIn, ReceiveOut, StatusIn, StatusOut
 
-from .writes import NOT_A_NUMBER, RECEIVE, _conversation_for, _link_by_phone, _locked_cards_of
+from .writes import NOT_A_NUMBER, _conversation_for, _link_by_phone, _locked_cards_of
 
 #: How far each delivery status of Meta is; ``failed`` replaces anything but ``read``.
 _STATUS_RANK = {

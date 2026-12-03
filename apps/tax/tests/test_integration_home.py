@@ -86,7 +86,7 @@ def test_a_hub_without_rules_has_your_taxes_pending_and_it_leads_to_the_rules(ge
     }
     assert (item["title"], item["description"]) == (
         "Your taxes",
-        "Set up the VAT rates of the country you sell in so the till can price a sale.",
+        "Set up the VAT rates of the country you sell in so every sale and invoice carries the right tax.",
     )
 
 
@@ -96,7 +96,8 @@ def test_in_spanish_it_says_the_words_of_the_notice(generic):
     item = step(person(language="es"))
     assert (item["title"], item["description"]) == (
         "Tus impuestos",
-        "Configura los tipos de IVA del país en el que vendes para que el TPV pueda calcular el precio de una venta.",
+        "Configura los tipos de IVA del país en el que vendes para que cada venta y cada factura lleve el impuesto "
+        "correcto.",
     )
 
 

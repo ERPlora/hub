@@ -431,7 +431,7 @@ Hub pide a erplora.com que olvide ese número y sus mensajes (adjuntos incluidos
 que lo confirma, el número se guarda aparte solo para pedírselo.
 Si falla: «No se pudieron borrar los datos de este número» (o el motivo). Si erplora.com no confirma,
 se le vuelve a pedir, siempre para el negocio que lo borró: al pulsarlo otra vez (desde el negocio que sea) y
-cada 5 minutos; pulsarlo dos veces no borra nada más.
+sola, cada 5 minutos mientras no lo confirme; pulsarlo dos veces no borra nada más.
 Implicados: erplora.com
 
 ### WHATSAPP_INBOX-F11 Borrar los datos de una clienta desde su ficha
@@ -883,7 +883,7 @@ negocio: vuelve a elegirlo con Editar.». Si Meta no la acepta o pide esperar, l
 dice «No aceptada: …» con el motivo de Meta («Meta no ha contestado. Inténtalo de nuevo en unos
 minutos.» cuando Meta no contesta: nunca culpa a ERPlora) y se corrige con **Editar** o se repite con
 **Volver a enviar a Meta**. Si erplora.com no contesta, la lista lo dice y **Volver a enviar a Meta** la
-entrega otra vez con la misma clave (también sola, cada 5 minutos): nunca se registra dos veces. Con
+entrega otra vez con la misma clave (también sola, a los pocos minutos, mientras erplora.com no conteste): nunca se registra dos veces. Con
 el mes gastado se puede crear igual.
 Implicados: erplora.com, Meta
 
@@ -1314,7 +1314,13 @@ corrigen borrando los datos de la conversación, nunca editando), con borrado pa
   programadas del worker esperan a erplora.com (hasta 20 s por llamada) (`tests/test_outbound.py`). Un trabajo que se pierde (cola llena, el worker que se para en un despliegue)
   lo recupera el barrido, que lo entrega con la misma clave. La tarea del worker `whatsapp_inbox.delivery.resume` (`*/5 * * * *`, `catch_up: collapse`, declarada en
   `apps.py`) retoma con `SKIP LOCKED`, de 50 en 50, los mensajes `queued`/`sending`, las plantillas
-  `queued`/`sending` y los borrados `pending` (de números y de plantillas) con más de 2 minutos. El
+  `queued`/`sending` y los borrados `pending` (de números y de plantillas) con más de 2 minutos (`STUCK_AFTER`). Es
+  por demanda: su `pending`, `whatsapp_inbox.delivery.next_resume` (`queries/scheduled_pending.py`), dice cuándo lo
+  primero de eso cumple los 2 minutos (`status_at`, `erased_at`, `submit_at` o `deleted_at`), o nada si no queda
+  ninguna entrega a medias; entonces el worker no entra en el negocio por ella. Lo que deja una entrega a medias graba
+  su evento (enviar, borrar un número, guardar o borrar una plantilla, y la respuesta de erplora.com que deja un envío
+  `sending` para reintentar), y su aviso trae la visita que rehace la hora; tomarla para entregarla no graba ninguno,
+  pero ya la contaba la hora del paso anterior. El
   worker la corre en cada negocio que sirve, en su BD y con su ámbito (`base.hub_visits`): retoma lo de ese
   negocio y lo entrega a erplora.com como ese negocio, con su contenido. «Reintentar» (`message.retry`) y volver a
   borrar un número ya borrado (`conversation.erase` por su id) entregan igual, como el negocio de quien lo pide. El

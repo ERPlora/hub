@@ -1,5 +1,5 @@
 // The page of a saved automation (`/flow/automations/:id`): follows it live and opens the editor on the
-// tab of the link; one that does not exist says so; ← goes back to the list.
+// tab of the link; one that does not exist says so; the bar's Back asks first when something is unsaved.
 import { AppPage } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
@@ -55,11 +55,10 @@ describe('FlowEditorPage', () => {
     expect(s.find('flow-editor-missing').text()).toContain('That automation does not exist in this business.');
   });
 
-  it('← goes back to the list', async () => {
+  it("the bar's Back asks the editor's leave guard first (useLeaveGuard), and with nothing unsaved it goes", async () => {
     const s = await setup();
     await s.result('flow.flow.detail', FLOW);
-    s.wrapper.findComponent(FlowEditor).vm.$emit('back');
-    await settle();
-    expect(s.router.currentRoute.value.path).toBe('/flow/automations');
+    const beforeBack = s.wrapper.findComponent(AppPage).props('beforeBack') as () => Promise<boolean>;
+    expect(await beforeBack()).toBe(true);
   });
 });

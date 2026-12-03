@@ -25,6 +25,7 @@ import { formatMoney, moneyOf, quantityWithUnit } from '../../lib/format';
 import type { LetterheadOut, SaleOut } from '../../operations/sales';
 import type { SettingsOut } from '../../operations/settings';
 import type { FiscalRecord } from './FiscalRecordFollower.vue';
+import '../../../../../base/frontend/lib/print-no-page-margin.css';
 
 const props = withDefaults(
   defineProps<{

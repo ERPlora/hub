@@ -24,6 +24,7 @@ from . import (
     release_notes as release_notes,
     reset as reset,
     saas_pass as saas_pass,
+    scheduler as scheduler,
     sessions as sessions,
     support_access as support_access,
     support_chat as support_chat,

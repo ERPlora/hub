@@ -305,8 +305,8 @@ msgid "Your apps"
 msgstr "Tus apps"
 
 #: queries.py:167
-msgid "Turn on at least one business app so your till has something to sell."
-msgstr "Activa al menos una app de negocio para que el TPV tenga algo que vender."
+msgid "Turn on at least one business app to start selling or invoicing."
+msgstr "Activa al menos una app de negocio para empezar a vender o a facturar."
 
 #: home/mandatory_apps.py
 #, python-format
@@ -332,8 +332,8 @@ msgid "Finish setting up your business"
 msgstr "Termina de configurar tu negocio"
 
 #: queries.py:180
-msgid "Add the people who will use the till, each with their own way in."
-msgstr "Añade a las personas que usarán el TPV, cada una con su forma de entrar."
+msgid "Add the people who work with you, each with their own way in."
+msgstr "Añade a las personas que trabajan contigo, cada una con su forma de entrar."
 
 #: bell.py
 msgid "Failed events"

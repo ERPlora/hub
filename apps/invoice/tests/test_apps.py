@@ -22,6 +22,7 @@ from base import home
 from base.queries import app_help
 from base.tenancy.tests.business import HUB_DB
 from base.tests import help_videos
+from base.tests.till_words import till_words
 
 PERMISSIONS = [
     "invoice.view_invoice",
@@ -146,6 +147,7 @@ def test_every_operation_is_described_for_the_assistant():
         "invoice.email.claim",
         "invoice.email.record",
         "invoice.email.resume",
+        "invoice.email.next_resume",
         "invoice.email.forget_customer",
         "invoice.invoice.line_defaults",
         "invoice.invoice.create",
@@ -343,8 +345,8 @@ def test_the_steps_speak_the_language_of_whoever_reads_them():
         ),
         (
             "Your invoice numbering",
-            "Before your first sale, check the prefix your invoice numbers will carry. If you are coming from "
-            "another system, continue its numbering instead of starting again at 1.",
+            "Before you issue your first ticket or invoice, check the prefix your invoice numbers will carry. If you "
+            "are coming from another system, continue its numbering instead of starting again at 1.",
         ),
     ]
     assert texts["es"] == [
@@ -354,10 +356,33 @@ def test_the_steps_speak_the_language_of_whoever_reads_them():
         ),
         (
             "Tu numeración de facturas",
-            "Antes de tu primera venta, revisa el prefijo con el que saldrán tus números de factura. Si vienes de "
-            "otro sistema, continúa su numeración en vez de empezar otra vez por el 1.",
+            "Antes de emitir tu primer tique o tu primera factura, revisa el prefijo con el que saldrán tus números "
+            "de factura. Si vienes de otro sistema, continúa su numeración en vez de empezar otra vez por el 1.",
         ),
     ]
+
+
+def test_the_store_says_an_invoice_is_made_by_hand_from_a_quote_or_from_a_sale():
+    # A consultancy that only invoices reads it as well as a restaurant: not every invoice is born from a sale.
+    summaries = {}
+    for language in ("en", "es"):
+        with translation.override(language):
+            summaries[language] = str(invoice().summary)
+    assert summaries == {
+        "en": "Invoices by hand, from a quote or from each sale, numbered with no gaps and corrected only by rectifying "
+        "ones.",
+        "es": "Facturas a mano, desde un presupuesto o desde cada venta, numeradas sin huecos y corregidas solo con "
+        "rectificativas.",
+    }
+
+
+@pytest.mark.parametrize("language", ["en", "es"])
+def test_the_store_and_the_home_speak_to_a_business_that_does_not_sell_at_a_counter(language):
+    config = invoice()
+    with translation.override(language):
+        steps_texts = [text for step in config.setup for text in (step.title, step.description)]
+        for text in (config.summary, config.description, *steps_texts):
+            assert till_words(text, language) == [], str(text)
 
 
 def test_each_step_is_refreshed_by_the_events_that_change_its_query():

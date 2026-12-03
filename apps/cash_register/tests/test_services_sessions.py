@@ -182,8 +182,8 @@ def test_with_the_auto_close_off_nothing_closes():
 
 
 def test_the_auto_close_says_a_session_closed_once_and_nothing_when_nothing_was_due():
-    # The task runs every 5 minutes and used to announce «drawer closed» on
-    # every pass. Only a pass that closes a session says so, once per session.
+    # A pass of the task used to announce «drawer closed» every time it ran. Only a pass that closes a session
+    # says so, once per session.
     settings(auto_close_enabled=True, auto_close_time="04:00")
     assert run("cash_register.session.auto_close").closed == []
     assert events("cash_register.session.closed") == []
