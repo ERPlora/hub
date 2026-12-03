@@ -3,16 +3,19 @@
 // as «CODE — name (type)» of its latest year, offered while that year's row is active, followed live; the year's
 // default one to begin with, else FACT. A series the new year has not opened yet is still offered, and FACT and
 // TICKET even without any row: the server opens a series' year on its first use, as active as the last one. It
-// says the type of the chosen series (`invoiceType`): an invoice needs the whole recipient, a ticket does not.
+// says the type of the chosen series (`invoiceType`): an invoice needs the whole recipient, a ticket does not. What the
+// server refused of the series is said under it.
 // Mounted inside the dialog, so the list is only followed while the dialog is open.
 import { useLive } from '@erplora/ui/sdk';
 import { IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, watch } from 'vue';
 
 import { useT } from '../composables/useT';
+import { invalidMarks } from '../lib/refusal';
 import type { InvoiceType } from '../operations/fields';
 import type { SeriesOut } from '../operations/series';
 
+withDefaults(defineProps<{ errorText?: string }>(), { errorText: '' });
 const code = defineModel<string>({ required: true });
 const invoiceType = defineModel<InvoiceType | undefined>('invoiceType');
 
@@ -92,6 +95,8 @@ watch(
     fill="outline"
     mode="md"
     interface="popover"
+    :error-text="errorText"
+    :class="invalidMarks(errorText)"
     :value="code"
     @ion-change="code = String($event.detail.value ?? '')"
   >

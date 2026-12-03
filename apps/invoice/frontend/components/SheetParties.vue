@@ -16,8 +16,10 @@ withDefaults(
     card: CustomerSnapshot | null;
     readonly?: boolean;
     customerError?: string;
+    /** What the server refused of «Attention of». */
+    contactError?: string;
   }>(),
-  { businessName: '', readonly: false, customerError: '' },
+  { businessName: '', readonly: false, customerError: '', contactError: '' },
 );
 
 const customerName = defineModel<string>('customerName', { default: '' });
@@ -97,8 +99,16 @@ const choosing = shallowRef(false);
         autocomplete="off"
         :aria-label="$t('invoice.sheet.contact')"
         :placeholder="$t('invoice.sheet.contact')"
+        :aria-invalid="contactError ? 'true' : 'false'"
         data-testid="sheet-contact"
       >
+      <p
+        v-if="!readonly && contactError"
+        class="sheet-error"
+        data-testid="sheet-contact-error"
+      >
+        {{ contactError }}
+      </p>
     </div>
   </div>
 </template>
