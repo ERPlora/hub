@@ -7,9 +7,10 @@ from django.db.models import OuterRef, Subquery
 
 
 def from_their_sales(apps, schema_editor):
-    alias = schema_editor.connection.alias
-    sale = apps.get_model("sale", "Sale").objects.using(alias).filter(pk=OuterRef("source_sale_id"))
-    apps.get_model("invoice", "Invoice").objects.using(alias).filter(source_sale__isnull=False).update(
+    sales = apps.get_model("sale", "Sale").objects.using(schema_editor.connection.alias)
+    invoices = apps.get_model("invoice", "Invoice").objects.using(schema_editor.connection.alias)
+    sale = sales.filter(pk=OuterRef("source_sale_id"))
+    invoices.filter(source_sale__isnull=False).update(
         origin=Subquery(sale.values("number")[:1]),
         sold_by=Subquery(sale.values("created_by")[:1]),
         staff_id=Subquery(sale.values("staff_id")[:1]),
