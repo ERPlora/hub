@@ -9,19 +9,20 @@ import { IonButton, IonSkeletonText } from '@ionic/vue';
 import { computed, shallowRef } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { useLeaveGuard } from '../../../../base/frontend/lib/leave-guard';
 import { usePhone } from '../../../../base/frontend/lib/phone';
 import DocumentFacts from '../components/DocumentFacts.vue';
 import QuoteConvertModal from '../components/QuoteConvertModal.vue';
+import QuoteHeadDates from '../components/QuoteHeadDates.vue';
 import SendEmailModal from '../components/SendEmailModal.vue';
-import SheetBlocksGroup from '../components/SheetBlocksGroup.vue';
+import SheetBody from '../components/SheetBody.vue';
+import SheetFailure from '../components/SheetFailure.vue';
+import SheetFoot from '../components/SheetFoot.vue';
 import SheetHead from '../components/SheetHead.vue';
-import SheetLinesEditor from '../components/SheetLinesEditor.vue';
 import SheetParties from '../components/SheetParties.vue';
-import SheetTotals from '../components/SheetTotals.vue';
 import '../components/quote-sheet.css';
 import { useDocumentEmails } from '../composables/useDocumentEmails';
 import { useQuoteSheet } from '../composables/useQuoteSheet';
+import { useSheetLeave } from '../composables/useSheetChanges';
 import { useLocale, useT } from '../composables/useT';
 import { formatDate, formatMoney } from '../lib/format';
 import { quoteStatus, quoteTone } from '../lib/quote';
@@ -68,23 +69,7 @@ const answered = computed(() => {
   return { tone: doc.status === 'accepted' ? ('success' as const) : ('neutral' as const), heading: t(`invoice.sheet.answered.${doc.status}`, { date }) };
 });
 
-/** Why it was not saved: what the server said besides «could not be saved», and that what was written stays. */
-const failureText = computed(() => {
-  const failure = actions.failure.value;
-  if (!failure?.retry) return '';
-  const said = failure.message === t('invoice.sheet.saveFailed') ? '' : `${failure.message} `;
-  return `${said}${t('invoice.sheet.keptOnSheet')}`;
-});
-
-const { mayLeave } = useLeaveGuard(
-  () => editable.value && draft.dirty.value,
-  () => ({
-    title: t('invoice.sheet.unsaved.title'),
-    message: t('invoice.sheet.unsaved.message'),
-    confirmLabel: t('invoice.sheet.unsaved.discard'),
-    cancelLabel: t('invoice.sheet.unsaved.keep'),
-  }),
-);
+const { mayLeave } = useSheetLeave(() => editable.value && draft.dirty.value, 'invoice.sheet.unsaved.message');
 
 const emailing = shallowRef(false);
 const converting = shallowRef(false);
@@ -103,7 +88,7 @@ function onConverted(converted: QuoteOut): void {
     :title="title"
     back-href="/invoice/quotes"
     :before-back="mayLeave"
-    class="quote-sheet-page"
+    class="sheet-page"
   >
     <template #actions>
       <TopbarButton
@@ -144,7 +129,7 @@ function onConverted(converted: QuoteOut): void {
       <ion-button
         v-if="convertible && !phone"
         fill="solid"
-        class="quote-sheet__primary"
+        class="sheet-desk__primary"
         data-testid="quote-sheet-convert"
         @click="converting = true"
       >
@@ -153,7 +138,7 @@ function onConverted(converted: QuoteOut): void {
       <ion-button
         v-if="editable && ready && !phone"
         fill="solid"
-        class="quote-sheet__primary"
+        class="sheet-desk__primary"
         :disabled="actions.busy.value"
         data-testid="quote-sheet-save"
         @click="actions.save()"
@@ -162,8 +147,8 @@ function onConverted(converted: QuoteOut): void {
       </ion-button>
     </template>
 
-    <div class="quote-sheet">
-      <div class="quote-sheet__notices">
+    <div class="sheet-desk">
+      <div class="sheet-desk__notices">
         <StatusPill
           v-if="status"
           :tone="quoteTone(status)"
@@ -176,27 +161,13 @@ function onConverted(converted: QuoteOut): void {
           :heading="loadError"
           data-testid="quote-sheet-load-error"
         />
-        <InlineFeedback
+        <SheetFailure
           v-if="actions.failure.value"
-          tone="danger"
-          role="alert"
-          :heading="actions.failure.value.retry ? $t('invoice.sheet.saveFailed') : actions.failure.value.message"
-          data-testid="quote-sheet-failure"
-        >
-          {{ failureText }}
-          <template
-            v-if="actions.failure.value.retry"
-            #actions
-          >
-            <ion-button
-              fill="outline"
-              data-testid="quote-sheet-retry"
-              @click="actions.save()"
-            >
-              {{ $t('invoice.live.retry') }}
-            </ion-button>
-          </template>
-        </InlineFeedback>
+          :failure="actions.failure.value"
+          :heading="$t('invoice.sheet.saveFailed')"
+          testid="quote-sheet"
+          @retry="actions.save()"
+        />
         <InlineFeedback
           v-if="answered"
           :tone="answered.tone"
@@ -234,19 +205,23 @@ function onConverted(converted: QuoteOut): void {
 
       <article
         v-if="ready"
-        class="quote-paper"
-        :class="{ 'quote-paper--edit': editable }"
+        class="sheet-paper"
         data-testid="quote-sheet-paper"
       >
         <SheetHead
-          v-model:date="draft.date.value"
-          v-model:valid-until="draft.validUntil.value"
           :brand="brand"
           :number="quote?.number ?? ''"
-          :today="today"
-          :readonly="readonly"
-          :errors="actions.problems.value"
-        />
+        >
+          <template #meta>
+            <QuoteHeadDates
+              v-model:date="draft.date.value"
+              v-model:valid-until="draft.validUntil.value"
+              :today="today"
+              :readonly="readonly"
+              :errors="actions.problems.value"
+            />
+          </template>
+        </SheetHead>
         <SheetParties
           v-model:customer-name="draft.customerName.value"
           v-model:contact="draft.contact.value"
@@ -257,44 +232,23 @@ function onConverted(converted: QuoteOut): void {
           :customer-error="actions.problems.value.customer_name"
           @pick="draft.pick"
         />
-        <SheetBlocksGroup
+        <SheetBody
+          v-model:lines="lines.lines.value"
           v-model:notes="draft.notes.value"
           :sheet="sheet"
-          group="before"
-          :errors="actions.problems.value"
-          :readonly="readonly"
-        />
-        <SheetLinesEditor
-          v-model:lines="lines.lines.value"
           :figures="figures"
+          :totals="totals"
           :money="lines.money.value"
+          :tax="lines.tax.value"
           :rate-label="rateLabel"
           :default-rate="lines.defaultRate.value"
           :errors="actions.problems.value"
           :readonly="readonly"
         />
-        <SheetTotals
-          :totals="totals"
-          :money="lines.money.value"
-          :tax="lines.tax.value"
-        />
-        <SheetBlocksGroup
-          v-model:notes="draft.notes.value"
-          :sheet="sheet"
-          group="after"
-          :errors="actions.problems.value"
-          :readonly="readonly"
-        />
-        <p
-          class="sheet-live"
-          aria-live="polite"
-        >
-          {{ sheet.keyboard.announcement.value }}
-        </p>
       </article>
       <article
         v-else-if="!loadError"
-        class="quote-paper quote-paper--loading"
+        class="sheet-paper sheet-paper--loading"
         data-testid="quote-sheet-loading"
       >
         <ion-skeleton-text
@@ -310,27 +264,14 @@ function onConverted(converted: QuoteOut): void {
       v-if="phone && ready && (editable || convertible)"
       #footer
     >
-      <div class="quote-sheet-foot">
-        <div class="quote-sheet-foot__total">
-          <span>{{ $t('invoice.sheet.totals.total') }}</span>
-          <strong data-testid="quote-sheet-foot-total">{{ total }}</strong>
-        </div>
-        <ion-button
-          v-if="editable"
-          :disabled="actions.busy.value"
-          data-testid="quote-sheet-save"
-          @click="actions.save()"
-        >
-          {{ $t('invoice.sheet.actions.save') }}
-        </ion-button>
-        <ion-button
-          v-else
-          data-testid="quote-sheet-convert"
-          @click="converting = true"
-        >
-          {{ $t('invoice.quotes.convert.button') }}
-        </ion-button>
-      </div>
+      <SheetFoot
+        :total="total"
+        :label="editable ? $t('invoice.sheet.actions.save') : $t('invoice.quotes.convert.button')"
+        :disabled="editable && actions.busy.value"
+        testid="quote-sheet"
+        :button="editable ? 'quote-sheet-save' : 'quote-sheet-convert'"
+        @press="editable ? actions.save() : (converting = true)"
+      />
     </template>
 
     <SendEmailModal

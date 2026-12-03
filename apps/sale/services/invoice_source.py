@@ -82,6 +82,8 @@ def invoice_source(ctx: OperationContext, data: SaleRefIn) -> dict:
         "number": sale.number,
         "business_day": sale.business_day,
         "charged_at": sale.created_at,
+        "charged_by": sale.created_by,
+        "staff_id": sale.staff_id,
         "currency": sale.currency,
         "tax_included": sale.tax_included,
         "total": sale.total,

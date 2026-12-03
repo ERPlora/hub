@@ -156,9 +156,15 @@
       "saved": "Settings saved.",
       "saveError": "Could not save the settings",
       "pickupOrders": "Orders ahead for pickup",
-      "pickupOrdersHint": "Customers order from the pickup address and come to collect it. Off, that address says the business is not taking pickup orders right now.",
+      "pickupOrdersHint": "Customers order from the order-ahead address and come to collect it. Off, that address says the business is not taking pickup orders right now.",
       "pickupHoursNotConfirmed": "Your opening hours are still the factory ones, Monday to Friday from 9:00 to 18:00: customers will only be able to pick up then.",
-      "bothHoursNotConfirmed": "Your opening hours are still the factory ones, Monday to Friday from 9:00 to 18:00: the tables will only be able to order and the customers to pick up then."
+      "bothHoursNotConfirmed": "Your opening hours are still the factory ones, Monday to Friday from 9:00 to 18:00: the tables will only be able to order and the customers to pick up then.",
+      "deliveryOrders": "Orders ahead for delivery",
+      "deliveryOrdersHint": "Customers order from the order-ahead address and you take it to them, within your delivery zones. Off, that page does not offer delivery.",
+      "deliveryHoursNotConfirmed": "Your opening hours are still the factory ones, Monday to Friday from 9:00 to 18:00: customers will only be able to get deliveries then.",
+      "aheadHoursNotConfirmed": "Your opening hours are still the factory ones, Monday to Friday from 9:00 to 18:00: customers will only be able to pick up or get deliveries then.",
+      "tablesDeliveryHoursNotConfirmed": "Your opening hours are still the factory ones, Monday to Friday from 9:00 to 18:00: the tables will only be able to order and the customers to get deliveries then.",
+      "allHoursNotConfirmed": "Your opening hours are still the factory ones, Monday to Friday from 9:00 to 18:00: the tables will only be able to order and the customers to pick up or get deliveries then."
     },
     "pickup": {
       "title": "Pickup",
@@ -167,13 +173,60 @@
       "time": "Pickup time"
     },
     "share": {
-      "title": "Pickup address",
+      "title": "Order-ahead address",
       "hint": "Put it on your website, on social media or in the shop window: it never changes.",
-      "alt": "QR code of the pickup address",
+      "alt": "QR code of the order-ahead address",
       "print": "Print QR",
       "download": "Download QR",
       "drawFailed": "The QR could not be drawn.",
       "printFailed": "The QR could not be printed."
+    },
+    "zones": {
+      "title": "Delivery zones",
+      "add": "Add zone",
+      "columns": {
+        "name": "Name",
+        "postalCodes": "Postal codes",
+        "minOrder": "Minimum order",
+        "deliveryFee": "Delivery charge"
+      },
+      "noMinimum": "No minimum",
+      "free": "Free",
+      "entity": {
+        "one": "zone",
+        "many": "zones"
+      },
+      "actions": {
+        "edit": "Edit",
+        "delete": "Delete"
+      },
+      "delete": {
+        "title": "Delete the {name} zone?",
+        "message": "Nobody will be able to order delivery to its postal codes. Orders already waiting keep their delivery charge.",
+        "confirm": "Delete"
+      },
+      "deleted": "{name} zone deleted.",
+      "failed": "The zone could not be deleted.",
+      "empty": "No delivery zones yet",
+      "emptyMessage": "Add one for each area you deliver to, with its postal codes.",
+      "none": "Without delivery zones, nobody can order for delivery.",
+      "loadError": "The delivery zones could not be loaded.",
+      "retry": "Retry",
+      "reconnecting": "Reconnecting…",
+      "form": {
+        "titleNew": "New delivery zone",
+        "titleEdit": "Editing zone — {name}",
+        "name": "Name",
+        "postalCodes": "Postal codes",
+        "postalCodesHint": "Separated by commas: 28001, 28002, 28012",
+        "minOrder": "Minimum order",
+        "minOrderHint": "What the dishes must add up to, without the delivery; empty or 0, no minimum.",
+        "deliveryFee": "Delivery charge",
+        "deliveryFeeHint": "What you charge to take it; empty or 0, free.",
+        "save": "Save",
+        "nameMissing": "Write the zone's name to continue.",
+        "codesMissing": "Write at least one postal code to continue."
+      }
     }
   }
 }

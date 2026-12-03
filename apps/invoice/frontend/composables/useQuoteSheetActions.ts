@@ -11,27 +11,10 @@ import { useRouter } from 'vue-router';
 import { saveFile } from '../../../../base/frontend/lib/download';
 import { downloadable } from '../lib/files';
 import { refusal } from '../lib/refusal';
+import { placed, type SheetFailure } from '../lib/sheetProblems';
 import type { QuoteOut } from '../operations/quotes';
 import type { QuoteDraft } from './useQuoteDraft';
 import { useT } from './useT';
-
-export interface SheetFailure {
-  message: string;
-  /** The server could not take it: pressing again may work. */
-  retry: boolean;
-}
-
-/** Each refused field of the command under where the sheet says it: a row's or a block's by its place in the body. */
-function placed(fields: Readonly<Record<string, string>>, draft: QuoteDraft): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const [key, message] of Object.entries(fields)) {
-    const [list, index] = key.split('.');
-    if (list === 'lines') out[`row-${draft.lines.lines.value[Number(index)]?.uid}`] = message;
-    else if (list === 'blocks') out[`block-${draft.blocks.value[Number(index)]?.uid}`] = message;
-    else out[list] = message;
-  }
-  return out;
-}
 
 /** «Save» and what a refusal leaves on the sheet. */
 function useSheetSave(draft: QuoteDraft, quote: Readonly<Ref<QuoteOut | null | undefined>>) {
@@ -47,7 +30,7 @@ function useSheetSave(draft: QuoteDraft, quote: Readonly<Ref<QuoteOut | null | u
   function refused(error: unknown, fallback: string, retry = true): void {
     const said = refusal(error, fallback);
     failure.value = { message: said?.message ?? fallback, retry };
-    problems.value = placed(said?.fields ?? {}, draft);
+    problems.value = placed(said?.fields ?? {}, { lines: draft.lines.lines.value, blocks: draft.blocks.value });
   }
 
   /** The body to send, or `null` after saying on the sheet what cannot be sent yet. */

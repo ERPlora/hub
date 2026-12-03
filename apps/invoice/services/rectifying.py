@@ -21,7 +21,7 @@ from apps.invoice.schemas.invoices import IssueOut
 from apps.invoice.schemas.rectifying import FromRefundIn, FromVoidIn, RectifyIn
 from apps.invoice.services.from_sale import SALE_INVOICE_SOURCE, _ask_sales, _sale_key, _tell_sales
 from apps.invoice.services.issuer import _issuer_of
-from apps.invoice.services.issuing import VERBATIM, _issue, _settle_rectified
+from apps.invoice.services.issuing import VERBATIM, _issue, _origin_of, _settle_rectified
 from apps.invoice.services.numbering import series_of_year
 from apps.invoice.services.recipient import _recipient_of
 from apps.invoice.services.writes import _now, _result, _today
@@ -89,6 +89,7 @@ def _rectify(  # noqa: PLR0913
         **columns(sum(item["base"] for item in entries), original.withholding_rate),
         description=reason[:500],
         currency=original.currency,
+        **_origin_of(original),
     )
     _settle_rectified(ctx, original, rectification)
     return rectification

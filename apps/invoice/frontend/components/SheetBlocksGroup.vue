@@ -40,6 +40,7 @@ const update = (block: FreeSheetBlock) => props.sheet.update(block);
     v-if="!readonly"
     :testid="`sheet-insert-${group}-start`"
     :footnote="footnoteFree"
+    :payment="sheet.offersPayment"
     @insert="sheet.insert(start, $event)"
   />
   <ion-reorder-group
@@ -101,6 +102,7 @@ const update = (block: FreeSheetBlock) => props.sheet.update(block);
         v-if="!readonly"
         :testid="`sheet-insert-${group}-${child.kind === 'block' ? child.block.uid : 'footnote'}`"
         :footnote="footnoteFree"
+        :payment="sheet.offersPayment"
         @insert="sheet.insert(child.kind === 'block' ? child.index + 1 : child.index, $event)"
       />
     </div>
