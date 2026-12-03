@@ -14,6 +14,7 @@ import uuid
 from io import StringIO
 
 import pytest
+from django.apps import apps
 from django.core.management import call_command
 from django.core.management.base import CommandError
 
@@ -24,7 +25,7 @@ from base.services import close_requires
 from base.tenancy.context import use_hub
 from base.tenancy.tests import hubs
 from base.tests.activation_rows import given, outbox, rows_of
-from control.models.hubs import Hub, HubDue
+from control.models.hubs import Cluster, Hub, HubDue
 
 COMMITTED = pytest.mark.django_db(databases=hubs.HUB_DATABASES, transaction=True)
 
@@ -161,6 +162,24 @@ def test_a_closed_business_and_one_without_its_database_are_skipped_and_said_and
 
 
 @COMMITTED
+def test_a_business_still_being_prepared_and_one_being_copied_are_skipped_and_said(hub_a, hub_b, graph):
+    given(hub_a, created=CREATED, task="on*")
+    given(hub_b, created=CREATED, task="on*")
+    elsewhere = Cluster.objects.create(name="elsewhere", host="writer-elsewhere.example")
+    Hub.objects.filter(pk=hub_a.pk).update(moving_to=elsewhere)
+    Hub.objects.filter(pk=hub_b.pk).update(status=Hub.Status.MIGRATING)
+
+    said = run()
+
+    assert "tenant-a: skipped, its database is being copied" in said.splitlines()
+    assert "tenant-b: skipped, still being prepared (migrating)" in said.splitlines()
+    Hub.objects.filter(pk=hub_a.pk).update(moving_to=None)
+    Hub.objects.filter(pk=hub_b.pk).update(status=Hub.Status.READY)
+    assert rows_of(hub_a)["printing"] == rows_of(hub_b)["printing"] == (OFF, False)
+    assert outbox(hub_a) == outbox(hub_b) == []
+
+
+@COMMITTED
 def test_a_business_whose_database_fails_is_said_the_others_go_on_and_the_run_ends_in_an_error(hub_a, graph):
     given(hub_a, created=CREATED, task="on*")
     broken = uuid.uuid7()
@@ -190,3 +209,36 @@ def test_an_app_that_refuses_to_go_on_leaves_its_business_as_it_was_and_is_said(
     assert any(line.startswith("tenant-a: refused, base.app_vetoed") for line in out.getvalue().splitlines())
     with use_hub(Hub.objects.get(pk=hub_a.pk)):
         assert not AppActivation.objects.filter(host=hub_a.slug, app="verifactu").exists()
+
+
+
+@COMMITTED
+def test_a_paid_app_without_its_right_leaves_its_business_as_it_was_and_is_said(hub_a, graph, monkeypatch):
+    monkeypatch.setattr(apps.get_app_config("printing"), "premium", True)
+    Hub.objects.filter(pk=hub_a.pk).update(state={"modules": []}, state_version=1)
+    given(hub_a, created=CREATED, task="on*")
+    out = StringIO()
+
+    with pytest.raises(CommandError, match="tenant-a"):
+        call_command("close_requires", stdout=out)
+
+    assert any(line.startswith("tenant-a: refused, app_entitlement_blocked") for line in out.getvalue().splitlines())
+    assert rows_of(hub_a)["printing"] == (OFF, False)
+    assert outbox(hub_a) == []
+
+
+@COMMITTED
+def test_an_app_brought_along_gets_what_the_last_photo_kept_for_it_while_it_was_off(hub_a, monkeypatch):
+    from apps.whatsapp_inbox.models.channel import Channel
+    from base.tests.test_internal_whatsapp import channel_state
+
+    needs_whatsapp = {"whatsapp_inbox": (), "task": ("whatsapp_inbox",)}
+    monkeypatch.setattr(activation, "module_graph", lambda configs=None: dict(needs_whatsapp))
+    Hub.objects.filter(pk=hub_a.pk).update(state={"whatsapp": channel_state(1)}, state_version=7)
+    given(hub_a, created=("whatsapp_inbox", "task"), task="on*")
+
+    run()
+
+    assert rows_of(hub_a)["whatsapp_inbox"] == (ON, False)
+    with use_hub(Hub.objects.get(pk=hub_a.pk)):
+        assert Channel.objects.get().version == 7
