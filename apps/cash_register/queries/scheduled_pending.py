@@ -14,6 +14,7 @@ from apps.cash_register.schemas.fields import EmptyIn
 from base.schemas.scheduler import PendingOut
 
 from .auto_close import next_cut_off
+from .ownership import SESSIONS
 from .settings import current_settings
 
 #: Run only by the platform (the scheduler): no role holds it.
@@ -35,5 +36,5 @@ def next_auto_close(ctx: OperationContext, data: EmptyIn) -> dict:
     settings = current_settings()
     if not settings.auto_close_enabled:
         return {"at": None}
-    oldest = Session.objects.filter(status=Session.Status.OPEN).aggregate(at=Min("opened_at"))["at"]
+    oldest = SESSIONS.visible(ctx).filter(status=Session.Status.OPEN).aggregate(at=Min("opened_at"))["at"]
     return {"at": None if oldest is None else next_cut_off(oldest, settings.auto_close_time)}
