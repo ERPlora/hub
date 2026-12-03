@@ -15,7 +15,7 @@ from apps.invoice.queries.rows import find_invoice
 from apps.invoice.queries.series import FULL
 from apps.invoice.schemas.invoices import IssueOut, SubstituteIn
 from apps.invoice.services.issuer import _configured_issuer, _issuer_of
-from apps.invoice.services.issuing import VERBATIM, _issue
+from apps.invoice.services.issuing import VERBATIM, _issue, _origin_of
 from apps.invoice.services.numbering import series_of_year
 from apps.invoice.services.recipient import _chosen_card, _recipient
 from apps.invoice.services.writes import _result, _today
@@ -109,5 +109,6 @@ def substitute(ctx: OperationContext, data: SubstituteIn) -> dict:
         paid_at=ticket.paid_at,
         currency=ticket.currency,
         description=ticket.description,
+        **_origin_of(ticket),
     )
     return _result(ctx, invoice, issued=True)
