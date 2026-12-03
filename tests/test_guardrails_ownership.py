@@ -144,8 +144,8 @@ UNSCOPED_READS: dict[tuple[str, str], tuple[str, str]] = {
     ),
     ("apps/invoice/queries/rows.py", "document_of_sale"): (
         REACHED_THROUGH,
-        "The document of a sale the caller reached through its declaration (by_source looks it up with "
-        "visible_sale), and the one Sales' void and refund rectify.",
+        "The document of a sale the caller reached through its declaration (by_source asks Sales for it with "
+        "sale.sale.get), and the one Sales' void and refund rectify.",
     ),
     ("apps/invoice/queries/series.py", "series_started"): (
         NO_ROW_READ,

@@ -1,17 +1,20 @@
-"""Refunds of the Sales app, as an invoice names them."""
+"""Refunds of the Sales app, as an invoice names them: Sales reads the refund, asked by name (``sale.refund.get``)."""
+
+from dataclasses import replace
 
 from babel.numbers import get_currency_precision
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import operation
+from live.operations import get, operation
 
 from apps.invoice.schemas.refunds import RefundGetIn, RefundOut
-from apps.sale.models.refunds import Refund
 from base.business import money_text
+from base.operations import call
 
 REFUND_NOT_FOUND = _("That refund does not exist.")
+REFUND_GET = "sale.refund.get"
 
 
 @operation(
@@ -39,19 +42,21 @@ REFUND_NOT_FOUND = _("That refund does not exist.")
     },
 )
 def get_refund(ctx: OperationContext, params: RefundGetIn) -> dict:
-    refund = Refund.objects.select_related("sale").filter(pk=params.refund_id).first()
-    if refund is None:
-        raise NotFound(str(REFUND_NOT_FOUND), code="invoice.refund_not_found")
-    sale = refund.sale
+    as_platform = replace(ctx, permissions=ctx.permissions | {get(REFUND_GET).permission})
+    try:
+        refund = call(as_platform, REFUND_GET, {"refund_id": params.refund_id})
+    except NotFound:
+        # Invoicing's own 404, the one its screens and its API callers already know.
+        raise NotFound(str(REFUND_NOT_FOUND), code="invoice.refund_not_found") from None
     with translation.override(ctx.language):
-        given_back = money_text(refund.total, sale.currency)
+        given_back = money_text(refund.total, refund.currency)
     return {
         "id": refund.id,
-        "sale_id": sale.id,
-        "sale_number": sale.number,
+        "sale_id": refund.sale_id,
+        "sale_number": refund.sale_number,
         "total": refund.total,
-        "currency": sale.currency,
-        "currency_decimals": get_currency_precision(sale.currency),
+        "currency": refund.currency,
+        "currency_decimals": get_currency_precision(refund.currency),
         "invoice_number": refund.invoice_number,
-        "label": f"{sale.number} · {given_back}",
+        "label": f"{refund.sale_number} · {given_back}",
     }
