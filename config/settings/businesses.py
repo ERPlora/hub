@@ -21,6 +21,10 @@ FISCAL_CERTIFICATE_KEY = config("FISCAL_CERTIFICATE_KEY", default="")
 # use to call other systems (apps/flow/vault.py, FLOW-F26). Empty: the Hub starts, and saving or using a secret
 # is refused visibly (flow.secrets_key_missing).
 FLOW_SECRETS_KEY = config("FLOW_SECRETS_KEY", default="")
+# The Fernet key (32 bytes, URL-safe base64; Secrets Manager in AWS) that seals the passwords of the mailboxes a
+# business connects to its email inbox (apps/email_inbox). Empty: the Hub starts, and connecting or correcting an
+# account is refused visibly.
+EMAIL_INBOX_CREDENTIALS_KEY = config("EMAIL_INBOX_CREDENTIALS_KEY", default="")
 # The platform's key of Google's Places API (New), with which the Hub reads the rating and reviews of a business's
 # place for its website (apps/website/reviews.py; Place Details and Text Search, from the server only). Secrets Manager
 # and the task definition in AWS. Empty: the reviews section asks nothing and shows only what was read before.

@@ -96,7 +96,7 @@ con Google o con Microsoft exige una auditoría de seguridad de pago cada año o
 Aquí están las conversaciones de las cuentas de correo a las que tienes acceso. A la izquierda, tus cuentas con sus
 correos sin leer y «Todas» arriba; a la derecha, las conversaciones de la cuenta elegida, con «Importantes» y «Otros»
 encima, primero la de actividad más reciente. Busca por contacto, asunto o texto, o filtra por estado, asignación, sin
-leer, cliente o quién espera respuesta. Al abrir una, su hilo sale en una ventana: desde ahí contestas, la asignas,
+leer, cliente, quién espera respuesta o desde qué día se recibieron. Al abrir una, su hilo sale en una ventana: desde ahí contestas, la asignas,
 cambias su estado o dejas una nota interna. Con «Escribir un correo» empiezas uno nuevo desde una de tus cuentas.
 
 #### Detalle
@@ -111,8 +111,8 @@ las cuentas a las que tiene acceso. En escritorio y tableta, dos columnas:
   **cuenta** (solo en «Todas»), **Asignada a**, el **estado** (Abierta, Pendiente, Cerrada), si hay algo **sin leer**
   o **adjuntos** y la hora del **último correo** (hora si es de hoy, «Ayer», o la fecha, en el reloj del negocio).
   Buscador «Buscar contacto, asunto o texto…»; **Filtros**, junto al buscador (en el móvil, en una hoja sobre la
-  lista), con **Estado**, **Asignada a** (A mí, Sin asignar, una persona), **Sin leer**, **Cliente** y **Esperan
-  respuesta**, y **Aplicar**; el orden, **Más recientes primero** o **Más antiguas primero**; 50 por página. Tocar la
+  lista), con **Estado**, **Asignada a** (A mí, Sin asignar, una persona), **Sin leer**, **Cliente**, **Esperan
+  respuesta** y **Recibidas desde** (un día), y **Aplicar**; el orden, **Más recientes primero** o **Más antiguas primero**; 50 por página. Tocar la
   fila (o **Abrir**) abre la conversación.
 
 En el móvil, una sola columna: las cuentas pasan a un selector encima de la lista, con «Todas» de entrada.
@@ -430,9 +430,10 @@ Pasos:
 1. Escribe en el buscador un contacto, una parte del asunto o del texto: la lista se queda con las conversaciones que lo
    dicen, de la cuenta y la vista elegidas.
 2. En **Filtros**, elige **Estado** (Abierta, Pendiente, Cerrada), **Asignada a** (A mí, Sin asignar o una persona),
-   **Sin leer**, **Cliente** o **Esperan respuesta** y pulsa **Aplicar**.
+   **Sin leer**, **Cliente**, **Esperan respuesta** o **Recibidas desde** y pulsa **Aplicar**.
 3. **Esperan respuesta** deja las conversaciones abiertas cuyo último correo es del otro lado: alguien escribió y nadie
-   le ha contestado todavía, se hayan abierto o no.
+   le ha contestado todavía, se hayan abierto o no. **Recibidas desde** deja las conversaciones cuyo último correo del
+   otro lado llegó ese día o después, en el reloj del negocio: con el lunes, los correos de esta semana.
 4. Cambia el orden entre **Más recientes primero** y **Más antiguas primero**.
 Entra: la búsqueda, los filtros y el orden, sobre las cuentas a las que tiene acceso quien busca.
 Sale: la lista filtrada y el número de conversaciones sin leer de cada cuenta; nada cambia.
@@ -644,7 +645,7 @@ conversación nueva, que no dice nada de nadie.
 | Operación | Qué devuelve | Flujos |
 |---|---|---|
 | `email_inbox.account.list` | Las cuentas a las que tiene acceso quien pregunta, con sus conversaciones sin leer; en Ajustes, todas, con su estado, quién las ve y su última lectura | F01–F04, F09 |
-| `email_inbox.conversation.list` | Conversaciones de una cuenta (o de todas las suyas), por vista, con búsqueda por contacto, asunto o texto, filtros de estado, asignación, sin leer, cliente y quién espera respuesta, y orden | F09, F11 |
+| `email_inbox.conversation.list` | Conversaciones de una cuenta (o de todas las suyas), por vista, con búsqueda por contacto, asunto o texto, filtros de estado, asignación, sin leer, cliente, quién espera respuesta y recibidas desde un día, y orden | F09, F11 |
 | `email_inbox.conversation.detail` | Una conversación (por id o por contacto) con su ficha, su asignación, su estado y su vista | F09 |
 | `email_inbox.message.list` | Los correos de una conversación, del más reciente al más antiguo, con sus adjuntos y su estado de envío | F09, F10, F12, F14 |
 | `email_inbox.note.list` | Las notas internas de una conversación | F17 |
