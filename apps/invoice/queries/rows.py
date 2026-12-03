@@ -173,7 +173,7 @@ def invoice_detail(invoice: Invoice) -> dict:
         "sale_id": invoice.source_sale_id,
         "sale_number": invoice.origin,
         "refund_id": invoice.source_refund_id,
-        "quote": Quote.objects.filter(invoice=invoice).values("id", "number").first(),
+        "quote": Quote.objects.filter(invoices=invoice).values("id", "number").first(),
         "rectifies": _link(invoice.rectifies),
         "substitutes": _link(invoice.substitutes),
         "substituted_by": _link(substituted_by),

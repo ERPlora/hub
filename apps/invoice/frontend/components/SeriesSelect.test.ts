@@ -29,8 +29,8 @@ const series = (code: string, over: Partial<SeriesOut> = {}): SeriesOut => ({
 });
 const page = (rows: SeriesOut[]) => ({ rows, total: rows.length, limit: 100, offset: 0 });
 
-async function setup(modelValue = '', locale: 'en' | 'es' = 'en') {
-  const m = await mountInvoice(SeriesSelect, { props: { modelValue }, locale });
+async function setup(modelValue = '', locale: 'en' | 'es' = 'en', more: Record<string, unknown> = {}) {
+  const m = await mountInvoice(SeriesSelect, { props: { modelValue, ...more }, locale });
   await m.live();
   const emitted = (name: string) => (m.wrapper.emitted(name) ?? []).map(([value]) => value);
   const options = () => [...m.find('invoice-create-series').element.querySelectorAll('ion-select-option')].map((o) => [prop(o, 'value'), o.textContent?.trim()]);
@@ -120,5 +120,12 @@ describe('SeriesSelect', () => {
     await s.wrapper.setProps({ modelValue: 'TICKET' });
     await flush();
     expect(s.emitted('update:invoiceType').at(-1)).toBe('F2');
+  });
+
+  it('says under itself what the server refused of the series', async () => {
+    const s = await setup('FACT', 'en', { errorText: 'The series is not active.' });
+    const select = s.find('invoice-create-series');
+    expect([prop(select.element, 'errorText'), select.classes('ion-invalid'), select.classes('ion-touched')]).toEqual(['The series is not active.', true, true]);
+    expect((await setup('FACT')).find('invoice-create-series').classes('ion-invalid')).toBe(false);
   });
 });

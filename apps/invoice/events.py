@@ -34,6 +34,8 @@ QUOTE_EMAIL_REQUESTED = "invoice.quote_email.requested"
 QUOTE_EMAIL_SENT = "invoice.quote_email.sent"
 QUOTE_EMAIL_FAILED = "invoice.quote_email.failed"
 QUOTE_NUMBERING_UPDATED = "invoice.quote_numbering.updated"
+TEMPLATE_SAVED = "invoice.template.saved"
+TEMPLATE_DELETED = "invoice.template.deleted"
 
 ALL = [
     INVOICE_ISSUED,
@@ -55,6 +57,8 @@ ALL = [
     QUOTE_EMAIL_SENT,
     QUOTE_EMAIL_FAILED,
     QUOTE_NUMBERING_UPDATED,
+    TEMPLATE_SAVED,
+    TEMPLATE_DELETED,
 ]
 
 #: The amounts its events bring (an issued invoice's total, what a rectification leaves to rectify), in cents of
@@ -68,6 +72,8 @@ EMAIL_EVENTS = [EMAIL_REQUESTED, EMAIL_SENT, EMAIL_FAILED]
 QUOTE_EMAIL_EVENTS = [QUOTE_EMAIL_REQUESTED, QUOTE_EMAIL_SENT, QUOTE_EMAIL_FAILED]
 #: Every event that changes what a quote says.
 QUOTE_EVENTS = [QUOTE_CREATED, QUOTE_UPDATED, QUOTE_ACCEPTED, QUOTE_REJECTED, QUOTE_INVOICED, QUOTE_SENT]
+#: Every event that changes a document template.
+TEMPLATE_EVENTS = [TEMPLATE_SAVED, TEMPLATE_DELETED]
 #: Every event that changes a series or its counter.
 SERIES_EVENTS = [SERIES_CREATED, SERIES_UPDATED, INVOICE_ISSUED]
 

@@ -1,21 +1,23 @@
-import { describe, expect, it } from 'vitest';
+import { ApiError } from '@erplora/ui/sdk';
+import { toastSuccess } from '@erplora/ui/shell';
+import { describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 
 import { CREATED, ISSUE, RECIPIENT } from '../__tests__/invoice-create';
 import { business, flush, mountComposable } from '../__tests__/mount-invoice';
 import { useInvoiceDraft } from './useInvoiceDraft';
-import { useInvoiceIssue } from './useInvoiceIssue';
+import { type IssueBy, useInvoiceIssue } from './useInvoiceIssue';
 
 const ITEM = { uid: 1, kind: 'item' as const, description: 'Course', quantity: '1', price: '100', taxRate: '21' };
 const CHECK = { code: 'invalid_payload', message: 'Check the highlighted details.' };
 
-async function setup() {
+async function setup(by?: IssueBy) {
   let draft!: ReturnType<typeof useInvoiceDraft>;
   let issue!: ReturnType<typeof useInvoiceIssue>;
   const m = await mountComposable(
     () => {
       draft = useInvoiceDraft();
-      issue = useInvoiceIssue(draft);
+      issue = useInvoiceIssue(draft, by);
     },
     { path: '/invoice/invoices/new' },
   );
@@ -100,6 +102,24 @@ describe('useInvoiceIssue', () => {
     await first;
     await flush();
     expect(s.issued()).toHaveLength(1);
+  });
+
+  it('issued another way (a quote’s conversion), it is that one, not a manual invoice, that runs; the invoice it made opens', async () => {
+    const by = vi.fn(async () => ({ id: 'i7', number: 'FACT-2026-000007' }));
+    const s = await setup(by);
+    await s.run();
+    expect([by.mock.calls.length, s.issued()]).toEqual([1, []]);
+    expect(by.mock.calls[0]).toEqual([s.draft.payload()]);
+    expect(toastSuccess).toHaveBeenCalledWith('Invoice FACT-2026-000007 issued');
+    expect(s.router.currentRoute.value.fullPath).toBe('/invoice/invoices/i7');
+  });
+
+  it('issued another way, its refusal stays on the sheet like a manual invoice’s', async () => {
+    const by = vi.fn(() => Promise.reject(new ApiError(409, 'invoice.quote_not_accepted', 'Only an accepted quote is turned into an invoice.')));
+    const s = await setup(by);
+    await s.run();
+    expect(s.issue.failure.value).toEqual({ message: 'Only an accepted quote is turned into an invoice.', retry: false });
+    expect(s.issue.issued.value).toBe(false);
   });
 
   it('a press once it is issued, before its page opens, issues no second invoice', async () => {

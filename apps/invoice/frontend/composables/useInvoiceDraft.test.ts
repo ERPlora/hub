@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { RECIPIENT } from '../__tests__/invoice-create';
 import { business, mountComposable } from '../__tests__/mount-invoice';
+import { QUOTE } from '../__tests__/quote';
 import { type InvoiceDraft, useInvoiceDraft } from './useInvoiceDraft';
 
 async function setup() {
@@ -75,6 +76,29 @@ describe('useInvoiceDraft', () => {
     d.notes.value = 'Thanks';
     d.lines.lines.value = [ITEM];
     expect(d.payload()?.notes).toBe('');
+  });
+
+  it('loaded with an accepted quote, it opens with its customer, «Attention of», rows, blocks and footnote, and nothing to lose', async () => {
+    const d = await setup();
+    d.load({
+      ...QUOTE,
+      status: 'accepted',
+      customer_contact: 'Luis Lema',
+      blocks: [{ kind: 'text', title: 'Object', body: 'Kitchen' }, { kind: 'lines' }, { kind: 'annex', title: 'Plans', body: 'Floor 1' }],
+    });
+    expect(d.terms.recipient.value).toMatchObject({ customerId: 'c1', name: 'Reformas Lema SL', taxId: '', address: '' });
+    expect([d.contact.value, d.noteShown.value, d.notes.value]).toEqual(['Luis Lema', true, 'Materials not included']);
+    expect(d.lines.lines.value).toEqual([{ uid: 1, kind: 'item', description: 'Hours of work', quantity: '20', price: '40', taxRate: '21', source: 'ql1' }]);
+    expect(d.blocks.value.map((block) => block.kind)).toEqual(['text', 'lines', 'annex']);
+    expect(d.dirty.value).toBe(false);
+    d.blocks.value = d.blocks.value.filter((block) => block.kind !== 'annex');
+    expect(d.dirty.value).toBe(true);
+  });
+
+  it('a quote without footnote opens with it hidden', async () => {
+    const d = await setup();
+    d.load({ ...QUOTE, notes: '' });
+    expect(d.noteShown.value).toBe(false);
   });
 
   it('tells what was written since it opened: a term, a row, «Attention of» or a block', async () => {

@@ -15,6 +15,7 @@ from live.operations import get
 from apps.invoice import platform, queries, schemas, services
 from apps.invoice.models import (
     FACTORY_SERIES_NAMES,
+    DocumentTemplate,
     Invoice,
     InvoiceLine,
     InvoiceSeries,
@@ -62,7 +63,7 @@ def visible_texts() -> set[str]:
         *Invoice.RectificationKind.labels,
         *Issuer.Source.labels,
     ]
-    lazies += model_texts((InvoiceSeries, Issuer, Invoice, InvoiceLine))
+    lazies += model_texts((InvoiceSeries, Issuer, Invoice, InvoiceLine, DocumentTemplate))
     template = TEMPLATE.read_text(encoding="utf-8")
     with translation.override("en"):
         return (

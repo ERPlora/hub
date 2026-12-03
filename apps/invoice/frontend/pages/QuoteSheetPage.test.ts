@@ -3,6 +3,7 @@
 // whoever only looks) shown as the A4 the server prints, and what the page says while it loads, when the quote is not
 // found and when it cannot be saved.
 import { AppPage } from '@erplora/ui/shell';
+import { IonButton } from '@ionic/vue';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
@@ -10,7 +11,6 @@ import { accessibleName } from '../../../../base/frontend/__tests__/mount-base';
 import { business, click, errorFrame, flush, type MountOptions, mountInvoice, OWNER } from '../__tests__/mount-invoice';
 import { QUOTE } from '../__tests__/quote';
 import DocumentFrame from '../components/DocumentFrame.vue';
-import QuoteConvertModal from '../components/QuoteConvertModal.vue';
 import SendEmailModal from '../components/SendEmailModal.vue';
 import { plain } from '../lib/format';
 import type { QuoteOut } from '../operations/quotes';
@@ -108,7 +108,7 @@ describe('QuoteSheetPage: a saved quote', () => {
     expect(s.find('quote-sheet-accept').exists()).toBe(true);
   });
 
-  it('an accepted quote is the A4 the server prints of it, says when it was accepted and converts into an invoice', async () => {
+  it('an accepted quote is the A4 the server prints of it, says when it was accepted and opens the sheet of its invoice', async () => {
     const s = await setup('q1');
     await s.result('invoice.quote.get', ACCEPTED);
     expect(s.find('quote-sheet-paper').exists()).toBe(false);
@@ -116,8 +116,34 @@ describe('QuoteSheetPage: a saved quote', () => {
     expect(s.find('quote-sheet-save').exists()).toBe(false);
     expect(s.text('quote-sheet-answered')).toContain('Accepted on');
     expect(s.find('quote-sheet-accept').exists()).toBe(false);
+    expect(s.text('quote-sheet-convert')).toBe('Convert into invoice');
     await click(s.find('quote-sheet-convert').element);
-    expect(s.wrapper.findComponent(QuoteConvertModal).props()).toMatchObject({ open: true, quote: ACCEPTED });
+    await flush();
+    expect(s.router.currentRoute.value.fullPath).toBe('/invoice/quotes/q1/invoice');
+  });
+
+  it('a quote invoiced in part says so with each of its invoices, and still opens the sheet of the next one', async () => {
+    const s = await setup('q1');
+    const invoices = [
+      { id: 'i1', number: 'FACT-2026-000001' },
+      { id: 'i2', number: 'FACT-2026-000002' },
+    ];
+    await s.result('invoice.quote.get', { ...ACCEPTED, status: 'partially_invoiced', invoices });
+    expect(s.text('quote-sheet-status')).toBe('Partially invoiced');
+    expect(s.text('quote-sheet-answered')).toContain('Partially invoiced in FACT-2026-000001 and FACT-2026-000002');
+    const links = s.wrapper.findAllComponents(IonButton).filter((button) => button.attributes('data-testid') === 'quote-sheet-invoice-link');
+    expect(links.map((link) => [plain(link.text()), link.props('routerLink')])).toEqual([
+      ['FACT-2026-000001', '/invoice/invoices/i1'],
+      ['FACT-2026-000002', '/invoice/invoices/i2'],
+    ]);
+    expect(s.text('quote-sheet-convert')).toBe('Convert into invoice');
+  });
+
+  it('a quote invoiced in full names its invoices and is no longer converted', async () => {
+    const s = await setup('q1', { locale: 'es' });
+    await s.result('invoice.quote.get', { ...ACCEPTED, status: 'invoiced', invoices: [{ id: 'i1', number: 'FACT-2026-000001' }] });
+    expect([s.text('quote-sheet-status'), s.find('quote-sheet-convert').exists()]).toEqual(['Facturado', false]);
+    expect(s.text('quote-sheet-answered')).toContain('Facturado en FACT-2026-000001');
   });
 
   it('whoever only looks sees its A4 and downloads its PDF', async () => {
@@ -147,6 +173,17 @@ describe('QuoteSheetPage: a saved quote', () => {
     mocks.confirm.mockResolvedValue(false);
     expect(await beforeBack()).toBe(false);
     expect(mocks.confirm).toHaveBeenCalledWith(expect.objectContaining({ title: 'Discard the changes?' }));
+  });
+
+  it('says under «Attention of» and under the footnote what the server refused of them', async () => {
+    const s = await setup('q1');
+    await s.result('invoice.quote.get', DRAFT);
+    await s.find('sheet-contact').setValue('Coral Verde');
+    const fields = { customer_contact: 'Too long.', notes: 'Far too long.' };
+    s.answerBy({ '/api/invoice/quotes/update': [422, { error: { code: 'invalid_payload', message: 'Check the highlighted details.', fields } }] });
+    await click(s.find('quote-sheet-save').element);
+    await flush();
+    expect([s.text('sheet-contact-error'), s.text('sheet-footnote-error')]).toEqual(['Too long.', 'Far too long.']);
   });
 
   it('keeps what was written when it cannot be saved, with Retry', async () => {

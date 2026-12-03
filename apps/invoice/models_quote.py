@@ -6,10 +6,11 @@ an invoice series and VeriFactu never sees it.
   year's counter is born with the latest ones.
 - ``Quote`` keeps the customer's name (and the card it was taken from, if any), its free lines and its money squared;
   it is born a draft, becomes pending once sent and is changed only while a draft or pending. Expired is not a status:
-  a pending quote past its validity reads as expired. Once invoiced it keeps the invoice it became: the link lives here
-  because an issued invoice never changes.
-- ``QuoteLine`` is a row of its table: an item, its money squared (base + tax = total), or a section or a note, only its
-  text (``line_kinds``). The free blocks around the table are a list on the quote.
+  a pending quote past its validity reads as expired. It keeps the invoices issued from it, one or several when it is
+  invoiced in parts: the link lives here because an issued invoice never changes.
+- ``QuoteLine`` is a row of its table: an item, its money squared (base + tax = total) and how much of it its invoices
+  took, or a section or a note, only its text (``line_kinds``). The free blocks around the table are a list on the
+  quote.
 """
 
 from django.core.validators import MaxValueValidator, MinValueValidator
@@ -20,12 +21,12 @@ from django.utils.translation import pgettext_lazy
 from live.models import UUIDModel
 
 from apps.invoice.line_kinds import QUOTE_FIGURES, figures_only_on_items, kind_field
+from apps.invoice.models_audited import ACTOR_MAX_LENGTH, Audited
 
 PREFIX_MAX_LENGTH = 20
 FORMAT_MAX_LENGTH = 60
 NUMBER_MAX_LENGTH = 60
 NAME_MAX_LENGTH = 120
-ACTOR_MAX_LENGTH = 128
 DEFAULT_PREFIX = "PRE"
 
 
@@ -54,12 +55,13 @@ class QuoteSeries(UUIDModel):
         return f"{self.prefix} {self.year}"
 
 
-class Quote(UUIDModel):
+class Quote(Audited):
     class Status(models.TextChoices):
         DRAFT = "draft", pgettext_lazy("quote status", "Draft")
         PENDING = "pending", pgettext_lazy("quote status", "Pending")
         ACCEPTED = "accepted", pgettext_lazy("quote status", "Accepted")
         REJECTED = "rejected", pgettext_lazy("quote status", "Rejected")
+        PARTIALLY_INVOICED = "partially_invoiced", pgettext_lazy("quote status", "Partially invoiced")
         INVOICED = "invoiced", pgettext_lazy("quote status", "Invoiced")
 
     series = models.ForeignKey(
@@ -87,23 +89,14 @@ class Quote(UUIDModel):
     total_amount = models.BigIntegerField(_("total"))
     currency = models.CharField(_("currency"), max_length=3)
     status = models.CharField(
-        pgettext_lazy("quote", "status"), max_length=10, choices=Status.choices, default=Status.DRAFT
+        pgettext_lazy("quote", "status"), max_length=20, choices=Status.choices, default=Status.DRAFT
     )
-    invoice = models.OneToOneField(
-        "invoice.Invoice",
-        on_delete=models.PROTECT,
-        null=True,
-        blank=True,
-        related_name="quote",
-        verbose_name=_("invoice"),
+    invoices = models.ManyToManyField(
+        "invoice.Invoice", blank=True, related_name="quotes", verbose_name=_("invoices")
     )
     # When and by whom it was accepted or rejected.
     decided_at = models.DateTimeField(pgettext_lazy("quote", "answered at"), null=True, blank=True)
     decided_by = models.CharField(pgettext_lazy("quote", "answered by"), max_length=ACTOR_MAX_LENGTH, blank=True)
-    created_at = models.DateTimeField(pgettext_lazy("invoice", "created at"), auto_now_add=True)
-    created_by = models.CharField(pgettext_lazy("invoice", "created by"), max_length=ACTOR_MAX_LENGTH, blank=True)
-    updated_at = models.DateTimeField(pgettext_lazy("invoice", "updated at"), auto_now=True)
-    updated_by = models.CharField(pgettext_lazy("invoice", "updated by"), max_length=ACTOR_MAX_LENGTH, blank=True)
 
     class Meta:
         verbose_name = _("quote")
@@ -134,6 +127,10 @@ class QuoteLine(UUIDModel):
     base_amount = models.BigIntegerField(_("base"))
     tax_amount = models.BigIntegerField(_("tax"))
     total_amount = models.BigIntegerField(_("total"))
+    # What the invoices of the quote took of an item; more than its quantity when one invoiced more.
+    invoiced_quantity = models.DecimalField(
+        _("quantity invoiced"), max_digits=15, decimal_places=3, default=0, db_default=0
+    )
 
     class Meta:
         verbose_name = _("quote line")

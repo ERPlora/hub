@@ -1,7 +1,7 @@
 # Workbook — Pedidos online (app)
 Prefijo: ONLINE_ORDER
 Alcance MVP: restaurante (no viene en ninguna plantilla; entra en la tienda cuando el cliente pueda pedir)
-Estado de la app: en construcción — hoy, el pedido desde la mesa entero: el código de cada mesa, su regeneración, la hoja de QR, la carta que abre el QR de cada mesa, el pedido que el cliente envía desde ella, aceptarlo o rechazarlo en el local, que el cliente vea en su página si se ha aceptado, el origen «Pedido online» de la cuenta que abre y los ajustes (aceptar los pedidos automáticamente y pedir solo dentro del horario); y encargar para recoger: el negocio enciende los encargos y comparte su dirección con su QR, el cliente envía su encargo desde ella, el local lo acepta hacia una cuenta de Ventas para llevar o lo rechaza, y el cliente ve en su página cómo queda. De encargar a domicilio, con sus flujos ya escritos (ONLINE_ORDER-F13 a ONLINE_ORDER-F17), el negocio ya enciende los encargos y crea, cambia y borra sus zonas de reparto en Ajustes, por la API y con el asistente, y el encargo del cliente ya llega por la API pública, espera en Pedidos con su dirección y el envío de su zona y el local lo acepta hacia su cuenta de Ventas, con el envío, o lo rechaza; faltan la Página para encargar con «A domicilio», que el cliente lo vea en su página y borrar su dirección con los datos del cliente
+Estado de la app: en construcción — hoy, el pedido desde la mesa entero: el código de cada mesa, su regeneración, la hoja de QR, la carta que abre el QR de cada mesa, el pedido que el cliente envía desde ella, aceptarlo o rechazarlo en el local, que el cliente vea en su página si se ha aceptado, el origen «Pedido online» de la cuenta que abre y los ajustes (aceptar los pedidos automáticamente y pedir solo dentro del horario); y encargar para recoger: el negocio enciende los encargos y comparte su dirección con su QR, el cliente envía su encargo desde ella, el local lo acepta hacia una cuenta de Ventas para llevar o lo rechaza, y el cliente ve en su página cómo queda. De encargar a domicilio, con sus flujos ya escritos (ONLINE_ORDER-F13 a ONLINE_ORDER-F17), el negocio ya enciende los encargos y crea, cambia y borra sus zonas de reparto en Ajustes, por la API y con el asistente, el cliente ya encarga a domicilio desde la Página para encargar, con el envío de su zona y su pedido mínimo, y su encargo espera en Pedidos con su dirección y el envío, y el local lo acepta hacia su cuenta de Ventas, con el envío, o lo rechaza; faltan que el cliente lo vea en su página y borrar su dirección con los datos del cliente
 
 > Manual de usuario y especificación de la app `online_order`. Se escribe **antes** que el código: no se
 > programa nada que no esté aquí, y cada flujo pasa a `hecho` cuando sus tests están en verde (servidor y
@@ -164,18 +164,25 @@ está pendiente, y recargar la página los conserva.
 
 ### Página para encargar
 La que ve el cliente en su móvil al abrir la dirección para encargar del negocio: la misma carta que la de una mesa, con
-«Para recoger» arriba. Desde aquí arma su encargo, dice su nombre, su teléfono y a qué hora pasa, y lo envía al local.
+lo que ofrece el negocio arriba, «Para recoger», «A domicilio» o los dos. Desde aquí arma su encargo, dice su nombre, su
+teléfono y a qué hora pasa o, a domicilio, adónde y a qué hora se lo llevan, y lo envía al local.
 
 #### Detalle
-Dirección `/p/<negocio>/order`, sin sesión, en el idioma del móvil. Arriba, el nombre del negocio y «Para recoger».
-La carta, la ficha de cada plato o menú y el pedido son los de la **Página de la mesa**. En el pedido, encima de **Enviar
-pedido**, tres campos: **Nombre**, **Teléfono** y **Hora de recogida** (de hoy, a la hora del negocio). Enviado, el encargo
-sale arriba, en **Tus pedidos**, como **Pendiente** («El local lo confirmará enseguida.»); cuando el local lo acepta, como
-**Aceptado** («Ya va a cocina. Se paga al recogerlo.»), y si lo rechaza, como **Rechazado**. El horario de «Pedir solo
-dentro del horario» es de las mesas: aquí manda la hora de recogida. Con **Encargos para recoger** apagado
-(ONLINE_ORDER-F12), la página dice «Este negocio no acepta encargos para recoger ahora» con «Vuelve a intentarlo más
-tarde o llama al local.», debajo del nombre del negocio, sin carta ni pedido; los encargos que ese móvil ya envió siguen
-en **Tus pedidos**.
+Dirección `/p/<negocio>/order`, sin sesión, en el idioma del móvil. Arriba, el nombre del negocio y lo que ofrece:
+«Para recoger», «A domicilio» o «Para recoger o a domicilio». A domicilio solo se ofrece con **Encargos a domicilio**
+encendido y alguna zona de reparto (ONLINE_ORDER-F13). La carta, la ficha de cada plato o menú y el pedido son los de
+la **Página de la mesa**. En el pedido, si el negocio ofrece los dos, el cliente elige **Para recoger** (de entrada) o
+**A domicilio**. Para recoger, encima de **Enviar pedido**, tres campos: **Nombre**, **Teléfono** y **Hora de recogida**
+(de hoy, a la hora del negocio). A domicilio, cinco: **Nombre**, **Teléfono**, **Dirección** («Calle, número, piso y
+puerta»), **Código postal** y **Hora de entrega**; con el código postal de una zona, el pedido suma la línea «Envío ·
+2,50 €» («Envío · Gratis» si es 0) y el total con ella, y si los platos no llegan al mínimo de su zona, dice «El pedido
+mínimo a domicilio en tu zona es de 15,00 €: añade algo más.» y **Enviar pedido** espera. Enviado, el encargo para
+recoger sale arriba, en **Tus pedidos**, como **Pendiente** («El local lo confirmará enseguida.»); cuando el local lo
+acepta, como **Aceptado** («Ya va a cocina. Se paga al recogerlo.»), y si lo rechaza, como **Rechazado**. El horario de
+«Pedir solo dentro del horario» es de las mesas: aquí manda la hora de recogida o de entrega. Si el negocio no ofrece ni
+recoger ni llevar a domicilio, la página dice «Este negocio no acepta encargos para recoger ahora» (si solo llevaba a
+domicilio, «Este negocio no acepta encargos a domicilio ahora») con «Vuelve a intentarlo más tarde o llama al local.»,
+debajo del nombre del negocio, sin carta ni pedido; los encargos que ese móvil ya envió siguen en **Tus pedidos**.
 
 ## Estados de cada pantalla
 
@@ -184,7 +191,7 @@ en **Tus pedidos**.
 | Códigos QR | La lista en carga; **Imprimir hoja**, apagado hasta tener todas las mesas | «Aún no hay mesas», con **Ir a Mesas** a quien puede añadirlas | El de la lista con «Reintentar»; el de generar o regenerar, en un aviso efímero con su motivo; «No se ha podido imprimir la hoja.» |
 | Ajustes | «Cargando…»; las zonas, en carga; mientras se guarda, **Guardar** espera; mientras se dibuja el QR, **Imprimir QR** y **Descargar QR** esperan | Los ajustes, no aplica: hasta guardarlos, los de fábrica. Sin zonas, «Aún no hay zonas de reparto» con «Añade una por cada zona a la que llevas los encargos, con sus códigos postales.»; con **Encargos a domicilio** encendido, en su lugar, «Sin zonas de reparto, nadie puede encargar a domicilio.» con **Añadir zona** | «No se han podido cargar los ajustes.»; el de guardar, en un aviso sobre **Guardar** con su motivo; «No se han podido cargar las zonas de reparto.» con «Reintentar»; el de guardar una zona, en su ventana y debajo de su campo; el de eliminarla, en un aviso efímero; «No se pudo copiar el enlace: selecciónalo y cópialo a mano.»; «No se ha podido dibujar el QR.»; «No se ha podido imprimir el QR.» con su motivo; el de descargar, en un aviso efímero |
 | Pedidos | La lista en carga; mientras se acepta o se rechaza un pedido, sus dos botones esperan | «No hay pedidos por aceptar», con «Los pedidos de las mesas sin cuenta abierta aparecerán aquí.» | El de la lista con «Reintentar»; el de aceptar o rechazar, en un aviso efímero con su motivo |
-| Página para encargar | Los de la Página de la mesa | Los de la Página de la mesa | Los de la Página de la mesa, salvo el del QR, que aquí no hay; con **Encargos para recoger** apagado, «Este negocio no acepta encargos para recoger ahora» con «Vuelve a intentarlo más tarde o llama al local.», solo con el nombre del negocio; un campo vacío del encargo, debajo del campo; un teléfono que no es válido, su motivo de Clientes; «Esa hora ya ha pasado: elige una más tarde.»; «A esa hora no se recoge: elige una hora dentro del horario de hoy.» |
+| Página para encargar | Los de la Página de la mesa | Los de la Página de la mesa | Los de la Página de la mesa, salvo el del QR, que aquí no hay; sin recoger ni llevar a domicilio, «Este negocio no acepta encargos para recoger ahora» (o «… a domicilio ahora», si solo llevaba a domicilio) con «Vuelve a intentarlo más tarde o llama al local.», solo con el nombre del negocio; un campo vacío del encargo, debajo del campo; un teléfono que no es válido, su motivo de Clientes; «Esa hora ya ha pasado: elige una más tarde.»; «A esa hora no se recoge: elige una hora dentro del horario de hoy.» («A esa hora no se entrega…», a domicilio); «No llevamos pedidos a ese código postal.», debajo de **Código postal**; el pedido mínimo de su zona, encima de **Enviar pedido**; si el negocio apaga una de las dos mientras se encarga, su motivo en el pedido, que se queda con la otra para enviarlo |
 | Página de la mesa | «Cargando la carta…»; en la ficha de un plato, «Cargando sus suplementos…»; mientras se envía, **Enviar pedido** espera | «Aún no hay platos en la carta», con «Pregunta al personal qué puedes pedir.»; el pedido sin nada, «Tu pedido está vacío» con «Añade platos de la carta.» | «No se ha podido cargar la carta.» con «Reintentar»; en la ficha, «No se han podido cargar sus suplementos.» con «Reintentar»; un QR que ya no vale, «Este QR ya no está activo» con «Pide ayuda al personal.», sin nada del negocio; un pedido rechazado, su motivo en el pedido, que se queda para enviarlo otra vez; sin conexión, «Sin conexión. Compruébala y vuelve a enviar el pedido.»; fuera del horario, si el negocio solo deja pedir dentro de él, «Ahora no se aceptan pedidos» con «Pregunta al personal.»; si **Tus pedidos** no se puede poner al día, «Reconectando…» y lo pintado se queda |
 
 «Reconectando…» mientras se recupera la conexión en vivo (lo pintado se queda).
@@ -206,7 +213,7 @@ en **Tus pedidos**.
 | ONLINE_ORDER-F11 | El cliente ve si su encargo se ha aceptado | hecho |
 | ONLINE_ORDER-F12 | Encender los encargos para recoger y compartir su dirección | hecho |
 | ONLINE_ORDER-F13 | Encender los encargos a domicilio y sus zonas de reparto | hecho |
-| ONLINE_ORDER-F14 | El cliente encarga a domicilio | no hecho |
+| ONLINE_ORDER-F14 | El cliente encarga a domicilio | hecho |
 | ONLINE_ORDER-F15 | Aceptar o rechazar un encargo a domicilio | hecho |
 | ONLINE_ORDER-F16 | El cliente ve si su encargo a domicilio se ha aceptado | no hecho |
 | ONLINE_ORDER-F17 | Borrar los datos personales de un cliente (RGPD) | no hecho |
@@ -487,9 +494,7 @@ recibir encargos a domicilio en la semana de fábrica (de lunes a viernes, de 9:
 Implicados: ONLINE_ORDER-F12, ONLINE_ORDER-F14, SCHEDULE-F03
 
 ### ONLINE_ORDER-F14 El cliente encarga a domicilio
-Estado: no hecho — falta la Página para encargar: elegir **A domicilio**, la dirección, el código postal y la hora de
-entrega, la línea **Envío** de su zona y el aviso del pedido mínimo; el encargo a domicilio ya se envía por la API
-pública y espera en **Pedidos** con su envío
+Estado: hecho
 Actor: cliente (sin sesión)
 Pantalla: Página para encargar
 Pasos:
@@ -684,7 +689,7 @@ más.
   la dirección. La puerta solo corre las cuatro operaciones cuyo permiso es `online_order.public`.
 - Las dos lecturas de la carta leen las otras apps con `menu_reader(ctx)` (`queries/`): el contexto del visitante más
   `MENU_READS`, los permisos de ver mesas, productos, categorías, suplementos y menús, y ninguno que escriba. Su salida
-  es propia (`schemas.py`): nunca el coste, el SKU, la categoría de impuesto, las existencias ni el nombre de cocina que
+  es propia (`schemas/`): nunca el coste, el SKU, la categoría de impuesto, las existencias ni el nombre de cocina que
   dan las lecturas del TPV. Un código que no es de ninguna mesa, el viejo de una regenerada o el de una mesa borrada
   dan el mismo 404 `online_order.qr_not_active`, sin nada del negocio.
 - La carta se agrupa por categoría con la misma pieza que la carta de Página web, `base/catalog_groups.py` (cada fila de
@@ -771,7 +776,7 @@ más.
   dirección se copia con `CopyField` de `@erplora/ui`, como la de Página web.
 - **Las zonas de reparto** (ONLINE_ORDER-F13) son un modelo propio (`models_delivery.py`): `DeliveryZone` (UUIDv7: el
   nombre, el pedido mínimo `min_order` y el envío `delivery_fee`, en céntimos) y `DeliveryPostalCode`, una fila por
-  código postal de la zona, guardado sin espacios y en mayúsculas (`PostalCode` de `schemas.py`, hasta 10 caracteres) y
+  código postal de la zona, guardado sin espacios y en mayúsculas (`PostalCode` de `schemas/`, hasta 10 caracteres) y
   único: un código postal está en una sola zona también con dos guardados a la vez, porque lo comprueba la restricción
   única de Postgres, y el 409 `online_order.postal_code_taken` nombra la zona que lo tiene. Las gestionan
   `online_order.delivery_zone.list` y `.get`, la que nombra la zona en la tarjeta del asistente
@@ -839,9 +844,8 @@ más.
 
 ## Lo que queda fuera
 
-- De **encargar a domicilio**, escrito en ONLINE_ORDER-F13 a ONLINE_ORDER-F17, faltan la Página para encargar con
-  **A domicilio**, que el cliente lo vea en **Tus pedidos** y borrar su dirección con los datos del cliente: hoy el
-  encargo llega por la API pública.
+- De **encargar a domicilio**, escrito en ONLINE_ORDER-F13 a ONLINE_ORDER-F17, faltan que el cliente lo vea en **Tus
+  pedidos** y borrar su dirección con los datos del cliente.
 - A domicilio, para cuando un negocio lo pida: zonas por distancia o dibujadas en un mapa (piden un servicio de mapas
   que convierta cada dirección en coordenadas), el envío gratis a partir de un importe (hoy, una zona con envío 0),
   «lo antes posible» con la hora que pone el local al aceptar, el estado «En camino» y seguir al repartidor, avisar al

@@ -192,6 +192,13 @@ def test_every_operation_is_described_for_the_assistant():
         "invoice.quote_email.list",
         "invoice.quote_numbering.get",
         "invoice.quote_numbering.update",
+        "invoice.template.list",
+        "invoice.template.get",
+        "invoice.template.create",
+        "invoice.template.update",
+        "invoice.template.delete",
+        "invoice.template.logo_set",
+        "invoice.template.logo_remove",
     }
     high = {
         "invoice.invoice.create",
@@ -208,9 +215,17 @@ def test_every_operation_is_described_for_the_assistant():
         "invoice.email.send",
         "invoice.quote_email.send",
         "invoice.quote.convert",
+        "invoice.template.delete",
     }
-    # The ticket's public page's read and the A4 the screens frame are the screens' own, never assistant tools.
-    for internal in ("invoice.public.ticket", "invoice.invoice.page", "invoice.quote.page"):
+    # The ticket's public page's read and the A4 the screens frame are the screens' own, never assistant tools; a
+    # template's logo is the image file the person picks in its window, as the business's logo is (base.business.logo_set).
+    for internal in (
+        "invoice.public.ticket",
+        "invoice.invoice.page",
+        "invoice.quote.page",
+        "invoice.template.logo_set",
+        "invoice.template.logo_remove",
+    ):
         assert ops.pop(internal).ai is INTERNAL, internal
     for name, op in ops.items():
         assert isinstance(op.ai, dict) and str(op.ai.get("description", "")).strip(), (

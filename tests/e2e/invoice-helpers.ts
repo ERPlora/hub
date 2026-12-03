@@ -30,19 +30,15 @@ export async function flowShots(page: Page, flow: string, ready: (page: Page) =>
  *  copy of the same dialog. */
 export const openDialog = (page: Page, testid: string): Locator => page.locator(`ion-modal[data-testid=${testid}]:not(.overlay-hidden)`);
 
-/** «Convert into invoice» on the open quote's sheet: its window opens with the card's tax ID, `fill` does what the test
- *  needs in it, and once issued the invoice's page opens; its id, recorded for the cleanup, comes back. */
-export async function convertQuote(page: Page, taxId: string, fill: (window: Locator) => Promise<void> = async () => {}): Promise<string> {
+/** «Convert into invoice» on the open quote's sheet: the sheet of its invoice opens with the card's tax ID, `fill` does
+ *  what the test needs on it, and once issued the invoice's page opens; its id, recorded for the cleanup, comes back. */
+export async function convertQuote(page: Page, taxId: string, fill: (sheet: Locator) => Promise<void> = async () => {}): Promise<string> {
   await shown(page).locator('[data-testid=quote-sheet-convert]').click();
-  const convert = openDialog(page, 'quote-convert');
-  await expect(convert.locator('[data-testid=invoice-recipient-tax-id] input')).toHaveValue(taxId);
-  await fill(convert);
-  await convert.locator('[data-testid=quote-convert-submit]').click();
-  await expect(convert).toBeHidden();
-  await page.waitForURL(/\/invoice\/invoices\/[0-9a-f-]+$/);
-  const id = page.url().split('/').at(-1) ?? '';
-  issuedIds.add(id);
-  return id;
+  await page.waitForURL(/\/invoice\/quotes\/[0-9a-f-]{36}\/invoice$/);
+  const sheet = shown(page);
+  await expect(sheet.locator('[data-testid=invoice-recipient-tax-id] input')).toHaveValue(taxId);
+  await fill(sheet);
+  return issueSheet(page);
 }
 
 /** The sheet of a new manual invoice, opened from the «+» of Invoices on a desktop-sized window (INVOICE-F03, F38). */
@@ -54,6 +50,19 @@ export async function openManualInvoice(page: Page): Promise<Locator> {
   const sheet = shown(page);
   await expect(sheet.locator('[data-testid=invoice-sheet-paper]')).toBeVisible();
   return sheet;
+}
+
+/** Deletes the quotes `made` selects (`select id from invoice_quote where …`) with what points at them: their emails, their
+ *  links with their invoices and their rows. Before `cleanInvoices()`, which deletes the invoices. */
+export function deleteQuotes(made: string): void {
+  psql(
+    [
+      `delete from invoice_invoiceemail where quote_id in (${made})`,
+      `delete from invoice_quote_invoices where quote_id in (${made})`,
+      `delete from invoice_quoteline where quote_id in (${made})`,
+      `delete from invoice_quote where id in (${made})`,
+    ].join('; '),
+  );
 }
 
 /** Ids of the documents a spec issued (to clean up whatever their names say). */

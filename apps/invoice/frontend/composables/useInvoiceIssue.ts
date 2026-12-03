@@ -1,6 +1,6 @@
 // «Issue invoice» on the sheet of a manual invoice (INVOICE-F03, F38). It first says what the invoice cannot go without,
-// each where it is written; then `invoice.invoice.create` issues it, «Invoice <number> issued» is said and the invoice's
-// page opens. What the server refuses stays on the sheet with what was written: each refused field says it under itself
+// each where it is written; then `invoice.invoice.create` issues it (or `by`, the conversion of the quote the sheet was
+// written from: INVOICE-F35), «Invoice <number> issued» is said and the invoice's page opens. What the server refuses stays on the sheet with what was written: each refused field says it under itself
 // until it changes, and a notice that only points at fields goes once anything changes (`useRefusal`, the rule of the
 // market's forms). A server that could not take it offers Retry.
 import { useRefusal } from '@erplora/ui/components';
@@ -11,6 +11,7 @@ import { useRouter } from 'vue-router';
 
 import { refusal } from '../lib/refusal';
 import { placed, type SheetFailure } from '../lib/sheetProblems';
+import type { InvoiceCreateIn } from '../operations/invoices';
 import type { InvoiceDraft } from './useInvoiceDraft';
 import { useT } from './useT';
 
@@ -78,7 +79,10 @@ function useStop(draft: InvoiceDraft) {
   };
 }
 
-export function useInvoiceIssue(draft: InvoiceDraft) {
+/** Issues the sheet's invoice (`body`) another way than by hand, and says which invoice it made. */
+export type IssueBy = (body: InvoiceCreateIn) => Promise<{ id: string; number: string }>;
+
+export function useInvoiceIssue(draft: InvoiceDraft, by?: IssueBy) {
   const t = useT();
   const router = useRouter();
   const command = useCommand('invoice.invoice.create');
@@ -91,7 +95,7 @@ export function useInvoiceIssue(draft: InvoiceDraft) {
     if (!body) return stop(draft.lines.refused.value ?? t('invoice.create.failed'), {});
     busy.value = true;
     try {
-      const invoice = await command.run(body);
+      const invoice = await (by ? by(body) : command.run(body));
       issued.value = true;
       clear();
       toastSuccess(t('invoice.create.done', { number: invoice.number }));

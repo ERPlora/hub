@@ -59,6 +59,13 @@ describe('SheetBlocksGroup', () => {
     expect(s.find('sheet-block-2-error').text()).toBe('Write the text of the block.');
   });
 
+  it('says under the footnote what the server refused of it', async () => {
+    const s = await setup('after', { errors: { notes: 'Ensure this value has at most 2000 characters.' } });
+    expect(s.find('sheet-footnote-error').text()).toBe('Ensure this value has at most 2000 characters.');
+    expect(s.find('sheet-footnote').attributes('aria-invalid')).toBe('true');
+    expect((await setup('after')).find('sheet-footnote-error').exists()).toBe(false);
+  });
+
   it('paints nothing to move nor to insert once the quote can no longer change', async () => {
     const s = await setup('after', { readonly: true });
     expect(s.find('sheet-block-2-handle').exists()).toBe(false);

@@ -1,22 +1,26 @@
-// The sheet of a new manual invoice (INVOICE-F03, F38): what is written on it (`useInvoiceDraft`), what its paper prints
-// besides (`useSheetPaper`), its free blocks (no payment terms among them: an invoice says its payment itself), its
-// heading by the type of its series, what it withholds and what is paid while it is written, and «Issue invoice».
+// The sheet of a new manual invoice (INVOICE-F03, F38), blank or written from an accepted quote (`source`, INVOICE-F35):
+// what is written on it (`useInvoiceDraft`), what its paper prints besides (`useSheetPaper`), its free blocks (no payment
+// terms among them: an invoice says its payment itself), its heading by the type of its series, what it withholds and
+// what is paid while it is written, and «Issue invoice», which converts the quote when there is one.
 import { computed } from 'vue';
 
 import { withheldOf, withholdingOf } from '../lib/withholding';
 import { useInvoiceDraft } from './useInvoiceDraft';
 import { useInvoiceIssue } from './useInvoiceIssue';
+import { useQuoteInvoice } from './useQuoteInvoice';
 import { useSheetBlocks } from './useSheetBlocks';
 import { useSheetPaper } from './useSheetPaper';
 import { useLocale, useT } from './useT';
 
-export function useInvoiceSheet() {
+export function useInvoiceSheet(quoteId: () => string | undefined = () => undefined) {
   const t = useT();
   const locale = useLocale();
   const draft = useInvoiceDraft();
   const { terms } = draft;
   const { issuer, brand, figures, rateLabel } = useSheetPaper(draft.lines);
-  const issue = useInvoiceIssue(draft);
+  const id = quoteId();
+  const source = id ? useQuoteInvoice(id, draft) : null;
+  const issue = useInvoiceIssue(draft, source?.convert);
   const sheet = useSheetBlocks({ blocks: draft.blocks, noteShown: draft.noteShown, notes: draft.notes }, { t });
   const heading = computed(() => t(terms.full.value ? 'invoice.paper.invoice' : 'invoice.paper.simplified'));
 
@@ -27,5 +31,5 @@ export function useInvoiceSheet() {
     return said && { ...said, payable: figures.value.total - amount };
   });
 
-  return { draft, issuer, brand, figures, rateLabel, issue, sheet, heading, withheld };
+  return { draft, source, issuer, brand, figures, rateLabel, issue, sheet, heading, withheld };
 }

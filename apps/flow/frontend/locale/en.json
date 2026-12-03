@@ -677,6 +677,8 @@
       "invoice__quote_email__sent": "a quote is emailed",
       "invoice__quote_email__failed": "a quote cannot be emailed",
       "invoice__quote_numbering__updated": "the quote numbering changes",
+      "invoice__template__saved": "a document template is saved",
+      "invoice__template__deleted": "a document template is deleted",
       "kitchen__item__bumped": "a dish is marked done in the kitchen",
       "kitchen__item__recalled": "a dish is brought back in the kitchen",
       "kitchen__item__voided": "a dish is voided in the kitchen",
@@ -1115,6 +1117,12 @@
       "invoice__quote__mark_sent": "Mark a quote as sent",
       "invoice__quote_numbering__get": "Read the quote numbering",
       "invoice__quote_numbering__update": "Change the quote numbering",
+      "invoice__template__list": "Look for document templates",
+      "invoice__template__get": "Read a document template",
+      "invoice__template__create": "Make a document template",
+      "invoice__template__update": "Change a document template",
+      "invoice__template__logo_set": "Upload the logo of a document template",
+      "invoice__template__logo_remove": "Remove the logo of a document template",
       "kitchen__item__bump": "Mark a dish as done in the kitchen",
       "kitchen__item__get": "Read a dish of a kitchen ticket",
       "kitchen__item__recall": "Bring a dish back in the kitchen",
@@ -2971,7 +2979,10 @@
       "payout_id": "Payout of tips",
       "people": "People",
       "pool_id": "Approved day of the tip split",
-      "way": "Paid how"
+      "way": "Paid how",
+      "template_id": "Document template",
+      "templates": "Document templates",
+      "own_logo": "Own logo"
     },
     "choices": {
       "action": {
@@ -3466,6 +3477,7 @@
         "draft": "Draft",
         "expired": "Expired",
         "invoiced": "Invoiced",
+        "partially_invoiced": "Partially invoiced",
         "pending": "Pending",
         "rejected": "Rejected"
       },

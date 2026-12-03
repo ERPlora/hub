@@ -21,6 +21,7 @@ const { seriesCode, invoiceType, issueDate, dueDate, paymentMethod, paymentIban,
       v-model="seriesCode"
       v-model:invoice-type="invoiceType"
       class="sheet-terms__wide"
+      :error-text="errors.series_code"
     />
     <InvoiceDateFields
       v-model:issue-date="issueDate"

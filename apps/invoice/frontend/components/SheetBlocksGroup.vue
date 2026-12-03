@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // The free blocks above the sheet's table or under its totals (INVOICE-F36), each followed by the «+» that inserts a
-// block after it, and a «+» before the first; under the totals, the footnote stands above the first annex. A drag by a
-// block's handle reorders the group; «⋮» and the keyboard also move a block across the table.
+// block after it, and a «+» before the first; under the totals, the footnote stands above the first annex, with what the
+// server refused of it. A drag by a block's handle reorders the group; «⋮» and the keyboard also move a block across the
+// table.
 import { IonReorderGroup } from '@ionic/vue';
 import { computed } from 'vue';
 
@@ -74,8 +75,16 @@ const update = (block: FreeSheetBlock) => props.sheet.update(block);
           rows="2"
           :aria-label="$t('invoice.sheet.blocks.footnote')"
           :placeholder="$t('invoice.sheet.blocks.footnote')"
+          :aria-invalid="errors.notes ? 'true' : 'false'"
           data-testid="sheet-footnote"
         />
+        <p
+          v-if="!readonly && errors.notes"
+          class="sheet-error"
+          data-testid="sheet-footnote-error"
+        >
+          {{ errors.notes }}
+        </p>
       </DocumentBlock>
       <DocumentBlock
         v-else

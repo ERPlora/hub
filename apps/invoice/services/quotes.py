@@ -216,7 +216,7 @@ def _changes(ctx: OperationContext, quote: Quote, data: QuoteUpdateIn) -> list[s
         "person (customer_contact), the date, valid_until, the notes, its free blocks (all at once) or all its rows at once, "
         "items, sections and notes in their order (the rows given replace the old ones: to put in a section or an item, read the "
         "quote and give all its rows with the new one in its place); an empty customer_id unlinks its "
-        "customer card. Its number never changes. An accepted, rejected or invoiced quote is refused.",
+        "customer card. Its number never changes. An accepted, rejected or invoiced (also in part) quote is refused.",
         "risk": "normal",
         "summary": assistant_cards.lines,
     },

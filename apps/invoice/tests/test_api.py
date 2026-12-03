@@ -75,6 +75,13 @@ ROUTES = {
     ("POST", "/invoice/quote_emails/send", "invoice.quote_email.send"),
     ("GET", "/invoice/quote_numbering", "invoice.quote_numbering.get"),
     ("POST", "/invoice/quote_numbering", "invoice.quote_numbering.update"),
+    ("GET", "/invoice/templates", "invoice.template.list"),
+    ("GET", "/invoice/templates/detail", "invoice.template.get"),
+    ("POST", "/invoice/templates", "invoice.template.create"),
+    ("POST", "/invoice/templates/update", "invoice.template.update"),
+    ("POST", "/invoice/templates/delete", "invoice.template.delete"),
+    ("POST", "/invoice/templates/logo", "invoice.template.logo_set"),
+    ("POST", "/invoice/templates/logo/remove", "invoice.template.logo_remove"),
 }
 LINE = {"description": "Course", "quantity": "1", "unit_price": 10000, "tax_rate": "21"}
 RECIPIENT = {
@@ -277,13 +284,13 @@ def test_an_accepted_quote_is_downloaded_and_converted_by_the_api_and_a_second_t
     customer = {k: RECIPIENT[k] for k in ("customer_tax_id", "customer_address")}
     converted = post(employee_client, "/invoice/quotes/convert", {"number": number, **customer})
     assert (converted.status_code, converted.json()["status"]) == (200, "invoiced")
-    invoice = get(employee_client, "/invoice/invoices/detail", number=converted.json()["invoice"]["number"]).json()
+    invoice = get(employee_client, "/invoice/invoices/detail", number=converted.json()["invoices"][0]["number"]).json()
     assert (invoice["quote"]["number"], invoice["total_amount"]) == (number, 12100)
     again = post(employee_client, "/invoice/quotes/convert", {"number": number, **customer}, HTTP_ACCEPT_LANGUAGE="es")
     assert again.status_code == 409
     assert again.json()["error"] == {
         "code": "invoice.quote_not_accepted",
-        "message": "Solo se convierte en factura un presupuesto aceptado. No se ha emitido nada.",
+        "message": "Solo se convierte en factura un presupuesto aceptado o facturado en parte. No se ha emitido nada.",
     }
 
 
@@ -398,3 +405,32 @@ def test_the_series_search_finds_a_series_created_by_itself_by_the_name_it_shows
     assert response.status_code == 200
     body = response.json()
     assert (body["total"], [(row["code"], row["display_name"]) for row in body["rows"]]) == (1, [("FACT", "Facturas")])
+
+
+@HUB_DB
+def test_the_templates_are_kept_by_the_api_and_what_is_refused_says_so_in_spanish(admin_client):
+    saved = post(admin_client, "/invoice/templates", {"name": "Reformas", "color": "#AA3300", "is_default": True})
+    assert (saved.status_code, saved.json()["color"], saved.json()["is_default"]) == (201, "#aa3300", True)
+    template_id = saved.json()["id"]
+    changed = post(admin_client, "/invoice/templates/update", {"template_id": template_id, "name": "Obras"})
+    assert (changed.status_code, changed.json()["name"], changed.json()["color"]) == (200, "Obras", "#aa3300")
+    assert [row["name"] for row in get(admin_client, "/invoice/templates").json()["templates"]] == ["Obras"]
+    assert get(admin_client, "/invoice/templates/detail", template_id=template_id).json()["name"] == "Obras"
+    for path, data, status, fields in (
+        ("/invoice/templates", {"name": "obras"}, 409, {"name": "Ya hay un modelo con ese nombre."}),
+        ("/invoice/templates", {"name": "Reformas", "color": "rojo"}, 422, {"color": "Ese color no es válido."}),
+        ("/invoice/templates", {"color": "#aa3300"}, 422, {"name": "Este campo es obligatorio."}),
+        ("/invoice/templates/update", {"template_id": template_id, "name": " "}, 422, {"name": "Este campo es obligatorio."}),
+    ):
+        refused = post(admin_client, path, data, HTTP_ACCEPT_LANGUAGE="es")
+        assert (refused.status_code, refused.json()["error"]["fields"]) == (status, fields)
+    gone = post(admin_client, "/invoice/templates/delete", {"template_id": template_id})
+    assert (gone.status_code, get(admin_client, "/invoice/templates").json()["templates"]) == (200, [])
+
+
+@HUB_DB
+def test_an_employee_reads_the_templates_but_may_not_make_or_change_one(employee_client):
+    assert get(employee_client, "/invoice/templates").status_code == 200
+    assert post(employee_client, "/invoice/templates", {"name": "Obras"}).status_code == 403
+    some_template = {"template_id": "0190b5e2-7c4a-7d3e-9f10-2a3b4c5d6e7f", "name": "Obras"}
+    assert post(employee_client, "/invoice/templates/update", some_template).status_code == 403
