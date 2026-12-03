@@ -28,6 +28,8 @@ from . import (
     quotes as quotes,
     quote_conversion as quote_conversion,
     quote_numbering as quote_numbering,
+    document_templates as document_templates,
+    document_template_logo as document_template_logo,
     writes as writes,
     numbering as numbering,
     issuing as issuing,

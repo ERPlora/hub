@@ -5,7 +5,8 @@ number change when one is created, updated or numbers a document; the book and t
 issued; a rectification's preview, when a document is issued or rectified or a series changes; its emails, when
 one is asked for or ends and when the customer's card changes; the issuer, when it is saved or received; a quote, when it is made, changed, sent, answered or invoiced, and its emails as an invoice's; the quotes' next number, when
 one is made or their numbering changes; what a typed line starts with, when the business's territory or
-a rule of Taxes changes.
+a rule of Taxes changes; the templates, when one is saved or deleted and when the business's logo, the one a template
+without its own shows, changes.
 """
 
 from live.live_registry import live
@@ -13,6 +14,7 @@ from live.live_registry import live
 from apps.customer import events as customer
 from apps.invoice import events as E
 from apps.tax.events import RULE_EVENTS
+from base.events import BUSINESS_LOGO_CHANGED
 
 live("invoice.invoice.list", on=E.INVOICE_EVENTS)
 live("invoice.invoice.get", on=E.INVOICE_EVENTS)
@@ -58,3 +60,5 @@ live(
 )
 # A new quote takes the next number; the numbering's own change, its prefix or its format.
 live("invoice.quote_numbering.get", on=[E.QUOTE_CREATED, E.QUOTE_NUMBERING_UPDATED])
+live("invoice.template.list", on=[*E.TEMPLATE_EVENTS, BUSINESS_LOGO_CHANGED])
+live("invoice.template.get", on=[*E.TEMPLATE_EVENTS, BUSINESS_LOGO_CHANGED])

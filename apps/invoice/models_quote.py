@@ -20,12 +20,12 @@ from django.utils.translation import pgettext_lazy
 from live.models import UUIDModel
 
 from apps.invoice.line_kinds import QUOTE_FIGURES, figures_only_on_items, kind_field
+from apps.invoice.models_audited import ACTOR_MAX_LENGTH, Audited
 
 PREFIX_MAX_LENGTH = 20
 FORMAT_MAX_LENGTH = 60
 NUMBER_MAX_LENGTH = 60
 NAME_MAX_LENGTH = 120
-ACTOR_MAX_LENGTH = 128
 DEFAULT_PREFIX = "PRE"
 
 
@@ -54,7 +54,7 @@ class QuoteSeries(UUIDModel):
         return f"{self.prefix} {self.year}"
 
 
-class Quote(UUIDModel):
+class Quote(Audited):
     class Status(models.TextChoices):
         DRAFT = "draft", pgettext_lazy("quote status", "Draft")
         PENDING = "pending", pgettext_lazy("quote status", "Pending")
@@ -100,10 +100,6 @@ class Quote(UUIDModel):
     # When and by whom it was accepted or rejected.
     decided_at = models.DateTimeField(pgettext_lazy("quote", "answered at"), null=True, blank=True)
     decided_by = models.CharField(pgettext_lazy("quote", "answered by"), max_length=ACTOR_MAX_LENGTH, blank=True)
-    created_at = models.DateTimeField(pgettext_lazy("invoice", "created at"), auto_now_add=True)
-    created_by = models.CharField(pgettext_lazy("invoice", "created by"), max_length=ACTOR_MAX_LENGTH, blank=True)
-    updated_at = models.DateTimeField(pgettext_lazy("invoice", "updated at"), auto_now=True)
-    updated_by = models.CharField(pgettext_lazy("invoice", "updated by"), max_length=ACTOR_MAX_LENGTH, blank=True)
 
     class Meta:
         verbose_name = _("quote")
