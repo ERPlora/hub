@@ -8,17 +8,18 @@ and puts it back with its next time:
 
 - the next run of a task of one of its apps that are on, or the next try of a delivery (``base.queries.due_work``, read
   when the visit ends); a task that runs on demand has none while its app has nothing for it to do, so it wakes nobody;
-- or its check: ``CHECK_ACTIVE`` after the visit if someone used the business in the last ``ACTIVE_WINDOW``
-  (``services.activation.hubs_visited_since``), ``CHECK_IDLE`` if not. It finds what a lost notice did not say.
+- or its check: ``CHECK_IN_USE`` after the visit while the business is in use (someone had activity there in the last
+  ``IN_USE_WINDOW``: ``services.activation.hubs_seen_since``), ``CHECK_IDLE`` if not. It finds what a lost notice did
+  not say, which only shows while someone works there.
 
 A notice brings a business forward to now, also while it is being visited: an operation of the business committed
 (``live.outbox.notify`` after its COMMIT), heard on the LISTEN of the one worker that listens for the businesses
 (``base.hub_listener``, shared with control's steps: ``base.control_pace.Ear``; who listens, ``VisitIndex.ear``). A
 LISTEN made again, or a worker that starts to listen, brings every business forward; a pass on control that finds a
-business used again after a week without use brings it forward too (its first notice may have been lost). Which
-businesses are served the worker reads on control at its passes there (``look``, ``base.control_pace``; ready ones and
-those that left but keep their database, whose records still to send must reach the AEAT; never one being made, dropped,
-moved or restored: ``base.services.provisioning.hubs_to_serve``); a business newly served is due at once.
+business in use again brings it forward too (its first notice may have been lost). Which businesses are served the
+worker reads on control at its passes there (``look``, ``base.control_pace``; ready ones and those that left but keep
+their database, whose records still to send must reach the AEAT; never one being made, dropped, moved or restored:
+``base.services.provisioning.hubs_to_serve``); a business newly served is due at once.
 
 A visit writes the business's schedule the first time in the process (``scheduler.sync``), takes its new events
 (``relay.take``), runs its deliveries due (``relay.deliver_due``) and its tasks due, those of its apps that are on, on
@@ -53,11 +54,13 @@ logger = logging.getLogger(__name__)
 
 #: How long the visits of a pass may go on; the next pass goes on with the businesses still due.
 HUB_PASS_SECONDS = 3.0
-#: The longest a business goes without a visit: a minute if someone used it in the last 7 days, an hour if not.
-CHECK_ACTIVE = dt.timedelta(minutes=1)
+#: The longest a business goes without a visit: a minute while it is in use (someone had activity there in the last
+#: ``IN_USE_WINDOW``, which the meter notes once a minute while they work), an hour if not.
+CHECK_IN_USE = dt.timedelta(minutes=1)
 CHECK_IDLE = dt.timedelta(hours=1)
+IN_USE_WINDOW = dt.timedelta(hours=1)
 #: How often a visit looks into a business for apps to set up whose ring was lost (between a COMMIT and its ring, or
-#: ended by another pass): an active one every 10 minutes, any other once a day.
+#: ended by another pass): an active one (used in the last ``ACTIVE_WINDOW``) every 10 minutes, any other once a day.
 SWEEP_ACTIVE = dt.timedelta(minutes=10)
 SWEEP_ALL = dt.timedelta(days=1)
 ACTIVE_WINDOW = dt.timedelta(days=7)
@@ -65,12 +68,17 @@ ACTIVE_WINDOW = dt.timedelta(days=7)
 NEXT_PASS = dt.timedelta(milliseconds=1)
 
 
-def _next_visit(due: DueWork, now: dt.datetime, *, active: bool) -> dt.datetime:
+def _next_visit(due: DueWork, now: dt.datetime, *, in_use: bool) -> dt.datetime:
     """When a business visited at ``now`` is due again: its next task or delivery, or its check if that comes first;
     at the next pass when one of them is already due (more than a visit runs)."""
-    check = now + (CHECK_ACTIVE if active else CHECK_IDLE)
+    check = now + (CHECK_IN_USE if in_use else CHECK_IDLE)
     first = min(at for at in (due.task_at, due.delivery_at, check) if at is not None)
     return max(first, now + NEXT_PASS)
+
+
+def _in_use_now(seen: dict[str, dt.datetime | None], now: dt.datetime) -> frozenset[str]:
+    """The businesses someone had activity in during the last ``IN_USE_WINDOW`` before ``now``."""
+    return frozenset(slug for slug, last in seen.items() if last is not None and last > now - IN_USE_WINDOW)
 
 
 class HubVisits:
@@ -81,6 +89,7 @@ class HubVisits:
         self._index = visit_index.from_settings() if index is None else index
         self._hubs: dict[str, Hub] | None = None
         self._active: frozenset[str] = frozenset()
+        self._in_use: frozenset[str] = frozenset()
         self._synced: set = set()
         self._swept: dict = {}
 
@@ -95,7 +104,7 @@ class HubVisits:
             hub = self._hubs.get(key)
             if hub is None:
                 continue  # served by another worker's list, not this one's yet: the next look of either puts it back
-            self._index.put(key, self._visit(hub, now, active=hub.slug in self._active))
+            self._index.put(key, self._visit(hub, now))
             if time.monotonic() - started > HUB_PASS_SECONDS:
                 break
 
@@ -111,16 +120,17 @@ class HubVisits:
         try:
             with use_control():
                 hubs = services.provisioning.hubs_to_serve(now)
-                active = services.activation.hubs_visited_since((now - ACTIVE_WINDOW).date()) if hubs else frozenset()
+                seen = services.activation.hubs_seen_since((now - ACTIVE_WINDOW).date()) if hubs else {}
         except Exception:
             logger.exception("worker: the hubs to serve could not be read; the next tick tries again.")
             close_old_connections()
             return False
-        first, in_use = self._hubs is None, active - self._active
-        self._hubs, self._active = {str(hub.pk): hub for hub in hubs}, active
+        in_use = _in_use_now(seen, now)
+        first, back = self._hubs is None, in_use - self._in_use
+        self._hubs, self._active, self._in_use = {str(hub.pk): hub for hub in hubs}, frozenset(seen), in_use
         self._index.keep(self._hubs.keys(), now)
         if not first:  # one someone started to use again may be waiting for its hour, its first notice lost
-            self._index.wake([key for key, hub in self._hubs.items() if hub.slug in in_use], now)
+            self._index.wake([key for key, hub in self._hubs.items() if hub.slug in back], now)
         return True
 
     def _hear(self, now: dt.datetime) -> None:
@@ -130,11 +140,11 @@ class HubVisits:
         every = heard is None or started
         self._index.wake(list(channels.values()) if every else [channels[channel] for channel in heard], now)
 
-    def _visit(self, hub: Hub, now: dt.datetime, *, active: bool = False) -> dt.datetime:
+    def _visit(self, hub: Hub, now: dt.datetime) -> dt.datetime:
         """Visit ``hub``; when it is due again."""
         try:
             with use_hub(hub):
-                return self._work(hub, now, active)
+                return self._work(hub, now)
         except Exception:
             logger.exception("worker: the hub %s failed; the next tick tries it again.", hub.slug)
             visit_readings.forget(str(hub.pk))
@@ -143,7 +153,7 @@ class HubVisits:
             close_hub_aliases(hub)
             close_old_connections()
 
-    def _work(self, hub: Hub, now: dt.datetime, active: bool) -> dt.datetime:
+    def _work(self, hub: Hub, now: dt.datetime) -> dt.datetime:
         scope = Scope("host", hub.slug)
         if hub.pk not in self._synced:
             scheduler.sync(now)
@@ -152,7 +162,7 @@ class HubVisits:
         taken = relay.take(now)
         relay.deliver_due(now)
         scheduler.run_due(now, scope=scope, active=apps)
-        self._sweep(hub, now, active)
+        self._sweep(hub, now)
         with atomic():  # one transaction: the tasks on demand moved, then what comes next and the metrics' reading
             scheduler.refresh(now, scope=scope, active=apps)
             due = queries.due_work.next_due(apps)
@@ -160,12 +170,12 @@ class HubVisits:
         visit_readings.keep(str(hub.pk), reading)
         if taken >= relay.TAKE_PER_TICK:
             return now + NEXT_PASS  # more may be waiting: the next pass takes them
-        return _next_visit(due, now, active=active)
+        return _next_visit(due, now, in_use=hub.slug in self._in_use)
 
-    def _sweep(self, hub: Hub, now: dt.datetime, active: bool) -> None:
+    def _sweep(self, hub: Hub, now: dt.datetime) -> None:
         """At the sweep's pace, ring again a ready business with apps still to set up (a ring lost)."""
-        last = self._swept.get(hub.pk)
-        if hub.status != Hub.Status.READY or (last is not None and now - last < (SWEEP_ACTIVE if active else SWEEP_ALL)):
+        last, pace = self._swept.get(hub.pk), SWEEP_ACTIVE if hub.slug in self._active else SWEEP_ALL
+        if hub.status != Hub.Status.READY or (last is not None and now - last < pace):
             return
         self._swept[hub.pk] = now
         pending = queries.apps.activation_next_at(hub.slug)

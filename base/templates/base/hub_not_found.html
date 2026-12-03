@@ -1,0 +1,10 @@
+{% extends "base/gate.html" %}{% load i18n %}
+{% comment %}
+404 of an address that is no business's (base.middleware): the same page for every one, whatever the reason.
+{% endcomment %}
+{% block title %}{% translate "This business does not exist" %}{% endblock %}
+{% block content %}
+    <h1>{% translate "This business does not exist" %}</h1>
+    <p>{% translate "Check that the address is spelled correctly, or go to ERPlora to find your businesses." %}</p>
+    <p><a href="{{ back_url }}">{% translate "Go to ERPlora" %}</a></p>
+{% endblock %}

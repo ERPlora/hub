@@ -1,4 +1,5 @@
-"""The print queue: who acts in it, one job as the screens read it, the list and one job.
+"""The print queue: who acts in it, one job as the screens read it, the list and one job, and the jobs that ended,
+which the platform's prune forgets.
 
 A job sent to a device and unanswered past its 90 s lease is «stale»: it can be retried or cancelled, and the next claim
 leaves it unknown (services/claims.py).
@@ -7,6 +8,8 @@ leaves it unknown (services/claims.py).
 import datetime as dt
 import uuid
 
+from django.db.models import QuerySet
+from django.db.models.functions import Coalesce
 from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
@@ -20,6 +23,11 @@ from base.ordering import list_order
 from base.queries.people import actor_name
 from base.text_search import contains_text
 
+#: Run only by the platform (the scheduled prune and the read of when it has work): no role is given it, and it has no
+#: route.
+SYSTEM = "printing.system"
+#: How long the queue keeps a job after it ended — printed, cancelled, failed or unknown (PRINTING-F20).
+KEEP_FINISHED = dt.timedelta(days=30)
 #: Hand-outs a job gets before it fails (the old hub's ``MAX_ATTEMPTS``).
 MAX_ATTEMPTS = 5
 #: How long a device has to answer for a job it took (the old hub's ``DEFAULT_LEASE_SECONDS``).
@@ -41,6 +49,15 @@ def is_stale(job: PrintJob, now: dt.datetime) -> bool:
 #: What a person can retry or cancel, besides a sent job with no answer: it waits, gave up, or nobody knows whether it
 #: came out.
 OPEN = (PrintJob.Status.PENDING, PrintJob.Status.FAILED, PrintJob.Status.UNKNOWN)
+
+
+def ended_jobs() -> QuerySet:
+    """The jobs that ended (printed, cancelled, failed or unknown), each with ``ended``: what the prune forgets
+    ``KEEP_FINISHED`` after it. An unknown job ended when a device last took it."""
+    ended = (PrintJob.Status.DONE, PrintJob.Status.CANCELLED, PrintJob.Status.FAILED, PrintJob.Status.UNKNOWN)
+    return PrintJob.objects.filter(status__in=ended).annotate(
+        ended=Coalesce("printed_at", "cancelled_at", "failed_at", "sent_at", "created_at")
+    )
 
 
 def retryable(job: PrintJob, now: dt.datetime) -> bool:

@@ -790,7 +790,7 @@ If it fails: "There is no printer with that name.".
 Involved: PRINTING-F01
 
 ### PRINTING-F20 How long the hub keeps the print jobs
-<!-- from WORKBOOK.md sha256:c3932911d809 -->
+<!-- from WORKBOOK.md sha256:a1e8bae881b6 -->
 Status: done
 Actor: system
 Screen: none
@@ -798,8 +798,9 @@ Steps:
 1. A job stays in the queue while it waits, while the device prints it and after it
    finishes ("Printed", "Cancelled", "Failed" or "Unknown"), with its number, its role, its printer and its stamps;
    when it is printed or cancelled it already lets go of the document.
-2. Every hour, the queue forgets the jobs that finished more than 30 days ago (an "Unknown" one, 30 days after a
-   device last took it); one waiting or sent is never touched.
+2. In the first hour after a job has been finished for 30 days, the queue forgets those that finished more than 30
+   days ago (an "Unknown" one, 30 days after a device last took it); while none has, it does not run. One waiting or
+   sent is never touched.
 3. From that moment it no longer shows in **Printing → Queue** nor counts in the state of printing.
 In: nothing: the platform does it on its own.
 Out: the jobs finished more than 30 days ago, deleted (announces: `printing.job.pruned`, with
@@ -960,7 +961,7 @@ The other apps and the assistant use Printing through these operations, by their
 | Cancels a job | queue | F14 | `printing.job.cancel` |
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:ba5ec7c28185 -->
+<!-- from WORKBOOK.md sha256:44d7a7132c44 -->
 
 | Notice | When | What it carries | Service |
 |---|---|---|---|
@@ -974,7 +975,7 @@ The other apps and the assistant use Printing through these operations, by their
 | Nobody knows whether it came out | The printer cut off halfway, or the device did not answer in time: it is left "Unknown" | The job | `printing.job.outcome_unknown` |
 | Job sent back to the queue | Retrying | The job | `printing.job.retried` |
 | Job cancelled | Cancelling | The job | `printing.job.cancelled` |
-| Jobs forgotten | The hourly clean-up deletes what finished more than 30 days ago | How many | `printing.job.pruned` |
+| Jobs forgotten | The scheduled clean-up deletes what finished more than 30 days ago | How many | `printing.job.pruned` |
 | Device set up | Setting it up (or whoever manages the printers printing from it for the first time) | Which one (its record, never its identifier) | `printing.device.registered` |
 | Device changed | Changing its name or its printers (or whoever manages the printers printing from it on another printer) | Which one | `printing.device.updated` |
 | Device retired | Retiring it | Which one | `printing.device.retired` |

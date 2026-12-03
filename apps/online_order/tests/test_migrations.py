@@ -1,6 +1,7 @@
 """Online orders' migrations go both ways: 0001 makes the table of the tables' codes, 0002 the tables of the orders a
 table sends and their lines, 0003 who decided an order and when, 0004 the settings, 0005 the pickup orders, 0006 the
-switch of orders ahead for pickup, and going back undoes each.
+switch of orders ahead for pickup, 0007 the delivery zones with their postal codes and the switch of orders ahead for
+delivery, and going back undoes each.
 
 They run on a business's own database, cloned from the template for the test, through the migrator's alias as
 ``migrate_hubs`` runs them.
@@ -84,3 +85,19 @@ def test_0006_goes_back_and_forth(database):
     assert "pickup_orders" not in columns(database, "online_order_settings")
     migrate(database, [("online_order", "0006_settings_pickup_orders")])
     assert "pickup_orders" in columns(database, "online_order_settings")
+
+
+def test_0007_goes_back_and_forth(database):
+    zones = {"online_order_deliveryzone", "online_order_deliverypostalcode"}
+    assert zones <= tables(database)
+    assert "delivery_orders" in columns(database, "online_order_settings")
+    migrate(database, [("online_order", "0006_settings_pickup_orders")])
+    assert not zones & tables(database)
+    assert "delivery_orders" not in columns(database, "online_order_settings")
+    migrate(database, [("online_order", "0007_delivery_zones")])
+    assert zones <= tables(database)
+    assert "delivery_orders" in columns(database, "online_order_settings")
+    with database.cursor() as cursor:
+        constraints = database.introspection.get_constraints(cursor, "online_order_deliverypostalcode")
+    unique = {tuple(found["columns"]) for found in constraints.values() if found["unique"] and not found["primary_key"]}
+    assert ("postal_code",) in unique

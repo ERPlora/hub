@@ -4,7 +4,8 @@ The queue's state machine: a job waits ``pending``; a device takes it (``claim``
 lease) with ``SELECT … FOR UPDATE SKIP LOCKED``, so two devices never take the same one; the device confirms it
 (``done``) or reports its failure (back to ``pending``, or ``failed`` after 5 hand-outs); a lease that runs out puts it
 back in the queue at the next claim. A person retries a failed (or unanswered) job or cancels it, stamped. A job that
-ended (printed, cancelled or failed) is forgotten 30 days later by the hourly prune, the platform's own (PRINTING-F20).
+ended (printed, cancelled or failed) is forgotten 30 days later by the scheduled prune, the platform's own
+(PRINTING-F20).
 
 Every app that prints calls ``printing.job.create`` by name inside its own transaction; the job is the
 structured document the app's renderer paints, never bytes.

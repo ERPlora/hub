@@ -4,7 +4,7 @@ A business's events (``live.OutboxEvent``) and its schedule (``base.TaskSchedule
 enters it (``use_hub``) only when there is something to do there: when its channel says that one of its operations
 committed (the notice ``live.outbox.notify`` sends after the COMMIT, heard on a LISTEN of its own), when the next task
 of one of its apps that are on, or the next try of a delivery, comes, or at its check (once a minute if someone used it
-in the last week, once an hour if not) that finds what a lost notice did not say. In it, the worker relays the outbox, writes its apps' schedule once per process and runs the
+in the last hour, once an hour if not) that finds what a lost notice did not say. In it, the worker relays the outbox, writes its apps' schedule once per process and runs the
 tasks due on that business's own scope, as the system, within a time budget per pass and one business's connection at a
 time. A business still being prepared is never entered.
 
@@ -47,7 +47,7 @@ EVENT = "demo.item.created"
 #: A moment 20 s before a minute: the tasks of every minute are due 20 s after it, long before the check.
 BEFORE_A_MINUTE = dt.datetime(2026, 11, 19, 10, 0, 40, tzinfo=dt.UTC)
 TICK = dt.timedelta(seconds=5)
-#: The check of a business nobody used this week: what finds an event whose notice was lost.
+#: The check of a business nobody used in the last hour: what finds an event whose notice was lost.
 CHECK = hub_visits.CHECK_IDLE
 
 

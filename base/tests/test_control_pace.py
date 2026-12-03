@@ -99,7 +99,7 @@ def every_tick_before(now: dt.datetime) -> None:
     worker._relay(now)
     with use_control():
         services.provisioning.hubs_to_serve(now)
-        services.activation.hubs_visited_since(now.date())
+        services.activation.hubs_seen_since(now.date())
     worker_activations._activations(now)
     worker_data._data(now)
     worker_data._moves(now)

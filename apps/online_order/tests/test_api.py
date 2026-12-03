@@ -24,6 +24,10 @@ ROUTES = {
     ("POST", "/online_order/orders/reject", "online_order.order.reject"),
     ("GET", "/online_order/settings", "online_order.settings.get"),
     ("POST", "/online_order/settings", "online_order.settings.update"),
+    ("GET", "/online_order/delivery_zones", "online_order.delivery_zone.list"),
+    ("POST", "/online_order/delivery_zones", "online_order.delivery_zone.create"),
+    ("POST", "/online_order/delivery_zones/update", "online_order.delivery_zone.update"),
+    ("POST", "/online_order/delivery_zones/delete", "online_order.delivery_zone.delete"),
 }
 
 
@@ -119,3 +123,33 @@ def test_the_owner_turns_on_accepting_orders_automatically_and_a_manager_may_not
     client.force_login(make_user("boss", host=A.key, role="hub_manager"))
     for response in (get(client, "/online_order/settings"), post(client, "/online_order/settings", {"auto_accept": False})):
         assert (response.status_code, response.json()["error"]["code"]) == (403, "permission_denied")
+
+
+@HUB_DB
+def test_the_owner_turns_on_delivery_and_creates_changes_and_deletes_a_zone_and_a_manager_may_not(client, make_user):
+    owner = make_user("owner", host=A.key, role="hub_owner")
+    client.force_login(owner)
+    switched = post(client, "/online_order/settings", {"delivery_orders": True})
+    assert (switched.status_code, switched.json()["delivery_orders"]) == (200, True)
+    centre = {"name": "Centre", "postal_codes": ["28001"], "delivery_fee": 250}
+    made = post(client, "/online_order/delivery_zones", centre)
+    assert (made.status_code, made.json()["postal_codes"], made.json()["delivery_fee"]) == (201, ["28001"], 250)
+    taken = post(client, "/online_order/delivery_zones", {"name": "North", "postal_codes": ["28001"]})
+    assert (taken.status_code, taken.json()["error"]["code"]) == (409, "online_order.postal_code_taken")
+    empty = post(client, "/online_order/delivery_zones", {"name": "North", "postal_codes": []})
+    assert empty.status_code == 422
+    zone_id = made.json()["id"]
+    changed = post(client, "/online_order/delivery_zones/update", {"id": zone_id, "min_order": 1500})
+    assert (changed.status_code, changed.json()["min_order"]) == (200, 1500)
+    listed = get(client, "/online_order/delivery_zones")
+    assert (listed.status_code, [row["name"] for row in listed.json()["rows"]]) == (200, ["Centre"])
+    client.force_login(make_user("boss", host=A.key, role="hub_manager"))
+    for response in (
+        get(client, "/online_order/delivery_zones"),
+        post(client, "/online_order/delivery_zones/delete", {"id": zone_id}),
+    ):
+        assert (response.status_code, response.json()["error"]["code"]) == (403, "permission_denied")
+    client.force_login(owner)
+    deleted = post(client, "/online_order/delivery_zones/delete", {"id": zone_id})
+    assert (deleted.status_code, deleted.json()) == (200, {"id": zone_id})
+    assert get(client, "/online_order/delivery_zones").json()["rows"] == []

@@ -5,8 +5,10 @@ from pathlib import Path
 from django.apps import apps
 from django.utils import translation
 
-from apps.online_order import pickup, queries, services
-from apps.online_order.models import Order, OrderLine, Settings, TableCode
+from apps.online_order import pickup, queries, schemas, services
+from apps.online_order.models import DeliveryPostalCode, DeliveryZone, Order, OrderLine, Settings, TableCode
+from apps.online_order.queries import delivery_zones as zone_reads
+from apps.online_order.services import delivery_zones
 from base.tests.po import compiled_differences, config_texts, missing_from_catalogue, model_texts, untranslated
 
 LOCALE = Path(apps.get_app_config("online_order").path) / "locale" / "es" / "LC_MESSAGES"
@@ -17,7 +19,7 @@ def visible_texts() -> set[str]:
     page is told when its order is refused)."""
     lazies = [
         *config_texts(apps.get_app_config("online_order")),
-        *model_texts((TableCode, Order, OrderLine, Settings)),
+        *model_texts((TableCode, Order, OrderLine, Settings, DeliveryZone, DeliveryPostalCode)),
         services.TOO_MANY_ORDERS,
         services.NOT_ON_MENU,
         services.DECIDED,
@@ -28,6 +30,9 @@ def visible_texts() -> set[str]:
         queries.ORDER_NOT_FOUND,
         queries.DELETED_TABLE,
         queries.DELETED_CUSTOMER,
+        delivery_zones.POSTAL_CODE_TAKEN,
+        zone_reads.ZONE_NOT_FOUND,
+        schemas.POSTAL_CODES_TITLE,
     ]
     with translation.override("en"):
         return {str(text) for text in lazies}
@@ -58,3 +63,7 @@ def test_spanish_texts():
         assert config.bell[0].title % {"count": 2} == "2 pedidos por aceptar"
         assert str(services.DECIDED) == "Este pedido ya está decidido."
         assert str(services.CLOSED) == "Ahora no se aceptan pedidos. Pregunta al personal."
+        taken = delivery_zones.POSTAL_CODE_TAKEN % {"postal_code": "28001", "zone": "Centro"}
+        assert taken == "El código postal 28001 ya está en la zona Centro."
+        assert str(zone_reads.ZONE_NOT_FOUND) == "Esta zona de reparto no existe."
+        assert translation.gettext(schemas.POSTAL_CODES_TITLE) == "Códigos postales"

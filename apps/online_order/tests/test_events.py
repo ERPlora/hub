@@ -14,6 +14,9 @@ def test_the_events():
         "ORDER_ACCEPTED": "online_order.order.accepted",
         "ORDER_REJECTED": "online_order.order.rejected",
         "SETTINGS_UPDATED": "online_order.settings.updated",
+        "DELIVERY_ZONE_CREATED": "online_order.delivery_zone.created",
+        "DELIVERY_ZONE_UPDATED": "online_order.delivery_zone.updated",
+        "DELIVERY_ZONE_DELETED": "online_order.delivery_zone.deleted",
         "CUSTOMER_REASSIGNED": "online_order.customer.reassigned",
         # Customers', the one this app reacts to.
         "CUSTOMER_MERGED": "customer.customer.merged",

@@ -172,10 +172,16 @@ class PrintingConfig(LiveAppConfig):
     # What a device of the hub prints, said before an entry on another device signs it out because the plan covers no
     # more devices at a time (base.device_duties, BASE-F57).
     device_duties = "printing.device.duties"
-    # PRINTING-F20: the queue forgets the jobs that ended (printed, cancelled, failed) over 30 days ago,
-    # once an hour, as the platform (cron in UTC).
+    # PRINTING-F20: the queue forgets the jobs that ended (printed, cancelled, failed) over 30 days ago, as the
+    # platform (cron in UTC), at most once an hour and only from the hour its ``pending`` says a job is that old.
     scheduled_tasks = [
-        {"name": "prune", "operation": "printing.job.prune", "cron": "23 * * * *", "catch_up": "collapse"},
+        {
+            "name": "prune",
+            "operation": "printing.job.prune",
+            "cron": "23 * * * *",
+            "catch_up": "collapse",
+            "pending": "printing.job.next_prune",
+        },
     ]
     # Positional (id, label, icon, path): scripts/app-icons.mjs reads every line starting with
     # `icon =` as the module's own icon. Registered icons only (packages/ui/src/shell/set-icons.ts).

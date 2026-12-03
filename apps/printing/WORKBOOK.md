@@ -777,8 +777,9 @@ Pasos:
 1. Un trabajo se queda en la cola mientras espera, mientras el dispositivo lo imprime y después de
    acabar («Impreso», «Cancelado», «Fallido» o «Desconocido»), con su número, su función, su impresora y sus sellos;
    al imprimirse o cancelarse ya suelta el documento.
-2. Cada hora, la cola olvida los trabajos que acabaron hace más de 30 días (uno «Desconocido», 30 días después de la
-   última vez que un dispositivo lo recogió); uno en cola o enviado no se toca nunca.
+2. En la primera hora desde que un trabajo cumple 30 días de acabado, la cola olvida los que acabaron hace más de 30
+   días (uno «Desconocido», 30 días después de la última vez que un dispositivo lo recogió); mientras ninguno los
+   cumple, no corre. Uno en cola o enviado no se toca nunca.
 3. Desde ese momento ya no sale en **Impresión → Cola** ni cuenta en el estado de la impresión.
 Entra: nada: lo hace la plataforma sola.
 Sale: los trabajos terminados hace más de 30 días, borrados (avisa: `printing.job.pruned`, con
@@ -946,7 +947,7 @@ Las demás apps y el asistente usan Impresión por estas operaciones, por su nom
 | No se sabe si salió | La impresora se cortó a medias, o el dispositivo no contestó en su plazo: queda «Desconocido» | El trabajo | `printing.job.outcome_unknown` |
 | Trabajo devuelto a la cola | Reintentar | El trabajo | `printing.job.retried` |
 | Trabajo cancelado | Cancelar | El trabajo | `printing.job.cancelled` |
-| Trabajos olvidados | La limpieza de cada hora borra lo terminado hace más de 30 días | Cuántos | `printing.job.pruned` |
+| Trabajos olvidados | La limpieza programada borra lo terminado hace más de 30 días | Cuántos | `printing.job.pruned` |
 | Dispositivo dado de alta | Darlo de alta (o imprimir por primera vez desde él quien gestiona las impresoras) | Cuál (su registro, nunca su identificador) | `printing.device.registered` |
 | Dispositivo cambiado | Cambiar su nombre o sus impresoras (o imprimir desde él en otra impresora quien gestiona las impresoras) | Cuál | `printing.device.updated` |
 | Dispositivo retirado | Retirarlo | Cuál | `printing.device.retired` |
@@ -1201,9 +1202,14 @@ Tests: `tests/test_queries_health.py` y `tests/test_integration_home_health.py`.
   dispositivo del negocio de su sesión (`hub_device`) y, retirado, quién y cuándo; nunca se borra) y `PrintJob` (la cola: clave única
   `job_key`, tipo, documento, HTML, formato, función, impresora, copias, cajón, estado, intentos,
   plazo, dispositivo —su alta y su nombre—, último error y los sellos de quién reintentó o canceló). Nadie borra un trabajo a
-  mano: la tarea programada `prune` (`printing.job.prune`, cada hora, como sistema y sin ruta) borra los
+  mano: la tarea programada `prune` (`printing.job.prune`, `23 * * * *`, como sistema y sin ruta) borra los
   terminados (`done`, `cancelled`, `failed`, `unknown`) 30 días después de acabar (un `unknown`, de su último
-  `sent_at`), 500 como mucho por pasada.
+  `sent_at`), 500 como mucho por pasada. Corre por demanda: su `pending`, `printing.job.next_prune`
+  (`queries/scheduled_pending.py`, solo del sistema y sin ruta), dice cuándo cumple `KEEP_FINISHED` (30 días) el
+  trabajo acabado más viejo (`ended_jobs` de `queries/jobs.py`, el mismo filtro que usa la poda), o ninguna, y
+  entonces el worker no entra en el negocio por ella; si la hay, corre en el primer minuto 23 desde esa hora. La hora
+  se rehace al terminar cada ejecución y al final de cada visita: acabar un trabajo (imprimirlo, cancelarlo, que falle
+  o quede «Desconocido») graba su evento y su aviso trae la visita (`tests/test_scheduled_pending.py`).
 - **Estados**: `pending` → (`claim`) `sent` → (`complete`) `done`; `sent` → (`fail`, `delivery: "not_sent"`)
   `pending` hasta 5 intentos, después `failed`; `sent` → (`fail`, `delivery: "unknown"`) `unknown`; `sent` con el
   plazo vencido (90 s) pasa a `unknown`, con «El dispositivo no contestó.», en el siguiente `claim` (de cualquier

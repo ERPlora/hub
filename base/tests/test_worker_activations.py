@@ -509,29 +509,43 @@ def test_the_sweep_of_the_hubs_served_rings_a_hub_whose_ring_was_lost(business, 
     assert row(a).state == ON
 
 
-@pytest.mark.parametrize(("active", "again"), [(True, dt.timedelta(minutes=10)), (False, dt.timedelta(days=1))])
-def test_the_sweep_looks_into_a_hub_only_at_its_pace(business, worker_visits, active, again):
-    """A visit looks into it (the business is visited every minute at least, its look). Two worker processes, each
-    with its own pace: one visits it a second before its time, the other right at it."""
+class HearsEveryBusiness:
+    """An ear that hears every business on every pass, as if each had a notice: each pass visits each of them."""
+
+    def heard(self, channels):
+        return None
+
+    def close(self) -> None:
+        return None
+
+
+@pytest.mark.parametrize(
+    ("opened", "again"), [(dt.timedelta(days=3), dt.timedelta(minutes=10)), (None, dt.timedelta(days=1))]
+)
+def test_the_sweep_looks_into_a_hub_only_at_its_pace(business, opened, again):
+    """Every 10 minutes one someone opened in the last week (although nobody is in it now), else once a day, however
+    often it is visited. Two worker processes, each with its own pace: one visits it a second before its time, the
+    other right at it."""
     a = business("a")
     now = timezone.now()
-    if active:
-        visited(a, now.date() - dt.timedelta(days=6))
-    another_worker = worker.hub_visits.HubVisits()
+    if opened is not None:
+        visited(a, (now - opened).date())
+    one, another = (worker.hub_visits.HubVisits(HearsEveryBusiness()) for _ in range(2))
     try:
-        worker_visits.serve(now)  # looked into once by each: the first visit of the process
-        another_worker.serve(now)
+        one.serve(now)  # looked into once by each: the first visit of the process
+        another.serve(now)
 
         with hubs.watched() as sent:
-            worker_visits.serve(now + dt.timedelta(minutes=1))
-            worker_visits.serve(now + again - dt.timedelta(seconds=1))
+            one.serve(now + dt.timedelta(minutes=1))
+            one.serve(now + again - dt.timedelta(seconds=1))
         assert sweep_reads(sent, a) == 0
 
         with hubs.watched() as sent:
-            another_worker.serve(now + again)
+            another.serve(now + again)
         assert sweep_reads(sent, a) > 0
     finally:
-        another_worker.close()
+        one.close()
+        another.close()
 
 
 # ── Rollback: a database ahead of this code holds back only what it is about ────────────────────────────────────

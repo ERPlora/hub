@@ -56,6 +56,8 @@ from base.catalog_groups import every_row
 from base.operations import call
 from base.throttle import RateLimited, allow, client_key
 
+from . import delivery_zones as delivery_zones
+
 #: Bytes of randomness in a table's code: 128 bits, 22 characters in the URL.
 CODE_BYTES = 16
 
@@ -400,19 +402,21 @@ def _settings_row_locked() -> Settings:
     expose_api=True,
     ai={
         "description": "Changes whether what diners choose on the table's QR goes straight onto the table, whether "
-        "they may only choose within the opening hours, and whether customers may order ahead for pickup from the "
-        "pickup address. Only the settings given change.",
+        "they may only choose within the opening hours, whether customers may order ahead for pickup from the "
+        "pickup address, and whether they may order delivery to the delivery zones. Only the settings given change.",
         "risk": "normal",
         "asks": {
             "en": (
                 "let what diners choose on the table's QR go straight onto the table",
                 "diners can use the table's QR only within opening hours",
                 "let customers order ahead for pickup",
+                "let customers order delivery",
             ),
             "es": (
                 "que lo que elijan los clientes con el QR de la mesa entre directo en la mesa",
                 "que los clientes solo puedan usar el QR de la mesa dentro del horario",
                 "que los clientes puedan encargar para recoger",
+                "que los clientes puedan encargar a domicilio",
             ),
         },
     },

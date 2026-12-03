@@ -2067,8 +2067,8 @@ Pasos:
   3. Cuando está listo, la página se actualiza y entra como siempre, con Impuestos ya activa (BASE-F14).
 Entra: el estado del negocio que le pasa erplora.com.
 Sale: nada guardado.
-Si falla: una dirección que no es de ningún negocio no existe; un negocio dado de baja dice «Este hub ya no está
-disponible.». Mientras el personal de ERPlora tiene congelada la plataforma por una subida de la base de datos
+Si falla: una dirección que no es de ningún negocio dice «Este negocio no existe», en el idioma del navegador, con
+«Ir a ERPlora»; un negocio dado de baja dice «Este negocio ya no está disponible», con el mismo camino. Mientras el personal de ERPlora tiene congelada la plataforma por una subida de la base de datos
 (unos minutos, hub#930), el negocio espera a prepararse: la página sigue en «Estamos preparando tu negocio» y entra
 sola en cuanto se descongela y termina.
 Implicados: ninguno
@@ -4759,11 +4759,16 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   worker toma de una lista ordenada «negocio → hora de su próxima visita» los negocios cuya hora llegó, uno a uno y
   durante `HUB_PASS_SECONDS` (3 s) como mucho; la vuelta siguiente sigue con los que quedan, primero el que más esperó.
   Al salir de cada uno apunta su próxima hora: la primera entre su próxima tarea, su próxima entrega pendiente y su
-  comprobación, un minuto después si alguien lo usó en los últimos 7 días (`ACTIVE_WINDOW`, las filas `HubVisit`) y
-  una hora después si no; un negocio en reposo pasa de unas 1.440 visitas al día a unas 24. El aviso de un negocio tras
-  su COMMIT lo adelanta a ahora, también si llega durante la visita, y una escucha rehecha los adelanta todos; un
-  negocio que vuelve a usarse tras una semana sin uso se adelanta en la pasada siguiente por control, por si su primer
-  aviso se perdió. Un
+  comprobación, un minuto después si el negocio está en uso (alguien hizo algo en él en la última hora,
+  `IN_USE_WINDOW`, por el `last_seen_at` de las filas `HubVisit`, que el contador de uso escribe cada minuto mientras
+  alguien trabaja) y una hora después si no; un negocio en reposo pasa de unas 1.440 visitas al día a unas 24. La
+  comprobación de cada minuto solo hace falta mientras alguien trabaja, que es cuando se notaría un aviso perdido. El
+  aviso de un negocio tras su COMMIT lo adelanta a ahora, también si llega durante la visita, y una escucha rehecha los
+  adelanta todos; un negocio que vuelve a estar en uso se adelanta en la pasada siguiente por control, por si su primer
+  aviso se perdió, y una hora después de la última actividad vuelve a la comprobación de cada hora. El barrido de apps
+  por preparar va aparte: en cada visita mira, como mucho cada 10 minutos, un negocio que alguien abrió en los últimos
+  7 días (`ACTIVE_WINDOW`), y una vez al día los demás; las dos cosas salen de una sola lectura en control por pasada
+  (`services.activation.hubs_seen_since`). Un
   negocio que pasa a servirse entra con la hora de ahora y uno que deja de servirse sale de la lista en la pasada
   siguiente del worker por control (como mucho, un minuto). En AWS la lista es un único conjunto ordenado de Valkey
   (`<prefijo de la caché>:1:base.visits:{due}`, que caduca a un día y se renueva en cada escritura) que comparten todos
@@ -4806,8 +4811,10 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   tras el COMMIT trae la visita y el refresco lo ve. `base.E022` rechaza al arrancar un `pending` que no es una
   consulta de la misma app, sin entrada y con `at`. Una tarea sin `pending` sigue su cron. Hoy son por demanda las
   tres de cada minuto de Automatizaciones, las de cada 5 minutos de Caja (el cierre automático), del correo de las
-  facturas y de la bandeja de WhatsApp, y las de cada 15 minutos de Control horario (las jornadas olvidadas), Carritos
-  (la caducidad) y Reservas (las pendientes que nadie confirmó); la respuesta de su `pending` es
+  facturas y de la bandeja de WhatsApp, las de cada 15 minutos de Control horario (las jornadas olvidadas), Carritos
+  (la caducidad) y Reservas (las pendientes que nadie confirmó), y las de cada hora de Automatizaciones (la poda del
+  historial), Impresión (la de la cola), Servicios (las sesiones reservadas sin cobrar) y Mesas (las retenciones
+  vencidas); la respuesta de su `pending` es
   `base.schemas.scheduler.PendingOut`. La
   versión anterior no corre una fila sin `next_run`: si se vuelve a ella, bajar `base` a la migración 0040 da la hora
   actual a todas. Tests: `base/tests/test_scheduler_pending.py` y

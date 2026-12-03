@@ -117,9 +117,10 @@ class FlowConfig(LiveAppConfig):
             "FLOW-F35": {"es": ["DGub4fEPBzE"], "en": ["XOpfDSEqGQg"]},
         },
     )
-    # FLOW-F22, FLOW-F23 and FLOW-F30: the worker runs them as the system (cron in UTC), in each business it serves,
-    # in its database and on its scope (base.hub_visits), in the minute their ``pending`` says something is due: an
-    # automation's time, the end of a wait or of a call's lease, a question's deadline. While nothing is, never.
+    # FLOW-F16, FLOW-F22, FLOW-F23 and FLOW-F30: the worker runs them as the system (cron in UTC), in each business it
+    # serves, in its database and on its scope (base.hub_visits), in the first time of their cron at which their
+    # ``pending`` says something is due: an automation's time, the end of a wait or of a call's lease, a question's
+    # deadline, a finished run the history forgets. While nothing is, never.
     scheduled_tasks = [
         {
             "name": "fire_due",
@@ -135,12 +136,13 @@ class FlowConfig(LiveAppConfig):
             "catch_up": "collapse",
             "pending": "flow.run.next_resume",
         },
-        # FLOW-F16: the history forgets the finished runs older than 90 days, once an hour.
+        # FLOW-F16: the history forgets the finished runs older than 90 days, at most once an hour.
         {
             "name": "prune",
             "operation": "flow.run.prune",
             "cron": "17 * * * *",
             "catch_up": "collapse",
+            "pending": "flow.run.next_prune",
         },
         # FLOW-F30: the questions nobody answered in time.
         {

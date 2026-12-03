@@ -21,6 +21,14 @@ def test_the_list_follows_its_codes_and_the_tables():
     ]
 
 
+def test_the_delivery_zones_follow_their_own_changes():
+    assert live_registry.subscribable["online_order.delivery_zone.list"] == [
+        events.DELIVERY_ZONE_CREATED,
+        events.DELIVERY_ZONE_UPDATED,
+        events.DELIVERY_ZONE_DELETED,
+    ]
+
+
 def test_the_settings_follow_their_own_changes_and_the_week_of_schedules():
     assert live_registry.subscribable["online_order.settings.get"] == [
         events.SETTINGS_UPDATED,

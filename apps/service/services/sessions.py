@@ -18,7 +18,15 @@ from apps.service import events
 from apps.service.models.grants import Grant, Redemption
 from apps.service.queries.catalog import find_service
 from apps.service.queries.grant_checks import redeem_refusal
-from apps.service.queries.grants import SESSION_NOT_FOUND, balance, find_grant, session_rows, lock_grant, session_value
+from apps.service.queries.grants import (
+    SESSION_NOT_FOUND,
+    balance,
+    find_grant,
+    held_sessions,
+    lock_grant,
+    session_rows,
+    session_value,
+)
 from apps.service.queries.reads import SYSTEM
 from apps.service.schemas.fields import NoIn
 from apps.service.schemas.sessions import ExpiredOut, HoldIn, ReturnIn, SessionOut, SessionRefIn, SessionsOut, SettleIn
@@ -99,7 +107,7 @@ def hold_session(ctx: OperationContext, data: HoldIn) -> dict:
     service = find_service(data.service_id, None)
     lock_grant(data.grant_id)
     now = timezone.now()
-    # A hold of this very line whose day passed frees the line first (the hourly task may not have run).
+    # A hold of this very line whose day passed frees the line first (the scheduled expiry may not have run yet).
     Redemption.objects.filter(
         order_line_id=data.order_line_id, status=HELD, hold_until__lte=now
     ).update(
@@ -250,7 +258,8 @@ def settle_sessions(ctx: OperationContext, data: SettleIn) -> dict:
     input=NoIn,
     output=ExpiredOut,
     ai={
-        "description": "Platform task, every hour: the sessions held at the till whose day passed without the sale being "
+        "description": "Platform task, at most once an hour and only once a hold's day has passed "
+        "(service.session.next_expiry): the sessions held at the till whose day passed without the sale being "
         "charged are marked expired (the balance already stopped counting them at the deadline).",
         "risk": "normal",
     },
@@ -259,8 +268,9 @@ def expire_holds(ctx: OperationContext, data: NoIn) -> dict:
     # Locked in id order, as every other step of a session takes them; one notice per session, saying which
     # session of which voucher, and none when nothing lapsed.
     lapsed = list(
-        Redemption.objects.select_for_update()
-        .filter(status=HELD, hold_until__lte=timezone.now())
+        held_sessions()
+        .select_for_update()
+        .filter(hold_until__lte=timezone.now())
         .order_by("id")
         .values_list("id", "grant_id")
     )

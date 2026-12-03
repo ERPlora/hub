@@ -224,7 +224,7 @@ or chosen has not been saved: "Keep editing" keeps it and "Discard changes" clos
 With the window as it opened, Back closes it without asking (BASE-F05).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:a79c91b7f40b -->
+<!-- from WORKBOOK.md sha256:3c01bb817a4b -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -252,7 +252,7 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 | SERVICE-F22 | Pay a line with a voucher | done (with Sales, SALE-F27) |
 | SERVICE-F23 | Release the session if the line or the check goes away | done |
 | SERVICE-F24 | Mark the sessions as spent when charging | done (not granting the vouchers sold on the receipt: see "What is left out") |
-| SERVICE-F25 | The held session nobody charges comes back on its own | done (on reading and with the hourly task) |
+| SERVICE-F25 | The held session nobody charges comes back on its own | done (on reading and with the scheduled task) |
 | SERVICE-F26 | Give the session back when the sale is refunded | done (with Sales, SALE-F32) |
 | SERVICE-F27 | Give the session back when the sale is voided | done (not voiding the vouchers sold in it: see "What is left out") |
 | SERVICE-F28 | Merge two cards: the vouchers move to the one that stays | done |
@@ -823,14 +823,15 @@ the business, it is not charged either.
 Involved: SALE-F01, SALE-F22, SALE-F27, SALE-F28
 
 ### SERVICE-F25 The held session nobody charges comes back on its own
-<!-- from WORKBOOK.md sha256:95f10039a257 -->
-Status: done (on reading and with the hourly task)
+<!-- from WORKBOOK.md sha256:3c35f90557ca -->
+Status: done (on reading and with the scheduled task)
 Actor: system
 Screen: none
 Steps:
 1. A session held in a checkout has one day to be charged (for example, a check parked and forgotten).
-2. After that deadline it stops counting in the voucher's balance at once; the hourly task marks it as
-   **Expired** in **Movements**.
+2. After that deadline it stops counting in the voucher's balance at once; the scheduled task marks it as
+   **Expired** in **Movements** in the first hour after it is due. While no session is held, the task does not
+   run.
 3. If someone goes back to that check, the line is still marked, but charging it is refused
    (SERVICE-F24): the voucher is undone and applied again.
 In: the held sessions not charged and their deadline.
@@ -1144,7 +1145,7 @@ All of them, except the checks, the images proposed and the reads of an assignme
 be followed live.
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:85b6f5a91475 -->
+<!-- from WORKBOOK.md sha256:19b1a67fdffd -->
 
 | What it does | Who may | Flows | Service |
 |---|---|---|---|
@@ -1173,11 +1174,11 @@ be followed live.
 | Holds a session of a voucher for a line of the check (Sales calls it) | spend sessions | F22 | `service.session.hold` |
 | Releases a held session (Sales calls it) | spend sessions | F23 | `service.session.release` |
 | Marks as spent the held sessions of a charged sale (Sales calls it) | spend sessions | F24 | `service.session.settle` |
-| Marks the overdue holds as expired (hourly task) | system | F25 | `service.session.expire` |
+| Marks the overdue holds as expired (scheduled task) | system | F25 | `service.session.expire` |
 | Gives back to the voucher sessions spent in a voided or refunded sale (Sales calls it) | give sessions back | F26, F27 | `service.session.return` |
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:aab59fd4d3eb -->
+<!-- from WORKBOOK.md sha256:0e6f78b6d514 -->
 
 | Notice | When | What it carries | Service |
 |---|---|---|---|
@@ -1194,7 +1195,7 @@ be followed live.
 | Voucher voided | Void | The purchase, the voucher and the customer, without the reason | `service.grant.voided` |
 | Voucher adjusted | Adjust | The purchase and the quantities, without the reason | `service.grant.adjusted` |
 | Session spent | Spend | The purchase, the session and the service | `service.grant.redeemed` |
-| Session held / released / expired | Hold in the checkout, release it, the hourly task | The session and the purchase | `service.session.reserved`, `.released`, `.expired` |
+| Session held / released / expired | Hold in the checkout, release it, the scheduled task | The session and the purchase | `service.session.reserved`, `.released`, `.expired` |
 | Session delivered when charging | Charge the sale | The session, the purchase and the sale | `service.session.settled` |
 | Session given back | Void or refund the sale | The session, the purchase and the document, without the reason | `service.session.returned` |
 | Vouchers reassigned | Merge two cards | The card that stays and the absorbed one | `service.grant.reassigned` |

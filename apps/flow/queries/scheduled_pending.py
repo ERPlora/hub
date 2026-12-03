@@ -4,6 +4,8 @@ Each says the first time its task finds work, read from the rows that task takes
 scheduler (``base.scheduler``) then keeps the task without a next run and the worker leaves the business alone for it.
 """
 
+import datetime as dt
+
 from django.db.models import Min, QuerySet
 from live.context import OperationContext
 from live.operations import operation
@@ -14,6 +16,7 @@ from base.schemas.scheduler import PendingOut
 
 from .flows import scheduled_flows
 from .reads import SYSTEM
+from .runs import HISTORY_DAYS, RESUME_DAYS, failures_keeping_reads, finished_runs
 
 
 def _first(rows: QuerySet, field: str) -> dict:
@@ -63,3 +66,28 @@ def next_resume(ctx: OperationContext, data: DueIn) -> dict:
 )
 def next_expiry(ctx: OperationContext, data: DueIn) -> dict:
     return _first(FlowRun.objects.filter(status=FlowRun.Status.ASKING), "resume_at")
+
+
+def _after(rows: QuerySet, field: str, days: int) -> dt.datetime | None:
+    first = rows.aggregate(at=Min(field))["at"]
+    return None if first is None else first + dt.timedelta(days=days)
+
+
+@operation(
+    "flow.run.next_prune",
+    kind="query",
+    permission=SYSTEM,
+    input=DueIn,
+    output=PendingOut,
+    ai={
+        "description": "System only, for the scheduler: when the history first has something to forget, the oldest "
+        "finished run reaching its 90 days or a failure reaching the 7 days it keeps what its steps read "
+        "(flow.run.prune); none when no run has finished."
+    },
+)
+def next_prune(ctx: OperationContext, data: DueIn) -> dict:
+    times = [
+        _after(finished_runs(), "ended", HISTORY_DAYS),
+        _after(failures_keeping_reads(), "finished_at", RESUME_DAYS),
+    ]
+    return {"at": min((at for at in times if at is not None), default=None)}

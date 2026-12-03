@@ -94,10 +94,17 @@ def test_the_menu_is_its_three_tabs():
     ]
 
 
-def test_the_queue_forgets_its_finished_jobs_once_an_hour():
-    # PRINTING-F20: run by the worker as the platform (cron in UTC), never by a person.
+def test_the_queue_forgets_its_finished_jobs_at_most_once_an_hour_and_only_when_one_is_old_enough():
+    # PRINTING-F20: run by the worker as the platform (cron in UTC), never by a person, at the first hour its read says
+    # a job ended 30 days ago.
     assert config().scheduled_tasks == [
-        {"name": "prune", "operation": "printing.job.prune", "cron": "23 * * * *", "catch_up": "collapse"}
+        {
+            "name": "prune",
+            "operation": "printing.job.prune",
+            "cron": "23 * * * *",
+            "catch_up": "collapse",
+            "pending": "printing.job.next_prune",
+        }
     ]
 
 

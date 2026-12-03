@@ -16,7 +16,8 @@ the business's row again, as every other host does, and it has to name the domai
 ``HubHostRequiredMiddleware``: a host that is no hub (``HostScopeResolver`` with ``live.slugs``: a reserved name
 such as ``hub`` or ``www``, an invalid label, the bare host, an IP) answers 404 on every hub path (the SPA,
 ``/api``, ``/auth``…), before ninja's session auth, so an anonymous API call gets the 404 envelope and not a 401.
-Then the registry decides (``base.registry``): a slug without a row is 404 too; a hub that is
+Then the registry decides (``base.registry``): a slug without a row is 404 too, and a browser gets the same page for
+both, that the business does not exist, with the way to ERPlora (the SaaS's ``/launch``); a hub that is
 gone (cancelled, purged, or a demo past its ``expires_at``) is 410, a page with the way back to ERPlora (the SaaS's
 ``/demo/?state=expired``, or its ``/launch``), save a demo's ``/auth/login``, whose jump is how the SaaS's
 ``/demo/`` learns that it ended; one still being prepared is 503 with ``Retry-After``, a
@@ -107,6 +108,8 @@ from base.tenancy.identity import HubIdentityMismatch
 
 logger = logging.getLogger(__name__)
 
+#: The page of an address that is no business's (404).
+HUB_NOT_FOUND_TEMPLATE = "base/hub_not_found.html"
 #: The page of a hub that is gone (410) and of one being prepared (503); no request, no scripts (strict CSP).
 HUB_GONE_TEMPLATE = "base/hub_gone.html"
 HUB_PREPARING_TEMPLATE = "base/hub_preparing.html"
@@ -211,10 +214,10 @@ class HubHostRequiredMiddleware(MiddlewareMixin):
         try:
             scope = HostScopeResolver().resolve(request)
         except Http404:
-            return _not_found(request)
+            return _no_such_business(request)
         hub = registry.hub_by_slug(scope.key)
         if hub is None or not platform_hub.may_be_served(hub):
-            return _not_found(request)
+            return _no_such_business(request)
         refusal = registry.refusal(hub, ended=not (hub.is_demo and path == DEMO_ENTRY_PATH))
         if refusal is not None:
             return _refuse(request, hub, refusal)
@@ -228,6 +231,12 @@ def _not_found(request: HttpRequest) -> HttpResponse:
         error = NotFound(gettext("Not found"))
         return JsonResponse(error.envelope(), status=error.status)
     raise Http404("This host is no hub's.")
+
+
+def _no_such_business(request: HttpRequest) -> HttpResponse:
+    if wants_envelope(request):
+        return _not_found(request)
+    return HttpResponse(render_to_string(HUB_NOT_FOUND_TEMPLATE, {"back_url": saas_url(LAUNCH_PATH)}), status=404)
 
 
 def _refuse(request: HttpRequest, hub: Hub, refusal: registry.Refusal) -> HttpResponse:
