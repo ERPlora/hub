@@ -4,6 +4,56 @@ No path parameters: ids travel in the input (query string on GET, body on POST),
 the operation's input.
 """
 
-from ninja import Router
+from live.ninja import bind, run_operation
+from ninja import Query, Router
+
+from apps.email_inbox import queries, services
+from apps.email_inbox.schemas.accounts import (
+    EmailAccountAccessIn,
+    EmailAccountConnectIn,
+    EmailAccountDiscoverIn,
+    EmailAccountListIn,
+    EmailAccountRefIn,
+    EmailAccountUpdateIn,
+    EmailAgentListIn,
+)
 
 router = Router(tags=["email_inbox"])
+
+
+# Accounts
+
+
+@bind(router, "email_inbox.account.list", "/email_inbox/accounts")
+async def account_list(request, params: Query[EmailAccountListIn]):
+    return await run_operation(request, queries.accounts.list_accounts, params)
+
+
+@bind(router, "email_inbox.account.discover", "/email_inbox/accounts/discover")
+async def account_discover(request, data: EmailAccountDiscoverIn):
+    return await run_operation(request, services.accounts.discover, data)
+
+
+@bind(router, "email_inbox.account.connect", "/email_inbox/accounts/connect")
+async def account_connect(request, data: EmailAccountConnectIn):
+    return await run_operation(request, services.accounts.connect, data)
+
+
+@bind(router, "email_inbox.account.update", "/email_inbox/accounts/update")
+async def account_update(request, data: EmailAccountUpdateIn):
+    return await run_operation(request, services.accounts.update, data)
+
+
+@bind(router, "email_inbox.account.set_access", "/email_inbox/accounts/access")
+async def account_access(request, data: EmailAccountAccessIn):
+    return await run_operation(request, services.accounts.set_access, data)
+
+
+@bind(router, "email_inbox.account.disconnect", "/email_inbox/accounts/disconnect")
+async def account_disconnect(request, data: EmailAccountRefIn):
+    return await run_operation(request, services.accounts.disconnect, data)
+
+
+@bind(router, "email_inbox.agent.list", "/email_inbox/agents")
+async def agent_list(request, params: Query[EmailAgentListIn]):
+    return await run_operation(request, queries.accounts.list_agents, params)

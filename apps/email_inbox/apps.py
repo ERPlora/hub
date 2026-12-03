@@ -5,8 +5,10 @@ and sends through the account's own server.
 """
 
 from django.utils.translation import gettext_lazy as _
-from django.utils.translation import pgettext_lazy
-from live.meta import Category, LiveAppConfig, Nav
+from django.utils.translation import ngettext_lazy, pgettext_lazy
+from live.meta import BellCounter, Category, LiveAppConfig, Nav
+
+from apps.email_inbox.events import ACCOUNT_CONNECTED, ACCOUNT_DISCONNECTED, ACCOUNT_SYNCED, ACCOUNT_UPDATED
 
 
 class EmailInboxConfig(LiveAppConfig):
@@ -57,4 +59,25 @@ class EmailInboxConfig(LiveAppConfig):
             "/email_inbox/settings",
             permission="email_inbox.configure",
         ),
+    ]
+    # The bell counts the accounts whose server no longer takes their password: nothing arrives nor leaves from them
+    # until it is corrected in Settings.
+    bell = [
+        BellCounter(
+            key="password_rejected",
+            operation="email_inbox.account.count_rejected",
+            route="/email_inbox/settings",
+            label=_("Email accounts whose password was refused"),
+            icon="ion:key-outline",
+            permission="email_inbox.configure",
+            refresh_on=[ACCOUNT_SYNCED, ACCOUNT_UPDATED, ACCOUNT_CONNECTED, ACCOUNT_DISCONNECTED],
+            severity="danger",
+            title=ngettext_lazy(
+                "%(count)d email account no longer takes its password",
+                "%(count)d email accounts no longer take their password",
+                "count",
+            ),
+            body=_("Until it is corrected, its email does not arrive and nothing is sent from it."),
+            action_label=_("Go to Settings"),
+        )
     ]
