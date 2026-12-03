@@ -5,7 +5,7 @@ from pathlib import Path
 from django.apps import apps
 from django.utils import translation
 
-from apps.online_order import pickup, queries, services
+from apps.online_order import pickup, queries, schemas, services
 from apps.online_order.models import DeliveryPostalCode, DeliveryZone, Order, OrderLine, Settings, TableCode
 from apps.online_order.queries import delivery_zones as zone_reads
 from apps.online_order.services import delivery_zones
@@ -32,6 +32,7 @@ def visible_texts() -> set[str]:
         queries.DELETED_CUSTOMER,
         delivery_zones.POSTAL_CODE_TAKEN,
         zone_reads.ZONE_NOT_FOUND,
+        schemas.POSTAL_CODES_TITLE,
     ]
     with translation.override("en"):
         return {str(text) for text in lazies}
@@ -65,3 +66,4 @@ def test_spanish_texts():
         taken = delivery_zones.POSTAL_CODE_TAKEN % {"postal_code": "28001", "zone": "Centro"}
         assert taken == "El código postal 28001 ya está en la zona Centro."
         assert str(zone_reads.ZONE_NOT_FOUND) == "Esta zona de reparto no existe."
+        assert translation.gettext(schemas.POSTAL_CODES_TITLE) == "Códigos postales"

@@ -8,6 +8,7 @@ from datetime import datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
+from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 from pydantic import AfterValidator, BeforeValidator, ConfigDict, StringConstraints, model_validator
 
@@ -388,8 +389,10 @@ PostalCodes = Annotated[
 ZoneName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
 Amount = Annotated[int, Field(ge=0, le=MAX_AMOUNT, json_schema_extra=MONEY)]
 POSTAL_CODES = "The postal codes it delivers to, as the customer writes them; each one in one zone at most."
-MINIMUM = "What the dishes must add up to, without the delivery charge; 0, no minimum."
-FEE = "What delivering costs; 0, free."
+MINIMUM = "What the dishes must add up to, in cents, without the delivery charge; 0, no minimum."
+FEE = "What delivering costs, in cents; 0, free."
+#: The name a card gives the zone's postal codes, which no model field names.
+POSTAL_CODES_TITLE = gettext_noop("Postal codes")
 
 
 class DeliveryZoneListIn(Schema):
@@ -403,7 +406,7 @@ class DeliveryZoneIn(Schema):
     model_config = ConfigDict(extra="forbid")
 
     name: ZoneName = Field(description="The zone's name, e.g. Centre.")
-    postal_codes: PostalCodes = Field(description=POSTAL_CODES)
+    postal_codes: PostalCodes = Field(title=POSTAL_CODES_TITLE, description=POSTAL_CODES)
     min_order: Amount = Field(0, description=MINIMUM)
     delivery_fee: Amount = Field(0, description=FEE)
 
@@ -421,6 +424,7 @@ class DeliveryZonePatchIn(DeliveryZoneRefIn):
     name: ZoneName | None = Field(None, description="The new name.")
     postal_codes: PostalCodes | None = Field(
         None,
+        title=POSTAL_CODES_TITLE,
         description="Every postal code of the zone, which replace the ones it has: to add one, send it with the ones "
         "it already has.",
     )
