@@ -3,19 +3,22 @@
 // same layout as the server's `templates/invoice/invoice.html` (the Printing app's and a PDF's). The issuer
 // and the document block on top (the title by kind — invoice, simplified invoice, rectifying invoice —,
 // «Copy» on a reprint, number, date and, when it differs, the operation date; the due date and how it is paid, the ones it
-// says), «Bill to» (a ticket without
-// recipient has none), the lines with their price without VAT, their discount apart and their rate, the breakdown with its bases, the totals and the
-// note of what it rectifies — in the page's language. Every figure is the server's. With its VeriFactu record
+// says), «Bill to» (a ticket without recipient has none) with whom it is addressed to, the free blocks above the lines,
+// the lines (PaperLines), the breakdown with its bases, the totals, the free blocks under them and the note of what it
+// rectifies — in the page's language. Every figure is the server's. With its VeriFactu record
 // (VERIFACTU-F19), the record's QR on top, as on the server's paper, with the AEAT's own Spanish words («QR
 // tributario:», «VERI*FACTU»; Orden HAC/1177/2024, art. 21).
 import { PaperQrImage } from '@erplora/ui/components';
 import { computed } from 'vue';
 
 import { useLocale, useT } from '../composables/useT';
-import { formatDate, formatMoney, formatPercent, formatQuantity, formatUnitPrice, moneyOf } from '../lib/format';
+import { formatDate, formatMoney, moneyOf } from '../lib/format';
 import { documentNote, taxRows } from '../lib/invoice';
+import { splitBlocks } from '../lib/sheet';
 import { withholdingOf } from '../lib/withholding';
 import type { InvoiceOut } from '../operations/invoices';
+import DocumentBlocks from './DocumentBlocks.vue';
+import PaperLines from './PaperLines.vue';
 
 const props = withDefaults(
   defineProps<{
@@ -43,20 +46,7 @@ const operationDate = computed(() =>
     : '',
 );
 const billTo = computed(() => !!(props.invoice.customer_name || props.invoice.customer_tax_id));
-// RD 1619/2012 art. 6.1.f: the unit price WITHOUT VAT and, when a line has one, the discount apart; the
-// amount is the line's base.
-const discounted = computed(() => props.invoice.lines.some((line) => line.discount_amount));
-const lines = computed(() =>
-  props.invoice.lines.map((line) => ({
-    id: line.id,
-    description: line.description,
-    quantity: formatQuantity(line.quantity, locale.value),
-    price: formatUnitPrice(line.unit_price, locale.value, moneyOf(props.invoice)),
-    discount: line.discount_amount ? money(line.discount_amount) : '',
-    rate: formatPercent(line.tax_rate, locale.value),
-    amount: money(line.base_amount),
-  })),
-);
+const blocks = computed(() => splitBlocks(props.invoice.blocks));
 const taxes = computed(() => taxRows(props.invoice.tax_breakdown, t, locale.value));
 const withholding = computed(() => withholdingOf(props.invoice, t, locale.value));
 const note = computed(() => documentNote(props.invoice, t));
@@ -165,6 +155,12 @@ const note = computed(() => documentNote(props.invoice, t));
         {{ invoice.customer_name }}
       </div>
       <div class="invoice-paper__meta">
+        <div
+          v-if="invoice.customer_contact"
+          data-testid="invoice-paper-contact"
+        >
+          {{ $t('invoice.document.attention') }}: {{ invoice.customer_contact }}
+        </div>
         <div v-if="invoice.customer_address">
           {{ invoice.customer_address }}
         </div>
@@ -176,70 +172,14 @@ const note = computed(() => documentNote(props.invoice, t));
         </div>
       </div>
     </div>
-    <table class="invoice-paper__lines">
-      <thead>
-        <tr>
-          <th class="invoice-paper__desc">
-            {{ $t('invoice.paper.description') }}
-          </th>
-          <th class="invoice-paper__num">
-            {{ $t('invoice.paper.qty') }}
-          </th>
-          <th class="invoice-paper__num">
-            {{ $t('invoice.paper.price') }}
-          </th>
-          <th
-            v-if="discounted"
-            class="invoice-paper__num"
-          >
-            {{ $t('invoice.paper.discount') }}
-          </th>
-          <th class="invoice-paper__num">
-            {{ $t('invoice.paper.tax') }}
-          </th>
-          <th class="invoice-paper__num">
-            {{ $t('invoice.paper.amount') }}
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr
-          v-for="line in lines"
-          :key="line.id"
-          data-testid="invoice-paper-line"
-        >
-          <td class="invoice-paper__desc">
-            {{ line.description }}
-          </td>
-          <td class="invoice-paper__num">
-            {{ line.quantity }}
-          </td>
-          <td class="invoice-paper__num">
-            {{ line.price }}
-          </td>
-          <td
-            v-if="discounted"
-            class="invoice-paper__num"
-          >
-            {{ line.discount }}
-          </td>
-          <td class="invoice-paper__num">
-            {{ line.rate }}
-          </td>
-          <td class="invoice-paper__num">
-            {{ line.amount }}
-          </td>
-        </tr>
-        <tr v-if="!lines.length">
-          <td
-            :colspan="discounted ? 6 : 5"
-            class="invoice-paper__empty"
-          >
-            {{ $t('invoice.paper.noLines') }}
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <DocumentBlocks
+      testid="invoice-paper-blocks-before"
+      :blocks="blocks.before"
+    />
+    <PaperLines
+      :lines="invoice.lines"
+      :money="moneyOf(invoice)"
+    />
     <div class="invoice-paper__summary">
       <table data-testid="invoice-paper-taxes">
         <tr>
@@ -288,6 +228,10 @@ const note = computed(() => documentNote(props.invoice, t));
         </template>
       </table>
     </div>
+    <DocumentBlocks
+      testid="invoice-paper-blocks-after"
+      :blocks="blocks.after"
+    />
     <div
       v-if="note"
       class="invoice-paper__legal"
@@ -392,37 +336,9 @@ const note = computed(() => documentNote(props.invoice, t));
   font-weight: 700;
   font-size: 13px;
 }
-.invoice-paper__lines {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 2mm;
-}
-.invoice-paper__lines thead th {
-  font-size: 9px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #6b6b6b;
-  text-align: left;
-  padding: 2mm;
-  border-bottom: 1.5px solid #1c1b18;
-}
-.invoice-paper__lines tbody td {
-  padding: 2mm;
-  border-bottom: 1px solid #d9d6cf;
-  vertical-align: top;
-}
-.invoice-paper__lines th.invoice-paper__num,
 .invoice-paper__num {
   text-align: right;
   white-space: nowrap;
-}
-.invoice-paper__desc {
-  width: 42%;
-}
-.invoice-paper__empty {
-  text-align: center;
-  color: #6b6b6b;
-  padding: 6mm;
 }
 .invoice-paper__summary {
   display: flex;
@@ -467,10 +383,6 @@ const note = computed(() => documentNote(props.invoice, t));
     background: transparent;
     border: 1px solid #d9d6cf;
   }
-  .invoice-paper__lines thead {
-    display: table-header-group;
-  }
-  .invoice-paper__lines tbody tr,
   .invoice-paper__summary,
   .invoice-paper__legal,
   .invoice-paper__bill-to {

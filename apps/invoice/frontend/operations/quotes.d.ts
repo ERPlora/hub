@@ -1,6 +1,6 @@
 // Types of apps/invoice/schemas/quotes.py and quote_numbering.py for the SDK; what they follow, in ./fields.d.ts.
 import type { Page } from '../../../../frontend/sdk-types';
-import type { DocumentLinkOut, PageIn, SortDir } from './fields';
+import type { DocumentBlockIn, DocumentBlockOut, DocumentLinkOut, LineKind, PageIn, SortDir } from './fields';
 import type { ManualLineIn, ManualTermsIn } from './invoices';
 
 export type QuoteStatus = 'pending' | 'accepted' | 'rejected' | 'invoiced';
@@ -21,6 +21,9 @@ export interface QuoteCreateIn {
   /** `YYYY-MM-DD`; none is 30 days after its date. */
   valid_until?: string;
   notes?: string;
+  /** «Attention of»: the person it is addressed to; empty, none. */
+  customer_contact?: string;
+  blocks?: DocumentBlockIn[];
   lines: ManualLineIn[];
 }
 
@@ -40,6 +43,7 @@ export interface QuoteListIn extends PageIn {
 
 export interface QuoteLineOut {
   position: number;
+  kind: LineKind;
   description: string;
   quantity: string;
   /** Unit price WITHOUT tax, in cents with two decimals («4000.00»). */
@@ -48,6 +52,8 @@ export interface QuoteLineOut {
   base_amount: number;
   tax_amount: number;
   total_amount: number;
+  /** A section's: the sum of its items' bases, in cents; `null` on an item or a note. */
+  subtotal: number | null;
 }
 
 export interface QuoteRowOut {
@@ -69,6 +75,8 @@ export interface QuoteRowOut {
 
 export interface QuoteOut extends QuoteRowOut {
   notes: string;
+  customer_contact: string;
+  blocks: DocumentBlockOut[];
   lines: QuoteLineOut[];
   decided_at: string | null;
   decided_by: string;
@@ -82,6 +90,8 @@ export interface QuoteOut extends QuoteRowOut {
 export interface QuoteConvertIn extends QuoteRefIn, ManualTermsIn {
   /** Empty: the invoice goes to no card; left out, to the quote's. */
   customer_id?: string;
+  /** The indexes in the quote's `blocks` of the free blocks the invoice takes; left out, all of them. */
+  blocks?: number[];
 }
 
 export interface QuoteNumberingIn {

@@ -1442,3 +1442,60 @@ msgstr "Solo se convierte en factura un presupuesto aceptado. No se ha emitido n
 #: services/emails.py
 msgid "Enter the email to send the quote to."
 msgstr "Escribe el correo al que enviar el presupuesto."
+
+#: line_kinds.py
+msgctxt "document row"
+msgid "Item"
+msgstr "Partida"
+
+#: line_kinds.py
+msgctxt "document row"
+msgid "Section"
+msgstr "Sección"
+
+#: line_kinds.py
+msgctxt "document row"
+msgid "Note"
+msgstr "Nota"
+
+#: line_kinds.py
+msgctxt "document row"
+msgid "kind"
+msgstr "clase"
+
+#: models.py models_quote.py
+msgid "attention of"
+msgstr "a la atención de"
+
+#: models.py models_quote.py
+msgid "blocks"
+msgstr "bloques"
+
+#: schemas/blocks.py
+msgid "Add at least one item."
+msgstr "Añade al menos una partida."
+
+#: schemas/blocks.py
+msgid "The lines go in one place only: send at most one block of kind lines."
+msgstr "Las líneas van en un solo sitio: envía como mucho un bloque de clase lines."
+
+#: schemas/blocks.py
+msgid "Write the text of the block."
+msgstr "Escribe el texto del bloque."
+
+#: schemas/blocks.py
+msgid "An item needs its quantity, its price and its tax."
+msgstr "Una partida necesita su cantidad, su precio y su impuesto."
+
+#: services/quote_conversion.py
+#, python-format
+msgid "The quote has no free block %(index)s."
+msgstr "El presupuesto no tiene el bloque libre %(index)s."
+
+#: templates/invoice/invoice.html
+msgid "Attention of"
+msgstr "A la atención de"
+
+#: templates/invoice/invoice.html
+msgid "Subtotal"
+msgstr "Subtotal"

@@ -156,11 +156,6 @@
       "count": 1
     }
   },
-  "apps/invoice/frontend/components/InvoicePaper.vue": {
-    "vue/max-lines-per-block": {
-      "count": 1
-    }
-  },
   "apps/invoice/frontend/composables/useLiveWindows.ts": {
     "max-lines-per-function": {
       "count": 1

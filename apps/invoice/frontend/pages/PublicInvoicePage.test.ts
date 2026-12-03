@@ -31,10 +31,10 @@ const INVOICE = {
   series_id: 's1', sequence: 1, operation_date: '2026-11-19', issuer_name: 'Peluquería Ana',
   issuer_tax_id: 'B12345674', issuer_vat_number: 'B12345674', issuer_address: 'Calle Mayor 1', issuer_country: 'ES',
   customer_id: null, customer_address: 'Calle Sol 1', customer_country: '', customer_id_type: '',
-  description: '', notes: '', tax_breakdown: [{ tax: 'vat', regime: '01', qualification: 'subject', exempt_reason: '', rate: '21.00', surcharge_rate: '0.00', base: 1000, quota: 210, surcharge_quota: 0 }],
+  description: '', notes: '', customer_contact: '', blocks: [], tax_breakdown: [{ tax: 'vat', regime: '01', qualification: 'subject', exempt_reason: '', rate: '21.00', surcharge_rate: '0.00', base: 1000, quota: 210, surcharge_quota: 0 }],
   rectification_kind: '', sale_id: 'sale1', sale_number: '20261119-0001', refund_id: null, rectifies: null,
   substitutes: null, substituted_by: null, rectifications: [], quote: null, remaining: 1210, paid_at: null, created_by: 'ticket code',
-  lines: [{ id: 'l1', position: 1, description: 'Haircut', quantity: '1.000', unit_price: '1000.00', discount_amount: 0, tax_rate: '21.00', surcharge_rate: '0.00', tax_category_key: '', base_amount: 1000, tax_amount: 210, total_amount: 1210, product_id: null }],
+  lines: [{ id: 'l1', position: 1, kind: 'item', description: 'Haircut', quantity: '1.000', unit_price: '1000.00', discount_amount: 0, tax_rate: '21.00', surcharge_rate: '0.00', tax_category_key: '', base_amount: 1000, tax_amount: 210, total_amount: 1210, product_id: null, subtotal: null }],
 } as InvoiceOut;
 const RECORD = { qr_svg: 'data:image/svg+xml;base64,PHN2Zy8+', qr_url: 'https://prewww2.aeat.es/ValidarQR' };
 const ISSUED = { issued: true, already: false, invoice: INVOICE, record: RECORD };

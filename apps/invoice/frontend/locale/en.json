@@ -151,7 +151,8 @@
         "tax": "Tax",
         "total": "Total",
         "none": "No detail lines.",
-        "discount": "Disc."
+        "discount": "Disc.",
+        "subtotal": "Subtotal"
       },
       "totals": {
         "base": "Base",
@@ -272,7 +273,9 @@
       "line": {
         "description": "Description",
         "qty": "Qty",
-        "price": "Price"
+        "price": "Price",
+        "section": "Section",
+        "note": "Note"
       },
       "addLine": "+ Line",
       "removeLine": "Remove line",
@@ -468,8 +471,13 @@
         "title": "Convert {number} into an invoice",
         "note": "The invoice carries the quote’s lines, amounts and notes.",
         "failed": "The invoice could not be issued",
-        "cardFailed": "The customer’s card could not be read: type their details."
+        "cardFailed": "The customer’s card could not be read: type their details.",
+        "blocks": "Blocks that go to the invoice"
       }
+    },
+    "document": {
+      "attention": "Attention of",
+      "annex": "Annex"
     }
   }
 }

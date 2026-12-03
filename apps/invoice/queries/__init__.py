@@ -30,5 +30,6 @@ from . import (
     overdue as overdue,
     ownership as ownership,
     platform_reading as platform_reading,
+    printed_rows as printed_rows,
     rows as rows,
 )

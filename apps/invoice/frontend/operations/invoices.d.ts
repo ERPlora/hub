@@ -4,7 +4,19 @@ import type { InvoiceDatesIn, InvoiceDueOut, InvoiceStatusFilter } from '../invo
 import type { WithholdingIn, WithholdingOut } from '../invoice-withholding';
 import type { DocumentIssuerOut } from '../document-issuer';
 import type { PaymentDetailsIn, PaymentDetailsOut } from '../invoice-payment';
-import type { DocumentLinkOut, InvoiceRefIn, InvoiceSource, InvoiceStatus, InvoiceType, PageIn, RecipientIn, SortDir } from './fields';
+import type {
+  DocumentBlockIn,
+  DocumentBlockOut,
+  DocumentLinkOut,
+  InvoiceRefIn,
+  InvoiceSource,
+  InvoiceStatus,
+  InvoiceType,
+  LineKind,
+  PageIn,
+  RecipientIn,
+  SortDir,
+} from './fields';
 
 export interface InvoiceListIn extends PageIn {
   search?: string;
@@ -36,6 +48,7 @@ export interface BreakdownOut {
 export interface InvoiceLineOut {
   id: string;
   position: number;
+  kind: LineKind;
   description: string;
   quantity: string;
   /** Unit price WITHOUT VAT and before any discount, in cents with two decimals («1000.00»). */
@@ -49,6 +62,8 @@ export interface InvoiceLineOut {
   tax_amount: number;
   total_amount: number;
   product_id: string | null;
+  /** A section's: the sum of its items' bases, in cents; `null` on an item or a note. */
+  subtotal: number | null;
 }
 
 export interface InvoiceLinkOut {
@@ -96,6 +111,9 @@ export interface InvoiceOut extends InvoiceRowOut, DocumentIssuerOut, Withholdin
   customer_id_type: string;
   description: string;
   notes: string;
+  /** «Attention of»: the person it is addressed to; empty, none. */
+  customer_contact: string;
+  blocks: DocumentBlockOut[];
   tax_breakdown: BreakdownOut[];
   rectification_kind: string;
   sale_id: string | null;
@@ -152,12 +170,15 @@ export interface BySourceOut {
   invoice: InvoiceOut | null;
 }
 
+/** A section or a note carries only its description; an item, its quantity, price and rate too. */
 export interface ManualLineIn {
+  /** None is an item. */
+  kind?: LineKind;
   description: string;
   /** Up to three decimals («2», «0.5»). */
-  quantity: string | number;
+  quantity?: string | number;
   /** Cents, VAT not included. */
-  unit_price: number;
+  unit_price?: number;
   tax_category_key?: string;
   /** VAT % («21»), when the line has no tax category. */
   tax_rate?: string | number;
@@ -172,6 +193,8 @@ export interface ManualTermsIn extends RecipientIn, InvoiceDatesIn, WithholdingI
 
 export interface InvoiceCreateIn extends ManualTermsIn {
   notes?: string;
+  customer_contact?: string;
+  blocks?: DocumentBlockIn[];
   lines: ManualLineIn[];
 }
 

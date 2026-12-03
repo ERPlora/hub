@@ -13,10 +13,12 @@ from live.context import OperationContext
 from live.operations import operation
 
 from apps.invoice.document_issuer import issuer_vat_number
+from apps.invoice.line_kinds import LineKind
 from apps.invoice.models import Issuer
 from apps.invoice.models_quote import Quote
 from apps.invoice.queries.documents import _money, _tax_label, percent, short_date
 from apps.invoice.queries.pdf import CONTENT_TYPE, file_name, pdf_of
+from apps.invoice.queries.printed_rows import printed_blocks, printed_rows
 from apps.invoice.queries.quotes import find_quote
 from apps.invoice.schemas.pdf import QuotePdfOut
 from apps.invoice.schemas.quotes import QuoteRefIn
@@ -40,7 +42,7 @@ def _issuer(ctx: OperationContext) -> dict:
 def _taxes(quote: Quote, language: str) -> list[dict]:
     """The tax of each rate, as the lines closed it, in the order the rates first appear."""
     by_rate: dict = {}
-    for line in quote.lines.all():
+    for line in quote.lines.filter(kind=LineKind.ITEM):
         base, tax = by_rate.get(line.tax_rate, (0, 0))
         by_rate[line.tax_rate] = (base + line.base_amount, tax + line.tax_amount)
     kind = business_tax_kind()
@@ -63,6 +65,16 @@ def issuer_name(ctx: OperationContext) -> str:
     return _issuer(ctx)["name"]
 
 
+def _item(language: str, money, line) -> dict:
+    return {
+        "description": line.description,
+        "quantity": format_decimal(line.quantity.normalize(), locale=language),
+        "unit_price": money(line.unit_price),
+        "tax_rate": percent(line.tax_rate, language),
+        "amount": money(line.base_amount),
+    }
+
+
 def render_quote(ctx: OperationContext, quote: Quote) -> str:
     """The A4 page of ``quote`` in the active language."""
     language = translation.get_language() or "en"
@@ -71,22 +83,15 @@ def render_quote(ctx: OperationContext, quote: Quote) -> str:
         "number": quote.number,
         "kind": "",
         "issuer": _issuer(ctx),
-        "party": {"label": gettext(CUSTOMER), "name": quote.customer_name},
+        "party": {"label": gettext(CUSTOMER), "name": quote.customer_name, "contact": quote.customer_contact},
         "facts": quote_facts(quote),
         "language": language,
         "title": gettext(DOC_QUOTE),
         "duplicate": False,
         "discounted": False,
-        "lines": [
-            {
-                "description": line.description,
-                "quantity": format_decimal(line.quantity.normalize(), locale=language),
-                "unit_price": money(line.unit_price),
-                "tax_rate": percent(line.tax_rate, language),
-                "amount": money(line.base_amount),
-            }
-            for line in quote.lines.all()
-        ],
+        "columns": 5,
+        "lines": printed_rows(quote.lines.all(), partial(_item, language, money), money),
+        **printed_blocks(quote.blocks),
         "taxes": _taxes(quote, language),
         "base": money(quote.base_amount),
         "total": money(quote.total_amount),

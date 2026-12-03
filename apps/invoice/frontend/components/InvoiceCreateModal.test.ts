@@ -26,7 +26,7 @@ describe('InvoiceCreateModal', () => {
     expect(s.inDoc('invoice-create')?.getAttribute('aria-label')).toBe('New manual invoice');
     expect(s.find('series-select-stub').exists()).toBe(true);
     await s.territory('vat', '21.00');
-    expect(s.editor().props('modelValue')).toEqual([{ uid: 1, description: '', quantity: '1', price: '', taxRate: '21' }]);
+    expect(s.editor().props('modelValue')).toEqual([{ uid: 1, kind: 'item', description: '', quantity: '1', price: '', taxRate: '21' }]);
     expect(s.editor().props('tax')).toBe('vat');
     expect((s.inDoc('invoice-create-notes') as unknown as { label: string }).label).toBe('Notes');
     expect(s.submit().textContent?.trim()).toBe('Issue invoice');
@@ -170,8 +170,8 @@ describe('InvoiceCreateModal', () => {
       const s = await setup();
       await s.choose('TICKET', 'F2');
       s.editor().vm.$emit('update:modelValue', [
-        { uid: 1, description: 'Course', quantity: '1', price: '10', taxRate: 'x' },
-        { uid: 2, description: 'Dye kit', quantity: '1', price: '5', taxRate: 'x' },
+        { uid: 1, kind: 'item', description: 'Course', quantity: '1', price: '10', taxRate: 'x' },
+        { uid: 2, kind: 'item', description: 'Dye kit', quantity: '1', price: '5', taxRate: 'x' },
       ]);
       await s.wrapper.vm.$nextTick();
       s.answer(422, {
@@ -248,7 +248,7 @@ describe('InvoiceCreateModal', () => {
     await s.line('Course', '10', { taxRate: '3' });
     await s.wrapper.setProps({ open: false });
     await s.wrapper.setProps({ open: true });
-    expect(s.editor().props('modelValue')).toEqual([{ uid: 1, description: '', quantity: '1', price: '', taxRate: '7' }]);
+    expect(s.editor().props('modelValue')).toEqual([{ uid: 1, kind: 'item', description: '', quantity: '1', price: '', taxRate: '7' }]);
   });
 
   it('a territory without a rule of its own tax starts with no rate, and «Issue invoice» waits for one', async () => {
