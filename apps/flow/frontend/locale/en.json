@@ -240,7 +240,6 @@
       }
     },
     "editor": {
-      "back": "Back",
       "name": "Name of the automation",
       "test": "Try it",
       "run": "Run now",
