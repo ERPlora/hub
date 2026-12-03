@@ -1442,3 +1442,74 @@ msgstr "Solo se convierte en factura un presupuesto aceptado. No se ha emitido n
 #: services/emails.py
 msgid "Enter the email to send the quote to."
 msgstr "Escribe el correo al que enviar el presupuesto."
+
+#: document_layout.py
+msgctxt "document row"
+msgid "Item"
+msgstr "Partida"
+
+#: document_layout.py
+msgctxt "document row"
+msgid "Section"
+msgstr "Sección"
+
+#: document_layout.py
+msgctxt "document row"
+msgid "Note"
+msgstr "Nota"
+
+#: document_layout.py
+msgctxt "document block"
+msgid "Text with a title"
+msgstr "Texto con título"
+
+#: document_layout.py
+msgctxt "document block"
+msgid "Annex"
+msgstr "Anexo"
+
+#: document_layout.py
+msgctxt "document block"
+msgid "Lines and totals"
+msgstr "Partidas y totales"
+
+#: models_layout.py
+msgctxt "document row"
+msgid "kind"
+msgstr "tipo de fila"
+
+#: models_layout.py
+msgid "blocks"
+msgstr "bloques"
+
+#: models_layout.py
+msgid "for the attention of"
+msgstr "a la atención de"
+
+#: schemas/document_layout.py
+msgid "Write the section's title."
+msgstr "Escribe el título de la sección."
+
+#: schemas/document_layout.py
+msgid "Write the note's text."
+msgstr "Escribe el texto de la nota."
+
+#: schemas/document_layout.py
+msgid "A section or a note carries only its text."
+msgstr "Una sección o una nota lleva solo su texto."
+
+#: schemas/document_layout.py
+msgid "Add at least one item."
+msgstr "Añade al menos una partida."
+
+#: schemas/document_layout.py
+msgid "Write the block's text."
+msgstr "Escribe el texto del bloque."
+
+#: schemas/document_layout.py
+msgid "The lines and totals go in one place only."
+msgstr "Las partidas y los totales van en un solo sitio."
+
+#: services/quote_conversion.py
+msgid "The quote has no block %(position)s. Nothing was issued."
+msgstr "El presupuesto no tiene el bloque %(position)s. No se ha emitido nada."

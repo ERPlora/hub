@@ -8,6 +8,7 @@ from live.context import OperationContext
 from live.errors import NotFound
 from live.operations import operation
 
+from apps.invoice.document_layout import numbered, with_subtotals
 from apps.invoice.models_quote import Quote
 from apps.invoice.queries.rows import _page
 from apps.invoice.schemas.quotes import QuoteListIn, QuoteOut, QuotePage, QuoteRefIn
@@ -46,12 +47,14 @@ def quote_row(quote: Quote) -> dict:
 
 def quote_detail(quote: Quote) -> dict:
     lines = quote.lines.order_by("position", "id").values(
-        "position", "description", "quantity", "unit_price", "tax_rate", "base_amount", "tax_amount", "total_amount"
+        "position", "kind", "description", "quantity", "unit_price", "tax_rate", "base_amount", "tax_amount", "total_amount"
     )
     return {
         **quote_row(quote),
         "notes": quote.notes,
-        "lines": list(lines),
+        "attention": quote.attention,
+        "blocks": numbered(quote.blocks),
+        "lines": with_subtotals(list(lines)),
         "decided_at": quote.decided_at,
         "decided_by": quote.decided_by,
         "created_at": quote.created_at,
@@ -125,8 +128,9 @@ def list_quotes(ctx: OperationContext, params: QuoteListIn) -> dict:
                 "¿qué lleva el presupuesto PRE-2026-000002?",
             ),
         },
-        "description": "Get one quote by its number (or its id): customer, date, validity, its lines with their "
-        "amounts, base, tax, total, notes, status (and whether it expired) and who made it.",
+        "description": "Get one quote by its number (or its id): customer and who it is for the attention of, date, "
+        "validity, its lines with their amounts (items, and sections with their subtotal and notes among them), its "
+        "free blocks by position, base, tax, total, notes, status (and whether it expired) and who made it.",
     },
 )
 def get_quote(ctx: OperationContext, params: QuoteRefIn) -> dict:

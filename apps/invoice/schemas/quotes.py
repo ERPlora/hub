@@ -8,9 +8,20 @@ from uuid import UUID
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import gettext_noop
 from ninja import Field, Schema
-from pydantic import BeforeValidator, model_validator
+from pydantic import AfterValidator, BeforeValidator, model_validator
 
 from apps.invoice.models_quote import NAME_MAX_LENGTH, NUMBER_MAX_LENGTH, Quote
+from apps.invoice.schemas.document_layout import (
+    BLOCKS,
+    BLOCKS_MAX,
+    ATTENTION,
+    Blocks,
+    AttentionText,
+    DocumentLayoutOut,
+    RowKindCode,
+    RowKindIn,
+    with_an_item,
+)
 from apps.invoice.schemas.fields import (
     A_CUSTOMER,
     CUSTOMER_ID,
@@ -39,19 +50,30 @@ Status = Literal[*Quote.Status.values]
 StatusFilter = Literal[*Quote.Status.values, "expired"]
 
 
-class QuoteLineIn(Schema):
-    description: _text(255, min_length=1) = Field(description="What is quoted.", json_schema_extra=IN_OWN_WORDS)
-    quantity: Decimal = Field(gt=0, max_digits=15, decimal_places=3, description="Quantity, up to three decimals.")
-    unit_price: int = Field(
-        ge=0, le=MAX_AMOUNT, description="Unit price WITHOUT tax, in cents.", json_schema_extra={"money": True}
+class QuoteLineIn(RowKindIn):
+    ITEM_NEEDS = FIGURES = ("quantity", "unit_price", "tax_rate")
+
+    description: _text(255) = Field(
+        description="What is quoted; a section's title or a note's text.", json_schema_extra=IN_OWN_WORDS
     )
-    tax_rate: Decimal = Field(
+    quantity: Decimal | None = Field(
+        None, gt=0, max_digits=15, decimal_places=3, description="Quantity of an item, up to three decimals."
+    )
+    unit_price: int | None = Field(
+        None, ge=0, le=MAX_AMOUNT, description="Unit price of an item WITHOUT tax, in cents.", json_schema_extra={"money": True}
+    )
+    tax_rate: Decimal | None = Field(
+        None,
         ge=0,
         le=100,
         max_digits=5,
         decimal_places=2,
-        description="Tax % of the line, of the business's territory (VAT, IGIC or IPSI), such as 21, 10 or 4.",
+        description="Tax % of an item, of the business's territory (VAT, IGIC or IPSI), such as 21, 10 or 4.",
     )
+
+
+QuoteLines = Annotated[list[QuoteLineIn], AfterValidator(with_an_item)]
+LINES = "The lines in their order, 1 to 100: items, with sections and notes among them; at least one item."
 
 
 class QuoteRefIn(Schema):
@@ -93,10 +115,10 @@ class QuoteCreateIn(QuoteCustomerIn):
         description="Last day it is valid (YYYY-MM-DD), never before its date: leave it out for 30 days after "
         "its date.",
     )
-    notes: _text(2000) = Field("", description="Free notes printed on the quote.")
-    lines: list[QuoteLineIn] = Field(
-        min_length=1, max_length=100, title=gettext_noop("Lines"), description="The lines, 1 to 100."
-    )
+    notes: _text(2000) = Field("", description="Free notes printed on the quote, under its totals.")
+    lines: QuoteLines = Field(min_length=1, max_length=100, title=gettext_noop("Lines"), description=LINES)
+    blocks: Blocks = Field([], description=BLOCKS)
+    attention: AttentionText = Field("", description=ATTENTION)
 
     @model_validator(mode="after")
     def _someone(self):
@@ -120,14 +142,18 @@ class QuoteUpdateIn(QuoteRefIn, QuoteCustomerIn):
     valid_until: dt.date | None = Field(
         None, ge=FIRST_DAY, le=LAST_DAY, description="Last day it is valid (YYYY-MM-DD), never before its date."
     )
-    notes: _text(2000) | None = Field(None, description="Free notes printed on the quote; empty removes them.")
-    lines: list[QuoteLineIn] | None = Field(
+    notes: _text(2000) | None = Field(
+        None, description="Free notes printed on the quote, under its totals; empty removes them."
+    )
+    lines: QuoteLines | None = Field(
         None,
         min_length=1,
         max_length=100,
         title=gettext_noop("Lines"),
-        description="All its lines, 1 to 100: they replace the ones it had.",
+        description=LINES + " They replace all the ones it had.",
     )
+    blocks: Blocks | None = Field(None, description=BLOCKS + " They replace all the ones it had.")
+    attention: AttentionText | None = Field(None, description=ATTENTION + " Empty removes it.")
 
 
 class QuoteDecisionIn(QuoteRefIn):
@@ -135,8 +161,15 @@ class QuoteDecisionIn(QuoteRefIn):
 
 
 class QuoteConvertIn(QuoteRefIn, ManualTermsIn):
-    """An accepted quote and what its invoice needs that the quote does not say; the customer, the lines and the notes
-    are the quote's unless the customer is sent."""
+    """An accepted quote and what its invoice needs that the quote does not say; the customer, the rows, the attention, the
+    notes and the blocks are the quote's unless the customer or the blocks are sent."""
+
+    blocks: list[Annotated[int, Field(ge=1)]] | None = Field(
+        None,
+        max_length=BLOCKS_MAX,
+        description="Positions of the quote's blocks that go to the invoice; leave it out for all of them, and an empty "
+        "list for none. The lines and totals always go.",
+    )
 
     customer_id: UUID | Literal[""] | None = Field(
         None,
@@ -166,6 +199,7 @@ class QuoteListIn(PageIn):
 
 class QuoteLineOut(Schema):
     position: int
+    kind: RowKindCode
     description: str
     quantity: Decimal
     unit_price: Decimal = Field(description="Unit price WITHOUT tax, in cents with two decimals.")
@@ -173,6 +207,9 @@ class QuoteLineOut(Schema):
     base_amount: int = Field(json_schema_extra={"money": True})
     tax_amount: int = Field(json_schema_extra={"money": True})
     total_amount: int = Field(json_schema_extra={"money": True})
+    subtotal: int | None = Field(
+        description="A section's: the sum of the bases of its items; none for any other row.", json_schema_extra={"money": True}
+    )
 
 
 class QuoteRowOut(DocumentAmountsOut):
@@ -186,7 +223,7 @@ class QuoteRowOut(DocumentAmountsOut):
     customer_name: str
 
 
-class QuoteOut(QuoteRowOut):
+class QuoteOut(QuoteRowOut, DocumentLayoutOut):
     notes: str
     lines: list[QuoteLineOut]
     decided_at: dt.datetime | None = Field(description="When it was accepted or rejected.")

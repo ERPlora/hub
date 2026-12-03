@@ -7,7 +7,8 @@ an invoice series and VeriFactu never sees it.
 - ``Quote`` keeps the customer's name (and the card it was taken from, if any), its free lines and its money squared;
   it is changed only while pending. Expired is not a status: a pending quote past its validity reads as expired. Once
   invoiced it keeps the invoice it became: the link lives here because an issued invoice never changes.
-- ``QuoteLine`` is one concept, its money squared (base + tax = total).
+- ``QuoteLine`` is one row: an item, its money squared (base + tax = total), or a section or a note with only its text.
+- A quote's free blocks, its contact and the kind of each row are ``models_layout.py``'s.
 """
 
 from django.core.validators import MaxValueValidator, MinValueValidator
@@ -16,6 +17,8 @@ from django.db.models import F, Q
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 from live.models import UUIDModel
+
+from apps.invoice.models_layout import DocumentLayout, RowKind, only_items_carry_money
 
 PREFIX_MAX_LENGTH = 20
 FORMAT_MAX_LENGTH = 60
@@ -50,7 +53,7 @@ class QuoteSeries(UUIDModel):
         return f"{self.prefix} {self.year}"
 
 
-class Quote(UUIDModel):
+class Quote(DocumentLayout, UUIDModel):
     class Status(models.TextChoices):
         PENDING = "pending", pgettext_lazy("quote status", "Pending")
         ACCEPTED = "accepted", pgettext_lazy("quote status", "Accepted")
@@ -115,7 +118,7 @@ class Quote(UUIDModel):
         return self.number
 
 
-class QuoteLine(UUIDModel):
+class QuoteLine(RowKind, UUIDModel):
     quote = models.ForeignKey(Quote, on_delete=models.CASCADE, related_name="lines", verbose_name=_("quote"))
     position = models.PositiveIntegerField(_("position"))
     description = models.CharField(_("description"), max_length=255)
@@ -136,6 +139,7 @@ class QuoteLine(UUIDModel):
                 condition=Q(total_amount=F("base_amount") + F("tax_amount")), name="invoice_quote_line_squares"
             ),
             models.CheckConstraint(condition=Q(unit_price__gte=0), name="invoice_quote_line_price_not_negative"),
+            only_items_carry_money("invoice_quote_line"),
         ]
 
     def __str__(self) -> str:

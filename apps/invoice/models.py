@@ -8,7 +8,7 @@
 - ``Invoice`` is a fiscal document, never edited nor deleted: F1 (full), F2 (simplified, the ticket), F3
   (full that substitutes a ticket) and R1–R5 (rectifying, by differences, with negative amounts). It
   copies its issuer and its recipient; only ``status`` and ``paid_at`` ever change.
-- ``InvoiceLine`` is one concept of a document, its money squared (base + tax = total).
+- ``InvoiceLine`` is one row of a document: an item, its money squared (base + tax = total), or a section or a note.
 - ``InvoiceEmail`` (``models_email.py``) is one email of a document, kept beside it.
 - ``QuoteSeries``, ``Quote`` and ``QuoteLine`` (``models_quote.py``): the quotes, which are not fiscal documents.
 
@@ -26,6 +26,7 @@ from django.utils.translation import pgettext_lazy
 from live.models import UUIDModel
 
 from apps.invoice.models_email import InvoiceEmail as InvoiceEmail
+from apps.invoice.models_layout import DocumentLayout, RowKind, only_items_carry_money
 from apps.invoice.models_quote import Quote as Quote
 from apps.invoice.models_quote import QuoteLine as QuoteLine
 from apps.invoice.models_quote import QuoteSeries as QuoteSeries
@@ -225,7 +226,7 @@ class Issuer(UUIDModel):
         return f"{line} ({province})" if province else line
 
 
-class Invoice(UUIDModel):
+class Invoice(DocumentLayout, UUIDModel):
     class Status(models.TextChoices):
         # With their own context: Sales and Customers translate the same words for other things («Emitido»,
         # «Cobrada»), and the app listed first in INSTALLED_APPS would win.
@@ -448,7 +449,7 @@ class Invoice(UUIDModel):
         return self.total_amount - self.withholding_amount
 
 
-class InvoiceLine(UUIDModel):
+class InvoiceLine(RowKind, UUIDModel):
     invoice = models.ForeignKey(
         Invoice,
         on_delete=models.CASCADE,
@@ -486,6 +487,7 @@ class InvoiceLine(UUIDModel):
             models.CheckConstraint(
                 condition=Q(unit_price__gte=0), name="invoice_line_price_not_negative"
             ),
+            only_items_carry_money("invoice_line", "discount_amount", "surcharge_rate"),
         ]
 
     def __str__(self) -> str:

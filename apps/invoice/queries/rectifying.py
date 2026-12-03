@@ -10,6 +10,7 @@ from live.errors import Conflict
 from live.operations import operation
 
 from apps.invoice import fiscal
+from apps.invoice.document_layout import ITEM
 from apps.invoice.models import Invoice
 from apps.invoice.platform_series import refuse_platform_invoice
 from apps.invoice.queries.rows import find_invoice, remaining_of
@@ -109,7 +110,7 @@ def rectification_figures(
                 "product_id": line.product_id,
                 "sale_line_id": line.sale_line_id,
             }
-            for line in original.lines.order_by("position", "id")
+            for line in original.lines.filter(kind=ITEM).order_by("position", "id")
         ]
         return entries, lines, True
     left = fiscal.remaining(

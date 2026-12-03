@@ -134,7 +134,8 @@ def list_invoices(ctx: OperationContext, params: InvoiceListIn) -> dict:
                 "¿a quién se le hizo la FACT-2025-000317 y por cuánto?",
             ),
         },
-        "description": "Read one invoice by its number (or id): its issuer, recipient, lines, tax breakdown, totals, "
+        "description": "Read one invoice by its number (or id): its issuer, recipient and who it is for the attention "
+        "of, lines (items, and sections with their subtotal and notes among them), free blocks, tax breakdown, totals, "
         "status, and the documents it rectifies, replaces or is rectified or replaced by."
     },
 )
