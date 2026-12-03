@@ -38,6 +38,7 @@ from apps.online_order.schemas import (
     PublicOptionsOut,
     PublicOrdersIn,
     PublicOrdersOut,
+    SettingsIn,
     SettingsOut,
     TableCodeListIn,
     TableCodePage,
@@ -49,6 +50,7 @@ from base.apps_on import active_apps
 from base.catalog_groups import every_row, product_groups
 from base.operations import business_name, call
 from base.qr import public_url
+from . import delivery_zones as delivery_zones
 
 PUBLIC = "online_order.public"
 #: What the page's reads add to the visitor's: its table and the menu, each a read.
@@ -170,9 +172,7 @@ def ordering_open(ctx: OperationContext) -> bool:
 
 def settings_row(ctx: OperationContext, settings: Settings) -> dict:
     return {
-        "auto_accept": settings.auto_accept,
-        "only_when_open": settings.only_when_open,
-        "pickup_orders": settings.pickup_orders,
+        **{switch: getattr(settings, switch) for switch in SettingsIn.model_fields},
         "pickup_url": pickup_url(ctx),
         "hours_confirmed": call(_hours_reader(ctx), "schedule.week.get", {}).confirmed,
     }
@@ -187,8 +187,8 @@ def settings_row(ctx: OperationContext, settings: Settings) -> dict:
     expose_api=True,
     ai={
         "description": "Reads whether what diners choose on the table's QR goes straight onto the table, whether they "
-        "may only choose within the opening hours, whether customers may order ahead for pickup and the pickup "
-        "address they order from, and whether those hours are the business's own.",
+        "may only choose within the opening hours, whether customers may order ahead for pickup, with the pickup "
+        "address, or for delivery, and whether those hours are the business's own.",
         "asks": {
             "en": (
                 "does what diners choose on the table's QR go straight onto the table?",

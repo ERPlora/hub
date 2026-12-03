@@ -3,6 +3,9 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from live.models import UUIDModel
 
+from apps.online_order.models_delivery import DeliveryPostalCode as DeliveryPostalCode
+from apps.online_order.models_delivery import DeliveryZone as DeliveryZone
+
 
 class TableCode(UUIDModel):
     """The code a table's QR carries: it opens that table's page until the table's code is regenerated."""
@@ -101,6 +104,7 @@ class Settings(UUIDModel):
     auto_accept = models.BooleanField(_("accept orders automatically"), default=False)
     only_when_open = models.BooleanField(_("order only within opening hours"), default=False)
     pickup_orders = models.BooleanField(_("orders ahead for pickup"), default=False, db_default=False)
+    delivery_orders = models.BooleanField(_("orders ahead for delivery"), default=False, db_default=False)
     updated_at = models.DateTimeField(_("updated at"), auto_now=True)
     updated_by = models.CharField(_("updated by"), max_length=64, blank=True)
 

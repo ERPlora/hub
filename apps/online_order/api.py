@@ -4,7 +4,16 @@ from live.ninja import bind, run_operation
 from ninja import Query, Router
 
 from apps.online_order import queries, services
-from apps.online_order.schemas import OrderListIn, OrderRefIn, SettingsIn, TableCodeListIn
+from apps.online_order.schemas import (
+    DeliveryZoneIn,
+    DeliveryZoneListIn,
+    DeliveryZonePatchIn,
+    DeliveryZoneRefIn,
+    OrderListIn,
+    OrderRefIn,
+    SettingsIn,
+    TableCodeListIn,
+)
 from apps.table.schemas.tables import TableRefIn
 
 router = Router(tags=["online_order"])
@@ -48,3 +57,23 @@ async def settings_get(request):
 @bind(router, "online_order.settings.update", "/online_order/settings")
 async def settings_update(request, data: SettingsIn):
     return await run_operation(request, services.update_settings, data)
+
+
+@bind(router, "online_order.delivery_zone.list", "/online_order/delivery_zones")
+async def delivery_zone_list(request, params: Query[DeliveryZoneListIn]):
+    return await run_operation(request, queries.delivery_zones.list_delivery_zones, params)
+
+
+@bind(router, "online_order.delivery_zone.create", "/online_order/delivery_zones", status=201)
+async def delivery_zone_create(request, data: DeliveryZoneIn):
+    return await run_operation(request, services.delivery_zones.create_delivery_zone, data)
+
+
+@bind(router, "online_order.delivery_zone.update", "/online_order/delivery_zones/update")
+async def delivery_zone_update(request, data: DeliveryZonePatchIn):
+    return await run_operation(request, services.delivery_zones.update_delivery_zone, data)
+
+
+@bind(router, "online_order.delivery_zone.delete", "/online_order/delivery_zones/delete")
+async def delivery_zone_delete(request, data: DeliveryZoneRefIn):
+    return await run_operation(request, services.delivery_zones.delete_delivery_zone, data)

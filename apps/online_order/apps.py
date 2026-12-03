@@ -16,6 +16,8 @@ class OnlineOrderConfig(LiveAppConfig):
         "Order": "history",
         "OrderLine": "history",
         "Settings": "settings",
+        "DeliveryZone": "settings",
+        "DeliveryPostalCode": "settings",
     }
     kind = "app"
     verbose_name = _("Online orders")
@@ -39,6 +41,8 @@ class OnlineOrderConfig(LiveAppConfig):
     # and Menus and combos add to the menu when they are on.
     requires = ["table", "customer", "inventory", "sale", "schedule"]
     default_auto_field = "django.db.models.BigAutoField"
+    # A zone «de reparto» is a delivery zone, never one of the floor plan: both are «una zona».
+    assistant_synonyms = (("delivery", "de reparto"),)
     permissions = {
         "online_order.view_qr_code": _("See the tables' QR codes"),
         "online_order.change_qr_code": _("Regenerate the tables' QR codes"),

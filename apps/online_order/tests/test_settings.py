@@ -1,6 +1,7 @@
-"""The settings of Online orders (``online_order.settings.*``): whether orders go in on their own and whether tables
-order only within the opening hours of Schedules. Both come off from the factory, a save changes only what it sends,
-records its event and is the owner's and the admin's; each business keeps its own."""
+"""The settings of Online orders (``online_order.settings.*``): whether orders go in on their own, whether tables
+order only within the opening hours of Schedules and whether customers order ahead for delivery. All come off from the
+factory, a save changes only what it sends, records its event and is the owner's and the admin's; each business keeps
+its own."""
 
 import pytest
 from live.errors import PermissionDenied
@@ -43,6 +44,13 @@ def test_a_save_changes_only_what_it_sends_and_says_what_changed():
 def test_a_save_without_changes_writes_nothing():
     update({})
     assert (Settings.objects.count(), saved_events()) == (0, [])
+
+
+def test_orders_ahead_for_delivery_come_off_and_the_owner_turns_them_on():
+    assert settings().delivery_orders is False
+    read = update({"delivery_orders": True})
+    assert (read.delivery_orders, read.pickup_orders, settings().delivery_orders) == (True, False, True)
+    assert saved_events() == [{"fields": ["delivery_orders"]}]
 
 
 def test_the_settings_say_whether_the_week_of_schedules_is_confirmed():
