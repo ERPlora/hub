@@ -1,4 +1,4 @@
-"""Migration 0017 of the invoice app, both ways, on a business's own database cloned from the template and through the
+"""Migration 0018 of the invoice app, both ways, on a business's own database cloned from the template and through the
 migrator's alias, as ``migrate_hubs`` runs it. Forward, the business's document templates get their table, which keeps
 one default at most; back, the table goes and nothing else changes."""
 
@@ -11,8 +11,8 @@ from apps.whatsapp_inbox.tests.test_migrations import database, migrate
 __all__ = ["database"]
 
 APP = "invoice"
-BEFORE = [(APP, "0016_sale_origin")]
-AFTER = [(APP, "0017_document_template")]
+BEFORE = [(APP, "0017_sale_origin_catch_up")]
+AFTER = [(APP, "0018_document_template")]
 TABLE = "invoice_documenttemplate"
 
 
@@ -21,7 +21,7 @@ def tables(database) -> set[str]:
         return set(database.introspection.table_names(cursor))
 
 
-def test_0017_makes_the_templates_table_with_one_default_at_most_and_its_reverse_drops_it(database):
+def test_0018_makes_the_templates_table_with_one_default_at_most_and_its_reverse_drops_it(database):
     migrate(database, BEFORE)
     assert TABLE not in tables(database)
 
