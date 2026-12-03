@@ -544,7 +544,10 @@
         "block": "Write the text of the block.",
         "item": "Write its description, quantity, price and rate.",
         "noItem": "Add at least one item.",
-        "fix": "Some parts of the quote are not complete yet."
+        "fix": "Some parts of the quote are not complete yet.",
+        "fixInvoice": "Some parts of the invoice are not complete yet.",
+        "taxId": "An invoice needs the customer’s tax ID.",
+        "address": "An invoice needs the customer’s address."
       },
       "actions": {
         "save": "Save",
@@ -565,7 +568,8 @@
         "title": "Discard the changes?",
         "message": "What you wrote in this quote has not been saved.",
         "keep": "Keep editing",
-        "discard": "Discard changes"
+        "discard": "Discard changes",
+        "invoiceMessage": "What you wrote in this invoice has not been issued."
       },
       "validDefault": "30 days after its date"
     }

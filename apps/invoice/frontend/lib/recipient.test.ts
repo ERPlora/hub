@@ -5,7 +5,8 @@
 import { describe, expect, it } from 'vitest';
 
 import type { CustomerSnapshot } from '../../../customer/frontend/components/CustomerSearch.vue';
-import { defaultIdType, HOME_COUNTRY, ID_TYPES, type Recipient, recipientComplete, recipientFrom, recipientPayload } from './recipient';
+import { say } from '../__tests__/sheet';
+import { defaultIdType, HOME_COUNTRY, ID_TYPES, type Recipient, recipientComplete, recipientFrom, recipientPayload, recipientProblems } from './recipient';
 
 const CARD: CustomerSnapshot = {
   customer_id: 'c1',
@@ -62,5 +63,20 @@ describe('recipient of a full invoice', () => {
       customer_country: 'FR',
       customer_id_type: '02',
     });
+  });
+});
+
+describe('recipientProblems', () => {
+  it('says under each field what a full invoice still needs', () => {
+    expect(recipientProblems(BLANK, say)).toEqual({
+      customer_name: 'invoice.sheet.problems.customer',
+      customer_tax_id: 'invoice.sheet.problems.taxId',
+      customer_address: 'invoice.sheet.problems.address',
+    });
+  });
+
+  it('says nothing of a whole recipient, and only what is missing of the rest', () => {
+    expect(recipientProblems(recipientFrom(CARD), say)).toEqual({});
+    expect(recipientProblems({ ...recipientFrom(CARD), address: ' ' }, say)).toEqual({ customer_address: 'invoice.sheet.problems.address' });
   });
 });

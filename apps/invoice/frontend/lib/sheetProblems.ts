@@ -1,0 +1,51 @@
+// What a sheet cannot send yet and where it says it, the same for a quote and a manual invoice: each row and free block
+// still to complete under itself, and the table without any item under the table. A field the server refuses goes
+// under the row or the block it names by its place in the body (`lines.<n>.<field>`, `blocks.<n>.<field>`); any other
+// keeps its own name.
+import type { DraftLine } from '../components/lines';
+import { emptyBlockUids, type SheetBlock } from './sheetBlocks';
+
+type Say = (key: string, params?: Record<string, unknown>) => string;
+
+/** Why a sheet was not saved or issued, said above it. */
+export interface SheetFailure {
+  message: string;
+  /** The server could not take it: pressing again may work. */
+  retry: boolean;
+}
+
+const itemReady = (line: DraftLine): boolean =>
+  line.description.trim() !== '' && line.quantity.trim() !== '' && Number(line.quantity.replace(',', '.')) > 0 && line.price.trim() !== '' && line.taxRate.trim() !== '';
+
+function rowProblem(line: DraftLine, t: Say): string | null {
+  if (line.kind === 'section') return line.description.trim() ? null : t('invoice.sheet.problems.section');
+  if (line.kind === 'note') return line.description.trim() ? null : t('invoice.sheet.problems.note');
+  return itemReady(line) ? null : t('invoice.sheet.problems.item');
+}
+
+/** What the table and the free blocks cannot send yet, by `row-<uid>`, `block-<uid>` and `lines`. */
+export function rowsProblems(sheet: { lines: readonly DraftLine[]; blocks: readonly SheetBlock[] }, t: Say): Record<string, string> {
+  const found: Record<string, string> = {};
+  for (const line of sheet.lines) {
+    const problem = rowProblem(line, t);
+    if (problem) found[`row-${line.uid}`] = problem;
+  }
+  for (const uid of emptyBlockUids(sheet.blocks)) found[`block-${uid}`] = t('invoice.sheet.problems.block');
+  if (!sheet.lines.some((line) => line.kind === 'item')) found.lines = t('invoice.sheet.problems.noItem');
+  return found;
+}
+
+/** Each refused field of the command where the sheet says it. */
+export function placed(
+  fields: Readonly<Record<string, string>>,
+  sheet: { lines: readonly { uid: number }[]; blocks: readonly { uid: number }[] },
+): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [key, message] of Object.entries(fields)) {
+    const [list, index] = key.split('.');
+    if (list === 'lines') out[`row-${sheet.lines[Number(index)]?.uid}`] = message;
+    else if (list === 'blocks') out[`block-${sheet.blocks[Number(index)]?.uid}`] = message;
+    else out[list] = message;
+  }
+  return out;
+}

@@ -1,0 +1,112 @@
+import { describe, expect, it } from 'vitest';
+import { nextTick } from 'vue';
+
+import { CREATED, ISSUE, RECIPIENT } from '../__tests__/invoice-create';
+import { business, flush, mountComposable } from '../__tests__/mount-invoice';
+import { useInvoiceDraft } from './useInvoiceDraft';
+import { useInvoiceIssue } from './useInvoiceIssue';
+
+const ITEM = { uid: 1, kind: 'item' as const, description: 'Course', quantity: '1', price: '100', taxRate: '21' };
+const CHECK = { code: 'invalid_payload', message: 'Check the highlighted details.' };
+
+async function setup() {
+  let draft!: ReturnType<typeof useInvoiceDraft>;
+  let issue!: ReturnType<typeof useInvoiceIssue>;
+  const m = await mountComposable(
+    () => {
+      draft = useInvoiceDraft();
+      issue = useInvoiceIssue(draft);
+    },
+    { path: '/invoice/invoices/new' },
+  );
+  await m.live();
+  await m.result('base.business.get', business());
+  await m.result('invoice.invoice.line_defaults', { tax_rate: '21.00' });
+  draft.terms.seriesCode.value = 'FACT';
+  draft.terms.invoiceType.value = 'F1';
+  draft.terms.recipient.value = RECIPIENT;
+  draft.lines.lines.value = [ITEM];
+  const run = async () => {
+    await issue.run();
+    await flush();
+  };
+  const issued = () => m.sent().filter((sent) => sent.path === ISSUE);
+  return { ...m, draft, issue, run, issued };
+}
+
+describe('useInvoiceIssue', () => {
+  it('issues the invoice and opens it', async () => {
+    const s = await setup();
+    s.answerBy({ [ISSUE]: [201, CREATED] });
+    await s.run();
+    expect(s.issued()).toHaveLength(1);
+    expect(s.issue.issued.value).toBe(true);
+    expect(s.issue.failure.value).toBeNull();
+    expect(s.router.currentRoute.value.fullPath).toBe('/invoice/invoices/i9');
+  });
+
+  it('says what is missing, where it is missing, and sends nothing', async () => {
+    const s = await setup();
+    s.draft.terms.recipient.value = { ...RECIPIENT, address: '' };
+    await s.run();
+    expect(s.issued()).toEqual([]);
+    expect(s.issue.failure.value).toEqual({ message: 'Some parts of the invoice are not complete yet.', retry: false });
+    expect(s.issue.problems.value).toEqual({ customer_address: 'An invoice needs the customer’s address.' });
+  });
+
+  it('a price that is no amount is said, and nothing is sent', async () => {
+    const s = await setup();
+    s.draft.lines.lines.value = [{ ...ITEM, price: 'ten' }];
+    await s.run();
+    expect(s.issued()).toEqual([]);
+    expect(s.issue.failure.value?.message).toBe('Line 1: the price is not an amount. Type a figure, such as 12.50.');
+  });
+
+  it('a refusal stays, each field under where it is written: a row under its row', async () => {
+    const s = await setup();
+    s.answerBy({ [ISSUE]: [422, { error: { ...CHECK, fields: { 'lines.0.tax_rate': 'Enter a number.', payment_iban: 'That IBAN is not valid.' } } }] });
+    await s.run();
+    expect(s.issue.failure.value).toEqual({ message: 'Check the highlighted details.', retry: false });
+    expect(s.issue.problems.value).toEqual({ 'row-1': 'Enter a number.', payment_iban: 'That IBAN is not valid.' });
+    expect(s.issue.issued.value).toBe(false);
+  });
+
+  it('a refused field goes once it changes and the notice once anything does; the next refusal says them again', async () => {
+    const s = await setup();
+    const refused = { error: { ...CHECK, fields: { customer_tax_id: 'That tax ID is not valid.', due_date: 'Before its date.' } } };
+    s.answerBy({ [ISSUE]: [422, refused] });
+    await s.run();
+    s.draft.terms.recipient.value = { ...RECIPIENT, country: 'PT', idType: '02' };
+    await nextTick();
+    expect(s.issue.problems.value).toEqual({ due_date: 'Before its date.' });
+    expect(s.issue.failure.value).toBeNull();
+    await s.run();
+    expect(s.issue.problems.value).toEqual({ customer_tax_id: 'That tax ID is not valid.', due_date: 'Before its date.' });
+    expect(s.issue.failure.value?.message).toBe('Check the highlighted details.');
+  });
+
+  it('a server that cannot take it offers to try again', async () => {
+    const s = await setup();
+    s.answerBy({ [ISSUE]: [503, { error: { code: 'internal_error', message: '' } }] });
+    await s.run();
+    expect(s.issue.failure.value).toEqual({ message: 'Could not create the invoice', retry: true });
+  });
+
+  it('a second press while it is issuing sends nothing more', async () => {
+    const s = await setup();
+    s.answerBy({ [ISSUE]: [201, CREATED] });
+    const first = s.issue.run();
+    await s.issue.run();
+    await first;
+    await flush();
+    expect(s.issued()).toHaveLength(1);
+  });
+
+  it('a press once it is issued, before its page opens, issues no second invoice', async () => {
+    const s = await setup();
+    s.answerBy({ [ISSUE]: [201, CREATED] });
+    await s.run();
+    await s.run();
+    expect(s.issued()).toHaveLength(1);
+  });
+});

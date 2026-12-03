@@ -1,0 +1,36 @@
+<script setup lang="ts">
+// The foot of a sheet on a phone: its total and its one button always at hand.
+import { IonButton } from '@ionic/vue';
+
+import './quote-sheet.css';
+
+withDefaults(
+  defineProps<{
+    total: string;
+    label: string;
+    disabled?: boolean;
+    /** The total's hook: `<testid>-foot-total`. */
+    testid: string;
+    /** The button's hook. */
+    button: string;
+  }>(),
+  { disabled: false },
+);
+const emit = defineEmits<{ press: [] }>();
+</script>
+
+<template>
+  <div class="sheet-foot">
+    <div class="sheet-foot__total">
+      <span>{{ $t('invoice.sheet.totals.total') }}</span>
+      <strong :data-testid="`${testid}-foot-total`">{{ total }}</strong>
+    </div>
+    <ion-button
+      :disabled="disabled"
+      :data-testid="button"
+      @click="emit('press')"
+    >
+      {{ label }}
+    </ion-button>
+  </div>
+</template>

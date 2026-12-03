@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // The two parties at the top of the sheet, which the app puts and nobody removes: the issuer, with the business's tax
 // details, and the customer. The customer is chosen in Customers, whose card puts their name, tax ID and address; the
-// name can be written by hand too. «Attention of» is the person this quote is addressed to and changes no card.
+// name can be written by hand too. A document that asks more of its customer hands its own fields (`customer`).
+// «Attention of» is the person the document is addressed to and changes no card.
 import { shallowRef } from 'vue';
 
 import CustomerSearch, { type CustomerSnapshot } from '../../../customer/frontend/components/CustomerSearch.vue';
@@ -19,7 +20,7 @@ withDefaults(
   { businessName: '', readonly: false, customerError: '' },
 );
 
-const customerName = defineModel<string>('customerName', { required: true });
+const customerName = defineModel<string>('customerName', { default: '' });
 const contact = defineModel<string>('contact', { required: true });
 const emit = defineEmits<{ pick: [card: CustomerSnapshot | null] }>();
 const choosing = shallowRef(false);
@@ -47,44 +48,46 @@ const choosing = shallowRef(false);
       <p class="sheet-label">
         {{ $t('invoice.sheet.customer') }}
       </p>
-      <template v-if="readonly">
-        <strong>{{ customerName }}</strong>
-      </template>
-      <div
-        v-else
-        class="sheet-party__pick"
-      >
-        <input
-          v-model="customerName"
-          class="sheet-cell sheet-party__name"
-          maxlength="120"
-          autocomplete="off"
-          :aria-label="$t('invoice.sheet.customer')"
-          :placeholder="$t('invoice.sheet.customer')"
-          :aria-invalid="customerError ? 'true' : 'false'"
-          data-testid="sheet-customer-name"
+      <slot name="customer">
+        <template v-if="readonly">
+          <strong>{{ customerName }}</strong>
+        </template>
+        <div
+          v-else
+          class="sheet-party__pick"
         >
-        <CustomerSearch
-          v-model:open="choosing"
-          :model-value="card"
-          @update:model-value="emit('pick', $event)"
-        />
-      </div>
-      <p
-        v-if="customerError"
-        class="sheet-error"
-        data-testid="sheet-customer-error"
-      >
-        {{ customerError }}
-      </p>
-      <div
-        v-if="card"
-        class="sheet-party__details"
-        data-testid="sheet-customer-details"
-      >
-        <span v-if="card.customer_tax_id">{{ card.customer_tax_id }}</span>
-        <span v-if="card.customer_address">{{ card.customer_address }}</span>
-      </div>
+          <input
+            v-model="customerName"
+            class="sheet-cell sheet-party__name"
+            maxlength="120"
+            autocomplete="off"
+            :aria-label="$t('invoice.sheet.customer')"
+            :placeholder="$t('invoice.sheet.customer')"
+            :aria-invalid="customerError ? 'true' : 'false'"
+            data-testid="sheet-customer-name"
+          >
+          <CustomerSearch
+            v-model:open="choosing"
+            :model-value="card"
+            @update:model-value="emit('pick', $event)"
+          />
+        </div>
+        <p
+          v-if="customerError"
+          class="sheet-error"
+          data-testid="sheet-customer-error"
+        >
+          {{ customerError }}
+        </p>
+        <div
+          v-if="card"
+          class="sheet-party__details"
+          data-testid="sheet-customer-details"
+        >
+          <span v-if="card.customer_tax_id">{{ card.customer_tax_id }}</span>
+          <span v-if="card.customer_address">{{ card.customer_address }}</span>
+        </div>
+      </slot>
       <span v-if="readonly && contact">{{ $t('invoice.document.attention') }}: {{ contact }}</span>
       <input
         v-if="!readonly"

@@ -19,7 +19,7 @@ Para qué: las facturas que pide un cliente o se hacen a mano, sus rectificacion
 5. SALE-F05 — en un negocio que exige cliente, un cobro sin él.
 6. INVOICE-F05 — un tique de ayer pasa a factura completa en el mostrador.
 7. INVOICE-F04 — otro cliente la pide él mismo desde su tique.
-8. INVOICE-F03 — en la serie del primer paso, una factura a mano a una empresa por un evento privado, de ayer, con vencimiento a 30 días, retención del 15 % y los datos de cobro que trae puestos, y otra de ayer que vencía ayer mismo, sin IBAN.
+8. INVOICE-F03 — en su hoja, en la serie del primer paso, una factura a mano a una empresa por un evento privado, a la atención de su responsable, de ayer, con vencimiento a 30 días, retención del 15 % y los datos de cobro que trae puestos: la hoja dice lo que se cobra mientras se escribe y, al emitirla, se abre su ficha; y otra de ayer que vencía ayer mismo, sin IBAN, que al salir de la hoja a medias pregunta antes de descartarla.
 9. INVOICE-F16, INVOICE-F17 — las dos, buscadas y abiertas; entre las vencidas sale solo la segunda.
 10. INVOICE-F18 — la primera, impresa: lo retenido y lo que se cobra, además de su total, y cómo pagarla.
 11. INVOICE-F25 — la primera, descargada en PDF: dice lo mismo que el papel y su QR, leído con el móvil, abre el registro de esa factura.
