@@ -197,6 +197,16 @@ describe('InvoiceDocumentPage: the states of the screen', () => {
     expect(s.find('invoice-document-load-error').text()).toContain('The invoice could not be loaded');
   });
 
+  it('with the app off here or without the right to look, says so alone, with no sheet waiting below', async () => {
+    for (const code of ['app_inactive', 'permission_denied']) {
+      const s = await setup();
+      s.call.push(errorFrame(s.subId(OP), code));
+      await flush();
+      expect(s.wrapper.findComponent(DocumentFrame).exists(), code).toBe(false);
+      s.wrapper.unmount();
+    }
+  });
+
   it('speaks Spanish', async () => {
     const s = await setup({ locale: 'es' });
     await s.show(INVOICE);

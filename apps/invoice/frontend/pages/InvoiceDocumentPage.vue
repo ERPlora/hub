@@ -226,7 +226,7 @@ function onSubstituted(full: InvoiceOut): void {
         />
       </div>
       <DocumentFrame
-        v-if="!loadError && !recordError"
+        v-if="(invoice || !error) && !recordError"
         ref="paper"
         :key="frameKey"
         :src="pageSrc"
