@@ -12,7 +12,7 @@ from live.outbox import record_event
 
 from apps.table import events
 from apps.table.models import Hold, Table
-from apps.table.queries.holds import HOLD_NOT_FOUND, hold_row
+from apps.table.queries.holds import HOLD_NOT_FOUND, SYSTEM, held, hold_row
 from apps.table.queries.lookups import find_table
 from apps.table.schemas.fields import NoIn
 from apps.table.schemas.holds import (
@@ -25,7 +25,7 @@ from apps.table.schemas.holds import (
     ReservationStatusIn,
     ReservationUpdatedIn,
 )
-from apps.table.services.writes import SYSTEM, TABLE_NOT_AVAILABLE, _stamp
+from apps.table.services.writes import TABLE_NOT_AVAILABLE, _stamp
 from base.business import business_zone
 
 #: How long a reservation holds its table when it does not say.
@@ -153,11 +153,7 @@ def release_hold(ctx: OperationContext, data: HoldReleaseIn) -> dict:
     },
 )
 def expire_holds(ctx: OperationContext, data: NoIn) -> dict:
-    over = list(
-        Hold.objects.select_for_update()
-        .filter(status=Hold.Status.HELD, held_until__lte=timezone.now())
-        .order_by("pk")
-    )
+    over = list(held().select_for_update().filter(held_until__lte=timezone.now()).order_by("pk"))
     for hold in over:
         hold.status = Hold.Status.EXPIRED
         hold.label = ""

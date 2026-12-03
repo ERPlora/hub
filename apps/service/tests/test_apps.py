@@ -154,8 +154,9 @@ def test_every_operation_is_a_tool_of_the_assistant():
     # + and a category made again from it: category.recover, no tool either,
     # + and what the business kept put back into it: service.return_to_category, category.return_to_parent, neither,
     # + and which service stands for one of the copy's, which Price Lists asks: service.standing_for, no tool either,
-    # + and saying later which sale charged a voucher granted without it: grant.link.
-    assert len(operations) == 58
+    # + and saying later which sale charged a voucher granted without it: grant.link,
+    # + and when the expiry of the holds has work, which only the scheduler reads: session.next_expiry.
+    assert len(operations) == 59
     for op in operations:
         if op.name in NO_TOOL:
             assert op.ai is INTERNAL, op.name
@@ -186,14 +187,16 @@ def test_every_input_field_says_what_it_is():
             assert info.description, f"{name}: {field}"
 
 
-def test_the_holds_nobody_charged_expire_every_hour_as_the_system():
-    # SERVICE-F25: the worker runs it as the system; reading the balance already skips them.
+def test_the_holds_nobody_charged_expire_as_the_system_at_most_every_hour_and_only_once_one_is_due():
+    # SERVICE-F25: the worker runs it as the system, at the first hour its read says a hold's day ended; reading the
+    # balance already skips them.
     assert service().scheduled_tasks == [
         {
             "name": "expire_session_holds",
             "operation": "service.session.expire",
             "cron": "0 * * * *",
             "catch_up": "collapse",
+            "pending": "service.session.next_expiry",
         }
     ]
     from live.operations import get

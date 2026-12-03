@@ -28,9 +28,6 @@ S = TableSession.Status
 #: The checks still alive: seated (open) or parked; Sales ending their check ends them.
 LIVE = [S.OPEN, S.PARKED]
 
-#: The platform's own writes (reactions, the sweep): the system has «*»; no role is given this one.
-SYSTEM = "table.system"
-
 TABLE_NOT_AVAILABLE = _(
     "That table cannot be seated right now: it is taken, out of service or no longer in use."
 )

@@ -8,6 +8,7 @@ from . import (
     jobs as jobs,
     summary as summary,
     devices as devices,
+    scheduled_pending as scheduled_pending,
     device_reads as device_reads,
     waiting as waiting,
     job_printer as job_printer,

@@ -1,5 +1,7 @@
-"""The hold a reservation of Reservations keeps on its table (``table.hold.by_reservation``), while it holds it."""
+"""The hold a reservation of Reservations keeps on its table (``table.hold.by_reservation``), while it holds it, and the
+holds still on, which the platform's expiry marks once their window ends."""
 
+from django.db.models import QuerySet
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
@@ -12,6 +14,15 @@ from apps.table.schemas.holds import HoldByReservationIn, HoldOut
 HOLD_NOT_FOUND = _(
     "That hold is not there any more: it was released, it expired, or that booking never held a table."
 )
+#: The platform's own writes and reads (reactions, the expiry and when it has work): the system has «*»; no role is
+#: given this one.
+SYSTEM = "table.system"
+
+
+def held() -> QuerySet:
+    """The holds still on, not seated, released nor expired: what the expiry marks once their ``held_until`` passes
+    (TABLE-F29)."""
+    return Hold.objects.filter(status=Hold.Status.HELD)
 
 
 def hold_row(hold: Hold) -> dict:

@@ -21,6 +21,7 @@ from . import (
     records as records,
     recovery as recovery,
     sale_numbers as sale_numbers,
+    scheduled_pending as scheduled_pending,
     settings as settings,
     tender as tender,
 )
