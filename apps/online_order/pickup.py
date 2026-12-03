@@ -3,8 +3,8 @@ apps' operations.
 
 The pickup or delivery time is today's, on the business's clock: later than now and within the hours of Schedules
 (``schedule.business.is_open`` at that moment). The customer is the card Customers finds by their phone, the one with
-their name when several share it, or a new card; Customers checks the phone. Accepted, the order opens a takeaway check
-of Sales in that card's name.
+their name when several share it, or a new card; Customers checks the phone. Accepted, the order opens its own check of
+Sales in that card's name, for pickup or, with its delivery charge, for delivery.
 """
 
 import datetime as dt
@@ -19,7 +19,8 @@ from live.errors import Conflict, InvalidPayload
 from apps.customer.phone_cards import card_with_phone
 from apps.online_order.models import Order, OrderLine
 from apps.online_order.queries import HOURS_READS, customer_cards
-from apps.online_order.sale_check import into_sale_check
+from apps.online_order.delivery_order import add_delivery_line, refuse_without_address
+from apps.online_order.sale_check import add_lines, send_round
 from base.business import business_zone
 from base.operations import call
 from base.queries.catalog_images import business_language
@@ -34,8 +35,11 @@ CLOSED_AT = {
     "pickup": _("There is no pickup at that time: pick a time within today's opening hours."),
     "delivery": _("There is no delivery at that time: pick a time within today's opening hours."),
 }
-#: The title of a pickup order's check whose customer's card is gone.
-PICKUP_TITLE = _("Pickup · %(time)s")
+#: The title of an order ahead's check whose customer's card is gone, by what it is ordered for.
+UNNAMED_TITLE = {
+    Order.Channel.TAKEAWAY: _("Pickup · %(time)s"),
+    Order.Channel.DELIVERY: _("Delivery · %(time)s"),
+}
 
 
 def _refuse(message, block: str, why: str) -> Conflict:
@@ -71,22 +75,29 @@ def customer_card(ctx: OperationContext, name: str, phone: str, block: str = "pi
         raise InvalidPayload(refused.message, code=refused.code, fields=fields) from refused
 
 
-def pickup_check(ctx: OperationContext, order: Order, lines: list[OrderLine]):
-    """Opens the takeaway check of the pickup ``order`` in Sales, as an online order's and in its customer's name, with
-    ``lines`` sent to the kitchen; the check's id. A card Customers no longer has leaves the check without a customer."""
+def ahead_check(ctx: OperationContext, order: Order, lines: list[OrderLine]):
+    """Opens the check of ``order``, ordered ahead for pickup or delivery, in Sales, as an online order's and in its
+    customer's name, with ``lines`` (and a delivery's charge) sent to the kitchen as the order is for; the check's id. A
+    card Customers no longer has leaves the check without a customer."""
+    delivery = order.channel == Order.Channel.DELIVERY
+    if delivery:
+        refuse_without_address(order)
     card = customer_cards(ctx, {order.customer_id}).get(order.customer_id)
     check_id = call(ctx, "sale.order.open", {"label": _title(ctx, order, card), "source": "online"}).id
     if card is not None:
         call(ctx, "customer.order.link", {"order_id": str(check_id), "customer_id": str(card.id)})
-    into_sale_check(ctx, check_id, lines, Order.Channel.TAKEAWAY)
+    add_lines(ctx, check_id, lines)
+    if delivery:
+        add_delivery_line(ctx, check_id, order, card.phone if card else "")
+    send_round(ctx, check_id, order.channel)
     return check_id
 
 
 def _title(ctx: OperationContext, order: Order, card) -> str:
-    """«Ana García · 13:30», or «Pickup · 13:30» without the card, in the business's language whoever accepts: the
-    whole team reads the check, and the kitchen's ticket copies it."""
+    """«Ana García · 13:30», or «Pickup · 13:30» (or «Delivery · 13:30») without the card, in the business's language
+    whoever accepts: the whole team reads the check, and the kitchen's ticket copies it."""
     time = f"{timezone.localtime(order.pickup_at, business_zone()):%H:%M}"
     if card is not None:
         return f"{card.name} · {time}"[:LABEL_LENGTH]
     with translation.override(business_language(ctx)):
-        return str(PICKUP_TITLE) % {"time": time}
+        return str(UNNAMED_TITLE[order.channel]) % {"time": time}

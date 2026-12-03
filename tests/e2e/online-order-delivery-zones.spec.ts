@@ -8,7 +8,7 @@
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { A, api, capture, saveSessionForTheSweep, scrolledTo, shown, untilStill } from './helpers';
-import { letOnlineOrdersGo, ownerWithOnlineOrders } from './online-order-helpers';
+import { deliveryOrders, letOnlineOrdersGo, ownerWithOnlineOrders } from './online-order-helpers';
 import { stamp } from './sale-helpers';
 import { capturedFitting, THREE_SIZES } from './screen';
 import { rowAction } from './service-helpers';
@@ -36,11 +36,6 @@ async function zones(): Promise<Zone[]> {
   const read = await api<{ rows: Zone[] }>(owner, A, 'GET', '/online_order/delivery_zones?limit=100');
   expect(read.status, JSON.stringify(read.data)).toBe(200);
   return read.data.rows;
-}
-
-async function deliveryOrders(on: boolean): Promise<void> {
-  const saved = await api(owner, A, 'POST', '/online_order/settings', { delivery_orders: on });
-  expect(saved.status, JSON.stringify(saved.data)).toBe(200);
 }
 
 /** Every delivery zone of `a` gone: the run starts from none, as a business that has not set delivery up. */
@@ -81,13 +76,13 @@ async function inLightAndDark(name: string, what: string): Promise<void> {
 test.beforeAll(async ({ browser }) => {
   ({ owner, page, zoneId: tableZone } = await ownerWithOnlineOrders(browser, `e2e Reparto ${RUN}`, turnedOn));
   await saveSessionForTheSweep(owner);
-  await deliveryOrders(false);
+  await deliveryOrders(owner, false);
   await noZones();
 });
 
 test.afterAll(async () => {
   try {
-    await deliveryOrders(false);
+    await deliveryOrders(owner, false);
     await noZones();
     if (tableZone) await api(owner, A, 'POST', '/table/zones/delete', { id: tableZone });
   } finally {

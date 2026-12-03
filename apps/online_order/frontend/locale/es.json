@@ -128,7 +128,9 @@
         "confirm": "Rechazar",
         "titleDeletedTable": "¿Rechazar el pedido de una mesa borrada?",
         "titlePickup": "¿Rechazar el encargo de {name}?",
-        "titlePickupDeletedCustomer": "¿Rechazar el encargo de un cliente borrado?"
+        "titlePickupDeletedCustomer": "¿Rechazar el encargo de un cliente borrado?",
+        "titleDelivery": "¿Rechazar el encargo de {name}?",
+        "titleDeliveryDeletedCustomer": "¿Rechazar el encargo de un cliente borrado?"
       },
       "accepted": "El pedido de la mesa {number} está en su cuenta y va a cocina.",
       "rejected": "Se ha rechazado el pedido de la mesa {number}.",
@@ -139,7 +141,14 @@
       "rejectedPickupDeletedCustomer": "Se ha rechazado el encargo de un cliente borrado.",
       "acceptedPickup": "El encargo de {name} va a cocina.",
       "acceptedPickupDeletedCustomer": "El encargo de un cliente borrado va a cocina.",
-      "deletedCustomer": "Cliente borrado"
+      "deletedCustomer": "Cliente borrado",
+      "deliveryAt": "A domicilio · {time}",
+      "deliveryFee": "Envío {amount}",
+      "freeDelivery": "Envío gratis",
+      "rejectedDelivery": "Se ha rechazado el encargo de {name}.",
+      "rejectedDeliveryDeletedCustomer": "Se ha rechazado el encargo de un cliente borrado.",
+      "acceptedDelivery": "El encargo de {name} va a cocina.",
+      "acceptedDeliveryDeletedCustomer": "El encargo de un cliente borrado va a cocina."
     },
     "settings": {
       "title": "Ajustes",
