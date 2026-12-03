@@ -196,8 +196,18 @@ def test_a_session_open_for_days_counts_on_each_of_them(counting, at, acme):
 
     assert set(HubVisit.objects.values_list("day", flat=True)) == {DAY, NEXT_DAY}
     assert services.usage.active_people("acme", NEXT_DAY, 30) == (1, 1)
-    # So the sweep keeps looking into a hub whose session never logged in again (base.worker).
-    assert services.activation.hubs_visited_since(NEXT_DAY) == {"acme"}
+    # So the worker sees in use, and its sweep active, a hub whose session never logged in again (base.hub_visits).
+    assert services.activation.hubs_seen_since(NEXT_DAY) == {"acme": NOON + dt.timedelta(days=1)}
+
+
+def test_each_hub_seen_since_a_day_comes_with_the_last_activity_anyone_had_there(db):
+    later = NOON + dt.timedelta(days=1)
+    HubVisit.objects.create(host="acme", day=DAY, saas_user_id=ANA, last_seen_at=NOON)
+    HubVisit.objects.create(host="acme", day=NEXT_DAY, saas_user_id=OLGA, last_seen_at=later)
+    HubVisit.objects.create(host="globex", day=NEXT_DAY, saas_user_id=ANA)  # a row from before it was noted
+    HubVisit.objects.create(host="initech", day=DAY - dt.timedelta(days=1), saas_user_id=ANA, last_seen_at=NOON)
+
+    assert services.activation.hubs_seen_since(DAY) == {"acme": later, "globex": None}
 
 
 def test_a_pass_with_nothing_to_write_touches_nothing(counting, at, db, django_assert_num_queries):

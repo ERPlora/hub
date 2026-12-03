@@ -1,7 +1,7 @@
 """What the worker costs a business at rest (``base.hub_visits``, ``base.visit_index``).
 
 A business is entered only when its notice, the next run of one of its tasks or the next try of a delivery calls for it,
-and otherwise looked into once a minute if someone used it in the last week, once an hour if not. A notice brings one
+and otherwise looked into once a minute if someone used it in the last hour, once an hour if not. A notice brings one
 visit however many workers there are, a LISTEN made again brings every business once, and a task on demand with a time
 to come brings the visit at that time.
 
@@ -108,8 +108,27 @@ def test_a_business_nobody_uses_with_nothing_to_do_is_entered_once_an_hour(hub_a
     ]
 
 
-def test_a_business_used_in_the_last_week_is_looked_into_once_a_minute(hub_a, hub_b, worker_visits):
-    HubVisit.objects.create(host=hub_a.slug, day=(START - dt.timedelta(days=6)).date(), saas_user_id="42")
+def seen(hub, at: dt.datetime) -> None:
+    """Someone had activity in ``hub`` at ``at``: what the meter writes on control while they work there."""
+    HubVisit.objects.update_or_create(
+        host=hub.slug, day=at.date(), saas_user_id="42", defaults={"last_seen_at": at}
+    )
+
+
+def test_a_business_someone_used_two_hours_ago_with_nothing_to_do_is_entered_once_an_hour(
+    hub_a, hub_b, worker_visits
+):
+    seen(hub_a, START - 2 * HOUR)
+    at_rest(hub_a, hub_b)
+    worker_visits.serve(START)
+
+    found = entries([worker_visits], ticks_after(START, 2 * HOUR))
+
+    assert [now for _worker, alias, now in found if alias == hubs.HUB_A_ALIAS] == [START + HOUR, START + 2 * HOUR]
+
+
+def test_a_business_someone_is_using_is_looked_into_once_a_minute(hub_a, hub_b, worker_visits):
+    seen(hub_a, START - 10 * MINUTE)
     at_rest(hub_a, hub_b)
     worker_visits.serve(START)
 
@@ -207,21 +226,26 @@ def test_a_task_on_demand_with_a_time_to_come_brings_the_visit_at_that_time_and_
     assert found[0] == min(now for now in ticks if now >= minute)
 
 
-def test_a_business_someone_starts_to_use_again_is_looked_into_at_the_next_look_not_at_its_hour(
+def test_a_business_someone_comes_back_to_is_looked_into_at_the_next_look_then_every_minute_until_an_hour_after(
     hub_a, hub_b, worker_visits
 ):
+    seen(hub_a, START - dt.timedelta(days=1))
     at_rest(hub_a, hub_b)
-    worker_visits.serve(START)  # nobody used either this week: both put back for an hour
-    HubVisit.objects.create(host=hub_a.slug, day=START.date(), saas_user_id="42")  # its first notice lost
+    worker_visits.serve(START)  # nobody in either for a day: both put back for an hour
+    seen(hub_a, START + dt.timedelta(seconds=30))  # someone comes in; their first notice lost
 
-    found = entries([worker_visits], ticks_after(START, 2 * MINUTE))
+    found = entries([worker_visits], ticks_after(START, 2 * HOUR + 5 * MINUTE))
 
-    assert [now for _worker, alias, now in found if alias == hubs.HUB_A_ALIAS] == [START + MINUTE, START + 2 * MINUTE]
-    assert [now for _worker, alias, now in found if alias == hubs.HUB_B_ALIAS] == []
+    # In use until an hour after their last activity (the look at START + 61 min), then back to its hour.
+    assert [now for _worker, alias, now in found if alias == hubs.HUB_A_ALIAS] == [
+        *(START + MINUTE * minute for minute in range(1, 62)),
+        START + 61 * MINUTE + HOUR,
+    ]
+    assert [now for _worker, alias, now in found if alias == hubs.HUB_B_ALIAS] == [START + HOUR, START + 2 * HOUR]
 
 
 def test_a_worker_that_starts_leaves_the_businesses_in_use_where_the_list_has_them(hub_a, hub_b):
-    HubVisit.objects.create(host=hub_a.slug, day=START.date(), saas_user_id="42")
+    seen(hub_a, START)
     at_rest(hub_a, hub_b)
     valkey = FakeValkey()
     first, second = shared_valkey_workers(2, valkey)

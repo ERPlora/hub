@@ -13,7 +13,7 @@ Then it names, as an error, each ready business still without a database of its 
 not cut yet, ``manage.py cut_shared_hubs``): it never serves one, nor runs it on control. Every tick (5 s), the hubs
 with their own database that have something to do are visited (``base.hub_visits``: one whose channel was notified after
 a COMMIT, whose next task of an app on or next try of a delivery came, or whose check came, a minute after its last visit
-if someone used it in the last week and an hour if not; which is due is a list every worker shares,
+if someone used it in the last hour and an hour if not; which is due is a list every worker shares,
 ``base.visit_index``, so several workers share the hubs out): its outbox relayed
 (``base.relay``: each new event to the reactions of the apps that listen to it, exactly once, in the scope of the hub
 that recorded it) and the tasks of its apps that are due run (``scheduler.run_due``: the VeriFactu queue every minute,
