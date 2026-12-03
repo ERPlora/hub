@@ -101,4 +101,12 @@ describe('useInvoiceIssue', () => {
     await flush();
     expect(s.issued()).toHaveLength(1);
   });
+
+  it('a press once it is issued, before its page opens, issues no second invoice', async () => {
+    const s = await setup();
+    s.answerBy({ [ISSUE]: [201, CREATED] });
+    await s.run();
+    await s.run();
+    expect(s.issued()).toHaveLength(1);
+  });
 });
