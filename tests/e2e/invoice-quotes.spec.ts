@@ -178,6 +178,38 @@ async function paperColours(page: Page): Promise<{ background: number; text: num
     });
 }
 
+interface Surfaces {
+  content: string;
+  card: string;
+  canvas: string;
+  rule: string;
+  paper: { top: string; topColour: string; side: string; shadow: string };
+}
+
+/** The colour the sheet page's content is painted on, the shell's card and canvas tokens, and the paper's edges. */
+async function sheetSurfaces(page: Page): Promise<Surfaces> {
+  return shown(page)
+    .locator('ion-content')
+    .evaluate((content) => {
+      const resolve = (token: string): string => {
+        const probe = document.createElement('span');
+        probe.style.backgroundColor = `var(${token})`;
+        document.body.append(probe);
+        const colour = getComputedStyle(probe).backgroundColor;
+        probe.remove();
+        return colour;
+      };
+      const paper = getComputedStyle(content.querySelector('[data-testid=quote-sheet-paper]')!);
+      return {
+        content: getComputedStyle(content.shadowRoot!.querySelector('[part=background]')!).backgroundColor,
+        card: resolve('--ion-card-background'),
+        canvas: resolve('--ion-background-color'),
+        rule: resolve('--ion-border-color'),
+        paper: { top: paper.borderTopWidth, topColour: paper.borderTopColor, side: paper.borderLeftWidth, shadow: paper.boxShadow },
+      };
+    });
+}
+
 test('INVOICE-F36: the sheet follows the theme, light and dark, in the three sizes, its text readable on its paper', async ({ page }) => {
   await login(page, A, '/invoice/quotes');
   const made = await api<{ id: string }>(page.context(), A, 'POST', '/invoice/quotes', {
@@ -203,6 +235,14 @@ test('INVOICE-F36: the sheet follows the theme, light and dark, in the three siz
       if (scheme === 'dark') expect(colours.background, `a dark paper at ${size.label}`).toBeLessThan(0.1);
       else expect(colours.background, `a light paper at ${size.label}`).toBeGreaterThan(0.8);
       expect(colours.ratio, `its text readable at ${size.label} in ${scheme}`).toBeGreaterThanOrEqual(7);
+      // The sheet sits on the shell's content card, like any other screen; the paper on it is edged by a thin rule,
+      // only above and below on a phone, where it runs from edge to edge of the card.
+      const surfaces = await sheetSurfaces(page);
+      expect(surfaces.content, `the shell's content card at ${size.label} in ${scheme}`).toBe(surfaces.card);
+      expect(surfaces.content, `a card that stands out from the canvas at ${size.label} in ${scheme}`).not.toBe(surfaces.canvas);
+      expect([surfaces.paper.top, surfaces.paper.topColour], `the paper's rule at ${size.label} in ${scheme}`).toEqual(['1px', surfaces.rule]);
+      if (size.width < 768) expect(surfaces.paper.side, `no side rule on a phone in ${scheme}`).toBe('0px');
+      else expect([surfaces.paper.side, surfaces.paper.shadow === 'none'], `the paper's edges at ${size.label} in ${scheme}`).toEqual(['1px', false]);
       await capture(page, `APP-INVOICE-F36-${scheme}-${size.label}`);
       // The table, its totals and the annex, at the foot of the sheet.
       await shown(page).locator('ion-content').evaluate((content) => (content as HTMLElement & { scrollToBottom: (ms: number) => Promise<void> }).scrollToBottom(0));

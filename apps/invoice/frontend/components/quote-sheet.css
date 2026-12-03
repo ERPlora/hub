@@ -1,11 +1,8 @@
-/* The sheet of a quote or a manual invoice: a desk with the A4 paper on it, in the colours of the theme on screen, dark
-   with the dark one; the PDF the server prints keeps its white paper. Its parts size themselves by the paper's width
-   (container `sheet`), not the screen's: on a tablet with the side menu the paper is narrower than the screen. */
+/* The sheet of a quote or a manual invoice: the A4 paper on the shell's content card, in the colours of the theme on
+   screen, dark with the dark one; the PDF the server prints keeps its white paper. Its parts size themselves by the
+   paper's width (container `sheet`), not the screen's: on a tablet with the side menu the paper is narrower than the
+   screen. */
 
-/* The desk under the paper, in the shell's rounded content card. */
-ion-router-outlet#main > .ion-page.sheet-page > ion-content {
-  --background: var(--ion-background-color);
-}
 .sheet-desk {
   display: grid;
   gap: 14px;
@@ -37,6 +34,7 @@ ion-router-outlet#main > .ion-page.sheet-page > ion-content {
   gap: 18px;
   width: min(794px, 100%);
   padding: 52px var(--sheet-pad) 36px;
+  border: 1px solid var(--ion-border-color);
   border-radius: 4px;
   background: var(--ion-card-background);
   color: var(--sheet-ink);
@@ -57,6 +55,7 @@ ion-router-outlet#main > .ion-page.sheet-page > ion-content {
   .sheet-paper {
     --sheet-pad: 16px;
     padding: 24px var(--sheet-pad);
+    border-inline: 0;
     border-radius: 0;
     box-shadow: none;
   }
