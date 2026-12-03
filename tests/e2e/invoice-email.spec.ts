@@ -5,6 +5,7 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 import { A, api, login, settled, shown, signedInSpanish } from './helpers';
 import { cutLabels } from './field-labels';
 import { cleanInvoices, flowShots, issueByHand, openDialog, openInvoice, readyToInvoice } from './invoice-helpers';
+import { pressBarAction } from './topbar';
 import { stamp } from './sale-helpers';
 
 const CUSTOMER = `e2e Correo ${stamp()}`;
@@ -30,7 +31,7 @@ test.afterAll(() => cleanInvoices());
 const open = (page: Page): Promise<void> => openInvoice(page, invoice);
 
 async function windowOf(page: Page): Promise<Locator> {
-  await shown(page).locator('[data-testid=invoice-document-email]').click();
+  await pressBarAction(page, 'invoice-document-email');
   const dialog = openDialog(page, 'invoice-email');
   await expect(dialog).toBeVisible();
   return dialog;

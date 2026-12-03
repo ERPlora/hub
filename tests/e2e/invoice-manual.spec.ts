@@ -309,7 +309,8 @@ test('INVOICE-F05: the customer asks for the full invoice of their ticket, an F3
 
   await page.goto(`${A}/invoice/invoices/${ticket.id}`);
   const detail = shown(page);
-  await expect(a4(page).locator('.doc')).toContainText(/Simplified invoice\s*F2/);
+  // A ticket of a sale: its A4 is a copy (the original was the till's paper).
+  await expect(a4(page).locator('.doc')).toContainText(/Simplified invoice\s*Copy\s*F2/);
   await detail.locator('[data-testid=invoice-document-substitute]').click();
   const dialog = openDialog(page, 'invoice-substitute');
   await expect(dialog.locator('[data-testid=invoice-substitute-intro]')).toBeVisible();

@@ -2,6 +2,8 @@
 served to the screen's frame by a route of its own, framed only by the hub and running nothing."""
 
 import dataclasses
+import re
+from pathlib import Path
 
 import pytest
 from django.utils.html import escape
@@ -17,6 +19,7 @@ from base import pdf
 pytestmark = HUB_DB
 
 BY_INVOICE = "verifactu.record.by_invoice"
+TEMPLATE = Path(__file__).resolve().parents[1] / "templates" / "invoice" / "invoice.html"
 
 
 def printed_from(monkeypatch, download) -> str:
@@ -66,6 +69,15 @@ def test_a_copy_is_the_copy_its_pdf_prints(issuer, monkeypatch):
     pdf_of_the_copy = {"invoice_id": str(invoice.id), "duplicate": True}
     assert shown == printed_from(monkeypatch, lambda: run("invoice.invoice.pdf", pdf_of_the_copy))
     assert 'class="doc-copy">Copy<' in shown and 'class="doc-copy"' not in invoice_page(invoice)
+
+
+def test_on_screen_the_page_keeps_the_margins_and_the_boxes_of_its_paper():
+    screen, _, printed = TEMPLATE.read_text(encoding="utf-8").partition("@media print")
+
+    margin = re.search(r"@page \{ size: A4; margin: (\d+mm); \}", screen).group(1)
+    assert re.search(rf"\.sheet \{{[^}}]*padding: {margin};", screen)
+    assert re.search(r"\.bill-to \{[^}]*border: 1px solid #d9d6cf", screen)
+    assert not re.search(r"\.bill-to \{[^}]*(background|border)", printed)
 
 
 def test_a_record_that_cannot_be_read_shows_no_page(issuer, monkeypatch):
