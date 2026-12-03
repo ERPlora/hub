@@ -116,7 +116,7 @@
         "many": "orders"
       },
       "empty": "No orders to accept",
-      "emptyMessage": "The orders of tables without an open check will show up here.",
+      "emptyMessage": "The orders of tables without an open check and those ordered ahead will show up here.",
       "loadError": "The orders could not be loaded.",
       "retry": "Retry",
       "reconnecting": "Reconnecting…",

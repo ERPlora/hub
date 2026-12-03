@@ -81,7 +81,7 @@ describe('OrdersPage: the list', () => {
 
   it('without orders says so', async () => {
     const s = await setup();
-    expect(await s.emptySays()).toEqual(['No orders to accept', 'The orders of tables without an open check will show up here.']);
+    expect(await s.emptySays()).toEqual(['No orders to accept', 'The orders of tables without an open check and those ordered ahead will show up here.']);
   });
 
   itFollowsTheListLive(setup, { op: OP, testid: 'online-order-orders', rows: [FOUR], firstCell: 'Table 4 · Terrace' });

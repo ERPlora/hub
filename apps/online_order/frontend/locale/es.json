@@ -116,7 +116,7 @@
         "many": "pedidos"
       },
       "empty": "No hay pedidos por aceptar",
-      "emptyMessage": "Los pedidos de las mesas sin cuenta abierta aparecerán aquí.",
+      "emptyMessage": "Los pedidos de las mesas sin cuenta abierta y los encargos aparecerán aquí.",
       "loadError": "No se han podido cargar los pedidos.",
       "retry": "Reintentar",
       "reconnecting": "Reconectando…",
