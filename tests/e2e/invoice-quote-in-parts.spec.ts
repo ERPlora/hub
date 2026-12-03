@@ -59,12 +59,6 @@ async function convert(page: Page): Promise<Locator> {
   return sheet;
 }
 
-async function removeRow(page: Page, sheet: Locator, uid: number): Promise<void> {
-  await sheet.locator(`[data-testid=sheet-row-${uid}-more]`).click();
-  await page.locator(`[data-testid=sheet-row-${uid}-menu-remove]`).last().click();
-  await expect(sheet.locator(`[data-testid=sheet-row-${uid}]`)).toHaveCount(0);
-}
-
 /** The sheet painted, its series chosen. */
 async function paper(page: Page): Promise<void> {
   await expect(shown(page).locator('[data-testid=invoice-sheet-paper]')).toBeVisible();
@@ -89,8 +83,12 @@ test('INVOICE-F35: a quote invoiced a phase at a time is partially invoiced, and
   // The first phase: eight hours, retold, without the supplies, the footnote or «Attention of».
   await sheet.locator('[data-testid=sheet-row-2-description]').fill('Hours of work, phase 1');
   await sheet.locator('[data-testid=sheet-row-2-qty]').fill('8');
-  await removeRow(page, sheet, 5);
-  await removeRow(page, sheet, 4);
+  await sheet.locator('[data-testid=sheet-row-5-more]').click();
+  await page.locator('[data-testid=sheet-row-5-menu-remove]').last().click();
+  await expect(sheet.locator('[data-testid=sheet-row-5]')).toHaveCount(0);
+  await sheet.locator('[data-testid=sheet-row-4-more]').click();
+  await page.locator('[data-testid=sheet-row-4-menu-remove]').last().click();
+  await expect(sheet.locator('[data-testid=sheet-row-4]')).toHaveCount(0);
   await sheet.locator('[data-testid=sheet-block-footnote-more]').click();
   await page.locator('[data-testid=sheet-block-footnote-menu-remove]').last().click();
   await expect(sheet.locator('[data-testid=sheet-footnote]')).toHaveCount(0);
