@@ -309,7 +309,7 @@ Screen notices: the result of each action in a strip on top (green if it went we
 | No permission | What they cannot do does not show; if they arrive through another door, "You do not have permission". |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:4c78bf93b80c -->
+<!-- from WORKBOOK.md sha256:11e9cb4a1dc5 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -331,7 +331,7 @@ Screen notices: the result of each action in a strip on top (green if it went we
 | VERIFACTU-F17 | See the detail of a record and why it waits | done |
 | VERIFACTU-F18 | Verify the QR at the AEAT's site | partial — a record has yet to be checked in the installed app, which opens the AEAT's site since version 1.1.34 |
 | VERIFACTU-F19 | Give the QR and the fiscal status to the ticket and the invoice | done (Sales and Printing ask for it by name) |
-| VERIFACTU-F20 | Send later what could not go out (automatic contingency) | done — the worker runs it every minute, in each business |
+| VERIFACTU-F20 | Send later what could not go out (automatic contingency) | done — the worker runs it in each business, at most every minute and only while there is something to send |
 | VERIFACTU-F21 | Process the queue by hand | done |
 | VERIFACTU-F22 | Retry a queue entry | done |
 | VERIFACTU-F24 | Act on a record rejected by the AEAT | done |
@@ -706,12 +706,12 @@ If it fails: like VERIFACTU-F13.
 Involved: INVOICE-F07, INVOICE-F08, INVOICE-F09, INVOICE-F10
 
 ### VERIFACTU-F15 Send the record to the AEAT and collect its answer
-<!-- from WORKBOOK.md sha256:947789670279 -->
+<!-- from WORKBOOK.md sha256:98eae5d797ec -->
 Status: done — the worker sends it through the SaaS gateway; without `VERIFACTU_GATEWAY_URL` the records wait in the queue
 Actor: system
 Screen: none
 Steps:
-1. The sending pass (every minute, VERIFACTU-F20, or "Process queue") takes each chain whose AEAT wait
+1. The sending pass (the automatic one, VERIFACTU-F20, or "Process queue") takes each chain whose AEAT wait
    (`TiempoEsperaEnvio`) is over and whose first pending record is due, and gathers its pending records in chain
    order, up to 1,000 in one submission.
 2. It builds the envelope (the taxpayer, who files if it is ERPlora and, if any already tried to go out before,
@@ -814,16 +814,19 @@ goes out without a VeriFactu QR or receipt.
 Involved: INVOICE-F17, INVOICE-F18
 
 ### VERIFACTU-F20 Send later what could not go out (automatic contingency)
-<!-- from WORKBOOK.md sha256:a187e518d327 -->
-Status: done — the worker runs it every minute, in each business
+<!-- from WORKBOOK.md sha256:2cb1286314fb -->
+Status: done — the worker runs it in each business, at most every minute and only while there is something to send
 Actor: system
 Screen: Contingency
 Steps:
 1. While selling, nothing stops because of this: if the gateway, the AEAT or the network are down, charging goes on
    and the record waits.
-2. Every minute the system does the sending pass on every chain that is due, each one in its environment, in order
-   and respecting the wait the AEAT asked for; if passes were missed (server stopped), on coming back a single one
-   is done.
+2. The system does the sending pass on every chain that is due, each one in its environment, in order and respecting
+   the wait the AEAT asked for; if passes were missed (server stopped), on coming back a single one is done. A record
+   just sealed goes out in the next minute, and one waiting for its retry or for the AEAT's wait, in the first minute
+   it is due. Whatever cannot go out even when it is due (the route not finished, the gateway not configured, a
+   business outside Spain) is tried again every minute; whatever the gateway refused waits for a change or for
+   "Retry". With nothing to send there is no pass.
 3. Whatever fails again waits longer (5, 10, 20, 40 and 60 minutes), with no limit of attempts.
 4. The pass's event is left in **Events**, for example "Queue processed. Sent: 3 · accepted: 3 · rejected: 0 ·
    waiting: 0.".
@@ -1126,7 +1129,7 @@ invoice** (`TICKET-2026-000012`) or by its sequence; an issuer, by its tax ID.
 All of them can be followed live.
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:b067be5c44e3 -->
+<!-- from WORKBOOK.md sha256:d2bcaa0515b8 -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
@@ -1134,7 +1137,7 @@ All of them can be followed live.
 | Corrects a rejected or accepted-with-errors record | correct | F24 | `verifactu.record.correct` |
 | Seals the cancellation record of an invoice issued by error | correct | F30 | `verifactu.record.cancel` |
 | Sends a record right away (and the earlier ones of its chain) | send | F25 | `verifactu.record.transmit` |
-| Does the queue's sending pass (also the every-minute task) | send | F20, F21 | `verifactu.contingency.process` |
+| Does the queue's sending pass (also the scheduled task) | send | F20, F21 | `verifactu.contingency.process` |
 | Sets a record to go out with the next pass | send | F22 | `verifactu.contingency.retry` |
 | Asks the AEAT whether it already has a queue record; if it has it, it leaves the queue as registered | send | F35 | `verifactu.record.reconcile` |
 | Verifies the fingerprint chain | view | F26 | `verifactu.chain.validate` |

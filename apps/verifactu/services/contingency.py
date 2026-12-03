@@ -1,5 +1,5 @@
-"""The queue (``verifactu.contingency.*``): its pass now, as the scheduled task runs it every minute, and a
-record put out with the next one."""
+"""The queue (``verifactu.contingency.*``): its pass now, as the scheduled task runs it while the queue has something
+to send, and a record put out with the next one."""
 
 
 from django.utils import timezone
@@ -28,7 +28,8 @@ from .writes import TRANSMIT, _event
     output=TransmitOut,
     ai={
         "description": "Process the VeriFactu queue now: every chain whose turn has come goes to the AEAT in order, "
-        "declared as late when it failed before. It is what the scheduled task does every minute.",
+        "declared as late when it failed before. It is what the scheduled task does, at most every minute, while the "
+        "queue has something to send.",
         "risk": "high",
         "asks": {
             "en": (
@@ -52,7 +53,7 @@ def process_queue(ctx: OperationContext, data: NoInput) -> TransmitOut:
             "rejected": tally.rejected,
             "waiting": tally.waiting,
         }
-        # The scheduled pass every minute leaves a line only when it sent something.
+        # The scheduled pass leaves a line only when it sent something.
         if tally.sent or by_a_person:
             _event(ctx, Event.Kind.QUEUE_PROCESSED, "queue_processed", counts)
         record_event(ctx, events.CONTINGENCY_PROCESSED, counts)

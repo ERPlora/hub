@@ -1,9 +1,9 @@
 <script setup lang="ts">
-// Online orders → Orders (ONLINE_ORDER-F05, F10): the orders of the tables without an open check and those ordered
-// ahead for pickup, oldest first and live, read whole as the QR codes are. «Accept» puts one into its table's check, or
-// a pickup one into its own takeaway check, and sends it to the kitchen without asking; «Reject» asks first, because it
-// cannot be undone. While an order is decided both its buttons wait, so a second tap sends nothing. A deleted table's
-// order can only be rejected.
+// Online orders → Orders (ONLINE_ORDER-F05, F10, F15): the orders of the tables without an open check and those
+// ordered ahead for pickup or delivery, oldest first and live, read whole as the QR codes are. «Accept» puts one into
+// its table's check, or one ordered ahead into its own check, and sends it to the kitchen without asking; «Reject» asks
+// first, because it cannot be undone. While an order is decided both its buttons wait, so a second tap sends nothing. A
+// deleted table's order can only be rejected.
 import {
   DataTable,
   type DataTableAction,
@@ -35,20 +35,35 @@ const canDecide = computed(() => session.can('online_order.change_order'));
 
 const list = useLiveAllRows('online_order.order.list');
 
+/** What the texts of an order ahead say it is for, by its channel. */
+const AHEAD = { takeaway: 'Pickup', delivery: 'Delivery' } as const;
+
 function tableOf(row: WaitingOrderOut): string {
-  if (row.channel === 'takeaway') {
-    return t('online_order.orders.pickupAt', { time: formatDateTime(row.pickup_at, locale.value, { timeZone: zone.value }) });
+  if (row.channel !== 'dine_in') {
+    const time = formatDateTime(row.pickup_at, locale.value, { timeZone: zone.value });
+    return t(`online_order.orders.${row.channel === 'delivery' ? 'deliveryAt' : 'pickupAt'}`, { time });
   }
   if (row.number === null) return t('online_order.orders.deletedTable');
   if (row.zone_name === null) return t('online_order.orders.table', { number: row.number });
   return t('online_order.orders.tableInZone', { number: row.number, zone: row.zone_name });
 }
 
-/** Who ordered it for pickup, with their phone; nothing for a table's order. */
+/** Who ordered it ahead, with their phone and, for delivery, where it goes; nothing for a table's order. */
 function customerOf(row: WaitingOrderOut): string {
-  if (row.channel !== 'takeaway') return '';
-  if (row.customer_name === null) return t('online_order.orders.deletedCustomer');
-  return [row.customer_name, row.customer_phone].filter(Boolean).join(' · ');
+  if (row.channel === 'dine_in') return '';
+  const who = row.customer_name === null ? [t('online_order.orders.deletedCustomer')] : [row.customer_name, row.customer_phone];
+  return [...who, row.address, row.postal_code].filter(Boolean).join(' · ');
+}
+
+/** What it orders, and for delivery its charge last. */
+function summaryOf(row: WaitingOrderOut): string {
+  const lines = orderSummary(row.lines);
+  if (row.channel !== 'delivery') return lines;
+  const fee = row.delivery_fee ?? 0;
+  const charge = fee
+    ? t('online_order.orders.deliveryFee', { amount: formatMoney(fee, locale.value, money.value) })
+    : t('online_order.orders.freeDelivery');
+  return `${lines} · ${charge}`;
 }
 
 const columns = computed<DataTableColumn<WaitingOrderOut>[]>(() => [
@@ -62,7 +77,7 @@ const columns = computed<DataTableColumn<WaitingOrderOut>[]>(() => [
     key: 'summary',
     label: t('online_order.orders.columns.summary'),
     priority: 'high',
-    format: (_, row) => orderSummary(row.lines),
+    format: (_, row) => summaryOf(row),
   },
   { key: 'total', label: t('online_order.orders.columns.total'), format: (_, row) => formatMoney(row.total, locale.value, money.value) },
   {
@@ -86,7 +101,7 @@ const actions = computed<DataTableAction<WaitingOrderOut>[]>(() =>
           icon: 'ion:checkmark-outline',
           color: 'success',
           pinned: true,
-          hidden: (row) => row.channel !== 'takeaway' && row.number === null,
+          hidden: (row) => row.channel === 'dine_in' && row.number === null,
           loading: waits,
         },
         {
@@ -104,11 +119,13 @@ const acceptance = useCommand('online_order.order.accept');
 const rejection = useCommand('online_order.order.reject');
 const failure = (error: unknown) => (error instanceof Error && error.message ? error.message : t('online_order.orders.failed'));
 
-/** A text about the row's order: by its table's number, the deleted table's own (`<key>DeletedTable`) or, for pickup,
- *  by who ordered it (`<key>Pickup`; `<key>PickupDeletedCustomer` once their card was deleted). */
+/** A text about the row's order: by its table's number, the deleted table's own (`<key>DeletedTable`) or, ordered
+ *  ahead, by who ordered it (`<key>Pickup` or `<key>Delivery`; with `DeletedCustomer` after it once their card was
+ *  deleted). */
 function said(row: WaitingOrderOut, key: string): string {
-  if (row.channel === 'takeaway') {
-    return row.customer_name === null ? t(`${key}PickupDeletedCustomer`) : t(`${key}Pickup`, { name: row.customer_name });
+  if (row.channel !== 'dine_in') {
+    const ahead = `${key}${AHEAD[row.channel]}`;
+    return row.customer_name === null ? t(`${ahead}DeletedCustomer`) : t(ahead, { name: row.customer_name });
   }
   return row.number === null ? t(`${key}DeletedTable`) : t(key, { number: row.number });
 }

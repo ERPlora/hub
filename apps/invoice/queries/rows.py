@@ -125,7 +125,7 @@ def remaining_of(invoice: Invoice) -> int:
 
 def _loaded(invoice: Invoice) -> Invoice:
     return (
-        Invoice.objects.select_related("rectifies", "substitutes", "source_sale")
+        Invoice.objects.select_related("rectifies", "substitutes")
         .prefetch_related(
             Prefetch("lines", queryset=InvoiceLine.objects.order_by("position", "id")),
             Prefetch(
@@ -171,7 +171,7 @@ def invoice_detail(invoice: Invoice) -> dict:
         "tax_breakdown": invoice.tax_breakdown,
         "rectification_kind": invoice.rectification_kind,
         "sale_id": invoice.source_sale_id,
-        "sale_number": invoice.source_sale.number if invoice.source_sale_id else "",
+        "sale_number": invoice.origin,
         "refund_id": invoice.source_refund_id,
         "quote": Quote.objects.filter(invoice=invoice).values("id", "number").first(),
         "rectifies": _link(invoice.rectifies),

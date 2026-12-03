@@ -7,13 +7,16 @@ has at most one default series. The issuer is a single row.
 """
 
 import datetime as dt
+import uuid
+
 import pytest
-from django.db import IntegrityError
+from django.db import IntegrityError, connections
 from django.utils import translation
 from live.operations import atomic
 
 from apps.invoice.models import Invoice, InvoiceLine, InvoiceSeries, Issuer
 from apps.invoice.tests.conftest import HUB_DB
+from base.tenancy.context import current_alias
 
 pytestmark = HUB_DB
 
@@ -42,19 +45,6 @@ def document(
         base_amount=base,
         tax_amount=tax,
         **more,
-    )
-
-
-def a_sale(number="20261014-0001"):
-    """A bare charged sale (the foreign keys need a real row; the operations are tested elsewhere)."""
-    from apps.sale.models.sales import Sale
-
-    return Sale.objects.create(
-        number=number,
-        business_day=TODAY,
-        sequence=int(number[-4:]),
-        idempotency_key=f"key-{number}",
-        total=1210,
     )
 
 
@@ -156,7 +146,7 @@ def test_a_substitute_names_its_ticket_and_a_ticket_has_one_at_most():
 
 
 def test_one_invoice_per_sale_and_one_rectification_per_void():
-    sale_id = a_sale().id
+    sale_id = uuid.uuid7()
     fact = series()
     rect = series("RECT", invoice_type="R1")
     original = document(fact, 1, source_type="sale", source_sale_id=sale_id)
@@ -184,9 +174,7 @@ def test_one_invoice_per_sale_and_one_rectification_per_void():
 
 
 def test_one_rectification_per_refund():
-    from apps.sale.models.refunds import Refund
-
-    refund_id = Refund.objects.create(sale=a_sale(), total=121, reason="broken").id
+    refund_id = uuid.uuid7()
     original = document(series(), 1)
     rect = series("RECT", invoice_type="R1")
     document(
@@ -209,6 +197,15 @@ def test_one_rectification_per_refund():
             source_refund_id=refund_id,
         )
     )
+
+
+def test_a_document_keeps_its_sale_and_its_refund_by_id_even_when_sales_has_no_such_rows():
+    original = document(series(), 1, source_type="sale", source_sale_id=uuid.uuid7())
+    rect = series("RECT", invoice_type="R1")
+    document(rect, 1, base=-100, tax=-21, rectifies=original, source_type="refund", source_refund_id=uuid.uuid7())
+
+    # The checks Postgres defers to the commit, run now.
+    connections[current_alias()].check_constraints()
 
 
 def test_kinds_of_document():
