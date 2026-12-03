@@ -1932,7 +1932,9 @@ permisos, hacer presupuestos y emitir (`invoice.add_quote` e `invoice.add_invoic
   cobró (`sold_by`) y la ficha de Personal a la que se atribuyó (`staff_id`), que Ventas da en
   `sale.sale.invoice_source`; la rectificativa y la F3 que sustituye un tique heredan los de su original
   (`services/issuing.py::_origin_of`), y la factura a mano los deja vacíos. La migración `0016_sale_origin` los copió
-  de su venta en los documentos ya emitidos, sin tocar nada más de ellos. No salen en la API ni en las pantallas.
+  de su venta en los documentos ya emitidos, sin tocar nada más de ellos, y `0017_sale_origin_catch_up` repite la
+  copia en los que el código anterior emitió mientras se desplegaba la 0016. De quién es un documento se lee de
+  `sold_by` y `staff_id` (`queries/ownership.py`), sin preguntar a Ventas. No salen en la API ni en las pantallas.
 - **Inmutable**: ninguna operación cambia importes, partes, número ni fechas de un documento emitido;
   solo `status` y `paid_at` (pagar, cancelar al rectificar entera). Se corrige con una rectificativa
   por diferencias (importes negativos, `rectification_kind = "I"`); nunca se borra.

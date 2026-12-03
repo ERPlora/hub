@@ -94,7 +94,7 @@ class TestOwned:
         assert ITEMS.visible(ctx_of(person("carla"))).count() == 0
 
     def test_theirs_are_a_persons_rows_whatever_the_caller_holds(self, items):
-        # What another model whose rows follow these reads them by: an invoice is whoever's its sale is.
+        # What another model whose rows follow these reads them by: a rectifying invoice is whoever's its original is.
         theirs = ITEMS.theirs(Me(username="bea", records=frozenset()))
         assert set(theirs.values_list("pk", flat=True)) == {items["bea"]}
 
