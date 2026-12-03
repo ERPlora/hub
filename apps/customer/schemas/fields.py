@@ -135,7 +135,7 @@ Stage = Literal[
     "vip",
 ]
 Source = Literal[
-    "walk_in", "website", "phone", "referral", "social", "whatsapp", "import", "other"
+    "walk_in", "website", "phone", "referral", "social", "whatsapp", "email", "import", "other"
 ]
 PreferredChannel = Literal["none", "email", "sms", "whatsapp", "phone"]
 FieldType = Literal["text", "number", "date", "boolean", "select", "textarea"]
@@ -150,7 +150,7 @@ Purpose = Annotated[
 
 ANNUAL_DATE = "YYYY-MM-DD, or --MM-DD when the year is not known (--03-14 is the 14th of March)."
 STAGE = "The customer's stage: lead, prospect, first_purchase, active, at_risk, dormant, churned or vip."
-SOURCE = "Where the customer came from: walk_in, website, phone, referral, social, whatsapp, import or other."
+SOURCE = "Where the customer came from: walk_in, website, phone, referral, social, whatsapp, email, import or other."
 CHANNEL = (
     "The channel they prefer to be contacted by: none, email, sms, whatsapp or phone."
 )

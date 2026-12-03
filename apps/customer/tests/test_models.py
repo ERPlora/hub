@@ -103,6 +103,7 @@ def test_choices():
         "referral",
         "social",
         "whatsapp",
+        "email",
         "import",
         "other",
     ]

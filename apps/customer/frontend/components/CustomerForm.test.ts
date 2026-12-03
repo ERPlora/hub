@@ -184,11 +184,11 @@ describe('CustomerForm: «Add» (F01)', () => {
   it('source, stage and channel are selects with their names; a card from an import keeps «Import»', async () => {
     const s = await setup({ form: { source: 'import' } });
     const texts = (id: string) => s.select(id)!.findAll('ion-select-option').map((o) => o.text());
-    expect(texts('source')).toEqual(['Walk-in', 'Phone', 'WhatsApp', 'Website', 'Social media', 'Referral', 'Other', 'Import']);
+    expect(texts('source')).toEqual(['Walk-in', 'Phone', 'WhatsApp', 'Email', 'Website', 'Social media', 'Referral', 'Other', 'Import']);
     expect(texts('lifecycle_stage')).toEqual(['Lead', 'Prospect', '1st purchase', 'Active', 'At risk', 'Dormant', 'Churned', 'VIP']);
     expect(texts('preferred_channel')).toEqual(['None', 'Email', 'SMS', 'WhatsApp', 'Phone']);
     const fresh = await setup();
-    expect(fresh.select('source')!.findAll('ion-select-option')).toHaveLength(7);
+    expect(fresh.select('source')!.findAll('ion-select-option')).toHaveLength(8);
   });
 });
 

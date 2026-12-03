@@ -52,6 +52,6 @@ describe('filtersInUse', () => {
 
 describe('SOURCES', () => {
   it('offers every source a card can have, imported included', () => {
-    expect(SOURCES).toEqual(['walk_in', 'phone', 'whatsapp', 'website', 'social', 'referral', 'import', 'other']);
+    expect(SOURCES).toEqual(['walk_in', 'phone', 'whatsapp', 'email', 'website', 'social', 'referral', 'import', 'other']);
   });
 });
