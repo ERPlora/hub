@@ -131,62 +131,56 @@ const canDismiss = useUnsavedFormOnOpen('online-order-zone-form', () => typed(mo
     @submit="save"
   >
     <template #default="{ fieldErrors }">
-      <div class="online-order-zone-form">
-        <BusinessMoneyError />
-        <ion-input
-          data-testid="online-order-zone-form-name"
-          name="name"
-          :value="form.name"
-          :label="t('online_order.zones.form.name')"
-          label-placement="floating"
-          fill="outline"
-          mode="md"
-          :maxlength="100"
-          :error-text="fieldErrors.name"
-          :class="{ 'ion-invalid': !!fieldErrors.name, 'ion-touched': !!fieldErrors.name }"
-          @ion-input="form = { ...form, name: String($event.detail.value ?? '') }"
-        />
-        <ion-input
-          data-testid="online-order-zone-form-postal_codes"
-          name="postal_codes"
-          :value="form.codes"
-          :label="t('online_order.zones.form.postalCodes')"
-          label-placement="floating"
-          fill="outline"
-          mode="md"
-          :helper-text="t('online_order.zones.form.postalCodesHint')"
-          :error-text="fieldErrors.postal_codes"
-          :class="{ 'ion-invalid': !!fieldErrors.postal_codes, 'ion-touched': !!fieldErrors.postal_codes }"
-          @ion-input="form = { ...form, codes: String($event.detail.value ?? '') }"
-        />
-        <MoneyInput
-          v-model="form.minOrder"
-          testid="online-order-zone-form-min_order"
-          name="min_order"
-          :label="t('online_order.zones.form.minOrder')"
-          :money="money"
-          :helper-text="t('online_order.zones.form.minOrderHint')"
-          :error-text="fieldErrors.min_order"
-          :show-error="tried"
-        />
-        <MoneyInput
-          v-model="form.fee"
-          testid="online-order-zone-form-delivery_fee"
-          name="delivery_fee"
-          :label="t('online_order.zones.form.deliveryFee')"
-          :money="money"
-          :helper-text="t('online_order.zones.form.deliveryFeeHint')"
-          :error-text="fieldErrors.delivery_fee"
-          :show-error="tried"
-        />
-      </div>
+      <BusinessMoneyError />
+      <ion-input
+        data-testid="online-order-zone-form-name"
+        name="name"
+        :value="form.name"
+        :label="t('online_order.zones.form.name')"
+        label-placement="floating"
+        fill="outline"
+        mode="md"
+        :maxlength="100"
+        :error-text="fieldErrors.name"
+        :class="{ 'ion-invalid': !!fieldErrors.name, 'ion-touched': !!fieldErrors.name }"
+        @ion-input="form = { ...form, name: String($event.detail.value ?? '') }"
+      />
+      <ion-input
+        class="ion-margin-top"
+        data-testid="online-order-zone-form-postal_codes"
+        name="postal_codes"
+        :value="form.codes"
+        :label="t('online_order.zones.form.postalCodes')"
+        label-placement="floating"
+        fill="outline"
+        mode="md"
+        :helper-text="t('online_order.zones.form.postalCodesHint')"
+        :error-text="fieldErrors.postal_codes"
+        :class="{ 'ion-invalid': !!fieldErrors.postal_codes, 'ion-touched': !!fieldErrors.postal_codes }"
+        @ion-input="form = { ...form, codes: String($event.detail.value ?? '') }"
+      />
+      <MoneyInput
+        v-model="form.minOrder"
+        class="ion-margin-top"
+        testid="online-order-zone-form-min_order"
+        name="min_order"
+        :label="t('online_order.zones.form.minOrder')"
+        :money="money"
+        :helper-text="t('online_order.zones.form.minOrderHint')"
+        :error-text="fieldErrors.min_order"
+        :show-error="tried"
+      />
+      <MoneyInput
+        v-model="form.fee"
+        class="ion-margin-top"
+        testid="online-order-zone-form-delivery_fee"
+        name="delivery_fee"
+        :label="t('online_order.zones.form.deliveryFee')"
+        :money="money"
+        :helper-text="t('online_order.zones.form.deliveryFeeHint')"
+        :error-text="fieldErrors.delivery_fee"
+        :show-error="tried"
+      />
     </template>
   </FormModal>
 </template>
-
-<style scoped>
-.online-order-zone-form {
-  display: grid;
-  gap: 14px;
-}
-</style>
