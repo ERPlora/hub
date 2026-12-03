@@ -1,0 +1,164 @@
+// The quote's sheet as a page (INVOICE-F36, F37, F30, F33 to F35): a new quote written from scratch and saved, a saved
+// one opened as it is with its status and what can be done with it, an answered one that reads as the paper prints it,
+// and what the page says while it loads, when the quote is not found and when it cannot be saved.
+import { AppPage } from '@erplora/ui/shell';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
+import { accessibleName } from '../../../../base/frontend/__tests__/mount-base';
+import { business, click, errorFrame, flush, type MountOptions, mountInvoice, OWNER } from '../__tests__/mount-invoice';
+import { QUOTE } from '../__tests__/quote';
+import QuoteConvertModal from '../components/QuoteConvertModal.vue';
+import SendEmailModal from '../components/SendEmailModal.vue';
+import { plain } from '../lib/format';
+import type { QuoteOut } from '../operations/quotes';
+import QuoteSheetPage from './QuoteSheetPage.vue';
+
+const mocks = vi.hoisted(() => ({ confirm: vi.fn() }));
+vi.mock('@erplora/ui/components', async (importOriginal) =>
+  (await import('../../../../base/frontend/__tests__/confirm')).componentsConfirmingWith(importOriginal, mocks.confirm),
+);
+beforeEach(() => mocks.confirm.mockReset());
+
+const MAKER = withMenu('invoice', { ...OWNER, permissions: [...OWNER.permissions, 'invoice.view_quote', 'invoice.add_quote'] });
+const LOOKER = withMenu('invoice', { ...OWNER, permissions: ['invoice.view_invoice', 'invoice.view_quote'] });
+const DRAFT: QuoteOut = { ...QUOTE, status: 'draft', customer_id: null };
+const ACCEPTED: QuoteOut = { ...QUOTE, status: 'accepted', customer_id: null, decided_at: '2026-11-25T09:30:00Z' };
+
+async function setup(id: string | undefined, options: MountOptions = {}) {
+  const m = await mountInvoice(QuoteSheetPage, { path: id ? `/invoice/quotes/${id}` : '/invoice/quotes/new', props: id ? { id } : {}, session: MAKER, ...options });
+  const call = await m.live();
+  await m.result('base.business.get', business());
+  await m.result('invoice.invoice.line_defaults', { tax_rate: '21.00' });
+  const text = (testid: string) => plain(m.find(testid).text());
+  const named = (testid: string) => [accessibleName(m.find(testid).element), plain(m.find(testid).text())];
+  return { ...m, call, text, named };
+}
+
+describe('QuoteSheetPage: a new quote', () => {
+  it('opens a blank sheet with one item to write and Save', async () => {
+    const s = await setup(undefined);
+    expect(s.find('sheet-heading').text()).toBe('Quote');
+    expect(s.find('sheet-number').text()).toBe('—');
+    expect(s.wrapper.findAll('.sheet-row--item')).toHaveLength(1);
+    expect(s.find('quote-sheet-save').text()).toBe('Save');
+    expect(s.find('quote-sheet-pdf').exists()).toBe(false);
+    expect(s.find('quote-sheet-status').exists()).toBe(false);
+  });
+
+  it('adds up what is typed as it is typed', async () => {
+    const s = await setup(undefined);
+    await s.find('sheet-row-1-description').setValue('Analysis');
+    await s.find('sheet-row-1-qty').setValue('4');
+    await s.find('sheet-row-1-price').setValue('45');
+    await flush();
+    expect(s.text('sheet-row-1-amount')).toBe('€180.00');
+    expect(s.text('sheet-totals-total')).toMatch(/€217\.80$/);
+  });
+
+  it('says what is missing instead of saving, and keeps what was typed', async () => {
+    const s = await setup(undefined);
+    await click(s.find('quote-sheet-save').element);
+    await flush();
+    expect(s.sent()).toEqual([]);
+    expect(s.text('quote-sheet-failure')).toContain('Some parts of the quote are not complete yet.');
+    expect(s.text('sheet-customer-error')).toBe('Enter the customer’s name or choose their card.');
+    expect(s.text('sheet-row-1-error')).toBe('Write its description, quantity, price and rate.');
+  });
+});
+
+describe('QuoteSheetPage: a saved quote', () => {
+  it('loads with the shape of the sheet, then opens it as it is with its status', async () => {
+    const s = await setup('q1');
+    expect(s.find('quote-sheet-loading').exists()).toBe(true);
+    await s.result('invoice.quote.get', DRAFT);
+    expect(s.find('quote-sheet-loading').exists()).toBe(false);
+    expect(s.text('quote-sheet-status')).toBe('Draft');
+    expect(s.text('sheet-number')).toBe('PRE-2026-000001');
+    expect((s.find('sheet-customer-name').element as HTMLInputElement).value).toBe('Reformas Lema SL');
+  });
+
+  it('a draft offers the PDF, the email, marking it sent and answering it, each by its icon alone', async () => {
+    const s = await setup('q1');
+    await s.result('invoice.quote.get', DRAFT);
+    expect(s.named('quote-sheet-pdf')).toEqual(['Download PDF', '']);
+    expect(s.named('quote-sheet-email')).toEqual(['Send by email', '']);
+    expect(s.named('quote-sheet-mark-sent')).toEqual(['Mark as sent', '']);
+    expect(s.named('quote-sheet-accept')).toEqual(['Mark as accepted', '']);
+    expect(s.named('quote-sheet-reject')).toEqual(['Mark as rejected', '']);
+    expect(s.find('quote-sheet-convert').exists()).toBe(false);
+    await click(s.find('quote-sheet-email').element);
+    expect(s.wrapper.findComponent(SendEmailModal).props('open')).toBe(true);
+  });
+
+  it('says to whom and when each email went', async () => {
+    const s = await setup('q1');
+    await s.result('invoice.quote.get', { ...DRAFT, status: 'pending' });
+    const sent = { id: 'e1', to: 'lema@example.com', status: 'sent', requested_at: '2026-11-24T11:00:00Z', sent_at: '2026-11-24T11:00:05Z', reason: '' };
+    await s.result('invoice.quote_email.list', { customer_email: 'lema@example.com', emails: [sent] });
+    expect(s.text('quote-sheet-emailed')).toMatch(/^Sent to lema@example\.com on .*2026/);
+  });
+
+  it('a pending quote is no longer marked as sent', async () => {
+    const s = await setup('q1');
+    await s.result('invoice.quote.get', { ...DRAFT, status: 'pending' });
+    expect(s.find('quote-sheet-mark-sent').exists()).toBe(false);
+    expect(s.find('quote-sheet-accept').exists()).toBe(true);
+  });
+
+  it('an accepted quote reads as the paper prints it, says when it was accepted and converts into an invoice', async () => {
+    const s = await setup('q1');
+    await s.result('invoice.quote.get', ACCEPTED);
+    expect(s.find('sheet-customer-name').exists()).toBe(false);
+    expect(s.find('quote-sheet-save').exists()).toBe(false);
+    expect(s.text('quote-sheet-answered')).toContain('Accepted on');
+    expect(s.find('quote-sheet-accept').exists()).toBe(false);
+    await click(s.find('quote-sheet-convert').element);
+    expect(s.wrapper.findComponent(QuoteConvertModal).props()).toMatchObject({ open: true, quote: ACCEPTED });
+  });
+
+  it('whoever only looks reads it and downloads its PDF', async () => {
+    const s = await setup('q1', { session: LOOKER });
+    await s.result('invoice.quote.get', DRAFT);
+    expect(s.find('sheet-customer-name').exists()).toBe(false);
+    expect(s.find('quote-sheet-pdf').exists()).toBe(true);
+    expect(s.find('quote-sheet-email').exists()).toBe(false);
+    expect(s.find('quote-sheet-mark-sent').exists()).toBe(false);
+  });
+
+  it('says so when the quote does not exist', async () => {
+    const s = await setup('q404');
+    s.call.push(errorFrame(s.subId('invoice.quote.get'), 'invoice.quote_not_found'));
+    await flush();
+    expect(s.text('quote-sheet-load-error')).toContain('Quote not found');
+  });
+
+  it('Back asks before leaving what was written unsaved, and leaves at once with nothing to lose', async () => {
+    const s = await setup('q1');
+    await s.result('invoice.quote.get', DRAFT);
+    const beforeBack = s.wrapper.findComponent(AppPage).props('beforeBack') as () => Promise<boolean>;
+    expect(await beforeBack()).toBe(true);
+    expect(mocks.confirm).not.toHaveBeenCalled();
+    await s.find('sheet-contact').setValue('Coral Verde');
+    mocks.confirm.mockResolvedValue(false);
+    expect(await beforeBack()).toBe(false);
+    expect(mocks.confirm).toHaveBeenCalledWith(expect.objectContaining({ title: 'Discard the changes?' }));
+  });
+
+  it('keeps what was written when it cannot be saved, with Retry', async () => {
+    const s = await setup('q1');
+    await s.result('invoice.quote.get', DRAFT);
+    await s.find('sheet-contact').setValue('Coral Verde');
+    s.answerBy({ '/api/invoice/quotes/update': [503, { error: { code: 'internal_error', message: '' } }] });
+    await click(s.find('quote-sheet-save').element);
+    await flush();
+    expect(s.text('quote-sheet-failure')).toContain('The quote could not be saved');
+    expect(s.text('quote-sheet-failure')).toContain('Your changes are still on the sheet.');
+    expect((s.find('sheet-contact').element as HTMLInputElement).value).toBe('Coral Verde');
+    s.answerBy({ '/api/invoice/quotes/update': [200, { ...DRAFT, customer_contact: 'Coral Verde' }] });
+    await click(s.find('quote-sheet-retry').element);
+    await flush();
+    expect(s.sent().filter((call) => call.path === '/api/invoice/quotes/update')).toHaveLength(2);
+    expect(s.find('quote-sheet-failure').exists()).toBe(false);
+  });
+});

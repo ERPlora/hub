@@ -1,5 +1,5 @@
-"""Quotes (INVOICE-F28 to INVOICE-F31): made with their own number, changed only while pending, accepted or rejected,
-expired once their validity has passed, and found and read again. A quote is not a fiscal document: it spends no number
+"""Quotes (INVOICE-F28 to INVOICE-F31): made with their own number, changed only while a draft or pending, accepted or
+rejected, expired once sent and their validity has passed, and found and read again. A quote is not a fiscal document: it spends no number
 of an invoice series."""
 
 import datetime as dt
@@ -25,10 +25,14 @@ def listed(**params) -> list[str]:
     return [row.number for row in run("invoice.quote.list", params).rows]
 
 
-def test_a_quote_takes_its_own_number_and_waits_pending(today):
+def mark_sent(quote):
+    return run("invoice.quote.mark_sent", {"number": quote.number})
+
+
+def test_a_quote_takes_its_own_number_and_is_born_a_draft(today):
     quote = make_quote(notes="Materials not included.")
     assert quote.number == f"PRE-{today.year}-000001"
-    assert (quote.status, quote.expired) == ("pending", False)
+    assert (quote.status, quote.expired) == ("draft", False)
     assert (quote.date, quote.valid_until) == (today, today + dt.timedelta(days=30))
     assert (quote.customer_name, quote.customer_id, quote.notes) == ("Reformas Lema", None, "Materials not included.")
     assert (quote.base_amount, quote.tax_amount, quote.total_amount, quote.currency) == (80000, 16800, 96800, "EUR")
@@ -155,7 +159,7 @@ def test_a_change_keeps_its_date_and_validity_in_order(today):
 
 
 @pytest.mark.parametrize("action", ["accept", "reject"])
-def test_only_a_pending_quote_is_changed(action, today):
+def test_an_answered_quote_is_not_changed(action, today):
     quote = make_quote()
     decide(action, quote)
     with pytest.raises(Conflict) as refused:
@@ -165,7 +169,7 @@ def test_only_a_pending_quote_is_changed(action, today):
 
 
 @pytest.mark.parametrize(("action", "status"), [("accept", "accepted"), ("reject", "rejected")])
-def test_a_pending_quote_is_accepted_or_rejected_once(action, status):
+def test_a_quote_is_accepted_or_rejected_once(action, status):
     quote = make_quote()
     decided = decide(action, quote)
     assert (decided.status, decided.decided_by) == (status, "tester")
@@ -180,8 +184,8 @@ def test_a_pending_quote_is_accepted_or_rejected_once(action, status):
 
 def test_a_quote_expires_the_day_after_its_validity_and_can_still_be_answered(today):
     yesterday = today - dt.timedelta(days=1)
-    expired = make_quote(date=str(today - dt.timedelta(days=31)), valid_until=str(yesterday))
-    last_day = make_quote(valid_until=str(today))
+    expired = mark_sent(make_quote(date=str(today - dt.timedelta(days=31)), valid_until=str(yesterday)))
+    last_day = mark_sent(make_quote(valid_until=str(today)))
     assert (expired.status, expired.expired) == ("pending", True)
     assert last_day.expired is False
     assert listed(status="expired") == [expired.number]

@@ -186,7 +186,8 @@ def peek_next(ctx: OperationContext, params: SeriesPeekIn) -> dict:
             ),
         },
         "description": "Get one numbering series, active or not, by its id or by its code (this year, or the year "
-        "said): what the Series screen shows of it and how it is named (code, year and name)."
+        "said): what the Series screen shows of it (its format, its counter and whether it is active) and how it is "
+        "named (code, year and name)."
     },
 )
 def get_series(ctx: OperationContext, params: SeriesPeekIn) -> dict:

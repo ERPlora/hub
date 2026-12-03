@@ -1,0 +1,242 @@
+/* The tools of the quote's sheet: the handle and «⋮» of a block or a row, their menu, the «+» between blocks, a block
+   and its frame, and a free block written where it prints. Each class is its piece's own. */
+
+/* SheetTools */
+/* Laid over what it moves: the handle at its start, «⋮» at its end; the page places them (in the paper's margin for a
+   block, in the row's own columns for a row) through --sheet-tools-inset. */
+.sheet-tools {
+  position: absolute;
+  inset: var(--sheet-tools-inset, 0 0 auto 0);
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.sheet-tools > * {
+  pointer-events: auto;
+}
+.sheet-tools__handle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  color: #4a5361;
+  font-size: 20px;
+  cursor: grab;
+}
+.sheet-tools__handle:focus-visible {
+  outline: 2px solid var(--ep-primary-text);
+  outline-offset: 2px;
+}
+.sheet-tools__handle[aria-pressed='true'] {
+  background: #e3f2fa;
+  color: #0b5f8a;
+}
+.sheet-tools__more {
+  --padding-start: 0;
+  --padding-end: 0;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  color: #4a5361;
+}
+
+/* SheetMenu */
+.sheet-menu--sheet {
+  --height: auto;
+}
+.sheet-menu__title {
+  margin: 0;
+  padding: 16px 20px 4px;
+  color: var(--ep-text-muted);
+  font-size: 13px;
+  font-weight: 650;
+}
+.sheet-menu__list {
+  padding: 4px 0;
+}
+.sheet-menu__item {
+  --min-height: 44px;
+}
+.sheet-menu__item--danger {
+  --color: var(--ep-danger-text, var(--ion-color-danger));
+}
+.sheet-menu__cancel {
+  margin: 8px 16px 16px;
+}
+
+/* BlockInserter */
+.block-inserter {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+}
+.block-inserter::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  border-top: 1px dashed transparent;
+}
+.block-inserter:hover::before,
+.block-inserter:focus-within::before,
+.block-inserter--open::before {
+  border-top-color: color-mix(in srgb, #0e78ad 60%, transparent);
+}
+.block-inserter__plus {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid #c5ccd5;
+  border-radius: 50%;
+  background: #fff;
+  color: #5d6672;
+  font-size: 18px;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.08);
+}
+/* The touch target reaches 44 px around the 28 px circle. */
+.block-inserter__plus::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+.block-inserter:hover .block-inserter__plus,
+.block-inserter__plus:focus-visible {
+  border-color: #0e78ad;
+  color: #0e78ad;
+}
+.block-inserter--open .block-inserter__plus {
+  border-color: #0e78ad;
+  background: #0e78ad;
+  color: #fff;
+}
+
+/* DocumentBlock */
+.document-block {
+  position: relative;
+  border-radius: 8px;
+  --sheet-tools-inset: -6px calc(-1 * var(--sheet-pad, 64px) + 6px) auto calc(-1 * var(--sheet-pad, 64px) + 6px);
+}
+.document-block::after {
+  content: '';
+  position: absolute;
+  inset: -6px -10px;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  pointer-events: none;
+}
+.document-block--edit:hover::after {
+  border-color: color-mix(in srgb, #0e78ad 30%, transparent);
+}
+.document-block--edit:focus-within::after,
+.document-block--lifted::after {
+  border-color: #0e78ad;
+}
+.document-block--lifted {
+  z-index: 5;
+  background: #fff;
+  box-shadow: 0 0 0 10px #fff, 0 14px 34px 8px rgba(17, 24, 39, 0.22);
+}
+.document-block__tools {
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.document-block:hover > .document-block__tools,
+.document-block:focus-within > .document-block__tools,
+.document-block--lifted > .document-block__tools {
+  opacity: 1;
+}
+/* On a narrow sheet there is no margin: the tools sit over the block's top right corner. */
+@container sheet (max-width: 560px) {
+  .document-block {
+    --sheet-tools-inset: -12px -6px auto auto;
+  }
+}
+/* A finger cannot point: on a touch screen the tools are always there. */
+@media (hover: none) {
+  .document-block__tools {
+    opacity: 1;
+  }
+}
+
+/* SheetTextBlock */
+.sheet-text {
+  display: grid;
+  gap: 4px;
+}
+.sheet-text__break {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 calc(-1 * var(--sheet-pad, 0px)) 18px;
+  color: var(--sheet-ink-2);
+  font-size: 11px;
+}
+.sheet-text__break::before,
+.sheet-text__break::after {
+  content: '';
+  flex: 1;
+  border-top: 1px dashed #b9c2cc;
+}
+.sheet-text__title {
+  margin: 0;
+  color: var(--sheet-accent);
+  font-size: 14px;
+  font-weight: 700;
+}
+.sheet-text--annex .sheet-text__title {
+  color: var(--sheet-ink);
+  font-size: 20px;
+  font-weight: 600;
+}
+.sheet-text__body {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.sheet-text__body--read {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.sheet-text__field {
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 6px;
+  margin: 0 -6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  resize: none;
+  overflow: hidden;
+}
+.sheet-text__title.sheet-text__field {
+  color: var(--sheet-accent);
+}
+.sheet-text--annex .sheet-text__title.sheet-text__field {
+  color: var(--sheet-ink);
+}
+.sheet-text__field:hover {
+  border-color: #c9d2dc;
+}
+.sheet-text__field:focus {
+  border-color: #0e78ad;
+  outline: none;
+}
+.sheet-text__field[aria-invalid='true'] {
+  border-color: var(--ep-danger-text, #b42f3f);
+}
+.sheet-text__field::placeholder {
+  color: #6b7480;
+  font-style: italic;
+  font-weight: 400;
+}

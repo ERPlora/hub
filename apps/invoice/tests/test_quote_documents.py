@@ -95,7 +95,7 @@ def test_it_changes_nothing_of_the_quote(issuer):
 
     downloaded(quote)
 
-    assert (stored(quote).updated_at, stored(quote).status) == (before, "pending")
+    assert (stored(quote).updated_at, stored(quote).status) == (before, "draft")
 
 
 def test_without_permission_to_see_quotes_there_is_no_pdf(issuer):

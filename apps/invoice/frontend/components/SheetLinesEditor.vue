@@ -1,0 +1,138 @@
+<script setup lang="ts">
+// The sheet's table (INVOICE-F36): its rows in their order, each item with its amount and each section closed by its
+// «Subtotal», as the paper prints them; «+ Item», «+ Section» and «+ Note» add one at the end, and each row moves by its
+// handle (a drag, or Space, the arrows and Space) or by its «⋮». The figures are the sheet's, computed while typing.
+import { HubIcon } from '@erplora/ui/shell';
+import { IonButton, IonReorderGroup } from '@ionic/vue';
+import { computed } from 'vue';
+
+import { useSheetRows } from '../composables/useSheetRows';
+import { useLocale, useT } from '../composables/useT';
+import { formatMoney, type Money } from '../lib/format';
+import type { SheetFigures } from '../lib/sheetFigures';
+import type { DraftLine } from './lines';
+import SheetLineRow from './SheetLineRow.vue';
+
+const props = withDefaults(
+  defineProps<{
+    figures: SheetFigures;
+    money?: Money;
+    /** The heading of the rate («VAT %»). */
+    rateLabel: string;
+    /** What a new item's rate starts with. */
+    defaultRate: string;
+    /** What cannot be sent, by `row-<uid>` and `lines`. */
+    errors: Readonly<Record<string, string>>;
+    readonly?: boolean;
+  }>(),
+  { money: undefined, readonly: false },
+);
+
+const lines = defineModel<DraftLine[]>('lines', { required: true });
+const t = useT();
+const locale = useLocale();
+const rows = useSheetRows(lines, { t, defaultRate: () => props.defaultRate });
+const { children, keyboard } = rows;
+const last = computed(() => lines.value.length - 1);
+const amount = (cents: number) => formatMoney(cents, locale.value, props.money);
+
+function replace(line: DraftLine): void {
+  lines.value = lines.value.map((kept) => (kept.uid === line.uid ? line : kept));
+}
+
+function onDrop(event: CustomEvent<{ from: number; to: number; complete: (data?: boolean) => void }>): void {
+  rows.drop(event.detail.from, event.detail.to);
+  event.detail.complete(false);
+}
+
+const ADDS = [
+  { kind: 'item', icon: 'ion:add-outline' },
+  { kind: 'section', icon: 'ion:list-outline' },
+  { kind: 'note', icon: 'ion:create-outline' },
+] as const;
+</script>
+
+<template>
+  <div
+    class="sheet-lines"
+    :class="{ 'sheet-lines--edit': !readonly }"
+    data-testid="sheet-lines"
+  >
+    <div
+      class="sheet-row sheet-row--head"
+      aria-hidden="true"
+    >
+      <span class="sheet-row__description">{{ $t('invoice.sheet.columns.item') }}</span>
+      <span class="sheet-row__qty">{{ $t('invoice.sheet.columns.qty') }}</span>
+      <span class="sheet-row__price">{{ $t('invoice.sheet.columns.price') }}</span>
+      <span class="sheet-row__rate">{{ rateLabel }}</span>
+      <span class="sheet-row__amount">{{ $t('invoice.sheet.columns.amount') }}</span>
+    </div>
+    <ion-reorder-group
+      :disabled="readonly"
+      @ion-item-reorder="onDrop"
+    >
+      <template
+        v-for="child in children"
+        :key="child.key"
+      >
+        <div
+          v-if="child.kind === 'subtotal'"
+          class="sheet-subtotal"
+          :data-testid="`sheet-subtotal-${child.section}`"
+        >
+          <span>{{ $t('invoice.sheet.rows.subtotal') }}</span>
+          <span>{{ amount(figures.subtotals.get(child.section) ?? 0) }}</span>
+        </div>
+        <SheetLineRow
+          v-else
+          :line="child.line"
+          :base="figures.bases.get(child.line.uid)"
+          :money="money"
+          :readonly="readonly"
+          :error="errors[`row-${child.line.uid}`]"
+          :name="rows.nameOf(child.line, child.index)"
+          :first="child.index === 0"
+          :last="child.index === last"
+          :lifted="keyboard.lifted.value === child.line.uid"
+          :place="child.index"
+          @update:line="replace"
+          @act="rows.act(child.line.uid, $event)"
+          @keydown="keyboard.onKeydown(child.line.uid, $event)"
+          @blur="keyboard.release()"
+        />
+      </template>
+    </ion-reorder-group>
+    <div
+      v-if="!readonly"
+      class="sheet-lines__add"
+    >
+      <ion-button
+        v-for="add in ADDS"
+        :key="add.kind"
+        fill="clear"
+        :data-testid="`sheet-add-${add.kind}`"
+        @click="rows.add(add.kind)"
+      >
+        <HubIcon
+          slot="start"
+          :name="add.icon"
+        />
+        {{ $t(`invoice.sheet.rows.add${add.kind[0].toUpperCase()}${add.kind.slice(1)}`) }}
+      </ion-button>
+    </div>
+    <p
+      v-if="errors.lines"
+      class="sheet-error"
+      data-testid="sheet-lines-error"
+    >
+      {{ errors.lines }}
+    </p>
+    <p
+      class="sheet-live"
+      aria-live="polite"
+    >
+      {{ keyboard.announcement.value }}
+    </p>
+  </div>
+</template>

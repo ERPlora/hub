@@ -8,7 +8,7 @@
 - ``Invoice`` is a fiscal document, never edited nor deleted: F1 (full), F2 (simplified, the ticket), F3
   (full that substitutes a ticket) and R1–R5 (rectifying, by differences, with negative amounts). It
   copies its issuer and its recipient; only ``status`` and ``paid_at`` ever change.
-- ``InvoiceLine`` is one concept of a document, its money squared (base + tax = total).
+- ``InvoiceLine`` is a row of a document: an item, its money squared (base + tax = total), or a section or a note.
 - ``InvoiceEmail`` (``models_email.py``) is one email of a document, kept beside it.
 - ``QuoteSeries``, ``Quote`` and ``QuoteLine`` (``models_quote.py``): the quotes, which are not fiscal documents.
 
@@ -25,6 +25,7 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 from live.models import UUIDModel
 
+from apps.invoice.line_kinds import INVOICE_FIGURES, figures_only_on_items, kind_field
 from apps.invoice.models_email import InvoiceEmail as InvoiceEmail
 from apps.invoice.models_quote import Quote as Quote
 from apps.invoice.models_quote import QuoteLine as QuoteLine
@@ -299,6 +300,8 @@ class Invoice(UUIDModel):
     )
     # The reason of a rectifying document (DescripcionOperacion); empty otherwise.
     description = models.CharField(_("description"), max_length=500, blank=True)
+    customer_contact = models.CharField(_("attention of"), max_length=NAME_MAX_LENGTH, blank=True, db_default="")
+    blocks = models.JSONField(_("blocks"), default=list, blank=True, db_default=[])
     notes = models.TextField(_("notes"), blank=True)
     payment_method = models.CharField(pgettext_lazy("invoice", "payment method"), max_length=METHOD_MAX, blank=True, default="", db_default="")
     payment_iban = models.CharField(_("IBAN"), max_length=IBAN_MAX, blank=True, default="", db_default="")
@@ -456,6 +459,7 @@ class InvoiceLine(UUIDModel):
         verbose_name=_("invoice"),
     )
     position = models.PositiveIntegerField(_("position"))
+    kind = kind_field()
     description = models.CharField(_("description"), max_length=255)
     # Signed: a rectifying line carries its sign in the quantity, never in the price.
     quantity = models.DecimalField(_("quantity"), **QUANTITY)
@@ -486,6 +490,7 @@ class InvoiceLine(UUIDModel):
             models.CheckConstraint(
                 condition=Q(unit_price__gte=0), name="invoice_line_price_not_negative"
             ),
+            figures_only_on_items("invoice_line_figures_only_on_items", INVOICE_FIGURES),
         ]
 
     def __str__(self) -> str:

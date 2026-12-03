@@ -38,9 +38,9 @@ def series(db):
     return QuoteSeries.objects.create(year=2026)
 
 
-def test_a_quote_is_born_pending_with_its_counter_s_defaults(series):
+def test_a_quote_is_born_a_draft_with_its_counter_s_defaults(series):
     assert (series.prefix, series.format, series.current_number) == ("PRE", "", 0)
-    assert quote(series).status == Quote.Status.PENDING
+    assert quote(series).status == Quote.Status.DRAFT == "draft"
 
 
 def test_its_total_is_its_base_and_its_tax(series):

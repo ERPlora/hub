@@ -1,10 +1,9 @@
-"""The document of a sale (INVOICE-F01, F02, F06): its ticket or its full invoice, read from the sale itself, and
-Sales given the document it waits for.
+"""The document of a sale (INVOICE-F01, F02, F06): its ticket or its full invoice, read from the sale as Sales gives
+it by name, and Sales given the document it waits for.
 """
 
 from dataclasses import replace
 from decimal import ROUND_HALF_UP, Decimal
-from fractions import Fraction
 
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
@@ -13,6 +12,7 @@ from live.errors import Conflict
 from live.operations import operation
 from live.operations import get as get_operation
 
+from apps.customer.queries.reads import find_customer
 from apps.invoice import events, fiscal
 from apps.invoice.models import Invoice
 from apps.invoice.queries.series import FULL, TICKET
@@ -22,11 +22,6 @@ from apps.invoice.services.issuing import AUDIT_MESSAGES, GENERAL_REGIME, _issue
 from apps.invoice.services.numbering import series_of_year
 from apps.invoice.services.recipient import _recipient
 from apps.invoice.services.writes import _result, _today
-from apps.sale import pricing
-from apps.sale.models.orders import OrderLine
-from apps.sale.models.sales import Sale
-from apps.sale.models.settings import Settings
-from apps.sale.queries.sales import find_sale
 from apps.tax.models import TaxRule
 from apps.tax.queries.calculation import round_half_up
 from apps.tax.queries.jurisdiction import business_tax_kind, tax_kind_of
@@ -34,6 +29,12 @@ from base.services.failed_events import resend_done
 
 #: VeriFactu's DescripcionOperacion of a document born of a sale, in the tax agency's language.
 SALE_OPERATION = _("Sale %(number)s")
+
+
+#: Sales' operation that gives the sale a document is issued from, as it was charged, and keeps the sale locked until
+#: the issue ends. It is asked before anything else, as a void or a refund of the sale locks it first; its permission is
+#: the platform's.
+SALE_INVOICE_SOURCE = "sale.sale.invoice_source"
 
 
 #: Sales' operation that gives a sale waiting for its document that document (its WORKBOOK, «A qué reacciona»),
@@ -48,10 +49,25 @@ FISCAL_LANGUAGE = "es"
 _CENT_HUNDREDTHS = Decimal("0.01")
 
 
-def _sale_operation(sale: Sale) -> str:
-    """VeriFactu's DescripcionOperacion of a document born of ``sale``, in the tax agency's language."""
+def _sale_operation(number: str) -> str:
+    """VeriFactu's DescripcionOperacion of a document born of the sale ``number``, in the tax agency's language."""
     with translation.override(FISCAL_LANGUAGE):
-        return str(SALE_OPERATION) % {"number": sale.number}
+        return str(SALE_OPERATION) % {"number": number}
+
+
+def _as_platform(ctx: OperationContext, op) -> OperationContext:
+    return replace(ctx, permissions=ctx.permissions | {op.permission})
+
+
+def _sale_source(ctx: OperationContext, data: FromSaleIn):
+    """The sale ``data`` names as Sales gives it to issue its document, held until this issue ends."""
+    source = get_operation(SALE_INVOICE_SOURCE)
+    return source(_as_platform(ctx, source), source.input.model_validate({"sale_id": data.sale_id, "sale": data.sale}))
+
+
+def _sale_card(ctx: OperationContext, customer_id):
+    """The customer's card the sale is linked to, as it is now (also one deleted or merged since); none without it."""
+    return find_customer(ctx, customer_id, None, live=False) if customer_id is not None else None
 
 
 def _charged_kind(line) -> str:
@@ -91,23 +107,6 @@ def _sale_key(line, rules: dict) -> fiscal.FiscalKey:
         rate=main,
         surcharge_rate=surcharge,
     )
-
-
-def _undiscounted(sale_line, order_line: OrderLine | None) -> int:
-    """What a charged line was worth at its own price before any discount, in the sale's price mode (with
-    or without VAT); a comp or a line a voucher pays was worth nothing to begin with."""
-    if sale_line.is_gift or sale_line.voucher_session_id is not None:
-        return 0
-    if order_line is not None:
-        ratio = pricing.price_ratio(
-            sale_line.quantity,
-            (order_line.unit_factor_num, order_line.unit_factor_den),
-            (order_line.pricing_factor_num, order_line.pricing_factor_den),
-            sale_line.price_quantity,
-        )
-    else:
-        ratio = Fraction(sale_line.quantity) / Fraction(sale_line.price_quantity)
-    return pricing.line_amount(sale_line.unit_price, ratio)
 
 
 def _net_price(
@@ -154,16 +153,16 @@ def _net_price(
     },
 )
 def create_from_sale(ctx: OperationContext, data: FromSaleIn) -> dict:
-    sale = find_sale(data.sale_id, data.sale, lock=True)
+    sale = _sale_source(ctx, data)
     existing = Invoice.objects.filter(
-        source_sale=sale, source_type=Invoice.Source.SALE
+        source_sale=sale.id, source_type=Invoice.Source.SALE
     ).first()
     if existing is not None:
         _tell_sales(ctx, existing, sale.invoice_status)
         return _result(ctx, existing, issued=False, already=True)
     issuer = _configured_issuer()
-    full = sale.document_type == Settings.DocumentType.INVOICE
-    sale_lines = list(sale.lines.order_by("position", "id"))
+    full = sale.document_type == "invoice"
+    sale_lines = sale.lines
     rules = TaxRule.objects.in_bulk(
         {line.tax_rule_id for line in sale_lines if line.tax_rule_id}
     )
@@ -188,18 +187,15 @@ def create_from_sale(ctx: OperationContext, data: FromSaleIn) -> dict:
         data,
         full=full,
         fallback_name=sale.customer_name,
-        card=sale.customer,
+        card=_sale_card(ctx, sale.customer_id),
     )
     series = series_of_year(FULL if full else TICKET, _today().year, ctx)
-    order_lines = OrderLine.objects.in_bulk(
-        {line.order_line_id for line in sale_lines if line.order_line_id}
-    )
     values = []
     for line, sale_line in zip(closed.lines, sale_lines, strict=True):
         unit, discount = _net_price(
             line,
             sale_line.quantity,
-            _undiscounted(sale_line, order_lines.get(sale_line.order_line_id)),
+            sale_line.undiscounted,
             tax_included=sale.tax_included,
         )
         values.append(
@@ -225,11 +221,11 @@ def create_from_sale(ctx: OperationContext, data: FromSaleIn) -> dict:
         issuer=_issuer_copy(issuer),
         operation_date=sale.business_day,
         source_type=Invoice.Source.SALE,
-        source_sale=sale,
+        source_sale_id=sale.id,
         status=Invoice.Status.PAID,
-        paid_at=sale.created_at,
+        paid_at=sale.charged_at,
         currency=sale.currency,
-        description=_sale_operation(sale),
+        description=_sale_operation(sale.number),
     )
     _tell_sales(ctx, invoice, sale.invoice_status)
     return _result(ctx, invoice, issued=True)
@@ -245,8 +241,7 @@ def _tell_sales(ctx: OperationContext, invoice: Invoice, written: str) -> None:
     if not written:
         return
     record = get_operation(SALE_RECORD_INVOICE)
-    as_platform = replace(ctx, permissions=ctx.permissions | {record.permission})
-    record(as_platform, record.input.model_validate(_issued_notice(invoice)))
+    record(_as_platform(ctx, record), record.input.model_validate(_issued_notice(invoice)))
     event, match = _write_event(invoice)
     resend_done(ctx, app_label=Invoice._meta.app_label, event=event, match=match)
 

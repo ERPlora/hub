@@ -1,0 +1,85 @@
+/* What a quote's or an invoice's paper paints besides its head and its totals, on screen and in print: its free blocks
+   (an annex starting a new page) and the rows of its table. Each class is its piece's own. */
+
+/* DocumentBlocks */
+.document-blocks {
+  display: grid;
+  gap: 1em;
+  margin: 1em 0;
+}
+.document-blocks__block {
+  display: grid;
+  gap: 0.25em;
+}
+.document-blocks__mark {
+  margin: 0;
+  font-size: 0.75em;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ion-color-medium, #6b6b6b);
+}
+.document-blocks__title {
+  margin: 0;
+  font-size: 1em;
+  font-weight: 700;
+}
+.document-blocks__body {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+@media print {
+  .document-blocks__block--annex {
+    break-before: page;
+  }
+}
+
+/* PaperLines */
+.invoice-paper__lines {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 2mm;
+}
+.invoice-paper__lines thead th {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #6b6b6b;
+  text-align: left;
+  padding: 2mm;
+  border-bottom: 1.5px solid #1c1b18;
+}
+.invoice-paper__lines tbody td {
+  padding: 2mm;
+  border-bottom: 1px solid #d9d6cf;
+  vertical-align: top;
+}
+.invoice-paper__lines th.invoice-paper__num,
+.invoice-paper__num {
+  text-align: right;
+  white-space: nowrap;
+}
+.invoice-paper__desc {
+  width: 42%;
+}
+.invoice-paper__section td,
+.invoice-paper__subtotal td {
+  font-weight: 700;
+}
+.invoice-paper__note td {
+  font-style: italic;
+}
+.invoice-paper__empty {
+  text-align: center;
+  color: #6b6b6b;
+  padding: 6mm;
+}
+@media print {
+  .invoice-paper__lines thead {
+    display: table-header-group;
+  }
+  .invoice-paper__lines tbody tr {
+    break-inside: avoid;
+  }
+}

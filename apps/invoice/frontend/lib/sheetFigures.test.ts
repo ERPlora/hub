@@ -1,0 +1,49 @@
+import { describe, expect, it } from 'vitest';
+
+import type { DraftLine } from '../components/lines';
+import { sheetFigures } from './sheetFigures';
+
+const EUR = { currency: 'EUR', decimals: 2 };
+const item = (uid: number, quantity: string, price: string, taxRate = '21'): DraftLine => ({ uid, kind: 'item', description: `Item ${uid}`, quantity, price, taxRate });
+const section = (uid: number): DraftLine => ({ uid, kind: 'section', description: `Section ${uid}`, quantity: '', price: '', taxRate: '' });
+const note = (uid: number): DraftLine => ({ uid, kind: 'note', description: 'A note', quantity: '', price: '', taxRate: '' });
+
+describe('sheetFigures', () => {
+  it('adds each item up and closes the tax of each rate once over the sum of its bases, as the server does', () => {
+    const figures = sheetFigures([item(1, '1', '0,05'), item(2, '1', '0,05'), item(3, '2', '10', '10')], EUR);
+    // 5 + 5 cents at 21 %: 2.1 → 2 cents once, not 1 + 1; 20.00 at 10 %: 2.00.
+    expect(figures.rates).toEqual([
+      { rate: '21', base: 10, tax: 2 },
+      { rate: '10', base: 2000, tax: 200 },
+    ]);
+    expect([figures.base, figures.tax, figures.total]).toEqual([2010, 202, 2212]);
+  });
+
+  it('rounds a base half up, from the quantity with its three decimals', () => {
+    expect(sheetFigures([item(1, '1,005', '1', '0')], EUR).base).toBe(101);
+    expect(sheetFigures([item(1, '0.333', '0,10', '0')], EUR).base).toBe(3);
+  });
+
+  it('gives each section the sum of the bases of its items, down to the next section', () => {
+    const figures = sheetFigures([section(1), item(2, '4', '45'), note(3), item(4, '2', '45'), section(5), item(6, '1', '10')], EUR);
+    expect(figures.subtotals.get(1)).toBe(27000);
+    expect(figures.subtotals.get(5)).toBe(1000);
+    expect(figures.bases.get(4)).toBe(9000);
+    expect(figures.base).toBe(28000);
+  });
+
+  it('leaves out what is still being typed, and the sections and notes, which carry no money', () => {
+    const figures = sheetFigures([item(1, '', '10'), item(2, '1', 'ten'), item(3, '1', '10', ''), note(4), item(5, '1', '10')], EUR);
+    expect(figures.base).toBe(1000);
+    expect(figures.bases.has(1)).toBe(false);
+    expect(figures.rates).toEqual([{ rate: '21', base: 1000, tax: 210 }]);
+  });
+
+  it('reads nothing while the business money is not known', () => {
+    expect(sheetFigures([item(1, '1', '10')], undefined)).toMatchObject({ base: 0, tax: 0, total: 0, rates: [] });
+  });
+
+  it('reads prices in the business money, with its own decimals', () => {
+    expect(sheetFigures([item(1, '3', '1200', '10')], { currency: 'JPY', decimals: 0 })).toMatchObject({ base: 3600, tax: 360, total: 3960 });
+  });
+});

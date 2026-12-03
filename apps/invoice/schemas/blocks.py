@@ -1,0 +1,95 @@
+"""What a quote and a manual invoice say besides their items: the kind of each row of their table, their free blocks in
+their order and the person they are addressed to («attention of»)."""
+
+from typing import Annotated, Literal
+
+from django.utils.translation import gettext_lazy as _
+from ninja import Field, Schema
+from pydantic import AfterValidator, model_validator
+
+from apps.invoice.line_kinds import ANNEX, LINES_MARK, LineKind
+from apps.invoice.schemas.fields import _refused, _text
+from base.schemas.assistant import IN_OWN_WORDS
+
+NO_ITEM = _("Add at least one item.")
+ONE_TABLE = _("The lines go in one place only: send at most one block of kind lines.")
+EMPTY_BLOCK = _("Write the text of the block.")
+ITEM_NEEDS = _("An item needs its quantity, its price and its tax.")
+
+TITLE_MAX_LENGTH = 200
+BODY_MAX_LENGTH = 20000
+MAX_BLOCKS = 50
+Kind = Literal[*LineKind.values]
+KIND = (
+    "item (the default), section (a title that groups the items under it, with their subtotal) or note (a line of "
+    "text). A section or a note carries only its description."
+)
+CONTACT = "The customer's contact person it is addressed to, printed under the customer's name."
+BLOCKS = (
+    "Free blocks in their order: text, or annex (a text on a new page), each a title and plain text. One block of kind "
+    "lines marks the place of the lines and the totals; without it, the blocks are printed after the totals."
+)
+
+
+class BlockIn(Schema):
+    kind: Literal["text", "annex", "lines"] = Field(
+        description="text, annex or lines.", json_schema_extra={"choices_of": "block_kind"}
+    )
+    title: _text(TITLE_MAX_LENGTH) = Field("", description="Its title; may be empty.", json_schema_extra=IN_OWN_WORDS)
+    body: _text(BODY_MAX_LENGTH) = Field(
+        "", description="Its plain text, with its line breaks.", json_schema_extra=IN_OWN_WORDS
+    )
+
+    @model_validator(mode="after")
+    def _written(self):
+        if self.kind != LINES_MARK and not self.body:
+            raise _refused(type(self).__name__, "body", str(EMPTY_BLOCK), self.body)
+        return self
+
+
+class BlockOut(Schema):
+    kind: Literal["text", "annex", "lines"] = Field(json_schema_extra={"choices_of": "block_kind"})
+    title: str = ""
+    body: str = ""
+
+
+def _one_table(blocks: list[BlockIn]) -> list[BlockIn]:
+    if sum(block.kind == LINES_MARK for block in blocks) > 1:
+        raise ValueError(str(ONE_TABLE))
+    return blocks
+
+
+Blocks = Annotated[list[BlockIn], AfterValidator(_one_table)]
+
+
+def stored_blocks(blocks: list[BlockIn]) -> list[dict]:
+    """The blocks as a document keeps them: with the mark of the table, first when none was sent; none at all when
+    there is no free block."""
+    kept = [{"kind": LINES_MARK} if block.kind == LINES_MARK else block.model_dump() for block in blocks]
+    if not any(block["kind"] in ("text", ANNEX) for block in kept):
+        return []
+    if not any(block["kind"] == LINES_MARK for block in kept):
+        kept.insert(0, {"kind": LINES_MARK})
+    return kept
+
+
+def _an_item(lines: list) -> list:
+    if not any(line.kind == LineKind.ITEM for line in lines):
+        raise ValueError(str(NO_ITEM))
+    return lines
+
+
+def with_an_item(line: type):
+    """The rows of a table, 1 to 100, at least one of them an item."""
+    return Annotated[list[line], AfterValidator(_an_item)]
+
+
+def complete_item(line, *needed: str):
+    """``line`` when it is a section, a note or an item with every field in ``needed``; else the refusal of the first
+    one it lacks."""
+    if line.kind != LineKind.ITEM:
+        return line
+    for name in needed:
+        if getattr(line, name) is None:
+            raise _refused(type(line).__name__, name, str(ITEM_NEEDS), None)
+    return line

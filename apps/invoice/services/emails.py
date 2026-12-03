@@ -40,6 +40,7 @@ from apps.invoice.schemas.emails import (
     SendEmailIn,
     SendQuoteEmailIn,
 )
+from apps.invoice.services.quotes import mark_draft_sent
 from apps.invoice.services.writes import _now, actor
 from base import business_mail, outbound, throttle
 from base.operations import is_demo_hub
@@ -173,14 +174,18 @@ def send_email(ctx: OperationContext, data: SendEmailIn) -> dict:
         },
         "description": "Emails one quote, with its PDF, to its customer: to the email given, or else to the one on "
         "their card; their replies go to the owner of the business. It leaves in a moment, really and "
-        "once per call: invoice.quote_email.list says whether it left. The quote does not change.",
+        "once per call: invoice.quote_email.list says whether it left. A draft quote becomes pending, as sent; any "
+        "other quote does not change.",
         # What leaves cannot be called back, and no automation sends it alone.
         "risk": "high",
         "preview": {"operation": "invoice.quote_email.list", "fields": ["customer_email"]},
     },
 )
 def send_quote_email(ctx: OperationContext, data: SendQuoteEmailIn) -> dict:
-    return _queue(ctx, data, quote=find_quote(data.quote_id, data.number))
+    quote = find_quote(data.quote_id, data.number, lock=True)
+    asked = _queue(ctx, data, quote=quote)
+    mark_draft_sent(ctx, quote)
+    return asked
 
 
 # ── The delivery, outside any transaction ───────────────────────────────────────────────────────

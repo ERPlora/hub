@@ -9,6 +9,7 @@ with two decimals; quantities have three decimals, as the sale's.
 """
 
 from . import (
+    blocks as blocks,
     document_issuer as document_issuer,
     export as export,
     fields as fields,

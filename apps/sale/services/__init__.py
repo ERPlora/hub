@@ -21,6 +21,7 @@ from . import (
     checkout as checkout,
     discounts as discounts,
     documents as documents,
+    invoice_source as invoice_source,
     line_allergy as line_allergy,
     line_vouchers as line_vouchers,
     order_actions as order_actions,

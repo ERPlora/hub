@@ -10,7 +10,8 @@ from live.operations import get, operation
 from live.outbox import record_event
 
 from apps.invoice import events
-from apps.invoice.models_quote import Quote
+from apps.invoice.line_kinds import LineKind
+from apps.invoice.models_quote import Quote, QuoteLine
 from apps.invoice.queries.quotes import find_quote, quote_detail
 from apps.invoice.schemas.invoices import InvoiceCreateIn, ManualTermsIn
 from apps.invoice.schemas.quotes import QuoteConvertIn, QuoteOut
@@ -21,23 +22,33 @@ NOT_ACCEPTED = _("Only an accepted quote is turned into an invoice. Nothing was 
 
 
 def _manual_invoice(quote: Quote, data: QuoteConvertIn) -> InvoiceCreateIn:
-    """The manual invoice of ``quote``: its customer, lines and notes, with the terms ``data`` sends. Without a card it
-    goes to the quote's; an empty one issues it to the customer written, without any card."""
+    """The manual invoice of ``quote``: its customer, contact, rows, notes and free blocks (those ``data`` chooses),
+    with the terms ``data`` sends. Without a card it goes to the quote's; an empty one issues it to the customer
+    written, without any card."""
     terms = data.model_dump(include=set(ManualTermsIn.model_fields), exclude_unset=True)
     quotes_card = data.customer_id is None and not data.customer
     if quotes_card or data.customer_id == "":
         terms["customer_id"] = quote.customer_id if quotes_card else None
         terms["customer_name"] = data.customer_name or quote.customer_name
-    lines = [
-        {
-            "description": line.description,
-            "quantity": line.quantity,
-            "unit_price": int(line.unit_price),
-            "tax_rate": line.tax_rate,
-        }
-        for line in quote.lines.order_by("position", "id")
-    ]
-    return InvoiceCreateIn.model_validate({**terms, "notes": quote.notes, "lines": lines})
+    lines = [_invoice_row(line) for line in quote.lines.order_by("position", "id")]
+    copied = {"notes": quote.notes, "customer_contact": quote.customer_contact, "blocks": _chosen(quote, data)}
+    return InvoiceCreateIn.model_validate({**terms, **copied, "lines": lines})
+
+
+def _invoice_row(line: QuoteLine) -> dict:
+    if line.kind != LineKind.ITEM:
+        return {"kind": line.kind, "description": line.description}
+    return {
+        "description": line.description,
+        "quantity": line.quantity,
+        "unit_price": int(line.unit_price),
+        "tax_rate": line.tax_rate,
+    }
+
+
+def _chosen(quote: Quote, data: QuoteConvertIn) -> list[dict]:
+    """The blocks the invoice carries: the ones ``data`` sends, else all of the quote's."""
+    return quote.blocks if data.blocks is None else [block.model_dump() for block in data.blocks]
 
 
 @operation(
@@ -51,14 +62,17 @@ def _manual_invoice(quote: Quote, data: QuoteConvertIn) -> InvoiceCreateIn:
             "en": (
                 "turn quote PRE-2026-000001 into an invoice",
                 "Reformas Lema said yes to quote PRE-2026-000003: bill it",
+                "invoice quote PRE-2026-000004 without its annex",
             ),
             "es": (
                 "convierte en factura el presupuesto PRE-2026-000001",
                 "pasa a factura el presupuesto PRE-2026-000003 de Reformas Lema",
+                "factura el presupuesto PRE-2026-000004 sin el anexo",
             ),
         },
         "description": "Issue the invoice of an accepted quote (by its number) as a manual invoice with the quote's "
-        "customer, lines and notes, and leave the quote invoiced, linked with it. Give only what the invoice needs and "
+        "customer, contact person, rows (items, sections and notes), notes and free blocks (blocks says which ones it "
+        "carries), and leave the quote invoiced, linked with it. Give only what the invoice needs and "
         "the quote lacks, as invoice.invoice.create takes it: a full invoice (F1) needs the customer's tax details "
         "unless their card has them; the series, issue_date, due_date, payment details and withholding_rate are "
         "optional. Only an accepted quote is converted, once.",

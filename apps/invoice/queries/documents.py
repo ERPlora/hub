@@ -3,6 +3,7 @@ the VeriFactu QR it carries. The page only paints what it is given, so a quote p
 (``queries/quote_documents.py``)."""
 
 from decimal import Decimal
+from functools import partial
 
 from babel.numbers import format_decimal, format_percent
 from django.template.loader import render_to_string
@@ -18,6 +19,7 @@ from live.operations import get as get_operation
 from apps.invoice.document_issuer import document_issuer
 from apps.invoice.models import Invoice
 from apps.invoice.payment_details import printed_iban
+from apps.invoice.queries.printed_rows import printed_blocks, printed_rows
 from apps.invoice.queries.rows import _loaded
 from base.business import money_text
 
@@ -75,6 +77,7 @@ def _bill_to(invoice: Invoice) -> dict | None:
         "address": invoice.customer_address,
         "country": invoice.customer_country,
         "tax_id": invoice.customer_tax_id,
+        "contact": invoice.customer_contact,
     }
 
 
@@ -166,6 +169,18 @@ def qr_of(ctx: OperationContext, invoice: Invoice) -> dict | None:
     return {"url": record.qr_url, "svg": record.qr_svg} if record is not None else None
 
 
+def _item(invoice: Invoice, language: str, line) -> dict:
+    money = partial(_money, currency=invoice.currency, language=language)
+    return {
+        "description": line.description,
+        "quantity": format_decimal(line.quantity.normalize(), locale=language),
+        "unit_price": money(line.unit_price),
+        "discount": money(line.discount_amount) if line.discount_amount else "",
+        "tax_rate": percent(line.tax_rate, language),
+        "amount": money(line.base_amount),
+    }
+
+
 def render_document(invoice: Invoice, *, duplicate: bool = False, qr: dict | None = None) -> str:
     """The A4 document of an invoice, in the active language (``templates/invoice/invoice.html``); with ``qr``
     (``{"url", "svg"}``), VeriFactu's QR on top, as the AEAT asks (Orden HAC/1177/2024, art. 21)."""
@@ -190,17 +205,9 @@ def render_document(invoice: Invoice, *, duplicate: bool = False, qr: dict | Non
         "copy_label": DOC_COPY,
         # RD 1619/2012 art. 6.1.f: the unit price without VAT and the discount apart, the amount its base.
         "discounted": discounted,
-        "lines": [
-            {
-                "description": line.description,
-                "quantity": format_decimal(line.quantity.normalize(), locale=language),
-                "unit_price": _money(line.unit_price, invoice.currency, language),
-                "discount": money(line.discount_amount) if line.discount_amount else "",
-                "tax_rate": percent(line.tax_rate, language),
-                "amount": money(line.base_amount),
-            }
-            for line in lines
-        ],
+        "columns": 6 if discounted else 5,
+        "lines": printed_rows(lines, partial(_item, invoice, language), money),
+        **printed_blocks(invoice.blocks),
         "taxes": [
             {"label": label, "base": money(base), "amount": money(amount)}
             for item in invoice.tax_breakdown

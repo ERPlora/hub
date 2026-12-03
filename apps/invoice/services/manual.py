@@ -12,11 +12,13 @@ from live.errors import Conflict, InvalidPayload, NotFound
 from live.operations import operation
 
 from apps.invoice import assistant_cards, fiscal
+from apps.invoice.line_kinds import INVOICE_FIGURES, LineKind
 from apps.invoice.models import Invoice, InvoiceSeries
 from apps.invoice.platform_series import refuse_platform_series
 from apps.invoice.queries.series import FULL, business_series
 from apps.invoice.schemas.fields import HOME_COUNTRY
-from apps.invoice.schemas.invoices import InvoiceCreateIn, InvoiceOut
+from apps.invoice.schemas.blocks import stored_blocks
+from apps.invoice.schemas.invoices import InvoiceCreateIn, InvoiceOut, ManualLineIn
 from apps.invoice.services.issuer import _configured_issuer, _issuer_copy
 from apps.invoice.services.issuing import GENERAL_REGIME, _issue, _line_values
 from apps.invoice.services.numbering import SERIES_NOT_FOUND, series_of_year
@@ -81,6 +83,7 @@ LINE_UNDERFLOW = _(
 
 
 DESCRIPTION_MAX_LENGTH = 500
+ZERO_FIGURES = dict.fromkeys(INVOICE_FIGURES, 0)
 
 
 def _manual_series(
@@ -166,20 +169,24 @@ def _rule_key(category_key: str, *, field: str, on: dt.date) -> fiscal.FiscalKey
                 "issue an invoice by hand to Fontanería Ortega",
                 "make an invoice for Carpintería Lema dated yesterday, due in 30 days",
                 "make an invoice for Carpintería Lema with 15% withholding",
+                "make an invoice for Carpintería Lema with an assembly section of 4 hours at 45 €",
             ),
             "es": (
                 "hazle una factura a Carpintería Lema por dos horas de trabajo a 50 €",
                 "emite a mano una factura para Fontanería Ortega",
                 "hazle una factura a Carpintería Lema con fecha de ayer y vencimiento a 30 días",
                 "hazle una factura a Carpintería Lema con retención del 15",
+                "hazle una factura a Carpintería Lema con una sección de montaje de 4 horas a 45 €",
             ),
         },
         "description": "Issue an invoice by hand, numbered in its series (an invoice F1 needs the "
         "customer's name, tax ID and address; a ticket series issues a simplified F2). It is dated today unless "
         "issue_date says an earlier day, and it has no due date unless due_date says one, nor IRPF withholding unless "
-        "withholding_rate does (15, 7, 1 or 19). Each line: description, "
-        "quantity, unit price WITHOUT VAT in cents, and its VAT % or its tax category. The server computes the VAT, "
-        "closed once per rate. An issued invoice is never edited: it is corrected with a rectifying invoice.",
+        "withholding_rate does (15, 7, 1 or 19). Its rows, in their order: items (description, "
+        "quantity, unit price WITHOUT VAT in cents, and its VAT % or its tax category), sections (a title that groups "
+        "the items under it) and notes (a line of text); sections and notes carry no amount and nothing of them goes "
+        "to the tax agency. Optionally its contact person (customer_contact) and its free blocks (titled texts and "
+        "annexes). The server computes the VAT, closed once per rate. An issued invoice is never edited: it is corrected with a rectifying invoice.",
         "risk": "high",
         "summary": assistant_cards.lines,
     },
@@ -191,53 +198,10 @@ def create(ctx: OperationContext, data: InvoiceCreateIn) -> dict:
     series = _manual_series(data, issue_date.year, ctx)
     _follows_the_last(series, issue_date)
     recipient = _recipient(ctx, data, full=series.invoice_type == "F1", card=card)
-    lines, values = [], []
+    items = [(index, item) for index, item in enumerate(data.lines) if item.kind == LineKind.ITEM]
     # A rate typed without a category is of the business's territory (TAX-F11): IGIC in the Canary Islands.
     typed_kind = business_tax_kind()
-    for index, item in enumerate(data.lines):
-        category = ""
-        if item.tax_category_key:
-            field = f"lines.{index}.tax_category_key"
-            category, _matched = resolve_category_text(item.tax_category_key)
-            if category is None:
-                message = str(UNKNOWN_CATEGORY) % {"category": item.tax_category_key}
-                raise InvalidPayload(
-                    message,
-                    code="invoice.unknown_tax_category",
-                    fields={field: message},
-                )
-            key = _rule_key(category, field=field, on=issue_date)
-        else:
-            key = fiscal.FiscalKey(
-                tax=typed_kind,
-                regime=GENERAL_REGIME,
-                cls="subject",
-                exempt_reason="",
-                rate=item.tax_rate,
-            )
-        base = round_half_up(item.quantity * item.unit_price)
-        if item.unit_price > 0 and base == 0:
-            message = str(LINE_UNDERFLOW) % {
-                "line": index + 1,
-                "quantity": item.quantity,
-            }
-            raise Conflict(
-                message,
-                code="invoice.line_amount_underflow",
-                fields={f"lines.{index}.quantity": message},
-            )
-        lines.append(
-            fiscal.Line(key=key, base=base, tax=0, total=base, category=category)
-        )
-        values.append(
-            {
-                "description": item.description,
-                "quantity": item.quantity,
-                "unit_price": Decimal(item.unit_price),
-                "tax_category_key": category,
-                "product_id": item.product_id,
-            }
-        )
+    lines = [_priced(index, item, issue_date, typed_kind) for index, item in items]
     closed = fiscal.close_manual(lines)
     _within_ticket_limit(series, closed.total)
     _withholding_allowed(series, data)
@@ -246,10 +210,7 @@ def create(ctx: OperationContext, data: InvoiceCreateIn) -> dict:
         series=series,
         invoice_type=series.invoice_type,
         entries=closed.entries,
-        lines=[
-            _line_values(line, **extra)
-            for line, extra in zip(closed.lines, values, strict=True)
-        ],
+        lines=_rows(data.lines, closed.lines),
         tolerance=closed.tolerance,
         recipient=recipient,
         issuer=_issuer_copy(issuer),
@@ -261,9 +222,53 @@ def create(ctx: OperationContext, data: InvoiceCreateIn) -> dict:
         source_type=Invoice.Source.MANUAL,
         currency=base_operations.business_currency(ctx.scope),
         notes=data.notes,
-        description=_operation_text(item.description for item in data.lines),
+        customer_contact=data.customer_contact,
+        blocks=stored_blocks(data.blocks),
+        description=_operation_text(item.description for _index, item in items),
     )
     return _detail(ctx, invoice)
+
+
+def _priced(index: int, item: ManualLineIn, issue_date: dt.date, typed_kind: str) -> fiscal.Line:
+    """The fiscal line of the item at ``index``: its rule's key when it names a tax category, else the rate typed."""
+    category = ""
+    if item.tax_category_key:
+        field = f"lines.{index}.tax_category_key"
+        category, _matched = resolve_category_text(item.tax_category_key)
+        if category is None:
+            message = str(UNKNOWN_CATEGORY) % {"category": item.tax_category_key}
+            raise InvalidPayload(message, code="invoice.unknown_tax_category", fields={field: message})
+        key = _rule_key(category, field=field, on=issue_date)
+    else:
+        key = fiscal.FiscalKey(
+            tax=typed_kind, regime=GENERAL_REGIME, cls="subject", exempt_reason="", rate=item.tax_rate
+        )
+    base = round_half_up(item.quantity * item.unit_price)
+    if item.unit_price > 0 and base == 0:
+        message = str(LINE_UNDERFLOW) % {"line": index + 1, "quantity": item.quantity}
+        raise Conflict(message, code="invoice.line_amount_underflow", fields={f"lines.{index}.quantity": message})
+    return fiscal.Line(key=key, base=base, tax=0, total=base, category=category)
+
+
+def _rows(rows: list[ManualLineIn], closed: list[fiscal.Line]) -> list[dict]:
+    """The rows of the invoice in their order: each item with its closed money, each section or note with its text."""
+    priced = iter(closed)
+    return [_item_values(row, next(priced)) if row.kind == LineKind.ITEM else _text_values(row) for row in rows]
+
+
+def _item_values(row: ManualLineIn, line: fiscal.Line) -> dict:
+    return _line_values(
+        line,
+        description=row.description,
+        quantity=row.quantity,
+        unit_price=Decimal(row.unit_price),
+        tax_category_key=line.category,
+        product_id=row.product_id,
+    )
+
+
+def _text_values(row: ManualLineIn) -> dict:
+    return {"kind": row.kind, "description": row.description, "tax_category_key": "", **ZERO_FIGURES}
 
 
 def _operation_text(parts) -> str:

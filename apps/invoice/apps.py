@@ -6,6 +6,7 @@ from django.utils.translation import gettext_lazy as _
 from live.meta import Category, Help, LiveAppConfig, Nav, SetupCheck, SetupStep
 
 from apps.invoice.events import ISSUER_UPDATED, SERIES_EVENTS
+from apps.invoice.line_kinds import BLOCK_KINDS
 
 
 class InvoiceConfig(LiveAppConfig):
@@ -66,6 +67,8 @@ class InvoiceConfig(LiveAppConfig):
     # The page base's public door serves without a session at /p/<slug>/invoice/<code> (INVOICE-F04): whoever opens
     # it holds ``invoice.public`` and nothing else.
     public_pages = {"invoice": "invoice.public"}
+    # A closed list no model field holds: the kinds of a free block of a quote or an invoice.
+    choices = {"block_kind": BLOCK_KINDS}
     # Keys are the customer roles as the SaaS sends them (``hub_`` prefix included). Receiving the
     # issuer from the SaaS (``invoice.sync_issuer``) is declared by no role: only the system holds it.
     role_permissions = {

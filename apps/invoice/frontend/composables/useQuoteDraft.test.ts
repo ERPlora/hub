@@ -1,0 +1,150 @@
+import { describe, expect, it } from 'vitest';
+
+import { business, mountComposable } from '../__tests__/mount-invoice';
+import { QUOTE } from '../__tests__/quote';
+import type { QuoteOut } from '../operations/quotes';
+import { type QuoteDraft, useQuoteDraft } from './useQuoteDraft';
+
+const DEFAULTS = 'invoice.invoice.line_defaults';
+const CARD = { customer_id: 'c9', customer_name: 'Foster Food SL', display_name: 'Foster Food', customer_tax_id: 'B12345678', customer_address: 'C/ Cerrajeros 19, 28830 San Fernando, Spain', customer_country: 'ES' };
+
+const SECTIONED: QuoteOut = {
+  ...QUOTE,
+  customer_contact: 'Coral Verde',
+  notes: '',
+  blocks: [{ kind: 'text', title: 'Object', body: 'Move the shop' }, { kind: 'lines' }],
+  lines: [
+    { position: 1, kind: 'section', description: 'Migration', quantity: '0.000', unit_price: '0.00', tax_rate: '0.00', base_amount: 0, tax_amount: 0, total_amount: 0, subtotal: 80000 },
+    QUOTE.lines[0],
+  ],
+};
+
+async function setup() {
+  let captured!: QuoteDraft;
+  const m = await mountComposable(() => {
+    captured = useQuoteDraft();
+  });
+  await m.live();
+  await m.result('base.business.get', business());
+  await m.result(DEFAULTS, { tax_rate: '21.00' });
+  return { ...m, draft: () => captured };
+}
+
+describe('useQuoteDraft', () => {
+  it('starts a new sheet with one blank item at the territory’s rate, the table alone and nothing to lose', async () => {
+    const s = await setup();
+    s.draft().load(null);
+    const d = s.draft();
+    expect(d.lines.lines.value).toEqual([{ uid: 1, kind: 'item', description: '', quantity: '1', price: '', taxRate: '21' }]);
+    expect(d.blocks.value.map((block) => block.kind)).toEqual(['lines']);
+    expect([d.customerName.value, d.contact.value, d.date.value, d.notes.value, d.noteShown.value]).toEqual(['', '', '', '', false]);
+    expect(d.dirty.value).toBe(false);
+  });
+
+  it('holds nothing to lose when the territory’s rate arrives after a blank sheet opened', async () => {
+    let captured!: QuoteDraft;
+    const m = await mountComposable(() => {
+      captured = useQuoteDraft();
+    });
+    await m.live();
+    await m.result('base.business.get', business());
+    captured.load(null);
+    await m.result(DEFAULTS, { tax_rate: '21.00' });
+    expect(captured.lines.lines.value[0].taxRate).toBe('21');
+    expect(captured.dirty.value).toBe(false);
+  });
+
+  it('opens a quote as it is: its customer, contact, rows, blocks and footnote', async () => {
+    const s = await setup();
+    s.draft().load({ ...SECTIONED, notes: 'Thanks' });
+    const d = s.draft();
+    expect(d.card.value?.customer_id).toBe('c1');
+    expect([d.customerName.value, d.contact.value, d.date.value, d.validUntil.value]).toEqual(['Reformas Lema SL', 'Coral Verde', '2026-11-20', '2026-12-20']);
+    expect(d.lines.lines.value.map((line) => [line.kind, line.description])).toEqual([
+      ['section', 'Migration'],
+      ['item', 'Hours of work'],
+    ]);
+    expect(d.blocks.value.map((block) => block.kind)).toEqual(['text', 'lines']);
+    expect([d.notes.value, d.noteShown.value]).toEqual(['Thanks', true]);
+    expect(d.dirty.value).toBe(false);
+  });
+
+  it('holds unsaved changes once anything differs from what it opened with', async () => {
+    const s = await setup();
+    s.draft().load(SECTIONED);
+    s.draft().contact.value = 'Ana';
+    expect(s.draft().dirty.value).toBe(true);
+    s.draft().contact.value = 'Coral Verde';
+    expect(s.draft().dirty.value).toBe(false);
+    s.draft().blocks.value = s.draft().blocks.value.slice(1);
+    expect(s.draft().dirty.value).toBe(true);
+    s.draft().load(SECTIONED);
+    expect(s.draft().dirty.value).toBe(false);
+  });
+
+  it('gives a new quote as the command takes it: the card, the name, the contact, the rows, the blocks and the footnote', async () => {
+    const s = await setup();
+    const d = s.draft();
+    d.load(null);
+    d.pick(CARD);
+    d.contact.value = ' Coral Verde ';
+    d.lines.lines.value = [
+      { uid: 1, kind: 'section', description: ' Migration ', quantity: '', price: '', taxRate: '' },
+      { uid: 2, kind: 'item', description: 'Analysis', quantity: '4', price: '45', taxRate: '21' },
+    ];
+    d.notes.value = 'Thanks';
+    d.noteShown.value = true;
+    expect(d.payload(false)).toEqual({
+      customer_id: 'c9',
+      customer_name: 'Foster Food SL',
+      customer_contact: 'Coral Verde',
+      notes: 'Thanks',
+      blocks: [],
+      lines: [
+        { kind: 'section', description: 'Migration' },
+        { description: 'Analysis', quantity: '4', unit_price: 4500, tax_rate: '21' },
+      ],
+    });
+  });
+
+  it('sends a change with its card, an empty one too, which unlinks it, its dates and no footnote once taken away', async () => {
+    const s = await setup();
+    const d = s.draft();
+    d.load({ ...SECTIONED, notes: 'Thanks' });
+    d.pick(null);
+    d.noteShown.value = false;
+    expect(d.payload(true)).toMatchObject({
+      customer_id: '',
+      customer_name: 'Reformas Lema SL',
+      date: '2026-11-20',
+      valid_until: '2026-12-20',
+      notes: '',
+      blocks: [
+        { kind: 'text', title: 'Object', body: 'Move the shop' },
+        { kind: 'lines' },
+      ],
+    });
+  });
+
+  it('names what cannot be sent, each under its row or its block', async () => {
+    const s = await setup();
+    const d = s.draft();
+    d.load(null);
+    d.lines.lines.value = [
+      { uid: 1, kind: 'section', description: ' ', quantity: '', price: '', taxRate: '' },
+      { uid: 2, kind: 'note', description: '', quantity: '', price: '', taxRate: '' },
+    ];
+    d.blocks.value = [{ uid: 1, kind: 'lines' }, { uid: 2, kind: 'annex', title: 'Annex', body: '' }];
+    expect(d.problems()).toEqual({
+      customer_name: 'Enter the customer’s name or choose their card.',
+      'row-1': 'Write the title of the section.',
+      'row-2': 'Write the text of the note.',
+      'block-2': 'Write the text of the block.',
+      lines: 'Add at least one item.',
+    });
+    d.customerName.value = 'Foster Food';
+    d.lines.lines.value = [{ uid: 3, kind: 'item', description: 'Analysis', quantity: '', price: '45', taxRate: '21' }];
+    d.blocks.value = [{ uid: 1, kind: 'lines' }];
+    expect(d.problems()).toEqual({ 'row-3': 'Write its description, quantity, price and rate.' });
+  });
+});

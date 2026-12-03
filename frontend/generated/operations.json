@@ -1407,6 +1407,10 @@
     "method": "post",
     "path": "/api/invoice/quotes/reject"
   },
+  "invoice.quote.mark_sent": {
+    "method": "post",
+    "path": "/api/invoice/quotes/mark_sent"
+  },
   "invoice.quote.convert": {
     "method": "post",
     "path": "/api/invoice/quotes/convert"

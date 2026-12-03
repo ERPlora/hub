@@ -24,7 +24,11 @@ const HUB = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 export function routeChecks(here: string, routes: RouteRecordRaw[], pages: string[]): void {
   it('loads each page on demand (one chunk per page), not at boot', async () => {
     for (const route of routes) expect(typeof route.component).toBe('function');
-    expect(await Promise.all(routes.map(loadPage))).toEqual(pages.map((name) => ({ name })));
+    // One after the other: two routes may share a page, and Vitest hands a module imported twice at once its stub only
+    // once.
+    const loaded: RouteComponent[] = [];
+    for (const route of routes) loaded.push(await loadPage(route));
+    expect(loaded).toEqual(pages.map((name) => ({ name })));
   });
 
   it('imports types only: Vite hoists the eager glob of main.ts above the shell boot hooks', () => {

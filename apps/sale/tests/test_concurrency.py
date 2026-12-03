@@ -41,6 +41,7 @@ from base.tenancy.tests.concurrency import (
     at_once,
     in_a_thread,
     meanwhile,
+    waited_for,
 )
 
 #: Several tills of the business at once, each committing: its plan has room for them all.
@@ -175,6 +176,25 @@ def test_a_void_and_a_refund_of_the_same_sale_at_once(coffee):
     )
     stored = Sale.objects.get(pk=sale.id)
     assert (stored.status, stored.refunded_total) in (("voided", 0), ("completed", 75))
+
+
+def test_the_sale_invoicing_issues_from_stays_held_until_its_issue_ends(coffee):
+    # Invoicing reads the sale through Sales inside the transaction that issues its document: a void that comes
+    # meanwhile waits for that issue, as it waited when Invoicing locked the sale itself.
+    sale = charge("held-0001", lines=[{"product": "COF"}], payments=[{"method": "card"}])()
+    outcome: list = [None]
+    void = in_a_thread(lambda: run("sale.sale.void", {"sale_id": str(sale.id), "reason": "wrong"}), outcome)
+    with atomic():
+        run("sale.sale.invoice_source", {"sale_id": str(sale.id)}, system_context(A))
+        void.start()
+        deadline = time.monotonic() + WAIT_LIMIT
+        while void.is_alive() and not waited_for() and time.monotonic() < deadline:
+            time.sleep(0.02)
+        held = waited_for()
+    void.join(30)
+    assert held
+    assert not isinstance(outcome[0], Exception), outcome[0]
+    assert Sale.objects.get(pk=sale.id).status == "voided"
 
 
 def test_two_refunds_of_the_last_units_of_a_line_at_once(coffee):
