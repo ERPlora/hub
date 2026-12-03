@@ -248,15 +248,18 @@
 .document-frame {
   display: grid;
   gap: 10px;
-  width: min(210mm, 100%);
+  /* The sheet and its two side rules. */
+  width: min(calc(210mm + 2px), 100%);
 }
 .document-frame__stage {
   overflow: hidden;
+  border: 1px solid var(--ion-border-color);
   border-radius: 4px;
   box-shadow: var(--ep-shadow-md);
 }
 .document-frame__stage--waiting {
   visibility: hidden;
+  border: 0;
   box-shadow: none;
 }
 .document-frame__paper {
@@ -266,8 +269,11 @@
   transform-origin: top left;
 }
 @media (max-width: 767px) {
+  /* On a phone the paper runs from edge to edge of the content card, edged above and below only. */
   .document-frame__stage {
+    border-inline: 0;
     border-radius: 0;
+    box-shadow: none;
   }
 }
 

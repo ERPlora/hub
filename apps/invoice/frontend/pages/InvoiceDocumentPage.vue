@@ -107,7 +107,6 @@ function onSubstituted(full: InvoiceOut): void {
   <AppPage
     :title="title"
     back-href="/invoice/invoices"
-    class="sheet-page"
   >
     <template
       v-if="invoice"
