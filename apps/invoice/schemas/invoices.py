@@ -10,9 +10,11 @@ from uuid import UUID
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import gettext_noop
 from ninja import Field, Schema
-from pydantic import BeforeValidator, ConfigDict, PrivateAttr, ValidationInfo, field_validator, model_validator
+from pydantic import BeforeValidator, ConfigDict, PrivateAttr, model_validator
 
-from apps.invoice.models import SERIES_CODE_MAX_LENGTH, Invoice
+from apps.invoice.line_kinds import LineKind
+from apps.invoice.models import NAME_MAX_LENGTH, SERIES_CODE_MAX_LENGTH, Invoice
+from apps.invoice.schemas.blocks import BLOCKS, CONTACT, KIND, MAX_BLOCKS, BlockOut, Blocks, Kind, complete_item, with_an_item
 from apps.invoice.schemas.document_issuer import DocumentIssuerOut
 from apps.invoice.schemas.payment_details import InvoicePaymentIn, PaymentDetailsOut
 from apps.invoice.schemas.fields import (
@@ -31,6 +33,7 @@ from apps.invoice.schemas.fields import (
     RecipientIn,
     SaleRefIn,
     _blank_to_none,
+    _refused,
     _text,
     check_tax_id,
 )
@@ -140,15 +143,21 @@ class LineDefaultsOut(Schema):
 
 
 class ManualLineIn(Schema):
+    kind: Kind = Field(LineKind.ITEM, description=KIND)
     description: _text(255, min_length=1) = Field(description="What is invoiced.", json_schema_extra=IN_OWN_WORDS)
-    quantity: Decimal = Field(
+    quantity: Decimal | None = Field(
+        None,
         gt=0,
         max_digits=15,
         decimal_places=3,
         description="Quantity, up to three decimals.",
     )
-    unit_price: int = Field(
-        ge=0, le=MAX_AMOUNT, description="Unit price WITHOUT VAT, in cents.", json_schema_extra={"money": True}
+    unit_price: int | None = Field(
+        None,
+        ge=0,
+        le=MAX_AMOUNT,
+        description="Unit price WITHOUT VAT, in cents.",
+        json_schema_extra={"money": True},
     )
     tax_category_key: Annotated[_text(255) | None, BeforeValidator(_blank_to_none)] = Field(
         None,
@@ -162,21 +171,18 @@ class ManualLineIn(Schema):
         le=100,
         max_digits=5,
         decimal_places=2,
-        validate_default=True,
         description="VAT % of the line when it has no tax category, such as 21, 10 or 4.",
     )
     product_id: UUID | None = Field(
         None, description="Product of the Inventory app it refers to, if any."
     )
 
-    @field_validator("tax_rate")
-    @classmethod
-    def _rate_or_category(
-        cls, value: Decimal | None, info: ValidationInfo
-    ) -> Decimal | None:
-        if value is None and not info.data.get("tax_category_key"):
-            raise ValueError(str(RATE_OR_CATEGORY))
-        return value
+    @model_validator(mode="after")
+    def _priced(self):
+        complete_item(self, "quantity", "unit_price")
+        if self.kind == LineKind.ITEM and self.tax_rate is None and not self.tax_category_key:
+            raise _refused(type(self).__name__, "tax_rate", str(RATE_OR_CATEGORY), None)
+        return self
 
 
 class ManualTermsIn(RecipientIn, InvoicePaymentIn):
@@ -212,13 +218,15 @@ class ManualTermsIn(RecipientIn, InvoicePaymentIn):
 class InvoiceCreateIn(ManualTermsIn):
     """A manual invoice: VAT on top of each price, closed once per rate."""
 
+    customer_contact: _text(NAME_MAX_LENGTH) = Field("", description=CONTACT, json_schema_extra=IN_OWN_WORDS)
     notes: _text(2000) = Field("", description="Free notes printed on the invoice.")
-    lines: list[ManualLineIn] = Field(
+    lines: with_an_item(ManualLineIn) = Field(
         min_length=1,
         max_length=100,
         title=gettext_noop("Lines"),
-        description="The lines, 1 to 100.",
+        description="The rows, 1 to 100, at least one an item.",
     )
+    blocks: Blocks = Field([], max_length=MAX_BLOCKS, description=BLOCKS)
 
 
 class FromSaleIn(SaleRefIn, RecipientFieldsIn):
@@ -280,6 +288,7 @@ class BreakdownOut(Schema):
 class InvoiceLineOut(Schema):
     id: UUID
     position: int
+    kind: Kind
     description: str
     quantity: Decimal
     unit_price: Decimal = Field(
@@ -295,6 +304,7 @@ class InvoiceLineOut(Schema):
     tax_amount: int = Field(json_schema_extra={"money": True})
     total_amount: int = Field(json_schema_extra={"money": True})
     product_id: UUID | None
+    subtotal: int | None = Field(description="A section's: its items' bases.", json_schema_extra={"money": True})
 
 
 class InvoiceLinkOut(Schema):
@@ -350,6 +360,7 @@ class InvoiceOut(InvoiceRowOut, DocumentIssuerOut, WithholdingOut, PaymentDetail
     customer_country: str
     customer_id_type: str
     description: str
+    customer_contact: str
     notes: str
     tax_breakdown: list[BreakdownOut]
     rectification_kind: str
@@ -367,6 +378,7 @@ class InvoiceOut(InvoiceRowOut, DocumentIssuerOut, WithholdingOut, PaymentDetail
     paid_at: dt.datetime | None
     created_by: str
     lines: list[InvoiceLineOut]
+    blocks: list[BlockOut]
     verifactu_status: VerifactuStatus | None = Field(
         None, description=VERIFACTU_STATUS + " Only in the answer of the operation that issued it."
     )

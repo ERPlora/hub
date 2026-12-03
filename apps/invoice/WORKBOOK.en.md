@@ -1326,7 +1326,7 @@ does not exist, "Quote not found.".
 Involved: INVOICE-F26, INVOICE-F33, INVOICE-F31, CUSTOMER-F16, INVOICE-F36, INVOICE-F37, INVOICE-F39
 
 ### INVOICE-F35 Convert an accepted quote into an invoice
-<!-- from WORKBOOK.md sha256:0dd48b15d6d1 -->
+<!-- from WORKBOOK.md sha256:c43f2cd877d1 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote page, assistant, API
@@ -1335,7 +1335,8 @@ Steps:
    PRE-2026-000001 into an invoice") or use the API.
 2. The window is that of the manual invoice without the notes and the lines, which are the quote's: choose the series (to
    begin with, the year's default or "FACT"), the date (today to begin with), the due date, the payment method and the
-   IBAN (to begin with, the business's payment details) and the IRPF withholding.
+   IBAN (to begin with, the business's payment details) and the IRPF withholding. If the quote has free blocks, the
+   window lists them, all ticked to begin with: untick the one that should not go to the invoice.
 3. The customer comes from the quote's card, with their tax ID and address; if it lacks them, type them: a full invoice
    needs them. Another card can be chosen, or the card taken away: without a card, the invoice goes to the customer
    written and is linked to no card.
@@ -1345,7 +1346,8 @@ Steps:
 In: the accepted quote and what the invoice needs that the quote does not carry. Without a customer card, its quote's;
 with an empty `customer_id` (what the window sends when the card is taken away), none.
 Out: the invoice, issued as in INVOICE-F03 (it announces `invoice.invoice.issued` and VeriFactu registers it), with the
-quote's lines, base, tax and total; and the quote "Invoiced", linked with it both ways: the quote says the number of its
+quote's rows (its items, sections and notes, in their order), its "For the attention of", its footnote and the free
+blocks chosen, and the quote's base, tax and total; and the quote "Invoiced", linked with it both ways: the quote says the number of its
 invoice and the invoice, that of the quote it comes from. Announces `invoice.quote.invoiced`. A quote is invoiced only
 once; what happens to the invoice afterwards (collecting it, rectifying it) does not change it.
 If it fails: only an "Accepted" one is converted: a pending, rejected or already invoiced one, "Only an accepted quote is
@@ -1356,8 +1358,8 @@ the button. Nothing is issued, no number is spent and the quote stays "Accepted"
 Involved: INVOICE-F03, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38
 
 ### INVOICE-F36 Write a quote on its sheet
-<!-- from WORKBOOK.md sha256:f3d143b0d1f4 -->
-Status: not done — section and note rows, free blocks, "For the attention of" and the sheet that replaces the window and the quote page are missing
+<!-- from WORKBOOK.md sha256:d1ff0e4e48e7 -->
+Status: not done — the sheet that replaces the window and the quote page is missing; section and note rows, free blocks and "For the attention of" are already kept through the assistant and the API, shown on the quote page and printed in the PDF
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, assistant, API
 Steps:
@@ -1422,8 +1424,8 @@ If it fails: one that is no longer a draft does not change: "This quote is no lo
 Involved: INVOICE-F28, INVOICE-F30, INVOICE-F31, INVOICE-F34, INVOICE-F36
 
 ### INVOICE-F38 Issue a manual invoice on its sheet
-<!-- from WORKBOOK.md sha256:b875140d4ac3 -->
-Status: not done — section and note rows, free blocks on the invoice and the sheet that replaces the window are missing
+<!-- from WORKBOOK.md sha256:5786e6f92b1a -->
+Status: not done — the sheet that replaces the window is missing; section and note rows, free blocks and "For the attention of" are already issued through the assistant and the API, shown on the invoice page and printed in the PDF
 Actor: employee, manager, administrator, assistant
 Screen: Invoices, assistant, API
 Steps:

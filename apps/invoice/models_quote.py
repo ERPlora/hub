@@ -7,7 +7,8 @@ an invoice series and VeriFactu never sees it.
 - ``Quote`` keeps the customer's name (and the card it was taken from, if any), its free lines and its money squared;
   it is changed only while pending. Expired is not a status: a pending quote past its validity reads as expired. Once
   invoiced it keeps the invoice it became: the link lives here because an issued invoice never changes.
-- ``QuoteLine`` is one concept, its money squared (base + tax = total).
+- ``QuoteLine`` is a row of its table: an item, its money squared (base + tax = total), or a section or a note, only its
+  text (``line_kinds``). The free blocks around the table are a list on the quote.
 """
 
 from django.core.validators import MaxValueValidator, MinValueValidator
@@ -16,6 +17,8 @@ from django.db.models import F, Q
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 from live.models import UUIDModel
+
+from apps.invoice.line_kinds import QUOTE_FIGURES, figures_only_on_items, kind_field
 
 PREFIX_MAX_LENGTH = 20
 FORMAT_MAX_LENGTH = 60
@@ -74,6 +77,8 @@ class Quote(UUIDModel):
         verbose_name=_("customer"),
     )
     customer_name = models.CharField(_("customer name"), max_length=NAME_MAX_LENGTH)
+    customer_contact = models.CharField(_("attention of"), max_length=NAME_MAX_LENGTH, blank=True, db_default="")
+    blocks = models.JSONField(_("blocks"), default=list, blank=True, db_default=[])
     notes = models.TextField(_("notes"), blank=True)
     base_amount = models.BigIntegerField(_("taxable base"))
     tax_amount = models.BigIntegerField(_("tax"))
@@ -118,6 +123,7 @@ class Quote(UUIDModel):
 class QuoteLine(UUIDModel):
     quote = models.ForeignKey(Quote, on_delete=models.CASCADE, related_name="lines", verbose_name=_("quote"))
     position = models.PositiveIntegerField(_("position"))
+    kind = kind_field()
     description = models.CharField(_("description"), max_length=255)
     quantity = models.DecimalField(_("quantity"), max_digits=15, decimal_places=3)
     # The unit price WITHOUT the tax, in cents with two decimals, as an invoice line's.
@@ -136,6 +142,7 @@ class QuoteLine(UUIDModel):
                 condition=Q(total_amount=F("base_amount") + F("tax_amount")), name="invoice_quote_line_squares"
             ),
             models.CheckConstraint(condition=Q(unit_price__gte=0), name="invoice_quote_line_price_not_negative"),
+            figures_only_on_items("invoice_quote_line_figures_only_on_items", QUOTE_FIGURES),
         ]
 
     def __str__(self) -> str:

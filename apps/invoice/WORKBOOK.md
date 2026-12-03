@@ -1272,7 +1272,8 @@ Pasos:
    («convierte en factura el presupuesto PRE-2026-000001») o por la API.
 2. La ventana es la de la factura a mano sin las notas ni las líneas, que son las del presupuesto: elige la serie (de
    entrada, la predeterminada del año o «FACT»), la fecha (hoy de entrada), el vencimiento, la forma de pago y el IBAN (de
-   entrada, los datos de cobro del negocio) y la retención de IRPF.
+   entrada, los datos de cobro del negocio) y la retención de IRPF. Si el presupuesto tiene bloques libres, la ventana
+   los lista, todos marcados de entrada: desmarca el que no deba ir a la factura.
 3. El cliente sale de la ficha del presupuesto, con su NIF y su dirección; si no los tiene, escríbelos: una factura completa
    los necesita. Se puede elegir otra ficha o quitarla: sin ficha, la factura va al cliente escrito y no queda enlazada a
    ninguna ficha.
@@ -1281,8 +1282,9 @@ Pasos:
    presupuesto y espera a que confirmes.
 Entra: el presupuesto aceptado y lo que la factura necesita y el presupuesto no lleva. Sin ficha de cliente, la de su
 presupuesto; con `customer_id` vacío (lo que manda la ventana al quitarla), ninguna.
-Sale: la factura, emitida como en INVOICE-F03 (avisa `invoice.invoice.issued` y VeriFactu la registra), con las líneas, la
-base, el impuesto y el total del presupuesto; y el presupuesto «Facturado», enlazado con ella en los dos sentidos: el
+Sale: la factura, emitida como en INVOICE-F03 (avisa `invoice.invoice.issued` y VeriFactu la registra), con las filas del
+presupuesto (sus partidas, secciones y notas, en su orden), su «A la atención de», su nota al pie y los bloques libres
+elegidos, y la base, el impuesto y el total del presupuesto; y el presupuesto «Facturado», enlazado con ella en los dos sentidos: el
 presupuesto dice el número de su factura y la factura, el del presupuesto del que sale. Avisa `invoice.quote.invoiced`. Un
 presupuesto se factura una sola vez; lo que pase después con la factura (cobrarla, rectificarla) no lo cambia.
 Si falla: solo se convierte uno «Aceptado»: uno pendiente, rechazado o ya facturado, «Solo se convierte en factura un
@@ -1293,7 +1295,7 @@ facturas no ve el botón. No se emite nada, no se gasta número y el presupuesto
 Implicados: INVOICE-F03, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38
 
 ### INVOICE-F36 Escribir un presupuesto sobre su hoja
-Estado: no hecho — faltan las filas de sección y de nota, los bloques libres, «A la atención de» y la hoja que sustituye a la ventana y a la ficha
+Estado: no hecho — falta la hoja que sustituye a la ventana y a la ficha; las filas de sección y de nota, los bloques libres y «A la atención de» ya se guardan por el asistente y la API, se ven en la ficha y salen en el PDF
 Actor: empleado, responsable, administrador, asistente
 Pantalla: Presupuestos, asistente, API
 Pasos:
@@ -1358,7 +1360,7 @@ Si falla: uno que ya no está en borrador no cambia: «Este presupuesto ya no es
 Implicados: INVOICE-F28, INVOICE-F30, INVOICE-F31, INVOICE-F34, INVOICE-F36
 
 ### INVOICE-F38 Emitir una factura a mano sobre su hoja
-Estado: no hecho — faltan las filas de sección y de nota, los bloques libres en la factura y la hoja que sustituye a la ventana
+Estado: no hecho — falta la hoja que sustituye a la ventana; las filas de sección y de nota, los bloques libres y «A la atención de» ya se emiten por el asistente y la API, se ven en la ficha y salen en el PDF
 Actor: empleado, responsable, administrador, asistente
 Pantalla: Facturas, asistente, API
 Pasos:
