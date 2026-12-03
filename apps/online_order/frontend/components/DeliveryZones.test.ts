@@ -38,7 +38,9 @@ describe('DeliveryZones: the list', () => {
     const s = await setup();
     expect(s.params(OP)).toEqual([{ limit: 100, offset: 0 }]);
     expect(s.inDoc('online-order-zones-title')?.textContent?.trim()).toBe('Delivery zones');
+    expect(s.prop('loading')).toBe(true);
     await s.show([CENTRE, NORTH]);
+    expect(s.prop('loading')).toBe(false);
     expect(s.prop<{ label: string }[]>('columns').map((c) => c.label)).toEqual([
       'Name',
       'Postal codes',

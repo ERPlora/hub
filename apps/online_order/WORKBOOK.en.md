@@ -466,12 +466,12 @@ If it fails: without a connection, "Reconnecting…" and what is painted stays u
 Involved: ONLINE_ORDER-F06, ONLINE_ORDER-F09, ONLINE_ORDER-F10, ONLINE_ORDER-F16
 
 ### ONLINE_ORDER-F12 Turn on pickup orders and share their address
-<!-- from WORKBOOK.md sha256:aed564f3ee1f -->
+<!-- from WORKBOOK.md sha256:883c811b6213 -->
 Status: done
 Actor: owner or administrator; the assistant, with the session of who speaks
 Screen: Settings
 Steps:
-1. Opens **Online orders → Settings** and turns on **Orders ahead for pickup** (off from the factory). Off, the pickup
+1. Opens **Online orders → Settings** and turns on **Orders ahead for pickup** (off from the factory). Off, the order-ahead
    address says "This business is not taking pickup orders right now", and nothing of the business but its name: neither
    the menu nor sending an order, through the public API either.
 2. Taps **Save**: it applies from the next pickup order. Those already waiting keep waiting for someone to decide them,

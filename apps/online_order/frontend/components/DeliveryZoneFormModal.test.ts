@@ -149,6 +149,21 @@ describe('DeliveryZoneFormModal: Edit', () => {
     expect([s.field('min_order').value, s.field('delivery_fee').value]).toEqual(['1500', '3']);
   });
 
+  it('a postal code of another zone refused on editing is said under the postal codes, and is gone on opening again', async () => {
+    const s = await setup(CENTRE);
+    const message = 'Postal code 28034 is already in the North zone.';
+    s.answer(409, { error: { code: 'online_order.postal_code_taken', message, fields: { postal_codes: message } } });
+    await fill(s, { postal_codes: '28001, 28002, 28034' });
+    await click(s.save());
+    expect(s.field('postal_codes').errorText).toBe(message);
+    await s.wrapper.setProps({ open: false });
+    await settle();
+    await s.wrapper.setProps({ open: true });
+    await settle();
+    expect(s.field('postal_codes').value).toBe('28001, 28002');
+    expect(s.field('postal_codes').errorText).toBeFalsy();
+  });
+
   it('the same postal codes in another order are no change', async () => {
     const s = await setup(CENTRE);
     s.answer(200, { ...CENTRE, name: 'Old town' });

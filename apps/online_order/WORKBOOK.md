@@ -436,11 +436,11 @@ Actor: propietario o administrador; el asistente, con la sesión de quien habla
 Pantalla: Ajustes
 Pasos:
 1. Abre **Pedidos online → Ajustes** y enciende **Encargos para recoger** (apagado de fábrica). Apagado, la dirección
-   para recoger dice «Este negocio no acepta encargos para recoger ahora», y nada del negocio más que su nombre: ni la
+   para encargar dice «Este negocio no acepta encargos para recoger ahora», y nada del negocio más que su nombre: ni la
    carta ni enviar un encargo, tampoco por la API pública.
 2. Pulsa **Guardar**: vale desde el encargo siguiente. Los que ya esperan siguen esperando a que alguien los decida, y
    el móvil que los envió los sigue viendo en **Tus pedidos**, también si se vuelve a apagar.
-3. Debajo, en **Dirección para recoger**, **Copiar** copia la dirección («Enlace copiado») para ponerla en la web del
+3. Debajo, en **Dirección para encargar**, **Copiar** copia la dirección («Enlace copiado») para ponerla en la web del
    negocio o en las redes; **Imprimir QR** imprime su QR en una tarjeta para el escaparate o el mostrador, y
    **Descargar QR** baja la imagen. Es una sola para el negocio, distinta de las de las mesas, y no caduca ni cambia.
 Entra: los ajustes de la app y el horario del negocio (Horarios), que dice si su semana está confirmada.
