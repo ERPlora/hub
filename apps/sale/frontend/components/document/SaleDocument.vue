@@ -16,7 +16,7 @@ import { IonButton, IonSpinner } from '@ionic/vue';
 import { computed, shallowRef, useTemplateRef, watch } from 'vue';
 
 import { useReceiptClaim } from '../../composables/useReceiptClaim';
-import FiscalRecordFollower, { type FiscalRecordState } from './FiscalRecordFollower.vue';
+import FiscalRecordFollower, { type FiscalRecordState } from '../../../../invoice/frontend/components/FiscalRecordFollower.vue';
 import PendingDocuments from './PendingDocuments.vue';
 import ReceiptPaper from './ReceiptPaper.vue';
 

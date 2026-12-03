@@ -178,6 +178,7 @@ def by_source(ctx: OperationContext, params: BySourceIn) -> dict:
     return {
         "found": document is not None,
         "invoice": invoice_detail(document) if document else None,
+        "sale_number": sale.number,
     }
 
 

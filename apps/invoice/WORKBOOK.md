@@ -68,7 +68,10 @@ Aquí manda la especificación oficial sobre el mercado:
 
 ## Antes de empezar
 
-- Al activar Facturación se activan con ella **Ventas**, **Impuestos** y **Clientes** (las requiere).
+- Al activar Facturación se activan con ella **Impuestos** y **Clientes** (las requiere). **Ventas / TPV** no:
+  un negocio que solo hace presupuestos y facturas a mano no carga con el TPV ni con la caja. Al revés, activar
+  **Ventas** (o Mesas, Caja, Cocina, Propinas o Pedidos online, que la requieren) activa también Facturación,
+  para que cada cobro salga con su tique o su factura.
   **VeriFactu** no se activa sola, pero en España hace falta para que cada factura llegue a la AEAT.
 - **El emisor** (razón social, NIF y domicilio del negocio) es obligatorio: **sin él no se emite
   ningún documento** (Facturación → Emisor, INVOICE-F21); hasta entonces, el Inicio lo pide en «Termina de
@@ -569,7 +572,8 @@ tique. Revísalo o pide la factura en el establecimiento.», sin datos de nadie;
 caducado: pide la factura en el establecimiento.»; un tique que aún no tiene su documento fiscal, «Tu tique aún
 se está registrando. Prueba otra vez en unos minutos.»; diez códigos que no abren nada en una hora desde la misma
 conexión, «Demasiadas peticiones. Inténtalo de nuevo en un momento.» hasta que pasa la hora (un código bueno no
-cuenta). Los datos del cliente se comprueban igual que en el mostrador, con cada rechazo bajo su campo (un NIF
+cuenta). Con Ventas desactivada en el negocio ningún código abre un tique: sale lo mismo que con uno que no existe, y
+cuenta igual. Los datos del cliente se comprueban igual que en el mostrador, con cada rechazo bajo su campo (un NIF
 español que no es válido, «Ese NIF no es válido.»), y un tique anulado o devuelto se rechaza igual.
 Si el tique ya tiene su factura completa, la página enseña esa misma, sin emitir otra ni gastar número, aunque se
 escriban otros datos.
@@ -1709,7 +1713,8 @@ lo reintenta a los 2, 4, 8… segundos hasta 8 veces; pasado eso, sale con «Emi
 
 ### Lo que necesita de otras apps
 
-- **Ventas** (requisito): `sale.sale.invoice_source`, por nombre y con el permiso de la plataforma, para emitir
+- **Ventas** (por nombre, sin requisito: es Ventas la que requiere Facturación, y un negocio puede facturar sin el
+  TPV): `sale.sale.invoice_source`, por nombre y con el permiso de la plataforma, para emitir
   el documento de una venta o la rectificativa de su anulación: la venta tal como se cobró, con sus líneas y lo
   que valía cada una antes de descuentos y, si está anulada, cuándo y por qué, bloqueada hasta que acaba la
   emisión (INVOICE-F01, INVOICE-F02, INVOICE-F06, INVOICE-F07); `sale.refund.invoice_source`, igual, para
@@ -1720,7 +1725,9 @@ lo reintenta a los 2, 4, 8… segundos hasta 8 veces; pasado eso, sale con «Emi
   plataforma, para nombrar una devolución por su id (INVOICE-F09, INVOICE-F10); `sale.receipt_code.resolve`,
   igual, para saber qué venta abre el código de un tique y si ha caducado (INVOICE-F04); y
   `sale.sale.record_invoice`, igual, para dar a la venta, a su anulación o a su devolución el documento que
-  esperaba (INVOICE-F06).
+  esperaba (INVOICE-F06). Con Ventas desactivada no hay ventas de las que emitir; la página pública dice que el
+  código no abre ningún tique (INVOICE-F04) y lo que se pregunta por una venta o una devolución contesta que Ventas
+  no está activa.
 - **Impuestos** (requisito): la regla congelada en cada línea de la venta (impuesto, régimen,
   calificación, tipo y recargo) y, en el alta manual por categoría, la regla vigente el día de la factura
   (`resolve_tax`, en el territorio fiscal del negocio); el impuesto de un territorio (`tax_kind_of`,
@@ -1750,7 +1757,7 @@ lo reintenta a los 2, 4, 8… segundos hasta 8 veces; pasado eso, sale con «Emi
 |---|---|---|
 | VeriFactu | Registrar cada documento emitido y encadenar su huella | `invoice.invoice.issued` + la factura (requiere `invoice`) |
 | VeriFactu | Su «Crear factura de prueba» | `invoice.invoice.create` |
-| Ventas | Emitir el documento de su cobro, su anulación y su devolución, dentro de ellos | `invoice.invoice.create_from_sale`, `invoice.invoice.rectify_from_void`, `invoice.invoice.rectify_from_refund` |
+| Ventas | Emitir el documento de su cobro, su anulación y su devolución, dentro de ellos (requiere `invoice`) | `invoice.invoice.create_from_sale`, `invoice.invoice.rectify_from_void`, `invoice.invoice.rectify_from_refund` |
 | Ventas e Impresión | El emisor de sus papeles | `invoice.issuer.get` |
 | Plataforma (Inicio) | Los pasos «Los datos de tu negocio» (F21) y «Tu numeración de facturas» (F14) de «Termina de configurar tu negocio» | `invoice.issuer.get`, `invoice.numbering.status` |
 
@@ -2055,6 +2062,11 @@ permisos, hacer presupuestos y emitir (`invoice.add_quote` e `invoice.add_invoic
   documentos; el tique y la cuenta de Ventas (`sale.letterhead.get`) leen ese o el `issuer_vat_number` de su
   documento. La etiqueta sigue siendo «NIF» («Tax ID»). Se marca en el Hub y no llega de la cuenta de erplora.com
   porque los datos fiscales del negocio viven en el Hub y la cuenta solo guarda a quien paga ERPlora.
+- **`requires = ["tax", "customer"]`**: Facturación no requiere Ventas ni importa nada suyo fuera de las pruebas (lo
+  frena el contrato `app-invoice` de import-linter en `pyproject.toml`); lo que necesita de una venta se lo pide por
+  nombre, y `source_sale_id` y `source_refund_id` son UUID sin clave ajena. Es Ventas la que requiere Facturación
+  (`["tax", "customer", "invoice"]`). `FiscalRecordFollower.vue`, el registro de VeriFactu de un documento seguido en
+  vivo, vive en `frontend/components/` y Ventas lo importa de aquí.
 - **Contrato con VeriFactu** (`apps/verifactu`, `requires=["invoice"]`; su WORKBOOK, «Contrato con
   Facturación»): `_issue`, tras escribir el documento y su aviso y **dentro de la misma transacción**, llama
   por nombre a `verifactu.record.create` con `{"invoice_id": …}` y la misma sesión, en su savepoint. La

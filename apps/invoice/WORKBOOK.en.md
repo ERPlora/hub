@@ -64,9 +64,12 @@ Here the official specification prevails over the market:
   pre-bill carry no series number.
 
 ## Before you start
-<!-- from WORKBOOK.md sha256:84ef7942fb52 -->
+<!-- from WORKBOOK.md sha256:b0933a4561f4 -->
 
-- Turning Invoicing on also turns on **Sales**, **Taxes** and **Customers** (it requires them).
+- Turning Invoicing on also turns on **Taxes** and **Customers** (it requires them). **Sales & POS** does not: a
+  business that only makes quotes and invoices by hand does not carry the POS or the cash drawer. The other way
+  round, turning **Sales** on (or Tables, Cash register, Kitchen, Tips or Online orders, which require it) also turns
+  on Invoicing, so that every charge comes out with its ticket or its invoice.
   **VeriFactu** does not turn on by itself, but in Spain it is needed for every invoice to reach the AEAT.
 - **The issuer** (legal name, tax ID and address of the business) is mandatory: **without it no document
   is issued** (Invoicing → Issuer, INVOICE-F21); until then, Home asks for it in "Finish setting up your
@@ -567,7 +570,7 @@ lights up. Leaving the sheet with something written asks "Discard the changes?" 
 Involved: TAX-F18, CUSTOMER-F17, TAX-F11, INVOICE-F16, INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, INVOICE-F38
 
 ### INVOICE-F04 The customer asks for the full invoice of their ticket
-<!-- from WORKBOOK.md sha256:91d0d524459a -->
+<!-- from WORKBOOK.md sha256:247f2a456f13 -->
 Status: done
 Actor: customer, without an account
 Screen: Ask for the ticket's invoice (the business's public page, `/p/<business>/invoice/<code>`)
@@ -589,8 +592,9 @@ If it fails: a code that does not exist, is mistyped or belongs to another busin
 Check it or ask for the invoice at the business.", with nobody's data; an expired one, "This code has expired:
 ask for the invoice at the business."; a ticket that does not have its fiscal document yet, "Your ticket is still
 being registered. Try again in a few minutes."; ten codes that open nothing within an hour from the same
-connection, "Too many requests. Try again in a moment." until the hour is over (a right code does not count). The
-customer's details are checked as at the counter, with each refusal under its field (a Spanish tax ID that is not
+connection, "Too many requests. Try again in a moment." until the hour is over (a right code does not count). With Sales
+turned off in the business no code opens a ticket: the page says the same as for a code that does not exist, and it
+counts the same. The customer's details are checked as at the counter, with each refusal under its field (a Spanish tax ID that is not
 valid, "That tax ID is not valid."), and a voided or refunded ticket is refused the same way.
 If the ticket already has its full invoice, the page shows that same one, without issuing another or spending a
 number, even if other details are typed.
@@ -1776,9 +1780,10 @@ notice delivery hands it these notices afterwards and, if that one stayed "pendi
 8… seconds up to 8 times; after that, it comes out with "Issue now" (INVOICE-F06).
 
 ### What it needs from other apps
-<!-- from WORKBOOK.md sha256:d5d6bfe99e65 -->
+<!-- from WORKBOOK.md sha256:e5be51f63c28 -->
 
-- **Sales** (requirement): `sale.sale.invoice_source`, by name and with the platform's permission, to issue
+- **Sales** (by name, not a requirement: it is Sales that requires Invoicing, and a business can invoice without the
+  POS): `sale.sale.invoice_source`, by name and with the platform's permission, to issue
   the document of a sale or the rectifying invoice of its void: the sale as it was charged, with its lines and
   what each was worth before any discount and, if it is voided, when and why, locked until the issue ends
   (INVOICE-F01, INVOICE-F02, INVOICE-F06, INVOICE-F07); `sale.refund.invoice_source`, likewise, to issue the
@@ -1788,7 +1793,9 @@ notice delivery hands it these notices afterwards and, if that one stayed "pendi
   see invoices is enough (INVOICE-F20); `sale.refund.get`, by name and with the platform's permission, to name
   a refund by its id (INVOICE-F09, INVOICE-F10); `sale.receipt_code.resolve`, likewise, to know which sale a
   ticket's code opens and whether it has expired (INVOICE-F04); and `sale.sale.record_invoice`, likewise, to
-  give the sale, its void or its refund the document it was waiting for (INVOICE-F06).
+  give the sale, its void or its refund the document it was waiting for (INVOICE-F06). With Sales turned off there
+  are no sales to issue from; the public page says the code opens no ticket (INVOICE-F04) and what is asked about a
+  sale or a refund answers that Sales is not active.
 - **Taxes** (requirement): the rule frozen in each line of the sale (tax, regime, qualification, rate and
   surcharge) and, in the manual entry by category, the rule in force on the day of the invoice (`resolve_tax`, in the
   business's tax territory); the tax of a territory (`tax_kind_of`, `business_tax_kind`) for what has no
@@ -1813,13 +1820,13 @@ notice delivery hands it these notices afterwards and, if that one stayed "pendi
   (F26).
 
 ### Who uses it
-<!-- from WORKBOOK.md sha256:3d14a69ce8e5 -->
+<!-- from WORKBOOK.md sha256:de1305bbeb00 -->
 
 | App | What for | Service |
 |---|---|---|
 | VeriFactu | Record every issued document and chain its fingerprint | `invoice.invoice.issued` + the invoice (requires `invoice`) |
 | VeriFactu | Its "Create test invoice" | `invoice.invoice.create` |
-| Sales | Issue the document of its charge, its void and its refund, within them | `invoice.invoice.create_from_sale`, `invoice.invoice.rectify_from_void`, `invoice.invoice.rectify_from_refund` |
+| Sales | Issue the document of its charge, its void and its refund, within them (requires `invoice`) | `invoice.invoice.create_from_sale`, `invoice.invoice.rectify_from_void`, `invoice.invoice.rectify_from_refund` |
 | Sales and Printing | The issuer of their papers | `invoice.issuer.get` |
 | Platform (Home) | The steps "Your business details" (F21) and "Your invoice numbering" (F14) of "Finish setting up your business" | `invoice.issuer.get`, `invoice.numbering.status` |
 

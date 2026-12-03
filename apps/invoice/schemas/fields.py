@@ -40,13 +40,13 @@ SALE = gettext_noop("Sale")
 NEXT_NUMBER = gettext_noop("Next number")
 
 # The assistant's card names the record a write acts on by these reads (base/assistant/cards.py ``REFERS``), run as whoever
-# asks, never by its id: an invoice and a sale by their numbers, as their screens do; a refund by its sale and what it
-# gave back; a series by its code, its year and its name, as the Series screen's card titles it; the customer by the name
+# asks, never by its id: an invoice and a sale by their numbers, as their screens do (a sale through Invoicing's own
+# read, which asks Sales: Invoicing does not require it); a refund by its sale and what it gave back; a series by its code, its year and its name, as the Series screen's card titles it; the customer by the name
 # on their card. The product of a manual line is Inventory's, which Invoicing does not require: the card leaves it out,
 # and the line's description says what is invoiced.
 AN_INVOICE = names("invoice.invoice.get", by="invoice_id", name=("number",))
 A_SERIES = names("invoice.series.get", by="series_id", name=("label",))
-A_SALE = names("sale.sale.get", by="sale_id", name=("number",))
+A_SALE = names("invoice.invoice.by_source", by="sale_id", name=("sale_number",))
 A_REFUND = names("invoice.refund.get", by="refund_id", name=("label",))
 A_CUSTOMER = names("customer.customer.detail")
 

@@ -44,9 +44,10 @@ class SaleConfig(LiveAppConfig):
         "lowers the stock and Customers adds the purchase on their own."
     )
     verticals = ["hair_salon", "restaurant"]
-    # Every line is priced with tax's rules and a sale keeps its customer's card (foreign keys).
+    # Every line is priced with tax's rules and a sale keeps its customer's card (foreign keys). Every charge, void
+    # and refund comes out with its fiscal document, which Invoicing issues when Sales asks it by name.
     # Inventory is optional: its products are read through its own operations.
-    requires = ["tax", "customer"]
+    requires = ["tax", "customer", "invoice"]
     default_auto_field = "django.db.models.BigAutoField"
     # The customer's allergy by the allergens' names: no field of the models labels them, so the card would say codes.
     choices = {"allergy": ALLERGENS}

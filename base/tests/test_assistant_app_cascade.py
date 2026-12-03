@@ -82,13 +82,13 @@ def test_turning_reservations_on_names_the_apps_it_needs_that_are_off():
 
 def test_the_apps_that_come_along_are_named_in_the_order_of_their_names_as_the_screen_lists_them():
     set_rows()
-    along = "Reservas necesita Clientes, Horarios, Impuestos, Mesas y Ventas / TPV: se activan con ella."
+    along = "Reservas necesita Clientes, Facturación, Horarios, Impuestos, Mesas y Ventas / TPV: se activan con ella."
     assert card("base.app.enable", "reservation") == [("app", "Reservas"), ("along", along)]
 
 
 def test_two_apps_are_joined_as_spanish_joins_them_before_a_word_that_starts_with_i():
     set_rows()
-    along = "Ventas / TPV necesita Clientes e Impuestos: se activan con ella."
+    along = "Ventas / TPV necesita Clientes, Facturación e Impuestos: se activan con ella."
     assert card("base.app.enable", "sale") == [("app", "Ventas / TPV"), ("along", along)]
 
 
