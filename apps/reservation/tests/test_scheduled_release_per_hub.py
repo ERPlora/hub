@@ -24,6 +24,7 @@ from apps.reservation import events
 from apps.reservation.models import Reservation
 from base.tenancy.context import use_control, use_hub
 from base.tenancy.tests import hubs
+from base.tests.test_hub_visits_rest import seen
 from control.models.hubs import Hub
 
 from .conftest import NOW, TODAY, TOMORROW, make_reservation, pin_clock
@@ -94,6 +95,8 @@ def test_a_release_by_the_worker_is_heard_by_its_business_and_by_no_other(hub_a,
     with use_hub(Hub.objects.get(pk=hub_b.pk)):
         tonight_in_b = make_reservation(date=TOMORROW, time="21:00")
     on_a, on_b, on_worker = listen(hub_a.slug), listen(hub_b.slug), listen(settings.WORKER_SCOPE_SLUG)
+    for hub in (hub_a, hub_b):
+        seen(hub, STARTED)  # both in use: the worker looks into each every minute
     pass_at(worker_visits, monkeypatch, STARTED)
 
     # The quarter comes: A's pending booking nobody confirmed is released, and A's open screen is told at once.
@@ -105,7 +108,8 @@ def test_a_release_by_the_worker_is_heard_by_its_business_and_by_no_other(hub_a,
     assert released_notices(on_worker) == 0
 
     # The other way round: B's booking, now past, is released at the next quarter; B hears it, A does not. The visit
-    # its notice brings (here, the look a minute later) works out that the release now has work, at that quarter.
+    # its notice brings (here, written without one, the look a minute later at a business in use) works out that the
+    # release now has work, at that quarter.
     with use_hub(Hub.objects.get(pk=hub_b.pk)):
         stale_in_b = make_reservation(date=YESTERDAY, time="20:00")
     pass_at(worker_visits, monkeypatch, DUE + dt.timedelta(minutes=1))
