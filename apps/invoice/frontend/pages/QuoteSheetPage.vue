@@ -287,6 +287,7 @@ function onConverted(converted: QuoteOut): void {
       kind="quote"
       :document="quote"
       :proposed="emails?.proposed.value ?? ''"
+      :senders="emails?.senders.value ?? []"
     />
     <QuoteConvertModal
       v-if="canInvoice && quote"
