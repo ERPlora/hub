@@ -13,7 +13,7 @@ async function setup() {
   const Host = defineComponent({
     setup() {
       terms = useInvoiceTerms();
-      return () => h(InvoiceSheetTerms, { terms, errors: { due_date: 'Before its date.', payment_iban: 'That IBAN is not valid.' } });
+      return () => h(InvoiceSheetTerms, { terms, errors: { due_date: 'Before its date.', payment_iban: 'That IBAN is not valid.', series_code: 'The series is not active.' } });
     },
   });
   const m = await mountInvoice(Host, { stubs: { SeriesSelect: SeriesSelectStub } });
@@ -23,12 +23,12 @@ async function setup() {
 describe('InvoiceSheetTerms', () => {
   it('asks the series, the dates and the payment details in the head, each refusal under its field', async () => {
     const s = await setup();
-    expect(s.wrapper.findComponent(SeriesSelectStub).exists()).toBe(true);
+    expect(s.wrapper.findComponent(SeriesSelectStub).props('errorText')).toBe('The series is not active.');
     const dates = s.wrapper.findComponent(InvoiceDateFields);
     expect([dates.props('testid'), dates.props('today'), dates.props('fieldErrors')]).toEqual([
       'invoice-sheet',
       s.terms().today.value,
-      { due_date: 'Before its date.', payment_iban: 'That IBAN is not valid.' },
+      { due_date: 'Before its date.', payment_iban: 'That IBAN is not valid.', series_code: 'The series is not active.' },
     ]);
     const payment = s.wrapper.findComponent(PaymentDetailsFields);
     expect([payment.props('testid'), payment.props('fieldErrors').payment_iban]).toEqual(['invoice-sheet', 'That IBAN is not valid.']);

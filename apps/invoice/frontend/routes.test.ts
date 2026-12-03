@@ -1,5 +1,5 @@
-// The invoice app's `routes.ts`: its four sections, the sheet of a new manual invoice, the detail of an invoice and the
-// sheet of a quote (a new one and a saved one) → their pages, behind a session, and nothing else (main.ts reads the
+// The invoice app's `routes.ts`: its four sections, the sheet of a new manual invoice, the detail of an invoice, the
+// sheet of a quote (a new one and a saved one) and the sheet of the invoice of an accepted quote → their pages, behind a session, and nothing else (main.ts reads the
 // default export; menu, permissions and active apps come from the server).
 import { describe, expect, it, vi } from 'vitest';
 
@@ -25,13 +25,20 @@ describe('invoice routes.ts', () => {
       ['/invoice/quotes', true, true, false],
       ['/invoice/quotes/new', true, true, false],
       ['/invoice/quotes/:id', true, true, true],
+      ['/invoice/quotes/:id/invoice', true, true, expect.any(Function)],
       ['/invoice/series', true, true, false],
       ['/invoice/issuer', true, true, false],
       ['/p/:slug/invoice/:code', false, false, false],
     ]);
   });
 
-  routeChecks(import.meta.url, routes, ['InvoicesPage', 'InvoiceSheetPage', 'InvoiceDocumentPage', 'QuotesPage', 'QuoteSheetPage', 'QuoteSheetPage', 'SeriesPage', 'IssuerPage', 'PublicInvoicePage']);
+  routeChecks(import.meta.url, routes, ['InvoicesPage', 'InvoiceSheetPage', 'InvoiceDocumentPage', 'QuotesPage', 'QuoteSheetPage', 'QuoteSheetPage', 'InvoiceSheetPage', 'SeriesPage', 'IssuerPage', 'PublicInvoicePage']);
+
+  it('the sheet of a quote’s invoice gets the quote from its path', () => {
+    const route = routes.find((r) => r.path === '/invoice/quotes/:id/invoice');
+    const props = route?.props as (to: { params: Record<string, string> }) => unknown;
+    expect(props({ params: { id: 'q1' } })).toEqual({ quoteId: 'q1' });
+  });
 
   it('has a page for every entry of the navigation of apps.py', () => {
     const paths = menuPaths('invoice');
