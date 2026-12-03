@@ -1024,7 +1024,7 @@ try.
 Involved: INVOICE-F18, SALE-F21, SALE-F29, BASE-F97
 
 ### INVOICE-F23 Issue ERPlora's invoices (platform hub)
-<!-- from WORKBOOK.md sha256:e0e635e87417 -->
+<!-- from WORKBOOK.md sha256:e7d864ea737a -->
 Status: done
 Actor: system (the ERPlora account)
 Screen: none (the account issues it; it shows in Invoices)
@@ -1043,7 +1043,9 @@ Steps:
 4. The account then asks how it is going: "issued" while the record goes to the AEAT, and "accepted",
    "accepted with errors" or "rejected" when it answers (with its code and its message).
 5. The PDF is the same A4 as in INVOICE-F18 in the payer's language, with the VeriFactu QR ("QR
-   tributario:", "VERI*FACTU") only once the AEAT has accepted it, as in the old account.
+   tributario:", "VERI*FACTU") only once the AEAT has accepted it, as in the old account. The price Stripe writes
+   inside a line's text comes out as the document's other amounts ("1 × ERPlora Hub - Starter (a 29,99 €/mes)" in
+   Spanish), although the line keeps, and its VeriFactu record declares, the text as it arrived ("(a €29.99/mes)").
 6. In ERPlora's own business `ERP` and `ERPR` belong to the account alone: nobody numbers in them by hand, nor creates
    or changes them (INVOICE-F12, INVOICE-F13), and they are not offered when making an invoice (INVOICE-F03), in
    **Series** or when asking about the numbering (INVOICE-F14). Sales and invoices made by hand go in the business's
