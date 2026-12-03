@@ -1,7 +1,8 @@
 <script setup lang="ts">
-// PickupShare (ONLINE_ORDER-F12): the pickup address, one for the business and never changing, to share as it is: copied
-// beside it, its QR drawn on the device (as the tables' are) and, under it, printed on a card of the tables' sheet or
-// downloaded as a PNG. Both wait while the QR is drawn; one that cannot be drawn is said instead of a blank square.
+// PickupShare (ONLINE_ORDER-F12, F13): the order-ahead address, for pickup and delivery, one for the business and never
+// changing, to share as it is: copied beside it, its QR drawn on the device (as the tables' are) and, under it, printed
+// on a card of the tables' sheet or downloaded as a PNG. Both wait while the QR is drawn; one that cannot be drawn is
+// said instead of a blank square.
 import { CopyField, InlineFeedback } from '@erplora/ui/components';
 import { HubIcon, toastError, toastSuccess } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';

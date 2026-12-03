@@ -39,5 +39,11 @@ describe('online_order catalogues (en source + es)', () => {
     expect(ES.get('online_order.sent.acceptedMessage')).toBe('Ya está en la cuenta de la mesa y va a cocina.');
     expect(ES.get('online_order.sent.rejected')).toBe('Rechazado');
     expect(ES.get('online_order.sent.rejectedMessage')).toBe('El local no lo ha aceptado. Pide ayuda al personal.');
+    expect(ES.get('online_order.settings.deliveryOrders')).toBe('Encargos a domicilio');
+    expect(ES.get('online_order.share.title')).toBe('Dirección para encargar');
+    expect(ES.get('online_order.zones.title')).toBe('Zonas de reparto');
+    expect(ES.get('online_order.zones.add')).toBe('Añadir zona');
+    expect(ES.get('online_order.zones.delete.title')).toBe('¿Eliminar la zona {name}?');
+    expect(ES.get('online_order.zones.none')).toBe('Sin zonas de reparto, nadie puede encargar a domicilio.');
   });
 });
