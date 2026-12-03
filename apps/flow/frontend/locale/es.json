@@ -677,6 +677,8 @@
       "invoice__quote_email__sent": "se envía un presupuesto por correo",
       "invoice__quote_email__failed": "no se puede enviar un presupuesto por correo",
       "invoice__quote_numbering__updated": "cambia la numeración de los presupuestos",
+      "invoice__template__saved": "se guarda un modelo de documento",
+      "invoice__template__deleted": "se borra un modelo de documento",
       "kitchen__item__bumped": "se marca un plato como hecho en cocina",
       "kitchen__item__recalled": "se recupera un plato en cocina",
       "kitchen__item__voided": "se anula un plato en cocina",
@@ -1115,6 +1117,12 @@
       "invoice__quote__mark_sent": "Marcar un presupuesto como enviado",
       "invoice__quote_numbering__get": "Leer la numeración de los presupuestos",
       "invoice__quote_numbering__update": "Cambiar la numeración de los presupuestos",
+      "invoice__template__list": "Buscar modelos de documento",
+      "invoice__template__get": "Leer un modelo de documento",
+      "invoice__template__create": "Crear un modelo de documento",
+      "invoice__template__update": "Cambiar un modelo de documento",
+      "invoice__template__logo_set": "Subir el logo de un modelo de documento",
+      "invoice__template__logo_remove": "Quitar el logo de un modelo de documento",
       "kitchen__item__bump": "Marcar un plato como hecho en cocina",
       "kitchen__item__get": "Leer un plato de una comanda",
       "kitchen__item__recall": "Recuperar un plato en cocina",
@@ -2971,7 +2979,10 @@
       "payout_id": "Pago de propinas",
       "people": "Personas",
       "pool_id": "Día aprobado del reparto de propinas",
-      "way": "Cómo se pagó"
+      "way": "Cómo se pagó",
+      "template_id": "Modelo de documento",
+      "templates": "Modelos de documento",
+      "own_logo": "Logo propio"
     },
     "choices": {
       "action": {

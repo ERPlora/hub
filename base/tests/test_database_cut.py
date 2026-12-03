@@ -557,6 +557,7 @@ def test_every_routed_command_declares_whether_a_cut_may_repeat_it():
         "invoice.quote.convert",
         "invoice.quote.create",
         "invoice.quote_email.send",
+        "invoice.template.logo_set",
         "kitchen.item.bump",
         "kitchen.item.recall",
         "kitchen.routing.clear",
