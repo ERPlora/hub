@@ -94,7 +94,7 @@ or who is waiting for a reply. When you open one, its thread comes up in a windo
 change its status or leave an internal note. With "Write an email" you start a new one from one of your accounts.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:53306aa146c1 -->
+<!-- from WORKBOOK.md sha256:503d11d1294e -->
 Menu **Email inbox → Inbox** (title "Email inbox"). Every role sees it, each person with the accounts they have access
 to. On desktop and tablet, two columns:
 
@@ -127,7 +127,8 @@ answering. It is tried again on its own.".
 
 With no account connected, instead of the list: "There is no email account yet.", with **Connect an account** for
 whoever can configure; for everyone else, "Ask whoever manages the business to connect an account and give you
-access.". With accounts connected but none the viewer has access to: "You have no access to any email account.".
+access.". With accounts connected but none the viewer has access to: "You have no access to any email account.", with
+**Go to Settings** for whoever can configure.
 
 #### Conversation (window)
 <!-- from WORKBOOK.md sha256:03cc49ccdfa8 -->

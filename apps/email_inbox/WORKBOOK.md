@@ -132,7 +132,7 @@ intentar solo.».
 Sin ninguna cuenta conectada, en lugar de la lista: «Todavía no hay ninguna cuenta de correo.», con **Conectar una
 cuenta** para quien puede configurar; para los demás, «Pide a quien gestiona el negocio que conecte una cuenta y te dé
 acceso.». Con cuentas conectadas pero ninguna a la que tenga acceso quien mira: «No tienes acceso a ninguna cuenta de
-correo.».
+correo.», con **Ir a Ajustes** para quien puede configurar.
 
 #### Conversación (ventana)
 Se abre encima de la lista, que se queda debajo. Enseña el contacto, su dirección (solo a quien ve el contacto de los
@@ -735,7 +735,8 @@ papel tiene.
   (no se copia en «Enviados» lo que Gmail ya guarda).
 - `AccountAccess`: una fila por cuenta y persona con acceso. Quien conectó la cuenta tiene la suya y no se puede quitar.
 - `SenderRule`: por cuenta y dirección del remitente, la vista que se pidió para siempre (F07).
-- `Conversation`: la cuenta, la dirección y el nombre del otro lado (y su forma para buscar), la ficha (`customer`, FK a
+- `Conversation`: la cuenta, la dirección y el nombre del otro lado (los de `Reply-To` si el correo que la empieza lo
+  trae, como al contestar; si no, los de `From`; en un correo nuevo, los de `To`) y su forma para buscar, la ficha (`customer`, FK a
   `customer.Customer`; una ficha eliminada cuenta como ninguna), asignada (`assigned_to`), estado, vista (`important`,
   `other`), sin leer, último correo (hora, asunto, extracto, dirección) y el último correo del otro lado (lo que
   decide «esperan respuesta»).
@@ -819,6 +820,8 @@ Desconectar una cuenta borra su copia entera en el Hub (F04); borrar los datos d
   Google exige una auditoría de seguridad de pago cada año.
 - **Gestionar el buzón**: carpetas (solo se leen la bandeja de entrada y la de enviados), mover, borrar o marcar en el
   servidor, y las reglas del servidor.
+- **Responder a todos y la firma**: la respuesta va a la dirección de respuesta del correo, y a los demás se les añade
+  en «Cc» a mano.
 - **Pendiente de enlazar: el Chat del negocio con sus clientes**, que funciona encima de esta bandeja: la cuenta que
   use el chat irá la primera en la columna de cuentas, sus conversaciones llevarán su marca de chat y su formulario de
   conectar será el de F01.
