@@ -312,6 +312,23 @@ describe('OrdersPage: a delivery order', () => {
   });
 
   it.each([
+    { locale: 'en', cell: 'Deleted customer', refusal: 'This order no longer has a delivery address: reject it.' },
+    { locale: 'es', cell: 'Cliente borrado', refusal: 'Este encargo ya no tiene dirección de entrega: recházalo.' },
+  ] as const)('of erased data says neither who nor where, and why it cannot be accepted ($locale)', async (said) => {
+    const s = await setup({ locale: said.locale });
+    await s.show([{ ...DELIVERY, customer_name: null, customer_phone: null, address: '', postal_code: '' }]);
+    const [where, customer, summary] = s.cells(0);
+    expect(where).toMatch(/2026/);
+    expect(customer).toBe(said.cell);
+    expect(summary).toMatch(/2[.,]50/);
+    expect(offeredRowActions(s.wrapper, 'bea')).toEqual(['accept', 'reject']);
+    s.answer(409, { error: { code: 'online_order.no_delivery_address', message: said.refusal } });
+    await pressRowAction(s.wrapper, 'bea', 'accept');
+    await flush();
+    expect(toastError).toHaveBeenCalledWith(said.refusal);
+  });
+
+  it.each([
     { locale: 'en', name: 'Ana García', toast: 'Ana García’s delivery order is on its way to the kitchen.' },
     { locale: 'es', name: 'Ana García', toast: 'El encargo de Ana García va a cocina.' },
     { locale: 'en', name: null, toast: 'The delivery order of a deleted customer is on its way to the kitchen.' },
