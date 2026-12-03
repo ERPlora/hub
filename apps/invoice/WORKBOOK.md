@@ -760,9 +760,9 @@ Actor: propietario, responsable, administrador, asistente
 Pantalla: Inicio, Series
 Pasos:
 1. En el Inicio, mientras el negocio no tiene ninguna serie, «Termina de configurar tu negocio» muestra el
-   paso «Tu numeración de facturas» con la píldora «Recomendado»: «Antes de tu primera venta, revisa el
-   prefijo con el que saldrán tus números de factura. Si vienes de otro sistema, continúa su numeración en
-   vez de empezar otra vez por el 1.». Solo lo ve quien lleva las series.
+   paso «Tu numeración de facturas» con la píldora «Recomendado»: «Antes de emitir tu primer tique o tu
+   primera factura, revisa el prefijo con el que saldrán tus números de factura. Si vienes de otro sistema,
+   continúa su numeración en vez de empezar otra vez por el 1.». Solo lo ve quien lleva las series.
 2. «Configurar» abre **Facturación → Series**. Si quieres otro prefijo, otro formato o seguir la numeración de
    otro sistema, crea allí las series del año; si no, no hace falta hacer nada: las series se
    crean solas con el primer documento.

@@ -1,7 +1,7 @@
 // The hub's shell, side menu included. The menu is pinned from 992 px and the topbar folds it to a rail of icons;
 // below, a drawer the hamburger opens. In it, the person, the platform's entries whose screen exists and no module;
-// in its footer, the QR «Open on your phone». The topbar: drawer button or rail toggle, the title centred, the ⠿ «My
-// apps» («⋮» on a phone); no Back on the screens of a module nor on Home, only on a detail.
+// in its footer, the QR «Open on your phone». The topbar: Back at its left end on every screen but Home, the drawer
+// button or rail toggle beside it, the title centred, the ⠿ «My apps» («⋮» on a phone).
 // flow: none — the hub's shell.
 import { type Locator, type Page, expect, test } from '@playwright/test';
 
@@ -58,12 +58,12 @@ test('1440: the menu pinned next to the content, the person on top and the QR be
   expect(await qr.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
   await expect(menu(page).locator('.sidebar-install-qr-title')).toHaveText('Open on your phone');
 
-  // The topbar: the rail toggle where the hamburger was, the ⠿ apps, no Back in a module.
+  // The topbar: Back, the rail toggle where the hamburger was, the ⠿ apps.
   const bar = topbar(page);
   await expect(bar.drawer).toBeHidden();
   await expect(bar.rail).toBeVisible();
   await expect(bar.apps).toBeVisible();
-  await expect(bar.back).toHaveCount(0);
+  await expect(bar.back).toBeVisible();
   const centred = await expectTitleCentred(page, '1440');
   await page.screenshot({ path: shot('FIX-SHELL-SPLIT-PANE-1440-module') });
 
@@ -113,7 +113,7 @@ for (const vp of [VIEWPORTS.tablet, VIEWPORTS.phone]) {
     await expect(bar.drawer).toBeVisible();
     await expect(bar.rail).toBeHidden();
     await expect(bar.apps).toBeVisible();
-    await expect(bar.back).toHaveCount(0);
+    await expect(bar.back).toBeVisible();
     const centred = await expectTitleCentred(page, vp.label);
     await page.screenshot({ path: shot(`FIX-SHELL-SPLIT-PANE-${vp.label}-module`) });
 
@@ -136,24 +136,21 @@ for (const vp of [VIEWPORTS.tablet, VIEWPORTS.phone]) {
   });
 }
 
-test('no Back on the screens of a module nor on Home, only on a detail; the ⠿ opens «My apps» at every width', async ({ page, context }) => {
+test('Back on every screen but Home: the root of an app goes Home, a detail to its list; the ⠿ opens «My apps» at every width', async ({ page, context }) => {
   await login(page, A);
   const item = await createItem(context, A, uniqueName('Split pane detail'));
   for (const vp of Object.values(VIEWPORTS)) {
     await page.setViewportSize(vp);
-    await page.goto('/demo/items');
-    await listReady(page);
-    await expect(topbar(page).back, `${vp.label}: the root of the demo`).toHaveCount(0);
-
     await page.goto('/customer/customers');
     await customersReady(page);
-    await expect(topbar(page).back, `${vp.label}: the root of a business app`).toHaveCount(0);
+    await topbar(page).back.click();
+    await expect(page).toHaveURL(`${A}/`);
 
     await page.goto('/');
     await expect(shown(page).locator('[data-testid=home-my-app]').first()).toBeVisible();
     await expect(topbar(page).back, `${vp.label}: Home`).toHaveCount(0);
 
-    // A detail keeps its contextual Back (`back-href`), and it returns to its list.
+    // A detail's Back returns to its list.
     await page.goto(`/demo/items/${item.id}`);
     await expect(shown(page).locator('[data-testid=demo-detail-status]')).toBeVisible();
     await topbar(page).back.click();

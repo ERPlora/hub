@@ -129,9 +129,9 @@ Menu **Automations**, a single entry. From top to bottom:
   Tasks.") (FLOW-F04).
 
 #### Automation editor
-<!-- from WORKBOOK.md sha256:0a211365f3b7 -->
-It opens when you tap a row, press **New automation**, use a card or review a draft. Header: ← (back to
-the list; if there are unsaved changes, it asks first), the name (empty: "Untitled automation"), the
+<!-- from WORKBOOK.md sha256:bbc3319ea4ab -->
+It opens when you tap a row, press **New automation**, use a card or review a draft. The bar's back arrow goes
+back to the list; if there are unsaved changes, it asks first. Header: the name (empty: "Untitled automation"), the
 "Active"/"Paused" label, the switch, **Try it**, **Run now** and **Save** ("Saving…"). Four tabs:
 
 - **Steps**: the trigger's card ("When this happens…"), the steps in a column, each with its handle to

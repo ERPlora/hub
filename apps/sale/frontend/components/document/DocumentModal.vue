@@ -17,7 +17,7 @@ import { shallowRef, watch } from 'vue';
 
 import { useT } from '../../composables/useT';
 import { printRefusal, withReason } from '../../../../../base/frontend/lib/print-paper';
-import { printPaper } from '../../lib/print';
+import { printPaper } from '../../../../../base/frontend/lib/print';
 import SaleDocument from './SaleDocument.vue';
 
 const props = withDefaults(

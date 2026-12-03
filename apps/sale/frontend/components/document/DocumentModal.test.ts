@@ -11,13 +11,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { flush, type MountOptions, mountSale } from '../../__tests__/mount-sale';
 import { PrintRefused } from '../../../../../base/frontend/lib/print-paper';
-import { printPaper } from '../../lib/print';
+import { printPaper } from '../../../../../base/frontend/lib/print';
 import { LETTERHEAD, saleOut, SETTINGS } from './__tests__/fixtures';
 import DocumentModal from './DocumentModal.vue';
 import ReceiptPaper from './ReceiptPaper.vue';
 import source from './DocumentModal.vue?raw';
 
-vi.mock('../../lib/print', () => ({ printPaper: vi.fn() }));
+vi.mock('../../../../../base/frontend/lib/print', () => ({ printPaper: vi.fn() }));
 
 beforeEach(() => {
   vi.mocked(printPaper).mockReset();

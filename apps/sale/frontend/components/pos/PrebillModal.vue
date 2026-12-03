@@ -22,8 +22,9 @@ import { taxRow } from '../../lib/breakdown';
 import { dishLabel } from '../../lib/comboChoice';
 import { formatMoney, quantityWithUnit, useBusinessMoney } from '../../lib/format';
 import { printRefusal, withReason } from '../../../../../base/frontend/lib/print-paper';
-import { printPaper } from '../../lib/print';
+import { printPaper } from '../../../../../base/frontend/lib/print';
 import type { OrderLineOut, OrderOut } from '../../operations/orders';
+import '../../../../../base/frontend/lib/print-no-page-margin.css';
 
 const props = defineProps<{ order: OrderOut; customerName: string | null }>();
 const open = defineModel<boolean>('open', { default: false });

@@ -495,18 +495,18 @@ If it fails: it never overwrites a row that already exists nor duplicates anythi
 Involved: none
 
 ### TAX-F17 Warn that rates are missing for the business's country
-<!-- from WORKBOOK.md sha256:8ffbe47297a7 -->
+<!-- from WORKBOOK.md sha256:16742d0966d0 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Home, Categories, Rules, Aliases
 Steps:
 1. On the **Home**, while no active root rule of the business's country is in force today, "Finish setting
-   up your business" brings "Your taxes" ("Set up the VAT rates of the country you sell in so the till can price a sale."),
+   up your business" brings "Your taxes" ("Set up the VAT rates of the country you sell in so every sale and invoice carries the right tax."),
    "Important", to whoever can manage taxes. "Set up" takes you to the **Rules** tab of Taxes.
 2. Open **Taxes**: meanwhile, at the top of Categories, Rules and Aliases the same "Your taxes" notice
    shows, only for whoever can manage taxes. In a country Taxes brings no factory rules for (all but Spain)
    it says instead "Portugal does not come with its tax rates ready: create in Rules the rate of each
-   category you sell so the till can price a sale.", with the name of its country.
+   category you sell so every sale and invoice carries the right tax.", with the name of its country.
 3. Tap "Set up": it takes you to the Rules tab, where the missing one is created with **+**. In
    Rules the notice carries no button.
 4. As soon as an active root rule of the business's country is in force today, the notice disappears by

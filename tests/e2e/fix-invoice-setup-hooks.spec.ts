@@ -167,7 +167,7 @@ test('INVOICE-F14: «Tu numeración de facturas» is recommended while the busin
     }
     await expect(row(page, NUMBERING).locator('.setup-row-title')).toHaveText('Tu numeración de facturas');
     await expect(row(page, NUMBERING).locator('.setup-row-desc')).toHaveText(
-      'Antes de tu primera venta, revisa el prefijo con el que saldrán tus números de factura. Si vienes de otro sistema, continúa su numeración en vez de empezar otra vez por el 1.',
+      'Antes de emitir tu primer tique o tu primera factura, revisa el prefijo con el que saldrán tus números de factura. Si vienes de otro sistema, continúa su numeración en vez de empezar otra vez por el 1.',
     );
     await expect(pill(page, NUMBERING)).toHaveText('Recomendado');
     // Reading the step never opens the year's series.

@@ -26,7 +26,7 @@ import { useRouter } from 'vue-router';
 import FiscalRecordFollower, { type FiscalRecordState } from '../../../sale/frontend/components/document/FiscalRecordFollower.vue';
 import ExportButton from '../../../../base/frontend/components/ExportButton.vue';
 import { printRefusal, withReason } from '../../../../base/frontend/lib/print-paper';
-import { printPaper } from '../../../sale/frontend/lib/print';
+import { printPaper } from '../../../../base/frontend/lib/print';
 import DocumentFacts, { type DocumentFact } from '../components/DocumentFacts.vue';
 import DocumentSheet from '../components/DocumentSheet.vue';
 import InvoiceLinesTable from '../components/InvoiceLinesTable.vue';

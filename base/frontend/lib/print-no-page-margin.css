@@ -1,0 +1,6 @@
+/* Printed in a browser, a paper that imports this fills the sheet: no page margin of the browser's around it. It is not
+   a named page because Ionic fixes the body in place, and Chrome then ignores the page a paper names; so, once loaded,
+   it holds for whatever the browser prints. */
+@page {
+  margin: 0;
+}
