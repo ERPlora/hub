@@ -18,6 +18,16 @@ from apps.email_inbox.schemas.accounts import (
     EmailAccountUpdateIn,
     EmailAgentListIn,
 )
+from apps.email_inbox.schemas.conversations import (
+    AssignIn,
+    ConversationListIn,
+    ConversationRefIn,
+    LinkCustomerIn,
+    MoveIn,
+    SetStatusIn,
+)
+from apps.email_inbox.schemas.messages import MessageListIn
+from apps.email_inbox.schemas.notes import NoteAddIn, NoteListIn, NoteRefIn
 from apps.email_inbox.schemas.sending import MAX_SEND_BODY, RetryIn, SendIn
 from base.request_body import accept_body_up_to
 
@@ -74,3 +84,61 @@ async def message_send(request, data: SendIn):
 @bind(router, "email_inbox.message.retry", "/email_inbox/messages/retry")
 async def message_retry(request, data: RetryIn):
     return await run_operation(request, services.sending.retry_message, data)
+
+
+# Conversations
+
+
+@bind(router, "email_inbox.conversation.list", "/email_inbox/conversations")
+async def conversation_list(request, params: Query[ConversationListIn]):
+    return await run_operation(request, queries.conversations.list_conversations, params)
+
+
+@bind(router, "email_inbox.conversation.detail", "/email_inbox/conversations/detail")
+async def conversation_detail(request, params: Query[ConversationRefIn]):
+    return await run_operation(request, queries.conversations.conversation_detail, params)
+
+
+@bind(router, "email_inbox.conversation.mark_read", "/email_inbox/conversations/read")
+async def conversation_mark_read(request, data: ConversationRefIn):
+    return await run_operation(request, services.conversations.mark_read, data)
+
+
+@bind(router, "email_inbox.conversation.assign", "/email_inbox/conversations/assign")
+async def conversation_assign(request, data: AssignIn):
+    return await run_operation(request, services.conversations.assign, data)
+
+
+@bind(router, "email_inbox.conversation.set_status", "/email_inbox/conversations/status")
+async def conversation_set_status(request, data: SetStatusIn):
+    return await run_operation(request, services.conversations.set_status, data)
+
+
+@bind(router, "email_inbox.conversation.move", "/email_inbox/conversations/move")
+async def conversation_move(request, data: MoveIn):
+    return await run_operation(request, services.conversations.move, data)
+
+
+@bind(router, "email_inbox.conversation.link_customer", "/email_inbox/conversations/customer")
+async def conversation_link_customer(request, data: LinkCustomerIn):
+    return await run_operation(request, services.conversations.link_customer, data)
+
+
+@bind(router, "email_inbox.message.list", "/email_inbox/messages")
+async def message_list(request, params: Query[MessageListIn]):
+    return await run_operation(request, queries.messages.list_messages, params)
+
+
+@bind(router, "email_inbox.note.list", "/email_inbox/notes")
+async def note_list(request, params: Query[NoteListIn]):
+    return await run_operation(request, queries.notes.list_notes, params)
+
+
+@bind(router, "email_inbox.note.add", "/email_inbox/notes", status=201)
+async def note_add(request, data: NoteAddIn):
+    return await run_operation(request, services.notes.add_note, data)
+
+
+@bind(router, "email_inbox.note.delete", "/email_inbox/notes/delete")
+async def note_delete(request, data: NoteRefIn):
+    return await run_operation(request, services.notes.delete_note, data)

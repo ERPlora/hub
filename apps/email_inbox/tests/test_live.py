@@ -1,5 +1,8 @@
-"""Live queries of the accounts: Settings and the inbox's column of accounts follow every change of an account (its
-state after each reading, who sees it) and of its unread figures; the bell's count follows the accounts' state."""
+"""The inbox is live: which events re-run each query. Settings and the column of accounts follow every change of an
+account (its state after each reading, who sees it) and of its unread figures; the bell's count follows the accounts'
+state; an account's access or its reading changes what one sees of the conversations; a customer card renamed, merged,
+deleted, restored or erased changes the names they paint. The chat's transcript is read again by the chat, never
+followed."""
 
 from live.live_registry import live_registry
 
@@ -7,6 +10,24 @@ from apps.email_inbox import events as E
 
 ACCOUNT = {E.ACCOUNT_CONNECTED, E.ACCOUNT_UPDATED, E.ACCOUNT_ACCESS_CHANGED, E.ACCOUNT_DISCONNECTED, E.ACCOUNT_SYNCED}
 UNREAD = {E.MESSAGE_RECEIVED, E.CONVERSATION_READ, E.MOVED, E.ERASED}
+CARD = [
+    "customer.customer.updated",
+    "customer.customer.merged",
+    "customer.customer.deleted",
+    "customer.customer.restored",
+    "customer.customer.erased",
+]
+REACH = [E.ACCOUNT_CONNECTED, E.ACCOUNT_ACCESS_CHANGED, E.ACCOUNT_DISCONNECTED, E.ACCOUNT_SYNCED]
+INBOX = [
+    E.MESSAGE_RECEIVED,
+    E.MESSAGE_SENT,
+    E.CONVERSATION_READ,
+    E.ASSIGNED,
+    E.STATUS_CHANGED,
+    E.MOVED,
+    E.CUSTOMER_LINKED,
+    E.ERASED,
+]
 
 
 def test_the_accounts_follow_their_changes_and_their_unread():
@@ -22,5 +43,21 @@ def test_the_bells_count_follows_the_accounts_state():
     }
 
 
-def test_the_registry_checks():
+def test_each_screen_of_the_conversations_and_its_events():
+    followed = live_registry.subscribable
+    assert followed["email_inbox.conversation.list"] == [*INBOX, *REACH, *CARD]
+    assert followed["email_inbox.conversation.detail"] == [*INBOX, *REACH, *CARD]
+    assert followed["email_inbox.message.list"] == [
+        E.MESSAGE_RECEIVED,
+        E.MESSAGE_SENT,
+        E.MESSAGE_DELIVERED,
+        E.MESSAGE_FAILED,
+        E.ERASED,
+        *REACH,
+    ]
+    assert followed["email_inbox.note.list"] == [E.NOTE_ADDED, E.NOTE_DELETED, E.ERASED, *REACH]
+    assert "email_inbox.conversation.transcript" not in followed
+
+
+def test_the_registry_is_valid():
     assert live_registry.check() == []

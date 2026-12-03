@@ -6,4 +6,7 @@ it did not exist.
 
 from . import access as access
 from . import accounts as accounts
+from . import conversations as conversations
 from . import deliveries as deliveries
+from . import messages as messages
+from . import notes as notes
