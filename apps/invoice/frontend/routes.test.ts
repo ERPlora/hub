@@ -9,7 +9,7 @@ import routes from './routes';
 // The pages, stubbed: `routeChecks` checks which one each route loads (app-routes.ts says why).
 vi.mock('./pages/InvoicesPage.vue', () => ({ default: { name: 'InvoicesPage' } }));
 vi.mock('./pages/InvoiceSheetPage.vue', () => ({ default: { name: 'InvoiceSheetPage' } }));
-vi.mock('./pages/InvoiceDetailPage.vue', () => ({ default: { name: 'InvoiceDetailPage' } }));
+vi.mock('./pages/InvoiceDocumentPage.vue', () => ({ default: { name: 'InvoiceDocumentPage' } }));
 vi.mock('./pages/QuotesPage.vue', () => ({ default: { name: 'QuotesPage' } }));
 vi.mock('./pages/QuoteSheetPage.vue', () => ({ default: { name: 'QuoteSheetPage' } }));
 vi.mock('./pages/SeriesPage.vue', () => ({ default: { name: 'SeriesPage' } }));
@@ -31,7 +31,7 @@ describe('invoice routes.ts', () => {
     ]);
   });
 
-  routeChecks(import.meta.url, routes, ['InvoicesPage', 'InvoiceSheetPage', 'InvoiceDetailPage', 'QuotesPage', 'QuoteSheetPage', 'QuoteSheetPage', 'SeriesPage', 'IssuerPage', 'PublicInvoicePage']);
+  routeChecks(import.meta.url, routes, ['InvoicesPage', 'InvoiceSheetPage', 'InvoiceDocumentPage', 'QuotesPage', 'QuoteSheetPage', 'QuoteSheetPage', 'SeriesPage', 'IssuerPage', 'PublicInvoicePage']);
 
   it('has a page for every entry of the navigation of apps.py', () => {
     const paths = menuPaths('invoice');

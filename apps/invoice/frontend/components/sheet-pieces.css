@@ -240,3 +240,59 @@
   font-style: italic;
   font-weight: 400;
 }
+
+/* DocumentFrame */
+/* The A4 the server prints, at its own width (210 mm) and as tall as its page: the screen scrolls it, never the frame.
+   On a narrower screen the frame shrinks to the width (its `transform`) and its stage keeps the shrunk height. The
+   page inside is the paper, white whatever the theme, as in the PDF. */
+.document-frame {
+  display: grid;
+  gap: 10px;
+  width: min(210mm, 100%);
+}
+.document-frame__stage {
+  overflow: hidden;
+  border-radius: 4px;
+  box-shadow: var(--ep-shadow-md);
+}
+.document-frame__stage--waiting {
+  visibility: hidden;
+  box-shadow: none;
+}
+.document-frame__paper {
+  display: block;
+  width: 210mm;
+  border: 0;
+  transform-origin: top left;
+}
+@media (max-width: 767px) {
+  .document-frame__stage {
+    border-radius: 0;
+  }
+}
+
+/* VerifactuReceipt */
+/* One line above an issued invoice's A4: its state at the AEAT, its CSV and the way to check it; it wraps on a phone. */
+.verifactu-receipt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+  font-size: 0.875rem;
+}
+.verifactu-receipt__heading {
+  margin: 0;
+  font-size: inherit;
+  font-weight: 650;
+}
+.verifactu-receipt__muted {
+  color: var(--ep-text-muted);
+}
+.verifactu-receipt__csv {
+  overflow-wrap: anywhere;
+}
+.verifactu-receipt__check {
+  color: var(--ep-primary-text);
+  font-weight: 600;
+  text-decoration: none;
+}

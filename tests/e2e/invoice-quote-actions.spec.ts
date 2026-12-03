@@ -7,7 +7,7 @@ import { expect, type Page, test } from '@playwright/test';
 
 import { cleanUp as cleanCards, createCard } from './customer-helpers';
 import { A, api, login, psql, shown } from './helpers';
-import { cleanInvoices, convertQuote, flowShots, openDialog, readyToInvoice } from './invoice-helpers';
+import { a4, cleanInvoices, convertQuote, flowShots, openDialog, readyToInvoice } from './invoice-helpers';
 import { stamp } from './sale-helpers';
 
 const RUN = stamp();
@@ -83,11 +83,11 @@ test('INVOICE-F35: the accepted quote becomes its invoice, and then says «Invoi
     await expect(convert.locator('[data-testid=customer-search-trigger]')).toContainText(CUSTOMER);
   });
   const invoice = shown(page);
-  await expect(invoice.locator('[data-testid=invoice-detail-quote-link]')).toHaveText(quote.number);
-  const invoiceNumber = (await invoice.locator('[data-testid=invoice-detail-title]').innerText()).replace('Invoice ', '').trim();
+  await expect(invoice.locator('[data-testid=invoice-document-quote-link]')).toHaveText(quote.number);
+  const invoiceNumber = (await a4(page).locator('table.doc-grid tr').first().locator('.v').innerText()).trim();
 
   // Back on the quote: invoiced, with its invoice, and nothing more to convert.
-  await invoice.locator('[data-testid=invoice-detail-quote-link]').click();
+  await invoice.locator('[data-testid=invoice-document-quote-link]').click();
   await page.waitForURL(new RegExp(`/invoice/quotes/${quote.id}$`));
   const back = shown(page);
   await expect(back.locator('[data-testid=quote-sheet-status]')).toHaveText('Invoiced');

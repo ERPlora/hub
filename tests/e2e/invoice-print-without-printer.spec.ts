@@ -1,6 +1,6 @@
 // Printing an invoice where no system printer takes it (INVOICE-F18), end to end: asked of the assistant, its receipt
 // says it was not done and why, in Spanish, and «Done» only once a system printer took the page (BASE-F97, BASE-F99);
-// on the invoice's own page, «Print / PDF» still opens the device's print dialog and says no error. The business's
+// on the invoice's own page, «Print / PDF» prints its A4 on the device, the page the server sent, and says no error. The business's
 // printers are switched off for the run and back on after it; what it makes is deleted after it.
 // hub#2293: the receipt said «Hecho: Imprimir en Facturación» and nothing was printed.
 // flow: INVOICE-F18
@@ -10,7 +10,7 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { askForACard, card, decide, lastAnswer, openPanelAtTheDesk, panel } from './assistant-panel';
 import { A, api, login, psql, shown } from './helpers';
-import { cleanInvoices, issuedIds, readyToInvoice } from './invoice-helpers';
+import { a4, cleanInvoices, countPrints, issuedIds, openInvoice, readyToInvoice } from './invoice-helpers';
 import { fleetShots, printersBackOn, printersOff } from './printing-helpers';
 import { panelSpec } from './provider-helpers';
 import { stamp } from './sale-helpers';
@@ -94,23 +94,15 @@ test('INVOICE-F18 from the assistant: a page the system printer took says «Done
   }
 });
 
-test('INVOICE-F18 on its page: with no system printer «Print / PDF» opens the device\'s dialog, with no error', async ({ page, context }) => {
-  await context.addInitScript(() => {
-    (window as unknown as { printed: number }).printed = 0;
-    window.print = () => {
-      (window as unknown as { printed: number }).printed += 1;
-    };
-  });
+test('INVOICE-F18 on its page: with no system printer «Print / PDF» prints the A4 the server sent, with no error', async ({ page, context }) => {
   await login(page, A, '/invoice/invoices');
   const invoice = await anInvoice(context);
-  await page.goto(`${A}/invoice/invoices/${invoice.id}`);
-  const detail = shown(page);
-  await expect(detail.locator('[data-testid=invoice-detail-title]')).toHaveText(`Invoice ${invoice.number}`);
-  await expect(detail.locator('[data-testid=invoice-detail-print]')).toBeEnabled();
-  await detail.locator('[data-testid=invoice-detail-print]').click();
-  await expect.poll(() => page.evaluate(() => (window as unknown as { printed: number }).printed)).toBe(1);
+  await openInvoice(page, invoice);
+  const print = shown(page).locator('[data-testid=invoice-document-print]');
+  await expect(print).toBeEnabled();
+  const prints = await countPrints(page);
+  await print.click();
+  await expect.poll(prints).toEqual({ a4: 1, screen: 0 });
   await expect(toasts(page)).toHaveCount(0);
-  // The dialog closed, as the browser's does once it prints or is cancelled.
-  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
-  await fleetShots(page, `${KEY}-PAGE`, () => expect(detail.locator('[data-testid=invoice-detail-print]')).toBeVisible());
+  await fleetShots(page, `${KEY}-PAGE`, (shot) => expect(a4(shot)).toContainText(invoice.number));
 });

@@ -302,6 +302,22 @@ def test_a_long_invoice_repeats_its_headers_and_ends_with_its_totals(issuer):
     assert "€12,100.00" in pages[-1]
 
 
+def test_a_sections_subtotal_never_starts_a_page_alone(issuer):
+    def pages_of(count: int) -> list[str]:
+        items = [{**HUNDRED, "description": f"Service {n}"} for n in range(1, count + 1)]
+        out = downloaded(manual(lines=[{"kind": "section", "description": "Workshop"}, *items]))
+        return [page.get_textpage().get_text_bounded() for page in opened(out)]
+
+    # As many items as fill the first page: alone, its subtotal would be the first row of the next one.
+    fill = pages_of(60)[0].count("Service ")
+
+    pages = pages_of(fill)
+
+    rows = [said.partition("AMOUNT")[2].split() for said in pages[1:]]
+    assert rows and [row[:2] for row in rows] == [["Service", str(fill)]] * len(rows)
+    assert "Subtotal" in pages[-1]
+
+
 @pytest.mark.parametrize("language_", ["en", "es"])
 def test_nothing_goes_past_its_margins_whatever_the_number_and_the_dates(issuer, at, language_):
     at(NOON)

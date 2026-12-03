@@ -8,7 +8,7 @@
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { A, api, capture, login, shown } from './helpers';
-import { issuedIds } from './invoice-helpers';
+import { issuedIds, openInvoice } from './invoice-helpers';
 import { freshSession } from './cash-session-helpers';
 import { type Product } from './inventory-helpers';
 import { endPrintRun, type PrintRun, startPrintRun } from './print-run-helpers';
@@ -182,10 +182,9 @@ test('INVOICE-F18: «Print / PDF» of an invoice opens the app\'s print screen w
   });
   expect(created.status, JSON.stringify(created.data)).toBe(201);
   issuedIds.add(created.data.id);
-  await page.goto(`${A}/invoice/invoices/${created.data.id}`);
-  await expect(shown(page).locator('[data-testid=invoice-detail-title]')).toHaveText(`Invoice ${created.data.number}`);
-  await expect(shown(page).locator('[data-testid=invoice-detail-print]')).toBeEnabled();
-  await shown(page).locator('[data-testid=invoice-detail-print]').click();
+  await openInvoice(page, created.data);
+  await expect(shown(page).locator('[data-testid=invoice-document-print]')).toBeEnabled();
+  await shown(page).locator('[data-testid=invoice-document-print]').click();
   const html = await theDocument(page);
   expectStandalone(html, `Invoice ${created.data.number}`);
   expect(html).toContain(created.data.number);

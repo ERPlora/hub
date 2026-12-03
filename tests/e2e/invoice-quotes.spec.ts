@@ -10,7 +10,7 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { cleanUp as cleanCards, createCard, pickCustomer } from './customer-helpers';
 import { A, api, capture, horizontalOverflow, login, psql, shown } from './helpers';
-import { cleanInvoices, convertQuote, readyToInvoice } from './invoice-helpers';
+import { a4, cleanInvoices, convertQuote, readyToInvoice } from './invoice-helpers';
 import { stamp } from './sale-helpers';
 import { compactBar, pressBarAction } from './topbar';
 
@@ -141,19 +141,24 @@ for (const size of SIZES) {
     await pressBarAction(page, 'quote-sheet-pdf');
     expect((await download).suggestedFilename()).toBe(`${number}.pdf`);
 
-    // INVOICE-F30: accepted, it reads as the paper prints it.
+    // INVOICE-F30: accepted, it is the A4 the server prints of it, its PDF's, fitting the screen.
     await pressBarAction(page, 'quote-sheet-accept');
     await confirmAnswer(page, `Mark ${number} as accepted?`);
     await expect(shown(page).locator('[data-testid=quote-sheet-status]')).toHaveText('Accepted');
     await expect(shown(page).locator('[data-testid=quote-sheet-answered]')).toContainText('Accepted on');
     await expect(sheet.locator('[data-testid=sheet-customer-name]')).toHaveCount(0);
+    const itsA4 = a4(page, 'quote-sheet-document');
+    await expect(itsA4).toContainText(number);
+    await expect(itsA4.locator('tr.subtotal')).toContainText(/360[.,]00/);
+    await expect(itsA4.locator('.summary .grand')).toContainText(/435[.,]60/);
+    expect(await horizontalOverflow(page), 'the A4 fits the screen').toBeLessThanOrEqual(0);
     await capture(page, `APP-INVOICE-F30-${size.label}`, { fullPage: true });
 
     // INVOICE-F35: its invoice, with its blocks.
     await convertQuote(page, 'B12345674', async () => {
       await capture(page, `APP-INVOICE-F35-${size.label}`);
     });
-    await expect(shown(page).locator('[data-testid=invoice-detail-quote-link]')).toHaveText(number);
+    await expect(shown(page).locator('[data-testid=invoice-document-quote-link]')).toHaveText(number);
   });
 }
 

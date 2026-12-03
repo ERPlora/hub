@@ -1,9 +1,10 @@
-// The Invoice page mounted with its live invoice (`setup`), and the invoice its tests show.
+// The page of an issued invoice mounted with its live invoice (`setup`), the invoice its tests show, and its A4
+// arriving in its frame (`arrives`).
 import type { InvoiceOut } from '../operations/invoices';
-import InvoiceDetailPage from '../pages/InvoiceDetailPage.vue';
+import InvoiceDocumentPage from '../pages/InvoiceDocumentPage.vue';
 import { plain } from '../lib/format';
 import { row } from './invoice-row';
-import { mountInvoice, type MountOptions } from './mount-invoice';
+import { mountInvoice, type MountOptions, settle } from './mount-invoice';
 
 export const OP = 'invoice.invoice.get';
 
@@ -48,9 +49,25 @@ export const INVOICE: InvoiceOut = {
 };
 
 export async function setup(options: MountOptions = {}) {
-  const m = await mountInvoice(InvoiceDetailPage, { props: { id: 'i1' }, path: '/invoice/invoices/i1', ...options });
+  const m = await mountInvoice(InvoiceDocumentPage, { props: { id: 'i1' }, path: '/invoice/invoices/i1', ...options });
   const call = await m.live();
   const show = (invoice: unknown) => m.result(OP, invoice);
-  const field = (name: string) => plain(m.find(`invoice-detail-${name}`).text());
-  return { ...m, call, show, field };
+  const field = (name: string) => plain(m.find(`invoice-document-${name}`).text());
+  /** The route its A4 is framed from; `null` while there is none yet. */
+  const src = () => {
+    const frame = m.wrapper.find('[data-testid="invoice-document-frame"]');
+    return frame.exists() ? (frame.attributes('src') ?? null) : null;
+  };
+  /** Whether a button of the bar is greyed out. */
+  const disabled = (name: string) => (m.find(`invoice-document-${name}`).element as HTMLElement & { disabled: boolean }).disabled;
+  /** The A4 arrives in its frame. */
+  async function arrives(): Promise<HTMLIFrameElement> {
+    const frame = m.wrapper.get('[data-testid="invoice-document-frame"]');
+    const doc = new DOMParser().parseFromString('<!doctype html><html><body><div class="sheet">A4</div></body></html>', 'text/html');
+    Object.defineProperty(frame.element, 'contentDocument', { value: doc, configurable: true });
+    await frame.trigger('load');
+    await settle();
+    return frame.element as HTMLIFrameElement;
+  }
+  return { ...m, call, show, field, src, disabled, arrives };
 }

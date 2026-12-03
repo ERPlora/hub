@@ -2,7 +2,8 @@
 // A quote written on its sheet (INVOICE-F36), a whole page that is the document itself: what is seen is what its PDF
 // prints. The bar holds Back, its title and what can be done with it (download its PDF, email it, mark it as sent,
 // accepted or rejected, «Save»); an accepted one converts into an invoice. While a draft or pending, whoever makes
-// quotes writes it; answered or invoiced, it reads as the paper prints it. On a phone the total and «Save» stay below.
+// quotes writes it; answered or invoiced, or for whoever only looks, the page is the A4 the server prints of it. On a
+// phone the total and «Save» stay below.
 import { InlineFeedback, StatusPill } from '@erplora/ui/components';
 import { AppPage, TopbarButton, useSession } from '@erplora/ui/shell';
 import { IonButton, IonSkeletonText } from '@ionic/vue';
@@ -11,6 +12,7 @@ import { useRouter } from 'vue-router';
 
 import { usePhone } from '../../../../base/frontend/lib/phone';
 import DocumentFacts from '../components/DocumentFacts.vue';
+import DocumentFrame from '../components/DocumentFrame.vue';
 import QuoteConvertModal from '../components/QuoteConvertModal.vue';
 import QuoteHeadDates from '../components/QuoteHeadDates.vue';
 import SendEmailModal from '../components/SendEmailModal.vue';
@@ -203,8 +205,14 @@ function onConverted(converted: QuoteOut): void {
         </InlineFeedback>
       </div>
 
+      <DocumentFrame
+        v-if="ready && readonly && quote"
+        :src="`/api/invoice/quotes/page?quote_id=${quote.id}`"
+        :title="title"
+        testid="quote-sheet-document"
+      />
       <article
-        v-if="ready"
+        v-else-if="ready"
         class="sheet-paper"
         data-testid="quote-sheet-paper"
       >

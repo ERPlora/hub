@@ -23,7 +23,7 @@ import { CANNOT_RECTIFY, NOT_DONE, type Provider } from './assistant-provider';
 import { ask, askForACard, cancelAtComputerSize, cancelInSpanish, card, confirmedWithTheWord, decide, lastAnswer, openPanel, panel, previewBlock, receipts, type SentCard, sentCard } from './assistant-panel';
 import { emptyMonth } from './assistant-real';
 import { A, api, capture, login, psql, registerBusinessIn, registrationOf, shot, shown, THREE_SIZES as VIEWPORTS, untilStill } from './helpers';
-import { cleanInvoices, ensureIssuer, type InvoiceOut, invoiceOf, issuedIds, snapshotSeries } from './invoice-helpers';
+import { a4, cleanInvoices, ensureIssuer, type InvoiceOut, invoiceOf, issuedIds, snapshotSeries } from './invoice-helpers';
 import { seededProvider } from './provider-helpers';
 import { stamp } from './sale-helpers';
 
@@ -199,8 +199,8 @@ test('INVOICE-F08 — «rectify invoice <number> because the price was wrong»: 
   // Its page: a rectifying invoice (R1) that links the invoice it rectifies.
   await born.click();
   await page.waitForURL(new RegExp(`/invoice/invoices/${rectifying.id}$`));
-  await expect(shown(page).locator('[data-testid=invoice-detail-type]')).toHaveText('Rectifying (R1)');
-  await expect(shown(page).locator('[data-testid=invoice-detail-rectifies-link]')).toHaveText(invoice.number);
+  await expect(a4(page).locator('.doc')).toContainText(/Rectifying invoice\s*R1/);
+  await expect(shown(page).locator('[data-testid=invoice-document-rectifies-link]')).toHaveText(invoice.number);
   // The owner's session, with the assistant docked, for the fleet's visual sweep (`ui-clip-sweep.sh --storage-state`).
   if (process.env.E2E_SAVE_STORAGE_STATE) await page.context().storageState({ path: process.env.E2E_SAVE_STORAGE_STATE });
 });

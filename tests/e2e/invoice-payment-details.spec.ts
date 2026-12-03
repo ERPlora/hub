@@ -5,7 +5,7 @@
 import { expect, test } from '@playwright/test';
 
 import { A, api, login, shown } from './helpers';
-import { cleanInvoices, fillCompanyInvoice, flowShots, issueSheet, openManualInvoice, readyToInvoice } from './invoice-helpers';
+import { a4, cleanInvoices, fillCompanyInvoice, flowShots, issueSheet, openManualInvoice, readyToInvoice } from './invoice-helpers';
 import { stamp } from './sale-helpers';
 import { choose } from './task-helpers';
 
@@ -79,13 +79,11 @@ test('INVOICE-F03, F17 and F18: a manual invoice comes with them, says its own a
   });
 
   const id = await issueSheet(page);
-  await expect(shown(page).locator('[data-testid=invoice-detail-payment-method]')).toHaveText(OWN_METHOD);
-  await expect(shown(page).locator('[data-testid=invoice-detail-payment-iban]')).toHaveText(IBAN);
-  await expect(page.locator('[data-testid=invoice-paper-payment-method]').last()).toHaveText(OWN_METHOD);
-  await expect(page.locator('[data-testid=invoice-paper-payment-iban]').last()).toHaveText(IBAN);
+  const head = a4(page).locator('table.doc-grid');
+  await expect(head).toContainText(OWN_METHOD);
+  await expect(head).toContainText(IBAN);
   await flowShots(page, 'INVOICE-F17-payment', async (p) => {
-    await shown(p).locator('[data-testid=invoice-detail-payment-iban]').scrollIntoViewIfNeeded();
-    await expect(shown(p).locator('[data-testid=invoice-detail-payment-iban]')).toBeVisible();
+    await expect(a4(p).locator('table.doc-grid')).toContainText(IBAN);
   });
 
   // The server's A4, the one its PDF and its email carry, says the same; changing the business's later changes nothing.

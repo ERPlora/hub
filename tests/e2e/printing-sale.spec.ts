@@ -11,7 +11,7 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { A, api, login, psql, shown } from './helpers';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
-import { cleanInvoices, ensureIssuer, issuedIds, snapshotSeries } from './invoice-helpers';
+import { a4, cleanInvoices, ensureIssuer, issuedIds, openInvoice, snapshotSeries } from './invoice-helpers';
 import { flowShots } from './printing-helpers';
 import { chargeByApi, cleanSales, drawerOff, newestSaleOf, restoreDrawer, stamp } from './sale-helpers';
 import { rowAction } from './service-helpers';
@@ -199,10 +199,9 @@ test('INVOICE-F18 → PRINTING-F08: «Print / PDF» of an invoice queues its A4 
   });
   expect(created.status, JSON.stringify(created.data)).toBe(201);
   issuedIds.add(created.data.id);
-  await page.goto(`${A}/invoice/invoices/${created.data.id}`);
+  await openInvoice(page, created.data);
   const detail = shown(page);
-  await expect(detail.locator('[data-testid=invoice-detail-title]')).toHaveText(`Invoice ${created.data.number}`);
-  await detail.locator('[data-testid=invoice-detail-print]').click();
+  await detail.locator('[data-testid=invoice-document-print]').click();
   await expect(toastSaying(page, `Sent to ${OFFICE}.`)).toBeVisible();
   const page_ = await newest(context, office, 1);
   expect([page_.document_type, page_.format, page_.reference, page_.source_app, page_.printer_name]).toEqual([
@@ -215,6 +214,6 @@ test('INVOICE-F18 → PRINTING-F08: «Print / PDF» of an invoice queues its A4 
   // The receipt printer never takes an A4 page.
   expect((await jobsOf(context, till)).some((job) => job.format === 'a4')).toBe(false);
   await flowShots(page, 'PRINTING-F08-invoice', async (p) => {
-    await expect(shown(p).locator('[data-testid=invoice-detail-print]')).toBeEnabled();
+    await expect(a4(p)).toContainText(created.data.number);
   });
 });

@@ -14,7 +14,6 @@
     "no": "No",
     "cancel": "Cancelar",
     "close": "Cerrar",
-    "back": "Volver",
     "types": {
       "F1": "Factura",
       "F2": "Tique",
@@ -108,7 +107,6 @@
     },
     "detail": {
       "title": "Factura {number}",
-      "loading": "Cargando…",
       "notFound": "Factura no encontrada",
       "loadError": "No se pudo cargar el detalle",
       "print": "Imprimir / PDF",
@@ -122,24 +120,16 @@
       "emailButton": "Enviar por correo",
       "missingTaxId": "Esta factura no tiene el NIF del cliente: la impresora de tiques no puede sacarla como factura completa.",
       "fields": {
-        "type": "Tipo",
-        "series": "Serie",
         "issueDate": "Fecha de emisión",
-        "operationDate": "Fecha de operación",
-        "dueDate": "Vencimiento",
         "customer": "Cliente",
         "customerTaxId": "NIF cliente",
-        "address": "Dirección",
         "issuer": "Emisor",
-        "source": "Origen",
-        "sale": "Venta",
         "rectifies": "Rectifica a",
         "substitutes": "Sustituye a",
         "substitutedBy": "Sustituida por",
         "rectifications": "Rectificativas",
         "paidAt": "Pagada el",
         "emailed": "Correo",
-        "notes": "Notas",
         "quote": "Presupuesto"
       },
       "lines": {
@@ -167,6 +157,10 @@
         "substitute": "Factura completa"
       }
     },
+    "page": {
+      "loadError": "No se pudo cargar el documento",
+      "recordUnreadable": "No se pudo leer su registro de VeriFactu, y una factura nunca se enseña ni se imprime sin su QR."
+    },
     "email": {
       "title": "Enviar por correo",
       "to": "Correo del cliente",
@@ -186,7 +180,6 @@
       "heading": "Justificante VeriFactu",
       "csv": "CSV: {csv}",
       "check": "Validar en la Agencia Tributaria ↗",
-      "qrAlt": "QR VeriFactu de la factura",
       "testing": "Pruebas (AEAT de pruebas)",
       "status": {
         "pending": "Pendiente",
