@@ -210,3 +210,9 @@ export async function pickupOrders(owner: BrowserContext, on: boolean): Promise<
   const saved = await api(owner, A, 'POST', '/online_order/settings', { pickup_orders: on });
   expect(saved.status, JSON.stringify(saved.data)).toBe(200);
 }
+
+/** Orders ahead for delivery turned on or off in `a`, saved in the settings as the owner does (ONLINE_ORDER-F13). */
+export async function deliveryOrders(owner: BrowserContext, on: boolean): Promise<void> {
+  const saved = await api(owner, A, 'POST', '/online_order/settings', { delivery_orders: on });
+  expect(saved.status, JSON.stringify(saved.data)).toBe(200);
+}
