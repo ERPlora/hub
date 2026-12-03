@@ -94,11 +94,11 @@ def create_delivery_zone(ctx: OperationContext, data: DeliveryZoneIn) -> dict:
     expose_api=True,
     ai={
         "description": "Changes a delivery zone (find it with online_order.delivery_zone.list): its name, its postal "
-        "codes (every one, which replace the ones it has), its minimum or what delivering costs. Only what is sent "
-        "changes; orders already waiting keep the delivery they were sent with.",
+        "codes (all of them, replacing its current list), its minimum order or its delivery charge. Only what is sent "
+        "changes; orders already waiting keep the delivery charge they were sent with.",
         "risk": "normal",
         "asks": {
-            "en": ("delivery to the Centre zone now costs 3 €", "add the postal code 28012 to the Centre zone"),
+            "en": ("raise the delivery charge of the Centre zone to 3 €", "add the postal code 28012 to the Centre zone"),
             "es": ("sube el envío de la zona Centro a 3 €", "añade el código postal 28012 a la zona Centro"),
         },
     },
