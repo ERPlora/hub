@@ -14,7 +14,6 @@ fails if a call named production or if, read with ``lsof`` while the call is in 
 anything off this machine.
 """
 
-import datetime as dt
 import ipaddress
 import json
 import os
@@ -215,7 +214,7 @@ def test_the_workers_pass_slower_than_the_cut_keeps_the_answer_and_moves_its_clo
     assert [path for path, _ in slow_gateway.calls] == [gateway.SUBMIT_PATH]
     schedule = TaskSchedule.objects.get(app_label="verifactu", name="process_queue")
     assert schedule.last_run == minute
-    assert schedule.next_run == minute + dt.timedelta(minutes=1)
+    assert schedule.next_run is None  # its one record is in the AEAT: nothing left to send
 
 
 @committed
