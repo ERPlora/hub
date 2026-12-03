@@ -12,7 +12,7 @@ def drafts_to_pending(apps, schema_editor):
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('invoice', '0013_quote_links'),
+        ('invoice', '0014_document_rows_and_blocks'),
     ]
 
     operations = [

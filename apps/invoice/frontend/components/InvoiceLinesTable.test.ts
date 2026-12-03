@@ -13,6 +13,7 @@ import InvoiceLinesTable from './InvoiceLinesTable.vue';
 const line = (over: Partial<InvoiceLineOut> = {}): InvoiceLineOut => ({
   id: 'l1',
   position: 1,
+  kind: 'item',
   description: 'Shampoo',
   quantity: '2.000',
   unit_price: '1000.00',
@@ -24,6 +25,7 @@ const line = (over: Partial<InvoiceLineOut> = {}): InvoiceLineOut => ({
   tax_amount: 420,
   total_amount: 2420,
   product_id: null,
+  subtotal: null,
   ...over,
 });
 
@@ -90,8 +92,72 @@ describe('InvoiceLinesTable', () => {
     expect(s.cells()[0].join(' ')).not.toContain('€');
   });
 
+  describe('with sections and notes', () => {
+    const empty = { quantity: '0', unit_price: '0', tax_rate: '0', base_amount: 0, tax_amount: 0, total_amount: 0 };
+    const section = (position: number, description: string, subtotal: number) => line({ id: `s${position}`, position, kind: 'section', description, subtotal, ...empty });
+    const note = (position: number, description: string) => line({ id: `n${position}`, position, kind: 'note', description, ...empty });
+    const LINES = [
+      section(1, 'Kitchen', 2000),
+      line({ id: 'l2', position: 2 }),
+      note(3, 'Tiles chosen by the customer'),
+      section(4, 'Bathroom', 500),
+      line({ id: 'l5', position: 5, description: 'Tap', quantity: '1.000', unit_price: '500.00', base_amount: 500, tax_amount: 105, total_amount: 605 }),
+    ];
+    const kinds = (s: Awaited<ReturnType<typeof setup>>) => s.wrapper.findAll('tbody tr').map((tr) => tr.attributes('data-testid'));
+    const texts = (s: Awaited<ReturnType<typeof setup>>, testid: string) => s.wrapper.findAll(`[data-testid="${testid}"]`).map((tr) => tr.findAll('td').map((td) => plain(td.text())));
+
+    it('paints a section as a title across the table and closes its group with its subtotal', async () => {
+      const s = await setup(LINES);
+      expect(kinds(s)).toEqual([
+        'invoice-line-section',
+        'invoice-line-row',
+        'invoice-line-note',
+        'invoice-line-subtotal',
+        'invoice-line-section',
+        'invoice-line-row',
+        'invoice-line-subtotal',
+      ]);
+      expect(texts(s, 'invoice-line-section')).toEqual([['Kitchen'], ['Bathroom']]);
+      expect(s.wrapper.find('[data-testid="invoice-line-section"] td').attributes('colspan')).toBe('8');
+      expect(texts(s, 'invoice-line-subtotal')).toEqual([
+        ['Subtotal', '€20.00', ''],
+        ['Subtotal', '€5.00', ''],
+      ]);
+    });
+
+    it('puts a subtotal under the «Base» column, also when «Disc.» shows', async () => {
+      const colspan = (s: Awaited<ReturnType<typeof setup>>) => s.wrapper.find('[data-testid="invoice-line-subtotal"] td').attributes('colspan');
+      const s = await setup(LINES);
+      expect(s.wrapper.findAll('th')[Number(colspan(s))].text()).toBe('Base');
+      const discounted = await setup([...LINES, line({ id: 'l6', position: 6, discount_amount: 100 })]);
+      expect(discounted.wrapper.findAll('th')[Number(colspan(discounted))].text()).toBe('Base');
+    });
+
+    it('paints a note across the table without figures', async () => {
+      const s = await setup(LINES);
+      expect(texts(s, 'invoice-line-note')).toEqual([['Tiles chosen by the customer']]);
+      expect(s.wrapper.find('[data-testid="invoice-line-note"] td').attributes('colspan')).toBe('8');
+    });
+
+    it('numbers only the items', async () => {
+      const s = await setup(LINES);
+      expect(s.cells().map((row) => row.slice(0, 2))).toEqual([
+        ['1', 'Shampoo'],
+        ['2', 'Tap'],
+      ]);
+    });
+
+    it('narrow, a subtotal says «Subtotal» next to its amount and a section or note is its text alone', async () => {
+      const s = await setup(LINES, 'es');
+      const amount = s.wrapper.find('[data-testid="invoice-line-subtotal"] td:nth-child(2)');
+      expect(amount.attributes('data-label')).toBe('Subtotal');
+      expect(s.wrapper.find('[data-testid="invoice-line-section"] td').attributes('data-label')).toBeUndefined();
+      expect(texts(s, 'invoice-line-subtotal')[0]).toEqual(['Subtotal', '20,00 €', '']);
+    });
+  });
+
   it('paints a quote’s lines, which carry neither a discount nor a surcharge', async () => {
-    const quoteLine = { position: 1, description: 'Hours of work', quantity: '20.000', unit_price: '4000.00', tax_rate: '21.00', base_amount: 80000, tax_amount: 16800, total_amount: 96800 };
+    const quoteLine = { position: 1, kind: 'item' as const, description: 'Hours of work', quantity: '20.000', unit_price: '4000.00', tax_rate: '21.00', base_amount: 80000, tax_amount: 16800, total_amount: 96800, subtotal: null };
     const m = await mountInvoice(InvoiceLinesTable, { props: { lines: [quoteLine, { ...quoteLine, position: 2 }], taxes: ['vat'], money: { currency: 'EUR', decimals: 2 } } });
     const rows = m.wrapper.findAll('[data-testid="invoice-line-row"]').map((row) => row.findAll('td').map((td) => plain(td.text())));
     expect(rows[0]).toEqual(['1', 'Hours of work', '20', '€40.00', '21%', '€800.00', '€168.00', '€968.00']);

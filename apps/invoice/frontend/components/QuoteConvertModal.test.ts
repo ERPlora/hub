@@ -151,6 +151,83 @@ describe('QuoteConvertModal', () => {
     await expectUnsavedFormAsksBeforeClosing({ overlay: () => s.inDoc('quote-convert'), change: due('2026-12-24'), restore: due('') });
   });
 
+  describe('with free blocks', () => {
+    const WITH_BLOCKS: QuoteOut = {
+      ...ACCEPTED,
+      blocks: [
+        { kind: 'text', title: 'Object', body: 'Kitchen' },
+        { kind: 'lines' },
+        { kind: 'text', title: '', body: 'Payment on delivery\nBank transfer' },
+        { kind: 'annex', title: 'Plans', body: 'Floor 1' },
+      ],
+    };
+    const box = (s: Awaited<ReturnType<typeof setup>>, index: number) => s.find(`quote-convert-block-${index}`);
+    const heading = (s: Awaited<ReturnType<typeof setup>>) => s.find('quote-convert-blocks').find('ion-list-header').element.textContent?.trim();
+    async function tick(s: Awaited<ReturnType<typeof setup>>, index: number, checked: boolean): Promise<void> {
+      box(s, index).element.dispatchEvent(new CustomEvent('ionChange', { detail: { checked } }));
+      await flush();
+    }
+
+    it('lists each free block with a box, all of them ticked, named by its title or the start of its text', async () => {
+      const s = await setup({ quote: WITH_BLOCKS });
+      expect(heading(s)).toBe('Blocks that go to the invoice');
+      expect([0, 2, 3].map((index) => [box(s, index).text(), (box(s, index).element as HTMLElement & { checked: boolean }).checked])).toEqual([
+        ['Object', true],
+        ['Payment on delivery', true],
+        ['Plans', true],
+      ]);
+      expect(s.find('quote-convert-blocks').findAll('ion-note').map((note) => note.text())).toEqual(['Annex']);
+    });
+
+    it('all of them ticked, it sends no list: every block goes', async () => {
+      const s = await setup({ quote: WITH_BLOCKS });
+      await s.choose('FACT', 'F1');
+      expect(await s.issue()).not.toHaveProperty('blocks');
+    });
+
+    it('with one unticked, it sends the indexes of the blocks still ticked', async () => {
+      const s = await setup({ quote: WITH_BLOCKS });
+      await s.choose('FACT', 'F1');
+      await tick(s, 2, false);
+      expect((box(s, 2).element as HTMLElement & { checked: boolean }).checked).toBe(false);
+      expect(await s.issue()).toMatchObject({ quote_id: 'q1', blocks: [0, 3] });
+    });
+
+    it('ticked again, every block goes again', async () => {
+      const s = await setup({ quote: WITH_BLOCKS });
+      await s.choose('FACT', 'F1');
+      await tick(s, 0, false);
+      await tick(s, 0, true);
+      expect(await s.issue()).not.toHaveProperty('blocks');
+    });
+
+    it('reopened, every block starts ticked', async () => {
+      const s = await setup({ quote: WITH_BLOCKS });
+      await tick(s, 3, false);
+      await s.wrapper.setProps({ open: false });
+      await s.wrapper.setProps({ open: true });
+      await flush();
+      expect((box(s, 3).element as HTMLElement & { checked: boolean }).checked).toBe(true);
+    });
+
+    it('asks before closing once a block was unticked', async () => {
+      const s = await setup({ quote: WITH_BLOCKS });
+      const { expectUnsavedFormAsksBeforeClosing } = await import('../../../../base/frontend/__tests__/unsaved-form');
+      await expectUnsavedFormAsksBeforeClosing({ overlay: () => s.inDoc('quote-convert'), change: () => tick(s, 2, false), restore: () => tick(s, 2, true) });
+    });
+
+    it('a quote without free blocks shows no list', async () => {
+      expect((await setup()).find('quote-convert-blocks').exists()).toBe(false);
+      expect((await setup({ quote: { ...ACCEPTED, blocks: [{ kind: 'lines' }] } })).find('quote-convert-blocks').exists()).toBe(false);
+    });
+
+    it('speaks Spanish', async () => {
+      const s = await setup({ quote: WITH_BLOCKS, locale: 'es' });
+      expect(heading(s)).toBe('Bloques que pasan a la factura');
+      expect(s.find('quote-convert-blocks').find('ion-note').text()).toBe('Anexo');
+    });
+  });
+
   it('speaks Spanish', async () => {
     const s = await setup({ locale: 'es' });
     expect(s.inDoc('quote-convert')?.getAttribute('aria-label')).toBe('Convertir PRE-2026-000001 en factura');

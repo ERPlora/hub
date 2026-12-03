@@ -29,7 +29,7 @@ async function setup(quote: QuoteOut | null = null) {
   const submit = () => m.inDoc('quote-form-submit') as HTMLElement & { disabled: boolean };
   const editor = () => m.wrapper.findComponent(InvoiceLinesEditor);
   async function line(description: string, price: string) {
-    editor().vm.$emit('update:modelValue', [{ uid: 1, description, quantity: '20', price, taxRate: '21' }]);
+    editor().vm.$emit('update:modelValue', [{ uid: 1, kind: 'item', description, quantity: '20', price, taxRate: '21' }]);
     await m.wrapper.vm.$nextTick();
   }
   async function pick(card: typeof CARD | null) {
@@ -129,7 +129,7 @@ describe('QuoteFormModal: changing a quote', () => {
     expect(s.submit().textContent?.trim()).toBe('Save');
     expect([s.field('customer').value, s.field('notes').value]).toEqual(['Reformas Lema SL', 'Materials not included']);
     expect(s.wrapper.findAllComponents(DateField).map((day) => day.props('modelValue'))).toEqual(['2026-11-20', '2026-12-20']);
-    expect(s.editor().props('modelValue')).toEqual([{ uid: 1, description: 'Hours of work', quantity: '20', price: '40', taxRate: '21' }]);
+    expect(s.editor().props('modelValue')).toEqual([{ uid: 1, kind: 'item', description: 'Hours of work', quantity: '20', price: '40', taxRate: '21' }]);
     expect(s.submit().disabled).toBe(false);
   });
 
@@ -167,6 +167,28 @@ describe('QuoteFormModal: changing a quote', () => {
     });
     expect(toastSuccess).toHaveBeenCalledWith('Quote PRE-2026-000001 saved');
   });
+
+  it('sends its sections and notes back in their place, each its kind and description, never as items', async () => {
+    const empty = { quantity: '0', unit_price: '0', tax_rate: '0', base_amount: 0, tax_amount: 0, total_amount: 0 };
+    const [item] = QUOTE.lines;
+    const quote: QuoteOut = {
+      ...QUOTE,
+      lines: [
+        { ...item, ...empty, kind: 'section', description: 'Labour', subtotal: 80000 },
+        { ...item, position: 2 },
+        { ...item, ...empty, position: 3, kind: 'note', description: 'Weekdays only' },
+      ],
+    };
+    const s = await setup(quote);
+    expect(s.submit().disabled).toBe(false);
+    expect((await s.save(quote, 200))?.body).toMatchObject({
+      lines: [
+        { kind: 'section', description: 'Labour' },
+        { description: 'Hours of work', quantity: '20', unit_price: 4000, tax_rate: '21' },
+        { kind: 'note', description: 'Weekdays only' },
+      ],
+    });
+  });
 });
 
 describe('QuoteFormModal: unsaved changes ask before closing (BASE-F05)', () => {
@@ -180,7 +202,7 @@ describe('QuoteFormModal: unsaved changes ask before closing (BASE-F05)', () => 
     await s.result('invoice.invoice.line_defaults', { tax_rate: '21.00' });
     await asksBeforeClosing(s, () => ionValue(s.field('customer'), 'Bodas Mar', 'ionInput'), () => ionValue(s.field('customer'), '', 'ionInput'));
     await asksBeforeClosing(s, () => s.line('Hours of work', '40'), async () => {
-      s.editor().vm.$emit('update:modelValue', [{ uid: 1, description: '', quantity: '1', price: '', taxRate: '21' }]);
+      s.editor().vm.$emit('update:modelValue', [{ uid: 1, kind: 'item', description: '', quantity: '1', price: '', taxRate: '21' }]);
       await s.wrapper.vm.$nextTick();
     });
   });

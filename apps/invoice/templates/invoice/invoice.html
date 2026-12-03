@@ -45,6 +45,13 @@
   .summary .grand td.num { color: #0091ce; }
   .muted { color: #6b6b6b; }
   .empty-lines { text-align: center; padding: 6mm; }
+  table.lines tr.section td { font-weight: 700; padding-top: 4mm; border-bottom: 1px solid #1c1b18; }
+  table.lines tr.note td { color: #6b6b6b; font-style: italic; white-space: pre-line; }
+  table.lines tr.subtotal td { font-weight: 600; }
+  .block { margin-top: 6mm; }
+  .block h2 { margin: 0 0 1.5mm; font-size: 13px; }
+  .block-body { white-space: pre-line; overflow-wrap: anywhere; }
+  .annex { break-before: page; page-break-before: always; }
   .verifactu-qr { width: 40mm; margin: 0 auto 5mm; text-align: center; font-size: 9px; }
   /* The AEAT asks for 30 to 40 mm from dot to dot, without the image's white margin; the screen's papers print it at
      the same size (PaperQrImage of @erplora/ui). */
@@ -94,12 +101,14 @@
     <div class="label">{{ party.label }}</div>
     <div class="name">{{ party.name }}</div>
     <div class="party-meta">
+      {% if party.contact %}<div>{% translate "Attention of" %}: {{ party.contact }}</div>{% endif %}
       {% if party.address %}<div>{{ party.address }}</div>{% endif %}
       {% if party.country %}<div>{{ party.country }}</div>{% endif %}
       {% if party.tax_id %}<div>{% translate "Tax ID" %}: {{ party.tax_id }}</div>{% endif %}
     </div>
   </div>
   {% endif %}
+  {% for block in blocks_before %}{% include "invoice/block.html" %}{% endfor %}
   <table class="lines">
     <thead>
       <tr>
@@ -113,6 +122,13 @@
     </thead>
     <tbody>
       {% for line in lines %}
+      {% if line.kind == "section" %}
+      <tr class="section"><td colspan="{{ columns }}">{{ line.description }}</td></tr>
+      {% elif line.kind == "note" %}
+      <tr class="note"><td colspan="{{ columns }}">{{ line.description }}</td></tr>
+      {% elif line.kind == "subtotal" %}
+      <tr class="subtotal"><td colspan="{{ columns|add:-1 }}" class="num">{% translate "Subtotal" %}</td><td class="num">{{ line.amount }}</td></tr>
+      {% else %}
       <tr>
         <td class="desc">{{ line.description }}</td>
         <td class="num">{{ line.quantity }}</td>
@@ -121,6 +137,7 @@
         <td class="num">{{ line.tax_rate }}</td>
         <td class="num">{{ line.amount }}</td>
       </tr>
+      {% endif %}
       {% empty %}
       <tr><td colspan="{% if discounted %}6{% else %}5{% endif %}" class="muted empty-lines">{% translate "— No lines —" %}</td></tr>
       {% endfor %}
@@ -139,7 +156,9 @@
       {% endif %}
     </table>
   </div>
+  {% for block in blocks_after %}{% include "invoice/block.html" %}{% endfor %}
   {% if note %}<div class="legal">{{ note }}</div>{% endif %}
+  {% for block in annexes %}{% include "invoice/block.html" %}{% endfor %}
 </div>
 </body>
 </html>

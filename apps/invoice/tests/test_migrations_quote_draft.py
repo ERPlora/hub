@@ -1,4 +1,4 @@
-"""Migration 0014 of the invoice app, both ways, on a business's own database cloned from the template and through the
+"""Migration 0015 of the invoice app, both ways, on a business's own database cloned from the template and through the
 migrator's alias, as ``migrate_hubs`` runs it. Forward, a quote is born a draft and the ones there were keep their
 status; back, the drafts become pending and every other quote keeps its status."""
 
@@ -9,8 +9,8 @@ from apps.whatsapp_inbox.tests.test_migrations import database, migrate
 __all__ = ["database"]
 
 APP = "invoice"
-BEFORE = [(APP, "0013_quote_links")]
-AFTER = [(APP, "0014_quote_draft")]
+BEFORE = [(APP, "0014_document_rows_and_blocks")]
+AFTER = [(APP, "0015_quote_draft")]
 
 
 def statuses(state, database) -> list[tuple[str, str]]:
@@ -18,7 +18,7 @@ def statuses(state, database) -> list[tuple[str, str]]:
     return list(quotes.values_list("number", "status"))
 
 
-def test_a_quote_is_born_a_draft_with_0014_and_its_reverse_leaves_the_drafts_pending(database):
+def test_a_quote_is_born_a_draft_with_0015_and_its_reverse_leaves_the_drafts_pending(database):
     old = migrate(database, BEFORE)
     quote(old, database, 1)
 

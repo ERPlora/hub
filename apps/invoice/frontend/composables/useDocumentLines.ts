@@ -27,7 +27,7 @@ export function useDocumentLines() {
   const refused = shallowRef<string | null>(null);
 
   watch(defaultRate, (now, before) => {
-    lines.value = lines.value.map((line) => (line.taxRate === before ? { ...line, taxRate: now } : line));
+    lines.value = lines.value.map((line) => (line.kind === 'item' && line.taxRate === before ? { ...line, taxRate: now } : line));
   });
 
   /** One blank line at the territory's rate known now. */

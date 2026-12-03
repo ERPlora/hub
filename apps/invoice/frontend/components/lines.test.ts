@@ -10,8 +10,8 @@ const line = (over: Partial<DraftLine> = {}): DraftLine => ({ ...blankLine(1, '2
 
 describe('manual invoice lines', () => {
   it('a blank line is one unit at the rate it is given (the territory’s general one), with nothing written', () => {
-    expect(blankLine(3, '7')).toEqual({ uid: 3, description: '', quantity: '1', price: '', taxRate: '7' });
-    expect(blankLine(3)).toEqual({ uid: 3, description: '', quantity: '1', price: '', taxRate: '' });
+    expect(blankLine(3, '7')).toEqual({ uid: 3, kind: 'item', description: '', quantity: '1', price: '', taxRate: '7' });
+    expect(blankLine(3)).toEqual({ uid: 3, kind: 'item', description: '', quantity: '1', price: '', taxRate: '' });
   });
 
   it('is ready with a description, a quantity above zero, a price and a rate', () => {
@@ -41,5 +41,26 @@ describe('manual invoice lines', () => {
     expect(unreadablePrice([line({ price: '1.234' })], JPY)).toBeNull();
     expect(linePayload(line({ price: '1.234' }), JPY).unit_price).toBe(1234);
     expect(unreadablePrice([line(), line({ price: '12,50 zł' })])).toBe(2);
+  });
+
+  describe('a section or a note', () => {
+    const section = line({ kind: 'section', description: 'Kitchen', quantity: '', price: '', taxRate: '' });
+    const note = line({ kind: 'note', description: 'Tiles apart', quantity: '', price: '', taxRate: '' });
+
+    it('is ready with its description alone', () => {
+      expect(linesReady([section, line(), note])).toBe(true);
+      expect(linesReady([{ ...section, description: ' ' }, line()])).toBe(false);
+      expect(linesReady([{ ...note, description: '' }, line()])).toBe(false);
+    });
+
+    it('travels as its kind and its description, without figures', () => {
+      expect(linePayload(section)).toEqual({ kind: 'section', description: 'Kitchen' });
+      expect(linePayload({ ...note, description: ' Tiles apart ' })).toEqual({ kind: 'note', description: 'Tiles apart' });
+    });
+
+    it('has no price to read', () => {
+      expect(unreadablePrice([section, note, line()])).toBeNull();
+      expect(unreadablePrice([section, line({ price: 'abc' })])).toBe(2);
+    });
   });
 });

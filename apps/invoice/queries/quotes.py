@@ -8,6 +8,7 @@ from live.context import OperationContext
 from live.errors import NotFound
 from live.operations import operation
 
+from apps.invoice.line_kinds import with_subtotals
 from apps.invoice.models_quote import Quote
 from apps.invoice.queries.rows import _page
 from apps.invoice.schemas.quotes import QuoteListIn, QuoteOut, QuotePage, QuoteRefIn
@@ -46,12 +47,22 @@ def quote_row(quote: Quote) -> dict:
 
 def quote_detail(quote: Quote) -> dict:
     lines = quote.lines.order_by("position", "id").values(
-        "position", "description", "quantity", "unit_price", "tax_rate", "base_amount", "tax_amount", "total_amount"
+        "position",
+        "kind",
+        "description",
+        "quantity",
+        "unit_price",
+        "tax_rate",
+        "base_amount",
+        "tax_amount",
+        "total_amount",
     )
     return {
         **quote_row(quote),
+        "customer_contact": quote.customer_contact,
         "notes": quote.notes,
-        "lines": list(lines),
+        "lines": with_subtotals(list(lines)),
+        "blocks": quote.blocks,
         "decided_at": quote.decided_at,
         "decided_by": quote.decided_by,
         "created_at": quote.created_at,

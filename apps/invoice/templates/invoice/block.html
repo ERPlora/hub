@@ -1,0 +1,6 @@
+{% comment %}A free block of a quote or an invoice: its title and its plain text, which keeps its line breaks; an annex
+starts a new page.{% endcomment %}
+<section class="block{% if block.kind == 'annex' %} annex{% endif %}">
+  {% if block.title %}<h2>{{ block.title }}</h2>{% endif %}
+  <div class="block-body">{{ block.body }}</div>
+</section>
