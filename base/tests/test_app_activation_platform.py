@@ -25,7 +25,7 @@ from base.tests.test_app_activation import app_list, by_id, ctx, disable, rows
 __all__ = ["in_business_a"]
 
 #: What ERPlora's own hub issues its invoices with, and what they need.
-ISSUING = {"invoice", "verifactu", "sale", "customer", "tax"}
+ISSUING = {"invoice", "verifactu", "customer", "tax"}
 
 
 def out_of_the_store() -> set[str]:
@@ -118,7 +118,7 @@ def test_turning_an_app_off_changes_what_the_apps_screen_lists(erploras_hub):
 
 
 @HUB_DB
-@pytest.mark.parametrize("app", ["invoice", "verifactu", "sale"])
+@pytest.mark.parametrize("app", ["invoice", "verifactu"])
 def test_what_it_issues_erploras_invoices_with_never_goes_off(erploras_hub, app):
     with pytest.raises(AppVetoed) as refused:
         disable(app)

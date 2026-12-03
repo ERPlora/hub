@@ -355,9 +355,9 @@ source_modules = ["apps.invoice"]
 forbidden_modules = [
     "apps.appointment", "apps.attendance", "apps.cart_checkout", "apps.cash_register", "apps.combo", "apps.demo",
     "apps.flow", "apps.inventory", "apps.kitchen", "apps.modifier", "apps.online_booking", "apps.online_order",
-    "apps.payment", "apps.pricing", "apps.printing", "apps.reservation", "apps.schedule", "apps.service", "apps.staff",
-    "apps.table", "apps.task", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control",
-    "shared",
+    "apps.payment", "apps.pricing", "apps.printing", "apps.reservation", "apps.sale", "apps.schedule", "apps.service",
+    "apps.staff", "apps.table", "apps.task", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox",
+    "config", "control", "shared",
 ]
 allow_indirect_imports = true
 ignore_imports = ["**.tests.** -> **"]
@@ -487,10 +487,10 @@ type = "forbidden"
 source_modules = ["apps.sale"]
 forbidden_modules = [
     "apps.appointment", "apps.attendance", "apps.cart_checkout", "apps.cash_register", "apps.combo", "apps.demo",
-    "apps.flow", "apps.inventory", "apps.invoice", "apps.kitchen", "apps.modifier", "apps.online_booking",
-    "apps.online_order", "apps.payment", "apps.pricing", "apps.printing", "apps.reservation", "apps.schedule",
-    "apps.service", "apps.staff", "apps.table", "apps.task", "apps.tip", "apps.verifactu", "apps.website",
-    "apps.whatsapp_inbox", "config", "control", "shared",
+    "apps.flow", "apps.inventory", "apps.kitchen", "apps.modifier", "apps.online_booking", "apps.online_order",
+    "apps.payment", "apps.pricing", "apps.printing", "apps.reservation", "apps.schedule", "apps.service", "apps.staff",
+    "apps.table", "apps.task", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control",
+    "shared",
 ]
 allow_indirect_imports = true
 ignore_imports = ["**.tests.** -> **"]

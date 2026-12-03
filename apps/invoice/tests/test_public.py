@@ -15,6 +15,7 @@ from apps.sale.models.sales import Sale
 from apps.sale.queries.receipt_codes import CODE_LIFETIME, receipt_code
 from apps.verifactu.chain import QR_HOSTS, TESTING
 from apps.verifactu.models import Config, Record
+from base import activation
 from base.tenancy.context import use_hub
 from base.tenancy.tests.business import HOST, A, B
 
@@ -156,6 +157,20 @@ def test_a_right_code_is_never_counted(ticket):
     for _ in range(12):
         assert door("invoice.public.ticket", {"code": receipt_code(ticket)}).status_code == 200
     assert door("invoice.public.ticket", {"code": UNKNOWN}).status_code == 404
+
+
+def test_with_sales_turned_off_no_code_opens_a_ticket_and_each_one_counts(ticket, monkeypatch):
+    """Invoicing does not require Sales: a business may turn it off and keep invoicing, and the codes its tickets
+    printed then open nothing, as a code that does not exist."""
+    monkeypatch.setattr(activation, "off_apps", lambda scope: frozenset({"sale"}))
+    code = receipt_code(ticket)
+    refused = door("invoice.public.substitute", {"code": code, **CUSTOMER})
+    assert (refused.status_code, refused.json()["error"]["code"]) == (404, "invoice.code_not_found"), refused.content
+    for _ in range(9):
+        assert door("invoice.public.ticket", {"code": code}).status_code == 404
+    locked = door("invoice.public.ticket", {"code": code})
+    assert (locked.status_code, locked.json()["error"]["code"]) == (429, "base.rate_limited")
+    assert full_invoices_of(ticket) == []
 
 
 def test_a_ticket_still_without_its_fiscal_document_waits(shampoo):

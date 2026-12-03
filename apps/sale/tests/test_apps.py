@@ -45,11 +45,12 @@ def test_sale_is_an_installed_live_app():
     assert "apps.sale" in settings.INSTALLED_APPS
 
 
-def test_it_requires_tax_and_customer_but_not_inventory():
-    # Every line is priced with tax's rules and a sale keeps its customer's card (a foreign key).
+def test_it_requires_tax_customer_and_invoice_but_not_inventory():
+    # Every line is priced with tax's rules and a sale keeps its customer's card (a foreign key). Every charge, void and
+    # refund comes out with its fiscal document, which Invoicing issues when Sales asks it by name.
     # Inventory is optional: the till sells services and open prices without it, a line keeps a copy of its product, and
     # inventory moves the stock by reacting to the sale.
-    assert sale().requires == ["tax", "customer"]
+    assert sale().requires == ["tax", "customer", "invoice"]
 
 
 def test_sale_is_a_free_module_of_the_sales_group():

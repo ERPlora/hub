@@ -23,7 +23,7 @@ import { IonButton, IonSpinner } from '@ionic/vue';
 import { computed, shallowRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
-import FiscalRecordFollower, { type FiscalRecordState } from '../../../sale/frontend/components/document/FiscalRecordFollower.vue';
+import FiscalRecordFollower, { type FiscalRecordState } from '../components/FiscalRecordFollower.vue';
 import ExportButton from '../../../../base/frontend/components/ExportButton.vue';
 import { printRefusal, withReason } from '../../../../base/frontend/lib/print-paper';
 import { printPaper } from '../../../../base/frontend/lib/print';
