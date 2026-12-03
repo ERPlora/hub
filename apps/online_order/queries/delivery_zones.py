@@ -21,7 +21,7 @@ def zone_row(zone: DeliveryZone) -> dict:
     return {
         "id": zone.id,
         "name": zone.name,
-        "postal_codes": sorted(code.postal_code for code in zone.postal_codes.all()),
+        "postal_codes": [code.postal_code for code in zone.postal_codes.all()],
         "minimum_order": zone.minimum_order,
         "delivery_fee": zone.delivery_fee,
     }
