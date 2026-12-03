@@ -15,7 +15,6 @@ class Migration(migrations.Migration):
 
     dependencies = [
         ('customer', '0002_purchase_refunds'),
-        ('sale', '0003_order_attempt_key'),
     ]
 
     operations = [
@@ -80,8 +79,8 @@ class Migration(migrations.Migration):
                 ('updated_at', models.DateTimeField(auto_now=True, verbose_name='updated at')),
                 ('customer', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.PROTECT, related_name='+', to='customer.customer', verbose_name='customer')),
                 ('rectifies', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.PROTECT, related_name='rectifications', to='invoice.invoice', verbose_name='rectifies')),
-                ('source_refund', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.PROTECT, related_name='+', to='sale.refund', verbose_name='refund')),
-                ('source_sale', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.PROTECT, related_name='+', to='sale.sale', verbose_name='sale')),
+                ('source_refund_id', models.UUIDField(blank=True, db_index=True, null=True, verbose_name='refund')),
+                ('source_sale_id', models.UUIDField(blank=True, db_index=True, null=True, verbose_name='sale')),
                 ('substitutes', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.PROTECT, related_name='substitutions', to='invoice.invoice', verbose_name='replaces')),
                 ('series', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='invoices', to='invoice.invoiceseries', verbose_name='series')),
             ],
@@ -166,15 +165,15 @@ class Migration(migrations.Migration):
         ),
         migrations.AddConstraint(
             model_name='invoice',
-            constraint=models.UniqueConstraint(condition=models.Q(('source_type', 'sale')), fields=('source_sale',), name='invoice_one_per_sale'),
+            constraint=models.UniqueConstraint(condition=models.Q(('source_type', 'sale')), fields=('source_sale_id',), name='invoice_one_per_sale'),
         ),
         migrations.AddConstraint(
             model_name='invoice',
-            constraint=models.UniqueConstraint(condition=models.Q(('source_type', 'void')), fields=('source_sale',), name='invoice_one_per_void'),
+            constraint=models.UniqueConstraint(condition=models.Q(('source_type', 'void')), fields=('source_sale_id',), name='invoice_one_per_void'),
         ),
         migrations.AddConstraint(
             model_name='invoice',
-            constraint=models.UniqueConstraint(condition=models.Q(('source_refund__isnull', False)), fields=('source_refund',), name='invoice_one_per_refund'),
+            constraint=models.UniqueConstraint(condition=models.Q(('source_refund_id__isnull', False)), fields=('source_refund_id',), name='invoice_one_per_refund'),
         ),
         migrations.AddConstraint(
             model_name='invoice',

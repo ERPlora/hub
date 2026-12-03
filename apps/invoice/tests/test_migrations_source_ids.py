@@ -2,9 +2,10 @@
 (F2) voided (R5), a full invoice typed by hand (F1) and a ticket replaced by a full invoice (F3) and partly refunded
 (R1).
 
-Forward, a document keeps its sale and its refund as plain ids: only the foreign keys to Sales' tables go. Back, they
-come again over the same rows. Either way every row of the documents, their lines and VeriFactu's records and chain
-stays as it was, the indexes too, and a second document of the same sale, void or refund is still refused.
+Invoicing does not require Sales, so no migration of it makes a foreign key to Sales' tables. A business whose
+documents were made while it did still holds them: forward, only those keys go; back, nothing changes. Either way every
+row of the documents, their lines and VeriFactu's records and chain stays as it was, the indexes too, and a second
+document of the same sale, void or refund is still refused.
 
 The migrator runs it through its own alias in a process of its own, as ``migrate_hubs`` does: in the test's process,
 the test case that commits the documents refuses an alias it was not given."""
@@ -117,18 +118,33 @@ def assert_one_document_per_source() -> None:
         assert refusal.value.__cause__.diag.constraint_name == constraint
 
 
-def test_0018_only_drops_the_foreign_keys_to_sales_and_its_reverse_only_adds_them_back(at, product, at_the_leaf):
+def linked_to_sales() -> None:
+    """The two foreign keys a business made while Invoicing required Sales holds, as Django named them then."""
+    with connections[hubs.HUB_A_ALIAS].cursor() as cursor:
+        for column, definition in TO_SALES.items():
+            cursor.execute(f"ALTER TABLE invoice_invoice ADD CONSTRAINT invoice_invoice_{column}_fk {definition}")
+
+
+def test_0018_only_drops_the_foreign_keys_to_sales_a_business_holds_and_its_reverse_changes_nothing(
+    at, product, at_the_leaf
+):
     issue_every_kind(at, product)
     assert sorted(Invoice.objects.values_list("invoice_type", flat=True)) == ["F1", "F2", "F2", "F3", "R1", "R5"]
     issued, indexed = rows(), indexes()
     assert links() == {}
 
     migrated(BEFORE)
-    assert links() == TO_SALES
+    assert links() == {}
     assert (rows(), indexes()) == (issued, indexed)
+    linked_to_sales()
+    assert links() == TO_SALES
     assert_one_document_per_source()
 
     migrated(AFTER)
     assert links() == {}
     assert (rows(), indexes()) == (issued, indexed)
     assert_one_document_per_source()
+
+    migrated(BEFORE)
+    assert links() == {}
+    assert (rows(), indexes()) == (issued, indexed)
