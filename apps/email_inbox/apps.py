@@ -43,6 +43,17 @@ class EmailInboxConfig(LiveAppConfig):
         "hub_manager": ["email_inbox.view", "email_inbox.reply", "email_inbox.assign"],
         "hub_employee": ["email_inbox.view", "email_inbox.reply"],
     }
+    # Hands to the accounts' servers again what a stopped worker or a silent server left; it runs only when something
+    # waits (``pending``), so it never wakes a business that has nothing to send.
+    scheduled_tasks = [
+        {
+            "name": "resume_deliveries",
+            "operation": "email_inbox.delivery.resume",
+            "cron": "*/5 * * * *",
+            "catch_up": "collapse",
+            "pending": "email_inbox.delivery.next_resume",
+        }
+    ]
     # Positional (id, label, icon, path): scripts/app-icons.mjs reads every line starting with `icon =` as the
     # module's own icon.
     navigation = [
@@ -58,3 +69,18 @@ class EmailInboxConfig(LiveAppConfig):
             permission="email_inbox.configure",
         ),
     ]
+
+    def mail_senders(self, ctx) -> list[tuple[str, str]]:
+        """The business's mail (``base.business_mail``) asks which addresses the person behind ``ctx`` may send an invoice
+        or a quote from (EMAIL_INBOX-F20): the accounts they write from, each with why nothing leaves it now (its
+        password, rejected) or empty."""
+        from apps.email_inbox.services import sending  # the models are not loaded yet when this module is
+
+        return sending.senders_of(ctx)
+
+    def mail_send(self, ctx, address: str, letter) -> None:
+        """The business's mail hands over a letter to leave from the account ``address`` as the person behind ``ctx``:
+        a new email of that account, whose conversation gets the customer's reply (EMAIL_INBOX-F20)."""
+        from apps.email_inbox.services import sending  # the models are not loaded yet when this module is
+
+        sending.send_letter(ctx, address, letter)
