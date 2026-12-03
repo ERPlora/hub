@@ -1,7 +1,7 @@
 """Online orders declares its module metadata, its permissions, what each role gets and its operations."""
 
 from django.apps import apps
-from live.meta import Category, LiveAppConfig, module_configs, permissions_for_role
+from live.meta import Category, Help, LiveAppConfig, module_configs, permissions_for_role
 from live.operations import registry
 
 PERMISSIONS = [
@@ -35,8 +35,7 @@ def test_online_order_is_a_restaurant_module_that_requires_tables_customers_inve
     # Never turned on by a template (a vertical lists only what every hub of it turns on).
     assert config.verticals == []
     assert config.premium is False
-    # Out of the store until the customer can order: a printed QR must not open a page that does not exist yet.
-    assert config.listed is False
+    assert config.listed is True
     assert 0 < len(str(config.summary)) <= 120
     assert str(config.description)
     # The tables' QR codes, the orders waiting and the settings, each for whoever may see them.
@@ -45,6 +44,10 @@ def test_online_order_is_a_restaurant_module_that_requires_tables_customers_inve
         ("orders", "Orders", "ion:receipt-outline", "/online_order/orders", "online_order.view_order"),
         ("settings", "Settings", "ion:settings-outline", "/online_order/settings", "online_order.manage_settings"),
     ]
+
+
+def test_its_help_is_ready():
+    assert isinstance(online_order().help, Help)
 
 
 def test_permissions_and_roles():
