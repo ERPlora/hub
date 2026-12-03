@@ -19,6 +19,7 @@ from live.meta import all_live_app_configs, permissions_for_role
 from apps.invoice.models import Invoice
 from apps.invoice.queries.ownership import INVOICES
 from apps.invoice.tests.conftest import A, HUB_DB, ctx_for, run
+from apps.sale.models.sales import Sale
 from base.services.sessions import ensure_hub_user
 from base.tenancy.tests.business import HOST
 
@@ -60,6 +61,12 @@ def people(make_user, issuer, product):
         client.force_login(user)
         signed_in[username] = (user, client)
     return signed_in
+
+
+def staff_record(user):
+    """The staff record of ``user``, made in Staff."""
+    made = {"first_name": "Ana", "last_name": "Ruiz", "user_id": str(ensure_hub_user(user).pk)}
+    return run("staff.member.create", made, system_context(A)).id
 
 
 def charge(client, key: str, **more) -> dict:
@@ -173,12 +180,7 @@ class TestAnEmployeeReachesOnlyTheirOwnInvoices:
 class TestTheDocumentsOfTheirSales:
     def test_a_sale_attributed_to_their_staff_record_gives_them_its_ticket_whoever_charged_it(self, people):
         ana, marta = people["ana"], people["marta"][1]
-        record = run(
-            "staff.member.create",
-            {"first_name": "Ana", "last_name": "Ruiz", "user_id": str(ensure_hub_user(ana[0]).pk)},
-            system_context(A),
-        )
-        served = charge(marta, "own-invoices-served-0001", staff_id=str(record.id))
+        served = charge(marta, "own-invoices-served-0001", staff_id=str(staff_record(ana[0])))
         ticket = ticket_of(marta, served)
         assert listed(ana[1]) == {ticket["number"]}
         assert get(ana[1], "/invoice/invoices/detail", invoice_id=ticket["id"]).status_code == 200
@@ -222,6 +224,28 @@ class TestWhatFollowsTheirDocuments:
         for document in (full, rectifying):
             assert get(ana, "/invoice/invoices/detail", invoice_id=document["id"]).status_code == 200
         assert listed(people["bea"][1]) == set()
+
+
+class TestWhoseADocumentIsIsReadFromIt:
+    """A document of a sale keeps who charged the sale and the staff record it was attributed to, and whose it is is
+    read from there, without asking Sales. Sales never changes either after the charge, so these tests change one side
+    by hand to show which one is read."""
+
+    def test_whoever_it_says_charged_its_sale_reaches_it(self, people, invoices):
+        theirs = invoices["bea"]["ticket"]
+        Invoice.objects.filter(pk=theirs["id"]).update(sold_by="ana")
+        assert theirs["number"] in listed(people["ana"][1])
+
+    def test_so_does_whoever_holds_the_staff_record_it_names(self, people, invoices):
+        theirs = invoices["bea"]["ticket"]
+        Invoice.objects.filter(pk=theirs["id"]).update(staff_id=staff_record(people["ana"][0]))
+        assert theirs["number"] in listed(people["ana"][1])
+
+    def test_what_its_sale_says_afterwards_does_not_move_it(self, people, invoices):
+        theirs = invoices["bea"]
+        Sale.objects.filter(pk=theirs["sale"]["id"]).update(created_by="ana")
+        assert theirs["ticket"]["number"] not in listed(people["ana"][1])
+        assert theirs["ticket"]["number"] in listed(people["bea"][1])
 
 
 class TestWhoSeesEveryone:
