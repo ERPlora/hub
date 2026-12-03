@@ -1,0 +1,68 @@
+// Moving a block or a row without a mouse, as Atlassian's and dnd-kit's accessible drag do: Space (or Enter) on its
+// handle lifts it, the arrows move it one place, Space drops it and Escape puts it back where it was; leaving the
+// handle drops it where it stands. Each step is said in `announcement`, for a polite live region.
+import { shallowRef } from 'vue';
+
+export interface KeyboardMoveOptions<K> {
+  position: (item: K) => number;
+  size: () => number;
+  moveTo: (item: K, index: number) => void;
+  /** What the announcement calls the item. */
+  name: (item: K) => string;
+  say: (key: string, params: Record<string, unknown>) => string;
+}
+
+const LIFT_KEYS = new Set([' ', 'Enter']);
+const STEPS: Record<string, number> = { ArrowUp: -1, ArrowDown: 1 };
+
+export function useKeyboardMove<K>(options: KeyboardMoveOptions<K>) {
+  const lifted = shallowRef<K | null>(null);
+  const announcement = shallowRef('');
+  let origin = -1;
+
+  const where = (item: K) => ({ position: options.position(item) + 1, count: options.size() });
+
+  function lift(item: K): void {
+    drop();
+    lifted.value = item;
+    origin = options.position(item);
+    announcement.value = options.say('invoice.sheet.move.lifted', { name: options.name(item) });
+  }
+
+  function drop(): void {
+    const item = lifted.value;
+    if (item === null) return;
+    lifted.value = null;
+    announcement.value = options.say('invoice.sheet.move.dropped', { name: options.name(item), ...where(item) });
+  }
+
+  function cancel(item: K): void {
+    options.moveTo(item, origin);
+    lifted.value = null;
+    announcement.value = options.say('invoice.sheet.move.cancelled', { name: options.name(item), position: origin + 1 });
+  }
+
+  function step(item: K, delta: number): void {
+    const to = Math.min(Math.max(options.position(item) + delta, 0), options.size() - 1);
+    options.moveTo(item, to);
+    announcement.value = options.say('invoice.sheet.move.moved', where(item));
+  }
+
+  /** The handle's keys: what it does not use goes on as usual. */
+  function onKeydown(item: K, event: KeyboardEvent): void {
+    const holding = lifted.value === item;
+    if (LIFT_KEYS.has(event.key)) {
+      if (holding) drop();
+      else lift(item);
+    } else if (holding && event.key in STEPS) {
+      step(item, STEPS[event.key]);
+    } else if (holding && event.key === 'Escape') {
+      cancel(item);
+    } else {
+      return;
+    }
+    event.preventDefault();
+  }
+
+  return { lifted, announcement, onKeydown, drop };
+}

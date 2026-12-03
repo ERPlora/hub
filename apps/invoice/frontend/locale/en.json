@@ -427,6 +427,7 @@
         "view": "View"
       },
       "status": {
+        "draft": "Draft",
         "pending": "Pending",
         "expired": "Expired",
         "accepted": "Accepted",
@@ -478,6 +479,106 @@
     "document": {
       "attention": "Attention of",
       "annex": "Annex"
+    },
+    "sheet": {
+      "heading": "Quote",
+      "issuer": "Issuer",
+      "customer": "Customer",
+      "contact": "Attention of",
+      "chooseCustomer": "Choose from Customers",
+      "columns": {
+        "item": "Item",
+        "qty": "Qty",
+        "price": "Price",
+        "rate": "Rate",
+        "amount": "Amount"
+      },
+      "rows": {
+        "description": "Description",
+        "section": "Section title",
+        "note": "Note",
+        "subtotal": "Subtotal",
+        "addItem": "Item",
+        "addSection": "Section",
+        "addNote": "Note"
+      },
+      "totals": {
+        "base": "Tax base",
+        "total": "Total"
+      },
+      "blocks": {
+        "add": "Add a block",
+        "text": "Titled text",
+        "payment": "Payment terms",
+        "footnote": "Footnote",
+        "annex": "Annex",
+        "title": "Title",
+        "body": "Text",
+        "pageBreak": "Page break",
+        "paymentTitle": "Payment terms",
+        "transfer": "Bank transfer to {iban}"
+      },
+      "menu": {
+        "more": "More options for {name}",
+        "move": "Move {name}",
+        "up": "Move up",
+        "down": "Move down",
+        "duplicate": "Duplicate",
+        "remove": "Remove",
+        "cancel": "Cancel"
+      },
+      "names": {
+        "item": "Item {number}",
+        "section": "Section {name}",
+        "note": "Note",
+        "block": "Block {name}",
+        "untitled": "untitled block",
+        "footnote": "Footnote"
+      },
+      "removed": {
+        "block": "Block removed",
+        "row": "Row removed",
+        "footnote": "Footnote removed",
+        "undo": "Undo"
+      },
+      "move": {
+        "lifted": "{name} lifted. Use the arrow keys to move it, Space to drop it and Escape to cancel.",
+        "moved": "Position {position} of {count}.",
+        "dropped": "{name} dropped at position {position} of {count}.",
+        "cancelled": "Move cancelled: {name} is back at position {position}."
+      },
+      "problems": {
+        "customer": "Enter the customer’s name or choose their card.",
+        "section": "Write the title of the section.",
+        "note": "Write the text of the note.",
+        "block": "Write the text of the block.",
+        "item": "Write its description, quantity, price and rate.",
+        "noItem": "Add at least one item.",
+        "fix": "Some parts of the quote are not complete yet."
+      },
+      "actions": {
+        "save": "Save",
+        "markSent": "Mark as sent",
+        "accept": "Mark as accepted",
+        "reject": "Mark as rejected",
+        "more": "More actions"
+      },
+      "sent": "Quote {number} marked as sent",
+      "saveFailed": "The quote could not be saved",
+      "keptOnSheet": "Your changes are still on the sheet.",
+      "answered": {
+        "accepted": "Accepted on {date}",
+        "rejected": "Rejected on {date}",
+        "invoiced": "Invoiced in {number}",
+        "locked": "An answered quote can no longer be changed."
+      },
+      "unsaved": {
+        "title": "Discard the changes?",
+        "message": "What you wrote in this quote has not been saved.",
+        "keep": "Keep editing",
+        "discard": "Discard changes"
+      },
+      "validDefault": "30 days after its date"
     }
   }
 }
