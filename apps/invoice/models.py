@@ -5,9 +5,9 @@
   and its prefix and format freeze with its first number.
 - ``Issuer`` is the business's tax identity (one row), copied on every document; the SaaS will fill it
   (``invoice.issuer.sync``, WORKBOOK «Para quien lo mantiene»).
-- ``Invoice`` is a fiscal document, never edited nor deleted: F1 (full), F2 (simplified, the ticket), F3
-  (full that substitutes a ticket) and R1–R5 (rectifying, by differences, with negative amounts). It
-  copies its issuer and its recipient; only ``status`` and ``paid_at`` ever change.
+- ``Invoice`` is a fiscal document, never edited nor deleted: F1 (full), F2 (simplified, the ticket), F3 (full that
+  substitutes a ticket) and R1–R5 (rectifying, by differences, with negative amounts). It copies its issuer, its
+  recipient and its sale's number, seller and staff record; only ``status`` and ``paid_at`` ever change.
 - ``InvoiceLine`` is a row of a document: an item, its money squared (base + tax = total), or a section or a note.
 - ``InvoiceEmail`` (``models_email.py``) is one email of a document, kept beside it.
 - ``QuoteSeries``, ``Quote`` and ``QuoteLine`` (``models_quote.py``): the quotes, which are not fiscal documents.
@@ -324,6 +324,9 @@ class Invoice(UUIDModel):
     source_type = models.CharField(
         _("source"), max_length=16, choices=Source.choices, default=Source.MANUAL
     )
+    origin = models.CharField(pgettext_lazy("invoice", "origin"), max_length=NUMBER_MAX_LENGTH, blank=True, default="", db_default="")
+    sold_by = models.CharField(pgettext_lazy("invoice", "sold by"), max_length=ACTOR_MAX_LENGTH, blank=True, default="", db_default="")
+    staff_id = models.UUIDField(pgettext_lazy("invoice", "served by"), null=True, blank=True)
     source_sale = models.ForeignKey(
         "sale.Sale",
         on_delete=models.PROTECT,

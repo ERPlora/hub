@@ -1925,6 +1925,11 @@ permisos, hacer presupuestos y emitir (`invoice.add_quote` e `invoice.add_invoic
   (`refund`), una por anulación (`sale` con origen `void`) y una F3 por tique (`substitutes`), todas
   como restricciones únicas. Además cada operación bloquea antes la fila que decide (la venta, o la
   factura original) para que la segunda entrega espere y conteste «ya estaba» sin gastar número.
+- **La venta de la que sale**: al emitirse, el documento de una venta guarda el número de la venta (`origin`), quién la
+  cobró (`sold_by`) y la ficha de Personal a la que se atribuyó (`staff_id`), que Ventas da en
+  `sale.sale.invoice_source`; la rectificativa y la F3 que sustituye un tique heredan los de su original
+  (`services/issuing.py::_origin_of`), y la factura a mano los deja vacíos. La migración `0016_sale_origin` los copió
+  de su venta en los documentos ya emitidos, sin tocar nada más de ellos. No salen en la API ni en las pantallas.
 - **Inmutable**: ninguna operación cambia importes, partes, número ni fechas de un documento emitido;
   solo `status` y `paid_at` (pagar, cancelar al rectificar entera). Se corrige con una rectificativa
   por diferencias (importes negativos, `rectification_kind = "I"`); nunca se borra.
