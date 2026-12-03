@@ -8,16 +8,7 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { A, api, capture, psql, saveSessionForTheSweep, shown, signedInSpanish } from './helpers';
-import {
-  deliverTo,
-  endPhoneRun,
-  forgetThePickups,
-  openTodayForPickup,
-  type PhoneRun,
-  sendDelivery,
-  startPhoneRun,
-  stopDelivering,
-} from './online-order-helpers';
+import { type AheadRun, endAheadRun, sendDelivery, startAheadRun } from './online-order-helpers';
 import { relayPass } from './outbox-relay';
 import { stamp } from './sale-helpers';
 import { capturedAtEachSize } from './screen';
@@ -30,36 +21,24 @@ const ADDRESS = `Calle Mayor 3, 2.º B ${RUN}`;
 const POSTAL_CODE = `Z${RUN.slice(-8)}`;
 const LIST = 'online-order-orders';
 
-let started: PhoneRun;
-let openToday = '';
-/** Half an hour from now on the business's clock, on the picker's five minutes; empty past the day's end. */
-let later = '';
-let deliveryZone = '';
+let started: AheadRun;
 let customerId = '';
 
 const rowOf = (page: Page, orderId: string): Locator => shown(page).locator(`[data-testid=${LIST}-row][data-id="${orderId}"]`);
 
 test.beforeAll(async ({ browser }) => {
-  started = await startPhoneRun(browser, `e2e Borrado ${RUN}`, { name: `e2e Bravas ${RUN}`, sku: `E2E-ERASED-${RUN}`, price: 750 });
-  ({ openToday, later } = await openTodayForPickup(started.owner, `e2e Abierto ${RUN}`));
-  const zone = { name: `e2e Centro ${RUN}`, postal_codes: [POSTAL_CODE], min_order: 0, delivery_fee: 250 };
-  deliveryZone = await deliverTo(started.owner, zone);
+  started = await startAheadRun(browser, RUN, 'Borrado', 750, POSTAL_CODE);
 });
 
 test.afterAll(async () => {
-  try {
-    // The erased card gets the run's name back, so that it is forgotten with its order.
-    if (customerId) psql(`update customer_customer set name = '${NAME}' where id = '${customerId}'`);
-    await forgetThePickups(started.owner, NAME, openToday);
-    await stopDelivering(started.owner, deliveryZone);
-  } finally {
-    await endPhoneRun(started);
-  }
+  // The erased card gets the run's name back, so that it is forgotten with its order.
+  if (customerId) psql(`update customer_customer set name = '${NAME}' where id = '${customerId}'`);
+  await endAheadRun(started, [NAME]);
 });
 
 test('ONLINE_ORDER-F17: a delivery order of an erased customer loses its address by itself, and can only be rejected', async ({ browser }) => {
+  const { owner, page, phone, run, later } = started;
   test.skip(!later, 'Less than half an hour of today is left on the business’s clock.');
-  const { owner, page, phone, run } = started;
   const delivery = { name: NAME, phone: '600 333 444', address: ADDRESS, postal_code: POSTAL_CODE, time: later };
   const sent = await sendDelivery(phone, { product_id: run.productId, quantity: 2 }, delivery);
   customerId = psql(`select customer_id from online_order_order where id = '${sent.id}'`);
