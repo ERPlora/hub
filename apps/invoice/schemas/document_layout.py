@@ -85,7 +85,8 @@ def with_an_item(rows: list) -> list:
 class BlockIn(Schema):
     kind: BlockKindCode = Field(
         description="text: a text with a title (the scope, what is not included, the conditions). annex: a text with a "
-        "title that starts on a new page. lines: where the table of lines and the totals go."
+        "title that starts on a new page. lines: where the table of lines and the totals go.",
+        json_schema_extra={"choices_of": "block_kind"},
     )
     title: _text(120) = Field("", description="Its title; none for lines.", json_schema_extra=IN_OWN_WORDS)
     body: _text(10000) = Field(

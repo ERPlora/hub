@@ -174,9 +174,9 @@ def test_converting_carries_the_sections_notes_blocks_attention_and_footer_note_
 
 
 @pytest.mark.usefixtures("issuer")
-def test_converting_carries_only_the_blocks_chosen_and_the_table_always():
+def test_converting_carries_only_the_blocks_sent():
     quote = accepted(lines=ROWS, blocks=[SCOPE, LINES, NOT_INCLUDED, ANNEX])
-    run("invoice.quote.convert", {"number": quote.number, **TAX_DATA, "blocks": [1, 4]})
+    run("invoice.quote.convert", {"number": quote.number, **TAX_DATA, "blocks": [SCOPE, LINES, ANNEX]})
     invoice = run("invoice.invoice.get", {"invoice_id": str(Invoice.objects.get().id)})
     assert blocks(invoice) == [(1, "text", "Scope"), (2, "lines", ""), (3, "annex", "Annex I")]
 
@@ -186,14 +186,3 @@ def test_converting_without_any_block_leaves_only_the_table():
     quote = accepted(lines=ROWS, blocks=[SCOPE, LINES, ANNEX])
     run("invoice.quote.convert", {"number": quote.number, **TAX_DATA, "blocks": []})
     assert Invoice.objects.get().blocks == []
-
-
-@pytest.mark.usefixtures("issuer")
-def test_a_block_the_quote_does_not_have_is_refused_and_nothing_is_issued():
-    quote = accepted(blocks=[SCOPE])
-    with pytest.raises(Conflict) as error:
-        run("invoice.quote.convert", {"number": quote.number, **TAX_DATA, "blocks": [5]})
-    assert error.value.code == "invoice.quote_block_not_found"
-    assert set(error.value.fields) == {"blocks"}
-    assert not Invoice.objects.exists()
-    assert stored(quote).status == "accepted"

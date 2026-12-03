@@ -1509,7 +1509,3 @@ msgstr "Escribe el texto del bloque."
 #: schemas/document_layout.py
 msgid "The lines and totals go in one place only."
 msgstr "Las partidas y los totales van en un solo sitio."
-
-#: services/quote_conversion.py
-msgid "The quote has no block %(position)s. Nothing was issued."
-msgstr "El presupuesto no tiene el bloque %(position)s. No se ha emitido nada."

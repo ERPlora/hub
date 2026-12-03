@@ -93,7 +93,8 @@ test('a quote keeps its sections, notes, blocks and attention, and its invoice c
     expect([read.data.attention, blocks(read.data)]).toEqual(['Technical director', blocks(made.data)]);
 
     expect((await api(ready, A, 'POST', '/invoice/quotes/accept', { number })).status).toBe(200);
-    const converted = await api<Document>(ready, A, 'POST', '/invoice/quotes/convert', { number, ...TAX_DATA, blocks: [1, 4] });
+    const chosen = [BLOCKS[0], BLOCKS[1], BLOCKS[3]];
+    const converted = await api<Document>(ready, A, 'POST', '/invoice/quotes/convert', { number, ...TAX_DATA, blocks: chosen });
     expect(converted.status, JSON.stringify(converted.data)).toBe(200);
     const link = converted.data.invoice as { id: string; number: string };
     issuedIds.add(link.id);

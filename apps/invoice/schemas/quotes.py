@@ -13,7 +13,6 @@ from pydantic import AfterValidator, BeforeValidator, model_validator
 from apps.invoice.models_quote import NAME_MAX_LENGTH, NUMBER_MAX_LENGTH, Quote
 from apps.invoice.schemas.document_layout import (
     BLOCKS,
-    BLOCKS_MAX,
     ATTENTION,
     Blocks,
     AttentionText,
@@ -164,11 +163,10 @@ class QuoteConvertIn(QuoteRefIn, ManualTermsIn):
     """An accepted quote and what its invoice needs that the quote does not say; the customer, the rows, the attention, the
     notes and the blocks are the quote's unless the customer or the blocks are sent."""
 
-    blocks: list[Annotated[int, Field(ge=1)]] | None = Field(
+    blocks: Blocks | None = Field(
         None,
-        max_length=BLOCKS_MAX,
-        description="Positions of the quote's blocks that go to the invoice; leave it out for all of them, and an empty "
-        "list for none. The lines and totals always go.",
+        description="The blocks the invoice carries, as the quote has them: leave it out for all of the quote's, send "
+        "them without the ones that do not go, and an empty list for none.",
     )
 
     customer_id: UUID | Literal[""] | None = Field(
