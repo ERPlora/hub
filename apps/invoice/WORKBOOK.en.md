@@ -332,7 +332,7 @@ the series the window picks by itself on opening and the rate that comes from th
 rectifying invoice already issued: Back closes its result (BASE-F05).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:a3a130796f4a -->
+<!-- from WORKBOOK.md sha256:9efdcb84731a -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -370,9 +370,9 @@ rectifying invoice already issued: Back closes its result (BASE-F05).
 | INVOICE-F33 | Download a quote in PDF | done |
 | INVOICE-F34 | Send a quote by email | done |
 | INVOICE-F35 | Convert an accepted quote into an invoice | done |
-| INVOICE-F36 | Write a quote on its sheet | not done — section and note rows, free blocks, "For the attention of" and the sheet that replaces the window and the quote page are missing |
+| INVOICE-F36 | Write a quote on its sheet | not done — sections, notes, blocks and "For the attention of" in the PDF and on the quote page, and the sheet that replaces the window and the quote page are missing; the assistant and the API already keep them |
 | INVOICE-F37 | Move a quote from draft to pending | not done — the "Draft" status and "Mark as sent" are missing |
-| INVOICE-F38 | Issue a manual invoice on its sheet | not done — section and note rows, free blocks on the invoice and the sheet that replaces the window are missing |
+| INVOICE-F38 | Issue a manual invoice on its sheet | not done — sections, notes, blocks and "For the attention of" on the invoice page, its paper, its PDF and its public page, and the sheet that replaces the window are missing; the assistant and the API already keep them |
 | INVOICE-F39 | Save and choose the template of quotes and invoices | not done — the business template, its window, its picker and its logo and colour on the sheet and on the A4 are missing |
 | INVOICE-F40 | Ask the assistant for items and blocks for the open sheet | not done — the tools the sheet offers to the assistant and what it proposes highlighted on it are missing |
 | INVOICE-F41 | Bring a quote in PDF, Word or Excel onto the sheet with the assistant | not done — proposing the whole document on the sheet is missing |
@@ -1356,8 +1356,8 @@ the button. Nothing is issued, no number is spent and the quote stays "Accepted"
 Involved: INVOICE-F03, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38
 
 ### INVOICE-F36 Write a quote on its sheet
-<!-- from WORKBOOK.md sha256:f3d143b0d1f4 -->
-Status: not done — section and note rows, free blocks, "For the attention of" and the sheet that replaces the window and the quote page are missing
+<!-- from WORKBOOK.md sha256:8516c48270f6 -->
+Status: not done — sections, notes, blocks and "For the attention of" in the PDF and on the quote page, and the sheet that replaces the window and the quote page are missing; the assistant and the API already keep them
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, assistant, API
 Steps:
@@ -1422,8 +1422,8 @@ If it fails: one that is no longer a draft does not change: "This quote is no lo
 Involved: INVOICE-F28, INVOICE-F30, INVOICE-F31, INVOICE-F34, INVOICE-F36
 
 ### INVOICE-F38 Issue a manual invoice on its sheet
-<!-- from WORKBOOK.md sha256:b875140d4ac3 -->
-Status: not done — section and note rows, free blocks on the invoice and the sheet that replaces the window are missing
+<!-- from WORKBOOK.md sha256:973d69b6039a -->
+Status: not done — sections, notes, blocks and "For the attention of" on the invoice page, its paper, its PDF and its public page, and the sheet that replaces the window are missing; the assistant and the API already keep them
 Actor: employee, manager, administrator, assistant
 Screen: Invoices, assistant, API
 Steps:

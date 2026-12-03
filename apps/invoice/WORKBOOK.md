@@ -353,9 +353,9 @@ territorio no cuentan como cambio, ni una rectificativa ya emitida: atrás cierr
 | INVOICE-F33 | Descargar en PDF un presupuesto | hecho |
 | INVOICE-F34 | Enviar un presupuesto por correo | hecho |
 | INVOICE-F35 | Convertir un presupuesto aceptado en factura | hecho |
-| INVOICE-F36 | Escribir un presupuesto sobre su hoja | no hecho — faltan las filas de sección y de nota, los bloques libres, «A la atención de» y la hoja que sustituye a la ventana y a la ficha |
+| INVOICE-F36 | Escribir un presupuesto sobre su hoja | no hecho — faltan las secciones, las notas, los bloques y «A la atención de» en el PDF y en la ficha, y la hoja que sustituye a la ventana y a la ficha; por el asistente y la API ya se guardan |
 | INVOICE-F37 | Pasar un presupuesto de borrador a pendiente | no hecho — faltan el estado «Borrador» y «Marcar como enviado» |
-| INVOICE-F38 | Emitir una factura a mano sobre su hoja | no hecho — faltan las filas de sección y de nota, los bloques libres en la factura y la hoja que sustituye a la ventana |
+| INVOICE-F38 | Emitir una factura a mano sobre su hoja | no hecho — faltan las secciones, las notas, los bloques y «A la atención de» en la ficha, el papel, el PDF y la página pública de la factura, y la hoja que sustituye a la ventana; por el asistente y la API ya se guardan |
 | INVOICE-F39 | Guardar y elegir el modelo de los presupuestos y las facturas | no hecho — faltan el modelo del negocio, su ventana, su selector y su logo y su color en la hoja y en el A4 |
 | INVOICE-F40 | Pedir al asistente partidas y bloques para la hoja abierta | no hecho — faltan las herramientas que la hoja ofrece al asistente y lo propuesto resaltado en ella |
 | INVOICE-F41 | Pasar a la hoja un presupuesto en PDF, Word o Excel con el asistente | no hecho — falta proponer en la hoja el documento entero |
@@ -1293,7 +1293,7 @@ facturas no ve el botón. No se emite nada, no se gasta número y el presupuesto
 Implicados: INVOICE-F03, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38
 
 ### INVOICE-F36 Escribir un presupuesto sobre su hoja
-Estado: no hecho — faltan las filas de sección y de nota, los bloques libres, «A la atención de» y la hoja que sustituye a la ventana y a la ficha
+Estado: no hecho — faltan las secciones, las notas, los bloques y «A la atención de» en el PDF y en la ficha, y la hoja que sustituye a la ventana y a la ficha; por el asistente y la API ya se guardan
 Actor: empleado, responsable, administrador, asistente
 Pantalla: Presupuestos, asistente, API
 Pasos:
@@ -1358,7 +1358,7 @@ Si falla: uno que ya no está en borrador no cambia: «Este presupuesto ya no es
 Implicados: INVOICE-F28, INVOICE-F30, INVOICE-F31, INVOICE-F34, INVOICE-F36
 
 ### INVOICE-F38 Emitir una factura a mano sobre su hoja
-Estado: no hecho — faltan las filas de sección y de nota, los bloques libres en la factura y la hoja que sustituye a la ventana
+Estado: no hecho — faltan las secciones, las notas, los bloques y «A la atención de» en la ficha, el papel, el PDF y la página pública de la factura, y la hoja que sustituye a la ventana; por el asistente y la API ya se guardan
 Actor: empleado, responsable, administrador, asistente
 Pantalla: Facturas, asistente, API
 Pasos:

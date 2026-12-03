@@ -42,6 +42,11 @@ Sirve igual al restaurante y a la peluquería.
   entrada, prefijo y formato configurables, `UPDATE … RETURNING`) aparte de las series de factura; pendiente, aceptado,
   rechazado o facturado, y caducado cuando pasa su validez sin respuesta. Su lista y su ficha, desde la que se descarga
   en PDF, se envía por correo y, aceptado, se convierte en factura (que se abre al emitirla). No entra en VeriFactu.
+- **Secciones, notas, bloques y «A la atención de»** (F36, F38): las filas de un presupuesto y de una factura a mano son
+  partidas, secciones (un título que cierra con el subtotal de sus partidas) o notas; los bloques libres (textos con
+  título y anexos) van alrededor de la tabla, y `attention` dice a la atención de quién va. Ninguna de esas cosas es
+  fiscal: el desglose, la descripción de la operación, la rectificativa y la sustitución leen solo las partidas. Hoy
+  se guardan y se leen por el asistente y la API; el PDF y las fichas aún no los enseñan.
 
 ## Ficha
 
@@ -56,7 +61,7 @@ Sirve igual al restaurante y a la peluquería.
 | Inicio | los pasos «Los datos de tu negocio» (`invoice.issuer.get`, `required=True`) y «Tu numeración de facturas» (`invoice.numbering.status`, recomendado) |
 | Operaciones | 26 consultas (`queries/`) y 27 acciones (`services/`), todas con `ai=`; 42 con ruta en `/api/invoice/…` (`invoice.issuer.sync`, las cuatro del hub de plataforma y las cuatro de la entrega de los correos no tienen ruta: solo el sistema; las dos de la página pública del tique, `invoice.public.ticket` e `invoice.public.substitute`, tampoco: se llaman por la puerta pública de `base`, sin sesión) |
 | Eventos | 18, `invoice.invoice.{issued,rectified,paid}`, `invoice.series.{created,updated}`, `invoice.issuer.updated`, `invoice.email.{requested,sent,failed}`, `invoice.quote.{created,updated,accepted,rejected,invoiced}`, `invoice.quote_email.{requested,sent,failed}` e `invoice.quote_numbering.updated` (`events.py`); reacciona a `sale.sale.completed`, `sale.sale.refunded` y `sale.sale.voided` |
-| Migraciones | `0001_initial` … `0013_quote_links` |
+| Migraciones | `0001_initial` … `0014_document_layout` |
 | Admin | Django admin en `hubs.erplora.com`: series y emisor editables; facturas y líneas en solo lectura, sin alta ni borrado (solo las notas) |
 
 Las decisiones de diseño (el número se gasta al cobrar, el libro de números es la propia factura, la factura de
