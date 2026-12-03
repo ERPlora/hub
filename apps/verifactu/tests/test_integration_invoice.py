@@ -164,7 +164,7 @@ def test_a_partial_refund_registers_its_rectification_by_differences(shelf):
     from apps.sale.models.sales import Sale
 
     payment = Sale.objects.get(pk=sale.id).payments.get()
-    run(
+    refund = run(
         "sale.sale.refund",
         {
             "sale_id": str(sale.id),
@@ -172,7 +172,7 @@ def test_a_partial_refund_registers_its_rectification_by_differences(shelf):
             "allocations": [{"payment_id": str(payment.id), "amount": 1000}],
         },
     )
-    rect = Invoice.objects.get(source_sale_id=sale.id, source_type="refund")
+    rect = Invoice.objects.get(source_refund_id=refund.refund_id, source_sale_id=sale.id)
     record = record_of(rect.id)
     assert (record.invoice_type, record.total_amount, record.description) == (
         "R5",
