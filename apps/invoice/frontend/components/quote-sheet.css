@@ -2,8 +2,9 @@
    prints. Its parts size themselves by the paper's width (container `sheet`), not the screen's: on a tablet with the
    side menu the paper is narrower than the screen. */
 
-.quote-sheet-page ion-content {
-  --background: var(--ep-step-150, #e6e8ec);
+/* The desk under the paper, in the shell's rounded content card. */
+ion-router-outlet#main > .ion-page.quote-sheet-page > ion-content {
+  --background: var(--ep-step-100, #eceef1);
 }
 .quote-sheet {
   display: grid;
@@ -49,8 +50,10 @@
   min-height: 70vh;
 }
 @media (max-width: 767px) {
+  /* On a phone the paper takes the whole width, out to the edges of the content card. */
   .quote-sheet {
-    padding: 0 0 24px;
+    margin: -16px -16px 0;
+    padding: 12px 0 24px;
   }
   .quote-paper {
     --sheet-pad: 16px;
@@ -166,11 +169,8 @@
   text-align: right;
   white-space: nowrap;
 }
-.sheet-row__amount {
+.sheet-lines--edit .sheet-row--item .sheet-row__amount {
   padding-top: 8px;
-}
-.sheet-row--head .sheet-row__amount {
-  padding-top: 0;
 }
 .sheet-row__error {
   grid-column: 1 / -1;

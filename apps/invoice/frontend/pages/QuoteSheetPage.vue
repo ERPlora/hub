@@ -141,6 +141,7 @@ function onConverted(converted: QuoteOut): void {
       />
       <ion-button
         v-if="convertible && !phone"
+        fill="solid"
         class="quote-sheet__primary"
         data-testid="quote-sheet-convert"
         @click="converting = true"
@@ -149,6 +150,7 @@ function onConverted(converted: QuoteOut): void {
       </ion-button>
       <ion-button
         v-if="editable && ready && !phone"
+        fill="solid"
         class="quote-sheet__primary"
         :disabled="actions.busy.value"
         data-testid="quote-sheet-save"
@@ -200,6 +202,18 @@ function onConverted(converted: QuoteOut): void {
           data-testid="quote-sheet-answered"
         >
           {{ $t('invoice.sheet.answered.locked') }}
+          <template
+            v-if="quote?.invoice"
+            #actions
+          >
+            <ion-button
+              fill="outline"
+              :router-link="`/invoice/invoices/${quote.invoice.id}`"
+              data-testid="quote-sheet-invoice-link"
+            >
+              {{ quote.invoice.number }}
+            </ion-button>
+          </template>
         </InlineFeedback>
         <InlineFeedback
           v-if="emails?.unsent.value"

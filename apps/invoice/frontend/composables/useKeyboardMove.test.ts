@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { nextTick } from 'vue';
 
 import { useKeyboardMove } from './useKeyboardMove';
 
@@ -61,13 +62,25 @@ describe('useKeyboardMove', () => {
     expect(s.list()).toEqual(['a', 'b', 'c', 'd']);
   });
 
-  it('drops where it stands when the handle loses the focus', () => {
+  it('drops where it stands when the handle loses the focus', async () => {
     const s = setup();
     s.press('a', ' ');
     s.press('a', 'ArrowDown');
-    s.move.drop();
+    await nextTick();
+    s.move.release();
     expect(s.move.lifted.value).toBeNull();
     expect(s.list()).toEqual(['b', 'a', 'c', 'd']);
+  });
+
+  it('keeps it lifted while its row moves, which takes the focus away for a moment', async () => {
+    const s = setup();
+    s.press('b', ' ');
+    s.press('b', 'ArrowDown');
+    s.move.release();
+    expect(s.move.lifted.value).toBe('b');
+    await nextTick();
+    s.move.release();
+    expect(s.move.lifted.value).toBeNull();
   });
 
   it('lifting another one drops the first where it stands', () => {

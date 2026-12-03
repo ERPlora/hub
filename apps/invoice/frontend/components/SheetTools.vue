@@ -4,7 +4,7 @@
 // up or down, duplicate it and remove it. Neither says a word of its own: each is named after what it moves.
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonReorder } from '@ionic/vue';
-import { computed, shallowRef } from 'vue';
+import { computed, nextTick, shallowRef, watch } from 'vue';
 
 import { useT } from '../composables/useT';
 import SheetMenu, { type SheetMenuOption } from './SheetMenu.vue';
@@ -20,8 +20,10 @@ const props = withDefaults(
     lifted?: boolean;
     /** It stays where it is (the footnote): no handle, and «⋮» only removes it. */
     fixed?: boolean;
+    /** Its place: once a lifted one has moved, its handle takes the focus back, which the move took away. */
+    place?: number;
   }>(),
-  { first: false, last: false, lifted: false, fixed: false },
+  { first: false, last: false, lifted: false, fixed: false, place: 0 },
 );
 
 const emit = defineEmits<{
@@ -47,6 +49,14 @@ const options = computed<SheetMenuOption[]>(() => {
   ];
 });
 
+const handle = shallowRef<{ $el: HTMLElement }>();
+watch(
+  () => props.place,
+  () => {
+    if (props.lifted) void nextTick(() => handle.value?.$el.focus());
+  },
+);
+
 function present(event: Event): void {
   anchor.value = event;
   open.value = true;
@@ -57,6 +67,7 @@ function present(event: Event): void {
   <div class="sheet-tools">
     <ion-reorder
       v-if="!fixed"
+      ref="handle"
       class="sheet-tools__handle"
       tabindex="0"
       role="button"

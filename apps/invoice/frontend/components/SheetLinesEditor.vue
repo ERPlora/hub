@@ -95,10 +95,11 @@ const ADDS = [
           :first="child.index === 0"
           :last="child.index === last"
           :lifted="keyboard.lifted.value === child.line.uid"
+          :place="child.index"
           @update:line="replace"
           @act="rows.act(child.line.uid, $event)"
           @keydown="keyboard.onKeydown(child.line.uid, $event)"
-          @blur="keyboard.drop()"
+          @blur="keyboard.release()"
         />
       </template>
     </ion-reorder-group>

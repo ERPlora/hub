@@ -22,6 +22,7 @@ async function setup(line: DraftLine, extra: Record<string, unknown> = {}) {
       first: false,
       last: false,
       lifted: false,
+      place: 0,
       ...extra,
     }),
   );

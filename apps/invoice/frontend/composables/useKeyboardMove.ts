@@ -1,7 +1,8 @@
 // Moving a block or a row without a mouse, as Atlassian's and dnd-kit's accessible drag do: Space (or Enter) on its
 // handle lifts it, the arrows move it one place, Space drops it and Escape puts it back where it was; leaving the
-// handle drops it where it stands. Each step is said in `announcement`, for a polite live region.
-import { shallowRef } from 'vue';
+// handle drops it where it stands (`release`), but not the moment its own move takes the focus away, until the handle
+// has it back. Each step is said in `announcement`, for a polite live region.
+import { nextTick, shallowRef } from 'vue';
 
 export interface KeyboardMoveOptions<K> {
   position: (item: K) => number;
@@ -19,6 +20,13 @@ export function useKeyboardMove<K>(options: KeyboardMoveOptions<K>) {
   const lifted = shallowRef<K | null>(null);
   const announcement = shallowRef('');
   let origin = -1;
+  /** Its row is moving: the handle loses the focus for a moment and gets it back once the row is painted. */
+  let moving = false;
+
+  function settle(): void {
+    moving = true;
+    void nextTick(() => (moving = false));
+  }
 
   const where = (item: K) => ({ position: options.position(item) + 1, count: options.size() });
 
@@ -38,6 +46,7 @@ export function useKeyboardMove<K>(options: KeyboardMoveOptions<K>) {
 
   function cancel(item: K): void {
     options.moveTo(item, origin);
+    settle();
     lifted.value = null;
     announcement.value = options.say('invoice.sheet.move.cancelled', { name: options.name(item), position: origin + 1 });
   }
@@ -45,6 +54,7 @@ export function useKeyboardMove<K>(options: KeyboardMoveOptions<K>) {
   function step(item: K, delta: number): void {
     const to = Math.min(Math.max(options.position(item) + delta, 0), options.size() - 1);
     options.moveTo(item, to);
+    settle();
     announcement.value = options.say('invoice.sheet.move.moved', where(item));
   }
 
@@ -64,5 +74,10 @@ export function useKeyboardMove<K>(options: KeyboardMoveOptions<K>) {
     event.preventDefault();
   }
 
-  return { lifted, announcement, onKeydown, drop };
+  /** The handle lost the focus. */
+  function release(): void {
+    if (!moving) drop();
+  }
+
+  return { lifted, announcement, onKeydown, drop, release };
 }

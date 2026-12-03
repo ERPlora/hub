@@ -1,5 +1,5 @@
-// Quotes through the API of a running hub (apps/invoice/WORKBOOK.md): INVOICE-F28, the owner makes a quote that takes its
-// PRE number and no invoice number; INVOICE-F29, they change it while it is pending; INVOICE-F30, they mark it accepted
+// Quotes through the API of a running hub (apps/invoice/WORKBOOK.md): INVOICE-F28, the owner makes a quote that is born a
+// draft with its PRE number and no invoice number; INVOICE-F29, they change it while it is a draft; INVOICE-F30, they mark it accepted
 // and a late change is refused; INVOICE-F31, it is listed and read by its number. FLOW-F11: an automation that starts
 // when a quote is accepted names the data it brings in the screen's language. What the run makes is deleted.
 import { expect, test } from '@playwright/test';
@@ -44,7 +44,7 @@ test('INVOICE-F28–F31: a quote is made with its own number, changed while pend
   const made = await api<Quote>(context, A, 'POST', '/invoice/quotes', { customer_name: CUSTOMER, lines: [WORK] });
   expect(made.status).toBe(201);
   expect(made.data.number).toMatch(/^PRE-\d{4}-\d{6}$/);
-  expect([made.data.status, made.data.total_amount]).toEqual(['pending', 96800]);
+  expect([made.data.status, made.data.total_amount]).toEqual(['draft', 96800]);
   expect(psql('select count(*) from invoice_invoice').trim(), 'a quote spends no invoice').toBe(invoicesBefore);
 
   const changed = await api<Quote>(context, A, 'POST', '/invoice/quotes/update', { number: made.data.number, valid_until: '2999-12-31' });

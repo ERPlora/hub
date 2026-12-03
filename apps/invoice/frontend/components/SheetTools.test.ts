@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { defineComponent, h } from 'vue';
+import { defineComponent, h, ref, watch } from 'vue';
 
 import { click, flush, mountInvoice } from '../__tests__/mount-invoice';
 import SheetTools from './SheetTools.vue';
@@ -8,6 +8,9 @@ const Overlay = defineComponent({
   name: 'IonPopover',
   props: { isOpen: Boolean, event: { type: null, default: undefined } },
   emits: ['didDismiss'],
+  setup(props, { emit }) {
+    watch(() => props.isOpen, (now) => !now && emit('didDismiss'));
+  },
   template: '<div v-if="isOpen"><slot /></div>',
 });
 
@@ -57,6 +60,17 @@ describe('SheetTools', () => {
     await click(s.find('block-3-more').element);
     await flush();
     expect(['up', 'down', 'duplicate', 'remove'].map((id) => s.find(`block-3-menu-${id}`).exists())).toEqual([false, false, false, true]);
+  });
+
+  it('takes the focus back on its handle once a lifted one has moved', async () => {
+    const place = ref(2);
+    const Host = defineComponent(() => () => h(SheetTools, { name: 'Note', testid: 'row-4', lifted: true, place: place.value }));
+    const m = await mountInvoice(Host, { stubs: { IonPopover: Overlay }, attachTo: document.body } as never);
+    (document.activeElement as HTMLElement | null)?.blur();
+    place.value = 1;
+    await flush();
+    expect(document.activeElement?.getAttribute('data-testid')).toBe('row-4-handle');
+    m.wrapper.unmount();
   });
 
   it('hands the handle’s keys on, and says whether it is lifted', async () => {

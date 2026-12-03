@@ -21,6 +21,8 @@ const props = defineProps<{
   first: boolean;
   last: boolean;
   lifted: boolean;
+  /** Its place in the table: a lifted row's handle takes the focus back after each move. */
+  place: number;
 }>();
 
 const emit = defineEmits<{
@@ -57,6 +59,7 @@ function set(field: 'description' | 'quantity' | 'price' | 'taxRate', event: Eve
       :first="first"
       :last="last"
       :lifted="lifted"
+      :place="place"
       @act="emit('act', $event)"
       @keydown="emit('keydown', $event)"
       @blur="emit('blur')"

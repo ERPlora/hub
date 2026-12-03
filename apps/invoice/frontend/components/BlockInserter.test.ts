@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { defineComponent, h } from 'vue';
+import { defineComponent, h, watch } from 'vue';
 
 import { click, flush, mountInvoice } from '../__tests__/mount-invoice';
 import BlockInserter from './BlockInserter.vue';
@@ -8,6 +8,9 @@ const Overlay = defineComponent({
   name: 'IonPopover',
   props: { isOpen: Boolean, event: { type: null, default: undefined } },
   emits: ['didDismiss'],
+  setup(props, { emit }) {
+    watch(() => props.isOpen, (now) => !now && emit('didDismiss'));
+  },
   template: '<div v-if="isOpen"><slot /></div>',
 });
 

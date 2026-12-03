@@ -115,13 +115,12 @@ const choosing = shallowRef(false);
   font-size: 14px;
 }
 .sheet-party__pick {
-  display: flex;
-  align-items: center;
+  display: grid;
   gap: 6px;
+  justify-items: start;
 }
 .sheet-party__name {
-  flex: 1;
-  min-width: 0;
+  width: 100%;
   font-weight: 650;
 }
 .sheet-party__details {

@@ -14,8 +14,10 @@ withDefaults(
     /** It stays where it is: «⋮» only removes it. */
     fixed?: boolean;
     readonly?: boolean;
+    /** Its place among the blocks: a lifted block's handle takes the focus back after each move. */
+    place?: number;
   }>(),
-  { first: false, last: false, lifted: false, fixed: false, readonly: false },
+  { first: false, last: false, lifted: false, fixed: false, readonly: false, place: 0 },
 );
 
 const emit = defineEmits<{
@@ -40,6 +42,7 @@ const emit = defineEmits<{
       :last="last"
       :lifted="lifted"
       :fixed="fixed"
+      :place="place"
       @act="emit('act', $event)"
       @keydown="emit('keydown', $event)"
       @blur="emit('blur')"

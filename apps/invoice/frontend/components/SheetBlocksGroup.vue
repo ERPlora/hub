@@ -83,10 +83,11 @@ const update = (block: FreeSheetBlock) => props.sheet.update(block);
         :first="child.index === 0"
         :last="child.index === sheet.count.value - 1"
         :lifted="sheet.keyboard.lifted.value === child.block.uid"
+        :place="child.index"
         :readonly="readonly"
         @act="sheet.act(child.block.uid, $event)"
         @keydown="sheet.keyboard.onKeydown(child.block.uid, $event)"
-        @blur="sheet.keyboard.drop()"
+        @blur="sheet.keyboard.release()"
       >
         <SheetTextBlock
           :block="child.block"

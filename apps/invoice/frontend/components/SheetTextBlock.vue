@@ -153,6 +153,12 @@ watch(
   resize: none;
   overflow: hidden;
 }
+.sheet-text__title.sheet-text__field {
+  color: var(--sheet-accent);
+}
+.sheet-text--annex .sheet-text__title.sheet-text__field {
+  color: var(--sheet-ink);
+}
 .sheet-text__field:hover {
   border-color: #c9d2dc;
 }

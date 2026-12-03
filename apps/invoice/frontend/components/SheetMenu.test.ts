@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { defineComponent, h, ref } from 'vue';
+import { defineComponent, h, ref, watch } from 'vue';
 
 import { click, flush, mountInvoice } from '../__tests__/mount-invoice';
 import SheetMenu, { type SheetMenuOption } from './SheetMenu.vue';
@@ -15,6 +15,9 @@ const Overlay = (name: string) =>
     name,
     props: { isOpen: Boolean, event: { type: null, default: undefined } },
     emits: ['didDismiss'],
+    setup(props, { emit }) {
+      watch(() => props.isOpen, (now) => !now && emit('didDismiss'));
+    },
     template: `<div v-if="isOpen" data-stub="${name}"><slot /></div>`,
   });
 

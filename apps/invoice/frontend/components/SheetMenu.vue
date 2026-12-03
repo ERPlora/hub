@@ -10,7 +10,9 @@ export interface SheetMenuOption {
 
 <script setup lang="ts">
 // The menu of the sheet's «⋮» and «+»: beside what opened it on a wide screen, and coming up from the bottom on a
-// phone, with its title and Cancel. Each option says what it does with its icon and its words; picking one closes it.
+// phone, with its title and Cancel. Each option says what it does with its icon and its words; picking one closes it,
+// and what was picked is said once the menu is gone: moving its row while it closes would leave its focus trap behind,
+// holding the keyboard on an invisible «Remove».
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonItem, IonLabel, IonList, IonModal, IonPopover } from '@ionic/vue';
 
@@ -29,9 +31,18 @@ const open = defineModel<boolean>('open', { required: true });
 const emit = defineEmits<{ pick: [id: string] }>();
 const phone = usePhone();
 
+let picked: string | null = null;
+
 function pick(id: string): void {
+  picked = id;
   open.value = false;
-  emit('pick', id);
+}
+
+function dismissed(): void {
+  open.value = false;
+  const id = picked;
+  picked = null;
+  if (id) emit('pick', id);
 }
 </script>
 
@@ -46,7 +57,7 @@ function pick(id: string): void {
     :initial-breakpoint="phone ? 1 : undefined"
     :handle="phone ? true : undefined"
     alignment="end"
-    @did-dismiss="open = false"
+    @did-dismiss="dismissed"
   >
     <p
       v-if="phone"
