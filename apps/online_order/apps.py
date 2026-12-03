@@ -16,6 +16,8 @@ class OnlineOrderConfig(LiveAppConfig):
         "Order": "history",
         "OrderLine": "history",
         "Settings": "settings",
+        "DeliveryZone": "settings",
+        "DeliveryPostalCode": "settings",
     }
     kind = "app"
     verbose_name = _("Online orders")

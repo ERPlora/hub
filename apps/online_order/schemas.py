@@ -5,12 +5,13 @@ repeats, its zone), so the assistant's card names it as the floor plan does. The
 QR carries, and reads only what a customer may see of the menu: never a cost, a stock, a tax or what the kitchen reads."""
 
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 from uuid import UUID
 
 from ninja import Field, Schema
-from pydantic import ConfigDict, model_validator
+from pydantic import AfterValidator, BeforeValidator, ConfigDict, StringConstraints, model_validator
 
+from apps.online_order.models_delivery import POSTAL_CODE_LENGTH
 from base.allergens import AllergensOut
 from base.sensitive import CUSTOMER_CONTACT
 from base.schemas.assistant import names
@@ -340,12 +341,18 @@ class SettingsIn(Schema):
         description="Customers may order ahead for pickup from the business's pickup address; off, that address says "
         "the business is not taking pickup orders now.",
     )
+    delivery_orders: bool | None = Field(
+        None,
+        description="Customers may order ahead for delivery to the postal codes of the delivery zones; off, nobody "
+        "can order delivery.",
+    )
 
 
 class SettingsOut(Schema):
     auto_accept: bool = Field(description="Orders go in on their own, the first one of a table without a check too.")
     only_when_open: bool = Field(description="Tables send orders only within the business's opening hours.")
     pickup_orders: bool = Field(description="Customers may order ahead for pickup from the pickup address.")
+    delivery_orders: bool = Field(description="Customers may order ahead for delivery to the delivery zones.")
     pickup_url: str = Field(
         description="The pickup address, the business's one for ordering ahead for pickup: it has no table's code and "
         "never changes."
@@ -354,3 +361,80 @@ class SettingsOut(Schema):
         description="Whether the business's usual week in Schedules is its own; false while it is the default one "
         "nobody confirmed (Monday to Friday, 9:00 to 18:00)."
     )
+
+
+#: The most a zone's minimum or fee holds: the largest whole number its column keeps.
+MAX_AMOUNT = 2_147_483_647
+#: The most postal codes one zone is written with at once.
+MAX_POSTAL_CODES = 1000
+
+
+def _without_spaces(value):
+    """A postal code as kept: without its spaces and in capitals, so «sw1a 1aa» and «SW1A1AA» are the same one."""
+    return "".join(value.split()).upper() if isinstance(value, str) else value
+
+
+PostalCode = Annotated[
+    str, BeforeValidator(_without_spaces), StringConstraints(min_length=1, max_length=POSTAL_CODE_LENGTH)
+]
+#: A zone's postal codes, once each and in order.
+PostalCodes = Annotated[
+    list[PostalCode], Field(min_length=1, max_length=MAX_POSTAL_CODES), AfterValidator(lambda codes: sorted(set(codes)))
+]
+ZoneName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+Amount = Annotated[int, Field(ge=0, le=MAX_AMOUNT, json_schema_extra=MONEY)]
+POSTAL_CODES = "The postal codes it delivers to, as the customer writes them; each one in one zone at most."
+MINIMUM = "What the dishes must add up to, without the delivery fee; 0, no minimum."
+FEE = "What delivering costs; 0, free."
+
+
+class DeliveryZoneListIn(Schema):
+    model_config = ConfigDict(extra="forbid")
+
+    limit: int = Field(50, ge=1, le=100, description="How many zones to return (1 to 100).")
+    offset: int = Field(0, ge=0, description="How many zones to skip, to read the next pages.")
+
+
+class DeliveryZoneIn(Schema):
+    model_config = ConfigDict(extra="forbid")
+
+    name: ZoneName = Field(description="The zone's name, e.g. Centre.")
+    postal_codes: PostalCodes = Field(description=POSTAL_CODES)
+    minimum_order: Amount = Field(0, description=MINIMUM)
+    delivery_fee: Amount = Field(0, description=FEE)
+
+
+class DeliveryZoneRefIn(Schema):
+    model_config = ConfigDict(extra="forbid")
+
+    id: UUID = Field(description="The delivery zone, by its id (find it with online_order.delivery_zone.list).")
+
+
+class DeliveryZonePatchIn(DeliveryZoneRefIn):
+    name: ZoneName | None = Field(None, description="The new name.")
+    postal_codes: PostalCodes | None = Field(
+        None,
+        description="Every postal code of the zone, which replace the ones it has: to add one, send it with the ones "
+        "it already has.",
+    )
+    minimum_order: Amount | None = Field(None, description=MINIMUM)
+    delivery_fee: Amount | None = Field(None, description=FEE)
+
+
+class DeliveryZoneOut(Schema):
+    id: UUID = Field(description="The delivery zone.")
+    name: str = Field(description="Its name.")
+    postal_codes: list[str] = Field(description="Its postal codes, in order.")
+    minimum_order: int = Field(description=MINIMUM, json_schema_extra=MONEY)
+    delivery_fee: int = Field(description=FEE, json_schema_extra=MONEY)
+
+
+class DeliveryZonePage(Schema):
+    rows: list[DeliveryZoneOut] = Field(description="The zones of this page, by name.")
+    total: int = Field(description="How many zones there are, across every page.")
+    limit: int = Field(description="The page size asked for.")
+    offset: int = Field(description="The zones skipped before this page.")
+
+
+class DeliveryZoneDeletedOut(Schema):
+    id: UUID = Field(description="The delivery zone deleted.")

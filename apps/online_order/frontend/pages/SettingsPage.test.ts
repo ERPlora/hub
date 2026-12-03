@@ -19,6 +19,7 @@ const FACTORY: SettingsOut = {
   auto_accept: false,
   only_when_open: false,
   pickup_orders: false,
+  delivery_orders: false,
   pickup_url: PICKUP_URL,
   hours_confirmed: false,
 };

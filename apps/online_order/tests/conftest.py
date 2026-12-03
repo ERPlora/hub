@@ -99,6 +99,15 @@ def dish(product, quantity: int = 1, **more) -> dict:
     return {"product_id": str(product.id), "quantity": quantity, **more}
 
 
+def make_delivery_zone(name: str, *codes: str, minimum_order: int = 0, delivery_fee: int = 0):
+    """A delivery zone with ``codes`` as its postal codes, made straight on the models."""
+    from apps.online_order.models import DeliveryPostalCode, DeliveryZone
+
+    zone = DeliveryZone.objects.create(name=name, minimum_order=minimum_order, delivery_fee=delivery_fee)
+    DeliveryPostalCode.objects.bulk_create(DeliveryPostalCode(zone=zone, postal_code=code) for code in codes)
+    return zone
+
+
 def regenerate(table, scope=A) -> str:
     return run("online_order.qr_code.regenerate", {"id": str(table.id)}, ctx_for(scope=scope)).code
 

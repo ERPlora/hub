@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: hub-next online_order\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 22:40+0100\n"
+"POT-Creation-Date: 2026-12-03 03:30+0100\n"
 "PO-Revision-Date: 2026-11-25 08:56+0100\n"
 "Last-Translator: ERPlora\n"
 "Language-Team: Spanish\n"
@@ -15,11 +15,11 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? "
 "1 : 2;\n"
 
-#: apps.py:21
+#: apps.py:23
 msgid "Online orders"
 msgstr "Pedidos online"
 
-#: apps.py:26
+#: apps.py:28
 msgid ""
 "Let customers order from their table by scanning its QR, straight to the "
 "check and the kitchen."
@@ -27,7 +27,7 @@ msgstr ""
 "Deja que tus clientes pidan desde la mesa escaneando su QR, directo a la "
 "cuenta y a cocina."
 
-#: apps.py:28
+#: apps.py:30
 msgid ""
 "Online orders gives each table its own QR. The customer scans it with their "
 "phone, sees the menu and orders without an account or an app, and the order "
@@ -41,47 +41,47 @@ msgstr ""
 "que un empleado lo acepte. El cobro sigue en el TPV. Si un QR tiene que "
 "dejar de valer, regéneralo e imprime el nuevo."
 
-#: apps.py:43
+#: apps.py:45
 msgid "See the tables' QR codes"
 msgstr "Ver los QR de las mesas"
 
-#: apps.py:44
+#: apps.py:46
 msgid "Regenerate the tables' QR codes"
 msgstr "Regenerar los QR de las mesas"
 
-#: apps.py:45
+#: apps.py:47
 msgid "See the tables' orders"
 msgstr "Ver los pedidos de las mesas"
 
-#: apps.py:46
+#: apps.py:48
 msgid "Accept or reject the tables' orders"
 msgstr "Aceptar o rechazar los pedidos de las mesas"
 
-#: apps.py:47
+#: apps.py:49
 msgid "Change the online orders settings"
 msgstr "Cambiar los ajustes de Pedidos online"
 
-#: apps.py:48
+#: apps.py:50
 msgid "Open a table's ordering page"
 msgstr "Abrir la página de pedidos de una mesa"
 
-#: apps.py:68
+#: apps.py:70
 msgid "QR codes"
 msgstr "Códigos QR"
 
-#: apps.py:70
+#: apps.py:72
 msgid "Orders"
 msgstr "Pedidos"
 
-#: apps.py:72
+#: apps.py:74
 msgid "Settings"
 msgstr "Ajustes"
 
-#: apps.py:82
+#: apps.py:84
 msgid "Orders to accept"
 msgstr "Pedidos por aceptar"
 
-#: apps.py:87
+#: apps.py:89
 #, python-format
 msgid "%(count)d order to accept"
 msgid_plural "%(count)d orders to accept"
@@ -89,7 +89,7 @@ msgstr[0] "%(count)d pedido por aceptar"
 msgstr[1] "%(count)d pedidos por aceptar"
 msgstr[2] "%(count)d pedidos por aceptar"
 
-#: apps.py:89
+#: apps.py:91
 msgid ""
 "An order from a table without an open check, or for pickup, is waiting: "
 "accept it or reject it."
@@ -106,157 +106,189 @@ msgstr[2] ""
 "Esperan pedidos de mesas sin cuenta abierta, o para recoger: acéptalos o "
 "recházalos."
 
-#: apps.py:93
+#: apps.py:95
 msgid "See the orders"
 msgstr "Ver los pedidos"
 
-#: models.py:11 models.py:44
+#: models.py:14 models.py:47
 msgid "table"
 msgstr "mesa"
 
-#: models.py:13
+#: models.py:16
 msgid "code"
 msgstr "código"
 
-#: models.py:14
+#: models.py:17
 msgid "generated at"
 msgstr "generado el"
 
-#: models.py:17
+#: models.py:20
 msgid "table code"
 msgstr "código de mesa"
 
-#: models.py:18
+#: models.py:21
 msgid "table codes"
 msgstr "códigos de mesa"
 
-#: models.py:31
+#: models.py:34
 msgid "Pending"
 msgstr "Pendiente"
 
-#: models.py:32
+#: models.py:35
 msgid "Accepted"
 msgstr "Aceptado"
 
-#: models.py:33
+#: models.py:36
 msgid "Rejected"
 msgstr "Rechazado"
 
-#: models.py:37
+#: models.py:40
 msgid "At the table"
 msgstr "En la mesa"
 
-#: models.py:38
+#: models.py:41
 msgid "For pickup"
 msgstr "Para recoger"
 
-#: models.py:41
+#: models.py:44
 msgid "for"
 msgstr "para"
 
-#: models.py:46
+#: models.py:49
 msgid "customer"
 msgstr "cliente"
 
-#: models.py:47
+#: models.py:50
 msgid "pickup at"
 msgstr "hora de recogida"
 
-#: models.py:48
+#: models.py:51
 msgid "status"
 msgstr "estado"
 
-#: models.py:50
+#: models.py:53
 msgid "total"
 msgstr "total"
 
-#: models.py:51
+#: models.py:54
 msgid "sent at"
 msgstr "enviado el"
 
-#: models.py:53
+#: models.py:56
 msgid "decided by"
 msgstr "decidido por"
 
-#: models.py:54
+#: models.py:57
 msgid "decided at"
 msgstr "decidido el"
 
-#: models.py:57 models.py:72
+#: models.py:60 models.py:75
 msgid "online order"
 msgstr "pedido online"
 
-#: models.py:58
+#: models.py:61
 msgid "online orders"
 msgstr "pedidos online"
 
-#: models.py:73
+#: models.py:76
 msgid "position"
 msgstr "posición"
 
-#: models.py:75
+#: models.py:78
 msgid "dish"
 msgstr "plato"
 
-#: models.py:76
+#: models.py:79
 msgid "set menu"
 msgstr "menú"
 
-#: models.py:77
+#: models.py:80 models_delivery.py:13
 msgid "name"
 msgstr "nombre"
 
-#: models.py:78
+#: models.py:81
 msgid "quantity"
 msgstr "cantidad"
 
-#: models.py:79
+#: models.py:82
 msgid "unit price"
 msgstr "precio unitario"
 
-#: models.py:80
+#: models.py:83
 msgid "notes"
 msgstr "notas"
 
-#: models.py:82
+#: models.py:85
 msgid "choices"
 msgstr "elecciones"
 
-#: models.py:85
+#: models.py:88
 msgid "online order line"
 msgstr "línea de pedido online"
 
-#: models.py:86
+#: models.py:89
 msgid "online order lines"
 msgstr "líneas de pedido online"
 
-#: models.py:100
+#: models.py:103
 msgid "single row"
 msgstr "fila única"
 
-#: models.py:101
+#: models.py:104
 msgid "accept orders automatically"
 msgstr "aceptar los pedidos automáticamente"
 
-#: models.py:102
+#: models.py:105
 msgid "order only within opening hours"
 msgstr "pedir solo dentro del horario"
 
-#: models.py:103
+#: models.py:106
 msgid "orders ahead for pickup"
 msgstr "encargos para recoger"
 
-#: models.py:104
+#: models.py:107
+msgid "orders ahead for delivery"
+msgstr "encargos a domicilio"
+
+#: models.py:108
 msgid "updated at"
 msgstr "actualizado el"
 
-#: models.py:105
+#: models.py:109
 msgid "updated by"
 msgstr "actualizado por"
 
-#: models.py:108 models.py:109
+#: models.py:112 models.py:113
 msgid "online order settings"
 msgstr "ajustes de pedidos online"
+
+#: models_delivery.py:15
+msgid "minimum order"
+msgstr "pedido mínimo"
+
+#: models_delivery.py:16
+msgid "delivery fee"
+msgstr "envío"
+
+#: models_delivery.py:19 models_delivery.py:31
+msgid "delivery zone"
+msgstr "zona de reparto"
+
+#: models_delivery.py:20
+msgid "delivery zones"
+msgstr "zonas de reparto"
+
+#: models_delivery.py:34
+msgid "postal code"
+msgstr "código postal"
+
+#: models_delivery.py:37
+msgid "delivery postal code"
+msgstr "código postal de reparto"
+
+#: models_delivery.py:38
+msgid "delivery postal codes"
+msgstr "códigos postales de reparto"
 
 #: pickup.py:28
 msgid "That time has already passed: pick a later one."
@@ -272,31 +304,31 @@ msgstr "A esa hora no se recoge: elige una hora dentro del horario de hoy."
 msgid "Pickup · %(time)s"
 msgstr "Para recoger · %(time)s"
 
-#: queries.py:58
+#: queries/__init__.py:60
 msgid "This QR is no longer active; ask the staff for help."
 msgstr "Este QR ya no está activo; pide ayuda al personal."
 
-#: queries.py:60
+#: queries/__init__.py:62
 msgid "This dish is not on the menu."
 msgstr "Este plato no está en la carta."
 
-#: queries.py:61
+#: queries/__init__.py:63
 msgid "This order does not exist."
 msgstr "Este pedido no existe."
 
-#: queries.py:62
+#: queries/__init__.py:64
 msgid "Deleted table"
 msgstr "Mesa borrada"
 
-#: queries.py:63
+#: queries/__init__.py:65
 msgid "Deleted customer"
 msgstr "Cliente borrado"
 
-#: queries.py:64
+#: queries/__init__.py:66
 msgid "This business is not taking pickup orders right now."
 msgstr "Este negocio no acepta encargos para recoger ahora."
 
-#: services.py:112
+#: services/__init__.py:114
 msgid ""
 "Too many orders in a row. Try again in a few minutes or ask the staff for "
 "help."
@@ -304,15 +336,24 @@ msgstr ""
 "Demasiados pedidos seguidos. Inténtalo dentro de unos minutos o pide ayuda "
 "al personal."
 
-#: services.py:113
+#: services/__init__.py:115
 msgid "This order has already been decided."
 msgstr "Este pedido ya está decidido."
 
-#: services.py:114
+#: services/__init__.py:116
 msgid "Orders are not being taken right now. Ask the staff."
 msgstr "Ahora no se aceptan pedidos. Pregunta al personal."
 
-#: services.py:115
+#: services/__init__.py:117
 msgid ""
 "This is no longer on the menu: take it out of your order and send it again."
 msgstr "Esto ya no está en la carta: quítalo de tu pedido y vuelve a enviarlo."
+
+#: services/delivery_zones.py:22
+#, python-format
+msgid "The postal code %(postal_code)s is already in the zone %(zone)s."
+msgstr "El código postal %(postal_code)s ya está en la zona %(zone)s."
+
+#: services/delivery_zones.py:23
+msgid "This delivery zone does not exist."
+msgstr "Esta zona de reparto no existe."

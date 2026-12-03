@@ -213,12 +213,38 @@ export interface SettingsOut {
   auto_accept: boolean;
   only_when_open: boolean;
   pickup_orders: boolean;
+  delivery_orders: boolean;
   /** `/p/<slug>/order` on the business's public address: no table's code, and it never changes. */
   pickup_url: string;
   hours_confirmed: boolean;
 }
 
-export type SettingsIn = Partial<Pick<SettingsOut, 'auto_accept' | 'only_when_open' | 'pickup_orders'>>;
+export type SettingsIn = Partial<
+  Pick<SettingsOut, 'auto_accept' | 'only_when_open' | 'pickup_orders' | 'delivery_orders'>
+>;
+
+/** A delivery zone: its postal codes (without spaces, in capitals, in order), its minimum order and its delivery fee,
+ * both in the currency's minor unit (0: no minimum, free delivery). A postal code is in one zone at most. */
+export interface DeliveryZoneOut {
+  id: string;
+  name: string;
+  postal_codes: string[];
+  minimum_order: number;
+  delivery_fee: number;
+}
+
+export type DeliveryZoneListIn = TableCodeListIn;
+
+export interface DeliveryZonePage {
+  rows: DeliveryZoneOut[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+export type DeliveryZoneIn = Omit<DeliveryZoneOut, 'id' | 'minimum_order' | 'delivery_fee'> &
+  Partial<Pick<DeliveryZoneOut, 'minimum_order' | 'delivery_fee'>>;
+export type DeliveryZonePatchIn = { id: string } & Partial<Omit<DeliveryZoneOut, 'id'>>;
 
 declare module '@erplora/ui/sdk' {
   interface Operations {
@@ -234,5 +260,9 @@ declare module '@erplora/ui/sdk' {
     'online_order.order.reject': { input: OrderRefIn; output: OrderDecidedOut };
     'online_order.settings.get': { input: Record<string, never>; output: SettingsOut };
     'online_order.settings.update': { input: SettingsIn; output: SettingsOut };
+    'online_order.delivery_zone.list': { input: DeliveryZoneListIn; output: DeliveryZonePage };
+    'online_order.delivery_zone.create': { input: DeliveryZoneIn; output: DeliveryZoneOut };
+    'online_order.delivery_zone.update': { input: DeliveryZonePatchIn; output: DeliveryZoneOut };
+    'online_order.delivery_zone.delete': { input: { id: string }; output: { id: string } };
   }
 }

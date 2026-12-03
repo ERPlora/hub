@@ -1491,6 +1491,22 @@
     "method": "post",
     "path": "/api/online_booking/public/cancel"
   },
+  "online_order.delivery_zone.create": {
+    "method": "post",
+    "path": "/api/online_order/delivery_zones"
+  },
+  "online_order.delivery_zone.delete": {
+    "method": "post",
+    "path": "/api/online_order/delivery_zones/delete"
+  },
+  "online_order.delivery_zone.list": {
+    "method": "get",
+    "path": "/api/online_order/delivery_zones"
+  },
+  "online_order.delivery_zone.update": {
+    "method": "post",
+    "path": "/api/online_order/delivery_zones/update"
+  },
   "online_order.order.accept": {
     "method": "post",
     "path": "/api/online_order/orders/accept"
