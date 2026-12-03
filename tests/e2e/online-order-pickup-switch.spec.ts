@@ -17,6 +17,7 @@ import {
 } from './online-order-helpers';
 import { stamp } from './sale-helpers';
 import { capturedAtEachSize } from './screen';
+import { toasts } from './toast-helpers';
 
 const RUN = stamp();
 
@@ -54,6 +55,9 @@ test('ONLINE_ORDER-F12: the owner shares the pickup address and turns orders ahe
 
   await shown(page).locator('[data-testid=online-order-pickup-copy]').click();
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(await address.textContent());
+  // «Link copied» goes before printing, as a person waits for it: below the delivery zones, the buttons sit at the
+  // bottom edge, under the toast, and a pointer resting on a toast keeps it on screen.
+  await expect(toasts(page)).toHaveCount(0);
 
   await shown(page).locator('[data-testid=online-order-pickup-print]').click();
   await expect.poll(async () => (await printedQr(page)).count).toBe(1);
