@@ -125,6 +125,11 @@ def _issue(  # noqa: PLR0913
     return invoice
 
 
+def _origin_of(original: Invoice) -> dict:
+    """The sale ``original`` comes from, which the document that rectifies or replaces it keeps too."""
+    return {"origin": original.origin, "sold_by": original.sold_by, "staff_id": original.staff_id}
+
+
 def _issued_notice(invoice: Invoice) -> dict:
     """The payload of ``invoice.invoice.issued`` (WORKBOOK, «Lo que avisa»)."""
     return {

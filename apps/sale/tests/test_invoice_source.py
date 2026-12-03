@@ -128,6 +128,16 @@ def test_a_line_a_voucher_pays_was_worth_nothing_to_begin_with(haircut, lucia):
     assert (source.customer_id, source.customer_name) == (lucia.id, Sale.objects.get(pk=sale.id).customer_name)
 
 
+def test_invoicing_gets_who_charged_the_sale_and_whose_staff_record_it_was_attributed_to(product):
+    product()
+    served = "01900000-0000-7000-8000-00000000a7a0"
+    data = {"idempotency_key": "source-0003", "lines": [{"product": "COF"}], "payments": [{"method": "card"}]}
+    sale = Sale.objects.get(pk=run("sale.sale.complete", {**data, "staff_id": served}).id)
+    assert (sale.created_by, str(sale.staff_id)) == ("tester", served)
+    source = source_of(sale_id=str(sale.id))
+    assert (source.charged_by, source.staff_id) == (sale.created_by, sale.staff_id)
+
+
 def test_a_sale_charged_as_an_invoice_says_so(product):
     product()
     sale = run(
