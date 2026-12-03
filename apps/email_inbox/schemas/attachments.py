@@ -1,0 +1,16 @@
+"""Schemas of opening a file of an email."""
+
+from uuid import UUID
+
+from ninja import Field, Schema
+
+
+class AttachmentFetchIn(Schema):
+    conversation_id: UUID = Field(description="The conversation the email is in.")
+    attachment_id: str = Field(max_length=64, description="The file's id, as the email's attachments list it.")
+
+
+class AttachmentOut(Schema):
+    filename: str = Field(description="The file's name.")
+    content_type: str = Field(description="Its type.")
+    content_base64: str = Field(description="Its content, in base64.")

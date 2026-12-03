@@ -9,3 +9,4 @@ from . import storing as storing
 from . import customer_reactions as customer_reactions
 from . import reading as reading
 from . import sync as sync
+from . import attachments as attachments

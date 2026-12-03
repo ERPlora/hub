@@ -16,3 +16,9 @@ msgstr ""
 
 msgid "Email accounts cannot be connected right now."
 msgstr "No se pueden conectar cuentas de correo en este momento."
+
+msgid "This email is no longer in the mailbox."
+msgstr "Este correo ya no está en el buzón."
+
+msgid "The attachment could not be brought from the mailbox. Try again in a few minutes."
+msgstr "No se ha podido traer el adjunto del buzón. Inténtalo de nuevo en unos minutos."

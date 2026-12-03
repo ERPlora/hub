@@ -7,3 +7,4 @@ it did not exist.
 from . import access as access
 from . import customers as customers
 from . import sync as sync
+from . import attachments as attachments
