@@ -1,9 +1,10 @@
 """RESERVATION-F13 through the scheduler's clock: ``reservation.reservation.release_unconfirmed`` through
-``base.scheduler`` every quarter of an hour, as the system, on business A's scope, as the worker's pass over the hubs
-runs it on each hub's (that pass itself: ``test_scheduled_release_per_hub.py``). A pending reservation whose time passed more than the window (15 minutes) is cancelled as
-«unconfirmed» with one event that says how many; one still inside its window, a confirmed one and one of
-tomorrow stay as they were; the next quarter, with nothing new, releases nothing and says nothing. A pending one
-of a day already gone is released too: the one at 23:55, whose window ends after midnight, goes at 00:15.
+``base.scheduler`` at a quarter of an hour, as the system, on business A's scope, as the worker's pass over the hubs
+runs it on each hub's (that pass itself: ``test_scheduled_release_per_hub.py``). A pending reservation whose time
+passed more than the window (15 minutes) is cancelled as «unconfirmed» with one event that says how many; one still
+inside its window, a confirmed one and one of tomorrow stay as they were; the task's next run is the first quarter after
+the next window ends, so the quarters before tomorrow's run nothing. A pending one of a day already gone is released
+too: the one at 23:55, whose window ends after midnight, goes at 00:15.
 """
 
 import datetime as dt
@@ -14,6 +15,7 @@ from live.models import OutboxEvent
 from apps.reservation import events
 from apps.reservation.models import Reservation
 from base import scheduler
+from base.models.scheduler import TaskSchedule
 
 from .conftest import HUB_DB, NOW, TODAY, TOMORROW, A, make_reservation, pin_clock
 
@@ -46,12 +48,16 @@ def released_events() -> list[dict]:
     )
 
 
+def next_run() -> dt.datetime | None:
+    return TaskSchedule.objects.get(app_label="reservation", name="release_unconfirmed_reservations").next_run
+
+
 def state(reservation) -> tuple[str, str]:
     row = Reservation.objects.get(pk=reservation.pk)
     return row.status, row.cancellation_reason
 
 
-def test_the_worker_releases_the_pending_ones_nobody_confirmed_every_quarter_of_an_hour(worker):
+def test_the_worker_releases_the_pending_ones_nobody_confirmed_at_their_quarter_of_an_hour(worker):
     stale = make_reservation(date=TODAY, time="11:55")
     inside = make_reservation(date=TODAY, time="12:05")
     confirmed = make_reservation(date=TODAY, time="11:00", status="confirmed")
@@ -73,15 +79,17 @@ def test_the_worker_releases_the_pending_ones_nobody_confirmed_every_quarter_of_
 
     # The next quarter releases the one whose window has passed by then, and says so once more.
     later = DUE + dt.timedelta(minutes=15)
+    assert next_run() == later
     worker(later)
     assert scheduler.run_due(later, scope=A) == [TASK]
     assert state(inside) == ("cancelled", "unconfirmed")
     assert released_events() == [{"count": 1}, {"count": 1}]
 
-    # With nothing new, the next one says nothing.
+    # Then its next run is the quarter tomorrow's window ends (21:15 in Madrid): the quarters before it run nothing.
+    assert next_run() == dt.datetime(2026, 10, 15, 19, 15, tzinfo=dt.UTC)
     last = later + dt.timedelta(minutes=15)
     worker(last)
-    assert scheduler.run_due(last, scope=A) == [TASK]
+    assert scheduler.run_due(last, scope=A) == []
     assert len(released_events()) == 2
 
 

@@ -269,8 +269,9 @@ Pantalla: Carritos (el estado)
 Pasos:
 1. Un carrito activo cuya fecha de caducidad ya pasó **se lee como Expirado** en la lista, en el
    filtro por estado y en lo que contesta el asistente, y ya no admite cambios ni pedidos.
-2. Cada quince minutos, la tarea de la app lo deja guardado como Expirado. También se puede pedir al
-   asistente o a la API «caducar los carritos vencidos».
+2. En el primer cuarto de hora desde su caducidad, la tarea de la app lo deja guardado como Expirado;
+   mientras ningún carrito activo tiene caducidad, no corre. También se puede pedir al asistente o a la API
+   «caducar los carritos vencidos».
 Entra: nada; la hora la pone el Hub.
 Sale: los carritos vencidos pasan a Expirado y la orden dice cuántos
 (`cart_checkout.cart.expired`, con el número; sin ninguno no avisa).
@@ -491,8 +492,13 @@ sin vínculo con Inventario, y el cliente es un email y un nombre sin vínculo c
   verdad.
 - **Caducidad**: el estado efectivo se calcula al leer (activo + `expires_at` pasado = `expired`), en
   las listas, el detalle, el filtro y las guardas de las acciones. `cart_checkout.cart.cleanup_expired`
-  lo guarda; la tarea `expire_overdue_carts` (cada 15 min, en UTC, `catch_up: collapse`) la declara
-  `apps.py` y la corre el worker del Hub (`base.scheduler`; `tests/test_scheduled_expiry.py`), en
+  lo guarda; la tarea `expire_overdue_carts` (`*/15 * * * *`, en UTC, `catch_up: collapse`) la declara
+  `apps.py` por demanda: su `pending`, `cart_checkout.cart.next_expiry` (`queries/scheduled_pending.py`, solo del
+  sistema), dice la menor `expires_at` de los carritos activos sin borrar con caducidad (`expiring_carts`, el mismo
+  filtro que usa `cleanup_expired`), o ninguna, y entonces el worker no entra en el negocio por ella; si la hay,
+  corre en el primer cuarto de hora desde esa hora. La hora se rehace al terminar cada ejecución y al final de cada
+  visita: crear un carrito graba su evento y su aviso trae la visita. La corre el worker del Hub (`base.scheduler`;
+  `tests/test_scheduled_expiry.py` y `tests/test_scheduled_pending.py`), en
   cada negocio, en su BD y con su ámbito (`base.hub_visits`): su aviso llega a las listas abiertas en
   ese negocio y a ninguna de otro (`base/tests/test_scheduled_task_notice_channel.py`).
 - **Numeración sin huecos**: `OS-AAAAMMDD-NNNN` con el día del negocio, en su zona (`base.business.business_zone`, hub#771; un cambio

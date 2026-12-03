@@ -46,7 +46,7 @@ def test_a_day_waiting_for_review_has_no_worked_time(person, clock):
 
 
 # A forgotten day (open longer than the settings' hours) reads as waiting for review, whether or not
-# the worker's review has run yet (every quarter of an hour): it never counts «until now».
+# the worker's review has run yet (at the first quarter of an hour after those hours): it never counts «until now».
 
 
 def test_is_stale_is_an_open_day_past_the_hours():

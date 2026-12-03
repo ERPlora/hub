@@ -16,6 +16,7 @@ from apps.reservation import engine, events
 from apps.reservation.models import Reservation
 from apps.reservation.queries.business import business_now, starts_at
 from apps.reservation.queries.gate import in_service
+from apps.reservation.queries.reservations import unconfirmed
 from apps.reservation.schemas.fields import DeletedOut, NoIn
 from apps.reservation.schemas.reservations import CancelIn, ReleasedOut, ReservationOut, ReservationRefIn
 from apps.reservation.services.gate import lock_book, refuse
@@ -318,8 +319,8 @@ def delete_reservation(ctx: OperationContext, data: ReservationRefIn) -> dict:
             ),
         },
         "description": "Releases the pending reservations nobody confirmed whose time passed more than the book's "
-        "window (15 minutes): they are cancelled as «unconfirmed» and free their place. Runs every quarter of an hour; "
-        "safe to run by hand.",
+        "window (15 minutes): they are cancelled as «unconfirmed» and free their place. Runs at the first quarter "
+        "of an hour after a window ends (reservation.reservation.next_release); safe to run by hand.",
         "risk": "normal",
     },
 )
@@ -328,9 +329,7 @@ def release_unconfirmed(ctx: OperationContext, data: NoIn) -> dict:
     now = timezone.now()
     stale = [
         row
-        for row in Reservation.objects.select_for_update()
-        .filter(is_deleted=False, status=S.PENDING, date__lte=business_now().date())
-        .order_by("date", "time", "id")
+        for row in unconfirmed().select_for_update().filter(date__lte=business_now().date())
         if starts_at(row.date, row.time) + window < now
     ]
     stamp = timezone.now()

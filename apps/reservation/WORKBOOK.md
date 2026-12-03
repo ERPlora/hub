@@ -473,8 +473,9 @@ Estado: hecho
 Actor: sistema
 Pantalla: Reservas (la lista del día, abierta: la ve sin recargar)
 Pasos:
-1. Cada cuarto de hora, en cada negocio, las reservas que siguen Pendientes pasados los minutos de los
-   ajustes (15) desde su hora se cancelan con el motivo «Liberada: nunca se confirmó» y dejan su hueco libre.
+1. Las reservas que siguen Pendientes pasados los minutos de los ajustes (15) desde su hora se cancelan, en el
+   primer cuarto de hora desde entonces, con el motivo «Liberada: nunca se confirmó» y dejan su hueco libre.
+   Mientras un negocio no tiene ninguna reserva pendiente, la tarea no corre en él.
 2. Las confirmadas, las sentadas y las de días que aún no han llegado no se tocan. Una pendiente de un día
    anterior se libera igual: la de las 23:55 se libera a las 00:15, aunque su día ya sea ayer.
 3. La pantalla de Reservas que ese negocio tiene abierta la pasa a Cancelada al momento, sin recargar; la de
@@ -934,7 +935,14 @@ la que solo se le autorizó reservar.
   reservas y lista de espera; ids y fechas en solo lectura. Lo que guarda no pasa por las operaciones
   ni deja aviso.
 - **Tarea programada**: `release_unconfirmed_reservations` (`reservation.reservation.release_unconfirmed`,
-  cada 15 minutos, en UTC, `collapse`); la corre el worker como sistema en cada negocio con Reservas
+  `*/15 * * * *`, en UTC, `collapse`), por demanda: su `pending`, `reservation.reservation.next_release`
+  (`queries/scheduled_pending.py`, solo del sistema), dice cuándo acaba el margen de la primera pendiente sin borrar
+  (`unconfirmed`, el mismo filtro que usa la liberación; su hora en el reloj del negocio, `starts_at`, más
+  `no_show_window_minutes`), o ninguna, y entonces el worker no entra en el negocio por ella; si la hay, corre en el
+  primer cuarto de hora desde esa hora. La hora se rehace al terminar cada ejecución y al final de cada visita:
+  reservar, pasar de la lista de espera a reserva, cambiar una reserva y guardar los ajustes graban su evento, y su
+  aviso trae la visita (lo que guarda el administrador de Django no deja aviso: lo recoge la siguiente visita de
+  comprobación). La corre el worker como sistema en cada negocio con Reservas
   encendida, en su BD y en su ámbito (`host`, su slug: `base.hub_visits` → `base.scheduler.run_due`),
   así que su aviso vivo sale por el canal de ese negocio y no por el de otro (hub#551). Un ámbito que no
   es el del negocio activo no llega a liberar nada (`HubContextMismatch`).

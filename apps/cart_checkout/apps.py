@@ -57,15 +57,16 @@ class CartCheckoutConfig(LiveAppConfig):
         "hub_manager": ["cart_checkout.*"],
         "hub_employee": ["cart_checkout.view_cart"],
     }
-    # CART_CHECKOUT-F07: the Hub's worker (`base.scheduler`) expires the overdue carts as the system
-    # every quarter of an hour (cron in UTC). Reading already shows them as expired.
-    # `tests/test_scheduled_expiry.py` runs it without waiting for the clock.
+    # CART_CHECKOUT-F07: the Hub's worker (`base.scheduler`) expires the overdue carts as the system at the first
+    # quarter of an hour (cron in UTC) after a cart's expiry, as its pending says, and never while no cart expires.
+    # Reading already shows them as expired. `tests/test_scheduled_expiry.py` runs it without waiting for the clock.
     scheduled_tasks = [
         {
             "name": "expire_overdue_carts",
             "operation": "cart_checkout.cart.cleanup_expired",
             "cron": "*/15 * * * *",
             "catch_up": "collapse",
+            "pending": "cart_checkout.cart.next_expiry",
         }
     ]
     # Positional (id, label, icon, path): scripts/app-icons.mjs reads every line starting with

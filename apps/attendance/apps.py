@@ -102,14 +102,16 @@ class AttendanceConfig(LiveAppConfig):
             options={"format": "number"},
         )
     ]
-    # ATTENDANCE-F05: the worker runs it as the system every quarter of an hour (cron in UTC); clocking in
-    # applies it to the person too, so a forgotten day never blocks the next one.
+    # ATTENDANCE-F05: the worker runs it as the system at the first quarter of an hour (cron in UTC) after an open day
+    # becomes a forgotten one, as its pending says, and never while no day is open; clocking in applies it to the
+    # person too, so a forgotten day never blocks the next one.
     scheduled_tasks = [
         {
             "name": "review_stale",
             "operation": "attendance.record.review_stale",
             "cron": "*/15 * * * *",
             "catch_up": "collapse",
+            "pending": "attendance.record.next_review",
         }
     ]
     help = Help(
