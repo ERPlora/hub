@@ -1,4 +1,4 @@
-"""The refunds of a sale and what is left to refund of it."""
+"""The refunds of a sale and what is left to refund of it; and a refund by its id, as Invoicing names it."""
 
 from decimal import Decimal
 
@@ -6,13 +6,22 @@ from django.db.models import Sum
 from django.db.models.functions import Coalesce
 from django.utils import translation
 from live.context import OperationContext
-from live.operations import AI, operation
+from live.errors import NotFound
+from live.operations import AI, INTERNAL, operation
 
 from apps.sale.models.refunds import Refund
 from apps.sale.models.sales import Sale
 from apps.sale.queries.payment_methods import method_display_name
+from apps.sale.queries.records import REFUND_NOT_FOUND
 from apps.sale.queries.sales import returned_by_line, visible_sale
-from apps.sale.schemas.refunds import RefundByKeyIn, RefundByKeyOut, RefundListOut, RefundOptionsOut
+from apps.sale.schemas.refunds import (
+    RefundByKeyIn,
+    RefundByKeyOut,
+    RefundDetailOut,
+    RefundListOut,
+    RefundOptionsOut,
+    RefundRefIn,
+)
 from apps.sale.schemas.sales import SaleRefIn
 from base.business import currency_decimals
 
@@ -177,3 +186,19 @@ def refund_by_key(ctx: OperationContext, params: RefundByKeyIn) -> dict:
         "found": refund is not None,
         "refund": refund_row(refund) if refund else None,
     }
+
+
+@operation(
+    "sale.refund.get",
+    kind="query",
+    # Declared by no role: only the system context (``*``) holds it, as Invoicing names a refund it rectifies.
+    permission="sale.read_refund",
+    input=RefundRefIn,
+    output=RefundDetailOut,
+    ai=INTERNAL,
+)
+def get_refund(ctx: OperationContext, params: RefundRefIn) -> dict:
+    refund = Refund.objects.select_related("sale").filter(pk=params.refund_id).first()
+    if refund is None:
+        raise NotFound(str(REFUND_NOT_FOUND), code="sale.refund_not_found")
+    return {**refund_row(refund), "sale_number": refund.sale.number, "currency": refund.sale.currency}

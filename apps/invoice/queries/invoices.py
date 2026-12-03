@@ -2,6 +2,8 @@
 and the rate a typed line of a manual invoice starts with (INVOICE-F03).
 """
 
+from dataclasses import replace
+
 from django.db.models import F
 from django.utils import translation
 from live.context import OperationContext
@@ -25,10 +27,15 @@ from apps.invoice.schemas.invoices import (
     LineDefaultsIn,
     LineDefaultsOut,
 )
+from base.operations import call
 from base.text_search import contains_text
-from apps.sale.queries.sales import visible_sale
 from apps.tax.queries.jurisdiction import business_tax_kind
 from apps.tax.queries.resolution import resolve_tax
+
+SALE_GET = "sale.sale.get"
+#: Seeing invoices is enough to find the invoice of a sale: Sales' read of the sale asks to see sales, and which sales
+#: the caller reaches stays Sales' own rule (only theirs, without «See everyone's sales»).
+NAMES_A_SALE = "sale.view_sale"
 
 #: A sort column → its ordering; every one ends with the newest first, then the id.
 _SORTS = {
@@ -165,7 +172,8 @@ def get_invoice(ctx: OperationContext, params: InvoiceGetIn) -> dict:
     },
 )
 def by_source(ctx: OperationContext, params: BySourceIn) -> dict:
-    sale = visible_sale(ctx, params.sale_id, params.sale)
+    reader = replace(ctx, permissions=ctx.permissions | {NAMES_A_SALE})
+    sale = call(reader, SALE_GET, {"sale_id": params.sale_id, "sale": params.sale})
     document = document_of_sale(sale.id)
     return {
         "found": document is not None,

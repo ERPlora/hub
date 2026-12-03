@@ -1,10 +1,10 @@
-/* The quote's sheet: a desk with the A4 paper on it, always paper-white whatever the theme, because it is what the PDF
-   prints. Its parts size themselves by the paper's width (container `sheet`), not the screen's: on a tablet with the
-   side menu the paper is narrower than the screen. */
+/* The quote's sheet: a desk with the A4 paper on it, in the colours of the theme on screen, dark with the dark one;
+   the PDF the server prints keeps its white paper. Its parts size themselves by the paper's width (container `sheet`),
+   not the screen's: on a tablet with the side menu the paper is narrower than the screen. */
 
 /* The desk under the paper, in the shell's rounded content card. */
 ion-router-outlet#main > .ion-page.quote-sheet-page > ion-content {
-  --background: var(--ep-step-100, #eceef1);
+  --background: var(--ion-background-color);
 }
 .quote-sheet {
   display: grid;
@@ -26,11 +26,11 @@ ion-router-outlet#main > .ion-page.quote-sheet-page > ion-content {
 }
 
 .quote-paper {
-  --sheet-ink: #1c2430;
-  --sheet-ink-2: #5b6675;
-  --sheet-rule: #e3e7ec;
-  --sheet-band: #f1f5f9;
-  --sheet-accent: #1f4e79;
+  --sheet-ink: var(--ion-text-color);
+  --sheet-ink-2: var(--ep-text-muted);
+  --sheet-rule: var(--ion-border-color);
+  --sheet-band: var(--ep-surface-muted);
+  --sheet-accent: var(--ep-primary-text);
   --sheet-pad: 64px;
   container: sheet / inline-size;
   display: grid;
@@ -38,12 +38,11 @@ ion-router-outlet#main > .ion-page.quote-sheet-page > ion-content {
   width: min(794px, 100%);
   padding: 52px var(--sheet-pad) 36px;
   border-radius: 4px;
-  background: #fff;
+  background: var(--ion-card-background);
   color: var(--sheet-ink);
-  color-scheme: light;
   font-size: 13px;
   line-height: 1.45;
-  box-shadow: 0 1px 3px rgba(17, 24, 39, 0.12), 0 10px 30px rgba(17, 24, 39, 0.1);
+  box-shadow: var(--ep-shadow-md);
 }
 .quote-paper--loading {
   gap: 14px;
@@ -76,7 +75,7 @@ ion-router-outlet#main > .ion-page.quote-sheet-page > ion-content {
 }
 .sheet-error {
   margin: 4px 0 0;
-  color: #b42f3f;
+  color: var(--ep-danger-text);
   font-size: 12px;
 }
 .sheet-live {
@@ -91,20 +90,20 @@ ion-router-outlet#main > .ion-page.quote-sheet-page > ion-content {
   box-sizing: border-box;
   min-height: 36px;
   padding: 7px 10px;
-  border: 1px solid #7d8794;
+  border: 1px solid color-mix(in srgb, var(--ion-text-color) 45%, transparent);
   border-radius: 8px;
-  background: #fff;
+  background: var(--ion-card-background);
   color: var(--sheet-ink);
   font: inherit;
   resize: none;
 }
 .sheet-cell:focus {
-  border: 2px solid #0e78ad;
+  border: 2px solid var(--ion-color-primary);
   padding: 6px 9px;
   outline: none;
 }
 .sheet-cell[aria-invalid='true'] {
-  border-color: #b42f3f;
+  border-color: var(--ep-danger-text);
 }
 /* A finger needs room: on a touch screen every field of the sheet is at least 44 px tall. */
 @media (hover: none) {
@@ -113,7 +112,7 @@ ion-router-outlet#main > .ion-page.quote-sheet-page > ion-content {
   }
 }
 .sheet-cell::placeholder {
-  color: #6b7480;
+  color: var(--ep-text-muted);
   font-style: italic;
 }
 .sheet-footnote {
@@ -164,8 +163,8 @@ ion-router-outlet#main > .ion-page.quote-sheet-page > ion-content {
 }
 .sheet-row--lifted {
   z-index: 3;
-  background: #fff;
-  box-shadow: 0 10px 24px rgba(17, 24, 39, 0.18);
+  background: var(--ion-card-background);
+  box-shadow: var(--ep-shadow-pop);
 }
 .sheet-row__qty,
 .sheet-row__price,
@@ -204,7 +203,7 @@ ion-router-outlet#main > .ion-page.quote-sheet-page > ion-content {
   margin-top: 8px;
 }
 .sheet-lines__add ion-button {
-  --color: #0b5f8a;
+  --color: var(--ep-primary-text);
   min-height: 44px;
 }
 
@@ -255,8 +254,8 @@ ion-router-outlet#main > .ion-page.quote-sheet-page > ion-content {
   align-items: center;
   gap: 12px;
   padding: 8px 12px 14px 16px;
-  border-top: 1px solid var(--ion-border-color, #e7e9ee);
-  background: var(--ion-card-background, #fff);
+  border-top: 1px solid var(--ion-border-color);
+  background: var(--ion-card-background);
 }
 .quote-sheet-foot__total {
   display: grid;

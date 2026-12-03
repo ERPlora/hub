@@ -1633,7 +1633,10 @@ lo reintenta a los 2, 4, 8… segundos hasta 8 veces; pasado eso, sale con «Emi
 - **Ventas** (requisito): `sale.sale.invoice_source`, por nombre y con el permiso de la plataforma, para emitir
   el documento de una venta: la venta tal como se cobró, con sus líneas y lo que valía cada una antes de
   descuentos, bloqueada hasta que acaba la emisión (INVOICE-F01, INVOICE-F02, INVOICE-F06); sus devoluciones
-  y su anulación, leídas de sus filas; `sale.receipt_code.resolve`, igual, para saber qué venta abre el código
+  y su anulación, leídas de sus filas; `sale.sale.get`, por nombre, para encontrar la venta de la que se pide la
+  factura tal como la ve quien pregunta (las suyas, sin «Ver las ventas de todos»): basta con poder ver facturas
+  (INVOICE-F20); `sale.refund.get`, por nombre y con el permiso de la plataforma, para nombrar una devolución por
+  su id (INVOICE-F09, INVOICE-F10); `sale.receipt_code.resolve`, igual, para saber qué venta abre el código
   de un tique y si ha caducado (INVOICE-F04); y `sale.sale.record_invoice`, igual, para dar a la venta, a su
   anulación o a su devolución el documento que esperaba (INVOICE-F06).
 - **Impuestos** (requisito): la regla congelada en cada línea de la venta (impuesto, régimen,

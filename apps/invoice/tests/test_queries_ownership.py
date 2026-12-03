@@ -129,6 +129,21 @@ class TestAnEmployeeReachesOnlyTheirOwnInvoices:
         assert missing(get(ana, "/invoice/invoices/by_source", sale_id=invoices["bea"]["sale"]["id"]), SALE_NOT_FOUND)
         assert ticket_of(ana, invoices["ana"]["sale"])["id"] == invoices["ana"]["ticket"]["id"]
 
+    def test_a_role_that_sees_invoices_but_not_sales_still_reaches_only_the_invoice_of_their_own_sale(
+        self, people, invoices
+    ):
+        # A role of the business may see invoices and not the till's sales: seeing invoices is enough to find the
+        # invoice of a sale, and which sales the person reaches stays theirs.
+        invoices_only = dataclasses.replace(
+            ctx_for("hub_employee", actor=people["ana"][0]),
+            permissions=ctx_for("hub_employee").permissions - {"sale.view_sale"},
+        )
+        own = run("invoice.invoice.by_source", {"sale_id": invoices["ana"]["sale"]["id"]}, invoices_only)
+        assert str(own.invoice.id) == invoices["ana"]["ticket"]["id"]
+        with pytest.raises(NotFound) as theirs:
+            run("invoice.invoice.by_source", {"sale": invoices["bea"]["sale"]["number"]}, invoices_only)
+        assert theirs.value.code == SALE_NOT_FOUND
+
     def test_nor_mark_it_paid_nor_turn_it_into_a_full_invoice(self, people, invoices):
         ana = people["ana"][1]
         assert missing(post(ana, "/invoice/invoices/mark_paid", {"number": invoices["bea"]["manual"]["number"]}))
