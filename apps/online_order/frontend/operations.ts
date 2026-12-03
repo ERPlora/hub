@@ -165,14 +165,15 @@ export interface PublicOrdersIn extends PublicCodeIn {
 export interface PublicOrderOut {
   id: string;
   status: 'pending' | 'accepted' | 'rejected';
+  channel: 'dine_in' | 'takeaway' | 'delivery';
+  /** When it is picked up or delivered, the business's `HH:MM`; none for a table's. */
+  time: string | null;
   lines: WaitingLineOut[];
   total: number;
   created_at: string;
-  /** When it is picked up; none for a table's. */
-  pickup_at: string | null;
 }
 
-/** Those of the ids that are the code's table's, newest first. */
+/** Those of the ids that are the code's table's, or ordered ahead without one, newest first. */
 export interface PublicOrdersOut {
   orders: PublicOrderOut[];
 }

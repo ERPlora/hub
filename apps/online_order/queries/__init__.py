@@ -11,7 +11,8 @@ read the other apps with ``menu_reader(ctx)``: the same context able to read the
 changes anything. A code that is no table's (regenerated, of a deleted table) is refused alike, saying nothing of the
 business. The orders a phone sent are read by their ids, and only those of the code's table. Without a code, the same
 reads are those of the page to order ahead, for pickup or delivery (``ordering_ahead``): the menu with no table, and
-only the orders for pickup. While the business offers neither, that page reads only the business's name.
+only the orders ahead, without where a delivery goes. While the business offers neither, that page reads only the
+business's name.
 
 Whether the business is open is Schedules' own answer, read with ``schedule.view`` added: nobody of the staff, nor the
 visitor, needs a right in Schedules to know whether a table may order.
@@ -51,7 +52,7 @@ from base.catalog_groups import every_row, product_groups
 from base.operations import business_name, call
 from base.qr import public_url
 from . import delivery_zones as delivery_zones
-from .ordering_ahead import ahead_offer, current_settings, delivered_to, refuse_while_both_off
+from .ordering_ahead import ahead_offer, ahead_time, current_settings, delivered_to, refuse_while_both_off
 
 PUBLIC = "online_order.public"
 #: What the page's reads add to the visitor's: its table and the menu, each a read.
@@ -328,17 +329,18 @@ def public_orders(ctx: OperationContext, data: PublicOrdersIn) -> dict:
     if data.code:
         own = Order.objects.filter(table_id=table_of(menu_reader(ctx), data.code).id)
     else:
-        own = Order.objects.filter(channel=Order.Channel.TAKEAWAY)
+        own = Order.objects.exclude(channel=Order.Channel.DINE_IN)
     sent = own.filter(pk__in=data.ids).prefetch_related("lines")
     return {
         "orders": [
             {
                 "id": order.id,
                 "status": order.status,
+                "channel": order.channel,
+                "time": ahead_time(order),
                 "lines": [_waiting_line(line) for line in order.lines.all()],
                 "total": order.total,
                 "created_at": order.created_at,
-                "pickup_at": order.pickup_at,
             }
             for order in sent.order_by("-created_at", "-id")
         ]

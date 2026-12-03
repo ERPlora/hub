@@ -95,6 +95,7 @@
       "accepted": "Aceptado",
       "acceptedMessage": "Ya está en la cuenta de la mesa y va a cocina.",
       "acceptedPickupMessage": "Ya va a cocina. Se paga al recogerlo.",
+      "acceptedDeliveryMessage": "Ya va a cocina. Se paga al recibirlo.",
       "rejected": "Rechazado",
       "rejectedMessage": "El local no lo ha aceptado. Pide ayuda al personal."
     },
