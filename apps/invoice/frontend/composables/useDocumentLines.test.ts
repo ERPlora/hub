@@ -19,7 +19,7 @@ async function setup() {
   return { ...m, call, draft: () => captured };
 }
 
-const typed = (description: string, price: string, taxRate = '21') => ({ uid: 1, description, quantity: '1', price, taxRate });
+const typed = (description: string, price: string, taxRate = '21') => ({ uid: 1, kind: 'item' as const, description, quantity: '1', price, taxRate });
 
 describe('useDocumentLines', () => {
   it('starts one blank line at the territory’s general rate, and an untouched line follows it', async () => {
@@ -37,6 +37,14 @@ describe('useDocumentLines', () => {
     s.draft().reset([typed('Course', '100', '10')]);
     await s.result(DEFAULTS, { tax_rate: '7.00' }, {}, 2);
     expect(s.draft().lines.value[0].taxRate).toBe('10');
+  });
+
+  it('a section or a note keeps its blank rate when the territory’s answer comes', async () => {
+    const s = await setup();
+    const section = { uid: 2, kind: 'section' as const, description: 'Kitchen', quantity: '', price: '', taxRate: '' };
+    s.draft().reset([section, { ...typed('Course', '100', ''), uid: 3 }]);
+    await s.result(DEFAULTS, { tax_rate: '21.00' });
+    expect(s.draft().lines.value.map((line) => line.taxRate)).toEqual(['', '21']);
   });
 
   it('is ready only once the business has said its money and every line can be sent', async () => {

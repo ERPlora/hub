@@ -12,6 +12,7 @@ import { A, api, capture, EMPLOYEE, horizontalOverflow, hostPage, settled, shown
 import { createItem, listReady, row, rowNames, rowOf } from './demo-items';
 import { loadsMore, scrollToEnd } from './infinite-scroll-helpers';
 import { dismissToasts, toastSaying } from './toast-helpers';
+import { pressBarAction } from './topbar';
 
 const FLOW_VIEWPORTS = {
   390: { width: 390, height: 844 },
@@ -48,17 +49,6 @@ const field = (scope: Locator, testid: string) => scope.locator(`[data-testid=${
 
 /** The width at or below which the bar folds two or more actions into «⋮» (`AppTopbar`). */
 const PHONE_MAX = 767;
-
-/** Runs an action of the detail's bar: from «⋮» on a phone, from the bar itself on wider screens. */
-async function act(page: Page, width: string, testid: string): Promise<void> {
-  if (Number(width) <= PHONE_MAX) {
-    await shown(page).locator('[data-testid=topbar-more]').click();
-    await page.locator(`[data-testid=topbar-more-menu] [data-testid=${testid}]`).click();
-    await expect(page.locator('[data-testid=topbar-more-menu]')).toHaveCount(0);
-  } else {
-    await shown(page).locator(`[data-testid=${testid}]`).click();
-  }
-}
 
 /** The detail's bar: its title read whole (not cut with «…»), and where its actions are. */
 async function expectBar(page: Page, width: string, title: string): Promise<void> {
@@ -115,7 +105,7 @@ for (const [width, viewport] of Object.entries(FLOW_VIEWPORTS)) {
         await rowOf(page, id).click();
         await page.waitForURL(new RegExp(`/demo/items/${id}$`));
         await expectBar(page, width, name);
-        await act(page, width, 'demo-detail-edit');
+        await pressBarAction(page, 'demo-detail-edit');
         await page.waitForURL(new RegExp(`/demo/items/${id}/edit$`));
         const form = shown(page).locator('[data-testid=demo-form]');
         await expect(field(form, 'demo-form-name').locator('input')).toHaveValue(name);
@@ -138,7 +128,7 @@ for (const [width, viewport] of Object.entries(FLOW_VIEWPORTS)) {
         await expect(detail.locator('[data-testid=demo-detail-status]')).toHaveText('Done');
         await expect(detail.getByText(edited, { exact: true }).first()).toBeVisible();
         // On the detail itself: «Reopen» and the note, without opening the form.
-        await act(page, width, 'demo-detail-toggle');
+        await pressBarAction(page, 'demo-detail-toggle');
         await expect(detail.locator('[data-testid=demo-detail-status]')).toHaveText('Open');
         await detail.locator('[data-testid=demo-note] textarea').fill('Changed on the detail');
         await detail.locator('[data-testid=demo-note-save]').click();
@@ -166,7 +156,7 @@ for (const [width, viewport] of Object.entries(FLOW_VIEWPORTS)) {
         await expect(errorUnder(detail, 'demo-line-input-qty')).toBeVisible();
         await expect(detail.locator('[data-testid=demo-line-text]')).toHaveText(['Two boxes']);
         // Si falla: on a done item the line is undone and a toast says why.
-        await act(page, width, 'demo-detail-toggle');
+        await pressBarAction(page, 'demo-detail-toggle');
         await expect(detail.locator('[data-testid=demo-detail-status]')).toHaveText('Done');
         await detail.locator('[data-testid=demo-line-input-qty] input').fill('1');
         await detail.locator('[data-testid=demo-line-input-text] input').fill('Too late');
@@ -174,7 +164,7 @@ for (const [width, viewport] of Object.entries(FLOW_VIEWPORTS)) {
         await expect(toastSaying(page, 'This item is closed: open it to add lines.')).toBeVisible();
         await dismissToasts(page);
         await expect(detail.locator('[data-testid=demo-line-text]')).toHaveText(['Two boxes']);
-        await act(page, width, 'demo-detail-toggle');
+        await pressBarAction(page, 'demo-detail-toggle');
         await expect(detail.locator('[data-testid=demo-detail-status]')).toHaveText('Open');
       });
 
@@ -215,7 +205,7 @@ for (const [width, viewport] of Object.entries(FLOW_VIEWPORTS)) {
       await test.step('DEMO-F03 delete an item', async () => {
         await other.goto(`${A}/demo/items/${id}`);
         await expect(shown(other).locator('[data-testid=demo-detail-status]')).toBeVisible();
-        await act(page, width, 'demo-detail-delete');
+        await pressBarAction(page, 'demo-detail-delete');
         const alert = page.locator('ion-alert');
         await expect(alert.locator('.alert-title')).toHaveText('Delete this item and its lines?');
         await snap(page, 'DEMO-F03', width);

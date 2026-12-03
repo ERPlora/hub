@@ -1,13 +1,16 @@
 // The lines of a manual invoice (INVOICE-F03) as the form keeps them (what is typed: «1,5», «12,50», «7»)
 // and as `invoice.invoice.create` takes them: the quantity as a decimal with a dot, the price WITHOUT the tax
 // in cents, the rate %, declared with the tax of the business's territory (VAT, IGIC or IPSI; TAX-F11). The
-// server computes the tax, closed once per rate; the form only checks that each line can be sent.
+// server computes the tax, closed once per rate; the form only checks that each line can be sent. A section or a note
+// is its description alone and travels so, in its place.
 import { centsFromAmount, type Money } from '../lib/format';
+import type { LineKind } from '../operations/fields';
 import type { ManualLineIn } from '../operations/invoices';
 
 /** A line on screen; `uid` names its hooks (`invoice-line-<uid>-…`) and survives removing another line. */
 export interface DraftLine {
   uid: number;
+  kind: LineKind;
   description: string;
   quantity: string;
   price: string;
@@ -19,7 +22,7 @@ const QUANTITY = /^\d+(?:[.,]\d{1,3})?$/;
 /** One unit at `taxRate` (the territory's general rate, as typed; blank while it is not known or the
  *  territory has no rule of its own tax), as the old form started a line at 21. */
 export function blankLine(uid: number, taxRate = ''): DraftLine {
-  return { uid, description: '', quantity: '1', price: '', taxRate };
+  return { uid, kind: 'item', description: '', quantity: '1', price: '', taxRate };
 }
 
 function quantityOf(text: string): number | undefined {
@@ -27,25 +30,23 @@ function quantityOf(text: string): number | undefined {
   return QUANTITY.test(trimmed) ? Number(trimmed.replace(',', '.')) : undefined;
 }
 
-/** Every line has a description, a quantity above zero, a price and a rate written. */
+const figuresReady = (line: DraftLine): boolean => (quantityOf(line.quantity) ?? 0) > 0 && line.price.trim() !== '' && line.taxRate.trim() !== '';
+
+/** Every line has a description and every item a quantity above zero, a price and a rate written. */
 export function linesReady(lines: readonly DraftLine[]): boolean {
-  return (
-    lines.length > 0 &&
-    lines.every(
-      (line) => line.description.trim() !== '' && (quantityOf(line.quantity) ?? 0) > 0 && line.price.trim() !== '' && line.taxRate.trim() !== '',
-    )
-  );
+  return lines.length > 0 && lines.every((line) => line.description.trim() !== '' && (line.kind !== 'item' || figuresReady(line)));
 }
 
 /** The 1-based number of the first line whose price is not an amount of the business's `money`, or `null`. */
 export function unreadablePrice(lines: readonly DraftLine[], money?: Money): number | null {
-  const index = lines.findIndex((line) => centsFromAmount(line.price, money) === undefined);
+  const index = lines.findIndex((line) => line.kind === 'item' && centsFromAmount(line.price, money) === undefined);
   return index === -1 ? null : index + 1;
 }
 
 /** A line as the command takes it, its price in minor units of the business's `money` (call it once
  *  `unreadablePrice` found none). */
 export function linePayload(line: DraftLine, money?: Money): ManualLineIn {
+  if (line.kind !== 'item') return { kind: line.kind, description: line.description.trim() };
   return {
     description: line.description.trim(),
     quantity: line.quantity.trim().replace(',', '.'),

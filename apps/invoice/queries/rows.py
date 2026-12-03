@@ -11,6 +11,7 @@ from live.context import OperationContext
 from live.errors import NotFound
 
 from apps.invoice.document_issuer import document_issuer
+from apps.invoice.line_kinds import with_subtotals
 from apps.invoice.models import Invoice, InvoiceLine, Quote
 from apps.invoice.payment_details import printed_iban
 from apps.invoice.queries.overdue import is_overdue
@@ -97,6 +98,7 @@ def _line(line: InvoiceLine) -> dict:
     return {
         "id": line.id,
         "position": line.position,
+        "kind": line.kind,
         "description": line.description,
         "quantity": line.quantity,
         "unit_price": line.unit_price,
@@ -158,7 +160,9 @@ def invoice_detail(invoice: Invoice) -> dict:
         "customer_country": invoice.customer_country,
         "customer_id_type": invoice.customer_id_type,
         "description": invoice.description,
+        "customer_contact": invoice.customer_contact,
         "notes": invoice.notes,
+        "blocks": invoice.blocks,
         "payment_method": invoice.payment_method,
         "payment_iban": printed_iban(invoice.payment_iban),
         "withholding_rate": invoice.withholding_rate,
@@ -177,7 +181,7 @@ def invoice_detail(invoice: Invoice) -> dict:
         "remaining": remaining_of(invoice),
         "paid_at": invoice.paid_at,
         "created_by": invoice.created_by,
-        "lines": [_line(line) for line in invoice.lines.all()],
+        "lines": with_subtotals([_line(line) for line in invoice.lines.all()]),
     }
 
 

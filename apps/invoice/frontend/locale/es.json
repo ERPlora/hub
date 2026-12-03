@@ -151,7 +151,8 @@
         "tax": "Impuesto",
         "total": "Total",
         "none": "Sin líneas de detalle.",
-        "discount": "Dto."
+        "discount": "Dto.",
+        "subtotal": "Subtotal"
       },
       "totals": {
         "base": "Base",
@@ -272,7 +273,9 @@
       "line": {
         "description": "Descripción",
         "qty": "Cant.",
-        "price": "Precio"
+        "price": "Precio",
+        "section": "Sección",
+        "note": "Nota"
       },
       "addLine": "+ Línea",
       "removeLine": "Quitar línea",
@@ -385,16 +388,10 @@
     "quotes": {
       "form": {
         "newTitle": "Nuevo presupuesto",
-        "editTitle": "Editar presupuesto {number}",
-        "create": "Crear presupuesto",
-        "save": "Guardar",
-        "customer": "Cliente",
         "date": "Fecha",
         "validUntil": "Válido hasta",
-        "validUntilHint": "Si lo dejas vacío, vale 30 días desde su fecha.",
         "created": "Presupuesto {number} creado",
-        "saved": "Presupuesto {number} guardado",
-        "failed": "No se pudo guardar el presupuesto"
+        "saved": "Presupuesto {number} guardado"
       },
       "numbering": {
         "title": "Numeración de presupuestos",
@@ -424,6 +421,7 @@
         "view": "Ver"
       },
       "status": {
+        "draft": "Borrador",
         "pending": "Pendiente",
         "expired": "Caducado",
         "accepted": "Aceptado",
@@ -433,9 +431,7 @@
       "detail": {
         "title": "Presupuesto {number}",
         "notFound": "Presupuesto no encontrado",
-        "loadError": "No se pudo cargar el presupuesto",
-        "edit": "Editar presupuesto",
-        "invoice": "Factura"
+        "loadError": "No se pudo cargar el presupuesto"
       },
       "answer": {
         "message": "Un presupuesto contestado ya no se puede cambiar.",
@@ -468,8 +464,110 @@
         "title": "Convertir {number} en factura",
         "note": "La factura lleva las líneas, los importes y las notas del presupuesto.",
         "failed": "No se pudo emitir la factura",
-        "cardFailed": "No se ha podido leer la ficha del cliente: escribe sus datos."
+        "cardFailed": "No se ha podido leer la ficha del cliente: escribe sus datos.",
+        "blocks": "Bloques que pasan a la factura"
       }
+    },
+    "document": {
+      "attention": "A la atención de",
+      "annex": "Anexo"
+    },
+    "sheet": {
+      "heading": "Presupuesto",
+      "issuer": "Emisor",
+      "customer": "Cliente",
+      "contact": "A la atención de",
+      "columns": {
+        "item": "Partida",
+        "qty": "Cant.",
+        "price": "Precio",
+        "rate": "Tipo",
+        "amount": "Importe"
+      },
+      "rows": {
+        "description": "Descripción",
+        "section": "Título de la sección",
+        "note": "Nota",
+        "subtotal": "Subtotal",
+        "addItem": "Partida",
+        "addSection": "Sección",
+        "addNote": "Nota"
+      },
+      "totals": {
+        "base": "Base imponible",
+        "total": "Total"
+      },
+      "blocks": {
+        "add": "Añadir un bloque",
+        "text": "Texto con título",
+        "payment": "Forma de pago",
+        "footnote": "Nota al pie",
+        "annex": "Anexo",
+        "title": "Título",
+        "body": "Texto",
+        "pageBreak": "Salto de página",
+        "paymentTitle": "Forma de pago",
+        "transfer": "Transferencia bancaria a {iban}"
+      },
+      "menu": {
+        "more": "Más opciones de {name}",
+        "move": "Mover {name}",
+        "up": "Subir",
+        "down": "Bajar",
+        "duplicate": "Duplicar",
+        "remove": "Quitar",
+        "cancel": "Cancelar"
+      },
+      "names": {
+        "item": "Partida {number}",
+        "section": "Sección {name}",
+        "note": "Nota",
+        "untitled": "sin título",
+        "footnote": "Nota al pie"
+      },
+      "removed": {
+        "block": "Bloque quitado",
+        "row": "Fila quitada",
+        "footnote": "Nota al pie quitada",
+        "undo": "Deshacer"
+      },
+      "move": {
+        "lifted": "{name} levantado. Usa las flechas para moverlo, Espacio para soltarlo y Escape para cancelar.",
+        "moved": "Posición {position} de {count}.",
+        "dropped": "{name} soltado en la posición {position} de {count}.",
+        "cancelled": "Movimiento cancelado: {name} vuelve a la posición {position}."
+      },
+      "problems": {
+        "customer": "Escribe el nombre del cliente o elige su ficha.",
+        "section": "Escribe el título de la sección.",
+        "note": "Escribe el texto de la nota.",
+        "block": "Escribe el texto del bloque.",
+        "item": "Escribe su descripción, su cantidad, su precio y su tipo.",
+        "noItem": "Añade al menos una partida.",
+        "fix": "Hay partes del presupuesto sin completar."
+      },
+      "actions": {
+        "save": "Guardar",
+        "markSent": "Marcar como enviado",
+        "accept": "Marcar como aceptado",
+        "reject": "Marcar como rechazado"
+      },
+      "sent": "Presupuesto {number} marcado como enviado",
+      "saveFailed": "No se pudo guardar el presupuesto",
+      "keptOnSheet": "Tus cambios siguen en la hoja.",
+      "answered": {
+        "accepted": "Aceptado el {date}",
+        "rejected": "Rechazado el {date}",
+        "invoiced": "Facturado en {number}",
+        "locked": "Un presupuesto contestado ya no se puede cambiar."
+      },
+      "unsaved": {
+        "title": "¿Descartar los cambios?",
+        "message": "Lo que has escrito en este presupuesto no se ha guardado.",
+        "keep": "Seguir editando",
+        "discard": "Descartar cambios"
+      },
+      "validDefault": "30 días desde su fecha"
     }
   }
 }

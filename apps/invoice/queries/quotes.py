@@ -8,6 +8,7 @@ from live.context import OperationContext
 from live.errors import NotFound
 from live.operations import operation
 
+from apps.invoice.line_kinds import with_subtotals
 from apps.invoice.models_quote import Quote
 from apps.invoice.queries.rows import _page
 from apps.invoice.schemas.quotes import QuoteListIn, QuoteOut, QuotePage, QuoteRefIn
@@ -46,12 +47,22 @@ def quote_row(quote: Quote) -> dict:
 
 def quote_detail(quote: Quote) -> dict:
     lines = quote.lines.order_by("position", "id").values(
-        "position", "description", "quantity", "unit_price", "tax_rate", "base_amount", "tax_amount", "total_amount"
+        "position",
+        "kind",
+        "description",
+        "quantity",
+        "unit_price",
+        "tax_rate",
+        "base_amount",
+        "tax_amount",
+        "total_amount",
     )
     return {
         **quote_row(quote),
+        "customer_contact": quote.customer_contact,
         "notes": quote.notes,
-        "lines": list(lines),
+        "lines": with_subtotals(list(lines)),
+        "blocks": quote.blocks,
         "decided_at": quote.decided_at,
         "decided_by": quote.decided_by,
         "created_at": quote.created_at,
@@ -89,9 +100,10 @@ def find_quote(quote_id, number: str | None, *, lock: bool = False) -> Quote:
                 "¿qué presupuestos no nos han contestado todavía?",
             ),
         },
-        "description": "List the quotes, newest first: number, customer, date, validity, total and status (pending, "
-        "accepted, rejected or invoiced; expired is a pending one past its validity, which the pending filter brings "
-        "too). Search by number or customer's name; filter by status, customer card and dates.",
+        "description": "List the quotes, newest first: number, customer, date, validity, total and status (draft, "
+        "not sent yet; pending, sent and waiting for the customer's answer; accepted, rejected or invoiced; expired is "
+        "a pending one past its validity, which the pending filter brings too). Search by number or customer's name; "
+        "filter by status, customer card and dates.",
     },
 )
 def list_quotes(ctx: OperationContext, params: QuoteListIn) -> dict:

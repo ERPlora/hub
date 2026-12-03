@@ -1,0 +1,67 @@
+import { describe, expect, it } from 'vitest';
+
+import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
+import { business, mountComposable, OWNER } from '../__tests__/mount-invoice';
+import { QUOTE } from '../__tests__/quote';
+import type { QuoteOut } from '../operations/quotes';
+import { useQuoteSheet } from './useQuoteSheet';
+
+const MAKER = withMenu('invoice', { ...OWNER, permissions: [...OWNER.permissions, 'invoice.view_quote', 'invoice.add_quote'] });
+const LOOKER = withMenu('invoice', { ...OWNER, permissions: ['invoice.view_invoice', 'invoice.view_quote'] });
+const CARD = { id: 'c1', name: 'Lema', company_name: 'Reformas Lema SL', tax_id: 'B11111111', address: 'Rúa Nova 1', postal_code: '15001', city: 'A Coruña', country: 'ES' };
+
+async function setup(id: string | undefined, session = MAKER) {
+  let sheet!: ReturnType<typeof useQuoteSheet>;
+  const m = await mountComposable(
+    () => {
+      sheet = useQuoteSheet(() => id);
+    },
+    { session },
+  );
+  m.answerBy({ '/api/customer/customers/detail': [200, CARD] });
+  await m.live();
+  await m.result('base.business.get', business());
+  await m.result('invoice.invoice.line_defaults', { tax_rate: '21.00' });
+  return { ...m, sheet: () => sheet };
+}
+
+describe('useQuoteSheet', () => {
+  it('a new sheet is written from scratch, with nothing to read', async () => {
+    const s = await setup(undefined);
+    expect(s.params('invoice.quote.get')).toEqual([]);
+    expect(s.sheet().ready.value).toBe(true);
+    expect(s.sheet().editable.value).toBe(true);
+    expect(s.sheet().draft.lines.lines.value).toHaveLength(1);
+  });
+
+  it('opens a saved quote as it is, with its card’s tax details, and changes it while a draft or pending', async () => {
+    const s = await setup('q1');
+    expect(s.params('invoice.quote.get')).toEqual([{ quote_id: 'q1' }]);
+    expect(s.sheet().ready.value).toBe(false);
+    await s.result('invoice.quote.get', { ...QUOTE, status: 'draft' } satisfies QuoteOut);
+    expect(s.sheet().ready.value).toBe(true);
+    expect(s.sheet().draft.customerName.value).toBe('Reformas Lema SL');
+    expect(s.sheet().editable.value).toBe(true);
+    await new Promise((done) => setTimeout(done, 0));
+    expect(s.sheet().draft.card.value?.customer_tax_id).toBe('B11111111');
+    expect(s.sheet().draft.dirty.value).toBe(false);
+  });
+
+  it.each([
+    ['accepted', MAKER],
+    ['invoiced', MAKER],
+    ['pending', LOOKER],
+  ] as const)('a quote %s cannot be changed by this person', async (status, session) => {
+    const s = await setup('q1', session);
+    await s.result('invoice.quote.get', { ...QUOTE, status });
+    expect(s.sheet().editable.value).toBe(false);
+  });
+
+  it('keeps what was typed when the quote changes on the server', async () => {
+    const s = await setup('q1');
+    await s.result('invoice.quote.get', { ...QUOTE, status: 'draft' });
+    s.sheet().draft.contact.value = 'Coral Verde';
+    await s.result('invoice.quote.get', { ...QUOTE, status: 'draft', notes: 'Other' }, {}, 2);
+    expect(s.sheet().draft.contact.value).toBe('Coral Verde');
+  });
+});

@@ -10,7 +10,19 @@ from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 from pydantic import BeforeValidator, model_validator
 
+from apps.invoice.line_kinds import LineKind
 from apps.invoice.models_quote import NAME_MAX_LENGTH, NUMBER_MAX_LENGTH, Quote
+from apps.invoice.schemas.blocks import (
+    BLOCKS,
+    CONTACT,
+    KIND,
+    MAX_BLOCKS,
+    BlockOut,
+    Blocks,
+    Kind,
+    complete_item,
+    with_an_item,
+)
 from apps.invoice.schemas.fields import (
     A_CUSTOMER,
     CUSTOMER_ID,
@@ -40,18 +52,30 @@ StatusFilter = Literal[*Quote.Status.values, "expired"]
 
 
 class QuoteLineIn(Schema):
+    kind: Kind = Field(LineKind.ITEM, description=KIND)
     description: _text(255, min_length=1) = Field(description="What is quoted.", json_schema_extra=IN_OWN_WORDS)
-    quantity: Decimal = Field(gt=0, max_digits=15, decimal_places=3, description="Quantity, up to three decimals.")
-    unit_price: int = Field(
-        ge=0, le=MAX_AMOUNT, description="Unit price WITHOUT tax, in cents.", json_schema_extra={"money": True}
+    quantity: Decimal | None = Field(
+        None, gt=0, max_digits=15, decimal_places=3, description="Quantity, up to three decimals."
     )
-    tax_rate: Decimal = Field(
+    unit_price: int | None = Field(
+        None,
+        ge=0,
+        le=MAX_AMOUNT,
+        description="Unit price WITHOUT tax, in cents.",
+        json_schema_extra={"money": True},
+    )
+    tax_rate: Decimal | None = Field(
+        None,
         ge=0,
         le=100,
         max_digits=5,
         decimal_places=2,
         description="Tax % of the line, of the business's territory (VAT, IGIC or IPSI), such as 21, 10 or 4.",
     )
+
+    @model_validator(mode="after")
+    def _priced(self):
+        return complete_item(self, "quantity", "unit_price", "tax_rate")
 
 
 class QuoteRefIn(Schema):
@@ -93,10 +117,15 @@ class QuoteCreateIn(QuoteCustomerIn):
         description="Last day it is valid (YYYY-MM-DD), never before its date: leave it out for 30 days after "
         "its date.",
     )
+    customer_contact: _text(NAME_MAX_LENGTH) = Field("", description=CONTACT, json_schema_extra=IN_OWN_WORDS)
     notes: _text(2000) = Field("", description="Free notes printed on the quote.")
-    lines: list[QuoteLineIn] = Field(
-        min_length=1, max_length=100, title=gettext_noop("Lines"), description="The lines, 1 to 100."
+    lines: with_an_item(QuoteLineIn) = Field(
+        min_length=1,
+        max_length=100,
+        title=gettext_noop("Lines"),
+        description="The rows, 1 to 100, at least one an item.",
     )
+    blocks: Blocks = Field([], max_length=MAX_BLOCKS, description=BLOCKS)
 
     @model_validator(mode="after")
     def _someone(self):
@@ -106,7 +135,7 @@ class QuoteCreateIn(QuoteCustomerIn):
 
 
 class QuoteUpdateIn(QuoteRefIn, QuoteCustomerIn):
-    """What changes of a pending quote: only what is sent."""
+    """What changes of a draft or pending quote: only what is sent."""
 
     customer_id: UUID | Literal[""] | None = Field(
         None,
@@ -120,18 +149,24 @@ class QuoteUpdateIn(QuoteRefIn, QuoteCustomerIn):
     valid_until: dt.date | None = Field(
         None, ge=FIRST_DAY, le=LAST_DAY, description="Last day it is valid (YYYY-MM-DD), never before its date."
     )
+    customer_contact: _text(NAME_MAX_LENGTH) | None = Field(
+        None, description=CONTACT + " Empty removes it.", json_schema_extra=IN_OWN_WORDS
+    )
     notes: _text(2000) | None = Field(None, description="Free notes printed on the quote; empty removes them.")
-    lines: list[QuoteLineIn] | None = Field(
+    lines: with_an_item(QuoteLineIn) | None = Field(
         None,
         min_length=1,
         max_length=100,
         title=gettext_noop("Lines"),
-        description="All its lines, 1 to 100: they replace the ones it had.",
+        description="All its rows, 1 to 100, at least one an item: the rows given replace the ones it had.",
+    )
+    blocks: Blocks | None = Field(
+        None, max_length=MAX_BLOCKS, description=BLOCKS + " The blocks given replace the ones it had."
     )
 
 
 class QuoteDecisionIn(QuoteRefIn):
-    """A pending quote the customer answered."""
+    """A draft or pending quote the customer answered, or a draft sent to them."""
 
 
 class QuoteConvertIn(QuoteRefIn, ManualTermsIn):
@@ -144,6 +179,12 @@ class QuoteConvertIn(QuoteRefIn, ManualTermsIn):
         "if none); leave it out to issue it to the quote's card.",
         json_schema_extra=A_CUSTOMER,
     )
+    blocks: Blocks | None = Field(
+        None,
+        max_length=MAX_BLOCKS,
+        description="The free blocks the invoice carries, as the quote's blocks says them; leave it out to carry all of "
+        "the quote's.",
+    )
 
 
 class QuoteListIn(PageIn):
@@ -152,8 +193,8 @@ class QuoteListIn(PageIn):
     search: str | None = Field(None, max_length=120, description=SEARCH + " Number or customer's name.")
     status: StatusFilter | None = Field(
         None,
-        description="Only those in this status: pending (expired or not), accepted, rejected or invoiced; or expired: "
-        "pending once their validity has passed.",
+        description="Only those in this status: draft (not sent yet), pending (expired or not), accepted, rejected or "
+        "invoiced; or expired: pending once their validity has passed.",
     )
     customer_id: UUID | None = Field(None, description="Only those of this customer card.")
     date_from: dt.date | None = Field(None, description="Dated this day or later (YYYY-MM-DD).")
@@ -166,6 +207,7 @@ class QuoteListIn(PageIn):
 
 class QuoteLineOut(Schema):
     position: int
+    kind: Kind
     description: str
     quantity: Decimal
     unit_price: Decimal = Field(description="Unit price WITHOUT tax, in cents with two decimals.")
@@ -173,12 +215,15 @@ class QuoteLineOut(Schema):
     base_amount: int = Field(json_schema_extra={"money": True})
     tax_amount: int = Field(json_schema_extra={"money": True})
     total_amount: int = Field(json_schema_extra={"money": True})
+    subtotal: int | None = Field(
+        description="A section's subtotal in cents: its items' bases.", json_schema_extra={"money": True}
+    )
 
 
 class QuoteRowOut(DocumentAmountsOut):
     id: UUID
     number: str
-    status: Status = Field(description="pending, accepted, rejected or invoiced.")
+    status: Status = Field(description="draft, pending, accepted, rejected or invoiced.")
     expired: bool = Field(description="Pending and its validity has passed.")
     date: dt.date
     valid_until: dt.date
@@ -187,8 +232,10 @@ class QuoteRowOut(DocumentAmountsOut):
 
 
 class QuoteOut(QuoteRowOut):
+    customer_contact: str
     notes: str
     lines: list[QuoteLineOut]
+    blocks: list[BlockOut]
     decided_at: dt.datetime | None = Field(description="When it was accepted or rejected.")
     decided_by: str = Field(description="Who accepted or rejected it.")
     created_at: dt.datetime

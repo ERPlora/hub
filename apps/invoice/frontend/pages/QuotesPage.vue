@@ -2,9 +2,9 @@
 // Invoicing → Quotes (INVOICE-F31, F28, F32): the live `invoice.quote.list` in a server-side DataTable — Number,
 // Customer, Total, Status (a pending quote past its validity says «Expired»), Date, Valid until —, the newest first,
 // 50 a page, search «Search quotes…» (number or customer) and the status and date filters on their columns; table or
-// cards. A row, or «View», opens its quote, where it is changed, accepted or rejected. «+», for whoever makes quotes,
-// opens «New quote»; the numbering button, for whoever keeps the numbering, opens «Quote numbering». New and answered
-// quotes come back through the stream by themselves.
+// cards. A row, or «View», opens its quote's sheet, where it is changed, accepted or rejected. «+», for whoever makes
+// quotes, opens the sheet of a new one; the numbering button, for whoever keeps the numbering, opens «Quote numbering».
+// New and answered quotes come back through the stream by themselves.
 import {
   type DataTableAction,
   type DataTableColumn,
@@ -20,7 +20,6 @@ import { useRouter } from 'vue-router';
 
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
-import QuoteFormModal from '../components/QuoteFormModal.vue';
 import QuoteNumberingModal from '../components/QuoteNumberingModal.vue';
 import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
@@ -91,7 +90,6 @@ const actions = computed<DataTableAction<QuoteRowOut>[]>(() => [
   { id: 'view', label: t('invoice.quotes.list.view'), icon: 'lucide:eye', pinned: true },
 ]);
 
-const creating = shallowRef(false);
 const numbering = shallowRef(false);
 
 function open(row: QuoteRowOut): void {
@@ -137,7 +135,7 @@ function onAction({ actionId, row }: { actionId: string; row: QuoteRowOut }): vo
       :columns="columns"
       @row-click="open"
       @action="onAction"
-      @add="creating = true"
+      @add="router.push('/invoice/quotes/new')"
     >
       <template #status="{ row }">
         <StatusPill
@@ -173,10 +171,6 @@ function onAction({ actionId, row }: { actionId: string; row: QuoteRowOut }): vo
         />
       </template>
     </DataTable>
-    <QuoteFormModal
-      v-if="canAdd"
-      v-model:open="creating"
-    />
     <QuoteNumberingModal
       v-if="canNumber"
       v-model:open="numbering"

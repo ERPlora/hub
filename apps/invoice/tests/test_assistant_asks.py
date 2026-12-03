@@ -67,6 +67,7 @@ TOOLS = {
     "invoice.quote.update",
     "invoice.quote.accept",
     "invoice.quote.reject",
+    "invoice.quote.mark_sent",
     "invoice.quote.convert",
     "invoice.quote.pdf",
     "invoice.quote_email.send",
@@ -247,6 +248,8 @@ OWN_WORDS = [
     ("en", "invoice.quote.accept", "Talleres Mercedes agreed to the estimate"),
     ("es", "invoice.quote.reject", "Talleres Mercedes no quiere el presupuesto PRE-2026-000007, márcalo así"),
     ("en", "invoice.quote.reject", "Talleres Mercedes turned PRE-2025-000317 down"),
+    ("es", "invoice.quote.mark_sent", "el PRE-2026-000007 ya se lo di en mano a Talleres Mercedes"),
+    ("en", "invoice.quote.mark_sent", "I handed Talleres Mercedes their estimate this morning"),
     ("es", "invoice.quote_numbering.get", "¿con qué número saldrá el siguiente presupuesto que hagamos?"),
     ("en", "invoice.quote_numbering.get", "what will our next estimate be called?"),
     ("es", "invoice.quote_numbering.update", "quiero que la numeración de los presupuestos lleve OFE delante"),
@@ -262,7 +265,7 @@ OWN_WORDS = [
 ]
 
 
-def test_invoice_offers_its_forty_two_tools():
+def test_invoice_offers_its_forty_three_tools():
     """Invoicing's assistant tools (``AI``, never ``INTERNAL``): a silent drop of a tool fails."""
     tools = {name for name, op in registry.items() if op.app_label == "invoice" and assistant.tools.is_tool(op)}
     assert all(isinstance(registry[name].ai_spec(), AI) for name in tools)

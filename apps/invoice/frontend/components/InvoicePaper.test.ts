@@ -26,6 +26,8 @@ const INVOICE = {
   customer_address: 'Calle Luna 3',
   customer_country: '',
   notes: 'Thanks',
+  customer_contact: '',
+  blocks: [],
   description: '',
   rectifies: null,
   base_amount: 2000,
@@ -39,7 +41,7 @@ const INVOICE = {
   currency: 'EUR',
   currency_decimals: 2,
   tax_breakdown: [{ tax: 'vat', regime: '01', qualification: 'subject', exempt_reason: '', rate: '21.00', surcharge_rate: '0.00', base: 2000, quota: 420, surcharge_quota: 0 }],
-  lines: [{ id: 'l1', position: 1, description: 'Course', quantity: '2.000', unit_price: '1000.00', discount_amount: 0, tax_rate: '21.00', surcharge_rate: '0.00', tax_category_key: '', base_amount: 2000, tax_amount: 420, total_amount: 2420, product_id: null }],
+  lines: [{ id: 'l1', position: 1, kind: 'item', description: 'Course', quantity: '2.000', unit_price: '1000.00', discount_amount: 0, tax_rate: '21.00', surcharge_rate: '0.00', tax_category_key: '', base_amount: 2000, tax_amount: 420, total_amount: 2420, product_id: null, subtotal: null }],
 } as unknown as InvoiceOut;
 
 async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en') {
@@ -84,6 +86,38 @@ describe('InvoicePaper', () => {
     ]);
     const es = await setup({ invoice: discounted }, 'es');
     expect(es.wrapper.findAll('[data-testid="invoice-paper-line"]')[1].findAll('td').map((td) => plain(td.text()))[2]).toBe('0,4132 €');
+  });
+
+  it('prints a section with its subtotal and a note among the lines, without their zero figures', async () => {
+    const empty = { quantity: '0', unit_price: '0', tax_rate: '0', base_amount: 0, tax_amount: 0, total_amount: 0 };
+    const lines = [{ ...INVOICE.lines[0], id: 's0', position: 0, kind: 'section', description: 'Kitchen', subtotal: 2000, ...empty }, INVOICE.lines[0]];
+    const s = await setup({ invoice: { ...INVOICE, lines: [...lines, { ...lines[0], id: 'n2', position: 2, kind: 'note', description: 'Tiles apart', subtotal: null }] } });
+    expect(s.text('invoice-paper-line-section')).toBe('Kitchen');
+    expect(s.wrapper.findAll('[data-testid="invoice-paper-line-subtotal"] td').map((td) => plain(td.text()))).toEqual(['Subtotal', '€20.00']);
+    expect(s.text('invoice-paper-line-note')).toBe('Tiles apart');
+    expect(s.wrapper.findAll('[data-testid="invoice-paper-line"]')).toHaveLength(1);
+  });
+
+  it('prints whom it is addressed to under the customer, and its blocks above the lines and under the totals', async () => {
+    const blocks = [{ kind: 'text', title: 'Object', body: 'Kitchen' }, { kind: 'lines' }, { kind: 'annex', title: 'Plans', body: 'Floor 1' }];
+    const s = await setup({ invoice: { ...INVOICE, customer_contact: 'Marta Ruiz', blocks } });
+    expect(s.text('invoice-paper-contact')).toBe('Attention of: Marta Ruiz');
+    const at = (testid: string) => s.find(testid).element;
+    const follows = (first: string, then: string) => !!(at(first).compareDocumentPosition(at(then)) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const titles = (testid: string) => s.find(testid).findAll('[data-testid="document-block-title"]').map((title) => title.text());
+    expect([titles('invoice-paper-blocks-before'), titles('invoice-paper-blocks-after')]).toEqual([['Object'], ['Plans']]);
+    expect(s.find('invoice-paper-blocks-after').find('[data-testid="document-block-annex"]').exists()).toBe(true);
+    expect(follows('invoice-paper-blocks-before', 'invoice-paper-line')).toBe(true);
+    expect(follows('invoice-paper-total', 'invoice-paper-blocks-after')).toBe(true);
+    expect(follows('invoice-paper-blocks-after', 'invoice-paper-note')).toBe(true);
+    expect((await setup({ invoice: { ...INVOICE, customer_contact: 'Marta Ruiz', blocks } }, 'es')).text('invoice-paper-contact')).toBe('A la atención de: Marta Ruiz');
+  });
+
+  it('without a contact nor blocks prints neither', async () => {
+    const s = await setup();
+    expect(s.find('invoice-paper-contact').exists()).toBe(false);
+    expect(s.find('invoice-paper-blocks-before').exists()).toBe(false);
+    expect(s.find('invoice-paper-blocks-after').exists()).toBe(false);
   });
 
   it('prints the issuer’s tax ID as the server composes it: ERPlora’s EU VAT number, not the one VeriFactu gets', async () => {

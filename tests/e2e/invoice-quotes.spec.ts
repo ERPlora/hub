@@ -1,20 +1,27 @@
-// Quotes in Chrome (apps/invoice/WORKBOOK.md): INVOICE-F32, the owner changes the prefix of the quotes in Invoicing →
-// Quotes; INVOICE-F28, they make a quote for a company with its card of Customers and two lines and another for a person
-// by name only, and both show in the list with their number and «Pending»; INVOICE-F31, the company's is found and opened
-// with its lines and totals; INVOICE-F29, it opens with its card, the card is taken away and its notes change, and the
-// quote keeps the name and is no longer linked to the card; INVOICE-F30, the company accepts it and the person rejects theirs, and neither
-// can be changed after. The quote numbering goes back as it was and what the run makes is deleted.
+// Quotes written on their sheet, in Chrome and in the three sizes (apps/invoice/WORKBOOK.md): INVOICE-F36, «+» in
+// Quotes opens the sheet of a new quote; the customer comes from Customers with their tax details, «Attention of» is
+// written, the table gets a section, two items and a note, a titled text goes above the table and an annex under the
+// totals, a row moves with its «⋮» and another with the keyboard, and the totals add up while typing; saved, it is a
+// draft with its number. INVOICE-F33, its PDF downloads under its name; INVOICE-F30, it is accepted and the sheet no
+// longer changes; INVOICE-F35, it becomes its invoice, whose page opens. INVOICE-F32, the numbering's prefix, and
+// INVOICE-F37 and F29, a draft marked as sent and then changed, and leaving with unsaved changes asks first. The quote
+// numbering goes back as it was and what the run makes is deleted.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { cleanUp as cleanCards, createCard, pickCustomer } from './customer-helpers';
-import { A, api, horizontalOverflow, login, psql, saveSessionForTheSweep, shown } from './helpers';
-import { flowShots, openDialog } from './invoice-helpers';
+import { A, api, capture, horizontalOverflow, login, psql, shown } from './helpers';
+import { cleanInvoices, convertQuote, readyToInvoice } from './invoice-helpers';
 import { stamp } from './sale-helpers';
+import { compactBar, pressBarAction } from './topbar';
 
 const RUN = stamp();
-const COMPANY = `e2e Presupuesto ${RUN}`;
-const PERSON = `e2e Particular ${RUN}`;
+const COMPANY = `e2e Hoja ${RUN}`;
 const PREFIX = `E2E${RUN}`.slice(0, 20);
+const SIZES = [
+  { label: '390', width: 390, height: 844 },
+  { label: '1024', width: 1024, height: 768 },
+  { label: '1440', width: 1440, height: 900 },
+] as const;
 
 interface Numbering {
   prefix: string;
@@ -23,156 +30,155 @@ interface Numbering {
 }
 
 let before: Numbering | undefined;
-/** The company's card in Customers, made for the run. */
 let card: { id: string; name: string } | undefined;
 
 test.beforeAll(async ({ browser }) => {
-  const context = await browser.newContext({ baseURL: A });
-  await login(await context.newPage(), A, '/invoice/quotes');
+  const context = await readyToInvoice(browser);
   before = (await api<Numbering>(context, A, 'GET', '/invoice/quote_numbering')).data;
-  card = await createCard(context, { name: COMPANY });
+  expect((await api(context, A, 'POST', '/invoice/quote_numbering', { prefix: PREFIX, format: before.format })).status).toBe(200);
+  card = await createCard(context, { name: COMPANY, tax_id: 'B12345674', address: 'Calle Luna 3', postal_code: '28013', city: 'Madrid' });
   await context.close();
 });
 
 test.afterAll(async ({ browser }) => {
-  const made = `select id from invoice_quote where customer_name in ('${COMPANY}', '${PERSON}')`;
-  psql(`delete from invoice_quoteline where quote_id in (${made}); delete from invoice_quote where id in (${made})`);
+  const made = `select id from invoice_quote where customer_name like 'e2e Hoja ${RUN}%'`;
+  psql(
+    [`delete from invoice_invoiceemail where quote_id in (${made})`, `delete from invoice_quoteline where quote_id in (${made})`, `delete from invoice_quote where id in (${made})`].join('; '),
+  );
+  cleanInvoices();
   cleanCards();
   if (!before) return;
   const context = await browser.newContext({ baseURL: A });
   await login(await context.newPage(), A, '/invoice/quotes');
-  const back = await api(context, A, 'POST', '/invoice/quote_numbering', { prefix: before.prefix, format: before.format });
-  expect(back.status, 'the quote numbering back as it was').toBe(200);
+  expect((await api(context, A, 'POST', '/invoice/quote_numbering', { prefix: before.prefix, format: before.format })).status).toBe(200);
   await context.close();
 });
 
-/** «New quote», filled with `customer` (its card, when it has one) and its `lines` (description and price, 1 unit at
- *  21 % unless said). */
-async function makeQuote(page: Page, customer: string, lines: { description: string; price: string; quantity?: string }[], withCard?: { id: string; name: string }): Promise<void> {
-  await shown(page).locator('[data-testid=quote-list-add]').click();
-  const dialog = openDialog(page, 'quote-form');
-  await expect(dialog).toBeVisible();
-  if (withCard) await pickCustomer(page, dialog, withCard);
-  await dialog.locator('[data-testid=quote-form-customer] input').fill(customer);
-  for (const [index, line] of lines.entries()) {
-    if (index > 0) await dialog.locator('[data-testid=invoice-lines-add]').click();
-    const row = dialog.locator('[data-testid^=invoice-line-][data-testid$=-description]').nth(index);
-    await row.locator('input').fill(line.description);
-    const uid = (await row.getAttribute('data-testid'))?.split('-')[2];
-    await dialog.locator(`[data-testid=invoice-line-${uid}-quantity] input`).fill(line.quantity ?? '1');
-    await dialog.locator(`[data-testid=invoice-line-${uid}-price] input`).fill(line.price);
-    await dialog.locator(`[data-testid=invoice-line-${uid}-tax-rate] input`).fill('21');
-  }
-  if (customer === COMPANY) {
-    await flowShots(page, 'INVOICE-F28', async (p) => {
-      await expect(openDialog(p, 'quote-form')).toBeVisible();
-    });
-  }
-  await dialog.locator('[data-testid=quote-form-submit]').click();
-  await expect(dialog).toBeHidden();
+/** Picks `option` in the «⋮» or «+» menu that `opener` opens: a popover, or a sheet from the bottom on a phone. */
+async function pick(page: Page, opener: Locator, menu: string, option: string): Promise<void> {
+  await opener.click();
+  const item = page.locator(`[data-testid=${menu}-${option}]`).last();
+  await expect(item).toBeVisible();
+  await item.click();
+  await expect(item).toBeHidden();
 }
 
-/** The listed quote of `customer`, found by the search. */
-async function listed(page: Page, customer: string): Promise<Locator> {
-  await shown(page).locator('[data-testid=quote-list-search] input').fill(customer);
-  return shown(page).locator('[data-testid=quote-list-row]', { hasText: customer }).first();
-}
-
-/** Asks to mark the open quote `answer` and confirms it. */
-async function answer(page: Page, number: string, answer: 'accepted' | 'rejected'): Promise<void> {
-  await shown(page).locator(`[data-testid=quote-detail-${answer === 'accepted' ? 'accept' : 'reject'}]`).click();
-  const confirm = page.locator('ion-modal').filter({ hasText: `Mark ${number} as ${answer}?` }).last();
+async function confirmAnswer(page: Page, question: string): Promise<void> {
+  const confirm = page.locator('ion-modal').filter({ hasText: question }).last();
   await expect(confirm).toBeVisible();
   await confirm.locator('.ep-form-modal__submit').click();
   await expect(confirm).toBeHidden();
 }
 
-test('INVOICE-F32, F28, F31, F29 and F30: quotes are numbered, made, found, changed and answered on the screens', async ({ page }) => {
+/** The sheet of a new quote for the run's company, with a section, two items, a note, a titled text and an annex. */
+async function writeSheet(page: Page, customer: string): Promise<Locator> {
+  const sheet = shown(page);
+  await expect(sheet.locator('[data-testid=sheet-heading]')).toHaveText('Quote');
+  await pickCustomer(page, sheet, card!);
+  await sheet.locator('[data-testid=sheet-customer-name]').fill(customer);
+  await expect(sheet.locator('[data-testid=sheet-customer-details]')).toContainText('B12345674');
+  await sheet.locator('[data-testid=sheet-contact]').fill('Coral Verde');
+  // The section goes on top with its «⋮»: it groups the items under it.
+  await sheet.locator('[data-testid=sheet-add-section]').click();
+  await sheet.locator('[data-testid=sheet-row-2-description]').fill('Migration of the shop');
+  await pick(page, sheet.locator('[data-testid=sheet-row-2-more]'), 'sheet-row-2-menu', 'up');
+  await sheet.locator('[data-testid=sheet-row-1-description]').fill('Analysis of the copy');
+  await sheet.locator('[data-testid=sheet-row-1-qty]').fill('4');
+  await sheet.locator('[data-testid=sheet-row-1-price]').fill('45');
+  await sheet.locator('[data-testid=sheet-add-item]').click();
+  await sheet.locator('[data-testid=sheet-row-3-description]').fill('Server set-up');
+  await sheet.locator('[data-testid=sheet-row-3-qty]').fill('2');
+  await sheet.locator('[data-testid=sheet-row-3-price]').fill('90');
+  await sheet.locator('[data-testid=sheet-add-note]').click();
+  await sheet.locator('[data-testid=sheet-row-4-description]').fill('Root access needed');
+  // The note goes above the second item with the keyboard: Space, ↑, Space.
+  const handle = sheet.locator('[data-testid=sheet-row-4-handle]');
+  await handle.focus();
+  await page.keyboard.press('Space');
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('Space');
+  await expect(sheet.locator('.sheet-row:not(.sheet-row--head)')).toHaveClass([/--section/, /--item/, /--note/, /--item/]);
+  // A titled text above the table and an annex under the totals.
+  await pick(page, sheet.locator('[data-testid=sheet-insert-before-start]'), 'sheet-insert-before-start-menu', 'text');
+  await sheet.locator('[data-testid=sheet-block-2-title]').fill('Object');
+  await sheet.locator('[data-testid=sheet-block-2-body]').fill('Move the online shop to the new server.');
+  await pick(page, sheet.locator('[data-testid=sheet-insert-after-start]'), 'sheet-insert-after-start-menu', 'annex');
+  await sheet.locator('[data-testid=sheet-block-3-title]').fill('Annex: security review');
+  await sheet.locator('[data-testid=sheet-block-3-body]').fill('- Passwords changed\n- Admin users cleaned');
+  await expect(sheet.locator('[data-testid=sheet-block-3-break]')).toHaveText('Page break');
+  // 4 × 45 + 2 × 90 = 360.00 in the section; 21 % VAT: 75.60; total 435.60.
+  await expect(sheet.locator('[data-testid=sheet-subtotal-2]')).toContainText(/360[.,]00/);
+  await expect(sheet.locator('[data-testid=sheet-totals-total]')).toContainText(/435[.,]60/);
+  return sheet;
+}
+
+for (const size of SIZES) {
+  test(`INVOICE-F36, F33, F30 and F35 at ${size.label}: a quote written on its sheet, saved, printed, accepted and invoiced`, async ({ page }) => {
+    await page.setViewportSize({ width: size.width, height: size.height });
+    await login(page, A, '/invoice/quotes');
+    await shown(page).locator('[data-testid=quote-list-add]').click();
+    await page.waitForURL(/\/invoice\/quotes\/new$/);
+    const sheet = await writeSheet(page, `${COMPANY} ${size.label}`);
+    expect(await horizontalOverflow(page), 'the sheet fits the screen').toBeLessThanOrEqual(0);
+    await capture(page, `APP-INVOICE-F36-${size.label}`, { fullPage: true });
+
+    // Saved: a draft with its number, on its own page.
+    if (compactBar(page)) await expect(shown(page).locator('[data-testid=quote-sheet-foot-total]')).toContainText(/435[.,]60/);
+    await shown(page).locator('[data-testid=quote-sheet-save]').click();
+    await page.waitForURL(/\/invoice\/quotes\/[0-9a-f-]{36}$/);
+    await expect(shown(page).locator('[data-testid=quote-sheet-status]')).toHaveText('Draft');
+    const number = (await shown(page).locator('[data-testid=sheet-number]').innerText()).trim();
+    expect(number).toMatch(new RegExp(`^${PREFIX}-`));
+    const id = page.url().split('/').at(-1) ?? '';
+    const saved = (await api<{ status: string; blocks: { kind: string }[]; lines: { kind: string }[]; customer_contact: string }>(page.context(), A, 'GET', `/invoice/quotes/detail?quote_id=${id}`)).data;
+    expect(saved.status).toBe('draft');
+    expect(saved.customer_contact).toBe('Coral Verde');
+    expect(saved.lines.map((line) => line.kind)).toEqual(['section', 'item', 'note', 'item']);
+    expect(saved.blocks.map((block) => block.kind)).toEqual(['text', 'lines', 'annex']);
+
+    // INVOICE-F33: its PDF, under its name.
+    const download = page.waitForEvent('download');
+    await pressBarAction(page, 'quote-sheet-pdf');
+    expect((await download).suggestedFilename()).toBe(`${number}.pdf`);
+
+    // INVOICE-F30: accepted, it reads as the paper prints it.
+    await pressBarAction(page, 'quote-sheet-accept');
+    await confirmAnswer(page, `Mark ${number} as accepted?`);
+    await expect(shown(page).locator('[data-testid=quote-sheet-status]')).toHaveText('Accepted');
+    await expect(shown(page).locator('[data-testid=quote-sheet-answered]')).toContainText('Accepted on');
+    await expect(sheet.locator('[data-testid=sheet-customer-name]')).toHaveCount(0);
+    await capture(page, `APP-INVOICE-F30-${size.label}`, { fullPage: true });
+
+    // INVOICE-F35: its invoice, with its blocks.
+    await convertQuote(page, 'B12345674', async () => {
+      await capture(page, `APP-INVOICE-F35-${size.label}`);
+    });
+    await expect(shown(page).locator('[data-testid=invoice-detail-quote-link]')).toHaveText(number);
+  });
+}
+
+test('INVOICE-F37 and F29: a draft marked as sent stays changeable; leaving with unsaved changes asks first', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await login(page, A, '/invoice/quotes');
-  await saveSessionForTheSweep(page.context());
-
-  // INVOICE-F32: the quotes start with the run's prefix from now on.
-  await shown(page).locator('[data-testid=quote-numbering-open]').click();
-  const numbering = openDialog(page, 'quote-numbering');
-  await expect(numbering.locator('[data-testid=quote-numbering-next]')).toContainText(before?.next_number ?? 'PRE');
-  await numbering.locator('[data-testid=quote-numbering-prefix] input').fill(PREFIX);
-  await flowShots(page, 'INVOICE-F32', async (p) => {
-    await expect(openDialog(p, 'quote-numbering')).toBeVisible();
+  const made = await api<{ id: string; number: string }>(page.context(), A, 'POST', '/invoice/quotes', {
+    customer_name: `${COMPANY} sent`,
+    lines: [{ description: 'Hours of work', quantity: '2', unit_price: 4000, tax_rate: '21' }],
   });
-  await numbering.locator('[data-testid=quote-numbering-submit]').click();
-  await expect(numbering).toBeHidden();
+  expect(made.status).toBe(201);
+  await page.goto(`${A}/invoice/quotes/${made.data.id}`);
+  const sheet = shown(page);
+  await expect(sheet.locator('[data-testid=quote-sheet-status]')).toHaveText('Draft');
+  await sheet.locator('[data-testid=quote-sheet-mark-sent]').click();
+  await expect(sheet.locator('[data-testid=quote-sheet-status]')).toHaveText('Pending');
+  await expect(sheet.locator('[data-testid=quote-sheet-mark-sent]')).toHaveCount(0);
 
-  // INVOICE-F28: 20 hours at 40 and 150 of material, and the person's by name only.
-  await makeQuote(page, COMPANY, [
-    { description: 'e2e Hours of painting and preparing the walls of the second floor', price: '40', quantity: '20' },
-    { description: 'e2e Material', price: '150' },
-  ], card);
-  await makeQuote(page, PERSON, [{ description: 'e2e Visit', price: '60' }]);
-
-  const row = await listed(page, COMPANY);
-  await expect(row).toContainText(new RegExp(`${PREFIX}-\\d{4}-\\d{6}`));
-  await expect(row.locator('[data-testid=quote-list-status]')).toHaveText('Pending');
-  await expect(row).toContainText(/1[.,]149[.,]50/);
-  await flowShots(page, 'INVOICE-F31-list', async (p) => {
-    await expect(shown(p).locator('[data-testid=quote-list-row]', { hasText: COMPANY }).first()).toBeVisible();
-  });
-
-  // INVOICE-F31: its page, with its lines and its totals: 950.00 + 21 % = 1,149.50.
-  await row.click();
-  await page.waitForURL(/\/invoice\/quotes\/[0-9a-f-]+$/);
-  const detail = shown(page);
-  const number = (await detail.locator('[data-testid=quote-detail-title]').innerText()).replace('Quote ', '').trim();
-  expect(number).toMatch(new RegExp(`^${PREFIX}-`));
-  await expect(detail.locator('[data-testid=quote-detail-customer]')).toHaveText(COMPANY);
-  await expect(detail.locator('[data-testid=invoice-line-row]')).toHaveCount(2);
-  await expect(detail.locator('[data-testid=invoice-detail-total]')).toContainText(/1[.,]149[.,]50/);
-  // A long line wraps on a phone instead of pushing the page sideways.
-  await page.setViewportSize({ width: 375, height: 667 });
-  await expect(detail.locator('[data-testid=invoice-line-row]').first()).toBeVisible();
-  expect(await horizontalOverflow(page), 'the lines fit the phone').toBeLessThanOrEqual(0);
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await flowShots(page, 'INVOICE-F31', async (p) => {
-    await expect(shown(p).locator('[data-testid=quote-detail-accept]')).toBeVisible();
-  });
-
-  // INVOICE-F29: it opens with its card; the card taken away and a note, saved; the page follows it.
-  const id = page.url().split('/').at(-1) ?? '';
-  const linked = async () => (await api<{ customer_id: string | null; customer_name: string }>(page.context(), A, 'GET', `/invoice/quotes/detail?quote_id=${id}`)).data;
-  expect((await linked()).customer_id).toBe(card?.id);
-  await detail.locator('[data-testid=quote-detail-edit]').click();
-  const edit = openDialog(page, 'quote-form');
-  await expect(edit.locator('[data-testid=quote-form-customer] input')).toHaveValue(COMPANY);
-  await expect(edit.locator('[data-testid=customer-search-trigger]')).toContainText(COMPANY);
-  await edit.locator('[data-testid=customer-search-trigger]').click();
-  const search = page.locator('ion-modal[data-testid=customer-search-modal]');
-  await search.locator('[data-testid=customer-search-remove]').click();
-  await expect(search).toBeHidden();
-  await edit.locator('[data-testid=quote-form-notes] input').fill('e2e Materials not included');
-  await edit.locator('[data-testid=quote-form-submit]').click();
-  await expect(edit).toBeHidden();
-  await expect(detail.locator('[data-testid=quote-detail-notes]')).toHaveText('e2e Materials not included');
-  expect(await linked()).toMatchObject({ customer_id: null, customer_name: COMPANY });
-
-  // INVOICE-F30: accepted, it says who and when and no longer changes.
-  await answer(page, number, 'accepted');
-  await expect(detail.locator('[data-testid=quote-detail-status]')).toHaveText('Accepted');
-  await expect(detail.locator('[data-testid=quote-detail-decided]')).toBeVisible();
-  await expect(detail.locator('[data-testid=quote-detail-edit]')).toHaveCount(0);
-  await flowShots(page, 'INVOICE-F30', async (p) => {
-    await expect(shown(p).locator('[data-testid=quote-detail-decided]')).toBeVisible();
-  });
-
-  // The person's, rejected.
-  await detail.locator('[data-testid=quote-detail-back]').click();
-  const theirs = await listed(page, PERSON);
-  await theirs.click();
-  await page.waitForURL(/\/invoice\/quotes\/[0-9a-f-]+$/);
-  const personNumber = (await shown(page).locator('[data-testid=quote-detail-title]').innerText()).replace('Quote ', '').trim();
-  await answer(page, personNumber, 'rejected');
-  await expect(shown(page).locator('[data-testid=quote-detail-status]')).toHaveText('Rejected');
-  await expect(shown(page).locator('[data-testid=quote-detail-accept]')).toHaveCount(0);
-
-  const statuses = psql(`select string_agg(status, ',' order by customer_name) from invoice_quote where customer_name in ('${COMPANY}', '${PERSON}')`);
-  expect(statuses.trim()).toBe('rejected,accepted');
+  // INVOICE-F29: still changeable while pending.
+  await sheet.locator('[data-testid=sheet-contact]').fill('Ana Pérez');
+  await shown(page).locator('[data-testid=topbar-back]').click();
+  const ask = page.locator('ion-modal').filter({ hasText: 'Discard the changes?' }).last();
+  await expect(ask).toBeVisible();
+  await ask.locator('.ep-form-modal__cancel').click();
+  await expect(ask).toBeHidden();
+  await sheet.locator('[data-testid=quote-sheet-save]').click();
+  await expect.poll(async () => (await api<{ customer_contact: string }>(page.context(), A, 'GET', `/invoice/quotes/detail?quote_id=${made.data.id}`)).data.customer_contact).toBe('Ana Pérez');
 });

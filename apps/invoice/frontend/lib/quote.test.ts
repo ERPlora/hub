@@ -11,6 +11,7 @@ const YEN = { currency: 'JPY', decimals: 0 };
 
 const line = (over: Partial<QuoteLineOut> = {}): QuoteLineOut => ({
   position: 1,
+  kind: 'item',
   description: 'Hours of work',
   quantity: '20.000',
   unit_price: '4000.00',
@@ -18,6 +19,7 @@ const line = (over: Partial<QuoteLineOut> = {}): QuoteLineOut => ({
   base_amount: 80000,
   tax_amount: 16800,
   total_amount: 96800,
+  subtotal: null,
   ...over,
 });
 
@@ -31,8 +33,9 @@ describe('quoteStatus', () => {
 });
 
 describe('quoteTone', () => {
-  it('paints pending in progress, expired to look at, accepted and invoiced done and rejected blocked', () => {
-    expect(['pending', 'expired', 'accepted', 'rejected', 'invoiced'].map((s) => quoteTone(s as never))).toEqual([
+  it('paints a draft unsent, pending in progress, expired to look at, accepted and invoiced done and rejected blocked', () => {
+    expect(['draft', 'pending', 'expired', 'accepted', 'rejected', 'invoiced'].map((s) => quoteTone(s as never))).toEqual([
+      'neutral',
       'info',
       'warning',
       'success',
@@ -44,7 +47,7 @@ describe('quoteTone', () => {
 
 describe('QUOTE_STATUS_FILTERS', () => {
   it('are the statuses the server filters by, the expired ones among them', () => {
-    expect(QUOTE_STATUS_FILTERS).toEqual(['pending', 'expired', 'accepted', 'rejected', 'invoiced']);
+    expect(QUOTE_STATUS_FILTERS).toEqual(['draft', 'pending', 'expired', 'accepted', 'rejected', 'invoiced']);
   });
 });
 
@@ -52,8 +55,28 @@ describe('draftLinesOf', () => {
   it('types each line again as a person would, in the page’s language', () => {
     const lines = draftLinesOf([line(), line({ position: 2, description: 'Paint', quantity: '1.500', unit_price: '1250.00', tax_rate: '10.00' })], 'es', EUR);
     expect(lines).toEqual([
-      { uid: 1, description: 'Hours of work', quantity: '20', price: '40', taxRate: '21' },
-      { uid: 2, description: 'Paint', quantity: '1,5', price: '12,5', taxRate: '10' },
+      { uid: 1, kind: 'item', description: 'Hours of work', quantity: '20', price: '40', taxRate: '21' },
+      { uid: 2, kind: 'item', description: 'Paint', quantity: '1,5', price: '12,5', taxRate: '10' },
+    ]);
+  });
+
+  it('keeps a section and a note where they are, with their description and no figures, and sends them back so', () => {
+    const empty = { quantity: '0', unit_price: '0', tax_rate: '0', base_amount: 0, tax_amount: 0, total_amount: 0 };
+    const lines = draftLinesOf(
+      [line({ kind: 'section', description: 'Kitchen', subtotal: 80000, ...empty }), line({ position: 2 }), line({ position: 3, kind: 'note', description: 'Tiles apart', ...empty })],
+      'en',
+      EUR,
+    );
+    expect(lines.map(({ uid, kind, description, quantity, price, taxRate }) => [uid, kind, description, quantity, price, taxRate])).toEqual([
+      [1, 'section', 'Kitchen', '', '', ''],
+      [2, 'item', 'Hours of work', '20', '40', '21'],
+      [3, 'note', 'Tiles apart', '', '', ''],
+    ]);
+    expect(linesReady(lines)).toBe(true);
+    expect(lines.map((typed) => linePayload(typed, EUR))).toEqual([
+      { kind: 'section', description: 'Kitchen' },
+      { description: 'Hours of work', quantity: '20', unit_price: 4000, tax_rate: '21' },
+      { kind: 'note', description: 'Tiles apart' },
     ]);
   });
 

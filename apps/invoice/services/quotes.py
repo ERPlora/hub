@@ -1,6 +1,7 @@
-"""Quotes (INVOICE-F28 to INVOICE-F30): made with their own number, changed only while pending, and accepted or rejected
-once. The tax goes on top of each price and is closed once per rate, as on a manual invoice, so that a quote adds up
-to what its invoice will. A quote spends no number of an invoice series and VeriFactu never sees it.
+"""Quotes (INVOICE-F28 to INVOICE-F30): made as a draft with their own number, pending once sent, changed only while a
+draft or pending, and accepted or rejected once. The tax goes on top of each price and is closed once per rate, as on a
+manual invoice, so that a quote adds up to what its invoice will. A quote spends no number of an invoice series and
+VeriFactu never sees it.
 """
 
 import datetime as dt
@@ -13,8 +14,10 @@ from live.outbox import record_event
 
 from apps.customer.queries.reads import find_customer
 from apps.invoice import assistant_cards, events, fiscal
+from apps.invoice.line_kinds import QUOTE_FIGURES, LineKind
 from apps.invoice.models_quote import Quote, QuoteLine
 from apps.invoice.queries.quotes import find_quote, quote_detail
+from apps.invoice.schemas.blocks import stored_blocks
 from apps.invoice.schemas.quotes import QuoteCreateIn, QuoteDecisionIn, QuoteLineIn, QuoteOut, QuoteUpdateIn
 from apps.invoice.services.issuing import GENERAL_REGIME
 from apps.invoice.services.quote_numbering import quote_series_of_year, take_quote_number
@@ -26,10 +29,16 @@ from base import operations as base_operations
 #: How long a quote is valid when it does not say (Odoo's default validity, Stripe's default expiry).
 VALIDITY = dt.timedelta(days=30)
 VALID_UNTIL_BEFORE_DATE = _("The validity cannot be before the quote's date.")
-NOT_PENDING_TO_CHANGE = _("This quote can no longer be changed: a quote is changed only while it is pending.")
-NOT_PENDING_TO_ANSWER = _(
-    "This quote is no longer pending: only a pending quote is accepted or rejected. Nothing was changed."
+NOT_PENDING_TO_CHANGE = _(
+    "This quote can no longer be changed: a quote is changed only while it is a draft or pending."
 )
+ZERO_FIGURES = dict.fromkeys(QUOTE_FIGURES, 0)
+NOT_PENDING_TO_ANSWER = _(
+    "This quote can no longer be answered: only a draft or pending quote is accepted or rejected. Nothing was changed."
+)
+NOT_DRAFT = _("This quote is no longer a draft.")
+#: A quote is changed and answered until the customer says yes or no: a draft handed over is answered too.
+OPEN = (Quote.Status.DRAFT, Quote.Status.PENDING)
 
 
 def _card(ctx: OperationContext, data):
@@ -48,9 +57,10 @@ def _in_order(date: dt.date, valid_until: dt.date) -> None:
         raise Conflict(message, code="invoice.quote_valid_until_before_date", fields={"valid_until": message})
 
 
-def _write_lines(quote: Quote, items: list[QuoteLineIn]) -> None:
-    """The lines of ``quote`` and its money: the tax of each rate closed once over the sum of its bases."""
+def _write_lines(quote: Quote, rows: list[QuoteLineIn]) -> None:
+    """The rows of ``quote`` and its money: the tax of each rate closed once over the sum of its items' bases."""
     kind = business_tax_kind()
+    items = [row for row in rows if row.kind == LineKind.ITEM]
     lines = []
     for item in items:
         rate = item.tax_rate
@@ -58,29 +68,42 @@ def _write_lines(quote: Quote, items: list[QuoteLineIn]) -> None:
         base = round_half_up(item.quantity * item.unit_price)
         lines.append(fiscal.Line(key=key, base=base, tax=0, total=base))
     closed = fiscal.close_manual(lines)
+    priced = iter(closed.lines)
     quote.lines.all().delete()
     QuoteLine.objects.bulk_create(
-        QuoteLine(
-            quote=quote,
-            position=position,
-            description=item.description,
-            quantity=item.quantity,
-            unit_price=item.unit_price,
-            tax_rate=item.tax_rate,
-            base_amount=line.base,
-            tax_amount=line.tax,
-            total_amount=line.total,
-        )
-        for position, (item, line) in enumerate(zip(items, closed.lines, strict=True), start=1)
+        _row(quote, position, row, next(priced) if row.kind == LineKind.ITEM else None)
+        for position, row in enumerate(rows, start=1)
     )
     quote.base_amount = sum(line.base for line in closed.lines)
     quote.tax_amount = sum(line.tax for line in closed.lines)
     quote.total_amount = quote.base_amount + quote.tax_amount
 
 
-def _same_lines(quote: Quote, items: list[QuoteLineIn]) -> bool:
-    kept = list(quote.lines.order_by("position").values_list("description", "quantity", "unit_price", "tax_rate"))
-    return kept == [(item.description, item.quantity, item.unit_price, item.tax_rate) for item in items]
+def _row(quote: Quote, position: int, row: QuoteLineIn, line: fiscal.Line | None) -> QuoteLine:
+    """A row of ``quote``'s table: an item with its closed money, or a section or a note with only its text."""
+    if line is None:
+        return QuoteLine(quote=quote, position=position, kind=row.kind, description=row.description, **ZERO_FIGURES)
+    return QuoteLine(
+        quote=quote,
+        position=position,
+        description=row.description,
+        quantity=row.quantity,
+        unit_price=row.unit_price,
+        tax_rate=row.tax_rate,
+        base_amount=line.base,
+        tax_amount=line.tax,
+        total_amount=line.total,
+    )
+
+
+def _figures(kind: str, description: str, *figures) -> tuple:
+    return (kind, description, *(figures if kind == LineKind.ITEM else (0, 0, 0)))
+
+
+def _same_lines(quote: Quote, rows: list[QuoteLineIn]) -> bool:
+    kept = quote.lines.order_by("position").values_list("kind", "description", "quantity", "unit_price", "tax_rate")
+    sent = [_figures(row.kind, row.description, row.quantity, row.unit_price, row.tax_rate) for row in rows]
+    return list(kept) == sent
 
 
 @operation(
@@ -100,11 +123,14 @@ def _same_lines(quote: Quote, items: list[QuoteLineIn]) -> bool:
                 "prepara un presupuesto para Bodas Mar: catering para 80 personas a 35 € cada una",
             ),
         },
-        "description": "Make a quote (an estimate, not an invoice): the customer's name or their card, and its lines "
-        "(description, quantity, unit price WITHOUT tax in cents and the tax %), with notes, a date (today unless "
-        "said) and valid_until (30 days after its date unless said). It takes its own number (PRE-2026-000001), "
-        "never one of an invoice series, and stays pending until it is accepted or rejected. The server computes the "
-        "tax, closed once per rate.",
+        "description": "Make a quote (an estimate, not an invoice): the customer's name or their card, and its rows "
+        "in their order: items (description, quantity, unit price WITHOUT tax in cents and the tax %), "
+        "sections (a title that groups the items under it and closes with their subtotal) and notes (a line of text). "
+        "Optionally its contact person (customer_contact), its free blocks (titled texts and annexes, with the mark "
+        "of the place of the lines), notes printed under the totals, a date (today unless said) and valid_until (30 "
+        "days after its date unless said). It takes its own number (PRE-2026-000001), "
+        "never one of an invoice series, and is born a draft: it becomes pending once sent to the customer. The "
+        "server computes the tax, closed once per rate.",
         "risk": "normal",
         "summary": assistant_cards.lines,
     },
@@ -124,6 +150,8 @@ def create_quote(ctx: OperationContext, data: QuoteCreateIn) -> dict:
         valid_until=valid_until,
         customer=card,
         customer_name=data.customer_name or _card_name(card),
+        customer_contact=data.customer_contact,
+        blocks=stored_blocks(data.blocks),
         notes=data.notes,
         currency=base_operations.business_currency(ctx.scope),
         created_by=actor(ctx),
@@ -146,7 +174,9 @@ def _changes(ctx: OperationContext, quote: Quote, data: QuoteUpdateIn) -> list[s
         "customer_name": data.customer_name or _card_name(card) or None,
         "date": data.date,
         "valid_until": data.valid_until,
+        "customer_contact": data.customer_contact,
         "notes": data.notes,
+        "blocks": stored_blocks(data.blocks) if data.blocks is not None else None,
     }
     changed = [field for field, value in wanted.items() if value is not None and getattr(quote, field) != value]
     for field in changed:
@@ -172,22 +202,28 @@ def _changes(ctx: OperationContext, quote: Quote, data: QuoteUpdateIn) -> list[s
             "en": (
                 "change the validity of quote PRE-2026-000001 to 31 December",
                 "add a note to quote PRE-2026-000002: materials not included",
+                "put an upkeep section of 10 hours at 45 € in quote PRE-2026-000001",
+                "address quote PRE-2026-000002 to the attention of the technical director",
             ),
             "es": (
                 "cambia la validez del presupuesto PRE-2026-000001 al 31 de diciembre",
                 "pon en el presupuesto PRE-2026-000002 la nota: materiales no incluidos",
+                "cambia el presupuesto PRE-2026-000001: añade una sección de mantenimiento con 10 horas a 45 €",
+                "pon el presupuesto PRE-2026-000002 a la atención de la directora técnica",
             ),
         },
-        "description": "Change a pending quote (by its number): only what is sent changes, the customer, the date, "
-        "valid_until, the notes, or all its lines at once (the lines sent replace the old ones); an empty customer_id "
-        "unlinks its customer card. Its number never changes. An accepted, rejected or invoiced quote is refused.",
+        "description": "Change a draft or pending quote (by its number): only what is sent changes, the customer, its contact "
+        "person (customer_contact), the date, valid_until, the notes, its free blocks (all at once) or all its rows at once, "
+        "items, sections and notes in their order (the rows given replace the old ones: to put in a section or an item, read the "
+        "quote and give all its rows with the new one in its place); an empty customer_id unlinks its "
+        "customer card. Its number never changes. An accepted, rejected or invoiced quote is refused.",
         "risk": "normal",
         "summary": assistant_cards.lines,
     },
 )
 def update_quote(ctx: OperationContext, data: QuoteUpdateIn) -> dict:
     quote = find_quote(data.quote_id, data.number, lock=True)
-    if quote.status != Quote.Status.PENDING:
+    if quote.status not in OPEN:
         raise Conflict(str(NOT_PENDING_TO_CHANGE), code="invoice.quote_not_pending")
     changed = _changes(ctx, quote, data)
     _in_order(quote.date, quote.valid_until)
@@ -202,7 +238,7 @@ def update_quote(ctx: OperationContext, data: QuoteUpdateIn) -> dict:
 
 def _answer(ctx: OperationContext, data: QuoteDecisionIn, status: str, event: str) -> dict:
     quote = find_quote(data.quote_id, data.number, lock=True)
-    if quote.status != Quote.Status.PENDING:
+    if quote.status not in OPEN:
         raise Conflict(str(NOT_PENDING_TO_ANSWER), code="invoice.quote_not_pending")
     quote.status, quote.decided_at, quote.decided_by = status, _now(), actor(ctx)
     quote.updated_by = actor(ctx)
@@ -230,8 +266,8 @@ def _answer(ctx: OperationContext, data: QuoteDecisionIn, status: str, event: st
                 "marca como aceptado el presupuesto PRE-2026-000003",
             ),
         },
-        "description": "Mark a pending quote (by its number) as accepted by the customer, also once it has expired. "
-        "Only a pending quote can be; nothing else of it changes.",
+        "description": "Mark a draft or pending quote (by its number) as accepted by the customer, also once it has "
+        "expired. Only a draft or pending quote can be; nothing else of it changes.",
         "risk": "normal",
     },
 )
@@ -258,10 +294,51 @@ def accept_quote(ctx: OperationContext, data: QuoteDecisionIn) -> dict:
                 "marca como rechazado el presupuesto PRE-2026-000004",
             ),
         },
-        "description": "Mark a pending quote (by its number) as rejected by the customer, also once it has expired. "
-        "Only a pending quote can be; nothing else of it changes.",
+        "description": "Mark a draft or pending quote (by its number) as rejected by the customer, also once it has "
+        "expired. Only a draft or pending quote can be; nothing else of it changes.",
         "risk": "normal",
     },
 )
 def reject_quote(ctx: OperationContext, data: QuoteDecisionIn) -> dict:
     return _answer(ctx, data, Quote.Status.REJECTED, events.QUOTE_REJECTED)
+
+
+def mark_draft_sent(ctx: OperationContext, quote: Quote) -> bool:
+    """A draft becomes pending and tells it; any other quote stays as it is. Whether it was a draft."""
+    if quote.status != Quote.Status.DRAFT:
+        return False
+    quote.status, quote.updated_by = Quote.Status.PENDING, actor(ctx)
+    quote.save(update_fields=["status", "updated_by", "updated_at"])
+    record_event(ctx, events.QUOTE_SENT, {"quote_id": str(quote.id), "number": quote.number})
+    return True
+
+
+@operation(
+    "invoice.quote.mark_sent",
+    kind="command",
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
+    permission="invoice.add_quote",
+    input=QuoteDecisionIn,
+    output=QuoteOut,
+    ai={
+        "asks": {
+            "en": (
+                "I already handed quote PRE-2026-000003 to Reformas Lema",
+                "mark quote PRE-2026-000003 as sent",
+            ),
+            "es": (
+                "ya le he dado el presupuesto PRE-2026-000003 a Reformas Lema",
+                "marca como enviado el presupuesto PRE-2026-000003",
+            ),
+        },
+        "description": "Mark a draft quote as sent: the customer already has it, handed over in person or sent by "
+        "other means, and it waits for their answer as pending. Only a draft can be; emailing it marks it sent on its "
+        "own. Nothing else of it changes.",
+        "risk": "normal",
+    },
+)
+def mark_quote_sent(ctx: OperationContext, data: QuoteDecisionIn) -> dict:
+    quote = find_quote(data.quote_id, data.number, lock=True)
+    if not mark_draft_sent(ctx, quote):
+        raise Conflict(str(NOT_DRAFT), code="invoice.quote_not_draft")
+    return quote_detail(quote)

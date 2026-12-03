@@ -24,6 +24,16 @@ export interface DocumentLinkOut {
   number: string;
 }
 
+/** A row of a quote's or a manual invoice's table: an item, a section's title (it groups the items under it, up to the
+ *  next section) or a note (a line of text). A section and a note carry no figures. */
+export type LineKind = 'item' | 'section' | 'note';
+
+/** A free block of a document, in its order, or the mark of where its lines and totals go (`lines`): the blocks before
+ *  the mark go above the table, the ones after it under the totals. Its body is plain text with its line breaks; an
+ *  annex starts a new page on paper. */
+export type DocumentBlockOut = { kind: 'lines' } | { kind: 'text' | 'annex'; title: string; body: string };
+export type DocumentBlockIn = DocumentBlockOut;
+
 /** An invoice by its id or its number. */
 export interface InvoiceRefIn {
   invoice_id?: string;

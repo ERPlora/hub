@@ -250,6 +250,11 @@ async def quote_reject(request, data: QuoteDecisionIn):
     return await run_operation(request, services.quotes.reject_quote, data)
 
 
+@bind(router, "invoice.quote.mark_sent", "/invoice/quotes/mark_sent")
+async def quote_mark_sent(request, data: QuoteDecisionIn):
+    return await run_operation(request, services.quotes.mark_quote_sent, data)
+
+
 @bind(router, "invoice.quote.pdf", "/invoice/quotes/pdf")
 async def quote_pdf(request, params: Query[QuoteRefIn]):
     return await run_operation(request, queries.quote_documents.quote_pdf, params)
