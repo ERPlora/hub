@@ -243,13 +243,14 @@ def test_what_it_needs_is_made_in_the_same_plan_and_goes_on_with_it(business):
 
     run_pass()
 
-    assert {label: (row(a, label).state, row(a, label).chosen) for label in ("sale", "tax", "customer")} == {
+    assert {label: (row(a, label).state, row(a, label).chosen) for label in ("sale", "tax", "customer", "invoice")} == {
         "sale": (ON, True),
         "tax": (ON, False),
         "customer": (ON, False),
+        "invoice": (ON, False),
     }
-    assert hubs.hub_tables(["sale", "tax", "customer"]) <= tables(a)
-    assert outbox(a)[-1] == (events.APP_ENABLED, {"app": "sale", "along": ["customer", "tax"]})
+    assert hubs.hub_tables(["sale", "tax", "customer", "invoice"]) <= tables(a)
+    assert outbox(a)[-1] == (events.APP_ENABLED, {"app": "sale", "along": ["customer", "invoice", "tax"]})
 
 
 def test_the_pass_leaves_no_connection_to_the_hubs_database_open(business):

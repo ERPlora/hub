@@ -1,17 +1,17 @@
-// VeriFactu's record of a sale's fiscal document (VERIFACTU-F19): `verifactu.record.by_invoice`, followed live.
-// Renderless: the document mounts it only while VeriFactu is on, the person may read its records and the sale has
-// a fiscal document (`useLive` has no «skip»). It hands up the record (none while VeriFactu has none) or why it
+// VeriFactu's record of a fiscal document (VERIFACTU-F19): `verifactu.record.by_invoice`, followed live. Invoicing's,
+// imported by Sales for its tickets. Renderless: the document mounts it only while VeriFactu is on, the person may read
+// its records and there is a fiscal document (`useLive` has no «skip»). It hands up the record (none while VeriFactu has none) or why it
 // could not be read, and says nothing until the first answer.
 import { describe, expect, it } from 'vitest';
 
-import { errorFrame, flush, mountSale } from '../../__tests__/mount-sale';
+import { errorFrame, flush, mountInvoice } from '../__tests__/mount-invoice';
 import FiscalRecordFollower from './FiscalRecordFollower.vue';
 
 const OP = 'verifactu.record.by_invoice';
 const RECORD = { qr_svg: 'data:image/svg+xml;base64,PHN2Zy8+', qr_url: 'https://prewww2.aeat.es/x', csv: '' };
 
 async function setup() {
-  const m = await mountSale(FiscalRecordFollower, { props: { invoiceId: 'inv1' } });
+  const m = await mountInvoice(FiscalRecordFollower, { props: { invoiceId: 'inv1' } });
   const call = await m.live();
   return { ...m, call };
 }

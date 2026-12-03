@@ -124,9 +124,10 @@ def test_the_reason_is_in_the_language_of_whoever_turns_it_off():
 
 
 #: What VeriFactu needs that only it keeps on. Taxes, which it needs too, never goes off anyway: it is mandatory in every
-#: country and says so itself (hub#997, ``test_taxes_says_it_is_mandatory_before_that_verifactu_needs_it``).
-NAMES = {"invoice": "Invoicing", "sale": "Sales & POS", "customer": "Customers"}
-NAMES_ES = {"invoice": "Facturación", "sale": "Ventas / TPV", "customer": "Clientes"}
+#: country and says so itself (hub#997, ``test_taxes_says_it_is_mandatory_before_that_verifactu_needs_it``). Sales is not
+#: among them: Invoicing does not require it, so a business that only invoices by hand can turn it off.
+NAMES = {"invoice": "Invoicing", "customer": "Customers"}
+NAMES_ES = {"invoice": "Facturación", "customer": "Clientes"}
 
 
 @HUB_DB
@@ -202,6 +203,7 @@ def test_in_spain_the_list_says_verifactu_and_what_it_needs_stay_on(country):
     assert rows["verifactu"]["refusal"] == NEVER_OFF
     for app, name in NAMES.items():
         assert rows[app]["refusal"] == f"{name} can't be turned off: VeriFactu needs it. {NEVER_OFF}"
+    assert "VeriFactu" not in (rows["sale"]["refusal"] or "")
     assert rows["task"]["refusal"] is None
 
 

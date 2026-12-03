@@ -995,7 +995,7 @@ Pasos:
    ofrece «Desactivar» y dice ese motivo (BASE-F25).
 2. Da igual lo que haya en la cola: con registros por enviar o con todo ya contestado por la AEAT, la respuesta es
    la misma. VeriFactu sigue encendida y sus registros se quedan como estaban. Tampoco se pueden apagar las apps que
-   necesita: Facturación y, por ella, Impuestos, Ventas / TPV y Clientes; sus filas tampoco lo ofrecen y dicen por
+   necesita: Facturación y, por ella, Impuestos y Clientes; sus filas tampoco lo ofrecen y dicen por
    qué (hub#619).
 3. Un negocio sin país (una demo) es de España: tampoco se apaga.
 4. Mientras su estado dice «Activándose…» o «No se ha podido activar» todavía no ha estado encendida ni ha sellado

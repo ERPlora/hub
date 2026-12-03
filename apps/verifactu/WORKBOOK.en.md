@@ -1029,7 +1029,7 @@ If it fails: the message with "Retry".
 Involved: none
 
 ### VERIFACTU-F32 Prevent turning the app off once on
-<!-- from WORKBOOK.md sha256:98311aae0ac5 -->
+<!-- from WORKBOOK.md sha256:c4b8cdbf3cd9 -->
 Status: done — the platform asks when turning off (`base.app.disable`, hub#256) and VeriFactu answers with its
 `can_disable` (hub#267); in Spain, once on, it never goes off, and Apps does not offer "Turn off" (hub#618)
 Actor: system
@@ -1041,7 +1041,7 @@ Steps:
    and says that reason (BASE-F25).
 2. Whatever the queue holds makes no difference: with records to send or with everything already answered by the
    AEAT, the answer is the same. VeriFactu stays on and its records stay as they were. The apps it needs cannot be
-   turned off either: Invoicing and, through it, Taxes, Sales & POS and Customers; their rows do not offer it either
+   turned off either: Invoicing and, through it, Taxes and Customers; their rows do not offer it either
    and say why (hub#619).
 3. A business without a country (a demo) is in Spain: it does not go off either.
 4. While its status says "Turning on…" or "Could not turn on" it has not been on yet nor sealed anything: it can be

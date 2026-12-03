@@ -402,6 +402,7 @@ class IssueOut(Schema):
 class BySourceOut(Schema):
     found: bool
     invoice: InvoiceOut | None
+    sale_number: str = Field(description="The sale's number of the day, as its ticket prints it.")
 
 
 class DocumentOut(Schema):
