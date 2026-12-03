@@ -20,6 +20,7 @@ SECOND = dt.timedelta(seconds=1)
 HOUR = dt.timedelta(hours=1)
 KEY = "hub:1:base.visits:{due}"
 EAR = "hub:1:base.visits:{due}:ear"
+METRICS = "hub:1:base.visits:{due}:metrics"
 
 
 class Clock:
@@ -37,7 +38,7 @@ def valkey() -> FakeValkey:
 
 def worker(valkey: FakeValkey) -> VisitIndex:
     """A worker's index on the Valkey every worker shares."""
-    return VisitIndex(ValkeyStore(valkey, key=KEY, ear_key=EAR))
+    return VisitIndex(ValkeyStore(valkey, key=KEY, ear_key=EAR, metrics_key=METRICS))
 
 
 @pytest.fixture(params=["valkey", "memory"])
@@ -196,7 +197,7 @@ def test_a_listener_that_stops_renewing_is_replaced_once_its_lease_runs_out(valk
     first, second = worker(valkey), worker(valkey)
     assert first.ear() == (True, True)
 
-    valkey.clock.seconds += visit_index.EAR_LEASE_SECONDS - 1
+    valkey.clock.seconds += visit_index.LEASE_SECONDS - 1
     assert second.ear() == (False, False)
     valkey.clock.seconds += 1
 
@@ -209,6 +210,37 @@ def test_without_valkey_the_worker_always_listens():
 
     assert index.ear() == (True, True)
     assert index.ear() == (True, False)
+
+
+# ── Who publishes the metrics ─────────────────────────────────────────────────────────────────────────────────────
+
+
+def test_one_worker_at_a_time_publishes_the_metrics_and_another_once_its_lease_runs_out(valkey):
+    first, second = worker(valkey), worker(valkey)
+    assert (first.publishes(), second.publishes(), first.publishes()) == (True, False, True)
+
+    valkey.clock.seconds += visit_index.LEASE_SECONDS
+
+    assert (second.publishes(), first.publishes()) == (True, False)
+    assert 0 < valkey.ttl(METRICS) <= 60
+
+
+def test_a_worker_that_stops_lets_another_publish_at_once(valkey):
+    first, second = worker(valkey), worker(valkey)
+    assert first.publishes() is True
+
+    first.close()
+
+    assert second.publishes() is True
+
+
+def test_without_valkey_or_while_it_does_not_answer_every_worker_publishes(valkey):
+    """Never a minute without metrics: the alarms count missing data as breaching."""
+    first, second = worker(valkey), worker(valkey)
+    assert (VisitIndex().publishes(), first.publishes(), second.publishes()) == (True, True, False)
+    valkey.down = True
+
+    assert second.publishes() is True
 
 
 # ── Valkey that does not answer ───────────────────────────────────────────────────────────────────────────────────
@@ -303,7 +335,8 @@ def test_with_valkey_the_index_is_one_key_of_the_environment_in_one_slot(setting
 
     assert store is not None
     assert store.key == "pre-hub:1:base.visits:{due}"
-    assert key_slot(store.key.encode()) == key_slot(store.ear_key.encode())
+    slots = {key_slot(key.encode()) for key in (store.key, store.leases["ear"], store.leases["metrics"])}
+    assert len(slots) == 1
     pool = store.client.connection_pool
     assert pool.connection_kwargs["socket_timeout"] == 2 and pool.connection_kwargs["socket_connect_timeout"] == 2
     assert pool.connection_kwargs["host"] == "valkey.example"

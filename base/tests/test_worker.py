@@ -105,7 +105,7 @@ def hubs_pass(monkeypatch) -> list[dt.datetime]:
     """Stands in for the visits to the hubs with their own database (``base.hub_visits``; ``test_hub_visits.py``), and
     for the pace of control's steps, due on every tick (``base.control_pace``; ``test_control_pace.py``)."""
     passes: list[dt.datetime] = []
-    monkeypatch.setattr(worker.hub_visits, "HubVisits", lambda ear: SimpleNamespace(serve=lambda now, look: passes.append(now), close=lambda: None))
+    monkeypatch.setattr(worker.hub_visits, "HubVisits", lambda ear: SimpleNamespace(serve=lambda now, look: passes.append(now), close=lambda: None, publishes_metrics=lambda: True))
     every = SimpleNamespace(due=lambda now: True, moves_due=lambda now: True, ran=lambda now, worked: None, moved=lambda now, started: None, telling=lambda piece: piece)
     monkeypatch.setattr(worker.control_pace, "Ear", lambda: None)
     monkeypatch.setattr(worker.control_pace, "ControlPace", lambda ear: every)
@@ -642,7 +642,7 @@ def every_pass(monkeypatch, order: list[str], due: FakeDue, outbox: FakeRelay) -
     the moves and the reaper keep their own fakes (``moves_pass``, ``reaper``)."""
     monkeypatch.setattr(provision, "run_due", lambda now: order.append("due") or due(now))
     monkeypatch.setattr(relay, "run", lambda now, of_hubs=True: order.append("relay") or outbox(now, of_hubs=of_hubs))
-    monkeypatch.setattr(worker.hub_visits, "HubVisits", lambda ear: SimpleNamespace(serve=lambda now, look: order.append("hubs"), close=lambda: None))
+    monkeypatch.setattr(worker.hub_visits, "HubVisits", lambda ear: SimpleNamespace(serve=lambda now, look: order.append("hubs"), close=lambda: None, publishes_metrics=lambda: True))
     monkeypatch.setattr(worker, "_activations", lambda now: order.append("activations"))
     monkeypatch.setattr(worker, "_data", lambda now, stop=None: order.append("data"))
     monkeypatch.setattr(worker, "_usage", lambda now: order.append("usage"))
@@ -679,7 +679,7 @@ def test_with_databases_only_it_makes_the_hubs_databases_and_apps_tables_and_dro
     monkeypatch.setattr(scheduler, "run_due", lambda now: order.append("tasks") or [])
     monkeypatch.setattr(provision, "run_due", lambda now: order.append("due") or due(now))
     monkeypatch.setattr(relay, "run", lambda now, of_hubs=True: order.append("relay") or outbox(now, of_hubs=of_hubs))
-    monkeypatch.setattr(worker.hub_visits, "HubVisits", lambda ear: SimpleNamespace(serve=lambda now, look: order.append("hubs"), close=lambda: None))
+    monkeypatch.setattr(worker.hub_visits, "HubVisits", lambda ear: SimpleNamespace(serve=lambda now, look: order.append("hubs"), close=lambda: None, publishes_metrics=lambda: True))
     monkeypatch.setattr(worker, "_reap", lambda now: order.append("reap"))
     monkeypatch.setattr(worker, "_activations", lambda now: order.append("activations"))
     monkeypatch.setattr(worker, "_data", lambda now, stop=None: order.append("data"))
@@ -737,7 +737,7 @@ def test_with_its_own_tick_it_takes_a_new_demo_within_five_seconds(monkeypatch, 
     production and of the e2e's worker (``--databases-only``): it makes the hubs due in its passes and waits no longer
     than 5 s between two ticks."""
     monkeypatch.setattr(worker, "_activations", lambda now: None)
-    monkeypatch.setattr(worker.hub_visits, "HubVisits", lambda ear: SimpleNamespace(serve=lambda now, look: None, close=lambda: None))
+    monkeypatch.setattr(worker.hub_visits, "HubVisits", lambda ear: SimpleNamespace(serve=lambda now, look: None, close=lambda: None, publishes_metrics=lambda: True))
     monkeypatch.setattr(worker, "_data", lambda now, stop=None: None)
     stop = threading.Event()
     wait, waits = stop_after(stop, 3)
@@ -854,7 +854,7 @@ def test_the_moves_run_in_a_thread_of_their_own_in_a_pass_after_the_data_and_bef
 
     monkeypatch.setattr(worker, "Background", Recorded)
     monkeypatch.setattr(provision, "run_due", lambda now: order.append("due") or due(now))
-    monkeypatch.setattr(worker.hub_visits, "HubVisits", lambda ear: SimpleNamespace(serve=lambda now, look: order.append("hubs"), close=lambda: None))
+    monkeypatch.setattr(worker.hub_visits, "HubVisits", lambda ear: SimpleNamespace(serve=lambda now, look: order.append("hubs"), close=lambda: None, publishes_metrics=lambda: True))
     monkeypatch.setattr(worker, "_data", lambda now, stop=None: order.append("data"))
     monkeypatch.setattr(worker, "_usage", lambda now: order.append("usage"))
     monkeypatch.setattr(worker, "_moves", lambda now, stop=None: order.append("moves"))

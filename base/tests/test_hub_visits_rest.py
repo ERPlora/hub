@@ -84,7 +84,7 @@ KEY = "hub:1:base.visits:{due}"
 
 
 def on_valkey(valkey: FakeValkey) -> VisitIndex:
-    return VisitIndex(ValkeyStore(valkey, key=KEY, ear_key=f"{KEY}:ear"))
+    return VisitIndex(ValkeyStore(valkey, key=KEY, ear_key=f"{KEY}:ear", metrics_key=f"{KEY}:metrics"))
 
 
 def shared_valkey_workers(count: int, valkey: FakeValkey | None = None) -> list[HubVisits]:
