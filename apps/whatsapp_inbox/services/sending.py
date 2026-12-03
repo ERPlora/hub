@@ -25,12 +25,13 @@ from apps.whatsapp_inbox.queries.conversations import find_conversation
 from apps.whatsapp_inbox.queries.messages import MESSAGE_NOT_FOUND, message_out
 from apps.whatsapp_inbox.queries.reads import e164, live_conversations, preview
 from apps.whatsapp_inbox.queries.reasons import CAP_REACHED, NOT_CONNECTED
+from apps.whatsapp_inbox.queries.scheduled_pending import ON_ITS_WAY
 from apps.whatsapp_inbox.queries.templates import live_templates
 from apps.whatsapp_inbox.schemas.messages import MessageOut, MessageRefIn
 from apps.whatsapp_inbox.schemas.sending import SendIn
 from base.services.sessions import acting_hub_user
 
-from .deliveries import _ON_ITS_WAY, deliver
+from .deliveries import deliver
 from .writes import (
     NOT_A_NUMBER,
     _after_commit,
@@ -323,7 +324,7 @@ def retry_message(ctx: OperationContext, data: MessageRefIn) -> dict:
     )
     if message is None:
         raise NotFound(str(MESSAGE_NOT_FOUND), code="whatsapp_inbox.message_not_found")
-    if message.origin != Message.Origin.HUB or message.status not in _ON_ITS_WAY:
+    if message.origin != Message.Origin.HUB or message.status not in ON_ITS_WAY:
         raise Conflict(str(NOT_RETRYABLE), code="whatsapp_inbox.not_retryable")
     message.error_code = message.error_message = ""
     message.save(update_fields=["error_code", "error_message"])

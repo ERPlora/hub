@@ -1569,7 +1569,7 @@ whole series'.
 All of them but the Excel and the PDFs can be followed live.
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:7a0bfeadccbc -->
+<!-- from WORKBOOK.md sha256:a2aea4368623 -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
@@ -1594,7 +1594,7 @@ All of them but the Excel and the PDFs can be followed live.
 | Changes the prefix and the format of the quote numbering | keep the series | F32 | `invoice.quote_numbering.update` |
 | Sends the A4 page of an invoice to the Printing queue (with no printer to take it, it fails and says why) | view | F18 | `invoice.invoice.print` |
 | Emails an invoice with its PDF (once per request key) | issue | F26 | `invoice.email.send` |
-| Takes an email, of an invoice or of a quote, to send it, keeps how it ended and, every five minutes, hands over again the ones nobody took and tells as not confirmed the ones that stopped half-way | system only | F26, F34 | `invoice.email.claim`, `invoice.email.record`, `invoice.email.resume` |
+| Takes an email, of an invoice or of a quote, to send it, keeps how it ended and, only when one is left stuck, hands over again the ones nobody took and tells as not confirmed the ones that stopped half-way | system only | F26, F34 | `invoice.email.claim`, `invoice.email.record`, `invoice.email.resume` |
 | Saves the issuer as the system; nothing calls it today | only the system | — | `invoice.issuer.sync` |
 | Issues an ERPlora invoice with its VeriFactu record | only the system | F23 | `invoice.invoice.issue_platform` |
 

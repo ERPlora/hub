@@ -119,13 +119,15 @@ def test_navigation_is_the_drawer_and_its_settings():
 
 
 def test_the_daily_auto_close_is_a_scheduled_task_of_the_app():
-    # Declared in the AppConfig for the worker: every 5 minutes, collapsed when it catches up.
+    # Declared in the AppConfig for the worker: on demand, at the cut-off its pending says, at most every 5 minutes,
+    # collapsed when it catches up.
     assert config().scheduled_tasks == [
         {
             "name": "auto_close_sessions",
             "operation": "cash_register.session.auto_close",
             "cron": "*/5 * * * *",
             "catch_up": "collapse",
+            "pending": "cash_register.session.next_auto_close",
         }
     ]
 

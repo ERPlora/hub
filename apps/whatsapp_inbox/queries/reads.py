@@ -12,6 +12,9 @@ from apps.whatsapp_inbox.models.conversations import Conversation
 from apps.whatsapp_inbox.schemas.fields import PageIn
 from base.queries.people import hub_user_of
 
+#: Only the system context (``*``) holds it: the doors erplora.com calls, the reactions, the deliveries and the worker.
+RECEIVE = "whatsapp_inbox.receive"
+
 
 def e164(raw: str, ctx: OperationContext, *, from_whatsapp: bool = False) -> str:
     """``raw`` as the conversation's key (E.164). WhatsApp's bare digits are international; a number a

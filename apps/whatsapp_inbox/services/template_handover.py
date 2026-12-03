@@ -12,12 +12,14 @@ from live.outbox import record_event
 
 from apps.whatsapp_inbox import clock, events, gateway, samples
 from apps.whatsapp_inbox.models.templates import Template, TemplateSample
+from apps.whatsapp_inbox.queries.reads import RECEIVE
 from apps.whatsapp_inbox.queries.reasons import (
     HEADER_SAMPLE_MISSING_CODE,
     SAAS_UNREACHABLE_CODE,
     SEND_UNKNOWN_CODE,
     TEMPLATE_REFUSED_CODE,
 )
+from apps.whatsapp_inbox.queries.scheduled_pending import TEMPLATE_ON_ITS_WAY
 from apps.whatsapp_inbox.queries.templates import templates_of
 from apps.whatsapp_inbox.schemas.deliveries import RecordOut
 from apps.whatsapp_inbox.schemas.template_handover import (
@@ -30,8 +32,6 @@ from apps.whatsapp_inbox.schemas.templates import TemplateRefIn, template_variab
 from base import outbound
 from base.files.store import STORE_ERRORS
 
-from .writes import RECEIVE
-
 logger = logging.getLogger(__name__)
 
 #: erplora.com's 409 codes for a template the Hub says in its own words when read (never blaming ERPlora for
@@ -43,7 +43,6 @@ _TEMPLATE_REFUSALS = {
     "whatsapp.reconnect_needed": "whatsapp_inbox.reconnect_needed",
     HEADER_SAMPLE_MISSING_CODE: HEADER_SAMPLE_MISSING_CODE,
 }
-_TEMPLATE_ON_ITS_WAY = (Template.SubmitState.QUEUED, Template.SubmitState.SENDING)
 
 
 def _apply(row: Template, content: dict) -> None:
@@ -139,7 +138,7 @@ def remove_template(scope: Scope, template_id: UUID) -> None:
 def claim_submit(ctx: OperationContext, data: TemplateRefIn) -> dict:
     row = (
         templates_of(ctx.scope).select_for_update(skip_locked=True)
-        .filter(pk=data.id, submit_state__in=_TEMPLATE_ON_ITS_WAY, deleted_at__isnull=True)
+        .filter(pk=data.id, submit_state__in=TEMPLATE_ON_ITS_WAY, deleted_at__isnull=True)
         .first()
     )
     if row is None:
@@ -198,7 +197,7 @@ def record_submit(ctx: OperationContext, data: RecordTemplateIn) -> dict:
     row = templates_of(ctx.scope).select_for_update().filter(pk=data.id).first()
     if row is None:
         return {"status": None}
-    if row.submit_key != data.submit_key or row.submit_state not in _TEMPLATE_ON_ITS_WAY:
+    if row.submit_key != data.submit_key or row.submit_state not in TEMPLATE_ON_ITS_WAY:
         return {"status": row.status}  # an answer to an older save, or the template was deleted meanwhile
     if data.kind == gateway.ACCEPTED:
         if row.draft:

@@ -6,8 +6,8 @@ from live.context import OperationContext
 from live.operations import operation
 
 from apps.invoice.models import InvoiceEmail
+from apps.invoice.queries.emails import DELIVER
 from apps.invoice.schemas.emails import ForgetCustomerIn, ForgottenOut
-from apps.invoice.services.emails import DELIVER
 
 
 @operation(
