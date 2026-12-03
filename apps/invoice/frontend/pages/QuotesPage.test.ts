@@ -10,7 +10,6 @@ import { describe, expect, it } from 'vitest';
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
 import { liveTable } from '../__tests__/live-table';
 import { flush, type MountOptions, mountInvoice, OWNER } from '../__tests__/mount-invoice';
-import QuoteFormModal from '../components/QuoteFormModal.vue';
 import QuoteNumberingModal from '../components/QuoteNumberingModal.vue';
 import { plain } from '../lib/format';
 import type { QuoteRowOut } from '../operations/quotes';
@@ -85,7 +84,7 @@ describe('QuotesPage', () => {
   it('filters by status and by date on their columns, and searches by number or customer', async () => {
     const s = await setup();
     const columns = s.prop<Array<{ key: string; filter?: { type: string; keys?: string[]; options?: { value: string; label: string }[] } }>>('columns');
-    expect(columns.find((c) => c.key === 'status')?.filter?.options?.map((o) => o.label)).toEqual(['Pending', 'Expired', 'Accepted', 'Rejected', 'Invoiced']);
+    expect(columns.find((c) => c.key === 'status')?.filter?.options?.map((o) => o.label)).toEqual(['Draft', 'Pending', 'Expired', 'Accepted', 'Rejected', 'Invoiced']);
     expect(columns.find((c) => c.key === 'date')?.filter).toEqual({ type: 'daterange', keys: ['date_from', 'date_to'] });
     expect(s.prop('searchPlaceholder')).toBe('Search quotes…');
     await s.emit('update:filters', { status: 'expired', date_from: '2026-11-01' });
@@ -101,11 +100,11 @@ describe('QuotesPage', () => {
     expect(s.router.currentRoute.value.fullPath).toBe('/invoice/quotes/PRE-2026-000001');
   });
 
-  it('«+» opens «New quote», and the numbering button «Quote numbering»', async () => {
+  it('«+» opens the sheet of a new quote, and the numbering button «Quote numbering»', async () => {
     const s = await setup();
     expect(s.prop('addable')).toBe(true);
     await s.emit('add');
-    expect(s.wrapper.findComponent(QuoteFormModal).props()).toMatchObject({ open: true, quote: null });
+    expect(s.router.currentRoute.value.fullPath).toBe('/invoice/quotes/new');
     const numbering = s.find('quote-numbering-open');
     expect([numbering.attributes('aria-label'), numbering.attributes('title')]).toEqual(['Quote numbering', 'Quote numbering']);
     expect(numbering.text()).toBe('');
@@ -118,7 +117,6 @@ describe('QuotesPage', () => {
     expect(s.prop('addable')).toBe(false);
     expect(s.prop<Array<{ id: string }>>('actions').map((a) => a.id)).toEqual(['view']);
     expect(s.find('quote-numbering-open').exists()).toBe(false);
-    expect(s.wrapper.findComponent(QuoteFormModal).exists()).toBe(false);
   });
 
   it('says it is empty, or that a search found nothing', async () => {

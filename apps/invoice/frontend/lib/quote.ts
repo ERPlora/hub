@@ -6,9 +6,10 @@ import type { DraftLine } from '../components/lines';
 import type { QuoteLineOut, QuoteListIn, QuoteRowOut, ShownQuoteStatus } from '../operations/quotes';
 import { type Money, typedRate } from './format';
 
-export const QUOTE_STATUS_FILTERS: readonly ShownQuoteStatus[] = ['pending', 'expired', 'accepted', 'rejected', 'invoiced'];
+export const QUOTE_STATUS_FILTERS: readonly ShownQuoteStatus[] = ['draft', 'pending', 'expired', 'accepted', 'rejected', 'invoiced'];
 
 const TONES: Record<ShownQuoteStatus, StatusPillTone> = {
+  draft: 'neutral',
   pending: 'info',
   expired: 'warning',
   accepted: 'success',

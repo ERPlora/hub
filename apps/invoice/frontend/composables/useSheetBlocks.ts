@@ -6,6 +6,7 @@
 import { toast } from '@erplora/ui/shell';
 import { computed, type Ref } from 'vue';
 
+import type { InsertKind } from '../components/BlockInserter.vue';
 import {
   droppedOrder,
   duplicateBlock,
@@ -20,7 +21,6 @@ import {
   restoreBlock,
   type SheetBlock,
 } from '../lib/sheetBlocks';
-import type { InsertKind } from '../components/BlockInserter.vue';
 import { useKeyboardMove } from './useKeyboardMove';
 
 type Say = (key: string, params?: Record<string, unknown>) => string;
@@ -34,75 +34,75 @@ interface SheetState {
   notes: Ref<string>;
 }
 
+const markOf = (list: readonly SheetBlock[]) => list.findIndex((block) => block.kind === 'lines');
+const blockChild = (block: SheetBlock, index: number): BlockChild[] => (isFreeBlock(block) ? [{ key: `block-${block.uid}`, kind: 'block', block, index }] : []);
+
+/** What a group paints: the free blocks above the table, or those under the totals with the footnote at its place. */
+export function groupChildren(list: readonly SheetBlock[], group: BlockGroup, footnote: boolean): BlockChild[] {
+  const mark = markOf(list);
+  if (group === 'before') return list.slice(0, mark).flatMap(blockChild);
+  const note = footNoteAt(list);
+  const out = list.flatMap((block, index) => [
+    ...(footnote && index === note ? [{ key: 'footnote' as const, kind: 'footnote' as const, index }] : []),
+    ...(index > mark ? blockChild(block, index) : []),
+  ]);
+  return footnote && note === list.length ? [...out, { key: 'footnote', kind: 'footnote', index: note }] : out;
+}
+
+/** The list after a drag ended in `group`: `from` and `to` count what that group paints, the footnote included. */
+function dropped(list: readonly SheetBlock[], group: BlockGroup, drop: { from: number; to: number; footnote: boolean }): SheetBlock[] {
+  const children = groupChildren(list, group, drop.footnote);
+  const keys = droppedOrder(children.map((child) => child.key), drop, (key) => key.startsWith('block-'));
+  const byKey = new Map(list.map((block) => [`block-${block.uid}`, block]));
+  const ordered = keys.map((key) => byKey.get(key) as SheetBlock);
+  const mark = markOf(list);
+  return group === 'before' ? [...ordered, ...list.slice(mark)] : [...list.slice(0, mark + 1), ...ordered];
+}
+
 export function useSheetBlocks(state: SheetState, options: { t: Say; payment: () => string }) {
   const { blocks } = state;
   const { t } = options;
-  const mark = computed(() => blocks.value.findIndex((block) => block.kind === 'lines'));
-  const count = computed(() => blocks.value.length);
   const indexOf = (uid: number) => blocks.value.findIndex((block) => block.uid === uid);
-  const blockChild = (block: SheetBlock, index: number): BlockChild[] => (isFreeBlock(block) ? [{ key: `block-${block.uid}`, kind: 'block', block, index }] : []);
-
-  const before = computed(() => blocks.value.slice(0, mark.value).flatMap(blockChild));
-  const after = computed<BlockChild[]>(() => {
-    const note = footNoteAt(blocks.value);
-    return blocks.value.flatMap((block, index) => [
-      ...(state.noteShown.value && index === note ? [{ key: 'footnote' as const, kind: 'footnote' as const, index }] : []),
-      ...(index > mark.value ? blockChild(block, index) : []),
-    ]).concat(state.noteShown.value && note === blocks.value.length ? [{ key: 'footnote', kind: 'footnote', index: note }] : []);
-  });
-
-  function nameOf(block: FreeSheetBlock): string {
-    return block.title.trim() || block.body.trim().split('\n')[0] || t('invoice.sheet.names.untitled');
-  }
+  const mark = computed(() => markOf(blocks.value));
+  const count = computed(() => blocks.value.length);
+  const before = computed(() => groupChildren(blocks.value, 'before', state.noteShown.value));
+  const after = computed(() => groupChildren(blocks.value, 'after', state.noteShown.value));
+  const nameOf = (block: FreeSheetBlock) => block.title.trim() || block.body.trim().split('\n')[0] || t('invoice.sheet.names.untitled');
 
   function insert(at: number, kind: InsertKind): void {
     if (kind === 'footnote') {
       state.noteShown.value = true;
       return;
     }
-    const block =
-      kind === 'payment' ? newBlock(blocks.value, 'text', t('invoice.sheet.blocks.paymentTitle'), options.payment()) : newBlock(blocks.value, kind);
-    blocks.value = insertBlock(blocks.value, at, block);
+    const block = kind === 'payment' ? { kind: 'text' as const, title: t('invoice.sheet.blocks.paymentTitle'), body: options.payment() } : { kind };
+    blocks.value = insertBlock(blocks.value, at, newBlock(blocks.value, block));
+  }
+
+  function remove(uid: number): void {
+    const removed = removeBlock(blocks.value, uid);
+    if (!removed) return;
+    blocks.value = removed.list;
+    const run = () => (blocks.value = restoreBlock(blocks.value, removed.index, removed.block));
+    toast({ message: t('invoice.sheet.removed.block'), action: { label: t('invoice.sheet.removed.undo'), run } });
   }
 
   function act(uid: number, what: BlockAct): void {
-    if (what === 'duplicate') blocks.value = duplicateBlock(blocks.value, uid);
-    else if (what === 'up' || what === 'down') blocks.value = moveBlock(blocks.value, uid, what === 'up' ? -1 : 1);
-    else {
-      const removed = removeBlock(blocks.value, uid);
-      if (!removed) return;
-      blocks.value = removed.list;
-      toast({
-        message: t('invoice.sheet.removed.block'),
-        action: { label: t('invoice.sheet.removed.undo'), run: () => (blocks.value = restoreBlock(blocks.value, removed.index, removed.block)) },
-      });
-    }
+    if (what === 'remove') remove(uid);
+    else if (what === 'duplicate') blocks.value = duplicateBlock(blocks.value, uid);
+    else blocks.value = moveBlock(blocks.value, uid, what === 'up' ? -1 : 1);
   }
 
   /** What was typed into a block. */
-  function update(block: FreeSheetBlock): void {
-    blocks.value = blocks.value.map((kept) => (kept.uid === block.uid ? block : kept));
-  }
+  const update = (block: FreeSheetBlock) => (blocks.value = blocks.value.map((kept) => (kept.uid === block.uid ? block : kept)));
 
   function removeFootnote(): void {
     const kept = state.notes.value;
     state.noteShown.value = false;
-    toast({
-      message: t('invoice.sheet.removed.footnote'),
-      action: { label: t('invoice.sheet.removed.undo'), run: () => ((state.notes.value = kept), (state.noteShown.value = true)) },
-    });
+    const run = () => ((state.notes.value = kept), (state.noteShown.value = true));
+    toast({ message: t('invoice.sheet.removed.footnote'), action: { label: t('invoice.sheet.removed.undo'), run } });
   }
 
-  /** A drag ended in `group`: `from` and `to` count what that group paints, the footnote included. */
-  function drop(group: BlockGroup, from: number, to: number): void {
-    const children = group === 'before' ? before.value : after.value;
-    const keys = droppedOrder(children.map((child) => child.key), from, to, (key) => key.startsWith('block-'));
-    const byKey = new Map(blocks.value.map((block) => [`block-${block.uid}`, block]));
-    const ordered = keys.map((key) => byKey.get(key) as SheetBlock);
-    const table = blocks.value[mark.value];
-    blocks.value =
-      group === 'before' ? [...ordered, ...blocks.value.slice(mark.value)] : [...blocks.value.slice(0, mark.value), table, ...ordered];
-  }
+  const drop = (group: BlockGroup, from: number, to: number) => (blocks.value = dropped(blocks.value, group, { from, to, footnote: state.noteShown.value }));
 
   const keyboard = useKeyboardMove<number>({
     position: indexOf,

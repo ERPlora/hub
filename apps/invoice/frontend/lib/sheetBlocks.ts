@@ -25,8 +25,8 @@ export function blocksPayload(list: readonly SheetBlock[]): DocumentBlockIn[] {
   return list.map((block) => (isFreeBlock(block) ? { kind: block.kind, title: block.title.trim(), body: block.body.trim() } : { kind: 'lines' }));
 }
 
-export function newBlock(list: readonly SheetBlock[], kind: FreeKind, title = '', body = ''): FreeSheetBlock {
-  return { uid: nextUid(list), kind, title, body };
+export function newBlock(list: readonly SheetBlock[], block: { kind: FreeKind; title?: string; body?: string }): FreeSheetBlock {
+  return { uid: nextUid(list), kind: block.kind, title: block.title ?? '', body: block.body ?? '' };
 }
 
 /** `items` with the one at `from` taken to `to`. */
@@ -83,6 +83,6 @@ export function emptyBlockUids(list: readonly SheetBlock[]): number[] {
 
 /** The keys of a reordered group's own items in their new order: `children` are the keys of what it paints, in its
  *  order, the fixed ones (a subtotal, the footnote) among them. */
-export function droppedOrder(children: readonly string[], from: number, to: number, real: (key: string) => boolean): string[] {
-  return moved(children, from, to).filter(real);
+export function droppedOrder(children: readonly string[], drop: { from: number; to: number }, real: (key: string) => boolean): string[] {
+  return moved(children, drop.from, drop.to).filter(real);
 }

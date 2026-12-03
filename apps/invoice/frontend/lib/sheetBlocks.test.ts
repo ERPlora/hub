@@ -62,7 +62,7 @@ describe('moving, inserting, duplicating and removing', () => {
   });
 
   it('inserts a block where its «+» stands', () => {
-    const made = newBlock(list, 'text', 'Payment', 'Transfer');
+    const made = newBlock(list, { kind: 'text', title: 'Payment', body: 'Transfer' });
     expect(made).toEqual({ uid: 5, kind: 'text', title: 'Payment', body: 'Transfer' });
     expect(uids(insertBlock(list, 0, made))).toEqual([5, 2, 1, 3, 4]);
     expect(uids(insertBlock(list, 4, made))).toEqual([2, 1, 3, 4, 5]);
@@ -108,7 +108,7 @@ describe('moved and droppedOrder', () => {
 
   it('gives the real items of a dropped group in their new order, leaving out the fixed ones painted among them', () => {
     const children = ['r1', 'r2', 'sub-1', 'r3'];
-    expect(droppedOrder(children, 3, 1, (key) => !key.startsWith('sub-'))).toEqual(['r1', 'r3', 'r2']);
-    expect(droppedOrder(children, 0, 3, (key) => !key.startsWith('sub-'))).toEqual(['r2', 'r3', 'r1']);
+    expect(droppedOrder(children, { from: 3, to: 1 }, (key) => !key.startsWith('sub-'))).toEqual(['r1', 'r3', 'r2']);
+    expect(droppedOrder(children, { from: 0, to: 3 }, (key) => !key.startsWith('sub-'))).toEqual(['r2', 'r3', 'r1']);
   });
 });

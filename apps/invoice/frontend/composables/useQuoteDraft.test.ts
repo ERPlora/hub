@@ -41,6 +41,19 @@ describe('useQuoteDraft', () => {
     expect(d.dirty.value).toBe(false);
   });
 
+  it('holds nothing to lose when the territory’s rate arrives after a blank sheet opened', async () => {
+    let captured!: QuoteDraft;
+    const m = await mountComposable(() => {
+      captured = useQuoteDraft();
+    });
+    await m.live();
+    await m.result('base.business.get', business());
+    captured.load(null);
+    await m.result(DEFAULTS, { tax_rate: '21.00' });
+    expect(captured.lines.lines.value[0].taxRate).toBe('21');
+    expect(captured.dirty.value).toBe(false);
+  });
+
   it('opens a quote as it is: its customer, contact, rows, blocks and footnote', async () => {
     const s = await setup();
     s.draft().load({ ...SECTIONED, notes: 'Thanks' });

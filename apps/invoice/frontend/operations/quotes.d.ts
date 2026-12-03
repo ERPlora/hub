@@ -3,7 +3,7 @@ import type { Page } from '../../../../frontend/sdk-types';
 import type { DocumentBlockIn, DocumentBlockOut, DocumentLinkOut, LineKind, PageIn, SortDir } from './fields';
 import type { ManualLineIn, ManualTermsIn } from './invoices';
 
-export type QuoteStatus = 'pending' | 'accepted' | 'rejected' | 'invoiced';
+export type QuoteStatus = 'draft' | 'pending' | 'accepted' | 'rejected' | 'invoiced';
 /** What a quote shows: its status, or `expired` when it is pending past its validity. */
 export type ShownQuoteStatus = QuoteStatus | 'expired';
 
@@ -115,6 +115,7 @@ declare module '@erplora/ui/sdk' {
     'invoice.quote.update': { input: QuoteUpdateIn; output: QuoteOut };
     'invoice.quote.accept': { input: QuoteRefIn; output: QuoteOut };
     'invoice.quote.reject': { input: QuoteRefIn; output: QuoteOut };
+    'invoice.quote.mark_sent': { input: QuoteRefIn; output: QuoteOut };
     'invoice.quote.convert': { input: QuoteConvertIn; output: QuoteOut };
     'invoice.quote_numbering.get': { input: Record<string, never>; output: QuoteNumberingOut };
     'invoice.quote_numbering.update': { input: QuoteNumberingIn; output: QuoteNumberingOut };

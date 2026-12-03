@@ -1,0 +1,254 @@
+/* The quote's sheet: a desk with the A4 paper on it, always paper-white whatever the theme, because it is what the PDF
+   prints. Its parts size themselves by the paper's width (container `sheet`), not the screen's: on a tablet with the
+   side menu the paper is narrower than the screen. */
+
+.quote-sheet-page ion-content {
+  --background: var(--ep-step-150, #e6e8ec);
+}
+.quote-sheet {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+  padding: 4px 0 48px;
+}
+.quote-sheet__notices {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  width: min(794px, 100%);
+}
+.quote-sheet__notices > :not(:first-child) {
+  justify-self: stretch;
+}
+.quote-sheet__primary {
+  margin-left: 6px;
+}
+
+.quote-paper {
+  --sheet-ink: #1c2430;
+  --sheet-ink-2: #5b6675;
+  --sheet-rule: #e3e7ec;
+  --sheet-band: #f1f5f9;
+  --sheet-accent: #1f4e79;
+  --sheet-pad: 64px;
+  container: sheet / inline-size;
+  display: grid;
+  gap: 18px;
+  width: min(794px, 100%);
+  padding: 52px var(--sheet-pad) 36px;
+  border-radius: 4px;
+  background: #fff;
+  color: var(--sheet-ink);
+  color-scheme: light;
+  font-size: 13px;
+  line-height: 1.45;
+  box-shadow: 0 1px 3px rgba(17, 24, 39, 0.12), 0 10px 30px rgba(17, 24, 39, 0.1);
+}
+.quote-paper--loading {
+  gap: 14px;
+  min-height: 70vh;
+}
+@media (max-width: 767px) {
+  .quote-sheet {
+    padding: 0 0 24px;
+  }
+  .quote-paper {
+    --sheet-pad: 16px;
+    padding: 24px var(--sheet-pad);
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .quote-sheet__notices {
+    padding: 0 12px;
+  }
+}
+
+.sheet-label {
+  margin: 0 0 3px;
+  color: var(--sheet-ink-2);
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+.sheet-error {
+  margin: 4px 0 0;
+  color: #b42f3f;
+  font-size: 12px;
+}
+.sheet-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.sheet-cell {
+  box-sizing: border-box;
+  min-height: 36px;
+  padding: 7px 10px;
+  border: 1px solid #7d8794;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--sheet-ink);
+  font: inherit;
+  resize: none;
+}
+.sheet-cell:focus {
+  border: 2px solid #0e78ad;
+  padding: 6px 9px;
+  outline: none;
+}
+.sheet-cell[aria-invalid='true'] {
+  border-color: #b42f3f;
+}
+.sheet-cell::placeholder {
+  color: #6b7480;
+  font-style: italic;
+}
+.sheet-footnote {
+  width: 100%;
+  margin: 0;
+  color: var(--sheet-ink-2);
+  font-size: 12px;
+  white-space: pre-line;
+}
+
+/* The table: description, quantity, price, rate and amount; the handle and «⋮» take the row's own ends. */
+.sheet-lines {
+  --sheet-columns: minmax(0, 1fr) 64px 92px 56px 96px;
+}
+.sheet-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--sheet-columns);
+  align-items: start;
+  gap: 6px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--sheet-rule);
+}
+.sheet-lines--edit .sheet-row {
+  padding: 6px 44px;
+  --sheet-tools-inset: 2px 0 auto 0;
+}
+.sheet-row--head {
+  border-bottom: 1px solid var(--sheet-accent);
+  color: var(--sheet-ink-2);
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+.sheet-row--section,
+.sheet-row--note {
+  grid-template-columns: minmax(0, 1fr);
+}
+.sheet-row--section {
+  background: var(--sheet-band);
+  color: var(--sheet-accent);
+  font-weight: 650;
+}
+.sheet-row--note {
+  color: var(--sheet-ink-2);
+  font-style: italic;
+}
+.sheet-row--lifted {
+  z-index: 3;
+  background: #fff;
+  box-shadow: 0 10px 24px rgba(17, 24, 39, 0.18);
+}
+.sheet-row__qty,
+.sheet-row__price,
+.sheet-row__rate,
+.sheet-row__amount {
+  min-width: 0;
+  text-align: right;
+  white-space: nowrap;
+}
+.sheet-row__amount {
+  padding-top: 8px;
+}
+.sheet-row--head .sheet-row__amount {
+  padding-top: 0;
+}
+.sheet-row__error {
+  grid-column: 1 / -1;
+}
+.sheet-subtotal {
+  display: flex;
+  justify-content: flex-end;
+  gap: 18px;
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--sheet-rule);
+  color: var(--sheet-ink-2);
+  font-weight: 650;
+}
+.sheet-lines--edit .sheet-subtotal {
+  padding-right: 44px;
+}
+.sheet-lines__add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.sheet-lines__add ion-button {
+  --color: #0b5f8a;
+  min-height: 44px;
+}
+
+/* On a narrow paper each item reads in two lines: its description, then quantity × price, rate and amount. */
+@container sheet (max-width: 560px) {
+  .sheet-row--head {
+    display: none;
+  }
+  .sheet-row--item {
+    grid-template-columns: 56px 12px minmax(0, 1fr) 52px minmax(0, 1fr);
+    grid-template-areas: 'desc desc desc desc desc' 'qty times price rate amount';
+  }
+  .sheet-lines--edit .sheet-row {
+    padding: 6px 0 6px 44px;
+    --sheet-tools-inset: auto 0 2px 0;
+  }
+  .sheet-lines--edit .sheet-row--item {
+    padding-right: 44px;
+  }
+  .sheet-row--item .sheet-row__description {
+    grid-area: desc;
+  }
+  .sheet-row--item .sheet-row__qty {
+    grid-area: qty;
+  }
+  .sheet-row--item .sheet-row__price {
+    grid-area: price;
+  }
+  .sheet-row--item .sheet-row__rate {
+    grid-area: rate;
+  }
+  .sheet-row--item .sheet-row__amount {
+    grid-area: amount;
+    font-weight: 650;
+  }
+}
+
+/* The phone's foot: the total and «Save» always at hand. */
+.quote-sheet-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px 14px 16px;
+  border-top: 1px solid var(--ion-border-color, #e7e9ee);
+  background: var(--ion-card-background, #fff);
+}
+.quote-sheet-foot__total {
+  display: grid;
+  flex: 1;
+}
+.quote-sheet-foot__total span {
+  color: var(--ep-text-muted);
+  font-size: 12px;
+}
+.quote-sheet-foot__total strong {
+  font-size: 18px;
+}

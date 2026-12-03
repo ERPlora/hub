@@ -46,7 +46,10 @@ const locale = useLocale();
           {{ number || '—' }}
         </dd>
         <dt>{{ $t('invoice.quotes.form.date') }}</dt>
-        <dd v-if="readonly" data-testid="sheet-date">
+        <dd
+          v-if="readonly"
+          data-testid="sheet-date"
+        >
           {{ formatDate(date, locale) }}
         </dd>
         <dd v-else>
@@ -62,7 +65,10 @@ const locale = useLocale();
           />
         </dd>
         <dt>{{ $t('invoice.quotes.form.validUntil') }}</dt>
-        <dd v-if="readonly" data-testid="sheet-valid-until">
+        <dd
+          v-if="readonly"
+          data-testid="sheet-valid-until"
+        >
           {{ formatDate(validUntil, locale) }}
         </dd>
         <dd v-else>

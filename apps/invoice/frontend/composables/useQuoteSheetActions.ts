@@ -33,16 +33,12 @@ function placed(fields: Readonly<Record<string, string>>, draft: QuoteDraft): Re
   return out;
 }
 
-export function useQuoteSheetActions(draft: QuoteDraft, quote: Readonly<Ref<QuoteOut | null | undefined>>) {
+/** «Save» and what a refusal leaves on the sheet. */
+function useSheetSave(draft: QuoteDraft, quote: Readonly<Ref<QuoteOut | null | undefined>>) {
   const t = useT();
   const router = useRouter();
-  const client = useLiveClient();
-  const { confirm } = useConfirm();
   const create = useCommand('invoice.quote.create');
   const update = useCommand('invoice.quote.update');
-  const markSentCommand = useCommand('invoice.quote.mark_sent');
-  const accept = useCommand('invoice.quote.accept');
-  const reject = useCommand('invoice.quote.reject');
   const problems = shallowRef<Record<string, string>>({});
   const failure = shallowRef<SheetFailure | null>(null);
   const busy = shallowRef(false);
@@ -53,28 +49,27 @@ export function useQuoteSheetActions(draft: QuoteDraft, quote: Readonly<Ref<Quot
     problems.value = placed(said?.fields ?? {}, draft);
   }
 
-  async function run(doc: QuoteOut | null | undefined, body: NonNullable<ReturnType<QuoteDraft['payload']>>): Promise<QuoteOut> {
-    return doc ? update.run({ quote_id: doc.id, ...body }) : create.run(body);
-  }
-
-  /** The quote as saved, or `null` when nothing was sent or the server refused it (then the sheet says why). */
-  async function save(): Promise<QuoteOut | null> {
-    if (busy.value) return null;
-    const doc = quote.value;
+  /** The body to send, or `null` after saying on the sheet what cannot be sent yet. */
+  function ready(change: boolean): NonNullable<ReturnType<QuoteDraft['payload']>> | null {
     failure.value = null;
     problems.value = draft.problems();
     if (Object.keys(problems.value).length) {
       failure.value = { message: t('invoice.sheet.problems.fix'), retry: false };
       return null;
     }
-    const body = draft.payload(!!doc);
-    if (!body) {
-      failure.value = { message: draft.lines.refused.value ?? t('invoice.sheet.saveFailed'), retry: false };
-      return null;
-    }
+    const body = draft.payload(change);
+    if (!body) failure.value = { message: draft.lines.refused.value ?? t('invoice.sheet.saveFailed'), retry: false };
+    return body;
+  }
+
+  /** The quote as saved, or `null` when nothing was sent or the server refused it (then the sheet says why). */
+  async function save(): Promise<QuoteOut | null> {
+    const doc = quote.value;
+    const body = busy.value ? null : ready(!!doc);
+    if (!body) return null;
     busy.value = true;
     try {
-      const saved = await run(doc, body);
+      const saved = doc ? await update.run({ quote_id: doc.id, ...body }) : await create.run(body);
       draft.load(saved);
       toastSuccess(t(doc ? 'invoice.quotes.form.saved' : 'invoice.quotes.form.created', { number: saved.number }));
       if (!doc) void router.replace(`/invoice/quotes/${saved.id}`);
@@ -90,36 +85,14 @@ export function useQuoteSheetActions(draft: QuoteDraft, quote: Readonly<Ref<Quot
   /** What was written, saved; `false` when it could not be. */
   const saved = async (): Promise<boolean> => !draft.dirty.value || (await save()) !== null;
 
-  async function markSent(): Promise<void> {
-    const doc = quote.value;
-    if (!doc || !(await saved())) return;
-    try {
-      await markSentCommand.run({ quote_id: doc.id });
-      toastSuccess(t('invoice.sheet.sent', { number: doc.number }));
-    } catch (error) {
-      refused(error, t('invoice.quotes.answer.failed'));
-    }
-  }
+  return { problems, failure, busy, save, saved, refused };
+}
 
-  async function answer(kind: 'accepted' | 'rejected'): Promise<void> {
-    const doc = quote.value;
-    if (!doc) return;
-    const yes = await confirm({
-      title: t(`invoice.quotes.answer.${kind}.title`, { number: doc.number }),
-      message: t('invoice.quotes.answer.message'),
-      confirmLabel: t(`invoice.quotes.answer.${kind}.button`),
-      cancelLabel: t('invoice.cancel'),
-      confirmIcon: kind === 'accepted' ? 'ion:checkmark-circle-outline' : 'ion:close-circle-outline',
-      tone: kind === 'accepted' ? 'primary' : 'danger',
-    });
-    if (!yes || !(await saved())) return;
-    try {
-      await (kind === 'accepted' ? accept : reject).run({ quote_id: doc.id });
-      toastSuccess(t(`invoice.quotes.answer.${kind}.done`, { number: doc.number }));
-    } catch (error) {
-      refused(error, t('invoice.quotes.answer.failed'));
-    }
-  }
+/** «Download PDF»: what was written is saved first, so the PDF prints the sheet. */
+function useSheetPdf(quote: Readonly<Ref<QuoteOut | null | undefined>>, sheet: { busy: Ref<boolean>; saved: () => Promise<boolean> }) {
+  const t = useT();
+  const client = useLiveClient();
+  const { busy, saved } = sheet;
 
   async function pdf(): Promise<void> {
     const doc = quote.value;
@@ -136,5 +109,50 @@ export function useQuoteSheetActions(draft: QuoteDraft, quote: Readonly<Ref<Quot
     }
   }
 
-  return { problems, failure, busy, save, saved, markSent, answer, pdf };
+  return pdf;
+}
+
+export function useQuoteSheetActions(draft: QuoteDraft, quote: Readonly<Ref<QuoteOut | null | undefined>>) {
+  const t = useT();
+  const { confirm } = useConfirm();
+  const markSentCommand = useCommand('invoice.quote.mark_sent');
+  const accept = useCommand('invoice.quote.accept');
+  const reject = useCommand('invoice.quote.reject');
+  const sheet = useSheetSave(draft, quote);
+  const { busy, saved, refused } = sheet;
+  const pdf = useSheetPdf(quote, sheet);
+
+  async function markSent(): Promise<void> {
+    const doc = quote.value;
+    if (!doc || !(await saved())) return;
+    try {
+      await markSentCommand.run({ quote_id: doc.id });
+      toastSuccess(t('invoice.sheet.sent', { number: doc.number }));
+    } catch (error) {
+      refused(error, t('invoice.quotes.answer.failed'));
+    }
+  }
+
+  const asked = (kind: 'accepted' | 'rejected', number: string) =>
+    confirm({
+      title: t(`invoice.quotes.answer.${kind}.title`, { number }),
+      message: t('invoice.quotes.answer.message'),
+      confirmLabel: t(`invoice.quotes.answer.${kind}.button`),
+      cancelLabel: t('invoice.cancel'),
+      confirmIcon: kind === 'accepted' ? 'ion:checkmark-circle-outline' : 'ion:close-circle-outline',
+      tone: kind === 'accepted' ? 'primary' : 'danger',
+    });
+
+  async function answer(kind: 'accepted' | 'rejected'): Promise<void> {
+    const doc = quote.value;
+    if (!doc || !(await asked(kind, doc.number)) || !(await saved())) return;
+    try {
+      await (kind === 'accepted' ? accept : reject).run({ quote_id: doc.id });
+      toastSuccess(t(`invoice.quotes.answer.${kind}.done`, { number: doc.number }));
+    } catch (error) {
+      refused(error, t('invoice.quotes.answer.failed'));
+    }
+  }
+
+  return { problems: sheet.problems, failure: sheet.failure, busy, save: sheet.save, saved, markSent, answer, pdf };
 }
