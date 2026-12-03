@@ -186,6 +186,20 @@ def test_each_line_keeps_its_text_quantity_and_net_amount():
     }
 
 
+@pytest.mark.parametrize(
+    ("stripes_text", "language", "printed"),
+    [
+        ("1 × ERPlora Hub - Starter (a €29.99/mes)", "es", "1 × ERPlora Hub - Starter (a 29,99\xa0€/mes)"),
+        ("1 × ERPlora Hub - Starter (at €29.99 / month)", "en", "1 × ERPlora Hub - Starter (at €29.99 / month)"),
+        ("1 × ERPlora Hub - Business (a €4,199.90/año)", "es", "1 × ERPlora Hub - Business (a 4.199,90\xa0€/año)"),
+    ],
+)
+def test_the_price_stripe_writes_in_a_lines_text_is_printed_as_the_documents_language_writes_money(
+    stripes_text, language, printed
+):
+    assert platform.printed_line_text(stripes_text, language) == printed
+
+
 def test_the_operation_is_its_lines():
     second = line(
         position=2,
