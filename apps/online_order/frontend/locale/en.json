@@ -69,7 +69,8 @@
       "closed": "Orders are not being taken right now",
       "closedMessage": "Ask the staff.",
       "pickupOff": "This business is not taking pickup orders right now",
-      "pickupOffMessage": "Try again later or call the restaurant."
+      "pickupOffMessage": "Try again later or call the restaurant.",
+      "deliveryOff": "This business is not taking delivery orders right now"
     },
     "order": {
       "less": "One less {name}",
@@ -171,6 +172,20 @@
       "name": "Name",
       "phone": "Phone",
       "time": "Pickup time"
+    },
+    "delivery": {
+      "title": "Delivery",
+      "address": "Address",
+      "addressHelp": "Street, number, floor and door",
+      "postalCode": "Postal code",
+      "time": "Delivery time",
+      "fee": "Delivery · {amount}",
+      "free": "Delivery · Free",
+      "minimum": "The minimum delivery order in your area is {amount}: add something else."
+    },
+    "ahead": {
+      "way": "How do you want it?",
+      "both": "Pickup or delivery"
     },
     "share": {
       "title": "Order-ahead address",

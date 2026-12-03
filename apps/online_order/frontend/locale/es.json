@@ -69,7 +69,8 @@
       "closed": "Ahora no se aceptan pedidos",
       "closedMessage": "Pregunta al personal.",
       "pickupOff": "Este negocio no acepta encargos para recoger ahora",
-      "pickupOffMessage": "Vuelve a intentarlo más tarde o llama al local."
+      "pickupOffMessage": "Vuelve a intentarlo más tarde o llama al local.",
+      "deliveryOff": "Este negocio no acepta encargos a domicilio ahora"
     },
     "order": {
       "less": "Uno menos de {name}",
@@ -171,6 +172,20 @@
       "name": "Nombre",
       "phone": "Teléfono",
       "time": "Hora de recogida"
+    },
+    "delivery": {
+      "title": "A domicilio",
+      "address": "Dirección",
+      "addressHelp": "Calle, número, piso y puerta",
+      "postalCode": "Código postal",
+      "time": "Hora de entrega",
+      "fee": "Envío · {amount}",
+      "free": "Envío · Gratis",
+      "minimum": "El pedido mínimo a domicilio en tu zona es de {amount}: añade algo más."
+    },
+    "ahead": {
+      "way": "¿Cómo lo quieres?",
+      "both": "Para recoger o a domicilio"
     },
     "share": {
       "title": "Dirección para encargar",

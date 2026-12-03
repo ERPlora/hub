@@ -1,13 +1,17 @@
 // BasketSheet (ONLINE_ORDER-F04): the order a customer is about to send from their table. Each line with what goes
 // with it, its note, its quantity with one less and one more, and its amount; the total below; «Send order», which
-// waits while it is sent and says why it was refused. With nothing in it, it says the order is empty.
+// waits while it is sent and says why it was refused. With nothing in it, it says the order is empty. Ordered ahead for
+// delivery (ONLINE_ORDER-F14), the postal code's zone adds its delivery charge to the total and its minimum holds the
+// order back.
 import { describe, expect, it } from 'vitest';
 
 import { click, mountInShell } from '../__tests__/mount-online-order';
-import { MONEY, VISITOR } from '../__tests__/table-page';
+import { MONEY, VISITOR, words } from '../__tests__/table-page';
+import { type AheadDetails, NO_DETAILS, type Way } from '../lib/ahead';
 import type { BasketLine } from '../lib/basket';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
+import type { MenuZoneOut } from '../operations';
 import BasketSheet from './BasketSheet.vue';
 
 const CROQUETTES: BasketLine = {
@@ -21,10 +25,10 @@ const CROQUETTES: BasketLine = {
   notes: 'No salt',
 };
 
-async function setup(lines: BasketLine[], more: Record<string, unknown> = {}) {
+async function setup(lines: BasketLine[], more: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en') {
   return mountInShell(
     BasketSheet,
-    { props: { open: true, lines, money: MONEY, ...more }, session: VISITOR },
+    { props: { open: true, lines, money: MONEY, ...more }, locale, session: VISITOR },
     { path: '/p/casa-pepe/order/code', session: VISITOR, messages: { en, es } },
   );
 }
@@ -71,5 +75,67 @@ describe('BasketSheet: outside the opening hours', () => {
     const s = await setup([CROQUETTES], { closed: true });
     expect(s.inDoc('oo-order-closed')?.textContent).toContain('Orders are not being taken right now');
     expect((s.inDoc('oo-order-sheet-submit') as HTMLElement & { disabled: boolean }).disabled).toBe(true);
+  });
+});
+
+describe('BasketSheet: ordered ahead for delivery', () => {
+  const CENTRE: MenuZoneOut = { postal_codes: ['28001'], min_order: 1500, delivery_fee: 250 };
+  const FREE: MenuZoneOut = { postal_codes: ['28002'], min_order: 0, delivery_fee: 0 };
+  const TO = (postal_code: string, way: Way = 'delivery'): AheadDetails => ({ ...NO_DETAILS, way, postal_code });
+  const delivery = (ahead: AheadDetails, zones: MenuZoneOut[] = [CENTRE, FREE], locale: 'en' | 'es' = 'en') =>
+    setup([CROQUETTES], { ahead, ways: ['pickup', 'delivery'], zones }, locale);
+  const submit = (s: Awaited<ReturnType<typeof setup>>) =>
+    (s.inDoc('oo-order-sheet-submit') as HTMLElement & { disabled: boolean }).disabled;
+
+  it('adds the delivery charge of the postal code’s zone, and the total with it', async () => {
+    const s = await delivery(TO('28001'));
+    expect(words(s.inDoc('oo-order-delivery')!)).toBe('Delivery · €2.50');
+    expect(s.inDoc('oo-order-total')!.textContent).toContain('€18.50');
+  });
+
+  it('says a zone’s delivery is free', async () => {
+    const s = await delivery(TO('28002'));
+    expect(words(s.inDoc('oo-order-delivery')!)).toBe('Delivery · Free');
+    expect(s.inDoc('oo-order-total')!.textContent).toContain('€16.00');
+  });
+
+  it('adds no charge while the postal code is of no zone, or the order is for pickup', async () => {
+    for (const ahead of [TO('08001'), TO(''), TO('28001', 'pickup')]) {
+      const s = await delivery(ahead);
+      expect(s.inDoc('oo-order-delivery')).toBeNull();
+      expect(s.inDoc('oo-order-total')!.textContent).toContain('€16.00');
+      s.wrapper.unmount();
+    }
+  });
+
+  it('says the zone’s minimum and waits while the dishes do not reach it', async () => {
+    const s = await delivery(TO('28001'), [{ ...CENTRE, min_order: 2000 }]);
+    expect(s.inDoc('oo-order-minimum')!.textContent).toContain(
+      'The minimum delivery order in your area is €20.00: add something else.',
+    );
+    expect(submit(s)).toBe(true);
+  });
+
+  it('sends once the dishes reach the minimum, without its charge', async () => {
+    const s = await delivery(TO('28001'), [{ ...CENTRE, min_order: 1600 }]);
+    expect(s.inDoc('oo-order-minimum')).toBeNull();
+    expect(submit(s)).toBe(false);
+  });
+
+  it('asks how and where the order goes, and gives back what is typed', async () => {
+    const s = await delivery(TO('28001'));
+    expect(s.inDoc('oo-ahead-way-delivery')!.getAttribute('aria-pressed')).toBe('true');
+    await click(s.inDoc('oo-ahead-way-pickup'));
+    expect(s.wrapper.emitted('update:ahead')?.at(-1)).toEqual([TO('28001', 'pickup')]);
+  });
+
+  it('speaks Spanish', async () => {
+    const s = await delivery(TO('28001'), [{ ...CENTRE, min_order: 2000 }], 'es');
+    expect(words(s.inDoc('oo-order-delivery')!)).toBe('Envío · 2,50 €');
+    expect(words(s.inDoc('oo-order-minimum')!)).toContain(
+      'El pedido mínimo a domicilio en tu zona es de 20,00 €: añade algo más.',
+    );
+    const free = await delivery(TO('28002'), [FREE], 'es');
+    expect(words(free.inDoc('oo-order-delivery')!)).toBe('Envío · Gratis');
   });
 });

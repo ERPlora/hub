@@ -2,8 +2,9 @@
 // The order a customer is about to send from their table: each line with what goes with it, its note, one less and one
 // more, and its amount; the total; «Send order». The amounts are the menu's as the page shows them: the server prices
 // the order again when it arrives. One less of a line of one takes it out. While the business takes no orders (outside
-// its opening hours), it says so and «Send order» stays off. Ordered ahead for pickup (`pickup`), it also asks who
-// orders and when they come, with the server's reason under each field.
+// its opening hours), it says so and «Send order» stays off. Ordered ahead (`ahead`), it also asks who orders, how and
+// when, with the server's reason under each field. For delivery, the zone of the postal code adds its charge to the
+// total, and «Send order» waits while the dishes do not reach the zone's minimum (the server prices both again).
 import {
   EmptyState,
   FormModal,
@@ -17,9 +18,10 @@ import { IonItem, IonLabel, IonList, IonNote } from '@ionic/vue';
 import { computed } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
+import { type AheadDetails, type Way, zoneFor } from '../lib/ahead';
 import { basketTotal, type BasketLine, MAX_QUANTITY, unitPrice } from '../lib/basket';
-import type { PickupIn } from '../operations';
-import PickupFields from './PickupFields.vue';
+import type { MenuZoneOut } from '../operations';
+import AheadFields from './AheadFields.vue';
 
 const props = defineProps<{
   lines: BasketLine[];
@@ -27,15 +29,29 @@ const props = defineProps<{
   pending?: boolean;
   error?: FormModalError | null;
   closed?: boolean;
-  /** Who orders ahead for pickup and when; none for a table's order. */
-  pickup?: PickupIn | null;
+  /** Who orders ahead, how and when; none for a table's order. */
+  ahead?: AheadDetails | null;
+  /** The ways the business offers to order ahead now. */
+  ways?: readonly Way[];
+  /** Where the business delivers. */
+  zones?: readonly MenuZoneOut[];
 }>();
 const open = defineModel<boolean>('open', { required: true });
-defineEmits<{ quantity: [key: number, quantity: number]; send: []; 'update:pickup': [details: PickupIn] }>();
+defineEmits<{ quantity: [key: number, quantity: number]; send: []; 'update:ahead': [details: AheadDetails] }>();
 
 const { t, locale } = useBaseI18n();
 const money = (minor: number) => formatMoney(minor, locale.value, props.money);
-const total = computed(() => money(basketTotal(props.lines)));
+const dishes = computed(() => basketTotal(props.lines));
+const zone = computed(() =>
+  props.ahead?.way === 'delivery' ? zoneFor(props.zones ?? [], props.ahead.postal_code) : undefined,
+);
+const total = computed(() => money(dishes.value + (zone.value?.delivery_fee ?? 0)));
+const charge = computed(() =>
+  zone.value?.delivery_fee
+    ? t('online_order.delivery.fee', { amount: money(zone.value.delivery_fee) })
+    : t('online_order.delivery.free'),
+);
+const belowMinimum = computed(() => !!zone.value && dishes.value < zone.value.min_order);
 
 function picked(line: BasketLine): string {
   return line.picks.map((pick) => pick.name).join(', ');
@@ -47,7 +63,7 @@ function picked(line: BasketLine): string {
     v-model:open="open"
     :title="t('online_order.order.title')"
     :submit-label="t('online_order.order.send')"
-    :submit-disabled="!lines.length || closed"
+    :submit-disabled="!lines.length || closed || belowMinimum"
     :pending="pending"
     :error="error"
     size="md"
@@ -102,6 +118,12 @@ function picked(line: BasketLine): string {
           />
         </ion-item>
         <ion-item
+          v-if="zone"
+          data-testid="oo-order-delivery"
+        >
+          <ion-label>{{ charge }}</ion-label>
+        </ion-item>
+        <ion-item
           lines="none"
           data-testid="oo-order-total"
         >
@@ -113,11 +135,19 @@ function picked(line: BasketLine): string {
           </ion-note>
         </ion-item>
       </ion-list>
-      <PickupFields
-        v-if="pickup && lines.length"
-        :model-value="pickup"
+      <InlineFeedback
+        v-if="zone && belowMinimum"
+        tone="warning"
+        data-testid="oo-order-minimum"
+      >
+        {{ t('online_order.delivery.minimum', { amount: money(zone.min_order) }) }}
+      </InlineFeedback>
+      <AheadFields
+        v-if="ahead && lines.length"
+        :model-value="ahead"
+        :ways="ways ?? []"
         :field-errors="fieldErrors"
-        @update:model-value="$emit('update:pickup', $event)"
+        @update:model-value="$emit('update:ahead', $event)"
       />
     </template>
   </FormModal>
