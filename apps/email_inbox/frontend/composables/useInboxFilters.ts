@@ -5,7 +5,7 @@
 import type { DataTableFilterField, DataTableFilterOption, DataTableFilters } from '@erplora/ui/components';
 import { useLiveClient } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
-import { computed, reactive, ref } from 'vue';
+import { computed, reactive, type Ref, ref } from 'vue';
 
 import { formatDay, isoDay } from '../../../../base/frontend/lib/home-dates';
 import type { AccountOut } from '../operations/accounts';
@@ -49,9 +49,33 @@ function usePeople(accountId: () => string, accounts: () => readonly AccountOut[
   };
 }
 
-export function useInboxFilters(accountId: () => string, accounts: () => readonly AccountOut[]) {
+/** Each applied filter named for its chip: «Status: Open», «Unread», «Assigned to: Marta». */
+function useChips(filters: Ref<DataTableFilters>, named: Readonly<Record<string, string>>) {
   const t = useT();
   const locale = useLocale();
+
+  function valueOf(key: string, value: string): string {
+    if (key === 'status') return t(`email_inbox.status.${value}`);
+    if (key === 'received_since') {
+      const day = isoDay(value);
+      return day ? formatDay(day, 'date', locale.value) : value;
+    }
+    if (key === 'unread' || key === 'awaiting_reply') return value === 'true' ? '' : t('email_inbox.inbox.filters.no');
+    return named[value] ?? value;
+  }
+
+  return computed(() =>
+    Object.entries(filters.value)
+      .filter(([key, value]) => value !== '' && key in LABELS)
+      .map(([key, value]) => {
+        const said = valueOf(key, value);
+        return { key, label: said ? `${t(LABELS[key])}: ${said}` : t(LABELS[key]) };
+      }),
+  );
+}
+
+export function useInboxFilters(accountId: () => string, accounts: () => readonly AccountOut[]) {
+  const t = useT();
   const client = useLiveClient();
   const filters = ref<DataTableFilters>({});
   /** The names of what was picked in a lookup, for its chip. */
@@ -85,24 +109,7 @@ export function useInboxFilters(accountId: () => string, accounts: () => readonl
     { key: 'received_since', type: 'date', label: t(LABELS.received_since) },
   ]);
 
-  function valueOf(key: string, value: string): string {
-    if (key === 'status') return t(`email_inbox.status.${value}`);
-    if (key === 'received_since') {
-      const day = isoDay(value);
-      return day ? formatDay(day, 'date', locale.value) : value;
-    }
-    if (key === 'unread' || key === 'awaiting_reply') return value === 'true' ? '' : t('email_inbox.inbox.filters.no');
-    return named[value] ?? value;
-  }
-
-  const chips = computed(() =>
-    Object.entries(filters.value)
-      .filter(([key, value]) => value !== '' && key in LABELS)
-      .map(([key, value]) => {
-        const said = valueOf(key, value);
-        return { key, label: said ? `${t(LABELS[key])}: ${said}` : t(LABELS[key]) };
-      }),
-  );
+  const chips = useChips(filters, named);
 
   function remove(key: string): void {
     const rest = { ...filters.value };
