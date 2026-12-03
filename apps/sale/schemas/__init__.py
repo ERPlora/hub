@@ -11,6 +11,7 @@ from . import (
     checkout as checkout,
     fields as fields,
     figures as figures,
+    invoice_source as invoice_source,
     line_allergy as line_allergy,
     lines as lines,
     orders as orders,
