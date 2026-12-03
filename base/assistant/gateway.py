@@ -277,9 +277,15 @@ def sse(frame: dict) -> bytes:
     return f"data: {json.dumps(frame, ensure_ascii=False)}\n\n".encode()
 
 
+#: erplora.com does not know this business, or the business does not work now: no retry changes either.
+NOT_FOR_BUSINESS = ("hub_unknown", "hub_inactive")
+
+
 def _refusal(status: int, error: dict, retry_after: str | None) -> dict:
     """A turn the gateway did not take, as one of ours."""
     code = str(error.get("code") or "")
+    if code in NOT_FOR_BUSINESS:
+        return {"type": "error", "code": "assistant.not_for_business"}
     if code == "assistant.quota_exceeded":
         return {"type": "error", "code": code, **{key: error.get(key) for key in ("used", "limit", "resets_at", "demo")}}
     if status == 429:
