@@ -148,6 +148,55 @@ def test_running_it_twice_writes_nothing_the_second_time(deployment):
     assert "issuer found" in out
 
 
+def its_row(hub):
+    from control.models.hubs import Hub
+
+    return Hub.objects.get(pk=hub.pk)
+
+
+@HUB_DB
+def test_it_gives_erplora_s_business_spanish_and_leaves_every_other_business_s_language_alone(deployment, hub_a, hub_b):
+    """The row made before the command set a language had none: the business's language was the platform's, English."""
+    from control.models.hubs import Hub
+
+    Hub.objects.filter(pk=hub_a.pk).update(language="en")
+    assert its_row(hub_b).language == ""
+
+    out = command("--execute")
+
+    assert (its_row(hub_b).language, its_row(hub_a).language) == ("es", "en")
+    assert "its business's language set to es" in out
+
+
+@HUB_DB
+def test_its_business_s_language_follows_the_server_s_setting(deployment, hub_b):
+    command("--execute")
+    deployment.PLATFORM_HUB_LANGUAGE = "en"
+
+    command("--execute")
+
+    assert its_row(hub_b).language == "en"
+
+
+@HUB_DB
+def test_without_execute_its_business_s_language_is_only_said(deployment, hub_b):
+    out = command()
+
+    assert its_row(hub_b).language == ""
+    assert "would set its business's language to es" in out
+
+
+@HUB_DB
+def test_its_business_s_language_already_set_is_not_written_again(deployment, hub_b):
+    command("--execute")
+    written = its_row(hub_b).updated_at
+
+    out = command("--execute")
+
+    assert its_row(hub_b).updated_at == written
+    assert "its business's language: es" in out
+
+
 @HUB_DB
 def test_another_identity_on_the_database_is_never_overwritten(deployment):
     # An issuer already in its database that is not ERPlora's is a business's, with its own chain.
@@ -235,7 +284,7 @@ def test_a_row_under_its_former_name_is_the_same_hub_and_keeps_that_name(former)
     for _ in range(2):
         out = command("--execute")
 
-    assert rows() == before
+    assert rows() == {former.pk: {**before[former.pk], "language": "es"}}
     assert issuer_of(former) == "B12345674"
     assert "erplora" in out and "--rename" in out
 
@@ -276,6 +325,7 @@ def test_renaming_it_again_changes_nothing(former):
 
 @HUB_DB
 def test_the_rename_is_undone_by_naming_it_as_before(former, settings):
+    command("--execute")
     before = rows()
     command("--rename", "--execute")
     settings.PLATFORM_HUB_SLUG = "erplora"
@@ -392,6 +442,7 @@ def test_execute_makes_the_platform_hub_its_own_database_and_sets_its_issuer_the
 
     hub = Hub.objects.get(slug=PLATFORM.key)
     assert hub.is_platform and hub.status == Hub.Status.READY and hub.db_name
+    assert hub.language == "es"
     with use_hub(hub):
         assert Issuer.objects.get().tax_id == "B12345674"
     assert f"its own database {hub.db_name}" in out

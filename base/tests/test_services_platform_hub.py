@@ -123,6 +123,17 @@ def test_a_business_is_never_renamed(hub_a):
     assert row_of(hub_a).slug == hub_a.slug
 
 
+def test_its_language_is_set_on_its_row_alone(own, hub_a, settings):
+    settings.PLATFORM_HUB_LANGUAGE = "es"
+    Hub.objects.filter(pk=hub_a.pk).update(language="en")
+
+    assert platform_hub.platform_hub_language(own.pk) is True
+    assert platform_hub.platform_hub_language(own.pk) is False
+    assert platform_hub.platform_hub_language(hub_a.pk) is False
+
+    assert (row_of(own).language, row_of(hub_a).language) == ("es", "en")
+
+
 def test_only_the_platform_renames_it(own, make_user):
     person = OperationContext(
         scope=REGISTRY_SCOPE, actor=make_user("ana"), permissions=frozenset({"*"}), language="en"

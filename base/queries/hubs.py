@@ -92,16 +92,17 @@ def business_get(ctx: OperationContext, data: BusinessIn) -> dict:
     SaaS registered it, from the registry of this scope, never another's. The currency is its country's
     (``base.business``); a demo has no business on erplora.com, hence no address to change it, and the deployment's
     zone and language until the SaaS says otherwise. ERPlora's own hub is ERPlora itself, the issuer of
-    its invoices: its legal name and country from ``PLATFORM_ISSUER_*``, row or not (``create_platform_hub`` makes
-    it), so its currency is the one its invoices and its apps charge in; nothing of it is changed
-    on erplora.com. Every app asks for that currency through ``base.operations.business_currency``."""
+    its invoices: its legal name and country from ``PLATFORM_ISSUER_*`` and its language from
+    ``PLATFORM_HUB_LANGUAGE``, row or not (``create_platform_hub`` makes it), so its currency is the one its invoices
+    and its apps charge in; nothing of it is changed on erplora.com. Every app asks for that currency through
+    ``base.operations.business_currency``."""
     if is_platform_hub(ctx.scope):
         return _business(
             ctx,
             name=settings.PLATFORM_ISSUER_LEGAL_NAME,
             country=settings.PLATFORM_ISSUER_COUNTRY,
             zone=settings.TIME_ZONE,
-            language=settings.LANGUAGE_CODE,
+            language=settings.PLATFORM_HUB_LANGUAGE,
             demo=False,
             settings_url="",
         )

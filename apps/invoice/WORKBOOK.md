@@ -1865,7 +1865,8 @@ permisos, hacer presupuestos y emitir (`invoice.add_quote` e `invoice.add_invoic
   `PLATFORM_ISSUER_ADDRESS`, `PLATFORM_ISSUER_POSTAL_CODE`, `PLATFORM_ISSUER_CITY`,
   `PLATFORM_ISSUER_PROVINCE` y `PLATFORM_ISSUER_COUNTRY` (por defecto, los datos de ERPLORA CLOUD SL del
   `seed_company_036` antiguo) y fija VeriFactu al entorno del despliegue
-  (`verifactu.config.follow_deployment`). Nunca escribe encima de otro emisor (otra cadena). En AWS se
+  (`verifactu.config.follow_deployment`). En su fila pone el idioma del negocio, `PLATFORM_HUB_LANGUAGE` (español por
+  defecto), el de sus documentos y sus correos, porque erplora.com no se lo manda. Nunca escribe encima de otro emisor (otra cadena). En AWS se
   lanza una vez por entorno como tarea ECS puntual de la familia `worker`, que tiene las credenciales del
   migrador para hacer la BD, con el comando `python manage.py create_platform_hub --execute` (primero sin
   `--execute` para ver lo que hará). Su emisor es solo el de su BD: ningún otro negocio lo ve. Una fila que ya existe

@@ -91,8 +91,21 @@ class Command(BaseCommand):
         if hub.slug != slug:
             hub = self._named(hub, slug, execute=execute, rename=rename)
         self.stdout.write(f"- the platform hub works on its own database {hub.db_name}")
+        self._language(hub, execute=execute)
         with use_hub(hub):
             return self._handle(hub, execute=execute)
+
+    def _language(self, hub, *, execute: bool) -> None:
+        """Its business's language, ``PLATFORM_HUB_LANGUAGE``, on its row: erplora.com never sends it one."""
+        language = settings.PLATFORM_HUB_LANGUAGE
+        if hub.language == language:
+            self.stdout.write(f"- its business's language: {language}")
+        elif not execute:
+            self.stdout.write(f"- would set its business's language to {language}")
+        else:
+            with use_control():
+                platform_hub.platform_hub_language(hub.pk)
+            self.stdout.write(f"- its business's language set to {language}")
 
     def _found(self, slug: str):
         """Its row, whatever its name; ``None`` without one."""
