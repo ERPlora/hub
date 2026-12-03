@@ -102,6 +102,11 @@ OPEN_OPERATIONS: dict[str, tuple[str, str]] = {
         "The worker turns on, or marks failed, the apps whose tables it has just made in the business's own database "
         "(base.worker); internal_only refuses anyone else.",
     ),
+    "base.app.close_requires": (
+        PLATFORM,
+        "manage.py close_requires turns on, in each business, what an app on needs and is off; internal_only refuses "
+        "anyone else.",
+    ),
     "base.hub.cut_finish": (
         PLATFORM,
         "The last step of manage.py cut_shared_hubs: a business that shared control's database gets its own "

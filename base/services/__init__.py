@@ -9,6 +9,7 @@ from . import (
     assistant as assistant,
     blueprints as blueprints,
     business_logo as business_logo,
+    close_requires as close_requires,
     demos as demos,
     devices as devices,
     dumps as dumps,

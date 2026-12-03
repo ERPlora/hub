@@ -51,6 +51,11 @@ def hubs_by_slugs(ctx: OperationContext, data: HubsBySlugIn) -> dict[str, Any]:
     return {"hubs": [{"slug": slug, "status": found.get(slug)} for slug in data.slugs]}
 
 
+def registry_rows() -> list[Hub]:
+    """Every business of the registry but those purged (gone, without a database): ERPlora's own first, then by slug."""
+    return list(Hub.objects.exclude(status=Hub.Status.PURGED).select_related("cluster").order_by("-is_platform", "slug"))
+
+
 # ── Business settings and the hub's context ───────────────
 
 
