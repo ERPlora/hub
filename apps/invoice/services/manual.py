@@ -185,7 +185,7 @@ def _rule_key(category_key: str, *, field: str, on: dt.date) -> fiscal.FiscalKey
         "withholding_rate does (15, 7, 1 or 19). Its rows, in their order: items (description, "
         "quantity, unit price WITHOUT VAT in cents, and its VAT % or its tax category), sections (a title that groups "
         "the items under it) and notes (a line of text); sections and notes carry no amount and nothing of them goes "
-        "to the tax agency. Optionally its «attention of» (customer_contact) and its free blocks (titled texts and "
+        "to the tax agency. Optionally its contact person (customer_contact) and its free blocks (titled texts and "
         "annexes). The server computes the VAT, closed once per rate. An issued invoice is never edited: it is corrected with a rectifying invoice.",
         "risk": "high",
         "summary": assistant_cards.lines,

@@ -1830,6 +1830,7 @@
       "custom_price": "Precio propio",
       "customer_address": "Dirección del cliente",
       "customer_count": "Clientes",
+      "customer_contact": "Persona de contacto",
       "customer_country": "País del cliente",
       "customer_deleted_at": "Fecha de borrado del cliente",
       "customer_email": "Email del cliente",

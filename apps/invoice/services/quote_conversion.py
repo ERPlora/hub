@@ -71,8 +71,8 @@ def _chosen(quote: Quote, data: QuoteConvertIn) -> list[dict]:
             ),
         },
         "description": "Issue the invoice of an accepted quote (by its number) as a manual invoice with the quote's "
-        "customer, «attention of», rows (items, sections and notes), notes and free blocks (blocks chooses which ones "
-        "go), and leave the quote invoiced, linked with it. Give only what the invoice needs and "
+        "customer, contact person, rows (items, sections and notes), notes and free blocks (blocks says which ones it "
+        "carries), and leave the quote invoiced, linked with it. Give only what the invoice needs and "
         "the quote lacks, as invoice.invoice.create takes it: a full invoice (F1) needs the customer's tax details "
         "unless their card has them; the series, issue_date, due_date, payment details and withholding_rate are "
         "optional. Only an accepted quote is converted, once.",

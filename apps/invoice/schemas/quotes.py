@@ -158,10 +158,10 @@ class QuoteUpdateIn(QuoteRefIn, QuoteCustomerIn):
         min_length=1,
         max_length=100,
         title=gettext_noop("Lines"),
-        description="All its rows, 1 to 100, at least one an item: they replace the ones it had.",
+        description="All its rows, 1 to 100, at least one an item: the rows given replace the ones it had.",
     )
     blocks: Blocks | None = Field(
-        None, max_length=MAX_BLOCKS, description=BLOCKS + " They replace the ones it had."
+        None, max_length=MAX_BLOCKS, description=BLOCKS + " The blocks given replace the ones it had."
     )
 
 
@@ -182,8 +182,8 @@ class QuoteConvertIn(QuoteRefIn, ManualTermsIn):
     blocks: Blocks | None = Field(
         None,
         max_length=MAX_BLOCKS,
-        description="The free blocks the invoice carries, as the quote's blocks says them; leave it out for all of the "
-        "quote's.",
+        description="The free blocks the invoice carries, as the quote's blocks says them; leave it out to carry all of "
+        "the quote's.",
     )
 
 
@@ -215,7 +215,9 @@ class QuoteLineOut(Schema):
     base_amount: int = Field(json_schema_extra={"money": True})
     tax_amount: int = Field(json_schema_extra={"money": True})
     total_amount: int = Field(json_schema_extra={"money": True})
-    subtotal: int | None = Field(description="A section's: its items' bases.", json_schema_extra={"money": True})
+    subtotal: int | None = Field(
+        description="A section's subtotal in cents: its items' bases.", json_schema_extra={"money": True}
+    )
 
 
 class QuoteRowOut(DocumentAmountsOut):
