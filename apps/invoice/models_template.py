@@ -9,12 +9,11 @@ from django.db import models
 from django.db.models import Q
 from django.db.models.functions import Lower
 from django.utils.translation import gettext_lazy as _
-from django.utils.translation import pgettext_lazy
-from live.models import UUIDModel
+
+from apps.invoice.models_audited import Audited
 
 NAME_MAX_LENGTH = 80
 LOGO_MAX_LENGTH = 200
-ACTOR_MAX_LENGTH = 128
 #: The colour of the A4 before any template.
 DOCUMENT_COLOR = "#0091ce"
 COLOR_RE = r"^#[0-9a-f]{6}$"
@@ -23,17 +22,13 @@ LOGO_FOLDER = "invoice/logos/"
 NAME_UNIQUE = "invoice_document_template_name_unique"
 
 
-class DocumentTemplate(UUIDModel):
+class DocumentTemplate(Audited):
     name = models.CharField(_("name"), max_length=NAME_MAX_LENGTH)
     is_default = models.BooleanField(_("used for new documents"), default=False)
     logo = models.CharField(_("logo"), max_length=LOGO_MAX_LENGTH, blank=True, default="")
     color = models.CharField(_("colour"), max_length=7, default=DOCUMENT_COLOR)
     blocks = models.JSONField(_("blocks"), default=list, blank=True)
     notes = models.TextField(_("notes"), blank=True, default="")
-    created_at = models.DateTimeField(pgettext_lazy("invoice", "created at"), auto_now_add=True)
-    created_by = models.CharField(pgettext_lazy("invoice", "created by"), max_length=ACTOR_MAX_LENGTH, blank=True)
-    updated_at = models.DateTimeField(pgettext_lazy("invoice", "updated at"), auto_now=True)
-    updated_by = models.CharField(pgettext_lazy("invoice", "updated by"), max_length=ACTOR_MAX_LENGTH, blank=True)
 
     class Meta:
         verbose_name = _("document template")
