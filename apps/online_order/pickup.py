@@ -1,6 +1,7 @@
-"""Ordering ahead for pickup: when the customer comes, and who they are, both answered by other apps' operations.
+"""Ordering ahead for pickup or delivery: when the customer comes or gets it, and who they are, both answered by other
+apps' operations.
 
-The pickup time is today's, on the business's clock: later than now and within the hours of Schedules
+The pickup or delivery time is today's, on the business's clock: later than now and within the hours of Schedules
 (``schedule.business.is_open`` at that moment). The customer is the card Customers finds by their phone, the one with
 their name when several share it, or a new card; Customers checks the phone. Accepted, the order opens a takeaway check
 of Sales in that card's name.
@@ -28,30 +29,36 @@ CUSTOMER_WRITES = frozenset({"customer.view", "customer.manage", "base.view_cust
 PICKUP_PAST = _("That time has already passed: pick a later one.")
 #: The longest title of a check in Sales.
 LABEL_LENGTH = 120
-PICKUP_CLOSED = _("There is no pickup at that time: pick a time within today's opening hours.")
+#: Why a time when the business is closed is refused, by what is ordered ahead.
+CLOSED_AT = {
+    "pickup": _("There is no pickup at that time: pick a time within today's opening hours."),
+    "delivery": _("There is no delivery at that time: pick a time within today's opening hours."),
+}
 #: The title of a pickup order's check whose customer's card is gone.
 PICKUP_TITLE = _("Pickup · %(time)s")
 
 
-def _refuse(message, code: str) -> Conflict:
-    return Conflict(str(message), code=code, fields={"pickup.time": str(message)})
+def _refuse(message, block: str, why: str) -> Conflict:
+    return Conflict(str(message), code=f"online_order.{block}_{why}", fields={f"{block}.time": str(message)})
 
 
-def pickup_moment(ctx: OperationContext, time: str) -> dt.datetime:
-    """Today at ``time`` (HH:MM) on the business's clock; refused when it has passed or the business is closed then."""
+def pickup_moment(ctx: OperationContext, time: str, block: str = "pickup") -> dt.datetime:
+    """Today at ``time`` (HH:MM) on the business's clock; refused when it has passed or the business is closed then, on
+    the time of ``block`` (``pickup`` or ``delivery``)."""
     now = timezone.localtime(timezone.now(), business_zone())
     hour, minute = (int(part) for part in time.split(":"))
     moment = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
     if moment <= now:
-        raise _refuse(PICKUP_PAST, "online_order.pickup_past")
+        raise _refuse(PICKUP_PAST, block, "past")
     hours = replace(ctx, permissions=ctx.permissions | HOURS_READS)
     if not call(hours, "schedule.business.is_open", {"when": f"{moment:%Y-%m-%dT%H:%M}"}).is_open:
-        raise _refuse(PICKUP_CLOSED, "online_order.pickup_closed")
+        raise _refuse(CLOSED_AT[block], block, "closed")
     return moment
 
 
-def customer_card(ctx: OperationContext, name: str, phone: str) -> UUID:
-    """The id of the customer's card: the one with ``phone`` and ``name``, else the first with ``phone``, else new."""
+def customer_card(ctx: OperationContext, name: str, phone: str, block: str = "pickup") -> UUID:
+    """The id of the customer's card: the one with ``phone`` and ``name``, else the first with ``phone``, else new.
+    Customers' refusal comes on the field of ``block`` (``pickup`` or ``delivery``)."""
     same = card_with_phone(ctx, phone, name)
     if same is not None:
         return same.id
@@ -60,7 +67,7 @@ def customer_card(ctx: OperationContext, name: str, phone: str) -> UUID:
         return call(caller, "customer.customer.create", {"name": name, "phone": phone, "source": "website"}).id
     except InvalidPayload as refused:
         # Customers' reason, on the page's own field.
-        fields = {f"pickup.{field}": reason for field, reason in (refused.fields or {}).items()}
+        fields = {f"{block}.{field}": reason for field, reason in (refused.fields or {}).items()}
         raise InvalidPayload(refused.message, code=refused.code, fields=fields) from refused
 
 

@@ -5,9 +5,10 @@ from pathlib import Path
 from django.apps import apps
 from django.utils import translation
 
-from apps.online_order import pickup, queries, schemas, services
+from apps.online_order import delivery_order, pickup, queries, schemas, services
 from apps.online_order.models import DeliveryPostalCode, DeliveryZone, Order, OrderLine, Settings, TableCode
 from apps.online_order.queries import delivery_zones as zone_reads
+from apps.online_order.queries import ordering_ahead
 from apps.online_order.services import delivery_zones
 from base.tests.po import compiled_differences, config_texts, missing_from_catalogue, model_texts, untranslated
 
@@ -25,7 +26,7 @@ def visible_texts() -> set[str]:
         services.DECIDED,
         services.CLOSED,
         pickup.PICKUP_PAST,
-        pickup.PICKUP_CLOSED,
+        *pickup.CLOSED_AT.values(),
         pickup.PICKUP_TITLE,
         queries.ORDER_NOT_FOUND,
         queries.DELETED_TABLE,
@@ -33,6 +34,11 @@ def visible_texts() -> set[str]:
         delivery_zones.POSTAL_CODE_TAKEN,
         zone_reads.ZONE_NOT_FOUND,
         schemas.POSTAL_CODES_TITLE,
+        ordering_ahead.PICKUP_OFF,
+        ordering_ahead.DELIVERY_OFF,
+        delivery_order.NO_DELIVERY_ZONE,
+        delivery_order.BELOW_MINIMUM,
+        delivery_order.NOT_ACCEPTABLE,
     ]
     with translation.override("en"):
         return {str(text) for text in lazies}
@@ -67,3 +73,8 @@ def test_spanish_texts():
         assert taken == "El código postal 28001 ya está en la zona Centro."
         assert str(zone_reads.ZONE_NOT_FOUND) == "Esta zona de reparto no existe."
         assert translation.gettext(schemas.POSTAL_CODES_TITLE) == "Códigos postales"
+        assert str(pickup.CLOSED_AT["delivery"]) == "A esa hora no se entrega: elige una hora dentro del horario de hoy."
+        assert str(ordering_ahead.DELIVERY_OFF) == "Este negocio no acepta encargos a domicilio ahora."
+        assert str(delivery_order.NO_DELIVERY_ZONE) == "No llevamos pedidos a ese código postal."
+        minimum = delivery_order.BELOW_MINIMUM % {"amount": "15,00 €"}
+        assert minimum == "El pedido mínimo a domicilio en tu zona es de 15,00 €: añade algo más."

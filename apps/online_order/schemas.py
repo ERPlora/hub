@@ -52,7 +52,7 @@ class PublicCodeIn(Schema):
         None,
         min_length=1,
         max_length=32,
-        description="The code the table's QR carries; none on the page to order ahead for pickup.",
+        description="The code the table's QR carries; none on the page to order ahead.",
     )
 
 
@@ -96,17 +96,31 @@ class MenuComboOut(Schema):
     courses: list[MenuCourseOut] = Field(description="Its courses, in their order.")
 
 
+class MenuZoneOut(Schema):
+    postal_codes: list[str] = Field(description="The postal codes the zone delivers to, as they are kept.")
+    min_order: int = Field(description="What the dishes must add up to, without the charge.", json_schema_extra=MONEY)
+    delivery_fee: int = Field(description="What delivering there costs; 0, free.", json_schema_extra=MONEY)
+
+
 class PublicMenuOut(Schema):
     business_name: str = Field(description="The business's name, as erplora.com registered it; empty in a demo.")
-    table_number: str | None = Field(description="The table's number; none on the page to order ahead for pickup.")
+    table_number: str | None = Field(description="The table's number; none on the page to order ahead.")
     zone_name: str | None = Field(description="The table's zone, if it has one.")
     ordering_open: bool = Field(
         description="Whether the table may send orders now: false outside the opening hours when the business takes "
         "orders only within them."
     )
     pickup_off: bool = Field(
-        description="Whether the page to order ahead for pickup is closed because the business turned it off: then "
-        "only the business's name comes. Always false for a table."
+        description="Whether ordering ahead for pickup is off because the business turned it off; with delivery off "
+        "too, only the business's name comes. Always false for a table."
+    )
+    delivery_off: bool = Field(
+        description="Whether ordering ahead for delivery is off: turned off, or without delivery zones. Always false "
+        "for a table."
+    )
+    delivery_zones: list[MenuZoneOut] = Field(
+        description="Where it delivers, while ordering ahead for delivery is on: each zone's postal codes, minimum and "
+        "charge. None for a table."
     )
     groups: list[MenuGroupOut] = Field(description="The dishes on sale shown on the menu, by category in their order.")
     combos: list[MenuComboOut] = Field(description="The menus on sale; none while Menus and combos is off.")
@@ -172,6 +186,9 @@ class SendLineIn(Schema):
         return self
 
 
+TIME_OF_DAY = r"^([01][0-9]|2[0-3]):[0-5][0-9]$"
+
+
 class PickupIn(Schema):
     """Who orders ahead for pickup, and when they come today."""
 
@@ -179,21 +196,44 @@ class PickupIn(Schema):
 
     name: str = Field(min_length=1, max_length=100, description="The customer's name.")
     phone: str = Field(min_length=1, max_length=30, description="The customer's phone, as they typed it.")
-    time: str = Field(
-        pattern=r"^([01][0-9]|2[0-3]):[0-5][0-9]$", description="When they pick it up today, HH:MM on the business's clock."
-    )
+    time: str = Field(pattern=TIME_OF_DAY, description="When they pick it up today, HH:MM on the business's clock.")
 
 
-WHERE = "An order names a table's code, or the pickup details without a code."
+def _without_spaces(value):
+    """A postal code as kept: without its spaces and in capitals, so «sw1a 1aa» and «SW1A1AA» are the same one."""
+    return "".join(value.split()).upper() if isinstance(value, str) else value
+
+
+PostalCode = Annotated[
+    str,
+    BeforeValidator(_without_spaces),
+    StringConstraints(min_length=1, max_length=POSTAL_CODE_LENGTH),
+    # The business's own words: the assistant's card says each one as written.
+    Field(json_schema_extra={"own_words": True}),
+]
+
+
+class DeliveryIn(PickupIn):
+    """Who orders delivery, where it goes, and when it is delivered today."""
+
+    time: str = Field(pattern=TIME_OF_DAY, description="When it is delivered today, HH:MM on the business's clock.")
+    address: str = Field(min_length=1, max_length=255, description="Where it goes: street, number, floor and door.")
+    postal_code: PostalCode = Field(description="The address's postal code, which chooses the delivery zone.")
+
+
+WHERE = "An order names a table's code, or without one the pickup or the delivery details."
 
 
 class PublicSendIn(PublicCodeIn):
     lines: list[SendLineIn] = Field(min_length=1, max_length=MAX_LINES, description="What the table orders.")
     pickup: PickupIn | None = Field(None, description="Without a table's code: who orders ahead for pickup, and when.")
+    delivery: DeliveryIn | None = Field(
+        None, description="Without a table's code: who orders delivery, where it goes, and when."
+    )
 
     @model_validator(mode="after")
-    def _a_table_or_pickup(self):
-        if (self.code is None) == (self.pickup is None):
+    def _a_table_or_ahead(self):
+        if [self.code, self.pickup, self.delivery].count(None) != 2:
             raise ValueError(WHERE)
         return self
 
@@ -231,28 +271,37 @@ class WaitingLineOut(Schema):
 
 class WaitingOrderOut(Schema):
     id: UUID = Field(description="The order.")
-    channel: Literal["dine_in", "takeaway"] = Field(description="dine_in: a table's order; takeaway: ordered for pickup.")
-    table_id: UUID | None = Field(description="Its table, in Tables; none when ordered for pickup.")
+    channel: Literal["dine_in", "takeaway", "delivery"] = Field(
+        description="dine_in: a table's order; takeaway: ordered for pickup; delivery: ordered for delivery."
+    )
+    table_id: UUID | None = Field(description="Its table, in Tables; none when ordered ahead.")
     table: str | None = Field(
         description="The table as the floor plan names it: its number with its zone («5 (Terrace)»); none if it was "
         "deleted."
     )
     number: str | None = Field(description="The table's number; none if it was deleted.")
     zone_name: str | None = Field(description="The table's zone, if it has one.")
-    customer_name: str | None = Field(description="Who ordered it for pickup, from their card; none for a table's.")
+    customer_name: str | None = Field(description="Who ordered it ahead, from their card; none for a table's.")
     customer_phone: str | None = Field(
         description="Their phone, from their card; none for a table's.", json_schema_extra=CUSTOMER_CONTACT
     )
-    pickup_at: datetime | None = Field(description="When it is picked up; none for a table's.")
+    pickup_at: datetime | None = Field(description="When it is picked up or delivered; none for a table's.")
+    address: str | None = Field(description="Where it is delivered; none unless for delivery, empty once erased.")
+    postal_code: str | None = Field(description="The address's postal code; none unless for delivery.")
+    delivery_fee: int | None = Field(
+        description="The delivery charge, in cents, in its total; none unless for delivery.", json_schema_extra=MONEY
+    )
     lines: list[WaitingLineOut] = Field(description="What it orders, in the order sent.")
-    total: int = Field(description="What it comes to at the menu's prices, in cents.", json_schema_extra=MONEY)
+    total: int = Field(
+        description="What it comes to at the menu's prices, with the delivery charge, in cents.", json_schema_extra=MONEY
+    )
     created_at: datetime = Field(description="When it was sent.")
 
 
 class OrderOut(WaitingOrderOut):
     label: str = Field(
-        description="The order as the staff names it: its table («5 (Terrace)»), «Deleted table», or who ordered it for "
-        "pickup."
+        description="The order as the staff names it: its table («5 (Terrace)»), «Deleted table», or who ordered it "
+        "ahead."
     )
     status: Literal["pending", "accepted", "rejected"] = Field(
         description="pending: it waits for the staff; accepted: it is in its table's check; rejected."
@@ -370,18 +419,6 @@ MAX_AMOUNT = 2_147_483_647
 MAX_POSTAL_CODES = 1000
 
 
-def _without_spaces(value):
-    """A postal code as kept: without its spaces and in capitals, so «sw1a 1aa» and «SW1A1AA» are the same one."""
-    return "".join(value.split()).upper() if isinstance(value, str) else value
-
-
-PostalCode = Annotated[
-    str,
-    BeforeValidator(_without_spaces),
-    StringConstraints(min_length=1, max_length=POSTAL_CODE_LENGTH),
-    # The business's own words: the assistant's card says each one as written.
-    Field(json_schema_extra={"own_words": True}),
-]
 #: A zone's postal codes, once each and in order.
 PostalCodes = Annotated[
     list[PostalCode], Field(min_length=1, max_length=MAX_POSTAL_CODES), AfterValidator(lambda codes: sorted(set(codes)))

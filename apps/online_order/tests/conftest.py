@@ -89,6 +89,12 @@ def pickup_on():
     run("online_order.settings.update", {"pickup_orders": True})
 
 
+@pytest.fixture
+def delivery_on():
+    """Orders ahead for delivery turned on in business A, as its owner does in the settings."""
+    run("online_order.settings.update", {"delivery_orders": True})
+
+
 def send(code: str, *lines: dict):
     """The order the phone of the table whose QR carries ``code`` sends."""
     return run("online_order.public.send", {"code": code, "lines": list(lines)}, visitor())
