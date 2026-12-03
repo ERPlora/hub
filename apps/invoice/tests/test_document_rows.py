@@ -4,7 +4,6 @@ section or a note carries no money, so the totals are the items' alone."""
 
 import pytest
 from django.db import IntegrityError, transaction
-from live.errors import Conflict
 from live.models import OutboxEvent
 from pydantic import ValidationError
 
@@ -128,10 +127,10 @@ def test_an_accepted_quote_carries_its_rows_contact_notes_and_every_block_to_its
     assert (blocks(invoice), invoice.customer_contact, invoice.notes) == (BLOCKS, "Ana", "Thank you.")
 
 
-def test_converting_carries_only_the_blocks_chosen_and_the_mark_of_the_lines():
+def test_converting_carries_only_the_blocks_sent():
     quote = make_quote(lines=TABLE, blocks=BLOCKS)
     decide("accept", quote)
-    invoice = run("invoice.invoice.get", {"invoice_id": str(convert(quote, blocks=[2]).invoice.id)})
+    invoice = run("invoice.invoice.get", {"invoice_id": str(convert(quote, blocks=[MARK, EXCLUDED]).invoice.id)})
     assert blocks(invoice) == [MARK, EXCLUDED]
 
 
@@ -140,16 +139,6 @@ def test_converting_without_any_block_leaves_only_the_table():
     decide("accept", quote)
     invoice = run("invoice.invoice.get", {"invoice_id": str(convert(quote, blocks=[]).invoice.id)})
     assert blocks(invoice) == []
-
-
-@pytest.mark.parametrize("index", [1, 4])
-def test_converting_with_a_block_the_quote_does_not_have_is_refused(index):
-    quote = make_quote(blocks=BLOCKS)
-    decide("accept", quote)
-    with pytest.raises(Conflict) as error:
-        convert(quote, blocks=[index])
-    assert error.value.code == "invoice.quote_block_not_found"
-    assert (stored(quote).status, Invoice.objects.count()) == ("accepted", 0)
 
 
 def convert(quote, **more):

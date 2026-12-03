@@ -185,12 +185,13 @@ describe('QuoteConvertModal', () => {
       expect(await s.issue()).not.toHaveProperty('blocks');
     });
 
-    it('with one unticked, it sends the indexes of the blocks still ticked', async () => {
+    it('with one unticked, it sends the blocks still ticked, with the mark of the lines in its place', async () => {
       const s = await setup({ quote: WITH_BLOCKS });
       await s.choose('FACT', 'F1');
       await tick(s, 2, false);
       expect((box(s, 2).element as HTMLElement & { checked: boolean }).checked).toBe(false);
-      expect(await s.issue()).toMatchObject({ quote_id: 'q1', blocks: [0, 3] });
+      const [object, mark, , annex] = WITH_BLOCKS.blocks;
+      expect(await s.issue()).toMatchObject({ quote_id: 'q1', blocks: [object, mark, annex] });
     });
 
     it('ticked again, every block goes again', async () => {

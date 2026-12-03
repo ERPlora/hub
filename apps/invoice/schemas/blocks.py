@@ -9,6 +9,7 @@ from pydantic import AfterValidator, model_validator
 
 from apps.invoice.line_kinds import ANNEX, LINES_MARK, LineKind
 from apps.invoice.schemas.fields import _refused, _text
+from base.schemas.assistant import IN_OWN_WORDS
 
 NO_ITEM = _("Add at least one item.")
 ONE_TABLE = _("The lines go in one place only: send at most one block of kind lines.")
@@ -31,9 +32,13 @@ BLOCKS = (
 
 
 class BlockIn(Schema):
-    kind: Literal["text", "annex", "lines"] = Field(description="text, annex or lines.")
-    title: _text(TITLE_MAX_LENGTH) = Field("", description="Its title; may be empty.")
-    body: _text(BODY_MAX_LENGTH) = Field("", description="Its plain text, with its line breaks.")
+    kind: Literal["text", "annex", "lines"] = Field(
+        description="text, annex or lines.", json_schema_extra={"choices_of": "block_kind"}
+    )
+    title: _text(TITLE_MAX_LENGTH) = Field("", description="Its title; may be empty.", json_schema_extra=IN_OWN_WORDS)
+    body: _text(BODY_MAX_LENGTH) = Field(
+        "", description="Its plain text, with its line breaks.", json_schema_extra=IN_OWN_WORDS
+    )
 
     @model_validator(mode="after")
     def _written(self):
