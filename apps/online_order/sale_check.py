@@ -1,4 +1,4 @@
-"""How an online order's lines enter a check of Sales, a table's or a pickup order's: each by its ids, so Sales prices
+"""How an online order's lines enter a check of Sales, a table's or an order ahead's: each by its ids, so Sales prices
 it, and then the check's round to the kitchen."""
 
 from live.context import OperationContext
@@ -9,9 +9,19 @@ from base.operations import call
 
 def into_sale_check(ctx: OperationContext, check_id, lines: list[OrderLine], channel: str) -> None:
     """Puts ``lines`` into the check ``check_id`` at Sales' prices and sends what it has pending to the kitchen as
-    ``channel`` (``dine_in`` or ``takeaway``)."""
+    ``channel`` (``dine_in``, ``takeaway`` or ``delivery``)."""
+    add_lines(ctx, check_id, lines)
+    send_round(ctx, check_id, channel)
+
+
+def add_lines(ctx: OperationContext, check_id, lines: list[OrderLine]) -> None:
+    """Puts ``lines`` into the check ``check_id`` at Sales' prices."""
     for line in lines:
         call(ctx, *_sale_line(check_id, line))
+
+
+def send_round(ctx: OperationContext, check_id, channel: str) -> None:
+    """Sends what the check ``check_id`` has pending to the kitchen as ``channel``."""
     call(ctx, "sale.order.fire", {"order_id": str(check_id), "channel": channel})
 
 

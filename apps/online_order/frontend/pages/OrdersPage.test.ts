@@ -1,7 +1,8 @@
-// Online orders → Orders (ONLINE_ORDER-F05, F10): the orders of the tables without an open check and the pickup
-// orders, oldest first and live, each with its table (or its customer and pickup time), what it orders, its total and
-// when it came. «Accept» puts it into its table's check, or a pickup order into its takeaway check, and sends it to the
-// kitchen; «Reject» asks first. Whoever may only see them decides nothing.
+// Online orders → Orders (ONLINE_ORDER-F05, F10, F15): the orders of the tables without an open check and the orders
+// ahead for pickup or delivery, oldest first and live, each with its table (or its customer, its time and, for
+// delivery, its address), what it orders, its total and when it came. «Accept» puts it into its table's check, or an
+// order ahead into a check of its own, and sends it to the kitchen; «Reject» asks first. Whoever may only see them
+// decides nothing.
 import type { DataTableAction } from '@erplora/ui/components';
 import { toastError, toastSuccess } from '@erplora/ui/shell';
 import { offeredRowActions, pressRowAction } from '@erplora/ui/testing/data-table';
@@ -34,6 +35,17 @@ const PICKUP = waitingRow({
   customer_name: 'Ana García',
   customer_phone: '+34600111222',
   pickup_at: '2026-11-20T12:30:00Z',
+});
+
+const DELIVERY = waitingRow({
+  ...PICKUP,
+  id: 'bea',
+  channel: 'delivery',
+  address: 'Calle Mayor 3, 2.º B',
+  postal_code: '28001',
+  delivery_fee: 250,
+  lines: [{ name: 'Croquettes', quantity: 2, picks: [], notes: '' }],
+  total: 1750,
 });
 
 beforeEach(() => confirm.mockReset());
@@ -270,5 +282,80 @@ describe('OrdersPage: a pickup order', () => {
     await pressRowAction(s.wrapper, 'ana', 'reject');
     await flush();
     expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ title: '¿Rechazar el encargo de Ana García?' }));
+  });
+});
+
+describe('OrdersPage: a delivery order', () => {
+  it('says it is for delivery and when, who ordered it with their phone and address, and ends in its charge', async () => {
+    const s = await setup();
+    await s.show([DELIVERY]);
+    const [where, customer, summary, total] = s.cells(0);
+    expect(where).toMatch(/^Delivery · .*2026.*(12|1):30/);
+    expect(customer).toBe('Ana García · +34600111222 · Calle Mayor 3, 2.º B · 28001');
+    expect(summary).toMatch(/^2× Croquettes · Delivery €2\.50$/);
+    expect(total).toMatch(/17[.,]50/);
+  });
+
+  it.each([
+    { locale: 'en', summary: '2× Croquettes · Free delivery' },
+    { locale: 'es', summary: '2× Croquettes · Envío gratis' },
+  ] as const)('a free one says so ($locale)', async (said) => {
+    const s = await setup({ locale: said.locale });
+    await s.show([{ ...DELIVERY, delivery_fee: 0 }]);
+    expect(s.cells(0)[2]).toBe(said.summary);
+  });
+
+  it('of a deleted card still says where it goes', async () => {
+    const s = await setup();
+    await s.show([{ ...DELIVERY, customer_name: null, customer_phone: null }]);
+    expect(s.cells(0)[1]).toBe('Deleted customer · Calle Mayor 3, 2.º B · 28001');
+  });
+
+  it.each([
+    { locale: 'en', name: 'Ana García', toast: 'Ana García’s delivery order is on its way to the kitchen.' },
+    { locale: 'es', name: 'Ana García', toast: 'El encargo de Ana García va a cocina.' },
+    { locale: 'en', name: null, toast: 'The delivery order of a deleted customer is on its way to the kitchen.' },
+    { locale: 'es', name: null, toast: 'El encargo de un cliente borrado va a cocina.' },
+  ] as const)('«Accept» sends it to its check without asking, by the customer’s name ($locale, $name)', async (said) => {
+    const s = await setup({ locale: said.locale });
+    await s.show([{ ...DELIVERY, customer_name: said.name }]);
+    expect(offeredRowActions(s.wrapper, 'bea')).toEqual(['accept', 'reject']);
+    s.answer(200, { id: 'bea', status: 'accepted' });
+    await pressRowAction(s.wrapper, 'bea', 'accept');
+    await flush();
+    expect(confirm).not.toHaveBeenCalled();
+    expect(s.sent()).toEqual([{ method: 'POST', path: ACCEPT, query: {}, body: { id: 'bea' } }]);
+    expect(toastSuccess).toHaveBeenCalledWith(said.toast);
+  });
+
+  it.each([
+    { locale: 'en', name: 'Ana García', title: 'Reject Ana García’s delivery order?', toast: 'Ana García’s delivery order was rejected.' },
+    { locale: 'es', name: 'Ana García', title: '¿Rechazar el encargo de Ana García?', toast: 'Se ha rechazado el encargo de Ana García.' },
+    {
+      locale: 'en',
+      name: null,
+      title: 'Reject the delivery order of a deleted customer?',
+      toast: 'The delivery order of a deleted customer was rejected.',
+    },
+    {
+      locale: 'es',
+      name: null,
+      title: '¿Rechazar el encargo de un cliente borrado?',
+      toast: 'Se ha rechazado el encargo de un cliente borrado.',
+    },
+  ] as const)('is rejected asking first by the customer’s name ($locale, $name)', async (said) => {
+    confirm.mockResolvedValue(true);
+    const s = await setup({ locale: said.locale });
+    await rejected(s, { ...DELIVERY, customer_name: said.name });
+    expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ title: said.title }));
+    expect(toastSuccess).toHaveBeenCalledWith(said.toast);
+  });
+
+  it('speaks Spanish', async () => {
+    const s = await setup({ locale: 'es' });
+    await s.show([DELIVERY]);
+    const [where, , summary] = s.cells(0);
+    expect(where).toMatch(/^A domicilio · /);
+    expect(summary).toMatch(/^2× Croquettes · Envío 2,50\s€$/);
   });
 });

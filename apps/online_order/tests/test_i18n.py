@@ -10,7 +10,14 @@ from apps.online_order.models import DeliveryPostalCode, DeliveryZone, Order, Or
 from apps.online_order.queries import delivery_zones as zone_reads
 from apps.online_order.queries import ordering_ahead
 from apps.online_order.services import delivery_zones
-from base.tests.po import compiled_differences, config_texts, missing_from_catalogue, model_texts, untranslated
+from base.tests.po import (
+    catalogue_key,
+    compiled_differences,
+    config_texts,
+    missing_from_catalogue,
+    model_texts,
+    untranslated,
+)
 
 LOCALE = Path(apps.get_app_config("online_order").path) / "locale" / "es" / "LC_MESSAGES"
 
@@ -27,7 +34,7 @@ def visible_texts() -> set[str]:
         services.CLOSED,
         pickup.PICKUP_PAST,
         *pickup.CLOSED_AT.values(),
-        pickup.PICKUP_TITLE,
+        *pickup.UNNAMED_TITLE.values(),
         queries.ORDER_NOT_FOUND,
         queries.DELETED_TABLE,
         queries.DELETED_CUSTOMER,
@@ -38,10 +45,11 @@ def visible_texts() -> set[str]:
         ordering_ahead.DELIVERY_OFF,
         delivery_order.NO_DELIVERY_ZONE,
         delivery_order.BELOW_MINIMUM,
-        delivery_order.NOT_ACCEPTABLE,
+        delivery_order.NO_ADDRESS,
+        delivery_order.DELIVERY_LINE,
     ]
     with translation.override("en"):
-        return {str(text) for text in lazies}
+        return {catalogue_key(text) for text in lazies}
 
 
 def test_every_entry_has_a_spanish_translation():
@@ -49,7 +57,7 @@ def test_every_entry_has_a_spanish_translation():
 
 
 def test_every_visible_text_is_in_the_catalog():
-    assert missing_from_catalogue(visible_texts(), LOCALE / "django.po", more_than=5, with_context=0) == set()
+    assert missing_from_catalogue(visible_texts(), LOCALE / "django.po", more_than=5, with_context=1) == set()
 
 
 def test_the_compiled_catalog_is_current():
@@ -78,3 +86,6 @@ def test_spanish_texts():
         assert str(delivery_order.NO_DELIVERY_ZONE) == "No llevamos pedidos a ese código postal."
         minimum = delivery_order.BELOW_MINIMUM % {"amount": "15,00 €"}
         assert minimum == "El pedido mínimo a domicilio en tu zona es de 15,00 €: añade algo más."
+        assert str(delivery_order.NO_ADDRESS) == "Este encargo ya no tiene dirección de entrega: recházalo."
+        assert str(delivery_order.DELIVERY_LINE) == "Envío"
+        assert str(pickup.UNNAMED_TITLE["delivery"]) % {"time": "21:30"} == "A domicilio · 21:30"
