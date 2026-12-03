@@ -42,7 +42,6 @@ export interface QuoteListIn extends PageIn {
 }
 
 export interface QuoteLineOut {
-  id: string;
   position: number;
   kind: LineKind;
   description: string;
@@ -89,9 +88,9 @@ export interface QuoteOut extends QuoteRowOut {
   invoices: DocumentLinkOut[];
 }
 
-/** A row of the invoice of a quote: an item that invoices one of the quote's names it. */
+/** A row of the invoice of a quote: an item that invoices one of the quote's names its position. */
 export interface ConvertLineIn extends ManualLineIn {
-  quote_line_id?: string;
+  quote_position?: number;
 }
 
 /** An accepted or partially invoiced quote and what its invoice says; what is left out is the quote's. */

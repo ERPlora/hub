@@ -15,8 +15,8 @@ export interface DraftLine {
   quantity: string;
   price: string;
   taxRate: string;
-  /** On the invoice of a quote, the id of the quote's item this one invoices. */
-  source?: string;
+  /** On the invoice of a quote, the position of the quote's item this one invoices. */
+  source?: number;
 }
 
 const QUANTITY = /^\d+(?:[.,]\d{1,3})?$/;
@@ -55,5 +55,5 @@ export function linePayload(line: DraftLine, money?: Money): ConvertLineIn {
     unit_price: centsFromAmount(line.price, money) ?? 0,
     tax_rate: line.taxRate.trim().replace(',', '.'),
   };
-  return line.source ? { ...item, quote_line_id: line.source } : item;
+  return line.source ? { ...item, quote_position: line.source } : item;
 }

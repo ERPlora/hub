@@ -47,7 +47,6 @@ def quote_row(quote: Quote) -> dict:
 
 def quote_detail(quote: Quote) -> dict:
     lines = quote.lines.order_by("position", "id").values(
-        "id",
         "position",
         "kind",
         "description",

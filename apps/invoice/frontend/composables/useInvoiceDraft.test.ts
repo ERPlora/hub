@@ -88,7 +88,7 @@ describe('useInvoiceDraft', () => {
     });
     expect(d.terms.recipient.value).toMatchObject({ customerId: 'c1', name: 'Reformas Lema SL', taxId: '', address: '' });
     expect([d.contact.value, d.noteShown.value, d.notes.value]).toEqual(['Luis Lema', true, 'Materials not included']);
-    expect(d.lines.lines.value).toEqual([{ uid: 1, kind: 'item', description: 'Hours of work', quantity: '20', price: '40', taxRate: '21', source: 'ql1' }]);
+    expect(d.lines.lines.value).toEqual([{ uid: 1, kind: 'item', description: 'Hours of work', quantity: '20', price: '40', taxRate: '21', source: 1 }]);
     expect(d.blocks.value.map((block) => block.kind)).toEqual(['text', 'lines', 'annex']);
     expect(d.dirty.value).toBe(false);
     d.blocks.value = d.blocks.value.filter((block) => block.kind !== 'annex');

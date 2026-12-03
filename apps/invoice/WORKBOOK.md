@@ -1388,11 +1388,11 @@ Pasos:
 Entra: el presupuesto aceptado o facturado en parte y lo que la factura necesita y el presupuesto no lleva. Sin ficha de
 cliente, la de su presupuesto; con `customer_id` vacío (lo que manda la hoja al quitarla), ninguna. Sin filas, lo que
 queda por facturar del presupuesto; sin «A la atención de», nota al pie o bloques, los del presupuesto. La hoja manda
-siempre lo suyo, y cada partida que sale de una del presupuesto lleva el id de esa (`quote_line_id`).
+siempre lo suyo, y cada partida que sale de una del presupuesto lleva su posición en él (`quote_position`).
 Sale: la factura, emitida como en INVOICE-F03 (avisa `invoice.invoice.issued` y VeriFactu la registra), con las filas,
 «A la atención de», la nota al pie y los bloques que manda la hoja, y sus importes calculados como en una factura a mano;
 y el presupuesto enlazado con ella en los dos sentidos: el presupuesto dice el número de cada factura que sale de él y
-cada factura, el del presupuesto del que sale. Cada partida de la factura con `quote_line_id` suma su cantidad a lo ya
+cada factura, el del presupuesto del que sale. Cada partida de la factura con `quote_position` suma su cantidad a lo ya
 facturado de esa partida del presupuesto; el presupuesto queda «Facturado en parte» si a alguna partida le falta algo, o
 «Facturado» si no. Avisa `invoice.quote.invoiced` en cada factura. Lo que pase después con la factura (cobrarla,
 rectificarla) no cambia lo ya facturado del presupuesto.
@@ -1860,7 +1860,7 @@ permisos, hacer presupuestos y emitir (`invoice.add_quote` e `invoice.add_invoic
   misma transacción, con el presupuesto bloqueado: la factura no sabe de presupuestos y el enlace lo guarda el presupuesto
   (`Quote.invoices`, de uno a muchos por la factura por partes, migración `0020`, que dejó fuera del modelo la columna
   `invoice_id` de la `0013`), porque una factura emitida no se cambia. Lo facturado de cada partida es
-  `QuoteLine.invoiced_quantity`, que suma cada partida de la factura con `quote_line_id`; lo que queda por facturar lo
+  `QuoteLine.invoiced_quantity`, que suma cada partida de la factura con `quote_position`; lo que queda por facturar lo
   dicen `quote_rows.py` en el servidor (lo que convierte sin filas) y `rowsToInvoice` de `lib/quoteInvoice.ts` en la hoja. En pantalla, la hoja del
   presupuesto (`pages/QuoteSheetPage.vue`) junta sus piezas `Sheet*`, `BlockInserter` y `DocumentBlock` con los
   composables `useQuoteSheet` (lo que se lee y si se puede escribir), `useQuoteDraft` (lo escrito, sus faltas y si hay
@@ -1875,7 +1875,7 @@ permisos, hacer presupuestos y emitir (`invoice.add_quote` e `invoice.add_invoic
   `useInvoiceSheet`. Nada se guarda hasta emitir: no hay borradores de factura. Convertir un presupuesto abre esa misma
   página en `/invoice/quotes/<id>/invoice`: `useQuoteInvoice` lee el presupuesto una vez y llena la hoja con
   `useInvoiceDraft.load` y lo que queda por facturar (`lib/quoteInvoice.ts`; lo que el servidor diga después no la pisa),
-  cada partida con el id de la del presupuesto (`DraftLine.source`, que viaja como `quote_line_id`), y `useInvoiceIssue`
+  cada partida con la posición de la del presupuesto (`DraftLine.source`, que viaja como `quote_position`), y `useInvoiceIssue`
   emite con `invoice.quote.convert` en vez de `invoice.invoice.create`, con la hoja entera tal como se escribió y el
   cliente (su ficha siempre, vacía para ninguna). Marcar como enviado y el correo pasan el borrador a pendiente con la misma función
   (`services/quotes.py::mark_draft_sent`), que avisa `invoice.quote.sent`.

@@ -70,7 +70,7 @@ async function numberOf(page: Page, id: string): Promise<string> {
   return read.data.number;
 }
 
-test('INVOICE-F35: a quote invoiced a phase at a time is partially invoiced, and invoiced once nothing is left', async ({ page }) => {
+test('INVOICE-F35: a quote invoiced a week at a time is partially invoiced, and invoiced once nothing is left', async ({ page }) => {
   test.setTimeout(240_000);
   await page.setViewportSize({ width: 1440, height: 900 });
   await login(page, A, '/invoice/quotes');
@@ -80,8 +80,8 @@ test('INVOICE-F35: a quote invoiced a phase at a time is partially invoiced, and
   await expect(sheet.locator('[data-testid=sheet-footnote]')).toHaveValue('Prices valid for 30 days.');
   await flowShots(page, 'INVOICE-F35-parts-1-sheet', paper);
 
-  // The first phase: eight hours, retold, without the supplies, the footnote or «Attention of».
-  await sheet.locator('[data-testid=sheet-row-2-description]').fill('Hours of work, phase 1');
+  // The first week: eight hours, retold, without the supplies, the footnote or «Attention of».
+  await sheet.locator('[data-testid=sheet-row-2-description]').fill('Hours of work, first week');
   await sheet.locator('[data-testid=sheet-row-2-qty]').fill('8');
   await sheet.locator('[data-testid=sheet-row-5-more]').click();
   await page.locator('[data-testid=sheet-row-5-menu-remove]').last().click();
@@ -109,7 +109,7 @@ test('INVOICE-F35: a quote invoiced a phase at a time is partially invoiced, and
   );
   expect(issued.data.lines.map((line) => [line.kind, line.description, Number(line.quantity)])).toEqual([
     ['section', 'Labour', 0],
-    ['item', 'Hours of work, phase 1', 8],
+    ['item', 'Hours of work, first week', 8],
     ['note', 'Done on site', 0],
   ]);
   expect([issued.data.notes, issued.data.customer_contact]).toEqual(['', '']);

@@ -23,16 +23,14 @@ ROWS = [
     {"kind": "section", "description": "Supplies"},
     MATERIALS,
 ]
+#: The positions of the two items among the quote's rows.
+WORK_ROW, MATERIALS_ROW = 2, 5
 
 
 def accepted(**more):
     quote = make_quote(lines=ROWS, notes="Prices valid for 30 days.", customer_contact="Ana Lema", **more)
     decide("accept", quote)
     return quote
-
-
-def ids(quote) -> list:
-    return [line.id for line in run("invoice.quote.get", {"number": quote.number}).lines]
 
 
 def convert(quote, **more):
@@ -48,21 +46,20 @@ def rows_of(link) -> list[tuple]:
     return [(line.kind, line.description, line.quantity) for line in lines]
 
 
-def phase_one(quote) -> dict:
+def first_week() -> dict:
     """Eight of the twenty hours, retitled and without the supplies, the footnote, the contact or the blocks."""
-    work = ids(quote)[1]
-    hours = {**WORK, "description": "Hours of work, phase 1", "quantity": "8", "quote_line_id": str(work)}
-    return {"lines": [{"kind": "section", "description": "Labour, phase 1"}, hours]}
+    hours = {**WORK, "description": "Hours of work, first week", "quantity": "8", "quote_position": WORK_ROW}
+    return {"lines": [{"kind": "section", "description": "Labour, first week"}, hours]}
 
 
 def test_the_invoice_says_what_the_sheet_wrote_and_the_quote_counts_what_each_item_took():
     quote = accepted()
-    out = convert(quote, **phase_one(quote), notes="", customer_contact="", blocks=[])
+    out = convert(quote, **first_week(), notes="", customer_contact="", blocks=[])
     [link] = out.invoices
     invoice = Invoice.objects.get(pk=link.id)
     assert rows_of(link) == [
-        ("section", "Labour, phase 1", Decimal("0")),
-        ("item", "Hours of work, phase 1", Decimal("8")),
+        ("section", "Labour, first week", Decimal("0")),
+        ("item", "Hours of work, first week", Decimal("8")),
     ]
     assert (invoice.notes, invoice.customer_contact, invoice.blocks, invoice.base_amount) == ("", "", [], 8 * 4000)
     assert (out.status, taken(quote)) == ("partially_invoiced", [0, 8, 0, 0, 0])
@@ -70,7 +67,7 @@ def test_the_invoice_says_what_the_sheet_wrote_and_the_quote_counts_what_each_it
 
 def test_converting_again_without_rows_brings_only_what_is_left_and_leaves_the_quote_invoiced():
     quote = accepted()
-    first = convert(quote, **phase_one(quote)).invoices[0]
+    first = convert(quote, **first_week()).invoices[0]
     out = convert(quote)
     assert [link.number for link in out.invoices] == [first.number, Invoice.objects.latest("issued_at").number]
     assert rows_of(out.invoices[1]) == [
@@ -87,10 +84,9 @@ def test_converting_again_without_rows_brings_only_what_is_left_and_leaves_the_q
 
 def test_the_quote_is_invoiced_once_every_item_is_taken_even_beyond_its_quantity():
     quote = accepted()
-    _labour, work, _note, _supplies, materials = ids(quote)
     lines = [
-        {**WORK, "quantity": "25", "quote_line_id": str(work)},
-        {**MATERIALS, "quote_line_id": str(materials)},
+        {**WORK, "quantity": "25", "quote_position": WORK_ROW},
+        {**MATERIALS, "quote_position": MATERIALS_ROW},
     ]
     out = convert(quote, lines=lines)
     assert (out.status, taken(quote)) == ("invoiced", [0, 25, 0, 0, Decimal("2.5")])
@@ -105,23 +101,23 @@ def test_a_row_written_on_the_sheet_counts_on_no_item():
     assert (out.status, taken(quote), len(out.invoices)) == ("partially_invoiced", [0, 0, 0, 0, 0], 1)
 
 
-@pytest.mark.parametrize("which", ["another quote's item", "a section of its own", "a note naming an item"])
+@pytest.mark.parametrize("which", ["a row the quote has not", "a section of the quote", "a note naming an item"])
 def test_a_row_that_is_no_item_of_the_quote_is_refused_and_nothing_is_issued(which):
     quote = accepted()
     rows = {
-        "another quote's item": {**WORK, "quote_line_id": str(ids(make_quote())[0])},
-        "a section of its own": {**WORK, "quote_line_id": str(ids(quote)[0])},
-        "a note naming an item": {"kind": "note", "description": "Hours", "quote_line_id": str(ids(quote)[1])},
+        "a row the quote has not": {**WORK, "quote_position": len(ROWS) + 1},
+        "a section of the quote": {**WORK, "quote_position": 1},
+        "a note naming an item": {"kind": "note", "description": "Hours", "quote_position": WORK_ROW},
     }
     with pytest.raises(Conflict) as error:
         convert(quote, lines=[rows[which], WORK])
-    assert (error.value.code, list(error.value.fields)) == ("invoice.quote_row_unknown", ["lines.0.quote_line_id"])
+    assert (error.value.code, list(error.value.fields)) == ("invoice.quote_row_unknown", ["lines.0.quote_position"])
     assert (Invoice.objects.count(), stored(quote).status, taken(quote)) == (0, "accepted", [0, 0, 0, 0, 0])
 
 
 def test_a_quote_invoiced_in_part_is_listed_as_such_and_is_neither_changed_nor_answered():
     quote = accepted()
-    convert(quote, **phase_one(quote))
+    convert(quote, **first_week())
     found = run("invoice.quote.list", {"status": "partially_invoiced"})
     assert [row.number for row in found.rows] == [quote.number]
     with pytest.raises(Conflict):

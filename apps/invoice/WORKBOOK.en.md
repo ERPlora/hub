@@ -1418,7 +1418,7 @@ Involved: INVOICE-F26, INVOICE-F33, INVOICE-F31, CUSTOMER-F16, INVOICE-F36, INVO
 EMAIL_INBOX-F20
 
 ### INVOICE-F35 Convert an accepted quote into an invoice
-<!-- from WORKBOOK.md sha256:9770b7cb07ec -->
+<!-- from WORKBOOK.md sha256:986f3a1c0a6a -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, Invoice sheet, assistant, API
@@ -1446,11 +1446,11 @@ Steps:
 In: the accepted or partially invoiced quote and what the invoice needs that the quote does not carry. Without a customer
 card, its quote's; with an empty `customer_id` (what the sheet sends when the card is taken away), none. Without rows,
 what is left to invoice of the quote; without "Attention of", footnote or blocks, the quote's. The sheet always sends its
-own, and each item that comes from one of the quote's carries that one's id (`quote_line_id`).
+own, and each item that comes from one of the quote's carries that one's position in it (`quote_position`).
 Out: the invoice, issued as in INVOICE-F03 (it announces `invoice.invoice.issued` and VeriFactu registers it), with the
 rows, "Attention of", footnote and blocks the sheet sends, and its amounts worked out as on a manual invoice; and the
 quote linked with it both ways: the quote says the number of each invoice made from it and each invoice, that of the
-quote it comes from. Each item of the invoice with a `quote_line_id` adds its quantity to what is already invoiced of
+quote it comes from. Each item of the invoice with a `quote_position` adds its quantity to what is already invoiced of
 that item of the quote; the quote is left "Partially invoiced" if some item still lacks something, or "Invoiced" if not.
 Announces `invoice.quote.invoiced` for each invoice. What happens to the invoice afterwards (collecting it, rectifying
 it) does not change what is already invoiced of the quote.

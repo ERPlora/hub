@@ -8,8 +8,9 @@ from apps.invoice.models_quote import QuoteLine
 from apps.invoice.quote_rows import rows_left
 
 
-def item(description: str, quantity: str, invoiced: str = "0") -> QuoteLine:
+def item(description: str, quantity: str, invoiced: str = "0", position: int = 1) -> QuoteLine:
     return QuoteLine(
+        position=position,
         kind="item",
         description=description,
         quantity=Decimal(quantity),
@@ -28,7 +29,7 @@ def shown(rows: list[dict]) -> list[tuple]:
 
 
 def test_nothing_invoiced_yet_leaves_every_row_as_the_quote_says_it():
-    lines = [text("section", "Labour"), item("Hours", "20"), text("note", "On site"), item("Travel", "1")]
+    lines = [text("section", "Labour"), item("Hours", "20", position=2), text("note", "On site"), item("Travel", "1", position=4)]
     rows = rows_left(lines)
     assert shown(rows) == [
         ("section", "Labour", None),
@@ -36,7 +37,7 @@ def test_nothing_invoiced_yet_leaves_every_row_as_the_quote_says_it():
         ("note", "On site", None),
         ("item", "Travel", Decimal("1")),
     ]
-    assert [row.get("quote_line_id") for row in rows] == [None, lines[1].id, None, lines[3].id]
+    assert [row.get("quote_position") for row in rows] == [None, 2, None, 4]
     assert (rows[1]["unit_price"], rows[1]["tax_rate"]) == (4000, Decimal("21.00"))
 
 
