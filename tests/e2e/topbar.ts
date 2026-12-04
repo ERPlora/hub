@@ -15,6 +15,7 @@ const NARROW_BAR = 767;
 /** Whether the bar of the screen on view is a narrow page's, measured: the shell folds «My apps» and the assistant into
  *  «⋮». */
 export async function compactBar(page: Page): Promise<boolean> {
+  await expect(topbar(page), 'the bar of the screen on view').toBeVisible();
   const bar = await topbar(page).boundingBox();
   if (!bar) throw new Error('compactBar(): the screen on view shows no bar');
   return bar.width <= NARROW_BAR;
