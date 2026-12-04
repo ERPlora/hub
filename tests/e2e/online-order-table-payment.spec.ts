@@ -8,6 +8,7 @@ import { createCipheriv, createHmac } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 
 import { A, api, psql, shown } from './helpers';
+import { cleanInvoices, ensureIssuer, snapshotSeries } from './invoice-helpers';
 import { endPhoneRun, newTableCode, type PhoneRun, publicCall, runTable, startPhoneRun } from './online-order-helpers';
 import { capturedAtEachSize, capturedFitting, THREE_SIZES } from './screen';
 
@@ -113,8 +114,11 @@ test("REDSYS-F03 REDSYS-F04: the customer sees the check, pays it on Redsys's te
   playwright,
 }) => {
   const stamp = Date.now();
-  const phoneRun = await startPhoneRun(browser, `Pay page ${stamp}`, { name: `Card dish ${stamp}`, sku: `CARD${stamp}`, price: 750 });
+  // Its ticket and VeriFactu's record of it are the run's: `cleanInvoices` takes them away by the dish's SKU.
+  snapshotSeries();
+  const phoneRun = await startPhoneRun(browser, `Pay page ${stamp}`, { name: `Card dish ${stamp}`, sku: `E2E-INV-CARD${stamp}`, price: 750 });
   const { owner } = phoneRun;
+  await ensureIssuer(owner);
   const customer = await browser.newContext({ locale: 'es-ES', viewport: THREE_SIZES[0] });
   const phone = await customer.newPage();
   const redsys = await playwright.request.newContext();
@@ -180,13 +184,14 @@ test("REDSYS-F03 REDSYS-F04: the customer sees the check, pays it on Redsys's te
     // The waiter sees the check charged.
     const charged = await api<{ status: string }>(owner, A, 'GET', `/sale/orders/detail?order_id=${checkId}`);
     expect(charged.data.status).toBe('completed');
-    // Its fiscal record, if VeriFactu made one, is for the AEAT's test environment, never production's.
+    // Its ticket goes to the AEAT's test environment, never production's.
     const fiscal = psql(
-      `select r.environment from verifactu_record r join sale_sale s on s.invoice_id = r.invoice_id where s.order_id = '${checkId}'`,
+      `select r.environment || ' ' || r.qr_url from verifactu_record r join sale_sale s on s.invoice_id = r.invoice_id where s.order_id = '${checkId}'`,
     );
-    expect(fiscal.split('\n').filter(Boolean).every((environment) => environment === 'testing'), fiscal).toBe(true);
+    expect(fiscal, 'the online payment issued its ticket, for the AEAT’s test environment').toMatch(/^testing https:\/\/prewww2\.aeat\.es\/[^\n]*$/);
   } finally {
     forgetRedsys(checkId);
+    cleanInvoices();
     await redsys.dispose();
     await customer.close();
     await endPhoneRun(phoneRun);
