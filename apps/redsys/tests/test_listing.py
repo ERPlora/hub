@@ -19,7 +19,10 @@ from .conftest import HUB_DB, A, B, ctx_for, make_payment, make_refund, open_che
 
 pytestmark = HUB_DB
 
-NOW = timezone.now()
+
+@pytest.fixture
+def now():
+    return timezone.now()
 
 
 def person(make_user, name: str, role: str) -> OperationContext:
@@ -39,12 +42,12 @@ def listed(ctx: OperationContext | None = None, **params) -> list[str]:
 
 
 @pytest.fixture
-def three():
+def three(now):
     """Three payments of three tables, the newest last made."""
     return [
-        make_payment("261200000001", title="Mesa 4", created_at=NOW - timedelta(hours=2)),
-        make_payment("261200000002", title="Terraza 2", status=Payment.Status.NOT_PAID, created_at=NOW - timedelta(hours=1)),
-        make_payment("261200000003", title="Mesa 12", status=Payment.Status.TEST, created_at=NOW),
+        make_payment("261200000001", title="Mesa 4", created_at=now - timedelta(hours=2)),
+        make_payment("261200000002", title="Terraza 2", status=Payment.Status.NOT_PAID, created_at=now - timedelta(hours=1)),
+        make_payment("261200000003", title="Mesa 12", status=Payment.Status.TEST, created_at=now),
     ]
 
 
@@ -85,16 +88,16 @@ def test_a_row_says_what_its_screen_shows():
     }
 
 
-def test_one_payment_has_what_was_paid_its_refunds_and_who_decided_it():
+def test_one_payment_has_what_was_paid_its_refunds_and_who_decided_it(now):
     lines = [{"id": "0193e1a0-0000-7000-8000-000000000001", "name": "Caña", "quantity": "2", "unit": "unit",
               "modifiers": [], "components": [], "is_child": False, "amount": 500}]  # fmt: skip
     payment = make_payment(
-        lines=lines, status=Payment.Status.NOT_PAID, authorization_code="", decided_by="Marta", decided_at=NOW
+        lines=lines, status=Payment.Status.NOT_PAID, authorization_code="", decided_by="Marta", decided_at=now
     )
     refund = make_refund(payment, reason=Refund.Reason.REJECTED, status=Refund.Status.FAILED, response_code="SIS0057")
     shown = run("redsys.payment.get", {"id": str(payment.id)})
     assert [(line.name, line.quantity, line.amount) for line in shown.lines] == [("Caña", 2, 500)]
-    assert (shown.environment, shown.sale, shown.decided_by, shown.decided_at) == ("test", None, "Marta", NOW)
+    assert (shown.environment, shown.sale, shown.decided_by, shown.decided_at) == ("test", None, "Marta", now)
     assert [(each.id, each.amount, each.reason, each.status, each.response_code) for each in shown.refunds] == [
         (refund.id, 500, "rejected", "failed", "SIS0057")
     ]
