@@ -375,7 +375,7 @@ y el centro de avisos lo pide a una persona. El mismo aviso de Ventas otra vez n
 Implicados: REDSYS-F05, REDSYS-F11, SALE-F30, SALE-F31, CASH_REGISTER-F14, CASH_REGISTER-F15
 
 ### REDSYS-F11 Resolver una devolución que Redsys no ha hecho
-Estado: no hecho — faltan el aviso de las devoluciones pendientes, su pantalla, Pagos online, y pedírselo al asistente
+Estado: no hecho — faltan el aviso de las devoluciones pendientes y su pantalla, Pagos online
 Vertical: restaurante
 Actor: responsable, administrador, propietario; el asistente, con la sesión de quien habla
 Pantalla: Pagos online
@@ -407,6 +407,7 @@ el móvil del cliente y Redsys, que entra por la puerta pública del Hub.
 | Un pago por su id, con sus líneas, su venta y sus devoluciones | ver los pagos online | F08, F09 | `redsys.payment.get` |
 | El documento de la venta de un pago, para imprimirlo en este dispositivo | ver los pagos online | F07 | `redsys.payment.receipt` |
 | Cuántos tiques de pagos online quedan por imprimir (el aviso del centro de avisos) | ver los pagos online | F07 | `redsys.payment.count_to_print` |
+| Una devolución por su id, con su importe, la cuenta y el pedido (lo que nombra la tarjeta del asistente) | ver los pagos online | F11 | `redsys.refund.get` |
 | Cuántas devoluciones quedan por resolver (el aviso del centro de avisos) | decidir los pagos online | F11 | `redsys.refund.count_pending` |
 | Si la cuenta de una mesa se puede pagar ahora y, si no, por qué | Pedidos online, para la página de la mesa | F02, F03 | `redsys.payment.offer` |
 | Cómo está un pago que empezó un móvil, por su id | Pedidos online, para la página de la mesa | F04 | `redsys.payment.status` |
@@ -427,7 +428,9 @@ el móvil del cliente y Redsys, que entra por la puerta pública del Hub.
 
 Dar por pagado es de **riesgo alto** para el asistente (cobra la cuenta y emite su documento fiscal); dar por no pagado,
 también (no se deshace: después solo lo cambia la confirmación de Redsys); dar por devuelta y reintentar, también (mueven
-dinero o dicen que se ha movido). Su tarjeta nombra la cuenta, el importe y el pedido, y ninguna automatización las hace.
+dinero o dicen que se ha movido). Su tarjeta nombra la cuenta, el importe y el pedido, y ninguna automatización las hace;
+la de dar por devuelta y reintentar nombra la devolución, con su importe, porque un pago puede tener más de una, y la de
+reintentar avisa de que una devolución sin respuesta pudo llegar a Redsys y devolverse dos veces.
 
 Del sistema (sin ruta pública):
 

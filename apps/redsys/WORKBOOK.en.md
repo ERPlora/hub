@@ -391,8 +391,8 @@ the notification centre asks a person. The same notice from Sales again does not
 Involved: REDSYS-F05, REDSYS-F11, SALE-F30, SALE-F31, CASH_REGISTER-F14, CASH_REGISTER-F15
 
 ### REDSYS-F11 Settle a refund Redsys has not made
-<!-- from WORKBOOK.md sha256:00e740e768c4 -->
-Status: not done — the notice of the pending refunds, its screen, Online payments, and asking the assistant for it are missing
+<!-- from WORKBOOK.md sha256:7a2341ae375a -->
+Status: not done — the notice of the pending refunds and its screen, Online payments, are missing
 Vertical: restaurant
 Actor: manager, administrator, owner; the assistant, with the session of whoever speaks
 Screen: Online payments
@@ -417,7 +417,7 @@ speaks), with the same rules and permissions, except the secret key, which is on
 the API, and what the customer's phone and Redsys use, which comes in through the Hub's public door.
 
 ### What it offers: queries
-<!-- from WORKBOOK.md sha256:f32a3548211d -->
+<!-- from WORKBOOK.md sha256:b65a485e44ed -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -426,12 +426,13 @@ the API, and what the customer's phone and Redsys use, which comes in through th
 | A payment by its id, with its lines, its sale and its refunds | see the online payments | F08, F09 | `redsys.payment.get` |
 | The document of a payment's sale, to print it on this device | see the online payments | F07 | `redsys.payment.receipt` |
 | How many receipts of online payments are left to print (the notification centre's notice) | see the online payments | F07 | `redsys.payment.count_to_print` |
+| A refund by its id, with its amount, the check and the order (what the assistant's card names) | see the online payments | F11 | `redsys.refund.get` |
 | How many refunds are left to settle (the notification centre's notice) | decide the online payments | F11 | `redsys.refund.count_pending` |
 | Whether a table's check can be paid now and, if not, why | Online orders, for the table's page | F02, F03 | `redsys.payment.offer` |
 | How a payment a phone started is, by its id | Online orders, for the table's page | F04 | `redsys.payment.status` |
 
 ### What it offers: actions
-<!-- from WORKBOOK.md sha256:47b59c9e84ab -->
+<!-- from WORKBOOK.md sha256:e93dd00ff0c0 -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
@@ -447,7 +448,9 @@ the API, and what the customer's phone and Redsys use, which comes in through th
 
 Marking as paid is **high risk** for the assistant (it charges the check and issues its fiscal document); marking as
 not paid, too (it is not undone: after it, only Redsys's confirmation changes it); marking as returned and retrying, too
-(they move money or say it has moved). Its card names the check, the amount and the order, and no automation does them.
+(they move money or say it has moved). Its card names the check, the amount and the order, and no automation does them;
+marking as returned and retrying name the refund, with its amount, as a payment may have more than one, and retrying
+warns that a refund without an answer may have reached Redsys and go back twice.
 
 The system's (no public route):
 
