@@ -397,7 +397,7 @@ opened, with the quote's content and the details of the customer's card, it leav
 quote.
 
 ## Flows
-<!-- from WORKBOOK.md sha256:0ddbc03ae7cc -->
+<!-- from WORKBOOK.md sha256:237d23f80ba0 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -442,7 +442,7 @@ quote.
 | INVOICE-F40 | Ask the assistant for items and blocks for the open sheet | done |
 | INVOICE-F41 | Bring a quote in PDF, Word or Excel onto the sheet with the assistant | done |
 | INVOICE-F42 | Change by talking what is already on the sheet | not done — the assistant only changes what is still proposed (hub#3106) |
-| INVOICE-F43 | Download the PDF the customer received in each email | not done — the emails do not keep the PDF they carried (hub#3115) |
+| INVOICE-F43 | Download the PDF the customer received in each email | not done — each email that leaves already keeps its PDF, but it cannot be downloaded yet (hub#3115) |
 | INVOICE-F44 | See the month's revenue on the Home | not done — Invoicing puts no panel on the Home (hub#3121) |
 | INVOICE-F45 | See the revenue report | not done — there is no revenue screen (hub#3121) |
 | INVOICE-F46 | Ask the assistant how much the business has invoiced | not done — the assistant cannot read the revenue of a period (hub#3121) |
@@ -1709,9 +1709,9 @@ If it fails: if it does not know which row or which block it is, it asks before 
 Involved: INVOICE-F40, INVOICE-F41
 
 ### INVOICE-F43 Download the PDF the customer received in each email
-<!-- from WORKBOOK.md sha256:0b3a65339fdd -->
-Status: not done — the emails do not keep the PDF they carried: keeping it when it is sent, downloading it and its
-button in the list of emails are missing (hub#3115)
+<!-- from WORKBOOK.md sha256:2b5f6ac05ceb -->
+Status: not done — each email that leaves already keeps the PDF it carried: downloading it and its button in the list
+of emails are missing (hub#3115)
 Actor: employee (those of their invoices and those of every quote), manager, administrator and owner (all), accountant
 (those of the invoices), assistant
 Screen: Invoice detail, Quote sheet, assistant, API
@@ -1866,7 +1866,7 @@ whole series'.
 All of them but the Excel, the PDFs and the screen's A4s can be followed live.
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:b89cca3dc94e -->
+<!-- from WORKBOOK.md sha256:17933384cb28 -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
@@ -1896,7 +1896,7 @@ All of them but the Excel, the PDFs and the screen's A4s can be followed live.
 | Uploads a template's own logo, or removes it and gives it back the business's | keep the series | F39 | `invoice.template.logo_set`, `invoice.template.logo_remove` |
 | Sends the A4 page of an invoice to the Printing queue (with no printer to take it, it fails and says why) | view | F18 | `invoice.invoice.print` |
 | Emails an invoice with its PDF (once per request key) | issue | F26 | `invoice.email.send` |
-| Takes an email, of an invoice or of a quote, to send it, keeps how it ended and, only when one is left stuck, hands over again the ones nobody took and tells as not confirmed the ones that stopped half-way | system only | F26, F34 | `invoice.email.claim`, `invoice.email.record`, `invoice.email.resume` |
+| Takes an email, of an invoice or of a quote, to send it, keeps how it ended and the copy of the PDF it carried and, only when one is left stuck, hands over again the ones nobody took and tells as not confirmed the ones that stopped half-way | system only | F26, F34, F43 | `invoice.email.claim`, `invoice.email.record`, `invoice.email.resume` |
 | Saves the issuer as the system; nothing calls it today | only the system | — | `invoice.issuer.sync` |
 | Issues an ERPlora invoice with its VeriFactu record | only the system | F23 | `invoice.invoice.issue_platform` |
 
