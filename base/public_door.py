@@ -37,9 +37,11 @@ from ninja.errors import ValidationError
 
 from base import business, spa
 from base.activation import off_apps
+from base.request_body import take_body
 
-#: Where an app names its pages without a session, in its ``LiveAppConfig``.
+#: Where an app names its pages without a session, in its ``LiveAppConfig``, and the largest body their calls take.
 PUBLIC_PAGES = "public_pages"
+PUBLIC_BODY_BYTES = "public_body_bytes"
 #: The block of the page's HTML with the business's money.
 DOOR_BLOCK_ID = "public-door"
 
@@ -55,12 +57,13 @@ class Page:
 
     app: str
     permission: str
+    body_bytes: int | None = None
 
 
 def pages() -> dict[str, Page]:
     """Every page the installed apps give, by its path; what ``base.E020`` refuses is left out."""
     return {
-        path: Page(config.label, permission)
+        path: Page(config.label, permission, getattr(config, PUBLIC_BODY_BYTES, None))
         for config in all_live_app_configs()
         if not _problems(config)
         for path, permission in getattr(config, PUBLIC_PAGES, {}).items()
@@ -116,6 +119,9 @@ def call(request: HttpRequest, slug: str, operation: str) -> HttpResponse:
     op = registry.get(operation)
     try:
         page = _opened(request, slug, _page_of(op))
+        refused = take_body(request, page.body_bytes) if page.body_bytes else None
+        if refused is not None:
+            return refused
         data = op.input.model_validate_json(request.body or b"{}")
         answer = retrying(request, lambda: op(_visitor(request, page), data))
     except pydantic.ValidationError as invalid:

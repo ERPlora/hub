@@ -411,16 +411,13 @@ address. The chat page calls its own operations through the Hub's public door, w
 | `chat.public.messages` | The messages of a key's conversation, from the oldest to the newest and by pages, with their files | F07–F11 |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:d5a635f7d195 -->
+<!-- from WORKBOOK.md sha256:078b4e262dc1 -->
 
 | Operation | What it does | Flows |
 |---|---|---|
 | `chat.settings.update` | Chooses the chat's account and whether the website shows the button | F01–F03, F05 |
 | `chat.public.send` | Keeps a customer's message in the inbox and in the mailbox; the first, with their name and email, starts the conversation and gives its key; it asks for one key per message, and repeating does not duplicate it | F06, F07, F12 |
 | `chat.public.attachment` | Brings from the mailbox a file of a key's conversation (it keeps nothing; it is an action because it waits for the email server outside any transaction) | F07 |
-
-From the system (without a public route): `chat.settings.release`, which leaves Chat without an account when its own is
-disconnected from the Email inbox (F13).
 
 ### What it announces
 <!-- from WORKBOOK.md sha256:fef233c48515 -->
@@ -429,12 +426,13 @@ disconnected from the Email inbox (F13).
 text. The messages are announced by the Email inbox, which is where they are kept.
 
 ### What it reacts to and what it needs from other apps
-<!-- from WORKBOOK.md sha256:466bbaeabc53 -->
+<!-- from WORKBOOK.md sha256:5d5199ca12af -->
 
 - **Email inbox** (required): its connected accounts, to choose the chat's, and its window to connect an account (F01,
   F02); the conversation and its messages, where everything of the chat is kept (F06–F11); the chat's account, first in
   its column, and the "Chat" mark of its conversations; the "Continue in the chat" link at the bottom of each answer.
-  It reacts to `email_inbox.account.disconnected`: if it was the chat's account, Chat is left without an account (F13).
+  When the inbox disconnects the chat's account, the account stops existing and Chat is left without it (F13), without
+  reacting to any notice; its settings and the bell refresh with `email_inbox.account.disconnected`.
 - **Customers** (the inbox needs it): the conversation is linked to the record by the customer's email, like any email
   of the inbox.
 - **Website**, only if it is active: it reads `chat.public.page` to know whether it shows the button (F05). Chat does

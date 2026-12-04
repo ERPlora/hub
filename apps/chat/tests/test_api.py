@@ -1,0 +1,131 @@
+"""Chat's routes and its public page's door: the settings over HTTP for the team, and the page's calls as its script
+makes them, through ``/p/<slug>/api/<operation>``, for business A's host."""
+
+import base64
+import json
+import uuid
+
+import pytest
+from live.ninja import ensure_api_parity
+
+from apps.chat.api import router
+from apps.chat.models import Settings
+from apps.email_inbox.models import Conversation as InboxConversation
+from apps.email_inbox.tests.conftest import make_account, make_user
+from base.tests.routes import bound_routes, published_routes, spa_routes
+from config.api import api
+
+from .conftest import HOST, HUB_DB, A
+
+#: The fixtures this module takes from the inbox's tests.
+__all__ = ["make_user"]
+
+pytestmark = HUB_DB
+
+ROUTES = {
+    ("GET", "/chat/settings", "chat.settings.get"),
+    ("POST", "/chat/settings/update", "chat.settings.update"),
+    ("GET", "/chat/page/closed_count", "chat.page.closed_count"),
+}
+
+
+def door(client, operation: str, data: dict | None = None, **headers):
+    """A call of the chat page through the door: the input as the JSON body."""
+    return client.post(
+        f"/p/{A.key}/api/{operation}", json.dumps(data or {}), content_type="application/json", HTTP_HOST=HOST, **headers
+    )
+
+
+def first_message(**fields) -> dict:
+    return {"name": "Carmen Ruiz", "email": "carmen@correo.example", "text": "Hola", "client_key": str(uuid.uuid4())} | fields
+
+
+@pytest.fixture
+def owner_client(client, make_user):
+    client.force_login(make_user("marta", role="hub_owner"))
+    return client
+
+
+# The team's routes
+
+
+def test_three_routes_each_bound_to_its_operation():
+    assert bound_routes(router) == ROUTES
+
+
+def test_the_api_keeps_parity():
+    assert ensure_api_parity(api) == []
+
+
+def test_openapi_matches_the_spa_route_map(client):
+    assert published_routes(client, "chat.", HOST) == spa_routes("chat.") == ROUTES
+
+
+def test_the_owner_chooses_the_account_over_http(owner_client):
+    account = make_account("citas@salonaurora.example")
+    saved = owner_client.post(
+        "/api/chat/settings/update",
+        json.dumps({"account_id": str(account.id)}),
+        content_type="application/json",
+        HTTP_HOST=HOST,
+    )
+    assert saved.status_code == 200, saved.content
+    read = owner_client.get("/api/chat/settings", HTTP_HOST=HOST).json()
+    assert (read["account_address"], read["open"]) == ("citas@salonaurora.example", True)
+    assert read["page_url"].endswith(f"/p/{A.key}/chat")
+
+
+def test_an_employee_has_no_chat_settings(client, make_user):
+    client.force_login(make_user("luis", role="hub_employee"))
+    assert client.get("/api/chat/settings", HTTP_HOST=HOST).status_code == 403
+
+
+# The public page
+
+
+@pytest.mark.usefixtures("spa_manifest")
+def test_the_page_is_served_without_a_session(client):
+    response = client.get(f"/p/{A.key}/chat", HTTP_HOST=HOST)
+    assert response.status_code == 200
+    assert response["Content-Type"].startswith("text/html")
+
+
+def test_the_page_reads_whose_it_is_through_the_door(client):
+    Settings.objects.create(account=make_account())
+    page = door(client, "chat.public.page")
+    assert page.status_code == 200, page.content
+    assert (page.json()["open"], page.json()["website_button"]) == (True, True)
+
+
+def test_a_customer_starts_and_follows_a_conversation_in_their_language(client):
+    Settings.objects.create(account=make_account())
+    sent = door(client, "chat.public.send", first_message(), HTTP_ACCEPT_LANGUAGE="es")
+    assert sent.status_code == 200, sent.content
+    key = sent.json()["key"]
+    assert InboxConversation.objects.get().reply_footer.startswith("Seguir en el chat: ")
+    read = door(client, "chat.public.messages", {"key": key})
+    assert [message["text"] for message in read.json()["messages"]] == ["Hola"]
+
+
+def test_an_email_that_is_no_address_is_refused_on_its_field(client):
+    Settings.objects.create(account=make_account())
+    refused = door(client, "chat.public.send", first_message(email="carmen"))
+    assert refused.status_code == 422
+    assert set(refused.json()["error"]["fields"]) == {"email"}
+
+
+def test_a_closed_chat_answers_409_in_the_visitors_language(client):
+    refused = door(client, "chat.public.send", first_message(), HTTP_ACCEPT_LANGUAGE="es")
+    assert refused.status_code == 409
+    assert refused.json()["error"] == {"code": "chat.closed", "message": "Este chat no está disponible."}
+
+
+def test_the_door_takes_a_photo_of_a_phone(client):
+    Settings.objects.create(account=make_account())
+    photo = base64.b64encode(b"\xff\xd8" + b"x" * (4 * 1024 * 1024)).decode()
+    sent = door(client, "chat.public.send", first_message(attachments=[{"name": "foto.jpg", "data": photo}]))
+    assert sent.status_code == 200, sent.content[:200]
+
+
+def test_the_team_operations_are_not_on_the_door(client):
+    assert door(client, "chat.settings.get").status_code == 404

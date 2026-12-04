@@ -1,0 +1,72 @@
+"""Chat declares its module metadata, its menu entry, its public page, its permissions and what each role gets."""
+
+from django.apps import apps
+from django.conf import settings
+from live.meta import Category, LiveAppConfig, module_configs, permissions_for_role
+
+from apps.chat import events
+from base import public_door
+
+
+def chat():
+    return apps.get_app_config("chat")
+
+
+def test_chat_is_a_free_module_on_top_of_the_email_inbox():
+    config = chat()
+    assert isinstance(config, LiveAppConfig)
+    assert config in module_configs()
+    assert (config.name, config.kind, config.requires) == ("apps.chat", "app", ["email_inbox"])
+    assert config.category is Category.PEOPLE
+    assert config.premium is False
+    assert config.icon == "ion:chatbubbles-outline"
+
+
+def test_chat_has_the_store_metadata():
+    config = chat()
+    assert 0 < len(str(config.summary)) <= 120
+    assert str(config.description)
+    assert config.verticals == []
+    assert config.listed is True
+
+
+def test_chat_comes_after_the_email_inbox_in_the_installed_apps():
+    assert settings.INSTALLED_APPS.index("apps.chat") > settings.INSTALLED_APPS.index("apps.email_inbox")
+
+
+def test_every_assistant_tool_of_chat_says_its_asks():
+    assert "chat" in settings.LIVE_ASSISTANT_ASKS_REQUIRED
+
+
+def test_the_chat_page_is_a_public_page_of_its_own():
+    assert chat().public_pages == {"chat": "chat.public"}
+    assert public_door.pages()["chat"] == public_door.Page("chat", "chat.public", 28 * 1024 * 1024)
+
+
+def test_the_page_takes_the_files_of_a_message_in_base64():
+    # 20 MB of files grow a third in base64, beside the message's own text.
+    assert chat().public_body_bytes == 28 * 1024 * 1024
+
+
+def test_only_the_owner_and_the_administrator_manage_the_chat():
+    configs = [chat()]
+    assert permissions_for_role(configs, "hub_owner") >= {"chat.manage", "chat.public"}
+    assert permissions_for_role(configs, "hub_admin") >= {"chat.manage", "chat.public"}
+    assert permissions_for_role(configs, "hub_manager") == frozenset()
+    assert permissions_for_role(configs, "hub_employee") == frozenset()
+
+
+def test_its_only_screen_is_the_settings():
+    [entry] = chat().navigation
+    assert (entry.path, entry.permission, entry.icon) == ("/chat/settings", "chat.manage", "ion:settings-outline")
+
+
+def test_the_bell_says_when_the_chat_is_closed_to_customers():
+    [counter] = chat().bell
+    assert counter.operation == "chat.page.closed_count"
+    assert (counter.route, counter.permission, counter.severity) == ("/chat/settings", "chat.manage", "warning")
+    assert set(counter.refresh_on) == {
+        events.SETTINGS_UPDATED,
+        "email_inbox.account.disconnected",
+    }
+    assert str(counter.title % {"count": 1}) == "The chat is closed to your customers"

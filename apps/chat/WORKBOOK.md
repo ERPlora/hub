@@ -397,9 +397,6 @@ chat llama a sus propias operaciones por la puerta pública del Hub, sin sesión
 | `chat.public.send` | Guarda un mensaje del cliente en la bandeja y en el buzón; el primero, con su nombre y su correo, empieza la conversación y da su llave; pide una clave por mensaje, y repetir no lo duplica | F06, F07, F12 |
 | `chat.public.attachment` | Trae del buzón un archivo de la conversación de una llave (no guarda nada; es acción porque espera al servidor de correo fuera de toda transacción) | F07 |
 
-Del sistema (sin ruta pública): `chat.settings.release`, que deja el Chat sin cuenta cuando la suya se desconecta de la
-Bandeja de correo (F13).
-
 ### Lo que avisa
 
 `chat.settings.updated` y `chat.conversation.started`. Llevan identificadores, nunca un nombre, un correo ni un texto
@@ -410,7 +407,8 @@ del cliente. Los mensajes los avisa la Bandeja de correo, que es donde se guarda
 - **Bandeja de correo** (obligatoria): sus cuentas conectadas, para elegir la del chat, y su ventana de conectar una
   cuenta (F01, F02); la conversación y sus mensajes, donde se guarda todo lo del chat (F06–F11); la cuenta del chat, la
   primera en su columna, y la marca «Chat» de sus conversaciones; el enlace «Seguir en el chat» al pie de cada respuesta.
-  Reacciona a `email_inbox.account.disconnected`: si era la cuenta del chat, el Chat queda sin cuenta (F13).
+  Cuando la bandeja desconecta la cuenta del chat, la cuenta deja de existir y el Chat queda sin ella (F13), sin
+  reaccionar a ningún aviso; sus ajustes y la campana se refrescan con `email_inbox.account.disconnected`.
 - **Clientes** (la necesita la bandeja): la conversación se une a la ficha por el correo del cliente, como cualquier
   correo de la bandeja.
 - **Página web**, solo si está activa: lee `chat.public.page` para saber si enseña el botón (F05). El Chat no la necesita.

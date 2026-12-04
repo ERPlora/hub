@@ -1,0 +1,182 @@
+# Spanish translation of the chat app of hub-next (English is the source).
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: hub-next chat\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-04 02:27+0100\n"
+"PO-Revision-Date: 2026-12-04 02:30+0100\n"
+"Last-Translator: ERPlora\n"
+"Language-Team: Spanish\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? "
+"1 : 2;\n"
+
+#: apps.py:18
+msgctxt "app name"
+msgid "Chat"
+msgstr "Chat"
+
+#: apps.py:23
+msgid ""
+"Let customers write to you from your website or a QR code, and answer them "
+"in the Email inbox."
+msgstr "Que tus clientes te escriban desde tu web o con un QR, y contéstales en la Bandeja de correo."
+
+#: apps.py:25
+msgid ""
+"Chat gives your business a chat page your website's button and a printed QR "
+"code lead to. The customer writes their name and email, without an account, "
+"and chats with photos and files; your team answers in the Email inbox like "
+"any email, and every answer also reaches the customer's email with a link "
+"back to the chat. It uses an account you already connected in the inbox: no "
+"other password."
+msgstr "Chat da a tu negocio una página de chat a la que llevan el botón de tu web y un QR impreso. El cliente escribe su nombre y su correo, sin cuenta, y chatea con fotos y archivos; tu equipo contesta en la Bandeja de correo como cualquier correo, y cada respuesta llega también al correo del cliente con un enlace para volver al chat. Usa una cuenta que ya conectaste en la bandeja: ninguna otra contraseña."
+
+#: apps.py:34
+msgid "Choose the chat's account, share its page and show its website button"
+msgstr "Elegir la cuenta del chat, compartir su página y enseñar su botón en la web"
+
+#: apps.py:35
+msgid "Write on the chat page"
+msgstr "Escribir en la página del chat"
+
+#: apps.py:53
+msgctxt "chat menu"
+msgid "Settings"
+msgstr "Ajustes"
+
+#: apps.py:64
+msgid "Chat closed to customers"
+msgstr "Chat cerrado para los clientes"
+
+#: apps.py:70
+msgid "The chat is closed to your customers"
+msgid_plural "The chat is closed to your customers"
+msgstr[0] "El chat está cerrado para tus clientes"
+msgstr[1] "El chat está cerrado para tus clientes"
+msgstr[2] "El chat está cerrado para tus clientes"
+
+#: apps.py:74
+msgid "Choose the email account the chat uses in its settings."
+msgstr "Elige en sus ajustes la cuenta de correo que usa el chat."
+
+#: apps.py:75
+msgid "Go to Settings"
+msgstr "Ir a Ajustes"
+
+#: models.py:20
+msgid "single row"
+msgstr "fila única"
+
+#: models.py:24
+msgid "chat account"
+msgstr "cuenta del chat"
+
+#: models.py:30
+msgid "button on the website"
+msgstr "botón en la web"
+
+#: models.py:31
+msgid "updated at"
+msgstr "actualizado el"
+
+#: models.py:32
+msgid "updated by"
+msgstr "actualizado por"
+
+#: models.py:35 models.py:36
+msgid "chat settings"
+msgstr "ajustes del chat"
+
+#: models.py:43
+msgid "Chat settings"
+msgstr "Ajustes del chat"
+
+#: models.py:52
+msgid "inbox conversation"
+msgstr "conversación de la bandeja"
+
+#: models.py:56
+msgid "key hash"
+msgstr "hash de la llave"
+
+#: models.py:57
+msgid "language"
+msgstr "idioma"
+
+#: models.py:58
+msgid "started at"
+msgstr "empezada el"
+
+#: models.py:61
+msgid "chat conversation"
+msgstr "conversación del chat"
+
+#: models.py:62
+msgid "chat conversations"
+msgstr "conversaciones del chat"
+
+#: queries.py:36
+msgid "This link no longer opens any conversation. You can start another."
+msgstr "Este enlace ya no abre ninguna conversación. Puedes empezar otra."
+
+#: schemas.py:16
+msgid "Enter a valid email address."
+msgstr "Escribe una dirección de correo válida."
+
+#: schemas.py:17
+msgid "Write a message or attach a file."
+msgstr "Escribe un mensaje o adjunta un archivo."
+
+#: schemas.py:19
+msgid "We could not take this message. Try again in a few minutes."
+msgstr "No hemos podido recibir este mensaje. Inténtalo de nuevo en unos minutos."
+
+#: services.py:58
+msgid "That account is no longer connected in the Email inbox."
+msgstr "Esa cuenta ya no está conectada en la Bandeja de correo."
+
+#: services.py:59
+msgid "This chat is not available."
+msgstr "Este chat no está disponible."
+
+#: services.py:60
+msgid "Enter your name."
+msgstr "Escribe tu nombre."
+
+#: services.py:61
+msgid "Enter your email."
+msgstr "Escribe tu correo."
+
+#: services.py:62
+msgid "You have sent many messages in a row. Wait a few minutes and try again."
+msgstr "Has enviado muchos mensajes seguidos. Espera unos minutos y vuelve a intentarlo."
+
+#: services.py:63
+#, python-format
+msgid ""
+"%(business)s is receiving many messages right now. Try again in a few "
+"minutes."
+msgstr "%(business)s está recibiendo muchos mensajes ahora mismo. Inténtalo de nuevo en unos minutos."
+
+#: services.py:64
+msgid "This business"
+msgstr "Este negocio"
+
+#: services.py:140
+#, python-format
+msgid "Continue in the chat: %(link)s"
+msgstr "Seguir en el chat: %(link)s"
+
+#: services.py:161
+#, python-format
+msgid "Chat with %(business)s"
+msgstr "Chat con %(business)s"
+
+#: services.py:161
+msgid "Chat"
+msgstr "Chat"
