@@ -85,6 +85,15 @@ describe('InboxPage', () => {
     expect(m.wrapper.findComponent(ConversationTable).props('filters')).toEqual({});
   });
 
+  it('goes back to «All» when the account chosen is no longer the person’s', async () => {
+    const m = await setup();
+    await m.result(ACCOUNTS, { rows: [account(), account({ id: 'a2' })] });
+    m.wrapper.findComponent(AccountColumn).vm.$emit('update:selected', 'a2');
+    await flush();
+    await m.result(ACCOUNTS, { rows: [account()] }, {}, 2);
+    expect(m.wrapper.findComponent(AccountColumn).props('selected')).toBe('');
+  });
+
   it('opens a conversation in its window, kept in the address, and closes it', async () => {
     const m = await setup();
     await m.result(ACCOUNTS, { rows: [account()] });

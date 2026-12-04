@@ -37,6 +37,10 @@ const accounts = computed(() => accountList.value?.rows);
 const { accountId, view, search, order, filters, windows, filtered, unread, data, status, error, refresh: retry } = useInboxList();
 const filtering = useInboxFilters(() => accountId.value, () => accounts.value ?? []);
 watch(filtering.query, (now) => (filters.value = now), { immediate: true });
+// An account taken away (disconnected, or no longer the person's) leaves «All» chosen, not an empty list.
+watch(accounts, (rows) => {
+  if (rows && accountId.value && !rows.some((row) => row.id === accountId.value)) accountId.value = '';
+});
 const { chips, fields: filterFields } = filtering;
 
 const blocked = computed(() => blockingError(error.value ?? accountsError.value));
