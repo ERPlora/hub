@@ -402,5 +402,5 @@ describe('InvoicesPage: «Total» is read as every amount of the Hub', () => {
 });
 
 describe('InvoicesPage: its tab bar', () => {
-  itPaintsTheTabsItsSessionOpens(() => setup({ session: MANAGER }), [['invoices', 'Invoices'], ['series', 'Series'], ['revenue', 'Revenue']]);
+  itPaintsTheTabsItsSessionOpens(() => setup({ session: MANAGER }), [['invoices', 'Invoices'], ['series', 'Series'], ['revenue', 'Income']]);
 });

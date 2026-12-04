@@ -719,7 +719,7 @@ Steps:
      language of whoever is looking. Each figure has the colour of its measure, the same on every screen: sales,
      tickets and inventory, each its own. The board's first figures that have a colour go in a row in colour, one
      per colour and two to four, where the first of them is: what comes before it in the order chosen stays above
-     the row (at first, the month’s revenue); the others go in a light card with the colour on their
+     the row (at first, the month’s income); the others go in a light card with the colour on their
      icon, in the order chosen. On a phone the figures go two by two. A figure with a state to watch (VeriFactu's
      contingency queue when something waits or has already failed) says it in an orange or red tag with an
      icon, without changing the figure's colour. In a list with bars, each bar measures how big its figure is against the biggest

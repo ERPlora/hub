@@ -1599,13 +1599,13 @@ msgid "There is already a template with that name."
 msgstr "Ya hay un modelo con ese nombre."
 
 #: apps.py
-msgid "Revenue"
+msgid "Income"
 msgstr "Ingresos"
 
 #: apps.py
-msgid "Revenue this month"
+msgid "Income this month"
 msgstr "Ingresos del mes"
 
 #: apps.py
-msgid "Revenue this month (small)"
+msgid "Income this month (small)"
 msgstr "Ingresos del mes (pequeño)"

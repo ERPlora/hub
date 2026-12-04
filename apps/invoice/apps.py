@@ -110,14 +110,15 @@ class InvoiceConfig(LiveAppConfig):
         Nav("quotes", _("Quotes"), "ion:pricetag-outline", "/invoice/quotes", permission="invoice.view_quote"),
         Nav("series", _("Series"), "ion:layers-outline", "/invoice/series", permission="invoice.manage_series"),
         Nav("issuer", _("Issuer"), "ion:storefront-outline", "/invoice/issuer", permission="invoice.manage_issuer"),
-        Nav("revenue", _("Revenue"), "ion:wallet-outline", "/invoice/revenue", permission="invoice.view_all_invoices"),
+        Nav("revenue", _("Income"), "ion:wallet-outline", "/invoice/revenue", permission="invoice.view_all_invoices"),
     ]
-    # The month's revenue on the Home (INVOICE-F44), first on a board not arranged yet: a card of its own whose title
-    # names the month and that leads to the report; the small one is for a compact Home.
+    # The month's income on the Home (INVOICE-F44), first on a board not arranged yet: a card of its own whose title
+    # names the month and that leads to the report; the small one is for a compact Home. «Income», never «Revenue»:
+    # the assistant reads «revenue» as a sale's word, and the menu's words name the app to it.
     widgets = [
         Widget(
             key="revenue",
-            title=_("Revenue this month"),
+            title=_("Income this month"),
             icon="ion:wallet-outline",
             size="lg",
             permission="invoice.view_all_invoices",
@@ -129,7 +130,7 @@ class InvoiceConfig(LiveAppConfig):
         ),
         Widget(
             key="revenue_small",
-            title=_("Revenue this month (small)"),
+            title=_("Income this month (small)"),
             icon="ion:wallet-outline",
             size="sm",
             permission="invoice.view_all_invoices",

@@ -366,7 +366,7 @@ administrator change it; the rest see it without being able to edit.
 Below, "Payment details", with the "Payment method" (a short text, such as "Bank transfer"), the "IBAN" and its
 own "Save", off while nothing has changed; on saving, "Payment details saved." (INVOICE-F27).
 
-### Revenue
+### Income
 <!-- from WORKBOOK.md sha256:467999f31dae -->
 What came in during the period, without VAT: the invoices and tickets issued, rectifying ones taken off. A sale charged
 at the POS already leaves its ticket or its invoice, so everything is here without adding the sales apart. Whoever sees
@@ -374,11 +374,11 @@ everyone's invoices sees it.
 
 #### Detail
 <!-- from WORKBOOK.md sha256:5f4a2d0112b3 -->
-Menu **Invoicing → Revenue** (also from the Home's panel «Revenue of {month}»). On top, the period: «This month», «Last
+Menu **Invoicing → Income** (also from the Home's panel «Income in {month}»). On top, the period: «This month», «Last
 month», «Quarter» and «Year», and under it the days it counts («December 1 – 18, 2026»). In the row in colour,
-«Revenue» (without VAT, with «12% vs November» and its arrow), «VAT charged» («Total with VAT …»), «Still to collect»
-(«3 invoices, with VAT») and «Documents issued» («Average ticket …»). Below, «Revenue by month» for the last 12 months with
-the period's own highlighted, «By VAT rate» (taxable base) and «Best customers» (the five with the most revenue without
+«Income» (without VAT, with «12% vs November» and its arrow), «VAT charged» («Total with VAT …»), «Still to collect»
+(«3 invoices, with VAT») and «Documents issued» («Average ticket …»). Below, «Income by month» for the last 12 months with
+the period's own highlighted, «By VAT rate» (taxable base) and «Best customers» (the five with the most income without
 VAT). In the bar, the download button («Download in Excel») saves the period's documents as the one of **Invoices** does;
 on a phone it goes to the «⋮». With IGIC or IPSI, each «VAT» says the business's tax.
 Loading: the figures and the charts in grey. Error: each figure and each chart with «Retry». Without documents with a
@@ -460,8 +460,8 @@ quote.
 | INVOICE-F40 | Ask the assistant for items and blocks for the open sheet | done |
 | INVOICE-F41 | Bring a quote in PDF, Word or Excel onto the sheet with the assistant | done |
 | INVOICE-F42 | Change by talking what is already on the sheet | not done — the assistant only changes what is still proposed (hub#3106) |
-| INVOICE-F44 | See the month's revenue on the Home | done |
-| INVOICE-F45 | See the revenue report of a period | done |
+| INVOICE-F44 | See the month's income on the Home | done |
+| INVOICE-F45 | See the income report of a period | done |
 
 ### INVOICE-F01 The ticket (simplified invoice) born when charging
 <!-- from WORKBOOK.md sha256:420fc999d774 -->
@@ -1721,21 +1721,21 @@ Out: the change proposed on the sheet, which is not saved until "Save".
 If it fails: if it does not know which row or which block it is, it asks before proposing.
 Involved: INVOICE-F40, INVOICE-F41
 
-### INVOICE-F44 See the month's revenue on the Home
+### INVOICE-F44 See the month's income on the Home
 <!-- from WORKBOOK.md sha256:7d4ed2e180c2 -->
 Status: done
 Actor: owner, administrator, manager, accountancy firm
 Screen: Home
 Steps:
-1. On the Home, at the very top, the panel «Revenue of December» (the business's current month, in its time zone) says
+1. On the Home, at the very top, the panel «Income in December» (the business's current month, in its time zone) says
    what came in this month without VAT, «1 to 18», and under it the total with VAT.
 2. If the month before had documents, it says how much it goes up or down against the same days of that month, with an
    arrow as well as the colour («12% vs November»), and draws the month's running line over the month before's, dashed
    and grey.
 3. At its foot, what comes from invoices and what comes from tickets, and what is still to be collected of the month's
    documents with how many invoices they are («Still to collect €1,210.00 · 3 invoices»), only if something is.
-4. The whole card leads to the revenue report.
-5. «Customize panel» also has the small version, «Revenue this month (small)», with the figure, the trend and a small line.
+4. The whole card leads to the income report.
+5. «Customize panel» also has the small version, «Income this month (small)», with the figure, the trend and a small line.
 In: the documents issued in the month by their issue date.
 Out: nothing changes. The figure moves by itself when a document is issued, rectified or paid. Invoices and tickets
 count; a rectifying invoice takes off in its month; a voided sale leaves its ticket and its rectifying invoice, which
@@ -1744,15 +1744,15 @@ If it fails: while it loads, with nothing issued or on error, the card does not 
 says «Nothing issued this month yet» and offers «New invoice» to whoever may issue; if it could not be read, «Retry».
 Involved: INVOICE-F45, INVOICE-F01, INVOICE-F03, INVOICE-F08, INVOICE-F19, BASE-F06
 
-### INVOICE-F45 See the revenue report of a period
+### INVOICE-F45 See the income report of a period
 <!-- from WORKBOOK.md sha256:65454b9d6623 -->
 Status: done
 Actor: owner, administrator, manager, accountancy firm, assistant
-Screen: Revenue
+Screen: Income
 Steps:
-1. In **Invoicing → Revenue**, or from the Home's panel, choose the period: this month (by default), last month, the
+1. In **Invoicing → Income**, or from the Home's panel, choose the period: this month (by default), last month, the
    quarter or the year.
-2. See the days it counts, its revenue without VAT compared with the same stretch of the period before, the VAT charged
+2. See the days it counts, its income without VAT compared with the same stretch of the period before, the VAT charged
    with the total with VAT, what is still to be collected of its documents and how many documents were issued, with the
    average ticket.
 3. Below, the last 12 months with the period's own highlighted, the taxable base by VAT rate and the five best customers,
@@ -1790,8 +1790,8 @@ whole series'.
 | The invoices, with search, filters (also the overdue ones not paid), sorting and pages (up to 100) | view | F16 | `invoice.invoice.list` |
 | An invoice with its lines, breakdown and links, by its id or its number | view | F17 | `invoice.invoice.get` |
 | The invoices the list's search and filters keep, in an Excel (a row per invoice and tax rate) | view everyone's | F24 | `invoice.invoice.export` |
-| The revenue of a period: base, VAT and total, invoices and tickets, documents and their average, still to collect, the running total by day and the change against the period before | view everyone's | F44, F45 | `invoice.invoice.revenue` |
-| The breakdown of the revenue of a period: the last 12 months, the base by VAT rate and the five best customers | view everyone's | F45 | `invoice.invoice.revenue_breakdown` |
+| The income of a period: base, VAT and total, invoices and tickets, documents and their average, still to collect, the running total by day and the change against the period before | view everyone's | F44, F45 | `invoice.invoice.revenue` |
+| The breakdown of the income of a period: the last 12 months, the base by VAT rate and the five best customers | view everyone's | F45 | `invoice.invoice.revenue_breakdown` |
 | The ticket its code opens (number, date and total) and, if it has one, its full invoice with its VeriFactu QR | the public page | F04 | `invoice.public.ticket` |
 | The current invoice of a sale | view | F20 | `invoice.invoice.by_source` |
 | The printable document (A4 HTML) of an invoice | view | F18 | `invoice.invoice.document` |

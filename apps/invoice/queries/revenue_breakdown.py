@@ -19,11 +19,11 @@ MONTHS = 12
 BEST_CUSTOMERS = 5
 
 
-def _months(up_to) -> list[dict]:
+def _months(ctx: OperationContext, up_to) -> list[dict]:
     last = up_to.replace(day=1)
     first = months_back(last, MONTHS - 1)
     by_month = dict(
-        counted(first, up_to)
+        counted(ctx, first, up_to)
         .order_by()
         .annotate(month=TruncMonth("issue_date"))
         .values_list("month")
@@ -69,13 +69,17 @@ def _customers(documents) -> list[dict]:
         "asks": {
             "en": (
                 "which customers have we invoiced the most this year?",
-                "how much did we invoice each month this year?",
+                "who are our best clients?",
+                "how much came in month by month this year?",
                 "how much of this quarter's revenue was at 10 % VAT?",
+                "split of the revenue by VAT rate",
             ),
             "es": (
-                "¿a qué clientes hemos facturado más este año?",
-                "¿cuánto hemos facturado cada mes?",
+                "¿a qué clientes hemos vendido más este año?",
+                "¿quiénes son nuestros mejores clientes?",
+                "¿cuánto ha entrado mes a mes este año?",
                 "¿cuánta base imponible llevamos al 21 % este trimestre?",
+                "reparto de los ingresos por tipo de IVA",
             ),
         },
         "description": "How the business's revenue of a period (this month, last month, this quarter or this year) "
@@ -85,14 +89,14 @@ def _customers(documents) -> list[dict]:
 )
 def revenue_breakdown(ctx: OperationContext, params: RevenueIn) -> dict:
     period = resolve(params.period, business_today())
-    documents = counted(period.start, period.up_to)
+    documents = counted(ctx, period.start, period.up_to)
     return {
         "period": params.period,
         "date_from": period.start,
         "date_to": period.end,
         "up_to": period.up_to,
         "tax_kind": business_tax_kind(),
-        "months": _months(period.up_to),
+        "months": _months(ctx, period.up_to),
         "rates": _rates(documents),
         "customers": _customers(documents),
     }

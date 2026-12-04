@@ -125,7 +125,7 @@ def test_navigation_is_the_five_tabs_with_registered_icons():
         ("quotes", "Quotes", "/invoice/quotes", "ion:pricetag-outline"),
         ("series", "Series", "/invoice/series", "ion:layers-outline"),
         ("issuer", "Issuer", "/invoice/issuer", "ion:storefront-outline"),
-        ("revenue", "Revenue", "/invoice/revenue", "ion:wallet-outline"),
+        ("revenue", "Income", "/invoice/revenue", "ion:wallet-outline"),
     ]
 
 
@@ -461,7 +461,7 @@ def test_the_home_gets_the_month_s_revenue_first_large_and_on_by_default_and_a_s
         "revenue": ("lg", "RevenuePanel", False, True, 10, "invoice.view_all_invoices"),
         "revenue_small": ("sm", "RevenueFigure", False, False, None, "invoice.view_all_invoices"),
     }
-    assert {str(widget.title) for widget in widgets.values()} == {"Revenue this month", "Revenue this month (small)"}
+    assert {str(widget.title) for widget in widgets.values()} == {"Income this month", "Income this month (small)"}
     assert all(widget.icon == "ion:wallet-outline" for widget in widgets.values())
     assert all(
         list(widget.refresh_on) == ["invoice.invoice.issued", "invoice.invoice.rectified", "invoice.invoice.paid"]
