@@ -68,6 +68,7 @@ function started(details: Contact): void {
   />
   <SupportChat
     v-else
+    class="chat-conversation"
     :messages="shown"
     :loading="loading"
     :failed="failed"
@@ -84,3 +85,11 @@ function started(details: Contact): void {
     @open-attachment="open"
   />
 </template>
+
+<style scoped>
+/* The chat's frame has no padding of its own: the messages and the box keep off its edges, and off a phone's bar. */
+.chat-conversation {
+  box-sizing: border-box;
+  padding: 0 12px max(12px, env(safe-area-inset-bottom));
+}
+</style>
