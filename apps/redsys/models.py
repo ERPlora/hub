@@ -90,7 +90,7 @@ class Payment(UUIDModel):
     status = models.CharField(_("status"), max_length=16, choices=Status.choices, default=Status.UNCONFIRMED)
     response_code = _code(_("response code"))
     authorization_code = _code(_("authorisation code"))
-    # The date and time Redsys's notice says.
+    # When Redsys's notice came in.
     answered_at = models.DateTimeField(pgettext_lazy("redsys", "answered at"), null=True, blank=True)
     sale_id = models.UUIDField(pgettext_lazy("redsys", "sale"), null=True, blank=True, db_index=True)
     receipt_pending = models.BooleanField(_("receipt to print"), default=False)

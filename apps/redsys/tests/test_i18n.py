@@ -9,6 +9,7 @@ from apps.redsys import signing_key
 from apps.redsys.models import Environment, OrderCounter, Payment, Refund, Settings
 from apps.redsys.queries.payments import PAYMENT_NOT_FOUND
 from apps.redsys.schemas.settings import WRITE_THE_KEY, KeyIn
+from apps.redsys.services.notices import NOT_THIS_BUSINESS
 from apps.redsys.services.payments import CHECK_CHANGED, CHECK_PAID, PAY_WITH_STAFF
 from apps.redsys.services.settings import DETAILS_MISSING, LIVE_ONLY_ON_PRODUCTION
 from base.models.single_row import SingleRow
@@ -42,6 +43,7 @@ def visible_texts() -> set[str]:
         *(label for choices in CHOICES for label in choices.labels),
         *REFUSALS,
         *NOT_PAID_NOW,
+        NOT_THIS_BUSINESS,
     ]
     with translation.override("en"):
         return {catalogue_key(text) for text in lazies} | {KeyIn.model_fields["key"].title}
@@ -96,3 +98,8 @@ def test_what_a_customer_who_cannot_pay_now_is_told_in_spanish():
             "La cuenta ha cambiado. Revísala y vuelve a pagar.",
             "Ese pago no existe.",
         ]
+
+
+def test_what_a_notice_that_is_not_the_business_s_is_answered_in_spanish():
+    with translation.override("es"):
+        assert str(NOT_THIS_BUSINESS) == "Este aviso no es de un pago de este negocio."

@@ -7,8 +7,9 @@ import uuid
 import pytest
 from cryptography.fernet import Fernet
 from live.context import OperationContext
+from redsys.crypto import HMAC_SHA512_V2, get_signer
 
-from apps.redsys.apps import PAY
+from apps.redsys.apps import NOTIFY, PAY
 from apps.redsys.models import Payment, Refund
 from apps.sale.tests.conftest import ctx_for, make_user, run
 from base.tenancy.tests.business import HOST, HUB_DB, HUB_DB_COMMITTED, A, B, factory_data, in_business_a
@@ -61,6 +62,47 @@ def visitor(scope=A, language: str = "es") -> OperationContext:
     return OperationContext(scope=scope, actor=None, permissions=frozenset({PAY}), language=language)
 
 
+def sender(scope=A) -> OperationContext:
+    """Whoever posts Redsys's notice, as the hub's door hands them to the operation: nobody, with ``redsys.notify``
+    alone, no request and the business's language."""
+    return OperationContext(scope=scope, actor=None, permissions=frozenset({NOTIFY}), language="es")
+
+
+def signed(parameters: dict, *, key: str = SECRET, version: str = HMAC_SHA512_V2) -> dict:
+    """``parameters`` as Redsys posts them: encoded and signed with ``key`` for their order."""
+    signer = get_signer(key, version)
+    encoded = signer.encode_parameters(parameters)
+    signature = signer.sign(parameters.get("Ds_Order", ""), encoded)
+    return {
+        "Ds_SignatureVersion": version,
+        "Ds_MerchantParameters": encoded.decode(),
+        "Ds_Signature": signature.decode(),
+    }
+
+
+def notice_of(payment: Payment, response: str = "0000", *, key: str = SECRET, version: str = HMAC_SHA512_V2, **more):
+    """Redsys's notice of how ``payment`` went, with the fields and the forms Redsys gives them (strings, the terminal
+    without its zeros, the date URL-encoded), and ``more`` changed."""
+    parameters = {
+        "Ds_Date": "04%2F12%2F2026",
+        "Ds_Hour": "13%3A05",
+        "Ds_SecurePayment": "1",
+        "Ds_Card_Country": "724",
+        "Ds_Amount": str(payment.amount),
+        "Ds_Currency": "978",
+        "Ds_Order": payment.order_number,
+        "Ds_MerchantCode": payment.merchant_code,
+        "Ds_Terminal": str(int(payment.terminal)),
+        "Ds_Response": response,
+        "Ds_MerchantData": "",
+        "Ds_TransactionType": "0",
+        "Ds_ConsumerLanguage": "1",
+        "Ds_AuthorisationCode": "283912" if response == "0000" else "++++++",
+        "Ds_Card_Brand": "1",
+    }
+    return signed(parameters | more, key=key, version=version)
+
+
 def open_check(*prices: int, label: str = "Mesa 4", ctx=None, **line):
     """An open check of Sales titled ``label``, with a drink at each of ``prices`` (cents, VAT included)."""
     lines = [
@@ -68,3 +110,20 @@ def open_check(*prices: int, label: str = "Mesa 4", ctx=None, **line):
         for number, price in enumerate(prices, start=1)
     ]
     return run("sale.order.open", {"label": label, "open_lines": lines}, ctx)
+
+
+def paying(order) -> Payment:
+    """The payment a phone starts for ``order``, a check open since it was opened."""
+    data = {"order_id": str(order.id), "version": 1, "return_path": "/p/a/order/K7P2XQ"}
+    return Payment.objects.get(pk=run("redsys.payment.start", data, visitor()).id)
+
+
+def started(*prices: int) -> tuple[Payment, object]:
+    """A payment a phone started for an open check with a drink at each of ``prices``, and its check."""
+    order = open_check(*prices)
+    return paying(order), order
+
+
+def notify(fields: dict, ctx: OperationContext | None = None):
+    """Redsys's notice, as the hub's door runs it."""
+    return run("redsys.payment.notify", fields, ctx or sender())
