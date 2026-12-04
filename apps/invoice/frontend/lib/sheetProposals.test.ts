@@ -112,6 +112,35 @@ describe('readProposal: the blocks', () => {
   });
 });
 
+describe('readProposal: the customer', () => {
+  const QUOTE_SHEET = { ...SHEET, takesCustomer: true };
+  const customerOf = (customer: unknown, sheet: ProposalSheet = QUOTE_SHEET) => readProposal({ customer }, sheet).customer;
+
+  it('reads who the document is for, alone or beside rows and blocks', () => {
+    expect(customerOf({ name: ' Bodas Mar SL ', tax_id: ' B-12345678 ', address: 'Calle Mayor 1, Vigo', attention: ' Marta Ríos ' })).toEqual({
+      name: 'Bodas Mar SL',
+      taxId: 'B-12345678',
+      address: 'Calle Mayor 1, Vigo',
+      attention: 'Marta Ríos',
+    });
+    expect(customerOf({ name: 'Bodas Mar SL' })).toEqual({ name: 'Bodas Mar SL', taxId: '', address: '', attention: '' });
+    const read = readProposal({ customer: { name: 'Bodas Mar SL' }, rows: [{ description: 'Paint', price: 45 }], blocks: [{ body: 'Thanks' }] }, QUOTE_SHEET);
+    expect([read.customer?.name, read.rows?.lines.length, read.blocks.length]).toEqual(['Bodas Mar SL', 1, 1]);
+  });
+
+  it('proposes no customer when none is given', () => {
+    expect(readProposal({ rows: [{ description: 'Paint', price: 45 }] }, QUOTE_SHEET).customer).toBeNull();
+  });
+
+  it.each([
+    [{ tax_id: 'B12345678' }, QUOTE_SHEET, 'The customer has no name: ask the person'],
+    ['Bodas Mar', QUOTE_SHEET, 'customer is not an object'],
+    [{ name: 'Bodas Mar' }, SHEET, 'only a quote’s customer can be proposed'],
+  ])('refuses %j, saying why', (customer, sheet, why) => {
+    expect(() => customerOf(customer, sheet)).toThrowError(why);
+  });
+});
+
 describe('where a proposal goes', () => {
   it('rows go at the end of their section, or of the table', () => {
     expect([rowsAt(ROWS, 1), rowsAt(ROWS, 5), rowsAt(ROWS, null), rowsAt(ROWS, 99)]).toEqual([2, 4, 4, 4]);

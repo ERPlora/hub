@@ -14,16 +14,11 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { ask, lastAnswer, panel, send } from './assistant-panel';
 import { saasSql } from './assistant-real';
-import { A, capture, login, shown, untilStill } from './helpers';
+import { capture, untilStill } from './helpers';
+import { closePanel, openNewQuote, quoteSheet as sheet, SIZES, TOOL } from './invoice-sheet-proposals';
 import { chats, panelSpec } from './provider-helpers';
 import { openAssistant } from './topbar';
 
-const SIZES = [
-  { width: 1440, height: 900 },
-  { width: 820, height: 1180 },
-  { width: 375, height: 667 },
-];
-const TOOL = 'invoice_sheet_propose';
 const PAINT = { rows: [{ description: 'Pintura', price: 45 }] };
 
 type Call = { call_id: string; name: string; arguments: string };
@@ -52,19 +47,12 @@ function playedTurn(page: Page) {
   return { bodies, script, offered, release: () => release() };
 }
 
-const sheet = (page: Page): Locator => shown(page).locator('[data-testid=quote-sheet-paper]');
 const total = (page: Page): Locator => sheet(page).locator('[data-testid=sheet-totals-total]');
 const proposal = (page: Page, id: number): Locator => sheet(page).locator(`[data-testid=sheet-proposal-${id}]`);
 
 /** A capture of the page as it is, kept with the test's results too. */
 async function keep(page: Page, name: string): Promise<void> {
   writeFileSync(test.info().outputPath(`${name}.png`), await capture(page, `INVOICE-F40-${name}`));
-}
-
-async function closePanel(page: Page): Promise<void> {
-  await page.keyboard.press('Escape');
-  await expect(panel(page)).toHaveAttribute('data-open', 'false');
-  await untilStill(page, 'the sheet, the panel closed');
 }
 
 /** The figures of the table's rows that do not fit their cell, as `text (needs > has)`: the width of the text against its
@@ -89,8 +77,7 @@ function cutFigures(page: Page): Promise<string[]> {
 }
 
 async function newQuote(page: Page): Promise<void> {
-  await login(page, A, '/invoice/quotes/new');
-  await expect(sheet(page)).toBeVisible();
+  await openNewQuote(page);
   await sheet(page).locator('[data-testid=sheet-row-1-description]').fill('Lijado');
   await sheet(page).locator('[data-testid=sheet-row-1-price]').fill('45');
   await untilStill(page, 'the new quote');
