@@ -276,7 +276,7 @@ describe('TableMenu: the order', () => {
   it('puts what the page adds for the table’s check under the table, with the orders this phone sent', async () => {
     const s = await setupWithSlots({
       check: ({ orders }: { orders: { id: string }[] }) =>
-        h('p', { 'data-testid': 'oo-check-probe' }, orders.map((order) => order.id).join(',')),
+        [h('p', { 'data-testid': 'oo-check-probe' }, orders.map((order) => order.id).join(','))],
     });
     const probe = () => s.inDoc('oo-check-probe');
     expect(probe()?.textContent).toBe('');

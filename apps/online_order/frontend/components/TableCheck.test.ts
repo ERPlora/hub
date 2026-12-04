@@ -30,7 +30,7 @@ const TOO_MANY = new ApiError(429, 'base.rate_limited', 'Too many attempts in a 
 type Answer = unknown;
 
 async function setup(answers: Record<string, Answer[]>, orders: PublicOrderOut[] = [], locale: 'en' | 'es' = 'en') {
-  const call = vi.fn(async (op: string) => {
+  const call = vi.fn<(op: string, input?: unknown) => Promise<unknown>>(async (op) => {
     const queue = answers[op];
     if (!queue) throw new Error(`Unexpected operation: ${op}`);
     const answer = queue.length > 1 ? queue.shift() : queue[0];

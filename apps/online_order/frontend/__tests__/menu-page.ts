@@ -2,7 +2,7 @@
 // helper that adds a dish to the order. Shared by the table's tests and the pickup ones (the same page without a code).
 import type { ApiClient, ApiError } from '@erplora/ui/sdk';
 import { vi } from 'vitest';
-import { defineComponent, h, type Slots } from 'vue';
+import { type Component, defineComponent, h, type Slots } from 'vue';
 
 import TableMenu from '../components/TableMenu.vue';
 import en from '../locale/en.json';
@@ -119,7 +119,7 @@ async function mountMenu({ menu, options, locale, code, slots }: MenuSetup) {
     return answer;
   });
   const component = slots
-    ? defineComponent({ inheritAttrs: false, setup: (_, { attrs }) => () => h(TableMenu, attrs, slots) })
+    ? defineComponent({ inheritAttrs: false, setup: (_, { attrs }) => () => h(TableMenu as Component, attrs, slots) })
     : TableMenu;
   const mounted = await mountInShell(
     component,

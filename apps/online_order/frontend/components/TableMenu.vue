@@ -237,7 +237,10 @@ onMounted(load);
                 </p>
               </ion-text>
             </header>
-            <slot name="check" :orders="sentOrders" />
+            <slot
+              name="check"
+              :orders="sentOrders"
+            />
             <EmptyState
               v-if="nothingOffered"
               icon="ion:storefront-outline"
