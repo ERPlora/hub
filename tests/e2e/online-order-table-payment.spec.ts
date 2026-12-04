@@ -10,6 +10,7 @@ import { expect, test } from '@playwright/test';
 import { A, api, psql, shown } from './helpers';
 import { cleanInvoices, ensureIssuer, snapshotSeries } from './invoice-helpers';
 import { endPhoneRun, newTableCode, type PhoneRun, publicCall, runTable, startPhoneRun } from './online-order-helpers';
+import { relayPass } from './outbox-relay';
 import { capturedAtEachSize, capturedFitting, THREE_SIZES } from './screen';
 
 // The key Redsys publishes for its test merchant, 999008881 terminal 001.
@@ -159,7 +160,7 @@ test("REDSYS-F03 REDSYS-F04: the customer sees the check, pays it on Redsys's te
     const pay = phone.locator('[data-testid=oo-check-sheet-submit]').last();
     await expect(pay).toHaveText('Pagar con tarjeta · 15,00 €');
     await pay.click();
-    await phone.waitForURL('https://sis-t.redsys.es:25443/sis/realizarPago');
+    await phone.waitForURL('https://sis-t.redsys.es:25443/sis/realizarPago', { timeout: 15_000 });
 
     expect(posted).toHaveLength(1);
     expect(posted[0].Ds_SignatureVersion).toBe('HMAC_SHA512_V2');
@@ -181,9 +182,11 @@ test("REDSYS-F03 REDSYS-F04: the customer sees the check, pays it on Redsys's te
     await capturedAtEachSize(phone, 'REDSYS-F04-payment-confirmed', 'oo-payment');
     expect(leftFor).toEqual([]);
 
-    // The waiter sees the check charged.
+    // The waiter sees the check charged, and the table free once Tables hears of it.
     const charged = await api<{ status: string }>(owner, A, 'GET', `/sale/orders/detail?order_id=${checkId}`);
     expect(charged.data.status).toBe('completed');
+    relayPass();
+    expect(psql(`select status from table_tablesession where order_id = '${checkId}'`)).toBe('closed');
     // Its ticket goes to the AEAT's test environment, never production's.
     const fiscal = psql(
       `select r.environment || ' ' || r.qr_url from verifactu_record r join sale_sale s on s.invoice_id = r.invoice_id where s.order_id = '${checkId}'`,
