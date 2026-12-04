@@ -51,7 +51,8 @@ export function useAttachments(api: ApiClient, source: AttachmentSource, deps: A
     { immediate: true },
   );
 
-  /** The messages as the chat shows them: without the photos and videos still on their way. */
+  /** The messages as the chat shows them: without the photos and videos still on their way, since a picture given an
+   *  empty address fails to load and the chat then shows it as a file for good. */
   const shown = computed(() =>
     source.messages().map((message) => {
       const kept = message.attachments.filter((a) => !inPlace(a) || urls.has(a.id));

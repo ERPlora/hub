@@ -68,6 +68,7 @@ defineProps<{
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
+  justify-content: safe center;
   min-height: 0;
   overflow-y: auto;
 }

@@ -12,18 +12,24 @@ import { isEmailAddress } from '../lib/email';
 
 type Field = 'name' | 'email';
 
-defineProps<{
+const props = defineProps<{
   businessName: string;
   privacyPolicyUrl: string;
   /** Why the conversation this browser had opens nothing; '' when it does. */
   lost: string;
+  /** What the customer wrote before, when the server refused it. */
+  initial?: Contact | null;
+  /** The server's words for what it refused, by field. */
+  refused?: Partial<Record<Field, string>> | null;
 }>();
 const emit = defineEmits<{ start: [contact: Contact] }>();
 
-const values = shallowRef<Record<Field, string>>({ name: '', email: '' });
-const website = shallowRef('');
-/** What each field lacks, as the key of its words. */
+const values = shallowRef<Record<Field, string>>({ name: props.initial?.name ?? '', email: props.initial?.email ?? '' });
+const website = shallowRef(props.initial?.website ?? '');
+/** What each field lacks, as the key of the page's words. */
 const lacks = shallowRef<Partial<Record<Field, string>>>({});
+/** What the server said of each field, until it is typed again. */
+const told = shallowRef<Partial<Record<Field, string>>>({ ...props.refused });
 const trapId = useId();
 
 function judged(): Partial<Record<Field, string>> {
@@ -38,6 +44,7 @@ function judged(): Partial<Record<Field, string>> {
 function typed(field: Field, value: unknown): void {
   values.value = { ...values.value, [field]: value === null || value === undefined ? '' : String(value) };
   lacks.value = { ...lacks.value, [field]: undefined };
+  told.value = { ...told.value, [field]: undefined };
 }
 
 function begin(): void {
@@ -46,7 +53,8 @@ function begin(): void {
   emit('start', { name: values.value.name.trim(), email: values.value.email.trim(), website: website.value });
 }
 
-const invalid = (field: Field) => ({ 'ion-invalid': !!lacks.value[field], 'ion-touched': !!lacks.value[field] });
+const marked = (field: Field): boolean => !!(lacks.value[field] || told.value[field]);
+const invalid = (field: Field) => ({ 'ion-invalid': marked(field), 'ion-touched': marked(field) });
 </script>
 
 <template>
@@ -82,7 +90,7 @@ const invalid = (field: Field) => ({ 'ion-invalid': !!lacks.value[field], 'ion-t
       :value="values.name"
       :label="$t('chat.start.name')"
       :maxlength="200"
-      :error-text="lacks.name ? $t(lacks.name) : undefined"
+      :error-text="lacks.name ? $t(lacks.name) : told.name"
       :class="invalid('name')"
       @ion-input="typed('name', $event.detail.value)"
     />
@@ -97,7 +105,7 @@ const invalid = (field: Field) => ({ 'ion-invalid': !!lacks.value[field], 'ion-t
       :value="values.email"
       :label="$t('chat.start.email')"
       :maxlength="254"
-      :error-text="lacks.email ? $t(lacks.email) : undefined"
+      :error-text="lacks.email ? $t(lacks.email) : told.email"
       :class="invalid('email')"
       @ion-input="typed('email', $event.detail.value)"
     />

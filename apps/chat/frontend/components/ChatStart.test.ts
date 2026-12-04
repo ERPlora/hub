@@ -17,7 +17,7 @@ type Field = HTMLElement & { value?: unknown; label?: string; type?: string; err
 
 async function start(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en') {
   const m = await mountChat(ChatStart, {
-    props: { businessName: 'Salón Aurora', privacyPolicyUrl: PRIVACY, lost: '', ...props },
+    props: { businessName: 'Salón Aurora', privacyPolicyUrl: PRIVACY, lost: '', initial: null, refused: null, ...props },
     session: VISITOR,
     locale,
   });
@@ -85,6 +85,18 @@ describe('ChatStart', () => {
     await ionValue(s.field('email'), 'bot@example.com', 'ionInput');
     await s.begin();
     expect(s.wrapper.emitted('start')).toEqual([[{ name: 'Bot', email: 'bot@example.com', website: 'http://spam.example' }]]);
+  });
+
+  it('comes back with what was written and, under its field, why the server refused it', async () => {
+    const refused = { email: 'Enter a valid email address.' };
+    const s = await start({ initial: { name: 'Carmen', email: 'carmen@gmail', website: '' }, refused });
+    expect([s.field('name')?.value, s.field('email')?.value]).toEqual(['Carmen', 'carmen@gmail']);
+    expect([s.field('name')?.errorText, s.field('email')?.errorText]).toEqual([undefined, refused.email]);
+    expect(s.field('email')?.classList.contains('ion-invalid')).toBe(true);
+    await ionValue(s.field('email'), 'carmen@gmail.com', 'ionInput');
+    expect(s.field('email')?.errorText).toBeFalsy();
+    await s.begin();
+    expect(s.wrapper.emitted('start')).toEqual([[{ name: 'Carmen', email: 'carmen@gmail.com', website: '' }]]);
   });
 
   it('says above that a personal link opens nothing any more', async () => {

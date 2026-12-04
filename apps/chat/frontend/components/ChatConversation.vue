@@ -2,8 +2,8 @@
 // The open chat page's own part: on a first visit, the step that asks for the name and the email; then the conversation,
 // in the same window as ERPlora's support chat with the business's words. A key that opens nothing sends the customer
 // back to the first step, which says so.
-import { SupportChat } from '@erplora/ui/components';
-import type { ApiClient } from '@erplora/ui/sdk';
+import { SupportChat, type SupportChatDraft } from '@erplora/ui/components';
+import { type ApiClient, ApiError, type FieldErrors } from '@erplora/ui/sdk';
 import { shallowRef, watch } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
@@ -34,18 +34,37 @@ const { shown, attachmentUrl, open } = useAttachments(
   { t },
 );
 
+/** What the server refused of the first message's name or email: the first step comes back to say it. */
+const refused = shallowRef<FieldErrors | null>(null);
+
 watch(key, (now) => {
   if (!now) contact.value = null;
 });
+
+async function sendMessage(draft: SupportChatDraft): Promise<void> {
+  try {
+    await send(draft);
+  } catch (error) {
+    if (!key.value && error instanceof ApiError && (error.fields?.name || error.fields?.email)) refused.value = error.fields;
+    throw error;
+  }
+}
+
+function started(details: Contact): void {
+  contact.value = details;
+  refused.value = null;
+}
 </script>
 
 <template>
   <ChatStart
-    v-if="!key && !contact"
+    v-if="!key && (!contact || refused)"
     :business-name="businessName"
     :privacy-policy-url="privacyPolicyUrl"
     :lost="lost"
-    @start="contact = $event"
+    :initial="contact"
+    :refused="refused"
+    @start="started"
   />
   <SupportChat
     v-else
@@ -59,7 +78,7 @@ watch(key, (now) => {
     empty-message=""
     :agent-name="businessName"
     :attachment-url="attachmentUrl"
-    :send="send"
+    :send="sendMessage"
     @retry="retry"
     @load-more="loadEarlier"
     @open-attachment="open"

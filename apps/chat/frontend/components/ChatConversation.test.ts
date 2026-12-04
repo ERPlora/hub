@@ -150,6 +150,18 @@ describe('ChatConversation', () => {
     expect(s.find('support-chat-image').find('img').attributes('src')).toBe('blob:hub/photo');
   });
 
+  it('goes back to the first step when the server refuses the name or the email, saying it under the field', async () => {
+    const refused = new ApiError(422, 'invalid_payload', 'Enter a valid email address.', { email: 'Enter a valid email address.' });
+    const { api } = door({ 'chat.public.send': refused });
+    const s = await open(api);
+    await startAs(s);
+    await write(s, 'Hola');
+    const email = s.inDoc('chat-start-email') as HTMLElement & { value?: string; errorText?: string };
+    expect([email.value, email.errorText]).toEqual(['carmen@example.com', 'Enter a valid email address.']);
+    expect(s.find('support-chat').exists()).toBe(false);
+    expect(localStorage.getItem(STORED)).toBeNull();
+  });
+
   it('says above the box why a message did not leave, keeping what was written', async () => {
     localStorage.setItem(STORED, KEY);
     const tooMany = new ApiError(429, 'chat.too_many_messages', 'You have sent many messages in a row. Wait a few minutes and try again.');
