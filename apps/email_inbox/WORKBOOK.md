@@ -655,6 +655,8 @@ conversación nueva, que no dice nada de nadie.
 | `email_inbox.agent.list` | Las personas con acceso a una cuenta, a las que se puede asignar una conversación; sin cuenta y para quien puede configurar, todo el equipo (la ventana «Quién la ve») | F02, F15 |
 | `email_inbox.account.count_rejected` | Cuántas cuentas han dejado de aceptar su contraseña: el aviso de la campana para quien puede configurar; no es herramienta del asistente | F03 |
 | `email_inbox.note.get` | Una nota por su id: con lo que la tarjeta del asistente la nombra; no es herramienta del asistente ni tiene ruta | F17 |
+| `email_inbox.account.get` | Una cuenta por su id: con lo que la tarjeta del asistente la nombra; no es herramienta del asistente ni tiene ruta | F02, F04, F13 |
+| `email_inbox.message.get` | Un correo por su id: con lo que la tarjeta lo nombra al reintentar su envío; no es herramienta del asistente ni tiene ruta | F12, F13 |
 | `email_inbox.account.senders` | Las cuentas desde las que puede enviar una persona: lo que lee el correo del negocio para ofrecer «Enviar desde»; no es herramienta del asistente ni tiene ruta en la API | F20 |
 
 ### Lo que ofrece: acciones (cambian datos)

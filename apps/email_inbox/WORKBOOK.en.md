@@ -670,7 +670,7 @@ address is refused to them as an action without permission. Writing a new email 
 starts a new conversation, which says nothing about anyone.
 
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:71367d678bc5 -->
+<!-- from WORKBOOK.md sha256:5d03167b351e -->
 
 | Operation | What it returns | Flows |
 |---|---|---|
@@ -682,6 +682,8 @@ starts a new conversation, which says nothing about anyone.
 | `email_inbox.agent.list` | The people with access to an account, to whom a conversation can be assigned; without an account and for whoever can configure, the whole team (the "Who sees it" window) | F02, F15 |
 | `email_inbox.account.count_rejected` | How many accounts have stopped accepting their password: the bell's notice for whoever can configure; it is no tool of the assistant | F03 |
 | `email_inbox.note.get` | A note by its id: what the assistant's card names it by; it is no tool of the assistant and has no route | F17 |
+| `email_inbox.account.get` | An account by its id: what the assistant's card names it by; it is no tool of the assistant and has no route | F02, F04, F13 |
+| `email_inbox.message.get` | An email by its id: what the card names it by when its sending is retried; it is no tool of the assistant and has no route | F12, F13 |
 | `email_inbox.account.senders` | The accounts a person can send from: what the business's email reads to offer "Send from"; it is no tool of the assistant and has no route in the API | F20 |
 
 ### What it offers: actions (they change data)
