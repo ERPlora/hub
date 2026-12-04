@@ -9,7 +9,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h } from 'vue';
 
 import type { PublicOrderOut } from '../operations';
-import { MAX_SENT, REREAD_MS, useSentOrders } from './useSentOrders';
+import { REREAD_MS } from './rereadWhile';
+import { MAX_SENT, useSentOrders } from './useSentOrders';
 
 const CODE = 'c'.repeat(22);
 const KEY = `online_order.sent.${CODE}`;

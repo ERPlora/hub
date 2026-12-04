@@ -248,6 +248,29 @@
         "nameMissing": "Write the zone's name to continue.",
         "codesMissing": "Write at least one postal code to continue."
       }
+    },
+    "check": {
+      "view": "See the check · {total}",
+      "title": "Your check",
+      "pay": "Pay by card · {total}",
+      "discount": "Discount",
+      "loading": "Loading your check…",
+      "loadError": "Your check could not be loaded.",
+      "offline": "No connection. Check it and pay again."
+    },
+    "payment": {
+      "title": "Your payment",
+      "unconfirmed": "We are confirming your payment",
+      "late": "We do not have your bank’s confirmation yet. Check with the staff before paying again.",
+      "paid": "Payment confirmed",
+      "paidMessage": "Stop by the till to pick up your receipt.",
+      "notPaid": "The payment was not made",
+      "notPaidMessage": "Try again or pay with the staff.",
+      "returning": "We are going to return your payment",
+      "returned": "We have returned your payment",
+      "returnedMessage": "The check had changed while you were paying. Ask the staff.",
+      "test": "Test payment",
+      "testMessage": "Nothing was charged and the check is still open. Pay with the staff."
     }
   }
 }
