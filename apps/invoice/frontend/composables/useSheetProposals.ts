@@ -13,7 +13,7 @@ import type { Money } from '../lib/format';
 import { type SheetBlock } from '../lib/sheetBlocks';
 import { sheetFigures } from '../lib/sheetFigures';
 import { proposalReport, SHEET_PROPOSE } from '../lib/sheetProposalTool';
-import { type Proposal, type ProposedCustomer, readProposal, rowsAt, withBlock, withRows } from '../lib/sheetProposals';
+import { type Proposal, type ProposalSheet, type ProposedParty, readProposal, rowsAt, withBlock, withRows } from '../lib/sheetProposals';
 
 type Say = (key: string, params?: Record<string, unknown>) => string;
 export type RowsProposal = Extract<Proposal, { kind: 'rows' }>;
@@ -44,8 +44,30 @@ interface Options {
   payment?: () => string;
 }
 
-export function useSheetProposals(target: Target, options: Options) {
+/** The sheet as it is now, to read a proposal against. */
+function sheetNow(target: Target, options: Options): ProposalSheet {
+  const payment = options.payment ? { title: options.t('invoice.sheet.blocks.paymentTitle'), body: options.payment() } : undefined;
   const { lines, money, defaultRate } = target.lines;
+  const sheet = {
+    lines: lines.value,
+    money: money.value,
+    locale: options.locale(),
+    defaultRate: defaultRate.value,
+    fixedRows: !!options.fixedRows?.(),
+    takesCustomer: !!target.customer,
+  };
+  return payment ? { ...sheet, payment } : sheet;
+}
+
+/** What its «Accept» and «Undo» are named after: its first row, its block’s title or first line, or its customer. */
+function nameOf(proposal: Proposal): string {
+  if (proposal.kind === 'rows') return proposal.lines[0]?.description ?? '';
+  if (proposal.kind === 'customer') return proposal.card?.customer_name ?? proposal.customer.name;
+  return proposal.block.title || proposal.block.body.split('\n')[0];
+}
+
+export function useSheetProposals(target: Target, options: Options) {
+  const { lines, money } = target.lines;
   const waiting = shallowRef<Proposal[]>([]);
   let last = 0;
 
@@ -58,21 +80,8 @@ export function useSheetProposals(target: Target, options: Options) {
   const customer = computed(() => waiting.value.find((proposal): proposal is CustomerProposal => proposal.kind === 'customer') ?? null);
   const count = computed(() => waiting.value.length);
 
-  function sheetNow() {
-    const payment = options.payment ? { title: options.t('invoice.sheet.blocks.paymentTitle'), body: options.payment() } : undefined;
-    const sheet = {
-      lines: lines.value,
-      money: money.value,
-      locale: options.locale(),
-      defaultRate: defaultRate.value,
-      fixedRows: !!options.fixedRows?.(),
-      takesCustomer: !!target.customer,
-    };
-    return payment ? { ...sheet, payment } : sheet;
-  }
-
   /** Leaves `read` waiting (a customer in place of the one that waited) and says it to the model. */
-  function wait(read: ReturnType<typeof readProposal>, party: { customer: ProposedCustomer; card: CustomerSnapshot | null } | null) {
+  function wait(read: ReturnType<typeof readProposal>, party: ProposedParty | null) {
     const added: Proposal[] = [
       ...(read.rows ? [{ id: ++last, kind: 'rows' as const, ...read.rows }] : []),
       ...read.blocks.map((block) => ({ id: ++last, kind: 'block' as const, ...block })),
@@ -86,7 +95,7 @@ export function useSheetProposals(target: Target, options: Options) {
   /** What the model asks, waiting on the sheet: at once, or once its customer is looked up in Customers. «Stop» meanwhile
    *  leaves nothing waiting. */
   function propose(args: Record<string, unknown>, signal: AbortSignal) {
-    const read = readProposal(args, sheetNow());
+    const read = readProposal(args, sheetNow(target, options));
     const wanted = read.customer;
     if (!wanted || !target.customer) return wait(read, null);
     return target.customer.find({ name: wanted.name, taxId: wanted.taxId }).then((card) => (signal.aborted ? undefined : wait(read, { customer: wanted, card })));
@@ -101,13 +110,6 @@ export function useSheetProposals(target: Target, options: Options) {
     else if (proposal.kind === 'block') target.blocks.value = withBlock(target.blocks.value, proposal);
     else target.customer?.take({ card: proposal.card, name: proposal.customer.name, attention: proposal.customer.attention });
     drop(id);
-  }
-
-  /** What its «Accept» and «Undo» are named after: its first row, its block’s title or first line, or its customer. */
-  function nameOf(proposal: Proposal): string {
-    if (proposal.kind === 'rows') return proposal.lines[0]?.description ?? '';
-    if (proposal.kind === 'customer') return proposal.card?.customer_name ?? proposal.customer.name;
-    return proposal.block.title || proposal.block.body.split('\n')[0];
   }
 
   const tool: AssistantPageTool = { ...SHEET_PROPOSE, run: propose };
