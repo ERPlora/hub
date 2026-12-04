@@ -3,6 +3,7 @@
 // it went and what that means for the customer. A part returned later by the staff leaves it confirmed: the check was
 // paid.
 import { formatMoney, type Money } from '@erplora/ui/components';
+import { HubIcon } from '@erplora/ui/shell';
 import { IonItem, IonLabel, IonList, IonListHeader, IonNote, IonSpinner } from '@ionic/vue';
 import { computed } from 'vue';
 
@@ -11,14 +12,35 @@ import type { TablePaymentOut, TablePaymentStatus } from '../operations/table-pa
 
 const props = defineProps<{ payment: TablePaymentOut; money: Money | undefined; late: boolean; reconnecting: boolean }>();
 
-const SAID: Record<TablePaymentStatus, { heading: string; message?: string }> = {
+/** What each status says and, once decided, the mark that tells it at a glance. */
+const SAID: Record<TablePaymentStatus, { heading: string; message?: string; mark?: { icon: string; color: string } }> = {
   unconfirmed: { heading: 'online_order.payment.unconfirmed' },
-  paid: { heading: 'online_order.payment.paid', message: 'online_order.payment.paidMessage' },
-  partly_refunded: { heading: 'online_order.payment.paid', message: 'online_order.payment.paidMessage' },
-  not_paid: { heading: 'online_order.payment.notPaid', message: 'online_order.payment.notPaidMessage' },
+  paid: {
+    heading: 'online_order.payment.paid',
+    message: 'online_order.payment.paidMessage',
+    mark: { icon: 'ion:checkmark-circle', color: 'success' },
+  },
+  partly_refunded: {
+    heading: 'online_order.payment.paid',
+    message: 'online_order.payment.paidMessage',
+    mark: { icon: 'ion:checkmark-circle', color: 'success' },
+  },
+  not_paid: {
+    heading: 'online_order.payment.notPaid',
+    message: 'online_order.payment.notPaidMessage',
+    mark: { icon: 'ion:close-circle-outline', color: 'danger' },
+  },
   refund_pending: { heading: 'online_order.payment.returning', message: 'online_order.payment.returnedMessage' },
-  refunded: { heading: 'online_order.payment.returned', message: 'online_order.payment.returnedMessage' },
-  test: { heading: 'online_order.payment.test', message: 'online_order.payment.testMessage' },
+  refunded: {
+    heading: 'online_order.payment.returned',
+    message: 'online_order.payment.returnedMessage',
+    mark: { icon: 'ion:arrow-undo-outline', color: 'medium' },
+  },
+  test: {
+    heading: 'online_order.payment.test',
+    message: 'online_order.payment.testMessage',
+    mark: { icon: 'ion:information-circle', color: 'primary' },
+  },
 };
 
 const { t, locale } = useBaseI18n();
@@ -44,6 +66,14 @@ const busy = computed(() => props.payment.status === 'unconfirmed' || props.paym
         slot="start"
         name="crescent"
         data-testid="oo-payment-busy"
+      />
+      <HubIcon
+        v-else-if="said.mark"
+        slot="start"
+        :name="said.mark.icon"
+        :color="said.mark.color"
+        decorative
+        data-testid="oo-payment-mark"
       />
       <ion-label
         class="ion-text-wrap"

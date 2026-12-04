@@ -2,6 +2,7 @@
 // went, with what that means for the customer. While the bank's confirmation does not come it says it is confirming it,
 // and after two minutes that the customer should check with the staff before paying again; when a read does not get
 // through, that it is reconnecting.
+import { HubIcon } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
 import { mountInShell } from '../__tests__/mount-online-order';
@@ -56,6 +57,22 @@ describe('TablePayment', () => {
     ] as const) {
       const s = await setup(status);
       expect(s.inDoc('oo-payment-busy') !== null).toBe(busy);
+      s.wrapper.unmount();
+    }
+  });
+
+  it('marks how it went with an icon of its colour once it is decided', async () => {
+    for (const [status, mark] of [
+      ['paid', 'ion:checkmark-circle success'],
+      ['partly_refunded', 'ion:checkmark-circle success'],
+      ['not_paid', 'ion:close-circle-outline danger'],
+      ['refunded', 'ion:arrow-undo-outline medium'],
+      ['test', 'ion:information-circle primary'],
+      ['unconfirmed', null],
+    ] as const) {
+      const s = await setup(status);
+      const icon = s.wrapper.findComponent(HubIcon);
+      expect(icon.exists() ? `${icon.props('name')} ${(icon.element as HTMLElement & { color?: string }).color}` : null).toBe(mark);
       s.wrapper.unmount();
     }
   });
