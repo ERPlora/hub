@@ -1,8 +1,9 @@
 // flow: CHAT-F06 CHAT-F07 CHAT-F11 CHAT-F12
 // The customer's side of the chat page, in a hidden Chrome with no session, against the run's fake mail servers
 // (chat-helpers.ts): the first step, its fields refused and the empty conversation; the first message, which lands in
-// the chat's account of the inbox marked «Chat» and in the mailbox from the chat's address; a text with a photo, shown
-// in place and opened in its own tab; coming back in the same browser, the personal link in another, the same email in
+// the chat's account of the inbox marked «Chat» and in the mailbox from the chat's address; past five files the box says
+// so; a text with a photo, shown in place, and a PDF, a link with its size, each opened in its own tab; coming back in
+// the same browser, the personal link in another, the same email in
 // a third and a key that opens nothing; and the device's limit reached with real calls, said above the box with the
 // draft kept. Each screen captured in the three sizes, in Spanish.
 import { expect, type Page, test } from '@playwright/test';
@@ -35,6 +36,11 @@ test.describe.configure({ mode: 'serial' });
 
 const LUCIA = { name: 'Lucía Gómez', email: 'lucia@cliente.example' };
 const FIRST = 'Hola, ¿tenéis hueco el sábado por la mañana para un tinte?';
+const PDF = {
+  name: 'presupuesto.pdf',
+  mimeType: 'application/pdf',
+  buffer: Buffer.from(`%PDF-1.4\n%${'0'.repeat(2048)}\n1 0 obj << >> endobj\ntrailer << >>\n%%EOF\n`),
+};
 const run = chatSpec();
 
 const contact = (page: Page, name: string) => shown(page).locator('[data-testid=email-inbox-contact]:visible', { hasText: name }).first();
@@ -80,7 +86,7 @@ test('CHAT-F06: a customer starts with their name and email, and the first messa
   expect(left.subject).toBe(`Chat con ${name}`);
 });
 
-test('CHAT-F07: a text with a photo shows the photo in place, which opens, and reaches the same conversation', async ({ browser }) => {
+test('CHAT-F07: a text with a photo and a PDF shows the photo in place and the PDF as a link, both open, in the same conversation', async ({ browser }) => {
   const { context, page } = run.customer;
   await openChat(page);
   await expect(messagesBy(page, 'customer')).toHaveCount(1);
@@ -92,10 +98,10 @@ test('CHAT-F07: a text with a photo shows the photo in place, which opens, and r
   for (let n = 5; n > 0; n--) await draftFiles(page).first().getByTestId('support-chat-draft-remove').click();
   await expect(draftFiles(page)).toHaveCount(0);
 
-  await shown(page).getByTestId('support-chat-attach-input').setInputFiles(await photo(page, 'color.png'));
+  await shown(page).getByTestId('support-chat-attach-input').setInputFiles([await photo(page, 'color.png'), PDF]);
   await composerBox(page).fill('Este es el color que quiero.');
-  await expect(draftFiles(page)).toHaveCount(1);
-  await atEachSize(page, 'draft-photo', () => expectRoomInFrame(page, [draftFiles(page), shown(page).getByTestId('support-chat-attach'), sendButton(page)]));
+  await expect(draftFiles(page)).toHaveCount(2);
+  await atEachSize(page, 'draft-photo', () => expectRoomInFrame(page, [draftFiles(page).first(), shown(page).getByTestId('support-chat-attach'), sendButton(page)]));
   await sendButton(page).click();
   const sent = messagesBy(page, 'customer').last();
   await expect(sent).toContainText('Este es el color que quiero.');
@@ -109,11 +115,21 @@ test('CHAT-F07: a text with a photo shows the photo in place, which opens, and r
   await expect.poll(() => opened.url(), { message: 'the photo, opened in its tab' }).toMatch(/^blob:/);
   await opened.close();
 
+  const file = sent.getByTestId('support-chat-file');
+  await expect(file).toContainText('presupuesto.pdf');
+  await expect(file).toContainText(/2,1 kB/);
+  const pdfTab = context.waitForEvent('page');
+  await file.click();
+  const pdf = await pdfTab;
+  await expect.poll(() => pdf.url(), { message: 'the PDF, brought from the mailbox and opened in its tab' }).toMatch(/^blob:/);
+  await pdf.close();
+
   const { page: inbox } = await ownerAt(browser);
   await contact(inbox, LUCIA.name).click();
   const conversation = inbox.locator('ion-modal[data-testid=email-inbox-conversation]');
   await expect(conversation.locator('[data-testid=email-inbox-message]')).toHaveCount(2);
   await expect(conversation.locator('[data-testid=email-inbox-message]').last()).toContainText('color.png');
+  await expect(conversation.locator('[data-testid=email-inbox-message]').last()).toContainText('presupuesto.pdf');
   await atEachSize(inbox, 'inbox-photo', () => expect(conversation.locator('[data-testid=email-inbox-thread]')).toBeVisible());
 });
 
