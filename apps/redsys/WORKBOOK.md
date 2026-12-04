@@ -373,7 +373,7 @@ y el centro de avisos lo pide a una persona. El mismo aviso de Ventas otra vez n
 Implicados: REDSYS-F05, REDSYS-F11, SALE-F30, SALE-F31, CASH_REGISTER-F14, CASH_REGISTER-F15
 
 ### REDSYS-F11 Resolver una devolución que Redsys no ha hecho
-Estado: no hecho — faltan el aviso de las devoluciones pendientes y su pantalla, Pagos online
+Estado: no hecho — faltan el aviso de las devoluciones pendientes, su pantalla, Pagos online, y pedírselo al asistente
 Vertical: restaurante
 Actor: responsable, administrador, propietario; el asistente, con la sesión de quien habla
 Pantalla: Pagos online

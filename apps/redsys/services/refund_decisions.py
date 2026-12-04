@@ -40,14 +40,9 @@ def _to_settle(data: PaymentRefIn) -> tuple[Payment, list[Refund]]:
     input=PaymentRefIn,
     output=SettledOut,
     ai={
-        "description": "Asks Redsys again for the refund of an online payment that Redsys refused or did not answer "
-        "(«Refund pending»), once: check first in Redsys's portal that it is not made. It moves money back to the "
-        "customer's card.",
+        "description": "Not an assistant tool yet: asks Redsys again for the refund of an online payment that Redsys "
+        "refused or did not answer, once. It moves money back to a card: an automation never runs it.",
         "risk": "high",
-        "asks": {
-            "en": ("retry the refund of the card payment of table 4", "ask Redsys again for the pending refund"),
-            "es": ("reintenta la devolución del pago con tarjeta de la mesa 4", "vuelve a pedir a Redsys la devolución pendiente"),
-        },
     },
 )
 def retry(ctx: OperationContext, data: PaymentRefIn) -> dict:
@@ -66,13 +61,9 @@ def retry(ctx: OperationContext, data: PaymentRefIn) -> dict:
     input=PaymentRefIn,
     output=SettledOut,
     ai={
-        "description": "Marks as returned the refund of an online payment that Redsys did not make here but that is "
-        "made in Redsys's portal: nothing is asked of Redsys. It says money went back to the customer's card.",
+        "description": "Not an assistant tool yet: marks as returned the refunds of an online payment that Redsys did "
+        "not make here but are made in its portal. It says money went back to a card: an automation never runs it.",
         "risk": "high",
-        "asks": {
-            "en": ("mark the refund of table 4's card payment as returned", "the pending refund is done in the Redsys portal"),
-            "es": ("da por devuelta la devolución del pago de la mesa 4", "la devolución pendiente ya está hecha en el portal de Redsys"),
-        },
     },
 )
 def mark_done(ctx: OperationContext, data: PaymentRefIn) -> dict:

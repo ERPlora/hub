@@ -390,8 +390,8 @@ the notification centre asks a person. The same notice from Sales again does not
 Involved: REDSYS-F05, REDSYS-F11, SALE-F30, SALE-F31, CASH_REGISTER-F14, CASH_REGISTER-F15
 
 ### REDSYS-F11 Settle a refund Redsys has not made
-<!-- from WORKBOOK.md sha256:945c8a55814e -->
-Status: not done — the notice of the pending refunds and its screen, Online payments, are missing
+<!-- from WORKBOOK.md sha256:39647f46bfe0 -->
+Status: not done — the notice of the pending refunds, its screen, Online payments, and asking the assistant for it are missing
 Vertical: restaurant
 Actor: manager, administrator, owner; the assistant, with the session of whoever speaks
 Screen: Online payments

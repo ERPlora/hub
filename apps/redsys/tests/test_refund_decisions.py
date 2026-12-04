@@ -11,8 +11,10 @@ from django.utils import timezone
 from live.context import system_context
 from live.errors import Conflict, NotFound, PermissionDenied
 from live.models import OutboxEvent
+from live.assistant import risk
 from live.operations import INTERNAL, get
 
+from apps.flow.queries.catalog import needs_a_person
 from apps.redsys.apps import CHANGE_PAYMENT
 from apps.redsys.models import Payment, Refund
 from base import assistant
@@ -189,9 +191,14 @@ def test_what_only_the_platform_runs_no_role_holds(name):
         assert not ctx_for(role).has(op.permission)
 
 
-def test_retry_and_mark_as_returned_are_high_risk_tools_and_counting_is_the_screen_s():
-    for name in ("redsys.refund.retry", "redsys.refund.mark_done"):
-        assert assistant.tools.is_tool(get(name)) and get(name).ai_spec().risk == "high"
+@pytest.mark.parametrize("name", ["redsys.refund.retry", "redsys.refund.mark_done"])
+def test_retry_and_mark_as_returned_are_of_high_risk_and_no_automation_runs_them(name):
+    op = get(name)
+    assert risk(op) == "high" and needs_a_person(op)
+    assert not assistant.tools.is_tool(op)
+
+
+def test_counting_is_the_screen_s():
     assert get("redsys.refund.count_pending").ai == INTERNAL
 
 
