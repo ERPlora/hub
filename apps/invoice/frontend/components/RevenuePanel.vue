@@ -13,6 +13,7 @@ import { useLocale, useT } from '../composables/useT';
 import { useRevenue } from '../composables/useRevenue';
 import { formatMoney, useBusinessMoney } from '../lib/format';
 import { dailyChart, isEmpty, monthName, panelNote, panelTitle, taxName, trendOf } from '../lib/revenue';
+import './revenue-charts.css';
 
 const TREND = {
   up: { icon: 'ion:trending-up-outline', tone: 'success' },
@@ -57,7 +58,7 @@ const description = computed(() => {
     :is="linked ? RouterLink : 'article'"
     v-else
     v-bind="linked ? { to: '/invoice/revenue' } : {}"
-    class="ep-stat-card ep-surface ep-stat-card--soft revenue-panel"
+    class="ep-stat-card ep-surface ep-stat-card--soft revenue-panel revenue-charts"
     :class="{ 'ep-stat-card--link': linked }"
     data-tone="1"
     :data-state="linked ? 'ready' : 'empty'"
@@ -171,15 +172,6 @@ const description = computed(() => {
 }
 .revenue-panel__chart :deep(.ep-chart__plot) {
   grid-template-rows: 8.5rem auto;
-}
-/* The card says the chart in its own name: the caption stays for a screen reader only. */
-.revenue-panel__chart :deep(.ep-chart__caption) {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 .revenue-panel__foot {
   display: flex;
