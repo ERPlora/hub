@@ -6,10 +6,11 @@ from uuid import UUID
 
 import pytest
 from live.models import OutboxEvent
+from live.operations import atomic
 
-from apps.redsys.models import Refund
+from apps.redsys.models import Payment, Refund
 from apps.sale.models.sales import Sale
-from base.tenancy.tests.concurrency import at_once
+from base.tenancy.tests.concurrency import at_once, in_a_thread, waits_for_this_session
 
 from .conftest import HUB_DB_COMMITTED, notice_of, notify, open_check, paying, run, settings_saved, started
 
@@ -28,6 +29,23 @@ def test_the_same_notice_twice_at_once_charges_once():
     assert [answer.status for answer in answers] == ["paid", "paid"], answers
     assert Sale.objects.count() == 1
     assert OutboxEvent.objects.filter(name="redsys.payment.paid").count() == 1
+
+
+def test_a_notice_that_meets_the_same_one_being_decided_waits_for_it_and_charges_nothing():
+    payment, _order = started(1050)
+    fields = notice_of(payment)
+    outcome: list = [None]
+    again = in_a_thread(lambda: notify(fields), outcome)
+    with atomic():
+        # The same notice, being decided in this session: its payment's row is locked, and it ends paid.
+        Payment.objects.select_for_update().get(pk=payment.pk)
+        held = waits_for_this_session(again)
+        Payment.objects.filter(pk=payment.pk).update(status=Payment.Status.PAID)
+    again.join(30)
+    assert held
+    assert not isinstance(outcome[0], Exception), outcome[0]
+    assert outcome[0].status == "paid"
+    assert not Sale.objects.exists() and not OutboxEvent.objects.filter(name="redsys.payment.paid").exists()
 
 
 def test_the_same_notice_of_a_check_charged_meanwhile_twice_at_once_gives_back_once():
