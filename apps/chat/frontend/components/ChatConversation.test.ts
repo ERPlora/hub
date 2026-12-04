@@ -6,8 +6,15 @@ import type { SupportChatMessage } from '@erplora/ui/components';
 import { type ApiClient, ApiError } from '@erplora/ui/sdk';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { pressEnter } from '../../../../base/frontend/__tests__/settings-form';
-import { click, ionValue, mountChat, settle, VISITOR } from '../__tests__/mount-chat';
+import {
+  fakeDoor as door,
+  memoryStorage,
+  mountChat,
+  settle,
+  startAsCarmen as startAs,
+  VISITOR,
+  writeMessage as write,
+} from '../__tests__/mount-chat';
 import ChatConversation from './ChatConversation.vue';
 
 const KEY = 'k'.repeat(43);
@@ -20,34 +27,6 @@ function message(id: string, fields: Partial<SupportChatMessage> = {}): SupportC
   return { id, author: 'customer', author_name: 'Carmen', text: id, created_at: new Date().toISOString(), attachments: [], ...fields };
 }
 
-type Answer = unknown | Error;
-
-function door(answers: Record<string, Answer>) {
-  const calls: { op: string; input: Record<string, unknown> }[] = [];
-  const call = vi.fn(async (op: string, input: Record<string, unknown>) => {
-    calls.push({ op, input });
-    const answer = answers[op];
-    if (answer instanceof Error) throw answer;
-    return answer;
-  });
-  return { api: { call } as unknown as ApiClient, calls };
-}
-
-/** The browser's storage, which the test environment does not give. */
-function memoryStorage(): Storage {
-  const items = new Map<string, string>();
-  return {
-    get length() {
-      return items.size;
-    },
-    clear: () => items.clear(),
-    getItem: (key) => items.get(key) ?? null,
-    key: (index) => [...items.keys()][index] ?? null,
-    removeItem: (key) => void items.delete(key),
-    setItem: (key, value) => void items.set(key, String(value)),
-  };
-}
-
 async function open(api: ApiClient) {
   const m = await mountChat(ChatConversation, {
     props: { api, slug: 'salon-aurora', businessName: 'Salón Aurora', privacyPolicyUrl: 'https://erplora.com/legal/privacy/' },
@@ -56,20 +35,6 @@ async function open(api: ApiClient) {
   await settle();
   const texts = () => m.wrapper.findAll('[data-testid="support-chat-message"]').map((el) => el.text());
   return { ...m, texts };
-}
-
-async function write(s: Awaited<ReturnType<typeof open>>, text: string): Promise<void> {
-  s.inDoc('support-chat-input')?.dispatchEvent(new CustomEvent('ionInput', { detail: { value: text } }));
-  await settle();
-  await click(s.inDoc('support-chat-send'));
-  await settle();
-}
-
-async function startAs(s: Awaited<ReturnType<typeof open>>): Promise<void> {
-  await ionValue(s.inDoc('chat-start-name'), 'Carmen', 'ionInput');
-  await ionValue(s.inDoc('chat-start-email'), 'carmen@example.com', 'ionInput');
-  await pressEnter(s.inDoc('chat-start'));
-  await settle();
 }
 
 beforeEach(() => {
