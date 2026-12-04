@@ -10,6 +10,7 @@ while Redsys is on. Where Redsys sends the customer back is the table's page, wh
 import base64
 import json
 import uuid
+from functools import partial
 
 import pytest
 from django.conf import settings
@@ -219,7 +220,7 @@ def test_a_regenerated_unknown_or_deleted_table_s_code_starts_nothing(table, dis
     gone = regenerate(deleted)
     run("table.table.delete", {"id": str(deleted.id)})
     for refused_code in (old, "x" * 22, gone):
-        for ask in (lambda: check(refused_code), lambda: pay(refused_code, check_id)):
+        for ask in (partial(check, refused_code), partial(pay, refused_code, check_id)):
             with pytest.raises(NotFound) as refused:
                 ask()
             assert refused.value.code == "online_order.qr_not_active"
