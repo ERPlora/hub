@@ -427,11 +427,13 @@ Además, cada bloque necesita el permiso de ver los datos que usa (por ejemplo, 
   contexto de quien pide, de 100 en 100 y en orden de creación, hasta el conjunto filtrado entero; el primer `total`
   por encima de 50.000 filas (`MAX_ROWS`) para sin leer más. Las columnas que esa persona no ve no salen
   (`base.exports.visible_columns`); los importes van en unidades de su moneda (no en céntimos) y las fechas y horas en
-  el reloj del negocio, sin zona. Más de 5 MB por fuente (`MAX_SOURCE_BYTES`) o de 6 MB en la llamada
+  el reloj del negocio, sin desfase (con desfases de verano e invierno mezclados, pandas deja la columna como texto y
+  el bloque no agrupa por día ni por hora). Más de 5 MB por fuente (`MAX_SOURCE_BYTES`) o de 6 MB en la llamada
   (`MAX_PAYLOAD_BYTES`) da `source_too_large` sin calcular. Hasta 4 fuentes por bloque. El periodo del informe pisa los
   filtros de fecha de cada fuente que tiene (`date_filters`).
 - La función (`apps/reports/runner.py`): `lambda.invoke` síncrono de `boto3` con `TenantId` = el id del negocio, a la
-  función de `REPORTS_RUNNER_FUNCTION` (vacía: no hay función y el bloque queda en `runner_unavailable`). No hay modo de
+  función de `REPORTS_RUNNER_FUNCTION` (vacía: no hay función y el bloque queda en `runner_unavailable`), con los
+  reintentos estándar de botocore para lo pasajero (una función que despierta tras mucho tiempo sin uso). No hay modo de
   cálculo dentro del Hub ni `exec` en ningún sitio. Contrato del evento: `{code, sources: {<fuente>: {format: "csv",
   content}}, params, timeout_seconds: 30}`; de la respuesta, `ok`, `outputs`, `stdout`, `duration_ms` y `error`
   (`code_error`, `timeout`, `output_too_large`, `bad_request`). Las salidas: `text`, `figure`, `table`, `chart` (`line`,
@@ -450,7 +452,9 @@ Además, cada bloque necesita el permiso de ver los datos que usa (por ejemplo, 
   resultado resumido o el error con su traza, para que corrija dentro del mismo turno. Así ni la escritura pide tarjeta
   ni el turno retiene el negocio mientras se calcula.
 - En el catálogo del asistente de siempre solo está `reports.report.list`, con sus `asks` (Informes está en
-  `LIVE_ASSISTANT_ASKS_REQUIRED`). Lo demás es `INTERNAL`: lo llaman el cuaderno y la página Informes. Renombrar,
+  `LIVE_ASSISTANT_ASKS_REQUIRED`). Lo demás lo llaman el cuaderno y la página Informes: dice «Not an assistant tool»
+  con `risk: high`, así que no es herramienta ni lo ofrece Automatizaciones (que ofrece todo lo que no pide una persona
+  delante; `reports.block.record` guarda resultados y nunca debe correrlo una automatización). Renombrar,
   duplicar y eliminar no son herramientas: cuatro herramientas con «report» en el nombre sacaban de las diez primeras
   las de otras apps que también lo llevan (el informe de una importación, el de comisiones o el de propinas), y desde
   la tarjeta del informe ya se hacen.
