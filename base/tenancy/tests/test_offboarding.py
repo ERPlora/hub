@@ -266,7 +266,8 @@ def test_a_business_with_fiscal_documents_stays_cancelled_with_its_database_and_
 #: is the document; a price in ``service``, ``pricing`` or ``combo`` is a list price, no money that moved;
 #: ``inventory.StockMovement`` counts goods, not what was paid for them; a table's code in ``online_order`` opens a
 #: page; a ``tip.Tip`` is no sale and carries no fiscal record (the cash it brings into the drawer is Cash register's
-#: movement, which is kept).
+#: movement, which is kept); a payment of ``redsys`` is Sales' sale once charged, kept there with its order number and
+#: its authorization.
 NO_FISCAL_DOCUMENTS = {
     "appointment",
     "attendance",
@@ -280,6 +281,7 @@ NO_FISCAL_DOCUMENTS = {
     "online_order",
     "pricing",
     "printing",
+    "redsys",
     "reservation",
     "schedule",
     "service",
