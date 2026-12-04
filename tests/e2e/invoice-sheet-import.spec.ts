@@ -1,17 +1,21 @@
-// Bringing a quote the business already has in a PDF onto the open sheet with the assistant (INVOICE-F41), in Chrome,
-// through the stack's SaaS, its gateway and its e2e provider (README «El asistente»): the PDF attached in the panel
-// reaches the model as its text, and the page's call proposes its customer. The sheet looks them up in Customers and
-// proposes the only card with their tax ID, with its address and the person it is for; accepted, the sheet names them,
-// and nothing is saved until «Save». A customer no card is comes with the document's name alone. At three sizes.
+// Bringing a quote the business already has in a PDF, a Word document or a spreadsheet onto the open sheet with the
+// assistant (INVOICE-F41), in Chrome, through the stack's SaaS, its gateway and its e2e provider (README «El asistente»):
+// the file attached in the panel reaches the model as its text, and the page's call proposes the document whole. The
+// sheet looks its customer up in Customers and proposes the only card with their tax ID, with its address and the person
+// it is for; its items wait by section with their notes, its texts above the table, under the totals and as an annex,
+// none of it in the totals until accepted, and nothing is saved until «Save». What still waits changes by talking. A
+// customer no card is comes with the document's name alone. At three sizes.
 // flow: INVOICE-F41, INVOICE-F40
 import { writeFileSync } from 'node:fs';
 
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
+import { type AttachedFile, docxOf, SHEET_TYPE, WORD_TYPE, xlsxOf } from './assistant-fixtures';
 import { ask, lastAnswer, panel } from './assistant-panel';
-import { A, api, capture, psql, saveSessionForTheSweep } from './helpers';
+import { A, api, capture, psql, saveSessionForTheSweep, untilStill } from './helpers';
 import { closePanel, openNewQuote, quoteSheet as sheet, SIZES, TOOL } from './invoice-sheet-proposals';
 import { chats, panelSpec } from './provider-helpers';
+import { cutFigures } from './sheet-figures';
 import { openAssistant } from './topbar';
 
 const TAG = 'E2E Import';
@@ -55,7 +59,7 @@ test.beforeEach(forgetCards);
 test.afterAll(forgetCards);
 
 /** What the page's call answered the model in the last turn, as the model heard it. */
-function heard(): { proposed: { customer?: Record<string, unknown> }[] } {
+function heard(): { proposed: { customer?: Record<string, unknown>; rows?: unknown[]; block?: unknown }[]; changed?: unknown[]; sheet: { total_once_accepted: string } } {
   const [last] = chats(provider()).slice(-1);
   const messages = (last.body as { messages: { role: string; content: string }[] }).messages;
   return JSON.parse(messages.filter((message) => message.role === 'tool').at(-1)?.content ?? '{}');
@@ -111,3 +115,122 @@ test('a customer no card of Customers is comes with the document’s name alone'
   await expect(sheet(page).locator('[data-testid=sheet-customer-details]')).toHaveCount(0);
   await saveSessionForTheSweep(page.context());
 });
+
+/** A whole quote as another program writes it, made up: its customer, two sections, a note, and texts around them. */
+const DOCUMENT = {
+  head: ['Cliente: E2E Import Bodas Mar SL', 'NIF: B-99887766', 'A la atencion de: Marta', 'Objeto: pagina web de la tienda'],
+  items: [
+    ['Desarrollo', '', ''],
+    ['Hora de desarrollo', '10', '40,00'],
+    ['Se factura por horas', '', ''],
+    ['Alojamiento', '', ''],
+    ['Servidor (meses)', '12', '15,00'],
+  ],
+  foot: ['Condiciones: validez de 30 dias, la mitad al aceptar', 'Nota final: gracias por su confianza', 'Anexo. Plano tecnico: inicio, tienda y contacto'],
+};
+const lines = (number: string) => [`PRESUPUESTO ${number}`, ...DOCUMENT.head, ...DOCUMENT.items.map((item) => item.filter(Boolean).join(' x ')), ...DOCUMENT.foot];
+
+/** The quote in each format, each with the number that says the model read that file. */
+const FORMATS: { format: string; number: string; file: AttachedFile; ask: string; size: { width: number; height: number } }[] = [
+  { format: 'PDF', number: '2026-021', file: { name: 'presupuesto-2026-021.pdf', mimeType: 'application/pdf', buffer: quotePdf(lines('2026-021')) }, ask: 'rellena la hoja con este PDF', size: SIZES[0] },
+  { format: 'Word', number: '2026-022', file: { name: 'presupuesto-2026-022.docx', mimeType: WORD_TYPE, buffer: Buffer.from(docxOf(lines('2026-022'))) }, ask: 'rellena la hoja con este presupuesto', size: SIZES[1] },
+  {
+    format: 'Excel',
+    number: '2026-023',
+    file: { name: 'presupuesto-2026-023.xlsx', mimeType: SHEET_TYPE, buffer: Buffer.from(xlsxOf('Presupuesto', [['PRESUPUESTO 2026-023'], ...DOCUMENT.head.map((line) => [line]), ['Concepto', 'Cantidad', 'Precio'], ...DOCUMENT.items, ...DOCUMENT.foot.map((line) => [line])])) },
+    ask: 'pásame este presupuesto a la app',
+    size: SIZES[2],
+  },
+];
+
+/** What the model reads in the document and proposes in one call, as the tool's description asks. */
+const FROM_THE_DOCUMENT = {
+  customer: { name: `${TAG} Bodas Mar SL`, tax_id: 'B-99887766', attention: 'Marta' },
+  rows: [
+    { kind: 'section', description: 'Desarrollo' },
+    { description: 'Hora de desarrollo', quantity: 10, price: 40 },
+    { kind: 'note', description: 'Se factura por horas' },
+    { kind: 'section', description: 'Alojamiento' },
+    { description: 'Servidor (meses)', quantity: 12, price: 15 },
+  ],
+  blocks: [
+    { title: 'Objeto', body: 'Página web de la tienda', place: 'before' },
+    { title: 'Condiciones', body: 'Validez de 30 días, la mitad al aceptar' },
+    { title: 'Nota final', body: 'Gracias por su confianza' },
+    { kind: 'annex', title: 'Plano técnico', body: 'Inicio, tienda y contacto' },
+  ],
+};
+
+const total = (page: Page): Locator => sheet(page).locator('[data-testid=sheet-totals-total]');
+const proposals = (page: Page): Locator => sheet(page).locator('.sheet-proposal');
+const proposedRows = (page: Page): Locator => sheet(page).locator('[data-testid=sheet-proposal-1]');
+
+/** The document attached with the person's words, then the model's call in the next message (the e2e's provider plays a
+ *  call only from a message of its own). */
+async function importDocument(page: Page, file: AttachedFile, words: string): Promise<void> {
+  await openAssistant(page);
+  await panel(page).locator('[data-testid="assistant-attach-input"]').setInputFiles(file);
+  await expect(panel(page).locator('[data-testid="assistant-file"]')).toHaveText([file.name]);
+  await ask(page, words);
+  await ask(page, `E2E-ASK ${TOOL} ${JSON.stringify(FROM_THE_DOCUMENT)}`);
+  await expect(lastAnswer(page)).toHaveText(/^(Done\.|Hecho\.)$/);
+}
+
+async function acceptAll(page: Page): Promise<void> {
+  const accept = sheet(page).getByRole('button', { name: /^Accept: / });
+  while ((await accept.count()) > 0) await accept.first().click();
+  await expect(proposals(page)).toHaveCount(0);
+}
+
+for (const { format, number, file, ask: words, size } of FORMATS) {
+  test(`a quote in ${format} attached on the open quote waits on the sheet whole, by sections, until accepted, at ${size.width}`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await openNewQuote(page);
+    expect((await api(page.context(), A, 'POST', '/customer/customers', CARD)).status).toBe(201);
+    const saves: string[] = [];
+    page.on('request', (request) => request.method() !== 'GET' && request.url().includes('/api/invoice/') && saves.push(request.url()));
+
+    await importDocument(page, file, words);
+    expect(JSON.stringify(chats(provider()).map((seen) => seen.body))).toContain(`PRESUPUESTO ${number}`);
+    expect(heard().proposed.map((said) => Object.keys(said).filter((key) => key !== 'where')[0])).toEqual(['rows', 'block', 'block', 'block', 'block', 'customer']);
+    expect(heard().sheet.total_once_accepted).toMatch(/701[.,]80/);
+
+    await closePanel(page);
+    await expect(proposedRows(page).locator('.sheet-row')).toHaveText([/Desarrollo/, /Hora de desarrollo/, /Se factura por horas/, /Alojamiento/, /Servidor \(meses\)/]);
+    for (const title of ['Objeto', 'Condiciones', 'Nota final', 'Plano técnico']) await expect(proposals(page).filter({ hasText: title })).toHaveCount(1);
+    await expect(sheet(page).locator('[data-testid=sheet-customer] .sheet-proposal')).toContainText(CARD.tax_id);
+    await expect(total(page)).not.toContainText(/701[.,]80/);
+    expect(await cutFigures(sheet(page))).toEqual([]);
+    await proposedRows(page).scrollIntoViewIfNeeded();
+    await untilStill(page, 'the imported quote');
+    writeFileSync(test.info().outputPath(`imported-${format}-${size.width}x${size.height}.png`), await capture(page, `INVOICE-F41-imported-${format}-${size.width}x${size.height}`));
+
+    await acceptAll(page);
+    await expect(total(page)).toContainText(/701[.,]80/);
+    await expect(sheet(page).locator('[data-testid=sheet-customer-name]')).toHaveValue(CARD.company_name);
+    expect(await cutFigures(sheet(page))).toEqual([]);
+    expect(saves).toEqual([]);
+  });
+}
+
+test('what still waits after an import changes by talking: the closing note goes and the hourly price rises', async ({ page }) => {
+  await openNewQuote(page);
+  await importDocument(page, FORMATS[0].file, FORMATS[0].ask);
+  await ask(page, 'quita la nota del final y sube el precio por hora a 45 €');
+  await ask(page, `E2E-ASK ${TOOL} ${JSON.stringify({ change: [{ block: 'Nota final', remove: true }, { row: 'Hora de desarrollo', price: 45 }] })}`);
+  await expect(lastAnswer(page)).toHaveText(/^(Done\.|Hecho\.)$/);
+  expect(heard().changed).toEqual([
+    { changed: 'row «Hora de desarrollo»', row: expect.objectContaining({ description: 'Hora de desarrollo', amount: expect.stringMatching(/450[.,]00/) }) },
+    { changed: 'block «Nota final»', removed: true },
+  ]);
+  expect(heard().sheet.total_once_accepted).toMatch(/762[.,]30/);
+
+  await closePanel(page);
+  await expect(proposals(page).filter({ hasText: 'Nota final' })).toHaveCount(0);
+  await expect(proposedRows(page).locator('.sheet-row').nth(1).locator('.sheet-row__price')).toHaveText(/45[.,]00/);
+  await expect(proposedRows(page).locator('.sheet-row').nth(1).locator('.sheet-row__amount')).toHaveText(/450[.,]00/);
+  await acceptAll(page);
+  await expect(total(page)).toContainText(/762[.,]30/);
+  await expect(sheet(page)).not.toContainText('Gracias por su confianza');
+});
+
