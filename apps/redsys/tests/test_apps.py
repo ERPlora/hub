@@ -30,11 +30,16 @@ def test_redsys_is_a_sales_module_that_requires_sales_and_comes_in_no_template()
     assert str(config.description)
 
 
-def test_it_is_out_of_the_store_without_screens_nor_notices_while_it_is_being_built():
+def test_it_is_out_of_the_store_without_notices_while_it_is_being_built():
     config = redsys()
     assert config.listed is False
-    assert config.navigation == [] and config.bell == []
+    assert config.bell == []
     assert not hasattr(config, "public_notifications") and not hasattr(config, "public_pages")
+
+
+def test_its_menu_has_the_settings_tab_only_for_whoever_changes_them():
+    entries = [(nav.id, str(nav.label), nav.icon, nav.path, nav.permission) for nav in redsys().navigation]
+    assert entries == [("settings", "Settings", "ion:settings-outline", "/redsys/settings", SETTINGS)]
 
 
 def test_its_permissions_and_what_each_role_gets():
