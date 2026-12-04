@@ -17,7 +17,7 @@ from apps.website.models import Site
 from apps.website.queries.public import CATALOG_TTL, PAGE_TTL, page_cache_key
 from apps.website.render import local_day
 from apps.website.tests.conftest import HOST, HUB_DB, A, B, ctx_for, full_content
-from apps.website.tests.test_public_home import A_HOST, B_HOST, publish, run
+from apps.website.tests.test_public_home import A_HOST, B_HOST, chat_buttons, open_chat, publish, run
 from base import custom_domains
 from base.models import Hub
 from base.tenancy.connections import hub_alias
@@ -190,6 +190,15 @@ def test_on_its_own_address_log_in_is_where_it_was(client, connected):
     publish()
     page = visit(client, host=SLUG_HOST).content.decode()
     assert 'href="/auth/login"' in page and f"https://{HOST}" not in page
+
+
+
+def test_the_chat_s_button_leaves_the_domain_for_the_chat_page_on_the_business_s_own_address(client, connected):
+    # The chat page is no page of the domain: only the website and its images are there.
+    open_chat()
+    publish()
+    assert chat_buttons(visit(client).content.decode()) == [f"https://{HOST}/p/{A.key}/chat"]
+    assert chat_buttons(visit(client, host=SLUG_HOST).content.decode()) == [f"/p/{A.key}/chat"]
 
 
 # What it asks of the Hub
