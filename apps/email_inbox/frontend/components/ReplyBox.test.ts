@@ -27,7 +27,7 @@ describe('ReplyBox', () => {
     configureAssistant({ canUse: () => true } as unknown as Parameters<typeof configureAssistant>[0]);
     const m = await mountBox();
     const assist = m.find('email-inbox-reply-assist');
-    expect(assist.text()).toBe('Draft with the assistant');
+    expect([assist.attributes('aria-label'), assist.attributes('title'), assist.text()]).toEqual(['Draft with the assistant', 'Draft with the assistant', '']);
     await click(assist.element);
     expect(m.wrapper.emitted('assist')).toHaveLength(1);
     configureAssistant(undefined);

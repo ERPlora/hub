@@ -3,6 +3,7 @@
 // security and its user. A refused field says why under it.
 import { IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 
+import FieldGroup from '../../../../base/frontend/components/FieldGroup.vue';
 import { useT } from '../composables/useT';
 import type { AccountServers } from '../operations/accounts';
 
@@ -24,7 +25,7 @@ function set(field: keyof AccountServers, value: unknown): void {
 
 <template>
   <div class="ei-servers">
-    <fieldset
+    <FieldGroup
       v-for="{ side, label } in SIDES"
       :key="side"
       class="ei-servers__side"
@@ -86,7 +87,7 @@ function set(field: keyof AccountServers, value: unknown): void {
         :class="{ 'ion-invalid ion-touched': errors[`${side}_username`] }"
         @ion-input="set(`${side}_username`, $event.detail.value)"
       />
-    </fieldset>
+    </FieldGroup>
   </div>
 </template>
 
@@ -100,9 +101,6 @@ function set(field: keyof AccountServers, value: unknown): void {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 6.5rem;
   gap: 14px 12px;
-  margin: 0;
-  padding: 0;
-  border: 0;
 }
 @media (max-width: 640px) {
   .ei-servers__side {

@@ -3,7 +3,6 @@
 // of what the Hub sent, with «Retry» when the server refused it; where it came from when that is not the mailbox's
 // usual way. An older email folds to one line until it is opened.
 import { formatDateTime, StatusPill, UserAvatar } from '@erplora/ui/components';
-import { HubIcon } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
@@ -73,10 +72,6 @@ const showAddress = computed(() => !!props.message.from_address && props.message
       />
       <strong class="ei-message__who">{{ message.from_name }}</strong>
       <span class="ei-message__preview">{{ message.text }}</span>
-      <HubIcon
-        v-if="message.attachments.length"
-        name="ion:attach-outline"
-      />
       <small class="ei-message__when">{{ when }}</small>
     </button>
     <template v-else>

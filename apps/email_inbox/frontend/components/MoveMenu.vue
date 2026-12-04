@@ -29,10 +29,6 @@ function choose(always: boolean): void {
     :disabled="busy"
     @click="opened = $event"
   >
-    <HubIcon
-      slot="start"
-      :name="target === 'other' ? 'ion:archive-outline' : 'ion:star-outline'"
-    />
     {{ $t(label) }}
   </ion-button>
   <ion-popover

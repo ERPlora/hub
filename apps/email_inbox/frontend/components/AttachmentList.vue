@@ -39,26 +39,28 @@ async function open(file: MessageFileOut): Promise<void> {
       <li
         v-for="file in files"
         :key="file.id"
+        class="ei-files__file"
       >
+        <ion-spinner
+          v-if="opening === file.id"
+          name="crescent"
+          class="ei-files__icon"
+        />
+        <HubIcon
+          v-else
+          class="ei-files__icon"
+          name="ion:document-outline"
+        />
+        <!-- The file's own name opens it: it is the datum, as a link to a file is. -->
         <button
           type="button"
-          class="ei-files__file"
+          class="ei-files__open"
           :data-testid="`email-inbox-file-${file.id}`"
           :aria-label="t('email_inbox.thread.openAttachment', { name: file.name })"
           :title="t('email_inbox.thread.openAttachment', { name: file.name })"
           :aria-busy="opening === file.id ? 'true' : undefined"
           @click="open(file)"
         >
-          <ion-spinner
-            v-if="opening === file.id"
-            name="crescent"
-            class="ei-files__icon"
-          />
-          <HubIcon
-            v-else
-            class="ei-files__icon"
-            name="ion:document-outline"
-          />
           <span class="ei-files__name">{{ file.name }}</span>
           <small class="ei-files__size">{{ formatSize(file.size, locale) }}</small>
         </button>
@@ -96,17 +98,26 @@ async function open(file: MessageFileOut): Promise<void> {
   align-items: center;
   gap: 8px;
   max-width: 100%;
-  min-height: var(--ep-touch-min);
-  padding: 6px 12px;
+  padding-inline-start: 12px;
   border: 1px solid var(--ep-border);
   border-radius: var(--ep-radius-md);
   background: var(--ion-card-background);
-  color: var(--ion-text-color);
-  font: inherit;
-  cursor: pointer;
 }
 .ei-files__file:hover {
   background: var(--ep-surface-muted);
+}
+.ei-files__open {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: var(--ep-touch-min);
+  padding: 6px 12px 6px 0;
+  border: 0;
+  background: transparent;
+  color: var(--ion-text-color);
+  font: inherit;
+  cursor: pointer;
 }
 .ei-files__icon {
   flex: none;

@@ -109,7 +109,7 @@ describe('ConversationWindow', () => {
     await flush();
     expect(m.wrapper.emitted('close')).toHaveLength(1);
     expect(useAssistant().state.draft).toBe(
-      'Draft a reply to Carmen Ruiz in the email conversation «Cambiar mi cita del viernes» of citas@salon.example.',
+      'Draft a reply to Carmen Ruiz in the email conversation “Cambiar mi cita del viernes” of citas@salon.example.',
     );
     expect(useAssistant().state.open).toBe(true);
   });

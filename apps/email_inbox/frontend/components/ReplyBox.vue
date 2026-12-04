@@ -124,13 +124,14 @@ function onKeydown(event: KeyboardEvent): void {
         fill="clear"
         class="ei-reply__assist"
         data-testid="email-inbox-reply-assist"
+        :aria-label="t('email_inbox.composer.assist')"
+        :title="t('email_inbox.composer.assist')"
         @click="emit('assist')"
       >
         <HubIcon
-          slot="start"
+          slot="icon-only"
           name="ion:sparkles-outline"
         />
-        {{ t('email_inbox.composer.assist') }}
       </ion-button>
       <span class="ei-reply__spacer" />
       <ion-button

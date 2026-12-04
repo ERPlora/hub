@@ -133,7 +133,7 @@
       "removeFile": "Remove {name}",
       "sendError": "The email could not be sent",
       "assist": "Draft with the assistant",
-      "assistQuestion": "Draft a reply to {contact} in the email conversation «{subject}» of {account}."
+      "assistQuestion": "Draft a reply to {contact} in the email conversation “{subject}” of {account}."
     },
     "compose": {
       "title": "New email",
