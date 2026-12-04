@@ -1,7 +1,8 @@
 // «Reply» in a conversation (EMAIL_INBOX-F12): from the account with the person's name, «To» already given, «Cc» if
 // wanted, the text, «Attach» and «Send» (or Ctrl+Enter); the email is saved with a key of its own and leaves after it;
 // a refusal keeps what was written with its reason, and sending again goes with the same key, never twice.
-import { describe, expect, it } from 'vitest';
+import { configureAssistant } from '@erplora/ui/components';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { click, conversation, flush, ionValue, mountInbox, words } from '../__tests__/mount-inbox';
 import ReplyBox from './ReplyBox.vue';
@@ -19,7 +20,21 @@ async function mountBox(answer: [number, unknown] = [201, SENT], over: Parameter
   return { ...m, text, type, sendCalls };
 }
 
+afterEach(() => configureAssistant(undefined));
+
 describe('ReplyBox', () => {
+  it('offers to draft the reply with the assistant where the assistant may be used', async () => {
+    configureAssistant({ canUse: () => true } as unknown as Parameters<typeof configureAssistant>[0]);
+    const m = await mountBox();
+    const assist = m.find('email-inbox-reply-assist');
+    expect(assist.text()).toBe('Draft with the assistant');
+    await click(assist.element);
+    expect(m.wrapper.emitted('assist')).toHaveLength(1);
+    configureAssistant(undefined);
+    const none = await mountBox();
+    expect(none.find('email-inbox-reply-assist').exists()).toBe(false);
+  });
+
   it('says it goes from the account with the person’s name, to the address the email asks for', async () => {
     const { find } = await mountBox();
     expect(words(find('email-inbox-reply-from').element)).toBe('From: Lucía · citas@salon.example');

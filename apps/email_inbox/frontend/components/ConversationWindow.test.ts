@@ -2,14 +2,20 @@
 // the title, the contact and the account, its facts, the thread from the oldest email to the most recent, and the box
 // to reply for whoever may answer; «Loading…», «The conversation could not be loaded» or «You have no access to this
 // email account.»; a change refused says why; Back asks before throwing away a reply being written.
-import { FormModal } from '@erplora/ui/components';
-import { describe, expect, it } from 'vitest';
+import { configureAssistant, createAssistant, FormModal, installAssistant, useAssistant } from '@erplora/ui/components';
+import { afterEach, describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
 import { conversation, errorFrame, flush, ionValue, message, mountInbox, READER, words, prop } from '../__tests__/mount-inbox';
 import ConversationHead from './ConversationHead.vue';
 import ConversationWindow from './ConversationWindow.vue';
 import CustomerLink from './CustomerLink.vue';
+import ReplyBox from './ReplyBox.vue';
+
+afterEach(() => {
+  installAssistant(undefined);
+  configureAssistant(undefined);
+});
 
 async function mountWindow(options: { session?: typeof READER; answer?: [number, unknown] } = {}) {
   const m = await mountInbox(ConversationWindow, {
@@ -92,6 +98,20 @@ describe('ConversationWindow', () => {
     expect(document.body.textContent).toContain('Discard changes?');
     expect(answered).toBe(false);
     void asked;
+  });
+
+  it('closes and hands the reply to the assistant, with the conversation named', async () => {
+    configureAssistant({ canUse: () => true } as unknown as Parameters<typeof configureAssistant>[0]);
+    installAssistant(createAssistant({ post: async () => new Response() } as unknown as Parameters<typeof createAssistant>[0]));
+    const m = await mountWindow();
+    await m.result('email_inbox.conversation.detail', conversation());
+    m.wrapper.findComponent(ReplyBox).vm.$emit('assist');
+    await flush();
+    expect(m.wrapper.emitted('close')).toHaveLength(1);
+    expect(useAssistant().state.draft).toBe(
+      'Draft a reply to Carmen Ruiz in the email conversation «Cambiar mi cita del viernes» of citas@salon.example.',
+    );
+    expect(useAssistant().state.open).toBe(true);
   });
 
   it('asks to close when the window closes', async () => {

@@ -1,8 +1,8 @@
 // «Write an email» (EMAIL_INBOX-F13): «From» (the person's accounts; with one, already set), «To», «Cc», «Subject», the
 // text and the files; «Send» (the paper plane alone) and «Cancel». It is sent with a key of its own, the window closes
 // and the new conversation opens; a refusal is said under its field, or above; Back asks before throwing it away.
-import { FormModal } from '@erplora/ui/components';
-import { describe, expect, it } from 'vitest';
+import { configureAssistant, createAssistant, FormModal, installAssistant, useAssistant } from '@erplora/ui/components';
+import { afterEach, describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
 import { account, click, flush, ionValue, mountInbox } from '../__tests__/mount-inbox';
@@ -21,7 +21,25 @@ async function mountCompose(props: Record<string, unknown> = {}, answer: [number
   return { ...m, modal, fill };
 }
 
+afterEach(() => {
+  installAssistant(undefined);
+  configureAssistant(undefined);
+});
+
 describe('ComposeModal', () => {
+  it('gives way to the assistant to draft it, from the account chosen', async () => {
+    configureAssistant({ canUse: () => true } as unknown as Parameters<typeof configureAssistant>[0]);
+    installAssistant(createAssistant({ post: async () => new Response() } as unknown as Parameters<typeof createAssistant>[0]));
+    const m = await mountCompose({ accountId: 'a2' });
+    const assist = m.find('email-inbox-compose-assist');
+    expect(assist.text()).toBe('Draft with the assistant');
+    await click(assist.element);
+    await flush();
+    expect(m.wrapper.emitted('update:open')).toEqual([[false]]);
+    expect(useAssistant().state.draft).toBe('Draft a new email from pedidos@salon.example.');
+    expect(useAssistant().state.open).toBe(true);
+  });
+
   it('offers the person’s accounts in «From», and the chosen one already set', async () => {
     const m = await mountCompose({ accountId: 'a2' });
     expect(m.modal().props()).toMatchObject({ title: 'New email', phoneLayout: 'fullscreen' });

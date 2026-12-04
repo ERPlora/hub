@@ -131,7 +131,9 @@
       "attach": "Adjuntar",
       "send": "Enviar",
       "removeFile": "Quitar {name}",
-      "sendError": "No se pudo enviar el correo"
+      "sendError": "No se pudo enviar el correo",
+      "assist": "Redactar con el asistente",
+      "assistQuestion": "Redacta una respuesta a {contact} en la conversación de correo «{subject}» de {account}."
     },
     "compose": {
       "title": "Correo nuevo",
@@ -139,7 +141,8 @@
       "to": "Para",
       "cc": "Cc",
       "subject": "Asunto",
-      "text": "Texto"
+      "text": "Texto",
+      "assistQuestion": "Redacta un correo nuevo desde {account}."
     },
     "connect": {
       "title": "Conectar una cuenta",

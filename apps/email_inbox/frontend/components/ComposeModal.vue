@@ -9,6 +9,7 @@ import { IonButton, IonInput, IonSelect, IonSelectOption, IonTextarea } from '@i
 import { ref, watch } from 'vue';
 
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
+import { useAssistantDraft } from '../composables/useAssistantDraft';
 import { useAttachments } from '../composables/useAttachments';
 import { useT } from '../composables/useT';
 import { addressList, fieldError } from '../lib/addresses';
@@ -39,6 +40,15 @@ function reset(): void {
 
 watch(open, (now) => now && reset(), { immediate: true });
 const canDismiss = useUnsavedFormOnOpen(TESTID, () => ({ ...form.value, files: files.files.value.length }), open);
+const assistant = useAssistantDraft();
+
+/** The window gives way to the assistant (asking first about what was typed), from the account chosen. */
+async function assist(): Promise<void> {
+  if (!(await canDismiss())) return;
+  const from = props.accounts.find((row) => row.id === form.value.from)?.address ?? props.accounts[0]?.address ?? '';
+  open.value = false;
+  assistant.draft(t('email_inbox.compose.assistQuestion', { account: from }));
+}
 
 async function submit(): Promise<void> {
   failure.value = null;
@@ -153,6 +163,19 @@ async function submit(): Promise<void> {
           :disabled="send.pending.value"
           @pick="files.add"
         />
+        <ion-button
+          v-if="assistant.allowed.value"
+          fill="clear"
+          :data-testid="`${TESTID}-assist`"
+          :disabled="send.pending.value"
+          @click="assist"
+        >
+          <HubIcon
+            slot="start"
+            name="ion:sparkles-outline"
+          />
+          {{ t('email_inbox.composer.assist') }}
+        </ion-button>
         <span class="ei-compose__spacer" />
         <ion-button
           fill="clear"

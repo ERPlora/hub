@@ -7,6 +7,7 @@ import { useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 
 import { useUnsavedChanges } from '../../../../base/frontend/lib/unsaved-changes';
+import { useAssistantDraft } from '../composables/useAssistantDraft';
 import { useConversation } from '../composables/useConversation';
 import { useT } from '../composables/useT';
 import ConversationFacts from './ConversationFacts.vue';
@@ -33,6 +34,15 @@ const open = computed({
 });
 const holding = ref(false);
 const canDismiss = useUnsavedChanges(TESTID, holding);
+const assistant = useAssistantDraft();
+
+/** The window gives way to the assistant (asking first about a reply being written), with the conversation named. */
+async function assist(): Promise<void> {
+  const shown = conversation.value;
+  if (!shown || !(await canDismiss())) return;
+  emit('close');
+  assistant.draft(t('email_inbox.composer.assistQuestion', { contact: shown.display_name, subject: shown.subject, account: shown.account_address }));
+}
 
 const title = computed(() => conversation.value?.subject || t('email_inbox.conversation.loading'));
 const threadError = computed(() => (messages.error.value && !detailError.value ? messages.error.value.message : undefined));
@@ -110,6 +120,7 @@ const threadError = computed(() => (messages.error.value && !detailError.value ?
         v-if="conversation && !detailError && canReply"
         :conversation="conversation"
         @dirty="(now) => (holding = now)"
+        @assist="assist"
       />
     </template>
   </FormModal>

@@ -8,6 +8,7 @@ import { HubIcon, useSession } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonTextarea } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
+import { useAssistantDraft } from '../composables/useAssistantDraft';
 import { useAttachments } from '../composables/useAttachments';
 import { useT } from '../composables/useT';
 import { addressList } from '../lib/addresses';
@@ -16,12 +17,13 @@ import AttachButton from './AttachButton.vue';
 import PickedFiles from './PickedFiles.vue';
 
 const props = defineProps<{ conversation: ConversationOut }>();
-const emit = defineEmits<{ dirty: [holding: boolean] }>();
+const emit = defineEmits<{ dirty: [holding: boolean]; assist: [] }>();
 
 const t = useT();
 const session = useSession();
 const send = useCommand('email_inbox.message.send');
 const files = useAttachments();
+const assistant = useAssistantDraft();
 const text = ref('');
 const cc = ref('');
 const showCc = ref(false);
@@ -117,6 +119,19 @@ function onKeydown(event: KeyboardEvent): void {
         :disabled="send.pending.value"
         @pick="files.add"
       />
+      <ion-button
+        v-if="assistant.allowed.value"
+        fill="clear"
+        class="ei-reply__assist"
+        data-testid="email-inbox-reply-assist"
+        @click="emit('assist')"
+      >
+        <HubIcon
+          slot="start"
+          name="ion:sparkles-outline"
+        />
+        {{ t('email_inbox.composer.assist') }}
+      </ion-button>
       <span class="ei-reply__spacer" />
       <ion-button
         class="ei-reply__send"
@@ -162,6 +177,10 @@ function onKeydown(event: KeyboardEvent): void {
 }
 .ei-reply__spacer {
   flex: 1;
+}
+.ei-reply__assist {
+  min-height: var(--ep-touch-min);
+  margin: 0;
 }
 .ei-reply__send {
   min-width: var(--ep-touch-min);
