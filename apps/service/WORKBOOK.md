@@ -456,7 +456,7 @@ Entra: el catálogo.
 Sale: nada; Servicios no guarda quién lo lee.
 Si falla: cada lector decide.
 Implicados: APPOINTMENT-F01, SALE-F01, ONLINE_BOOKING-F01, ONLINE_BOOKING-F07, PRICING-F07,
-WHATSAPP_INBOX-F21
+WHATSAPP_INBOX-F21, INVOICE-F47
 
 ### SERVICE-F11 Cambiar los ajustes de Servicios
 Estado: hecho
