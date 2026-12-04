@@ -87,8 +87,10 @@ function exportExcel(): void {
         @press="exportExcel"
       />
     </template>
+    <!-- Scrollable: no period narrower than its word, so «Mes pasado» is never cut on a phone. -->
     <ion-segment
       class="revenue-report__periods"
+      scrollable
       data-testid="invoice-revenue-periods"
       :aria-label="t('invoice.revenue.report.periodLabel')"
       :value="period"
@@ -180,10 +182,8 @@ function exportExcel(): void {
 </template>
 
 <style scoped>
-/* Each period as wide as its word (Ionic's iOS segment makes them equal), so «Mes pasado» is never cut on a phone. */
 .revenue-report__periods {
   max-width: 30rem;
-  grid-auto-columns: auto;
 }
 .revenue-report__periods ion-segment-button {
   min-width: 0;
