@@ -14,6 +14,7 @@ from live.errors import AppInactive, Conflict, NotFound, OperationError
 from live.operations import INTERNAL, UnknownOperation, get, operation
 
 from apps.invoice.models import Invoice
+from apps.invoice.queries.document_look import document_look
 from apps.invoice.schemas.public import PublicCodeIn, PublicTicketOut
 from base.throttle import AttemptLimit, RateLimited, client_key
 
@@ -93,11 +94,12 @@ def fiscal_record(ctx: OperationContext, invoice_id) -> dict | None:
 def public_ticket(ctx: OperationContext, data: PublicCodeIn) -> dict:
     ticket = ticket_of_code(ctx, data.code)
     full = Invoice.objects.filter(substitutes=ticket).first()
-    invoice = record = None
+    invoice = record = look = None
     if full is not None:
         show = get("invoice.invoice.get")
         invoice = show(delegated(ctx), show.input.model_validate({"invoice_id": str(full.id)}))
         record = fiscal_record(ctx, full.id)
+        look = document_look(full)
     return {
         "ticket": {
             "number": ticket.number,
@@ -108,4 +110,5 @@ def public_ticket(ctx: OperationContext, data: PublicCodeIn) -> dict:
         },
         "invoice": invoice,
         "record": record,
+        "look": look,
     }

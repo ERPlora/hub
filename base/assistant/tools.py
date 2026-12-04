@@ -20,7 +20,7 @@ from base.operations import business_currency
 from base.only_theirs import hearing, told
 from base.permissions import refused_outright
 
-from . import cards
+from . import cards, read_pages
 from .relevance import FIND_TOOLS
 
 #: Never from the chat (the old hub's «destructive actions of the hub itself»): emptying the business; a file.
@@ -58,7 +58,8 @@ def run(ctx: OperationContext, op: Operation, arguments: str) -> shared.ToolOutc
     """``op`` run for ``ctx`` with the model's ``arguments`` (``live.assistant.run_tool``), its result told as the screens
     write it in the person's language: its hours on the business's clock, each amount by ``money_text``, in the
     currency of the record that names one, else in the business's, and each record it names by its key by the name a
-    card gives it (``record_name``). A read the person's role kept to their own says so (``only_theirs``)."""
+    card gives it (``record_name``); a page it answers, without its images (``read_pages``). A read the person's role
+    kept to their own says so (``only_theirs``)."""
     try:
         business = business_currency(ctx.scope)
     except NotFound:
@@ -69,5 +70,5 @@ def run(ctx: OperationContext, op: Operation, arguments: str) -> shared.ToolOutc
             money=lambda value, named: money_text(value, named or business, language=ctx.language),
             reference=lambda value, prop: cards.record_name(op, ctx, value, prop),
         )
-        outcome = shared.run_tool(ctx, op, arguments, words=words)
+        outcome = shared.run_tool(ctx, read_pages.in_words(op), arguments, words=words)
     return told(outcome) if heard and op.kind == "query" else outcome

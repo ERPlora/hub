@@ -23,7 +23,7 @@ from base.logo_raster import raster
 from base.media import LOGO_FOLDER
 from base.models import Hub, Membership
 from base.models.business_logo import BusinessLogo
-from base.queries.business_logo import logo_url, print_logo
+from base.queries.business_logo import logo_file, logo_url, print_logo
 from base.storage import hub_prefix, media_url
 from base.tenancy.context import use_hub
 from base.tenancy.tests.business import HOST, HUB_DB, A, B, in_business_a
@@ -190,10 +190,20 @@ def test_the_logo_is_served_to_anyone_from_the_business_s_own_address(owner, cli
         assert served["Content-Type"] == "image/png"
 
 
+def test_whoever_prints_it_finds_its_file_among_the_business_s(owner):
+    assert logo_file() == ""
+
+    upload(owner, png())
+
+    assert logo_file() == f"{LOGO_FOLDER}{name_of(png())}"
+    remove(owner)
+    assert logo_file() == ""
+
+
 def test_one_business_s_logo_is_never_another_s(owner, hub_b):
     upload(owner, png())
 
     with use_hub(hub_b):
         ctx = OperationContext(scope=B, actor="bo", permissions=frozenset({"base.view_home"}), language="en")
         on_b = operation_named("base.business.get")(ctx, operation_named("base.business.get").input())
-        assert (on_b.logo_url, on_b.logo_print_url, print_logo(), logo_url(B)) == ("", "", None, "")
+        assert (on_b.logo_url, on_b.logo_print_url, print_logo(), logo_url(B), logo_file()) == ("", "", None, "", "")

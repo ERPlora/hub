@@ -16,6 +16,7 @@ from apps.invoice.document_issuer import issuer_vat_number
 from apps.invoice.line_kinds import LineKind
 from apps.invoice.models import Issuer
 from apps.invoice.models_quote import Quote
+from apps.invoice.queries.document_look import document_look
 from apps.invoice.queries.documents import _money, _tax_label, percent, short_date
 from apps.invoice.queries.pdf import CONTENT_TYPE, file_name, pdf_of
 from apps.invoice.queries.printed_rows import printed_blocks, printed_rows
@@ -98,6 +99,7 @@ def render_quote(ctx: OperationContext, quote: Quote) -> str:
         "withholding": None,
         "note": quote.notes,
         "qr": None,
+        "look": document_look(quote),
     }
     return render_to_string("invoice/invoice.html", context)
 

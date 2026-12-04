@@ -40,7 +40,7 @@ from apps.invoice.schemas.fields import (
 )
 from apps.invoice.withholding import RATES
 from apps.tax.schemas.references import A_TAX_CATEGORY, ITS_TAX_CATEGORY
-from base.schemas.assistant import IN_OWN_WORDS
+from base.schemas.assistant import A_PAGE, IN_OWN_WORDS
 
 RATE_OR_CATEGORY = _("Enter the VAT % of the line, or its tax category.")
 
@@ -414,7 +414,7 @@ class DocumentOut(Schema):
     invoice_id: UUID
     number: str
     html: str = Field(
-        description="The A4 document, a whole HTML page in the reader's language."
+        description="The A4 document, a whole HTML page in the reader's language.", json_schema_extra=A_PAGE
     )
 
 

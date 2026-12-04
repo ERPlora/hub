@@ -194,6 +194,23 @@ describe('InvoicePaper', () => {
     expect(s.wrapper.find('[data-testid="invoice-paper"]').element.firstElementChild?.getAttribute('data-testid')).toBe('invoice-paper-qr');
   });
 
+  it('shows the logo and the colour of its template, as the server’s A4', async () => {
+    const s = await setup({ look: { color: '#aa3300', logo: 'data:image/webp;base64,AAAA' } });
+    expect(s.find('invoice-paper-logo').attributes()).toMatchObject({ src: 'data:image/webp;base64,AAAA', alt: '' });
+    expect((s.find('invoice-paper').element as HTMLElement).style.getPropertyValue('--invoice-paper-color')).toBe('#aa3300');
+  });
+
+  it('its title and its total take that colour', () => {
+    for (const rule of [/\.invoice-paper__title \{[^}]*\}/, /\.invoice-paper__grand \.invoice-paper__num \{[^}]*\}/]) {
+      expect(source.match(rule)?.[0]).toContain('color: var(--invoice-paper-color);');
+    }
+  });
+
+  it('without a logo shows none', async () => {
+    const s = await setup({ look: { color: '#0091ce', logo: '' } });
+    expect(s.find('invoice-paper-logo').exists()).toBe(false);
+  });
+
   it('without a record carries no QR', async () => {
     expect((await setup()).find('invoice-paper-qr').exists()).toBe(false);
     expect((await setup({ record: null })).find('invoice-paper-qr').exists()).toBe(false);

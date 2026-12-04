@@ -380,7 +380,7 @@ opened, with the quote's content and the details of the customer's card, it leav
 quote.
 
 ## Flows
-<!-- from WORKBOOK.md sha256:6fa3c9940745 -->
+<!-- from WORKBOOK.md sha256:c67dbcb893e7 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -421,7 +421,7 @@ quote.
 | INVOICE-F36 | Write a quote on its sheet | done |
 | INVOICE-F37 | Move a quote from draft to pending | done |
 | INVOICE-F38 | Issue a manual invoice on its sheet | done |
-| INVOICE-F39 | Save and choose the template of quotes and invoices | partial — templates are already saved, changed, chosen for new documents and deleted through the API and the assistant, and a quote or a manual invoice made there is already born from its template; their window, their picker, a new sheet bringing its blocks and its logo and colour on the sheet and on the A4 are missing |
+| INVOICE-F39 | Save and choose the template of quotes and invoices | partial — templates are already saved, changed, chosen for new documents and deleted through the API and the assistant, a quote or a manual invoice made there is already born from its template, and the A4 of all of them comes out with its logo and its colour; their window, their picker, a new sheet bringing its blocks and its logo and colour on the sheet are missing |
 | INVOICE-F40 | Ask the assistant for items and blocks for the open sheet | not done — the tools the sheet offers to the assistant and what it proposes highlighted on it are missing |
 | INVOICE-F41 | Bring a quote in PDF, Word or Excel onto the sheet with the assistant | not done — proposing the whole document on the sheet is missing |
 
@@ -562,7 +562,7 @@ lights up. Leaving the sheet with something written asks "Discard the changes?" 
 Involved: TAX-F18, CUSTOMER-F17, TAX-F11, INVOICE-F16, INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, INVOICE-F38, INVOICE-F39
 
 ### INVOICE-F04 The customer asks for the full invoice of their ticket
-<!-- from WORKBOOK.md sha256:247f2a456f13 -->
+<!-- from WORKBOOK.md sha256:8dcdc288951f -->
 Status: done
 Actor: customer, without an account
 Screen: Ask for the ticket's invoice (the business's public page, `/p/<business>/invoice/<code>`)
@@ -576,7 +576,7 @@ Steps:
    and their address, and tap "Request full invoice".
 4. Invoicing issues the full invoice that replaces the ticket, as when it is asked for at the counter, and the
    customer sees it on screen with "Your invoice is ready."; with "Print / PDF" they print it or save it as a PDF
-   in A4.
+   in A4, with the logo and the colour the business's invoices come out with.
 In: the ticket's code and the tax details the customer types.
 Out: the F3, issued as the system and one per ticket, as in INVOICE-F05 (notifies `invoice.invoice.issued`). The
 code is not spent: from then on it opens that same F3, until it expires four years after the charge.
@@ -590,7 +590,7 @@ counts the same. The customer's details are checked as at the counter, with each
 valid, "That tax ID is not valid."), and a voided or refunded ticket is refused the same way.
 If the ticket already has its full invoice, the page shows that same one, without issuing another or spending a
 number, even if other details are typed.
-Involved: SALE-F29, INVOICE-F05, INVOICE-F18
+Involved: SALE-F29, INVOICE-F05, INVOICE-F18, INVOICE-F39
 
 ### INVOICE-F05 Turn a ticket into a full invoice at the counter
 <!-- from WORKBOOK.md sha256:78da7c840d80 -->
@@ -945,7 +945,7 @@ or replaces one of theirs is theirs, so its links open.
 Involved: INVOICE-F03, INVOICE-F18, INVOICE-F25, VERIFACTU-F19, INVOICE-F38
 
 ### INVOICE-F18 Print or save an invoice as PDF
-<!-- from WORKBOOK.md sha256:76690e69e8c8 -->
+<!-- from WORKBOOK.md sha256:78570ec4a0a8 -->
 Status: done
 Actor: employee (their invoices), manager and administrator (everyone's)
 Screen: Invoice detail
@@ -958,7 +958,8 @@ Steps:
    device's print dialog opens (the browser's or, in the installed app, its print screen: the system's dialog, with the
    printer or "Save as PDF", and the job named, for example, "Invoice FACT-2026-000003") with that A4 alone, with its
    margins, without anything of the screen around it: with VeriFactu, on top the record's QR with "QR tributario:" and
-   "VERI*FACTU", fixed in Spanish by the AEAT; the issuer, with its EU VAT number if it is registered in the ROI, the date
+   "VERI*FACTU", fixed in Spanish by the AEAT; the logo and the colour of its template or, without templates, the
+   business's logo and the usual colour; the issuer, with its EU VAT number if it is registered in the ROI, the date
    and, the ones it has, the due date, the payment method and the IBAN, whom it is billed to and for whose attention,
    the rows in the order of its sheet (the items, the sections with their subtotal and the notes), the free blocks
    before the table or after the totals, the breakdown per rate, the totals, if it carries a withholding what is
@@ -982,7 +983,7 @@ open it to print it or save it as PDF." or, if its record cannot be read, "Its V
 and an invoice never prints without its QR.". If the printer takes it but no device that is on prints its queue, the
 assistant says it waits in that printer's queue and will come out when a device set up to print it does, never that it
 has printed it.
-Involved: PRINTING-F08, VERIFACTU-F19, BASE-F97, BASE-F109 (the fiscal archive of a deleted business keeps this A4 as a PDF), INVOICE-F03, INVOICE-F21, INVOICE-F25, INVOICE-F27, INVOICE-F38, INVOICE-F39
+Involved: PRINTING-F08, VERIFACTU-F19, BASE-F97, BASE-F109 (the fiscal archive of a deleted business keeps this A4 as a PDF), INVOICE-F03, INVOICE-F21, INVOICE-F25, INVOICE-F27, INVOICE-F38, INVOICE-F39, PRINTING-F24, BASE-F134
 
 ### INVOICE-F19 Mark an invoice as paid
 <!-- from WORKBOOK.md sha256:3bb70b44599f -->
@@ -1138,7 +1139,7 @@ tapped again.
 Involved: INVOICE-F16, BASE-F112
 
 ### INVOICE-F25 Download an invoice in PDF
-<!-- from WORKBOOK.md sha256:56e7cdbb8e6f -->
+<!-- from WORKBOOK.md sha256:d9a61e2e6e6c -->
 Status: done
 Actor: employee (their invoices), manager, administrator, owner and accountancy firm (everyone's), assistant
 Screen: Invoice detail
@@ -1147,7 +1148,7 @@ Steps:
 2. A file called as the invoice is downloaded, for example "FACT-2026-000003.pdf"; if the number has a slash or another
    sign a file does not take, a dash goes in its place. In the installed app it stays in Downloads and a notice says
    where.
-3. It is the A4 the detail shows and "Print / PDF" prints, and it says the same: issuer, date and, the ones it has, "Due
+3. It is the A4 the detail shows and "Print / PDF" prints, with its logo and its colour, and it says the same: issuer, date and, the ones it has, "Due
    date", "Payment method" and "IBAN", "Bill to" with "Attention of", the rows in the order of its sheet (the items with
    their discounts, the sections with their subtotal and the notes), the free blocks before the table or after the
    totals, the breakdown per rate with its surcharge, the totals, the withholding and "Amount due" if it carries one,
@@ -1348,7 +1349,7 @@ already exists: change the format of the quote numbering.".
 Involved: INVOICE-F28, INVOICE-F12
 
 ### INVOICE-F33 Download a quote in PDF
-<!-- from WORKBOOK.md sha256:b9e3b31c93e5 -->
+<!-- from WORKBOOK.md sha256:f61de7ab475a -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, assistant, API
@@ -1359,7 +1360,8 @@ Steps:
 2. A file named after the quote is downloaded, for example "PRE-2026-000001.pdf"; if the number carries a sign a file does
    not take, a dash goes in its place. In the installed app it stays in Downloads and a notice says where; the assistant
    leaves it under its answer, with "Download" and its name.
-3. It is an A4 with the layout of an invoice's PDF: on top, the business with the name, the address and the tax ID of its
+3. It is an A4 with the layout of an invoice's PDF, with the logo and the colour of its template or, without templates,
+   the business's logo and the usual colour: on top, the logo and the business with the name, the address and the tax ID of its
    fiscal details (without them, the business's name); on the right, "Quote", its number, its date and "Valid until";
    below, "Customer" with their name and "Attention of"; the blocks and the rows in the order of the sheet: the items
    with their quantity, their price without tax, their rate and their amount, the sections with their subtotal and the
@@ -1372,7 +1374,7 @@ Out: the file; the quote does not change and the file is not kept in the Hub. Wh
 If it fails: a notice says "The PDF could not be downloaded" and why, and it can be pressed again. If the server cannot
 make it, "The PDF cannot be made right now. Try again later.". If what was written on the sheet cannot be saved, nothing
 is downloaded and the sheet says why. One that does not exist, "Quote not found.".
-Involved: INVOICE-F25, INVOICE-F21, INVOICE-F31, INVOICE-F34, INVOICE-F36, INVOICE-F39
+Involved: INVOICE-F25, INVOICE-F21, INVOICE-F31, INVOICE-F34, INVOICE-F36, INVOICE-F39, BASE-F134
 
 ### INVOICE-F34 Send a quote by email
 <!-- from WORKBOOK.md sha256:cbb8a67a676e -->
@@ -1548,10 +1550,11 @@ Nothing is issued, no number is spent and what was written stays on the sheet.
 Involved: INVOICE-F03, INVOICE-F08, INVOICE-F17, INVOICE-F18, INVOICE-F25, INVOICE-F26, INVOICE-F35, INVOICE-F36, INVOICE-F39, INVOICE-F40
 
 ### INVOICE-F39 Save and choose the template of quotes and invoices
-<!-- from WORKBOOK.md sha256:5eb62df17118 -->
+<!-- from WORKBOOK.md sha256:624fe501bfad -->
 Status: partial — templates are already saved, changed, chosen for new documents and deleted through the API and the
-assistant, and a quote or a manual invoice made there is already born from its template; their window, their picker, a
-new sheet bringing its blocks and its logo and colour on the sheet and on the A4 are missing
+assistant, a quote or a manual invoice made there is already born from its template, and the A4 of all of them comes out
+with its logo and its colour; their window, their picker, a new sheet bringing its blocks and its logo and colour on the
+sheet are missing
 Actor: employee, manager, owner, administrator
 Screen: Quotes, Invoices, API, assistant
 Steps:
@@ -1576,20 +1579,25 @@ Steps:
    template by changing it ("use the Works template on quote PRE-2026-000007"): only the logo and the colour change,
    never its blocks or its texts. The invoice of a quote carries the quote's template and, when it has none, the one for
    new documents, always with the quote's texts.
+8. The A4 of a quote or an invoice carries on top, above the business's name, its template's logo (in colour, at most
+   60 × 22 mm, whole and in its own shape) and, in its colour, the title and the total: on its detail, in the PDF, in the
+   email, on the system printer and on the page where a customer asks for the invoice of their ticket (INVOICE-F04).
+   Without a logo of its own, the template shows the business's. A document without a template (the invoice of a sale, a
+   rectifying invoice, the one that replaces a ticket, the ones from before there were templates) comes out with the look
+   of the template for new documents and, if there is none, with the business's logo and the usual colour.
 In: the name, the logo, the colour, the blocks and the footer note, and whether it is the one for new documents.
 Out: the template, one of the business's; only one is used for new documents. Announces `invoice.template.saved` or
 `invoice.template.deleted`. Each quote and each invoice remembers its template: its A4 comes out with the logo and the
 colour the template has when it is printed, downloaded or sent, also one already issued, which changes how it looks but
 not what it says: neither changing nor deleting its template touches its amounts, its number or its VeriFactu record, nor
-does the template it is born from. The invoice of a sale, a rectifying invoice and the one that replaces a ticket carry no
-template. The ticket from the receipt printer does not change.
-If it fails: without a name, "This field is required." on the "Name"; another template with the same name, even in other
-capitals, "There is already a template with that name." (changing only the capitals of its own is saved); a colour that
+does the template it is born from. The ticket from the receipt printer does not change.
+If it fails: if the logo's file cannot be read, the A4 comes out without a logo and with everything else. Without a name,
+"This field is required." on the "Name"; another template with the same name, even in other capitals, "There is already a template with that name." (changing only the capitals of its own is saved); a colour that
 is not one, "That colour is not valid."; a logo that is not an image, the same notice as the logo in Settings. A
 template that does not exist, "This template does not exist.", without making the document or spending a number. An
 employee chooses the template of their document, but only the manager, the owner and
 the administrator see "Save as template"; through the API, the others are told they have no permission.
-Involved: INVOICE-F03, INVOICE-F18, INVOICE-F25, INVOICE-F26, INVOICE-F28, INVOICE-F29, INVOICE-F33, INVOICE-F34, INVOICE-F35, INVOICE-F36, INVOICE-F38
+Involved: INVOICE-F03, INVOICE-F04, INVOICE-F18, INVOICE-F25, INVOICE-F26, INVOICE-F28, INVOICE-F29, INVOICE-F33, INVOICE-F34, INVOICE-F35, INVOICE-F36, INVOICE-F38, BASE-F134
 
 ### INVOICE-F40 Ask the assistant for items and blocks for the open sheet
 <!-- from WORKBOOK.md sha256:f37c9dac414a -->
@@ -1722,7 +1730,7 @@ All of them but the Excel, the PDFs and the screen's A4s can be followed live.
 | Issues an ERPlora invoice with its VeriFactu record | only the system | F23 | `invoice.invoice.issue_platform` |
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:cff2d612ec70 -->
+<!-- from WORKBOOK.md sha256:11c086b4735f -->
 
 | Notice | When | What it carries | Service |
 |---|---|---|---|
@@ -1757,8 +1765,9 @@ with "issued" and those of the series; the emails of an invoice, with the three 
 of the customer's card; the issuer, with "issuer changed"; the list and the sheet of the quotes, with their six
 notices; the emails of a quote, with the three notices of its email and with the changes of the customer's card; the
 quote numbering, with "quote made" and "quote numbering changed"; and the templates, with "template saved", "template
-deleted" and the change of the business's logo, the one a template without its own shows. The page of an invoice and
-the sheet of a quote, which say their template, also with "template saved" and "template deleted".
+deleted" and the change of the business's logo, the one a template without its own shows; with the three, also the
+document, which carries its logo and its colour. The page of an invoice and the sheet of a quote, which say their
+template, also with "template saved" and "template deleted".
 
 ### What it reacts to
 <!-- from WORKBOOK.md sha256:c8d40aea4301 -->
@@ -1776,7 +1785,7 @@ notice delivery hands it these notices afterwards and, if that one stayed "pendi
 8… seconds up to 8 times; after that, it comes out with "Issue now" (INVOICE-F06).
 
 ### What it needs from other apps
-<!-- from WORKBOOK.md sha256:e5be51f63c28 -->
+<!-- from WORKBOOK.md sha256:a3ad322f8251 -->
 
 - **Sales** (by name, not a requirement: it is Sales that requires Invoicing, and a business can invoice without the
   POS): `sale.sale.invoice_source`, by name and with the platform's permission, to issue
@@ -1807,7 +1816,8 @@ notice delivery hands it these notices afterwards and, if that one stayed "pendi
   fills in the tax details in the manual entry, in the replacement and in the F1 of a sale that does not
   bring them; and their email, the one proposed when an invoice is emailed (F26).
 - **Platform**: the business's currency (`base.business.get`, that of its country), which the invoice you
-  make by hand keeps; and its logo, the one a template without its own shows (INVOICE-F39).
+  make by hand keeps; and its logo, the one a template without its own and the A4 of a document without a template show
+  (INVOICE-F39).
 - **Printing** (by name, without requirement): `printing.job.create` with the A4 page of an invoice for
   the system printer (F18), in a savepoint of its own; without Printing turned on, without a system
   printer or if it refuses it, nothing is queued and the device prints it.
