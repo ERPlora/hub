@@ -4834,6 +4834,11 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   lo que su app recupera sola (reclamo con plazo y barrido, como `flow.run.claim_call`). En los tests corre en línea
   (`conftest.py`); la marca `outbound_threads` da los hilos de verdad. Tests: `base/tests/test_outbound.py` y
   `apps/flow/tests/test_relay.py`.
+- Un secreto que un negocio guarda se cifra con `base/sealing.py` (Fernet de `cryptography`):
+  `seal(valor, key_name=…)`, `open_value(guardado, key_name=…)` y `available(key_name)`, con el nombre del ajuste que
+  trae la clave del entorno; cada app, la suya. Sin una clave utilizable da `Unavailable`; con otra clave, lo guardado
+  da `Unreadable`; cada app los traduce a su error. Ninguna app nueva copia el cifrado: hoy la usa Automatizaciones
+  (`apps/flow/vault.py`), y el certificado propio de VeriFactu conserva el suyo. Tests: `base/tests/test_sealing.py`.
 - Un trabajo corre en el contexto de quien lo pide, fijado al pedirlo (`Job` inmutable): cada BD solo guarda sus
   filas, la operación de otro hub se rechaza (`HubContextMismatch`) y ningún trabajo entra jamás en la BD de otro hub
   (hub#1053).

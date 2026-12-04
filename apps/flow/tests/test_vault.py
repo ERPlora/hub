@@ -8,6 +8,12 @@ from cryptography.fernet import Fernet
 from apps.flow import vault
 
 KEY = Fernet.generate_key().decode()
+#: A secret as a business's database already keeps it: what this key sealed, in this format, has to open always.
+KEPT_KEY = "c2VhbGluZy10ZXN0cy1vbmx5LWtleS0zMi1ieXRlcyE="
+KEPT_TOKEN = (
+    "gAAAAABrEgKaq1WdqPYQ7qZeBqGXZh8RA2GPYJ_qMYHubWI6FbbWpVaSNmld76c3GsIqPZ3cm3yZ6FKXcZBidU7ig3C5fgngGmFaTmvLupoMzUIXgxvb"
+    "TgA="
+)
 
 
 @pytest.fixture
@@ -21,6 +27,18 @@ def test_a_value_is_sealed_and_opened_with_the_servers_key(key):
     assert "sk_live_123" not in token
     assert vault.open_value(token) == "sk_live_123"
     assert vault.seal("sk_live_123") != token  # a fresh token every time
+
+
+def test_a_secret_kept_before_still_opens(settings):
+    settings.FLOW_SECRETS_KEY = KEPT_KEY
+    assert vault.open_value(KEPT_TOKEN) == "sk_live_123 · ñ"
+
+
+def test_the_error_names_the_setting_the_server_lacks(settings):
+    settings.FLOW_SECRETS_KEY = ""
+    for use in (vault.seal, vault.open_value):
+        with pytest.raises(vault.Unavailable, match="FLOW_SECRETS_KEY"):
+            use(KEPT_TOKEN)
 
 
 def test_without_a_key_nothing_is_kept(settings):
