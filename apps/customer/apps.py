@@ -31,7 +31,7 @@ class CustomerConfig(LiveAppConfig):
         "merged in one step, and a customer's personal data is erased on request while the sales "
         "keep their tax copy."
     )
-    verticals = ["hair_salon", "restaurant"]
+    verticals = ["hair_salon", "invoicing", "restaurant"]
     default_auto_field = "django.db.models.BigAutoField"
     # What these words mean to the Hub's assistant (base.assistant.relevance.synonyms): a customer assigned to a check, as
     # the till's button says it («Asignar cliente», «Assign customer»), or a check put in their name is what

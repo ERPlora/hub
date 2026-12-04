@@ -1,21 +1,23 @@
 ## What it is for and who it is for
-<!-- from WORKBOOK.md sha256:5f6eb22070bd -->
+<!-- from WORKBOOK.md sha256:f7a59d4efe8f -->
 
-Invoicing turns every charged sale into a numbered fiscal document and keeps it forever: the ticket of every charge,
-the full invoice when the customer gives their tax ID and the rectifying invoice when money is refunded or a document
-was wrong. Here you search and view your invoices, issue one by hand, prepare quotes, keep your numbering series and
+Invoicing makes your quotes and your invoices, numbered with no gaps and kept forever. An invoice is made by hand, from
+an accepted quote or, if you charge with Sales, from every charge: the ticket, the full invoice when the customer gives
+their tax ID and the rectifying invoice when money is refunded or a document was wrong. Here you search and view your invoices, issue one by hand, prepare quotes, keep your numbering series and
 write your business's fiscal details.
 
 ### In detail
-<!-- from WORKBOOK.md sha256:5a4b37d89479 -->
+<!-- from WORKBOOK.md sha256:beb262896175 -->
 
-Invoicing turns every charged sale into a **numbered fiscal document** and keeps it forever: the
-**ticket** (simplified invoice, F2) of every charge, the **full invoice** (F1) when the customer gives
-their tax ID, the **full invoice that replaces a ticket** (F3) the customer already took away, and the
-**rectifying invoice** (R1–R5) when money is refunded, a sale is voided or a document was wrong. It is
-the link between Sales and VeriFactu in the Spanish fiscal chain (sale → invoice → VeriFactu record
-→ AEAT): this is where the series number that later travels to the tax agency is born. It serves the
-restaurant and the hair salon alike: nothing in it belongs to one vertical.
+Invoicing issues the business's **numbered fiscal documents** and keeps them forever: the **invoice**
+made by hand or from an accepted quote and, when charging with Sales, the **ticket** (simplified
+invoice, F2) of every charge, the **full invoice** (F1) when the customer gives their tax ID, the
+**full invoice that replaces a ticket** (F3) the customer already took away, and the **rectifying
+invoice** (R1–R5) when money is refunded, a sale is voided or a document was wrong. It is the link
+before VeriFactu in the Spanish fiscal chain (invoice → VeriFactu record → AEAT): this is where the
+series number that later travels to the tax agency is born. It serves the restaurant, the hair salon
+and the business that only invoices, with no till (the "Invoicing" business type), alike: nothing in it
+belongs to one vertical.
 
 ### Who uses it and what each one does
 <!-- from WORKBOOK.md sha256:47d24db80948 -->
