@@ -5,7 +5,8 @@ upload that legitimately weighs more (the signed authorisation and its identity 
 base64) goes through a route decorated with ``decorate_view(accept_body_up_to(limit))``: the body is read here, from
 the stream, up to one byte past ``limit`` (so a ``Content-Length`` understated or absent is caught by what arrives),
 and kept as the request's body before ninja parses it. Beyond ``limit``: 413 ``payload_too_large`` in the single
-envelope, without reading further. Every other view keeps Django's ceiling.
+envelope, without reading further. A lower ``limit`` is a lower ceiling (``base.public_notices``). Every other view
+keeps Django's.
 """
 
 import inspect
