@@ -3250,7 +3250,9 @@ Pasos:
      acción (o se canceló, falló o no tenía permiso), sale, fuera de la burbuja, «El asistente ha dicho que hizo un
      cambio, pero no se ejecutó ninguna acción. No se ha modificado nada.». Describir cómo está un dato no lo saca:
      «el nombre, que ya está registrado como…» o «un ticket cuyo cliente se ha borrado» hablan del dato, no de un
-     cambio hecho en el turno.
+     cambio hecho en el turno. Tampoco lo saca contar cómo encontró lo que solo ha consultado en el turno («el cliente
+     ya está registrado», tras leer los clientes), ni contar cómo está algo en una respuesta que dice que no ha cambiado
+     nada cuando no se intentó ningún cambio; lo que el asistente dice que hizo él («he creado…») lo saca igual.
   3. Si escribe un identificador que ninguna consulta del turno devolvió y que la persona no escribió: «Esta
      respuesta muestra un identificador que el asistente no ha leído de verdad. No te fíes de él.». Con una dirección
      web, lo mismo: el asistente solo da las que ha consultado en el turno (una búsqueda en la web, un tipo de cambio o
