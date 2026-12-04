@@ -29,7 +29,8 @@ def test_a_check_with_something_to_charge_is_offered_with_its_lines_and_its_tota
     said = offer(order.id)
     assert (said.payable, said.reason, said.order_id, said.title) == (True, None, order.id, "Mesa 4")
     assert (said.total, said.discount, said.currency, said.version) == (1100, 0, "EUR", 1)
-    assert [(line.name, line.quantity, line.amount) for line in said.lines] == [("Drink 1", 2, 500), ("Drink 2", 2, 600)]
+    said_lines = [(line.name, line.quantity, line.amount) for line in said.lines]
+    assert said_lines == [("Drink 1", 2, 500), ("Drink 2", 2, 600)]
     assert [line.id for line in said.lines] == list(Order.objects.get(pk=order.id).lines.values_list("id", flat=True))
     assert Payment.objects.count() == 0 and not OutboxEvent.objects.filter(name__startswith="redsys.payment.").exists()
 

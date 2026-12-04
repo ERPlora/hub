@@ -53,7 +53,8 @@ def test_the_attempt_is_kept_unconfirmed_with_the_lines_the_customer_had_before_
     started = start(order)
     payment = Payment.objects.get()
     assert started.id == payment.id
-    assert (payment.order_id, payment.title, payment.amount, payment.status) == (order.id, "Mesa 4", 1100, "unconfirmed")
+    kept = (payment.order_id, payment.title, payment.amount, payment.status)
+    assert kept == (order.id, "Mesa 4", 1100, "unconfirmed")
     assert (payment.environment, payment.merchant_code, payment.terminal) == ("test", *DETAILS.values())
     line_ids = [str(line_id) for line_id in Order.objects.get(pk=order.id).lines.values_list("id", flat=True)]
     assert [(line["id"], line["name"], line["quantity"], line["amount"]) for line in payment.lines] == [
@@ -144,7 +145,8 @@ def test_what_cannot_be_paid_now_starts_nothing(how, code):
     settings_saved(table_payments=how != "off")
     order = open_check(250, is_gift=how == "nothing to charge")
     if how == "the check changed":
-        run("sale.order.add_open_line", {"order_id": str(order.id), "name": "Tapa", "unit_price": 400, "tax_category_key": "restaurant.drink"})
+        tapa = {"order_id": str(order.id), "name": "Tapa", "unit_price": 400, "tax_category_key": "restaurant.drink"}
+        run("sale.order.add_open_line", tapa)
     if how in ("charged", "voided"):
         status = Order.Status.COMPLETED if how == "charged" else Order.Status.VOIDED
         Order.objects.filter(pk=order.id).update(status=status)

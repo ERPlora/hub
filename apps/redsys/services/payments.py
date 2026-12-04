@@ -15,7 +15,7 @@ from live.outbox import record_event
 
 from apps.redsys import events, redirect, signing_key
 from apps.redsys.apps import PAY
-from apps.redsys.models import TITLE_LENGTH, OrderCounter, Payment
+from apps.redsys.models import TITLE_LENGTH, OrderCounter, Payment, Settings
 from apps.redsys.queries.payments import assessed
 from apps.redsys.queries.settings import current_settings
 from apps.redsys.schemas.payments import CheckLineOut, StartIn, StartOut
@@ -40,15 +40,15 @@ REFUSALS = {
 
 def _order_number() -> str:
     """The year and month on the business's clock and the counter's next number, raised with ``UPDATE … RETURNING``
-    on its locked row: Redsys refuses a number it has seen, also one of a shop on the same terminal that counts from 1."""
+    on its locked row: Redsys refuses a number it has seen, also one of a shop on the same terminal that counts from
+    1."""
     counter = locked_single_row(OrderCounter)
     counter.last = F("last") + 1
     counter.save(update_fields=["last"])
     return f"{timezone.localtime(timezone.now(), business_zone()):%y%m}{counter.last:08d}"
 
 
-def _attempt(check: dict) -> Payment:
-    settings = current_settings()
+def _attempt(check: dict, settings: Settings) -> Payment:
     lines = [CheckLineOut.model_validate(line).model_dump(mode="json") for line in check["lines"]]
     return Payment.objects.create(
         order_id=check["order_id"],
@@ -77,9 +77,10 @@ def start(ctx: OperationContext, data: StartIn) -> dict:
         raise Conflict(str(message), code=code)
     if check["version"] != data.version:
         raise Conflict(str(CHECK_CHANGED), code="redsys.check_changed")
-    payment = _attempt(check)
+    settings = current_settings()
+    payment = _attempt(check, settings)
     back = urljoin(public_url(ctx.scope.key, ctx.request), data.return_path.lstrip("/"))
-    key = signing_key.of(current_settings())
+    key = signing_key.of(settings)
     try:
         url, fields = redirect.signed_form(
             payment, key, notice=redirect.notice_url(ctx.scope.key), back=back, language=ctx.language
@@ -87,5 +88,6 @@ def start(ctx: OperationContext, data: StartIn) -> dict:
     except redirect.Unsigned:
         logger.warning("Redsys's library does not take the terminal details of business %s", ctx.scope.key)
         raise Conflict(str(PAY_WITH_STAFF), code="redsys.pay_with_staff") from None
-    record_event(ctx, events.PAYMENT_STARTED, {"id": str(payment.id), "order_id": str(payment.order_id), "amount": payment.amount})
+    started = {"id": str(payment.id), "order_id": str(payment.order_id), "amount": payment.amount}
+    record_event(ctx, events.PAYMENT_STARTED, started)
     return {"id": payment.id, "url": url, "fields": fields}

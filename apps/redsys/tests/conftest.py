@@ -15,8 +15,8 @@ from base.tenancy.tests.business import HOST, HUB_DB, HUB_DB_COMMITTED, A, B, fa
 from base.tenancy.tests.concurrency import hub_staff, plan_with_room
 
 __all__ = [
-    "A", "B", "HOST", "HUB_DB", "HUB_DB_COMMITTED", "ctx_for", "factory_data", "hub_staff", "in_business_a", "make_user",
-    "plan_with_room", "run",
+    "A", "B", "HOST", "HUB_DB", "HUB_DB_COMMITTED", "ctx_for", "factory_data", "hub_staff", "in_business_a",
+    "make_user", "plan_with_room", "run",
 ]
 
 #: The key Redsys publishes for its test merchant, as a business's own: never to be read anywhere but by signing.

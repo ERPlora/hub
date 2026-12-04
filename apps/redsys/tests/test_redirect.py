@@ -19,7 +19,8 @@ def payment(**more) -> Payment:
 
 
 def signed(attempt: Payment):
-    return redirect.signed_form(attempt, SecretStr(SECRET), notice="https://a.example/n", back="https://a.example/b", language="es")
+    pages = {"notice": "https://a.example/n", "back": "https://a.example/b"}
+    return redirect.signed_form(attempt, SecretStr(SECRET), **pages, language="es")
 
 
 @pytest.mark.parametrize("environment", ["test", "live"])

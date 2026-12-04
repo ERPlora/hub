@@ -46,7 +46,9 @@ class OfferOut(Schema):
     title: str = Field(description="The check's title in Sales, «Mesa 4».")
     version: int | None = Field(description="The check's version, to start the payment with.")
     lines: list[CheckLineOut] = Field(description="What is left to charge, line by line; none when it is not offered.")
-    discount: int = Field(description="What the check's discount takes off, in cents.", json_schema_extra={"money": True})
+    discount: int = Field(
+        description="What the check's discount takes off, in cents.", json_schema_extra={"money": True}
+    )
     total: int = Field(description="What the customer pays, in cents.", json_schema_extra={"money": True})
     currency: str = Field(description="The business's currency (ISO 4217).")
 
