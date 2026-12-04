@@ -2881,8 +2881,8 @@ Pasos:
      empuja: se puede seguir trabajando con el panel abierto. En un móvil tapa la pantalla, sobre un velo oscuro.
   3. Se cierra con la × «Cerrar», con la tecla Esc (esté donde esté el cursor), tocando el velo en el móvil, volviendo
      a pulsar los destellos o con «Ir a …» en una respuesta (BASE-F96). Esc cierra primero lo que está encima del
-     panel: con un menú (como «⋮»), una ventana o un aviso abiertos, aunque el menú aún se esté abriendo, cierra solo
-     eso y el panel sigue abierto; el siguiente Esc cierra el panel.
+     panel: con un menú (como «⋮») o una ventana abiertos, aunque el menú aún se esté abriendo, cierra solo eso y el
+     panel sigue abierto; el siguiente Esc cierra el panel.
   4. Si se deja abierto, sigue abierto al cambiar de pantalla y al recargar: el dispositivo recuerda solo si estaba
      abierto o cerrado.
 Entra: la sesión.

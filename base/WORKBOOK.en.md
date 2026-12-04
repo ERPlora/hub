@@ -2988,7 +2988,7 @@ it.".
 Involved: BASE-F90
 
 ### BASE-F92 Open and close the assistant's panel
-<!-- from WORKBOOK.md sha256:17df9a664171 -->
+<!-- from WORKBOOK.md sha256:c0ccb5789e21 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3002,8 +3002,8 @@ Steps:
      they can keep working with the panel open. On a phone it covers the screen, over a dark veil.
   3. It closes with the "Close" ×, with the Esc key (wherever the cursor is), by tapping the veil on a phone, by
      tapping the sparkles again or with "Go to …" in an answer (BASE-F96). Esc first closes what is over the panel:
-     with a menu (such as "⋮"), a window or a notice open, even while the menu is still opening, it closes only that
-     and the panel stays open; the next Esc closes the panel.
+     with a menu (such as "⋮") or a window open, even while the menu is still opening, it closes only that and the
+     panel stays open; the next Esc closes the panel.
   4. If it is left open, it stays open on changing screen and on reloading: the device only remembers whether it was
      open or closed.
 In: the session.
