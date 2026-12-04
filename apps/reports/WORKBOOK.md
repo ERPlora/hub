@@ -127,7 +127,7 @@ sugeridas, sin bloque; con los mensajes del mes gastados, «Has usado los mensaj
 | REPORTS-F13 | Poner un bloque en Inicio como panel | no hecho | todas |
 
 ### REPORTS-F01 Calcular un bloque en el entorno aislado
-Estado: no hecho — faltan el entorno aislado en AWS y su cliente en el Hub
+Estado: no hecho — el cliente del Hub está; faltan el entorno aislado en AWS y su prueba de aislamiento en `pre`
 Vertical: todas
 Actor: sistema
 Pantalla: ninguna (lo usan el cuaderno, los informes guardados, las exportaciones y los paneles de Inicio)
@@ -408,12 +408,17 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
 - **El modelo no calcula ni escribe cifras.** Todo número sale del código ejecutado; también la frase del bloque, que
   escribe el propio código con sus valores, para que al calcular otra vez diga lo de ese momento.
 - **El código del modelo nunca corre en el Hub.** Solo en Amazon Bedrock AgentCore Code Interpreter, un intérprete propio
-  por entorno (prod y `pre`) en modo `VPC`, en las subredes privadas sin ruta de salida y con un grupo de seguridad sin
+  por entorno (prod y `pre`) en modo `VPC`, en una red propia sin ninguna ruta de salida y con un grupo de seguridad sin
   ninguna regla de salida, y sin rol de ejecución: sin red ni credenciales. El modo `SANDBOX` no vale, porque según AWS
   llega a S3. Tampoco resuelve nombres de fuera: un grupo de seguridad no filtra las consultas al servicio de nombres de
-  la red, que es otro camino para sacar datos, así que la red del intérprete lo cierra aparte. Una sesión nueva por
-  cálculo, cerrada con `StopCodeInterpreterSession` también si falla, y con una vida máxima corta por si el cierre no
-  llega.
+  la red, que es otro camino para sacar datos, así que la red del intérprete lo tiene apagado. El Hub lo encuentra por
+  `REPORTS_CODE_INTERPRETER_ID`; sin ella no calcula nada, nunca con un intérprete por defecto. Una sesión nueva por
+  cálculo, cerrada con `StopCodeInterpreterSession` también si falla, y que vive 120 segundos como mucho por si el cierre
+  no llega. Ninguna llamada a AWS se repite sola: si el entorno no contesta, se reintenta a mano.
+- **Ninguna transacción abierta mientras calcula.** El cálculo espera hasta un minuto a AWS y un negocio del plan Gratis
+  tiene una sola transacción a la vez: el resto de su gente recibiría 503 `base.hub_busy` todo ese minuto. Por eso se
+  pide desde una operación sin transacción propia (`database=False`), que lee antes sus fuentes con
+  `base.outbound.apart`; dentro de una operación con transacción, el cliente se niega antes de abrir la sesión.
 - **Los datos entran solo por las consultas de lista de las apps**, llamadas por su nombre con el contexto de quien pide
   o abre, como hace Automatizaciones: su permiso y sus datos ocultos según el rol se aplican solos. Sin `requires`: una
   fuente de una app apagada no se ofrece ni se lee. Las cinco listas de **Analizar** son las de Ventas, Productos,
@@ -427,19 +432,24 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
   que lo corrija en el mismo turno, que no gasta otro mensaje. Calcular otra vez, cambiar el tipo, exportar y el panel de
   Inicio no llaman al modelo.
 - **Hoy y la zona horaria del negocio** llegan al cálculo: «este mes» se mueve con el tiempo.
-- **Topes**: un minuto por cálculo; 100.000 filas o 20 MB por fuente; la tabla de un resultado enseña hasta 10.000 filas
-  y dice que se recortó.
+- **Topes**: un minuto por cálculo; 100.000 filas o 20 MB por fuente, comprobados antes de abrir la sesión; 20 MB de
+  resultado; la tabla de un resultado enseña hasta 10.000 filas y dice que se recortó.
 - **Piezas con tipo**: frase, cifra (`label`, `value`, `format`: importe, número o porcentaje), tabla, líneas, barras y
   lista con barras (las de `LineChart`, `BarChart` y `BarList` de `@erplora/ui`, y las cifras en `StatCard`), imagen PNG y
-  fichero. Lo que no es una de ellas no se pinta. Los importes, en la moneda y el formato del negocio.
+  fichero. Lo que no es una de ellas no se pinta. Los importes, en la moneda y el formato del negocio. El código las da
+  con la pieza `report` (`sandbox/report.py`), que el Hub escribe junto a él en la sesión y que va también en el cuaderno
+  para Jupyter: lee las filas de cada fuente, hoy y la zona horaria, y guarda cada pieza en JSON aunque se calcule con
+  pandas o se dibuje con matplotlib. Un error del código, o unas piezas que no se pueden pintar, vuelven como su error,
+  con su traza o diciendo qué pieza y por qué.
 - **Sin dependencias nuevas en el Hub**: `boto3` ya está (el cliente `bedrock-agentcore`), el PDF con WeasyPrint y el
   Excel con xlsxwriter, como las facturas. Para el PDF, cada gráfico se dibuja como imagen con matplotlib dentro del
   entorno aislado; el CSV y la imagen de un bloque salen en el navegador de lo que ya está en pantalla.
 - **El panel de Inicio es el de siempre**: un bloque en Inicio es un panel del tablero, pintado por la misma pieza que
   los paneles de las apps; el tablero de cada dispositivo sigue guardado en ese dispositivo.
-- **Pruebas**: los tests del Hub usan un doble del cliente del entorno; la prueba de aislamiento corre contra el
-  intérprete de `pre` con sus credenciales: intenta salir a internet, llegar a S3, resolver un nombre público y leer lo
-  que dejó otro cálculo, y las cuatro cosas fallan.
+- **Pruebas**: los tests del Hub usan un doble del cliente del entorno y ninguno sale a AWS; la prueba de aislamiento
+  (`tests/test_isolation_pre.py`) corre a mano contra el intérprete de `pre` con sus credenciales y su id en
+  `REPORTS_PRE_CODE_INTERPRETER_ID` (sin ella se salta, y así queda fuera de la CI): intenta salir a internet, llegar a
+  S3 o a unas credenciales, resolver un nombre público y leer lo que dejó otro cálculo, y las cuatro cosas fallan.
 - **Coste**: el entorno se paga por segundo de uso; sin cálculos no cuesta nada.
 
 ### Lo que queda fuera

@@ -267,7 +267,8 @@ def test_a_business_with_fiscal_documents_stays_cancelled_with_its_database_and_
 #: ``inventory.StockMovement`` counts goods, not what was paid for them; a table's code in ``online_order`` opens a
 #: page; a ``tip.Tip`` is no sale and carries no fiscal record (the cash it brings into the drawer is Cash register's
 #: movement, which is kept); a payment of ``redsys`` is Sales' sale once charged, kept there with its order number and
-#: its authorization; an invoice sent from ``email_inbox`` is Invoicing's document, and its mail stays on its server.
+#: its authorization; an invoice sent from ``email_inbox`` is Invoicing's document, and its mail stays on its server; a
+#: report of ``reports`` keeps no figures, only what was asked and how it is calculated.
 NO_FISCAL_DOCUMENTS = {
     "appointment",
     "attendance",
@@ -284,6 +285,7 @@ NO_FISCAL_DOCUMENTS = {
     "pricing",
     "printing",
     "redsys",
+    "reports",
     "reservation",
     "schedule",
     "service",

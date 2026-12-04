@@ -47,6 +47,9 @@ function keepHubA(): void {
     env: { ...process.env, DEBUG: 'True' },
     encoding: 'utf8',
   });
+  // Reports comes in no template: a business turns it on from the store. Off here, as in a business that does not use
+  // it, every other app on leaves Gratis's 20 chosen, with room to turn one off and on again.
+  psql("update base_appactivation set state = 'off', chosen = false where host = 'a' and app = 'reports'");
   psql(`drop table if exists ${ROWS}; create table ${ROWS} as select * from base_appactivation where host = 'a'`);
   expect(Number(psql(`select count(*) from ${ROWS}`)), 'seed_local_hubs wrote every app of a').toBeGreaterThan(0);
   snapshotSeries();

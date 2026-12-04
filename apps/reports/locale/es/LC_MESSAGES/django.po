@@ -1,0 +1,47 @@
+# Spanish translation of the Reports app of hub-next (English is the source).
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: hub-next reports\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-05 01:14+0100\n"
+"PO-Revision-Date: 2026-12-04 23:00+0100\n"
+"Last-Translator: ERPlora\n"
+"Language-Team: Spanish\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;\n"
+
+#: apps.py:15
+msgid "Reports"
+msgstr "Informes"
+
+#: apps.py:19
+msgid "Ask for your business's figures in your own words and keep the answers as reports with charts."
+msgstr "Pide las cifras de tu negocio con tus palabras y guarda las respuestas como informes con gráficos."
+
+#: apps.py:21
+msgid "Reports answers with figures and charts what you ask of your business in your own words: how much you sold this month, which products sell most and least, at what hours you sell most. Each answer stays as a block of a notebook, with its sentence, its figures and its chart or table. The notebook is saved as a report and, every time you open it, it is calculated again with that moment's data, without asking again."
+msgstr "Informes contesta con cifras y gráficos lo que preguntas de tu negocio con tus palabras: cuánto vendiste este mes, qué productos se venden más y cuáles menos, a qué horas vendes más. Cada respuesta queda como un bloque de un cuaderno, con su frase, sus cifras y su gráfico o su tabla. El cuaderno se guarda como informe y, cada vez que lo abres, se calcula otra vez con los datos de ese momento, sin volver a preguntar."
+
+#: apps.py:31
+msgid "See the reports, calculate and export them, and see their panels on Home"
+msgstr "Ver los informes, calcularlos, exportarlos y ver sus paneles en Inicio"
+
+#: apps.py:33
+msgid "Ask for reports: ask for and change blocks, save, rename, duplicate and delete reports and put them on Home"
+msgstr "Pedir informes: pedir y cambiar bloques, guardar, renombrar, duplicar y eliminar informes y ponerlos en Inicio"
+
+#: interpreter.py:57
+msgid "The calculation took too long."
+msgstr "El cálculo ha tardado demasiado."
+
+#: interpreter.py:58
+msgid "There is too much data: narrow the period or filter."
+msgstr "Hay demasiados datos: acota el periodo o filtra."
+
+#: interpreter.py:59
+msgid "It cannot be calculated right now."
+msgstr "Ahora no se puede calcular."

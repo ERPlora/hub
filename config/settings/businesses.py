@@ -30,6 +30,9 @@ REDSYS_CREDENTIALS_KEY = config("REDSYS_CREDENTIALS_KEY", default="")
 # place for its website (apps/website/reviews.py; Place Details and Text Search, from the server only). Secrets Manager
 # and the task definition in AWS. Empty: the reviews section asks nothing and shows only what was read before.
 GOOGLE_PLACES_API_KEY = config("GOOGLE_PLACES_API_KEY", default="")
+# The id of this deployment's code interpreter of AgentCore (Terraform, ERPlora/aws stacks/prod/code_interpreter.tf),
+# where the code of a report block runs (apps/reports/interpreter.py). Empty: nothing is calculated, and saying so.
+REPORTS_CODE_INTERPRETER_ID = config("REPORTS_CODE_INTERPRETER_ID", default="")
 # Whether a business may go live with VeriFactu on this server (VERIFACTU-F08): ERPlora opens it by hand,
 # and only the prod deployment honours it (apps.verifactu.queries.route.production_open; pre files in testing).
 VERIFACTU_PRODUCTION_ENABLED = config("VERIFACTU_PRODUCTION_ENABLED", default=False, cast=bool)

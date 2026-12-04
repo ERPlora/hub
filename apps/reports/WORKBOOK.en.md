@@ -133,8 +133,8 @@ messages this month." with **See plans**, and what is already there can still be
 | REPORTS-F13 | Put a block on Home as a panel | not done | all |
 
 ### REPORTS-F01 Calculate a block in the isolated environment
-<!-- from WORKBOOK.md sha256:285b983a1761 -->
-Status: not done — the isolated environment on AWS and its client in the Hub are missing
+<!-- from WORKBOOK.md sha256:af4bde2318e2 -->
+Status: not done — the Hub's client is there; the isolated environment on AWS and its isolation test in `pre` are missing
 Vertical: all
 Actor: system
 Screen: none (used by the notebook, the saved reports, the exports and the Home panels)

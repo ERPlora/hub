@@ -77,7 +77,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
       const tasksScreen = listed.data.apps.find((app) => app.id === 'task')?.path ?? '';
       expect(tasksScreen, 'Tasks has a screen for the owner').toBeTruthy();
 
-      // The baseline: every app on (31 with the reference app of development), the roots chosen (20) of Gratis's 20:
+      // The baseline: every app on but Reports (32, the apps out of the store among them), the roots chosen (20) of 20:
       // the counter says both (hub#1286).
       await expect(testid(page, 'apps-counter')).toHaveText('32 apps turned on · 20 of 20 in your plan');
       await search(page, 'Tasks');
@@ -163,8 +163,8 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
       await pushPhoto(GRATIS);
       await page.reload();
 
-      // Every app on but Website (30), 20 of them chosen: the plan's part is at its limit.
-      await expect(testid(page, 'apps-counter')).toHaveText('31 apps turned on · 20 of 20 in your plan');
+      // Every app on but Website (32), 20 of them chosen: the plan's part is at its limit.
+      await expect(testid(page, 'apps-counter')).toHaveText('32 apps turned on · 20 of 20 in your plan');
       await search(page, 'Website');
       await expect(appRow(page, 'website').locator('[data-testid="apps-state"]')).toHaveText('Off');
       await flipApp(page, 'website');
