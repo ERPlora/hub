@@ -186,7 +186,7 @@ guarde la clave, contesta que se escribe en **Ajustes**.
 Implicados: REDSYS-F02, REDSYS-F05, REDSYS-F10
 
 ### REDSYS-F02 Encender el pago de la cuenta desde la mesa
-Estado: no hecho — falta su efecto en la página de la mesa
+Estado: no hecho — la app aún no se puede encender desde la tienda
 Vertical: restaurante
 Actor: propietario, administrador; el asistente, con la sesión de quien habla
 Pantalla: Ajustes
@@ -203,7 +203,7 @@ guarda, pero ninguna mesa puede pagar hasta encenderla.
 Implicados: REDSYS-F01, REDSYS-F03, ONLINE_ORDER-F03
 
 ### REDSYS-F03 El cliente paga la cuenta de su mesa con la tarjeta
-Estado: no hecho — faltan la cuenta en la página de la mesa y el paso a la página de Redsys
+Estado: no hecho — la app aún no se puede encender desde la tienda
 Vertical: restaurante
 Actor: cliente (sin sesión)
 Pantalla: Página de la mesa
@@ -228,7 +228,8 @@ y no se paga nada. Cada vez que se vuelve a pulsar es un pago nuevo.
 Implicados: REDSYS-F02, REDSYS-F04, REDSYS-F05, ONLINE_ORDER-F03, ONLINE_ORDER-F05, SALE-F05, SALE-F22, TABLE-F17
 
 ### REDSYS-F04 El cliente ve si su pago se ha hecho
-Estado: no hecho — falta el estado del pago en la página de la mesa
+Estado: no hecho — la app aún no se puede encender desde la tienda, y «Te hemos devuelto el pago» espera a que el Hub
+pida a Redsys las devoluciones
 Vertical: restaurante
 Actor: cliente (sin sesión)
 Pantalla: Página de la mesa
