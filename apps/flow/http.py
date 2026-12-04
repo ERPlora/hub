@@ -1,7 +1,7 @@
 """The outbound call of a «Call another system» step (WORKBOOK FLOW-F27).
 
 Only ``https`` with a plain host (no user and password in the address). Before connecting, the host is
-resolved ONCE and every address it gives is checked: none may be inside the business or the cloud (private
+resolved ONCE and every address it gives is checked (``base.outbound_address``): none may be inside the business or the cloud (private
 networks, the machine itself, link-local and the cloud's metadata at 169.254.169.254, carrier-grade NAT,
 multicast, reserved, IPv6 unique-local, and IPv4 dressed as IPv6: mapped, 6to4, NAT64). The call then
 connects to the address that was checked — the TLS name and the ``Host`` header stay the host's — so a
@@ -13,9 +13,7 @@ for the tests' local server only, and are never read from the environment: ``FLO
 (addresses let through although inside) and ``FLOW_HTTP_CA_BUNDLE`` (the certificate to trust).
 """
 
-import ipaddress
 import json
-import socket
 import ssl
 import time
 from dataclasses import dataclass
@@ -26,6 +24,7 @@ import httpx
 from django.conf import settings
 
 from apps.flow.document import origin
+from base import outbound_address
 
 #: The most of an answer that is read (the old hub's 1 MiB); the rest is cut, with ``truncated``.
 MAX_BYTES = 1024 * 1024
@@ -49,32 +48,8 @@ class Reply:
     detail: str = ""
 
 
-def blocked_address(address: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
-    """Whether a call may NOT go to ``address``: anything that is not a public internet address. Python's
-    own classification already sees through IPv4 dressed as IPv6 (mapped and 6to4 are private, NAT64 and
-    Teredo reserved or private): the tests pin each case."""
-    return not address.is_global or address.is_multicast or address.is_reserved
-
-
 def _trusted() -> set[str]:
     return {str(item) for item in getattr(settings, "FLOW_HTTP_TRUSTED_ADDRESSES", None) or []}
-
-
-def _literal(host: str) -> str | None:
-    """``host`` as an address when it is one (``None`` for a name, which is resolved)."""
-    try:
-        return str(ipaddress.ip_address(host))
-    except ValueError:
-        return None
-
-
-def _resolve(host: str, port: int) -> list[str]:
-    """Every address ``host`` gives (an address as it is): ``OSError`` if it gives none."""
-    literal = _literal(host)
-    if literal is not None:
-        return [literal]
-    infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
-    return list(dict.fromkeys(str(info[4][0]).split("%", 1)[0] for info in infos))
 
 
 def _verify() -> ssl.SSLContext | bool:
@@ -100,17 +75,12 @@ def call(method: str, url: str, headers: dict[str, str], body: str, timeout: flo
     host = parts.hostname or ""
     port = parts.port or 443
     try:
-        addresses = _resolve(host, port)
+        pinned = outbound_address.checked(host, port, _trusted())
+    except outbound_address.NotPublic:
+        return Reply(BLOCKED, detail="That address is inside a private network, so it is not called.")
     except OSError as failure:
         return Reply(FAILED, detail=f"The name could not be resolved: {failure}")
-    trusted = _trusted()
-    if not addresses or any(
-        address not in trusted and blocked_address(ipaddress.ip_address(address)) for address in addresses
-    ):
-        return Reply(BLOCKED, detail="That address is inside a private network, so it is not called.")
-    pinned = addresses[0]
-    netloc = f"[{pinned}]:{port}" if ":" in pinned else f"{pinned}:{port}"
-    target = urlunsplit(("https", netloc, parts.path or "/", parts.query, ""))
+    target = urlunsplit(("https", outbound_address.netloc(pinned, port), parts.path or "/", parts.query, ""))
     sent = {name: value for name, value in headers.items() if name.lower() != "host"}
     sent["Host"] = parts.netloc.rsplit("@", 1)[-1]
     for name, value in sent.items():

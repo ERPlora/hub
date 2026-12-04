@@ -7,7 +7,6 @@ the name is resolved once and the call connects only to what was checked. No red
 a size limit on the answer.
 """
 
-import ipaddress
 import socket
 import time
 
@@ -108,34 +107,6 @@ def test_a_name_that_gives_one_address_inside_is_blocked_whole(trusted, monkeypa
 
     monkeypatch.setattr(socket, "getaddrinfo", resolver)
     assert http.call("GET", "https://mixed.test/ok", {}, "", 1).kind == "blocked"
-
-
-@pytest.mark.parametrize(
-    "address",
-    [
-        "127.0.0.1",
-        "10.0.0.5",
-        "172.16.3.4",
-        "192.168.1.10",
-        "169.254.169.254",  # the cloud's metadata
-        "100.64.0.1",  # carrier-grade NAT
-        "0.0.0.0",
-        "::1",
-        "fd00::1",
-        "fe80::1",
-        "::ffff:127.0.0.1",  # IPv4 dressed as IPv6
-        "64:ff9b::a9fe:a9fe",  # NAT64 of 169.254.169.254
-        "2002:7f00:1::",  # 6to4 of 127.0.0.1
-        "224.0.0.1",
-    ],
-)
-def test_an_address_inside_is_blocked(address):
-    assert http.blocked_address(ipaddress.ip_address(address)) is True
-
-
-def test_a_public_address_is_not_blocked():
-    assert http.blocked_address(ipaddress.ip_address("8.8.8.8")) is False
-    assert http.blocked_address(ipaddress.ip_address("2001:4860:4860::8888")) is False
 
 
 @pytest.mark.parametrize(
