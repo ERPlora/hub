@@ -1,5 +1,6 @@
 """Making, changing and deleting the business's document templates (INVOICE-F39). Whoever keeps the numbering keeps them, and at
-most one is the one new quotes and invoices start from: making one so takes it from the one that was."""
+most one is the one new quotes and invoices start from: making one so takes it from the one that was. Deleting one moves
+its documents to the one new documents start from, or to none when it was that one."""
 
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
@@ -8,8 +9,9 @@ from live.operations import operation
 from live.outbox import record_event
 
 from apps.invoice import events
+from apps.invoice.models import Invoice, Quote
 from apps.invoice.models_template import DocumentTemplate
-from apps.invoice.queries.document_templates import find_template, template_detail
+from apps.invoice.queries.document_templates import default_template, find_template, template_detail
 from apps.invoice.schemas.blocks import stored_blocks
 from apps.invoice.schemas.document_templates import (
     TemplateCreateIn,
@@ -134,13 +136,17 @@ def update_template(ctx: OperationContext, data: TemplateUpdateIn) -> dict:
             ),
         },
         "description": "Delete a template of quotes and invoices for good. The documents already made keep what they "
-        "say.",
+        "say and take the logo and colour of the template used for new documents.",
         "risk": "high",
     },
 )
 def delete_template(ctx: OperationContext, data: TemplateRefIn) -> dict:
     template = find_template(data.template_id, lock=True)
     gone = {"id": template.id, "name": template.name}
-    template.delete()
+    if not template.is_default:
+        heir = default_template()
+        for documents in (Quote.objects, Invoice.objects):
+            documents.filter(template=template).update(template=heir)
+    template.delete()  # The documents still on it, those of the one for new documents, keep none (SET_NULL).
     record_event(ctx, events.TEMPLATE_DELETED, {"template_id": str(gone["id"]), "name": gone["name"]})
     return gone

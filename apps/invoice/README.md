@@ -43,7 +43,8 @@ Sirve igual al restaurante y a la peluquería.
   rechazado o facturado, y caducado cuando pasa su validez sin respuesta. Su lista y su ficha, desde la que se descarga
   en PDF, se envía por correo y, aceptado, se convierte en factura (que se abre al emitirla). No entra en VeriFactu.
 - **Modelos** (F39, parcial): el negocio guarda modelos de sus presupuestos y facturas (nombre, color, logo propio,
-  bloques y nota al pie) y elige el de los documentos nuevos, por la API y el asistente; la hoja y el A4 aún no los usan.
+  bloques y nota al pie) y elige el de los documentos nuevos, por la API y el asistente; un presupuesto o una factura a
+  mano hechos por ahí nacen de su modelo. La hoja y el A4 aún no los usan.
 
 ## Ficha
 
@@ -58,7 +59,7 @@ Sirve igual al restaurante y a la peluquería.
 | Inicio | los pasos «Los datos de tu negocio» (`invoice.issuer.get`, `required=True`) y «Tu numeración de facturas» (`invoice.numbering.status`, recomendado) |
 | Operaciones | 31 consultas (`queries/`) y 33 acciones (`services/`), todas con `ai=`; 52 con ruta en `/api/invoice/…` (`invoice.issuer.sync`, las cuatro del hub de plataforma y las cinco de la entrega de los correos no tienen ruta: solo el sistema; las dos de la página pública del tique, `invoice.public.ticket` e `invoice.public.substitute`, tampoco: se llaman por la puerta pública de `base`, sin sesión) |
 | Eventos | 21, `invoice.invoice.{issued,rectified,paid}`, `invoice.series.{created,updated}`, `invoice.issuer.updated`, `invoice.email.{requested,sent,failed}`, `invoice.quote.{created,updated,sent,accepted,rejected,invoiced}`, `invoice.quote_email.{requested,sent,failed}`, `invoice.quote_numbering.updated` e `invoice.template.{saved,deleted}` (`events.py`); reacciona a `sale.sale.completed`, `sale.sale.refunded` y `sale.sale.voided` |
-| Migraciones | `0001_initial` … `0019_document_template` |
+| Migraciones | `0001_initial` … `0020_document_template_links` |
 | Admin | Django admin en `hubs.erplora.com`: series y emisor editables; facturas y líneas en solo lectura, sin alta ni borrado (solo las notas) |
 
 Las decisiones de diseño (el número se gasta al cobrar, el libro de números es la propia factura, la factura de

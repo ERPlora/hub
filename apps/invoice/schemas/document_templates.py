@@ -43,6 +43,34 @@ Color = Annotated[str, BeforeValidator(_lowercase), AfterValidator(_color), Fiel
 Name = _text(NAME_MAX_LENGTH, min_length=1)
 
 
+class TemplateLinkOut(Schema):
+    """The template whose logo and colour a quote or an invoice shows."""
+
+    id: UUID
+    name: str
+
+
+#: The template a new quote or manual invoice is born from.
+StartingTemplate = Annotated[
+    UUID | None,
+    Field(
+        title=A_TEMPLATE_TITLE,
+        description=TEMPLATE_ID + " It shows its logo and colour and starts with its free blocks and footer note unless "
+        "it sends its own. Leave it out for the template used for new documents.",
+        json_schema_extra=A_TEMPLATE,
+    ),
+]
+#: The free blocks of a new quote or manual invoice: its own, or left out, its template's.
+StartingBlocks = Annotated[
+    Blocks | None, Field(max_length=MAX_BLOCKS, description=BLOCKS + " Leave it out for its template's.")
+]
+#: The template whose look a quote or an invoice shows, as they read.
+ShownTemplate = Annotated[
+    TemplateLinkOut | None,
+    Field(description="The template whose logo and colour it shows; none: the business's logo and the usual colour."),
+]
+
+
 class TemplateListIn(Schema):
     """The business's templates."""
 

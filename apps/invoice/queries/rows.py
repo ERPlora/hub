@@ -14,6 +14,7 @@ from apps.invoice.document_issuer import document_issuer
 from apps.invoice.line_kinds import with_subtotals
 from apps.invoice.models import Invoice, InvoiceLine, Quote
 from apps.invoice.payment_details import printed_iban
+from apps.invoice.queries.document_templates import template_link
 from apps.invoice.queries.overdue import is_overdue
 from apps.invoice.queries.ownership import INVOICES
 from apps.invoice.queries.platform_reading import source_of, status_of
@@ -125,7 +126,7 @@ def remaining_of(invoice: Invoice) -> int:
 
 def _loaded(invoice: Invoice) -> Invoice:
     return (
-        Invoice.objects.select_related("rectifies", "substitutes")
+        Invoice.objects.select_related("rectifies", "substitutes", "template")
         .prefetch_related(
             Prefetch("lines", queryset=InvoiceLine.objects.order_by("position", "id")),
             Prefetch(
@@ -174,6 +175,7 @@ def invoice_detail(invoice: Invoice) -> dict:
         "sale_number": invoice.origin,
         "refund_id": invoice.source_refund_id,
         "quote": Quote.objects.filter(invoice=invoice).values("id", "number").first(),
+        "template": template_link(invoice.template),
         "rectifies": _link(invoice.rectifies),
         "substitutes": _link(invoice.substitutes),
         "substituted_by": _link(substituted_by),
