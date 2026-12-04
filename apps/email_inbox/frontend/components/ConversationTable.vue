@@ -69,7 +69,8 @@ const localPart = (address: string) => address.slice(0, address.lastIndexOf('@')
 const when = (value: string | null) => listTime(value, { locale: locale.value, yesterday: t('email_inbox.yesterday'), timeZone: props.zone });
 
 const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
-  { key: 'display_name', label: t('email_inbox.inbox.columns.contact'), priority: 'high', cell: 'contact', minWidth: '9rem' },
+  // Its share of the row holds a name and the chat's mark beside it whole at a desk.
+  { key: 'display_name', label: t('email_inbox.inbox.columns.contact'), priority: 'high', cell: 'contact', width: 'minmax(13rem,1.4fr)' },
   {
     key: 'summary',
     label: t('email_inbox.inbox.columns.subject'),
@@ -263,6 +264,7 @@ function chooseOrder(value: unknown): void {
   background: var(--ion-color-primary);
 }
 .ei-contact__chat {
+  flex: none;
   display: inline-flex;
   align-items: center;
   gap: 4px;
