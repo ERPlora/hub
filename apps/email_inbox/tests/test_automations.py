@@ -8,6 +8,7 @@ from apps.flow.queries import catalog
 pytestmark = HUB_DB
 
 OFFERED = {
+    "email_inbox.account.get",
     "email_inbox.account.list",
     "email_inbox.account.set_access",
     "email_inbox.agent.list",
@@ -18,6 +19,7 @@ OFFERED = {
     "email_inbox.conversation.mark_read",
     "email_inbox.conversation.move",
     "email_inbox.conversation.set_status",
+    "email_inbox.message.get",
     "email_inbox.message.list",
     "email_inbox.note.add",
     "email_inbox.note.get",

@@ -7,8 +7,12 @@ from uuid import UUID
 
 from django.core.exceptions import ValidationError
 from django.core.validators import EmailValidator, validate_email
+from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 from pydantic import AfterValidator, SecretStr, StringConstraints
+
+from base.schemas.assistant import names
+from base.schemas.people import HubRole
 
 Security = Literal["ssl", "starttls"]
 AccountStatus = Literal["connected", "importing", "password_rejected", "unreachable"]
@@ -23,6 +27,11 @@ SERVER_FIELDS = (
     "smtp_security",
     "smtp_username",
 )
+
+ACCOUNT = gettext_noop("Email account")
+# The assistant's card names an account by its address, and a person as the team sees them.
+AN_ACCOUNT = names("email_inbox.account.get", name=("address",))
+A_PERSON = names("base.hub_user.get")
 
 
 def _address(value: str) -> str:
@@ -122,7 +131,8 @@ class EmailAgentListIn(Schema):
 class EmailAgentOut(Schema):
     id: UUID = Field(description="The person's id in this business.")
     name: str = Field(description="Their name, as the team sees it.")
-    role: str = Field(description="Their role in the business.")
+    # Named as the team's roles, not as this app's own ``role`` (a folder's).
+    role: HubRole = Field(description="Their role in the business.", json_schema_extra={"choices_of": "base.role"})
 
 
 class EmailAgentPage(Schema):
@@ -188,7 +198,11 @@ class EmailAccountUpdateIn(Schema):
 
 
 class EmailAccountRefIn(Schema):
-    account_id: UUID = Field(description="The account's id.")
+    account_id: UUID = Field(title=ACCOUNT, description="The account's id.", json_schema_extra=AN_ACCOUNT)
+
+
+class EmailAccountGetIn(Schema):
+    id: UUID = Field(description="The account's id.")
 
 
 class EmailAccountRefOut(Schema):
@@ -196,9 +210,11 @@ class EmailAccountRefOut(Schema):
 
 
 class EmailAccountAccessIn(Schema):
-    account_id: UUID = Field(description="The account's id.")
-    people: list[UUID] = Field(
-        max_length=500, description="Every person of the team who sees it; whoever connected it always does."
+    account_id: UUID = Field(title=ACCOUNT, description="The account's id.", json_schema_extra=AN_ACCOUNT)
+    people: list[Annotated[UUID, Field(json_schema_extra=A_PERSON)]] = Field(
+        max_length=500,
+        title=gettext_noop("Who sees it"),
+        description="Every person of the team who sees it; whoever connected it always does.",
     )
 
 

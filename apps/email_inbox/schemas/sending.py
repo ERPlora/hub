@@ -14,7 +14,9 @@ from pydantic_core import InitErrorDetails, PydanticCustomError, ValidationError
 
 from apps.customer.schemas.fields import Email
 from apps.email_inbox.models import Message
-from base.schemas.assistant import IN_OWN_WORDS
+from apps.email_inbox.schemas.accounts import AN_ACCOUNT
+from apps.email_inbox.schemas.conversations import A_CONVERSATION, CONVERSATION
+from base.schemas.assistant import IN_OWN_WORDS, names
 
 #: The most the files of one email may weigh together: what the large mail services take (Gmail, Outlook and Yahoo,
 #: 25 MB). An account's server that takes less says so when it refuses the email.
@@ -27,6 +29,8 @@ TOO_HEAVY = _("The attachments may weigh %(mb)s MB at most.")
 TO_MISSING = _("Enter who it goes to.")
 SUBJECT_MISSING = _("Write the subject.")
 REPLY_OR_NEW = _("Give the conversation to reply in, or the account to write a new email from.")
+# The assistant's card names an email sent from the Hub by its subject, as its thread shows it.
+AN_EMAIL = names("email_inbox.message.get", name=("subject",))
 
 
 def _decodable(value: str) -> str:
@@ -70,14 +74,20 @@ def refused(model: str, field: str, message: str, value: object) -> ValidationEr
 
 class SendIn(Schema):
     conversation_id: UUID | None = Field(
-        None, description="The conversation to reply in. Leave it out to write a new email from account_id."
+        None,
+        title=CONVERSATION,
+        description="The conversation to reply in. Leave it out to write a new email from account_id.",
+        json_schema_extra=A_CONVERSATION,
     )
     account_id: UUID | None = Field(
-        None, description="The account to write a new email from, which starts a conversation of its own."
+        None,
+        title=gettext_noop("Send from"),
+        description="The account to write a new email from, which starts a conversation of its own.",
+        json_schema_extra=AN_ACCOUNT,
     )
     to: list[Email] = Field(
         default_factory=list,
-        title=gettext_noop("To"),
+        title=gettext_noop("Send to"),
         description="Who it goes to. A reply without it goes to the address the email it answers asks for (its "
         "Reply-To, else whoever sent it).",
         json_schema_extra=IN_OWN_WORDS,
@@ -117,7 +127,11 @@ class SendIn(Schema):
 
 
 class RetryIn(Schema):
-    id: UUID = Field(description="The email that did not leave, sent from the Hub.")
+    id: UUID = Field(
+        title=gettext_noop("Email"),
+        description="The email that did not leave, sent from the Hub.",
+        json_schema_extra=AN_EMAIL,
+    )
 
 
 class SentOut(Schema):
