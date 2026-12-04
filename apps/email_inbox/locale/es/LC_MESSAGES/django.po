@@ -122,17 +122,17 @@ msgstr "Enviar a"
 msgid "Cc"
 msgstr "Cc"
 
-msgid "Subject"
-msgstr "Asunto"
-
 msgid "Text"
 msgstr "Texto"
 
 msgid "Attachments"
 msgstr "Adjuntos"
 
-msgid "Up to %(count)d files and %(mb)d MB in all."
-msgstr "Hasta %(count)d archivos y %(mb)d MB en total."
+msgid "Up to %(count)d file and %(mb)d MB in all."
+msgid_plural "Up to %(count)d files and %(mb)d MB in all."
+msgstr[0] "Hasta %(count)d archivo y %(mb)d MB en total."
+msgstr[1] "Hasta %(count)d archivos y %(mb)d MB en total."
+msgstr[2] "Hasta %(count)d archivos y %(mb)d MB en total."
 
 msgid "The account %(address)s no longer accepts its password: until it is corrected, no email arrives or leaves from it."
 msgstr "La cuenta %(address)s ha dejado de aceptar la contraseña: hasta que se corrija no llega su correo ni sale nada desde ella."
@@ -246,3 +246,84 @@ msgstr "Pendiente"
 msgctxt "email conversation"
 msgid "Closed"
 msgstr "Cerrada"
+
+msgid "account"
+msgstr "cuenta"
+
+msgid "address"
+msgstr "dirección"
+
+msgid "assigned to"
+msgstr "asignada a"
+
+msgid "author"
+msgstr "autor"
+
+msgid "author name"
+msgstr "nombre del autor"
+
+msgid "channel"
+msgstr "canal"
+
+msgid "content"
+msgstr "contenido"
+
+msgid "conversation"
+msgstr "conversación"
+
+msgid "conversations"
+msgstr "conversaciones"
+
+msgid "created at"
+msgstr "creado el"
+
+msgid "customer"
+msgstr "cliente"
+
+msgid "date"
+msgstr "fecha"
+
+msgid "error code"
+msgstr "código de error"
+
+msgid "note"
+msgstr "nota"
+
+msgid "notes"
+msgstr "notas"
+
+msgid "origin"
+msgstr "origen"
+
+msgid "send key"
+msgstr "clave de envío"
+
+msgid "sent by"
+msgstr "enviado por"
+
+msgid "size"
+msgstr "tamaño"
+
+msgid "type"
+msgstr "tipo"
+
+msgid "unread"
+msgstr "sin leer"
+
+msgid "updated at"
+msgstr "actualizado el"
+
+msgid "Email subject"
+msgstr "Asunto"
+
+msgctxt "email"
+msgid "direction"
+msgstr "sentido"
+
+msgctxt "email"
+msgid "from"
+msgstr "de"
+
+msgctxt "email"
+msgid "to"
+msgstr "para"

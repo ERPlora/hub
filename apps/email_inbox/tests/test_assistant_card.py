@@ -64,7 +64,7 @@ def said(card: dict) -> dict:
                 "Send from": "pedidos@salon.example",
                 "Send to": ["ana@cliente.example", "luis@cliente.example"],
                 "Cc": ["jefe@salon.example"],
-                "Subject": "Presupuesto de la reforma",
+                "Email subject": "Presupuesto de la reforma",
                 "Text": "Te paso el presupuesto.",
                 "Attachments": ["presupuesto.pdf"],
             },

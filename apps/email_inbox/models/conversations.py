@@ -130,7 +130,9 @@ class Message(UUIDModel):
     conversation = models.ForeignKey(
         Conversation, on_delete=models.CASCADE, related_name="messages", verbose_name=_("conversation")
     )
-    direction = models.CharField(_("direction"), max_length=10, choices=Direction.choices, default=Direction.INBOUND)
+    direction = models.CharField(
+        pgettext_lazy("email", "direction"), max_length=10, choices=Direction.choices, default=Direction.INBOUND
+    )
     origin = models.CharField(_("origin"), max_length=10, choices=Origin.choices, default=Origin.MAILBOX)
     status = models.CharField(_("status"), max_length=10, choices=Status.choices, default=Status.RECEIVED)
     # The Message-ID header without its angle brackets; an email sent from the Hub has the one the Hub gave it.
@@ -142,10 +144,10 @@ class Message(UUIDModel):
     folder = models.CharField(_("folder"), max_length=10, blank=True)
     uidvalidity = models.BigIntegerField(_("UIDVALIDITY"), null=True, blank=True)
     uid = models.BigIntegerField(_("UID"), null=True, blank=True)
-    from_address = models.CharField(_("from"), max_length=254, blank=True)
+    from_address = models.CharField(pgettext_lazy("email", "from"), max_length=254, blank=True)
     from_name = models.CharField(_("from (name)"), max_length=200, blank=True)
     # Lists of {"address", "name"}.
-    to = models.JSONField(_("to"), default=list, blank=True)
+    to = models.JSONField(pgettext_lazy("email", "to"), default=list, blank=True)
     cc = models.JSONField(_("cc"), default=list, blank=True)
     reply_to = models.JSONField(_("reply to"), default=list, blank=True)
     subject = models.CharField(_("subject"), max_length=500, blank=True)

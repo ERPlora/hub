@@ -97,7 +97,7 @@ class SendIn(Schema):
     )
     subject: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] = Field(
         "",
-        title=gettext_noop("Subject"),
+        title=gettext_noop("Email subject"),
         description="The subject of a new email. A reply keeps the subject of the email it answers, with one «Re:».",
     )
     text: str = Field(
