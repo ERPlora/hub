@@ -180,14 +180,16 @@ function exportExcel(): void {
 </template>
 
 <style scoped>
+/* Each period as wide as its word (Ionic's iOS segment makes them equal), so «Mes pasado» is never cut on a phone. */
 .revenue-report__periods {
   max-width: 30rem;
+  grid-auto-columns: auto;
 }
 .revenue-report__periods ion-segment-button {
   min-width: 0;
   min-height: 40px;
-  --padding-start: 8px;
-  --padding-end: 8px;
+  --padding-start: 6px;
+  --padding-end: 6px;
 }
 .revenue-report__periods ion-label {
   font-size: 0.8125rem;

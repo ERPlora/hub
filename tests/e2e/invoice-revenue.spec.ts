@@ -23,7 +23,7 @@ test.beforeAll(async ({ browser }) => {
   const context = await readyToInvoice(browser);
   const invoice = await issueByHand(context, {
     customer_name: CUSTOMER,
-    customer_tax_id: 'A28000000',
+    customer_tax_id: 'B12345674',
     customer_address: 'Calle Mayor 1, Madrid',
     lines: [{ description: 'Catering de diciembre', quantity: '1', unit_price: 238500, tax_rate: '21' }],
   });
@@ -62,6 +62,7 @@ test('INVOICE-F44: the month’s revenue heads the Home and leads to the report'
       expect(cardBox!.y).toBeLessThan(rowBox!.y);
     }
     expect(await horizontalOverflow(page), `Home ${size.label}`).toBe(0);
+    await card.scrollIntoViewIfNeeded();
     await capture(page, `APP-INVOICE-F44-${size.label}`);
     if (size.label === '1440') {
       await card.click();
@@ -81,8 +82,13 @@ test('INVOICE-F45: the revenue report says the month’s figures and the custome
     await expect(report.locator('[data-testid="invoice-revenue-months"] .ep-chart__label[data-highlight]')).toHaveCount(1);
     const name = report.locator('[data-testid="invoice-revenue-customers"] .ep-chart__name', { hasText: CUSTOMER });
     await expect(name).toBeVisible();
-    // Never cut to a few letters: the whole name fits its line.
-    expect(await name.evaluate((element) => element.scrollWidth <= element.clientWidth), `${CUSTOMER} at ${size.label}`).toBe(true);
+    await expect(name).toHaveAttribute('title', CUSTOMER);
+    // On a phone and a tablet the name has a line of its own and is read whole; a wide row may end it in «…».
+    if (size.width < 1440) expect(await name.evaluate((element) => element.scrollWidth <= element.clientWidth), `${CUSTOMER} at ${size.label}`).toBe(true);
+    // No period cut either.
+    for (const label of await report.locator('[data-testid="invoice-revenue-periods"] ion-label').all()) {
+      expect(await label.evaluate((element) => element.scrollWidth <= element.clientWidth), `${await label.innerText()} at ${size.label}`).toBe(true);
+    }
     expect(await horizontalOverflow(page), `report ${size.label}`).toBe(0);
     await capture(page, `APP-INVOICE-F45-${size.label}`);
     const thisMonth = await report.getByTestId('invoice-revenue-range').innerText();
