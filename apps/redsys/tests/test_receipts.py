@@ -77,6 +77,13 @@ def test_the_added_permission_is_for_the_print_alone(paid, ana):
         run("sale.sale.get", {"sale_id": str(paid.sale_id)}, ana)
 
 
+def test_whoever_sees_the_online_payments_and_no_sales_prints_it_and_reads_its_document(paid, ana):
+    run("printing.printer.create", TILL)
+    cashier = OperationContext(scope=A, actor=ana.actor, permissions=frozenset({"redsys.view_payment"}), language="es")
+    assert run("redsys.payment.receipt", {"id": str(paid.id)}, cashier).sale.id == paid.sale_id
+    assert printed(cashier, paid).queued
+
+
 def test_without_a_receipt_printer_nothing_prints_and_it_is_still_to_print(paid, ana):
     with pytest.raises(Conflict) as refused:
         printed(ana, paid)

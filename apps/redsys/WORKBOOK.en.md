@@ -430,7 +430,7 @@ the API, and what the customer's phone and Redsys use, which comes in through th
 | How a payment a phone started is, by its id | Online orders, for the table's page | F04 | `redsys.payment.status` |
 
 ### What it offers: actions
-<!-- from WORKBOOK.md sha256:499dbdd222da -->
+<!-- from WORKBOOK.md sha256:47b59c9e84ab -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
@@ -445,7 +445,8 @@ the API, and what the customer's phone and Redsys use, which comes in through th
 | Marks a pending refund as made | decide the online payments | F11 | `redsys.refund.mark_done` |
 
 Marking as paid is **high risk** for the assistant (it charges the check and issues its fiscal document); marking as
-returned and retrying, too (they move money or say it has moved). Its card names the check, the amount and the order.
+not paid, too (it is not undone: after it, only Redsys's confirmation changes it); marking as returned and retrying, too
+(they move money or say it has moved). Its card names the check, the amount and the order, and no automation does them.
 
 The system's (no public route):
 

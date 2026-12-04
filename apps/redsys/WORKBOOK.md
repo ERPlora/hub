@@ -423,8 +423,9 @@ el móvil del cliente y Redsys, que entra por la puerta pública del Hub.
 | Vuelve a pedir a Redsys una devolución pendiente | decidir los pagos online | F11 | `redsys.refund.retry` |
 | Da por hecha una devolución pendiente | decidir los pagos online | F11 | `redsys.refund.mark_done` |
 
-Dar por pagado es de **riesgo alto** para el asistente (cobra la cuenta y emite su documento fiscal); dar por devuelta y
-reintentar, también (mueven dinero o dicen que se ha movido). Su tarjeta nombra la cuenta, el importe y el pedido.
+Dar por pagado es de **riesgo alto** para el asistente (cobra la cuenta y emite su documento fiscal); dar por no pagado,
+también (no se deshace: después solo lo cambia la confirmación de Redsys); dar por devuelta y reintentar, también (mueven
+dinero o dicen que se ha movido). Su tarjeta nombra la cuenta, el importe y el pedido, y ninguna automatización las hace.
 
 Del sistema (sin ruta pública):
 

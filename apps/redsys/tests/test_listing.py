@@ -156,6 +156,13 @@ class TestWhoSeesWhat:
         for whose in ("ana", "bea"):
             assert run("redsys.payment.get", {"id": str(paid[whose].id)}, staff["marta"]).sale.opens
 
+    def test_whoever_sees_the_online_payments_and_no_sales_reads_one_and_its_sale_does_not_open(self, staff, paid):
+        cashier = OperationContext(scope=A, actor=staff["ana"].actor, permissions=frozenset({"redsys.view_payment"}))
+        shown = run("redsys.payment.get", {"id": str(paid["bea"].id)}, cashier)
+        assert (shown.sale.number, shown.sale.opens) == (paid["numbers"]["bea"], False)
+        with pytest.raises(PermissionDenied):
+            run("sale.sale.get", {"sale_id": str(paid["bea"].sale_id)}, cashier)
+
     def test_without_seeing_the_online_payments_nothing_is_read(self, staff, paid):
         nobody = OperationContext(scope=A, actor=staff["ana"].actor, permissions=frozenset({"sale.view_sale"}))
         for name, data in (("redsys.payment.list", {}), ("redsys.payment.get", {"id": str(paid["ana"].id)})):

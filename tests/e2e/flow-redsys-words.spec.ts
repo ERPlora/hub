@@ -5,7 +5,8 @@
 // too: what starts it («a customer goes to pay their check by card»), its reads and its action, and the datum that says
 // whether a check can be paid; and the bank's notice of it: the action, and what it starts (the payment charged, not
 // made, or to give back). And what the staff does with the payments: what a printed receipt starts, the list a step
-// reads, printing a receipt, marking a payment as not paid and the datum of a receipt left to print. Nothing is saved.
+// reads, printing a receipt and the datum of a receipt left to print; deciding a payment needs a person, so it is no
+// action of an automation. Nothing is saved.
 import { expect, test } from '@playwright/test';
 
 import { eventsOpenIn, lookUp, option, withAppsOn } from './flow-helpers';
@@ -39,7 +40,6 @@ const LANGUAGES = [
       list: 'List the card payments from the tables',
       get: 'Read a card payment from a table',
       print: 'Print the receipt of a card payment from a table',
-      notPaid: 'Mark a card payment from a table as not paid',
       toPrint: 'Receipt to print',
     },
   },
@@ -69,7 +69,6 @@ const LANGUAGES = [
       list: 'Listar los pagos con tarjeta desde las mesas',
       get: 'Leer un pago con tarjeta desde una mesa',
       print: 'Imprimir el tique de un pago con tarjeta desde una mesa',
-      notPaid: 'Dar por no pagado un pago con tarjeta desde una mesa',
       toPrint: 'Tique por imprimir',
     },
   },
@@ -169,11 +168,11 @@ for (const language of LANGUAGES) {
         await lookUp(editor, 's2', { operation: 'redsys.payment.get', said: `${words.get} ${language.app}` });
         await editor.locator('[data-testid=flow-editor-add-command]').click();
         await editor.locator('[data-testid=flow-step-action-s3] input').click();
-        await expect(option(page, 'flow-step-action-s3', 'redsys.payment.print_receipt')).toHaveText(`${words.print} ${language.app}`);
-        const notPaid = option(page, 'flow-step-action-s3', 'redsys.payment.mark_not_paid');
-        await expect(notPaid).toHaveText(`${words.notPaid} ${language.app}`);
+        const print = option(page, 'flow-step-action-s3', 'redsys.payment.print_receipt');
+        await expect(print).toHaveText(`${words.print} ${language.app}`);
         await expect(option(page, 'flow-step-action-s3', 'redsys.payment.mark_paid')).toHaveCount(0);
-        await notPaid.scrollIntoViewIfNeeded();
+        await expect(option(page, 'flow-step-action-s3', 'redsys.payment.mark_not_paid')).toHaveCount(0);
+        await print.scrollIntoViewIfNeeded();
         expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
         await capture(page, `FLOW-REDSYS-STAFF-actions-${language.code}-${at}`);
         await option(page, 'flow-step-action-s3', 'task.task.create').click();

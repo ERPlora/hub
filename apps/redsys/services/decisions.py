@@ -6,7 +6,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict
-from live.operations import AI, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from apps.redsys import events
@@ -74,12 +74,13 @@ def mark_paid(ctx: OperationContext, data: PaymentRefIn) -> dict:
     permission=CHANGE_PAYMENT,
     input=PaymentRefIn,
     output=DecidedOut,
-    ai=AI(
-        description="Marks an unconfirmed online payment as not paid, by its id from redsys.payment.list, when its order "
-        "is not in Redsys's portal or shows declined there: the table's check stays as it was. A payment already "
-        "confirmed or decided is refused.",
-        risk="normal",
-        asks={
+    ai={
+        "description": "Marks an unconfirmed online payment as not paid, by its id from redsys.payment.list, when its "
+        "order is not in Redsys's portal or shows declined there: the table's check stays as it was. It is not taken "
+        "back: only Redsys's confirmation changes it after. A payment already confirmed or decided is refused.",
+        "risk": "high",
+        "preview": {"operation": "redsys.payment.get", "fields": ["title", "amount", "order_number"]},
+        "asks": {
             "en": (
                 "table 4's card payment was declined in Redsys: mark it as not paid",
                 "that card payment from the table never went through",
@@ -89,7 +90,7 @@ def mark_paid(ctx: OperationContext, data: PaymentRefIn) -> dict:
                 "ese pago con tarjeta de la mesa no se llegó a hacer",
             ),
         },
-    ),
+    },
 )
 def mark_not_paid(ctx: OperationContext, data: PaymentRefIn) -> dict:
     payment = _undecided(ctx, data)

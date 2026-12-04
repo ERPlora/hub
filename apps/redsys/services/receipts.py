@@ -2,6 +2,8 @@
 own print, the original while nothing printed it and a duplicate after, and the payment stops waiting for it. The row
 of the payment is locked, so two prints at once give one original."""
 
+from dataclasses import replace
+
 from live.context import OperationContext
 from live.operations import AI, operation
 from live.outbox import record_event
@@ -14,6 +16,9 @@ from apps.redsys.schemas.receipts import PrintIn
 from apps.sale.schemas.sales import PaperOut
 from base.operations import call
 
+#: What Sales' print reads and does besides the sale, added to that call alone: the QR of its VeriFactu record goes on
+#: the paper, and the paper goes to the printing queue.
+PRINT_PERMISSIONS = frozenset({"verifactu.view_record", "printing.print"})
 #: What the device printed itself: nothing went to the printing queue.
 ON_THIS_DEVICE = {"queued": False, "job_id": None, "printer": None, "waits_for_device": False}
 
@@ -48,7 +53,9 @@ def print_receipt(ctx: OperationContext, data: PrintIn) -> dict:
     printed = dict(ON_THIS_DEVICE)
     if not data.on_device:
         paper = {"sale_id": str(payment.sale_id), "duplicate": not payment.receipt_pending}
-        printed = call(sales_reader(ctx), "sale.sale.print", paper).model_dump()
+        printer = sales_reader(ctx)
+        printer = replace(printer, permissions=printer.permissions | PRINT_PERMISSIONS)
+        printed = call(printer, "sale.sale.print", paper).model_dump()
     payment.receipt_pending = False
     payment.save(update_fields=["receipt_pending"])
     record_event(ctx, events.PAYMENT_RECEIPT_PRINTED, {"id": str(payment.id), "sale_id": str(payment.sale_id)})

@@ -93,6 +93,12 @@ class TestMarkPaid:
         assert (payment.status, payment.decided_by) == ("test", actor_name(marta.actor))
         assert not Sale.objects.exists() and not events("redsys.payment.paid")
 
+    def test_in_production_a_live_payment_is_charged_also_after_the_settings_went_back_to_test(self, marta, on_production):
+        payment, _order = started(1050)
+        Payment.objects.filter(pk=payment.pk).update(environment="live")
+        assert decided("mark_paid", payment, marta).status == "paid"
+        assert Sale.objects.count() == 1 and len(events("redsys.payment.paid")) == 1
+
     def test_twice_charges_once(self, marta):
         payment, _order = started(1050)
         decided("mark_paid", payment, marta)

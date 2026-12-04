@@ -8,7 +8,7 @@ from uuid import UUID
 from django.db.models import Q, Sum
 from django.db.models.functions import Coalesce
 from live.context import OperationContext
-from live.errors import NotFound
+from live.errors import NotFound, PermissionDenied
 from live.operations import AI, INTERNAL, operation
 
 from apps.redsys.apps import VIEW_PAYMENT
@@ -19,8 +19,9 @@ from apps.redsys.schemas.settings import NoIn
 from base.operations import call
 from base.text_search import contains_text
 
-#: What reading a payment's sale adds to the caller: the sale is nobody's, or the waiter's who served the table.
-ALL_SALES = frozenset({"sale.view_all_sales"})
+#: What reading a payment's sale adds to the caller: the sale is nobody's, or the waiter's who served the table, and
+#: whoever sees the online payments may see no sales at all.
+ALL_SALES = frozenset({"sale.view_sale", "sale.view_all_sales"})
 ROW = ("id", "created_at", "title", "amount", "order_number", "status", "receipt_pending")
 
 
@@ -91,7 +92,7 @@ def _sale(ctx: OperationContext, sale_id: UUID) -> dict:
     ref = {"sale_id": str(sale_id)}
     try:
         return {"id": sale_id, "number": call(ctx, "sale.sale.get", ref).number, "opens": True}
-    except NotFound:
+    except (NotFound, PermissionDenied):
         return {"id": sale_id, "number": call(sales_reader(ctx), "sale.sale.get", ref).number, "opens": False}
 
 
