@@ -49,6 +49,9 @@ class TestNothingToBuy:
     def test_its_menu_gets_no_address_of_a_plan(self, enter):
         assert home_of(enter(ERP), ERP)["plan_url"] == ""
 
+    def test_its_assistant_is_told_it_is_erplora_s_own_so_it_asks_nobody_for_a_plan(self, enter):
+        assert home_of(enter(ERP), ERP)["platform"] is True
+
     def test_it_keeps_its_people_and_its_panel_on_erplora_com(self, enter, erp):
         home = home_of(enter(ERP), ERP)
 

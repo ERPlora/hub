@@ -355,7 +355,7 @@ action?", what it will do, in which app and with which data, and "Run it" and "C
 behind it). In a dangerous action, each datum on its own line and a box to type what it asks before "Run it".
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:67a9f1c709e4 -->
+<!-- from WORKBOOK.md sha256:ecc64919f803 -->
 
 | State | What the person sees |
 |---|---|
@@ -388,8 +388,8 @@ In the assistant's panel:
 |---|---|
 | Loading | Three dots that move in the assistant's bubble until the first text arrives ("The assistant is writing" for the screen reader), and "Transcribing…" while what was dictated is turned into text. |
 | Empty | The sparkles, "Ask me about your sales, your stock or anything about your business." (opened from the setup, "Review your business's setup. Choose an option or write your question.") and the shortcuts. An answer that ends without saying anything: "(no answer)". |
-| Error | In the bubble, with its way out: "The assistant could not be reached. Check the connection and try again.", "The assistant is not available right now. Try again in a few minutes." or "The answer was cut off.", with "Try again"; "This conversation is too long: start a new one." with "New conversation"; "Your session has ended. Sign in again to keep talking." with "Sign in again". Without Internet, in the foot, "No connection: you can write, and send when it is back.". |
-| No permission | What the person cannot do with their buttons, the assistant cannot either: it is not offered and, if it tries, the receipt reads "Not done, not allowed: …". With the month's messages spent, whoever is not the owner sees "Ask the business's owner to upgrade the plan." instead of "Upgrade plan". |
+| Error | In the bubble, with its way out: "The assistant could not be reached. Check the connection and try again.", "The assistant is not available right now. Try again in a few minutes." or "The answer was cut off.", with "Try again"; "The assistant is not available for this business: contact ERPlora's support.", without "Try again"; "This conversation is too long: start a new one." with "New conversation"; "Your session has ended. Sign in again to keep talking." with "Sign in again". Without Internet, in the foot, "No connection: you can write, and send when it is back.". |
+| No permission | What the person cannot do with their buttons, the assistant cannot either: it is not offered and, if it tries, the receipt reads "Not done, not allowed: …". With the month's messages spent, whoever is not the owner sees "Ask the business's owner to upgrade the plan." instead of "Upgrade plan"; in ERPlora's own business, which has no plan, nobody sees either: "This is ERPlora's own business: it has no plan.". |
 
 On the Settings · Data and backups screen:
 
@@ -3505,7 +3505,7 @@ nobody is left without a way out.
 Involved: BASE-F01, BASE-F12, BASE-F97
 
 ### BASE-F104 See the assistant's plan, the usage limit and extend it
-<!-- from WORKBOOK.md sha256:32b0692c70b1 -->
+<!-- from WORKBOOK.md sha256:5f167b2f3314 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3522,7 +3522,8 @@ Steps:
   5. The owner sees, in the browser, "Upgrade plan", which opens the plan's page on erplora.com in another tab,
      already signed in with their account (BASE-F11); in the app installed from the store it does not show. Whoever is
      not the owner sees "Ask the business's owner to upgrade the plan.". There are no message packs: it is extended by
-     upgrading the plan.
+     upgrading the plan. In ERPlora's own business, which has no plan, nobody sees "Upgrade plan" nor whom to ask for
+     it: the answer says "This is ERPlora's own business: it has no plan.".
   6. With a plan without the assistant, the foot says "Your plan does not include the assistant.", with "Upgrade
      plan" for the owner; the panel opens anyway.
   7. Asked how many messages are left or how many have been used this month ("how many messages do I have left this
@@ -3559,7 +3560,7 @@ If it fails: "The report could not be sent. Try again.", and the window stays op
 Involved: ASSISTANT-F23
 
 ### BASE-F106 The assistant without a connection, with the service down or without a plan
-<!-- from WORKBOOK.md sha256:b1eaa70683f3 -->
+<!-- from WORKBOOK.md sha256:bb466d643ea3 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3572,6 +3573,9 @@ Steps:
      "Try again". If the answer is cut half way, what was written stays, with "The answer was cut off." and "Try
      again".
   4. With too many questions in a row, "Too many questions in a row: wait 60 seconds and try again.".
+     If erplora.com does not serve the assistant of this business (it does not know it or the business does not work
+     now), "The assistant is not available for this business: contact ERPlora's support.", without "Try again": asking
+     again does not change it.
   5. If the session ends half way through the chat, "Your session has ended. Sign in again to keep talking." with
      "Sign in again".
   6. Running out of messages or having a plan without the assistant is no breakdown: BASE-F104.

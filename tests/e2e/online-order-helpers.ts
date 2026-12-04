@@ -242,6 +242,29 @@ export async function stopDelivering(owner: BrowserContext, zoneId: string): Pro
   await deliveryOrders(owner, false);
 }
 
+/** A phone run that orders ahead: its own dish, sold at `price`, today open all day with pickup and delivery on, and a
+ *  zone of its own that delivers to `postalCode` for €2.50. `label` names what it makes, and `later` is `openTodayForPickup`'s. */
+export async function startAheadRun(browser: Browser, stamp: string, label: string, price: number, postalCode: string) {
+  const dish = { name: `e2e Bravas ${stamp}`, sku: `E2E-${label.toUpperCase()}-${stamp}`, price };
+  const phone = await startPhoneRun(browser, `e2e ${label} ${stamp}`, dish);
+  const { openToday, later } = await openTodayForPickup(phone.owner, `e2e Abierto ${stamp}`);
+  const zone = { name: `e2e Centro ${stamp}`, postal_codes: [postalCode], min_order: 0, delivery_fee: 250 };
+  return { ...phone, openToday, later, deliveryZone: await deliverTo(phone.owner, zone) };
+}
+
+export type AheadRun = Awaited<ReturnType<typeof startAheadRun>>;
+
+/** What `startAheadRun` made, gone, with the orders ahead of the cards named `names` and those cards. */
+export async function endAheadRun(started: AheadRun, names: string[]): Promise<void> {
+  try {
+    for (const name of names) await forgetThePickups(started.owner, name, '');
+    await api(started.owner, A, 'POST', '/schedule/special_days/delete', { id: started.openToday });
+    await stopDelivering(started.owner, started.deliveryZone);
+  } finally {
+    await endPhoneRun(started);
+  }
+}
+
 /** What a customer's phone sends for delivery from the order-ahead page of `a` (while pickup is on, the page shows the
  *  menu): `line` to `delivery` (name, phone, address, postal code and time). */
 export async function sendDelivery(phone: Page, line: Line, delivery: Record<string, string>) {
