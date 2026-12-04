@@ -49,6 +49,9 @@ msgstr "No se pueden conectar cuentas de correo en este momento."
 msgid "The server does not answer. Check the server and the port."
 msgstr "El servidor no contesta. Revisa el servidor y el puerto."
 
+msgid "That server cannot be used: it is not a public internet address."
+msgstr "Ese servidor no se puede usar: no es una dirección pública de internet."
+
 #, python-format
 msgid "The server does not take the password: %(reason)s"
 msgstr "El servidor no acepta la contraseña: %(reason)s"

@@ -6,8 +6,12 @@ Every test with the database runs as production does: inside business A's own da
 """
 
 import datetime as dt
+import ipaddress
+import socket
+from urllib.parse import urlsplit
 
 import pytest
+import respx
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError
 from django.utils import translation
@@ -30,6 +34,8 @@ NOW = dt.datetime(2026, 10, 15, 10, 0, tzinfo=dt.UTC)
 #: The mailbox the tests that talk to the fake mail servers read and send from, and its password.
 MAILBOX = "citas@salon.example"
 MAILBOX_PASSWORD = "app-password"
+#: The public address every name resolves to under ``public_names``, as a server on the internet would.
+PUBLIC = "93.184.216.34"
 #: A Fernet key for the tests (32 bytes, URL-safe base64): never one of a real environment.
 TEST_CREDENTIALS_KEY = "kz0vB4yQ1tD7sJ8cR3mW6nX9pL2aF5hE0uG4iK7oZ1Y="
 
@@ -138,3 +144,45 @@ def english():
 def credentials_key(settings):
     """The key that seals the passwords; a test that needs it missing empties it."""
     settings.EMAIL_INBOX_CREDENTIALS_KEY = TEST_CREDENTIALS_KEY
+
+
+def _is_address(host: str) -> bool:
+    try:
+        ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    return True
+
+
+@pytest.fixture
+def public_names(monkeypatch):
+    """Every name resolves to ``PUBLIC``; an address, and ``localhost``, resolve as they do (the fake servers')."""
+    real = socket.getaddrinfo
+
+    def resolver(host, port, *args, **kwargs):
+        if host == "localhost" or _is_address(host):
+            return real(host, port, *args, **kwargs)
+        return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (PUBLIC, port))]
+
+    monkeypatch.setattr(socket, "getaddrinfo", resolver)
+
+
+def requested(url: str) -> respx.Route:
+    """The route of a GET of ``url`` as the Hub sends it once ``public_names`` resolved its name: to ``PUBLIC``, with
+    the name as its host."""
+    name = urlsplit(url).netloc
+    return respx.get(url__startswith=url.replace(name, PUBLIC, 1), headers={"host": name})
+
+
+@pytest.fixture
+def opened(monkeypatch) -> list[tuple]:
+    """Where the Hub opened a connection from now on (``socket.create_connection``), each made as asked."""
+    made: list[tuple] = []
+    real = socket.create_connection
+
+    def create_connection(address, *args, **kwargs):
+        made.append(address)
+        return real(address, *args, **kwargs)
+
+    monkeypatch.setattr(socket, "create_connection", create_connection)
+    return made

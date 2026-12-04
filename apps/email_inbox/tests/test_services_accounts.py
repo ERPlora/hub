@@ -131,6 +131,27 @@ def test_a_server_that_does_not_answer(fake_mail, mailbox, owner):
     assert Account.objects.count() == 0
 
 
+NOT_PUBLIC = "That server cannot be used: it is not a public internet address."
+NOT_PUBLIC_ES = "Ese servidor no se puede usar: no es una dirección pública de internet."
+
+
+def test_a_server_inside_is_refused_on_its_fields_and_never_connected_to(fake_mail, mailbox, owner, settings):
+    settings.EMAIL_INBOX_TRUSTED_ADDRESSES = []
+    with translation.override("es"), pytest.raises(OperationError) as refused:
+        connect(fake_mail, as_person(owner, "hub_owner", language="es"))
+    assert (refused.value.code, refused.value.status) == ("email_inbox.server_not_allowed", 422)
+    assert refused.value.message == NOT_PUBLIC_ES
+    assert refused.value.fields == {"imap_host": NOT_PUBLIC_ES, "smtp_host": NOT_PUBLIC_ES}
+    assert (Account.objects.count(), fake_mail.commands, fake_mail.received) == (0, [], [])
+
+
+def test_an_outgoing_server_inside_is_refused_on_its_own_field(fake_mail, mailbox, owner):
+    with pytest.raises(OperationError) as refused:
+        connect(fake_mail, as_person(owner, "hub_owner"), smtp_host="169.254.169.254")
+    assert (refused.value.code, refused.value.fields) == ("email_inbox.server_not_allowed", {"smtp_host": NOT_PUBLIC})
+    assert (Account.objects.count(), fake_mail.received) == (0, [])
+
+
 @respx.mock
 def test_without_the_server_it_is_found_as_thunderbird_finds_it(fake_mail, mailbox, owner):
     fields = fake_mail.account_fields(ADDRESS)
@@ -334,6 +355,16 @@ def test_a_refused_correction_leaves_the_account_as_it_was(fake_mail, mailbox, o
     assert refused.value.code == "email_inbox.password_rejected"
     assert (account.status, credentials.unseal(account.password_token)) == ("password_rejected", "old")
     assert recorded(events.ACCOUNT_UPDATED) == []
+
+
+def test_a_correction_to_a_server_inside_is_refused_and_leaves_the_account_as_it_was(fake_mail, mailbox, owner):
+    account = make_account(ADDRESS, status=Account.Status.UNREACHABLE)
+    with pytest.raises(OperationError) as refused:
+        update(fake_mail, as_person(owner, "hub_owner"), account, imap_host="10.0.0.5")
+    account.refresh_from_db()
+    assert (refused.value.code, refused.value.fields) == ("email_inbox.server_not_allowed", {"imap_host": NOT_PUBLIC})
+    assert (account.imap_host, account.status) == ("imap.salon.example", "unreachable")
+    assert (recorded(events.ACCOUNT_UPDATED), fake_mail.commands) == ([], [])
 
 
 def test_correcting_an_account_that_is_gone(fake_mail, mailbox, owner):

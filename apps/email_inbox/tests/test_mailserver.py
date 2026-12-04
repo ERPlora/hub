@@ -4,13 +4,15 @@ fail, each with what the server said. Always against the fake servers of ``fake_
 
 import datetime as dt
 import socket
+from dataclasses import replace
 
 import pytest
 from django.core.mail import EmailMessage
 
 from apps.email_inbox import credentials, mailserver
-from apps.email_inbox.mailserver import Endpoint, PasswordRejected, Refused, Unreachable
+from apps.email_inbox.mailserver import Endpoint, PasswordRejected, Refused, ServerNotAllowed, Unreachable
 from apps.email_inbox.models import Account
+from apps.email_inbox.tests.conftest import PUBLIC
 from apps.email_inbox.tests.fake_mail import fake_mail, fake_mail_certificate
 
 #: The fixtures this module takes from the fake servers.
@@ -111,7 +113,8 @@ def test_a_server_nobody_answers_on_is_unreachable(fake_mail):
     assert unreachable.value.message
 
 
-def test_a_server_that_never_answers_is_unreachable_once_the_wait_is_over():
+def test_a_server_that_never_answers_is_unreachable_once_the_wait_is_over(settings):
+    settings.EMAIL_INBOX_TRUSTED_ADDRESSES = ["127.0.0.1"]
     silent = socket.socket()
     silent.bind(("127.0.0.1", 0))
     silent.listen()
@@ -181,3 +184,120 @@ def test_probe_of_an_outgoing_server_nobody_answers_on(fake_mail, mailbox):
     with pytest.raises(Unreachable):
         mailserver.probe(incoming, Endpoint("127.0.0.1", closed_port(), "ssl", ADDRESS), PASSWORD)
 
+
+
+# Only a public internet address: never the business's network, this machine nor the cloud
+
+
+NOT_PUBLIC = "That server cannot be used: it is not a public internet address."
+
+
+def resolving(monkeypatch, *answers: list[str]) -> list[str]:
+    """The name server answers ``mail.salon.example`` and ``localhost`` with each of ``answers`` in turn, and fails
+    once they run out; the names it was asked, in the list returned. Any other host resolves as it does."""
+    real, left, asked = socket.getaddrinfo, list(answers), []
+
+    def resolver(host, port, *args, **kwargs):
+        if host not in ("mail.salon.example", "localhost"):
+            return real(host, port, *args, **kwargs)
+        asked.append(host)
+        if not left:
+            raise socket.gaierror(socket.EAI_NONAME, "a second answer, never asked for")
+        return [(socket.AF_INET6 if ":" in a else socket.AF_INET, socket.SOCK_STREAM, 6, "", (a, port)) for a in left.pop(0)]
+
+    monkeypatch.setattr(socket, "getaddrinfo", resolver)
+    return asked
+
+
+def refused_everywhere(endpoint: Endpoint) -> list[ServerNotAllowed]:
+    """What reading, sending and trying ``endpoint`` (as both servers) fail with."""
+    failures = []
+    with pytest.raises(ServerNotAllowed) as reading, mailserver.imap(endpoint, PASSWORD):
+        pass
+    failures.append(reading.value)
+    with pytest.raises(ServerNotAllowed) as sending, mailserver.smtp_errors():
+        mailserver.smtp_backend(endpoint, PASSWORD).send_messages([EmailMessage("Hola", "Texto", ADDRESS, [ADDRESS])])
+    failures.append(sending.value)
+    with pytest.raises(ServerNotAllowed) as trying:
+        mailserver.probe(endpoint, endpoint, PASSWORD)
+    failures.append(trying.value)
+    return failures
+
+
+@pytest.mark.parametrize("host", ["127.0.0.1", "10.0.0.5", "169.254.169.254", "::1"])
+def test_an_address_inside_is_never_connected_to(host, settings, opened):
+    settings.EMAIL_INBOX_TRUSTED_ADDRESSES = []
+    failures = refused_everywhere(Endpoint(host, 993, "ssl", ADDRESS))
+    assert [(failure.message, failure.host) for failure in failures] == [(NOT_PUBLIC, host)] * 3
+    assert all(isinstance(failure, Unreachable) for failure in failures)
+    assert opened == []
+
+
+@pytest.mark.parametrize("security", ["ssl", "starttls"])
+def test_this_machine_is_refused_even_with_the_fake_servers_there(fake_mail, mailbox, settings, opened, security):
+    settings.EMAIL_INBOX_TRUSTED_ADDRESSES = []
+    incoming, outgoing = endpoints(fake_mail, security)
+    with pytest.raises(ServerNotAllowed):
+        mailserver.probe(incoming, outgoing, PASSWORD)
+    with pytest.raises(ServerNotAllowed), mailserver.smtp_errors():
+        mailserver.smtp_backend(outgoing, PASSWORD).send_messages([EmailMessage("Hola", "Texto", ADDRESS, [ADDRESS])])
+    assert (opened, fake_mail.commands, fake_mail.received) == ([], [], [])
+
+
+def test_a_name_that_resolves_inside_is_refused(settings, monkeypatch, opened):
+    settings.EMAIL_INBOX_TRUSTED_ADDRESSES = []
+    resolving(monkeypatch, *[["10.0.0.5"]] * 3)
+    assert [failure.host for failure in refused_everywhere(Endpoint("mail.salon.example", 993, "ssl", ADDRESS))] == [
+        "mail.salon.example"
+    ] * 3
+    assert opened == []
+
+
+def test_a_name_with_a_public_address_and_one_inside_is_refused_whole(settings, monkeypatch, opened):
+    settings.EMAIL_INBOX_TRUSTED_ADDRESSES = []
+    resolving(monkeypatch, *[[PUBLIC, "10.0.0.5"]] * 3)
+    refused_everywhere(Endpoint("mail.salon.example", 993, "ssl", ADDRESS))
+    assert opened == []
+
+
+def test_a_name_nobody_knows_is_unreachable(monkeypatch, opened):
+    resolving(monkeypatch)
+    with pytest.raises(Unreachable) as unreachable, mailserver.imap(Endpoint("mail.salon.example", 993, "ssl", ADDRESS), PASSWORD):
+        pass
+    assert not isinstance(unreachable.value, ServerNotAllowed)
+    assert opened == []
+
+
+@pytest.mark.parametrize("security", ["ssl", "starttls"])
+def test_it_connects_to_the_address_it_checked_never_to_a_second_answer(fake_mail, mailbox, monkeypatch, security):
+    # DNS rebinding: the name answers once with an address that passes, then with nothing at all. Each connection goes
+    # to the address that was checked; it never asks the name again.
+    asked = resolving(monkeypatch, ["127.0.0.1"], ["127.0.0.1"], ["127.0.0.1"])
+    incoming, outgoing = (replace(endpoint, host="localhost") for endpoint in endpoints(fake_mail, security))
+    mailserver.probe(incoming, outgoing, PASSWORD)
+    mailserver.smtp_backend(outgoing, PASSWORD).send_messages([EmailMessage("Hola", "Texto", ADDRESS, [ADDRESS])])
+    assert asked == ["localhost"] * 3
+    assert "LOGIN" in [command.name for command in fake_mail.commands]
+    assert len(fake_mail.received) == 1
+
+
+@pytest.mark.parametrize("security", ["ssl", "starttls"])
+def test_a_public_server_is_reached_at_its_address_and_its_certificate_checked_by_its_name(
+    fake_mail, mailbox, settings, monkeypatch, security
+):
+    # The name resolves to a public address; the connection to it is taken to the fake server. The certificate names
+    # «localhost» and 127.0.0.1, never that address: it only passes when TLS checks it by the name.
+    settings.EMAIL_INBOX_TRUSTED_ADDRESSES = []
+    resolving(monkeypatch, [PUBLIC], [PUBLIC], [PUBLIC])
+    real, reached = socket.create_connection, []
+
+    def create_connection(address, *args, **kwargs):
+        reached.append(address)
+        return real(("127.0.0.1", address[1]) if address[0] == PUBLIC else address, *args, **kwargs)
+
+    monkeypatch.setattr(socket, "create_connection", create_connection)
+    incoming, outgoing = (replace(endpoint, host="localhost") for endpoint in endpoints(fake_mail, security))
+    mailserver.probe(incoming, outgoing, PASSWORD)
+    mailserver.smtp_backend(outgoing, PASSWORD).send_messages([EmailMessage("Hola", "Texto", ADDRESS, [ADDRESS])])
+    assert reached == [(PUBLIC, incoming.port), (PUBLIC, outgoing.port), (PUBLIC, outgoing.port)]
+    assert len(fake_mail.received) == 1

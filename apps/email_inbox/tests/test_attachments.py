@@ -127,6 +127,18 @@ def test_a_server_that_does_not_answer_says_to_try_again(photo):
     assert str(en_espanol.value) == "No se ha podido traer el adjunto del buzón. Inténtalo de nuevo en unos minutos."
 
 
+def test_a_mailbox_inside_says_to_try_again_and_is_never_connected_to(fake_mail, photo, settings):
+    message, file = photo
+    settings.EMAIL_INBOX_TRUSTED_ADDRESSES = []
+    before = len(fake_mail.commands)
+
+    with pytest.raises(OperationError) as refused:
+        fetch(message, file)
+
+    assert (refused.value.status, refused.value.code) == (503, "email_inbox.mailbox_unreachable")
+    assert len(fake_mail.commands) == before
+
+
 def test_a_file_the_mailbox_does_not_have_yet_is_served_from_the_hubs_copy(fake_mail, account):
     conversation = make_conversation(account)
     file_id = uuid.uuid7()

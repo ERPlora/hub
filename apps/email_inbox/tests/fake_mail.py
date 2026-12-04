@@ -11,6 +11,10 @@ test session; ``ca-bundle.pem`` holds that authority plus the usual public ones 
 - on its own, for the browser tests, the bundle is written into ``--state-dir`` and the Hub that those tests start is
   given ``SSL_CERT_FILE=<state-dir>/ca-bundle.pem``.
 
+The Hub never connects to an address that is not a public internet address, and these servers listen on this machine.
+``EMAIL_INBOX_TRUSTED_ADDRESSES`` lets this machine's address through, a setting never read from the environment: the
+``fake_mail`` fixture sets it in pytest, and ``config.settings_e2e`` (the browser tests' Hub runs with it) sets it there.
+
 On its own::
 
     uv run python -m apps.email_inbox.tests.fake_mail --imap-port 1993 --smtp-port 1465 \\
@@ -308,9 +312,11 @@ def fake_mail_certificate(tmp_path_factory) -> Certificate:
 
 
 @pytest.fixture
-def fake_mail(fake_mail_certificate, monkeypatch):
-    """Both fake servers, started; the default TLS context trusts them until the test ends."""
+def fake_mail(fake_mail_certificate, monkeypatch, settings):
+    """Both fake servers, started; the default TLS context trusts them, and the Hub connects to this machine's address,
+    until the test ends."""
     monkeypatch.setenv("SSL_CERT_FILE", str(fake_mail_certificate.bundle))
+    settings.EMAIL_INBOX_TRUSTED_ADDRESSES = [HOST, "::1"]
     mail = FakeMail(fake_mail_certificate).start()
     yield mail
     mail.stop()
