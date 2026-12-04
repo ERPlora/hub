@@ -196,3 +196,9 @@ msgstr "%(name)s no tiene acceso a esta cuenta de correo."
 
 msgid "You may only delete your own notes."
 msgstr "Solo puedes borrar tus propias notas."
+
+msgid "This email is no longer in the mailbox."
+msgstr "Este correo ya no está en el buzón."
+
+msgid "The attachment could not be brought from the mailbox. Try again in a few minutes."
+msgstr "No se ha podido traer el adjunto del buzón. Inténtalo de nuevo en unos minutos."

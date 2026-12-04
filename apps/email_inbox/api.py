@@ -18,6 +18,7 @@ from apps.email_inbox.schemas.accounts import (
     EmailAccountUpdateIn,
     EmailAgentListIn,
 )
+from apps.email_inbox.schemas.attachments import AttachmentFetchIn
 from apps.email_inbox.schemas.conversations import (
     AssignIn,
     ConversationListIn,
@@ -30,6 +31,7 @@ from apps.email_inbox.schemas.messages import MessageListIn
 from apps.email_inbox.schemas.notes import NoteAddIn, NoteListIn, NoteRefIn
 from apps.email_inbox.schemas.sending import MAX_SEND_BODY, RetryIn, SendIn
 from base.request_body import accept_body_up_to
+
 
 router = Router(tags=["email_inbox"])
 
@@ -142,3 +144,19 @@ async def note_add(request, data: NoteAddIn):
 @bind(router, "email_inbox.note.delete", "/email_inbox/notes/delete")
 async def note_delete(request, data: NoteRefIn):
     return await run_operation(request, services.notes.delete_note, data)
+
+
+# Reading
+
+
+@bind(router, "email_inbox.account.refresh", "/email_inbox/accounts/refresh")
+async def account_refresh(request):
+    return await run_operation(request, services.sync.refresh)
+
+
+# Attachments
+
+
+@bind(router, "email_inbox.attachment.fetch", "/email_inbox/attachments/fetch")
+async def attachment_fetch(request, data: AttachmentFetchIn):
+    return await run_operation(request, services.attachments.fetch, data)

@@ -30,6 +30,18 @@ class EmailInboxConfig(LiveAppConfig):
     verticals = []
     requires = ["customer"]
     default_auto_field = "django.db.models.BigAutoField"
+    # The accounts are read every 5 minutes (their ``sync_due_at``) in a business used this week, and at the worker's
+    # hourly check in one that was not: the minute of the cron only says how soon an account due is read.
+    scheduled_tasks = [
+        {
+            "name": "read_accounts",
+            "operation": "email_inbox.account.sync",
+            "cron": "* * * * *",
+            "catch_up": "collapse",
+            "pending": "email_inbox.account.next_sync",
+            "paced_by_use": True,
+        }
+    ]
     # Not declared on purpose: ``email_inbox.receive``, which only the system context holds (reading the mailboxes,
     # the deliveries and the reactions to Customers).
     permissions = {
