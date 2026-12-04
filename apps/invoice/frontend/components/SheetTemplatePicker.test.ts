@@ -9,7 +9,8 @@ import type { TemplateMenu } from '../composables/useTemplateMenu';
 import { plain } from '../lib/format';
 import SheetTemplatePicker from './SheetTemplatePicker.vue';
 
-vi.mock('../../../../base/frontend/lib/phone', () => import('../__tests__/screen'));
+vi.mock('@erplora/ui/shell', (actual) => import('../../../../base/frontend/__tests__/narrow-page').then((m) => m.shellWithNarrowPage(actual)));
+vi.mock('../../../../base/frontend/lib/desktop', () => import('../__tests__/screen'));
 
 async function setup(size: { phone?: boolean; desktop?: boolean } = {}, canChoose = true) {
   Object.assign(screen, { phone: false, desktop: false, ...size });

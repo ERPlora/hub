@@ -2,9 +2,11 @@
 // (journey-screens.ts), in Spanish and with names as long as real ones (text-fits-seed.ts), at the three sizes, reads
 // its texts whole (text-cut.ts): no text cut by its box with no title to read it whole, no short word split over two
 // lines, and nothing past the right edge of the page. The screens of one record open the seed's record (its
-// automation's editor and History). Any text cut fails, with a screenshot of where it showed. The walk of every screen runs every night with the rest of the e2e; the browser smoke, which
-// stops a merge, runs the agenda «By professional», day and week, which sits behind a switch of its screen. On the day,
-// each appointment says whole who and what, there and then: a title that gives it whole is not enough.
+// automation's editor and History). Any text cut fails, with a screenshot of where it showed. The walk of every screen
+// runs every night with the rest of the e2e, also on a tablet with the assistant docked beside the screen, which leaves
+// it about 460 px; the browser smoke, which stops a merge, runs the agenda «By professional», day and week, which sits
+// behind a switch of its screen. On the day, each appointment says whole who and what, there and then: a title that
+// gives it whole is not enough.
 // Every step that waits on the browser has a time limit (within-time.ts): a page that never answers fails its test.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
@@ -12,13 +14,25 @@ import { A, capture, horizontalOverflow, settled, shown, signedInSpanish, turnOf
 import { journeyApps, registeredRoutes, screensAmong } from './journey-screens';
 import { cutTexts, measureInOneFont } from './text-cut';
 import { BOOKED_DAY, recordScreens, removeLongTexts, seedLongTexts } from './text-fits-seed';
+import { openAssistant } from './topbar';
 import { withinTime } from './within-time';
 
-const SIZES = [
+interface Size {
+  label: string;
+  width: number;
+  height: number;
+  /** With the assistant's panel docked beside the screen. */
+  assistant?: boolean;
+}
+
+const SIZES: readonly Size[] = [
   { label: '1440', width: 1440, height: 900 },
   { label: '820', width: 820, height: 1180 },
   { label: '375', width: 375, height: 667 },
-] as const;
+];
+
+/** The sizes of the nightly walk: the three, and the tablet with the assistant docked beside the screen. */
+const NIGHT_SIZES: readonly Size[] = [SIZES[0], SIZES[1], { label: '820-assistant', width: 820, height: 1180, assistant: true }, SIZES[2]];
 
 /** What a screen shows while it loads: it is measured once nothing of this is on view. */
 const LOADING = ['ion-spinner', 'ion-loading', 'ion-skeleton-text', '[aria-busy="true"]', '[data-testid$="-loading"]']
@@ -59,12 +73,27 @@ async function cutsOnView(page: Page, whole?: string): Promise<Omit<Seen, 'scree
   return past > 0 ? [...cuts, { kind: 'overflow', box: 'page', text: `${past} px past the right edge` }] : cuts;
 }
 
+const panel = (page: Page) => page.locator('[data-testid=assistant-panel]');
+
+/** The assistant's panel open and docked beside the screen, which takes the width it leaves. */
+async function docked(page: Page): Promise<void> {
+  await openAssistant(page);
+  await expect(page.locator('html')).toHaveClass(/assistant-docked/);
+}
+
+/** The panel closed with Escape: the screen takes the whole window again. */
+async function undocked(page: Page): Promise<void> {
+  await page.keyboard.press('Escape');
+  await expect(panel(page)).toHaveAttribute('data-open', 'false');
+}
+
 /** The texts cut on the screen on view at each size, a screenshot of each size that cuts one. */
-async function measured(page: Page, screen: string, whole?: string): Promise<Seen[]> {
+async function measured(page: Page, screen: string, whole?: string, sizes: readonly Size[] = SIZES): Promise<Seen[]> {
   const out: Seen[] = [];
-  for (const size of SIZES) {
+  for (const size of sizes) {
     const where = `${screen} at ${size.label}`;
-    await withinTime(`resizing ${where}`, page.setViewportSize(size), STEP_MS);
+    await withinTime(`resizing ${where}`, page.setViewportSize({ width: size.width, height: size.height }), STEP_MS);
+    if (size.assistant) await withinTime(`docking the assistant beside ${where}`, docked(page), STEP_MS);
     await withinTime(`settling ${where}`, settled(page), STEP_MS);
     // A page Ionic is still bringing in is painted at opacity 0: measured then, it would show nothing to cut.
     await expect(shown(page), `${where} on view`).not.toHaveClass(/ion-page-invisible/, { timeout: 20_000 });
@@ -73,6 +102,7 @@ async function measured(page: Page, screen: string, whole?: string): Promise<See
     const cuts = (await withinTime(`the scan of ${where}`, cutsOnView(page, whole), STEP_MS)).map((cut) => ({ screen, size: size.label, ...cut }));
     if (cuts.length) await withinTime(`the screenshot of ${where}`, capture(page, snapName(cuts[0])), STEP_MS);
     out.push(...cuts);
+    if (size.assistant) await withinTime(`closing the assistant beside ${where}`, undocked(page), STEP_MS);
   }
   return out;
 }
@@ -81,14 +111,14 @@ async function measured(page: Page, screen: string, whole?: string): Promise<See
 const opened = (page: Page, address: string): Promise<unknown> =>
   withinTime(`opening ${address}`, page.goto(address, { timeout: STEP_MS }), STEP_MS + 5_000);
 
-/** The texts cut on the agenda «By professional», by day and by week, on the booked day. */
-async function agendaCuts(page: Page): Promise<Seen[]> {
+/** The texts cut on the agenda «By professional», by day and by week, on the booked day, at each of `sizes`. */
+async function agendaCuts(page: Page, sizes: readonly Size[]): Promise<Seen[]> {
   const seen: Seen[] = [];
   for (const switched of SWITCHED) {
     await page.setViewportSize(SIZES[0]);
     await opened(page, addressOf('/appointment/agenda'));
     for (const testid of switched.open) await page.locator(`[data-testid=${testid}]:visible`).click({ timeout: STEP_MS });
-    seen.push(...(await measured(page, switched.screen, switched.whole)));
+    seen.push(...(await measured(page, switched.screen, switched.whole, sizes)));
   }
   return seen;
 }
@@ -112,30 +142,30 @@ test.afterAll(async () => {
 
 test('the agenda «By professional», by day and by week, reads its customers and services whole at the three sizes @smoke', async () => {
   test.setTimeout(180_000);
-  const seen = await agendaCuts(page);
+  const seen = await agendaCuts(page, SIZES);
   expect(seen.map(described), 'texts cut').toEqual([]);
 });
 
-test('every screen of one record the seed fills reads its texts whole, in Spanish, at the three sizes', async () => {
+test('every screen of one record the seed fills reads its texts whole, in Spanish, at the three sizes and beside the assistant', async () => {
   test.setTimeout(180_000);
   expect(recordScreens.length, 'screens of one record the seed opened').toBeGreaterThan(0);
   const seen: Seen[] = [];
   for (const screen of recordScreens) {
     await page.setViewportSize(SIZES[0]);
     await opened(page, screen);
-    seen.push(...(await measured(page, screen)));
+    seen.push(...(await measured(page, screen, undefined, NIGHT_SIZES)));
   }
   expect(seen.map(described), 'texts cut').toEqual([]);
 });
 
-test('every screen of the salon and restaurant journeys reads its texts whole, in Spanish, at the three sizes', async () => {
+test('every screen of the salon and restaurant journeys reads its texts whole, in Spanish, at the three sizes and beside the assistant', async () => {
   test.setTimeout(600_000);
   await opened(page, '/');
   const screens = screensAmong(await withinTime('reading the routes', registeredRoutes(page), STEP_MS), journeyApps());
-  const seen = await agendaCuts(page);
+  const seen = await agendaCuts(page, NIGHT_SIZES);
   for (const screen of screens) {
     await opened(page, addressOf(screen));
-    seen.push(...(await measured(page, screen)));
+    seen.push(...(await measured(page, screen, undefined, NIGHT_SIZES)));
   }
   expect(seen.map(described), 'texts cut').toEqual([]);
 });

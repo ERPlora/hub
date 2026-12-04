@@ -7,12 +7,11 @@
 // colour (INVOICE-F39). While it is written, the page offers the assistant its tool, and what the assistant proposes
 // waits on the sheet for the person to accept or undo it (INVOICE-F40).
 import { InlineFeedback, StatusPill, useAssistantPageTools } from '@erplora/ui/components';
-import { AppPage, TopbarButton, useSession } from '@erplora/ui/shell';
+import { AppPage, TopbarButton, useNarrowPage, useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed, shallowRef } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { usePhone } from '../../../../base/frontend/lib/phone';
 import DocumentFacts from '../components/DocumentFacts.vue';
 import DocumentFrame from '../components/DocumentFrame.vue';
 import QuoteHeadDates from '../components/QuoteHeadDates.vue';
@@ -43,7 +42,7 @@ const t = useT();
 const locale = useLocale();
 const router = useRouter();
 const session = useSession();
-const phone = usePhone();
+const phone = useNarrowPage();
 const canAdd = computed(() => session.can('invoice.add_quote'));
 const canInvoice = computed(() => canAdd.value && session.can('invoice.add_invoice'));
 

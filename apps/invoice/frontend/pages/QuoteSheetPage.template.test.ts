@@ -14,7 +14,8 @@ import type { QuoteOut } from '../operations/quotes';
 import type { TemplateRowOut } from '../operations/templates';
 import QuoteSheetPage from './QuoteSheetPage.vue';
 
-vi.mock('../../../../base/frontend/lib/phone', () => import('../__tests__/screen'));
+vi.mock('@erplora/ui/shell', (actual) => import('../../../../base/frontend/__tests__/narrow-page').then((m) => m.shellWithNarrowPage(actual)));
+vi.mock('../../../../base/frontend/lib/desktop', () => import('../__tests__/screen'));
 beforeEach(() => Object.assign(screen, { phone: false, desktop: true }));
 
 const CREATE = '/api/invoice/quotes';

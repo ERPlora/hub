@@ -151,7 +151,7 @@ test('with the assistant docked beside the screen, the stack is centred on the s
   for (const size of THREE_SIZES.filter((each) => each.width >= 768)) {
     await test.step(size.label, async () => {
       await home(page, size);
-      expect(compactBar(page)).toBe(false);
+      expect(await compactBar(page)).toBe(false);
       const panel = page.locator('[data-testid="assistant-panel"]');
       if ((await panel.getAttribute('data-open')) !== 'true') await shown(page).locator('[data-testid="assistant-button"]').click();
       await expect(panel).toHaveAttribute('data-open', 'true');

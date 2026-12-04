@@ -1,29 +1,38 @@
 // The end of the hub's topbar, as a person reaches it. From a tablet «My apps», the assistant's sparkles and the bell
-// are buttons on the bar. On a phone (under 768 px) the bar keeps two buttons at its end, the shell's «⋮» and the bell:
-// «My apps» and the assistant are rows of «⋮», and each one opens once the menu has gone.
+// are buttons on the bar. On a narrow page (767 px or less: a phone, or a tablet beside the docked assistant) the bar
+// keeps two buttons at its end, the shell's «⋮» and the bell: «My apps» and the assistant are rows of «⋮», and each one
+// opens once the menu has gone. The bar folds by its own width, not the window's.
 import { expect, type Locator, type Page } from '@playwright/test';
 
 import { MY_APPS_DOOR, shown } from './helpers';
 
-/** Whether the page is a phone's (under 768 px): the shell folds «My apps» and the assistant into «⋮». */
-export const compactBar = (page: Page): boolean => (page.viewportSize()?.width ?? 1280) < 768;
-
 /** The topbar of the screen on view. */
 export const topbar = (page: Page): Locator => shown(page).locator('ion-header.app-topbar');
 
-/** The shell's «⋮» of the screen on view: on a phone's bar only. */
+/** The width of the bar at or below which the shell folds «My apps» and the assistant into «⋮». */
+const NARROW_BAR = 767;
+
+/** Whether the bar of the screen on view is a narrow page's, measured: the shell folds «My apps» and the assistant into
+ *  «⋮». */
+export async function compactBar(page: Page): Promise<boolean> {
+  const bar = await topbar(page).boundingBox();
+  if (!bar) throw new Error('compactBar(): the screen on view shows no bar');
+  return bar.width <= NARROW_BAR;
+}
+
+/** The shell's «⋮» of the screen on view: on a narrow page's bar only. */
 export const topbarMore = (page: Page): Locator => shown(page).locator('[data-testid=topbar-more]');
 
 /** The rows of «⋮» once open: Ionic presents its popover outside the page. */
 export const topbarMoreMenu = (page: Page): Locator =>
   page.locator('ion-popover:not(.overlay-hidden) [data-testid=topbar-more-menu]');
 
-/** What opens «My apps» on the bar of the screen on view: its ⠿ button, or «⋮» on a phone. */
+/** What opens «My apps» on the bar of the screen on view: its ⠿ button, or «⋮» on a narrow page. */
 export const appsDoor = (page: Page): Locator => topbar(page).locator(MY_APPS_DOOR);
 
-/** What opens the assistant on the bar of the screen on view: its sparkles, or «⋮» on a phone. */
-export const assistantDoor = (page: Page): Locator =>
-  compactBar(page) ? topbarMore(page) : topbar(page).locator('[data-testid=assistant-button]');
+/** What opens the assistant on the bar of the screen on view: its sparkles, or «⋮» on a narrow page. */
+export const assistantDoor = async (page: Page): Promise<Locator> =>
+  (await compactBar(page)) ? topbarMore(page) : topbar(page).locator('[data-testid=assistant-button]');
 
 /** Opens «⋮» and picks its row `id`: what that row opens comes once the menu has gone. */
 async function pickFromMore(page: Page, id: string): Promise<void> {
@@ -32,11 +41,11 @@ async function pickFromMore(page: Page, id: string): Promise<void> {
 }
 
 /**
- * Expects the view's action `id` on its bar. On a phone the bar folds the view's actions into «⋮» when they do not fit
+ * Expects the view's action `id` on its bar. On a narrow page the bar folds the view's actions into «⋮» when they do not fit
  * beside its other buttons (a help window's «?», the bell): there it is looked for in the open menu, closed after.
  */
 export async function expectBarAction(page: Page, id: string): Promise<void> {
-  if (!compactBar(page) || !(await topbarMore(page).isVisible())) {
+  if (!(await compactBar(page)) || !(await topbarMore(page).isVisible())) {
     await expect(shown(page).locator(`[data-testid=${id}]`)).toBeVisible();
     return;
   }
@@ -46,9 +55,9 @@ export async function expectBarAction(page: Page, id: string): Promise<void> {
   await expect(topbarMoreMenu(page)).toBeHidden();
 }
 
-/** Presses the view's action `id`: its button on the bar, or its row of «⋮» on a phone, once the menu has gone. */
+/** Presses the view's action `id`: its button on the bar, or its row of «⋮» on a narrow page, once the menu has gone. */
 export async function pressBarAction(page: Page, id: string): Promise<void> {
-  if (!compactBar(page)) {
+  if (!(await compactBar(page))) {
     await shown(page).locator(`[data-testid=${id}]`).click();
     return;
   }
@@ -56,26 +65,26 @@ export async function pressBarAction(page: Page, id: string): Promise<void> {
   await expect(topbarMoreMenu(page)).toHaveCount(0);
 }
 
-/** Presses the assistant's sparkles (its row of «⋮» on a phone): they open the panel, or close it when open. */
+/** Presses the assistant's sparkles (its row of «⋮» on a narrow page): they open the panel, or close it when open. */
 export async function pressAssistant(page: Page): Promise<void> {
-  if (compactBar(page)) await pickFromMore(page, 'assistant-button');
-  else await assistantDoor(page).click();
+  if (await compactBar(page)) await pickFromMore(page, 'assistant-button');
+  else await (await assistantDoor(page)).click();
 }
 
 /** Opens the assistant's panel from the bar, unless it is open already (its state is the tab's, across screens and
  *  reloads), and returns it once open with its box ready. */
 export async function openAssistant(page: Page): Promise<Locator> {
   const panel = page.locator('[data-testid=assistant-panel]');
-  await expect(assistantDoor(page)).toBeVisible();
+  await expect(await assistantDoor(page)).toBeVisible();
   if ((await panel.getAttribute('data-open')) !== 'true') await pressAssistant(page);
   await expect(panel).toHaveAttribute('data-open', 'true');
   await expect(panel.locator('[data-testid=assistant-input] textarea')).toBeVisible();
   return panel;
 }
 
-/** Presses «My apps» (its row of «⋮» on a phone). */
+/** Presses «My apps» (its row of «⋮» on a narrow page). */
 export async function pressMyApps(page: Page): Promise<void> {
-  if (compactBar(page)) await pickFromMore(page, 'topbar-more-apps');
+  if (await compactBar(page)) await pickFromMore(page, 'topbar-more-apps');
   else await appsDoor(page).click();
 }
 
@@ -132,7 +141,7 @@ export async function expectTitleCentred(page: Page, label: string): Promise<{ t
   return { title, toolbar };
 }
 
-/** On a phone, the title's words whole and as centred as the buttons let them: on the centre of its bar, or right beside
+/** On a narrow page, the title's words whole and as centred as the buttons let them: on the centre of its bar, or right beside
  *  «⋮», the first of them, once the help and the bell take the room they need. */
 export async function expectTitleWhole(page: Page, label: string): Promise<void> {
   const { words, cut } = await titleOnTheBar(page);

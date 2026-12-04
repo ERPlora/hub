@@ -177,7 +177,7 @@ async function expectThePanel(page: Page, size: (typeof SIZES)[number], shotOf: 
   await closeActionCenter(page);
   await expectFocusOnTheBell(page);
   await openActionCenter(page);
-  if (compactBar(page)) {
+  if (await compactBar(page)) {
     await panel.locator('[data-testid=action-panel-close]').click();
   } else {
     // A tap outside: on the screen's left, which the panel (400 px from the right) leaves uncovered.
@@ -204,7 +204,7 @@ function endOfTheBar(page: Page): Promise<(string | null)[]> {
  *  the title centred. */
 async function expectTheBar(page: Page, size: (typeof SIZES)[number], shotOf: (state: string) => Promise<void>): Promise<void> {
   await expect(topbar(page).locator('[data-testid=help-button]')).toBeVisible();
-  if (!compactBar(page)) {
+  if (!(await compactBar(page))) {
     await expectTitleCentred(page, size.label);
     expect(await endOfTheBar(page)).toEqual(['topbar-apps', 'assistant-button', 'help-button', 'action-bell']);
     return;
@@ -352,7 +352,7 @@ for (const [sizeIndex, size] of SIZES.entries()) {
         await expectArrival(page, context, shotOf);
         await expectThePanel(page, size, shotOf);
         await expectTheServersNotice(page, context, hour, shotOf);
-        if (!compactBar(page)) await expectBesideTheAssistant(page, context, shotOf);
+        if (!(await compactBar(page))) await expectBesideTheAssistant(page, context, shotOf);
         await expectQuietWhileCharging(page, context, shotOf);
         await expectResolved(page, context, shotOf);
       } finally {
