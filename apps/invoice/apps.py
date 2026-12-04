@@ -3,9 +3,9 @@ substitutes a ticket F3 and the rectifying invoices R1–R5), their numbering se
 on each one (WORKBOOK.md)."""
 
 from django.utils.translation import gettext_lazy as _
-from live.meta import Category, Help, LiveAppConfig, Nav, SetupCheck, SetupStep
+from live.meta import Category, Help, LiveAppConfig, Nav, SetupCheck, SetupStep, Widget
 
-from apps.invoice.events import ISSUER_UPDATED, SERIES_EVENTS
+from apps.invoice.events import INVOICE_EVENTS, ISSUER_UPDATED, SERIES_EVENTS
 from apps.invoice.line_kinds import BLOCK_KINDS
 
 
@@ -110,6 +110,33 @@ class InvoiceConfig(LiveAppConfig):
         Nav("quotes", _("Quotes"), "ion:pricetag-outline", "/invoice/quotes", permission="invoice.view_quote"),
         Nav("series", _("Series"), "ion:layers-outline", "/invoice/series", permission="invoice.manage_series"),
         Nav("issuer", _("Issuer"), "ion:storefront-outline", "/invoice/issuer", permission="invoice.manage_issuer"),
+        Nav("revenue", _("Revenue"), "ion:wallet-outline", "/invoice/revenue", permission="invoice.view_all_invoices"),
+    ]
+    # The month's revenue on the Home (INVOICE-F44), first on a board not arranged yet: a card of its own whose title
+    # names the month and that leads to the report; the small one is for a compact Home.
+    widgets = [
+        Widget(
+            key="revenue",
+            title=_("Revenue this month"),
+            icon="ion:wallet-outline",
+            size="lg",
+            permission="invoice.view_all_invoices",
+            default=True,
+            order=10,
+            refresh_on=INVOICE_EVENTS,
+            component="RevenuePanel",
+            framed=False,
+        ),
+        Widget(
+            key="revenue_small",
+            title=_("Revenue this month (small)"),
+            icon="ion:wallet-outline",
+            size="sm",
+            permission="invoice.view_all_invoices",
+            refresh_on=INVOICE_EVENTS,
+            component="RevenueFigure",
+            framed=False,
+        ),
     ]
     help = Help(
         videos={"es": "vPFvdGPA6uw", "en": "QeiQzDdtJng"},
