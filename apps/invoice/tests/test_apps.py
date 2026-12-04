@@ -145,6 +145,7 @@ def test_every_operation_is_described_for_the_assistant():
         "invoice.invoice.print",
         "invoice.email.send",
         "invoice.email.list",
+        "invoice.email.copy",
         "invoice.email.claim",
         "invoice.email.record",
         "invoice.email.resume",
@@ -190,6 +191,7 @@ def test_every_operation_is_described_for_the_assistant():
         "invoice.quote.page",
         "invoice.quote_email.send",
         "invoice.quote_email.list",
+        "invoice.quote_email.copy",
         "invoice.quote_numbering.get",
         "invoice.quote_numbering.update",
         "invoice.template.list",
@@ -233,7 +235,13 @@ def test_every_operation_is_described_for_the_assistant():
         )
         if op.kind == "command":
             assert op.ai.get("risk") == ("high" if name in high else "normal"), name
-        elif name in ("invoice.invoice.export", "invoice.invoice.pdf", "invoice.quote.pdf"):
+        elif name in (
+            "invoice.invoice.export",
+            "invoice.invoice.pdf",
+            "invoice.quote.pdf",
+            "invoice.email.copy",
+            "invoice.quote_email.copy",
+        ):
             # A file with customers' names and tax IDs, for a person to download: no automation runs it alone.
             assert op.ai.get("risk") == "high"
         else:

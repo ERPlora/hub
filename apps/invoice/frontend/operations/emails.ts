@@ -1,6 +1,7 @@
 // Types of the operations on the emails of an invoice and of a quote, from apps/invoice/schemas/emails.py, written by hand as
 // `./fields.d.ts`.
 import type { InvoiceRefIn } from './fields';
+import type { DocumentPdfOut } from './pdf';
 import type { QuoteRefIn } from './quotes';
 
 export interface EmailRequestIn {
@@ -25,6 +26,20 @@ export interface InvoiceEmailOut {
   sent_at: string | null;
   /** Why it was not sent; empty otherwise. */
   reason: string;
+  /** Whether a copy of the PDF it carried is kept, to download as it went out. */
+  copied: boolean;
+  /** Why the PDF it carried has no copy although it was sent; empty otherwise. */
+  copy_error: string;
+}
+
+export interface EmailCopyIn extends InvoiceRefIn {
+  /** One of the emails its list gives; only one it says `copied` has a copy. */
+  email_id: string;
+}
+
+export interface QuoteEmailCopyIn extends QuoteRefIn {
+  /** One of the emails its list gives; only one it says `copied` has a copy. */
+  email_id: string;
 }
 
 export interface EmailListOut {
@@ -40,7 +55,9 @@ declare module '@erplora/ui/sdk' {
   interface Operations {
     'invoice.email.list': { input: InvoiceRefIn; output: EmailListOut };
     'invoice.email.send': { input: SendEmailIn; output: InvoiceEmailOut };
+    'invoice.email.copy': { input: EmailCopyIn; output: DocumentPdfOut };
     'invoice.quote_email.list': { input: QuoteRefIn; output: EmailListOut };
     'invoice.quote_email.send': { input: SendQuoteEmailIn; output: InvoiceEmailOut };
+    'invoice.quote_email.copy': { input: QuoteEmailCopyIn; output: DocumentPdfOut };
   }
 }

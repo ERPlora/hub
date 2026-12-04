@@ -17,6 +17,7 @@ from . import (
     pdf as pdf,
     pages as pages,
     emails as emails,
+    email_copies as email_copies,
     scheduled_pending as scheduled_pending,
     refunds as refunds,
     series as series,

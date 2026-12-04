@@ -2,14 +2,11 @@
 // as a fact and the last one when it did not leave, followed live with the document's own operation.
 import { describe, expect, it } from 'vitest';
 
+import { FAILED, SENT } from '../__tests__/emails';
 import { mountComposable } from '../__tests__/mount-invoice';
 import type { DocumentFact } from '../components/DocumentFacts.vue';
 import type { DocumentKind } from '../lib/emails';
-import type { InvoiceEmailOut } from '../operations/emails';
 import { useDocumentEmails } from './useDocumentEmails';
-
-const SENT: InvoiceEmailOut = { id: 'e1', to: 'ana@example.com', status: 'sent', requested_at: '2026-11-24T11:00:00Z', sent_at: '2026-11-24T11:00:05Z', reason: '' };
-const FAILED: InvoiceEmailOut = { ...SENT, id: 'e2', status: 'failed', sent_at: null, reason: 'That address does not accept the email.' };
 
 async function setup(kind: DocumentKind, locale: 'en' | 'es' = 'en') {
   let emails!: ReturnType<typeof useDocumentEmails>;
