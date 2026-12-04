@@ -81,6 +81,13 @@ def test_an_authorised_notice_charges_the_lines_paid_as_a_ticket_with_online_pay
     assert Order.objects.get(pk=payment.order_id).status == "completed"
 
 
+def test_it_is_a_ticket_also_where_the_till_issues_invoices(payment):
+    """A full invoice needs the customer's details, which nobody asked the customer for."""
+    run("sale.settings.update", {"default_document_type": "invoice"})
+    notify(notice_of(payment))
+    assert (Payment.objects.get().status, Sale.objects.get().document_type) == ("paid", "ticket")
+
+
 def test_it_announces_the_payment_paid_with_its_sale(payment):
     notify(notice_of(payment))
     payment.refresh_from_db()

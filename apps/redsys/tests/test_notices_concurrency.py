@@ -11,7 +11,7 @@ from apps.redsys.models import Refund
 from apps.sale.models.sales import Sale
 from base.tenancy.tests.concurrency import at_once
 
-from .conftest import HUB_DB_COMMITTED, notice_of, notify, open_check, paying, settings_saved, started
+from .conftest import HUB_DB_COMMITTED, notice_of, notify, open_check, paying, run, settings_saved, started
 
 pytestmark = [HUB_DB_COMMITTED, pytest.mark.usefixtures("factory_data", "plan_with_room")]
 
@@ -28,6 +28,16 @@ def test_the_same_notice_twice_at_once_charges_once():
     assert [answer.status for answer in answers] == ["paid", "paid"], answers
     assert Sale.objects.count() == 1
     assert OutboxEvent.objects.filter(name="redsys.payment.paid").count() == 1
+
+
+def test_the_same_notice_of_a_check_charged_meanwhile_twice_at_once_gives_back_once():
+    payment, order = started(1050)
+    run("sale.sale.complete", {"idempotency_key": "waiter-card-03", "order_id": str(order.id), "payments": [{"method": "card"}]})
+    fields = notice_of(payment)
+    answers = at_once(lambda: notify(fields), lambda: notify(fields))
+    assert [answer.status for answer in answers] == ["refund_pending", "refund_pending"], answers
+    assert Refund.objects.count() == 1
+    assert OutboxEvent.objects.filter(name="redsys.refund.requested").count() == 1
 
 
 def test_two_phones_of_a_table_confirmed_at_once_charge_it_once_and_give_the_other_back():
