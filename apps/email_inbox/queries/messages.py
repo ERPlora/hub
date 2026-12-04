@@ -9,7 +9,14 @@ from live.operations import INTERNAL, operation
 from apps.email_inbox.models import Conversation, Message
 from apps.email_inbox.queries import access
 from apps.email_inbox.queries.conversations import contact_shown, find_conversation, page
-from apps.email_inbox.schemas.messages import MessageListIn, MessagePage, TranscriptIn, TranscriptOut
+from apps.email_inbox.schemas.messages import (
+    MessageListIn,
+    MessageOut,
+    MessagePage,
+    MessageRefIn,
+    TranscriptIn,
+    TranscriptOut,
+)
 
 #: Only the system context (``*``) holds it: the business's chat, the worker and the reactions.
 RECEIVE = "email_inbox.receive"
@@ -87,6 +94,23 @@ def list_messages(ctx: OperationContext, params: MessageListIn) -> dict:
     conversation = find_conversation(ctx, params.id, params.conversation)
     rows = Message.objects.filter(conversation=conversation).order_by("-sent_at", "-id")
     return page(rows, params, lambda row: message_out(ctx, row))
+
+
+# Not an assistant tool: what names an email on the card of sending it again, by its subject; the model finds the emails
+# of a conversation in their list.
+@operation(
+    "email_inbox.message.get",
+    kind="query",
+    permission="email_inbox.view",
+    input=MessageRefIn,
+    output=MessageOut,
+    ai=INTERNAL,
+)
+def get_message(ctx: OperationContext, data: MessageRefIn) -> dict:
+    found = Message.objects.filter(conversation__in=access.conversations_of(ctx), pk=data.id).first()
+    if found is None:
+        raise NotFound(str(access.NO_ACCESS), code=access.NO_ACCESS_CODE)
+    return message_out(ctx, found)
 
 
 def _author(row: Message, conversation: Conversation) -> str:

@@ -29,6 +29,8 @@ class EmailInboxConfig(LiveAppConfig):
     )
     verticals = []
     requires = ["customer"]
+    # «cuenta» alone is a check of Sales, so a Spanish «cuenta de correo» names this app's account only as a phrase.
+    assistant_synonyms = (("cuenta de correo", "cuentas de correo", "account"),)
     default_auto_field = "django.db.models.BigAutoField"
     # The accounts are read every 5 minutes (their ``sync_due_at``) in a business used this week, and at the worker's
     # hourly check in one that was not: the minute of the cron only says how soon an account due is read. The

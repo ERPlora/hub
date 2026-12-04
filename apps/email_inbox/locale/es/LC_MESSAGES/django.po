@@ -113,8 +113,11 @@ msgstr "Escribe el asunto."
 msgid "Give the conversation to reply in, or the account to write a new email from."
 msgstr "Indica la conversación en la que contestar, o la cuenta desde la que escribir un correo nuevo."
 
-msgid "To"
-msgstr "Para"
+msgid "Send from"
+msgstr "Enviar desde"
+
+msgid "Send to"
+msgstr "Enviar a"
 
 msgid "Cc"
 msgstr "Cc"
@@ -202,3 +205,44 @@ msgstr "Este correo ya no está en el buzón."
 
 msgid "The attachment could not be brought from the mailbox. Try again in a few minutes."
 msgstr "No se ha podido traer el adjunto del buzón. Inténtalo de nuevo en unos minutos."
+
+msgid "Email"
+msgstr "Correo electrónico"
+
+msgid "Email account"
+msgstr "Cuenta de correo"
+
+msgid "Who sees it"
+msgstr "Quién la ve"
+
+msgid "Move to"
+msgstr "Mover a"
+
+msgid "subject"
+msgstr "asunto"
+
+msgid "text"
+msgstr "texto"
+
+msgid "attachments"
+msgstr "adjuntos"
+
+msgctxt "email view"
+msgid "Important"
+msgstr "Importantes"
+
+msgctxt "email view"
+msgid "Other"
+msgstr "Otros"
+
+msgctxt "email conversation"
+msgid "Open"
+msgstr "Abierta"
+
+msgctxt "email conversation"
+msgid "Pending"
+msgstr "Pendiente"
+
+msgctxt "email conversation"
+msgid "Closed"
+msgstr "Cerrada"

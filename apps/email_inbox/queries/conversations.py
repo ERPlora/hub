@@ -230,7 +230,7 @@ def unread_figures(ctx: OperationContext) -> list[dict]:
     ai={
         "asks": {
             "en": (
-                "which emails are still waiting for an answer?",
+                "which emails are still awaiting a reply?",
                 "show me the unread emails of bookings@",
                 "find the email thread about the kitchen quote",
             ),
@@ -242,7 +242,7 @@ def unread_figures(ctx: OperationContext) -> list[dict]:
         },
         "description": "Lists the email conversations of the accounts one has access to, latest activity first: by "
         "account and view (important or other), searched by contact, subject or text, filtered by status, "
-        "assignment, unread, customer card, waiting for an answer or received since a day.",
+        "assignment, unread, customer card, awaiting a reply or received since a day.",
     },
 )
 def list_conversations(ctx: OperationContext, params: ConversationListIn) -> dict:
