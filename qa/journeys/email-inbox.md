@@ -1,0 +1,34 @@
+---
+title: Atender el correo del negocio desde la bandeja
+vertical: any
+roles: propietario, administrador, responsable, empleado, cliente (correo)
+---
+
+Para qué: conectar las direcciones de correo del negocio y llevar sus conversaciones en equipo: leer, contestar, asignar, cerrar y escribir correos nuevos sin compartir la contraseña del buzón.
+
+## Punto de partida
+
+- Un negocio con Clientes y la Bandeja de correo, una clienta con ficha y su correo, y una empleada en el equipo.
+- Dos buzones de pruebas (citas@ y pedidos@) y otro correo desde el que escribir como clienta; nunca una cuenta real.
+
+## Recorrido
+
+1. EMAIL_INBOX-F01 — el propietario conecta citas@.
+2. EMAIL_INBOX-F02 — en la misma ventana, la empleada también la ve.
+3. EMAIL_INBOX-F01, EMAIL_INBOX-F02 — pedidos@, conectada escribiendo el servidor a mano; solo la ve el propietario.
+4. EMAIL_INBOX-F05, EMAIL_INBOX-F08 — la clienta con ficha escribe a citas@ pidiendo cambiar su cita, con un PDF adjunto.
+5. EMAIL_INBOX-F06 — a la vez llega un boletín a citas@.
+6. EMAIL_INBOX-F07 — la empleada pasa el boletín a «Importantes» solo esta vez.
+7. EMAIL_INBOX-F11 — la empleada busca «cita» y filtra las que esperan respuesta desde el lunes.
+8. EMAIL_INBOX-F09 — abre la conversación de la clienta.
+9. EMAIL_INBOX-F10 — abre el PDF.
+10. EMAIL_INBOX-F15 — se la asigna.
+11. EMAIL_INBOX-F17 — deja una nota para el propietario.
+12. EMAIL_INBOX-F12 — contesta con la hora nueva.
+13. EMAIL_INBOX-F14 — el propietario añade algo desde su programa de correo de siempre.
+14. EMAIL_INBOX-F16 — la empleada la cierra; la clienta da las gracias y vuelve a abierta.
+15. EMAIL_INBOX-F18 — alguien sin ficha escribe a citas@: la empleada le crea la ficha.
+16. EMAIL_INBOX-F19 — el propietario pide al asistente que resuma la conversación de la clienta y que le conteste.
+17. EMAIL_INBOX-F13 — el propietario escribe un pedido a un proveedor desde pedidos@.
+18. EMAIL_INBOX-F03 — la contraseña de pedidos@ cambia en el buzón: la bandeja lo avisa y el propietario la corrige.
+19. EMAIL_INBOX-F04 — pedidos@, desconectada.

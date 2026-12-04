@@ -5,11 +5,11 @@ import { AppPage } from '@erplora/ui/shell';
 import { IonButton, IonSpinner } from '@ionic/vue';
 import { computed, inject, onMounted, ref } from 'vue';
 
+import PublicHeader from '../../../../base/frontend/components/PublicHeader.vue';
 import { useCancelByLink } from '../composables/useCancelByLink';
 import { PUBLIC_DOOR } from '../lib/door';
 import type { PublicBookingOut } from '../operations';
 import BookingResult from './BookingResult.vue';
-import PublicBookingHeader from './PublicBookingHeader.vue';
 
 const props = defineProps<{ token: string }>();
 const door = inject(PUBLIC_DOOR);
@@ -47,10 +47,12 @@ onMounted(load);
     content-layout="detail"
   >
     <div data-testid="ob-personal">
-      <PublicBookingHeader
+      <PublicHeader
         v-if="seen && (seen.business_name || seen.logo_url)"
         class="ion-margin-bottom"
-        :info="seen"
+        :business-name="seen.business_name"
+        :logo-url="seen.logo_url"
+        testid="ob-preview"
       />
       <p
         v-if="loading"

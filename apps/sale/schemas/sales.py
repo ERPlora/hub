@@ -289,6 +289,14 @@ class SaleListIn(PageIn):
     dir: SortDir = Field("desc", description="Sort direction.")
 
 
+class SaleMethodRow(Schema):
+    name: str = Field(description="Its name as stored, the one a sale keeps.")
+    display_name: str = Field(description="Its name in the reader's language.")
+
+
+SaleMethodPage = Page[SaleMethodRow]
+
+
 class SaleRow(Schema):
     id: UUID = Field(description="The sale's id.")
     number: str = Field(description="Number.")

@@ -20,6 +20,7 @@ const TICKET: PublicTicketOut = {
   ticket: { number: 'TICKET-2026-000001', issue_date: '2026-11-19', total_amount: 1210, currency: 'EUR', issuer_name: 'Peluquería Ana' },
   invoice: null,
   record: null,
+  look: null,
 };
 const INVOICE = {
   id: 'i1', number: 'FACT-2026-000001', invoice_type: 'F3', series_code: 'FACT', year: 2026,
@@ -33,11 +34,12 @@ const INVOICE = {
   customer_id: null, customer_address: 'Calle Sol 1', customer_country: '', customer_id_type: '',
   description: '', notes: '', customer_contact: '', blocks: [], tax_breakdown: [{ tax: 'vat', regime: '01', qualification: 'subject', exempt_reason: '', rate: '21.00', surcharge_rate: '0.00', base: 1000, quota: 210, surcharge_quota: 0 }],
   rectification_kind: '', sale_id: 'sale1', sale_number: '20261119-0001', refund_id: null, rectifies: null,
-  substitutes: null, substituted_by: null, rectifications: [], quote: null, remaining: 1210, paid_at: null, created_by: 'ticket code',
+  substitutes: null, substituted_by: null, rectifications: [], quote: null, template: null, remaining: 1210, paid_at: null, created_by: 'ticket code',
   lines: [{ id: 'l1', position: 1, kind: 'item', description: 'Haircut', quantity: '1.000', unit_price: '1000.00', discount_amount: 0, tax_rate: '21.00', surcharge_rate: '0.00', tax_category_key: '', base_amount: 1000, tax_amount: 210, total_amount: 1210, product_id: null, subtotal: null }],
 } as InvoiceOut;
 const RECORD = { qr_svg: 'data:image/svg+xml;base64,PHN2Zy8+', qr_url: 'https://prewww2.aeat.es/ValidarQR' };
-const ISSUED = { issued: true, already: false, invoice: INVOICE, record: RECORD };
+const LOOK = { color: '#aa3300', logo: 'data:image/webp;base64,AAAA' };
+const ISSUED = { issued: true, already: false, invoice: INVOICE, record: RECORD, look: LOOK };
 const DOOR = '/p/a/api/';
 
 type Answer = [number, unknown] | 'hang';
@@ -140,16 +142,18 @@ describe('PublicInvoicePage', () => {
     expect(s.inDoc('invoice-paper')?.closest('[hidden]')).not.toBeNull();
     expect(s.inDoc('invoice-paper-number')?.textContent).toBe('FACT-2026-000001');
     expect(s.inDoc('invoice-paper-qr')?.querySelector('img')?.getAttribute('src')).toBe(RECORD.qr_svg);
+    expect(s.inDoc('invoice-paper-logo')?.getAttribute('src')).toBe(LOOK.logo);
     expect(s.el('form')).toBeNull();
     await submit(s);
     expect(posted).toHaveLength(2);
   });
 
   it('shows an invoice requested before without asking for the recipient or issuing again', async () => {
-    const s = await open({ 'invoice.public.ticket': [200, { ...TICKET, invoice: INVOICE, record: RECORD }] });
+    const s = await open({ 'invoice.public.ticket': [200, { ...TICKET, invoice: INVOICE, record: RECORD, look: LOOK }] });
     expect(s.el('already')?.textContent).toContain('already requested');
     expect(s.el('number')?.textContent).toContain('Invoice FACT-2026-000001');
     expect(s.inDoc('invoice-paper-number')?.textContent).toBe('FACT-2026-000001');
+    expect(s.inDoc('invoice-paper-logo')?.getAttribute('src')).toBe(LOOK.logo);
     expect(s.inDoc('invoice-recipient')).toBeNull();
     expect(posted.map(({ op }) => op)).toEqual(['invoice.public.ticket']);
   });
@@ -217,7 +221,7 @@ describe('PublicInvoicePage', () => {
   });
 
   it('prints the issued paper with its invoice number', async () => {
-    const s = await open({ 'invoice.public.ticket': [200, { ...TICKET, invoice: INVOICE, record: RECORD }] });
+    const s = await open({ 'invoice.public.ticket': [200, { ...TICKET, invoice: INVOICE, record: RECORD, look: LOOK }] });
     // «Print / PDF» is the till's printer icon alone, as on the invoice's own screen in the Hub.
     expect(iconOnly(new DOMWrapper(s.el('print')!))).toEqual(iconOnlyNamed('Print / PDF'));
     const icon = s.wrapper.findAllComponents({ name: 'HubIcon' }).find((found) => s.el('print')!.contains(found.element));
@@ -229,7 +233,7 @@ describe('PublicInvoicePage', () => {
 
   it('a print the browser refused says so in a toast', async () => {
     mocks.print.mockRejectedValueOnce(new Error('blocked'));
-    const s = await open({ 'invoice.public.ticket': [200, { ...TICKET, invoice: INVOICE, record: RECORD }] });
+    const s = await open({ 'invoice.public.ticket': [200, { ...TICKET, invoice: INVOICE, record: RECORD, look: LOOK }] });
     await click(s.el('print'));
     await settle();
     expect(toastError).toHaveBeenCalledWith('Could not print the invoice');

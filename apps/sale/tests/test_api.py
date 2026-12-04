@@ -70,6 +70,7 @@ ROUTES = {
     ("POST", "/sale/orders/set_label", "sale.order.set_label"),
     ("POST", "/sale/orders/set_staff", "sale.order.set_staff"),
     ("POST", "/sale/orders/set_appointment", "sale.order.set_appointment"),
+    ("GET", "/sale/sales/payment_methods", "sale.sale.payment_methods"),
     ("GET", "/sale/payment_methods", "sale.payment_method.list"),
     ("POST", "/sale/payment_methods", "sale.payment_method.create"),
     ("GET", "/sale/settings", "sale.settings.get"),

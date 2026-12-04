@@ -95,6 +95,7 @@
       "accepted": "Accepted",
       "acceptedMessage": "It is on the table’s check and on its way to the kitchen.",
       "acceptedPickupMessage": "It is on its way to the kitchen. You pay when you pick it up.",
+      "acceptedDeliveryMessage": "It is on its way to the kitchen. You pay when you receive it.",
       "rejected": "Rejected",
       "rejectedMessage": "The restaurant did not accept it. Ask the staff for help."
     },
@@ -115,7 +116,7 @@
         "many": "orders"
       },
       "empty": "No orders to accept",
-      "emptyMessage": "The orders of tables without an open check will show up here.",
+      "emptyMessage": "The orders of tables without an open check and those ordered ahead will show up here.",
       "loadError": "The orders could not be loaded.",
       "retry": "Retry",
       "reconnecting": "Reconnecting…",
@@ -199,11 +200,7 @@
     "share": {
       "title": "Order-ahead address",
       "hint": "Put it on your website, on social media or in the shop window: it never changes.",
-      "alt": "QR code of the order-ahead address",
-      "print": "Print QR",
-      "download": "Download QR",
-      "drawFailed": "The QR could not be drawn.",
-      "printFailed": "The QR could not be printed."
+      "alt": "QR code of the order-ahead address"
     },
     "zones": {
       "title": "Delivery zones",
@@ -251,6 +248,29 @@
         "nameMissing": "Write the zone's name to continue.",
         "codesMissing": "Write at least one postal code to continue."
       }
+    },
+    "check": {
+      "view": "See the check · {total}",
+      "title": "Your check",
+      "pay": "Pay by card · {total}",
+      "discount": "Discount",
+      "loading": "Loading your check…",
+      "loadError": "Your check could not be loaded.",
+      "offline": "No connection. Check it and pay again."
+    },
+    "payment": {
+      "title": "Your payment",
+      "unconfirmed": "We are confirming your payment",
+      "late": "We do not have your bank’s confirmation yet. Check with the staff before paying again.",
+      "paid": "Payment confirmed",
+      "paidMessage": "Stop by the till to pick up your receipt.",
+      "notPaid": "The payment was not made",
+      "notPaidMessage": "Try again or pay with the staff.",
+      "returning": "We are going to return your payment",
+      "returned": "We have returned your payment",
+      "returnedMessage": "The check had changed while you were paying. Ask the staff.",
+      "test": "Test payment",
+      "testMessage": "Nothing was charged and the check is still open. Pay with the staff."
     }
   }
 }

@@ -1540,6 +1540,7 @@
           "send": "Enviar",
           "serve": "Marcar como servido",
           "set": "Cambiar",
+          "set_access": "Cambiar",
           "set_active": "Cambiar",
           "set_appointment": "Cambiar",
           "set_day": "Cambiar",
@@ -1633,6 +1634,11 @@
             "test_invoice": {
               "create": "Crear factura de prueba"
             }
+          },
+          "whatsapp_inbox": {
+            "channel": {
+              "disconnect": "Desconectar el número"
+            }
           }
         }
       },
@@ -1704,6 +1710,16 @@
         "unlinked": "esta app está vinculada a otro negocio",
         "outdated": "esta versión de la app de ERPlora no puede imprimir; actualízala"
       }
+    },
+    "qrShare": {
+      "print": "Imprimir QR",
+      "download": "Descargar QR",
+      "drawFailed": "No se ha podido dibujar el QR.",
+      "printFailed": "No se ha podido imprimir el QR."
+    },
+    "publicHeader": {
+      "logoAlt": "Logo de {business}",
+      "businessFallback": "este negocio"
     },
     "money": {
       "unreadable": "No se ha podido leer la moneda del negocio",

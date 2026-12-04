@@ -136,8 +136,9 @@ de la esquina del plano, y ajusta solo su sitio y su tamaño para enseñarlas to
 cabe, se desplaza dentro de su recuadro, de lado y de arriba abajo,
 con un fundido en cada borde que tenga mesas detrás; el fondo se arrastra con el ratón y, con el plano
 seleccionado, las flechas del teclado lo desplazan. No hay botones de zoom. La cuadrícula solo sale en
-«Editar plano». En el teléfono, «Servicio» enseña las mesas en tarjetas a dos columnas, cada una con el
-dibujo de la mesa y sus sillas, el número, el estado y la hora; «Editar plano» sigue siendo el plano.
+«Editar plano». En una pantalla estrecha (el teléfono, o la tableta con el panel del asistente abierto),
+«Servicio» enseña las mesas en tarjetas a dos columnas, cada una con el dibujo de la mesa y sus sillas, el
+número, el estado y la hora; «Editar plano» sigue siendo el plano.
 
 Cada mesa tiene su forma (redonda, cuadrada o rectangular) y sillas según su aforo; las sillas llenas son
 los comensales sentados. Se dibujan doce sillas como mucho: con más aforo, las llenas se reparten en
@@ -474,7 +475,8 @@ Pasos:
    La pestaña indica cuántas mesas están ocupadas y la tarjeta resume libres, ocupadas, reservadas y
    comensales.
 2. En tableta y ordenador el plano encuadra las mesas de la zona, de la primera a la última, y las ajusta
-   al espacio; en el teléfono, «Servicio» las muestra en tarjetas a dos columnas. Cada mesa dice su estado
+   al espacio; en una pantalla estrecha (el teléfono, o la tableta con el panel del asistente abierto),
+   «Servicio» las muestra en tarjetas a dos columnas. Cada mesa dice su estado
    escrito, con icono, forma, sillas y color: Disponible, Ocupada, Reservada o Bloqueada.
 3. Una mesa ocupada enseña el tiempo («0:35») y los comensales («3/4 pax»); el tiempo avanza solo y, al
    pasar los avisos de los Ajustes, solo cambian de color el tiempo y su arco. Una mesa con reserva hoy dice
@@ -1205,7 +1207,9 @@ Ventas (`sale.add_sale`), que tienen todos los papeles menos la gestoría.
     los tonos `success` y `warning`; Ocupada, `--ep-primary-text`, que sigue la paleta; Bloqueada, el gris
     `medium`), y el del tiempo, de `durationTone` (`frontend/lib/format.ts`): la leyenda de «Plano de sala»
     dice lo mismo y cambia con ellos.
-  - El teléfono es hasta 640 px de ancho (`useIsPhone`), el mismo corte que las listas de `@erplora/ui`.
+  - La pantalla estrecha es la de 767 px de ancho o menos de su página, no de la ventana (`useNarrowPage` de
+    `@erplora/ui/shell`, la medida con la que se pliega la barra de arriba): el teléfono, o la tableta con el panel
+    del asistente abierto, que le deja unos 460 px.
   - Quien atiende una mesa va también en su nombre accesible (`accessible` de `frontend/lib/floor-view.ts`).
   - Mientras carga, el plano pinta `FloorSkeleton`; los avisos de vacío y de error conservan sus acciones.
   - En «Editar plano», una flecha mueve la mesa 8 px y, con Mayúsculas, 32 px (`KEY_STEP` y `keyDelta`).

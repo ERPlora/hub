@@ -2,14 +2,11 @@ import { describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, ref } from 'vue';
 
 import { click, flush, mountInvoice } from '../__tests__/mount-invoice';
+import { screen } from '../__tests__/screen';
 import { overlayStub } from '../__tests__/sheet';
 import SheetMenu, { type SheetMenuOption } from './SheetMenu.vue';
 
-const media = vi.hoisted(() => ({ phone: false }));
-vi.mock('../../../../base/frontend/lib/phone', async () => {
-  const { ref: vueRef } = await import('vue');
-  return { usePhone: () => vueRef(media.phone) };
-});
+vi.mock('@erplora/ui/shell', (actual) => import('../../../../base/frontend/__tests__/narrow-page').then((m) => m.shellWithNarrowPage(actual)));
 
 
 const OPTIONS: SheetMenuOption[] = [
@@ -17,12 +14,12 @@ const OPTIONS: SheetMenuOption[] = [
   { id: 'remove', label: 'Remove', icon: 'ion:trash-outline', danger: true },
 ];
 
-async function setup(phone: boolean) {
-  media.phone = phone;
+async function setup(phone: boolean, options = OPTIONS) {
+  screen.phone = phone;
   const picked: string[] = [];
   const open = ref(true);
   const Host = defineComponent(() => () =>
-    h(SheetMenu, { open: open.value, 'onUpdate:open': (now: boolean) => (open.value = now), title: 'Not included', options: OPTIONS, testid: 'block-2-menu', onPick: (id: string) => picked.push(id) }),
+    h(SheetMenu, { open: open.value, 'onUpdate:open': (now: boolean) => (open.value = now), title: 'Not included', options, testid: 'block-2-menu', onPick: (id: string) => picked.push(id) }),
   );
   const m = await mountInvoice(Host, { stubs: { IonPopover: overlayStub('IonPopover'), IonModal: overlayStub('IonModal') } });
   return { ...m, picked, open };
@@ -45,6 +42,12 @@ describe('SheetMenu', () => {
     await click(s.find('block-2-menu-cancel').element);
     expect(s.open.value).toBe(false);
     expect(s.picked).toEqual([]);
+  });
+
+  it('marks the option in use, for the eye and for the ear', async () => {
+    const s = await setup(false, [{ ...OPTIONS[0], checked: true }, { ...OPTIONS[1], checked: false }]);
+    expect(s.find('block-2-menu-up-checked').attributes('aria-label')).toBe('In use');
+    expect(s.find('block-2-menu-remove-checked').exists()).toBe(false);
   });
 
   it('closes and says what was picked', async () => {

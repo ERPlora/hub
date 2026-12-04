@@ -56,6 +56,9 @@ msgstr "Efectivo"
 msgid "Card"
 msgstr "Tarjeta"
 
+msgid "Online payment"
+msgstr "Pago online"
+
 msgid "Bank transfer"
 msgstr "Transferencia"
 
@@ -73,6 +76,9 @@ msgstr "de fábrica"
 
 msgid "active"
 msgstr "activo"
+
+msgid "offered at the till"
+msgstr "se ofrece en el TPV"
 
 msgid "position"
 msgstr "posición"

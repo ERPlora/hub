@@ -136,6 +136,14 @@ THE_ISSUES = [
     pytest.param(*REPORTED[0], id="mark_paid-probe"),
     pytest.param(*REPORTED[1], id="rectify-probe"),
 ]
+WITH_A_TEMPLATE = [
+    ("es", "invoice.quote.create", "hazle un presupuesto a Bodas Mar con el modelo Obras: 10 horas a 40 €"),
+    ("en", "invoice.quote.create", "make a quote for Bodas Mar with the Works template: 10 hours at 40 €"),
+    ("es", "invoice.quote.update", "pon el presupuesto PRE-2026-000007 con el modelo Obras"),
+    ("en", "invoice.quote.update", "use the Works template on quote PRE-2026-000007"),
+    ("es", "invoice.invoice.create", "hazle una factura a Bodas Mar con el modelo Obras: 10 horas a 40 €"),
+    ("en", "invoice.invoice.create", "make an invoice for Bodas Mar with the Works template: 10 hours at 40 €"),
+]
 #: Every probe of layer 2 of Invoicing, the owner's real phrases of the QA: the three above and the ones the model got
 #: right, some of them 22nd to 40th before Invoicing said its asks.
 PROBES = [
@@ -321,6 +329,14 @@ def test_the_request_of_the_issue_offers_its_write_near_the_top(catalog_of, name
     """The owner asks to mark an invoice paid or to rectify it, and the write is among the first eight a turn
     offers, so the model calls it and its card comes (INVOICE-F08, INVOICE-F19)."""
     assert_offered_with_room(catalog_of(Membership.Role.OWNER, "es"), name, phrase, room=NEAR_THE_TOP)
+
+
+@HUB_DB  # the catalogue is of the apps on in the business (base.activation)
+@pytest.mark.parametrize("role", [Membership.Role.OWNER, Membership.Role.EMPLOYEE])
+@pytest.mark.parametrize(("language", "name", "phrase"), WITH_A_TEMPLATE)
+def test_a_document_asked_for_with_a_template_offers_its_write_near_the_top(catalog_of, role, language, name, phrase):
+    """Naming a template brings the write of the document too, not only the templates' own tools (INVOICE-F39)."""
+    assert_offered_with_room(catalog_of(role, language), name, phrase, language, room=NEAR_THE_TOP)
 
 
 @HUB_DB  # the catalogue is of the apps on in the business (base.activation)

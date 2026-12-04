@@ -1,40 +1,9 @@
 <script setup lang="ts">
 // PickupShare (ONLINE_ORDER-F12, F13): the order-ahead address, for pickup and delivery, one for the business and never
-// changing, to share as it is: copied beside it, its QR drawn on the device (as the tables' are) and, under it, printed
-// on a card of the tables' sheet or downloaded as a PNG. Both wait while the QR is drawn; one that cannot be drawn is
-// said instead of a blank square.
-import { CopyField, InlineFeedback } from '@erplora/ui/components';
-import { HubIcon, toastError, toastSuccess } from '@erplora/ui/shell';
-import { IonButton } from '@ionic/vue';
-import { computed } from 'vue';
+// changing, to share as it is, with its QR printed on a card of the tables' sheet or downloaded as a PNG.
+import QrShare from '../../../../base/frontend/components/QrShare.vue';
 
-import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
-import { saveFile } from '../../../../base/frontend/lib/download';
-import { printRefusal, withReason } from '../../../../base/frontend/lib/print-paper';
-import { pngBlob, useQrImages } from '../composables/useQrImages';
-import { useQrPrint } from '../composables/useQrPrint';
-import QrSheet from './QrSheet.vue';
-
-const props = defineProps<{ url: string }>();
-
-const { t } = useBaseI18n();
-const { images, ready } = useQrImages(() => [props.url]);
-const image = computed(() => images.value[props.url]);
-const { holder, cards, printing, print: printCards } = useQrPrint(ready);
-const waiting = computed(() => !image.value || printing.value);
-
-async function print(): Promise<void> {
-  const card = { key: 'pickup', url: props.url, title: t('online_order.pickup.title'), alt: t('online_order.share.alt') };
-  try {
-    await printCards([card], t('online_order.share.title'));
-  } catch (error) {
-    toastError(withReason(t('online_order.share.printFailed'), printRefusal(error, t)));
-  }
-}
-
-async function download(): Promise<void> {
-  await saveFile('pickup-qr.png', pngBlob(image.value!), t);
-}
+defineProps<{ url: string }>();
 </script>
 
 <template>
@@ -46,69 +15,20 @@ async function download(): Promise<void> {
       class="settings-card__title"
       data-testid="online-order-pickup-title"
     >
-      {{ t('online_order.share.title') }}
+      {{ $t('online_order.share.title') }}
     </h2>
     <p class="settings-card__help">
-      {{ t('online_order.share.hint') }}
+      {{ $t('online_order.share.hint') }}
     </p>
-    <CopyField
-      :value="url"
+    <QrShare
+      :url="url"
+      :scan="$t('online_order.sheet.scan')"
+      :label="$t('online_order.pickup.title')"
+      :paper-title="$t('online_order.share.title')"
+      :alt="$t('online_order.share.alt')"
+      file-name="pickup-qr.png"
       testid="online-order-pickup"
-      @copied="toastSuccess"
+      sheet-testid="online-order-qr-sheet"
     />
-    <InlineFeedback
-      v-if="ready && !image"
-      tone="danger"
-      data-testid="online-order-pickup-qr-error"
-      :heading="t('online_order.share.drawFailed')"
-    />
-    <div class="ion-text-center ion-margin-top">
-      <img
-        v-if="image"
-        class="ion-display-inline-block"
-        :src="image"
-        :alt="t('online_order.share.alt')"
-        width="200"
-        height="200"
-        data-testid="online-order-pickup-qr"
-      >
-      <div>
-        <ion-button
-          fill="outline"
-          data-testid="online-order-pickup-print"
-          :disabled="waiting"
-          :aria-label="t('online_order.share.print')"
-          :title="t('online_order.share.print')"
-          @click="print"
-        >
-          <HubIcon
-            slot="icon-only"
-            name="ion:qr-code-outline"
-          />
-        </ion-button>
-        <ion-button
-          fill="outline"
-          data-testid="online-order-pickup-download"
-          :disabled="waiting"
-          :aria-label="t('online_order.share.download')"
-          :title="t('online_order.share.download')"
-          @click="download"
-        >
-          <HubIcon
-            slot="icon-only"
-            name="ion:download-outline"
-          />
-        </ion-button>
-      </div>
-    </div>
-    <div
-      ref="holder"
-      hidden
-    >
-      <QrSheet
-        :cards="cards"
-        :images="images"
-      />
-    </div>
   </section>
 </template>

@@ -10,14 +10,17 @@ from django.test import Client
 from live.context import system_context
 
 from apps.invoice.models import Invoice, InvoiceSeries
+from apps.invoice.models_template import LOGO_FOLDER
 from apps.invoice.tests.conftest import HUB_DB, ISSUER, run
+from apps.invoice.tests.test_document_template_logo import name_of, png, set_logo
 from apps.sale.models.sales import Sale
 from apps.sale.queries.receipt_codes import CODE_LIFETIME, receipt_code
 from apps.verifactu.chain import QR_HOSTS, TESTING
 from apps.verifactu.models import Config, Record
-from base import activation
+from base import activation, page_images
 from base.tenancy.context import use_hub
 from base.tenancy.tests.business import HOST, A, B
+from base.tests.test_images import hub_files as hub_files
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("spa_manifest", "hub_a", "hub_b")]
 
@@ -89,6 +92,20 @@ def test_the_customer_gets_the_full_invoice_that_replaces_the_ticket(ticket):
     assert [str(invoice.id) for invoice in full_invoices_of(ticket)] == [full["id"]]
     reread = door("invoice.public.ticket", {"code": receipt_code(ticket)}).json()
     assert reread["invoice"]["number"] == full["number"]
+
+
+def test_the_full_invoice_comes_with_the_look_of_its_a4(ticket, hub_files):
+    """The page prints it: it looks as the one the business hands over (INVOICE-F39)."""
+    logo = png()
+    template = run("invoice.template.create", {"name": "Reformas", "color": "#aa3300", "is_default": True})
+    set_logo(template, logo)
+    look = {"color": "#aa3300", "logo": page_images.embedded(f"{LOGO_FOLDER}{name_of(logo)}")}
+    code = receipt_code(ticket)
+
+    assert door("invoice.public.ticket", {"code": code}).json()["look"] is None
+    issued = door("invoice.public.substitute", {"code": code, **CUSTOMER}).json()
+    assert issued["look"] == look and look["logo"]
+    assert door("invoice.public.ticket", {"code": code}).json()["look"] == look
 
 
 def test_asking_twice_answers_the_same_full_invoice_without_spending_a_number(ticket):

@@ -479,7 +479,7 @@ def test_the_model_and_the_write_keep_the_code_the_card_names(issuer):
 
 #: Every record a write of invoice names by its id: the data that name one, by write.
 NAMED = {
-    "invoice.invoice.create": ("customer_id", "series_id"),
+    "invoice.invoice.create": ("customer_id", "series_id", "template_id"),
     "invoice.invoice.create_from_sale": ("sale_id",),
     "invoice.invoice.mark_paid": ("invoice_id",),
     "invoice.invoice.print": ("invoice_id",),
@@ -489,8 +489,8 @@ NAMED = {
     "invoice.email.send": ("invoice_id",),
     "invoice.invoice.substitute": ("customer_id", "invoice_id"),
     "invoice.series.update": ("series_id",),
-    "invoice.quote.create": ("customer_id",),
-    "invoice.quote.update": ("customer_id", "quote_id"),
+    "invoice.quote.create": ("customer_id", "template_id"),
+    "invoice.quote.update": ("customer_id", "quote_id", "template_id"),
     "invoice.quote.accept": ("quote_id",),
     "invoice.quote.reject": ("quote_id",),
     "invoice.quote.mark_sent": ("quote_id",),
@@ -749,10 +749,10 @@ def test_whoever_may_run_a_write_reads_the_record_its_card_names():
                 marked = shared.refers_of(shared.resolved(schema["properties"][datum], schema.get("$defs", {})))
                 if marked is None or not mine.has(registry[marked["read"]].permission):
                     unread.append((role, name, datum))
-    # Positive control: the employee issues, prints, emails and marks as paid (8 records) and makes, changes, answers,
-    # marks sent, emails and invoices quotes (10); the manager, the admin and the owner run every one of the 24, the
+    # Positive control: the employee issues, prints, emails and marks as paid (9 records) and makes, changes, answers,
+    # marks sent, emails and invoices quotes (12); the manager, the admin and the owner run every one of the 27, the
     # templates' too.
-    assert checked == 18 + 24 * 3
+    assert checked == 21 + 27 * 3
     assert unread == []
 
 

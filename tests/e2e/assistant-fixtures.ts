@@ -1,6 +1,7 @@
 // The files a scenario's owner attaches (assistant-scenario.ts), made at run time and never kept in the repo: a real
-// spreadsheet (.xlsx, written here), and a delivery note printed by the browser from one page, as a text PDF or as a
-// phone-like photo of the paper on a counter. Pure but for the page it is given, so Vitest proves it.
+// spreadsheet (.xlsx) and a Word document (.docx), written here, and a delivery note printed by the browser from one
+// page, as a text PDF or as a phone-like photo of the paper on a counter. Pure but for the page it is given, so Vitest
+// proves it.
 import { strToU8, zipSync } from 'fflate';
 
 import type { Attachment, DeliveryNote } from './assistant-scenario.ts';
@@ -68,6 +69,24 @@ export function xlsxOf(sheet: string, rows: (string | number | null)[][]): Uint8
     ),
     'xl/_rels/workbook.xml.rels': strToU8(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${PACKAGE}"><Relationship Id="rId1" Type="${MAIN}/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`),
     'xl/worksheets/sheet1.xml': strToU8(sheetXml(rows)),
+  });
+}
+
+export const WORD_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+
+const WORD_MAIN = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+
+/** A Word document with one paragraph per text, as a word processor writes the minimum of one. */
+export function docxOf(paragraphs: string[]): Uint8Array {
+  const body = paragraphs.map((text) => `<w:p><w:r><w:t xml:space="preserve">${xml(text)}</w:t></w:r></w:p>`).join('');
+  return zipSync({
+    '[Content_Types].xml': strToU8(
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' +
+        '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>',
+    ),
+    '_rels/.rels': strToU8(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${PACKAGE}"><Relationship Id="rId1" Type="${MAIN}/officeDocument" Target="word/document.xml"/></Relationships>`),
+    'word/document.xml': strToU8(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="${WORD_MAIN}"><w:body>${body}</w:body></w:document>`),
   });
 }
 

@@ -1,13 +1,16 @@
 """The tip settings (TIP-F01): off from the factory, three suggestions per payment method of Sales (3 %, 5 % and 10 % by
 default, each a percentage or an amount), which one comes chosen and whether another amount is allowed."""
 
+import dataclasses
+
 import pytest
-from live.errors import PermissionDenied
+from live.errors import Conflict, PermissionDenied
 from live.models import OutboxEvent
 
 from apps.sale.models.payment_methods import PaymentMethod
+from apps.sale.queries.payment_methods import TAKE_ONLINE_PAYMENT
 
-from .conftest import HUB_DB, ctx_for, run
+from .conftest import CARD, HUB_DB, add_tip, charge, ctx_for, run
 
 pytestmark = HUB_DB
 
@@ -66,8 +69,6 @@ def test_a_method_left_out_keeps_its_suggestions():
 
 
 def test_a_payment_method_that_is_not_available_is_refused():
-    from live.errors import Conflict
-
     with pytest.raises(Conflict) as refused:
         run(
             "tip.settings.update",
@@ -82,3 +83,20 @@ def test_everyone_reads_them_and_only_the_owner_and_the_admin_change_them():
         with pytest.raises(PermissionDenied):
             run("tip.settings.update", {"enabled": True}, ctx_for(role))
     assert run("tip.settings.update", {"enabled": True}, ctx_for("hub_owner")).enabled is True
+
+
+def test_a_method_the_till_does_not_offer_has_no_suggestions_and_takes_no_tip_from_a_person(coffee):
+    before = settings()
+    ctx = ctx_for()
+    charging_online = dataclasses.replace(ctx, permissions=ctx.permissions | {TAKE_ONLINE_PAYMENT})
+    online = run("sale.payment_method.ensure_online", {}, charging_online)
+    assert settings() == before
+    three = [{"percent": value, "amount": None} for value in (1, 2, 4)]
+    with pytest.raises(Conflict) as refusal:
+        run("tip.settings.update", {"methods": [{"method_id": str(online.id), "suggestions": three}]})
+    assert refusal.value.code == "sale.payment_method_not_available"
+    sale = str(charge(payments=CARD).id)
+    for said in ({"method": "Online payment"}, {"method": None, "method_id": str(online.id)}):
+        with pytest.raises(Conflict) as refusal:
+            add_tip(**said, sale_id=sale)
+        assert refusal.value.code == "sale.payment_method_not_available"

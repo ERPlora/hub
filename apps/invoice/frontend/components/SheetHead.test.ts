@@ -17,6 +17,20 @@ describe('SheetHead', () => {
     expect(s.find('sheet-number').text()).toBe('PRE-2026-000042');
   });
 
+  it('shows the logo it is given over the business, as its A4 does, and none without one', async () => {
+    const s = await setup({ logo: '/p/media/hub/logo/a.png' });
+    const logo = s.find('sheet-logo');
+    expect([logo.attributes('src'), logo.attributes('alt'), logo.classes()]).toEqual(['/p/media/hub/logo/a.png', '', ['invoice-paper__logo']]);
+    expect(logo.element.compareDocumentPosition(s.find('sheet-brand').element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect((await setup()).find('sheet-logo').exists()).toBe(false);
+  });
+
+  it('a logo that cannot be shown leaves no broken picture', async () => {
+    const s = await setup({ logo: '/p/media/hub/logo/gone.png' });
+    await s.find('sheet-logo').trigger('error');
+    expect(s.find('sheet-logo').exists()).toBe(false);
+  });
+
   it('a new document has no number until it is saved or issued', async () => {
     const s = await setup({ number: '' });
     expect(s.find('sheet-number').text()).toBe('—');

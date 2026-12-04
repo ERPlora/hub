@@ -202,7 +202,8 @@ def card_in_b(hub_b) -> None:
 
 
 def heard_by_hub_b(monkeypatch, late) -> None:
-    """Every delivery of hub B goes on the timeline, and the first one lets the other system answer."""
+    """Every delivery of hub B goes on the timeline, and the first one lets the other system answer: it is the card's,
+    to whichever app reacts to it first."""
     real = relay.deliver
 
     def deliver(app_label, event):
@@ -239,7 +240,7 @@ def test_a_late_call_of_hub_a_never_holds_the_deliveries_of_hub_b(trusted, late_
     worker_loop()
 
     made_once(parked)
-    assert late_answer.timeline[0] == "flow got customer.customer.created in b"
+    assert late_answer.timeline[0].endswith(" got customer.customer.created in b")
     assert late_answer.timeline.count("answered") == 1
     assert late_answer.held == [False]  # it waited on the other system with no connection held
     parked_event = OutboxEvent.objects.get(name="flow.run.parked")
@@ -262,7 +263,7 @@ def test_a_call_sent_again_by_the_tick_never_holds_the_relay(trusted, late_answe
     worker_loop(now)
 
     made_once(parked)
-    assert late_answer.timeline[0] == "flow got customer.customer.created in b"
+    assert late_answer.timeline[0].endswith(" got customer.customer.created in b")
     assert late_answer.timeline.count("answered") == 1
 
 
@@ -290,6 +291,6 @@ def test_a_slow_assistant_of_hub_a_never_holds_the_deliveries_of_hub_b(gateway, 
     worker_loop()
 
     went_on(FlowRun.objects.get(pk=ran.id))
-    assert late.timeline[0] == "flow got customer.customer.created in b"
+    assert late.timeline[0].endswith(" got customer.customer.created in b")
     assert late.timeline.count("answered") == 1
     assert late.held == [False]  # each turn waits on the assistant with no connection held

@@ -26,4 +26,5 @@ export const QUOTE: QuoteOut = {
   created_at: '2026-11-20T10:00:00Z',
   created_by: 'Ana',
   invoices: [],
+  template: null,
 };

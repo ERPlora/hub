@@ -180,15 +180,15 @@ bar, **+** "Declare shift tips" (TIP-F07). Empty:
 "You have no tips this week yet.".
 
 ### Settings
-<!-- from WORKBOOK.md sha256:50660a564792 -->
-This is where you decide whether the Charge sheet asks for a tip and what it suggests. Each active payment method has
-three suggestions, and each one is a percentage of the check's total before discounts or a fixed amount; by default,
-3 %, 5 % and 10 %. You also choose which one comes marked when the charge opens and whether another amount can be
+<!-- from WORKBOOK.md sha256:fd02fb421c4b -->
+This is where you decide whether the Charge sheet asks for a tip and what it suggests. Each payment method the POS
+offers has three suggestions, and each one is a percentage of the check's total before discounts or a fixed amount; by
+default, 3 %, 5 % and 10 %. You also choose which one comes marked when the charge opens and whether another amount can be
 typed.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:bd6f3ef0f630 -->
-"Ask for a tip when charging" and, for each active payment method, its three suggestions (each one in "%" or as
+<!-- from WORKBOOK.md sha256:6e2c0d1aa2bb -->
+"Ask for a tip when charging" and, for each payment method the POS offers, its three suggestions (each one in "%" or as
 an amount), which one comes marked, "Allow other amount" and "Save".
 
 #### The "Tip" step in the Sales Charge
@@ -233,14 +233,14 @@ row is that of the payment being taken, and each payment taken says its own.
 | TIP-F14 | See my tips | common | done |
 
 ### TIP-F01 Set up tips
-<!-- from WORKBOOK.md sha256:a82bdf733662 -->
+<!-- from WORKBOOK.md sha256:da67797fe5a6 -->
 Status: done
 Vertical: common
 Actor: owner, administrator, assistant
 Screen: Settings
 Steps:
 1. Open **Tips → Settings** and turn on "Ask for a tip when charging".
-2. In each active payment method (Cash, Card, Bizum…) review its three suggestions: each one is a
+2. In each payment method the POS offers (Cash, Card, Bizum…) review its three suggestions: each one is a
    percentage of the check's total before discounts ("5 %") or an amount ("€2.00"). By default, 3 %, 5 % and 10 % in
    all of them.
 3. Choose which one comes marked when the charge opens (by default, "No tip") and whether "Other amount" is allowed.

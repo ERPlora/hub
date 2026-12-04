@@ -338,30 +338,17 @@ class PublicOrderOut(Schema):
     status: Literal["pending", "accepted", "rejected"] = Field(
         description="pending: the staff has yet to decide it; accepted: it is in the table's check; rejected."
     )
+    channel: Literal["dine_in", "takeaway", "delivery"] = Field(description="What it was ordered for.")
+    time: str | None = Field(description="When it is picked up or delivered, the business's HH:MM; none for a table's.")
     lines: list[WaitingLineOut] = Field(description="What it orders, in the order sent.")
-    total: int = Field(description="What it comes to at the menu's prices.", json_schema_extra=MONEY)
+    total: int = Field(description="At the menu's prices, with the delivery charge.", json_schema_extra=MONEY)
     created_at: datetime = Field(description="When it was sent.")
-    pickup_at: datetime | None = Field(description="When it is picked up; none for a table's.")
 
 
 class PublicOrdersOut(Schema):
     orders: list[PublicOrderOut] = Field(
-        description="Those of the ids that are the code's table's, newest first; any other is left out."
+        description="Those of the ids that are the code's table's, or ordered ahead without one, newest first."
     )
-
-
-class MergedIn(Schema):
-    """``customer.customer.merged``: the card that stays and the one merged into it; the rest of the payload is
-    ignored."""
-
-    model_config = ConfigDict(extra="ignore")
-
-    id: UUID = Field(description="The customer's card that stays.")
-    absorbed_id: UUID = Field(description="The card merged into it.")
-
-
-class ReassignedOut(Schema):
-    changed: int = Field(description="How many orders moved to the card that stays.")
 
 
 class OrderDecidedOut(Schema):

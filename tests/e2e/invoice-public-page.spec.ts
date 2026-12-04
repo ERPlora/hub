@@ -4,9 +4,9 @@ import { execFileSync } from 'node:child_process';
 // invoice that replaces it and gets the same one when she comes back; a code that cannot open a ticket says why.
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
-import { A, HUB_DIR, psql } from './helpers';
+import { A, api, HUB_DIR, psql } from './helpers';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
-import { cleanInvoices, deliver, ensureIssuer, FLOW_VIEWPORTS, flowShots, snapshotSeries } from './invoice-helpers';
+import { cleanInvoices, deliver, ensureIssuer, FLOW_VIEWPORTS, flowShots, snapshotSeries, uploadTemplateLogo } from './invoice-helpers';
 import { browserPrints, printedPageMargin, stubBrowserPrint } from './browser-print';
 import { chargeByApi, cleanSales, type SaleOut, stamp } from './sale-helpers';
 import { noHorizontalScroll, ownerPage } from './service-helpers';
@@ -58,6 +58,11 @@ test.beforeAll(async ({ browser }) => {
   ticketNumber = (await deliver(context, 'sale.sale.completed', sale.id)).number;
   code = receiptCode(sale.id);
   expect(code).toContain(`${sale.number}-`);
+  const template = await api<{ id: string }>(context, A, 'POST', '/invoice/templates', { name: `e2e Modelo ${RUN}`, color: '#aa3300', is_default: true });
+  expect(template.status).toBe(201);
+  const page = await context.newPage();
+  await page.goto(`${A}/`);
+  await uploadTemplateLogo(page, template.data.id, { width: 300, height: 100 });
   await context.close();
 });
 
@@ -65,6 +70,7 @@ test.afterAll(() => {
   try {
     cleanInvoices();
   } finally {
+    psql(`delete from invoice_documenttemplate where name like 'e2e Modelo %'`);
     cleanSales();
     cleanInventory();
   }
@@ -98,6 +104,8 @@ test('a customer asks for the full invoice and reopens the same one', async ({ b
     // The A4 that «Imprimir / PDF» prints, with the customer and VeriFactu's QR.
     await expect(page.locator('[data-testid=invoice-paper-bill-to]')).toContainText('Ana López');
     await expect(page.locator('[data-testid=invoice-paper-qr] img')).toHaveCount(1);
+    // In the look of the business's template for new documents (INVOICE-F39).
+    await expect(page.locator('[data-testid=invoice-paper]')).toHaveAttribute('style', /--invoice-paper-color: #aa3300/);
     expect(psql(`select count(*) from invoice_invoice where source_sale_id = '${sale.id}'`)).toBe('2');
     await flowShots(page, 'F04-public-issued', fitting('invoice-public-invoice'));
     // «Imprimir / PDF» in a browser: the A4 alone, on the whole sheet (the print dialog itself stubbed).
@@ -106,6 +114,12 @@ test('a customer asks for the full invoice and reopens the same one', async ({ b
     await expect.poll(() => browserPrints(page)).toBe(1);
     const printed = page.locator('body.ep-printing > .ep-print-root [data-testid=invoice-paper]');
     await expect(printed).toContainText('Ana López');
+    await expect(printed.locator('[data-testid=invoice-paper-title]')).toHaveCSS('color', 'rgb(170, 51, 0)');
+    const logo = await printed.locator('[data-testid=invoice-paper-logo]').evaluate(async (image: HTMLImageElement) => {
+      await image.decode();
+      return [image.naturalWidth, image.naturalHeight];
+    });
+    expect(logo).toEqual([300, 100]);
     expect(await printedPageMargin(page)).toBe('0px');
 
     await page.reload();

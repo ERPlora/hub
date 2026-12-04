@@ -1,7 +1,8 @@
 // Quotes through the API of a running hub (apps/invoice/WORKBOOK.md): INVOICE-F28, the owner makes a quote that is born a
 // draft with its PRE number and no invoice number; INVOICE-F29, they change it while it is a draft; INVOICE-F30, they mark it accepted
 // and a late change is refused; INVOICE-F31, it is listed and read by its number. FLOW-F11: an automation that starts
-// when a quote is accepted names the data it brings in the screen's language. What the run makes is deleted.
+// when a quote is accepted names the data it brings in the screen's language. INVOICE-F39: a quote made while the business
+// has a template for new documents is born with its blocks and footer note. What the run makes is deleted.
 import { expect, test } from '@playwright/test';
 
 import { newAutomationIn, whichDataOfATaskWhen } from './flow-helpers';
@@ -19,7 +20,13 @@ interface Quote {
   status: string;
   valid_until: string;
   total_amount: number;
+  notes: string;
+  blocks: { kind: string; title: string; body: string }[];
+  template: { id: string; name: string } | null;
 }
+
+const TEMPLATES = { name: `e2e Modelo ${RUN}`, other: `e2e Modelo ${RUN} otro` };
+const TERMS = { kind: 'text', title: 'Conditions', body: 'Valid for 30 days.' };
 
 /** The three sizes the fleet's visual check looks at. */
 const SIZES = [
@@ -34,6 +41,7 @@ const LANGUAGES = [
 
 test.afterAll(() => {
   deleteQuotes(`select id from invoice_quote where customer_name like 'e2e Presupuesto %'`);
+  psql(`delete from invoice_documenttemplate where name like 'e2e Modelo %'`);
 });
 
 test('INVOICE-F28–F31: a quote is made with its own number, changed while a draft, accepted and found', async ({ page }) => {
@@ -59,6 +67,27 @@ test('INVOICE-F28–F31: a quote is made with its own number, changed while a dr
   expect(found.data.rows.map((row) => [row.number, row.status])).toEqual([[made.data.number, 'accepted']]);
   const read = await api<Quote>(context, A, 'GET', `/invoice/quotes/detail?number=${made.data.number}`);
   expect(read.data.id).toBe(made.data.id);
+});
+
+test('INVOICE-F39: a quote is born from the template for new documents, and another template changes only its look', async ({ page }) => {
+  await login(page, A, '/invoice/quotes');
+  const context = page.context();
+  const template = async (data: object) => (await api<{ id: string }>(context, A, 'POST', '/invoice/templates', data)).data.id;
+  const chosen = await template({ name: TEMPLATES.name, is_default: true, blocks: [TERMS], notes: 'Thank you.' });
+  const other = await template({ name: TEMPLATES.other, blocks: [], notes: 'Another note.' });
+
+  const made = await api<Quote>(context, A, 'POST', '/invoice/quotes', { customer_name: CUSTOMER, lines: [WORK] });
+  expect(made.status).toBe(201);
+  expect(made.data.template).toEqual({ id: chosen, name: TEMPLATES.name });
+  expect([made.data.notes, made.data.blocks]).toEqual(['Thank you.', [{ kind: 'lines', title: '', body: '' }, TERMS]]);
+
+  const moved = await api<Quote>(context, A, 'POST', '/invoice/quotes/update', { number: made.data.number, template_id: other });
+  expect([moved.data.template?.id, moved.data.notes, moved.data.blocks]).toEqual([other, made.data.notes, made.data.blocks]);
+
+  const deleted = await api(context, A, 'POST', '/invoice/templates/delete', { template_id: other });
+  expect(deleted.status).toBe(200);
+  const read = await api<Quote>(context, A, 'GET', `/invoice/quotes/detail?number=${made.data.number}`);
+  expect([read.data.template?.id, read.data.notes]).toEqual([chosen, 'Thank you.']);
 });
 
 test('FLOW-F11: an automation that starts when a quote is accepted names its data in the screen\'s language', async ({ browser }) => {

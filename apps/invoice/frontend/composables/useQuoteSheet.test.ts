@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
-import { business, mountComposable, OWNER } from '../__tests__/mount-invoice';
+import { business, flush, mountComposable, OWNER } from '../__tests__/mount-invoice';
 import { QUOTE } from '../__tests__/quote';
+import { NO_TEMPLATES, RENOVATIONS, TEMPLATE_READ, templateList, WEDDINGS } from '../__tests__/template';
 import type { QuoteOut } from '../operations/quotes';
 import { useQuoteSheet } from './useQuoteSheet';
 
@@ -29,6 +30,8 @@ describe('useQuoteSheet', () => {
   it('a new sheet is written from scratch, with nothing to read', async () => {
     const s = await setup(undefined);
     expect(s.params('invoice.quote.get')).toEqual([]);
+    expect(s.sheet().ready.value).toBe(false);
+    await s.result('invoice.template.list', NO_TEMPLATES);
     expect(s.sheet().ready.value).toBe(true);
     expect(s.sheet().editable.value).toBe(true);
     expect(s.sheet().draft.lines.lines.value).toHaveLength(1);
@@ -63,5 +66,27 @@ describe('useQuoteSheet', () => {
     s.sheet().draft.contact.value = 'Coral Verde';
     await s.result('invoice.quote.get', { ...QUOTE, status: 'draft', notes: 'Other' }, {}, 2);
     expect(s.sheet().draft.contact.value).toBe('Coral Verde');
+  });
+
+  it('a new sheet starts with the texts, the logo and the colour of the template for new documents', async () => {
+    const s = await setup(undefined);
+    s.answerBy({ [TEMPLATE_READ]: [200, RENOVATIONS] });
+    await s.result('invoice.template.list', templateList());
+    await flush();
+    expect(s.sheet().ready.value).toBe(true);
+    expect(s.sheet().draft.notes.value).toBe('Thank you');
+    expect(s.sheet().templates.look.value.color).toBe('#aa3300');
+  });
+
+  it('a saved quote shows its own template, and a new one without any the business’s logo', async () => {
+    const s = await setup('q1');
+    await s.result('invoice.template.list', templateList());
+    await s.result('invoice.quote.get', { ...QUOTE, status: 'draft', template: { id: 't2', name: 'Weddings' } });
+    expect(s.sheet().templates.current.value?.id).toBe('t2');
+    expect(s.sheet().draft.notes.value).toBe(QUOTE.notes);
+    const blank = await setup(undefined);
+    await blank.result('base.business.get', business({ logo_url: WEDDINGS.logo_url }), {}, 2);
+    await blank.result('invoice.template.list', NO_TEMPLATES);
+    expect(blank.sheet().templates.look.value).toEqual({ color: '', logo: WEDDINGS.logo_url });
   });
 });

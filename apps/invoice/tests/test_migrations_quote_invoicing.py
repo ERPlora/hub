@@ -1,4 +1,4 @@
-"""Migrations 0020 and 0021 of the invoice app, both ways, on a business's own database cloned from the template and
+"""Migrations 0022 and 0023 of the invoice app, both ways, on a business's own database cloned from the template and
 through the migrator's alias, as ``migrate_hubs`` runs it. Forward, a quote keeps the invoice it became among its
 invoices and its items count as invoiced in full, while the code of before still links a quote with its invoice; back,
 a quote invoiced in parts is left invoiced with its first invoice, and the quantities go with their column."""
@@ -13,8 +13,8 @@ from apps.whatsapp_inbox.tests.test_migrations import columns, database, migrate
 __all__ = ["database"]
 
 APP = "invoice"
-BEFORE = [(APP, "0019_document_template")]
-AFTER = [(APP, "0021_quote_invoice_links")]
+BEFORE = [(APP, "0021_email_send_from")]
+AFTER = [(APP, "0023_quote_invoice_links")]
 
 
 def row(state, database, owner, position: int, quantity: str | None = None):
@@ -36,7 +36,7 @@ def links(state, database, owner) -> list[str]:
     return list(found.invoices.order_by("sequence").values_list("number", flat=True))
 
 
-def test_the_invoices_of_a_quote_come_with_0021_and_go_with_its_reverse(database):
+def test_the_invoices_of_a_quote_come_with_0023_and_go_with_its_reverse(database):
     old = migrate(database, BEFORE)
     done = quote(old, database, 1, status="invoiced", invoice_id=issue(old, database, 1).pk)
     for position, quantity in enumerate(["2", None, "3.5"]):

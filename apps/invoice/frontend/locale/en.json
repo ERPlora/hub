@@ -165,6 +165,9 @@
       "title": "Send by email",
       "to": "Customer’s email",
       "help": "Invoice {number} goes attached as a PDF. Replies reach the business owner’s email.",
+      "helpFrom": "Invoice {number} goes attached as a PDF. Replies reach {from}.",
+      "from": "Send from",
+      "fromErplora": "ERPlora, on the business’s behalf",
       "submit": "Send",
       "failed": "The invoice could not be sent",
       "onItsWay": "Sending the invoice to {to}…",
@@ -433,6 +436,7 @@
       },
       "email": {
         "help": "Quote {number} goes attached as a PDF. Replies reach the business owner’s email.",
+        "helpFrom": "Quote {number} goes attached as a PDF. Replies reach {from}.",
         "failed": "The quote could not be sent",
         "onItsWay": "Sending the quote to {to}…",
         "sentTo": "Sent to {to} on {date}",
@@ -497,7 +501,9 @@
         "down": "Move down",
         "duplicate": "Duplicate",
         "remove": "Remove",
-        "cancel": "Cancel"
+        "cancel": "Cancel",
+        "sheet": "More options of the sheet",
+        "inUse": "In use"
       },
       "names": {
         "item": "Item {number}",
@@ -511,6 +517,11 @@
         "row": "Row removed",
         "footnote": "Footnote removed",
         "undo": "Undo"
+      },
+      "proposal": {
+        "label": "Proposed by the assistant",
+        "accept": "Accept: {name}",
+        "undo": "Undo: {name}"
       },
       "move": {
         "lifted": "{name} lifted. Use the arrow keys to move it, Space to drop it and Escape to cancel.",
@@ -554,6 +565,34 @@
         "invoiceMessage": "What you wrote in this invoice has not been issued."
       },
       "validDefault": "30 days after its date"
+    },
+    "templates": {
+      "standard": "Standard",
+      "shown": "Template: {name}",
+      "title": "Template",
+      "keep": "Save as template",
+      "unreadable": "The templates could not be read",
+      "readFailed": "The template could not be read. Check the connection and try again.",
+      "form": {
+        "target": "Save to",
+        "new": "A new template",
+        "name": "Name",
+        "logo": "Logo",
+        "businessLogo": "The business’s",
+        "color": "Colour",
+        "isDefault": "Use for new documents",
+        "saved": "Template {name} saved",
+        "failed": "The template could not be saved",
+        "logoFailed": "The logo could not be saved"
+      },
+      "remove": {
+        "button": "Remove the template",
+        "title": "Remove the template {name}?",
+        "message": "The documents that use it take the one for new documents.",
+        "defaultMessage": "The documents that use it are left without a template, and new ones start blank.",
+        "done": "Template {name} removed",
+        "failed": "The template could not be removed"
+      }
     }
   }
 }

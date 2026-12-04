@@ -3,16 +3,17 @@
 // head its series, its dates and how it is paid; its recipient whole (an invoice needs the customer's name, tax ID and
 // address; a ticket does not); and, under its totals, the IRPF withholding, except on a ticket. Nothing is kept before
 // «Issue invoice», which issues it and opens it; leaving with something written asks first. On a phone the total and
-// «Issue invoice» stay below. Opened from an accepted or partially invoiced quote (`quoteId`, INVOICE-F35), it starts with
-// what is left to invoice of the quote, all of it written as on a blank one, and issuing it converts the quote; Back
-// returns to the quote.
-import { InlineFeedback } from '@erplora/ui/components';
-import { AppPage } from '@erplora/ui/shell';
+// «Issue invoice» stay below. Its template is chosen in the bar or in «⋮», and the sheet shows its logo and its colour
+// (INVOICE-F39). Opened from an accepted or partially invoiced quote (`quoteId`, INVOICE-F35), it starts with what is left
+// to invoice of the quote, all of it written as on a blank one but its template, which is the quote's, and issuing it
+// converts the quote; Back returns to the quote. To whoever issues invoices, the page offers the assistant its tool, and
+// what the assistant proposes waits on the sheet for the person to accept or undo it (INVOICE-F40).
+import { InlineFeedback, useAssistantPageTools } from '@erplora/ui/components';
+import { AppPage, useNarrowPage, useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed } from 'vue';
 
 import BusinessMoneyError from '../../../../base/frontend/components/BusinessMoneyError.vue';
-import { usePhone } from '../../../../base/frontend/lib/phone';
 import InvoiceSheetTerms from '../components/InvoiceSheetTerms.vue';
 import RecipientFields from '../components/RecipientFields.vue';
 import SheetBody from '../components/SheetBody.vue';
@@ -20,26 +21,34 @@ import SheetFailure from '../components/SheetFailure.vue';
 import SheetFoot from '../components/SheetFoot.vue';
 import SheetHead from '../components/SheetHead.vue';
 import SheetLoading from '../components/SheetLoading.vue';
+import SheetMore from '../components/SheetMore.vue';
+import SheetPaper from '../components/SheetPaper.vue';
 import SheetParties from '../components/SheetParties.vue';
+import SheetStartFailure from '../components/SheetStartFailure.vue';
+import SheetTemplatePicker from '../components/SheetTemplatePicker.vue';
+import SheetTemplateWindows from '../components/SheetTemplateWindows.vue';
 import WithholdingSelect from '../components/WithholdingSelect.vue';
 import '../components/quote-sheet.css';
 import { useInvoiceSheet } from '../composables/useInvoiceSheet';
 import { useSheetLeave } from '../composables/useSheetChanges';
 import { useLocale, useT } from '../composables/useT';
+import { useTemplateMenu } from '../composables/useTemplateMenu';
 import { formatMoney } from '../lib/format';
 
 const props = defineProps<{ quoteId?: string }>();
 
 const t = useT();
 const locale = useLocale();
-const phone = usePhone();
-const { draft, source, issuer, brand, figures, rateLabel, issue, sheet, heading, withheld } = useInvoiceSheet(() => props.quoteId);
+const phone = useNarrowPage();
+const session = useSession();
+const { draft, source, quote, ready, issuer, brand, figures, rateLabel, issue, sheet, proposals, templates, heading, withheld } = useInvoiceSheet(
+  () => props.quoteId,
+);
+const menu = useTemplateMenu(templates);
 const { lines, terms } = draft;
 const { recipient, withholding } = terms;
 const problems = issue.problems;
 
-const quote = computed(() => source?.quote.value ?? null);
-const ready = computed(() => !source || !!quote.value);
 const title = computed(() => {
   if (!source) return t('invoice.create.title');
   return quote.value ? t('invoice.quotes.convert.title', { number: quote.value.number }) : t('invoice.quotes.convert.button');
@@ -49,6 +58,8 @@ const disabled = computed(() => issue.busy.value || !lines.money.value || !ready
 const total = computed(() => formatMoney(figures.value.total, locale.value, lines.money.value));
 
 const { mayLeave } = useSheetLeave(() => !issue.issued.value && draft.dirty.value, 'invoice.sheet.unsaved.invoiceMessage');
+const proposing = computed(() => ready.value && !issue.issued.value && session.can('invoice.add_invoice'));
+useAssistantPageTools(() => (proposing.value ? [proposals.tool] : []));
 </script>
 
 <template>
@@ -58,6 +69,16 @@ const { mayLeave } = useSheetLeave(() => !issue.issued.value && draft.dirty.valu
     :before-back="mayLeave"
   >
     <template #actions>
+      <template v-if="ready">
+        <SheetTemplatePicker
+          :templates="templates"
+          :menu="menu"
+        />
+        <SheetMore
+          :templates="templates"
+          :menu="menu"
+        />
+      </template>
       <ion-button
         v-if="!phone"
         fill="solid"
@@ -85,6 +106,11 @@ const { mayLeave } = useSheetLeave(() => !issue.issued.value && draft.dirty.valu
           :heading="source.loadError.value"
           data-testid="invoice-sheet-load-error"
         />
+        <SheetStartFailure
+          v-if="templates.failure.value"
+          :reason="templates.failure.value"
+          @retry="templates.retry()"
+        />
         <SheetFailure
           v-if="issue.failure.value"
           :failure="issue.failure.value"
@@ -94,14 +120,15 @@ const { mayLeave } = useSheetLeave(() => !issue.issued.value && draft.dirty.valu
         />
       </div>
 
-      <article
+      <SheetPaper
         v-if="ready"
-        class="sheet-paper"
+        :look="templates.look.value"
         data-testid="invoice-sheet-paper"
       >
         <SheetHead
           :brand="brand"
           :heading="heading"
+          :logo="templates.look.value.logo"
           number=""
         >
           <InvoiceSheetTerms
@@ -135,6 +162,7 @@ const { mayLeave } = useSheetLeave(() => !issue.issued.value && draft.dirty.valu
           :default-rate="lines.defaultRate.value"
           :errors="problems"
           :withheld="withheld"
+          :proposals="proposals"
         >
           <template #totals>
             <div
@@ -148,9 +176,9 @@ const { mayLeave } = useSheetLeave(() => !issue.issued.value && draft.dirty.valu
             </div>
           </template>
         </SheetBody>
-      </article>
+      </SheetPaper>
       <SheetLoading
-        v-else-if="!source?.loadError.value"
+        v-else-if="!source?.loadError.value && !templates.failure.value"
         testid="invoice-sheet-loading"
       />
     </div>
@@ -168,5 +196,11 @@ const { mayLeave } = useSheetLeave(() => !issue.issued.value && draft.dirty.valu
         @press="issue.run()"
       />
     </template>
+
+    <SheetTemplateWindows
+      :templates="templates"
+      :menu="menu"
+      :texts="draft.texts.payload"
+    />
   </AppPage>
 </template>

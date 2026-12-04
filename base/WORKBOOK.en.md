@@ -78,12 +78,13 @@ On top, the business's name and "Today" with the long date. Below, in this order
 - **The board of panels**, with "Customize panel" (⋮) at the top right.
 
 #### What each part brings
-<!-- from WORKBOOK.md sha256:13672a1e55bb -->
+<!-- from WORKBOOK.md sha256:393eb30c662e -->
 - **The business's name**: while it has none, a greeting by the hour ("Good morning", "Good afternoon", "Good evening").
 - **The templates**: up to four, with "Use this one", "See all templates" and "Not now".
-- **"My apps"**: on a phone, with six apps or more, the first four and "View all apps".
+- **"My apps"**: on a narrow screen (a phone, or a tablet with the assistant's panel open), with six apps or more, the
+  first four and "View all apps".
 - **Each step to set up**: its icon, its explanation, a label ("Needed to invoice", "Important", "Recommended", "Done"
-  or "Not available yet") and "Set up". The list, folded: five steps (two on a phone), first the ones that stop
+  or "Not available yet") and "Set up". The list, folded: five steps (two on a narrow screen), first the ones that stop
   invoicing, with "View all" and "Show less". When nothing is left: "Your business is ready".
 
 ### Home · Activity
@@ -339,8 +340,8 @@ Over the screen where the action was tried: what is approved, "Who approves it?"
 With the back button: how the API is called, "Download the OpenAPI file" and a section per app with its calls.
 
 ### Assistant
-<!-- from WORKBOOK.md sha256:e9ef01811fd3 -->
-The panel the "Assistant" sparkles of the top bar open (on a phone, inside "⋮", beside "My apps"), on the right. On a tablet
+<!-- from WORKBOOK.md sha256:e1ce9813a2fc -->
+The panel the "Assistant" sparkles of the top bar open (on a narrow screen, inside "⋮", beside "My apps"), on the right. On a tablet
 or a computer it stays beside the screen and pushes it, so they keep working with it open; on a phone it covers it,
 over a dark veil. At the top, "Assistant", "New conversation" once there is one and the "Close" ×. In the middle, the
 conversation: empty, the sparkles, the welcome sentence and the setup's shortcuts; then, the messages, each answer
@@ -355,7 +356,7 @@ action?", what it will do, in which app and with which data, and "Run it" and "C
 behind it). In a dangerous action, each datum on its own line and a box to type what it asks before "Run it".
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:67a9f1c709e4 -->
+<!-- from WORKBOOK.md sha256:ecc64919f803 -->
 
 | State | What the person sees |
 |---|---|
@@ -388,8 +389,8 @@ In the assistant's panel:
 |---|---|
 | Loading | Three dots that move in the assistant's bubble until the first text arrives ("The assistant is writing" for the screen reader), and "Transcribing…" while what was dictated is turned into text. |
 | Empty | The sparkles, "Ask me about your sales, your stock or anything about your business." (opened from the setup, "Review your business's setup. Choose an option or write your question.") and the shortcuts. An answer that ends without saying anything: "(no answer)". |
-| Error | In the bubble, with its way out: "The assistant could not be reached. Check the connection and try again.", "The assistant is not available right now. Try again in a few minutes." or "The answer was cut off.", with "Try again"; "This conversation is too long: start a new one." with "New conversation"; "Your session has ended. Sign in again to keep talking." with "Sign in again". Without Internet, in the foot, "No connection: you can write, and send when it is back.". |
-| No permission | What the person cannot do with their buttons, the assistant cannot either: it is not offered and, if it tries, the receipt reads "Not done, not allowed: …". With the month's messages spent, whoever is not the owner sees "Ask the business's owner to upgrade the plan." instead of "Upgrade plan". |
+| Error | In the bubble, with its way out: "The assistant could not be reached. Check the connection and try again.", "The assistant is not available right now. Try again in a few minutes." or "The answer was cut off.", with "Try again"; "The assistant is not available for this business: contact ERPlora's support.", without "Try again"; "This conversation is too long: start a new one." with "New conversation"; "Your session has ended. Sign in again to keep talking." with "Sign in again". Without Internet, in the foot, "No connection: you can write, and send when it is back.". |
+| No permission | What the person cannot do with their buttons, the assistant cannot either: it is not offered and, if it tries, the receipt reads "Not done, not allowed: …". With the month's messages spent, whoever is not the owner sees "Ask the business's owner to upgrade the plan." instead of "Upgrade plan"; in ERPlora's own business, which has no plan, nobody sees either: "This is ERPlora's own business: it has no plan.". |
 
 On the Settings · Data and backups screen:
 
@@ -554,7 +555,7 @@ On the Employees screens and the API documentation:
 | BASE-F135 | Talk to support in the chat | done |
 
 ### BASE-F01 See what the business still has to set up
-<!-- from WORKBOOK.md sha256:49193a64fb71 -->
+<!-- from WORKBOOK.md sha256:d16981332772 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary, The "You cannot issue invoices yet" notice
@@ -562,7 +563,7 @@ Steps:
   1. They come into the Home. In "Finish setting up your business" they see how many steps are done and a
      bar.
   2. Below, the steps left: first the ones that stop invoicing ("Needed to invoice", in red) and then the
-     "Important" ones, each group in the order the apps set, also on a phone, where only two rows fit. The
+     "Important" ones, each group in the order the apps set, also on a narrow screen, where only two rows fit. The
      "Recommended" ones show folded only if nothing else is left. "View all" shows every step, the done ones
      too, in the order the apps set.
   3. The platform's are "Your apps" (turn on at least one business app; Taxes, which every business is born
@@ -656,7 +657,7 @@ If it fails: if that step cannot be checked, it does not show.
 Involved: none
 
 ### BASE-F05 Open an app from "My apps"
-<!-- from WORKBOOK.md sha256:ef31a26b4e5a -->
+<!-- from WORKBOOK.md sha256:052a85e49a7c -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary, the top bar of any screen
@@ -672,7 +673,8 @@ Steps:
   2. The ones opened most in this browser go first.
   3. They tap a tile: the first screen of the app the person can open opens. An app that is being turned on says
      "Activating…" and opens nothing.
-  4. On a phone, with six apps or more, the first four show and "View all apps", which shows the rest.
+  4. On a narrow screen (a phone, or a tablet with the assistant's panel open), with six apps or more, the first four
+     show and "View all apps", which shows the rest.
      "Add apps", the last one, leads to Apps.
   5. To leave an app, the bar's back arrow: it is on every screen but the Home, also on the main screen of each app,
      always at the left end of the bar and only as its icon (its name, "Back", on hover and for the screen reader); on
@@ -1853,7 +1855,7 @@ If it fails: as in "See the business's country".
 Involved: BASE-F49
 
 ### BASE-F134 Put up the business's logo
-<!-- from WORKBOOK.md sha256:57852643cd19 -->
+<!-- from WORKBOOK.md sha256:420923219315 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · Business
@@ -1865,7 +1867,8 @@ Steps:
      leaves the business without a logo.
   3. The logo is one per business and whoever needs it uses it: the booking page shows it at the top and the receipt
      printer prints it in black and white, centred, on the receipt and on the invoice (under the fiscal QR, which goes
-     first) and at the very top of the table bill, if Printing's "Print the logo" is on.
+     first) and at the very top of the table bill, if Printing's "Print the logo" is on. The A4 of invoices and quotes
+     carries it on top, in colour, unless their template has a logo of its own.
 In: the image the business chooses.
 Out: the business's logo and its version for paper (black and white, at most 384 dots wide and 200 high, dithered),
 kept together; `base.business.get` gives both addresses (`logo_url`, `logo_print_url`), served from the business's own
@@ -1875,7 +1878,7 @@ pixels a side is refused under the picture ("This file is not a PNG image.", "Th
 the logo stays as it was; one that does not fit in the plan's space, with Files' notice. If it cannot be removed, under
 it "Couldn’t remove the logo." shows. Whoever does not run the business sees it without being able to change it: "Only
 the owner or an administrator changes the logo.".
-Involved: ONLINE_BOOKING-F01, ONLINE_BOOKING-F07, PRINTING-F06, PRINTING-F24
+Involved: ONLINE_BOOKING-F01, ONLINE_BOOKING-F07, PRINTING-F06, PRINTING-F24, INVOICE-F18, INVOICE-F33, INVOICE-F39
 
 ### BASE-F51 Change the business's language on erplora.com
 <!-- from WORKBOOK.md sha256:2cc38c90bc3e -->
@@ -2985,20 +2988,23 @@ it.".
 Involved: BASE-F90
 
 ### BASE-F92 Open and close the assistant's panel
-<!-- from WORKBOOK.md sha256:0063a7a68d0c -->
+<!-- from WORKBOOK.md sha256:8c6162c03908 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
 Steps:
   1. With the session open, they tap the "Assistant" sparkles in the top bar, next to the bell. Tapping them again
-     closes it. On a phone, the sparkles and "My apps" go in "⋮" ("More actions"), so the title reads whole, and the
+     closes it. On a narrow screen (a phone, or a tablet with the assistant's panel open, which leaves it about
+     460 px), the sparkles and "My apps" go in "⋮" ("More actions"), so the title reads whole, and the
      bell and the help's "?" stay in sight: there, "Assistant" opens the panel as soon as the menu has finished
      closing, so what they type straight away goes to the chat's box and Enter sends it.
   2. The panel comes in from the right. On a tablet or a computer it takes a column beside the screen and pushes it:
-     they can keep working with the panel open. On a phone it covers the screen, over a dark veil.
-  3. It closes with the "Close" ×, with the Esc key (wherever the cursor is, except in a window open over the
-     panel), by tapping the veil on a phone, by tapping the sparkles again or with "Go to …" in an answer
-     (BASE-F96).
+     they can keep working with the panel open, and the screen lays itself out by the width it has left (on the
+     tablet, about 460 px, as on a phone) and reads whole. On a phone it covers the screen, over a dark veil.
+  3. It closes with the "Close" ×, with the Esc key (wherever the cursor is), by tapping the veil on a phone, by
+     tapping the sparkles again or with "Go to …" in an answer (BASE-F96). Esc first closes what is over the panel:
+     with a menu (such as "⋮") or a window open, even while the menu is still opening, it closes only that and the
+     panel stays open; the next Esc closes the panel.
   4. If it is left open, it stays open on changing screen and on reloading: the device only remembers whether it was
      open or closed.
 In: the session.
@@ -3355,7 +3361,7 @@ allowed: …". If it can no longer be read after "Run it" is tapped, the receipt
 Involved: BASE-F35, BASE-F37, BASE-F97
 
 ### BASE-F99 Check what the assistant says against what it really did
-<!-- from WORKBOOK.md sha256:1b16923cc98c -->
+<!-- from WORKBOOK.md sha256:1da73e1d8f70 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3366,7 +3372,9 @@ Steps:
      was done (or it was cancelled, failed or was not allowed), "The assistant said it made a change, but no action
      was run. Nothing was changed." shows outside the bubble. Describing how a record is does not show it: "the name,
      which is already registered as…" or "a ticket whose customer has been deleted" speak of the record, not of a
-     change made in the turn.
+     change made in the turn. Nor does telling how it found what it only looked up in the turn ("the customer is
+     already registered", after reading the customers), or telling how something is in an answer that says it changed
+     nothing when no change was tried; what the assistant says it did itself ("I have created…") still shows it.
   3. If it writes an identifier that no lookup of the turn returned and that the person did not write: "This answer
      shows an identifier the assistant did not really read. Do not trust it.". The same with a web address: the
      assistant only gives the ones it looked up in the turn (a web search, an exchange rate or what a tool returned),
@@ -3505,7 +3513,7 @@ nobody is left without a way out.
 Involved: BASE-F01, BASE-F12, BASE-F97
 
 ### BASE-F104 See the assistant's plan, the usage limit and extend it
-<!-- from WORKBOOK.md sha256:32b0692c70b1 -->
+<!-- from WORKBOOK.md sha256:5f167b2f3314 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3522,7 +3530,8 @@ Steps:
   5. The owner sees, in the browser, "Upgrade plan", which opens the plan's page on erplora.com in another tab,
      already signed in with their account (BASE-F11); in the app installed from the store it does not show. Whoever is
      not the owner sees "Ask the business's owner to upgrade the plan.". There are no message packs: it is extended by
-     upgrading the plan.
+     upgrading the plan. In ERPlora's own business, which has no plan, nobody sees "Upgrade plan" nor whom to ask for
+     it: the answer says "This is ERPlora's own business: it has no plan.".
   6. With a plan without the assistant, the foot says "Your plan does not include the assistant.", with "Upgrade
      plan" for the owner; the panel opens anyway.
   7. Asked how many messages are left or how many have been used this month ("how many messages do I have left this
@@ -3559,7 +3568,7 @@ If it fails: "The report could not be sent. Try again.", and the window stays op
 Involved: ASSISTANT-F23
 
 ### BASE-F106 The assistant without a connection, with the service down or without a plan
-<!-- from WORKBOOK.md sha256:b1eaa70683f3 -->
+<!-- from WORKBOOK.md sha256:bb466d643ea3 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3572,6 +3581,9 @@ Steps:
      "Try again". If the answer is cut half way, what was written stays, with "The answer was cut off." and "Try
      again".
   4. With too many questions in a row, "Too many questions in a row: wait 60 seconds and try again.".
+     If erplora.com does not serve the assistant of this business (it does not know it or the business does not work
+     now), "The assistant is not available for this business: contact ERPlora's support.", without "Try again": asking
+     again does not change it.
   5. If the session ends half way through the chat, "Your session has ended. Sign in again to keep talking." with
      "Sign in again".
   6. Running out of messages or having a plan without the assistant is no breakdown: BASE-F104.
@@ -4295,7 +4307,7 @@ not see is refused as if they had no permission, doing nothing.
 Involved: BASE-F06, BASE-F07, BASE-F81, BASE-F82, BASE-F86, BASE-F125, SALE-F28, CUSTOMER-F31
 
 ### BASE-F125 A key stops working when whoever made it no longer may
-<!-- from WORKBOOK.md sha256:c7040bbe5159 -->
+<!-- from WORKBOOK.md sha256:5d420b8936d2 -->
 Status: done
 Actor: API (another program), owner, administrator
 Screen: none (it shows in what the API answers the other program)
@@ -4307,8 +4319,10 @@ Steps:
      operation only if its maker has its permission; it receives a piece of sensitive data (costs, contact details,
      the business totals) only if its maker sees it, and otherwise gets it empty (BASE-F119); and in what has an
      owner (sales, tills, invoices, appointments, commissions) it reads everything only if its maker sees
-     everything, and otherwise only its maker's. When booking an appointment or serving a customer, the key stays on
-     the customer's side, as until today.
+     everything, and otherwise only its maker's. What the operation it opens reads inside another app (selling an
+     article by its line reads its card in Inventory) it reads if its maker may read it, as on the screen, and only
+     there: it opens none of that app's calls and changes nothing in it. When booking an appointment or serving a
+     customer, the key stays on the customer's side, as until today.
   3. If whoever made it has their role changed in erplora.com and loses a permission, the key loses it at the same
      time, without touching it: what needs it answers 403 `permission_denied`, and the data they no longer see comes
      empty.

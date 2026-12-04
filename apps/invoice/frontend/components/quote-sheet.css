@@ -1,9 +1,11 @@
 /* The sheet of a quote or a manual invoice: the A4 paper on the shell's content card, in the colours of the theme on
-   screen, dark with the dark one; the PDF the server prints keeps its white paper. Its parts size themselves by the
-   paper's width (container `sheet`), not the screen's: on a tablet with the side menu the paper is narrower than the
-   screen. */
+   screen, dark with the dark one; the PDF the server prints keeps its white paper. Its template's colour is the A4's,
+   towards the text's on the dark paper, where a dark one would not be read. Its parts size themselves by the
+   paper's width (container `sheet`), and its margins by the desk's (container `sheet-desk`), not the screen's: on a
+   tablet with the side menu or the assistant's panel open the paper is narrower than the screen. */
 
 .sheet-desk {
+  container: sheet-desk / inline-size;
   display: grid;
   gap: 14px;
   justify-items: center;
@@ -27,7 +29,7 @@
   --sheet-ink-2: var(--ep-text-muted);
   --sheet-rule: var(--ion-border-color);
   --sheet-band: var(--ep-surface-muted);
-  --sheet-accent: var(--ep-primary-text);
+  --sheet-accent: var(--sheet-look, var(--ep-primary-text));
   --sheet-pad: 64px;
   container: sheet / inline-size;
   display: grid;
@@ -42,9 +44,22 @@
   line-height: 1.45;
   box-shadow: var(--ep-shadow-md);
 }
+.sheet-paper--look {
+  --sheet-look: var(--invoice-paper-color);
+}
+.ion-palette-dark .sheet-paper--look {
+  --sheet-look: color-mix(in srgb, var(--invoice-paper-color) 45%, var(--ion-text-color));
+}
 .sheet-paper--loading {
   gap: 14px;
   min-height: 70vh;
+}
+/* A narrow desk leaves the paper narrow margins, so its table keeps room for its figures. */
+@container sheet-desk (max-width: 600px) {
+  .sheet-paper {
+    --sheet-pad: 16px;
+    padding: 24px var(--sheet-pad);
+  }
 }
 @media (max-width: 767px) {
   /* On a phone the paper takes the whole width, out to the edges of the content card. */
@@ -173,7 +188,7 @@
   text-align: right;
   white-space: nowrap;
 }
-.sheet-lines--edit .sheet-row--item .sheet-row__amount {
+.sheet-row--edit.sheet-row--item .sheet-row__amount {
   padding-top: 8px;
 }
 .sheet-row__error {
@@ -206,14 +221,15 @@
   min-height: 44px;
 }
 
-/* On a narrow paper each item reads in two lines: its description, then quantity × price, rate and amount. */
+/* On a narrow paper each item reads in three lines: its description, then quantity × price and rate, then its amount, so
+   a price and an amount of seven figures each have a line's room. */
 @container sheet (max-width: 560px) {
   .sheet-row--head {
     display: none;
   }
   .sheet-row--item {
-    grid-template-columns: 56px 12px minmax(0, 1fr) 52px minmax(0, 1fr);
-    grid-template-areas: 'desc desc desc desc desc' 'qty times price rate amount';
+    grid-template-columns: 56px 12px minmax(0, 1fr) 52px;
+    grid-template-areas: 'desc desc desc desc' 'qty times price rate' 'amount amount amount amount';
   }
   .sheet-lines--edit .sheet-row {
     padding: 6px 0 6px 44px;
@@ -244,6 +260,9 @@
   .sheet-row--item .sheet-row__amount {
     grid-area: amount;
     font-weight: 650;
+  }
+  .sheet-row--edit.sheet-row--item .sheet-row__amount {
+    padding-top: 0;
   }
 }
 
@@ -277,6 +296,10 @@
   padding-bottom: 10px;
   border-bottom: 2px solid var(--sheet-accent);
 }
+.sheet-head__business {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .sheet-head__brand {
   margin: 0;
   color: var(--sheet-accent);
@@ -289,6 +312,7 @@
 }
 .sheet-head__title {
   margin: 0;
+  color: var(--sheet-look, inherit);
   font-size: 20px;
   font-weight: 600;
 }
@@ -398,6 +422,9 @@
 .sheet-totals__muted {
   color: var(--sheet-ink-2);
 }
+.sheet-totals__total .sheet-totals__n {
+  color: var(--sheet-look, inherit);
+}
 .sheet-totals__total td {
   padding-top: 7px;
   border-top: 2px solid var(--sheet-accent);
@@ -408,4 +435,48 @@
   .sheet-totals {
     width: 100%;
   }
+}
+
+/* SheetProposal: what the assistant proposes, highlighted where it would go until it is accepted or undone. Its rows keep
+   the table's columns. */
+.sheet-proposal {
+  display: grid;
+  margin: 4px 0;
+  padding-bottom: 4px;
+  border: 1px dashed var(--ep-primary-text);
+  border-radius: 8px;
+  background: var(--ep-primary-tint);
+}
+.sheet-proposal .sheet-row:last-child {
+  border-bottom: 0;
+}
+.sheet-proposal__bar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-inline: 10px 2px;
+}
+.sheet-proposal__tag {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--ep-primary-text);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+.sheet-proposal__action {
+  --color: var(--ep-primary-text);
+  --padding-start: 0;
+  --padding-end: 0;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+}
+.sheet-proposal > .sheet-text,
+.sheet-proposal > .sheet-party__details {
+  padding: 0 12px 6px;
 }

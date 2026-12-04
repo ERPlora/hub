@@ -401,3 +401,10 @@ class TestRefreshHearsTheHostGate:
         Hub.objects.filter(slug=A.key).update(state={"status": "past_due"})
 
         assert builder.refresh(ctx).has("demo.manage")
+
+
+def test_the_privacy_policy_of_a_public_page_is_erploras_on_erplora_com(settings):
+    from base.operations import privacy_policy_url
+
+    settings.SAAS_URL = "https://erplora.com/"
+    assert privacy_policy_url() == "https://erplora.com/legal/privacy/"

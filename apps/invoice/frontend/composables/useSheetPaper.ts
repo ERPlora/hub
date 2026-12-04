@@ -1,6 +1,6 @@
 // What the paper of a quote's or a manual invoice's sheet prints besides what is written on it: the issuer (read by
-// whoever sees the invoices), the business it is issued by (its legal name, or its name until the issuer is set up),
-// the figures of its rows as they are typed and the heading of their rate, named by the territory's tax.
+// whoever sees the invoices), the business it is issued by (its legal name, or its name until the issuer is set up) and
+// its logo, the figures of its rows as they are typed and the heading of their rate, named by the territory's tax.
 import { useLive } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
 import { computed, shallowRef } from 'vue';
@@ -16,7 +16,8 @@ export function useSheetPaper(lines: DocumentLines) {
   const issuer = session.can('invoice.view_invoice') ? useLive('invoice.issuer.get', () => ({})).data : shallowRef(undefined);
   const business = useLive('base.business.get', () => ({})).data;
   const brand = computed(() => issuer.value?.legal_name || business.value?.name || '');
+  const logo = () => business.value?.logo_url ?? '';
   const figures = computed(() => sheetFigures(lines.lines.value, lines.money.value));
   const rateLabel = computed(() => rateHeader(lines.tax.value ? [lines.tax.value] : [], t));
-  return { issuer, brand, figures, rateLabel };
+  return { issuer, brand, logo, figures, rateLabel };
 }

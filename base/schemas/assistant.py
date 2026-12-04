@@ -56,6 +56,10 @@ AN_ATTACHED_FILE: dict = {"attached_file": True}
 #: the panel offers it to download and the model hears its name.
 A_HANDED_FILE: dict = {"handed_file": True}
 
+#: The mark of the datum of a read's output that is a whole HTML page (base/assistant/read_pages.py): the model hears it
+#: without the images the page carries in itself.
+A_PAGE: dict = {"page": True}
+
 #: The ``offset`` of a read whose answer grows with the apps that are on and can be too long to be told to the assistant
 #: at once: its cut says how many to leave out to read on (``live.assistant``). A screen reads it whole, without one.
 ReadOn = Annotated[
@@ -144,16 +148,33 @@ class AssistantDecisionIn(Schema):
     stop: bool = False
 
 
+class AssistantPageToolIn(Schema):
+    """A tool the page open in the browser offers the assistant, which does its calls itself: a name no tool of the Hub
+    may have (theirs join their words with two ``_``), what it is for, in English, and the JSON Schema of its
+    arguments."""
+
+    name: str = Field(max_length=64, pattern=r"^[a-z][a-z0-9]*(_[a-z0-9]+)*$")
+    description: str = Field(min_length=1, max_length=4000)
+    parameters: dict[str, Any]
+
+
 class AssistantTurnIn(Schema):
     """A turn of the assistant: the whole conversation (the person's browser keeps it), the tools the model asked for
-    that still wait (``pending``) with their ``continuation``, the person's answer to the first one's card and whether
-    the person is setting up the business (``setup``: the checklist goes to the model, read again)."""
+    that still wait (``pending``) with their ``continuation``, the person's answer to the first one's card, whether
+    the person is setting up the business (``setup``: the checklist goes to the model, read again) and the tools the
+    open page offers (``page_tools``)."""
 
     messages: list[dict[str, Any]] = Field(min_length=1, max_length=1000)
     continuation: str | None = Field(default=None, max_length=4096)
     pending: list[AssistantCallIn] = Field(default_factory=list, max_length=64)
     decision: AssistantDecisionIn | None = None
     setup: bool = False
+    page_tools: list[AssistantPageToolIn] = Field(
+        default_factory=list,
+        max_length=16,
+        description="The tools the page open in the browser offers: the model is offered them too, and the page does "
+        "their calls, so they come back answered in the conversation and never in the calls that wait.",
+    )
 
 
 class AssistantHandedFileOut(Schema):

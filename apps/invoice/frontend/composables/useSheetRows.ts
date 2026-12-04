@@ -1,31 +1,49 @@
 // The rows of the sheet's table (INVOICE-F36): «+ Item» (at the territory's rate), «+ Section» and «+ Note» add one at
 // the end; «⋮» moves a row up or down, duplicates it or removes it, with a notice that puts it back; a drag by its
-// handle or the keyboard moves it. What the table paints is its rows with each section closed by its subtotal.
+// handle or the keyboard moves it. What the table paints is its rows with each section closed by its subtotal, and the
+// rows the assistant proposes waiting at their place (INVOICE-F40).
 import { toast } from '@erplora/ui/shell';
 import { computed, type Ref } from 'vue';
 
 import { blankLine, type DraftLine } from '../components/lines';
 import { droppedOrder, moved } from '../lib/sheetBlocks';
 import { useKeyboardMove } from './useKeyboardMove';
+import type { WaitingRows } from './useSheetProposals';
 
 type Say = (key: string, params?: Record<string, unknown>) => string;
 export type RowAct = 'up' | 'down' | 'duplicate' | 'remove';
-export type TableChild = { key: string; kind: 'row'; line: DraftLine; index: number } | { key: string; kind: 'subtotal'; section: number };
+export type TableChild =
+  | { key: string; kind: 'row'; line: DraftLine; index: number }
+  | { key: string; kind: 'subtotal'; section: number }
+  | { key: string; kind: 'proposal'; proposal: WaitingRows };
 
 const nextUid = (lines: readonly DraftLine[]) => Math.max(0, ...lines.map((line) => line.uid)) + 1;
 
-/** The rows as painted: each section closed by its subtotal before the next section or at the end. */
-export function tableChildren(lines: readonly DraftLine[]): TableChild[] {
+/** The rows as painted: each section closed by its subtotal before the next section or at the end, and the rows
+ *  `waiting` before the row at their place, inside the section above them unless they open their own. */
+export function tableChildren(lines: readonly DraftLine[], waiting: readonly WaitingRows[] = []): TableChild[] {
   const out: TableChild[] = [];
   let section: number | null = null;
-  const close = () => section !== null && out.push({ key: `subtotal-${section}`, kind: 'subtotal', section });
+  const close = () => {
+    if (section !== null) out.push({ key: `subtotal-${section}`, kind: 'subtotal', section });
+    section = null;
+  };
+  const propose = (at: number) =>
+    waiting
+      .filter((proposal) => proposal.at === at)
+      .forEach((proposal) => {
+        if (proposal.lines[0]?.kind === 'section') close();
+        out.push({ key: `proposal-${proposal.id}`, kind: 'proposal', proposal });
+      });
   lines.forEach((line, index) => {
+    propose(index);
     if (line.kind === 'section') {
       close();
       section = line.uid;
     }
     out.push({ key: `row-${line.uid}`, kind: 'row', line, index });
   });
+  propose(lines.length);
   close();
   return out;
 }
@@ -44,10 +62,10 @@ export function rowName(line: DraftLine, index: number, t: Say): string {
   return text || t('invoice.sheet.names.item', { number: index + 1 });
 }
 
-export function useSheetRows(lines: Ref<DraftLine[]>, options: { t: Say; defaultRate: () => string }) {
+export function useSheetRows(lines: Ref<DraftLine[]>, options: { t: Say; defaultRate: () => string; waiting?: () => readonly WaitingRows[] }) {
   const { t } = options;
   const indexOf = (uid: number) => lines.value.findIndex((line) => line.uid === uid);
-  const children = computed(() => tableChildren(lines.value));
+  const children = computed(() => tableChildren(lines.value, options.waiting?.()));
   const nameOf = (line: DraftLine, index: number) => rowName(line, index, t);
 
   function add(kind: DraftLine['kind']): void {

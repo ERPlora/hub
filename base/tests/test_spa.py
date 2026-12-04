@@ -90,10 +90,13 @@ def test_spa_config_points_the_auth_gate_at_the_hub_s_own_jump_to_the_saas_login
     assert config["loginUrl"] == "/auth/login"
 
 
-def test_the_csp_header_lets_the_logout_form_go_on_to_the_saas(client, settings):
-    # /auth/logout answers 302 to the SaaS's logout; form-action filters that redirect too.
+def test_the_csp_header_lets_the_logout_form_go_on_to_the_saas_and_a_payment_to_redsys(client, settings):
+    # /auth/logout answers 302 to the SaaS's logout; form-action filters that redirect too. A table's customer posts
+    # the signed form of their payment to Redsys's live or test environment.
     response = client.get("/demo/items", HTTP_HOST=HOST)
-    assert csp_directives(response)["form-action"] == f"'self' {settings.SAAS_URL.rstrip('/')}"
+    assert csp_directives(response)["form-action"] == (
+        f"'self' {settings.SAAS_URL.rstrip('/')} https://sis.redsys.es https://sis-t.redsys.es:25443"
+    )
 
 
 def test_the_csp_header_lets_the_thread_show_the_saas_s_attachments_and_widens_nothing_else(client, settings):
@@ -148,6 +151,8 @@ def test_the_shell_embeds_this_hub_s_name_and_where_its_plan_is_changed_on_the_s
         # The session's way in (base/tests/test_access_spa.py).
         "access": {"credential": "account", "switch_user": False, "idle_minutes": None},
         "preferences": {"theme_mode": "", "palette": "", "ui_scale": 100},
+        # A customer's business, not ERPlora's own (base/tests/test_platform_hub_no_plan.py).
+        "platform": False,
         # No server voice for the assistant unless ASSISTANT_SERVER_VOICE (base/tests/test_assistant_speak.py).
         "server_voice": False,
         # hub#683: where erplora.com serves the ERPlora app of each system it publishes (PUBLIC-F24: no macOS), to anyone.

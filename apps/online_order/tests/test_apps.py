@@ -1,7 +1,7 @@
 """Online orders declares its module metadata, its permissions, what each role gets and its operations."""
 
 from django.apps import apps
-from live.meta import Category, LiveAppConfig, module_configs, permissions_for_role
+from live.meta import Category, Help, LiveAppConfig, module_configs, permissions_for_role
 from live.operations import registry
 
 PERMISSIONS = [
@@ -35,8 +35,7 @@ def test_online_order_is_a_restaurant_module_that_requires_tables_customers_inve
     # Never turned on by a template (a vertical lists only what every hub of it turns on).
     assert config.verticals == []
     assert config.premium is False
-    # Out of the store until the customer can order: a printed QR must not open a page that does not exist yet.
-    assert config.listed is False
+    assert config.listed is True
     assert 0 < len(str(config.summary)) <= 120
     assert str(config.description)
     # The tables' QR codes, the orders waiting and the settings, each for whoever may see them.
@@ -45,6 +44,10 @@ def test_online_order_is_a_restaurant_module_that_requires_tables_customers_inve
         ("orders", "Orders", "ion:receipt-outline", "/online_order/orders", "online_order.view_order"),
         ("settings", "Settings", "ion:settings-outline", "/online_order/settings", "online_order.manage_settings"),
     ]
+
+
+def test_its_help_is_ready():
+    assert isinstance(online_order().help, Help)
 
 
 def test_permissions_and_roles():
@@ -66,6 +69,9 @@ def test_the_operations_of_the_app():
         "online_order.public.options": ("query", "online_order.public"),
         "online_order.public.send": ("command", "online_order.public"),
         "online_order.public.orders": ("query", "online_order.public"),
+        "online_order.public.check": ("query", "online_order.public"),
+        "online_order.public.pay": ("command", "online_order.public"),
+        "online_order.public.payment": ("query", "online_order.public"),
         "online_order.order.list": ("query", "online_order.view_order"),
         "online_order.order.get": ("query", "online_order.view_order"),
         "online_order.order.count_pending": ("query", "online_order.view_order"),
@@ -78,21 +84,22 @@ def test_the_operations_of_the_app():
         "online_order.delivery_zone.create": ("command", "online_order.manage_settings"),
         "online_order.delivery_zone.update": ("command", "online_order.manage_settings"),
         "online_order.delivery_zone.delete": ("command", "online_order.manage_settings"),
-        # Its reaction to Customers' merge: the system's alone.
+        # Its reactions to Customers' merge and erasure: the system's alone.
         "online_order.customer.reassign": ("command", "online_order.system"),
+        "online_order.customer.erase": ("command", "online_order.system"),
     }
     # Both are assistant tools; regenerating cannot be undone, so its card asks to type the confirmation.
     assert operations["online_order.qr_code.list"].ai_spec().risk == "normal"
     assert operations["online_order.qr_code.regenerate"].ai_spec().risk == "high"
     # The table's page reads, its order and the orders it sent are the customer's, not the team's assistant's tools.
-    assert not any(operations[f"online_order.public.{name}"].ai for name in ("menu", "options", "send", "orders"))
+    assert not any(operations[f"online_order.public.{name}"].ai for name in ("menu", "options", "send", "orders", "check", "pay", "payment"))
     # The staff reads and decides on the orders with the assistant too; the count is the bell's, and the read of one
     # order names it on the assistant's card.
     assert [operations[f"online_order.order.{name}"].ai_spec().risk for name in ("list", "accept", "reject")] == [
         "normal"
     ] * 3
     assert not any(operations[f"online_order.order.{name}"].ai for name in ("count_pending", "get"))
-    assert not operations["online_order.customer.reassign"].ai
+    assert not any(operations[f"online_order.customer.{name}"].ai for name in ("reassign", "erase"))
     # Whoever runs the business reads and changes the settings with the assistant too.
     assert [operations[f"online_order.settings.{name}"].ai_spec().risk for name in ("get", "update")] == ["normal"] * 2
     # And the delivery zones: a zone deleted is made again as it was.

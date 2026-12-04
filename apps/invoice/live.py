@@ -6,7 +6,8 @@ issued; a rectification's preview, when a document is issued or rectified or a s
 one is asked for or ends and when the customer's card changes; the issuer, when it is saved or received; a quote, when it is made, changed, sent, answered or invoiced, and its emails as an invoice's; the quotes' next number, when
 one is made or their numbering changes; what a typed line starts with, when the business's territory or
 a rule of Taxes changes; the templates, when one is saved or deleted and when the business's logo, the one a template
-without its own shows, changes.
+without its own shows, changes, and with them the A4, which shows their look. An invoice and a quote say their template's
+name too, and take another when it is deleted.
 """
 
 from live.live_registry import live
@@ -17,9 +18,9 @@ from apps.tax.events import RULE_EVENTS
 from base.events import BUSINESS_LOGO_CHANGED
 
 live("invoice.invoice.list", on=E.INVOICE_EVENTS)
-live("invoice.invoice.get", on=E.INVOICE_EVENTS)
+live("invoice.invoice.get", on=[*E.INVOICE_EVENTS, *E.TEMPLATE_EVENTS])
 live("invoice.invoice.by_source", on=E.INVOICE_EVENTS)
-live("invoice.invoice.document", on=E.INVOICE_EVENTS)
+live("invoice.invoice.document", on=[*E.INVOICE_EVENTS, *E.TEMPLATE_EVENTS, BUSINESS_LOGO_CHANGED])
 # The address proposed is the one on the customer's card.
 live(
     "invoice.email.list",
@@ -46,7 +47,7 @@ live("invoice.numbering.gaps", on=[E.INVOICE_ISSUED])
 live("invoice.numbering.allocations", on=[E.INVOICE_ISSUED])
 live("invoice.issuer.get", on=[E.ISSUER_UPDATED])
 live("invoice.quote.list", on=E.QUOTE_EVENTS)
-live("invoice.quote.get", on=E.QUOTE_EVENTS)
+live("invoice.quote.get", on=[*E.QUOTE_EVENTS, *E.TEMPLATE_EVENTS])
 live(
     "invoice.quote_email.list",
     on=[

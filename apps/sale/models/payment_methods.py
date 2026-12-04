@@ -21,6 +21,9 @@ class PaymentMethod(UUIDModel):
     # The factory ones (migration 0002) keep their English name and read in the reader's language.
     is_system = models.BooleanField(_("factory"), default=False)
     is_active = models.BooleanField(_("active"), default=True)
+    # Off: an active method the till does not offer, set by the code that creates it and never by hand. ``db_default``: a
+    # process still on the previous code inserts methods without it (expand/contract).
+    available_in_pos = models.BooleanField(_("offered at the till"), default=True, db_default=True, editable=False)
     sort_order = models.PositiveIntegerField(_("position"), default=0)
     created_at = models.DateTimeField(_("created at"), auto_now_add=True)
     updated_at = models.DateTimeField(_("updated at"), auto_now=True)
@@ -46,5 +49,8 @@ class PaymentMethod(UUIDModel):
         return self.type == self.Type.CASH
 
 
-#: The factory payment methods' names (migration 0002) → their translation.
-FACTORY_METHOD_NAMES = {"Cash": _("Cash"), "Card": _("Card")}
+#: The stored name of the method online payments are charged with, made the first time one is asked for.
+ONLINE_PAYMENT = "Online payment"
+
+#: The names of the methods the Hub makes (the factory ones, migration 0002, and the online one) → their translation.
+FACTORY_METHOD_NAMES = {"Cash": _("Cash"), "Card": _("Card"), ONLINE_PAYMENT: _("Online payment")}

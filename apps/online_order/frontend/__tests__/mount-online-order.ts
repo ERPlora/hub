@@ -16,6 +16,7 @@ import {
   flush,
   mountInShell,
   type MountOptions,
+  overBase,
   page,
 } from '../../../../base/frontend/__tests__/mount-in-shell';
 import en from '../locale/en.json';
@@ -93,7 +94,7 @@ export async function mountOnlineOrder(component: Component, options: BusinessMo
   return mountInShell(component, options, {
     path: '/online_order/qr-codes',
     session: OWNER,
-    messages: { en, es },
+    messages: overBase(en, es),
     // A business in Spain, in euros: the orders' totals are painted in its money.
     business: business(),
   });
