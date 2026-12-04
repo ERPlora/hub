@@ -8,6 +8,7 @@ import datetime as dt
 import httpx
 import pytest
 from django.utils import timezone
+from live.context import system_context
 from live.errors import Conflict, NotFound, PermissionDenied
 from live.models import OutboxEvent
 from live.operations import INTERNAL, get
@@ -17,7 +18,7 @@ from apps.redsys.models import Payment, Refund
 from base import assistant
 from base.tenancy.context import current_alias
 
-from .conftest import HOST, HUB_DB, ctx_for, make_payment, make_refund, run, settings_saved
+from .conftest import HOST, HUB_DB, A, ctx_for, make_payment, make_refund, run, settings_saved
 from .redsys_rest import asked, door
 
 __all__ = ["door"]
@@ -100,6 +101,12 @@ def test_retry_asks_redsys_for_the_same_refund_once(owed, manager, door, committ
     assert (pending(manager), owed.resolved_by) == (0, "")
 
 
+def test_a_refund_just_retried_is_not_to_settle_while_it_is_asked(owed, manager):
+    run("redsys.refund.retry", {"id": str(owed.payment_id)}, manager)
+    owed.refresh_from_db()
+    assert (owed.status, pending(manager)) == ("pending", 0)
+
+
 @pytest.mark.parametrize("status", [Refund.Status.PENDING, Refund.Status.SENDING])
 def test_retry_asks_again_one_whose_ask_was_lost(owed, manager, door, committing, status):
     Refund.objects.filter(pk=owed.pk).update(status=status)
@@ -134,6 +141,14 @@ def test_mark_as_returned_records_it_done_with_who_and_when_and_asks_nothing(owe
     done = [event.payload for event in OutboxEvent.objects.filter(name="redsys.refund.done")]
     assert done == [{"id": str(owed.id), "payment_id": str(owed.payment_id), "amount": 500}]
     assert pending(manager) == 0
+
+
+def test_what_redsys_answers_after_a_person_marked_it_returned_changes_nothing(owed, manager):
+    Refund.objects.filter(pk=owed.pk).update(status=Refund.Status.SENDING)
+    run("redsys.refund.mark_done", {"id": str(owed.payment_id)}, manager)
+    late = run("redsys.refund.record", {"id": str(owed.id), "code": "", "done": False}, system_context(A))
+    assert (late.status, Refund.objects.get().status, Payment.objects.get().status) == ("done", "done", "partly_refunded")
+    assert not OutboxEvent.objects.filter(name="redsys.refund.failed").exists()
 
 
 def test_marked_as_returned_the_whole_amount_the_payment_is_returned(owed, manager):
