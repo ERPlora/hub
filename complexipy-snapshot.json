@@ -710,16 +710,6 @@
     ]
   },
   {
-    "path": "apps/sale/services/refunds.py",
-    "file_name": "refunds.py",
-    "functions": [
-      {
-        "name": "_refund_legs",
-        "complexity": 17
-      }
-    ]
-  },
-  {
     "path": "apps/verifactu/queries/records.py",
     "file_name": "records.py",
     "functions": [

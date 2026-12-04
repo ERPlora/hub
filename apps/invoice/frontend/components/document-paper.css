@@ -1,12 +1,18 @@
-/* What a quote's or an invoice's paper paints besides its head and its totals, on screen and in print: its logo, its free
-   blocks (an annex starting a new page) and the rows of its table. Each class is its piece's own. */
+/* What a quote's or an invoice's paper paints besides its head and its totals, on screen and in print: its logo (on the
+   sheet it is written on too, on white under the dark theme: it is drawn for white paper), its free blocks (an annex
+   starting a new page) and the rows of its table. Each class is its piece's own. */
 
-/* InvoicePaper */
+/* InvoicePaper, SheetHead */
 .invoice-paper__logo {
   display: block;
   max-width: 60mm;
   max-height: 22mm;
   margin-bottom: 3mm;
+}
+.ion-palette-dark .sheet-paper .invoice-paper__logo {
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: #fff;
 }
 
 /* DocumentBlocks */

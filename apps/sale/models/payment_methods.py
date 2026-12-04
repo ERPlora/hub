@@ -49,5 +49,8 @@ class PaymentMethod(UUIDModel):
         return self.type == self.Type.CASH
 
 
-#: The factory payment methods' names (migration 0002) → their translation.
-FACTORY_METHOD_NAMES = {"Cash": _("Cash"), "Card": _("Card")}
+#: The stored name of the method online payments are charged with, made the first time one is asked for.
+ONLINE_PAYMENT = "Online payment"
+
+#: The names of the methods the Hub makes (the factory ones, migration 0002, and the online one) → their translation.
+FACTORY_METHOD_NAMES = {"Cash": _("Cash"), "Card": _("Card"), ONLINE_PAYMENT: _("Online payment")}

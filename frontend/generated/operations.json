@@ -711,6 +711,10 @@
     "method": "post",
     "path": "/api/sale/sales"
   },
+  "sale.sale.payment_methods": {
+    "method": "get",
+    "path": "/api/sale/sales/payment_methods"
+  },
   "sale.sale.get": {
     "method": "get",
     "path": "/api/sale/sales/detail"

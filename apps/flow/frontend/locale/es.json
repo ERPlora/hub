@@ -1348,6 +1348,7 @@
       "sale__sale__get": "Leer una venta",
       "sale__sale__last_7_days": "Leer las ventas de los últimos 7 días",
       "sale__sale__list": "Buscar ventas",
+      "sale__sale__payment_methods": "Buscar las formas de pago por las que se filtran las ventas",
       "sale__sale__stats": "Leer las cifras de ventas",
       "sale__sale__today": "Leer las ventas de hoy",
       "sale__sale__print": "Reimprimir el tique de una venta",

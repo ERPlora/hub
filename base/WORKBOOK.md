@@ -4166,7 +4166,10 @@ Pasos:
      solo si su creador tiene su permiso; recibe un dato delicado (los costes, el contacto, los totales del negocio)
      solo si su creador lo ve, y si no le llega vacío (BASE-F119); y en lo que tiene dueño (las ventas, las cajas,
      las facturas, las citas, las comisiones) lee todo solo si su creador lo ve todo, y si no, solo lo de su creador.
-     Al dar una cita o atender a una clienta, la llave sigue del lado de la clienta, como hasta hoy.
+     Lo que la operación que abre lee por dentro de otra app (vender un artículo por su línea lee su ficha de
+     Inventario) lo lee si su creador puede leerlo, como en pantalla, y solo ahí: no le abre las llamadas de esa app
+     ni le deja cambiar nada en ella. Al dar una cita o atender a una clienta, la llave sigue del lado de la clienta,
+     como hasta hoy.
   3. Si a quien la creó le cambian el rol en erplora.com y pierde un permiso, la llave lo pierde a la vez, sin
      tocarla: lo que lo necesita contesta 403 `permission_denied`, y el dato que ya no ve llega vacío.
   4. Si quien la creó deja el negocio, la llave deja de abrir nada: cada petición contesta 403

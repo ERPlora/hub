@@ -61,6 +61,11 @@ async def sale_list(request, params: Query[SaleListIn]):
     return await run_operation(request, queries.sales.list_sales, params)
 
 
+@bind(router, "sale.sale.payment_methods", "/sale/sales/payment_methods")
+async def sale_payment_methods(request, params: Query[PaymentMethodListIn]):
+    return await run_operation(request, queries.payment_methods.sale_payment_methods, params)
+
+
 @bind(router, "sale.sale.get", "/sale/sales/detail")
 async def sale_get(request, params: Query[SaleRefIn]):
     return await run_operation(request, queries.sales.get_sale, params)

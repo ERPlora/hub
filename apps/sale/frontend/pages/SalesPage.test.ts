@@ -216,11 +216,12 @@ describe('SalesPage: search, filters, sort and pages', () => {
       { value: 'voided', label: 'Voided' },
       { value: 'refunded', label: 'Refunded' },
     ]);
-    // «Payment» asks the server for the business's methods (never a box of free text): the name read, the stored one sent.
-    s.answer(200, { rows: [{ id: 'm1', name: 'Cash', display_name: 'Efectivo' }], total: 1, limit: 20, offset: 0 });
+    // «Payment» asks the server for the methods its sales may have been paid with (never a box of free text), offered at
+    // the till or not: the name read, the stored one sent.
+    s.answer(200, { rows: [{ name: 'Cash', display_name: 'Efectivo' }], total: 1, limit: 20, offset: 0 });
     const payment = columns.find((c) => c.key === 'payment_method_name')?.filter;
     expect(await payment?.load?.('efe')).toEqual([{ value: 'Cash', label: 'Efectivo' }]);
-    expect(s.sent().at(-1)).toMatchObject({ path: '/api/sale/payment_methods', query: { search: 'efe', limit: '20' } });
+    expect(s.sent().at(-1)).toMatchObject({ path: '/api/sale/sales/payment_methods', query: { search: 'efe', limit: '20' } });
   });
 
   it('the funnel panel applies on «Apply» and counts the filtered columns', async () => {

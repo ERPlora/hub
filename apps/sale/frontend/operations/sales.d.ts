@@ -158,6 +158,15 @@ export interface SaleByKeyOut {
   sale: SaleOut | null;
 }
 
+export interface SaleMethodListIn extends PageIn {
+  search?: string;
+}
+
+export interface SaleMethodRow {
+  name: string;
+  display_name: string;
+}
+
 export interface SaleListIn extends PageIn {
   search?: string;
   status?: SaleStatus;
@@ -208,6 +217,7 @@ export interface VoidIn extends SaleRefIn {
 declare module '@erplora/ui/sdk' {
   interface Operations {
     'sale.sale.list': { input: SaleListIn; output: Page<SaleRow> };
+    'sale.sale.payment_methods': { input: SaleMethodListIn; output: Page<SaleMethodRow> };
     'sale.sale.get': { input: SaleRefIn; output: SaleOut };
     'sale.sale.by_idempotency_key': { input: SaleByKeyIn; output: SaleByKeyOut };
     'sale.sale.complete': { input: CompleteIn; output: SaleOut };

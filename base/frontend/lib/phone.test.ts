@@ -1,9 +1,10 @@
-// `usePhone`: the Home folds on a phone as the topbar does (767 px), and follows a crossed breakpoint.
+// `usePhone`: the Home folds on a phone as the topbar does (767 px), and follows a crossed breakpoint. `useDesktop`: a
+// desk, wider than a tablet lying down (1200 px).
 import { mount } from '@vue/test-utils';
 import { defineComponent, h } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { PHONE_QUERY, usePhone } from './phone';
+import { DESKTOP_QUERY, PHONE_QUERY, useDesktop, usePhone } from './phone';
 
 function fakeMedia(matches: boolean) {
   const listeners = new Set<(event: { matches: boolean }) => void>();
@@ -16,10 +17,11 @@ function fakeMedia(matches: boolean) {
   return { media, change: (now: boolean) => listeners.forEach((fn) => fn({ matches: now })) };
 }
 
-/** A component that paints what `usePhone` says, live. */
+/** A component that paints what `usePhone` (or the `use` it is given) says, live. */
 const Probe = defineComponent({
-  setup() {
-    const matches = usePhone();
+  props: { use: { type: Function, default: usePhone } },
+  setup(props) {
+    const matches = (props.use as typeof usePhone)();
     return () => h('i', String(matches.value));
   },
 });
@@ -43,5 +45,18 @@ describe('usePhone', () => {
   it('is a desk without matchMedia', () => {
     vi.stubGlobal('matchMedia', undefined);
     expect(mount(Probe).text()).toBe('false');
+  });
+});
+
+describe('useDesktop', () => {
+  it('asks a width no tablet has and follows it while mounted', async () => {
+    const { change } = fakeMedia(true);
+    const wrapper = mount(Probe, { props: { use: useDesktop } });
+    expect(window.matchMedia).toHaveBeenCalledWith(DESKTOP_QUERY);
+    expect(DESKTOP_QUERY).toBe('(min-width: 1200px)');
+    expect(wrapper.text()).toBe('true');
+    change(false);
+    await wrapper.vm.$nextTick();
+    expect(wrapper.text()).toBe('false');
   });
 });
