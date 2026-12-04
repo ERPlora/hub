@@ -24,7 +24,7 @@ OWN_WORDS = [
     ("es", "redsys.settings.get", "¿tengo bien puestos los datos de Redsys para cobrar?"),
     ("es", "redsys.settings.get", "¿qué terminal tenemos puesto en el TPV virtual?"),
     ("es", "redsys.settings.update", "quita el pago con tarjeta desde la mesa"),
-    ("es", "redsys.settings.update", "pasa Redsys al entorno real"),
+    ("es", "redsys.settings.update", "que los clientes paguen la cuenta con tarjeta desde el móvil"),
     ("es", "redsys.settings.update", "cambia el código de comercio del TPV virtual"),
     ("en", "redsys.settings.get", "are the Redsys details complete?"),
     ("en", "redsys.settings.get", "which merchant code has the virtual POS got?"),

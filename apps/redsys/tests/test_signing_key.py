@@ -56,4 +56,6 @@ def test_without_the_servers_key_none_is_kept_nor_opened(deployment, server_key)
 def test_the_automations_key_opens_nothing_of_it(deployment):
     row = kept()
     deployment.FLOW_SECRETS_KEY, deployment.REDSYS_CREDENTIALS_KEY = configured.REDSYS_CREDENTIALS_KEY, ""
+    # The same key under the automations' name opens it: only the name tells them apart.
+    assert sealing.open_value(row.key_token, key_name="FLOW_SECRETS_KEY") == SECRET
     assert signing_key.of(row) is None
