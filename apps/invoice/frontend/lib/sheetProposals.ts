@@ -1,7 +1,9 @@
 // What the assistant proposes on an open sheet (INVOICE-F40), read from its tool's arguments as the sheet types it: rows
-// for the table (items, sections and notes, at the end of a section or of the table) and free blocks (above the table,
-// under the totals, or an annex at the end). What it cannot read throws an Error in English, which the model hears and
-// asks the person about. Accepted, a proposal takes its place on the sheet with uids of its own.
+// for the table (items, sections and notes, at the end of a section or of the table), free blocks (above the table,
+// under the totals, or an annex at the end) and, on a quote, who it is for (INVOICE-F41). What it cannot read throws an
+// Error in English, which the model hears and asks the person about. Accepted, a proposal takes its place on the sheet
+// with uids of its own.
+import type { CustomerSnapshot } from '../../../customer/frontend/components/CustomerSearch.vue';
 import type { DraftLine } from '../components/lines';
 import { centsFromAmount, type Money, typedRate } from './format';
 import { typed } from './quote';
@@ -18,9 +20,25 @@ export interface ProposedBlock {
   place: BlockPlace;
   block: FreeSheetBlock;
 }
+/** Who the document is for, as it says it: blanks for what it does not say. */
+export interface ProposedCustomer {
+  name: string;
+  taxId: string;
+  address: string;
+  attention: string;
+}
+
+/** A customer proposed, with the card of Customers they are, if only one fits. */
+export interface ProposedParty {
+  customer: ProposedCustomer;
+  card: CustomerSnapshot | null;
+}
 
 /** A proposal waiting on the sheet for the person to accept or undo it. */
-export type Proposal = ({ id: number; kind: 'rows' } & ProposedRows) | ({ id: number; kind: 'block' } & ProposedBlock);
+export type Proposal =
+  | ({ id: number; kind: 'rows' } & ProposedRows)
+  | ({ id: number; kind: 'block' } & ProposedBlock)
+  | ({ id: number; kind: 'customer' } & ProposedParty);
 
 /** What the sheet is now, to read a proposal against. */
 export interface ProposalSheet {
@@ -33,6 +51,8 @@ export interface ProposalSheet {
   fixedRows: boolean;
   /** The payment terms «+» inserts on a quote; none on an invoice, which says its payment in its head. */
   payment?: { title: string; body: string };
+  /** A quote's: its customer may be proposed. An invoice names its recipient whole in its head. */
+  takesCustomer?: boolean;
 }
 
 type Args = Record<string, unknown>;
@@ -139,13 +159,24 @@ function blockOf(block: Args, n: number, sheet: ProposalSheet): ProposedBlock {
   return { place: placeOf(block, n, free), block: { uid: 0, kind: free, title, body: bodyOf(block, n, payment) } };
 }
 
-/** The rows and the blocks `args` propose on `sheet`; throws an Error that says what it could not read. */
-export function readProposal(args: Args, sheet: ProposalSheet): { rows: ProposedRows | null; blocks: ProposedBlock[] } {
+function customerOf(args: Args, sheet: ProposalSheet): ProposedCustomer | null {
+  if (args.customer === undefined || args.customer === null) return null;
+  if (typeof args.customer !== 'object' || Array.isArray(args.customer)) throw new Error('customer is not an object.');
+  const customer = args.customer as Args;
+  if (!sheet.takesCustomer) throw new Error('Here only a quote’s customer can be proposed: the person names this invoice’s recipient in its head.');
+  const name = words(customer.name);
+  if (!name) throw new Error('The customer has no name: ask the person who the document is for.');
+  return { name, taxId: words(customer.tax_id), address: words(customer.address), attention: words(customer.attention) };
+}
+
+/** The rows, the blocks and the customer `args` propose on `sheet`; throws an Error that says what it could not read. */
+export function readProposal(args: Args, sheet: ProposalSheet): { rows: ProposedRows | null; blocks: ProposedBlock[]; customer: ProposedCustomer | null } {
+  const customer = customerOf(args, sheet);
   const rows = rowsOf(args, sheet);
   const list = listOf(args, 'blocks');
   const blocks = list.map((_, index) => blockOf(objectAt(list, index, 'Block'), index + 1, sheet));
-  if (!rows && !blocks.length) throw new Error('Nothing to propose: give rows or blocks.');
-  return { rows, blocks };
+  if (!rows && !blocks.length && !customer) throw new Error('Nothing to propose: give rows, blocks or the customer.');
+  return { rows, blocks, customer };
 }
 
 /** Where rows go: right under the last row of the section `section`, or at the end of the table. */

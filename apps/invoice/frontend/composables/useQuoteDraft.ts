@@ -15,6 +15,7 @@ import type { QuoteCreateIn, QuoteOut } from '../operations/quotes';
 import type { TemplateOut } from '../operations/templates';
 import { useDocumentLines } from './useDocumentLines';
 import { useChanges } from './useSheetChanges';
+import type { TakenCustomer } from './useSheetProposals';
 import { useSheetTexts } from './useSheetTexts';
 import { useLocale, useT } from './useT';
 
@@ -68,6 +69,13 @@ export function useQuoteDraft() {
     if (picked) customerName.value = picked.customer_name;
   }
 
+  /** The customer the assistant proposed, accepted: their card with its name, or only a name, unlinked. */
+  function takeCustomer(taken: TakenCustomer): void {
+    card.value = taken.card;
+    customerName.value = taken.card?.customer_name ?? taken.name;
+    if (taken.attention) contact.value = taken.attention;
+  }
+
   const problems = () => sheetProblems({ customerName: customerName.value, lines: lines.lines.value, blocks: blocks.value }, t);
 
   /** The command's body (a change always sends its card: an empty one unlinks it); `null` while a price is no amount
@@ -87,7 +95,7 @@ export function useQuoteDraft() {
     };
   }
 
-  return { lines, card, customerName, contact, date, validUntil, templateId, notes, noteShown, blocks, texts, dirty, load, start, pick, problems, payload };
+  return { lines, card, customerName, contact, date, validUntil, templateId, notes, noteShown, blocks, texts, dirty, load, start, pick, takeCustomer, problems, payload };
 }
 
 export type QuoteDraft = ReturnType<typeof useQuoteDraft>;
