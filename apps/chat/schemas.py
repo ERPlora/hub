@@ -33,6 +33,7 @@ def _email(value: str) -> str:
 
 
 Key = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=KEY_LENGTH)]
+Email = Annotated[str, StringConstraints(strip_whitespace=True, max_length=254), AfterValidator(_email)]
 
 
 class NoIn(Schema):
@@ -48,7 +49,7 @@ class SettingsOut(Schema):
 
 
 class SettingsIn(Schema):
-    account_id: UUID | None = Field(None, description="The connected inbox account the chat uses; none keeps it.")
+    account: Email | None = Field(None, description="The address of the connected inbox account the chat uses; none keeps it.")
     website_button: bool | None = Field(None, description="Show the chat's button on the website; none keeps it.")
 
 
@@ -97,7 +98,7 @@ class PublicSendIn(Schema):
     name: Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)] = Field(
         "", description="The customer's name, with the first message."
     )
-    email: Annotated[str, StringConstraints(strip_whitespace=True, max_length=254), AfterValidator(_email)] = Field(
+    email: Email = Field(
         "", description="The customer's email, with the first message."
     )
     text: str = Field("", max_length=100_000, description="What the customer writes.")

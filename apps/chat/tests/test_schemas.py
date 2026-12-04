@@ -69,6 +69,7 @@ def test_a_file_is_asked_by_the_key_and_its_id():
 
 def test_the_settings_change_only_what_is_sent():
     assert SettingsIn.model_validate({}).model_dump(exclude_unset=True) == {}
-    account = uuid.uuid4()
-    assert SettingsIn.model_validate({"account_id": str(account)}).account_id == account
+    assert SettingsIn.model_validate({"account": " Citas@Salon.example "}).account == "Citas@Salon.example"
+    with pytest.raises(ValidationError):
+        SettingsIn.model_validate({"account": "citas"})
     assert SettingsIn.model_validate({"website_button": False}).website_button is False

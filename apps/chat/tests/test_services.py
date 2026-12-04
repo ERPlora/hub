@@ -61,7 +61,7 @@ def test_declarations(name, permission, input, output):
 
 def test_choosing_the_account_opens_the_chat_and_puts_the_account_first_in_the_inbox():
     account = make_account("citas@salonaurora.example")
-    settings = run("chat.settings.update", {"account_id": str(account.id)})
+    settings = run("chat.settings.update", {"account": "citas@salonaurora.example"})
     assert (settings.account_id, settings.open, settings.website_button) == (account.id, True, True)
     account.refresh_from_db()
     assert account.is_chat is True
@@ -73,7 +73,7 @@ def test_choosing_the_account_opens_the_chat_and_puts_the_account_first_in_the_i
 def test_changing_the_account_moves_the_inbox_mark():
     first = open_chat("citas@salonaurora.example")
     second = make_account("info@salonaurora.example")
-    run("chat.settings.update", {"account_id": str(second.id)})
+    run("chat.settings.update", {"account": "INFO@salonaurora.example"})
     first.refresh_from_db()
     second.refresh_from_db()
     assert (first.is_chat, second.is_chat) == (False, True)
@@ -87,16 +87,14 @@ def test_the_website_button_is_switched_alone():
 
 def test_saving_without_a_change_tells_nobody():
     account = open_chat()
-    run("chat.settings.update", {"account_id": str(account.id), "website_button": True})
+    run("chat.settings.update", {"account": account.address, "website_button": True})
     assert events(chat_events.SETTINGS_UPDATED) == []
 
 
 def test_an_account_no_longer_connected_is_not_chosen():
-    account = make_account()
-    gone = account.id
-    account.delete()
+    make_account().delete()
     with pytest.raises(Conflict) as refused:
-        run("chat.settings.update", {"account_id": str(gone)})
+        run("chat.settings.update", {"account": "citas@salon.example"})
     assert refused.value.code == "chat.account_gone"
     assert not Settings.objects.exists()
 
@@ -191,7 +189,7 @@ def test_the_next_messages_go_in_the_same_conversation_with_their_files():
 def test_a_conversation_stays_in_its_account_when_the_chat_changes_account():
     first_account = open_chat()
     first = send(**CARMEN)
-    run("chat.settings.update", {"account_id": str(make_account("info@salonaurora.example").id)})
+    run("chat.settings.update", {"account": make_account("info@salonaurora.example").address})
     send("¿Y el domingo?", key=first.key)
     assert set(Message.objects.values_list("account", flat=True)) == {first_account.id}
 

@@ -72,7 +72,7 @@ THIS_BUSINESS = _("This business")
     output=SettingsOut,
     ai={
         "description": "Changes the chat's settings, only in what is sent: the connected Email inbox account the chat "
-        "uses (by its id; it opens the chat to customers and goes first in the inbox) and whether the published "
+        "uses (by its address; it opens the chat to customers and goes first in the inbox) and whether the published "
         "website shows the chat's button.",
         "risk": "normal",
         "asks": {
@@ -98,11 +98,13 @@ def settings_update(ctx: OperationContext, data: SettingsIn) -> dict:
 
 
 def _account_changed(ctx: OperationContext, row: Settings, data: SettingsIn) -> bool:
-    if data.account_id is None or data.account_id == row.account_id:
+    if data.account is None:
         return False
-    account = Account.objects.filter(pk=data.account_id).first()
+    account = Account.objects.filter(address__iexact=data.account).first()
     if account is None:
         raise Conflict(str(ACCOUNT_GONE), code="chat.account_gone")
+    if account.id == row.account_id:
+        return False
     mark = get(SET_CHAT)
     mark(ctx, mark.input.model_validate({"account_id": account.id}))
     row.account = account

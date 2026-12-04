@@ -65,7 +65,7 @@ def test_the_owner_chooses_the_account_over_http(owner_client):
     account = make_account("citas@salonaurora.example")
     saved = owner_client.post(
         "/api/chat/settings/update",
-        json.dumps({"account_id": str(account.id)}),
+        json.dumps({"account": "citas@salonaurora.example"}),
         content_type="application/json",
         HTTP_HOST=HOST,
     )
