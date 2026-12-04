@@ -82,13 +82,15 @@ export async function lookUp(editor: Locator, step: string, read: { operation: s
 }
 
 /** In `editor`, its start chosen: a look-up of each of `steps.reads`, then a command whose list offers `steps.action` as
- *  said, which becomes a task whose title opens «Which data?» on `steps.datum` of the first look-up, with its words,
- *  nothing overflowing and the screen captured as `steps.shot`. Nothing is saved. */
+ *  said (and each of `steps.others`, in view with nothing overflowing and captured as its `shot`), which becomes a task
+ *  whose title opens «Which data?» on `steps.datum` of the first look-up, with its words, nothing overflowing and the
+ *  screen captured as `steps.shot`. Nothing is saved. */
 export async function stepsSaidAs(
   editor: Locator,
   steps: {
     reads: { operation: string; said: string }[];
     action: { operation: string; said: string };
+    others?: { operation: string; said: string; shot: string }[];
     datum: { name: string; words: string };
     shot: string;
   },
@@ -99,6 +101,13 @@ export async function stepsSaidAs(
   await editor.locator('[data-testid=flow-editor-add-command]').click();
   await editor.locator(`[data-testid=flow-step-action-${command}] input`).click();
   await expect(option(page, `flow-step-action-${command}`, steps.action.operation)).toHaveText(steps.action.said);
+  for (const other of steps.others ?? []) {
+    const offered = option(page, `flow-step-action-${command}`, other.operation);
+    await expect(offered).toHaveText(other.said);
+    await offered.scrollIntoViewIfNeeded();
+    expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+    await capture(page, other.shot);
+  }
   await option(page, `flow-step-action-${command}`, 'task.task.create').click();
   await editor.locator(`[data-testid=flow-step-param-${command}-title-insert]`).click();
   const datum = page.locator(`[data-testid="flow-picker-steps.s1.${steps.datum.name}"]`);

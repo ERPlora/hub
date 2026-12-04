@@ -257,8 +257,8 @@ With no connection, "Reconnecting…" and what is shown stays.
 Involved: REDSYS-F03, REDSYS-F05, REDSYS-F06, REDSYS-F09, ONLINE_ORDER-F06
 
 ### REDSYS-F05 Charge the check when the payment is confirmed
-<!-- from WORKBOOK.md sha256:55e40d298ae4 -->
-Status: not done — the door for Redsys's notice, checking its signature and the charge with "Online payment" are missing
+<!-- from WORKBOOK.md sha256:58ced92b7ce3 -->
+Status: not done — its screen, Online payments, is missing
 Vertical: restaurant
 Actor: system
 Screen: Online payments
@@ -287,8 +287,8 @@ Involved: REDSYS-F03, REDSYS-F06, REDSYS-F07, REDSYS-F09, SALE-F02, SALE-F22, SA
 INVOICE-F06, TABLE-F18, CASH_REGISTER-F13, CASH_REGISTER-F17
 
 ### REDSYS-F06 Return on its own a payment that can no longer be charged
-<!-- from WORKBOOK.md sha256:4e5358e875ae -->
-Status: not done — the refund through Redsys of a payment Sales refuses is missing
+<!-- from WORKBOOK.md sha256:bc9ddd8d4639 -->
+Status: not done — asking Redsys for the refund, which is left pending, and its screen, Online payments, are missing
 Vertical: restaurant
 Actor: system
 Screen: Online payments
