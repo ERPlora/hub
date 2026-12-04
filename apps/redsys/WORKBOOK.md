@@ -459,11 +459,12 @@ Del sistema (sin ruta pública):
 | Ver los pagos online e imprimir su tique | sí | sí | sí | sí | `redsys.view_payment` |
 | Decidir los pagos online y sus devoluciones | sí | sí | sí | no | `redsys.change_payment` |
 | Cambiar los ajustes | sí | sí | no | no | `redsys.manage_settings` |
-| Empezar un pago desde la página de una mesa y ver cómo va | no | no | no | no | `redsys.pay` |
-| Recibir el aviso firmado de Redsys | no | no | no | no | `redsys.notify` |
+| Empezar un pago desde la página de una mesa y ver cómo va | sí | sí | no | no | `redsys.pay` |
+| Recibir el aviso firmado de Redsys | sí | sí | no | no | `redsys.notify` |
 
-Los dos últimos no los tiene ninguna persona: Pedidos online añade el primero al del visitante de la página de la mesa, y
-la puerta pública del Hub entrega el segundo a quien manda el aviso, que no vale nada sin la firma del negocio.
+Los dos últimos no los usa ninguna persona, aunque el propietario y el administrador los tengan, como todos: Pedidos
+online añade el primero al del visitante de la página de la mesa, y la puerta pública del Hub entrega el segundo a quien
+manda el aviso, que no vale nada sin la firma del negocio.
 
 ## Para quien lo mantiene
 
@@ -471,17 +472,20 @@ la puerta pública del Hub entrega el segundo a quien manda el aviso, que no val
 
 - `Settings` (de cada negocio, en su BD, a lo sumo una fila): `merchant_code`, `terminal`, `key_token` (la clave sellada
   con Fernet), `environment` (`test`, de fábrica, o `live`), `table_payments` (apagado de fábrica), quién y cuándo.
-- `Payment`, un intento: la cuenta (`order_id` de Ventas, sin clave ajena) y su título, las líneas (`line_ids`) con lo que
-  enseñó la página, el importe en céntimos, el número de pedido (único), el entorno, el comercio y el terminal con los que
-  se empezó, el estado, el código de respuesta y de autorización, la venta (`sale_id`), si su tique está por imprimir y,
-  si lo decidió una persona, quién y cuándo. Su `id` (UUIDv7) es la `idempotency_key` del cobro. Nada del cliente ni de su
-  tarjeta: del aviso solo se guardan la respuesta, la autorización, la fecha y la hora.
+- `Payment`, un intento: la cuenta (`order_id` de Ventas, sin clave ajena) y su título, las líneas (`lines`, cada una con
+  su id de Ventas, los `line_ids` del cobro, y lo que enseñó la página), el importe en céntimos, el número de pedido
+  (`order_number`, único), el entorno, el comercio y el terminal con los que se empezó, el estado, el código de respuesta
+  y de autorización, la venta (`sale_id`), si su tique está por imprimir y, si lo decidió una persona, quién y cuándo. Su
+  `id` (UUIDv7) es la `idempotency_key` del cobro. Nada del cliente ni de su tarjeta: del aviso solo se guardan la
+  respuesta, la autorización, la fecha y la hora (`answered_at`).
 - `Refund`: el pago, el importe, por qué (`rejected`, `refunded` o `voided`), la devolución de Ventas (`sale_refund_id`,
-  única: el mismo aviso no devuelve dos veces), el estado (`pending`, `sending`, `done`, `failed`) y lo que contestó
-  Redsys.
-- `OrderCounter`: el último número de pedido, con `UPDATE … RETURNING`. El pedido son 12 cifras: las dos del año, las dos
-  del mes y ocho del contador, porque Redsys pide de 4 a 12 caracteres con los 4 primeros numéricos y rechaza uno
-  repetido (`SIS0051`), y el TPV virtual puede ser el mismo de una tienda que numera desde 1.
+  única: el mismo aviso no devuelve dos veces), el estado (`pending`, `sending`, `done`, `failed`), lo que contestó
+  Redsys, cuándo se apuntó, cuándo se le pidió (`sent_at`) y, resuelta, quién y cuándo.
+- `OrderCounter` (a lo sumo una fila): el último número de pedido, con `UPDATE … RETURNING`. El pedido son 12 cifras: las
+  dos del año, las dos del mes y ocho del contador, porque Redsys pide de 4 a 12 caracteres con los 4 primeros numéricos
+  y rechaza uno repetido (`SIS0051`), y el TPV virtual puede ser el mismo de una tienda que numera desde 1.
+- Los estados de `Payment` son los de la lista: `unconfirmed`, `paid`, `not_paid`, `refund_pending`, `refunded`,
+  `partly_refunded` y `test`.
 
 ### Reglas que no se rompen
 
