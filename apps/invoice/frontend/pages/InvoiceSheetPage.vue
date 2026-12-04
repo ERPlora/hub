@@ -6,8 +6,10 @@
 // «Issue invoice» stay below. Its template is chosen in the bar or in «⋮», and the sheet shows its logo and its colour
 // (INVOICE-F39). Opened from an accepted quote (`quoteId`, INVOICE-F35), it starts with what the quote says,
 // whose rows, footnote and «Attention of» are only read, and issuing it converts the quote; Back returns to the quote.
-import { InlineFeedback } from '@erplora/ui/components';
-import { AppPage } from '@erplora/ui/shell';
+// To whoever issues invoices, the page offers the assistant its tool, and what the assistant proposes waits on the sheet
+// for the person to accept or undo it (INVOICE-F40).
+import { InlineFeedback, useAssistantPageTools } from '@erplora/ui/components';
+import { AppPage, useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed } from 'vue';
 
@@ -39,7 +41,10 @@ const props = defineProps<{ quoteId?: string }>();
 const t = useT();
 const locale = useLocale();
 const phone = usePhone();
-const { draft, source, quote, ready, issuer, brand, figures, rateLabel, issue, sheet, templates, heading, withheld } = useInvoiceSheet(() => props.quoteId);
+const session = useSession();
+const { draft, source, quote, ready, issuer, brand, figures, rateLabel, issue, sheet, proposals, templates, heading, withheld } = useInvoiceSheet(
+  () => props.quoteId,
+);
 const menu = useTemplateMenu(templates);
 const { lines, terms } = draft;
 const { recipient, withholding } = terms;
@@ -54,6 +59,8 @@ const disabled = computed(() => issue.busy.value || !lines.money.value || !ready
 const total = computed(() => formatMoney(figures.value.total, locale.value, lines.money.value));
 
 const { mayLeave } = useSheetLeave(() => !issue.issued.value && draft.dirty.value, 'invoice.sheet.unsaved.invoiceMessage');
+const proposing = computed(() => ready.value && !issue.issued.value && session.can('invoice.add_invoice'));
+useAssistantPageTools(() => (proposing.value ? [proposals.tool] : []));
 </script>
 
 <template>
@@ -158,6 +165,7 @@ const { mayLeave } = useSheetLeave(() => !issue.issued.value && draft.dirty.valu
           :errors="problems"
           :fixed-rows="!!source"
           :withheld="withheld"
+          :proposals="proposals"
         >
           <template #totals>
             <div
