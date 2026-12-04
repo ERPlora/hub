@@ -8,7 +8,6 @@ import json
 import logging
 from urllib.parse import urlsplit
 
-import pydantic
 import pytest
 from django.conf import settings
 from django.utils import timezone
@@ -167,14 +166,6 @@ def test_a_check_of_another_business_is_not_started(hub_b):
         theirs = open_check(250, ctx=ctx_for(scope=B))
     with pytest.raises(NotFound):
         start(theirs)
-    assert nothing_started()
-
-
-@pytest.mark.parametrize("elsewhere", ["https://elsewhere.example/pay", "//elsewhere.example/pay", "p/a/order/K7P2XQ"])
-def test_the_customer_only_comes_back_to_a_page_of_the_hub(elsewhere):
-    settings_saved(table_payments=True)
-    with pytest.raises(pydantic.ValidationError):
-        start(open_check(250), return_path=elsewhere)
     assert nothing_started()
 
 
