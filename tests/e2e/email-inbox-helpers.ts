@@ -5,12 +5,14 @@
 // the Hub of the stack started with `SSL_CERT_FILE=$E2E_FAKE_MAIL_DIR/ca-bundle.pem`, which makes it trust them as it
 // trusts any server. A mail dropped into `seed/<address>/<folder>/` arrives in that mailbox; what their SMTP server
 // takes lands in `received/`.
-import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { type BrowserContext, expect } from '@playwright/test';
+import { type Browser, type BrowserContext, expect, type Page } from '@playwright/test';
 
-import { A, api } from './helpers';
+import { A, api, HUB_DIR, signedInSpanish } from './helpers';
+import { OUTBOUND_AT_ONCE } from './whatsapp-helpers';
 
 const DIR = process.env.E2E_FAKE_MAIL_DIR ?? '/tmp/fake-mail';
 
@@ -40,6 +42,22 @@ export function fakeMailUp(): void {
     `the fake mail servers are not listening on ${DIR}: start them with ` +
       `uv run python -m apps.email_inbox.tests.fake_mail --state-dir ${DIR} --user <address>:<password>`,
   ).toBe(true);
+}
+
+/** The windows the specs open, closed after each test: an open one keeps its live stream, and with it a connection of
+ *  the stack's Hub. */
+const opened: BrowserContext[] = [];
+
+/** The owner of `a`, signed in in Spanish at a desk's size on `next`. */
+export async function ownerAt(browser: Browser, next = '/email_inbox/inbox'): Promise<{ context: BrowserContext; page: Page }> {
+  const signed = await signedInSpanish(browser, { width: 1440, height: 900 }, next);
+  opened.push(signed.context);
+  return signed;
+}
+
+/** Closes every window `ownerAt` opened. */
+export async function closeWindows(): Promise<void> {
+  for (const context of opened.splice(0)) await context.close();
 }
 
 interface Account {
@@ -81,8 +99,86 @@ export function deliver(address: string, eml: string, folder = 'INBOX'): void {
   writeFileSync(join(box, `${Date.now()}-${Math.random().toString(16).slice(2)}.eml`), eml);
 }
 
-/** How many emails the fake SMTP server has taken so far. */
-export function sentCount(): number {
+/** Whether the fake IMAP server has taken every email dropped for it (it takes them within a second). */
+export function allDelivered(): boolean {
+  const seeds = join(DIR, 'seed');
+  if (!existsSync(seeds)) return true;
+  return readdirSync(seeds, { recursive: true }).every((name) => !String(name).endsWith('.eml'));
+}
+
+/** The emails the fake SMTP server has taken, oldest first, as they were sent. */
+export function sentEmails(): string[] {
   const received = join(DIR, 'received');
-  return existsSync(received) ? readdirSync(received).length : 0;
+  if (!existsSync(received)) return [];
+  return readdirSync(received)
+    .sort()
+    .map((name) => readFileSync(join(received, name), 'utf8'));
+}
+
+/** The value of `header` in the raw email `raw` (its first line), or `''`. */
+export function headerOf(raw: string, header: string): string {
+  const head = raw.split(/\r?\n\r?\n/)[0] ?? '';
+  return new RegExp(`^${header}:\\s*(.*)$`, 'im').exec(head)?.[1]?.trim() ?? '';
+}
+
+/** The worker's reading of the mailboxes, played by the spec (the e2e stack's worker runs no task): every account of
+ *  `a` is due now, and the task reads them, each after its COMMIT, in that process (`OUTBOUND_AT_ONCE`). */
+export function readMailboxes(): void {
+  const code = `${OUTBOUND_AT_ONCE}
+from django.utils import timezone
+from apps.email_inbox.models import Account
+from live.context import Scope, system_context
+from live.operations import get
+Account.objects.update(sync_due_at=timezone.now(), sync_claimed_until=None)
+op = get("email_inbox.account.sync")
+print(op(system_context(Scope("host", "a")), op.input.model_validate({})).model_dump_json())
+`;
+  // The shell talks to the fake servers too: it trusts their certificate as the stack's Hub does.
+  const env = { ...process.env, SSL_CERT_FILE: join(DIR, 'ca-bundle.pem') };
+  execFileSync('uv', ['run', 'python', 'manage.py', 'shell', '--hub', 'a', '-c', code], { cwd: HUB_DIR, encoding: 'utf8', env });
+}
+
+interface Mail {
+  from: string;
+  to: string;
+  subject: string;
+  text: string;
+  messageId: string;
+  inReplyTo?: string;
+  headers?: Record<string, string>;
+  /** A PDF attached to it, by its name. */
+  pdf?: string;
+}
+
+/** An email as a mail server keeps it, with a PDF attached when asked. */
+export function rawEmail(mail: Mail): string {
+  const head = [
+    `From: ${mail.from}`,
+    `To: ${mail.to}`,
+    `Subject: ${mail.subject}`,
+    `Date: ${new Date().toUTCString()}`,
+    `Message-ID: <${mail.messageId}>`,
+    ...(mail.inReplyTo ? [`In-Reply-To: <${mail.inReplyTo}>`, `References: <${mail.inReplyTo}>`] : []),
+    ...Object.entries(mail.headers ?? {}).map(([name, value]) => `${name}: ${value}`),
+    'MIME-Version: 1.0',
+  ];
+  if (!mail.pdf) return [...head, 'Content-Type: text/plain; charset=utf-8', '', mail.text, ''].join('\r\n');
+  const pdf = Buffer.from('%PDF-1.4\n1 0 obj << >> endobj\ntrailer << >>\n%%EOF\n').toString('base64');
+  return [
+    ...head,
+    'Content-Type: multipart/mixed; boundary="e2e-boundary"',
+    '',
+    '--e2e-boundary',
+    'Content-Type: text/plain; charset=utf-8',
+    '',
+    mail.text,
+    '--e2e-boundary',
+    `Content-Type: application/pdf; name="${mail.pdf}"`,
+    `Content-Disposition: attachment; filename="${mail.pdf}"`,
+    'Content-Transfer-Encoding: base64',
+    '',
+    pdf,
+    '--e2e-boundary--',
+    '',
+  ].join('\r\n');
 }

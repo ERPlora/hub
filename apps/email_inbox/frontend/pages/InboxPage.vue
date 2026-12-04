@@ -127,12 +127,15 @@ function close(): void {
         @retry="retry"
       />
     </InboxLayout>
-    <ConversationWindow
-      v-if="openId && !blocked"
-      :conversation-id="openId"
-      :zone="zone"
-      @close="close"
-    />
+    <!-- A place of its own: Ionic moves a presented window out of its place, so nothing is mounted before one. -->
+    <div data-testid="email-inbox-window-slot">
+      <ConversationWindow
+        v-if="openId && !blocked"
+        :conversation-id="openId"
+        :zone="zone"
+        @close="close"
+      />
+    </div>
     <ComposeModal
       v-model:open="composing"
       :accounts="accounts ?? []"

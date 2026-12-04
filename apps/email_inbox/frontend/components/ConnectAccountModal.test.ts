@@ -39,6 +39,7 @@ async function mountConnect(answers: Answers = {}) {
 }
 
 const CONNECTED = { id: 'acc1', address: 'reservas@salon.example', status: 'importing' };
+const ANSWERS_WITH_TEAM: Answers = { '/api/email_inbox/agents': [200, TEAM] };
 
 describe('ConnectAccountModal', () => {
   it('asks the address and the password, to «Connect»', async () => {
@@ -107,14 +108,17 @@ describe('ConnectAccountModal', () => {
   });
 
   it('says the account is connected, then goes on with «Who sees it» and saves it', async () => {
-    const m = await mountConnect({ '/api/email_inbox/accounts/connect': [200, CONNECTED], '/api/email_inbox/accounts/access': [200, { id: 'acc1', people: [] }] });
+    const m = await mountConnect({
+      ...ANSWERS_WITH_TEAM,
+      '/api/email_inbox/accounts/connect': [200, CONNECTED],
+      '/api/email_inbox/accounts/access': [200, { id: 'acc1', people: [] }],
+    });
     await m.fill('email-inbox-connect-address', 'reservas@salon.example');
     await m.fill('email-inbox-connect-password', 'secret');
     await m.submit();
     expect(m.wrapper.emitted('connected')).toEqual([[{ id: 'acc1', address: 'reservas@salon.example' }]]);
     expect(m.modal().props()).toMatchObject({ title: 'Who sees it', submitLabel: 'Save' });
-    await m.live();
-    await m.result('email_inbox.agent.list', TEAM);
+    await flush();
     await ionChecked(m.find('email-inbox-access-p2').element, true);
     await m.submit();
     const access = m.sent().find((call) => call.path === '/api/email_inbox/accounts/access');
