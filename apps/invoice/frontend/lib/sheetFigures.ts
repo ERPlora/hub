@@ -23,8 +23,9 @@ export interface SheetFigures {
   subtotals: Map<number, number>;
 }
 
-const QUANTITY = /^\d+(?:[.,]\d{1,3})?$/;
-const RATE = /^\d+(?:[.,]\d{1,2})?$/;
+/** A quantity and a rate as the sheet reads them: up to three and two decimals, with a dot or a comma. */
+export const QUANTITY = /^\d+(?:[.,]\d{1,3})?$/;
+export const RATE = /^\d+(?:[.,]\d{1,2})?$/;
 
 /** A decimal as typed, in units of 10^-`places`, or `undefined` when it is not one. */
 function scaled(text: string, pattern: RegExp, places: number): number | undefined {

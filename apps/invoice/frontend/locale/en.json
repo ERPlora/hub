@@ -513,6 +513,11 @@
         "footnote": "Footnote removed",
         "undo": "Undo"
       },
+      "proposal": {
+        "label": "Proposed by the assistant",
+        "accept": "Accept: {name}",
+        "undo": "Undo: {name}"
+      },
       "move": {
         "lifted": "{name} lifted. Use the arrow keys to move it, Space to drop it and Escape to cancel.",
         "moved": "Position {position} of {count}.",

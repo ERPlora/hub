@@ -424,3 +424,46 @@
     width: 100%;
   }
 }
+
+/* SheetProposal: what the assistant proposes, highlighted where it would go until it is accepted or undone. Its rows keep
+   the table's columns. */
+.sheet-proposal {
+  display: grid;
+  margin: 4px 0;
+  padding-bottom: 4px;
+  border: 1px dashed var(--ep-primary-text);
+  border-radius: 8px;
+  background: var(--ep-primary-tint);
+}
+.sheet-proposal .sheet-row:last-child {
+  border-bottom: 0;
+}
+.sheet-proposal__bar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-inline: 10px 2px;
+}
+.sheet-proposal__tag {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--ep-primary-text);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+.sheet-proposal__action {
+  --color: var(--ep-primary-text);
+  --padding-start: 0;
+  --padding-end: 0;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+}
+.sheet-proposal > .sheet-text {
+  padding: 0 12px 6px;
+}
