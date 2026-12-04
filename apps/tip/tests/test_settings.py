@@ -10,7 +10,7 @@ from live.models import OutboxEvent
 from apps.sale.models.payment_methods import PaymentMethod
 from apps.sale.queries.payment_methods import TAKE_ONLINE_PAYMENT
 
-from .conftest import CARD, HUB_DB, add_tip, charge, coffee, ctx_for, run
+from .conftest import CARD, HUB_DB, add_tip, charge, ctx_for, run
 
 pytestmark = HUB_DB
 

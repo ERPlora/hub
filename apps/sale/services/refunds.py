@@ -10,6 +10,8 @@ from live.operations import AI, atomic, operation
 from live.outbox import record_event
 
 from apps.sale import events
+from apps.sale.models.payment_methods import PaymentMethod
+from apps.sale.models.payments import SalePayment
 from apps.sale.models.refunds import Refund, RefundLine, RefundPayment
 from apps.sale.models.sales import Sale, SaleLine
 from apps.sale.queries.business import actor, money_text
@@ -17,7 +19,7 @@ from apps.sale.queries.other_apps import call_services
 from apps.sale.queries.payment_methods import active_methods, held_methods, method_display_name
 from apps.sale.queries.refunds import tender_options
 from apps.sale.queries.sales import returned_by_line, sessions_to_return, visible_sale
-from apps.sale.schemas.refunds import RefundIn, RefundOut
+from apps.sale.schemas.refunds import AllocationIn, RefundIn, RefundOut
 from apps.sale.services.checkout import KEY_REUSED
 from apps.sale.services.documents import _fiscal_document, _issue_waiting_document
 
@@ -80,6 +82,18 @@ def _refund_lines(sale: Sale, data: RefundIn) -> list[tuple[SaleLine, Decimal]]:
     return chosen
 
 
+def _method_back(allocation: AllocationIn, option: dict, payment: SalePayment, name: str) -> PaymentMethod:
+    """What the money of ``payment`` goes back by: its own method, or another the till offers."""
+    if allocation.to_method_id is None:
+        if not option["refundable"]:
+            raise Conflict(str(REFUND_NOT_ELIGIBLE) % {"method": name}, code="sale.refund_tender_not_eligible")
+        return payment.method
+    method = active_methods().filter(pk=allocation.to_method_id).first()
+    if method is None or not (method.available_in_pos or method.pk == payment.method_id):
+        raise Conflict(str(REFUND_METHOD_UNAVAILABLE), code="sale.refund_method_unavailable")
+    return method
+
+
 def _refund_legs(sale: Sale, data: RefundIn) -> list[dict]:
     options = {row["payment_id"]: row for row in tender_options(sale)}
     payments = {
@@ -105,28 +119,9 @@ def _refund_legs(sale: Sale, data: RefundIn) -> list[dict]:
                 "remaining": money_text(option["remaining"], sale.currency),
             }
             raise Conflict(message, code="sale.refund_exceeds_tender")
-        if allocation.to_method_id is None:
-            if not option["refundable"]:
-                raise Conflict(
-                    str(REFUND_NOT_ELIGIBLE) % {"method": name},
-                    code="sale.refund_tender_not_eligible",
-                )
-            method = payments[allocation.payment_id].method
-        else:
-            method = active_methods().filter(pk=allocation.to_method_id).first()
-            own = method is not None and method.pk == option["method_id"]
-            if method is None or not (method.available_in_pos or own):
-                raise Conflict(
-                    str(REFUND_METHOD_UNAVAILABLE),
-                    code="sale.refund_method_unavailable",
-                )
-        legs.append(
-            {
-                "payment": payments[allocation.payment_id],
-                "method": method,
-                "amount": allocation.amount,
-            }
-        )
+        payment = payments[allocation.payment_id]
+        method = _method_back(allocation, option, payment, name)
+        legs.append({"payment": payment, "method": method, "amount": allocation.amount})
     # Held until the refund ends: one deleted since it was read is not available, as one never added.
     named = {leg["method"].id for leg in legs}
     if held_methods(named) != named:
