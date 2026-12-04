@@ -6,7 +6,7 @@ import QRCode from 'qrcode';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, nextTick, type Ref, ref } from 'vue';
 
-import { pngBlob, QR_OPTIONS, useQrImages } from './useQrImages';
+import { pngBlob, QR_OPTIONS, useQrImages } from './qr-images';
 
 const FOUR = 'https://bar-pepe.erplora.com/p/bar-pepe/order/abc';
 const SEVEN = 'https://bar-pepe.erplora.com/p/bar-pepe/order/xyz';

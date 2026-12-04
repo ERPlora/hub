@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import appointmentEn from '../../../appointment/frontend/locale/en.json';
 import appointmentEs from '../../../appointment/frontend/locale/es.json';
 import { pick } from '../../../../base/frontend/__tests__/date-time-fields';
-import { click, ionChecked, ionValue, mountInShell, page, settle } from '../__tests__/mount-online-booking';
+import { click, ionChecked, ionValue, mountInShell, overBase, page, settle } from '../__tests__/mount-online-booking';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
 import type { BookedOut, PageOut, PublicBookingOut, PublicServiceOut, PublicSlotsOut } from '../operations';
@@ -120,7 +120,7 @@ async function open(locale: 'en' | 'es' = 'en', token = '') {
       path: `/p/salon-lucia/book${token ? `/${token}` : ''}`,
       session: VISITOR,
       router,
-      messages: { en: { ...appointmentEn, ...en }, es: { ...appointmentEs, ...es } },
+      messages: overBase({ ...appointmentEn, ...en }, { ...appointmentEs, ...es }),
     },
   );
   await settle();

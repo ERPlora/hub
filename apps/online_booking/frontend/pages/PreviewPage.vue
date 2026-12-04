@@ -14,8 +14,8 @@ import { computed, inject, onMounted, ref, watch } from 'vue';
 import { dayOf, formatTime, timeOf } from '../../../appointment/frontend/lib/clock';
 import { formatMoney, useBusinessMoney } from '../../../appointment/frontend/lib/format';
 import { useServicePrice } from '../../../service/frontend/composables/useServicePrice';
+import PublicHeader from '../../../../base/frontend/components/PublicHeader.vue';
 import BookingResult from '../components/BookingResult.vue';
-import PublicBookingHeader from '../components/PublicBookingHeader.vue';
 import PublicBookingSubmit from '../components/PublicBookingSubmit.vue';
 import { useCancelByLink } from '../composables/useCancelByLink';
 import { useLocale, useT } from '../composables/useT';
@@ -238,9 +238,13 @@ const text = (value: unknown): string => (value === null || value === undefined 
         data-testid="ob-preview-page"
         :style="{ '--ob-accent': info.primary_color }"
       >
-        <PublicBookingHeader
+        <PublicHeader
           v-if="door"
-          :info="info"
+          :business-name="info.business_name"
+          :logo-url="info.logo_url"
+          :title="info.title"
+          :message="info.welcome_message"
+          testid="ob-preview"
         />
         <template v-else>
           <h3 data-testid="ob-preview-title">

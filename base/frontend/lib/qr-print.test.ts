@@ -4,10 +4,10 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, nextTick, ref } from 'vue';
 
-import { type QrCard, useQrPrint } from './useQrPrint';
+import { type QrCard, useQrPrint } from './qr-print';
 
 const mocks = vi.hoisted(() => ({ print: vi.fn() }));
-vi.mock('../../../../base/frontend/lib/print', () => ({ printPaper: mocks.print }));
+vi.mock('./print', () => ({ printPaper: mocks.print }));
 
 const CARD: QrCard = { key: 'pickup', url: 'https://a.erplora.com/p/a/order', title: 'Pickup', alt: 'QR code' };
 

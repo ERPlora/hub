@@ -238,6 +238,16 @@ def products_catalog(db):
     return {"drinks": drinks, "food": food}
 
 
+def later(monkeypatch, seconds: int) -> None:
+    """The cache's clock ``seconds`` ahead: what was kept for less has expired."""
+    import time
+    from types import SimpleNamespace
+
+    from django.core.cache.backends import locmem
+
+    monkeypatch.setattr(locmem, "time", SimpleNamespace(time=lambda: time.time() + seconds))
+
+
 def source_off(monkeypatch, label: str) -> None:
     """``label`` off in every hub (``base.apps_on.active_apps``), the website and the rest still on."""
     from apps.website.queries import catalog, public

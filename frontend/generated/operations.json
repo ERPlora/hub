@@ -3487,6 +3487,18 @@
     "method": "post",
     "path": "/api/saas-pass"
   },
+  "chat.settings.get": {
+    "method": "get",
+    "path": "/api/chat/settings"
+  },
+  "chat.settings.update": {
+    "method": "post",
+    "path": "/api/chat/settings/update"
+  },
+  "chat.page.closed_count": {
+    "method": "get",
+    "path": "/api/chat/page/closed_count"
+  },
   "redsys.settings.get": {
     "method": "get",
     "path": "/api/redsys/settings"
