@@ -179,5 +179,12 @@ describe('useSheetProposals', () => {
     expect(() => s.run({ change: [{ row: 'Paint', price: 9 }], rows: [{ description: 'Gloss', price: 'cheap' }] })).toThrowError('the price «cheap»');
     expect(s.proposals.rows.value).toEqual(before);
   });
+
+  it('a change it cannot make is heard at once, before Customers is searched for the customer that comes with it', () => {
+    const customer = quoteCustomer();
+    const s = setup({ customer });
+    expect(() => s.run({ customer: WEDDINGS, change: [{ row: 'Walls', price: 9 }] })).toThrowError('Change 1: no row waiting is «Walls»');
+    expect(customer.find).not.toHaveBeenCalled();
+  });
 });
 
