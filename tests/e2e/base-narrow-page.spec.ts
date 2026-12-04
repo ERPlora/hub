@@ -7,7 +7,7 @@
 // flow: INVOICE-F36, INVOICE-F38, BASE-F92, BASE-F05, BASE-F01
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { capture, shown, signedInSpanish, untilStill } from './helpers';
+import { capture, saveSessionForTheSweep, shown, signedInSpanish, untilStill } from './helpers';
 import { compactBar, expectTitleWhole, openAssistant, topbarMore, topbarMoreMenu } from './topbar';
 
 const TABLET = { width: 820, height: 1180 };
@@ -81,6 +81,7 @@ for (const sheet of SHEETS) {
 test('beside the panel, the Home folds «Mis apps» to its first four, as on a phone', async ({ browser }) => {
   let page: Page;
   ({ context, page } = await signedInSpanish(browser, TABLET, '/'));
+  await saveSessionForTheSweep(context);
   const tiles = shown(page).locator('[data-testid=home-my-app]');
   await expect(tiles.first()).toBeVisible();
   expect(await tiles.count(), 'apps of the business, enough to fold').toBeGreaterThanOrEqual(6);
