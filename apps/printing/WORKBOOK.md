@@ -488,7 +488,7 @@ Sale: un trabajo en la cola, o nada si el negocio no imprime al cobrar.
 Si falla: una venta **nunca se cae** por la impresión: si Impresión no está encendida, rechaza el tique o
 falla, Ventas cobra igual y el tique sale por el diálogo del dispositivo. Un trabajo que no sale queda en
 la cola (PRINTING-F14).
-Implicados: SALE-F08, PRINTING-F13, PRINTING-F18, PRINTING-F22
+Implicados: SALE-F08, PRINTING-F13, PRINTING-F18, PRINTING-F22, REDSYS-F07
 
 ### PRINTING-F08 Reimprimir un tique o una factura
 Estado: hecho

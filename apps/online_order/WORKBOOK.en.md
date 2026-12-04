@@ -278,7 +278,7 @@ API).
 Involved: TABLE-F02, WEBSITE-F09
 
 ### ONLINE_ORDER-F03 The customer opens the menu from their table's QR
-<!-- from WORKBOOK.md sha256:3121c94b9e9a -->
+<!-- from WORKBOOK.md sha256:1c2cb12d924f -->
 Status: done
 Actor: customer (no session)
 Screen: Table page
@@ -295,7 +295,7 @@ Out: nothing; it only reads. The page shows no costs, stock, taxes or anything a
 If it fails: a QR that no longer works (regenerated, or of a deleted table) shows "This QR is no longer active" with
 "Ask the staff for help.", and nothing of the business; with no dishes on sale, "No dishes on the menu yet"; if the
 menu does not load, "The menu could not be loaded." with "Retry".
-Involved: ONLINE_ORDER-F01, INVENTORY-F36, COMBO-F14
+Involved: ONLINE_ORDER-F01, INVENTORY-F36, COMBO-F14, REDSYS-F03
 
 ### ONLINE_ORDER-F04 The customer orders from their table
 <!-- from WORKBOOK.md sha256:92145ea7bd97 -->

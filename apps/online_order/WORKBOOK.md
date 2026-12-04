@@ -272,7 +272,7 @@ Sale: nada; solo se lee. La página no enseña costes, existencias, impuestos ni
 Si falla: un QR que ya no vale (regenerado, o de una mesa borrada) enseña «Este QR ya no está activo» con «Pide ayuda
 al personal.», y nada del negocio; sin platos a la venta, «Aún no hay platos en la carta»; si la carta no carga, «No se
 ha podido cargar la carta.» con «Reintentar».
-Implicados: ONLINE_ORDER-F01, INVENTORY-F36, COMBO-F14
+Implicados: ONLINE_ORDER-F01, INVENTORY-F36, COMBO-F14, REDSYS-F03
 
 ### ONLINE_ORDER-F04 El cliente pide desde su mesa
 Estado: hecho
