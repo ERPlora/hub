@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: hub-next redsys\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 08:59+0100\n"
+"POT-Creation-Date: 2026-12-04 17:36+0100\n"
 "PO-Revision-Date: 2026-12-04 01:52+0100\n"
 "Last-Translator: ERPlora\n"
 "Language-Team: Spanish\n"
@@ -26,27 +26,27 @@ msgstr "Deja que tus clientes paguen con tarjeta la cuenta de su mesa desde el m
 msgid "Redsys lets the customer sitting at a table pay their check by card from their phone: they scan their table's QR, see what they have had, pay on their bank's secure page and stop by the till to pick up their receipt. At the POS the check is paid and the table free. It is for the business that already has its bank's online card terminal: the money goes straight to its account and ERPlora charges nothing per payment."
 msgstr "Redsys deja que el cliente sentado a la mesa pague su cuenta con la tarjeta desde su móvil: escanea el QR de su mesa, ve lo que ha consumido, paga en la página segura de su banco y pasa por caja a recoger su tique. En el TPV la cuenta queda cobrada y la mesa libre. Es para el negocio que ya tiene un TPV virtual de su banco: el dinero va directo a su cuenta y ERPlora no cobra nada por cada pago."
 
-#: apps.py:43
+#: apps.py:45
 msgid "See the online payments and print their receipt"
 msgstr "Ver los pagos online e imprimir su tique"
 
-#: apps.py:44
+#: apps.py:46
 msgid "Decide the online payments and their refunds"
 msgstr "Decidir los pagos online y sus devoluciones"
 
-#: apps.py:45
+#: apps.py:47
 msgid "Change the Redsys settings"
 msgstr "Cambiar los ajustes de Redsys"
 
-#: apps.py:47
+#: apps.py:49
 msgid "Start a payment from a table's page"
 msgstr "Empezar un pago desde la página de una mesa"
 
-#: apps.py:48
+#: apps.py:50
 msgid "Receive Redsys's payment notices"
 msgstr "Recibir los avisos de pago de Redsys"
 
-#: apps.py:50
+#: apps.py:52
 msgid "Settings"
 msgstr "Ajustes"
 
@@ -292,15 +292,19 @@ msgstr "Escribe la clave secreta."
 msgid "Secret key"
 msgstr "Clave secreta"
 
-#: services/payments.py:28
+#: services/notices.py:24
+msgid "This notice is not about a payment of this business."
+msgstr "Este aviso no es de un pago de este negocio."
+
+#: services/payments.py:27
 msgid "This check is paid with the staff."
 msgstr "Esta cuenta se paga con el personal."
 
-#: services/payments.py:29
+#: services/payments.py:28
 msgid "This check is already paid."
 msgstr "Esta cuenta ya está pagada."
 
-#: services/payments.py:30
+#: services/payments.py:29
 msgid "The check has changed. Review it and pay again."
 msgstr "La cuenta ha cambiado. Revísala y vuelve a pagar."
 
