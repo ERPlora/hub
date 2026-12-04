@@ -16,36 +16,12 @@ import { ask, lastAnswer, panel, send } from './assistant-panel';
 import { saasSql } from './assistant-real';
 import { capture, untilStill } from './helpers';
 import { closePanel, openNewQuote, quoteSheet as sheet, SIZES, TOOL } from './invoice-sheet-proposals';
+import { asks, call, playedTurn, says } from './played-turn';
 import { chats, panelSpec } from './provider-helpers';
+import { cutFigures } from './sheet-figures';
 import { openAssistant } from './topbar';
 
 const PAINT = { rows: [{ description: 'Pintura', price: 45 }] };
-
-type Call = { call_id: string; name: string; arguments: string };
-type Body = { messages: { role: string; content?: unknown; tool_call_id?: string }[]; page_tools?: { name: string }[]; pending?: Call[] };
-
-const sse = (...frames: unknown[]) => frames.map((frame) => `data: ${JSON.stringify(frame)}\n\n`).join('');
-const done = (append: unknown[], pending: Call[] = []) => sse({ type: 'done', append, pending, continuation: pending.length ? 'next' : null, web: false, sources: [] });
-const says = (text: string) => sse({ type: 'text', text }) + done([{ role: 'assistant', content: text }]);
-const call = (id: string, name: string, args: unknown): Call => ({ call_id: id, name, arguments: JSON.stringify(args) });
-const asks = (...calls: Call[]) =>
-  done([{ role: 'assistant', content: '', tool_calls: calls.map((c) => ({ id: c.call_id, type: 'function', function: { name: c.name, arguments: c.arguments } })) }], calls);
-
-/** The turn played by the spec: each round answered by the next of `script`; `null` holds the round until `release`. */
-function playedTurn(page: Page) {
-  const bodies: Body[] = [];
-  const script: (string | null)[] = [];
-  let release = () => {};
-  void page.route('**/api/assistant/turn', async (route) => {
-    bodies.push(route.request().postDataJSON() as Body);
-    const answer = script.shift();
-    if (answer) return route.fulfill({ status: 200, contentType: 'text/event-stream', body: answer });
-    await new Promise<void>((resolve) => (release = resolve));
-    await route.abort().catch(() => undefined);
-  });
-  const offered = (round: number) => bodies[round]?.page_tools?.map((tool) => tool.name);
-  return { bodies, script, offered, release: () => release() };
-}
 
 const total = (page: Page): Locator => sheet(page).locator('[data-testid=sheet-totals-total]');
 const proposal = (page: Page, id: number): Locator => sheet(page).locator(`[data-testid=sheet-proposal-${id}]`);
@@ -55,25 +31,14 @@ async function keep(page: Page, name: string): Promise<void> {
   writeFileSync(test.info().outputPath(`${name}.png`), await capture(page, `INVOICE-F40-${name}`));
 }
 
-/** The figures of the table's rows that do not fit their cell, as `text (needs > has)`: the width of the text against its
- *  cell's box without borders and padding (an input's clientWidth is not its box in Chrome). Hidden cells are left out. */
-function cutFigures(page: Page): Promise<string[]> {
-  return sheet(page)
-    .locator('.sheet-row__qty, .sheet-row__price, .sheet-row__rate, .sheet-row__amount')
-    .evaluateAll((cells) => {
-      const ruler = document.createElement('canvas').getContext('2d') as CanvasRenderingContext2D;
-      const px = (style: CSSStyleDeclaration, ...sides: string[]) => sides.reduce((sum, side) => sum + parseFloat(style.getPropertyValue(side)), 0);
-      return cells.flatMap((cell) => {
-        const text = cell instanceof HTMLInputElement ? cell.value : (cell.textContent ?? '').trim();
-        const width = cell.getBoundingClientRect().width;
-        if (!text || !width) return [];
-        const style = getComputedStyle(cell);
-        ruler.font = style.font;
-        const needs = ruler.measureText(text).width;
-        const has = width - px(style, 'border-left-width', 'border-right-width', 'padding-left', 'padding-right');
-        return needs > has + 0.5 ? [`${text} (${needs.toFixed(1)} > ${has.toFixed(1)})`] : [];
-      });
-    });
+/** The left and right edges of the price and the amount of the item in `row`. */
+function figureColumns(row: Locator): Promise<number[]> {
+  return row.locator('.sheet-row__price, .sheet-row__amount').evaluateAll((cells) =>
+    cells.flatMap((cell) => {
+      const box = cell.getBoundingClientRect();
+      return [box.left, box.right];
+    }),
+  );
 }
 
 async function newQuote(page: Page): Promise<void> {
@@ -101,7 +66,7 @@ for (const size of SIZES) {
     await expect(lastAnswer(page)).toContainText('He propuesto');
     if (size.width > 400) {
       await untilStill(page, 'the sheet beside the panel');
-      expect(await cutFigures(page)).toEqual([]);
+      expect(await cutFigures(sheet(page))).toEqual([]);
       await keep(page, `panel-${size.width}x${size.height}`);
     }
 
@@ -110,9 +75,14 @@ for (const size of SIZES) {
     await expect(proposal(page, 1).locator('[data-testid=sheet-proposal-1-accept]')).toBeVisible();
     await expect(proposal(page, 1).locator('[data-testid=sheet-proposal-1-undo]')).toBeVisible();
     await expect(total(page)).toContainText(/54[.,]45/);
-    expect(await cutFigures(page)).toEqual([]);
-    const tops = await proposal(page, 1).locator('.sheet-row__price, .sheet-row__amount').evaluateAll((cells) => cells.map((cell) => Math.round(cell.getBoundingClientRect().top)));
-    expect(new Set(tops).size, 'the proposed item’s price and amount on one line').toBe(1);
+    expect(await cutFigures(sheet(page))).toEqual([]);
+    const [proposed, written] = await Promise.all([figureColumns(proposal(page, 1)), figureColumns(sheet(page).locator('[data-testid=sheet-row-1]'))]);
+    expect(proposed.length).toBe(4);
+    expect(proposed.every((edge, index) => Math.abs(edge - written[index]) <= 2), 'the proposed item’s price and amount in the table’s columns').toBe(true);
+    if (size.width > 400) {
+      const tops = await proposal(page, 1).locator('.sheet-row__price, .sheet-row__amount').evaluateAll((cells) => cells.map((cell) => Math.round(cell.getBoundingClientRect().top)));
+      expect(new Set(tops).size, 'on a wide paper, the proposed item’s price and amount on one line').toBe(1);
+    }
     await proposal(page, 1).scrollIntoViewIfNeeded();
     await keep(page, `proposed-${size.width}x${size.height}`);
 

@@ -267,8 +267,9 @@ tabla lleva «Partida», «Cant.», «Precio», el tipo con el nombre del impues
 «IGIC %» o «IPSI %») e «Importe», y debajo los botones «Partida», «Sección» y «Nota», con icono y texto; cada sección
 cierra con su «Subtotal». Bajo la tabla, «Base imponible», cada tipo con su base entre paréntesis y su cuota, y «Total»,
 que se recalculan al escribir. Cada fila lleva su asa («Mover {nombre}») y su «⋮» («Más opciones de {nombre}»: «Subir»,
-«Bajar», «Duplicar» y «Quitar»; quitar avisa «Fila quitada» con «Deshacer»). En el teléfono, cada partida se lee en dos
-líneas: su descripción y, debajo, la cantidad por el precio, el tipo y el importe.
+«Bajar», «Duplicar» y «Quitar»; quitar avisa «Fila quitada» con «Deshacer»). En el teléfono, cada partida se lee en tres
+líneas, para que un precio y un importe largos se lean enteros: su descripción; debajo, la cantidad por el precio y
+el tipo, y al final, a la derecha, el importe.
 
 El **+** entre dos bloques («Añadir un bloque») ofrece «Texto con título», «Forma de pago» (con el título «Forma de pago»
 y, de texto, la forma de pago del negocio y «Transferencia bancaria a {IBAN}», de sus datos de cobro), «Nota al pie» (solo
@@ -1444,7 +1445,7 @@ Pasos:
    cambia; uno aceptado lleva «Convertir en factura», que abre la hoja de su factura con todo lo del presupuesto: el
    cliente, «A la atención de», las partidas con sus secciones y sus notas, los bloques libres y la nota al pie. Allí se
    quita el bloque que no deba ir a la factura.
-8. En el teléfono, la hoja ocupa el ancho, cada partida se lee en dos líneas, las acciones de la barra van a su «⋮», el
+8. En el teléfono, la hoja ocupa el ancho, cada partida se lee en tres líneas, las acciones de la barra van a su «⋮», el
    total y «Guardar» quedan abajo y los menús salen desde abajo.
 Entra: el cliente o su ficha, «A la atención de», las filas en su orden (por la API, cada una dice si es una partida, una
 sección o una nota; una sección o una nota lleva solo su texto) y los bloques libres en su orden, cada uno con su título y
