@@ -9,7 +9,7 @@ import { expect, test } from '@playwright/test';
 
 import { A, api, psql, shown } from './helpers';
 import { endPhoneRun, newTableCode, publicCall, runTable, startPhoneRun } from './online-order-helpers';
-import { capturedAtEachSize, THREE_SIZES } from './screen';
+import { capturedAtEachSize, capturedFitting, THREE_SIZES } from './screen';
 
 // The key Redsys publishes for its test merchant, 999008881 terminal 001.
 const TEST_MERCHANT = { merchant_code: '999008881', terminal: '001', table_payments: true };
@@ -135,7 +135,12 @@ test("REDSYS-F03 REDSYS-F04: the customer sees the check, pays it on Redsys's te
     const lines = phone.locator('[data-testid=oo-check-lines]');
     await expect(lines).toContainText(`2× Card dish ${stamp}`);
     await expect(phone.locator('[data-testid=oo-check-total]')).toContainText('15,00 €');
-    await capturedAtEachSize(phone, 'REDSYS-F03-your-check', 'oo-check-lines');
+    for (const size of THREE_SIZES) {
+      const label = `${size.width}x${size.height}`;
+      await phone.setViewportSize(size);
+      await expect(phone.locator('[data-testid=oo-check-total]')).toBeVisible();
+      await capturedFitting(phone, `REDSYS-F03-your-check-${label}`, label);
+    }
     await phone.setViewportSize(THREE_SIZES[0]);
     const pay = phone.locator('[data-testid=oo-check-sheet-submit]').last();
     await expect(pay).toHaveText('Pagar con tarjeta · 15,00 €');
