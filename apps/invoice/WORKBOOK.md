@@ -440,6 +440,7 @@ abrió, con lo del presupuesto y los datos de la ficha del cliente, sale sin pre
 | INVOICE-F44 | Ver en el Inicio los ingresos del mes | no hecho — la Facturación no pone ningún panel en el Inicio (hub#3121) |
 | INVOICE-F45 | Ver el informe de ingresos | no hecho — no hay pantalla de ingresos (hub#3121) |
 | INVOICE-F46 | Preguntar al asistente cuánto ha facturado el negocio | no hecho — el asistente no puede leer los ingresos de un periodo (hub#3121) |
+| INVOICE-F47 | Añadir a un presupuesto o a una factura un producto o un servicio del catálogo | no hecho — las partidas de las dos hojas solo se escriben a mano (hub#3130) |
 
 ### INVOICE-F01 El tique (factura simplificada) que nace al cobrar
 Estado: hecho — Ventas lo pide dentro del mismo cobro
@@ -1544,7 +1545,7 @@ VeriFactu se hace solo con las partidas, y el registro, su huella y su QR son lo
 ellas. La rectificativa de una factura con secciones lleva solo sus partidas.
 Si falla: como al emitir una factura a mano; una sección o una nota vacías y una factura sin partidas, como en el
 presupuesto. No se emite nada, no se gasta número y lo escrito se queda en la hoja.
-Implicados: INVOICE-F03, INVOICE-F08, INVOICE-F17, INVOICE-F18, INVOICE-F25, INVOICE-F26, INVOICE-F35, INVOICE-F36, INVOICE-F39, INVOICE-F40
+Implicados: INVOICE-F03, INVOICE-F08, INVOICE-F17, INVOICE-F18, INVOICE-F25, INVOICE-F26, INVOICE-F35, INVOICE-F36, INVOICE-F39, INVOICE-F40, INVOICE-F47
 
 ### INVOICE-F39 Guardar y elegir el modelo de los presupuestos y las facturas
 Estado: hecho
@@ -1763,6 +1764,42 @@ Sale: la respuesta; nada guardado.
 Si falla: si no entiende el periodo, pregunta cuál. A quien no ve las facturas de todos y los totales del negocio (un
 empleado) le dice que no tiene permiso para ver los ingresos del negocio.
 Implicados: INVOICE-F44, INVOICE-F45, BASE-F119
+
+### INVOICE-F47 Añadir a un presupuesto o a una factura un producto o un servicio del catálogo
+Estado: no hecho — las partidas de las dos hojas solo se escriben a mano (hub#3130)
+Actor: empleado, responsable, administrador
+Pantalla: Hoja del presupuesto, Hoja de la factura
+Pasos:
+1. En la hoja de un presupuesto o de una factura, junto a «Partida», «Sección» y «Nota», el botón con el icono de buscar,
+   «Añadir del catálogo», abre un buscador. Sale solo si el negocio tiene encendida Inventario o Servicios y quien
+   escribe puede ver sus productos o sus servicios.
+2. Escribe parte del nombre o del SKU, sin preocuparte de mayúsculas ni tildes («cafe» encuentra «Café con leche»). La
+   lista enseña los productos y los servicios que coinciden, cada uno con su precio y si es un producto o un servicio;
+   con una sola de las dos apps, solo lo suyo. Salen los que están a la venta y tienen su categoría fiscal; un producto
+   agotado también, porque un presupuesto o una factura no dependen de las existencias de hoy.
+3. Elige uno: al final de la tabla se añade una partida con su nombre, cantidad 1, su precio sin impuesto y el tipo de su
+   categoría fiscal. Si su precio es por una cantidad («100 g», «1 kg»), la descripción la dice. Si el precio de la
+   ficha lleva el impuesto incluido (lo que digan los ajustes de Ventas en «Precios con IVA incluido»; sin Ventas, lo
+   lleva, como en una caja), se le quita, y el importe de la partida puede quedarse a un céntimo del precio de la ficha.
+4. Esa partida se cambia, se mueve y se quita como cualquier otra: el texto, la cantidad, el precio y el tipo. Escribir una
+   partida a mano sigue igual que siempre.
+5. Al guardar el presupuesto o al emitir la factura, cada partida recuerda de qué producto o servicio salió, y al convertir
+   el presupuesto en factura la partida de la factura lo conserva. Mientras no se le cambie el tipo, la partida lleva la
+   categoría fiscal de su producto o su servicio, que es la que dice cómo tributa (por ejemplo, exenta); con el tipo
+   cambiado, cuenta como un tipo escrito a mano.
+Entra: lo que se busca; los productos de Inventario y los servicios de Servicios, pedidos por su nombre
+(`inventory.product.list`, `service.service.list`) solo si la app está encendida y con los permisos de quien escribe; y
+«Precios con IVA incluido» de Ventas (`sale.settings.get`) si Ventas está encendida.
+Sale: la partida en la hoja, sin guardar nada hasta «Guardar» o «Emitir factura»; guardada, la línea del presupuesto o de
+la factura con su producto (`product_id`) o su servicio (`service_id`) y su categoría fiscal (`tax_category_key`). La
+factura que sale de una venta lleva también el servicio de cada línea, como ya lleva su producto. No descuenta
+existencias, no aplica los precios de Tarifas y no cambia el producto ni el servicio.
+Si falla: sin Inventario ni Servicios encendidas, o sin permiso para ver sus productos ni sus servicios, el botón no sale y
+la hoja queda como ahora. Si nada coincide, «No hay productos ni servicios con ese nombre.». Si el catálogo no contesta,
+el buscador dice «No se ha podido buscar en el catálogo.» y la partida se sigue escribiendo a mano. Un producto o un
+servicio sin categoría fiscal no sale: se completa en su ficha. Si después se borra o se archiva el producto o el
+servicio, la partida sigue en el presupuesto y en la factura tal como se guardó.
+Implicados: INVOICE-F35, INVOICE-F36, INVOICE-F38, INVENTORY-F27, SERVICE-F10
 
 ## Servicios: lo que entra y lo que sale
 
