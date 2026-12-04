@@ -11,6 +11,7 @@ from apps.sale.models.sales import Sale
 from apps.sale.tests.conftest import ctx_for, run
 from base.api_actions import READ, UPDATE
 from base.models import Membership
+from base.models.api_keys import ApiKey
 from base.permissions import permissions_of_role
 from base.tenancy.context import use_hub
 from base.tests.roles import a_role, held_by
@@ -108,6 +109,16 @@ def test_a_key_never_reads_the_article_when_its_maker_may_not_as_on_the_screen(c
         assert refused(response) == (403, "permission_denied")
         assert "inventory.view_product" in response.json()["error"]["message"]
     assert sales(hub_a) == []
+
+
+def test_a_key_made_before_its_maker_was_recorded_sells_as_the_owner_would_and_opens_nothing_more(client, hub_a):
+    coffee(hub_a)
+    key = key_of(client, hub_a, sale=[READ, UPDATE])
+    with use_hub(hub_a):
+        ApiKey.objects.update(owner=None)
+
+    assert sell_a_coffee(client, hub_a, key).status_code == 201
+    assert refused(get(client, host(hub_a), PRODUCTS, **key)) == (403, "base.api_key_scope")
 
 
 def test_a_key_sells_only_in_its_own_business(client, hub_a, hub_b):
