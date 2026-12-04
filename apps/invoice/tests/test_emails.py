@@ -419,6 +419,7 @@ def test_every_reason_is_said_in_the_readers_language():
         "invoice.email_refused",
         "invoice.email_unconfirmed",
         "invoice.email_no_reply",
+        "invoice.email_password_rejected",
         "invoice.pdf_unavailable",
         "invoice.record_unreadable",
     }

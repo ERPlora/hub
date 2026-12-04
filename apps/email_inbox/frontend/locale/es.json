@@ -1,0 +1,206 @@
+{
+  "email_inbox": {
+    "title": "Bandeja de correo",
+    "settingsTitle": "Cuentas de correo",
+    "tabs": {
+      "label": "Secciones de la bandeja de correo"
+    },
+    "yesterday": "Ayer",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "retry": "Reintentar",
+    "close": "Cerrar",
+    "noPermission": "No tienes permiso",
+    "live": {
+      "reconnecting": "Reconectando…",
+      "appInactive": "Esta app no está activa en este negocio"
+    },
+    "status": {
+      "open": "Abierta",
+      "pending": "Pendiente",
+      "closed": "Cerrada"
+    },
+    "views": {
+      "label": "Vista",
+      "important": "Importantes",
+      "other": "Otros"
+    },
+    "accounts": {
+      "heading": "Cuentas",
+      "label": "Cuenta",
+      "all": "Todas",
+      "allAccounts": "Todas las cuentas",
+      "chat": "Chat del negocio",
+      "checkPassword": "Revisa la contraseña",
+      "loading": "Cargando…",
+      "unread": "{count} sin leer",
+      "connect": "Conectar una cuenta"
+    },
+    "inbox": {
+      "search": "Buscar contacto, asunto o texto…",
+      "order": {
+        "label": "Orden",
+        "newest": "Más recientes primero",
+        "oldest": "Más antiguas primero"
+      },
+      "compose": "Escribir un correo",
+      "open": "Abrir",
+      "columns": {
+        "contact": "Contacto",
+        "subject": "Asunto",
+        "account": "Cuenta",
+        "assigned": "Asignada a",
+        "status": "Estado",
+        "lastMessage": "Último correo"
+      },
+      "unassigned": "Sin asignar",
+      "unread": "Sin leer",
+      "attachments": "Con adjuntos",
+      "chatMark": "Chat",
+      "empty": "Sin conversaciones.",
+      "noResults": "Sin resultados",
+      "loadError": "No se pudieron cargar las conversaciones",
+      "entity": {
+        "one": "conversación",
+        "many": "conversaciones"
+      },
+      "noAccounts": "Todavía no hay ninguna cuenta de correo.",
+      "askToConnect": "Pide a quien gestiona el negocio que conecte una cuenta y te dé acceso.",
+      "noAccess": "No tienes acceso a ninguna cuenta de correo.",
+      "goToSettings": "Ir a Ajustes",
+      "passwordRejected": "La cuenta {address} ha dejado de aceptar la contraseña: hasta que se corrija no llega su correo ni sale nada desde ella.",
+      "unreachable": "No se ha podido leer la cuenta {address}: su servidor no contesta. Se vuelve a intentar solo.",
+      "filters": {
+        "status": "Estado",
+        "assigned": "Asignada a",
+        "me": "A mí",
+        "none": "Sin asignar",
+        "unread": "Sin leer",
+        "customer": "Cliente",
+        "awaitingReply": "Esperan respuesta",
+        "receivedSince": "Recibidas desde",
+        "no": "No",
+        "clear": "Quitar filtros",
+        "remove": "Quitar el filtro {filter}"
+      }
+    },
+    "conversation": {
+      "loading": "Cargando…",
+      "loadError": "No se pudo cargar la conversación",
+      "noAccess": "No tienes acceso a esta cuenta de correo.",
+      "customer": "Cliente",
+      "noCustomer": "Sin ficha",
+      "linkCard": "Unir a una ficha",
+      "createCard": "Crear ficha",
+      "viewCard": "Ver ficha",
+      "unlink": "Desunir",
+      "assignedTo": "Asignada a",
+      "statusLabel": "Estado",
+      "moveToOther": "Mover a Otros",
+      "moveToImportant": "Mover a Importantes",
+      "moveOnce": "Solo esta conversación",
+      "moveAlways": "Siempre los de este remitente",
+      "earlier": "Ver anteriores",
+      "actionError": "No se pudo hacer el cambio"
+    },
+    "thread": {
+      "label": "Correos de la conversación",
+      "to": "Para: {addresses}",
+      "cc": "Cc: {addresses}",
+      "quoted": "Ver texto citado",
+      "sending": "Enviando…",
+      "sent": "Enviado",
+      "failed": "No enviado",
+      "retry": "Reintentar",
+      "fromOtherProgram": "Desde otro programa",
+      "byChat": "Por el chat",
+      "sentBy": "Enviado por {name}",
+      "incomplete": "Este correo no se pudo leer entero: esto es lo que se pudo leer.",
+      "attachmentError": "No se pudo abrir el adjunto",
+      "openAttachment": "Abrir {name}",
+      "deleteNote": "Borrar nota",
+      "deleteNoteTitle": "¿Borrar esta nota?"
+    },
+    "composer": {
+      "label": "Escribir en la conversación",
+      "reply": "Responder",
+      "note": "Nota interna",
+      "from": "De: {name} · {address}",
+      "to": "Para: {address}",
+      "cc": "Cc",
+      "ccHint": "Separa las direcciones con comas.",
+      "text": "Respuesta",
+      "attach": "Adjuntar",
+      "send": "Enviar",
+      "removeFile": "Quitar {name}",
+      "sendError": "No se pudo enviar el correo",
+      "assist": "Redactar con el asistente",
+      "assistQuestion": "Redacta una respuesta a {contact} en la conversación de correo «{subject}» de {account}."
+    },
+    "compose": {
+      "title": "Correo nuevo",
+      "from": "Desde",
+      "to": "Para",
+      "cc": "Cc",
+      "subject": "Asunto",
+      "text": "Texto",
+      "assistQuestion": "Redacta un correo nuevo desde {account}."
+    },
+    "connect": {
+      "title": "Conectar una cuenta",
+      "address": "Dirección de correo",
+      "password": "Contraseña",
+      "showPassword": "Mostrar la contraseña",
+      "hidePassword": "Ocultar la contraseña",
+      "submit": "Conectar",
+      "gmail": "Gmail no acepta tu contraseña normal: crea una contraseña de aplicación (hace falta la verificación en dos pasos) y escríbela aquí.",
+      "gmailLink": "Cómo crear una contraseña de aplicación",
+      "microsoft": "Las cuentas de Microsoft 365 y Outlook.com todavía no se pueden conectar.",
+      "manual": "Escribir el servidor a mano",
+      "notFound": "No hemos encontrado el servidor de este dominio: escríbelo con su puerto.",
+      "imapHost": "Servidor de entrada (IMAP)",
+      "smtpHost": "Servidor de salida (SMTP)",
+      "port": "Puerto",
+      "security": "Seguridad",
+      "username": "Usuario"
+    },
+    "access": {
+      "title": "Quién la ve",
+      "people": "Personas con acceso",
+      "always": "La conectó · siempre la ve",
+      "loadError": "No se pudo cargar el equipo"
+    },
+    "fix": {
+      "title": "Corregir {address}",
+      "password": "Contraseña"
+    },
+    "settings": {
+      "columns": {
+        "account": "Cuenta",
+        "status": "Estado",
+        "people": "Quién la ve",
+        "lastRead": "Última lectura"
+      },
+      "status": {
+        "connected": "Conectada",
+        "importing": "Leyendo los últimos 30 días…",
+        "password_rejected": "Revisa la contraseña",
+        "unreachable": "El servidor no contesta"
+      },
+      "actions": {
+        "access": "Quién la ve",
+        "fix": "Corregir",
+        "disconnect": "Desconectar"
+      },
+      "entity": {
+        "one": "cuenta",
+        "many": "cuentas"
+      },
+      "loadError": "No se pudieron cargar las cuentas",
+      "disconnectTitle": "¿Desconectar la cuenta {address}?",
+      "disconnectMessage": "Se borran del Hub sus conversaciones y sus notas. Los correos siguen en el buzón.",
+      "disconnected": "Cuenta desconectada.",
+      "disconnectError": "No se pudo desconectar la cuenta"
+    }
+  }
+}

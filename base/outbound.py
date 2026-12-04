@@ -24,11 +24,16 @@ hub's (hub#1053).
   it again.
 - **Failures**: a job that raises is logged with its traceback, its function and its arguments (ids, never a
   secret), and the others go on.
+- **Reading apart**: ``apart(fn, *args)`` is the other way round, for an operation that waits on the network with no
+  database of its own (``database=False``): it runs ``fn`` now, in a thread of its own in the operation's database
+  context, waits for it and gives its connection back, so the rows the operation needs are read before the wait and
+  nothing of the read stays open while it waits.
 
 The tests run each job at once, in the thread that committed (``conftest.py``): a test's transaction is invisible to
 another thread's connection. A test marked ``outbound_threads`` gets the real pool.
 """
 
+import contextvars
 import logging
 import queue
 import threading
@@ -39,6 +44,7 @@ from functools import partial
 from typing import Any
 
 from django.db import close_old_connections
+from django.utils import translation
 from live.operations import current_operation, on_commit
 
 from base.tenancy import context
@@ -186,6 +192,31 @@ def release() -> None:
     if current_operation.get() is not None:
         raise RuntimeError("outbound.release() inside an operation, whose transaction is open: it goes between two.")
     close_old_connections()
+
+
+def apart(fn: Callable[..., Any], *args: Any) -> Any:
+    """``fn(*args)`` run now in a thread of its own, in this operation's database context and language, and what it
+    returns (or raises). An operation that touches no database (``database=False``: it waits on the network) reads its
+    rows there, on another connection, given back as soon as ``fn`` ends: nothing of the read stays open while it
+    waits. The thread starts with no context of the caller's: an operation ``fn`` runs is an operation of its own."""
+    database, language = context.current(), translation.get_language()
+    outcome: dict[str, Any] = {}
+
+    def read() -> None:
+        try:
+            with context.use_again(database), translation.override(language):
+                outcome["value"] = fn(*args)
+        except BaseException as error:  # handed to the caller, who raises it
+            outcome["error"] = error
+        finally:
+            close_old_connections()  # every alias has CONN_MAX_AGE 0: this closes what the read opened
+
+    thread = threading.Thread(target=contextvars.Context().run, args=(read,), name="outbound-apart", daemon=True)
+    thread.start()
+    thread.join()
+    if "error" in outcome:
+        raise outcome["error"]
+    return outcome["value"]
 
 
 def stop(grace: float) -> bool:

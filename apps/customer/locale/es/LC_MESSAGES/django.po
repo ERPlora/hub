@@ -108,6 +108,10 @@ msgstr "Redes sociales"
 msgid "WhatsApp"
 msgstr "WhatsApp"
 
+msgctxt "customer source"
+msgid "Email"
+msgstr "Correo"
+
 msgid "Import"
 msgstr "Importación"
 

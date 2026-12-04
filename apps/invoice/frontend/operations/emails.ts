@@ -8,6 +8,8 @@ export interface EmailRequestIn {
   to?: string;
   /** Of one email: the same on a retry, which then never sends twice. */
   attempt_key?: string;
+  /** An address of the business’s own, one of `senders`; without it, ERPlora sends it on the business’s behalf. */
+  send_from?: string;
 }
 
 export interface SendEmailIn extends EmailRequestIn, InvoiceRefIn {}
@@ -30,6 +32,8 @@ export interface EmailListOut {
   customer_email: string | null;
   /** The newest first. */
   emails: InvoiceEmailOut[];
+  /** The business’s own addresses the reader may send it from; none: only ERPlora’s. */
+  senders: string[];
 }
 
 declare module '@erplora/ui/sdk' {

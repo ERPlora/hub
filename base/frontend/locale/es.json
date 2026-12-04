@@ -1540,6 +1540,7 @@
           "send": "Enviar",
           "serve": "Marcar como servido",
           "set": "Cambiar",
+          "set_access": "Cambiar",
           "set_active": "Cambiar",
           "set_appointment": "Cambiar",
           "set_day": "Cambiar",
@@ -1632,6 +1633,11 @@
             },
             "test_invoice": {
               "create": "Crear factura de prueba"
+            }
+          },
+          "whatsapp_inbox": {
+            "channel": {
+              "disconnect": "Desconectar el número"
             }
           }
         }

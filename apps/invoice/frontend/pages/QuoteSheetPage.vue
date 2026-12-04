@@ -311,6 +311,7 @@ function invoiceIt(): void {
       kind="quote"
       :document="quote"
       :proposed="emails?.proposed.value ?? ''"
+      :senders="emails?.senders.value ?? []"
     />
   </AppPage>
 </template>

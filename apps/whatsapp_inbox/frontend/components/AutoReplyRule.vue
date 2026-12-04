@@ -9,7 +9,7 @@ import { useCommand, useLive } from '@erplora/ui/sdk';
 import { IonItem, IonList, IonRadio, IonRadioGroup } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
-import { useT } from '../composables/useT';
+import { useT } from '../../../../base/frontend/lib/translate';
 
 type Choice = 'auto' | 'review';
 
