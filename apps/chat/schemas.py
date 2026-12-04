@@ -13,7 +13,7 @@ from pydantic.json_schema import SkipJsonSchema
 
 from apps.email_inbox.schemas.chat_messages import ReceiveIn
 
-INVALID_EMAIL = _("Enter a valid email address.")
+INVALID_EMAIL = _("That email is not a valid address.")
 EMPTY_MESSAGE = _("Write a message or attach a file.")
 # Says nothing of why: a robot learns nothing, and a person still has a way to write.
 NOT_TAKEN = _("We could not take this message. Try again in a few minutes.")

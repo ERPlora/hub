@@ -55,7 +55,7 @@ class Conversation(UUIDModel):
     )
     token_hash = models.CharField(_("key hash"), max_length=HASH_LENGTH, unique=True)
     language = models.CharField(_("language"), max_length=8)
-    started_at = models.DateTimeField(_("started at"), auto_now_add=True)
+    started_at = models.DateTimeField(_("started on"), auto_now_add=True)
 
     class Meta:
         verbose_name = _("chat conversation")

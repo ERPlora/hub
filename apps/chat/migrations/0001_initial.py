@@ -20,7 +20,7 @@ class Migration(migrations.Migration):
                 ('id', models.UUIDField(default=uuid.uuid7, editable=False, primary_key=True, serialize=False)),
                 ('token_hash', models.CharField(max_length=64, unique=True, verbose_name='key hash')),
                 ('language', models.CharField(max_length=8, verbose_name='language')),
-                ('started_at', models.DateTimeField(auto_now_add=True, verbose_name='started at')),
+                ('started_at', models.DateTimeField(auto_now_add=True, verbose_name='started on')),
                 ('inbox_conversation', models.OneToOneField(on_delete=django.db.models.deletion.CASCADE, related_name='chat', to='email_inbox.conversation', verbose_name='inbox conversation')),
             ],
             options={

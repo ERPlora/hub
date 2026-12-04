@@ -62,7 +62,7 @@ def test_openapi_matches_the_spa_route_map(client):
 
 
 def test_the_owner_chooses_the_account_over_http(owner_client):
-    account = make_account("citas@salonaurora.example")
+    make_account("citas@salonaurora.example")
     saved = owner_client.post(
         "/api/chat/settings/update",
         json.dumps({"account": "citas@salonaurora.example"}),

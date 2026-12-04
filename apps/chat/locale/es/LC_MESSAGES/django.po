@@ -109,7 +109,7 @@ msgid "language"
 msgstr "idioma"
 
 #: models.py:58
-msgid "started at"
+msgid "started on"
 msgstr "empezada el"
 
 #: models.py:61
@@ -125,8 +125,8 @@ msgid "This link no longer opens any conversation. You can start another."
 msgstr "Este enlace ya no abre ninguna conversación. Puedes empezar otra."
 
 #: schemas.py:16
-msgid "Enter a valid email address."
-msgstr "Escribe una dirección de correo válida."
+msgid "That email is not a valid address."
+msgstr "Ese correo no es una dirección válida."
 
 #: schemas.py:17
 msgid "Write a message or attach a file."

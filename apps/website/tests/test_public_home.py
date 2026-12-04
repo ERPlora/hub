@@ -311,7 +311,7 @@ def open_chat() -> None:
     """The business's Chat open, with an account of the Email inbox, and its website button switched on."""
     from apps.email_inbox.tests.conftest import make_account
 
-    run("chat.settings.update", {"account_id": make_account().id})
+    run("chat.settings.update", {"account": make_account().address})
 
 
 def chat_buttons(page: str) -> list[str]:

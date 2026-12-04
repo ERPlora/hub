@@ -76,3 +76,8 @@ def test_the_bell_says_when_the_chat_is_closed_to_customers():
         "email_inbox.account.disconnected",
     }
     assert str(counter.title % {"count": 1}) == "The chat is closed to your customers"
+
+
+def test_an_export_of_the_business_leaves_the_chat_out():
+    # The account it uses is bound to a mailbox outside the business's data, and its conversations are history.
+    assert chat().blueprint_stays == {"Settings": "settings", "Conversation": "history"}

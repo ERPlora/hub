@@ -29,6 +29,9 @@ class ChatConfig(LiveAppConfig):
     )
     verticals = []
     requires = ["email_inbox"]
+    # Out of an export of the business: the account it uses lives in a mailbox outside its data, and its conversations
+    # are history.
+    blueprint_stays = {"Settings": "settings", "Conversation": "history"}
     default_auto_field = "django.db.models.BigAutoField"
     permissions = {
         "chat.manage": _("Choose the chat's account, share its page and show its website button"),

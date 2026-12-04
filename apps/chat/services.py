@@ -67,6 +67,7 @@ THIS_BUSINESS = _("This business")
 @operation(
     "chat.settings.update",
     kind="command",
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
     permission=MANAGE,
     input=SettingsIn,
     output=SettingsOut,

@@ -56,6 +56,10 @@ def test_declarations(name, permission, input, output):
     assert (op.kind, op.permission, op.input, op.output) == ("command", permission, input, output)
 
 
+def test_saving_the_settings_may_run_again_after_a_cut_of_the_database():
+    assert get("chat.settings.update").repeatable is True
+
+
 # chat.settings.update
 
 
