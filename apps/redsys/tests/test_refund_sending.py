@@ -7,7 +7,9 @@ import uuid
 
 import pytest
 from django.db import connections
+from django.utils import timezone
 from live.context import system_context
+from live.errors import Conflict
 from live.operations import atomic
 
 from apps.redsys import events
@@ -96,6 +98,40 @@ def test_two_retries_at_once_ask_redsys_once(owed, door):
 
     at_once(retry, retry)
     assert (door.call_count, Refund.objects.get().status) == (1, "done")
+
+
+@pytest.mark.parametrize("name", ["redsys.refund.retry", "redsys.refund.mark_done"])
+def test_a_decision_that_meets_the_same_payment_being_decided_waits_and_settles_nothing(owed, door, name):
+    Refund.objects.filter(pk=owed.pk).update(status=Refund.Status.FAILED)
+    outcome: list = [None]
+    second = in_a_thread(lambda: run(name, {"id": str(owed.payment_id)}), outcome)
+    with atomic():
+        # Another person retries it in this session and has not ended yet: its payment's row is locked.
+        Payment.objects.select_for_update().get(pk=owed.payment_id)
+        Refund.objects.filter(pk=owed.pk).update(status=Refund.Status.PENDING, sent_at=timezone.now())
+        held = waits_for_this_session(second)
+    second.join(30)
+    assert held
+    assert isinstance(outcome[0], Conflict), outcome[0]
+    assert outcome[0].code == "redsys.refund_settled"
+    assert not door.called
+    assert Refund.objects.get().status == "pending"
+
+
+def test_redsys_answer_that_meets_its_payment_being_decided_waits_and_leaves_what_the_person_decided(owed):
+    Refund.objects.filter(pk=owed.pk).update(status=Refund.Status.SENDING)
+    outcome: list = [None]
+    unanswered = {"id": str(owed.id), "code": "", "done": False}
+    late = in_a_thread(lambda: run("redsys.refund.record", unanswered, system_context(A)), outcome)
+    with atomic():
+        # A person marks it returned in this session and has not ended yet: its payment's row is locked.
+        Payment.objects.select_for_update().get(pk=owed.payment_id)
+        held = waits_for_this_session(late)
+        Refund.objects.filter(pk=owed.pk).update(status=Refund.Status.DONE)
+    late.join(30)
+    assert held
+    assert not isinstance(outcome[0], Exception), outcome[0]
+    assert (outcome[0].status, Refund.objects.get().status) == ("done", "done")
 
 
 def online() -> str:
