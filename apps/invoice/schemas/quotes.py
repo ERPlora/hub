@@ -39,6 +39,14 @@ from apps.invoice.schemas.fields import (
     _refused,
     _text,
 )
+from apps.invoice.schemas.document_templates import (
+    A_TEMPLATE,
+    A_TEMPLATE_TITLE,
+    TEMPLATE_ID,
+    ShownTemplate,
+    StartingBlocks,
+    StartingTemplate,
+)
 from apps.invoice.schemas.invoices import ManualTermsIn
 from base.schemas.assistant import IN_OWN_WORDS, names
 
@@ -118,14 +126,17 @@ class QuoteCreateIn(QuoteCustomerIn):
         "its date.",
     )
     customer_contact: _text(NAME_MAX_LENGTH) = Field("", description=CONTACT, json_schema_extra=IN_OWN_WORDS)
-    notes: _text(2000) = Field("", description="Free notes printed on the quote.")
+    template_id: StartingTemplate = None
+    notes: _text(2000) | None = Field(
+        None, description="Free notes printed on the quote; leave it out for its template's footer note."
+    )
     lines: with_an_item(QuoteLineIn) = Field(
         min_length=1,
         max_length=100,
         title=gettext_noop("Lines"),
         description="The rows, 1 to 100, at least one an item.",
     )
-    blocks: Blocks = Field([], max_length=MAX_BLOCKS, description=BLOCKS)
+    blocks: StartingBlocks = None
 
     @model_validator(mode="after")
     def _someone(self):
@@ -162,6 +173,13 @@ class QuoteUpdateIn(QuoteRefIn, QuoteCustomerIn):
     )
     blocks: Blocks | None = Field(
         None, max_length=MAX_BLOCKS, description=BLOCKS + " The blocks given replace the ones it had."
+    )
+    template_id: UUID | None = Field(
+        None,
+        title=A_TEMPLATE_TITLE,
+        description=TEMPLATE_ID + " The template whose logo and colour it will show; its blocks and texts stay. "
+        "Leave it out to keep it.",
+        json_schema_extra=A_TEMPLATE,
     )
 
 
@@ -241,6 +259,7 @@ class QuoteOut(QuoteRowOut):
     created_at: dt.datetime
     created_by: str
     invoice: DocumentLinkOut | None = Field(description="The invoice it became once invoiced; none until then.")
+    template: ShownTemplate
 
 
 QuotePage = Page[QuoteRowOut]

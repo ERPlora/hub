@@ -380,7 +380,7 @@ opened, with the quote's content and the details of the customer's card, it leav
 quote.
 
 ## Flows
-<!-- from WORKBOOK.md sha256:0d2dde76504b -->
+<!-- from WORKBOOK.md sha256:6fa3c9940745 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -421,7 +421,7 @@ quote.
 | INVOICE-F36 | Write a quote on its sheet | done |
 | INVOICE-F37 | Move a quote from draft to pending | done |
 | INVOICE-F38 | Issue a manual invoice on its sheet | done |
-| INVOICE-F39 | Save and choose the template of quotes and invoices | partial — templates are already saved, changed, chosen for new documents and deleted through the API and the assistant; their window, their picker, a new document born from its template and its logo and colour on the sheet and on the A4 are missing |
+| INVOICE-F39 | Save and choose the template of quotes and invoices | partial — templates are already saved, changed, chosen for new documents and deleted through the API and the assistant, and a quote or a manual invoice made there is already born from its template; their window, their picker, a new sheet bringing its blocks and its logo and colour on the sheet and on the A4 are missing |
 | INVOICE-F40 | Ask the assistant for items and blocks for the open sheet | not done — the tools the sheet offers to the assistant and what it proposes highlighted on it are missing |
 | INVOICE-F41 | Bring a quote in PDF, Word or Excel onto the sheet with the assistant | not done — proposing the whole document on the sheet is missing |
 
@@ -485,7 +485,7 @@ without the tax ID (it stays in the application's log), so that it never stays "
 Involved: SALE-F04, CUSTOMER-F17
 
 ### INVOICE-F03 Issue an invoice by hand
-<!-- from WORKBOOK.md sha256:324a38726438 -->
+<!-- from WORKBOOK.md sha256:f37bc255a9c4 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Invoices, Invoice sheet
@@ -521,7 +521,8 @@ In: what the person types; the configured issuer. The date, the due date and the
 assistant ("make an invoice for Carpintería Lema dated yesterday, due in 30 days", "make an invoice for Carpintería Lema
 with 15% withholding") and through the API; without a date, the invoice is of today, and without a withholding, its total
 is collected. Without a payment method or an IBAN, it carries the business's payment details; an empty one leaves it
-without it. Through the API or the assistant a line can also carry
+without it. Without blocks or a footer note, through the API or the assistant it carries those of its template
+(INVOICE-F39). Through the API or the assistant a line can also carry
 the tax category of Taxes: then its rate and its qualification are those of the rule in force on the day of the
 invoice, not the typed rate. The typed rate belongs to the tax of the business's tax territory (Taxes → Settings,
 TAX-F11): in the Canary Islands it is declared as IGIC and in Ceuta and Melilla as IPSI.
@@ -558,7 +559,7 @@ and above the sheet it warns "Could not read the business’s tax territory: typ
 issued anyway, with the territory's tax. If the currency cannot be read, the sheet says so ("The business's currency
 could not be read", with the reason) and offers "Retry", which asks for it again; as soon as it arrives, "Issue invoice"
 lights up. Leaving the sheet with something written asks "Discard the changes?" first.
-Involved: TAX-F18, CUSTOMER-F17, TAX-F11, INVOICE-F16, INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, INVOICE-F38
+Involved: TAX-F18, CUSTOMER-F17, TAX-F11, INVOICE-F16, INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, INVOICE-F38, INVOICE-F39
 
 ### INVOICE-F04 The customer asks for the full invoice of their ticket
 <!-- from WORKBOOK.md sha256:247f2a456f13 -->
@@ -1230,7 +1231,7 @@ assistant is told they lack the permission.
 Involved: INVOICE-F03, INVOICE-F18, INVOICE-F21, INVOICE-F25, INVOICE-F26
 
 ### INVOICE-F28 Make a quote
-<!-- from WORKBOOK.md sha256:215c94f8a404 -->
+<!-- from WORKBOOK.md sha256:3d0b491a0b50 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, Quote sheet, assistant, API
@@ -1246,7 +1247,8 @@ Steps:
    optional.
 5. On the sheet, "Save"; the assistant shows the card with the customer and the lines and waits for you to confirm. The
    quote is "Draft" with its number, PRE-2026-000001 to begin with, and shows in the list.
-In: what the person says.
+In: what the person says; through the API or to the assistant, the blocks and the footnote they do not say are those of
+its template (INVOICE-F39).
 Out: the quote, "Draft", numbered in the quote numbering of the year of its date (INVOICE-F32), with the tax computed on
 top of the price and closed once per rate, as the manual invoice: its base, its tax and its total; announces
 `invoice.quote.created`. It becomes "Pending" when it is emailed or marked as sent (INVOICE-F37). It is not an invoice:
@@ -1258,10 +1260,10 @@ rate), "Write its description, quantity, price and rate." under it; without any 
 that is not an amount says which one ("Line 2: the price is not an amount…"). A validity before the date, "The validity
 cannot be before the quote's date."; a card that is not found, or a name that fits several, is said by Customers with
 its own message. Nothing is saved and no number is spent.
-Involved: INVOICE-F29, INVOICE-F30, INVOICE-F31, INVOICE-F32, INVOICE-F33, INVOICE-F34, INVOICE-F35, CUSTOMER-F17, INVOICE-F36, INVOICE-F37, INVOICE-F40, INVOICE-F41
+Involved: INVOICE-F29, INVOICE-F30, INVOICE-F31, INVOICE-F32, INVOICE-F33, INVOICE-F34, INVOICE-F35, CUSTOMER-F17, INVOICE-F36, INVOICE-F37, INVOICE-F39, INVOICE-F40, INVOICE-F41
 
 ### INVOICE-F29 Change a quote
-<!-- from WORKBOOK.md sha256:6f7a9e8a03cd -->
+<!-- from WORKBOOK.md sha256:b0eab7d5302d -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, assistant, API
@@ -1273,7 +1275,7 @@ Steps:
    what is said changes: the customer, "Attention of", the date, the validity, the footnote, the free blocks or the rows
    of the table (the rows go all at once, as the blocks do: the ones sent replace the ones it had); the card stays unless
    another one is said, and through the API an empty card unlinks it.
-In: the quote and what changes.
+In: the quote and what changes; through the API or to the assistant, its template too (INVOICE-F39).
 Out: the quote with its changes and its amounts added up again, in the same status; its number does not change, even if
 the date moves to another year. Announces `invoice.quote.updated` with the fields changed; if nothing changes, it
 announces nothing.
@@ -1281,7 +1283,7 @@ If it fails: only a draft or pending one is changed (also once it has expired: t
 accepted, rejected or invoiced one shows as its A4, without it being possible to change it, and to the assistant or
 through the API, "This quote can no longer be changed: a quote is changed only while it is a draft or pending.". What is
 missing or not valid, as when making it. One that does not exist, "Quote not found.". Nothing changes.
-Involved: INVOICE-F28, INVOICE-F30, INVOICE-F36, INVOICE-F40
+Involved: INVOICE-F28, INVOICE-F30, INVOICE-F36, INVOICE-F39, INVOICE-F40
 
 ### INVOICE-F30 Mark a quote as accepted or rejected
 <!-- from WORKBOOK.md sha256:80ffc0612649 -->
@@ -1408,7 +1410,7 @@ Involved: INVOICE-F26, INVOICE-F33, INVOICE-F31, CUSTOMER-F16, INVOICE-F36, INVO
 EMAIL_INBOX-F20
 
 ### INVOICE-F35 Convert an accepted quote into an invoice
-<!-- from WORKBOOK.md sha256:ada4f77bafa8 -->
+<!-- from WORKBOOK.md sha256:0c60715a5e22 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, Invoice sheet, assistant, API
@@ -1432,8 +1434,8 @@ In: the accepted quote and what the invoice needs that the quote does not carry.
 with an empty `customer_id` (what the sheet sends when the card is taken away), none. Without blocks, the quote's; the
 sheet always sends its own.
 Out: the invoice, issued as in INVOICE-F03 (it announces `invoice.invoice.issued` and VeriFactu registers it), with the
-quote's rows (its items, sections and notes, in their order), its "Attention of", its footnote and the sheet's free
-blocks, and the quote's base, tax and total; and the quote "Invoiced", linked with it both ways: the quote says the
+quote's rows (its items, sections and notes, in their order), its "Attention of", its footnote, the sheet's free
+blocks and its template (INVOICE-F39), and the quote's base, tax and total; and the quote "Invoiced", linked with it both ways: the quote says the
 number of its invoice and the invoice, that of the quote it comes from. Announces `invoice.quote.invoiced`. A quote is
 invoiced only once; what happens to the invoice afterwards (collecting it, rectifying it) does not change it.
 If it fails: only an "Accepted" one is converted: a draft, pending, rejected or already invoiced one, "Only an accepted
@@ -1442,7 +1444,7 @@ without the customer's name, tax ID or address, "Some parts of the invoice are n
 field; an inactive series, a date after today or missing business details are said on the sheet, under their field when
 they are about a field, and what was written stays. Whoever cannot issue invoices does not see the button. Nothing is
 issued, no number is spent and the quote stays "Accepted".
-Involved: INVOICE-F03, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38
+Involved: INVOICE-F03, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38, INVOICE-F39
 
 ### INVOICE-F36 Write a quote on its sheet
 <!-- from WORKBOOK.md sha256:feb0c2abcfaf -->
@@ -1546,10 +1548,10 @@ Nothing is issued, no number is spent and what was written stays on the sheet.
 Involved: INVOICE-F03, INVOICE-F08, INVOICE-F17, INVOICE-F18, INVOICE-F25, INVOICE-F26, INVOICE-F35, INVOICE-F36, INVOICE-F39, INVOICE-F40
 
 ### INVOICE-F39 Save and choose the template of quotes and invoices
-<!-- from WORKBOOK.md sha256:13b95186f7c9 -->
+<!-- from WORKBOOK.md sha256:5eb62df17118 -->
 Status: partial — templates are already saved, changed, chosen for new documents and deleted through the API and the
-assistant; their window, their picker, a new document born from its template and its logo and colour on the sheet and
-on the A4 are missing
+assistant, and a quote or a manual invoice made there is already born from its template; their window, their picker, a
+new sheet bringing its blocks and its logo and colour on the sheet and on the A4 are missing
 Actor: employee, manager, owner, administrator
 Screen: Quotes, Invoices, API, assistant
 Steps:
@@ -1562,21 +1564,32 @@ Steps:
    blocks, with the business's logo and the usual colour.
 4. On a desktop, the sheet's template is chosen in the bar; on a tablet and a phone, in the "⋮". Changing the template of
    a document already started changes only the logo and the colour: the blocks written stay.
-5. In its window, "Remove template" deletes it; its documents move to the one used for new documents.
+5. In its window, "Remove template" deletes it; its documents move to the one used for new documents, or stay without a
+   template when the deleted one was it.
 6. Through the API and by asking the assistant ("make new quotes start from the Renovations template", "delete the
    Works template") the templates are seen, saved, chosen for new documents and deleted; a change changes only what is
    said. A template's own logo is uploaded with the image file, as the business's is, and is not asked of the
    assistant; removing it gives it back the business's.
+7. A quote or a manual invoice made through the API or by the assistant is born from the template for new documents, or
+   from the one named ("make a quote for Bodas Mar with the Works template: 10 hours at 40 €"): it brings its blocks and
+   its footer note, except those sent, which stay as written even when empty. A draft or pending quote moves to another
+   template by changing it ("use the Works template on quote PRE-2026-000007"): only the logo and the colour change,
+   never its blocks or its texts. The invoice of a quote carries the quote's template and, when it has none, the one for
+   new documents, always with the quote's texts.
 In: the name, the logo, the colour, the blocks and the footer note, and whether it is the one for new documents.
 Out: the template, one of the business's; only one is used for new documents. Announces `invoice.template.saved` or
 `invoice.template.deleted`. Each quote and each invoice remembers its template: its A4 comes out with the logo and the
 colour the template has when it is printed, downloaded or sent, also one already issued, which changes how it looks but
-not what it says. The ticket from the receipt printer does not change.
+not what it says: neither changing nor deleting its template touches its amounts, its number or its VeriFactu record, nor
+does the template it is born from. The invoice of a sale, a rectifying invoice and the one that replaces a ticket carry no
+template. The ticket from the receipt printer does not change.
 If it fails: without a name, "This field is required." on the "Name"; another template with the same name, even in other
 capitals, "There is already a template with that name." (changing only the capitals of its own is saved); a colour that
-is not one, "That colour is not valid."; a logo that is not an image, the same notice as the logo in Settings. An employee chooses the template of their document, but only the manager, the owner and
+is not one, "That colour is not valid."; a logo that is not an image, the same notice as the logo in Settings. A
+template that does not exist, "This template does not exist.", without making the document or spending a number. An
+employee chooses the template of their document, but only the manager, the owner and
 the administrator see "Save as template"; through the API, the others are told they have no permission.
-Involved: INVOICE-F18, INVOICE-F25, INVOICE-F26, INVOICE-F33, INVOICE-F34, INVOICE-F36, INVOICE-F38
+Involved: INVOICE-F03, INVOICE-F18, INVOICE-F25, INVOICE-F26, INVOICE-F28, INVOICE-F29, INVOICE-F33, INVOICE-F34, INVOICE-F35, INVOICE-F36, INVOICE-F38
 
 ### INVOICE-F40 Ask the assistant for items and blocks for the open sheet
 <!-- from WORKBOOK.md sha256:f37c9dac414a -->
@@ -1674,11 +1687,11 @@ whole series'.
 All of them but the Excel, the PDFs and the screen's A4s can be followed live.
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:2405253c87ad -->
+<!-- from WORKBOOK.md sha256:fee70f234873 -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
-| Issues an invoice by hand, with its date and, if wanted, its due date, its payment details and its IRPF withholding | issue | F03, F38 | `invoice.invoice.create` |
+| Issues an invoice by hand, with its date and, if wanted, its due date, its payment details and its IRPF withholding; it is born from its template | issue | F03, F38, F39 | `invoice.invoice.create` |
 | Issues the invoice of a charged sale (also the reaction to its charge) | issue | F01, F02, F06 | `invoice.invoice.create_from_sale` |
 | Replaces a ticket by a full invoice | issue | F04, F05 | `invoice.invoice.substitute` |
 | Issues, with the ticket's code and the customer's details, the full invoice that replaces it, and answers it with its VeriFactu QR | the public page | F04 | `invoice.public.substitute` |
@@ -1690,17 +1703,17 @@ All of them but the Excel, the PDFs and the screen's A4s can be followed live.
 | Changes a series | keep the series | F13 | `invoice.series.update` |
 | Saves the issuer | set up the issuer | F21 | `invoice.issuer.update` |
 | Saves the payment details (only what is sent) | set up the issuer | F27 | `invoice.payment_details.update` |
-| Makes a draft quote, numbered in the quote numbering, with its rows and its blocks | make quotes | F28, F36 | `invoice.quote.create` |
-| Changes a draft or pending quote (only what is sent; an empty card unlinks it) | make quotes | F29, F36 | `invoice.quote.update` |
+| Makes a draft quote, numbered in the quote numbering, with its rows and its blocks; it is born from its template | make quotes | F28, F36, F39 | `invoice.quote.create` |
+| Changes a draft or pending quote (only what is sent; an empty card unlinks it, and another template changes only its logo and colour) | make quotes | F29, F36, F39 | `invoice.quote.update` |
 | Marks a draft or pending quote as accepted | make quotes | F30 | `invoice.quote.accept` |
 | Marks a draft or pending quote as rejected | make quotes | F30 | `invoice.quote.reject` |
 | Marks a draft quote as sent, which makes it pending | make quotes | F37 | `invoice.quote.mark_sent` |
 | Emails a quote with its PDF (only once per request key); a draft becomes pending | make quotes | F34, F37 | `invoice.quote_email.send` |
-| Issues by hand the invoice of an accepted quote, with its lines, and leaves it invoiced | make quotes and issue | F35 | `invoice.quote.convert` |
+| Issues by hand the invoice of an accepted quote, with its lines and its template, and leaves it invoiced | make quotes and issue | F35, F39 | `invoice.quote.convert` |
 | Changes the prefix and the format of the quote numbering | keep the series | F32 | `invoice.quote_numbering.update` |
 | Creates a template with its name and, if said, its colour, its blocks, its footer note and whether it is the one for new documents (only one is) | keep the series | F39 | `invoice.template.create` |
 | Changes a template (only what is sent), also whether it is the one for new documents (only one is) | keep the series | F39 | `invoice.template.update` |
-| Deletes a template | keep the series | F39 | `invoice.template.delete` |
+| Deletes a template; its documents move to the one for new documents | keep the series | F39 | `invoice.template.delete` |
 | Uploads a template's own logo, or removes it and gives it back the business's | keep the series | F39 | `invoice.template.logo_set`, `invoice.template.logo_remove` |
 | Sends the A4 page of an invoice to the Printing queue (with no printer to take it, it fails and says why) | view | F18 | `invoice.invoice.print` |
 | Emails an invoice with its PDF (once per request key) | issue | F26 | `invoice.email.send` |
@@ -1709,7 +1722,7 @@ All of them but the Excel, the PDFs and the screen's A4s can be followed live.
 | Issues an ERPlora invoice with its VeriFactu record | only the system | F23 | `invoice.invoice.issue_platform` |
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:c713da56a765 -->
+<!-- from WORKBOOK.md sha256:cff2d612ec70 -->
 
 | Notice | When | What it carries | Service |
 |---|---|---|---|
@@ -1744,7 +1757,8 @@ with "issued" and those of the series; the emails of an invoice, with the three 
 of the customer's card; the issuer, with "issuer changed"; the list and the sheet of the quotes, with their six
 notices; the emails of a quote, with the three notices of its email and with the changes of the customer's card; the
 quote numbering, with "quote made" and "quote numbering changed"; and the templates, with "template saved", "template
-deleted" and the change of the business's logo, the one a template without its own shows.
+deleted" and the change of the business's logo, the one a template without its own shows. The page of an invoice and
+the sheet of a quote, which say their template, also with "template saved" and "template deleted".
 
 ### What it reacts to
 <!-- from WORKBOOK.md sha256:c8d40aea4301 -->

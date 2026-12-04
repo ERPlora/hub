@@ -60,8 +60,10 @@ TAX_RULES = [
     "tax.rule.activated",
     "tax.settings.updated",
 ]
+# A document says its template by its name, and another one when that is deleted (INVOICE-F39).
+TEMPLATE_KEPT = ["invoice.template.saved", "invoice.template.deleted"]
 # A template without a logo of its own shows the business's (INVOICE-F39).
-TEMPLATES = ["invoice.template.saved", "invoice.template.deleted", "base.business.logo_changed"]
+TEMPLATES = [*TEMPLATE_KEPT, "base.business.logo_changed"]
 
 
 def invoice_queries():
@@ -79,7 +81,7 @@ def test_the_registry_is_valid():
 def test_each_query_and_its_events():
     assert invoice_queries() == {
         "invoice.invoice.list": INVOICE,
-        "invoice.invoice.get": INVOICE,
+        "invoice.invoice.get": [*INVOICE, *TEMPLATE_KEPT],
         "invoice.invoice.by_source": INVOICE,
         "invoice.invoice.document": INVOICE,
         "invoice.email.list": EMAILS,
@@ -92,7 +94,7 @@ def test_each_query_and_its_events():
         "invoice.numbering.allocations": ["invoice.invoice.issued"],
         "invoice.issuer.get": ["invoice.issuer.updated"],
         "invoice.quote.list": QUOTES,
-        "invoice.quote.get": QUOTES,
+        "invoice.quote.get": [*QUOTES, *TEMPLATE_KEPT],
         "invoice.quote_email.list": QUOTE_EMAILS,
         "invoice.quote_numbering.get": ["invoice.quote.created", "invoice.quote_numbering.updated"],
         "invoice.template.list": TEMPLATES,
