@@ -10,7 +10,7 @@ import { computed, ref, watch } from 'vue';
 
 import { useAssistantDraft } from '../composables/useAssistantDraft';
 import { useAttachments } from '../composables/useAttachments';
-import { useT } from '../composables/useT';
+import { useT } from '../../../../base/frontend/lib/translate';
 import { addressList } from '../lib/addresses';
 import type { ConversationOut } from '../operations/conversations';
 import AttachButton from './AttachButton.vue';

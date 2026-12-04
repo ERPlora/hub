@@ -4,7 +4,7 @@ import { HubIcon } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 
 import { formatSize } from '../../../../base/frontend/lib/files';
-import { useLocale } from '../composables/useT';
+import { useLocale } from '../../../../base/frontend/lib/translate';
 
 defineProps<{ files: readonly File[]; testid: string }>();
 const emit = defineEmits<{ remove: [index: number] }>();

@@ -11,7 +11,7 @@ import { ref, watch } from 'vue';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 import { useAssistantDraft } from '../composables/useAssistantDraft';
 import { useAttachments } from '../composables/useAttachments';
-import { useT } from '../composables/useT';
+import { useT } from '../../../../base/frontend/lib/translate';
 import { addressList, fieldError } from '../lib/addresses';
 import type { AccountOut } from '../operations/accounts';
 import AttachButton from './AttachButton.vue';

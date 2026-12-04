@@ -19,7 +19,7 @@ import { computed, nextTick, reactive, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
-import { useLocale, useT } from '../composables/useT';
+import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { formatMessageTime, headerFileKind, mediaKind, safeMediaUrl } from '../lib/format';
 import { kindLabel, reactionsByMessage, timeline } from '../lib/thread';
 import type { MessageOut } from '../operations/messages';

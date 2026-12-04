@@ -5,7 +5,7 @@ import { type ApiError, useCommand } from '@erplora/ui/sdk';
 import { ref, watch } from 'vue';
 
 import type { NoteOut } from '../operations/notes';
-import { useT } from './useT';
+import { useT } from '../../../../base/frontend/lib/translate';
 
 export function useNotes(id: () => string) {
   const t = useT();

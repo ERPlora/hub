@@ -4,7 +4,7 @@
 import { IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 
 import FieldGroup from '../../../../base/frontend/components/FieldGroup.vue';
-import { useT } from '../composables/useT';
+import { useT } from '../../../../base/frontend/lib/translate';
 import type { AccountServers } from '../operations/accounts';
 
 const servers = defineModel<AccountServers>({ required: true });

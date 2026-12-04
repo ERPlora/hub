@@ -6,7 +6,7 @@ import { formatDateTime, StatusPill, UserAvatar } from '@erplora/ui/components';
 import { IonButton } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
-import { useLocale, useT } from '../composables/useT';
+import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import type { MessageAddressOut, MessageOut } from '../operations/messages';
 import AttachmentList from './AttachmentList.vue';
 import EmailBody from './EmailBody.vue';

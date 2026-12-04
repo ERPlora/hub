@@ -17,7 +17,7 @@ import { HubIcon, useSession } from '@erplora/ui/shell';
 import { IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed } from 'vue';
 
-import { useLocale, useT } from '../composables/useT';
+import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { listTime } from '../lib/time';
 import type { ConversationOut, ListOrder } from '../operations/conversations';
 

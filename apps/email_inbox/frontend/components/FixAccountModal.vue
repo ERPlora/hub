@@ -6,7 +6,7 @@ import { IonInput, IonInputPasswordToggle } from '@ionic/vue';
 import { ref, watch } from 'vue';
 
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
-import { useT } from '../composables/useT';
+import { useT } from '../../../../base/frontend/lib/translate';
 import { emptyServers, serversOf } from '../lib/servers';
 import type { AccountOut, AccountServers } from '../operations/accounts';
 import ServerFields from './ServerFields.vue';

@@ -15,7 +15,7 @@ import { RouterLink } from 'vue-router';
 
 import CustomerSearch, { type CustomerSnapshot } from '../../../customer/frontend/components/CustomerSearch.vue';
 import { useLiveList } from '../composables/useLiveList';
-import { useT } from '../composables/useT';
+import { useT } from '../../../../base/frontend/lib/translate';
 import type { ChannelOut } from '../operations/channel';
 import type { NoteOut } from '../operations/notes';
 import MessageComposer from './MessageComposer.vue';

@@ -22,7 +22,7 @@ import ViewSwitch from '../components/ViewSwitch.vue';
 import { useConnectedCount } from '../composables/useConnectedCount';
 import { useInboxFilters } from '../composables/useInboxFilters';
 import { useInboxList } from '../composables/useInboxList';
-import { useT } from '../composables/useT';
+import { useT } from '../../../../base/frontend/lib/translate';
 import type { ConversationOut } from '../operations/conversations';
 
 const tabs = useAppTabs('email_inbox');

@@ -6,7 +6,7 @@ import { type ApiError, useCommand } from '@erplora/ui/sdk';
 import { ref, watch } from 'vue';
 
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
-import { useT } from '../composables/useT';
+import { useT } from '../../../../base/frontend/lib/translate';
 import type { AccountOut } from '../operations/accounts';
 import AccessPicker from './AccessPicker.vue';
 

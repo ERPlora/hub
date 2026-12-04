@@ -5,7 +5,7 @@
 import { openExternalLink } from '@erplora/ui/shell';
 import { h, ref, type VNode, watch } from 'vue';
 
-import { useT } from '../composables/useT';
+import { useT } from '../../../../base/frontend/lib/translate';
 import { type MailNode, mailNodes } from '../lib/mailHtml';
 
 const props = defineProps<{ html: string; text: string; quoted: string }>();

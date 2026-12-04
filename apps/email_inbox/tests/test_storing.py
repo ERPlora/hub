@@ -407,6 +407,28 @@ def test_a_conversation_joins_the_one_card_with_its_address():
     ]
 
 
+def test_a_form_that_writes_from_the_account_on_behalf_of_a_customer_joins_the_customer_s_card():
+    # A web form or a chat on top of email writes from the account's own address with the person in Reply-To: the
+    # conversation is the person's, never the account's own.
+    ana = card("Ana López", ANA)
+    account = make_account("citas@salon.example")
+    card("Salón (cuenta)", "citas@salon.example")
+
+    store(
+        account,
+        email(
+            1,
+            from_address="citas@salon.example",
+            from_name="Ana López",
+            reply_to=[{"address": ANA, "name": "Ana López"}],
+            headers={"Auto-Submitted": "auto-generated"},
+        ),
+    )
+
+    conversation = Conversation.objects.get()
+    assert (conversation.contact_address, conversation.customer_id, conversation.view) == (ANA, ana.id, "important")
+
+
 def test_two_cards_with_the_address_join_none_and_the_email_is_kept():
     card("Ana López", ANA)
     card("Ana L.", ANA)

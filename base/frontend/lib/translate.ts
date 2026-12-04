@@ -1,6 +1,6 @@
 // `useT()`: the shell's translator (`$t`, installed by `createShellI18n`) from a component's script, for the texts a
 // component builds in code; templates use `$t`, both the same global translator, so a text built in a `computed`
-// follows a change of language.
+// follows a change of language. One piece for every app, instead of a copy in each.
 import { computed, type ComputedRef, getCurrentInstance } from 'vue';
 
 /** Translates `key` (with `named` values) in the app's language. */
@@ -13,7 +13,7 @@ export function useT(): Translate {
   return (key, named) => (named ? $t(key, named) : $t(key));
 }
 
-/** The app's language (`en`, `es`), live. */
+/** The app's language (`en`, `es`), live: what a list of names built in script is sorted for. */
 export function useLocale(): ComputedRef<string> {
   const instance = getCurrentInstance();
   if (!instance) throw new Error('useLocale() must be called from setup(): the language belongs to the app.');

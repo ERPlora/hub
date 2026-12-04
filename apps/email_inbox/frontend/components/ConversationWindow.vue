@@ -19,7 +19,7 @@ import { useUnsavedChanges } from '../../../../base/frontend/lib/unsaved-changes
 import { useAssistantDraft } from '../composables/useAssistantDraft';
 import { useConversation } from '../composables/useConversation';
 import { useNotes } from '../composables/useNotes';
-import { useLocale, useT } from '../composables/useT';
+import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { useTeamSearch } from '../composables/useTeamSearch';
 import ConversationFacts from './ConversationFacts.vue';
 import ConversationHead from './ConversationHead.vue';
