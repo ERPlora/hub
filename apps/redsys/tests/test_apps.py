@@ -34,7 +34,11 @@ def test_it_is_out_of_the_store_without_screens_nor_notices_while_it_is_being_bu
     config = redsys()
     assert config.listed is False
     assert config.navigation == [] and config.bell == []
-    assert not hasattr(config, "public_notifications") and not hasattr(config, "public_pages")
+    assert not hasattr(config, "public_pages")
+
+
+def test_it_takes_redsys_s_signed_notice_by_the_hub_s_door_with_its_own_permission():
+    assert redsys().public_notifications == ["redsys.notify"]
 
 
 def test_its_permissions_and_what_each_role_gets():
@@ -50,7 +54,7 @@ def test_its_permissions_and_what_each_role_gets():
 
 def test_its_operations_are_its_reads_and_its_writes():
     assert sorted(name for name in registry if name.startswith("redsys.")) == [
-        "redsys.payment.offer", "redsys.payment.start", "redsys.payment.status",
+        "redsys.payment.notify", "redsys.payment.offer", "redsys.payment.start", "redsys.payment.status",
         "redsys.settings.get", "redsys.settings.set_key", "redsys.settings.update",
     ]  # fmt: skip
 

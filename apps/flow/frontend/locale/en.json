@@ -905,7 +905,10 @@
       "whatsapp_inbox__template__deleted": "a WhatsApp template is deleted",
       "whatsapp_inbox__template_sample__uploaded": "a file is uploaded for a WhatsApp template's header",
       "redsys__settings__updated": "the Redsys settings change",
-      "redsys__payment__started": "a customer goes to pay their check by card"
+      "redsys__payment__started": "a customer goes to pay their check by card",
+      "redsys__payment__paid": "a card payment from a table is charged",
+      "redsys__payment__declined": "a card payment from a table is not made",
+      "redsys__refund__requested": "a card payment from a table is to be given back"
     },
     "actions": {
       "combo__option__get": "Read a choice of a set menu",
@@ -1547,7 +1550,8 @@
       "redsys__settings__update": "Change the Redsys settings",
       "redsys__payment__offer": "Read whether a table's check can be paid by card",
       "redsys__payment__start": "Start paying a table's check by card",
-      "redsys__payment__status": "Read how a card payment from a table is going"
+      "redsys__payment__status": "Read how a card payment from a table is going",
+      "redsys__payment__notify": "Take the bank's notice of a card payment"
     },
     "facts": {
       "created": "created",

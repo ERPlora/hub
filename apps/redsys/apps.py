@@ -35,6 +35,8 @@ class RedsysConfig(LiveAppConfig):
     verticals = []
     # Out of the store until a customer can pay.
     listed = False
+    # Redsys's signed notice of how a payment went comes in by the hub's door for notices.
+    public_notifications = [NOTIFY]
     requires = ["sale"]
     # What people call the bank's online terminal names this app.
     assistant_synonyms = (("redsys", "tpv virtual", "tpvs virtuales", "virtual pos", "online terminal"),)

@@ -249,7 +249,7 @@ pintado se queda.
 Implicados: REDSYS-F03, REDSYS-F05, REDSYS-F06, REDSYS-F09, ONLINE_ORDER-F06
 
 ### REDSYS-F05 Cobrar la cuenta al confirmarse el pago
-Estado: no hecho — faltan la entrada del aviso de Redsys, la comprobación de su firma y el cobro con «Pago online»
+Estado: no hecho — falta su pantalla, Pagos online
 Vertical: restaurante
 Actor: sistema
 Pantalla: Pagos online
@@ -276,7 +276,7 @@ Implicados: REDSYS-F03, REDSYS-F06, REDSYS-F07, REDSYS-F09, SALE-F02, SALE-F22, 
 INVOICE-F06, TABLE-F18, CASH_REGISTER-F13, CASH_REGISTER-F17
 
 ### REDSYS-F06 Devolver solo un pago que ya no se puede cobrar
-Estado: no hecho — falta la devolución por Redsys de un pago que Ventas rechaza
+Estado: no hecho — faltan pedir a Redsys la devolución, que queda pendiente, y su pantalla, Pagos online
 Vertical: restaurante
 Actor: sistema
 Pantalla: Pagos online
