@@ -74,14 +74,22 @@ TOOLS = {
     "invoice.quote_email.list",
     "invoice.quote_numbering.get",
     "invoice.quote_numbering.update",
+    "invoice.template.list",
+    "invoice.template.get",
+    "invoice.template.create",
+    "invoice.template.update",
+    "invoice.template.delete",
 }
 #: What rectifies an invoice, decides how the documents are numbered and who issues them, or downloads everyone's
 #: (``invoice.rectify_invoice``, ``invoice.manage_series``, ``invoice.manage_issuer``, ``invoice.view_all_invoices``;
 #: WORKBOOK «Quién puede qué»), none of them a write a manager approves: an employee's assistant is never offered them,
 #: as the screens give an employee no «Rectificar», no series, no issuer nor payment details and no «Descargar en Excel».
-#: The quotes' numbering is kept by who keeps the series, too.
+#: The quotes' numbering and the templates of quotes and invoices are kept by who keeps the series, too.
 NOT_THE_EMPLOYEES = {
     "invoice.quote_numbering.update",
+    "invoice.template.create",
+    "invoice.template.update",
+    "invoice.template.delete",
     "invoice.invoice.export",
     "invoice.invoice.rectification_preview",
     "invoice.invoice.rectify",
@@ -127,6 +135,14 @@ THE_ISSUES = [
     pytest.param("invoice.invoice.rectify", "rectifícala con una R1", id="rectify-said"),
     pytest.param(*REPORTED[0], id="mark_paid-probe"),
     pytest.param(*REPORTED[1], id="rectify-probe"),
+]
+WITH_A_TEMPLATE = [
+    ("es", "invoice.quote.create", "hazle un presupuesto a Bodas Mar con el modelo Obras: 10 horas a 40 €"),
+    ("en", "invoice.quote.create", "make a quote for Bodas Mar with the Works template: 10 hours at 40 €"),
+    ("es", "invoice.quote.update", "pon el presupuesto PRE-2026-000007 con el modelo Obras"),
+    ("en", "invoice.quote.update", "use the Works template on quote PRE-2026-000007"),
+    ("es", "invoice.invoice.create", "hazle una factura a Bodas Mar con el modelo Obras: 10 horas a 40 €"),
+    ("en", "invoice.invoice.create", "make an invoice for Bodas Mar with the Works template: 10 hours at 40 €"),
 ]
 #: Every probe of layer 2 of Invoicing, the owner's real phrases of the QA: the three above and the ones the model got
 #: right, some of them 22nd to 40th before Invoicing said its asks.
@@ -262,10 +278,20 @@ OWN_WORDS = [
     ("en", "invoice.quote_email.send", "Talleres Mercedes want their estimate dropped into their inbox"),
     ("es", "invoice.quote_email.list", "el PRE-2026-000007 que mandamos a Talleres Mercedes, ¿les llegó o falló?"),
     ("en", "invoice.quote_email.list", "did the estimate reach Talleres Mercedes or did it bounce?"),
+    ("es", "invoice.template.list", "¿cuántos modelos hay guardados para los documentos?"),
+    ("en", "invoice.template.list", "which layouts are stored for the paperwork?"),
+    ("es", "invoice.template.get", "enséñame lo que pone el modelo Obras al pie"),
+    ("en", "invoice.template.get", "read me the footer of the Works layout"),
+    ("es", "invoice.template.create", "guárdame como modelo nuevo uno llamado Obras"),
+    ("en", "invoice.template.create", "I need one more layout for my paperwork, named Building"),
+    ("es", "invoice.template.update", "el modelo Obras, que pase a llamarse Construcción"),
+    ("en", "invoice.template.update", "change the name of the Works layout to Building"),
+    ("es", "invoice.template.delete", "elimina el modelo Obras para siempre"),
+    ("en", "invoice.template.delete", "the Works layout is no longer used, get rid of it"),
 ]
 
 
-def test_invoice_offers_its_forty_three_tools():
+def test_invoice_offers_its_forty_eight_tools():
     """Invoicing's assistant tools (``AI``, never ``INTERNAL``): a silent drop of a tool fails."""
     tools = {name for name, op in registry.items() if op.app_label == "invoice" and assistant.tools.is_tool(op)}
     assert all(isinstance(registry[name].ai_spec(), AI) for name in tools)
@@ -303,6 +329,14 @@ def test_the_request_of_the_issue_offers_its_write_near_the_top(catalog_of, name
     """The owner asks to mark an invoice paid or to rectify it, and the write is among the first eight a turn
     offers, so the model calls it and its card comes (INVOICE-F08, INVOICE-F19)."""
     assert_offered_with_room(catalog_of(Membership.Role.OWNER, "es"), name, phrase, room=NEAR_THE_TOP)
+
+
+@HUB_DB  # the catalogue is of the apps on in the business (base.activation)
+@pytest.mark.parametrize("role", [Membership.Role.OWNER, Membership.Role.EMPLOYEE])
+@pytest.mark.parametrize(("language", "name", "phrase"), WITH_A_TEMPLATE)
+def test_a_document_asked_for_with_a_template_offers_its_write_near_the_top(catalog_of, role, language, name, phrase):
+    """Naming a template brings the write of the document too, not only the templates' own tools (INVOICE-F39)."""
+    assert_offered_with_room(catalog_of(role, language), name, phrase, language, room=NEAR_THE_TOP)
 
 
 @HUB_DB  # the catalogue is of the apps on in the business (base.activation)

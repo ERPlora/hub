@@ -30,19 +30,24 @@ export async function flowShots(page: Page, flow: string, ready: (page: Page) =>
  *  copy of the same dialog. */
 export const openDialog = (page: Page, testid: string): Locator => page.locator(`ion-modal[data-testid=${testid}]:not(.overlay-hidden)`);
 
-/** «Convert into invoice» on the open quote's sheet: its window opens with the card's tax ID, `fill` does what the test
- *  needs in it, and once issued the invoice's page opens; its id, recorded for the cleanup, comes back. */
-export async function convertQuote(page: Page, taxId: string, fill: (window: Locator) => Promise<void> = async () => {}): Promise<string> {
+/** Picks `option` in the menu `menu` of the sheet that `opener` opens: a popover, or a sheet from the bottom on a phone. */
+export async function pickInMenu(page: Page, opener: Locator, menu: string, option: string): Promise<void> {
+  await opener.click();
+  const item = page.locator(`[data-testid=${menu}-${option}]`).last();
+  await expect(item).toBeVisible();
+  await item.click();
+  await expect(item).toBeHidden();
+}
+
+/** «Convert into invoice» on the open quote's sheet: the sheet of its invoice opens with the card's tax ID, `fill` does
+ *  what the test needs on it, and once issued the invoice's page opens; its id, recorded for the cleanup, comes back. */
+export async function convertQuote(page: Page, taxId: string, fill: (sheet: Locator) => Promise<void> = async () => {}): Promise<string> {
   await shown(page).locator('[data-testid=quote-sheet-convert]').click();
-  const convert = openDialog(page, 'quote-convert');
-  await expect(convert.locator('[data-testid=invoice-recipient-tax-id] input')).toHaveValue(taxId);
-  await fill(convert);
-  await convert.locator('[data-testid=quote-convert-submit]').click();
-  await expect(convert).toBeHidden();
-  await page.waitForURL(/\/invoice\/invoices\/[0-9a-f-]+$/);
-  const id = page.url().split('/').at(-1) ?? '';
-  issuedIds.add(id);
-  return id;
+  await page.waitForURL(/\/invoice\/quotes\/[0-9a-f-]{36}\/invoice$/);
+  const sheet = shown(page);
+  await expect(sheet.locator('[data-testid=invoice-recipient-tax-id] input')).toHaveValue(taxId);
+  await fill(sheet);
+  return issueSheet(page);
 }
 
 /** The sheet of a new manual invoice, opened from the «+» of Invoices on a desktop-sized window (INVOICE-F03, F38). */
@@ -189,6 +194,28 @@ export async function issueByHand(context: BrowserContext, data: Record<string, 
   expect(issued.status, JSON.stringify(issued.data)).toBe(201);
   issuedIds.add(issued.data.id);
   return issued.data;
+}
+
+/** A plain picture of `size`, a PNG. */
+export async function testImage(page: Page, size: { width: number; height: number }): Promise<Buffer> {
+  const data = await page.evaluate(({ width, height }) => {
+    const canvas = Object.assign(document.createElement('canvas'), { width, height });
+    const paint = canvas.getContext('2d')!;
+    paint.fillStyle = '#aa3300';
+    paint.fillRect(0, 0, width, height);
+    paint.fillStyle = '#ffffff';
+    paint.fillRect(width * 0.1, height * 0.1, width * 0.8, height * 0.8);
+    return canvas.toDataURL('image/png').split(',')[1];
+  }, size);
+  return Buffer.from(data, 'base64');
+}
+
+/** A plain picture of `size` as the logo of the template `id` (INVOICE-F39), as its window uploads it. */
+export async function uploadTemplateLogo(page: Page, id: string, size: { width: number; height: number }): Promise<void> {
+  const saved = await api(page.context(), A, 'POST', '/invoice/templates/logo', {
+    template_id: id, filename: 'logo.png', content_type: 'image/png', data_base64: (await testImage(page, size)).toString('base64'),
+  });
+  expect(saved.status, JSON.stringify(saved.data)).toBe(200);
 }
 
 /** The A4 of the issued invoice on screen (or of the quote, `quote-sheet-document`), the page the server sent into its

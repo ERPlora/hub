@@ -1,0 +1,63 @@
+// The chat app's `routes.ts`: routes → pages and nothing else (main.ts reads the default export). Its settings, behind a
+// session, and the chat page base's public door serves without one (`/p/<slug>/chat`).
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import type { RouteComponent, RouteRecordRaw } from 'vue-router';
+import { describe, expect, it, vi } from 'vitest';
+
+import routes from './routes';
+
+// Stubbed: this file checks which page each route loads and that it loads it on demand; each page has its own tests.
+vi.mock('./pages/SettingsPage.vue', () => ({ default: { name: 'SettingsPage' } }));
+vi.mock('./pages/PublicChatPage.vue', () => ({ default: { name: 'PublicChatPage' } }));
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const SOURCE = readFileSync(join(HERE, 'routes.ts'), 'utf8');
+const APPS_PY = readFileSync(join(HERE, '..', 'apps.py'), 'utf8');
+
+function route(path: string): RouteRecordRaw {
+  const found = routes.find((r) => r.path === path);
+  if (!found) throw new Error(`no route ${path}`);
+  return found;
+}
+
+async function load(r: RouteRecordRaw): Promise<RouteComponent> {
+  const loader = r.component as () => Promise<{ default: RouteComponent }>;
+  return (await loader()).default;
+}
+
+describe('chat routes.ts', () => {
+  it('maps the settings behind a session and the public page without one', () => {
+    expect(routes.map((r) => [r.path, r.meta?.auth])).toEqual([
+      ['/chat/settings', true],
+      ['/p/:slug/chat', false],
+    ]);
+  });
+
+  it('paints the public page without the shell’s menus: a customer is no member of the team', () => {
+    expect(route('/p/:slug/chat').meta?.chrome).toBe(false);
+  });
+
+  it('serves the public page on the path base names for it (apps.py `public_pages`)', () => {
+    const [, page] = /public_pages = \{"([^"]+)"/.exec(APPS_PY) ?? [];
+    expect(route('/p/:slug/chat').path).toBe(`/p/:slug/${page}`);
+  });
+
+  it('every menu entry of apps.py has its page', () => {
+    const menu = [...APPS_PY.matchAll(/"(\/chat\/[^"]+)"/g)].map((m) => m[1]);
+    expect([...new Set(menu)]).toEqual(['/chat/settings']);
+    for (const path of menu) expect(routes.some((r) => r.path === path), path).toBe(true);
+  });
+
+  it('loads each page on demand (one chunk per page), not at boot', async () => {
+    for (const r of routes) expect(typeof r.component).toBe('function');
+    expect(await load(route('/chat/settings'))).toEqual({ name: 'SettingsPage' });
+    expect(await load(route('/p/:slug/chat'))).toEqual({ name: 'PublicChatPage' });
+  });
+
+  it('imports types only at the top, so main.ts can glob it before the shell boots', () => {
+    const imports = [...SOURCE.matchAll(/^import .*$/gm)].map((m) => m[0]);
+    expect(imports.every((line) => line.startsWith('import type'))).toBe(true);
+  });
+});

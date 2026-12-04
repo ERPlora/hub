@@ -2,6 +2,7 @@
 import type { Page } from '../../../../frontend/sdk-types';
 import type { DocumentBlockIn, DocumentBlockOut, DocumentLinkOut, LineKind, PageIn, SortDir } from './fields';
 import type { ManualLineIn, ManualTermsIn } from './invoices';
+import type { TemplateLinkOut } from './templates';
 
 export type QuoteStatus = 'draft' | 'pending' | 'accepted' | 'rejected' | 'invoiced';
 /** What a quote shows: its status, or `expired` when it is pending past its validity. */
@@ -23,6 +24,8 @@ export interface QuoteCreateIn {
   notes?: string;
   /** «Attention of»: the person it is addressed to; empty, none. */
   customer_contact?: string;
+  /** The template whose logo and colour it shows; left out, a new one takes the one for new documents and a change keeps it. */
+  template_id?: string;
   blocks?: DocumentBlockIn[];
   lines: ManualLineIn[];
 }
@@ -84,6 +87,8 @@ export interface QuoteOut extends QuoteRowOut {
   created_by: string;
   /** The invoice it became once invoiced. */
   invoice: DocumentLinkOut | null;
+  /** None: it shows the look of the one for new documents. */
+  template: TemplateLinkOut | null;
 }
 
 /** An accepted quote and what its invoice needs that the quote does not say. */

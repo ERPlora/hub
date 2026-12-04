@@ -1107,8 +1107,12 @@ msgstr "Emitir facturas y enviarlas por correo, facturar una venta, sustituir un
 msgid "Issue corrective invoices"
 msgstr "Rectificar facturas"
 
-msgid "Create and change invoice series and the quote numbering"
-msgstr "Crear y cambiar series de factura y la numeración de los presupuestos"
+msgid ""
+"Create and change invoice series, the quote numbering and the templates of "
+"quotes and invoices"
+msgstr ""
+"Crear y cambiar series de factura, la numeración de los presupuestos y los "
+"modelos de los presupuestos y las facturas"
 
 msgid "Set up the issuer"
 msgstr "Configurar el emisor"
@@ -1283,6 +1287,23 @@ msgstr "No hemos podido confirmar que el correo se haya enviado. Pregunta al cli
 #: queries/emails.py
 msgid "The owner's account has no email to receive the customer's replies. Add one on erplora.com to send invoices."
 msgstr "La cuenta del propietario no tiene un correo que reciba las respuestas del cliente. Añádelo en erplora.com para enviar facturas."
+
+#: queries/emails.py
+msgid "The address it was to be sent from no longer accepts its password. Correct it in the email inbox's Settings and send it again."
+msgstr "La dirección desde la que se iba a enviar ha dejado de aceptar su contraseña. Corrígela en los Ajustes de la Bandeja de correo y vuelve a enviarlo."
+
+#: services/emails.py
+msgid "You cannot send from that address."
+msgstr "No puedes enviar desde esa dirección."
+
+#: schemas/emails.py
+msgid "Send from"
+msgstr "Enviar desde"
+
+#: models_email.py
+msgctxt "invoice email"
+msgid "sent from"
+msgstr "enviado desde"
 
 #: services/emails.py
 msgid "Enter the email to send it to."
@@ -1536,3 +1557,43 @@ msgstr "A la atención de"
 #: templates/invoice/invoice.html
 msgid "Subtotal"
 msgstr "Subtotal"
+
+#: models_template.py
+msgid "used for new documents"
+msgstr "se usa en los documentos nuevos"
+
+#: models_template.py
+msgid "logo"
+msgstr "logo"
+
+#: models_template.py
+msgid "colour"
+msgstr "color"
+
+#: models_template.py
+msgid "document template"
+msgstr "modelo de documento"
+
+#: models_template.py
+msgid "document templates"
+msgstr "modelos de documento"
+
+#: schemas/document_templates.py
+msgid "That colour is not valid."
+msgstr "Ese color no es válido."
+
+#: schemas/document_templates.py
+msgid "Template colour"
+msgstr "Color del modelo"
+
+#: schemas/document_templates.py
+msgid "Document template"
+msgstr "Modelo"
+
+#: queries/document_templates.py
+msgid "This template does not exist."
+msgstr "Ese modelo no existe."
+
+#: services/document_templates.py
+msgid "There is already a template with that name."
+msgstr "Ya hay un modelo con ese nombre."

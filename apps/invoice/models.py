@@ -1,4 +1,4 @@
-"""Models of the invoice app.
+"""Models of the invoice app; the templates new quotes and invoices start from are in ``models_template.py``.
 
 - ``InvoiceSeries`` numbers the documents of one code (``TICKET``, ``FACT``, ``RECT``…) in one year: its
   counter is raised with ``UPDATE … RETURNING`` in the transaction of the document (never a sequence),
@@ -7,13 +7,12 @@
   (``invoice.issuer.sync``, WORKBOOK «Para quien lo mantiene»).
 - ``Invoice`` is a fiscal document, never edited nor deleted: F1 (full), F2 (simplified, the ticket), F3 (full that
   substitutes a ticket) and R1–R5 (rectifying, by differences, with negative amounts). It copies its issuer, its
-  recipient and its sale's number, seller and staff record; only ``status`` and ``paid_at`` ever change.
+  recipient and its sale's number, seller and staff record; only ``status``, ``paid_at`` and ``template`` change.
 - ``InvoiceLine`` is a row of a document: an item, its money squared (base + tax = total), or a section or a note.
 - ``InvoiceEmail`` (``models_email.py``) is one email of a document, kept beside it.
 - ``QuoteSeries``, ``Quote`` and ``QuoteLine`` (``models_quote.py``): the quotes, which are not fiscal documents.
 
-Money is in whole cents with a sign (a rectifying document is negative); quantities have three
-decimals, as the sale's.
+Money is in whole cents with a sign (a rectifying document is negative); quantities have three decimals, as the sale's.
 """
 
 from django.core.serializers.json import DjangoJSONEncoder
@@ -30,6 +29,7 @@ from apps.invoice.models_email import InvoiceEmail as InvoiceEmail
 from apps.invoice.models_quote import Quote as Quote
 from apps.invoice.models_quote import QuoteLine as QuoteLine
 from apps.invoice.models_quote import QuoteSeries as QuoteSeries
+from apps.invoice.models_template import DocumentTemplate as DocumentTemplate, Templated
 from apps.invoice.payment_details import IBAN_MAX, METHOD_MAX
 
 QUANTITY = {"max_digits": 15, "decimal_places": 3}
@@ -226,7 +226,7 @@ class Issuer(UUIDModel):
         return f"{line} ({province})" if province else line
 
 
-class Invoice(UUIDModel):
+class Invoice(Templated, UUIDModel):
     class Status(models.TextChoices):
         # With their own context: Sales and Customers translate the same words for other things («Emitido»,
         # «Cobrada»), and the app listed first in INSTALLED_APPS would win.

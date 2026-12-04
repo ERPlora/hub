@@ -138,8 +138,8 @@ def test_the_phone_reads_its_pickup_orders_and_no_table_s(open_all_day, dishes, 
     sent = pickup(dish(dishes["cola"]))
     at_table = send(table_code, dish(dishes["cola"]))
     read = run("online_order.public.orders", {"ids": [str(sent.id), str(at_table.id)]}, visitor()).orders
-    assert [(order.id, order.status, order.pickup_at) for order in read] == [
-        (sent.id, "pending", open_all_day.replace(hour=13, minute=30))
+    assert [(order.id, order.status, order.channel, order.time) for order in read] == [
+        (sent.id, "pending", "takeaway", "13:30")
     ]
     by_table = run("online_order.public.orders", {"code": table_code, "ids": [str(sent.id)]}, visitor()).orders
     assert by_table == []

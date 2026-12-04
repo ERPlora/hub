@@ -28,6 +28,8 @@ from . import (
     fiscal_archive as fiscal_archive,
     quotes as quotes,
     quote_documents as quote_documents,
+    document_templates as document_templates,
+    document_look as document_look,
     quote_numbering as quote_numbering,
     overdue as overdue,
     ownership as ownership,

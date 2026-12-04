@@ -8,12 +8,13 @@ import SendEmailModal from './SendEmailModal.vue';
 
 const INVOICE = { id: 'i1', number: 'FACT-2026-000001' };
 const QUOTE = { id: 'q1', number: 'PRE-2026-000001' };
+const prop = (el: Element | null | undefined, name: string): unknown => (el as unknown as Record<string, unknown> | null)?.[name];
 const QUEUED = { id: 'e1', to: 'ana@example.com', status: 'queued', requested_at: '2026-11-24T11:00:00Z', sent_at: null, reason: '' };
 
-async function setup(options: { proposed?: string; locale?: 'en' | 'es'; quote?: boolean } = {}) {
+async function setup(options: { proposed?: string; locale?: 'en' | 'es'; quote?: boolean; senders?: string[] } = {}) {
   const document = options.quote ? { document: QUOTE, kind: 'quote' } : { document: INVOICE };
   const m = await mountInvoice(SendEmailModal, {
-    props: { open: true, ...document, proposed: options.proposed ?? 'ana@example.com' },
+    props: { open: true, ...document, proposed: options.proposed ?? 'ana@example.com', senders: options.senders ?? [] },
     locale: options.locale ?? 'en',
   });
   const address = () => m.inDoc('invoice-email-to') as HTMLElement & { value?: string; errorText?: string; label?: string; helperText?: string };
@@ -153,5 +154,61 @@ describe('SendEmailModal of a quote', () => {
   it('speaks Spanish', async () => {
     const s = await setup({ quote: true, locale: 'es' });
     expect(s.address().helperText).toBe('El presupuesto PRE-2026-000001 va adjunto en PDF. Las respuestas llegan al correo del propietario del negocio.');
+  });
+});
+
+describe('SendEmailModal from an address of the business’s own', () => {
+  const from = (s: Awaited<ReturnType<typeof setup>>) => s.inDoc('invoice-email-from');
+  const options = (s: Awaited<ReturnType<typeof setup>>) => [...(from(s)?.querySelectorAll('ion-select-option') ?? [])];
+
+  it('without any to offer, it sends as ERPlora and asks nothing', async () => {
+    const s = await setup();
+    expect(from(s)).toBeNull();
+  });
+
+  it('offers the addresses it may leave from, ERPlora’s first as until now', async () => {
+    const s = await setup({ senders: ['citas@salon.example', 'info@salon.example'] });
+    expect([prop(from(s), 'label'), prop(from(s), 'value'), prop(from(s), 'fill'), from(s)?.getAttribute('mode')]).toEqual(['Send from', '', 'outline', 'md']);
+    expect(options(s).map((option) => [prop(option, 'value'), option.textContent?.trim()])).toEqual([
+      ['', 'ERPlora, on the business’s behalf'],
+      ['citas@salon.example', 'citas@salon.example'],
+      ['info@salon.example', 'info@salon.example'],
+    ]);
+  });
+
+  it('sends it from the address chosen and says where the replies arrive', async () => {
+    const s = await setup({ senders: ['citas@salon.example'] });
+    await ionValue(from(s), 'citas@salon.example');
+    expect(s.address().helperText).toBe('Invoice FACT-2026-000001 goes attached as a PDF. Replies reach citas@salon.example.');
+    s.answer(200, QUEUED);
+    await click(s.submit());
+    const [request] = s.sent();
+    expect(request.body).toEqual({ invoice_id: 'i1', to: 'ana@example.com', send_from: 'citas@salon.example', attempt_key: expect.stringMatching(/^invoice-email-/) });
+  });
+
+  it('an address it may no longer leave from is said under its field', async () => {
+    const s = await setup({ senders: ['citas@salon.example'] });
+    await ionValue(from(s), 'citas@salon.example');
+    s.answer(422, { error: { code: 'invalid_payload', message: 'Check the highlighted details.', fields: { send_from: 'You cannot send from that address.' } } });
+    await click(s.submit());
+    expect(prop(from(s), 'errorText')).toBe('You cannot send from that address.');
+    expect(from(s)?.classList.contains('ion-invalid')).toBe(true);
+  });
+
+  it('opened again it leaves as ERPlora again', async () => {
+    const s = await setup({ senders: ['citas@salon.example'] });
+    await ionValue(from(s), 'citas@salon.example');
+    await s.wrapper.setProps({ open: false });
+    await s.wrapper.setProps({ open: true });
+    await settle();
+    expect(prop(from(s), 'value')).toBe('');
+  });
+
+  it('speaks Spanish', async () => {
+    const s = await setup({ quote: true, locale: 'es', senders: ['citas@salon.example'] });
+    expect(prop(from(s), 'label')).toBe('Enviar desde');
+    expect(options(s)[0]?.textContent?.trim()).toBe('ERPlora, en nombre del negocio');
+    await ionValue(from(s), 'citas@salon.example');
+    expect(s.address().helperText).toBe('El presupuesto PRE-2026-000001 va adjunto en PDF. Las respuestas llegan a citas@salon.example.');
   });
 });

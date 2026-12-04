@@ -6,18 +6,17 @@
 // takes it from somebody else; the status buttons Open / Pending / Closed; the live thread with its notes
 // («View earlier» follows 50 more); the composer; and «Erase this number's data» for owner and admin,
 // asked first naming the number. Opening it leaves it read, and so does a message arriving while open.
-import { Combo, type ComboOption, InlineFeedback, StatusPill, useConfirm } from '@erplora/ui/components';
+import { type ComboOption, InboxAssignee, type InboxPerson, InboxStatusChoice, InlineFeedback, StatusPill, useConfirm } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
-import { IonButton, IonSegment, IonSegmentButton } from '@ionic/vue';
+import { IonButton } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 
 import CustomerSearch, { type CustomerSnapshot } from '../../../customer/frontend/components/CustomerSearch.vue';
 import { useLiveList } from '../composables/useLiveList';
-import { useT } from '../composables/useT';
+import { useT } from '../../../../base/frontend/lib/translate';
 import type { ChannelOut } from '../operations/channel';
-import type { ConversationStatus } from '../operations/conversations';
 import type { NoteOut } from '../operations/notes';
 import MessageComposer from './MessageComposer.vue';
 import ThreadView from './ThreadView.vue';
@@ -95,10 +94,8 @@ watch(
 );
 
 const me = computed(() => session.user.value?.id ?? '');
-const assignedToMe = computed(() => conversation.value?.assigned_to_id != null && String(conversation.value.assigned_to_id) === me.value);
-const canUnassign = computed(() => !!conversation.value?.assigned_to_id && (canAssign.value || assignedToMe.value));
-const assignee = computed<ComboOption | null>(() =>
-  conversation.value?.assigned_to_id != null ? { id: String(conversation.value.assigned_to_id), label: conversation.value.assigned_to_name } : null,
+const assignee = computed<InboxPerson | null>(() =>
+  conversation.value?.assigned_to_id != null ? { id: String(conversation.value.assigned_to_id), name: conversation.value.assigned_to_name } : null,
 );
 
 async function searchTeam(query: string): Promise<ComboOption[]> {
@@ -106,17 +103,6 @@ async function searchTeam(query: string): Promise<ComboOption[]> {
   return page.rows.map((person) => ({ id: String(person.id), label: person.name }));
 }
 
-function pickAssignee(option: ComboOption | null): void {
-  void act(() =>
-    option ? assign.run({ id: props.conversationId, assignee_id: option.id }) : assign.run({ id: props.conversationId, unassign: true }),
-  );
-}
-
-function chooseStatus(value: unknown): void {
-  const status = String(value ?? '') as ConversationStatus;
-  if (!['open', 'pending', 'closed'].includes(status) || status === conversation.value?.status) return;
-  void act(() => setStatus.run({ id: props.conversationId, status }));
-}
 
 function linkCard(card: CustomerSnapshot | null): void {
   if (card) void act(() => link.run({ id: props.conversationId, customer_id: card.customer_id }));
@@ -230,65 +216,22 @@ async function removeNote(note: NoteOut): Promise<void> {
         </template>
       </div>
 
-      <div class="wa-detail__row">
-        <span class="wa-detail__label">{{ $t('whatsapp_inbox.conversation.assignedTo') }}</span>
-        <Combo
-          v-if="canAssign"
-          class="wa-detail__assignee"
-          testid="whatsapp-inbox-detail-assignee"
-          :model-value="assignee"
-          :search="searchTeam"
-          :label="t('whatsapp_inbox.conversation.assignedTo')"
-          :placeholder="t('whatsapp_inbox.conversation.assignPlaceholder')"
-          :empty-label="t('whatsapp_inbox.conversation.noPeople')"
-          :clearable="false"
-          @update:model-value="pickAssignee"
-        />
-        <strong
-          v-else
-          data-testid="whatsapp-inbox-detail-assigned"
-        >{{ conversation.assigned_to_name || $t('whatsapp_inbox.conversation.nobody') }}</strong>
-        <ion-button
-          v-if="!assignedToMe"
-          size="small"
-          fill="outline"
-          data-testid="whatsapp-inbox-detail-assign-me"
-          :disabled="assign.pending.value"
-          @click="act(() => assign.run({ id: conversationId, assignee: 'me', only_if_unassigned: true }))"
-        >
-          {{ $t('whatsapp_inbox.conversation.assignToMe') }}
-        </ion-button>
-        <ion-button
-          v-if="canUnassign"
-          size="small"
-          fill="clear"
-          data-testid="whatsapp-inbox-detail-unassign"
-          :disabled="assign.pending.value"
-          @click="act(() => assign.run({ id: conversationId, unassign: true }))"
-        >
-          {{ $t('whatsapp_inbox.conversation.unassign') }}
-        </ion-button>
-      </div>
-
-      <div class="wa-detail__row">
-        <span class="wa-detail__label">{{ $t('whatsapp_inbox.conversation.statusLabel') }}</span>
-        <ion-segment
-          class="wa-detail__status"
-          mode="md"
-          :value="conversation.status"
-          data-testid="whatsapp-inbox-detail-status-choice"
-          @ion-change="chooseStatus($event.detail.value)"
-        >
-          <ion-segment-button
-            v-for="status in (['open', 'pending', 'closed'] as const)"
-            :key="status"
-            :value="status"
-            :data-testid="`whatsapp-inbox-detail-status-${status}`"
-          >
-            {{ $t(`whatsapp_inbox.status.${status}`) }}
-          </ion-segment-button>
-        </ion-segment>
-      </div>
+      <InboxAssignee
+        testid="whatsapp-inbox-detail"
+        :assignee="assignee"
+        :me="me"
+        :can-assign="canAssign"
+        :search="searchTeam"
+        :pending="assign.pending.value"
+        @assign="(personId) => act(() => assign.run({ id: conversationId, assignee_id: personId }))"
+        @assign-to-me="act(() => assign.run({ id: conversationId, assignee: 'me', only_if_unassigned: true }))"
+        @unassign="act(() => assign.run({ id: conversationId, unassign: true }))"
+      />
+      <InboxStatusChoice
+        testid="whatsapp-inbox-detail-status"
+        :status="conversation.status"
+        @change="(status) => act(() => setStatus.run({ id: conversationId, status }))"
+      />
 
       <InlineFeedback
         v-if="actionError"
@@ -374,13 +317,6 @@ async function removeNote(note: NoteOut): Promise<void> {
   font-size: 0.85rem;
   font-weight: 600;
   min-width: 7rem;
-}
-.wa-detail__assignee {
-  min-width: 14rem;
-  flex: 0 1 18rem;
-}
-.wa-detail__status {
-  max-width: 24rem;
 }
 .wa-detail__link {
   color: var(--ion-color-primary);

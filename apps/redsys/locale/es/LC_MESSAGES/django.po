@@ -1,0 +1,321 @@
+# Spanish translation of the Redsys app of hub-next (English is the source).
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: hub-next redsys\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-04 17:36+0100\n"
+"PO-Revision-Date: 2026-12-04 01:52+0100\n"
+"Last-Translator: ERPlora\n"
+"Language-Team: Spanish\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;\n"
+
+#: apps.py:24
+msgid "Redsys"
+msgstr "Redsys"
+
+#: apps.py:28
+msgid "Let customers pay their table's check by card from their phone, with your bank's online terminal."
+msgstr "Deja que tus clientes paguen con tarjeta la cuenta de su mesa desde el móvil, con el TPV virtual de tu banco."
+
+#: apps.py:30
+msgid "Redsys lets the customer sitting at a table pay their check by card from their phone: they scan their table's QR, see what they have had, pay on their bank's secure page and stop by the till to pick up their receipt. At the POS the check is paid and the table free. It is for the business that already has its bank's online card terminal: the money goes straight to its account and ERPlora charges nothing per payment."
+msgstr "Redsys deja que el cliente sentado a la mesa pague su cuenta con la tarjeta desde su móvil: escanea el QR de su mesa, ve lo que ha consumido, paga en la página segura de su banco y pasa por caja a recoger su tique. En el TPV la cuenta queda cobrada y la mesa libre. Es para el negocio que ya tiene un TPV virtual de su banco: el dinero va directo a su cuenta y ERPlora no cobra nada por cada pago."
+
+#: apps.py:45
+msgid "See the online payments and print their receipt"
+msgstr "Ver los pagos online e imprimir su tique"
+
+#: apps.py:46
+msgid "Decide the online payments and their refunds"
+msgstr "Decidir los pagos online y sus devoluciones"
+
+#: apps.py:47
+msgid "Change the Redsys settings"
+msgstr "Cambiar los ajustes de Redsys"
+
+#: apps.py:49
+msgid "Start a payment from a table's page"
+msgstr "Empezar un pago desde la página de una mesa"
+
+#: apps.py:50
+msgid "Receive Redsys's payment notices"
+msgstr "Recibir los avisos de pago de Redsys"
+
+#: apps.py:52
+msgid "Settings"
+msgstr "Ajustes"
+
+#: models.py:24
+msgctxt "redsys environment"
+msgid "Test"
+msgstr "Pruebas"
+
+#: models.py:25
+msgctxt "redsys environment"
+msgid "Live"
+msgstr "Real"
+
+#: models.py:29
+msgctxt "redsys"
+msgid "environment"
+msgstr "entorno"
+
+#: models.py:33
+msgid "merchant code"
+msgstr "código de comercio"
+
+#: models.py:37
+msgctxt "redsys"
+msgid "terminal"
+msgstr "terminal"
+
+#: models.py:54
+msgid "sealed key"
+msgstr "clave cifrada"
+
+#: models.py:56
+msgid "pay the check from the table"
+msgstr "pagar la cuenta desde la mesa"
+
+#: models.py:57
+msgid "updated at"
+msgstr "actualizado el"
+
+#: models.py:58
+msgid "updated by"
+msgstr "actualizado por"
+
+#: models.py:61 models.py:62
+msgid "Redsys settings"
+msgstr "ajustes de Redsys"
+
+#: models.py:72
+msgctxt "redsys payment"
+msgid "Unconfirmed"
+msgstr "Sin confirmar"
+
+#: models.py:73
+msgctxt "redsys payment"
+msgid "Paid"
+msgstr "Pagado"
+
+#: models.py:74
+msgctxt "redsys payment"
+msgid "Not paid"
+msgstr "No pagado"
+
+#: models.py:75
+msgctxt "redsys payment"
+msgid "Refund pending"
+msgstr "Devolución pendiente"
+
+#: models.py:76
+msgctxt "redsys payment"
+msgid "Returned"
+msgstr "Devuelto"
+
+#: models.py:77
+msgctxt "redsys payment"
+msgid "Partly returned"
+msgstr "Devuelto en parte"
+
+#: models.py:78
+msgctxt "redsys payment"
+msgid "Test payment"
+msgstr "Pago de prueba"
+
+#: models.py:80
+msgctxt "redsys"
+msgid "check"
+msgstr "cuenta"
+
+#: models.py:81
+msgctxt "redsys"
+msgid "title of the check"
+msgstr "título de la cuenta"
+
+#: models.py:83
+msgctxt "redsys"
+msgid "lines"
+msgstr "líneas"
+
+#: models.py:84 models.py:128
+msgid "amount"
+msgstr "importe"
+
+#: models.py:85
+msgid "order number"
+msgstr "número de pedido"
+
+#: models.py:90 models.py:132
+msgid "status"
+msgstr "estado"
+
+#: models.py:91 models.py:134
+msgid "response code"
+msgstr "código de respuesta"
+
+#: models.py:92
+msgid "authorisation code"
+msgstr "código de autorización"
+
+#: models.py:94
+msgctxt "redsys"
+msgid "answered at"
+msgstr "respondido el"
+
+#: models.py:95
+msgctxt "redsys"
+msgid "sale"
+msgstr "venta"
+
+#: models.py:96
+msgid "receipt to print"
+msgstr "tique por imprimir"
+
+#: models.py:97
+msgid "decided by"
+msgstr "decidido por"
+
+#: models.py:98
+msgid "decided at"
+msgstr "decidido el"
+
+#: models.py:99
+msgctxt "redsys"
+msgid "started at"
+msgstr "empezado el"
+
+#: models.py:102 models.py:126
+msgid "online payment"
+msgstr "pago online"
+
+#: models.py:103
+msgid "online payments"
+msgstr "pagos online"
+
+#: models.py:115
+msgctxt "redsys refund"
+msgid "Sales did not charge it"
+msgstr "Ventas no lo cobró"
+
+#: models.py:116
+msgctxt "redsys refund"
+msgid "Sale refunded"
+msgstr "Venta devuelta"
+
+#: models.py:117
+msgctxt "redsys refund"
+msgid "Sale voided"
+msgstr "Venta anulada"
+
+#: models.py:120
+msgctxt "redsys refund"
+msgid "Pending"
+msgstr "Pendiente"
+
+#: models.py:121
+msgctxt "redsys refund"
+msgid "Asking Redsys for it"
+msgstr "Pidiéndola a Redsys"
+
+#: models.py:122
+msgctxt "redsys refund"
+msgid "Done"
+msgstr "Hecha"
+
+#: models.py:123
+msgctxt "redsys refund"
+msgid "Not done"
+msgstr "No hecha"
+
+#: models.py:129
+msgid "reason"
+msgstr "motivo"
+
+#: models.py:131
+msgid "refund of the sale"
+msgstr "devolución de la venta"
+
+#: models.py:135
+msgctxt "redsys"
+msgid "asked for at"
+msgstr "pedida el"
+
+#: models.py:136
+msgctxt "redsys"
+msgid "sent at"
+msgstr "enviada el"
+
+#: models.py:137
+msgid "resolved by"
+msgstr "resuelta por"
+
+#: models.py:138
+msgid "resolved at"
+msgstr "resuelta el"
+
+#: models.py:141
+msgid "online payment refund"
+msgstr "devolución de un pago online"
+
+#: models.py:142
+msgid "online payment refunds"
+msgstr "devoluciones de pagos online"
+
+#: models.py:152
+msgid "last number"
+msgstr "último número"
+
+#: models.py:155
+msgid "order counter"
+msgstr "contador de pedidos"
+
+#: models.py:156
+msgid "order counters"
+msgstr "contadores de pedidos"
+
+#: queries/payments.py:22
+msgid "That payment does not exist."
+msgstr "Ese pago no existe."
+
+#: schemas/settings.py:14
+msgid "Enter the secret key."
+msgstr "Escribe la clave secreta."
+
+#: schemas/settings.py:50
+msgid "Secret key"
+msgstr "Clave secreta"
+
+#: services/notices.py:24
+msgid "This notice is not about a payment of this business."
+msgstr "Este aviso no es de un pago de este negocio."
+
+#: services/payments.py:27
+msgid "This check is paid with the staff."
+msgstr "Esta cuenta se paga con el personal."
+
+#: services/payments.py:28
+msgid "This check is already paid."
+msgstr "Esta cuenta ya está pagada."
+
+#: services/payments.py:29
+msgid "The check has changed. Review it and pay again."
+msgstr "La cuenta ha cambiado. Revísala y vuelve a pagar."
+
+#: services/settings.py:18
+msgid "The live environment can only be chosen in the production Hub."
+msgstr "El entorno real solo se puede elegir en el Hub de producción."
+
+#: services/settings.py:19
+msgid "Enter your terminal's details first."
+msgstr "Pon primero los datos de tu TPV virtual."
+
+#: signing_key.py:11
+msgid "The secret key cannot be saved right now."
+msgstr "No se puede guardar la clave secreta en este momento."

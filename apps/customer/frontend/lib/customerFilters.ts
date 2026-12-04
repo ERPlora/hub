@@ -10,7 +10,7 @@ import type { CustomerSource, CustomerStage } from '../operations/fields';
 import { filterCents, type Money } from './money';
 
 /** Every source a card can have (an imported card says so): the «Source» filter's choices. */
-export const SOURCES: readonly CustomerSource[] = ['walk_in', 'phone', 'whatsapp', 'website', 'social', 'referral', 'import', 'other'];
+export const SOURCES: readonly CustomerSource[] = ['walk_in', 'phone', 'whatsapp', 'email', 'website', 'social', 'referral', 'import', 'other'];
 
 /** The two ends of «Spent», in the business's money as typed. */
 export const SPENT_ENDS = ['spent_from', 'spent_to'] as const;

@@ -69,7 +69,8 @@
       "closed": "Ahora no se aceptan pedidos",
       "closedMessage": "Pregunta al personal.",
       "pickupOff": "Este negocio no acepta encargos para recoger ahora",
-      "pickupOffMessage": "Vuelve a intentarlo más tarde o llama al local."
+      "pickupOffMessage": "Vuelve a intentarlo más tarde o llama al local.",
+      "deliveryOff": "Este negocio no acepta encargos a domicilio ahora"
     },
     "order": {
       "less": "Uno menos de {name}",
@@ -94,6 +95,7 @@
       "accepted": "Aceptado",
       "acceptedMessage": "Ya está en la cuenta de la mesa y va a cocina.",
       "acceptedPickupMessage": "Ya va a cocina. Se paga al recogerlo.",
+      "acceptedDeliveryMessage": "Ya va a cocina. Se paga al recibirlo.",
       "rejected": "Rechazado",
       "rejectedMessage": "El local no lo ha aceptado. Pide ayuda al personal."
     },
@@ -114,7 +116,7 @@
         "many": "pedidos"
       },
       "empty": "No hay pedidos por aceptar",
-      "emptyMessage": "Los pedidos de las mesas sin cuenta abierta aparecerán aquí.",
+      "emptyMessage": "Los pedidos de las mesas sin cuenta abierta y los encargos aparecerán aquí.",
       "loadError": "No se han podido cargar los pedidos.",
       "retry": "Reintentar",
       "reconnecting": "Reconectando…",
@@ -181,14 +183,24 @@
       "phone": "Teléfono",
       "time": "Hora de recogida"
     },
+    "delivery": {
+      "title": "A domicilio",
+      "address": "Dirección",
+      "addressHelp": "Calle, número, piso y puerta",
+      "postalCode": "Código postal",
+      "time": "Hora de entrega",
+      "fee": "Envío · {amount}",
+      "free": "Envío · Gratis",
+      "minimum": "El pedido mínimo a domicilio en tu zona es de {amount}: añade algo más."
+    },
+    "ahead": {
+      "way": "¿Cómo lo quieres?",
+      "both": "Para recoger o a domicilio"
+    },
     "share": {
       "title": "Dirección para encargar",
       "hint": "Ponla en tu web, en las redes o en el escaparate: no cambia nunca.",
-      "alt": "Código QR de la dirección para encargar",
-      "print": "Imprimir QR",
-      "download": "Descargar QR",
-      "drawFailed": "No se ha podido dibujar el QR.",
-      "printFailed": "No se ha podido imprimir el QR."
+      "alt": "Código QR de la dirección para encargar"
     },
     "zones": {
       "title": "Zonas de reparto",

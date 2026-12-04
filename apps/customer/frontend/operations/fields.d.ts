@@ -14,7 +14,7 @@ export type CustomerStage =
   | 'churned'
   | 'vip';
 
-export type CustomerSource = 'walk_in' | 'website' | 'phone' | 'referral' | 'social' | 'whatsapp' | 'import' | 'other';
+export type CustomerSource = 'walk_in' | 'website' | 'phone' | 'referral' | 'social' | 'whatsapp' | 'email' | 'import' | 'other';
 
 export type PreferredChannel = 'none' | 'email' | 'sms' | 'whatsapp' | 'phone';
 

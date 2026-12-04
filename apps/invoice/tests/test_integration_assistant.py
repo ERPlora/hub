@@ -479,7 +479,7 @@ def test_the_model_and_the_write_keep_the_code_the_card_names(issuer):
 
 #: Every record a write of invoice names by its id: the data that name one, by write.
 NAMED = {
-    "invoice.invoice.create": ("customer_id", "series_id"),
+    "invoice.invoice.create": ("customer_id", "series_id", "template_id"),
     "invoice.invoice.create_from_sale": ("sale_id",),
     "invoice.invoice.mark_paid": ("invoice_id",),
     "invoice.invoice.print": ("invoice_id",),
@@ -489,13 +489,15 @@ NAMED = {
     "invoice.email.send": ("invoice_id",),
     "invoice.invoice.substitute": ("customer_id", "invoice_id"),
     "invoice.series.update": ("series_id",),
-    "invoice.quote.create": ("customer_id",),
-    "invoice.quote.update": ("customer_id", "quote_id"),
+    "invoice.quote.create": ("customer_id", "template_id"),
+    "invoice.quote.update": ("customer_id", "quote_id", "template_id"),
     "invoice.quote.accept": ("quote_id",),
     "invoice.quote.reject": ("quote_id",),
     "invoice.quote.mark_sent": ("quote_id",),
     "invoice.quote.convert": ("customer_id", "quote_id", "series_id"),
     "invoice.quote_email.send": ("quote_id",),
+    "invoice.template.update": ("template_id",),
+    "invoice.template.delete": ("template_id",),
 }
 #: What each write sends besides its records, as the model would.
 BESIDES = {"invoice.invoice.rectify": {"reason": REASON}}
@@ -549,9 +551,10 @@ def a_business(scope: Scope) -> dict:
     invoice = run("invoice.invoice.create", {"customer_id": str(customer.id), "lines": [line]}, admin)
     series = InvoiceSeries.objects.get(code="FACT", year=timezone.localdate().year)
     quote = run("invoice.quote.create", {"customer_id": str(customer.id), "lines": [line]}, admin)
+    template = run("invoice.template.create", {"name": "Reformas"}, admin)
     ids = {"customer_id": customer.id, "series_id": series.id, "sale_id": sale.id, "refund_id": refund.refund_id}
     return {
-        "ids": {**ids, "invoice_id": invoice.id, "quote_id": quote.id},
+        "ids": {**ids, "invoice_id": invoice.id, "quote_id": quote.id, "template_id": template.id},
         "sale": sale.number,
         "invoice": invoice.number,
         "quote": quote.number,
@@ -568,6 +571,7 @@ def said(business: dict, language: str = "es") -> dict:
         "refund_id": f"{business['sale']} · {'5,00\u00a0€' if language == 'es' else '€5.00'}",  # money as every screen writes it (CLDR)
         "invoice_id": business["invoice"],
         "quote_id": business["quote"],
+        "template_id": "Reformas",
     }
 
 
@@ -614,8 +618,28 @@ def test_a_write_of_invoice_names_each_record_as_the_invoices_screens_do(languag
 @pytest.mark.parametrize(
     ("language", "titles"),
     [
-        ("es", {"customer_id": "Cliente", "series_id": "Serie", "invoice_id": "Factura", "quote_id": "Presupuesto", "sale_id": "Venta"}),
-        ("en", {"customer_id": "Customer", "series_id": "Series", "invoice_id": "Invoice", "quote_id": "Quote", "sale_id": "Sale"}),
+        (
+            "es",
+            {
+                "customer_id": "Cliente",
+                "series_id": "Serie",
+                "invoice_id": "Factura",
+                "quote_id": "Presupuesto",
+                "sale_id": "Venta",
+                "template_id": "Modelo",
+            },
+        ),
+        (
+            "en",
+            {
+                "customer_id": "Customer",
+                "series_id": "Series",
+                "invoice_id": "Invoice",
+                "quote_id": "Quote",
+                "sale_id": "Sale",
+                "template_id": "Document template",
+            },
+        ),
     ],
 )
 def test_each_record_is_titled_as_the_invoice_titles_it(language, titles, hub_a):
@@ -654,7 +678,7 @@ def test_who_may_not_see_them_reads_none_of_them_on_the_card(hub_a):
 
 @HUB_DB
 def test_a_record_that_is_not_there_is_left_out_never_by_its_id(hub_a):
-    named = ("customer_id", "series_id", "sale_id", "refund_id", "invoice_id", "quote_id")
+    named = ("customer_id", "series_id", "sale_id", "refund_id", "invoice_id", "quote_id", "template_id")
     gone = {"ids": {datum: uuid.uuid7() for datum in named}}
     with use_hub(hub_a):
         shown = cards(gone, in_hub(hub_a))
@@ -725,9 +749,10 @@ def test_whoever_may_run_a_write_reads_the_record_its_card_names():
                 marked = shared.refers_of(shared.resolved(schema["properties"][datum], schema.get("$defs", {})))
                 if marked is None or not mine.has(registry[marked["read"]].permission):
                     unread.append((role, name, datum))
-    # Positive control: the employee issues, prints, emails and marks as paid (8 records) and makes, changes, answers,
-    # marks sent, emails and invoices quotes (10); the manager, the admin and the owner run every one of the 22.
-    assert checked == 18 + 22 * 3
+    # Positive control: the employee issues, prints, emails and marks as paid (9 records) and makes, changes, answers,
+    # marks sent, emails and invoices quotes (12); the manager, the admin and the owner run every one of the 27, the
+    # templates' too.
+    assert checked == 21 + 27 * 3
     assert unread == []
 
 

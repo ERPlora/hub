@@ -91,10 +91,11 @@ Arriba, el nombre del negocio y «Hoy» con la fecha larga. Debajo, en este orde
 - **El nombre del negocio**: mientras no lo tiene, un saludo según la hora («Buenos días», «Buenas tardes», «Buenas
   noches»).
 - **Las plantillas**: hasta cuatro, con «Usar esta», «Ver todas las plantillas» y «Ahora no».
-- **«Mis apps»**: en el móvil, con seis apps o más, las cuatro primeras y «Ver todas las apps».
+- **«Mis apps»**: en una pantalla estrecha (el móvil, o la tableta con el panel del asistente abierto), con seis apps o
+  más, las cuatro primeras y «Ver todas las apps».
 - **Cada paso por configurar**: su icono, su explicación, una etiqueta («Necesario para facturar», «Importante»,
-  «Recomendado», «Hecho» o «Todavía no disponible») y «Configurar». La lista, plegada: cinco pasos (dos en el
-  móvil), primero los que impiden facturar, con «Ver todo» y «Ver menos». Cuando no falta nada: «Tu negocio
+  «Recomendado», «Hecho» o «Todavía no disponible») y «Configurar». La lista, plegada: cinco pasos (dos en una
+  pantalla estrecha), primero los que impiden facturar, con «Ver todo» y «Ver menos». Cuando no falta nada: «Tu negocio
   está listo».
 
 ### Inicio · Actividad
@@ -316,7 +317,7 @@ Sobre la pantalla en la que se intentó la acción: qué se aprueba, «¿Quién 
 Con el botón de volver: cómo se llama a la API, «Descargar el fichero OpenAPI» y una sección por app con sus llamadas.
 
 ### Asistente
-El panel que se abre con los destellos «Asistente» de la barra de arriba (en un móvil, dentro de «⋮», junto a «Mis apps»), a la
+El panel que se abre con los destellos «Asistente» de la barra de arriba (en una pantalla estrecha, dentro de «⋮», junto a «Mis apps»), a la
 derecha. En una tableta o un ordenador se queda al lado de la pantalla y la empuja, así que se sigue trabajando con él
 abierto; en un móvil la tapa, sobre un velo oscuro. Arriba, «Asistente», «Nueva conversación» cuando ya hay una y la ×
 «Cerrar». En medio, la conversación: vacía, los destellos, la frase de bienvenida y los atajos de la puesta en marcha;
@@ -362,8 +363,8 @@ En el panel del asistente:
 |---|---|
 | Cargando | Tres puntos que se mueven en la burbuja del asistente hasta que llega el primer texto («El asistente está escribiendo» para el lector de pantalla), y «Transcribiendo…» mientras se pasa a texto lo dictado. |
 | Vacío | Los destellos, «Pregúntame por tus ventas, tu inventario o cualquier cosa de tu negocio.» (abierto desde la puesta en marcha, «Revisa la configuración de tu negocio. Elige una opción o escribe tu duda.») y los atajos. Una respuesta que acaba sin decir nada: «(sin respuesta)». |
-| Error | En la burbuja, con su salida: «No se pudo contactar con el asistente. Comprueba la conexión y vuelve a intentarlo.», «El asistente no está disponible ahora mismo. Vuelve a intentarlo en unos minutos.» o «La respuesta se cortó.», con «Reintentar»; «Esta conversación es demasiado larga: empieza una nueva.» con «Nueva conversación»; «Tu sesión ha terminado. Vuelve a entrar para seguir hablando.» con «Volver a entrar». Sin Internet, en el pie, «Sin conexión: puedes escribir y enviar cuando vuelva.». |
-| Sin permiso | Lo que la persona no puede hacer con sus botones, el asistente tampoco: no se le ofrece y, si lo intenta, el recibo dice «No se hizo, sin permiso: …». Con los mensajes del mes agotados, quien no es el propietario ve «Pídele al propietario del negocio que mejore el plan.» en lugar de «Mejorar plan». |
+| Error | En la burbuja, con su salida: «No se pudo contactar con el asistente. Comprueba la conexión y vuelve a intentarlo.», «El asistente no está disponible ahora mismo. Vuelve a intentarlo en unos minutos.» o «La respuesta se cortó.», con «Reintentar»; «El asistente no está disponible para este negocio: contacta con el soporte de ERPlora.», sin «Reintentar»; «Esta conversación es demasiado larga: empieza una nueva.» con «Nueva conversación»; «Tu sesión ha terminado. Vuelve a entrar para seguir hablando.» con «Volver a entrar». Sin Internet, en el pie, «Sin conexión: puedes escribir y enviar cuando vuelva.». |
+| Sin permiso | Lo que la persona no puede hacer con sus botones, el asistente tampoco: no se le ofrece y, si lo intenta, el recibo dice «No se hizo, sin permiso: …». Con los mensajes del mes agotados, quien no es el propietario ve «Pídele al propietario del negocio que mejore el plan.» en lugar de «Mejorar plan»; en el negocio de ERPlora, que no tiene plan, nadie ve ninguna de las dos: «Este es el negocio de ERPlora: no tiene plan.». |
 
 En la pantalla Ajustes · Datos y copias:
 
@@ -524,8 +525,8 @@ Pantalla: Inicio · Resumen, El aviso «Todavía no puedes facturar»
 Pasos:
   1. Entra en el Inicio. En «Termina de configurar tu negocio» ve cuántos pasos lleva hechos y una barra.
   2. Debajo, los pasos que faltan: primero los que impiden facturar («Necesario para facturar», en rojo) y
-     luego los «Importante», cada grupo en el orden que fijan las apps, también en el móvil, donde solo caben
-     dos filas. Los «Recomendado» salen plegados solo si no queda otra cosa. «Ver todo» enseña todos los pasos,
+     luego los «Importante», cada grupo en el orden que fijan las apps, también en una pantalla estrecha, donde
+     solo caben dos filas. Los «Recomendado» salen plegados solo si no queda otra cosa. «Ver todo» enseña todos los pasos,
      también los hechos, en el orden que fijan las apps.
   3. Los de la plataforma son «Tus apps» (encender al menos una app de negocio; Impuestos, con la que nace todo
      negocio, no cuenta, porque con ella sola no hay nada que vender ni que facturar) y «Tu equipo» (añadir a las
@@ -630,8 +631,8 @@ Pasos:
   2. Las más abiertas en este navegador van primero.
   3. Toca una baldosa: se abre la primera pantalla de la app que la persona puede abrir. Una app que se está
      encendiendo dice «Activando…» y no abre nada.
-  4. En el móvil, con seis apps o más, se ven las cuatro primeras y «Ver todas las apps», que enseña el
-     resto. «Añadir apps», la última, lleva a Apps.
+  4. En una pantalla estrecha (el móvil, o la tableta con el panel del asistente abierto), con seis apps o más, se ven
+     las cuatro primeras y «Ver todas las apps», que enseña el resto. «Añadir apps», la última, lleva a Apps.
   5. Para salir de una app, la flecha atrás de la barra: está en todas las pantallas salvo el Inicio, también en la
      pantalla principal de cada app, siempre en el extremo izquierdo de la barra y solo con su icono (su nombre,
      «Atrás», al pasar por encima y para el lector de pantalla); en la tableta y el móvil, la hamburguesa del menú va
@@ -1784,7 +1785,8 @@ Pasos:
      negocio sin logo.
   3. El logo es uno por negocio y lo usa quien lo necesita: la página de reservas lo enseña arriba y la impresora de
      tiques lo imprime en blanco y negro, centrado, en el tique y en la factura (debajo del QR fiscal, que va primero) y
-     arriba del todo en la cuenta de la mesa, si «Imprimir el logo» de Impresión está encendido.
+     arriba del todo en la cuenta de la mesa, si «Imprimir el logo» de Impresión está encendido. El A4 de las facturas y
+     de los presupuestos lo lleva arriba, a color, salvo que su modelo tenga un logo propio.
 Entra: la imagen que elige el negocio.
 Sale: el logo del negocio y su versión para el papel (blanco y negro, como mucho 384 puntos de ancho y 200 de alto,
 con tramado), guardados juntos; `base.business.get` da sus dos direcciones (`logo_url`, `logo_print_url`), servidas
@@ -1794,7 +1796,7 @@ se rechaza debajo de la imagen («Este archivo no es una imagen PNG.», «La ima
 logo se queda como estaba; uno que no cabe en el espacio del plan, con el aviso de Archivos. Si no se puede quitar,
 debajo sale «No se pudo quitar el logo.». Quien no administra el negocio lo ve sin poder cambiarlo: «Solo el
 propietario o un administrador cambian el logo.».
-Implicados: ONLINE_BOOKING-F01, ONLINE_BOOKING-F07, PRINTING-F06, PRINTING-F24
+Implicados: ONLINE_BOOKING-F01, ONLINE_BOOKING-F07, PRINTING-F06, PRINTING-F24, INVOICE-F18, INVOICE-F33, INVOICE-F39
 
 ### BASE-F51 Cambiar el idioma del negocio en erplora.com
 Estado: hecho
@@ -2872,14 +2874,16 @@ Actor: propietario, administrador, responsable, empleado
 Pantalla: Asistente
 Pasos:
   1. Con la sesión abierta, pulsa los destellos «Asistente» de la barra de arriba, al lado de la campana. Volver a
-     pulsarlos lo cierra. En un móvil, los destellos y «Mis apps» van en «⋮» («Más acciones»), para que el título
+     pulsarlos lo cierra. En una pantalla estrecha (el móvil, o la tableta con el panel del asistente abierto, que le deja
+     unos 460 px), los destellos y «Mis apps» van en «⋮» («Más acciones»), para que el título
      se lea entero, y la campana y el «?» de la ayuda se quedan a la vista: ahí, «Asistente» abre el panel en cuanto el
      menú termina de cerrarse, así que lo que se escribe enseguida va a la caja del chat y el Intro lo envía.
   2. El panel entra por la derecha. En una tableta o un ordenador ocupa una columna al lado de la pantalla y la
      empuja: se puede seguir trabajando con el panel abierto. En un móvil tapa la pantalla, sobre un velo oscuro.
-  3. Se cierra con la × «Cerrar», con la tecla Esc (esté donde esté el cursor, salvo en una ventana abierta encima
-     del panel), tocando el velo en el móvil, volviendo a pulsar los destellos o con «Ir a …» en una respuesta
-     (BASE-F96).
+  3. Se cierra con la × «Cerrar», con la tecla Esc (esté donde esté el cursor), tocando el velo en el móvil, volviendo
+     a pulsar los destellos o con «Ir a …» en una respuesta (BASE-F96). Esc cierra primero lo que está encima del
+     panel: con un menú (como «⋮») o una ventana abiertos, aunque el menú aún se esté abriendo, cierra solo eso y el
+     panel sigue abierto; el siguiente Esc cierra el panel.
   4. Si se deja abierto, sigue abierto al cambiar de pantalla y al recargar: el dispositivo recuerda solo si estaba
      abierto o cerrado.
 Entra: la sesión.
@@ -3394,7 +3398,8 @@ Pasos:
   5. El propietario ve, en el navegador, «Mejorar plan», que abre en otra pestaña la página del plan en
      erplora.com, ya dentro con su cuenta (BASE-F11); en la app instalada desde la tienda no sale. Quien no es el
      propietario ve «Pídele al propietario del negocio que mejore el plan.». No hay paquetes de mensajes: se amplía
-     mejorando de plan.
+     mejorando de plan. En el negocio de ERPlora, que no tiene plan, nadie ve «Mejorar plan» ni a quién pedírselo:
+     la respuesta dice «Este es el negocio de ERPlora: no tiene plan.».
   6. Con un plan sin asistente, el pie dice «Tu plan no incluye el asistente.», con «Mejorar plan» para el
      propietario; el panel se abre igual.
   7. Al preguntarle al asistente cuántos mensajes le quedan o cuántos lleva este mes («¿cuántos mensajes me quedan
@@ -3442,6 +3447,9 @@ Pasos:
      minutos.» con «Reintentar». Si la respuesta se corta a mitad, lo escrito se queda, con «La respuesta se cortó.»
      y «Reintentar».
   4. Con demasiadas preguntas seguidas, «Demasiadas preguntas seguidas: espera 60 segundos y vuelve a intentarlo.».
+     Si erplora.com no atiende al asistente de este negocio (no lo conoce o el negocio no funciona ahora), «El
+     asistente no está disponible para este negocio: contacta con el soporte de ERPlora.», sin «Reintentar»: volver a
+     preguntar no lo cambia.
   5. Si la sesión termina a mitad de la charla, «Tu sesión ha terminado. Vuelve a entrar para seguir hablando.» con
      «Volver a entrar».
   6. Quedarse sin mensajes o tener un plan sin asistente no es una avería: BASE-F104.
@@ -4162,7 +4170,10 @@ Pasos:
      solo si su creador tiene su permiso; recibe un dato delicado (los costes, el contacto, los totales del negocio)
      solo si su creador lo ve, y si no le llega vacío (BASE-F119); y en lo que tiene dueño (las ventas, las cajas,
      las facturas, las citas, las comisiones) lee todo solo si su creador lo ve todo, y si no, solo lo de su creador.
-     Al dar una cita o atender a una clienta, la llave sigue del lado de la clienta, como hasta hoy.
+     Lo que la operación que abre lee por dentro de otra app (vender un artículo por su línea lee su ficha de
+     Inventario) lo lee si su creador puede leerlo, como en pantalla, y solo ahí: no le abre las llamadas de esa app
+     ni le deja cambiar nada en ella. Al dar una cita o atender a una clienta, la llave sigue del lado de la clienta,
+     como hasta hoy.
   3. Si a quien la creó le cambian el rol en erplora.com y pierde un permiso, la llave lo pierde a la vez, sin
      tocarla: lo que lo necesita contesta 403 `permission_denied`, y el dato que ya no ve llega vacío.
   4. Si quien la creó deja el negocio, la llave deja de abrir nada: cada petición contesta 403
@@ -4813,7 +4824,10 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   visita (`scheduler.refresh`, con `SKIP LOCKED`, en la misma transacción que lee lo próximo,
   `queries.due_work.next_due`). La app no avisa a nadie más: la operación que deja trabajo graba su evento, su aviso
   tras el COMMIT trae la visita y el refresco lo ve. `base.E022` rechaza al arrancar un `pending` que no es una
-  consulta de la misma app, sin entrada y con `at`. Una tarea sin `pending` sigue su cron. Hoy son por demanda todas
+  consulta de la misma app, sin entrada y con `at`. Una tarea sin `pending` sigue su cron. Una tarea con
+  `"paced_by_use": True` va al ritmo de uso del negocio: su hora solo trae al worker mientras el negocio está activo
+  (uso en la última semana, `ACTIVE_WINDOW`); si no, corre en la comprobación de cada hora (`DueWork.paced_at`). La usa
+  la lectura de la Bandeja de correo; test: `base/tests/test_paced_by_use.py`. Hoy son por demanda todas
   las del Hub: la cola de VeriFactu y las tres de cada minuto de Automatizaciones, las de cada 5 minutos de Caja (el
   cierre automático), del correo de las facturas y de la bandeja de WhatsApp, las de cada 15 minutos de Control
   horario (las jornadas olvidadas), Carritos (la caducidad) y Reservas (las pendientes que nadie confirmó), y las de
@@ -4831,6 +4845,16 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   lo que su app recupera sola (reclamo con plazo y barrido, como `flow.run.claim_call`). En los tests corre en línea
   (`conftest.py`); la marca `outbound_threads` da los hilos de verdad. Tests: `base/tests/test_outbound.py` y
   `apps/flow/tests/test_relay.py`.
+- Una operación sin base de datos (`database=False`) que necesita leer algo antes de esperar a la red lo lee con
+  `base.outbound.apart(fn, *args)`: `fn` corre en un hilo propio con el contexto de BD y el idioma de quien llama, en
+  una transacción suya que termina antes de la espera; quien llama recibe su resultado o su excepción y el hilo
+  devuelve sus conexiones. Lo usa abrir un adjunto de la Bandeja de correo. Test: `base/tests/test_outbound_apart.py`.
+- Un secreto que un negocio guarda se cifra con `base/sealing.py` (Fernet de `cryptography`):
+  `seal(valor, key_name=…)`, `open_value(guardado, key_name=…)` y `available(key_name)`, con el nombre del ajuste que
+  trae la clave del entorno; cada app, la suya. Sin una clave utilizable da `Unavailable`; con otra clave, lo guardado
+  da `Unreadable`; cada app los traduce a su error. Ninguna app nueva copia el cifrado: hoy la usan Automatizaciones
+  (`apps/flow/vault.py`) y la Bandeja de correo (`apps/email_inbox/credentials.py`), y el certificado propio de
+  VeriFactu conserva el suyo. Tests: `base/tests/test_sealing.py`.
 - Un trabajo corre en el contexto de quien lo pide, fijado al pedirlo (`Job` inmutable): cada BD solo guarda sus
   filas, la operación de otro hub se rechaza (`HubContextMismatch`) y ningún trabajo entra jamás en la BD de otro hub
   (hub#1053).
@@ -4893,8 +4917,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   Pillow, y un PNG de un bit al lado del original (`<nombre>.print.png`) para la vista previa.
   `base.business.logo_remove` (`POST /api/business/logo/remove`) lo quita y deja los ficheros, que se nombran por su
   contenido. Las dos avisan con `base.business.logo_changed`, y `base.business.get` sigue viva con él.
-  `base.queries.business_logo` da a las apps lo que necesitan: `logo_url(scope)` (Reserva online) y `print_logo()`
-  (Impresión: `{width, height, data}` en base64, o `None`).
+  `base.queries.business_logo` da a las apps lo que necesitan: `logo_url(scope)` (Reserva online), `logo_file()`
+  (Facturación: el fichero que su A4 lleva dentro, con `base.page_images`, porque una página impresa sin red solo admite
+  imágenes `data:`) y `print_logo()` (Impresión: `{width, height, data}` en base64, o `None`).
 - **La hora del negocio** (hub#687): la zona la lee un solo sitio, `base.business.business_zone()`: la del hub en el que se
   trabaja (`control.Hub.timezone`, la manda el SaaS), la del despliegue en la plataforma o si no tiene una que Python
   conozca (`zone_of`); sin contexto, `HubContextMissing`, como un modelo de hub. La usan la tarjeta del asistente, los
@@ -5088,6 +5113,21 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   negocio por slug y por host, app apagada, permiso ajeno, CSP, CSRF, el visitante por `X-Forwarded-For`, y el enlace
   personal: su HTML, el de otro negocio y el token de otro negocio, que da lo mismo que uno inventado) y el e2e
   `tests/e2e/online-booking-public-page.spec.ts`.
+- **El aviso firmado de un tercero, `POST /p/<slug>/notify/<operación>`** (`base/public_notices.py`): el aviso que manda
+  un servidor de fuera (la confirmación de un pago del banco), como formulario (`application/x-www-form-urlencoded`),
+  sin sesión y sin CSRF, en el host del negocio. La app lo pide en su `LiveAppConfig` con `public_notifications =
+  ["<permiso>"]`, una lista de permisos suyos (uno de otra app, o que no declara, no admite nada; `base.E023` lo dice al
+  arrancar); hoy, ninguna. La puerta corre la operación que pide justo uno de esos permisos, por el mismo camino que
+  las llamadas de las páginas, como nadie y con ese permiso y ningún otro. **Lo autentica la firma, que comprueba la
+  operación antes de leer ni contestar nada**: la puerta no conoce ninguna clave. De la petición solo le llega el
+  formulario y el negocio del Host (`ctx.request` es `None`: ni cookies, ni sesión, ni cabeceras), y corre en el idioma
+  del negocio, porque quien avisa es una máquina y lo que imprima es del negocio. Los campos llegan por su nombre; uno
+  repetido llega con todos sus valores, y una entrada que pide uno lo rechaza (422). Lo que no es un formulario, 422
+  `invalid_payload`; el cuerpo, hasta 16 KB (413 `payload_too_large`, antes de buscar nada); hasta 60 avisos por minuto
+  de una dirección a un negocio (429 `base.rate_limited`, `base.throttle`; sin caché el aviso entra y queda en el log,
+  porque nadie lo manda dos veces y la firma vale por sí sola); todo método que no sea POST, 405. Otro
+  negocio, la app apagada o una operación que ninguna app admite son el mismo 404, sin decir cuál. La respuesta es la
+  de la operación o el sobre de error del API. Tests: `base/tests/test_public_notices.py`.
 - **Asistente** (BASE-F92…F106): es **plataforma** dentro de `base/`, no un
   módulo `kind="app"`: lo traen todos los planes (el cupo mensual llega en la foto; 0 = sin asistente) y sus piezas son
   del shell y del Inicio. Las mecánicas que no dependen de la pasarela son de `live.assistant` (las mismas del panel
@@ -5229,7 +5269,14 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   a `MAX_ROUNDS` = 20 (de live) va a la pasarela sin herramientas y con `LAST_ROUND` en las
   instrucciones, para que el modelo conteste con lo hecho y lo que falta; lo que pide después no corre ni saca tarjeta
   ni recibo, y vuelve con `base.assistant_out_of_steps` (`OUT_OF_STEPS`) para que conteste, y si aun así pide otra
-  cosa, corta con `assistant.too_many_steps`; la llamada que espera su tarjeta vuelve con `shown`, la
+  cosa, corta con `assistant.too_many_steps`; la pantalla abierta puede ofrecer herramientas suyas en `page_tools`
+  (hasta 16: `name`, en minúsculas y con palabras unidas por un solo `_`, así que nunca coincide con una del Hub;
+  `description` en inglés y `parameters`, el JSON Schema de sus argumentos), y el modelo las recibe detrás de las del
+  Hub, nunca en la última ronda, con una frase en las instrucciones que las nombra y dice que no guardan nada
+  (`base/assistant/page_tools.py`); sus llamadas las hace la pantalla y llegan ya contestadas en `messages`, sin
+  tarjeta, recibo ni permiso del Hub (lo que se guarde después lo comprueba su operación), gastan ronda como las demás
+  y una que llegue en `pending` se rechaza como cualquiera que no se ofreció; sin `page_tools`, a erplora.com no
+  va nada de ellas (`base/tests/test_page_tools.py`); la llamada que espera su tarjeta vuelve con `shown`, la
   huella de lo que enseñó (`assistant.fingerprint`: sus datos y «Lo que va a pasar» como los ve la persona, más el id
   de cada registro que leyó, por sus datos marcados con `names(…)` —por id o por nombre— y por su `check`), y el
   panel la devuelve tal cual con el «sí»; con él la tarjeta se vuelve a dibujar y, si la huella no coincide (o no

@@ -9,6 +9,8 @@ Para qué: las facturas que pide un cliente o se hacen a mano, sus rectificacion
 ## Punto de partida
 
 - VeriFactu enviando en pruebas (`verifactu-setup.md`) y tiques cobrados de días anteriores.
+- Tres presupuestos hechos antes de usar la app, uno en PDF, otro en Word y otro en Excel, inventados y sin datos de
+  clientes reales; el del PDF, de un cliente que ya tiene ficha en Clientes.
 
 ## Recorrido
 
@@ -24,27 +26,33 @@ Para qué: las facturas que pide un cliente o se hacen a mano, sus rectificacion
 10. INVOICE-F18 — la primera, impresa: el A4 de su ficha con sus márgenes, ninguna fila partida ni ningún subtotal solo al principio de una página, lo retenido y lo que se cobra, además de su total, y cómo pagarla.
 11. INVOICE-F25 — la primera, descargada en PDF: es el mismo A4 que enseña su ficha, y su QR, leído con el móvil, abre el registro de esa factura.
 12. INVOICE-F26 — la primera, enviada por correo a la dirección de la empresa: la ficha dice a quién y cuándo, llega con el mismo PDF y la respuesta vuelve al propietario; y otra vez, a otra dirección.
-13. INVOICE-F16, INVOICE-F17, INVOICE-F18 — una empleada solo ve, abre e imprime sus facturas: la de su compañero no le sale en la lista ni se abre por su número.
-14. INVOICE-F19 — la vencida, pagada por transferencia: ya no sale entre las vencidas.
-15. INVOICE-F08 — rectificada a mano.
-16. INVOICE-F24 — la gestoría descarga el mes en Excel: la factura con su retención, la rectificativa y los tiques.
-17. VERIFACTU-F16, VERIFACTU-F17 — los registros de la factura y de la rectificativa.
-18. VERIFACTU-F20 — sin conexión a internet, un cobro entra en la cola y sale al volver.
-19. VERIFACTU-F21, VERIFACTU-F22 — la cola, a mano y entrada a entrada.
-20. VERIFACTU-F35 — se pregunta a la AEAT si ya tiene uno de la cola.
-21. VERIFACTU-F24 — un registro rechazado por la AEAT.
-22. VERIFACTU-F25 — ese registro, reenviado.
-23. VERIFACTU-F30 — un registro enviado por error, anulado.
-24. VERIFACTU-F26 — la cadena de huellas, verificada.
-25. VERIFACTU-F27 — lo que tiene la AEAT.
-26. VERIFACTU-F31 — los envíos, vigilados desde las pantallas.
-27. INVOICE-F32 — los presupuestos pasan a empezar por OF.
-28. INVOICE-F28, INVOICE-F36 — en su hoja, un presupuesto a la empresa de la factura a mano, a la atención de su responsable, con una sección por las horas de un trabajo y otra por su material, una nota entre las partidas y un bloque con la forma de pago, llevado con el teclado encima de la tabla: queda en borrador.
-29. INVOICE-F28 — otro a un particular, escrito solo con su nombre.
-30. INVOICE-F29 — al primero se le alarga la validez y se le añade una nota al pie.
-31. INVOICE-F34, INVOICE-F37 — el primero, enviado por correo a la dirección de la empresa: pasa a pendiente, la hoja dice a quién y cuándo, llega con el mismo PDF y la respuesta vuelve al propietario.
-32. INVOICE-F37 — el segundo se lo dieron en mano al particular: marcado como enviado.
-33. INVOICE-F31 — los dos, buscados por su cliente y abiertos; entre los borradores ya no sale ninguno.
-34. INVOICE-F30 — la empresa acepta el primero y el particular rechaza el segundo: ya no se pueden cambiar y su página es su A4.
-35. INVOICE-F33 — el presupuesto aceptado, descargado en PDF: es el mismo A4 que enseña su página, en el mismo orden, sin QR y sin «Factura» en ningún sitio.
-36. INVOICE-F35 — convertido en factura en la serie del primer paso, con el NIF y la dirección de la empresa y sin el bloque de la forma de pago: se abre la factura, que dice de qué presupuesto sale, y el presupuesto queda «Facturado» con el número de su factura.
+13. EMAIL_INBOX-F20 — la misma, otra vez, desde la cuenta info@ de la Bandeja de correo; la empresa contesta a ese correo.
+14. INVOICE-F16, INVOICE-F17, INVOICE-F18 — una empleada solo ve, abre e imprime sus facturas: la de su compañero no le sale en la lista ni se abre por su número.
+15. INVOICE-F19 — la vencida, pagada por transferencia: ya no sale entre las vencidas.
+16. INVOICE-F08 — rectificada a mano.
+17. INVOICE-F24 — la gestoría descarga el mes en Excel: la factura con su retención, la rectificativa y los tiques.
+18. VERIFACTU-F16, VERIFACTU-F17 — los registros de la factura y de la rectificativa.
+19. VERIFACTU-F20 — sin conexión a internet, un cobro entra en la cola y sale al volver.
+20. VERIFACTU-F21, VERIFACTU-F22 — la cola, a mano y entrada a entrada.
+21. VERIFACTU-F35 — se pregunta a la AEAT si ya tiene uno de la cola.
+22. VERIFACTU-F24 — un registro rechazado por la AEAT.
+23. VERIFACTU-F25 — ese registro, reenviado.
+24. VERIFACTU-F30 — un registro enviado por error, anulado.
+25. VERIFACTU-F26 — la cadena de huellas, verificada.
+26. VERIFACTU-F27 — lo que tiene la AEAT.
+27. VERIFACTU-F31 — los envíos, vigilados desde las pantallas.
+28. INVOICE-F32 — los presupuestos pasan a empezar por OF.
+29. INVOICE-F39 — en la hoja de un presupuesto nuevo, sin modelos: el objeto, lo que no incluye y una nota al pie, guardados como modelo «Eventos» con un logo y un color; un segundo modelo, «Reformas», sin logo propio; y el primero se queda para los documentos nuevos. La hoja nueva nace de «Eventos», con su aspecto, y al pasar a «Reformas» con algo escrito cambian solo el logo y el color.
+30. INVOICE-F28, INVOICE-F36 — en su hoja, un presupuesto a la empresa de la factura a mano, a la atención de su responsable, con una sección por las horas de un trabajo y otra por su material, una nota entre las partidas y un bloque con la forma de pago, llevado con el teclado encima de la tabla: queda en borrador.
+31. INVOICE-F40 — con esa hoja abierta, el asistente: «añade una partida de pintura de 45 €» sale resaltada al final de la tabla, con «Aceptar» y «Deshacer», y el total no cambia hasta aceptarla; otra pedida por error se deshace. Con el panel abierto en la tableta, ninguna cifra de la tabla se corta.
+32. INVOICE-F28 — otro a un particular, escrito solo con su nombre.
+33. INVOICE-F29 — al primero se le alarga la validez y se le cambia la nota al pie.
+34. INVOICE-F34, INVOICE-F37 — el primero, enviado por correo a la dirección de la empresa: pasa a pendiente, la hoja dice a quién y cuándo, llega con el mismo PDF y la respuesta vuelve al propietario.
+35. INVOICE-F37 — el segundo se lo dieron en mano al particular: marcado como enviado.
+36. INVOICE-F31 — los dos, buscados por su cliente y abiertos; entre los borradores ya no sale ninguno.
+37. INVOICE-F30 — la empresa acepta el primero y el particular rechaza el segundo: ya no se pueden cambiar y su página es su A4.
+38. INVOICE-F33 — el presupuesto aceptado, descargado en PDF: es el mismo A4 que enseña su página, en el mismo orden, con el logo y el color de su modelo, sin QR y sin «Factura» en ningún sitio.
+39. INVOICE-F35 — la hoja de su factura sale con todo lo del presupuesto y el NIF y la dirección de la empresa; en la serie del primer paso y quitando el bloque de la forma de pago, se emite: se abre la factura, que dice de qué presupuesto sale y lleva su modelo, y el presupuesto queda «Facturado» con el número de su factura.
+40. INVOICE-F41 — en la tableta, el presupuesto en PDF pasado a la hoja de uno nuevo; antes de aceptarlo, hablando, se le quita la nota del final y se sube el precio por hora: queda en borrador.
+41. INVOICE-F41 — en el ordenador, el de Word, de un cliente sin ficha: la ficha se elige después con «Asignar cliente».
+42. INVOICE-F41, INVOICE-F34 — en el teléfono, el de Excel: guardado y enviado por correo a su cliente.

@@ -32,6 +32,12 @@ class EmailRequestIn(Schema):
         description="A key of the caller's own for THIS email (a new one per email, the same on a retry): asking again "
         "with it never sends twice.",
     )
+    send_from: Annotated[Email | None, BeforeValidator(_blank_to_none)] = Field(
+        None,
+        title=gettext_noop("Send from"),
+        description="An address of the business's own to send it from, one of the senders its list of emails gives; "
+        "without it, ERPlora sends it on the business's behalf.",
+    )
 
 
 class SendEmailIn(EmailRequestIn, InvoiceRefIn):
@@ -68,6 +74,9 @@ class EmailListOut(Schema):
         json_schema_extra=CUSTOMER_CONTACT,
     )
     emails: list[InvoiceEmailOut] = Field(description="The newest first.")
+    senders: list[str] = Field(
+        description="The business's own addresses the reader may send it from (send_from); none: only ERPlora's."
+    )
 
 
 # ── What only the platform runs ─────────────────────────────────────────────────────────────────
@@ -82,6 +91,8 @@ class EmailClaimOut(Schema):
     invoice_id: UUID | None = None
     quote_id: UUID | None = None
     to: str = ""
+    send_from: str = Field("", description="The business's own address it leaves from; empty: ERPlora's.")
+    requested_by: str = Field("", description="Who asked for it, as the request was signed.")
 
 
 class EmailRecordIn(EmailRefIn):

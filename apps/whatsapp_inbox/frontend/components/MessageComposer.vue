@@ -7,7 +7,7 @@
 // WHATSAPP_INBOX-F13, with «Upgrade plan» for the owner) or no erplora.com, nothing is offered and
 // the reason is said. A refusal keeps the text with its reason, and sending it again carries the same key:
 // never sent twice. «Upgrade plan» sells, so only on the web (surface.ts), and goes with the pass (`PlanUpgradeLink`).
-import { formatDateTime, InlineFeedback } from '@erplora/ui/components';
+import { formatDateTime, InboxNoteForm, InlineFeedback } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonButton, IonSegment, IonSegmentButton, IonTextarea } from '@ionic/vue';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
@@ -15,7 +15,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import PlanUpgradeLink from '../../../../base/frontend/components/PlanUpgradeLink.vue';
 import { useMayBuy } from '../../../../base/frontend/lib/plan-link';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
-import { useLocale, useT } from '../composables/useT';
+import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { noAllowance } from '../lib/plan';
 import type { ChannelOut } from '../operations/channel';
 import type { ConversationDetailOut } from '../operations/conversations';
@@ -98,9 +98,7 @@ async function reply(): Promise<void> {
   key = crypto.randomUUID();
 }
 
-async function note(): Promise<void> {
-  const body = noteText.value.trim();
-  if (!body || addNote.pending.value) return;
+async function note(body: string): Promise<void> {
   try {
     await addNote.run({ id: props.conversation.id, text: body });
   } catch {
@@ -109,10 +107,10 @@ async function note(): Promise<void> {
   noteText.value = '';
 }
 
-function onKey(event: KeyboardEvent, submit: () => void): void {
+function onKey(event: KeyboardEvent): void {
   if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
     event.preventDefault();
-    submit();
+    void reply();
   }
 }
 
@@ -196,7 +194,7 @@ watch(
           :maxlength="4096"
           :disabled="!!blocked"
           @ion-input="text = String($event.detail.value ?? '')"
-          @keydown="onKey($event, reply)"
+          @keydown="onKey"
         />
         <small
           v-if="windowOpen && !blocked"
@@ -230,38 +228,14 @@ watch(
       </div>
     </template>
 
-    <template v-else>
-      <ion-textarea
-        :value="noteText"
-        data-testid="whatsapp-inbox-composer-note"
-        :label="t('whatsapp_inbox.composer.note')"
-        :placeholder="t('whatsapp_inbox.composer.notePlaceholder')"
-        label-placement="floating"
-        fill="outline"
-        mode="md"
-        :auto-grow="true"
-        :rows="2"
-        :maxlength="5000"
-        @ion-input="noteText = String($event.detail.value ?? '')"
-        @keydown="onKey($event, note)"
-      />
-      <InlineFeedback
-        v-if="addNote.error.value"
-        tone="danger"
-        data-testid="whatsapp-inbox-composer-note-error"
-      >
-        {{ addNote.error.value.message }}
-      </InlineFeedback>
-      <div class="wa-composer__actions">
-        <ion-button
-          data-testid="whatsapp-inbox-composer-add-note"
-          :disabled="!noteText.trim() || addNote.pending.value"
-          @click="note"
-        >
-          {{ $t('whatsapp_inbox.composer.addNote') }}
-        </ion-button>
-      </div>
-    </template>
+    <InboxNoteForm
+      v-else
+      v-model="noteText"
+      testid="whatsapp-inbox-composer"
+      :pending="addNote.pending.value"
+      :error="addNote.error.value?.message"
+      @submit="note"
+    />
 
     <TemplateSendModal
       v-if="templatesUsed"

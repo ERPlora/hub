@@ -138,8 +138,9 @@ def test_every_operation_is_described_for_the_assistant():
     # operation but the reactions only the system runs and the steps of Services' grant of a voucher
     # and of a session spent outside the till (asked directly, a line would pay for a voucher nobody
     # granted, a professional would count a session nobody spent), the note of a bill the device printed
-    # (the assistant prints only through a printer) and the steps of the charge sheet (its own layout: each step
-    # writes through its own app), and a write says how risky it is
+    # (the assistant prints only through a printer), the steps of the charge sheet (its own layout: each step
+    # writes through its own app), what an app that charges online asks for and the methods of the sales list's
+    # filter (the assistant reads the ones of the charge sheet), and a write says how risky it is
     # (high: money moves or a sale is corrected); a read never asks to confirm.
     from live.operations import AI, INTERNAL, registry
 
@@ -152,11 +153,13 @@ def test_every_operation_is_described_for_the_assistant():
         "sale.order.check_void",
         "sale.order.note_bill",
         "sale.order_line.check",
+        "sale.payment_method.ensure_online",
         "sale.receipt_code.resolve",
         "sale.record.get",
         "sale.refund.get",
         "sale.refund.invoice_source",
         "sale.sale.invoice_source",
+        "sale.sale.payment_methods",
         "sale.sale.record_invoice",
         "sale.sale.voucher_sold",
         "sale.sale.voucher_unsold",

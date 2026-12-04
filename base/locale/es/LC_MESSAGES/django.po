@@ -372,6 +372,11 @@ msgstr "Content-Length tiene que ser una longitud."
 msgid "The request may weigh %(mb)s MB at most."
 msgstr "La petición puede pesar %(mb)s MB como máximo."
 
+#: request_body.py:20
+#, python-format
+msgid "The request may weigh %(kb)s KB at most."
+msgstr "La petición puede pesar %(kb)s KB como máximo."
+
 #: services.py:413
 msgid "This hub was purged: it cannot come back."
 msgstr "Este hub se purgó: no puede volver."
@@ -3151,3 +3156,30 @@ msgstr "Soporte · {author_name}"
 #: base/home/device_notices.py
 msgid "Support has answered you"
 msgstr "Soporte te ha respondido"
+
+#: base/services/assignees.py
+#, python-format
+msgid "This conversation is already with %(name)s."
+msgstr "Esta conversación ya la lleva %(name)s."
+
+#: base/services/assignees.py
+msgid "You may only assign conversations to yourself."
+msgstr "Solo puedes asignarte conversaciones a ti."
+
+#: base/services/assignees.py
+#, python-format
+msgid "Nobody in this business is called “%(reference)s”."
+msgstr "Nadie en este negocio se llama «%(reference)s»."
+
+#: base/services/assignees.py
+#, python-format
+msgid "Several people match “%(reference)s”: choose one from the list."
+msgstr "Varias personas coinciden con «%(reference)s»: elige una de la lista."
+
+#: base/services/assignees.py
+msgid "That person does not work in this business."
+msgstr "Esa persona no trabaja en este negocio."
+
+#: base/services/assignees.py
+msgid "Only a person can be assigned a conversation."
+msgstr "Solo se puede asignar una conversación a una persona."

@@ -1,14 +1,14 @@
 ## What it is for and who it is for
-<!-- from WORKBOOK.md sha256:267030f8151c -->
+<!-- from WORKBOOK.md sha256:cccfbafd9ca8 -->
 
-Online orders lets the customer sitting at a table order on their own from their phone: they scan their table's QR,
-see the menu and order, and the order reaches the table's check and the kitchen. Payment does not change: it is taken
-at the POS as always. It also lets customers order ahead for pickup: from the business's address, the customer picks
-from the same menu, gives their name, their phone and when they will come, and the order waits for the restaurant to
-accept it. It is paid on pickup, at the POS.
+Online orders is for the restaurant or bar that wants its customers to order from their phone, without an account or an
+app. At the table, they scan its QR, see the menu and order, and the order reaches the table's check and the kitchen.
+For pickup or delivery, they order ahead from the same menu at the business's address, and the restaurant accepts or
+rejects each order. The customer sees on their phone how it turns out, and payment does not change: it is taken at the
+POS.
 
 ### In detail
-<!-- from WORKBOOK.md sha256:1d57bf5d7aa7 -->
+<!-- from WORKBOOK.md sha256:53671a3e5884 -->
 
 - **Every table has its own QR**, with a code nobody can guess. The QR is printed once and left on the table; it does
   not expire or change on its own.
@@ -25,8 +25,12 @@ accept it. It is paid on pickup, at the POS.
 - **Ordering ahead for pickup**, if the business turns on **Orders ahead for pickup** in the settings and shares its
   address or its QR: on the business's order-ahead address, the same one without a table's code, the customer builds their
   order from the same menu, gives their name, their phone and the time they will come today (within the
-  hours of Schedules) and sends it. Every pickup order waits for an employee to accept or reject it in **Orders**.
-- The check is charged at the POS like any other; the pickup order, when it is collected.
+  hours of Schedules) and sends it. Every order ahead waits for an employee to accept or reject it in **Orders**.
+- **Ordering ahead for delivery**, if the business turns on **Orders ahead for delivery** and creates its delivery zones:
+  on the same address, the customer also gives their address, their postal code and when it is brought to them today,
+  and pays their zone's delivery charge; the zone may ask for a minimum.
+- The customer sees on their phone whether the restaurant accepts or rejects it, under **Your orders**.
+- The check is charged at the POS like any other; the order ahead, when it is collected or delivered.
 
 ### Who uses it and what each one does
 <!-- from WORKBOOK.md sha256:bddc8b32bc32 -->
@@ -52,10 +56,11 @@ within the business's opening hours (Last.app). Nobody rotates the printed QR ov
 for permission and fails indoors; generating a table's QR again is the way out when one should no longer work.
 
 ## Before you start
-<!-- from WORKBOOK.md sha256:244318e08ca0 -->
+<!-- from WORKBOOK.md sha256:298e730ec5c6 -->
 
-1. Online orders turns on **Tables** with it (and, through Tables, **Sales**), **Customers**, **Inventory** and
-   **Schedules**, and they cannot be turned off while it is on. With **Modifiers** and **Menus** on, the menu also shows each dish's
+1. Online orders comes on with no type of business: it is turned on in **Apps**. It turns on **Tables** with it (and,
+   through Tables, **Sales**), **Customers**, **Inventory** and **Schedules**, and they cannot be turned off while it
+   is on. With **Modifiers** and **Menus** on, the menu also shows each dish's
    modifiers and the set menus.
 2. In **Tables**, add the zones and the tables of the premises: each table has its QR.
 3. Each table gets its code the first time its QR is generated; from then on the same code works until it is
@@ -63,8 +68,8 @@ for permission and fails indoors; generating a table's QR again is the way out w
 4. In **Inventory**, the table's menu shows the products on sale that have "Show on the menu" on, like the Website's
    menu, with their photo, description, allergens and category.
 5. Before turning on «Order only within opening hours», confirm the business's week in **Schedules**: the one it comes
-   with (Monday to Friday, 9:00 to 18:00) is a suggestion. Pickup orders always use it: the pickup time has to fall
-   within it.
+   with (Monday to Friday, 9:00 to 18:00) is a suggestion. Orders ahead always use it: the pickup or delivery
+   time has to fall within it.
 
 ## Screens
 <!-- from WORKBOOK.md sha256:4073b9338c80 -->
@@ -92,6 +97,31 @@ and **Regenerate QR**, which asks for confirmation ("Regenerate the QR of table 
 table that has none yet. If some tables have no QR, a notice says how many are not on the sheet, with **Generate the
 missing QR codes**. The QR is drawn on the device itself: the sheet asks nothing of the internet.
 
+#### Table page (the customer, with no session)
+<!-- from WORKBOOK.md sha256:2e0e171da92f -->
+The one the customer sees on their phone when they scan their table's QR: the business's menu, with the table they are
+at above it. From here they build their order and send it to the restaurant.
+
+Address `/p/<business>/order/<code>`, with no session, in the phone's language (Spanish or English). At the top, the
+business's name and "Table 4 · Terrace" (without a zone, just "Table 4"). Below, **Menus** first, with each set menu's
+closed price and its courses ("Starters · Mains · Drink"), and then each Inventory category in its order, with its
+dishes sorted by name: the photo (if it has one), the name, the description, "Allergens: Gluten, Milk" and the price.
+Dishes without a category go last, under "More dishes". Tapping a dish opens its card with the photo in large, the same
+as its row, and each modifier group with how many are chosen ("Optional · up to 2", "Choose 1") and each option with
+its allergens and what it adds ("+€0.50"); tapping a set menu opens its dishes, course by course, in the same way. On
+the card one ticks what they want from each group (in a group of one, ticking another swaps the one chosen; a full
+group leaves the rest waiting; what may be repeated has one less and one more with its count), how many and a note for
+the kitchen; **Add · €8.00** puts it in the order, and waits while a group lacks what it asks. Below, **View order (3) ·
+€25.50** opens the order: each line with what goes with it, its note and its amount, one less and one more (one less on
+a line of one takes it out) and the total; **Send order** sends it to the restaurant. If the business only lets
+orders in within its opening hours and it is closed now, the top says "Orders are not being taken right now" with
+"Ask the staff.", and in the order **Send order** stays off with the same notice. The amounts are the menu's; the
+restaurant prices the order again when it arrives. Once sent, the order shows at the top, under **Your orders**: each
+order that phone has sent, the newest first, with what it asks for ("2× Croquettes (Aioli) · 1× Menu of the day
+(Lentils, Hake)"), its total, the time and its status: **Pending** ("The restaurant will confirm it shortly."),
+**Accepted** ("It is on the table's check and on its way to the kitchen.") or **Rejected** ("The restaurant did not
+accept it. Ask the staff for help."). It updates on its own while one is pending, and reloading the page keeps them.
+
 ### Orders
 <!-- from WORKBOOK.md sha256:a836da678a46 -->
 Here wait the orders of the tables that did not have an open check yet and the pickup and delivery orders, from the
@@ -99,12 +129,13 @@ oldest to the newest. From here you accept each one, and it goes into its table'
 of its own) and on to the kitchen, or you reject it.
 
 #### Details
-<!-- from WORKBOOK.md sha256:4941e7b08f0d -->
+<!-- from WORKBOOK.md sha256:cf153156983a -->
 Menu **Online orders → Orders**, or the notice "2 orders to accept" of the notification centre, which leads
 here while any is left. List: Where ("Table 4 · Terrace"; "Deleted table" if it no longer exists; "Pickup · Dec 2, 2026, 1:30 PM" for
 a pickup order and "Delivery · Dec 2, 2026, 9:30 PM" for a delivery one), Customer (the name and phone of who ordered
 ahead, or "Deleted customer" if their card no longer exists, and for delivery also their address and postal code:
-"Ana García · +34600111222 · Calle Mayor 3, 2.º B · 28001"; nothing for a table's), Order (each line with
+"Ana García · +34600111222 · Calle Mayor 3, 2.º B · 28001", only "Deleted customer" if their data was erased
+(ONLINE_ORDER-F17); nothing for a table's), Order (each line with
 its quantity, what goes with it and its note: "2× Croquettes (Aioli) · 1× Menu of the day (Lentils, Hake)"; for
 delivery it ends in the delivery charge, "Delivery €2.50", or "Free delivery" if its zone charges nothing), Total and
 Sent (the time), in table or cards view. Per row, **Accept** (the tick icon) and **Reject** (the cross one), which asks
@@ -147,66 +178,45 @@ the QR and "Pickup", to cut out) and **Download QR** (the download icon: the QR'
 media or a print shop). It is one for the business, for pickup and for delivery, different from the tables', and it
 does not change. It updates on its own if another person changes the settings or the zones, or the hours are confirmed.
 
-### Table page
-<!-- from WORKBOOK.md sha256:731fe33e6666 -->
-The one the customer sees on their phone when they scan their table's QR: the business's menu, with the table they are
-at above it. From here they build their order and send it to the restaurant.
-
-#### Details
-<!-- from WORKBOOK.md sha256:ba5f194f7fdb -->
-Address `/p/<business>/order/<code>`, with no session, in the phone's language (Spanish or English). At the top, the
-business's name and "Table 4 · Terrace" (without a zone, just "Table 4"). Below, **Menus** first, with each set menu's
-closed price and its courses ("Starters · Mains · Drink"), and then each Inventory category in its order, with its
-dishes sorted by name: the photo (if it has one), the name, the description, "Allergens: Gluten, Milk" and the price.
-Dishes without a category go last, under "More dishes". Tapping a dish opens its card with the photo in large, the same
-as its row, and each modifier group with how many are chosen ("Optional · up to 2", "Choose 1") and each option with
-its allergens and what it adds ("+€0.50"); tapping a set menu opens its dishes, course by course, in the same way. On
-the card one ticks what they want from each group (in a group of one, ticking another swaps the one chosen; a full
-group leaves the rest waiting; what may be repeated has one less and one more with its count), how many and a note for
-the kitchen; **Add · €8.00** puts it in the order, and waits while a group lacks what it asks. Below, **View order (3) ·
-€25.50** opens the order: each line with what goes with it, its note and its amount, one less and one more (one less on
-a line of one takes it out) and the total; **Send order** sends it to the restaurant. If the business only lets
-orders in within its opening hours and it is closed now, the top says "Orders are not being taken right now" with
-"Ask the staff.", and in the order **Send order** stays off with the same notice. The amounts are the menu's; the
-restaurant prices the order again when it arrives. Once sent, the order shows at the top, under **Your orders**: each
-order that phone has sent, the newest first, with what it asks for ("2× Croquettes (Aioli) · 1× Menu of the day
-(Lentils, Hake)"), its total, the time and its status: **Pending** ("The restaurant will confirm it shortly."),
-**Accepted** ("It is on the table's check and on its way to the kitchen.") or **Rejected** ("The restaurant did not
-accept it. Ask the staff for help."). It updates on its own while one is pending, and reloading the page keeps them.
-
-### Order-ahead page
-<!-- from WORKBOOK.md sha256:8f79a75a5f02 -->
+#### Order-ahead page (the customer, with no session)
+<!-- from WORKBOOK.md sha256:33fbc803bd77 -->
 The one the customer sees on their phone when opening the business's order-ahead address: the same menu as a table's, with
-"Pickup" at the top. From here they build their order, give their name, their phone and the time they will come, and
-send it to the restaurant.
+what the business offers at the top, "Pickup", "Delivery" or both. From here they build their order, give their name,
+their phone and the time they will come or, for delivery, where and when it is brought to them, and send it to the
+restaurant.
 
-#### Details
-<!-- from WORKBOOK.md sha256:7c19cdd41f25 -->
-Address `/p/<business>/order`, with no session, in the phone's language. At the top, the business's name and "Pickup".
-The menu, each dish's or set menu's card and the order are those of the **Table page**. In the order, above **Send
-order**, three fields: **Name**, **Phone** and **Pickup time** (today, on the business's clock). Once sent, the order
-shows at the top, under **Your orders**, as **Pending** ("The restaurant will confirm it shortly."); when the
-restaurant accepts it, as **Accepted** ("It is on its way to the kitchen. You pay when you pick it up."), and if it
-rejects it, as **Rejected**. The hours of "Order only within opening hours" are the tables': here the pickup time
-rules. With **Orders ahead for pickup** off (ONLINE_ORDER-F12), the page says "This business is not taking pickup
-orders right now" with "Try again later or call the restaurant.", under the business's name, with no menu or order; the
-pickup orders that phone already sent stay under **Your orders**.
+Address `/p/<business>/order`, with no session, in the phone's language. At the top, the business's name and what it
+offers: "Pickup", "Delivery" or "Pickup or delivery". Delivery is only offered with **Orders ahead for delivery** on and
+some delivery zone (ONLINE_ORDER-F13). The menu, each dish's or set menu's card and the order are those of the **Table
+page**. In the order, if the business offers both, the customer picks **Pickup** (to begin with) or **Delivery**. For
+pickup, above **Send order**, three fields: **Name**, **Phone** and **Pickup time** (today, on the business's clock). For
+delivery, five: **Name**, **Phone**, **Address** ("Street, number, floor and door"), **Postal code** and **Delivery
+time**; with the postal code of a zone, the order adds the line "Delivery · €2.50" ("Delivery · Free" if it is 0) and
+the total with it, and if the dishes do not reach their zone's minimum, it says "The minimum delivery order in your
+area is €15.00: add something else." and **Send order** waits. Once sent, the order shows at the top, under **Your
+orders**, as **Pending** ("The restaurant will confirm it shortly."), a delivery one also with "Delivery · 9:30 PM"; when
+the restaurant accepts it, as **Accepted** ("It is on its way to the kitchen. You pay when you pick it up." or, for
+delivery, "It is on its way to the kitchen. You pay when you receive it."), and if it rejects it, as **Rejected**.
+The hours of "Order only within opening hours" are the tables': here the pickup or delivery time rules. If the business
+offers neither pickup nor delivery, the page says "This business is not taking pickup orders right now" (if it only
+delivered, "This business is not taking delivery orders right now") with "Try again later or call the restaurant.",
+under the business's name, with no menu or order; the orders that phone already sent stay under **Your orders**.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:8dd08c14c68b -->
+<!-- from WORKBOOK.md sha256:5a191ecd2e2d -->
 
 | Screen | Loading | Empty | Error |
 |---|---|---|---|
 | QR codes | The list loading; **Print sheet**, off until all the tables are in | "No tables yet", with **Go to Tables** for whoever can add them | The list's, with "Retry"; that of generating or regenerating, in a passing notice with its reason; "The sheet could not be printed." |
 | Settings | "Loading…"; the zones, loading; while saving, **Save** waits; while the QR is drawn, **Print QR** and **Download QR** wait | The settings, not applicable: until saved, the factory ones. Without zones, "No delivery zones yet" with "Add one for each area you deliver to, with its postal codes."; with **Orders ahead for delivery** on, instead, "Without delivery zones, nobody can order for delivery." with **Add zone** | "The settings could not be loaded."; that of saving, in a notice above **Save** with its reason; "The delivery zones could not be loaded." with "Retry"; that of saving a zone, in its window and under its field; that of deleting it, in a passing notice; "The link could not be copied: select it and copy it by hand."; "The QR could not be drawn."; "The QR could not be printed." with its reason; that of downloading, in a passing notice |
-| Orders | The list loading; while an order is accepted or rejected, its two buttons wait | "No orders to accept", with "The orders of tables without an open check will show up here." | The list's, with "Retry"; that of accepting or rejecting, in a passing notice with its reason |
-| Order-ahead page | Those of the Table page | Those of the Table page | Those of the Table page, except the QR's, which there is none of here; with **Orders ahead for pickup** off, "This business is not taking pickup orders right now" with "Try again later or call the restaurant.", with only the business's name; an empty field of the order, under the field; a phone that is not valid, its reason from Customers; "That time has already passed: pick a later one."; "There is no pickup at that time: pick a time within today's opening hours." |
+| Orders | The list loading; while an order is accepted or rejected, its two buttons wait | "No orders to accept", with "The orders of tables without an open check and those ordered ahead will show up here." | The list's, with "Retry"; that of accepting or rejecting, in a passing notice with its reason |
+| Order-ahead page | Those of the Table page | Those of the Table page | Those of the Table page, except the QR's, which there is none of here; with neither pickup nor delivery, "This business is not taking pickup orders right now" (or "… delivery orders right now", if it only delivered) with "Try again later or call the restaurant.", with only the business's name; an empty field of the order, under the field; a phone that is not valid, its reason from Customers; "That time has already passed: pick a later one."; "There is no pickup at that time: pick a time within today's opening hours." ("There is no delivery at that time…", for delivery); "We do not deliver to that postal code.", under **Postal code**; their zone's minimum order, above **Send order**; if the business turns one of the two off while ordering, its reason in the order, which stays with the other one to be sent |
 | Table page | "Loading the menu…"; on a dish's card, "Loading its options…"; while it is sent, **Send order** waits | "No dishes on the menu yet", with "Ask the staff what you can order."; the order with nothing in it, "Your order is empty" with "Add dishes from the menu." | "The menu could not be loaded." with "Retry"; on the card, "Its options could not be loaded." with "Retry"; a QR that no longer works, "This QR is no longer active" with "Ask the staff for help.", with nothing of the business; a refused order, its reason in the order, which stays to be sent again; without a connection, "No connection. Check it and send the order again."; outside the opening hours, if the business only lets orders in within them, "Orders are not being taken right now" with "Ask the staff."; if **Your orders** cannot be brought up to date, "Reconnecting…" and what is painted stays |
 
 "Reconnecting…" while the live connection recovers (what is painted stays).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:70b72bff717b -->
+<!-- from WORKBOOK.md sha256:bdf63c700b17 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -223,13 +233,13 @@ pickup orders that phone already sent stay under **Your orders**.
 | ONLINE_ORDER-F11 | The customer sees whether their pickup order was accepted | done |
 | ONLINE_ORDER-F12 | Turn on pickup orders and share their address | done |
 | ONLINE_ORDER-F13 | Turn on delivery orders and their delivery zones | done |
-| ONLINE_ORDER-F14 | The customer orders for delivery | not done |
+| ONLINE_ORDER-F14 | The customer orders for delivery | done |
 | ONLINE_ORDER-F15 | Accept or reject a delivery order | done |
-| ONLINE_ORDER-F16 | The customer sees whether their delivery order was accepted | not done |
-| ONLINE_ORDER-F17 | Erase a customer's personal data (GDPR) | not done |
+| ONLINE_ORDER-F16 | The customer sees whether their delivery order was accepted | done |
+| ONLINE_ORDER-F17 | Erase a customer's personal data (GDPR) | done |
 
 ### ONLINE_ORDER-F01 Generate or regenerate a table's QR
-<!-- from WORKBOOK.md sha256:8ca4c9e30385 -->
+<!-- from WORKBOOK.md sha256:93ae516cefa9 -->
 Status: done
 Actor: owner, administrator or manager; the assistant, with the session of whoever speaks
 Screen: QR codes
@@ -239,7 +249,7 @@ Steps:
 2. Press **Regenerate QR**: the confirmation names the table and warns that the printed QR stops working at that
    moment. The assistant shows the same on its card.
 3. On confirming, the table gets a new code: the previous one stops opening the table's page at that moment, and a
-   notice asks to print the new one (**Print QR**, ONLINE_ORDER-F02).
+   notice asks to print the new one (**Print QR**).
 4. A table that has no code yet gets its first one with **Generate QR**, without confirmation, because nothing printed
    stops working; **Generate the missing QR codes** gives one, one after another, to every table that has none yet.
 In: the table, from Tables.
@@ -249,10 +259,10 @@ table does not exist in this business."); the number repeats across zones and no
 zone); whoever asks cannot change the tables' QR codes ("You do not have permission"; on screen the buttons do not
 show). **Generate the missing QR codes** stops at the first table that fails: the ones before it already have their
 QR.
-Involved: TABLE-F02, TABLE-F04
+Involved: ONLINE_ORDER-F02, TABLE-F02, TABLE-F04
 
 ### ONLINE_ORDER-F02 See and print the tables' QR sheet
-<!-- from WORKBOOK.md sha256:da167843a9cd -->
+<!-- from WORKBOOK.md sha256:6bd9b57ff9c2 -->
 Status: done
 Actor: owner, administrator or manager; the assistant, with the session of whoever speaks, gives the list
 Screen: QR codes
@@ -267,10 +277,10 @@ Out: nothing; it only reads and prints.
 If it fails: without tables, "No tables yet", with **Go to Tables**; if the device does not print, "The sheet could not
 be printed."; whoever cannot see the tables' QR codes does not see the tab ("You do not have permission" through the
 API).
-Involved: TABLE-F02, WEBSITE-F09
+Involved: ONLINE_ORDER-F01, TABLE-F02, WEBSITE-F09
 
 ### ONLINE_ORDER-F03 The customer opens the menu from their table's QR
-<!-- from WORKBOOK.md sha256:3121c94b9e9a -->
+<!-- from WORKBOOK.md sha256:1c2cb12d924f -->
 Status: done
 Actor: customer (no session)
 Screen: Table page
@@ -287,10 +297,10 @@ Out: nothing; it only reads. The page shows no costs, stock, taxes or anything a
 If it fails: a QR that no longer works (regenerated, or of a deleted table) shows "This QR is no longer active" with
 "Ask the staff for help.", and nothing of the business; with no dishes on sale, "No dishes on the menu yet"; if the
 menu does not load, "The menu could not be loaded." with "Retry".
-Involved: ONLINE_ORDER-F01, INVENTORY-F36, COMBO-F14
+Involved: ONLINE_ORDER-F01, INVENTORY-F36, COMBO-F14, REDSYS-F03
 
 ### ONLINE_ORDER-F04 The customer orders from their table
-<!-- from WORKBOOK.md sha256:92145ea7bd97 -->
+<!-- from WORKBOOK.md sha256:dade6580d613 -->
 Status: done
 Actor: customer (no session)
 Screen: Table page
@@ -298,9 +308,8 @@ Steps:
 1. On their table's menu, taps a dish or a set menu, ticks its modifiers or the dishes of each course, chooses how
    many, writes a note for the kitchen if they want and taps **Add**.
 2. Taps **View order**: checks each line and the total, changes how many or takes one out.
-3. Taps **Send order**: the order is saved at the restaurant and shows under **Your orders** (ONLINE_ORDER-F06). If
-   the table has an open check, or the business accepts orders automatically (ONLINE_ORDER-F07), it goes into it; if
-   not, it waits to be accepted (ONLINE_ORDER-F05).
+3. Taps **Send order**: the order is saved at the restaurant and shows under **Your orders**. If the table has an open
+   check, or the business accepts orders automatically, it goes into it; if not, it waits to be accepted.
 In: the menu (Inventory and, when they are on, Modifiers and Menus) and the table (Tables).
 Out: the table's order, each dish with its modifiers and each set menu with its dishes at the menu's price, and its
 notice.
@@ -314,7 +323,7 @@ right now. Ask the staff."); without a connection ("No connection. Check it and 
 Involved: ONLINE_ORDER-F03, ONLINE_ORDER-F05, ONLINE_ORDER-F06, ONLINE_ORDER-F07
 
 ### ONLINE_ORDER-F05 Accept or reject a table's first order
-<!-- from WORKBOOK.md sha256:40a386d540bf -->
+<!-- from WORKBOOK.md sha256:201e8d5c6c42 -->
 Status: done
 Actor: employee, manager, administrator or owner; the assistant, with the session of whoever speaks
 Screen: Orders
@@ -322,8 +331,8 @@ Steps:
 1. If the table already has an open check, the order goes into it without waiting and is sent to the kitchen with
    everything the check had not sent yet, also what the waiter had entered at the POS.
 2. If not, the order waits: the notification centre says "1 order to accept" and leads to **Orders**, with each
-   pending order: the table, what it asks for, its total and when it arrived. With «Accept orders automatically» on
-   (ONLINE_ORDER-F07) it does not wait: it opens the table's check on its own, as when it is accepted, with no waiter.
+   pending order: the table, what it asks for, its total and when it arrived. With "Accept orders automatically" on
+   it does not wait: it opens the table's check on its own, as when it is accepted, with no waiter.
 3. Tap **Accept**: the table's check opens, as when seating someone in Tables, the lines go in at Sales' prices and are
    sent to the kitchen; the order leaves the list.
 4. Or tap **Reject** and confirm: the order leaves the list and the table's check does not change.
@@ -338,15 +347,15 @@ a dish is no longer sold: their reason), and then it is rejected; whoever may no
 Involved: ONLINE_ORDER-F04, ONLINE_ORDER-F06, ONLINE_ORDER-F07, TABLE-F10, TABLE-F18, SALE-F20, KITCHEN-F05
 
 ### ONLINE_ORDER-F06 The customer sees whether their order was accepted
-<!-- from WORKBOOK.md sha256:f8a9542e5372 -->
+<!-- from WORKBOOK.md sha256:9740bce2ff4f -->
 Status: done
 Actor: customer (no session)
 Screen: Table page
 Steps:
-1. After sending their order (ONLINE_ORDER-F04), the table's page shows it at the top, under **Your orders**, with
-   what it asks for, its total, the time and its status: **Pending** while the restaurant decides it; **Accepted** if
-   the table had an open check, if the business accepts orders automatically or when an employee accepts it; **Rejected** if an employee rejects it, with "Ask the
-   staff for help.".
+1. After sending their order, the table's page shows it at the top, under **Your orders**, with what it asks for, its
+   total, the time and its status: **Pending** while the restaurant decides it; **Accepted** if the table had an open
+   check, if the business accepts orders automatically or when an employee accepts it; **Rejected** if an employee
+   rejects it, with "Ask the staff for help.".
 2. While one is pending, the page updates on its own: when an employee decides it, its status changes without
    touching anything.
 3. On reloading the page the orders that phone sent are still there; those of another phone at the table are not.
@@ -358,15 +367,15 @@ until it is back.
 Involved: ONLINE_ORDER-F04, ONLINE_ORDER-F05
 
 ### ONLINE_ORDER-F07 Set up ordering from the table
-<!-- from WORKBOOK.md sha256:889753e4126b -->
+<!-- from WORKBOOK.md sha256:443dab2d8088 -->
 Status: done
 Actor: owner or administrator; the assistant, with the session of whoever speaks
 Screen: Settings
 Steps:
 1. Open **Online orders → Settings**.
 2. Turn **Accept orders automatically** on or off (off from the factory). Off, the first order of a table without an
-   open check waits for an employee to accept it (ONLINE_ORDER-F05). On, every order goes into the table's check on its
-   own and on to the kitchen; if the table has no check, it opens one with the origin «Online order» and no waiter.
+   open check waits for an employee to accept it. On, every order goes into the table's check on its
+   own and on to the kitchen; if the table has no check, it opens one with the origin "Online order" and no waiter.
 3. Turn **Order only within opening hours** on or off (off from the factory). On, outside the opening hours of
    Schedules the table's page still shows the menu, but says "Orders are not being taken right now" and does not let
    them be sent; within the opening hours, ordering works as always.
@@ -399,19 +408,18 @@ If it fails: does not apply; the order itself sets it.
 Involved: ONLINE_ORDER-F05, SALE-F19, KITCHEN-F05
 
 ### ONLINE_ORDER-F09 The customer orders ahead for pickup
-<!-- from WORKBOOK.md sha256:6c4405a05548 -->
+<!-- from WORKBOOK.md sha256:b875fea4cab7 -->
 Status: done
 Actor: customer (no session)
 Screen: Order-ahead page
 Steps:
-1. Opens the business's order-ahead address (`/p/<business>/order`), the one the business shares (ONLINE_ORDER-F12): the
-   same menu as a table's (ONLINE_ORDER-F03), with "Pickup" at the top instead of the table.
-2. Builds their order as at a table: dishes and set menus with their modifiers, how many and a note for the kitchen
-   (ONLINE_ORDER-F04).
+1. Opens the business's order-ahead address, the one the business shares: the same menu as a table's, with "Pickup" at
+   the top instead of the table.
+2. Builds their order as at a table: dishes and set menus with their modifiers, how many and a note for the kitchen.
 3. Taps **View order**, checks the lines and the total, and writes their **Name**, their **Phone** and the **Pickup
    time**, today and on the business's clock.
-4. Taps **Send order**: the order is saved and waits in the restaurant's **Orders** to be accepted or rejected
-   (ONLINE_ORDER-F10); on the page it shows under **Your orders** as **Pending** (ONLINE_ORDER-F11).
+4. Taps **Send order**: the order is saved and waits in the restaurant's **Orders** to be accepted or rejected; on the
+   page it shows under **Your orders** as **Pending**.
 In: the menu (as at a table), today's hours (Schedules) and Customers: the customer is looked up by their phone (the
 one with the same name, if several share it) and, if not found, their card is created with the source "Website".
 Out: the order, each dish and set menu at the menu's price, with the customer's card and the pickup time, pending in
@@ -426,7 +434,7 @@ Involved: ONLINE_ORDER-F03, ONLINE_ORDER-F04, ONLINE_ORDER-F10, ONLINE_ORDER-F11
 SCHEDULE-F10, CUSTOMER-F01
 
 ### ONLINE_ORDER-F10 Accept or reject a pickup order
-<!-- from WORKBOOK.md sha256:1a28df3bcf49 -->
+<!-- from WORKBOOK.md sha256:1225f51959e0 -->
 Status: done
 Actor: employee, manager, administrator or owner; the assistant, with the session of who speaks
 Screen: Orders
@@ -437,9 +445,9 @@ Steps:
 2. Taps **Accept**: a takeaway check of Sales opens, titled with the customer's name and the pickup time ("Ana García ·
    13:30"), with the source "Online order" and the card's customer; the lines go in at Sales' prices and are sent to the
    kitchen as a takeaway order ("Takeaway"), with that title. The pickup order leaves the list and the customer sees it
-   accepted (ONLINE_ORDER-F11).
+   accepted.
 3. Or taps **Reject** and confirms ("Reject Ana García's pickup order?"): it leaves the list and the customer sees it
-   rejected (ONLINE_ORDER-F11).
+   rejected.
 4. It is charged on pickup, at the POS, like any check: the charge already brings the customer.
 5. If the customer's card was merged into another in Customers, the pickup order moves to the card that stays, and the
    check opens with it. If it was deleted, the pickup order is accepted all the same: the check opens without a customer
@@ -454,15 +462,14 @@ Involved: ONLINE_ORDER-F09, ONLINE_ORDER-F11, ONLINE_ORDER-F15, SALE-F19, SALE-F
 CUSTOMER-F19
 
 ### ONLINE_ORDER-F11 The customer sees whether their pickup order was accepted
-<!-- from WORKBOOK.md sha256:4b665a4b3af2 -->
+<!-- from WORKBOOK.md sha256:a31a5e0b32df -->
 Status: done
 Actor: customer (no session)
 Screen: Order-ahead page
 Steps:
-1. After sending their order (ONLINE_ORDER-F09), the page shows it at the top, under **Your orders**, as at a table
-   (ONLINE_ORDER-F06): **Pending** while the restaurant decides, **Accepted** when an employee accepts it, with "It is
-   on its way to the kitchen. You pay when you pick it up.", and **Rejected** if they reject it, with "Ask the staff for
-   help.".
+1. After sending their order, the page shows it at the top, under **Your orders**, as at a table: **Pending** while the
+   restaurant decides, **Accepted** when an employee accepts it, with "It is on its way to the kitchen. You pay when you
+   pick it up.", and **Rejected** if they reject it, with "Ask the staff for help.".
 2. While it is pending, the page updates on its own; on reload, it is still there.
 In: the pickup orders that phone sent from the order-ahead address.
 Out: nothing; it is only read. The page does not say who decided it nor anything of other orders.
@@ -493,7 +500,7 @@ QR could not be printed." with its reason.
 Involved: ONLINE_ORDER-F07, ONLINE_ORDER-F09, ONLINE_ORDER-F13, SCHEDULE-F03
 
 ### ONLINE_ORDER-F13 Turn on delivery orders and their delivery zones
-<!-- from WORKBOOK.md sha256:3b742b163d5e -->
+<!-- from WORKBOOK.md sha256:895527897925 -->
 Status: done
 Actor: owner or administrator; the assistant, with the session of who speaks
 Screen: Settings
@@ -506,9 +513,9 @@ Steps:
    asks for confirmation ("Delete the Centre zone?").
 2. Turns on **Orders ahead for delivery** (off from the factory) and taps **Save**: it applies from the next order. Off,
    the page does not offer delivery, through the public API either.
-3. Delivery orders use the same address and the same QR as pickup orders (ONLINE_ORDER-F12): the block is called
+3. Delivery orders use the same address and the same QR as pickup orders: the block is called
    **Order-ahead address**, and the page it opens, **Order-ahead page**, where the customer picks **Pickup** or
-   **Delivery** (ONLINE_ORDER-F14).
+   **Delivery**.
 4. Changing or deleting a zone applies from the next order: those already waiting keep the delivery charge they were
    sent with.
 In: the app's settings, its delivery zones and the business's hours (Schedules), which says whether its week is
@@ -525,38 +532,36 @@ will only be able to get deliveries in the factory week (Monday to Friday, 9:00 
 Involved: ONLINE_ORDER-F12, ONLINE_ORDER-F14, SCHEDULE-F03
 
 ### ONLINE_ORDER-F14 The customer orders for delivery
-<!-- from WORKBOOK.md sha256:f1f023f09eba -->
-Status: not done — the Order-ahead page is missing: choosing **Delivery**, the address, the postal code and the
-delivery time, their zone's **Delivery** line and the minimum order notice; the delivery order is already sent through
-the public API and waits in **Orders** with its delivery charge
+<!-- from WORKBOOK.md sha256:1d4560c9a8db -->
+Status: done
 Actor: customer (no session)
 Screen: Order-ahead page
 Steps:
-1. Opens the business's order-ahead address (`/p/<business>/order`), the same as the pickup one (ONLINE_ORDER-F13), and
-   builds their order with the same menu, as at a table (ONLINE_ORDER-F03 and ONLINE_ORDER-F04).
+1. Opens the business's order-ahead address, the same as the pickup one, and builds their order with the same menu, as
+   at a table.
 2. Taps **View order** and, if the business also offers pickup, picks **Delivery**. Writes their **Name**, their
    **Phone**, their **Address** (street, number, floor and door), their **Postal code** and the **Delivery time**, today
    and on the business's clock.
 3. With the postal code of a delivery zone, the order adds the **Delivery** line with what it costs in their zone
    ("Delivery · €2.50"; "Delivery · Free" if it is 0) and the total with it. If the dishes do not reach their zone's
    minimum, it says "The minimum delivery order in your area is €15.00: add something else." and **Send order** waits.
-4. Taps **Send order**: the order is saved and waits in the restaurant's **Orders** to be accepted or rejected
-   (ONLINE_ORDER-F15); on the page it shows under **Your orders** as **Pending** (ONLINE_ORDER-F16).
+4. Taps **Send order**: the order is saved and waits in the restaurant's **Orders** to be accepted or rejected; on the
+   page it shows under **Your orders** as **Pending**.
 In: the menu (as at a table), the delivery zones (ONLINE_ORDER-F13), today's hours (Schedules) and Customers, as when
 ordering ahead for pickup: the customer is looked up by their phone (the one with the same name, if several share it)
 and, if not found, their card is created with the source "Website".
 Out: the order, each dish and set menu at the menu's price, with the customer's card, the address, the postal code, the
 delivery time and their zone's delivery charge, pending in **Orders**, and its notice.
-If it fails: nothing is saved and the order stays on the phone to be sent again. The same reasons as when ordering
-ahead for pickup (ONLINE_ORDER-F09), with "There is no delivery at that time: pick a time within today's opening hours."
-instead of the pickup one; the address or the postal code is missing (the field says so); the postal code is in no zone
-("We do not deliver to that postal code."); the dishes do not reach their zone's minimum order; the business turned
-delivery orders off while ordering ("This business is not taking delivery orders right now").
+If it fails: nothing is saved and the order stays on the phone to be sent again. The same reasons as when ordering ahead
+for pickup, with "There is no delivery at that time: pick a time within today's opening hours." instead of the pickup
+one; the address or the postal code is missing (the field says so); the postal code is in no zone ("We do not deliver to
+that postal code."); the dishes do not reach their zone's minimum order; the business turned delivery orders off while
+ordering ("This business is not taking delivery orders right now").
 Involved: ONLINE_ORDER-F03, ONLINE_ORDER-F04, ONLINE_ORDER-F09, ONLINE_ORDER-F13, ONLINE_ORDER-F15, ONLINE_ORDER-F16,
 SCHEDULE-F10, CUSTOMER-F01
 
 ### ONLINE_ORDER-F15 Accept or reject a delivery order
-<!-- from WORKBOOK.md sha256:8b0df9606d44 -->
+<!-- from WORKBOOK.md sha256:59feb50c6fd4 -->
 Status: done
 Actor: employee, manager, administrator or owner; the assistant, with the session of who speaks
 Screen: Orders
@@ -569,10 +574,10 @@ Steps:
    order" and the card's customer. The lines go in at Sales' prices, and so does the **Delivery** line, with the delivery
    charge the customer saw, at the "Restaurant — delivery" tax of Taxes and with the address, the postal code and the
    phone in its note ("Calle Mayor 3, 2.º B · 28001 · +34600111222"). It all goes to the kitchen as a delivery order
-   ("Delivery"). The order leaves the list and the customer sees it accepted (ONLINE_ORDER-F16). Whoever accepts does
+   ("Delivery"). The order leaves the list and the customer sees it accepted. Whoever accepts does
    not need the permission to sell at an open price: the delivery charge is the zone's, nobody types it.
 3. Or taps **Reject** and confirms ("Reject Ana García's delivery order?"): it leaves the list and the customer sees it
-   rejected (ONLINE_ORDER-F16).
+   rejected.
 4. Whoever delivers takes the printed check (the bill), with the address and the phone in the delivery line's note, and
    it is charged on delivery: back at the POS, like any check; the charge already brings the customer.
 5. If the customer's card was merged into another in Customers, the order moves to the one that stays, as for pickup.
@@ -583,34 +588,35 @@ Out: the delivery check with its lines, the delivery charge and the kitchen tick
 decided it and when, and its notice.
 If it fails: nothing changes, the order keeps waiting and the notice says why. Another employee already decided it
 ("This order has already been decided."); Sales does not let it in (a dish is no longer sold: its reason); the
-customer's data was erased (ONLINE_ORDER-F17) and there is nowhere to take it ("This order no longer has a delivery
+customer's data was erased and there is nowhere to take it ("This order no longer has a delivery
 address: reject it."); whoever cannot accept orders or write in a check of Sales ("You do not have permission").
 Involved: ONLINE_ORDER-F10, ONLINE_ORDER-F14, ONLINE_ORDER-F16, ONLINE_ORDER-F17, SALE-F20, SALE-F21, KITCHEN-F05,
 CUSTOMER-F13, TAX-F16
 
 ### ONLINE_ORDER-F16 The customer sees whether their delivery order was accepted
-<!-- from WORKBOOK.md sha256:58dae0381058 -->
-Status: not done — the delivery order under Your orders is missing
+<!-- from WORKBOOK.md sha256:cf53cad3e9a7 -->
+Status: done
 Actor: customer (no session)
 Screen: Order-ahead page
 Steps:
-1. After sending their order (ONLINE_ORDER-F14), the page shows it under **Your orders** like a pickup one
-   (ONLINE_ORDER-F11), with "Delivery · 21:30" and its total with the delivery charge: **Pending** while the restaurant
-   decides, **Accepted** when an employee accepts it, with "It is on its way to the kitchen. You pay when you receive
-   it.", and **Rejected** if they reject it, with "Ask the staff for help.".
+1. After sending their order, the page shows it under **Your orders** like a pickup one, with "Delivery · 9:30 PM" and
+   its total with the delivery charge: **Pending** while the restaurant decides, **Accepted** when an employee accepts
+   it, with "It is on its way to the kitchen. You pay when you receive it.", and **Rejected** if they reject it, with
+   "Ask the staff for help.".
 2. While it is pending, the page updates on its own; on reload, it is still there.
 In: the orders that phone sent from the order-ahead address.
-Out: nothing; it is only read. The page does not say who decided it nor anything of other orders.
+Out: nothing; it is only read. The page does not say who decided it nor anything of other orders, nor again in whose
+name it is nor where it goes: the same once the customer's data is erased (ONLINE_ORDER-F17).
 If it fails: without a connection, "Reconnecting…" and what is painted stays until it comes back.
-Involved: ONLINE_ORDER-F11, ONLINE_ORDER-F14, ONLINE_ORDER-F15
+Involved: ONLINE_ORDER-F11, ONLINE_ORDER-F14, ONLINE_ORDER-F15, ONLINE_ORDER-F17
 
 ### ONLINE_ORDER-F17 Erase a customer's personal data (GDPR)
-<!-- from WORKBOOK.md sha256:8b6b8862fe12 -->
-Status: not done — erasing the address of delivery orders is missing
+<!-- from WORKBOOK.md sha256:a994639c4243 -->
+Status: done
 Actor: system
 Screen: Orders
 Steps:
-1. A card's personal data is erased in Customers (CUSTOMER-F16).
+1. A card's personal data is erased in Customers.
 2. Its delivery orders are left without an address or a postal code, also those already accepted or rejected. The name
    and the phone are not copied here: they come from the card. **Orders** says "Deleted customer", without an address.
 3. The delivery time, the lines, the delivery charge, the total and the status are kept. The check of Sales and its
@@ -618,7 +624,7 @@ Steps:
 In: Customers' notice of erased data, with the card's id.
 Out: that card's orders without an address. Repeated, it changes nothing.
 If it fails: does not apply; the system does it on its own, and a notice not handled is tried again.
-Involved: ONLINE_ORDER-F15, CUSTOMER-F16
+Involved: ONLINE_ORDER-F15, ONLINE_ORDER-F16, CUSTOMER-F16
 
 ## Services: what comes in and what goes out
 <!-- from WORKBOOK.md sha256:573fa44af031 -->
@@ -628,14 +634,14 @@ whoever speaks), with the same rules and permissions. A table is named by its id
 and, if it repeats, its zone.
 
 ### What it offers: queries
-<!-- from WORKBOOK.md sha256:732cbff9814d -->
+<!-- from WORKBOOK.md sha256:dbca516e6d5d -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
 | The tables in the floor plan's order, each with its zone and, if it already has one, its code, the address of its page and when it was generated, in pages (up to 100) | see the tables' QR codes (+ see tables) | F02 | `online_order.qr_code.list` |
 | The menu of a code's table, or without a code the order-ahead one: the business's name, the table's number and zone, whether ordering is possible now, the dishes on sale shown on the menu by category and the set menus with their dishes; without a code, also whether orders ahead for pickup and delivery orders are off (off, or without delivery zones) and, with delivery orders on, the postal codes, the minimum order and the delivery charge of each zone, without its name; with both off, only the business's name and that they are off | anyone with the table's QR or the order-ahead address, without a session | F03, F07, F09, F12, F13, F14 | `online_order.public.menu` |
 | The modifier groups of a dish of that menu, with their options; without a code and with orders ahead for pickup and delivery orders off, nothing (409 `online_order.pickup_off`) | anyone with the table's QR or the order-ahead address, without a session | F03, F09, F12, F14 | `online_order.public.options` |
-| The orders a phone sent from a code's table, or without a code its pickup orders, by their ids and from the newest to the oldest, each with what it asks for, its total, when it arrived, its pickup time and its status (pending, accepted or rejected); those of another table are left out | anyone with the table's QR or the order-ahead address, without a session | F06, F11 | `online_order.public.orders` |
+| The orders a phone sent from a code's table, or without a code its pickup and delivery orders, by their ids and from the newest to the oldest, each with what it asks for, its total (with the delivery charge), when it arrived, its pickup or delivery time and its status (pending, accepted or rejected), without anyone's name, phone or address; those of another table are left out | anyone with the table's QR or the order-ahead address, without a session | F06, F11, F16 | `online_order.public.orders` |
 | The orders waiting, from the oldest to the newest, each with its table (or, if ordered ahead, the customer's name and phone and the pickup or delivery time; for delivery, also the address, the postal code and the delivery charge), its lines, its total (with the delivery charge) and when it arrived, in pages (up to 100) | see the tables' orders | F05, F10, F14, F15 | `online_order.order.list` |
 | How many orders are waiting (the notice of the notification centre) | see the tables' orders | F05 | `online_order.order.count_pending` |
 | One order by its id, whatever its state, with its table as the floor plan names it ("Deleted table" if it no longer exists) | see the tables' orders | F05 | `online_order.order.get` |
@@ -667,7 +673,7 @@ Regenerating is **high risk** for the assistant: the printed QR stops working an
 asks for confirmation before doing it.
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:a74855cdd8b5 -->
+<!-- from WORKBOOK.md sha256:60b2af8fd258 -->
 
 | Notice | When | What it carries |
 |---|---|---|
@@ -677,19 +683,20 @@ asks for confirmation before doing it.
 | `online_order.order.rejected` | An order is rejected | The order (`order_id`), the table (`table_id`; empty for a pickup order) and its total (`total`) |
 | `online_order.settings.updated` | The settings are saved | The settings that changed (`fields`) |
 | `online_order.customer.reassigned` | The orders of a card merged into another move to the one that stays | The card that stays (`id`) and the merged one (`absorbed_id`) |
+| `online_order.customer.erased` | A card's delivery orders are left without an address because its data was erased | The card (`id`) |
 | `online_order.delivery_zone.created` | A delivery zone is created | The zone (`id`) |
 | `online_order.delivery_zone.updated` | A delivery zone is changed | The zone (`id`) |
 | `online_order.delivery_zone.deleted` | A delivery zone is deleted | The zone (`id`) |
 
 ### What it reacts to
-<!-- from WORKBOOK.md sha256:4252f5413b81 -->
+<!-- from WORKBOOK.md sha256:59ccc0fadd9b -->
 
-| Notice | From | What it does | Service |
-|---|---|---|---|
-| Cards merged (`customer.customer.merged`) | Customers | Moves the merged card's orders to the one that stays (F10) | `online_order.customer.reassign` |
+| Notice | From | What it does | Flows | Service |
+|---|---|---|---|---|
+| Cards merged (`customer.customer.merged`) | Customers | Moves the merged card's orders to the one that stays | F10, F15 | `online_order.customer.reassign` |
+| Data erased (`customer.customer.erased`) | Customers | Empties the address and the postal code of the card's delivery orders | F17 | `online_order.customer.erase` |
 
-Deleting a card or erasing its data asks nothing here: the order does not copy the name nor the phone, it reads them from
-the card.
+Deleting a card asks nothing here: the order does not copy the name nor the phone, it reads them from the card.
 
 ### Who can do what
 <!-- from WORKBOOK.md sha256:526fb0082640 -->

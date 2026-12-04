@@ -132,7 +132,7 @@ describe('CustomerListPage: the screen', () => {
       ['source', 'Source', 'select'],
       ['is_active', 'Active', 'select'],
     ]);
-    expect(fields[0].options?.map((o) => o.value)).toEqual(['walk_in', 'phone', 'whatsapp', 'website', 'social', 'referral', 'import', 'other']);
+    expect(fields[0].options?.map((o) => o.value)).toEqual(['walk_in', 'phone', 'whatsapp', 'email', 'website', 'social', 'referral', 'import', 'other']);
     expect(fields[1].options).toEqual([
       { value: 'true', label: 'Active' },
       { value: 'false', label: 'Not active' },

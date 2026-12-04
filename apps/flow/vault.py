@@ -1,64 +1,38 @@
-"""The automations' secrets box (WORKBOOK FLOW-F26; the old hub's ``secret_box.rs``).
+"""The automations' secrets box (WORKBOOK FLOW-F26).
 
-A secret's value is sealed with Fernet (AES-128-CBC + HMAC-SHA256, from ``cryptography``) under
-``settings.FLOW_SECRETS_KEY`` (Secrets Manager in AWS; never in the code) and is only opened to make a call
+A secret's value is sealed (``base.sealing``) under ``settings.FLOW_SECRETS_KEY`` and is only opened to make a call
 of a «Call another system» step. Nothing gives it back: no route, live query, history, «Try it» or log.
 What a call leaves (its answer, its error) goes through ``mask``/``mask_any``, which hide every value it
 used; the hiding is by exact match, so a value the other system sends back encoded (base64, URL) is not
-hidden (the old hub's documented limit).
+hidden.
 """
 
-import binascii
 from collections.abc import Iterable
 from typing import Any
 
-from cryptography.fernet import Fernet, InvalidToken
-from django.conf import settings
+from base import sealing
 
 #: What a secret's value becomes wherever it would show.
 MASK = "••••"
+_KEY_NAME = "FLOW_SECRETS_KEY"
 
-
-class Unavailable(Exception):
-    """This server has no usable ``FLOW_SECRETS_KEY``: no secret can be kept or used."""
-
-
-class Unreadable(Exception):
-    """A kept value this server's key cannot open (the key changed)."""
-
-
-def _fernet() -> Fernet | None:
-    key = str(getattr(settings, "FLOW_SECRETS_KEY", "") or "").strip()
-    if not key:
-        return None
-    try:
-        return Fernet(key)
-    except ValueError, TypeError, binascii.Error:
-        return None
+Unavailable = sealing.Unavailable
+Unreadable = sealing.Unreadable
 
 
 def available() -> bool:
     """Whether this server can keep and use secrets."""
-    return _fernet() is not None
+    return sealing.available(_KEY_NAME)
 
 
 def seal(value: str) -> str:
     """``value`` encrypted, as text; ``Unavailable`` without a usable key."""
-    fernet = _fernet()
-    if fernet is None:
-        raise Unavailable("FLOW_SECRETS_KEY is not set or is not a Fernet key.")
-    return fernet.encrypt(value.encode()).decode()
+    return sealing.seal(value, key_name=_KEY_NAME)
 
 
 def open_value(token: str) -> str:
     """The value ``seal`` kept; ``Unavailable`` without a key, ``Unreadable`` if this key cannot open it."""
-    fernet = _fernet()
-    if fernet is None:
-        raise Unavailable("FLOW_SECRETS_KEY is not set or is not a Fernet key.")
-    try:
-        return fernet.decrypt(token.encode()).decode()
-    except InvalidToken, ValueError, UnicodeDecodeError:
-        raise Unreadable("The kept secret cannot be opened with this server's key.") from None
+    return sealing.open_value(token, key_name=_KEY_NAME)
 
 
 def mask(text: str, values: Iterable[str]) -> str:

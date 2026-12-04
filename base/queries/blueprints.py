@@ -48,7 +48,7 @@ IMPORTS_SHOWN = 50
             "en": (
                 "which business templates can I start from?",
                 "show me the business templates",
-                "is there a template for a bakery?",
+                "is there a business template for a bakery?",
             ),
             "es": (
                 "¿qué plantillas de negocio hay?",

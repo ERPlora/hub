@@ -174,11 +174,12 @@ describe('OPERATION_ROUTES', () => {
     });
   });
 
-  it('binds the 62 routed sale operations to apps/sale/api.py: queries by GET, commands by POST; the reaction to a merge has no route (the territory’s tax is Taxes’ tax.settings.get)', () => {
+  it('binds the 63 routed sale operations to apps/sale/api.py: queries by GET, commands by POST; the reaction to a merge has no route (the territory’s tax is Taxes’ tax.settings.get)', () => {
     const sale = Object.fromEntries(Object.entries(OPERATION_ROUTES).filter(([op]) => op.startsWith('sale.')));
     expect(sale).toEqual({
       'sale.sale.list': { method: 'get', path: '/api/sale/sales' },
       'sale.sale.complete': { method: 'post', path: '/api/sale/sales' },
+      'sale.sale.payment_methods': { method: 'get', path: '/api/sale/sales/payment_methods' },
       'sale.sale.get': { method: 'get', path: '/api/sale/sales/detail' },
       'sale.sale.by_idempotency_key': { method: 'get', path: '/api/sale/sales/by_key' },
       'sale.sale.stats': { method: 'get', path: '/api/sale/sales/stats' },
@@ -317,7 +318,7 @@ describe('OPERATION_ROUTES', () => {
     expect(Object.keys(OPERATION_ROUTES).filter((op) => op.startsWith('cash_register.'))).toHaveLength(19);
   });
 
-  it('binds the forty-five routed invoice operations to apps/invoice/api.py (issuer.sync is the system\'s)', () => {
+  it('binds the fifty-two routed invoice operations to apps/invoice/api.py (issuer.sync is the system\'s)', () => {
     expect(OPERATION_ROUTES).toMatchObject({
       'invoice.invoice.list': { method: 'get', path: '/api/invoice/invoices' },
       'invoice.invoice.export': { method: 'get', path: '/api/invoice/invoices/export' },
@@ -364,8 +365,16 @@ describe('OPERATION_ROUTES', () => {
       'invoice.quote_email.send': { method: 'post', path: '/api/invoice/quote_emails/send' },
       'invoice.quote_numbering.get': { method: 'get', path: '/api/invoice/quote_numbering' },
       'invoice.quote_numbering.update': { method: 'post', path: '/api/invoice/quote_numbering' },
+      // The templates of quotes and invoices (INVOICE-F39).
+      'invoice.template.list': { method: 'get', path: '/api/invoice/templates' },
+      'invoice.template.get': { method: 'get', path: '/api/invoice/templates/detail' },
+      'invoice.template.create': { method: 'post', path: '/api/invoice/templates' },
+      'invoice.template.update': { method: 'post', path: '/api/invoice/templates/update' },
+      'invoice.template.delete': { method: 'post', path: '/api/invoice/templates/delete' },
+      'invoice.template.logo_set': { method: 'post', path: '/api/invoice/templates/logo' },
+      'invoice.template.logo_remove': { method: 'post', path: '/api/invoice/templates/logo/remove' },
     });
-    expect(Object.keys(OPERATION_ROUTES).filter((op) => op.startsWith('invoice.'))).toHaveLength(45);
+    expect(Object.keys(OPERATION_ROUTES).filter((op) => op.startsWith('invoice.'))).toHaveLength(52);
   });
 
   it('names every operation <app>.<entity>.<action> and keeps every route under /api/', () => {

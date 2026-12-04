@@ -36,10 +36,18 @@ class PublicRecordOut(Schema):
     qr_url: str
 
 
+class PublicLookOut(Schema):
+    """How the A4 of the full invoice looks (INVOICE-F39)."""
+
+    color: str = Field(description="Its colour (#rrggbb).")
+    logo: str = Field(description="Its logo, a data: image; empty without one.")
+
+
 class PublicTicketOut(Schema):
     ticket: PublicTicketSummaryOut
     invoice: InvoiceOut | None = Field(description="The full invoice that replaces it; none until it is asked for.")
     record: PublicRecordOut | None = Field(description="Its VeriFactu QR; none without VeriFactu or a full invoice.")
+    look: PublicLookOut | None = Field(description="How its A4 looks; none without a full invoice.")
 
 
 class PublicIssueOut(Schema):
@@ -47,3 +55,4 @@ class PublicIssueOut(Schema):
     already: bool = Field(description="The ticket already had it: the same one, nothing new.")
     invoice: InvoiceOut
     record: PublicRecordOut | None = Field(description="Its VeriFactu QR; none without VeriFactu.")
+    look: PublicLookOut = Field(description="How its A4 looks.")

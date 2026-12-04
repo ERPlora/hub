@@ -22,6 +22,8 @@ export interface HubHome {
   members_url?: string;
   /** This business on erplora.com's panel (the bar's «erplora.com», BASE-F11); empty for who may not open it. */
   manage_url?: string;
+  /** ERPlora's own business, which has no plan to offer nor to ask for. */
+  platform?: boolean;
   /** Whether erplora.com reads the assistant's answers aloud in its voices (`ASSISTANT_SERVER_VOICE`). */
   server_voice?: boolean;
   /** erplora.com's door to the ERPlora app of each system it publishes (hub#683; `lib/app-downloads.ts`). */

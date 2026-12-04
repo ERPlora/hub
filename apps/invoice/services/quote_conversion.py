@@ -22,8 +22,8 @@ NOT_ACCEPTED = _("Only an accepted quote is turned into an invoice. Nothing was 
 
 
 def _manual_invoice(quote: Quote, data: QuoteConvertIn) -> InvoiceCreateIn:
-    """The manual invoice of ``quote``: its customer, contact, rows, notes and free blocks (those ``data`` chooses),
-    with the terms ``data`` sends. Without a card it goes to the quote's; an empty one issues it to the customer
+    """The manual invoice of ``quote``: its customer, contact, rows, notes, free blocks (those ``data`` chooses) and
+    template, with the terms ``data`` sends. Without a card it goes to the quote's; an empty one issues it to the customer
     written, without any card."""
     terms = data.model_dump(include=set(ManualTermsIn.model_fields), exclude_unset=True)
     quotes_card = data.customer_id is None and not data.customer
@@ -31,7 +31,12 @@ def _manual_invoice(quote: Quote, data: QuoteConvertIn) -> InvoiceCreateIn:
         terms["customer_id"] = quote.customer_id if quotes_card else None
         terms["customer_name"] = data.customer_name or quote.customer_name
     lines = [_invoice_row(line) for line in quote.lines.order_by("position", "id")]
-    copied = {"notes": quote.notes, "customer_contact": quote.customer_contact, "blocks": _chosen(quote, data)}
+    copied = {
+        "notes": quote.notes,
+        "customer_contact": quote.customer_contact,
+        "blocks": _chosen(quote, data),
+        "template_id": quote.template_id,
+    }
     return InvoiceCreateIn.model_validate({**terms, **copied, "lines": lines})
 
 

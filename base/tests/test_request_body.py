@@ -48,6 +48,14 @@ def test_a_body_beyond_the_limit_is_refused_by_its_stated_length():
     assert refused(response) == (413, "payload_too_large")
 
 
+@pytest.mark.parametrize(
+    ("limit", "said"), [(5, "1 KB"), (16 * 1024, "16 KB"), (1024 * 1024, "1 MB"), (5 * 1024 * 1024, "5 MB")]
+)
+def test_the_refusal_says_the_limit_in_its_own_unit(limit, said):
+    response = accept_body_up_to(limit)(seen)(post(b"0", CONTENT_LENGTH=str(limit + 1)))
+    assert f" {said} " in json.loads(response.content)["error"]["message"]
+
+
 def asgi_post(body: bytes, length: str | None):
     """A request as daphne hands it: the body as it arrived, its length as the client stated it (or not)."""
     headers = [(b"content-type", b"application/json")]
