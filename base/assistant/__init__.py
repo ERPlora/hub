@@ -7,11 +7,11 @@ checks at start of what the operations declare for it (``checks``), the system m
 the business (``business_facts``), of its apps not on that do what was asked (``apps_not_on``) and of the actions that
 what was asked names and the person's role does not let them do (``not_theirs``), why a write failed, for its receipt
 (``failure_reason``), an edit and what the model hears once its card is answered (``edits``), the files attached for a
-tool (``attachments``), the files a read hands the person (``handed_files``), and erplora.com's gateway with the turn's
-answer as it comes (``gateway``). Importing the package loads them all, and with them their checks.
+tool (``attachments``), the files a read hands the person (``handed_files``), the tools the open page offers
+(``page_tools``), and erplora.com's gateway with the turn's answer as it comes (``gateway``). Importing the package loads them all, and with them their checks.
 """
 
 from . import relevance as relevance, tools as tools, cards as cards, checks as checks, prompt as prompt
 from . import gateway as gateway, business_facts as business_facts, failure_reason as failure_reason, arguments as arguments
 from . import attachments as attachments, edits as edits, handed_files as handed_files, apps_not_on as apps_not_on
-from . import not_theirs as not_theirs
+from . import not_theirs as not_theirs, page_tools as page_tools
