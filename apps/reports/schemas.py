@@ -1,0 +1,351 @@
+"""Input and output schemas of Reports' operations (OpenAPI, the notebook's tools, 422 per field)."""
+
+import datetime as dt
+from typing import Annotated, Any, Literal
+from uuid import UUID
+
+from django.utils.translation import gettext, gettext_noop
+from django.utils.translation import gettext_lazy as _
+from live.operations import registry
+from ninja import Field, Schema
+from pydantic import StringConstraints, field_validator, model_validator
+from pydantic_core import PydanticCustomError, ValidationError
+
+from apps.reports.sources import PAGING, SOURCES
+from base.schemas.assistant import names, unless_given
+
+SourceKey = Literal[tuple(SOURCES)]
+PeriodKey = Literal[
+    "", "today", "yesterday", "last_7_days", "last_30_days", "this_week", "last_week", "this_month", "last_month",
+    "this_year", "last_year", "custom",
+]
+ChartKind = Literal["line", "bar", "list"]
+Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
+Request = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
+#: The longest code a block keeps: far more than a calculation needs, far less than the call to the function takes.
+MAX_CODE = 50_000
+MAX_SOURCES = 4
+
+T_REPORT = gettext_noop("Report")
+A_REPORT = names("reports.report.detail", name=("title",))
+A_REPORT_BY_NAME = names("reports.report.detail", by="called", name=("title",))
+NO_REPORT = _("Say which report: its id or its name.")
+NOT_A_FILTER = _("This list has no such filter.")
+ITS_OWN_ORDER = _("Reports reads every row in its own order: leave it out.")
+PERIOD_DAYS = _("A custom period needs its first and its last day, the last not before the first.")
+
+
+# What a block reads
+
+
+class SourceIn(Schema):
+    """A source by its key, with the filters of its list (those its list takes, checked as it checks them)."""
+
+    key: SourceKey
+    params: dict[str, Any] = Field(default_factory=dict)
+
+    @field_validator("params")
+    @classmethod
+    def _its_lists_filters(cls, value: dict, info) -> dict:
+        key = info.data.get("key")
+        if key is None:
+            return value
+        accepted = registry[SOURCES[key].operation].input
+        wrong = [
+            {"type": PydanticCustomError("invalid_filter", gettext(ITS_OWN_ORDER if name in PAGING else NOT_A_FILTER)),
+             "loc": (name,), "input": given}
+            for name, given in value.items()
+            if name in PAGING or name not in accepted.model_fields
+        ]
+        if wrong:
+            raise ValidationError.from_exception_data("SourceIn", wrong)
+        accepted.model_validate(value)
+        return value
+
+
+class SourceOut(Schema):
+    key: str
+    label: str
+    params: dict[str, Any]
+
+
+# What a block asks for
+
+
+class BlockAskIn(Schema):
+    """A block asked of the notebook: what it answers, the data it reads and the code that answers it."""
+
+    block_id: UUID | None = Field(
+        None, description="The block to change, or to correct after its code failed; leave it out for a new block."
+    )
+    request: Request = Field(
+        description="What the block answers, in the person's words and language, as its title (with the change asked)."
+    )
+    sources: list[SourceIn] = Field(min_length=1, max_length=MAX_SOURCES)
+    code: str = Field(min_length=1, max_length=MAX_CODE, description="The Python (pandas) that answers it.")
+
+
+class BlockRunIn(BlockAskIn):
+    report_id: UUID
+
+
+class BlockRefIn(Schema):
+    id: UUID
+
+
+class BlockMoveIn(BlockRefIn):
+    position: int = Field(ge=1, description="Its new place, from 1; past the last, the last.")
+
+
+class BlockChartIn(BlockRefIn):
+    chart: Literal["", "line", "bar", "list"] = Field(description="The kind of chart chosen; empty, as the code drew it.")
+
+
+# What the isolated function hands back
+
+
+class TextOut(Schema):
+    type: Literal["text"]
+    text: str
+
+
+class FigureOut(Schema):
+    type: Literal["figure"]
+    label: str
+    value: float | None
+    format: Literal["currency", "number", "percent"]
+
+
+class TableOut(Schema):
+    type: Literal["table"]
+    columns: list[str]
+    rows: list[list[Any]]
+
+
+class ChartOut(Schema):
+    type: Literal["chart"]
+    kind: ChartKind
+    title: str = ""
+    labels: list[str]
+    values: list[float | None]
+
+
+class ImageOut(Schema):
+    type: Literal["image"]
+    media_type: str
+    data: str
+
+
+class FileOut(Schema):
+    type: Literal["file"]
+    name: str
+    media_type: str
+    data: str
+
+
+Output = Annotated[TextOut | FigureOut | TableOut | ChartOut | ImageOut | FileOut, Field(discriminator="type")]
+
+
+class RunnerErrorOut(Schema):
+    kind: Literal["code_error", "timeout", "output_too_large", "bad_request"]
+    message: str
+    traceback: str = ""
+
+
+class RunnerAnswer(Schema):
+    ok: bool
+    outputs: list[Output] = Field(default_factory=list)
+    stdout: str = ""
+    duration_ms: int = 0
+    error: RunnerErrorOut | None = None
+
+    @model_validator(mode="after")
+    def _a_failure_says_why(self):
+        if not self.ok and self.error is None:
+            raise ValueError("A failed calculation comes with its error.")
+        return self
+
+
+# What a block keeps of its last calculation
+
+
+class OutcomeIn(Schema):
+    status: Literal["done", "empty", "failed"]
+    outputs: list[Output] = Field(default_factory=list)
+    stdout: str = ""
+    error_code: str = ""
+    error_message: str = ""
+    traceback: str = ""
+    duration_ms: int | None = None
+
+
+class BlockRecordIn(Schema):
+    """The outcome of a calculation, kept with its block; with ``asked``, the block it asked for (new or changed)."""
+
+    report_id: UUID
+    block_id: UUID | None = None
+    asked: BlockAskIn | None = None
+    outcome: OutcomeIn
+
+
+class BlockErrorOut(Schema):
+    code: str
+    message: str
+    traceback: str
+
+
+class BlockResultOut(Schema):
+    status: Literal["done", "empty", "failed"]
+    outputs: list[Output]
+    stdout: str
+    error: BlockErrorOut | None
+    duration_ms: int | None
+    corrected: bool
+    calculated_at: dt.datetime
+
+
+class BlockOut(Schema):
+    id: UUID
+    report_id: UUID
+    position: int
+    request: str
+    code: str
+    sources: list[SourceOut]
+    chart: str
+    #: The last result whoever asks calculated; none when someone else did, or nobody yet.
+    result: BlockResultOut | None
+
+
+class BlockRunOut(BlockOut):
+    told: str = Field(description="What the assistant hears of this calculation: its outputs, or its error to correct.")
+
+
+class DeletedOut(Schema):
+    id: UUID
+
+
+# Reports
+
+
+class PeriodIn(Schema):
+    period: PeriodKey = "this_month"
+    period_from: dt.date | None = None
+    period_to: dt.date | None = None
+
+    @model_validator(mode="after")
+    def _its_days(self):
+        if self.period != "custom":
+            self.period_from = self.period_to = None
+            return self
+        if self.period_from is None or self.period_to is None or self.period_to < self.period_from:
+            error = {"type": PydanticCustomError("invalid_period", gettext(PERIOD_DAYS)), "loc": ("period_to",), "input": self.period_to}
+            raise ValidationError.from_exception_data("PeriodIn", [error])
+        return self
+
+
+class ReportCreateIn(PeriodIn):
+    title: str = Field("", max_length=120)
+    sources: list[SourceIn] = Field(default_factory=list, max_length=MAX_SOURCES)
+
+
+class ReportRefIn(Schema):
+    """A report, by its id or, when the id is not known, by its name as a person says it; the id wins."""
+
+    id: UUID | None = Field(None, title=T_REPORT, json_schema_extra=A_REPORT)
+    called: Title | None = Field(
+        None,
+        validate_default=True,
+        title=T_REPORT,
+        description="The report's name, when its id is not known.",
+        json_schema_extra=unless_given(A_REPORT_BY_NAME, "id"),
+    )
+
+    @field_validator("called")
+    @classmethod
+    def _said(cls, value: str | None, info) -> str | None:
+        if value is None and "id" in info.data and info.data["id"] is None:
+            raise ValueError(str(NO_REPORT))
+        return value
+
+
+class ReportTitleIn(Schema):
+    id: UUID = Field(title=T_REPORT, json_schema_extra=A_REPORT)
+    title: Title
+
+
+class ReportRenameIn(ReportRefIn):
+    title: Title
+
+
+class ReportPeriodIn(PeriodIn):
+    id: UUID
+
+
+class ReportListIn(Schema):
+    limit: int = Field(50, ge=1, le=100)
+    offset: int = Field(0, ge=0)
+    search: str | None = Field(None, max_length=120)
+
+
+class ReportRowOut(Schema):
+    id: UUID
+    title: str
+    blocks: int
+    period: str
+    saved_at: dt.datetime
+    updated_at: dt.datetime
+    #: When whoever asks last calculated one of its blocks.
+    calculated_at: dt.datetime | None
+
+
+class ReportPageOut(Schema):
+    rows: list[ReportRowOut]
+    total: int
+    limit: int
+    offset: int
+
+
+class ReportOut(Schema):
+    id: UUID
+    title: str
+    saved: bool
+    sources: list[SourceOut]
+    period: str
+    period_from: dt.date | None
+    period_to: dt.date | None
+    updated_at: dt.datetime
+    blocks: list[BlockOut]
+
+
+# What the notebook offers
+
+
+class SourceInfoOut(Schema):
+    key: str
+    label: str
+    operation: str
+    #: Whether the report's period filters it.
+    dated: bool
+    columns: list[str]
+
+
+class SourceListIn(Schema):
+    pass
+
+
+class SourceListOut(Schema):
+    sources: list[SourceInfoOut]
+
+
+class ToolListIn(Schema):
+    report_id: UUID | None = None
+
+
+class ToolOut(Schema):
+    name: str
+    description: str
+    parameters: dict[str, Any]
+
+
+class ToolListOut(Schema):
+    tools: list[ToolOut]
