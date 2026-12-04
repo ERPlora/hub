@@ -476,16 +476,17 @@ The system's (no public route):
 | Sale voided (`sale.sale.voided`) | Sales | Asks Redsys for the whole payment (F10) | `redsys.refund.request` |
 
 ### Who can do what
-<!-- from WORKBOOK.md sha256:96def165eba2 -->
+<!-- from WORKBOOK.md sha256:e4e4afe8b8d2 -->
 
 | Permission | Owner | Administrator | Manager | Employee | Service |
 |---|---|---|---|---|---|
 | See the online payments and print their receipt | yes | yes | yes | yes | `redsys.view_payment` |
 | Decide the online payments and their refunds | yes | yes | yes | no | `redsys.change_payment` |
 | Change the settings | yes | yes | no | no | `redsys.manage_settings` |
-| Start a payment from a table's page and see how it goes | no | no | no | no | `redsys.pay` |
-| Take Redsys's signed notice | no | no | no | no | `redsys.notify` |
+| Start a payment from a table's page and see how it goes | yes | yes | no | no | `redsys.pay` |
+| Take Redsys's signed notice | yes | yes | no | no | `redsys.notify` |
 
-Nobody on the team has the last two: Online orders adds the first to that of the visitor of the table's page, and the
-Hub's public door hands the second to whoever sends the notice, which is worth nothing without the business's signature.
+Nobody on the team uses the last two, although the owner and the administrator have them, like all the others: Online
+orders adds the first to that of the visitor of the table's page, and the Hub's public door hands the second to whoever
+sends the notice, which is worth nothing without the business's signature.
 

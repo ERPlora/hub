@@ -44,7 +44,7 @@ Sirve igual al restaurante y a la peluquería.
   en PDF, se envía por correo y, aceptado, se convierte en factura (que se abre al emitirla). No entra en VeriFactu.
 - **Modelos** (F39, parcial): el negocio guarda modelos de sus presupuestos y facturas (nombre, color, logo propio,
   bloques y nota al pie) y elige el de los documentos nuevos, por la API y el asistente; un presupuesto o una factura a
-  mano hechos por ahí nacen de su modelo. La hoja y el A4 aún no los usan.
+  mano hechos por ahí nacen de su modelo, y el A4 de todos sale con su logo y su color. La hoja aún no los usa.
 
 ## Ficha
 

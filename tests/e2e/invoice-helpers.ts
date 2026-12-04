@@ -187,6 +187,23 @@ export async function issueByHand(context: BrowserContext, data: Record<string, 
   return issued.data;
 }
 
+/** A plain picture of `size` as the logo of the template `id` (INVOICE-F39), as its window uploads it. */
+export async function uploadTemplateLogo(page: Page, id: string, size: { width: number; height: number }): Promise<void> {
+  const data = await page.evaluate(({ width, height }) => {
+    const canvas = Object.assign(document.createElement('canvas'), { width, height });
+    const paint = canvas.getContext('2d')!;
+    paint.fillStyle = '#aa3300';
+    paint.fillRect(0, 0, width, height);
+    paint.fillStyle = '#ffffff';
+    paint.fillRect(width * 0.1, height * 0.1, width * 0.8, height * 0.8);
+    return canvas.toDataURL('image/png').split(',')[1];
+  }, size);
+  const saved = await api(page.context(), A, 'POST', '/invoice/templates/logo', {
+    template_id: id, filename: 'logo.png', content_type: 'image/png', data_base64: data,
+  });
+  expect(saved.status, JSON.stringify(saved.data)).toBe(200);
+}
+
 /** The A4 of the issued invoice on screen (or of the quote, `quote-sheet-document`), the page the server sent into its
  *  frame: what its PDF prints. */
 export function a4(page: Page, frame = 'invoice-document'): Locator {

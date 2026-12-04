@@ -1783,7 +1783,8 @@ Pasos:
      negocio sin logo.
   3. El logo es uno por negocio y lo usa quien lo necesita: la página de reservas lo enseña arriba y la impresora de
      tiques lo imprime en blanco y negro, centrado, en el tique y en la factura (debajo del QR fiscal, que va primero) y
-     arriba del todo en la cuenta de la mesa, si «Imprimir el logo» de Impresión está encendido.
+     arriba del todo en la cuenta de la mesa, si «Imprimir el logo» de Impresión está encendido. El A4 de las facturas y
+     de los presupuestos lo lleva arriba, a color, salvo que su modelo tenga un logo propio.
 Entra: la imagen que elige el negocio.
 Sale: el logo del negocio y su versión para el papel (blanco y negro, como mucho 384 puntos de ancho y 200 de alto,
 con tramado), guardados juntos; `base.business.get` da sus dos direcciones (`logo_url`, `logo_print_url`), servidas
@@ -1793,7 +1794,7 @@ se rechaza debajo de la imagen («Este archivo no es una imagen PNG.», «La ima
 logo se queda como estaba; uno que no cabe en el espacio del plan, con el aviso de Archivos. Si no se puede quitar,
 debajo sale «No se pudo quitar el logo.». Quien no administra el negocio lo ve sin poder cambiarlo: «Solo el
 propietario o un administrador cambian el logo.».
-Implicados: ONLINE_BOOKING-F01, ONLINE_BOOKING-F07, PRINTING-F06, PRINTING-F24
+Implicados: ONLINE_BOOKING-F01, ONLINE_BOOKING-F07, PRINTING-F06, PRINTING-F24, INVOICE-F18, INVOICE-F33, INVOICE-F39
 
 ### BASE-F51 Cambiar el idioma del negocio en erplora.com
 Estado: hecho
@@ -4909,8 +4910,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   Pillow, y un PNG de un bit al lado del original (`<nombre>.print.png`) para la vista previa.
   `base.business.logo_remove` (`POST /api/business/logo/remove`) lo quita y deja los ficheros, que se nombran por su
   contenido. Las dos avisan con `base.business.logo_changed`, y `base.business.get` sigue viva con él.
-  `base.queries.business_logo` da a las apps lo que necesitan: `logo_url(scope)` (Reserva online) y `print_logo()`
-  (Impresión: `{width, height, data}` en base64, o `None`).
+  `base.queries.business_logo` da a las apps lo que necesitan: `logo_url(scope)` (Reserva online), `logo_file()`
+  (Facturación: el fichero que su A4 lleva dentro, con `base.page_images`, porque una página impresa sin red solo admite
+  imágenes `data:`) y `print_logo()` (Impresión: `{width, height, data}` en base64, o `None`).
 - **La hora del negocio** (hub#687): la zona la lee un solo sitio, `base.business.business_zone()`: la del hub en el que se
   trabaja (`control.Hub.timezone`, la manda el SaaS), la del despliegue en la plataforma o si no tiene una que Python
   conozca (`zone_of`); sin contexto, `HubContextMissing`, como un modelo de hub. La usan la tarjeta del asistente, los

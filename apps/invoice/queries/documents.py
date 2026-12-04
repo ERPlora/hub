@@ -21,6 +21,7 @@ from apps.invoice.document_issuer import document_issuer
 from apps.invoice.models import Invoice
 from apps.invoice.payment_details import printed_iban
 from apps.invoice.platform import printed_line_text
+from apps.invoice.queries.document_look import document_look
 from apps.invoice.queries.printed_rows import printed_blocks, printed_rows
 from apps.invoice.queries.rows import _loaded
 from base.business import money_text
@@ -223,6 +224,7 @@ def render_document(invoice: Invoice, *, duplicate: bool = False, qr: dict | Non
         "withholding": _withholding(invoice, language),
         "note": document_note(invoice),
         "qr": qr,
+        "look": document_look(invoice),
     }
     return render_to_string("invoice/invoice.html", context)
 

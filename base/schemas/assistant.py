@@ -56,6 +56,10 @@ AN_ATTACHED_FILE: dict = {"attached_file": True}
 #: the panel offers it to download and the model hears its name.
 A_HANDED_FILE: dict = {"handed_file": True}
 
+#: The mark of the datum of a read's output that is a whole HTML page (base/assistant/read_pages.py): the model hears it
+#: without the images the page carries in itself.
+A_PAGE: dict = {"page": True}
+
 #: The ``offset`` of a read whose answer grows with the apps that are on and can be too long to be told to the assistant
 #: at once: its cut says how many to leave out to read on (``live.assistant``). A screen reads it whole, without one.
 ReadOn = Annotated[
