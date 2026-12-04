@@ -1160,21 +1160,24 @@ employee, is not downloaded, through the API or with the assistant either: "Invo
 Involved: INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, VERIFACTU-F19, BASE-F112, INVOICE-F38, INVOICE-F39
 
 ### INVOICE-F26 Send an invoice by email
-<!-- from WORKBOOK.md sha256:e553a520d47c -->
+<!-- from WORKBOOK.md sha256:6e3d4efe19e3 -->
 Status: done
 Actor: employee (their invoices), manager, administrator and owner (everyone's), assistant
 Screen: Invoice detail
 Steps:
 1. In **Invoices**, open the invoice and tap "Send by email".
 2. The window proposes the email on the customer's card. Leave it or write another one: what you write is for this email
-   and does not change the card.
+   and does not change the card. If whoever sends has access to some account of the Email inbox, the window offers
+   **Send from**: "ERPlora, on the business's behalf", as until now, or one of their accounts; with an account, the
+   invoice goes out from it as a new email of the inbox and the customer's reply lands in its conversation
+   (EMAIL_INBOX-F20).
 3. Tap "Send". The window closes and the detail says "Sending to …" until it leaves; then it says "Sent to …" with the day
    and the time, with nothing else to do.
 4. The customer gets an email in the business's language (the invoice's, if it keeps one) with the number, the date, the
    due date, the payment method and the IBAN if it carries them, and the total, or the "Amount due" if it carries a
    withholding, and with the invoice attached as a PDF: the same file as "Download PDF", with the QR of its VeriFactu record.
-5. ERPlora sends it (noreply@erplora.com) on the business's behalf. If the customer answers, their reply reaches the email
-   of the owner's account.
+5. ERPlora sends it (noreply@erplora.com) on the business's behalf, unless an account is chosen. If the customer answers,
+   their reply reaches the email of the owner's account.
 6. It can be sent again as many times as needed, to the same address or to another: the detail keeps each one, the last
    on top.
 7. The same can be asked of the assistant ("email FACT-2026-000003 to Ana"), which shows which address it goes to and asks
@@ -1190,7 +1193,11 @@ again with the same button; it is never repeated on its own. If the customer's m
 here. If the owner's account has no email, it is not sent and it says so; a demo sends no emails. A business sends at
 most 50 emails an hour, because every business shares ERPlora's sending mailbox; the next one is not sent and says "This
 business has sent all the emails it can send in an hour. Try again later.". Someone else's, for an employee, is not
-sent: "Invoice not found.". The accountancy firm sees the emails and sends none.
+sent: "Invoice not found.". The accountancy firm sees the emails and sends none. An account of the inbox that has stopped
+accepting its password does not send: "The address it was going to be sent from has stopped accepting its password.
+Correct it in the Email inbox's Settings and send it again."; an address it can no longer be sent from shows under its
+field: "You cannot send from that address.". What goes out from one of the business's accounts does not count in the 50
+an hour nor needs the owner's email.
 Involved: INVOICE-F17, INVOICE-F25, INVOICE-F27, CUSTOMER-F16, VERIFACTU-F19, INVOICE-F38, INVOICE-F39,
 EMAIL_INBOX-F20
 
@@ -1365,7 +1372,7 @@ is downloaded and the sheet says why. One that does not exist, "Quote not found.
 Involved: INVOICE-F25, INVOICE-F21, INVOICE-F31, INVOICE-F34, INVOICE-F36, INVOICE-F39
 
 ### INVOICE-F34 Send a quote by email
-<!-- from WORKBOOK.md sha256:cbb8a67a676e -->
+<!-- from WORKBOOK.md sha256:768ec54507bd -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, assistant, API
@@ -1375,13 +1382,14 @@ Steps:
    window opens.
 2. The window proposes the email on the card of the quote's customer. Leave it or type another: the one you type is for
    this sending and does not change the card. The assistant shows first which address it goes to and asks for
-   confirmation.
+   confirmation. With some account of the Email inbox that whoever sends has access to, the window offers **Send
+   from**, as with an invoice.
 3. Press "Send". The window closes and the sheet says "Sending to …" until it leaves; then it says "Sent to …" with the
    day and the time, without anything else to do. A draft quote becomes "Pending": the customer has it now.
 4. The customer gets an email in the business's language with "Quote", its number, its date, "Valid until" and the total,
    and with the quote attached as a PDF: the same file as "Download PDF".
-5. ERPlora (noreply@erplora.com) sends it on behalf of the business, and if the customer replies, their answer reaches the
-   email of the owner's account, as with an invoice.
+5. ERPlora (noreply@erplora.com) sends it on behalf of the business, unless an account is chosen, and if the customer
+   replies, their answer reaches the email of the owner's account, as with an invoice.
 6. It is sent as many times as needed, to the same address or to another, and in any status: the sheet shows each
    sending, the last one on top. The assistant answers about it too ("did quote PRE-2026-000001 reach Reformas Lema?").
 In: the quote and the address (without it, the one on the customer's card).
@@ -1395,7 +1403,7 @@ If what was written on the sheet cannot be saved, the window does not open and t
 leave, the sheet does not say it was sent: it says "Not sent to …" and, on top, "The quote was not sent by email" with
 the reason, as with an invoice. It is sent again with the same button. An owner's account without an email and a demo do
 not send, and the business's 50 emails an hour count those of invoices and those of quotes together. One that does not
-exist, "Quote not found.".
+exist, "Quote not found.". From an account of the inbox, the same as with an invoice.
 Involved: INVOICE-F26, INVOICE-F33, INVOICE-F31, CUSTOMER-F16, INVOICE-F36, INVOICE-F37, INVOICE-F39,
 EMAIL_INBOX-F20
 
