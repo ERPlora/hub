@@ -25,7 +25,6 @@ passes it, and the public home keeps one page per day.
 import datetime as dt
 import math
 from html import escape
-from typing import Any
 from urllib.parse import quote
 
 from babel.numbers import format_decimal
@@ -35,6 +34,7 @@ from django.utils.timesince import timesince
 from django.utils.translation import gettext, ngettext, pgettext
 from live.markdown import render_markdown
 
+from apps.website.chat_button import view as chat_view
 from apps.website.choices import DAY_LABELS
 from apps.website.palettes import BLACK, WHITE, mix, resolve, rgb
 from apps.website.schemas import DAYS, TEMPLATES, Content, Theme
@@ -82,12 +82,12 @@ def render_site(  # noqa: PLR0913
     name: str,
     currency: str,
     catalog: dict | None = None,
-    request: Any = None,
     preview: bool = False,
     today: str | None = None,
     reviews: dict | None = None,
     hub_address: str = "",
     canonical: str = "",
+    chat_url: str = "",
 ) -> str:
     """The page of ``template`` with ``theme`` and ``content`` in ``lang``, of the business that goes by ``name`` when
     its bar names nobody (the one Settings › Business shows, or its address's slug when it has none, as a demo).
@@ -99,10 +99,9 @@ def render_site(  # noqa: PLR0913
     domain (``public_home``), where neither ``/auth`` nor ``/api`` is: «Log in» goes there and nothing refreshes.
     ``canonical`` is the page's main address, which its head tells search engines (``rel="canonical"``,
     ``public_home``, hub#818); without one, as in the preview, it names none.
-    ``request`` is accepted for symmetry with Django's renderers and never used: the HTML must not depend on who
-    asked. Raises ``ValueError`` for an unknown template or an invalid theme or content.
+    ``chat_url`` is where the chat's button goes (``chat_button``); without one, the page has no button.
+    Raises ``ValueError`` for an unknown template or an invalid theme or content.
     """
-    del request  # The cached HTML is the same for every visitor.
     if template not in TEMPLATES:
         raise ValueError(f"Unknown website template {template!r}.")
     valid_theme = Theme.model_validate(theme or {})
@@ -125,6 +124,7 @@ def render_site(  # noqa: PLR0913
             "content": valid_content,
             "body": body,
             "ctas": _calls_to_action(body),
+            "chat": chat_view(chat_url, site_name),
         }
         return render_to_string(f"website/templates/{template}.html", context)
 

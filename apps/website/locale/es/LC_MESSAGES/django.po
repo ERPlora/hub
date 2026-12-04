@@ -332,6 +332,15 @@ msgctxt "website"
 msgid "Contact us"
 msgstr "Contáctanos"
 
+#, python-format
+msgctxt "website"
+msgid "Write to %(name)s"
+msgstr "Escribir a %(name)s"
+
+msgctxt "website"
+msgid "Write to us"
+msgstr "Escríbenos"
+
 msgctxt "website cta"
 msgid "Find us"
 msgstr "Cómo llegar"

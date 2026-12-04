@@ -4,19 +4,15 @@ link names the same business, with the same logo: the business's own (Settings â
 
 from typing import Annotated
 
-from django.conf import settings
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from ninja import Field, Schema
 from pydantic import model_validator
 from pydantic.json_schema import SkipJsonSchema
 
-from base.operations import business_name
+from base.operations import business_name, privacy_policy_url
 from base.queries.business_logo import logo_url
 
-#: ERPlora's privacy policy on erplora.com. The business decides on its customers' details and ERPlora processes
-#: them on its behalf, as that policy says; a business has no policy of its own to link here.
-PRIVACY_POLICY_PATH = "/legal/privacy/"
 # Says nothing of why: a robot learns nothing, and a person still has a way to book.
 NOT_TAKEN = _("We could not take this booking. Try again, or call the business.")
 
@@ -45,8 +41,7 @@ class PageOwnerOut(Schema):
 
     @classmethod
     def owner(cls, ctx: OperationContext) -> dict:
-        privacy = f"{settings.SAAS_URL.rstrip('/')}{PRIVACY_POLICY_PATH}"
-        return LinkOwnerOut.owner(ctx) | {"privacy_policy_url": privacy}
+        return LinkOwnerOut.owner(ctx) | {"privacy_policy_url": privacy_policy_url()}
 
 
 class TrapIn(Schema):

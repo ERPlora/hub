@@ -3,7 +3,7 @@
 // print that fails rejects: the page says why, with its own words.
 import { nextTick, type Ref, ref, watch } from 'vue';
 
-import { printPaper } from '../../../../base/frontend/lib/print';
+import { printPaper } from './print';
 
 /** A card of the sheet: the address its QR opens, what it opens, a detail below (a table's zone) and its QR's name. */
 export interface QrCard {

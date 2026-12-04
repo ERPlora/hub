@@ -271,6 +271,7 @@ def test_a_business_with_fiscal_documents_stays_cancelled_with_its_database_and_
 NO_FISCAL_DOCUMENTS = {
     "appointment",
     "attendance",
+    "chat",
     "combo",
     "demo",
     "email_inbox",
