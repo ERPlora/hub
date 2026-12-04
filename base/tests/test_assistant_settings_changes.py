@@ -25,7 +25,7 @@ __all__ = ["in_business_a"]
 SEEN = ("cash_register.settings.update", "reservation.settings.update", "schedule.settings.update")
 
 #: The writes whose data take values a generic change cannot make up: the whole issuer, a PIN length, a region of the
-#: business's country.
+#: business's country, or another datum when the first yes or no needs data saved before it.
 GIVEN = {
     "invoice.issuer.update": {
         "legal_name": "Bar QA Asistente SL",
@@ -35,6 +35,7 @@ GIVEN = {
     },
     "base.access.settings_update": {"pin_length": 6},
     "tax.settings.update": {"region_code": "ES-CN"},
+    "redsys.settings.update": {"terminal": "002"},
 }
 
 
