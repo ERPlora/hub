@@ -11,6 +11,7 @@ from apps.redsys.queries.payments import PAYMENT_NOT_FOUND
 from apps.redsys.schemas.settings import WRITE_THE_KEY, KeyIn
 from apps.redsys.services.notices import NOT_THIS_BUSINESS
 from apps.redsys.services.payments import CHECK_CHANGED, CHECK_PAID, PAY_WITH_STAFF
+from apps.redsys.services.refund_decisions import ALREADY_SETTLED
 from apps.redsys.services.settings import DETAILS_MISSING, LIVE_ONLY_ON_PRODUCTION
 from base.models.single_row import SingleRow
 from base.tests.po import (
@@ -44,6 +45,7 @@ def visible_texts() -> set[str]:
         *REFUSALS,
         *NOT_PAID_NOW,
         NOT_THIS_BUSINESS,
+        ALREADY_SETTLED,
     ]
     with translation.override("en"):
         return {catalogue_key(text) for text in lazies} | {KeyIn.model_fields["key"].title}
@@ -103,3 +105,8 @@ def test_what_a_customer_who_cannot_pay_now_is_told_in_spanish():
 def test_what_a_notice_that_is_not_the_business_s_is_answered_in_spanish():
     with translation.override("es"):
         assert str(NOT_THIS_BUSINESS) == "Este aviso no es de un pago de este negocio."
+
+
+def test_what_a_person_who_settles_a_refund_settled_meanwhile_is_told_in_spanish():
+    with translation.override("es"):
+        assert str(ALREADY_SETTLED) == "Esta devolución ya está resuelta."

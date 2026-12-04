@@ -4,7 +4,8 @@ it. The secret key is never an API key's to save."""
 from live.operations import registry
 
 from apps.redsys import services
-from apps.redsys.apps import MANAGE_SETTINGS, NOTIFY, PAY
+from apps.redsys.apps import CHANGE_PAYMENT, MANAGE_SETTINGS, NOTIFY, PAY
+from apps.redsys.services.refund_sending import SYSTEM
 
 
 def test_its_writes_who_may_run_them_and_which_an_api_key_reaches():
@@ -14,6 +15,18 @@ def test_its_writes_who_may_run_them_and_which_an_api_key_reaches():
         "redsys.settings.set_key": (MANAGE_SETTINGS, False),
         "redsys.payment.start": (PAY, False),
         "redsys.payment.notify": (NOTIFY, False),
+        "redsys.refund.request": (SYSTEM, False),
+        "redsys.refund.claim": (SYSTEM, False),
+        "redsys.refund.record": (SYSTEM, False),
+        "redsys.refund.retry": (CHANGE_PAYMENT, False),
+        "redsys.refund.mark_done": (CHANGE_PAYMENT, False),
     }
-    modules = {services.settings.__name__, services.payments.__name__, services.notices.__name__}
+    modules = {
+        services.settings.__name__,
+        services.payments.__name__,
+        services.notices.__name__,
+        services.refunds.__name__,
+        services.refund_sending.__name__,
+        services.refund_decisions.__name__,
+    }
     assert {op.fn.__module__ for op in writes.values()} == modules

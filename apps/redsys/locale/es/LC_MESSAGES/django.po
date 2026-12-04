@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: hub-next redsys\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 13:32+0100\n"
+"POT-Creation-Date: 2026-12-04 16:04+0100\n"
 "PO-Revision-Date: 2026-12-04 01:52+0100\n"
 "Last-Translator: ERPlora\n"
 "Language-Team: Spanish\n"
@@ -292,17 +292,21 @@ msgstr "Clave secreta"
 msgid "This notice is not about a payment of this business."
 msgstr "Este aviso no es de un pago de este negocio."
 
-#: services/payments.py:28
+#: services/payments.py:27
 msgid "This check is paid with the staff."
 msgstr "Esta cuenta se paga con el personal."
 
-#: services/payments.py:29
+#: services/payments.py:28
 msgid "This check is already paid."
 msgstr "Esta cuenta ya está pagada."
 
-#: services/payments.py:30
+#: services/payments.py:29
 msgid "The check has changed. Review it and pay again."
 msgstr "La cuenta ha cambiado. Revísala y vuelve a pagar."
+
+#: services/refund_decisions.py:22
+msgid "This refund is already settled."
+msgstr "Esta devolución ya está resuelta."
 
 #: services/settings.py:18
 msgid "The live environment can only be chosen in the production Hub."
