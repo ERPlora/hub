@@ -1,7 +1,7 @@
 # Workbook — Chat (app)
 Prefijo: CHAT
 Alcance MVP: transversal
-Estado de la app: no hecha — descrita entera; se construye encima de la Bandeja de correo y todavía no se puede encender
+Estado de la app: completa (2026-12-04)
 Lo que no entra todavía: ver «Lo que queda fuera».
 
 > Manual de usuario y especificación de la app `chat`. Se escribe **antes** que el código: no se programa nada que no
@@ -136,22 +136,22 @@ como cualquier otra conversación de la bandeja.
 
 | ID | Flujo | Estado | Vertical |
 |---|---|---|---|
-| CHAT-F01 | Encender el Chat con una cuenta de la Bandeja de correo | no hecho | común |
-| CHAT-F02 | Conectar una cuenta desde los ajustes del Chat | no hecho | común |
-| CHAT-F03 | Cambiar la cuenta del chat | no hecho | común |
-| CHAT-F04 | Compartir la página del chat: el enlace y el QR | no hecho | común |
-| CHAT-F05 | Enseñar u ocultar el botón del chat en la web | no hecho | común |
-| CHAT-F06 | Empezar a chatear | no hecho | común |
-| CHAT-F07 | Escribir y mandar fotos o archivos | no hecho | común |
-| CHAT-F08 | Contestar desde la Bandeja de correo | no hecho | común |
-| CHAT-F09 | Contestar desde el programa de correo de siempre | no hecho | común |
-| CHAT-F10 | El cliente contesta desde su correo | no hecho | común |
-| CHAT-F11 | Volver a la conversación | no hecho | común |
-| CHAT-F12 | Demasiados mensajes seguidos | no hecho | común |
-| CHAT-F13 | El chat cerrado para los clientes | no hecho | común |
+| CHAT-F01 | Encender el Chat con una cuenta de la Bandeja de correo | hecho | común |
+| CHAT-F02 | Conectar una cuenta desde los ajustes del Chat | hecho | común |
+| CHAT-F03 | Cambiar la cuenta del chat | hecho | común |
+| CHAT-F04 | Compartir la página del chat: el enlace y el QR | hecho | común |
+| CHAT-F05 | Enseñar u ocultar el botón del chat en la web | hecho | común |
+| CHAT-F06 | Empezar a chatear | hecho | común |
+| CHAT-F07 | Escribir y mandar fotos o archivos | hecho | común |
+| CHAT-F08 | Contestar desde la Bandeja de correo | hecho | común |
+| CHAT-F09 | Contestar desde el programa de correo de siempre | hecho | común |
+| CHAT-F10 | El cliente contesta desde su correo | hecho | común |
+| CHAT-F11 | Volver a la conversación | hecho | común |
+| CHAT-F12 | Demasiados mensajes seguidos | hecho | común |
+| CHAT-F13 | El chat cerrado para los clientes | hecho | común |
 
 ### CHAT-F01 Encender el Chat con una cuenta de la Bandeja de correo
-Estado: no hecho — faltan los ajustes del Chat y la cuenta del chat en la bandeja
+Estado: hecho
 Vertical: común
 Actor: propietario, administrador
 Pantalla: Ajustes
@@ -169,7 +169,7 @@ de correo.» y no se guarda nada.
 Implicados: EMAIL_INBOX-F01, EMAIL_INBOX-F09
 
 ### CHAT-F02 Conectar una cuenta desde los ajustes del Chat
-Estado: no hecho — falta abrir desde el Chat la ventana de conectar de la bandeja
+Estado: hecho
 Vertical: común
 Actor: propietario, administrador
 Pantalla: Ajustes
@@ -187,7 +187,7 @@ conectada); el Chat sigue cerrado hasta guardar una cuenta.
 Implicados: EMAIL_INBOX-F01, EMAIL_INBOX-F02, CHAT-F01
 
 ### CHAT-F03 Cambiar la cuenta del chat
-Estado: no hecho — falta cambiar de cuenta conservando las conversaciones que ya hay
+Estado: hecho
 Vertical: común
 Actor: propietario, administrador
 Pantalla: Ajustes
@@ -201,7 +201,7 @@ Si falla: como en CHAT-F01.
 Implicados: CHAT-F01, CHAT-F11
 
 ### CHAT-F04 Compartir la página del chat: el enlace y el QR
-Estado: no hecho — faltan el enlace y el QR de la página en los ajustes
+Estado: hecho
 Vertical: común
 Actor: propietario, administrador
 Pantalla: Ajustes
@@ -218,7 +218,7 @@ se pueden pulsar; si no se puede imprimir, un aviso con el motivo.
 Implicados: CHAT-F06
 
 ### CHAT-F05 Enseñar u ocultar el botón del chat en la web
-Estado: no hecho — faltan el interruptor y el botón en la página web
+Estado: hecho
 Vertical: común
 Actor: propietario, administrador
 Pantalla: Ajustes
@@ -233,7 +233,7 @@ Si falla: sin web publicada no hay dónde enseñarlo: el interruptor se guarda i
 Implicados: WEBSITE-F10
 
 ### CHAT-F06 Empezar a chatear
-Estado: no hecho — faltan la página del chat y la conversación nueva en la bandeja
+Estado: hecho
 Vertical: común
 Actor: cliente (sin cuenta)
 Pantalla: Página del chat
@@ -258,7 +258,7 @@ CHAT-F13.
 Implicados: EMAIL_INBOX-F05, EMAIL_INBOX-F06, EMAIL_INBOX-F08, CHAT-F12, CHAT-F13
 
 ### CHAT-F07 Escribir y mandar fotos o archivos
-Estado: no hecho — faltan los mensajes siguientes y los archivos de la conversación
+Estado: hecho
 Vertical: común
 Actor: cliente (sin cuenta)
 Pantalla: Página del chat
@@ -277,7 +277,7 @@ no está en el buzón: «Este archivo ya no está disponible.».
 Implicados: CHAT-F06, EMAIL_INBOX-F05, EMAIL_INBOX-F10
 
 ### CHAT-F08 Contestar desde la Bandeja de correo
-Estado: no hecho — faltan la respuesta en el chat y el enlace «Seguir en el chat» en su correo
+Estado: hecho
 Vertical: común
 Actor: quien tiene acceso a la cuenta del chat en la Bandeja de correo
 Pantalla: Bandeja de entrada (Bandeja de correo), Página del chat
@@ -293,7 +293,7 @@ reintentar el correo.
 Implicados: EMAIL_INBOX-F12, CHAT-F11
 
 ### CHAT-F09 Contestar desde el programa de correo de siempre
-Estado: no hecho — falta enseñar en el chat lo contestado fuera del Hub
+Estado: hecho
 Vertical: común
 Actor: cualquiera con la contraseña del buzón del chat
 Pantalla: Página del chat
@@ -308,7 +308,7 @@ Si falla: hasta la siguiente lectura de la bandeja (unos minutos) el chat no la 
 Implicados: EMAIL_INBOX-F14, EMAIL_INBOX-F05
 
 ### CHAT-F10 El cliente contesta desde su correo
-Estado: no hecho — falta enseñar en el chat lo que el cliente contesta por correo
+Estado: hecho
 Vertical: común
 Actor: cliente
 Pantalla: Página del chat
@@ -322,7 +322,7 @@ Si falla: hasta la siguiente lectura de la bandeja el chat no lo enseña.
 Implicados: EMAIL_INBOX-F05, CHAT-F08
 
 ### CHAT-F11 Volver a la conversación
-Estado: no hecho — faltan la llave de la conversación en el navegador y el enlace personal
+Estado: hecho
 Vertical: común
 Actor: cliente
 Pantalla: Página del chat
@@ -340,7 +340,7 @@ conversación no se puede cargar, el motivo con **Reintentar**, y se puede segui
 Implicados: CHAT-F06, CHAT-F08, EMAIL_INBOX-F04, EMAIL_INBOX-F21
 
 ### CHAT-F12 Demasiados mensajes seguidos
-Estado: no hecho — faltan los límites por cliente y por negocio
+Estado: hecho
 Vertical: común
 Actor: cliente
 Pantalla: Página del chat
@@ -357,7 +357,7 @@ Si falla: —
 Implicados: CHAT-F06, CHAT-F07
 
 ### CHAT-F13 El chat cerrado para los clientes
-Estado: no hecho — faltan la página cerrada y el aviso de la campana
+Estado: hecho
 Vertical: común
 Actor: cliente; propietario, administrador
 Pantalla: Página del chat, Ajustes
@@ -468,6 +468,16 @@ administrador.
 - **Errores**: el sobre único en el idioma del visitante; 404 `chat.conversation_not_found`, 409 `chat.closed` (la
   página cerrada), 422 por campo (`name`, `email`, `attachments`), 429 `chat.too_many_messages` y `chat.busy`; en los
   ajustes, 409 `chat.account_gone` si la cuenta ya no está conectada.
+- **Pruebas por flujo**: en el navegador, contra los servidores de correo de mentira de la Bandeja de correo
+  (`tests/e2e/chat-helpers.ts`), en 390, 834 y 1440, con las capturas `chat-<pantalla>-<ancho>`.
+  `chat-settings.spec.ts` recorre CHAT-F01 a F04 (`chat-settings-*`, `chat-inbox-account-*`, `chat-connect-window-*`
+  y la hoja impresa, `chat-qr-sheet`); `chat-website.spec.ts`, CHAT-F05 y F13 (`chat-website-button-*`, `chat-closed-*`,
+  `chat-bell-closed-*`); `chat-customer.spec.ts`, CHAT-F06, F07, F11 y F12 (`chat-start-*`, `chat-empty-*`,
+  `chat-first-message-*`, `chat-inbox-new-*`, `chat-draft-photo-*`, `chat-photo-sent-*`, `chat-back-*`, `chat-lost-*`,
+  `chat-too-many-*`), y `chat-replies.spec.ts`, CHAT-F08 a F10 (`chat-reply-*`, `chat-link-*`, `chat-mail-program-*`,
+  `chat-email-answer-*`, `chat-inbox-thread-*`). La spec juega la lectura del buzón, y da por pasados los minutos de los
+  límites de la página y el minuto en que la web guarda la respuesta del chat borrándolos de la caché: todas las visitas
+  de una pasada salen de la misma dirección. El límite de 300 mensajes por hora del negocio se prueba solo en el servidor.
 
 ### Lo que queda fuera
 

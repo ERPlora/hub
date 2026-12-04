@@ -137,27 +137,27 @@ any other conversation of the inbox.
 | Chat page | an indicator while the conversation arrives | "How can we help you?" | a message that does not go out: above the box, the reason, with what was written and its files kept; the conversation that does not load: the reason + **Retry** | chat closed: "<business>'s chat is not available"; with the app off, the page does not exist |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:a27be972cc3d -->
+<!-- from WORKBOOK.md sha256:566f60741ef1 -->
 
 | ID | Flow | Status | Vertical |
 |---|---|---|---|
-| CHAT-F01 | Turn on Chat with an Email inbox account | not done | common |
-| CHAT-F02 | Connect an account from Chat's settings | not done | common |
-| CHAT-F03 | Change the chat's account | not done | common |
-| CHAT-F04 | Share the chat page: the link and the QR code | not done | common |
-| CHAT-F05 | Show or hide the chat button on the website | not done | common |
-| CHAT-F06 | Start chatting | not done | common |
-| CHAT-F07 | Write and send photos or files | not done | common |
-| CHAT-F08 | Answer from the Email inbox | not done | common |
-| CHAT-F09 | Answer from the usual email program | not done | common |
-| CHAT-F10 | The customer answers from their email | not done | common |
-| CHAT-F11 | Come back to the conversation | not done | common |
-| CHAT-F12 | Too many messages in a row | not done | common |
-| CHAT-F13 | The chat closed to customers | not done | common |
+| CHAT-F01 | Turn on Chat with an Email inbox account | done | common |
+| CHAT-F02 | Connect an account from Chat's settings | done | common |
+| CHAT-F03 | Change the chat's account | done | common |
+| CHAT-F04 | Share the chat page: the link and the QR code | done | common |
+| CHAT-F05 | Show or hide the chat button on the website | done | common |
+| CHAT-F06 | Start chatting | done | common |
+| CHAT-F07 | Write and send photos or files | done | common |
+| CHAT-F08 | Answer from the Email inbox | done | common |
+| CHAT-F09 | Answer from the usual email program | done | common |
+| CHAT-F10 | The customer answers from their email | done | common |
+| CHAT-F11 | Come back to the conversation | done | common |
+| CHAT-F12 | Too many messages in a row | done | common |
+| CHAT-F13 | The chat closed to customers | done | common |
 
 ### CHAT-F01 Turn on Chat with an Email inbox account
-<!-- from WORKBOOK.md sha256:4708b4292692 -->
-Status: not done — Chat's settings and the chat's account in the inbox are missing
+<!-- from WORKBOOK.md sha256:efd3362d7904 -->
+Status: done
 Vertical: common
 Actor: owner, administrator
 Screen: Settings
@@ -175,8 +175,8 @@ Email inbox." and nothing is saved.
 Involved: EMAIL_INBOX-F01, EMAIL_INBOX-F09
 
 ### CHAT-F02 Connect an account from Chat's settings
-<!-- from WORKBOOK.md sha256:814f1158c632 -->
-Status: not done — opening the inbox's connect window from Chat is missing
+<!-- from WORKBOOK.md sha256:977b06fb07fd -->
+Status: done
 Vertical: common
 Actor: owner, administrator
 Screen: Settings
@@ -193,8 +193,8 @@ connected); Chat stays closed until an account is saved.
 Involved: EMAIL_INBOX-F01, EMAIL_INBOX-F02, CHAT-F01
 
 ### CHAT-F03 Change the chat's account
-<!-- from WORKBOOK.md sha256:94d3386f903a -->
-Status: not done — changing account while keeping the conversations already there is missing
+<!-- from WORKBOOK.md sha256:d4dea34706b9 -->
+Status: done
 Vertical: common
 Actor: owner, administrator
 Screen: Settings
@@ -209,8 +209,8 @@ If it fails: as in CHAT-F01.
 Involved: CHAT-F01, CHAT-F11
 
 ### CHAT-F04 Share the chat page: the link and the QR code
-<!-- from WORKBOOK.md sha256:8645f81d87b4 -->
-Status: not done — the page's link and QR code in the settings are missing
+<!-- from WORKBOOK.md sha256:66bb83e2ffd0 -->
+Status: done
 Vertical: common
 Actor: owner, administrator
 Screen: Settings
@@ -227,8 +227,8 @@ cannot be pressed; if it cannot be printed, a notice with the reason.
 Involved: CHAT-F06
 
 ### CHAT-F05 Show or hide the chat button on the website
-<!-- from WORKBOOK.md sha256:ac9334e982cb -->
-Status: not done — the switch and the button on the website are missing
+<!-- from WORKBOOK.md sha256:21c140a85a68 -->
+Status: done
 Vertical: common
 Actor: owner, administrator
 Screen: Settings
@@ -244,8 +244,8 @@ published.
 Involved: WEBSITE-F10
 
 ### CHAT-F06 Start chatting
-<!-- from WORKBOOK.md sha256:4c7ab896f3f5 -->
-Status: not done — the chat page and the new conversation in the inbox are missing
+<!-- from WORKBOOK.md sha256:8e35d948312f -->
+Status: done
 Vertical: common
 Actor: customer (without an account)
 Screen: Chat page
@@ -269,8 +269,8 @@ the text and the files kept; repeating does not duplicate it. Too many messages:
 Involved: EMAIL_INBOX-F05, EMAIL_INBOX-F06, EMAIL_INBOX-F08, CHAT-F12, CHAT-F13
 
 ### CHAT-F07 Write and send photos or files
-<!-- from WORKBOOK.md sha256:6a0fe7fd6eb2 -->
-Status: not done — the following messages and the conversation's files are missing
+<!-- from WORKBOOK.md sha256:dc665a0b9539 -->
+Status: done
 Vertical: common
 Actor: customer (without an account)
 Screen: Chat page
@@ -289,8 +289,8 @@ file no longer in the mailbox: "This file is no longer available.".
 Involved: CHAT-F06, EMAIL_INBOX-F05, EMAIL_INBOX-F10
 
 ### CHAT-F08 Answer from the Email inbox
-<!-- from WORKBOOK.md sha256:88a1c59dde1b -->
-Status: not done — the answer in the chat and the "Continue in the chat" link in their email are missing
+<!-- from WORKBOOK.md sha256:88c7f555edb3 -->
+Status: done
 Vertical: common
 Actor: whoever has access to the chat's account in the Email inbox
 Screen: Inbox (Email inbox), Chat page
@@ -307,8 +307,8 @@ inbox lets the email be retried.
 Involved: EMAIL_INBOX-F12, CHAT-F11
 
 ### CHAT-F09 Answer from the usual email program
-<!-- from WORKBOOK.md sha256:6d58c2625ff5 -->
-Status: not done — showing in the chat what was answered outside the Hub is missing
+<!-- from WORKBOOK.md sha256:42a19ec0a987 -->
+Status: done
 Vertical: common
 Actor: anyone with the password of the chat's mailbox
 Screen: Chat page
@@ -323,8 +323,8 @@ If it fails: until the inbox's next reading (a few minutes) the chat does not sh
 Involved: EMAIL_INBOX-F14, EMAIL_INBOX-F05
 
 ### CHAT-F10 The customer answers from their email
-<!-- from WORKBOOK.md sha256:dc6f5f45da54 -->
-Status: not done — showing in the chat what the customer answers by email is missing
+<!-- from WORKBOOK.md sha256:9e2ba3195eba -->
+Status: done
 Vertical: common
 Actor: customer
 Screen: Chat page
@@ -338,8 +338,8 @@ If it fails: until the inbox's next reading the chat does not show it.
 Involved: EMAIL_INBOX-F05, CHAT-F08
 
 ### CHAT-F11 Come back to the conversation
-<!-- from WORKBOOK.md sha256:9729b46f8736 -->
-Status: not done — the conversation's key in the browser and the personal link are missing
+<!-- from WORKBOOK.md sha256:263a5f748bf4 -->
+Status: done
 Vertical: common
 Actor: customer
 Screen: Chat page
@@ -357,8 +357,8 @@ another. If the conversation cannot be loaded, the reason with **Retry**, and wr
 Involved: CHAT-F06, CHAT-F08, EMAIL_INBOX-F04, EMAIL_INBOX-F21
 
 ### CHAT-F12 Too many messages in a row
-<!-- from WORKBOOK.md sha256:52b1f78c39f2 -->
-Status: not done — the limits per customer and per business are missing
+<!-- from WORKBOOK.md sha256:0cd9f1f3e121 -->
+Status: done
 Vertical: common
 Actor: customer
 Screen: Chat page
@@ -375,8 +375,8 @@ If it fails: —
 Involved: CHAT-F06, CHAT-F07
 
 ### CHAT-F13 The chat closed to customers
-<!-- from WORKBOOK.md sha256:fe0bf019bc28 -->
-Status: not done — the closed page and the bell's notice are missing
+<!-- from WORKBOOK.md sha256:ff729f4af188 -->
+Status: done
 Vertical: common
 Actor: customer; owner, administrator
 Screen: Chat page, Settings
