@@ -927,7 +927,8 @@
       "redsys__payment__started": "a customer goes to pay their check by card",
       "redsys__payment__paid": "a card payment from a table is charged",
       "redsys__payment__declined": "a card payment from a table is not made",
-      "redsys__refund__requested": "a card payment from a table is to be given back"
+      "redsys__refund__requested": "a card payment from a table is to be given back",
+      "redsys__payment__receipt_printed": "the receipt of a card payment from a table is printed"
     },
     "actions": {
       "combo__option__get": "Read a choice of a set menu",
@@ -1229,9 +1230,12 @@
       "online_order__order__get": "Read an online order",
       "online_order__order__list": "Look for the online orders to accept",
       "online_order__order__reject": "Reject an online order",
+      "online_order__public__check": "Read what is left to pay of a table's check",
       "online_order__public__menu": "Read the menu of the online orders",
       "online_order__public__options": "Read the options of a dish of the online orders menu",
       "online_order__public__orders": "Read the online orders a phone sent",
+      "online_order__public__pay": "Start paying a table's check by card from its QR",
+      "online_order__public__payment": "Read how a card payment a phone started from its table is going",
       "online_order__public__send": "Send an online order",
       "online_order__qr_code__list": "Look for the tables' QR codes",
       "online_order__settings__get": "Read the online orders settings",
@@ -1593,7 +1597,13 @@
       "redsys__payment__offer": "Read whether a table's check can be paid by card",
       "redsys__payment__start": "Start paying a table's check by card",
       "redsys__payment__status": "Read how a card payment from a table is going",
-      "redsys__payment__notify": "Take the bank's notice of a card payment"
+      "redsys__payment__notify": "Take the bank's notice of a card payment",
+      "redsys__payment__list": "List the card payments from the tables",
+      "redsys__payment__get": "Read a card payment from a table",
+      "redsys__payment__receipt": "Read the receipt of a card payment from a table",
+      "redsys__payment__count_to_print": "Count the receipts of card payments to print",
+      "redsys__payment__print_receipt": "Print the receipt of a card payment from a table",
+      "redsys__payment__mark_not_paid": "Mark a card payment from a table as not paid"
     },
     "facts": {
       "created": "created",
@@ -3088,7 +3098,14 @@
       "return_path": "Page to come back to",
       "Ds_SignatureVersion": "Signature version",
       "Ds_MerchantParameters": "Signed data",
-      "Ds_Signature": "Signature"
+      "Ds_Signature": "Signature",
+      "authorization_code": "Authorisation code",
+      "letterhead": "Letterhead",
+      "on_device": "Printed on this device",
+      "opens": "Opens in Sales",
+      "receipt_pending": "Receipt to print",
+      "refunded": "Given back",
+      "refunds": "Refunds"
     },
     "choices": {
       "action": {
@@ -3733,6 +3750,15 @@
         "PAUSED": "Paused by Meta",
         "PENDING": "In review",
         "REJECTED": "Rejected"
+      },
+      "redsys__payment": {
+        "unconfirmed": "Unconfirmed",
+        "paid": "Paid",
+        "not_paid": "Not paid",
+        "refund_pending": "Refund pending",
+        "refunded": "Returned",
+        "partly_refunded": "Partly returned",
+        "test": "Test payment"
       }
     },
     "choiceOrder": {

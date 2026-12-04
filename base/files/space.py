@@ -5,6 +5,7 @@ import uuid
 from django.core.files.storage import Storage
 from django.utils.translation import gettext
 from live.errors import Conflict
+from live.meta import all_live_app_configs
 from storages.backends.s3 import S3Storage
 
 from base.files.index import _index
@@ -13,6 +14,8 @@ from base.files.store import NOT_A_FOLDER, _store, scan
 from base.storage import hub_prefix
 
 GIB = 1024**3
+#: What an app declares in its ``LiveAppConfig``: the folders of its own the plan's space does not count.
+UNCOUNTED_MEDIA = "uncounted_media"
 
 
 def used_bytes(store: Storage, hub: uuid.UUID) -> int:
@@ -22,25 +25,44 @@ def used_bytes(store: Storage, hub: uuid.UUID) -> int:
 
 def _apps_bytes(store: Storage, hub: uuid.UUID) -> int:
     """What the hub's apps keep beside its files (the website's images): counted at every call, never kept, because
-    the apps write there without Files knowing. It is small: the apps' own folders, never the business's files."""
+    the apps write there without Files knowing. It is small: the apps' own folders, never the business's files, nor
+    the ones an app keeps out of the plan's space (:func:`uncounted_folders`)."""
     prefix = hub_prefix(hub)
+    left_out = {_base(hub)} | {f"{prefix}/{folder.rstrip('/')}" for folder in uncounted_folders()}
+    return _counted(store, prefix, left_out)
+
+
+def uncounted_folders() -> list[str]:
+    """The folders under a hub's prefix the plan's space does not count: the ones each app declares in its
+    ``LiveAppConfig`` as ``uncounted_media`` (a record it keeps that nobody uploads, as a copy of what it emailed)."""
+    return [folder for config in all_live_app_configs() for folder in getattr(config, UNCOUNTED_MEDIA, ())]
+
+
+def _counted(store: Storage, folder: str, left_out: set[str]) -> int:
+    """What ``folder`` holds, but the folders ``left_out``: walked a level at a time only where one of them lies."""
+    if not any(other.startswith(f"{folder}/") for other in left_out):
+        return sum(item.size for item in scan(store, folder))
+    size, below = _level(store, folder)
+    return size + sum(_counted(store, inner, left_out) for inner in below if inner not in left_out)
+
+
+def _level(store: Storage, folder: str) -> tuple[int, list[str]]:
+    """What the files right in ``folder`` take, and its folders."""
     with _store():
         if isinstance(store, S3Storage):
             pages = store.connection.meta.client.get_paginator("list_objects_v2").paginate(
-                Bucket=store.bucket_name, Prefix=f"{prefix}/", Delimiter="/"
+                Bucket=store.bucket_name, Prefix=f"{folder}/", Delimiter="/"
             )
             size, folders = 0, []
             for page in pages:
                 size += sum(int(item["Size"]) for item in page.get("Contents", []))
                 folders += [entry["Prefix"].rstrip("/") for entry in page.get("CommonPrefixes", [])]
-        else:
-            try:
-                below, names = store.listdir(prefix)
-            except NOT_A_FOLDER:
-                return 0
-            size = sum(store.size(f"{prefix}/{name}") for name in names)
-            folders = [f"{prefix}/{folder}" for folder in below]
-    return size + sum(item.size for folder in folders if folder != _base(hub) for item in scan(store, folder))
+            return size, folders
+        try:
+            below, names = store.listdir(folder)
+        except NOT_A_FOLDER:
+            return 0, []
+        return sum(store.size(f"{folder}/{name}") for name in names), [f"{folder}/{inner}" for inner in below]
 
 
 def space_limit(state: object) -> int | None:

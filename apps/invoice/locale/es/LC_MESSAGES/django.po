@@ -1305,6 +1305,16 @@ msgctxt "invoice email"
 msgid "sent from"
 msgstr "enviado desde"
 
+#: models_email.py
+msgctxt "invoice email"
+msgid "copy of the PDF"
+msgstr "copia del PDF"
+
+#: models_email.py
+msgctxt "invoice email"
+msgid "why the PDF has no copy"
+msgstr "por qué el PDF no tiene copia"
+
 #: services/emails.py
 msgid "Enter the email to send it to."
 msgstr "Escribe el correo al que enviarla."

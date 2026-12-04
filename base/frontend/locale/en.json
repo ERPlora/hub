@@ -1639,6 +1639,13 @@
             "channel": {
               "disconnect": "Disconnect the number"
             }
+          },
+          "redsys": {
+            "payment": {
+              "mark_paid": "Mark as paid",
+              "mark_not_paid": "Mark as not paid",
+              "print_receipt": "Print the receipt"
+            }
           }
         }
       },

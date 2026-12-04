@@ -9,8 +9,9 @@ from django.apps import apps
 
 from apps.online_order import events
 
-#: The operations over any order; the rest name a table's QR code, a zone or the settings.
+#: The operations over any order; the rest name a table's QR code, a zone, the settings or paying a table's check.
 ANY_ORDER = ("online_order.order.", "online_order.public.")
+TABLE_CHECK = ("online_order.public.check", "online_order.public.pay", "online_order.public.payment")
 
 
 def words(app: str, language: str) -> dict:
@@ -26,7 +27,8 @@ def key(name: str) -> str:
 def test_an_order_is_never_called_a_table_s(language, table):
     flow = words("flow", language)["flow"]
     said = {key(name): flow["events"][key(name)] for name in events.ORDER_EVENTS}
-    said |= {name: text for name, text in flow["actions"].items() if name.startswith(tuple(map(key, ANY_ORDER)))}
+    over_orders = {name: text for name, text in flow["actions"].items() if name.startswith(tuple(map(key, ANY_ORDER)))}
+    said |= {name: text for name, text in over_orders.items() if name not in map(key, TABLE_CHECK)}
     assert len(said) > len(events.ORDER_EVENTS)
     assert [name for name, text in said.items() if table in text.lower()] == []
 

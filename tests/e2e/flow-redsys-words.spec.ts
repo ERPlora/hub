@@ -4,10 +4,12 @@
 // here), in English and in Spanish, at the three sizes; saving the key is never a step. A payment from a table's page
 // too: what starts it («a customer goes to pay their check by card»), its reads and its action, and the datum that says
 // whether a check can be paid; and the bank's notice of it: the action, and what it starts (the payment charged, not
-// made, or to give back). Nothing is saved.
+// made, or to give back). And what the staff does with the payments: what a printed receipt starts, the list a step
+// reads, printing a receipt and the datum of a receipt left to print; deciding a payment needs a person, so it is no
+// action of an automation. Nothing is saved.
 import { expect, test } from '@playwright/test';
 
-import { eventsOpenIn, lookUp, option, withAppsOn } from './flow-helpers';
+import { eventsOpenIn, lookUp, option, stepsSaidAs, withAppsOn } from './flow-helpers';
 import { capture, horizontalOverflow, saveSessionForTheSweep } from './helpers';
 import { THREE_SIZES } from './screen';
 
@@ -33,6 +35,13 @@ const LANGUAGES = [
         refund: 'a card payment from a table is to be given back',
       },
     },
+    staff: {
+      printed: 'the receipt of a card payment from a table is printed',
+      list: 'List the card payments from the tables',
+      get: 'Read a card payment from a table',
+      print: 'Print the receipt of a card payment from a table',
+      toPrint: 'Receipt to print',
+    },
   },
   {
     code: 'es',
@@ -54,6 +63,13 @@ const LANGUAGES = [
         declined: 'un pago con tarjeta desde una mesa no se hace',
         refund: 'hay que devolver un pago con tarjeta desde una mesa',
       },
+    },
+    staff: {
+      printed: 'se imprime el tique de un pago con tarjeta desde una mesa',
+      list: 'Listar los pagos con tarjeta desde las mesas',
+      get: 'Leer un pago con tarjeta desde una mesa',
+      print: 'Imprimir el tique de un pago con tarjeta desde una mesa',
+      toPrint: 'Tique por imprimir',
     },
   },
 ] as const;
@@ -112,23 +128,57 @@ for (const language of LANGUAGES) {
         await capture(page, `FLOW-REDSYS-NOTICE-events-${language.code}-${at}`);
         await started.click();
 
-        await lookUp(editor, 's1', { operation: 'redsys.payment.offer', said: `${words.offer} ${language.app}` });
-        await lookUp(editor, 's2', { operation: 'redsys.payment.status', said: `${words.status} ${language.app}` });
+        await stepsSaidAs(editor, {
+          reads: [
+            { operation: 'redsys.payment.offer', said: `${words.offer} ${language.app}` },
+            { operation: 'redsys.payment.status', said: `${words.status} ${language.app}` },
+          ],
+          action: { operation: 'redsys.payment.start', said: `${words.start} ${language.app}` },
+          others: [{
+            operation: 'redsys.payment.notify',
+            said: `${words.notice.action} ${language.app}`,
+            shot: `FLOW-REDSYS-NOTICE-action-${language.code}-${at}`,
+          }],
+          datum: { name: 'payable', words: words.payable },
+          shot: `FLOW-REDSYS-PAYMENT-data-${language.code}-${at}`,
+        });
+      });
+    });
+  }
+}
+
+for (const language of LANGUAGES) {
+  const words = language.staff;
+  for (const size of THREE_SIZES) {
+    const at = `${size.width}x${size.height}`;
+    test(`What the staff does with the online payments is said as what it is, in ${language.code} at ${at}`, async ({ browser }) => {
+      await withAppsOn({ browser, viewport: size, apps: ['redsys'] }, async (page) => {
+        const editor = await eventsOpenIn(page, language.code, language.happens);
+        const printed = option(page, 'flow-trigger-event', 'redsys.payment.receipt_printed');
+        await expect(printed).toHaveText(`${words.printed} ${language.app}`);
+        await printed.scrollIntoViewIfNeeded();
+        expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+        await capture(page, `FLOW-REDSYS-STAFF-events-${language.code}-${at}`);
+        await printed.click();
+
+        await lookUp(editor, 's1', { operation: 'redsys.payment.list', said: `${words.list} ${language.app}` });
+        await lookUp(editor, 's2', { operation: 'redsys.payment.get', said: `${words.get} ${language.app}` });
         await editor.locator('[data-testid=flow-editor-add-command]').click();
         await editor.locator('[data-testid=flow-step-action-s3] input').click();
-        await expect(option(page, 'flow-step-action-s3', 'redsys.payment.start')).toHaveText(`${words.start} ${language.app}`);
-        const notify = option(page, 'flow-step-action-s3', 'redsys.payment.notify');
-        await expect(notify).toHaveText(`${words.notice.action} ${language.app}`);
-        await notify.scrollIntoViewIfNeeded();
+        const print = option(page, 'flow-step-action-s3', 'redsys.payment.print_receipt');
+        await expect(print).toHaveText(`${words.print} ${language.app}`);
+        await expect(option(page, 'flow-step-action-s3', 'redsys.payment.mark_paid')).toHaveCount(0);
+        await expect(option(page, 'flow-step-action-s3', 'redsys.payment.mark_not_paid')).toHaveCount(0);
+        await print.scrollIntoViewIfNeeded();
         expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
-        await capture(page, `FLOW-REDSYS-NOTICE-action-${language.code}-${at}`);
+        await capture(page, `FLOW-REDSYS-STAFF-actions-${language.code}-${at}`);
         await option(page, 'flow-step-action-s3', 'task.task.create').click();
         await editor.locator('[data-testid=flow-step-param-s3-title-insert]').click();
-        const payable = page.locator('[data-testid="flow-picker-steps.s1.payable"]');
-        await expect(payable).toContainText(words.payable);
-        await payable.scrollIntoViewIfNeeded();
+        const toPrint = page.locator('[data-testid="flow-picker-steps.s2.receipt_pending"]');
+        await expect(toPrint).toContainText(words.toPrint);
+        await toPrint.scrollIntoViewIfNeeded();
         expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
-        await capture(page, `FLOW-REDSYS-PAYMENT-data-${language.code}-${at}`);
+        await capture(page, `FLOW-REDSYS-STAFF-data-${language.code}-${at}`);
       });
     });
   }

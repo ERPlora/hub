@@ -1,0 +1,45 @@
+// The table's page reads the table's check alongside its menu and puts it in the menu's slot; the same page without a
+// code, to order ahead for pickup, has no table: it reads no check and puts nothing there.
+import { mount } from '@vue/test-utils';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { h, type SetupContext } from 'vue';
+
+const route = vi.hoisted(() => ({ params: {} as Record<string, string> }));
+const useTablePay = vi.hoisted(() => vi.fn(() => ({ marker: 'pay' })));
+const api = vi.hoisted(() => ({ call: vi.fn() }));
+
+vi.mock('vue-router', () => ({ useRoute: () => route }));
+vi.mock('@erplora/ui/sdk', () => ({ useLiveClient: () => ({ config: {} }) }));
+vi.mock('../../../../base/frontend/lib/public-door', () => ({
+  openPublicDoor: () => ({ api, money: { value: undefined } }),
+}));
+vi.mock('../composables/useTablePay', () => ({ useTablePay }));
+vi.mock('../components/TableMenu.vue', () => ({
+  default: (_: unknown, { attrs, slots }: SetupContext) =>
+    h('div', { 'data-testid': 'menu', 'data-code': attrs.code ?? '' }, slots.check?.({ orders: [] })),
+}));
+vi.mock('../components/TableCheck.vue', () => ({ default: () => h('div', { 'data-testid': 'check' }) }));
+
+import TableMenuPage from './TableMenuPage.vue';
+
+const CODE = 'c'.repeat(22);
+
+beforeEach(() => useTablePay.mockClear());
+
+describe('TableMenuPage', () => {
+  it('reads the check of the table its code opens and puts it in the menu', () => {
+    route.params = { slug: 'casa-pepe', code: CODE };
+    const page = mount(TableMenuPage);
+    expect(useTablePay).toHaveBeenCalledExactlyOnceWith(api, CODE);
+    expect(page.find('[data-testid=menu]').attributes('data-code')).toBe(CODE);
+    expect(page.find('[data-testid=check]').exists()).toBe(true);
+  });
+
+  it('reads no check and shows none on the page to order ahead for pickup, which has no table', () => {
+    route.params = { slug: 'casa-pepe' };
+    const page = mount(TableMenuPage);
+    expect(useTablePay).not.toHaveBeenCalled();
+    expect(page.find('[data-testid=menu]').attributes('data-code')).toBe('');
+    expect(page.find('[data-testid=check]').exists()).toBe(false);
+  });
+});

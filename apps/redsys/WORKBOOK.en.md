@@ -190,8 +190,8 @@ that it is typed in **Settings**.
 Involved: REDSYS-F02, REDSYS-F05, REDSYS-F10
 
 ### REDSYS-F02 Turn on paying the check from the table
-<!-- from WORKBOOK.md sha256:c5d54238adb0 -->
-Status: not done — its effect on the table's page is missing
+<!-- from WORKBOOK.md sha256:6202b8223e3c -->
+Status: not done — the app cannot be turned on from the store yet
 Vertical: restaurant
 Actor: owner, administrator; the assistant, with the session of whoever speaks
 Screen: Settings
@@ -208,8 +208,8 @@ saved, but no table can pay until it is turned on.
 Involved: REDSYS-F01, REDSYS-F03, ONLINE_ORDER-F03
 
 ### REDSYS-F03 The customer pays their table's check by card
-<!-- from WORKBOOK.md sha256:4bd1ac822e50 -->
-Status: not done — the check on the table's page and the step to Redsys's page are missing
+<!-- from WORKBOOK.md sha256:5fddeb2dbc03 -->
+Status: not done — the app cannot be turned on from the store yet
 Vertical: restaurant
 Actor: customer (no session)
 Screen: Table page
@@ -233,8 +233,9 @@ nothing is paid. Every press is a new payment.
 Involved: REDSYS-F02, REDSYS-F04, REDSYS-F05, ONLINE_ORDER-F03, ONLINE_ORDER-F05, SALE-F05, SALE-F22, TABLE-F17
 
 ### REDSYS-F04 The customer sees whether their payment was made
-<!-- from WORKBOOK.md sha256:265dd1e693b2 -->
-Status: not done — the payment's status on the table's page is missing
+<!-- from WORKBOOK.md sha256:b50382d035c0 -->
+Status: not done — the app cannot be turned on from the store yet, and "We have returned your payment" waits for the
+Hub to ask Redsys for refunds
 Vertical: restaurant
 Actor: customer (no session)
 Screen: Table page
@@ -308,8 +309,8 @@ a person; it is not asked for again on its own.
 Involved: REDSYS-F04, REDSYS-F05, REDSYS-F11, SALE-F02, SALE-F22, SALE-F24
 
 ### REDSYS-F07 Give the receipt of an online payment at the till
-<!-- from WORKBOOK.md sha256:76b54ead26e3 -->
-Status: not done — the notice of the receipt to print and "Print receipt" are missing
+<!-- from WORKBOOK.md sha256:6606e74173c8 -->
+Status: not done — the notice of the receipt to print and its screen, Online payments, are missing
 Vertical: restaurant
 Actor: employee, manager, administrator, owner; the assistant, with the session of whoever speaks
 Screen: Online payments
@@ -331,8 +332,8 @@ document still pending, "Its fiscal document is still pending: open the sale to 
 Involved: REDSYS-F05, REDSYS-F08, SALE-F29, PRINTING-F07, PRINTING-F08, PRINTING-F22, INVOICE-F06
 
 ### REDSYS-F08 Look up the online payments
-<!-- from WORKBOOK.md sha256:98b14a7dfb64 -->
-Status: not done — the list with its detail is missing
+<!-- from WORKBOOK.md sha256:87870d2ce8bb -->
+Status: not done — its screen, Online payments, is missing
 Vertical: restaurant
 Actor: employee, manager, administrator, owner; the assistant, with the session of whoever speaks
 Screen: Online payments
@@ -349,8 +350,8 @@ If it fails: "The online payments could not be loaded." with **Retry**.
 Involved: REDSYS-F05, REDSYS-F07, SALE-F28
 
 ### REDSYS-F09 Decide an unconfirmed payment
-<!-- from WORKBOOK.md sha256:5d1364b21253 -->
-Status: not done — "Mark as paid" and "Mark as not paid" are missing
+<!-- from WORKBOOK.md sha256:22d2029a2c95 -->
+Status: not done — its screen, Online payments, is missing
 Vertical: restaurant
 Actor: manager, administrator, owner; the assistant, with the session of whoever speaks
 Screen: Online payments
@@ -430,7 +431,7 @@ the API, and what the customer's phone and Redsys use, which comes in through th
 | How a payment a phone started is, by its id | Online orders, for the table's page | F04 | `redsys.payment.status` |
 
 ### What it offers: actions
-<!-- from WORKBOOK.md sha256:499dbdd222da -->
+<!-- from WORKBOOK.md sha256:47b59c9e84ab -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
@@ -445,7 +446,8 @@ the API, and what the customer's phone and Redsys use, which comes in through th
 | Marks a pending refund as made | decide the online payments | F11 | `redsys.refund.mark_done` |
 
 Marking as paid is **high risk** for the assistant (it charges the check and issues its fiscal document); marking as
-returned and retrying, too (they move money or say it has moved). Its card names the check, the amount and the order.
+not paid, too (it is not undone: after it, only Redsys's confirmation changes it); marking as returned and retrying, too
+(they move money or say it has moved). Its card names the check, the amount and the order, and no automation does them.
 
 The system's (no public route):
 
