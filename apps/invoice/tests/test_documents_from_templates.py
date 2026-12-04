@@ -130,6 +130,15 @@ def test_changing_the_template_of_a_quote_changes_only_the_look_it_will_take():
     assert [event["fields"] for event in updated] == [["template_id"]]
 
 
+def test_a_quote_changed_to_a_template_that_does_not_exist_is_refused_and_keeps_its_own():
+    default = renovations()
+    quote = make_quote()
+    with pytest.raises(NotFound) as error:
+        change(quote, template_id=str(uuid.uuid7()))
+    assert error.value.code == "invoice.template_not_found"
+    assert kept(quote) == default.id
+
+
 def test_a_quote_left_on_its_template_tells_no_change():
     default = renovations()
     quote = make_quote()
