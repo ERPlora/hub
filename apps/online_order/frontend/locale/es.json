@@ -199,11 +199,7 @@
     "share": {
       "title": "Dirección para encargar",
       "hint": "Ponla en tu web, en las redes o en el escaparate: no cambia nunca.",
-      "alt": "Código QR de la dirección para encargar",
-      "print": "Imprimir QR",
-      "download": "Descargar QR",
-      "drawFailed": "No se ha podido dibujar el QR.",
-      "printFailed": "No se ha podido imprimir el QR."
+      "alt": "Código QR de la dirección para encargar"
     },
     "zones": {
       "title": "Zonas de reparto",

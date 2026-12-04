@@ -12,7 +12,7 @@ async function draw(url: string): Promise<string | null> {
     // `qrcode` fills its defaults into the options it is handed: each call takes a copy.
     return await QRCode.toDataURL(url, { ...QR_OPTIONS });
   } catch (error) {
-    console.error('online_order: the QR of a table could not be drawn', error);
+    console.error('the QR of an address could not be drawn', error);
     return null;
   }
 }

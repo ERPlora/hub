@@ -1705,6 +1705,16 @@
         "outdated": "esta versión de la app de ERPlora no puede imprimir; actualízala"
       }
     },
+    "qrShare": {
+      "print": "Imprimir QR",
+      "download": "Descargar QR",
+      "drawFailed": "No se ha podido dibujar el QR.",
+      "printFailed": "No se ha podido imprimir el QR."
+    },
+    "publicHeader": {
+      "logoAlt": "Logo de {business}",
+      "businessFallback": "este negocio"
+    },
     "money": {
       "unreadable": "No se ha podido leer la moneda del negocio",
       "retry": "Reintentar",

@@ -19,13 +19,13 @@ import { AppPage, toastError, toastSuccess, useSession } from '@erplora/ui/shell
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
-import QrSheet from '../components/QrSheet.vue';
-import { useQrImages } from '../composables/useQrImages';
-import { type QrCard, useQrPrint } from '../composables/useQrPrint';
 import type { TableCodeOut } from '../operations';
+import QrSheet from '../../../../base/frontend/components/QrSheet.vue';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useLiveAllRows } from '../../../../base/frontend/lib/live-all-rows';
 import { printRefusal, withReason } from '../../../../base/frontend/lib/print-paper';
+import { useQrImages } from '../../../../base/frontend/lib/qr-images';
+import { type QrCard, useQrPrint } from '../../../../base/frontend/lib/qr-print';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 /** Where the tables of the room are added. */
@@ -212,6 +212,8 @@ function onAction({ actionId, row }: DataTableActionEvent<TableCodeOut>): void {
       <QrSheet
         :cards="sheetCards"
         :images="images"
+        :scan="$t('online_order.sheet.scan')"
+        testid="online-order-qr-sheet"
       />
     </div>
   </AppPage>
