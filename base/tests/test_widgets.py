@@ -46,6 +46,7 @@ def test_a_panel_says_its_module_and_its_props_in_the_active_language():
         "map": {},
         "options": {"hint": "Eventos caídos"},
         "component": "ThingsToday",
+        "framed": True,
         "refresh_on": [],
         "live": False,
     }
@@ -61,3 +62,27 @@ def test_a_panel_is_left_out_without_its_permission_or_outside_its_verticals():
         "things.money",
         "things.chairs",
     ]
+
+
+def test_a_board_not_arranged_yet_lists_the_placed_panels_first_by_their_order_then_the_rest_as_the_apps_declare_them():
+    first = Widget(key="first", title="First", component="First")
+    second = Widget(key="second", title="Second", component="Second", order=20)
+    third = Widget(key="third", title="Third", component="Third")
+    lead = Widget(key="lead", title="Lead", component="Lead", order=10)
+    configs = [module(first, second), SimpleNamespace(label="other", verbose_name="Other", widgets=[third, lead])]
+
+    assert [panel["key"] for panel in home.widgets.widgets(person(), configs, "restaurant")] == [
+        "other.lead",
+        "things.second",
+        "things.first",
+        "other.third",
+    ]
+
+
+def test_a_component_that_paints_its_whole_card_says_so():
+    panel = Widget(key="month", title="Month", component="Month", framed=False)
+
+    (found,) = home.widgets.widgets(person(), [module(panel)], "restaurant")
+
+    assert found["framed"] is False
+

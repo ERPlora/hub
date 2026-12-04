@@ -670,6 +670,7 @@ def test_the_panels_the_person_may_see(modules):
         "map": {"value": "n"},
         "options": {"format": "number"},
         "component": None,
+        "framed": True,
         "refresh_on": ["stock.item.created"],
         "live": False,  # stock.item.count is no live query: the Home asks for it once
     }

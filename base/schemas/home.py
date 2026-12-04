@@ -61,6 +61,7 @@ class WidgetOut(Schema):
     map: dict[str, str] = Field(description="Prop of the panel → field of the operation's result.")
     options: dict[str, Any] = Field(description="Literal props of the panel.")
     component: str | None = Field(description="A Vue component of the app's frontend/components/, without «.vue».")
+    framed: bool = Field(description="Its component sits in the board's frame, its icon and title above it; else it paints its whole card.")
     refresh_on: list[str]
     live: bool = Field(description="Its operation is a live query: the SPA follows it, else it asks once.")
 
