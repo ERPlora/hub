@@ -194,7 +194,8 @@ del servidor, «No se pudo cargar el tique. Inténtalo de nuevo.».
 
 #### Hoja de la factura
 La abre **+** en **Facturas** (`/invoice/invoices/new`): una página completa que es la propia factura, la misma hoja del
-presupuesto, y lo que se ve es lo que sale en el papel. Arriba, el negocio y «Factura» («Factura simplificada» en una serie
+presupuesto, y lo que se ve es lo que sale en el papel, con el logo y el color de su modelo. El modelo se elige y se guarda
+como en la hoja del presupuesto. Arriba, el negocio y «Factura» («Factura simplificada» en una serie
 de tiques), «Nº» con «—» hasta que se emite, la «Serie» (cada serie que emite F1 o F2, una vez, mientras la fila de su
 último año esté activa; de entrada, la predeterminada del año o FACT), la «Fecha» (hoy de entrada; el calendario no deja
 elegir un día posterior; es también la de la operación), el «Vencimiento» (vacío de entrada; no antes que la fecha), la
@@ -240,7 +241,10 @@ para uno nuevo (`/invoice/quotes/new`) o una fila para uno guardado (`/invoice/q
 título («Nuevo presupuesto» o «Presupuesto {número}») y los botones de solo icono, que dicen su nombre al pasar el ratón:
 «Descargar PDF» y, para quien hace presupuestos, «Enviar por correo» (los dos, con el presupuesto ya guardado), «Marcar
 como enviado» (solo en borrador), «Marcar como aceptado» y «Marcar como rechazado» (en borrador o pendiente) y «Guardar»,
-con su texto, mientras se puede cambiar. Aceptado, para quien también emite facturas, «Convertir en factura», con su texto,
+con su texto, mientras se puede cambiar. Mientras se puede cambiar, también el modelo (INVOICE-F39): en escritorio, un
+botón con su nombre, que abre la lista de los modelos guardados con el de la hoja marcado, y el «⋮» («Más opciones de la
+hoja»), con «Guardar como modelo» para quien lleva las series; en la tableta, todo en ese «⋮»; en el teléfono, en el «⋮» de
+la barra, «Modelo», que abre la lista, y «Guardar como modelo». Sin modelos guardados no hay botón de modelo ni lista. Aceptado, para quien también emite facturas, «Convertir en factura», con su texto,
 que abre la hoja de su factura. En el teléfono esas acciones van al «⋮» de la barra y abajo quedan el total y «Guardar» (o
 «Convertir en factura»). Las
 acciones que actúan sobre el presupuesto (el PDF, el correo, enviado, aceptado y rechazado) guardan antes lo escrito; si
@@ -254,7 +258,8 @@ se puede cambiar.»); si el último correo no salió, «El presupuesto no se ha 
 enviado alguna vez, «Correo»: a quién y cuándo se ha enviado cada vez («Enviado a … el …», «Enviando a …» o «No enviado
 a …»), como en la ficha de factura.
 
-La hoja es un papel blanco centrado; en el teléfono, a todo el ancho. Arriba, el negocio, «Presupuesto», «Nº» («—»
+La hoja es un papel blanco centrado; en el teléfono, a todo el ancho. Arriba, el logo de su modelo o, sin modelos, el del
+negocio, si lo hay; el negocio, «Presupuesto», «Nº» («—»
 mientras es nuevo), «Fecha» (hoy si no se elige) y «Válido hasta» (vacío, dice «30 días desde su fecha»; no antes que la
 fecha). Debajo, «Emisor», con el nombre fiscal, el NIF y la dirección del negocio, y «Cliente», con su nombre escrito a
 mano o elegido con el buscador de Clientes, cuya ficha pone el nombre, el NIF y la dirección, y «A la atención de». La
@@ -274,6 +279,14 @@ lo que va bajo los totales; para pasar al otro lado de la tabla, «⋮ › Subir
 el asa lo levanta, las flechas lo mueven, Espacio lo suelta y Escape lo deja donde estaba. En el teléfono, los menús
 salen desde abajo, con «Cancelar».
 
+«Guardar como modelo» abre su ventana: «Guardar en» (solo si la hoja usa un modelo: «Un modelo nuevo», que es como se abre,
+o ese modelo, con el botón de solo icono «Quitar el modelo» al lado), «Nombre», «Logo» (el propio del modelo, que se elige,
+se cambia o se quita; mientras no lo tiene, debajo sale «El del negocio» con el logo de Ajustes, si lo hay), «Color» y «Usar
+en los documentos nuevos». «Guardar» guarda los bloques y la nota al pie de la hoja en el modelo, dice «Modelo {nombre}
+guardado» y la cierra; nada se guarda antes. «Quitar el modelo» pregunta «¿Quitar el modelo {nombre}?» («Los documentos que
+lo usan pasan al de los documentos nuevos.») y dice «Modelo {nombre} quitado». Salir de la ventana con cambios pregunta
+antes.
+
 Guardar uno nuevo dice «Presupuesto {número} creado» y pasa a su página; uno guardado, «Presupuesto {número} guardado».
 «Marcar como enviado» dice «Presupuesto {número} marcado como enviado». «Marcar como aceptado» y «Marcar como rechazado»
 preguntan antes («¿Marcar {número} como aceptado?», «Un presupuesto contestado ya no se puede cambiar.», con «Marcar
@@ -286,7 +299,7 @@ genera el servidor, el mismo de su PDF, centrado y en papel blanco (en una panta
 cambia. Mientras no hay cambios sin guardar, la hoja se pone al día sola; lo que llega del servidor nunca pisa lo
 escrito.
 Cargando: la forma de la hoja con líneas grises. Error al abrir: «Presupuesto no encontrado» o «No se pudo cargar el
-presupuesto».
+presupuesto»; en uno nuevo, «No se pudieron leer los modelos», con «Reintentar».
 
 #### Convertir en factura
 «Convertir en factura», en la hoja de un presupuesto aceptado, abre la hoja de su factura (`/invoice/quotes/<id>/invoice`):
@@ -295,7 +308,8 @@ que dice el presupuesto. El cliente es el del presupuesto, con el NIF y la direc
 ve las fichas, y se puede cambiar o quitar (sin ficha, la factura va al cliente escrito y no queda enlazada a ninguna).
 Las partidas con sus secciones y sus notas, la nota al pie y «A la atención de» son las del presupuesto y solo se leen.
 Los bloques libres del presupuesto se cambian, se mueven, se quitan o se añaden como en la hoja; la serie, las fechas, la
-forma de pago, el IBAN y la retención, como en una factura a mano. «Emitir factura» la emite, un aviso dice «Factura
+forma de pago, el IBAN y la retención, como en una factura a mano. Su modelo es el del presupuesto y no se elige aquí
+(INVOICE-F39). «Emitir factura» la emite, un aviso dice «Factura
 {número} emitida», se abre su ficha y el presupuesto queda «Facturado». Lo que falta y los rechazos se dicen como en la
 factura a mano, y lo escrito se queda. Atrás vuelve al presupuesto. Cargando: la forma de la hoja con líneas grises.
 Error al abrir: «Presupuesto no encontrado» o «No se pudo cargar el presupuesto». Si no se puede leer la ficha del
@@ -405,7 +419,7 @@ abrió, con lo del presupuesto y los datos de la ficha del cliente, sale sin pre
 | INVOICE-F36 | Escribir un presupuesto sobre su hoja | hecho |
 | INVOICE-F37 | Pasar un presupuesto de borrador a pendiente | hecho |
 | INVOICE-F38 | Emitir una factura a mano sobre su hoja | hecho |
-| INVOICE-F39 | Guardar y elegir el modelo de los presupuestos y las facturas | parcial — los modelos ya se guardan, se cambian, se eligen para los documentos nuevos y se borran por la API y el asistente, un presupuesto o una factura a mano hechos por ahí ya nacen de su modelo, y el A4 de todos sale con su logo y su color; faltan su ventana, su selector, que la hoja nueva traiga sus bloques y su logo y su color en la hoja |
+| INVOICE-F39 | Guardar y elegir el modelo de los presupuestos y las facturas | hecho |
 | INVOICE-F40 | Pedir al asistente partidas y bloques para la hoja abierta | no hecho — faltan las herramientas que la hoja ofrece al asistente y lo propuesto resaltado en ella |
 | INVOICE-F41 | Pasar a la hoja un presupuesto en PDF, Word o Excel con el asistente | no hecho — falta proponer en la hoja el documento entero |
 
@@ -1491,36 +1505,40 @@ presupuesto. No se emite nada, no se gasta número y lo escrito se queda en la h
 Implicados: INVOICE-F03, INVOICE-F08, INVOICE-F17, INVOICE-F18, INVOICE-F25, INVOICE-F26, INVOICE-F35, INVOICE-F36, INVOICE-F39, INVOICE-F40
 
 ### INVOICE-F39 Guardar y elegir el modelo de los presupuestos y las facturas
-Estado: parcial — los modelos ya se guardan, se cambian, se eligen para los documentos nuevos y se borran por la API y el
-asistente, un presupuesto o una factura a mano hechos por ahí ya nacen de su modelo, y el A4 de todos sale con su logo y su
-color; faltan su ventana, su selector, que la hoja nueva traiga sus bloques y su logo y su color en la hoja
-Actor: empleado, responsable, propietario, administrador
-Pantalla: Presupuestos, Facturas, API, asistente
+Estado: hecho
+Actor: empleado, responsable, propietario, administrador, asistente
+Pantalla: Hoja del presupuesto, Hoja de la factura, asistente, API
 Pasos:
 1. En la hoja de un presupuesto o de una factura, «⋮ › Guardar como modelo» abre la ventana del modelo: su «Nombre», su
-   «Logo» (de entrada, el del negocio, el de Ajustes), su «Color» y «Usar en los documentos nuevos».
+   «Logo» (de entrada, el del negocio, el de Ajustes), su «Color» (de entrada, el de la hoja) y «Usar en los documentos
+   nuevos», encendido si es el primer modelo. Si la hoja usa un modelo, «Guardar en» elige entre «Un modelo nuevo», que es
+   como se abre, y ese modelo, para cambiarlo.
 2. «Guardar» guarda en el modelo los bloques libres de la hoja con sus textos, la nota al pie, el logo y el color; el
-   cliente y las partidas no se guardan. Se guarda sobre el modelo que usa la hoja o como uno nuevo.
+   cliente y las partidas no se guardan. La hoja pasa a usar ese modelo, menos la de la factura de un presupuesto, que lleva
+   siempre el del presupuesto.
 3. Todo presupuesto y toda factura nuevos nacen del modelo que se usa en los documentos nuevos, con sus bloques ya
    escritos, su logo y su color. Sin ningún modelo guardado, nacen como hasta ahora («Estándar»): sin bloques, con el logo
    del negocio y el color de siempre.
-4. En escritorio, el modelo de la hoja se elige en la barra; en la tableta y en el teléfono, en el «⋮». Cambiar de modelo
-   en un documento empezado cambia solo el logo y el color: los bloques escritos se quedan.
-5. En su ventana, «Quitar el modelo» lo borra; sus documentos pasan al que se usa en los documentos nuevos, o se quedan
-   sin modelo si el borrado era ese.
-6. Por la API y al asistente («haz que los presupuestos nuevos salgan del modelo Reformas», «borra el modelo Obras») se
+4. En escritorio, el modelo de la hoja se elige en la barra; en la tableta y en el teléfono, en el «⋮». En una hoja nueva
+   en la que aún no se ha escrito nada, trae los bloques y la nota al pie del modelo elegido; cambiar de modelo en un
+   documento empezado cambia solo el logo y el color: los bloques escritos se quedan. Sin modelos guardados no hay nada que
+   elegir.
+5. La hoja enseña el logo de su modelo sobre el nombre del negocio y, en su color, el título y el total, como su A4.
+6. En su ventana, con ese modelo elegido en «Guardar en», «Quitar el modelo» pregunta y lo borra; sus documentos pasan al
+   que se usa en los documentos nuevos, o se quedan sin modelo si el borrado era ese.
+7. Por la API y al asistente («haz que los presupuestos nuevos salgan del modelo Reformas», «borra el modelo Obras») se
    ven, se guardan, se eligen para los documentos nuevos y se borran los modelos; un cambio cambia solo lo que se dice.
    El logo propio de un modelo se sube con el fichero de la imagen, como el del negocio, y no se le pide al asistente;
    quitarlo le devuelve el del negocio.
-7. Un presupuesto o una factura a mano hechos por la API o por el asistente nacen del modelo de los documentos nuevos, o
+8. Un presupuesto o una factura a mano hechos por la API o por el asistente nacen del modelo de los documentos nuevos, o
    del que se diga («hazle un presupuesto a Bodas Mar con el modelo Obras: 10 horas a 40 €»): traen sus bloques y su nota
    al pie, salvo los que se envían, que se quedan como se escriben aunque vayan vacíos. Un presupuesto en borrador o
    pendiente pasa a otro modelo cambiándolo («pon el presupuesto PRE-2026-000007 con el modelo Obras»): cambian solo el
    logo y el color, nunca sus bloques ni sus textos. La factura de un presupuesto lleva el modelo del presupuesto y, si no
    tiene ninguno, el de los documentos nuevos, siempre con los textos del presupuesto.
-8. El A4 de un presupuesto o de una factura lleva arriba, sobre el nombre del negocio, el logo de su modelo (a color, como
+9. El A4 de un presupuesto o de una factura lleva arriba, sobre el nombre del negocio, el logo de su modelo (a color, como
    mucho de 60 × 22 mm, entero y sin deformar) y, en su color, el título y el total: en su ficha, en el PDF, en el correo,
-   en la impresora del sistema y en la página donde el cliente pide la factura de su tique (INVOICE-F04). Sin logo propio,
+   en la impresora del sistema y en la página donde el cliente pide la factura de su tique. Sin logo propio,
    el modelo enseña el del negocio. Un documento sin modelo (la factura de una venta, la rectificativa, la que sustituye a
    un tique, los de antes de tener modelos) sale con el aspecto del modelo de los documentos nuevos y, si no hay ninguno,
    con el logo del negocio y el color de siempre.
@@ -1532,8 +1550,11 @@ dice: ni cambiar ni borrar su modelo toca sus importes, su número ni su registr
 tampoco. El tique de la impresora de tiques no cambia.
 Si falla: si el fichero del logo no se puede leer, el A4 sale sin logo, con todo lo demás. Sin nombre, «Este campo es
 obligatorio.» en el «Nombre»; otro modelo con el mismo nombre, aunque cambien las mayúsculas, «Ya hay un modelo con ese nombre.» (cambiar solo las mayúsculas del suyo se guarda); un color que no lo es,
-«Ese color no es válido.»; un logo que no es una imagen, el mismo aviso que el logo de Ajustes. Un modelo que no existe,
-«Ese modelo no existe.», sin hacer el documento ni gastar número. Un empleado elige el
+«Ese color no es válido.» (en la ventana, «Escribe el color como #RRGGBB, por ejemplo #1A73E8.», y no guarda); un logo que
+no es una imagen o es demasiado grande, el mismo aviso que el logo de Ajustes: en la ventana, cada uno bajo su campo, y
+lo escrito se queda. Un modelo que no existe, «Ese modelo no existe.», sin hacer el documento ni gastar número; en la
+ventana, bajo «Guardar en». Si no se pueden leer los modelos, la hoja nueva dice «No se pudieron leer los modelos», por
+qué, y ofrece «Reintentar», en vez de abrirse sin sus textos. Un empleado elige el
 modelo de su documento, pero «Guardar como modelo» solo lo ven el responsable, el propietario y el administrador; por la
 API, a los demás les dice que no tienen permiso.
 Implicados: INVOICE-F03, INVOICE-F04, INVOICE-F18, INVOICE-F25, INVOICE-F26, INVOICE-F28, INVOICE-F29, INVOICE-F33, INVOICE-F34, INVOICE-F35, INVOICE-F36, INVOICE-F38, BASE-F134
@@ -1860,6 +1881,13 @@ permisos, hacer presupuestos y emitir (`invoice.add_quote` e `invoice.add_invoic
   `invoice.invoice.create`, con `new_document` (`queries/document_templates.py`), que decide los bloques y la nota con que
   nace. Lo que emite un documento (`_issue`) no lo conoce. Borrar un modelo pasa antes sus documentos, también los
   emitidos, al de los documentos nuevos; los de ese quedan sin modelo (`SET_NULL`).
+- **El modelo en la hoja** (INVOICE-F39): `useSheetTemplates.ts` lee los modelos (`invoice.template.list`), da el de la hoja y
+  su aspecto con la regla de `document_look` (el elegido, el del documento o el de los documentos nuevos) y, en una hoja
+  nueva, no la abre hasta traer los bloques y la nota de `invoice.template.get`: la hoja manda siempre `blocks` y `notes`, y
+  vacíos no son los del modelo. Un documento guardado manda `template_id` solo si se ha elegido otro. La ventana
+  (`TemplateFormModal.vue`) sube el logo después de guardar, con el id del modelo. El color y el logo del papel son los de
+  `InvoicePaper.vue` (`--invoice-paper-color` y `document-paper.css`); con el tema oscuro, el color se aclara hacia el texto
+  y el logo va sobre blanco.
 - **El aspecto del A4** (INVOICE-F39): `document_look` (`queries/document_look.py`) da el color y el logo de un documento, los
   de su modelo o, sin él, los del de los documentos nuevos: una sola regla para todos, sin seguir la cadena de la
   rectificativa ni de la F3, como el diseño único de la empresa en Odoo (la plantilla que Holded deja elegir vale solo para
@@ -2626,8 +2654,6 @@ se publican en esa pestaña. Lo que esas partes dejaron de decir, y quien mantie
 Lo que no entra tiene su issue abierta:
 
 - Las piezas compartidas que la app pide a `@erplora/ui` y aún no han llegado: [`UI-REQUESTS.md`](UI-REQUESTS.md).
-- Lo que falta de la hoja del documento (INVOICE-F38 a INVOICE-F40), en tres entregas: la factura a mano en la hoja
-  (hub#3003); el modelo del negocio en la hoja y en el A4, con sus operaciones y los documentos que nacen de él ya hechos
-  (hub#3005); y el asistente que propone en la hoja, con `invoice.document.propose` (hub#3006).
+- Lo que falta de la hoja del documento: el asistente que propone en la hoja (INVOICE-F40): hub#3006.
 - Pasar a la hoja un presupuesto en PDF, Word o Excel con el asistente (INVOICE-F41): hub#2996.
 - Elegir de una lista el formato del número de una serie: hub#3007.

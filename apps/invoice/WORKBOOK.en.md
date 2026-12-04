@@ -198,9 +198,10 @@ registered or too many attempts), with "Retry" except when the code opens nothin
 from the server, "The ticket could not be loaded. Try again.".
 
 #### Invoice sheet
-<!-- from WORKBOOK.md sha256:8100492b9552 -->
+<!-- from WORKBOOK.md sha256:fbfcaae0a086 -->
 **+** in **Invoices** opens it (`/invoice/invoices/new`): a whole page that is the invoice itself, the same sheet as the
-quote's, and what is seen is what comes out on paper. At the top, the business and "Invoice" ("Simplified invoice" in a
+quote's, and what is seen is what comes out on paper, with the logo and the colour of its template. The template is chosen
+and saved as on the quote sheet. At the top, the business and "Invoice" ("Simplified invoice" in a
 ticket series), "No." with "—" until it is issued, the "Series" (each series that issues F1 or F2, once, while the row
 of its latest year is active; at first, the year's default one or FACT), the "Date" (today at first; the calendar does
 not offer a later day; it is also the operation date), the "Due date" (empty at first; not before the date), the
@@ -244,15 +245,19 @@ Empty: "No quotes yet." with "Make the first one with +.". Loading: "Loading…"
 with "Retry".
 
 #### Quote sheet
-<!-- from WORKBOOK.md sha256:d7a608c74d3d -->
+<!-- from WORKBOOK.md sha256:cb9686a2932e -->
 A full page that is the document itself: what you see is what comes out in the PDF. **+** in **Quotes** opens it for a
 new one (`/invoice/quotes/new`) and a row for a saved one (`/invoice/quotes/<id>`). In the bar, Back, the title ("New
 quote" or "Quote {number}") and the icon-only buttons, which say their name on hover: "Download PDF" and, for whoever
 makes quotes, "Send by email" (both, once the quote is saved), "Mark as sent" (only on a draft), "Mark as accepted" and
 "Mark as rejected" (on a draft or a pending one) and "Save", with its text, while it can be changed. Accepted, for whoever
 also issues invoices, "Convert into invoice", with its text, which opens the sheet of its invoice. On the phone those
-actions go to the bar's "⋮" and the total and "Save" (or "Convert into invoice") stay at the bottom. The actions that act on the quote (the PDF, the email, sent,
-accepted and rejected) save what was written first; if it cannot be saved, they go no further and the sheet says why.
+actions go to the bar's "⋮" and the total and "Save" (or "Convert into invoice") stay at the bottom. While it can be
+changed, also the template (INVOICE-F39): on a desktop, a button with its name, which opens the list of the saved
+templates with the sheet's marked, and the "⋮" ("More options of the sheet"), with "Save as template" for whoever keeps
+the series; on a tablet, all of it in that "⋮"; on a phone, in the bar's "⋮", "Template", which opens the list, and "Save
+as template". Without saved templates there is no template button and no list. The actions that act on the quote (the PDF, the email,
+sent, accepted and rejected) save what was written first; if it cannot be saved, they go no further and the sheet says why.
 
 Above the sheet, the label of its status and its notices: what is missing ("Some parts of the quote are not complete
 yet.", and each gap under its row, its block or the customer); the failure to save ("The quote could not be saved", the
@@ -262,7 +267,8 @@ quote can no longer be changed."); if the last email did not leave, "The quote w
 it has been sent, "Email": to whom and when it was sent each time ("Sent to … on …", "Sending to …" or "Not sent to …"),
 as on the invoice page.
 
-The sheet is a white paper in the middle; on the phone, full width. On top, the business, "Quote", "No." ("—" while it is
+The sheet is a white paper in the middle; on the phone, full width. On top, its template's logo or, without templates, the
+business's, if there is one; the business, "Quote", "No." ("—" while it is
 new), "Date" (today unless another is chosen) and "Valid until" (empty, it says "30 days after its date"; never before
 the date). Below, "Issuer", with the business's legal name, tax ID and address, and "Customer", with their name typed by
 hand or chosen with the Customers search, whose card fills in the name, the tax ID and the address, and "Attention of".
@@ -282,6 +288,14 @@ what goes under the totals; to cross to the other side of the table, "⋮ › Mo
 Space on the handle lifts it, the arrows move it, Space drops it and Escape leaves it where it was. On the phone, menus
 come up from the bottom, with "Cancel".
 
+"Save as template" opens its window: "Save to" (only if the sheet uses a template: "A new template", which is how it
+opens, or that template, with the icon-only button "Remove the template" beside it), "Name", "Logo" (the template's own,
+which is chosen, replaced or removed; while it has none, below it shows "The business's" with the logo in Settings, if
+there is one), "Colour" and "Use for new documents". "Save" stores the sheet's blocks and footnote in the template, says
+"Template {name} saved" and closes it; nothing is stored before. "Remove the template" asks "Remove the template {name}?"
+("The documents that use it take the one for new documents.") and says "Template {name} removed". Leaving the window with
+changes asks first.
+
 Saving a new one says "Quote {number} created" and moves to its page; a saved one, "Quote {number} saved". "Mark as sent"
 says "Quote {number} marked as sent". "Mark as accepted" and "Mark as rejected" ask first ("Mark {number} as accepted?",
 "An answered quote can no longer be changed.", with "Mark as accepted" or "Mark as rejected") and, on confirming, say
@@ -292,17 +306,19 @@ attached as a PDF. Replies reach the business owner's email." and, on sending, t
 one the server makes, the same as its PDF, centred and on white paper (on a narrow screen, shrunk to the width), and it
 cannot be changed. While there are no unsaved changes, the sheet updates by itself; what comes from the server never
 overwrites what was typed.
-Loading: the shape of the sheet with grey lines. Error on opening: "Quote not found" or "The quote could not be loaded".
+Loading: the shape of the sheet with grey lines. Error on opening: "Quote not found" or "The quote could not be loaded"; on
+a new one, "The templates could not be read", with "Retry".
 
 #### Convert into invoice
-<!-- from WORKBOOK.md sha256:11fdbea18b08 -->
+<!-- from WORKBOOK.md sha256:cfceb218aa0e -->
 "Convert into invoice", on the sheet of an accepted quote, opens the sheet of its invoice (`/invoice/quotes/<id>/invoice`):
 the same as the manual invoice's (**Invoices** › "Invoice sheet"), titled "Convert {number} into an invoice", with what the
 quote says. The customer is the quote's, with the tax ID and the address of their Customers card for whoever sees the
 cards, and can be changed or taken away (without a card, the invoice goes to the customer written and is linked to no
 card). The items with their sections and notes, the footnote and "Attention of" are the quote's and are only read. The
 quote's free blocks are changed, moved, removed or added as on the sheet; the series, the dates, the payment method, the
-IBAN and the withholding, as on a manual invoice. "Issue invoice" issues it, a notice says "Invoice {number} issued", its
+IBAN and the withholding, as on a manual invoice. Its template is the quote's and is not chosen here (INVOICE-F39). "Issue
+invoice" issues it, a notice says "Invoice {number} issued", its
 page opens and the quote is left "Invoiced". What is missing and the refusals are said as on the manual invoice, and
 what was written stays. Back returns to the quote. Loading: the shape of the sheet with grey lines. Error on opening:
 "Quote not found" or "The quote could not be loaded". If the customer's card cannot be read, a notice says "The
@@ -380,7 +396,7 @@ opened, with the quote's content and the details of the customer's card, it leav
 quote.
 
 ## Flows
-<!-- from WORKBOOK.md sha256:c67dbcb893e7 -->
+<!-- from WORKBOOK.md sha256:9d3ba8604f2b -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -421,7 +437,7 @@ quote.
 | INVOICE-F36 | Write a quote on its sheet | done |
 | INVOICE-F37 | Move a quote from draft to pending | done |
 | INVOICE-F38 | Issue a manual invoice on its sheet | done |
-| INVOICE-F39 | Save and choose the template of quotes and invoices | partial — templates are already saved, changed, chosen for new documents and deleted through the API and the assistant, a quote or a manual invoice made there is already born from its template, and the A4 of all of them comes out with its logo and its colour; their window, their picker, a new sheet bringing its blocks and its logo and colour on the sheet are missing |
+| INVOICE-F39 | Save and choose the template of quotes and invoices | done |
 | INVOICE-F40 | Ask the assistant for items and blocks for the open sheet | not done — the tools the sheet offers to the assistant and what it proposes highlighted on it are missing |
 | INVOICE-F41 | Bring a quote in PDF, Word or Excel onto the sheet with the assistant | not done — proposing the whole document on the sheet is missing |
 
@@ -1550,38 +1566,41 @@ Nothing is issued, no number is spent and what was written stays on the sheet.
 Involved: INVOICE-F03, INVOICE-F08, INVOICE-F17, INVOICE-F18, INVOICE-F25, INVOICE-F26, INVOICE-F35, INVOICE-F36, INVOICE-F39, INVOICE-F40
 
 ### INVOICE-F39 Save and choose the template of quotes and invoices
-<!-- from WORKBOOK.md sha256:624fe501bfad -->
-Status: partial — templates are already saved, changed, chosen for new documents and deleted through the API and the
-assistant, a quote or a manual invoice made there is already born from its template, and the A4 of all of them comes out
-with its logo and its colour; their window, their picker, a new sheet bringing its blocks and its logo and colour on the
-sheet are missing
-Actor: employee, manager, owner, administrator
-Screen: Quotes, Invoices, API, assistant
+<!-- from WORKBOOK.md sha256:4112868c3e71 -->
+Status: done
+Actor: employee, manager, owner, administrator, assistant
+Screen: Quote sheet, Invoice sheet, assistant, API
 Steps:
 1. On the sheet of a quote or an invoice, "⋮ › Save as template" opens the template window: its "Name", its "Logo" (at
-   first, the business's, the one in Settings), its "Colour" and "Use for new documents".
+   first, the business's, the one in Settings), its "Colour" (at first, the sheet's) and "Use for new documents", on when
+   it is the first template. If the sheet uses a template, "Save to" chooses between "A new template", which is how it
+   opens, and that template, to change it.
 2. "Save" stores in the template the sheet's free blocks with their texts, the footer note, the logo and the colour; the
-   customer and the items are not stored. It is saved over the template the sheet uses or as a new one.
+   customer and the items are not stored. The sheet goes on with that template, except the sheet of the invoice of a quote,
+   which always carries the quote's.
 3. Every new quote and every new invoice is born from the template used for new documents, with its blocks already
    written, its logo and its colour. Without any saved template, they are born as until now ("Standard"): without
    blocks, with the business's logo and the usual colour.
-4. On a desktop, the sheet's template is chosen in the bar; on a tablet and a phone, in the "⋮". Changing the template of
-   a document already started changes only the logo and the colour: the blocks written stay.
-5. In its window, "Remove template" deletes it; its documents move to the one used for new documents, or stay without a
-   template when the deleted one was it.
-6. Through the API and by asking the assistant ("make new quotes start from the Renovations template", "delete the
+4. On a desktop, the sheet's template is chosen in the bar; on a tablet and a phone, in the "⋮". On a new sheet with
+   nothing written yet, it brings the blocks and the footer note of the template chosen; changing the template of a
+   document already started changes only the logo and the colour: the blocks written stay. Without saved templates there
+   is nothing to choose.
+5. The sheet shows its template's logo above the business's name and, in its colour, the title and the total, as its A4.
+6. In its window, with that template chosen in "Save to", "Remove the template" asks and deletes it; its documents move to
+   the one used for new documents, or stay without a template when the deleted one was it.
+7. Through the API and by asking the assistant ("make new quotes start from the Renovations template", "delete the
    Works template") the templates are seen, saved, chosen for new documents and deleted; a change changes only what is
    said. A template's own logo is uploaded with the image file, as the business's is, and is not asked of the
    assistant; removing it gives it back the business's.
-7. A quote or a manual invoice made through the API or by the assistant is born from the template for new documents, or
+8. A quote or a manual invoice made through the API or by the assistant is born from the template for new documents, or
    from the one named ("make a quote for Bodas Mar with the Works template: 10 hours at 40 €"): it brings its blocks and
    its footer note, except those sent, which stay as written even when empty. A draft or pending quote moves to another
    template by changing it ("use the Works template on quote PRE-2026-000007"): only the logo and the colour change,
    never its blocks or its texts. The invoice of a quote carries the quote's template and, when it has none, the one for
    new documents, always with the quote's texts.
-8. The A4 of a quote or an invoice carries on top, above the business's name, its template's logo (in colour, at most
+9. The A4 of a quote or an invoice carries on top, above the business's name, its template's logo (in colour, at most
    60 × 22 mm, whole and in its own shape) and, in its colour, the title and the total: on its detail, in the PDF, in the
-   email, on the system printer and on the page where a customer asks for the invoice of their ticket (INVOICE-F04).
+   email, on the system printer and on the page where a customer asks for the invoice of their ticket.
    Without a logo of its own, the template shows the business's. A document without a template (the invoice of a sale, a
    rectifying invoice, the one that replaces a ticket, the ones from before there were templates) comes out with the look
    of the template for new documents and, if there is none, with the business's logo and the usual colour.
@@ -1593,9 +1612,11 @@ not what it says: neither changing nor deleting its template touches its amounts
 does the template it is born from. The ticket from the receipt printer does not change.
 If it fails: if the logo's file cannot be read, the A4 comes out without a logo and with everything else. Without a name,
 "This field is required." on the "Name"; another template with the same name, even in other capitals, "There is already a template with that name." (changing only the capitals of its own is saved); a colour that
-is not one, "That colour is not valid."; a logo that is not an image, the same notice as the logo in Settings. A
-template that does not exist, "This template does not exist.", without making the document or spending a number. An
-employee chooses the template of their document, but only the manager, the owner and
+is not one, "That colour is not valid." (in the window, "Write the colour as #RRGGBB, for example #1A73E8.", and it does not
+save); a logo that is not an image or is too large, the same notice as the logo in Settings: in the window, each under
+its field, and what was written stays. A template that does not exist, "This template does not exist.", without making
+the document or spending a number; in the window, under "Save to". If the templates cannot be read, the new sheet says
+"The templates could not be read", why, and offers "Retry", instead of opening without its texts. An employee chooses the template of their document, but only the manager, the owner and
 the administrator see "Save as template"; through the API, the others are told they have no permission.
 Involved: INVOICE-F03, INVOICE-F04, INVOICE-F18, INVOICE-F25, INVOICE-F26, INVOICE-F28, INVOICE-F29, INVOICE-F33, INVOICE-F34, INVOICE-F35, INVOICE-F36, INVOICE-F38, BASE-F134
 
