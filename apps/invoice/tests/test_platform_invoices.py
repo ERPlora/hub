@@ -358,10 +358,10 @@ def test_its_document_is_the_a4_of_invoicing_with_its_qr_once_the_aeat_accepted_
     assert "data:image/svg+xml" in accepted.html
 
 
-STRIPES_TEXT = "1 × ERPlora Hub - Starter (a €29.99/mes)"
+STRIPES_TEXT = "Tiempo restante en ERPlora Hub - Starter después del 04 Dec 2026 (a €29.99/mes)"
 
 
-def test_its_document_writes_the_price_inside_a_lines_text_in_its_language_while_the_line_and_record_keep_stripes(
+def test_its_document_prints_a_lines_price_and_date_in_its_language_while_the_line_and_record_keep_stripes(
     platform_hub,
 ):
     body = copy.deepcopy(BODY)
@@ -370,8 +370,9 @@ def test_its_document_writes_the_price_inside_a_lines_text_in_its_language_while
 
     document = run("invoice.invoice.platform_document", {"id": BODY["id"]}, system())
 
-    assert "(a 29,99\xa0€/mes)" in document.html
+    assert "después del 4 de diciembre de 2026 (a 29,99\xa0€/mes)" in document.html
     assert "€29.99" not in document.html
+    assert "04 Dec 2026" not in document.html
     invoice = Invoice.objects.get(platform_ref=BODY["id"])
     assert [kept.description for kept in invoice.lines.all()] == [STRIPES_TEXT]
     assert invoice.description == STRIPES_TEXT
@@ -379,10 +380,10 @@ def test_its_document_writes_the_price_inside_a_lines_text_in_its_language_while
 
 
 def test_an_invoice_the_business_makes_by_hand_prints_its_lines_as_they_were_written(platform_hub):
-    written = {**LINE, "description": "Consulting (a €29.99/hora)"}
+    written = {**LINE, "description": "Consulting 04 Dec 2026 (a €29.99/hora)"}
     answer = manual(system(), lines=[written])
 
-    assert "Consulting (a €29.99/hora)" in page(answer, "es")
+    assert "Consulting 04 Dec 2026 (a €29.99/hora)" in page(answer, "es")
 
 
 def test_the_document_of_an_invoice_it_never_issued_is_404(platform_hub):

@@ -20,6 +20,7 @@ from collections import Counter
 from decimal import Decimal
 
 from django.utils import translation
+from django.utils.formats import date_format
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
@@ -50,6 +51,9 @@ DESCRIPTION_MAX_LENGTH = 500
 _SEQUENCE = re.compile(r"(\d+)$")
 #: Stripe writes the price inside a line's text in English whatever the payer's language: «(a €4,199.90/año)».
 _STRIPE_PRICE = re.compile(r"€(\d{1,3}(?:,\d{3})*)\.(\d{2})")
+_STRIPE_MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+#: And the date, in English too: «después del 04 Dec 2026».
+_STRIPE_DATE = re.compile(rf"\b(\d{{1,2}}) ({'|'.join(_STRIPE_MONTHS)}) (\d{{4}})\b")
 _TWO_PLACES = Decimal("0.01")
 _HUNDRED = Decimal(100)
 
@@ -188,12 +192,19 @@ def _line(item: dict, treatment: str) -> tuple[fiscal.FiscalKey, dict]:
     }
 
 
+def _stripe_day(found: re.Match) -> str:
+    day = dt.date(int(found[3]), _STRIPE_MONTHS.index(found[2]) + 1, int(found[1]))
+    return date_format(day, "DATE_FORMAT")
+
+
 def printed_line_text(description: str, language: str) -> str:
-    """A line's text as its document prints it in ``language``: Stripe's price written as every other amount of the
-    document. The line keeps Stripe's text, which is what its VeriFactu record declares."""
-    return _STRIPE_PRICE.sub(
+    """A line's text as its document prints it in ``language``: Stripe's price and dates written as ``language``
+    writes them. The line keeps Stripe's text, which is what its VeriFactu record declares."""
+    priced = _STRIPE_PRICE.sub(
         lambda price: money_text(int(price[1].replace(",", "") + price[2]), "EUR", language=language), description
     )
+    with translation.override(language):
+        return _STRIPE_DATE.sub(_stripe_day, priced)
 
 
 def _notes(body: dict) -> str:
