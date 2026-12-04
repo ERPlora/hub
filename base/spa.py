@@ -116,6 +116,8 @@ def shell(request: HttpRequest, *, blocks: dict | None = None) -> HttpResponse:
             **_on_erplora(request, hub, account=way_in["credential"] == SessionOwner.Credential.ACCOUNT),
             "access": way_in,
             "preferences": queries.profile.appearance_of(request.user),
+            # ERPlora's own business has no plan: the assistant's panel neither offers one nor asks for one there.
+            "platform": hub.is_platform,
             # Without the server's voice, the assistant's panel reads with the device's voice.
             "server_voice": settings.ASSISTANT_SERVER_VOICE,
             # The ERPlora app of each system erplora.com publishes, always its latest build. Public pages, so they go
