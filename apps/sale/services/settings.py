@@ -45,7 +45,7 @@ METHOD_EXISTS = _("There is already a payment method with that name.")
 # ── Settings ─────────────────────────────────────────────────────────────────────────────────────
 
 
-def _locked_settings(ctx: OperationContext) -> Settings:
+def locked_settings(ctx: OperationContext) -> Settings:
     """The business's settings row, locked; created with the factory values the first time."""
     settings = Settings.objects.select_for_update().first()
     if settings is not None:
@@ -85,7 +85,7 @@ def _locked_settings(ctx: OperationContext) -> Settings:
     ),
 )
 def update_settings(ctx: OperationContext, data: SettingsPatchIn) -> dict:
-    settings = _locked_settings(ctx)
+    settings = locked_settings(ctx)
     sent = data.model_dump(exclude_unset=True, exclude_none=True)
     changes = {
         field: value
@@ -148,9 +148,8 @@ def create_payment_method(ctx: OperationContext, data: PaymentMethodIn) -> dict:
     record_event(
         ctx, events.PAYMENT_METHOD_CREATED, {"id": str(method.id), "type": method.type}
     )
-    methods = PaymentMethod.objects.filter(is_active=True)
     with translation.override(ctx.language):
-        return payment_method_row(method, allowed_types(current_settings(), methods))
+        return payment_method_row(method, allowed_types(current_settings()))
 
 
 # ── Departments ──────────────────────────────────────────────────────────────────────────────────

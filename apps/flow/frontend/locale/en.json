@@ -1315,6 +1315,7 @@
       "sale__sale__get": "Read a sale",
       "sale__sale__last_7_days": "Read the sales of the last 7 days",
       "sale__sale__list": "Look for sales",
+      "sale__sale__payment_methods": "Look for the payment methods sales are filtered by",
       "sale__sale__stats": "Read the sales figures",
       "sale__sale__today": "Read today's sales",
       "sale__sale__print": "Print a sale's receipt again",

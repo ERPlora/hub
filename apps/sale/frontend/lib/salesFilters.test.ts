@@ -68,8 +68,8 @@ describe('sales filters', () => {
   it('«Payment» searches the methods on the server: the reader’s name shown, the stored one sent', async () => {
     const call = vi.fn().mockResolvedValue({
       rows: [
-        { id: 'm1', name: 'Cash', display_name: 'Efectivo' },
-        { id: 'm2', name: 'Card', display_name: 'Tarjeta' },
+        { name: 'Cash', display_name: 'Efectivo' },
+        { name: 'Online payment', display_name: 'Pago online' },
       ],
       total: 2,
       limit: 20,
@@ -78,11 +78,11 @@ describe('sales filters', () => {
     const load = paymentMethodSearch({ api: { call } } as never);
     expect(await load('efe')).toEqual([
       { value: 'Cash', label: 'Efectivo' },
-      { value: 'Card', label: 'Tarjeta' },
+      { value: 'Online payment', label: 'Pago online' },
     ]);
-    expect(call).toHaveBeenLastCalledWith('sale.payment_method.list', { search: 'efe', limit: 20 });
+    expect(call).toHaveBeenLastCalledWith('sale.sale.payment_methods', { search: 'efe', limit: 20 });
     await load('');
-    expect(call).toHaveBeenLastCalledWith('sale.payment_method.list', { limit: 20 });
+    expect(call).toHaveBeenLastCalledWith('sale.sale.payment_methods', { limit: 20 });
   });
 
   it('a search that fails is the lookup’s error, never a box of free text', async () => {

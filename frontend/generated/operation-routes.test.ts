@@ -174,11 +174,12 @@ describe('OPERATION_ROUTES', () => {
     });
   });
 
-  it('binds the 62 routed sale operations to apps/sale/api.py: queries by GET, commands by POST; the reaction to a merge has no route (the territory’s tax is Taxes’ tax.settings.get)', () => {
+  it('binds the 63 routed sale operations to apps/sale/api.py: queries by GET, commands by POST; the reaction to a merge has no route (the territory’s tax is Taxes’ tax.settings.get)', () => {
     const sale = Object.fromEntries(Object.entries(OPERATION_ROUTES).filter(([op]) => op.startsWith('sale.')));
     expect(sale).toEqual({
       'sale.sale.list': { method: 'get', path: '/api/sale/sales' },
       'sale.sale.complete': { method: 'post', path: '/api/sale/sales' },
+      'sale.sale.payment_methods': { method: 'get', path: '/api/sale/sales/payment_methods' },
       'sale.sale.get': { method: 'get', path: '/api/sale/sales/detail' },
       'sale.sale.by_idempotency_key': { method: 'get', path: '/api/sale/sales/by_key' },
       'sale.sale.stats': { method: 'get', path: '/api/sale/sales/stats' },

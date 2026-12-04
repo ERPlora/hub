@@ -176,12 +176,12 @@ Debajo, «Pagos»: «Pagado» y «Pendiente», lo que el negocio ya le pagó y l
 no tienes propinas esta semana.».
 
 ### Ajustes
-Aquí decides si la hoja Cobro pide propina y qué propone. Cada forma de pago activa lleva tres sugerencias, y cada una
-es un porcentaje del total de la cuenta antes de descuentos o un importe fijo; de fábrica, 3 %, 5 % y 10 %. Eliges
-también cuál sale marcada al abrir el cobro y si se puede teclear otra cantidad.
+Aquí decides si la hoja Cobro pide propina y qué propone. Cada forma de pago que ofrece el TPV lleva tres sugerencias,
+y cada una es un porcentaje del total de la cuenta antes de descuentos o un importe fijo; de fábrica, 3 %, 5 % y 10 %.
+Eliges también cuál sale marcada al abrir el cobro y si se puede teclear otra cantidad.
 
 #### Detalle
-«Pedir propina al cobrar», y por cada forma de pago activa sus tres sugerencias (cada una en «%» o en
+«Pedir propina al cobrar», y por cada forma de pago que ofrece el TPV sus tres sugerencias (cada una en «%» o en
 importe), cuál sale marcada, «Permitir otra cantidad» y «Guardar».
 
 #### El paso «Propina» en el Cobro de Ventas
@@ -230,7 +230,7 @@ Actor: propietario, administrador, asistente
 Pantalla: Ajustes
 Pasos:
 1. Abre **Propinas → Ajustes** y enciende «Pedir propina al cobrar».
-2. En cada forma de pago activa (Efectivo, Tarjeta, Bizum…) revisa sus tres sugerencias: cada una es un
+2. En cada forma de pago que ofrece el TPV (Efectivo, Tarjeta, Bizum…) revisa sus tres sugerencias: cada una es un
    porcentaje del total de la cuenta antes de descuentos («5 %») o un importe («2,00 €»). De fábrica, 3 %, 5 % y 10 %
    en todas.
 3. Elige cuál sale marcada al abrir el cobro (de fábrica, «Sin propina») y si se permite «Otra cantidad».

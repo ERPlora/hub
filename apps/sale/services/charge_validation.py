@@ -22,7 +22,13 @@ from apps.sale.queries.business import CASH_LIMIT, money_text
 from apps.sale.queries.checkout_steps import declared_steps, steps_at_the_charge
 from apps.sale.queries.line_parts import ratio_of
 from apps.sale.queries.other_apps import call_app
-from apps.sale.queries.payment_methods import METHOD_NOT_AVAILABLE, allowed_types, find_method, held_methods
+from apps.sale.queries.payment_methods import (
+    METHOD_NOT_AVAILABLE,
+    TAKE_ONLINE_PAYMENT,
+    allowed_types,
+    find_method,
+    held_methods,
+)
 from apps.sale.schemas.checkout import CompleteIn, PaymentIn
 from apps.sale.schemas.fields import COUNTRY_CODE
 from apps.sale.services.discounts import DISCOUNTS_NOT_ALLOWED, DISCOUNT_OVER_LIMIT, _cap
@@ -158,7 +164,7 @@ def _legs(ctx: OperationContext, data: CompleteIn, total: int, settings: Setting
                 str(PAYMENTS_MISMATCH), code="sale.payments_do_not_match_total"
             )
         return []
-    legs = _resolved(data.payments or [PaymentIn(method="cash")], settings)
+    legs = _resolved(ctx, data.payments or [PaymentIn(method="cash")], settings)
     _fill_the_rest(legs, total)
     for leg in legs:
         _settle(leg)
@@ -182,12 +188,13 @@ def _refuse_added_amounts(ctx: OperationContext, payments: list[PaymentIn]) -> N
     raise Conflict(str(reason), code="sale.added_amount_not_accepted")
 
 
-def _resolved(sent: list[PaymentIn], settings: Settings) -> list[dict]:
+def _resolved(ctx: OperationContext, sent: list[PaymentIn], settings: Settings) -> list[dict]:
     """Each tender with its method, one the settings allow and that is still there."""
-    allowed = allowed_types(settings, PaymentMethod.objects.filter(is_active=True))
+    allowed = allowed_types(settings)
+    online = ctx.has(TAKE_ONLINE_PAYMENT)
     legs = []
     for leg in sent:
-        method = find_method(leg.method_id, leg.method)
+        method = find_method(leg.method_id, leg.method, online=online)
         if method.type not in allowed:
             raise Conflict(
                 str(METHOD_NOT_AVAILABLE), code="sale.payment_method_not_available"
