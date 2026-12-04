@@ -143,8 +143,12 @@ def test_a_business_that_requires_a_customer_on_each_sale_is_paid_with_the_staff
 
 def test_with_payments_from_the_table_off_the_page_is_as_always(table, code, dishes):
     settings_saved(table_payments=False)
-    seated(table, dishes["cola"])
+    first = seated(table, dishes["cola"])
     assert (check(code).payable, check(code).reason, check(code).lines) == (False, "off", [])
+    # Also with the check split: the page says nothing of paying.
+    [session] = run("table.session.by_order", {"order_id": str(first)}, employee()).rows
+    run("table.session.split", {"id": str(session.id)}, employee())
+    assert (check(code).payable, check(code).reason) == (False, "off")
 
 
 @pytest.mark.usefixtures("paying")
@@ -335,3 +339,5 @@ def test_through_the_door_the_page_pays_and_redsys_s_own_operations_are_not_foun
     assert answer.json()["id"] == str(Payment.objects.get().id)
     status = door(client, "online_order.public.payment", {"code": code, "id": answer.json()["id"]})
     assert (status.status_code, status.json()["status"]) == (200, "unconfirmed")
+    # Neither the check's id nor anything of Sales: how the payment goes, and nothing more.
+    assert set(status.json()) == {"id", "status", "amount", "started_at"}

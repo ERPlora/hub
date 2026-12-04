@@ -96,4 +96,4 @@ def public_payment(ctx: OperationContext, data: TablePaymentIn) -> dict:
     held_at = call(reader, "table.session.by_order", {"order_id": str(said.order_id)}).rows
     if not any(session.table_id == table.id for session in held_at):
         raise payment_not_found()
-    return said.model_dump(exclude={"order_id"})
+    return said.model_dump()
