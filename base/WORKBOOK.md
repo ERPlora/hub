@@ -5098,6 +5098,21 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   negocio por slug y por host, app apagada, permiso ajeno, CSP, CSRF, el visitante por `X-Forwarded-For`, y el enlace
   personal: su HTML, el de otro negocio y el token de otro negocio, que da lo mismo que uno inventado) y el e2e
   `tests/e2e/online-booking-public-page.spec.ts`.
+- **El aviso firmado de un tercero, `POST /p/<slug>/notify/<operación>`** (`base/public_notices.py`): el aviso que manda
+  un servidor de fuera (la confirmación de un pago del banco), como formulario (`application/x-www-form-urlencoded`),
+  sin sesión y sin CSRF, en el host del negocio. La app lo pide en su `LiveAppConfig` con `public_notifications =
+  ["<permiso>"]`, una lista de permisos suyos (uno de otra app, o que no declara, no admite nada; `base.E023` lo dice al
+  arrancar); hoy, ninguna. La puerta corre la operación que pide justo uno de esos permisos, por el mismo camino que
+  las llamadas de las páginas, como nadie y con ese permiso y ningún otro. **Lo autentica la firma, que comprueba la
+  operación antes de leer ni contestar nada**: la puerta no conoce ninguna clave. De la petición solo le llega el
+  formulario y el negocio del Host (`ctx.request` es `None`: ni cookies, ni sesión, ni cabeceras), y corre en el idioma
+  del negocio, porque quien avisa es una máquina y lo que imprima es del negocio. Los campos llegan por su nombre; uno
+  repetido llega con todos sus valores, y una entrada que pide uno lo rechaza (422). Lo que no es un formulario, 422
+  `invalid_payload`; el cuerpo, hasta 16 KB (413 `payload_too_large`, antes de buscar nada); hasta 60 avisos por minuto
+  de una dirección a un negocio (429 `base.rate_limited`, `base.throttle`; sin caché el aviso entra y queda en el log,
+  porque nadie lo manda dos veces y la firma vale por sí sola); todo método que no sea POST, 405. Otro
+  negocio, la app apagada o una operación que ninguna app admite son el mismo 404, sin decir cuál. La respuesta es la
+  de la operación o el sobre de error del API. Tests: `base/tests/test_public_notices.py`.
 - **Asistente** (BASE-F92…F106): es **plataforma** dentro de `base/`, no un
   módulo `kind="app"`: lo traen todos los planes (el cupo mensual llega en la foto; 0 = sin asistente) y sus piezas son
   del shell y del Inicio. Las mecánicas que no dependen de la pasarela son de `live.assistant` (las mismas del panel

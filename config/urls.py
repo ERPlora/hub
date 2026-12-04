@@ -28,6 +28,7 @@ from base.internal_support import support_message
 from base.internal_whatsapp import whatsapp_channel, whatsapp_inbound, whatsapp_status
 from base.media import media
 from base.public_door import call, open_page
+from base.public_notices import notify
 from base.spa import spa, spa_route
 from config.api import api
 
@@ -92,6 +93,8 @@ urlpatterns = [
     # A page with a key of its route's own (a customer's personal link): before the files, so that a business called
     # «media» or «catalog» opens it too; their files' names never fit one slug segment.
     path("p/<str:slug>/<str:name>/<slug:key>", open_page, name="public-page-key"),
+    # A third party's signed notice (base.public_notices), before the files for the same reason.
+    path("p/<str:slug>/notify/<str:operation>", notify, name="public-notice"),
     # The hub file store's files (base.media), on the hub's own host; /p is the public pages' prefix.
     path("p/media/<str:hub>/<path:name>", media, name="media"),
     # The shared image library (base.image_catalog): every hub's, so on any host and to anyone.
