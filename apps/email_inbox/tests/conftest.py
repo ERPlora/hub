@@ -142,8 +142,8 @@ def english():
 
 @pytest.fixture(autouse=True)
 def credentials_key(settings):
-    """The key that seals the passwords; a test that needs it missing empties it."""
-    settings.EMAIL_INBOX_CREDENTIALS_KEY = TEST_CREDENTIALS_KEY
+    """The key that seals the passwords (the Hub's kept secrets' key); a test that needs it missing empties it."""
+    settings.FLOW_SECRETS_KEY = TEST_CREDENTIALS_KEY
 
 
 def _is_address(host: str) -> bool:

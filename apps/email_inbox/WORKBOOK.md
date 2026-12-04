@@ -794,9 +794,10 @@ papel tiene.
   correo al que se contesta o, si no lo trae, su `From`; `In-Reply-To` y `References` del hilo; el asunto, con un solo
   «Re:»; sin `Auto-Submitted` ni `Precedence`. El texto citado debajo, como lo deja un programa de correo. Se envía
   por el SMTP de la cuenta con el de Django (`EmailMessage` con su propia conexión), nunca por el buzón de ERPlora.
-- **La contraseña.** Cifrada con Fernet y la clave `EMAIL_INBOX_CREDENTIALS_KEY` (en `config/settings/businesses.py`
-  junto a `FLOW_SECRETS_KEY` y `FISCAL_CERTIFICATE_KEY`; en AWS, en Secrets Manager con el mismo trato que ellas). Sin
-  clave, el Hub arranca y `account.connect` y `account.update` se rechazan con su código, a la vista. Ningún esquema
+- **La contraseña.** Cifrada con Fernet (`base/sealing.py`) y la clave con la que el Hub guarda lo que tiene de otros
+  sistemas, `FLOW_SECRETS_KEY` (`config/settings/businesses.py`, la misma de los secretos de Automatizaciones; en AWS,
+  en Secrets Manager). Sin clave, el Hub arranca y `account.connect` y `account.update` se rechazan con su código, a la
+  vista. Ningún esquema
   de salida lleva la contraseña ni su forma cifrada, ningún evento ni registro la nombra, y el admin de Django no la
   enseña.
 - **El acceso, en un solo sitio.** Una sola función de las lecturas decide las cuentas de una persona, y la usan todas

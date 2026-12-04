@@ -1,6 +1,7 @@
 """A secret kept encrypted in the hub's database, under a Fernet key of the environment (Secrets Manager in AWS).
 
-Each app has its own key and names it by its setting. With another key, what was sealed cannot be opened.
+Each caller names its key by its setting; the automations' secrets and the email inbox's passwords share
+``FLOW_SECRETS_KEY``. With another key, what was sealed cannot be opened.
 """
 
 from cryptography.fernet import Fernet, InvalidToken

@@ -167,12 +167,11 @@ Reglas que el e2e hace cumplir:
   arranca sin su BD. `--drop` la borra al terminar, con las BD de sus hubs (`<DB_NAME>_<hex>`, las de demo
   `<DB_NAME>_demo_<hex>`) y sus plantillas, nunca a la fuerza: con el `runserver` vivo, falla y lo dice. Solo toca BD
   e2e.
-- Ese mismo paso deja en el `.env` del checkout las tres claves Fernet con las que cifra el Hub: la
+- Ese mismo paso deja en el `.env` del checkout las dos claves Fernet con las que cifra el Hub: la
   `FISCAL_CERTIFICATE_KEY` de los certificados de prueba (sin ella, «Mi certificado» de `verifactu-config.spec.ts`
-  recibe un 409), la `FLOW_SECRETS_KEY` de los secretos de las automatizaciones (sin ella, la caja «Secretos» de
-  «Llamar a otro sistema» dice que el servidor no puede guardar secretos y `flow-steps.spec.ts` se queda esperando en
-  FLOW-F26) y la `EMAIL_INBOX_CREDENTIALS_KEY` de las contraseñas de los buzones (sin ella, las specs de la Bandeja de
-  correo no pueden conectar ninguna cuenta). Genera cada una para ese checkout si falta o está vacía, respeta la que ya haya en el `.env` o en el
+  recibe un 409) y la `FLOW_SECRETS_KEY` de los secretos de las automatizaciones y de las contraseñas de los buzones de
+  la Bandeja de correo (sin ella, la caja «Secretos» de «Llamar a otro sistema» dice que el servidor no puede guardar
+  secretos y `flow-steps.spec.ts` se queda esperando en FLOW-F26, y las specs de la bandeja no conectan ninguna cuenta). Genera cada una para ese checkout si falta o está vacía, respeta la que ya haya en el `.env` o en el
   entorno, dice en una línea qué hizo con cada una (nunca su valor) y, si alguna no es una clave, falla sin escribir
   nada (`fernet-keys.ts`).
 - Si la BD e2e aún no existe, `global-setup.ts` lo dice con la orden que la crea.

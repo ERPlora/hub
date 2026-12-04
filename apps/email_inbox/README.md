@@ -41,7 +41,7 @@ nunca marca, mueve ni borra nada en el buzón.
 | Eventos | 17, `email_inbox.<entidad>.<hecho>` (`events.py`), solo con identificadores |
 | Migraciones | `0001_initial` |
 | Admin | Django admin de solo lectura en `hubs.erplora.com`, sin la contraseña |
-| Ajuste | `EMAIL_INBOX_CREDENTIALS_KEY` (Fernet; Secrets Manager en AWS): sin él, conectar y corregir se rechazan a la vista |
+| Ajuste | `FLOW_SECRETS_KEY`, la clave Fernet con la que el Hub guarda lo que tiene de otros sistemas (la misma de Automatizaciones; Secrets Manager en AWS): sin ella, conectar y corregir se rechazan a la vista |
 
 ## Tests
 
