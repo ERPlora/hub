@@ -4,8 +4,9 @@
 // accepted or rejected, «Save»); an accepted one opens the sheet of its invoice (INVOICE-F35). While a draft or pending, whoever makes
 // quotes writes it; answered or invoiced, or for whoever only looks, the page is the A4 the server prints of it. On a
 // phone the total and «Save» stay below. Its template is chosen in the bar or in «⋮», and the sheet shows its logo and its
-// colour (INVOICE-F39).
-import { InlineFeedback, StatusPill } from '@erplora/ui/components';
+// colour (INVOICE-F39). While it is written, the page offers the assistant its tool, and what the assistant proposes
+// waits on the sheet for the person to accept or undo it (INVOICE-F40).
+import { InlineFeedback, StatusPill, useAssistantPageTools } from '@erplora/ui/components';
 import { AppPage, TopbarButton, useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed, shallowRef } from 'vue';
@@ -46,7 +47,7 @@ const phone = usePhone();
 const canAdd = computed(() => session.can('invoice.add_quote'));
 const canInvoice = computed(() => canAdd.value && session.can('invoice.add_invoice'));
 
-const { quote, live, issuer, draft, actions, sheet, templates, ready, editable, figures, rateLabel, today, brand } = useQuoteSheet(() => props.id);
+const { quote, live, issuer, draft, actions, sheet, proposals, templates, ready, editable, figures, rateLabel, today, brand } = useQuoteSheet(() => props.id);
 const emails = props.id ? useDocumentEmails('quote', () => props.id as string) : null;
 const lines = draft.lines;
 const menu = useTemplateMenu(templates);
@@ -79,6 +80,7 @@ const answered = computed(() => {
 });
 
 const { mayLeave } = useSheetLeave(() => editable.value && draft.dirty.value, 'invoice.sheet.unsaved.message');
+useAssistantPageTools(() => (editable.value && ready.value ? [proposals.tool] : []));
 
 const emailing = shallowRef(false);
 
@@ -274,6 +276,7 @@ function invoiceIt(): void {
           :default-rate="lines.defaultRate.value"
           :errors="actions.problems.value"
           :readonly="readonly"
+          :proposals="proposals"
         />
       </SheetPaper>
       <SheetLoading

@@ -513,6 +513,11 @@
         "footnote": "Nota al pie quitada",
         "undo": "Deshacer"
       },
+      "proposal": {
+        "label": "Propuesta del asistente",
+        "accept": "Aceptar: {name}",
+        "undo": "Deshacer: {name}"
+      },
       "move": {
         "lifted": "{name} levantado. Usa las flechas para moverlo, Espacio para soltarlo y Escape para cancelar.",
         "moved": "Posición {position} de {count}.",
