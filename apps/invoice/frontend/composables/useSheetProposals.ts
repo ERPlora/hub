@@ -1,8 +1,8 @@
 // What the assistant proposes on an open sheet (INVOICE-F40) while it waits for the person: the sheet's tool, whose run
 // reads what the model asks and leaves it waiting, highlighted at its place and out of the figures, and «Accept» and
 // «Undo» for each proposal. A quote's customer waits too, with the card of Customers they are, looked up before the
-// model hears what was proposed (INVOICE-F41). Nothing of it is the document until accepted, so proposing never saves
-// nor changes it.
+// model hears what was proposed (INVOICE-F41). What waits is changed or taken off by talking too. Nothing of it is the
+// document until accepted, so proposing never saves nor changes it.
 import type { AssistantPageTool } from '@erplora/ui/components';
 import { computed, type Ref, shallowRef } from 'vue';
 
@@ -12,6 +12,7 @@ import type { WantedCustomer } from '../lib/customerMatch';
 import type { Money } from '../lib/format';
 import { type SheetBlock } from '../lib/sheetBlocks';
 import { sheetFigures } from '../lib/sheetFigures';
+import { changeWaiting } from '../lib/sheetProposalChanges';
 import { proposalReport, SHEET_PROPOSE } from '../lib/sheetProposalTool';
 import { type Proposal, type ProposalSheet, type ProposedParty, readProposal, rowsAt, withBlock, withRows } from '../lib/sheetProposals';
 
@@ -80,25 +81,30 @@ export function useSheetProposals(target: Target, options: Options) {
   const customer = computed(() => waiting.value.find((proposal): proposal is CustomerProposal => proposal.kind === 'customer') ?? null);
   const count = computed(() => waiting.value.length);
 
-  /** Leaves `read` waiting (a customer in place of the one that waited) and says it to the model. */
-  function wait(read: ReturnType<typeof readProposal>, party: ProposedParty | null) {
+  /** Makes the changes `args` asks on what waits, then leaves `read` waiting (a customer in place of the one that
+   *  waited), and says it all to the model; a change it cannot make leaves everything as it was. */
+  function wait(args: Record<string, unknown>, read: ReturnType<typeof readProposal>, party: ProposedParty | null) {
+    const { waiting: changed, changed: made } = changeWaiting(args, waiting.value, sheetNow(target, options));
     const added: Proposal[] = [
       ...(read.rows ? [{ id: ++last, kind: 'rows' as const, ...read.rows }] : []),
       ...read.blocks.map((block) => ({ id: ++last, kind: 'block' as const, ...block })),
       ...(party ? [{ id: ++last, kind: 'customer' as const, ...party }] : []),
     ];
-    const kept = party ? waiting.value.filter((proposal) => proposal.kind !== 'customer') : waiting.value;
+    const kept = party ? changed.filter((proposal) => proposal.kind !== 'customer') : changed;
     waiting.value = [...kept, ...added];
-    return proposalReport({ added, pending: waiting.value, lines: lines.value, money: money.value, locale: options.locale() });
+    return proposalReport({ added, changed: made, pending: waiting.value, lines: lines.value, money: money.value, locale: options.locale() });
   }
 
   /** What the model asks, waiting on the sheet: at once, or once its customer is looked up in Customers. «Stop» meanwhile
    *  leaves nothing waiting. */
   function propose(args: Record<string, unknown>, signal: AbortSignal) {
-    const read = readProposal(args, sheetNow(target, options));
+    const sheet = sheetNow(target, options);
+    const read = readProposal(args, sheet);
+    // Tried before Customers is searched, so a change it cannot make is heard at once; made on what waits by then.
+    changeWaiting(args, waiting.value, sheet);
     const wanted = read.customer;
-    if (!wanted || !target.customer) return wait(read, null);
-    return target.customer.find({ name: wanted.name, taxId: wanted.taxId }).then((card) => (signal.aborted ? undefined : wait(read, { customer: wanted, card })));
+    if (!wanted || !target.customer) return wait(args, read, null);
+    return target.customer.find({ name: wanted.name, taxId: wanted.taxId }).then((card) => (signal.aborted ? undefined : wait(args, read, { customer: wanted, card })));
   }
 
   const drop = (id: number) => (waiting.value = waiting.value.filter((proposal) => proposal.id !== id));
