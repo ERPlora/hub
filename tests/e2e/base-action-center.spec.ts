@@ -37,7 +37,7 @@ import { cleanInventory, type Product, VIEWPORTS } from './inventory-helpers';
 import { type IssuerOut, issuerNow, parkIssuer, unparkIssuer } from './invoice-helpers';
 import { checkWithDish, cleanSales, dishForTheTill } from './sale-helpers';
 import { post } from './service-helpers';
-import { compactBar, expectTitleCentred, expectTitleWhole, openApps, openAssistant, topbar, topbarMore, topbarMoreMenu } from './topbar';
+import { compactBar, expectTitleCentred, expectTitleWhole, openApps, openAssistant, pressAssistant, topbar, topbarMore, topbarMoreMenu } from './topbar';
 
 const KEY = 'BASE-ACTION-CENTER';
 /** Hub `a`'s issuer, parked while the run needs a business that cannot issue invoices yet. */
@@ -177,7 +177,7 @@ async function expectThePanel(page: Page, size: (typeof SIZES)[number], shotOf: 
   await closeActionCenter(page);
   await expectFocusOnTheBell(page);
   await openActionCenter(page);
-  if (compactBar(page)) {
+  if (await compactBar(page)) {
     await panel.locator('[data-testid=action-panel-close]').click();
   } else {
     // A tap outside: on the screen's left, which the panel (400 px from the right) leaves uncovered.
@@ -204,7 +204,7 @@ function endOfTheBar(page: Page): Promise<(string | null)[]> {
  *  the title centred. */
 async function expectTheBar(page: Page, size: (typeof SIZES)[number], shotOf: (state: string) => Promise<void>): Promise<void> {
   await expect(topbar(page).locator('[data-testid=help-button]')).toBeVisible();
-  if (!compactBar(page)) {
+  if (!(await compactBar(page))) {
     await expectTitleCentred(page, size.label);
     expect(await endOfTheBar(page)).toEqual(['topbar-apps', 'assistant-button', 'help-button', 'action-bell']);
     return;
@@ -230,7 +230,7 @@ async function expectTheBar(page: Page, size: (typeof SIZES)[number], shotOf: (s
 async function expectBesideTheAssistant(page: Page, context: BrowserContext, shotOf: (state: string) => Promise<void>): Promise<void> {
   await clearItems(context, A);
   await bellSaysTheServer(page, context);
-  await shown(page).locator('[data-testid=assistant-button]').click();
+  await pressAssistant(page);
   const assistant = page.locator('[data-testid=assistant-panel]');
   await expect(assistant).toBeVisible();
   await noCardOnScreen(page);
@@ -254,7 +254,7 @@ async function expectBesideTheAssistant(page: Page, context: BrowserContext, sho
   await expect(featuredNotice(panel)).toBeVisible();
   await shotOf('assistant-panel');
   await closeActionCenter(page);
-  await shown(page).locator('[data-testid=assistant-button]').click();
+  await pressAssistant(page);
   await expect(assistant).toBeHidden();
 }
 
@@ -352,7 +352,7 @@ for (const [sizeIndex, size] of SIZES.entries()) {
         await expectArrival(page, context, shotOf);
         await expectThePanel(page, size, shotOf);
         await expectTheServersNotice(page, context, hour, shotOf);
-        if (!compactBar(page)) await expectBesideTheAssistant(page, context, shotOf);
+        if (!(await compactBar(page))) await expectBesideTheAssistant(page, context, shotOf);
         await expectQuietWhileCharging(page, context, shotOf);
         await expectResolved(page, context, shotOf);
       } finally {

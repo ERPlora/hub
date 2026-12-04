@@ -43,7 +43,7 @@ async function homeAt(page: Page, size: (typeof THREE_SIZES)[number]): Promise<v
   await page.setViewportSize({ width: size.width, height: size.height });
   await page.goto(`${A}/`);
   await expect(shown(page).locator('[data-testid="setup-progress"]')).toBeVisible();
-  if (compactBar(page)) await expect(topbarMore(page)).toBeVisible();
+  if (await compactBar(page)) await expect(topbarMore(page)).toBeVisible();
   else await expect(topbar(page).locator('[data-testid=assistant-button]')).toBeVisible();
 }
 
@@ -57,7 +57,7 @@ test('in a browser the bar never offers «Change business», at any size', async
   await login(page, A, '/');
   for (const size of THREE_SIZES) {
     await homeAt(page, size);
-    if (compactBar(page)) await openMore(page);
+    if (await compactBar(page)) await openMore(page);
     await expect(page.locator(BUTTON), `no «Change business» at ${size.label}`).toHaveCount(0);
   }
 });
@@ -67,8 +67,8 @@ test('inside the app, «Change business» asks, signs out of this business and o
   await login(page, A, '/');
   for (const size of THREE_SIZES) {
     await homeAt(page, size);
-    if (compactBar(page)) await openMore(page);
-    const button = compactBar(page) ? topbarMoreMenu(page).locator(BUTTON) : topbar(page).locator(BUTTON);
+    if (await compactBar(page)) await openMore(page);
+    const button = (await compactBar(page)) ? topbarMoreMenu(page).locator(BUTTON) : topbar(page).locator(BUTTON);
     await expect(button).toBeVisible();
     // Its name for a screen reader (Ionic hands the host's `aria-label` to its inner button).
     await expect(button.getByRole('button', { name: 'Change business' })).toBeVisible();
@@ -96,8 +96,8 @@ test('inside the app, «Change business» asks, signs out of this business and o
   page.on('request', (request) => {
     if (request.method() === 'POST' && new URL(request.url()).pathname === '/auth/logout') order.push('sign-out');
   });
-  if (compactBar(page)) await openMore(page);
-  await (compactBar(page) ? topbarMoreMenu(page) : topbar(page)).locator(BUTTON).click();
+  if (await compactBar(page)) await openMore(page);
+  await ((await compactBar(page)) ? topbarMoreMenu(page) : topbar(page)).locator(BUTTON).click();
   await page.locator('[data-testid=change-business-dialog-submit]').click();
   await expect.poll(async () => (await askedOf(page)).length).toBe(1);
 

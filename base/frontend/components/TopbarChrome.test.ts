@@ -1,4 +1,4 @@
-// base's piece at the end of the topbar on a phone (BASE-F92). It is the assistant's sparkles alone: the shell's «⋮»
+// base's piece at the end of the topbar on a narrow page (BASE-F92). It is the assistant's sparkles alone: the shell's «⋮»
 // lists it beside «My apps» when they do not fit next to the bell, and there it is the row «Assistant», which opens the
 // panel once the menu has gone. Ionic keeps a popover presented while it plays its way out, and its focus trap pulls the
 // keyboard back into it all that time: a box opened in that window lost the focus to a row (hub#1121). The double below
@@ -51,16 +51,13 @@ async function finishLeaving(): Promise<void> {
   await flush();
 }
 
-/** The shell's «⋮» listing base's piece, as the bar does on a phone. */
+/** The shell's «⋮» listing base's piece, as the bar does on a narrow page. */
 const InTheShellMenu = defineComponent(() => () => h(TopbarMore, null, { default: () => h(TopbarChrome) }));
 
 const inTheMenu = (id: string) => document.querySelector<HTMLElement>(`[data-stub="ion-popover"] [data-testid="${id}"]`);
 
 beforeEach(() => {
   installAssistant(createAssistant({ storage: memoryStorage(), openStorage: memoryStorage(), post: async () => undefined }));
-  vi.stubGlobal('matchMedia', (query: string) => ({
-    matches: query === '(max-width: 767px)', addEventListener() {}, removeEventListener() {},
-  }));
 });
 
 afterEach(() => {
@@ -72,7 +69,7 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-describe('base’s piece of the topbar on a phone (under 768 px)', () => {
+describe('base’s piece of the topbar on a narrow page (767 px or less)', () => {
   it('is the assistant’s sparkles alone, with no menu of its own: the shell’s «⋮» is the one that folds it', async () => {
     const m = await mountBase(TopbarChrome);
     expect(m.wrapper.findAll('ion-button').map((button) => button.attributes('data-testid'))).toEqual(['assistant-button']);
