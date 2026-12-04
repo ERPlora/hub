@@ -397,7 +397,7 @@ opened, with the quote's content and the details of the customer's card, it leav
 quote.
 
 ## Flows
-<!-- from WORKBOOK.md sha256:6ff8b5116796 -->
+<!-- from WORKBOOK.md sha256:4bd1205851d9 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -442,6 +442,7 @@ quote.
 | INVOICE-F40 | Ask the assistant for items and blocks for the open sheet | done |
 | INVOICE-F41 | Bring a quote in PDF, Word or Excel onto the sheet with the assistant | done |
 | INVOICE-F42 | Change by talking what is already on the sheet | not done — the assistant only changes what is still proposed (hub#3106) |
+| INVOICE-F43 | Download the PDF the customer received in each email | not done — the emails do not keep the PDF they carried (hub#3115) |
 
 ### INVOICE-F01 The ticket (simplified invoice) born when charging
 <!-- from WORKBOOK.md sha256:420fc999d774 -->
@@ -1157,7 +1158,7 @@ tapped again.
 Involved: INVOICE-F16, BASE-F112
 
 ### INVOICE-F25 Download an invoice in PDF
-<!-- from WORKBOOK.md sha256:d9a61e2e6e6c -->
+<!-- from WORKBOOK.md sha256:03052aa46e28 -->
 Status: done
 Actor: employee (their invoices), manager, administrator, owner and accountancy firm (everyone's), assistant
 Screen: Invoice detail
@@ -1185,10 +1186,11 @@ If it fails: a notice says "The PDF could not be downloaded" and why, and it can
 of an invoice that has one cannot be read, "Its VeriFactu record could not be read, and an invoice never prints without
 its QR."; if the server cannot make it, "The PDF cannot be made right now. Try again later.". Someone else's, for an
 employee, is not downloaded, through the API or with the assistant either: "Invoice not found.".
-Involved: INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, VERIFACTU-F19, BASE-F112, INVOICE-F38, INVOICE-F39
+Involved: INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, VERIFACTU-F19, BASE-F112, INVOICE-F38, INVOICE-F39,
+INVOICE-F43
 
 ### INVOICE-F26 Send an invoice by email
-<!-- from WORKBOOK.md sha256:1c6970e61333 -->
+<!-- from WORKBOOK.md sha256:c338aa0b0b44 -->
 Status: done
 Actor: employee (their invoices), manager, administrator and owner (everyone's), assistant
 Screen: Invoice detail
@@ -1226,7 +1228,7 @@ Correct it in the Email inbox's Settings and send it again."; an address it can 
 field: "You cannot send from that address.". What goes out from one of the business's accounts does not count in the 50
 an hour nor needs the owner's email.
 Involved: INVOICE-F17, INVOICE-F25, INVOICE-F27, CUSTOMER-F16, VERIFACTU-F19, INVOICE-F38, INVOICE-F39,
-EMAIL_INBOX-F20
+EMAIL_INBOX-F20, INVOICE-F43
 
 ### INVOICE-F27 Set the business's payment details
 <!-- from WORKBOOK.md sha256:b7c50145123c -->
@@ -1288,7 +1290,7 @@ its own message. Nothing is saved and no number is spent.
 Involved: INVOICE-F29, INVOICE-F30, INVOICE-F31, INVOICE-F32, INVOICE-F33, INVOICE-F34, INVOICE-F35, CUSTOMER-F17, INVOICE-F36, INVOICE-F37, INVOICE-F39, INVOICE-F40, INVOICE-F41
 
 ### INVOICE-F29 Change a quote
-<!-- from WORKBOOK.md sha256:b0eab7d5302d -->
+<!-- from WORKBOOK.md sha256:7b6c9224d620 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, assistant, API
@@ -1308,7 +1310,7 @@ If it fails: only a draft or pending one is changed (also once it has expired: t
 accepted, rejected or invoiced one shows as its A4, without it being possible to change it, and to the assistant or
 through the API, "This quote can no longer be changed: a quote is changed only while it is a draft or pending.". What is
 missing or not valid, as when making it. One that does not exist, "Quote not found.". Nothing changes.
-Involved: INVOICE-F28, INVOICE-F30, INVOICE-F36, INVOICE-F39, INVOICE-F40
+Involved: INVOICE-F28, INVOICE-F30, INVOICE-F36, INVOICE-F39, INVOICE-F40, INVOICE-F43
 
 ### INVOICE-F30 Mark a quote as accepted or rejected
 <!-- from WORKBOOK.md sha256:80ffc0612649 -->
@@ -1373,7 +1375,7 @@ already exists: change the format of the quote numbering.".
 Involved: INVOICE-F28, INVOICE-F12
 
 ### INVOICE-F33 Download a quote in PDF
-<!-- from WORKBOOK.md sha256:f61de7ab475a -->
+<!-- from WORKBOOK.md sha256:19e06762df50 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, assistant, API
@@ -1398,10 +1400,10 @@ Out: the file; the quote does not change and the file is not kept in the Hub. Wh
 If it fails: a notice says "The PDF could not be downloaded" and why, and it can be pressed again. If the server cannot
 make it, "The PDF cannot be made right now. Try again later.". If what was written on the sheet cannot be saved, nothing
 is downloaded and the sheet says why. One that does not exist, "Quote not found.".
-Involved: INVOICE-F25, INVOICE-F21, INVOICE-F31, INVOICE-F34, INVOICE-F36, INVOICE-F39, BASE-F134
+Involved: INVOICE-F25, INVOICE-F21, INVOICE-F31, INVOICE-F34, INVOICE-F36, INVOICE-F39, BASE-F134, INVOICE-F43
 
 ### INVOICE-F34 Send a quote by email
-<!-- from WORKBOOK.md sha256:768ec54507bd -->
+<!-- from WORKBOOK.md sha256:bedb5240f306 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, assistant, API
@@ -1434,7 +1436,7 @@ the reason, as with an invoice. It is sent again with the same button. An owner'
 not send, and the business's 50 emails an hour count those of invoices and those of quotes together. One that does not
 exist, "Quote not found.". From an account of the inbox, the same as with an invoice.
 Involved: INVOICE-F26, INVOICE-F33, INVOICE-F31, CUSTOMER-F16, INVOICE-F36, INVOICE-F37, INVOICE-F39,
-EMAIL_INBOX-F20
+EMAIL_INBOX-F20, INVOICE-F43
 
 ### INVOICE-F35 Convert an accepted quote into an invoice
 <!-- from WORKBOOK.md sha256:0c60715a5e22 -->
@@ -1700,6 +1702,34 @@ In: what the person asks, with the sheet open.
 Out: the change proposed on the sheet, which is not saved until "Save".
 If it fails: if it does not know which row or which block it is, it asks before proposing.
 Involved: INVOICE-F40, INVOICE-F41
+
+### INVOICE-F43 Download the PDF the customer received in each email
+<!-- from WORKBOOK.md sha256:0b3a65339fdd -->
+Status: not done — the emails do not keep the PDF they carried: keeping it when it is sent, downloading it and its
+button in the list of emails are missing (hub#3115)
+Actor: employee (those of their invoices and those of every quote), manager, administrator and owner (all), accountant
+(those of the invoices), assistant
+Screen: Invoice detail, Quote sheet, assistant, API
+Steps:
+1. In **Invoices**, open the invoice, or in **Quotes**, the quote. In "Email", each email that went out ("Sent to … on
+   …") carries a button with the download icon: "Download the sent PDF".
+2. Press it: the PDF that email carried is downloaded, the same file and with the same name the customer received,
+   even if the quote, the issuer or the documents' template changed afterwards. Each email has its own: if it was sent
+   twice with a change in between, each line gives what went out in it. In the installed app it stays in Downloads and
+   a notice says where.
+3. "Download PDF" still gives the document as it is now; what was sent never changes.
+4. The same can be asked of the assistant ("give me the PDF I sent Reformas Lema with quote PRE-2026-000001"), which
+   leaves it under its answer, or through the API.
+In: the email, one of the invoice's or the quote's.
+Out: the file as it went out. Nothing changes, it is not seen in Files and it does not count in the plan's space for
+files.
+If it fails: an email that did not go out ("Not sent to …", "Sending to …") has no copy and no button, and neither do
+the ones sent before copies were kept. If its copy could not be kept when it was sent, the email goes out all the same
+and its line says so: "A copy of the PDF was not kept."; that email has no button. If the copy cannot be read right
+now, "The sent PDF could not be downloaded. Try again.". An employee only downloads those of their invoices; someone
+else's, "Invoice not found.". One of a quote that does not exist, "Quote not found.". The accountant downloads those of
+the invoices; the quotes are not theirs.
+Involved: INVOICE-F26, INVOICE-F34, INVOICE-F25, INVOICE-F33, INVOICE-F29
 
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:8fb8b9e9c251 -->
