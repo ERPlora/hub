@@ -410,8 +410,10 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
 - **El código del modelo nunca corre en el Hub.** Solo en Amazon Bedrock AgentCore Code Interpreter, un intérprete propio
   por entorno (prod y `pre`) en modo `VPC`, en las subredes privadas sin ruta de salida y con un grupo de seguridad sin
   ninguna regla de salida, y sin rol de ejecución: sin red ni credenciales. El modo `SANDBOX` no vale, porque según AWS
-  llega a S3. Una sesión nueva por cálculo, cerrada con `StopCodeInterpreterSession` también si falla, y con una vida
-  máxima corta por si el cierre no llega.
+  llega a S3. Tampoco resuelve nombres de fuera: un grupo de seguridad no filtra las consultas al servicio de nombres de
+  la red, que es otro camino para sacar datos, así que la red del intérprete lo cierra aparte. Una sesión nueva por
+  cálculo, cerrada con `StopCodeInterpreterSession` también si falla, y con una vida máxima corta por si el cierre no
+  llega.
 - **Los datos entran solo por las consultas de lista de las apps**, llamadas por su nombre con el contexto de quien pide
   o abre, como hace Automatizaciones: su permiso y sus datos ocultos según el rol se aplican solos. Sin `requires`: una
   fuente de una app apagada no se ofrece ni se lee. Las cinco listas de **Analizar** son las de Ventas, Productos,
@@ -436,8 +438,8 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
 - **El panel de Inicio es el de siempre**: un bloque en Inicio es un panel del tablero, pintado por la misma pieza que
   los paneles de las apps; el tablero de cada dispositivo sigue guardado en ese dispositivo.
 - **Pruebas**: los tests del Hub usan un doble del cliente del entorno; la prueba de aislamiento corre contra el
-  intérprete de `pre` con sus credenciales: intenta salir a internet, llegar a S3 y leer lo que dejó otro cálculo, y las
-  tres cosas fallan.
+  intérprete de `pre` con sus credenciales: intenta salir a internet, llegar a S3, resolver un nombre público y leer lo
+  que dejó otro cálculo, y las cuatro cosas fallan.
 - **Coste**: el entorno se paga por segundo de uso; sin cálculos no cuesta nada.
 
 ### Lo que queda fuera
