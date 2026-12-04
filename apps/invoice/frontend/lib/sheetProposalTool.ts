@@ -1,9 +1,11 @@
 // The tool an open sheet offers the assistant (INVOICE-F40): what it is for the model, its arguments, and what the model
 // hears once it has proposed: what was proposed and where, with the amounts as the sheet paints them, the sheet's sections
 // and totals without what waits, and the total once everything waiting is accepted. A quote's customer and a whole
-// document the person attaches (INVOICE-F41) are proposed with it too.
+// document the person attaches (INVOICE-F41) are proposed with it too, and what still waits is changed or taken off with
+// it by talking.
 import type { DraftLine } from '../components/lines';
 import { centsFromAmount, formatMoney, type Money } from './format';
+import type { Changed } from './sheetProposalChanges';
 import { type BlockPlace, type Proposal, type ProposedParty, type ProposedRows, sectionOf, withRows } from './sheetProposals';
 import { sheetFigures } from './sheetFigures';
 
@@ -29,6 +31,9 @@ const DESCRIPTION = [
   'Give quantities, unit prices and tax rates as the document says them, never amounts or totals: the sheet computes them, and if',
   'total_once_accepted differs from the document’s total, tell the person.',
   'The attached file is read for you: never keep the file in Files nor hand it to another tool for this.',
+  'To change what still waits («remove the closing note», «raise the hourly price to 45 €»), use change instead of proposing it again:',
+  'name each waiting row by its text or each waiting block by its title, and give only its new values, or remove.',
+  'What the person already accepted is the document: they change it by hand on the sheet.',
 ].join(' ');
 
 export const SHEET_PROPOSE = {
@@ -82,6 +87,24 @@ export const SHEET_PROPOSE = {
           },
         },
       },
+      change: {
+        type: 'array',
+        description: 'Changes to what was proposed and still waits on the sheet, made in their order.',
+        items: {
+          type: 'object',
+          properties: {
+            row: { type: 'string', description: 'The text of the waiting row (item, section or note) to change.' },
+            block: { type: 'string', description: 'The title of the waiting block to change, or its first line if it has none.' },
+            remove: { type: 'boolean', description: 'true to take it off the sheet.' },
+            description: { type: 'string', description: 'A row’s new text.' },
+            quantity: { type: 'number', description: 'An item’s new quantity.' },
+            price: { type: 'number', description: 'An item’s new unit price without tax, in the business’s currency.' },
+            tax_rate: { type: 'number', description: 'An item’s new tax rate in %.' },
+            title: { type: 'string', description: 'A block’s new title; empty for none.' },
+            body: { type: 'string', description: 'A block’s new text.' },
+          },
+        },
+      },
     },
   },
 };
@@ -120,8 +143,16 @@ export interface ProposedSaid {
   customer?: CustomerSaid;
 }
 
+export interface ChangedSaid {
+  changed: string;
+  removed?: true;
+  row?: RowSaid;
+  block?: { kind: string; title: string; body: string };
+}
+
 export interface ProposalReport {
   proposed: ProposedSaid[];
+  changed?: ChangedSaid[];
   sheet: { sections: { title: string; subtotal: string }[]; base: string; tax: string; total: string; total_once_accepted: string };
   waiting: string;
   proposals_waiting: number;
@@ -161,15 +192,32 @@ function proposedSaid(proposal: Proposal, lines: readonly DraftLine[], said: Sai
   return { where: BLOCK_PLACES[proposal.place], block: { kind, title, body } };
 }
 
-/** What the model hears once `added` is proposed on a sheet with `lines`, `pending` waiting there (`added` among them). */
-export function proposalReport(input: { added: readonly Proposal[]; pending: readonly Proposal[]; lines: readonly DraftLine[] } & Said): ProposalReport {
+function changedSaid(change: Changed, said: Said): ChangedSaid {
+  const named = `${change.target} «${change.was}»`;
+  if ('removed' in change) return { changed: named, removed: true };
+  if (change.target === 'block') return { changed: named, block: proposedSaid(change.block, [], said).block };
+  const row = rowsSaid(change.rows, said)[change.rows.lines.findIndex((line) => line.uid === change.uid)];
+  return { changed: named, row };
+}
+
+interface ReportInput extends Said {
+  added: readonly Proposal[];
+  changed?: readonly Changed[];
+  pending: readonly Proposal[];
+  lines: readonly DraftLine[];
+}
+
+/** What the model hears once `added` is proposed and `changed` made on a sheet with `lines`, `pending` waiting there. */
+export function proposalReport(input: ReportInput): ProposalReport {
   const { lines } = input;
   const money = (cents: number) => formatMoney(cents, input.locale, input.money);
   const now = sheetFigures(lines, input.money);
   const accepted = input.pending.reduce<DraftLine[]>((rows, proposal) => (proposal.kind === 'rows' ? withRows(rows, proposal) : rows), [...lines]);
   const sections = lines.filter((line) => line.kind === 'section').map((line) => ({ title: line.description.trim(), subtotal: money(now.subtotals.get(line.uid) ?? 0) }));
+  const changed = input.changed?.length ? { changed: input.changed.map((change) => changedSaid(change, input)) } : {};
   return {
     proposed: input.added.map((proposal) => proposedSaid(proposal, lines, input)),
+    ...changed,
     sheet: { sections, base: money(now.base), tax: money(now.tax), total: money(now.total), total_once_accepted: money(sheetFigures(accepted, input.money).total) },
     waiting: WAITING,
     proposals_waiting: input.pending.length,

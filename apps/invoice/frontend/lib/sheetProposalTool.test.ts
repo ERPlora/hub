@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { EUR, PAINTING as ROWS } from '../__tests__/proposals';
 import { plain } from './format';
 import { IMPORT_ASKS, proposalReport, SHEET_PROPOSE } from './sheetProposalTool';
+import type { Changed } from './sheetProposalChanges';
 import type { Proposal } from './sheetProposals';
 const PAINT: Proposal = {
   id: 1,
@@ -23,7 +24,7 @@ const TERMS: Proposal = { id: 3, kind: 'block', place: 'after', block: { uid: 0,
 const WEDDINGS = { name: 'Bodas Mar, S.L.', taxId: 'B-12345678', address: 'Calle Mayor 1', attention: 'Marta Ríos' };
 const CARD = { customer_id: 'c1', customer_name: 'Bodas Mar SL', customer_tax_id: 'B12345678', customer_address: 'Calle Mayor 1, 36201 Vigo, Spain', customer_country: 'ES' };
 
-const report = (added: Proposal[], pending = added, lines = ROWS) => proposalReport({ added, pending, lines, money: EUR, locale: 'es' });
+const report = (added: Proposal[], pending = added, lines = ROWS, changed: Changed[] = []) => proposalReport({ added, changed, pending, lines, money: EUR, locale: 'es' });
 const plainText = (value: unknown) => plain(JSON.stringify(value));
 
 describe('SHEET_PROPOSE', () => {
@@ -54,6 +55,28 @@ describe('SHEET_PROPOSE', () => {
     expect(SHEET_PROPOSE.description).toMatch(/after the terms and conditions[^.]*one annex block/i);
     expect(SHEET_PROPOSE.description).toMatch(/never keep the file/i);
     expect(SHEET_PROPOSE.description.length).toBeLessThanOrEqual(4000);
+  });
+
+  it('takes changes to what still waits: a row by its text or a block by its title, with new values or taken off', () => {
+    expect(SHEET_PROPOSE.parameters.properties.change).toMatchObject({
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          row: { type: 'string' },
+          block: { type: 'string' },
+          remove: { type: 'boolean' },
+          description: { type: 'string' },
+          quantity: { type: 'number' },
+          price: { type: 'number' },
+          tax_rate: { type: 'number' },
+          title: { type: 'string' },
+          body: { type: 'string' },
+        },
+      },
+    });
+    expect(SHEET_PROPOSE.description).toMatch(/change what still waits[^.]*instead of proposing it again/i);
+    expect(SHEET_PROPOSE.description).toMatch(/already accepted[^.]*by hand/i);
   });
 });
 
@@ -103,5 +126,26 @@ describe('proposalReport', () => {
     expect(named.customer?.note).toMatch(/only its name goes on the quote/i);
     expect(named.customer?.note).toContain('B-12345678');
     expect(named.customer?.note).toContain('Calle Mayor 1');
+  });
+
+  it('says what each change left: the row with its amounts as the sheet paints them, the block, or what was taken off', () => {
+    const raised = { ...UPKEEP, lines: [UPKEEP.lines[0], { ...UPKEEP.lines[1], price: '50' }] } as Extract<Proposal, { kind: 'rows' }>;
+    const terms = { ...TERMS, block: { ...TERMS.block, body: 'All now' } } as Extract<Proposal, { kind: 'block' }>;
+    const changed: Changed[] = [
+      { target: 'row', was: 'Visit', rows: raised, uid: 2 },
+      { target: 'block', was: 'Terms', block: terms },
+      { target: 'row', was: 'Paint', removed: true },
+    ];
+    const said = report([], [raised, terms], ROWS, changed);
+    expect(said.proposed).toEqual([]);
+    expect(plainText(said.changed)).toBe(
+      plainText([
+        { changed: 'row «Visit»', row: { kind: 'item', description: 'Visit', quantity: '10', price: '50,00 €', tax_rate: '21 %', amount: '500,00 €' } },
+        { changed: 'block «Terms»', block: { kind: 'text', title: 'Terms', body: 'All now' } },
+        { changed: 'row «Paint»', removed: true },
+      ]),
+    );
+    expect(plainText(said.sheet.total_once_accepted)).toBe(plainText('847,00 €'));
+    expect(report([PAINT]).changed).toBeUndefined();
   });
 });
