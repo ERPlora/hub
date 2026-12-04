@@ -2,14 +2,11 @@ import { describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, ref } from 'vue';
 
 import { click, flush, mountInvoice } from '../__tests__/mount-invoice';
+import { screen } from '../__tests__/screen';
 import { overlayStub } from '../__tests__/sheet';
 import SheetMenu, { type SheetMenuOption } from './SheetMenu.vue';
 
-const media = vi.hoisted(() => ({ phone: false }));
-vi.mock('../../../../base/frontend/lib/phone', async () => {
-  const { ref: vueRef } = await import('vue');
-  return { usePhone: () => vueRef(media.phone) };
-});
+vi.mock('../../../../base/frontend/lib/phone', () => import('../__tests__/screen'));
 
 
 const OPTIONS: SheetMenuOption[] = [
@@ -18,7 +15,7 @@ const OPTIONS: SheetMenuOption[] = [
 ];
 
 async function setup(phone: boolean, options = OPTIONS) {
-  media.phone = phone;
+  screen.phone = phone;
   const picked: string[] = [];
   const open = ref(true);
   const Host = defineComponent(() => () =>

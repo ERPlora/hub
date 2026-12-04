@@ -10,7 +10,7 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { cleanUp as cleanCards, createCard, pickCustomer } from './customer-helpers';
 import { A, api, capture, horizontalOverflow, login, psql, shown } from './helpers';
-import { a4, cleanInvoices, convertQuote, readyToInvoice } from './invoice-helpers';
+import { a4, cleanInvoices, convertQuote, pickInMenu, readyToInvoice } from './invoice-helpers';
 import { stamp } from './sale-helpers';
 import { compactBar, pressBarAction } from './topbar';
 
@@ -54,15 +54,6 @@ test.afterAll(async ({ browser }) => {
   await context.close();
 });
 
-/** Picks `option` in the «⋮» or «+» menu that `opener` opens: a popover, or a sheet from the bottom on a phone. */
-async function pick(page: Page, opener: Locator, menu: string, option: string): Promise<void> {
-  await opener.click();
-  const item = page.locator(`[data-testid=${menu}-${option}]`).last();
-  await expect(item).toBeVisible();
-  await item.click();
-  await expect(item).toBeHidden();
-}
-
 async function confirmAnswer(page: Page, question: string): Promise<void> {
   const confirm = page.locator('ion-modal').filter({ hasText: question }).last();
   await expect(confirm).toBeVisible();
@@ -81,7 +72,7 @@ async function writeSheet(page: Page, customer: string): Promise<Locator> {
   // The section goes on top with its «⋮»: it groups the items under it.
   await sheet.locator('[data-testid=sheet-add-section]').click();
   await sheet.locator('[data-testid=sheet-row-2-description]').fill('Migration of the shop');
-  await pick(page, sheet.locator('[data-testid=sheet-row-2-more]'), 'sheet-row-2-menu', 'up');
+  await pickInMenu(page, sheet.locator('[data-testid=sheet-row-2-more]'), 'sheet-row-2-menu', 'up');
   await sheet.locator('[data-testid=sheet-row-1-description]').fill('Analysis of the copy');
   await sheet.locator('[data-testid=sheet-row-1-qty]').fill('4');
   await sheet.locator('[data-testid=sheet-row-1-price]').fill('45');
@@ -99,10 +90,10 @@ async function writeSheet(page: Page, customer: string): Promise<Locator> {
   await page.keyboard.press('Space');
   await expect(sheet.locator('.sheet-row:not(.sheet-row--head)')).toHaveClass([/--section/, /--item/, /--note/, /--item/]);
   // A titled text above the table and an annex under the totals.
-  await pick(page, sheet.locator('[data-testid=sheet-insert-before-start]'), 'sheet-insert-before-start-menu', 'text');
+  await pickInMenu(page, sheet.locator('[data-testid=sheet-insert-before-start]'), 'sheet-insert-before-start-menu', 'text');
   await sheet.locator('[data-testid=sheet-block-2-title]').fill('Object');
   await sheet.locator('[data-testid=sheet-block-2-body]').fill('Move the online shop to the new server.');
-  await pick(page, sheet.locator('[data-testid=sheet-insert-after-start]'), 'sheet-insert-after-start-menu', 'annex');
+  await pickInMenu(page, sheet.locator('[data-testid=sheet-insert-after-start]'), 'sheet-insert-after-start-menu', 'annex');
   await sheet.locator('[data-testid=sheet-block-3-title]').fill('Annex: security review');
   await sheet.locator('[data-testid=sheet-block-3-body]').fill('- Passwords changed\n- Admin users cleaned');
   await expect(sheet.locator('[data-testid=sheet-block-3-break]')).toHaveText('Page break');

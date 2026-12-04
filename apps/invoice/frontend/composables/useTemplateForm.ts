@@ -88,6 +88,7 @@ function useFields(templates: SheetTemplates) {
     logo: { url: row.own_logo ? row.logo_url : '', upload: null },
   });
   const form = shallowRef<TemplateForm>(blank());
+  const opened = shallowRef(form.value);
   /** The template saved by a try whose logo was refused. */
   const savedId = shallowRef('');
   const shown = computed(() => (savedId.value ? null : templates.current.value));
@@ -102,9 +103,13 @@ function useFields(templates: SheetTemplates) {
 
   function choose(target: string): void {
     form.value = shown.value && target === shown.value.id ? formOf(shown.value) : blank();
+    opened.value = form.value;
   }
 
-  return { form, savedId, editing, targets, choose };
+  /** Something of the template it is saved to was changed. */
+  const edited = computed(() => JSON.stringify(form.value) !== JSON.stringify(opened.value));
+
+  return { form, edited, savedId, editing, targets, choose };
 }
 
 type Failure = ReturnType<typeof useFailure>;
@@ -170,7 +175,7 @@ export function useTemplateForm(open: Ref<boolean>, templates: SheetTemplates, t
   const t = useT();
   const failure = useFailure();
   const fields = useFields(templates);
-  const { form, savedId, editing, targets, choose } = fields;
+  const { form, edited, savedId, editing, targets, choose } = fields;
   const saved = useSaving(fields, failure, texts);
   const gone = useRemoving(failure);
   const pending = shallowRef(false);
@@ -207,5 +212,5 @@ export function useTemplateForm(open: Ref<boolean>, templates: SheetTemplates, t
     if (editing.value && (await gone(editing.value))) open.value = false;
   }
 
-  return { form, editing, targets, error: failure.error, pending, set, choose, save, remove };
+  return { form, edited, editing, targets, error: failure.error, pending, set, choose, save, remove };
 }

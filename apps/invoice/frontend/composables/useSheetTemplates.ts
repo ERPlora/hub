@@ -113,6 +113,9 @@ export function useSheetTemplates(draft: TemplatedDraft, options: SheetTemplates
     if (draft.templateId.value && !named(draft.templateId.value)) draft.templateId.value = '';
   });
 
+  /** The template a saved document shows with none chosen for it, once `saved` is. */
+  const shownAlone = (saved?: TemplateOut) => own() ?? (saved?.is_default ? saved.id : starting.value?.id);
+
   async function startFrom(id: string): Promise<void> {
     try {
       const template = id ? await read(id) : null;
@@ -127,14 +130,14 @@ export function useSheetTemplates(draft: TemplatedDraft, options: SheetTemplates
     const id = choice === STANDARD ? '' : choice;
     if (id === (current.value?.id ?? '')) return;
     if (options.fresh && !draft.dirty.value) await startFrom(id);
-    else draft.templateId.value = id === own() ? '' : id;
+    else draft.templateId.value = !options.fresh && id === shownAlone() ? '' : id;
   }
 
   /** The sheet takes the template just saved from it. */
   function adopt(saved: TemplateOut): void {
     if (options.fixed) return;
     if (options.fresh && !draft.dirty.value) draft.start(saved);
-    else draft.templateId.value = saved.id === own() ? '' : saved.id;
+    else draft.templateId.value = !options.fresh && saved.id === shownAlone(saved) ? '' : saved.id;
   }
 
   return { list, current, name, look, choices, canChoose, canKeep: session.can(KEEP), businessLogo: options.logo, ready, failure, retry, choose, adopt };

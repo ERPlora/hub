@@ -17,6 +17,7 @@ const { open, anchor, keeping, options, title } = props.menu;
     :event="anchor"
     :title="title"
     :options="options"
+    class="sheet-menu--names"
     testid="sheet-template-menu"
     @pick="menu.pick($event)"
   />

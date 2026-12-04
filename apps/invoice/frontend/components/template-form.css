@@ -28,7 +28,10 @@
   color: var(--ep-danger-text);
   font-size: 0.875rem;
 }
-/* Under the picture's own column of text, as wide as it needs. */
+/* Under the picture's own column of text. */
+.template-form__logo .template-form__refused {
+  padding-left: 80px;
+}
 .template-form__business-logo {
   display: flex;
   align-items: center;

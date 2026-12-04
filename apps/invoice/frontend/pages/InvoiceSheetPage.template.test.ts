@@ -6,21 +6,20 @@ import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
 import { ACCEPTED, CONVERT } from '../__tests__/invoice-sheet';
 import { CREATED, CustomerSearchStub, DEFAULTS, ISSUE, RECIPIENT, SeriesSelectStub, seriesPicker } from '../__tests__/invoice-create';
 import { business, click, flush, mountInvoice, OWNER } from '../__tests__/mount-invoice';
+import { screen } from '../__tests__/screen';
 import { overlayStub } from '../__tests__/sheet';
 import { NO_TEMPLATES, RENOVATIONS, TEMPLATE_READ, templateList, WEDDINGS } from '../__tests__/template';
 import RecipientFields from '../components/RecipientFields.vue';
 import { plain } from '../lib/format';
 import InvoiceSheetPage from './InvoiceSheetPage.vue';
 
-vi.mock('../../../../base/frontend/lib/phone', async () => {
-  const { ref } = await import('vue');
-  return { usePhone: () => ref(false), useDesktop: () => ref(true) };
-});
+vi.mock('../../../../base/frontend/lib/phone', () => import('../__tests__/screen'));
 
 const KEEPER = withMenu('invoice', { ...OWNER, permissions: [...OWNER.permissions, 'invoice.view_quote', 'invoice.add_quote'] });
 
 async function setup(options: { quoteId?: string; list?: unknown } = {}) {
   const { quoteId } = options;
+  Object.assign(screen, { phone: false, desktop: true });
   const m = await mountInvoice(InvoiceSheetPage, {
     path: quoteId ? `/invoice/quotes/${quoteId}/invoice` : '/invoice/invoices/new',
     props: quoteId ? { quoteId } : {},

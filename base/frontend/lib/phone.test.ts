@@ -1,5 +1,5 @@
-// `usePhone`: the Home folds on a phone as the topbar does (767 px), and follows a crossed breakpoint. `useDesktop`: the
-// side menu pinned beside the screen (992 px).
+// `usePhone`: the Home folds on a phone as the topbar does (767 px), and follows a crossed breakpoint. `useDesktop`: a
+// desk, wider than a tablet lying down (1200 px).
 import { mount } from '@vue/test-utils';
 import { defineComponent, h } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -48,7 +48,7 @@ describe('usePhone', () => {
 });
 
 describe('useDesktop', () => {
-  it('asks the width the side menu is pinned at and follows it while mounted', async () => {
+  it('asks a width no tablet has and follows it while mounted', async () => {
     const { change } = fakeMedia(true);
     const wrapper = mount(
       defineComponent({
@@ -59,7 +59,7 @@ describe('useDesktop', () => {
       }),
     );
     expect(window.matchMedia).toHaveBeenCalledWith(DESKTOP_QUERY);
-    expect(DESKTOP_QUERY).toBe('(min-width: 992px)');
+    expect(DESKTOP_QUERY).toBe('(min-width: 1200px)');
     expect(wrapper.text()).toBe('true');
     change(false);
     await wrapper.vm.$nextTick();

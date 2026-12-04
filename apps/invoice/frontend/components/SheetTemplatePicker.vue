@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // The template of the sheet in the bar (INVOICE-F39): on a desktop, a button with its name that opens the list; on a
-// phone, a row of the bar's «⋮». On a tablet the sheet's own «⋮» has the list (SheetMore).
+// phone, a row of the bar's «⋮», whose rows take one line: the list says which one is in use. On a tablet the sheet's own
+// «⋮» has the list (SheetMore).
 import { HubIcon, TopbarButton } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed } from 'vue';
@@ -24,7 +25,7 @@ const expanded = computed(() => props.menu.open.value && props.menu.kind.value =
   <TopbarButton
     v-if="phone && templates.canChoose.value"
     icon="ion:document-outline"
-    :label="label"
+    :label="$t('invoice.templates.title')"
     data-testid="sheet-template"
     @press="menu.present('choose')"
   />

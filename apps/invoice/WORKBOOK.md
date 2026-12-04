@@ -244,7 +244,7 @@ como enviado» (solo en borrador), «Marcar como aceptado» y «Marcar como rech
 con su texto, mientras se puede cambiar. Mientras se puede cambiar, también el modelo (INVOICE-F39): en escritorio, un
 botón con su nombre, que abre la lista de los modelos guardados con el de la hoja marcado, y el «⋮» («Más opciones de la
 hoja»), con «Guardar como modelo» para quien lleva las series; en la tableta, todo en ese «⋮»; en el teléfono, en el «⋮» de
-la barra, «Modelo: {nombre}» y «Guardar como modelo». Sin modelos guardados no hay botón de modelo ni lista. Aceptado, para quien también emite facturas, «Convertir en factura», con su texto,
+la barra, «Modelo», que abre la lista, y «Guardar como modelo». Sin modelos guardados no hay botón de modelo ni lista. Aceptado, para quien también emite facturas, «Convertir en factura», con su texto,
 que abre la hoja de su factura. En el teléfono esas acciones van al «⋮» de la barra y abajo quedan el total y «Guardar» (o
 «Convertir en factura»). Las
 acciones que actúan sobre el presupuesto (el PDF, el correo, enviado, aceptado y rechazado) guardan antes lo escrito; si

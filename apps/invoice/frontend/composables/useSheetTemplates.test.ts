@@ -185,6 +185,25 @@ describe('useSheetTemplates: a saved document', () => {
     expect(s.templates().current.value?.id).toBe('t1');
     await s.templates().choose('t1');
     expect(s.draft().dirty.value).toBe(false);
+    await s.templates().choose('t2');
+    expect(s.draft().templateId.value).toBe('t2');
+    await s.templates().choose('t1');
+    expect([s.draft().templateId.value, s.draft().dirty.value]).toEqual(['', false]);
+  });
+
+  it('takes the template saved from it as something to save, but not the one it already shows', async () => {
+    const s = await setup({ fresh: false, own: () => 't2' });
+    await s.list();
+    s.templates().adopt(WEDDINGS);
+    expect(s.draft().dirty.value).toBe(false);
+    s.templates().adopt({ ...WEDDINGS, id: 't9' });
+    expect([s.draft().templateId.value, s.draft().dirty.value]).toEqual(['t9', true]);
+    const without = await setup({ fresh: false, own: () => undefined });
+    await without.list(NO_TEMPLATES);
+    without.templates().adopt(RENOVATIONS);
+    expect(without.draft().dirty.value).toBe(false);
+    without.templates().adopt({ ...WEDDINGS, id: 't9' });
+    expect(without.draft().templateId.value).toBe('t9');
   });
 
   it('one deleted elsewhere is no longer chosen', async () => {

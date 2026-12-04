@@ -3,18 +3,15 @@ import { defineComponent, h, ref, shallowRef } from 'vue';
 
 import { accessibleName } from '../../../../base/frontend/__tests__/mount-base';
 import { click, mountInvoice } from '../__tests__/mount-invoice';
+import { screen } from '../__tests__/screen';
 import type { SheetTemplates } from '../composables/useSheetTemplates';
 import type { TemplateMenu } from '../composables/useTemplateMenu';
 import SheetMore from './SheetMore.vue';
 
-const media = vi.hoisted(() => ({ phone: false }));
-vi.mock('../../../../base/frontend/lib/phone', async () => {
-  const { ref: vueRef } = await import('vue');
-  return { usePhone: () => vueRef(media.phone), useDesktop: () => vueRef(false) };
-});
+vi.mock('../../../../base/frontend/lib/phone', () => import('../__tests__/screen'));
 
 async function setup(options: { phone?: boolean; keep?: boolean; more?: boolean } = {}) {
-  media.phone = options.phone ?? false;
+  screen.phone = options.phone ?? false;
   const pick = vi.fn();
   const present = vi.fn();
   const templates = { canKeep: options.keep ?? true } as unknown as SheetTemplates;

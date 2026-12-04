@@ -46,6 +46,10 @@
 .sheet-menu--sheet {
   --height: auto;
 }
+/* A template's name is as long as a person writes it. */
+ion-popover.sheet-menu--names {
+  --width: min(320px, calc(100vw - 24px));
+}
 .sheet-menu__title {
   margin: 0;
   padding: 16px 20px 4px;
@@ -70,6 +74,7 @@
 .sheet-template__name {
   max-width: 14ch;
   overflow: hidden;
+  line-height: 1.5;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

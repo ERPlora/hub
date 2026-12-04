@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
 import { business, click, flush, mountInvoice, OWNER } from '../__tests__/mount-invoice';
 import { QUOTE } from '../__tests__/quote';
+import { screen } from '../__tests__/screen';
 import { overlayStub } from '../__tests__/sheet';
 import { NO_TEMPLATES, RENOVATIONS, TEMPLATE_READ, templateList, WEDDINGS } from '../__tests__/template';
 import TemplateFormModal from '../components/TemplateFormModal.vue';
@@ -13,12 +14,8 @@ import type { QuoteOut } from '../operations/quotes';
 import type { TemplateRowOut } from '../operations/templates';
 import QuoteSheetPage from './QuoteSheetPage.vue';
 
-const media = vi.hoisted(() => ({ phone: false, desktop: true }));
-vi.mock('../../../../base/frontend/lib/phone', async () => {
-  const { ref } = await import('vue');
-  return { usePhone: () => ref(media.phone), useDesktop: () => ref(media.desktop) };
-});
-beforeEach(() => Object.assign(media, { phone: false, desktop: true }));
+vi.mock('../../../../base/frontend/lib/phone', () => import('../__tests__/screen'));
+beforeEach(() => Object.assign(screen, { phone: false, desktop: true }));
 
 const CREATE = '/api/invoice/quotes';
 const UPDATE = '/api/invoice/quotes/update';
@@ -119,7 +116,7 @@ describe('QuoteSheetPage: a saved quote and its template', () => {
   });
 
   it('on a tablet it is chosen in «⋮»', async () => {
-    media.desktop = false;
+    screen.desktop = false;
     const s = await setup({ id: 'q1' });
     expect(s.find('sheet-template').exists()).toBe(false);
     await s.pick('sheet-more', 't1');

@@ -56,6 +56,8 @@ function dismissed(): void {
     :class="{ 'sheet-menu--sheet': phone }"
     :is-open="open"
     :event="phone ? undefined : event"
+    :arrow="phone ? undefined : false"
+    :reference="phone ? undefined : 'trigger'"
     :breakpoints="phone ? [0, 1] : undefined"
     :initial-breakpoint="phone ? 1 : undefined"
     :handle="phone ? true : undefined"

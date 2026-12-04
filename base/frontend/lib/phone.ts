@@ -1,10 +1,10 @@
 // The screen's shape, live. `usePhone`: whether it is a phone; the Home folds «My apps» and «Finish setting up your
 // business» there, at the topbar's breakpoint (AppTopbar's `PHONE_QUERY`), so both switch at once. `useDesktop`: whether
-// the side menu is pinned beside the screen (Ionic's `lg`).
+// it is a desk's (Ionic's `xl`), where the bar has room for a name; a tablet, lying down too, is narrower.
 import { onBeforeUnmount, ref, type Ref } from 'vue';
 
 export const PHONE_QUERY = '(max-width: 767px)';
-export const DESKTOP_QUERY = '(min-width: 992px)';
+export const DESKTOP_QUERY = '(min-width: 1200px)';
 
 /** Whether `query` matches, following it while the component is mounted; false without `matchMedia`. */
 function useMedia(query: string): Ref<boolean> {

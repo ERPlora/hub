@@ -5,6 +5,8 @@ import { ColorInput, FormModal } from '@erplora/ui/components';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonItem, IonSelect, IonSelectOption, IonToggle } from '@ionic/vue';
 
+import FieldGroup from '../../../../base/frontend/components/FieldGroup.vue';
+import { useGroupChange } from '../../../../base/frontend/lib/group-change';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 import type { SheetTemplates } from '../composables/useSheetTemplates';
 import type { TextsPayload } from '../composables/useSheetTexts';
@@ -16,12 +18,19 @@ import './template-form.css';
 const props = defineProps<{ templates: SheetTemplates; texts: () => TextsPayload }>();
 const open = defineModel<boolean>('open', { required: true });
 
-const { form, editing, targets, error, pending, set, choose, save, remove } = useTemplateForm(open, props.templates, () => props.texts());
+const { form, edited, editing, targets, error, pending, set, choose, save, remove } = useTemplateForm(open, props.templates, () => props.texts());
+
+const colorChanged = useGroupChange('colorGroup');
+
+function setColor(color: string): void {
+  set('color', color);
+  colorChanged();
+}
 
 /** A text that is no colour reaches the form as it is, so it is never saved as the colour before it. */
 function typedColor(event: Event): void {
   const input = event.target as HTMLInputElement;
-  if (input.type !== 'color' && !isColor(input.value)) set('color', input.value);
+  if (input.type !== 'color' && !isColor(input.value)) setColor(input.value);
 }
 
 /** The colour says under itself why it is not one once it is left. */
@@ -30,7 +39,7 @@ function submit(): void {
   void save();
 }
 
-const canDismiss = useUnsavedFormOnOpen('invoice-template-form', form, open);
+const canDismiss = useUnsavedFormOnOpen('invoice-template-form', edited, open);
 </script>
 
 <template>
@@ -107,13 +116,18 @@ const canDismiss = useUnsavedFormOnOpen('invoice-template-form', form, open);
           :error="fieldErrors.logo ?? ''"
           @update:model-value="set('logo', $event)"
         />
-        <div @input="typedColor">
-          <ColorInput
-            :model-value="form.color"
-            :label="$t('invoice.templates.form.color')"
-            testid="invoice-template-color"
-            @update:model-value="set('color', $event)"
-          />
+        <FieldGroup
+          ref="colorGroup"
+          name="color"
+        >
+          <div @input="typedColor">
+            <ColorInput
+              :model-value="form.color"
+              :label="$t('invoice.templates.form.color')"
+              testid="invoice-template-color"
+              @update:model-value="setColor"
+            />
+          </div>
           <p
             v-if="fieldErrors.color"
             class="template-form__refused"
@@ -122,7 +136,7 @@ const canDismiss = useUnsavedFormOnOpen('invoice-template-form', form, open);
           >
             {{ fieldErrors.color }}
           </p>
-        </div>
+        </FieldGroup>
         <ion-item lines="none">
           <ion-toggle
             data-testid="invoice-template-default"

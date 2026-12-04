@@ -2,20 +2,17 @@ import { describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
 
 import { mountComposable } from '../__tests__/mount-invoice';
+import { screen } from '../__tests__/screen';
 import { RENOVATIONS, WEDDINGS } from '../__tests__/template';
 import type { SheetTemplates } from './useSheetTemplates';
 import { useTemplateMenu } from './useTemplateMenu';
 
-const media = vi.hoisted(() => ({ desktop: false }));
-vi.mock('../../../../base/frontend/lib/phone', async () => {
-  const { ref: vueRef } = await import('vue');
-  return { usePhone: () => vueRef(false), useDesktop: () => vueRef(media.desktop) };
-});
+vi.mock('../../../../base/frontend/lib/phone', () => import('../__tests__/screen'));
 
 const CHOICES = [RENOVATIONS, WEDDINGS].map(({ id, name }) => ({ id, label: name, icon: 'ion:document-outline', checked: id === 't1' }));
 
 async function setup(options: { desktop?: boolean; keep?: boolean; choose?: boolean } = {}) {
-  media.desktop = options.desktop ?? false;
+  screen.desktop = options.desktop ?? false;
   const choose = vi.fn();
   const templates = { choices: ref(CHOICES), canChoose: ref(options.choose ?? true), canKeep: options.keep ?? true, choose } as unknown as SheetTemplates;
   let menu!: ReturnType<typeof useTemplateMenu>;

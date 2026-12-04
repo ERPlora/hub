@@ -3,19 +3,16 @@ import { defineComponent, h, ref, shallowRef } from 'vue';
 
 import { accessibleName } from '../../../../base/frontend/__tests__/mount-base';
 import { click, mountInvoice } from '../__tests__/mount-invoice';
+import { screen } from '../__tests__/screen';
 import type { SheetTemplates } from '../composables/useSheetTemplates';
 import type { TemplateMenu } from '../composables/useTemplateMenu';
 import { plain } from '../lib/format';
 import SheetTemplatePicker from './SheetTemplatePicker.vue';
 
-const media = vi.hoisted(() => ({ phone: false, desktop: true }));
-vi.mock('../../../../base/frontend/lib/phone', async () => {
-  const { ref: vueRef } = await import('vue');
-  return { usePhone: () => vueRef(media.phone), useDesktop: () => vueRef(media.desktop) };
-});
+vi.mock('../../../../base/frontend/lib/phone', () => import('../__tests__/screen'));
 
 async function setup(size: { phone?: boolean; desktop?: boolean } = {}, canChoose = true) {
-  Object.assign(media, { phone: false, desktop: false, ...size });
+  Object.assign(screen, { phone: false, desktop: false, ...size });
   const present = vi.fn();
   const templates = { name: ref('Renovations'), canChoose: ref(canChoose) } as unknown as SheetTemplates;
   const menu = { present, open: shallowRef(false), kind: shallowRef('choose') } as unknown as TemplateMenu;
@@ -35,7 +32,7 @@ describe('SheetTemplatePicker', () => {
 
   it('on a phone it is a row of the bar’s menu', async () => {
     const s = await setup({ phone: true });
-    expect(accessibleName(s.button().element)).toBe('Template: Renovations');
+    expect(accessibleName(s.button().element)).toBe('Template');
     await click(s.button().element);
     expect(s.present).toHaveBeenCalledWith('choose');
   });

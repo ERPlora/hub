@@ -80,6 +80,8 @@ describe('TemplateFormModal', () => {
     s.answerBy({ [CREATE]: [422, { error: { code: 'invalid_payload', message: 'Check the highlighted details.', fields: { color: 'That colour is not valid.' } } }] });
     await s.submit();
     expect(s.field('color-refused')?.textContent?.trim()).toBe('That colour is not valid.');
+    await ionValue(s.field('color'), '#225588', 'ionInput');
+    expect(s.field('color-refused')).toBeNull();
   });
 
   it('a text that is no colour is not saved as the colour before it', async () => {
@@ -120,6 +122,17 @@ describe('TemplateFormModal', () => {
     const canDismiss = s.wrapper.findComponent(FormModal).props('canDismiss') as () => Promise<boolean>;
     expect(await canDismiss()).toBe(true);
     await ionValue(s.field('name'), 'Weddings', 'ionInput');
+    mocks.confirm.mockResolvedValueOnce(false);
+    expect(await canDismiss()).toBe(false);
+  });
+
+  it('which template it is saved to is nothing to lose, what is changed of it is', async () => {
+    mocks.confirm.mockClear();
+    const s = await setup({ shown: true });
+    const canDismiss = s.wrapper.findComponent(FormModal).props('canDismiss') as () => Promise<boolean>;
+    await ionValue(s.field('target'), 't1');
+    expect([await canDismiss(), mocks.confirm.mock.calls.length]).toEqual([true, 0]);
+    await ionValue(s.field('name'), 'Works', 'ionInput');
     mocks.confirm.mockResolvedValueOnce(false);
     expect(await canDismiss()).toBe(false);
   });
