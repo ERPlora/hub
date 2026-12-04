@@ -6,15 +6,17 @@
 // read again. Back from the bank, «Your payment» says how it went, and once it is decided the check is read again.
 import { ApiError, type ApiClient } from '@erplora/ui/sdk';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { defineComponent, h, type PropType } from 'vue';
 
 import { click, mountInShell, settle } from '../__tests__/mount-online-order';
 import { CHECK, notOffered } from '../__tests__/table-check';
 import { MONEY, VISITOR, words } from '../__tests__/table-page';
+import { REREAD_MS } from '../composables/rereadWhile';
+import { useTablePay } from '../composables/useTablePay';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
 import type { PublicOrderOut } from '../operations';
 import type { CheckReason, TablePaymentOut, TablePayOut } from '../operations/table-payment';
-import { REREAD_MS } from '../composables/rereadWhile';
 import TableCheck from './TableCheck.vue';
 
 const CODE = 'c'.repeat(22);
@@ -39,9 +41,17 @@ async function setup(answers: Record<string, Answer[]>, orders: PublicOrderOut[]
     return answer;
   });
   const api = { call } as unknown as ApiClient;
+  // As the table's page does: what the check shows is read as the page opens.
+  const Page = defineComponent({
+    props: { orders: { type: Array as PropType<PublicOrderOut[]>, required: true } },
+    setup(props) {
+      const pay = useTablePay(api, CODE);
+      return () => h(TableCheck, { pay, money: MONEY, orders: props.orders });
+    },
+  });
   const mounted = await mountInShell(
-    TableCheck,
-    { props: { api, money: MONEY, code: CODE, orders }, locale, session: VISITOR },
+    Page,
+    { props: { orders }, locale, session: VISITOR },
     { path: `/p/casa-pepe/order/${CODE}`, session: VISITOR, messages: { en, es } },
   );
   await settle();

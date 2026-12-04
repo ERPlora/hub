@@ -1,13 +1,15 @@
 <script setup lang="ts">
 // The table's page a customer opens without a session by scanning its QR, at `/p/<slug>/order/<code>`, whose HTML
 // base's public door serves: the table's menu, its calls and its prices through that door, and at its top the table's
-// check to pay by card. Without a code (`/p/<slug>/order`), the same page orders ahead for pickup.
+// check to pay by card, read alongside the menu. Without a code (`/p/<slug>/order`), the same page orders ahead for
+// pickup.
 import { useLiveClient } from '@erplora/ui/sdk';
 import { useRoute } from 'vue-router';
 
 import { openPublicDoor } from '../../../../base/frontend/lib/public-door';
 import TableCheck from '../components/TableCheck.vue';
 import TableMenu from '../components/TableMenu.vue';
+import { useTablePay } from '../composables/useTablePay';
 
 const route = useRoute();
 const code = route.params.code ? String(route.params.code) : undefined;
@@ -23,6 +25,7 @@ const door = openPublicDoor(useLiveClient().config, {
     'online_order.public.payment',
   ],
 });
+const pay = code ? useTablePay(door.api, code) : undefined;
 </script>
 
 <template>
@@ -32,13 +35,12 @@ const door = openPublicDoor(useLiveClient().config, {
     :code="code"
   >
     <template
-      v-if="code"
+      v-if="pay"
       #check="{ orders }"
     >
       <TableCheck
-        :api="door.api"
+        :pay="pay"
         :money="door.money.value"
-        :code="code"
         :orders="orders"
       />
     </template>
