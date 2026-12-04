@@ -103,11 +103,14 @@ describe('useTablePayment', () => {
     expect(s.paying.late.value).toBe(true);
   });
 
-  it('is not late once the bank answers', async () => {
+  it('is no longer late once the bank answers', async () => {
     sessionStorage.setItem(KEY, 'pay-1');
-    const s = host([payment('unconfirmed'), payment('not_paid')]);
+    const waiting = Array.from({ length: CONFIRMATION_WAIT_MS / REREAD_MS + 1 }, () => payment('unconfirmed'));
+    const s = host([...waiting, payment('not_paid')]);
     await flush();
     await vi.advanceTimersByTimeAsync(CONFIRMATION_WAIT_MS);
+    expect(s.paying.late.value).toBe(true);
+    await vi.advanceTimersByTimeAsync(REREAD_MS);
     expect([s.paying.payment.value?.status, s.paying.late.value]).toEqual(['not_paid', false]);
   });
 

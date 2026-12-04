@@ -63,9 +63,10 @@ describe('CheckSheet', () => {
     expect(payButton(s).disabled).toBe(true);
   });
 
-  it('says it is reading the check, with nothing to pay yet', async () => {
-    const s = await setup({ loading: true, check: null });
+  it('says it is reading the check, and pays nothing until it has read it', async () => {
+    const s = await setup({ loading: true });
     expect(words(s.inDoc('oo-check-loading')!)).toBe('Loading your check…');
+    expect(s.inDoc('oo-check-lines')).toBeNull();
     expect(payButton(s).disabled).toBe(true);
   });
 
