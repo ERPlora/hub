@@ -60,10 +60,6 @@ class RecordOut(Schema):
     status: RefundStatus = Field(description="How it is now.")
 
 
-class PaymentRefIn(In):
-    id: UUID = Field(description="The online payment.")
-
-
 class SettledOut(Schema):
     id: UUID = Field(description="The online payment.")
     status: PaymentStatus = Field(description="How it is now.")

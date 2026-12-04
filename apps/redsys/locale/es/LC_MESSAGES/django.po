@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: hub-next redsys\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:33+0100\n"
+"POT-Creation-Date: 2026-12-04 19:37+0100\n"
 "PO-Revision-Date: 2026-12-04 01:52+0100\n"
 "Last-Translator: ERPlora\n"
 "Language-Team: Spanish\n"
@@ -311,6 +311,10 @@ msgstr "La cuenta ha cambiado. Revísala y vuelve a pagar."
 #: services/refund_decisions.py:22
 msgid "This refund is already settled."
 msgstr "Esta devolución ya está resuelta."
+
+#: services/refund_decisions.py:23
+msgid "That refund does not exist."
+msgstr "Esa devolución no existe."
 
 #: services/settings.py:18
 msgid "The live environment can only be chosen in the production Hub."

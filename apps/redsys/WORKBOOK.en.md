@@ -78,7 +78,7 @@ not confirmed and settle a refund that has not gone out. While there is a receip
 notification centre says so and brings you here.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:bae47829a853 -->
+<!-- from WORKBOOK.md sha256:cbef871552c9 -->
 Menu **Redsys → Online payments**. List: When (the time if it is today, "Yesterday", or the date, on the business's
 clock), Check (the title of the Sales check, "Table 4"), Amount (with "Returned €5.00" below it if a part has been
 returned), Order (the number the payment has in Redsys's portal), Status and Receipt ("Printed", "To print" or "—" with
@@ -94,16 +94,16 @@ no sale), as a table or as cards. The statuses:
 
 Search "Search check or order…" and a **Status** filter; 50 per page. Per row, depending on its status: **Print receipt**
 (the printer icon) on a payment with a sale; **Mark as paid** (the check mark) and **Mark as not paid** (the cross) on an
-unconfirmed one; **Retry** and **Mark as returned** (the check mark) on a pending refund. Whoever cannot decide payments
-only sees **Print receipt**. It updates on its own. In a business with Online orders off, a notice says "Turn on Online
+unconfirmed one; **Retry** and **Mark as returned** (the check mark) on one with a pending refund (with more than one, in
+its detail). Whoever cannot decide payments only sees **Print receipt**. It updates on its own. In a business with Online orders off, a notice says "Turn on Online
 orders so that tables can pay." to whoever can turn apps on.
 
 #### Payment detail (window)
-<!-- from WORKBOOK.md sha256:6f3c5e742341 -->
+<!-- from WORKBOOK.md sha256:26e44eaf9738 -->
 It opens by touching the row: the check and what was paid, line by line with its amount; the amount, the order number and
 the bank's authorisation code; the environment if it is the test one; the sale, with its number, which opens its document
-in Sales for whoever can see it; each refund with its amount, when and how it ended; and, if a person decided it, who and
-when.
+in Sales for whoever can see it; each refund with its amount, when and how it ended, with **Retry** and **Mark as
+returned** on the one left to settle; and, if a person decided it, who and when.
 
 ### Settings
 <!-- from WORKBOOK.md sha256:0ec93d7e8b01 -->
@@ -390,7 +390,7 @@ the notification centre asks a person. The same notice from Sales again does not
 Involved: REDSYS-F05, REDSYS-F11, SALE-F30, SALE-F31, CASH_REGISTER-F14, CASH_REGISTER-F15
 
 ### REDSYS-F11 Settle a refund Redsys has not made
-<!-- from WORKBOOK.md sha256:39647f46bfe0 -->
+<!-- from WORKBOOK.md sha256:00e740e768c4 -->
 Status: not done — the notice of the pending refunds, its screen, Online payments, and asking the assistant for it are missing
 Vertical: restaurant
 Actor: manager, administrator, owner; the assistant, with the session of whoever speaks
@@ -398,10 +398,10 @@ Screen: Online payments
 Steps:
 1. The notification centre says "1 refund of an online payment to settle" and leads to **Online payments**. The payment
    says why: what Redsys answered, or that it did not answer.
-2. Check in Redsys's portal whether the refund is made. If it is not, press **Retry** and the same refund is asked for
-   again.
-3. If it is already made there, or you make it from the portal, press **Mark as returned** and confirm: the payment becomes
-   **Returned** (or **Partly returned**) and the notice goes away.
+2. Check in Redsys's portal whether the refund is made. A payment may have more than one, and each one is settled on its
+   own. If it is not, press **Retry** on it and that refund, and only that one, is asked for again.
+3. If it is already made there, or you make it from the portal, press **Mark as returned** on it and confirm: once it has
+   none left to settle, the payment becomes **Returned** (or **Partly returned**) and the notice goes away.
 In: the pending refund.
 Out: the refund made, with who settled it and when; notice `redsys.refund.done`.
 If it fails: if Redsys refuses it again or does not answer, it stays pending with the new reason. Redsys does not let more

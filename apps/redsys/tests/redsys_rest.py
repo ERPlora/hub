@@ -52,12 +52,18 @@ def asked(request: httpx.Request) -> dict:
     return decode_merchant_parameters(body["Ds_MerchantParameters"].encode())
 
 
-def answering(response: str = "0900"):
-    """Redsys answering every refund it is asked for with ``response``, signed, for its order and amount."""
+def answering(response: str = "0900", *, key: str = SECRET):
+    """Redsys answering every refund it is asked for with ``response``, signed, for its order and amount; one not
+    signed with the merchant's ``key`` it refuses as Redsys does, with ``SIS0042``."""
 
     def answer(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
         parameters = asked(request)
-        return made(parameters["Ds_Merchant_Order"], parameters["Ds_Merchant_Amount"], response=response)
+        order = parameters["Ds_Merchant_Order"]
+        signature = get_signer(key, HMAC_SHA512_V2).sign(order, body["Ds_MerchantParameters"].encode()).decode()
+        if body["Ds_Signature"] != signature:
+            return refused("SIS0042")
+        return made(order, parameters["Ds_Merchant_Amount"], response=response, key=key)
 
     return answer
 

@@ -94,7 +94,7 @@ def test_two_retries_at_once_ask_redsys_once(owed, door):
     Refund.objects.filter(pk=owed.pk).update(status=Refund.Status.FAILED)
 
     def retry():
-        return run("redsys.refund.retry", {"id": str(owed.payment_id)})
+        return run("redsys.refund.retry", {"id": str(owed.id)})
 
     at_once(retry, retry)
     assert (door.call_count, Refund.objects.get().status) == (1, "done")
@@ -104,7 +104,7 @@ def test_two_retries_at_once_ask_redsys_once(owed, door):
 def test_a_decision_that_meets_the_same_payment_being_decided_waits_and_settles_nothing(owed, door, name):
     Refund.objects.filter(pk=owed.pk).update(status=Refund.Status.FAILED)
     outcome: list = [None]
-    second = in_a_thread(lambda: run(name, {"id": str(owed.payment_id)}), outcome)
+    second = in_a_thread(lambda: run(name, {"id": str(owed.id)}), outcome)
     with atomic():
         # Another person retries it in this session and has not ended yet: its payment's row is locked.
         Payment.objects.select_for_update().get(pk=owed.payment_id)
