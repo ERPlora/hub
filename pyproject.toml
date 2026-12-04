@@ -27,6 +27,7 @@ dependencies = [
     "pillow>=12.3.0",
     "argon2-cffi>=25.1",
     "xlsxwriter>=3.2.9",
+    "python-redsys>=2.2.1",
 ]
 
 [dependency-groups]
