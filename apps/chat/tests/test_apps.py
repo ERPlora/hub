@@ -6,6 +6,7 @@ from live.meta import Category, LiveAppConfig, module_configs, permissions_for_r
 
 from apps.chat import events
 from base import public_door
+from base.home.shown_modules import shell_icon
 
 
 def chat():
@@ -58,7 +59,12 @@ def test_only_the_owner_and_the_administrator_manage_the_chat():
 
 def test_its_only_screen_is_the_settings():
     [entry] = chat().navigation
-    assert (entry.path, entry.permission, entry.icon) == ("/chat/settings", "chat.manage", "ion:settings-outline")
+    assert (entry.path, entry.permission) == ("/chat/settings", "chat.manage")
+
+
+def test_my_apps_and_the_launcher_show_the_chat_by_its_own_icon():
+    # The shell paints a module with its first menu entry's icon: a gear would make the chat's tile read «Settings».
+    assert shell_icon(chat()) == chat().icon == "ion:chatbubbles-outline"
 
 
 def test_the_bell_says_when_the_chat_is_closed_to_customers():

@@ -48,12 +48,12 @@ class ChatConfig(LiveAppConfig):
         "hub_employee": [],
     }
     # Positional (id, label, icon, path): scripts/app-icons.mjs reads every line starting with `icon =` as the
-    # module's own icon.
+    # module's own icon. Its only entry carries the chat's icon, which «My apps» and the launcher paint.
     navigation = [
         Nav(
             "settings",
             pgettext_lazy("chat menu", "Settings"),
-            "ion:settings-outline",
+            "ion:chatbubbles-outline",
             "/chat/settings",
             permission="chat.manage",
         ),
