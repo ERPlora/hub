@@ -21,7 +21,21 @@ function pick(card: { id: string }): void {
 </script>
 
 <template>
-  <div class="ei-card">
+  <div
+    class="ei-card"
+    data-testid="email-inbox-customer-link"
+  >
+    <!-- First: Ionic moves a presented window out of its place, so nothing that changes is mounted before it. -->
+    <FormModal
+      v-model:open="choosing"
+      readonly
+      size="md"
+      phone-layout="fullscreen"
+      testid="email-inbox-customer-picker"
+      :title="$t('email_inbox.conversation.linkCard')"
+    >
+      <CustomerPicker @pick="pick" />
+    </FormModal>
     <template v-if="conversation.customer_id">
       <strong data-testid="email-inbox-customer">{{ conversation.customer_name }}</strong>
       <RouterLink
@@ -65,23 +79,14 @@ function pick(card: { id: string }): void {
         {{ $t('email_inbox.conversation.createCard') }}
       </ion-button>
     </template>
-    <FormModal
-      v-model:open="choosing"
-      readonly
-      size="md"
-      phone-layout="fullscreen"
-      testid="email-inbox-customer-picker"
-      :title="$t('email_inbox.conversation.linkCard')"
-    >
-      <CustomerPicker @pick="pick" />
-    </FormModal>
   </div>
 </template>
 
 <style scoped>
 .ei-card {
   display: flex;
-  flex-wrap: nowrap;
+  flex: 1 1 14rem;
+  flex-wrap: wrap;
   align-items: center;
   gap: 4px 8px;
   min-width: 0;
@@ -94,10 +99,13 @@ function pick(card: { id: string }): void {
 }
 .ei-card__none {
   color: var(--ep-text-muted);
+  white-space: nowrap;
 }
 .ei-card__link {
+  flex: none;
   color: var(--ion-color-primary);
   font-weight: 600;
+  white-space: nowrap;
 }
 .ei-card ion-button {
   flex: none;

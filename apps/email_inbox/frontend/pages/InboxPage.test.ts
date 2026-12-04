@@ -162,6 +162,18 @@ describe('InboxPage', () => {
     expect(m.wrapper.findComponent(ConversationTable).props('error')).toBe('The conversations could not be loaded');
   });
 
+  it('mounts the conversation’s window in a place of its own, never before another window', async () => {
+    // Ionic moves a window it presented out of its place: a window mounted before it would be inserted before a node that
+    // is no longer there, and the browser refuses it (the conversation never opened after «Write an email»).
+    const m = await setup();
+    await m.result(ACCOUNTS, { rows: [account()] });
+    await m.router.replace({ query: { conversation: 'c1' } });
+    await flush();
+    const slot = m.find('email-inbox-window-slot');
+    expect(slot.findComponent(ConversationWindow).exists()).toBe(true);
+    expect(slot.element.children).toHaveLength(1);
+  });
+
   it('keeps its looks in its components: no style of its own', () => {
     expect(source).not.toMatch(/<style|style="/);
   });

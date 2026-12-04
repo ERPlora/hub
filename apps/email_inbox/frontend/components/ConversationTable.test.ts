@@ -90,7 +90,7 @@ describe('ConversationTable', () => {
   it('changes the order between the newest and the oldest first', async () => {
     const { find, wrapper } = await mountTable();
     const order = find('email-inbox-order');
-    expect((order.element as HTMLElement & { label?: string }).label).toBe('Order');
+    expect(order.attributes('aria-label')).toBe('Order');
     expect(order.findAll('ion-select-option').map((o) => o.text())).toEqual(['Newest first', 'Oldest first']);
     await ionValue(order.element, 'oldest');
     expect(wrapper.emitted('update:order')).toEqual([['oldest']]);
@@ -99,6 +99,8 @@ describe('ConversationTable', () => {
   it('pages on the server and hands on what the list asks', async () => {
     const { table, wrapper } = await mountTable({ total: 120, page: 1 });
     expect(table().props()).toMatchObject({ serverSide: true, total: 120, page: 1, pageSize: 50, searchable: true, fill: true });
+    // 50 a page, as the WORKBOOK says, and the few columns it has: no chooser of either.
+    expect(table().props()).toMatchObject({ pageSizeChooser: false, columnPicker: false });
     table().vm.$emit('pageChange', 2);
     table().vm.$emit('loadMore');
     table().vm.$emit('retry');

@@ -11,9 +11,12 @@ const TEAM = { rows: [{ id: 'p1', name: 'Lucía', role: 'hub_owner' }, { id: 'p2
 const ROW = account({ people: [{ id: 'p1', name: 'Lucía' }, { id: 'p3', name: 'Diego' }], connected_by: { id: 'p1', name: 'Lucía' } });
 
 async function mountAccess(answer: [number, unknown] = [200, { id: 'a1', people: [] }]) {
-  const m = await mountInbox(AccessModal, { props: { open: true, account: ROW }, api: () => Response.json(answer[1], { status: answer[0] }) });
-  await m.live();
-  await m.result('email_inbox.agent.list', TEAM);
+  const m = await mountInbox(AccessModal, {
+    props: { open: true, account: ROW },
+    api: ({ url }) => (url.includes('/agents') ? Response.json(TEAM) : Response.json(answer[1], { status: answer[0] })),
+  });
+  await flush();
+  await flush();
   const modal = () => m.wrapper.findComponent(FormModal as unknown as Component);
   return { ...m, modal };
 }
@@ -32,7 +35,8 @@ describe('AccessModal', () => {
     await ionChecked(m.find('email-inbox-access-p3').element, false);
     m.modal().vm.$emit('submit');
     await flush();
-    expect(m.sent().map((call) => [call.path, call.body])).toEqual([['/api/email_inbox/accounts/access', { account_id: 'a1', people: ['p1', 'p2'] }]]);
+    const saved = m.sent().filter((call) => call.method === 'POST');
+    expect(saved.map((call) => [call.path, call.body])).toEqual([['/api/email_inbox/accounts/access', { account_id: 'a1', people: ['p1', 'p2'] }]]);
     expect(m.wrapper.emitted('update:open')).toEqual([[false]]);
   });
 

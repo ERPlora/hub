@@ -4,55 +4,39 @@
 // the inbox with no account yet; Settings › «Connect an account» with the servers written by hand (a domain whose
 // servers are not found), the server's refusal of a wrong password said in the window, and «Who sees it» in the same
 // window; «Correct» and «Disconnect». Each screen captured in the three sizes, in Spanish.
-import { type Browser, expect, type Page, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 
-import { A, api, capture, horizontalOverflow, shown, signedInSpanish, turnOffTurnedOn, turnOnMissing } from './helpers';
-import { emailAccounts, FAKE_MAIL, fakeMailUp, forgetAccounts } from './email-inbox-helpers';
-import { rowAction } from './service-helpers';
+import { A, api, capture, shown, turnOffTurnedOn, turnOnMissing } from './helpers';
+import { closeWindows, emailAccounts, FAKE_MAIL, fakeMailUp, forgetAccounts, ownerAt } from './email-inbox-helpers';
+import { capturedAtSizes, FLOW_VIEWPORTS, rowAction } from './service-helpers';
 
-const SIZES = [
-  { label: '1440', width: 1440, height: 900 },
-  { label: '834', width: 834, height: 1112 },
-  { label: '390', width: 390, height: 844 },
-];
 const ADDRESS = 'citas@salon.example';
 const turnedOn: string[] = [];
-
-async function owner(browser: Browser, next: string): Promise<Page> {
-  const { page } = await signedInSpanish(browser, { width: 1440, height: 900 }, next);
-  return page;
-}
-
-async function atEachSize(page: Page, name: string, ready: () => Promise<void>): Promise<void> {
-  for (const size of SIZES) {
-    await page.setViewportSize({ width: size.width, height: size.height });
-    await ready();
-    expect(await horizontalOverflow(page), `${name} ${size.label}`).toBe(0);
-    await capture(page, `email-inbox-${name}-${size.label}`);
-  }
-  await page.setViewportSize({ width: 1440, height: 900 });
-}
 
 const dialog = (page: Page, testid: string) => page.locator(`ion-modal[data-testid=${testid}]`);
 const field = (page: Page, testid: string) => page.locator(`[data-testid=${testid}] input`);
 
+test.afterEach(() => closeWindows());
+
 test.beforeAll(async ({ browser }) => {
   fakeMailUp();
-  const { context } = await signedInSpanish(browser, { width: 1440, height: 900 }, '/');
+  const { context } = await ownerAt(browser, '/');
   await turnOnMissing(context, A, ['customer', 'email_inbox'], turnedOn);
   await forgetAccounts(context);
+  await closeWindows();
 });
 test.afterAll(async ({ browser }) => {
-  const { context } = await signedInSpanish(browser, { width: 1440, height: 900 }, '/');
+  const { context } = await ownerAt(browser, '/');
   await forgetAccounts(context);
   await turnOffTurnedOn(context, A, turnedOn);
+  await closeWindows();
 });
 
 test('the inbox with no account says so, and Settings connects one with its servers written by hand', async ({ browser }) => {
-  const page = await owner(browser, '/email_inbox/inbox');
+  const page = (await ownerAt(browser, '/email_inbox/inbox')).page;
   await page.goto('/email_inbox/inbox');
   const none = shown(page).locator('[data-testid=email-inbox-no-accounts]');
-  await atEachSize(page, 'no-accounts', () => expect(none).toContainText('Todavía no hay ninguna cuenta de correo.'));
+  await capturedAtSizes(page, 'email-inbox-no-accounts', FLOW_VIEWPORTS, () => expect(none).toContainText('Todavía no hay ninguna cuenta de correo.'));
 
   await page.goto('/email_inbox/settings');
   await shown(page).locator('[data-testid=email-inbox-settings-connect-first]').click();
@@ -66,7 +50,7 @@ test('the inbox with no account says so, and Settings connects one with its serv
   await field(page, 'email-inbox-imap-port').fill(String(FAKE_MAIL.imapPort));
   await field(page, 'email-inbox-smtp-host').fill(FAKE_MAIL.host);
   await field(page, 'email-inbox-smtp-port').fill(String(FAKE_MAIL.smtpPort));
-  await atEachSize(page, 'connect-manual', () => expect(connect.locator('[data-testid=email-inbox-imap-host]')).toBeVisible());
+  await capturedAtSizes(page, 'email-inbox-connect-manual', FLOW_VIEWPORTS, () => expect(connect.locator('[data-testid=email-inbox-imap-host]')).toBeVisible());
 
   await connect.locator('[data-testid=email-inbox-connect-submit]').click();
   await expect(connect.locator('[data-testid=email-inbox-connect-error]')).toContainText('no acepta la contraseña');
@@ -75,21 +59,23 @@ test('the inbox with no account says so, and Settings connects one with its serv
   await field(page, 'email-inbox-connect-password').fill(FAKE_MAIL.password);
   await connect.locator('[data-testid=email-inbox-connect-submit]').click();
   await expect(connect.locator('[data-testid=email-inbox-access]')).toBeVisible({ timeout: 30_000 });
-  await atEachSize(page, 'connect-access', () => expect(connect.locator('[data-testid=email-inbox-access]')).toBeVisible());
+  await capturedAtSizes(page, 'email-inbox-connect-access', FLOW_VIEWPORTS, () =>
+    expect(connect.locator('[data-testid^=email-inbox-access-person-]').first()).toBeVisible(),
+  );
   await connect.locator('[data-testid=email-inbox-connect-submit]').click();
   await expect(connect).toBeHidden();
 
   const row = shown(page).locator(`[data-testid=email-inbox-settings-account-${(await emailAccounts(page.context()))[0].id}]`);
-  await atEachSize(page, 'settings', () => expect(row.first()).toContainText(ADDRESS));
+  await capturedAtSizes(page, 'email-inbox-settings', FLOW_VIEWPORTS, () => expect(row.first()).toContainText(ADDRESS));
 });
 
 test('«Correct» says what the server answers, and «Disconnect» asks first and takes the account away', async ({ browser }) => {
-  const page = await owner(browser, '/email_inbox/settings');
+  const page = (await ownerAt(browser, '/email_inbox/settings')).page;
   const [account] = await emailAccounts(page.context());
   expect(account?.address).toBe(ADDRESS);
   await page.goto('/email_inbox/settings');
-  const table = shown(page).locator('[data-testid=email-inbox-settings]');
-  await expect(table).toContainText(ADDRESS);
+  const rows = shown(page).locator('[data-testid=email-inbox-settings-row]:visible');
+  await expect(rows.first()).toContainText(ADDRESS);
 
   const answer = await api<{ id: string }>(page.context(), A, 'POST', '/email_inbox/accounts/update', {
     account_id: account.id,
@@ -104,7 +90,7 @@ test('«Correct» says what the server answers, and «Disconnect» asks first an
   await field(page, 'email-inbox-fix-password').fill('mala');
   await fix.locator('[data-testid=email-inbox-fix-submit]').click();
   await expect(fix.locator('[data-testid=email-inbox-fix-error]')).toContainText('no acepta la contraseña');
-  await atEachSize(page, 'fix-refused', () => expect(fix.locator('[data-testid=email-inbox-fix-error]')).toBeVisible());
+  await capturedAtSizes(page, 'email-inbox-fix-refused', FLOW_VIEWPORTS, () => expect(fix.locator('[data-testid=email-inbox-fix-error]')).toBeVisible());
   await field(page, 'email-inbox-fix-password').fill(FAKE_MAIL.password);
   await fix.locator('[data-testid=email-inbox-fix-submit]').click();
   await expect(fix).toBeHidden();

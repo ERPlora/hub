@@ -43,6 +43,7 @@ function choose(value: unknown): void {
 <style scoped>
 .ei-views {
   flex: none;
+  max-width: 24rem;
 }
 .ei-views__label {
   display: inline-flex;

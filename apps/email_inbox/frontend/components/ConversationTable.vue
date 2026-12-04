@@ -97,6 +97,8 @@ function chooseOrder(value: unknown): void {
     server-side
     searchable
     filterable
+    :column-picker="false"
+    :page-size-chooser="false"
     row-clickable
     :search="search"
     :filters="filters"
@@ -126,15 +128,12 @@ function chooseOrder(value: unknown): void {
     @action="(event) => event.actionId === 'open' && emit('open', event.row)"
     @primary-action="emit('compose')"
   >
-    <template #toolbar>
+    <template #filters>
       <ion-select
         class="ei-order"
-        mode="md"
-        fill="outline"
-        label-placement="floating"
         interface="popover"
         data-testid="email-inbox-order"
-        :label="t('email_inbox.inbox.order.label')"
+        :aria-label="t('email_inbox.inbox.order.label')"
         :value="order"
         @ion-change="chooseOrder($event.detail.value)"
       >
@@ -238,9 +237,6 @@ function chooseOrder(value: unknown): void {
 </template>
 
 <style scoped>
-.ei-order {
-  min-width: 12rem;
-}
 .ei-contact,
 .ei-assignee,
 .ei-account,
