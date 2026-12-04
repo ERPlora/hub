@@ -94,4 +94,5 @@ def payment_status(ctx: OperationContext, data: StatusIn) -> dict:
     payment = Payment.objects.filter(pk=data.id).first()
     if payment is None:
         raise NotFound(str(PAYMENT_NOT_FOUND), code="redsys.payment_not_found")
-    return {"id": payment.id, "status": payment.status, "amount": payment.amount, "started_at": payment.created_at}
+    said = {"id": payment.id, "order_id": payment.order_id, "status": payment.status, "amount": payment.amount}
+    return said | {"started_at": payment.created_at}
