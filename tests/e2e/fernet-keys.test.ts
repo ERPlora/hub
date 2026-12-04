@@ -1,12 +1,13 @@
-// The Fernet keys an e2e stack's runserver needs (config/settings/businesses.py): `FISCAL_CERTIFICATE_KEY`, which seals a
-// business's own VeriFactu certificate, and `FLOW_SECRETS_KEY`, which seals the secrets of the automations. Without
-// the first the Hub refuses every upload (409 verifactu.certificate_storage_unavailable), and verifactu-config.spec.ts
-// failed at «Mi certificado» on every stack whose .env lacked it (2026-10-19, seen in the run of hub#34); without the
-// second the «Secrets» box of «Call another system» shows that the server cannot keep secrets instead of its fields,
-// and flow-steps.spec.ts timed out at FLOW-F26 on every stack whose .env lacked it (2026-10-24, seen in the run of
-// hub#238). `node tests/e2e/database.ts`, which the recipe runs before runserver, leaves both in the checkout's .env:
-// generated for that checkout when missing or empty, never a fixed one, and the one already there (or in the
-// environment) kept as it is.
+// The Fernet keys an e2e stack's runserver needs (config/settings/businesses.py): `FISCAL_CERTIFICATE_KEY`, which seals
+// a business's own VeriFactu certificate, `FLOW_SECRETS_KEY`, which seals the secrets of the automations, and
+// `REDSYS_CREDENTIALS_KEY`, which seals the secret key of a business's Redsys terminal (without it, Redsys › Settings
+// cannot save one). Without the first the Hub refuses every upload (409 verifactu.certificate_storage_unavailable), and
+// verifactu-config.spec.ts failed at «Mi certificado» on every stack whose .env lacked it (2026-10-19, seen in the run
+// of hub#34); without the second the «Secrets» box of «Call another system» shows that the server cannot keep secrets
+// instead of its fields, and flow-steps.spec.ts timed out at FLOW-F26 on every stack whose .env lacked it (2026-10-24,
+// seen in the run of hub#238). `node tests/e2e/database.ts`, which the recipe runs before runserver, leaves them in the
+// checkout's .env: generated for that checkout when missing or empty, never a fixed one, and the one already there (or
+// in the environment) kept as it is.
 // flow: ninguno — FIX tests/e2e
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
@@ -21,7 +22,7 @@ import { afterAll, afterEach, describe, expect, it } from 'vitest';
 import { ENV_FILE, ensureFernetKeys, isFernetKey, newFernetKey } from './fernet-keys';
 
 const HUB_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const NAMES = ['FISCAL_CERTIFICATE_KEY', 'FLOW_SECRETS_KEY'] as const;
+const NAMES = ['FISCAL_CERTIFICATE_KEY', 'FLOW_SECRETS_KEY', 'REDSYS_CREDENTIALS_KEY'] as const;
 type Name = (typeof NAMES)[number];
 
 const folders: string[] = [];
@@ -61,8 +62,13 @@ const PROBE = [
   'from decouple import RepositoryEnv',
   'from django.conf import settings',
   'from apps.flow import vault',
+  'from apps.redsys import signing_key',
   'from apps.verifactu import certificates',
-  'usable = {"FISCAL_CERTIFICATE_KEY": certificates.storage_available, "FLOW_SECRETS_KEY": vault.available}',
+  'usable = {',
+  '    "FISCAL_CERTIFICATE_KEY": certificates.storage_available,',
+  '    "FLOW_SECRETS_KEY": vault.available,',
+  '    "REDSYS_CREDENTIALS_KEY": signing_key.storage_available,',
+  '}',
   'print("ready", flush=True)',
   'for line in sys.stdin:',
   '    seen = []',
@@ -161,16 +167,12 @@ describe('ensureFernetKeys', () => {
     },
   );
 
-  it('gives a .env without either both at once, each its own, saying where each came from in the order asked', () => {
+  it('gives a .env without any of them all at once, each its own, saying where each came from in the order asked', () => {
     const path = envFile('DEBUG=True\n');
 
-    expect(ensureFernetKeys(NAMES, path, {})).toEqual([
-      { name: 'FISCAL_CERTIFICATE_KEY', source: 'generated' },
-      { name: 'FLOW_SECRETS_KEY', source: 'generated' },
-    ]);
-    const [fiscal] = keyLines(path, 'FISCAL_CERTIFICATE_KEY');
-    const [flow] = keyLines(path, 'FLOW_SECRETS_KEY');
-    expect(fiscal.split('=', 2)[1]).not.toBe(flow.split('=', 2)[1]);
+    expect(ensureFernetKeys(NAMES, path, {})).toEqual(NAMES.map((name) => ({ name, source: 'generated' })));
+    const given = NAMES.map((name) => keyLines(path, name)[0].split('=', 2)[1]);
+    expect(new Set(given).size).toBe(NAMES.length);
 
     // One already there, the other missing: the first is kept byte for byte, the second added.
     const kept = `DEBUG=True\nFISCAL_CERTIFICATE_KEY=${newFernetKey()}\n`;
@@ -178,9 +180,11 @@ describe('ensureFernetKeys', () => {
     expect(ensureFernetKeys(NAMES, half, {})).toEqual([
       { name: 'FISCAL_CERTIFICATE_KEY', source: 'env-file' },
       { name: 'FLOW_SECRETS_KEY', source: 'generated' },
+      { name: 'REDSYS_CREDENTIALS_KEY', source: 'generated' },
     ]);
     expect(readFileSync(half, 'utf8').startsWith(kept)).toBe(true);
     expect(keyLines(half, 'FLOW_SECRETS_KEY')).toHaveLength(1);
+    expect(keyLines(half, 'REDSYS_CREDENTIALS_KEY')).toHaveLength(1);
   });
 
   it('generates one per checkout, never a fixed key', () => {

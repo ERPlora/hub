@@ -1,0 +1,28 @@
+{
+  "redsys": {
+    "title": "Redsys",
+    "settings": {
+      "loading": "Cargando…",
+      "loadError": "No se han podido cargar los ajustes.",
+      "retry": "Reintentar",
+      "reconnecting": "Reconectando…",
+      "merchantCode": "Código de comercio (FUC)",
+      "terminal": "Terminal",
+      "key": "Clave secreta",
+      "keyHint": "La clave de firma del portal de Redsys. Activa allí la notificación online por HTTP y síncrona.",
+      "keySaved": "Guardada",
+      "keyUnavailable": "No se puede guardar la clave secreta en este momento.",
+      "environment": "Entorno",
+      "environments": {
+        "test": "Pruebas",
+        "live": "Real"
+      },
+      "tablePayments": "Pagar la cuenta desde la mesa",
+      "tablePaymentsHint": "El cliente ve su cuenta en la página de su mesa y la paga con tarjeta.",
+      "testing": "Estás en pruebas: los clientes ven el pago, pero no se cobra nada.",
+      "save": "Guardar",
+      "saved": "Ajustes guardados.",
+      "saveError": "No se han podido guardar los ajustes"
+    }
+  }
+}
