@@ -95,3 +95,10 @@ def test_the_base_by_rate_is_added_up_by_the_database_never_document_by_document
 
     monkeypatch.setattr(QuerySet, "values_list", values_list)
     assert breakdown()["rates"] == [{"rate": "10.00", "base": 500}]
+
+
+def test_documents_that_can_hold_nothing_have_no_rates():
+    from apps.invoice.models import Invoice
+    from apps.invoice.queries.revenue_breakdown import _rates
+
+    assert _rates(Invoice.objects.none()) == []

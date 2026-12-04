@@ -3,6 +3,7 @@
 
 from decimal import Decimal
 
+from django.core.exceptions import EmptyResultSet
 from django.db.models import QuerySet, Sum
 from django.db.models.functions import TruncMonth
 from live.context import OperationContext
@@ -45,9 +46,12 @@ def _months(own: QuerySet[Invoice], up_to) -> list[dict]:
 
 def _rates(documents: QuerySet[Invoice]) -> list[dict]:
     """The taxable base of each rate of the documents' tax breakdowns, the highest rate first."""
-    inner, params = documents.order_by().values("pk").query.sql_with_params()
+    try:
+        inner, params = documents.order_by().values("pk").query.sql_with_params()
+    except EmptyResultSet:  # documents that can hold nothing: no rate to add up
+        return []
     sql = RATES_SQL.format(table=Invoice._meta.db_table, documents=inner)
-    rows = [(row.entry_rate, round_half_up(Decimal(row.entry_base))) for row in Invoice.objects.raw(sql, params)]
+    rows = [(row.entry_rate, round_half_up(Decimal(row.entry_base))) for row in documents.model.objects.raw(sql, params)]
     return [{"rate": rate, "base": base} for rate, base in sorted(rows, key=lambda row: Decimal(row[0]), reverse=True) if base]
 
 
