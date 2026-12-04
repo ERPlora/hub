@@ -3361,7 +3361,7 @@ allowed: …". If it can no longer be read after "Run it" is tapped, the receipt
 Involved: BASE-F35, BASE-F37, BASE-F97
 
 ### BASE-F99 Check what the assistant says against what it really did
-<!-- from WORKBOOK.md sha256:ae2aae297421 -->
+<!-- from WORKBOOK.md sha256:1da73e1d8f70 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3373,7 +3373,8 @@ Steps:
      was run. Nothing was changed." shows outside the bubble. Describing how a record is does not show it: "the name,
      which is already registered as…" or "a ticket whose customer has been deleted" speak of the record, not of a
      change made in the turn. Nor does telling how it found what it only looked up in the turn ("the customer is
-     already registered", after reading the customers), or an answer that says it changed nothing.
+     already registered", after reading the customers), or telling how something is in an answer that says it changed
+     nothing when no change was tried; what the assistant says it did itself ("I have created…") still shows it.
   3. If it writes an identifier that no lookup of the turn returned and that the person did not write: "This answer
      shows an identifier the assistant did not really read. Do not trust it.". The same with a web address: the
      assistant only gives the ones it looked up in the turn (a web search, an exchange rate or what a tool returned),
