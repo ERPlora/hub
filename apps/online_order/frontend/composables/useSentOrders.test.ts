@@ -22,7 +22,8 @@ function order(id: string, status: PublicOrderOut['status'] = 'pending'): Public
     lines: [{ name: 'Cola', quantity: 1, picks: [], notes: '' }],
     total: 250,
     created_at: '2026-12-02T13:05:00Z',
-    pickup_at: null,
+    channel: 'dine_in',
+    time: null,
   };
 }
 

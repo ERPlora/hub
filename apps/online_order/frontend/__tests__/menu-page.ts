@@ -74,7 +74,8 @@ export const SENT_ORDERS: PublicOrdersOut = {
       lines: [{ name: 'Croquettes', quantity: 2, picks: ['Aioli'], notes: 'No salt' }],
       total: 1600,
       created_at: '2026-12-02T13:05:00Z',
-      pickup_at: null,
+      channel: 'dine_in',
+      time: null,
     },
   ],
 };

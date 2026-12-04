@@ -1,13 +1,14 @@
 // The sheet of a quote in Chrome (apps/invoice/WORKBOOK.md): INVOICE-F34, «Send by email» proposes the email of the
 // customer's card, and sending it passes the draft to pending (INVOICE-F37); INVOICE-F35, on an accepted quote, «Convert
-// into invoice» opens with the tax details of the card, issues the invoice, whose page opens and names the quote, and the
-// quote then says «Invoiced» with its invoice; with the card taken away, the invoice goes to the customer written and to no
-// card. What the run makes is deleted: the quotes first, as they point at their invoices, then the invoices and the card.
+// into invoice» opens the sheet of its invoice with what the quote says and the tax details of the card; a block taken
+// away there stays out; issuing it opens the invoice, which names the quote, and the quote then says «Invoiced» with its
+// invoice; with the card taken away, the invoice goes to the customer written and to no card. What the run makes is
+// deleted: the quotes first, as they point at their invoices, then the invoices and the card.
 import { expect, type Page, test } from '@playwright/test';
 
 import { cleanUp as cleanCards, createCard } from './customer-helpers';
 import { A, api, login, psql, shown } from './helpers';
-import { a4, cleanInvoices, convertQuote, flowShots, openDialog, readyToInvoice } from './invoice-helpers';
+import { a4, cleanInvoices, convertQuote, flowShots, issueSheet, openDialog, readyToInvoice } from './invoice-helpers';
 import { topbar } from './topbar';
 import { stamp } from './sale-helpers';
 
@@ -16,26 +17,33 @@ const CUSTOMER = `e2e Presupuesto acciones ${RUN}`;
 const ADDRESS = 'reformas.lema@example.com';
 const OTHER = `e2e Otra Empresa ${RUN}`;
 const WORK = { description: 'Hours of work', quantity: '20', unit_price: 4000, tax_rate: '21' };
+const WRITTEN = {
+  customer_contact: 'Luis Lema',
+  notes: 'Materials not included.',
+  blocks: [{ kind: 'text', title: 'Object', body: 'Kitchen renovation' }, { kind: 'lines' }, { kind: 'annex', title: 'Plans', body: 'Floor 1' }],
+};
 let draft: { id: string; number: string };
 let quote: { id: string; number: string };
 let second: { id: string; number: string };
+let written: { id: string; number: string };
 
 test.beforeAll(async ({ browser }) => {
   const context = await readyToInvoice(browser);
   const card = await createCard(context, { name: CUSTOMER, email: ADDRESS, tax_id: 'B12345674', address: 'Calle Luna 3', postal_code: '28013', city: 'Madrid' });
-  const made = async () => {
-    const res = await api<{ id: string; number: string }>(context, A, 'POST', '/invoice/quotes', { customer_id: card.id, customer_name: CUSTOMER, lines: [WORK] });
+  const made = async (more: object = {}) => {
+    const res = await api<{ id: string; number: string }>(context, A, 'POST', '/invoice/quotes', { customer_id: card.id, customer_name: CUSTOMER, lines: [WORK], ...more });
     expect(res.status, JSON.stringify(res.data)).toBe(201);
     return res.data;
   };
-  const accepted = async () => {
-    const res = await made();
+  const accepted = async (more: object = {}) => {
+    const res = await made(more);
     expect((await api(context, A, 'POST', '/invoice/quotes/accept', { quote_id: res.id })).status).toBe(200);
     return res;
   };
   draft = await made();
   quote = await accepted();
   second = await accepted();
+  written = await accepted(WRITTEN);
   await context.close();
 });
 
@@ -81,9 +89,9 @@ test('INVOICE-F35: the accepted quote becomes its invoice, and then says «Invoi
   await page.setViewportSize({ width: 1440, height: 900 });
   await login(page, A, '/invoice/quotes');
   await openQuote(page, quote);
-  await convertQuote(page, 'B12345674', async (convert) => {
-    await expect(convert.locator('[data-testid=invoice-recipient-address] input')).toHaveValue(/Calle Luna 3/);
-    await expect(convert.locator('[data-testid=customer-search-trigger]')).toContainText(CUSTOMER);
+  await convertQuote(page, 'B12345674', async (sheet) => {
+    await expect(sheet.locator('[data-testid=invoice-recipient-address] input')).toHaveValue(/Calle Luna 3/);
+    await expect(sheet.locator('[data-testid=customer-search-trigger]')).toContainText(CUSTOMER);
   });
   const invoice = shown(page);
   await expect(invoice.locator('[data-testid=invoice-document-quote-link]')).toHaveText(quote.number);
@@ -101,15 +109,61 @@ test('INVOICE-F35: the accepted quote becomes its invoice, and then says «Invoi
 test('INVOICE-F35: with the card taken away, the invoice goes to the customer written and to no card', async ({ page }) => {
   await login(page, A, '/invoice/quotes');
   await openQuote(page, second);
-  const id = await convertQuote(page, 'B12345674', async (convert) => {
-    await convert.locator('[data-testid=customer-search-trigger]').click();
+  const id = await convertQuote(page, 'B12345674', async (sheet) => {
+    await sheet.locator('[data-testid=customer-search-trigger]').click();
     const search = page.locator('ion-modal[data-testid=customer-search-modal]');
     await search.locator('[data-testid=customer-search-remove]').click();
     await expect(search).toBeHidden();
-    await convert.locator('[data-testid=invoice-recipient-name] input').fill(OTHER);
-    await convert.locator('[data-testid=invoice-recipient-tax-id] input').fill('B76543214');
-    await convert.locator('[data-testid=invoice-recipient-address] input').fill('Calle Mar 2');
+    await sheet.locator('[data-testid=invoice-recipient-name] input').fill(OTHER);
+    await sheet.locator('[data-testid=invoice-recipient-tax-id] input').fill('B76543214');
+    await sheet.locator('[data-testid=invoice-recipient-address] input').fill('Calle Mar 2');
   });
   const invoice = await api<{ customer_id: string | null; customer_name: string; customer_tax_id: string }>(page.context(), A, 'GET', `/invoice/invoices/detail?invoice_id=${id}`);
   expect(invoice.data).toMatchObject({ customer_id: null, customer_name: OTHER, customer_tax_id: 'B76543214' });
+});
+
+test('INVOICE-F35: the sheet of the invoice opens with what the quote says, and a block taken away there stays out', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await login(page, A, '/invoice/quotes');
+  await openQuote(page, written);
+  await shown(page).locator('[data-testid=quote-sheet-convert]').click();
+  await page.waitForURL(new RegExp(`/invoice/quotes/${written.id}/invoice$`));
+  const sheet = shown(page);
+  await expect(topbar(page).locator('ion-title')).toContainText(`Convert ${written.number} into an invoice`);
+  await expect(sheet.locator('[data-testid=invoice-recipient-tax-id] input')).toHaveValue('B12345674');
+  // The rows, the footnote and «Attention of» are the quote's, and only read.
+  await expect(sheet.locator('[data-testid=sheet-row-1]')).toContainText(WORK.description);
+  await expect(sheet.locator('[data-testid=sheet-row-1-description]')).toHaveCount(0);
+  await expect(sheet.locator('[data-testid=sheet-footnote-text]')).toHaveText(WRITTEN.notes);
+  await expect(sheet.locator('[data-testid=sheet-customer]')).toContainText('Attention of: Luis Lema');
+  await expect(sheet.locator('[data-testid=sheet-contact]')).toHaveCount(0);
+  await expect(sheet.locator('[data-testid=sheet-totals-total]')).toContainText(/968[.,]00/);
+  await flowShots(page, 'INVOICE-F35-sheet', async (p) => {
+    await expect(shown(p).locator('[data-testid=invoice-sheet-paper]')).toBeVisible();
+  });
+
+  // Back as it opened returns to the quote without asking.
+  await topbar(page).locator('[data-testid=topbar-back]').click();
+  await page.waitForURL(new RegExp(`/invoice/quotes/${written.id}$`));
+  await shown(page).locator('[data-testid=quote-sheet-convert]').click();
+  await page.waitForURL(new RegExp(`/invoice/quotes/${written.id}/invoice$`));
+
+  // The annex is taken away with «⋮ › Remove»; the invoice carries the rest.
+  const again = shown(page);
+  await expect(again.locator('[data-testid=sheet-block-3-title]')).toHaveValue('Plans');
+  await again.locator('[data-testid=sheet-block-3-more]').click();
+  await page.locator('[data-testid=sheet-block-3-menu-remove]').last().click();
+  await expect(again.locator('[data-testid=sheet-block-3]')).toHaveCount(0);
+  const id = await issueSheet(page);
+  const invoice = await api<{ notes: string; customer_contact: string; blocks: { kind: string; title?: string }[]; lines: { description: string }[]; quote: { number: string } }>(
+    page.context(),
+    A,
+    'GET',
+    `/invoice/invoices/detail?invoice_id=${id}`,
+  );
+  expect(invoice.data).toMatchObject({ notes: WRITTEN.notes, customer_contact: 'Luis Lema', quote: { number: written.number } });
+  expect(invoice.data.blocks.map((block) => [block.kind, block.title])).toEqual([['text', 'Object'], ['lines', '']]);
+  expect(invoice.data.lines.map((line) => line.description)).toEqual([WORK.description]);
+  const read = await api<{ status: string }>(page.context(), A, 'GET', `/invoice/quotes/detail?quote_id=${written.id}`);
+  expect(read.data.status).toBe('invoiced');
 });

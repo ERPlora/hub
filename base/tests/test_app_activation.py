@@ -162,7 +162,7 @@ def test_erploras_own_hub_starts_with_every_app_of_the_store_on_and_the_worker_s
     graph = activation.module_graph()
     scope = Scope("host", name)
     assert activation.off_apps(scope) == frozenset(graph) - frozenset(business_apps())
-    assert "online_order" in activation.off_apps(scope)
+    assert "demo" in activation.off_apps(scope)
     assert {"invoice", "verifactu", "whatsapp_inbox"} <= apps_on.active_apps(scope)
     assert activation.off_apps(Scope("host", "worker-scope")) == frozenset(graph)
     assert activation.off_apps(Scope("host", "c")) == frozenset(graph)
@@ -261,22 +261,22 @@ def test_the_commands_are_for_who_runs_the_business_and_told_to_the_assistant():
 def test_turning_one_on_turns_on_what_it_needs_and_records_its_event():
     set_rows(task="on*", staff="on")
 
-    answer = enable("invoice")
+    answer = enable("sale")
 
     assert answer == {
-        "app": "invoice",
+        "app": "sale",
         "state": "on",
         "chosen": True,
-        "along": [{"id": "customer", "name": "Customers"}, {"id": "sale", "name": "Sales & POS"}, {"id": "tax", "name": "Taxes"}],
+        "along": [{"id": "customer", "name": "Customers"}, {"id": "invoice", "name": "Invoicing"}, {"id": "tax", "name": "Taxes"}],
         "already": False,
     }
     now = rows()
-    assert now["invoice"] == Activation(ON, True)
-    assert {label: now[label] for label in ("sale", "tax", "customer")} == dict.fromkeys(
-        ("sale", "tax", "customer"), Activation(ON, False)
+    assert now["sale"] == Activation(ON, True)
+    assert {label: now[label] for label in ("invoice", "tax", "customer")} == dict.fromkeys(
+        ("invoice", "tax", "customer"), Activation(ON, False)
     )
     assert now["task"] == Activation(ON, True) and now["staff"] == Activation(ON, False)
-    assert recorded(events.APP_ENABLED) == [(A.key, {"app": "invoice", "along": ["customer", "sale", "tax"]})]
+    assert recorded(events.APP_ENABLED) == [(A.key, {"app": "sale", "along": ["customer", "invoice", "tax"]})]
 
 
 @HUB_DB
@@ -432,7 +432,7 @@ def test_the_assistants_card_names_the_app_by_its_name_never_by_its_id():
     assert card("base.app.disable", "online_booking", "es") == [("app", "Reservas online")]
     assert card("base.app.enable", "reservas", "en") == [
         ("app", "Reservations"),
-        ("along", "Reservations needs Customers, Sales & POS, Schedules, Tables, and Taxes: they turn on with it."),
+        ("along", "Reservations needs Customers, Invoicing, Sales & POS, Schedules, Tables, and Taxes: they turn on with it."),
     ]
     assert card("base.app.disable", "reservas", "en") == [("app", "Reservations")]
 
@@ -577,20 +577,20 @@ def test_the_limit_is_this_business_own(hub_b):
 
 @HUB_DB
 def test_turning_one_off_turns_off_what_came_with_it_and_records_its_event():
-    set_rows(invoice="on*", sale="on", tax="on*", customer="on", task="on*", staff="on")
+    set_rows(sale="on*", invoice="on", tax="on*", customer="on", task="on*", staff="on")
 
-    answer = disable("invoice")
+    answer = disable("sale")
 
     assert answer == {
-        "app": "invoice",
+        "app": "sale",
         "state": "off",
         "chosen": False,
-        "along": [{"id": "customer", "name": "Customers"}, {"id": "sale", "name": "Sales & POS"}],
+        "along": [{"id": "customer", "name": "Customers"}, {"id": "invoice", "name": "Invoicing"}],
         "already": False,
     }
     now = rows()
     assert [label for label, row in now.items() if row.on] == ["staff", "task", "tax"]
-    assert recorded(events.APP_DISABLED) == [(A.key, {"app": "invoice", "along": ["customer", "sale"]})]
+    assert recorded(events.APP_DISABLED) == [(A.key, {"app": "sale", "along": ["customer", "invoice"]})]
 
 
 @HUB_DB
@@ -600,14 +600,14 @@ def test_one_another_app_on_needs_is_refused_with_409_naming_them():
     set_rows(verifactu="on*", invoice="on", sale="on", tax="on", customer="on", cash_register="on*")
 
     with pytest.raises(Conflict) as refused:
-        disable("sale")
+        disable("invoice")
 
     error = refused.value.envelope()["error"]
     assert (refused.value.status, error["code"]) == (409, "base.app_required")
-    assert error["required_by"] == ["cash_register", "invoice", "verifactu"]
-    # The ones to turn off: the chosen ones (invoice goes off with VeriFactu).
+    assert error["required_by"] == ["cash_register", "sale", "verifactu"]
+    # The ones to turn off: the chosen ones (sale goes off with Cash register).
     assert refused.value.message == "Turn off Cash register and VeriFactu first."
-    assert rows()["sale"] == Activation(ON, False)
+    assert rows()["invoice"] == Activation(ON, False)
     assert recorded(events.APP_DISABLED) == []
 
 

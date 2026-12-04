@@ -265,16 +265,6 @@
       "customer": "Customer",
       "taxId": "Customer tax ID",
       "address": "Address",
-      "notes": "Notes",
-      "line": {
-        "description": "Description",
-        "qty": "Qty",
-        "price": "Price",
-        "section": "Section",
-        "note": "Note"
-      },
-      "addLine": "+ Line",
-      "removeLine": "Remove line",
       "submit": "Issue invoice",
       "done": "Invoice {number} issued",
       "failed": "Could not create the invoice",
@@ -459,10 +449,7 @@
       "convert": {
         "button": "Convert into invoice",
         "title": "Convert {number} into an invoice",
-        "note": "The invoice carries the quote’s lines, amounts and notes.",
-        "failed": "The invoice could not be issued",
-        "cardFailed": "The customer’s card could not be read: type their details.",
-        "blocks": "Blocks that go to the invoice"
+        "cardFailed": "The customer’s card could not be read: type their details."
       }
     },
     "document": {

@@ -27,7 +27,7 @@ Para qué: dibujar la sala con sus zonas y mesas, repartir la carta por estacion
 12. KITCHEN-F03 — se borra una estación de prueba.
 13. KITCHEN-F26 — la pantalla de cocina, en la tableta de la cocina.
 14. CASH_REGISTER-F02 — el cajón de la barra.
-15. ONLINE_ORDER-F01 — con Pedidos online encendida, los QR que faltan de golpe y, después, el de la mesa 7 regenerado.
+15. BASE-F18, ONLINE_ORDER-F01 — Pedidos online, que no viene en la plantilla, se activa en «Añadir apps»; después, los QR que faltan de golpe y el de la mesa 7 regenerado.
 16. ONLINE_ORDER-F02 — la hoja con el QR de cada mesa para recortar, y la de la mesa 7 sola.
 17. ONLINE_ORDER-F03 — en un móvil sin sesión, el QR nuevo de la mesa 7 abre su carta y un plato; el viejo, ya no.
 18. ONLINE_ORDER-F04 — desde ese móvil, unas croquetas con un suplemento y un menú del día van al pedido y se envían; el QR viejo no envía nada.

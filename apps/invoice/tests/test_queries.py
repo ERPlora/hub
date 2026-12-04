@@ -7,9 +7,11 @@ from decimal import Decimal
 
 import pytest
 from live.errors import Conflict, NotFound, PermissionDenied
+from live.operations import get
 
 from apps.invoice.models import Invoice, InvoiceSeries
 from apps.invoice.tests.conftest import HUB_DB, ctx_for, run
+from base import assistant
 
 pytestmark = HUB_DB
 
@@ -189,9 +191,23 @@ def test_a_sale_without_its_invoice_answers_none(issuer, today):
         number="20261014-0099", business_day=today, sequence=99, idempotency_key="k-99"
     )
     answer = run("invoice.invoice.by_source", {"sale": sale.number})
-    assert (answer.found, answer.invoice) == (False, None)
+    assert (answer.found, answer.invoice, answer.sale_number) == (False, None, sale.number)
     with pytest.raises(NotFound):
         run("invoice.invoice.by_source", {"sale": "19990101-0001"})
+
+
+@pytest.mark.parametrize(
+    "operation", ["invoice.invoice.by_source", "invoice.invoice.create_from_sale", "invoice.invoice.rectify_from_void"]
+)
+def test_the_assistant_s_card_names_a_sale_by_its_number_read_through_invoicing(issuer, today, operation):
+    """Invoicing does not require Sales: a sale its writes take by id is named by its own read, which asks Sales."""
+    from apps.sale.models.sales import Sale
+
+    sale = Sale.objects.create(number="20261014-0098", business_day=today, sequence=98, idempotency_key="k-98")
+    refers = get(operation).input.model_json_schema()["properties"]["sale_id"]
+    assert refers["refers"]["read"] == "invoice.invoice.by_source"
+    card = assistant.cards.card(get(operation), {"sale_id": str(sale.id)}, "es", ctx=ctx_for("hub_owner"))
+    assert {field["name"]: field["value"] for field in card["fields"]}["sale_id"] == sale.number
 
 
 # The printable document (INVOICE-F18)

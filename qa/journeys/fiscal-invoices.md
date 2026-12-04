@@ -9,7 +9,6 @@ Para qué: las facturas que pide un cliente o se hacen a mano, sus rectificacion
 ## Punto de partida
 
 - VeriFactu enviando en pruebas (`verifactu-setup.md`) y tiques cobrados de días anteriores.
-- La cuenta info@ conectada en la Bandeja de correo, con el responsable entre quienes la ven (`email-inbox.md`).
 
 ## Recorrido
 
@@ -49,4 +48,4 @@ Para qué: las facturas que pide un cliente o se hacen a mano, sus rectificacion
 34. INVOICE-F31 — los dos, buscados por su cliente y abiertos; entre los borradores ya no sale ninguno.
 35. INVOICE-F30 — la empresa acepta el primero y el particular rechaza el segundo: ya no se pueden cambiar y su página es su A4.
 36. INVOICE-F33 — el presupuesto aceptado, descargado en PDF: es el mismo A4 que enseña su página, en el mismo orden, sin QR y sin «Factura» en ningún sitio.
-37. INVOICE-F35 — convertido en factura en la serie del primer paso, con el NIF y la dirección de la empresa y sin el bloque de la forma de pago: se abre la factura, que dice de qué presupuesto sale, y el presupuesto queda «Facturado» con el número de su factura.
+37. INVOICE-F35 — la hoja de su factura sale con todo lo del presupuesto y el NIF y la dirección de la empresa; en la serie del primer paso y quitando el bloque de la forma de pago, se emite: se abre la factura, que dice de qué presupuesto sale, y el presupuesto queda «Facturado» con el número de su factura.

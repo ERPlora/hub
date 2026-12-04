@@ -72,20 +72,19 @@ ERPlora does not invent flows: it adopts the ones the market has already proven.
   country rules (in Poland, for example, there is no cash cap for someone buying as a private person).
 
 ## Before you start
-<!-- from WORKBOOK.md sha256:e3b3fa5865e4 -->
+<!-- from WORKBOOK.md sha256:696ae1598f85 -->
 
-- **Taxes** and **Customers** are turned on with Sales and cannot be turned off while Sales is on:
-  without the VAT rules no sale is closed, and the sale keeps its customer's record.
+- **Taxes**, **Customers** and **Invoicing** are turned on with Sales and cannot be turned off while Sales is
+  on: without the VAT rules no sale is closed, the sale keeps its customer's record and each charge comes out
+  with its ticket (simplified invoice) or its invoice, numbered in its series in the same charge, and each void
+  or refund with its corrective invoice. Set up the **issuer** in Invoicing first: without it the sale is
+  charged anyway and the document stays pending, in sight, until "Issue now" (SALE-F29). Invoicing does not
+  need Sales: a business that only invoices by hand can turn Sales off and keep invoicing.
 - **Inventory** is optional. With it, the POS sells its catalog and the sale lowers the stock; without it,
   the POS sells at an open price by section and says so in the grid.
 - **Services** is optional (hair salon). With it, the POS sells its services (SALE-F38), at the
   professional's own price if they have one, and a service line can be paid with one of the client's
   vouchers (SALE-F27).
-- **Invoicing** is optional. With it, each charge comes out with its ticket (simplified invoice) or its
-  invoice numbered in its series in the same charge, and each void or refund with its corrective invoice;
-  without it, the sale is a ticket with no fiscal document. Set up the **issuer** in Invoicing first:
-  without it the sale is charged anyway and the document stays pending, in sight, until "Issue now"
-  (SALE-F29).
 - **Cash register** is optional. With "Turn on the cash register" on, nothing is charged in cash without
   an open cash session (SALE-F08); by card and other methods, it is.
 - Articles must have a VAT category: otherwise they show marked "VAT missing" and are not sold.
@@ -397,7 +396,7 @@ which charges what is there.
 Involved: INVENTORY-F21, CUSTOMER-F19, CUSTOMER-F20, TAX-F18
 
 ### SALE-F02 Charge by card or another method with no change
-<!-- from WORKBOOK.md sha256:90113c8b1041 -->
+<!-- from WORKBOOK.md sha256:e9a1ed40393d -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -416,7 +415,7 @@ each method's type, so that Cash register does not add it to the cash.
 If it fails: the POS does not talk to the card terminal: if the card is declined, close the sheet
 without confirming. A method the business does not allow or that is no longer active is refused: "That
 payment method is not available in this business.".
-Involved: none
+Involved: REDSYS-F05
 
 ### SALE-F03 Split the payment across several payment methods
 <!-- from WORKBOOK.md sha256:b7be83b4424f -->
@@ -1198,7 +1197,7 @@ be read, "Unavailable".
 Involved: STAFF-F21, BASE-F06, BASE-F07, BASE-F08, BASE-F119, SALE-F27, SERVICE-F21, SERVICE-F24
 
 ### SALE-F29 See and reprint a sale's document
-<!-- from WORKBOOK.md sha256:9bb7183177f5 -->
+<!-- from WORKBOOK.md sha256:7407348f74fa -->
 Status: done
 Vertical: common
 Actor: employee (of their sales), manager (of all of them)
@@ -1257,10 +1256,10 @@ cannot be read, "Its VeriFactu record could not be read, and its paper never pri
 takes it but no device that is on prints its queue (none set up with it, or the one that has it, off), the ticket
 waits in that queue: the assistant says it waits in that printer's queue and will come out when a device set up to
 print it does, never that it has reprinted it.
-Involved: INVOICE-F01, INVOICE-F02, INVOICE-F04, INVOICE-F06, INVOICE-F18, INVOICE-F21, PRINTING-F08, VERIFACTU-F19, SALE-F21, SALE-F34, BASE-F97
+Involved: INVOICE-F01, INVOICE-F02, INVOICE-F04, INVOICE-F06, INVOICE-F18, INVOICE-F21, PRINTING-F08, VERIFACTU-F19, SALE-F21, SALE-F34, BASE-F97, REDSYS-F07
 
 ### SALE-F30 Void a charged sale
-<!-- from WORKBOOK.md sha256:f0831c2c8ad4 -->
+<!-- from WORKBOOK.md sha256:1007229282e0 -->
 Status: done
 Vertical: common
 Actor: manager; cashier, with a manager's approval
@@ -1291,10 +1290,10 @@ manager's approval.". The approved void does the same as the manager's, only onc
 invoice in the same void, the voucher sessions that go back, the stock and the customer's record; who
 approved it, or that whoever may do it did it by themselves, stays in **Employees › Approvals**. If the role
 becomes "No" with the window open, the void is refused and nothing is voided, even if a manager had already approved it.
-Involved: INVENTORY-F23, CUSTOMER-F21, INVOICE-F07, BASE-F84, BASE-F85
+Involved: INVENTORY-F23, CUSTOMER-F21, INVOICE-F07, BASE-F84, BASE-F85, REDSYS-F10
 
 ### SALE-F31 Refund a sale (all of it, part of it or through another method)
-<!-- from WORKBOOK.md sha256:a78b311b17a5 -->
+<!-- from WORKBOOK.md sha256:f96f2e1ae96c -->
 Status: done
 Vertical: common
 Actor: manager; cashier, with a manager's approval
@@ -1334,7 +1333,7 @@ nothing is refunded and the window says "This needs a manager's approval.". The 
 same, only once, with its corrective invoice and the voucher sessions that go back; who approved it, or that
 whoever may do it did it by themselves, stays in **Employees › Approvals**. If the role becomes "No" with the
 window open, the refund is refused and nothing is refunded, even if a manager had already approved it.
-Involved: INVENTORY-F24, CUSTOMER-F22, INVOICE-F09, INVOICE-F10, BASE-F84, BASE-F85
+Involved: INVENTORY-F24, CUSTOMER-F22, INVOICE-F09, INVOICE-F10, BASE-F84, BASE-F85, REDSYS-F10
 Customers takes what was refunded off the record's spending on hearing "sale refunded" (CUSTOMER-F22)
 and Inventory puts back the units that go back (INVENTORY-F24), once per refund.
 
@@ -1376,7 +1375,7 @@ If it fails: there is no screen; repeating it changes nothing.
 Involved: CUSTOMER-F13
 
 ### SALE-F34 Set up the POS
-<!-- from WORKBOOK.md sha256:85864b490a9e -->
+<!-- from WORKBOOK.md sha256:0e474d5fa4fd -->
 Status: done
 Vertical: common
 Actor: manager, administrator
@@ -1401,7 +1400,7 @@ corrected; both come back if the next try is refused too. A refusal that names n
 try. Without permission, the fields are locked, there is no "Save" and "You do not have permission to
 change these settings. Ask an administrator if you need to." shows. If every payment method that exists is
 turned off, the POS goes back to accepting every active method.
-Involved: none
+Involved: REDSYS-F05
 
 ### SALE-F35 Add and order the open-price sections
 <!-- from WORKBOOK.md sha256:6d1c451fbcf9 -->
@@ -1797,7 +1796,7 @@ the quick notes and what is refundable can be followed live.
 | Document issued (`invoice.invoice.issued`) | Invoicing | Links by its source (`source = {type, sale_id, refund_id, void}`) a document that was left pending: a refund's corrective invoice goes back to that refund, a void's to the sale, the charge's ticket or invoice to the sale; the rest (manual invoice, F3 that replaces, corrective invoice of an invoice) belongs to Invoicing (F29) | `sale.sale.record_invoice` |
 
 ### What it needs from other apps
-<!-- from WORKBOOK.md sha256:272d015e0c61 -->
+<!-- from WORKBOOK.md sha256:91b2acf86490 -->
 
 - **Taxes** (required): the rule and the VAT calculation of each line when charging.
 - **Customers** (required): the sale's customer record and its search by name or, for whoever sees the
@@ -1815,7 +1814,7 @@ the quick notes and what is refundable can be followed live.
   back by calling its operations by name (`service.session.hold`, `.release`, `.settle`, `.return`), with
   the session of whoever sells and in the same transaction; a professional's own price
   (`service.assignment.list`).
-- **Invoicing** (optional): the ticket (F2) or the invoice (F1) of each charge, the corrective invoice of
+- **Invoicing** (requirement): the ticket (F2) or the invoice (F1) of each charge, the corrective invoice of
   each void (R5) and of each refund (R1/R5), issued by its operations by name
   (`invoice.invoice.create_from_sale`, `.rectify_from_void`, `.rectify_from_refund`) with the session of
   whoever charges and in the same transaction.
@@ -1839,14 +1838,14 @@ the quick notes and what is refundable can be followed live.
 | VeriFactu | Whether tickets and invoices can be issued now, and if not, why | F07 | `verifactu.config.get` |
 
 ### Who uses it
-<!-- from WORKBOOK.md sha256:eeff68e7045d -->
+<!-- from WORKBOOK.md sha256:dda6c0f4f0e5 -->
 
 | App | What for | Service |
 |---|---|---|
 | Inventory | Lowers the stock when a sale is charged, puts it back when it is voided and puts back what goes back in a refund | `sale.sale.completed`, `sale.sale.voided`, `sale.sale.refunded` |
 | Customers | Adds the purchase to the record, takes it off when it is voided and takes off what was refunded | `sale.sale.completed`, `sale.sale.voided`, `sale.sale.refunded` |
 | Services | Does not react to notices: Sales calls its session operations when building, charging, voiding and refunding; Services tells it which line paid for a voucher and who did a session spent outside the checkout, through its internal operations | `service.session.*`, `sale.sale.voucher_sold`, `.voucher_unsold`, `sale.voucher_session.record` |
-| Invoicing | Sales asks it for the document in the same charge, void or refund; its reactions to the notices issue it if it could not then (INVOICE-F06); to issue that of a sale or the corrective invoice of its void it asks Sales for the sale with its lines, and for that of a refund, for the refund with what goes back (it requires it); its public page asks it for the sale of a ticket's code (INVOICE-F04); to give the invoice of a sale it asks it for the sale as whoever asks sees it (INVOICE-F20), and for a refund by its id to name it (INVOICE-F09, INVOICE-F10) | `sale.sale.completed`, `sale.sale.voided`, `sale.sale.refunded`, `sale.receipt_code.resolve`, `sale.sale.invoice_source`, `sale.refund.invoice_source`, `sale.sale.get`, `sale.refund.get` |
+| Invoicing | Sales asks it for the document in the same charge, void or refund; its reactions to the notices issue it if it could not then (INVOICE-F06); to issue that of a sale or the corrective invoice of its void it asks Sales for the sale with its lines, and for that of a refund, for the refund with what goes back (Sales requires Invoicing); its public page asks it for the sale of a ticket's code (INVOICE-F04); to give the invoice of a sale it asks it for the sale as whoever asks sees it (INVOICE-F20), and for a refund by its id to name it (INVOICE-F09, INVOICE-F10) | `sale.sale.completed`, `sale.sale.voided`, `sale.sale.refunded`, `sale.receipt_code.resolve`, `sale.sale.invoice_source`, `sale.refund.invoice_source`, `sale.sale.get`, `sale.refund.get` |
 | Cash register | Does not react to notices: it reads the sales, voids and refunds of each shift (it requires it); Sales asks it whether the cash register is open | `Sale`, `Refund`, `sale.order.list` |
 | Appointments | Marks a sale's appointment as charged and undoes it when it is voided; opens an appointment's check (`sale.order.open`) and takes it to the POS through its address | `sale.sale.created_from_appointment`, `sale.sale.voided` |
 | Tables | Opens, retitles, splits and merges its tables' checks and voids the empty one of a table being closed, through Sales' operations with the session of whoever is on the floor; reads each check's state | `sale.order.open`, `.set_label`, `.split`, `.merge`, `.void` |

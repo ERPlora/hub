@@ -5,10 +5,12 @@ codes, minimum and charge, never its name, and the send finds the zone by the po
 """
 
 from django.db.models.functions import Lower
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from live.errors import Conflict
 
 from apps.online_order.models import DeliveryPostalCode, DeliveryZone, Settings
+from base.business import business_zone
 
 PICKUP_OFF = _("This business is not taking pickup orders right now.")
 DELIVERY_OFF = _("This business is not taking delivery orders right now.")
@@ -55,6 +57,11 @@ def _zones_offered() -> list[dict]:
         }
         for zone in zones
     ]
+
+
+def ahead_time(order) -> str | None:
+    """When ``order`` is picked up or delivered, HH:MM on the business's clock; none for a table's."""
+    return f"{timezone.localtime(order.pickup_at, business_zone()):%H:%M}" if order.pickup_at else None
 
 
 def delivered_to(order) -> dict:

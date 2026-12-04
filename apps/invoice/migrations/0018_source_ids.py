@@ -1,21 +1,21 @@
-"""A document's sale and refund become plain ids. In the database only the foreign keys to Sales' tables go: the
-columns, their rows, their index and the one-document-per-sale, per-void and per-refund unique indexes stay as they
-are. Back, the foreign keys come again over the same rows."""
+"""A document keeps its sale and its refund as plain ids, with no foreign key to Sales' tables: Invoicing does not
+require Sales. The database of a business whose documents were made while it did still holds those two keys: they go,
+read by name from the catalog, and the columns, their rows, their indexes and the one-document-per-sale, per-void and
+per-refund unique indexes stay as they are. Going back leaves the database as it is: the models hold no such key."""
 
-import django.db.models.deletion
-from django.db import migrations, models
+from django.db import migrations
+
+SALES_TABLES = ("sale_sale", "sale_refund")
 
 
-def to_sales(model: str, name: str, *, db_constraint: bool) -> models.ForeignKey:
-    return models.ForeignKey(
-        blank=True,
-        null=True,
-        db_constraint=db_constraint,
-        on_delete=django.db.models.deletion.PROTECT,
-        related_name="+",
-        to=model,
-        verbose_name=name,
-    )
+def drop_the_keys_to_sales(apps, schema_editor):
+    connection = schema_editor.connection
+    with connection.cursor() as cursor:
+        constraints = connection.introspection.get_constraints(cursor, "invoice_invoice")
+    for name, constraint in sorted(constraints.items()):
+        target = constraint.get("foreign_key")
+        if target and target[0] in SALES_TABLES:
+            schema_editor.execute(f"ALTER TABLE invoice_invoice DROP CONSTRAINT {schema_editor.quote_name(name)}")
 
 
 class Migration(migrations.Migration):
@@ -24,51 +24,5 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        migrations.SeparateDatabaseAndState(
-            database_operations=[
-                migrations.AlterField("invoice", "source_sale", to_sales("sale.sale", "sale", db_constraint=False)),
-                migrations.AlterField("invoice", "source_refund", to_sales("sale.refund", "refund", db_constraint=False)),
-            ],
-            state_operations=[
-                migrations.RemoveConstraint("invoice", "invoice_one_per_sale"),
-                migrations.RemoveConstraint("invoice", "invoice_one_per_void"),
-                migrations.RemoveConstraint("invoice", "invoice_one_per_refund"),
-                migrations.RemoveField("invoice", "source_sale"),
-                migrations.RemoveField("invoice", "source_refund"),
-                migrations.AddField(
-                    "invoice",
-                    "source_sale_id",
-                    models.UUIDField(blank=True, db_index=True, null=True, verbose_name="sale"),
-                ),
-                migrations.AddField(
-                    "invoice",
-                    "source_refund_id",
-                    models.UUIDField(blank=True, db_index=True, null=True, verbose_name="refund"),
-                ),
-                migrations.AddConstraint(
-                    "invoice",
-                    models.UniqueConstraint(
-                        condition=models.Q(("source_type", "sale")),
-                        fields=("source_sale_id",),
-                        name="invoice_one_per_sale",
-                    ),
-                ),
-                migrations.AddConstraint(
-                    "invoice",
-                    models.UniqueConstraint(
-                        condition=models.Q(("source_type", "void")),
-                        fields=("source_sale_id",),
-                        name="invoice_one_per_void",
-                    ),
-                ),
-                migrations.AddConstraint(
-                    "invoice",
-                    models.UniqueConstraint(
-                        condition=models.Q(("source_refund_id__isnull", False)),
-                        fields=("source_refund_id",),
-                        name="invoice_one_per_refund",
-                    ),
-                ),
-            ],
-        ),
+        migrations.RunPython(drop_the_keys_to_sales, migrations.RunPython.noop),
     ]

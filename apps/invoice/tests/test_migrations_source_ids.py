@@ -2,9 +2,10 @@
 (F2) voided (R5), a full invoice typed by hand (F1) and a ticket replaced by a full invoice (F3) and partly refunded
 (R1).
 
-Forward, a document keeps its sale and its refund as plain ids: only the foreign keys to Sales' tables go. Back, they
-come again over the same rows. Either way every row of the documents, their lines and VeriFactu's records and chain
-stays as it was, the indexes too, and a second document of the same sale, void or refund is still refused.
+Invoicing does not require Sales, so no migration of it makes a foreign key to Sales' tables. A business whose
+documents were made while it did still holds them: forward, only those keys go; back, nothing changes. Either way every
+row of the documents, their lines and VeriFactu's records and chain stays as it was, the indexes too, and a second
+document of the same sale, void or refund is still refused.
 
 The migrator runs it through its own alias in a process of its own, as ``migrate_hubs`` does: in the test's process,
 the test case that commits the documents refuses an alias it was not given."""
@@ -60,6 +61,13 @@ TO_SALES = {
     "source_sale_id": "FOREIGN KEY (source_sale_id) REFERENCES sale_sale(id) DEFERRABLE INITIALLY DEFERRED",
     "source_refund_id": "FOREIGN KEY (source_refund_id) REFERENCES sale_refund(id) DEFERRABLE INITIALLY DEFERRED",
 }
+KEPT_LINKS = """
+SELECT c.conname, c.confrelid::regclass::text
+FROM pg_constraint c
+WHERE c.conrelid = 'invoice_invoice'::regclass AND c.contype = 'f'
+  AND c.confrelid::regclass::text NOT IN ('sale_sale', 'sale_refund')
+ORDER BY 1
+"""
 ONE_PER_SOURCE = {"sale": "invoice_one_per_sale", "void": "invoice_one_per_void", "refund": "invoice_one_per_refund"}
 
 
@@ -101,13 +109,24 @@ def links() -> dict[str, str]:
     return dict(fetched(LINKS))
 
 
+def kept_links() -> list[tuple]:
+    """The document's foreign keys that are not to Sales' tables: its customer, its series and its other documents."""
+    return fetched(KEPT_LINKS)
+
+
 def another_of_the_same(source_type: str) -> None:
-    """A copy of the first document of ``source_type``, with a number and a place in its series of its own."""
-    copy = Invoice.objects.filter(source_type=source_type).earliest("issued_at")
-    copy.pk, copy._state.adding = uuid.uuid7(), True
-    copy.sequence += 1000
-    copy.number = f"X-{copy.sequence}"
-    copy.save(force_insert=True)
+    """A copy of the first document of ``source_type``, with a number and a place in its series of its own; in SQL, as
+    the table may be at an earlier step than the model."""
+    own = {"id": f"'{uuid.uuid7()}'", "sequence": "sequence + 1000", "number": "'X-' || (sequence + 1000)"}
+    with connections[hubs.HUB_A_ALIAS].cursor() as cursor:
+        described = connections[hubs.HUB_A_ALIAS].introspection.get_table_description(cursor, "invoice_invoice")
+        columns = [column.name for column in described]
+        cursor.execute(
+            f"INSERT INTO invoice_invoice ({', '.join(columns)}) "
+            f"SELECT {', '.join(own.get(column, column) for column in columns)} "
+            "FROM invoice_invoice WHERE source_type = %s ORDER BY issued_at LIMIT 1",
+            [source_type],
+        )
 
 
 def assert_one_document_per_source() -> None:
@@ -117,18 +136,37 @@ def assert_one_document_per_source() -> None:
         assert refusal.value.__cause__.diag.constraint_name == constraint
 
 
-def test_0018_only_drops_the_foreign_keys_to_sales_and_its_reverse_only_adds_them_back(at, product, at_the_leaf):
+def linked_to_sales() -> None:
+    """The two foreign keys a business made while Invoicing required Sales holds, as Django named them then."""
+    with connections[hubs.HUB_A_ALIAS].cursor() as cursor:
+        for column, definition in TO_SALES.items():
+            cursor.execute(f"ALTER TABLE invoice_invoice ADD CONSTRAINT invoice_invoice_{column}_fk {definition}")
+
+
+def test_0018_only_drops_the_foreign_keys_to_sales_a_business_holds_and_its_reverse_changes_nothing(
+    at, product, at_the_leaf
+):
     issue_every_kind(at, product)
     assert sorted(Invoice.objects.values_list("invoice_type", flat=True)) == ["F1", "F2", "F2", "F3", "R1", "R5"]
-    issued, indexed = rows(), indexes()
+    # Compared at 0018 itself: a later migration may add columns, indexes and links of its own.
+    migrated(AFTER)
+    issued, indexed, kept = rows(), indexes(), kept_links()
     assert links() == {}
+    assert {table for _name, table in kept} == {"customer_customer", "invoice_invoice", "invoice_invoiceseries"}
 
     migrated(BEFORE)
-    assert links() == TO_SALES
+    assert links() == {}
     assert (rows(), indexes()) == (issued, indexed)
+    linked_to_sales()
+    assert links() == TO_SALES
     assert_one_document_per_source()
 
     migrated(AFTER)
     assert links() == {}
+    assert kept_links() == kept
     assert (rows(), indexes()) == (issued, indexed)
     assert_one_document_per_source()
+
+    migrated(BEFORE)
+    assert links() == {}
+    assert (rows(), indexes()) == (issued, indexed)

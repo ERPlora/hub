@@ -14,8 +14,9 @@ from pydantic import BeforeValidator, ConfigDict, PrivateAttr, model_validator
 
 from apps.invoice.line_kinds import LineKind
 from apps.invoice.models import NAME_MAX_LENGTH, SERIES_CODE_MAX_LENGTH, Invoice
-from apps.invoice.schemas.blocks import BLOCKS, CONTACT, KIND, MAX_BLOCKS, BlockOut, Blocks, Kind, complete_item, with_an_item
+from apps.invoice.schemas.blocks import CONTACT, KIND, BlockOut, Kind, complete_item, with_an_item
 from apps.invoice.schemas.document_issuer import DocumentIssuerOut
+from apps.invoice.schemas.document_templates import ShownTemplate, StartingBlocks, StartingTemplate
 from apps.invoice.schemas.payment_details import InvoicePaymentIn, PaymentDetailsOut
 from apps.invoice.schemas.fields import (
     A_SERIES,
@@ -219,14 +220,17 @@ class InvoiceCreateIn(ManualTermsIn):
     """A manual invoice: VAT on top of each price, closed once per rate."""
 
     customer_contact: _text(NAME_MAX_LENGTH) = Field("", description=CONTACT, json_schema_extra=IN_OWN_WORDS)
-    notes: _text(2000) = Field("", description="Free notes printed on the invoice.")
+    template_id: StartingTemplate = None
+    notes: _text(2000) | None = Field(
+        None, description="Free notes printed on the invoice; leave it out for its template's footer note."
+    )
     lines: with_an_item(ManualLineIn) = Field(
         min_length=1,
         max_length=100,
         title=gettext_noop("Lines"),
         description="The rows, 1 to 100, at least one an item.",
     )
-    blocks: Blocks = Field([], max_length=MAX_BLOCKS, description=BLOCKS)
+    blocks: StartingBlocks = None
 
 
 class FromSaleIn(SaleRefIn, RecipientFieldsIn):
@@ -374,6 +378,7 @@ class InvoiceOut(InvoiceRowOut, DocumentIssuerOut, WithholdingOut, PaymentDetail
     substituted_by: InvoiceLinkOut | None
     rectifications: list[InvoiceLinkOut]
     quote: DocumentLinkOut | None = Field(description="The quote it was made from; none for any other invoice.")
+    template: ShownTemplate
     remaining: int = Field(
         description="What is left of it after its rectifications, cents.", json_schema_extra={"money": True}
     )
@@ -402,6 +407,7 @@ class IssueOut(Schema):
 class BySourceOut(Schema):
     found: bool
     invoice: InvoiceOut | None
+    sale_number: str = Field(description="The sale's number of the day, as its ticket prints it.")
 
 
 class DocumentOut(Schema):

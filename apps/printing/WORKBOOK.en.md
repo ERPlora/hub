@@ -475,7 +475,7 @@ show values and offers "Retry". Without permission, "No access".
 Involved: PRINTING-F07, PRINTING-F13, PRINTING-F22, PRINTING-F24, BASE-F134
 
 ### PRINTING-F07 Print the receipt when charging
-<!-- from WORKBOOK.md sha256:87f49f80ecc4 -->
+<!-- from WORKBOOK.md sha256:7ecf626780cc -->
 Status: done
 Actor: employee
 Screen: Sell (from Sales)
@@ -497,7 +497,7 @@ Out: a job in the queue, or nothing if the business does not print when charging
 If it fails: a sale **never fails** because of printing: if Printing is not switched on, refuses the receipt or
 fails, Sales charges anyway and the receipt comes out through the device's dialog. A job that does not come out stays in
 the queue (PRINTING-F14).
-Involved: SALE-F08, PRINTING-F13, PRINTING-F18, PRINTING-F22
+Involved: SALE-F08, PRINTING-F13, PRINTING-F18, PRINTING-F22, REDSYS-F07
 
 ### PRINTING-F08 Reprint a receipt or an invoice
 <!-- from WORKBOOK.md sha256:116529cbfa26 -->
