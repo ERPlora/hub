@@ -922,7 +922,9 @@
       "whatsapp_inbox__template__deleted": "a WhatsApp template is deleted",
       "whatsapp_inbox__template_sample__uploaded": "a file is uploaded for a WhatsApp template's header",
       "chat__settings__updated": "the chat settings change",
-      "chat__conversation__started": "a customer starts a chat"
+      "chat__conversation__started": "a customer starts a chat",
+      "redsys__settings__updated": "the Redsys settings change",
+      "redsys__payment__started": "a customer goes to pay their check by card"
     },
     "actions": {
       "combo__option__get": "Read a choice of a set menu",
@@ -1582,7 +1584,12 @@
       "chat__public__page": "Read the chat page",
       "chat__public__messages": "Read the messages of a chat conversation",
       "chat__public__send": "Send a message from the chat page",
-      "chat__public__attachment": "Bring a file of a chat conversation"
+      "chat__public__attachment": "Bring a file of a chat conversation",
+      "redsys__settings__get": "Read the Redsys settings",
+      "redsys__settings__update": "Change the Redsys settings",
+      "redsys__payment__offer": "Read whether a table's check can be paid by card",
+      "redsys__payment__start": "Start paying a table's check by card",
+      "redsys__payment__status": "Read how a card payment from a table is going"
     },
     "facts": {
       "created": "created",
@@ -3065,7 +3072,19 @@
       "messages": "Messages",
       "page_url": "Page address",
       "website_button": "Button on the website",
-      "website_url": "Website address"
+      "website_url": "Website address",
+      "merchant_code": "Merchant code",
+      "terminal": "Terminal",
+      "key_saved": "Secret key saved",
+      "live_allowed": "Live environment allowed",
+      "test_payments_charge": "A test payment charges",
+      "table_payments": "Pay the check from the table",
+      "key_storage_available": "Keys can be saved",
+      "payable": "Can be paid",
+      "return_path": "Page to come back to",
+      "Ds_SignatureVersion": "Signature version",
+      "Ds_MerchantParameters": "Signed data",
+      "Ds_Signature": "Signature"
     },
     "choices": {
       "action": {
@@ -3187,7 +3206,9 @@
       },
       "environment": {
         "production": "Production",
-        "testing": "Testing (AEAT test)"
+        "testing": "Testing (AEAT test)",
+        "test": "Test",
+        "live": "Live"
       },
       "field_type": {
         "boolean": "Yes/No",

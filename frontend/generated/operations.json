@@ -3498,5 +3498,17 @@
   "chat.page.closed_count": {
     "method": "get",
     "path": "/api/chat/page/closed_count"
+  },
+  "redsys.settings.get": {
+    "method": "get",
+    "path": "/api/redsys/settings"
+  },
+  "redsys.settings.update": {
+    "method": "post",
+    "path": "/api/redsys/settings"
+  },
+  "redsys.settings.set_key": {
+    "method": "post",
+    "path": "/api/redsys/settings/key"
   }
 }

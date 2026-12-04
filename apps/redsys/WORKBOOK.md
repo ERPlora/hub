@@ -164,7 +164,7 @@ pago** con el importe y su estado:
 | REDSYS-F11 | Resolver una devolución que Redsys no ha hecho | no hecho | restaurante |
 
 ### REDSYS-F01 Poner los datos del TPV virtual del banco
-Estado: no hecho — faltan los ajustes con la clave cifrada y su pantalla
+Estado: no hecho — falta su pantalla
 Vertical: restaurante
 Actor: propietario, administrador; el asistente, con la sesión de quien habla, todo menos la clave secreta
 Pantalla: Ajustes
@@ -186,7 +186,7 @@ guarde la clave, contesta que se escribe en **Ajustes**.
 Implicados: REDSYS-F02, REDSYS-F05, REDSYS-F10
 
 ### REDSYS-F02 Encender el pago de la cuenta desde la mesa
-Estado: no hecho — faltan el ajuste y su efecto en la página de la mesa
+Estado: no hecho — faltan su pantalla y su efecto en la página de la mesa
 Vertical: restaurante
 Actor: propietario, administrador; el asistente, con la sesión de quien habla
 Pantalla: Ajustes
@@ -198,11 +198,12 @@ Pasos:
 Entra: los ajustes y, si está encendida, Pedidos online.
 Sale: el ajuste guardado, con quién y cuándo; aviso `redsys.settings.updated`.
 Si falla: no se guarda nada y el aviso dice el motivo. Sin el código de comercio, el terminal o la clave, «Pon primero
-los datos de tu TPV virtual.». Con Pedidos online apagada se guarda, pero ninguna mesa puede pagar hasta encenderla.
+los datos de tu TPV virtual.»; con el pago encendido, tampoco se pueden dejar vacíos. Con Pedidos online apagada se
+guarda, pero ninguna mesa puede pagar hasta encenderla.
 Implicados: REDSYS-F01, REDSYS-F03, ONLINE_ORDER-F03
 
 ### REDSYS-F03 El cliente paga la cuenta de su mesa con la tarjeta
-Estado: no hecho — faltan la cuenta en la página de la mesa, el intento de pago y el paso a la página de Redsys
+Estado: no hecho — faltan la cuenta en la página de la mesa y el paso a la página de Redsys
 Vertical: restaurante
 Actor: cliente (sin sesión)
 Pantalla: Página de la mesa
@@ -399,7 +400,7 @@ el móvil del cliente y Redsys, que entra por la puerta pública del Hub.
 
 | Qué da | Quién puede | Flujos | Servicio |
 |---|---|---|---|
-| Los ajustes: el código de comercio, el terminal, si hay clave guardada, el entorno, si se puede elegir el real, si se paga desde la mesa y si el servidor puede guardar claves; nunca la clave | cambiar los ajustes | F01, F02 | `redsys.settings.get` |
+| Los ajustes: el código de comercio, el terminal, si hay clave guardada, el entorno, si se puede elegir el real, si aquí un pago de prueba cobra, si se paga desde la mesa, si los datos están completos para cobrar y si el servidor puede guardar claves; nunca la clave | cambiar los ajustes | F01, F02 | `redsys.settings.get` |
 | Los pagos online, del más reciente al más antiguo, con búsqueda por cuenta o pedido y filtro de estado, en páginas (hasta 100) | ver los pagos online | F06, F07, F08, F10, F11 | `redsys.payment.list` |
 | Un pago por su id, con sus líneas, su venta y sus devoluciones | ver los pagos online | F08, F09 | `redsys.payment.get` |
 | El documento de la venta de un pago, para imprimirlo en este dispositivo | ver los pagos online | F07 | `redsys.payment.receipt` |
@@ -436,7 +437,7 @@ Del sistema (sin ruta pública):
 
 | Aviso | Cuándo | Qué lleva |
 |---|---|---|
-| `redsys.settings.updated` | Se guardan los ajustes o la clave | Los campos que cambiaron (`fields`); nunca la clave |
+| `redsys.settings.updated` | Se guardan los ajustes o la clave | Los campos que cambiaron (`fields`; `key`, si se guardó una clave); nunca la clave |
 | `redsys.payment.started` | Un cliente va a pagar | El pago (`id`), la cuenta (`order_id`) y el importe (`amount`) |
 | `redsys.payment.paid` | El pago cobra la cuenta | El pago (`id`), la venta (`sale_id`), la cuenta (`order_id`) y el importe (`amount`) |
 | `redsys.payment.declined` | El pago no se hace | El pago (`id`) y la cuenta (`order_id`) |
@@ -529,13 +530,18 @@ manda el aviso, que no vale nada sin la firma del negocio.
   la que no lo tiene. El resto lo decide el cobro.
 - **Entornos.** El real, solo con `ERPLORA_ENVIRONMENT = prod` y sin `DEBUG`; en `pre`, en desarrollo y en los tests,
   solo el de pruebas, y allí el pago de prueba sí cobra, porque todo es de pruebas. En producción, un pago con el entorno
-  de pruebas no cobra (`Pago de prueba`): las tarjetas de prueba de Redsys son públicas. Nada se simula: los tests firman
-  y comprueban con el comercio de pruebas que publica Redsys (`999008881`, terminal `001`), y el recorrido completo va,
-  desde `pre`, contra los entornos de pruebas de Redsys y de la AEAT. Nunca contra el real.
+  de pruebas no cobra (`Pago de prueba`): las tarjetas de prueba de Redsys son públicas. `redsys.settings.get` dice si
+  aquí un pago de prueba cobra, y el aviso de Ajustes y «Pago de prueba» salen según eso, no según el entorno elegido. El
+  comercio, el terminal, la clave y el entorno se cambian cuando se quiera, también con pagos a medias: cada pago guarda
+  aquellos con los que se empezó, salvo la clave. Nada se simula: los tests firman y comprueban con el comercio de
+  pruebas que publica Redsys (`999008881`, terminal `001`), y el recorrido completo va, desde `pre`, contra los entornos
+  de pruebas de Redsys y de la AEAT. Nunca contra el real.
 - **La clave.** Cifrada con Fernet y `REDSYS_CREDENTIALS_KEY` (en `config/settings/businesses.py`; en AWS, en Secrets
   Manager con el mismo trato que `FLOW_SECRETS_KEY`, para `hub` y `worker`), con la pieza común de `base` que también usa
   Automatizaciones: ninguna app nueva copia el cifrado. Entra como `SecretStr`; ningún esquema de salida, evento, registro
-  ni admin la lleva. Sin la clave del servidor, el Hub arranca y guardar se rechaza a la vista.
+  ni admin la lleva, y un error de validación no repite lo que se mandó. No la guarda el asistente ni una API key. Sin la
+  clave del servidor, el Hub arranca y guardar se rechaza a la vista. Una clave que la del servidor ya no abre cuenta como
+  no guardada: se escribe otra vez.
 - **`requires = ["sale"]`**, `verticals = []`, categoría Ventas. Pedidos online llama a `redsys.payment.offer`,
   `redsys.payment.start` y `redsys.payment.status` por su nombre solo si la app está encendida, como hace con Suplementos
   y Menús: sin ella, la página de la mesa no cambia.

@@ -1,4 +1,4 @@
-"""Redsys declares its module metadata, its permissions and what each role gets; it has no operation yet."""
+"""Redsys declares its module metadata, its permissions and what each role gets."""
 
 import inspect
 
@@ -48,8 +48,11 @@ def test_its_permissions_and_what_each_role_gets():
     }
 
 
-def test_it_has_no_operation_yet():
-    assert [name for name in registry if name.startswith("redsys.")] == []
+def test_its_operations_are_its_reads_and_its_writes():
+    assert sorted(name for name in registry if name.startswith("redsys.")) == [
+        "redsys.payment.offer", "redsys.payment.start", "redsys.payment.status",
+        "redsys.settings.get", "redsys.settings.set_key", "redsys.settings.update",
+    ]  # fmt: skip
 
 
 def test_every_model_of_its_own_says_why_it_stays_out_of_an_export():
