@@ -2277,7 +2277,8 @@ Pasos:
   2. Ve el árbol de carpetas a la izquierda (en una pantalla estrecha, el selector «Carpetas»), la ruta de la
      carpeta abierta, lo que hay en ella en «Cuadrícula» (lo primero que sale) o en «Lista», y «Espacio»: lo que
      ocupan los archivos del negocio y los de sus apps, contra el límite del plan («1,2 GB de 5 GB») o, si no tiene,
-     «1,2 GB en uso · Sin límite».
+     «1,2 GB en uso · Sin límite». Las copias que guardan las apps de lo que envían (el PDF de cada correo de una
+     factura o de un presupuesto) no cuentan.
   3. Entra en una carpeta pulsándola en el árbol, en la cuadrícula o en el selector, y vuelve por la ruta. La carpeta
      abierta queda en el enlace, así que se puede compartir con el equipo.
   4. Busca por el nombre en «Buscar archivos…», solo dentro de la carpeta abierta; sin resultados, «Ningún archivo
@@ -3251,7 +3252,9 @@ Pasos:
      acción (o se canceló, falló o no tenía permiso), sale, fuera de la burbuja, «El asistente ha dicho que hizo un
      cambio, pero no se ejecutó ninguna acción. No se ha modificado nada.». Describir cómo está un dato no lo saca:
      «el nombre, que ya está registrado como…» o «un ticket cuyo cliente se ha borrado» hablan del dato, no de un
-     cambio hecho en el turno.
+     cambio hecho en el turno. Tampoco lo saca contar cómo encontró lo que solo ha consultado en el turno («el cliente
+     ya está registrado», tras leer los clientes), ni contar cómo está algo en una respuesta que dice que no ha cambiado
+     nada cuando no se intentó ningún cambio; lo que el asistente dice que hizo él («he creado…») lo saca igual.
   3. Si escribe un identificador que ninguna consulta del turno devolvió y que la persona no escribió: «Esta
      respuesta muestra un identificador que el asistente no ha leído de verdad. No te fíes de él.». Con una dirección
      web, lo mismo: el asistente solo da las que ha consultado en el turno (una búsqueda en la web, un tipo de cambio o
@@ -5065,6 +5068,10 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   enseña; antes de guardar uno nuevo pasa por la misma comprobación del espacio que Archivos,
   `base.queries.files.refuse_past_the_plans_space(ctx, store, size)` (el plan del hub de `ctx`, en su idioma): el límite, el
   409 `base.file_no_space` y su frase viven solo en `base.files.space.refuse_past_the_space`, nunca copiados en una app.
+  Lo que una app guarda como registro y nadie sube (la copia del PDF de cada correo de una factura, `invoice/sent/`) no
+  cuenta en el espacio ni pasa por esa comprobación: la app declara esas carpetas suyas en `uncounted_media` de su
+  `LiveAppConfig` y `base.files.space` las salta (baja carpeta a carpeta solo donde hay una), así que tampoco entran en
+  `s3_bytes` del uso nocturno. Test: `base/tests/test_files_space_uncounted.py`.
   Pantalla: `pages/FilesPage.vue`, `components/{FileTree,FilePreview}.vue` y `lib/{files,pdf}.ts` (pdf.js en el
   hilo principal). Tests: `base/tests/test_files.py`, `test_files_api.py`, el Vitest de cada pieza y el e2e
   `tests/e2e/base-files.spec.ts` (tres tamaños, el empleado y el hub B que nunca ve los de A),

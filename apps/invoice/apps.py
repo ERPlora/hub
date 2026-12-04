@@ -73,6 +73,8 @@ class InvoiceConfig(LiveAppConfig):
     public_pages = {"invoice": "invoice.public"}
     # The templates' own logos: the documents that show them reach the customer, as the business's logo does.
     public_media = ["invoice/logos/"]
+    # The copy of each emailed PDF: a record of what left, which nobody uploads, so it takes none of the plan's space.
+    uncounted_media = ["invoice/sent/"]
     # Closed lists no model field holds: the kinds of a free block of a quote or an invoice, and the revenue's periods.
     choices = {"block_kind": BLOCK_KINDS, "period": PERIOD_NAMES}
     # Keys are the customer roles as the SaaS sends them (``hub_`` prefix included). Receiving the

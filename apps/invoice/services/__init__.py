@@ -34,4 +34,5 @@ from . import (
     numbering as numbering,
     issuing as issuing,
     recipient as recipient,
+    email_copies as email_copies,
 )

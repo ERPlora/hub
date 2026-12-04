@@ -441,7 +441,7 @@ abrió, con lo del presupuesto y los datos de la ficha del cliente, sale sin pre
 | INVOICE-F40 | Pedir al asistente partidas y bloques para la hoja abierta | hecho |
 | INVOICE-F41 | Pasar a la hoja un presupuesto en PDF, Word o Excel con el asistente | hecho |
 | INVOICE-F42 | Cambiar hablando lo que ya está en la hoja | no hecho — el asistente solo cambia lo que sigue propuesto (hub#3106) |
-| INVOICE-F43 | Descargar el PDF que recibió el cliente en cada envío | no hecho — los correos no guardan el PDF que llevaban (hub#3115) |
+| INVOICE-F43 | Descargar el PDF que recibió el cliente en cada envío | no hecho — cada correo que sale guarda ya su PDF, pero aún no se puede descargar (hub#3115) |
 | INVOICE-F44 | Ver en el Inicio los ingresos del mes | hecho |
 | INVOICE-F45 | Ver el informe de ingresos | hecho |
 | INVOICE-F46 | Preguntar al asistente cuánto ha facturado el negocio | no hecho — contesta los cuatro periodos del informe; un mes o un año concretos, no (hub#3129) |
@@ -1073,10 +1073,11 @@ Pasos:
 4. La cuenta pregunta después cómo va: «emitida» mientras el registro va a la AEAT, y «aceptada»,
    «aceptada con errores» o «rechazada» cuando contesta (con su código y su mensaje).
 5. El PDF es el mismo A4 de INVOICE-F18 en el idioma del pagador, con el QR de VeriFactu («QR
-   tributario:», «VERI*FACTU») solo cuando la AEAT ya lo aceptó, como en la cuenta antigua. El precio que Stripe
-   escribe dentro del texto de una línea sale como los demás importes del documento («1 × ERPlora Hub - Starter (a
-   29,99 €/mes)» en español), aunque la línea guarda, y su registro de VeriFactu declara, el texto tal como llegó
-   («(a €29.99/mes)»).
+   tributario:», «VERI*FACTU») solo cuando la AEAT ya lo aceptó, como en la cuenta antigua. El precio y la fecha que
+   Stripe escribe dentro del texto de una línea salen como los escribe el idioma del documento («1 × ERPlora Hub -
+   Starter (a 29,99 €/mes)», «Tiempo restante en ERPlora Hub - Starter después del 4 de diciembre de 2026» en
+   español), aunque la línea guarda, y su registro de VeriFactu declara, el texto tal como llegó («(a €29.99/mes)»,
+   «después del 04 Dec 2026»).
 6. En el negocio de ERPlora, `ERP` y `ERPR` son solo de la cuenta: nadie numera en ellas a mano, las crea ni las
    cambia (INVOICE-F12, INVOICE-F13), y no salen al hacer una factura (INVOICE-F03), en **Series** ni al preguntar
    por la numeración (INVOICE-F14). Las ventas y las facturas hechas a mano van en las series del negocio («TICKET»,
@@ -1658,8 +1659,8 @@ Si falla: si no sabe qué fila o qué bloque es, pregunta antes de proponer.
 Implicados: INVOICE-F40, INVOICE-F41
 
 ### INVOICE-F43 Descargar el PDF que recibió el cliente en cada envío
-Estado: no hecho — los correos no guardan el PDF que llevaban: falta guardarlo al enviarlo, descargarlo y su botón en la
-lista de correos (hub#3115)
+Estado: no hecho — cada correo que sale guarda ya el PDF que llevaba: falta descargarlo y su botón en la lista de correos
+(hub#3115)
 Actor: empleado (los de sus facturas y los de todos los presupuestos), responsable, administrador y propietario (todos),
 gestoría (los de las facturas), asistente
 Pantalla: Ficha de factura, Hoja del presupuesto, asistente, API
@@ -1830,7 +1831,7 @@ Todas menos el Excel, los PDF y los A4 de la pantalla se pueden seguir en vivo.
 | Sube el logo propio de un modelo, o lo quita y le devuelve el del negocio | llevar las series | F39 | `invoice.template.logo_set`, `invoice.template.logo_remove` |
 | Manda la página A4 de una factura a la cola de Impresión (sin una impresora que la reciba, falla y dice por qué) | ver | F18 | `invoice.invoice.print` |
 | Envía una factura por correo con su PDF (una sola vez por clave de petición) | emitir | F26 | `invoice.email.send` |
-| Toma un correo, de una factura o de un presupuesto, para enviarlo, guarda cómo acabó y, solo cuando alguno se queda parado, retoma los que nadie tomó y da por no confirmados los que se quedaron a medias | solo el sistema | F26, F34 | `invoice.email.claim`, `invoice.email.record`, `invoice.email.resume` |
+| Toma un correo, de una factura o de un presupuesto, para enviarlo, guarda cómo acabó y la copia del PDF que llevaba y, solo cuando alguno se queda parado, retoma los que nadie tomó y da por no confirmados los que se quedaron a medias | solo el sistema | F26, F34, F43 | `invoice.email.claim`, `invoice.email.record`, `invoice.email.resume` |
 | Guarda el emisor como el sistema; hoy no la llama nadie | solo el sistema | — | `invoice.issuer.sync` |
 | Emite una factura de ERPlora con su registro de VeriFactu | solo el sistema | F23 | `invoice.invoice.issue_platform` |
 
@@ -2027,6 +2028,14 @@ permisos, hacer presupuestos y emitir (`invoice.add_quote` e `invoice.add_invoic
   graba ninguno, pero lo sigue siempre el que dice cómo acabó. Un documento de una venta va como «Copia», igual que al descargarlo. El remitente, el «Responder a» y
   los fallos del servidor de correo son de `base/business_mail.py`: hoy el SMTP de OVH, o SES si el despliegue lo vuelve a
   elegir (`config/settings/mail.py`). `Message-ID` sale del id del envío. El registro no está en el archivo fiscal.
+- **La copia del PDF de cada correo** (INVOICE-F43): en cuanto el servidor de correo, o la cuenta de la Bandeja desde la
+  que sale, toma el correo, `services/email_copies.py` guarda los mismos bytes que llevaba (`business_mail.Letter`) en
+  `invoice/sent/<id del correo>.pdf`, bajo el prefijo del negocio en el almacén (`base.storage`), fuera de transacción y
+  sin pasar por el límite de espacio; `invoice.email.record` guarda su nombre en `InvoiceEmail.copy_name` (migración
+  `0022`). Si el almacén falla, el correo queda enviado igual, sin copia y con `copy_error` `invoice.email_copy_not_kept`,
+  y el registro del servidor lo dice sin la dirección del cliente. Un correo que no sale no tiene copia. `apps.py` declara
+  la carpeta en `uncounted_media`: no cuenta en el espacio del plan ni en el uso nocturno (`base.files.space`), y Archivos
+  no la enseña.
 - **El modelo de un documento** (INVOICE-F39): `Quote` e `Invoice` heredan su `template` de `Templated`
   (`models_template.py`, migración `0020`), y solo lo ponen `invoice.quote.create`, `invoice.quote.update` e
   `invoice.invoice.create`, con `new_document` (`queries/document_templates.py`), que decide los bloques y la nota con que
