@@ -5,7 +5,7 @@ import datetime as dt
 import pytest
 from django.conf import settings as django_settings
 from live.errors import NotFound, PermissionDenied
-from live.operations import get
+from live.operations import INTERNAL, get
 
 from apps.chat.models import Conversation, Settings
 from apps.chat.queries import hash_key
@@ -40,6 +40,11 @@ def chat_conversation(key: str = KEY, contact: str = "carmen@correo.example"):
 def test_declarations(name, permission, input, output):
     op = get(name)
     assert (op.kind, op.permission, op.input, op.output) == ("query", permission, input, output)
+
+
+def test_no_read_of_the_chat_is_an_assistant_tool():
+    for name in ("chat.settings.get", "chat.page.closed_count", "chat.public.page", "chat.public.messages"):
+        assert get(name).ai is INTERNAL, name
 
 
 # chat.settings.get

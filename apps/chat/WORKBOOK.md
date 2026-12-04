@@ -376,9 +376,10 @@ Implicados: CHAT-F01, CHAT-F05, EMAIL_INBOX-F04
 
 ## Servicios: lo que entra y lo que sale
 
-Los ajustes se piden por la pantalla, el asistente y la API, con las mismas reglas y los mismos permisos; antes de
-cambiarlos, el asistente pide confirmar con su tarjeta (BASE-F97), que nombra la cuenta por su dirección. La página del
-chat llama a sus propias operaciones por la puerta pública del Hub, sin sesión, y solo a esas.
+Los ajustes se piden por la pantalla y por la API, con las mismas reglas y los mismos permisos. El asistente no tiene
+herramientas del Chat: cuando alguien le habla del «chat de Raúl» habla de una conversación de la bandeja de WhatsApp o
+de la de correo, que sí las tienen. La página del chat llama a sus propias operaciones por la puerta pública del Hub, sin
+sesión, y solo a esas.
 
 ### Lo que ofrece: consultas (leen, no cambian nada)
 

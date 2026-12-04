@@ -91,51 +91,16 @@ def public_message(message) -> dict:
     }
 
 
-@operation(
-    "chat.settings.get",
-    kind="query",
-    permission=MANAGE,
-    input=NoIn,
-    output=SettingsOut,
-    ai={
-        "description": "Reads the chat's settings: the Email inbox account it uses (none: closed to customers), the "
-        "chat page's address for its link and QR code, and whether the website shows the chat's button.",
-        "asks": {
-            "en": (
-                "what's the link of our chat page?",
-                "which email account does the customers' chat use?",
-            ),
-            "es": (
-                "pásame el enlace de la página del chat",
-                "¿qué cuenta de correo usa el chat de los clientes?",
-            ),
-        },
-    },
-)
+# Not an assistant tool, like every operation of the Chat: «el chat de Raúl» is a conversation of an inbox, and a tool
+# of an app named Chat would draw every such phrase to it.
+@operation("chat.settings.get", kind="query", permission=MANAGE, input=NoIn, output=SettingsOut, ai=INTERNAL)
 def settings_get(ctx: OperationContext, data: NoIn) -> dict:
     return settings_out(ctx, settings_row())
 
 
+# Not an assistant tool: the bell's count.
 @operation(
-    "chat.page.closed_count",
-    kind="query",
-    permission=MANAGE,
-    input=NoIn,
-    output=ClosedCountOut,
-    ai={
-        "description": "Says whether customers can write on the chat page right now: 0 when they can, 1 while the "
-        "chat has no Email inbox account.",
-        "asks": {
-            "en": (
-                "can customers write to us on the chat right now?",
-                "is the customers' chat working?",
-            ),
-            "es": (
-                "¿los clientes pueden escribirnos por el chat ahora?",
-                "¿funciona el chat de los clientes?",
-            ),
-        },
-    },
+    "chat.page.closed_count", kind="query", permission=MANAGE, input=NoIn, output=ClosedCountOut, ai=INTERNAL
 )
 def closed_count(ctx: OperationContext, data: NoIn) -> dict:
     row = settings_row()

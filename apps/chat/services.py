@@ -64,6 +64,7 @@ BUSY = _("%(business)s is receiving many messages right now. Try again in a few 
 THIS_BUSINESS = _("This business")
 
 
+# Not an assistant tool (see chat.settings.get).
 @operation(
     "chat.settings.update",
     kind="command",
@@ -71,22 +72,7 @@ THIS_BUSINESS = _("This business")
     permission=MANAGE,
     input=SettingsIn,
     output=SettingsOut,
-    ai={
-        "description": "Changes the chat's settings, only in what is sent: the connected Email inbox account the chat "
-        "uses (by its address; it opens the chat to customers and goes first in the inbox) and whether the published "
-        "website shows the chat's button.",
-        "risk": "normal",
-        "asks": {
-            "en": (
-                "use info@ as the email of the customers' chat",
-                "hide the chat button on our website",
-            ),
-            "es": (
-                "que el chat de los clientes use la cuenta citas@",
-                "quita el botón del chat de la página web",
-            ),
-        },
-    },
+    ai=INTERNAL,
 )
 def settings_update(ctx: OperationContext, data: SettingsIn) -> dict:
     row = settings_row(lock=True) or Settings.objects.create()

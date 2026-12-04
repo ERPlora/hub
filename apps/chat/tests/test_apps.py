@@ -3,6 +3,7 @@
 from django.apps import apps
 from django.conf import settings
 from live.meta import Category, LiveAppConfig, module_configs, permissions_for_role
+from live.operations import registry
 
 from apps.chat import events
 from base import public_door
@@ -35,8 +36,10 @@ def test_chat_comes_after_the_email_inbox_in_the_installed_apps():
     assert settings.INSTALLED_APPS.index("apps.chat") > settings.INSTALLED_APPS.index("apps.email_inbox")
 
 
-def test_every_assistant_tool_of_chat_says_its_asks():
-    assert "chat" in settings.LIVE_ASSISTANT_ASKS_REQUIRED
+def test_chat_gives_the_assistant_no_tool():
+    # «El chat de Raúl» is a conversation of an inbox: a tool of the Chat app would make every such phrase about it.
+    assert "chat" not in settings.LIVE_ASSISTANT_ASKS_REQUIRED
+    assert [op.name for op in registry.values() if op.app_label == "chat" and op.ai] == []
 
 
 def test_the_chat_page_is_a_public_page_of_its_own():

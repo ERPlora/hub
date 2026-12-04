@@ -920,7 +920,9 @@
       "whatsapp_inbox__template__created": "a WhatsApp template is created",
       "whatsapp_inbox__template__updated": "a WhatsApp template changes",
       "whatsapp_inbox__template__deleted": "a WhatsApp template is deleted",
-      "whatsapp_inbox__template_sample__uploaded": "a file is uploaded for a WhatsApp template's header"
+      "whatsapp_inbox__template_sample__uploaded": "a file is uploaded for a WhatsApp template's header",
+      "chat__settings__updated": "the chat settings change",
+      "chat__conversation__started": "a customer starts a chat"
     },
     "actions": {
       "combo__option__get": "Read a choice of a set menu",
@@ -1573,7 +1575,14 @@
       "tip__pool__settle": "Approve a day's tip split",
       "tip__pool__reopen": "Reopen a day's tip split",
       "tip__payout__due": "Read the tips pending to pay",
-      "tip__payout__add": "Pay someone their tips"
+      "tip__payout__add": "Pay someone their tips",
+      "chat__settings__get": "Read the chat's settings",
+      "chat__settings__update": "Change the chat's settings",
+      "chat__page__closed_count": "Count whether the chat is closed",
+      "chat__public__page": "Read the chat page",
+      "chat__public__messages": "Read the messages of a chat conversation",
+      "chat__public__send": "Send a message from the chat page",
+      "chat__public__attachment": "Bring a file of a chat conversation"
     },
     "facts": {
       "created": "created",
@@ -3047,7 +3056,16 @@
       "smtp_port": "Outgoing server's port",
       "smtp_security": "Outgoing server's security",
       "smtp_username": "Outgoing server's user",
-      "senders": "Addresses to send from"
+      "senders": "Addresses to send from",
+      "account": "Account",
+      "attachment_id": "File",
+      "author": "Written by",
+      "client_key": "Message key",
+      "has_more": "There are earlier ones",
+      "messages": "Messages",
+      "page_url": "Page address",
+      "website_button": "Button on the website",
+      "website_url": "Website address"
     },
     "choices": {
       "action": {

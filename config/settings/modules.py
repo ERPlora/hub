@@ -80,7 +80,6 @@ LIVE_ASSISTANT_ASKS_REQUIRED = (
     "base",
     "cart_checkout",
     "cash_register",
-    "chat",
     "combo",
     "customer",
     "demo",

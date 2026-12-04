@@ -394,11 +394,12 @@ If it fails: —
 Involved: CHAT-F01, CHAT-F05, EMAIL_INBOX-F04
 
 ## Services: what comes in and what goes out
-<!-- from WORKBOOK.md sha256:df2fd9378824 -->
+<!-- from WORKBOOK.md sha256:06cc8ac96025 -->
 
-The settings are asked for through the screen, the assistant and the API, with the same rules and the same permissions;
-before changing them, the assistant asks for confirmation with its card (BASE-F97), which names the account by its
-address. The chat page calls its own operations through the Hub's public door, without a session, and only those.
+The settings are asked for through the screen and the API, with the same rules and the same permissions. The assistant
+has no tools of the Chat: when someone tells it about "Raúl's chat" they mean a conversation of the WhatsApp inbox or of
+the email inbox, which do have them. The chat page calls its own operations through the Hub's public door, without a
+session, and only those.
 
 ### What it offers: queries (they read, they change nothing)
 <!-- from WORKBOOK.md sha256:22a5b4607fcb -->
