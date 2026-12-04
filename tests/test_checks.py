@@ -577,6 +577,19 @@ def test_a_module_of_a_package_runs_the_tests_named_after_it_and_after_its_packa
     ]
 
 
+def test_the_tests_of_a_project_of_its_own_run_with_uv_in_that_project(tmp_path, monkeypatch):
+    """A folder with a pyproject.toml of its own, such as reports_runner/, brings its own dependencies: its tests run
+    in its own environment, never on the Hub's."""
+    project = ["runner/pyproject.toml", "runner/code/handler.py", "runner/tests/test_handler.py"]
+
+    ran = ran_on(tmp_path, monkeypatch, [*project, "shop/orders.py", "shop/tests/test_orders.py"])
+
+    own_project = ["uv", "run", "--directory", "runner", "--locked", "pytest", "-q", "--tb=short"]
+    assert [*own_project, "tests/test_handler.py"] in ran
+    hub_tests = [command[5:] for command in ran if command[1:3] == ["-m", "pytest"]][1:]
+    assert hub_tests == [["shop/tests/test_orders.py"]]
+
+
 #: The tests that read every WORKBOOK of the repository, whichever one changes.
 EVERY_WORKBOOK_TESTS = [
     Path("base/tests/test_workbooks_scheduled_tasks.py"),

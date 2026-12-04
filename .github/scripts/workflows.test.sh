@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Tests of the workflows' shape (deploy.yml, test.yml, ci.yml, rollback.yml): one push run of a branch
-# at a time, its tests and image build side by side, a working branch's pytest narrowed to the apps it
-# changes while main, pre and the merge queue run the whole suite, and a rollback waits only for a deploy.
+# Tests of the workflows' shape (deploy.yml, test.yml, ci.yml, rollback.yml, reports-runner.yml): one push run of
+# a branch at a time, its tests and image build side by side, a working branch's pytest narrowed to the apps it
+# changes while main, pre and the merge queue run the whole suite, a rollback waits only for a deploy, and the reports
+# runner's image is tested before it is pushed.
 #   bash .github/scripts/workflows.test.sh
 # Needs python3 with PyYAML (preinstalled on GitHub's ubuntu runners and on macOS).
 set -euo pipefail
@@ -15,8 +16,9 @@ import sys
 import yaml
 
 folder = pathlib.Path(sys.argv[1])
-deploy, test, ci, rollback = (
-    yaml.safe_load((folder / f"{name}.yml").read_text()) for name in ("deploy", "test", "ci", "rollback")
+deploy, test, ci, rollback, runner = (
+    yaml.safe_load((folder / f"{name}.yml").read_text())
+    for name in ("deploy", "test", "ci", "rollback", "reports-runner")
 )
 failures = 0
 
@@ -120,19 +122,21 @@ check("only build and deploy get an OIDC token",
       sorted(name for name, job in jobs.items() if (job.get("permissions") or {}).get("id-token") == "write")
       == ["build", "deploy"])
 
-# --- test.yml: four independent jobs behind the required check "test / test" -------------------
+# --- test.yml: five independent jobs behind the required check "test / test" -------------------
 tjobs = test.get("jobs", {})
-TEST_JOBS = ("python", "frontend", "scripts", "smoke")
-check("test.yml has the jobs select, python, frontend, scripts, smoke and test", {"select", *TEST_JOBS, "test"} <= set(tjobs))
-check("frontend, scripts and smoke wait for nothing", all(not needs(tjobs.get(name, {})) for name in TEST_JOBS[1:]))
+TEST_JOBS = ("python", "frontend", "scripts", "smoke", "reports_runner")
+check("test.yml has the jobs select, python, frontend, scripts, smoke, reports_runner and test",
+      {"select", *TEST_JOBS, "test"} <= set(tjobs))
+check("frontend, scripts, smoke and reports_runner wait for nothing",
+      all(not needs(tjobs.get(name, {})) for name in TEST_JOBS[1:]))
 check("python waits only for select, which chooses its tests", needs(tjobs.get("python", {})) == ["select"])
-check("test (the required check) needs python, frontend, scripts and smoke",
+check("test (the required check) needs python, frontend, scripts, smoke and reports_runner",
       set(needs(tjobs.get("test", {}))) == set(TEST_JOBS))
 check("test reports a red or skipped job, not a cancelled run", str(tjobs.get("test", {}).get("if", "")) == "${{ !cancelled() }}")
 # A red shard of python's matrix (or a red job) only turns "test / test" red if test reads every job's result and
 # nothing turns a failure into a pass on the way: no continue-on-error, on a job or on a step (hub#1185).
 test_results = "\n".join(str((step.get("env") or {}).get("RESULTS", "")) for step in steps(tjobs.get("test", {})))
-check("test reads the result of python (every shard), frontend, scripts and smoke",
+check("test reads the result of python (every shard), frontend, scripts, smoke and reports_runner",
       all(f"{name}=${{{{ needs.{name}.result }}}}" in test_results for name in TEST_JOBS))
 check("no job or step of test.yml continues on error, so no red shard is hidden",
       not any("continue-on-error" in job or any("continue-on-error" in step for step in steps(job))
@@ -290,10 +294,18 @@ writers = [found for found in clones if found[1].get("permissions") != {"content
 check("and that token only reads (the job's permissions: contents: read)" + listed(writers), not writers)
 setup_uv = [step for job in tjobs.values() for step in steps(job) if "astral-sh/setup-uv" in str(step.get("uses", ""))]
 check("setup-uv is used", bool(setup_uv))
-check("setup-uv caches by uv.lock",
+check("setup-uv caches by the uv.lock of the project it sets up: the Hub's, or the reports runner's",
       bool(setup_uv) and all(str((step.get("with") or {}).get("enable-cache")).lower() == "true"
-                             and (step.get("with") or {}).get("cache-dependency-glob") == "uv.lock"
+                             and (step.get("with") or {}).get("cache-dependency-glob")
+                             in ("uv.lock", "reports_runner/uv.lock")
                              for step in setup_uv))
+# The reports runner (reports_runner/) is a uv project of its own, with the libraries of its Lambda image: its tests run
+# in that project on every push, behind "test / test", never on the Hub's environment.
+runner_tests = tjobs.get("reports_runner", {})
+runner_test_steps = [step for step in steps(runner_tests) if "pytest" in str(step.get("run", ""))]
+check("reports_runner runs the runner's tests with uv in its own project",
+      [(step.get("working-directory"), step.get("run")) for step in runner_test_steps]
+      == [("reports_runner", "uv run --locked pytest -q")])
 
 # --- test.yml: the browser smoke stops the merge ----------------------------------------------------
 # A change that breaks a critical walk in the browser turns "test / test" red: the job smoke runs smoke-e2e.sh (the
@@ -346,6 +358,38 @@ smoke_dir = str((smoke_step.get("env") or {}).get("NIGHTLY_DIR", ""))
 check("a red smoke keeps the run's log and Playwright's traces (NIGHTLY_DIR/runs/)",
       bool(smoke_dir) and any(str(step.get("if", "")) == "failure()"
                               and (step.get("with") or {}).get("path") == f"{smoke_dir}/runs/" for step in uploads))
+
+# --- reports-runner.yml: the reports runner's image, tested before it is pushed and then deployed -----
+# A push to main or pre that changes the runner builds its image and pushes it, tagged with the commit, to the
+# environment's ECR repository (ERPlora/aws: erplora/reports-runner, erplora/reports-runner-pre); the deploy role comes
+# from deploy-env.sh, as for the Hub's image, so pre's role never pushes to prod's repository. Then
+# reports-runner-deploy.sh records the tag and points the function at the image, also when the image was already there
+# (a re-run after a failed update): ECR's tags are immutable, so a tag is never pushed twice.
+runner_on = runner.get("on") or runner.get(True) or {}
+check("reports-runner.yml runs on a push to main or pre that changes the runner or the workflow",
+      (runner_on.get("push") or {}) == {"branches": ["main", "pre"],
+                                        "paths": ["reports_runner/**", ".github/workflows/reports-runner.yml"]})
+check("reports-runner.yml only reads, but for the build job's OIDC token",
+      runner.get("permissions") == {"contents": "read"}
+      and all((job.get("permissions") or {}).get("id-token") in (None, "write") for job in runner.get("jobs", {}).values())
+      and [name for name, job in runner.get("jobs", {}).items()
+           if (job.get("permissions") or {}).get("id-token") == "write"] == ["build"])
+runner_build = runner.get("jobs", {}).get("build", {})
+check("the runner's environment and deploy role come from deploy-env.sh",
+      before(runner_build, "deploy-env.sh", "aws-actions/configure-aws-credentials"))
+repository_step = next((step for step in steps(runner_build) if step.get("id") == "repository"), {})
+check("the runner's ECR repository is its environment's: erplora/reports-runner or erplora/reports-runner-pre",
+      all(name in str(repository_step.get("run", "")) for name in ("erplora/reports-runner", "erplora/reports-runner-pre"))
+      and before(runner_build, "deploy-env.sh", "erplora/reports-runner"))
+check("the runner's image is built for linux/arm64 from its folder",
+      any((step.get("with") or {}).get("platforms") == "linux/arm64"
+          and (step.get("with") or {}).get("context") == "reports_runner" for step in steps(runner_build)))
+check("the runner's image is tested (image.test.py) before it is pushed",
+      before(runner_build, "reports_runner/image.test.py", "docker push"))
+deploy_step = next((step for step in steps(runner_build) if "reports-runner-deploy.sh" in str(step.get("run", ""))), {})
+check("after the push, reports-runner-deploy.sh records the tag and points the function at the image",
+      before(runner_build, "docker push", "reports-runner-deploy.sh"))
+check("the deploy runs also when the image was already in ECR", "if" not in deploy_step)
 
 # --- ci.yml: every working branch and the merge queue; a newer push supersedes the run of the older one ---
 check("ci.yml runs test.yml", (ci.get("jobs", {}).get("test") or {}).get("uses") == "./.github/workflows/test.yml")

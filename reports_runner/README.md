@@ -118,10 +118,15 @@ bloque empieza con una copia: sin ella, cada bloque que dibuja la volvería a co
 ## Publicación
 
 `.github/workflows/reports-runner.yml`: un push a `main` o a `pre` que cambia esta carpeta construye la imagen para
-`linux/arm64`, la prueba con `image.test.py` y la sube, con el commit como etiqueta, al repositorio de ECR del entorno,
-el que dicen las variables del repo `REPORTS_RUNNER_ECR_REPOSITORY` (prod, `main`) y
-`REPORTS_RUNNER_ECR_REPOSITORY_PRE` (`pre`). Entra con el rol de despliegue del Hub de ese entorno por OIDC, como la
-imagen del Hub. Se relanza a mano desde la rama del entorno:
+`linux/arm64`, la prueba con `image.test.py` y la sube, con el commit como etiqueta, al repositorio de ECR del entorno
+(`erplora/reports-runner` en prod, `erplora/reports-runner-pre` en `pre`). Después
+`.github/scripts/reports-runner-deploy.sh` escribe la etiqueta en el parámetro `/erplora/<entorno>/reports-runner/image_tag`
+y, si la función `erplora-<entorno>-reports-runner` ya existe, la apunta a la imagen y espera a que acabe la
+actualización. Lambda comprueba la imagen al crear la función, así que antes de la primera imagen no existe: la crea
+el siguiente despliegue de la infraestructura (`ERPlora/aws`) con la etiqueta apuntada. Las etiquetas de ECR no se
+pueden reescribir: si la imagen del commit ya está, no se vuelve a subir, pero el despliegue sí se hace. Entra con el
+rol de despliegue del Hub de ese entorno por OIDC, como la imagen del Hub. Se relanza a mano desde la rama del
+entorno:
 
 ```bash
 gh workflow run reports-runner.yml --repo ERPlora/hub --ref main -f environment=prod
