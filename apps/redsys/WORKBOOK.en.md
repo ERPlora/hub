@@ -286,8 +286,8 @@ Involved: REDSYS-F03, REDSYS-F06, REDSYS-F07, REDSYS-F09, SALE-F02, SALE-F22, SA
 INVOICE-F06, TABLE-F18, CASH_REGISTER-F13, CASH_REGISTER-F17
 
 ### REDSYS-F06 Return on its own a payment that can no longer be charged
-<!-- from WORKBOOK.md sha256:bc9ddd8d4639 -->
-Status: not done — asking Redsys for the refund, which is left pending, and its screen, Online payments, are missing
+<!-- from WORKBOOK.md sha256:57ce2987e5ed -->
+Status: not done — its screen, Online payments, is missing
 Vertical: restaurant
 Actor: system
 Screen: Online payments
@@ -371,8 +371,8 @@ returned, as with the confirmation. An unconfirmed payment nobody claims can be 
 Involved: REDSYS-F05, REDSYS-F06, REDSYS-F08
 
 ### REDSYS-F10 Return to the card a refunded or voided sale
-<!-- from WORKBOOK.md sha256:ca39a61804c1 -->
-Status: not done — the refund through Redsys of a sale refunded or voided in Sales is missing
+<!-- from WORKBOOK.md sha256:759e0060c03a -->
+Status: not done — its screen, Online payments, is missing
 Vertical: restaurant
 Actor: system
 Screen: Online payments
@@ -390,8 +390,8 @@ the notification centre asks a person. The same notice from Sales again does not
 Involved: REDSYS-F05, REDSYS-F11, SALE-F30, SALE-F31, CASH_REGISTER-F14, CASH_REGISTER-F15
 
 ### REDSYS-F11 Settle a refund Redsys has not made
-<!-- from WORKBOOK.md sha256:1a960110e3a8 -->
-Status: not done — the notice of the pending refunds, "Retry" and "Mark as returned" are missing
+<!-- from WORKBOOK.md sha256:945c8a55814e -->
+Status: not done — the notice of the pending refunds and its screen, Online payments, are missing
 Vertical: restaurant
 Actor: manager, administrator, owner; the assistant, with the session of whoever speaks
 Screen: Online payments

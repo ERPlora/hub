@@ -276,7 +276,7 @@ Implicados: REDSYS-F03, REDSYS-F06, REDSYS-F07, REDSYS-F09, SALE-F02, SALE-F22, 
 INVOICE-F06, TABLE-F18, CASH_REGISTER-F13, CASH_REGISTER-F17
 
 ### REDSYS-F06 Devolver solo un pago que ya no se puede cobrar
-Estado: no hecho — faltan pedir a Redsys la devolución, que queda pendiente, y su pantalla, Pagos online
+Estado: no hecho — falta su pantalla, Pagos online
 Vertical: restaurante
 Actor: sistema
 Pantalla: Pagos online
@@ -355,7 +355,7 @@ confirmación. Un pago sin confirmar que nadie reclama se puede dejar: no cuenta
 Implicados: REDSYS-F05, REDSYS-F06, REDSYS-F08
 
 ### REDSYS-F10 Devolver a la tarjeta una venta devuelta o anulada
-Estado: no hecho — falta la devolución por Redsys de una venta devuelta o anulada en Ventas
+Estado: no hecho — falta su pantalla, Pagos online
 Vertical: restaurante
 Actor: sistema
 Pantalla: Pagos online
@@ -373,7 +373,7 @@ y el centro de avisos lo pide a una persona. El mismo aviso de Ventas otra vez n
 Implicados: REDSYS-F05, REDSYS-F11, SALE-F30, SALE-F31, CASH_REGISTER-F14, CASH_REGISTER-F15
 
 ### REDSYS-F11 Resolver una devolución que Redsys no ha hecho
-Estado: no hecho — faltan el aviso de las devoluciones pendientes, «Reintentar» y «Dar por devuelta»
+Estado: no hecho — faltan el aviso de las devoluciones pendientes y su pantalla, Pagos online
 Vertical: restaurante
 Actor: responsable, administrador, propietario; el asistente, con la sesión de quien habla
 Pantalla: Pagos online
@@ -519,7 +519,10 @@ manda el aviso, que no vale nada sin la firma del negocio.
   siendo un medio activo, porque devolver por él lo exige.
 - **Redsys, nunca dentro de una transacción.** La devolución se apunta con su evento, se toma tras el COMMIT y se envía
   sin transacción ni bloqueo, como los envíos de la Bandeja de WhatsApp. Una respuesta `0900` la da por hecha. Sin
-  respuesta no se repite sola: la primera pudo llegar, y una parcial repetida devolvería dos veces.
+  respuesta no se repite sola: la primera pudo llegar, y una parcial repetida devolvería dos veces. Una petición que no
+  salió o no volvió en dos minutos (un worker que se paró) cuenta como sin respuesta: queda por resolver. Tomarla pasa
+  de `pending` a `sending` en una sola sentencia, así que la misma devolución, también dos veces a la vez, sale una vez.
+  «Reintentar» y «Dar por devuelta» van sobre el pago, con todas sus devoluciones por resolver.
 - **Lo que se devuelve por Redsys** de un `sale.sale.refunded` son sus cobros con `payment_id` del «Pago online» de la
   venta y `method_id` también de «Pago online»; lo que vuelve por otro medio, no. De un `sale.sale.voided`, el pago entero.
 - **Imprimir el tique y leer su documento** llaman a Ventas con «ver las ventas de todos» añadido: la venta no es de
