@@ -27,6 +27,9 @@ __all__ = ["B", "HOST", "HUB_DB", "HUB_DB_COMMITTED", "hub_staff", "in_business_
 
 #: The fixed «now» of the tests: Thursday 15 October 2026, 10:00 UTC (12:00 in Madrid).
 NOW = dt.datetime(2026, 10, 15, 10, 0, tzinfo=dt.UTC)
+#: The mailbox the tests that talk to the fake mail servers read and send from, and its password.
+MAILBOX = "citas@salon.example"
+MAILBOX_PASSWORD = "app-password"
 #: A Fernet key for the tests (32 bytes, URL-safe base64): never one of a real environment.
 TEST_CREDENTIALS_KEY = "kz0vB4yQ1tD7sJ8cR3mW6nX9pL2aF5hE0uG4iK7oZ1Y="
 
@@ -116,6 +119,12 @@ def make_user(db):
 def as_person(user, role: str = "hub_employee", scope: Scope = A, language: str = "en") -> OperationContext:
     """The context of the signed-in ``user`` (a ``make_user`` one) with ``role``'s permissions."""
     return ctx_for(role, scope, actor=user, language=language)
+
+
+@pytest.fixture
+def mailbox(fake_mail):
+    """The fake servers' mailbox of ``MAILBOX`` (``fake_mail`` is the module's own fixture, ``tests/fake_mail.py``)."""
+    return fake_mail.add_user(MAILBOX, MAILBOX_PASSWORD)
 
 
 @pytest.fixture(autouse=True)

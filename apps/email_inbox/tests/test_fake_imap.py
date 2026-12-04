@@ -49,11 +49,6 @@ def connect(server, user: str = ADDRESS, password: str = PASSWORD) -> IMAPClient
     return client
 
 
-@pytest.fixture
-def mailbox(fake_mail):
-    return fake_mail.add_user(ADDRESS, PASSWORD)
-
-
 # IMAP: connecting
 
 

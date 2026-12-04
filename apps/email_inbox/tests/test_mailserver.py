@@ -21,11 +21,6 @@ PASSWORD = "app-password"
 OCT_15 = dt.datetime(2026, 10, 15, 10, 0, tzinfo=dt.UTC)
 
 
-@pytest.fixture
-def mailbox(fake_mail):
-    return fake_mail.add_user(ADDRESS, PASSWORD)
-
-
 def endpoints(fake_mail, security: str = "ssl") -> tuple[Endpoint, Endpoint]:
     fields = fake_mail.account_fields(ADDRESS, security=security)
     return (

@@ -31,11 +31,6 @@ FOOTER = "Sigue la conversación en el chat: https://salon.example/chat/abc"
 
 
 @pytest.fixture
-def mailbox(fake_mail):
-    return fake_mail.add_user(ADDRESS, PASSWORD)
-
-
-@pytest.fixture
 def citas(fake_mail, mailbox):
     return make_account(
         ADDRESS, is_chat=True, password_token=credentials.seal(PASSWORD), **fake_mail.account_fields(ADDRESS)

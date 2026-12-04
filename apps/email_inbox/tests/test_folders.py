@@ -29,11 +29,6 @@ def raw(number: int) -> bytes:
 
 
 @pytest.fixture
-def mailbox(fake_mail):
-    return fake_mail.add_user(ADDRESS, PASSWORD)
-
-
-@pytest.fixture
 def client(fake_mail, mailbox):
     fields = fake_mail.account_fields(ADDRESS)
     endpoint = Endpoint(fields["imap_host"], fields["imap_port"], "ssl", ADDRESS)

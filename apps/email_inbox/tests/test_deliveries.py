@@ -32,11 +32,6 @@ def luis(make_user):
 
 
 @pytest.fixture
-def mailbox(fake_mail):
-    return fake_mail.add_user(ADDRESS, PASSWORD)
-
-
-@pytest.fixture
 def citas(fake_mail, mailbox, luis):
     return make_account(
         ADDRESS, people=(luis.person,), password_token=credentials.seal(PASSWORD), **fake_mail.account_fields(ADDRESS)

@@ -6,7 +6,6 @@ import email
 import socket
 from email import policy
 
-import pytest
 from imapclient import SEEN
 
 from apps.email_inbox import transmit
@@ -18,11 +17,6 @@ __all__ = ["fake_mail", "fake_mail_certificate"]
 
 ADDRESS = "citas@salon.example"
 PASSWORD = "app-password"
-
-
-@pytest.fixture
-def mailbox(fake_mail):
-    return fake_mail.add_user(ADDRESS, PASSWORD)
 
 
 def endpoints(fake_mail) -> tuple[Endpoint, Endpoint]:

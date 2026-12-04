@@ -40,11 +40,6 @@ def days_ago(days: float) -> dt.datetime:
 
 
 @pytest.fixture
-def mailbox(fake_mail):
-    return fake_mail.add_user(ADDRESS, PASSWORD)
-
-
-@pytest.fixture
 def account(fake_mail, mailbox):
     return make_account(
         ADDRESS,

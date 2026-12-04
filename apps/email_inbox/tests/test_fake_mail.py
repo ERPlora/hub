@@ -16,10 +16,10 @@ import pytest
 from imapclient import IMAPClient
 
 from apps.email_inbox.tests.fake_mail import fake_mail, fake_mail_certificate
-from apps.email_inbox.tests.test_fake_imap import ADDRESS, PASSWORD, connect, email_bytes, mailbox
+from apps.email_inbox.tests.test_fake_imap import ADDRESS, PASSWORD, connect, email_bytes
 
-#: The fixtures this module takes from the fake servers and from their IMAP tests.
-__all__ = ["fake_mail", "fake_mail_certificate", "mailbox"]
+#: The fixtures this module takes from the fake servers (``mailbox`` is the app's conftest's).
+__all__ = ["fake_mail", "fake_mail_certificate"]
 
 
 def test_the_default_context_refuses_the_certificate_without_the_session_trust(fake_mail, mailbox, monkeypatch):
