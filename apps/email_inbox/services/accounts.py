@@ -257,6 +257,7 @@ def _checked_people(ctx: OperationContext, account: Account, wanted: set) -> Non
         "description": "Choose who of the team sees an email account: everyone listed sees it and its conversations, "
         "whoever is left out stops seeing it at once. Whoever connected it always sees it.",
         "risk": "normal",
+        "does": ("remove",),
         "asks": {
             "en": (
                 "let Luis see the bookings@ email account",
