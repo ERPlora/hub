@@ -591,6 +591,64 @@
         "done": "Modelo {name} quitado",
         "failed": "No se pudo quitar el modelo"
       }
+    },
+    "revenue": {
+      "title": "Informe de ingresos",
+      "panelTitle": "Ingresos de {month}",
+      "panelNote": "Sin {tax} · del {from} al {to}",
+      "panelLabel": "{title}: {amount} sin {tax}. Abrir el informe de ingresos",
+      "withoutTax": "Sin {tax}",
+      "withTax": "{amount} con {tax}",
+      "taxKinds": {
+        "vat": "IVA",
+        "igic": "IGIC",
+        "ipsi": "IPSI"
+      },
+      "trend": {
+        "month": "{change} frente a {previous}",
+        "quarter": "{change} frente al trimestre anterior",
+        "year": "{change} frente a {previous}"
+      },
+      "flat": {
+        "month": "Igual que {previous}",
+        "quarter": "Igual que el trimestre anterior",
+        "year": "Igual que {previous}"
+      },
+      "empty": "Aún no has emitido nada este mes",
+      "newInvoice": "Crear factura",
+      "invoices": "Facturas",
+      "tickets": "Tiques",
+      "pending": "Pendiente de cobro",
+      "pendingCount": "{amount} · {n} factura | {amount} · {n} facturas",
+      "dailyDescription": "Ingresos acumulados sin {tax} de {month}, día a día, frente a {previous}.",
+      "dailyDescriptionAlone": "Ingresos acumulados sin {tax} de {month}, día a día.",
+      "report": {
+        "periodLabel": "Periodo del informe",
+        "periods": {
+          "this_month": "Este mes",
+          "last_month": "Mes pasado",
+          "this_quarter": "Trimestre",
+          "this_year": "Año"
+        },
+        "revenue": "Ingresos",
+        "taxCharged": "{tax} repercutido",
+        "totalWithTax": "Total con {tax} {amount}",
+        "pendingNote": "{n} factura, con {tax} | {n} facturas, con {tax}",
+        "documents": "Documentos emitidos",
+        "average": "Ticket medio {amount}",
+        "byMonth": "Ingresos por mes",
+        "byMonthAside": "Últimos 12 meses · sin {tax}",
+        "byMonthDescription": "Ingresos sin {tax} de los últimos 12 meses, con el mes en curso resaltado.",
+        "byRate": "Por tipo de {tax}",
+        "byRateAside": "Base imponible",
+        "byRateDescription": "Base imponible del periodo por tipo de {tax}.",
+        "customers": "Mejores clientes",
+        "customersDescription": "Los cinco clientes con más ingresos sin {tax} del periodo.",
+        "noCustomers": "Ningún documento con cliente en este periodo",
+        "export": "Descargar en Excel",
+        "exportPending": "Preparando el Excel…",
+        "exportFailed": "No se pudo descargar el Excel: {reason}"
+      }
     }
   }
 }
