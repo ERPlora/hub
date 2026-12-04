@@ -7,7 +7,9 @@ from django.utils import translation
 
 from apps.redsys import signing_key
 from apps.redsys.models import Environment, OrderCounter, Payment, Refund, Settings
+from apps.redsys.queries.payments import PAYMENT_NOT_FOUND
 from apps.redsys.schemas.settings import WRITE_THE_KEY, KeyIn
+from apps.redsys.services.payments import CHECK_CHANGED, CHECK_PAID, PAY_WITH_STAFF
 from apps.redsys.services.settings import DETAILS_MISSING, LIVE_ONLY_ON_PRODUCTION
 from base.models.single_row import SingleRow
 from base.tests.po import (
@@ -22,6 +24,8 @@ from base.tests.po import (
 LOCALE = Path(apps.get_app_config("redsys").path) / "locale" / "es" / "LC_MESSAGES"
 #: What a refused save says.
 REFUSALS = (signing_key.STORAGE_UNAVAILABLE, WRITE_THE_KEY, LIVE_ONLY_ON_PRODUCTION, DETAILS_MISSING)
+#: What the table's page tells a customer who cannot pay now, and a payment it asks about that is not there.
+NOT_PAID_NOW = (PAY_WITH_STAFF, CHECK_PAID, CHECK_CHANGED, PAYMENT_NOT_FOUND)
 CHOICES = (Environment, Payment.Status, Refund.Reason, Refund.Status)
 
 
@@ -37,6 +41,7 @@ def visible_texts() -> set[str]:
         *(text for text in model_texts((Settings, Payment, Refund, OrderCounter)) if text not in base_s),
         *(label for choices in CHOICES for label in choices.labels),
         *REFUSALS,
+        *NOT_PAID_NOW,
     ]
     with translation.override("en"):
         return {catalogue_key(text) for text in lazies} | {KeyIn.model_fields["key"].title}
@@ -80,4 +85,14 @@ def test_what_a_refused_save_says_in_spanish():
             "Escribe la clave secreta.",
             "El entorno real solo se puede elegir en el Hub de producción.",
             "Pon primero los datos de tu TPV virtual.",
+        ]
+
+
+def test_what_a_customer_who_cannot_pay_now_is_told_in_spanish():
+    with translation.override("es"):
+        assert [str(text) for text in NOT_PAID_NOW] == [
+            "Esta cuenta se paga con el personal.",
+            "Esta cuenta ya está pagada.",
+            "La cuenta ha cambiado. Revísala y vuelve a pagar.",
+            "Ese pago no existe.",
         ]

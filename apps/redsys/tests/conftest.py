@@ -6,14 +6,17 @@ import uuid
 
 import pytest
 from cryptography.fernet import Fernet
+from live.context import OperationContext
 
+from apps.redsys.apps import PAY
 from apps.redsys.models import Payment, Refund
 from apps.sale.tests.conftest import ctx_for, make_user, run
-from base.tenancy.tests.business import HOST, HUB_DB, HUB_DB_COMMITTED, A, B, in_business_a
-from base.tenancy.tests.concurrency import hub_staff
+from base.tenancy.tests.business import HOST, HUB_DB, HUB_DB_COMMITTED, A, B, factory_data, in_business_a
+from base.tenancy.tests.concurrency import hub_staff, plan_with_room
 
 __all__ = [
-    "A", "B", "HOST", "HUB_DB", "HUB_DB_COMMITTED", "ctx_for", "hub_staff", "in_business_a", "make_user", "run",
+    "A", "B", "HOST", "HUB_DB", "HUB_DB_COMMITTED", "ctx_for", "factory_data", "hub_staff", "in_business_a", "make_user",
+    "plan_with_room", "run",
 ]
 
 #: The key Redsys publishes for its test merchant, as a business's own: never to be read anywhere but by signing.
@@ -50,3 +53,18 @@ def make_payment(order_number: str = "261200000001", **more) -> Payment:
 def make_refund(payment: Payment, **more) -> Refund:
     """5,00 € of ``payment`` to give back because its sale was refunded in Sales."""
     return Refund.objects.create(payment=payment, **{"amount": 500, "reason": Refund.Reason.REFUNDED} | more)
+
+
+def visitor(scope=A, language: str = "es") -> OperationContext:
+    """Whoever opens a table's page, as Online orders hands them to Redsys: nobody signed in, with ``redsys.pay``
+    alone."""
+    return OperationContext(scope=scope, actor=None, permissions=frozenset({PAY}), language=language)
+
+
+def open_check(*prices: int, label: str = "Mesa 4", ctx=None, **line):
+    """An open check of Sales titled ``label``, with a drink at each of ``prices`` (cents, VAT included)."""
+    lines = [
+        {"name": f"Drink {number}", "unit_price": price, "tax_category_key": "restaurant.drink", **line}
+        for number, price in enumerate(prices, start=1)
+    ]
+    return run("sale.order.open", {"label": label, "open_lines": lines}, ctx)

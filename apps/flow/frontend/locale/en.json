@@ -904,7 +904,8 @@
       "whatsapp_inbox__template__updated": "a WhatsApp template changes",
       "whatsapp_inbox__template__deleted": "a WhatsApp template is deleted",
       "whatsapp_inbox__template_sample__uploaded": "a file is uploaded for a WhatsApp template's header",
-      "redsys__settings__updated": "the Redsys settings change"
+      "redsys__settings__updated": "the Redsys settings change",
+      "redsys__payment__started": "a customer goes to pay their check by card"
     },
     "actions": {
       "combo__option__get": "Read a choice of a set menu",
@@ -1543,7 +1544,10 @@
       "tip__payout__due": "Read the tips pending to pay",
       "tip__payout__add": "Pay someone their tips",
       "redsys__settings__get": "Read the Redsys settings",
-      "redsys__settings__update": "Change the Redsys settings"
+      "redsys__settings__update": "Change the Redsys settings",
+      "redsys__payment__offer": "Read whether a table's check can be paid by card",
+      "redsys__payment__start": "Start paying a table's check by card",
+      "redsys__payment__status": "Read how a card payment from a table is going"
     },
     "facts": {
       "created": "created",
@@ -2995,7 +2999,12 @@
       "live_allowed": "Live environment allowed",
       "test_payments_charge": "A test payment charges",
       "table_payments": "Pay the check from the table",
-      "key_storage_available": "Keys can be saved"
+      "key_storage_available": "Keys can be saved",
+      "payable": "Can be paid",
+      "return_path": "Page to come back to",
+      "Ds_SignatureVersion": "Signature version",
+      "Ds_MerchantParameters": "Signed data",
+      "Ds_Signature": "Signature"
     },
     "choices": {
       "action": {
