@@ -104,7 +104,7 @@ def _row(account: Account, unread: int) -> dict:
         "server not answering). With settings, every account with who sees it (only for who configures).",
         "asks": {
             "en": (
-                "which email accounts do we have in the inbox?",
+                "which email accounts do we have connected?",
                 "does any email account need its password corrected?",
                 "who can see the bookings@ email account?",
             ),
@@ -169,8 +169,9 @@ def senders(ctx: OperationContext, data: EmailAccountSendersIn) -> dict:
     input=EmailAgentListIn,
     output=EmailAgentPage,
     ai={
-        "description": "The people who see an email account, those a conversation of it can be assigned to; "
-        "without an account, the whole team, to choose who sees one (only for who configures). Search by name.",
+        "description": "Who of the team has access to an email account, those a conversation of it can be assigned "
+        "to; without an account, the whole team, to choose who has access to one (only for who configures). Search by "
+        "name.",
         "asks": {
             "en": (
                 "who can I assign the bookings@ emails to?",

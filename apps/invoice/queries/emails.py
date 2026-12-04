@@ -158,7 +158,7 @@ def quote_message_of(ctx: OperationContext, quote_id) -> Message:
                 "did what we mailed Nuria bounce back?",
             ),
             "es": (
-                "¿a Carpintería Lema ya se la mandamos por correo?",
+                "¿le llegó a Carpintería Lema la factura que le mandamos por correo?",
                 "¿ha fallado el correo de Nuria?",
             ),
         },
