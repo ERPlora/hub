@@ -1669,6 +1669,8 @@
       "amount": "Importe",
       "reason": "Motivo",
       "response_code": "Código de respuesta",
+      "resolved_by": "Resuelto por",
+      "resolved_at": "Fecha de resolución",
       "original": "Original",
       "rectification_type": "Tipo de rectificativa",
       "value": "Valor",

@@ -1669,6 +1669,8 @@
       "amount": "Amount",
       "reason": "Reason",
       "response_code": "Response code",
+      "resolved_by": "Resolved by",
+      "resolved_at": "Resolved at",
       "original": "Original",
       "rectification_type": "Rectification type",
       "value": "Value",

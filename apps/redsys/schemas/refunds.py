@@ -1,19 +1,17 @@
 """Money of an online payment to give back: what Sales tells of a sale refunded or voided, the refund taken to ask Redsys
 for it and what Redsys answered, and what a person decides of one Redsys has not made."""
 
-from datetime import datetime
-from typing import Annotated, Literal
+from typing import Annotated
 from uuid import UUID
 
 from ninja import Field, Schema
 from pydantic import ConfigDict, StringConstraints
 
-from apps.redsys.models import CODE_LENGTH, Refund
+from apps.redsys.models import CODE_LENGTH
+from apps.redsys.schemas.listing import PaymentRefundOut, RefundStatus
 from apps.redsys.schemas.payments import In, PaymentStatus
 from base.schemas.assistant import names
 
-RefundStatus = Literal[*Refund.Status.values]
-RefundReason = Literal[*Refund.Reason.values]
 A_REFUND = names("redsys.refund.get", name=("title", "order_number"))
 
 
@@ -48,16 +46,10 @@ class SettleIn(In):
     )
 
 
-class RefundOut(Schema):
-    id: UUID = Field(description="The refund.")
+class RefundOut(PaymentRefundOut):
     payment_id: UUID = Field(description="Its online payment.")
     title: str = Field(description="The check's title in Sales, «Mesa 4».")
     order_number: str = Field(description="The number the payment has in Redsys's portal.")
-    amount: int = Field(description="What it gives back, in cents.", json_schema_extra={"money": True})
-    reason: RefundReason = Field(description="Why the money goes back.")
-    status: RefundStatus = Field(description="How it is.")
-    response_code: str = Field(description="What Redsys answered; empty when it did not answer.")
-    created_at: datetime = Field(description="When it was asked for.")
 
 
 class ClaimOut(Schema):

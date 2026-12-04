@@ -72,4 +72,6 @@ def get_refund(ctx: OperationContext, data: SettleIn) -> dict:
         "status": refund.status,
         "response_code": refund.response_code,
         "created_at": refund.created_at,
+        "resolved_by": refund.resolved_by,
+        "resolved_at": refund.resolved_at,
     }
