@@ -1,0 +1,28 @@
+{
+  "redsys": {
+    "title": "Redsys",
+    "settings": {
+      "loading": "Loading…",
+      "loadError": "The settings could not be loaded.",
+      "retry": "Retry",
+      "reconnecting": "Reconnecting…",
+      "merchantCode": "Merchant code (FUC)",
+      "terminal": "Terminal",
+      "key": "Secret key",
+      "keyHint": "The signing key from the Redsys portal. There, turn on the online notification by HTTP and synchronous.",
+      "keySaved": "Saved",
+      "keyUnavailable": "The secret key cannot be saved right now.",
+      "environment": "Environment",
+      "environments": {
+        "test": "Test",
+        "live": "Live"
+      },
+      "tablePayments": "Pay the check from the table",
+      "tablePaymentsHint": "The customer sees their check on their table's page and pays it by card.",
+      "testing": "You are in test: customers see the payment, but nothing is charged.",
+      "save": "Save",
+      "saved": "Settings saved.",
+      "saveError": "Could not save the settings"
+    }
+  }
+}
