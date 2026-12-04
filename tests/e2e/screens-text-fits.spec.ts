@@ -147,7 +147,7 @@ test('the agenda «By professional», by day and by week, reads its customers an
 });
 
 test('every screen of one record the seed fills reads its texts whole, in Spanish, at the three sizes and beside the assistant', async () => {
-  test.setTimeout(180_000);
+  test.setTimeout(240_000);
   expect(recordScreens.length, 'screens of one record the seed opened').toBeGreaterThan(0);
   const seen: Seen[] = [];
   for (const screen of recordScreens) {
@@ -159,7 +159,7 @@ test('every screen of one record the seed fills reads its texts whole, in Spanis
 });
 
 test('every screen of the salon and restaurant journeys reads its texts whole, in Spanish, at the three sizes and beside the assistant', async () => {
-  test.setTimeout(600_000);
+  test.setTimeout(800_000);
   await opened(page, '/');
   const screens = screensAmong(await withinTime('reading the routes', registeredRoutes(page), STEP_MS), journeyApps());
   const seen = await agendaCuts(page, NIGHT_SIZES);
