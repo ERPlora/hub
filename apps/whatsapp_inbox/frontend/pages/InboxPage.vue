@@ -31,7 +31,7 @@ import { useMayBuy } from '../../../../base/frontend/lib/plan-link';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { useLiveList } from '../composables/useLiveList';
 import { useServerTable } from '../composables/useServerTable';
-import { useLocale, useT } from '../composables/useT';
+import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { formatMessageTime } from '../lib/format';
 import { nearCap, noAllowance } from '../lib/plan';
 import { kindLabel } from '../lib/thread';

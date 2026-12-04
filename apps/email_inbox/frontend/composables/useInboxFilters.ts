@@ -11,7 +11,7 @@ import { formatDay, isoDay } from '../../../../base/frontend/lib/home-dates';
 import type { AccountOut } from '../operations/accounts';
 import type { ConversationStatus } from '../operations/conversations';
 import type { InboxFilters } from './useInboxList';
-import { useLocale, useT } from './useT';
+import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 
 const STATUSES: readonly ConversationStatus[] = ['open', 'pending', 'closed'];
 const LOOKUP_ROWS = 20;

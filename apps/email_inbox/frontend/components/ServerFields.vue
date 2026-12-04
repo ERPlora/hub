@@ -4,7 +4,7 @@
 import { IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 
 import FieldGroup from '../../../../base/frontend/components/FieldGroup.vue';
-import { useT } from '../composables/useT';
+import { useT } from '../../../../base/frontend/lib/translate';
 import type { AccountServers } from '../operations/accounts';
 
 const servers = defineModel<AccountServers>({ required: true });
@@ -49,6 +49,7 @@ function set(field: keyof AccountServers, value: unknown): void {
         label-placement="floating"
         type="number"
         inputmode="numeric"
+        class="ei-servers__port"
         :name="`${side}_port`"
         :data-testid="`email-inbox-${side}-port`"
         :label="t('email_inbox.connect.port')"
@@ -62,6 +63,7 @@ function set(field: keyof AccountServers, value: unknown): void {
         fill="outline"
         label-placement="floating"
         interface="popover"
+        class="ei-servers__security"
         :name="`${side}_security`"
         :data-testid="`email-inbox-${side}-security`"
         :label="t('email_inbox.connect.security')"
@@ -79,6 +81,7 @@ function set(field: keyof AccountServers, value: unknown): void {
         mode="md"
         fill="outline"
         label-placement="floating"
+        class="ei-servers__user"
         :name="`${side}_username`"
         :data-testid="`email-inbox-${side}-username`"
         :label="t('email_inbox.connect.username')"
@@ -99,12 +102,27 @@ function set(field: keyof AccountServers, value: unknown): void {
 }
 .ei-servers__side {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 6.5rem;
+  grid-template-areas:
+    'host host port'
+    'security user user';
+  grid-template-columns: 9rem minmax(0, 1fr) 6.5rem;
   gap: 14px 12px;
+}
+.ei-servers__host {
+  grid-area: host;
+}
+.ei-servers__port {
+  grid-area: port;
+}
+.ei-servers__security {
+  grid-area: security;
+}
+.ei-servers__user {
+  grid-area: user;
 }
 @media (max-width: 640px) {
   .ei-servers__side {
-    grid-template-columns: minmax(0, 1fr) 5.5rem;
+    grid-template-columns: 8rem minmax(0, 1fr) 5.5rem;
   }
 }
 </style>

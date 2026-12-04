@@ -3,7 +3,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext_lazy
 from ninja import Field, Schema
 from pydantic import AfterValidator, StringConstraints
 
@@ -15,7 +15,9 @@ from .sending import AttachmentIn, size_of
 CHAT_FILES = 5
 CHAT_BYTES = 20 * 1024 * 1024
 
-TOO_MANY = _("Up to %(count)d files and %(mb)d MB in all.")
+TOO_MANY = ngettext_lazy(
+    "Up to %(count)d file and %(mb)d MB in all.", "Up to %(count)d files and %(mb)d MB in all.", "count"
+)
 
 
 def _within_the_chats(files: list[AttachmentIn]) -> list[AttachmentIn]:

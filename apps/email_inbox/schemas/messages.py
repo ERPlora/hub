@@ -13,6 +13,10 @@ from base.sensitive import CUSTOMER_CONTACT
 Direction = Literal["inbound", "outbound"]
 
 
+class MessageRefIn(Schema):
+    id: UUID = Field(description="The email's id.")
+
+
 class MessageListIn(ConversationPageIn):
     pass
 

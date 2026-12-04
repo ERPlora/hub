@@ -9,7 +9,7 @@ from django.db.models import Count, QuerySet
 from django.utils.translation import gettext
 from live.context import OperationContext
 from live.errors import PermissionDenied
-from live.operations import operation
+from live.operations import INTERNAL, operation
 
 from apps.email_inbox.models import Account, AccountAccess, Conversation, View
 from apps.email_inbox.queries import access
@@ -17,7 +17,9 @@ from apps.email_inbox.schemas.accounts import (
     SERVER_FIELDS,
     EmailAccountCountIn,
     EmailAccountCountOut,
+    EmailAccountGetIn,
     EmailAccountListIn,
+    EmailAccountOut,
     EmailAccountListOut,
     EmailAccountSendersIn,
     EmailAccountSendersOut,
@@ -102,7 +104,7 @@ def _row(account: Account, unread: int) -> dict:
         "server not answering). With settings, every account with who sees it (only for who configures).",
         "asks": {
             "en": (
-                "which email accounts do we have in the inbox?",
+                "which email accounts do we have connected?",
                 "does any email account need its password corrected?",
                 "who can see the bookings@ email account?",
             ),
@@ -129,6 +131,22 @@ def list_accounts(ctx: OperationContext, data: EmailAccountListIn) -> dict:
     return {"rows": rows}
 
 
+# Not an assistant tool: what names an account on the cards of the writes that take it, by its address; the model finds
+# the accounts in their list. Settings reaches every account.
+@operation(
+    "email_inbox.account.get",
+    kind="query",
+    permission=VIEW,
+    input=EmailAccountGetIn,
+    output=EmailAccountOut,
+    ai=INTERNAL,
+)
+def get_account(ctx: OperationContext, data: EmailAccountGetIn) -> dict:
+    found = Account.objects.filter(pk=data.id).first() if ctx.has(CONFIGURE) else None
+    account = found or access.account(ctx, data.id)
+    return _row(account, _unread([account]).get(account.pk, 0))
+
+
 # The business's mail (base/business_mail.py) reads it; neither the assistant nor an automation offers it.
 @operation(
     "email_inbox.account.senders",
@@ -151,8 +169,9 @@ def senders(ctx: OperationContext, data: EmailAccountSendersIn) -> dict:
     input=EmailAgentListIn,
     output=EmailAgentPage,
     ai={
-        "description": "The people who see an email account, those a conversation of it can be assigned to; "
-        "without an account, the whole team, to choose who sees one (only for who configures). Search by name.",
+        "description": "Who of the team has access to an email account, those a conversation of it can be assigned "
+        "to; without an account, the whole team, to choose who has access to one (only for who configures). Search by "
+        "name.",
         "asks": {
             "en": (
                 "who can I assign the bookings@ emails to?",

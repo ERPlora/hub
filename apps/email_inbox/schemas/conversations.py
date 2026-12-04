@@ -197,7 +197,7 @@ class SetStatusIn(ConversationRefIn):
 
 
 class MoveIn(ConversationRefIn):
-    view: ViewName = Field(description="important or other.")
+    view: ViewName = Field(title=gettext_noop("Move to"), description="important or other.")
     always: bool = Field(
         False,
         title=gettext_noop("Always this sender's"),

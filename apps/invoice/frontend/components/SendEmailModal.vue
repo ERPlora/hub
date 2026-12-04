@@ -124,6 +124,7 @@ const canDismiss = useUnsavedFormOnOpen('invoice-email', to, open);
       />
       <ion-select
         v-if="senders.length"
+        name="send_from"
         data-testid="invoice-email-from"
         :label="$t('invoice.email.from')"
         label-placement="floating"

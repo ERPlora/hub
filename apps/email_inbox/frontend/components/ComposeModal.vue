@@ -11,7 +11,7 @@ import { ref, watch } from 'vue';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 import { useAssistantDraft } from '../composables/useAssistantDraft';
 import { useAttachments } from '../composables/useAttachments';
-import { useT } from '../composables/useT';
+import { useT } from '../../../../base/frontend/lib/translate';
 import { addressList, fieldError } from '../lib/addresses';
 import type { AccountOut } from '../operations/accounts';
 import AttachButton from './AttachButton.vue';
@@ -30,16 +30,26 @@ const form = ref({ from: '', to: '', cc: '', subject: '', text: '' });
 const failure = ref<ApiError | null>(null);
 let key = crypto.randomUUID();
 
+/** The account it is written from at first: the one chosen in the inbox, or the person's only one. */
+const firstFrom = () => props.accountId || (props.accounts.length === 1 ? props.accounts[0].id : '');
+
 function reset(): void {
-  const only = props.accounts.length === 1 ? props.accounts[0].id : '';
-  form.value = { from: props.accountId || only, to: '', cc: '', subject: '', text: '' };
+  form.value = { from: firstFrom(), to: '', cc: '', subject: '', text: '' };
   files.clear();
   failure.value = null;
   key = crypto.randomUUID();
 }
 
 watch(open, (now) => now && reset(), { immediate: true });
-const canDismiss = useUnsavedFormOnOpen(TESTID, () => ({ ...form.value, files: files.files.value.length }), open);
+// The accounts may arrive after the window opened.
+watch(
+  () => props.accounts,
+  () => {
+    if (!form.value.from) form.value = { ...form.value, from: firstFrom() };
+  },
+);
+// What is typed counts as unsent; the account it goes from does not.
+const canDismiss = useUnsavedFormOnOpen(TESTID, () => ({ ...form.value, from: undefined, files: files.files.value.length }), open);
 const assistant = useAssistantDraft();
 
 /** The window gives way to the assistant (asking first about what was typed), from the account chosen. */

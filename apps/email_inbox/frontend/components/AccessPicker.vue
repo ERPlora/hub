@@ -1,14 +1,29 @@
 <script setup lang="ts">
-// «Who sees it»: the business's team (up to 100 people, as a team is), each by their name with their switch; whoever
-// connected the account is on and cannot be turned off.
+// «Who sees it»: the business's team (up to 100 people, as a team is), asked once as the window opens (the team is no
+// live list), each by their name with their switch; whoever connected the account is on and cannot be turned off.
 import { InlineFeedback, UserAvatar } from '@erplora/ui/components';
-import { useLive } from '@erplora/ui/sdk';
-import { IonItem, IonLabel, IonList, IonNote, IonSkeletonText, IonToggle } from '@ionic/vue';
+import { type ApiError, useLiveClient } from '@erplora/ui/sdk';
+import { IonButton, IonItem, IonLabel, IonList, IonNote, IonSkeletonText, IonToggle } from '@ionic/vue';
+import { onMounted, ref } from 'vue';
+
+import type { AgentOut } from '../operations/accounts';
 
 const chosen = defineModel<string[]>({ required: true });
 defineProps<{ fixed: string }>();
 
-const { data: team, error, status } = useLive('email_inbox.agent.list', { limit: 100 });
+const client = useLiveClient();
+const team = ref<AgentOut[] | null>(null);
+const failure = ref<ApiError | null>(null);
+
+async function load(): Promise<void> {
+  failure.value = null;
+  try {
+    team.value = (await client.api.call('email_inbox.agent.list', { limit: 100 })).rows;
+  } catch (error) {
+    failure.value = error as ApiError;
+  }
+}
+onMounted(load);
 
 function turn(id: string, on: boolean): void {
   const others = chosen.value.filter((person) => person !== id);
@@ -25,15 +40,24 @@ function turn(id: string, on: boolean): void {
       {{ $t('email_inbox.access.people') }}
     </h3>
     <InlineFeedback
-      v-if="error"
+      v-if="failure"
       tone="danger"
       data-testid="email-inbox-access-error"
       :heading="$t('email_inbox.access.loadError')"
     >
-      {{ error.message }}
+      {{ failure.message }}
+      <template #actions>
+        <ion-button
+          size="small"
+          data-testid="email-inbox-access-retry"
+          @click="load"
+        >
+          {{ $t('email_inbox.retry') }}
+        </ion-button>
+      </template>
     </InlineFeedback>
     <ion-skeleton-text
-      v-else-if="status === 'loading' && !team"
+      v-else-if="!team"
       animated
       class="ei-access__loading"
       data-testid="email-inbox-access-loading"
@@ -44,7 +68,7 @@ function turn(id: string, on: boolean): void {
       lines="inset"
     >
       <ion-item
-        v-for="person in team?.rows ?? []"
+        v-for="person in team"
         :key="person.id"
         :data-testid="`email-inbox-access-person-${person.id}`"
       >

@@ -17,7 +17,7 @@ import { IonButton } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
-import { useLocale, useT } from '../composables/useT';
+import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import type { AccountOut, AccountStatus } from '../operations/accounts';
 import AccessModal from './AccessModal.vue';
 import ConnectAccountModal from './ConnectAccountModal.vue';

@@ -6,7 +6,7 @@ import { formatDateTime, StatusPill, UserAvatar } from '@erplora/ui/components';
 import { IonButton } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
-import { useLocale, useT } from '../composables/useT';
+import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import type { MessageAddressOut, MessageOut } from '../operations/messages';
 import AttachmentList from './AttachmentList.vue';
 import EmailBody from './EmailBody.vue';
@@ -71,6 +71,11 @@ const showAddress = computed(() => !!props.message.from_address && props.message
         :name="message.from_name"
       />
       <strong class="ei-message__who">{{ message.from_name }}</strong>
+      <small
+        v-if="origin"
+        class="ei-message__origin"
+        data-testid="email-inbox-message-origin"
+      >{{ origin }}</small>
       <span class="ei-message__preview">{{ message.text }}</span>
       <small class="ei-message__when">{{ when }}</small>
     </button>
@@ -236,6 +241,7 @@ const showAddress = computed(() => !!props.message.from_address && props.message
   flex: none;
 }
 .ei-message__origin {
+  flex: none;
   color: var(--ep-primary-text);
   font-size: 0.8125rem;
   font-weight: 600;

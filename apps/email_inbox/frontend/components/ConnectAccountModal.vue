@@ -10,7 +10,7 @@ import { computed, ref, watch } from 'vue';
 
 import { useUnsavedChanges } from '../../../../base/frontend/lib/unsaved-changes';
 import { useDiscovery } from '../composables/useDiscovery';
-import { useT } from '../composables/useT';
+import { useT } from '../../../../base/frontend/lib/translate';
 import { emptyServers } from '../lib/servers';
 import type { AccountServers } from '../operations/accounts';
 import AccessPicker from './AccessPicker.vue';

@@ -59,8 +59,8 @@ def _told(ctx: OperationContext, name: str, conversation: Conversation, **more) 
                 "ya he leído el correo del presupuesto, márcalo como leído",
             ),
         },
-        "description": "Marks an email conversation as read for the whole team: its unread emails go back to zero. "
-        "The mailbox does not change.",
+        "description": "Clears the unread emails of an email conversation for the whole team, as read. The mailbox "
+        "does not change.",
         "risk": "normal",
     },
 )
@@ -133,10 +133,10 @@ def assign(ctx: OperationContext, data: AssignIn) -> dict:
             "es": (
                 "cierra la conversación de correo con Ana",
                 "deja pendiente el correo de Reformas Lema",
-                "vuelve a abrir el correo del presupuesto de la cocina",
+                "reabre el correo del presupuesto de la cocina",
             ),
         },
-        "description": "Marks an email conversation open, pending (waiting for the other side) or closed (done); a new "
+        "description": "Marks an email conversation open, pending (until the other side answers) or closed (done); a new "
         "email from the other side opens it again.",
         "risk": "normal",
     },

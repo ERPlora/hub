@@ -29,9 +29,13 @@ class EmailInboxConfig(LiveAppConfig):
     )
     verticals = []
     requires = ["customer"]
+    # «cuenta» alone is a check of Sales, so a Spanish «cuenta de correo» names this app's account only as a phrase.
+    assistant_synonyms = (("cuenta de correo", "cuentas de correo", "account"),)
     default_auto_field = "django.db.models.BigAutoField"
     # The accounts are read every 5 minutes (their ``sync_due_at``) in a business used this week, and at the worker's
-    # hourly check in one that was not: the minute of the cron only says how soon an account due is read.
+    # hourly check in one that was not: the minute of the cron only says how soon an account due is read. The
+    # deliveries are handed again to the accounts' servers only when something waits (``pending``), so they never wake
+    # a business that has nothing to send.
     scheduled_tasks = [
         {
             "name": "read_accounts",
@@ -40,7 +44,14 @@ class EmailInboxConfig(LiveAppConfig):
             "catch_up": "collapse",
             "pending": "email_inbox.account.next_sync",
             "paced_by_use": True,
-        }
+        },
+        {
+            "name": "resume_deliveries",
+            "operation": "email_inbox.delivery.resume",
+            "cron": "*/5 * * * *",
+            "catch_up": "collapse",
+            "pending": "email_inbox.delivery.next_resume",
+        },
     ]
     # Not declared on purpose: ``email_inbox.receive``, which only the system context holds (reading the mailboxes,
     # the deliveries and the reactions to Customers).
@@ -57,17 +68,6 @@ class EmailInboxConfig(LiveAppConfig):
         "hub_manager": ["email_inbox.view", "email_inbox.reply", "email_inbox.assign"],
         "hub_employee": ["email_inbox.view", "email_inbox.reply"],
     }
-    # Hands to the accounts' servers again what a stopped worker or a silent server left; it runs only when something
-    # waits (``pending``), so it never wakes a business that has nothing to send.
-    scheduled_tasks = [
-        {
-            "name": "resume_deliveries",
-            "operation": "email_inbox.delivery.resume",
-            "cron": "*/5 * * * *",
-            "catch_up": "collapse",
-            "pending": "email_inbox.delivery.next_resume",
-        }
-    ]
     # Positional (id, label, icon, path): scripts/app-icons.mjs reads every line starting with `icon =` as the
     # module's own icon.
     navigation = [

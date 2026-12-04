@@ -5,13 +5,16 @@ import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 import { computed, defineComponent, h, type Ref } from 'vue';
 
-import en from '../locale/en.json';
-import es from '../locale/es.json';
-import { useLocale, useT } from './useT';
+import { useLocale, useT } from './translate';
+
+const messages = {
+  en: { demo: { title: 'Inbox', sentBy: 'Sent by {name}' } },
+  es: { demo: { title: 'Bandeja', sentBy: 'Enviado por {name}' } },
+};
 
 /** A host whose setup builds what it paints, in the language of an i18n that the test can change. */
 function host(paint: () => Ref<string>) {
-  const i18n = createShellI18n({ locale: 'en', messages: { en, es } });
+  const i18n = createShellI18n({ locale: 'en', messages });
   const wrapper = mount(defineComponent({ setup: () => {
     const text = paint();
     return () => h('p', text.value);
@@ -23,12 +26,12 @@ describe('useT', () => {
   it('translates in the app language, with named values, and follows a change of language', async () => {
     const { i18n, wrapper } = host(() => {
       const t = useT();
-      return computed(() => `${t('email_inbox.title')} · ${t('email_inbox.thread.sentBy', { name: 'Lucía' })}`);
+      return computed(() => `${t('demo.title')} · ${t('demo.sentBy', { name: 'Lucía' })}`);
     });
-    expect(wrapper.text()).toBe('Email inbox · Sent by Lucía');
+    expect(wrapper.text()).toBe('Inbox · Sent by Lucía');
     i18n.global.locale.value = 'es';
     await wrapper.vm.$nextTick();
-    expect(wrapper.text()).toBe('Bandeja de correo · Enviado por Lucía');
+    expect(wrapper.text()).toBe('Bandeja · Enviado por Lucía');
   });
 
   it('only works inside a component, which is where the app’s translator lives', () => {

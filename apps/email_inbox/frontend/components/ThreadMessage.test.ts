@@ -69,6 +69,11 @@ describe('ThreadMessage', () => {
     expect(find('email-inbox-message-incomplete').text()).toBe('This email could not be read whole: this is what could be read.');
   });
 
+  it('says where a folded email came from, on its one line', async () => {
+    const { said } = await mountMessage({ direction: 'outbound', origin: 'mailbox', from_name: 'Salón' }, { collapsed: true });
+    expect(said('email-inbox-message-origin')).toBe('From another program');
+  });
+
   it('folds an older email to one line, and opens it at a tap', async () => {
     const { find, said } = await mountMessage({}, { collapsed: true });
     expect(said('email-inbox-message-summary')).toBe('CR Carmen Ruiz ¿Podría pasar la cita del viernes a las 17:00? Dec 3, 2026, 10:42 AM');

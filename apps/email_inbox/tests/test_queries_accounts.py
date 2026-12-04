@@ -149,3 +149,29 @@ def test_the_bell_counter_leads_who_configures_to_settings():
     with translation.override("es"):
         assert str(counter.title % {"count": 1}) == "1 cuenta de correo ha dejado de aceptar la contraseña"
         assert str(counter.action_label) == "Ir a Ajustes"
+
+
+# One account, by its id
+
+
+def test_an_account_is_read_by_its_id_as_the_inbox_lists_it(owner, luis):
+    citas = make_account("citas@salon.example", people=(luis.person,))
+    make_conversation(citas, "ana@cliente.example", unread_count=1)
+    account = run("email_inbox.account.get", {"id": str(citas.id)}, as_person(luis))
+    assert account == run("email_inbox.account.list", {}, as_person(luis)).rows[0]
+    assert (account.address, account.unread) == ("citas@salon.example", 1)
+
+
+def test_an_account_out_of_a_persons_list_is_not_found_but_to_whoever_configures(owner, luis):
+    info = make_account("info@salon.example")
+    with pytest.raises(NotFound) as excinfo:
+        run("email_inbox.account.get", {"id": str(info.id)}, as_person(luis))
+    assert excinfo.value.code == "email_inbox.no_access"
+    seen = run("email_inbox.account.get", {"id": str(info.id)}, as_person(owner, "hub_owner"))
+    assert seen.address == "info@salon.example"
+
+
+def test_an_account_that_is_gone_is_not_found_to_whoever_configures(owner):
+    with pytest.raises(NotFound) as excinfo:
+        run("email_inbox.account.get", {"id": "0190f5a8-7b1c-7d2e-8f3a-4b5c6d7e8f90"}, as_person(owner, "hub_owner"))
+    assert excinfo.value.code == "email_inbox.no_access"

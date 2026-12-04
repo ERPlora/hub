@@ -86,15 +86,15 @@ Google or Microsoft requires a paid security audit every year or accepts no pass
 <!-- from WORKBOOK.md sha256:7c7582f8acc8 -->
 
 ### Inbox
-<!-- from WORKBOOK.md sha256:1e042fbcd668 -->
+<!-- from WORKBOOK.md sha256:4251857d0a3b -->
 Here are the conversations of the email accounts you have access to. On the left, your accounts with their unread
 emails and "All" at the top; on the right, the conversations of the chosen account, with "Important" and "Other" above,
-the most recent activity first. Search by contact, subject or text, or filter by status, assignment, unread, customer
-or who is waiting for a reply. When you open one, its thread comes up in a window: from there you answer, assign it,
+the most recent activity first. Search by contact, subject or text, or filter by status, assignment, unread, customer,
+who is waiting for a reply or from which day they were received. When you open one, its thread comes up in a window: from there you answer, assign it,
 change its status or leave an internal note. With "Write an email" you start a new one from one of your accounts.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:503d11d1294e -->
+<!-- from WORKBOOK.md sha256:ab203a4bc301 -->
 Menu **Email inbox → Inbox** (title "Email inbox"). Every role sees it, each person with the accounts they have access
 to. On desktop and tablet, two columns:
 
@@ -106,9 +106,9 @@ to. On desktop and tablet, two columns:
   **account** (only in "All"), **Assigned to**, the **status** (Open, Pending, Closed), whether anything is **unread**
   or has **attachments** and the time of the **last email** (the time if it is today, "Yesterday", or the date, on the
   business's clock). Search box "Search contact, subject or text…"; **Filters**, next to the search box (on the phone,
-  in a sheet over the list), with **Status**, **Assigned to** (To me, Unassigned, a person), **Unread**, **Customer**
-  and **Waiting for a reply**, and **Apply**; the order, **Newest first** or **Oldest first**; 50 per page. Tapping the
-  row (or **Open**) opens the conversation.
+  in a sheet over the list), with **Status**, **Assigned to** (To me, Unassigned, a person), **Unread**, **Customer**,
+  **Waiting for a reply** and **Received since** (a day), and **Apply**; the order, **Newest first** or **Oldest
+  first**; 50 per page. Tapping the row (or **Open**) opens the conversation.
 
 On the phone, a single column: the accounts move to a selector above the list, with "All" to begin with.
 
@@ -199,37 +199,36 @@ changes?" when something is typed and not sent or saved: "Keep editing" keeps wh
 closes the window without saving it. With the window as it opened, back closes it without asking.
 
 ## Flows
-<!-- from WORKBOOK.md sha256:0c45f604224e -->
+<!-- from WORKBOOK.md sha256:9649f0a476d6 -->
 
 | ID | Flow | Status | Vertical |
 |---|---|---|---|
-| EMAIL_INBOX-F01 | Connect an email account | not done | common |
-| EMAIL_INBOX-F02 | Choose who sees an account | not done | common |
-| EMAIL_INBOX-F03 | Correct an account's password or server | not done | common |
-| EMAIL_INBOX-F04 | Disconnect an account | not done | common |
-| EMAIL_INBOX-F05 | Receive email in the inbox | not done | common |
-| EMAIL_INBOX-F06 | Keep what matters apart from newsletters and notices | not done | common |
-| EMAIL_INBOX-F07 | Move a conversation to "Important" or to "Other" | not done | common |
-| EMAIL_INBOX-F08 | Recognise the customer by their address | not done | common |
-| EMAIL_INBOX-F09 | Read a conversation | not done | common |
-| EMAIL_INBOX-F10 | Open an attachment | not done | common |
-| EMAIL_INBOX-F11 | Search, filter and sort the conversations | not done | common |
-| EMAIL_INBOX-F12 | Answer an email | not done | common |
-| EMAIL_INBOX-F13 | Write a new email | not done | common |
-| EMAIL_INBOX-F14 | Answer from the usual email program | not done | common |
-| EMAIL_INBOX-F15 | Assign a conversation to someone on the team | not done | common |
-| EMAIL_INBOX-F16 | Change a conversation's status | not done | common |
-| EMAIL_INBOX-F17 | Leave an internal note | not done | common |
-| EMAIL_INBOX-F18 | Link the conversation to a record or create the record | not done | common |
-| EMAIL_INBOX-F19 | Ask the assistant to draft, search or summarise | not done | common |
-| EMAIL_INBOX-F20 | Send a quote or an invoice from one of the business's accounts | not done | common |
-| EMAIL_INBOX-F21 | Erase a customer's conversations from their record | not done | common |
-| EMAIL_INBOX-F22 | Merge two records of the same customer | not done | common |
+| EMAIL_INBOX-F01 | Connect an email account | done | common |
+| EMAIL_INBOX-F02 | Choose who sees an account | done | common |
+| EMAIL_INBOX-F03 | Correct an account's password or server | done | common |
+| EMAIL_INBOX-F04 | Disconnect an account | done | common |
+| EMAIL_INBOX-F05 | Receive email in the inbox | done | common |
+| EMAIL_INBOX-F06 | Keep what matters apart from newsletters and notices | done | common |
+| EMAIL_INBOX-F07 | Move a conversation to "Important" or to "Other" | done | common |
+| EMAIL_INBOX-F08 | Recognise the customer by their address | done | common |
+| EMAIL_INBOX-F09 | Read a conversation | done | common |
+| EMAIL_INBOX-F10 | Open an attachment | done | common |
+| EMAIL_INBOX-F11 | Search, filter and sort the conversations | done | common |
+| EMAIL_INBOX-F12 | Answer an email | done | common |
+| EMAIL_INBOX-F13 | Write a new email | done | common |
+| EMAIL_INBOX-F14 | Answer from the usual email program | done | common |
+| EMAIL_INBOX-F15 | Assign a conversation to someone on the team | done | common |
+| EMAIL_INBOX-F16 | Change a conversation's status | done | common |
+| EMAIL_INBOX-F17 | Leave an internal note | done | common |
+| EMAIL_INBOX-F18 | Link the conversation to a record or create the record | done | common |
+| EMAIL_INBOX-F19 | Ask the assistant to draft, search or summarise | done | common |
+| EMAIL_INBOX-F20 | Send a quote or an invoice from one of the business's accounts | done | common |
+| EMAIL_INBOX-F21 | Erase a customer's conversations from their record | done | common |
+| EMAIL_INBOX-F22 | Merge two records of the same customer | done | common |
 
 ### EMAIL_INBOX-F01 Connect an email account
-<!-- from WORKBOOK.md sha256:efcbd2862a84 -->
-Status: not done — the account with its encrypted password, finding the server's settings, the sign-in test and the
-Settings window are missing
+<!-- from WORKBOOK.md sha256:c019085f2c07 -->
+Status: done
 Vertical: common
 Actor: owner, administrator
 Screen: Settings
@@ -256,8 +255,8 @@ connecting is refused: "Email accounts cannot be connected right now.". A demo c
 Involved: EMAIL_INBOX-F02, EMAIL_INBOX-F05
 
 ### EMAIL_INBOX-F02 Choose who sees an account
-<!-- from WORKBOOK.md sha256:4398cbe4ae76 -->
-Status: not done — each account's access list, which every operation checks, is missing
+<!-- from WORKBOOK.md sha256:53c554df17d1 -->
+Status: done
 Vertical: common
 Actor: owner, administrator
 Screen: Settings
@@ -274,8 +273,8 @@ exist.
 Involved: the business's team
 
 ### EMAIL_INBOX-F03 Correct an account's password or server
-<!-- from WORKBOOK.md sha256:4060f257a126 -->
-Status: not done — the "Check the password" status and the form to correct it are missing
+<!-- from WORKBOOK.md sha256:529a6852b92e -->
+Status: done
 Vertical: common
 Actor: owner, administrator
 Screen: Settings, Inbox
@@ -284,9 +283,9 @@ Steps:
    account moves to "Check the password": it is not tried again until it is corrected, and the inbox warns whoever has
    access, with **Go to Settings** for whoever can configure.
 2. In **Settings**, press **Correct** on the account's row, type the new password (or the server and the port) and
-   press **Save**.
+   press **Save**. Correcting asks for the password also when only the server changes: the Hub tries it before saving.
 3. The Hub tries the server again; if it accepts, the account goes back to "Connected" and what arrived in the meantime
-   is read at once.
+   is read within the minute.
 In: the new password or the server's settings.
 Out: the account with its new encrypted password; notice `email_inbox.account.updated`.
 If it fails: what the server says, in the window, and the account stays as it was. While the account asks to check the
@@ -294,8 +293,8 @@ password, answering and writing from it say why nothing goes out.
 Involved: EMAIL_INBOX-F05
 
 ### EMAIL_INBOX-F04 Disconnect an account
-<!-- from WORKBOOK.md sha256:6a4e18f8d731 -->
-Status: not done — disconnecting the account and erasing its copy in the Hub are missing
+<!-- from WORKBOOK.md sha256:fe8173d9a27c -->
+Status: done
 Vertical: common
 Actor: owner, administrator
 Screen: Settings
@@ -311,15 +310,15 @@ If it fails: "The account could not be disconnected" with the reason, and the ac
 Involved: no other app
 
 ### EMAIL_INBOX-F05 Receive email in the inbox
-<!-- from WORKBOOK.md sha256:ef0bd047088e -->
-Status: not done — the worker's reading of the mailbox and its turning into conversations are missing
+<!-- from WORKBOOK.md sha256:0a5b8aac62ff -->
+Status: done
 Vertical: common
 Actor: system
 Screen: Inbox
 Steps:
 1. Someone writes to a connected address.
-2. The email shows up in the inbox at the next reading: every 5 minutes while someone uses the business's Hub and, in
-   a business nobody uses, once an hour. Opening the inbox reads at once.
+2. The email shows up in the inbox at the next reading: every 5 minutes in a business someone has opened in the last
+   few days and, if nobody has come in for days, once an hour. Opening the inbox reads within the minute.
 3. Its conversation goes to the top with **Unread** added and the time of the last email; if the inbox or the
    conversation are open, they refresh on their own. A pending or closed conversation goes back to **Open**.
 4. An email that answers another goes into that thread's conversation; one without a thread starts a conversation. The
@@ -337,8 +336,8 @@ its conversation is not lost.
 Involved: EMAIL_INBOX-F06, EMAIL_INBOX-F08, EMAIL_INBOX-F14
 
 ### EMAIL_INBOX-F06 Keep what matters apart from newsletters and notices
-<!-- from WORKBOOK.md sha256:c897eb369142 -->
-Status: not done — sorting by each email's headers is missing
+<!-- from WORKBOOK.md sha256:56b92ae55996 -->
+Status: done
 Vertical: common
 Actor: system
 Screen: Inbox
@@ -361,8 +360,8 @@ If it fails: an email whose sorting cannot be read stays in **Important**.
 Involved: EMAIL_INBOX-F07
 
 ### EMAIL_INBOX-F07 Move a conversation to "Important" or to "Other"
-<!-- from WORKBOOK.md sha256:386d72b0eae4 -->
-Status: not done — moving the conversation and remembering the choice per sender are missing
+<!-- from WORKBOOK.md sha256:3e5fca01e1f1 -->
+Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
 Screen: Inbox
@@ -378,8 +377,8 @@ If it fails: the reason in the window and the conversation stays where it was.
 Involved: EMAIL_INBOX-F06
 
 ### EMAIL_INBOX-F08 Recognise the customer by their address
-<!-- from WORKBOOK.md sha256:81630d8ba052 -->
-Status: not done — linking the conversation to the Customers record by the address is missing
+<!-- from WORKBOOK.md sha256:c1ea4876b5d9 -->
+Status: done
 Vertical: common
 Actor: system
 Screen: none (it shows in the inbox and in the conversation)
@@ -397,8 +396,8 @@ If it fails: if two records have the same address, it is linked to neither and t
 Involved: Customers, CUSTOMER-F33
 
 ### EMAIL_INBOX-F09 Read a conversation
-<!-- from WORKBOOK.md sha256:27b4c63faf85 -->
-Status: not done — the inbox, the conversation window and the thread are missing
+<!-- from WORKBOOK.md sha256:8d275c929c9f -->
+Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
 Screen: Inbox
@@ -418,8 +417,8 @@ access to says "You have no access to this email account.".
 Involved: Customers (the record's name), BASE-F119
 
 ### EMAIL_INBOX-F10 Open an attachment
-<!-- from WORKBOOK.md sha256:7f757962d110 -->
-Status: not done — asking the mailbox for the attachment when it is opened is missing
+<!-- from WORKBOOK.md sha256:4433a97c607d -->
+Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
 Screen: Inbox
@@ -434,8 +433,8 @@ not answer, "The attachment could not be fetched from the mailbox. Try again in 
 Involved: no other app
 
 ### EMAIL_INBOX-F11 Search, filter and sort the conversations
-<!-- from WORKBOOK.md sha256:b53de77358fc -->
-Status: not done — the search, the filters and the order are missing
+<!-- from WORKBOOK.md sha256:16cae68ebf3b -->
+Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
 Screen: Inbox
@@ -443,9 +442,10 @@ Steps:
 1. Type a contact, part of the subject or of the text in the search box: the list keeps the conversations that say it,
    of the chosen account and view.
 2. In **Filters**, choose **Status** (Open, Pending, Closed), **Assigned to** (To me, Unassigned or a person),
-   **Unread**, **Customer** or **Waiting for a reply** and press **Apply**.
+   **Unread**, **Customer**, **Waiting for a reply** or **Received since** and press **Apply**.
 3. **Waiting for a reply** keeps the open conversations whose last email is from the other side: someone wrote and
-   nobody has answered them yet, whether they were opened or not.
+   nobody has answered them yet, whether they were opened or not. **Received since** keeps the conversations whose
+   last email from the other side arrived that day or later, on the business's clock: with Monday, this week's emails.
 4. Switch the order between **Newest first** and **Oldest first**.
 In: the search, the filters and the order, over the accounts whoever searches has access to.
 Out: the filtered list and each account's number of unread conversations; nothing changes.
@@ -454,15 +454,16 @@ text, never by the address.
 Involved: BASE-F119
 
 ### EMAIL_INBOX-F12 Answer an email
-<!-- from WORKBOOK.md sha256:f42c89330cdf -->
-Status: not done — sending through the account's server, with its copy in "Sent" and its retry, is missing
+<!-- from WORKBOOK.md sha256:791f4ce4e5fb -->
+Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
 Screen: Inbox
 Steps:
 1. Open the conversation, **Reply** tab. **To** already carries the reply address of the email you are answering (the
    one the email asks for, if it has one; if not, the sender's); in **Cc** someone else can be added.
-2. Type the text, add files with **Attach** if needed and press **Send** (or Ctrl+Enter).
+2. Type the text, add files with **Attach** if needed (up to 25 MB in all, what Gmail, Outlook and Yahoo accept) and
+   press **Send** (or Ctrl+Enter).
 3. The email shows up in the thread, "Sending…", and as soon as the server accepts it, it becomes "Sent".
 4. It goes out from the account's address, with your name, in the same thread and with the same subject, with the
    earlier email quoted below, as any email program leaves it. It is not marked as automatic: a chat or a form that
@@ -480,8 +481,8 @@ out twice.
 Involved: EMAIL_INBOX-F05
 
 ### EMAIL_INBOX-F13 Write a new email
-<!-- from WORKBOOK.md sha256:a269ae7d33cc -->
-Status: not done — the "Write an email" window and sending without an earlier conversation are missing
+<!-- from WORKBOOK.md sha256:9cd16298cc87 -->
+Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
 Screen: Inbox
@@ -494,13 +495,14 @@ Steps:
 In: the account, the addresses, the subject, the text, the attachments and a sending key.
 Out: a new conversation with its email, sent as when answering (EMAIL_INBOX-F12); if **To** is the address of a
 Customers record, the conversation is linked to it.
-If it fails: a mistyped address shows under its field and nothing is sent; without a subject, "Type the subject.". The
+If it fails: a mistyped address shows under its field and nothing is sent; without a recipient, "Type who it goes
+to."; without a subject, "Type the subject.". The
 rest, as when answering.
 Involved: EMAIL_INBOX-F12, Customers
 
 ### EMAIL_INBOX-F14 Answer from the usual email program
-<!-- from WORKBOOK.md sha256:e54022c604b3 -->
-Status: not done — reading each account's sent folder is missing
+<!-- from WORKBOOK.md sha256:cc0f3d622c22 -->
+Status: done
 Vertical: common
 Actor: anyone with the mailbox password
 Screen: Inbox
@@ -517,8 +519,8 @@ has it.
 Involved: EMAIL_INBOX-F05
 
 ### EMAIL_INBOX-F15 Assign a conversation to someone on the team
-<!-- from WORKBOOK.md sha256:4a27240d6f6e -->
-Status: not done — assigning, with the piece shared with the WhatsApp inbox, is missing
+<!-- from WORKBOOK.md sha256:132bddb4f4c3 -->
+Status: done
 Vertical: common
 Actor: employee (to themselves), manager, administrator, owner
 Screen: Inbox
@@ -536,8 +538,8 @@ access to the account. The manager does reassign, and their **Assign to me** doe
 Involved: the business's team (the people with access to the account)
 
 ### EMAIL_INBOX-F16 Change a conversation's status
-<!-- from WORKBOOK.md sha256:50714bdaf0a4 -->
-Status: not done — the status, with the piece shared with the WhatsApp inbox, is missing
+<!-- from WORKBOOK.md sha256:f316df11679e -->
+Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
 Screen: Inbox
@@ -551,8 +553,8 @@ If it fails: the reason inside the window; the status does not change.
 Involved: no other app
 
 ### EMAIL_INBOX-F17 Leave an internal note
-<!-- from WORKBOOK.md sha256:cae3fa7819e8 -->
-Status: not done — the notes, with the piece shared with the WhatsApp inbox, are missing
+<!-- from WORKBOOK.md sha256:04b0a6fdacfc -->
+Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
 Screen: Inbox
@@ -567,8 +569,8 @@ If it fails: the reason in the window; the employee does not delete someone else
 Involved: no other app
 
 ### EMAIL_INBOX-F18 Link the conversation to a record or create the record
-<!-- from WORKBOOK.md sha256:a0a6788d88ad -->
-Status: not done — linking to a record or creating it from the conversation is missing
+<!-- from WORKBOOK.md sha256:5b6b67b0a0dc -->
+Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
 Screen: Inbox
@@ -584,8 +586,8 @@ If it fails: Customers' reasons (for example, an email that is not valid).
 Involved: Customers, BASE-F119
 
 ### EMAIL_INBOX-F19 Ask the assistant to draft, search or summarise
-<!-- from WORKBOOK.md sha256:d8332b39c92c -->
-Status: not done — the assistant's tools over the inbox are missing
+<!-- from WORKBOOK.md sha256:4dbc6330cc51 -->
+Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
 Screen: assistant
@@ -605,8 +607,8 @@ sends an email without the person's confirmation.
 Involved: BASE-F97
 
 ### EMAIL_INBOX-F20 Send a quote or an invoice from one of the business's accounts
-<!-- from WORKBOOK.md sha256:5832457b615a -->
-Status: not done — the extension point of the business's email and "Send from" in Invoicing are missing
+<!-- from WORKBOOK.md sha256:26f7108b201a -->
+Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
 Screen: Invoicing (the "Send by email" window of the quote and the invoice)
@@ -621,12 +623,13 @@ Out: the email, sent through the account's server and stored in its conversation
 always.
 If it fails: with no account connected or no access to any, the window does not offer **Send from** and the email goes
 out as today. If the chosen account asks to check the password, it is said and nothing goes out; if the server refuses
-it, the sending stays as not sent with its reason, like any sending of Invoicing.
+it, the sending stays as not sent with its reason, like any sending of Invoicing; if it does not answer, it stays as not
+sent in Invoicing and in the inbox, without being tried again on its own.
 Involved: INVOICE-F26, INVOICE-F34, EMAIL_INBOX-F13
 
 ### EMAIL_INBOX-F21 Erase a customer's conversations from their record
-<!-- from WORKBOOK.md sha256:475fa9d953f1 -->
-Status: not done — the reaction to erasing a record's data is missing
+<!-- from WORKBOOK.md sha256:a01ef3a92a02 -->
+Status: done
 Vertical: common
 Actor: system
 Screen: none (it is erased from the record, in Customers)
@@ -640,8 +643,8 @@ If it fails: the notice is retried; repeating it changes nothing.
 Involved: CUSTOMER-F16
 
 ### EMAIL_INBOX-F22 Merge two records of the same customer
-<!-- from WORKBOOK.md sha256:972817dc6e69 -->
-Status: not done — the reaction to merging records is missing
+<!-- from WORKBOOK.md sha256:033656ce8c4a -->
+Status: done
 Vertical: common
 Actor: system
 Screen: none (they are merged from Customers)
@@ -667,20 +670,24 @@ address is refused to them as an action without permission. Writing a new email 
 starts a new conversation, which says nothing about anyone.
 
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:94069863c8a7 -->
+<!-- from WORKBOOK.md sha256:5d03167b351e -->
 
 | Operation | What it returns | Flows |
 |---|---|---|
 | `email_inbox.account.list` | The accounts whoever asks has access to, with their unread conversations; in Settings, all of them, with their status, who sees them and their last reading | F01–F04, F09 |
-| `email_inbox.conversation.list` | Conversations of one account (or of all theirs), by view, with search by contact, subject or text, filters of status, assignment, unread, customer and who is waiting for a reply, and order | F09, F11 |
+| `email_inbox.conversation.list` | Conversations of one account (or of all theirs), by view, with search by contact, subject or text, filters of status, assignment, unread, customer, who is waiting for a reply and received since a day, and order | F09, F11 |
 | `email_inbox.conversation.detail` | One conversation (by id or by contact) with its record, its assignment, its status and its view | F09 |
 | `email_inbox.message.list` | The emails of a conversation, from the most recent to the oldest, with their attachments and their sending status | F09, F10, F12, F14 |
 | `email_inbox.note.list` | The internal notes of a conversation | F17 |
-| `email_inbox.agent.list` | The people with access to an account, to whom a conversation can be assigned | F15 |
+| `email_inbox.agent.list` | The people with access to an account, to whom a conversation can be assigned; without an account and for whoever can configure, the whole team (the "Who sees it" window) | F02, F15 |
+| `email_inbox.account.count_rejected` | How many accounts have stopped accepting their password: the bell's notice for whoever can configure; it is no tool of the assistant | F03 |
+| `email_inbox.note.get` | A note by its id: what the assistant's card names it by; it is no tool of the assistant and has no route | F17 |
+| `email_inbox.account.get` | An account by its id: what the assistant's card names it by; it is no tool of the assistant and has no route | F02, F04, F13 |
+| `email_inbox.message.get` | An email by its id: what the card names it by when its sending is retried; it is no tool of the assistant and has no route | F12, F13 |
 | `email_inbox.account.senders` | The accounts a person can send from: what the business's email reads to offer "Send from"; it is no tool of the assistant and has no route in the API | F20 |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:4437059453f7 -->
+<!-- from WORKBOOK.md sha256:1cddacd56c52 -->
 
 | Operation | What it does | Flows |
 |---|---|---|
@@ -699,6 +706,7 @@ starts a new conversation, which says nothing about anyone.
 | `email_inbox.conversation.move` | To "Important" or to "Other", once or always for its sender | F07 |
 | `email_inbox.conversation.link_customer` | Links to a record, creates the record or unlinks | F18 |
 | `email_inbox.note.add` / `email_inbox.note.delete` | Internal notes | F17 |
+| `email_inbox.account.set_chat` | Marks the account the business's chat uses, which then goes first (or unmarks it); it is no tool of the assistant and has no route in the API | F01 |
 
 From the system (no public route):
 
@@ -732,12 +740,13 @@ They carry identifiers, never an address, a name, a subject or the text of an em
   records by email address and creates records only with `customer.customer.create`.
 
 ### Who uses it
-<!-- from WORKBOOK.md sha256:ca7f12d5de63 -->
+<!-- from WORKBOOK.md sha256:401f7c9e27c7 -->
 
 - **Invoicing**, through the platform's business email: it reads the accounts each person can send from and sends
   through them (F20). Invoicing does not need the inbox: without it, or without accounts, it sends as always.
-- The **assistant**: every operation with a route, with human references ("answer Ana", "assign the Reformas Lema email
-  to Luis", "write from pedidos@ to the supplier"), with the accounts and permissions of whoever talks. Before changing
+- The **assistant**: every operation with a route except finding the settings, connecting and correcting an account
+  (the password never goes through the conversation), reading at once and opening an attachment, with human
+  references ("answer Ana", "assign the Reformas Lema email to Luis", "write from pedidos@ to the supplier"), with the accounts and permissions of whoever talks. Before changing
   anything it asks to confirm with its card (BASE-F97), which names each record as the screens name it, never by its
   id, and in a sending shows the whole email. For the assistant, an "email" and an "email account" are this inbox's.
 

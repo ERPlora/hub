@@ -126,6 +126,23 @@ def test_the_emails_of_an_account_out_of_reach_are_as_if_they_did_not_exist(thre
     assert excinfo.value.code == "email_inbox.no_access"
 
 
+def test_one_email_is_read_by_its_id_as_the_thread_shows_it(thread):
+    """What names an email on the card of sending it again: the email as its thread lists it."""
+    email = run("email_inbox.message.get", {"id": str(thread["answered"].id)}, as_person(thread["luis"]))
+    listed = run("email_inbox.message.list", {"id": str(thread["ana"].id)}, as_person(thread["luis"])).rows
+    assert email == next(row for row in listed if row.id == thread["answered"].id)
+    assert email.subject == "Re: Cita"
+
+
+def test_an_email_of_an_account_out_of_reach_or_gone_is_not_found(thread, make_user):
+    diego = make_user("diego")
+    make_account("info@salon.example", people=(diego.person,))
+    for wanted in (thread["answered"].id, uuid.uuid4()):
+        with pytest.raises(NotFound) as excinfo:
+            run("email_inbox.message.get", {"id": str(wanted)}, as_person(diego, role="hub_owner"))
+        assert excinfo.value.code == "email_inbox.no_access"
+
+
 # ── The chat's transcript ─────────────────────────────────────────────────────────────────────────────────────────────
 
 

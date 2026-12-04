@@ -9,7 +9,7 @@ import base64
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.email_inbox.models import Folder, OutgoingFile
 from apps.email_inbox.queries.access import conversation
@@ -23,14 +23,16 @@ def gone() -> NotFound:
     return NotFound(str(GONE), code=GONE_CODE)
 
 
-# Not an assistant tool: opening a file reads it, apart from its wait on the mailbox.
 @operation(
     "email_inbox.attachment.locate",
     kind="query",
     permission="email_inbox.view",
     input=AttachmentFetchIn,
     output=LocatedOut,
-    ai=INTERNAL,
+    ai={
+        "description": "Not an assistant tool: where a file of an email is, read apart from opening it.",
+        "risk": "high",
+    },
 )
 def locate(ctx: OperationContext, data: AttachmentFetchIn) -> dict:
     """Where the file ``attachment_id`` of an email of the conversation is; a conversation out of reach is

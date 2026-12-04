@@ -568,6 +568,12 @@ TITLED_IN_SPANISH = {
     **{f"customer.group.{action}:id": "Grupo" for action in ("delete", "update")},
     **{f"customer.tag.{action}:id": "Etiqueta" for action in ("delete", "update")},
     **{f"demo.item.{action}:id": "Elemento" for action in ("add_line", "delete", "update")},
+    **{f"email_inbox.conversation.{action}:id": "Conversación" for action in (
+        "assign", "link_customer", "mark_read", "move", "set_status",
+    )},
+    "email_inbox.message.retry:id": "Correo electrónico",
+    "email_inbox.note.add:id": "Conversación",
+    "email_inbox.note.delete:id": "Nota",
     **{f"flow.flow.{action}:id": "Automatización" for action in (
         "delete", "duplicate", "grant", "run", "set_enabled", "update",
     )},

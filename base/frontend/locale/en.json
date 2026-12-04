@@ -1540,6 +1540,7 @@
           "send": "Send",
           "serve": "Mark served",
           "set": "Change",
+          "set_access": "Change",
           "set_active": "Change",
           "set_appointment": "Change",
           "set_day": "Change",
@@ -1632,6 +1633,11 @@
             },
             "test_invoice": {
               "create": "Create test invoice"
+            }
+          },
+          "whatsapp_inbox": {
+            "channel": {
+              "disconnect": "Disconnect the number"
             }
           }
         }

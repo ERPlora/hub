@@ -84,3 +84,8 @@ def test_navigation_is_the_inbox_and_the_settings_with_registered_icons():
     ]
     registry = shell_icon_registry()
     assert "'settings-outline'" in registry
+
+
+def test_the_worker_reads_the_accounts_and_resumes_the_deliveries():
+    # Both tasks are declared once: a second ``scheduled_tasks`` in the class would silently drop the first.
+    assert [task["name"] for task in inbox().scheduled_tasks] == ["read_accounts", "resume_deliveries"]

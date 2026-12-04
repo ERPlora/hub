@@ -7,7 +7,7 @@ import { IonSpinner } from '@ionic/vue';
 import { ref } from 'vue';
 
 import { formatSize } from '../../../../base/frontend/lib/files';
-import { useLocale, useT } from '../composables/useT';
+import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { openAttachment } from '../lib/attachments';
 import type { MessageFileOut } from '../operations/messages';
 

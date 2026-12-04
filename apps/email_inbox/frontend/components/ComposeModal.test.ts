@@ -53,6 +53,12 @@ describe('ComposeModal', () => {
     expect((m.find('email-inbox-compose-from').element as HTMLElement & { value?: string }).value).toBe('a2');
   });
 
+  it('sets «From» once the person’s single account arrives after the window opened', async () => {
+    const m = await mountCompose({ accounts: [] });
+    await m.wrapper.setProps({ accounts: [ACCOUNTS[1]] });
+    expect((m.find('email-inbox-compose-from').element as HTMLElement & { value?: string }).value).toBe('a2');
+  });
+
   it('sends the new email with a key of its own, closes and opens its conversation', async () => {
     const m = await mountCompose({ accountId: 'a2' });
     await m.fill('email-inbox-compose-to', 'pablo@cosmetica.example');
