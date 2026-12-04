@@ -78,6 +78,14 @@ def test_a_source_is_its_list_whole_as_a_csv_with_amounts_in_units_and_moments_o
     assert row["last_purchase_at"] == timezone.localtime(bought, business_zone()).replace(tzinfo=None).isoformat()
 
 
+def test_moments_of_summer_and_winter_go_on_the_businesss_clock_with_no_offset_so_pandas_reads_them_as_dates():
+    """Madrid, the deployment's zone for a business without its own: 22:30 UTC is 00:30 the next day in summer and
+    23:30 in winter. With their offsets (+02:00 and +01:00) mixed in a column, pandas would leave it as text."""
+    Customer.objects.create(name="Summer", last_purchase_at=dt.datetime(2026, 6, 30, 22, 30, tzinfo=dt.UTC))
+    Customer.objects.create(name="Winter", last_purchase_at=dt.datetime(2026, 11, 3, 22, 30, tzinfo=dt.UTC))
+    assert [row["last_purchase_at"] for row in table(read("customers"))] == ["2026-07-01T00:30:00", "2026-11-03T23:30:00"]
+
+
 def test_every_page_is_read_once_in_the_order_they_were_created():
     for number in range(250):
         Customer.objects.create(name=f"Customer {number:03}")

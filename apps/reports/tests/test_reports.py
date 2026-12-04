@@ -5,28 +5,16 @@ import datetime as dt
 
 import pytest
 from live.errors import NotFound, PermissionDenied
-from live.models import OutboxEvent
-from live.operations import get
 
 from apps.reports import events
 from apps.reports.models import Block, Report
 
-from .conftest import HUB_DB, ctx_for, person_ctx
+from .conftest import HUB_DB, ctx_for, outbox, person_ctx, run, saved
 
 pytestmark = HUB_DB
 
 
-def run(name: str, data: dict, ctx=None):
-    op = get(name)
-    return op(ctx or ctx_for(), op.input.model_validate(data))
 
-
-def outbox() -> list[str]:
-    return list(OutboxEvent.objects.order_by("created_at", "id").values_list("name", flat=True))
-
-
-def saved(title: str = "November", **fields) -> Report:
-    return Report.objects.create(title=title, saved_at=dt.datetime(2026, 11, 30, tzinfo=dt.UTC), **fields)
 
 
 def block(report: Report, position: int = 1, **fields) -> Block:

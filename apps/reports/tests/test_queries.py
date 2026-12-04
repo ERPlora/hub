@@ -6,24 +6,16 @@ import datetime as dt
 import pytest
 from live.context import OperationContext
 from live.errors import NotFound, PermissionDenied
-from live.operations import get
 
 from apps.reports.models import Block, Report
 
-from .conftest import HUB_DB, A, ctx_for, person_ctx
+from .conftest import HUB_DB, A, ctx_for, person_ctx, run, saved
 
 pytestmark = HUB_DB
 
 NOW = dt.datetime(2026, 12, 2, 10, 0, tzinfo=dt.UTC)
 
 
-def run(name: str, data: dict, ctx=None):
-    op = get(name)
-    return op(ctx or ctx_for(), op.input.model_validate(data))
-
-
-def saved(title: str, **fields) -> Report:
-    return Report.objects.create(title=title, saved_at=NOW, **fields)
 
 
 def calculated(report: Report, by, position: int = 1) -> Block:
