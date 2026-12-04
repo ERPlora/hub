@@ -153,7 +153,7 @@ for (const size of SIZES) {
 
     // INVOICE-F35: the sheet of its invoice, with its blocks, fitting the screen; then the invoice.
     await convertQuote(page, 'B12345674', async (invoiceSheet) => {
-      await expect(invoiceSheet.locator('[data-testid=sheet-row-2]')).toContainText('Analysis of the copy');
+      await expect(invoiceSheet.locator('[data-testid=sheet-row-2-description]')).toHaveValue('Analysis of the copy');
       expect(await horizontalOverflow(page), 'the sheet of its invoice fits the screen').toBeLessThanOrEqual(0);
       await capture(page, `APP-INVOICE-F35-${size.label}`, { fullPage: true });
     });

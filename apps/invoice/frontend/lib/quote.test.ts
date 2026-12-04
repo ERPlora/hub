@@ -10,7 +10,6 @@ const EUR = { currency: 'EUR', decimals: 2 };
 const YEN = { currency: 'JPY', decimals: 0 };
 
 const line = (over: Partial<QuoteLineOut> = {}): QuoteLineOut => ({
-  id: 'ql1',
   position: 1,
   kind: 'item',
   description: 'Hours of work',

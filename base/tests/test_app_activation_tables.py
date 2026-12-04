@@ -97,11 +97,12 @@ def test_what_it_needs_goes_in_the_same_plan_even_when_some_of_it_is_created(hub
     answer = run(hub_a, "base.app.enable", "sale")
 
     assert answer["state"] == "creating"
-    assert {item["id"] for item in answer["along"]} == {"tax", "customer"}
-    assert {label: rows_of(hub_a)[label] for label in ("sale", "tax", "customer")} == {
+    assert {item["id"] for item in answer["along"]} == {"tax", "customer", "invoice"}
+    assert {label: rows_of(hub_a)[label] for label in ("sale", "tax", "customer", "invoice")} == {
         "sale": (CREATING, True),
         "tax": (CREATING, False),
         "customer": (CREATING, False),
+        "invoice": (CREATING, False),
     }
 
 

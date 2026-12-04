@@ -1,8 +1,9 @@
 <script setup lang="ts">
-// VeriFactu's record of a sale's fiscal document (VERIFACTU-F19): `verifactu.record.by_invoice`, followed live.
-// Renderless: the document mounts it only while VeriFactu is on, the person may read its records and the sale has
-// a fiscal document (`useLive` has no «skip»). It hands up the record (none while VeriFactu has none) or why it
-// could not be read, from the first answer on. Sales does not require VeriFactu: it asks only by the operation's name.
+// VeriFactu's record of a fiscal document (VERIFACTU-F19): `verifactu.record.by_invoice`, followed live. Invoicing's,
+// imported by Sales for its tickets. Renderless: the document mounts it only while VeriFactu is on, the person may read
+// its records and there is a fiscal document (`useLive` has no «skip»). It hands up the record (none while VeriFactu
+// has none) or why it could not be read, from the first answer on. Neither app requires VeriFactu: they ask only by the
+// operation's name.
 import { type ApiError, type OutputOf, useLive } from '@erplora/ui/sdk';
 import { watch } from 'vue';
 

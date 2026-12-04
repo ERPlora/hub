@@ -41,9 +41,9 @@ class InvoiceConfig(LiveAppConfig):
         "emailed and marked as paid, and the numbering series are managed here too, ready for VeriFactu."
     )
     verticals = ["hair_salon", "restaurant"]
-    # An invoice is born from a sale (its lines, amounts and frozen rules: a foreign key), its fiscal
-    # keys are tax's rules, and its recipient is copied from a customer's card.
-    requires = ["tax", "sale", "customer"]
+    # Its fiscal keys are tax's rules and its recipient is copied from a customer's card. What it needs of a sale
+    # it asks Sales by name: Sales requires Invoicing, so a business that only invoices by hand carries no POS.
+    requires = ["tax", "customer"]
     default_auto_field = "django.db.models.BigAutoField"
     # What these words mean to the Hub's assistant (base.assistant.relevance.synonyms). An invoice «pagada» or «pagado» is a paid
     # one (invoice.invoice.mark_paid), as «paid» is in English, and so is one marked «como cobrada», named by its

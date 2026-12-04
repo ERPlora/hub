@@ -299,13 +299,13 @@ describe('InvoiceSheetPage: the invoice of an accepted quote', () => {
   it('issues what the sheet says: a row retold and lowered, and no footnote nor «Attention of»', async () => {
     const s = await setupQuoteSheet();
     const [hours] = s.wrapper.findComponent(SheetLinesEditor).props('lines') as DraftLine[];
-    s.wrapper.findComponent(SheetLinesEditor).vm.$emit('update:lines', [{ ...hours, description: 'Hours, phase 1', quantity: '8' }]);
+    s.wrapper.findComponent(SheetLinesEditor).vm.$emit('update:lines', [{ ...hours, description: 'Hours, first week', quantity: '8' }]);
     s.wrapper.findComponent(SheetParties).vm.$emit('update:contact', '');
     s.wrapper.findComponent(SheetBody).vm.$emit('update:notes', '');
     await flush();
     const body = (await s.issue([200, INVOICED])) as Record<string, unknown>;
     expect([body.lines, body.notes, body.customer_contact]).toEqual([
-      [{ description: 'Hours, phase 1', quantity: '8', unit_price: 4000, tax_rate: '21', quote_line_id: 'ql1' }],
+      [{ description: 'Hours, first week', quantity: '8', unit_price: 4000, tax_rate: '21', quote_position: 1 }],
       '',
       '',
     ]);
@@ -325,7 +325,7 @@ describe('InvoiceSheetPage: the invoice of an accepted quote', () => {
       customer_contact: 'Luis Lema',
       notes: 'Materials not included',
       blocks: [{ kind: 'lines' }, { kind: 'text', title: 'Scope', body: 'Two days' }],
-      lines: [{ description: 'Hours of work', quantity: '20', unit_price: 4000, tax_rate: '21', quote_line_id: 'ql1' }],
+      lines: [{ description: 'Hours of work', quantity: '20', unit_price: 4000, tax_rate: '21', quote_position: 1 }],
     });
     expect(s.sent().some((sent) => sent.path === '/api/invoice/invoices')).toBe(false);
     expect(toastSuccess).toHaveBeenCalledWith('Invoice FACT-2026-000009 issued');

@@ -65,7 +65,7 @@ const loadError = computed(() => {
 const answered = computed(() => {
   const doc = quote.value;
   if (!doc || doc.status === 'draft' || doc.status === 'pending') return null;
-  if (doc.invoices.length) {
+  if (doc.status === 'invoiced' || doc.status === 'partially_invoiced') {
     const numbers = new Intl.ListFormat(locale.value, { type: 'conjunction' }).format(doc.invoices.map((invoice) => invoice.number));
     const key = doc.status === 'invoiced' ? 'invoiced' : 'partiallyInvoiced';
     return { tone: 'neutral' as const, heading: t(`invoice.sheet.answered.${key}`, { number: numbers }) };

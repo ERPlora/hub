@@ -29,5 +29,5 @@ export function rowsToInvoice(lines: readonly QuoteLineOut[]): QuoteLineOut[] {
 /** What is left of `lines` as the sheet keeps it, each item naming the quote's item it invoices. */
 export function invoiceLinesOf(lines: readonly QuoteLineOut[], locale: string, money: Money): DraftLine[] {
   const rows = rowsToInvoice(lines);
-  return draftLinesOf(rows, locale, money).map((line, index) => (line.kind === 'item' ? { ...line, source: rows[index].id } : line));
+  return draftLinesOf(rows, locale, money).map((line, index) => (line.kind === 'item' ? { ...line, source: rows[index].position } : line));
 }

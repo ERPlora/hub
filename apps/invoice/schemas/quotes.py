@@ -39,7 +39,7 @@ from apps.invoice.schemas.fields import (
     _refused,
     _text,
 )
-from apps.invoice.schemas.invoices import ManualLineIn, ManualTermsIn
+from apps.invoice.schemas.invoices import ManualTermsIn
 from base.schemas.assistant import IN_OWN_WORDS, names
 
 NAME_REQUIRED = _("Enter the customer's name or choose their card.")
@@ -169,11 +169,12 @@ class QuoteDecisionIn(QuoteRefIn):
     """A draft or pending quote the customer answered, or a draft sent to them."""
 
 
-class ConvertLineIn(ManualLineIn):
-    quote_line_id: UUID | None = Field(
+class ConvertLineIn(QuoteLineIn):
+    quote_position: int | None = Field(
         None,
-        description="Id of the quote's item this row invoices (the id of a line of invoice.quote.get): its quantity "
-        "counts as invoiced on that item. Leave it out on a row of the invoice's own.",
+        ge=1,
+        description="Position of the quote's item this row invoices (the position of a line of invoice.quote.get): "
+        "its quantity counts as invoiced on that item. Leave it out on a row of the invoice's own.",
     )
 
 
@@ -205,7 +206,7 @@ class QuoteConvertIn(QuoteRefIn, ManualTermsIn):
         max_length=100,
         title=gettext_noop("Lines"),
         description="The invoice's rows, 1 to 100, at least one an item, each item that invoices one of the quote's "
-        "with its quote_line_id: send them to invoice only part of the quote. Leave it out to invoice what is left: "
+        "with its quote_position: send them to invoice only part of the quote. Leave it out to invoice what is left: "
         "each item with the quantity not invoiced yet, its sections and the notes.",
     )
 
@@ -229,7 +230,6 @@ class QuoteListIn(PageIn):
 
 
 class QuoteLineOut(Schema):
-    id: UUID
     position: int
     kind: Kind
     description: str

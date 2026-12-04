@@ -43,7 +43,7 @@ def _manual_invoice(quote: Quote, data: QuoteConvertIn, rows: list[dict]) -> Inv
         "notes": _said(data.notes, quote.notes),
         "customer_contact": _said(data.customer_contact, quote.customer_contact),
         "blocks": _said(blocks, quote.blocks),
-        "lines": [{key: value for key, value in row.items() if key != "quote_line_id"} for row in rows],
+        "lines": [{key: value for key, value in row.items() if key != "quote_position"} for row in rows],
     }
     return InvoiceCreateIn.model_validate({**terms, **said})
 
@@ -57,17 +57,17 @@ def _rows(data: QuoteConvertIn, lines: list[QuoteLine]) -> list[dict]:
 def _checked(rows: list[dict], items: dict) -> None:
     """Refuses a row that names something other than one of the quote's items, or that is no item itself."""
     for index, row in enumerate(rows):
-        named = row.get("quote_line_id")
+        named = row.get("quote_position")
         if named is not None and (named not in items or row["kind"] != LineKind.ITEM):
             message = str(UNKNOWN_ROW)
-            raise Conflict(message, code="invoice.quote_row_unknown", fields={f"lines.{index}.quote_line_id": message})
+            raise Conflict(message, code="invoice.quote_row_unknown", fields={f"lines.{index}.quote_position": message})
 
 
 def _count(rows: list[dict], items: dict) -> bool:
     """Adds to each item of the quote what ``rows`` invoice of it; says whether any item still lacks something."""
     for row in rows:
-        if row.get("quote_line_id") is not None:
-            items[row["quote_line_id"]].invoiced_quantity += row["quantity"]
+        if row.get("quote_position") is not None:
+            items[row["quote_position"]].invoiced_quantity += row["quantity"]
     QuoteLine.objects.bulk_update(items.values(), ["invoiced_quantity"])
     return any(line.invoiced_quantity < line.quantity for line in items.values())
 
@@ -95,7 +95,7 @@ def _count(rows: list[dict], items: dict) -> bool:
         "with the quote's customer, contact person, notes and free blocks (blocks says which ones it carries) and what is "
         "left to invoice of it: each item with the quantity not invoiced yet, its sections and the notes. To invoice only "
         "part of it, give lines: the rows of the invoice, each item that invoices one of the quote's with its "
-        "quote_line_id and the quantity invoiced now. The quote is left partially_invoiced while some item lacks "
+        "quote_position and the quantity invoiced now. The quote is left partially_invoiced while some item lacks "
         "something, else invoiced. Give only what the invoice needs and the quote lacks, as invoice.invoice.create takes "
         "it: a full invoice (F1) needs the customer's tax details unless their card has them; the series, issue_date, "
         "due_date, payment details and withholding_rate are optional.",
@@ -108,7 +108,7 @@ def convert_quote(ctx: OperationContext, data: QuoteConvertIn) -> dict:
     if quote.status not in CONVERTIBLE:
         raise Conflict(str(NOT_ACCEPTED), code="invoice.quote_not_accepted")
     lines = list(quote.lines.order_by("position", "id"))
-    items = {line.id: line for line in lines if line.kind == LineKind.ITEM}
+    items = {line.position: line for line in lines if line.kind == LineKind.ITEM}
     rows = _rows(data, lines)
     _checked(rows, items)
     invoice = get(ISSUE_BY_HAND)(ctx, _manual_invoice(quote, data, rows))

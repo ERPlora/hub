@@ -17,7 +17,7 @@ def _row(line: QuoteLine, left) -> dict:
         "quantity": left,
         "unit_price": int(line.unit_price),
         "tax_rate": line.tax_rate,
-        "quote_line_id": line.id,
+        "quote_position": line.position,
     }
 
 
