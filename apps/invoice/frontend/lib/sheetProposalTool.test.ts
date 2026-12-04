@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { EUR, PAINTING as ROWS } from '../__tests__/proposals';
 import { plain } from './format';
-import { proposalReport, SHEET_PROPOSE } from './sheetProposalTool';
+import { IMPORT_ASKS, proposalReport, SHEET_PROPOSE } from './sheetProposalTool';
 import type { Proposal } from './sheetProposals';
 const PAINT: Proposal = {
   id: 1,
@@ -20,6 +20,8 @@ const UPKEEP: Proposal = {
   ],
 };
 const TERMS: Proposal = { id: 3, kind: 'block', place: 'after', block: { uid: 0, kind: 'text', title: 'Terms', body: 'Half now' } };
+const WEDDINGS = { name: 'Bodas Mar, S.L.', taxId: 'B-12345678', address: 'Calle Mayor 1', attention: 'Marta Ríos' };
+const CARD = { customer_id: 'c1', customer_name: 'Bodas Mar SL', customer_tax_id: 'B12345678', customer_address: 'Calle Mayor 1, 36201 Vigo, Spain', customer_country: 'ES' };
 
 const report = (added: Proposal[], pending = added, lines = ROWS) => proposalReport({ added, pending, lines, money: EUR, locale: 'es' });
 const plainText = (value: unknown) => plain(JSON.stringify(value));
@@ -34,6 +36,24 @@ describe('SHEET_PROPOSE', () => {
   it('tells the model that nothing is saved and that it asks what it does not understand', () => {
     expect(SHEET_PROPOSE.description).toMatch(/nothing is saved/i);
     expect(SHEET_PROPOSE.description).toMatch(/ask the person/i);
+  });
+
+  it('takes who the document is for: their name, tax ID, address and the person it is addressed to', () => {
+    expect(SHEET_PROPOSE.parameters.properties.customer).toMatchObject({
+      type: 'object',
+      properties: { name: { type: 'string' }, tax_id: { type: 'string' }, address: { type: 'string' }, attention: { type: 'string' } },
+      required: ['name'],
+    });
+  });
+
+  it('tells the model to propose an attached document whole, in the words people ask for it in English and in Spanish', () => {
+    expect(IMPORT_ASKS.en.length).toBeGreaterThanOrEqual(2);
+    expect(IMPORT_ASKS.es).toEqual(expect.arrayContaining(['pásame este presupuesto a la app', 'rellena la hoja con este PDF']));
+    for (const ask of [...IMPORT_ASKS.en, ...IMPORT_ASKS.es]) expect(SHEET_PROPOSE.description).toContain(`«${ask}»`);
+    expect(SHEET_PROPOSE.description).toMatch(/PDF, Word or Excel/);
+    expect(SHEET_PROPOSE.description).toMatch(/after the terms and conditions[^.]*one annex block/i);
+    expect(SHEET_PROPOSE.description).toMatch(/never keep the file/i);
+    expect(SHEET_PROPOSE.description.length).toBeLessThanOrEqual(4000);
   });
 });
 
@@ -70,5 +90,18 @@ describe('proposalReport', () => {
       { where: 'above the table', block: { kind: 'text', title: 'Terms', body: 'Half now' } },
       { where: 'at the end of the document, as an annex', block: { kind: 'annex', title: 'Plan', body: 'Rooms' } },
     ]);
+  });
+
+  it('says the customer chosen from Customers, with what its card says, or that only the document’s name goes', () => {
+    const chosen = report([{ id: 6, kind: 'customer', customer: WEDDINGS, card: CARD }]).proposed[0];
+    expect(chosen).toEqual({
+      where: 'the customer, at the top of the sheet',
+      customer: { name: 'Bodas Mar SL', from_customers: true, tax_id: 'B12345678', address: 'Calle Mayor 1, 36201 Vigo, Spain', attention: 'Marta Ríos' },
+    });
+    const named = report([{ id: 7, kind: 'customer', customer: { ...WEDDINGS, attention: '' }, card: null }]).proposed[0];
+    expect(named.customer).toMatchObject({ name: 'Bodas Mar, S.L.', from_customers: false, attention: '' });
+    expect(named.customer?.note).toMatch(/only its name goes on the quote/i);
+    expect(named.customer?.note).toContain('B-12345678');
+    expect(named.customer?.note).toContain('Calle Mayor 1');
   });
 });

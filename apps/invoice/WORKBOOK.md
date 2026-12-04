@@ -421,8 +421,8 @@ abrió, con lo del presupuesto y los datos de la ficha del cliente, sale sin pre
 | INVOICE-F37 | Pasar un presupuesto de borrador a pendiente | hecho |
 | INVOICE-F38 | Emitir una factura a mano sobre su hoja | hecho |
 | INVOICE-F39 | Guardar y elegir el modelo de los presupuestos y las facturas | hecho |
-| INVOICE-F40 | Pedir al asistente partidas y bloques para la hoja abierta | no hecho — faltan las herramientas que la hoja ofrece al asistente y lo propuesto resaltado en ella |
-| INVOICE-F41 | Pasar a la hoja un presupuesto en PDF, Word o Excel con el asistente | no hecho — falta proponer en la hoja el documento entero |
+| INVOICE-F40 | Pedir al asistente partidas y bloques para la hoja abierta | hecho |
+| INVOICE-F41 | Pasar a la hoja un presupuesto en PDF, Word o Excel con el asistente | parcial — falta cambiar hablando lo que ya está en la hoja y su recorrido de QA con PDF, Word y Excel |
 
 ### INVOICE-F01 El tique (factura simplificada) que nace al cobrar
 Estado: hecho — Ventas lo pide dentro del mismo cobro
@@ -1591,22 +1591,26 @@ entiende un precio, un tipo o la sección donde va, pregunta antes de proponer.
 Implicados: INVOICE-F28, INVOICE-F29, INVOICE-F36, INVOICE-F38, INVOICE-F41
 
 ### INVOICE-F41 Pasar a la hoja un presupuesto en PDF, Word o Excel con el asistente
-Estado: no hecho — falta proponer en la hoja el documento entero
+Estado: parcial — falta cambiar hablando lo que ya está en la hoja y su recorrido de QA con PDF, Word y Excel
 Actor: empleado, responsable, administrador, asistente
 Pantalla: Presupuestos, asistente
 Pasos:
 1. Abre la hoja de un presupuesto nuevo y, en el asistente, adjunta el presupuesto que ya tienes en PDF, Word o Excel:
-   «rellena la hoja con este presupuesto».
-2. El asistente lo lee y lo propone en la hoja, resaltado como en INVOICE-F40: el cliente (si una sola ficha de Clientes
-   encaja, la elige; si no, deja el nombre escrito), «A la atención de», las partidas por secciones, las notas, los bloques
-   con título, la nota al pie y el anexo.
+   «rellena la hoja con este presupuesto», «rellena la hoja con este PDF» o «pásame este presupuesto a la app».
+2. El asistente lo lee y lo propone en la hoja, resaltado como en INVOICE-F40: el cliente con su «A la atención de», las
+   partidas por secciones con sus notas, los textos de antes de la tabla encima de ella, las condiciones y los textos del
+   final bajo los totales y, como anexo, todo lo que va después de las condiciones. El cliente se busca en Clientes por su
+   NIF y, si ninguna ficha lo tiene, por su nombre: si una sola ficha encaja, sale con su NIF y su domicilio y «Aceptar» la
+   elige; si no, sale solo el nombre del documento, que es lo que guarda un presupuesto sin ficha.
 3. Los importes, los subtotales y el total los calcula la app con las cantidades, los precios y los tipos del documento.
    Ajústalo hablando («quita la nota del final», «sube el precio por hora a 45 €») o a mano.
 4. «Aceptar» lo deja en la hoja, y «Guardar» lo guarda como un presupuesto en borrador (INVOICE-F37).
 Entra: el fichero, en PDF, Word o Excel, y lo que pide la persona.
 Sale: la hoja rellena con lo propuesto, que no se guarda hasta «Guardar».
 Si falla: un fichero que no se puede abrir (protegido o dañado), el asistente lo dice y no propone nada. Lo que no entiende
-(una línea sin precio, un tipo que no es del territorio fiscal del negocio) lo pregunta antes de proponerlo.
+(una línea sin precio, un tipo que no es del territorio fiscal del negocio) lo pregunta antes de proponerlo. Con dos fichas
+que encajan, sin permiso para ver los clientes o sin poder leer Clientes, sale solo el nombre, y la ficha se elige con
+«Asignar cliente». La hoja de una factura a mano no recibe el cliente del asistente: su destinatario va en su cabecera.
 Implicados: INVOICE-F28, INVOICE-F36, INVOICE-F37, INVOICE-F40
 
 ## Servicios: lo que entra y lo que sale
@@ -1677,7 +1681,7 @@ Todas menos el Excel, los PDF y los A4 de la pantalla se pueden seguir en vivo.
 | Cambia una serie | llevar las series | F13 | `invoice.series.update` |
 | Guarda el emisor | configurar el emisor | F21 | `invoice.issuer.update` |
 | Guarda los datos de cobro (solo lo que se envía) | configurar el emisor | F27 | `invoice.payment_details.update` |
-| Hace un presupuesto en borrador, numerado en la numeración de presupuestos, con sus filas y sus bloques; nace de su modelo | hacer presupuestos | F28, F36, F39, F40 | `invoice.quote.create` |
+| Hace un presupuesto en borrador, numerado en la numeración de presupuestos, con sus filas y sus bloques; nace de su modelo | hacer presupuestos | F28, F36, F39, F40, F41 | `invoice.quote.create` |
 | Cambia un presupuesto en borrador o pendiente (solo lo que se envía; una ficha vacía lo desenlaza, y otro modelo solo cambia su logo y su color) | hacer presupuestos | F29, F36, F39, F40 | `invoice.quote.update` |
 | Marca un presupuesto en borrador o pendiente como aceptado | hacer presupuestos | F30 | `invoice.quote.accept` |
 | Marca un presupuesto en borrador o pendiente como rechazado | hacer presupuestos | F30 | `invoice.quote.reject` |
@@ -1776,8 +1780,9 @@ lo reintenta a los 2, 4, 8… segundos hasta 8 veces; pasado eso, sale con «Emi
   nunca por el territorio de hoy: la misma regla que la cifra de impuestos de Ventas (SALE-F28), que dice el
   impuesto de las ventas del periodo, «Impuestos» si mezclan, y el del territorio solo sin ventas.
 - **Clientes** (requisito): la ficha del cliente (nombre o empresa, NIF, domicilio y país) que rellena
-  los datos fiscales en el alta manual, en la sustitución y en la F1 de una venta que no los trae; y su correo, el que se
-  propone al enviar una factura (F26).
+  los datos fiscales en el alta manual, en la sustitución y en la F1 de una venta que no los trae; su correo, el que se
+  propone al enviar una factura (F26); y, en la hoja de un presupuesto, `customer.customer.list` y
+  `customer.customer.detail` para encontrar la ficha del cliente de un documento que se pasa con el asistente (F41).
 - **Plataforma**: la moneda del negocio (`base.business.get`, la de su país), que guarda la factura que haces a mano; y su
   logo, el que enseña un modelo sin logo propio y el A4 de un documento sin modelo (INVOICE-F39).
 - **Impresión** (por nombre, sin requisito): `printing.job.create` con la página A4 de una factura para la
@@ -2665,6 +2670,5 @@ se publican en esa pestaña. Lo que esas partes dejaron de decir, y quien mantie
 Lo que no entra tiene su issue abierta:
 
 - Las piezas compartidas que la app pide a `@erplora/ui` y aún no han llegado: [`UI-REQUESTS.md`](UI-REQUESTS.md).
-- Lo que falta de la hoja del documento: el asistente que propone en la hoja (INVOICE-F40): hub#3006.
 - Pasar a la hoja un presupuesto en PDF, Word o Excel con el asistente (INVOICE-F41): hub#2996.
 - Elegir de una lista el formato del número de una serie: hub#3007.

@@ -476,6 +476,7 @@
   height: 44px;
   margin: 0;
 }
-.sheet-proposal > .sheet-text {
+.sheet-proposal > .sheet-text,
+.sheet-proposal > .sheet-party__details {
   padding: 0 12px 6px;
 }

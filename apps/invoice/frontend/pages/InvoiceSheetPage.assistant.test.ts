@@ -29,9 +29,11 @@ describe('InvoiceSheetPage and the assistant', () => {
     expect(offered()).toEqual([]);
   });
 
-  it('has no payment terms block to propose: an invoice says its payment in its head', async () => {
-    await setupSheet();
+  it('has no payment terms block nor customer to propose: an invoice says its payment and its recipient in its head', async () => {
+    const s = await setupSheet();
     expect(() => proposeOnPage({ blocks: [{ kind: 'payment' }] })).toThrowError('An invoice says how it is paid in its head');
+    expect(() => proposeOnPage({ customer: { name: 'Bodas Mar SL' } })).toThrowError('only a quote’s customer can be proposed');
+    expect(s.sent().filter((sent) => sent.path.startsWith('/api/customer/'))).toEqual([]);
   });
 
   it('on the invoice of an accepted quote proposes blocks and no rows', async () => {

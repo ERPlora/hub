@@ -1,18 +1,34 @@
 // The tool an open sheet offers the assistant (INVOICE-F40): what it is for the model, its arguments, and what the model
 // hears once it has proposed: what was proposed and where, with the amounts as the sheet paints them, the sheet's sections
-// and totals without what waits, and the total once everything waiting is accepted.
+// and totals without what waits, and the total once everything waiting is accepted. A quote's customer and a whole
+// document the person attaches (INVOICE-F41) are proposed with it too.
 import type { DraftLine } from '../components/lines';
 import { centsFromAmount, formatMoney, type Money } from './format';
-import { type BlockPlace, type Proposal, type ProposedRows, sectionOf, withRows } from './sheetProposals';
+import { type BlockPlace, type Proposal, type ProposedParty, type ProposedRows, sectionOf, withRows } from './sheetProposals';
 import { sheetFigures } from './sheetFigures';
 
+/** What people say to have the document they attach put on the open sheet, quoted to the model in the description. */
+export const IMPORT_ASKS = {
+  en: ['fill the sheet with this quote', 'fill the sheet with this PDF', 'put this quote into the app'],
+  es: ['rellena la hoja con este presupuesto', 'rellena la hoja con este PDF', 'pásame este presupuesto a la app'],
+};
+
+const quoted = [...IMPORT_ASKS.en, ...IMPORT_ASKS.es].map((ask) => `«${ask}»`).join(', ');
+
 const DESCRIPTION = [
-  'Proposes rows (items, sections, notes) and text blocks on the quote or manual invoice the person has open on its sheet.',
+  'Proposes rows (items, sections, notes), text blocks and, on a quote, its customer on the quote or manual invoice the person has open on its sheet.',
   'Use it for whatever the person asks to add to that open sheet, instead of the operations that change a saved quote.',
   'Nothing is saved: each proposal waits on the sheet, highlighted, for the person to accept or undo it; the totals count',
   'it only once accepted, and the document is kept only when the person saves it on the sheet.',
   'Prices are unit prices WITHOUT tax in the business’s currency; leave tax_rate out for the business’s general rate.',
   'If a price, a tax rate or the section where something goes is not clear, ask the person before proposing.',
+  `To fill the sheet with a document the person attaches, a quote in PDF, Word or Excel (${quoted}), propose it whole in one call:`,
+  'its customer; its rows in their order, with each section and note; the texts before its table (an introduction, the scope) as',
+  'text blocks above the table; its terms, conditions and closing notes as text blocks under the totals; and everything after the',
+  'terms and conditions (plans, technical detail, further pages) as one annex block with its text.',
+  'Give quantities, unit prices and tax rates as the document says them, never amounts or totals: the sheet computes them, and if',
+  'total_once_accepted differs from the document’s total, tell the person.',
+  'The attached file is read for you: never keep the file in Files nor hand it to another tool for this.',
 ].join(' ');
 
 export const SHEET_PROPOSE = {
@@ -37,6 +53,18 @@ export const SHEET_PROPOSE = {
         },
       },
       section: { type: 'string', description: 'The title of a section already on the sheet: the rows go at its end. Leave it out for the end of the table.' },
+      customer: {
+        type: 'object',
+        description:
+          'Quotes only: who the document is for, as it says it. The sheet looks them up in Customers by tax ID, then by name, and picks the card when only one fits; otherwise only the name goes on the quote.',
+        properties: {
+          name: { type: 'string', description: 'Their name or their company’s, as the document writes it.' },
+          tax_id: { type: 'string', description: 'Their tax ID (NIF, CIF, VAT number), if the document says it.' },
+          address: { type: 'string', description: 'Their address, if the document says it.' },
+          attention: { type: 'string', description: 'The person it is addressed to («Attention of»), if the document says one.' },
+        },
+        required: ['name'],
+      },
       blocks: {
         type: 'array',
         description: 'Text blocks around the table.',
@@ -60,6 +88,7 @@ export const SHEET_PROPOSE = {
 
 const WAITING = 'Nothing is saved. Each proposal waits on the sheet, highlighted, for the person to accept or undo it; the totals count it only once accepted, and the document is kept only when the person saves it on the sheet.';
 const BLOCK_PLACES: Record<BlockPlace, string> = { before: 'above the table', after: 'under the totals', end: 'at the end of the document, as an annex' };
+const CUSTOMER_PLACE = 'the customer, at the top of the sheet';
 
 interface Said {
   money?: Money;
@@ -75,10 +104,20 @@ interface RowSaid {
   amount?: string;
 }
 
+interface CustomerSaid {
+  name: string;
+  from_customers: boolean;
+  tax_id?: string;
+  address?: string;
+  attention: string;
+  note?: string;
+}
+
 export interface ProposedSaid {
   where: string;
   rows?: RowSaid[];
   block?: { kind: string; title: string; body: string };
+  customer?: CustomerSaid;
 }
 
 export interface ProposalReport {
@@ -107,8 +146,17 @@ function rowsWhere(proposed: ProposedRows, lines: readonly DraftLine[]): string 
   return last ? `at the end of the table, in section ${named(last)}` : 'at the end of the table';
 }
 
+function customerSaid({ customer, card }: ProposedParty): CustomerSaid {
+  const { attention } = customer;
+  if (card) return { name: card.customer_name, from_customers: true, tax_id: card.customer_tax_id, address: card.customer_address, attention };
+  const details = [customer.taxId && `tax ID ${customer.taxId}`, customer.address && `address ${customer.address}`].filter(Boolean).join(', ');
+  const which = details ? ` (${details})` : '';
+  return { name: customer.name, from_customers: false, attention, note: `No single card of Customers is this customer${which}: only its name goes on the quote, without a tax ID or an address.` };
+}
+
 function proposedSaid(proposal: Proposal, lines: readonly DraftLine[], said: Said): ProposedSaid {
   if (proposal.kind === 'rows') return { where: rowsWhere(proposal, lines), rows: rowsSaid(proposal, said) };
+  if (proposal.kind === 'customer') return { where: CUSTOMER_PLACE, customer: customerSaid(proposal) };
   const { kind, title, body } = proposal.block;
   return { where: BLOCK_PLACES[proposal.place], block: { kind, title, body } };
 }
