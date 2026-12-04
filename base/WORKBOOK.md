@@ -5232,7 +5232,14 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   a `MAX_ROUNDS` = 20 (de live) va a la pasarela sin herramientas y con `LAST_ROUND` en las
   instrucciones, para que el modelo conteste con lo hecho y lo que falta; lo que pide después no corre ni saca tarjeta
   ni recibo, y vuelve con `base.assistant_out_of_steps` (`OUT_OF_STEPS`) para que conteste, y si aun así pide otra
-  cosa, corta con `assistant.too_many_steps`; la llamada que espera su tarjeta vuelve con `shown`, la
+  cosa, corta con `assistant.too_many_steps`; la pantalla abierta puede ofrecer herramientas suyas en `page_tools`
+  (hasta 16: `name`, en minúsculas y con palabras unidas por un solo `_`, así que nunca coincide con una del Hub;
+  `description` en inglés y `parameters`, el JSON Schema de sus argumentos), y el modelo las recibe detrás de las del
+  Hub, nunca en la última ronda, con una frase en las instrucciones que las nombra y dice que no guardan nada
+  (`base/assistant/page_tools.py`); sus llamadas las hace la pantalla y llegan ya contestadas en `messages`, sin
+  tarjeta, recibo ni permiso del Hub (lo que se guarde después lo comprueba su operación), gastan ronda como las demás
+  y una que llegue en `pending` se rechaza como cualquiera que no se ofreció; sin `page_tools`, a erplora.com no
+  va nada de ellas (`base/tests/test_page_tools.py`); la llamada que espera su tarjeta vuelve con `shown`, la
   huella de lo que enseñó (`assistant.fingerprint`: sus datos y «Lo que va a pasar» como los ve la persona, más el id
   de cada registro que leyó, por sus datos marcados con `names(…)` —por id o por nombre— y por su `check`), y el
   panel la devuelve tal cual con el «sí»; con él la tarjeta se vuelve a dibujar y, si la huella no coincide (o no
