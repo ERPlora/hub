@@ -12,12 +12,15 @@ from django.core import mail
 from django.core.files.storage import storages
 from live.errors import NotFound, OperationError, PermissionDenied
 
+from apps.invoice.models import InvoiceEmail
 from apps.invoice.tests.conftest import A, B, HUB_DB, ISSUER, ctx_for, run
 from apps.invoice.tests.emailed import ANA, emails, mail_server_fails, owned, owner, send
 from apps.invoice.tests.manual import manual
 from apps.invoice.tests.quoted import WORK, change, make_quote
 from apps.invoice.tests.test_email_copies import attached, store_fails
+from base.storage import hub_prefix
 from base.tenancy.context import current_alias, use_hub
+from base.tenancy.tests.hubs import HUB_B_ID
 from base.tests.test_images import hub_files
 
 __all__ = ["hub_files", "owner", "send"]
@@ -180,6 +183,22 @@ def test_another_business_never_reads_this_ones_copy(send, hub_b):
         assert refused(lambda: copy_of(invoice, in_a, theirs)) == "invoice.not_found"
         assert content(copy_of(their_invoice, in_b, theirs)) == mail.outbox[1].attachments[0][1]
     assert content(copy_of(invoice, in_a)) == mail.outbox[0].attachments[0][1]
+
+
+def test_a_copy_named_outside_its_folder_is_never_read(send, settings, tmp_path):
+    """On a disk store a name that climbs out of the folder reaches another business's files: it is no copy."""
+    settings.STORAGES = {**settings.STORAGES, "hub_files": {"BACKEND": "django.core.files.storage.FileSystemStorage",
+                                                            "OPTIONS": {"location": str(tmp_path)}}}
+    storages._storages.pop("hub_files", None)
+    theirs = tmp_path / hub_prefix(HUB_B_ID) / "invoice" / "sent" / "theirs.pdf"
+    theirs.parent.mkdir(parents=True)
+    theirs.write_bytes(b"%PDF-their own")
+    invoice = manual()
+    email = send(invoice, to=ANA)
+    InvoiceEmail.objects.filter(pk=email.id).update(copy_name=f"invoice/sent/../../../{hub_prefix(HUB_B_ID)}/invoice/sent/theirs.pdf")
+
+    assert refused(lambda: copy_of(invoice, email)) == "invoice.email_copy_not_found"
+    assert [(row.copied, row.copy_error) for row in emails(invoice).emails] == [(False, "")]
 
 
 def test_an_employee_gets_those_of_their_invoices_and_never_someone_elses(send, make_user):
