@@ -1,14 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
+import { EUR, PAINTING } from '../__tests__/proposals';
 import type { DraftLine } from '../components/lines';
 import { blockAt, readProposal, rowsAt, sectionOf, withBlock, withRows, type ProposalSheet } from './sheetProposals';
 import type { SheetBlock } from './sheetBlocks';
 
-const EUR = { currency: 'EUR', decimals: 2 };
 const YEN = { currency: 'JPY', decimals: 0 };
 const ROWS: DraftLine[] = [
-  { uid: 1, kind: 'section', description: 'Painting', quantity: '', price: '', taxRate: '' },
-  { uid: 2, kind: 'item', description: 'Walls', quantity: '2', price: '100', taxRate: '21' },
+  ...PAINTING,
   { uid: 5, kind: 'section', description: 'Upkeep', quantity: '', price: '', taxRate: '' },
   { uid: 6, kind: 'item', description: 'Visit', quantity: '1', price: '30', taxRate: '21' },
 ];

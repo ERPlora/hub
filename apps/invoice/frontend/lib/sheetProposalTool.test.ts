@@ -1,15 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import type { DraftLine } from '../components/lines';
+import { EUR, PAINTING as ROWS } from '../__tests__/proposals';
 import { plain } from './format';
 import { proposalReport, SHEET_PROPOSE } from './sheetProposalTool';
 import type { Proposal } from './sheetProposals';
-
-const EUR = { currency: 'EUR', decimals: 2 };
-const ROWS: DraftLine[] = [
-  { uid: 1, kind: 'section', description: 'Painting', quantity: '', price: '', taxRate: '' },
-  { uid: 2, kind: 'item', description: 'Walls', quantity: '2', price: '100', taxRate: '21' },
-];
 const PAINT: Proposal = {
   id: 1,
   kind: 'rows',

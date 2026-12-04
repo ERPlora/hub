@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ref } from 'vue';
 
+import { EUR, PAINTING } from '../__tests__/proposals';
 import { say as t } from '../__tests__/sheet';
 import type { DraftLine } from '../components/lines';
 import type { Money } from '../lib/format';
@@ -8,12 +9,7 @@ import type { SheetBlock } from '../lib/sheetBlocks';
 import { sheetFigures } from '../lib/sheetFigures';
 import { useSheetProposals } from './useSheetProposals';
 
-const EUR = { currency: 'EUR', decimals: 2 };
-const ROWS: DraftLine[] = [
-  { uid: 1, kind: 'section', description: 'Painting', quantity: '', price: '', taxRate: '' },
-  { uid: 2, kind: 'item', description: 'Walls', quantity: '2', price: '100', taxRate: '21' },
-  { uid: 3, kind: 'section', description: 'Upkeep', quantity: '', price: '', taxRate: '' },
-];
+const ROWS: DraftLine[] = [...PAINTING, { uid: 3, kind: 'section', description: 'Upkeep', quantity: '', price: '', taxRate: '' }];
 const BLOCKS: SheetBlock[] = [{ uid: 1, kind: 'lines' }, { uid: 2, kind: 'text', title: 'Terms', body: 'Half now' }];
 const PAINT = { rows: [{ description: 'Paint', price: 45 }], section: 'Painting' };
 const signal = new AbortController().signal;
