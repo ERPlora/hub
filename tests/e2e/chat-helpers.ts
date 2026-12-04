@@ -245,6 +245,29 @@ print(json.dumps([{key: str(head[name] or "") for key, name in fields.items()} f
   return JSON.parse(out) as MailboxEmail[];
 }
 
+/** An email as its reader sees it: its heads decoded and the text of its plain part. */
+export interface ReadEmail {
+  from: string;
+  to: string;
+  subject: string;
+  messageId: string;
+  inReplyTo: string;
+  text: string;
+}
+
+/** The email `raw`, as the fake SMTP server took it, read as a mail program reads it. */
+export function readEmail(raw: string): ReadEmail {
+  const code = `
+import json, sys
+from email import message_from_bytes, policy
+mail = message_from_bytes(sys.stdin.buffer.read(), policy=policy.default)
+heads = {"from": "From", "to": "To", "subject": "Subject", "messageId": "Message-ID", "inReplyTo": "In-Reply-To"}
+body = mail.get_body(preferencelist=("plain",))
+print(json.dumps({**{key: str(mail[name] or "") for key, name in heads.items()}, "text": body.get_content() if body else ""}))
+`;
+  return JSON.parse(execFileSync('uv', ['run', 'python', '-c', code], { cwd: HUB_DIR, encoding: 'utf8', input: raw })) as ReadEmail;
+}
+
 /** The Message-ID of the newest message of the conversation whose contact is `email`, written by `direction`. */
 export function messageIdOf(email: string, direction: 'inbound' | 'outbound'): string {
   return psql(
