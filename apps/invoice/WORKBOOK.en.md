@@ -397,7 +397,7 @@ opened, with the quote's content and the details of the customer's card, it leav
 quote.
 
 ## Flows
-<!-- from WORKBOOK.md sha256:4bd1205851d9 -->
+<!-- from WORKBOOK.md sha256:0ddbc03ae7cc -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -443,6 +443,9 @@ quote.
 | INVOICE-F41 | Bring a quote in PDF, Word or Excel onto the sheet with the assistant | done |
 | INVOICE-F42 | Change by talking what is already on the sheet | not done — the assistant only changes what is still proposed (hub#3106) |
 | INVOICE-F43 | Download the PDF the customer received in each email | not done — the emails do not keep the PDF they carried (hub#3115) |
+| INVOICE-F44 | See the month's revenue on the Home | not done — Invoicing puts no panel on the Home (hub#3121) |
+| INVOICE-F45 | See the revenue report | not done — there is no revenue screen (hub#3121) |
+| INVOICE-F46 | Ask the assistant how much the business has invoiced | not done — the assistant cannot read the revenue of a period (hub#3121) |
 
 ### INVOICE-F01 The ticket (simplified invoice) born when charging
 <!-- from WORKBOOK.md sha256:420fc999d774 -->
@@ -1130,7 +1133,7 @@ Involved: VERIFACTU-F13, INVOICE-F03, INVOICE-F05, INVOICE-F08, INVOICE-F12, INV
 INVOICE-F17, INVOICE-F19, HUBS-F39 (erplora.com), BASE-F11, BASE-F40
 
 ### INVOICE-F24 Download the issued invoices in Excel
-<!-- from WORKBOOK.md sha256:09578b93d648 -->
+<!-- from WORKBOOK.md sha256:f9e0702fd5e9 -->
 Status: done
 Actor: owner, administrator, manager, accountancy firm, assistant
 Screen: Invoices
@@ -1155,7 +1158,7 @@ Out: the file; nothing changes. With no invoice, the button is off.
 If it fails: an employee does not have the button and the API answers that they have no permission; if the business is
 busy or another failure prevents it, a notice says that the invoices could not be downloaded and why, and it can be
 tapped again.
-Involved: INVOICE-F16, BASE-F112
+Involved: INVOICE-F16, INVOICE-F45, BASE-F112
 
 ### INVOICE-F25 Download an invoice in PDF
 <!-- from WORKBOOK.md sha256:03052aa46e28 -->
@@ -1730,6 +1733,81 @@ now, "The sent PDF could not be downloaded. Try again.". An employee only downlo
 else's, "Invoice not found.". One of a quote that does not exist, "Quote not found.". The accountant downloads those of
 the invoices; the quotes are not theirs.
 Involved: INVOICE-F26, INVOICE-F34, INVOICE-F25, INVOICE-F33, INVOICE-F29
+
+### INVOICE-F44 See the month's revenue on the Home
+<!-- from WORKBOOK.md sha256:2e461cc5b4ec -->
+Status: not done — Invoicing puts no panel on the Home (hub#3121)
+Actor: owner, administrator, manager, accountancy firm
+Screen: Home
+Steps:
+1. On the Home's board the figure "Revenue this month" is there from the start: what was invoiced without VAT from the
+   1st until today, with the rectifying invoices already taken off, in the business's currency.
+2. Under the figure, how it goes against the same stretch of the previous month, from the 1st to the same day: "+12% vs
+   last month", in green if it goes up and in red if it goes down. If nothing was invoiced in that stretch of the previous
+   month, there is no comparison.
+3. Tapping the figure opens the revenue report of this month.
+4. With ⋮ ("Customise panel") "Revenue, last 12 months" can be added: one bar per month with its revenue without VAT,
+   from the oldest to the current month, with the short name of the month under it; above it come the month and its
+   amount, those of the current month until you tap another.
+5. Both update on their own, without reloading, when a ticket or an invoice is issued or rectified on any device of the
+   business.
+In: the same documents the revenue report counts; today, in the business's time zone.
+Out: nothing saved.
+If it fails: a month with nothing invoiced says €0.00, which is a real zero. A figure that cannot be read says "Could not
+load" with "Retry", never the figure from before. Whoever does not see everyone's invoices and the business totals (an
+employee) does not have these panels.
+Involved: BASE-F06, BASE-F07, BASE-F08, BASE-F119, INVOICE-F45
+
+### INVOICE-F45 See the revenue report
+<!-- from WORKBOOK.md sha256:18da0bdd71de -->
+Status: not done — there is no revenue screen (hub#3121)
+Actor: owner, administrator, manager, accountancy firm
+Screen: Revenue
+Steps:
+1. In **Invoicing → Revenue**, or by tapping the revenue figure of the Home, choose the period: "This month", which comes
+   from the start, "Last month", "This quarter" or "This year". They are calendar months, quarters and years, and today
+   is the business's day, in its time zone.
+2. At the top, four figures of the period: "Revenue without VAT", with how it goes against the same stretch of the
+   previous period (if the period has not ended yet, up to the same day), in green if it goes up and in red if it goes
+   down; "Rectified", what the rectifying invoices take off, in negative and already taken off the revenue; "VAT", with
+   the equivalence surcharge if there is any; and "Total with VAT".
+3. Below, "Last 12 months": one bar per month with its revenue without VAT, up to the current month.
+4. "By VAT rate": one row per rate with its base and its tax; the rows add up to the revenue and the VAT above.
+5. "Top customers": the ten who have been invoiced the most in the period, without VAT and with how many documents; the
+   tickets and invoices without a customer go together under "No customer".
+6. "Download in Excel" downloads, for example, "revenue-2026-12.xlsx": the documents that count in the period, with the
+   same columns as the Excel of the issued invoices. The sum of its "Total" column is the report's "Total with VAT".
+In: the documents issued in the period, by their issue date: the tickets, the invoices and the rectifying invoices, which
+take off. Every sale charged at the POS already leaves its ticket or its invoice, so the sales are not added on top. A
+voided sale leaves its ticket and its rectifying invoice, which cancel out. The full invoice that replaces a ticket does
+not count: its amount is already in the ticket, even if it is from another month. An invoice counts from the moment it
+is issued, paid or not. Quotes do not count.
+Out: nothing saved; the Excel is not kept in the Hub.
+If it fails: a period with nothing invoiced says €0.00 in its figures and "There are no documents in this period" in the
+lists; with nothing in the previous stretch, there is no comparison. If it cannot be read: "The revenue report could not
+be loaded" with "Retry". A charged sale that could not be invoiced counts when its document is issued, on the day it is
+issued. Whoever does not see everyone's invoices and the business totals (an employee) does not have the screen, and the
+API answers that they have no permission.
+Involved: INVOICE-F24, INVOICE-F44, INVOICE-F46, BASE-F119
+
+### INVOICE-F46 Ask the assistant how much the business has invoiced
+<!-- from WORKBOOK.md sha256:c69ef4bca308 -->
+Status: not done — the assistant cannot read the revenue of a period (hub#3121)
+Actor: owner, administrator, manager, accountancy firm, assistant
+Screen: assistant
+Steps:
+1. Ask the assistant: "how much have I invoiced this month?", "how much did we invoice last month?", "how is the quarter
+   going against the previous one?", "who are my top customers this year?".
+2. It answers with the figures of the period, the same as the revenue report: the revenue without VAT and how it goes
+   against the same stretch of the previous period, what was rectified, the VAT and the total with VAT; and, if asked,
+   the split by VAT rate or the top customers.
+3. For another stretch ("in October", "last year") it answers the same for that stretch, compared with the previous
+   stretch of the same length.
+In: what the person asks; the same documents the revenue report counts.
+Out: the answer; nothing saved.
+If it fails: if it does not understand the period, it asks which one. To whoever does not see everyone's invoices and the
+business totals (an employee) it says they have no permission to see the business's revenue.
+Involved: INVOICE-F44, INVOICE-F45, BASE-F119
 
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:8fb8b9e9c251 -->

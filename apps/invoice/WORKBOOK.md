@@ -426,6 +426,9 @@ abrió, con lo del presupuesto y los datos de la ficha del cliente, sale sin pre
 | INVOICE-F41 | Pasar a la hoja un presupuesto en PDF, Word o Excel con el asistente | hecho |
 | INVOICE-F42 | Cambiar hablando lo que ya está en la hoja | no hecho — el asistente solo cambia lo que sigue propuesto (hub#3106) |
 | INVOICE-F43 | Descargar el PDF que recibió el cliente en cada envío | no hecho — los correos no guardan el PDF que llevaban (hub#3115) |
+| INVOICE-F44 | Ver en el Inicio los ingresos del mes | no hecho — la Facturación no pone ningún panel en el Inicio (hub#3121) |
+| INVOICE-F45 | Ver el informe de ingresos | no hecho — no hay pantalla de ingresos (hub#3121) |
+| INVOICE-F46 | Preguntar al asistente cuánto ha facturado el negocio | no hecho — el asistente no puede leer los ingresos de un periodo (hub#3121) |
 
 ### INVOICE-F01 El tique (factura simplificada) que nace al cobrar
 Estado: hecho — Ventas lo pide dentro del mismo cobro
@@ -1109,7 +1112,7 @@ Entra: las facturas que la persona ve y que la lista filtra.
 Sale: el fichero; nada cambia. Sin ninguna factura, el botón está apagado.
 Si falla: un empleado no tiene el botón y la API le responde que no tiene permiso; si el negocio está ocupado u otro
 fallo lo impide, un aviso dice que no se han podido descargar las facturas y por qué, y se puede volver a pulsar.
-Implicados: INVOICE-F16, BASE-F112
+Implicados: INVOICE-F16, INVOICE-F45, BASE-F112
 
 ### INVOICE-F25 Descargar en PDF una factura
 Estado: hecho
@@ -1663,6 +1666,77 @@ enviado. Vuelve a intentarlo.». Un empleado solo descarga los de sus facturas; 
 de un presupuesto que no existe, «Presupuesto no encontrado.». La gestoría descarga los de las facturas; los presupuestos
 no son suyos.
 Implicados: INVOICE-F26, INVOICE-F34, INVOICE-F25, INVOICE-F33, INVOICE-F29
+
+### INVOICE-F44 Ver en el Inicio los ingresos del mes
+Estado: no hecho — la Facturación no pone ningún panel en el Inicio (hub#3121)
+Actor: propietario, administrador, responsable, gestoría
+Pantalla: Inicio
+Pasos:
+1. En el tablero del Inicio sale de entrada la cifra «Ingresos de este mes»: lo facturado sin IVA desde el día 1 hasta
+   hoy, con las rectificativas ya restadas, en la moneda del negocio.
+2. Bajo la cifra, cómo va frente al mismo tramo del mes anterior, del día 1 al mismo día: «+12 % frente al mes anterior»,
+   en verde si sube y en rojo si baja. Si en ese tramo del mes anterior no se facturó nada, no hay comparación.
+3. Al tocar la cifra se abre el informe de ingresos de este mes.
+4. Con ⋮ («Personalizar panel») se puede añadir «Ingresos, últimos 12 meses»: una barra por mes con sus ingresos sin
+   IVA, del más antiguo al mes actual, con el nombre corto del mes debajo; encima salen el mes y su importe, los del mes
+   actual hasta que tocas otro.
+5. Los dos se ponen al día solos, sin recargar, cuando se emite o se rectifica un tique o una factura en cualquier
+   dispositivo del negocio.
+Entra: los mismos documentos que cuenta el informe de ingresos; el día de hoy, en la zona horaria del negocio.
+Sale: nada guardado.
+Si falla: un mes sin nada facturado dice 0,00 €, que es un cero de verdad. Una cifra que no se puede leer dice «No se pudo
+cargar» con «Reintentar», nunca la cifra de antes. Quien no ve las facturas de todos y los totales del negocio (un
+empleado) no tiene estos paneles.
+Implicados: BASE-F06, BASE-F07, BASE-F08, BASE-F119, INVOICE-F45
+
+### INVOICE-F45 Ver el informe de ingresos
+Estado: no hecho — no hay pantalla de ingresos (hub#3121)
+Actor: propietario, administrador, responsable, gestoría
+Pantalla: Ingresos
+Pasos:
+1. En **Facturación → Ingresos**, o tocando la cifra de ingresos del Inicio, elige el periodo: «Este mes», que sale de
+   entrada, «Mes pasado», «Este trimestre» o «Este año». Son meses, trimestres y años de calendario, y hoy es el día del
+   negocio, en su zona horaria.
+2. Arriba, cuatro cifras del periodo: «Ingresos sin IVA», con cómo va frente al mismo tramo del periodo anterior (si el
+   periodo aún no ha terminado, hasta el mismo día), en verde si sube y en rojo si baja; «Rectificado», lo que restan las
+   rectificativas, en negativo y ya descontado de los ingresos; «IVA», con el recargo de equivalencia si lo hay; y «Total
+   con IVA».
+3. Debajo, «Últimos 12 meses»: una barra por mes con sus ingresos sin IVA, hasta el mes actual.
+4. «Por tipo de IVA»: una fila por tipo con su base y su cuota; las filas suman los ingresos y el IVA de arriba.
+5. «Mejores clientes»: los diez que más han facturado en el periodo, sin IVA y con cuántos documentos; los tiques y las
+   facturas sin cliente van juntos en «Sin cliente».
+6. «Descargar en Excel» baja, por ejemplo, «ingresos-2026-12.xlsx»: los documentos que cuentan en el periodo, con las
+   mismas columnas que el Excel de las facturas emitidas. La suma de su columna «Total» es el «Total con IVA» del informe.
+Entra: los documentos emitidos en el periodo, por su fecha de expedición: los tiques, las facturas y las rectificativas,
+que restan. Cada venta cobrada en el TPV ya deja su tique o su factura, así que las ventas no se suman aparte. Una venta
+anulada deja su tique y su rectificativa, que se compensan. La factura completa que sustituye a un tique no cuenta: su
+importe ya está en el tique, aunque sea de otro mes. Una factura cuenta desde que se emite, cobrada o no. Los
+presupuestos no cuentan.
+Sale: nada guardado; el Excel no se guarda en el Hub.
+Si falla: un periodo sin nada facturado dice 0,00 € en sus cifras y «No hay documentos en este periodo» en las listas; sin
+nada en el tramo anterior, no hay comparación. Si no se puede leer: «No se ha podido cargar el informe de ingresos» con
+«Reintentar». Una venta cobrada que no se ha podido facturar cuenta cuando se emite su documento, en el día en que se
+emite. Quien no ve las facturas de todos y los totales del negocio (un empleado) no tiene la pantalla, y la API le
+responde que no tiene permiso.
+Implicados: INVOICE-F24, INVOICE-F44, INVOICE-F46, BASE-F119
+
+### INVOICE-F46 Preguntar al asistente cuánto ha facturado el negocio
+Estado: no hecho — el asistente no puede leer los ingresos de un periodo (hub#3121)
+Actor: propietario, administrador, responsable, gestoría, asistente
+Pantalla: asistente
+Pasos:
+1. Pregunta al asistente: «¿cuánto he facturado este mes?», «¿cuánto facturamos el mes pasado?», «¿cómo va el trimestre
+   frente al anterior?», «¿quiénes son mis mejores clientes este año?».
+2. Contesta con las cifras del periodo, las mismas del informe de ingresos: los ingresos sin IVA y cómo van frente al
+   mismo tramo del periodo anterior, lo rectificado, el IVA y el total con IVA; y, si se le pide, el reparto por tipo de
+   IVA o los mejores clientes.
+3. Para otro tramo («en octubre», «el año pasado») contesta lo mismo de ese tramo, comparado con el tramo anterior de la
+   misma duración.
+Entra: lo que pregunta la persona; los mismos documentos que cuenta el informe de ingresos.
+Sale: la respuesta; nada guardado.
+Si falla: si no entiende el periodo, pregunta cuál. A quien no ve las facturas de todos y los totales del negocio (un
+empleado) le dice que no tiene permiso para ver los ingresos del negocio.
+Implicados: INVOICE-F44, INVOICE-F45, BASE-F119
 
 ## Servicios: lo que entra y lo que sale
 
@@ -2729,3 +2803,5 @@ Lo que no entra tiene su issue abierta:
 - Cambiar hablando lo que ya está en la hoja de un presupuesto o de una factura, aceptado o escrito a mano (INVOICE-F42):
   hub#3106.
 - Elegir de una lista el formato del número de una serie: hub#3007.
+- Los ingresos del mes en el Inicio, el informe de ingresos con su Excel y la pregunta al asistente por lo facturado
+  (INVOICE-F44, INVOICE-F45 e INVOICE-F46): hub#3121.
