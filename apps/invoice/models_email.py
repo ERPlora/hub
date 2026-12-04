@@ -53,6 +53,14 @@ class InvoiceEmail(UUIDModel):
     send_from = models.EmailField(
         pgettext_lazy("invoice email", "sent from"), max_length=ADDRESS_MAX_LENGTH, blank=True, default="", db_default=""
     )
+    # Its PDF as the mail server got it, under the hub's prefix of the file store (``services/email_copies.py``); empty
+    # when it has none, and then ``copy_error`` says why when the store failed.
+    copy_name = models.CharField(
+        pgettext_lazy("invoice email", "copy of the PDF"), max_length=100, blank=True, default="", db_default=""
+    )
+    copy_error = models.CharField(
+        pgettext_lazy("invoice email", "why the PDF has no copy"), max_length=60, blank=True, default="", db_default=""
+    )
 
     class Meta:
         verbose_name = _("email of an invoice")

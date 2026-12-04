@@ -1,4 +1,4 @@
-# Apart from 0022: undone, the statuses fit the narrower column again, in a transaction of their own, before 0022
+# Apart from 0023: undone, the statuses fit the narrower column again, in a transaction of their own, before 0023
 # narrows it.
 
 from django.db import migrations
@@ -27,7 +27,7 @@ def invoice_once_by_the_first(apps, schema_editor):
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('invoice', '0022_quote_invoicing'),
+        ('invoice', '0023_quote_invoicing'),
     ]
 
     operations = [
