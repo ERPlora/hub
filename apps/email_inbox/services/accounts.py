@@ -19,7 +19,7 @@ from live.operations import atomic, operation
 from live.outbox import record_event
 
 from apps.email_inbox import credentials, discovery, events, mailserver
-from apps.email_inbox.mailserver import Endpoint, MailServerError, PasswordRejected, Refused
+from apps.email_inbox.mailserver import Endpoint, MailServerError, PasswordRejected, Refused, ServerNotAllowed
 from apps.email_inbox.models import Account, AccountAccess
 from apps.email_inbox.queries.access import NO_ACCESS, NO_ACCESS_CODE
 from apps.email_inbox.queries.accounts import CONFIGURE, people_of, team, team_roles
@@ -76,10 +76,19 @@ def _failure(error: MailServerError) -> OperationError:
     return OperationError(str(SERVER_UNREACHABLE), code="email_inbox.server_unreachable", status=503)
 
 
+def _not_public(error: ServerNotAllowed, incoming: Endpoint, outgoing: Endpoint) -> InvalidPayload:
+    """The refusal of a host that is not a public internet address, under each server written with it."""
+    sides = {"imap_host": incoming.host, "smtp_host": outgoing.host}
+    fields = {field: error.message for field, host in sides.items() if host == error.host}
+    return InvalidPayload(error.message, code="email_inbox.server_not_allowed", fields=fields)
+
+
 def _try(incoming: Endpoint, outgoing: Endpoint, password: str) -> None:
     _refuse_microsoft("", incoming.host, outgoing.host)
     try:
         mailserver.probe(incoming, outgoing, password)
+    except ServerNotAllowed as error:
+        raise _not_public(error, incoming, outgoing) from None
     except MailServerError as error:
         raise _failure(error) from None
 

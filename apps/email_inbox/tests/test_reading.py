@@ -188,6 +188,18 @@ def test_a_server_that_does_not_answer_is_tried_again_and_its_silence_is_noted(a
     assert account.sync_claimed_until is None
 
 
+def test_a_server_inside_is_noted_as_not_answering_with_why_and_never_connected_to(fake_mail, account, settings):
+    settings.EMAIL_INBOX_TRUSTED_ADDRESSES = []
+
+    account = read_again(account)
+
+    assert (account.status, account.status_message) == (
+        "unreachable",
+        "That server cannot be used: it is not a public internet address.",
+    )
+    assert fake_mail.commands == []
+
+
 def test_an_account_disconnected_before_its_reading_is_not_read(fake_mail, account):
     Account.objects.filter(pk=account.pk).delete()
 

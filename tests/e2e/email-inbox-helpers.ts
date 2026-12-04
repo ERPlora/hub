@@ -3,8 +3,9 @@
 // The fake servers are the inbox's own (`uv run python -m apps.email_inbox.tests.fake_mail`), started before the run
 // with `--state-dir $E2E_FAKE_MAIL_DIR` and a user per address the specs use (password `E2E_FAKE_MAIL_PASSWORD`), and
 // the Hub of the stack started with `SSL_CERT_FILE=$E2E_FAKE_MAIL_DIR/ca-bundle.pem`, which makes it trust them as it
-// trusts any server. A mail dropped into `seed/<address>/<folder>/` arrives in that mailbox; what their SMTP server
-// takes lands in `received/`.
+// trusts any server, and with `DJANGO_SETTINGS_MODULE=config.settings_e2e`, which lets it connect to this machine's
+// address, where they listen (the Hub only connects to a public internet address). A mail dropped into
+// `seed/<address>/<folder>/` arrives in that mailbox; what their SMTP server takes lands in `received/`.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -137,12 +138,13 @@ print(op(system_context(Scope("host", "a")), op.input.model_validate({})).model_
 }
 
 /** Runs `code` in a shell on `a`'s database, as the worker would: what is handed over after its COMMIT is done in that
- *  process, and the shell trusts the fake servers' certificate as the stack's Hub does. Gives what it printed last. */
+ *  process, and the shell trusts the fake servers' certificate and address as the stack's Hub does. Gives what it
+ *  printed last. */
 function inA(code: string, env: Record<string, string> = {}): string {
   const out = execFileSync('uv', ['run', 'python', 'manage.py', 'shell', '--hub', 'a', '-c', code], {
     cwd: HUB_DIR,
     encoding: 'utf8',
-    env: { ...process.env, SSL_CERT_FILE: join(DIR, 'ca-bundle.pem'), ...env },
+    env: { ...process.env, SSL_CERT_FILE: join(DIR, 'ca-bundle.pem'), DJANGO_SETTINGS_MODULE: 'config.settings_e2e', ...env },
   });
   return out.trim().split('\n').at(-1) ?? '';
 }

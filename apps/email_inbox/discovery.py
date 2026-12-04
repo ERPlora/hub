@@ -1,7 +1,11 @@
 """Where an address's mail servers are, found as Thunderbird finds them: ``autoconfig.<domain>`` and the domain's
 ``.well-known`` place first, then Mozilla's public database (ISPDB), each in Thunderbird's ``config-v1.1.xml`` format
 (https://wiki.mozilla.org/Thunderbird/Autoconfiguration). Only over HTTPS, with short waits; nothing found and the
-servers are written by hand. Nothing is checked here: the servers decide when they are tried.
+servers are written by hand. Nothing of what is found is checked here: the servers decide when they are tried.
+
+Each place is asked as ``mailserver`` connects: at the public internet address its name was checked to have
+(``mailserver.server_address``), with the name as its host and for TLS, and a redirect is never followed: a place that
+is not one, or that sends elsewhere, is a place with nothing.
 
 Microsoft 365 and Outlook.com no longer take a password, and are known by their domains or by the servers a
 configuration names; Gmail, by its domains or its IMAP server (it keeps its own copy of what is sent).
@@ -12,10 +16,11 @@ from dataclasses import dataclass
 
 import httpx
 
-from apps.email_inbox.mailserver import Endpoint
+from apps.email_inbox.mailserver import Endpoint, ServerNotAllowed, server_address
 from apps.email_inbox.models import Security
 
 ISPDB = "https://autoconfig.thunderbird.net/v1.1/{domain}"
+HTTPS_PORT = 443
 TIMEOUT = httpx.Timeout(5.0)
 #: A configuration is a few kilobytes: anything bigger is not one.
 MAX_BYTES = 256 * 1024
@@ -89,8 +94,15 @@ def _parsed(document: bytes, address: str) -> Found | None:
 
 
 def _fetched(client: httpx.Client, url: str, params: dict) -> bytes | None:
+    asked = httpx.URL(url)
+    name = asked.raw_host.decode()  # as the name server and TLS know it: a domain with accents, in punycode
     try:
-        with client.stream("GET", url, params=params) as response:
+        address = server_address(name, HTTPS_PORT)
+    except ServerNotAllowed, OSError:
+        return None
+    pinned = {"headers": {"Host": name}, "extensions": {"sni_hostname": name}}
+    try:
+        with client.stream("GET", asked.copy_with(host=address), params=params, **pinned) as response:
             if response.status_code != 200:
                 return None
             body = b""
@@ -112,7 +124,7 @@ def discover(address: str) -> Found | None:
         (f"https://{domain}/.well-known/autoconfig/mail/config-v1.1.xml", {"emailaddress": address}),
         (ISPDB.format(domain=domain), {}),
     ]
-    with httpx.Client(timeout=TIMEOUT, follow_redirects=True) as client:
+    with httpx.Client(timeout=TIMEOUT, follow_redirects=False) as client:
         for url, params in places:
             document = _fetched(client, url, params)
             found = _parsed(document, address) if document else None

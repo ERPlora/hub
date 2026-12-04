@@ -147,3 +147,12 @@ def test_the_mailbox_refusing_the_password_or_not_answering(fake_mail, mailbox):
     assert transmit.keep(Endpoint("127.0.0.1", closed_port(), "ssl", ADDRESS), PASSWORD, b"x", "INBOX").kind == (
         transmit.NO_ANSWER
     )
+
+
+def test_a_server_inside_is_taken_as_not_answering_and_never_connected_to(fake_mail, mailbox, settings):
+    settings.EMAIL_INBOX_TRUSTED_ADDRESSES = []
+    incoming, outgoing = endpoints(fake_mail)
+    why = "That server cannot be used: it is not a public internet address."
+    assert transmit.send(outgoing, PASSWORD, reply()) == transmit.Outcome(transmit.NO_ANSWER, why)
+    assert transmit.keep(incoming, PASSWORD, b"x", "INBOX") == transmit.Outcome(transmit.NO_ANSWER, why)
+    assert (fake_mail.commands, fake_mail.received) == ([], [])
