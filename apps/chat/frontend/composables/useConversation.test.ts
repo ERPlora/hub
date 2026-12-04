@@ -6,6 +6,7 @@ import { type ApiClient, ApiError } from '@erplora/ui/sdk';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { effectScope, nextTick } from 'vue';
 
+import { fakeDoor as door } from '../__tests__/mount-chat';
 import { useConversation } from './useConversation';
 import { type KeyDeps, useConversationKey } from './useConversationKey';
 
@@ -14,21 +15,6 @@ const NOT_FOUND = new ApiError(404, 'chat.conversation_not_found', 'This link no
 
 function message(id: string, author: 'customer' | 'agent' = 'customer'): SupportChatMessage {
   return { id, author, author_name: author === 'agent' ? 'Marta' : 'Carmen', text: id, created_at: '2030-03-05T10:00:00Z', attachments: [] };
-}
-
-type Answer = unknown | Error | (() => Promise<unknown>);
-
-/** The door's answers by operation, each a list taken in turn (the last one repeats). */
-function door(answers: Record<string, Answer[]>) {
-  const calls: { op: string; input: Record<string, unknown> }[] = [];
-  const call = vi.fn(async (op: string, input: Record<string, unknown>) => {
-    calls.push({ op, input });
-    const list = answers[op] ?? [];
-    const answer = list.length > 1 ? list.shift() : list[0];
-    if (answer instanceof Error) throw answer;
-    return typeof answer === 'function' ? (answer as () => Promise<unknown>)() : answer;
-  });
-  return { api: { call } as unknown as ApiClient, calls };
 }
 
 function memory(stored: Record<string, string> = {}): KeyDeps {

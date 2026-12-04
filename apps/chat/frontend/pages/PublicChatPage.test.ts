@@ -1,16 +1,30 @@
 // Chat → the chat page a customer opens without a session (`/p/<slug>/chat`, CHAT-F06, F13): the business's logo and
-// name with «Chat» on top, and every call through base's public door (`/p/<slug>/api/<operation>`, the input as the
-// JSON body), never the team's API nor its live stream. Closed, it says so and leads to the website if there is one.
+// name with «Chat» on top, and every call through base's public door for the business's slug (its addresses are
+// `lib/door.test.ts`'s), never the team's API nor its live stream. Closed, it says so and leads to the website if there
+// is one.
+import { ApiError } from '@erplora/ui/sdk';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { pressEnter } from '../../../../base/frontend/__tests__/settings-form';
-import { CHAT_MESSAGES, click, ionValue, mountInShell, settle, VISITOR } from '../__tests__/mount-chat';
+import {
+  CHAT_MESSAGES,
+  click,
+  type DoorAnswer,
+  fakeDoor,
+  memoryStorage,
+  mountInShell,
+  settle,
+  startAsCarmen,
+  VISITOR,
+  writeMessage,
+} from '../__tests__/mount-chat';
+import { openDoor } from '../lib/door';
 import type { PublicPageOut } from '../operations';
 import PublicChatPage from './PublicChatPage.vue';
 
+vi.mock('../lib/door', () => ({ openDoor: vi.fn() }));
+
 const KEY = 'k'.repeat(43);
-const DOOR = '/p/salon-aurora/api/';
 const PAGE: PublicPageOut = {
   business_name: 'Salón Aurora',
   logo_url: '/media/salon-aurora.png',
@@ -24,36 +38,11 @@ const SENT = {
   message: { id: 'm1', author: 'customer', author_name: 'Carmen', text: 'Hola', created_at: new Date().toISOString(), attachments: [] },
 };
 
-/** What the page posted through the door: the operation and its body. */
-let posted: { op: string; body: unknown }[] = [];
-
-/** The door answers by operation, each a list taken in turn (the last one repeats). */
-function door(answers: Record<string, [number, unknown][]>): void {
-  posted = [];
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async (url: string, init: RequestInit) => {
-      const op = url.startsWith(DOOR) ? url.slice(DOOR.length) : url;
-      posted.push({ op, body: JSON.parse(String(init.body ?? 'null')) });
-      const list = answers[op] ?? [[404, { error: { code: 'not_found', message: 'Not found' } }]];
-      const [status, body] = (list.length > 1 ? list.shift() : list[0]) as [number, unknown];
-      return Response.json(body, { status });
-    }),
-  );
-}
-
-function memoryStorage(): Storage {
-  const items = new Map<string, string>();
-  return {
-    get length() {
-      return items.size;
-    },
-    clear: () => items.clear(),
-    getItem: (key) => items.get(key) ?? null,
-    key: (index) => [...items.keys()][index] ?? null,
-    removeItem: (key) => void items.delete(key),
-    setItem: (key, value) => void items.set(key, String(value)),
-  };
+/** The business's door answers by operation; returns what the page called it with. */
+function door(answers: Record<string, DoorAnswer | DoorAnswer[]>) {
+  const fake = fakeDoor(answers);
+  vi.mocked(openDoor).mockReturnValue(fake.api);
+  return fake.calls;
 }
 
 async function open(locale: 'en' | 'es' = 'en') {
@@ -72,18 +61,21 @@ async function open(locale: 'en' | 'es' = 'en') {
 }
 
 beforeEach(() => {
-  document.cookie = 'hub_csrftoken=tok';
   vi.stubGlobal('localStorage', memoryStorage());
   window.history.replaceState(null, '', '/p/salon-aurora/chat');
 });
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.mocked(openDoor).mockReset();
+});
 
 describe('PublicChatPage', () => {
-  it('opens the business’s chat through the public door, never the team’s API nor its live stream', async () => {
-    door({ 'chat.public.page': [[200, PAGE]] });
+  it('opens the business’s chat through its public door, never the team’s API nor its live stream', async () => {
+    const calls = door({ 'chat.public.page': PAGE });
     const s = await open();
-    expect(posted).toEqual([{ op: 'chat.public.page', body: {} }]);
+    expect(vi.mocked(openDoor).mock.calls.map(([, slug]) => slug)).toEqual(['salon-aurora']);
+    expect(calls).toEqual([{ op: 'chat.public.page', input: {} }]);
     expect(s.find('chat-door-business-name').text()).toBe('Salón Aurora');
     expect(s.find('chat-door-business-logo').attributes('src')).toBe('/media/salon-aurora.png');
     expect(s.find('chat-door-title').text()).toBe('Chat');
@@ -93,22 +85,17 @@ describe('PublicChatPage', () => {
   });
 
   it('sends the first message through the door, with the name and the email', async () => {
-    door({ 'chat.public.page': [[200, PAGE]], 'chat.public.send': [[200, SENT]] });
+    const calls = door({ 'chat.public.page': PAGE, 'chat.public.send': SENT });
     const s = await open();
-    await ionValue(s.inDoc('chat-start-name'), 'Carmen', 'ionInput');
-    await ionValue(s.inDoc('chat-start-email'), 'carmen@example.com', 'ionInput');
-    await pressEnter(s.inDoc('chat-start'));
-    s.inDoc('support-chat-input')?.dispatchEvent(new CustomEvent('ionInput', { detail: { value: 'Hola' } }));
-    await settle();
-    await click(s.inDoc('support-chat-send'));
-    await settle();
-    expect(posted[1]).toMatchObject({ op: 'chat.public.send', body: { key: '', name: 'Carmen', email: 'carmen@example.com', text: 'Hola' } });
+    await startAsCarmen(s);
+    await writeMessage(s, 'Hola');
+    expect(calls[1]).toMatchObject({ op: 'chat.public.send', input: { key: '', name: 'Carmen', email: 'carmen@example.com', text: 'Hola' } });
     expect(localStorage.getItem('chat.key.salon-aurora')).toBe(KEY);
     expect(s.wrapper.findAll('[data-testid="support-chat-message"]')).toHaveLength(1);
   });
 
   it('says a closed chat, without a way to write, and leads to the published website', async () => {
-    door({ 'chat.public.page': [[200, { ...PAGE, open: false }]] });
+    door({ 'chat.public.page': { ...PAGE, open: false } });
     const s = await open();
     expect(s.find('chat-door-closed').text()).toContain('Salón Aurora\'s chat is not available');
     expect((s.inDoc('chat-door-to-website') as HTMLElement & { href?: string }).href).toBe('/');
@@ -118,15 +105,15 @@ describe('PublicChatPage', () => {
 
   it('leads nowhere when the business has no website, nor reads a kept conversation', async () => {
     localStorage.setItem('chat.key.salon-aurora', KEY);
-    door({ 'chat.public.page': [[200, { ...PAGE, open: false, website_url: '' }]] });
+    const calls = door({ 'chat.public.page': { ...PAGE, open: false, website_url: '' } });
     const s = await open();
     expect(s.find('chat-door-closed').exists()).toBe(true);
     expect(s.find('chat-door-to-website').exists()).toBe(false);
-    expect(posted.map(({ op }) => op)).toEqual(['chat.public.page']);
+    expect(calls.map(({ op }) => op)).toEqual(['chat.public.page']);
   });
 
   it('says why the chat did not load, and loads it again on «Try again»', async () => {
-    door({ 'chat.public.page': [[503, { error: { code: 'base.hub_busy', message: 'The business is busy.' } }], [200, PAGE]] });
+    door({ 'chat.public.page': [new ApiError(503, 'base.hub_busy', 'The business is busy.'), PAGE] });
     const s = await open();
     expect(s.find('chat-door-error').text()).toContain('The chat could not be loaded');
     expect(s.find('chat-door-error').text()).toContain('The business is busy.');
@@ -137,7 +124,7 @@ describe('PublicChatPage', () => {
   });
 
   it('speaks Spanish, and names a business without a name', async () => {
-    door({ 'chat.public.page': [[200, { ...PAGE, business_name: '', open: false }]] });
+    door({ 'chat.public.page': { ...PAGE, business_name: '', open: false } });
     const s = await open('es');
     expect(s.find('chat-door-closed').text()).toContain('El chat de este negocio no está disponible');
     expect(s.find('chat-door-to-website').text()).toBe('Ir a la web');
