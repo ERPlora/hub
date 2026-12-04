@@ -1,13 +1,44 @@
 """Fixtures of the Redsys tests: every test with the database runs inside business A's own database (``hub_a``), as
-production does; business B (``hub_b``) has its own beside it."""
+production does; business B (``hub_b``) has its own beside it. Redsys's live environment is never at hand: a test that
+needs the production deployment asks for ``on_production``."""
 
 import uuid
 
+import pytest
+from cryptography.fernet import Fernet
+
 from apps.redsys.models import Payment, Refund
-from base.tenancy.tests.business import HUB_DB, in_business_a
+from apps.sale.tests.conftest import ctx_for, make_user, run
+from base.tenancy.tests.business import HOST, HUB_DB, HUB_DB_COMMITTED, A, B, in_business_a
 from base.tenancy.tests.concurrency import hub_staff
 
-__all__ = ["HUB_DB", "hub_staff", "in_business_a"]
+__all__ = [
+    "A", "B", "HOST", "HUB_DB", "HUB_DB_COMMITTED", "ctx_for", "hub_staff", "in_business_a", "make_user", "run",
+]
+
+#: The key Redsys publishes for its test merchant, as a business's own: never to be read anywhere but by signing.
+SECRET = "sq7HjrUOBfKmC576ILgskD5srU870gJ7"
+DETAILS = {"merchant_code": "999008881", "terminal": "001"}
+
+
+@pytest.fixture(autouse=True)
+def deployment(settings):
+    """Pre-production, and a server key that seals what the business keeps."""
+    settings.ERPLORA_ENVIRONMENT, settings.DEBUG = "pre", False
+    settings.REDSYS_CREDENTIALS_KEY = Fernet.generate_key().decode()
+    return settings
+
+
+@pytest.fixture
+def on_production(deployment):
+    deployment.ERPLORA_ENVIRONMENT = "prod"
+    return deployment
+
+
+def settings_saved(**more):
+    """The settings with the test merchant's details and its key saved, and ``more`` changed."""
+    run("redsys.settings.set_key", {"key": SECRET})
+    return run("redsys.settings.update", DETAILS | more)
 
 
 def make_payment(order_number: str = "261200000001", **more) -> Payment:

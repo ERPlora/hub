@@ -1,0 +1,91 @@
+"""Saving the settings and the secret key; a payment half way keeps the details it was started with."""
+
+from django.utils.translation import gettext_lazy as _
+from live.context import OperationContext
+from live.errors import Conflict, InvalidPayload
+from live.operations import AI, INTERNAL, operation
+from live.outbox import record_event
+
+from apps.redsys import events, signing_key
+from apps.redsys.apps import MANAGE_SETTINGS
+from apps.redsys.models import Environment, Settings
+from apps.redsys.queries.settings import on_production, ready, settings_row
+from apps.redsys.schemas.settings import KeyIn, SettingsIn, SettingsOut
+from base.models.access import ACTOR_MAX_LENGTH
+from base.queries.people import actor_name
+from base.services.single_row import locked_single_row
+
+LIVE_ONLY_ON_PRODUCTION = _("The live environment can only be chosen in the production Hub.")
+DETAILS_MISSING = _("Enter your terminal's details first.")
+
+
+def _save(ctx: OperationContext, settings: Settings, fields: list[str]) -> None:
+    settings.updated_by = actor_name(ctx.actor)[:ACTOR_MAX_LENGTH]
+    settings.save()
+    record_event(ctx, events.SETTINGS_UPDATED, {"fields": fields})
+
+
+@operation(
+    "redsys.settings.update",
+    kind="command",
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again.
+    permission=MANAGE_SETTINGS,
+    input=SettingsIn,
+    output=SettingsOut,
+    expose_api=True,
+    ai=AI(
+        description="Changes the Redsys settings, the bank's online terminal customers pay their table's check with: "
+        "the merchant code, the terminal, the test or live environment, and whether customers pay their check by card "
+        "from their table's page. Only what is sent changes. The secret key is not among them: NEVER ask anybody for it, "
+        "say that it is typed in Redsys › Settings.",
+        risk="normal",
+        asks={
+            "en": (
+                "let customers pay their table's check by card from their phone",
+                "switch Redsys to the live environment",
+                "change the Redsys terminal to 002",
+            ),
+            "es": (
+                "deja que las mesas paguen con tarjeta desde su QR",
+                "pon Redsys en real",
+                "cambia el terminal de Redsys al 002",
+            ),
+        },
+    ),
+)
+def update_settings(ctx: OperationContext, data: SettingsIn) -> dict:
+    settings = locked_single_row(Settings)
+    changes = {
+        field: value for field, value in data.model_dump(exclude_none=True).items() if getattr(settings, field) != value
+    }
+    if changes.get("environment") == Environment.LIVE and not on_production():
+        raise InvalidPayload(str(LIVE_ONLY_ON_PRODUCTION), fields={"environment": str(LIVE_ONLY_ON_PRODUCTION)})
+    for field, value in changes.items():
+        setattr(settings, field, value)
+    if changes and settings.table_payments and not ready(settings):
+        raise Conflict(
+            str(DETAILS_MISSING),
+            code="redsys.terminal_details_missing",
+            fields={"table_payments": str(DETAILS_MISSING)},
+        )
+    if changes:
+        _save(ctx, settings, sorted(changes))
+    return settings_row(settings)
+
+
+@operation(
+    "redsys.settings.set_key",
+    kind="command",
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again.
+    permission=MANAGE_SETTINGS,
+    input=KeyIn,
+    output=SettingsOut,
+    # Never an assistant tool: a key said in a chat has already reached the model and the history.
+    ai=INTERNAL,
+)
+def set_key(ctx: OperationContext, data: KeyIn) -> dict:
+    token = signing_key.sealed(data.key.get_secret_value())
+    settings = locked_single_row(Settings)
+    settings.key_token = token
+    _save(ctx, settings, ["key"])
+    return settings_row(settings)

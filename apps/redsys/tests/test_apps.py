@@ -1,4 +1,4 @@
-"""Redsys declares its module metadata, its permissions and what each role gets; it has no operation yet."""
+"""Redsys declares its module metadata, its permissions and what each role gets, and its operations."""
 
 import inspect
 
@@ -48,8 +48,13 @@ def test_its_permissions_and_what_each_role_gets():
     }
 
 
-def test_it_has_no_operation_yet():
-    assert [name for name in registry if name.startswith("redsys.")] == []
+def test_its_operations_who_may_run_them_and_which_an_api_key_reaches():
+    declared = {name: (op.kind, op.permission, op.expose_api) for name, op in registry.items() if op.app_label == "redsys"}
+    assert declared == {
+        "redsys.settings.get": ("query", SETTINGS, True),
+        "redsys.settings.update": ("command", SETTINGS, True),
+        "redsys.settings.set_key": ("command", SETTINGS, False),
+    }
 
 
 def test_every_model_of_its_own_says_why_it_stays_out_of_an_export():

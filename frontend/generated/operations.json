@@ -3398,5 +3398,17 @@
   "base.saas_pass.create": {
     "method": "post",
     "path": "/api/saas-pass"
+  },
+  "redsys.settings.get": {
+    "method": "get",
+    "path": "/api/redsys/settings"
+  },
+  "redsys.settings.update": {
+    "method": "post",
+    "path": "/api/redsys/settings"
+  },
+  "redsys.settings.set_key": {
+    "method": "post",
+    "path": "/api/redsys/settings/key"
   }
 }

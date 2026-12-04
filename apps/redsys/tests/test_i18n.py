@@ -5,7 +5,10 @@ from pathlib import Path
 from django.apps import apps
 from django.utils import translation
 
+from apps.redsys import signing_key
 from apps.redsys.models import Environment, OrderCounter, Payment, Refund, Settings
+from apps.redsys.schemas.settings import WRITE_THE_KEY, KeyIn
+from apps.redsys.services.settings import DETAILS_MISSING, LIVE_ONLY_ON_PRODUCTION
 from base.models.single_row import SingleRow
 from base.tests.po import (
     catalogue_key,
@@ -17,11 +20,14 @@ from base.tests.po import (
 )
 
 LOCALE = Path(apps.get_app_config("redsys").path) / "locale" / "es" / "LC_MESSAGES"
+#: What a refused save says.
+REFUSALS = (signing_key.STORAGE_UNAVAILABLE, WRITE_THE_KEY, LIVE_ONLY_ON_PRODUCTION, DETAILS_MISSING)
 CHOICES = (Environment, Payment.Status, Refund.Reason, Refund.Status)
 
 
 def visible_texts() -> set[str]:
-    """The English source of every lazy text the app shows: its name, its permissions and what the admin paints."""
+    """The English source of every lazy text the app shows: its name, its permissions, what the admin paints and what a
+    refused save says."""
     config = apps.get_app_config("redsys")
     # The field every single row has is base's, translated in base's catalogue.
     base_s = {SingleRow._meta.get_field("singleton").verbose_name}
@@ -30,9 +36,10 @@ def visible_texts() -> set[str]:
         *config.permissions.values(),
         *(text for text in model_texts((Settings, Payment, Refund, OrderCounter)) if text not in base_s),
         *(label for choices in CHOICES for label in choices.labels),
+        *REFUSALS,
     ]
     with translation.override("en"):
-        return {catalogue_key(text) for text in lazies}
+        return {catalogue_key(text) for text in lazies} | {KeyIn.model_fields["key"].title}
 
 
 def test_every_entry_has_a_spanish_translation():
@@ -64,3 +71,13 @@ def test_spanish_texts():
         assert [str(label) for label in Environment.labels] == ["Pruebas", "Real"]
         assert [str(label) for label in Refund.Reason.labels] == ["Ventas no lo cobró", "Venta devuelta", "Venta anulada"]
         assert [str(label) for label in Refund.Status.labels] == ["Pendiente", "Pidiéndola a Redsys", "Hecha", "No hecha"]
+
+
+def test_what_a_refused_save_says_in_spanish():
+    with translation.override("es"):
+        assert [str(text) for text in REFUSALS] == [
+            "No se puede guardar la clave secreta en este momento.",
+            "Escribe la clave secreta.",
+            "El entorno real solo se puede elegir en el Hub de producción.",
+            "Pon primero los datos de tu TPV virtual.",
+        ]

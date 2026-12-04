@@ -21,6 +21,10 @@ FISCAL_CERTIFICATE_KEY = config("FISCAL_CERTIFICATE_KEY", default="")
 # use to call other systems (apps/flow/vault.py, FLOW-F26). Empty: the Hub starts, and saving or using a secret
 # is refused visibly (flow.secrets_key_missing).
 FLOW_SECRETS_KEY = config("FLOW_SECRETS_KEY", default="")
+# The Fernet key (32 bytes, URL-safe base64; Secrets Manager in AWS) that seals the key a business signs its Redsys
+# payments with (apps/redsys/signing_key.py). Empty: the Hub starts, and saving a key is refused visibly
+# (redsys.key_storage_unavailable).
+REDSYS_CREDENTIALS_KEY = config("REDSYS_CREDENTIALS_KEY", default="")
 # The platform's key of Google's Places API (New), with which the Hub reads the rating and reviews of a business's
 # place for its website (apps/website/reviews.py; Place Details and Text Search, from the server only). Secrets Manager
 # and the task definition in AWS. Empty: the reviews section asks nothing and shows only what was read before.
