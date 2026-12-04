@@ -27,6 +27,7 @@ COPY = _("%(title)s (copy)")
 @operation(
     "reports.report.create",
     kind="command",
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again.
     permission="reports.manage",
     input=ReportCreateIn,
     output=ReportOut,
@@ -54,6 +55,7 @@ def create_report(ctx: OperationContext, data: ReportCreateIn) -> dict:
 @operation(
     "reports.report.save",
     kind="command",
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again.
     permission="reports.manage",
     input=ReportTitleIn,
     output=ReportOut,
@@ -75,6 +77,7 @@ def save_report(ctx: OperationContext, data: ReportTitleIn) -> dict:
 @operation(
     "reports.report.rename",
     kind="command",
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again.
     permission="reports.manage",
     input=ReportTitleIn,
     output=ReportOut,
@@ -95,6 +98,7 @@ def rename_report(ctx: OperationContext, data: ReportTitleIn) -> dict:
 @operation(
     "reports.report.set_period",
     kind="command",
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again.
     permission="reports.manage",
     input=ReportPeriodIn,
     output=ReportOut,
@@ -116,6 +120,7 @@ def set_period(ctx: OperationContext, data: ReportPeriodIn) -> dict:
 @operation(
     "reports.report.duplicate",
     kind="command",
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again.
     permission="reports.manage",
     input=ReportRefIn,
     output=ReportOut,
@@ -148,6 +153,7 @@ def duplicate_report(ctx: OperationContext, data: ReportRefIn) -> dict:
 @operation(
     "reports.report.delete",
     kind="command",
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again.
     permission="reports.manage",
     input=ReportRefIn,
     output=DeletedOut,

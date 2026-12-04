@@ -24,6 +24,9 @@ class ReportsConfig(LiveAppConfig):
     # Out of the store until its screens exist: the server is here, the notebook and the Reports page are not yet.
     listed = False
     default_auto_field = "django.db.models.BigAutoField"
+    # Nothing of it travels in an export of the business: a block is its last calculation on this business's data, and
+    # a report is its blocks.
+    blueprint_stays = {"Report": "history", "Block": "history"}
     requires = []
     permissions = {
         "reports.view": _("View and recalculate reports"),

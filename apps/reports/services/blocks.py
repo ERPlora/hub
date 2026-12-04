@@ -60,6 +60,7 @@ def record_block(ctx: OperationContext, data: BlockRecordIn) -> dict:
 @operation(
     "reports.block.set_chart",
     kind="command",
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again.
     permission="reports.manage",
     input=BlockChartIn,
     output=BlockOut,
@@ -80,6 +81,7 @@ def set_chart(ctx: OperationContext, data: BlockChartIn) -> dict:
 @operation(
     "reports.block.duplicate",
     kind="command",
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again.
     permission="reports.manage",
     input=BlockRefIn,
     output=BlockOut,
@@ -105,6 +107,7 @@ def duplicate_block(ctx: OperationContext, data: BlockRefIn) -> dict:
 @operation(
     "reports.block.move",
     kind="command",
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again.
     permission="reports.manage",
     input=BlockMoveIn,
     output=BlockOut,
@@ -131,6 +134,7 @@ def move_block(ctx: OperationContext, data: BlockMoveIn) -> dict:
 @operation(
     "reports.block.delete",
     kind="command",
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again.
     permission="reports.manage",
     input=BlockRefIn,
     output=DeletedOut,

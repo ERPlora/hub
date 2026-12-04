@@ -151,7 +151,7 @@ msgstr "Sin datos"
 
 #: models.py:52
 msgid "Failed"
-msgstr "Falló"
+msgstr "Fallido"
 
 #: models.py:55
 msgid "Line chart"
@@ -187,7 +187,7 @@ msgstr "estado"
 
 #: models.py:68
 msgid "outputs"
-msgstr "resultado"
+msgstr "resultados"
 
 #: models.py:69
 msgid "printed output"

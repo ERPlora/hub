@@ -9,7 +9,8 @@ from django.utils import translation
 from apps.reports import queries, runner, schemas, sources
 from apps.reports.models import Block, Report
 from apps.reports.services import reports, runs
-from base.tests.po import compiled_differences, config_texts, missing_from_catalogue, model_texts, untranslated
+from base.tests.po import compiled_differences, config_texts, missing_from_catalogue, model_texts, module_texts
+from base.tests.po import untranslated
 
 from .conftest import HOST, HUB_DB
 
@@ -21,18 +22,7 @@ def visible_texts() -> set[str]:
     config = apps.get_app_config("reports")
     lazies = [
         *config_texts(config),
-        queries.REPORT_NOT_FOUND,
-        queries.BLOCK_NOT_FOUND,
-        schemas.NOT_A_FILTER,
-        schemas.ITS_OWN_ORDER,
-        schemas.PERIOD_DAYS,
-        sources.TOO_LARGE,
-        sources.FORBIDDEN,
-        sources.UNAVAILABLE,
-        runs.UNAVAILABLE,
-        runs.TOO_LARGE,
-        runs.CHANGED,
-        reports.COPY,
+        *module_texts(queries, schemas, sources, runs, reports),
         *(source.label for source in sources.SOURCES.values()),
     ]
     lazies += model_texts((Report, Block))
@@ -69,7 +59,7 @@ def test_spanish_texts():
 
 def test_the_runner_says_nothing_to_the_person():
     """Its failures are the Hub's own words (``runs.UNAVAILABLE``): nothing of AWS reaches a screen."""
-    assert not [name for name, value in vars(runner).items() if name.isupper() and hasattr(value, "_proxy____args")]
+    assert module_texts(runner) == []
 
 
 @HUB_DB

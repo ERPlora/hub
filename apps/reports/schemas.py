@@ -212,7 +212,7 @@ class BlockOut(Schema):
     request: str
     code: str
     sources: list[SourceOut]
-    chart: str
+    chart: Literal["", "line", "bar", "list"]
     #: The last result whoever asks calculated; none when someone else did, or nobody yet.
     result: BlockResultOut | None
 
@@ -271,7 +271,7 @@ class ReportRowOut(Schema):
     id: UUID
     title: str
     blocks: int
-    period: str
+    period: PeriodKey
     saved_at: dt.datetime
     updated_at: dt.datetime
     #: When whoever asks last calculated one of its blocks.
@@ -290,7 +290,7 @@ class ReportOut(Schema):
     title: str
     saved: bool
     sources: list[SourceOut]
-    period: str
+    period: PeriodKey
     period_from: dt.date | None
     period_to: dt.date | None
     updated_at: dt.datetime
