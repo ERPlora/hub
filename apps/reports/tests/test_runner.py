@@ -80,8 +80,11 @@ def test_without_a_function_nothing_is_calculated(settings):
         runner.invoke(EVENT, tenant=TENANT)
 
 
-def test_a_function_that_cannot_be_reached_is_unavailable(aws):
-    aws.add_client_error("invoke", service_error_code="TooManyRequestsException", http_status_code=429)
+@pytest.mark.parametrize(
+    ("code", "status"), [("ResourceNotFoundException", 404), ("ResourceNotReadyException", 502), ("AccessDeniedException", 403)]
+)
+def test_a_function_that_is_missing_or_refuses_is_unavailable_and_nothing_is_calculated_instead(aws, code, status):
+    aws.add_client_error("invoke", service_error_code=code, http_status_code=status)
     with pytest.raises(runner.RunnerUnavailable):
         runner.invoke(EVENT, tenant=TENANT)
 
@@ -106,7 +109,9 @@ def test_an_answer_the_hub_cannot_read_is_unavailable(aws, body):
         runner.invoke(EVENT, tenant=TENANT)
 
 
-def test_the_client_waits_longer_than_a_calculation_and_never_repeats_one(settings):
+def test_the_client_waits_longer_than_the_function_may_run_and_leaves_transient_errors_to_botocore(settings):
+    """A function asleep for long may refuse its first call while it wakes up: botocore's standard retries cover it,
+    never a loop of the Hub's own."""
     config = runner.lambda_client().meta.config
-    assert config.read_timeout > EVENT["timeout_seconds"]
-    assert config.retries["total_max_attempts"] == 1
+    assert config.read_timeout > runner.FUNCTION_SECONDS > EVENT["timeout_seconds"]
+    assert (config.retries["mode"], config.retries["total_max_attempts"]) == ("standard", 3)

@@ -187,6 +187,12 @@ class BlockRecordIn(Schema):
     asked: BlockAskIn | None = None
     outcome: OutcomeIn
 
+    @model_validator(mode="after")
+    def _a_block_to_keep_it_in(self):
+        if self.block_id is None and self.asked is None:
+            raise ValueError("A new block comes with what it asked.")
+        return self
+
 
 class BlockErrorOut(Schema):
     code: str

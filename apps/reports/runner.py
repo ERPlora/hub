@@ -16,8 +16,10 @@ logger = logging.getLogger(__name__)
 DEFAULT_REGION = "eu-west-1"
 #: Seconds a block's code may run in the function.
 CODE_SECONDS = 30
-#: Seconds the Hub waits for the answer: the code's, plus starting the function and reading the data.
-READ_SECONDS = 120
+#: Seconds the function itself may run (its configuration in AWS): the code's, plus starting and reading the data.
+FUNCTION_SECONDS = 60
+#: Seconds the Hub waits for one answer, past the function's own limit.
+READ_SECONDS = FUNCTION_SECONDS + 10
 
 
 class RunnerUnavailable(Exception):
@@ -25,15 +27,16 @@ class RunnerUnavailable(Exception):
 
 
 def lambda_client():
-    """Lambda in the task's region with the task role's credentials. One attempt: a repeated invocation would run the
-    code again, and the person retries it with «Retry»."""
+    """Lambda in the task's region with the task role's credentials. botocore's standard retries cover a transient
+    refusal (a function that wakes up after long without use, a throttle); what still fails is the block's error, which
+    the person retries with «Retry»."""
     import boto3
     from botocore.config import Config
 
     return boto3.client(
         "lambda",
         region_name=os.environ.get("AWS_REGION") or DEFAULT_REGION,
-        config=Config(connect_timeout=5, read_timeout=READ_SECONDS, retries={"total_max_attempts": 1, "mode": "standard"}),
+        config=Config(connect_timeout=5, read_timeout=READ_SECONDS, retries={"total_max_attempts": 3, "mode": "standard"}),
     )
 
 
