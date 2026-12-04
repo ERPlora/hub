@@ -9,16 +9,11 @@ import { writeFileSync } from 'node:fs';
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { ask, lastAnswer, panel } from './assistant-panel';
-import { A, api, capture, login, psql, saveSessionForTheSweep, shown, untilStill } from './helpers';
+import { A, api, capture, psql, saveSessionForTheSweep } from './helpers';
+import { closePanel, openNewQuote, quoteSheet as sheet, SIZES, TOOL } from './invoice-sheet-proposals';
 import { chats, panelSpec } from './provider-helpers';
 import { openAssistant } from './topbar';
 
-const SIZES = [
-  { width: 1440, height: 900 },
-  { width: 820, height: 1180 },
-  { width: 375, height: 667 },
-];
-const TOOL = 'invoice_sheet_propose';
 const TAG = 'E2E Import';
 const CARD = { name: `${TAG} Marta`, company_name: `${TAG} Bodas Mar SL`, tax_id: 'B99887766', address: 'Calle Falsa 1', postal_code: '36201', city: 'Vigo', country: 'ES' };
 
@@ -51,7 +46,6 @@ const QUOTE_PDF = {
 };
 const FROM_THE_PDF = { customer: { name: `${TAG} Bodas Mar, S.L.`, tax_id: 'B-99887766', attention: 'Marta' }, rows: [{ description: 'Pintura del salón', price: 450 }] };
 
-const sheet = (page: Page): Locator => shown(page).locator('[data-testid=quote-sheet-paper]');
 const proposedCustomer = (page: Page): Locator => sheet(page).locator('[data-testid=sheet-customer] .sheet-proposal');
 
 const provider = panelSpec();
@@ -67,22 +61,10 @@ function heard(): { proposed: { customer?: Record<string, unknown> }[] } {
   return JSON.parse(messages.filter((message) => message.role === 'tool').at(-1)?.content ?? '{}');
 }
 
-async function newQuote(page: Page): Promise<void> {
-  await login(page, A, '/invoice/quotes/new');
-  await expect(sheet(page)).toBeVisible();
-  await untilStill(page, 'the new quote');
-}
-
-async function closePanel(page: Page): Promise<void> {
-  await page.keyboard.press('Escape');
-  await expect(panel(page)).toHaveAttribute('data-open', 'false');
-  await untilStill(page, 'the sheet, the panel closed');
-}
-
 for (const size of SIZES) {
   test(`a PDF attached on the open quote proposes its customer as the only card of Customers with its tax ID, at ${size.width}`, async ({ page }) => {
     await page.setViewportSize(size);
-    await newQuote(page);
+    await openNewQuote(page);
     expect((await api(page.context(), A, 'POST', '/customer/customers', CARD)).status).toBe(201);
     const saves: string[] = [];
     page.on('request', (request) => request.method() !== 'GET' && request.url().includes('/api/invoice/') && saves.push(request.url()));
@@ -116,7 +98,7 @@ for (const size of SIZES) {
 }
 
 test('a customer no card of Customers is comes with the document’s name alone', async ({ page }) => {
-  await newQuote(page);
+  await openNewQuote(page);
   await openAssistant(page);
   await ask(page, `E2E-ASK ${TOOL} ${JSON.stringify({ customer: { name: `${TAG} Nadie SL`, tax_id: 'B11223344', address: 'Rúa Nova 2' } })}`);
   await expect(lastAnswer(page)).toHaveText(/^(Done\.|Hecho\.)$/);
