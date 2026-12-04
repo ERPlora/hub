@@ -205,7 +205,9 @@ def test_what_is_not_found_is_one_answer_whatever_the_reason(heard, hub_b, monke
 
 def test_the_app_turned_off_hears_nothing(heard, hub_a):
     turn_off(hub_a, "demo")
-    assert send({"text": "paid"}).status_code == 404
+    refused = send({"text": "paid"})
+    # Not ``app_inactive``: that would say the app is there.
+    assert (refused.status_code, refused.json()["error"]["code"]) == (404, "not_found")
     assert (heard, items(hub_a)) == ([], 0)
 
 
