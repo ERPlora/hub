@@ -4844,8 +4844,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
 - Un secreto que un negocio guarda se cifra con `base/sealing.py` (Fernet de `cryptography`):
   `seal(valor, key_name=…)`, `open_value(guardado, key_name=…)` y `available(key_name)`, con el nombre del ajuste que
   trae la clave del entorno; cada app, la suya. Sin una clave utilizable da `Unavailable`; con otra clave, lo guardado
-  da `Unreadable`; cada app los traduce a su error. Ninguna app nueva copia el cifrado: hoy la usa Automatizaciones
-  (`apps/flow/vault.py`), y el certificado propio de VeriFactu conserva el suyo. Tests: `base/tests/test_sealing.py`.
+  da `Unreadable`; cada app los traduce a su error. Ninguna app nueva copia el cifrado: hoy la usan Automatizaciones
+  (`apps/flow/vault.py`) y la Bandeja de correo (`apps/email_inbox/credentials.py`), y el certificado propio de
+  VeriFactu conserva el suyo. Tests: `base/tests/test_sealing.py`.
 - Un trabajo corre en el contexto de quien lo pide, fijado al pedirlo (`Job` inmutable): cada BD solo guarda sus
   filas, la operación de otro hub se rechaza (`HubContextMismatch`) y ningún trabajo entra jamás en la BD de otro hub
   (hub#1053).

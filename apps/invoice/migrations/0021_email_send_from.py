@@ -6,7 +6,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('invoice', '0019_document_template'),
+        ('invoice', '0020_document_template_links'),
     ]
 
     operations = [
