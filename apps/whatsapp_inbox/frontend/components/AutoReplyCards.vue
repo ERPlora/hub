@@ -16,7 +16,7 @@ import { IonButton } from '@ionic/vue';
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { useT } from '../composables/useT';
+import { useT } from '../../../../base/frontend/lib/translate';
 import AutoReplyRule from './AutoReplyRule.vue';
 
 type CardKey = 'appointments' | 'tables';

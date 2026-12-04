@@ -2,6 +2,12 @@
 
 The mail server sends only as ERPlora's mailbox, which discards what it receives, so every letter says where its replies
 go: the email of the account of the business's owner, the one address of a business the Hub knows.
+
+A business may also have connected addresses of its own, which an app keeps and sends through (the email inbox). That app
+declares on its ``LiveAppConfig`` the addresses a person may send from (``mail_senders(ctx)``: ``(address, refusal)``
+pairs, the refusal empty when the address sends) and how a letter leaves from one of them (``mail_send(ctx, address,
+letter)``, ``NotSent`` when it did not). Whoever sends a letter offers them as «Send from»; without any, it leaves as
+ERPlora's.
 """
 
 import logging
@@ -13,9 +19,12 @@ from email.utils import parseaddr
 from botocore.exceptions import BotoCoreError, ClientError
 from django.conf import settings
 from django.core.mail import EmailMessage
-from live.context import Scope
+from live.context import OperationContext, Scope
+from live.meta import all_live_app_configs
 
+from base.apps_on import active_apps
 from base.models import Membership
+from base.permissions import access_for, is_a_person
 from base.queries.people import people_of
 
 logger = logging.getLogger(__name__)
@@ -24,6 +33,8 @@ logger = logging.getLogger(__name__)
 REFUSED = "refused"
 #: The mail server could not take it now.
 UNAVAILABLE = "unavailable"
+#: The business's address it was to leave from no longer accepts its password.
+PASSWORD_REJECTED = "password_rejected"
 #: From this reply code on, a mail server refuses for good (RFC 5321, 4.2.1).
 PERMANENT = 500
 
@@ -49,6 +60,54 @@ class Letter:
     filename: str
     content: bytes
     content_type: str
+
+
+@dataclass(frozen=True)
+class Sender:
+    """An address of the business's own a person may send from, kept by the app ``app``; ``refusal`` says why nothing
+    leaves from it now (``PASSWORD_REJECTED``), empty when it sends."""
+
+    address: str
+    app: str
+    refusal: str = ""
+
+
+def senders(ctx: OperationContext) -> list[Sender]:
+    """The addresses of its own the business lets the person behind ``ctx`` send from, as every app that is on and keeps
+    some says; none for a caller who is no person."""
+    if not is_a_person(ctx.actor):
+        return []
+    on = active_apps(ctx.scope)
+    return [
+        Sender(address, config.label, refusal)
+        for config in all_live_app_configs()
+        if config.label in on and hasattr(config, "mail_senders")
+        for address, refusal in config.mail_senders(ctx)
+    ]
+
+
+def sender_of(ctx: OperationContext, address: str) -> Sender | None:
+    """The address ``address`` of ``senders``, whatever its capitals; ``None`` when ``ctx`` may not send from it."""
+    wanted = address.strip().lower()
+    return next((sender for sender in senders(ctx) if sender.address.lower() == wanted), None)
+
+
+def send_from(scope: Scope, address: str, letter: Letter, sent_by: str) -> None:
+    """Hand ``letter`` to the app that keeps ``address``, to leave from there as the person ``sent_by`` (a username),
+    with what that person may do now; ``NotSent`` when it did not leave. Whoever calls it has no transaction open."""
+    user = next((person["user"] for person in people_of(scope.key) if _named(person["user"], sent_by)), None)
+    ctx = OperationContext(scope=scope, actor=user, permissions=access_for(user, scope), language=settings.LANGUAGE_CODE)
+    sender = sender_of(ctx, address) if user is not None else None
+    if sender is None:
+        raise NotSent(UNAVAILABLE)
+    if sender.refusal:
+        raise NotSent(sender.refusal)
+    config = next(config for config in all_live_app_configs() if config.label == sender.app)
+    config.mail_send(ctx, sender.address, letter)
+
+
+def _named(user, username: str) -> bool:
+    return user is not None and user.get_username() == username
 
 
 def reply_address(scope: Scope) -> str:

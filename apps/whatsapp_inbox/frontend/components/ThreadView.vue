@@ -12,14 +12,14 @@
 // origin —; one that does not load says so and, like a video or a document, offers «Open the attachment» there. Both
 // links leave the Hub by `openExternalLink` (the installed app opens nothing on a `_blank` link).
 // «View earlier» asks the page for the previous page; the page owns the data.
-import { InlineFeedback } from '@erplora/ui/components';
+import { InboxNote, InlineFeedback } from '@erplora/ui/components';
 import { openExternalLink, useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed, nextTick, reactive, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
-import { useLocale, useT } from '../composables/useT';
+import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { formatMessageTime, headerFileKind, mediaKind, safeMediaUrl } from '../lib/format';
 import { kindLabel, reactionsByMessage, timeline } from '../lib/thread';
 import type { MessageOut } from '../operations/messages';
@@ -303,31 +303,16 @@ watch(
           </ion-button>
         </span>
       </article>
-      <article
+      <InboxNote
         v-else
-        class="wa-bubble wa-bubble--note"
-        data-side="note"
-        data-testid="whatsapp-inbox-note"
-      >
-        <span class="wa-bubble__kind">{{ $t('whatsapp_inbox.thread.note') }}</span>
-        <p class="wa-bubble__body">
-          {{ item.note.text }}
-        </p>
-        <span class="wa-bubble__meta">
-          <span>{{ item.note.author_name }}</span>
-          <time :datetime="item.note.created_at">{{ when(item.note.created_at) }}</time>
-          <ion-button
-            v-if="item.note.can_delete"
-            size="small"
-            fill="clear"
-            class="wa-bubble__delete"
-            data-testid="whatsapp-inbox-note-delete"
-            @click="emit('deleteNote', item.note)"
-          >
-            {{ $t('whatsapp_inbox.thread.deleteNote') }}
-          </ion-button>
-        </span>
-      </article>
+        testid="whatsapp-inbox-note"
+        :text="item.note.text"
+        :author="item.note.author_name"
+        :at="item.note.created_at"
+        :time="when(item.note.created_at)"
+        :can-delete="item.note.can_delete"
+        @delete="emit('deleteNote', item.note)"
+      />
     </template>
   </section>
 </template>
@@ -367,11 +352,6 @@ watch(
 .wa-bubble--outbound {
   align-self: flex-end;
   background: rgba(var(--ion-color-primary-rgb, 0, 84, 233), 0.1);
-}
-.wa-bubble--note {
-  align-self: center;
-  background: var(--ion-color-warning-tint, #fff4cc);
-  border: 1px dashed var(--ion-color-warning-shade, #b8860b);
 }
 .wa-bubble__body {
   white-space: pre-wrap;
@@ -431,10 +411,6 @@ watch(
   font-size: 1rem;
 }
 .wa-bubble__retry {
-  margin: 0;
-}
-.wa-bubble__delete {
-  --color: var(--ion-color-danger);
   margin: 0;
 }
 </style>

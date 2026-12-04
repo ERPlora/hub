@@ -23,6 +23,8 @@ const props = defineProps<{
   lifted: boolean;
   /** Its place in the table: a lifted row's handle takes the focus back after each move. */
   place: number;
+  /** Its hooks, `sheet-row-<uid>` unless said. */
+  testid?: string;
 }>();
 
 const emit = defineEmits<{
@@ -33,7 +35,7 @@ const emit = defineEmits<{
 }>();
 
 const locale = useLocale();
-const hook = computed(() => `sheet-row-${props.line.uid}`);
+const hook = computed(() => props.testid ?? `sheet-row-${props.line.uid}`);
 const amount = computed(() => (props.base === undefined ? '' : formatMoney(props.base, locale.value, props.money)));
 const price = computed(() => {
   const cents = centsFromAmount(props.line.price, props.money);

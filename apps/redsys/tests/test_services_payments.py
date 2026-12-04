@@ -38,7 +38,7 @@ def start(order, version=1, ctx=None, return_path=TABLE_PAGE):
 
 def parameters(started) -> dict:
     sent = started.fields.Ds_MerchantParameters
-    return json.loads(base64.b64decode(sent + "=" * (-len(sent) % 4)))
+    return json.loads(base64.urlsafe_b64decode(sent + "=" * (-len(sent) % 4)))
 
 
 def nothing_started():
@@ -89,6 +89,14 @@ def test_the_form_goes_to_redsys_test_environment_signed_with_the_business_key()
         "Ds_Merchant_UrlKO": f"{hub}{TABLE_PAGE}",
         "Ds_Merchant_ConsumerLanguage": 1,
     }
+
+
+@pytest.mark.parametrize("path", ["/http://elsewhere.example/pay", "/javascript:alert(1)", "/x:y", "/?next=//x.example"])
+def test_a_path_that_reads_as_an_address_still_comes_back_to_the_hub(path):
+    settings_saved(table_payments=True)
+    sent = parameters(start(open_check(250), return_path=path))
+    back = f"https://{A.key}.{settings.HUB_BASE_DOMAIN}{path}"
+    assert (sent["Ds_Merchant_UrlOK"], sent["Ds_Merchant_UrlKO"]) == (back, back)
 
 
 def test_the_page_of_redsys_is_one_the_hubs_pages_may_post_to():

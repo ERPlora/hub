@@ -114,6 +114,12 @@ def business_name(scope: Scope) -> str:
     return read(system_context(scope), read.input()).name
 
 
+def privacy_policy_url() -> str:
+    """The privacy policy a public page's form links to: ERPlora's, on erplora.com. The business decides on its
+    customers' details and ERPlora processes them on its behalf, as that policy says."""
+    return f"{settings.SAAS_URL.rstrip('/')}/legal/privacy/"
+
+
 def business_country(scope: Scope) -> str:
     """The country (ISO 3166-1 alpha-2) ``scope``'s business is in for every rule by country an app reads, such as the
     country of a phone written without prefix (CUSTOMER-F11): ``base.business.get``'s, read as the platform as

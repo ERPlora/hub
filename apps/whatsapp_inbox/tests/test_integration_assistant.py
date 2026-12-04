@@ -23,6 +23,10 @@ from base.tests.test_assistant import named_by_the_screen, technical_names
 APP = Path(apps.get_app_config("whatsapp_inbox").path)
 SCREENS = json.loads((APP / "frontend/locale/es.json").read_text())["whatsapp_inbox"]
 SCREENS_EN = json.loads((APP / "frontend/locale/en.json").read_text())["whatsapp_inbox"]
+# The conversation's header names its assignee with the shared inbox piece of the library (``InboxAssignee``).
+INBOX_PIECES = APP.parents[1] / "packages/ui/src/components/Inbox/locales"
+ASSIGNEE = json.loads((INBOX_PIECES / "es.json").read_text())["inbox"]
+ASSIGNEE_EN = json.loads((INBOX_PIECES / "en.json").read_text())["inbox"]
 
 
 def labels(card: dict) -> list[str]:
@@ -90,13 +94,13 @@ def test_the_card_names_the_assignee_as_the_conversation_screen(make_user):
     ctx = ctx_for("hub_employee", actor=ana)
     for arguments in ({"assignee": "Ana"}, {"assignee_id": str(ana.person.id)}):
         es, en = assistant.cards.card(assign, arguments, "es", ctx), assistant.cards.card(assign, arguments, "en", ctx)
-        assert labels(es) == [SCREENS["conversation"]["assignedTo"]]
-        assert labels(en) == [SCREENS_EN["conversation"]["assignedTo"]]
+        assert labels(es) == [ASSIGNEE["assignedTo"]]
+        assert labels(en) == [ASSIGNEE_EN["assignedTo"]]
     assert [field["value"] for field in assistant.cards.card(assign, {"assignee_id": str(ana.person.id)}, "es", ctx)["fields"]] == [
         "Ana López"
     ]
     unassign = assistant.cards.card(assign, {"unassign": True}, "es")
-    assert labels(unassign) == [SCREENS["conversation"]["unassign"]]
+    assert labels(unassign) == [ASSIGNEE["unassign"]]
 
 
 def test_the_card_names_the_customer_card_actions_as_the_conversation_screen():

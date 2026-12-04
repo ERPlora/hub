@@ -2,7 +2,8 @@
 (``/p/<slug>/<page>``, beside the files of ``/p/media`` and ``/p/catalog``).
 
 An app gives a page by naming it in its ``LiveAppConfig``: ``public_pages = {"<page>": "<permission>"}``, its path under
-``/p/<slug>/`` and the one permission of its own that whoever opens it holds. A permission of another app's, or one the
+``/p/<slug>/`` and the one permission of its own that whoever opens it holds. A page whose calls carry files declares the
+largest body they may weigh, ``public_body_bytes`` (Django's ceiling, 2.5 MB, for every other page). A permission of another app's, or one the
 app does not declare, opens nothing: the door hands it to anybody. Two views serve a page, only on the host of a
 business that has the app on and only when ``<slug>`` is that business's own (``request.hub``, the host gate): the
 business is never read from the address, so another's slug is not found.
@@ -41,9 +42,11 @@ from ninja.errors import ValidationError
 
 from base import business, spa
 from base.activation import off_apps
+from base.request_body import take_body
 
-#: Where an app names its pages without a session, in its ``LiveAppConfig``.
+#: Where an app names its pages without a session, in its ``LiveAppConfig``, and the largest body their calls take.
 PUBLIC_PAGES = "public_pages"
+PUBLIC_BODY_BYTES = "public_body_bytes"
 #: The block of the page's HTML with the business's money.
 DOOR_BLOCK_ID = "public-door"
 
@@ -59,12 +62,13 @@ class Entry:
 
     app: str
     permission: str
+    body_bytes: int | None = None
 
 
 def pages() -> dict[str, Entry]:
     """Every page the installed apps give, by its path; what ``base.E020`` refuses is left out."""
     return {
-        path: Entry(config.label, permission)
+        path: Entry(config.label, permission, getattr(config, PUBLIC_BODY_BYTES, None))
         for config in all_live_app_configs()
         if not _problems(config)
         for path, permission in getattr(config, PUBLIC_PAGES, {}).items()
@@ -142,6 +146,9 @@ def open_page(request: HttpRequest, slug: str, name: str, key: str = "") -> Http
 def call(request: HttpRequest, slug: str, operation: str) -> HttpResponse:
     op = registry.get(operation)
     page = opened(request, slug, entry_of(op, pages().values()))
+    refused = take_body(request, page.body_bytes) if page.body_bytes else None
+    if refused is not None:
+        return refused
     return run(request, op, visitor(request, page), op.input.model_validate_json(request.body or b"{}"))
 
 

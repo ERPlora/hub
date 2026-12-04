@@ -3,7 +3,6 @@ its customer's browser posts to Redsys. The check is neither locked nor charged 
 what the customer paid is charged when Redsys confirms it."""
 
 import logging
-from urllib.parse import urljoin
 
 from django.db.models import F
 from django.utils import timezone
@@ -80,7 +79,8 @@ def start(ctx: OperationContext, data: StartIn) -> dict:
         raise Conflict(str(CHECK_CHANGED), code="redsys.check_changed")
     settings = current_settings()
     payment = _attempt(check, settings)
-    back = urljoin(public_url(ctx.scope.key, ctx.request), data.return_path.lstrip("/"))
+    # Joined as text: ``urljoin`` would read a path like ``/http://…`` as another address.
+    back = public_url(ctx.scope.key, ctx.request).rstrip("/") + data.return_path
     key = signing_key.of(settings)
     try:
         url, fields = redirect.signed_form(

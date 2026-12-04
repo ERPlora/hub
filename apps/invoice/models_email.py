@@ -48,6 +48,11 @@ class InvoiceEmail(UUIDModel):
     requested_by = models.CharField(
         pgettext_lazy("invoice email", "requested by"), max_length=128, blank=True
     )
+    # The business's own address it leaves from, kept by another app (``base.business_mail``); empty: ERPlora's.
+    # ``db_default``: a process still on the previous code logs emails without it.
+    send_from = models.EmailField(
+        pgettext_lazy("invoice email", "sent from"), max_length=ADDRESS_MAX_LENGTH, blank=True, default="", db_default=""
+    )
 
     class Meta:
         verbose_name = _("email of an invoice")

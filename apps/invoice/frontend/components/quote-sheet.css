@@ -1,10 +1,11 @@
 /* The sheet of a quote or a manual invoice: the A4 paper on the shell's content card, in the colours of the theme on
    screen, dark with the dark one; the PDF the server prints keeps its white paper. Its template's colour is the A4's,
    towards the text's on the dark paper, where a dark one would not be read. Its parts size themselves by the
-   paper's width (container `sheet`), not the screen's: on a tablet with the side menu the paper is narrower than the
-   screen. */
+   paper's width (container `sheet`), and its margins by the desk's (container `sheet-desk`), not the screen's: on a
+   tablet with the side menu or the assistant's panel open the paper is narrower than the screen. */
 
 .sheet-desk {
+  container: sheet-desk / inline-size;
   display: grid;
   gap: 14px;
   justify-items: center;
@@ -52,6 +53,13 @@
 .sheet-paper--loading {
   gap: 14px;
   min-height: 70vh;
+}
+/* A narrow desk leaves the paper narrow margins, so its table keeps room for its figures. */
+@container sheet-desk (max-width: 600px) {
+  .sheet-paper {
+    --sheet-pad: 16px;
+    padding: 24px var(--sheet-pad);
+  }
 }
 @media (max-width: 767px) {
   /* On a phone the paper takes the whole width, out to the edges of the content card. */
@@ -180,7 +188,7 @@
   text-align: right;
   white-space: nowrap;
 }
-.sheet-lines--edit .sheet-row--item .sheet-row__amount {
+.sheet-row--edit.sheet-row--item .sheet-row__amount {
   padding-top: 8px;
 }
 .sheet-row__error {
@@ -423,4 +431,48 @@
   .sheet-totals {
     width: 100%;
   }
+}
+
+/* SheetProposal: what the assistant proposes, highlighted where it would go until it is accepted or undone. Its rows keep
+   the table's columns. */
+.sheet-proposal {
+  display: grid;
+  margin: 4px 0;
+  padding-bottom: 4px;
+  border: 1px dashed var(--ep-primary-text);
+  border-radius: 8px;
+  background: var(--ep-primary-tint);
+}
+.sheet-proposal .sheet-row:last-child {
+  border-bottom: 0;
+}
+.sheet-proposal__bar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-inline: 10px 2px;
+}
+.sheet-proposal__tag {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--ep-primary-text);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+.sheet-proposal__action {
+  --color: var(--ep-primary-text);
+  --padding-start: 0;
+  --padding-end: 0;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+}
+.sheet-proposal > .sheet-text,
+.sheet-proposal > .sheet-party__details {
+  padding: 0 12px 6px;
 }
