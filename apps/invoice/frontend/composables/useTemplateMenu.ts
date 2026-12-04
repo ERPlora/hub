@@ -3,7 +3,7 @@
 // button for it, with «Save as template» for whoever keeps them, which opens the window.
 import { computed, shallowRef } from 'vue';
 
-import { useDesktop } from '../../../../base/frontend/lib/phone';
+import { useDesktop } from '../../../../base/frontend/lib/desktop';
 import type { SheetMenuOption } from '../components/SheetMenu.vue';
 import type { SheetTemplates } from './useSheetTemplates';
 import { useT } from './useT';

@@ -3,16 +3,15 @@
 // first. «Add apps» shows only once the router has that screen, because an entry that leads to the 404 is worse than
 // none.
 import { EmptyState, InlineFeedback } from '@erplora/ui/components';
-import { HubIcon, useMyApps, useSession } from '@erplora/ui/shell';
+import { HubIcon, useMyApps, useNarrowPage, useSession } from '@erplora/ui/shell';
 import { IonBadge, IonSkeletonText } from '@ionic/vue';
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { orderByUse, readUsage, recordUse } from '../lib/home';
-import { usePhone } from '../lib/phone';
 import '../home.css';
 
-/** On a phone, from this many apps the card folds to `PHONE_TILES`. */
+/** On a narrow screen (a phone, or a tablet beside the assistant), from this many apps the card folds to `PHONE_TILES`. */
 const PHONE_FOLD_FROM = 6;
 const PHONE_TILES = 4;
 const SKELETON_TILES = 6;
@@ -20,7 +19,7 @@ const SKELETON_TILES = 6;
 const router = useRouter();
 const session = useSession();
 const apps = useMyApps();
-const phone = usePhone();
+const phone = useNarrowPage();
 const usage = ref(readUsage(localStorage));
 const expanded = ref(false);
 
@@ -253,7 +252,7 @@ function opened(id: string): void {
   height: 12px;
 }
 
-@media (max-width: 767px) {
+@container (max-width: 767px) {
   .my-apps-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }

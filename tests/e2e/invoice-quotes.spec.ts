@@ -114,7 +114,7 @@ for (const size of SIZES) {
     await capture(page, `APP-INVOICE-F36-${size.label}`, { fullPage: true });
 
     // Saved: a draft with its number, on its own page.
-    if (compactBar(page)) await expect(shown(page).locator('[data-testid=quote-sheet-foot-total]')).toContainText(/435[.,]60/);
+    if (await compactBar(page)) await expect(shown(page).locator('[data-testid=quote-sheet-foot-total]')).toContainText(/435[.,]60/);
     await shown(page).locator('[data-testid=quote-sheet-save]').click();
     await page.waitForURL(/\/invoice\/quotes\/[0-9a-f-]{36}$/);
     await expect(shown(page).locator('[data-testid=quote-sheet-status]')).toHaveText('Draft');
