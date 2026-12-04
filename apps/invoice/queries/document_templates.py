@@ -1,4 +1,5 @@
-"""The business's document templates (INVOICE-F39): the list and one template, with the logo each one shows."""
+"""The business's document templates (INVOICE-F39): the list and one template, with the logo each one shows, and the
+one a new quote or manual invoice starts from."""
 
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext, Scope
@@ -6,6 +7,7 @@ from live.errors import NotFound
 from live.operations import operation
 
 from apps.invoice.models_template import LOGO_FOLDER, DocumentTemplate
+from apps.invoice.schemas.blocks import BlockIn, stored_blocks
 from apps.invoice.schemas.document_templates import TemplateListIn, TemplateListOut, TemplateOut, TemplateRefIn
 from base.operations import hub_id
 from base.queries.business_logo import logo_url
@@ -22,6 +24,26 @@ def find_template(template_id, *, lock: bool = False) -> DocumentTemplate:
     if template is None:
         raise NotFound(str(TEMPLATE_NOT_FOUND), code="invoice.template_not_found")
     return template
+
+
+def new_document(template_id, blocks: list[BlockIn] | None, notes: str | None) -> dict:
+    """What a new quote or manual invoice starts with: the template named, else the one used for new documents (none
+    without it), and its free blocks and footer note unless the document sends its own."""
+    template = find_template(template_id) if template_id is not None else default_template()
+    return {
+        "template": template,
+        "blocks": stored_blocks(blocks) if blocks is not None else (template.blocks if template else []),
+        "notes": notes if notes is not None else (template.notes if template else ""),
+    }
+
+
+def default_template() -> DocumentTemplate | None:
+    return DocumentTemplate.objects.filter(is_default=True).first()
+
+
+def template_link(template: DocumentTemplate | None) -> dict | None:
+    """A ``TemplateLinkOut`` of the template a document shows the look of."""
+    return {"id": template.id, "name": template.name} if template is not None else None
 
 
 def _logo(scope: Scope, template: DocumentTemplate, business_logo: str) -> dict:

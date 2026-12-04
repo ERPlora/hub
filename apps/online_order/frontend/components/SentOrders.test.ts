@@ -1,7 +1,7 @@
-// SentOrders (ONLINE_ORDER-F06, F11): the orders a customer's phone sent from the table's page or the pickup page,
-// above the menu. Each one with what it asks for, its total and when it was sent, and its status in a pill with what it
-// means for the customer: pending, accepted (a pickup order's, that it is paid on pickup) or rejected. While a read
-// does not get through, it says it is reconnecting and keeps what it shows.
+// SentOrders (ONLINE_ORDER-F06, F11, F16): the orders a customer's phone sent from the table's page or the page to order
+// ahead, above the menu. Each one with what it asks for, its total and when it was sent, a delivery one also with when it
+// is delivered, and its status in a pill with what it means for the customer: pending, accepted (one ordered ahead, when
+// it is paid) or rejected. While a read does not get through, it says it is reconnecting and keeps what it shows.
 import { describe, expect, it } from 'vitest';
 
 import { mountInShell, settle } from '../__tests__/mount-online-order';
@@ -18,7 +18,8 @@ const ORDERS: PublicOrderOut[] = [
     lines: [{ name: 'Cola', quantity: 3, picks: [], notes: '' }],
     total: 750,
     created_at: '2026-12-02T13:20:00Z',
-    pickup_at: null,
+    channel: 'dine_in',
+    time: null,
   },
   {
     id: 'o2',
@@ -26,7 +27,8 @@ const ORDERS: PublicOrderOut[] = [
     lines: [{ name: 'Menu of the day', quantity: 1, picks: ['Lentils', 'Hake'], notes: '' }],
     total: 1550,
     created_at: '2026-12-02T13:10:00Z',
-    pickup_at: null,
+    channel: 'dine_in',
+    time: null,
   },
   {
     id: 'o1',
@@ -34,7 +36,8 @@ const ORDERS: PublicOrderOut[] = [
     lines: [{ name: 'Croquettes', quantity: 2, picks: ['Aioli'], notes: 'No salt' }],
     total: 1600,
     created_at: '2026-12-02T13:05:00Z',
-    pickup_at: null,
+    channel: 'dine_in',
+    time: null,
   },
 ];
 
@@ -76,11 +79,33 @@ describe('SentOrders', () => {
     { locale: 'en', said: 'It is on its way to the kitchen. You pay when you pick it up.' },
     { locale: 'es', said: 'Ya va a cocina. Se paga al recogerlo.' },
   ] as const)('says an accepted pickup order is on its way and paid on pickup ($locale)', async ({ locale, said }) => {
-    const ahead = { ...ORDERS[1]!, id: 'p1', pickup_at: '2026-12-02T13:30:00Z' };
+    const ahead: PublicOrderOut = { ...ORDERS[1]!, id: 'p1', channel: 'takeaway', time: '13:30' };
     const s = await setup(false, locale, [ahead]);
     const accepted = words(s.inDoc('oo-sent-order-p1')!);
     expect(accepted).toContain(said);
     expect(accepted).not.toContain(locale === 'en' ? 'table' : 'mesa');
+    expect(accepted).not.toMatch(/Delivery|domicilio/);
+  });
+
+  it.each([
+    { locale: 'en', status: 'pending', at: 'Delivery · 9:30 PM', total: '€17.50', said: 'The restaurant will confirm it shortly.' },
+    { locale: 'es', status: 'pending', at: 'A domicilio · 21:30', total: '17,50 €', said: 'El local lo confirmará enseguida.' },
+    { locale: 'en', status: 'accepted', at: 'Delivery · 9:30 PM', total: '€17.50', said: 'It is on its way to the kitchen. You pay when you receive it.' },
+    { locale: 'es', status: 'accepted', at: 'A domicilio · 21:30', total: '17,50 €', said: 'Ya va a cocina. Se paga al recibirlo.' },
+    { locale: 'en', status: 'rejected', at: 'Delivery · 9:30 PM', total: '€17.50', said: 'Ask the staff for help.' },
+    { locale: 'es', status: 'rejected', at: 'A domicilio · 21:30', total: '17,50 €', said: 'Pide ayuda al personal.' },
+  ] as const)('says when a $status delivery order is delivered, its total and what that means ($locale)', async (order) => {
+    const ahead: PublicOrderOut = { ...ORDERS[2]!, id: 'd1', status: order.status, channel: 'delivery', time: '21:30', total: 1750 };
+    const s = await setup(false, order.locale, [ahead]);
+    const row = words(s.inDoc('oo-sent-order-d1')!);
+    expect(row).toContain(order.at);
+    expect(row).toContain(order.total);
+    expect(row).toContain(order.said);
+  });
+
+  it('says no delivery time of a table’s order', async () => {
+    const s = await setup();
+    expect(words(s.inDoc('oo-sent-orders')!)).not.toContain('Delivery');
   });
 
   it('says it is reconnecting only while a read does not get through, keeping the orders', async () => {

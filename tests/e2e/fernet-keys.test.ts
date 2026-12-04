@@ -21,7 +21,7 @@ import { afterAll, afterEach, describe, expect, it } from 'vitest';
 import { ENV_FILE, ensureFernetKeys, isFernetKey, newFernetKey } from './fernet-keys';
 
 const HUB_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const NAMES = ['FISCAL_CERTIFICATE_KEY', 'FLOW_SECRETS_KEY'] as const;
+const NAMES = ['FISCAL_CERTIFICATE_KEY', 'FLOW_SECRETS_KEY', 'EMAIL_INBOX_CREDENTIALS_KEY'] as const;
 type Name = (typeof NAMES)[number];
 
 const folders: string[] = [];
@@ -60,9 +60,16 @@ const PROBE = [
   'django.setup()',
   'from decouple import RepositoryEnv',
   'from django.conf import settings',
+  'from apps.email_inbox import credentials',
   'from apps.flow import vault',
   'from apps.verifactu import certificates',
-  'usable = {"FISCAL_CERTIFICATE_KEY": certificates.storage_available, "FLOW_SECRETS_KEY": vault.available}',
+  'def seals():',
+  '    try:',
+  '        return credentials.unseal(credentials.seal("probe")) == "probe"',
+  '    except Exception:',
+  '        return False',
+  'usable = {"FISCAL_CERTIFICATE_KEY": certificates.storage_available, "FLOW_SECRETS_KEY": vault.available,',
+  '          "EMAIL_INBOX_CREDENTIALS_KEY": seals}',
   'print("ready", flush=True)',
   'for line in sys.stdin:',
   '    seen = []',
@@ -167,6 +174,7 @@ describe('ensureFernetKeys', () => {
     expect(ensureFernetKeys(NAMES, path, {})).toEqual([
       { name: 'FISCAL_CERTIFICATE_KEY', source: 'generated' },
       { name: 'FLOW_SECRETS_KEY', source: 'generated' },
+      { name: 'EMAIL_INBOX_CREDENTIALS_KEY', source: 'generated' },
     ]);
     const [fiscal] = keyLines(path, 'FISCAL_CERTIFICATE_KEY');
     const [flow] = keyLines(path, 'FLOW_SECRETS_KEY');
@@ -178,6 +186,7 @@ describe('ensureFernetKeys', () => {
     expect(ensureFernetKeys(NAMES, half, {})).toEqual([
       { name: 'FISCAL_CERTIFICATE_KEY', source: 'env-file' },
       { name: 'FLOW_SECRETS_KEY', source: 'generated' },
+      { name: 'EMAIL_INBOX_CREDENTIALS_KEY', source: 'generated' },
     ]);
     expect(readFileSync(half, 'utf8').startsWith(kept)).toBe(true);
     expect(keyLines(half, 'FLOW_SECRETS_KEY')).toHaveLength(1);

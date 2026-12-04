@@ -10,19 +10,7 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { A, api, capture, psql, saveSessionForTheSweep, shown, untilStill } from './helpers';
-import {
-  addDishAndOpenTheOrder,
-  deliverTo,
-  endPhoneRun,
-  forgetThePickups,
-  openTodayForPickup,
-  type PhoneRun,
-  sendDelivery,
-  sendPickup,
-  sentAs,
-  startPhoneRun,
-  stopDelivering,
-} from './online-order-helpers';
+import { addDishAndOpenTheOrder, type AheadRun, endAheadRun, sendDelivery, sendPickup, sentAs, startAheadRun } from './online-order-helpers';
 import { relayPass } from './outbox-relay';
 import { checkAtEachSize, stamp, tillReady } from './sale-helpers';
 import { THREE_SIZES } from './screen';
@@ -39,11 +27,7 @@ const SIZES = THREE_SIZES.map((size) => ({ ...size, label: `${size.width}x${size
 /** The page reads a pending order again every 10 seconds: one read, with room. */
 const BY_ITSELF = { timeout: 25_000 };
 
-let started: PhoneRun;
-let openToday = '';
-/** Half an hour from now on the business's clock, on the picker's five minutes; empty past the day's end. */
-let later = '';
-let deliveryZone = '';
+let started: AheadRun;
 const checks: string[] = [];
 
 const cardsNamed = (name: string) => `select id from customer_customer where name = '${name}'`;
@@ -95,10 +79,7 @@ async function tillShows(page: Page, checkId: string, name: string, shot: string
 }
 
 test.beforeAll(async ({ browser }) => {
-  started = await startPhoneRun(browser, `e2e Llevar ${RUN}`, { name: `e2e Bravas ${RUN}`, sku: `E2E-AHEAD-${RUN}`, price: 750 });
-  ({ openToday, later } = await openTodayForPickup(started.owner, `e2e Abierto ${RUN}`));
-  const zone = { name: `e2e Centro ${RUN}`, postal_codes: [POSTAL_CODE], min_order: 0, delivery_fee: 250 };
-  deliveryZone = await deliverTo(started.owner, zone);
+  started = await startAheadRun(browser, RUN, 'Llevar', 750, POSTAL_CODE);
 });
 
 test.afterAll(async () => {
@@ -107,17 +88,14 @@ test.afterAll(async () => {
       expect((await api(started.owner, A, 'POST', '/sale/orders/void_ordered', { order_id: checkId })).status).toBe(200);
     }
     relayPass();
-    await forgetThePickups(started.owner, PICKUP_NAME, openToday);
-    await forgetThePickups(started.owner, DELIVERY_NAME, '');
-    await stopDelivering(started.owner, deliveryZone);
   } finally {
-    await endPhoneRun(started);
+    await endAheadRun(started, [PICKUP_NAME, DELIVERY_NAME]);
   }
 });
 
 test('ONLINE_ORDER-F10, F11: a pickup order accepted opens its takeaway check with the customer, and the phone sees it', async () => {
+  const { page, phone, run, later } = started;
   test.skip(!later, 'Less than half an hour of today is left on the business’s clock.');
-  const { page, phone, run } = started;
   await phone.setViewportSize(THREE_SIZES[2]);
   await phone.goto(`${A}/p/a/order`);
   await sendPickup(phone, await addDishAndOpenTheOrder(phone, run.productId), PICKUP_NAME, later);
@@ -141,8 +119,8 @@ test('ONLINE_ORDER-F10, F11: a pickup order accepted opens its takeaway check wi
 });
 
 test('ONLINE_ORDER-F15: a delivery order accepted opens its check with the delivery line, and goes to the kitchen as delivery', async () => {
+  const { page, phone, run, later } = started;
   test.skip(!later, 'Less than half an hour of today is left on the business’s clock.');
-  const { page, phone, run } = started;
   const delivery = { name: DELIVERY_NAME, phone: '600 222 333', address: ADDRESS, postal_code: POSTAL_CODE, time: later };
   const sent = await sendDelivery(phone, { product_id: run.productId, quantity: 2 }, delivery);
   expect([sent.status, sent.total]).toEqual(['pending', 2 * 750 + 250]);

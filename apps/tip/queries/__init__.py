@@ -13,7 +13,7 @@ from live.errors import Conflict, NotFound
 from live.operations import operation
 
 from apps.sale.models.payment_methods import PaymentMethod
-from apps.sale.queries.payment_methods import method_display_name
+from apps.sale.queries.payment_methods import method_display_name, offered_methods
 from apps.sale.schemas.fields import EmptyIn
 from apps.staff.models import Member
 from apps.staff.queries.reads import live_members
@@ -55,7 +55,6 @@ def current_settings() -> Settings:
 
 
 def settings_row(settings: Settings) -> dict:
-    methods = PaymentMethod.objects.filter(is_active=True).order_by("sort_order", "name", "id")
     return {
         "enabled": settings.enabled,
         "allow_custom": settings.allow_custom,
@@ -67,7 +66,7 @@ def settings_row(settings: Settings) -> dict:
                 "method_type": method.type,
                 "suggestions": settings.suggestions.get(str(method.id), FACTORY_SUGGESTIONS),
             }
-            for method in methods
+            for method in offered_methods()
         ],
     }
 

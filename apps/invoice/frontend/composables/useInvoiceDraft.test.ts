@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { RECIPIENT } from '../__tests__/invoice-create';
 import { business, mountComposable } from '../__tests__/mount-invoice';
+import { QUOTE } from '../__tests__/quote';
+import { RENOVATIONS } from '../__tests__/template';
 import { type InvoiceDraft, useInvoiceDraft } from './useInvoiceDraft';
 
 async function setup() {
@@ -77,6 +79,29 @@ describe('useInvoiceDraft', () => {
     expect(d.payload()?.notes).toBe('');
   });
 
+  it('loaded with an accepted quote, it opens with its customer, «Attention of», rows, blocks and footnote, and nothing to lose', async () => {
+    const d = await setup();
+    d.load({
+      ...QUOTE,
+      status: 'accepted',
+      customer_contact: 'Luis Lema',
+      blocks: [{ kind: 'text', title: 'Object', body: 'Kitchen' }, { kind: 'lines' }, { kind: 'annex', title: 'Plans', body: 'Floor 1' }],
+    });
+    expect(d.terms.recipient.value).toMatchObject({ customerId: 'c1', name: 'Reformas Lema SL', taxId: '', address: '' });
+    expect([d.contact.value, d.noteShown.value, d.notes.value]).toEqual(['Luis Lema', true, 'Materials not included']);
+    expect(d.lines.lines.value).toEqual([{ uid: 1, kind: 'item', description: 'Hours of work', quantity: '20', price: '40', taxRate: '21' }]);
+    expect(d.blocks.value.map((block) => block.kind)).toEqual(['text', 'lines', 'annex']);
+    expect(d.dirty.value).toBe(false);
+    d.blocks.value = d.blocks.value.filter((block) => block.kind !== 'annex');
+    expect(d.dirty.value).toBe(true);
+  });
+
+  it('a quote without footnote opens with it hidden', async () => {
+    const d = await setup();
+    d.load({ ...QUOTE, notes: '' });
+    expect(d.noteShown.value).toBe(false);
+  });
+
   it('tells what was written since it opened: a term, a row, «Attention of» or a block', async () => {
     const d = await setup();
     d.terms.dueDate.value = '2099-01-31';
@@ -85,5 +110,34 @@ describe('useInvoiceDraft', () => {
     expect(d.dirty.value).toBe(false);
     d.contact.value = 'Ana';
     expect(d.dirty.value).toBe(true);
+  });
+});
+
+describe('useInvoiceDraft: its template', () => {
+  it('starts with the texts of a template and sends which one, with nothing to lose yet', async () => {
+    const d = await setup();
+    d.start(RENOVATIONS);
+    expect(d.blocks.value.map((block) => block.kind)).toEqual(['text', 'lines']);
+    expect([d.notes.value, d.noteShown.value, d.dirty.value]).toEqual(['Thank you', true, false]);
+    d.lines.lines.value = [ITEM];
+    expect(d.payload()).toMatchObject({ template_id: 't1', notes: 'Thank you', blocks: RENOVATIONS.blocks });
+    d.start(null);
+    expect(d.payload()).toMatchObject({ notes: '', blocks: [] });
+    expect(d.payload()).not.toHaveProperty('template_id');
+  });
+
+  it('another template chosen is something to lose', async () => {
+    const d = await setup();
+    d.start(RENOVATIONS);
+    d.templateId.value = 't2';
+    expect([d.dirty.value, d.blocks.value.map((block) => block.kind)]).toEqual([true, ['text', 'lines']]);
+  });
+
+  it('the invoice of a quote names none: it takes the quote’s', async () => {
+    const d = await setup();
+    d.start(RENOVATIONS);
+    d.load({ ...QUOTE, template: { id: 't2', name: 'Weddings' } });
+    d.lines.lines.value = [ITEM];
+    expect([d.templateId.value, d.payload()?.template_id]).toEqual(['', undefined]);
   });
 });

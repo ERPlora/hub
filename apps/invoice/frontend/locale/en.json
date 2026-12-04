@@ -265,16 +265,6 @@
       "customer": "Customer",
       "taxId": "Customer tax ID",
       "address": "Address",
-      "notes": "Notes",
-      "line": {
-        "description": "Description",
-        "qty": "Qty",
-        "price": "Price",
-        "section": "Section",
-        "note": "Note"
-      },
-      "addLine": "+ Line",
-      "removeLine": "Remove line",
       "submit": "Issue invoice",
       "done": "Invoice {number} issued",
       "failed": "Could not create the invoice",
@@ -459,10 +449,7 @@
       "convert": {
         "button": "Convert into invoice",
         "title": "Convert {number} into an invoice",
-        "note": "The invoice carries the quote’s lines, amounts and notes.",
-        "failed": "The invoice could not be issued",
-        "cardFailed": "The customer’s card could not be read: type their details.",
-        "blocks": "Blocks that go to the invoice"
+        "cardFailed": "The customer’s card could not be read: type their details."
       }
     },
     "document": {
@@ -513,7 +500,9 @@
         "down": "Move down",
         "duplicate": "Duplicate",
         "remove": "Remove",
-        "cancel": "Cancel"
+        "cancel": "Cancel",
+        "sheet": "More options of the sheet",
+        "inUse": "In use"
       },
       "names": {
         "item": "Item {number}",
@@ -569,6 +558,34 @@
         "invoiceMessage": "What you wrote in this invoice has not been issued."
       },
       "validDefault": "30 days after its date"
+    },
+    "templates": {
+      "standard": "Standard",
+      "shown": "Template: {name}",
+      "title": "Template",
+      "keep": "Save as template",
+      "unreadable": "The templates could not be read",
+      "readFailed": "The template could not be read. Check the connection and try again.",
+      "form": {
+        "target": "Save to",
+        "new": "A new template",
+        "name": "Name",
+        "logo": "Logo",
+        "businessLogo": "The business’s",
+        "color": "Colour",
+        "isDefault": "Use for new documents",
+        "saved": "Template {name} saved",
+        "failed": "The template could not be saved",
+        "logoFailed": "The logo could not be saved"
+      },
+      "remove": {
+        "button": "Remove the template",
+        "title": "Remove the template {name}?",
+        "message": "The documents that use it take the one for new documents.",
+        "defaultMessage": "The documents that use it are left without a template, and new ones start blank.",
+        "done": "Template {name} removed",
+        "failed": "The template could not be removed"
+      }
     }
   }
 }

@@ -68,7 +68,10 @@ Aquí manda la especificación oficial sobre el mercado:
 
 ## Antes de empezar
 
-- Al activar Facturación se activan con ella **Ventas**, **Impuestos** y **Clientes** (las requiere).
+- Al activar Facturación se activan con ella **Impuestos** y **Clientes** (las requiere). **Ventas / TPV** no:
+  un negocio que solo hace presupuestos y facturas a mano no carga con el TPV ni con la caja. Al revés, activar
+  **Ventas** (o Mesas, Caja, Cocina, Propinas o Pedidos online, que la requieren) activa también Facturación,
+  para que cada cobro salga con su tique o su factura.
   **VeriFactu** no se activa sola, pero en España hace falta para que cada factura llegue a la AEAT.
 - **El emisor** (razón social, NIF y domicilio del negocio) es obligatorio: **sin él no se emite
   ningún documento** (Facturación → Emisor, INVOICE-F21); hasta entonces, el Inicio lo pide en «Termina de
@@ -191,7 +194,8 @@ del servidor, «No se pudo cargar el tique. Inténtalo de nuevo.».
 
 #### Hoja de la factura
 La abre **+** en **Facturas** (`/invoice/invoices/new`): una página completa que es la propia factura, la misma hoja del
-presupuesto, y lo que se ve es lo que sale en el papel. Arriba, el negocio y «Factura» («Factura simplificada» en una serie
+presupuesto, y lo que se ve es lo que sale en el papel, con el logo y el color de su modelo. El modelo se elige y se guarda
+como en la hoja del presupuesto. Arriba, el negocio y «Factura» («Factura simplificada» en una serie
 de tiques), «Nº» con «—» hasta que se emite, la «Serie» (cada serie que emite F1 o F2, una vez, mientras la fila de su
 último año esté activa; de entrada, la predeterminada del año o FACT), la «Fecha» (hoy de entrada; el calendario no deja
 elegir un día posterior; es también la de la operación), el «Vencimiento» (vacío de entrada; no antes que la fecha), la
@@ -237,8 +241,12 @@ para uno nuevo (`/invoice/quotes/new`) o una fila para uno guardado (`/invoice/q
 título («Nuevo presupuesto» o «Presupuesto {número}») y los botones de solo icono, que dicen su nombre al pasar el ratón:
 «Descargar PDF» y, para quien hace presupuestos, «Enviar por correo» (los dos, con el presupuesto ya guardado), «Marcar
 como enviado» (solo en borrador), «Marcar como aceptado» y «Marcar como rechazado» (en borrador o pendiente) y «Guardar»,
-con su texto, mientras se puede cambiar. Aceptado, para quien también emite facturas, «Convertir en factura», con su texto. En
-el teléfono esas acciones van al «⋮» de la barra y abajo quedan el total y «Guardar» (o «Convertir en factura»). Las
+con su texto, mientras se puede cambiar. Mientras se puede cambiar, también el modelo (INVOICE-F39): en escritorio, un
+botón con su nombre, que abre la lista de los modelos guardados con el de la hoja marcado, y el «⋮» («Más opciones de la
+hoja»), con «Guardar como modelo» para quien lleva las series; en la tableta, todo en ese «⋮»; en el teléfono, en el «⋮» de
+la barra, «Modelo», que abre la lista, y «Guardar como modelo». Sin modelos guardados no hay botón de modelo ni lista. Aceptado, para quien también emite facturas, «Convertir en factura», con su texto,
+que abre la hoja de su factura. En el teléfono esas acciones van al «⋮» de la barra y abajo quedan el total y «Guardar» (o
+«Convertir en factura»). Las
 acciones que actúan sobre el presupuesto (el PDF, el correo, enviado, aceptado y rechazado) guardan antes lo escrito; si
 no se puede guardar, no siguen y la hoja dice por qué.
 
@@ -250,7 +258,8 @@ se puede cambiar.»); si el último correo no salió, «El presupuesto no se ha 
 enviado alguna vez, «Correo»: a quién y cuándo se ha enviado cada vez («Enviado a … el …», «Enviando a …» o «No enviado
 a …»), como en la ficha de factura.
 
-La hoja es un papel blanco centrado; en el teléfono, a todo el ancho. Arriba, el negocio, «Presupuesto», «Nº» («—»
+La hoja es un papel blanco centrado; en el teléfono, a todo el ancho. Arriba, el logo de su modelo o, sin modelos, el del
+negocio, si lo hay; el negocio, «Presupuesto», «Nº» («—»
 mientras es nuevo), «Fecha» (hoy si no se elige) y «Válido hasta» (vacío, dice «30 días desde su fecha»; no antes que la
 fecha). Debajo, «Emisor», con el nombre fiscal, el NIF y la dirección del negocio, y «Cliente», con su nombre escrito a
 mano o elegido con el buscador de Clientes, cuya ficha pone el nombre, el NIF y la dirección, y «A la atención de». La
@@ -270,6 +279,14 @@ lo que va bajo los totales; para pasar al otro lado de la tabla, «⋮ › Subir
 el asa lo levanta, las flechas lo mueven, Espacio lo suelta y Escape lo deja donde estaba. En el teléfono, los menús
 salen desde abajo, con «Cancelar».
 
+«Guardar como modelo» abre su ventana: «Guardar en» (solo si la hoja usa un modelo: «Un modelo nuevo», que es como se abre,
+o ese modelo, con el botón de solo icono «Quitar el modelo» al lado), «Nombre», «Logo» (el propio del modelo, que se elige,
+se cambia o se quita; mientras no lo tiene, debajo sale «El del negocio» con el logo de Ajustes, si lo hay), «Color» y «Usar
+en los documentos nuevos». «Guardar» guarda los bloques y la nota al pie de la hoja en el modelo, dice «Modelo {nombre}
+guardado» y la cierra; nada se guarda antes. «Quitar el modelo» pregunta «¿Quitar el modelo {nombre}?» («Los documentos que
+lo usan pasan al de los documentos nuevos.») y dice «Modelo {nombre} quitado». Salir de la ventana con cambios pregunta
+antes.
+
 Guardar uno nuevo dice «Presupuesto {número} creado» y pasa a su página; uno guardado, «Presupuesto {número} guardado».
 «Marcar como enviado» dice «Presupuesto {número} marcado como enviado». «Marcar como aceptado» y «Marcar como rechazado»
 preguntan antes («¿Marcar {número} como aceptado?», «Un presupuesto contestado ya no se puede cambiar.», con «Marcar
@@ -282,17 +299,21 @@ genera el servidor, el mismo de su PDF, centrado y en papel blanco (en una panta
 cambia. Mientras no hay cambios sin guardar, la hoja se pone al día sola; lo que llega del servidor nunca pisa lo
 escrito.
 Cargando: la forma de la hoja con líneas grises. Error al abrir: «Presupuesto no encontrado» o «No se pudo cargar el
-presupuesto».
+presupuesto»; en uno nuevo, «No se pudieron leer los modelos», con «Reintentar».
 
 #### Convertir en factura
-Ventana que abre «Convertir en factura» en la hoja de un presupuesto aceptado. Título «Convertir {número} en factura» y la
-nota «La factura lleva las líneas, los importes y las notas del presupuesto.». Debajo, lo que una factura a mano dice
-además de sus filas: la «Serie», la «Fecha», el «Vencimiento», la «Forma de pago» y el «IBAN», el buscador de
-clientes con la ficha de Clientes del presupuesto ya elegida y sus datos («Cliente», «NIF cliente», «Dirección», «País»), que se pueden
-cambiar (quitar la ficha deja los datos escritos y la factura no queda enlazada a ninguna), y la «Retención de IRPF». Si
-el presupuesto tiene bloques libres, «Bloques que pasan a la factura», cada uno marcado de entrada. «Emitir factura» (con una rueda que gira mientras va) está en gris, en una serie de
-facturas, hasta que el cliente tiene nombre, NIF y dirección. Al emitirla, la ventana se cierra, un aviso dice «Factura
-{número} emitida» y se abre su ficha. Un rechazo sale encima de los botones, por campo cuando es de un campo.
+«Convertir en factura», en la hoja de un presupuesto aceptado, abre la hoja de su factura (`/invoice/quotes/<id>/invoice`):
+la misma de la factura a mano (**Facturas** › «Hoja de la factura»), con el título «Convertir {número} en factura» y lo
+que dice el presupuesto. El cliente es el del presupuesto, con el NIF y la dirección de su ficha de Clientes para quien
+ve las fichas, y se puede cambiar o quitar (sin ficha, la factura va al cliente escrito y no queda enlazada a ninguna).
+Las partidas con sus secciones y sus notas, la nota al pie y «A la atención de» son las del presupuesto y solo se leen.
+Los bloques libres del presupuesto se cambian, se mueven, se quitan o se añaden como en la hoja; la serie, las fechas, la
+forma de pago, el IBAN y la retención, como en una factura a mano. Su modelo es el del presupuesto y no se elige aquí
+(INVOICE-F39). «Emitir factura» la emite, un aviso dice «Factura
+{número} emitida», se abre su ficha y el presupuesto queda «Facturado». Lo que falta y los rechazos se dicen como en la
+factura a mano, y lo escrito se queda. Atrás vuelve al presupuesto. Cargando: la forma de la hoja con líneas grises.
+Error al abrir: «Presupuesto no encontrado» o «No se pudo cargar el presupuesto». Si no se puede leer la ficha del
+cliente, un aviso dice «No se ha podido leer la ficha del cliente: escribe sus datos.».
 
 #### Numeración de presupuestos
 Ventana con el «Prefijo» y el «Formato del número» de los presupuestos de este año, con la ayuda del formato de las
@@ -334,7 +355,7 @@ propio «Guardar», apagado mientras no hay cambios; al guardar, «Datos de cobr
 
 | Estado | Qué ve la persona |
 |---|---|
-| Cargando | «Cargando…» (o «Cargando series…») mientras llega el primer resultado; la hoja del presupuesto, su forma con líneas grises. |
+| Cargando | «Cargando…» (o «Cargando series…») mientras llega el primer resultado; la hoja del presupuesto y la de la factura de un presupuesto, su forma con líneas grises. |
 | Vacío | «Aún no hay facturas.» / «Aún no hay presupuestos.» / «Aún no hay series…» (o «Sin resultados» con búsqueda o filtro), con **+** si puede crear. |
 | Error | El aviso de la tabla con «Reintentar»; un rechazo de una ventana sale dentro de ella, junto a su campo si es de un campo, y el de la hoja de un presupuesto o de una factura, encima de ella y bajo su fila, su bloque o su campo. |
 | Reconectando | Lo pintado se queda; una franja avisa «Reconectando…». |
@@ -343,8 +364,8 @@ propio «Guardar», apagado mientras no hay cambios; al guardar, «Datos de cobr
 
 ## Cambios sin guardar en Android
 
-En «Rectificar», «Nueva serie de numeración», «Editar serie», «Factura completa del tique», «Numeración de
-presupuestos» y «Convertir en factura», el botón atrás del móvil pregunta «¿Descartar los cambios?» cuando hay algo escrito o elegido sin guardar:
+En «Rectificar», «Nueva serie de numeración», «Editar serie», «Factura completa del tique» y «Numeración de
+presupuestos», el botón atrás del móvil pregunta «¿Descartar los cambios?» cuando hay algo escrito o elegido sin guardar:
 «Seguir editando» conserva lo tecleado y «Descartar cambios» cierra la ventana sin guardarlo. Con la ventana como
 se abrió, atrás la cierra sin preguntar; la serie que la ventana elige sola al abrirse y el tipo que llega del
 territorio no cuentan como cambio, ni una rectificativa ya emitida: atrás cierra su resultado (BASE-F05).
@@ -354,7 +375,8 @@ del móvil: «¿Descartar los cambios?», «Lo que has escrito en este presupues
 que se queda en la hoja, y «Descartar cambios», que sale sin guardar. Sin cambios, o con el presupuesto ya contestado,
 sale sin preguntar; el tipo que llega del territorio no cuenta como cambio. La hoja de una factura nueva pregunta igual,
 con «Lo que has escrito en esta factura no se ha emitido.»; como se abrió, con la serie que elige sola y el tipo que llega
-del territorio, sale sin preguntar, y una vez emitida, también.
+del territorio, sale sin preguntar, y una vez emitida, también. La hoja de la factura de un presupuesto, igual: como se
+abrió, con lo del presupuesto y los datos de la ficha del cliente, sale sin preguntar y vuelve al presupuesto.
 
 ## Flujos
 
@@ -397,7 +419,7 @@ del territorio, sale sin preguntar, y una vez emitida, también.
 | INVOICE-F36 | Escribir un presupuesto sobre su hoja | hecho |
 | INVOICE-F37 | Pasar un presupuesto de borrador a pendiente | hecho |
 | INVOICE-F38 | Emitir una factura a mano sobre su hoja | hecho |
-| INVOICE-F39 | Guardar y elegir el modelo de los presupuestos y las facturas | parcial — los modelos ya se guardan, se cambian, se eligen para los documentos nuevos y se borran por la API y el asistente; faltan su ventana, su selector, que un documento nuevo nazca del modelo y su logo y su color en la hoja y en el A4 |
+| INVOICE-F39 | Guardar y elegir el modelo de los presupuestos y las facturas | hecho |
 | INVOICE-F40 | Pedir al asistente partidas y bloques para la hoja abierta | no hecho — faltan las herramientas que la hoja ofrece al asistente y lo propuesto resaltado en ella |
 | INVOICE-F41 | Pasar a la hoja un presupuesto en PDF, Word o Excel con el asistente | no hecho — falta proponer en la hoja el documento entero |
 
@@ -495,7 +517,8 @@ Pasos:
 Entra: lo que escribe la persona; el emisor configurado. La fecha, el vencimiento y la retención se pueden decir
 también al asistente («hazle una factura a Carpintería Lema con fecha de ayer y vencimiento a 30 días», «hazle una
 factura a Carpintería Lema con retención del 15») y por la API; sin fecha, la factura es de hoy, y sin retención, se
-cobra su total. Sin forma de pago ni IBAN, lleva los datos de cobro del negocio; uno vacío la deja sin él. Por la API o el asistente una línea puede
+cobra su total. Sin forma de pago ni IBAN, lleva los datos de cobro del negocio; uno vacío la deja sin él. Sin bloques
+ni nota al pie, por la API o el asistente lleva los de su modelo (INVOICE-F39). Por la API o el asistente una línea puede
 llevar además la categoría fiscal de Impuestos: entonces su tipo y su calificación son los de la regla
 vigente el día de la factura, no el tipo escrito. El tipo escrito es del impuesto del territorio fiscal del negocio
 (Impuestos → Ajustes, TAX-F11): en Canarias se declara como IGIC y en Ceuta y Melilla como IPSI.
@@ -532,7 +555,7 @@ encima de la hoja se avisa «No se pudo leer el territorio fiscal del negocio: e
 factura se emite igual, con el impuesto del territorio. Si la moneda no se puede leer, la hoja lo dice («No se ha podido
 leer la moneda del negocio», con el motivo) y ofrece «Reintentar», que la vuelve a pedir; en cuanto llega, «Emitir
 factura» se enciende. Salir de la hoja con algo escrito pregunta antes «¿Descartar los cambios?».
-Implicados: TAX-F18, CUSTOMER-F17, TAX-F11, INVOICE-F16, INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, INVOICE-F38
+Implicados: TAX-F18, CUSTOMER-F17, TAX-F11, INVOICE-F16, INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, INVOICE-F38, INVOICE-F39
 
 ### INVOICE-F04 El cliente pide la factura completa de su tique
 Estado: hecho
@@ -546,7 +569,8 @@ Pasos:
 3. Escribe su nombre o razón social, su país, el tipo de documento (solo fuera de España), su NIF y su domicilio,
    y pulsa «Solicitar factura completa».
 4. Facturación emite la factura completa que sustituye al tique, igual que cuando se pide en el mostrador, y el
-   cliente la ve en pantalla con «Tu factura está lista.»; con «Imprimir / PDF» la imprime o la guarda en PDF en A4.
+   cliente la ve en pantalla con «Tu factura está lista.»; con «Imprimir / PDF» la imprime o la guarda en PDF en A4, con
+   el logo y el color con que el negocio saca sus facturas.
 Entra: el código del tique y los datos fiscales que escribe el cliente.
 Sale: la F3, emitida como el sistema y una sola por tique, como en INVOICE-F05 (avisa `invoice.invoice.issued`). El
 código no se gasta: desde entonces abre esa misma F3, hasta que caduca a los cuatro años del cobro.
@@ -555,11 +579,12 @@ tique. Revísalo o pide la factura en el establecimiento.», sin datos de nadie;
 caducado: pide la factura en el establecimiento.»; un tique que aún no tiene su documento fiscal, «Tu tique aún
 se está registrando. Prueba otra vez en unos minutos.»; diez códigos que no abren nada en una hora desde la misma
 conexión, «Demasiadas peticiones. Inténtalo de nuevo en un momento.» hasta que pasa la hora (un código bueno no
-cuenta). Los datos del cliente se comprueban igual que en el mostrador, con cada rechazo bajo su campo (un NIF
+cuenta). Con Ventas desactivada en el negocio ningún código abre un tique: sale lo mismo que con uno que no existe, y
+cuenta igual. Los datos del cliente se comprueban igual que en el mostrador, con cada rechazo bajo su campo (un NIF
 español que no es válido, «Ese NIF no es válido.»), y un tique anulado o devuelto se rechaza igual.
 Si el tique ya tiene su factura completa, la página enseña esa misma, sin emitir otra ni gastar número, aunque se
 escriban otros datos.
-Implicados: SALE-F29, INVOICE-F05, INVOICE-F18
+Implicados: SALE-F29, INVOICE-F05, INVOICE-F18, INVOICE-F39
 
 ### INVOICE-F05 Pasar un tique a factura completa desde el mostrador
 Estado: hecho
@@ -910,7 +935,8 @@ Pasos:
    el diálogo de impresión del dispositivo (el del navegador o, en la app instalada, su pantalla de impresión: el
    diálogo del sistema, con la impresora o «Guardar como PDF», y el trabajo llamado, por ejemplo, «Factura
    FACT-2026-000003») con ese A4 solo, con sus márgenes, sin nada de la pantalla que lo rodea: con VeriFactu, arriba el
-   QR del registro con «QR tributario:» y «VERI*FACTU»; el emisor, con su NIF-IVA si está inscrito en el ROI, la fecha
+   QR del registro con «QR tributario:» y «VERI*FACTU»; el logo y el color de su modelo o, sin modelos, el logo del
+   negocio y el color de siempre; el emisor, con su NIF-IVA si está inscrito en el ROI, la fecha
    y, los que tenga, el vencimiento, la forma de pago y el IBAN, a quién se factura y a la atención de quién, las filas en
    el orden de su hoja (las partidas, las secciones con su subtotal y las notas), los bloques libres antes de la tabla o
    después de los totales, el desglose por tipo, los totales, si lleva retención lo retenido y lo que se cobra, y la nota
@@ -933,7 +959,7 @@ impresora del sistema recibe esta factura: ábrela para imprimirla o guardarla e
 registro, «No se pudo leer su registro de VeriFactu, y una factura nunca se imprime sin su QR.». Si la impresora la
 recibe pero ningún dispositivo encendido imprime su cola, el asistente dice que queda en la cola de esa impresora y que
 saldrá cuando un dispositivo dado de alta la imprima, nunca que la ha impreso.
-Implicados: PRINTING-F08, VERIFACTU-F19, BASE-F97, BASE-F109 (el archivo fiscal de una baja guarda este A4 en PDF), INVOICE-F03, INVOICE-F21, INVOICE-F25, INVOICE-F27, INVOICE-F38, INVOICE-F39
+Implicados: PRINTING-F08, VERIFACTU-F19, BASE-F97, BASE-F109 (el archivo fiscal de una baja guarda este A4 en PDF), INVOICE-F03, INVOICE-F21, INVOICE-F25, INVOICE-F27, INVOICE-F38, INVOICE-F39, PRINTING-F24, BASE-F134
 
 ### INVOICE-F19 Marcar una factura como pagada
 Estado: hecho
@@ -1090,7 +1116,8 @@ Pasos:
 2. Se descarga un fichero que se llama como la factura, por ejemplo «FACT-2026-000003.pdf»; si el número lleva una barra
    u otro signo que un fichero no admite, en su lugar va un guion. En la app instalada queda en Descargas y un aviso
    dice dónde.
-3. Es el A4 que enseña la ficha y que saca «Imprimir / PDF», y dice lo mismo: emisor, fecha y, los que tenga,
+3. Es el A4 que enseña la ficha y que saca «Imprimir / PDF», con su logo y su color, y dice lo mismo: emisor, fecha y, los
+   que tenga,
    «Vencimiento», «Forma de pago» e «IBAN», «Facturar a» con «A la atención de», las filas en el orden de su hoja (las
    partidas con sus descuentos, las secciones con su subtotal y las notas), los bloques libres antes de la tabla o
    después de los totales, el desglose por tipo con su recargo, los totales, la retención y «Total a pagar» si la lleva,
@@ -1120,7 +1147,7 @@ Pasos:
 2. La ventana propone el correo de la ficha del cliente. Déjalo o escribe otro: el que escribas vale para este envío y no
    cambia la ficha. Si quien envía tiene acceso a alguna cuenta de la Bandeja de correo, la ventana ofrece **Enviar
    desde**: «ERPlora, en nombre del negocio», como hasta ahora, o una de sus cuentas; con una cuenta, la factura sale
-   desde ella como un correo nuevo de la bandeja y la respuesta del cliente cae en su conversación (EMAIL_INBOX-F20).
+   desde ella como un correo nuevo de la bandeja y la respuesta del cliente cae en su conversación.
 3. Pulsa «Enviar». La ventana se cierra y la ficha dice «Enviando a …» hasta que sale; entonces dice «Enviada a …» con el
    día y la hora, sin que haya que hacer nada más.
 4. Al cliente le llega un correo en el idioma del negocio (el de la factura, si lo tiene guardado) con el número, la
@@ -1191,7 +1218,8 @@ Pasos:
 4. Sin fecha, el presupuesto es de hoy; sin validez, vale 30 días desde su fecha. La nota al pie es opcional.
 5. En la hoja, «Guardar»; el asistente enseña la tarjeta con el cliente y las líneas y espera a que confirmes. El
    presupuesto queda «Borrador» con su número, PRE-2026-000001 de entrada, y sale en la lista.
-Entra: lo que dice la persona.
+Entra: lo que dice la persona; por la API o al asistente, los bloques y la nota al pie que no diga son los de su modelo
+(INVOICE-F39).
 Sale: el presupuesto «Borrador», numerado en la numeración de presupuestos del año de su fecha (INVOICE-F32), con el
 impuesto calculado encima del precio y cerrado una vez por tipo, como la factura a mano: su base, su impuesto y su
 total; avisa `invoice.quote.created`. Pasa a «Pendiente» al enviarlo por correo o al marcarlo como enviado
@@ -1203,7 +1231,7 @@ cantidad, su precio y su tipo.» bajo ella; sin ninguna partida, «Añade al men
 importe dice cuál («Línea 2: el precio no es un importe…»). Una validez anterior a la fecha, «La validez no puede ser
 anterior a la fecha del presupuesto.»; una ficha que no se encuentra, o un nombre que encaja con varias, lo dice Clientes
 con su aviso. No se guarda nada ni se gasta número.
-Implicados: INVOICE-F29, INVOICE-F30, INVOICE-F31, INVOICE-F32, INVOICE-F33, INVOICE-F34, INVOICE-F35, CUSTOMER-F17, INVOICE-F36, INVOICE-F37, INVOICE-F40, INVOICE-F41
+Implicados: INVOICE-F29, INVOICE-F30, INVOICE-F31, INVOICE-F32, INVOICE-F33, INVOICE-F34, INVOICE-F35, CUSTOMER-F17, INVOICE-F36, INVOICE-F37, INVOICE-F39, INVOICE-F40, INVOICE-F41
 
 ### INVOICE-F29 Cambiar un presupuesto
 Estado: hecho
@@ -1218,14 +1246,14 @@ Pasos:
    por la API cambia solo lo que se dice: el cliente, «A la atención de», la fecha, la validez, la nota al pie, los
    bloques libres o las filas de la tabla (las filas van todas a la vez, como los bloques: las que se envían sustituyen
    a las que tenía); la ficha sigue igual si no se dice otra, y por la API una ficha vacía lo desenlaza.
-Entra: el presupuesto y lo que cambia.
+Entra: el presupuesto y lo que cambia; por la API o al asistente, también su modelo (INVOICE-F39).
 Sale: el presupuesto con sus cambios y sus importes recalculados, en el mismo estado; su número no cambia, aunque la
 fecha pase a otro año. Avisa `invoice.quote.updated` con los campos cambiados; si no cambia nada, no avisa.
 Si falla: solo se cambia uno en borrador o pendiente (también si ya caducó: así se le alarga la validez). Uno aceptado,
 rechazado o facturado se ve como su A4, sin poder cambiarlo, y al asistente o por la API, «Este presupuesto ya no se
 puede cambiar: solo se cambia mientras está en borrador o pendiente.». Lo que falta o no vale, como al hacerlo. Uno que
 no existe, «Presupuesto no encontrado.». No se cambia nada.
-Implicados: INVOICE-F28, INVOICE-F30, INVOICE-F36, INVOICE-F40
+Implicados: INVOICE-F28, INVOICE-F30, INVOICE-F36, INVOICE-F39, INVOICE-F40
 
 ### INVOICE-F30 Marcar un presupuesto como aceptado o rechazado
 Estado: hecho
@@ -1298,7 +1326,8 @@ Pasos:
 2. Se descarga un fichero que se llama como el presupuesto, por ejemplo «PRE-2026-000001.pdf»; si el número lleva un signo
    que un fichero no admite, en su lugar va un guion. En la app instalada queda en Descargas y un aviso dice dónde; el
    asistente lo deja bajo su respuesta, con «Descargar» y su nombre.
-3. Es un A4 con el diseño del PDF de una factura: arriba, el negocio con el nombre, la dirección y el NIF de sus datos
+3. Es un A4 con el diseño del PDF de una factura, con el logo y el color de su modelo o, sin modelos, el logo del negocio y
+   el color de siempre: arriba, el logo y el negocio con el nombre, la dirección y el NIF de sus datos
    fiscales (sin ellos, el nombre del negocio); a la derecha, «Presupuesto», su número, su fecha y «Válido hasta»; debajo,
    «Cliente» con su nombre y «A la atención de»; los bloques y las filas en el orden de la hoja: las partidas con su
    cantidad, su precio sin impuesto, su tipo y su importe, las secciones con su subtotal y las notas; el desglose por
@@ -1311,7 +1340,7 @@ Sale: el fichero; el presupuesto no cambia y el fichero no se guarda en el Hub. 
 Si falla: un aviso dice «No se ha podido descargar el PDF» y por qué, y se puede volver a pulsar. Si el servidor no puede
 hacerlo, «El PDF no se puede hacer ahora mismo. Inténtalo más tarde.». Si lo escrito en la hoja no se puede guardar, no se
 descarga nada y la hoja dice por qué. Uno que no existe, «Presupuesto no encontrado.».
-Implicados: INVOICE-F25, INVOICE-F21, INVOICE-F31, INVOICE-F34, INVOICE-F36, INVOICE-F39
+Implicados: INVOICE-F25, INVOICE-F21, INVOICE-F31, INVOICE-F34, INVOICE-F36, INVOICE-F39, BASE-F134
 
 ### INVOICE-F34 Enviar un presupuesto por correo
 Estado: hecho
@@ -1350,33 +1379,39 @@ EMAIL_INBOX-F20
 ### INVOICE-F35 Convertir un presupuesto aceptado en factura
 Estado: hecho
 Actor: empleado, responsable, administrador, asistente
-Pantalla: Hoja del presupuesto, asistente, API
+Pantalla: Hoja del presupuesto, Hoja de la factura, asistente, API
 Pasos:
 1. Cuando el cliente ha aceptado el presupuesto, en su hoja pulsa «Convertir en factura», o pídeselo al asistente
    («convierte en factura el presupuesto PRE-2026-000001») o por la API.
-2. La ventana es la de la factura a mano sin las notas ni las líneas, que son las del presupuesto: elige la serie (de
-   entrada, la predeterminada del año o «FACT»), la fecha (hoy de entrada), el vencimiento, la forma de pago y el IBAN (de
-   entrada, los datos de cobro del negocio) y la retención de IRPF. Si el presupuesto tiene bloques libres, la ventana
-   los lista, todos marcados de entrada: desmarca el que no deba ir a la factura.
-3. El cliente sale del presupuesto, con el NIF y la dirección de su ficha de Clientes; si no los tiene, escríbelos: una factura completa
-   los necesita. Se puede elegir otra ficha o quitarla: sin ficha, la factura va al cliente escrito y no queda enlazada a
-   ninguna ficha.
-4. Pulsa «Emitir factura». La factura sale con su número de su serie, se abre su ficha, que dice de qué presupuesto sale, y
-   el presupuesto pasa a «Facturado» con el número de su factura, que la abre. El asistente enseña antes la tarjeta con el
-   presupuesto y espera a que confirmes.
+2. Se abre la hoja de la factura con lo que dice el presupuesto: el cliente, «A la atención de», las partidas con sus
+   secciones y sus notas, los bloques libres y la nota al pie. Las partidas, la nota al pie y «A la atención de» son las
+   del presupuesto y no se cambian: lo aceptado es lo que se factura.
+3. Elige la serie (de entrada, la predeterminada del año o «FACT»), la fecha (hoy de entrada), el vencimiento, la forma de
+   pago y el IBAN (de entrada, los datos de cobro del negocio) y la retención de IRPF. Quita con «⋮ › Quitar» el bloque
+   libre que no deba ir a la factura; también se cambian, se mueven o se añaden como en la hoja.
+4. El cliente sale del presupuesto, con el NIF y la dirección de su ficha de Clientes; si no los tiene, escríbelos: una
+   factura completa los necesita. Se puede elegir otra ficha o quitarla: sin ficha, la factura va al cliente escrito y no
+   queda enlazada a ninguna ficha.
+5. Pulsa «Emitir factura». La factura sale con su número de su serie, se abre su ficha, que dice de qué presupuesto sale, y
+   el presupuesto pasa a «Facturado» con el número de su factura, que la abre. Hasta entonces no se guarda nada, y salir
+   de la hoja con cambios pregunta antes. El asistente enseña antes la tarjeta con el presupuesto y espera a que
+   confirmes.
 Entra: el presupuesto aceptado y lo que la factura necesita y el presupuesto no lleva. Sin ficha de cliente, la de su
-presupuesto; con `customer_id` vacío (lo que manda la ventana al quitarla), ninguna.
+presupuesto; con `customer_id` vacío (lo que manda la hoja al quitarla), ninguna. Sin bloques, los del presupuesto; la
+hoja manda siempre los suyos.
 Sale: la factura, emitida como en INVOICE-F03 (avisa `invoice.invoice.issued` y VeriFactu la registra), con las filas del
-presupuesto (sus partidas, secciones y notas, en su orden), su «A la atención de», su nota al pie y los bloques libres
-elegidos, y la base, el impuesto y el total del presupuesto; y el presupuesto «Facturado», enlazado con ella en los dos sentidos: el
-presupuesto dice el número de su factura y la factura, el del presupuesto del que sale. Avisa `invoice.quote.invoiced`. Un
-presupuesto se factura una sola vez; lo que pase después con la factura (cobrarla, rectificarla) no lo cambia.
-Si falla: solo se convierte uno «Aceptado»: uno en borrador, pendiente, rechazado o ya facturado, «Solo se convierte en factura un
-presupuesto aceptado. No se ha emitido nada.». Lo demás, como al emitir una factura a mano: en una serie de facturas,
-«Emitir factura» sigue en gris sin el nombre, el NIF o la dirección del cliente; una serie inactiva, una fecha posterior a
-hoy o la falta de los datos del negocio se dicen en la ventana, por campo cuando son de un campo. Quien no puede emitir
-facturas no ve el botón. No se emite nada, no se gasta número y el presupuesto sigue «Aceptado».
-Implicados: INVOICE-F03, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38
+presupuesto (sus partidas, secciones y notas, en su orden), su «A la atención de», su nota al pie, los bloques libres de
+la hoja y su modelo (INVOICE-F39), y la base, el impuesto y el total del presupuesto; y el presupuesto «Facturado», enlazado con ella en los dos
+sentidos: el presupuesto dice el número de su factura y la factura, el del presupuesto del que sale. Avisa
+`invoice.quote.invoiced`. Un presupuesto se factura una sola vez; lo que pase después con la factura (cobrarla,
+rectificarla) no lo cambia.
+Si falla: solo se convierte uno «Aceptado»: uno en borrador, pendiente, rechazado o ya facturado, «Solo se convierte en
+factura un presupuesto aceptado. No se ha emitido nada.». Lo demás, como al emitir una factura a mano: en una serie de
+facturas, sin el nombre, el NIF o la dirección del cliente, «Hay partes de la factura sin completar.» y cada falta bajo
+su campo; una serie inactiva, una fecha posterior a hoy o la falta de los datos del negocio se dicen en la hoja, bajo su
+campo cuando son de un campo, y lo escrito se queda. Quien no puede emitir facturas no ve el botón. No se emite nada, no
+se gasta número y el presupuesto sigue «Aceptado».
+Implicados: INVOICE-F03, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38, INVOICE-F39
 
 ### INVOICE-F36 Escribir un presupuesto sobre su hoja
 Estado: hecho
@@ -1406,9 +1441,9 @@ Pasos:
    o pendiente; también al asistente («añade una sección de mantenimiento con 10 horas a 45 €») o por la API, con las
    filas y los bloques en su orden.
 7. Aceptado, rechazado o facturado, en lugar de la hoja sale su A4, el del servidor, el mismo de su PDF, y ya no se
-   cambia; uno aceptado lleva «Convertir en factura».
-   La ventana de conversión dice qué bloques libres pasan a la factura, todos marcados de entrada, y se desmarca el que no
-   deba ir; pasan también el cliente, «A la atención de», las partidas con sus secciones y sus notas y la nota al pie.
+   cambia; uno aceptado lleva «Convertir en factura», que abre la hoja de su factura con todo lo del presupuesto: el
+   cliente, «A la atención de», las partidas con sus secciones y sus notas, los bloques libres y la nota al pie. Allí se
+   quita el bloque que no deba ir a la factura.
 8. En el teléfono, la hoja ocupa el ancho, cada partida se lee en dos líneas, las acciones de la barra van a su «⋮», el
    total y «Guardar» quedan abajo y los menús salen desde abajo.
 Entra: el cliente o su ficha, «A la atención de», las filas en su orden (por la API, cada una dice si es una partida, una
@@ -1477,37 +1512,59 @@ presupuesto. No se emite nada, no se gasta número y lo escrito se queda en la h
 Implicados: INVOICE-F03, INVOICE-F08, INVOICE-F17, INVOICE-F18, INVOICE-F25, INVOICE-F26, INVOICE-F35, INVOICE-F36, INVOICE-F39, INVOICE-F40
 
 ### INVOICE-F39 Guardar y elegir el modelo de los presupuestos y las facturas
-Estado: parcial — los modelos ya se guardan, se cambian, se eligen para los documentos nuevos y se borran por la API y el
-asistente; faltan su ventana, su selector, que un documento nuevo nazca del modelo y su logo y su color en la hoja y en
-el A4
-Actor: empleado, responsable, propietario, administrador
-Pantalla: Presupuestos, Facturas, API, asistente
+Estado: hecho
+Actor: empleado, responsable, propietario, administrador, asistente
+Pantalla: Hoja del presupuesto, Hoja de la factura, asistente, API
 Pasos:
 1. En la hoja de un presupuesto o de una factura, «⋮ › Guardar como modelo» abre la ventana del modelo: su «Nombre», su
-   «Logo» (de entrada, el del negocio, el de Ajustes), su «Color» y «Usar en los documentos nuevos».
+   «Logo» (de entrada, el del negocio, el de Ajustes), su «Color» (de entrada, el de la hoja) y «Usar en los documentos
+   nuevos», encendido si es el primer modelo. Si la hoja usa un modelo, «Guardar en» elige entre «Un modelo nuevo», que es
+   como se abre, y ese modelo, para cambiarlo.
 2. «Guardar» guarda en el modelo los bloques libres de la hoja con sus textos, la nota al pie, el logo y el color; el
-   cliente y las partidas no se guardan. Se guarda sobre el modelo que usa la hoja o como uno nuevo.
+   cliente y las partidas no se guardan. La hoja pasa a usar ese modelo, menos la de la factura de un presupuesto, que lleva
+   siempre el del presupuesto.
 3. Todo presupuesto y toda factura nuevos nacen del modelo que se usa en los documentos nuevos, con sus bloques ya
    escritos, su logo y su color. Sin ningún modelo guardado, nacen como hasta ahora («Estándar»): sin bloques, con el logo
    del negocio y el color de siempre.
-4. En escritorio, el modelo de la hoja se elige en la barra; en la tableta y en el teléfono, en el «⋮». Cambiar de modelo
-   en un documento empezado cambia solo el logo y el color: los bloques escritos se quedan.
-5. En su ventana, «Quitar el modelo» lo borra; sus documentos pasan al que se usa en los documentos nuevos.
-6. Por la API y al asistente («haz que los presupuestos nuevos salgan del modelo Reformas», «borra el modelo Obras») se
+4. En escritorio, el modelo de la hoja se elige en la barra; en la tableta y en el teléfono, en el «⋮». En una hoja nueva
+   en la que aún no se ha escrito nada, trae los bloques y la nota al pie del modelo elegido; cambiar de modelo en un
+   documento empezado cambia solo el logo y el color: los bloques escritos se quedan. Sin modelos guardados no hay nada que
+   elegir.
+5. La hoja enseña el logo de su modelo sobre el nombre del negocio y, en su color, el título y el total, como su A4.
+6. En su ventana, con ese modelo elegido en «Guardar en», «Quitar el modelo» pregunta y lo borra; sus documentos pasan al
+   que se usa en los documentos nuevos, o se quedan sin modelo si el borrado era ese.
+7. Por la API y al asistente («haz que los presupuestos nuevos salgan del modelo Reformas», «borra el modelo Obras») se
    ven, se guardan, se eligen para los documentos nuevos y se borran los modelos; un cambio cambia solo lo que se dice.
    El logo propio de un modelo se sube con el fichero de la imagen, como el del negocio, y no se le pide al asistente;
    quitarlo le devuelve el del negocio.
+8. Un presupuesto o una factura a mano hechos por la API o por el asistente nacen del modelo de los documentos nuevos, o
+   del que se diga («hazle un presupuesto a Bodas Mar con el modelo Obras: 10 horas a 40 €»): traen sus bloques y su nota
+   al pie, salvo los que se envían, que se quedan como se escriben aunque vayan vacíos. Un presupuesto en borrador o
+   pendiente pasa a otro modelo cambiándolo («pon el presupuesto PRE-2026-000007 con el modelo Obras»): cambian solo el
+   logo y el color, nunca sus bloques ni sus textos. La factura de un presupuesto lleva el modelo del presupuesto y, si no
+   tiene ninguno, el de los documentos nuevos, siempre con los textos del presupuesto.
+9. El A4 de un presupuesto o de una factura lleva arriba, sobre el nombre del negocio, el logo de su modelo (a color, como
+   mucho de 60 × 22 mm, entero y sin deformar) y, en su color, el título y el total: en su ficha, en el PDF, en el correo,
+   en la impresora del sistema y en la página donde el cliente pide la factura de su tique. Sin logo propio,
+   el modelo enseña el del negocio. Un documento sin modelo (la factura de una venta, la rectificativa, la que sustituye a
+   un tique, los de antes de tener modelos) sale con el aspecto del modelo de los documentos nuevos y, si no hay ninguno,
+   con el logo del negocio y el color de siempre.
 Entra: el nombre, el logo, el color, los bloques y la nota al pie, y si es el de los documentos nuevos.
 Sale: el modelo, uno de los del negocio; solo uno se usa en los documentos nuevos. Avisa `invoice.template.saved` o
 `invoice.template.deleted`. Cada presupuesto y cada factura recuerdan su modelo: su A4 sale con el logo y el color que el
 modelo tiene cuando se imprime, se descarga o se envía, también uno ya emitido, que cambia de aspecto pero no lo que
-dice. El tique de la impresora de tiques no cambia.
-Si falla: sin nombre, «Este campo es obligatorio.» en el «Nombre»; otro modelo con el mismo nombre, aunque cambien las
-mayúsculas, «Ya hay un modelo con ese nombre.» (cambiar solo las mayúsculas del suyo se guarda); un color que no lo es,
-«Ese color no es válido.»; un logo que no es una imagen, el mismo aviso que el logo de Ajustes. Un empleado elige el
+dice: ni cambiar ni borrar su modelo toca sus importes, su número ni su registro de VeriFactu, y el modelo con el que nace
+tampoco. El tique de la impresora de tiques no cambia.
+Si falla: si el fichero del logo no se puede leer, el A4 sale sin logo, con todo lo demás. Sin nombre, «Este campo es
+obligatorio.» en el «Nombre»; otro modelo con el mismo nombre, aunque cambien las mayúsculas, «Ya hay un modelo con ese nombre.» (cambiar solo las mayúsculas del suyo se guarda); un color que no lo es,
+«Ese color no es válido.» (en la ventana, «Escribe el color como #RRGGBB, por ejemplo #1A73E8.», y no guarda); un logo que
+no es una imagen o es demasiado grande, el mismo aviso que el logo de Ajustes: en la ventana, cada uno bajo su campo, y
+lo escrito se queda. Un modelo que no existe, «Ese modelo no existe.», sin hacer el documento ni gastar número; en la
+ventana, bajo «Guardar en». Si no se pueden leer los modelos, la hoja nueva dice «No se pudieron leer los modelos», por
+qué, y ofrece «Reintentar», en vez de abrirse sin sus textos. Un empleado elige el
 modelo de su documento, pero «Guardar como modelo» solo lo ven el responsable, el propietario y el administrador; por la
 API, a los demás les dice que no tienen permiso.
-Implicados: INVOICE-F18, INVOICE-F25, INVOICE-F26, INVOICE-F33, INVOICE-F34, INVOICE-F36, INVOICE-F38
+Implicados: INVOICE-F03, INVOICE-F04, INVOICE-F18, INVOICE-F25, INVOICE-F26, INVOICE-F28, INVOICE-F29, INVOICE-F33, INVOICE-F34, INVOICE-F35, INVOICE-F36, INVOICE-F38, BASE-F134
 
 ### INVOICE-F40 Pedir al asistente partidas y bloques para la hoja abierta
 Estado: no hecho — faltan las herramientas que la hoja ofrece al asistente y lo propuesto resaltado en ella
@@ -1604,7 +1661,7 @@ Todas menos el Excel, los PDF y los A4 de la pantalla se pueden seguir en vivo.
 
 | Qué hace | Quién puede | Flujos | Servicio |
 |---|---|---|---|
-| Emite una factura a mano, con su fecha y, si se quiere, su vencimiento, sus datos de cobro y su retención de IRPF | emitir | F03, F38 | `invoice.invoice.create` |
+| Emite una factura a mano, con su fecha y, si se quiere, su vencimiento, sus datos de cobro y su retención de IRPF; nace de su modelo | emitir | F03, F38, F39 | `invoice.invoice.create` |
 | Emite la factura de una venta cobrada (también la reacción a su cobro) | emitir | F01, F02, F06 | `invoice.invoice.create_from_sale` |
 | Sustituye un tique por una factura completa | emitir | F04, F05 | `invoice.invoice.substitute` |
 | Emite, con el código del tique y los datos del cliente, la factura completa que lo sustituye, y la devuelve con su QR de VeriFactu | la página pública | F04 | `invoice.public.substitute` |
@@ -1616,17 +1673,17 @@ Todas menos el Excel, los PDF y los A4 de la pantalla se pueden seguir en vivo.
 | Cambia una serie | llevar las series | F13 | `invoice.series.update` |
 | Guarda el emisor | configurar el emisor | F21 | `invoice.issuer.update` |
 | Guarda los datos de cobro (solo lo que se envía) | configurar el emisor | F27 | `invoice.payment_details.update` |
-| Hace un presupuesto en borrador, numerado en la numeración de presupuestos, con sus filas y sus bloques | hacer presupuestos | F28, F36 | `invoice.quote.create` |
-| Cambia un presupuesto en borrador o pendiente (solo lo que se envía; una ficha vacía lo desenlaza) | hacer presupuestos | F29, F36 | `invoice.quote.update` |
+| Hace un presupuesto en borrador, numerado en la numeración de presupuestos, con sus filas y sus bloques; nace de su modelo | hacer presupuestos | F28, F36, F39 | `invoice.quote.create` |
+| Cambia un presupuesto en borrador o pendiente (solo lo que se envía; una ficha vacía lo desenlaza, y otro modelo solo cambia su logo y su color) | hacer presupuestos | F29, F36, F39 | `invoice.quote.update` |
 | Marca un presupuesto en borrador o pendiente como aceptado | hacer presupuestos | F30 | `invoice.quote.accept` |
 | Marca un presupuesto en borrador o pendiente como rechazado | hacer presupuestos | F30 | `invoice.quote.reject` |
 | Marca como enviado un presupuesto en borrador, que pasa a pendiente | hacer presupuestos | F37 | `invoice.quote.mark_sent` |
 | Envía un presupuesto por correo con su PDF (una sola vez por clave de petición); uno en borrador pasa a pendiente | hacer presupuestos | F34, F37 | `invoice.quote_email.send` |
-| Emite a mano la factura de un presupuesto aceptado, con sus líneas, y lo deja facturado | hacer presupuestos y emitir | F35 | `invoice.quote.convert` |
+| Emite a mano la factura de un presupuesto aceptado, con sus líneas y su modelo, y lo deja facturado | hacer presupuestos y emitir | F35, F39 | `invoice.quote.convert` |
 | Cambia el prefijo y el formato de la numeración de los presupuestos | llevar las series | F32 | `invoice.quote_numbering.update` |
 | Crea un modelo con su nombre y, si se dice, su color, sus bloques, su nota al pie y si es el de los documentos nuevos (solo uno lo es) | llevar las series | F39 | `invoice.template.create` |
 | Cambia un modelo (solo lo que se envía), también si es el de los documentos nuevos (solo uno lo es) | llevar las series | F39 | `invoice.template.update` |
-| Borra un modelo | llevar las series | F39 | `invoice.template.delete` |
+| Borra un modelo; sus documentos pasan al de los documentos nuevos | llevar las series | F39 | `invoice.template.delete` |
 | Sube el logo propio de un modelo, o lo quita y le devuelve el del negocio | llevar las series | F39 | `invoice.template.logo_set`, `invoice.template.logo_remove` |
 | Manda la página A4 de una factura a la cola de Impresión (sin una impresora que la reciba, falla y dice por qué) | ver | F18 | `invoice.invoice.print` |
 | Envía una factura por correo con su PDF (una sola vez por clave de petición) | emitir | F26 | `invoice.email.send` |
@@ -1669,7 +1726,8 @@ libro, con «emitido» y los de series; los correos de una factura, con los tres
 cliente; el emisor, con «emisor cambiado»; la lista y la hoja de los presupuestos, con sus seis avisos; los correos de un
 presupuesto, con los tres avisos de su correo y con los cambios de la ficha del cliente; la numeración de los
 presupuestos, con «presupuesto hecho» y «numeración de presupuestos cambiada»; y los modelos, con «modelo guardado»,
-«modelo borrado» y el cambio del logo del negocio, el que enseña un modelo sin logo propio.
+«modelo borrado» y el cambio del logo del negocio, el que enseña un modelo sin logo propio; con los tres, también el
+documento, que lleva su logo y su color. La ficha de una factura y la hoja de un presupuesto, que dicen su modelo, también con «modelo guardado» y «modelo borrado».
 
 ### A qué reacciona
 
@@ -1687,7 +1745,8 @@ lo reintenta a los 2, 4, 8… segundos hasta 8 veces; pasado eso, sale con «Emi
 
 ### Lo que necesita de otras apps
 
-- **Ventas** (requisito): `sale.sale.invoice_source`, por nombre y con el permiso de la plataforma, para emitir
+- **Ventas** (por nombre, sin requisito: es Ventas la que requiere Facturación, y un negocio puede facturar sin el
+  TPV): `sale.sale.invoice_source`, por nombre y con el permiso de la plataforma, para emitir
   el documento de una venta o la rectificativa de su anulación: la venta tal como se cobró, con sus líneas y lo
   que valía cada una antes de descuentos y, si está anulada, cuándo y por qué, bloqueada hasta que acaba la
   emisión (INVOICE-F01, INVOICE-F02, INVOICE-F06, INVOICE-F07); `sale.refund.invoice_source`, igual, para
@@ -1698,7 +1757,9 @@ lo reintenta a los 2, 4, 8… segundos hasta 8 veces; pasado eso, sale con «Emi
   plataforma, para nombrar una devolución por su id (INVOICE-F09, INVOICE-F10); `sale.receipt_code.resolve`,
   igual, para saber qué venta abre el código de un tique y si ha caducado (INVOICE-F04); y
   `sale.sale.record_invoice`, igual, para dar a la venta, a su anulación o a su devolución el documento que
-  esperaba (INVOICE-F06).
+  esperaba (INVOICE-F06). Con Ventas desactivada no hay ventas de las que emitir; la página pública dice que el
+  código no abre ningún tique (INVOICE-F04) y lo que se pregunta por una venta o una devolución contesta que Ventas
+  no está activa.
 - **Impuestos** (requisito): la regla congelada en cada línea de la venta (impuesto, régimen,
   calificación, tipo y recargo) y, en el alta manual por categoría, la regla vigente el día de la factura
   (`resolve_tax`, en el territorio fiscal del negocio); el impuesto de un territorio (`tax_kind_of`,
@@ -1714,7 +1775,7 @@ lo reintenta a los 2, 4, 8… segundos hasta 8 veces; pasado eso, sale con «Emi
   los datos fiscales en el alta manual, en la sustitución y en la F1 de una venta que no los trae; y su correo, el que se
   propone al enviar una factura (F26).
 - **Plataforma**: la moneda del negocio (`base.business.get`, la de su país), que guarda la factura que haces a mano; y su
-  logo, el que enseña un modelo sin logo propio (INVOICE-F39).
+  logo, el que enseña un modelo sin logo propio y el A4 de un documento sin modelo (INVOICE-F39).
 - **Impresión** (por nombre, sin requisito): `printing.job.create` con la página A4 de una factura para la
   impresora del sistema (F18), en un punto de guardado propio; sin Impresión encendida, sin impresora del
   sistema o si la rechaza, no se encola nada y la imprime el dispositivo.
@@ -1728,7 +1789,7 @@ lo reintenta a los 2, 4, 8… segundos hasta 8 veces; pasado eso, sale con «Emi
 |---|---|---|
 | VeriFactu | Registrar cada documento emitido y encadenar su huella | `invoice.invoice.issued` + la factura (requiere `invoice`) |
 | VeriFactu | Su «Crear factura de prueba» | `invoice.invoice.create` |
-| Ventas | Emitir el documento de su cobro, su anulación y su devolución, dentro de ellos | `invoice.invoice.create_from_sale`, `invoice.invoice.rectify_from_void`, `invoice.invoice.rectify_from_refund` |
+| Ventas | Emitir el documento de su cobro, su anulación y su devolución, dentro de ellos (requiere `invoice`) | `invoice.invoice.create_from_sale`, `invoice.invoice.rectify_from_void`, `invoice.invoice.rectify_from_refund` |
 | Ventas e Impresión | El emisor de sus papeles | `invoice.issuer.get` |
 | Plataforma (Inicio) | Los pasos «Los datos de tu negocio» (F21) y «Tu numeración de facturas» (F14) de «Termina de configurar tu negocio» | `invoice.issuer.get`, `invoice.numbering.status` |
 
@@ -1822,6 +1883,26 @@ permisos, hacer presupuestos y emitir (`invoice.add_quote` e `invoice.add_invoic
   graba ninguno, pero lo sigue siempre el que dice cómo acabó. Un documento de una venta va como «Copia», igual que al descargarlo. El remitente, el «Responder a» y
   los fallos del servidor de correo son de `base/business_mail.py`: hoy el SMTP de OVH, o SES si el despliegue lo vuelve a
   elegir (`config/settings/mail.py`). `Message-ID` sale del id del envío. El registro no está en el archivo fiscal.
+- **El modelo de un documento** (INVOICE-F39): `Quote` e `Invoice` heredan su `template` de `Templated`
+  (`models_template.py`, migración `0020`), y solo lo ponen `invoice.quote.create`, `invoice.quote.update` e
+  `invoice.invoice.create`, con `new_document` (`queries/document_templates.py`), que decide los bloques y la nota con que
+  nace. Lo que emite un documento (`_issue`) no lo conoce. Borrar un modelo pasa antes sus documentos, también los
+  emitidos, al de los documentos nuevos; los de ese quedan sin modelo (`SET_NULL`).
+- **El modelo en la hoja** (INVOICE-F39): `useSheetTemplates.ts` lee los modelos (`invoice.template.list`), da el de la hoja y
+  su aspecto con la regla de `document_look` (el elegido, el del documento o el de los documentos nuevos) y, en una hoja
+  nueva, no la abre hasta traer los bloques y la nota de `invoice.template.get`: la hoja manda siempre `blocks` y `notes`, y
+  vacíos no son los del modelo. Un documento guardado manda `template_id` solo si se ha elegido otro. La ventana
+  (`TemplateFormModal.vue`) sube el logo después de guardar, con el id del modelo. El color y el logo del papel son los de
+  `InvoicePaper.vue` (`--invoice-paper-color` y `document-paper.css`); con el tema oscuro, el color se aclara hacia el texto
+  y el logo va sobre blanco.
+- **El aspecto del A4** (INVOICE-F39): `document_look` (`queries/document_look.py`) da el color y el logo de un documento, los
+  de su modelo o, sin él, los del de los documentos nuevos: una sola regla para todos, sin seguir la cadena de la
+  rectificativa ni de la F3, como el diseño único de la empresa en Odoo (la plantilla que Holded deja elegir vale solo para
+  ese documento). Lo piden `render_document`, `render_quote` y la página pública (`look`, que pinta `InvoicePaper.vue`). El
+  logo va dentro de la página como `data:` (`base.page_images`): de 709 píxeles de lado como mucho (60 mm a 300 ppp), y
+  vacío, con un aviso en el registro, si falta, está roto o pasa de 40 megapíxeles. El color es el `#rrggbb` que solo deja
+  guardar la base de datos. El asistente lee `invoice.invoice.document` sin la imagen (`A_PAGE`,
+  `base/assistant/read_pages.py`): con ella no le cabría el resto.
 - **El PDF, el correo y la factura de un presupuesto** (INVOICE-F33 a INVOICE-F35): el A4 del presupuesto es la misma
   plantilla que el de una factura (`templates/invoice/invoice.html`), que solo pinta lo que le dan
   (`queries/documents.py::render_document` y `queries/quote_documents.py::render_quote`), y su correo es el mismo texto
@@ -1834,15 +1915,17 @@ permisos, hacer presupuestos y emitir (`invoice.add_quote` e `invoice.add_invoic
   composables `useQuoteSheet` (lo que se lee y si se puede escribir), `useQuoteDraft` (lo escrito, sus faltas y si hay
   cambios), `useQuoteSheetActions` (guardar y lo que guarda antes de actuar), `useSheetRows`, `useSheetBlocks` y
   `useKeyboardMove`; de la ficha de factura usa `SendEmailModal` (con `kind="quote"`), `useDocumentEmails`,
-  `usePdfDownload` y, para el que ya no se escribe, `DocumentFrame` con su A4 (`invoice.quote.page`). La ventana de
-  convertir comparte con la factura a mano `useInvoiceTerms` (la serie, las fechas, el cobro, el cliente y la retención) e
-  `InvoiceDateFields`. La hoja de una factura nueva (`pages/InvoiceSheetPage.vue`, `/invoice/invoices/new`) es la misma
+  `usePdfDownload` y, para el que ya no se escribe, `DocumentFrame` con su A4 (`invoice.quote.page`). La hoja de una factura nueva (`pages/InvoiceSheetPage.vue`, `/invoice/invoices/new`) es la misma
   hoja: comparte con la del presupuesto `SheetHead`, `SheetParties` (con el cliente entero de `RecipientFields` en su
-  hueco `customer`), `SheetBody` (bloques, tabla y totales, con la retención), `SheetFailure`, `SheetFoot`,
+  hueco `customer`), `SheetBody` (bloques, tabla y totales, con la retención), `SheetFailure`, `SheetFoot`, `SheetLoading`,
   `useSheetPaper` (el emisor, las cifras y el nombre del tipo), `useSheetChanges` (los cambios y Atrás) y
   `lib/sheetProblems.ts`; lo suyo son `InvoiceSheetTerms` (serie, fechas y cobro), `useInvoiceDraft` (lo escrito, sus
   faltas y el cuerpo de `invoice.invoice.create`), `useInvoiceIssue` (emitir y lo que se rechaza, con `useRefusal`) y
-  `useInvoiceSheet`. Nada se guarda hasta emitir: no hay borradores de factura. Marcar como enviado y el correo pasan el borrador a pendiente con la misma función
+  `useInvoiceSheet`. Nada se guarda hasta emitir: no hay borradores de factura. Convertir un presupuesto abre esa misma
+  página en `/invoice/quotes/<id>/invoice`: `useQuoteInvoice` lee el presupuesto una vez y llena la hoja con
+  `useInvoiceDraft.load` (lo que el servidor diga después no la pisa), `SheetBody` con `fixedRows` deja de solo lectura
+  las filas y la nota al pie, y `useInvoiceIssue` emite con `invoice.quote.convert` en vez de `invoice.invoice.create`,
+  con los términos, el cliente (su ficha siempre, vacía para ninguna) y los bloques de la hoja. Marcar como enviado y el correo pasan el borrador a pendiente con la misma función
   (`services/quotes.py::mark_draft_sent`), que avisa `invoice.quote.sent`.
 - **Moneda**: la factura hecha a mano guarda la moneda del negocio, que Facturas pregunta a
   `base.operations.business_currency` como toda app que cobra (BASE-F50), sin copia propia: la de su país, que contesta
@@ -2027,6 +2110,11 @@ permisos, hacer presupuestos y emitir (`invoice.add_quote` e `invoice.add_invoic
   documentos; el tique y la cuenta de Ventas (`sale.letterhead.get`) leen ese o el `issuer_vat_number` de su
   documento. La etiqueta sigue siendo «NIF» («Tax ID»). Se marca en el Hub y no llega de la cuenta de erplora.com
   porque los datos fiscales del negocio viven en el Hub y la cuenta solo guarda a quien paga ERPlora.
+- **`requires = ["tax", "customer"]`**: Facturación no requiere Ventas ni importa nada suyo fuera de las pruebas (lo
+  frena el contrato `app-invoice` de import-linter en `pyproject.toml`); lo que necesita de una venta se lo pide por
+  nombre, y `source_sale_id` y `source_refund_id` son UUID sin clave ajena. Es Ventas la que requiere Facturación
+  (`["tax", "customer", "invoice"]`). `FiscalRecordFollower.vue`, el registro de VeriFactu de un documento seguido en
+  vivo, vive en `frontend/components/` y Ventas lo importa de aquí.
 - **Contrato con VeriFactu** (`apps/verifactu`, `requires=["invoice"]`; su WORKBOOK, «Contrato con
   Facturación»): `_issue`, tras escribir el documento y su aviso y **dentro de la misma transacción**, llama
   por nombre a `verifactu.record.create` con `{"invoice_id": …}` y la misma sesión, en su savepoint. La
@@ -2482,9 +2570,10 @@ se publican en esa pestaña. Lo que esas partes dejaron de decir, y quien mantie
       factura a mano (descripción, cantidad, precio sin impuesto y tipo), con el impuesto cerrado una vez por tipo, para
       que el total del presupuesto sea el de su factura.
     - **Convertir pide solo lo que el presupuesto no lleva**: Holded, Quipu, Sage, Square y Stripe convierten el
-      presupuesto con un botón en una factura con su cliente y sus líneas, que toma su número de su serie. Aquí la ventana
-      es la de la factura a mano sin las líneas ni las notas (la serie, las fechas, el cobro, los datos fiscales del cliente
-      y la retención), porque lo aceptado es lo que se factura; al emitirla se abre su ficha, como en Holded y Square.
+      presupuesto con un botón en una factura con su cliente y sus líneas, que toma su número de su serie. Aquí se abre la
+      hoja de la factura a mano con lo del presupuesto, cuyas filas, nota al pie y «A la atención de» no se cambian (sí la
+      serie, las fechas, el cobro, los datos fiscales del cliente, la retención y los bloques libres), porque lo aceptado
+      es lo que se factura; al emitirla se abre su ficha, como en Holded y Square.
 
     | Producto | Cómo lo resuelve | Fuente |
     |---|---|---|
@@ -2524,8 +2613,8 @@ se publican en esa pestaña. Lo que esas partes dejaron de decir, y quien mantie
       crearse, como en Odoo y Zoho, porque un presupuesto no es fiscal; pasa a pendiente al enviarlo por correo o al
       marcarlo como enviado, como «Mark as sent» de Zoho y de Odoo.
     - **Al convertir pasan todos los bloques**: el cliente, el contacto, las filas con sus secciones y notas, la nota al pie
-      y los bloques libres, que se desmarcan en la ventana de conversión si no deben ir; así lo aceptado es lo que se
-      factura, como el paso a factura de Holded, Zoho Invoice y Odoo.
+      y los bloques libres, que se quitan en la hoja de la factura si no deben ir; así lo aceptado es lo que se factura,
+      como el paso a factura de Holded, Zoho Invoice y Odoo.
     - **El asistente propone en la hoja**, como las sugerencias de Google Docs: lo propuesto sale resaltado, no cuenta en
       el total hasta aceptarlo y se acepta o se deshace en la hoja, no en la tarjeta del panel, porque nada se guarda hasta
       «Guardar». La hoja ofrece al asistente sus propias herramientas, como las herramientas de página de CopilotKit y las
@@ -2572,8 +2661,6 @@ se publican en esa pestaña. Lo que esas partes dejaron de decir, y quien mantie
 Lo que no entra tiene su issue abierta:
 
 - Las piezas compartidas que la app pide a `@erplora/ui` y aún no han llegado: [`UI-REQUESTS.md`](UI-REQUESTS.md).
-- Lo que falta de la hoja del documento (INVOICE-F38 a INVOICE-F40), en tres entregas: la factura a mano en la hoja
-  (hub#3003); el modelo del negocio en la hoja, en el A4 y en los documentos nuevos, con sus operaciones ya hechas
-  (hub#3005); y el asistente que propone en la hoja, con `invoice.document.propose` (hub#3006).
+- Lo que falta de la hoja del documento: el asistente que propone en la hoja (INVOICE-F40): hub#3006.
 - Pasar a la hoja un presupuesto en PDF, Word o Excel con el asistente (INVOICE-F41): hub#2996.
 - Elegir de una lista el formato del número de una serie: hub#3007.

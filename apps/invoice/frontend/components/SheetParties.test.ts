@@ -48,6 +48,13 @@ describe('SheetParties', () => {
     expect(s.find('sheet-customer-error').text()).toBe('Enter the customer’s name or choose their card.');
   });
 
+  it('says under «Attention of» what the server refused of it', async () => {
+    const s = await setup({ contactError: 'Ensure this value has at most 120 characters.' });
+    expect(s.find('sheet-contact-error').text()).toBe('Ensure this value has at most 120 characters.');
+    expect(s.find('sheet-contact').attributes('aria-invalid')).toBe('true');
+    expect((await setup()).find('sheet-contact-error').exists()).toBe(false);
+  });
+
   it('reads as the paper prints it once the quote can no longer change', async () => {
     const s = await setup({ readonly: true, contact: 'Coral Verde' });
     expect(s.find('sheet-customer-name').exists()).toBe(false);

@@ -44,6 +44,12 @@ describe('ConversationTable', () => {
     expect(row(0).find('[data-testid="email-inbox-chat-mark"]').exists()).toBe(false);
   });
 
+  it('gives the contact a share of the row its name and the «Chat» mark fit in at a desk', async () => {
+    const { table } = await mountTable();
+    const contactColumn = prop<{ key: string; width?: string }[]>(table(), 'columns').find((c) => c.key === 'display_name');
+    expect(contactColumn?.width).toBe('minmax(13rem,1.4fr)');
+  });
+
   it('says the subject with the start of the text, who it is assigned to and its status', async () => {
     const { wrapper } = await mountTable();
     const summaries = wrapper.findAll('[data-testid="email-inbox-summary"]').map((s) => s.text().replace(/\s+/g, ' '));

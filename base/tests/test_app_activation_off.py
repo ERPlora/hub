@@ -113,13 +113,13 @@ def test_an_api_key_cannot_be_given_an_app_off(django_capture_on_commit_callback
 @HUB_DB
 def test_the_list_says_each_apps_state_whether_chosen_and_which_apps_on_need_it():
     with_limit(A.key, 20)
-    set_rows(invoice="on*", sale="on", tax="on", customer="on", task="off")
+    set_rows(sale="on*", invoice="on", tax="on", customer="on", task="off")
 
     document = app_list()
     apps_ = by_id(document)
 
-    assert (apps_["invoice"]["state"], apps_["invoice"]["chosen"], apps_["invoice"]["required_by"]) == ("on", True, [])
-    assert (apps_["sale"]["state"], apps_["sale"]["chosen"], apps_["sale"]["required_by"]) == ("on", False, ["invoice"])
+    assert (apps_["sale"]["state"], apps_["sale"]["chosen"], apps_["sale"]["required_by"]) == ("on", True, [])
+    assert (apps_["invoice"]["state"], apps_["invoice"]["chosen"], apps_["invoice"]["required_by"]) == ("on", False, ["sale"])
     assert apps_["tax"]["required_by"] == ["invoice", "sale"]
     assert (apps_["task"]["state"], apps_["task"]["chosen"], apps_["task"]["path"]) == ("off", False, None)
     assert apps_["task"]["required_by"] == []  # nothing on needs it
@@ -177,9 +177,9 @@ def test_an_app_born_on_is_listed_on_and_takes_nothing_of_the_plans_limit():
 @HUB_DB
 def test_the_counter_counts_only_the_apps_this_business_shows(settings):
     """An app out of the store (the reference app) is no app of a customer's hub: it never counts against its limit.
-    This business has every app on: of its 17 roots, that one is not shown."""
+    This business has every app on: of its 20 roots, the two out of the store (that one and Redsys) are not shown."""
     settings.SHOW_UNLISTED_MODULES = False
-    assert app_list()["enabled"] == 16
+    assert app_list()["enabled"] == 18
 
 
 def test_the_list_the_menu_and_the_home_follow_every_change():

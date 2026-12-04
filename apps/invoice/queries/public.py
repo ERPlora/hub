@@ -14,6 +14,7 @@ from live.errors import AppInactive, Conflict, NotFound, OperationError
 from live.operations import INTERNAL, UnknownOperation, get, operation
 
 from apps.invoice.models import Invoice
+from apps.invoice.queries.document_look import document_look
 from apps.invoice.schemas.public import PublicCodeIn, PublicTicketOut
 from base.throttle import AttemptLimit, RateLimited, client_key
 
@@ -41,10 +42,14 @@ def _caller(ctx: OperationContext) -> tuple[str, str]:
 
 
 def _resolved(ctx: OperationContext, code: str):
-    """Sales' answer for ``code``: the sale it opens, if any, and whether it expired; run as the platform."""
+    """Sales' answer for ``code``: the sale it opens, if any, and whether it expired; run as the platform. ``None``
+    while Sales is turned off: Invoicing does not require it, and then no code opens a ticket."""
     resolve = get(RESOLVE_CODE)
     as_platform = replace(ctx, permissions=ctx.permissions | {resolve.permission})
-    return resolve(as_platform, resolve.input.model_validate({"code": code}))
+    try:
+        return resolve(as_platform, resolve.input.model_validate({"code": code}))
+    except AppInactive:
+        return None
 
 
 def ticket_of_code(ctx: OperationContext, code: str) -> Invoice:
@@ -54,7 +59,7 @@ def ticket_of_code(ctx: OperationContext, code: str) -> Invoice:
     if CODE_ATTEMPTS.wait(*caller):
         raise RateLimited()
     found = _resolved(ctx, code)
-    if found.sale_id is None:
+    if found is None or found.sale_id is None:
         CODE_ATTEMPTS.failed(*caller)
         raise NotFound(str(CODE_NOT_FOUND), code="invoice.code_not_found")
     if found.expired:
@@ -89,11 +94,12 @@ def fiscal_record(ctx: OperationContext, invoice_id) -> dict | None:
 def public_ticket(ctx: OperationContext, data: PublicCodeIn) -> dict:
     ticket = ticket_of_code(ctx, data.code)
     full = Invoice.objects.filter(substitutes=ticket).first()
-    invoice = record = None
+    invoice = record = look = None
     if full is not None:
         show = get("invoice.invoice.get")
         invoice = show(delegated(ctx), show.input.model_validate({"invoice_id": str(full.id)}))
         record = fiscal_record(ctx, full.id)
+        look = document_look(full)
     return {
         "ticket": {
             "number": ticket.number,
@@ -104,4 +110,5 @@ def public_ticket(ctx: OperationContext, data: PublicCodeIn) -> dict:
         },
         "invoice": invoice,
         "record": record,
+        "look": look,
     }

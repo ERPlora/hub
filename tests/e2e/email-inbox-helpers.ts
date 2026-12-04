@@ -3,8 +3,9 @@
 // The fake servers are the inbox's own (`uv run python -m apps.email_inbox.tests.fake_mail`), started before the run
 // with `--state-dir $E2E_FAKE_MAIL_DIR` and a user per address the specs use (password `E2E_FAKE_MAIL_PASSWORD`), and
 // the Hub of the stack started with `SSL_CERT_FILE=$E2E_FAKE_MAIL_DIR/ca-bundle.pem`, which makes it trust them as it
-// trusts any server. A mail dropped into `seed/<address>/<folder>/` arrives in that mailbox; what their SMTP server
-// takes lands in `received/`.
+// trusts any server, and with `DJANGO_SETTINGS_MODULE=config.settings_e2e`, which lets it connect to this machine's
+// address, where they listen (the Hub only connects to a public internet address). A mail dropped into
+// `seed/<address>/<folder>/` arrives in that mailbox; what their SMTP server takes lands in `received/`.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -133,9 +134,42 @@ Account.objects.update(sync_due_at=timezone.now(), sync_claimed_until=None)
 op = get("email_inbox.account.sync")
 print(op(system_context(Scope("host", "a")), op.input.model_validate({})).model_dump_json())
 `;
-  // The shell talks to the fake servers too: it trusts their certificate as the stack's Hub does.
-  const env = { ...process.env, SSL_CERT_FILE: join(DIR, 'ca-bundle.pem') };
-  execFileSync('uv', ['run', 'python', 'manage.py', 'shell', '--hub', 'a', '-c', code], { cwd: HUB_DIR, encoding: 'utf8', env });
+  inA(code);
+}
+
+/** Runs `code` in a shell on `a`'s database, as the worker would: what is handed over after its COMMIT is done in that
+ *  process, and the shell trusts the fake servers' certificate and address as the stack's Hub does. Gives what it
+ *  printed last. */
+function inA(code: string, env: Record<string, string> = {}): string {
+  const out = execFileSync('uv', ['run', 'python', 'manage.py', 'shell', '--hub', 'a', '-c', code], {
+    cwd: HUB_DIR,
+    encoding: 'utf8',
+    env: { ...process.env, SSL_CERT_FILE: join(DIR, 'ca-bundle.pem'), DJANGO_SETTINGS_MODULE: 'config.settings_e2e', ...env },
+  });
+  return out.trim().split('\n').at(-1) ?? '';
+}
+
+/** A visitor of the business's chat writes to `account`, as the chat hands it to the inbox
+ *  (`email_inbox.message.receive`, the system's operation): a new conversation of the chat, with a key of its own. */
+export function chatMessage(account: string, visitor: { name: string; address: string; subject: string; text: string }): void {
+  const code = `${OUTBOUND_AT_ONCE}
+import json, os, uuid
+from apps.email_inbox.models import Account
+from live.context import Scope, system_context
+from live.operations import get
+said = json.loads(os.environ["E2E_CHAT"])
+op = get("email_inbox.message.receive")
+data = {
+    "account_id": str(Account.objects.get(address=said["account"]).id),
+    "from_name": said["name"],
+    "from_address": said["address"],
+    "subject": said["subject"],
+    "text": said["text"],
+    "client_key": str(uuid.uuid4()),
+}
+print(op(system_context(Scope("host", "a")), op.input.model_validate(data)).model_dump_json())
+`;
+  inA(code, { E2E_CHAT: JSON.stringify({ account, ...visitor }) });
 }
 
 interface Mail {

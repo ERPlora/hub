@@ -245,7 +245,9 @@ Sale: la cuenta, con su contraseña guardada cifrada; quien la conectó, en su l
 los últimos 30 días; aviso `email_inbox.account.connected`. Nada devuelve la contraseña: ni la pantalla, ni la API, ni
 un registro, ni el asistente.
 Si falla: si el servidor rechaza la entrada o el envío, la ventana enseña lo que dice el servidor y no se conecta nada;
-si no contesta, «El servidor no contesta. Revisa el servidor y el puerto.». Una dirección ya conectada en este negocio:
+si no contesta, «El servidor no contesta. Revisa el servidor y el puerto.». Un servidor que no es una dirección pública
+de internet (la red interna, esta máquina o la nube) se rechaza sin conectar: «Ese servidor no se puede usar: no es una
+dirección pública de internet.». Una dirección ya conectada en este negocio:
 «Esta cuenta ya está conectada.». Si este Hub no puede guardar contraseñas de forma segura, conectar se rechaza: «No se
 pueden conectar cuentas de correo en este momento.». Una demo no puede conectar ninguna cuenta.
 Implicados: EMAIL_INBOX-F02, EMAIL_INBOX-F05
@@ -284,8 +286,9 @@ Pasos:
    mientras tanto.
 Entra: la contraseña nueva o la configuración del servidor.
 Sale: la cuenta con su nueva contraseña cifrada; aviso `email_inbox.account.updated`.
-Si falla: lo que dice el servidor, en la ventana, y la cuenta sigue como estaba. Mientras la cuenta pide revisar la
-contraseña, contestar y escribir desde ella dicen por qué no sale nada.
+Si falla: lo que dice el servidor, en la ventana, y la cuenta sigue como estaba; un servidor que no es una dirección
+pública de internet se rechaza sin conectar, como al conectar. Mientras la cuenta pide revisar la contraseña, contestar y
+escribir desde ella dicen por qué no sale nada.
 Implicados: EMAIL_INBOX-F05
 
 ### EMAIL_INBOX-F04 Desconectar una cuenta
@@ -811,7 +814,10 @@ papel tiene.
   corregir una cuenta hablan con el servidor antes de su primera sentencia.
 - **La configuración del servidor**, como Thunderbird: primero `autoconfig.<dominio>` y
   `<dominio>/.well-known/autoconfig/mail/config-v1.1.xml`, después la base de Mozilla (ISPDB); si no aparece, se
-  escriben a mano. No se valida nada por cuenta propia: decide el servidor al probar la entrada y el envío.
+  escriben a mano. No se valida nada por cuenta propia: decide el servidor al probar la entrada y el envío. Solo se
+  conecta a direcciones públicas de internet (`base/outbound_address.py`, la misma pieza que «Llamar a otro sistema»):
+  el nombre se resuelve una vez, se comprueban todas sus direcciones y se conecta a la comprobada, al conectar, al
+  corregir y en cada lectura, envío y adjunto; una redirección del descubrimiento no se sigue.
   Microsoft 365 y Outlook.com se reconocen por el dominio (`outlook.com`, `hotmail.com`, `live.com`) o por el servidor
   que da la configuración, y se rechazan antes de probar.
 - **El HTML**, saneado con `nh3` al guardarlo, sin imágenes de fuera (solo `cid:` de los adjuntos) ni nada activo. El

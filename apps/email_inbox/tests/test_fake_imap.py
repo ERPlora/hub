@@ -202,6 +202,16 @@ def test_a_removed_message_and_a_new_uidvalidity_show_at_the_next_select(fake_ma
         assert client.search("ALL") == [2]
 
 
+def test_a_login_says_the_capabilities_of_the_signed_in_session_as_real_servers_do(fake_mail, mailbox):
+    # Dovecot and Gmail answer LOGIN with [CAPABILITY …]: a client that refreshes them after signing in (Python's
+    # imaplib from 3.14.6 on) reads them there and asks no CAPABILITY again, whatever its version.
+    client = IMAPClient(fake_mail.imap.host, fake_mail.imap.port, ssl=True, ssl_context=ssl.create_default_context())
+    with client:
+        said = client.login(ADDRESS, PASSWORD)
+    assert said.startswith(b"[CAPABILITY IMAP4rev1 ")
+    assert b"LOGINDISABLED" not in said
+
+
 def test_the_log_names_each_command_and_never_the_password(fake_mail, mailbox):
     with connect(fake_mail.imap) as client:
         client.select_folder("INBOX", readonly=True)

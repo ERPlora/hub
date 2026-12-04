@@ -227,11 +227,11 @@ def _already(ctx: OperationContext, key: UUID) -> Message | None:
                 "responde al correo de Reformas Lema",
             ),
         },
-        "description": "Sends an email from one of the business's connected email accounts: a reply in a conversation "
-        "(conversation_id; it goes to whoever the email it answers asks, in its thread, with one «Re:» and that email "
-        "quoted below), or a new email (account_id, to and subject), which starts a conversation of its own. It "
-        "leaves for real, once, from the account's own server, signed with the name of whoever sends it. Give a new "
-        "send_key per email (the same one if you retry it).",
+        "description": "Writes an email from one of the business's connected email accounts and delivers it: a reply in "
+        "a conversation (conversation_id; it goes to whoever the email it answers asks, in its thread, with one «Re:» "
+        "and that email quoted below), or a new email (account_id, to and subject), which starts a conversation of its "
+        "own. It leaves for real, once, from the account's own server, signed with the name of whoever writes it; its "
+        "key is new for each email and the same on a retry.",
         # What leaves cannot be called back: the person reads the whole email on the card and sends it.
         "risk": "high",
         "items": {"attachments": lambda ctx, files: [file.name for file in files]},

@@ -226,15 +226,24 @@ def carried(raw: bytes) -> bytes | None:
         with PILImage.open(io.BytesIO(raw)) as image:
             if image.format == "WEBP" and max(image.size) <= CARRIED_SIDE and len(raw) <= MAX_UPLOAD_BYTES:
                 return raw
-            image.thumbnail((CARRIED_SIDE, CARRIED_SIDE), PILImage.Resampling.LANCZOS)
-            upright = ImageOps.exif_transpose(image)
-            mode = "RGBA" if "A" in upright.getbands() or "transparency" in upright.info else "RGB"
-            buffer = io.BytesIO()
-            upright.convert(mode).save(buffer, "WEBP", quality=QUALITY)
+            webp = webp_within(image, CARRIED_SIDE)
     except (UnidentifiedImageError, OSError, SyntaxError, ValueError, PILImage.DecompressionBombError):
         return None
-    webp = buffer.getvalue()
     return webp if len(webp) <= MAX_UPLOAD_BYTES else None
+
+
+def webp_within(image: PILImage.Image, side: int) -> bytes:
+    """``image``, just opened, as a WebP of ``side`` pixels a side at most: upright, without the camera's metadata and
+    with its transparency."""
+    if image.mode == "P":
+        # A palette has no colour between two of its own: it is made smaller in its real colours.
+        image = image.convert("RGBA")
+    image.thumbnail((side, side), PILImage.Resampling.LANCZOS)
+    upright = ImageOps.exif_transpose(image)
+    mode = "RGBA" if "A" in upright.getbands() or "transparency" in upright.info else "RGB"
+    buffer = io.BytesIO()
+    upright.convert(mode).save(buffer, "WEBP", quality=QUALITY)
+    return buffer.getvalue()
 
 
 def keep_photo(ctx: OperationContext, folder: str, webp: bytes) -> str:

@@ -78,18 +78,17 @@ ERPlora no inventa flujos: adopta los que el mercado ya probó.
 
 ## Antes de empezar
 
-- **Impuestos** y **Clientes** se activan con Ventas y no se pueden apagar mientras Ventas esté
-  encendida: sin las reglas de IVA no se cierra ninguna venta, y la venta guarda la ficha de su
-  cliente.
+- **Impuestos**, **Clientes** y **Facturación** se activan con Ventas y no se pueden apagar mientras Ventas
+  esté encendida: sin las reglas de IVA no se cierra ninguna venta, la venta guarda la ficha de su cliente y
+  cada cobro sale con su tique (factura simplificada) o su factura, numerados en su serie en el mismo cobro, y
+  cada anulación o devolución con su rectificativa. Configura antes el **emisor** en Facturación: sin él se
+  cobra igual y el documento queda pendiente, a la vista, hasta «Emitir ahora» (SALE-F29). Facturación no
+  necesita Ventas: un negocio que solo factura a mano puede desactivar Ventas y seguir facturando.
 - **Inventario** es opcional. Con él, el TPV vende su catálogo y la venta baja el stock; sin él, el
   TPV vende a precio libre por sección y lo dice en la rejilla.
 - **Servicios** es opcional (peluquería). Con él, el TPV vende sus servicios (SALE-F38), al precio
   propio de la profesional si lo tiene, y una línea de servicio se puede pagar con un bono de la
   clienta (SALE-F27).
-- **Facturación** es opcional. Con ella, cada cobro sale con su tique (factura simplificada) o su
-  factura numerados en su serie en el mismo cobro, y cada anulación o devolución con su rectificativa;
-  sin ella, la venta es un tique sin documento fiscal. Configura antes el **emisor** en Facturación: sin
-  él se cobra igual y el documento queda pendiente, a la vista, hasta «Emitir ahora» (SALE-F29).
 - **Caja** es opcional. Con «Activar caja» encendido, no se cobra en efectivo sin una sesión de caja
   abierta (SALE-F08); con tarjeta y otros medios, sí.
 - Los artículos tienen que tener categoría de IVA: si no, salen marcados «Falta el IVA» y no se
@@ -387,8 +386,8 @@ Actor: empleado, responsable
 Pantalla: Cobro
 Pasos:
 1. Con la cuenta lista, pulsa «Cobrar» (el icono del dinero con «18,50 €»).
-2. En la hoja **Cobro**, toca **Tarjeta** (o el medio que sea; salen los medios activos que permiten
-   los ajustes).
+2. En la hoja **Cobro**, toca **Tarjeta** (o el medio que sea; salen los medios activos que el TPV ofrece y
+   que permiten los ajustes).
 3. Se lee «Importe exacto» y «Cobra 18,50 € en el datáfono y confirma.»: cobra en el datáfono
    aparte.
 4. Pulsa «Cobrar 18,50 € con tarjeta». El resultado es el mismo que al cobrar en efectivo: la cuenta
@@ -398,8 +397,9 @@ Sale: la venta con un pago por el importe exacto y sin cambio; el aviso de venta
 tipo de cada medio, para que Caja no lo sume al efectivo.
 Si falla: el TPV no habla con el datáfono: si la tarjeta se rechaza, cierra la hoja sin confirmar.
 Un medio que el negocio no permite o que ya no está activo se rechaza: «Esa forma de pago no está
-disponible en este negocio.».
-Implicados: ninguno
+disponible en este negocio.». «Pago online», con el que se cobra lo que el cliente paga por internet, es un medio
+activo que el TPV no ofrece: no sale en la hoja, y cobrar con él por el asistente o por la API se rechaza igual.
+Implicados: REDSYS-F05
 
 ### SALE-F03 Repartir el cobro entre varios medios de pago
 Estado: hecho
@@ -1095,9 +1095,9 @@ Pasos:
    5,00 €» si se devolvió una parte) y Total. Una venta cobrada con varios medios dice en «Pago»
    todos, una vez cada uno y en el orden en que se cobraron: «Efectivo + Tarjeta». Busca con
    «Buscar número o cliente…», filtra por estado, pago, fecha o total, u ordena; el filtro de pago
-   encuentra una venta por cualquiera de sus medios. Un empleado solo ve sus ventas: las que cobró él y
-   las que se atribuyeron a su ficha de Personal (el chip «Atiende»). El responsable, el propietario y
-   el administrador ven las de todos.
+   encuentra una venta por cualquiera de sus medios, también por uno que el TPV no ofrece («Pago
+   online»). Un empleado solo ve sus ventas: las que cobró él y las que se atribuyeron a su ficha de
+   Personal (el chip «Atiende»). El responsable, el propietario y el administrador ven las de todos.
 4. Toca una fila para ver su documento. La tabla se recarga sola cuando se cobra, anula o
    devuelve una venta.
 5. Las cifras de hoy también están en el **Inicio**, en el tablero: «Ventas
@@ -1199,7 +1199,7 @@ emitirlo.», y si no se puede leer su registro de VeriFactu, «No se pudo leer s
 nunca se imprime sin su QR.». Si la impresora lo recibe pero ningún dispositivo encendido imprime su cola (ninguno dado
 de alta con ella, o el que la tiene, apagado), el tique queda en esa cola: el asistente dice que queda en la cola de esa
 impresora y que saldrá cuando un dispositivo dado de alta la imprima, nunca que lo ha reimpreso.
-Implicados: INVOICE-F01, INVOICE-F02, INVOICE-F04, INVOICE-F06, INVOICE-F18, INVOICE-F21, PRINTING-F08, VERIFACTU-F19, SALE-F21, SALE-F34, BASE-F97
+Implicados: INVOICE-F01, INVOICE-F02, INVOICE-F04, INVOICE-F06, INVOICE-F18, INVOICE-F21, PRINTING-F08, VERIFACTU-F19, SALE-F21, SALE-F34, BASE-F97, REDSYS-F07
 
 ### SALE-F30 Anular una venta cobrada
 Estado: hecho
@@ -1234,7 +1234,7 @@ lo mismo que la del responsable, una sola vez: la rectificativa en la misma anul
 bono que vuelven, el stock y la ficha del cliente; quién la aprobó, o que la hizo por su cuenta quien puede, queda en
 **Empleados › Aprobaciones**. Si el rol pasa a «No» con la ventana abierta, la anulación se rechaza y no se
 anula nada, aunque un responsable ya la hubiera aprobado.
-Implicados: INVENTORY-F23, CUSTOMER-F21, INVOICE-F07, BASE-F84, BASE-F85
+Implicados: INVENTORY-F23, CUSTOMER-F21, INVOICE-F07, BASE-F84, BASE-F85, REDSYS-F10
 
 ### SALE-F31 Devolver una venta (toda, una parte o por otro medio)
 Estado: hecho
@@ -1254,7 +1254,7 @@ Pasos:
    2 ya devueltas»; la que ya volvió entera sale como «Ya devuelta». Sin marcar nada solo se
    devuelve dinero.
 4. Cambia el «Importe a devolver» de cada forma si solo vuelve una parte. Si el medio original ya no
-   está disponible, elige otro en «Devolver por».
+   está disponible, elige otro en «Devolver por», entre los medios que ofrece el TPV.
 5. Escribe el «Motivo» y pulsa «Devolver 12,00 €». Si tu rol devuelve «Con aprobación», sale encima
    «Hace falta una aprobación» con «Se aprueba: Devolver una venta»: un responsable la aprueba con su PIN
    (o su placa) en ese mismo dispositivo. Quien tiene el permiso no ve esta pregunta, y a quien su rol le dice «No»
@@ -1262,7 +1262,7 @@ Pasos:
 6. Sale «Devolución registrada.»; si ya no queda nada por devolver, la venta pasa a Devuelta; si
    queda, la fila dice «Por devolver 6,00 €».
 Entra: lo cobrado y lo ya devuelto por cada forma de pago; las líneas de la venta y las que ya
-volvieron.
+volvieron. Lo cobrado con «Pago online» puede volver por «Pago online»; lo cobrado con otro medio, no.
 Sale: el documento de devolución con una fila por forma de pago, las líneas que vuelven con sus
 unidades, su motivo y quién la hizo (avisa: venta devuelta, con las líneas devueltas y si queda
 devuelta del todo) y, con Facturación, su rectificativa en la misma devolución (R5 de un tique, R1 de
@@ -1278,7 +1278,7 @@ encargado.». La devolución aprobada es la misma, una sola vez, con su rectific
 bono que vuelven; quién la aprobó, o que la hizo por su cuenta quien puede, queda en **Empleados › Aprobaciones**.
 Si el rol pasa a «No» con la ventana abierta, la devolución se rechaza y no se devuelve nada, aunque un
 responsable ya la hubiera aprobado.
-Implicados: INVENTORY-F24, CUSTOMER-F22, INVOICE-F09, INVOICE-F10, BASE-F84, BASE-F85
+Implicados: INVENTORY-F24, CUSTOMER-F22, INVOICE-F09, INVOICE-F10, BASE-F84, BASE-F85, REDSYS-F10
 Clientes resta lo devuelto del gasto de la ficha al oír «venta devuelta» (CUSTOMER-F22) e Inventario
 repone las unidades que vuelven (INVENTORY-F24), una vez por devolución.
 
@@ -1342,8 +1342,9 @@ en las ventanas de formulario, el aviso se quita en cuanto se cambia algo y el m
 corrige ese campo; los dos vuelven si el siguiente intento también se rechaza. Un rechazo sin campo se queda
 hasta el siguiente intento. Sin permiso, los campos se bloquean, no hay «Guardar» y sale «No tienes permiso
 para cambiar estos ajustes. Pídeselo a un administrador si lo necesitas.». Si se apagan todos los medios de
-pago que existen, el TPV vuelve a aceptar todos los medios activos.
-Implicados: ninguno
+pago que ofrece el TPV, vuelve a aceptarlos todos: «Pago online», que no es uno de ellos, no cuenta como un medio
+encendido.
+Implicados: REDSYS-F05
 
 ### SALE-F35 Dar de alta y ordenar las secciones del precio libre
 Estado: hecho
@@ -1395,9 +1396,10 @@ Pasos:
 2. El medio aparece en la hoja de cobro la próxima vez que se abre **Vender**.
 Entra: el nombre del medio y su tipo (efectivo, tarjeta, transferencia u otro).
 Sale: el medio de pago, activo. De fábrica el negocio tiene solo Efectivo y Tarjeta; «Permitir
-transferencia» no ofrece nada mientras no exista un medio de tipo transferencia.
+transferencia» no ofrece nada mientras no exista un medio de tipo transferencia. «Pago online» no se añade así: lo
+crea, una sola vez, la app que cobra por internet, y no se cambia ni se borra como un medio del negocio.
 Si falla: un nombre repetido se rechaza: «Ya hay una forma de pago con ese nombre.».
-Implicados: ninguno
+Implicados: REDSYS-F05
 
 ### SALE-F38 Vender un servicio de Servicios
 Estado: hecho
@@ -1631,7 +1633,8 @@ atribuyeron. Una que no ve no existe para ella (404 `sale.sale_not_found`).
 | Los pasos que añaden al cobro las apps encendidas, los que ve quien cobra y en su orden: de qué app es cada uno y qué parte suya lo pinta; sin ninguno, el cobro no acepta nada añadido | cobrar | F39 | `sale.checkout.steps` |
 | Las cuentas abiertas (o de otro estado), con búsqueda por título y páginas | ver ventas | F17 | `sale.order.list` |
 | Una cuenta con sus líneas sin cobrar y su origen (el TPV, una venta de mostrador o un pedido online) | ver ventas | F17, F19, F40 | `sale.order.get` |
-| Los medios de pago activos, con los que permite hoy el negocio | ver medios de pago | F02, F03 | `sale.payment_method.list` |
+| Los medios de pago activos que ofrece el TPV, con los que permite hoy el negocio | ver medios de pago | F02, F03 | `sale.payment_method.list` |
+| Los medios por los que se filtran las ventas: todos los activos, también los que el TPV no ofrece; solo para el filtro de **Ventas** | ver medios de pago | F28 | `sale.sale.payment_methods` |
 | Los ajustes del TPV (para editarlos) | ajustes | F34 | `sale.settings.get` |
 | Los ajustes que el TPV necesita para vender | ver ventas | F01–F05 | `sale.pos_settings.get` |
 | Las secciones, en su orden, con su IVA de hoy | ver ventas | F09, F35 | `sale.department.list` |
@@ -1686,6 +1689,7 @@ secciones, las notas rápidas y lo devolvible se pueden seguir en vivo.
 | Imprime la cuenta de una mesa (no es factura: sin número ni cobro) por la impresora de tiques; si ninguna la recibe, falla y dice por qué, y la pantalla la imprime en el dispositivo; la mesa queda «Cuenta pedida» hasta cobrarla entera | ver ventas | F21 | `sale.order.print_bill` |
 | Apunta que el dispositivo imprimió la cuenta de una mesa porque ninguna impresora de tiques la recibió: la mesa queda «Cuenta pedida»; solo la pantalla (el asistente no imprime en el dispositivo) | ver ventas | F21 | `sale.order.note_bill` |
 | Crea un medio de pago | crear medios de pago | F37 | `sale.payment_method.create` |
+| Da el medio «Pago online», y lo crea la primera vez: tipo otro, activo y sin ofrecer en el TPV; dos llamadas a la vez dan el mismo | solo la app que cobra por internet | F02, F37, REDSYS-F05 | `sale.payment_method.ensure_online` |
 | Guarda los ajustes del TPV | ajustes | F34 | `sale.settings.update` |
 | Crea, cambia y elimina secciones | ajustes | F35 | `sale.department.create`, `.update`, `.delete` |
 | Crea, cambia y elimina notas rápidas | ajustes | F36 | `sale.quick_note.create`, `.update`, `.delete` |
@@ -1738,7 +1742,7 @@ secciones, las notas rápidas y lo devolvible se pueden seguir en vivo.
   devuelve llamando a sus operaciones por nombre (`service.session.hold`, `.release`, `.settle`,
   `.return`), con la sesión de quien vende y en la misma transacción; el precio propio de una
   profesional (`service.assignment.list`).
-- **Facturación** (opcional): el tique (F2) o la factura (F1) de cada cobro, la rectificativa de cada
+- **Facturación** (requisito): el tique (F2) o la factura (F1) de cada cobro, la rectificativa de cada
   anulación (R5) y de cada devolución (R1/R5), emitidos por sus operaciones por nombre
   (`invoice.invoice.create_from_sale`, `.rectify_from_void`, `.rectify_from_refund`) con la sesión de
   quien cobra y en la misma transacción.
@@ -1768,7 +1772,7 @@ secciones, las notas rápidas y lo devolvible se pueden seguir en vivo.
 | Inventario | Baja el stock al cobrarse una venta, lo repone al anularse y repone lo que vuelve en una devolución | `sale.sale.completed`, `sale.sale.voided`, `sale.sale.refunded` |
 | Clientes | Suma la compra a la ficha, la resta al anularse y resta lo devuelto | `sale.sale.completed`, `sale.sale.voided`, `sale.sale.refunded` |
 | Servicios | No reacciona a avisos: Ventas llama a sus operaciones de sesiones al montar, cobrar, anular y devolver; Servicios le dice qué línea pagó un bono y quién hizo una sesión gastada fuera del cobro, por sus operaciones internas | `service.session.*`, `sale.sale.voucher_sold`, `.voucher_unsold`, `sale.voucher_session.record` |
-| Facturación | Ventas le pide el documento en el mismo cobro, anulación o devolución; sus reacciones a los avisos lo emiten si entonces no pudo (INVOICE-F06); para emitir el de una venta o la rectificativa de su anulación se la pide con sus líneas, y para la de una devolución le pide la devolución con lo que vuelve (la requiere); su página pública le pide la venta del código de un tique (INVOICE-F04); para dar la factura de una venta le pide la venta tal como la ve quien pregunta (INVOICE-F20), y una devolución por su id para nombrarla (INVOICE-F09, INVOICE-F10) | `sale.sale.completed`, `sale.sale.voided`, `sale.sale.refunded`, `sale.receipt_code.resolve`, `sale.sale.invoice_source`, `sale.refund.invoice_source`, `sale.sale.get`, `sale.refund.get` |
+| Facturación | Ventas le pide el documento en el mismo cobro, anulación o devolución; sus reacciones a los avisos lo emiten si entonces no pudo (INVOICE-F06); para emitir el de una venta o la rectificativa de su anulación se la pide con sus líneas, y para la de una devolución le pide la devolución con lo que vuelve (Ventas requiere Facturación); su página pública le pide la venta del código de un tique (INVOICE-F04); para dar la factura de una venta le pide la venta tal como la ve quien pregunta (INVOICE-F20), y una devolución por su id para nombrarla (INVOICE-F09, INVOICE-F10) | `sale.sale.completed`, `sale.sale.voided`, `sale.sale.refunded`, `sale.receipt_code.resolve`, `sale.sale.invoice_source`, `sale.refund.invoice_source`, `sale.sale.get`, `sale.refund.get` |
 | Caja | No reacciona a avisos: lee las ventas, anulaciones y devoluciones de cada turno (la requiere); Ventas le pregunta si la caja está abierta | `Sale`, `Refund`, `sale.order.list` |
 | Citas | Marca cobrada la cita de una venta y lo deshace al anularla; abre la cuenta de una cita (`sale.order.open`) y la lleva al TPV por su dirección | `sale.sale.created_from_appointment`, `sale.sale.voided` |
 | Mesas | Abre, retitula, divide y junta las cuentas de sus mesas y anula la vacía de una mesa que se cierra, por las operaciones de Ventas con la sesión de quien está en la sala; lee el estado de cada cuenta | `sale.order.open`, `.set_label`, `.split`, `.merge`, `.void` |
@@ -1788,6 +1792,7 @@ secciones, las notas rápidas y lo devolvible se pueden seguir en vivo.
 | Devolver | sí | sí | sí | no | `sale.refund_sale` |
 | Ver los medios de pago | sí | sí | sí | sí | `sale.view_paymentmethod` |
 | Crear medios de pago | sí | sí | sí | no | `sale.add_paymentmethod` |
+| Cobrar con «Pago online» (lo añade a su propio cobro la app que cobra por internet; no lo tiene ninguna persona, ni una clave de API, ni el asistente, ni una automatización) | no | no | no | no | `sale.take_online_payment` |
 | Ver las ventas de todos (sin él, solo las suyas: las que cobró y las que se le atribuyeron) y, con los totales del negocio (`base.view_business_totals`), las cifras de todo el negocio (sin los dos, las de sus ventas) | sí | sí | sí | no | `sale.view_all_sales` |
 | Ajustes, secciones y notas rápidas | sí | sí | sí | no | `sale.manage_settings` |
 
@@ -1830,8 +1835,10 @@ es una línea.
   rápidas, la columna elegida y sus desempates van todos en la dirección de la lista, así que la descendente es la
   ascendente leída al revés, empates incluidos. Las secciones desempatan por nombre e `id`; las notas, por texto e
   `id`; las ventas, por `id`.
-- **`requires = ["tax", "customer"]`**. `Sale.customer` y `Department.tax_category` son claves
-  ajenas. **Inventario no es requisito** (PLAN §20.5): la línea guarda una copia del producto (id como
+- **`requires = ["tax", "customer", "invoice"]`**. `Sale.customer` y `Department.tax_category` son claves
+  ajenas. Facturación es requisito sin clave ajena (la venta guarda `invoice_id` como UUID opaco y le pide sus
+  documentos por nombre): se requiere para que todo cobro, anulación y devolución salga con su documento fiscal.
+  `FiscalRecordFollower.vue` lo importa de `apps/invoice/frontend/components/`. **Inventario no es requisito** (PLAN §20.5): la línea guarda una copia del producto (id como
   UUID sin clave ajena, nombre, SKU, unidad, precio, coste y categoría fiscal) y el producto se lee con
   las operaciones de Inventario (`inventory.product.get`, `inventory.unit.list`) al añadir la línea,
   con la sesión de quien vende, por la misma puerta `call_app`. El coste se lee con `base.sensitive.recording_costs`,
@@ -2026,8 +2033,18 @@ es una línea.
   Impuestos mientras las cifras no llegan, fallan o el periodo no tiene ventas.
 - **Medios de pago**: los de fábrica (`cash`, `card`) guardan su nombre en inglés y se traducen al
   leerlos mientras no se renombren. Los ajustes «Permitir efectivo / tarjeta / transferencia» los
-  aplica el servidor (si dejan sin ninguno, valen todos los activos). Un nombre repetido de medio de pago se
+  aplica el servidor (si dejan sin ninguno, valen todos los que ofrece el TPV). Un nombre repetido de medio de pago se
   rechaza.
+- **Un medio que el TPV no ofrece** (`available_in_pos` apagado, hoy solo «Pago online») sigue activo, porque devolver
+  por él lo exige, y queda fuera de todo lo que usa una persona (`queries.payment_methods.offered_methods`): la lista,
+  buscar un medio por su id, su nombre o su tipo, las sugerencias de Propinas, el destino de lo que se devuelve de otro
+  cobro y la cuenta de los medios que permiten los ajustes (uno de tipo «otro» está siempre permitido, así que contarlo
+  dejaría el TPV sin ninguno con todos apagados). Lo cobra solo `sale.sale.complete`, por su id y con
+  `sale.take_online_payment` en el contexto: ninguna app declara ese permiso, así que no lo lleva ningún papel, y la app
+  que cobra por internet lo añade a su propia llamada (`dataclasses.replace`). El id se lo da
+  `sale.payment_method.ensure_online`, que bloquea la fila de los ajustes para crearlo una sola vez.
+- **El filtro de pago de Ventas** lee `sale.sale.payment_methods` y no la lista de la hoja de cobro: una venta se
+  encuentra por cualquier medio activo, lo ofrezca o no el TPV.
 - **Ajustes por campos**: `sale.settings.update` guarda solo lo que se manda; lo que no se manda no cambia.
 - **Millares**: los importes agrupan los millares desde cuatro cifras (hub#1090): «1.234,56 €» en español,
   también en los avisos del servidor (el tope del efectivo y del tique, el margen de precio de un servicio, lo que
@@ -2166,7 +2183,7 @@ título, sus pasos y «Si falla»: ahí no van nombres de código, incidencias, 
 - **SALE-F31**: el reintento lleva la misma clave del intento, que nace con la ventana, así que no devuelve dos
   veces.
 - **SALE-F34**: un rechazo sin campo se queda hasta el siguiente intento (hub#854); con todos los medios apagados,
-  también el servidor acepta todos los activos.
+  también el servidor acepta todos los que ofrece el TPV.
 - **SALE-F35 y SALE-F36**: el motivo de un campo se quita al corregir ese campo aunque otro diga lo mismo
   (hub#888).
 - **SALE-F38**: el precio propio de la profesional sigue a Fresha, Phorest y Timely. El precio reservado es el
@@ -2202,8 +2219,8 @@ título, sus pasos y «Si falla»: ahí no van nombres de código, incidencias, 
   de coste.
 - **Ids sin clave ajena hacia apps fuera de `requires`** (precedente PLAN §20.5, `product_id`): la venta
   guarda `invoice_id` de Facturación y la línea `service_id`, `voucher_session_id`, `staff_id` y la
-  cuenta `appointment_id`, como UUID opacos; Ventas sigue sin requerir Facturación, Caja, Citas ni
-  Servicios (Facturación y Caja requieren Ventas: sería un ciclo). **Llamadas por nombre** a
+  cuenta `appointment_id`, como UUID opacos; Ventas requiere Facturación pero no Caja, Citas ni
+  Servicios (Caja requiere Ventas: sería un ciclo). **Llamadas por nombre** a
   Facturación (`invoice.invoice.create_from_sale`, `.rectify_from_void`, `.rectify_from_refund`), Caja
   (`cash_register.session.current`), Servicios (`service.service.*`, `service.session.*`,
   `service.assignment.list`) y Citas (`appointment.appointment.get`, validación del precio reservado),

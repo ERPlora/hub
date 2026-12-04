@@ -3,8 +3,8 @@
 // them (the total in cents, read as every amount filter of the Hub: `filterCents`, hub#1196). An amount
 // that is not one, or a «to» day before its «from», never reaches the server: the table says it under the field (the
 // page, with `amountFilterErrors` on `TOTAL_ENDS`). A date range, when there is one, replaces the
-// period. «Payment» searches the business's methods on the server: each shown as the reader
-// reads it, sent by its stored name, the one a sale keeps.
+// period. «Payment» searches on the server the methods a sale may have been paid with, offered at the till or
+// not: each shown as the reader reads it, sent by its stored name, the one a sale keeps.
 import type { DataTableFilterOption, DataTableFilters } from '@erplora/ui/components';
 import type { LiveClient } from '@erplora/ui/sdk';
 
@@ -61,7 +61,7 @@ export function filtersInUse(values: DataTableFilters, money?: Money): number {
 export function paymentMethodSearch(client: Pick<LiveClient, 'api'>): (search: string) => Promise<DataTableFilterOption[]> {
   return async (search) => {
     const text = search.trim();
-    const answer = await client.api.call('sale.payment_method.list', { ...(text ? { search: text } : {}), limit: METHODS_PAGE });
+    const answer = await client.api.call('sale.sale.payment_methods', { ...(text ? { search: text } : {}), limit: METHODS_PAGE });
     return answer.rows.map((method) => ({ value: method.name, label: method.display_name }));
   };
 }

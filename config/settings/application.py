@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     "apps.modifier",
     "apps.website",
     "apps.online_order",
+    "apps.redsys",
     "apps.tip",
 ]
 

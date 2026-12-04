@@ -51,6 +51,8 @@ const LABELLED_BUTTONS: Readonly<Record<string, string>> = {
   'apps/flow/frontend/pages/GuidePage.vue#flow-guide-back': NAVIGATION,
   'apps/invoice/frontend/components/SheetLinesEditor.vue#`sheet-add-${add.kind}`':
     'three adds side by side under the table: a «+» alone would not say whether it adds an item, a section or a note',
+  'apps/invoice/frontend/components/SheetTemplatePicker.vue#sheet-template':
+    'a picker that shows the template of the document (a datum), as a field does',
   'apps/inventory/frontend/components/ProductDetailModal.vue#inventory-product-detail-back-on-sale': 'no icon says «Back on sale»',
   'apps/inventory/frontend/components/ProductDetailModal.vue#inventory-product-detail-count': STOCK,
   'apps/inventory/frontend/components/ProductDetailModal.vue#inventory-product-detail-print-label':

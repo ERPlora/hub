@@ -125,7 +125,6 @@ def test_an_allowance_spent_is_not_a_breakdown(gateway):
     [
         (503, "assistant.no_model", "assistant.unavailable"),
         (503, "assistant.provider_not_configured", "assistant.unavailable"),
-        (403, "hub_inactive", "assistant.unavailable"),
         (413, "payload_too_large", "assistant.too_large"),
         (429, "rate_limited", "assistant.rate_limited"),
     ],
@@ -135,6 +134,21 @@ def test_a_refusal_of_the_gateway_is_one_of_ours(gateway, status, code, expected
     gateway.reply("/internal/assistant/chat/stream", status=status, json={"error": {"code": code, "message": "x"}}, headers={"Retry-After": "40"})
     error = frames_of(**TURN)[-1]
     assert (error["type"], error["code"]) == ("error", expected)
+
+
+@pytest.mark.parametrize(
+    "status, code, expected",
+    [
+        (404, "hub_unknown", {"type": "error", "code": "assistant.not_for_business"}),
+        (403, "hub_inactive", {"type": "error", "code": "assistant.not_for_business"}),
+        # A 404 without the contract's code is a wrong address or a gateway not deployed yet: it may come back.
+        (404, "not_found", {"type": "error", "code": "assistant.unavailable", "retriable": True}),
+    ],
+)
+def test_a_business_the_gateway_does_not_serve_is_said_so_and_is_not_retried(gateway, status, code, expected):
+    """erplora.com does not know this business, or it does not work now: asking again in a few minutes changes nothing."""
+    gateway.reply("/internal/assistant/chat/stream", status=status, json={"error": {"code": code, "message": "x"}})
+    assert frames_of(**TURN)[-1] == expected
 
 
 #: A turn that brought pages of the web says so before the text that uses them (hub#870): what was said before a failure

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { business, mountComposable } from '../__tests__/mount-invoice';
 import { QUOTE } from '../__tests__/quote';
+import { RENOVATIONS } from '../__tests__/template';
 import type { QuoteOut } from '../operations/quotes';
 import { type QuoteDraft, useQuoteDraft } from './useQuoteDraft';
 
@@ -146,5 +147,41 @@ describe('useQuoteDraft', () => {
     d.lines.lines.value = [{ uid: 3, kind: 'item', description: 'Analysis', quantity: '', price: '45', taxRate: '21' }];
     d.blocks.value = [{ uid: 1, kind: 'lines' }];
     expect(d.problems()).toEqual({ 'row-3': 'Write its description, quantity, price and rate.' });
+  });
+});
+
+describe('useQuoteDraft: its template', () => {
+  it('starts with the texts of a template and sends which one, with nothing to lose yet', async () => {
+    const s = await setup();
+    const d = s.draft();
+    d.load(null);
+    d.start(RENOVATIONS);
+    expect(d.blocks.value.map((block) => block.kind)).toEqual(['text', 'lines']);
+    expect([d.notes.value, d.noteShown.value, d.dirty.value]).toEqual(['Thank you', true, false]);
+    d.lines.lines.value = [{ uid: 1, kind: 'item', description: 'Work', quantity: '1', price: '40', taxRate: '21' }];
+    expect(d.payload(false)).toMatchObject({ template_id: 't1', notes: 'Thank you', blocks: RENOVATIONS.blocks });
+  });
+
+  it('starts blank again without one, and then names none', async () => {
+    const s = await setup();
+    const d = s.draft();
+    d.load(null);
+    d.start(RENOVATIONS);
+    d.start(null);
+    expect([d.blocks.value.map((block) => block.kind), d.notes.value, d.noteShown.value]).toEqual([['lines'], '', false]);
+    d.lines.lines.value = [{ uid: 1, kind: 'item', description: 'Work', quantity: '1', price: '40', taxRate: '21' }];
+    expect(d.payload(false)).toMatchObject({ notes: '', blocks: [] });
+    expect(d.payload(false)).not.toHaveProperty('template_id');
+  });
+
+  it('a saved quote names a template only when another is chosen, which is something to save', async () => {
+    const s = await setup();
+    const d = s.draft();
+    d.load({ ...QUOTE, template: { id: 't1', name: 'Renovations' } });
+    expect(d.payload(true)).not.toHaveProperty('template_id');
+    d.templateId.value = 't2';
+    expect([d.dirty.value, d.payload(true)?.template_id]).toEqual([true, 't2']);
+    d.load({ ...QUOTE, template: { id: 't2', name: 'Weddings' } });
+    expect([d.dirty.value, d.templateId.value]).toEqual([false, '']);
   });
 });

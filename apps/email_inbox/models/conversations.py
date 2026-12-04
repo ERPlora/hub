@@ -188,7 +188,7 @@ class Message(UUIDModel):
     created_at = models.DateTimeField(_("created at"), auto_now_add=True)
 
     class Meta:
-        verbose_name = _("email")
+        verbose_name = pgettext_lazy("email message", "email")
         verbose_name_plural = _("emails")
         ordering = ["-sent_at", "-id"]
         constraints = [
@@ -216,7 +216,7 @@ class OutgoingFile(UUIDModel):
         blank=True,
         on_delete=models.CASCADE,
         related_name="outgoing_files",
-        verbose_name=_("email"),
+        verbose_name=pgettext_lazy("email message", "email"),
     )
     uploaded_by = models.ForeignKey(
         "base.HubUser",

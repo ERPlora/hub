@@ -1,5 +1,6 @@
 /* The sheet of a quote or a manual invoice: the A4 paper on the shell's content card, in the colours of the theme on
-   screen, dark with the dark one; the PDF the server prints keeps its white paper. Its parts size themselves by the
+   screen, dark with the dark one; the PDF the server prints keeps its white paper. Its template's colour is the A4's,
+   towards the text's on the dark paper, where a dark one would not be read. Its parts size themselves by the
    paper's width (container `sheet`), not the screen's: on a tablet with the side menu the paper is narrower than the
    screen. */
 
@@ -27,7 +28,7 @@
   --sheet-ink-2: var(--ep-text-muted);
   --sheet-rule: var(--ion-border-color);
   --sheet-band: var(--ep-surface-muted);
-  --sheet-accent: var(--ep-primary-text);
+  --sheet-accent: var(--sheet-look, var(--ep-primary-text));
   --sheet-pad: 64px;
   container: sheet / inline-size;
   display: grid;
@@ -41,6 +42,12 @@
   font-size: 13px;
   line-height: 1.45;
   box-shadow: var(--ep-shadow-md);
+}
+.sheet-paper--look {
+  --sheet-look: var(--invoice-paper-color);
+}
+.ion-palette-dark .sheet-paper--look {
+  --sheet-look: color-mix(in srgb, var(--invoice-paper-color) 45%, var(--ion-text-color));
 }
 .sheet-paper--loading {
   gap: 14px;
@@ -277,6 +284,10 @@
   padding-bottom: 10px;
   border-bottom: 2px solid var(--sheet-accent);
 }
+.sheet-head__business {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .sheet-head__brand {
   margin: 0;
   color: var(--sheet-accent);
@@ -289,6 +300,7 @@
 }
 .sheet-head__title {
   margin: 0;
+  color: var(--sheet-look, inherit);
   font-size: 20px;
   font-weight: 600;
 }
@@ -397,6 +409,9 @@
 }
 .sheet-totals__muted {
   color: var(--sheet-ink-2);
+}
+.sheet-totals__total .sheet-totals__n {
+  color: var(--sheet-look, inherit);
 }
 .sheet-totals__total td {
   padding-top: 7px;

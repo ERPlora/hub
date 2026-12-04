@@ -1,34 +1,40 @@
 <script setup lang="ts">
 // A quote written on its sheet (INVOICE-F36), a whole page that is the document itself: what is seen is what its PDF
 // prints. The bar holds Back, its title and what can be done with it (download its PDF, email it, mark it as sent,
-// accepted or rejected, «Save»); an accepted one converts into an invoice. While a draft or pending, whoever makes
+// accepted or rejected, «Save»); an accepted one opens the sheet of its invoice (INVOICE-F35). While a draft or pending, whoever makes
 // quotes writes it; answered or invoiced, or for whoever only looks, the page is the A4 the server prints of it. On a
-// phone the total and «Save» stay below.
+// phone the total and «Save» stay below. Its template is chosen in the bar or in «⋮», and the sheet shows its logo and its
+// colour (INVOICE-F39).
 import { InlineFeedback, StatusPill } from '@erplora/ui/components';
 import { AppPage, TopbarButton, useSession } from '@erplora/ui/shell';
-import { IonButton, IonSkeletonText } from '@ionic/vue';
+import { IonButton } from '@ionic/vue';
 import { computed, shallowRef } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { usePhone } from '../../../../base/frontend/lib/phone';
 import DocumentFacts from '../components/DocumentFacts.vue';
 import DocumentFrame from '../components/DocumentFrame.vue';
-import QuoteConvertModal from '../components/QuoteConvertModal.vue';
 import QuoteHeadDates from '../components/QuoteHeadDates.vue';
 import SendEmailModal from '../components/SendEmailModal.vue';
 import SheetBody from '../components/SheetBody.vue';
 import SheetFailure from '../components/SheetFailure.vue';
 import SheetFoot from '../components/SheetFoot.vue';
 import SheetHead from '../components/SheetHead.vue';
+import SheetLoading from '../components/SheetLoading.vue';
+import SheetMore from '../components/SheetMore.vue';
+import SheetPaper from '../components/SheetPaper.vue';
 import SheetParties from '../components/SheetParties.vue';
+import SheetStartFailure from '../components/SheetStartFailure.vue';
+import SheetTemplatePicker from '../components/SheetTemplatePicker.vue';
+import SheetTemplateWindows from '../components/SheetTemplateWindows.vue';
 import '../components/quote-sheet.css';
 import { useDocumentEmails } from '../composables/useDocumentEmails';
 import { useQuoteSheet } from '../composables/useQuoteSheet';
 import { useSheetLeave } from '../composables/useSheetChanges';
 import { useLocale, useT } from '../composables/useT';
+import { useTemplateMenu } from '../composables/useTemplateMenu';
 import { formatDate, formatMoney } from '../lib/format';
 import { quoteStatus, quoteTone } from '../lib/quote';
-import type { QuoteOut } from '../operations/quotes';
 
 const props = defineProps<{ id?: string }>();
 
@@ -40,9 +46,10 @@ const phone = usePhone();
 const canAdd = computed(() => session.can('invoice.add_quote'));
 const canInvoice = computed(() => canAdd.value && session.can('invoice.add_invoice'));
 
-const { quote, live, issuer, draft, actions, sheet, ready, editable, figures, rateLabel, today, brand } = useQuoteSheet(() => props.id);
+const { quote, live, issuer, draft, actions, sheet, templates, ready, editable, figures, rateLabel, today, brand } = useQuoteSheet(() => props.id);
 const emails = props.id ? useDocumentEmails('quote', () => props.id as string) : null;
 const lines = draft.lines;
+const menu = useTemplateMenu(templates);
 
 const readonly = computed(() => !editable.value);
 const status = computed(() => (quote.value ? quoteStatus(quote.value) : null));
@@ -74,14 +81,13 @@ const answered = computed(() => {
 const { mayLeave } = useSheetLeave(() => editable.value && draft.dirty.value, 'invoice.sheet.unsaved.message');
 
 const emailing = shallowRef(false);
-const converting = shallowRef(false);
 
 async function email(): Promise<void> {
   if (await actions.saved()) emailing.value = true;
 }
 
-function onConverted(converted: QuoteOut): void {
-  if (converted.invoice) void router.push(`/invoice/invoices/${converted.invoice.id}`);
+function invoiceIt(): void {
+  if (quote.value) void router.push(`/invoice/quotes/${quote.value.id}/invoice`);
 }
 </script>
 
@@ -92,6 +98,11 @@ function onConverted(converted: QuoteOut): void {
     :before-back="mayLeave"
   >
     <template #actions>
+      <SheetTemplatePicker
+        v-if="editable && ready"
+        :templates="templates"
+        :menu="menu"
+      />
       <TopbarButton
         v-if="quote"
         icon="ion:download-outline"
@@ -127,12 +138,17 @@ function onConverted(converted: QuoteOut): void {
         data-testid="quote-sheet-reject"
         @press="actions.answer('rejected')"
       />
+      <SheetMore
+        v-if="editable && ready"
+        :templates="templates"
+        :menu="menu"
+      />
       <ion-button
         v-if="convertible && !phone"
         fill="solid"
         class="sheet-desk__primary"
         data-testid="quote-sheet-convert"
-        @click="converting = true"
+        @click="invoiceIt()"
       >
         {{ $t('invoice.quotes.convert.button') }}
       </ion-button>
@@ -161,6 +177,11 @@ function onConverted(converted: QuoteOut): void {
           tone="warning"
           :heading="loadError"
           data-testid="quote-sheet-load-error"
+        />
+        <SheetStartFailure
+          v-if="templates.failure.value"
+          :reason="templates.failure.value"
+          @retry="templates.retry()"
         />
         <SheetFailure
           v-if="actions.failure.value"
@@ -210,13 +231,14 @@ function onConverted(converted: QuoteOut): void {
         :title="title"
         testid="quote-sheet-document"
       />
-      <article
+      <SheetPaper
         v-else-if="ready"
-        class="sheet-paper"
+        :look="templates.look.value"
         data-testid="quote-sheet-paper"
       >
         <SheetHead
           :brand="brand"
+          :logo="templates.look.value.logo"
           :number="quote?.number ?? ''"
         >
           <template #meta>
@@ -237,6 +259,7 @@ function onConverted(converted: QuoteOut): void {
           :card="draft.card.value"
           :readonly="readonly"
           :customer-error="actions.problems.value.customer_name"
+          :contact-error="actions.problems.value.customer_contact"
           @pick="draft.pick"
         />
         <SheetBody
@@ -252,19 +275,11 @@ function onConverted(converted: QuoteOut): void {
           :errors="actions.problems.value"
           :readonly="readonly"
         />
-      </article>
-      <article
-        v-else-if="!loadError"
-        class="sheet-paper sheet-paper--loading"
-        data-testid="quote-sheet-loading"
-      >
-        <ion-skeleton-text
-          v-for="width in [40, 30, 90, 70, 100, 100, 100, 60]"
-          :key="width"
-          animated
-          :style="{ width: `${width}%` }"
-        />
-      </article>
+      </SheetPaper>
+      <SheetLoading
+        v-else-if="!loadError && !templates.failure.value"
+        testid="quote-sheet-loading"
+      />
     </div>
 
     <template
@@ -277,10 +292,16 @@ function onConverted(converted: QuoteOut): void {
         :disabled="editable && actions.busy.value"
         testid="quote-sheet"
         :button="editable ? 'quote-sheet-save' : 'quote-sheet-convert'"
-        @press="editable ? actions.save() : (converting = true)"
+        @press="editable ? actions.save() : invoiceIt()"
       />
     </template>
 
+    <SheetTemplateWindows
+      v-if="editable"
+      :templates="templates"
+      :menu="menu"
+      :texts="draft.texts.payload"
+    />
     <SendEmailModal
       v-if="canAdd && quote"
       v-model:open="emailing"
@@ -288,12 +309,6 @@ function onConverted(converted: QuoteOut): void {
       :document="quote"
       :proposed="emails?.proposed.value ?? ''"
       :senders="emails?.senders.value ?? []"
-    />
-    <QuoteConvertModal
-      v-if="canInvoice && quote"
-      v-model:open="converting"
-      :quote="quote"
-      @converted="onConverted"
     />
   </AppPage>
 </template>

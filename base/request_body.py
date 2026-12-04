@@ -5,7 +5,8 @@ upload that legitimately weighs more (the signed authorisation and its identity 
 base64) goes through a route decorated with ``decorate_view(accept_body_up_to(limit))``: the body is read here, from
 the stream, up to one byte past ``limit`` (so a ``Content-Length`` understated or absent is caught by what arrives),
 and kept as the request's body before ninja parses it. Beyond ``limit``: 413 ``payload_too_large`` in the single
-envelope, without reading further. Every other view keeps Django's ceiling.
+envelope, without reading further. A lower ``limit`` is a lower ceiling (``base.public_notices``). Every other view
+keeps Django's.
 """
 
 import inspect
@@ -17,10 +18,21 @@ from django.utils.translation import gettext_lazy as _
 
 NOT_A_LENGTH = _("Content-Length must be a length.")
 TOO_LARGE = _("The request may weigh %(mb)s MB at most.")
+TOO_LARGE_KB = _("The request may weigh %(kb)s KB at most.")
+KB = 1024
+MB = 1024 * KB
 
 
 def _refusal(status: int, code: str, message: str) -> JsonResponse:
     return JsonResponse({"error": {"code": code, "message": message}}, status=status)
+
+
+def _too_large(limit: int) -> JsonResponse:
+    if limit < MB:
+        message = str(TOO_LARGE_KB) % {"kb": limit // KB or 1}
+    else:
+        message = str(TOO_LARGE) % {"mb": limit // MB}
+    return _refusal(413, "payload_too_large", message)
 
 
 def take_body(request: HttpRequest, limit: int) -> JsonResponse | None:
@@ -34,14 +46,11 @@ def take_body(request: HttpRequest, limit: int) -> JsonResponse | None:
         length = -1
     if length < 0:
         return _refusal(400, "invalid_request", str(NOT_A_LENGTH))
-    too_large = str(TOO_LARGE) % {
-        "mb": limit // (1024 * 1024) or 1
-    }
     if length > limit:
-        return _refusal(413, "payload_too_large", too_large)
+        return _too_large(limit)
     body = request.read(limit + 1)
     if len(body) > limit:
-        return _refusal(413, "payload_too_large", too_large)
+        return _too_large(limit)
     request._body = body
     return None
 

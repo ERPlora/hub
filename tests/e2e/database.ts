@@ -119,8 +119,9 @@ function dropOwn(name: string, prefix: string, own: RegExp, what: string, sql: A
   }
 }
 
-/** The keys runserver seals with: the test certificates' (verifactu) and the automations' secrets' (flow). */
-const STACK_KEYS: readonly FernetKeyName[] = ['FISCAL_CERTIFICATE_KEY', 'FLOW_SECRETS_KEY'];
+/** The keys runserver seals with: the test certificates' (verifactu), the automations' secrets' (flow) and the
+ *  mailboxes' passwords (email_inbox). */
+const STACK_KEYS: readonly FernetKeyName[] = ['FISCAL_CERTIFICATE_KEY', 'FLOW_SECRETS_KEY', 'EMAIL_INBOX_CREDENTIALS_KEY'];
 
 /** What `runCli` says of one of the run's keys: where it came from, never the key itself. */
 function keySaid(name: FernetKeyName, source: KeySource, envFile: string): string {

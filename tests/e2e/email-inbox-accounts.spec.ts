@@ -1,6 +1,7 @@
 // flow: EMAIL_INBOX-F01 EMAIL_INBOX-F02 EMAIL_INBOX-F03 EMAIL_INBOX-F04
 // The email inbox's accounts, in a hidden Chrome against the run's fake mail servers (apps/email_inbox/tests/fake_mail.py,
-// started with `--state-dir $E2E_FAKE_MAIL_DIR`; the Hub of the stack trusts their certificate through `SSL_CERT_FILE`):
+// started with `--state-dir $E2E_FAKE_MAIL_DIR`; the Hub of the stack trusts their certificate through `SSL_CERT_FILE`
+// and their address through `config.settings_e2e`):
 // the inbox with no account yet; Settings › «Connect an account» with the servers written by hand (a domain whose
 // servers are not found), the server's refusal of a wrong password said in the window, and «Who sees it» in the same
 // window; «Correct» and «Disconnect». Each screen captured in the three sizes, in Spanish.

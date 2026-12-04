@@ -1,9 +1,9 @@
-"""Online orders: the customer at a table orders from their phone with the table's QR, and the order reaches the
-table's check and the kitchen. Each table has its own code, the one its QR carries."""
+"""Online orders: customers order from their phone, at a table with its QR or ahead for pickup or delivery, and the
+order reaches a check of Sales and the kitchen. Each table has its own code, the one its QR carries."""
 
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext_lazy
-from live.meta import BellCounter, Category, LiveAppConfig, Nav
+from live.meta import BellCounter, Category, Help, LiveAppConfig, Nav
 
 from apps.online_order.events import ORDER_EVENTS
 
@@ -25,17 +25,18 @@ class OnlineOrderConfig(LiveAppConfig):
     category = Category.RESTAURANT
     premium = False
     # The public store's texts, which register_apps writes to shared.app.
-    summary = _("Let customers order from their table by scanning its QR, straight to the check and the kitchen.")
+    summary = _("Let your customers order from their phone: at the table with its QR, for pickup or for delivery.")
     description = _(
-        "Online orders gives each table its own QR. The customer scans it with their phone, sees the menu and orders "
-        "without an account or an app, and the order goes into the table's check and on to the kitchen; the first "
-        "order of a table without a check waits for an employee to accept it. Payment stays at the POS. If a QR "
-        "should stop working, regenerate it and print the new one."
+        "Online orders lets your customers order from their own phone, without an account or an app. Each table has "
+        "its QR: the customer scans it, sees your menu and orders, and the order goes into the table's check and on to "
+        "the kitchen; the first order of a table without a check waits for your team to accept it, unless you accept "
+        "every order automatically. You can also take orders ahead for pickup or delivery, from your business's own "
+        "address and QR and within your opening hours: the customer says when they will come, or where and when to "
+        "bring it, in your delivery zones by postal code, each with its minimum order and its charge, and your team "
+        "accepts or rejects each one. Customers see on their phone whether it was accepted. Payment stays at the POS."
     )
     # In no vertical's template: a restaurant turns it on itself when it wants its customers to order alone.
     verticals = []
-    # Out of the store until the customer can order: a printed QR must not open a page that does not exist yet.
-    listed = False
     # The tables and the menu, read by Tables' and Inventory's operations, the table's check of Sales that an order
     # goes into, the opening hours of Schedules, and the card in Customers of who orders ahead for pickup. Modifiers
     # and Menus and combos add to the menu when they are on.
@@ -77,6 +78,7 @@ class OnlineOrderConfig(LiveAppConfig):
             permission="online_order.manage_settings",
         ),
     ]
+    help = Help()
     # The bell counts the orders waiting for the staff, leading to them.
     bell = [
         BellCounter(
@@ -90,8 +92,8 @@ class OnlineOrderConfig(LiveAppConfig):
             severity="warning",
             title=ngettext_lazy("%(count)d order to accept", "%(count)d orders to accept", "count"),
             body=ngettext_lazy(
-                "An order from a table without an open check, or for pickup, is waiting: accept it or reject it.",
-                "Orders from tables without an open check, or for pickup, are waiting: accept them or reject them.",
+                "An order from a table without an open check, or ordered ahead, is waiting: accept it or reject it.",
+                "Orders from tables without an open check, or ordered ahead, are waiting: accept them or reject them.",
                 "count",
             ),
             action_label=_("See the orders"),

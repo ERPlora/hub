@@ -39,7 +39,7 @@ def _told(ctx: OperationContext, name: str, note_id, conversation: Conversation)
             "en": (
                 "add a note to Ana's email: call her after five",
                 "leave an internal note on the Reformas Lema email",
-                "note on the kitchen quote email that they want it by Friday",
+                "note on the quote email that they want it by Friday",
             ),
             "es": (
                 "añade una nota al correo de Ana: llamarla después de las cinco",

@@ -1,15 +1,27 @@
 // flow: EMAIL_INBOX-F05 EMAIL_INBOX-F06 EMAIL_INBOX-F07 EMAIL_INBOX-F09 EMAIL_INBOX-F10 EMAIL_INBOX-F12 EMAIL_INBOX-F14
+// flow: EMAIL_INBOX-F11
 // The email that arrives, in a hidden Chrome against the run's fake mail servers (email-inbox-helpers.ts), with the
 // worker's reading of the mailboxes played by the spec: a customer's email with a PDF lands in «Important», unread,
 // and a newsletter (List-Unsubscribe) in «Other», which is moved to «Important» this once; the conversation opens with
 // its text and its quoted part folded, and its PDF opens in a new tab; a reply leaves through the account's SMTP server
 // in the same thread (In-Reply-To, one «Re:», no Auto-Submitted); a reply sent from another mail program, read from
-// «Sent», says so; and an owner who sees no account reads «You have no access to any email account.» with «Go to
+// «Sent», says so; a conversation the business's chat started shows its «Chat» mark beside the whole name of its
+// visitor; and an owner who sees no account reads «You have no access to any email account.» with «Go to
 // Settings». Each screen captured in the three sizes, in Spanish.
 import { expect, type Page, test } from '@playwright/test';
 
 import { psql, shown } from './helpers';
-import { allDelivered, deliver, eachSpecOwnsTheInbox, headerOf, ownerAt, rawEmail, readMailboxes, sentEmails } from './email-inbox-helpers';
+import {
+  allDelivered,
+  chatMessage,
+  deliver,
+  eachSpecOwnsTheInbox,
+  headerOf,
+  ownerAt,
+  rawEmail,
+  readMailboxes,
+  sentEmails,
+} from './email-inbox-helpers';
 import { capturedAtSizes, FLOW_VIEWPORTS } from './service-helpers';
 
 test.describe.configure({ mode: 'serial' });
@@ -111,6 +123,24 @@ test('a reply sent from another mail program, read from «Sent», says so in the
   const origin = opened.locator('[data-testid=email-inbox-message-origin]', { hasText: 'Desde otro programa' });
   await expect(origin).toBeVisible({ timeout: 30_000 });
   await capturedAtSizes(page, 'email-inbox-other-program', FLOW_VIEWPORTS, () => expect(origin).toBeVisible());
+});
+
+test('a conversation of the business’s chat shows its «Chat» mark beside the whole name of its visitor', async ({ browser }) => {
+  chatMessage(ACCOUNT, {
+    name: 'Rosa Pérez Gil',
+    address: `rosa.${Date.now()}@correo.example`,
+    subject: 'Hora para un tinte',
+    text: '¿Tenéis hora el jueves por la tarde?',
+  });
+  const { page } = await ownerAt(browser);
+  const rosa = contact(page, 'Rosa Pérez Gil');
+  await expect(rosa.locator('[data-testid=email-inbox-chat-mark]')).toHaveText('Chat');
+  const cut = (row: typeof rosa) =>
+    row.locator('.ei-contact__name').evaluate((name) => name.scrollWidth > name.clientWidth);
+  expect(await cut(rosa), 'the visitor’s name, whole beside its mark at a desk').toBe(false);
+  await capturedAtSizes(page, 'email-inbox-chat-row', FLOW_VIEWPORTS, async () => {
+    await expect(contact(page, 'Rosa Pérez Gil').locator('[data-testid=email-inbox-chat-mark]')).toBeVisible();
+  });
 });
 
 test('an owner who sees no account reads that, with «Go to Settings»', async ({ browser }) => {

@@ -15,10 +15,16 @@ export interface PublicRecordOut {
   qr_url: string;
 }
 
+export interface PublicLookOut {
+  color: string;
+  logo: string;
+}
+
 export interface PublicTicketOut {
   ticket: PublicTicketSummaryOut;
   invoice: InvoiceOut | null;
   record: PublicRecordOut | null;
+  look: PublicLookOut | null;
 }
 
 export interface PublicSubstituteIn
@@ -31,6 +37,7 @@ export interface PublicIssueOut {
   already: boolean;
   invoice: InvoiceOut;
   record: PublicRecordOut | null;
+  look: PublicLookOut;
 }
 
 declare module '@erplora/ui/sdk' {

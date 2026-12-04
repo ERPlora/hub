@@ -465,11 +465,14 @@ class _ImapSession:
             raise _Bad(name)
         return getattr(self, method)(arguments)
 
-    def _capability(self, _arguments: list) -> bytes:
+    def _capabilities(self) -> bytes:
         words = [b"IMAP4rev1", b"SPECIAL-USE", b"UIDPLUS"]
         if not self.secure:
             words += [b"STARTTLS", b"LOGINDISABLED"]
-        self.send(b"* CAPABILITY " + b" ".join(words))
+        return b" ".join(words)
+
+    def _capability(self, _arguments: list) -> bytes:
+        self.send(b"* CAPABILITY " + self._capabilities())
         return b"CAPABILITY completed"
 
     def _noop(self, _arguments: list) -> bytes:
@@ -498,7 +501,8 @@ class _ImapSession:
         if mailbox is None:
             raise _No("[AUTHENTICATIONFAILED] Invalid credentials (Failure)")
         self.user, self.mailbox = user.lower(), mailbox
-        return b"LOGIN completed"
+        # As Dovecot and Gmail do: the signed-in session's capabilities ride on the answer, so no client asks again.
+        return b"[CAPABILITY " + self._capabilities() + b"] LOGIN completed"
 
     def _named(self, word: bytes) -> Folder:
         folder = self.mailbox.folder(utf7_decode(word))

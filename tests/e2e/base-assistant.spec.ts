@@ -356,6 +356,21 @@ test('without connection the foot says so; a cut or a service down says so in th
   await expect(lastAnswer(page)).toHaveText(GREETING.en);
 });
 
+test('a business erplora.com does not serve now says who to contact, with no «Try again» (BASE-F106)', async ({ page }) => {
+  await panelAtTheDesk(page);
+  const status = saasSql("select status from hubs_hub where slug = 'a'");
+  saasSql("update hubs_hub set status = 'suspended' where slug = 'a'");
+  try {
+    await ask(page, 'Hola');
+    const failure = panel(page).locator('[data-testid="assistant-failure"]').last();
+    await expect(failure).toHaveText("The assistant is not available for this business: contact ERPlora's support.");
+    await expect(failure.locator('[data-testid="assistant-retry"]')).toHaveCount(0);
+    await shots(page, 'BASE-G124-not-for-business');
+  } finally {
+    saasSql(`update hubs_hub set status = '${status}' where slug = 'a'`);
+  }
+});
+
 test.describe('dictation and files', () => {
   test('a file goes with the question; one it cannot read is refused; a dictation lands in the box and is not sent', async ({ page }) => {
     await login(page, A, '/');

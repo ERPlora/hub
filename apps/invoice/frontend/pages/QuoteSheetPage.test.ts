@@ -9,8 +9,8 @@ import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
 import { accessibleName } from '../../../../base/frontend/__tests__/mount-base';
 import { business, click, errorFrame, flush, type MountOptions, mountInvoice, OWNER } from '../__tests__/mount-invoice';
 import { QUOTE } from '../__tests__/quote';
+import { NO_TEMPLATES } from '../__tests__/template';
 import DocumentFrame from '../components/DocumentFrame.vue';
-import QuoteConvertModal from '../components/QuoteConvertModal.vue';
 import SendEmailModal from '../components/SendEmailModal.vue';
 import { plain } from '../lib/format';
 import type { QuoteOut } from '../operations/quotes';
@@ -32,6 +32,7 @@ async function setup(id: string | undefined, options: MountOptions = {}) {
   const call = await m.live();
   await m.result('base.business.get', business());
   await m.result('invoice.invoice.line_defaults', { tax_rate: '21.00' });
+  if (!id) await m.result('invoice.template.list', NO_TEMPLATES);
   const text = (testid: string) => plain(m.find(testid).text());
   const named = (testid: string) => [accessibleName(m.find(testid).element), plain(m.find(testid).text())];
   return { ...m, call, text, named };
@@ -108,7 +109,7 @@ describe('QuoteSheetPage: a saved quote', () => {
     expect(s.find('quote-sheet-accept').exists()).toBe(true);
   });
 
-  it('an accepted quote is the A4 the server prints of it, says when it was accepted and converts into an invoice', async () => {
+  it('an accepted quote is the A4 the server prints of it, says when it was accepted and opens the sheet of its invoice', async () => {
     const s = await setup('q1');
     await s.result('invoice.quote.get', ACCEPTED);
     expect(s.find('quote-sheet-paper').exists()).toBe(false);
@@ -116,8 +117,10 @@ describe('QuoteSheetPage: a saved quote', () => {
     expect(s.find('quote-sheet-save').exists()).toBe(false);
     expect(s.text('quote-sheet-answered')).toContain('Accepted on');
     expect(s.find('quote-sheet-accept').exists()).toBe(false);
+    expect(s.text('quote-sheet-convert')).toBe('Convert into invoice');
     await click(s.find('quote-sheet-convert').element);
-    expect(s.wrapper.findComponent(QuoteConvertModal).props()).toMatchObject({ open: true, quote: ACCEPTED });
+    await flush();
+    expect(s.router.currentRoute.value.fullPath).toBe('/invoice/quotes/q1/invoice');
   });
 
   it('whoever only looks sees its A4 and downloads its PDF', async () => {
@@ -147,6 +150,17 @@ describe('QuoteSheetPage: a saved quote', () => {
     mocks.confirm.mockResolvedValue(false);
     expect(await beforeBack()).toBe(false);
     expect(mocks.confirm).toHaveBeenCalledWith(expect.objectContaining({ title: 'Discard the changes?' }));
+  });
+
+  it('says under «Attention of» and under the footnote what the server refused of them', async () => {
+    const s = await setup('q1');
+    await s.result('invoice.quote.get', DRAFT);
+    await s.find('sheet-contact').setValue('Coral Verde');
+    const fields = { customer_contact: 'Too long.', notes: 'Far too long.' };
+    s.answerBy({ '/api/invoice/quotes/update': [422, { error: { code: 'invalid_payload', message: 'Check the highlighted details.', fields } }] });
+    await click(s.find('quote-sheet-save').element);
+    await flush();
+    expect([s.text('sheet-contact-error'), s.text('sheet-footnote-error')]).toEqual(['Too long.', 'Far too long.']);
   });
 
   it('keeps what was written when it cannot be saved, with Retry', async () => {

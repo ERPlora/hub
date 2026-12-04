@@ -1,11 +1,11 @@
 {% load i18n %}<!doctype html>
 {% comment %}
   The A4 document of an invoice (INVOICE-F18) or a quote (INVOICE-F33), the same sheet the old <ok-invoice> painted:
-  the issuer and the document block on top, the customer, the lines, the breakdown by rate with the totals and the
-  note. Every word and figure comes written in the reader's language from queries.render_document or
-  queries.quote_documents.render_quote. A whole page with its own styles, so the Printing app, a PDF or an e-mail can
-  take it as it is. With a QR, VeriFactu's on top, its texts fixed by the AEAT in Spanish («QR tributario:»,
-  «VERI*FACTU»; Orden HAC/1177/2024, art. 21).
+  the logo and the issuer, and the document block, on top, the customer, the lines, the breakdown by rate with the totals
+  and the note. Every word and figure comes written in the reader's language from queries.render_document or
+  queries.quote_documents.render_quote, its logo and its colour from queries.document_look (INVOICE-F39). A whole page
+  with its own styles and images, so the Printing app, a PDF or an e-mail can take it as it is. With a QR, VeriFactu's on
+  top, its texts fixed by the AEAT in Spanish («QR tributario:», «VERI*FACTU»; Orden HAC/1177/2024, art. 21).
 {% endcomment %}
 <html lang="{{ language }}">
 <head>
@@ -17,10 +17,11 @@
   .sheet { box-sizing: border-box; width: 210mm; max-width: 100%; margin: 0 auto; padding: 14mm; background: #fff;
     color: #1c1b18; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 12px; line-height: 1.5; }
   .top { display: flex; justify-content: space-between; gap: 2rem; align-items: flex-start; }
+  .logo { display: block; max-width: 60mm; max-height: 22mm; margin-bottom: 3mm; }
   .issuer-name { font-size: 15px; font-weight: 700; }
   .issuer-meta, .party-meta { color: #6b6b6b; font-size: 11px; }
   .doc { text-align: right; min-width: 48mm; }
-  .doc-title { font-size: 24px; font-weight: 800; letter-spacing: .06em; color: #0091ce; text-transform: uppercase; }
+  .doc-title { font-size: 24px; font-weight: 800; letter-spacing: .06em; color: {{ look.color }}; text-transform: uppercase; }
   .doc-type, .doc-copy { font-size: 10px; color: #6b6b6b; text-transform: uppercase; letter-spacing: .08em; }
   .doc-copy { font-weight: 700; color: #1c1b18; }
   table.doc-grid { margin: .6rem 0 0 auto; border-collapse: collapse; font-size: 11px; }
@@ -42,7 +43,7 @@
   .summary table { border-collapse: collapse; min-width: 70mm; }
   .summary td { padding: 1mm 2mm; }
   .summary .grand td { font-size: 15px; font-weight: 800; border-top: 1.5px solid #1c1b18; padding-top: 2mm; }
-  .summary .grand td.num { color: #0091ce; }
+  .summary .grand td.num { color: {{ look.color }}; }
   .muted { color: #6b6b6b; }
   .empty-lines { text-align: center; padding: 6mm; }
   table.lines tr.section td { font-weight: 700; padding-top: 4mm; border-bottom: 1px solid #1c1b18; }
@@ -80,6 +81,7 @@
   {% endif %}
   <div class="top">
     <div>
+      {% if look.logo %}<img class="logo" src="{{ look.logo }}" alt="">{% endif %}
       <div class="issuer-name">{{ issuer.name }}</div>
       <div class="issuer-meta">
         {% if issuer.address %}<div>{{ issuer.address }}</div>{% endif %}

@@ -17,6 +17,7 @@ import type {
   RecipientIn,
   SortDir,
 } from './fields';
+import type { TemplateLinkOut } from './templates';
 
 export interface InvoiceListIn extends PageIn {
   search?: string;
@@ -125,6 +126,8 @@ export interface InvoiceOut extends InvoiceRowOut, DocumentIssuerOut, Withholdin
   rectifications: InvoiceLinkOut[];
   /** The quote it was made from. */
   quote: DocumentLinkOut | null;
+  /** None: it shows the look of the one for new documents. */
+  template: TemplateLinkOut | null;
   remaining: number;
   paid_at: string | null;
   created_by: string;
@@ -168,6 +171,8 @@ export interface BySourceIn {
 export interface BySourceOut {
   found: boolean;
   invoice: InvoiceOut | null;
+  /** The sale's number of the day, as its ticket prints it. */
+  sale_number: string;
 }
 
 /** A section or a note carries only its description; an item, its quantity, price and rate too. */
@@ -193,6 +198,8 @@ export interface ManualTermsIn extends RecipientIn, InvoiceDatesIn, WithholdingI
 
 export interface InvoiceCreateIn extends ManualTermsIn {
   notes?: string;
+  /** Left out, the one for new documents. */
+  template_id?: string;
   customer_contact?: string;
   blocks?: DocumentBlockIn[];
   lines: ManualLineIn[];

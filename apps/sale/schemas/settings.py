@@ -172,6 +172,10 @@ class PaymentMethodOut(Schema):
 PaymentMethodPage = Page[PaymentMethodOut]
 
 
+class OnlineMethodOut(Schema):
+    id: UUID = Field(description="The id of the method online payments are charged with.")
+
+
 class PaymentMethodIn(Closed):
     name: _text(60, 1) = Field(description="The method's name, e.g. Bizum.")
     type: MethodType = Field(

@@ -47,7 +47,7 @@ export interface SaleOut {
     tax_amount: number;
     line_total: number;
   }[];
-  payments: { id: string; method_type: string; amount: number; tendered: number; change: number }[];
+  payments: { id: string; method_id: string; method_type: string; amount: number; tendered: number; change: number }[];
 }
 
 /** A charge through the API (setup for the history specs; the till's own charge is checked in the browser). */
