@@ -2,10 +2,10 @@
 // Automations calls Redsys's settings what they are: what starts it («the Redsys settings change»), the read a step
 // looks up and the data it leaves (the merchant code, whether the secret key is saved, whether a test payment charges
 // here), in English and in Spanish, at the three sizes; saving the key is never a step. Nothing is saved.
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
-import { choose, newAutomationIn } from './flow-helpers';
-import { A, capture, horizontalOverflow, login, turnOffTurnedOn, turnOnMissing } from './helpers';
+import { eventsOpenIn, lookUp, option, withAppsOn } from './flow-helpers';
+import { capture, horizontalOverflow, saveSessionForTheSweep } from './helpers';
 import { THREE_SIZES } from './screen';
 
 const LANGUAGES = [
@@ -29,24 +29,13 @@ const LANGUAGES = [
   },
 ] as const;
 
-const option = (page: Page, list: string, id: string): Locator => page.locator(`[data-testid="${list}-option-${id}"]`);
-
 for (const language of LANGUAGES) {
   for (const size of THREE_SIZES) {
     const at = `${size.width}x${size.height}`;
     test(`Redsys's settings are said as what they are, in ${language.code} at ${at}`, async ({ browser }) => {
-      const context = await browser.newContext({ baseURL: A, viewport: size });
-      const page = await context.newPage();
-      const turnedOn: string[] = [];
-      try {
-        await login(page, A, '/');
-        await turnOnMissing(context, A, ['redsys'], turnedOn);
-        // The owner's session for the fleet's visual sweep (`ui-clip-sweep.sh --storage-state`).
-        if (process.env.E2E_SAVE_STORAGE_STATE) await context.storageState({ path: process.env.E2E_SAVE_STORAGE_STATE });
-        const editor = await newAutomationIn(page, language.code);
-        await editor.locator('[data-testid=flow-trigger-open]').click();
-        await choose(page, 'flow-trigger-kind', language.happens);
-        await editor.locator('[data-testid=flow-trigger-event] input').click();
+      await withAppsOn({ browser, viewport: size, apps: ['redsys'] }, async (page, context) => {
+        await saveSessionForTheSweep(context);
+        const editor = await eventsOpenIn(page, language.code, language.happens);
         const changed = option(page, 'flow-trigger-event', 'redsys.settings.updated');
         await expect(changed).toHaveText(`${language.changed} ${language.app}`);
         await changed.scrollIntoViewIfNeeded();
@@ -54,10 +43,7 @@ for (const language of LANGUAGES) {
         await capture(page, `FLOW-REDSYS-events-${language.code}-${at}`);
         await changed.click();
 
-        await editor.locator('[data-testid=flow-editor-add-query]').click();
-        await editor.locator('[data-testid=flow-step-action-s1] input').click();
-        await expect(option(page, 'flow-step-action-s1', 'redsys.settings.get')).toHaveText(`${language.read} ${language.app}`);
-        await option(page, 'flow-step-action-s1', 'redsys.settings.get').click();
+        await lookUp(editor, 's1', { operation: 'redsys.settings.get', said: `${language.read} ${language.app}` });
         await editor.locator('[data-testid=flow-editor-add-command]').click();
         await editor.locator('[data-testid=flow-step-action-s2] input').click();
         await expect(option(page, 'flow-step-action-s2', 'redsys.settings.update')).toHaveText(`${language.change} ${language.app}`);
@@ -70,10 +56,7 @@ for (const language of LANGUAGES) {
         await page.locator('[data-testid="flow-picker-steps.s1.test_payments_charge"]').scrollIntoViewIfNeeded();
         expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
         await capture(page, `FLOW-REDSYS-data-${language.code}-${at}`);
-      } finally {
-        await turnOffTurnedOn(context, A, turnedOn);
-        await context.close();
-      }
+      });
     });
   }
 }

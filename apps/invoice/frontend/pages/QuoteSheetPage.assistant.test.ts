@@ -4,7 +4,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
-import { business, click, flush, type MountOptions, mountInvoice, OWNER } from '../__tests__/mount-invoice';
+import { customerRow, DETAIL } from '../../../customer/frontend/__tests__/fixtures';
+import { business, click, flush, type MountOptions, mountInvoice, OWNER, page } from '../__tests__/mount-invoice';
 import { QUOTE } from '../__tests__/quote';
 import { NO_TEMPLATES } from '../__tests__/template';
 import { forgetPageTools, offered, proposeOnPage } from '../__tests__/page-tools';
@@ -62,6 +63,32 @@ describe('QuoteSheetPage and the assistant', () => {
     const body = s.sent().find((sent) => sent.path === CREATE)?.body as { lines: { description: string }[]; blocks: unknown[] };
     expect(body.lines.map((line) => line.description)).toEqual(['Work', 'Paint']);
     expect(body.blocks).toEqual([]);
+  });
+
+  it('proposes who a document is for as the card of Customers that is them, and «Save» keeps it with who it is addressed to', async () => {
+    const s = await setup();
+    s.answerBy({
+      '/api/customer/customers': [200, page([customerRow('c1', 'Marta Ríos', { company_name: 'Bodas Mar SL', tax_id: 'B12345678' })])],
+      '/api/customer/customers/detail': [200, { ...DETAIL, id: 'c1', name: 'Marta Ríos', company_name: 'Bodas Mar SL', tax_id: 'B12345678', address: 'Calle Mayor 1', postal_code: '36201', city: 'Vigo' }],
+    });
+    const said = await proposeOnPage({ customer: { name: 'Bodas Mar, S.L.', tax_id: 'B-12345678', attention: 'Marta Ríos' }, rows: [{ description: 'Paint', price: 45 }] });
+    expect(said).toMatchObject({ proposed: [{ rows: [{ description: 'Paint' }] }, { customer: { name: 'Bodas Mar SL', from_customers: true } }] });
+    await flush();
+    expect(s.text('sheet-proposal-2-customer')).toContain('Calle Mayor 1, 36201 Vigo');
+    expect((s.find('sheet-customer-name').element as HTMLInputElement).value).toBe('');
+    await click(s.find('sheet-proposal-2-accept').element);
+    await click(s.find('sheet-proposal-1-accept').element);
+    await flush();
+    expect((s.find('sheet-customer-name').element as HTMLInputElement).value).toBe('Bodas Mar SL');
+    expect(s.text('sheet-customer-details')).toContain('B12345678');
+    expect((s.find('sheet-contact').element as HTMLInputElement).value).toBe('Marta Ríos');
+    await s.find('sheet-row-1-description').setValue('Work');
+    await s.find('sheet-row-1-price').setValue('40');
+    s.answerBy({ [CREATE]: [200, { ...QUOTE, id: 'q9', status: 'draft' }] });
+    await click(s.find('quote-sheet-save').element);
+    await flush();
+    expect(s.sent().find((sent) => sent.path === CREATE)?.body).toMatchObject({ customer_id: 'c1', customer_name: 'Bodas Mar SL', customer_contact: 'Marta Ríos' });
+    expect(s.sent().filter((sent) => sent.method !== 'GET').map((sent) => sent.path)).toEqual([CREATE]);
   });
 
   it('its payment terms are the business’s, as «+» fills them', async () => {

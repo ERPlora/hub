@@ -1,7 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, ref } from 'vue';
 
 import { mountInvoice } from '../__tests__/mount-invoice';
+import { sheetProposals } from '../__tests__/proposals';
+import type { DraftLine } from './lines';
 import SheetParties from './SheetParties.vue';
 
 const ISSUER = { legal_name: 'ERPlora Cloud SL', tax_id: 'B27593136', address_line: 'Avenida de Lisboa 17, 28822 Coslada' };
@@ -70,5 +72,14 @@ describe('SheetParties', () => {
     expect(s.find('customer-search-stub').exists()).toBe(false);
     expect(s.find('sheet-contact').exists()).toBe(true);
     expect(s.find('sheet-issuer').text()).toContain('ERPlora Cloud SL');
+  });
+
+  it('paints the customer the assistant proposes under the sheet’s own while it is written, and not on the paper', async () => {
+    const { proposals, propose } = sheetProposals(ref<DraftLine[]>([]), undefined, { find: async () => null, take: vi.fn() });
+    await propose({ customer: { name: 'Bodas Mar SL' } });
+    const s = await setup({ proposals });
+    expect(s.find('sheet-customer').find('[data-testid="sheet-proposal-1-customer"]').text()).toContain('Bodas Mar SL');
+    const paper = await setup({ proposals, readonly: true });
+    expect(paper.find('sheet-proposal-1').exists()).toBe(false);
   });
 });

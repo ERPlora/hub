@@ -923,7 +923,8 @@
       "whatsapp_inbox__template_sample__uploaded": "se sube el archivo de la cabecera de una plantilla de WhatsApp",
       "redsys__settings__updated": "cambian los ajustes de Redsys",
       "chat__settings__updated": "cambian los ajustes del chat",
-      "chat__conversation__started": "un cliente empieza un chat"
+      "chat__conversation__started": "un cliente empieza un chat",
+      "redsys__settings__updated": "cambian los ajustes de Redsys"
     },
     "actions": {
       "combo__option__get": "Leer una opción de un menú",
@@ -1585,7 +1586,9 @@
       "chat__public__page": "Leer la página del chat",
       "chat__public__messages": "Leer los mensajes de una conversación del chat",
       "chat__public__send": "Enviar un mensaje desde la página del chat",
-      "chat__public__attachment": "Traer un archivo de una conversación del chat"
+      "chat__public__attachment": "Traer un archivo de una conversación del chat",
+      "redsys__settings__get": "Leer los ajustes de Redsys",
+      "redsys__settings__update": "Cambiar los ajustes de Redsys"
     },
     "facts": {
       "created": "alta",
@@ -3075,7 +3078,14 @@
       "messages": "Mensajes",
       "page_url": "Dirección de la página",
       "website_button": "Botón en la web",
-      "website_url": "Dirección de la web"
+      "website_url": "Dirección de la web",
+      "merchant_code": "Código de comercio",
+      "terminal": "Terminal",
+      "key_saved": "Clave secreta guardada",
+      "live_allowed": "Entorno real permitido",
+      "test_payments_charge": "Un pago de prueba cobra",
+      "table_payments": "Pagar la cuenta desde la mesa",
+      "key_storage_available": "Se pueden guardar claves"
     },
     "choices": {
       "action": {

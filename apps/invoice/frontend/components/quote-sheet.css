@@ -221,14 +221,15 @@
   min-height: 44px;
 }
 
-/* On a narrow paper each item reads in two lines: its description, then quantity × price, rate and amount. */
+/* On a narrow paper each item reads in three lines: its description, then quantity × price and rate, then its amount, so
+   a price and an amount of seven figures each have a line's room. */
 @container sheet (max-width: 560px) {
   .sheet-row--head {
     display: none;
   }
   .sheet-row--item {
-    grid-template-columns: 56px 12px minmax(0, 1fr) 52px minmax(0, 1fr);
-    grid-template-areas: 'desc desc desc desc desc' 'qty times price rate amount';
+    grid-template-columns: 56px 12px minmax(0, 1fr) 52px;
+    grid-template-areas: 'desc desc desc desc' 'qty times price rate' 'amount amount amount amount';
   }
   .sheet-lines--edit .sheet-row {
     padding: 6px 0 6px 44px;
@@ -259,6 +260,9 @@
   .sheet-row--item .sheet-row__amount {
     grid-area: amount;
     font-weight: 650;
+  }
+  .sheet-row--edit.sheet-row--item .sheet-row__amount {
+    padding-top: 0;
   }
 }
 
@@ -472,6 +476,7 @@
   height: 44px;
   margin: 0;
 }
-.sheet-proposal > .sheet-text {
+.sheet-proposal > .sheet-text,
+.sheet-proposal > .sheet-party__details {
   padding: 0 12px 6px;
 }

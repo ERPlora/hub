@@ -245,7 +245,7 @@ Empty: "No quotes yet." with "Make the first one with +.". Loading: "Loading…"
 with "Retry".
 
 #### Quote sheet
-<!-- from WORKBOOK.md sha256:cb9686a2932e -->
+<!-- from WORKBOOK.md sha256:6b12502f81b9 -->
 A full page that is the document itself: what you see is what comes out in the PDF. **+** in **Quotes** opens it for a
 new one (`/invoice/quotes/new`) and a row for a saved one (`/invoice/quotes/<id>`). In the bar, Back, the title ("New
 quote" or "Quote {number}") and the icon-only buttons, which say their name on hover: "Download PDF" and, for whoever
@@ -276,8 +276,9 @@ The table has "Item", "Qty", "Price", the rate named by the tax of the business'
 "IPSI %") and "Amount", and under it the buttons "Item", "Section" and "Note", with icon and text; each section ends with
 its "Subtotal". Under the table, "Tax base", each rate with its base in brackets and its tax, and "Total", added up again
 while typing. Each row has its handle ("Move {name}") and its "⋮" ("More options for {name}": "Move up", "Move down",
-"Duplicate" and "Remove"; removing says "Row removed" with "Undo"). On the phone, each item reads in two lines: its
-description and, below, the quantity times the price, the rate and the amount.
+"Duplicate" and "Remove"; removing says "Row removed" with "Undo"). On the phone, each item reads in three lines, so
+that a long price and amount read whole: its description; below, the quantity times the price and the rate; and last,
+on the right, the amount.
 
 The **+** between two blocks ("Add a block") offers "Titled text", "Payment terms" (with the title "Payment terms" and,
 as text, the business's payment method and "Bank transfer to {IBAN}", from its payment details), "Footnote" (only while
@@ -396,7 +397,7 @@ opened, with the quote's content and the details of the customer's card, it leav
 quote.
 
 ## Flows
-<!-- from WORKBOOK.md sha256:9d3ba8604f2b -->
+<!-- from WORKBOOK.md sha256:d830e6f098cf -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -438,8 +439,8 @@ quote.
 | INVOICE-F37 | Move a quote from draft to pending | done |
 | INVOICE-F38 | Issue a manual invoice on its sheet | done |
 | INVOICE-F39 | Save and choose the template of quotes and invoices | done |
-| INVOICE-F40 | Ask the assistant for items and blocks for the open sheet | not done — the tools the sheet offers to the assistant and what it proposes highlighted on it are missing |
-| INVOICE-F41 | Bring a quote in PDF, Word or Excel onto the sheet with the assistant | not done — proposing the whole document on the sheet is missing |
+| INVOICE-F40 | Ask the assistant for items and blocks for the open sheet | done |
+| INVOICE-F41 | Bring a quote in PDF, Word or Excel onto the sheet with the assistant | partial — changing by talking what is already on the sheet and its QA walk with PDF, Word and Excel are missing |
 
 ### INVOICE-F01 The ticket (simplified invoice) born when charging
 <!-- from WORKBOOK.md sha256:420fc999d774 -->
@@ -1472,7 +1473,7 @@ issued, no number is spent and the quote stays "Accepted".
 Involved: INVOICE-F03, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38, INVOICE-F39
 
 ### INVOICE-F36 Write a quote on its sheet
-<!-- from WORKBOOK.md sha256:feb0c2abcfaf -->
+<!-- from WORKBOOK.md sha256:7f6cd14b943e -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, Quote sheet, assistant, API
@@ -1503,7 +1504,7 @@ Steps:
    longer be changed; an accepted one has "Convert into invoice", which opens the sheet of its invoice with all the
    quote says: the customer, "Attention of", the items with their sections and notes, the free blocks and the footnote.
    There the block that should not go to the invoice is removed.
-8. On a phone, the sheet takes the full width, each item reads in two lines, the bar's actions go to its "⋮", the total
+8. On a phone, the sheet takes the full width, each item reads in three lines, the bar's actions go to its "⋮", the total
    and "Save" stay at the bottom and menus come up from the bottom.
 In: the customer or their card, "Attention of", the rows in their order (through the API, each one says whether it is an
 item, a section or a note; a section or a note carries only its text) and the free blocks in their order, each with its
@@ -1652,16 +1653,18 @@ understand a price, a rate or the section where it goes, it asks before proposin
 Involved: INVOICE-F28, INVOICE-F29, INVOICE-F36, INVOICE-F38, INVOICE-F41
 
 ### INVOICE-F41 Bring a quote in PDF, Word or Excel onto the sheet with the assistant
-<!-- from WORKBOOK.md sha256:01612ac68f69 -->
-Status: not done — proposing the whole document on the sheet is missing
+<!-- from WORKBOOK.md sha256:0e448006cb60 -->
+Status: partial — changing by talking what is already on the sheet and its QA walk with PDF, Word and Excel are missing
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, assistant
 Steps:
-1. Open the sheet of a new quote and, in the assistant, attach the quote you already have in PDF, Word or Excel: "fill in
-   the sheet with this quote".
-2. The assistant reads it and proposes it on the sheet, highlighted as in INVOICE-F40: the customer (if a single card in
-   Customers matches, it picks it; if not, it leaves the name written), "For the attention of", the items by section, the
-   notes, the blocks with a title, the footer note and the annex.
+1. Open the sheet of a new quote and, in the assistant, attach the quote you already have in PDF, Word or Excel: "fill the
+   sheet with this quote", "fill the sheet with this PDF" or "put this quote into the app".
+2. The assistant reads it and proposes it on the sheet, highlighted as in INVOICE-F40: the customer with their "For the
+   attention of", the items by section with their notes, the texts before the table above it, the terms and the closing
+   texts under the totals and, as an annex, everything that comes after the terms. The customer is looked up in Customers
+   by their tax ID and, if no card has it, by their name: if a single card matches, it comes with its tax ID and address
+   and "Accept" picks it; if not, only the document's name comes, which is what a quote without a card keeps.
 3. The amounts, the subtotals and the total are worked out by the app from the document's quantities, prices and rates.
    Adjust it by talking ("remove the note at the end", "raise the hourly rate to €45") or by hand.
 4. "Accept" leaves it on the sheet, and "Save" stores it as a draft quote (INVOICE-F37).
@@ -1669,6 +1672,9 @@ In: the file, in PDF, Word or Excel, and what the person asks.
 Out: the sheet filled in with what is proposed, which is not saved until "Save".
 If it fails: a file that cannot be opened (protected or damaged), the assistant says so and proposes nothing. What it does
 not understand (a line without a price, a rate that is not of the business's tax territory) it asks before proposing it.
+With two cards that match, without permission to see customers or when Customers cannot be read, only the name comes,
+and the card is picked with "Assign customer". The sheet of a manual invoice does not take the customer from the
+assistant: its recipient goes in its head.
 Involved: INVOICE-F28, INVOICE-F36, INVOICE-F37, INVOICE-F40
 
 ## Services: what goes in and what comes out
@@ -1726,7 +1732,7 @@ whole series'.
 All of them but the Excel, the PDFs and the screen's A4s can be followed live.
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:f16c41fabac5 -->
+<!-- from WORKBOOK.md sha256:b89cca3dc94e -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
@@ -1742,7 +1748,7 @@ All of them but the Excel, the PDFs and the screen's A4s can be followed live.
 | Changes a series | keep the series | F13 | `invoice.series.update` |
 | Saves the issuer | set up the issuer | F21 | `invoice.issuer.update` |
 | Saves the payment details (only what is sent) | set up the issuer | F27 | `invoice.payment_details.update` |
-| Makes a draft quote, numbered in the quote numbering, with its rows and its blocks; it is born from its template | make quotes | F28, F36, F39, F40 | `invoice.quote.create` |
+| Makes a draft quote, numbered in the quote numbering, with its rows and its blocks; it is born from its template | make quotes | F28, F36, F39, F40, F41 | `invoice.quote.create` |
 | Changes a draft or pending quote (only what is sent; an empty card unlinks it, and another template changes only its logo and colour) | make quotes | F29, F36, F39, F40 | `invoice.quote.update` |
 | Marks a draft or pending quote as accepted | make quotes | F30 | `invoice.quote.accept` |
 | Marks a draft or pending quote as rejected | make quotes | F30 | `invoice.quote.reject` |
@@ -1816,7 +1822,7 @@ notice delivery hands it these notices afterwards and, if that one stayed "pendi
 8… seconds up to 8 times; after that, it comes out with "Issue now" (INVOICE-F06).
 
 ### What it needs from other apps
-<!-- from WORKBOOK.md sha256:a3ad322f8251 -->
+<!-- from WORKBOOK.md sha256:67d1916e5ee5 -->
 
 - **Sales** (by name, not a requirement: it is Sales that requires Invoicing, and a business can invoice without the
   POS): `sale.sale.invoice_source`, by name and with the platform's permission, to issue
@@ -1845,7 +1851,9 @@ notice delivery hands it these notices afterwards and, if that one stayed "pendi
   without sales.
 - **Customers** (requirement): the customer's card (name or company, tax ID, address and country) that
   fills in the tax details in the manual entry, in the replacement and in the F1 of a sale that does not
-  bring them; and their email, the one proposed when an invoice is emailed (F26).
+  bring them; their email, the one proposed when an invoice is emailed (F26); and, on the sheet of a quote,
+  `customer.customer.list` and `customer.customer.detail` to find the card of the customer of a document brought
+  in with the assistant (F41).
 - **Platform**: the business's currency (`base.business.get`, that of its country), which the invoice you
   make by hand keeps; and its logo, the one a template without its own and the A4 of a document without a template show
   (INVOICE-F39).
