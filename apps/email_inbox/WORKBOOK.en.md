@@ -227,7 +227,7 @@ closes the window without saving it. With the window as it opened, back closes i
 | EMAIL_INBOX-F22 | Merge two records of the same customer | done | common |
 
 ### EMAIL_INBOX-F01 Connect an email account
-<!-- from WORKBOOK.md sha256:c019085f2c07 -->
+<!-- from WORKBOOK.md sha256:d5bf85153639 -->
 Status: done
 Vertical: common
 Actor: owner, administrator
@@ -249,8 +249,9 @@ Out: the account, with its password stored encrypted; whoever connected it, on i
 the last 30 days; notice `email_inbox.account.connected`. Nothing returns the password: not the screen, the API, a log
 or the assistant.
 If it fails: if the server refuses the sign-in or the sending, the window shows what the server says and nothing is
-connected; if it does not answer, "The server is not answering. Check the server and the port.". An address already
-connected in this business: "This account is already connected.". If this Hub cannot store passwords safely,
+connected; if it does not answer, "The server is not answering. Check the server and the port.". A server that is no
+public internet address (the internal network, this machine or the cloud) is refused without connecting: "That server
+cannot be used: it is not a public internet address.". An address already connected in this business: "This account is already connected.". If this Hub cannot store passwords safely,
 connecting is refused: "Email accounts cannot be connected right now.". A demo cannot connect any account.
 Involved: EMAIL_INBOX-F02, EMAIL_INBOX-F05
 
@@ -273,7 +274,7 @@ exist.
 Involved: the business's team
 
 ### EMAIL_INBOX-F03 Correct an account's password or server
-<!-- from WORKBOOK.md sha256:529a6852b92e -->
+<!-- from WORKBOOK.md sha256:103d9bb0a34c -->
 Status: done
 Vertical: common
 Actor: owner, administrator
@@ -288,8 +289,9 @@ Steps:
    is read within the minute.
 In: the new password or the server's settings.
 Out: the account with its new encrypted password; notice `email_inbox.account.updated`.
-If it fails: what the server says, in the window, and the account stays as it was. While the account asks to check the
-password, answering and writing from it say why nothing goes out.
+If it fails: what the server says, in the window, and the account stays as it was; a server that is no public internet
+address is refused without connecting, as when connecting. While the account asks to check the password, answering and
+writing from it say why nothing goes out.
 Involved: EMAIL_INBOX-F05
 
 ### EMAIL_INBOX-F04 Disconnect an account
