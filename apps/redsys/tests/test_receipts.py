@@ -1,0 +1,118 @@
+"""The receipt of an online payment at the till (REDSYS-F07): it goes to the receipt printer, as the original while
+nothing printed it and as «DUPLICATE» after; without a receipt printer, the device prints the sale's document and says
+so. Whoever sees the online payments prints it, also when the sale is not theirs: «see everyone's sales» is added to
+Sales' call alone."""
+
+import pytest
+from live.context import OperationContext
+from live.errors import Conflict, NotFound
+from live.models import OutboxEvent
+
+from apps.printing.models import PrintJob
+from apps.redsys.models import Payment
+from apps.verifactu.tests.conftest import ISSUER
+from base.models import Membership
+from base.permissions import access_for
+from base.tenancy.context import use_hub
+
+from .conftest import HUB_DB, A, make_payment, notice_of, notify, run, settings_saved, started
+
+pytestmark = HUB_DB
+
+TILL = {"name": "Till", "kind": "network", "address": "192.168.1.50", "usage": "receipt"}
+
+
+@pytest.fixture
+def ana(make_user) -> OperationContext:
+    """An employee: she sees only the sales she charged, and none of the online payments' is hers."""
+    user = make_user("ana", host=A.key, role=Membership.Role.EMPLOYEE)
+    return OperationContext(scope=A, actor=user, permissions=access_for(user, A), language="es")
+
+
+@pytest.fixture
+def paid() -> Payment:
+    """A payment charged while the business had no receipt printer: its receipt is left to print."""
+    settings_saved(table_payments=True)
+    run("invoice.issuer.update", ISSUER)
+    payment, _order = started(1050)
+    notify(notice_of(payment))
+    payment.refresh_from_db()
+    assert (payment.status, payment.receipt_pending) == ("paid", True)
+    return payment
+
+
+def printed(ctx: OperationContext | None = None, payment: Payment | None = None, **more):
+    return run("redsys.payment.print_receipt", {"id": str(payment.id), **more}, ctx)
+
+
+def receipts_printed() -> list[dict]:
+    return list(OutboxEvent.objects.filter(name="redsys.payment.receipt_printed").values_list("payload", flat=True))
+
+
+def test_the_first_print_is_the_original_and_the_payment_stops_waiting_for_it(paid, ana):
+    run("printing.printer.create", TILL)
+    answer = printed(ana, paid)
+    assert (answer.queued, answer.printer) == (True, "Till")
+    [job] = PrintJob.objects.filter(usage="receipt")
+    assert job.document["duplicate"] is False
+    paid.refresh_from_db()
+    assert paid.receipt_pending is False
+    assert receipts_printed() == [{"id": str(paid.id), "sale_id": str(paid.sale_id)}]
+
+
+def test_the_next_prints_are_duplicates(paid, ana):
+    run("printing.printer.create", TILL)
+    printed(ana, paid)
+    printed(ana, paid)
+    assert [job.document["duplicate"] for job in PrintJob.objects.filter(usage="receipt").order_by("created_at")] == [
+        False,
+        True,
+    ]
+
+
+def test_the_added_permission_is_for_the_print_alone(paid, ana):
+    run("printing.printer.create", TILL)
+    printed(ana, paid)
+    with pytest.raises(NotFound):
+        run("sale.sale.get", {"sale_id": str(paid.sale_id)}, ana)
+
+
+def test_without_a_receipt_printer_nothing_prints_and_it_is_still_to_print(paid, ana):
+    with pytest.raises(Conflict) as refused:
+        printed(ana, paid)
+    assert refused.value.code == "sale.no_printer"
+    paid.refresh_from_db()
+    assert paid.receipt_pending is True
+    assert receipts_printed() == []
+
+
+def test_its_document_is_read_for_this_device_as_the_original_while_it_is_to_print(paid, ana):
+    document = run("redsys.payment.receipt", {"id": str(paid.id)}, ana)
+    assert (document.id, document.duplicate) == (paid.id, False)
+    assert (document.sale.id, document.sale.total, document.letterhead.sale_id) == (paid.sale_id, 1050, paid.sale_id)
+
+
+def test_what_this_device_printed_is_noted_without_the_printer_and_its_next_document_is_a_duplicate(paid, ana):
+    run("printing.printer.create", TILL)
+    answer = printed(ana, paid, on_device=True)
+    assert (answer.queued, answer.printer) == (False, None)
+    assert not PrintJob.objects.filter(usage="receipt").exists()
+    assert receipts_printed() == [{"id": str(paid.id), "sale_id": str(paid.sale_id)}]
+    assert run("redsys.payment.receipt", {"id": str(paid.id)}, ana).duplicate is True
+
+
+@pytest.mark.parametrize("name", ["redsys.payment.receipt", "redsys.payment.print_receipt"])
+def test_a_payment_without_a_sale_has_no_receipt(name):
+    payment = make_payment()
+    with pytest.raises(Conflict) as refused:
+        run(name, {"id": str(payment.id)})
+    assert refused.value.code == "redsys.no_sale"
+
+
+@pytest.mark.parametrize("name", ["redsys.payment.receipt", "redsys.payment.print_receipt"])
+def test_a_payment_of_another_business_is_not_found_here(name, hub_b):
+    with use_hub(hub_b):
+        theirs = make_payment(status=Payment.Status.PAID, receipt_pending=True)
+    with pytest.raises(NotFound) as refused:
+        run(name, {"id": str(theirs.id)})
+    assert refused.value.code == "redsys.payment_not_found"

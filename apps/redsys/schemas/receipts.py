@@ -1,0 +1,24 @@
+"""The receipt of an online payment: the sale's document a device prints, and printing it."""
+
+from uuid import UUID
+
+from ninja import Field, Schema
+
+from apps.redsys.schemas.listing import A_PAYMENT
+from apps.redsys.schemas.payments import In
+from apps.sale.schemas.sales import LetterheadOut, SaleOut
+
+
+class ReceiptOut(Schema):
+    id: UUID = Field(description="The online payment.")
+    duplicate: bool = Field(description="Whether it prints as «DUPLICATE»: once its receipt came out, never before.")
+    sale: SaleOut = Field(description="The sale that charged it, as its paper prints it.")
+    letterhead: LetterheadOut = Field(description="The business on its paper.")
+
+
+class PrintIn(In):
+    id: UUID = Field(description="The online payment, as redsys.payment.list gives it.", json_schema_extra=A_PAYMENT)
+    on_device: bool = Field(
+        False, description="The device printed its document itself, as no receipt printer takes it: only noted."
+    )
+

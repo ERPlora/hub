@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: hub-next redsys\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 13:32+0100\n"
+"POT-Creation-Date: 2026-12-04 15:46+0100\n"
 "PO-Revision-Date: 2026-12-04 01:52+0100\n"
 "Last-Translator: ERPlora\n"
 "Language-Team: Spanish\n"
@@ -280,6 +280,10 @@ msgstr "contadores de pedidos"
 msgid "That payment does not exist."
 msgstr "Ese pago no existe."
 
+#: queries/receipts.py:16
+msgid "This payment has no sale, so it has no receipt."
+msgstr "Este pago no tiene venta, así que no tiene tique."
+
 #: schemas/settings.py:14
 msgid "Enter the secret key."
 msgstr "Escribe la clave secreta."
@@ -288,19 +292,23 @@ msgstr "Escribe la clave secreta."
 msgid "Secret key"
 msgstr "Clave secreta"
 
+#: services/decisions.py:22
+msgid "This payment is already decided."
+msgstr "Este pago ya está decidido."
+
 #: services/notices.py:23
 msgid "This notice is not about a payment of this business."
 msgstr "Este aviso no es de un pago de este negocio."
 
-#: services/payments.py:28
+#: services/payments.py:27
 msgid "This check is paid with the staff."
 msgstr "Esta cuenta se paga con el personal."
 
-#: services/payments.py:29
+#: services/payments.py:28
 msgid "This check is already paid."
 msgstr "Esta cuenta ya está pagada."
 
-#: services/payments.py:30
+#: services/payments.py:29
 msgid "The check has changed. Review it and pay again."
 msgstr "La cuenta ha cambiado. Revísala y vuelve a pagar."
 

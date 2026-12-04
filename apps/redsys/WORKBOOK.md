@@ -296,7 +296,7 @@ pide a una persona; no se vuelve a pedir sola.
 Implicados: REDSYS-F04, REDSYS-F05, REDSYS-F11, SALE-F02, SALE-F22, SALE-F24
 
 ### REDSYS-F07 Dar en caja el tique de un pago online
-Estado: no hecho — faltan el aviso del tique por imprimir y «Imprimir tique»
+Estado: no hecho — faltan el aviso del tique por imprimir y su pantalla, Pagos online
 Vertical: restaurante
 Actor: empleado, responsable, administrador, propietario; el asistente, con la sesión de quien habla
 Pantalla: Pagos online
@@ -317,7 +317,7 @@ se pudo imprimir».
 Implicados: REDSYS-F05, REDSYS-F08, SALE-F29, PRINTING-F07, PRINTING-F08, PRINTING-F22, INVOICE-F06
 
 ### REDSYS-F08 Consultar los pagos online
-Estado: no hecho — falta la lista con su detalle
+Estado: no hecho — falta su pantalla, Pagos online
 Vertical: restaurante
 Actor: empleado, responsable, administrador, propietario; el asistente, con la sesión de quien habla
 Pantalla: Pagos online
@@ -334,7 +334,7 @@ Si falla: «No se han podido cargar los pagos online.» con **Reintentar**.
 Implicados: REDSYS-F05, REDSYS-F07, SALE-F28
 
 ### REDSYS-F09 Decidir un pago sin confirmar
-Estado: no hecho — faltan «Dar por pagado» y «Dar por no pagado»
+Estado: no hecho — falta su pantalla, Pagos online
 Vertical: restaurante
 Actor: responsable, administrador, propietario; el asistente, con la sesión de quien habla
 Pantalla: Pagos online
@@ -524,7 +524,8 @@ manda el aviso, que no vale nada sin la firma del negocio.
   venta y `method_id` también de «Pago online»; lo que vuelve por otro medio, no. De un `sale.sale.voided`, el pago entero.
 - **Imprimir el tique y leer su documento** llaman a Ventas con «ver las ventas de todos» añadido: la venta no es de
   ningún empleado (o es de quien atendía la mesa), y quien está en caja tiene que poder darlo. `duplicate` es falso solo
-  mientras el pago está por imprimir.
+  mientras el pago está por imprimir. Sin una impresora de tiques, el dispositivo imprime el documento de
+  `redsys.payment.receipt` y lo apunta con `redsys.payment.print_receipt` y `on_device`, sin pasar por la cola.
 - **Lo que no se ofrece antes de mandar a nadie a pagar**: la cuenta que no está abierta, la que no tiene nada por cobrar,
   la de una mesa con más de una cuenta abierta (no se sabe cuál es la de ese móvil) y, con «Exigir cliente en cada venta»,
   la que no lo tiene. El resto lo decide el cobro.

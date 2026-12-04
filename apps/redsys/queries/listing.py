@@ -1,0 +1,126 @@
+"""The online payments as the staff reads them: everyone who sees them sees all of them, the employee too, since the
+customer who stops by the till may be anybody's. Their sale is read in Sales with «see everyone's sales» added to that
+call alone, and it opens only for whoever Sales lets see it."""
+
+from dataclasses import replace
+from uuid import UUID
+
+from django.db.models import Q, Sum
+from django.db.models.functions import Coalesce
+from live.context import OperationContext
+from live.errors import NotFound
+from live.operations import AI, INTERNAL, operation
+
+from apps.redsys.apps import VIEW_PAYMENT
+from apps.redsys.models import Payment, Refund
+from apps.redsys.queries.payments import PAYMENT_NOT_FOUND
+from apps.redsys.schemas.listing import PaymentListIn, PaymentOut, PaymentPage, PaymentRefIn, ToPrintOut
+from apps.redsys.schemas.settings import NoIn
+from base.operations import call
+from base.text_search import contains_text
+
+#: What reading a payment's sale adds to the caller: the sale is nobody's, or the waiter's who served the table.
+ALL_SALES = frozenset({"sale.view_all_sales"})
+ROW = ("id", "created_at", "title", "amount", "order_number", "status", "sale_id", "receipt_pending")
+
+
+def found(payment_id: UUID, *, lock: bool = False) -> Payment:
+    """The payment ``payment_id``, its row locked if ``lock``."""
+    payments = Payment.objects.select_for_update() if lock else Payment.objects
+    payment = payments.filter(pk=payment_id).first()
+    if payment is None:
+        raise NotFound(str(PAYMENT_NOT_FOUND), code="redsys.payment_not_found")
+    return payment
+
+
+def sales_reader(ctx: OperationContext) -> OperationContext:
+    return replace(ctx, permissions=ctx.permissions | ALL_SALES)
+
+
+def _with_refunded(payments):
+    done = Q(refunds__status=Refund.Status.DONE)
+    return payments.annotate(refunded=Coalesce(Sum("refunds__amount", filter=done), 0))
+
+
+def _row(payment: Payment) -> dict:
+    return {field: getattr(payment, field) for field in ROW} | {"refunded": payment.refunded}
+
+
+@operation(
+    "redsys.payment.list",
+    kind="query",
+    permission=VIEW_PAYMENT,
+    input=PaymentListIn,
+    output=PaymentPage,
+    ai=AI(
+        description="Lists the online payments, those customers made or started by card from their table's QR, newest "
+        "first: when, the check («Mesa 4»), the amount and what was given back, the order number in Redsys's portal, the "
+        "status (unconfirmed, paid, not paid, refund pending, refunded, partly refunded or test payment) and whether "
+        "its receipt is left to print. Search by check or order number, filter by status; a page at a time.",
+        asks={
+            "en": (
+                "which card payments from the tables are unconfirmed?",
+                "find the online payment of order 261200000012",
+            ),
+            "es": (
+                "¿qué pagos de las mesas están sin confirmar?",
+                "busca el pago online del pedido 261200000012",
+            ),
+        },
+    ),
+)
+def list_payments(ctx: OperationContext, params: PaymentListIn) -> dict:
+    payments = Payment.objects.all()
+    if params.search and params.search.strip():
+        payments = payments.filter(contains_text(params.search.strip(), "title", "order_number"))
+    if params.status is not None:
+        payments = payments.filter(status=params.status)
+    page = _with_refunded(payments).order_by("-created_at", "-id")[params.offset : params.offset + params.limit]
+    return {"rows": [_row(payment) for payment in page], "total": payments.count()} | {
+        "limit": params.limit,
+        "offset": params.offset,
+    }
+
+
+def _sale(ctx: OperationContext, sale_id: UUID) -> dict:
+    """The sale by its number, and whether Sales lets the caller open it."""
+    ref = {"sale_id": str(sale_id)}
+    try:
+        return {"id": sale_id, "number": call(ctx, "sale.sale.get", ref).number, "opens": True}
+    except NotFound:
+        return {"id": sale_id, "number": call(sales_reader(ctx), "sale.sale.get", ref).number, "opens": False}
+
+
+@operation(
+    "redsys.payment.get",
+    kind="query",
+    permission=VIEW_PAYMENT,
+    input=PaymentRefIn,
+    output=PaymentOut,
+    # What names a payment on the assistant's card; the list is what answers a person.
+    ai=INTERNAL,
+)
+def get_payment(ctx: OperationContext, data: PaymentRefIn) -> dict:
+    payment = _with_refunded(Payment.objects.filter(pk=found(data.id).pk)).get()
+    return _row(payment) | {
+        "lines": payment.lines,
+        "authorization_code": payment.authorization_code,
+        "environment": payment.environment,
+        "sale": None if payment.sale_id is None else _sale(ctx, payment.sale_id),
+        "refunds": list(payment.refunds.values()),
+        "decided_by": payment.decided_by,
+        "decided_at": payment.decided_at,
+    }
+
+
+@operation(
+    "redsys.payment.count_to_print",
+    kind="query",
+    permission=VIEW_PAYMENT,
+    input=NoIn,
+    output=ToPrintOut,
+    # The bell's counter.
+    ai=INTERNAL,
+)
+def count_to_print(ctx: OperationContext, data: NoIn) -> dict:
+    return {"count": Payment.objects.filter(receipt_pending=True).count()}
