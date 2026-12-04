@@ -1,10 +1,11 @@
 /* The sheet of a quote or a manual invoice: the A4 paper on the shell's content card, in the colours of the theme on
    screen, dark with the dark one; the PDF the server prints keeps its white paper. Its template's colour is the A4's,
    towards the text's on the dark paper, where a dark one would not be read. Its parts size themselves by the
-   paper's width (container `sheet`), not the screen's: on a tablet with the side menu the paper is narrower than the
-   screen. */
+   paper's width (container `sheet`), and its margins by the desk's (container `sheet-desk`), not the screen's: on a
+   tablet with the side menu or the assistant's panel open the paper is narrower than the screen. */
 
 .sheet-desk {
+  container: sheet-desk / inline-size;
   display: grid;
   gap: 14px;
   justify-items: center;
@@ -53,6 +54,13 @@
   gap: 14px;
   min-height: 70vh;
 }
+/* A narrow desk leaves the paper narrow margins, so its table keeps room for its figures. */
+@container sheet-desk (max-width: 600px) {
+  .sheet-paper {
+    --sheet-pad: 16px;
+    padding: 24px var(--sheet-pad);
+  }
+}
 @media (max-width: 767px) {
   /* On a phone the paper takes the whole width, out to the edges of the content card. */
   .sheet-desk {
@@ -60,8 +68,6 @@
     padding: 12px 0 24px;
   }
   .sheet-paper {
-    --sheet-pad: 16px;
-    padding: 24px var(--sheet-pad);
     border-inline: 0;
     border-radius: 0;
     box-shadow: none;
