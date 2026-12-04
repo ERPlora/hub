@@ -1120,7 +1120,7 @@ Pasos:
 2. La ventana propone el correo de la ficha del cliente. Déjalo o escribe otro: el que escribas vale para este envío y no
    cambia la ficha. Si quien envía tiene acceso a alguna cuenta de la Bandeja de correo, la ventana ofrece **Enviar
    desde**: «ERPlora, en nombre del negocio», como hasta ahora, o una de sus cuentas; con una cuenta, la factura sale
-   desde ella como un correo nuevo de la bandeja y la respuesta del cliente cae en su conversación (EMAIL_INBOX-F20).
+   desde ella como un correo nuevo de la bandeja y la respuesta del cliente cae en su conversación.
 3. Pulsa «Enviar». La ventana se cierra y la ficha dice «Enviando a …» hasta que sale; entonces dice «Enviada a …» con el
    día y la hora, sin que haya que hacer nada más.
 4. Al cliente le llega un correo en el idioma del negocio (el de la factura, si lo tiene guardado) con el número, la

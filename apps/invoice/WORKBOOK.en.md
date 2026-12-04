@@ -1160,7 +1160,7 @@ employee, is not downloaded, through the API or with the assistant either: "Invo
 Involved: INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, VERIFACTU-F19, BASE-F112, INVOICE-F38, INVOICE-F39
 
 ### INVOICE-F26 Send an invoice by email
-<!-- from WORKBOOK.md sha256:6e3d4efe19e3 -->
+<!-- from WORKBOOK.md sha256:1c6970e61333 -->
 Status: done
 Actor: employee (their invoices), manager, administrator and owner (everyone's), assistant
 Screen: Invoice detail
@@ -1169,8 +1169,7 @@ Steps:
 2. The window proposes the email on the customer's card. Leave it or write another one: what you write is for this email
    and does not change the card. If whoever sends has access to some account of the Email inbox, the window offers
    **Send from**: "ERPlora, on the business's behalf", as until now, or one of their accounts; with an account, the
-   invoice goes out from it as a new email of the inbox and the customer's reply lands in its conversation
-   (EMAIL_INBOX-F20).
+   invoice goes out from it as a new email of the inbox and the customer's reply lands in its conversation.
 3. Tap "Send". The window closes and the detail says "Sending to …" until it leaves; then it says "Sent to …" with the day
    and the time, with nothing else to do.
 4. The customer gets an email in the business's language (the invoice's, if it keeps one) with the number, the date, the

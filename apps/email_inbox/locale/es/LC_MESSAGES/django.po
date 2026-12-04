@@ -327,3 +327,272 @@ msgstr "de"
 msgctxt "email"
 msgid "to"
 msgstr "para"
+
+msgid "You have no access to this email account."
+msgstr "No tienes acceso a esta cuenta de correo."
+
+msgid "email account"
+msgstr "cuenta de correo"
+
+msgid "email accounts"
+msgstr "cuentas de correo"
+
+msgctxt "email account"
+msgid "Connected"
+msgstr "Conectada"
+
+msgctxt "email account"
+msgid "Reading the last 30 days…"
+msgstr "Leyendo los últimos 30 días…"
+
+msgctxt "email account"
+msgid "Check the password"
+msgstr "Revisa la contraseña"
+
+msgctxt "email account"
+msgid "The server does not answer"
+msgstr "El servidor no contesta"
+
+msgid "incoming server"
+msgstr "servidor de entrada"
+
+msgid "incoming port"
+msgstr "puerto de entrada"
+
+msgid "incoming security"
+msgstr "seguridad de entrada"
+
+msgid "incoming user"
+msgstr "usuario de entrada"
+
+msgid "outgoing server"
+msgstr "servidor de salida"
+
+msgid "outgoing port"
+msgstr "puerto de salida"
+
+msgid "outgoing security"
+msgstr "seguridad de salida"
+
+msgid "outgoing user"
+msgstr "usuario de salida"
+
+msgid "sealed password"
+msgstr "contraseña sellada"
+
+msgid "status"
+msgstr "estado"
+
+msgid "server's answer"
+msgstr "respuesta del servidor"
+
+msgid "Gmail"
+msgstr "Gmail"
+
+msgid "chat's account"
+msgstr "cuenta del chat"
+
+msgid "connected by"
+msgstr "conectada por"
+
+msgid "connected at"
+msgstr "conectada el"
+
+msgid "next reading"
+msgstr "próxima lectura"
+
+msgid "reading until"
+msgstr "lectura hasta"
+
+msgid "last reading"
+msgstr "última lectura"
+
+msgid "last failed reading"
+msgstr "última lectura fallida"
+
+msgid "unreachable since"
+msgstr "sin respuesta desde"
+
+msgid "folder"
+msgstr "carpeta"
+
+msgid "folders"
+msgstr "carpetas"
+
+msgctxt "email folder"
+msgid "Inbox"
+msgstr "Bandeja de entrada"
+
+msgctxt "email folder"
+msgid "Sent"
+msgstr "Enviados"
+
+msgid "name on the server"
+msgstr "nombre en el servidor"
+
+msgid "UIDVALIDITY"
+msgstr "UIDVALIDITY"
+
+msgid "last UID read"
+msgstr "último UID leído"
+
+msgid "access to an account"
+msgstr "acceso a una cuenta"
+
+msgid "access to the accounts"
+msgstr "accesos a las cuentas"
+
+msgid "person"
+msgstr "persona"
+
+msgid "granted at"
+msgstr "concedido el"
+
+msgid "sender's view"
+msgstr "vista del remitente"
+
+msgid "senders' views"
+msgstr "vistas de los remitentes"
+
+msgid "sender"
+msgstr "remitente"
+
+msgid "view"
+msgstr "vista"
+
+msgid "chosen by"
+msgstr "elegida por"
+
+msgctxt "email conversation"
+msgid "Email"
+msgstr "Correo"
+
+msgctxt "email conversation"
+msgid "Chat"
+msgstr "Chat"
+
+msgid "name"
+msgstr "nombre"
+
+msgid "address, matched"
+msgstr "dirección, para comparar"
+
+msgid "name, searchable"
+msgstr "nombre, para buscar"
+
+msgid "last email"
+msgstr "último correo"
+
+msgid "last email's subject"
+msgstr "asunto del último correo"
+
+msgid "last email's text"
+msgstr "texto del último correo"
+
+msgid "last email's direction"
+msgstr "sentido del último correo"
+
+msgid "other side's last email"
+msgstr "último correo de la otra parte"
+
+msgid "reply footer"
+msgstr "pie de respuesta"
+
+msgid "email"
+msgstr "correo"
+
+msgid "emails"
+msgstr "correos"
+
+msgctxt "email"
+msgid "From the other side"
+msgstr "De la otra parte"
+
+msgctxt "email"
+msgid "From the business"
+msgstr "Del negocio"
+
+msgctxt "email"
+msgid "Mailbox"
+msgstr "Buzón"
+
+msgctxt "email"
+msgid "Hub"
+msgstr "Hub"
+
+msgctxt "email"
+msgid "Chat"
+msgstr "Chat"
+
+msgctxt "email"
+msgid "Received"
+msgstr "Recibido"
+
+msgctxt "email"
+msgid "Sending…"
+msgstr "Enviando…"
+
+msgctxt "email"
+msgid "Sent"
+msgstr "Enviado"
+
+msgctxt "email"
+msgid "Not sent"
+msgstr "No enviado"
+
+msgid "Message-ID"
+msgstr "Message-ID"
+
+msgid "In-Reply-To"
+msgstr "In-Reply-To"
+
+msgid "References"
+msgstr "References"
+
+msgid "UID"
+msgstr "UID"
+
+msgid "from (name)"
+msgstr "de (nombre)"
+
+msgid "cc"
+msgstr "cc"
+
+msgid "reply to"
+msgstr "responder a"
+
+msgid "quoted text"
+msgstr "texto citado"
+
+msgid "formatted text"
+msgstr "texto con formato"
+
+msgid "headers"
+msgstr "cabeceras"
+
+msgid "read in part"
+msgstr "leído en parte"
+
+msgid "sent by (name)"
+msgstr "enviado por (nombre)"
+
+msgid "attempts"
+msgstr "intentos"
+
+msgid "next attempt"
+msgstr "próximo intento"
+
+msgid "delivery until"
+msgstr "entrega hasta"
+
+msgid "in the sent folder"
+msgstr "en la carpeta de enviados"
+
+msgid "file to send"
+msgstr "archivo para enviar"
+
+msgid "files to send"
+msgstr "archivos para enviar"
+
+msgid "attached by"
+msgstr "adjuntado por"
