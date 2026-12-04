@@ -1,8 +1,5 @@
 """Reading Redsys's notice with ``python-redsys``: its signature with the business's key first, then whether it speaks
-of the payment it names, and when Redsys says it answered. No database: what it reads is the form and the payment."""
-
-import datetime as dt
-from zoneinfo import ZoneInfo
+of the payment it names. No database: what it reads is the form and the payment."""
 
 import pytest
 from pydantic import SecretStr
@@ -41,13 +38,3 @@ def test_it_is_the_payment_s_with_its_amount_in_euros_its_merchant_and_its_termi
     notice = signed_notice.read(notice_of(payment(), **changed), KEY)
     assert signed_notice.is_of(notice, payment()) is its
 
-
-@pytest.mark.parametrize(
-    ("date", "hour", "said"),
-    [("04%2F12%2F2026", "13%3A05", dt.datetime(2026, 12, 4, 13, 5)), ("04/07/2026", "09:30", dt.datetime(2026, 7, 4, 9, 30)),
-     ("", "", None), ("2026-12-04", "13:05", None)],
-)  # fmt: skip
-def test_when_redsys_says_it_answered_on_its_clock(date, hour, said):
-    notice = signed_notice.read(notice_of(payment(), Ds_Date=date, Ds_Hour=hour), KEY)
-    expected = said.replace(tzinfo=ZoneInfo("Europe/Madrid")) if said else None
-    assert signed_notice.answered_at(notice) == expected

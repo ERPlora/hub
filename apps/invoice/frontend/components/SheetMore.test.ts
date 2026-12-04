@@ -8,7 +8,7 @@ import type { SheetTemplates } from '../composables/useSheetTemplates';
 import type { TemplateMenu } from '../composables/useTemplateMenu';
 import SheetMore from './SheetMore.vue';
 
-vi.mock('../../../../base/frontend/lib/phone', () => import('../__tests__/screen'));
+vi.mock('@erplora/ui/shell', (actual) => import('../../../../base/frontend/__tests__/narrow-page').then((m) => m.shellWithNarrowPage(actual)));
 
 async function setup(options: { phone?: boolean; keep?: boolean; more?: boolean } = {}) {
   screen.phone = options.phone ?? false;

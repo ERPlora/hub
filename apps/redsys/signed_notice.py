@@ -1,10 +1,7 @@
 """Redsys's notice of how a payment went, read by ``python-redsys``: its signature with the business's key, which
 authenticates it, and then whether it speaks of the payment it names. Nothing here reads the database."""
 
-import datetime as dt
 from decimal import Decimal
-from urllib.parse import unquote
-from zoneinfo import ZoneInfo
 
 from pydantic import SecretStr
 from redsys.clients import RedirectClient
@@ -15,8 +12,6 @@ from apps.redsys.models import Payment
 
 #: The euro, by the number Redsys gives currencies (ISO 4217).
 EURO = 978
-#: The clock of the date and the hour Redsys writes.
-REDSYS_CLOCK = ZoneInfo("Europe/Madrid")
 
 
 class Unsigned(Exception):
@@ -45,11 +40,3 @@ def is_of(notice: Response, payment: Payment) -> bool:
         and int(terminal) == int(payment.terminal)
     )
 
-
-def answered_at(notice: Response) -> dt.datetime | None:
-    """When Redsys says it answered, on its clock; none when it does not say it as Redsys writes it."""
-    said = f"{unquote(notice.date or '')} {unquote(notice.hour or '')}"
-    try:
-        return dt.datetime.strptime(said, "%d/%m/%Y %H:%M").replace(tzinfo=REDSYS_CLOCK)
-    except ValueError:
-        return None

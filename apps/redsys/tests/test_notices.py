@@ -4,12 +4,10 @@ must be the payment's. An authorised payment charges in Sales the lines the cust
 payment»; whatever Sales refuses leaves the money to give back. The same notice again changes nothing. The notices are
 signed with the key Redsys publishes for its test merchant, as Redsys signs them."""
 
-import datetime as dt
-from zoneinfo import ZoneInfo
-
 import pytest
 from django.db import connections
 from django.test.utils import CaptureQueriesContext
+from django.utils import timezone
 from live.errors import PermissionDenied
 from live.models import OutboxEvent
 from redsys.crypto import HMAC_SHA256_V1
@@ -64,6 +62,7 @@ def unchanged(payment: Payment) -> bool:
 
 
 def test_an_authorised_notice_charges_the_lines_paid_as_a_ticket_with_online_payment(payment):
+    before = timezone.now()
     answer = notify(notice_of(payment))
     payment.refresh_from_db()
     sale = Sale.objects.get()
@@ -71,7 +70,8 @@ def test_an_authorised_notice_charges_the_lines_paid_as_a_ticket_with_online_pay
     assert (payment.status, payment.sale_id, payment.response_code, payment.authorization_code) == (
         "paid", sale.id, "0000", "283912",
     )  # fmt: skip
-    assert payment.answered_at == dt.datetime(2026, 12, 4, 13, 5, tzinfo=ZoneInfo("Europe/Madrid"))
+    # When the notice came in: the date and the hour Redsys writes in it name no time zone.
+    assert before <= payment.answered_at <= timezone.now()
     assert (sale.order_id, sale.document_type, sale.total, sale.idempotency_key) == (
         payment.order_id, "ticket", 2550, str(payment.id),
     )  # fmt: skip
@@ -321,6 +321,17 @@ def test_a_signed_notice_of_another_payment_is_refused(payment, other):
 @pytest.mark.parametrize("missing", ["Ds_Amount", "Ds_Currency", "Ds_MerchantCode", "Ds_Terminal"])
 def test_a_signed_notice_missing_what_identifies_the_payment_is_refused(payment, missing):
     refused(notice_of(payment, **{missing: ""}))
+    assert unchanged(payment)
+
+
+def test_the_public_test_key_never_decides_a_payment_started_live(on_production):
+    """A business that goes back to the test environment keeps its live payments undecided: anybody signs with the key
+    Redsys publishes for its test merchant."""
+    settings_saved(table_payments=True, environment="live")
+    payment, _order = started(1050)
+    assert payment.environment == "live"
+    run("redsys.settings.update", {"environment": "test"})
+    refused(notice_of(payment))
     assert unchanged(payment)
 
 
