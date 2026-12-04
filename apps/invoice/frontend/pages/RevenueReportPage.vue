@@ -13,7 +13,7 @@ import { computed, shallowRef } from 'vue';
 
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { usePdfDownload } from '../composables/usePdfDownload';
-import { useRevenue } from '../composables/useRevenue';
+import { useRevenue, useRevenueBreakdown } from '../composables/useRevenue';
 import { useLocale, useT } from '../composables/useT';
 import { formatMoney, formatPercent, useBusinessMoney } from '../lib/format';
 import { monthsChart, PERIODS, rangeText, taxName, trendOf } from '../lib/revenue';
@@ -28,8 +28,8 @@ const client = useLiveClient();
 const excel = usePdfDownload('invoice.revenue.report.exportFailed');
 
 const period = shallowRef<RevenuePeriod>('this_month');
-const summary = useRevenue('invoice.invoice.revenue', () => period.value);
-const breakdown = useRevenue('invoice.invoice.revenue_breakdown', () => period.value);
+const summary = useRevenue(() => period.value);
+const breakdown = useRevenueBreakdown(() => period.value);
 
 const amount = (cents: number) => formatMoney(cents, locale.value, money.value);
 const tax = computed(() => (summary.data.value ? taxName(summary.data.value, t) : ''));

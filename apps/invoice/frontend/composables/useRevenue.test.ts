@@ -4,14 +4,15 @@ import { describe, expect, it } from 'vitest';
 
 import { errorFrame, flush, mountComposable } from '../__tests__/mount-invoice';
 import { revenueOf } from '../__tests__/revenue';
-import { useRevenue } from './useRevenue';
+import { useRevenue, useRevenueBreakdown } from './useRevenue';
 
 const OP = 'invoice.invoice.revenue';
 
 async function setup(period = 'this_month' as const) {
   let read!: ReturnType<typeof useRevenue>;
   const m = await mountComposable(() => {
-    read = useRevenue(OP, () => period);
+    read = useRevenue(() => period);
+    useRevenueBreakdown(() => period);
   });
   const call = await m.live();
   return { ...m, call, read: () => read };
@@ -21,6 +22,7 @@ describe('useRevenue', () => {
   it('follows the period asked and is loading until it answers', async () => {
     const s = await setup('this_month');
     expect(s.params(OP)).toEqual([{ period: 'this_month' }]);
+    expect(s.params('invoice.invoice.revenue_breakdown')).toEqual([{ period: 'this_month' }]);
     expect([s.read().loading.value, s.read().failed.value, s.read().data.value]).toEqual([true, false, undefined]);
     await s.result(OP, revenueOf());
     expect([s.read().loading.value, s.read().data.value?.base]).toEqual([false, 288590]);

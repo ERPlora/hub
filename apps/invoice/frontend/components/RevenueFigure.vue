@@ -13,7 +13,7 @@ import { isEmpty, panelTitle, taxName, trendOf } from '../lib/revenue';
 const t = useT();
 const locale = useLocale();
 const money = useBusinessMoney();
-const { data, loading, failed, retry } = useRevenue('invoice.invoice.revenue', () => 'this_month');
+const { data, loading, failed, retry } = useRevenue(() => 'this_month');
 
 const shown = computed(() => (data.value && !isEmpty(data.value) ? data.value : undefined));
 </script>

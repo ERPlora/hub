@@ -49,7 +49,7 @@ describe('RevenuePanel', () => {
     const s = await setup();
     await s.result(OP, revenueOf());
     const chart = s.wrapper.getComponent(LineChart);
-    expect(chart.props('series').map((item: { label: string; tone: number }) => [item.label, item.tone])).toEqual([
+    expect(chart.props('series').map((item) => [item.label, item.tone])).toEqual([
       ['diciembre', 1],
       ['noviembre', 6],
     ]);

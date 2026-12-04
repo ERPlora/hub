@@ -26,7 +26,7 @@ const locale = useLocale();
 const money = useBusinessMoney();
 const session = useSession();
 const router = useRouter();
-const { data, loading, failed, retry } = useRevenue('invoice.invoice.revenue', () => 'this_month');
+const { data, loading, failed, retry } = useRevenue(() => 'this_month');
 
 const amount = (cents: number) => formatMoney(cents, locale.value, money.value);
 const linked = computed(() => Boolean(data.value && !isEmpty(data.value)));
