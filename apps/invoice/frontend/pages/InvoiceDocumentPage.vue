@@ -79,7 +79,7 @@ const readyKey = shallowRef<string | null>(null);
 const paper = useTemplateRef<InstanceType<typeof DocumentFrame>>('paper');
 
 const facts = computed(() => (invoice.value ? linkedFacts(invoice.value, t, locale.value) : []));
-const { proposed, fact: emailed, unsent } = useDocumentEmails('invoice', () => props.id);
+const { proposed, senders, fact: emailed, unsent } = useDocumentEmails('invoice', () => props.id);
 
 // ── Actions ──────────────────────────────────────────────────────────────────────────────────────
 const paid = useMarkPaid();
@@ -245,6 +245,7 @@ function onSubstituted(full: InvoiceOut): void {
       v-model:open="emailOpen"
       :document="invoice ?? null"
       :proposed="proposed"
+      :senders="senders"
     />
     <SubstituteModal
       v-if="canAdd"

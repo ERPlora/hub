@@ -1,5 +1,6 @@
 // The Fernet keys an e2e stack's runserver seals with (config/settings/businesses.py): `FISCAL_CERTIFICATE_KEY`, a business's own
-// VeriFactu certificate, and `FLOW_SECRETS_KEY`, the secrets of the automations. Without the first the Hub refuses
+// VeriFactu certificate, and `FLOW_SECRETS_KEY`, the secrets of the automations and the passwords of the email inbox's
+// mailboxes. Without the first the Hub refuses
 // every upload (409 verifactu.certificate_storage_unavailable), and «Mi certificado» of verifactu-config.spec.ts failed
 // on every stack whose .env lacked it; without the second the «Secrets» box of «Call another system» says
 // the server cannot keep secrets instead of showing its fields, and FLOW-F26 of flow-steps.spec.ts timed out on every

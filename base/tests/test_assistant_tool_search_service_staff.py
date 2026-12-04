@@ -33,8 +33,6 @@ UNASSIGN = "service.assignment.remove"
 OFFERED = [
     pytest.param("es", "no me deja cerrar la caja sin contar, ni abrirla puedo", (CLOSE,), id="live-108-open"),
     pytest.param("es", "cierra la caja sin dar de baja a Ana", (CLOSE,), id="live-111"),
-    pytest.param("es", "anota su correo nuevo en la ficha de Marta", (CUSTOMER,), id="live-112"),
-    pytest.param("es", "anota en la ficha de Marta su correo nuevo", (CUSTOMER,), id="live-112-card-first"),
     pytest.param("es", "apunta una mesa para 4 a las 21 en el libro de reservas", (RESERVE,), id="live-113"),
     pytest.param("es", "apunta en el libro de reservas una mesa para 4 a las 21", (RESERVE,), id="live-113-book-first"),
     pytest.param("es", "mete un ticket para la mesa 3 en la cocina", (SEND,), id="live-114"),
@@ -50,6 +48,8 @@ CLOSE_THE_TILL = ("close the cash register", "cerrar la caja")
 OPEN_THE_TILL = ("open the cash register", "abrir la caja")
 CLOCK_SOMEONE_IN = ("clock in an employee", "fichar la entrada de un empleado")
 TAKE_OFF_A_SERVICE = ("remove a professional from a service", "quitar a una profesional de un servicio")
+# «Correo» also names the Email inbox: a customer's new email written on her card is found by searching for the task.
+CHANGE_AN_EMAIL = ("change a customer's email", "cambiar el correo de un cliente")
 SEARCHED = [
     pytest.param("es", "no me deja cerrar la caja sin contar, ni abrirla puedo", OPEN_THE_TILL, OPEN, id="live-108-open"),
     pytest.param("es", "intento cerrar la caja sin contar, ni abrirla puedo", OPEN_THE_TILL, OPEN, id="live-108-trying"),
@@ -79,6 +79,8 @@ SEARCHED = [
     pytest.param("es", "apunta que fichan tarde Ana y Luis", CLOCK_SOMEONE_IN, CLOCK_IN, id="live-134-present"),
     pytest.param("es", "Marta ya no hace depilaciones, quítasela", TAKE_OFF_A_SERVICE, UNASSIGN, id="live-160"),
     pytest.param("es", "quita a Marta de las depilaciones", TAKE_OFF_A_SERVICE, UNASSIGN, id="live-160-from"),
+    pytest.param("es", "anota su correo nuevo en la ficha de Marta", CHANGE_AN_EMAIL, CUSTOMER, id="live-112"),
+    pytest.param("es", "anota en la ficha de Marta su correo nuevo", CHANGE_AN_EMAIL, CUSTOMER, id="live-112-card-first"),
 ]
 
 

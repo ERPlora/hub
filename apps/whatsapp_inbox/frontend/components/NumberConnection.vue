@@ -11,7 +11,7 @@ import { IonButton, IonSpinner } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
 import { useMetaSignup } from '../composables/useMetaSignup';
-import { useT } from '../composables/useT';
+import { useT } from '../../../../base/frontend/lib/translate';
 import type { ChannelConnectOut, ChannelOut, ChannelPrepareOut } from '../operations/channel';
 
 const props = defineProps<{ channel: ChannelOut }>();

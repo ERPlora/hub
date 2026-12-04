@@ -17,9 +17,10 @@ SHOW_UNLISTED_MODULES = config("SHOW_UNLISTED_MODULES", default=DEBUG, cast=bool
 # certificate in its hub database (apps/verifactu/certificates.py). Empty: the Hub starts, and uploading a
 # certificate is refused visibly (verifactu.certificate_storage_unavailable).
 FISCAL_CERTIFICATE_KEY = config("FISCAL_CERTIFICATE_KEY", default="")
-# The Fernet key (32 bytes, URL-safe base64; Secrets Manager in AWS) that seals the secrets the automations
-# use to call other systems (apps/flow/vault.py, FLOW-F26). Empty: the Hub starts, and saving or using a secret
-# is refused visibly (flow.secrets_key_missing).
+# The Fernet key (32 bytes, URL-safe base64; Secrets Manager in AWS) that seals what the Hub keeps of other systems in
+# a business's database: the secrets the automations use to call them (apps/flow/vault.py, FLOW-F26) and the passwords
+# of the mailboxes of the email inbox (apps/email_inbox/credentials.py). Empty: the Hub starts, and keeping or using
+# one is refused visibly (flow.secrets_key_missing, email_inbox.credentials_unavailable).
 FLOW_SECRETS_KEY = config("FLOW_SECRETS_KEY", default="")
 # The platform's key of Google's Places API (New), with which the Hub reads the rating and reviews of a business's
 # place for its website (apps/website/reviews.py; Place Details and Text Search, from the server only). Secrets Manager

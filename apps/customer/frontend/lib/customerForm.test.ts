@@ -66,7 +66,7 @@ describe('the fields of the form', () => {
   });
 
   it('offers the sources a person picks; «Import» is the import\'s own', () => {
-    expect(PICKABLE_SOURCES).toEqual(['walk_in', 'phone', 'whatsapp', 'website', 'social', 'referral', 'other']);
+    expect(PICKABLE_SOURCES).toEqual(['walk_in', 'phone', 'whatsapp', 'email', 'website', 'social', 'referral', 'other']);
   });
 });
 
