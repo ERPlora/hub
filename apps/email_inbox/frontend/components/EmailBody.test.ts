@@ -1,15 +1,27 @@
 // The body of an email in the thread (EMAIL_INBOX-F09): a formatted email with its formatting, drawn element by element
 // (never HTML painted) and without images from outside; a plain one as its text, line by line; what it quotes of the
 // earlier emails folded under «View quoted text»; a link opens apart from the Hub.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-import { flush, mountInbox } from '../__tests__/mount-inbox';
+import { mountInbox } from '../__tests__/mount-inbox';
 import EmailBody from './EmailBody.vue';
+
+// Reading a formatted email loads its parser first, which takes as long as the machine needs: here it is always slow,
+// so a test that waits a fixed number of turns instead of for what the body draws fails every time, not once in a while.
+vi.mock('../lib/mailHtml', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../lib/mailHtml')>();
+  return {
+    ...real,
+    mailNodes: async (html: string) => {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      return real.mailNodes(html);
+    },
+  };
+});
 
 async function mountBody(props: Record<string, unknown>) {
   const m = await mountInbox(EmailBody, { props: { html: '', text: '', quoted: '', ...props } });
-  await flush();
-  await flush();
+  await vi.waitFor(() => expect(m.find('email-inbox-body').text()).not.toBe(''));
   return m;
 }
 

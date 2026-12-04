@@ -48,6 +48,7 @@ from base.throttle import RateLimited, allow, client_key
 
 from . import delivery_zones as delivery_zones
 from . import reactions as reactions
+from . import table_payment as table_payment
 
 #: Bytes of randomness in a table's code: 128 bits, 22 characters in the URL.
 CODE_BYTES = 16
