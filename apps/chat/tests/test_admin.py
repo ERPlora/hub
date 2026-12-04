@@ -13,13 +13,10 @@ from .conftest import HUB_DB
 
 
 @pytest.fixture
-def superuser(db):
-    return get_user_model().objects.create_superuser(username="root", password="pw", email="root@example.com")
-
-
-def request_by(user):
+def staff_request(db):
+    """A request of the platform's staff to the admin, which may see everything."""
     request = RequestFactory().get("/admin/")
-    request.user = user
+    request.user = get_user_model().objects.create_superuser(username="root", password="pw", email="root@example.com")
     return request
 
 
@@ -30,8 +27,8 @@ def test_both_models_are_registered_read_only(model, model_admin):
 
 @HUB_DB
 @pytest.mark.parametrize("model", [Settings, Conversation])
-def test_nobody_adds_changes_or_deletes_from_the_admin(superuser, model):
-    request = request_by(superuser)
+def test_nobody_adds_changes_or_deletes_from_the_admin(staff_request, model):
+    request = staff_request
     model_admin = admin.site._registry[model]
     assert model_admin.has_view_permission(request) is True
     assert model_admin.has_add_permission(request) is False
