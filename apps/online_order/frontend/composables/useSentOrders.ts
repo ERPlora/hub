@@ -1,7 +1,7 @@
 // The orders a customer's phone sent from its table's page (ONLINE_ORDER-F06), read through base's public door. The
 // page has no session to open a live stream with, so it reads them again every few seconds while one is pending and
 // when the tab comes back. Their ids live in the tab's session storage by the table's code (without one, those ordered
-// ahead for pickup): reloading keeps them.
+// ahead): reloading keeps them.
 import { type ApiClient, ApiError } from '@erplora/ui/sdk';
 import { computed, onScopeDispose, type Ref, ref, watch } from 'vue';
 

@@ -90,8 +90,8 @@ class OnlineOrderConfig(LiveAppConfig):
             severity="warning",
             title=ngettext_lazy("%(count)d order to accept", "%(count)d orders to accept", "count"),
             body=ngettext_lazy(
-                "An order from a table without an open check, or for pickup, is waiting: accept it or reject it.",
-                "Orders from tables without an open check, or for pickup, are waiting: accept them or reject them.",
+                "An order from a table without an open check, or ordered ahead, is waiting: accept it or reject it.",
+                "Orders from tables without an open check, or ordered ahead, are waiting: accept them or reject them.",
                 "count",
             ),
             action_label=_("See the orders"),

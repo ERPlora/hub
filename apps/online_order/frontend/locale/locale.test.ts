@@ -31,7 +31,7 @@ describe('online_order catalogues (en source + es)', () => {
     expect(ES.get('online_order.orders.reject.title')).toBe('¿Rechazar el pedido de la mesa {number}?');
     expect(ES.get('online_order.orders.deletedTable')).toBe('Mesa borrada');
     expect(ES.get('online_order.orders.empty')).toBe('No hay pedidos por aceptar');
-    expect(ES.get('online_order.orders.emptyMessage')).toBe('Los pedidos de las mesas sin cuenta abierta aparecerán aquí.');
+    expect(ES.get('online_order.orders.emptyMessage')).toBe('Los pedidos de las mesas sin cuenta abierta y los encargos aparecerán aquí.');
     expect(ES.get('online_order.sent.title')).toBe('Tus pedidos');
     expect(ES.get('online_order.sent.pending')).toBe('Pendiente');
     expect(ES.get('online_order.sent.pendingMessage')).toBe('El local lo confirmará enseguida.');
