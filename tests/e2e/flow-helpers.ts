@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { type Browser, type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
 
 import { type CatalogShape, catalogNames, internalCodesIn, internalCodesInValues } from '../../apps/flow/frontend/__tests__/internal-codes';
-import { A, api, type Credentials, HUB_DIR, login, OWNER, psql, saveSessionForTheSweep, shown } from './helpers';
+import { A, api, type Credentials, HUB_DIR, login, OWNER, psql, saveSessionForTheSweep, shown, turnOffTurnedOn, turnOnMissing } from './helpers';
 import { settledCapture } from './screen';
 import { toastSaying } from './toast-helpers';
 import { OUTBOUND_AT_ONCE } from './whatsapp-helpers';
@@ -37,6 +37,45 @@ export async function newAutomationIn(page: Page, language: string): Promise<Loc
   await page.goto(`${A}/flow/automations/new`);
   await expect(page.locator('html')).toHaveAttribute('lang', new RegExp(`^${language}`));
   return shown(page);
+}
+
+/** The owner signed in at `viewport` with the apps of `apps` on, given to `run`; what it turned on is turned off after
+ *  it, whatever happens (the words specs of each app). */
+export async function withAppsOn(
+  stage: { browser: Browser; viewport: { width: number; height: number }; apps: readonly string[] },
+  run: (page: Page, context: BrowserContext) => Promise<void>,
+): Promise<void> {
+  const { context, page } = await signedIn(stage.browser, '/', stage.viewport);
+  const turnedOn: string[] = [];
+  try {
+    await turnOnMissing(context, A, stage.apps, turnedOn);
+    await run(page, context);
+  } finally {
+    await turnOffTurnedOn(context, A, turnedOn);
+    await context.close();
+  }
+}
+
+/** The editor of a new automation in `language`, with the list of what starts it when something happens (`happens`:
+ *  those words in `language`) open. */
+export async function eventsOpenIn(page: Page, language: string, happens: string): Promise<Locator> {
+  const editor = await newAutomationIn(page, language);
+  await editor.locator('[data-testid=flow-trigger-open]').click();
+  await choose(page, 'flow-trigger-kind', happens);
+  await editor.locator('[data-testid=flow-trigger-event] input').click();
+  return editor;
+}
+
+/** The option `id` of the list `list` open on the page. */
+export const option = (page: Page, list: string, id: string): Locator => page.locator(`[data-testid="${list}-option-${id}"]`);
+
+/** Step `step` of `editor`, a look-up of `operation`, which the list of reads offers as `said`. */
+export async function lookUp(editor: Locator, step: string, read: { operation: string; said: string }): Promise<void> {
+  const page = editor.page();
+  await editor.locator('[data-testid=flow-editor-add-query]').click();
+  await editor.locator(`[data-testid=flow-step-action-${step}] input`).click();
+  await expect(option(page, `flow-step-action-${step}`, read.operation)).toHaveText(read.said);
+  await option(page, `flow-step-action-${step}`, read.operation).click();
 }
 
 /** «Which data?» of the title of a task the automation creates when `event` happens (`happens`: the words of its kind
