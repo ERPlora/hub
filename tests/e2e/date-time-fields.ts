@@ -41,11 +41,11 @@ export function dayAsShown(day: string, locale = 'en-US'): string {
   return new Intl.DateTimeFormat(locale, options).format(Date.parse(`${day}T00:00:00Z`));
 }
 
-/** `time` (`HH:MM`, 24 hours) as a TimeField shows it to the specs' owner, in American English («9:30 AM»): the
- *  short time a list writes too. */
-export function timeAsShown(time: string): string {
+/** `time` (`HH:MM`, 24 hours) as a TimeField shows it, to the specs' owner in American English («9:30 AM»; «9:30» in
+ *  Spanish): the short time a list writes too. */
+export function timeAsShown(time: string, locale = 'en-US'): string {
   const options = { timeStyle: 'short', timeZone: 'UTC' } as const;
-  return new Intl.DateTimeFormat('en-US', options).format(Date.parse(`1970-01-01T${time}:00Z`));
+  return new Intl.DateTimeFormat(locale, options).format(Date.parse(`1970-01-01T${time}:00Z`));
 }
 
 /** What the open `picker` does not show: the days of its month, its wheels and its buttons that are out of the screen, or
@@ -119,7 +119,8 @@ export async function pickTime(page: Page, field: Locator, time: string): Promis
   await spin(picker, 'Select an hour', halves ? String(hours % 12 || 12) : String(hours).padStart(2, '0'));
   await spin(picker, 'Select a minute', String(minutes).padStart(2, '0'));
   await confirm(picker);
-  await expect(field.locator('input')).toHaveValue(halves ? timeAsShown(time) : time);
+  const locale = halves ? 'en-US' : ((await page.locator('html').getAttribute('lang')) ?? 'en-US');
+  await expect(field.locator('input')).toHaveValue(timeAsShown(time, locale));
 }
 
 /** Empties the DateField or TimeField `field` (one that is not required) with its picker's Clear. */
