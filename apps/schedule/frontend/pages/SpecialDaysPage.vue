@@ -25,8 +25,10 @@ const tabs = useAppTabs('schedule');
 </template>
 
 <style scoped>
+/* An automatic column would grow to the widest its lists can be, past a narrow page. */
 .schedule-special-days {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
 }
 </style>
