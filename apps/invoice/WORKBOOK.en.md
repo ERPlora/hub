@@ -1705,7 +1705,7 @@ If it fails: if it does not know which row or which block it is, it asks before 
 Involved: INVOICE-F40, INVOICE-F41
 
 ### INVOICE-F44 See the month's revenue on the Home
-<!-- from WORKBOOK.md sha256:48022e3a6d90 -->
+<!-- from WORKBOOK.md sha256:2e461cc5b4ec -->
 Status: not done — Invoicing puts no panel on the Home (hub#3121)
 Actor: owner, administrator, manager, accountancy firm
 Screen: Home
@@ -1724,12 +1724,12 @@ Steps:
 In: the same documents the revenue report counts; today, in the business's time zone.
 Out: nothing saved.
 If it fails: a month with nothing invoiced says €0.00, which is a real zero. A figure that cannot be read says "Could not
-load" with "Retry", never the figure from before. Whoever does not see everyone's invoices (an employee) does not have
-these panels.
-Involved: BASE-F06, BASE-F07, BASE-F08, INVOICE-F45
+load" with "Retry", never the figure from before. Whoever does not see everyone's invoices and the business totals (an
+employee) does not have these panels.
+Involved: BASE-F06, BASE-F07, BASE-F08, BASE-F119, INVOICE-F45
 
 ### INVOICE-F45 See the revenue report
-<!-- from WORKBOOK.md sha256:ee8dbf44c4d9 -->
+<!-- from WORKBOOK.md sha256:18da0bdd71de -->
 Status: not done — there is no revenue screen (hub#3121)
 Actor: owner, administrator, manager, accountancy firm
 Screen: Revenue
@@ -1756,11 +1756,12 @@ Out: nothing saved; the Excel is not kept in the Hub.
 If it fails: a period with nothing invoiced says €0.00 in its figures and "There are no documents in this period" in the
 lists; with nothing in the previous stretch, there is no comparison. If it cannot be read: "The revenue report could not
 be loaded" with "Retry". A charged sale that could not be invoiced counts when its document is issued, on the day it is
-issued. An employee does not have the screen, and the API answers that they have no permission.
-Involved: INVOICE-F24, INVOICE-F44, INVOICE-F46
+issued. Whoever does not see everyone's invoices and the business totals (an employee) does not have the screen, and the
+API answers that they have no permission.
+Involved: INVOICE-F24, INVOICE-F44, INVOICE-F46, BASE-F119
 
 ### INVOICE-F46 Ask the assistant how much the business has invoiced
-<!-- from WORKBOOK.md sha256:acd686d8d2db -->
+<!-- from WORKBOOK.md sha256:c69ef4bca308 -->
 Status: not done — the assistant cannot read the revenue of a period (hub#3121)
 Actor: owner, administrator, manager, accountancy firm, assistant
 Screen: assistant
@@ -1774,9 +1775,9 @@ Steps:
    stretch of the same length.
 In: what the person asks; the same documents the revenue report counts.
 Out: the answer; nothing saved.
-If it fails: if it does not understand the period, it asks which one. To whoever does not see everyone's invoices (an
-employee) it says they have no permission to see the business's revenue.
-Involved: INVOICE-F44, INVOICE-F45
+If it fails: if it does not understand the period, it asks which one. To whoever does not see everyone's invoices and the
+business totals (an employee) it says they have no permission to see the business's revenue.
+Involved: INVOICE-F44, INVOICE-F45, BASE-F119
 
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:8fb8b9e9c251 -->

@@ -1657,8 +1657,9 @@ Pasos:
 Entra: los mismos documentos que cuenta el informe de ingresos; el día de hoy, en la zona horaria del negocio.
 Sale: nada guardado.
 Si falla: un mes sin nada facturado dice 0,00 €, que es un cero de verdad. Una cifra que no se puede leer dice «No se pudo
-cargar» con «Reintentar», nunca la cifra de antes. Quien no ve las facturas de todos (un empleado) no tiene estos paneles.
-Implicados: BASE-F06, BASE-F07, BASE-F08, INVOICE-F45
+cargar» con «Reintentar», nunca la cifra de antes. Quien no ve las facturas de todos y los totales del negocio (un
+empleado) no tiene estos paneles.
+Implicados: BASE-F06, BASE-F07, BASE-F08, BASE-F119, INVOICE-F45
 
 ### INVOICE-F45 Ver el informe de ingresos
 Estado: no hecho — no hay pantalla de ingresos (hub#3121)
@@ -1687,8 +1688,9 @@ Sale: nada guardado; el Excel no se guarda en el Hub.
 Si falla: un periodo sin nada facturado dice 0,00 € en sus cifras y «No hay documentos en este periodo» en las listas; sin
 nada en el tramo anterior, no hay comparación. Si no se puede leer: «No se ha podido cargar el informe de ingresos» con
 «Reintentar». Una venta cobrada que no se ha podido facturar cuenta cuando se emite su documento, en el día en que se
-emite. Un empleado no tiene la pantalla, y la API le responde que no tiene permiso.
-Implicados: INVOICE-F24, INVOICE-F44, INVOICE-F46
+emite. Quien no ve las facturas de todos y los totales del negocio (un empleado) no tiene la pantalla, y la API le
+responde que no tiene permiso.
+Implicados: INVOICE-F24, INVOICE-F44, INVOICE-F46, BASE-F119
 
 ### INVOICE-F46 Preguntar al asistente cuánto ha facturado el negocio
 Estado: no hecho — el asistente no puede leer los ingresos de un periodo (hub#3121)
@@ -1704,9 +1706,9 @@ Pasos:
    misma duración.
 Entra: lo que pregunta la persona; los mismos documentos que cuenta el informe de ingresos.
 Sale: la respuesta; nada guardado.
-Si falla: si no entiende el periodo, pregunta cuál. A quien no ve las facturas de todos (un empleado) le dice que no
-tiene permiso para ver los ingresos del negocio.
-Implicados: INVOICE-F44, INVOICE-F45
+Si falla: si no entiende el periodo, pregunta cuál. A quien no ve las facturas de todos y los totales del negocio (un
+empleado) le dice que no tiene permiso para ver los ingresos del negocio.
+Implicados: INVOICE-F44, INVOICE-F45, BASE-F119
 
 ## Servicios: lo que entra y lo que sale
 
