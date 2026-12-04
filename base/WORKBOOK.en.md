@@ -2370,7 +2370,7 @@ If it fails: "Could not remove the unused devices. Check the connection and try 
 Involved: BASE-F70, BASE-F98
 
 ### BASE-F72 See the business's files
-<!-- from WORKBOOK.md sha256:a490fba06472 -->
+<!-- from WORKBOOK.md sha256:1cc17e3e7bb0 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Files
@@ -2378,7 +2378,8 @@ Steps:
   1. Tap "Files" in the side menu. While it loads: "Loading files…".
   2. See the tree of folders on the left (on a narrow screen, the "Folders" selector), the open folder's path, what
      it holds in "Grid" (what shows first) or in "List", and "Space": what the business's files and its apps' take,
-     against the plan's limit ("1.2 GB of 5 GB") or, if it has none, "1.2 GB used · No limit".
+     against the plan's limit ("1.2 GB of 5 GB") or, if it has none, "1.2 GB used · No limit". The copies the apps
+     keep of what they send (the PDF of each email of an invoice or a quote) do not count.
   3. Go into a folder by tapping it in the tree, in the grid or in the selector, and come back through the path. The
      open folder stays in the address, so it can be shared with the team.
   4. Search by name in "Search files…", only inside the open folder; with no results, "No file in this folder
