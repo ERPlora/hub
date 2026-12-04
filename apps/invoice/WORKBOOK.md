@@ -1538,7 +1538,7 @@ Pasos:
    tiene ninguno, el de los documentos nuevos, siempre con los textos del presupuesto.
 9. El A4 de un presupuesto o de una factura lleva arriba, sobre el nombre del negocio, el logo de su modelo (a color, como
    mucho de 60 × 22 mm, entero y sin deformar) y, en su color, el título y el total: en su ficha, en el PDF, en el correo,
-   en la impresora del sistema y en la página donde el cliente pide la factura de su tique (INVOICE-F04). Sin logo propio,
+   en la impresora del sistema y en la página donde el cliente pide la factura de su tique. Sin logo propio,
    el modelo enseña el del negocio. Un documento sin modelo (la factura de una venta, la rectificativa, la que sustituye a
    un tique, los de antes de tener modelos) sale con el aspecto del modelo de los documentos nuevos y, si no hay ninguno,
    con el logo del negocio y el color de siempre.

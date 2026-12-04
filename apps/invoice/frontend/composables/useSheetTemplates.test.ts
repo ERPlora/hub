@@ -103,6 +103,8 @@ describe('useSheetTemplates: a new document', () => {
   it('with nothing written, choosing another brings its texts', async () => {
     const s = await setup();
     await s.list();
+    await s.templates().choose('t1');
+    expect(s.sent()).toHaveLength(1);
     s.answerBy({ [TEMPLATE_READ]: [200, WEDDINGS] });
     await s.templates().choose('t2');
     expect(s.said()).toEqual(['lines', 'Deposit']);

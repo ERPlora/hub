@@ -1566,7 +1566,7 @@ Nothing is issued, no number is spent and what was written stays on the sheet.
 Involved: INVOICE-F03, INVOICE-F08, INVOICE-F17, INVOICE-F18, INVOICE-F25, INVOICE-F26, INVOICE-F35, INVOICE-F36, INVOICE-F39, INVOICE-F40
 
 ### INVOICE-F39 Save and choose the template of quotes and invoices
-<!-- from WORKBOOK.md sha256:96bb64b20592 -->
+<!-- from WORKBOOK.md sha256:4112868c3e71 -->
 Status: done
 Actor: employee, manager, owner, administrator, assistant
 Screen: Quote sheet, Invoice sheet, assistant, API
@@ -1600,7 +1600,7 @@ Steps:
    new documents, always with the quote's texts.
 9. The A4 of a quote or an invoice carries on top, above the business's name, its template's logo (in colour, at most
    60 × 22 mm, whole and in its own shape) and, in its colour, the title and the total: on its detail, in the PDF, in the
-   email, on the system printer and on the page where a customer asks for the invoice of their ticket (INVOICE-F04).
+   email, on the system printer and on the page where a customer asks for the invoice of their ticket.
    Without a logo of its own, the template shows the business's. A document without a template (the invoice of a sale, a
    rectifying invoice, the one that replaces a ticket, the ones from before there were templates) comes out with the look
    of the template for new documents and, if there is none, with the business's logo and the usual colour.
