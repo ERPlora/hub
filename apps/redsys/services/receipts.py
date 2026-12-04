@@ -30,15 +30,15 @@ ON_THIS_DEVICE = {"queued": False, "job_id": None, "printer": None, "waits_for_d
     input=PrintIn,
     output=PaperOut,
     ai=AI(
-        description="Prints the ticket of a card payment a customer made from their table's QR, by its id from "
-        "redsys.payment.list, for when they come for it: the original while it is left to print, a duplicate after. "
-        "When it cannot go to paper (no printer takes it, its fiscal document still pending) it fails and says why: "
-        "nothing was printed. When the answer says no device that prints that printer is on, say it waits in that "
-        "printer's queue, never that it was printed. It creates no sale nor fiscal document.",
+        description="Gives the customer of an online payment from their table's QR, by its id from redsys.payment.list, "
+        "its receipt on the business's receipt device, when they come for it: the original the first time, "
+        "a duplicate after. Without a device for it, or with its fiscal document still pending, it fails and says why: "
+        "nothing was queued. When the answer says no device for it is on, say it waits in its queue, never that it is "
+        "done. It creates no fiscal document.",
         risk="normal",
         asks={
             "en": (
-                "print the ticket of what table 4 paid on the phone",
+                "give me the ticket of what table 4 paid on the phone",
                 "the customer who paid by card from the table wants their ticket",
             ),
             "es": (

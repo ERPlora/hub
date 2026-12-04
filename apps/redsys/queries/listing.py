@@ -58,7 +58,7 @@ def _list_row(payment: Payment) -> dict:
     input=PaymentListIn,
     output=PaymentPage,
     ai=AI(
-        description="Lists the online payments, those customers made or started by card from their table's QR, newest "
+        description="Lists the online payments, those customers made or started from their table's QR, newest "
         "first: when, the check («Mesa 4»), the amount and what was given back, the order number in Redsys's portal, the "
         "status (unconfirmed, paid, not paid, refund pending, refunded, partly refunded or test payment) and whether "
         "its receipt is left to print. Search by check or order number, filter by status; a page at a time.",
