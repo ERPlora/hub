@@ -21,7 +21,11 @@ __all__ = ["in_business_a"]
 pytestmark = HUB_DB
 
 SET_KEY = "redsys.settings.set_key"
-TOOLS = ["redsys.settings.get", "redsys.settings.update"]
+SETTINGS_TOOLS = ["redsys.settings.get", "redsys.settings.update"]
+TOOLS = [
+    "redsys.payment.list", "redsys.payment.mark_not_paid", "redsys.payment.mark_paid", "redsys.payment.print_receipt",
+    *SETTINGS_TOOLS,
+]  # fmt: skip
 
 
 @pytest.fixture
@@ -33,7 +37,7 @@ def call(name: str, arguments: dict) -> dict:
     return {"call_id": "c1", "name": shared.tool_name(name), "arguments": json.dumps(arguments)}
 
 
-def test_the_owners_tools_are_the_settings_and_never_the_key(owner):
+def test_the_owners_tools_are_the_settings_and_the_payments_and_never_the_key(owner):
     tools = assistant.tools.catalog(owner)
     assert sorted(name for name, op in tools.items() if op.app_label == "redsys") == TOOLS
     assert not assistant.tools.is_tool(get(SET_KEY))
@@ -72,7 +76,7 @@ def test_what_the_assistant_reads_never_carries_the_key(owner):
     assert SECRET not in outcome.content and Settings.objects.get().key_token not in outcome.content
 
 
-@pytest.mark.parametrize("name", TOOLS)
+@pytest.mark.parametrize("name", SETTINGS_TOOLS)
 def test_the_model_is_told_not_to_ask_for_the_key_and_where_it_is_typed(name):
     told = shared.description(get(name))
     assert "key" in told and "Settings" in told

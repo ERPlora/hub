@@ -8,7 +8,9 @@ from django.utils import translation
 from apps.redsys import signing_key
 from apps.redsys.models import Environment, OrderCounter, Payment, Refund, Settings
 from apps.redsys.queries.payments import PAYMENT_NOT_FOUND
+from apps.redsys.queries.receipts import NO_SALE
 from apps.redsys.schemas.settings import WRITE_THE_KEY, KeyIn
+from apps.redsys.services.decisions import DECIDED
 from apps.redsys.services.notices import NOT_THIS_BUSINESS
 from apps.redsys.services.payments import CHECK_CHANGED, CHECK_PAID, PAY_WITH_STAFF
 from apps.redsys.services.refund_decisions import ALREADY_SETTLED, REFUND_NOT_FOUND
@@ -29,6 +31,8 @@ REFUSALS = (signing_key.STORAGE_UNAVAILABLE, WRITE_THE_KEY, LIVE_ONLY_ON_PRODUCT
 #: What the table's page tells a customer who cannot pay now, and a payment it asks about that is not there.
 NOT_PAID_NOW = (PAY_WITH_STAFF, CHECK_PAID, CHECK_CHANGED, PAYMENT_NOT_FOUND)
 CHOICES = (Environment, Payment.Status, Refund.Reason, Refund.Status)
+#: What the staff is told when a payment is already decided, or has no receipt to print.
+STAFF_REFUSALS = (DECIDED, NO_SALE)
 
 
 def visible_texts() -> set[str]:
@@ -44,6 +48,7 @@ def visible_texts() -> set[str]:
         *(label for choices in CHOICES for label in choices.labels),
         *REFUSALS,
         *NOT_PAID_NOW,
+        *STAFF_REFUSALS,
         NOT_THIS_BUSINESS,
         ALREADY_SETTLED,
         REFUND_NOT_FOUND,
@@ -111,3 +116,11 @@ def test_what_a_notice_that_is_not_the_business_s_is_answered_in_spanish():
 def test_what_a_person_who_settles_a_refund_settled_meanwhile_or_gone_is_told_in_spanish():
     with translation.override("es"):
         assert [str(ALREADY_SETTLED), str(REFUND_NOT_FOUND)] == ["Esta devolución ya está resuelta.", "Esa devolución no existe."]
+
+
+def test_what_the_staff_is_told_of_a_payment_it_cannot_decide_or_print_in_spanish():
+    with translation.override("es"):
+        assert [str(text) for text in STAFF_REFUSALS] == [
+            "Este pago ya está decidido.",
+            "Este pago no tiene venta, así que no tiene tique.",
+        ]

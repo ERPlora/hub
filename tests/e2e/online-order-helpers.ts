@@ -35,21 +35,30 @@ interface Line {
   quantity: number;
 }
 
-/** What `phone`, on a page of `a` that shows the dish of `line`, sends through the business's public door: the request
- *  «Send order» makes, with the page's CSRF token. */
-async function publicSend(phone: Page, line: Line, body: Record<string, unknown>) {
-  await expect(shown(phone).locator(`[data-testid=oo-menu-dish-${line.product_id}]`)).toBeVisible();
-  const sent = await phone.evaluate(async (body) => {
+/** What `phone`, on a page of `a`, asks the business's public door: the request the page's script makes, with its CSRF
+ *  token. */
+export async function publicCall<T>(phone: Page, operation: string, body: Record<string, unknown>) {
+  const answered = await phone.evaluate(async ({ operation, body }) => {
     const token = document.cookie.split('; ').find((one) => one.startsWith('csrftoken='))?.slice('csrftoken='.length);
-    const answer = await fetch('/p/a/api/online_order.public.send', {
+    const answer = await fetch(`/p/a/api/${operation}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-CSRFToken': token ?? '' },
       body: JSON.stringify(body),
     });
     return { status: answer.status, body: await answer.json() };
-  }, { ...body, lines: [line] });
+  }, { operation, body });
+  return answered as { status: number; body: T };
+}
+
+/** What `phone`, on a page of `a` that shows the dish of `line`, sends through the business's public door: the request
+ *  «Send order» makes. */
+async function publicSend(phone: Page, line: Line, body: Record<string, unknown>) {
+  await expect(shown(phone).locator(`[data-testid=oo-menu-dish-${line.product_id}]`)).toBeVisible();
+  const sent = await publicCall<{ id: string; status: string; total: number }>(
+    phone, 'online_order.public.send', { ...body, lines: [line] },
+  );
   expect(sent.status, JSON.stringify(sent.body)).toBe(200);
-  return sent.body as { id: string; status: string; total: number };
+  return sent.body;
 }
 
 /** What a customer's phone sends from the table's page the QR `code` opens. */

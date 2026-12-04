@@ -3,11 +3,11 @@
 // when the tab comes back. Their ids live in the tab's session storage by the table's code (without one, those ordered
 // ahead): reloading keeps them.
 import { type ApiClient, ApiError } from '@erplora/ui/sdk';
-import { computed, onScopeDispose, type Ref, ref, watch } from 'vue';
+import { computed, ref } from 'vue';
 
 import type { PublicOrderOut, PublicSentOut } from '../operations';
+import { rereadWhile } from './rereadWhile';
 
-export const REREAD_MS = 10_000;
 /** The most ids one read takes (`MAX_SENT` of schemas/): the newest the phone sent. */
 export const MAX_SENT = 50;
 
@@ -18,23 +18,6 @@ function stored(storage: Storage, key: string): string[] {
   } catch {
     return [];
   }
-}
-
-/** Runs `read` every `REREAD_MS`, and when the tab comes back, while `waiting` holds; until its scope ends. */
-function rereadWhile(waiting: Readonly<Ref<boolean>>, read: () => void): void {
-  let timer: ReturnType<typeof setInterval> | undefined;
-  watch(waiting, (on) => {
-    clearInterval(timer);
-    timer = on ? setInterval(read, REREAD_MS) : undefined;
-  });
-  const onVisible = (): void => {
-    if (document.visibilityState === 'visible' && waiting.value) read();
-  };
-  document.addEventListener('visibilitychange', onVisible);
-  onScopeDispose(() => {
-    clearInterval(timer);
-    document.removeEventListener('visibilitychange', onVisible);
-  });
 }
 
 export function useSentOrders(api: ApiClient, code: string | undefined, storage: Storage = globalThis.sessionStorage) {

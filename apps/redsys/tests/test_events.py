@@ -12,6 +12,7 @@ def test_the_events():
         "PAYMENT_STARTED": "redsys.payment.started",
         "PAYMENT_PAID": "redsys.payment.paid",
         "PAYMENT_DECLINED": "redsys.payment.declined",
+        "PAYMENT_RECEIPT_PRINTED": "redsys.payment.receipt_printed",
         "REFUND_REQUESTED": "redsys.refund.requested",
         "REFUND_DONE": "redsys.refund.done",
         "REFUND_FAILED": "redsys.refund.failed",
@@ -20,7 +21,7 @@ def test_the_events():
     }
     assert events.ALL == [
         events.SETTINGS_UPDATED, events.PAYMENT_STARTED, events.PAYMENT_PAID, events.PAYMENT_DECLINED,
-        events.REFUND_REQUESTED, events.REFUND_DONE, events.REFUND_FAILED,
+        events.PAYMENT_RECEIPT_PRINTED, events.REFUND_REQUESTED, events.REFUND_DONE, events.REFUND_FAILED,
     ]  # fmt: skip
 
 

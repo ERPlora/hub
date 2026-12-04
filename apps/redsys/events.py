@@ -12,11 +12,21 @@ SETTINGS_UPDATED = "redsys.settings.updated"
 PAYMENT_STARTED = "redsys.payment.started"
 PAYMENT_PAID = "redsys.payment.paid"
 PAYMENT_DECLINED = "redsys.payment.declined"
+PAYMENT_RECEIPT_PRINTED = "redsys.payment.receipt_printed"
 REFUND_REQUESTED = "redsys.refund.requested"
 REFUND_DONE = "redsys.refund.done"
 REFUND_FAILED = "redsys.refund.failed"
 
-ALL = [SETTINGS_UPDATED, PAYMENT_STARTED, PAYMENT_PAID, PAYMENT_DECLINED, REFUND_REQUESTED, REFUND_DONE, REFUND_FAILED]
+ALL = [
+    SETTINGS_UPDATED,
+    PAYMENT_STARTED,
+    PAYMENT_PAID,
+    PAYMENT_DECLINED,
+    PAYMENT_RECEIPT_PRINTED,
+    REFUND_REQUESTED,
+    REFUND_DONE,
+    REFUND_FAILED,
+]
 
 #: The data of its events that are amounts, in cents of the euro.
 AMOUNTS = frozenset({"amount"})

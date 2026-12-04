@@ -2370,7 +2370,7 @@ If it fails: "Could not remove the unused devices. Check the connection and try 
 Involved: BASE-F70, BASE-F98
 
 ### BASE-F72 See the business's files
-<!-- from WORKBOOK.md sha256:a490fba06472 -->
+<!-- from WORKBOOK.md sha256:1cc17e3e7bb0 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Files
@@ -2378,7 +2378,8 @@ Steps:
   1. Tap "Files" in the side menu. While it loads: "Loading files…".
   2. See the tree of folders on the left (on a narrow screen, the "Folders" selector), the open folder's path, what
      it holds in "Grid" (what shows first) or in "List", and "Space": what the business's files and its apps' take,
-     against the plan's limit ("1.2 GB of 5 GB") or, if it has none, "1.2 GB used · No limit".
+     against the plan's limit ("1.2 GB of 5 GB") or, if it has none, "1.2 GB used · No limit". The copies the apps
+     keep of what they send (the PDF of each email of an invoice or a quote) do not count.
   3. Go into a folder by tapping it in the tree, in the grid or in the selector, and come back through the path. The
      open folder stays in the address, so it can be shared with the team.
   4. Search by name in "Search files…", only inside the open folder; with no results, "No file in this folder
@@ -3361,7 +3362,7 @@ allowed: …". If it can no longer be read after "Run it" is tapped, the receipt
 Involved: BASE-F35, BASE-F37, BASE-F97
 
 ### BASE-F99 Check what the assistant says against what it really did
-<!-- from WORKBOOK.md sha256:1b16923cc98c -->
+<!-- from WORKBOOK.md sha256:1da73e1d8f70 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3372,7 +3373,9 @@ Steps:
      was done (or it was cancelled, failed or was not allowed), "The assistant said it made a change, but no action
      was run. Nothing was changed." shows outside the bubble. Describing how a record is does not show it: "the name,
      which is already registered as…" or "a ticket whose customer has been deleted" speak of the record, not of a
-     change made in the turn.
+     change made in the turn. Nor does telling how it found what it only looked up in the turn ("the customer is
+     already registered", after reading the customers), or telling how something is in an answer that says it changed
+     nothing when no change was tried; what the assistant says it did itself ("I have created…") still shows it.
   3. If it writes an identifier that no lookup of the turn returned and that the person did not write: "This answer
      shows an identifier the assistant did not really read. Do not trust it.". The same with a web address: the
      assistant only gives the ones it looked up in the turn (a web search, an exchange rate or what a tool returned),

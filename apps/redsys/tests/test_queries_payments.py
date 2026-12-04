@@ -119,6 +119,8 @@ def test_the_status_says_how_the_payment_a_phone_started_is_going():
     payment = make_payment()
     said = status(payment.id)
     assert (said.id, said.status, said.amount, said.started_at) == (payment.id, "unconfirmed", 2550, payment.created_at)
+    # The check it pays: Online orders finds by it the table whose page asks.
+    assert said.order_id == payment.order_id
     Payment.objects.filter(pk=payment.pk).update(status=Payment.Status.TEST)
     assert status(payment.id).status == "test"
 

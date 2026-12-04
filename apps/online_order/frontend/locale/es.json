@@ -248,6 +248,29 @@
         "nameMissing": "Escribe el nombre de la zona para continuar.",
         "codesMissing": "Escribe al menos un código postal para continuar."
       }
+    },
+    "check": {
+      "view": "Ver la cuenta · {total}",
+      "title": "Tu cuenta",
+      "pay": "Pagar con tarjeta · {total}",
+      "discount": "Descuento",
+      "loading": "Cargando tu cuenta…",
+      "loadError": "No se ha podido cargar tu cuenta.",
+      "offline": "Sin conexión. Compruébala y vuelve a pagar."
+    },
+    "payment": {
+      "title": "Tu pago",
+      "unconfirmed": "Estamos confirmando tu pago",
+      "late": "Aún no tenemos la confirmación de tu banco. Compruébalo con el personal antes de volver a pagar.",
+      "paid": "Pago confirmado",
+      "paidMessage": "Pasa por caja a recoger tu tique.",
+      "notPaid": "El pago no se ha hecho",
+      "notPaidMessage": "Vuelve a intentarlo o paga con el personal.",
+      "returning": "Vamos a devolverte el pago",
+      "returned": "Te hemos devuelto el pago",
+      "returnedMessage": "La cuenta había cambiado mientras pagabas. Pregunta al personal.",
+      "test": "Pago de prueba",
+      "testMessage": "No se ha cobrado nada y la cuenta sigue abierta. Paga con el personal."
     }
   }
 }

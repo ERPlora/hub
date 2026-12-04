@@ -425,6 +425,10 @@ abrió, con lo del presupuesto y los datos de la ficha del cliente, sale sin pre
 | INVOICE-F40 | Pedir al asistente partidas y bloques para la hoja abierta | hecho |
 | INVOICE-F41 | Pasar a la hoja un presupuesto en PDF, Word o Excel con el asistente | hecho |
 | INVOICE-F42 | Cambiar hablando lo que ya está en la hoja | no hecho — el asistente solo cambia lo que sigue propuesto (hub#3106) |
+| INVOICE-F43 | Descargar el PDF que recibió el cliente en cada envío | no hecho — cada correo que sale guarda ya su PDF, pero aún no se puede descargar (hub#3115) |
+| INVOICE-F44 | Ver en el Inicio los ingresos del mes | no hecho — la Facturación no pone ningún panel en el Inicio (hub#3121) |
+| INVOICE-F45 | Ver el informe de ingresos | no hecho — no hay pantalla de ingresos (hub#3121) |
+| INVOICE-F46 | Preguntar al asistente cuánto ha facturado el negocio | no hecho — el asistente no puede leer los ingresos de un periodo (hub#3121) |
 
 ### INVOICE-F01 El tique (factura simplificada) que nace al cobrar
 Estado: hecho — Ventas lo pide dentro del mismo cobro
@@ -1053,10 +1057,11 @@ Pasos:
 4. La cuenta pregunta después cómo va: «emitida» mientras el registro va a la AEAT, y «aceptada»,
    «aceptada con errores» o «rechazada» cuando contesta (con su código y su mensaje).
 5. El PDF es el mismo A4 de INVOICE-F18 en el idioma del pagador, con el QR de VeriFactu («QR
-   tributario:», «VERI*FACTU») solo cuando la AEAT ya lo aceptó, como en la cuenta antigua. El precio que Stripe
-   escribe dentro del texto de una línea sale como los demás importes del documento («1 × ERPlora Hub - Starter (a
-   29,99 €/mes)» en español), aunque la línea guarda, y su registro de VeriFactu declara, el texto tal como llegó
-   («(a €29.99/mes)»).
+   tributario:», «VERI*FACTU») solo cuando la AEAT ya lo aceptó, como en la cuenta antigua. El precio y la fecha que
+   Stripe escribe dentro del texto de una línea salen como los escribe el idioma del documento («1 × ERPlora Hub -
+   Starter (a 29,99 €/mes)», «Tiempo restante en ERPlora Hub - Starter después del 4 de diciembre de 2026» en
+   español), aunque la línea guarda, y su registro de VeriFactu declara, el texto tal como llegó («(a €29.99/mes)»,
+   «después del 04 Dec 2026»).
 6. En el negocio de ERPlora, `ERP` y `ERPR` son solo de la cuenta: nadie numera en ellas a mano, las crea ni las
    cambia (INVOICE-F12, INVOICE-F13), y no salen al hacer una factura (INVOICE-F03), en **Series** ni al preguntar
    por la numeración (INVOICE-F14). Las ventas y las facturas hechas a mano van en las series del negocio («TICKET»,
@@ -1108,7 +1113,7 @@ Entra: las facturas que la persona ve y que la lista filtra.
 Sale: el fichero; nada cambia. Sin ninguna factura, el botón está apagado.
 Si falla: un empleado no tiene el botón y la API le responde que no tiene permiso; si el negocio está ocupado u otro
 fallo lo impide, un aviso dice que no se han podido descargar las facturas y por qué, y se puede volver a pulsar.
-Implicados: INVOICE-F16, BASE-F112
+Implicados: INVOICE-F16, INVOICE-F45, BASE-F112
 
 ### INVOICE-F25 Descargar en PDF una factura
 Estado: hecho
@@ -1139,7 +1144,8 @@ Si falla: un aviso dice «No se ha podido descargar el PDF» y por qué, y se pu
 registro de VeriFactu de una factura que lo tiene, «No se pudo leer su registro de VeriFactu, y una factura nunca se
 imprime sin su QR.»; si el servidor no puede hacerlo, «El PDF no se puede hacer ahora mismo. Inténtalo más tarde.». La
 de otro, para un empleado, no se descarga, tampoco por la API ni con el asistente: «Factura no encontrada.».
-Implicados: INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, VERIFACTU-F19, BASE-F112, INVOICE-F38, INVOICE-F39
+Implicados: INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, VERIFACTU-F19, BASE-F112, INVOICE-F38, INVOICE-F39,
+INVOICE-F43
 
 ### INVOICE-F26 Enviar una factura por correo
 Estado: hecho
@@ -1180,7 +1186,7 @@ Corrígela en los Ajustes de la Bandeja de correo y vuelve a enviarlo.»; una di
 sale bajo su campo: «No puedes enviar desde esa dirección.». Lo que sale desde una cuenta del negocio no cuenta en los 50
 por hora ni pide el correo del propietario.
 Implicados: INVOICE-F17, INVOICE-F25, INVOICE-F27, CUSTOMER-F16, VERIFACTU-F19, INVOICE-F38, INVOICE-F39,
-EMAIL_INBOX-F20
+EMAIL_INBOX-F20, INVOICE-F43
 
 ### INVOICE-F27 Poner los datos de cobro del negocio
 Estado: hecho
@@ -1256,7 +1262,7 @@ Si falla: solo se cambia uno en borrador o pendiente (también si ya caducó: as
 rechazado o facturado se ve como su A4, sin poder cambiarlo, y al asistente o por la API, «Este presupuesto ya no se
 puede cambiar: solo se cambia mientras está en borrador o pendiente.». Lo que falta o no vale, como al hacerlo. Uno que
 no existe, «Presupuesto no encontrado.». No se cambia nada.
-Implicados: INVOICE-F28, INVOICE-F30, INVOICE-F36, INVOICE-F39, INVOICE-F40
+Implicados: INVOICE-F28, INVOICE-F30, INVOICE-F36, INVOICE-F39, INVOICE-F40, INVOICE-F43
 
 ### INVOICE-F30 Marcar un presupuesto como aceptado o rechazado
 Estado: hecho
@@ -1343,7 +1349,7 @@ Sale: el fichero; el presupuesto no cambia y el fichero no se guarda en el Hub. 
 Si falla: un aviso dice «No se ha podido descargar el PDF» y por qué, y se puede volver a pulsar. Si el servidor no puede
 hacerlo, «El PDF no se puede hacer ahora mismo. Inténtalo más tarde.». Si lo escrito en la hoja no se puede guardar, no se
 descarga nada y la hoja dice por qué. Uno que no existe, «Presupuesto no encontrado.».
-Implicados: INVOICE-F25, INVOICE-F21, INVOICE-F31, INVOICE-F34, INVOICE-F36, INVOICE-F39, BASE-F134
+Implicados: INVOICE-F25, INVOICE-F21, INVOICE-F31, INVOICE-F34, INVOICE-F36, INVOICE-F39, BASE-F134, INVOICE-F43
 
 ### INVOICE-F34 Enviar un presupuesto por correo
 Estado: hecho
@@ -1377,7 +1383,7 @@ una factura. Se envía otra vez con el mismo botón. Una cuenta del propietario 
 correos por hora del negocio cuentan juntos los de facturas y los de presupuestos. Uno que no existe, «Presupuesto no
 encontrado.». Desde una cuenta de la bandeja, lo mismo que con una factura.
 Implicados: INVOICE-F26, INVOICE-F33, INVOICE-F31, CUSTOMER-F16, INVOICE-F36, INVOICE-F37, INVOICE-F39,
-EMAIL_INBOX-F20
+EMAIL_INBOX-F20, INVOICE-F43
 
 ### INVOICE-F35 Convertir un presupuesto aceptado en factura
 Estado: hecho
@@ -1636,6 +1642,103 @@ Sale: el cambio propuesto en la hoja, que no se guarda hasta «Guardar».
 Si falla: si no sabe qué fila o qué bloque es, pregunta antes de proponer.
 Implicados: INVOICE-F40, INVOICE-F41
 
+### INVOICE-F43 Descargar el PDF que recibió el cliente en cada envío
+Estado: no hecho — cada correo que sale guarda ya el PDF que llevaba: falta descargarlo y su botón en la lista de correos
+(hub#3115)
+Actor: empleado (los de sus facturas y los de todos los presupuestos), responsable, administrador y propietario (todos),
+gestoría (los de las facturas), asistente
+Pantalla: Ficha de factura, Hoja del presupuesto, asistente, API
+Pasos:
+1. En **Facturas**, abre la factura, o en **Presupuestos**, el presupuesto. En «Correo», cada envío que salió («Enviada a
+   … el …» o «Enviado a … el …») lleva un botón con el icono de descargar: «Descargar el PDF enviado».
+2. Púlsalo: se descarga el PDF que llevaba ese correo, el mismo fichero y con el mismo nombre con que le llegó al cliente,
+   aunque después se haya cambiado el presupuesto, el emisor o el modelo de los documentos. Cada envío tiene el suyo: si
+   se envió dos veces con un cambio entre medias, cada línea da lo que salió en ella. En la app instalada queda en
+   Descargas y un aviso dice dónde.
+3. «Descargar PDF» sigue dando el documento tal como es ahora; lo que se envió no cambia nunca.
+4. Lo mismo se puede pedir al asistente («dame el PDF que le mandé a Reformas Lema con el presupuesto PRE-2026-000001»),
+   que lo deja bajo su respuesta, o por la API.
+Entra: el correo, de los de la factura o del presupuesto.
+Sale: el fichero tal como salió. No cambia nada, no se ve en Archivos y no cuenta en el espacio para archivos del plan.
+Si falla: un correo que no salió («No enviada a …», «Enviando a …») no tiene copia ni botón, y tampoco los enviados antes
+de que se guardaran. Si al enviarlo no se pudo guardar su copia, el correo sale igual y su línea lo dice: «No se guardó
+una copia del PDF.»; ese envío no tiene botón. Si la copia no se puede leer ahora, «No se ha podido descargar el PDF
+enviado. Vuelve a intentarlo.». Un empleado solo descarga los de sus facturas; la de otro, «Factura no encontrada.». Uno
+de un presupuesto que no existe, «Presupuesto no encontrado.». La gestoría descarga los de las facturas; los presupuestos
+no son suyos.
+Implicados: INVOICE-F26, INVOICE-F34, INVOICE-F25, INVOICE-F33, INVOICE-F29
+
+### INVOICE-F44 Ver en el Inicio los ingresos del mes
+Estado: no hecho — la Facturación no pone ningún panel en el Inicio (hub#3121)
+Actor: propietario, administrador, responsable, gestoría
+Pantalla: Inicio
+Pasos:
+1. En el tablero del Inicio sale de entrada la cifra «Ingresos de este mes»: lo facturado sin IVA desde el día 1 hasta
+   hoy, con las rectificativas ya restadas, en la moneda del negocio.
+2. Bajo la cifra, cómo va frente al mismo tramo del mes anterior, del día 1 al mismo día: «+12 % frente al mes anterior»,
+   en verde si sube y en rojo si baja. Si en ese tramo del mes anterior no se facturó nada, no hay comparación.
+3. Al tocar la cifra se abre el informe de ingresos de este mes.
+4. Con ⋮ («Personalizar panel») se puede añadir «Ingresos, últimos 12 meses»: una barra por mes con sus ingresos sin
+   IVA, del más antiguo al mes actual, con el nombre corto del mes debajo; encima salen el mes y su importe, los del mes
+   actual hasta que tocas otro.
+5. Los dos se ponen al día solos, sin recargar, cuando se emite o se rectifica un tique o una factura en cualquier
+   dispositivo del negocio.
+Entra: los mismos documentos que cuenta el informe de ingresos; el día de hoy, en la zona horaria del negocio.
+Sale: nada guardado.
+Si falla: un mes sin nada facturado dice 0,00 €, que es un cero de verdad. Una cifra que no se puede leer dice «No se pudo
+cargar» con «Reintentar», nunca la cifra de antes. Quien no ve las facturas de todos y los totales del negocio (un
+empleado) no tiene estos paneles.
+Implicados: BASE-F06, BASE-F07, BASE-F08, BASE-F119, INVOICE-F45
+
+### INVOICE-F45 Ver el informe de ingresos
+Estado: no hecho — no hay pantalla de ingresos (hub#3121)
+Actor: propietario, administrador, responsable, gestoría
+Pantalla: Ingresos
+Pasos:
+1. En **Facturación → Ingresos**, o tocando la cifra de ingresos del Inicio, elige el periodo: «Este mes», que sale de
+   entrada, «Mes pasado», «Este trimestre» o «Este año». Son meses, trimestres y años de calendario, y hoy es el día del
+   negocio, en su zona horaria.
+2. Arriba, cuatro cifras del periodo: «Ingresos sin IVA», con cómo va frente al mismo tramo del periodo anterior (si el
+   periodo aún no ha terminado, hasta el mismo día), en verde si sube y en rojo si baja; «Rectificado», lo que restan las
+   rectificativas, en negativo y ya descontado de los ingresos; «IVA», con el recargo de equivalencia si lo hay; y «Total
+   con IVA».
+3. Debajo, «Últimos 12 meses»: una barra por mes con sus ingresos sin IVA, hasta el mes actual.
+4. «Por tipo de IVA»: una fila por tipo con su base y su cuota; las filas suman los ingresos y el IVA de arriba.
+5. «Mejores clientes»: los diez que más han facturado en el periodo, sin IVA y con cuántos documentos; los tiques y las
+   facturas sin cliente van juntos en «Sin cliente».
+6. «Descargar en Excel» baja, por ejemplo, «ingresos-2026-12.xlsx»: los documentos que cuentan en el periodo, con las
+   mismas columnas que el Excel de las facturas emitidas. La suma de su columna «Total» es el «Total con IVA» del informe.
+Entra: los documentos emitidos en el periodo, por su fecha de expedición: los tiques, las facturas y las rectificativas,
+que restan. Cada venta cobrada en el TPV ya deja su tique o su factura, así que las ventas no se suman aparte. Una venta
+anulada deja su tique y su rectificativa, que se compensan. La factura completa que sustituye a un tique no cuenta: su
+importe ya está en el tique, aunque sea de otro mes. Una factura cuenta desde que se emite, cobrada o no. Los
+presupuestos no cuentan.
+Sale: nada guardado; el Excel no se guarda en el Hub.
+Si falla: un periodo sin nada facturado dice 0,00 € en sus cifras y «No hay documentos en este periodo» en las listas; sin
+nada en el tramo anterior, no hay comparación. Si no se puede leer: «No se ha podido cargar el informe de ingresos» con
+«Reintentar». Una venta cobrada que no se ha podido facturar cuenta cuando se emite su documento, en el día en que se
+emite. Quien no ve las facturas de todos y los totales del negocio (un empleado) no tiene la pantalla, y la API le
+responde que no tiene permiso.
+Implicados: INVOICE-F24, INVOICE-F44, INVOICE-F46, BASE-F119
+
+### INVOICE-F46 Preguntar al asistente cuánto ha facturado el negocio
+Estado: no hecho — el asistente no puede leer los ingresos de un periodo (hub#3121)
+Actor: propietario, administrador, responsable, gestoría, asistente
+Pantalla: asistente
+Pasos:
+1. Pregunta al asistente: «¿cuánto he facturado este mes?», «¿cuánto facturamos el mes pasado?», «¿cómo va el trimestre
+   frente al anterior?», «¿quiénes son mis mejores clientes este año?».
+2. Contesta con las cifras del periodo, las mismas del informe de ingresos: los ingresos sin IVA y cómo van frente al
+   mismo tramo del periodo anterior, lo rectificado, el IVA y el total con IVA; y, si se le pide, el reparto por tipo de
+   IVA o los mejores clientes.
+3. Para otro tramo («en octubre», «el año pasado») contesta lo mismo de ese tramo, comparado con el tramo anterior de la
+   misma duración.
+Entra: lo que pregunta la persona; los mismos documentos que cuenta el informe de ingresos.
+Sale: la respuesta; nada guardado.
+Si falla: si no entiende el periodo, pregunta cuál. A quien no ve las facturas de todos y los totales del negocio (un
+empleado) le dice que no tiene permiso para ver los ingresos del negocio.
+Implicados: INVOICE-F44, INVOICE-F45, BASE-F119
+
 ## Servicios: lo que entra y lo que sale
 
 Todo se puede pedir por las pantallas, el asistente (por voz o por texto, con la sesión de la propia
@@ -1718,7 +1821,7 @@ Todas menos el Excel, los PDF y los A4 de la pantalla se pueden seguir en vivo.
 | Sube el logo propio de un modelo, o lo quita y le devuelve el del negocio | llevar las series | F39 | `invoice.template.logo_set`, `invoice.template.logo_remove` |
 | Manda la página A4 de una factura a la cola de Impresión (sin una impresora que la reciba, falla y dice por qué) | ver | F18 | `invoice.invoice.print` |
 | Envía una factura por correo con su PDF (una sola vez por clave de petición) | emitir | F26 | `invoice.email.send` |
-| Toma un correo, de una factura o de un presupuesto, para enviarlo, guarda cómo acabó y, solo cuando alguno se queda parado, retoma los que nadie tomó y da por no confirmados los que se quedaron a medias | solo el sistema | F26, F34 | `invoice.email.claim`, `invoice.email.record`, `invoice.email.resume` |
+| Toma un correo, de una factura o de un presupuesto, para enviarlo, guarda cómo acabó y la copia del PDF que llevaba y, solo cuando alguno se queda parado, retoma los que nadie tomó y da por no confirmados los que se quedaron a medias | solo el sistema | F26, F34, F43 | `invoice.email.claim`, `invoice.email.record`, `invoice.email.resume` |
 | Guarda el emisor como el sistema; hoy no la llama nadie | solo el sistema | — | `invoice.issuer.sync` |
 | Emite una factura de ERPlora con su registro de VeriFactu | solo el sistema | F23 | `invoice.invoice.issue_platform` |
 
@@ -1915,6 +2018,14 @@ permisos, hacer presupuestos y emitir (`invoice.add_quote` e `invoice.add_invoic
   graba ninguno, pero lo sigue siempre el que dice cómo acabó. Un documento de una venta va como «Copia», igual que al descargarlo. El remitente, el «Responder a» y
   los fallos del servidor de correo son de `base/business_mail.py`: hoy el SMTP de OVH, o SES si el despliegue lo vuelve a
   elegir (`config/settings/mail.py`). `Message-ID` sale del id del envío. El registro no está en el archivo fiscal.
+- **La copia del PDF de cada correo** (INVOICE-F43): en cuanto el servidor de correo, o la cuenta de la Bandeja desde la
+  que sale, toma el correo, `services/email_copies.py` guarda los mismos bytes que llevaba (`business_mail.Letter`) en
+  `invoice/sent/<id del correo>.pdf`, bajo el prefijo del negocio en el almacén (`base.storage`), fuera de transacción y
+  sin pasar por el límite de espacio; `invoice.email.record` guarda su nombre en `InvoiceEmail.copy_name` (migración
+  `0022`). Si el almacén falla, el correo queda enviado igual, sin copia y con `copy_error` `invoice.email_copy_not_kept`,
+  y el registro del servidor lo dice sin la dirección del cliente. Un correo que no sale no tiene copia. `apps.py` declara
+  la carpeta en `uncounted_media`: no cuenta en el espacio del plan ni en el uso nocturno (`base.files.space`), y Archivos
+  no la enseña.
 - **El modelo de un documento** (INVOICE-F39): `Quote` e `Invoice` heredan su `template` de `Templated`
   (`models_template.py`, migración `0020`), y solo lo ponen `invoice.quote.create`, `invoice.quote.update` e
   `invoice.invoice.create`, con `new_document` (`queries/document_templates.py`), que decide los bloques y la nota con que
@@ -2701,3 +2812,5 @@ Lo que no entra tiene su issue abierta:
 - Cambiar hablando lo que ya está en la hoja de un presupuesto o de una factura, aceptado o escrito a mano (INVOICE-F42):
   hub#3106.
 - Elegir de una lista el formato del número de una serie: hub#3007.
+- Los ingresos del mes en el Inicio, el informe de ingresos con su Excel y la pregunta al asistente por lo facturado
+  (INVOICE-F44, INVOICE-F45 e INVOICE-F46): hub#3121.
