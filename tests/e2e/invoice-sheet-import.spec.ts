@@ -220,8 +220,8 @@ test('what still waits after an import changes by talking: the closing note goes
   await ask(page, `E2E-ASK ${TOOL} ${JSON.stringify({ change: [{ block: 'Nota final', remove: true }, { row: 'Hora de desarrollo', price: 45 }] })}`);
   await expect(lastAnswer(page)).toHaveText(/^(Done\.|Hecho\.)$/);
   expect(heard().changed).toEqual([
-    { changed: 'row «Hora de desarrollo»', row: expect.objectContaining({ description: 'Hora de desarrollo', amount: expect.stringMatching(/450[.,]00/) }) },
     { changed: 'block «Nota final»', removed: true },
+    { changed: 'row «Hora de desarrollo»', row: expect.objectContaining({ description: 'Hora de desarrollo', amount: expect.stringMatching(/450[.,]00/) }) },
   ]);
   expect(heard().sheet.total_once_accepted).toMatch(/762[.,]30/);
 
