@@ -6,8 +6,9 @@
 // menu shows but says orders are not taken now, and the order is not sent (ONLINE_ORDER-F07).
 import { ApiError } from '@erplora/ui/sdk';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { h } from 'vue';
 
-import { addDish, type Answer, CODE, MENU, type MenuPage, OPTIONS, SENT, setup } from '../__tests__/menu-page';
+import { addDish, type Answer, CODE, MENU, type MenuPage, OPTIONS, SENT, setup, setupWithSlots } from '../__tests__/menu-page';
 import { click, ionValue, settle } from '../__tests__/mount-online-order';
 import { words } from '../__tests__/table-page';
 import type { PublicOptionsOut } from '../operations';
@@ -270,6 +271,22 @@ describe('TableMenu: the order', () => {
     expect(sent.getAttribute('data-status')).toBe('pending');
     expect(words(sent)).toContain('The restaurant will confirm it shortly.');
     expect(s.inDoc('oo-order-view')).toBeNull();
+  });
+
+  it('puts what the page adds for the table’s check under the table, with the orders this phone sent', async () => {
+    const s = await setupWithSlots({
+      check: ({ orders }: { orders: { id: string }[] }) =>
+        h('p', { 'data-testid': 'oo-check-probe' }, orders.map((order) => order.id).join(',')),
+    });
+    const probe = () => s.inDoc('oo-check-probe');
+    expect(probe()?.textContent).toBe('');
+    expect(s.inDoc('oo-menu-table')!.compareDocumentPosition(probe()!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await addDish(s, 'p2');
+    await click(s.inDoc('oo-order-view'));
+    await click(s.inDoc('oo-order-sheet-submit'));
+    await settle();
+    expect(probe()?.textContent).toBe('order-1');
+    expect(probe()!.compareDocumentPosition(s.inDoc('oo-sent-orders')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('stops showing the menu and the orders once the QR is no longer active', async () => {

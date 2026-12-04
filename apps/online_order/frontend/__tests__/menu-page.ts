@@ -2,6 +2,7 @@
 // helper that adds a dish to the order. Shared by the table's tests and the pickup ones (the same page without a code).
 import type { ApiClient, ApiError } from '@erplora/ui/sdk';
 import { vi } from 'vitest';
+import { defineComponent, h, type Slots } from 'vue';
 
 import TableMenu from '../components/TableMenu.vue';
 import en from '../locale/en.json';
@@ -86,17 +87,23 @@ interface MenuSetup {
   locale: 'en' | 'es';
   /** None: the page to order ahead for pickup. */
   code: string | null;
+  /** What the page puts in the menu's slots. */
+  slots?: Partial<Slots>;
 }
 
 /** The table's page of `CODE` with `menu` and `options` as the server's answers. */
 export const setup = (menu: Answer = MENU, options: Answer = OPTIONS, locale: 'en' | 'es' = 'en') =>
   mountMenu({ menu, options, locale, code: CODE });
 
+/** The table's page of `CODE`, with `slots` put in the menu as the page does. */
+export const setupWithSlots = (slots: Partial<Slots>) =>
+  mountMenu({ menu: MENU, options: OPTIONS, locale: 'en', code: CODE, slots });
+
 /** The page to order ahead for pickup, the same page without a code. */
 export const setupPickup = (menu: Answer, locale: 'en' | 'es' = 'en') =>
   mountMenu({ menu, options: OPTIONS, locale, code: null });
 
-async function mountMenu({ menu, options, locale, code }: MenuSetup) {
+async function mountMenu({ menu, options, locale, code, slots }: MenuSetup) {
   const answers: Record<string, Answer[]> = {
     'online_order.public.menu': [menu],
     'online_order.public.options': [options],
@@ -111,8 +118,11 @@ async function mountMenu({ menu, options, locale, code }: MenuSetup) {
     if (answer instanceof Error) throw answer;
     return answer;
   });
+  const component = slots
+    ? defineComponent({ inheritAttrs: false, setup: (_, { attrs }) => () => h(TableMenu, attrs, slots) })
+    : TableMenu;
   const mounted = await mountInShell(
-    TableMenu,
+    component,
     { props: { api: { call } as unknown as ApiClient, money: MONEY, code: code ?? undefined }, locale, session: VISITOR },
     { path: code ? `/p/casa-pepe/order/${code}` : '/p/casa-pepe/order', session: VISITOR, messages: { en, es } },
   );
