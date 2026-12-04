@@ -1704,15 +1704,15 @@ If it fails: if it does not know which row or which block it is, it asks before 
 Involved: INVOICE-F40, INVOICE-F41
 
 ### INVOICE-F43 Download the PDF the customer received in each email
-<!-- from WORKBOOK.md sha256:8a8281439a1b -->
+<!-- from WORKBOOK.md sha256:0b3a65339fdd -->
 Status: not done — the emails do not keep the PDF they carried: keeping it when it is sent, downloading it and its
 button in the list of emails are missing (hub#3115)
-Actor: employee (those of their invoices), manager, administrator and owner (all), accountant (those of the invoices),
-assistant
+Actor: employee (those of their invoices and those of every quote), manager, administrator and owner (all), accountant
+(those of the invoices), assistant
 Screen: Invoice detail, Quote sheet, assistant, API
 Steps:
 1. In **Invoices**, open the invoice, or in **Quotes**, the quote. In "Email", each email that went out ("Sent to … on
-   …") carries a button with the download icon: "Download the PDF sent".
+   …") carries a button with the download icon: "Download the sent PDF".
 2. Press it: the PDF that email carried is downloaded, the same file and with the same name the customer received,
    even if the quote, the issuer or the documents' template changed afterwards. Each email has its own: if it was sent
    twice with a change in between, each line gives what went out in it. In the installed app it stays in Downloads and
@@ -1726,7 +1726,7 @@ files.
 If it fails: an email that did not go out ("Not sent to …", "Sending to …") has no copy and no button, and neither do
 the ones sent before copies were kept. If its copy could not be kept when it was sent, the email goes out all the same
 and its line says so: "A copy of the PDF was not kept."; that email has no button. If the copy cannot be read right
-now, "The PDF sent could not be downloaded. Try again.". An employee only downloads those of their invoices; someone
+now, "The sent PDF could not be downloaded. Try again.". An employee only downloads those of their invoices; someone
 else's, "Invoice not found.". One of a quote that does not exist, "Quote not found.". The accountant downloads those of
 the invoices; the quotes are not theirs.
 Involved: INVOICE-F26, INVOICE-F34, INVOICE-F25, INVOICE-F33, INVOICE-F29

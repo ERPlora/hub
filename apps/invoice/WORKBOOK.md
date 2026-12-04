@@ -1641,8 +1641,8 @@ Implicados: INVOICE-F40, INVOICE-F41
 ### INVOICE-F43 Descargar el PDF que recibió el cliente en cada envío
 Estado: no hecho — los correos no guardan el PDF que llevaban: falta guardarlo al enviarlo, descargarlo y su botón en la
 lista de correos (hub#3115)
-Actor: empleado (los de sus facturas), responsable, administrador y propietario (todos), gestoría (los de las facturas),
-asistente
+Actor: empleado (los de sus facturas y los de todos los presupuestos), responsable, administrador y propietario (todos),
+gestoría (los de las facturas), asistente
 Pantalla: Ficha de factura, Hoja del presupuesto, asistente, API
 Pasos:
 1. En **Facturas**, abre la factura, o en **Presupuestos**, el presupuesto. En «Correo», cada envío que salió («Enviada a
