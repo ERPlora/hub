@@ -1,5 +1,5 @@
 """The Hub's assistant and Redsys: it reads and changes the settings, and it is never offered nor runs saving the secret
-key, whose value it neither asks for nor repeats."""
+key, whose value it neither asks for nor repeats; nor may an automation save it, which would keep the key in its step."""
 
 import json
 import logging
@@ -8,12 +8,13 @@ import pytest
 from live import assistant as shared
 from live.operations import get
 
+from apps.flow.queries import catalog as automations
 from apps.redsys.models import Settings
 from base import assistant
 from base.tenancy.tests.business import HUB_DB, in_business_a
 from base.tests.assistant_context import asked, offered, owner_of_a, turn
 
-from .conftest import SECRET, settings_saved
+from .conftest import SECRET, A, settings_saved
 
 __all__ = ["in_business_a"]
 
@@ -92,3 +93,9 @@ def test_the_card_of_a_change_names_each_datum_as_the_screen_does():
         ("Entorno", "Real"),
         ("Pagar la cuenta desde la mesa", True),
     ]
+
+
+def test_an_automation_may_read_and_change_the_settings_but_never_save_the_key():
+    offered = automations.ask_first_catalog(A)
+    assert {"redsys.settings.get", "redsys.settings.update"} <= set(offered)
+    assert SET_KEY not in offered and SET_KEY not in automations.catalog_operations(A)

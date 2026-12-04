@@ -903,7 +903,8 @@
       "whatsapp_inbox__template__created": "se crea una plantilla de WhatsApp",
       "whatsapp_inbox__template__updated": "cambia una plantilla de WhatsApp",
       "whatsapp_inbox__template__deleted": "se borra una plantilla de WhatsApp",
-      "whatsapp_inbox__template_sample__uploaded": "se sube el archivo de la cabecera de una plantilla de WhatsApp"
+      "whatsapp_inbox__template_sample__uploaded": "se sube el archivo de la cabecera de una plantilla de WhatsApp",
+      "redsys__settings__updated": "cambian los ajustes de Redsys"
     },
     "actions": {
       "combo__option__get": "Leer una opción de un menú",
@@ -1540,7 +1541,9 @@
       "tip__pool__settle": "Aprobar el reparto de propinas de un día",
       "tip__pool__reopen": "Reabrir el reparto de propinas de un día",
       "tip__payout__due": "Consultar las propinas pendientes de pagar",
-      "tip__payout__add": "Pagar a alguien sus propinas"
+      "tip__payout__add": "Pagar a alguien sus propinas",
+      "redsys__settings__get": "Leer los ajustes de Redsys",
+      "redsys__settings__update": "Cambiar los ajustes de Redsys"
     },
     "facts": {
       "created": "alta",
@@ -2985,7 +2988,14 @@
       "way": "Cómo se pagó",
       "template_id": "Modelo de documento",
       "templates": "Modelos de documento",
-      "own_logo": "Logo propio"
+      "own_logo": "Logo propio",
+      "merchant_code": "Código de comercio",
+      "terminal": "Terminal",
+      "key_saved": "Clave secreta guardada",
+      "live_allowed": "Entorno real permitido",
+      "test_payments_charge": "Un pago de prueba cobra",
+      "table_payments": "Pagar la cuenta desde la mesa",
+      "key_storage_available": "Se pueden guardar claves"
     },
     "choices": {
       "action": {
@@ -3107,7 +3117,9 @@
       },
       "environment": {
         "production": "Producción",
-        "testing": "Pruebas (AEAT de pruebas)"
+        "testing": "Pruebas (AEAT de pruebas)",
+        "test": "Pruebas",
+        "live": "Real"
       },
       "field_type": {
         "boolean": "Sí/No",

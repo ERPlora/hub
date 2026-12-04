@@ -903,7 +903,8 @@
       "whatsapp_inbox__template__created": "a WhatsApp template is created",
       "whatsapp_inbox__template__updated": "a WhatsApp template changes",
       "whatsapp_inbox__template__deleted": "a WhatsApp template is deleted",
-      "whatsapp_inbox__template_sample__uploaded": "a file is uploaded for a WhatsApp template's header"
+      "whatsapp_inbox__template_sample__uploaded": "a file is uploaded for a WhatsApp template's header",
+      "redsys__settings__updated": "the Redsys settings change"
     },
     "actions": {
       "combo__option__get": "Read a choice of a set menu",
@@ -1540,7 +1541,9 @@
       "tip__pool__settle": "Approve a day's tip split",
       "tip__pool__reopen": "Reopen a day's tip split",
       "tip__payout__due": "Read the tips pending to pay",
-      "tip__payout__add": "Pay someone their tips"
+      "tip__payout__add": "Pay someone their tips",
+      "redsys__settings__get": "Read the Redsys settings",
+      "redsys__settings__update": "Change the Redsys settings"
     },
     "facts": {
       "created": "created",
@@ -2985,7 +2988,14 @@
       "way": "Paid how",
       "template_id": "Document template",
       "templates": "Document templates",
-      "own_logo": "Own logo"
+      "own_logo": "Own logo",
+      "merchant_code": "Merchant code",
+      "terminal": "Terminal",
+      "key_saved": "Secret key saved",
+      "live_allowed": "Live environment allowed",
+      "test_payments_charge": "A test payment charges",
+      "table_payments": "Pay the check from the table",
+      "key_storage_available": "Keys can be saved"
     },
     "choices": {
       "action": {
@@ -3107,7 +3117,9 @@
       },
       "environment": {
         "production": "Production",
-        "testing": "Testing (AEAT test)"
+        "testing": "Testing (AEAT test)",
+        "test": "Test",
+        "live": "Live"
       },
       "field_type": {
         "boolean": "Yes/No",

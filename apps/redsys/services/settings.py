@@ -3,7 +3,7 @@
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload
-from live.operations import AI, INTERNAL, operation
+from live.operations import AI, operation
 from live.outbox import record_event
 
 from apps.redsys import events, signing_key
@@ -80,8 +80,12 @@ def update_settings(ctx: OperationContext, data: SettingsIn) -> dict:
     permission=MANAGE_SETTINGS,
     input=KeyIn,
     output=SettingsOut,
-    # Never an assistant tool: a key said in a chat has already reached the model and the history.
-    ai=INTERNAL,
+    ai={
+        "description": "Not an assistant tool: saves the secret key the business signs its Redsys payments with. NEVER "
+        "ask anybody for it in a conversation: the person types it in Redsys › Settings. It is never shown again.",
+        # Nor an automation's: its step would keep the key.
+        "risk": "high",
+    },
 )
 def set_key(ctx: OperationContext, data: KeyIn) -> dict:
     token = signing_key.sealed(data.key.get_secret_value())
