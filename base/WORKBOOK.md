@@ -91,10 +91,11 @@ Arriba, el nombre del negocio y «Hoy» con la fecha larga. Debajo, en este orde
 - **El nombre del negocio**: mientras no lo tiene, un saludo según la hora («Buenos días», «Buenas tardes», «Buenas
   noches»).
 - **Las plantillas**: hasta cuatro, con «Usar esta», «Ver todas las plantillas» y «Ahora no».
-- **«Mis apps»**: en el móvil, con seis apps o más, las cuatro primeras y «Ver todas las apps».
+- **«Mis apps»**: en una pantalla estrecha (el móvil, o la tableta con el panel del asistente abierto), con seis apps o
+  más, las cuatro primeras y «Ver todas las apps».
 - **Cada paso por configurar**: su icono, su explicación, una etiqueta («Necesario para facturar», «Importante»,
-  «Recomendado», «Hecho» o «Todavía no disponible») y «Configurar». La lista, plegada: cinco pasos (dos en el
-  móvil), primero los que impiden facturar, con «Ver todo» y «Ver menos». Cuando no falta nada: «Tu negocio
+  «Recomendado», «Hecho» o «Todavía no disponible») y «Configurar». La lista, plegada: cinco pasos (dos en una
+  pantalla estrecha), primero los que impiden facturar, con «Ver todo» y «Ver menos». Cuando no falta nada: «Tu negocio
   está listo».
 
 ### Inicio · Actividad
@@ -316,7 +317,7 @@ Sobre la pantalla en la que se intentó la acción: qué se aprueba, «¿Quién 
 Con el botón de volver: cómo se llama a la API, «Descargar el fichero OpenAPI» y una sección por app con sus llamadas.
 
 ### Asistente
-El panel que se abre con los destellos «Asistente» de la barra de arriba (en un móvil, dentro de «⋮», junto a «Mis apps»), a la
+El panel que se abre con los destellos «Asistente» de la barra de arriba (en una pantalla estrecha, dentro de «⋮», junto a «Mis apps»), a la
 derecha. En una tableta o un ordenador se queda al lado de la pantalla y la empuja, así que se sigue trabajando con él
 abierto; en un móvil la tapa, sobre un velo oscuro. Arriba, «Asistente», «Nueva conversación» cuando ya hay una y la ×
 «Cerrar». En medio, la conversación: vacía, los destellos, la frase de bienvenida y los atajos de la puesta en marcha;
@@ -524,8 +525,8 @@ Pantalla: Inicio · Resumen, El aviso «Todavía no puedes facturar»
 Pasos:
   1. Entra en el Inicio. En «Termina de configurar tu negocio» ve cuántos pasos lleva hechos y una barra.
   2. Debajo, los pasos que faltan: primero los que impiden facturar («Necesario para facturar», en rojo) y
-     luego los «Importante», cada grupo en el orden que fijan las apps, también en el móvil, donde solo caben
-     dos filas. Los «Recomendado» salen plegados solo si no queda otra cosa. «Ver todo» enseña todos los pasos,
+     luego los «Importante», cada grupo en el orden que fijan las apps, también en una pantalla estrecha, donde
+     solo caben dos filas. Los «Recomendado» salen plegados solo si no queda otra cosa. «Ver todo» enseña todos los pasos,
      también los hechos, en el orden que fijan las apps.
   3. Los de la plataforma son «Tus apps» (encender al menos una app de negocio; Impuestos, con la que nace todo
      negocio, no cuenta, porque con ella sola no hay nada que vender ni que facturar) y «Tu equipo» (añadir a las
@@ -630,8 +631,8 @@ Pasos:
   2. Las más abiertas en este navegador van primero.
   3. Toca una baldosa: se abre la primera pantalla de la app que la persona puede abrir. Una app que se está
      encendiendo dice «Activando…» y no abre nada.
-  4. En el móvil, con seis apps o más, se ven las cuatro primeras y «Ver todas las apps», que enseña el
-     resto. «Añadir apps», la última, lleva a Apps.
+  4. En una pantalla estrecha (el móvil, o la tableta con el panel del asistente abierto), con seis apps o más, se ven
+     las cuatro primeras y «Ver todas las apps», que enseña el resto. «Añadir apps», la última, lleva a Apps.
   5. Para salir de una app, la flecha atrás de la barra: está en todas las pantallas salvo el Inicio, también en la
      pantalla principal de cada app, siempre en el extremo izquierdo de la barra y solo con su icono (su nombre,
      «Atrás», al pasar por encima y para el lector de pantalla); en la tableta y el móvil, la hamburguesa del menú va
@@ -2872,7 +2873,8 @@ Actor: propietario, administrador, responsable, empleado
 Pantalla: Asistente
 Pasos:
   1. Con la sesión abierta, pulsa los destellos «Asistente» de la barra de arriba, al lado de la campana. Volver a
-     pulsarlos lo cierra. En un móvil, los destellos y «Mis apps» van en «⋮» («Más acciones»), para que el título
+     pulsarlos lo cierra. En una pantalla estrecha (el móvil, o la tableta con el panel del asistente abierto, que le deja
+     unos 460 px), los destellos y «Mis apps» van en «⋮» («Más acciones»), para que el título
      se lea entero, y la campana y el «?» de la ayuda se quedan a la vista: ahí, «Asistente» abre el panel en cuanto el
      menú termina de cerrarse, así que lo que se escribe enseguida va a la caja del chat y el Intro lo envía.
   2. El panel entra por la derecha. En una tableta o un ordenador ocupa una columna al lado de la pantalla y la

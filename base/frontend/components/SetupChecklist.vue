@@ -5,7 +5,7 @@
 // «My apps» card, so the fold does not repeat it.
 import { InlineFeedback, StatusPill, type StatusPillTone } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
-import { HubIcon } from '@erplora/ui/shell';
+import { HubIcon, useNarrowPage } from '@erplora/ui/shell';
 import { IonButton, IonProgressBar, IonSkeletonText } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
@@ -15,7 +15,6 @@ import type { SetupItem } from '../operations/home';
 import { useAssistant } from '@erplora/ui/components';
 import { checklistView, MAX_VISIBLE_ROWS, PHONE_MAX_VISIBLE_ROWS } from '../lib/home';
 import { useBaseI18n } from '../lib/i18n';
-import { usePhone } from '../lib/phone';
 import '../home.css';
 
 /** What the «My apps» card above already offers. */
@@ -23,7 +22,7 @@ const ALREADY_ON_SCREEN = ['base.apps'];
 
 const { t } = useBaseI18n();
 const router = useRouter();
-const phone = usePhone();
+const phone = useNarrowPage();
 const expanded = ref(false);
 const assistant = useAssistant();
 const { data, status, refresh } = useLive('base.setup.status', {});
@@ -301,8 +300,8 @@ function note(item: SetupItem): string {
   margin: 8px 0;
 }
 
-/* On a phone the pill and the button go under the text. */
-@media (max-width: 767px) {
+/* On a narrow page (a phone, or a tablet beside the assistant) the pill and the button go under the text. */
+@container (max-width: 767px) {
   .setup-row {
     grid-template-columns: auto minmax(0, 1fr);
     align-items: start;

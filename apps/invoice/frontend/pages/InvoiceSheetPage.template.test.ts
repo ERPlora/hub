@@ -13,7 +13,8 @@ import RecipientFields from '../components/RecipientFields.vue';
 import { plain } from '../lib/format';
 import InvoiceSheetPage from './InvoiceSheetPage.vue';
 
-vi.mock('../../../../base/frontend/lib/phone', () => import('../__tests__/screen'));
+vi.mock('@erplora/ui/shell', (actual) => import('../../../../base/frontend/__tests__/narrow-page').then((m) => m.shellWithNarrowPage(actual)));
+vi.mock('../../../../base/frontend/lib/desktop', () => import('../__tests__/screen'));
 
 const KEEPER = withMenu('invoice', { ...OWNER, permissions: [...OWNER.permissions, 'invoice.view_quote', 'invoice.add_quote'] });
 

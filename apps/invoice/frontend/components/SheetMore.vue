@@ -1,17 +1,16 @@
 <script setup lang="ts">
 // The sheet's own «⋮» on a desktop and a tablet (INVOICE-F39). On a phone the bar's «⋮» is the only one, and this is its
 // row «Save as template».
-import { HubIcon, TopbarButton } from '@erplora/ui/shell';
+import { HubIcon, TopbarButton, useNarrowPage } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed } from 'vue';
 
-import { usePhone } from '../../../../base/frontend/lib/phone';
 import type { SheetTemplates } from '../composables/useSheetTemplates';
 import { KEEP_OPTION, type TemplateMenu } from '../composables/useTemplateMenu';
 
 const props = defineProps<{ templates: SheetTemplates; menu: TemplateMenu }>();
 
-const phone = usePhone();
+const phone = useNarrowPage();
 const expanded = computed(() => props.menu.open.value && props.menu.kind.value === 'more');
 </script>
 

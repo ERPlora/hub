@@ -203,7 +203,7 @@ guarda, pero ninguna mesa puede pagar hasta encenderla.
 Implicados: REDSYS-F01, REDSYS-F03, ONLINE_ORDER-F03
 
 ### REDSYS-F03 El cliente paga la cuenta de su mesa con la tarjeta
-Estado: no hecho — faltan la cuenta en la página de la mesa, el intento de pago y el paso a la página de Redsys
+Estado: no hecho — faltan la cuenta en la página de la mesa y el paso a la página de Redsys
 Vertical: restaurante
 Actor: cliente (sin sesión)
 Pantalla: Página de la mesa

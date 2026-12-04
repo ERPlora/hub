@@ -19,7 +19,7 @@ pasa por caja a recoger su tique.
 | Permisos | `redsys.view_payment` (también el empleado), `redsys.change_payment` (propietario, administrador y responsable) y `redsys.manage_settings` (propietario y administrador); `redsys.pay` y `redsys.notify`, que ningún rol nombra: el primero lo añade Pedidos online al visitante de la página de la mesa y el segundo llega con el aviso firmado de Redsys |
 | Modelos | `Settings` (una fila como mucho; la clave, sellada), `Payment` (un intento de pago, con su número de pedido único), `Refund` (dinero por devolver; una devolución de Ventas, una sola vez) y `OrderCounter` (el último número de pedido, una fila como mucho). Lo de Ventas se guarda por su id, sin claves ajenas |
 | Pantallas | ninguna |
-| Operaciones | 1 consultas (`queries/`) y 2 acciones (`services/`), todas con `ai=`; 3 rutas en `/api/redsys/…`. `redsys.settings.set_key`, la clave secreta, no es herramienta del asistente ni se abre a las API keys |
+| Operaciones | 3 consultas (`queries/`) y 3 acciones (`services/`), todas con `ai=`; 3 rutas en `/api/redsys/…`, las de los ajustes. `redsys.settings.set_key`, la clave secreta, no es herramienta del asistente ni se abre a las API keys. `redsys.payment.offer`, `redsys.payment.start` y `redsys.payment.status`, las de la página de la mesa, son internas: sin ruta y fuera del asistente |
 | Eventos | `redsys.settings.updated`, con los campos que cambiaron |
 | En vivo | `redsys.settings.get` |
 | Entorno | `REDSYS_CREDENTIALS_KEY`, la clave Fernet con la que se sella la clave secreta (`signing_key.py`); sin ella, guardarla se rechaza |

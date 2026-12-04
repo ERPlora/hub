@@ -9,12 +9,11 @@
 // To whoever issues invoices, the page offers the assistant its tool, and what the assistant proposes waits on the sheet
 // for the person to accept or undo it (INVOICE-F40).
 import { InlineFeedback, useAssistantPageTools } from '@erplora/ui/components';
-import { AppPage, useSession } from '@erplora/ui/shell';
+import { AppPage, useNarrowPage, useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed } from 'vue';
 
 import BusinessMoneyError from '../../../../base/frontend/components/BusinessMoneyError.vue';
-import { usePhone } from '../../../../base/frontend/lib/phone';
 import InvoiceSheetTerms from '../components/InvoiceSheetTerms.vue';
 import RecipientFields from '../components/RecipientFields.vue';
 import SheetBody from '../components/SheetBody.vue';
@@ -40,7 +39,7 @@ const props = defineProps<{ quoteId?: string }>();
 
 const t = useT();
 const locale = useLocale();
-const phone = usePhone();
+const phone = useNarrowPage();
 const session = useSession();
 const { draft, source, quote, ready, issuer, brand, figures, rateLabel, issue, sheet, proposals, templates, heading, withheld } = useInvoiceSheet(
   () => props.quoteId,
