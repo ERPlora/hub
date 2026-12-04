@@ -3,7 +3,8 @@
 // looks up and the data it leaves (the merchant code, whether the secret key is saved, whether a test payment charges
 // here), in English and in Spanish, at the three sizes; saving the key is never a step. A payment from a table's page
 // too: what starts it («a customer goes to pay their check by card»), its reads and its action, and the datum that says
-// whether a check can be paid. Nothing is saved.
+// whether a check can be paid; and the bank's notice of it: the action, and what it starts (the payment charged, not
+// made, or to give back). Nothing is saved.
 import { expect, test } from '@playwright/test';
 
 import { eventsOpenIn, lookUp, option, withAppsOn } from './flow-helpers';
@@ -25,6 +26,12 @@ const LANGUAGES = [
       status: 'Read how a card payment from a table is going',
       start: "Start paying a table's check by card",
       payable: 'Can be paid',
+      notice: {
+        action: "Take the bank's notice of a card payment",
+        paid: 'a card payment from a table is charged',
+        declined: 'a card payment from a table is not made',
+        refund: 'a card payment from a table is to be given back',
+      },
     },
   },
   {
@@ -41,6 +48,12 @@ const LANGUAGES = [
       status: 'Leer cómo va un pago con tarjeta desde una mesa',
       start: 'Empezar a pagar con tarjeta la cuenta de una mesa',
       payable: 'Se puede pagar',
+      notice: {
+        action: 'Recibir el aviso del banco de un pago con tarjeta',
+        paid: 'se cobra un pago con tarjeta desde una mesa',
+        declined: 'un pago con tarjeta desde una mesa no se hace',
+        refund: 'hay que devolver un pago con tarjeta desde una mesa',
+      },
     },
   },
 ] as const;
@@ -89,6 +102,14 @@ for (const language of LANGUAGES) {
         await started.scrollIntoViewIfNeeded();
         expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
         await capture(page, `FLOW-REDSYS-PAYMENT-events-${language.code}-${at}`);
+        const notice = words.notice;
+        await expect(option(page, 'flow-trigger-event', 'redsys.payment.paid')).toHaveText(`${notice.paid} ${language.app}`);
+        await expect(option(page, 'flow-trigger-event', 'redsys.payment.declined')).toHaveText(`${notice.declined} ${language.app}`);
+        const refund = option(page, 'flow-trigger-event', 'redsys.refund.requested');
+        await expect(refund).toHaveText(`${notice.refund} ${language.app}`);
+        await refund.scrollIntoViewIfNeeded();
+        expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+        await capture(page, `FLOW-REDSYS-NOTICE-events-${language.code}-${at}`);
         await started.click();
 
         await lookUp(editor, 's1', { operation: 'redsys.payment.offer', said: `${words.offer} ${language.app}` });
@@ -96,6 +117,11 @@ for (const language of LANGUAGES) {
         await editor.locator('[data-testid=flow-editor-add-command]').click();
         await editor.locator('[data-testid=flow-step-action-s3] input').click();
         await expect(option(page, 'flow-step-action-s3', 'redsys.payment.start')).toHaveText(`${words.start} ${language.app}`);
+        const notify = option(page, 'flow-step-action-s3', 'redsys.payment.notify');
+        await expect(notify).toHaveText(`${words.notice.action} ${language.app}`);
+        await notify.scrollIntoViewIfNeeded();
+        expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+        await capture(page, `FLOW-REDSYS-NOTICE-action-${language.code}-${at}`);
         await option(page, 'flow-step-action-s3', 'task.task.create').click();
         await editor.locator('[data-testid=flow-step-param-s3-title-insert]').click();
         const payable = page.locator('[data-testid="flow-picker-steps.s1.payable"]');
