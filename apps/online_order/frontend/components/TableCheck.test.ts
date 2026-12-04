@@ -49,6 +49,16 @@ async function setup(answers: Record<string, Answer[]>, orders: PublicOrderOut[]
   return { ...mounted, call, asked };
 }
 
+type Page = Awaited<ReturnType<typeof setup>>;
+
+/** «See the check», then «Pay by card», as the customer taps them. */
+async function payFromTheSheet(s: Page): Promise<void> {
+  await click(s.inDoc('oo-check-view'));
+  await settle();
+  await click(s.inDoc('oo-check-sheet-submit'));
+  await settle();
+}
+
 function posting() {
   const posted: HTMLFormElement[] = [];
   vi.spyOn(HTMLFormElement.prototype, 'submit').mockImplementation(function (this: HTMLFormElement) {
@@ -96,10 +106,7 @@ describe('TableCheck', () => {
   it('pays the check it shows and leaves for the bank’s page with the signed form, keeping the payment', async () => {
     const posted = posting();
     const s = await setup({ 'online_order.public.check': [CHECK], 'online_order.public.pay': [STARTED], 'online_order.public.payment': ['hang'] });
-    await click(s.inDoc('oo-check-view'));
-    await settle();
-    await click(s.inDoc('oo-check-sheet-submit'));
-    await settle();
+    await payFromTheSheet(s);
     expect(s.asked('online_order.public.pay')).toEqual([{ code: CODE, order_id: 'order-1', version: 3 }]);
     expect(posted.map((form) => [form.action, Object.fromEntries(new FormData(form))])).toEqual([[STARTED.url, STARTED.fields]]);
     expect(sessionStorage.getItem(`online_order.payment.${CODE}`)).toBe('pay-1');
@@ -109,10 +116,7 @@ describe('TableCheck', () => {
   it('lets the customer pay again when the browser comes back from the bank’s page without reloading it', async () => {
     posting();
     const s = await setup({ 'online_order.public.check': [CHECK], 'online_order.public.pay': [STARTED], 'online_order.public.payment': ['hang'] });
-    await click(s.inDoc('oo-check-view'));
-    await settle();
-    await click(s.inDoc('oo-check-sheet-submit'));
-    await settle();
+    await payFromTheSheet(s);
     window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }));
     await settle();
     expect((s.inDoc('oo-check-sheet-submit') as HTMLButtonElement).disabled).toBe(false);
@@ -122,10 +126,7 @@ describe('TableCheck', () => {
     const posted = posting();
     const changed = { ...CHECK, total: 3070, discount: 0, version: 4 };
     const s = await setup({ 'online_order.public.check': [CHECK, CHECK, changed], 'online_order.public.pay': [CHANGED] });
-    await click(s.inDoc('oo-check-view'));
-    await settle();
-    await click(s.inDoc('oo-check-sheet-submit'));
-    await settle();
+    await payFromTheSheet(s);
     expect(posted).toHaveLength(0);
     expect(s.asked('online_order.public.check')).toHaveLength(3);
     expect(words(s.inDoc('oo-check-pay-error')!)).toBe('The check has changed. Review it and pay again.');
@@ -135,10 +136,7 @@ describe('TableCheck', () => {
   it('says why too many attempts are refused, and leaves for nowhere', async () => {
     const posted = posting();
     const s = await setup({ 'online_order.public.check': [CHECK], 'online_order.public.pay': [TOO_MANY] });
-    await click(s.inDoc('oo-check-view'));
-    await settle();
-    await click(s.inDoc('oo-check-sheet-submit'));
-    await settle();
+    await payFromTheSheet(s);
     expect(posted).toHaveLength(0);
     expect(words(s.inDoc('oo-check-pay-error')!)).toBe(TOO_MANY.message);
     expect((s.inDoc('oo-check-sheet-submit') as HTMLButtonElement).disabled).toBe(false);
@@ -146,10 +144,7 @@ describe('TableCheck', () => {
 
   it('says there is no connection when the payment does not reach the restaurant', async () => {
     const s = await setup({ 'online_order.public.check': [CHECK], 'online_order.public.pay': [new TypeError('Failed to fetch')] });
-    await click(s.inDoc('oo-check-view'));
-    await settle();
-    await click(s.inDoc('oo-check-sheet-submit'));
-    await settle();
+    await payFromTheSheet(s);
     expect(words(s.inDoc('oo-check-pay-error')!)).toBe('No connection. Check it and pay again.');
   });
 
