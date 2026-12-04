@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { A, api, HUB_DIR, login, psql, shown, signedInSpanish } from './helpers';
+import { A, api, HUB_DIR, login, psql, saveSessionForTheSweep, shown, signedInSpanish } from './helpers';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { snapshotSeries } from './invoice-helpers';
 import { refundAll } from './sale-approval-helpers';
@@ -138,6 +138,7 @@ test('SALE-F28: in Spanish the filter and the sale read «Pago online»', async 
   await lookupOption(payment, 'Online payment').click();
   await funnel(page).panel.locator('[data-testid=sales-table-filters-apply]').click();
   await expect(row(page, online)).toContainText('Pago online');
+  await saveSessionForTheSweep(context);
   await context.close();
 });
 
