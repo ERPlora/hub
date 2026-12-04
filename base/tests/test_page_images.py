@@ -10,6 +10,7 @@ from botocore.exceptions import ClientError
 from django.core.files.base import ContentFile
 from django.core.files.storage import storages
 from PIL import Image as PILImage
+from PIL import ImageFile
 
 from base import images, page_images
 from base.operations import hub_id
@@ -80,10 +81,13 @@ def test_a_logo_of_few_colours_is_made_smaller_smoothly(hub_files):
     "broken",
     [
         pytest.param(b"not an image", id="no image"),
-        pytest.param(picture((600, 600))[:-60], id="cut short"),
+        pytest.param(picture((600, 600))[:20], id="cut short"),
     ],
 )
-def test_a_broken_image_is_left_out_and_said_in_the_log(hub_files, caplog, broken):
+# WeasyPrint, once imported, has Pillow read an image cut short as far as it goes.
+@pytest.mark.parametrize("read_as_far_as_it_goes", [False, True])
+def test_a_broken_image_is_left_out_and_said_in_the_log(hub_files, caplog, monkeypatch, broken, read_as_far_as_it_goes):
+    monkeypatch.setattr(ImageFile, "LOAD_TRUNCATED_IMAGES", read_as_far_as_it_goes)
     keep(broken)
 
     with caplog.at_level(logging.WARNING, logger="base.page_images"):
