@@ -139,7 +139,7 @@ pantalla más estrecha que la hoja, el A4 entero se encoge al ancho, sin cortars
 {número}» y los botones de solo icono, que dicen su nombre al pasar el ratón: «Imprimir / PDF», «Descargar PDF» y, para
 quien emite facturas, «Enviar por correo» y «Marcar pagada» (este, solo en las que están «Emitida» o «Vencida» y no
 son rectificativas); para quien rectifica, «Rectificar» (solo en las que no son rectificativas, no están canceladas
-ni sustituidas); y «Factura completa», con su texto, en un tique que no se ha sustituido. En el teléfono esas acciones
+ni sustituidas); y «Factura completa», con su texto, en un tique que no se ha sustituido. En una pantalla estrecha esas acciones
 van al «⋮» de la barra.
 
 Encima del A4, la etiqueta de su estado y lo que el A4 no dice: si es una factura completa o una rectificativa de una
@@ -209,8 +209,8 @@ columna lleva el nombre del impuesto del territorio fiscal del negocio: «IVA %�
 tiene regla de su impuesto. Los totales se calculan mientras se escribe; bajo ellos, la «Retención de IRPF» («Sin
 retención» de entrada; 15 %, 7 %, 1 % o 19 %), que no sale en una serie de tiques ni en un negocio de fuera de España y,
 elegida, añade a los totales lo retenido y el «Total a pagar». El **+** entre los bloques añade un texto con título, la
-nota al pie o un anexo; la forma de pago no, porque es la de la factura. «Emitir factura» va en la barra y, en el teléfono,
-abajo, junto al total; está en gris hasta que el negocio ha dicho su moneda. Con algo a medias, encima de la hoja sale
+nota al pie o un anexo; la forma de pago no, porque es la de la factura. «Emitir factura» va en la barra y, en una pantalla
+estrecha, abajo, junto al total; está en gris hasta que el negocio ha dicho su moneda. Con algo a medias, encima de la hoja sale
 «Hay partes de la factura sin completar.» y cada falta bajo su sitio; un rechazo del servidor sale encima de la hoja, y
 bajo su campo cuando es de un campo, y lo escrito se queda. Emitida, se abre su ficha.
 
@@ -243,9 +243,10 @@ título («Nuevo presupuesto» o «Presupuesto {número}») y los botones de sol
 como enviado» (solo en borrador), «Marcar como aceptado» y «Marcar como rechazado» (en borrador o pendiente) y «Guardar»,
 con su texto, mientras se puede cambiar. Mientras se puede cambiar, también el modelo (INVOICE-F39): en escritorio, un
 botón con su nombre, que abre la lista de los modelos guardados con el de la hoja marcado, y el «⋮» («Más opciones de la
-hoja»), con «Guardar como modelo» para quien lleva las series; en la tableta, todo en ese «⋮»; en el teléfono, en el «⋮» de
+hoja»), con «Guardar como modelo» para quien lleva las series; en la tableta, todo en ese «⋮»; en una pantalla estrecha, en el «⋮» de
 la barra, «Modelo», que abre la lista, y «Guardar como modelo». Sin modelos guardados no hay botón de modelo ni lista. Aceptado, para quien también emite facturas, «Convertir en factura», con su texto,
-que abre la hoja de su factura. En el teléfono esas acciones van al «⋮» de la barra y abajo quedan el total y «Guardar» (o
+que abre la hoja de su factura. En una pantalla estrecha (el teléfono, o la tableta con el panel del asistente abierto) esas
+acciones van al «⋮» de la barra y abajo quedan el total y «Guardar» (o
 «Convertir en factura»). Las
 acciones que actúan sobre el presupuesto (el PDF, el correo, enviado, aceptado y rechazado) guardan antes lo escrito; si
 no se puede guardar, no siguen y la hoja dice por qué.
@@ -277,8 +278,8 @@ si aún no hay; va siempre bajo los totales, encima del primer anexo) y «Anexo�
 lleva su asa y su «⋮» («Subir», «Bajar», «Duplicar» y «Quitar», que avisa «Bloque quitado» con «Deshacer»); la nota al
 pie, solo «Quitar» («Nota al pie quitada», con «Deshacer»). Arrastrar por el asa reordena lo que va encima de la tabla o
 lo que va bajo los totales; para pasar al otro lado de la tabla, «⋮ › Subir» o «⋮ › Bajar», o el teclado: Espacio sobre
-el asa lo levanta, las flechas lo mueven, Espacio lo suelta y Escape lo deja donde estaba. En el teléfono, los menús
-salen desde abajo, con «Cancelar».
+el asa lo levanta, las flechas lo mueven, Espacio lo suelta y Escape lo deja donde estaba. En una pantalla estrecha, los
+menús salen desde abajo, con «Cancelar».
 
 «Guardar como modelo» abre su ventana: «Guardar en» (solo si la hoja usa un modelo: «Un modelo nuevo», que es como se abre,
 o ese modelo, con el botón de solo icono «Quitar el modelo» al lado), «Nombre», «Logo» (el propio del modelo, que se elige,
@@ -1446,8 +1447,9 @@ Pasos:
    cambia; uno aceptado lleva «Convertir en factura», que abre la hoja de su factura con todo lo del presupuesto: el
    cliente, «A la atención de», las partidas con sus secciones y sus notas, los bloques libres y la nota al pie. Allí se
    quita el bloque que no deba ir a la factura.
-8. En el teléfono, la hoja ocupa el ancho, cada partida se lee en tres líneas, las acciones de la barra van a su «⋮», el
-   total y «Guardar» quedan abajo y los menús salen desde abajo.
+8. En una pantalla estrecha (el teléfono, o la tableta con el panel del asistente abierto), la hoja ocupa el ancho, cada
+   partida se lee en tres líneas, las acciones de la barra van a su «⋮», el total y «Guardar» quedan abajo y los menús
+   salen desde abajo.
 Entra: el cliente o su ficha, «A la atención de», las filas en su orden (por la API, cada una dice si es una partida, una
 sección o una nota; una sección o una nota lleva solo su texto) y los bloques libres en su orden, cada uno con su título y
 su texto.

@@ -78,12 +78,13 @@ On top, the business's name and "Today" with the long date. Below, in this order
 - **The board of panels**, with "Customize panel" (⋮) at the top right.
 
 #### What each part brings
-<!-- from WORKBOOK.md sha256:13672a1e55bb -->
+<!-- from WORKBOOK.md sha256:393eb30c662e -->
 - **The business's name**: while it has none, a greeting by the hour ("Good morning", "Good afternoon", "Good evening").
 - **The templates**: up to four, with "Use this one", "See all templates" and "Not now".
-- **"My apps"**: on a phone, with six apps or more, the first four and "View all apps".
+- **"My apps"**: on a narrow screen (a phone, or a tablet with the assistant's panel open), with six apps or more, the
+  first four and "View all apps".
 - **Each step to set up**: its icon, its explanation, a label ("Needed to invoice", "Important", "Recommended", "Done"
-  or "Not available yet") and "Set up". The list, folded: five steps (two on a phone), first the ones that stop
+  or "Not available yet") and "Set up". The list, folded: five steps (two on a narrow screen), first the ones that stop
   invoicing, with "View all" and "Show less". When nothing is left: "Your business is ready".
 
 ### Home · Activity
@@ -339,8 +340,8 @@ Over the screen where the action was tried: what is approved, "Who approves it?"
 With the back button: how the API is called, "Download the OpenAPI file" and a section per app with its calls.
 
 ### Assistant
-<!-- from WORKBOOK.md sha256:e9ef01811fd3 -->
-The panel the "Assistant" sparkles of the top bar open (on a phone, inside "⋮", beside "My apps"), on the right. On a tablet
+<!-- from WORKBOOK.md sha256:e1ce9813a2fc -->
+The panel the "Assistant" sparkles of the top bar open (on a narrow screen, inside "⋮", beside "My apps"), on the right. On a tablet
 or a computer it stays beside the screen and pushes it, so they keep working with it open; on a phone it covers it,
 over a dark veil. At the top, "Assistant", "New conversation" once there is one and the "Close" ×. In the middle, the
 conversation: empty, the sparkles, the welcome sentence and the setup's shortcuts; then, the messages, each answer
@@ -554,7 +555,7 @@ On the Employees screens and the API documentation:
 | BASE-F135 | Talk to support in the chat | done |
 
 ### BASE-F01 See what the business still has to set up
-<!-- from WORKBOOK.md sha256:49193a64fb71 -->
+<!-- from WORKBOOK.md sha256:d16981332772 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary, The "You cannot issue invoices yet" notice
@@ -562,7 +563,7 @@ Steps:
   1. They come into the Home. In "Finish setting up your business" they see how many steps are done and a
      bar.
   2. Below, the steps left: first the ones that stop invoicing ("Needed to invoice", in red) and then the
-     "Important" ones, each group in the order the apps set, also on a phone, where only two rows fit. The
+     "Important" ones, each group in the order the apps set, also on a narrow screen, where only two rows fit. The
      "Recommended" ones show folded only if nothing else is left. "View all" shows every step, the done ones
      too, in the order the apps set.
   3. The platform's are "Your apps" (turn on at least one business app; Taxes, which every business is born
@@ -656,7 +657,7 @@ If it fails: if that step cannot be checked, it does not show.
 Involved: none
 
 ### BASE-F05 Open an app from "My apps"
-<!-- from WORKBOOK.md sha256:ef31a26b4e5a -->
+<!-- from WORKBOOK.md sha256:052a85e49a7c -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary, the top bar of any screen
@@ -672,7 +673,8 @@ Steps:
   2. The ones opened most in this browser go first.
   3. They tap a tile: the first screen of the app the person can open opens. An app that is being turned on says
      "Activating…" and opens nothing.
-  4. On a phone, with six apps or more, the first four show and "View all apps", which shows the rest.
+  4. On a narrow screen (a phone, or a tablet with the assistant's panel open), with six apps or more, the first four
+     show and "View all apps", which shows the rest.
      "Add apps", the last one, leads to Apps.
   5. To leave an app, the bar's back arrow: it is on every screen but the Home, also on the main screen of each app,
      always at the left end of the bar and only as its icon (its name, "Back", on hover and for the screen reader); on
@@ -2986,13 +2988,14 @@ it.".
 Involved: BASE-F90
 
 ### BASE-F92 Open and close the assistant's panel
-<!-- from WORKBOOK.md sha256:0063a7a68d0c -->
+<!-- from WORKBOOK.md sha256:0a926e6de05f -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
 Steps:
   1. With the session open, they tap the "Assistant" sparkles in the top bar, next to the bell. Tapping them again
-     closes it. On a phone, the sparkles and "My apps" go in "⋮" ("More actions"), so the title reads whole, and the
+     closes it. On a narrow screen (a phone, or a tablet with the assistant's panel open, which leaves it about
+     460 px), the sparkles and "My apps" go in "⋮" ("More actions"), so the title reads whole, and the
      bell and the help's "?" stay in sight: there, "Assistant" opens the panel as soon as the menu has finished
      closing, so what they type straight away goes to the chat's box and Enter sends it.
   2. The panel comes in from the right. On a tablet or a computer it takes a column beside the screen and pushes it:
