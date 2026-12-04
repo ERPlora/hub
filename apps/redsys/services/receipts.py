@@ -31,9 +31,9 @@ ON_THIS_DEVICE = {"queued": False, "job_id": None, "printer": None, "waits_for_d
     output=PaperOut,
     ai=AI(
         description="Gives the customer of an online payment from their table's QR, by its id from redsys.payment.list, "
-        "its receipt on the business's receipt device, when they come for it: the original the first time, "
-        "a duplicate after. Without a device for it, or with its fiscal document still pending, it fails and says why: "
-        "nothing was queued. When the answer says no device for it is on, say it waits in its queue, never that it is "
+        "its receipt on the business's receipt device, when they come for it: the original while it is still pending, "
+        "a duplicate after. Without a receipt device, or with its fiscal document still pending, it fails and says why: "
+        "nothing was queued. When the answer says it waits for a device, say it waits in its queue, never that it is "
         "done. It creates no fiscal document.",
         risk="normal",
         asks={
