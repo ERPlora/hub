@@ -498,6 +498,7 @@ msgstr "último correo de la otra parte"
 msgid "reply footer"
 msgstr "pie de respuesta"
 
+msgctxt "email message"
 msgid "email"
 msgstr "correo"
 
