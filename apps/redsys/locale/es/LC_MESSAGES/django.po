@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: hub-next redsys\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 01:52+0100\n"
+"POT-Creation-Date: 2026-12-04 05:12+0100\n"
 "PO-Revision-Date: 2026-12-04 01:52+0100\n"
 "Last-Translator: ERPlora\n"
 "Language-Team: Spanish\n"
@@ -12,8 +12,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? "
-"1 : 2;\n"
+"Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;\n"
 
 #: apps.py:24
 msgid "Redsys"
@@ -276,3 +275,23 @@ msgstr "contador de pedidos"
 #: models.py:156
 msgid "order counters"
 msgstr "contadores de pedidos"
+
+#: schemas/settings.py:14
+msgid "Enter the secret key."
+msgstr "Escribe la clave secreta."
+
+#: schemas/settings.py:50
+msgid "Secret key"
+msgstr "Clave secreta"
+
+#: services/settings.py:18
+msgid "The live environment can only be chosen in the production Hub."
+msgstr "El entorno real solo se puede elegir en el Hub de producción."
+
+#: services/settings.py:19
+msgid "Enter your terminal's details first."
+msgstr "Pon primero los datos de tu TPV virtual."
+
+#: signing_key.py:11
+msgid "The secret key cannot be saved right now."
+msgstr "No se puede guardar la clave secreta en este momento."

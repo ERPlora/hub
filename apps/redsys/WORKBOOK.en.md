@@ -167,8 +167,8 @@ not on the check. Back from the bank, at the top, **Your payment** with the amou
 | REDSYS-F11 | Settle a refund Redsys has not made | not done | restaurant |
 
 ### REDSYS-F01 Enter the details of the bank's online terminal
-<!-- from WORKBOOK.md sha256:ef803cf659aa -->
-Status: not done — the settings with the encrypted key and their screen are missing
+<!-- from WORKBOOK.md sha256:a39ffd86bb71 -->
+Status: not done — its screen is missing
 Vertical: restaurant
 Actor: owner, administrator; the assistant, with the session of whoever speaks, everything but the secret key
 Screen: Settings
@@ -190,8 +190,8 @@ that it is typed in **Settings**.
 Involved: REDSYS-F02, REDSYS-F05, REDSYS-F10
 
 ### REDSYS-F02 Turn on paying the check from the table
-<!-- from WORKBOOK.md sha256:eaec4b4f1838 -->
-Status: not done — the setting and its effect on the table's page are missing
+<!-- from WORKBOOK.md sha256:49fc56b21fb0 -->
+Status: not done — its screen and its effect on the table's page are missing
 Vertical: restaurant
 Actor: owner, administrator; the assistant, with the session of whoever speaks
 Screen: Settings
@@ -203,7 +203,8 @@ Steps:
 In: the settings and, if it is on, Online orders.
 Out: the setting saved, with who and when; notice `redsys.settings.updated`.
 If it fails: nothing is saved and the notice says the reason. Without the merchant code, the terminal or the key, "Enter
-your terminal's details first.". With Online orders off it is saved, but no table can pay until it is turned on.
+your terminal's details first."; with the payment on, they cannot be left empty either. With Online orders off it is
+saved, but no table can pay until it is turned on.
 Involved: REDSYS-F01, REDSYS-F03, ONLINE_ORDER-F03
 
 ### REDSYS-F03 The customer pays their table's check by card
@@ -415,11 +416,11 @@ speaks), with the same rules and permissions, except the secret key, which is on
 the API, and what the customer's phone and Redsys use, which comes in through the Hub's public door.
 
 ### What it offers: queries
-<!-- from WORKBOOK.md sha256:4a4fed2d1440 -->
+<!-- from WORKBOOK.md sha256:f32a3548211d -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
-| The settings: the merchant code, the terminal, whether a key is saved, the environment, whether the live one can be chosen, whether tables can pay and whether the server can store keys; never the key | change the settings | F01, F02 | `redsys.settings.get` |
+| The settings: the merchant code, the terminal, whether a key is saved, the environment, whether the live one can be chosen, whether a test payment charges here, whether tables can pay, whether the details are complete to charge and whether the server can store keys; never the key | change the settings | F01, F02 | `redsys.settings.get` |
 | The online payments, from the most recent to the oldest, with search by check or order and a status filter, in pages (up to 100) | see the online payments | F06, F07, F08, F10, F11 | `redsys.payment.list` |
 | A payment by its id, with its lines, its sale and its refunds | see the online payments | F08, F09 | `redsys.payment.get` |
 | The document of a payment's sale, to print it on this device | see the online payments | F07 | `redsys.payment.receipt` |
@@ -454,11 +455,11 @@ The system's (no public route):
 | Takes a refund to ask for, and notes what Redsys answered | the sending of the refunds | F06, F10, F11 | `redsys.refund.claim`, `redsys.refund.record` |
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:a2c0095cbe1e -->
+<!-- from WORKBOOK.md sha256:01642610b69f -->
 
 | Notice | When | What it carries |
 |---|---|---|
-| `redsys.settings.updated` | The settings or the key are saved | The fields that changed (`fields`); never the key |
+| `redsys.settings.updated` | The settings or the key are saved | The fields that changed (`fields`; `key`, if a key was saved); never the key |
 | `redsys.payment.started` | A customer is going to pay | The payment (`id`), the check (`order_id`) and the amount (`amount`) |
 | `redsys.payment.paid` | The payment charges the check | The payment (`id`), the sale (`sale_id`), the check (`order_id`) and the amount (`amount`) |
 | `redsys.payment.declined` | The payment is not made | The payment (`id`) and the check (`order_id`) |

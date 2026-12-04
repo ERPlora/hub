@@ -4,7 +4,8 @@ El cliente sentado a la mesa paga su cuenta con la tarjeta desde su móvil, con 
 pasa por caja a recoger su tique.
 
 - **Estado**: en construcción, fuera de la tienda y de las plantillas. Hoy existen la app con sus permisos, sus modelos
-  con su migración y su admin; no tiene pantallas ni operaciones y ningún flujo está hecho (`REDSYS-F01` a `F11`).
+  con su migración, su admin y las operaciones de los ajustes; no tiene pantallas y ningún flujo está hecho (`REDSYS-F01`
+  a `F11`).
 - **Especificación**: [`WORKBOOK.md`](WORKBOOK.md) (en inglés, [`WORKBOOK.en.md`](WORKBOOK.en.md), hasta «Para quien lo
   mantiene»). Lo que se cambie de la app se cambia antes allí.
 
@@ -18,8 +19,10 @@ pasa por caja a recoger su tique.
 | Permisos | `redsys.view_payment` (también el empleado), `redsys.change_payment` (propietario, administrador y responsable) y `redsys.manage_settings` (propietario y administrador); `redsys.pay` y `redsys.notify`, que ningún rol nombra: el primero lo añade Pedidos online al visitante de la página de la mesa y el segundo llega con el aviso firmado de Redsys |
 | Modelos | `Settings` (una fila como mucho; la clave, sellada), `Payment` (un intento de pago, con su número de pedido único), `Refund` (dinero por devolver; una devolución de Ventas, una sola vez) y `OrderCounter` (el último número de pedido, una fila como mucho). Lo de Ventas se guarda por su id, sin claves ajenas |
 | Pantallas | ninguna |
-| Operaciones | 0 consultas, 0 acciones y 0 rutas |
-| Eventos | ninguno |
+| Operaciones | 1 consultas (`queries/`) y 2 acciones (`services/`), todas con `ai=`; 3 rutas en `/api/redsys/…`. `redsys.settings.set_key`, la clave secreta, no es herramienta del asistente ni se abre a las API keys |
+| Eventos | `redsys.settings.updated`, con los campos que cambiaron |
+| En vivo | `redsys.settings.get` |
+| Entorno | `REDSYS_CREDENTIALS_KEY`, la clave Fernet con la que se sella la clave secreta (`signing_key.py`); sin ella, guardarla se rechaza |
 | Tareas programadas | ninguna |
 | Migraciones | `0001_initial` (los cuatro modelos) |
 | Admin | Django admin de solo lectura sobre los ajustes, sin la clave, los pagos y las devoluciones en `hubs.erplora.com` |

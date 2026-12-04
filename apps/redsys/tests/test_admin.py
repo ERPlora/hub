@@ -8,9 +8,8 @@ from django.test import RequestFactory
 from apps.redsys.models import OrderCounter, Payment, Refund, Settings
 from base.tenancy.tests.concurrency import PLATFORM_HOST
 
-from .conftest import HUB_DB, make_payment, make_refund
+from .conftest import HUB_DB, SECRET, make_payment, make_refund, settings_saved
 
-KEY = "gAAAA-sealed"
 SHOWN = [Settings, Payment, Refund]
 
 
@@ -29,7 +28,8 @@ def test_the_counter_is_nobody_s_to_see():
 
 @HUB_DB
 def test_the_lists_and_the_pages_open_and_never_show_the_key(hub_staff):
-    settings = Settings.objects.create(merchant_code="999008881", terminal="001", key_token=KEY)
+    settings_saved()
+    settings = Settings.objects.get()
     payment = make_payment()
     refund = make_refund(payment)
     for row in (settings, payment, refund):
@@ -37,7 +37,8 @@ def test_the_lists_and_the_pages_open_and_never_show_the_key(hub_staff):
         for page in (path, f"{path}{row.pk}/change/"):
             response = hub_staff.get(page, HTTP_HOST=PLATFORM_HOST)
             assert response.status_code == 200, page
-            assert KEY not in response.content.decode(), page
+            assert settings.key_token not in response.content.decode(), page
+            assert SECRET not in response.content.decode(), page
     page = hub_staff.get(f"/admin/redsys/settings/{settings.pk}/change/", HTTP_HOST=PLATFORM_HOST)
     assert "999008881" in page.content.decode()
     assert payment.order_number in hub_staff.get("/admin/redsys/payment/", HTTP_HOST=PLATFORM_HOST).content.decode()

@@ -36,6 +36,8 @@ class RedsysConfig(LiveAppConfig):
     # Out of the store until a customer can pay.
     listed = False
     requires = ["sale"]
+    # What people call the bank's online terminal names this app.
+    assistant_synonyms = (("redsys", "tpv virtual", "tpvs virtuales", "virtual pos", "online terminal"),)
     default_auto_field = "django.db.models.BigAutoField"
     permissions = {
         VIEW_PAYMENT: _("See the online payments and print their receipt"),
