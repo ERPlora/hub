@@ -65,22 +65,31 @@ function heard(): { proposed: { customer?: Record<string, unknown>; rows?: unkno
   return JSON.parse(messages.filter((message) => message.role === 'tool').at(-1)?.content ?? '{}');
 }
 
+/** A new quote at `size`, with the card of Customers its document is for, and what the page sends to save. */
+async function newQuoteForACard(page: Page, size: { width: number; height: number }): Promise<string[]> {
+  await page.setViewportSize(size);
+  await openNewQuote(page);
+  expect((await api(page.context(), A, 'POST', '/customer/customers', CARD)).status).toBe(201);
+  const saves: string[] = [];
+  page.on('request', (request) => request.method() !== 'GET' && request.url().includes('/api/invoice/') && saves.push(request.url()));
+  return saves;
+}
+
+/** `file` attached with the person's words, then the model's `call` in the next message: the e2e's provider plays a call
+ *  only from a message of its own, and the conversation, the file in it, goes with every later message. */
+async function attachAndCall(page: Page, file: AttachedFile, words: string, call: Record<string, unknown>): Promise<void> {
+  await openAssistant(page);
+  await panel(page).locator('[data-testid="assistant-attach-input"]').setInputFiles(file);
+  await expect(panel(page).locator('[data-testid="assistant-file"]')).toHaveText([file.name]);
+  await ask(page, words);
+  await ask(page, `E2E-ASK ${TOOL} ${JSON.stringify(call)}`);
+  await expect(lastAnswer(page)).toHaveText(/^(Done\.|Hecho\.)$/);
+}
+
 for (const size of SIZES) {
   test(`a PDF attached on the open quote proposes its customer as the only card of Customers with its tax ID, at ${size.width}`, async ({ page }) => {
-    await page.setViewportSize(size);
-    await openNewQuote(page);
-    expect((await api(page.context(), A, 'POST', '/customer/customers', CARD)).status).toBe(201);
-    const saves: string[] = [];
-    page.on('request', (request) => request.method() !== 'GET' && request.url().includes('/api/invoice/') && saves.push(request.url()));
-
-    await openAssistant(page);
-    await panel(page).locator('[data-testid="assistant-attach-input"]').setInputFiles(QUOTE_PDF);
-    await expect(panel(page).locator('[data-testid="assistant-file"]')).toHaveText([QUOTE_PDF.name]);
-    // The e2e's provider plays a call only from a message of its own: the file goes with the person's words, and the
-    // conversation, the file in it, with every later message.
-    await ask(page, 'rellena la hoja con este presupuesto');
-    await ask(page, `E2E-ASK ${TOOL} ${JSON.stringify(FROM_THE_PDF)}`);
-    await expect(lastAnswer(page)).toHaveText(/^(Done\.|Hecho\.)$/);
+    const saves = await newQuoteForACard(page, size);
+    await attachAndCall(page, QUOTE_PDF, 'rellena la hoja con este presupuesto', FROM_THE_PDF);
     expect(JSON.stringify(chats(provider()).map((seen) => seen.body))).toContain('PRESUPUESTO 2026-017');
     expect(heard().proposed.at(-1)?.customer).toMatchObject({ name: CARD.company_name, from_customers: true, tax_id: CARD.tax_id, attention: 'Marta' });
 
@@ -165,17 +174,6 @@ const total = (page: Page): Locator => sheet(page).locator('[data-testid=sheet-t
 const proposals = (page: Page): Locator => sheet(page).locator('.sheet-proposal');
 const proposedRows = (page: Page): Locator => sheet(page).locator('[data-testid=sheet-proposal-1]');
 
-/** The document attached with the person's words, then the model's call in the next message (the e2e's provider plays a
- *  call only from a message of its own). */
-async function importDocument(page: Page, file: AttachedFile, words: string): Promise<void> {
-  await openAssistant(page);
-  await panel(page).locator('[data-testid="assistant-attach-input"]').setInputFiles(file);
-  await expect(panel(page).locator('[data-testid="assistant-file"]')).toHaveText([file.name]);
-  await ask(page, words);
-  await ask(page, `E2E-ASK ${TOOL} ${JSON.stringify(FROM_THE_DOCUMENT)}`);
-  await expect(lastAnswer(page)).toHaveText(/^(Done\.|Hecho\.)$/);
-}
-
 async function acceptAll(page: Page): Promise<void> {
   const accept = sheet(page).getByRole('button', { name: /^Accept: / });
   while ((await accept.count()) > 0) await accept.first().click();
@@ -184,13 +182,8 @@ async function acceptAll(page: Page): Promise<void> {
 
 for (const { format, number, file, ask: words, size } of FORMATS) {
   test(`a quote in ${format} attached on the open quote waits on the sheet whole, by sections, until accepted, at ${size.width}`, async ({ page }) => {
-    await page.setViewportSize(size);
-    await openNewQuote(page);
-    expect((await api(page.context(), A, 'POST', '/customer/customers', CARD)).status).toBe(201);
-    const saves: string[] = [];
-    page.on('request', (request) => request.method() !== 'GET' && request.url().includes('/api/invoice/') && saves.push(request.url()));
-
-    await importDocument(page, file, words);
+    const saves = await newQuoteForACard(page, size);
+    await attachAndCall(page, file, words, FROM_THE_DOCUMENT);
     expect(JSON.stringify(chats(provider()).map((seen) => seen.body))).toContain(`PRESUPUESTO ${number}`);
     expect(heard().proposed.map((said) => Object.keys(said).filter((key) => key !== 'where')[0])).toEqual(['rows', 'block', 'block', 'block', 'block', 'customer']);
     expect(heard().sheet.total_once_accepted).toMatch(/701[.,]80/);
@@ -215,7 +208,7 @@ for (const { format, number, file, ask: words, size } of FORMATS) {
 
 test('what still waits after an import changes by talking: the closing note goes and the hourly price rises', async ({ page }) => {
   await openNewQuote(page);
-  await importDocument(page, FORMATS[0].file, FORMATS[0].ask);
+  await attachAndCall(page, FORMATS[0].file, FORMATS[0].ask, FROM_THE_DOCUMENT);
   await ask(page, 'quita la nota del final y sube el precio por hora a 45 €');
   await ask(page, `E2E-ASK ${TOOL} ${JSON.stringify({ change: [{ block: 'Nota final', remove: true }, { row: 'Hora de desarrollo', price: 45 }] })}`);
   await expect(lastAnswer(page)).toHaveText(/^(Done\.|Hecho\.)$/);
