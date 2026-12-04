@@ -107,8 +107,3 @@ def test_a_name_nobody_knows_fails_as_the_name_server_says(monkeypatch):
     monkeypatch.setattr(socket, "getaddrinfo", resolver)
     with pytest.raises(OSError, match="not known"):
         outbound_address.checked("nowhere.invalid", 993)
-
-
-def test_the_host_and_port_of_an_address_in_a_url():
-    assert outbound_address.netloc(PUBLIC, 443) == f"{PUBLIC}:443"
-    assert outbound_address.netloc("2001:4860:4860::8888", 443) == "[2001:4860:4860::8888]:443"

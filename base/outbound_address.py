@@ -50,8 +50,3 @@ def checked(host: str, port: int, trusted: Collection[str] = ()) -> str:
     ):
         raise NotPublic(host)
     return addresses[0]
-
-
-def netloc(address: str, port: int) -> str:
-    """``address`` and ``port`` as the host of a URL (an IPv6 address in brackets)."""
-    return f"[{address}]:{port}" if ":" in address else f"{address}:{port}"

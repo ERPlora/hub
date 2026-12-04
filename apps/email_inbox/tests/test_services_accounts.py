@@ -23,6 +23,7 @@ from apps.email_inbox.tests.conftest import (
     events as recorded,
     make_account,
     make_conversation,
+    requested,
     run,
 )
 from apps.email_inbox.tests.fake_mail import fake_mail, fake_mail_certificate
@@ -153,9 +154,9 @@ def test_an_outgoing_server_inside_is_refused_on_its_own_field(fake_mail, mailbo
 
 
 @respx.mock
-def test_without_the_server_it_is_found_as_thunderbird_finds_it(fake_mail, mailbox, owner):
+def test_without_the_server_it_is_found_as_thunderbird_finds_it(fake_mail, mailbox, owner, public_names):
     fields = fake_mail.account_fields(ADDRESS)
-    respx.get(url__startswith="https://autoconfig.salon.example/").respond(
+    requested("https://autoconfig.salon.example/").respond(
         200,
         text=(
             '<clientConfig version="1.1"><emailProvider id="salon.example">'
@@ -251,10 +252,10 @@ def test_only_who_configures_connects(fake_mail, mailbox, make_user):
 
 
 @respx.mock
-def test_discover_finds_the_servers_and_keeps_nothing(owner):
-    respx.get(url__startswith="https://autoconfig.gmail.com/").respond(404)
-    respx.get(url__startswith="https://gmail.com/").respond(404)
-    respx.get("https://autoconfig.thunderbird.net/v1.1/gmail.com").respond(
+def test_discover_finds_the_servers_and_keeps_nothing(owner, public_names):
+    requested("https://autoconfig.gmail.com/").respond(404)
+    requested("https://gmail.com/").respond(404)
+    requested("https://autoconfig.thunderbird.net/v1.1/gmail.com").respond(
         200,
         text=(
             '<clientConfig version="1.1"><emailProvider id="gmail.com">'
@@ -289,8 +290,8 @@ def test_discover_refuses_microsoft_by_its_domain_without_asking_anyone(owner):
 
 
 @respx.mock
-def test_discover_refuses_microsoft_by_the_servers_found(owner):
-    respx.get(url__startswith="https://autoconfig.salon.example/").respond(
+def test_discover_refuses_microsoft_by_the_servers_found(owner, public_names):
+    requested("https://autoconfig.salon.example/").respond(
         200,
         text=(
             '<clientConfig version="1.1"><emailProvider id="salon.example">'

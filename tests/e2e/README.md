@@ -823,6 +823,34 @@ CI=1 pnpm e2e tests/e2e/whatsapp-inbox.spec.ts
 
 `HUB_INTERNAL_URL` sale de la orden (`http://127.0.0.1:<puerto del Hub>`): no se repite a mano.
 
+## La Bandeja de correo (`email-inbox-*.spec.ts`)
+
+Las specs de la bandeja hablan con los servidores de correo de mentira de la propia app
+(`apps/email_inbox/tests/fake_mail.py`: IMAP y SMTP en `127.0.0.1`, con su propia autoridad de certificados), nunca con
+una cuenta de verdad. El Hub solo conecta a una dirección pública de internet, así que el de la pila arranca con dos
+cosas más:
+
+- `DJANGO_SETTINGS_MODULE=config.settings_e2e`, que deja pasar la dirección de esta máquina
+  (`EMAIL_INBOX_TRUSTED_ADDRESSES`, un ajuste que nunca se lee del entorno). Sin él, conectar una cuenta dice «Ese
+  servidor no se puede usar: no es una dirección pública de internet.»;
+- `SSL_CERT_FILE` en el `ca-bundle.pem` de los servidores, para que confíe en su certificado como en cualquier otro.
+
+Los `manage.py shell` de `email-inbox-helpers.ts` (la lectura y los envíos que haría el worker) ya ponen los dos. Van
+exportados en la terminal del Hub y de las specs, no delante del `runserver`: una spec que reinicia el Hub
+(`dev-server.ts`) lo arranca con el entorno de las specs. No van en el paso 1 de «Varias ejecuciones a la vez», que
+comparte terminal con el SaaS: un `SSL_CERT_FILE` que aún no existe tumba todas sus llamadas salientes.
+
+```bash
+# 1. Los servidores de mentira, desde <hub-wt>, antes de las specs (escriben `ready` cuando escuchan):
+uv run python -m apps.email_inbox.tests.fake_mail --imap-port 1993 --smtp-port 1465 --state-dir /tmp/fake-mail \
+  --user citas@salon.example:secreto
+# 2. En la terminal del Hub y de las specs (el paso 3 de «Varias ejecuciones a la vez»), antes del runserver:
+export DJANGO_SETTINGS_MODULE=config.settings_e2e SSL_CERT_FILE=/tmp/fake-mail/ca-bundle.pem
+uv run python manage.py runserver 127.0.0.1:8030
+# 3. Las specs (E2E_FAKE_MAIL_DIR, E2E_FAKE_IMAP_PORT y E2E_FAKE_SMTP_PORT si no son los de arriba):
+CI=1 pnpm e2e tests/e2e/email-inbox-accounts.spec.ts
+```
+
 ## La QA maestra (`base-qa-master.spec.ts`)
 
 La QA maestra del Hub (BASE-F107, la del contrato `qa-hub` del hub viejo): un dueño nuevo se da de alta en las pantallas

@@ -80,7 +80,8 @@ def call(method: str, url: str, headers: dict[str, str], body: str, timeout: flo
         return Reply(BLOCKED, detail="That address is inside a private network, so it is not called.")
     except OSError as failure:
         return Reply(FAILED, detail=f"The name could not be resolved: {failure}")
-    target = urlunsplit(("https", outbound_address.netloc(pinned, port), parts.path or "/", parts.query, ""))
+    netloc = f"[{pinned}]:{port}" if ":" in pinned else f"{pinned}:{port}"
+    target = urlunsplit(("https", netloc, parts.path or "/", parts.query, ""))
     sent = {name: value for name, value in headers.items() if name.lower() != "host"}
     sent["Host"] = parts.netloc.rsplit("@", 1)[-1]
     for name, value in sent.items():
