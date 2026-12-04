@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: hub-next redsys\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 13:32+0100\n"
+"POT-Creation-Date: 2026-12-04 17:36+0100\n"
 "PO-Revision-Date: 2026-12-04 01:52+0100\n"
 "Last-Translator: ERPlora\n"
 "Language-Team: Spanish\n"
@@ -45,6 +45,10 @@ msgstr "Empezar un pago desde la página de una mesa"
 #: apps.py:50
 msgid "Receive Redsys's payment notices"
 msgstr "Recibir los avisos de pago de Redsys"
+
+#: apps.py:52
+msgid "Settings"
+msgstr "Ajustes"
 
 #: models.py:24
 msgctxt "redsys environment"
@@ -288,19 +292,19 @@ msgstr "Escribe la clave secreta."
 msgid "Secret key"
 msgstr "Clave secreta"
 
-#: services/notices.py:23
+#: services/notices.py:24
 msgid "This notice is not about a payment of this business."
 msgstr "Este aviso no es de un pago de este negocio."
 
-#: services/payments.py:28
+#: services/payments.py:27
 msgid "This check is paid with the staff."
 msgstr "Esta cuenta se paga con el personal."
 
-#: services/payments.py:29
+#: services/payments.py:28
 msgid "This check is already paid."
 msgstr "Esta cuenta ya está pagada."
 
-#: services/payments.py:30
+#: services/payments.py:29
 msgid "The check has changed. Review it and pay again."
 msgstr "La cuenta ha cambiado. Revísala y vuelve a pagar."
 

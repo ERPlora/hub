@@ -9,6 +9,8 @@ Para qué: las facturas que pide un cliente o se hacen a mano, sus rectificacion
 ## Punto de partida
 
 - VeriFactu enviando en pruebas (`verifactu-setup.md`) y tiques cobrados de días anteriores.
+- Tres presupuestos hechos antes de usar la app, uno en PDF, otro en Word y otro en Excel, inventados y sin datos de
+  clientes reales; el del PDF, de un cliente que ya tiene ficha en Clientes.
 
 ## Recorrido
 
@@ -51,3 +53,6 @@ Para qué: las facturas que pide un cliente o se hacen a mano, sus rectificacion
 37. INVOICE-F30 — la empresa acepta el primero y el particular rechaza el segundo: ya no se pueden cambiar y su página es su A4.
 38. INVOICE-F33 — el presupuesto aceptado, descargado en PDF: es el mismo A4 que enseña su página, en el mismo orden, con el logo y el color de su modelo, sin QR y sin «Factura» en ningún sitio.
 39. INVOICE-F35 — la hoja de su factura sale con todo lo del presupuesto y el NIF y la dirección de la empresa; en la serie del primer paso y quitando el bloque de la forma de pago, se emite: se abre la factura, que dice de qué presupuesto sale y lleva su modelo, y el presupuesto queda «Facturado» con el número de su factura.
+40. INVOICE-F41 — en la tableta, el presupuesto en PDF pasado a la hoja de uno nuevo; antes de aceptarlo, hablando, se le quita la nota del final y se sube el precio por hora: queda en borrador.
+41. INVOICE-F41 — en el ordenador, el de Word, de un cliente sin ficha: la ficha se elige después con «Asignar cliente».
+42. INVOICE-F41, INVOICE-F34 — en el teléfono, el de Excel: guardado y enviado por correo a su cliente.
