@@ -396,7 +396,7 @@ which charges what is there.
 Involved: INVENTORY-F21, CUSTOMER-F19, CUSTOMER-F20, TAX-F18
 
 ### SALE-F02 Charge by card or another method with no change
-<!-- from WORKBOOK.md sha256:90113c8b1041 -->
+<!-- from WORKBOOK.md sha256:e9a1ed40393d -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -415,7 +415,7 @@ each method's type, so that Cash register does not add it to the cash.
 If it fails: the POS does not talk to the card terminal: if the card is declined, close the sheet
 without confirming. A method the business does not allow or that is no longer active is refused: "That
 payment method is not available in this business.".
-Involved: none
+Involved: REDSYS-F05
 
 ### SALE-F03 Split the payment across several payment methods
 <!-- from WORKBOOK.md sha256:b7be83b4424f -->
@@ -1197,7 +1197,7 @@ be read, "Unavailable".
 Involved: STAFF-F21, BASE-F06, BASE-F07, BASE-F08, BASE-F119, SALE-F27, SERVICE-F21, SERVICE-F24
 
 ### SALE-F29 See and reprint a sale's document
-<!-- from WORKBOOK.md sha256:9bb7183177f5 -->
+<!-- from WORKBOOK.md sha256:7407348f74fa -->
 Status: done
 Vertical: common
 Actor: employee (of their sales), manager (of all of them)
@@ -1256,10 +1256,10 @@ cannot be read, "Its VeriFactu record could not be read, and its paper never pri
 takes it but no device that is on prints its queue (none set up with it, or the one that has it, off), the ticket
 waits in that queue: the assistant says it waits in that printer's queue and will come out when a device set up to
 print it does, never that it has reprinted it.
-Involved: INVOICE-F01, INVOICE-F02, INVOICE-F04, INVOICE-F06, INVOICE-F18, INVOICE-F21, PRINTING-F08, VERIFACTU-F19, SALE-F21, SALE-F34, BASE-F97
+Involved: INVOICE-F01, INVOICE-F02, INVOICE-F04, INVOICE-F06, INVOICE-F18, INVOICE-F21, PRINTING-F08, VERIFACTU-F19, SALE-F21, SALE-F34, BASE-F97, REDSYS-F07
 
 ### SALE-F30 Void a charged sale
-<!-- from WORKBOOK.md sha256:f0831c2c8ad4 -->
+<!-- from WORKBOOK.md sha256:1007229282e0 -->
 Status: done
 Vertical: common
 Actor: manager; cashier, with a manager's approval
@@ -1290,10 +1290,10 @@ manager's approval.". The approved void does the same as the manager's, only onc
 invoice in the same void, the voucher sessions that go back, the stock and the customer's record; who
 approved it, or that whoever may do it did it by themselves, stays in **Employees › Approvals**. If the role
 becomes "No" with the window open, the void is refused and nothing is voided, even if a manager had already approved it.
-Involved: INVENTORY-F23, CUSTOMER-F21, INVOICE-F07, BASE-F84, BASE-F85
+Involved: INVENTORY-F23, CUSTOMER-F21, INVOICE-F07, BASE-F84, BASE-F85, REDSYS-F10
 
 ### SALE-F31 Refund a sale (all of it, part of it or through another method)
-<!-- from WORKBOOK.md sha256:a78b311b17a5 -->
+<!-- from WORKBOOK.md sha256:f96f2e1ae96c -->
 Status: done
 Vertical: common
 Actor: manager; cashier, with a manager's approval
@@ -1333,7 +1333,7 @@ nothing is refunded and the window says "This needs a manager's approval.". The 
 same, only once, with its corrective invoice and the voucher sessions that go back; who approved it, or that
 whoever may do it did it by themselves, stays in **Employees › Approvals**. If the role becomes "No" with the
 window open, the refund is refused and nothing is refunded, even if a manager had already approved it.
-Involved: INVENTORY-F24, CUSTOMER-F22, INVOICE-F09, INVOICE-F10, BASE-F84, BASE-F85
+Involved: INVENTORY-F24, CUSTOMER-F22, INVOICE-F09, INVOICE-F10, BASE-F84, BASE-F85, REDSYS-F10
 Customers takes what was refunded off the record's spending on hearing "sale refunded" (CUSTOMER-F22)
 and Inventory puts back the units that go back (INVENTORY-F24), once per refund.
 
@@ -1375,7 +1375,7 @@ If it fails: there is no screen; repeating it changes nothing.
 Involved: CUSTOMER-F13
 
 ### SALE-F34 Set up the POS
-<!-- from WORKBOOK.md sha256:85864b490a9e -->
+<!-- from WORKBOOK.md sha256:0e474d5fa4fd -->
 Status: done
 Vertical: common
 Actor: manager, administrator
@@ -1400,7 +1400,7 @@ corrected; both come back if the next try is refused too. A refusal that names n
 try. Without permission, the fields are locked, there is no "Save" and "You do not have permission to
 change these settings. Ask an administrator if you need to." shows. If every payment method that exists is
 turned off, the POS goes back to accepting every active method.
-Involved: none
+Involved: REDSYS-F05
 
 ### SALE-F35 Add and order the open-price sections
 <!-- from WORKBOOK.md sha256:6d1c451fbcf9 -->

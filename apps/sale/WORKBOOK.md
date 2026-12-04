@@ -398,7 +398,7 @@ tipo de cada medio, para que Caja no lo sume al efectivo.
 Si falla: el TPV no habla con el datáfono: si la tarjeta se rechaza, cierra la hoja sin confirmar.
 Un medio que el negocio no permite o que ya no está activo se rechaza: «Esa forma de pago no está
 disponible en este negocio.».
-Implicados: ninguno
+Implicados: REDSYS-F05
 
 ### SALE-F03 Repartir el cobro entre varios medios de pago
 Estado: hecho
@@ -1198,7 +1198,7 @@ emitirlo.», y si no se puede leer su registro de VeriFactu, «No se pudo leer s
 nunca se imprime sin su QR.». Si la impresora lo recibe pero ningún dispositivo encendido imprime su cola (ninguno dado
 de alta con ella, o el que la tiene, apagado), el tique queda en esa cola: el asistente dice que queda en la cola de esa
 impresora y que saldrá cuando un dispositivo dado de alta la imprima, nunca que lo ha reimpreso.
-Implicados: INVOICE-F01, INVOICE-F02, INVOICE-F04, INVOICE-F06, INVOICE-F18, INVOICE-F21, PRINTING-F08, VERIFACTU-F19, SALE-F21, SALE-F34, BASE-F97
+Implicados: INVOICE-F01, INVOICE-F02, INVOICE-F04, INVOICE-F06, INVOICE-F18, INVOICE-F21, PRINTING-F08, VERIFACTU-F19, SALE-F21, SALE-F34, BASE-F97, REDSYS-F07
 
 ### SALE-F30 Anular una venta cobrada
 Estado: hecho
@@ -1233,7 +1233,7 @@ lo mismo que la del responsable, una sola vez: la rectificativa en la misma anul
 bono que vuelven, el stock y la ficha del cliente; quién la aprobó, o que la hizo por su cuenta quien puede, queda en
 **Empleados › Aprobaciones**. Si el rol pasa a «No» con la ventana abierta, la anulación se rechaza y no se
 anula nada, aunque un responsable ya la hubiera aprobado.
-Implicados: INVENTORY-F23, CUSTOMER-F21, INVOICE-F07, BASE-F84, BASE-F85
+Implicados: INVENTORY-F23, CUSTOMER-F21, INVOICE-F07, BASE-F84, BASE-F85, REDSYS-F10
 
 ### SALE-F31 Devolver una venta (toda, una parte o por otro medio)
 Estado: hecho
@@ -1277,7 +1277,7 @@ encargado.». La devolución aprobada es la misma, una sola vez, con su rectific
 bono que vuelven; quién la aprobó, o que la hizo por su cuenta quien puede, queda en **Empleados › Aprobaciones**.
 Si el rol pasa a «No» con la ventana abierta, la devolución se rechaza y no se devuelve nada, aunque un
 responsable ya la hubiera aprobado.
-Implicados: INVENTORY-F24, CUSTOMER-F22, INVOICE-F09, INVOICE-F10, BASE-F84, BASE-F85
+Implicados: INVENTORY-F24, CUSTOMER-F22, INVOICE-F09, INVOICE-F10, BASE-F84, BASE-F85, REDSYS-F10
 Clientes resta lo devuelto del gasto de la ficha al oír «venta devuelta» (CUSTOMER-F22) e Inventario
 repone las unidades que vuelven (INVENTORY-F24), una vez por devolución.
 
@@ -1342,7 +1342,7 @@ corrige ese campo; los dos vuelven si el siguiente intento también se rechaza. 
 hasta el siguiente intento. Sin permiso, los campos se bloquean, no hay «Guardar» y sale «No tienes permiso
 para cambiar estos ajustes. Pídeselo a un administrador si lo necesitas.». Si se apagan todos los medios de
 pago que existen, el TPV vuelve a aceptar todos los medios activos.
-Implicados: ninguno
+Implicados: REDSYS-F05
 
 ### SALE-F35 Dar de alta y ordenar las secciones del precio libre
 Estado: hecho
