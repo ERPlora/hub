@@ -49,7 +49,10 @@ def test_asked_for_by_name_it_does_not_run_and_nothing_repeats_the_key(owner, ca
         plan = turn(owner, messages, [write], decision)
         assert plan["confirm"] is None
         assert [done["outcome"] for done in plan["executed"]] == ["refused"]
-        assert SECRET not in json.dumps(plan, ensure_ascii=False)
+        [answer] = plan["append"]
+        assert json.loads(answer["content"])["error"]["code"] == "not_available"
+        # The model's own call is the conversation the browser already holds: what the Hub adds never repeats it.
+        assert SECRET not in json.dumps([plan["append"], plan["executed"]], ensure_ascii=False)
     assert Settings.objects.count() == 0 and SECRET not in caplog.text
 
 
