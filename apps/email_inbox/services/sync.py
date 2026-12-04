@@ -95,6 +95,7 @@ def record_sync(ctx: OperationContext, data: RecordSyncIn) -> dict:
     permission="email_inbox.view",
     input=RefreshIn,
     output=RefreshOut,
+    repeatable=True,
     ai={
         "description": "Not an assistant tool: opening the inbox reads now the accounts of whoever opens it.",
         "risk": "high",

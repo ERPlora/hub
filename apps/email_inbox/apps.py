@@ -14,6 +14,16 @@ from apps.email_inbox.events import ACCOUNT_CONNECTED, ACCOUNT_DISCONNECTED, ACC
 class EmailInboxConfig(LiveAppConfig):
     name = "apps.email_inbox"
     label = "email_inbox"
+    blueprint_stays = {
+        "Account": "outside",
+        "Folder": "outside",
+        "SenderRule": "outside",
+        "AccountAccess": "people",
+        "Conversation": "history",
+        "Message": "history",
+        "OutgoingFile": "history",
+        "Note": "history",
+    }
     kind = "app"
     verbose_name = _("Email inbox")
     icon = "ion:mail-outline"
