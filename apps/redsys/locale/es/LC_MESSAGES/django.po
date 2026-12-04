@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: hub-next redsys\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 15:46+0100\n"
+"POT-Creation-Date: 2026-12-04 16:08+0100\n"
 "PO-Revision-Date: 2026-12-04 01:52+0100\n"
 "Last-Translator: ERPlora\n"
 "Language-Team: Spanish\n"
@@ -283,6 +283,10 @@ msgstr "Ese pago no existe."
 #: queries/receipts.py:16
 msgid "This payment has no sale, so it has no receipt."
 msgstr "Este pago no tiene venta, así que no tiene tique."
+
+#: schemas/receipts.py:24
+msgid "Printed on this device"
+msgstr "Impreso en este dispositivo"
 
 #: schemas/settings.py:14
 msgid "Enter the secret key."

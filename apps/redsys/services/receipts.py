@@ -25,20 +25,20 @@ ON_THIS_DEVICE = {"queued": False, "job_id": None, "printer": None, "waits_for_d
     input=PrintIn,
     output=PaperOut,
     ai=AI(
-        description="Prints the receipt of an online payment, by its id from redsys.payment.list, on the receipt "
-        "printer, for the customer who paid from their table's QR and stops by the till: the original while it is left "
-        "to print, a duplicate after. With no receipt printer for it or its fiscal document still pending, it fails and "
-        "says why: nothing was printed. When the answer says no device that prints that printer is on, say it waits in "
-        "that printer's queue, never that it was printed. It creates no sale nor fiscal document.",
+        description="Prints the ticket of a card payment a customer made from their table's QR, by its id from "
+        "redsys.payment.list, for when they come for it: the original while it is left to print, a duplicate after. "
+        "When it cannot go to paper (no printer takes it, its fiscal document still pending) it fails and says why: "
+        "nothing was printed. When the answer says no device that prints that printer is on, say it waits in that "
+        "printer's queue, never that it was printed. It creates no sale nor fiscal document.",
         risk="normal",
         asks={
             "en": (
-                "print the receipt of what table 4 paid on the phone",
-                "the customer who paid by card from the table is at the till: give them their receipt",
+                "print the ticket of what table 4 paid on the phone",
+                "the customer who paid by card from the table wants their ticket",
             ),
             "es": (
-                "sácame el tique de lo que ha pagado la mesa 4 con el móvil",
-                "imprime el tique del cliente que ha pagado con el móvil desde la mesa",
+                "dame el tique de lo que ha pagado la mesa 4 con el móvil",
+                "el cliente que ha pagado con el móvil desde la mesa quiere su tique",
             ),
         },
     ),

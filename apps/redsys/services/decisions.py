@@ -40,7 +40,7 @@ def _undecided(ctx: OperationContext, data: PaymentRefIn) -> Payment:
     output=DecidedOut,
     ai={
         "description": "Marks an unconfirmed online payment as paid, by its id from redsys.payment.list, once its order "
-        "shows authorised in Redsys's portal: it charges the table's check with «Online payment» as Redsys's "
+        "shows authorised in Redsys's portal: it charges the table's check by the online payment method, as Redsys's "
         "confirmation does, with its fiscal document and its receipt. If the check can no longer be charged, the money "
         "is left to give back. A payment already confirmed or decided is refused.",
         "risk": "high",
