@@ -273,7 +273,7 @@ exist.
 Involved: the business's team
 
 ### EMAIL_INBOX-F03 Correct an account's password or server
-<!-- from WORKBOOK.md sha256:55cfa11aef66 -->
+<!-- from WORKBOOK.md sha256:529a6852b92e -->
 Status: done
 Vertical: common
 Actor: owner, administrator
@@ -285,7 +285,7 @@ Steps:
 2. In **Settings**, press **Correct** on the account's row, type the new password (or the server and the port) and
    press **Save**. Correcting asks for the password also when only the server changes: the Hub tries it before saving.
 3. The Hub tries the server again; if it accepts, the account goes back to "Connected" and what arrived in the meantime
-   is read at once.
+   is read within the minute.
 In: the new password or the server's settings.
 Out: the account with its new encrypted password; notice `email_inbox.account.updated`.
 If it fails: what the server says, in the window, and the account stays as it was. While the account asks to check the
@@ -310,7 +310,7 @@ If it fails: "The account could not be disconnected" with the reason, and the ac
 Involved: no other app
 
 ### EMAIL_INBOX-F05 Receive email in the inbox
-<!-- from WORKBOOK.md sha256:079338fa4d20 -->
+<!-- from WORKBOOK.md sha256:0a5b8aac62ff -->
 Status: done
 Vertical: common
 Actor: system
@@ -318,7 +318,7 @@ Screen: Inbox
 Steps:
 1. Someone writes to a connected address.
 2. The email shows up in the inbox at the next reading: every 5 minutes in a business someone has opened in the last
-   few days and, if nobody has come in for days, once an hour. Opening the inbox reads at once.
+   few days and, if nobody has come in for days, once an hour. Opening the inbox reads within the minute.
 3. Its conversation goes to the top with **Unread** added and the time of the last email; if the inbox or the
    conversation are open, they refresh on their own. A pending or closed conversation goes back to **Open**.
 4. An email that answers another goes into that thread's conversation; one without a thread starts a conversation. The

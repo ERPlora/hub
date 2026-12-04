@@ -280,7 +280,7 @@ Pasos:
 2. En **Ajustes**, pulsa **Corregir** en la fila de la cuenta y escribe la contraseña nueva (o el servidor y el puerto)
    y pulsa **Guardar**. Corregir pide la contraseña también al cambiar solo el servidor: con ella se prueba antes de
    guardar.
-3. El Hub vuelve a probar con el servidor; si acepta, la cuenta vuelve a «Conectada» y se lee en el acto lo que llegó
+3. El Hub vuelve a probar con el servidor; si acepta, la cuenta vuelve a «Conectada» y se lee en el minuto lo que llegó
    mientras tanto.
 Entra: la contraseña nueva o la configuración del servidor.
 Sale: la cuenta con su nueva contraseña cifrada; aviso `email_inbox.account.updated`.
@@ -312,7 +312,7 @@ Pantalla: Bandeja de entrada
 Pasos:
 1. Alguien escribe a una dirección conectada.
 2. El correo aparece en la bandeja en la siguiente lectura: cada 5 minutos en un negocio que alguien ha abierto en
-   los últimos días y, si lleva días sin que nadie entre, una vez por hora. Al abrir la bandeja se lee en el acto.
+   los últimos días y, si lleva días sin que nadie entre, una vez por hora. Al abrir la bandeja se lee en el minuto.
 3. Su conversación sube arriba con **Sin leer** sumado y la hora del último correo; si la bandeja o la conversación
    están abiertas, se refrescan solas. Una conversación pendiente o cerrada vuelve a **Abierta**.
 4. Un correo que contesta a otro entra en la conversación de ese hilo; uno sin hilo empieza una conversación. El mismo
