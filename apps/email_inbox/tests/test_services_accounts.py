@@ -40,11 +40,6 @@ PASSWORD = "app-password"
 
 
 @pytest.fixture
-def mailbox(fake_mail):
-    return fake_mail.add_user(ADDRESS, PASSWORD)
-
-
-@pytest.fixture
 def owner(make_user):
     return make_user("marta", role="hub_owner", first_name="Marta")
 

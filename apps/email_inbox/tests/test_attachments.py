@@ -47,11 +47,6 @@ def with_a_photo() -> bytes:
 
 
 @pytest.fixture
-def mailbox(fake_mail):
-    return fake_mail.add_user(ADDRESS, PASSWORD)
-
-
-@pytest.fixture
 def account(fake_mail, mailbox):
     return make_account(
         ADDRESS,
