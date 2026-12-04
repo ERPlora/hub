@@ -6,7 +6,7 @@
 // whether a check can be paid. Nothing is saved.
 import { expect, test } from '@playwright/test';
 
-import { eventsOpenIn, lookUp, option, withAppsOn } from './flow-helpers';
+import { eventsOpenIn, lookUp, option, stepsSaidAs, withAppsOn } from './flow-helpers';
 import { capture, horizontalOverflow, saveSessionForTheSweep } from './helpers';
 import { THREE_SIZES } from './screen';
 
@@ -91,18 +91,15 @@ for (const language of LANGUAGES) {
         await capture(page, `FLOW-REDSYS-PAYMENT-events-${language.code}-${at}`);
         await started.click();
 
-        await lookUp(editor, 's1', { operation: 'redsys.payment.offer', said: `${words.offer} ${language.app}` });
-        await lookUp(editor, 's2', { operation: 'redsys.payment.status', said: `${words.status} ${language.app}` });
-        await editor.locator('[data-testid=flow-editor-add-command]').click();
-        await editor.locator('[data-testid=flow-step-action-s3] input').click();
-        await expect(option(page, 'flow-step-action-s3', 'redsys.payment.start')).toHaveText(`${words.start} ${language.app}`);
-        await option(page, 'flow-step-action-s3', 'task.task.create').click();
-        await editor.locator('[data-testid=flow-step-param-s3-title-insert]').click();
-        const payable = page.locator('[data-testid="flow-picker-steps.s1.payable"]');
-        await expect(payable).toContainText(words.payable);
-        await payable.scrollIntoViewIfNeeded();
-        expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
-        await capture(page, `FLOW-REDSYS-PAYMENT-data-${language.code}-${at}`);
+        await stepsSaidAs(editor, {
+          reads: [
+            { operation: 'redsys.payment.offer', said: `${words.offer} ${language.app}` },
+            { operation: 'redsys.payment.status', said: `${words.status} ${language.app}` },
+          ],
+          action: { operation: 'redsys.payment.start', said: `${words.start} ${language.app}` },
+          datum: { name: 'payable', words: words.payable },
+          shot: `FLOW-REDSYS-PAYMENT-data-${language.code}-${at}`,
+        });
       });
     });
   }

@@ -1,11 +1,12 @@
-// flow: FLOW-F10 FLOW-F11 ONLINE_ORDER-F17
+// flow: FLOW-F10 FLOW-F11 ONLINE_ORDER-F17 REDSYS-F03 REDSYS-F04
 // Automations calls the online orders what they are, whether a table sends them or somebody orders ahead for pickup or
 // delivery: what starts it («an online order arrives», «the delivery addresses of a customer's online orders are
 // erased»), what a step looks up, and the data it leaves (where a delivery goes, a time that is of a pickup or of a
-// delivery, the order-ahead address), in English and in Spanish, at the three sizes. Nothing is saved.
+// delivery, the order-ahead address), in English and in Spanish, at the three sizes. Paying a table's check by card
+// from its page too: its two reads, its action and whether the check can be paid. Nothing is saved.
 import { expect, test } from '@playwright/test';
 
-import { eventsOpenIn, lookUp, option, withAppsOn } from './flow-helpers';
+import { eventsOpenIn, lookUp, option, stepsSaidAs, withAppsOn } from './flow-helpers';
 import { capture, horizontalOverflow } from './helpers';
 import { THREE_SIZES } from './screen';
 
@@ -23,6 +24,12 @@ const LANGUAGES = [
     settings: 'Read the online orders settings',
     data: { pickup_at: 'Pickup or delivery time', address: 'Address', postal_code: 'Postal code' },
     link: 'Order-ahead address',
+    pay: {
+      check: "Read what is left to pay of a table's check",
+      payment: 'Read how a card payment a phone started from its table is going',
+      start: "Start paying a table's check by card from its QR",
+      payable: 'Can be paid',
+    },
   },
   {
     code: 'es',
@@ -37,6 +44,12 @@ const LANGUAGES = [
     settings: 'Leer los ajustes de Pedidos online',
     data: { pickup_at: 'Hora de recogida o de entrega', address: 'Dirección', postal_code: 'Código postal' },
     link: 'Dirección para encargar',
+    pay: {
+      check: 'Leer lo que queda por pagar de la cuenta de una mesa',
+      payment: 'Leer cómo va un pago con tarjeta que un móvil ha empezado desde su mesa',
+      start: 'Empezar a pagar con tarjeta la cuenta de una mesa desde su QR',
+      payable: 'Se puede pagar',
+    },
   },
 ] as const;
 
@@ -68,6 +81,28 @@ for (const language of LANGUAGES) {
         await link.scrollIntoViewIfNeeded();
         expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
         await capture(page, `FLOW-ONLINE-ORDER-data-${language.code}-${at}`);
+      });
+    });
+  }
+}
+
+for (const language of LANGUAGES) {
+  const words = language.pay;
+  for (const size of THREE_SIZES) {
+    const at = `${size.width}x${size.height}`;
+    test(`paying a table's check from its page is said as what it is, in ${language.code} at ${at}`, async ({ browser }) => {
+      await withAppsOn({ browser, viewport: size, apps: ['online_order', 'redsys'] }, async (page) => {
+        const editor = await eventsOpenIn(page, language.code, language.happens);
+        await option(page, 'flow-trigger-event', 'online_order.order.sent').click();
+        await stepsSaidAs(editor, {
+          reads: [
+            { operation: 'online_order.public.check', said: `${words.check} ${language.app}` },
+            { operation: 'online_order.public.payment', said: `${words.payment} ${language.app}` },
+          ],
+          action: { operation: 'online_order.public.pay', said: `${words.start} ${language.app}` },
+          datum: { name: 'payable', words: words.payable },
+          shot: `FLOW-ONLINE-ORDER-PAY-${language.code}-${at}`,
+        });
       });
     });
   }

@@ -6,7 +6,10 @@ import { execFileSync } from 'node:child_process';
 import { type Browser, type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
 
 import { type CatalogShape, catalogNames, internalCodesIn, internalCodesInValues } from '../../apps/flow/frontend/__tests__/internal-codes';
-import { A, api, type Credentials, HUB_DIR, login, OWNER, psql, saveSessionForTheSweep, shown, turnOffTurnedOn, turnOnMissing } from './helpers';
+import {
+  A, api, capture, type Credentials, horizontalOverflow, HUB_DIR, login, OWNER, psql, saveSessionForTheSweep, shown, turnOffTurnedOn,
+  turnOnMissing,
+} from './helpers';
 import { settledCapture } from './screen';
 import { toastSaying } from './toast-helpers';
 import { OUTBOUND_AT_ONCE } from './whatsapp-helpers';
@@ -76,6 +79,33 @@ export async function lookUp(editor: Locator, step: string, read: { operation: s
   await editor.locator(`[data-testid=flow-step-action-${step}] input`).click();
   await expect(option(page, `flow-step-action-${step}`, read.operation)).toHaveText(read.said);
   await option(page, `flow-step-action-${step}`, read.operation).click();
+}
+
+/** In `editor`, its start chosen: a look-up of each of `steps.reads`, then a command whose list offers `steps.action` as
+ *  said, which becomes a task whose title opens «Which data?» on `steps.datum` of the first look-up, with its words,
+ *  nothing overflowing and the screen captured as `steps.shot`. Nothing is saved. */
+export async function stepsSaidAs(
+  editor: Locator,
+  steps: {
+    reads: { operation: string; said: string }[];
+    action: { operation: string; said: string };
+    datum: { name: string; words: string };
+    shot: string;
+  },
+): Promise<void> {
+  const page = editor.page();
+  for (const [index, read] of steps.reads.entries()) await lookUp(editor, `s${index + 1}`, read);
+  const command = `s${steps.reads.length + 1}`;
+  await editor.locator('[data-testid=flow-editor-add-command]').click();
+  await editor.locator(`[data-testid=flow-step-action-${command}] input`).click();
+  await expect(option(page, `flow-step-action-${command}`, steps.action.operation)).toHaveText(steps.action.said);
+  await option(page, `flow-step-action-${command}`, 'task.task.create').click();
+  await editor.locator(`[data-testid=flow-step-param-${command}-title-insert]`).click();
+  const datum = page.locator(`[data-testid="flow-picker-steps.s1.${steps.datum.name}"]`);
+  await expect(datum).toContainText(steps.datum.words);
+  await datum.scrollIntoViewIfNeeded();
+  expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+  await capture(page, steps.shot);
 }
 
 /** «Which data?» of the title of a task the automation creates when `event` happens (`happens`: the words of its kind
