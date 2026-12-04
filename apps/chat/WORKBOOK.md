@@ -130,7 +130,7 @@ como cualquier otra conversación de la bandeja.
 | Pantalla | Cargando | Vacía | Error | Sin permiso / app apagada |
 |---|---|---|---|---|
 | Ajustes | indicador | «No hay ninguna cuenta en la Bandeja de correo» con **Conectar cuenta** | el motivo + **Reintentar**; al guardar, el motivo encima de **Guardar** | «No tienes permiso» / «Esta app no está activa en este negocio» |
-| Página del chat | la conversación, en gris mientras llega | «¿En qué podemos ayudarte?» | un mensaje que no sale: encima del cuadro, «No se ha podido enviar el mensaje», con lo escrito y sus archivos conservados; la conversación que no carga: el motivo + **Reintentar** | chat cerrado: «El chat de <negocio> no está disponible»; con la app apagada, la página no existe |
+| Página del chat | un indicador mientras llega la conversación | «¿En qué podemos ayudarte?» | un mensaje que no sale: encima del cuadro, el motivo, con lo escrito y sus archivos conservados; la conversación que no carga: el motivo + **Reintentar** | chat cerrado: «El chat de <negocio> no está disponible»; con la app apagada, la página no existe |
 
 ## Flujos
 

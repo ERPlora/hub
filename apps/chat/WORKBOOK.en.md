@@ -129,12 +129,12 @@ arrive through the page carry the "Chat" mark and their messages "Through the ch
 any other conversation of the inbox.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:9cd9272429bc -->
+<!-- from WORKBOOK.md sha256:7c155bad7769 -->
 
 | Screen | Loading | Empty | Error | No permission / app off |
 |---|---|---|---|---|
 | Settings | indicator | "There is no account in the Email inbox" with **Connect account** | the reason + **Retry**; on saving, the reason above **Save** | "You do not have permission" / "This app is not active in this business" |
-| Chat page | the conversation, in grey while it arrives | "How can we help you?" | a message that does not go out: above the box, "The message could not be sent", with what was written and its files kept; the conversation that does not load: the reason + **Retry** | chat closed: "<business>'s chat is not available"; with the app off, the page does not exist |
+| Chat page | an indicator while the conversation arrives | "How can we help you?" | a message that does not go out: above the box, the reason, with what was written and its files kept; the conversation that does not load: the reason + **Retry** | chat closed: "<business>'s chat is not available"; with the app off, the page does not exist |
 
 ## Flows
 <!-- from WORKBOOK.md sha256:a27be972cc3d -->
