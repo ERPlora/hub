@@ -142,20 +142,24 @@ export async function runTable({ owner, run }: PhoneRun, number: string): Promis
 /** Today open all day for the pickup run `name` (a special day of Schedules, `openToday` to undo it) with orders ahead
  *  for pickup on, and `later`: half an hour from now on the business's clock, on the picker's five minutes, or empty
  *  past the day's end. */
-export async function openTodayForPickup(owner: BrowserContext, name: string): Promise<{ openToday: string; later: string }> {
-  const clock = await api<{ today: string; current_time: string }>(owner, A, 'GET', '/schedule/is_open');
+export async function openTodayForPickup(
+  owner: BrowserContext,
+  name: string,
+  origin = A,
+): Promise<{ openToday: string; later: string }> {
+  const clock = await api<{ today: string; current_time: string }>(owner, origin, 'GET', '/schedule/is_open');
   expect(clock.status, JSON.stringify(clock.data)).toBe(200);
   const [hours, minutes] = clock.data.current_time.split(':').map(Number);
   const at = Math.ceil((hours * 60 + minutes + 30) / 5) * 5;
   const later = at < 24 * 60 ? `${String(Math.floor(at / 60)).padStart(2, '0')}:${String(at % 60).padStart(2, '0')}` : '';
-  const open = await api<{ id: string }>(owner, A, 'POST', '/schedule/special_days', {
+  const open = await api<{ id: string }>(owner, origin, 'POST', '/schedule/special_days', {
     date: clock.data.today,
     name,
     is_closed: false,
     intervals: [{ open_time: '00:00', close_time: '00:00' }],
   });
   expect(open.status, JSON.stringify(open.data)).toBe(201);
-  await pickupOrders(owner, true);
+  await pickupOrders(owner, true, origin);
   return { openToday: open.data.id, later };
 }
 
@@ -176,6 +180,20 @@ export async function sendPickup(phone: Page, sheet: Locator, name: string, time
   await sheet.locator('[data-testid=oo-pickup-phone] input').fill('600 111 222');
   await pickTime(phone, sheet.locator('[data-testid=oo-pickup-time]'), time);
   await phone.locator('[data-testid=oo-order-sheet-submit]').last().click();
+}
+
+/** On the order's sheet, delivery picked and filled in: who it is for, where it goes and, unless empty, its time today. */
+export async function fillDelivery(
+  phone: Page,
+  sheet: Locator,
+  to: { name: string; address: string; postalCode: string; time: string },
+): Promise<void> {
+  await sheet.locator('[data-testid=oo-ahead-way-delivery]').click();
+  await sheet.locator('[data-testid=oo-pickup-name] input').fill(to.name);
+  await sheet.locator('[data-testid=oo-pickup-phone] input').fill('600 222 333');
+  await sheet.locator('[data-testid=oo-delivery-address] input').fill(to.address);
+  await sheet.locator('[data-testid=oo-delivery-postal-code] input').fill(to.postalCode);
+  if (to.time) await pickTime(phone, sheet.locator('[data-testid=oo-pickup-time]'), to.time);
 }
 
 /** The run's one order sent from the phone, under «Your orders», once it shows `status`. */
@@ -213,25 +231,26 @@ export async function standInForThePrintDialog(context: BrowserContext): Promise
 /** What `page` has printed so far, through the stand-in of `standInForThePrintDialog`. */
 export const printedQr = (page: Page) => page.evaluate(() => (window as unknown as { printed: PrintedQr }).printed);
 
-/** Orders ahead for pickup turned on or off in `a`, saved in the settings as the owner does (ONLINE_ORDER-F12). */
-export async function pickupOrders(owner: BrowserContext, on: boolean): Promise<void> {
-  const saved = await api(owner, A, 'POST', '/online_order/settings', { pickup_orders: on });
+/** Orders ahead for pickup turned on or off in `a` (or at `origin`), saved in the settings as the owner does (ONLINE_ORDER-F12). */
+export async function pickupOrders(owner: BrowserContext, on: boolean, origin = A): Promise<void> {
+  const saved = await api(owner, origin, 'POST', '/online_order/settings', { pickup_orders: on });
   expect(saved.status, JSON.stringify(saved.data)).toBe(200);
 }
 
-/** Orders ahead for delivery turned on or off in `a`, saved in the settings as the owner does (ONLINE_ORDER-F13). */
-export async function deliveryOrders(owner: BrowserContext, on: boolean): Promise<void> {
-  const saved = await api(owner, A, 'POST', '/online_order/settings', { delivery_orders: on });
+/** Orders ahead for delivery turned on or off in `a` (or at `origin`), saved in the settings as the owner does (ONLINE_ORDER-F13). */
+export async function deliveryOrders(owner: BrowserContext, on: boolean, origin = A): Promise<void> {
+  const saved = await api(owner, origin, 'POST', '/online_order/settings', { delivery_orders: on });
   expect(saved.status, JSON.stringify(saved.data)).toBe(200);
 }
 
-/** Delivery turned on in `a` with the run's own `zone`; the zone's id, for `stopDelivering`. */
+/** Delivery turned on in `a` (or at `origin`) with the run's own `zone`; the zone's id, for `stopDelivering`. */
 export async function deliverTo(
   owner: BrowserContext,
   zone: { name: string; postal_codes: string[]; min_order: number; delivery_fee: number },
+  origin = A,
 ): Promise<string> {
-  await deliveryOrders(owner, true);
-  const made = await api<{ id: string }>(owner, A, 'POST', '/online_order/delivery_zones', zone);
+  await deliveryOrders(owner, true, origin);
+  const made = await api<{ id: string }>(owner, origin, 'POST', '/online_order/delivery_zones', zone);
   expect(made.status, JSON.stringify(made.data)).toBe(201);
   return made.data.id;
 }
