@@ -51,5 +51,6 @@ apps/website/frontend/public/site.css.{% endcomment %}
     </div>
   </div>
 </footer>
-</body>
+{% if chat %}{% include "website/_chat_button.html" with chat=chat only %}
+{% endif %}</body>
 {% endblock %}

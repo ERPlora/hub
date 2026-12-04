@@ -32,6 +32,7 @@ from apps.website.tests.conftest import (
     ctx_for,
     full_content,
     google_reviews,
+    later,
     page_names,
 )
 from base.models import Hub
@@ -300,6 +301,58 @@ def test_is_published_says_whether_a_publication_is_live():
     assert public_home.is_published(hub) is True
     run("website.site.unpublish")
     assert public_home.is_published(hub) is False
+
+
+
+# The chat's button
+
+
+def open_chat() -> None:
+    """The business's Chat open, with an account of the Email inbox, and its website button switched on."""
+    from apps.email_inbox.tests.conftest import make_account
+
+    run("chat.settings.update", {"account_id": make_account().id})
+
+
+def chat_buttons(page: str) -> list[str]:
+    return re.findall(r'<a\b[^>]*href="([^"]*)"[^>]*\bdata-ep-chat\b', page)
+
+
+def test_an_open_chat_that_wants_it_puts_its_button_on_the_page(client):
+    # flow: WEBSITE-F10 — at the bottom right, to the chat page on the business's address.
+    open_chat()
+    publish()
+    assert chat_buttons(visit(client).content.decode()) == [f"/p/{A.key}/chat"]
+    assert 'aria-label="Escribir a Pepe&#x27;s Bistro"' in visit(client, language="es").content.decode()
+
+
+def test_without_the_chat_open_the_page_has_no_button(client):
+    publish()
+    assert chat_buttons(visit(client).content.decode()) == []
+
+
+def test_the_kept_page_follows_the_chat_s_switch_within_a_minute(client, monkeypatch):
+    open_chat()
+    publish()
+    assert chat_buttons(visit(client).content.decode()) == [f"/p/{A.key}/chat"]
+    run("chat.settings.update", {"website_button": False})
+    later(monkeypatch, 61)
+    assert chat_buttons(visit(client).content.decode()) == []
+    run("chat.settings.update", {"website_button": True})
+    later(monkeypatch, 122)
+    assert chat_buttons(visit(client).content.decode()) == [f"/p/{A.key}/chat"]
+    # One page kept for the publication, painted again each time.
+    assert cache.get(page_cache_key(A.key, 1, "en", local_day(""), "EUR"))["html"].count("data-ep-chat") == 1
+
+
+def test_with_the_chat_off_in_the_business_the_page_has_no_button(client, monkeypatch):
+    from apps.website import chat_button
+
+    open_chat()
+    on = chat_button.active_apps
+    monkeypatch.setattr(chat_button, "active_apps", lambda scope: on(scope) - {"chat"})
+    publish()
+    assert chat_buttons(visit(client).content.decode()) == []
 
 
 # Google's reviews
