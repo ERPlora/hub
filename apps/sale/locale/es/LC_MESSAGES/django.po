@@ -74,6 +74,9 @@ msgstr "de fábrica"
 msgid "active"
 msgstr "activo"
 
+msgid "offered at the till"
+msgstr "se ofrece en el TPV"
+
 msgid "position"
 msgstr "posición"
 
