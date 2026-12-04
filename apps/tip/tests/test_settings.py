@@ -95,6 +95,8 @@ def test_a_method_the_till_does_not_offer_has_no_suggestions_and_takes_no_tip_fr
     with pytest.raises(Conflict) as refusal:
         run("tip.settings.update", {"methods": [{"method_id": str(online.id), "suggestions": three}]})
     assert refusal.value.code == "sale.payment_method_not_available"
-    with pytest.raises(Conflict) as refusal:
-        add_tip(method="Online payment", sale_id=str(charge(payments=CARD).id))
-    assert refusal.value.code == "sale.payment_method_not_available"
+    sale = str(charge(payments=CARD).id)
+    for said in ({"method": "Online payment"}, {"method": None, "method_id": str(online.id)}):
+        with pytest.raises(Conflict) as refusal:
+            add_tip(**said, sale_id=sale)
+        assert refusal.value.code == "sale.payment_method_not_available"
