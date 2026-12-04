@@ -152,4 +152,32 @@ describe('useSheetProposals', () => {
   it('an invoice’s sheet takes no customer', () => {
     expect(() => setup().run({ customer: WEDDINGS })).toThrowError('only a quote’s customer can be proposed');
   });
+
+  it('a change to what waits is made on it, out of the totals until accepted, and the model hears what it left', () => {
+    const s = setup();
+    s.run({ ...PAINT, blocks: [{ title: 'Closing note', body: 'Thanks' }] });
+    const [rows] = s.proposals.rows.value;
+    const said = s.run({ change: [{ row: 'paint', price: 50 }, { block: 'Closing note', remove: true }] });
+    expect(said).toMatchObject({ proposed: [], changed: [{ changed: 'row «Paint»' }, { changed: 'block «Closing note»', removed: true }], proposals_waiting: 1 });
+    expect(s.proposals.rows.value.map((waiting) => [waiting.id, waiting.lines[0].price, waiting.bases.get(1)])).toEqual([[rows.id, '50', 5000]]);
+    expect(s.proposals.blocks.value).toEqual([]);
+    expect([s.lines.value, s.blocks.value, s.total()]).toEqual([ROWS, BLOCKS, 24200]);
+  });
+
+  it('changes and new proposals go in one call, the changes on what waited before it', () => {
+    const s = setup();
+    s.run(PAINT);
+    s.run({ change: [{ row: 'Paint', description: 'Gloss paint' }], rows: [{ description: 'Paint', price: 9 }] });
+    expect(s.proposals.rows.value.map((waiting) => waiting.lines[0].description)).toEqual(['Gloss paint', 'Paint']);
+  });
+
+  it('a change it cannot make leaves everything waiting as it was, and the model hears why', () => {
+    const s = setup();
+    s.run(PAINT);
+    const before = s.proposals.rows.value;
+    expect(() => s.run({ change: [{ row: 'Paint', price: 9 }, { row: 'Walls', remove: true }] })).toThrowError('Change 2: no row waiting is «Walls»');
+    expect(() => s.run({ change: [{ row: 'Paint', price: 9 }], rows: [{ description: 'Gloss', price: 'cheap' }] })).toThrowError('the price «cheap»');
+    expect(s.proposals.rows.value).toEqual(before);
+  });
 });
+
