@@ -85,7 +85,7 @@ class Migration(migrations.Migration):
                 ('singleton', models.BooleanField(default=True, editable=False, verbose_name='single row')),
                 ('merchant_code', models.CharField(blank=True, default='', max_length=9, verbose_name='merchant code')),
                 ('terminal', models.CharField(blank=True, default='', max_length=3, verbose_name='terminal')),
-                ('key_token', models.TextField(blank=True, default='', editable=False, verbose_name='sealed key')),
+                ('key_token', models.TextField(blank=True, default='', verbose_name='sealed key')),
                 ('environment', models.CharField(choices=[('test', 'Test'), ('live', 'Live')], default='test', max_length=4, verbose_name='environment')),
                 ('table_payments', models.BooleanField(default=False, verbose_name='pay the check from the table')),
                 ('updated_at', models.DateTimeField(auto_now=True, verbose_name='updated at')),

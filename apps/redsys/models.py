@@ -51,7 +51,7 @@ class Settings(SingleRow):
     merchant_code = _merchant_code(blank=True, default="")
     terminal = _terminal(blank=True, default="")
     # The signing key sealed with the server's, never the key.
-    key_token = models.TextField(_("sealed key"), blank=True, default="", editable=False)
+    key_token = models.TextField(_("sealed key"), blank=True, default="")
     environment = _environment(default=Environment.TEST)
     table_payments = models.BooleanField(_("pay the check from the table"), default=False)
     updated_at = models.DateTimeField(_("updated at"), auto_now=True)
