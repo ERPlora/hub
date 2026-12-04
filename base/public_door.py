@@ -16,9 +16,13 @@ business is never read from the address, so another's slug is not found.
   body, never the query string, which servers log (a customer's personal link travels in it); its answer, the
   operation's output or the API's single error envelope in the visitor's language. Django's CSRF check guards it: the
   page's HTML set the cookie its script sends back.
+
+A third party's signed notice comes in by a door of its own, ``base.public_notices``, which opens and runs as this one.
 """
 
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
+from functools import wraps
 
 import pydantic
 from django.conf import settings
@@ -32,7 +36,7 @@ from live.errors import OperationError
 from live.meta import all_live_app_configs
 from live.ninja import install_error_handlers
 from live.operations import Operation, registry
-from ninja import NinjaAPI
+from ninja import NinjaAPI, Schema
 from ninja.errors import ValidationError
 
 from base import business, spa
@@ -50,17 +54,17 @@ install_error_handlers(_failures)
 
 
 @dataclass(frozen=True)
-class Page:
-    """A page an app gives: the app, and the permission whoever opens it holds."""
+class Entry:
+    """A way in an app gives to anybody: the app, and the permission whoever comes in by it holds."""
 
     app: str
     permission: str
 
 
-def pages() -> dict[str, Page]:
+def pages() -> dict[str, Entry]:
     """Every page the installed apps give, by its path; what ``base.E020`` refuses is left out."""
     return {
-        path: Page(config.label, permission)
+        path: Entry(config.label, permission)
         for config in all_live_app_configs()
         if not _problems(config)
         for path, permission in getattr(config, PUBLIC_PAGES, {}).items()
@@ -97,14 +101,36 @@ def _problems(config) -> list[str]:
     problems = [
         f"opens {path!r} with {permission!r}, not a permission of {config.label}'s own"
         for path, permission in declared.items()
-        if not permission.startswith(f"{config.label}.") or permission not in config.permissions
+        if not owns(config, permission)
     ]
     return problems + [f"gives {path!r}, and {others[path]} gives it too" for path in declared if path in others]
 
 
+def owns(config, permission: str) -> bool:
+    """Whether ``permission`` is one ``config`` declares, under its own name: the only ones an app may give anybody."""
+    return permission.startswith(f"{config.label}.") and permission in config.permissions
+
+
+def enveloped(view: Callable[..., HttpResponse]) -> Callable[..., HttpResponse]:
+    """``view``, whose failures are answered as the hub's API answers them."""
+
+    @wraps(view)
+    def answered(request: HttpRequest, *args, **kwargs) -> HttpResponse:
+        try:
+            return view(request, *args, **kwargs)
+        except pydantic.ValidationError as invalid:
+            # Located in the body, as ninja locates a route's: the envelope names each field by its own name.
+            located = [{**error, "loc": ("body", *error["loc"])} for error in invalid.errors()]
+            return _failures.on_exception(request, ValidationError(located))
+        except (OperationError, Http404) as refused:
+            return _failures.on_exception(request, refused)
+
+    return answered
+
+
 @require_safe
 def open_page(request: HttpRequest, slug: str, name: str, key: str = "") -> HttpResponse:
-    _opened(request, slug, pages().get(name))
+    opened(request, slug, pages().get(name))
     currency = business.currency_of(request.hub.country)
     money = {"currency": currency, "currency_decimals": business.currency_decimals(currency)}
     return spa.shell(request, blocks={DOOR_BLOCK_ID: money})
@@ -112,43 +138,40 @@ def open_page(request: HttpRequest, slug: str, name: str, key: str = "") -> Http
 
 @never_cache
 @require_POST
+@enveloped
 def call(request: HttpRequest, slug: str, operation: str) -> HttpResponse:
     op = registry.get(operation)
-    try:
-        page = _opened(request, slug, _page_of(op))
-        data = op.input.model_validate_json(request.body or b"{}")
-        answer = retrying(request, lambda: op(_visitor(request, page), data))
-    except pydantic.ValidationError as invalid:
-        # Located in the body, as ninja locates a route's: the envelope names each field by its own name.
-        located = [{**error, "loc": ("body", *error["loc"])} for error in invalid.errors()]
-        return _failures.on_exception(request, ValidationError(located))
-    except (OperationError, Http404) as refused:
-        return _failures.on_exception(request, refused)
-    return JsonResponse(answer.model_dump(mode="json"))
+    page = opened(request, slug, entry_of(op, pages().values()))
+    return run(request, op, visitor(request, page), op.input.model_validate_json(request.body or b"{}"))
 
 
-def _opened(request: HttpRequest, slug: str, page: Page | None) -> Page:
-    """``page``, if this host's business is ``slug`` and has the page's app on; else not found."""
+def opened(request: HttpRequest, slug: str, entry: Entry | None) -> Entry:
+    """``entry``, if this host's business is ``slug`` and has the entry's app on; else not found."""
     hub = getattr(request, "hub", None)
-    if page is None or hub is None or slug != hub.slug or page.app in off_apps(Scope("host", hub.slug)):
+    if entry is None or hub is None or slug != hub.slug or entry.app in off_apps(Scope("host", hub.slug)):
         raise Http404("No such page.")
-    return page
+    return entry
 
 
-def _page_of(op: Operation | None) -> Page | None:
-    """The page whose permission ``op`` asks exactly: the only operations the door runs."""
+def entry_of(op: Operation | None, entries: Iterable[Entry]) -> Entry | None:
+    """The one of ``entries`` whose permission ``op`` asks exactly: the only operations a door runs."""
     if op is None:
         return None
-    return next((page for page in pages().values() if op.permission == page.permission), None)
+    return next((entry for entry in entries if op.permission == entry.permission), None)
 
 
-def _visitor(request: HttpRequest, page: Page) -> OperationContext:
-    """Nobody signed in, holding the page's permission and nothing more, in the host's business. The request goes with
+def visitor(request: HttpRequest, entry: Entry) -> OperationContext:
+    """Nobody signed in, holding the entry's permission and nothing more, in the host's business. The request goes with
     it: the operation counts its visitor by it."""
     return OperationContext(
         scope=Scope("host", request.hub.slug),
         actor=None,
-        permissions=frozenset({page.permission}),
+        permissions=frozenset({entry.permission}),
         language=getattr(request, "LANGUAGE_CODE", None) or settings.LANGUAGE_CODE,
         request=request,
     )
+
+
+def run(request: HttpRequest, op: Operation, caller: OperationContext, data: Schema) -> HttpResponse:
+    answer = retrying(request, lambda: op(caller, data))
+    return JsonResponse(answer.model_dump(mode="json"))
