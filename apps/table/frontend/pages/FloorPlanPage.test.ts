@@ -1,6 +1,6 @@
 // Tables → Floor plan: one row on top — the zone strip and, for whoever draws the room, «Service / Edit plan»,
-// the «+» and the pencil — a summary of the chosen zone, and its live plan underneath (on a phone in
-// «Service», its cards): every table of the room is read once, on the page's one stream, and the strip only
+// the «+» and the pencil — a summary of the chosen zone, and its live plan underneath (on a narrow page in
+// «Service», its cards: a phone, or a tablet beside the docked assistant): every table of the room is read once, on the page's one stream, and the strip only
 // picks which zone the plan paints.
 // - Service: the zones and tables in service; a tap on an occupied table opens its check in Sales (a split
 //   one asks which check first), a tap on any other table and a long press on any table open its window;
@@ -11,6 +11,7 @@
 import { FloorCards } from '@erplora/ui/components';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { narrowPage } from '../../../../base/frontend/__tests__/narrow-page';
 import { click, EMPLOYEE, flush, type MountOptions, mountTable, page, settle } from '../__tests__/mount-table';
 import { occupied, SETTINGS, tableRow, zoneRow } from '../__tests__/tables';
 import AddModal from '../components/AddModal.vue';
@@ -20,6 +21,8 @@ import TableSheet from '../components/TableSheet.vue';
 import ZoneFormModal from '../components/ZoneFormModal.vue';
 import type { TableOut } from '../operations/floor';
 import FloorPlanPage from './FloorPlanPage.vue';
+
+vi.mock('@erplora/ui/shell', (actual) => import('../../../../base/frontend/__tests__/narrow-page').then((m) => m.shellWithNarrowPage(actual)));
 
 const TABLES = 'table.table.list';
 const ZONES = [zoneRow({ id: 'z1', name: 'Dining room' }), zoneRow({ id: 'z2', name: 'Terrace', sort_order: 1 }), zoneRow({ id: 'z3', name: 'Old bar', is_active: false })];
@@ -35,17 +38,19 @@ function splitTable(): TableOut {
   return table;
 }
 
-/** A screen of `width` px: `@erplora/ui`'s phone breakpoint answers as a browser would. */
-function screenOf(width: number): void {
+/** A window of `width` px whose page is `page` px wide: the page decides, never the window. */
+function screenOf(width: number, page = width): void {
   vi.stubGlobal('matchMedia', (query: string) => ({
     matches: query === '(max-width: 640px)' && width <= 640,
     addEventListener: () => {},
     removeEventListener: () => {},
   }));
+  narrowPage.value = page <= 767;
 }
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  narrowPage.value = false;
 });
 
 async function setup(options: MountOptions = {}) {
@@ -151,6 +156,23 @@ describe('FloorPlanPage · service', () => {
 
   it('a tablet keeps the plan', async () => {
     screenOf(834);
+    const s = await setup();
+    await s.show();
+    expect([s.el('canvas').exists(), s.el('cards').exists()]).toEqual([true, false]);
+    expect(s.wrapper.find('.table-floor').classes()).not.toContain('table-floor--narrow');
+  });
+
+  // The docked assistant leaves an 820 px tablet's page about 460 px: the screen lays itself out as on a phone.
+  it('beside the docked assistant on a tablet lists the zone as cards, as on a phone', async () => {
+    screenOf(820, 460);
+    const s = await setup();
+    await s.show();
+    expect([s.el('canvas').exists(), s.el('cards').exists()]).toEqual([false, true]);
+    expect(s.wrapper.find('.table-floor').classes()).toContain('table-floor--narrow');
+  });
+
+  it('the width of the window alone does not turn the plan into cards', async () => {
+    screenOf(390, 834);
     const s = await setup();
     await s.show();
     expect([s.el('canvas').exists(), s.el('cards').exists()]).toEqual([true, false]);
