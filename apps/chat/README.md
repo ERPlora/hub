@@ -31,6 +31,6 @@ pnpm exec vitest run apps/chat
 CI=1 pnpm e2e tests/e2e/chat-settings.spec.ts tests/e2e/chat-website.spec.ts tests/e2e/chat-customer.spec.ts tests/e2e/chat-replies.spec.ts
 ```
 
-Las de navegador van contra una pila propia del e2e con los servidores de correo de mentira de la Bandeja de correo
-(cómo se arrancan, en la cabecera de `tests/e2e/email-inbox-helpers.ts`), y el Hub de esa pila necesita
-`EMAIL_INBOX_CREDENTIALS_KEY` para guardar la contraseña de las cuentas.
+Las de navegador van contra una pila propia del e2e con los servidores de correo de mentira de la Bandeja de correo,
+como las suyas: el Hub de esa pila arranca con `DJANGO_SETTINGS_MODULE=config.settings_e2e` y `SSL_CERT_FILE` en el
+`ca-bundle.pem` de esos servidores (`tests/e2e/README.md`, «La Bandeja de correo»).

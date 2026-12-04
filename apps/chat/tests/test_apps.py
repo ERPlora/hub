@@ -41,7 +41,7 @@ def test_every_assistant_tool_of_chat_says_its_asks():
 
 def test_the_chat_page_is_a_public_page_of_its_own():
     assert chat().public_pages == {"chat": "chat.public"}
-    assert public_door.pages()["chat"] == public_door.Page("chat", "chat.public", 28 * 1024 * 1024)
+    assert public_door.pages()["chat"] == public_door.Entry("chat", "chat.public", 28 * 1024 * 1024)
 
 
 def test_the_page_takes_the_files_of_a_message_in_base64():

@@ -123,16 +123,16 @@ def settings_get(ctx: OperationContext, data: NoIn) -> dict:
     input=NoIn,
     output=ClosedCountOut,
     ai={
-        "description": "Says whether the chat is closed to customers because it has no Email inbox account: 1 if "
-        "closed, 0 if customers can write.",
+        "description": "Says whether customers can write on the chat page right now: 0 when they can, 1 while the "
+        "chat has no Email inbox account.",
         "asks": {
             "en": (
                 "can customers write to us on the chat right now?",
-                "is our chat closed?",
+                "is the customers' chat working?",
             ),
             "es": (
                 "¿los clientes pueden escribirnos por el chat ahora?",
-                "¿está cerrado el chat?",
+                "¿funciona el chat de los clientes?",
             ),
         },
     },
