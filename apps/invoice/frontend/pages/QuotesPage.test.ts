@@ -84,7 +84,7 @@ describe('QuotesPage', () => {
   it('filters by status and by date on their columns, and searches by number or customer', async () => {
     const s = await setup();
     const columns = s.prop<Array<{ key: string; filter?: { type: string; keys?: string[]; options?: { value: string; label: string }[] } }>>('columns');
-    expect(columns.find((c) => c.key === 'status')?.filter?.options?.map((o) => o.label)).toEqual(['Draft', 'Pending', 'Expired', 'Accepted', 'Rejected', 'Invoiced']);
+    expect(columns.find((c) => c.key === 'status')?.filter?.options?.map((o) => o.label)).toEqual(['Draft', 'Pending', 'Expired', 'Accepted', 'Rejected', 'Partially invoiced', 'Invoiced']);
     expect(columns.find((c) => c.key === 'date')?.filter).toEqual({ type: 'daterange', keys: ['date_from', 'date_to'] });
     expect(s.prop('searchPlaceholder')).toBe('Search quotes…');
     await s.emit('update:filters', { status: 'expired', date_from: '2026-11-01' });

@@ -47,8 +47,6 @@ export interface ProposalSheet {
   locale: string;
   /** The rate a new item starts at, as typed; blank while the business’s general rate is not known. */
   defaultRate: string;
-  /** Its rows are only read (an invoice written from a quote). */
-  fixedRows: boolean;
   /** The payment terms «+» inserts on a quote; none on an invoice, which says its payment in its head. */
   payment?: { title: string; body: string };
   /** A quote's: its customer may be proposed. An invoice names its recipient whole in its head. */
@@ -127,7 +125,6 @@ function sectionNamed(name: string, lines: readonly DraftLine[]): number {
 function rowsOf(args: Args, sheet: ProposalSheet): ProposedRows | null {
   const rows = listOf(args, 'rows');
   if (!rows.length) return null;
-  if (sheet.fixedRows) throw new Error('The rows of this invoice are the quote’s and cannot change here: only blocks can be proposed.');
   const lines = rows.map((_, index) => rowOf(objectAt(rows, index, 'Row'), index + 1, sheet));
   const name = words(args.section);
   return { section: name ? sectionNamed(name, sheet.lines) : null, lines };

@@ -61,6 +61,19 @@ export async function openManualInvoice(page: Page): Promise<Locator> {
   return sheet;
 }
 
+/** Deletes the quotes `made` selects (`select id from invoice_quote where …`) with what points at them: their emails, their
+ *  links with their invoices and their rows. Before `cleanInvoices()`, which deletes the invoices. */
+export function deleteQuotes(made: string): void {
+  psql(
+    [
+      `delete from invoice_invoiceemail where quote_id in (${made})`,
+      `delete from invoice_quote_invoices where quote_id in (${made})`,
+      `delete from invoice_quoteline where quote_id in (${made})`,
+      `delete from invoice_quote where id in (${made})`,
+    ].join('; '),
+  );
+}
+
 /** Ids of the documents a spec issued (to clean up whatever their names say). */
 export const issuedIds = new Set<string>();
 

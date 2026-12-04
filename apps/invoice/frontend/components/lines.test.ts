@@ -28,6 +28,11 @@ describe('manual invoice lines', () => {
     expect(linePayload(line({ quantity: '1,5', taxRate: '10' }))).toEqual({ description: 'Course', quantity: '1.5', unit_price: 1250, tax_rate: '10' });
   });
 
+  it('an item of a quote’s invoice names the quote’s item it invoices; a section or a note never does', () => {
+    expect(linePayload(line({ source: 2 }))).toEqual({ description: 'Course', quantity: '1', unit_price: 1250, tax_rate: '21', quote_position: 2 });
+    expect(linePayload(line({ kind: 'section', source: 2 }))).toEqual({ kind: 'section', description: 'Course' });
+  });
+
   it('names the first line whose price is not an amount', () => {
     expect(unreadablePrice([line(), line({ price: '12,345' }), line({ price: 'abc' })])).toBe(2);
     expect(unreadablePrice([line()])).toBeNull();

@@ -173,7 +173,7 @@ def test_the_invoice_of_a_quote_keeps_the_quote_s_template_and_texts():
     quote = make_quote(template_id=str(chosen.id), blocks=[MINE], notes="Mine.")
     decide("accept", quote)
     converted = run("invoice.quote.convert", {"number": quote.number, **by_hand.RECIPIENT})
-    invoice = run("invoice.invoice.get", {"invoice_id": str(converted.invoice.id)})
+    invoice = run("invoice.invoice.get", {"invoice_id": str(converted.invoices[0].id)})
     assert (link(invoice), texts(invoice)) == ((chosen.id, "Mantenimiento"), ([LINES, MINE], "Mine."))
 
 
@@ -183,7 +183,7 @@ def test_the_invoice_of_a_quote_without_texts_takes_none_from_the_template():
     quote = make_quote(blocks=[], notes="")
     decide("accept", quote)
     converted = run("invoice.quote.convert", {"number": quote.number, **by_hand.RECIPIENT})
-    invoice = run("invoice.invoice.get", {"invoice_id": str(converted.invoice.id)})
+    invoice = run("invoice.invoice.get", {"invoice_id": str(converted.invoices[0].id)})
     assert (link(invoice), texts(invoice)) == ((default.id, "Reformas"), ([], ""))
 
 

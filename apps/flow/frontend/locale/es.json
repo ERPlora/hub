@@ -2129,6 +2129,7 @@
       "intervals": "Intervalos",
       "intra_eu_operator": "Inscrito en el ROI",
       "invoice": "Factura",
+      "invoices": "Facturas",
       "invoice_id": "Factura",
       "invoice_number": "Número de factura",
       "invoice_status": "Estado de la factura",
@@ -3615,6 +3616,7 @@
         "draft": "Borrador",
         "expired": "Caducado",
         "invoiced": "Facturado",
+        "partially_invoiced": "Facturado en parte",
         "pending": "Pendiente",
         "rejected": "Rechazado"
       },

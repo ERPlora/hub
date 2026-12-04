@@ -1,9 +1,9 @@
 // A manual invoice's sheet and the assistant (INVOICE-F40): whoever issues invoices finds the page offering the assistant
-// its tool; what it proposes waits out of the total until accepted, and «Issue invoice» takes what was accepted. On the
-// invoice of an accepted quote, whose rows are the quote's, it proposes blocks only; whoever cannot issue finds nothing.
+// its tool; what it proposes waits out of the total until accepted, and «Issue invoice» takes what was accepted, also on
+// the invoice of a quote, where a proposed row invoices none of the quote's items; whoever cannot issue finds nothing.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readySheet, setupQuoteSheet, setupSheet } from '../__tests__/invoice-sheet';
+import { ACCEPTED, readySheet, setupQuoteSheet, setupSheet } from '../__tests__/invoice-sheet';
 import { ACCOUNTANT, click, flush } from '../__tests__/mount-invoice';
 import { forgetPageTools, offered, proposeOnPage } from '../__tests__/page-tools';
 
@@ -36,12 +36,19 @@ describe('InvoiceSheetPage and the assistant', () => {
     expect(s.sent().filter((sent) => sent.path.startsWith('/api/customer/'))).toEqual([]);
   });
 
-  it('on the invoice of an accepted quote proposes blocks and no rows', async () => {
+  it('on the invoice of a quote proposes rows as on a blank one, and an accepted one invoices none of the quote’s items', async () => {
     const s = await setupQuoteSheet();
-    expect(() => proposeOnPage({ rows: [{ kind: 'note', description: 'Keys' }] })).toThrowError('rows of this invoice are the quote’s');
-    proposeOnPage({ blocks: [{ title: 'Thanks', body: 'For your trust' }] });
+    proposeOnPage({ rows: [{ description: 'Extra visit', price: 45 }] });
     await flush();
-    expect(s.text('sheet-proposal-1-block-text')).toBe('For your trust');
+    await click(s.find('sheet-proposal-1-accept').element);
+    await flush();
+    const body = (await s.issue([200, { ...ACCEPTED, status: 'invoiced', invoices: [{ id: 'i9', number: 'FACT-2026-000009' }] }])) as {
+      lines: { description: string; quote_position?: number }[];
+    };
+    expect(body.lines.map(({ description, quote_position }) => [description, quote_position])).toEqual([
+      ['Hours of work', 1],
+      ['Extra visit', undefined],
+    ]);
   });
 
   it('offers nothing before the sheet is painted', async () => {

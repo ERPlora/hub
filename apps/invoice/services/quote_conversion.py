@@ -1,7 +1,9 @@
-"""Converting an accepted quote into an invoice (INVOICE-F35). The invoice is issued by ``invoice.invoice.create``, by its
-name and in the same transaction, with the quote locked: a refused invoice leaves the quote accepted and spends no
-number, and two conversions of one quote wait for each other. The link is kept by the quote, as an issued invoice never
-changes."""
+"""Converting a quote into an invoice (INVOICE-F35), whole or in parts. The invoice is issued by ``invoice.invoice.create``,
+by its name and in the same transaction, with the quote locked: a refused invoice leaves the quote as it was and spends
+no number, and two conversions of one quote wait for each other. What the conversion does not say is the quote's; without
+rows, what is left to invoice of it (``quote_rows``). Each item that names one of the quote's counts its quantity on it,
+and the quote is left partially invoiced while one of its items lacks something, invoiced once none does. The link is
+kept by the quote, as an issued invoice never changes."""
 
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
@@ -13,47 +15,62 @@ from apps.invoice import events
 from apps.invoice.line_kinds import LineKind
 from apps.invoice.models_quote import Quote, QuoteLine
 from apps.invoice.queries.quotes import find_quote, quote_detail
+from apps.invoice.quote_rows import rows_left
 from apps.invoice.schemas.invoices import InvoiceCreateIn, ManualTermsIn
 from apps.invoice.schemas.quotes import QuoteConvertIn, QuoteOut
 from apps.invoice.services.writes import actor
 
 ISSUE_BY_HAND = "invoice.invoice.create"
-NOT_ACCEPTED = _("Only an accepted quote is turned into an invoice. Nothing was issued.")
+CONVERTIBLE = (Quote.Status.ACCEPTED, Quote.Status.PARTIALLY_INVOICED)
+NOT_ACCEPTED = _("Only an accepted or partially invoiced quote is turned into an invoice. Nothing was issued.")
+UNKNOWN_ROW = _("That row is not an item of this quote.")
 
 
-def _manual_invoice(quote: Quote, data: QuoteConvertIn) -> InvoiceCreateIn:
-    """The manual invoice of ``quote``: its customer, contact, rows, notes, free blocks (those ``data`` chooses) and
-    template, with the terms ``data`` sends. Without a card it goes to the quote's; an empty one issues it to the customer
-    written, without any card."""
+def _said(sent, kept):
+    return kept if sent is None else sent
+
+
+def _manual_invoice(quote: Quote, data: QuoteConvertIn, rows: list[dict]) -> InvoiceCreateIn:
+    """The manual invoice of ``quote`` with ``rows`` and the quote's template: what ``data`` says, else the quote's.
+    Without a card it goes to the quote's; an empty one issues it to the customer written, without any card."""
     terms = data.model_dump(include=set(ManualTermsIn.model_fields), exclude_unset=True)
     quotes_card = data.customer_id is None and not data.customer
     if quotes_card or data.customer_id == "":
         terms["customer_id"] = quote.customer_id if quotes_card else None
         terms["customer_name"] = data.customer_name or quote.customer_name
-    lines = [_invoice_row(line) for line in quote.lines.order_by("position", "id")]
-    copied = {
-        "notes": quote.notes,
-        "customer_contact": quote.customer_contact,
-        "blocks": _chosen(quote, data),
+    blocks = None if data.blocks is None else [block.model_dump() for block in data.blocks]
+    said = {
+        "notes": _said(data.notes, quote.notes),
+        "customer_contact": _said(data.customer_contact, quote.customer_contact),
+        "blocks": _said(blocks, quote.blocks),
         "template_id": quote.template_id,
+        "lines": [{key: value for key, value in row.items() if key != "quote_position"} for row in rows],
     }
-    return InvoiceCreateIn.model_validate({**terms, **copied, "lines": lines})
+    return InvoiceCreateIn.model_validate({**terms, **said})
 
 
-def _invoice_row(line: QuoteLine) -> dict:
-    if line.kind != LineKind.ITEM:
-        return {"kind": line.kind, "description": line.description}
-    return {
-        "description": line.description,
-        "quantity": line.quantity,
-        "unit_price": int(line.unit_price),
-        "tax_rate": line.tax_rate,
-    }
+def _rows(data: QuoteConvertIn, lines: list[QuoteLine]) -> list[dict]:
+    if data.lines is None:
+        return rows_left(lines)
+    return [line.model_dump() for line in data.lines]
 
 
-def _chosen(quote: Quote, data: QuoteConvertIn) -> list[dict]:
-    """The blocks the invoice carries: the ones ``data`` sends, else all of the quote's."""
-    return quote.blocks if data.blocks is None else [block.model_dump() for block in data.blocks]
+def _checked(rows: list[dict], items: dict) -> None:
+    """Refuses a row that names something other than one of the quote's items, or that is no item itself."""
+    for index, row in enumerate(rows):
+        named = row.get("quote_position")
+        if named is not None and (named not in items or row["kind"] != LineKind.ITEM):
+            message = str(UNKNOWN_ROW)
+            raise Conflict(message, code="invoice.quote_row_unknown", fields={f"lines.{index}.quote_position": message})
+
+
+def _count(rows: list[dict], items: dict) -> bool:
+    """Adds to each item of the quote what ``rows`` invoice of it; says whether any item still lacks something."""
+    for row in rows:
+        if row.get("quote_position") is not None:
+            items[row["quote_position"]].invoiced_quantity += row["quantity"]
+    QuoteLine.objects.bulk_update(items.values(), ["invoiced_quantity"])
+    return any(line.invoiced_quantity < line.quantity for line in items.values())
 
 
 @operation(
@@ -75,23 +92,32 @@ def _chosen(quote: Quote, data: QuoteConvertIn) -> list[dict]:
                 "factura el presupuesto PRE-2026-000004 sin el anexo",
             ),
         },
-        "description": "Issue the invoice of an accepted quote (by its number) as a manual invoice with the quote's "
-        "customer, contact person, rows (items, sections and notes), notes and free blocks (blocks says which ones it "
-        "carries), and leave the quote invoiced, linked with it. Give only what the invoice needs and "
-        "the quote lacks, as invoice.invoice.create takes it: a full invoice (F1) needs the customer's tax details "
-        "unless their card has them; the series, issue_date, due_date, payment details and withholding_rate are "
-        "optional. Only an accepted quote is converted, once.",
+        "description": "Issue an invoice of an accepted or partially invoiced quote (by its number) as a manual invoice "
+        "with the quote's customer, contact person, notes and free blocks (blocks says which ones it carries) and what is "
+        "left to invoice of it: each item with the quantity not invoiced yet, its sections and the notes. To invoice only "
+        "part of it, give lines: the rows of the invoice, each item that invoices one of the quote's with its "
+        "quote_position and the quantity invoiced now. The quote is left partially_invoiced while some item lacks "
+        "something, else invoiced. Give only what the invoice needs and the quote lacks, as invoice.invoice.create takes "
+        "it: a full invoice (F1) needs the customer's tax details unless their card has them; the series, issue_date, "
+        "due_date, payment details and withholding_rate are optional.",
         # It issues an invoice that goes to the tax agency, as issuing one by hand does.
         "risk": "high",
     },
 )
 def convert_quote(ctx: OperationContext, data: QuoteConvertIn) -> dict:
     quote = find_quote(data.quote_id, data.number, lock=True)
-    if quote.status != Quote.Status.ACCEPTED:
+    if quote.status not in CONVERTIBLE:
         raise Conflict(str(NOT_ACCEPTED), code="invoice.quote_not_accepted")
-    invoice = get(ISSUE_BY_HAND)(ctx, _manual_invoice(quote, data))
-    quote.status, quote.invoice_id, quote.updated_by = Quote.Status.INVOICED, invoice.id, actor(ctx)
-    quote.save(update_fields=["status", "invoice", "updated_by", "updated_at"])
+    lines = list(quote.lines.order_by("position", "id"))
+    items = {line.position: line for line in lines if line.kind == LineKind.ITEM}
+    rows = _rows(data, lines)
+    _checked(rows, items)
+    invoice = get(ISSUE_BY_HAND)(ctx, _manual_invoice(quote, data, rows))
+    left = _count(rows, items)
+    quote.status = Quote.Status.PARTIALLY_INVOICED if left else Quote.Status.INVOICED
+    quote.updated_by = actor(ctx)
+    quote.save(update_fields=["status", "updated_by", "updated_at"])
+    quote.invoices.add(invoice.id)
     record_event(
         ctx,
         events.QUOTE_INVOICED,

@@ -15,7 +15,7 @@ const SECTIONED: QuoteOut = {
   notes: '',
   blocks: [{ kind: 'text', title: 'Object', body: 'Move the shop' }, { kind: 'lines' }],
   lines: [
-    { position: 1, kind: 'section', description: 'Migration', quantity: '0.000', unit_price: '0.00', tax_rate: '0.00', base_amount: 0, tax_amount: 0, total_amount: 0, subtotal: 80000 },
+    { position: 1, kind: 'section', description: 'Migration', quantity: '0.000', unit_price: '0.00', tax_rate: '0.00', base_amount: 0, tax_amount: 0, total_amount: 0, subtotal: 80000, invoiced_quantity: '0.000' },
     QUOTE.lines[0],
   ],
 };
