@@ -228,7 +228,7 @@ def test_a_demo_connects_no_account(fake_mail, mailbox, owner):
 
 
 def test_without_the_key_nothing_is_tried_nor_kept(fake_mail, mailbox, owner, settings):
-    settings.EMAIL_INBOX_CREDENTIALS_KEY = ""
+    settings.FLOW_SECRETS_KEY = ""
     with pytest.raises(OperationError) as refused:
         connect(fake_mail, as_person(owner, "hub_owner"))
     assert refused.value.code == "email_inbox.credentials_unavailable"

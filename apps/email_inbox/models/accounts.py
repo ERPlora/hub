@@ -40,7 +40,7 @@ class Account(UUIDModel):
     smtp_port = models.PositiveIntegerField(_("outgoing port"))
     smtp_security = models.CharField(_("outgoing security"), max_length=10, choices=Security.choices)
     smtp_username = models.CharField(_("outgoing user"), max_length=254)
-    # The password sealed with Fernet (EMAIL_INBOX_CREDENTIALS_KEY): no output, event, log nor admin page shows it.
+    # The password sealed with Fernet (FLOW_SECRETS_KEY): no output, event, log nor admin page shows it.
     password_token = models.TextField(_("sealed password"), editable=False)
     status = models.CharField(_("status"), max_length=20, choices=Status.choices, default=Status.IMPORTING)
     # What the server said at the last failure, as it said it.

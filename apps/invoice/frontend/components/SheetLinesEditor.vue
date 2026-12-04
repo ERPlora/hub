@@ -1,17 +1,20 @@
 <script setup lang="ts">
 // The sheet's table (INVOICE-F36): its rows in their order, each item with its amount and each section closed by its
 // «Subtotal», as the paper prints them; «+ Item», «+ Section» and «+ Note» add one at the end, and each row moves by its
-// handle (a drag, or Space, the arrows and Space) or by its «⋮». The figures are the sheet's, computed while typing.
+// handle (a drag, or Space, the arrows and Space) or by its «⋮». The figures are the sheet's, computed while typing. The
+// rows the assistant proposes wait at their place, as the paper prints them and out of the figures (INVOICE-F40).
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonReorderGroup } from '@ionic/vue';
 import { computed } from 'vue';
 
+import type { SheetProposals } from '../composables/useSheetProposals';
 import { useSheetRows } from '../composables/useSheetRows';
 import { useLocale, useT } from '../composables/useT';
 import { formatMoney, type Money } from '../lib/format';
 import type { SheetFigures } from '../lib/sheetFigures';
 import type { DraftLine } from './lines';
 import SheetLineRow from './SheetLineRow.vue';
+import SheetProposal from './SheetProposal.vue';
 
 const props = withDefaults(
   defineProps<{
@@ -24,14 +27,16 @@ const props = withDefaults(
     /** What cannot be sent, by `row-<uid>` and `lines`. */
     errors: Readonly<Record<string, string>>;
     readonly?: boolean;
+    /** What the assistant proposes on the sheet, waiting for the person. */
+    proposals?: SheetProposals | null;
   }>(),
-  { money: undefined, readonly: false },
+  { money: undefined, readonly: false, proposals: null },
 );
 
 const lines = defineModel<DraftLine[]>('lines', { required: true });
 const t = useT();
 const locale = useLocale();
-const rows = useSheetRows(lines, { t, defaultRate: () => props.defaultRate });
+const rows = useSheetRows(lines, { t, defaultRate: () => props.defaultRate, waiting: () => props.proposals?.rows.value ?? [] });
 const { children, keyboard } = rows;
 const last = computed(() => lines.value.length - 1);
 const amount = (cents: number) => formatMoney(cents, locale.value, props.money);
@@ -84,6 +89,28 @@ const ADDS = [
           <span>{{ $t('invoice.sheet.rows.subtotal') }}</span>
           <span>{{ amount(figures.subtotals.get(child.section) ?? 0) }}</span>
         </div>
+        <SheetProposal
+          v-else-if="child.kind === 'proposal'"
+          :name="proposals?.nameOf(child.proposal) ?? ''"
+          :testid="`sheet-proposal-${child.proposal.id}`"
+          @accept="proposals?.accept(child.proposal.id)"
+          @undo="proposals?.undo(child.proposal.id)"
+        >
+          <SheetLineRow
+            v-for="(line, index) in child.proposal.lines"
+            :key="line.uid"
+            :line="line"
+            :base="child.proposal.bases.get(line.uid)"
+            :money="money"
+            readonly
+            :name="line.description"
+            :first="index === 0"
+            :last="index === child.proposal.lines.length - 1"
+            :lifted="false"
+            :place="index"
+            :testid="`sheet-proposal-${child.proposal.id}-row-${line.uid}`"
+          />
+        </SheetProposal>
         <SheetLineRow
           v-else
           :line="child.line"

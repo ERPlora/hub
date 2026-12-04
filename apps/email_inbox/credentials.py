@@ -1,5 +1,5 @@
 """The passwords of the connected accounts, sealed by the platform's ``base.sealing`` under
-``settings.EMAIL_INBOX_CREDENTIALS_KEY`` (Secrets Manager in AWS; never in the code).
+``settings.FLOW_SECRETS_KEY``, the key of every secret the Hub keeps of another system (Secrets Manager in AWS).
 
 Only ``unseal`` gives a password back, and only to talk to the account's own server (``mailserver.password_of``): no
 output, event, log nor admin page shows it. Without a usable key the Hub still starts, and keeping a password is refused
@@ -24,7 +24,7 @@ class CredentialsUnavailable(OperationError):
         super().__init__(str(UNAVAILABLE))
 
 
-KEY = "EMAIL_INBOX_CREDENTIALS_KEY"
+KEY = "FLOW_SECRETS_KEY"
 
 
 def seal(password: str) -> str:

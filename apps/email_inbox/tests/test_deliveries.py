@@ -289,7 +289,7 @@ def test_the_worker_resumes_them_only_when_something_waits():
 
 
 def test_without_the_key_that_opens_the_password_it_is_tried_later(reply, fake_mail, settings):
-    settings.EMAIL_INBOX_CREDENTIALS_KEY = ""
+    settings.FLOW_SECRETS_KEY = ""
 
     message = reply()
 
