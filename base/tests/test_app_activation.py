@@ -162,7 +162,7 @@ def test_erploras_own_hub_starts_with_every_app_of_the_store_on_and_the_worker_s
     graph = activation.module_graph()
     scope = Scope("host", name)
     assert activation.off_apps(scope) == frozenset(graph) - frozenset(business_apps())
-    assert "online_order" in activation.off_apps(scope)
+    assert "demo" in activation.off_apps(scope)
     assert {"invoice", "verifactu", "whatsapp_inbox"} <= apps_on.active_apps(scope)
     assert activation.off_apps(Scope("host", "worker-scope")) == frozenset(graph)
     assert activation.off_apps(Scope("host", "c")) == frozenset(graph)
