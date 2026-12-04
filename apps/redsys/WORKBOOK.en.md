@@ -167,8 +167,8 @@ not on the check. Back from the bank, at the top, **Your payment** with the amou
 | REDSYS-F11 | Settle a refund Redsys has not made | not done | restaurant |
 
 ### REDSYS-F01 Enter the details of the bank's online terminal
-<!-- from WORKBOOK.md sha256:a39ffd86bb71 -->
-Status: not done — its screen is missing
+<!-- from WORKBOOK.md sha256:b0d5baa6c8b2 -->
+Status: not done — the test payment from a table's QR is missing (step 4)
 Vertical: restaurant
 Actor: owner, administrator; the assistant, with the session of whoever speaks, everything but the secret key
 Screen: Settings
@@ -190,8 +190,8 @@ that it is typed in **Settings**.
 Involved: REDSYS-F02, REDSYS-F05, REDSYS-F10
 
 ### REDSYS-F02 Turn on paying the check from the table
-<!-- from WORKBOOK.md sha256:49fc56b21fb0 -->
-Status: not done — its screen and its effect on the table's page are missing
+<!-- from WORKBOOK.md sha256:c5d54238adb0 -->
+Status: not done — its effect on the table's page is missing
 Vertical: restaurant
 Actor: owner, administrator; the assistant, with the session of whoever speaks
 Screen: Settings
