@@ -1,7 +1,8 @@
 // The assistant proposing on the open sheet of a quote (INVOICE-F40), in Chrome. With its turn played by the spec (the
 // answer stream the Hub sends, so the page's tool runs as in a real turn), at three sizes: asked «añade una partida de
 // pintura de 45 €», the item waits on the sheet marked as proposed, with Accept and Undo, and the total changes only
-// once it is accepted; another one undone leaves the sheet as it was, and proposing saves nothing. With the panel open
+// once it is accepted; another one undone leaves the sheet as it was, and proposing saves nothing. What still waits
+// changes by talking, in its place, and the model hears how it was left. With the panel open
 // the sheet takes its narrow view by its own width, so no figure of a row is cut; on a window narrower than a tablet's
 // the paper keeps its narrow margins whatever its desk measures. «Stop» while the round after the
 // page's call, with a read of the Hub asked at once, is on its way leaves what the page did and lets the person ask
@@ -129,6 +130,24 @@ test('«Stop» while the round after the page’s call, with a read of the Hub, 
   await closePanel(page);
   await expect(proposal(page, 1)).toContainText('Pintura');
   await expect(total(page)).toContainText(/54[.,]45/);
+});
+
+test('what still waits changes by talking before it is accepted, and the model hears how it was left', async ({ page }) => {
+  const turn = playedTurn(page);
+  await newQuote(page);
+  await openAssistant(page);
+  turn.script.push(asks(call('p1', TOOL, { ...PAINT, blocks: [{ title: 'Nota', body: 'Dos manos' }] })), says('He propuesto la pintura y una nota.'));
+  await ask(page, 'añade una partida de pintura de 45 € y una nota: dos manos');
+  turn.script.push(asks(call('p2', TOOL, { change: [{ row: 'Pintura', price: 50 }, { block: 'Nota', remove: true }] })), says('Hecho.'));
+  await ask(page, 'mejor a 50 € y quita la nota');
+  expect(turn.bodies[3].messages.at(-1)).toMatchObject({ role: 'tool', tool_call_id: 'p2', content: expect.stringContaining('"changed":"row «Pintura»"') });
+
+  await closePanel(page);
+  await expect(proposal(page, 1).locator('.sheet-row__price')).toHaveText(/50[.,]00/);
+  await expect(proposal(page, 2)).toHaveCount(0);
+  await expect(total(page)).toContainText(/54[.,]45/);
+  await proposal(page, 1).locator('[data-testid=sheet-proposal-1-accept]').click();
+  await expect(total(page)).toContainText(/114[.,]95/);
 });
 
 test.describe('through the real gateway', () => {
