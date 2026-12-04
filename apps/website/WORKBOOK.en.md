@@ -362,7 +362,7 @@ If it fails: if it cannot be copied, «The link could not be copied: select it a
 Involved: WEBSITE-F05, WEBSITE-F07, WEBSITE-F10, BASE-F112 (inside the app)
 
 ### WEBSITE-F10 Visit the public page
-<!-- from WORKBOOK.md sha256:cc185e230ec3 -->
+<!-- from WORKBOOK.md sha256:3cbac1136a22 -->
 Status: done (server, public page and e2e)
 Actor: anyone, without an account
 Screen: The public page
@@ -374,7 +374,7 @@ Steps:
 3. **Log in** leads to ERPlora's sign-in and, once signed in, to the app; with a session open, the address opens the
    app as always.
 4. If the business's Chat is open with its button visible, the round chat button at the bottom right opens the chat
-   page (`/p/<business>/chat`).
+   page.
 In: the business's address.
 Out: the published page, with its own security policy (no user scripts: only the page's bundle), without cookies and
 kept a minute by the browser; the tab shows the logo or the name's initial. The name in the bar, in the header without
