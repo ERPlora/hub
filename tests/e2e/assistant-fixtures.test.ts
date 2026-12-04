@@ -1,10 +1,11 @@
 // @vitest-environment node
-// The files a scenario's owner attaches, made by fixtures and never kept in the repo: a real spreadsheet, and a
-// delivery note as a text PDF or as a phone-like photo, both printed by the browser from the same page.
+// The files a scenario's owner attaches, made by fixtures and never kept in the repo: a real spreadsheet, a Word
+// document, and a delivery note as a text PDF or as a phone-like photo, both printed by the browser from the same page.
+import mammoth from 'mammoth';
 import { readSheet } from 'read-excel-file/node';
 import { describe, expect, it } from 'vitest';
 
-import { attachmentFile, noteHtml, type Renderer, renderWith, xlsxOf } from './assistant-fixtures';
+import { attachmentFile, docxOf, noteHtml, type Renderer, renderWith, xlsxOf } from './assistant-fixtures';
 import type { DeliveryNote } from './assistant-scenario';
 
 const note: DeliveryNote = {
@@ -35,6 +36,13 @@ describe('xlsxOf', () => {
   it('escapes what XML would read as markup', async () => {
     const read = await readSheet(Buffer.from(xlsxOf('Hoja', [['Pan & <aceite>']])));
     expect(read).toEqual([['Pan & <aceite>']]);
+  });
+});
+
+describe('docxOf', () => {
+  it('makes a Word document a real reader opens, with its paragraphs in order and what XML would read as markup', async () => {
+    const read = await mammoth.extractRawText({ buffer: Buffer.from(docxOf(['PRESUPUESTO 2026-018', 'Obra & <reforma>', 'Hora: 10 x 40,00 EUR'])) });
+    expect(read.value.split('\n').filter(Boolean)).toEqual(['PRESUPUESTO 2026-018', 'Obra & <reforma>', 'Hora: 10 x 40,00 EUR']);
   });
 });
 
