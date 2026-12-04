@@ -8,20 +8,8 @@
 // Settings». Each screen captured in the three sizes, in Spanish.
 import { expect, type Page, test } from '@playwright/test';
 
-import { A, psql, shown, turnOffTurnedOn, turnOnMissing } from './helpers';
-import {
-  allDelivered,
-  closeWindows,
-  connectAccount,
-  deliver,
-  fakeMailUp,
-  forgetAccounts,
-  headerOf,
-  ownerAt,
-  rawEmail,
-  readMailboxes,
-  sentEmails,
-} from './email-inbox-helpers';
+import { psql, shown } from './helpers';
+import { allDelivered, deliver, eachSpecOwnsTheInbox, headerOf, ownerAt, rawEmail, readMailboxes, sentEmails } from './email-inbox-helpers';
 import { capturedAtSizes, FLOW_VIEWPORTS } from './service-helpers';
 
 test.describe.configure({ mode: 'serial' });
@@ -30,30 +18,11 @@ const ACCOUNT = 'citas@salon.example';
 const CARMEN = 'Carmen Ruiz <carmen@correo.example>';
 const SUBJECT = 'Cambiar mi cita del viernes';
 const CARMEN_ID = `cita-${Date.now()}@correo.example`;
-const turnedOn: string[] = [];
 
 const dialog = (page: Page, testid: string) => page.locator(`ion-modal[data-testid=${testid}]`);
 const contact = (page: Page, name: string) => shown(page).locator('[data-testid=email-inbox-contact]:visible', { hasText: name }).first();
 
-test.afterEach(() => closeWindows());
-
-test.beforeAll(async ({ browser }) => {
-  fakeMailUp();
-  const { context } = await ownerAt(browser);
-  await turnOnMissing(context, A, ['customer', 'email_inbox'], turnedOn);
-  await forgetAccounts(context);
-  await connectAccount(context, ACCOUNT);
-  // The first reading brings the last 30 days as history; what comes after it is new.
-  readMailboxes();
-  await closeWindows();
-});
-
-test.afterAll(async ({ browser }) => {
-  const { context } = await ownerAt(browser);
-  await forgetAccounts(context);
-  await turnOffTurnedOn(context, A, turnedOn);
-  await closeWindows();
-});
+eachSpecOwnsTheInbox({ connect: ACCOUNT, read: true });
 
 test('a customer’s email lands in «Important» and a newsletter in «Other», which moves to «Important» this once', async ({ browser }) => {
   deliver(ACCOUNT, rawEmail({

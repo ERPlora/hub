@@ -8,35 +8,18 @@
 // the three sizes, in Spanish.
 import { expect, type Page, test } from '@playwright/test';
 
-import { A, shown, turnOffTurnedOn, turnOnMissing } from './helpers';
-import { closeWindows, connectAccount, fakeMailUp, forgetAccounts, ownerAt, sentEmails } from './email-inbox-helpers';
+import { shown } from './helpers';
+import { eachSpecOwnsTheInbox, ownerAt, sentEmails } from './email-inbox-helpers';
 import { capturedAtSizes, FLOW_VIEWPORTS } from './service-helpers';
 
 const ACCOUNT = 'citas@salon.example';
 // A new address each run: a card made by an earlier run would be joined to it by its address.
 const CUSTOMER = `carmen.${Date.now()}@correo.example`;
 const SUBJECT = 'Cambiar mi cita del viernes';
-const turnedOn: string[] = [];
 
 const dialog = (page: Page, testid: string) => page.locator(`ion-modal[data-testid=${testid}]`);
 
-test.afterEach(() => closeWindows());
-
-test.beforeAll(async ({ browser }) => {
-  fakeMailUp();
-  const { context } = await ownerAt(browser);
-  await turnOnMissing(context, A, ['customer', 'email_inbox'], turnedOn);
-  await forgetAccounts(context);
-  await connectAccount(context, ACCOUNT);
-  await closeWindows();
-});
-
-test.afterAll(async ({ browser }) => {
-  const { context } = await ownerAt(browser);
-  await forgetAccounts(context);
-  await turnOffTurnedOn(context, A, turnedOn);
-  await closeWindows();
-});
+eachSpecOwnsTheInbox({ connect: ACCOUNT });
 
 test('an account with nothing in it says «No conversations.» beside its account', async ({ browser }) => {
   const { page } = await ownerAt(browser);

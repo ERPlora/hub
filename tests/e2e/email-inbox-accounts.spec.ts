@@ -6,31 +6,16 @@
 // window; «Correct» and «Disconnect». Each screen captured in the three sizes, in Spanish.
 import { expect, type Page, test } from '@playwright/test';
 
-import { A, api, capture, shown, turnOffTurnedOn, turnOnMissing } from './helpers';
-import { closeWindows, emailAccounts, FAKE_MAIL, fakeMailUp, forgetAccounts, ownerAt } from './email-inbox-helpers';
+import { A, api, capture, shown } from './helpers';
+import { eachSpecOwnsTheInbox, emailAccounts, FAKE_MAIL, ownerAt } from './email-inbox-helpers';
 import { capturedAtSizes, FLOW_VIEWPORTS, rowAction } from './service-helpers';
 
 const ADDRESS = 'citas@salon.example';
-const turnedOn: string[] = [];
 
 const dialog = (page: Page, testid: string) => page.locator(`ion-modal[data-testid=${testid}]`);
 const field = (page: Page, testid: string) => page.locator(`[data-testid=${testid}] input`);
 
-test.afterEach(() => closeWindows());
-
-test.beforeAll(async ({ browser }) => {
-  fakeMailUp();
-  const { context } = await ownerAt(browser, '/');
-  await turnOnMissing(context, A, ['customer', 'email_inbox'], turnedOn);
-  await forgetAccounts(context);
-  await closeWindows();
-});
-test.afterAll(async ({ browser }) => {
-  const { context } = await ownerAt(browser, '/');
-  await forgetAccounts(context);
-  await turnOffTurnedOn(context, A, turnedOn);
-  await closeWindows();
-});
+eachSpecOwnsTheInbox({ at: '/' });
 
 test('the inbox with no account says so, and Settings connects one with its servers written by hand', async ({ browser }) => {
   const page = (await ownerAt(browser, '/email_inbox/inbox')).page;

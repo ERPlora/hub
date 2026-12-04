@@ -9,9 +9,9 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { type Browser, type BrowserContext, expect, type Page } from '@playwright/test';
+import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { A, api, HUB_DIR, signedInSpanish } from './helpers';
+import { A, api, HUB_DIR, signedInSpanish, turnOffTurnedOn, turnOnMissing } from './helpers';
 import { OUTBOUND_AT_ONCE } from './whatsapp-helpers';
 
 const DIR = process.env.E2E_FAKE_MAIL_DIR ?? '/tmp/fake-mail';
@@ -181,4 +181,27 @@ export function rawEmail(mail: Mail): string {
     '--e2e-boundary--',
     '',
   ].join('\r\n');
+}
+
+/** A spec's own inbox: Customers and the inbox turned on (and off again after, if the spec turned them on), no account
+ *  left from an earlier run, and `connect` connected before its tests, read once with `read` so its history is not new.
+ *  `at` is the page the owner lands on. */
+export function eachSpecOwnsTheInbox(options: { connect?: string; read?: boolean; at?: string } = {}): void {
+  const turnedOn: string[] = [];
+  test.afterEach(() => closeWindows());
+  test.beforeAll(async ({ browser }) => {
+    fakeMailUp();
+    const { context } = await ownerAt(browser, options.at);
+    await turnOnMissing(context, A, ['customer', 'email_inbox'], turnedOn);
+    await forgetAccounts(context);
+    if (options.connect) await connectAccount(context, options.connect);
+    if (options.read) readMailboxes();
+    await closeWindows();
+  });
+  test.afterAll(async ({ browser }) => {
+    const { context } = await ownerAt(browser, options.at);
+    await forgetAccounts(context);
+    await turnOffTurnedOn(context, A, turnedOn);
+    await closeWindows();
+  });
 }
