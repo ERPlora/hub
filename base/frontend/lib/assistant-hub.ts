@@ -158,9 +158,13 @@ export const HUB_ASSISTANT: AssistantConfig = {
   screenKey: platformScreenKey,
 };
 
-/** The Hub's configuration for the page `doc`: `HUB_ASSISTANT`, with the server's voice (`speak`) only where the page
- *  says erplora.com has one (`hub-home.server_voice`, `ASSISTANT_SERVER_VOICE`). */
+/** The Hub's configuration for the page `doc`: `HUB_ASSISTANT`; in ERPlora's own business (`hub-home.platform`), whose
+ *  page gives no plan to offer, a spent month says it has no plan instead of asking the owner to upgrade one; and the
+ *  server's voice (`speak`) only where the page says erplora.com has one (`hub-home.server_voice`,
+ *  `ASSISTANT_SERVER_VOICE`). */
 export function hubAssistant(doc: Document = document): AssistantConfig {
-  if (readJsonBlock<HubHome>('hub-home', doc)?.server_voice !== true) return HUB_ASSISTANT;
-  return { ...HUB_ASSISTANT, speak: (input) => speakAloud(input, doc) };
+  const home = readJsonBlock<HubHome>('hub-home', doc);
+  const config = home?.platform === true ? { ...HUB_ASSISTANT, spentNoteKey: 'base.system.usage.platform' } : HUB_ASSISTANT;
+  if (home?.server_voice !== true) return config;
+  return { ...config, speak: (input) => speakAloud(input, doc) };
 }
