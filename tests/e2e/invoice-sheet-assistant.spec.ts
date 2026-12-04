@@ -15,7 +15,9 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 import { ask, lastAnswer, panel, send } from './assistant-panel';
 import { saasSql } from './assistant-real';
 import { A, capture, login, shown, untilStill } from './helpers';
+import { asks, call, playedTurn, says } from './played-turn';
 import { chats, panelSpec } from './provider-helpers';
+import { cutFigures } from './sheet-figures';
 import { openAssistant } from './topbar';
 
 const SIZES = [
@@ -25,32 +27,6 @@ const SIZES = [
 ];
 const TOOL = 'invoice_sheet_propose';
 const PAINT = { rows: [{ description: 'Pintura', price: 45 }] };
-
-type Call = { call_id: string; name: string; arguments: string };
-type Body = { messages: { role: string; content?: unknown; tool_call_id?: string }[]; page_tools?: { name: string }[]; pending?: Call[] };
-
-const sse = (...frames: unknown[]) => frames.map((frame) => `data: ${JSON.stringify(frame)}\n\n`).join('');
-const done = (append: unknown[], pending: Call[] = []) => sse({ type: 'done', append, pending, continuation: pending.length ? 'next' : null, web: false, sources: [] });
-const says = (text: string) => sse({ type: 'text', text }) + done([{ role: 'assistant', content: text }]);
-const call = (id: string, name: string, args: unknown): Call => ({ call_id: id, name, arguments: JSON.stringify(args) });
-const asks = (...calls: Call[]) =>
-  done([{ role: 'assistant', content: '', tool_calls: calls.map((c) => ({ id: c.call_id, type: 'function', function: { name: c.name, arguments: c.arguments } })) }], calls);
-
-/** The turn played by the spec: each round answered by the next of `script`; `null` holds the round until `release`. */
-function playedTurn(page: Page) {
-  const bodies: Body[] = [];
-  const script: (string | null)[] = [];
-  let release = () => {};
-  void page.route('**/api/assistant/turn', async (route) => {
-    bodies.push(route.request().postDataJSON() as Body);
-    const answer = script.shift();
-    if (answer) return route.fulfill({ status: 200, contentType: 'text/event-stream', body: answer });
-    await new Promise<void>((resolve) => (release = resolve));
-    await route.abort().catch(() => undefined);
-  });
-  const offered = (round: number) => bodies[round]?.page_tools?.map((tool) => tool.name);
-  return { bodies, script, offered, release: () => release() };
-}
 
 const sheet = (page: Page): Locator => shown(page).locator('[data-testid=quote-sheet-paper]');
 const total = (page: Page): Locator => sheet(page).locator('[data-testid=sheet-totals-total]');
@@ -65,27 +41,6 @@ async function closePanel(page: Page): Promise<void> {
   await page.keyboard.press('Escape');
   await expect(panel(page)).toHaveAttribute('data-open', 'false');
   await untilStill(page, 'the sheet, the panel closed');
-}
-
-/** The figures of the table's rows that do not fit their cell, as `text (needs > has)`: the width of the text against its
- *  cell's box without borders and padding (an input's clientWidth is not its box in Chrome). Hidden cells are left out. */
-function cutFigures(page: Page): Promise<string[]> {
-  return sheet(page)
-    .locator('.sheet-row__qty, .sheet-row__price, .sheet-row__rate, .sheet-row__amount')
-    .evaluateAll((cells) => {
-      const ruler = document.createElement('canvas').getContext('2d') as CanvasRenderingContext2D;
-      const px = (style: CSSStyleDeclaration, ...sides: string[]) => sides.reduce((sum, side) => sum + parseFloat(style.getPropertyValue(side)), 0);
-      return cells.flatMap((cell) => {
-        const text = cell instanceof HTMLInputElement ? cell.value : (cell.textContent ?? '').trim();
-        const width = cell.getBoundingClientRect().width;
-        if (!text || !width) return [];
-        const style = getComputedStyle(cell);
-        ruler.font = style.font;
-        const needs = ruler.measureText(text).width;
-        const has = width - px(style, 'border-left-width', 'border-right-width', 'padding-left', 'padding-right');
-        return needs > has + 0.5 ? [`${text} (${needs.toFixed(1)} > ${has.toFixed(1)})`] : [];
-      });
-    });
 }
 
 async function newQuote(page: Page): Promise<void> {
@@ -114,7 +69,7 @@ for (const size of SIZES) {
     await expect(lastAnswer(page)).toContainText('He propuesto');
     if (size.width > 400) {
       await untilStill(page, 'the sheet beside the panel');
-      expect(await cutFigures(page)).toEqual([]);
+      expect(await cutFigures(sheet(page))).toEqual([]);
       await keep(page, `panel-${size.width}x${size.height}`);
     }
 
@@ -123,7 +78,7 @@ for (const size of SIZES) {
     await expect(proposal(page, 1).locator('[data-testid=sheet-proposal-1-accept]')).toBeVisible();
     await expect(proposal(page, 1).locator('[data-testid=sheet-proposal-1-undo]')).toBeVisible();
     await expect(total(page)).toContainText(/54[.,]45/);
-    expect(await cutFigures(page)).toEqual([]);
+    expect(await cutFigures(sheet(page))).toEqual([]);
     const tops = await proposal(page, 1).locator('.sheet-row__price, .sheet-row__amount').evaluateAll((cells) => cells.map((cell) => Math.round(cell.getBoundingClientRect().top)));
     expect(new Set(tops).size, 'the proposed item’s price and amount on one line').toBe(1);
     await proposal(page, 1).scrollIntoViewIfNeeded();
