@@ -2,7 +2,10 @@ import { HubIcon, type SessionMe } from '@erplora/ui/shell';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { flush, memoryStorage, mountBase, OWNER } from '../__tests__/mount-base';
+import { narrowPage } from '../__tests__/narrow-page';
 import HomeMyApps from './HomeMyApps.vue';
+
+vi.mock('@erplora/ui/shell', (actual) => import('../__tests__/narrow-page').then((m) => m.shellWithNarrowPage(actual)));
 
 function withApps(...ids: string[]): SessionMe {
   return {
@@ -19,7 +22,10 @@ function withApps(...ids: string[]): SessionMe {
 const tiles = (wrapper: { findAll: (s: string) => { text: () => string }[] }) =>
   wrapper.findAll('[data-testid="home-my-app"]').map((tile) => tile.text());
 
-beforeEach(() => vi.stubGlobal('localStorage', memoryStorage()));
+beforeEach(() => {
+  vi.stubGlobal('localStorage', memoryStorage());
+  narrowPage.value = false;
+});
 afterEach(() => vi.unstubAllGlobals());
 
 describe('HomeMyApps', () => {
@@ -65,8 +71,8 @@ describe('HomeMyApps', () => {
     expect([add.text(), add.attributes('href')]).toEqual(['Add apps', '/apps']);
   });
 
-  it('on a phone with six apps or more: the first four and «View all apps», which shows the rest', async () => {
-    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: () => {}, removeEventListener: () => {} }));
+  it('on a narrow page with six apps or more: the first four and «View all apps», which shows the rest', async () => {
+    narrowPage.value = true;
     const m = await mountBase(HomeMyApps, { session: withApps('a', 'b', 'c', 'd', 'e', 'f') });
     expect(tiles(m.wrapper)).toEqual(['App a', 'App b', 'App c', 'App d']);
     await m.wrapper.get('[data-testid="home-my-apps-all"]').trigger('click');
@@ -74,8 +80,8 @@ describe('HomeMyApps', () => {
     expect(m.wrapper.find('[data-testid="home-my-apps-all"]').exists()).toBe(false);
   });
 
-  it('on a phone with five apps, all of them', async () => {
-    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: () => {}, removeEventListener: () => {} }));
+  it('on a narrow page with five apps, all of them', async () => {
+    narrowPage.value = true;
     const m = await mountBase(HomeMyApps, { session: withApps('a', 'b', 'c', 'd', 'e') });
     expect(tiles(m.wrapper)).toHaveLength(5);
     expect(m.wrapper.find('[data-testid="home-my-apps-all"]').exists()).toBe(false);

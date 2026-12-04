@@ -6,7 +6,7 @@ import { screen } from '../__tests__/screen';
 import { overlayStub } from '../__tests__/sheet';
 import SheetMenu, { type SheetMenuOption } from './SheetMenu.vue';
 
-vi.mock('../../../../base/frontend/lib/phone', () => import('../__tests__/screen'));
+vi.mock('@erplora/ui/shell', (actual) => import('../../../../base/frontend/__tests__/narrow-page').then((m) => m.shellWithNarrowPage(actual)));
 
 
 const OPTIONS: SheetMenuOption[] = [

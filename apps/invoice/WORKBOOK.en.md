@@ -133,7 +133,7 @@ Empty: "No invoices yet.". Loading: "Loading…". Error: the message with "Retry
 action shows as a notice above the table.
 
 #### Invoice detail
-<!-- from WORKBOOK.md sha256:d4e27ca3f331 -->
+<!-- from WORKBOOK.md sha256:d74842ad8ac7 -->
 Opens from a row of **Invoices** (`/invoice/invoices/<id>`) and is the invoice itself: its A4, the one the server
 makes, the same as its PDF, as the customer receives it. It is centred, on white paper with the light theme and with
 the dark one, with the VeriFactu QR on top ("QR tributario:" and "VERI*FACTU") if the invoice has its record; on a
@@ -141,7 +141,7 @@ screen narrower than the sheet, the whole A4 shrinks to the width, never cut. On
 the icon-only buttons, which say their name when hovered: "Print / PDF", "Download PDF" and, for whoever issues
 invoices, "Send by email" and "Mark as paid" (this one, only on those that are "Issued" or "Overdue" and are not
 rectifying); for whoever rectifies, "Rectify" (only on those that are not rectifying, cancelled nor replaced); and
-"Full invoice", with its text, on a ticket that has not been replaced. On the phone those actions go to the bar's "⋮".
+"Full invoice", with its text, on a ticket that has not been replaced. On a narrow screen those actions go to the bar's "⋮".
 
 Above the A4, its status tag and what the A4 does not say: if it is a full invoice, or a rectifying invoice of a full
 invoice, without the customer's tax ID, the notice "This invoice has no customer tax ID: the ticket printer cannot
@@ -198,7 +198,7 @@ registered or too many attempts), with "Retry" except when the code opens nothin
 from the server, "The ticket could not be loaded. Try again.".
 
 #### Invoice sheet
-<!-- from WORKBOOK.md sha256:fbfcaae0a086 -->
+<!-- from WORKBOOK.md sha256:f8bf79142007 -->
 **+** in **Invoices** opens it (`/invoice/invoices/new`): a whole page that is the invoice itself, the same sheet as the
 quote's, and what is seen is what comes out on paper, with the logo and the colour of its template. The template is chosen
 and saved as on the quote sheet. At the top, the business and "Invoice" ("Simplified invoice" in a
@@ -216,7 +216,7 @@ territory has no rule for its tax yet. The totals are worked out as it is typed;
 withholding" at first; 15%, 7%, 1% or 19%), which does not show for a ticket series nor in a business outside Spain and,
 once chosen, adds what is withheld and the "Amount due" to the totals. The **+** between the blocks adds a titled text,
 the footnote or an annex; not the payment terms, because the payment is the invoice's own. "Issue invoice" sits on the
-bar and, on a phone, at the bottom, next to the total; it is grey until the business has told its currency. With
+bar and, on a narrow screen, at the bottom, next to the total; it is grey until the business has told its currency. With
 something half written, "Some parts of the invoice are not complete yet." shows above the sheet and each gap under its
 place; a refusal of the server shows above the sheet, and under its field when it is about a field, and what was written
 stays. Once issued, its page opens.
@@ -245,17 +245,17 @@ Empty: "No quotes yet." with "Make the first one with +.". Loading: "Loading…"
 with "Retry".
 
 #### Quote sheet
-<!-- from WORKBOOK.md sha256:cb9686a2932e -->
+<!-- from WORKBOOK.md sha256:82f0d2b1692f -->
 A full page that is the document itself: what you see is what comes out in the PDF. **+** in **Quotes** opens it for a
 new one (`/invoice/quotes/new`) and a row for a saved one (`/invoice/quotes/<id>`). In the bar, Back, the title ("New
 quote" or "Quote {number}") and the icon-only buttons, which say their name on hover: "Download PDF" and, for whoever
 makes quotes, "Send by email" (both, once the quote is saved), "Mark as sent" (only on a draft), "Mark as accepted" and
 "Mark as rejected" (on a draft or a pending one) and "Save", with its text, while it can be changed. Accepted, for whoever
-also issues invoices, "Convert into invoice", with its text, which opens the sheet of its invoice. On the phone those
-actions go to the bar's "⋮" and the total and "Save" (or "Convert into invoice") stay at the bottom. While it can be
+also issues invoices, "Convert into invoice", with its text, which opens the sheet of its invoice. On a narrow screen (a
+phone, or a tablet with the assistant's panel open) those actions go to the bar's "⋮" and the total and "Save" (or "Convert into invoice") stay at the bottom. While it can be
 changed, also the template (INVOICE-F39): on a desktop, a button with its name, which opens the list of the saved
 templates with the sheet's marked, and the "⋮" ("More options of the sheet"), with "Save as template" for whoever keeps
-the series; on a tablet, all of it in that "⋮"; on a phone, in the bar's "⋮", "Template", which opens the list, and "Save
+the series; on a tablet, all of it in that "⋮"; on a narrow screen, in the bar's "⋮", "Template", which opens the list, and "Save
 as template". Without saved templates there is no template button and no list. The actions that act on the quote (the PDF, the email,
 sent, accepted and rejected) save what was written first; if it cannot be saved, they go no further and the sheet says why.
 
@@ -276,8 +276,9 @@ The table has "Item", "Qty", "Price", the rate named by the tax of the business'
 "IPSI %") and "Amount", and under it the buttons "Item", "Section" and "Note", with icon and text; each section ends with
 its "Subtotal". Under the table, "Tax base", each rate with its base in brackets and its tax, and "Total", added up again
 while typing. Each row has its handle ("Move {name}") and its "⋮" ("More options for {name}": "Move up", "Move down",
-"Duplicate" and "Remove"; removing says "Row removed" with "Undo"). On the phone, each item reads in two lines: its
-description and, below, the quantity times the price, the rate and the amount.
+"Duplicate" and "Remove"; removing says "Row removed" with "Undo"). On the phone, each item reads in three lines, so
+that a long price and amount read whole: its description; below, the quantity times the price and the rate; and last,
+on the right, the amount.
 
 The **+** between two blocks ("Add a block") offers "Titled text", "Payment terms" (with the title "Payment terms" and,
 as text, the business's payment method and "Bank transfer to {IBAN}", from its payment details), "Footnote" (only while
@@ -285,8 +286,8 @@ there is none; it always goes under the totals, above the first annex) and "Anne
 has its handle and its "⋮" ("Move up", "Move down", "Duplicate" and "Remove", which says "Block removed" with "Undo"); the
 footnote, only "Remove" ("Footnote removed", with "Undo"). Dragging by the handle reorders what goes above the table or
 what goes under the totals; to cross to the other side of the table, "⋮ › Move up" or "⋮ › Move down", or the keyboard:
-Space on the handle lifts it, the arrows move it, Space drops it and Escape leaves it where it was. On the phone, menus
-come up from the bottom, with "Cancel".
+Space on the handle lifts it, the arrows move it, Space drops it and Escape leaves it where it was. On a narrow screen,
+menus come up from the bottom, with "Cancel".
 
 "Save as template" opens its window: "Save to" (only if the sheet uses a template: "A new template", which is how it
 opens, or that template, with the icon-only button "Remove the template" beside it), "Name", "Logo" (the template's own,
@@ -1472,7 +1473,7 @@ issued, no number is spent and the quote stays "Accepted".
 Involved: INVOICE-F03, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38, INVOICE-F39
 
 ### INVOICE-F36 Write a quote on its sheet
-<!-- from WORKBOOK.md sha256:feb0c2abcfaf -->
+<!-- from WORKBOOK.md sha256:30153b6ff557 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, Quote sheet, assistant, API
@@ -1503,8 +1504,9 @@ Steps:
    longer be changed; an accepted one has "Convert into invoice", which opens the sheet of its invoice with all the
    quote says: the customer, "Attention of", the items with their sections and notes, the free blocks and the footnote.
    There the block that should not go to the invoice is removed.
-8. On a phone, the sheet takes the full width, each item reads in two lines, the bar's actions go to its "⋮", the total
-   and "Save" stay at the bottom and menus come up from the bottom.
+8. On a narrow screen (a phone, or a tablet with the assistant's panel open), the sheet takes the full width, each item
+   reads in three lines, the bar's actions go to its "⋮", the total and "Save" stay at the bottom and menus come up from
+   the bottom.
 In: the customer or their card, "Attention of", the rows in their order (through the API, each one says whether it is an
 item, a section or a note; a section or a note carries only its text) and the free blocks in their order, each with its
 title and its text.

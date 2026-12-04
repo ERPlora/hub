@@ -15,10 +15,9 @@ export interface SheetMenuOption {
 // phone, with its title and Cancel. Each option says what it does with its icon and its words; picking one closes it,
 // and what was picked is said once the menu is gone: moving its row while it closes would leave its focus trap behind,
 // holding the keyboard on an invisible «Remove».
-import { HubIcon } from '@erplora/ui/shell';
+import { HubIcon, useNarrowPage } from '@erplora/ui/shell';
 import { IonButton, IonItem, IonLabel, IonList, IonModal, IonPopover } from '@ionic/vue';
 
-import { usePhone } from '../../../../base/frontend/lib/phone';
 import './sheet-pieces.css';
 
 defineProps<{
@@ -32,7 +31,7 @@ defineProps<{
 
 const open = defineModel<boolean>('open', { required: true });
 const emit = defineEmits<{ pick: [id: string] }>();
-const phone = usePhone();
+const phone = useNarrowPage();
 
 let picked: string | null = null;
 

@@ -478,7 +478,7 @@ manda el aviso, que no vale nada sin la firma del negocio.
   (`order_number`, único), el entorno, el comercio y el terminal con los que se empezó, el estado, el código de respuesta
   y de autorización, la venta (`sale_id`), si su tique está por imprimir y, si lo decidió una persona, quién y cuándo. Su
   `id` (UUIDv7) es la `idempotency_key` del cobro. Nada del cliente ni de su tarjeta: del aviso solo se guardan la
-  respuesta, la autorización, la fecha y la hora (`answered_at`).
+  respuesta, la autorización y cuándo llegó (`answered_at`).
 - `Refund`: el pago, el importe, por qué (`rejected`, `refunded` o `voided`), la devolución de Ventas (`sale_refund_id`,
   única: el mismo aviso no devuelve dos veces), el estado (`pending`, `sending`, `done`, `failed`), lo que contestó
   Redsys, cuándo se apuntó, cuándo se le pidió (`sent_at`) y, resuelta, quién y cuándo.
