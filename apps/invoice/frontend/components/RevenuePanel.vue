@@ -109,11 +109,11 @@ const description = computed(() => {
       <dl class="revenue-panel__foot">
         <div data-testid="invoice-revenue-invoices">
           <dt>{{ t('invoice.revenue.invoices') }}</dt>
-          <dd>{{ amount(data.invoices) }}</dd>
+          <dd>{{ amount(data.invoice_base) }}</dd>
         </div>
         <div data-testid="invoice-revenue-tickets">
           <dt>{{ t('invoice.revenue.tickets') }}</dt>
-          <dd>{{ amount(data.tickets) }}</dd>
+          <dd>{{ amount(data.ticket_base) }}</dd>
         </div>
         <div
           v-if="data.pending_count"
@@ -121,7 +121,7 @@ const description = computed(() => {
           data-testid="invoice-revenue-pending"
         >
           <dt>{{ t('invoice.revenue.pending') }}</dt>
-          <dd>{{ t('invoice.revenue.pendingCount', { amount: amount(data.pending), n: data.pending_count }) }}</dd>
+          <dd>{{ t('invoice.revenue.pendingCount', { amount: amount(data.pending_amount), n: data.pending_count }) }}</dd>
         </div>
       </dl>
     </template>

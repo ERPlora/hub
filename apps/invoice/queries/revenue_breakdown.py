@@ -70,8 +70,8 @@ def _customers(documents) -> list[dict]:
             "en": (
                 "which customers have we invoiced the most this year?",
                 "how has the income gone over the last year?",
-                "how much of this quarter's revenue was at 10 % VAT?",
-                "split of the revenue by VAT rate",
+                "how much of this quarter's income was at 10 % VAT?",
+                "split of the income by VAT rate",
             ),
             "es": (
                 "¿a qué clientes hemos vendido más este año?",
@@ -80,9 +80,9 @@ def _customers(documents) -> list[dict]:
                 "reparto de los ingresos por tipo de IVA",
             ),
         },
-        "description": "How the business's revenue of a period (this month, last month, this quarter or this year) "
-        "breaks down, without tax: the last twelve months up to it, the taxable base by tax rate and the five customers "
-        "with the most revenue, rectifying invoices taken off. Money in cents.",
+        "description": "How the business's income of a period (this month, last month, this quarter or this year) "
+        "is split, before tax: the last twelve months up to it, the taxable base by tax rate and the five customers "
+        "with the most income, rectifying invoices taken off. Amounts in cents.",
     },
 )
 def revenue_breakdown(ctx: OperationContext, params: RevenueIn) -> dict:

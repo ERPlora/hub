@@ -69,7 +69,7 @@ describe('RevenuePanel', () => {
     expect(s.term('[data-testid="invoice-revenue-invoices"]')).toBe('Facturas 2.385,00 €');
     expect(s.term('[data-testid="invoice-revenue-tickets"]')).toBe('Tiques 500,90 €');
     expect(s.term('[data-testid="invoice-revenue-pending"]')).toBe('Pendiente de cobro 1.210,00 € · 3 facturas');
-    await s.result(OP, revenueOf({ pending: 0, pending_count: 0 }), {}, 2);
+    await s.result(OP, revenueOf({ pending_amount: 0, pending_count: 0 }), {}, 2);
     expect(s.wrapper.find('[data-testid="invoice-revenue-pending"]').exists()).toBe(false);
   });
 

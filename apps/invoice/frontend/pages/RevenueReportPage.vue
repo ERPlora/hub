@@ -49,7 +49,7 @@ const cards = computed<Card[]>(() => {
   return [
     { key: 'revenue', label: t('invoice.revenue.report.revenue'), icon: 'ion:wallet-outline', tone: 1, value: revenue ? amount(revenue.base) : null, note: t('invoice.revenue.withoutTax', named) },
     { key: 'tax', label: t('invoice.revenue.report.taxCharged', named), icon: 'ion:receipt-outline', tone: 4, value: revenue ? amount(revenue.tax) : null, note: revenue && t('invoice.revenue.report.totalWithTax', { ...named, amount: amount(revenue.total) }) },
-    { key: 'pending', label: t('invoice.revenue.pending'), icon: 'ion:time-outline', tone: 5, value: revenue ? amount(revenue.pending) : null, note: revenue && t('invoice.revenue.report.pendingNote', { ...named, n: revenue.pending_count }) },
+    { key: 'pending', label: t('invoice.revenue.pending'), icon: 'ion:time-outline', tone: 5, value: revenue ? amount(revenue.pending_amount) : null, note: revenue && t('invoice.revenue.report.pendingNote', { ...named, n: revenue.pending_count }) },
     { key: 'documents', label: t('invoice.revenue.report.documents'), icon: 'ion:documents-outline', tone: 2, value: revenue ? String(revenue.documents) : null, note: revenue && t('invoice.revenue.report.average', { amount: amount(revenue.average) }) },
   ];
 });

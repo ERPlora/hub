@@ -52,13 +52,13 @@ def _totals(documents: QuerySet[Invoice]) -> dict:
         base=Coalesce(Sum("base_amount"), zero),
         tax=Coalesce(Sum("tax_amount"), zero),
         total=Coalesce(Sum("total_amount"), zero),
-        tickets=Coalesce(Sum("base_amount", filter=Q(invoice_type__in=SIMPLIFIED_TYPES)), zero),
+        ticket_base=Coalesce(Sum("base_amount", filter=Q(invoice_type__in=SIMPLIFIED_TYPES)), zero),
         documents=Count("id", filter=Q(invoice_type__in=ISSUED_ONE_BY_ONE)),
     )
     count = figures["documents"]
     return {
         **figures,
-        "invoices": figures["base"] - figures["tickets"],
+        "invoice_base": figures["base"] - figures["ticket_base"],
         "average": round_half_up(Decimal(figures["base"]) / count) if count else 0,
     }
 
@@ -82,7 +82,7 @@ def _pending(ctx: OperationContext, first: dt.date, last: dt.date) -> dict:
         .annotate(left=F("total_amount") - F("withholding_amount") + Coalesce(Subquery(taken), 0))
         .aggregate(amount=Coalesce(Sum("left"), 0), count=Count("id"))
     )
-    return {"pending": owed["amount"], "pending_count": owed["count"]}
+    return {"pending_amount": owed["amount"], "pending_count": owed["count"]}
 
 
 def _previous(ctx: OperationContext, period) -> dict | None:
@@ -119,23 +119,21 @@ def change(base: int, previous: dict | None) -> int | None:
             "en": (
                 "how much have we invoiced this month?",
                 "how much did we bill in December?",
-                "what has come in this quarter, without VAT?",
+                "what has come in this quarter before VAT?",
                 "how much is still to be collected?",
-                "is more money coming in than in November?",
+                "how are we doing against November?",
             ),
             "es": (
                 "¿cuánto llevamos de ingresos este mes?",
                 "dime los ingresos de diciembre",
                 "¿cuánto ha entrado este trimestre sin IVA?",
-                "¿cuánto dinero queda pendiente de cobro?",
-                "¿entra más dinero que en noviembre?",
+                                "¿cómo vamos frente a noviembre?",
             ),
         },
-        "description": "The business's revenue in a period (this month, last month, this quarter or this year): what "
-        "its invoices and tickets add up to without tax, rectifying ones taken off, with the tax, the total, the "
-        "invoices' and the tickets' parts, how many documents and the average one, what is still to be collected, the "
-        "running total day by day and the change against the same stretch of the period before. The till's tickets are "
-        "among them. Money in cents.",
+        "description": "The business's income in a period (this month, last month, this quarter or this year): what "
+        "its invoices and tickets add up to before tax, rectifying ones taken off, with the tax, the total, the "
+        "invoices' and the tickets' parts, how many were issued and the average one, what is still to be collected, "
+        "the running total day by day and the change against the same stretch of the period before. Amounts in cents.",
     },
 )
 def revenue(ctx: OperationContext, params: RevenueIn) -> dict:

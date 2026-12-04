@@ -26,11 +26,11 @@ export interface RevenueOut extends PeriodOut {
   base: number;
   tax: number;
   total: number;
-  invoices: number;
-  tickets: number;
+  invoice_base: number;
+  ticket_base: number;
   documents: number;
   average: number;
-  pending: number;
+  pending_amount: number;
   pending_count: number;
   daily: number[];
   previous: PreviousRevenueOut | null;

@@ -47,11 +47,11 @@ def test_an_empty_month_is_all_zero_with_no_month_before_to_compare(at):
         "date_to": "2026-12-31",
         "up_to": "2026-12-18",
     }
-    assert figures(answer, "base", "tax", "total", "invoices", "tickets", "documents", "average") == dict.fromkeys(
-        ("base", "tax", "total", "invoices", "tickets", "documents", "average"), 0
+    assert figures(answer, "base", "tax", "total", "invoice_base", "ticket_base", "documents", "average") == dict.fromkeys(
+        ("base", "tax", "total", "invoice_base", "ticket_base", "documents", "average"), 0
     )
-    assert figures(answer, "pending", "pending_count", "previous", "change") == {
-        "pending": 0,
+    assert figures(answer, "pending_amount", "pending_count", "previous", "change") == {
+        "pending_amount": 0,
         "pending_count": 0,
         "previous": None,
         "change": None,
@@ -66,12 +66,12 @@ def test_only_invoices_count_their_base_tax_and_total_and_the_days_add_up(at):
     invoice("2026-12-03", 238500)
     invoice("2026-12-10", 10000, rate="10")
     answer = revenue()
-    assert figures(answer, "base", "tax", "total", "invoices", "tickets", "documents", "average") == {
+    assert figures(answer, "base", "tax", "total", "invoice_base", "ticket_base", "documents", "average") == {
         "base": 248500,
         "tax": 50085 + 1000,
         "total": 288585 + 11000,
-        "invoices": 248500,
-        "tickets": 0,
+        "invoice_base": 248500,
+        "ticket_base": 0,
         "documents": 2,
         "average": 124250,
     }
@@ -84,10 +84,10 @@ def test_only_tickets_count_as_tickets(at):
     ticket("2026-12-01", 500)
     ticket("2026-12-18", 1500)
     answer = revenue()
-    assert figures(answer, "base", "invoices", "tickets", "documents", "average") == {
+    assert figures(answer, "base", "invoice_base", "ticket_base", "documents", "average") == {
         "base": 2000,
-        "invoices": 0,
-        "tickets": 2000,
+        "invoice_base": 0,
+        "ticket_base": 2000,
         "documents": 2,
         "average": 1000,
     }
@@ -99,11 +99,11 @@ def test_a_rectifying_invoice_takes_off_in_its_own_month(at):
     at(DEC_18)
     run("invoice.invoice.rectify", {"number": original.number, "reason": "Returned"})
     december = revenue()
-    assert figures(december, "base", "tax", "total", "invoices", "documents") == {
+    assert figures(december, "base", "tax", "total", "invoice_base", "documents") == {
         "base": -10000,
         "tax": -2100,
         "total": -12100,
-        "invoices": -10000,
+        "invoice_base": -10000,
         "documents": 0,
     }
     # November keeps what it invoiced.
@@ -126,10 +126,10 @@ def test_the_full_invoice_that_replaces_a_ticket_is_not_counted_again(at):
     replaced = ticket("2026-12-18", 4000)
     run("invoice.invoice.substitute", {"number": replaced.number, **RECIPIENT})
     answer = revenue()
-    assert figures(answer, "base", "tickets", "invoices", "documents") == {
+    assert figures(answer, "base", "ticket_base", "invoice_base", "documents") == {
         "base": 4000,
-        "tickets": 4000,
-        "invoices": 0,
+        "ticket_base": 4000,
+        "invoice_base": 0,
         "documents": 1,
     }
 
@@ -183,16 +183,16 @@ def test_what_is_still_to_be_collected_is_pending_until_it_is_paid(at):
     run("invoice.invoice.mark_paid", {"number": paid.number})
     answer = revenue()
     # With tax, as it is collected.
-    assert figures(answer, "pending", "pending_count") == {"pending": 121000 + 24200 + 605, "pending_count": 3}
+    assert figures(answer, "pending_amount", "pending_count") == {"pending_amount": 121000 + 24200 + 605, "pending_count": 3}
     run("invoice.invoice.mark_paid", {"number": unpaid.number})
-    assert figures(revenue(), "pending", "pending_count") == {"pending": 24200 + 605, "pending_count": 2}
+    assert figures(revenue(), "pending_amount", "pending_count") == {"pending_amount": 24200 + 605, "pending_count": 2}
 
 
 def test_a_rectified_invoice_is_no_longer_pending(at):
     at(DEC_18)
     voided = invoice("2026-12-18", 9000)
     run("invoice.invoice.rectify", {"number": voided.number, "reason": "Voided"})
-    assert figures(revenue(), "pending", "pending_count") == {"pending": 0, "pending_count": 0}
+    assert figures(revenue(), "pending_amount", "pending_count") == {"pending_amount": 0, "pending_count": 0}
 
 
 def test_a_quarter_and_a_year_add_up_their_months(at):

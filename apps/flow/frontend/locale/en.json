@@ -1596,7 +1596,9 @@
       "redsys__payment__offer": "Read whether a table's check can be paid by card",
       "redsys__payment__start": "Start paying a table's check by card",
       "redsys__payment__status": "Read how a card payment from a table is going",
-      "redsys__payment__notify": "Take the bank's notice of a card payment"
+      "redsys__payment__notify": "Take the bank's notice of a card payment",
+      "invoice__invoice__revenue": "Read the income of a period",
+      "invoice__invoice__revenue_breakdown": "Read the breakdown of the income of a period"
     },
     "facts": {
       "created": "created",
@@ -3091,7 +3093,18 @@
       "return_path": "Page to come back to",
       "Ds_SignatureVersion": "Signature version",
       "Ds_MerchantParameters": "Signed data",
-      "Ds_Signature": "Signature"
+      "Ds_Signature": "Signature",
+      "average": "Average document",
+      "change": "Change",
+      "customers": "Best customers",
+      "daily": "Running total by day",
+      "invoice_base": "From invoices",
+      "months": "Months",
+      "pending_amount": "Still to collect",
+      "previous": "Period before",
+      "rates": "By tax rate",
+      "ticket_base": "From tickets",
+      "up_to": "Up to"
     },
     "choices": {
       "action": {
@@ -3333,7 +3346,10 @@
         "this_month": "This month",
         "this_week": "This week",
         "today": "Today",
-        "yesterday": "Yesterday"
+        "yesterday": "Yesterday",
+        "last_month": "Last month",
+        "this_quarter": "This quarter",
+        "this_year": "This year"
       },
       "preferred_channel": {
         "email": "Email",
