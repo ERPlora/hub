@@ -1853,7 +1853,7 @@ If it fails: as in "See the business's country".
 Involved: BASE-F49
 
 ### BASE-F134 Put up the business's logo
-<!-- from WORKBOOK.md sha256:57852643cd19 -->
+<!-- from WORKBOOK.md sha256:420923219315 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · Business
@@ -1865,7 +1865,8 @@ Steps:
      leaves the business without a logo.
   3. The logo is one per business and whoever needs it uses it: the booking page shows it at the top and the receipt
      printer prints it in black and white, centred, on the receipt and on the invoice (under the fiscal QR, which goes
-     first) and at the very top of the table bill, if Printing's "Print the logo" is on.
+     first) and at the very top of the table bill, if Printing's "Print the logo" is on. The A4 of invoices and quotes
+     carries it on top, in colour, unless their template has a logo of its own.
 In: the image the business chooses.
 Out: the business's logo and its version for paper (black and white, at most 384 dots wide and 200 high, dithered),
 kept together; `base.business.get` gives both addresses (`logo_url`, `logo_print_url`), served from the business's own
@@ -1875,7 +1876,7 @@ pixels a side is refused under the picture ("This file is not a PNG image.", "Th
 the logo stays as it was; one that does not fit in the plan's space, with Files' notice. If it cannot be removed, under
 it "Couldn’t remove the logo." shows. Whoever does not run the business sees it without being able to change it: "Only
 the owner or an administrator changes the logo.".
-Involved: ONLINE_BOOKING-F01, ONLINE_BOOKING-F07, PRINTING-F06, PRINTING-F24
+Involved: ONLINE_BOOKING-F01, ONLINE_BOOKING-F07, PRINTING-F06, PRINTING-F24, INVOICE-F18, INVOICE-F33, INVOICE-F39
 
 ### BASE-F51 Change the business's language on erplora.com
 <!-- from WORKBOOK.md sha256:2cc38c90bc3e -->

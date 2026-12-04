@@ -88,6 +88,34 @@ def out_of_the_margins(out) -> list[tuple[float, float]]:
     return [(left, right) for left, right in ends if left < MARGIN - 1 or right > A4[0] - MARGIN + 1]
 
 
+#: Where something is on the page: left, bottom, right and top, in points.
+Box = tuple[float, float, float, float]
+
+
+def placed(out) -> tuple[list[Box], list[Box]]:
+    """Where the images of its first page are, and where everything else of it is: its texts and its drawings, but
+    the sheet's own white under them all."""
+    images, others = [], []
+    for shown in opened(out)[0].get_objects():
+        box = shown.get_bounds()
+        if shown.type == pdfium.FPDF_PAGEOBJ_IMAGE:
+            images.append(box)
+        elif shown.type == pdfium.FPDF_PAGEOBJ_TEXT or (shown.type == pdfium.FPDF_PAGEOBJ_PATH and not _white(shown)):
+            others.append(box)
+    return images, others
+
+
+def _white(shown) -> bool:
+    channels = [ctypes.c_uint() for _ in range(4)]
+    pdfium.FPDFPageObj_GetFillColor(shown.raw, *channels)
+    return [channel.value for channel in channels] == [255, 255, 255, 255]
+
+
+def overlap(one: Box, other: Box) -> bool:
+    """Whether the two share more than an edge."""
+    return min(one[2], other[2]) - max(one[0], other[0]) > 1 and min(one[3], other[3]) - max(one[1], other[1]) > 1
+
+
 def fonts_not_embedded(out) -> int:
     """How many of its texts are written in a font the file does not carry with it."""
     missing = 0

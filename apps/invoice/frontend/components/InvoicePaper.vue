@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The A4 paper of an invoice on its public page (INVOICE-F04), what its «Print / PDF» prints: the old `<ok-invoice>` sheet, the
-// same layout as the server's `templates/invoice/invoice.html` (the Printing app's and a PDF's). The issuer
-// and the document block on top (the title by kind — invoice, simplified invoice, rectifying invoice —,
+// same layout as the server's `templates/invoice/invoice.html` (the Printing app's and a PDF's), in the logo and the colour
+// the server gives it (INVOICE-F39). The issuer and the document block on top (the title by kind — invoice, simplified invoice, rectifying invoice —,
 // «Copy» on a reprint, number, date and, when it differs, the operation date; the due date and how it is paid, the ones it
 // says), «Bill to» (a ticket without recipient has none) with whom it is addressed to, the free blocks above the lines,
 // the lines (PaperLines), the breakdown with its bases, the totals, the free blocks under them and the note of what it
@@ -17,8 +17,10 @@ import { documentNote, taxRows } from '../lib/invoice';
 import { splitBlocks } from '../lib/sheet';
 import { withholdingOf } from '../lib/withholding';
 import type { InvoiceOut } from '../operations/invoices';
+import type { PublicLookOut } from '../operations/public';
 import DocumentBlocks from './DocumentBlocks.vue';
 import PaperLines from './PaperLines.vue';
+import './document-paper.css';
 import '../../../../base/frontend/lib/print-no-page-margin.css';
 
 const props = withDefaults(
@@ -28,8 +30,10 @@ const props = withDefaults(
     duplicate?: boolean;
     /** VeriFactu's record of the invoice (its QR); none = no QR. */
     record?: { qr_svg: string; qr_url: string } | null;
+    /** The colour and the logo of its template, as the server's A4 shows them. */
+    look?: PublicLookOut | null;
   }>(),
-  { duplicate: false, record: null },
+  { duplicate: false, record: null, look: null },
 );
 
 const t = useT();
@@ -56,6 +60,7 @@ const note = computed(() => documentNote(props.invoice, t));
 <template>
   <article
     class="invoice-paper"
+    :style="{ '--invoice-paper-color': look?.color }"
     data-testid="invoice-paper"
   >
     <div
@@ -75,6 +80,13 @@ const note = computed(() => documentNote(props.invoice, t));
     </div>
     <div class="invoice-paper__top">
       <div data-testid="invoice-paper-issuer">
+        <img
+          v-if="look?.logo"
+          class="invoice-paper__logo"
+          :src="look.logo"
+          alt=""
+          data-testid="invoice-paper-logo"
+        >
         <div class="invoice-paper__issuer-name">
           {{ invoice.issuer_name }}
         </div>
@@ -258,6 +270,7 @@ const note = computed(() => documentNote(props.invoice, t));
   letter-spacing: 0.06em;
 }
 .invoice-paper {
+  --invoice-paper-color: #0091ce;
   box-sizing: border-box;
   width: 210mm;
   max-width: 100%;
@@ -291,7 +304,7 @@ const note = computed(() => documentNote(props.invoice, t));
   font-size: 24px;
   font-weight: 800;
   letter-spacing: 0.06em;
-  color: #0091ce;
+  color: var(--invoice-paper-color);
   text-transform: uppercase;
 }
 .invoice-paper__type,
@@ -363,7 +376,7 @@ const note = computed(() => documentNote(props.invoice, t));
   padding-top: 2mm;
 }
 .invoice-paper__grand .invoice-paper__num {
-  color: #0091ce;
+  color: var(--invoice-paper-color);
 }
 .invoice-paper__legal {
   margin-top: 8mm;

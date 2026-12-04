@@ -47,6 +47,7 @@ const paper = useTemplateRef<{ $el: HTMLElement }>('paper');
 
 const invoice = computed(() => ticket.value?.invoice ?? null);
 const record = computed(() => ticket.value?.record ?? null);
+const look = computed(() => ticket.value?.look ?? null);
 /** What the screen says of the issued invoice: who issued it, when, and to whom. */
 const invoiceFields = computed(() => {
   const current = invoice.value;
@@ -91,7 +92,7 @@ async function issue(): Promise<void> {
   issueFailure.value = null;
   try {
     const answer = await door.api.call('invoice.public.substitute', { code, ...recipientPayload(recipient.value) });
-    ticket.value = { ...ticket.value, invoice: answer.invoice, record: answer.record };
+    ticket.value = { ...ticket.value, invoice: answer.invoice, record: answer.record, look: answer.look };
     issuedNow.value = answer.issued;
   } catch (error) {
     issueFailure.value = error;
@@ -206,6 +207,7 @@ onMounted(load);
           ref="paper"
           :invoice="invoice"
           :record="record"
+          :look="look"
         />
       </div>
     </section>

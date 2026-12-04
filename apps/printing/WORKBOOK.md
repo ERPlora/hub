@@ -882,14 +882,15 @@ Pasos:
 1. El negocio sube su logo en **Ajustes › Negocio** y deja encendido «Imprimir el logo» en **Impresión → Ajustes**.
 2. Cada tique, cuenta de la mesa o factura que se pide a la impresora de tiques lleva el logo, en blanco y negro, y
    la impresora lo saca centrado: en el tique y en la factura, debajo del QR fiscal, que va primero; en la cuenta
-   de la mesa, arriba del todo. Las comandas de cocina y barra, las etiquetas, el cierre de caja y la página A4 nunca
-   lo llevan.
+   de la mesa, arriba del todo. Las comandas de cocina y barra, las etiquetas y el cierre de caja nunca lo llevan. La
+   página A4 de una factura trae ya el suyo, a color, de Facturación (INVOICE-F18): Impresión no le pone ninguno, y
+   «Imprimir el logo» no lo quita.
 3. Sin logo, o con «Imprimir el logo» apagado, el papel sale como siempre, sin logo.
 Entra: el logo del negocio, ya convertido a puntos de impresora al subirlo, y el ajuste.
 Sale: el trabajo en la cola con el logo dentro de su documento.
 Si falla: una app del dispositivo que aún no lee el logo imprime el papel como hasta ahora, sin él; en el modo de
 texto de una impresora, el papel sale sin logo.
-Implicados: BASE-F134, PRINTING-F06, PRINTING-F07, PRINTING-F08, PRINTING-F09
+Implicados: BASE-F134, PRINTING-F06, PRINTING-F07, PRINTING-F08, PRINTING-F09, INVOICE-F18
 
 ## Servicios: lo que entra y lo que sale
 

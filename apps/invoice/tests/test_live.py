@@ -62,7 +62,7 @@ TAX_RULES = [
 ]
 # A document says its template by its name, and another one when that is deleted (INVOICE-F39).
 TEMPLATE_KEPT = ["invoice.template.saved", "invoice.template.deleted"]
-# A template without a logo of its own shows the business's (INVOICE-F39).
+# A template without a logo of its own shows the business's, and so does the A4 of its documents (INVOICE-F39).
 TEMPLATES = [*TEMPLATE_KEPT, "base.business.logo_changed"]
 
 
@@ -83,7 +83,7 @@ def test_each_query_and_its_events():
         "invoice.invoice.list": INVOICE,
         "invoice.invoice.get": [*INVOICE, *TEMPLATE_KEPT],
         "invoice.invoice.by_source": INVOICE,
-        "invoice.invoice.document": INVOICE,
+        "invoice.invoice.document": [*INVOICE, *TEMPLATES],
         "invoice.email.list": EMAILS,
         "invoice.invoice.rectification_preview": PREVIEW,
         "invoice.invoice.line_defaults": TAX_RULES,
@@ -166,3 +166,13 @@ def test_paying_re_runs_only_what_shows_a_document():
         "invoice.invoice.by_source",
         "invoice.invoice.document",
     }
+
+
+def test_a_template_re_runs_what_says_it_or_shows_its_look_and_the_business_s_logo_only_the_look():
+    def affected(event: str) -> set[str]:
+        return {name for name in live_registry.affected([event]) if name.startswith("invoice.")}
+
+    look = {"invoice.template.list", "invoice.template.get", "invoice.invoice.document"}
+    for event in TEMPLATE_KEPT:
+        assert affected(event) == {*look, "invoice.invoice.get", "invoice.quote.get"}, event
+    assert affected("base.business.logo_changed") == look
