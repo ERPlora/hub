@@ -1609,3 +1609,19 @@ msgstr "Ingresos del mes"
 #: apps.py
 msgid "Income this month (small)"
 msgstr "Ingresos del mes (pequeño)"
+
+#: revenue_periods.py
+msgid "This month"
+msgstr "Este mes"
+
+#: revenue_periods.py
+msgid "Last month"
+msgstr "Mes pasado"
+
+#: revenue_periods.py
+msgid "This quarter"
+msgstr "Este trimestre"
+
+#: revenue_periods.py
+msgid "This year"
+msgstr "Este año"

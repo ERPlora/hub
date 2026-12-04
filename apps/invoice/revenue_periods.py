@@ -7,8 +7,17 @@ import datetime as dt
 from dataclasses import dataclass
 from typing import Literal, get_args
 
+from django.utils.translation import gettext_lazy as _
+
 RevenuePeriod = Literal["this_month", "last_month", "this_quarter", "this_year"]
 PERIODS: tuple[str, ...] = get_args(RevenuePeriod)
+#: Each period as the report's selector names it, so the assistant says the name and never the code.
+PERIOD_NAMES = (
+    ("this_month", _("This month")),
+    ("last_month", _("Last month")),
+    ("this_quarter", _("This quarter")),
+    ("this_year", _("This year")),
+)
 
 #: How many months each period spans, which is also how far back the period before it starts.
 _MONTHS = {"this_month": 1, "last_month": 1, "this_quarter": 3, "this_year": 12}

@@ -44,3 +44,13 @@ def test_a_period_is_resolved_on_the_business_day(period, today, expected):
 def test_an_unknown_period_is_refused():
     with pytest.raises(ValueError, match="next_week"):
         resolve("next_week", D(2026, 12, 18))
+
+
+def test_every_period_has_the_name_its_screen_gives_it():
+    from django.utils import translation
+
+    from apps.invoice.revenue_periods import PERIOD_NAMES, PERIODS
+
+    assert [code for code, _ in PERIOD_NAMES] == list(PERIODS)
+    with translation.override("es"):
+        assert [str(name) for _, name in PERIOD_NAMES] == ["Este mes", "Mes pasado", "Este trimestre", "Este año"]

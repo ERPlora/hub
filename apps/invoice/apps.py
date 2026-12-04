@@ -7,6 +7,7 @@ from live.meta import Category, Help, LiveAppConfig, Nav, SetupCheck, SetupStep,
 
 from apps.invoice.events import INVOICE_EVENTS, ISSUER_UPDATED, SERIES_EVENTS
 from apps.invoice.line_kinds import BLOCK_KINDS
+from apps.invoice.revenue_periods import PERIOD_NAMES
 
 
 class InvoiceConfig(LiveAppConfig):
@@ -72,8 +73,8 @@ class InvoiceConfig(LiveAppConfig):
     public_pages = {"invoice": "invoice.public"}
     # The templates' own logos: the documents that show them reach the customer, as the business's logo does.
     public_media = ["invoice/logos/"]
-    # A closed list no model field holds: the kinds of a free block of a quote or an invoice.
-    choices = {"block_kind": BLOCK_KINDS}
+    # Closed lists no model field holds: the kinds of a free block of a quote or an invoice, and the revenue's periods.
+    choices = {"block_kind": BLOCK_KINDS, "period": PERIOD_NAMES}
     # Keys are the customer roles as the SaaS sends them (``hub_`` prefix included). Receiving the
     # issuer from the SaaS (``invoice.sync_issuer``) is declared by no role: only the system holds it.
     role_permissions = {

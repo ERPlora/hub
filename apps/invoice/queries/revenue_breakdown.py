@@ -69,15 +69,13 @@ def _customers(documents) -> list[dict]:
         "asks": {
             "en": (
                 "which customers have we invoiced the most this year?",
-                "who are our best clients?",
-                "how much came in month by month this year?",
+                "how has the income gone over the last year?",
                 "how much of this quarter's revenue was at 10 % VAT?",
                 "split of the revenue by VAT rate",
             ),
             "es": (
                 "¿a qué clientes hemos vendido más este año?",
-                "¿quiénes son nuestros mejores clientes?",
-                "¿cuánto ha entrado mes a mes este año?",
+                "evolución de los ingresos del último año",
                 "¿cuánta base imponible llevamos al 21 % este trimestre?",
                 "reparto de los ingresos por tipo de IVA",
             ),

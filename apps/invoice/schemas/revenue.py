@@ -3,6 +3,7 @@ figures, and its breakdown, for the report's charts. Money is whole cents of the
 unless a field says otherwise."""
 
 import datetime as dt
+from typing import Annotated
 
 from ninja import Field, Schema
 
@@ -14,6 +15,10 @@ PERIOD = (
     "default). One under way counts up to today."
 )
 DAILY = "The running total without tax at the end of each day, from the period's first day."
+#: A day's running total: an amount, so the mark goes on each one, never on the list.
+DayTotal = Annotated[
+    int, Field(description="The running total without tax at the end of the day, in cents.", json_schema_extra=MONEY)
+]
 
 
 class RevenueIn(Schema):
@@ -31,22 +36,22 @@ class PreviousOut(Schema):
     date_from: dt.date = Field(description="The period before's first day.")
     date_to: dt.date = Field(description="The period before's last day.")
     up_to: dt.date = Field(description="The day its stretch ends: as far into it as this period has gone.")
-    base: int = Field(description="Its revenue without tax up to that day.", json_schema_extra=MONEY)
-    daily: list[int] = Field(description=DAILY + " Its whole period.", json_schema_extra=MONEY)
+    base: int = Field(description="Its revenue without tax up to that day, in cents.", json_schema_extra=MONEY)
+    daily: list[DayTotal] = Field(description=DAILY + " Its whole period.")
 
 
 class RevenueOut(PeriodOut):
     tax_kind: str = Field(description="The tax the business charges: vat, igic or ipsi.")
-    base: int = Field(description="Revenue without tax: the documents issued, rectifying ones taken off.", json_schema_extra=MONEY)
-    tax: int = Field(description="The tax charged on it.", json_schema_extra=MONEY)
-    total: int = Field(description="Revenue with tax.", json_schema_extra=MONEY)
-    invoices: int = Field(description="The part of the revenue without tax from invoices.", json_schema_extra=MONEY)
-    tickets: int = Field(description="The part from tickets (simplified invoices).", json_schema_extra=MONEY)
+    base: int = Field(description="Revenue without tax, in cents: the documents issued, rectifying ones taken off.", json_schema_extra=MONEY)
+    tax: int = Field(description="The tax charged on it, in cents.", json_schema_extra=MONEY)
+    total: int = Field(description="Revenue with tax, in cents.", json_schema_extra=MONEY)
+    invoices: int = Field(description="The part of the revenue without tax from invoices, in cents.", json_schema_extra=MONEY)
+    tickets: int = Field(description="The part from tickets (simplified invoices), in cents.", json_schema_extra=MONEY)
     documents: int = Field(description="How many invoices and tickets were issued, rectifying ones apart.")
-    average: int = Field(description="The average document without tax.", json_schema_extra=MONEY)
-    pending: int = Field(description="Still to be collected of the period's documents, with tax.", json_schema_extra=MONEY)
+    average: int = Field(description="The average document without tax, in cents.", json_schema_extra=MONEY)
+    pending: int = Field(description="Still to be collected of the period's documents, with tax, in cents.", json_schema_extra=MONEY)
     pending_count: int = Field(description="How many of the period's documents are still to be collected.")
-    daily: list[int] = Field(description=DAILY + " Up to the last day counted.", json_schema_extra=MONEY)
+    daily: list[DayTotal] = Field(description=DAILY + " Up to the last day counted.")
     previous: PreviousOut | None = Field(description="The period before, to compare with; none when it has no documents.")
     change: int | None = Field(
         description="How much the revenue without tax changed against the same stretch of the period before, as a "
@@ -56,17 +61,17 @@ class RevenueOut(PeriodOut):
 
 class MonthOut(Schema):
     month: dt.date = Field(description="The month's first day.")
-    base: int = Field(description="Its revenue without tax.", json_schema_extra=MONEY)
+    base: int = Field(description="Its revenue without tax, in cents.", json_schema_extra=MONEY)
 
 
 class RateOut(Schema):
     rate: str = Field(description="The tax rate, a percentage with two decimals.")
-    base: int = Field(description="The taxable base at that rate.", json_schema_extra=MONEY)
+    base: int = Field(description="The taxable base at that rate, in cents.", json_schema_extra=MONEY)
 
 
 class CustomerOut(Schema):
     name: str = Field(description="The customer's name, as the documents carry it.")
-    base: int = Field(description="What was invoiced to them without tax.", json_schema_extra=MONEY)
+    base: int = Field(description="What was invoiced to them without tax, in cents.", json_schema_extra=MONEY)
 
 
 class RevenueBreakdownOut(PeriodOut):
