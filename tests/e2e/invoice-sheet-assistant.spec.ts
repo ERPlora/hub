@@ -7,11 +7,13 @@
 // again. Through the stack's SaaS and its e2e provider (README «El asistente»), the page's call goes through the real
 // gateway, the round after it spends no message, and a price it cannot read proposes nothing.
 // flow: INVOICE-F40, INVOICE-F36
+import { writeFileSync } from 'node:fs';
+
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { ask, lastAnswer, panel, send } from './assistant-panel';
 import { saasSql } from './assistant-real';
-import { A, login, shown, untilStill } from './helpers';
+import { A, capture, login, shown, untilStill } from './helpers';
 import { chats, panelSpec } from './provider-helpers';
 import { openAssistant } from './topbar';
 
@@ -52,6 +54,11 @@ function playedTurn(page: Page) {
 const sheet = (page: Page): Locator => shown(page).locator('[data-testid=quote-sheet-paper]');
 const total = (page: Page): Locator => sheet(page).locator('[data-testid=sheet-totals-total]');
 const proposal = (page: Page, id: number): Locator => sheet(page).locator(`[data-testid=sheet-proposal-${id}]`);
+
+/** A capture of the page as it is, kept with the test's results too. */
+async function keep(page: Page, name: string): Promise<void> {
+  writeFileSync(test.info().outputPath(`${name}.png`), await capture(page, `INVOICE-F40-${name}`));
+}
 
 async function closePanel(page: Page): Promise<void> {
   await page.keyboard.press('Escape');
@@ -107,7 +114,7 @@ for (const size of SIZES) {
     if (size.width > 400) {
       await untilStill(page, 'the sheet beside the panel');
       expect(await cutFigures(page)).toEqual([]);
-      await page.screenshot({ path: test.info().outputPath(`panel-${size.width}x${size.height}.png`) });
+      await keep(page, `panel-${size.width}x${size.height}`);
     }
 
     await closePanel(page);
@@ -116,8 +123,10 @@ for (const size of SIZES) {
     await expect(proposal(page, 1).locator('[data-testid=sheet-proposal-1-undo]')).toBeVisible();
     await expect(total(page)).toContainText(/54[.,]45/);
     expect(await cutFigures(page)).toEqual([]);
+    const tops = await proposal(page, 1).locator('.sheet-row__price, .sheet-row__amount').evaluateAll((cells) => cells.map((cell) => Math.round(cell.getBoundingClientRect().top)));
+    expect(new Set(tops).size, 'the proposed item’s price and amount on one line').toBe(1);
     await proposal(page, 1).scrollIntoViewIfNeeded();
-    await page.screenshot({ path: test.info().outputPath(`proposed-${size.width}x${size.height}.png`) });
+    await keep(page, `proposed-${size.width}x${size.height}`);
 
     await proposal(page, 1).locator('[data-testid=sheet-proposal-1-accept]').click();
     await expect(proposal(page, 1)).toHaveCount(0);

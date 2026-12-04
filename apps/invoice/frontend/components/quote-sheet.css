@@ -186,7 +186,7 @@
   text-align: right;
   white-space: nowrap;
 }
-.sheet-lines--edit .sheet-row--item .sheet-row__amount {
+.sheet-row--edit.sheet-row--item .sheet-row__amount {
   padding-top: 8px;
 }
 .sheet-row__error {
