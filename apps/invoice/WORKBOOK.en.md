@@ -373,14 +373,14 @@ at the POS already leaves its ticket or its invoice, so everything is here witho
 everyone's invoices sees it.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:119ee5c8fada -->
+<!-- from WORKBOOK.md sha256:5f4a2d0112b3 -->
 Menu **Invoicing → Revenue** (also from the Home's panel «Revenue of {month}»). On top, the period: «This month», «Last
 month», «Quarter» and «Year», and under it the days it counts («December 1 – 18, 2026»). In the row in colour,
 «Revenue» (without VAT, with «12% vs November» and its arrow), «VAT charged» («Total with VAT …»), «Still to collect»
 («3 invoices, with VAT») and «Documents issued» («Average ticket …»). Below, «Revenue by month» for the last 12 months with
 the period's own highlighted, «By VAT rate» (taxable base) and «Best customers» (the five with the most revenue without
-VAT). In the bar, the download button («Download in Excel») saves the period's documents as INVOICE-F24 does; on a phone
-it goes to the «⋮». With IGIC or IPSI, each «VAT» says the business's tax.
+VAT). In the bar, the download button («Download in Excel») saves the period's documents as the one of **Invoices** does;
+on a phone it goes to the «⋮». With IGIC or IPSI, each «VAT» says the business's tax.
 Loading: the figures and the charts in grey. Error: each figure and each chart with «Retry». Without documents with a
 customer, «Best customers» says «No documents with a customer in this period».
 
@@ -1722,7 +1722,7 @@ If it fails: if it does not know which row or which block it is, it asks before 
 Involved: INVOICE-F40, INVOICE-F41
 
 ### INVOICE-F44 See the month's revenue on the Home
-<!-- from WORKBOOK.md sha256:85d19d87f55c -->
+<!-- from WORKBOOK.md sha256:7d4ed2e180c2 -->
 Status: done
 Actor: owner, administrator, manager, accountancy firm
 Screen: Home
@@ -1734,7 +1734,7 @@ Steps:
    and grey.
 3. At its foot, what comes from invoices and what comes from tickets, and what is still to be collected of the month's
    documents with how many invoices they are («Still to collect €1,210.00 · 3 invoices»), only if something is.
-4. The whole card leads to the revenue report (INVOICE-F45).
+4. The whole card leads to the revenue report.
 5. «Customize panel» also has the small version, «Revenue this month (small)», with the figure, the trend and a small line.
 In: the documents issued in the month by their issue date.
 Out: nothing changes. The figure moves by itself when a document is issued, rectified or paid. Invoices and tickets
@@ -1745,7 +1745,7 @@ says «Nothing issued this month yet» and offers «New invoice» to whoever may
 Involved: INVOICE-F45, INVOICE-F01, INVOICE-F03, INVOICE-F08, INVOICE-F19, BASE-F06
 
 ### INVOICE-F45 See the revenue report of a period
-<!-- from WORKBOOK.md sha256:8e6b4e63cc9a -->
+<!-- from WORKBOOK.md sha256:65454b9d6623 -->
 Status: done
 Actor: owner, administrator, manager, accountancy firm, assistant
 Screen: Revenue
@@ -1757,10 +1757,10 @@ Steps:
    average ticket.
 3. Below, the last 12 months with the period's own highlighted, the taxable base by VAT rate and the five best customers,
    without VAT.
-4. «Download in Excel» saves the documents issued on those days, as the invoice list's download does (INVOICE-F24).
+4. «Download in Excel» saves the documents issued on those days, as the invoice list's download does.
 5. The same can be asked of the assistant («how much have we invoiced this month?», «which customers have we invoiced the
    most this year?»).
-In: the period; the documents issued in it by their issue date, counted as in INVOICE-F44.
+In: the period; the documents issued in it by their issue date, counted as in the Home's panel.
 Out: nothing changes; everything moves by itself when a document is issued, rectified or paid.
 If it fails: each figure and each chart says it could not be loaded and offers «Retry»; whoever does not see everyone's
 invoices has no tab and the API answers that they have no permission.

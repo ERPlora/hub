@@ -364,8 +364,8 @@ Menú **Facturación → Ingresos** (también desde el panel «Ingresos de {mes}
 «Ingresos» (sin IVA, con «12 % frente a noviembre» y su flecha), «IVA repercutido» («Total con IVA …»), «Pendiente de
 cobro» («3 facturas, con IVA») y «Documentos emitidos» («Tique medio …»). Debajo, «Ingresos por mes» de los últimos 12
 meses con el del periodo resaltado, «Por tipo de IVA» (base imponible) y «Mejores clientes» (los cinco con más ingresos
-sin IVA). En la barra, el botón de descarga («Descargar en Excel») baja los documentos del periodo como INVOICE-F24; en
-el teléfono va al «⋮». Con IGIC o IPSI, cada «IVA» dice el impuesto del negocio.
+sin IVA). En la barra, el botón de descarga («Descargar en Excel») baja los documentos del periodo como la de **Facturas**;
+en el teléfono va al «⋮». Con IGIC o IPSI, cada «IVA» dice el impuesto del negocio.
 Cargando: las cifras y los gráficos en gris. Error: cada cifra y cada gráfico con «Reintentar». Sin documentos con
 cliente, «Mejores clientes» dice «Ningún documento con cliente en este periodo».
 
@@ -1666,7 +1666,7 @@ Pasos:
    gris.
 3. Al pie, lo que viene de facturas y lo que viene de tiques, y lo que queda por cobrar de los documentos del mes con
    cuántas facturas son («Pendiente de cobro 1.210,00 € · 3 facturas»), solo si queda algo.
-4. Toda la tarjeta lleva al informe de ingresos (INVOICE-F45).
+4. Toda la tarjeta lleva al informe de ingresos.
 5. En «Personalizar panel» está también la versión pequeña, «Ingresos del mes (pequeño)», con la cifra, la tendencia y una
    minilínea.
 Entra: los documentos emitidos en el mes por su fecha de emisión.
@@ -1689,10 +1689,10 @@ Pasos:
    tique medio.
 3. Debajo, los últimos 12 meses con el del periodo resaltado, la base imponible por tipo de IVA y los cinco mejores
    clientes, sin IVA.
-4. «Descargar en Excel» baja los documentos emitidos en esos días, como la descarga de la lista de facturas (INVOICE-F24).
+4. «Descargar en Excel» baja los documentos emitidos en esos días, como la descarga de la lista de facturas.
 5. Lo mismo se le puede preguntar al asistente («¿cuánto hemos facturado este mes?», «¿a qué clientes hemos facturado
    más este año?»).
-Entra: el periodo; los documentos emitidos en él por su fecha de emisión, contados como en INVOICE-F44.
+Entra: el periodo; los documentos emitidos en él por su fecha de emisión, contados como en el panel del Inicio.
 Sale: nada cambia; todo se mueve solo al emitir, rectificar o cobrar un documento.
 Si falla: cada cifra y cada gráfico dicen que no se pudieron cargar y ofrecen «Reintentar»; quien no ve las facturas de
 todos no tiene la pestaña y la API le responde que no tiene permiso.

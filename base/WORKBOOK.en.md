@@ -707,7 +707,7 @@ the server does not answer (offline or on a flaky network), the person stays whe
 Involved: INVENTORY-F01, INVENTORY-F02, SALE-F35, TABLE-F01, KITCHEN-F01, CUSTOMER-F01, RESERVATION-F06, APPOINTMENT-F01, STAFF-F01, SERVICE-F01, ATTENDANCE-F08, CART_CHECKOUT-F01, CASH_REGISTER-F02, COMBO-F02, INVENTORY-F06, MODIFIER-F02, PAYMENT-F01, PRICING-F02, INVOICE-F03, PRINTING-F03, SCHEDULE-F04, TASK-F01, TAX-F02, WHATSAPP_INBOX-F29, BASE-F86, ONLINE_BOOKING-F05, PAYMENT-F05, PRINTING-F14, RESERVATION-F09, SERVICE-F17, VERIFACTU-F30, BASE-F73, BASE-F75, INVENTORY-F09, TASK-F09, TASK-F10, TASK-F13, CUSTOMER-F18, KITCHEN-F22, BASE-F46
 
 ### BASE-F06 See the apps' panels on the Home
-<!-- from WORKBOOK.md sha256:8762c68a5ecc -->
+<!-- from WORKBOOK.md sha256:0d742a95716f -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary
@@ -719,7 +719,7 @@ Steps:
      language of whoever is looking. Each figure has the colour of its measure, the same on every screen: sales,
      tickets and inventory, each its own. The board's first figures that have a colour go in a row in colour, one
      per colour and two to four, where the first of them is: what comes before it in the order chosen stays above
-     the row (at first, the month's revenue, INVOICE-F44); the others go in a light card with the colour on their
+     the row (at first, the month’s revenue); the others go in a light card with the colour on their
      icon, in the order chosen. On a phone the figures go two by two. A figure with a state to watch (VeriFactu's
      contingency queue when something waits or has already failed) says it in an orange or red tag with an
      icon, without changing the figure's colour. In a list with bars, each bar measures how big its figure is against the biggest

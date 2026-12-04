@@ -677,7 +677,7 @@ Pasos:
      el idioma de quien mira. Cada cifra lleva el color de su medida, el mismo en todas las pantallas: ventas,
      tickets e inventario, cada una el suyo. Las primeras cifras del tablero que tienen color van en una fila de
      color, una por color y de dos a cuatro, en el sitio de la primera de ellas: lo que va antes en el orden elegido
-     queda encima de la fila (de entrada, los ingresos del mes, INVOICE-F44); las demás van en una tarjeta clara con
+     queda encima de la fila (de entrada, los ingresos del mes); las demás van en una tarjeta clara con
      el color en su icono, en el orden elegido. En el teléfono las cifras van de dos en dos. Una cifra con un estado que vigilar (la cola
      de contingencia de VeriFactu cuando algo espera o ya ha fallado) lo dice en una etiqueta naranja o roja con
      icono, sin cambiar el color de la cifra. En una lista con barras, cada barra mide lo grande que es su cifra frente a la mayor
