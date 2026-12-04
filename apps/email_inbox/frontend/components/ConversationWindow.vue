@@ -2,14 +2,25 @@
 // A conversation in its window above the list (the whole screen of a phone): its subject as the title, the contact and
 // the account, its facts, the thread from the oldest email to the most recent and, for whoever may answer, the box to
 // reply or leave a note. Back, the close button and Escape ask before throwing away a reply being written.
-import { FormModal, InlineFeedback } from '@erplora/ui/components';
+import {
+  FormModal,
+  formatDateTime,
+  InboxAssignee,
+  InboxNote,
+  InboxNoteForm,
+  type InboxPerson,
+  InboxStatusChoice,
+  InlineFeedback,
+} from '@erplora/ui/components';
 import { useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 
 import { useUnsavedChanges } from '../../../../base/frontend/lib/unsaved-changes';
 import { useAssistantDraft } from '../composables/useAssistantDraft';
 import { useConversation } from '../composables/useConversation';
-import { useT } from '../composables/useT';
+import { useNotes } from '../composables/useNotes';
+import { useLocale, useT } from '../composables/useT';
+import { useTeamSearch } from '../composables/useTeamSearch';
 import ConversationFacts from './ConversationFacts.vue';
 import ConversationHead from './ConversationHead.vue';
 import ReplyComposer from './ReplyComposer.vue';
@@ -21,10 +32,19 @@ const props = defineProps<{ conversationId: string; zone: string | undefined }>(
 const emit = defineEmits<{ close: [] }>();
 
 const t = useT();
+const locale = useLocale();
 const session = useSession();
 const canReply = computed(() => session.can('email_inbox.reply'));
 const view = useConversation(() => props.conversationId);
 const { conversation, detailError, noAccess, messages, notes, actionError } = view;
+const noting = useNotes(() => props.conversationId);
+const { text: noteText } = noting;
+const teamSearch = useTeamSearch(() => conversation.value?.account_id ?? '');
+const me = computed(() => session.user.value?.id ?? '');
+const assignee = computed<InboxPerson | null>(() =>
+  conversation.value?.assigned_to_id ? { id: conversation.value.assigned_to_id, name: conversation.value.assigned_to_name } : null,
+);
+const when = (value: string) => formatDateTime(value, locale.value, { timeZone: props.zone });
 
 const open = computed({
   get: () => true,
@@ -90,7 +110,38 @@ const threadError = computed(() => (messages.error.value && !detailError.value ?
           :conversation="conversation"
           :busy="view.busy.value"
           @link="(change) => view.act('email_inbox.conversation.link_customer', change)"
-        />
+        >
+          <template #assignee>
+            <InboxAssignee
+              testid="email-inbox-detail"
+              :assignee="assignee"
+              :me="me"
+              :can-assign="session.can('email_inbox.assign')"
+              :search="teamSearch"
+              :pending="view.busy.value"
+              @assign="(personId) => view.act('email_inbox.conversation.assign', { assignee_id: personId })"
+              @assign-to-me="view.act('email_inbox.conversation.assign', { assignee: 'me', only_if_unassigned: true })"
+              @unassign="view.act('email_inbox.conversation.assign', { unassign: true })"
+            />
+          </template>
+          <template #status>
+            <InboxStatusChoice
+              testid="email-inbox-detail-status"
+              :status="conversation.status"
+              @change="(status) => view.act('email_inbox.conversation.set_status', { status })"
+            />
+          </template>
+        </ConversationFacts>
+        <InlineFeedback
+          v-if="noting.deleteError.value"
+          tone="danger"
+          dismissible
+          data-testid="email-inbox-note-error"
+          :heading="t('email_inbox.conversation.actionError')"
+          @dismiss="noting.deleteError.value = ''"
+        >
+          {{ noting.deleteError.value }}
+        </InlineFeedback>
         <InlineFeedback
           v-if="actionError"
           tone="danger"
@@ -112,7 +163,19 @@ const threadError = computed(() => (messages.error.value && !detailError.value ?
           :has-more="view.hasMore.value"
           @earlier="view.earlier"
           @retry="(failed) => view.retry(failed.id)"
-        />
+        >
+          <template #note="{ note }">
+            <InboxNote
+              :testid="`email-inbox-note-${note.id}`"
+              :text="note.text"
+              :author="note.author_name"
+              :at="note.created_at"
+              :time="when(note.created_at)"
+              :can-delete="note.can_delete"
+              @delete="noting.remove(note)"
+            />
+          </template>
+        </ThreadView>
       </template>
     </div>
     <template #footer>
@@ -121,7 +184,17 @@ const threadError = computed(() => (messages.error.value && !detailError.value ?
         :conversation="conversation"
         @dirty="(now) => (holding = now)"
         @assist="assist"
-      />
+      >
+        <template #note>
+          <InboxNoteForm
+            v-model="noteText"
+            testid="email-inbox-composer"
+            :pending="noting.adding.value"
+            :error="noting.error.value"
+            @submit="noting.add"
+          />
+        </template>
+      </ReplyComposer>
     </template>
   </FormModal>
 </template>
