@@ -27,4 +27,10 @@ el botón de la web del negocio o con un QR) y el equipo le contesta en la bande
 ```bash
 cd hub   # o tu worktree
 TEST_DB_NAME=test_hub_<tema> uv run pytest -q apps/chat
+pnpm exec vitest run apps/chat
+CI=1 pnpm e2e tests/e2e/chat-settings.spec.ts tests/e2e/chat-website.spec.ts tests/e2e/chat-customer.spec.ts tests/e2e/chat-replies.spec.ts
 ```
+
+Las de navegador van contra una pila propia del e2e con los servidores de correo de mentira de la Bandeja de correo
+(cómo se arrancan, en la cabecera de `tests/e2e/email-inbox-helpers.ts`), y el Hub de esa pila necesita
+`EMAIL_INBOX_CREDENTIALS_KEY` para guardar la contraseña de las cuentas.
