@@ -4300,7 +4300,7 @@ not see is refused as if they had no permission, doing nothing.
 Involved: BASE-F06, BASE-F07, BASE-F81, BASE-F82, BASE-F86, BASE-F125, SALE-F28, CUSTOMER-F31
 
 ### BASE-F125 A key stops working when whoever made it no longer may
-<!-- from WORKBOOK.md sha256:c7040bbe5159 -->
+<!-- from WORKBOOK.md sha256:5d420b8936d2 -->
 Status: done
 Actor: API (another program), owner, administrator
 Screen: none (it shows in what the API answers the other program)
@@ -4312,8 +4312,10 @@ Steps:
      operation only if its maker has its permission; it receives a piece of sensitive data (costs, contact details,
      the business totals) only if its maker sees it, and otherwise gets it empty (BASE-F119); and in what has an
      owner (sales, tills, invoices, appointments, commissions) it reads everything only if its maker sees
-     everything, and otherwise only its maker's. When booking an appointment or serving a customer, the key stays on
-     the customer's side, as until today.
+     everything, and otherwise only its maker's. What the operation it opens reads inside another app (selling an
+     article by its line reads its card in Inventory) it reads if its maker may read it, as on the screen, and only
+     there: it opens none of that app's calls and changes nothing in it. When booking an appointment or serving a
+     customer, the key stays on the customer's side, as until today.
   3. If whoever made it has their role changed in erplora.com and loses a permission, the key loses it at the same
      time, without touching it: what needs it answers 403 `permission_denied`, and the data they no longer see comes
      empty.

@@ -37,7 +37,7 @@ from live.operations import get as get_operation
 
 from base import meter, platform_hub, registry
 from base.access import CREDENTIAL_SESSION_KEY
-from base.api_keys import KeyCaller
+from base.api_keys import KeyCaller, reading_on_the_way
 from base.approvals import Approved, consequence_context
 from base.business import country_or_market
 from base.models.sessions import SessionOwner
@@ -157,7 +157,8 @@ def call(ctx: OperationContext, name: str, data: dict, *, unavailable: Operation
     """Runs another app's operation ``name`` with ``data`` for the caller: the one way an app asks another for
     something (BASE-F84). Its permission and its active-app check apply, its refusals reach the caller as they are and,
     nested in a write, it runs in a savepoint, so a refusal the caller catches leaves nothing of it behind. Inside a
-    command a manager approved for this request, a command of another app goes with it (``consequence_context``). An
+    command a manager approved for this request, a command of another app goes with it (``consequence_context``); inside
+    one an API key opened, a read its maker may do (``base.api_keys.reading_on_the_way``). An
     app absent or off is ``unavailable`` when given (the caller's own 409), else ``UnknownOperation``/``AppInactive``;
     an input it does not take is the caller's 422, as a route would answer it."""
     try:
@@ -172,7 +173,7 @@ def call(ctx: OperationContext, name: str, data: dict, *, unavailable: Operation
         fields = {".".join(map(str, error["loc"])): error["msg"] for error in invalid.errors()}
         raise InvalidPayload(next(iter(fields.values()), str(invalid)), code="invalid_payload", fields=fields) from None
     try:
-        return op(consequence_context(ctx, op), payload)
+        return op(reading_on_the_way(consequence_context(ctx, op), op), payload)
     except AppInactive:
         if unavailable is not None:
             raise unavailable from None

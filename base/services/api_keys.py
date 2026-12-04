@@ -12,6 +12,7 @@ from django.utils import timezone
 from django.utils.translation import gettext
 from live.context import OperationContext, Scope
 from live.errors import Conflict, InvalidPayload, NotFound, OperationError, PermissionDenied
+from live.meta import declared_permissions
 from live.operations import AI, atomic, operation
 from live.outbox import record_event
 
@@ -205,6 +206,7 @@ def authenticate_api_key(request: HttpRequest, token: str, op) -> "api_keys.KeyC
         prefix=key.prefix,
         permissions=wanted if held is None else (wanted | see_all_permissions()) & held,
         owner=key.owner.username if key.owner else "",
+        maker_holds=declared_permissions() if held is None else held,
     )
 
 

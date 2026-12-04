@@ -12,9 +12,11 @@ rules: what the key may do (read, create, update or delete on each app, ``base.a
 minute) and the brake on an address that tries tokens nobody issued (``AttemptLimit``, as the PIN's).
 A caller that passes gets, of the operation's own permission, base's data permissions and the «see everyone's» ones,
 those whoever made the key holds today (:class:`KeyCaller`): a key never does more than its maker. The operation then
-checks, as for anyone, the hub, the app's right and that permission.
+checks, as for anyone, the hub, the app's right and that permission; what it reads of another app on the way, it reads
+as far as the maker may (:func:`reading_on_the_way`).
 """
 
+import dataclasses
 import hashlib
 import logging
 import secrets
@@ -22,6 +24,7 @@ import time
 from dataclasses import dataclass, field
 
 from django.core.cache import cache
+from live.context import OperationContext
 from live.operations import Operation, get
 from ninja import NinjaAPI
 from ninja.security import HttpBearer
@@ -70,17 +73,31 @@ class KeyCaller:
     """Who calls when a key does: the key, by its name. It holds what its maker holds today of the operation it opened
     and of the data, and is no person (no ``get_username``): what an app writes as «who did it» is ``str(caller)``.
     ``owner`` is how the business knows its maker (``HubUser.username``), whose own it reads as theirs
-    (``base.queries.ownership``); empty for a key made before its maker was recorded."""
+    (``base.queries.ownership``); empty for a key made before its maker was recorded. ``maker_holds`` is all its maker
+    may do today: the ceiling of what the operation it opened reads of other apps on the way (:func:`reading_on_the_way`)."""
 
     key_id: str
     name: str
     prefix: str
     permissions: frozenset[str] = field(default_factory=frozenset)
     owner: str = ""
+    maker_holds: frozenset[str] = field(default_factory=frozenset)
     is_authenticated: bool = True
 
     def __str__(self) -> str:
         return f"API · {self.name}"
+
+
+def reading_on_the_way(ctx: OperationContext, op: Operation) -> OperationContext:
+    """The context ``op``, an operation of another app, runs with when the operation a key opened asks it on the way
+    (``base.operations.call``): a read also gets its own permission when the key's maker may do it today, as an order
+    of Square or Shopify reads its catalog with the order's own permission (selling an article reads it from
+    Inventory). A command never, a read its maker may not do never, and the key's own calls of that app still answer
+    to what the key may do on it."""
+    key = ctx.actor
+    if not isinstance(key, KeyCaller) or op.kind != "query" or ctx.has(op.permission) or op.permission not in key.maker_holds:
+        return ctx
+    return dataclasses.replace(ctx, permissions=ctx.permissions | {op.permission})
 
 
 class KeyDoor(HttpBearer):
