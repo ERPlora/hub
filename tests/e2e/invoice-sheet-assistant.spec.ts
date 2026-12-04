@@ -43,6 +43,16 @@ async function closePanel(page: Page): Promise<void> {
   await untilStill(page, 'the sheet, the panel closed');
 }
 
+/** The left and right edges of the price and the amount of the item in `row`. */
+function figureColumns(row: Locator): Promise<number[]> {
+  return row.locator('.sheet-row__price, .sheet-row__amount').evaluateAll((cells) =>
+    cells.flatMap((cell) => {
+      const box = cell.getBoundingClientRect();
+      return [box.left, box.right];
+    }),
+  );
+}
+
 async function newQuote(page: Page): Promise<void> {
   await login(page, A, '/invoice/quotes/new');
   await expect(sheet(page)).toBeVisible();
@@ -79,8 +89,9 @@ for (const size of SIZES) {
     await expect(proposal(page, 1).locator('[data-testid=sheet-proposal-1-undo]')).toBeVisible();
     await expect(total(page)).toContainText(/54[.,]45/);
     expect(await cutFigures(sheet(page))).toEqual([]);
-    const tops = await proposal(page, 1).locator('.sheet-row__price, .sheet-row__amount').evaluateAll((cells) => cells.map((cell) => Math.round(cell.getBoundingClientRect().top)));
-    expect(new Set(tops).size, 'the proposed item’s price and amount on one line').toBe(1);
+    const [proposed, written] = await Promise.all([figureColumns(proposal(page, 1)), figureColumns(sheet(page).locator('[data-testid=sheet-row-1]'))]);
+    expect(proposed.length).toBe(4);
+    expect(proposed.every((edge, index) => Math.abs(edge - written[index]) <= 2), 'the proposed item’s price and amount in the table’s columns').toBe(true);
     await proposal(page, 1).scrollIntoViewIfNeeded();
     await keep(page, `proposed-${size.width}x${size.height}`);
 

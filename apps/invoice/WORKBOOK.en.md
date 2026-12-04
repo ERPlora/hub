@@ -245,7 +245,7 @@ Empty: "No quotes yet." with "Make the first one with +.". Loading: "Loading…"
 with "Retry".
 
 #### Quote sheet
-<!-- from WORKBOOK.md sha256:cb9686a2932e -->
+<!-- from WORKBOOK.md sha256:6b12502f81b9 -->
 A full page that is the document itself: what you see is what comes out in the PDF. **+** in **Quotes** opens it for a
 new one (`/invoice/quotes/new`) and a row for a saved one (`/invoice/quotes/<id>`). In the bar, Back, the title ("New
 quote" or "Quote {number}") and the icon-only buttons, which say their name on hover: "Download PDF" and, for whoever
@@ -276,8 +276,9 @@ The table has "Item", "Qty", "Price", the rate named by the tax of the business'
 "IPSI %") and "Amount", and under it the buttons "Item", "Section" and "Note", with icon and text; each section ends with
 its "Subtotal". Under the table, "Tax base", each rate with its base in brackets and its tax, and "Total", added up again
 while typing. Each row has its handle ("Move {name}") and its "⋮" ("More options for {name}": "Move up", "Move down",
-"Duplicate" and "Remove"; removing says "Row removed" with "Undo"). On the phone, each item reads in two lines: its
-description and, below, the quantity times the price, the rate and the amount.
+"Duplicate" and "Remove"; removing says "Row removed" with "Undo"). On the phone, each item reads in three lines, so
+that a long price and amount read whole: its description; below, the quantity times the price and the rate; and last,
+on the right, the amount.
 
 The **+** between two blocks ("Add a block") offers "Titled text", "Payment terms" (with the title "Payment terms" and,
 as text, the business's payment method and "Bank transfer to {IBAN}", from its payment details), "Footnote" (only while
@@ -1472,7 +1473,7 @@ issued, no number is spent and the quote stays "Accepted".
 Involved: INVOICE-F03, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38, INVOICE-F39
 
 ### INVOICE-F36 Write a quote on its sheet
-<!-- from WORKBOOK.md sha256:feb0c2abcfaf -->
+<!-- from WORKBOOK.md sha256:7f6cd14b943e -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, Quote sheet, assistant, API
@@ -1503,7 +1504,7 @@ Steps:
    longer be changed; an accepted one has "Convert into invoice", which opens the sheet of its invoice with all the
    quote says: the customer, "Attention of", the items with their sections and notes, the free blocks and the footnote.
    There the block that should not go to the invoice is removed.
-8. On a phone, the sheet takes the full width, each item reads in two lines, the bar's actions go to its "⋮", the total
+8. On a phone, the sheet takes the full width, each item reads in three lines, the bar's actions go to its "⋮", the total
    and "Save" stay at the bottom and menus come up from the bottom.
 In: the customer or their card, "Attention of", the rows in their order (through the API, each one says whether it is an
 item, a section or a note; a section or a note carries only its text) and the free blocks in their order, each with its
