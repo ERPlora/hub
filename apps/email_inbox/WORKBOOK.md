@@ -717,7 +717,8 @@ Llevan identificadores, nunca una dirección, un nombre, un asunto ni un texto d
 
 - **Facturación**, a través del correo del negocio de la plataforma: lee las cuentas desde las que puede enviar cada
   persona y envía por ellas (F20). Facturación no necesita la bandeja: sin ella, o sin cuentas, envía como siempre.
-- El **asistente**: todas las operaciones con ruta, con referencias humanas («contesta a Ana», «asigna a Luis el correo
+- El **asistente**: todas las operaciones con ruta salvo buscar la configuración, conectar y corregir una cuenta (la
+  contraseña nunca pasa por la conversación), leer en el acto y abrir un adjunto, con referencias humanas («contesta a Ana», «asigna a Luis el correo
   de Reformas Lema», «escribe desde pedidos@ al proveedor»), con las cuentas y los permisos de quien habla. Antes de
   cambiar nada pide confirmar con su tarjeta (BASE-F97), que nombra cada registro como lo nombran las pantallas, nunca
   por su id, y en un envío enseña el correo entero. Para el asistente, un «correo» y una «cuenta de correo» son los de

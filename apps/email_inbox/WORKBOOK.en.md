@@ -738,12 +738,13 @@ They carry identifiers, never an address, a name, a subject or the text of an em
   records by email address and creates records only with `customer.customer.create`.
 
 ### Who uses it
-<!-- from WORKBOOK.md sha256:ca7f12d5de63 -->
+<!-- from WORKBOOK.md sha256:401f7c9e27c7 -->
 
 - **Invoicing**, through the platform's business email: it reads the accounts each person can send from and sends
   through them (F20). Invoicing does not need the inbox: without it, or without accounts, it sends as always.
-- The **assistant**: every operation with a route, with human references ("answer Ana", "assign the Reformas Lema email
-  to Luis", "write from pedidos@ to the supplier"), with the accounts and permissions of whoever talks. Before changing
+- The **assistant**: every operation with a route except finding the settings, connecting and correcting an account
+  (the password never goes through the conversation), reading at once and opening an attachment, with human
+  references ("answer Ana", "assign the Reformas Lema email to Luis", "write from pedidos@ to the supplier"), with the accounts and permissions of whoever talks. Before changing
   anything it asks to confirm with its card (BASE-F97), which names each record as the screens name it, never by its
   id, and in a sending shows the whole email. For the assistant, an "email" and an "email account" are this inbox's.
 
