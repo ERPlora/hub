@@ -87,8 +87,6 @@ test.beforeAll(async ({ browser }) => {
   await owner.context.addCookies([{ name: 'django_language', value: 'es', domain: new URL(origin).hostname, path: '/' }]);
   await ok('POST', '/settings/data/blueprints/import', { template: 'restaurant.es' });
   await expect.poll(() => stateOf('table'), { timeout: APP_SET_UP_MS }).toBe('on');
-  // The template's apps fill Free's limit: the business makes room with one it does not use.
-  await ok('POST', '/apps/disable', { app: 'task' });
   const listed = await ok<{ rows: { id: string; name: string }[] }>('GET', '/inventory/products?limit=100&offset=0');
   drink = listed.rows.find((row) => row.name.startsWith(DRINK))?.id ?? '';
   expect(drink, listed.rows.map((row) => row.name).join(', ')).not.toBe('');
@@ -102,6 +100,8 @@ test.afterAll(async () => {
 test('BASE-F18, ONLINE_ORDER-F01, F02: a restaurant finds it in «Añadir apps», turns it on and prints its tables’ QR codes', async () => {
   const { page } = owner;
   expect(await stateOf('online_order')).toBe('off');
+  // The template's apps fill Free's limit: the business makes room with one it does not use.
+  await ok('POST', '/apps/disable', { app: 'task' });
   await page.goto(`${origin}/apps#all`);
   await testid(page, 'apps-search').locator('input').fill('Pedidos online');
   const row = appRow(page, 'online_order');
