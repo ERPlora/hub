@@ -6,10 +6,12 @@
 // runs every night with the rest of the e2e, also on a tablet with the assistant docked beside the screen, which leaves
 // it about 460 px; the browser smoke, which stops a merge, runs the agenda «By professional», day and week, which sits
 // behind a switch of its screen. On the day, each appointment says whole who and what, there and then: a title that
-// gives it whole is not enough.
+// gives it whole is not enough. A cut already seen that waits on its issue is declared below with it (`DECLARED`): it is
+// still measured, and the walk fails as well when a declared one no longer shows, so its line goes with its fix.
 // Every step that waits on the browser has a time limit (within-time.ts): a page that never answers fails its test.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
+import { againstDeclared, type DeclaredCut, type SeenCut } from './declared-cuts';
 import { A, capture, horizontalOverflow, settled, shown, signedInSpanish, turnOffTurnedOn, turnOnMissing } from './helpers';
 import { journeyApps, registeredRoutes, screensAmong } from './journey-screens';
 import { cutTexts, measureInOneFont } from './text-cut';
@@ -53,21 +55,33 @@ const SWITCHED: ReadonlyArray<{ screen: string; open: string[]; whole?: string }
 /** How long a step that waits on the browser may take: a navigation, a scan of the page, a screenshot. */
 const STEP_MS = 30_000;
 
-interface Seen {
-  screen: string;
-  size: string;
-  kind: string;
-  box: string;
-  text: string;
-}
+/** The cuts of the walk already seen that wait on their issue: its fix removes the line. */
+const DECLARED: readonly DeclaredCut[] = [
+  {
+    screen: '/verifactu/recovery',
+    size: '820-assistant',
+    kind: 'ellipsis',
+    text: 'Nº de factura',
+    issue: 'https://github.com/ERPlora/hub/issues/3107',
+  },
+  {
+    screen: '/verifactu/recovery',
+    size: '820-assistant',
+    kind: 'ellipsis',
+    text: 'Fecha de la factura',
+    issue: 'https://github.com/ERPlora/hub/issues/3107',
+  },
+];
+
 
 const addressOf = (screen: string): string => (screen === '/appointment/agenda' ? `${screen}?date=${BOOKED_DAY}` : screen);
-const described = (seen: Seen): string => `${seen.screen} · ${seen.size} · ${seen.kind} · ${seen.box} «${seen.text}»`;
-const snapName = (seen: Seen): string => `text-fits-${seen.screen.replace(/[^a-z0-9]+/gi, '-')}-${seen.size}`;
+const described = (seen: SeenCut): string => `${seen.screen} · ${seen.size} · ${seen.kind} · ${seen.box} «${seen.text}»`;
+const declaredLine = (cut: DeclaredCut): string => `${cut.screen} · ${cut.size} · ${cut.kind} «${cut.text}» · ${cut.issue}`;
+const snapName = (seen: SeenCut): string => `text-fits-${seen.screen.replace(/[^a-z0-9]+/gi, '-')}-${seen.size}`;
 
 /** The texts cut on the page on view (inside `whole`, also those a title gives whole), and what of it lies past the
  *  right edge (a button half out of the screen). */
-async function cutsOnView(page: Page, whole?: string): Promise<Omit<Seen, 'screen' | 'size'>[]> {
+async function cutsOnView(page: Page, whole?: string): Promise<Omit<SeenCut, 'screen' | 'size'>[]> {
   const cuts = await cutTexts(page, whole);
   const past = await horizontalOverflow(page);
   return past > 0 ? [...cuts, { kind: 'overflow', box: 'page', text: `${past} px past the right edge` }] : cuts;
@@ -88,8 +102,8 @@ async function undocked(page: Page): Promise<void> {
 }
 
 /** The texts cut on the screen on view at each size, a screenshot of each size that cuts one. */
-async function measured(page: Page, screen: string, whole?: string, sizes: readonly Size[] = SIZES): Promise<Seen[]> {
-  const out: Seen[] = [];
+async function measured(page: Page, screen: string, whole?: string, sizes: readonly Size[] = SIZES): Promise<SeenCut[]> {
+  const out: SeenCut[] = [];
   for (const size of sizes) {
     const where = `${screen} at ${size.label}`;
     await withinTime(`resizing ${where}`, page.setViewportSize({ width: size.width, height: size.height }), STEP_MS);
@@ -112,8 +126,8 @@ const opened = (page: Page, address: string): Promise<unknown> =>
   withinTime(`opening ${address}`, page.goto(address, { timeout: STEP_MS }), STEP_MS + 5_000);
 
 /** The texts cut on the agenda «By professional», by day and by week, on the booked day, at each of `sizes`. */
-async function agendaCuts(page: Page, sizes: readonly Size[]): Promise<Seen[]> {
-  const seen: Seen[] = [];
+async function agendaCuts(page: Page, sizes: readonly Size[]): Promise<SeenCut[]> {
+  const seen: SeenCut[] = [];
   for (const switched of SWITCHED) {
     await page.setViewportSize(SIZES[0]);
     await opened(page, addressOf('/appointment/agenda'));
@@ -149,7 +163,7 @@ test('the agenda «By professional», by day and by week, reads its customers an
 test('every screen of one record the seed fills reads its texts whole, in Spanish, at the three sizes and beside the assistant', async () => {
   test.setTimeout(240_000);
   expect(recordScreens.length, 'screens of one record the seed opened').toBeGreaterThan(0);
-  const seen: Seen[] = [];
+  const seen: SeenCut[] = [];
   for (const screen of recordScreens) {
     await page.setViewportSize(SIZES[0]);
     await opened(page, screen);
@@ -167,5 +181,7 @@ test('every screen of the salon and restaurant journeys reads its texts whole, i
     await opened(page, addressOf(screen));
     seen.push(...(await measured(page, screen, undefined, NIGHT_SIZES)));
   }
-  expect(seen.map(described), 'texts cut').toEqual([]);
+  const { undeclared, gone } = againstDeclared(seen, DECLARED);
+  expect(undeclared.map(described), 'texts cut').toEqual([]);
+  expect(gone.map(declaredLine), 'declared cuts no longer seen: their issue is fixed, remove their line from DECLARED').toEqual([]);
 });

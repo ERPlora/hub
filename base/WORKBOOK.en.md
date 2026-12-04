@@ -2988,7 +2988,7 @@ it.".
 Involved: BASE-F90
 
 ### BASE-F92 Open and close the assistant's panel
-<!-- from WORKBOOK.md sha256:c0ccb5789e21 -->
+<!-- from WORKBOOK.md sha256:8c6162c03908 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -2999,7 +2999,8 @@ Steps:
      bell and the help's "?" stay in sight: there, "Assistant" opens the panel as soon as the menu has finished
      closing, so what they type straight away goes to the chat's box and Enter sends it.
   2. The panel comes in from the right. On a tablet or a computer it takes a column beside the screen and pushes it:
-     they can keep working with the panel open. On a phone it covers the screen, over a dark veil.
+     they can keep working with the panel open, and the screen lays itself out by the width it has left (on the
+     tablet, about 460 px, as on a phone) and reads whole. On a phone it covers the screen, over a dark veil.
   3. It closes with the "Close" ×, with the Esc key (wherever the cursor is), by tapping the veil on a phone, by
      tapping the sparkles again or with "Go to …" in an answer (BASE-F96). Esc first closes what is over the panel:
      with a menu (such as "⋮") or a window open, even while the menu is still opening, it closes only that and the

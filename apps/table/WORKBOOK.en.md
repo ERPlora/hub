@@ -124,7 +124,7 @@ The colour of each table says how it is:
 - **Grey stripes**, Blocked: it is out of service and cannot be seated.
 
 #### Details
-<!-- from WORKBOOK.md sha256:ad31524129ac -->
+<!-- from WORKBOOK.md sha256:a25f830c6058 -->
 Menu **Tables → Floor plan**. At the top are the strip of zones (it slides sideways on the phone and
 fades at an edge with more zones behind it), the **Service / Edit plan** switch (only for whoever can draw
 the plan) and, in "Edit plan", a "+" ("Add zone or table") and a pencil ("Edit zone"). Each tab has a dot
@@ -136,8 +136,9 @@ from the corner of the plan, and adjusts their place and size by itself to show 
 still be read; "Edit plan" shows it from its corner, so a table can be placed anywhere. If it still does
 not fit, it scrolls within its frame, sideways and up and down, with a fade at every edge that has tables behind it; the background can be dragged with the mouse
 and, with the plan selected, the keyboard's arrows scroll it. There are no zoom buttons. The grid only
-shows in "Edit plan". On a phone, "Service" shows the tables as two-column cards, each with the drawing of
-the table and its seats, the number, the status and the time; "Edit plan" is still the plan.
+shows in "Edit plan". On a narrow screen (a phone, or a tablet with the assistant's panel open), "Service"
+shows the tables as two-column cards, each with the drawing of the table and its seats, the number, the
+status and the time; "Edit plan" is still the plan.
 
 Each table has its shape (round, square or rectangular) and seats according to its capacity; the filled
 seats are the seated guests. At most twelve seats are drawn: with a bigger capacity, the filled ones are
@@ -492,7 +493,7 @@ notice that belongs to no field stays until it is saved again.
 Involved: TABLE-F10, TABLE-F22
 
 ### TABLE-F09 See how the room is
-<!-- from WORKBOOK.md sha256:bdbfb4d465e8 -->
+<!-- from WORKBOOK.md sha256:31e65dbbbd5d -->
 Status: done
 Actor: manager, employee
 Screen: Floor plan
@@ -501,7 +502,8 @@ Steps:
    The tab says how many tables are occupied and the card summarises available, occupied, reserved tables
    and guests.
 2. On tablet and desktop the plan frames the zone's tables, from the first to the last, and fits them to
-   the space; on the phone, "Service" shows them in two-column cards. Each table says its status in
+   the space; on a narrow screen (a phone, or a tablet with the assistant's panel open), "Service" shows them
+   in two-column cards. Each table says its status in
    writing, with an icon, shape, seats and colour: Available, Occupied, Reserved or Blocked.
 3. An occupied table shows the time ("0:35") and guests ("3/4 pax"); the time moves forward by itself and
    past the warnings in Settings only the time and its arc change colour. A table with a booking today says

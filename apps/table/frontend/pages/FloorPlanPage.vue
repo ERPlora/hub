@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { EmptyState, FloorCards, FloorSkeleton, FloorSummary, FloorZoneTabs, InlineFeedback, zoneColor } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLive } from '@erplora/ui/sdk';
-import { AppPage, HubIcon, useSession } from '@erplora/ui/shell';
+import { AppPage, HubIcon, useNarrowPage, useSession } from '@erplora/ui/shell';
 import { IonButton, IonLabel, IonSegment, IonSegmentButton } from '@ionic/vue';
 import { computed, ref, useTemplateRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
@@ -14,7 +14,6 @@ import TableSheet from '../components/TableSheet.vue';
 import ZoneFormModal from '../components/ZoneFormModal.vue';
 import { useAllRows } from '../composables/useAllRows';
 import { useFloorViews } from '../composables/useFloorViews';
-import { useIsPhone } from '../composables/useIsPhone';
 import { useNow } from '../composables/useNow';
 import { useT } from '../composables/useT';
 import { paintedStatus, type PickMode, targetable } from '../lib/floor';
@@ -67,7 +66,7 @@ watch(
   },
   { immediate: true },
 );
-const isPhone = useIsPhone();
+const narrow = useNarrowPage();
 
 // Every table of the room is read from the start and the zone strip only picks the zone painted: a query that
 // waited for the zones would change when they came and drop its first stream, and a zone tap would reopen it.
@@ -83,7 +82,7 @@ const tables = computed<TableOut[]>(() =>
   painted.value.filter((table) => (!activeZoneId.value || table.zone_id === activeZoneId.value) && (editing.value || table.in_service)),
 );
 const inService = computed(() => tables.value.filter((table) => table.in_service));
-const asCards = computed(() => isPhone.value && !editing.value);
+const asCards = computed(() => narrow.value && !editing.value);
 // When the clock repaints a table, the server is asked again (it may know more: another reservation).
 const drift = computed(() =>
   painted.value
@@ -239,7 +238,7 @@ function onZoneSaved(zone: ZoneOut): void {
     />
     <div
       v-if="!blocked"
-      class="table-floor"
+      :class="['table-floor', { 'table-floor--narrow': narrow }]"
       :style="{ '--zone-color': zoneColor(activeZone?.color) }"
     >
       <div class="table-floor__bar">
@@ -475,21 +474,17 @@ function onZoneSaved(zone: ZoneOut): void {
   margin: 0;
   --color: var(--ep-text-muted);
 }
-@media (min-width: 641px) {
-  .table-floor__bar {
-    flex-wrap: nowrap;
-  }
+.table-floor:not(.table-floor--narrow) .table-floor__bar {
+  flex-wrap: nowrap;
 }
-@media (max-width: 640px) {
-  .table-floor {
-    flex: 1 0 auto;
-  }
-  .table-floor__bar > :first-child {
-    flex-basis: 100%;
-  }
-  .table-floor__mode {
-    flex: 1;
-  }
+.table-floor--narrow {
+  flex: 1 0 auto;
+}
+.table-floor--narrow .table-floor__bar > :first-child {
+  flex-basis: 100%;
+}
+.table-floor--narrow .table-floor__mode {
+  flex: 1;
 }
 .table-floor__pick {
   display: flex;
