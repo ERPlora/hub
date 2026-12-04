@@ -90,7 +90,15 @@ describe('changeWaiting: what it cannot do', () => {
 
   it('asks which one when two waiting rows have that text', () => {
     const twice: Proposal = { ...IMPORTED, id: 5 };
-    expect(() => changeWaiting({ change: [{ row: 'Hosting', price: 1 }] }, [IMPORTED, twice], SHEET)).toThrowError('Change 1: 2 rows waiting are «Hosting»: ask the person which one.');
+    expect(() => changeWaiting({ change: [{ row: 'Hosting', price: 1 }] }, [IMPORTED, twice], SHEET)).toThrowError(
+      'Change 1: 2 rows waiting are «Hosting» and a change cannot say which one: the person changes it by hand on the sheet.',
+    );
+  });
+
+  it('keeps what the model sends as null, which is a value not given', () => {
+    const { waiting } = changeWaiting({ change: [{ row: 'Hour of work', price: 45, quantity: null, tax_rate: null, description: null }, { block: 'Closing note', body: 'Thank you', title: null }] }, WAITING, { ...SHEET, defaultRate: '10' });
+    expect(linesOf(waiting)[1]).toEqual([2, 'Hour of work', '10', '45', '21']);
+    expect(waiting[1]).toEqual({ ...CLOSING, block: { ...CLOSING.block, body: 'Thank you' } });
   });
 
   it.each([
@@ -98,7 +106,12 @@ describe('changeWaiting: what it cannot do', () => {
     [{ change: ['Hosting'] }, 'Change 1 is not an object'],
     [{ change: [{ price: 5 }] }, 'Change 1 names no row and no block'],
     [{ change: [{ row: 'Hosting', block: 'Closing note', remove: true }] }, 'Change 1 names a row and a block'],
-    [{ change: [{ row: 'Hosting' }] }, 'Change 1 («Hosting») says nothing to change'],
+    [{ change: [{ row: 'Hosting' }] }, 'Change 1 («Hosting») says nothing to change in an item: give its new description, quantity, price or tax_rate, or remove.'],
+    [{ change: [{ row: 'Hosting', price: null }] }, 'Change 1 («Hosting») says nothing to change in an item'],
+    [{ change: [{ row: 'Hosting', title: 'Server' }] }, 'Change 1 («Hosting») says nothing to change in an item'],
+    [{ change: [{ row: 'Development', price: 9 }] }, 'Change 1 («Development») says nothing to change in a section: give its new description, or remove.'],
+    [{ change: [{ row: 'Billed by the hour', quantity: 2 }] }, 'Change 1 («Billed by the hour») says nothing to change in a note'],
+    [{ change: [{ block: 'Closing note', price: 9 }] }, 'Change 1 («Closing note») says nothing to change in a block: give its new title or body, or remove.'],
     [{ change: [{ block: 'Closing note', title: 'Thanks' }, { block: 'Closing note', remove: true }] }, 'Change 2: no block waiting is «Closing note»; the blocks waiting: «Thanks», «Scope of the work»'],
     [{ change: [{ row: 'Hosting', price: 'cheap' }] }, 'Change 1 («Hosting»): the price «cheap» is not an amount in EUR'],
     [{ change: [{ row: 'Hosting', quantity: 0 }] }, 'Change 1 («Hosting»): the quantity «0» is not a number above zero'],

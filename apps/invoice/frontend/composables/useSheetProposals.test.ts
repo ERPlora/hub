@@ -180,6 +180,18 @@ describe('useSheetProposals', () => {
     expect(s.proposals.rows.value).toEqual(before);
   });
 
+  it('what was accepted or written by hand is the document: a change does not find it, and the model hears it changes by hand', () => {
+    const s = setup();
+    s.run(PAINT);
+    s.proposals.accept(s.proposals.rows.value[0].id);
+    const accepted = s.lines.value;
+    for (const row of ['Paint', accepted[0].description]) {
+      expect(() => s.run({ change: [{ row, remove: true }] })).toThrowError(`Change 1: no row waiting is «${row}»; none waits. What the person already accepted is changed by hand on the sheet.`);
+    }
+    expect(s.lines.value).toEqual(accepted);
+    expect(accepted.map((line) => line.description)).toContain('Paint');
+  });
+
   it('a change it cannot make is heard at once, before Customers is searched for the customer that comes with it', () => {
     const customer = quoteCustomer();
     const s = setup({ customer });

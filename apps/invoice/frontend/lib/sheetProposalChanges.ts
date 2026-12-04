@@ -19,6 +19,18 @@ export type Changed =
 const same = (name: string) => (text: string) => text.trim().toLowerCase() === name.toLowerCase();
 const blockName = ({ block }: BlockProposal) => block.title || block.body.split('\n')[0].trim();
 const quoted = (names: string[]) => names.map((name) => `«${name}»`).join(', ');
+/** A model may send null for what it does not say: that is a value not given, as one left out. */
+const given = (value: unknown) => value !== undefined && value !== null;
+
+/** What a change may give each thing waiting. */
+const TAKES = { item: ['description', 'quantity', 'price', 'tax_rate'], section: ['description'], note: ['description'], block: ['title', 'body'] };
+
+/** Refuses a change that gives nothing `kind` takes, so the model never hears as changed what stayed as it was. */
+function taken(entry: Args, kind: keyof typeof TAKES, at: string): void {
+  if (TAKES[kind].some((key) => given(entry[key]))) return;
+  const article = kind === 'item' ? 'an' : 'a';
+  throw new Error(`${at} says nothing to change in ${article} ${kind}: give its new ${TAKES[kind].join(', ').replace(/, ([^,]*)$/, ' or $1')}, or remove.`);
+}
 
 function rowsWaiting(waiting: readonly Proposal[]) {
   return waiting.flatMap((proposal) => (proposal.kind === 'rows' ? proposal.lines.map((line) => ({ proposal, line })) : []));
@@ -46,28 +58,30 @@ interface Wanted {
 /** The only one of `found` that is the one wanted, or an Error that says what waits. */
 function onlyOne<T>(found: T[], { name, all, what, at }: Wanted): T {
   if (found.length === 1) return found[0];
-  if (found.length > 1) throw new Error(`${at}: ${found.length} ${what}s waiting are «${name}»: ask the person which one.`);
+  if (found.length > 1) throw new Error(`${at}: ${found.length} ${what}s waiting are «${name}» and a change cannot say which one: the person changes it by hand on the sheet.`);
   const waits = all.length ? `the ${what}s waiting: ${quoted(all)}` : 'none waits';
   throw new Error(`${at}: no ${what} waiting is «${name}»; ${waits}. What the person already accepted is changed by hand on the sheet.`);
 }
 
 function changedLine(line: DraftLine, { entry, sheet }: Step, at: string): DraftLine {
-  const description = entry.description === undefined ? line.description : words(entry.description);
+  taken(entry, line.kind, at);
+  const description = given(entry.description) ? words(entry.description) : line.description;
   if (!description) throw new Error(`${at} has no description: ask the person what it says.`);
   const kept = { ...line, description };
   if (line.kind !== 'item') return kept;
   return {
     ...kept,
-    quantity: entry.quantity === undefined ? line.quantity : quantityOf(entry, at, sheet.locale),
-    price: entry.price === undefined ? line.price : priceOf(entry, at, sheet),
-    taxRate: entry.tax_rate === undefined ? line.taxRate : rateOf(entry, at, sheet),
+    quantity: given(entry.quantity) ? quantityOf(entry, at, sheet.locale) : line.quantity,
+    price: given(entry.price) ? priceOf(entry, at, sheet) : line.price,
+    taxRate: given(entry.tax_rate) ? rateOf(entry, at, sheet) : line.taxRate,
   };
 }
 
 function changedBlock(block: FreeSheetBlock, entry: Args, at: string): FreeSheetBlock {
-  const body = entry.body === undefined ? block.body : words(entry.body);
+  taken(entry, 'block', at);
+  const body = given(entry.body) ? words(entry.body) : block.body;
   if (!body) throw new Error(`${at} has no text: ask the person what it says.`);
-  return { ...block, title: entry.title === undefined ? block.title : words(entry.title), body };
+  return { ...block, title: given(entry.title) ? words(entry.title) : block.title, body };
 }
 
 function changeRow(waiting: Proposal[], step: Step): { waiting: Proposal[]; changed: Changed } {
@@ -93,17 +107,12 @@ function changeBlock(waiting: Proposal[], { entry, n }: Step): { waiting: Propos
   return { waiting: waiting.map((kept) => (kept === proposal ? block : kept)), changed: { target: 'block', was, block } };
 }
 
-const NEW_VALUES = ['description', 'quantity', 'price', 'tax_rate', 'title', 'body'];
-
-/** Checks that `entry` names one row or one block and says what to do with it. */
+/** Checks that `entry` names one row or one block. */
 function checked(entry: Args, n: number): Args {
   const row = words(entry.row);
   const block = words(entry.block);
   if (!row && !block) throw new Error(`Change ${n} names no row and no block: say the text of the row or the title of the block.`);
   if (row && block) throw new Error(`Change ${n} names a row and a block: one change for each.`);
-  if (entry.remove !== true && !NEW_VALUES.some((key) => entry[key] !== undefined)) {
-    throw new Error(`Change ${n} («${row || block}») says nothing to change: give its new values, or remove.`);
-  }
   return entry;
 }
 
