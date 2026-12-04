@@ -217,7 +217,7 @@ class _CheckedSMTP(smtplib.SMTP):
 
 
 class _CheckedSMTPSSL(_CheckedSMTP, smtplib.SMTP_SSL):
-    pass
+    """``_CheckedSMTP`` over TLS from the start."""
 
 
 class _CheckedBackend(EmailBackend):

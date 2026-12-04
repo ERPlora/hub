@@ -1,7 +1,7 @@
 """Where an address's mail servers are, found as Thunderbird finds them: ``autoconfig.<domain>`` and the domain's
 ``.well-known`` place first, then Mozilla's public database (ISPDB), each in Thunderbird's ``config-v1.1.xml`` format
 (https://wiki.mozilla.org/Thunderbird/Autoconfiguration). Only over HTTPS, with short waits; nothing found and the
-servers are written by hand. Nothing is checked here: the servers decide when they are tried.
+servers are written by hand. Nothing of what is found is checked here: the servers decide when they are tried.
 
 Each place is asked as ``mailserver`` connects: at the public internet address its name was checked to have
 (``mailserver.server_address``), with the name as its host and for TLS, and a redirect is never followed: a place that
