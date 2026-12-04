@@ -1,10 +1,10 @@
 // A screen beside the docked assistant, in Chrome: on a tablet (820 × 1180) the panel leaves the screen about 460 px, as
 // narrow as a phone's, and the screen lays itself out as on a phone by its own width, not the window's. In Spanish, the
-// sheet of a new quote reads «Nuevo presupuesto» whole on its bar, whose end folds into «⋮» with a name on every row,
-// and its total and «Guardar» go to its foot; the Home folds «Mis apps» to its first four and puts the pill and
+// sheet of a new quote or invoice reads its title («Nuevo presupuesto») whole on its bar, whose end folds into «⋮» with a
+// name on every row, and its total and main button («Guardar», «Emitir factura») go to its foot; the Home folds «Mis apps» to its first four and puts the pill and
 // «Configurar» of each step to set up under its text. Closed, the panel gives the width back and both screens are a
 // tablet's again.
-// flow: INVOICE-F36, BASE-F92, BASE-F05, BASE-F01
+// flow: INVOICE-F36, INVOICE-F38, BASE-F92, BASE-F05, BASE-F01
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture, shown, signedInSpanish, untilStill } from './helpers';
@@ -42,32 +42,41 @@ test.afterEach(async () => {
   await context?.close();
 });
 
-test('beside the panel, the sheet of a new quote reads its title whole and keeps its total and «Guardar» at its foot', async ({ browser }) => {
-  let page: Page;
-  ({ context, page } = await signedInSpanish(browser, TABLET, '/invoice/quotes/new'));
-  const foot = shown(page).locator('[data-testid=quote-sheet-foot-total]');
-  await expect(shown(page).locator('[data-testid=quote-sheet-paper]')).toBeVisible();
-  await expect(shown(page).locator('[data-testid=quote-sheet-save]')).toBeVisible();
-  await expect(foot).toHaveCount(0);
-  expect(await compactBar(page), 'the bar of a tablet, compact').toBe(false);
+/** The two sheets of Invoicing: their paper, their total at the foot and their main button. */
+const SHEETS = [
+  { name: 'quote', address: '/invoice/quotes/new', main: 'quote-sheet-save' },
+  { name: 'invoice', address: '/invoice/invoices/new', main: 'invoice-sheet-issue' },
+] as const;
 
-  await openAssistant(page);
-  await untilStill(page, 'the sheet beside the panel');
-  await expect(topbarMore(page)).toBeVisible();
-  expect(await compactBar(page), 'the bar beside the panel, compact').toBe(true);
-  await expectTitleWhole(page, 'the new quote beside the panel');
-  await expect(foot).toBeVisible();
-  await capture(page, 'base-narrow-page-quote-820-panel-es');
-  const rows = await rowsOfMore(page, 'base-narrow-page-quote-820-panel-more-es');
-  expect(rows.length, 'rows of «⋮»').toBeGreaterThan(0);
-  expect(rows.filter((words) => words === ''), 'rows of «⋮» with no name').toEqual([]);
-  await expect(panel(page)).toHaveAttribute('data-open', 'true');
+for (const sheet of SHEETS) {
+  test(`beside the panel, the sheet of a new ${sheet.name} reads its title whole and keeps its total and main button at its foot`, async ({ browser }) => {
+    let page: Page;
+    ({ context, page } = await signedInSpanish(browser, TABLET, sheet.address));
+    const foot = shown(page).locator(`[data-testid=${sheet.name}-sheet-foot-total]`);
+    await expect(shown(page).locator(`[data-testid=${sheet.name}-sheet-paper]`)).toBeVisible();
+    await expect(shown(page).locator(`[data-testid=${sheet.main}]`)).toBeVisible();
+    await expect(foot).toHaveCount(0);
+    expect(await compactBar(page), 'the bar of a tablet, compact').toBe(false);
 
-  await closePanel(page);
-  await expect(topbarMore(page)).toBeHidden();
-  await expect(foot).toHaveCount(0);
-  await expect(shown(page).locator('[data-testid=quote-sheet-save]')).toBeVisible();
-});
+    await openAssistant(page);
+    await untilStill(page, 'the sheet beside the panel');
+    await expect(topbarMore(page)).toBeVisible();
+    expect(await compactBar(page), 'the bar beside the panel, compact').toBe(true);
+    await expectTitleWhole(page, `the new ${sheet.name} beside the panel`);
+    await expect(foot).toBeVisible();
+    await expect(shown(page).locator(`[data-testid=${sheet.main}]`)).toBeVisible();
+    await capture(page, `base-narrow-page-${sheet.name}-820-panel-es`);
+    const rows = await rowsOfMore(page, `base-narrow-page-${sheet.name}-820-panel-more-es`);
+    expect(rows.length, 'rows of «⋮»').toBeGreaterThan(0);
+    expect(rows.filter((words) => words === ''), 'rows of «⋮» with no name').toEqual([]);
+    await expect(panel(page)).toHaveAttribute('data-open', 'true');
+
+    await closePanel(page);
+    await expect(topbarMore(page)).toBeHidden();
+    await expect(foot).toHaveCount(0);
+    await expect(shown(page).locator(`[data-testid=${sheet.main}]`)).toBeVisible();
+  });
+}
 
 test('beside the panel, the Home folds «Mis apps» to its first four, as on a phone', async ({ browser }) => {
   let page: Page;
