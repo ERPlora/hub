@@ -64,6 +64,15 @@ describe('QuoteSheetPage and the assistant', () => {
     expect(body.blocks).toEqual([]);
   });
 
+  it('its payment terms are the business’s, as «+» fills them', async () => {
+    const s = await setup();
+    expect(() => proposeOnPage({ blocks: [{ kind: 'payment' }] })).toThrowError('the business has no payment details');
+    await s.result('invoice.issuer.get', { configured: true, payment_method: 'Bank transfer', payment_iban: '' });
+    proposeOnPage({ blocks: [{ kind: 'payment' }] });
+    await flush();
+    expect(s.text('sheet-proposal-1-block-text')).toBe('Bank transfer');
+  });
+
   it('a saved draft offers it too', async () => {
     await setup('q1');
     expect(offered()).toEqual(['invoice_sheet_propose']);
