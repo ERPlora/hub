@@ -466,7 +466,7 @@ If it fails: Sales says it (SALE-F38).
 Involved: SALE-F01, SALE-F38
 
 ### SERVICE-F10 Give the catalogue to Appointments, Sales, Online booking and Price Lists
-<!-- from WORKBOOK.md sha256:955f2ef89194 -->
+<!-- from WORKBOOK.md sha256:81d94cbd9378 -->
 Status: done
 Actor: system, assistant
 Screen: none
@@ -480,7 +480,7 @@ In: the catalogue.
 Out: nothing; Services does not keep who reads it.
 If it fails: each reader decides.
 Involved: APPOINTMENT-F01, SALE-F01, ONLINE_BOOKING-F01, ONLINE_BOOKING-F07, PRICING-F07,
-WHATSAPP_INBOX-F21
+WHATSAPP_INBOX-F21, INVOICE-F47
 
 ### SERVICE-F11 Change the Services settings
 <!-- from WORKBOOK.md sha256:594bcf5b4df7 -->
