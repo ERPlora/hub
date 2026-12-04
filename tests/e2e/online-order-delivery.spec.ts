@@ -9,15 +9,16 @@
 // for pickup. The business is open all day today for the run (a special day of Schedules), with pickup and delivery on
 // and a zone of its own, all undone after it; the run's check is voided, and its orders, cards and dish are removed.
 // flow: ONLINE_ORDER-F14, ONLINE_ORDER-F16
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 
-import { pickTime, timeAsShown } from './date-time-fields';
+import { timeAsShown } from './date-time-fields';
 import { A, api, psql, saveSessionForTheSweep, shown } from './helpers';
 import {
   addDishAndOpenTheOrder,
   deliverTo,
   deliveryOrders,
   endPhoneRun,
+  fillDelivery,
   forgetThePickups,
   openTodayForPickup,
   type PhoneRun,
@@ -45,16 +46,6 @@ let openToday = '';
 /** Half an hour from now on the business's clock, on the picker's five minutes; empty past the day's end. */
 let later = '';
 let deliveryZone = '';
-
-/** On the order's sheet, delivery picked and filled in for `NAME` to `postalCode` at `time`. */
-async function fillDelivery(phone: Page, sheet: Locator, postalCode: string, time: string): Promise<void> {
-  await sheet.locator('[data-testid=oo-ahead-way-delivery]').click();
-  await sheet.locator('[data-testid=oo-pickup-name] input').fill(NAME);
-  await sheet.locator('[data-testid=oo-pickup-phone] input').fill('600 222 333');
-  await sheet.locator('[data-testid=oo-delivery-address] input').fill(ADDRESS);
-  await sheet.locator('[data-testid=oo-delivery-postal-code] input').fill(postalCode);
-  if (time) await pickTime(phone, sheet.locator('[data-testid=oo-pickup-time]'), time);
-}
 
 const send = (phone: Page) => phone.locator('[data-testid=oo-order-sheet-submit]').last();
 
@@ -88,7 +79,7 @@ test('ONLINE_ORDER-F14, F16: a customer orders for delivery with their zone’s 
 
   // One dish to the zone's postal code, typed in small letters: the charge shows and the minimum holds it back.
   const sheet = await addDishAndOpenTheOrder(phone, run.productId);
-  await fillDelivery(phone, sheet, POSTAL_CODE.toLowerCase(), later);
+  await fillDelivery(phone, sheet, { name: NAME, address: ADDRESS, postalCode: POSTAL_CODE.toLowerCase(), time: later });
   await expect(sheet.locator('[data-testid=oo-order-delivery]')).toHaveText('Delivery · €2.50');
   await expect(sheet.locator('[data-testid=oo-order-total]')).toContainText('€8.00');
   await expect(sheet.locator('[data-testid=oo-order-minimum]')).toContainText(
@@ -154,7 +145,7 @@ test('ONLINE_ORDER-F14: delivery turned off while ordering goes from the order, 
   const sheet = await addDishAndOpenTheOrder(phone, run.productId);
   await sheet.locator('[data-testid$=-plus][data-testid^=oo-order-qty-]').click();
   await sheet.locator('[data-testid$=-plus][data-testid^=oo-order-qty-]').click();
-  await fillDelivery(phone, sheet, POSTAL_CODE, later);
+  await fillDelivery(phone, sheet, { name: NAME, address: ADDRESS, postalCode: POSTAL_CODE, time: later });
   await deliveryOrders(started.owner, false);
   await send(phone).click();
   await expect(sheet.locator('[data-testid=oo-order-sheet-error]')).toContainText(
