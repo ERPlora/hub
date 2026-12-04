@@ -37,7 +37,7 @@ import { cleanInventory, type Product, VIEWPORTS } from './inventory-helpers';
 import { type IssuerOut, issuerNow, parkIssuer, unparkIssuer } from './invoice-helpers';
 import { checkWithDish, cleanSales, dishForTheTill } from './sale-helpers';
 import { post } from './service-helpers';
-import { compactBar, expectTitleCentred, expectTitleWhole, openApps, openAssistant, topbar, topbarMore, topbarMoreMenu } from './topbar';
+import { compactBar, expectTitleCentred, expectTitleWhole, openApps, openAssistant, pressAssistant, topbar, topbarMore, topbarMoreMenu } from './topbar';
 
 const KEY = 'BASE-ACTION-CENTER';
 /** Hub `a`'s issuer, parked while the run needs a business that cannot issue invoices yet. */
@@ -230,7 +230,7 @@ async function expectTheBar(page: Page, size: (typeof SIZES)[number], shotOf: (s
 async function expectBesideTheAssistant(page: Page, context: BrowserContext, shotOf: (state: string) => Promise<void>): Promise<void> {
   await clearItems(context, A);
   await bellSaysTheServer(page, context);
-  await shown(page).locator('[data-testid=assistant-button]').click();
+  await pressAssistant(page);
   const assistant = page.locator('[data-testid=assistant-panel]');
   await expect(assistant).toBeVisible();
   await noCardOnScreen(page);
@@ -254,7 +254,7 @@ async function expectBesideTheAssistant(page: Page, context: BrowserContext, sho
   await expect(featuredNotice(panel)).toBeVisible();
   await shotOf('assistant-panel');
   await closeActionCenter(page);
-  await shown(page).locator('[data-testid=assistant-button]').click();
+  await pressAssistant(page);
   await expect(assistant).toBeHidden();
 }
 
